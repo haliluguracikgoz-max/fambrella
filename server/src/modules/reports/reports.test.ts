@@ -238,8 +238,9 @@ describe('for whoever reads them', () => {
     const forgotten = await send(ayse, about('member', kemal.id));
     await closeReport(kit.ctx, decided);
     await kemal.phone.offline();
-    await kit.ctx.db.delete(users).where(eq(users.id, kemal.userId));
-    expect(await read(decided)).toMatchObject({ userId: null, content: { about: 'Kemal' }, together: [] });
+    await kemal.user.delete('/me', { confirm: true });
+    const content = { by: 'Ayşe', about: 'A deleted account' };
+    expect(await read(decided)).toMatchObject({ userId: null, content, together: [] });
 
     const cleanUpAfter = async (time: '89d' | '2d' | '275d') => {
       await kit.clock.jump(time);

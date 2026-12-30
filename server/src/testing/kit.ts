@@ -101,6 +101,8 @@ export interface Kit {
   settle(): Promise<void>;
   /** Errors the server logged. A test fails if there are any it did not ask for here. */
   errors(): { message: string; [field: string]: unknown }[];
+  /** Everything that was logged, as text. */
+  logged(): string;
   /** While set, mails cannot be sent, for this reason. */
   mailProblem: string | null;
 }
@@ -123,18 +125,18 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
   const mails: KeptMail[] = [];
   const people: TestUser[] = [];
 
+  const lines: string[] = [];
+  const write = (details: unknown, message = '') => {
+    const { err, ...rest } = details as Record<string, unknown>;
+    const line = { ...rest, ...(err !== undefined && { error: describeError(err) }), message };
+    lines.push(JSON.stringify(line));
+    return line;
+  };
   const log: Logger = {
-    debug() {},
-    info() {},
-    warn() {},
-    error(details: unknown, message?: string) {
-      const { err, ...rest } = details as Record<string, unknown>;
-      errors.push({
-        ...rest,
-        ...(err !== undefined && { error: describeError(err) }),
-        message: message ?? '',
-      });
-    },
+    debug: write,
+    info: write,
+    warn: write,
+    error: (details: unknown, message?: string) => void errors.push(write(details, message)),
   };
   const clock = createTestClock(START, {
     async next() {
@@ -310,6 +312,7 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       }
     },
     errors: () => errors.splice(0),
+    logged: () => lines.join('\n'),
     mailProblem: null,
   };
 
