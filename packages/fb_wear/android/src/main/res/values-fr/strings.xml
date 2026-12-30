@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Short answers shown on the watch -->
-    <string name="fb_wear_sent">Envoyé</string>
     <string name="fb_wear_waiting">Votre téléphone est hors ligne. L’envoi se fera plus tard.</string>
     <string name="fb_wear_signed_out">Connectez-vous d’abord sur votre téléphone</string>
+    <string name="fb_wear_on_phone">Appuyez sur la notification de votre téléphone</string>
+    <string name="fb_wear_call">Appuyez pour appeler</string>
+    <string name="fb_wear_open">Appuyez pour ouvrir</string>
+    <string name="fb_wear_from_watch">Depuis votre montre</string>
 </resources>

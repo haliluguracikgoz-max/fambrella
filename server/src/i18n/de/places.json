@@ -1,5 +1,16 @@
 {
   "home": "Zuhause",
   "school": "Schule",
-  "work": "Arbeit"
+  "work": "Arbeit",
+  "arrivedHome": "{name} ist zu Hause angekommen",
+  "arrivedSchool": "{name} ist in der Schule angekommen",
+  "arrivedWork": "{name} ist bei der Arbeit angekommen",
+  "arrived": "{name} ist angekommen",
+  "leftHome": "{name} ist von zu Hause aufgebrochen",
+  "leftSchool": "{name} ist von der Schule aufgebrochen",
+  "leftWork": "{name} ist von der Arbeit aufgebrochen",
+  "left": "{name} ist aufgebrochen",
+  "at": "Um {time} Uhr",
+  "placeAt": "{place}, um {time} Uhr",
+  "tooMany": "Eine Familie kann höchstens {count, plural, one {# Ort} other {# Orte}} haben. Lösche zuerst einen, den ihr nicht mehr braucht."
 }

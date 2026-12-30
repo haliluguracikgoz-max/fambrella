@@ -1,1 +1,9 @@
-{}
+{
+  "title": "{name} te está buscando",
+  "noMessage": "Espera noticias tuyas",
+  "here": "Estoy aquí",
+  "answerDone": "Ya sabe que oíste la sirena",
+  "answeredTitle": "{name}: «Estoy aquí»",
+  "answeredBody": "Oyó tu sirena y respondió.",
+  "limited": "Puedes hacer sonar la sirena hasta 5 veces por hora en el teléfono de la misma persona. Ahora intenta llamar."
+}

@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:fambrella/features/home/ui/home_screen.dart';
 import 'package:fambrella/features/home/ui/light_somebody.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// The family map with the canopy. Banners, layers and actions come from all features.
 final homeModule = FeatureModule(
@@ -42,8 +39,8 @@ final homeModule = FeatureModule(
       needs: PhoneNeed.nothing,
       isVisible: (_, member) =>
           (member.presence?.isOff ?? false) && (member.phone ?? '').isNotEmpty,
-      onPressed: (_, _, member) =>
-          unawaited(launchUrl(Uri(scheme: 'sms', path: member.phone))),
+      onPressed: (context, _, member) =>
+          writeText(context, member.phone!, null),
     ),
     PersonAction.quick(
       order: 40,
@@ -55,17 +52,11 @@ final homeModule = FeatureModule(
   ],
 );
 
-/// Opens the map app of the phone with the way to this person.
 void _showWay(BuildContext context, WidgetRef ref, Member member) {
   final at = ref.read(locationsProvider).valueOrNull?.value[member.id]?.at;
   if (at == null) {
     showFbToast(context, context.l10n.coreNoLocation);
-    return;
+  } else {
+    showWay(context, at, member.name);
   }
-  final point = '${at.lat},${at.lng}';
-  unawaited(
-    launchUrl(
-      Uri.parse('geo:$point?q=$point(${Uri.encodeComponent(member.name)})'),
-    ),
-  );
 }

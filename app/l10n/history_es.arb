@@ -1,0 +1,18 @@
+{
+  "@@locale": "es",
+  "historyTitle": "Historial de ubicaciones",
+  "historyPlaces": "{day, select, today{{n, plural, one{El día de {name}: {n} lugar} other{El día de {name}: {n} lugares}}} other{{n, plural, one{{name} estuvo en {n} lugar} other{{name} estuvo en {n} lugares}}}}",
+  "historyMyPlaces": "{day, select, today{{n, plural, one{Tu día: {n} lugar} other{Tu día: {n} lugares}}} other{{n, plural, one{Estuviste en {n} lugar} other{Estuviste en {n} lugares}}}}",
+  "historyAlways": "{day, select, today{{place, select, home{{name} lleva todo el día en casa} school{{name} lleva todo el día en la escuela} other{{name} lleva todo el día en el trabajo}}} other{{place, select, home{{name} estuvo todo el día en casa} school{{name} estuvo todo el día en la escuela} other{{name} estuvo todo el día en el trabajo}}}}",
+  "historyMeAlways": "{day, select, today{{place, select, home{Llevas todo el día en casa} school{Llevas todo el día en la escuela} other{Llevas todo el día en el trabajo}}} other{{place, select, home{Estuviste todo el día en casa} school{Estuviste todo el día en la escuela} other{Estuviste todo el día en el trabajo}}}}",
+  "historyMoving": "{day, select, today{El día de {name}: en camino} other{{name} estuvo en camino}}",
+  "historyMeMoving": "{day, select, today{Tu día: en camino} other{Estuviste en camino}}",
+  "historyNight": "Noche",
+  "historyOnFoot": "A pie, {distance}",
+  "historyByVehicle": "En vehículo, {distance}",
+  "historyNoRecord": "Sin registro",
+  "historyUnnamed": "Lugar sin nombre",
+  "historyEmpty": "No hay registros de este día",
+  "historyEmptyToday": "Hoy aún no hay registros",
+  "historyEmptyBody": "El teléfono estaba apagado o la ubicación no se compartía."
+}

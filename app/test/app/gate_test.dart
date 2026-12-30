@@ -250,6 +250,6 @@ void main() {
     await finger.up();
     await tester.pump(const Duration(seconds: 1));
     expect(app.phone.alert.calls, contains(startsWith('startSos')));
-    expect(app.path, startsWith('/sos/'));
+    expect(find.byType(FbHoldBar), findsOneWidget);
   });
 }

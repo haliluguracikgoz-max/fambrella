@@ -51,7 +51,7 @@ class _DoseSheet extends ConsumerWidget {
     }
 
     Widget choice(DoseState state, String title, VoidCallback onTap) =>
-        FbRadioRow(title: title, selected: dose.state == state, onTap: onTap);
+        FbChoiceRow(title: title, selected: dose.state == state, onTap: onTap);
 
     return FbSheet(
       title: words.own(dose.name),

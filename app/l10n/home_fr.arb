@@ -1,4 +1,5 @@
 {
   "@@locale": "fr",
-  "homeDirections": "Itinéraire"
+  "homeDirections": "Itinéraire",
+  "homeTheirAppOff": "Position, « Ça va ? » et messages sont arrêtés. Sirène et SOS fonctionnent toujours."
 }

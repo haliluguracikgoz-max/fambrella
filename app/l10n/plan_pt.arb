@@ -1,0 +1,23 @@
+{
+  "@@locale": "pt",
+  "planTitle": "Fambrella Plus",
+  "planLookBack": "O último mês, dia a dia",
+  "planLookBackBody": "Hoje e ontem são grátis. Com o Fambrella Plus, toda a família vê os últimos 30 dias.",
+  "planYearly": "Anual",
+  "planMonthly": "Mensal",
+  "planPerMonth": "{price} por mês",
+  "planGet": "Assinar o Plus",
+  "planTerms": "A assinatura se renova sozinha no Google Play, onde você pode cancelar. SOS, sirene, localização e “Tudo bem?” são sempre grátis.",
+  "planSoon": "Em breve",
+  "planFree": "SOS, sirene, localização e “Tudo bem?” são sempre grátis.",
+  "planShopSilent": "O Google Play não respondeu. Tente de novo daqui a pouco.",
+  "planWaits": "Esperando seu pagamento",
+  "planWaitsBody": "O Fambrella Plus começa sozinho assim que o Google Play confirmar.",
+  "planPaid": "Recebemos seu pagamento",
+  "planPaidBody": "O Fambrella Plus começa sozinho daqui a pouco ou, se você estiver sem internet, quando a conexão voltar.",
+  "planOn": "O Fambrella Plus está ativo",
+  "planOnBody": "Toda a família vê os últimos 30 dias.",
+  "planOnUntil": "Toda a família vê os últimos 30 dias.\nPago até {date}.",
+  "planManage": "Gerenciar assinatura",
+  "planManagedBy": "Quem comprou cuida da assinatura no Google Play."
+}

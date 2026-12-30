@@ -9,7 +9,7 @@
   "medsNextOn": "Sıradaki: {when}",
   "medsDoneToday": "Bugünlük tamam",
   "medsOtherDue": "{time} ilacının zamanı",
-  "medsOtherMissed": "{time} ilacı alınmadı",
+  "medsOtherMissed": "{time} ilacı alınmamış görünüyor",
   "medsOtherMissedYesterday": "Dünkü {time} ilacı alınmadı",
   "medsOtherTakenNextAt": "{time} alındı, sıradaki {next}",
   "medsNone": "İlaç eklenmedi",
