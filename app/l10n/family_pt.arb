@@ -31,7 +31,7 @@
   "familyWhoTitle": "Quem você vai convidar?",
   "familyWhoPays": "Cada pessoa tem a própria conta, e cada conta é paga uma vez por ano. Os primeiros 7 dias são grátis.",
   "familyWhoHint": "Nome, se quiser",
-  "familyRoleMeans": "{role, select, elder{Os admins ajudam com os ajustes de segurança} child{Cuida dos ajustes de segurança junto com os admins} caregiver{Cuida dos remédios, localizações desativadas no início} helper{Ajuda a família, localizações desativadas no início} other{Decide sobre os próprios ajustes}}",
+  "familyRoleMeans": "{role, select, elder{Os admins ajudam com os ajustes de segurança} child{Cuida dos ajustes de segurança junto com os admins} caregiver{Cuida dos remédios, começa sem localização} helper{Ajuda a família, começa sem localização} other{Decide sobre os próprios ajustes}}",
   "familyGuardian": "Sou mãe, pai ou responsável legal.",
   "familyPrepare": "Preparar o convite",
   "familyPlaceReady": "O lugar de {name} já está pronto",

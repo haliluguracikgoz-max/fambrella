@@ -213,15 +213,16 @@ data class NextDose(val doseId: String, val title: String, val at: String, val t
 // ---- watch to phone ----
 
 /*
- * Added: `touchedAt` is when the wearer touched the glass for this. It is missing when nobody did, for example when the
- * watch only says that an alert was on its screen. Only what a person did counts as a sign of life.
+ * Added: `touchedAt` is when the wearer touched the glass for this, and stays the same when a message is sent again. It is
+ * missing when nobody did, as with the `seenToken` of an alert that was on the screen. Only a touch counts as a sign of
+ * life, and without one the phone does nothing with an [Ok] or with an answer that says that somebody is well.
  */
 
 @Serializable
 data class Refresh(val requestId: String)
 
 @Serializable
-data class Ok(val requestId: String, val touchedAt: String? = null)
+data class Ok(val requestId: String, val touchedAt: String)
 
 @Serializable
 data class Ask(val requestId: String, val memberId: String, val touchedAt: String? = null)
@@ -254,7 +255,7 @@ enum class EndReason {
 }
 
 @Serializable
-data class SirenAnswer(val requestId: String, val token: String, val touchedAt: String? = null)
+data class SirenAnswer(val requestId: String, val token: String, val touchedAt: String)
 
 /** [link] is a path of the app (`fambrella://member/<id>?family=<id>`). Added: or `tel:<number>`, which opens the dialler. */
 @Serializable

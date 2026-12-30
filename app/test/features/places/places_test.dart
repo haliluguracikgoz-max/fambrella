@@ -262,6 +262,45 @@ void main() {
       expect(find.byType(FbCheck), findsNWidgets(4));
     });
 
+    testApp(
+      'in large letters a word behind every tick, and it can be touched',
+      (tester, app) async {
+        app.server.knowsPlaces(
+          alerts: alertsJson(
+            mine: {
+              'school': {'zeynep': (true, false)},
+            },
+          ),
+        );
+        await app.open(tester, path: Links.place('school'));
+        await tester.settle();
+        final l10n = app.l10n;
+        // Two columns would have one head each.
+        expect(find.byType(FbCheck), findsNothing);
+        expect(find.text(l10n.placesArrives), findsNWidgets(5));
+        Finder answer(String label) =>
+            find.bySemanticsLabel(RegExp('.*$label.*'));
+
+        final leaves = l10n.placesTellLeaves(name: '.*Zeynep.*');
+        await tester.ensureVisible(answer(leaves));
+        await tester.settle();
+        expect(tester.getSize(answer(leaves)).height, FbSize.touch);
+        await tester.tap(
+          find.descendant(
+            of: answer(leaves),
+            matching: find.text(l10n.placesLeaves),
+          ),
+        );
+        await tester.settle();
+        expect(app.server.called(put).single.body, {
+          'items': [
+            {'memberId': 'zeynep', 'onArrive': true, 'onLeave': true},
+          ],
+        });
+      },
+      look: Look.trHuge,
+    );
+
     testApp('says who hears of me, and where to change it', (
       tester,
       app,
