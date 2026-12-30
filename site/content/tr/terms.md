@@ -88,7 +88,7 @@ Yazdıkların, sesli mesajların ve fotoğrafların senindir. Bize, onları sakl
 - Abonelik tek bir hesap içindir ve hesabın e-posta adresine bağlıdır. Aynı adresle giriş yaptığın her cihazda geçerlidir. Ailedeki her hesap için, çocuklarınki dâhil, ayrı ödeme gerekir.
 - Abonelik belirsiz sürelidir. Sen iptal edene kadar her yıl yenilenir ve ücreti yeniden alınır. Abonelik yılı, satın aldığın gün başlar; kalan ücretsiz günler üzerine eklenmez.
 - İstediğin an, neden göstermeden [Google Play’deki abonelikler](https://play.google.com/store/account/subscriptions) sayfasından iptal edebilirsin. Ödediğin dönem bitene kadar kullanmaya devam edersin.
-- **Tek yıl:** 13–17 yaşındakiler abonelik yerine aynı fiyata tek bir yıl satın alır. Bir Google Play hesabıyla yalnızca bir Fambrella aboneliği alınabilir; aynı hesapla başka biri için de ödeyeceksen ona tek yıl alırsın. Bir kez ödenir, kendiliğinden yenilenmez. Kalan ücretsiz ya da ödenmiş günler bitince başlar.
+- **Yenilenmeyen 1 yıl:** 13–17 yaşındakiler abonelik yerine aynı fiyata 1 yıllık kullanım satın alır. Bir Google Play hesabıyla yalnızca bir Fambrella aboneliği alınabilir; aynı hesapla başka biri için de ödeyeceksen onun hesabına 1 yıllık kullanım alırsın. Bu, bir kez ödenir ve kendiliğinden yenilenmez. Kalan ücretsiz ya da ödenmiş günler bitince başlar.
 - 18 yaşından küçükler yalnızca velilerinin ya da vasilerinin onayıyla satın alabilir.
 - Satın aldıktan sonra 14 gün içinde neden göstermeden vazgeçebilir ve paranı geri alabilirsin; bize yazman yeterlidir. İadeyi Google Play’den de isteyebilirsin. Avrupa Birliği’nde bu, yasal cayma hakkındır. Yasadan doğan diğer iade hakların da saklıdır.
 - Uygulamayı kaldırmak ya da hesabını silmek aboneliği iptal etmez.

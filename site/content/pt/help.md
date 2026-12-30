@@ -89,7 +89,7 @@ Nos primeiros 7 dias, tudo é grátis, e não pedimos cartão. Vamos avisar voc
 
 A assinatura fica ligada ao seu e-mail e vale em todo celular em que você entrar com ele. Cada conta da família é paga separadamente, inclusive as de menores de idade. Você pode cancelar quando quiser [no Google Play](https://play.google.com/store/account/subscriptions) e continuar usando o Fambrella até o fim do período que já pagou.
 
-Dos 13 aos 17 anos, em vez da assinatura, compra-se um único ano pelo mesmo preço: ele é pago uma só vez e não se renova automaticamente. A mãe, o pai ou o responsável pode aprovar a compra ou pagar no Google Play.
+Dos 13 aos 17 anos, em vez da assinatura, compra-se um ano de uso pelo mesmo preço: ele é pago uma só vez e não se renova automaticamente. A mãe, o pai ou o responsável pode aprovar a compra ou pagar no Google Play. Se você já tem uma assinatura e paga com a mesma conta do Google Play para outra pessoa da família, também compra um ano de uso para ela.
 
 ### O que acontece quando minha assinatura termina? {#subscription-end}
 

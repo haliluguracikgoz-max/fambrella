@@ -89,7 +89,7 @@ Birini çıkarmak için listede adına, sonra üç noktaya dokun ve **Aileden ç
 
 Abonelik e-posta adresine bağlıdır ve aynı adresle giriş yaptığın her telefonda geçerlidir. Ailedeki her hesap için, çocuklarınki dâhil, ayrı ödeme gerekir. İstediğin an [Google Play’den](https://play.google.com/store/account/subscriptions) iptal edebilirsin; ödediğin süre bitene kadar kullanmaya devam edersin.
 
-13–17 yaşındakiler abonelik yerine aynı fiyata tek bir yıl satın alır: bir kez ödenir, kendiliğinden yenilenmez. Anne, baba ya da vasi bunu Google Play’de onaylayabilir ya da ödeyebilir.
+13–17 yaşındakiler abonelik yerine aynı fiyata 1 yıllık kullanım satın alır: bir kez ödenir, kendiliğinden yenilenmez. Anne, baba ya da vasi bunu Google Play’de onaylayabilir ya da ödeyebilir. Kendi aboneliğin varken aynı Google Play hesabıyla ailenden başka biri için ödersen ona da 1 yıllık kullanım alırsın.
 
 ### Aboneliğim biterse ne olur? {#subscription-end}
 

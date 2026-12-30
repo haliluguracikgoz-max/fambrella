@@ -89,7 +89,7 @@ Durante los primeros 7 días, todo es gratis y no hace falta tarjeta. Te avisam
 
 La suscripción está vinculada a tu correo y funciona en todos los teléfonos donde inicies sesión con él. Cada cuenta de la familia se paga por separado, también las de los menores. Puedes cancelarla en cualquier momento [en Google Play](https://play.google.com/store/account/subscriptions); Fambrella sigue funcionando hasta que termine el periodo que pagaste.
 
-Entre los 13 y los 17 años se compra un solo año al mismo precio, en lugar de la suscripción: se paga una sola vez y no se renueva automáticamente. La madre, el padre o quien tenga la tutela puede aprobar la compra o pagarla en Google Play.
+Entre los 13 y los 17 años se compra un año de uso al mismo precio, en lugar de la suscripción: se paga una sola vez y no se renueva automáticamente. La madre, el padre o quien tenga la tutela puede aprobar la compra o pagarla en Google Play. Si ya tienes una suscripción y pagas con la misma cuenta de Google Play la de otra persona de tu familia, también le compras un año de uso.
 
 ### ¿Qué pasa cuando termina mi suscripción? {#subscription-end}
 

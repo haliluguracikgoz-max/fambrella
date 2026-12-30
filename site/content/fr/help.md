@@ -89,7 +89,7 @@ Pendant les 7 premiers jours, tout est gratuit, sans carte bancaire. Nous vous 
 
 L’abonnement est lié à votre adresse e-mail. Il est valable sur tous les téléphones où vous vous connectez avec cette adresse. Dans la famille, chaque compte se paie séparément, ceux des enfants aussi. Vous pouvez résilier à tout moment [sur Google Play](https://play.google.com/store/account/subscriptions) et continuer à utiliser Fambrella jusqu’à la fin de la période payée.
 
-De 13 à 17 ans, on achète une seule année au même prix, à la place de l’abonnement : elle se paie une fois et ne se renouvelle pas automatiquement. Un parent ou un tuteur peut valider l’achat ou payer sur Google Play.
+De 13 à 17 ans, on achète un an d’utilisation au même prix, à la place de l’abonnement : cela se paie une fois et ne se renouvelle pas automatiquement. Un parent ou un tuteur peut valider l’achat ou payer sur Google Play. Si vous avez déjà un abonnement et payez avec le même compte Google Play pour un autre membre de la famille, vous lui achetez aussi un an d’utilisation.
 
 ### Que se passe-t-il à la fin de mon abonnement ? {#subscription-end}
 
