@@ -1,13 +1,16 @@
 package online.fambrella.core.internal
 
 import java.time.Instant
-import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import online.fambrella.core.internal.notify.FacesImpl
+import online.fambrella.core.internal.notify.ServiceNotice.Look
+import online.fambrella.core.internal.notify.ServiceNotice.Mood
+import online.fambrella.core.internal.service.aimEarly
 import online.fambrella.core.internal.store.Sealer
 
 class ServerClockTest {
@@ -152,14 +155,66 @@ class SealerTest {
     }
 }
 
-class InitialsTest {
+class InitialTest {
     @Test
-    fun `one or two whole letters in the language of the person`() {
-        val tr = Locale.forLanguageTag("tr")
-        assertEquals("İ", FacesImpl.initialsOf("ilayda", tr))
-        assertEquals("AY", FacesImpl.initialsOf(" ayşe  nur yılmaz ", tr))
-        assertEquals("?", FacesImpl.initialsOf("  ", tr))
-        assertEquals("\uD83D\uDC75", FacesImpl.initialsOf("\uD83D\uDC75 ", tr))
-        assertEquals("م", FacesImpl.initialsOf("محمد", Locale.forLanguageTag("ar")))
+    fun `the first letter as a whole, like in the app`() {
+        assertEquals("İ", FacesImpl.initialOf("ilayda"))
+        assertEquals("A", FacesImpl.initialOf(" ayşe  nur yılmaz "))
+        assertEquals("?", FacesImpl.initialOf("  "))
+        assertEquals("\uD83D\uDC75", FacesImpl.initialOf("\uD83D\uDC75 "))
+        assertEquals("E\u0301", FacesImpl.initialOf("e\u0301lif"))
+        assertEquals("م", FacesImpl.initialOf("محمد"))
+    }
+}
+
+class AimEarlyTest {
+    /** What Android does with an alarm that is not exact: it rings at the end of its window when nothing else wakes the phone. */
+    private fun latest(now: Long, from: Long) = from + (from - now) * 3 / 4
+
+    @Test
+    fun `has rung in time, however long it was ahead`() {
+        for (ahead in listOf(1_000L, 45_000L, 15 * 60_000L, 8 * 3600_000L)) {
+            val from = aimEarly(5_000, 5_000 + ahead)
+            assertTrue(latest(5_000, from) <= 5_000 + ahead, "$ahead")
+        }
+    }
+
+    @Test
+    fun `comes closer quickly when it always rings as early as it may`() {
+        var now = 0L
+        val at = 8 * 3600_000L
+        var times = 0
+        while (at - now > 10_000) {
+            now = aimEarly(now, at)
+            times++
+        }
+        assertTrue(times <= 10, "$times")
+    }
+
+    @Test
+    fun `what is due already stays as it is`() {
+        assertEquals(100, aimEarly(100, 100))
+        assertEquals(50, aimEarly(100, 50))
+    }
+}
+
+class StopButtonTest {
+    @Test
+    fun `only Android's own words for the button in the list of active apps count`() {
+        assertTrue(isStopButton("[STOP APP] fully stop online.fambrella.app/0 by user request"))
+        assertTrue(isStopButton("fully stop online.fambrella.app/0 by user request"))
+        for (other in listOf(null, "", "stop online.fambrella.app due to from pid 1", "[REMOVE TASK] remove task", "[KILL BACKGROUND] kill background", "stop online.fambrella.app due to installPackageLI")) {
+            assertFalse(isStopButton(other), other)
+        }
+    }
+}
+
+class NoticeLookTest {
+    @Test
+    fun `begins with what it showed last, and survives nonsense`() {
+        val look = Look(Mood.Connected, listOf("Konumun 3 kişiyle paylaşılıyor", "\"x\""), "/sharing")
+        assertEquals(look, Look.read(look.write()))
+        assertEquals(Look(Mood.Offline), Look.read(Look(Mood.Offline).write()))
+        for (broken in listOf(null, "", "{", "[]", "{}", """{"mood":"Sunny"}""")) assertNull(Look.read(broken), broken)
     }
 }

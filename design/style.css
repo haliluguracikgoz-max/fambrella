@@ -96,6 +96,7 @@ button, a { all: unset; box-sizing: border-box; }
 .rounds { display: flex; justify-content: space-between; align-items: flex-start; }
 .round { flex: none; width: 52px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .round > .caption { width: 66px; }
+.rounds.few { justify-content: flex-start; gap: calc((320px - 4*52px)/3); }
 .rounds.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 0; }
 .rounds.three .round { width: auto; } .rounds.three .round > .caption { width: auto; }
 .round > .disc { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; }

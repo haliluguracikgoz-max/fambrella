@@ -149,7 +149,6 @@ class _Week extends StatelessWidget {
             ),
             title: words.state(dose),
             subtitle: words.doseOf(dose, taken: true),
-            chevron: false,
             onTap: () => onTap(dose),
           ),
       ],

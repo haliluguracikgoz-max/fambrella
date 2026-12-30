@@ -50,7 +50,6 @@ class SettingsScreen extends ConsumerWidget {
               FbRow(
                 icon: FbIcons.signOut,
                 title: l10n.coreSignOut,
-                chevron: false,
                 onTap: () => _signOut(context, ref),
               ),
             ],

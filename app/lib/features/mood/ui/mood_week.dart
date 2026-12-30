@@ -198,7 +198,6 @@ Future<void> showMoodsOf(
             ),
             title: context.format.sentence(context.format.day(mood.day)),
             subtitle: mood.note ?? l10n.moodLevel(level: '${mood.level}'),
-            strong: true,
           ),
       ],
     );

@@ -74,21 +74,21 @@ internal class Press private constructor(
     }
 }
 
-/** Receives the presses, and that somebody has wiped the permanent notification away. */
+/** Receives the presses, and the wish to have the protection back. */
 class FbButtonReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == NOTICE_GONE) return FbCore.impl(context).onNoticeGone()
+        if (intent.action == START_AGAIN) return FbCore.impl(context).onStartAgain(goAsync())
         val press = Press.read(intent) ?: return
         FbCore.impl(context).onPress(press, goAsync())
     }
 
     internal companion object {
-        private const val NOTICE_GONE = "online.fambrella.core.NOTICE_GONE"
+        private const val START_AGAIN = "online.fambrella.core.START_AGAIN"
 
-        /** For the permanent notification. */
-        fun noticeGone(context: Context): PendingIntent = PendingIntent.getBroadcast(
+        /** For the question that follows when the person has ended the app in Android's list. */
+        fun startAgain(context: Context): PendingIntent = PendingIntent.getBroadcast(
             context, 0,
-            Intent(context, FbButtonReceiver::class.java).setAction(NOTICE_GONE),
+            Intent(context, FbButtonReceiver::class.java).setAction(START_AGAIN),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }

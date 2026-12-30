@@ -13,6 +13,7 @@ import android.util.LruCache
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import java.text.BreakIterator
 import java.time.Duration
 import java.util.Locale
 import kotlin.coroutines.resume
@@ -26,6 +27,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import online.fambrella.core.DeviceSession
 import online.fambrella.core.Face
 import online.fambrella.core.Faces
+import online.fambrella.core.R
 import online.fambrella.core.internal.guarded
 import online.fambrella.core.internal.store.replaceWith
 import okhttp3.Call
@@ -35,22 +37,23 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 
-/** [Faces]: photos from the server, kept on the phone, and initials for everybody without one. */
+/** [Faces]: photos from the server, kept on the phone, and the first letter for everybody without one. */
 internal class FacesImpl(
-    context: Context,
+    private val context: Context,
     private val client: () -> OkHttpClient,
     private val scope: CoroutineScope,
     private val session: () -> DeviceSession?,
-    private val lang: () -> String,
 ) : Faces {
     private val folder = File(context.cacheDir, "fb_faces")
     private val drawn = LruCache<String, Bitmap>(40)
     private val loading = HashMap<String, Deferred<Boolean>>()
+    private val latin by lazy { font(R.font.fb_figtree_semibold) }
+    private val arabic by lazy { font(R.font.fb_plex_arabic_semibold) }
 
     override suspend fun cached(face: Face, sizePx: Int): Bitmap = withContext(Dispatchers.IO) {
         val size = sizePx.coerceIn(16, 512)
         val file = face.photoUrl?.let(::fileOf)
-        photo(file, size) ?: initials(face, size)
+        photo(file, size) ?: letter(face, size)
     }
 
     override suspend fun load(face: Face, sizePx: Int, wait: Duration): Bitmap {
@@ -155,20 +158,23 @@ internal class FacesImpl(
         }.also { drawn.put(key, it) }
     }
 
-    private fun initials(face: Face, size: Int): Bitmap {
-        val letters = initialsOf(face.name, Locale.forLanguageTag(lang()))
-        val key = "$letters/${face.colorIndex}/$size"
+    /** The same picture as `FbAvatar` in the app: letter, font, weight and size. */
+    private fun letter(face: Face, size: Int): Bitmap {
+        val letter = initialOf(face.name)
+        val key = "$letter/${face.colorIndex}/$size"
         drawn.get(key)?.let { return it }
         return round(size) { canvas, paint ->
             paint.color = TINTS[Math.floorMod(face.colorIndex, TINTS.size)]
             canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
             paint.color = INK
-            paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            paint.typeface = if (Character.UnicodeScript.of(letter.codePointAt(0)) == Character.UnicodeScript.ARABIC) arabic else latin
             paint.textAlign = Paint.Align.CENTER
-            paint.textSize = size * if (letters.length > 1) 0.38f else 0.44f
-            canvas.drawText(letters, size / 2f, size / 2f - (paint.ascent() + paint.descent()) / 2, paint)
+            paint.textSize = size * 0.42f
+            canvas.drawText(letter, size / 2f, size / 2f - (paint.ascent() + paint.descent()) / 2, paint)
         }.also { drawn.put(key, it) }
     }
+
+    private fun font(id: Int): Typeface = runCatching { context.resources.getFont(id) }.getOrDefault(Typeface.DEFAULT_BOLD)
 
     private inline fun round(size: Int, draw: (Canvas, Paint) -> Unit): Bitmap {
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -188,11 +194,16 @@ internal class FacesImpl(
             0xFFCBBDF9.toInt(), 0xFFACC7FF.toInt(), 0xFF89D4F1.toInt(), 0xFF96D9B4.toInt(),
         )
 
-        /** One or two letters for a name. Whole characters, so that no emoji is cut in half. */
-        fun initialsOf(name: String, locale: Locale): String {
-            val words = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-            val picked = if (words.size > 1) listOf(words.first(), words.last()) else words
-            return picked.joinToString("") { it.substring(0, it.offsetByCodePoints(0, 1)) }.uppercase(locale).ifEmpty { "?" }
+        private val TURKISH: Locale = Locale.forLanguageTag("tr")
+
+        /**
+         * The first letter of a name. A whole one, so that no accent is lost and no emoji cut in half, and in every
+         * language with the Turkish capital İ, as in the app.
+         */
+        fun initialOf(name: String): String {
+            val text = name.trim().ifEmpty { "?" }
+            val end = BreakIterator.getCharacterInstance(Locale.ROOT).apply { setText(text) }.next()
+            return text.substring(0, end).uppercase(TURKISH)
         }
     }
 }

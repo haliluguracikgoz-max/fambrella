@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { bigint, index, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { at, choice, id, oneOf } from '../columns.ts';
 import { devices } from './devices.ts';
 import { families, members } from './families.ts';
@@ -16,6 +16,8 @@ export const envelopes = pgTable(
   'envelopes',
   {
     id: id(),
+    /** The order in which they arrive. Several can be made in the same millisecond. */
+    number: bigint('number', { mode: 'number' }).notNull().generatedAlwaysAsIdentity(),
     deviceId: uuid('device_id')
       .notNull()
       .references(() => devices.id, { onDelete: 'cascade' }),
@@ -42,7 +44,7 @@ export const envelopes = pgTable(
   },
   (t) => [
     index('envelopes_waiting_idx')
-      .on(t.deviceId, t.createdAt)
+      .on(t.deviceId, t.number)
       .where(sql`${t.deliveredAt} is null`),
     index('envelopes_replace_idx').on(t.deviceId, t.replaceKey),
     index('envelopes_member_idx').on(t.memberId, t.replaceKey),

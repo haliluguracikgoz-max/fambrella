@@ -233,6 +233,7 @@ CREATE TABLE "emergency_viewers" (
 --> statement-breakpoint
 CREATE TABLE "envelopes" (
 	"id" uuid PRIMARY KEY NOT NULL,
+	"number" bigint GENERATED ALWAYS AS IDENTITY (sequence name "envelopes_number_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"device_id" uuid NOT NULL,
 	"user_id" uuid NOT NULL,
 	"family_id" uuid,
@@ -564,7 +565,7 @@ CREATE TABLE "notifications" (
 --> statement-breakpoint
 CREATE TABLE "otp_codes" (
 	"id" uuid PRIMARY KEY NOT NULL,
-	"email" text NOT NULL,
+	"email_hash" text NOT NULL,
 	"code_hash" text NOT NULL,
 	"attempts" smallint DEFAULT 0 NOT NULL,
 	"created_at" timestamp (3) with time zone NOT NULL,
@@ -676,10 +677,9 @@ CREATE TABLE "refresh_tokens" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"session_id" uuid NOT NULL,
 	"token_hash" text NOT NULL,
+	"number" integer NOT NULL,
 	"created_at" timestamp (3) with time zone NOT NULL,
-	"used_at" timestamp (3) with time zone,
-	"successor_id" uuid,
-	"dropped_at" timestamp (3) with time zone
+	"used_at" timestamp (3) with time zone
 );
 
 --> statement-breakpoint
@@ -751,6 +751,7 @@ CREATE TABLE "sessions" (
 	"device_id" uuid NOT NULL,
 	"created_at" timestamp (3) with time zone NOT NULL,
 	"last_used_at" timestamp (3) with time zone NOT NULL,
+	"renewals" integer DEFAULT 0 NOT NULL,
 	"revoked_at" timestamp (3) with time zone
 );
 
@@ -1230,7 +1231,7 @@ CREATE INDEX "emergency_contacts_member_idx" ON "emergency_contacts" USING btree
 --> statement-breakpoint
 CREATE INDEX "emergency_viewers_member_idx" ON "emergency_viewers" USING btree ("member_id");
 --> statement-breakpoint
-CREATE INDEX "envelopes_waiting_idx" ON "envelopes" USING btree ("device_id","created_at") WHERE "envelopes"."delivered_at" is null;
+CREATE INDEX "envelopes_waiting_idx" ON "envelopes" USING btree ("device_id","number") WHERE "envelopes"."delivered_at" is null;
 --> statement-breakpoint
 CREATE INDEX "envelopes_replace_idx" ON "envelopes" USING btree ("device_id","replace_key");
 --> statement-breakpoint
@@ -1318,7 +1319,7 @@ CREATE UNIQUE INDEX "notifications_personal_once_key" ON "notifications" USING b
 --> statement-breakpoint
 CREATE INDEX "notifications_created_idx" ON "notifications" USING btree ("created_at");
 --> statement-breakpoint
-CREATE INDEX "otp_codes_email_idx" ON "otp_codes" USING btree ("email","created_at" DESC NULLS LAST);
+CREATE INDEX "otp_codes_email_idx" ON "otp_codes" USING btree ("email_hash","created_at" DESC NULLS LAST);
 --> statement-breakpoint
 CREATE INDEX "otp_codes_expires_idx" ON "otp_codes" USING btree ("expires_at");
 --> statement-breakpoint

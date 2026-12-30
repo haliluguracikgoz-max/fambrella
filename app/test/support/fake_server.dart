@@ -78,6 +78,7 @@ class FakeServer implements HttpClientAdapter {
     answer('GET $familyPath/locations', locationsJson());
     answer('GET $familyPath/shares', sharesJson());
     answer('GET $familyPath/places', placesJson());
+    answer('GET $familyPath/checkins', listToJson(const []));
     answer('GET /me/devices', devicesJson());
     answer('POST /auth/otp', null);
     answer('POST /auth/verify', sessionJson());
@@ -89,6 +90,9 @@ class FakeServer implements HttpClientAdapter {
 
   /// Everything the app asked for, oldest first.
   final requests = <FakeRequest>[];
+
+  /// The calls nobody has taught it. They got a 404.
+  final unanswered = <String>{};
 
   /// The live connections. The newest is the last one.
   final sockets = <FakeSocket>[];
@@ -151,6 +155,7 @@ class FakeServer implements HttpClientAdapter {
     try {
       final answer = _answers[request.call];
       if (answer == null) {
+        unanswered.add(request.call);
         throw FakeError(
           404,
           'not_found',
