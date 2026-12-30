@@ -1,6 +1,6 @@
-import { createHash } from 'node:crypto';
 import { and, asc, count, desc, eq, gt, gte, inArray, isNull, ne, or, type SQL } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
+import { namedId } from '../../core/crypto.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import {
@@ -36,7 +36,7 @@ export interface View {
 }
 
 /** The namespace of `directId`. It never changes, the app has the same one. */
-const PAIRS = Buffer.from('5b0f6c0e7d3a4c1e9a52c8f1d6e4b793', 'hex');
+const PAIRS = '5b0f6c0e-7d3a-4c1e-9a52-c8f1d6e4b793';
 
 /**
  * The id of the conversation of two members: a UUID of version 5 (RFC 9562) over "smaller:larger". The app makes it as
@@ -44,10 +44,7 @@ const PAIRS = Buffer.from('5b0f6c0e7d3a4c1e9a52c8f1d6e4b793', 'hex');
  */
 export function directId(one: string, other: string): string {
   const [a = '', b = ''] = [one, other].sort();
-  const hash = createHash('sha1').update(PAIRS).update(`${a}:${b}`).digest().subarray(0, 16);
-  hash.writeUInt8((hash.readUInt8(6) & 0x0f) | 0x50, 6);
-  hash.writeUInt8((hash.readUInt8(8) & 0x3f) | 0x80, 8);
-  return hash.toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+  return namedId(PAIRS, `${a}:${b}`);
 }
 
 /** Everybody who is or was in a conversation, as the member with the id `viewerId` may see them. */

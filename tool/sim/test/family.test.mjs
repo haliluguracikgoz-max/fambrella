@@ -495,6 +495,15 @@ describe('living on a server', () => {
     assert.match(await types('on nermin'), /is back/);
     assert.match(await types('resume nermin'), /protected again/);
 
+    assert.match(await types('licence mehmet ended'), /off for Mehmet\. "licence mehmet active"/);
+    await mehmet.phone.configured(({ off }) => off, { what: 'that it is off' });
+    assert.equal(mehmet.able, false); // nobody chats or ticks anything in an app that is closed
+    assert.match(await types('licence mehmet active'), /The licence of Mehmet is active/);
+    await mehmet.phone.configured(({ off }) => !off, { what: 'that it is on again' });
+    assert.ok(mehmet.able);
+    assert.match(await types('licence misafir@example.com trial 2 d'), /misafir@example\.com is trial/);
+    assert.match(await types('licence can plus'), /active, trial or ended/);
+
     const now = life.now();
     assert.match(await types('skip 1 h'), /^It is \d\d:\d\d\.$/);
     assert.ok(life.now() - now >= ms('1 h'));
@@ -616,7 +625,7 @@ async function pretendServer() {
   /** Every phone fetches its configuration again. */
   const changed = () => {
     version++;
-    for (const { id } of only().members) send(id, 'config.changed', { version: current() });
+    for (const { id } of only()?.members ?? []) send(id, 'config.changed', { version: current() });
   };
   const everybodyBut = (id) => only().members.filter((one) => one.id !== id).map((one) => one.id);
   const chat = (message) => {
@@ -662,13 +671,14 @@ async function pretendServer() {
     return found.sort((a, b) => a.dueAt.localeCompare(b.dueAt));
   }
 
+  const licences = new Map();
   const config = (email) => {
     const me = memberOf(email);
     const today = dayOf(now(), ZONE);
     const coming = me ? doses(me.id, today, addDays(today, 2)).filter(({ state }) => ['upcoming', 'due'].includes(state)) : [];
     const [next] = coming.map(({ id, name, dueAt }) => ({ doseId: id, title: name, at: dueAt }));
     return {
-      version: current(), serverTime: iso(now()), lang: 'tr',
+      version: current(), serverTime: iso(now()), lang: 'tr', off: licences.get(email) === 'ended',
       owner: { userId: users.get(email).id, families: me ? [{ familyId: only().id, memberId: me.id }] : [] },
       tracking: { enabled: true, movingIntervalSec: 45, movingDistanceM: 75, live: null },
       geofences: [...only()?.places.values() ?? []].map(({ id, lat, lng, radiusM }) => ({ placeId: id, lat, lng, radiusM })),
@@ -718,7 +728,10 @@ async function pretendServer() {
       ahead = body.to ? Date.parse(body.to) - Date.now() : ahead + body.advanceSec * 1000;
       return { now: iso(now()) };
     }],
-    ['POST /dev/licence', () => {}],
+    ['POST /dev/licence', ({ body }) => {
+      licences.set(body.email, body.state);
+      changed();
+    }],
     ['POST /auth/otp', ({ body }) => void mail(body.email, String(100_000 + mails.length))],
     ['POST /auth/verify', ({ body }) => {
       const { email, device } = body;

@@ -5,6 +5,7 @@ import { LANGS } from '../../core/i18n.ts';
 import type { SignedIn } from '../../core/identity.ts';
 import { Phone, Timezone } from '../../core/shapes.ts';
 import { members, users } from '../../db/schema/index.ts';
+import { requireMayHaveNumber } from '../families/change.ts';
 import { refreshEverywhere, requireMayShow } from '../families/people.ts';
 import { DisplayName } from '../families/shapes.ts';
 
@@ -23,6 +24,7 @@ export async function changeMe(ctx: Ctx, me: SignedIn, wanted: ProfileEdit): Pro
   const hasNewPhone = phone !== undefined && phone !== me.phone;
   const hasNewLang = lang !== undefined && lang !== me.lang;
   if (hasNewName) await requireMayShow(ctx, me.id);
+  if (hasNewPhone && phone !== null) await requireMayHaveNumber(ctx, me.id);
   await ctx.db.transaction(async (tx) => {
     // What was not sent stays as it is: another phone may be changing it at this moment.
     if (hasNewName || hasNewPhone || hasNewLang) {

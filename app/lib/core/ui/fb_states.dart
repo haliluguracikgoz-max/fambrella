@@ -203,6 +203,7 @@ class FbErrorState extends StatelessWidget {
 class FbGone extends StatelessWidget {
   const FbGone({this.title, this.body, this.action, super.key});
 
+  /// Instead of our words for everything. Then it needs no second line.
   final String? title;
   final String? body;
   final Widget? action;
@@ -211,7 +212,7 @@ class FbGone extends StatelessWidget {
   Widget build(BuildContext context) => FbMessage(
     icon: FbIcons.umbrellaSimple,
     title: title ?? context.l10n.coreGoneTitle,
-    body: body ?? context.l10n.coreGoneBody,
+    body: body ?? (title == null ? context.l10n.coreGoneBody : null),
     action: action,
   );
 }

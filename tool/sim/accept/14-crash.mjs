@@ -3,7 +3,7 @@ import { feature } from '../lib/accept.mjs';
 import { AT, near } from './stage.mjs';
 
 export default feature(14, 'Car crash detection', ({ proves, onPhone }) => {
-  onPhone('On only while driving. A strong impact followed by a sudden stop opens a full-screen **30 s** countdown with siren: "İyiyim" or "Yardım çağır".', 'the sensors and the countdown');
+  onPhone('On only while driving. A strong impact followed by a sudden stop opens a full-screen **30 s** countdown with siren: "İyiyim" or "Yardım iste".', 'the sensors and the countdown');
 
   proves('No answer starts an SOS of kind *crash*, with SMS if there is no internet.', async ({ household }) => {
     const { ayse, mehmet } = await household({ ayse: 'owner', mehmet: 'adult' });
