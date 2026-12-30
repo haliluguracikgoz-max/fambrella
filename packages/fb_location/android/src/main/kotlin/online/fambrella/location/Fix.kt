@@ -29,6 +29,13 @@ internal data class Fix(
     val trueSpeed: Float?
         get() = speed?.takeIf { accuracy <= 50 && (speedAccuracy == null || speedAccuracy <= maxOf(1.5f, it / 3)) }
 
+    /** The satellites are certain that it walks or drives. For a phone on a table they say up to 0.8. */
+    val isMoving: Boolean
+        get() = trueSpeed.let { it != null && it >= 1 && it - (speedAccuracy ?: 0.5f) >= 0.4 }
+
+    /** Measured by satellites, with a clear view of them. */
+    val isExact: Boolean get() = trueSpeed != null && accuracy <= 30
+
     /** Leaves out where it is, so that it cannot end up in a log. */
     override fun toString() = "Fix(${at / 1000} s, ±${accuracy.toInt()} m)"
 }
