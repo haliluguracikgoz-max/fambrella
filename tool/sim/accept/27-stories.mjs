@@ -44,6 +44,7 @@ export default feature(27, 'Stories', ({ also }) => {
       for (const people of [marked, control]) await step(people);
     };
     await world.until('13:00');
+    const start = world.now(); // the families moved in one after the other, perhaps with a pause between them
     await both(async (people) => {
       const { ayse, mehmet, zeynep } = people;
       await zeynep.app.consent('health');
@@ -67,7 +68,7 @@ export default feature(27, 'Stories', ({ also }) => {
     const eyes = [eyesOf(marked.ayse, marked.zeynep), eyesOf(control.ayse, control.zeynep)];
     const compare = async (when) => {
       const [hers, theirs] = [await eyes[0](), await eyes[1]()];
-      assert.deepEqual(differences(hers, theirs), [], when);
+      assert.deepEqual(differences(hers, theirs, { start }), [], when);
     };
     await compare('before it began');
 

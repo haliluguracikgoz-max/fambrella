@@ -243,6 +243,10 @@ export default feature(25, 'Strangers, people who left, and what a viewer may no
     await write(zeynep, 'Artık yok');
     await zeynep.phone.safe();
     await mehmet.phone.envelopes.next('sos.end');
+    await stage.settled();
+    await sleep('500 ms');
+    await mehmet.phone.envelopes.none(({ type }) => type !== 'config.changed', { during: 0 }); // the SOS stood in it until now
+    mehmet.phone.envelopes.clear();
     await zeynep.phone.batteryAt(9);
     await mehmet.phone.envelopes.none();
     await mehmet.screen.events.none(({ type }) => type !== 'sos.changed');

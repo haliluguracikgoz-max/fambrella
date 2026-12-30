@@ -54,13 +54,13 @@ export function eyesOf(viewer, other) {
   };
 }
 
-/** `apart`: how many seconds the two may be apart. */
-export function differences(one, two, { apart = 60 } = {}, path = '') {
-  if (typeof one === 'string' && typeof two === 'string') return sameText(one, two, apart) ? [] : [`${path}: ${show(one)} ≠ ${show(two)}`];
+/** `apart`: how many seconds the two may be apart. Before `start` they may be apart as much as they like. */
+export function differences(one, two, { apart = 60, start = 0 } = {}, path = '') {
+  if (typeof one === 'string' && typeof two === 'string') return sameText(one, two, apart, start) ? [] : [`${path}: ${show(one)} ≠ ${show(two)}`];
   if (typeof one === 'number' && typeof two === 'number') return Math.abs(one - two) <= tolerance(path, one, apart) ? [] : [`${path}: ${one} ≠ ${two}`];
   if (!one || !two || typeof one !== 'object' || typeof two !== 'object') return one === two ? [] : [`${path}: ${show(one)} ≠ ${show(two)}`];
   if (Array.isArray(one) && one.length !== two.length) return [`${path}: ${list(one)} ≠ ${list(two)}`];
-  return [...new Set([...Object.keys(one), ...Object.keys(two)])].flatMap((key) => differences(one[key], two[key], { apart }, path ? `${path} › ${key}` : key));
+  return [...new Set([...Object.keys(one), ...Object.keys(two)])].flatMap((key) => differences(one[key], two[key], { apart, start }, path ? `${path} › ${key}` : key));
 }
 
 /** A track and a history count in seconds since 1970, everything else with a unit in seconds or minutes is short. */
@@ -72,9 +72,12 @@ function tolerance(path, value, apart) {
 }
 
 /** Two texts are the same when they differ only in a time of day or a number of minutes, and only a little. */
-function sameText(one, two, apart) {
+function sameText(one, two, apart, start) {
   if (one === two) return true;
-  if (TIME.test(one) && TIME.test(two)) return Math.abs(Date.parse(one) - Date.parse(two)) <= apart * 1000;
+  if (TIME.test(one) && TIME.test(two)) {
+    const times = [one, two].map((text) => Date.parse(text));
+    return Math.max(...times) < start || Math.abs(times[0] - times[1]) <= apart * 1000;
+  }
   const minutes = Math.ceil(apart / 60);
   const parts = (text) => text.split(/(\d{1,2}[:.]\d\d|\d+(?= ?(?:dk|dakika|min)))/);
   const [these, those] = [parts(one), parts(two)];

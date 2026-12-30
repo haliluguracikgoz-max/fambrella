@@ -55,7 +55,9 @@ export default feature(9, 'Location history', ({ proves }) => {
       `${stays[1].from} instead of ${new Date(arrived).toISOString()}`);
     assert.equal(moves.length, 1);
     assert.equal(moves[0].motion, 'walking');
-    assert.ok(Math.abs(moves[0].distanceM - way.length) < way.length * 0.2, `${moves[0].distanceM} m instead of ${Math.round(way.length)} m`);
+    // What she walks inside the two places belongs to the stays there, so the way between them may be told shorter.
+    const [least, most] = [way.length - PLACES.home.radiusM - PLACES.school.radiusM, way.length * 1.2];
+    assert.ok(moves[0].distanceM > least && moves[0].distanceM < most, `${moves[0].distanceM} m instead of ${Math.round(way.length)} m`);
     const minutes = (Date.parse(moves[0].to) - Date.parse(moves[0].from)) / 60_000;
     assert.ok(minutes > 2 && minutes < 8, `${minutes} min on the way`);
   });
