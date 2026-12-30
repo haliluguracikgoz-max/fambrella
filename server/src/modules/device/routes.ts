@@ -5,6 +5,7 @@ import { DeviceConfig } from '../../core/deviceConfig.ts';
 import { deviceRoutes, type App } from '../../core/http.ts';
 import { LINK_HEADER } from '../../core/link/index.ts';
 import { Envelope, Protection, Receipts } from '../../core/link/protocol.ts';
+import { batteryNews } from '../../core/phones.ts';
 import { Battery, Id, LocPoint, Nothing, Time, Timezone } from '../../core/shapes.ts';
 import { phoneTime, plus } from '../../core/time.ts';
 import { RINGERS } from '../../db/schema/index.ts';
@@ -61,15 +62,16 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
 
     routes.post('/heartbeat', { schema: { body: Heartbeat, response: { 200: Answer } } }, async (req) => {
       const { device, body } = req;
-      const { battery, lastActivityAt, ringer, protection, configVersion } = body;
+      const { timezone, battery, lastActivityAt, ringer, protection, configVersion } = body;
       const now = ctx.clock.now();
       await ctx.phones.heard(device, {
         protection,
-        ...(battery && { batteryPct: battery.pct, batteryCharging: battery.charging }),
+        ...batteryNews(battery),
         ...(ringer && { ringer }),
         ...(configVersion !== null && { configVersion }),
         ...(lastActivityAt && { lastActivityAt: phoneTime(lastActivityAt, now) }),
       });
+      await ctx.phones.inTimezone(device, timezone);
       if (await ctx.phones.isMain(device)) {
         const { id: deviceId, userId } = device;
         await ctx.bus.emit('device.heartbeat', { userId, deviceId, at: now, battery, lastActivityAt });
@@ -80,10 +82,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     const Locations = z.object({ points: z.array(LocPoint).max(200), battery: Battery.nullable() });
     routes.post('/locations', { schema: { body: Locations, response: { 200: Answer } } }, async (req) => {
       const { battery, points } = req.body;
-      await ctx.phones.heard(
-        req.device,
-        battery ? { batteryPct: battery.pct, batteryCharging: battery.charging } : {},
-      );
+      await ctx.phones.heard(req.device, batteryNews(battery));
       await ctx.positions.record(req.device, points);
       return answer(req);
     });
@@ -113,7 +112,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
       const isOver = at < plus(now, '-5m') || (heardAt && heardAt > plus(at, '30s'));
       if (isOver) return ctx.phones.heard(req.device);
       await ctx.phones.once(req.device, `power-off:${at.toISOString()}`, async () => {
-        await ctx.phones.poweredOff(req.device, at);
+        await ctx.phones.poweredOff(req.device, at, battery);
         if (!(await ctx.phones.isMain(req.device))) return;
         await ctx.bus.emit('device.powerOff', { userId, deviceId, at, battery });
       });

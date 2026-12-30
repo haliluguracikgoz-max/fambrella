@@ -39,8 +39,10 @@
     <string name="fb_core_service_offline_text">The siren and SOS calls can\'t reach this phone right now.</string>
     <string name="fb_core_stopped">This phone isn\'t connected to your family</string>
     <string name="fb_core_stopped_text">Android stopped the connection. Tap to connect again.</string>
-    <string name="fb_core_revoked">You\'re signed out on this phone</string>
-    <string name="fb_core_revoked_text">Your family can\'t reach you here. Open the app and sign in again.</string>
+    <string name="fb_core_ended">Protection is off. Turn it back on?</string>
+    <string name="fb_core_ended_start">Turn back on</string>
+    <string name="fb_core_revoked">Fambrella no longer protects this phone</string>
+    <string name="fb_core_revoked_text">It was signed out from elsewhere. Tap to sign in again.</string>
 
     <!-- After a button in a notification was pressed -->
     <string name="fb_core_action_sending">Sending</string>

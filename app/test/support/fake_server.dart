@@ -90,6 +90,9 @@ class FakeServer implements HttpClientAdapter {
   /// Everything the app asked for, oldest first.
   final requests = <FakeRequest>[];
 
+  /// The calls nobody has taught it. They got a 404.
+  final unanswered = <String>{};
+
   /// The live connections. The newest is the last one.
   final sockets = <FakeSocket>[];
 
@@ -151,6 +154,7 @@ class FakeServer implements HttpClientAdapter {
     try {
       final answer = _answers[request.call];
       if (answer == null) {
+        unanswered.add(request.call);
         throw FakeError(
           404,
           'not_found',

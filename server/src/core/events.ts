@@ -74,6 +74,8 @@ declare module './bus.ts' {
       /** The member who received it. */
       memberId: string | null;
     };
+    /** The person is in another time zone now: their day, their hours and their times of day have moved. */
+    'person.timezone': { userId: string; timezone: string };
     'member.joined': { familyId: string; memberId: string; userId: string };
     /**
      * Left or was removed. The row still exists with status `left`. `gone`: the account or the whole family is being
