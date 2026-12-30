@@ -4,8 +4,8 @@
     <string name="fb_widget_family">العائلة</string>
     <string name="fb_widget_sos">SOS</string>
     <string name="fb_widget_ok">أنا بخير</string>
-    <string name="fb_widget_family_about">مكان عائلتك بنظرة واحدة، مع زرَّي «أنا بخير» وSOS</string>
-    <string name="fb_widget_sos_about">يفتح شاشة SOS، ثم يكفي الضغط المطوّل لطلب المساعدة</string>
+    <string name="fb_widget_family_about">مكان عائلتك بنظرة واحدة، مع زرّ «أنا بخير» وزرّ SOS</string>
+    <string name="fb_widget_sos_about">يفتح صفحة الطوارئ، وهناك تكفي ضغطة مطوّلة لطلب المساعدة</string>
     <string name="fb_widget_ok_about">يُخبر عائلتك بأنك بخير بلمسة واحدة</string>
 
     <!-- One sentence instead of the family -->
@@ -15,23 +15,23 @@
 
     <!-- Under a person: where, or what is wrong. The short one is used when the panel is narrow. -->
     <string name="fb_widget_on_map">على الخريطة</string>
-    <string name="fb_widget_unreachable">يتعذّر الوصول</string>
+    <string name="fb_widget_unreachable">الهاتف لا يستجيب</string>
     <string name="fb_widget_unreachable_short">لا إشارة</string>
     <string name="fb_widget_off">الهاتف مغلق</string>
     <string name="fb_widget_off_short">مغلق</string>
     <string name="fb_widget_hidden">الموقع متوقف</string>
-    <string name="fb_widget_hidden_short">متوقف</string>
+    <string name="fb_widget_hidden_short">بلا موقع</string>
     <string name="fb_widget_paused">الحماية متوقفة</string>
-    <string name="fb_widget_paused_short">متوقفة</string>
+    <string name="fb_widget_paused_short">بلا حماية</string>
     <string name="fb_widget_how_are_you">كيف حالك؟</string>
     <string name="fb_widget_battery">البطارية\u00A0%1$s%%</string>
     <string name="fb_widget_battery_short">%1$s%%</string>
-    <string name="fb_widget_together">جميعكم معًا</string>
+    <string name="fb_widget_together">كلكم معًا</string>
 
     <!-- Since when, as it is read out -->
     <string name="fb_widget_now">منذ\u00A0لحظات</string>
     <plurals name="fb_widget_since_minutes">
-        <item quantity="zero">منذ\u00A0%1$s\u00A0دقيقة</item>
+        <item quantity="zero">منذ\u00A0لحظات</item>
         <item quantity="one">منذ\u00A0دقيقة</item>
         <item quantity="two">منذ\u00A0دقيقتين</item>
         <item quantity="few">منذ\u00A0%1$s\u00A0دقائق</item>
@@ -39,7 +39,7 @@
         <item quantity="other">منذ\u00A0%1$s\u00A0دقيقة</item>
     </plurals>
     <plurals name="fb_widget_since_hours">
-        <item quantity="zero">منذ\u00A0%1$s\u00A0ساعة</item>
+        <item quantity="zero">منذ\u00A0أقل\u00A0من\u00A0ساعة</item>
         <item quantity="one">منذ\u00A0ساعة</item>
         <item quantity="two">منذ\u00A0ساعتين</item>
         <item quantity="few">منذ\u00A0%1$s\u00A0ساعات</item>
@@ -47,7 +47,7 @@
         <item quantity="other">منذ\u00A0%1$s\u00A0ساعة</item>
     </plurals>
     <plurals name="fb_widget_since_days">
-        <item quantity="zero">منذ\u00A0%1$s\u00A0يوم</item>
+        <item quantity="zero">منذ\u00A0أقل\u00A0من\u00A0يوم</item>
         <item quantity="one">منذ\u00A0يوم</item>
         <item quantity="two">منذ\u00A0يومين</item>
         <item quantity="few">منذ\u00A0%1$s\u00A0أيام</item>
@@ -84,7 +84,7 @@
 
     <!-- When the phone of a person was last heard -->
     <plurals name="fb_widget_minutes_ago">
-        <item quantity="zero">قبل\u00A0%1$s\u00A0دقيقة</item>
+        <item quantity="zero">قبل\u00A0لحظات</item>
         <item quantity="one">قبل\u00A0دقيقة</item>
         <item quantity="two">قبل\u00A0دقيقتين</item>
         <item quantity="few">قبل\u00A0%1$s\u00A0دقائق</item>
@@ -92,7 +92,7 @@
         <item quantity="other">قبل\u00A0%1$s\u00A0دقيقة</item>
     </plurals>
     <plurals name="fb_widget_hours_ago">
-        <item quantity="zero">قبل\u00A0%1$s\u00A0ساعة</item>
+        <item quantity="zero">قبل\u00A0أقل\u00A0من\u00A0ساعة</item>
         <item quantity="one">قبل\u00A0ساعة</item>
         <item quantity="two">قبل\u00A0ساعتين</item>
         <item quantity="few">قبل\u00A0%1$s\u00A0ساعات</item>
@@ -100,7 +100,7 @@
         <item quantity="other">قبل\u00A0%1$s\u00A0ساعة</item>
     </plurals>
     <plurals name="fb_widget_days_ago">
-        <item quantity="zero">قبل\u00A0%1$s\u00A0يوم</item>
+        <item quantity="zero">قبل\u00A0أقل\u00A0من\u00A0يوم</item>
         <item quantity="one">قبل\u00A0يوم</item>
         <item quantity="two">قبل\u00A0يومين</item>
         <item quantity="few">قبل\u00A0%1$s\u00A0أيام</item>
@@ -119,14 +119,14 @@
     <string name="fb_widget_sent">تم الإرسال</string>
     <string name="fb_widget_waiting">بانتظار الاتصال</string>
     <string name="fb_widget_failed">لم يُرسل</string>
-    <string name="fb_widget_sos_sending">جارٍ إرسال SOS</string>
-    <string name="fb_widget_sos_running">‏SOS مستمر</string>
+    <string name="fb_widget_sos_sending">جارٍ إرسال النداء</string>
+    <string name="fb_widget_sos_running">النداء مفعّل</string>
 
     <!-- For people who listen instead of looking -->
     <string name="fb_widget_spoken_person">‏%1$s: %2$s</string>
     <string name="fb_widget_spoken_and">%1$s، %2$s</string>
     <string name="fb_widget_spoken_sos">SOS، زر الطوارئ</string>
-    <string name="fb_widget_spoken_call">الاتصال بالرقم %1$s. لن تُبلَّغ عائلتك.</string>
+    <string name="fb_widget_spoken_call">الاتصال بالرقم %1$s. لن نخبر عائلتك بذلك.</string>
     <plurals name="fb_widget_spoken_others">
         <item quantity="zero">%1$s شخص آخر</item>
         <item quantity="one">شخص آخر</item>

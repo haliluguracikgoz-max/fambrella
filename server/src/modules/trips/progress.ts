@@ -5,7 +5,7 @@ import { isCutOff } from '../../core/emergencies.ts';
 import type { LocPoint } from '../../core/shapes.ts';
 import { later, plus } from '../../core/time.ts';
 import { trips } from '../../db/schema/index.ts';
-import { firstStay, settle, settlesAt, sideOf, type Stay } from '../places/stay.ts';
+import { firstStay, settle, settlesAt, sideOf, SILENCE, type Stay } from '../places/stay.ts';
 import { finish } from './ending.ts';
 import { advance, estimate, type Course } from './eta.ts';
 import { tellFollowers } from './news.ts';
@@ -16,7 +16,6 @@ import {
   during,
   idsOf,
   isRunning,
-  justAfter,
   listenFrom,
   shownMetres,
   SILENT,
@@ -93,9 +92,8 @@ async function lookAhead(
 ): Promise<void> {
   const now = ctx.clock.now();
   const from = later(plus(trip.startedAt, `-${JUST_BEFORE}`), plus(oldest, RECENT));
-  const fixes = (await ctx.positions.trail(traveller, traveller, from, justAfter(now))).filter(
-    ({ at }) => !isSecret(at),
-  );
+  // Without an end: the clock of the phone may run ahead.
+  const fixes = (await ctx.positions.trail(traveller, traveller, from)).filter(({ at }) => !isSecret(at));
   const last = fixes.at(-1);
   if (!last || last.at < trip.startedAt) return;
 
@@ -125,7 +123,7 @@ async function lookAhead(
     await ctx.jobs.schedule({
       key: `trip:${trip.id}:settle`,
       kind: 'trip.settle',
-      runAt: settlesAt(circleOf(trip), stay),
+      runAt: later(settlesAt(circleOf(trip), stay), plus(now, SILENCE)),
       payload: { tripId: trip.id },
     });
   }
@@ -178,12 +176,7 @@ export const settleTrip = (ctx: Ctx, id: string): Promise<void> =>
     const isSecret = await silenceOf(ctx, trip, traveller);
     if (!awayAt || isSecret(now)) return;
     const circle = circleOf(trip);
-    const fixes = await ctx.positions.trail(
-      traveller,
-      traveller,
-      later(awayAt, plus(now, RECENT)),
-      justAfter(now),
-    );
+    const fixes = await ctx.positions.trail(traveller, traveller, later(awayAt, plus(now, RECENT)));
     const open = firstStay(
       circle,
       fixes.filter(({ at }) => !isSecret(at)),

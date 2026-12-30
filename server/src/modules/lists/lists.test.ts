@@ -260,7 +260,7 @@ describe('who has to do it', () => {
     await kit.clock.advance('50s');
     expect(texts(can)).toEqual([]);
     await kit.clock.advance('10s');
-    expect(texts(can)).toEqual(['Ayşe sana 2 iş verdi | Odanı topla, Çöpü çıkar']);
+    expect(texts(can)).toEqual(['Ayşe sana 2 görev verdi | Odanı topla, Çöpü çıkar']);
     expect(kit.pushes(can)[0]?.notify).toMatchObject({
       channel: 'lists',
       link: `/lists/${tasks}`,
@@ -280,7 +280,7 @@ describe('who has to do it', () => {
       await write(ayse, tasks, `İş ${i}`, { assigneeId: can.id });
       await kit.clock.advance('40s');
     }
-    expect(texts(can)).toEqual(['Ayşe sana 8 iş verdi | İş 1, İş 2, İş 3, İş 4 ve 4 tane daha']);
+    expect(texts(can)).toEqual(['Ayşe sana 8 görev verdi | İş 1, İş 2, İş 3, İş 4 ve 4 tane daha']);
   });
 
   test('hears nothing of what is done, taken back, given to somebody else or taken by themselves', async () => {
@@ -293,7 +293,7 @@ describe('who has to do it', () => {
     await write(can, tasks, 'Ödev', { assigneeId: can.id });
     await kit.clock.advance('2m');
     expect(texts(can)).toEqual([]);
-    expect(texts(mehmet)).toEqual(['Ayşe sana bir iş verdi | Köpeği gezdir']);
+    expect(texts(mehmet)).toEqual(['Ayşe sana bir görev verdi | Köpeği gezdir']);
   });
 
   test('hears about each list by itself, and about several people in one sentence', async () => {
@@ -303,7 +303,7 @@ describe('who has to do it', () => {
     await write(ayse, tasks, 'Kombi servisini ara', { dueAt: '2027-03-02', assigneeId: mehmet.id });
     await kit.clock.advance('1m');
     expect(texts(mehmet).toSorted()).toEqual([
-      'Ayşe sana bir iş verdi | Kombi servisini ara · Yarın',
+      'Ayşe sana bir görev verdi | Kombi servisini ara · Yarın',
       'Senden 2 şey isteniyor | Süt 2, Kuruyemiş 500 g',
     ]);
     await write(ayse, market, 'Ekmek', { assigneeId: mehmet.id });

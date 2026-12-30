@@ -25,7 +25,7 @@ void main() {
       adds: [
         for (final (i, (icon, words)) in const [
           (FbIcons.calendarBlank, 'Randevu'),
-          (FbIcons.checkCircle, 'Yapılacak'),
+          (FbIcons.checkSquare, 'Görev'),
           (FbIcons.pill, 'İlaç'),
         ].indexed)
           TodayAdd(
