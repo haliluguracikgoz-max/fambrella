@@ -53,6 +53,11 @@ export class Dev {
     if (!this.#licensed.has(email)) await this.licence(email, 'active');
   }
 
+  /** This one signs in like anybody: seven days, and then it is over. */
+  startsFree(email) {
+    this.#licensed.add(email);
+  }
+
   async #call(method, path, body) {
     const response = await fetch(`${this.api}/v1/dev/${path}`, {
       method, body: body && JSON.stringify(body), headers: body && { 'content-type': 'application/json' },

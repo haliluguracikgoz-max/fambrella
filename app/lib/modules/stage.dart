@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/core/services.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
 import 'package:fambrella/domain/family/family.dart';
@@ -129,8 +130,31 @@ String? gate(AppStage stage, String path) {
           under('/timers');
       return fits ? null : Links.start;
     case AppStage.simple:
-      return isEntry || Links.isTab(path) ? Links.simple : null;
+      return isForOneMoreFamily ? null : _bigPageFor(path);
     case AppStage.ready:
-      return isEntry || path == Links.simple ? Links.home : null;
+      return isEntry || under(Links.simple) ? Links.home : null;
   }
+}
+
+/// The page of the big-button interface that stands for [path], or null when [path] is
+/// fine there. Everything without a big page of its own leads to the large tiles: nobody
+/// lands outside by accident, not even through a notification.
+String? _bigPageFor(String path) {
+  bool under(String root) => path == root || path.startsWith('$root/');
+  final isFine =
+      under(Links.simple) ||
+      // Somebody needs an answer, or the page asks before the phone does.
+      under('/checkins') ||
+      under('/timers') ||
+      under(Links.healthConsent) ||
+      under(Links.locationDisclosure) ||
+      under(Links.smsDisclosure) ||
+      // The message before the trial ends leads there.
+      under(Links.licence) ||
+      Links.inviteIn(path) != null;
+  if (isFine) return null;
+  if (under(Links.messages)) return '${Links.simple}$path';
+  if (under('/member')) return '${Links.simple}/call';
+  final isMedicine = under(Links.today) || under('/meds');
+  return isMedicine && FbBuild.health ? '${Links.simple}/meds' : Links.simple;
 }

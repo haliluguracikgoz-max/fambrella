@@ -34,8 +34,8 @@ export class Handset {
     this.app = new App({ world: run.world, api: run.api, dev: run.dev, network: this.network, lang, device });
   }
 
-  async signIn(email) {
-    const { deviceId, deviceToken } = await this.app.signIn(email);
+  async signIn(email, code) {
+    const { deviceId, deviceToken } = await this.app.signIn(email, code);
     if (this.app.gone) throw new Error(OVER);
     this.phone = new Phone({
       world: this.run.world, api: this.run.api, network: this.network, deviceId, deviceToken, patience: this.patience,
@@ -57,8 +57,8 @@ export class Person {
   fid = null; //      the family of the moment
   id = null; //       and who this person is in it
 
-  constructor(run, { name, number = null, lang = 'tr', email = `${name.toLowerCase()}@example.com`, patience = 0.1 }) {
-    Object.assign(this, { run, name, number, lang, email, patience });
+  constructor(run, { name, number = null, lang = 'tr', email = `${name.toLowerCase()}@example.com`, code, patience = 0.1 }) {
+    Object.assign(this, { run, name, number, lang, email, code, patience });
   }
 
   /** Another phone or tablet, with the app at its first screen. */
@@ -69,7 +69,7 @@ export class Person {
   }
 
   signIn(device) {
-    return this.pickUp(device).signIn(this.email);
+    return this.pickUp(device).signIn(this.email, this.code);
   }
 
   // the phone in the hand

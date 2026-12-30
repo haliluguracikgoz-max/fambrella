@@ -40,7 +40,7 @@ void main() {
     expect(app.router.canPop(), isFalse);
   });
 
-  testApp('with the big buttons it leads to the page of the person', (
+  testApp('with the big buttons it leads to the people one can call', (
     tester,
     app,
   ) async {
@@ -56,7 +56,8 @@ void main() {
     await app.open(tester, leadsTo: Links.simple);
     app.read(linkOpenerProvider).open('fambrella://member/zeynep');
     await tester.pumpAndSettle();
-    expect(app.path, Links.person('zeynep'));
+    expect(app.path, '${Links.simple}/call');
+    expect(find.text('Zeynep'), findsOneWidget);
     app.router.pop();
     await tester.pumpAndSettle();
     expect(app.path, Links.simple);

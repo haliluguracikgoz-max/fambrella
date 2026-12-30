@@ -2,6 +2,5 @@
   "@@locale": "pt",
   "simpleMenu": "Modo simples",
   "simpleCall": "Ligar",
-  "simpleHelp": "Pedir ajuda",
-  "simpleLeave": "Voltar ao modo normal"
+  "simpleHelp": "Pedir ajuda"
 }
