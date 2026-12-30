@@ -2,6 +2,7 @@ import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:fambrella/domain/family/member.dart';
 import 'package:fambrella/domain/family/person_words.dart';
+import 'package:fambrella/domain/history/history_day.dart';
 import 'package:fambrella/domain/places/places.dart';
 import 'package:fambrella/domain/sharing/locations.dart';
 import 'package:flutter/material.dart';
@@ -21,16 +22,22 @@ extension RoleText on Role {
 }
 
 /// Where people are, in words, with everything this phone knows:
-/// `ref.watch(wordsProvider)(member, context.format)`.
+/// `ref.watch(wordsProvider)(member, context.format)`. With the day of somebody it can
+/// also say since when they are on the way.
 final wordsProvider =
-    Provider.autoDispose<PersonWords Function(Member member, FbFormat format)>((
-      ref,
-    ) {
+    Provider.autoDispose<
+      PersonWords Function(Member member, FbFormat format, {HistoryDay? today})
+    >((ref) {
       final locations =
           ref.watch(locationsProvider).valueOrNull?.value ?? const Locations();
       final places = ref.watch(placesProvider).valueOrNull?.value ?? const [];
-      return (member, format) =>
-          PersonWords.of(member, format, locations: locations, places: places);
+      return (member, format, {today}) => PersonWords.of(
+        member,
+        format,
+        locations: locations,
+        places: places,
+        today: today,
+      );
     });
 
 /// The avatar of a member with the state of the phone.

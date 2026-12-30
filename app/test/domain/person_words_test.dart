@@ -1,9 +1,24 @@
 import 'package:clock/clock.dart';
 
+import '../features/history/days.dart';
 import '../support/app.dart';
 
 void main() {
   setUpAll(FbFormat.prepare);
+
+  PersonWords person(
+    Json presence, {
+    FbLanguage language = FbLanguage.tr,
+    Json? locations,
+    String id = 'zeynep',
+    HistoryDay? today,
+  }) => PersonWords.of(
+    Member.fromJson({...memberJson(id), 'presence': presence}),
+    FbFormat(language),
+    locations: Locations.fromJson(locations ?? locationsJson()),
+    places: readList(placesJson(), Place.fromJson),
+    today: today,
+  );
 
   /// Title and the two parts of the line about somebody.
   (String, String, String?) words(
@@ -12,11 +27,11 @@ void main() {
     Json? locations,
     String id = 'zeynep',
   }) => withClock(Clock.fixed(shotTime), () {
-    final result = PersonWords.of(
-      Member.fromJson({...memberJson(id), 'presence': presence}),
-      FbFormat(language),
-      locations: Locations.fromJson(locations ?? locationsJson()),
-      places: readList(placesJson(), Place.fromJson),
+    final result = person(
+      presence,
+      language: language,
+      locations: locations,
+      id: id,
     );
     return (result.title, result.what, result.when);
   });
@@ -65,10 +80,99 @@ void main() {
     );
   });
 
-  test('moving is only said of somebody who moves now', () {
-    final moving = words(presenceJson('ok'), id: 'mehmet');
-    expect(moving.$1, startsWith('Mehmet '));
-    expect(moving.$3, isNull);
+  group('without a place', () {
+    /// Zeynep somewhere in the street, heard [heard] ago, seen [seen] ago.
+    PersonWords somewhere({
+      String motion = 'still',
+      Duration heard = Duration.zero,
+      Duration seen = Duration.zero,
+      HistoryDay? today,
+    }) => withClock(Clock.fixed(shotTime), () {
+      final locations = locationsJson(who: ['zeynep']);
+      final point = ((locations['items'] as List).single as Json)['point'];
+      (point as Json)
+        ..['motion'] = motion
+        ..['at'] = shotTime.subtract(heard).toUtc().toIso8601String();
+      return person(
+        presenceJson('ok', seen: seen),
+        locations: locations,
+        today: today,
+      );
+    });
+    final format = FbFormat(FbLanguage.tr);
+
+    test('somebody who moves is on the way, for five minutes', () {
+      final now = somewhere(motion: 'vehicle');
+      expect(now.title, 'Zeynep yolda');
+      expect(now.status(format.l10n), 'Yolda');
+      expect(now.below(format), startsWith('Evden '));
+
+      final before = somewhere(
+        motion: 'vehicle',
+        heard: const Duration(minutes: 6),
+      );
+      expect(before.title, 'Zeynep');
+      expect(before.when, '6 dk önce');
+      expect(before.spot, isNull);
+    });
+
+    test('somebody who sits still is there while the phone speaks', () {
+      const hour = Duration(hours: 1);
+      final sitting = somewhere(heard: hour);
+      expect(sitting.what, startsWith('Evden '));
+      expect(sitting.when, isNull);
+      expect(sitting.spot, PersonSpot.elsewhere);
+
+      final silent = somewhere(heard: hour, seen: const Duration(minutes: 31));
+      expect(silent.when, '31 dk önce');
+      expect(silent.spot, isNull);
+    });
+
+    test('the day knows since when', () {
+      HistoryDay day(void Function(Recorded day) record) =>
+          withClock(Clock.fixed(shotTime), () {
+            final recorded = Recorded(todayDay);
+            record(recorded);
+            return recorded.decoded;
+          });
+      final zeynep = memberAt('zeynep');
+      final moving = day(
+        (d) => d
+          ..stay('00:00', '09:20', at: homeAt, place: homePlace)
+          ..move('09:20', '09:41', 3200, 'vehicle', [homeAt, zeynep]),
+      );
+      expect(
+        somewhere(motion: 'vehicle', today: moving).below(format),
+        '21 dakikadır',
+      );
+      expect(somewhere(today: moving).when, isNull, reason: 'has just arrived');
+
+      final here = day((d) => d.stay('08:30', '09:41', at: zeynep));
+      expect(somewhere(today: here).when, '1 saattir');
+      final sinceYesterday = day((d) => d.stay('00:00', '09:41', at: zeynep));
+      expect(somewhere(today: sinceYesterday).when, 'dünden beri');
+      final left = day((d) => d.stay('08:30', '09:41', at: homeAt));
+      expect(somewhere(today: left).when, isNull);
+    });
+  });
+
+  test('knows where I am, for sentences of its own', () {
+    PersonSpot? spot(Json presence) => withClock(
+      Clock.fixed(shotTime),
+      () => person(presence, id: 'ayse').spot,
+    );
+    expect(spot(presenceJson('ok', place: 'home')), PersonSpot.home);
+    expect(
+      spot(presenceJson('ok', place: 'grandparents')),
+      PersonSpot.elsewhere,
+    );
+    expect(
+      spot(
+        presenceJson('ok', place: 'home', seen: const Duration(minutes: 45)),
+      ),
+      isNull,
+      reason: 'Nobody says "you are" about an old position',
+    );
   });
 
   test('has words in every language', () {
