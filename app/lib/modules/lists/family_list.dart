@@ -48,19 +48,22 @@ class FamilyList {
 
   ListItem? item(String id) => items.firstWhereOrNull((item) => item.id == id);
 
-  /// Who is in the shop right now: somebody else has ticked at least two things in the
-  /// last half hour, the latest a moment ago, and something is still missing.
+  /// Who is in the shop right now: somebody else has ticked two things within ten
+  /// minutes, the latest less than ten minutes ago, and something is still missing.
   String? shopper({required DateTime now, String? meId}) {
     if (!isShopping || open.isEmpty) return null;
-    DateTime ago(int minutes) => now.subtract(Duration(minutes: minutes));
-    final recent = [
-      for (final item in done)
-        if (item.doneBy != null && item.doneAt!.isAfter(ago(30))) item,
-    ];
-    final latest = recent.firstOrNull;
+    final ticked = done.where((item) => item.doneBy != null);
+    final latest = ticked.firstOrNull;
     if (latest == null || latest.doneBy == meId) return null;
-    final hasMore = recent.skip(1).any((item) => item.doneBy == latest.doneBy);
-    return hasMore && latest.doneAt!.isAfter(ago(15)) ? latest.doneBy : null;
+    final before = ticked
+        .skip(1)
+        .firstWhereOrNull((item) => item.doneBy == latest.doneBy);
+    bool isSoonAfter(ListItem? item, DateTime then) =>
+        item != null &&
+        then.difference(item.doneAt!) < const Duration(minutes: 10);
+    return isSoonAfter(latest, now) && isSoonAfter(before, latest.doneAt!)
+        ? latest.doneBy
+        : null;
   }
 
   FamilyList copyWith({

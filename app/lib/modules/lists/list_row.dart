@@ -32,7 +32,7 @@ class ListRow extends StatelessWidget {
   final String? note;
   final bool isLate;
 
-  /// At the end: a face, or "Kim?".
+  /// At the end: a face, or "Kim?", and what a screen reader says for it.
   final Widget? trailing;
   final String? spokenTrailing;
 
@@ -48,8 +48,8 @@ class ListRow extends StatelessWidget {
   final bool isLit;
   final ValueChanged<bool> onTick;
 
-  /// Without it the whole row ticks, so that nobody has to aim in the supermarket. With
-  /// it only the circle does, and the words open.
+  /// The end of the row opens it. The rest ticks, so that nobody has to aim in the
+  /// supermarket, and without this the whole row does.
   final VoidCallback? onOpen;
 
   /// Where the words start.
@@ -61,23 +61,34 @@ class ListRow extends StatelessWidget {
     final t = context.type;
     final format = context.format;
     final duration = context.reduceMotion ? Duration.zero : FbMotion.fast;
-    void tick() => onTick(!isDone);
 
     // Circle, first line and face share one line, whatever the size of the text.
     final line = math.max(28.0, 24 * context.textScale);
+    final above = isSunk ? 10.0 : 14.0;
     Widget onLine(Widget child) => SizedBox(
       height: line,
       child: Center(widthFactor: 1, child: child),
     );
 
-    final row = ConstrainedBox(
+    final end = trailing == null
+        ? null
+        : Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              FbSpace.item,
+              above,
+              FbSpace.margin,
+              above,
+            ),
+            child: onLine(trailing!),
+          );
+    final words = ConstrainedBox(
       constraints: BoxConstraints(minHeight: isSunk ? 48 : 56),
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           FbSpace.margin,
-          isSunk ? 10 : 14,
-          FbSpace.margin,
-          isSunk ? 10 : 14,
+          above,
+          end == null ? FbSpace.margin : 0,
+          above,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +104,7 @@ class ListRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: words - FbSpace.margin - 26),
+            const SizedBox(width: ListRow.words - FbSpace.margin - 26),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,17 +145,36 @@ class ListRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) ...[
-              const SizedBox(width: FbSpace.item),
-              onLine(trailing!),
-            ],
           ],
         ),
       ),
     );
+    Widget withEnd(Widget words, Widget? end) => end == null
+        ? words
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: words),
+              end,
+            ],
+          );
 
-    final spoken = [text, amount, note, spokenTrailing].nonNulls.join(', ');
     final open = onOpen;
+    final ticks = Semantics(
+      checked: isDone,
+      label: [
+        text,
+        amount,
+        note,
+        if (open == null) spokenTrailing,
+      ].nonNulls.join(', '),
+      child: FbTap(
+        onTap: () => onTick(!isDone),
+        child: ExcludeSemantics(
+          child: withEnd(words, open == null ? end : null),
+        ),
+      ),
+    );
     return AnimatedContainer(
       duration: duration,
       color: isLit ? c.rainSoft : c.rainSoft.withValues(alpha: 0),
@@ -154,42 +184,21 @@ class ListRow extends StatelessWidget {
           if (!isSunk)
             SizedBox(
               height: FbSize.hairline,
-              child: hasLine ? const FbHairline(indent: words) : null,
+              child: hasLine ? const FbHairline(indent: ListRow.words) : null,
             ),
-          if (open == null)
-            Semantics(
-              checked: isDone,
-              label: spoken,
-              child: FbTap(
-                onTap: tick,
-                child: ExcludeSemantics(child: row),
-              ),
-            )
-          else
-            Stack(
-              children: [
-                Semantics(
-                  button: true,
-                  label: spoken,
-                  child: FbTap(
-                    onTap: open,
-                    child: ExcludeSemantics(child: row),
+          withEnd(
+            ticks,
+            open == null || end == null
+                ? null
+                : Semantics(
+                    button: true,
+                    label: spokenTrailing,
+                    child: FbTap(
+                      onTap: open,
+                      child: ExcludeSemantics(child: end),
+                    ),
                   ),
-                ),
-                // The circle is small, what one touches is not.
-                PositionedDirectional(
-                  start: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: words,
-                  child: Semantics(
-                    checked: isDone,
-                    label: text,
-                    child: FbTap(onTap: tick, child: const SizedBox.expand()),
-                  ),
-                ),
-              ],
-            ),
+          ),
         ],
       ),
     );

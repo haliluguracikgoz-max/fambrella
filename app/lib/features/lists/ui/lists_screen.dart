@@ -21,14 +21,20 @@ class ListsScreen extends ConsumerWidget {
       if (context.mounted) unawaited(context.push(Links.list(id)));
     }
 
+    final answer = ref.watch(listsProvider);
+    final lists = answer.hasError ? null : answer.valueOrNull?.value;
     return FbPage(
       title: l10n.listsTitle,
       onRefresh: () => ref.read(listsProvider.notifier).refresh(),
       actions: [
-        FbIconButton(FbIcons.plus, label: l10n.listsNew, onPressed: create),
+        if (lists?.isNotEmpty ?? false)
+          FbIconButton(FbIcons.plus, label: l10n.listsNew, onPressed: create),
       ],
+      bottom: lists?.isEmpty ?? false
+          ? FbButton(l10n.listsNew, onPressed: create)
+          : null,
       body: FbData(
-        value: ref.watch(listsProvider),
+        value: answer,
         onRetry: () => ref.invalidate(listsProvider),
         skeleton: const FbSkeletonRows(count: 2, avatar: false),
         isEmpty: (lists) => lists.isEmpty,
@@ -36,7 +42,6 @@ class ListsScreen extends ConsumerWidget {
           picture: 'lists',
           title: l10n.listsNoneTitle,
           body: l10n.listsNoneBody,
-          action: FbButton(l10n.listsNew, expand: false, onPressed: create),
         ),
         builder: (context, lists) =>
             FbGroup(children: [for (final list in lists) _ListEntry(list)]),
@@ -64,10 +69,7 @@ class _ListEntry extends StatelessWidget {
           ? list.isShopping
                 ? l10n.listsNothingNeeded
                 : l10n.listsNothingToDo
-          : open
-                .take(list.isShopping ? 3 : 1)
-                .map((item) => item.text)
-                .join(', '),
+          : open.take(3).map((item) => item.text).join(', '),
       value: open.isEmpty ? null : context.format.number(open.length),
       chevron: false,
       onTap: () => context.push(Links.list(list.id)),

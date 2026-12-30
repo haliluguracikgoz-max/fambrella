@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
@@ -57,6 +58,9 @@ class ListPage extends ConsumerStatefulWidget {
 class _ListPageState extends ConsumerState<ListPage> {
   final _rows = GlobalKey<GlidingRowsState>();
 
+  /// The finished tasks are to be seen, not only how many there are.
+  bool _showsDone = false;
+
   /// What this person has just ticked or brought back, as it was before. It keeps its
   /// place for a moment, so that nothing moves away under a finger.
   final _resting = <String, ListItem>{};
@@ -81,7 +85,7 @@ class _ListPageState extends ConsumerState<ListPage> {
     setState(() => _resting.putIfAbsent(item.id, () => item));
     _settling?.cancel();
     _settling = Timer(
-      const Duration(milliseconds: 1200),
+      const Duration(seconds: 2),
       () => setState(_resting.clear),
     );
     unawaited(widget.writer.tick(list.id, item, done: done));
@@ -144,22 +148,23 @@ class _ListPageState extends ConsumerState<ListPage> {
     final item = list?.item(id);
     if (list == null || item == null) return;
     FocusScope.of(context).unfocus();
-    final draft = ItemDraft(item);
-    final isRemoved = await showFbSheet<bool>(
+    final answer = await showFbSheet<ItemAnswer>(
       context,
-      builder: (_) => ItemSheet(kind: list.kind, draft: draft),
+      builder: (_) =>
+          ItemSheet(kind: list.kind, item: item, usual: widget.usual),
     );
+    if (answer == null) return;
     // Somebody else may have changed it in the meantime.
     final now = _list?.item(id) ?? item;
-    if (isRemoved ?? false) {
+    if (answer.isRemoved) {
       final removed = await widget.writer.remove(list.id, now);
       if (!mounted) return;
       _offerUndo(
         context.l10n.listsRemoved,
         () => widget.writer.bringBack(list.id, [removed]),
       );
-    } else if (draft.changes case final changes when changes.isNotEmpty) {
-      await widget.writer.change(list.id, now, changes);
+    } else if (answer.changes.isNotEmpty) {
+      await widget.writer.change(list.id, now, answer.changes);
     }
   }
 
@@ -301,6 +306,10 @@ class _ListPageState extends ConsumerState<ListPage> {
             builder: (context, list) => GlidingRows(
               key: _rows,
               rows: _rowsOf(context, list, family),
+              into: {
+                if (!list.isShopping && !_showsDone)
+                  for (final item in list.done) item.id: 'done',
+              },
               onMove: _move,
               onHold: _edit,
             ),
@@ -338,14 +347,19 @@ class _ListPageState extends ConsumerState<ListPage> {
       ],
       if (sunk.isNotEmpty)
         GlidingRow(
-          id: 'title done',
-          child: _Caption(
-            list.isShopping ? l10n.listsBasket : l10n.listsDone,
-            above: open.isEmpty ? 4 : FbSpace.x6,
-          ),
+          id: 'done',
+          child: list.isShopping
+              ? _Caption(l10n.listsBasket, above: open.isEmpty ? 4 : FbSpace.x6)
+              : _DoneLine(
+                  l10n.listsDone(n: sunk.length),
+                  above: open.isEmpty ? 4 : FbSpace.x6,
+                  isOpen: _showsDone,
+                  onTap: () => setState(() => _showsDone = !_showsDone),
+                ),
         ),
-      for (final item in sunk) _row(list, item, family, isSunk: true),
-      if (sunk.isNotEmpty)
+      if (list.isShopping || _showsDone)
+        for (final item in sunk) _row(list, item, family, isSunk: true),
+      if (sunk.isNotEmpty && (list.isShopping || _showsDone))
         GlidingRow(
           id: 'clear',
           child: Align(
@@ -419,7 +433,11 @@ class _ListPageState extends ConsumerState<ListPage> {
         isLit: item.id == _lit,
         onTick: (done) => _tick(list, item, done: done),
         onOpen: list.isShopping || isSunk ? null : () => _edit(item.id),
-        spokenTrailing: isSunk ? null : assignee?.name,
+        spokenTrailing: isSunk
+            ? null
+            : list.isShopping
+            ? assignee?.name
+            : [l10n.listsWho, ?assignee?.name].join(' '),
         trailing: isSunk
             ? null
             : assignee != null
@@ -452,6 +470,60 @@ class _Caption extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// "3 iş bitti". A tap shows them, another one puts them away again.
+class _DoneLine extends StatelessWidget {
+  const _DoneLine(
+    this.text, {
+    required this.above,
+    required this.isOpen,
+    required this.onTap,
+  });
+
+  final String text;
+  final double above;
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  /// What one touches is larger than the words.
+  static const _height = 48.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final soft = context.colors.inkSoft;
+    final style = context.type.caption.tinted(soft);
+    final words = MediaQuery.textScalerOf(context).scale(18);
+    return Padding(
+      padding: EdgeInsets.only(top: math.max(0, above - (_height - words) / 2)),
+      child: Semantics(
+        button: true,
+        expanded: isOpen,
+        child: FbTap(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: _height),
+            alignment: AlignmentDirectional.centerStart,
+            padding: FbSpace.page,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                Flexible(child: Text(text, style: style)),
+                AnimatedRotation(
+                  turns: isOpen ? 0.5 : 0,
+                  duration: context.reduceMotion
+                      ? Duration.zero
+                      : FbMotion.fast,
+                  child: Icon(FbIcons.caretDown, size: 16, color: soft),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Skeleton extends StatelessWidget {

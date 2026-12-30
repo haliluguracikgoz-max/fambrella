@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -20,7 +22,8 @@ class GlidingRow {
 }
 
 /// Rows below each other that glide when their order changes: what is ticked sinks,
-/// what is brought back rises. New rows appear softly. Holding a row lifts it.
+/// what is brought back rises. New rows appear softly and old ones go like that. Holding
+/// a row lifts it.
 ///
 /// All rows are built at once, so this is for lists that people write themselves.
 class GlidingRows extends StatefulWidget {
@@ -28,10 +31,15 @@ class GlidingRows extends StatefulWidget {
     required this.rows,
     required this.onMove,
     required this.onHold,
+    this.into = const {},
     super.key,
   });
 
   final List<GlidingRow> rows;
+
+  /// Which row stands for others that are not among the [rows], from their id to its.
+  /// They sink into it when they go.
+  final Map<String, String> into;
 
   /// A row was put down between two others of its group, or at one of its ends.
   final void Function(String id, {String? after, String? before}) onMove;
@@ -59,6 +67,9 @@ class GlidingRowsState extends State<GlidingRows>
   bool _hasMoved = false;
   EdgeDraggingAutoScroller? _scroller;
 
+  /// Not there any more, but still to be seen for a moment.
+  List<GlidingRow> _leaving = const [];
+
   _RenderGliding get _box =>
       _column.currentContext!.findRenderObject()! as _RenderGliding;
 
@@ -71,11 +82,20 @@ class GlidingRowsState extends State<GlidingRows>
   }
 
   @override
+  void initState() {
+    super.initState();
+    _progress.addStatusListener((status) {
+      if (!status.isCompleted || _leaving.isEmpty) return;
+      setState(() => _leaving = const []);
+    });
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _progress.duration = context.reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 320);
+        : const Duration(milliseconds: 250);
   }
 
   @override
@@ -87,6 +107,11 @@ class GlidingRowsState extends State<GlidingRows>
     final ids = idsOf(widget);
     if (_lifted != null && !ids.contains(_lifted)) _end();
     if (_lifted == null && !listEquals(ids, idsOf(oldWidget))) _order = null;
+    _leaving = [
+      if (!context.reduceMotion)
+        for (final row in [..._leaving, ...oldWidget.rows])
+          if (!ids.contains(row.id)) row,
+    ];
   }
 
   @override
@@ -214,34 +239,50 @@ class GlidingRowsState extends State<GlidingRows>
           _Slot(
             key: ValueKey(row.id),
             liftedY: row.id == _lifted ? _liftedY : null,
-            child: row.group == null ? row.child : _movable(rows, i),
+            child: _content(row, rows, i),
+          ),
+        for (final row in _leaving)
+          _Slot(
+            key: ValueKey(row.id),
+            isLeaving: true,
+            into: rows.indexWhere((one) => one.id == widget.into[row.id]),
+            child: _content(row, rows, -1),
           ),
       ],
     );
   }
 
-  Widget _movable(List<GlidingRow> rows, int index) {
-    final GlidingRow(:id, :child) = rows[index];
+  /// Built the same way wherever the row stands, so that it is still the same one when it
+  /// has sunk or goes. The [index] is -1 when it goes.
+  Widget _content(GlidingRow row, List<GlidingRow> rows, int index) {
+    final id = row.id;
+    final canMove = row.group != null && index >= 0;
     final words = WidgetsLocalizations.of(context);
-    return Semantics(
-      onLongPress: () => widget.onHold(id),
-      customSemanticsActions: {
-        if (_isInGroup(rows, index - 1, index))
-          CustomSemanticsAction(label: words.reorderItemUp): () =>
-              _step(id, -1),
-        if (_isInGroup(rows, index + 1, index))
-          CustomSemanticsAction(label: words.reorderItemDown): () =>
-              _step(id, 1),
-      },
-      child: GestureDetector(
-        onLongPressStart: (details) => _lift(id, details),
-        onLongPressMoveUpdate: _drag,
-        onLongPressEnd: (_) => _drop(),
-        onLongPressCancel: () {
-          if (_lifted != null) setState(_end);
-        },
-        excludeFromSemantics: true,
-        child: _Paper(isLifted: id == _lifted, child: child),
+    return IgnorePointer(
+      ignoring: index < 0,
+      child: ExcludeSemantics(
+        excluding: index < 0,
+        child: Semantics(
+          onLongPress: canMove ? () => widget.onHold(id) : null,
+          customSemanticsActions: {
+            if (canMove && _isInGroup(rows, index - 1, index))
+              CustomSemanticsAction(label: words.reorderItemUp): () =>
+                  _step(id, -1),
+            if (canMove && _isInGroup(rows, index + 1, index))
+              CustomSemanticsAction(label: words.reorderItemDown): () =>
+                  _step(id, 1),
+          },
+          child: GestureDetector(
+            onLongPressStart: canMove ? (details) => _lift(id, details) : null,
+            onLongPressMoveUpdate: _drag,
+            onLongPressEnd: (_) => _drop(),
+            onLongPressCancel: () {
+              if (_lifted != null) setState(_end);
+            },
+            excludeFromSemantics: true,
+            child: _Paper(isLifted: id == _lifted, child: row.child),
+          ),
+        ),
       ),
     );
   }
@@ -277,26 +318,47 @@ class _RowData extends ContainerBoxParentData<RenderBox> {
   double? to;
   double from = 0;
 
-  /// How visible it was then.
+  /// How visible it was then, and how visible it will be.
   double shownFrom = 1;
+  double shownTo = 1;
 
   /// Under a finger instead of where it belongs.
   double? liftedY;
+
+  /// Takes no room any more. It goes [into] the row with this index, or fades where it
+  /// is when there is none.
+  bool isLeaving = false;
+  int into = -1;
 }
 
 class _Slot extends ParentDataWidget<_RowData> {
-  const _Slot({required super.child, this.liftedY, super.key});
+  const _Slot({
+    required super.child,
+    this.liftedY,
+    this.isLeaving = false,
+    this.into = -1,
+    super.key,
+  });
 
   final double? liftedY;
+  final bool isLeaving;
+  final int into;
 
   @override
   void applyParentData(RenderObject renderObject) {
     final data = renderObject.parentData! as _RowData;
-    if (data.liftedY == liftedY) return;
     final column = renderObject.parent! as _RenderGliding;
-    if (liftedY == null) column._startFromHere();
-    data.liftedY = liftedY;
-    column.markNeedsPaint();
+    if (data.isLeaving != isLeaving || data.into != into) {
+      data
+        ..isLeaving = isLeaving
+        ..into = into;
+      column.markNeedsLayout();
+    }
+    if (data.liftedY != liftedY) {
+      if (liftedY == null) column._startFromHere();
+      data.liftedY = liftedY;
+      column.markNeedsPaint();
+    }
   }
 
   @override
@@ -345,7 +407,11 @@ class _RenderGliding extends RenderBox
   double _yOf(_RowData data) =>
       data.liftedY ?? data.from + (data.to! - data.from) * _t;
 
-  double _shownOf(_RowData data) => data.shownFrom + (1 - data.shownFrom) * _t;
+  double _shownOf(_RowData data) {
+    // What fades where it is, is gone before the others arrive there.
+    final t = data.isLeaving && data.into < 0 ? math.min(1.0, 2 * _t) : _t;
+    return data.shownFrom + (data.shownTo - data.shownFrom) * t;
+  }
 
   /// Where the row at [index] belongs.
   Rect placeOf(int index) {
@@ -398,34 +464,53 @@ class _RenderGliding extends RenderBox
   void performLayout() {
     final isFirst = !hasSize;
     final width = BoxConstraints.tightFor(width: constraints.maxWidth);
-    final places = <_RowData, double>{};
+    final children = getChildrenAsList();
+    final places = <double>[];
     var y = 0.0;
-    for (final child in getChildrenAsList()) {
+    for (final child in children) {
       child.layout(width, parentUsesSize: true);
-      places[_of(child)] = y;
-      y += child.size.height;
+      final data = _of(child);
+      // Those who leave come after all the others.
+      if (data.isLeaving) {
+        places.add(data.into < 0 ? data.to ?? y : places[data.into]);
+      } else {
+        places.add(y);
+        y += child.size.height;
+      }
     }
-    if (!isFirst && places.entries.any((e) => e.key.to != e.value)) {
-      _startFromHere();
-    }
-    for (final MapEntry(key: data, value: place) in places.entries) {
+    double shownTo(_RowData data) => data.isLeaving ? 0 : 1;
+    final hasChanged = children.indexed.any((entry) {
+      final data = _of(entry.$2);
+      return data.to != places[entry.$1] || data.shownTo != shownTo(data);
+    });
+    if (hasChanged && !isFirst) _startFromHere();
+    for (final (i, child) in children.indexed) {
+      final data = _of(child);
       if (data.to == null) {
         data
-          ..from = place
+          ..from = places[i]
           ..shownFrom = isFirst ? 1 : 0;
       }
-      data.to = place;
+      data
+        ..to = places[i]
+        ..shownTo = shownTo(data);
     }
     size = constraints.constrain(Size(constraints.maxWidth, y));
   }
 
-  /// What travels far passes above the others, and what is in the air above all.
+  /// What travels far passes above the others, what fades lies below them, and what is
+  /// in the air is above all.
   List<RenderBox> get _fromBelow {
     final children = getChildrenAsList();
-    int level(RenderBox child) =>
-        _of(child).liftedY != null ? 2 : (_isTravelling(child) ? 1 : 0);
+    int level(RenderBox child) => _of(child).liftedY != null
+        ? 3
+        : _isTravelling(child)
+        ? 2
+        : _of(child).isLeaving
+        ? 0
+        : 1;
     return [
-      for (var i = 0; i < 3; i++) ...children.where((c) => level(c) == i),
+      for (var i = 0; i < 4; i++) ...children.where((c) => level(c) == i),
     ];
   }
 

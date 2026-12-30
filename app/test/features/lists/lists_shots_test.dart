@@ -47,6 +47,21 @@ void main() {
   );
   shotScreen(
     'lists',
+    'finished tasks',
+    Links.list('todo'),
+    looks: twoLooks,
+    prepare: _teachFinished,
+  );
+  shotScreen(
+    'lists',
+    'finished tasks shown',
+    Links.list('todo'),
+    looks: twoLooks,
+    prepare: _teachFinished,
+    act: (tester, app) => tester.tap(find.text(app.l10n.listsDone(n: 3))),
+  );
+  shotScreen(
+    'lists',
     'new list',
     '/lists',
     looks: const [Look.tr, Look.en, Look.ar],
@@ -163,3 +178,27 @@ void main() {
     prepare: (app) => teachLists(app, lists: []),
   );
 }
+
+/// Most of what there was to do is done.
+void _teachFinished(TestApp app) => teachLists(
+  app,
+  lists: [
+    listJson('todo', 'tasks', 'Yapılacaklar', [
+      itemJson('tea', 'Çay takımını çıkar', position: 1, inDays: 0),
+      itemJson('cake', 'Pastayı al', position: 2, who: 'mehmet', inDays: 1),
+      for (final (i, text) in const [
+        'Kombi servisini ara',
+        'Balkon kapısını tamir ettir',
+        'Odanı topla',
+      ].indexed)
+        itemJson(
+          'done-$i',
+          text,
+          position: 3.0 + i,
+          who: i == 2 ? 'can' : null,
+          inDays: 0,
+          doneAgo: Duration(hours: i + 1),
+        ),
+    ]),
+  ],
+);

@@ -32,7 +32,7 @@ Future<void> write(WidgetTester tester, String line) async {
 
 /// Long enough for what was ticked to sink.
 Future<void> sink(WidgetTester tester) async {
-  for (var i = 0; i < 10; i++) {
+  for (var i = 0; i < 14; i++) {
     await tester.pump(const Duration(milliseconds: 200));
   }
 }
@@ -86,6 +86,7 @@ void main() {
       expect(shown(tester), ['Ekmek', '✓ Süt']);
 
       await write(tester, 'Süt');
+      await tester.settle();
       expect(shown(tester), ['Ekmek', 'Süt']);
       expect(app.server.called('POST $items'), isEmpty);
     });
@@ -100,6 +101,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(shown(tester), ['Süt', 'Domates 3', 'Ekmek', 'Pirinç 1 kg']);
 
+      await tester.settle();
       await tester.tap(find.text(app.l10n.listsUndo));
       await sink(tester);
       expect(shown(tester), isEmpty);
@@ -201,6 +203,39 @@ void main() {
       ]);
     });
 
+    testApp('finished tasks stand in one line, until one wants to see them', (
+      tester,
+      app,
+    ) async {
+      teachLists(
+        app,
+        lists: [
+          listJson('todo', 'tasks', 'İşler', [
+            itemJson('room', 'Odanı topla', position: 1),
+            itemJson('door', 'Kapıyı boya', position: 2),
+            itemJson('mail', 'Kargoyu ver', doneAgo: const Duration(hours: 1)),
+          ]),
+        ],
+      );
+      await openList(tester, app, 'todo');
+      expect(shown(tester), ['Odanı topla', 'Kapıyı boya']);
+      await tester.tap(findLine('door'));
+      await sink(tester);
+      expect(shown(tester), ['Odanı topla']);
+      final many = find.text(app.l10n.listsDone(n: 2));
+
+      await tester.tap(many);
+      await tester.settle();
+      expect(shown(tester), ['Odanı topla', '✓ Kapıyı boya', '✓ Kargoyu ver']);
+      await tester.tap(findLine('mail'));
+      await sink(tester);
+      expect(shown(tester), ['Kargoyu ver', 'Odanı topla', '✓ Kapıyı boya']);
+
+      await tester.tap(find.text(app.l10n.listsDone(n: 1)));
+      await tester.settle();
+      expect(shown(tester), ['Kargoyu ver', 'Odanı topla']);
+    });
+
     testApp('the basket can be emptied, and filled again', (tester, app) async {
       market(app, [
         itemJson('milk', 'Süt', position: 1),
@@ -256,26 +291,82 @@ void main() {
       expect(shown(tester), ['Süt', 'Yumurta', 'Ekmek', 'Çay']);
     });
 
-    testApp('held and let go, it opens', (tester, app) async {
+    testApp('held and let go, it opens with its amount', (tester, app) async {
       market(app, [itemJson('milk', 'Süt', position: 1, amount: '1')]);
       await openList(tester, app, 'market');
       await tester.longPress(findLine('milk'));
-      await sink(tester);
-      await tester.enterText(find.byType(TextField).last, '2 litre');
-      await tester.tap(find.text('Zeynep'));
-      await tester.tap(find.text('Yarın'));
-      await tester.pump();
-      await tester.tap(find.text(app.l10n.coreDone));
-      await sink(tester);
+      await tester.settle();
+      // Nobody has to look for a second field, and a thing to buy has no day.
+      final line = find.widgetWithText(TextField, 'Süt 1');
+      expect(find.byType(TextField), findsNWidgets(2));
+      expect(find.byType(FbChip), findsNothing);
 
+      await tester.enterText(line, 'Süt 2 litre');
+      await tester.tap(find.bySemanticsLabel('Zeynep'));
+      await tester.pump();
+      await tester.tap(find.text(app.l10n.coreSave));
+      await sink(tester);
+      expect(shown(tester), ['Süt 2 litre']);
       expect(sent(app, 'PATCH $items/milk'), [
-        allOf(
-          containsPair('amount', '2 litre'),
-          containsPair('assigneeId', 'zeynep'),
-          containsPair('dueAt', '2026-12-31'),
-          isNot(contains('text')),
-        ),
+        {'amount': '2 litre', 'assigneeId': 'zeynep', 'at': isA<String>()},
       ]);
+    });
+
+    testApp('an amount that nobody would understand stays one', (
+      tester,
+      app,
+    ) async {
+      market(app, [itemJson('milk', 'Süt', position: 1, amount: 'bolca')]);
+      await openList(tester, app, 'market');
+      await tester.longPress(findLine('milk'));
+      await tester.settle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Süt bolca'),
+        'Keçi sütü bolca',
+      );
+      await tester.pump();
+      await tester.tap(find.text(app.l10n.coreSave));
+      await sink(tester);
+      expect(sent(app, 'PATCH $items/milk'), [
+        {'text': 'Keçi sütü', 'at': isA<String>()},
+      ]);
+    });
+
+    testApp('a task opens where its face is', (tester, app) async {
+      teachLists(
+        app,
+        lists: [
+          listJson('todo', 'tasks', 'İşler', [
+            itemJson('room', 'Odanı topla', position: 1, who: 'can', inDays: 0),
+            itemJson('door', 'Kapıyı boya', position: 2),
+          ]),
+        ],
+      );
+      await openList(tester, app, 'todo');
+      expect(find.bySemanticsLabel(app.l10n.listsWho), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('${app.l10n.listsWho} Can'));
+      await tester.settle();
+      await tester.tap(find.text('Yarın').last);
+      // Touched once more, nobody has to do it.
+      await tester.tap(find.bySemanticsLabel('Can'));
+      await tester.pump();
+      await tester.tap(find.text(app.l10n.coreSave));
+      await sink(tester);
+      expect(sent(app, 'PATCH $familyPath/lists/todo/items/room'), [
+        {'assigneeId': null, 'dueAt': '2026-12-31', 'at': isA<String>()},
+      ]);
+    });
+
+    testApp('closed without saving, it stays as it was', (tester, app) async {
+      market(app, [itemJson('milk', 'Süt', position: 1)]);
+      await openList(tester, app, 'market');
+      await tester.longPress(findLine('milk'));
+      await tester.settle();
+      await tester.enterText(find.widgetWithText(TextField, 'Süt'), 'Ayran');
+      await tester.binding.handlePopRoute();
+      await sink(tester);
+      expect(shown(tester), ['Süt']);
+      expect(app.server.called('PATCH $items/milk'), isEmpty);
     });
 
     testApp('taken off by mistake, it comes back', (tester, app) async {
@@ -294,9 +385,9 @@ void main() {
     testApp('a new list opens at once', (tester, app) async {
       teachLists(app, lists: []);
       await app.open(tester, path: '/lists');
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.settle();
       await tester.tap(find.widgetWithText(FbButton, app.l10n.listsNew));
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.settle();
       await tester.tap(find.text(app.l10n.listsKindTasks));
       await tester.enterText(find.byType(TextField), 'Taşınma');
       await tester.pump();
@@ -350,8 +441,10 @@ void main() {
     teachLists(app);
     await openList(tester, app, 'market');
     expect(find.text('Kemal alışverişte'), findsOneWidget);
-    // A quarter of an hour without a tick: he is on his way home.
-    await tester.pump(const Duration(minutes: 16));
+    // Ten minutes without a tick: he is on his way home.
+    await tester.pump(const Duration(minutes: 8));
+    expect(find.text('Kemal alışverişte'), findsOneWidget);
+    await tester.pump(const Duration(minutes: 2));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Kemal alışverişte'), findsNothing);
   });

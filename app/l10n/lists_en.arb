@@ -29,21 +29,16 @@
   },
   "listsOutShopping": "{name} is out shopping",
   "listsBasket": "In the basket",
-  "listsDone": "Done",
+  "listsDone": "{n, plural, other{{n} done}}",
   "@listsDone": {
-    "description": "Heading above the tasks that are done."
+    "description": "The line that stands for all finished tasks. A tap shows them."
   },
   "listsSomeTime": "Some time",
   "@listsSomeTime": {
     "description": "Tasks without a date. Heading and choice."
   },
   "listsWhat": "What?",
-  "listsHowMuch": "How much?",
   "listsWho": "Who?",
-  "listsAnyone": "Anyone",
-  "@listsAnyone": {
-    "description": "Answer to Who?: it does not matter who does it."
-  },
   "listsWhen": "When?",
   "listsOtherDay": "Another day",
   "listsRemove": "Take off the list",

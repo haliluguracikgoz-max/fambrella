@@ -208,8 +208,9 @@ class _ListFieldState extends ConsumerState<ListField> {
         },
       ),
       for (final member in ref.watch(familyNowProvider)?.active ?? <Member>[])
-        PersonChip(
-          member,
+        FbChip(
+          leading: MemberAvatar(member, size: 24, showState: false),
+          label: member.firstName,
           selected: member.id == _assigneeId,
           onTap: () => setState(
             () => _assigneeId = member.id == _assigneeId ? null : member.id,
