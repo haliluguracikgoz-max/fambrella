@@ -14,7 +14,7 @@ final feedModule = FeatureModule(
   menu: [
     MenuEntry(
       group: MenuGroup.family,
-      order: 50,
+      order: 60,
       icon: FbIcons.clockCounterClockwise,
       label: (l) => l.feedTitle,
       path: '/feed',

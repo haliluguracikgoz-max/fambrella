@@ -29,7 +29,7 @@ class Mood {
   final String? note;
 
   /// The close contacts are told about it.
-  bool get isLow => level <= 2;
+  static bool isLow(int level) => level <= 2;
 }
 
 extension Moods on List<Mood> {

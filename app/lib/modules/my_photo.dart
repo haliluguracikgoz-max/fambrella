@@ -168,10 +168,7 @@ class _PlacePhotoPageState extends ConsumerState<PlacePhotoPage> {
                 ),
               ),
             ),
-            Padding(
-              padding: FbSpace.page,
-              child: FbTitle(l10n.corePhotoPlace),
-            ),
+            Padding(padding: FbSpace.page, child: FbTitle(l10n.corePhotoPlace)),
             const SizedBox(height: FbSpace.x2),
             Padding(
               padding: FbSpace.page,
