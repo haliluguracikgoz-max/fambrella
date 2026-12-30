@@ -49,7 +49,7 @@ export async function closeAccount(ctx: Ctx, userId: string): Promise<void> {
     for (const me of await ctx.access.memberships(userId)) {
       if (me.role !== 'owner') continue;
       const heir = heirOf(await ctx.access.family(me.familyId));
-      if (heir) await handOver(ctx, me, heir.id);
+      if (heir) await handOver(ctx, me, heir.id, { isChosen: false });
     }
     await deleteAccount(ctx, userId, { withFamilies: true });
   });

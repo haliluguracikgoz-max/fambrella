@@ -59,7 +59,7 @@
   },
   "calendarBefore": "{time} before",
   "@calendarBefore": {
-    "description": "time is a duration or several: 1 day and 1 hour."
+    "description": "A reminder. time is a duration: 1 day. Stands alone or in a list: 1 day before and 1 hour before."
   },
   "calendarAtStart": "when it starts",
   "@calendarAtStart": {
