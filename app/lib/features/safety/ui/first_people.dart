@@ -97,6 +97,8 @@ class FirstFaces extends StatelessWidget {
     );
   }
 
+  static const _face = 44.0;
+
   Widget _faces(BuildContext context) => Padding(
     padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
     child: Align(
@@ -112,32 +114,52 @@ class FirstFaces extends StatelessWidget {
           onTap: () => _choose(context),
           child: Padding(
             padding: const EdgeInsets.all(FbSpace.x2),
-            child: Wrap(
-              spacing: FbSpace.item,
-              runSpacing: FbSpace.item,
-              children: [
-                for (final person in first.all)
-                  MemberAvatar(person, showState: person.hearsNothing),
-                const _Plus(),
-              ],
-            ),
+            child: _row(context),
           ),
         ),
       ),
     ),
   );
 
+  /// Closer together when they fit into one line that way.
+  Widget _row(BuildContext context) {
+    final count = first.all.length + 1;
+    final room = MediaQuery.sizeOf(context).width - 2 * FbSpace.margin;
+    final wide = count * _face + (count - 1) * FbSpace.item;
+    final gap = wide <= room ? FbSpace.item : FbSpace.x2;
+    final faces = [
+      for (final person in first.all)
+        MemberAvatar(person, size: _face, showState: person.hearsNothing),
+    ];
+    final last = faces.isEmpty ? null : faces.removeLast();
+    return Wrap(
+      spacing: gap,
+      runSpacing: FbSpace.item,
+      children: [
+        ...faces,
+        // In a second line the plus would look like a button of its own.
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: gap,
+          children: [?last, const _Plus(_face)],
+        ),
+      ],
+    );
+  }
+
   void _choose(BuildContext context) =>
       unawaited(showCloseContactsSheet(context, first.member.id));
 }
 
 class _Plus extends StatelessWidget {
-  const _Plus();
+  const _Plus(this.size);
+
+  final double size;
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 44,
-    height: 44,
+    width: size,
+    height: size,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
       border: Border.all(color: context.colors.line, width: 1.5),

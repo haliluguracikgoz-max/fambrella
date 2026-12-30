@@ -238,7 +238,7 @@ internal class Phone(
 
     private fun senseMotion(second: Int, there: Moment) {
         carriedFor = if (there.isCarried) carriedFor + 1 else 0
-        if (!hasSensor || second < armedAt || carriedFor < 8) return
+        if (!hasSensor || second < armedAt || at(second) < movement.heedsMotionFrom || carriedFor < 8) return
         armedAt = second + 30
         carriedFor = 0
         hear(second, movement.onMotion(at(second)))
