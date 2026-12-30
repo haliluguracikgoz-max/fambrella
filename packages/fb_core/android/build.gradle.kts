@@ -31,6 +31,7 @@ plugins {
 val defines = (findProperty("dart-defines") as String?).orEmpty().split(',').filter(String::isNotEmpty)
     .map { String(Base64.getDecoder().decode(it)) }
 val health = "FB_HEALTH=false" !in defines
+val plus = "FB_PLUS=false" !in defines
 val specialUse = "FB_SPECIAL_USE=false" !in defines
 
 // The website whose links open the app. Another address: -Pfambrella.linkHost=… or gradle.properties of the app.
@@ -72,7 +73,11 @@ android {
 }
 
 androidComponents {
-    onVariants { if (specialUse) it.sources.manifests.addStaticManifestFile("src/specialUse/AndroidManifest.xml") }
+    onVariants { variant ->
+        for ((part, isOn) in listOf("health" to health, "plus" to plus, "specialUse" to specialUse)) {
+            if (isOn) variant.sources.manifests.addStaticManifestFile("src/$part/AndroidManifest.xml")
+        }
+    }
 }
 
 kotlin {

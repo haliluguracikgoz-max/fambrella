@@ -7,6 +7,7 @@ import { Dev } from '../lib/dev.mjs';
 import { Inbox } from '../lib/inbox.mjs';
 import { mentioned, spotted } from '../lib/leaks.mjs';
 import { Network } from '../lib/net.mjs';
+import { Run } from '../lib/people.mjs';
 import { Screen } from '../lib/screen.mjs';
 import { addDays, dayOf, momentOf, ms, timeOf, weekday } from '../lib/time.mjs';
 import { world } from './mock.mjs';
@@ -98,6 +99,16 @@ describe('waiting', () => {
     setTimeout(() => inbox.add({ type: 'b' }), 10);
     await assert.rejects(inbox.next('a', { within: '60 ms' }), /a did not arrive within 0.06 s, but b/);
     await assert.rejects(inbox.none('b', { during: '50 ms' }), /must not arrive/);
+  });
+});
+
+describe('a run', () => {
+  it('lets nobody in any more when it is over', () => {
+    const run = new Run({ api: 'http://127.0.0.1:1' });
+    run.somebody('ayse');
+    run.end();
+    assert.equal(run.people.size, 0);
+    assert.throws(() => run.somebody('mehmet'), /over/);
   });
 });
 

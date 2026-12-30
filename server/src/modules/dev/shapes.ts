@@ -17,7 +17,7 @@ export const Now = z.object({ now: Time });
 
 const LONGEST = 400 * 24 * 60 * 60;
 export const Move = z.union([
-  z.strictObject({ advanceSec: z.number().positive().max(LONGEST) }),
+  z.strictObject({ advanceSec: z.number().positive().max(LONGEST), away: z.boolean().default(false) }),
   z.strictObject({ to: Time }),
 ]);
 

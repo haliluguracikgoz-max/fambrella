@@ -32,7 +32,7 @@ export function eyesOf(viewer, other) {
       '', '/locations', '/shares', `/members/${mid}/history?day=${day}`, `/members/${mid}/protection`, `/members/${mid}/safety`,
       `/members/${mid}/emergency-contacts`, `/members/${mid}/health-card`, '/places', '/places/alerts', `/place-events?memberId=${mid}`,
       '/trips?status=active', '/trips?status=recent', '/checkins?state=open', '/checkins?state=recent', '/timers?status=active',
-      '/sos?status=active', '/sos?status=all', '/sirens', `/meds?memberId=${mid}`, `/doses?memberId=${mid}&from=${day}&to=${day}`,
+      '/sirens', `/meds?memberId=${mid}`, `/doses?memberId=${mid}&from=${day}&to=${day}`,
       '/conversations', `/conversations/${viewer.fid}/messages`, `/conversations/${talkOf(viewer, other)}/messages`,
       `/events?from=${day}&to=${day}`, '/lists', `/moods?from=${day}&to=${day}`, '/today', '/feed',
     ];
@@ -41,6 +41,7 @@ export function eyesOf(viewer, other) {
       const { status, body } = await app.ask('GET', `/families/${viewer.fid}${page}`);
       seen[page.replace(UUID, known) || '/'] = { status, body };
     }
+    seen.emergencies = (await app.get('/me/sos')).items;
     seen.notifications = await app.get('/notifications');
     seen.widget = phone.config.summary;
     seen.reminders = phone.config.reminders;

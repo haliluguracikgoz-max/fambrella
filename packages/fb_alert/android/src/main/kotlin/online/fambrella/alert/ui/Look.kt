@@ -2,6 +2,7 @@ package online.fambrella.alert.ui
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -143,6 +144,12 @@ internal class Look(val context: Context) {
             next = places.next()
         }
         return widest
+    }
+
+    /** Shows that a keyboard or a switch has chosen something round. Android itself would draw a square over it. */
+    fun chosen(canvas: Canvas, x: Float, y: Float, radius: Float) {
+        val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp(3f); color = colors.ink }
+        canvas.drawCircle(x, y, radius, ring)
     }
 
     /** For a text that is part of a drawing and does not grow with the text size of the phone. */
