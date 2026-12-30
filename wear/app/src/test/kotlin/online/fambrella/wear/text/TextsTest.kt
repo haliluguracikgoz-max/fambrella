@@ -84,12 +84,8 @@ class TextsTest {
             "by_mistake" to "mistake", "sos_silent" to "tile_silent", "reach_coming" to "state_coming", "reach_seen" to "state_seen",
             "reach_reached" to "state_reached", "reach_sms" to "state_texted", "reach_unreached" to "state_unreached",
         )
-        // The watch has these already. They reach the phone with the branches l-de, l-es and l-pt, and then they can go from here.
-        // One stays: "Ayşe: Angekommen" next to "Mehmet: Kommt" would read as if Ayşe were there already.
-        val apart = mapOf(
-            "de" to setOf("sos_silent", "reach_reached"), "es" to setOf("by_mistake"),
-            "pt" to setOf("alert_silent_title", "by_mistake", "reach_reached", "reach_unreached"),
-        )
+        // Only here it is another one: "Ayşe: Angekommen" next to "Mehmet: Kommt" would read as if Ayşe were there already.
+        val apart = mapOf("de" to setOf("reach_reached"))
         fun String.plain() = replace("\\'", "’").replace(Regex("\\\\u20[0-9a-f]{2}|[\u00AD\u200F]"), "").replace('\u00A0', ' ').trim()
         val phone = File("../../packages/fb_alert/android/src/main/res")
         assumeTrue(phone.exists())

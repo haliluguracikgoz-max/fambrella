@@ -142,7 +142,7 @@
     <string name="im_here">Estou aqui</string>
     <string name="alert_sos"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> precisa de ajuda</string>
     <string name="alert_silent_title">Não\u00A0ligue nem\u00A0mande mensagem</string>
-    <string name="alert_sos_silent"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> pede ajuda em silêncio</string>
+    <string name="alert_sos_silent"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> está pedindo ajuda em silêncio</string>
     <string name="im_coming">Estou indo</string>
     <string name="show_map">Ver mapa no celular</string>
     <string name="alert_checkin"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> pergunta</string>

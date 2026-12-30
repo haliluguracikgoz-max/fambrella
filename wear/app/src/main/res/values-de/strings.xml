@@ -138,7 +138,7 @@
     <string name="show_map">Karte am Handy öffnen</string>
     <string name="alert_checkin"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> fragt</string>
     <string name="are_you_ok">Geht’s dir gut?</string>
-    <string name="alert_timer">Die Zeit ist um</string>
+    <string name="alert_timer">Dein Timer ist abgelaufen</string>
     <string name="alert_timer_body">Ohne Antwort benachrichtigen wir deine Vertrauens\u00ADpersonen.</string>
     <string name="alert_timer_people">Ohne Antwort benachrichtigen wir <xliff:g id="names" example="Ayşe und Mehmet">%1$s</xliff:g>.</string>
     <string name="alert_safe"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> ist in Sicherheit</string>

@@ -165,10 +165,10 @@
     <string name="fail_no_answer">لم\u00A0يستجب هاتفك. يمكنك إعادة المحاولة.</string>
     <string name="fail">لم\u00A0ينجح\u00A0الأمر. يمكنك إعادة المحاولة.</string>
 
-    <string name="alert_siren">نداء لك من\u00A0<xliff:g id="name" example="Mehmet">%1$s</xliff:g></string>
+    <string name="alert_siren">صفّارة من\u00A0<xliff:g id="name" example="Mehmet">%1$s</xliff:g></string>
     <string name="im_here">أنا هنا</string>
     <string name="alert_sos"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> بحاجة إلى\u00A0مساعدة</string>
-    <string name="alert_silent_title">لا\u00A0تتصل ولا\u00A0تراسل</string>
+    <string name="alert_silent_title">لا\u00A0تتصل ولا\u00A0ترسل رسالة</string>
     <string name="alert_sos_silent">استغاثة صامتة من\u00A0<xliff:g id="name" example="Ayşe">%1$s</xliff:g></string>
     <string name="im_coming">أنا في\u00A0الطريق</string>
     <string name="show_map">فتح الخريطة على\u00A0هاتفك</string>
