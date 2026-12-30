@@ -236,6 +236,24 @@ void main() {
     expect(find.text('Zaten yoldasın'), findsOneWidget);
   });
 
+  testApp('offers nobody whose Fambrella is off', (tester, app) async {
+    usual(app);
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        change: {
+          'mehmet': {'presence': presenceJson('paused', off: true)},
+        },
+      ),
+    );
+    await app.open(tester, path: Links.setOff());
+    await tester.settle();
+    expect(face('Mehmet'), findsNothing);
+    expect(seers(tester), isNot(contains('mehmet')));
+    expect(face('Zeynep'), findsOneWidget);
+  });
+
+  // It may have ended a moment ago, and this phone does not know it yet.
   testApp('says whose app is off, and goes on without them', (
     tester,
     app,

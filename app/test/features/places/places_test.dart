@@ -318,6 +318,36 @@ void main() {
       });
     }
 
+    testApp(
+      'somebody whose Fambrella is off hears nothing and is not heard of',
+      (tester, app) async {
+        app.server
+          ..knowsPlaces(
+            alerts: alertsJson(
+              aboutMe: {
+                'school': {'mehmet': (true, true), 'zeynep': (true, true)},
+              },
+            ),
+          )
+          ..answer(
+            'GET $familyPath',
+            familyJson(
+              change: {
+                'mehmet': {'presence': presenceJson('paused', off: true)},
+              },
+            ),
+          );
+        await app.open(tester, path: Links.place('school'));
+        await tester.settle();
+        expect(find.text(app.l10n.coreAppOff), findsOneWidget);
+        expect(box('Mehmet gelince haber ver'), findsNothing);
+        expect(
+          find.text('Zeynep gelişini ve ayrılışını haber alıyor'),
+          findsOneWidget,
+        );
+      },
+    );
+
     testApp('is quiet when nobody hears of me', (tester, app) async {
       app.server.knowsPlaces();
       await app.open(tester, path: Links.place('school'));

@@ -56,6 +56,7 @@ class AlertGrid extends ConsumerWidget {
   /// Why nobody would hear of this person here. Null when everything works.
   static String? _reason(L10n l10n, Shares? shares, Member member) =>
       switch (shares?[member.id]) {
+        _ when member.presence?.isOff ?? false => l10n.coreAppOff,
         null => null,
         MemberShare(:final mine) when mine.now == ShareMode.off =>
           l10n.coreLocationHiddenByMe,

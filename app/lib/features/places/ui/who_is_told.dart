@@ -16,8 +16,10 @@ class WhoIsTold extends ConsumerWidget {
     final family = ref.watch(familyNowProvider);
     final people = [
       for (final member in family?.others ?? const <Member>[])
-        if (wishes[member.id] case final wish? when !wish.isNothing)
-          (member, wish),
+        // Whoever has Fambrella off hears nothing.
+        if (!(member.presence?.isOff ?? false))
+          if (wishes[member.id] case final wish? when !wish.isNothing)
+            (member, wish),
     ];
     if (people.isEmpty) return const SizedBox.shrink();
     return FbTap(

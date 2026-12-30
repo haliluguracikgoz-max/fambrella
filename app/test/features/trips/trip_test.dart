@@ -1,3 +1,4 @@
+import 'package:fambrella/features/trips/ui/trip_banner.dart';
 import 'package:fambrella/features/trips/ui/trip_card.dart';
 
 import '../../support/app.dart';
@@ -402,9 +403,13 @@ void main() {
       await app.open(tester);
       await tester.settle();
       expect(onMap<MapLine>(tester), isEmpty);
+      expect(find.byType(TripBanner), findsOneWidget);
       app.read(litMemberProvider.notifier).light('mehmet');
       await tester.settle();
       expect(onMap<MapLine>(tester), hasLength(2));
+      // The sheet has it as its title now, and once is enough.
+      expect(find.text('Mehmet 10:00 gibi evde'), findsOneWidget);
+      expect(find.byType(TripBanner), findsNothing);
       app.read(litMemberProvider.notifier).light('can');
       await tester.settle();
       expect(onMap<MapLine>(tester), isEmpty);

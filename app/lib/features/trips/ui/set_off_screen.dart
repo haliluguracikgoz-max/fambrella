@@ -149,7 +149,11 @@ class _SetOffScreenState extends ConsumerState<SetOffScreen> with FbSending {
       for (final place in places.valueOrNull?.value ?? const <Place>[])
         if (place.id != hereId) place,
     ];
-    final others = family?.others ?? const <Member>[];
+    final others = [
+      for (final member in family?.others ?? const <Member>[])
+        // They would see nothing, and I would rely on them.
+        if (!(member.presence?.isOff ?? false)) member,
+    ];
     final habit = Habit.from(
       trips ?? const [],
       now: clock.now(),
