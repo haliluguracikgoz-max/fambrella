@@ -88,6 +88,9 @@ export async function send(
       .where(eq(conversations.id, conversationId));
     show(ctx, view, row);
     await tellPhones(ctx, view, row);
+    const { familyId } = me;
+    const written = { messageId: row.id, fromId: me.id, text: row.body, at: row.sentAt };
+    await ctx.bus.emit('chat.sent', { familyId, conversationId, ...written });
     return toMessage(view, row);
   });
 }

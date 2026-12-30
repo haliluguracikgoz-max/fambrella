@@ -66,7 +66,7 @@ test('for whoever is left out the phone has lost its connection until it is over
   ]);
   expect((await conversation(kemal, direct)).last).toMatchObject({ deliveredTo: [], readBy: [] });
   const about = (who: TestMember, type: 'chat.status' | 'chat.typing') =>
-    kit.events(who, type).filter((event) => (event.data as Json).memberId === ayse.id);
+    kit.events(who, type).filter((event) => event.data.memberId === ayse.id);
   expect(about(kemal, 'chat.status')).toEqual([]);
   expect(about(kemal, 'chat.typing')).toEqual([]);
   // Whoever knows of it sees everything as always.
@@ -80,11 +80,9 @@ test('for whoever is left out the phone has lost its connection until it is over
   await end(ayse);
 
   // It is over: the marks come now, and only once.
-  expect(
-    about(kemal, 'chat.status')
-      .map((event) => (event.data as Json).conversationId)
-      .sort(),
-  ).toEqual([direct, family].sort());
+  const news = about(kemal, 'chat.status').map((event) => event.data.conversationId);
+  expect(news).toHaveLength(2);
+  expect(new Set(news)).toEqual(new Set([direct, family]));
   expect(await marks(kemal, direct)).toEqual([
     [[ayse.id], [ayse.id]],
     [[ayse.id], [ayse.id]],

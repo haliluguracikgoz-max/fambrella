@@ -88,6 +88,21 @@ describe('writing', () => {
     expect(new Set(items.map((message: Json) => message.at)).size).toBe(6);
   });
 
+  test('the rest of the server hears of a message once', async () => {
+    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    const heard: unknown[] = [];
+    kit.ctx.bus.on('chat.sent', (event) => void heard.push(event));
+    const path = `/conversations/${ayse.familyId}/messages`;
+    const draft = text('Siren');
+
+    const { at } = await ayse.post(path, draft);
+    await ayse.post(path, draft);
+
+    const { familyId, id: fromId } = ayse;
+    const where = { familyId, conversationId: familyId, messageId: draft.id };
+    expect(heard).toEqual([{ ...where, fromId, text: 'Siren', at: new Date(at) }]);
+  });
+
   test('older messages come page by page', async () => {
     const { ayse } = await kit.family({ members: { ayse: 'owner' } });
     for (const body of ['1', '2', '3', '4', '5']) await say(ayse, ayse.familyId, body);
@@ -277,6 +292,7 @@ describe('coming and going', () => {
   test('somebody who joins later sees only what was written since', async () => {
     const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
     const before = await say(ayse, ayse.familyId, 'Anneme söylemeyin');
+    const soonGone = await say(ayse, ayse.familyId, 'Pastayı ben alıyorum');
     await kit.clock.advance('1m');
 
     const nermin = await joinLater(kit, ayse.familyId, 'Nermin', { role: 'elder' });
@@ -289,14 +305,14 @@ describe('coming and going', () => {
     // Nor does the app of the new member hear that the old message was read or deleted.
     kit.clear();
     await mehmet.post(`/conversations/${ayse.familyId}/read`, { messageId: before.id });
-    await ayse.delete(`/messages/${before.id}`);
+    await ayse.delete(`/messages/${soonGone.id}`);
     expect(kit.events(nermin.user)).toEqual([]);
 
     const welcome = await say(ayse, ayse.familyId, 'Hoş geldin anne');
     expect(await read(nermin, ayse.familyId)).toEqual(['Hoş geldin anne']);
     await nermin.post(`/conversations/${ayse.familyId}/read`, { messageId: welcome.id });
     const { items } = await ayse.get(`/conversations/${ayse.familyId}/messages`);
-    expect(items.map((one: Json) => one.readBy)).toEqual([[nermin.id], [mehmet.id]]);
+    expect(items.map((one: Json) => one.readBy)).toEqual([[nermin.id], [], [mehmet.id]]);
   });
 
   test('somebody who left sees nothing new, and their words keep their name', async () => {
