@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fake_async/fake_async.dart';
-import 'package:fambrella/features/chat/data/recorder.dart';
-import 'package:fambrella/features/chat/data/recordings.dart';
 
 import 'chat_samples.dart';
 

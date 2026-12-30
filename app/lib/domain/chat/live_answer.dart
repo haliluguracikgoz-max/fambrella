@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:fambrella/core/api/cache_store.dart';
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/core/network.dart';
+import 'package:fambrella/domain/domain.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// An answer of the server that goes on living: what arrives over the live connection
 /// is applied to it, and every change is written to the phone. So a conversation opens

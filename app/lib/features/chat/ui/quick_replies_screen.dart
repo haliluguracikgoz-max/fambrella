@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:fambrella/features/chat/data/quick_replies.dart';
+import 'package:fambrella/domain/chat/chat.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

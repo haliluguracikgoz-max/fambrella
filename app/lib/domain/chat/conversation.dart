@@ -1,5 +1,5 @@
 import 'package:fambrella/core/api/json.dart';
-import 'package:fambrella/features/chat/data/message.dart';
+import 'package:fambrella/domain/chat/message.dart';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 

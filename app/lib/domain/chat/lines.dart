@@ -1,5 +1,5 @@
-import 'package:fambrella/features/chat/data/chat_providers.dart';
-import 'package:fambrella/features/chat/data/unsent.dart';
+import 'package:fambrella/domain/chat/chat_providers.dart';
+import 'package:fambrella/domain/chat/unsent.dart';
 import 'package:flutter/foundation.dart';
 
 /// One message on the screen, together with what stands around it.

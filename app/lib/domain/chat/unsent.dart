@@ -1,6 +1,7 @@
-import 'package:fambrella/features/chat/data/chat_providers.dart';
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/domain/chat/chat_providers.dart';
+import 'package:fambrella/domain/domain.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Messages of one conversation leave in the order they were written.
 String queueOf(String conversationId) => 'chat/$conversationId';

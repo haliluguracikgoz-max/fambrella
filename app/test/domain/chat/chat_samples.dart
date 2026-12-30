@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
-import 'package:fambrella/features/chat/data/chat_providers.dart';
-import 'package:fambrella/features/chat/data/voice_devices.dart';
+import 'package:fambrella/domain/chat/chat.dart';
+import 'package:fambrella/domain/chat/voice_devices.dart';
 import 'package:flutter/services.dart';
 
 import '../../support/app.dart';
 
-export 'package:fambrella/features/chat/data/chat_providers.dart';
+export 'package:fambrella/domain/chat/chat.dart';
 
 export '../../support/app.dart';
 

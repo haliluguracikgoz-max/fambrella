@@ -2,7 +2,7 @@ import 'package:fambrella/features/chat/chat_module.dart';
 import 'package:fambrella/features/chat/ui/chat_screen.dart';
 import 'package:flutter/material.dart';
 
-import 'chat_samples.dart';
+import '../../domain/chat/chat_samples.dart';
 
 /// The names in the list, from the top to the bottom.
 List<String> _names(WidgetTester tester) {

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:fambrella/features/chat/ui/lines.dart';
+import 'package:fambrella/domain/chat/chat.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 

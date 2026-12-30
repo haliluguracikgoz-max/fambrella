@@ -2,15 +2,10 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
-import 'package:fambrella/features/chat/data/chat_actions.dart';
-import 'package:fambrella/features/chat/data/chat_providers.dart';
-import 'package:fambrella/features/chat/data/recorder.dart';
-import 'package:fambrella/features/chat/data/talk.dart';
-import 'package:fambrella/features/chat/data/unsent.dart';
+import 'package:fambrella/domain/chat/chat.dart';
 import 'package:fambrella/features/chat/ui/composer.dart';
 import 'package:fambrella/features/chat/ui/hold_to_talk.dart';
 import 'package:fambrella/features/chat/ui/line_view.dart';
-import 'package:fambrella/features/chat/ui/lines.dart';
 import 'package:fambrella/features/chat/ui/message_list.dart';
 import 'package:fambrella/features/chat/ui/message_sheet.dart';
 import 'package:fambrella/features/chat/ui/message_words.dart';

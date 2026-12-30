@@ -1,6 +1,4 @@
-import 'package:fambrella/features/chat/data/chat_providers.dart';
-import 'package:fambrella/features/chat/data/unsent.dart';
-import 'package:fambrella/features/chat/ui/lines.dart';
+import 'package:fambrella/domain/chat/chat.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Written on Wednesday at 9 o'clock and [minute] minutes.

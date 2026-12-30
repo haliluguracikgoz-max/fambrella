@@ -3,11 +3,12 @@ import 'dart:math';
 
 import 'package:clock/clock.dart';
 import 'package:fambrella/core/api/cache_store.dart';
-import 'package:fambrella/features/chat/data/chat_providers.dart';
-import 'package:fambrella/features/chat/data/recordings.dart';
-import 'package:fambrella/features/chat/data/voice_devices.dart';
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/domain/chat/chat_providers.dart';
+import 'package:fambrella/domain/chat/recordings.dart';
+import 'package:fambrella/domain/chat/voice_devices.dart';
+import 'package:fambrella/domain/domain.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The one voice message that is being heard.
 @immutable

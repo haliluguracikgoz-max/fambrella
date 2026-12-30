@@ -1,7 +1,5 @@
-import 'package:fambrella/features/chat/data/chat_providers.dart';
+import 'package:fambrella/domain/chat/chat.dart';
 import 'package:fambrella/features/chat/data/drafts.dart';
-import 'package:fambrella/features/chat/data/talk.dart';
-import 'package:fambrella/features/chat/data/unsent.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 

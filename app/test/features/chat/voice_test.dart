@@ -1,12 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:fambrella/features/chat/data/recorder.dart';
-import 'package:fambrella/features/chat/data/recordings.dart';
 import 'package:fambrella/features/chat/ui/voice_player.dart';
 import 'package:flutter/material.dart';
 
-import 'chat_samples.dart';
+import '../../domain/chat/chat_samples.dart';
 
 final _zeynep = withAyse('zeynep');
 final _toZeynep = '${conversation(_zeynep)}/messages';

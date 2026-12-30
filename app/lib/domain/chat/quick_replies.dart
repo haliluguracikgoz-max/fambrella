@@ -1,4 +1,6 @@
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/core/l10n/l10n.dart';
+import 'package:fambrella/domain/domain.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Answers that are sent with one tap. Everybody has their own.
 final quickRepliesProvider = cachedRead<List<String>>(

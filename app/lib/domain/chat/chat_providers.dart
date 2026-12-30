@@ -1,14 +1,15 @@
 import 'dart:async';
 
-import 'package:fambrella/features/chat/data/conversation.dart';
-import 'package:fambrella/features/chat/data/live_answer.dart';
-import 'package:fambrella/features/chat/data/message.dart';
-import 'package:fambrella/features/chat/data/timeline.dart';
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/domain/chat/conversation.dart';
+import 'package:fambrella/domain/chat/live_answer.dart';
+import 'package:fambrella/domain/chat/message.dart';
+import 'package:fambrella/domain/chat/timeline.dart';
+import 'package:fambrella/domain/domain.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-export 'package:fambrella/features/chat/data/conversation.dart';
-export 'package:fambrella/features/chat/data/message.dart';
-export 'package:fambrella/features/chat/data/timeline.dart';
+export 'package:fambrella/domain/chat/conversation.dart';
+export 'package:fambrella/domain/chat/message.dart';
+export 'package:fambrella/domain/chat/timeline.dart';
 
 String conversationPath(String familyPath, String id) =>
     '$familyPath/conversations/$id';

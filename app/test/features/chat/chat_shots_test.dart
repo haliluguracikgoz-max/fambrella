@@ -1,10 +1,9 @@
 import 'package:clock/clock.dart';
 import 'package:fambrella/core/api/cache_store.dart';
 import 'package:fambrella/features/chat/data/drafts.dart';
-import 'package:fambrella/features/chat/data/recorder.dart';
 import 'package:flutter/material.dart';
 
-import 'chat_samples.dart';
+import '../../domain/chat/chat_samples.dart';
 
 const _few = [Look.tr, Look.trDark, Look.ar];
 

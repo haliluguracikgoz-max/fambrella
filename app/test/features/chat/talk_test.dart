@@ -3,7 +3,7 @@ import 'package:fambrella/features/chat/ui/message_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'chat_samples.dart';
+import '../../domain/chat/chat_samples.dart';
 
 final _zeynep = withAyse('zeynep');
 final _toZeynep = '${conversation(_zeynep)}/messages';

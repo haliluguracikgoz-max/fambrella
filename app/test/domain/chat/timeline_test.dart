@@ -1,4 +1,4 @@
-import 'package:fambrella/features/chat/data/chat_providers.dart';
+import 'package:fambrella/domain/chat/chat.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Messages of one conversation, one a minute: `m(3)` was written at 09:03.
