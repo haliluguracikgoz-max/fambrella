@@ -486,76 +486,7 @@ class _People extends StatelessWidget {
   Widget build(BuildContext context) => FbGroup.people(
     children: [
       for (final member in family.others)
-        _PersonRow(member, onTap: () => light(member.id)),
+        MemberRow(member, onTap: () => light(member.id)),
     ],
-  );
-}
-
-class _PersonRow extends ConsumerWidget {
-  const _PersonRow(this.member, {required this.onTap});
-
-  final Member member;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final words = ref.watch(wordsProvider);
-    final state = ref.watch(
-      locationsProvider.select(
-        (read) =>
-            (read.valueOrNull?.value ?? const Locations()).stateOf(member),
-      ),
-    );
-    return _Row(
-      onTap: onTap,
-      leading: FbAvatar(
-        name: member.name,
-        colorIndex: member.colorIndex,
-        photoUrl: member.photoUrl,
-        // The line below the name says it.
-        state: state == FbPersonState.lowBattery ? FbPersonState.ok : state,
-      ),
-      child: FbLiveBuilder(
-        builder: (context) {
-          final now = words(member, context.format);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FbWholeWords(child: Text(now.title, style: context.type.body)),
-              PersonLine.small(now),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.leading, required this.child, required this.onTap});
-
-  final Widget leading;
-  final Widget child;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => FbTap(
-    onTap: onTap,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 60),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: FbSpace.margin,
-          vertical: 8,
-        ),
-        child: Row(
-          spacing: FbSpace.item,
-          children: [
-            leading,
-            Expanded(child: child),
-          ],
-        ),
-      ),
-    ),
   );
 }
