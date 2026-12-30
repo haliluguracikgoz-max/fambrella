@@ -118,6 +118,7 @@ class _WhatStaysState extends ConsumerState<_WhatStays> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final licence = ref.watch(licenceProvider);
     return FbPage(
       title: l10n.settingsTitle,
       body: Column(
@@ -143,6 +144,16 @@ class _WhatStaysState extends ConsumerState<_WhatStays> {
                 title: l10n.settingsHelp,
                 onTap: () => context.push(SettingsPages.help),
               ),
+              // Google may still be trying to collect the money for it.
+              if (licence?.store != null && licence?.kind != LicenceKind.year)
+                FbRow(
+                  icon: FbIcons.creditCard,
+                  title: l10n.licenceManage,
+                  subtitle: licence?.store == LicenceStore.play
+                      ? l10n.licenceAtStore
+                      : null,
+                  onTap: () => unawaited(manageSubscription(context, ref)),
+                ),
               if (ref.watch(activeFamilyProvider) != null)
                 FbRow(
                   icon: FbIcons.usersThree,

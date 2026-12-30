@@ -72,14 +72,14 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | roles, the same for women and men | Responsable, Admin, Adulte, Senior, 13–17 ans, Aide à domicile, Aide | Titulaire, Administrateur, Personne âgée, Aidant |
 | "Are you OK?", when there is reason to worry | Tout va bien ? | Ça va ?, which is also a hello |
 | somebody is told | nous prévenons vos proches de confiance | sont prévenus: it has a gender, and nobody does it |
-| hold | Appuyez 2 secondes; Appuyez plus longtemps | Maintenez |
+| hold | Appuyez 2 secondes; on the button itself: Appuyez longuement; after a press that was too short: Appuyez plus longtemps | Maintenez |
 | sound a siren | déclencher une sirène; la sirène sonne | lancer, activer |
 | end (an SOS, a trip, a timer) | arrêter | mettre fin à, terminer |
 | the timer runs out | arrive à zéro | expire |
 | taken, skipped, missed | c’est pris, prise sautée, prise manquée | oubliée: a reproach; ignorée: only the reminder |
 | location | position; "Position masquée" when somebody does not share it. "Localisation" is the switch of Android | géolocalisation |
 | last heard from a phone | dernier signal | vu, dernier signe |
-| somebody has arrived | est à la maison; est à destination; vient d’arriver; the noun Arrivée | est arrivé |
+| somebody has arrived | est à la maison; est à destination; later: a atteint sa destination; vient d’arriver; the noun Arrivée | est arrivé |
 | lock screen | écran verrouillé | |
 | done (closes a wheel or a sheet) | Valider | Terminé |
 | not now | Plus tard | Pas maintenant: breaks into two lines beside another button |
@@ -93,6 +93,13 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | report something to us | signaler, un signalement | dénoncer |
 | hold a message or a line with the finger | gardez le doigt dessus | maintenez, appui long |
 | called off | c’est annulé: fits every event | annulé, annulée |
+| Fambrella is off | Fambrella est désactivé; with a name: Fambrella est désactivé chez {name} | désactivée; le téléphone de {name} |
+| several people, or the reader, are told | nous prévenons {names}; Alerte envoyée à vous, Mehmet et Nermin (not "Au courant": it may not have arrived yet) | {names} ont été prévenus: it has a gender |
+| the emergency services | les secours | les services d’urgence |
+| practise, try | essayer, un essai: "ceci est un essai" is what everybody knows from sirens | s’entraîner, un exercice |
+| no movement, inactivity | sans activité, une inactivité | sans mouvement |
+| a permission or setting that is missing | un réglage à faire | un paramètre manquant |
+| the tile in the quick settings | les réglages rapides | la tuile: that is the one on the watch |
 
 - Nobody knows whether Can is he or she, or who holds the phone. Verbs with "avoir" (a rejoint la famille), "sort de l’école", "vient de", nouns and words with one form (injoignable, en retard) fit everybody; "arrivé", "connecté", "seul" about a person do not. No brackets, slashes or middle dots.
 - A name never stands after "de", "que" or an article, because nobody can know whether it needs "d’": "{name} : téléphone éteint", not "le téléphone de {name}". After such a word the name of a family stands in « ».
