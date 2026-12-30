@@ -351,7 +351,9 @@ class _EventPageState extends ConsumerState<_EventPage> {
             l10n.calendarWhoseBirthday,
             style: context.type.caption.tinted(soft),
           ),
-        ),
+        )
+      else if (!draft.isOver(clock.now()))
+        ..._notReminded(context),
       const SizedBox(height: 16),
       FbGroup(
         children: [
@@ -392,8 +394,41 @@ class _EventPageState extends ConsumerState<_EventPage> {
     ];
   }
 
+  /// Who takes part and will not hear of it. The appointment is theirs all the same.
+  List<Widget> _notReminded(BuildContext context) {
+    final l10n = context.l10n;
+    final format = context.format;
+    final people = [
+      for (final member in _family.meLast)
+        if (_draft.memberIds.contains(member.id) && member.isAppOff) member,
+    ];
+    if (people.length > 2) {
+      return [
+        Padding(
+          padding: FbSpace.page.copyWith(top: FbSpace.item),
+          child: Text(
+            l10n.calendarManyNotReminded(
+              names: format.names([for (final member in people) member.name]),
+            ),
+            style: context.type.caption.tinted(context.colors.inkSoft),
+          ),
+        ),
+      ];
+    }
+    return [
+      for (final member in people)
+        Padding(
+          padding: const EdgeInsets.only(top: FbSpace.item),
+          child: AppOffRow(
+            member,
+            title: l10n.calendarNotReminded(name: format.isolate(member.name)),
+          ),
+        ),
+    ];
+  }
+
   /// The close contacts of the elders who have this appointment, without those who are
-  /// there anyway.
+  /// there anyway and those who would not hear of it.
   List<Member> _closeToElders() {
     if (_draft.kind != EventKind.appointment) return const [];
     final close = {
@@ -403,7 +438,7 @@ class _EventPageState extends ConsumerState<_EventPage> {
     }.difference(_draft.memberIds);
     return [
       for (final member in _family.meLast)
-        if (close.contains(member.id)) member,
+        if (close.contains(member.id) && !member.isAppOff) member,
     ];
   }
 

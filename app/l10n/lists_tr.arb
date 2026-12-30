@@ -24,6 +24,7 @@
   "listsSomeTime": "Bir ara",
   "listsWhat": "Ne?",
   "listsWho": "Kim?",
+  "listsNotTold": "{name} haber alamaz",
   "listsWhen": "Ne zaman?",
   "listsOtherDay": "Başka gün",
   "listsRemove": "Listeden çıkar",

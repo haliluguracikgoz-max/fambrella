@@ -39,6 +39,15 @@
   },
   "listsWhat": "What?",
   "listsWho": "Who?",
+  "listsNotTold": "{name} cannot be told",
+  "@listsNotTold": {
+    "description": "Somebody gets a task, but “Fambrella is off on their phone” (the line below)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "listsWhen": "When?",
   "listsOtherDay": "Another day",
   "listsRemove": "Take off the list",

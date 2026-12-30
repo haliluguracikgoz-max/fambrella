@@ -47,6 +47,20 @@ void main() {
   );
   shotScreen(
     'lists',
+    'a task, app off',
+    Links.list('todo'),
+    prepare: (app) {
+      app.server.answer('GET $familyPath', familyWithAppOff(['kemal']));
+      teachLists(app);
+    },
+    act: (tester, app) async {
+      await tester.longPress(findLine('item-11'));
+      await tester.settle();
+      await tester.tap(find.bySemanticsLabel('Kemal').last);
+    },
+  );
+  shotScreen(
+    'lists',
     'finished tasks',
     Links.list('todo'),
     looks: twoLooks,

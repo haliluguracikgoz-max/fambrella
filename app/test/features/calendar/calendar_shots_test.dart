@@ -110,6 +110,37 @@ void main() {
   );
   shotScreen(
     'calendar',
+    'app off',
+    '/calendar/new?day=2027-01-06',
+    prepare: (app) {
+      app.server.answer('GET $familyPath', familyWithAppOff(['nermin']));
+      teachCalendar(app);
+    },
+    act: (tester, app) async {
+      await tester.enterText(
+        find.byType(TextField).first,
+        app.look.language == FbLanguage.en ? 'Eye doctor' : 'Göz doktoru',
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      await tap(tester, find.bySemanticsLabel('Nermin'));
+    },
+  );
+  shotScreen(
+    'calendar',
+    'many apps off',
+    '/calendar/dinner_2026-12-31',
+    looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
+    prepare: (app) {
+      app.server.answer(
+        'GET $familyPath',
+        familyWithAppOff(['zeynep', 'can', 'nermin', 'kemal']),
+      );
+      teachCalendar(app);
+    },
+  );
+  shotScreen(
+    'calendar',
     'of others',
     '/calendar/dentist_2027-01-06',
     me: 'zeynep',

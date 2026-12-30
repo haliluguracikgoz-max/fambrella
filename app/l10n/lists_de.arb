@@ -24,6 +24,7 @@
   "listsSomeTime": "Irgendwann",
   "listsWhat": "Was?",
   "listsWho": "Wer?",
+  "listsNotTold": "{name} erfährt nichts davon",
   "listsWhen": "Wann?",
   "listsOtherDay": "Anderer Tag",
   "listsRemove": "Von der Liste nehmen",

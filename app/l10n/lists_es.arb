@@ -24,6 +24,7 @@
   "listsSomeTime": "Sin prisa",
   "listsWhat": "¿Qué?",
   "listsWho": "¿Quién?",
+  "listsNotTold": "No podemos avisar a {name}",
   "listsWhen": "¿Cuándo?",
   "listsOtherDay": "Otro día",
   "listsRemove": "Quitar de la lista",

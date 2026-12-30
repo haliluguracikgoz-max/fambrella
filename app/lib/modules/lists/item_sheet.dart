@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:fambrella/domain/domain.dart';
+import 'package:fambrella/modules/app_off_row.dart';
 import 'package:fambrella/modules/lists/amounts.dart';
 import 'package:fambrella/modules/lists/family_list.dart';
 import 'package:fambrella/modules/people_picker.dart';
@@ -89,6 +90,7 @@ class _ItemSheetState extends ConsumerState<ItemSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final family = ref.watch(familyNowProvider);
+    final assignee = family?.member(_assigneeId ?? '');
     return FbSheet(
       actions: [
         FbButton(
@@ -126,6 +128,16 @@ class _ItemSheetState extends ConsumerState<ItemSheet> {
             oneAtMost: true,
             onChanged: (chosen) =>
                 setState(() => _assigneeId = chosen.firstOrNull),
+          ),
+        if (assignee != null && assignee.isAppOff)
+          Padding(
+            padding: const EdgeInsets.only(top: FbSpace.item),
+            child: AppOffRow(
+              assignee,
+              title: l10n.listsNotTold(
+                name: context.format.isolate(assignee.name),
+              ),
+            ),
           ),
       ],
     );

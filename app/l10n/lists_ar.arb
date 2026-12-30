@@ -24,6 +24,7 @@
   "listsSomeTime": "في أي وقت",
   "listsWhat": "ماذا؟",
   "listsWho": "من؟",
+  "listsNotTold": "لا يمكن إبلاغ {name}",
   "listsWhen": "متى؟",
   "listsOtherDay": "يوم آخر",
   "listsRemove": "إزالة من القائمة",

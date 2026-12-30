@@ -359,6 +359,28 @@ void main() {
       ]);
     });
 
+    testApp('somebody whose Fambrella is off gets it, but is not told', (
+      tester,
+      app,
+    ) async {
+      app.server.answer('GET $familyPath', familyWithAppOff(['can']));
+      market(app, [itemJson('milk', 'Süt', position: 1)]);
+      await openList(tester, app, 'market');
+      await tester.longPress(findLine('milk'));
+      await tester.settle();
+      await tester.tap(find.bySemanticsLabel('Zeynep'));
+      await tester.pump();
+      expect(find.text(app.l10n.coreAppOff), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('Can'));
+      await tester.pump();
+      expect(find.text('Can haber alamaz'), findsOneWidget);
+      expect(find.text(app.l10n.coreAppOff), findsOneWidget);
+      await tester.tap(find.text(app.l10n.coreSave));
+      await sink(tester);
+      expect(sent(app, 'PATCH $items/milk', 'assigneeId'), ['can']);
+    });
+
     testApp('closed without saving, it stays as it was', (tester, app) async {
       market(app, [itemJson('milk', 'Süt', position: 1)]);
       await openList(tester, app, 'market');
