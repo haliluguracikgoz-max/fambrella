@@ -53,5 +53,15 @@
     "description": "Nobody else has joined the family yet."
   },
   "homeAloneBody": "Once somebody joins, you see each other here.",
-  "homeAloneInvite": "Invite somebody"
+  "homeAloneInvite": "Invite somebody",
+  "homeKept": "{n, plural, one{A place is ready for {names}} other{Places are ready for {names}}}",
+  "@homeKept": {
+    "description": "Somebody is invited and nobody else has joined yet. “names” is one name or several: “Mehmet and Nermin”. The same words as on the page of the invitation, see familyPlaceReady."
+  },
+  "homeKeptNameless": "{n, plural, one{The invitation is ready} other{The invitations are ready}}",
+  "@homeKeptNameless": {
+    "description": "The same when the invitation has no name."
+  },
+  "homeKeptBody": "Once they join, you see each other here.",
+  "homeKeptOpen": "{n, plural, one{Open the invitation} other{Open the invitations}}"
 }

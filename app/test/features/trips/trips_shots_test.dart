@@ -161,7 +161,10 @@ void main() {
     'trips',
     'home-mine-late',
     Links.home,
-    looks: few,
+    looks: const [
+      ...few,
+      Look(language: FbLanguage.de, textScale: 2),
+    ],
     prepare: lateMine,
     act: (tester, app) async =>
         app.read(litMemberProvider.notifier).light('ayse'),

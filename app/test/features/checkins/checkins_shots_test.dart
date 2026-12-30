@@ -276,7 +276,10 @@ void main() {
     'home-question',
     Links.home,
     me: 'nermin',
-    looks: looks,
+    looks: const [
+      ...looks,
+      Look(language: FbLanguage.de, textScale: 2),
+    ],
     prepare: (app) => app.server.checkins([toNermin()]),
   );
   shotScreen(
@@ -297,6 +300,6 @@ void main() {
       checkinJson(id: 'can', to: 'can'),
       checkinJson(id: 'kemal', reachable: false),
     ]),
-    looks: const [Look.tr, Look.trDark],
+    looks: const [Look.tr, Look.trDark, Look.trHuge],
   );
 }
