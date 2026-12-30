@@ -27,7 +27,7 @@ class FamilyScreen extends ConsumerWidget {
                         ? member.role.text(l10n)
                         : l10n.coreInvited,
                     trailing: const SizedBox.shrink(),
-                    onTap: () => context.push(Links.member(member.id)),
+                    onTap: () => context.push(Links.person(member.id)),
                   ),
               ],
             ),

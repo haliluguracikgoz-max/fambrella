@@ -92,4 +92,4 @@ class FbLinkActivity : FbOpenActivity() {
 internal fun ownPath(link: String?): String? = Links.normalize(link, BuildConfig.LINK_HOST)
 
 /** The page behind a link, to compare it with another one. */
-internal fun pageOf(link: String?): String? = ownPath(link)?.substringBefore('?')
+internal fun pageOf(link: String?): String? = ownPath(link)?.let(Links::page)

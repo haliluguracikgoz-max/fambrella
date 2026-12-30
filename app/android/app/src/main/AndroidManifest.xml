@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Everything that needs a permission, service or receiver lives in the plugins under packages/. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -36,6 +37,14 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- purchases_flutter brings the store of Amazon along. Nothing is sold there. -->
+        <receiver
+            android:name="com.amazon.device.iap.ResponseReceiver"
+            tools:node="remove" />
+        <activity
+            android:name="com.revenuecat.purchases.amazon.purchasing.ProxyAmazonBillingActivity"
+            tools:node="remove" />
     </application>
 
     <queries>

@@ -33,6 +33,15 @@ class DeviceConfig private constructor(val raw: JsonObject) {
     /** Changes whenever anything in here changes. */
     val version: Long = raw.long("version") ?: 0
 
+    /**
+     * Fambrella is off on this phone, because the licence of the person has ended. Only the server decides that, and
+     * only once nothing of theirs runs any more. Nothing on the phone may look as if somebody watched over them.
+     */
+    val off: Boolean = raw.bool("off") ?: false
+
+    /** Whether SOS and sirens work. False only together with [off]; then the phone stands still as in a pause. */
+    val alarms: Boolean = !off || raw.bool("alarms") ?: true
+
     /** Language of the texts in here. */
     val lang: String? = raw.text("lang")
 

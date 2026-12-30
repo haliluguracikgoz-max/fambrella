@@ -38,12 +38,12 @@ function newest(folder) {
   return found[0]?.path;
 }
 
-/** Every page of the path scheme in the contract, and two of the app's own. */
+/** Every page of the path scheme in the contract. */
 function pages() {
   const line = /share one path scheme:(.*)/.exec(readFileSync(join(here, '../../docs/api/device.md'), 'utf8'))?.[1] ?? '';
   const listed = [...line.matchAll(/`(\/[^`]*)`/g)].map((m) => m[1].replace(/:\w+/g, 'x1'));
   if (listed.length < 15) throw new Error('The path scheme in docs/api/device.md is not where it was.');
-  return new Set([...listed, '/family', '/licence']);
+  return new Set(listed);
 }
 
 function check(xml) {
@@ -66,6 +66,7 @@ function check(xml) {
   for (const p of permissions) wrong(new RegExp(`(^|\\.)(${never.join('|')})$`).test(p), `permission ${p}`);
 
   wrong(/isMonitoringTool/.test(text), 'isMonitoringTool');
+  wrong(/com\.amazon\./.test(text), 'the store of Amazon');
   const telephony = tags('uses-feature').filter((f) => f.get('name') === 'android.hardware.telephony');
   wrong(telephony.some((f) => f.get('required') !== 'false'), 'android.hardware.telephony is required');
   wrong(permissions.includes('android.permission.SEND_SMS') && !telephony.length, 'SEND_SMS without telephony required="false"');

@@ -72,8 +72,13 @@ class _FbMapPageState extends State<FbMapPage> {
           children: [
             if (widget.cover case final cover?)
               ValueListenableBuilder(
-                valueListenable: cover,
-                builder: (_, part, _) => map(height * part),
+                valueListenable: cover.hidesMap,
+                builder: (_, isHidden, map) =>
+                    IgnorePointer(ignoring: isHidden, child: map),
+                child: ValueListenableBuilder(
+                  valueListenable: cover,
+                  builder: (_, part, _) => map(height * part),
+                ),
               )
             else
               map(_panel),
@@ -245,15 +250,20 @@ class SheetCover extends ValueNotifier<double> {
   final List<double> sizes;
   final double most;
 
+  /// Nothing useful is left of the map. A finger or a screen reader finds nothing there.
+  final hidesMap = ValueNotifier(false);
+
   void _follow() {
     if (sizes.any((size) => (size - _sheet.size).abs() < 0.002)) {
       value = math.min(_sheet.size, most);
+      hidesMap.value = _sheet.size > 0.85;
     }
   }
 
   @override
   void dispose() {
     _sheet.removeListener(_follow);
+    hidesMap.dispose();
     super.dispose();
   }
 }
