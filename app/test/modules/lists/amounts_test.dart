@@ -1,4 +1,4 @@
-import 'package:fambrella/features/lists/data/amounts.dart';
+import 'package:fambrella/modules/lists/amounts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter_test/flutter_test.dart';
 

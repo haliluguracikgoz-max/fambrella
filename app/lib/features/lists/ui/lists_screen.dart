@@ -1,10 +1,7 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
-import 'package:fambrella/features/lists/data/family_list.dart';
-import 'package:fambrella/features/lists/data/list_writes.dart';
 import 'package:fambrella/features/lists/data/lists_providers.dart';
-import 'package:fambrella/features/lists/ui/name_sheet.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -16,7 +13,7 @@ class ListsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     Future<void> create() async {
-      final answer = await askForName(context);
+      final answer = await askForListName(context);
       if (answer == null) return;
       final id = await ref
           .read(listWriterProvider)

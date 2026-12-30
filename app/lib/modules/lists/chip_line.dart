@@ -1,4 +1,4 @@
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/core/ui/ui.dart';
 import 'package:flutter/material.dart';
 
 /// Chips in one line that runs off the edges of the screen. The chosen one stands in the

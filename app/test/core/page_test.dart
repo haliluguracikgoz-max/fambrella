@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/shots.dart';
+import '../support/spoken.dart';
 
 void main() {
   const empty = FbEmpty(title: 'Henüz ilaç yok', icon: FbIcons.pill);
@@ -99,6 +100,37 @@ void main() {
         .state<ScrollableState>(find.byType(Scrollable).first)
         .position;
     expect(position.maxScrollExtent, 0);
+  });
+
+  testWidgets('its title can be held, and nothing tells that', (tester) async {
+    var held = 0;
+    Future<String> show({VoidCallback? onTitleHeld}) async {
+      await pumpFb(
+        tester,
+        (_) => FbPage(
+          title: 'Market',
+          onTitleHeld: onTitleHeld,
+          body: const SizedBox(height: 2000),
+        ),
+      );
+      return spokenBy(tester);
+    }
+
+    final plain = await show();
+    await tester.longPress(find.text('Market').last);
+    expect(await show(onTitleHeld: () => held++), plain);
+
+    await tester.tap(find.text('Market').last);
+    await tester.pump(const Duration(seconds: 1));
+    expect(held, 0);
+    await tester.longPress(find.text('Market').last);
+    expect(held, 1);
+
+    // Scrolled away, it stands in the bar.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.longPress(find.text('Market').first);
+    expect(held, 2);
   });
 
   testWidgets('a message that is larger than the screen can be scrolled', (

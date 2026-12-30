@@ -1,10 +1,10 @@
-import 'package:fambrella/features/lists/data/family_list.dart';
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/core/ui/ui.dart';
+import 'package:fambrella/modules/lists/family_list.dart';
 import 'package:flutter/material.dart';
 
 /// Asks for the name of a list, and for a new one also what it is for. Null when the
 /// person closes it.
-Future<({ListKind kind, String title})?> askForName(
+Future<({ListKind kind, String title})?> askForListName(
   BuildContext context, {
   FamilyList? list,
 }) => showFbSheet(context, builder: (_) => _NameSheet(list));

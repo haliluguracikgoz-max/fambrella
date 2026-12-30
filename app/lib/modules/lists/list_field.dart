@@ -1,14 +1,15 @@
 import 'dart:convert';
 
-import 'package:fambrella/features/lists/data/amounts.dart';
-import 'package:fambrella/features/lists/data/family_list.dart';
-import 'package:fambrella/features/lists/data/lists_providers.dart';
-import 'package:fambrella/features/lists/ui/chip_line.dart';
-import 'package:fambrella/features/lists/ui/edge_to_edge.dart';
-import 'package:fambrella/features/lists/ui/item_sheet.dart';
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/core/ui/ui.dart';
+import 'package:fambrella/domain/domain.dart';
+import 'package:fambrella/modules/lists/amounts.dart';
+import 'package:fambrella/modules/lists/chip_line.dart';
+import 'package:fambrella/modules/lists/edge_to_edge.dart';
+import 'package:fambrella/modules/lists/family_list.dart';
+import 'package:fambrella/modules/lists/item_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Lines that somebody has written, with who has to do them and when.
 typedef AddLines =
@@ -19,12 +20,16 @@ typedef AddLines =
 class ListField extends ConsumerStatefulWidget {
   const ListField({
     required this.list,
+    required this.usual,
     required this.onAdd,
     this.isWriting = false,
     super.key,
   });
 
   final FamilyList list;
+
+  /// What the family usually writes on such a list, the most frequent first.
+  final List<String> usual;
 
   /// Begins with the keyboard, and with today.
   final bool isWriting;
@@ -63,13 +68,10 @@ class _ListFieldState extends ConsumerState<ListField> {
     _due = null;
   });
 
-  List<String> get _usual {
-    final written = ref.watch(suggestionsProvider(widget.list.kind));
-    return [
-      ...?written.valueOrNull?.value,
-      if (widget.list.isShopping) ...context.l10n.listsFirstItems.split('|'),
-    ];
-  }
+  List<String> get _usual => [
+    ...widget.usual,
+    if (widget.list.isShopping) ...context.l10n.listsFirstItems.split('|'),
+  ];
 
   ListLine _read(String typed) => widget.list.isShopping
       ? splitAmount(

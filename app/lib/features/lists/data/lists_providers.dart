@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
-import 'package:fambrella/features/lists/data/family_list.dart';
-import 'package:fambrella/features/lists/data/list_writes.dart';
 import 'package:fambrella/modules/modules.dart';
+
+/// All writes stand in one queue, because an item can only follow its list.
+const _queue = 'lists';
 
 /// All lists of the family with everything on them. What this phone could not send yet
 /// is already in it.
@@ -12,8 +13,42 @@ final listsProvider = cachedRead<List<FamilyList>>(
   request: (ref) => ReadRequest('${ref.watch(familyPathProvider)}/lists'),
   decode: (json) => readList(json, FamilyList.fromJson),
   refreshOn: const {'list.changed'},
-  unsent: const Unsent(listsQueue, withWrite),
+  unsent: Unsent(
+    _queue,
+    (lists, item) => lists.after((
+      method: item.method,
+      path: item.path,
+      body: item.body,
+      at: item.createdAt,
+    )),
+  ),
 );
+
+/// Every change goes through the outbox, so all of them work without internet.
+final listWriterProvider = Provider(
+  (ref) => ListWriter(
+    (write) => ref
+        .read(outboxProvider)
+        .add(
+          queue: _queue,
+          method: write.method,
+          path: '${ref.read(familyPathProvider)}${write.path}',
+          body: write.body,
+        ),
+  ),
+);
+
+/// What the server did not take, for example because the list is deleted. It will not be
+/// taken later either, so it does not have to wait any more.
+final listRefusalsProvider = StreamProvider<ApiError>((ref) {
+  final outbox = ref.watch(outboxProvider.notifier);
+  return outbox.results
+      .where((result) => result.item.queue == _queue && !result.sent)
+      .map((result) {
+        unawaited(outbox.discard(result.item.id));
+        return result.error!;
+      });
+});
 
 /// One list, or "not there any more".
 final listProvider = NotifierProvider.autoDispose
@@ -60,18 +95,3 @@ final suggestionsProvider = cachedReadBy<List<String>, ListKind>(
   ),
   decode: (json) => readList(json, (item) => item.str('text')),
 );
-
-/// Who is in the shop right now: somebody has ticked at least two things in the last
-/// half hour, the latest a moment ago, and something is still missing.
-String? shopperOf(FamilyList list, {required DateTime now, String? meId}) {
-  if (!list.isShopping || list.open.isEmpty) return null;
-  DateTime ago(int minutes) => now.subtract(Duration(minutes: minutes));
-  final recent = [
-    for (final item in list.done)
-      if (item.doneBy != null && item.doneAt!.isAfter(ago(30))) item,
-  ];
-  final latest = recent.firstOrNull;
-  if (latest == null || latest.doneBy == meId) return null;
-  final hasMore = recent.skip(1).any((item) => item.doneBy == latest.doneBy);
-  return hasMore && latest.doneAt!.isAfter(ago(15)) ? latest.doneBy : null;
-}

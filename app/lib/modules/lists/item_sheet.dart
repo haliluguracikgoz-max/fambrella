@@ -1,9 +1,11 @@
 import 'dart:async';
 
-import 'package:fambrella/features/lists/data/family_list.dart';
-import 'package:fambrella/features/lists/ui/chip_line.dart';
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/core/ui/ui.dart';
+import 'package:fambrella/domain/domain.dart';
+import 'package:fambrella/modules/lists/chip_line.dart';
+import 'package:fambrella/modules/lists/family_list.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What somebody is changing about an item.
 class ItemDraft {

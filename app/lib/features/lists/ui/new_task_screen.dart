@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
-import 'package:fambrella/features/lists/data/family_list.dart';
-import 'package:fambrella/features/lists/data/list_writes.dart';
 import 'package:fambrella/features/lists/data/lists_providers.dart';
 import 'package:fambrella/features/lists/ui/list_screen.dart';
 import 'package:fambrella/modules/modules.dart';

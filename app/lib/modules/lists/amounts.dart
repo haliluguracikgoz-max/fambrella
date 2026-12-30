@@ -1,6 +1,6 @@
 import 'package:characters/characters.dart';
 import 'package:collection/collection.dart';
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/core/l10n/l10n.dart';
 
 /// What somebody typed, taken apart: "2 kg elma" is "Elma" and "2 kg".
 typedef ListLine = ({String text, String? amount});

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/core/ui/ui.dart';
 import 'package:flutter/material.dart';
 
 /// A line of a list that people tick: a circle, the words, how many, and who does it.

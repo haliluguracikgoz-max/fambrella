@@ -1,4 +1,4 @@
-import 'package:fambrella/features/lists/ui/list_row.dart';
+import 'package:fambrella/modules/lists/list_row.dart';
 import 'package:flutter/material.dart';
 
 import '../../support/app.dart';

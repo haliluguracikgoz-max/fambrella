@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/domain/domain.dart';
 import 'package:flutter/foundation.dart';
 
 enum ListKind { shopping, tasks }
@@ -47,6 +47,21 @@ class FamilyList {
       .sorted((a, b) => b.doneAt!.compareTo(a.doneAt!));
 
   ListItem? item(String id) => items.firstWhereOrNull((item) => item.id == id);
+
+  /// Who is in the shop right now: somebody else has ticked at least two things in the
+  /// last half hour, the latest a moment ago, and something is still missing.
+  String? shopper({required DateTime now, String? meId}) {
+    if (!isShopping || open.isEmpty) return null;
+    DateTime ago(int minutes) => now.subtract(Duration(minutes: minutes));
+    final recent = [
+      for (final item in done)
+        if (item.doneBy != null && item.doneAt!.isAfter(ago(30))) item,
+    ];
+    final latest = recent.firstOrNull;
+    if (latest == null || latest.doneBy == meId) return null;
+    final hasMore = recent.skip(1).any((item) => item.doneBy == latest.doneBy);
+    return hasMore && latest.doneAt!.isAfter(ago(15)) ? latest.doneBy : null;
+  }
 
   FamilyList copyWith({
     String? title,
