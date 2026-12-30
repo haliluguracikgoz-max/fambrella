@@ -9,10 +9,13 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d/;
 
 /** Not for eyes: numbers of the machinery that count what happened, not what is shown. */
-const MACHINERY = /^(version|configVersion|serverTime|expiresAt|token|\w+Token|cursor|nextCursor|url|photoUrl|priority)$/;
+const MACHINERY = /^(version|configVersion|serverTime|expiresAt|token|\w+Token|cursor|nextCursor|url|photoUrl|priority|source)$/;
 
 /** What the machinery sends without showing it. */
 const UNSEEN = ['config.changed', 'live.start', 'live.end', 'ready', 'closed'];
+
+/** What comes in the same second comes now in this order and now in that. */
+const byType = (messages) => messages.filter(({ type }) => !UNSEEN.includes(type)).sort((a, b) => a.type.localeCompare(b.type));
 
 /** Everything `viewer` can find out about `other`, each time it is called. */
 export function eyesOf(viewer, other) {
@@ -47,8 +50,8 @@ export function eyesOf(viewer, other) {
     seen.reminders = phone.config.reminders;
     seen.sos = phone.config.sos;
     seen.geofences = phone.config.geofences;
-    seen.received = phone.envelopes.all().slice(began.envelopes).filter(({ type }) => !UNSEEN.includes(type));
-    seen.live = screen.events.all().slice(began.events).filter(({ type }) => !UNSEEN.includes(type));
+    seen.received = byType(phone.envelopes.all().slice(began.envelopes));
+    seen.live = byType(screen.events.all().slice(began.events));
     seen.mail = (await run.dev.mail(viewer.email)).filter(({ kind }) => kind !== 'otp').map(({ kind, subject, text }) => ({ kind, subject, text }));
     return JSON.parse(JSON.stringify(seen, tidy));
   };

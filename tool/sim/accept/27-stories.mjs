@@ -68,6 +68,10 @@ export default feature(27, 'Stories', ({ also }) => {
     await both(({ zeynep }) => zeynep.phone.goTo(AT.library, { motion: 'walking' }));
     await world.pass('1 min');
     const eyes = [eyesOf(marked.ayse, marked.zeynep), eyesOf(control.ayse, control.zeynep)];
+    const reads = async ({ ayse, zeynep }) => {
+      const talk = `/conversations/${ayse.fid}`;
+      await zeynep.post(`${talk}/read`, { messageId: (await zeynep.list(`${talk}/messages`))[0].id });
+    };
     const compare = async (when) => {
       const [hers, theirs] = [await eyes[0](), await eyes[1]()];
       assert.deepEqual(differences(hers, theirs, { start }), [], when);
@@ -92,7 +96,7 @@ export default feature(27, 'Stories', ({ also }) => {
       await ayse.make('/checkins', { memberIds: ids(zeynep) });
       ayse.screen.watch(ayse.fid);
     });
-    await marked.zeynep.post(`/conversations/${marked.ayse.fid}/read`, { messageId: (await marked.zeynep.list(`/conversations/${marked.ayse.fid}/messages`))[0].id });
+    await reads(marked);
     await sleep('12 s'); // so long the server waits for a receipt before it gives a phone up
     await compare('after her questions');
     await world.pass('12 min', { step: '3 min' });
@@ -108,9 +112,11 @@ export default feature(27, 'Stories', ({ also }) => {
     await marked.zeynep.phone.safe();
     await marked.mehmet.phone.envelopes.next('sos.end');
     control.zeynep.phone.put(AT.school);
-    control.zeynep.phone.battery = { pct: 9, charging: false };
+    // News about her battery is not made up for later (features.md), so both phones hang on their chargers now.
+    for (const { zeynep } of [marked, control]) zeynep.phone.battery = { pct: 9, charging: true };
     control.zeynep.phone.switchOn();
     await control.zeynep.phone.link.diary.next('welcome');
+    await reads(control);
     await both(({ zeynep }) => zeynep.phone.heartbeat());
     await both(({ zeynep }) => zeynep.phone.goTo(AT.library));
     await world.pass('5 min');
