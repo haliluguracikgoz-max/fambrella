@@ -58,4 +58,5 @@ void main() {
   );
   shotScreen('settings', 'help', '/settings/help');
   shotScreen('settings', 'about', '/settings/about');
+  shotScreen('settings', 'privacy', '/settings/privacy');
 }

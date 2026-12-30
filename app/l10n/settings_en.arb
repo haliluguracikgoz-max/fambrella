@@ -14,12 +14,14 @@
   "@settingsDevices": {
     "description": "Phones and tablets this person is signed in on"
   },
+  "settingsPrivacy": "Privacy and my data",
   "settingsAbout": "About",
   "settingsHelp": "Help",
 
   "settingsNameTitle": "What does your family call you?",
   "settingsNameAdd": "Add your name",
   "settingsNameChange": "Change your name",
+  "settingsSignOut": "Sign out on this phone",
   "settingsSignOutTitle": "Sign out on this phone?",
   "settingsSignOutBody": "SOS, sirens, location and reminders stop on this phone.",
   "settingsSignOutUnsent": "{n, plural, one{{n} change that hasn’t been sent yet will be lost.} other{{n} changes that haven’t been sent yet will be lost.}}",
@@ -51,15 +53,28 @@
     "description": "Subject of the e-mail to our support"
   },
   "settingsHelpNoMail": "There’s no e-mail app on this phone. We’ve copied the address.",
-  "settingsHelpUrgent": "In an emergency, don’t write to us. Call {number}",
+  "settingsHelpUrgent": "In an emergency call {number}, don’t write to us.",
   "@settingsHelpUrgent": {
     "description": "{number} is the emergency number of the country, 112 or 911"
   },
 
-  "settingsVersion": "Version {version}",
-  "settingsTerms": "Terms of Use",
+  "settingsPrivacyTitle": "Your data is yours",
+  "settingsPrivacyBody": "We don’t sell it or use it for ads.",
   "settingsPolicy": "Privacy Policy",
+  "settingsTerms": "Terms of Use",
+  "settingsAcceptedOn": "Accepted on {date}",
+  "@settingsAcceptedOn": {
+    "description": "Below “Terms of Use”. {date} is written out: December 30, 2026"
+  },
+  "settingsHealth": "Your health data",
+  "@settingsHealth": {
+    "description": "Medicines, health card and mood"
+  },
+  "settingsAllowedOn": "Allowed on {date}",
+  "settingsHealthNotAllowed": "You haven’t allowed it",
+
+  "settingsVersion": "Version {version}",
   "settingsMapData": "Map data",
   "settingsMapDataBy": "© OpenStreetMap contributors",
-  "settingsLicences": "Open-source licences"
+  "settingsLicences": "Open source licences"
 }

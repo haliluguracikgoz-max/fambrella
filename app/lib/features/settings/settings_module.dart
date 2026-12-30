@@ -4,6 +4,7 @@ import 'package:fambrella/features/settings/ui/help_page.dart';
 import 'package:fambrella/features/settings/ui/licences_page.dart';
 import 'package:fambrella/features/settings/ui/me_page.dart';
 import 'package:fambrella/features/settings/ui/notifications_page.dart';
+import 'package:fambrella/features/settings/ui/privacy_page.dart';
 import 'package:fambrella/features/settings/ui/settings_screen.dart';
 import 'package:fambrella/modules/modules.dart';
 
@@ -16,6 +17,10 @@ final settingsModule = FeatureModule(
     GoRoute(
       path: SettingsPages.notifications,
       builder: (_, _) => const NotificationsPage(),
+    ),
+    GoRoute(
+      path: SettingsPages.privacy,
+      builder: (_, _) => const PrivacyPage(),
     ),
     GoRoute(path: SettingsPages.about, builder: (_, _) => const AboutPage()),
     GoRoute(path: SettingsPages.help, builder: (_, _) => const HelpPage()),

@@ -104,6 +104,10 @@ void main() {
       expect(find.text('Dil'), findsOneWidget);
       expect(find.text('Bildirimler'), findsNothing);
       expect(find.text('ayse@example.com'), findsOneWidget);
+      // There is no menu either.
+      await tester.tap(find.text('Yardım'));
+      await tester.settle();
+      expect(app.path, '/settings/help');
     });
 
     testApp('signing out works there too', (tester, app) async {
@@ -112,7 +116,7 @@ void main() {
       await tester.settle();
       await tester.tap(find.text('Ayşe'));
       await tester.settle();
-      await tester.tap(find.text('Çıkış yap'));
+      await tester.tap(find.text('Bu telefondan çıkış yap'));
       await tester.settle();
       await tester.tap(find.widgetWithText(FbButton, 'Çıkış yap'));
       await tester.settle();
@@ -186,7 +190,7 @@ void main() {
       await app.open(tester, path: '/settings/me');
       await tester.settle();
       app.setOnline(false);
-      await tester.tap(find.text('Çıkış yap'));
+      await tester.tap(find.text('Bu telefondan çıkış yap'));
       await tester.settle();
       expect(
         find.text('SOS, siren, konum ve hatırlatmalar bu telefonda durur.'),
@@ -211,7 +215,7 @@ void main() {
           outbox.add(queue: 'x', method: 'POST', path: '/x', id: id),
         );
       }
-      await tester.tap(find.text('Çıkış yap'));
+      await tester.tap(find.text('Bu telefondan çıkış yap'));
       await tester.settle();
       expect(
         find.textContaining('Henüz gönderilmemiş 2 değişiklik kaybolur.'),
@@ -361,32 +365,60 @@ void main() {
       expect(find.textContaining('Adresi kopyaladık'), findsOneWidget);
     });
 
-    testApp('leads to the answers, the terms and the map', (tester, app) async {
+    testApp('leads to the common questions and names the emergency number', (
+      tester,
+      app,
+    ) async {
       watchLinks(app);
-      await app.open(tester, path: '/settings/about');
-      await tester.settle();
-      expect(find.text('Sürüm 1.0.0'), findsOneWidget);
-      await tester.tap(find.text('Kullanım Koşulları'));
-      await tester.tap(find.text('Gizlilik Politikası'));
-      await tester.tap(find.text('Harita verisi'));
-      await tester.tap(find.text('Yardım'));
+      await app.open(tester, path: '/settings/help');
       await tester.settle();
       await tester.tap(find.text('Sık sorulan sorular'));
+      expect(pages, [LegalPage.help]);
+      expect(find.textContaining('112 numarasını ara'), findsOneWidget);
+    });
+
+    testApp('says which version this is and where the map comes from', (
+      tester,
+      app,
+    ) async {
+      watchLinks(app);
+      await app.open(tester, path: Links.settings);
       await tester.settle();
-      expect(pages, LegalPage.values);
+      await tester.tap(find.text('Hakkında'));
+      await tester.settle();
+      expect(find.text('Sürüm 1.0.0'), findsOneWidget);
+      await tester.tap(find.text('Harita verisi'));
       expect(opened, [Uri.parse('https://www.openstreetmap.org/copyright')]);
     });
 
+    testApp('shows what I agreed to, when, and the words of it', (
+      tester,
+      app,
+    ) async {
+      watchLinks(app);
+      await app.open(tester, path: Links.settings);
+      await tester.settle();
+      await tester.tap(find.text('Gizlilik ve verilerim'));
+      await tester.settle();
+      expect(find.text('1 Mart 2026 tarihinde kabul ettin'), findsOneWidget);
+      await tester.tap(find.text('Gizlilik Politikası'));
+      await tester.tap(find.text('Kullanım Koşulları'));
+      expect(pages, [LegalPage.privacy, LegalPage.terms]);
+      expect(
+        find.text('Sağlık bilgilerin'),
+        FbBuild.health ? findsOneWidget : findsNothing,
+      );
+    });
+
     testApp('names whose work is inside', (tester, app) async {
-      LicenseRegistry
-        ..reset()
-        ..addLicense(
-          () => Stream.fromIterable(const [
-            LicenseEntryWithLineBreaks(['zebra'], 'Free as a zebra.'),
-            LicenseEntryWithLineBreaks(['Ant', 'zebra'], 'Ants may be used.'),
-          ]),
-        );
+      LicenseRegistry.reset();
       addTearDown(LicenseRegistry.reset);
+      LicenseRegistry.addLicense(
+        () => Stream.fromIterable(const [
+          LicenseEntryWithLineBreaks(['zebra'], 'Free as a zebra.'),
+          LicenseEntryWithLineBreaks(['Ant', 'zebra'], 'Ants may be used.'),
+        ]),
+      );
       await app.open(tester, path: '/settings/licences');
       await tester.settle();
       expect(

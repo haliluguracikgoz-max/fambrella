@@ -56,6 +56,18 @@ class SettingsScreen extends ConsumerWidget {
           ),
           FbGroup(
             children: [
+              // Everybody else finds it in the menu.
+              if (!hasFamily)
+                FbRow(
+                  icon: FbIcons.question,
+                  title: l10n.settingsHelp,
+                  onTap: () => context.push(SettingsPages.help),
+                ),
+              FbRow(
+                icon: FbIcons.lock,
+                title: l10n.settingsPrivacy,
+                onTap: () => context.push(SettingsPages.privacy),
+              ),
               FbRow(
                 icon: FbIcons.info,
                 title: l10n.settingsAbout,
