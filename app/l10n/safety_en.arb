@@ -156,7 +156,15 @@
       }
     }
   },
-  "safetyMyBatteryThen": "They are also told when your phone switches off",
+  "safetyMyBatteryThen": "{who, select, family{Your whole family is also told when your phone switches off} nobody{Right now there is nobody to tell} other{Your close contacts are also told when your phone switches off}}",
+  "@safetyMyBatteryThen": {
+    "description": "Below “When your battery is at 15%”. {who} is family when Fambrella is off on the phones of all close contacts, and nobody when it is off on the phones of everybody else.",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
   "safetySiren": "A siren on your phone",
   "safetySirenThen": "{allowed, select, close{Only your close contacts can sound it} nobody{Nobody can sound it} other{Everyone in the family can sound it}}",
   "@safetySirenThen": {
@@ -185,6 +193,11 @@
       }
     }
   },
+  "safetyCounts": "Unlocking their phone or walking with it is enough. We can’t tell if someone else does it.",
+  "@safetyCounts": {
+    "description": "Below “The first question comes at about 13:00 at the earliest”: what is enough so that nobody is asked. Calls do not count, so never write “using the phone”. They and their are one person."
+  },
+  "safetyMyCounts": "Unlocking your phone or walking with it is enough. We can’t tell if someone else does it.",
   "safetyTooShort": "The hours you chose are shorter than {n} hours",
   "@safetyTooShort": {
     "placeholders": {

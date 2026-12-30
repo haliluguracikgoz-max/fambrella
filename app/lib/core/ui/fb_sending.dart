@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 ///
 /// ```dart
 /// final isDone = await send(() => ref.read(apiProvider).patch(path, changes));
-/// if (isDone && mounted) Navigator.of(context).pop();
+/// if (isDone && mounted) closeFbSheet(context);
 /// …
 /// if (problem case final problem?) FbProblem(problem),
 /// FbButton(l10n.coreSave, busy: isSending, onPressed: _save),

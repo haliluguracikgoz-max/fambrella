@@ -120,6 +120,13 @@ class _HoursSheetState extends ConsumerState<_HoursSheet> with FbSending {
             ),
           ),
         ),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 0),
+          child: Text(
+            isMine ? l10n.safetyMyCounts : l10n.safetyCounts,
+            style: context.type.caption.tinted(context.colors.inkSoft),
+          ),
+        ),
       ],
     );
   }
@@ -128,7 +135,7 @@ class _HoursSheetState extends ConsumerState<_HoursSheet> with FbSending {
     final isSaved = await send(
       () => changeSafety(ref, widget.member.id, settings.withInactivity(next)),
     );
-    if (isSaved && mounted) Navigator.of(context).pop();
+    if (isSaved && mounted) closeFbSheet(context);
   }
 }
 
@@ -233,6 +240,6 @@ class _OffSheetState extends ConsumerState<_OffSheet> with FbSending {
       settings.inactivity.pausing(until: until),
     );
     final isSaved = await send(() => changeSafety(ref, widget.member.id, next));
-    if (isSaved && mounted) Navigator.of(context).pop();
+    if (isSaved && mounted) closeFbSheet(context);
   }
 }
