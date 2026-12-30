@@ -29,6 +29,8 @@ interface Audience {
   /** Null: the truth, for everybody but those who believe something else. */
   believer: Member | null;
   isMeant: (viewerId: string) => boolean;
+  /** Whether the latest sign says that the member is not at this place any more. */
+  isInDoubt: (place: PlaceRow) => boolean;
 }
 
 /**
@@ -122,10 +124,17 @@ async function whoSaw(
     .map(({ viewer }) => viewer.id);
 }
 
-async function notify(ctx: Ctx, member: Member, news: News[], { believer }: Audience): Promise<void> {
+async function notify(
+  ctx: Ctx,
+  member: Member,
+  news: News[],
+  { believer, isInDoubt }: Audience,
+): Promise<void> {
   // A phone that was offline may tell of a whole day. Only what is still true is worth a sound: the last word about
   // each place, and for each receiver the newest of those they asked for. The rest is in the list and in the feed.
   const lastWords = new Map(news.map((one) => [one.place.id, one]));
+  for (const [id, { kind, place }] of lastWords)
+    if (kind === 'arrive' && isInDoubt(place)) lastWords.delete(id);
   if (lastWords.size === 0) return;
   const wishes = await ctx.db
     .select()
