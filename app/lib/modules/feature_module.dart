@@ -24,6 +24,7 @@ class FeatureModule {
     this.menu = const [],
     this.today,
     this.personActions = const [],
+    this.personHeadline,
     this.homeBanners,
     this.mapLayer,
     this.personSettings = const [],
@@ -51,6 +52,15 @@ class FeatureModule {
 
   /// What one can do with a person, on the map sheet and on the person page.
   final List<PersonAction> personActions;
+
+  /// What it has to say about somebody that is worth more than where they are. Null when
+  /// there is nothing.
+  final PersonHeadline? Function(
+    BuildContext context,
+    WidgetRef ref,
+    Member member,
+  )?
+  personHeadline;
 
   /// What is urgent right now, above the map. Return only what is true at the moment.
   final List<HomeBanner> Function(WidgetRef ref)? homeBanners;
@@ -329,6 +339,29 @@ class PersonAction {
   bool showsFor(FamilyState family, Member member) =>
       isVisible?.call(family, member) ??
       (member.isActive && !family.isMe(member));
+}
+
+/// Stands on the sheet of a person instead of "Zeynep yolda" and the line below it.
+@immutable
+class PersonHeadline {
+  const PersonHeadline({
+    required this.title,
+    required this.rank,
+    this.line,
+    this.link,
+  });
+
+  /// "Zeynep 18:25 gibi evde"
+  final String title;
+
+  /// "900 m kaldı · 1 dk önce"
+  final String? line;
+
+  /// Where it leads, for example to the trip.
+  final String? link;
+
+  /// Of several the highest is shown. Leave gaps: 10 for a trip, 20, 30.
+  final int rank;
 }
 
 /// The most urgent first.

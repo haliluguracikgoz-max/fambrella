@@ -1,4 +1,49 @@
 {
   "@@locale": "en",
-  "historyTitle": "Location history"
+  "historyTitle": "Location history",
+  "historyPlaces": "{day, select, other{{n, plural, one{{name} was at {n} place} other{{name} was at {n} places}}}}",
+  "@historyPlaces": {
+    "description": "Title of a day. {day} is today, yesterday or other: say it only where it makes the sentence better, because the chosen day stands above it. {name} is a first name and never takes a suffix"
+  },
+  "historyMyPlaces": "{day, select, other{{n, plural, one{You were at {n} place} other{You were at {n} places}}}}",
+  "@historyMyPlaces": {
+    "description": "The same about the reader"
+  },
+  "historyAlways": "{day, select, today{{place, select, home{{name} has been at home all day} school{{name} has been at school all day} other{{name} has been at work all day}}} other{{place, select, home{{name} was at home all day} school{{name} was at school all day} other{{name} was at work all day}}}}",
+  "@historyAlways": {
+    "description": "Title of a day without a single move. {place} is home, school, or other for work"
+  },
+  "historyMeAlways": "{day, select, today{{place, select, home{You’ve been at home all day} school{You’ve been at school all day} other{You’ve been at work all day}}} other{{place, select, home{You were at home all day} school{You were at school all day} other{You were at work all day}}}}",
+  "historyMoving": "{day, select, other{{name} was on the way}}",
+  "@historyMoving": {
+    "description": "Title of a day on which somebody only travelled and stayed nowhere"
+  },
+  "historyMeMoving": "{day, select, other{You were on the way}}",
+  "historyNight": "Night",
+  "@historyNight": {
+    "description": "Stands in the column of the times for a stay that began the day before. As short as a time"
+  },
+  "historyOnFoot": "On foot, {distance}",
+  "@historyOnFoot": {
+    "description": "A move in the list of a day. {distance} is like \"1.2 km\""
+  },
+  "historyByVehicle": "By vehicle, {distance}",
+  "@historyByVehicle": {
+    "description": "Car, bus, ferry or bicycle: the phone cannot tell. {distance} is like \"6.9 km\""
+  },
+  "historyNoRecord": "No record",
+  "@historyNoRecord": {
+    "description": "Part of a day of which nothing is known. Never say or hint at why"
+  },
+  "historyUnnamed": "Unnamed place",
+  "historyPlus": "30 days with Plus",
+  "@historyPlus": {
+    "description": "Quiet link after the days, leads to the plan"
+  },
+  "historyEmpty": "Nothing kept from this day",
+  "historyEmptyToday": "Nothing yet today",
+  "historyEmptyBody": "The phone was off, or the location was not shared.",
+  "@historyEmptyBody": {
+    "description": "Always both reasons, because we cannot say which"
+  }
 }

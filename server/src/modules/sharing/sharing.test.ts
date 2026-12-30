@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { grants, type Role } from '../../db/schema/index.ts';
 import type { Json } from '../../testing/client.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
+import { joinLater } from '../../testing/later.ts';
 
 // Every test begins a little later than the one before, on Monday, 1 March 2027.
 const kit = await createKit();
@@ -333,7 +334,7 @@ describe('a child', () => {
       {
         type: 'share.limited',
         title: 'Can konumunu kapattı',
-        body: 'Artık nerede olduğunu göremiyorsun.',
+        body: 'Nerede olduğunu göremiyorsun.',
         priority: 'normal',
         data: { memberId: can.id },
         notify: { link: `/member/${can.id}`, face: { name: 'Can' } },
@@ -341,12 +342,12 @@ describe('a child', () => {
     ]);
     expect(kit.pushes(ayse)).toMatchObject([
       {
-        title: 'Can konum paylaşımını değiştirdi',
-        body: 'Mehmet artık nerede olduğunu göremiyor.',
+        title: 'Can konum paylaşımını sınırladı',
+        body: 'Mehmet nerede olduğunu göremiyor.',
       },
     ]);
     expect(kit.pushes(john)).toMatchObject([
-      { title: 'Can changed location sharing', body: 'Mehmet can no longer see where Can is.' },
+      { title: 'Can limited location sharing', body: "Mehmet can't see where Can is." },
     ]);
     expect([...kit.pushes(elif), ...kit.pushes(can)]).toEqual([]);
     // It is between the child and the admins, not news for the whole family.
@@ -369,13 +370,13 @@ describe('a child', () => {
 
     expect(kit.pushes(ayse)).toMatchObject([
       {
-        title: 'Can artık yaklaşık konum paylaşıyor',
+        title: 'Can yaklaşık konum paylaşıyor',
         body: `Tam yerini değil, yalnızca bulunduğu bölgeyi görüyorsun. ${clock('Europe/Istanbul')} olunca kendiliğinden eski hâline döner.`,
       },
     ]);
     expect(kit.pushes(john)).toMatchObject([
       {
-        title: 'Can now shares an approximate location',
+        title: 'Can shares an approximate location',
         body: `You see only the area, not the exact spot. It goes back by itself after ${clock('Europe/London')}.`,
       },
     ]);
@@ -390,14 +391,75 @@ describe('a child', () => {
     const limited = () => kit.pushes(ayse, 'share.limited').map(({ body }) => body);
 
     await can.put(`/shares/${ayse.id}`, { mode: 'off', temp: { mode: 'precise', until: inSome(1) } });
-    expect(limited()).toEqual(['Artık nerede olduğunu göremiyorsun.']);
+    expect(limited()).toEqual(['Nerede olduğunu göremiyorsun.']);
 
     // Back on, off until an hour from now, and then for good after all: she was told that it comes back.
     await can.put(`/shares/${ayse.id}`, { mode: 'precise' });
     await can.put(`/shares/${ayse.id}`, { temp: { mode: 'off', until: inSome(60) } });
     kit.clear();
     await can.put(`/shares/${ayse.id}`, { mode: 'off' });
-    expect(limited()).toEqual(['Artık nerede olduğunu göremiyorsun.']);
+    expect(limited()).toEqual(['Nerede olduğunu göremiyorsun.']);
+
+    // What is left for good counts, not the little more there is before.
+    await can.put(`/shares/${ayse.id}`, { mode: 'precise' });
+    kit.clear();
+    await can.put(`/shares/${ayse.id}`, { mode: 'off', temp: { mode: 'approximate', until: inSome(1) } });
+    expect(limited()).toEqual(['Nerede olduğunu göremiyorsun.']);
+  });
+
+  test('who has just joined is known to share nothing yet, and the admins hear what it answers', async () => {
+    const { ayse, mehmet, john } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'admin', john: 'admin' },
+    });
+    const can = await joinLater(kit, ayse, 'Can', 'child', 'off');
+    const heard = (admin: TestMember) =>
+      kit.pushes(admin, 'share.limited').map(({ title, body }) => `${title}. ${body}`);
+    const answer = async (admin: TestMember, mode: string) => can.put(`/shares/${admin.id}`, { mode });
+
+    // Can closes the app before answering. The map says that nothing is shared, and that is all.
+    await kit.clock.advance('1h');
+    expect(await sightOf(ayse, can)).toBe('them');
+    expect([ayse, mehmet, john].flatMap(heard)).toEqual([]);
+
+    // Then the answers come one after the other. No for Ayşe is no change, and yet she hears of it.
+    await answer(ayse, 'off');
+    await answer(mehmet, 'precise');
+    await answer(john, 'approximate');
+    expect(heard(ayse)).toEqual([
+      'Can konumunu kapattı. Nerede olduğunu göremiyorsun.',
+      'Can konum paylaşımını sınırladı. John yalnızca bulunduğu bölgeyi görüyor.',
+    ]);
+    expect(heard(mehmet)).toEqual([
+      'Can konum paylaşımını sınırladı. Ayşe nerede olduğunu göremiyor.',
+      'Can konum paylaşımını sınırladı. John yalnızca bulunduğu bölgeyi görüyor.',
+    ]);
+    expect(heard(john)).toEqual([
+      'Can konum paylaşımını sınırladı. Ayşe nerede olduğunu göremiyor.',
+      'Can yaklaşık konum paylaşıyor. Tam yerini değil, yalnızca bulunduğu bölgeyi görüyorsun.',
+    ]);
+    // The second does not take the place of the first on the phone.
+    expect(new Set(kit.pushes(ayse, 'share.limited').map(({ notify }) => notify?.tag)).size).toBe(2);
+
+    // The same once more, because the app did not hear that it had arrived.
+    kit.clear();
+    await answer(ayse, 'off');
+    await answer(mehmet, 'precise');
+    await answer(john, 'approximate');
+    expect([ayse, mehmet, john].flatMap(heard)).toEqual([]);
+  });
+
+  test('an answer for everybody at once is the first one too, and "for an hour" is none', async () => {
+    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    const can = await joinLater(kit, ayse, 'Can', 'child', 'off');
+    await can.put(`/shares/${ayse.id}`, { temp: { mode: 'approximate', until: inSome(60) } });
+    expect(await sightOf(ayse, can)).not.toBe('them');
+    await kit.clock.advance('2h');
+    expect(await sightOf(ayse, can)).toBe('them');
+    expect(kit.pushes(ayse, 'share.limited')).toEqual([]);
+
+    await can.put('/shares', { mode: 'off' });
+    await can.put('/shares', { mode: 'off' });
+    expect(kit.pushes(ayse, 'share.limited')).toMatchObject([{ body: 'Nerede olduğunu göremiyorsun.' }]);
   });
 
   test('in a silent SOS: an admin who was left out hears of no change', async () => {
