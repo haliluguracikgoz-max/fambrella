@@ -151,6 +151,23 @@ What nobody would expect:
 - After signing out during an own SOS the position goes on until that is over. The family's places, the crash detector and every line about location end at once.
 - Android shows its own sign for location while somebody watches live or an SOS runs. No app can hide it, also not during a silent SOS.
 
+### What counts as "used the phone"
+
+The alarm for somebody who is quiet for long rests on this, so the rule is strict: **only what a person did counts, never what appeared on the screen.** A question too many costs somebody who holds the phone one touch. An activity too many means that nobody is told about somebody who lies on the floor.
+
+| Counts, once, for that moment | Does not count |
+| --- | --- |
+| The lock screen was there and is gone. Android says so (`USER_PRESENT`), and a look at the lock shows it as well | It went away while an alarm clock or a caller rang, or less than a minute after an alert of ours |
+| The screen stays lit 90 seconds longer than it does by itself, without a lock screen. Whoever has none at all is seen only like this | There is any sound, a screen of ours is in front, the phone is set to stay awake while charging, or its screen never goes dark |
+| A phone call was made or answered | It only rings. Calls inside other apps, because Android does not say which of them only ring |
+| Steps: the phone was moved, and in the next nine seconds the accelerometer feels a walk (`Gait`) | A car, a bus, a robot that pushes the phone about, picking it up and putting it down |
+| Inside the app: a touch, reported by `fb_core` and the app itself | A screen of ours that opened by itself |
+
+- An unlocked screen that stays lit for hours counts once. It may be a film or a map.
+- The charger, a message, the screen coming on and the position never count.
+- Nobody can tell **who** does it. A phone that somebody else took along looks used, and so does one that answers calls by itself (a setting for people who cannot reach it).
+- `USER_PRESENT` comes from the lock screen, which is an app of its own. A receiver with `RECEIVER_NOT_EXPORTED` never hears it, without any error. The same goes for whatever the telephone or Bluetooth sends. Such a receiver must be exported, and that is safe only for broadcasts that Android protects.
+
 ### Not proven yet: what only a real phone can show about location
 
 `node packages/fb_location/tool/prove.mjs` proves a day on the virtual phone. That phone has no sensor for significant motion, no positions from Wi-Fi and masts, a processor that never sleeps, and nobody ever drove with it. So nobody can say yet how soon a real phone notices that it leaves, what a day costs, or how often the crash detector is wrong.
@@ -185,7 +202,15 @@ You need two phones in the same family, with the app signed in to the test serve
 3. Spend an hour in a shopping centre. The map shows one stay. `adb shell dumpsys location` afterwards: satellites were asked for at most three minutes in that hour.
 4. Take a ferry. It is a ride, and the crash detector stays quiet at the pier.
 
-**5. Crash detection, before anybody is promised anything**
+**5. Steps, one hour, each phone, inactivity switched on for its owner**
+
+`Gait` has only ever seen invented walks and rides. The log says "somebody walks with it" or "moved, but nobody walks with it", at most every four minutes, after steps every ten.
+
+1. Walk through the flat for ten minutes with the phone in a trouser pocket, then in a handbag, then in the hand. At least every second line has to say that somebody walks. The same with an old person who takes small steps, and with a walking frame.
+2. Ride in a car, a bus and a metro for half an hour each, with the phone on the seat, in a holder and in the pocket of somebody who sits. Not one line may say it.
+3. Lay the phone on a washing machine that spins, and on the floor in front of a robot that cleans. Not one line may say it.
+
+**6. Crash detection, before anybody is promised anything**
 
 1. Two weeks of ordinary rides by at least five people, with the phone in a holder, a pocket, a bag, on the seat: bus, car, ferry, bicycle, cobbles, speed bumps. Any alarm is a false one. Note the place of the phone and what happened.
 2. Drop the phone in a standing and, as a passenger, in a driving car: on the floor, on the seat, against the door. No alarm.

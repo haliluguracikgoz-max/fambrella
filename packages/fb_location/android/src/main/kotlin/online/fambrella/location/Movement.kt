@@ -24,8 +24,8 @@ internal class Movement {
         /** Whatever waits to be sent should go now. */
         data object Send : Do
 
-        /** Somebody carries the phone about. That is a sign of life of the person. */
-        data object Carried : Do
+        /** The phone is carried or driven about. Whether somebody walks with it is another question, see [Gait]. */
+        data object Stirred : Do
 
         /** A line for the diary. */
         data class Note(val text: String) : Do
@@ -43,7 +43,7 @@ internal class Movement {
 
     private var isWatched = false
     private var sosSince = 0L
-    private var carriedAt: Fix? = null
+    private var stirredAt: Fix? = null
 
     private var wifi: Long? = null
     private var wifiSince = 0L
@@ -171,7 +171,7 @@ internal class Movement {
 
     /** The sensor for significant motion has fired: somebody walks or drives with the phone. */
     fun onMotion(now: Long): List<Do> = act {
-        add(Do.Carried)
+        add(Do.Stirred)
         if (trip != null || !pace.precise) return@act
         // Whoever looks wants to see the first steps.
         if (pace.isWatched) return@act beginLook(now, isStrict = true)
@@ -360,7 +360,7 @@ internal class Movement {
 
     private fun Steps.goOn(trip: Trip, fix: Fix) {
         trip.follow(fix)
-        noticeCarried(fix)
+        noticeStirred(fix)
         noticeTravellingWifi(trip, fix)
         val place = trip.restsAt(fix, patience(trip, fix.at))
         when {
@@ -399,15 +399,15 @@ internal class Movement {
         return hasTurned && ms >= TURN_MS && away >= 25
     }
 
-    /** The satellites have seen the person walk or drive a good way. Trembling around one spot never counts. */
-    private fun Steps.noticeCarried(fix: Fix) {
+    /** The satellites have seen the phone go a good way. Trembling around one spot never counts. */
+    private fun Steps.noticeStirred(fix: Fix) {
         if (fix.mock || !fix.isMoving) return
-        val from = carriedAt
+        val from = stirredAt
         if (from == null || fix.at - from.at > Trip.MEMORY_MS) {
-            carriedAt = fix
-        } else if (fix.at - from.at >= 60_000 && (from to fix) - from.accuracy - fix.accuracy >= CARRIED_M) {
-            carriedAt = fix
-            add(Do.Carried)
+            stirredAt = fix
+        } else if (fix.at - from.at >= 60_000 && (from to fix) - from.accuracy - fix.accuracy >= STIRRED_M) {
+            stirredAt = fix
+            add(Do.Stirred)
         }
     }
 
@@ -500,7 +500,7 @@ internal class Movement {
 
         // Metres.
         const val GOOD_M = 50f
-        const val CARRIED_M = 100
+        const val STIRRED_M = 100
         const val TRAVELLED_M = 300
         const val STEPS_M = 25f
 

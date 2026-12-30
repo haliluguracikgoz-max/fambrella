@@ -67,7 +67,7 @@ internal class Tracker(private val hub: Hub) {
             when (step) {
                 is Movement.Do.Keep -> hub.keep(step.fix, step.motion, step.source)
                 Movement.Do.Send -> hub.hurry()
-                Movement.Do.Carried -> hub.onCarried()
+                Movement.Do.Stirred -> hub.onStirred()
                 is Movement.Do.Note -> hub.note(step.text)
             }
         }

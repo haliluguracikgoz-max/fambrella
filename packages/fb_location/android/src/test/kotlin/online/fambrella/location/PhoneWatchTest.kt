@@ -30,59 +30,154 @@ class PhoneWatchTest {
         assertEquals(emptyList(), BatteryWatch().told(charging = true, 9, 3, 1))
     }
 
-    // ------------------------------------------------------------------ unlock
+    // ------------------------------------------------------------------ use
 
-    private val unlocks = UnlockWatch()
+    private val use = UseWatch()
+    private val open = UseWatch.Look(darkAfterMs = 30_000)
+    private val locked = open.copy(isLocked = true)
+    private val safe = open.copy(isSecure = true)
+
+    /** The minutes in which somebody who looks every minute sees a person. */
+    private fun UseWatch.usedIn(minutes: IntRange, look: (Int) -> UseWatch.Look) =
+        minutes.filter { isUsed(it * 60_000L, look(it)) }
 
     @Test
     fun `a person takes the phone and unlocks it`() {
-        unlocks.onScreenOff()
-        unlocks.onScreenOn(0, isLocked = true)
-        assertTrue(unlocks.isPerson(1_000, isSecure = false))
-        assertFalse(unlocks.isPerson(1_100, isSecure = false), "Android tells it twice")
+        use.onScreenOff()
+        use.onScreenOn(0, isLocked = true)
+        assertTrue(use.isOpened(1_000, open))
+        assertFalse(use.isOpened(1_100, open), "Android tells it twice")
+        assertFalse(use.isOpen, "nobody has to look any more")
+        use.onScreenOff()
+        use.onScreenOn(300_000, isLocked = true)
+        assertTrue(use.isOpened(301_000, open), "the next time counts again")
     }
 
     @Test
-    fun `without a lock screen the screen alone proves nothing`() {
-        unlocks.onScreenOff()
-        unlocks.onScreenOn(0, isLocked = false)
-        assertFalse(unlocks.isPerson(1_000, isSecure = false))
+    fun `when Android does not tell that the phone was unlocked, a look at the lock shows it`() {
+        use.onScreenOn(0, isLocked = true)
+        assertFalse(use.isUsed(0, locked))
+        assertTrue(use.isUsed(60_000, open))
+        assertFalse(use.isOpened(61_000, open), "that is the same one")
+    }
+
+    @Test
+    fun `a screen that comes on by itself is no person`() {
+        // The charger, a message, a touch in the pocket.
+        use.onScreenOn(0, isLocked = true)
+        assertEquals(emptyList(), use.usedIn(0..30) { locked })
+        use.onScreenOff()
+        use.onScreenOn(0, isLocked = false)
+        assertFalse(use.isUsed(1_000, open), "no lock screen, and dark again after half a minute")
+        use.onScreenOff()
+        assertFalse(use.isUsed(200_000, open))
+    }
+
+    @Test
+    fun `an unlocked phone that stays lit all afternoon counts once, it may be a film`() {
+        use.onScreenOn(0, isLocked = true)
+        assertTrue(use.isOpened(2_000, safe))
+        assertEquals(emptyList(), use.usedIn(1..300) { safe })
+    }
+
+    @Test
+    fun `without a lock screen only a screen that stays lit longer than by itself is a person`() {
+        use.onScreenOff()
+        use.onScreenOn(0, isLocked = false)
+        assertFalse(use.isOpened(1_000, open), "any message may have lit it")
+        assertEquals(listOf(3), use.usedIn(0..200) { open })
+    }
+
+    @Test
+    fun `a screen that never goes dark says nothing`() {
+        use.onScreenOn(0, isLocked = false)
+        assertEquals(emptyList(), use.usedIn(0..600) { open.copy(darkAfterMs = Int.MAX_VALUE.toLong()) })
+        assertEquals(emptyList(), use.usedIn(601..1200) { open.copy(staysLit = true) }, "set to stay awake while charging")
+    }
+
+    @Test
+    fun `an alarm clock or a caller lights the screen, and nobody is there`() {
+        for (sound in listOf(open.copy(isRinging = true), open.copy(isPlaying = true))) {
+            val use = UseWatch()
+            use.onScreenOn(0, isLocked = false)
+            assertEquals(emptyList(), use.usedIn(0..12) { if (it <= 10) sound else open })
+            use.onScreenOff()
+        }
+    }
+
+    @Test
+    fun `an alarm clock may push the lock screen aside`() {
+        use.onScreenOn(0, isLocked = true)
+        assertFalse(use.isOpened(500, open.copy(isRinging = true)))
+        assertFalse(use.isUsed(600, open.copy(isRinging = true)))
+        use.onScreenOff()
+        use.onScreenOn(100_000, isLocked = true)
+        assertFalse(use.isOpened(100_500, open.copy(isPlaying = true)), "one that plays a song")
+        use.onScreenOff()
+        use.onScreenOn(200_000, isLocked = true)
+        assertTrue(use.isOpened(200_500, safe.copy(isPlaying = true)), "but it does not know the code")
+    }
+
+    @Test
+    fun `a call that somebody takes or makes is a person, one that only rings is none`() {
+        use.onScreenOn(0, isLocked = true)
+        assertFalse(use.isUsed(5_000, locked.copy(isRinging = true)))
+        use.onScreenOff()
+        assertFalse(use.isUsed(40_000, locked), "nobody has taken it")
+        use.onScreenOn(100_000, isLocked = true)
+        assertTrue(use.isUsed(101_000, locked.copy(isCalling = true)))
+        use.onScreenOff()
+        assertFalse(use.isUsed(120_000, locked.copy(isCalling = true)), "the same call, however long it takes")
+        assertFalse(use.isUsed(900_000, locked))
+        assertTrue(use.isUsed(990_000, locked.copy(isCalling = true)), "another one, also in the dark")
     }
 
     @Test
     fun `an alert that switches the screen on is no person`() {
-        unlocks.onScreenOff()
-        unlocks.onAlert(1_000)
-        unlocks.onScreenOn(1_100, isLocked = true)
-        assertFalse(unlocks.isPerson(1_500, isSecure = false))
-        unlocks.onScreenOff()
-        unlocks.onScreenOn(119_000, isLocked = true)
-        assertTrue(unlocks.isPerson(120_000, isSecure = false), "later it is one again")
+        use.onScreenOff()
+        use.onAlert(1_000)
+        use.onScreenOn(1_100, isLocked = true)
+        assertFalse(use.isOpened(1_500, open))
+        use.onScreenOff()
+        use.onScreenOn(119_000, isLocked = true)
+        assertTrue(use.isOpened(120_000, open), "later it is one again")
+    }
+
+    @Test
+    fun `our question keeps the screen lit for as long as nobody answers, and must not answer itself`() {
+        for (isLocked in listOf(true, false)) {
+            val use = UseWatch()
+            use.onScreenOff()
+            use.onAlert(0)
+            use.onScreenOn(500, isLocked)
+            val seen = use.usedIn(0..32) { open.copy(isLocked = isLocked, isOurs = it <= 30, isRinging = it in 5..10) }
+            assertEquals(emptyList(), seen, "with a lock screen: $isLocked")
+        }
     }
 
     @Test
     fun `we may hear of our own alert only after the screen came on`() {
-        unlocks.onScreenOff()
-        unlocks.onScreenOn(1_000, isLocked = true)
-        unlocks.onAlert(1_800)
-        assertFalse(unlocks.isPerson(2_500, isSecure = false))
+        use.onScreenOff()
+        use.onScreenOn(1_000, isLocked = true)
+        use.onAlert(1_800)
+        assertFalse(use.isOpened(2_500, open))
     }
 
     @Test
     fun `whoever opens the phone with a finger before the screen is on is a person`() {
-        unlocks.onScreenOff()
-        assertTrue(unlocks.isPerson(1_000, isSecure = true))
-        unlocks.onScreenOn(1_100, isLocked = false)
-        unlocks.onScreenOff()
-        unlocks.onAlert(200_000)
-        assertFalse(unlocks.isPerson(203_000, isSecure = true), "our alert may open a phone that trusts its surroundings")
+        use.onScreenOff()
+        assertTrue(use.isOpened(1_000, safe))
+        use.onScreenOn(1_100, isLocked = false)
+        use.onScreenOff()
+        use.onAlert(200_000)
+        assertFalse(use.isOpened(203_000, safe), "our alert may open a phone that trusts its surroundings")
     }
 
     @Test
-    fun `an alert while somebody uses the phone changes nothing`() {
-        unlocks.onScreenOff()
-        unlocks.onScreenOn(0, isLocked = true)
-        unlocks.onAlert(30_000)
-        assertTrue(unlocks.isPerson(31_000, isSecure = false))
+    fun `an alert while somebody unlocks the phone changes nothing`() {
+        use.onScreenOff()
+        use.onScreenOn(0, isLocked = true)
+        use.onAlert(30_000)
+        assertTrue(use.isOpened(31_000, open))
     }
 }

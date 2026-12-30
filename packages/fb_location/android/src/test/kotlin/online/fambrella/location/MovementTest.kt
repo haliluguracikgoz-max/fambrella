@@ -492,7 +492,7 @@ class MovementTest {
             val day = Day().rests(20.0, wifi = 5).potters(120.0, wifi = 5)
             val left = day.now
             val phone = Phone(day.walks(900, 60.0), Receiver(seed)).start().live()
-            val wakes = phone.said.count { (second, what) -> what == Do.Carried && second < left }
+            val wakes = phone.said.count { (second, what) -> what == Do.Stirred && second < left }
             // One begins a look every quarter of an hour, and another one falls into that look.
             assertTrue(wakes in 8..18, "the sensor has woken it $wakes times in two hours")
             assertTrue(phone.notes("moves").single() - left < 100, "it leaves at $left, noticed at ${phone.notes("moves")}")
@@ -517,8 +517,8 @@ class MovementTest {
         val still = Phone(day, hasSensor = false).start()
         still.want(0, Pace(sos = true))
         still.live()
-        assertEquals(0, still.said.count { it.second == Do.Carried })
+        assertEquals(0, still.said.count { it.second == Do.Stirred })
         val walk = Phone(Day().rests(10.0).walks(1500, 0.0), hasSensor = false).start().live()
-        assertTrue(walk.said.count { it.second == Do.Carried } >= 3)
+        assertTrue(walk.said.count { it.second == Do.Stirred } >= 3)
     }
 }

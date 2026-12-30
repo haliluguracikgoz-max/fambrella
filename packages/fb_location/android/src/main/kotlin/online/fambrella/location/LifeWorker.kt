@@ -5,12 +5,16 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.media.AudioAttributes
+import android.media.AudioManager
 import android.os.PowerManager
 import android.os.SystemClock
+import android.provider.Settings
 import androidx.core.content.ContextCompat
 import java.time.Duration
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -19,6 +23,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
@@ -36,6 +41,8 @@ import online.fambrella.core.toJson
  */
 internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : ServiceWorker {
     private val context = core.storage.context
+    private val keyguard = context.getSystemService(KeyguardManager::class.java)
+    private val audio = context.getSystemService(AudioManager::class.java)
 
     override val id = "life"
     override val wanted get() = hub.isAttended
@@ -43,31 +50,58 @@ internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : S
     override val status = MutableStateFlow<String?>(null)
 
     override suspend fun run(): Unit = coroutineScope {
-        launch { watchScreen() }
+        launch { watchUse() }
         launch { watchBattery() }
         launch { watchMotion() }
         waitForPowerOff()
     }
 
-    private suspend fun watchScreen() {
-        val unlocks = UnlockWatch()
-        val keyguard = context.getSystemService(KeyguardManager::class.java)
+    /** See [UseWatch]. While the screen is lit the processor is awake anyway, so a look every minute costs nothing. */
+    private suspend fun watchUse() {
+        val use = UseWatch()
         fun now() = SystemClock.elapsedRealtime()
-        fun screenOn() = unlocks.onScreenOn(now(), keyguard.isKeyguardLocked)
-        if (context.getSystemService(PowerManager::class.java).isInteractive) screenOn() else unlocks.onScreenOff()
+        fun screenOn() = use.onScreenOn(now(), keyguard.isKeyguardLocked)
         merge(
-            context.broadcasts(Intent.ACTION_SCREEN_ON, Intent.ACTION_SCREEN_OFF, Intent.ACTION_USER_PRESENT).map { it.action },
+            // The lock screen is an app of its own. All five are Android's own, no other app may send them.
+            context.broadcasts(
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_SCREEN_OFF, Intent.ACTION_USER_PRESENT,
+                Intent.ACTION_DREAMING_STARTED, Intent.ACTION_DREAMING_STOPPED,
+                fromApps = true,
+            ).map { it.action },
             // These may switch the screen on.
             core.envelopes.filter { it.priority >= Priority.High }.map { ALERT },
-        ).collect { sign ->
+        ).onStart {
+            emit(if (context.getSystemService(PowerManager::class.java).isInteractive) Intent.ACTION_SCREEN_ON else null)
+        }.collectLatest { sign ->
             when (sign) {
-                Intent.ACTION_SCREEN_ON -> screenOn()
-                Intent.ACTION_SCREEN_OFF -> unlocks.onScreenOff()
-                Intent.ACTION_USER_PRESENT ->
-                    if (unlocks.isPerson(now(), keyguard.isDeviceSecure)) core.reportActivity(ActivityKind.Unlock)
-                ALERT -> unlocks.onAlert(now())
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_DREAMING_STOPPED -> screenOn()
+                Intent.ACTION_SCREEN_OFF, Intent.ACTION_DREAMING_STARTED -> use.onScreenOff()
+                Intent.ACTION_USER_PRESENT -> if (use.isOpened(now(), look())) core.reportActivity(ActivityKind.Unlock)
+                ALERT -> use.onAlert(now())
+            }
+            while (true) {
+                if (use.isUsed(now(), look())) core.reportActivity(ActivityKind.Unlock)
+                if (!use.isOpen) break
+                delay(LOOK_MS)
             }
         }
+    }
+
+    private fun look(): UseWatch.Look {
+        val usages = audio.activePlaybackConfigurations.map { it.audioAttributes.usage }
+        val settings = context.contentResolver
+        return UseWatch.Look(
+            isLocked = keyguard.isKeyguardLocked,
+            isSecure = keyguard.isDeviceSecure,
+            isOurs = core.appVisible.value,
+            isRinging = audio.mode == AudioManager.MODE_RINGTONE || AudioAttributes.USAGE_ALARM in usages ||
+                AudioAttributes.USAGE_NOTIFICATION_RINGTONE in usages,
+            isPlaying = usages.isNotEmpty(),
+            // Only Android's own telephone may say so, and only once somebody has dialled or answered.
+            isCalling = audio.mode == AudioManager.MODE_IN_CALL,
+            darkAfterMs = Settings.System.getLong(settings, Settings.System.SCREEN_OFF_TIMEOUT, DARK_MS),
+            staysLit = Settings.Global.getInt(settings, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, 0) != 0,
+        )
     }
 
     private suspend fun watchBattery() {
@@ -82,17 +116,14 @@ internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : S
         }
     }
 
-    /**
-     * For a family that wants to know when somebody does not move any more. Whoever looks for positions uses the sensor
-     * already and says it, too.
-     */
+    /** For a family that wants to know when somebody is quiet for long. Whoever looks for positions does the same. */
     private suspend fun watchMotion() =
         combine(hub.isRunning, core.config) { isRunning, config -> !isRunning && config?.inactivityEnabled == true }
             .distinctUntilChanged()
             .collectLatest { isOn ->
                 while (isOn) {
                     hub.sensor.motion()
-                    core.reportActivity(ActivityKind.Motion)
+                    hub.onStirred()
                     val since = SystemClock.elapsedRealtime()
                     // A timer alone would stand still while the phone sleeps.
                     withTimeoutOrNull(MOTION_PAUSE_MS) {
@@ -145,7 +176,9 @@ internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : S
 
     private companion object {
         const val ALERT = "alert"
-        const val MOTION_PAUSE_MS = 10 * 60_000L
+        const val LOOK_MS = 60_000L
+        const val DARK_MS = 60_000L
+        const val MOTION_PAUSE_MS = 5 * 60_000L
         val WORTH: Duration = Duration.ofMinutes(5)
         val PATIENCE: Duration = Duration.ofSeconds(5)
     }

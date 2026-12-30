@@ -709,6 +709,7 @@ const steps = {
       await sleep(40_000);
       await mock('bye', { reason: 'revoked' });
       await sleep(5000);
+      await mock('faults', { revoked: false });
       since = Date.now();
       await signIn();
       await screenOff();
@@ -763,19 +764,86 @@ const steps = {
     await sh('dumpsys battery reset; dumpsys battery unplug');
   },
 
-  /** What counts as a sign of the person: opening the lock, but not a screen that one of our alerts has switched on. */
+  /** What counts as a sign of the person, and what does not. Somebody waits for one, so each is told at once. */
   async person() {
-    const activities = async (since) => (await calls('/device/activity', since)).map((c) => c.body.kind);
-    await sh(`locksettings set-pin ${PIN}; input keyevent SLEEP`);
-    await sleep(8000);
-    let since = Date.now();
-    await sh('input keyevent WAKEUP');
-    await sleep(5000);
-    result('the screen goes on: no sign of a person', !(await activities(since)).includes('unlock'));
-    await sh(`wm dismiss-keyguard; sleep 1; input text ${PIN}; input keyevent ENTER`);
-    result('… the lock is opened: one', await until(async () => (await activities(since)).includes('unlock'), 20_000));
-    await sh(`locksettings clear --old ${PIN}; input keyevent SLEEP`);
-    say(`activities so far: ${(await activities(0)).join(', ')}`);
+    await mock('config', { inactivity: { enabled: true }, question: true });
+    const signs = async (since) => (await calls('/device/activity', since)).filter((c) => Date.parse(c.body.at) >= since - 1000);
+    /** Nobody touches the phone while [happens]. */
+    const nobody = async (what, ms, happens) => {
+      const since = Date.now();
+      await happens();
+      await sleep(ms);
+      const seen = await signs(since);
+      result(`${what}: nobody${seen.length ? `, but it says ${seen.map((c) => c.body.kind)}` : ''}`, !seen.length);
+    };
+    const somebody = async (what, most, happens) => {
+      // The core tells two signs only 20 seconds apart.
+      await sleep(21_000);
+      const since = Date.now();
+      await happens();
+      const [sign] = (await until(async () => (await signs(since)).length && signs(since), most * 1000, 500)) || [];
+      result(`${what}: a person after`, sign && (Date.parse(sign.at) - since) / 1000, most, ' s');
+    };
+    const lock = () => sh('input keyevent SLEEP').then(() => sleep(7000));
+    const wake = () => sh('input keyevent WAKEUP');
+    const before = {};
+    for (const name of ['system screen_off_timeout', 'global stay_on_while_plugged_in']) before[name] = await sh(`settings get ${name}`);
+    await sh('settings put system screen_off_timeout 30000; settings put global stay_on_while_plugged_in 0');
+
+    // The accelerometer says that the phone lies still in the car.
+    const ride = Date.now();
+    await sh('input keyevent HOME; input keyevent SLEEP');
+    await nobody('driven about by a car', 5000, () => leave([HOME[0] + 0.016, HOME[1]], 14));
+    await showNotes(ride);
+
+    await sh(`locksettings set-pin ${PIN}`);
+    await lock();
+    await nobody('the screen goes on', 6000, wake);
+    await somebody('the code opens the lock', 20, () => sh(`wm dismiss-keyguard; sleep 1; input text ${PIN}; input keyevent ENTER`));
+    await sh(`locksettings clear --old ${PIN}`);
+
+    await lock();
+    await nobody('the screen goes on, with a lock that takes no code', 6000, wake);
+    await somebody('it is pushed aside', 20, () => sh('wm dismiss-keyguard'));
+
+    await lock();
+    await nobody('a call that nobody takes', 5000, async () => {
+      await adb(['emu', 'gsm', 'call', '5550001']);
+      await sleep(15_000);
+      say(`it rings: ${/MODE_RINGTONE/.test(await sh('dumpsys audio | grep -i -m3 "mode"'))}`);
+      await adb(['emu', 'gsm', 'cancel', '5550001']);
+    });
+    await lock();
+    await somebody('a call that somebody takes', 30, async () => {
+      await adb(['emu', 'gsm', 'call', '5550001']);
+      await sleep(5000);
+      await sh('input keyevent CALL');
+    });
+    await adb(['emu', 'gsm', 'cancel', '5550001']);
+
+    await lock();
+    await nobody('our own question, loud and on the whole screen', 45_000, async () => {
+      await mock('send', { template: 'checkin.ask', level: 2 });
+      await sleep(8000);
+      say(`in front: ${(await sh('dumpsys activity activities | grep -m1 topResumedActivity')).trim()}`);
+    });
+    await sh('input keyevent HOME');
+
+    await sh('locksettings set-disabled true');
+    await lock();
+    await nobody('no lock at all, the screen goes on and dark again', 40_000, wake);
+    await somebody('no lock at all, and somebody goes on touching it', 200, async () => {
+      await wake();
+      for (let i = 0; i < 16; i++) await sh('input swipe 500 900 500 700 200').then(() => sleep(10_000));
+    });
+    await sh('locksettings set-disabled false');
+    for (const [name, value] of Object.entries(before)) await sh(`settings put ${name} ${value}`);
+
+    await screenOff();
+    const walk = Date.now();
+    await somebody('a walk with steps', 170, () => Promise.all([leave([HOME[0] + 0.016 + 0.0018, HOME[1]], WALK), playSteps(150_000)]));
+    await showNotes(walk);
+    await mock('config', { inactivity: { enabled: false }, question: false });
   },
 
   /** Somebody switches the phone off. The last step of a turn, because after it there is no phone any more. */
@@ -819,6 +887,18 @@ const steps = {
     await sh('input keyevent HOME');
   },
 };
+
+/** Lets the virtual accelerometer feel steps, as well as one can from outside: the heel, and then the body going up. */
+async function playSteps(ms) {
+  const step = [6, 0.5, -2, -2.5, -1.5, -0.5];
+  const begun = Date.now();
+  for (let i = 0; Date.now() - begun < ms; i++) {
+    adb(['emu', 'sensor', 'set', 'acceleration', `0:0:${(9.81 + step[i % step.length]).toFixed(2)}`]);
+    await sleep(Math.max(0, begun + (i + 1) * 115 - Date.now()));
+  }
+  await sleep(500);
+  await adb(['emu', 'sensor', 'set', 'acceleration', '0:0:9.81']);
+}
 
 /** Somebody left [place] at [left]: when did the phone notice, and when did the server know? */
 async function seeLeaving(what, left, place) {

@@ -61,6 +61,10 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     private val _outlook = MutableStateFlow(Outlook())
     private val _rest = MutableStateFlow<Rest?>(null)
     private val newest = MutableStateFlow<LocPoint?>(null)
+
+    /** From when on it is worth listening for steps again. */
+    @Volatile
+    private var listenAt = 0L
     private val isMoving = MutableStateFlow(false)
     private val alert = MutableStateFlow<AlertPort?>(null)
     private val lookAgain = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -249,8 +253,22 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         this.isMoving.value = isMoving
     }
 
-    /** Somebody carries the phone about. */
-    fun onCarried() = core.reportActivity(ActivityKind.Motion)
+    /**
+     * The phone is carried or driven about. It counts as a sign of life only when somebody walks with it, and only a
+     * family that wants to know when somebody is quiet needs an answer.
+     */
+    fun onStirred() {
+        val now = SystemClock.elapsedRealtime()
+        if (core.config.value?.inactivityEnabled != true || now < listenAt) return
+        listenAt = now + LISTEN_AGAIN_MS
+        core.scope.launch {
+            val walks = sensor.feelsSteps()
+            note(if (walks) "somebody walks with it" else "moved, but nobody walks with it")
+            if (!walks) return@launch
+            listenAt = SystemClock.elapsedRealtime() + WALKED_MS
+            core.reportActivity(ActivityKind.Motion)
+        }
+    }
 
     /** Nobody looks for positions any more. */
     fun onStopped() {
@@ -362,6 +380,10 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         const val THRIFTY_PCT = 10
         const val PING_PAUSE_MS = 60_000L
         const val REMEMBER_MS = 2 * 60_000L
+
+        /** After steps the core has news for ten minutes. Without any it is tried again sooner. */
+        const val WALKED_MS = 10 * 60_000L
+        const val LISTEN_AGAIN_MS = 4 * 60_000L
 
         /** A position that needs no better one. */
         const val GOOD_M = 30f
