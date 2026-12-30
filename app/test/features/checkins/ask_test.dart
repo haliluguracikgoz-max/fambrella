@@ -409,7 +409,13 @@ void main() {
     void only(TestApp app) => app.replace.add(
       featureModulesProvider.overrideWithValue([
         for (final module in featureModules)
-          if (const {'home', 'today', 'sos', 'chat'}.contains(module.name))
+          if (const {
+            'home',
+            'today',
+            'sos',
+            'chat',
+            'family',
+          }.contains(module.name))
             module,
         checkinsModule,
       ]),
@@ -481,7 +487,13 @@ void main() {
     app.replace.add(
       featureModulesProvider.overrideWithValue([
         for (final module in featureModules)
-          if (const {'home', 'today', 'sos', 'chat'}.contains(module.name))
+          if (const {
+            'home',
+            'today',
+            'sos',
+            'chat',
+            'family',
+          }.contains(module.name))
             module,
         checkinsModule,
       ]),
