@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "contactNew": "Who shall we add?",
+  "contactNew": "Who should we add?",
   "@contactNew": {
     "description": "Title of the sheet with the name and number of somebody to call in an emergency."
   },
@@ -21,5 +21,5 @@
   "contactAdd": "Add",
   "contactRemove": "Remove from the list",
   "contactRemoveAsk": "Remove {name} from the list?",
-  "contactRemoveMeans": "They will no longer get a text in an SOS or stand on the lock-screen card."
+  "contactRemoveMeans": "They’ll no longer get a text if nobody answers an SOS or there’s no internet, and they won’t be on the lock-screen card."
 }

@@ -59,7 +59,7 @@ Alerts depend on the internet, the mobile network, satellite signals, the batter
 - **Inactivity, safety timer, battery and arrival notifications:** they may come late or not at all.
 - **Location:** it may be wrong or out of date. Check the time shown next to it.
 
-Don’t rely on Fambrella alone. Look at the **Protection status** screen in the app from time to time; it shows whether your phone can receive alerts.
+Don’t rely on Fambrella alone. Look at the **Protection status** page in the app from time to time; it shows whether your phone can receive alerts.
 
 {{#health}}
 ## Health {#health}
@@ -74,7 +74,7 @@ Fambrella is not a medical device. It doesn’t make diagnoses or recommend trea
 - Child sexual abuse and exploitation are strictly forbidden. If someone asks for or shares material of this kind, or approaches a child for this purpose, we close their account immediately and report the case to the authorities.
 - Don’t try to get into someone else’s account, disrupt the service or get around its security.
 
-If a message, a photo or a person bothers you, or you see illegal content, you can report it to us in the app; nobody in your family will find out. You can also write to {{email}}. We can’t read reports right away; those about the safety of a child come first. If you’re in danger, call 112 or your local emergency number. We may suspend or close an account that breaks these rules. Unless someone’s safety is at risk, we’ll give a warning first. A suspended account can’t be used to write messages, ask “How are you?”, sound a siren, invite anyone or change its name or photo. SOS, location sharing, reminders and incoming alerts keep working.
+If a message, a photo or a person bothers you, or you see illegal content, you can report it to us in the app. Your report goes only to us, and we don’t tell your family who sent it. You can also write to {{email}}. We can’t read reports right away; those about the safety of a child come first. If you’re in danger, call 112 or your local emergency number. We may remove a message, a recording or a photo that breaks these rules, and we may suspend or close the account. Unless someone’s safety is at risk, we’ll give a warning before we suspend it. A suspended account can’t be used to write messages, ask “How are you?”, sound a siren, invite anyone or change what others see, such as its name, its photo, lists, the calendar or places. SOS, location sharing, reminders and incoming alerts keep working.
 
 ## Content and software {#content}
 

@@ -32,6 +32,12 @@ Te dice que tu teléfono está conectado con tu familia y cuántas personas pued
 
 Si quieres detener del todo la ubicación y las alertas, puedes desactivar la protección al final de la pantalla **Estado de la protección**. Tu familia lo verá. Incluso con la protección desactivada, puedes enviar un SOS.
 
+### ¿Por qué mi teléfono pregunta si estoy bien? {#are-you-ok}
+
+Si la inactividad está activada y tu teléfono pasa horas sin usarse durante el día, te preguntamos si estás bien. También lo hacemos si llegas tarde en un trayecto. Toca «Estoy bien» y la pregunta se cierra. Si no hay respuesta, preguntamos otra vez con más volumen, después avisamos a tus personas de confianza y, por último, a toda tu familia.
+
+Basta con desbloquear el teléfono, caminar con él o tocar Fambrella. Ir en un vehículo o hablar por teléfono no cuenta. Si lo usa otra persona, no podemos saberlo. El número de horas se elige en la página **Seguridad** de la pestaña **Menú**. Si alguien de tu familia camina despacio o con andador, basta con desbloquear el teléfono una vez antes de que pasen esas horas.
+
 ## SOS y sirena {#sos}
 
 ### ¿Qué pasa cuando envío un SOS? {#sos-start}
@@ -81,6 +87,18 @@ Si ya no tienes el teléfono anterior, abre **Dispositivos** en **Ajustes** y ci
 Solo pueden hacerlo la persona titular de la familia y quienes tienen el rol «Admin». En la lista de miembros, toca **Invitar a alguien** y después envía el enlace, muestra el código QR o di el código de seis caracteres. La invitación vale 48 horas y se usa una sola vez.
 
 Para quitar a alguien, toca su nombre en la lista, después los tres puntos y **Quitar de la familia**. Esa persona recibe un aviso. Cualquiera puede también salir de la familia por su cuenta; quien es titular tiene que pasarla antes a otra persona.
+
+### ¿Cómo elimino o denuncio un mensaje? {#messages}
+
+Mantén el dedo sobre el mensaje. Si es tuyo, elige **Eliminar en todos los teléfonos**: en su lugar aparece «Mensaje eliminado». Si te molesta un mensaje de otra persona, elige **Denunciar**. La denuncia solo llega a nuestro equipo y nunca decimos quién la envió.
+
+Podemos retirar un mensaje, una grabación o una foto que incumpla las reglas; entonces en su lugar aparece «Mensaje retirado». Si no quieres que alguien te escriba en privado, elige **Bloquear** en las opciones de la conversación. El SOS, la sirena y la ubicación siguen igual.
+
+### ¿Cómo activo o desactivo los botones grandes? {#big-buttons}
+
+En la pestaña **Menú**, toca el nombre de tu familia, después tu nombre en la lista, y activa **Modo sencillo**. En la aplicación quedan solo unos pocos botones grandes: para decir «Estoy bien», para llamar, para los mensajes{{#health}}, para los medicamentos{{/health}} y para pedir ayuda. Quienes administran la familia también pueden activarlo desde su teléfono para menores y personas mayores.
+
+Para volver a la vista de siempre, toca el engranaje en la página de los botones grandes. Fambrella pregunta antes y no se borra nada.
 
 {{#billing}}
 ### ¿Cuánto cuesta Fambrella? {#price}

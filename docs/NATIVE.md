@@ -84,7 +84,7 @@ There is no push service of anybody else: if the link is down, a siren does not 
 - **One time for all.** Reminders ring by the clock of the server (`ServerClock`), also without internet and after a restart, however wrong the clock of the phone is. `clockAhead` tells the app by how much, so that a page counts down to the moment at which the phone rings.
 - **No dose twice.** Whoever is asked again about a tablet they took may take a second one, so a reminder of a dose rather stays silent; whoever hears of missed doses is the net below it. After an answer on this phone it is over, whatever an older plan says. When a new plan names fewer medicines for the same time, the notification that lies there changes its words without a sound. After a restart a dose that was due more than two minutes ago waits one minute for what the server knows (another phone may have answered it), then it rings, also without internet. A dose that was put off never rings when the next one of the same medicine is due. "Taken" on the widget or the watch ends the reminder with `nextDose.tag` at once, also without internet. Only an answer that is taken back or refused brings it back (`snooze` after `done`).
 - Exact alarms use `SCHEDULE_EXACT_ALARM`, never `USE_EXACT_ALARM`. Measure on the emulator how late the watchdog alarm comes in Doze with the battery exemption, and choose the limits after that. Without the exemption Android lets an app that sleeps have only 7 such alarms an hour. So a dose, the end of a safety timer and a question use `setAlarmClock()`, which is not counted, never the watchdog, because it shows Android's alarm sign. `setAlarmClock()` needs the permission for exact alarms or the exemption as well: with neither, a reminder is planned a little early and may come late.
-- **Ended in Android's list of active apps:** the whole app goes without a word, alarms and jobs still fire. When `ApplicationExitInfo` says `REASON_USER_REQUESTED`, nothing starts again silently: the envelopes are fetched once over HTTP, and one quiet notification asks "Koruma durduruldu. Tekrar açılsın mı?". A siren or an SOS that comes with such a fetch still rings.
+- **Ended in Android's list of active apps:** the whole app goes without a word, alarms and jobs still fire. When `ApplicationExitInfo` says `REASON_USER_REQUESTED`, nothing starts again silently: the envelopes are fetched once over HTTP, and one quiet notification asks "Koruma durduruldu. Yeniden açılsın mı?". A siren or an SOS that comes with such a fetch still rings.
 - **Ended or killed during an SOS:** then the list of active apps ends nothing, because whoever holds the phone may be the one the person is afraid of. The next process goes on with the SOS and asks nothing. What it shows first comes from what was kept (`Rest`, `LockScreen`, the last `Look`), never from a default, so the lock screen is not readable for a moment either; what an SOS changes there is written to the disk at once. `KilledTest` holds this, and the step `lockscreen` reads in Android's record of events who could read each single posting. After such an end only an alarm starts the process again. So during an SOS one is always set 90 seconds ahead (`Slot.Sos`) and moved on every 45; it is due only when nobody moves it any more. Seen on the virtual phone, with the protection stopped and a silent SOS running: killed twice (connected again after 2.6 and 6.0 s) and ended in the list once (after 23 s, by an alarm of the connection that happened to be due earlier); all 16 postings were `SECRET`, and the SOS went on.
 - Since Android 14 the ongoing notification can be swiped away while the phone is unlocked. It is posted again when what it says changes, not at once.
 - **On the lock screen** everybody can read the ongoing notification: it says that the location is shared and with how many people, never a name. So the line of a worker (`status`) must not contain one either. Its channel has the importance DEFAULT without a sound, because lock screens leave out quiet notifications. A silent SOS changes nothing there. If the notification was not there before it, because the protection was stopped, it is `VISIBILITY_SECRET` from its first moment and stays so until the person has opened the app after the SOS.
@@ -196,7 +196,12 @@ One day in thirty minutes on the virtual phone, release build of the harness, 30
 | Beside the truth | half of them 4 to 8 m, at most 15 m |
 | Processor, the whole harness | 3 s in 30 minutes; our own wake locks 2 s; one alarm that wakes the phone |
 
-The rest in the debug build, the same day (`prove.mjs off signout`):
+- The same positions through the real server: both stays 3 and 5 m beside the truth, ways of 2452 and 2446 m (really 2457 and 2456), the line at most 32 m beside the road. The history shows a walk and the drive after it as one way by car.
+- **How late the family hears of an arrival by car: 160 seconds after the edge of the place.** The phone knows after 90; the rest is the patience of the server with somebody who only parks.
+- Google Play services put ten wake-ups in thirty minutes on our account (`NetworkLocationActivityDetection`). They belong to its geofences on a phone without a chip for that, as the virtual one is. Look for them on a real phone.
+- A whole day is only simulated (`MovementTest` and its made-up phones, two ways of 25 minutes, Wi-Fi at home and at work): 204 positions, 57 requests, 66 minutes of satellites, the motion sensor wakes the phone 177 times. **Without any Wi-Fi it does so 732 times**, because nothing else tells that somebody only walks about at home.
+
+Without a licence and signed out, debug build, the same evening (`prove.mjs off signout`):
 
 | | |
 | --- | --- |
@@ -206,10 +211,16 @@ The rest in the debug build, the same day (`prove.mjs off signout`):
 | Signed out during an own SOS, loud or silent | first position after 2 to 4 s, then at least one every 6 s, none after it is over |
 | What a silent one shows then | "Signed out", nothing else of ours; Android's own location sign stands in the status bar |
 
-- The same positions through the real server: both stays 3 and 5 m beside the truth, ways of 2452 and 2446 m (really 2457 and 2456), the line at most 32 m beside the road. The history shows a walk and the drive after it as one way by car.
-- **How late the family hears of an arrival by car: 160 seconds after the edge of the place.** The phone knows after 90; the rest is the patience of the server with somebody who only parks.
-- Google Play services put ten wake-ups in thirty minutes on our account (`NetworkLocationActivityDetection`). They belong to its geofences on a phone without a chip for that, as the virtual one is. Look for them on a real phone.
-- A whole day is only simulated (`MovementTest` and its made-up phones, two ways of 25 minutes, Wi-Fi at home and at work): 204 positions, 57 requests, 66 minutes of satellites, the motion sensor wakes the phone 177 times. **Without any Wi-Fi it does so 732 times**, because nothing else tells that somebody only walks about at home.
+Restarted with a PIN and never opened, and then in deep sleep (`prove.mjs reboot doze`). The deep sleep was switched on by command, and a lost Wi-Fi told the virtual phone that it leaves, because it has no motion sensor:
+
+| | Before the PIN is typed | In deep sleep |
+| --- | --- | --- |
+| A siren, an SOS of somebody else | shown in less than a second | shown in less than a second, and it goes on sleeping |
+| First position after the start | 11 s, from Android itself | |
+| Somebody drives away | noticed after 35 s | noticed after 34 s |
+| An own silent SOS | first position after 4 s | |
+| Counts as "used the phone" | nothing, until the PIN is typed; that counts | |
+| Google's geofences | **none.** Arrivals and departures are only seen by moving positions. 24 s after the PIN they are watched again | they tell it as always |
 
 ### Not proven yet: what only a real phone can show about location
 

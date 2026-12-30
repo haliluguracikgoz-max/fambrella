@@ -32,6 +32,12 @@ Sie zeigt dir, dass dein Handy mit deiner Familie verbunden ist und wie viele Pe
 
 Möchtest du Standort und Meldungen ganz ausschalten, öffne die Seite **Dein Schutz** und schalte ganz unten den Schutz aus. Deine Familie sieht das. Ein SOS kannst du trotzdem starten.
 
+### Warum fragt mein Handy, ob es mir gut geht? {#are-you-ok}
+
+Wenn du eingeschaltet hast, dass wir auf Inaktivität achten, und sich an deinem Handy tagsüber stundenlang nichts rührt, fragen wir, ob es dir gut geht. Das tun wir auch, wenn du auf einem begleiteten Weg spät dran bist. Tippe auf „Mir geht’s gut“, dann ist die Frage erledigt. Kommt keine Antwort, fragen wir lauter noch einmal, geben dann deinen Vertrauenspersonen Bescheid und zuletzt der ganzen Familie.
+
+Es reicht, das Handy zu entsperren, mit ihm zu gehen oder Fambrella zu berühren. Autofahren und Telefonieren zählen nicht. Benutzt jemand anders das Handy, merken wir das nicht. Nach wie vielen Stunden wir fragen, wählst du im Tab **Menü** auf der Seite **Sicherheit**. Geht jemand in deiner Familie langsam oder mit Rollator, reicht es, das Handy einmal zu entsperren, bevor diese Stunden um sind.
+
 ## SOS und Sirene {#sos}
 
 ### Was passiert, wenn ich auf SOS drücke? {#sos-start}
@@ -81,6 +87,18 @@ Hast du das alte Handy nicht mehr, öffne in den **Einstellungen** die Seite **G
 Das kann nur, wer die Familie gegründet hat oder Admin ist. Tippe in der Liste der Familienmitglieder auf **Jemanden einladen**. Schick dann den Link, zeig den QR-Code oder lies den Code aus sechs Zeichen vor. Die Einladung gilt 48 Stunden und nur einmal.
 
 Um jemanden zu entfernen, tippe in der Liste auf den Namen, dann auf die drei Punkte und auf **Aus der Familie entfernen**. Die Person bekommt Bescheid. Alle können sich auch selbst aus der Familie abmelden. Wer sie gegründet hat, gibt vorher die Rolle „Hauptadmin“ an jemand anderen weiter.
+
+### Wie lösche oder melde ich eine Nachricht? {#messages}
+
+Halte die Nachricht gedrückt. Ist es deine eigene, wähle **Für alle löschen**: An ihrer Stelle steht dann „Diese Nachricht wurde gelöscht“. Stört dich die Nachricht von jemand anderem, wähle **Melden**. Deine Meldung geht nur an das Team von Fambrella, und wir sagen nie, von wem sie kommt.
+
+Nachrichten, Aufnahmen und Fotos, die gegen die Regeln verstoßen, können wir entfernen. An ihrer Stelle steht dann „Diese Nachricht wurde entfernt“. Soll dir jemand nicht mehr privat schreiben, wähle in den Optionen des Chats **Blockieren**. SOS, Sirene und Standort bleiben, wie sie sind.
+
+### Wie schalte ich die großen Knöpfe ein oder aus? {#big-buttons}
+
+Tippe im Tab **Menü** auf den Namen deiner Familie, dann in der Liste auf deinen eigenen Namen, und schalte **Einfache Ansicht** ein. Die App hat dann nur noch ein paar große Knöpfe: für „Mir geht’s gut“, zum Anrufen, für Chats{{#health}}, für Medikamente{{/health}} und um Hilfe zu rufen. Admins können das für Kinder und ältere Familienmitglieder auch von ihrem eigenen Handy aus einschalten.
+
+Zurück zur gewohnten Ansicht kommst du mit dem Zahnrad auf der Seite mit den großen Knöpfen. Fambrella fragt vorher, und nichts wird gelöscht.
 
 {{#billing}}
 ### Kostet Fambrella etwas? {#price}

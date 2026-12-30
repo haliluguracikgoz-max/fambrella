@@ -24,7 +24,7 @@ Uygulamanın yüklü olması gerekmez. Hesabındaki e-posta adresini yaz, sana a
 2. Önce **Gizlilik ve verilerim**, sonra **Hesabımı sil** satırına dokun.
 3. Nelerin silineceğini oku ve onayla.
 
-Bilgilerini saklamak istersen önce **Gizlilik ve verilerim** ekranında **Verilerimi indir** satırına dokun.
+Bilgilerini saklamak istersen önce **Gizlilik ve verilerim** sayfasında **Verilerimi indir** satırına dokun.
 
 Ailenin ana yöneticisiysen ve ailede başka üyeler varsa uygulama önce aileye ne olacağını sorar. Aileyi yetişkin bir üyeye devredebilir ya da silebilirsin.
 
