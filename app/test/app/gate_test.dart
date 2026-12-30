@@ -187,6 +187,9 @@ void main() {
         'fambrella://sign-in',
         'fambrella://sos/1/2',
         'fambrella://sos/1%2F2',
+        'fambrella://member/mehmet/settings',
+        // It asks everybody the moment it opens.
+        'fambrella://ask',
         'fambrella://family/invite',
         'javascript:alert(1)',
         '',
@@ -240,7 +243,8 @@ void main() {
           .signIn(email: 'ayse@example.com', code: '123456');
       await tester.pumpAndSettle();
       await signedIn;
-      expect(app.path, Links.member('mehmet'));
+      expect(app.path, Links.home);
+      expect(app.read(litMemberProvider), 'mehmet');
     });
 
     testApp('that is tapped twice opens one page', (tester, app) async {
@@ -267,9 +271,9 @@ void main() {
       app.server.answer('GET /me', {'user': userJson(), 'memberships': both});
       await app.settings.set('user.memberships', jsonEncode(listToJson(both)));
       await app.open(tester);
-      unawaited(app.router.push(Links.member('mehmet')));
+      unawaited(app.router.push(Links.person('mehmet')));
       await tester.pumpAndSettle();
-      expect(app.path, Links.member('mehmet'));
+      expect(app.path, Links.person('mehmet'));
     }
 
     testApp('shows that family', (tester, app) async {
@@ -306,7 +310,7 @@ void main() {
       expect(app.path, Links.sharing);
       app.router.pop();
       await tester.pumpAndSettle();
-      expect(app.path, Links.member('mehmet'));
+      expect(app.path, Links.person('mehmet'));
     });
   });
 

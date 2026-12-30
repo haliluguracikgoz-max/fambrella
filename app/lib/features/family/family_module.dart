@@ -26,10 +26,6 @@ final familyModule = FeatureModule(
       builder: (_, state) => MemberScreen(id: state.pathParameters['id']!),
     ),
     GoRoute(
-      path: '/member/:id',
-      builder: (_, state) => MemberScreen(id: state.pathParameters['id']!),
-    ),
-    GoRoute(
       path: '/member/:id/settings',
       builder: (_, state) =>
           MemberSettingsScreen(id: state.pathParameters['id']!),
@@ -49,6 +45,7 @@ final familyModule = FeatureModule(
       order: 30,
       icon: FbIcons.phone,
       label: (l) => l.familyCall,
+      needs: PhoneNeed.nothing,
       isVisible: (family, member) =>
           !family.isMe(member) && (member.phone ?? '').isNotEmpty,
       onPressed: (_, _, member) =>

@@ -21,7 +21,17 @@ class FbCanopyPerson {
     this.photoUrl,
     this.state = FbPersonState.ok,
     this.spoken,
-  });
+  }) : isInvited = false;
+
+  /// Somebody who has not come yet. Their place is kept: a ring with their letter.
+  const FbCanopyPerson.invited({
+    required this.id,
+    required this.name,
+    this.spoken,
+  }) : colorIndex = 0,
+       photoUrl = null,
+       state = FbPersonState.ok,
+       isInvited = true;
 
   final String id;
 
@@ -33,6 +43,7 @@ class FbCanopyPerson {
 
   /// More for screen readers: "At home for 2 hours. Battery 64%".
   final String? spoken;
+  final bool isInvited;
 }
 
 /// The family as an umbrella over the map: one panel each, one of them lit.
@@ -356,6 +367,9 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
     return view / visible;
   }
 
+  /// The words below somebody who has not come yet.
+  static const _soft = 0.72;
+
   Widget _panel(
     BuildContext context,
     CanopyGeometry geometry,
@@ -369,15 +383,17 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
     final lit = person.id == widget.selectedId;
     final emergency = person.state == FbPersonState.sos;
     final words = person.state.words(context.l10n);
-    final avatar = FbAvatar(
-      name: person.name,
-      colorIndex: person.colorIndex,
-      photoUrl: person.photoUrl,
-      size: _Metrics.avatar,
-      state: person.state,
-      onCanopy: true,
-      onSun: lit && !emergency,
-    );
+    final avatar = person.isInvited
+        ? FbKeptPlace(name: person.name, size: _Metrics.avatar, onCanopy: true)
+        : FbAvatar(
+            name: person.name,
+            colorIndex: person.colorIndex,
+            photoUrl: person.photoUrl,
+            size: _Metrics.avatar,
+            state: person.state,
+            onCanopy: true,
+            onSun: lit && !emergency,
+          );
     return Semantics(
       button: true,
       selected: lit,
@@ -401,6 +417,8 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
           label: name,
           labelColor: () => emergency
               ? c.onSos
+              : person.isInvited
+              ? c.onCanopy.withValues(alpha: _soft)
               : Color.lerp(c.onCanopy, c.onSun, motion.glow)!,
         ),
       ),
@@ -414,7 +432,7 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
     Listenable repaint,
   ) {
     final c = context.colors;
-    final soft = c.onCanopy.withValues(alpha: 0.72);
+    final soft = c.onCanopy.withValues(alpha: _soft);
     return Semantics(
       button: true,
       label: context.l10n.coreInvite,
