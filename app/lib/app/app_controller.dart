@@ -42,16 +42,18 @@ class AppController {
       final link = await _core.takeLaunchLink();
       if (link != null) _links.open(link);
     });
+    await quietly(_session.forgetIfEndedElsewhere);
     if (_signedIn) await _enter(isNew: false);
   }
 
   /// The app is on screen again.
   void shown() {
     _ref.read(dayProvider.notifier).check();
+    if (!_hasPerson(_ref.read(sessionProvider))) return;
+    unawaited(quietly(_core.reportActivity));
     if (!_signedIn) return;
     _ref.read(liveProvider).start();
     _ref.read(outboxProvider).kick();
-    unawaited(quietly(_core.reportActivity));
   }
 
   /// Another app is in front: the native side goes on alone.
@@ -73,22 +75,27 @@ class AppController {
   }
 
   void _onSession(Session? before, Session now) {
-    if (before is! SignedIn && now is SignedIn) {
-      unawaited(_enter(isNew: true));
-    } else if (before is SignedIn && now is! SignedIn) {
-      _ref.read(liveProvider).stop();
-      for (final module in _ref.read(featureModulesProvider)) {
-        unawaited(quietly(() async => module.onSignedOut?.call(_ref)));
-      }
+    if (now is SignedIn) {
+      if (before is! SignedIn) unawaited(_enter(isNew: true));
+      return;
+    }
+    if (before is SignedIn) _ref.read(liveProvider).stop();
+    if (!_hasPerson(before) || _hasPerson(now)) return;
+    for (final module in _ref.read(featureModulesProvider)) {
+      unawaited(quietly(() async => module.onSignedOut?.call(_ref)));
     }
   }
+
+  /// Also while the server wants a new code: the phone is still theirs.
+  static bool _hasPerson(Session? session) =>
+      session is SignedIn || session is SignedOut && session.before != null;
 
   void _onNative(FbEvent event) {
     switch (event) {
       case LinkOpened(:final link):
         _links.open(link);
       case SessionRevoked():
-        unawaited(_session.end(wasRemoved: true));
+        unawaited(quietly(_session.forgetIfEndedElsewhere));
       case EnvelopeReceived() || ProtectionChanged():
         break;
     }

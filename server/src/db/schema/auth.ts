@@ -51,7 +51,6 @@ export const refreshTokens = pgTable(
       .references(() => sessions.id, { onDelete: 'cascade' }),
     tokenHash: text('token_hash').notNull(),
     createdAt: at('created_at').notNull(),
-    expiresAt: at('expires_at').notNull(),
     usedAt: at('used_at'),
     successorId: uuid('successor_id'),
     /** Set when a newer successor was handed out instead of this one. */
@@ -60,6 +59,5 @@ export const refreshTokens = pgTable(
   (t) => [
     uniqueIndex('refresh_tokens_hash_key').on(t.tokenHash),
     index('refresh_tokens_session_idx').on(t.sessionId),
-    index('refresh_tokens_expires_idx').on(t.expiresAt),
   ],
 );
