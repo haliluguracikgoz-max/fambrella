@@ -35,8 +35,6 @@ class _BigButtonsSwitchState extends ConsumerState<BigButtonsSwitch> {
     title: context.l10n.simpleMenu,
     subtitle: context.l10n.simpleMenuLine,
     value: _next ?? widget.member.simpleMode,
-    onChanged: _next == null
-        ? (isOn) => unawaited(_change(isOn: isOn))
-        : null,
+    onChanged: _next == null ? (isOn) => unawaited(_change(isOn: isOn)) : null,
   );
 }

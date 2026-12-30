@@ -44,6 +44,8 @@ class _PersonTile extends ConsumerWidget {
     final l10n = context.l10n;
     final t = context.type;
     final c = context.colors;
+    // A large name needs its room. The title says that this page is for calling.
+    final hasSign = context.textScale <= 1.3;
     final where = _whereabouts(
       member,
       ref.watch(wordsProvider)(member, context.format),
@@ -76,18 +78,26 @@ class _PersonTile extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(member.name, style: t.title),
+                  FbWholeWords(child: Text(member.name, style: t.title)),
                   if (where != null)
-                    Text(
-                      where,
-                      style: t.heading
-                          .copyWith(fontWeight: FontWeight.w400)
-                          .tinted(c.inkSoft),
+                    FbWholeWords(
+                      child: Text(
+                        where,
+                        style: t.heading
+                            .copyWith(fontWeight: FontWeight.w400)
+                            .tinted(c.inkSoft),
+                      ),
+                    ),
+                  if (!hasSign)
+                    Semantics(
+                      label: l10n.simpleCall,
+                      child: const SizedBox.shrink(),
                     ),
                 ],
               ),
             ),
-            Icon(FbIcons.phone, size: 28, semanticLabel: l10n.simpleCall),
+            if (hasSign)
+              Icon(FbIcons.phone, size: 28, semanticLabel: l10n.simpleCall),
           ],
         ),
       ),

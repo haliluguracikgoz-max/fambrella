@@ -115,19 +115,25 @@ class BigTileWords extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                OverflowBar(
-                  alignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: FbSpace.item,
                   children: [
-                    Text(label, style: t.title.tinted(color)),
+                    FbWholeWords(
+                      child: Text(label, style: t.title.tinted(color)),
+                    ),
                     ?trail,
                   ],
                 ),
                 if (line case final line?)
-                  Text(
-                    line,
-                    style: t.heading
-                        .copyWith(fontWeight: FontWeight.w500)
-                        .tinted(color),
+                  FbWholeWords(
+                    child: Text(
+                      line,
+                      style: t.heading
+                          .copyWith(fontWeight: FontWeight.w500)
+                          .tinted(color),
+                    ),
                   ),
               ],
             ),

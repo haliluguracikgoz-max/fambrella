@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/features/simple/data/big_calls.dart';
 import 'package:fambrella/features/simple/data/big_mode.dart';
 import 'package:fambrella/features/simple/simple_links.dart';
@@ -8,6 +9,7 @@ import 'package:fambrella/features/simple/ui/big_page.dart';
 import 'package:fambrella/features/simple/ui/big_tile.dart';
 import 'package:fambrella/features/simple/ui/big_tiles.dart';
 import 'package:fambrella/features/simple/ui/help_tile.dart';
+import 'package:fambrella/features/simple/ui/meds_tile.dart';
 import 'package:fambrella/features/simple/ui/ok_tile.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -56,6 +58,9 @@ class _BigHomeState extends ConsumerState<BigHome> {
             in module.homeBanners?.call(ref) ?? const <HomeBanner>[])
           if (banner.priority == HomeBannerPriority.sos) banner,
     ]);
+    final meds = FbBuild.health
+        ? ref.watch(familyMedsProvider).valueOrNull?.value
+        : null;
     return Scaffold(
       backgroundColor: context.colors.ground,
       body: SafeArea(
@@ -73,17 +78,21 @@ class _BigHomeState extends ConsumerState<BigHome> {
             Expanded(
               child: Padding(
                 padding: FbSpace.page.copyWith(bottom: bigLowerEdge(context)),
-                child: BigTiles([
-                  const OkTile(),
-                  BigTile(
-                    icon: FbIcons.phone,
-                    label: l10n.simpleCall,
-                    // They take the room of the word in large text.
-                    trail: context.textScale < 1.2 ? const _Faces() : null,
-                    onTap: () => unawaited(context.push(SimpleLinks.call)),
-                  ),
-                  const HelpTile(),
-                ], keepsLast: true),
+                child: FbLiveBuilder(
+                  builder: (context) => BigTiles([
+                    const OkTile(),
+                    BigTile(
+                      icon: FbIcons.phone,
+                      label: l10n.simpleCall,
+                      // They take the room of the word in large text.
+                      trail: context.textScale < 1.2 ? const _Faces() : null,
+                      onTap: () => unawaited(context.push(SimpleLinks.call)),
+                    ),
+                    if (meds?.mine case final mine? when MedsTile.isFor(mine))
+                      MedsTile(mine),
+                    const HelpTile(),
+                  ], keepsLast: true),
+                ),
               ),
             ),
           ],

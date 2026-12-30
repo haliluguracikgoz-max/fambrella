@@ -3,8 +3,10 @@ import 'dart:ui' show Tristate;
 import 'package:fambrella/app/feature_modules.dart';
 import 'package:fambrella/app/link_opener.dart';
 import 'package:fambrella/features/simple/data/big_sounds.dart';
+import 'package:fambrella/features/simple/simple_links.dart';
 import 'package:fambrella/features/simple/ui/big_switch.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/semantics.dart';
 
 import '../../support/app.dart';
@@ -151,6 +153,44 @@ void main() {
       await tester.settle();
       expect(app.path, Links.simple);
     });
+
+    testApp(
+      'in the largest text no name is broken, and the tile still says "Ara"',
+      me: 'nermin',
+      look: Look.trHuge,
+      (tester, app) async {
+        bigButtons(
+          app,
+          change: {
+            'mehmet': {'displayName': 'Abdurrahmangazi'},
+          },
+        );
+        await app.open(tester, path: SimpleLinks.call);
+        await tester.settle();
+        for (final name in ['Zeynep', 'Abdurrahmangazi']) {
+          await tester.scrollUntilVisible(
+            find.text(name),
+            80,
+            scrollable: find.byType(Scrollable).first,
+          );
+          final words = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.text(name),
+              matching: find.byType(RichText),
+            ),
+          );
+          expect(
+            words.getBoxesForSelection(
+              TextSelection(baseOffset: 0, extentOffset: name.length),
+            ),
+            hasLength(1),
+            reason: '$name stands on one line',
+          );
+          final read = tester.getSemantics(tile(name)).label;
+          expect(read.split('\n').last, 'Ara', reason: read);
+        }
+      },
+    );
 
     testApp('a phone that is off says so before the call', me: 'nermin', (
       tester,
@@ -346,9 +386,11 @@ void main() {
       app.read(linkOpenerProvider).open('fambrella://member/zeynep');
       await tester.settle();
       expect(app.path, '/simple/call');
-      app.read(linkOpenerProvider).open('fambrella://sharing');
-      await tester.settle();
-      expect(app.path, Links.simple);
+      for (final other in ['sharing', 'chat/1', 'lists/1']) {
+        app.read(linkOpenerProvider).open('fambrella://$other');
+        await tester.settle();
+        expect(app.path, Links.simple, reason: other);
+      }
     });
 
     testApp('a screen reader finds every tile as one button', me: 'nermin', (
@@ -518,9 +560,7 @@ void main() {
       await tester.settle();
       await tester.tap(find.text('Evet, isterim'));
       await tester.settle();
-      expect(app.server.called(changeNermin).single.body, {
-        'simpleMode': true,
-      });
+      expect(app.server.called(changeNermin).single.body, {'simpleMode': true});
       expect(app.path, Links.simple);
       expect(find.text('İyiyim'), findsOneWidget);
     });
@@ -615,9 +655,7 @@ void main() {
       await openSwitch(tester, app);
       await tester.tap(find.text('Büyük butonlu mod'));
       await tester.settle();
-      expect(app.server.called(changeNermin).single.body, {
-        'simpleMode': true,
-      });
+      expect(app.server.called(changeNermin).single.body, {'simpleMode': true});
       expect(app.read(memberProvider('nermin'))!.simpleMode, isTrue);
       expect(app.path, '/sample', reason: 'It is about her phone');
     });
@@ -629,7 +667,10 @@ void main() {
       await tester.settle();
       expect(find.text(app.l10n.coreOfflineTitle), findsOneWidget);
       expect(
-        tester.getSemantics(tile('Büyük butonlu mod')).flagsCollection.isToggled,
+        tester
+            .getSemantics(tile('Büyük butonlu mod'))
+            .flagsCollection
+            .isToggled,
         Tristate.isFalse,
       );
     });

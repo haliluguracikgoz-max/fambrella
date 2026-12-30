@@ -6,6 +6,7 @@ import 'package:flutter/material.dart'
     show MaterialPageRoute, Navigator, NavigatorState;
 
 import '../../support/app.dart';
+import '../meds/meds_samples.dart';
 import 'simple_samples.dart';
 
 void main() {
@@ -128,7 +129,10 @@ void main() {
   shot(
     'call twelve people',
     path: call,
-    looks: [Look.tr.copyWith(size: const Size(360, 1500)), Look.trHuge],
+    looks: [
+      Look.tr.copyWith(size: const Size(360, 1500)),
+      Look.trHuge,
+    ],
     prepare: (app) => teachPlaces(app, more: sixMore()),
   );
   shot(
@@ -142,6 +146,97 @@ void main() {
     looks: const [Look.tr, Look.trHuge],
     prepare: (app) => bigButtons(app, who: ['nermin']),
   );
+
+  const meds = '${Links.simple}/meds';
+
+  /// Due since 09:30.
+  Json dueNow(String id, String name, String dose, {String? note}) => medJson(
+    id,
+    of: 'nermin',
+    name: name,
+    dose: dose,
+    note: note,
+    times: ['09:30'],
+  );
+  void teachMeds(
+    TestApp app,
+    List<Json> meds, {
+    Map<String, Map<String, String>> went = const {},
+  }) {
+    bigButtons(app);
+    MedsServer(app, meds, went: went);
+  }
+
+  shot(
+    'home with a dose that is due',
+    looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
+    prepare: (app) => teachMeds(app, [
+      dueNow('drops', 'Göz damlası', '2 damla'),
+      bloodPressure(),
+    ]),
+  );
+  shot(
+    'home with a dose tonight',
+    looks: [
+      Look.tr,
+      Look.de.copyWith(size: const Size(360, 640)),
+    ],
+    prepare: (app) => teachMeds(app, [bloodPressure()]),
+  );
+  shot(
+    'medicines due',
+    path: meds,
+    looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
+    prepare: (app) => teachMeds(app, [
+      dueNow('drops', 'Göz damlası', '2 damla', note: 'iki göze de'),
+      dueNow('heart', 'Kalp ilacı', '1 tablet'),
+    ]),
+  );
+  shot(
+    'medicine missed',
+    path: meds,
+    looks: const [Look.tr, Look.de],
+    prepare: (app) => teachMeds(
+      app,
+      [bloodPressure()],
+      went: {
+        'pressure': {'0 09:00': 'missed'},
+      },
+    ),
+  );
+  shot(
+    'medicine taken',
+    path: meds,
+    looks: const [Look.tr, Look.trDark, Look.ar, Look.trHuge],
+    prepare: (app) =>
+        teachMeds(app, [dueNow('drops', 'Göz damlası', '2 damla')]),
+    act: (tester, app) async {
+      await tester.tap(find.text(app.l10n.simpleMedTook));
+      await tester.settle();
+    },
+  );
+  shot(
+    'medicines of the day',
+    path: meds,
+    looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
+    prepare: (app) => teachMeds(
+      app,
+      [
+        bloodPressure(),
+        medJson(
+          'iron',
+          of: 'nermin',
+          name: 'Demir hapı',
+          note: 'aç karnına',
+          times: ['07:30', '12:00'],
+        ),
+      ],
+      went: {
+        'iron': {'0 07:30': 'skipped'},
+      },
+    ),
+  );
+  shot('no medicines', path: meds, prepare: (app) => teachMeds(app, []));
 
   shot(
     'introduction',

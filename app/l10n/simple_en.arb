@@ -35,6 +35,25 @@
   },
   "simpleAtSchool": "At school",
   "simpleAtWork": "At work",
+  "simpleMeds": "My medicines",
+  "simpleMedAsk": "{count, plural, one{Have you taken your medicine?} other{Have you taken your medicines?}}",
+  "simpleMedTook": "I’ve taken it",
+  "@simpleMedTook": {
+    "description": "Large button. Answers “Have you taken your medicine?”, also for several at once."
+  },
+  "simpleMedNot": "I haven’t taken it",
+  "simpleMedLater": "{n, plural, one{Ask me in {n} minute} other{Ask me in {n} minutes}}",
+  "simpleMedEarly": "I’ve just taken it",
+  "simpleMedWasTaken": "Noted: you’ve taken it",
+  "simpleMedWasNotTaken": "Noted: you haven’t taken it",
+  "simpleMedWasPutOff": "{n, plural, one{We’ll ask you again in {n} minute} other{We’ll ask you again in {n} minutes}}",
+  "simpleMedRefused": "That wasn’t saved",
+  "simpleMedNone": "You have no medicines right now",
+  "simpleFine": "OK",
+  "simpleMistake": "That was a mistake",
+  "@simpleMistake": {
+    "description": "Large button below what has just happened. Takes it back."
+  },
   "simpleHelp": "Get help",
   "@simpleHelp": {
     "description": "The red button, has to be held for two seconds. Starts an SOS."

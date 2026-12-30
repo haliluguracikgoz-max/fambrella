@@ -76,7 +76,10 @@ class BigBack extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: FbSpace.x2,
             children: [
-              const Icon(FbIcons.arrowLeft),
+              Icon(
+                FbIcons.arrowLeft,
+                size: 24 * math.min(context.textScale, 1.5),
+              ),
               Text(context.l10n.coreBack, style: context.type.heading),
             ],
           ),
