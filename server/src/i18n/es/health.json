@@ -1,6 +1,6 @@
 {
   "askTitle": "{name} añadió tus datos de salud",
-  "askBody": "¿Quieres que los guardemos? Hasta que digas que sí, nadie los ve y no hay recordatorios.",
+  "askBody": "¿Quieres que los guardemos? Hasta que digas que sí, solo los ve quien los añadió y no hay recordatorios.",
   "yesTitle": "{name} aceptó",
   "yesBody": "Los datos de salud que añadiste están guardados.",
   "yesBodyMeds": "Los datos de salud que añadiste están guardados. Ya están activos los recordatorios de los medicamentos.",
