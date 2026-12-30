@@ -13,7 +13,7 @@ export const LICENCE = {
   trialLine: ['Her şey açık. Sonra Fambrella yıllık abonelikle çalışır.', 'Everything is included. After that, Fambrella works with a yearly subscription.', 'Tout est inclus. Ensuite, Fambrella fonctionne avec un abonnement annuel.', 'Alles ist dabei. Danach brauchst du ein Jahresabo.', 'Todo está incluido. Después, Fambrella funciona con una suscripción anual.', 'Tudo está incluído. Depois, o Fambrella funciona com uma assinatura anual.', 'كل شيء متاح. بعد ذلك يعمل Fambrella باشتراك سنوي.'],
 
   // Google asks for it wherever something is sold. The other languages get it when they are read again.
-  without: ['Ödeme olmazsa yalnızca SOS ve ailenin alarmları çalışır.', ...Array(6).fill('Without payment, only SOS and your family’s alarms still work.')],
+  without: ['Ödeme olmazsa yalnızca SOS ve ailenin alarmları\u00a0çalışır.', 'Without payment, only SOS and your family’s alarms still\u00a0work.', 'Sans paiement, seuls le SOS et les alarmes de votre famille fonctionnent encore.', 'Without payment, only SOS and your family’s alarms still\u00a0work.', 'Without payment, only SOS and your family’s alarms still\u00a0work.', 'Without payment, only SOS and your family’s alarms still\u00a0work.', 'Without payment, only SOS and your family’s alarms still\u00a0work.'],
 
   // when it is over
   offTitle: ['Fambrella bu telefonda kapalı', 'Fambrella is off on this phone', 'Fambrella est désactivé sur ce téléphone', 'Fambrella ist auf diesem Handy aus', 'Fambrella está desactivada en este teléfono', 'O Fambrella está desativado neste celular', 'Fambrella متوقف على هذا الهاتف'],
