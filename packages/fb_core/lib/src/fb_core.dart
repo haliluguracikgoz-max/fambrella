@@ -37,9 +37,8 @@ class FbCore {
   /// and cached data.
   Future<void> clear() => _methods.invokeMethod<void>('clear');
 
-  /// Whether the server has signed this phone out, for example because it was
-  /// removed from the list of devices, and nobody has signed in since. Ask at
-  /// the start of the app; while it is open, [SessionRevoked] says the same.
+  /// The server ended this phone while the app was closed, and the native side
+  /// has cleared itself. Asked at the start, true until [configure].
   Future<bool> signedOutElsewhere() async =>
       await _methods.invokeMethod<bool>('signedOutElsewhere') ?? false;
 
