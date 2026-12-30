@@ -64,13 +64,8 @@ class ClosedPage extends StatelessWidget {
     Widget? more,
     Widget? bottom,
   }) => RolledPage(
-    bar: Row(
-      children: [
-        const _Gear(),
-        const Spacer(),
-        SosRing(callsOnly: !licence.hasAlarms),
-        const SizedBox(width: 10),
-      ],
+    bar: const Row(
+      children: [_Gear(), Spacer(), SosRing(), SizedBox(width: 10)],
     ),
     bottom: bottom,
     children: [
@@ -147,7 +142,7 @@ class BigClosedPage extends ConsumerWidget {
           _Gear(color: c.inkSoft),
         ],
       ),
-      bottom: licence.hasAlarms
+      bottom: ref.watch(canCallForHelpProvider)
           ? FbHold(
               label: l10n.simpleHelp,
               isEmergency: true,

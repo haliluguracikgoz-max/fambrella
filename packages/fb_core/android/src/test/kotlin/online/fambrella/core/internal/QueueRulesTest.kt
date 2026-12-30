@@ -122,6 +122,8 @@ class QueueRulesTest {
         assertNull(verdict(404, "<html>not found</html>"))
         assertNull(verdict(502, ""))
         assertNull(verdict(500, error))
+        // The server closes itself like this after a backup was put back. An SOS then has to go on by SMS.
+        assertNull(verdict(503, error))
         assertNull(verdict(429, error))
         assertNull(verdict(401, error))
         assertNull(QueueRules.verdict(HttpResult.Unreachable("timeout")))

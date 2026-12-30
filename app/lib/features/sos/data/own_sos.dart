@@ -56,7 +56,7 @@ OwnNews ownNews(WidgetRef ref, SosProgress progress, DateTime now) {
   );
 }
 
-/// Whether this person knows what an SOS is like: tried it, did not want to, or needed it.
+/// Whether this person knows what an SOS is like: has practised, or has needed it.
 final hasTriedSosProvider = NotifierProvider<HasTriedSos, bool>(
   HasTriedSos.new,
 );

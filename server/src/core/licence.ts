@@ -101,6 +101,8 @@ export interface Licences {
   check(licenceId: string): Promise<void>;
   /** The same within seconds and without waiting for it. */
   checkSoon(licenceId: string): Promise<void>;
+  /** Asks about everybody. After an old database was put back it knows nothing of what was bought since then. */
+  checkAll(): Promise<void>;
   /** Throws `licence_required` when the licence has ended and this route is not open any more, see `core/gate.ts`. */
   admit(userId: string, route: string): Promise<void>;
   /** Whether the app of this person is off. Where there is a `Member`, it is there as `offSince`. */
@@ -125,6 +127,8 @@ const ASK_AFTER = '10m';
 const ASK_AGAIN = '1h';
 const NO_ANSWER = '15m';
 const YEAR = '365d';
+/** Of everybody at once, so that the shop does not turn us away. */
+const ASKED_A_SECOND = 2;
 const LOOK_AGAIN = '1m';
 /** After the end, if no account has it. Then nothing is known about the address any more. */
 const KEPT = '365d';
@@ -458,6 +462,11 @@ export function createLicences(ctx: Ctx): Licences {
     },
     check,
     checkSoon: (licenceId) => askAt(licenceId, ctx.clock.now()),
+    async checkAll() {
+      const now = ctx.clock.now();
+      const all = await ctx.db.select({ id: table.id }).from(table);
+      for (const [index, { id }] of all.entries()) await askAt(id, plus(now, `${index / ASKED_A_SECOND}s`));
+    },
 
     async admit(userId, route) {
       const row = await rowOf(userId);

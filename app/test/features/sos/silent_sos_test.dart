@@ -1,5 +1,6 @@
 import 'package:fambrella/features/sos/ui/rest_screen.dart' show silentPath;
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import '../../support/app.dart';
 import 'sos_samples.dart';
@@ -97,6 +98,32 @@ void main() {
     expect(app.path, Links.sos('sos-1'));
     await holdTitle(tester);
     expect(app.path, '${Links.sos('sos-1')}/end');
+  });
+
+  testApp('with a screen reader the name of the list is held like a row', (
+    tester,
+    app,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    app
+      ..choosesSilent()
+      ..runsSos(kind: SosKind.silent);
+    await app.open(tester, path: Links.sos('sos-1'));
+    await tester.settle();
+    final title = tester.getSemantics(find.text('Market').last);
+    // It says what every list says, so nobody who listens learns more.
+    expect(
+      title,
+      isSemantics(
+        label: 'Market',
+        hasLongPressAction: true,
+        onLongPressHint: app.l10n.listsRename,
+      ),
+    );
+    title.owner!.performAction(title.id, SemanticsAction.longPress);
+    await tester.settle();
+    expect(app.path, '${Links.sos('sos-1')}/end');
+    semantics.dispose();
   });
 
   group('The end', () {

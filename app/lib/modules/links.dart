@@ -60,6 +60,10 @@ abstract final class Links {
       '/member/$id/history${at == null ? '' : '?at=${timeToJson(at)}'}';
   static String sos(String id) => '/sos/$id';
   static String checkin(String id) => '/checkins/$id';
+
+  /// Asks everybody how they are the moment it opens, so only a tap may lead there. No
+  /// link from outside: it rings on every phone of the family.
+  static const askEverybody = '/ask';
   static String chat(String conversationId) => '/chat/$conversationId';
   static String med(String id) => '/meds/$id';
   static String event(String id) => '/calendar/$id';

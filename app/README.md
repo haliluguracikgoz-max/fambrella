@@ -15,13 +15,13 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
 
 ## A feature
 
-1. **`<name>_module.dart`** is the only thing the app knows. It already exists and is registered. Fill in what you need: `routes`, `menu`, `today`, `personActions`, `homeBanners`, `mapLayer`, `personSettings`, `overlay`, `onStart`, `onSignedOut`. Paths that others open are in `Links`. An id that no longer exists shows `FbGone`, never an error.
+1. **`<name>_module.dart`** is the only thing the app knows. It already exists and is registered. Fill in what you need: `routes`, `menu`, `today`, `personActions`, `homeBanners`, `questionsAtHome`, `mapLayer`, `personSettings`, `overlay`, `onStart`, `onSignedOut`. Paths that others open are in `Links`. An id that no longer exists shows `FbGone`, never an error.
    Order of the round buttons of a person: Nasılsın? 10, Mesaj 20, Ara 30, Yol tarifi 40, Siren 50.
 2. **`data/`** holds models with `fromJson` and providers.
    - Reading: `cachedRead` (`cachedReadBy` with an id). It answers from the cache first, works offline and reloads on the live messages in `refreshOn`; `patch` applies a message without asking again.
    - Writing what must not be lost (a message, a dose, "İyiyim", a mood): `ref.read(outboxProvider).add(…)`. With `unsent:` in the read the change is on screen at once, also after a restart without internet.
    - What has to happen **now**, or not at all ("Yardım lazım", a siren, a question, a timer, a trip): `ref.read(apiProvider).sendNow('POST', path, body: …)`. One try, an answer within eight seconds, never the outbox. When it throws, say at once that it did not work and what else helps. The outbox refuses such writes.
-   - "Nasılsın?" and "İyiyim" exist once, in `domain/checkins`: `questionToMeProvider`, `openQuestionProvider(memberId)`, `ref.read(checkinActionsProvider).sayOk(…)` and `.ask(…)`. "Yardım lazım" is `callForHelp(context, ref, checkinId)`, which turns into an SOS when the family cannot be told. In tests `app.server.checkins([checkinJson(…)])`.
+   - "Nasılsın?" and "İyiyim" exist once, in `domain/checkins`: `questionToMeProvider`, `openQuestionProvider(memberId)`, `ref.read(checkinActionsProvider).sayOk(…)` and `.ask(…)`. `sayOk` answers whether our server has it already (false: it waits for the internet) and throws an `ApiError` when it was refused. The page for a question to several people is `Links.askEverybody`. "Yardım lazım" is `callForHelp(context, ref, checkinId)`, which turns into an SOS when the family cannot be told. Who hears first of somebody is `firstToHear(family, member)`, in the order of our server. In tests `app.server.checkins([checkinJson(…)])`.
    - Writing a setting: `notifier.change(next, send)`, which goes back by itself when the server refuses.
    - Today is `ref.watch(dayProvider)`, now is `clock.now()`, never `DateTime.now()`.
    - Native calls: `fbCoreProvider`, `fbAlertProvider`, `fbLocationProvider`, `fbWidgetProvider`. Wrap what may fail quietly in `quietly(…)`.
@@ -37,6 +37,15 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
 
 - `/consent/health` comes before the first medicine, health card or mood of a person: `if (!await ensureHealthConsent(context)) return;` opens it only when it is needed.
 - `/location-disclosure` (`Links.locationDisclosure`) is the only place that calls `fix(Guard.location)` and `fix(Guard.backgroundLocation)`, because Google wants our own words directly before Android's question. Everybody else opens it: `await context.push<bool>(Links.locationDisclosure)`.
+
+## The map
+
+`FbMap` is the only map. On a phone it is `RealMap` over MapLibre, in tests `DrawnMap`, with the same items and the same camera. The streets come from our own service (`MAP_BASE`).
+
+- Faces, places, circles and ways are part of the native map, so that they stick to the streets under a finger. The names of the map give way to them.
+- **Nobody may vanish from the map.** There are graphics drivers that leave out every icon without a word, the software graphics of a virtual phone among them. So the first map after a start proves itself: `MapProof` puts a square where the faces are, below the picture for waiting, and `MapPixels.kt` looks for it on the screen. Not seen, or no answer: Flutter draws the faces above the map.
+- A virtual phone needs `-gpu host` for names and faces of MapLibre itself. With `-gpu swiftshader_indirect` one sees the other way.
+- When the map cannot load, `FbMapController.hasFailed` says so.
 
 ## What the check looks for
 
@@ -54,11 +63,13 @@ Everybody has seven free days and then needs a licence of their own. `licencePro
 
 There are two ways to pay the same price, and the page shows only one of them. `Product.subscription` renews itself. `Product.year` is paid once, for somebody of 13 to 17 (`paysOnceProvider`), because a parent can approve that at Google and no subscription, and for a second person paid by the same Google account. Whoever pays once reads nothing about a subscription: words that differ are chosen in `licence_words.dart` and nowhere else. The server adds the year to what is left and says in `Licence.kind` which of the two runs.
 
+When it opens again, `LicenceController.take` is the one place that sees it: it connects anew, and it has the native side fetch what it may do (`syncNow`).
+
 `RevenueCatShop` is the only file that knows `purchases_flutter`. It needs `RC_KEY`, the public key of RevenueCat, as a `--dart-define`; without it the page says that there is no price at the moment. No key is in this repository. A key of the Test Store (`test_…`) works in debug builds only, `build.gradle.kts` refuses to build a release with it.
 
 ## Emergencies
 
-`FbAlertPage` (red: somebody is in danger, yellow: somebody asks for you) with `FbAlertFace` and `tall` buttons, `FbShelter` for the faces around a round button, `FbHoldButton` and `FbHoldBar` for what must not happen by accident, `FbHold` for the same press in another shape. The state of a person is always an `FbPersonState`, on every face in the app. Nothing red anywhere else.
+`FbAlertPage` (red: somebody is in danger, yellow: somebody asks for you) with `FbAlertFace` and `tall` buttons, `FbPanelPage` for the same surface with something else on it, `FbShelter` for the faces around a round button, `FbHoldButton` and `FbHoldBar` for what must not happen by accident, `FbHold` for the same press in another shape. The state of a person is always an `FbPersonState`, on every face in the app. A line on the map about somebody is a `PeopleBanner`, "Ara" at the end of a row a `CallButton`, and `FbTimeState.alarm` marks the moment when somebody asked for help. Nothing red anywhere else.
 
 ## A picture and a test
 

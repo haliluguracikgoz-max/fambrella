@@ -240,7 +240,7 @@ const history = (k) => {
 const historyEmpty = (k) => {
   const { t } = k;
   return over(k, k.map('day'), `<div style="padding-top:4px">${days(k, 2)}</div>
-    <div style="display:grid;justify-items:center;padding:24px 20px 56px;text-align:center">${k.picture('history', 176)}
+    <div style="display:grid;justify-items:center;padding:24px 20px 56px;text-align:center">${k.picture('history', 148)}
       <h1 class="title" style="margin-top:20px">${t('Bu günden kayıt yok', 'Nothing kept from this day')}</h1>
       <p class="body soft" style="margin-top:4px;text-wrap:balance">${t('Telefon kapalıydı ya da konum paylaşılmıyordu.', 'The phone was off, or the location was not shared.')}</p></div>`);
 };

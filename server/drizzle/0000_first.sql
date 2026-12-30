@@ -132,6 +132,14 @@ CREATE TABLE "conversations" (
 );
 
 --> statement-breakpoint
+CREATE TABLE "database_age" (
+	"id" integer PRIMARY KEY NOT NULL,
+	"step" integer NOT NULL,
+	"at" timestamp (3) with time zone NOT NULL,
+	CONSTRAINT "database_age_one_check" CHECK ("database_age"."id" = 1)
+);
+
+--> statement-breakpoint
 CREATE TABLE "device_calls" (
 	"device_id" uuid NOT NULL,
 	"key" text NOT NULL,
@@ -734,6 +742,19 @@ CREATE TABLE "reports" (
 );
 
 --> statement-breakpoint
+CREATE TABLE "review_contacts" (
+	"device_id" uuid NOT NULL,
+	"id" uuid NOT NULL,
+	"member_id" uuid NOT NULL,
+	"name" text NOT NULL,
+	"phone" text NOT NULL,
+	"relation" text,
+	"position" smallint NOT NULL,
+	"used_at" timestamp (3) with time zone NOT NULL,
+	CONSTRAINT "review_contacts_device_id_id_pk" PRIMARY KEY("device_id","id")
+);
+
+--> statement-breakpoint
 CREATE TABLE "safety_notices" (
 	"member_id" uuid PRIMARY KEY NOT NULL,
 	"low_battery_at" timestamp (3) with time zone,
@@ -986,6 +1007,7 @@ CREATE TABLE "users" (
 	"created_at" timestamp (3) with time zone NOT NULL,
 	"review" boolean DEFAULT false NOT NULL,
 	"suspended_at" timestamp (3) with time zone,
+	"restored_at" timestamp (3) with time zone,
 	"deleted_at" timestamp (3) with time zone,
 	CONSTRAINT "users_lang_check" CHECK ("users"."lang" in ('tr', 'en', 'fr', 'de', 'es', 'pt', 'ar'))
 );
@@ -1196,6 +1218,10 @@ ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_session_id_sessions_
 ALTER TABLE "reports" ADD CONSTRAINT "reports_reporter_id_users_id_fk" FOREIGN KEY ("reporter_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "reports" ADD CONSTRAINT "reports_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "review_contacts" ADD CONSTRAINT "review_contacts_device_id_devices_id_fk" FOREIGN KEY ("device_id") REFERENCES "public"."devices"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "review_contacts" ADD CONSTRAINT "review_contacts_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "safety_notices" ADD CONSTRAINT "safety_notices_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
@@ -1462,6 +1488,10 @@ CREATE INDEX "reports_created_idx" ON "reports" USING btree ("created_at");
 CREATE INDEX "reports_reporter_idx" ON "reports" USING btree ("reporter_id");
 --> statement-breakpoint
 CREATE INDEX "reports_user_idx" ON "reports" USING btree ("user_id");
+--> statement-breakpoint
+CREATE INDEX "review_contacts_member_idx" ON "review_contacts" USING btree ("member_id");
+--> statement-breakpoint
+CREATE INDEX "review_contacts_used_idx" ON "review_contacts" USING btree ("used_at");
 --> statement-breakpoint
 CREATE INDEX "safety_told_receiver_idx" ON "safety_told" USING btree ("receiver_id");
 --> statement-breakpoint

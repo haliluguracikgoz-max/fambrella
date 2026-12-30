@@ -205,7 +205,7 @@ describe('when it has ended', () => {
     await pass('7d', ayse, mehmet, zeynep);
     kit.clear();
     const { message } = await ayse.post('/checkins', { memberIds: [mehmet.id] }).fails('conflict');
-    expect(message).toBe('Mehmet: Fambrella bu telefonda kapalı, sorun ulaşmaz. Ara.');
+    expect(message).toBe('Mehmet: Fambrella telefonunda kapalı, sorun ulaşmaz. Ara.');
     // Of several people the others are asked.
     const { items } = await ayse.post('/checkins', { memberIds: [mehmet.id, zeynep.id] });
     expect(items).toHaveLength(1);

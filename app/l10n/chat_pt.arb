@@ -50,7 +50,7 @@
   "chatUndo": "Desfazer",
   "chatAllowedNow": "Agora segure o botão e fale",
   "chatNotAllowedTitle": "Para gravar áudios, falta permitir o microfone",
-  "chatNotAllowedBody": "Você pode permitir nas configurações do celular, em Apps, Fambrella, Permissões. Enquanto isso, você pode escrever.",
+  "chatNotAllowedOpen": "Abrir configurações",
   "chatNoRoom": "O celular está sem espaço. Libere um pouco e tente de novo.",
   "chatRecordFailed": "A gravação não começou. Outro app pode estar usando o microfone.",
   "chatRecordLost": "Não foi possível guardar esta gravação. O celular pode estar sem espaço.",
