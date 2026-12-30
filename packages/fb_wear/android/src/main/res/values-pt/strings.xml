@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Short answers shown on the watch -->
-    <string name="fb_wear_sent">Enviado</string>
     <string name="fb_wear_waiting">Seu celular está sem conexão. O envio será feito depois.</string>
     <string name="fb_wear_signed_out">Entre primeiro no celular</string>
+    <string name="fb_wear_on_phone">Toque na notificação no seu celular</string>
+    <string name="fb_wear_call">Toque para ligar</string>
+    <string name="fb_wear_open">Toque para abrir</string>
+    <string name="fb_wear_from_watch">Do seu relógio</string>
 </resources>

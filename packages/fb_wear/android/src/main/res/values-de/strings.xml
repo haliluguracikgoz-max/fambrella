@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Short answers shown on the watch -->
-    <string name="fb_wear_sent">Gesendet</string>
     <string name="fb_wear_waiting">Wird gesendet, sobald dein Handy online ist.</string>
     <string name="fb_wear_signed_out">Melde dich zuerst auf dem Handy an</string>
+    <string name="fb_wear_on_phone">Tippe auf die Benachrichtigung auf deinem Handy</string>
+    <string name="fb_wear_call">Zum Anrufen tippen</string>
+    <string name="fb_wear_open">Zum Öffnen tippen</string>
+    <string name="fb_wear_from_watch">Von deiner Uhr</string>
 </resources>
