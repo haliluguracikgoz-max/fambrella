@@ -29,6 +29,7 @@ internal class ServiceNotice(
     private val texts: () -> Context,
     private val open: (link: String) -> PendingIntent,
     private val memory: Memory,
+    private val lockScreen: LockScreen,
 ) {
     /** How the connection looks. [Leaving]: the person has signed out, and nothing else is to be seen. */
     enum class Mood { Connected, Connecting, Offline, Leaving }
@@ -88,6 +89,12 @@ internal class ServiceNotice(
         if (visible) runCatching { manager.notify(ServiceHostImpl.NOTIFICATION_ID, build()) }
     }
 
+    companion object {
+        /** Who may read it on the lock screen. It names nobody, see also [LockScreen]. */
+        fun visibility(look: Look, keepsAway: Boolean): Int =
+            if (keepsAway || look.mood == Mood.Leaving) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PUBLIC
+    }
+
     private fun page(now: Look): String = when {
         now.mood == Mood.Leaving -> "/home"
         now.off -> "/licence"
@@ -131,8 +138,7 @@ internal class ServiceNotice(
             .setSilent(true)
             .setLocalOnly(true)
             .setShowWhen(false)
-            // It says nothing about anybody, but a lock screen should be calm.
-            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+            .setVisibility(visibility(now, lockScreen.keepsAway))
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
             .build()
     }

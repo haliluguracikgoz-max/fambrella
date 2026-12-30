@@ -1,6 +1,7 @@
 package online.fambrella.core.internal
 
 import android.app.Activity
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.BroadcastReceiver.PendingResult
 import android.content.ComponentName
@@ -102,6 +103,7 @@ import online.fambrella.core.internal.notify.Buttons
 import online.fambrella.core.internal.notify.Channels
 import online.fambrella.core.internal.notify.FacesImpl
 import online.fambrella.core.internal.notify.FbButtonReceiver
+import online.fambrella.core.internal.notify.LockScreen
 import online.fambrella.core.internal.notify.NotifierImpl
 import online.fambrella.core.internal.notify.Press
 import online.fambrella.core.internal.notify.ServiceNotice
@@ -632,7 +634,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         },
     )
 
-    private val notice: ServiceNotice = ServiceNotice(app, notifier, channels, ::texts, { openings.intent(it, null) }, prefs)
+    private val lockScreen = LockScreen(prefs)
+    private val notice: ServiceNotice = ServiceNotice(app, notifier, channels, ::texts, { openings.intent(it, null) }, prefs, lockScreen)
 
     override fun openIntent(link: String): PendingIntent = openings.intent(link, null)
 
@@ -697,7 +700,11 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
             override fun wanted(): Boolean = prefs.signedIn && !standsStill
             override fun mayUse(types: Int): Boolean =
                 types and ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION == 0 || guards.mayLocate(appVisible.value)
-            override fun notification() = notice.build()
+            override fun notification(): Notification {
+                // A plugin may start the service for a silent SOS before the SOS itself is known here.
+                if (!serviceHost.running.value && isQuiet && !prefs.interrupted) lockScreen.onSos(silent = true, wasThere = false)
+                return notice.build()
+            }
             override fun onRefused(reason: String) = withoutService()
             override fun onRunning() {
                 scope.launch { notifier.remove(STOPPED) }
@@ -846,6 +853,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     /** What the person wants, unless they are calling for help right now. */
     private val standsStill: Boolean get() = (prefs.paused || prefs.ended || prefs.closed) && !prefs.interrupted
 
+    /** True while a silent SOS runs here. */
+    private val isQuiet: Boolean get() = ports.alert?.quiet?.value == true
+
     /** Stops or starts everything, whatever [standsStill] says now. */
     private fun followPause() {
         val still = standsStill
@@ -855,6 +865,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
             standStill(LinkReason.Paused)
             secondNet.daily()
         } else {
+            lockScreen.onPerson(isQuiet)
             run("pause is over")
         }
     }
@@ -865,6 +876,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
      */
     private suspend fun onSos(runs: Boolean) {
         ready.await()
+        if (runs && !prefs.interrupted) lockScreen.onSos(isQuiet, wasThere = !standsStill && serviceHost.running.value)
         // Whoever calls for help with this phone relies on it again.
         if (runs) startAgain("SOS") else if (prefs.unwanted) return signedOut()
         if (_leaving.value) prefs.overAt = if (runs) 0 else prefs.overAt.takeIf { it > 0 } ?: System.currentTimeMillis()
@@ -1216,6 +1228,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     private suspend fun onAppVisible() {
         guards.refresh()
+        if (lockScreen.onPerson(isQuiet)) notice.refresh(serviceHost.running.value)
         if (prefs.ended) {
             ready.await()
             startAgain("app")

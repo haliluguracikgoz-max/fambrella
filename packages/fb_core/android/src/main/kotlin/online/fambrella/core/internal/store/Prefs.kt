@@ -4,13 +4,14 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import online.fambrella.core.internal.PhoneState
+import online.fambrella.core.internal.notify.LockScreen
 import online.fambrella.core.internal.notify.ServiceNotice
 
 /**
  * The few plain values that are needed at once when the process starts, before the encrypted storage is open, or
  * that are written often. Nothing personal: language, times, counters.
  */
-internal class Prefs(context: Context) : ServiceNotice.Memory {
+internal class Prefs(context: Context) : ServiceNotice.Memory, LockScreen.Memory {
     /** [context] has to be the one whose storage can be read before the first unlock. */
     private val p: SharedPreferences = context.getSharedPreferences("fb_core", Context.MODE_PRIVATE)
 
@@ -33,6 +34,11 @@ internal class Prefs(context: Context) : ServiceNotice.Memory {
     var interrupted: Boolean
         get() = p.getBoolean("interrupted", false)
         set(value) = p.edit { putBoolean("interrupted", value) }
+
+    /** Whether the permanent notification is not to be seen on the lock screen, see [LockScreen]. */
+    override var keepsAway: Boolean
+        get() = p.getBoolean("keepsAway", false)
+        set(value) = p.edit { putBoolean("keepsAway", value) }
 
     /** Whether the server has closed even the alarms of this phone, see [online.fambrella.core.DeviceConfig.alarms]. */
     var closed: Boolean
@@ -149,6 +155,7 @@ internal class Prefs(context: Context) : ServiceNotice.Memory {
         remove("signedIn")
         remove("paused")
         remove("interrupted")
+        remove("keepsAway")
         remove("ended")
         remove("closed")
         remove("unwanted")

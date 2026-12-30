@@ -621,6 +621,74 @@ const steps = {
     await home();
   },
 
+  /** What anybody reads on the locked phone, and that a silent SOS changes nothing there. */
+  async lockscreen() {
+    const notice = async () => {
+      const r = (await sh('dumpsys notification --noredact')).split('NotificationRecord(').slice(1).find((r) => r.includes(`pkg=${APP}`) && /channel=service\./.test(r));
+      const of = (pattern) => r?.match(pattern)?.[1] ?? '';
+      return r ? { vis: of(/\bvis=(\w+)/), updated: of(/mUpdateTimeMs=(\d+)/), title: of(/android\.title=\S+ \((.*?)\)\n/), text: of(/android\.text=\S+ \((.*?)\)\n/) } : null;
+    };
+    const locked = async () => {
+      await sh('input keyevent SLEEP');
+      await sleep(2000);
+      await sh('input keyevent WAKEUP');
+      await sleep(3000);
+    };
+    const unlock = async () => {
+      await sh('input keyevent WAKEUP; wm dismiss-keyguard');
+      await sleep(2000);
+      await sh(`input text ${PIN}; input keyevent ENTER`);
+      await sleep(3000);
+    };
+    const readable = async (text, ms = 20_000) => !!(await until(async () => (await screen()).some((n) => n.text.includes(text)), ms, 1000));
+    await locate('grant', 'COARSE', 'FINE', 'BACKGROUND');
+    await shared(true);
+    await open('harness/sync');
+    await home();
+    await until(async () => /paylaşılıyor/.test((await notice())?.text ?? ''), 30_000, 1000);
+    say(await sh(`locksettings set-pin ${PIN}`));
+    await locked();
+    const before = await notice();
+    result(`the permanent notification: ${JSON.stringify(before)}`, before?.vis === 'PUBLIC');
+    result('… it says that the location is shared', /paylaşılıyor/.test(before?.text ?? ''));
+    result('… and can be read on the locked phone', await readable(before?.text || before?.title || '?'));
+    await picture('lockscreen-1');
+    await tell('sos', 'silent');
+    await sleep(6000);
+    await locked();
+    result('a silent SOS: it has not changed, nor been shown again', JSON.stringify(await notice()) === JSON.stringify(before));
+    result('… and can still be read', await readable(before?.text || before?.title || '?'));
+    await picture('lockscreen-2-silent-sos');
+    await tell('sos-end');
+    await sleep(4000);
+    result('… nor after its end', JSON.stringify(await notice()) === JSON.stringify(before));
+    await unlock();
+    await open('harness/pause');
+    await home();
+    result('protection stopped: it is gone', await until(async () => !(await notice()), 20_000, 1000));
+    await locked();
+    await picture('lockscreen-3-stopped');
+    let since = Date.now();
+    await tell('sos', 'silent');
+    result('… a silent SOS now: connected after', await connected(since), 30_000);
+    await sleep(3000);
+    const hidden = async () => (await service()) && (await notice())?.vis === 'SECRET' && !(await readable('Fambrella', 3000)) && !(await readable('paylaşılıyor', 3000));
+    result('… the service runs, and the lock screen does not show it', await hidden());
+    await picture('lockscreen-4-stopped-silent-sos');
+    since = Date.now();
+    await kill();
+    result('… killed in the middle of it: connected again after', await connected(since, 60_000), 60_000);
+    result('… and the lock screen still shows nothing', await hidden());
+    await tell('sos-end');
+    result('… the SOS is over: gone again', await until(async () => !(await notice()), 20_000, 1000));
+    await unlock();
+    await open('harness/resume');
+    result('started again by the person: everybody may read it', await until(async () => (await notice())?.vis === 'PUBLIC', 30_000, 1000));
+    await home();
+    await sh(`locksettings clear --old ${PIN}`);
+    await shared(false);
+  },
+
   /** The licence of the person has ended. Only the server says so, and only it says whether alarms go on. */
   async off() {
     const notice = async () => (await notifications()).map((n) => n.title).find((t) => t === 'Fambrella bu telefonda kapalı');
