@@ -141,7 +141,7 @@ describe('a report', () => {
       fileSize: recording.length,
     });
     expect(await readFile(kit.ctx, voice)).toMatchObject({ type: 'audio/mp4', bytes: recording });
-    expect((await read(photo)).content).toEqual({ by: 'Ayşe', about: 'Kemal' });
+    expect((await read(photo)).content).toEqual({ by: 'Ayşe', about: 'Kemal', photoId });
     expect(await readFile(kit.ctx, photo)).toMatchObject({ type: 'image/jpeg' });
   });
 

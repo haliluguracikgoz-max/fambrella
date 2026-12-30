@@ -88,7 +88,7 @@ describe('somebody of 13 to 17', () => {
     expect((await found().fails('forbidden')).message).toContain('18 yaşını doldurmuş biri kurabilir');
     await can.post('/leave');
     await found().fails('forbidden');
-    expect((await can.user.get('/me')).families).toEqual([]);
+    expect(await kit.ctx.access.memberships(can.userId)).toEqual([]);
     // Another family says that Can has grown up.
     await kit.family({
       members: { ayse: { role: 'owner', user: ayse.user }, can: { role: 'adult', user: can.user } },
