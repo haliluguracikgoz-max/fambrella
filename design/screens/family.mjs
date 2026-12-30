@@ -75,7 +75,7 @@ const person = (k) => {
   });
 };
 
-const settings = (k) => {
+export const settings = (k) => {
   const { t } = k;
   const r = (glyph, title, value) => k.row({ glyph, title, value });
   return k.page({
