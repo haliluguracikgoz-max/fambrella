@@ -22,6 +22,9 @@ enum LinkReason {
 
   /// The server does not accept this device any more.
   refused,
+
+  /// The person has stopped the protection.
+  paused,
 }
 
 /// The permanent connection to the server. While it is down, no siren rings.
