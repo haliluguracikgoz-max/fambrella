@@ -4,9 +4,10 @@ import { z } from 'zod';
 import { devices, members } from '../../db/schema/index.ts';
 import type { Ctx } from '../ctx.ts';
 import type { DeviceCaller } from '../identity.ts';
+import { batteryNews } from '../phones.ts';
 import type { Peer, Socket } from '../socket.ts';
 import { plus, type Clock } from '../time.ts';
-import { createEnvelopes, type EnvelopeDraft } from './envelopes.ts';
+import { createEnvelopes, type EnvelopeDraft, type Whose } from './envelopes.ts';
 import { createHub, type Connection } from './hub.ts';
 import { CLOSE, Envelope, readFrame, type PhoneFrame, type Receipt } from './protocol.ts';
 
@@ -22,6 +23,8 @@ export interface Link {
   send(userIds: string[], draft: EnvelopeDraft): Promise<void>;
   /** Takes a notification back: it is not delivered any more, and removed where it is already shown. */
   withdraw(memberIds: string[], tag: string, options?: { exceptDevice?: string | undefined }): Promise<void>;
+  /** What still waits for them is not delivered any more, except what an SOS needs. */
+  forget(whose: Whose): Promise<void>;
   /** A silent SOS of this person has begun or is over: other things may go to their phones from now on. */
   hush(userId: string): Promise<void>;
   /** What a phone has not confirmed yet, emergencies first. During a silent SOS only what shows nothing. */
@@ -74,8 +77,9 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     await ctx.phones.heard(device, {
       protection: hello.protection,
       ...(hello.configVersion !== null && { configVersion: hello.configVersion }),
-      ...(hello.battery && { batteryPct: hello.battery.pct, batteryCharging: hello.battery.charging }),
+      ...batteryNews(hello.battery),
     });
+    await ctx.phones.inTimezone(device, hello.timezone);
     hub.welcome(connection, {
       type: 'welcome',
       serverTime: ctx.clock.now(),
@@ -163,6 +167,13 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
           exceptDevice,
           data: { tag },
         });
+      });
+    },
+
+    async forget(whose) {
+      const forgotten = await envelopes.forget(whose);
+      await ctx.afterCommit(() => {
+        for (const { id, deviceId } of forgotten) hub.settle(deviceId, [id]);
       });
     },
 

@@ -1,7 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
-import { members } from '../../db/schema/index.ts';
 import type { Json } from '../../testing/client.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 
@@ -515,12 +513,7 @@ describe('when somebody leaves', () => {
     });
     await mehmet.post('/events', dentist({ memberIds: [mehmet.id] }));
     const { id } = await mehmet.post('/events', swimming({ memberIds: [mehmet.id, can.id] }));
-    const { familyId, userId } = mehmet;
-    await kit.ctx.db
-      .update(members)
-      .set({ status: 'left', leftAt: kit.clock.now() })
-      .where(eq(members.id, mehmet.id));
-    await kit.ctx.bus.emit('member.left', { familyId, memberId: mehmet.id, userId });
+    await kit.ctx.accounts.leave(await mehmet.me(), { removed: false });
     await kit.settle();
 
     expect(await days(ayse, '2027-03-01', '2027-03-07')).toEqual(['03-02 17:00 Yüzme']);

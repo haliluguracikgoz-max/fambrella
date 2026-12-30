@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
-import { AppError } from '../../core/errors.ts';
 import type { Json } from '../../testing/client.ts';
 import { createKit } from '../../testing/kit.ts';
 import { conversation, joinLater, leave, openWith, read, say, text } from './testing.ts';
@@ -327,11 +326,7 @@ test('whoever we have suspended reads everything, but cannot write', async () =>
   const path = `/conversations/${family}/messages`;
   const written = text('Selam');
   await kemal.post(path, written);
-  Object.assign(kit.ctx.access, {
-    requireNotSuspended: (me: { id: string }) => {
-      if (me.id === kemal.id) throw new AppError('forbidden');
-    },
-  });
+  await kit.ctx.accounts.suspend(kemal.userId);
   kit.clear();
 
   await kemal.post(path, text('Yine ben')).fails('forbidden');

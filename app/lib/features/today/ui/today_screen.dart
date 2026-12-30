@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:fambrella/features/today/data/today_plan.dart';
+import 'package:fambrella/features/today/data/today_sources.dart';
 import 'package:fambrella/features/today/ui/today_list.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -18,9 +19,7 @@ class TodayScreen extends StatelessWidget {
   );
 
   static Widget _page(BuildContext context, WidgetRef ref) {
-    final sources = [
-      for (final module in ref.watch(featureModulesProvider)) ?module.today,
-    ].sortedBy<num>((source) => source.order);
+    final sources = ref.watch(todaySourcesProvider);
     final parts = [
       for (final source in sources) ?source.items?.call(context, ref),
     ];

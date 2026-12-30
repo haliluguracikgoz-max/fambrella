@@ -7,7 +7,10 @@ final historyModule = FeatureModule(
   routes: [
     GoRoute(
       path: '/member/:id/history',
-      builder: (_, state) => HistoryScreen(id: state.pathParameters['id']!),
+      builder: (_, state) => HistoryScreen(
+        id: state.pathParameters['id']!,
+        at: DateTime.tryParse(state.uri.queryParameters['at'] ?? ''),
+      ),
     ),
   ],
 );

@@ -1,7 +1,6 @@
-import { eq, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { beforeEach } from 'vitest';
 import { addDays, localDay, momentOf, plus } from '../../core/time.ts';
-import { members } from '../../db/schema/index.ts';
 import { createKit, type Json, type TestMember } from '../../testing/kit.ts';
 
 /** For the tests of this module: words for medicines, and a clock that every story starts anew. */
@@ -41,7 +40,7 @@ export async function createStories() {
     for (const person of Object.values<TestMember>(people)) {
       present.push(person);
       // All phones speak at the same time and seldom, so that a week passes quickly.
-      await person.phone.online({ keepaliveSec: 900 });
+      await person.phone.online({ keepaliveSec: 480 });
     }
     kit.clear();
     return people;
@@ -87,12 +86,7 @@ export async function createStories() {
       return { reminder, taken: token('taken'), skip: token('skip') };
     },
     leave: async (person: TestMember) => {
-      const { id, familyId, userId } = person;
-      await kit.ctx.db
-        .update(members)
-        .set({ status: 'left', leftAt: kit.clock.now() })
-        .where(eq(members.id, id));
-      await kit.ctx.bus.emit('member.left', { familyId, memberId: id, userId });
+      await kit.ctx.accounts.leave(await person.me(), { removed: false });
       await kit.settle();
     },
     cleanUp: async () => {

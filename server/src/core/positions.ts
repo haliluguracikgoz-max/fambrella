@@ -5,8 +5,9 @@ import { moveCircle, RADIUS_M, shownTime, type Circle } from './circle.ts';
 import type { Ctx } from './ctx.ts';
 import { isCutOff } from './emergencies.ts';
 import { metresBetween } from './geo.ts';
-import type { LocPoint } from './shapes.ts';
+import type { LocPoint, Point } from './shapes.ts';
 import type { Sight } from './sight.ts';
+import { SILENT_AFTER } from './phones.ts';
 import { phoneTime, plus } from './time.ts';
 
 export interface Sighting {
@@ -23,6 +24,12 @@ export interface Positions {
    * to them. Repeating the same points is harmless, and those of a device whose positions do not count are dropped.
    */
   record(device: { id: string; userId: string }, points: LocPoint[]): Promise<void>;
+  /**
+   * A phone at rest gave a sign of life. It says no position then, because nothing has changed, so its last one counts
+   * once more: otherwise a night at home would look like a night without a phone. Only if somebody could see it all the
+   * time since.
+   */
+  still(device: { id: string; userId: string }): Promise<void>;
   /** Where the others are now, as far as the viewer may know. */
   current(
     viewer: Member,
@@ -34,6 +41,8 @@ export interface Positions {
   earliest(viewer: Member, subject: Member, from: Date): Promise<Date | null>;
   /** Shows these members what was recorded since `from`, but not what a silent SOS keeps from them for good. */
   open(userId: string, viewerIds: string[], from: Date): Promise<void>;
+  /** The circle around this person that everybody with approximate access sees, or would see. Only for themselves. */
+  ownCircle(userId: string): Promise<(Point & { radiusM: number }) | null>;
   /** For decisions only: which of the others are within so many metres of this person, as far as we know. */
   closeTo(userId: string, others: string[], withinM: number): Promise<Set<string>>;
 }
@@ -73,6 +82,8 @@ const oldest = (now: Date) => plus(now, '-48h');
 const TRUSTED_M = 100;
 /** A phone at rest gives signs of life without a position, so as long as it is heard it is still where it was. */
 const STILL_THERE = '30m';
+/** Closer together its positions would say nothing new. */
+const STILL_EVERY = '10m';
 
 export function createPositions(ctx: Ctx): Positions {
   const circleOf = async (userId: string): Promise<Circle | null> => {
@@ -117,85 +128,115 @@ export function createPositions(ctx: Ctx): Positions {
     return row ? toPoint(row) : null;
   };
 
-  return {
-    async record(device, points) {
-      const now = ctx.clock.now();
-      if (points.length === 0 || (await ctx.phones.locating(device.userId)) !== device.id) return;
+  /** `atRestSince`: the person is where they were at that time, so nobody has to think about it. */
+  const take = async (
+    device: { id: string; userId: string },
+    points: LocPoint[],
+    atRestSince: Date | null,
+  ) => {
+    const now = ctx.clock.now();
+    if (points.length === 0 || (await ctx.phones.locating(device.userId)) !== device.id) return;
 
-      const watchers = await ctx.shares.audience(device.userId);
-      const silences = await ctx.emergencies.silences(device.userId);
-      // Neither what was recorded meanwhile nor what arrives meanwhile: their connection to the phone is gone.
-      const isKept = (viewerId: string, at: Date) =>
-        !isCutOff(silences, viewerId, at) && !isCutOff(silences, viewerId, now);
-      const watched = (at: Date) => watchers.some((watcher) => watcher.sightAt(at).view !== 'none');
-      const live = (await ctx.live.current(device.userId)) !== null;
+    const watchers = await ctx.shares.audience(device.userId);
+    // While nobody could see it the phone was silent and may have moved. And whoever sees it only now must not learn
+    // where it was before.
+    const sightsNow = watchers.map(({ sightAt }) => sightAt(now));
+    const wasSeenSince = (at: Date) => sightsNow.some(({ view, since }) => view !== 'none' && since <= at);
+    if (atRestSince && !wasSeenSince(atRestSince)) return;
+    const silences = await ctx.emergencies.silences(device.userId);
+    // Neither what was recorded meanwhile nor what arrives meanwhile: their connection to the phone is gone.
+    const isKept = (viewerId: string, at: Date) =>
+      !isCutOff(silences, viewerId, at) && !isCutOff(silences, viewerId, now);
+    const watched = (at: Date) => watchers.some((watcher) => watcher.sightAt(at).view !== 'none');
+    const live = (await ctx.live.current(device.userId)) !== null;
 
-      // Nobody may see it and nothing is going on: then it is nobody's business, not even the database's.
-      const byTime = new Map<number, LocPoint>();
-      for (const point of points) {
-        const at = phoneTime(point.at, now);
-        // `sos` would tell whoever sees the point anyway that there is one.
-        const source = point.source === 'sos' ? 'live' : point.source;
-        if (at > oldest(now) && (live || watched(at))) byTime.set(at.getTime(), { ...point, at, source });
+    // Nobody may see it and nothing is going on: then it is nobody's business, not even the database's.
+    const byTime = new Map<number, LocPoint>();
+    for (const point of points) {
+      const at = phoneTime(point.at, now);
+      // `sos` would tell whoever sees the point anyway that there is one.
+      const source = point.source === 'sos' ? 'live' : point.source;
+      if (at > oldest(now) && (live || watched(at))) byTime.set(at.getTime(), { ...point, at, source });
+    }
+    const kept = [...byTime.values()].sort((a, b) => a.at.getTime() - b.at.getTime());
+    if (kept.length === 0) return;
+
+    const [before] = await ctx.db
+      .select({ at: table.at })
+      .from(table)
+      .where(eq(table.userId, device.userId))
+      .orderBy(desc(table.at))
+      .limit(1);
+    const rows = await ctx.db
+      .insert(table)
+      .values(
+        kept.map((point) => ({
+          ...point,
+          userId: device.userId,
+          deviceId: device.id,
+          receivedAt: now,
+          visibleTo: watchers
+            .filter(({ sightAt }) => sightAt(point.at).view === 'precise')
+            .map(({ viewer }) => viewer.id)
+            .filter((id) => isKept(id, point.at)),
+        })),
+      )
+      .onConflictDoNothing({ target: [table.deviceId, table.at] })
+      .returning();
+    const stored = rows
+      .map((row) => ({ ...toPoint(row), visibleTo: row.visibleTo }))
+      .sort((a, b) => a.at.getTime() - b.at.getTime());
+    const latest = stored.at(-1);
+    if (!latest) return;
+
+    const current = !before || latest.at > before.at;
+    if (current) {
+      const sights = watchers
+        .filter(({ viewer }) => isKept(viewer.id, latest.at))
+        .map((watcher) => ({ ...watcher, view: watcher.sightAt(now).view }));
+      const rough = sights.some((s) => s.view === 'approximate')
+        ? await updateCircle(device.userId, latest)
+        : null;
+      for (const { view, viewer, subjectId, familyId } of sights) {
+        const mayHave = view === 'precise' && latest.visibleTo.includes(viewer.id);
+        const { visibleTo: _, ...point } = latest;
+        const sighting: Sighting | null = mayHave
+          ? { memberId: subjectId, point, approximate: false, radiusM: null }
+          : view === 'approximate' && rough
+            ? { memberId: subjectId, point: circlePoint(rough), approximate: true, radiusM: RADIUS_M }
+            : null;
+        if (sighting) ctx.ws.toMembers([viewer.id], { type: 'location.updated', familyId, data: sighting });
       }
-      const kept = [...byTime.values()].sort((a, b) => a.at.getTime() - b.at.getTime());
-      if (kept.length === 0) return;
+    }
+    if (atRestSince) return;
+    const members = await ctx.access.memberships(device.userId);
+    await ctx.bus.emit('location.received', {
+      userId: device.userId,
+      deviceId: device.id,
+      members,
+      points: stored,
+      current,
+    });
+  };
 
-      const [before] = await ctx.db
-        .select({ at: table.at })
+  return {
+    record: (device, points) => take(device, points, null),
+
+    async still(device) {
+      const now = ctx.clock.now();
+      const guards = (await ctx.phones.state(device))?.protection ?? {};
+      // A phone that may not look does not know either that it has not moved.
+      const isBlind = [guards.location, guards.backgroundLocation].some((guard) => guard && guard !== 'ok');
+      const [last] = await ctx.db
+        .select()
         .from(table)
-        .where(eq(table.userId, device.userId))
+        .where(eq(table.deviceId, device.id))
         .orderBy(desc(table.at))
         .limit(1);
-      const rows = await ctx.db
-        .insert(table)
-        .values(
-          kept.map((point) => ({
-            ...point,
-            userId: device.userId,
-            deviceId: device.id,
-            receivedAt: now,
-            visibleTo: watchers
-              .filter(({ sightAt }) => sightAt(point.at).view === 'precise')
-              .map(({ viewer }) => viewer.id)
-              .filter((id) => isKept(id, point.at)),
-          })),
-        )
-        .onConflictDoNothing({ target: [table.deviceId, table.at] })
-        .returning();
-      const stored = rows
-        .map((row) => ({ ...toPoint(row), visibleTo: row.visibleTo }))
-        .sort((a, b) => a.at.getTime() - b.at.getTime());
-      const latest = stored.at(-1);
-      if (!latest) return;
-
-      const current = !before || latest.at > before.at;
-      if (current) {
-        const sights = watchers
-          .filter(({ viewer }) => isKept(viewer.id, latest.at))
-          .map((watcher) => ({ ...watcher, view: watcher.sightAt(now).view }));
-        const rough = sights.some((s) => s.view === 'approximate')
-          ? await updateCircle(device.userId, latest)
-          : null;
-        for (const { view, viewer, subjectId, familyId } of sights) {
-          const mayHave = view === 'precise' && latest.visibleTo.includes(viewer.id);
-          const { visibleTo: _, ...point } = latest;
-          const sighting: Sighting | null = mayHave
-            ? { memberId: subjectId, point, approximate: false, radiusM: null }
-            : view === 'approximate' && rough
-              ? { memberId: subjectId, point: circlePoint(rough), approximate: true, radiusM: RADIUS_M }
-              : null;
-          if (sighting) ctx.ws.toMembers([viewer.id], { type: 'location.updated', familyId, data: sighting });
-        }
-      }
-      const members = await ctx.access.memberships(device.userId);
-      await ctx.bus.emit('location.received', {
-        userId: device.userId,
-        deviceId: device.id,
-        members,
-        points: stored,
-        current,
-      });
+      if (isBlind || !last || last.motion === 'walking' || last.motion === 'vehicle') return;
+      if (last.at > plus(now, `-${STILL_EVERY}`) || last.at < plus(now, `-${SILENT_AFTER}`)) return;
+      const rest = { speed: null, heading: null, motion: 'still', source: 'still' } as const;
+      await take(device, [{ ...toPoint(last), at: now, ...rest }], last.at);
     },
 
     async current(viewer, subjects) {
@@ -263,6 +304,19 @@ export function createPositions(ctx: Ctx): Positions {
             ),
           );
       }
+    },
+
+    async ownCircle(userId) {
+      const [last] = await ctx.db
+        .select({ at: table.at, lat: table.lat, lng: table.lng, secret: users.gridSecret })
+        .from(table)
+        .innerJoin(users, eq(users.id, table.userId))
+        .where(eq(table.userId, userId))
+        .orderBy(desc(table.at))
+        .limit(1);
+      if (!last) return null;
+      const { lat, lng } = moveCircle(last.secret, await circleOf(userId), last);
+      return { lat, lng, radiusM: RADIUS_M };
     },
 
     async closeTo(userId, others, withinM) {

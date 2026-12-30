@@ -1,15 +1,5 @@
 import { z } from 'zod';
 
-const flagList = z
-  .string()
-  .default('')
-  .transform((text) =>
-    text
-      .split(',')
-      .map((part) => part.trim())
-      .filter(Boolean),
-  );
-
 const optional = z
   .string()
   .optional()
@@ -29,10 +19,8 @@ const Schema = z.object({
   API_URL: z.url().default('http://localhost:8787'),
   /** The website; invitations point to it. */
   WEB_URL: z.url().default('https://www.fambrella.online'),
-  /** Sites that may call `GET /v1/invites/:code` from a browser, separated by commas. */
-  WEB_ORIGINS: flagList,
   /** The header in which the proxy in front of us names the client; `x-real-ip` on Railway. Empty: nobody is in front. */
-  CLIENT_IP_HEADER: optional,
+  CLIENT_IP_HEADER: optional.transform((name) => name?.toLowerCase()),
 
   RESEND_API_KEY: optional,
   MAIL_FROM: z.string().default('Fambrella <login@fambrella.online>'),

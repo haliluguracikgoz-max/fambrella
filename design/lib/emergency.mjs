@@ -29,8 +29,8 @@ export const css = `
 .disc216.live { background: var(--sos-soft); color: var(--sos-text); box-shadow: inset 0 0 0 4px var(--sos); }
 .shelter > .above { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .shelter > .near { padding: 4px; border-radius: 50%; background: var(--ground); }
-.sosword { font: 700 64px/1 Figtree; letter-spacing: -.5px; }
-.hero { font: 600 64px/68px Figtree; font-variant-numeric: tabular-nums; letter-spacing: -1.5px; }
+.sosword { font: 700 64px/1 Figtree, Plex; letter-spacing: -.5px; }
+.hero { font: 600 64px/68px Figtree, Plex; font-variant-numeric: tabular-nums; letter-spacing: -1.5px; }
 .bigpanel { position: absolute; z-index: 1; inset: 0 0 auto; }
 .bigpanel > svg { position: absolute; left: 0; top: 0; display: block; }
 .bigpanel > .in { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 28px 0; text-align: center; text-wrap: balance; }

@@ -1,9 +1,10 @@
-import { and, eq, inArray, isNull, ne } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
-import { healthCards, healthDrafts, meds, members } from '../../db/schema/index.ts';
+import { healthCards, healthDrafts, members } from '../../db/schema/index.ts';
 import { forgetMeds, startWaiting } from '../meds/meds.ts';
-import { acceptDrafts, NOTHING } from './card.ts';
+import { acceptDrafts, NOTHING, tellScreens } from './card.ts';
+import { authorsFor, type Authors } from './waiting.ts';
 
 /** The person agreed that we keep health data, or does not want it (any more). In the same transaction as the answer. */
 export async function onAnswer(ctx: Ctx, userId: string, given: boolean): Promise<void> {
@@ -20,28 +21,10 @@ export async function onAnswer(ctx: Ctx, userId: string, given: boolean): Promis
 
   await ctx.deviceConfig.touch([userId]);
   for (const [person, { ofMeds, ofCard }] of authors) {
+    await tellScreens(ctx, person);
     await tellAuthors(ctx, person, ofMeds, given, given ? 'health.yesBodyMeds' : 'health.noBodyMeds');
     await tellAuthors(ctx, person, ofCard, given, given ? 'health.yesBody' : 'health.noBody');
   }
-}
-
-interface Authors {
-  ofMeds: string[];
-  /** Those who entered only something for the card. */
-  ofCard: string[];
-}
-
-async function authorsFor(ctx: Ctx, person: Member): Promise<Authors> {
-  const entered = await ctx.db
-    .selectDistinct({ id: meds.createdBy })
-    .from(meds)
-    .where(and(eq(meds.memberId, person.id), ne(meds.createdBy, person.id), isNull(meds.deletedAt)));
-  const written = await ctx.db
-    .select({ id: healthDrafts.authorId })
-    .from(healthDrafts)
-    .where(eq(healthDrafts.memberId, person.id));
-  const ofMeds = entered.flatMap(({ id }) => id ?? []);
-  return { ofMeds, ofCard: written.map(({ id }) => id).filter((id) => !ofMeds.includes(id)) };
 }
 
 /** Whoever entered something must know whether the phone reminds now, or nothing is kept. */

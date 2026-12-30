@@ -8,7 +8,6 @@ import { conversations, media, messages, type MessageRow } from '../../db/schema
 import { fetched } from './marks.ts';
 import { tagOf, tellPhones } from './phones.ts';
 import type { Message, NewMessage } from './shapes.ts';
-import { requireNotSuspended } from './suspended.ts';
 import { enter, isWritable, toMessage, visible, type View } from './view.ts';
 
 /** Enough for a lively evening and for a phone that comes back with everything written on the way. */
@@ -62,7 +61,7 @@ export async function send(
       return toMessage(view, known);
     }
     if (!isWritable(view)) throw new AppError('forbidden', { text: { key: 'chat.closed' } });
-    await requireNotSuspended(ctx, me);
+    ctx.access.requireNotSuspended(me);
 
     const now = ctx.clock.now().getTime();
     const last = view.row.lastMessageAt?.getTime() ?? 0;

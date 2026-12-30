@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { DeviceCaller } from '../core/identity.ts';
 import type { LinkServer } from '../core/link/index.ts';
 import { Envelope, type ReceiptState } from '../core/link/protocol.ts';
 import type { LocPoint, Point } from '../core/shapes.ts';
@@ -11,9 +12,10 @@ export type Push = Envelope & { title: string; body: string };
 
 export interface PhoneOptions {
   deviceId: string;
-  userId: string;
   token: string;
   timezone: string;
+  /** Who the server says it is when it connects. */
+  identify: () => Promise<DeviceCaller>;
   clock: Clock;
   link: () => LinkServer;
   http: Client;
@@ -43,6 +45,8 @@ export interface TestPhone extends Client {
   press(push: Push, button: string, input?: string): Promise<string | undefined>;
   /** Confirms something more about a message, for example `answered`. The others are sent by themselves. */
   confirm(push: Push, state: ReceiptState): Promise<void>;
+  /** Takes it to another time zone. The server hears of it with the next sign of life. */
+  travel(timezone: string): void;
   /** Reports being somewhere now. */
   at(point: Point, more?: Partial<LocPoint>): Promise<void>;
   /** Sends a sign of life. */
@@ -56,7 +60,8 @@ export interface TestPhone extends Client {
 let calls = 0;
 
 export function createPhone(options: PhoneOptions): TestPhone {
-  const { deviceId, userId, token, timezone, clock, link, http, settle } = options;
+  const { deviceId, token, identify, clock, link, http, settle } = options;
+  let { timezone } = options;
   const received: Push[] = [];
   const frames: Json[] = [];
   let peer: Peer | null = null;
@@ -103,9 +108,8 @@ export function createPhone(options: PhoneOptions): TestPhone {
     async online({ keepaliveSec = 240 } = {}) {
       hears = true;
       closeCode = null;
-      const caller = { id: deviceId, userId, lang: 'tr', timezone } as const;
       const mine = life;
-      peer = link().accept(caller, `Device ${token}`, {
+      peer = link().accept(await identify(), `Device ${token}`, {
         send(text) {
           if (mine === life) hear(text);
         },
@@ -150,6 +154,10 @@ export function createPhone(options: PhoneOptions): TestPhone {
     async confirm(push, state) {
       receipt(push.id, state);
       await settle();
+    },
+
+    travel(zone) {
+      timezone = zone;
     },
 
     async at(point, more = {}) {

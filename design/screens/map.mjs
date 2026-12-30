@@ -1,10 +1,12 @@
 // Slice f-map: home, sharing, history.
 import { ALL } from '../lib/looks.mjs';
+import { places } from '../lib/maps.mjs';
 
 const free = { top: 138, bottom: 440, left: 0, right: 0 }; // between canopy and sheet
 export const views = {
   home: { center: [29.0286, 40.9838], zoom: 14.35, padding: free, themes: ['light', 'dark'], langs: ['tr', 'ar'], spots: { zeynep: [29.0286, 40.9829], can: [29.0232, 40.9852] } },
   gym: { center: [29.0379, 40.9815], zoom: 14.35, padding: free, spots: { zeynep: [29.0379, 40.9802] } },
+  office: { center: [29.0276, 40.9916], zoom: 14.35, padding: free, themes: ['light', 'dark'], spots: { ayse: places.office, zeynep: places.school } },
 };
 
 export const css = `
@@ -27,10 +29,10 @@ const actions = ({ t }) => [
 ];
 
 /** The person sheet at its middle height: one title, one line, five actions, the day. */
-const personSheet = (k, { title, line, day, height = 358 }) => `<section class="sheet on-map" style="height:${height}px;position:relative;z-index:10;overflow:hidden">
+const personSheet = (k, { title, line, day, does = actions(k), height = 358 }) => `<section class="sheet on-map" style="height:${height}px;position:relative;z-index:10;overflow:hidden">
     <div class="handle"></div>
     <header class="person-head"><div class="words"><h1 class="title">${title}</h1><p class="body soft num">${line}</p></div>${k.iconButton('x')}</header>
-    <div style="padding:20px 20px 0">${k.rounds(...actions(k))}</div>
+    <div style="padding:20px 20px 0">${k.rounds(...does)}</div>
     <div class="day-head" style="margin-top:24px"><h2 class="heading">${k.t('Bugün', 'Today', 'اليوم')}</h2>${k.icon('caretRight', { size: 16, cls: 'soft', style: 'margin-inline-end:-4px' })}</div>
     <div style="padding-top:4px">${day.map(timeRow).join('')}</div>
   </section>`;
@@ -61,8 +63,25 @@ const homeNamed = (k) => {
     line: t('Spor salonu, 40 dakikadır · Pil %58', 'Spor salonu, for 40 min · Battery 58%', 'Spor salonu، منذ 40 دقيقة · البطارية 58%'),
     day: [
       { when: '16:40', what: 'Spor salonu' },
-      { when: '16:22', what: t('Yürüyerek 1,1 km', 'On foot, 1.1 km', 'مشياً، 1.1 كم'), value: t('18 dk', '18 min', '18 د'), quiet: true },
+      { when: '16:22', what: t('Yürüyerek 1,1 km', 'On foot, 1.1 km', 'مشيًا، 1.1 كم'), value: t('18 dk', '18 min', '18 د'), quiet: true },
       { when: '08:24', what: t('Okul', 'School', 'المدرسة'), value: t('7 sa 58 dk', '7 hr 58 min', '7 س 58 د') },
+    ],
+  })}${k.tabs('family')}${k.gesture()}`;
+};
+
+// My own panel: what I can tell the others, and who sees me. Only here the sentence says "you".
+const me = (k) => {
+  const { t } = k;
+  return `${k.map('office', [{ who: 'zeynep' }, { who: 'ayse', lit: true }])}
+  ${k.canopy(everyone({ nermin: 'lowBattery' }), { lit: 'ayse' })}${k.statusbar('14:05', { light: true })}<div style="flex:1"></div>
+  ${personSheet(k, {
+    title: t('İştesin', 'You are at work', 'أنت في العمل'),
+    line: t('5 saattir · Seni 4 kişi görüyor', 'For 5 hr · 4 people see you', 'منذ 5 ساعات · يراك 4 أشخاص'),
+    does: [['path', t('Yola çık', 'Set off', 'انطلاق')], ['check', t('İyiyim', 'I’m OK', 'أنا بخير')], ['eye', t('Paylaşım', 'Sharing', 'المشاركة')]],
+    day: [
+      { when: '08:52', what: t('İş', 'Work', 'العمل') },
+      { when: '08:37', what: t('Yürüyerek 1,1 km', 'On foot, 1.1 km', 'مشيًا، 1.1 كم'), value: t('15 dk', '15 min', '15 د'), quiet: true },
+      { when: t('Gece', 'Night', 'الليل'), what: t('Ev', 'Home', 'البيت') },
     ],
   })}${k.tabs('family')}${k.gesture()}`;
 };
@@ -89,6 +108,7 @@ const homeLines = (k) => {
 
 export default {
   home: { looks: ALL, render: home },
+  me: { looks: ['tr', 'dark', 'big'], render: me },
   'home-named': { render: homeNamed },
   'home-lines': { looks: ['tr', 'en', 'ar'], render: homeLines, height: 900 },
 };

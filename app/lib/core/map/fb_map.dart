@@ -59,6 +59,9 @@ class MapSetup {
 
   final List<MapItem> items;
   final MapCamera camera;
+
+  /// It changes when a sheet comes to rest somewhere else. Then the map goes on looking
+  /// at the same thing in the new middle, unless a finger has moved it in the meantime.
   final EdgeInsets padding;
   final bool gestures;
   final FbMapController? controller;
@@ -101,7 +104,8 @@ class FbMap extends ConsumerWidget {
   final List<MapItem> items;
   final FbMapController? controller;
 
-  /// What covers the map: canopy, sheet. The camera looks at the middle of the rest.
+  /// What covers the map: canopy, sheet. The camera looks at the middle of the rest,
+  /// also when that changes. `FbMapPage` and `SheetCover` know it.
   final EdgeInsets padding;
 
   /// Off for a small map inside a page that scrolls.

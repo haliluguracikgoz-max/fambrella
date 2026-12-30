@@ -45,7 +45,14 @@ android {
     }
 
     testOptions {
-        unitTests.isReturnDefaultValues = true
+        // The tests build the real widgets and look at them.
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { test ->
+            test.maxHeapSize = "1536m"
+            test.maxParallelForks = 1
+            // -PwidgetPreviews draws the pictures again with which Android offers the widgets, see PreviewPictures.
+            if (project.hasProperty("widgetPreviews")) test.systemProperty("fb.previews", file("src/main/res").path)
+        }
     }
 }
 
@@ -61,4 +68,5 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.20")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }

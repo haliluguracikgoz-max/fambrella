@@ -1,5 +1,20 @@
 import { randomUUID } from 'node:crypto';
-import { and, asc, eq, gt, inArray, isNotNull, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  like,
+  ne,
+  not,
+  notInArray,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { z } from 'zod';
 import { devices, envelopes as table, type EnvelopeRow, type Priority } from '../../db/schema/index.ts';
 import { countAsReached } from '../alarms.ts';
@@ -26,6 +41,9 @@ export interface EnvelopeDraft {
   exceptDevice?: string | undefined;
 }
 
+/** Members who have left, or phones that were signed out. */
+export type Whose = { memberIds: string[] } | { deviceIds: string[] };
+
 /** An envelope as it goes over the wire: text that is already encoded. */
 export interface Outgoing {
   id: string;
@@ -42,6 +60,8 @@ const bodyOf = (row: Pick<EnvelopeRow, 'body'>) => row.body as z.input<typeof En
 /** `docs/api/device.md`, "During a silent SOS". */
 const DISCREET = ['config.changed', 'live.start', 'live.end', 'sos.reach', 'cancel'];
 const isDiscreet = and(inArray(table.type, DISCREET), sql`${table.body} -> 'notify' = 'null'::jsonb`);
+/** All that still goes to a phone which was signed out while an SOS reports from it. */
+const isForSos = (type: string) => DISCREET.includes(type) || type.startsWith('sos.');
 
 const outgoing = (row: Row): Outgoing => ({
   id: row.id,
@@ -78,6 +98,7 @@ export function createEnvelopes(ctx: Ctx) {
           and(
             inArray(devices.userId, userIds),
             isNull(devices.revokedAt),
+            isForSos(draft.type) ? undefined : isNull(devices.endingAt),
             onlyDevice === undefined ? undefined : eq(devices.id, onlyDevice),
             exceptDevice === undefined ? undefined : ne(devices.id, exceptDevice),
           ),
@@ -151,7 +172,19 @@ export function createEnvelopes(ctx: Ctx) {
       return rows.map((row) => row.id);
     },
 
-    /** Emergencies first, then by time. */
+    /** Drops what still waits, except what an SOS needs. */
+    async forget(whose: Whose): Promise<{ id: string; deviceId: string }[]> {
+      const ids = 'memberIds' in whose ? whose.memberIds : whose.deviceIds;
+      if (ids.length === 0) return [];
+      const theirs = inArray('memberIds' in whose ? table.memberId : table.deviceId, ids);
+      const isOther = and(notInArray(table.type, DISCREET), not(like(table.type, 'sos.%')));
+      return ctx.db
+        .delete(table)
+        .where(and(theirs, isNull(table.deliveredAt), isOther))
+        .returning({ id: table.id, deviceId: table.deviceId });
+    },
+
+    /** Emergencies first, then in the order they were made. */
     async waiting(deviceId: string, limit: number, discreetOnly: boolean): Promise<Row[]> {
       return ctx.db
         .select({
@@ -163,7 +196,7 @@ export function createEnvelopes(ctx: Ctx) {
         })
         .from(table)
         .where(and(waitingFor(deviceId), discreetOnly ? isDiscreet : undefined))
-        .orderBy(sql`(${table.priority} = 'critical') desc`, asc(table.createdAt), asc(table.id))
+        .orderBy(sql`(${table.priority} = 'critical') desc`, asc(table.number))
         .limit(limit);
     },
 
