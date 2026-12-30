@@ -8,6 +8,14 @@ Read this before touching the repository. It applies to every contributor, human
 - Only edit the paths you were given. If you need a change elsewhere, make the smallest possible one and list it in your report under "Changes outside my area", or ask for it in the report.
 - Never build inside the OneDrive checkout. Long paths are disabled on this PC, so keep paths short.
 
+- Some people work in a worktree the app made inside the OneDrive folder. There, keep `node_modules` and build output out of the checkout: use `C:\src\fb-build\<name>`.
+
+## Names and addresses
+
+- Domain: `fambrella.online` (the owner has it). Website `https://www.fambrella.online`, invites `https://www.fambrella.online/i/<CODE>`, API `https://api.fambrella.online`, map `https://tiles.fambrella.online`, e-mail from `fambrella.online`.
+- Every address is read from configuration, never written into code, because the Railway addresses are used until DNS is ready.
+- Android application id and iOS bundle id: `online.fambrella.app`. The Wear OS app uses the same id. Kotlin packages start with `online.fambrella`.
+
 ## This machine
 
 - Windows 11, Git Bash and PowerShell. 8 cores, 31 GB RAM of which only a few GB are free. No Docker, no local PostgreSQL install, no ffmpeg.
