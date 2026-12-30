@@ -3,6 +3,7 @@ package online.fambrella.wear
 import android.content.Context
 import android.util.Log
 import java.time.Duration
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
@@ -36,6 +37,7 @@ internal class Requests(
     private val summary: SummaryPost,
     private val alerts: AlertPost,
     private val sos: WatchSos,
+    private val ok: WatchOk,
     private val opener: Opener,
     private val clock: WatchClock,
 ) {
@@ -63,16 +65,16 @@ internal class Requests(
     private suspend fun does(path: String, message: JsonObject, token: String?, alert: Envelope?): End? {
         if (path == WatchLink.SOS_START) return startSos(message)
         core.awaitReady()
-        touched(path, message)
+        val touchedAt = message.time("touchedAt")?.also { touched(path, it) }
         return when (path) {
             WatchLink.REFRESH -> yesIf(summary.refresh())
-            WatchLink.OK -> notOff { came(core.sendOk(ANSWER)) }
+            WatchLink.OK -> notOff { touchedAt?.let { came(ok.say(it, ANSWER)) } ?: NO }
             WatchLink.ASK -> notOff { ask(message.text("requestId"), message.text("memberId")) }
-            WatchLink.ANSWER -> signedIn { answer(token, alert, harmless = alert != null || token in harmless()) }
+            WatchLink.ANSWER -> signedIn { answer(token, alert, harmless = alert != null || token in harmless(), touchedAt != null) }
             WatchLink.SIREN_ANSWER -> {
                 // One we do not know rings all the same.
-                if (alert == null) core.ports.alert?.stopSound()
-                signedIn { answer(token, alert, harmless = true) }
+                if (alert == null && touchedAt != null) core.ports.alert?.stopSound()
+                signedIn { answer(token, alert, harmless = true, touchedAt != null) }
             }
             WatchLink.SOS_END -> endSos(message)
             WatchLink.OPEN -> open(message.text("link"))
@@ -82,18 +84,16 @@ internal class Requests(
 
     /**
      * Whoever touches their watch is well enough to do that. But a watch also asks and answers by itself, and somebody who
-     * lies on the floor must not count as active because of that. So the watch has to say that it was a touch.
+     * lies on the floor must not count as active because of that. So the watch has to say that it was a touch, and when.
      */
-    private fun touched(path: String, message: JsonObject) {
+    private fun touched(path: String, touchedAt: Instant) {
         val kind = when (path) {
             WatchLink.ASK, WatchLink.OPEN -> ActivityKind.App
-            WatchLink.ANSWER, WatchLink.SIREN_ANSWER -> ActivityKind.Answer
-            // The core counts "I'm OK" itself.
+            WatchLink.OK, WatchLink.ANSWER, WatchLink.SIREN_ANSWER -> ActivityKind.Answer
             else -> return
         }
-        val at = message.time("touchedAt")?.let(clock::fromWatch) ?: return
         // A time that lies ahead would hide that nothing moves until then.
-        core.reportActivity(kind, minOf(at, core.now()))
+        core.reportActivity(kind, minOf(clock.fromWatch(touchedAt), core.now()))
     }
 
     private suspend fun startSos(message: JsonObject): End {
@@ -136,10 +136,12 @@ internal class Requests(
     }
 
     /** [harmless] is false when the token may be the "I need help" of a question that is gone here. */
-    private suspend fun answer(token: String?, alert: Envelope?, harmless: Boolean): End {
+    private suspend fun answer(token: String?, alert: Envelope?, harmless: Boolean, touched: Boolean): End {
         token ?: return NO
         // A sleeve that brushes the glass is enough for "seen". The phone goes on ringing.
         if (token == alert?.data?.text("seenToken")) return came(core.act(token, wait = ANSWER))
+        // That somebody is well, or has heard it, only a finger can say. For help nobody has to prove that.
+        if (!touched && harmless && !isHelp(token, alert)) return NO
         // The phone stops ringing at once, whatever becomes of the answer. Whoever is on the way still needs the card of an SOS.
         if (alert?.type == "sos.start") core.ports.alert?.stopSound() else alert?.let { core.notifier.cancel(it.tag) }
         if (isHelp(token, alert)) return help(token)

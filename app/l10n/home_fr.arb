@@ -18,5 +18,9 @@
   "homeSwitchOn": "Réactiver",
   "homeAlone": "Il y a de la place sous le parapluie",
   "homeAloneBody": "Dès que quelqu’un rejoint la famille, vous vous voyez ici.",
-  "homeAloneInvite": "Inviter quelqu’un"
+  "homeAloneInvite": "Inviter quelqu’un",
+  "homeKept": "{n, plural, one{Une place attend {names}} other{Des places attendent {names}}}",
+  "homeKeptNameless": "{n, plural, one{L’invitation est prête} other{Les invitations sont prêtes}}",
+  "homeKeptBody": "Dès qu’une invitation est acceptée, vous vous voyez ici.",
+  "homeKeptOpen": "{n, plural, one{Ouvrir l’invitation} other{Ouvrir les invitations}}"
 }

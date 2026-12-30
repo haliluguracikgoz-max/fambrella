@@ -32,7 +32,14 @@ export interface Recorder {
   blind?: boolean;
   /** How long it takes to notice that it moves differently, or not at all. */
   noticeSec?: number;
+  /**
+   * A phone in a car, to the second as `Movement.kt` does it: it measures only every so many seconds, does not believe
+   * at once that the ride is over, and says that it stands when it has been at one spot for 75 s.
+   */
+  measuresSec?: number;
 }
+
+const apart = (a: Spot, b: Spot) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 /** Always the same numbers for the same seed. */
 function dice(seed: number): () => number {
@@ -48,9 +55,22 @@ function dice(seed: number): () => number {
 const EVERY_SEC = 45;
 const EVERY_M = 75;
 const AT_REST_SEC = 15 * 60;
+const STANDS_SEC = 75;
+/** Metres: what may be a tremble while it stands, and how large one spot is. */
+const TREMBLE_M = 20;
+const SPOT_M = 25;
 
 export function record(legs: Leg[], recorder: Recorder): LocPoint[] {
-  const { start, at, seed = 1, accuracy = 12, liveSec, blind = false, noticeSec = 30 } = recorder;
+  const {
+    start,
+    at,
+    seed = 1,
+    accuracy = 12,
+    liveSec,
+    blind = false,
+    noticeSec = 30,
+    measuresSec,
+  } = recorder;
   const next = dice(seed);
   const normal = () => Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next());
   // The error is as large as it was a moment ago: it forgets half of itself in 40 seconds.
@@ -65,6 +85,8 @@ export function record(legs: Leg[], recorder: Recorder): LocPoint[] {
   let last: { sec: number; spot: Spot } | null = null;
   let reportedRest = false;
   let sec = 0;
+  const measured: { sec: number; spot: Spot }[] = [];
+  let saysThatItStands = false;
 
   const report = (motion: Motion, speed: number) => {
     const point = moved(start, here[0] + error.east, here[1] + error.north);
@@ -76,10 +98,25 @@ export function record(legs: Leg[], recorder: Recorder): LocPoint[] {
       heading: null,
       altitude: null,
       motion: blind ? 'unknown' : motion,
-      source: liveSec ? 'live' : motion === 'still' ? 'still' : 'moving',
+      source: liveSec ? 'live' : motion === 'still' && !measuresSec ? 'still' : 'moving',
       mock: false,
     });
     last = { sec, spot: [...here] };
+  };
+
+  const measure = (speed: number) => {
+    measured.push({ sec, spot: [...here] });
+    const left = measured.findLast(({ spot }) => apart(spot, here) > SPOT_M);
+    const since = measured.find((one) => !left || one.sec > left.sec)?.sec ?? sec;
+    const quiet = last ? sec - last.sec : Number.POSITIVE_INFINITY;
+    const travelled = last ? apart(last.spot, here) : Number.POSITIVE_INFINITY;
+    if (sec - since >= STANDS_SEC) {
+      if (!saysThatItStands) report('still', 0);
+      saysThatItStands = true;
+    } else if (travelled >= TREMBLE_M && (quiet >= EVERY_SEC - 5 || (quiet >= 14 && travelled >= EVERY_M))) {
+      report('vehicle', speed);
+      saysThatItStands = false;
+    }
   };
 
   const tick = (motion: Motion, speed: number) => {
@@ -88,8 +125,11 @@ export function record(legs: Leg[], recorder: Recorder): LocPoint[] {
     if (motion !== known && sec - changedAt >= noticeSec) known = motion;
     if (motion === known) changedAt = sec;
     const quiet = last ? sec - last.sec : Number.POSITIVE_INFINITY;
-    const travelled = last ? Math.hypot(here[0] - last.spot[0], here[1] - last.spot[1]) : 0;
-    if (liveSec) {
+    const travelled = last ? apart(last.spot, here) : 0;
+    if (measuresSec) {
+      // Every phone has another moment at which it looks.
+      if ((sec + seed) % measuresSec === 0) measure(speed);
+    } else if (liveSec) {
       if (quiet >= liveSec) report(known, speed);
     } else if (known === 'still') {
       if (!reportedRest || quiet >= AT_REST_SEC) report(known, speed);

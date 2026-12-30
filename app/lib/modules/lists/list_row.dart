@@ -167,7 +167,7 @@ class ListRow extends StatelessWidget {
         amount,
         note,
         if (open == null) spokenTrailing,
-      ].nonNulls.join(', '),
+      ].nonNulls.join(context.format.comma),
       child: FbTap(
         onTap: () => onTick(!isDone),
         child: ExcludeSemantics(
