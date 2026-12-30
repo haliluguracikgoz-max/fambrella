@@ -16,7 +16,6 @@
   "licenceStartsToday": "Dein Jahr beginnt heute.",
   "licenceRenews": "Es verlängert sich jedes Jahr bei Google Play, dort kannst du jederzeit kündigen.",
   "licenceEachOwn": "In der Familie hat jeder sein eigenes.",
-  "licenceMinor": "Ein Elternteil oder Vormund muss dem Kauf zustimmen.",
   "licenceRestore": "Wiederherstellen",
   "licenceTerms": "Bedingungen",
   "licencePrivacy": "Datenschutz",
@@ -35,5 +34,15 @@
   "licenceOff": "Fambrella ist aus",
   "licencePerYear": "{price} im Jahr",
   "licenceBigNote": "Es verlängert sich jedes Jahr bei Google Play, dort kannst du kündigen.",
-  "licenceLeaveFamily": "Familie verlassen"
+  "licenceLeaveFamily": "Familie verlassen",
+  "licencePendingOther": "Anders bezahlen",
+  "licencePendingTrial": "Dein Abo beginnt von selbst, sobald Google Play es bestätigt.",
+  "licencePaidTitle": "Zahlung erhalten",
+  "licencePaidLine": "Fambrella geht gleich von selbst an, oder sobald du online bist.",
+  "licencePaidTrial": "Dein Abo erscheint gleich hier.",
+  "licenceOpened": "Dein Schirm ist offen",
+  "licenceNoPrice": "Der Preis ist gerade nicht abrufbar",
+  "licenceNoStore": "Auf diesem Handy gibt es kein Google Play. Schließ das Abo mit derselben E-Mail auf einem anderen Handy ab, dann gilt es auch hier.",
+  "licenceSilent": "Google Play hat nicht geantwortet. Versuch es gleich noch einmal.",
+  "licenceNothing": "Dieses Google-Konto hat kein Fambrella-Abo."
 }

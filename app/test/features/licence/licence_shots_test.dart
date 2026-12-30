@@ -31,14 +31,6 @@ void main() {
   );
   shotScreen(
     'licence',
-    'trial-minor',
-    Links.licence,
-    me: 'zeynep',
-    looks: const [Look.tr],
-    prepare: store(),
-  );
-  shotScreen(
-    'licence',
     'loading',
     Links.licence,
     looks: const [Look.tr],
@@ -90,6 +82,31 @@ void main() {
   );
   shotScreen(
     'licence',
+    'paid',
+    Links.licence,
+    looks: const [Look.tr],
+    prepare: over(endedJson),
+    act: (tester, app) async {
+      await subscribe(tester, app);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 6));
+    },
+  );
+  shotScreen(
+    'licence',
+    'simple-pending',
+    Links.licence,
+    me: 'nermin',
+    looks: const [Look.tr],
+    prepare: (app) {
+      setLicence(app, endedJson, me: 'nermin');
+      useBigButtons(app);
+      FakeShop(app).bought = Checkout.waits;
+    },
+    act: subscribe,
+  );
+  shotScreen(
+    'licence',
     'other-account',
     Links.licence,
     looks: const [Look.tr, Look.deLarge],
@@ -129,8 +146,9 @@ void main() {
   shotScreen(
     'licence',
     'settings-closed',
-    Links.settings,
+    Links.licence,
     looks: const [Look.tr],
     prepare: over(endedJson),
+    act: (tester, app) => tester.tap(find.byTooltip(app.l10n.settingsTitle)),
   );
 }

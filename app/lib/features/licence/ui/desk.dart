@@ -1,16 +1,10 @@
 import 'dart:async';
 
 import 'package:fambrella/domain/session/legal.dart';
+import 'package:fambrella/features/licence/data/purchase.dart';
 import 'package:fambrella/features/licence/data/shop.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
-
-/// Whether the person is 13 to 17. Then a parent approves what they buy.
-final isMinorProvider = Provider<bool>((ref) {
-  final session = ref.watch(sessionProvider);
-  final memberships = session is SignedIn ? session.memberships : null;
-  return memberships?.any((family) => family.role == Role.child) ?? false;
-});
 
 /// What the page knows about the store at this moment, and what one can do there.
 @immutable
@@ -20,9 +14,11 @@ class Desk {
     required this.onBuy,
     required this.onRestore,
     required this.onRetry,
+    required this.onPayOtherwise,
+    required this.onAskAgain,
     this.isBuying = false,
     this.isRestoring = false,
-    this.news,
+    this.isAskingAgain = false,
   });
 
   /// Without a price nothing can be bought.
@@ -32,11 +28,15 @@ class Desk {
 
   /// Asks for the price again.
   final VoidCallback onRetry;
+
+  /// Leaves a payment that is on its way to itself.
+  final VoidCallback onPayOtherwise;
+
+  /// Asks our server whether it has heard of the payment by now.
+  final VoidCallback onAskAgain;
   final bool isBuying;
   final bool isRestoring;
-
-  /// What the person should know after trying to buy or to restore.
-  final String? news;
+  final bool isAskingAgain;
 
   bool get isBusy => isBuying || isRestoring;
 
@@ -46,15 +46,11 @@ class Desk {
   String? get price => _offer?.price;
   bool get isAsking => offer.isLoading;
 
-  String? newsIn(L10n l10n) =>
-      news ??
-      (isAsking
-          ? null
-          : switch (offer.error) {
-              ShopError(problem: ShopProblem.offline) => l10n.coreOfflineTitle,
-              ShopError(problem: ShopProblem.noStore) => l10n.licenceNoStore,
-              _ => null,
-            });
+  /// A phone that can never buy anything. Another one can do it for this one.
+  bool get hasStore => switch (offer.error) {
+    ShopError(problem: ShopProblem.noStore) => isAsking,
+    _ => true,
+  };
 }
 
 /// Where the small print stands: below the button as long as the page need not scroll
@@ -108,6 +104,19 @@ class _PrintPlaceState extends State<PrintPlace> {
       );
 }
 
+/// Stands in the place of what is sold on a phone without the store.
+class NoStore extends StatelessWidget {
+  const NoStore({this.style, super.key});
+
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    context.l10n.licenceNoStore,
+    style: style ?? context.type.body.tinted(context.colors.inkSoft),
+  );
+}
+
 /// What is sold, what it costs and the one button. The same in every form of the page.
 class DeskCounter extends StatelessWidget {
   const DeskCounter(this.desk, {this.print, super.key});
@@ -122,7 +131,6 @@ class DeskCounter extends StatelessWidget {
     final l10n = context.l10n;
     final t = context.type;
     final soft = t.caption.tinted(context.colors.inkSoft);
-    final news = desk.newsIn(l10n);
     final print = this.print;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,14 +153,6 @@ class DeskCounter extends StatelessWidget {
           ),
         ),
         if (print != null) const ForWhom(),
-        if (news != null)
-          Padding(
-            padding: const EdgeInsets.only(top: FbSpace.x2),
-            child: Semantics(
-              liveRegion: true,
-              child: Text(news, style: t.caption),
-            ),
-          ),
         const SizedBox(height: FbSpace.x4),
         if (desk.price == null && !desk.isAsking)
           FbButton(l10n.coreRetry, onPressed: desk.onRetry)
@@ -166,6 +166,29 @@ class DeskCounter extends StatelessWidget {
       ],
     );
   }
+}
+
+/// What one can do while the payment is on its way. It arrives by itself, so this is
+/// quiet; without it somebody who changes their mind would wait for days.
+class WaitingCounter extends StatelessWidget {
+  const WaitingCounter(this.desk, this.step, {super.key});
+
+  final Desk desk;
+  final PurchaseStep step;
+
+  @override
+  Widget build(BuildContext context) => step == PurchaseStep.waits
+      ? FbButton.quiet(
+          context.l10n.licencePendingOther,
+          expand: true,
+          onPressed: desk.onPayOtherwise,
+        )
+      : FbButton.quiet(
+          context.l10n.coreRetry,
+          expand: true,
+          busy: desk.isAskingAgain,
+          onPressed: desk.onAskAgain,
+        );
 }
 
 /// "ayse@example.com için, bütün cihazlarında"
@@ -185,24 +208,18 @@ class ForWhom extends ConsumerWidget {
 
 /// What people would only find out afterwards, and the three links of every store page.
 class SmallPrint extends ConsumerWidget {
-  const SmallPrint(
-    this.desk, {
-    this.startsToday = false,
-    this.isMinor = false,
-    super.key,
-  }) : _isInPage = false;
+  const SmallPrint(this.desk, {this.startsToday = false, super.key})
+    : _isInPage = false;
 
   SmallPrint._inPage(SmallPrint other)
     : desk = other.desk,
       startsToday = other.startsToday,
-      isMinor = other.isMinor,
       _isInPage = true;
 
   final Desk desk;
 
   /// During the free days: they are not added to the year.
   final bool startsToday;
-  final bool isMinor;
 
   /// Reads like the rest of the page there, from the start of the line.
   final bool _isInPage;
@@ -214,7 +231,7 @@ class SmallPrint extends ConsumerWidget {
     final words = [
       if (startsToday) l10n.licenceStartsToday,
       l10n.licenceRenews,
-      if (isMinor) l10n.licenceMinor else l10n.licenceEachOwn,
+      l10n.licenceEachOwn,
     ].join(' ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -223,12 +240,18 @@ class SmallPrint extends ConsumerWidget {
           padding: _isInPage
               ? FbSpace.page.copyWith(top: FbSpace.x2)
               : const EdgeInsets.only(top: FbSpace.item),
-          child: FbWholeWords(
-            balanced: !_isInPage,
-            child: Text(
-              words,
-              textAlign: _isInPage ? TextAlign.start : TextAlign.center,
-              style: context.type.caption.tinted(context.colors.inkSoft),
+          child: Align(
+            alignment: _isInPage
+                ? AlignmentDirectional.topStart
+                : Alignment.topCenter,
+            heightFactor: 1,
+            child: FbWholeWords(
+              balanced: !_isInPage,
+              child: Text(
+                words,
+                textAlign: _isInPage ? TextAlign.start : TextAlign.center,
+                style: context.type.caption.tinted(context.colors.inkSoft),
+              ),
             ),
           ),
         ),
@@ -287,13 +310,13 @@ class _Link extends StatelessWidget {
     child: FbTap(
       onTap: onTap,
       borderRadius: FbRadius.fieldAll,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: inset),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: FbSize.touch,
-            minWidth: FbSize.touch,
-          ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: FbSize.touch,
+          minWidth: FbSize.touch,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: inset),
           child: Center(
             widthFactor: 1,
             child: isBusy

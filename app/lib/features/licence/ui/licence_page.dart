@@ -22,7 +22,7 @@ class _LicencePageState extends ConsumerState<LicencePage> {
   late final AppLifecycleListener _lifecycle;
   bool _isBuying = false;
   bool _isRestoring = false;
-  String? _news;
+  bool _isAskingAgain = false;
 
   /// The state from which it became a paid one before the eyes of the person.
   LicenceState? _openedFrom;
@@ -32,7 +32,7 @@ class _LicencePageState extends ConsumerState<LicencePage> {
   void initState() {
     super.initState();
     // Whoever comes back from the store may have paid there.
-    _lifecycle = AppLifecycleListener(onShow: _follow);
+    _lifecycle = AppLifecycleListener(onShow: _lookAgain);
     ref.listenManual(licenceProvider, (before, now) {
       if (now?.state == LicenceState.active &&
           before != null &&
@@ -51,6 +51,11 @@ class _LicencePageState extends ConsumerState<LicencePage> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  void _lookAgain() {
+    _follow();
+    if (ref.read(offerProvider).hasError) ref.invalidate(offerProvider);
   }
 
   void _follow() => unawaited(ref.read(purchaseProvider.notifier).follow());
@@ -75,21 +80,23 @@ class _LicencePageState extends ConsumerState<LicencePage> {
     if (mounted) setState(() => _isRestoring = false);
   }
 
+  Future<void> _askAgain() async {
+    setState(() => _isAskingAgain = true);
+    await ref.read(purchaseProvider.notifier).follow();
+    if (mounted) setState(() => _isAskingAgain = false);
+  }
+
   Future<void> _trade(Future<Checkout> Function() trade) async {
-    String? news;
-    var isElsewhere = false;
-    _news = null;
     try {
       final checkout = await trade();
       if (!mounted) return;
-      isElsewhere = checkout == Checkout.elsewhere;
-      if (checkout == Checkout.nothing) news = context.l10n.licenceNothing;
+      if (checkout == Checkout.elsewhere) unawaited(_showElsewhere());
+      if (checkout == Checkout.nothing) {
+        showFbToast(context, context.l10n.licenceNothing);
+      }
     } on ShopError catch (e) {
-      if (!mounted) return;
-      news = e.text(context.l10n);
+      if (mounted) showFbToast(context, e.text(context.l10n));
     }
-    setState(() => _news = news);
-    if (isElsewhere) unawaited(_showElsewhere());
   }
 
   /// One account of the store pays for one e-mail. There are two ways out.
@@ -128,7 +135,6 @@ class _LicencePageState extends ConsumerState<LicencePage> {
   }
 
   Future<void> _retry() async {
-    setState(() => _news = null);
     // It was closed without a word about whose licence it is.
     if (ref.read(licenceProvider)?.id.isEmpty ?? true) {
       await ref.read(licenceProvider.notifier).ask();
@@ -175,12 +181,16 @@ class _LicencePageState extends ConsumerState<LicencePage> {
       onBuy: () => unawaited(_buy()),
       onRestore: () => unawaited(_restore()),
       onRetry: () => unawaited(_retry()),
+      onPayOtherwise: () =>
+          unawaited(ref.read(purchaseProvider.notifier).forget()),
+      onAskAgain: () => unawaited(_askAgain()),
       isBuying: _isBuying,
       isRestoring: _isRestoring,
-      news: _news,
+      isAskingAgain: _isAskingAgain,
     );
-    // While the button turns, the page stays as it is.
-    final shown = _isBuying || _isRestoring ? null : step;
+    // While a button turns, the page stays as it is.
+    final isOnItsWay = step != PurchaseStep.begun && !desk.isBusy;
+    final shown = isOnItsWay ? step : null;
     return switch (licence.state) {
       LicenceState.trial => TrialPage(licence, desk, step: shown),
       _ when ref.watch(simpleModeProvider) => BigClosedPage(

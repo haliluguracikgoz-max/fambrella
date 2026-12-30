@@ -15,6 +15,8 @@ class ClosedPage extends StatelessWidget {
 
   final Licence licence;
   final Desk desk;
+
+  /// Of a payment that is on its way.
   final PurchaseStep? step;
 
   @override
@@ -25,18 +27,25 @@ class ClosedPage extends StatelessWidget {
       PurchaseStep.paid => (l10n.licencePaidTitle, l10n.licencePaidLine),
       _ => (l10n.licenceOffTitle, licence.overIn(l10n, context.format)),
     };
-    final hasDesk = step == null || step == PurchaseStep.begun;
-    if (!hasDesk) return _page(context, title: title, line: line);
-    return Consumer(
-      builder: (context, ref, _) => PrintPlace(
-        print: SmallPrint(desk, isMinor: ref.watch(isMinorProvider)),
-        builder: (context, {inPage, below}) => _page(
-          context,
-          title: title,
-          line: line,
-          more: inPage,
-          bottom: DeskCounter(desk, print: below),
-        ),
+    if (step case final step?) {
+      return _page(
+        context,
+        title: title,
+        line: line,
+        bottom: WaitingCounter(desk, step),
+      );
+    }
+    if (!desk.hasStore) {
+      return _page(context, title: title, line: line, bottom: const NoStore());
+    }
+    return PrintPlace(
+      print: SmallPrint(desk),
+      builder: (context, {inPage, below}) => _page(
+        context,
+        title: title,
+        line: line,
+        more: inPage,
+        bottom: DeskCounter(desk, print: below),
       ),
     );
   }
@@ -123,7 +132,6 @@ class BigClosedPage extends ConsumerWidget {
       _ => null,
     };
     final large = t.heading.copyWith(fontWeight: FontWeight.w500);
-    final news = desk.newsIn(l10n);
     return RolledPage(
       bar: Row(
         children: [
@@ -171,24 +179,16 @@ class BigClosedPage extends ConsumerWidget {
               if (arrived case (final title, final line)) ...[
                 Text(title, style: t.heading),
                 Text(line, style: large),
-              ] else ...[
+                if (step case final step?) WaitingCounter(desk, step),
+              ] else if (!desk.hasStore)
+                NoStore(style: large)
+              else ...[
                 Padding(
                   padding: const EdgeInsets.only(bottom: FbSpace.x2),
-                  child: FbWholeWords(
-                    balanced: true,
-                    child: Text(l10n.licenceNeeded, style: large),
-                  ),
+                  child: _Balanced(l10n.licenceNeeded, large),
                 ),
                 _BuyTile(desk),
-                if (news != null)
-                  Semantics(liveRegion: true, child: Text(news, style: t.body)),
-                FbWholeWords(
-                  balanced: true,
-                  child: Text(
-                    l10n.licenceBigNote,
-                    style: t.body.tinted(c.inkSoft),
-                  ),
-                ),
+                _Balanced(l10n.licenceBigNote, t.body.tinted(c.inkSoft)),
               ],
               const SizedBox(height: FbSpace.item),
             ],
@@ -197,6 +197,21 @@ class BigClosedPage extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Lines of about the same length, from the start of the page.
+class _Balanced extends StatelessWidget {
+  const _Balanced(this.text, this.style);
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.topStart,
+    heightFactor: 1,
+    child: FbWholeWords(balanced: true, child: Text(text, style: style)),
+  );
 }
 
 /// The one button, with the price as its second line.

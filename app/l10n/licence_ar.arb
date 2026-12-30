@@ -16,7 +16,6 @@
   "licenceStartsToday": "تبدأ سنتك اليوم.",
   "licenceRenews": "يتجدّد كل سنة في Google Play، ويمكنك إلغاؤه هناك في أي وقت.",
   "licenceEachOwn": "لكل فرد في العائلة اشتراكه.",
-  "licenceMinor": "يجب أن يوافق أحد والديك أو وليّ أمرك على الشراء.",
   "licenceRestore": "استعادة",
   "licenceTerms": "الشروط",
   "licencePrivacy": "الخصوصية",
@@ -35,5 +34,15 @@
   "licenceOff": "Fambrella متوقّف",
   "licencePerYear": "{price} في السنة",
   "licenceBigNote": "يتجدّد كل سنة في Google Play، ويمكنك إلغاؤه هناك.",
-  "licenceLeaveFamily": "مغادرة العائلة"
+  "licenceLeaveFamily": "مغادرة العائلة",
+  "licencePendingOther": "الدفع بطريقة أخرى",
+  "licencePendingTrial": "يبدأ اشتراكك تلقائيًا بعد تأكيد Google Play.",
+  "licencePaidTitle": "تم استلام الدفعة",
+  "licencePaidLine": "سيعمل Fambrella تلقائيًا بعد لحظات، أو عند توفر الإنترنت.",
+  "licencePaidTrial": "سيظهر اشتراكك هنا بعد لحظات.",
+  "licenceOpened": "مظلّتك مفتوحة",
+  "licenceNoPrice": "السعر غير متاح الآن",
+  "licenceNoStore": "لا يتوفر Google Play على هذا الهاتف. اشترك من هاتف آخر بالبريد نفسه وسيعمل هنا أيضًا.",
+  "licenceSilent": "لم يستجب Google Play. حاول مرة أخرى بعد قليل.",
+  "licenceNothing": "لا يوجد اشتراك Fambrella على حساب Google هذا."
 }

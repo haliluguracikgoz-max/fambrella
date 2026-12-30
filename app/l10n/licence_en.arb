@@ -43,10 +43,6 @@
   },
   "licenceRenews": "It renews every year on Google Play, where you can cancel at any time.",
   "licenceEachOwn": "Everyone in your family has their own.",
-  "licenceMinor": "A parent or guardian has to approve the purchase.",
-  "@licenceMinor": {
-    "description": "Shown to somebody of 13 to 17"
-  },
   "licenceRestore": "Restore",
   "@licenceRestore": {
     "description": "Link: looks for a subscription that was bought before"
@@ -81,11 +77,15 @@
   "@licenceLeaveFamily": {
     "description": "Row in the settings while Fambrella is off"
   },
+  "licencePendingOther": "Pay another way",
+  "@licencePendingOther": {
+    "description": "Button below “Waiting for your payment”, for somebody who does not want to pay in the shop after all"
+  },
   "licencePendingTrial": "Your subscription starts by itself once Google Play confirms it.",
   "@licencePendingTrial": {
     "description": "The same during the free days, while everything still works"
   },
-  "licencePaidTitle": "We’ve got your payment",
+  "licencePaidTitle": "Payment received",
   "@licencePaidTitle": {
     "description": "The store has the money, our server does not know yet"
   },
@@ -102,7 +102,10 @@
   "@licenceNoPrice": {
     "description": "Stands where the price would be"
   },
-  "licenceNoStore": "This phone has no Google Play. You can subscribe on another phone with the same e-mail.",
+  "licenceNoStore": "This phone has no Google Play. Subscribe on another phone with the same e-mail and it works here too.",
+  "@licenceNoStore": {
+    "description": "In the place of price and button, on a phone without Google Play. The subscription belongs to the account, so it counts here too"
+  },
   "licenceSilent": "Google Play didn’t answer. Try again in a moment.",
-  "licenceNothing": "This Google account has no subscription."
+  "licenceNothing": "There is no Fambrella subscription on this Google account."
 }

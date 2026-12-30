@@ -16,7 +16,6 @@
   "licenceStartsToday": "Seu ano começa hoje.",
   "licenceRenews": "Ela se renova todo ano no Google Play, onde você pode cancelar quando quiser.",
   "licenceEachOwn": "Na sua família, cada pessoa tem a sua.",
-  "licenceMinor": "Sua mãe, seu pai ou responsável precisa aprovar a compra.",
   "licenceRestore": "Restaurar",
   "licenceTerms": "Termos",
   "licencePrivacy": "Privacidade",
@@ -35,5 +34,15 @@
   "licenceOff": "O Fambrella está desativado",
   "licencePerYear": "{price} por ano",
   "licenceBigNote": "Ela se renova todo ano no Google Play, onde você pode cancelar.",
-  "licenceLeaveFamily": "Sair da família"
+  "licenceLeaveFamily": "Sair da família",
+  "licencePendingOther": "Pagar de outra forma",
+  "licencePendingTrial": "Sua assinatura começa sozinha assim que o Google Play confirmar.",
+  "licencePaidTitle": "Pagamento recebido",
+  "licencePaidLine": "O Fambrella volta a funcionar sozinho em instantes, ou assim que você tiver internet.",
+  "licencePaidTrial": "Sua assinatura aparece aqui em instantes.",
+  "licenceOpened": "Seu guarda-chuva está aberto",
+  "licenceNoPrice": "O preço não está disponível agora",
+  "licenceNoStore": "Este celular não tem Google Play. Assine em outro celular com o mesmo e-mail e vai funcionar aqui também.",
+  "licenceSilent": "O Google Play não respondeu. Tente de novo em instantes.",
+  "licenceNothing": "Esta conta do Google não tem uma assinatura do Fambrella."
 }

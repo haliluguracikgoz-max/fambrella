@@ -16,7 +16,8 @@ FbUmbrella _mine(BuildContext context, WidgetRef ref, {bool opens = false}) {
       null,
       FbUmbrellaPlace(
         id: user?.id ?? '',
-        name: name,
+        // In very large letters it would push the face out of the cloth.
+        name: isHuge ? '' : name,
         face: (size) => FbAvatar(
           name: name.isEmpty ? user?.email ?? '' : name,
           colorIndex: ref.watch(meProvider)?.colorIndex ?? 0,
@@ -43,6 +44,8 @@ class TrialPage extends ConsumerWidget {
 
   final Licence licence;
   final Desk desk;
+
+  /// Of a payment that is on its way.
   final PurchaseStep? step;
 
   @override
@@ -71,17 +74,15 @@ class TrialPage extends ConsumerWidget {
       ),
       bottom: bottom,
       children: [
+        const SizedBox(height: FbSpace.x4),
         FbStepTitle(title, subtitle: line),
         ?more,
       ],
     );
-    if (step == PurchaseStep.waits || step == PurchaseStep.paid) return page();
+    if (step case final step?) return page(bottom: WaitingCounter(desk, step));
+    if (!desk.hasStore) return page(bottom: const NoStore());
     return PrintPlace(
-      print: SmallPrint(
-        desk,
-        startsToday: true,
-        isMinor: ref.watch(isMinorProvider),
-      ),
+      print: SmallPrint(desk, startsToday: true),
       builder: (context, {inPage, below}) => page(
         more: inPage,
         bottom: DeskCounter(desk, print: below),
@@ -108,6 +109,7 @@ class OpenedPage extends ConsumerWidget {
         onPressed: () => wasClosed ? context.go(Links.home) : fbGoBack(context),
       ),
       children: [
+        const SizedBox(height: FbSpace.x4),
         Semantics(
           liveRegion: true,
           child: FbStepTitle(

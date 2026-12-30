@@ -16,7 +16,6 @@
   "licenceStartsToday": "Votre année commence aujourd’hui.",
   "licenceRenews": "Il se renouvelle chaque année sur Google Play, où vous pouvez l’annuler à tout moment.",
   "licenceEachOwn": "Dans la famille, chacun a le sien.",
-  "licenceMinor": "Un parent ou un tuteur doit valider l’achat.",
   "licenceRestore": "Restaurer",
   "licenceTerms": "Conditions",
   "licencePrivacy": "Confidentialité",
@@ -35,5 +34,15 @@
   "licenceOff": "Fambrella est désactivé",
   "licencePerYear": "{price} par an",
   "licenceBigNote": "Il se renouvelle chaque année sur Google Play, où vous pouvez l’annuler.",
-  "licenceLeaveFamily": "Quitter la famille"
+  "licenceLeaveFamily": "Quitter la famille",
+  "licencePendingOther": "Payer autrement",
+  "licencePendingTrial": "Votre abonnement commencera automatiquement dès que Google Play l’aura confirmé.",
+  "licencePaidTitle": "Paiement reçu",
+  "licencePaidLine": "Fambrella se réactive automatiquement dans un instant, ou dès que vous serez en ligne.",
+  "licencePaidTrial": "Votre abonnement apparaîtra ici dans un instant.",
+  "licenceOpened": "Votre parapluie est ouvert",
+  "licenceNoPrice": "Prix indisponible pour le moment",
+  "licenceNoStore": "Google Play n’est pas disponible sur ce téléphone. Abonnez-vous sur un autre téléphone avec la même adresse e-mail et tout fonctionnera aussi ici.",
+  "licenceSilent": "Google Play n’a pas répondu. Réessayez dans un instant.",
+  "licenceNothing": "Ce compte Google n’a pas d’abonnement Fambrella."
 }

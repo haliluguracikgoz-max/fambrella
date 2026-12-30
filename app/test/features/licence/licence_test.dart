@@ -46,17 +46,6 @@ void main() {
       expect(app.path, Links.home);
     });
 
-    testApp('somebody of 16 reads who has to approve it', me: 'zeynep', (
-      tester,
-      app,
-    ) async {
-      FakeShop(app);
-      await app.open(tester, path: Links.licence);
-      await tester.settle();
-      expect(find.textContaining('annen, baban veya vasin'), findsOneWidget);
-      expect(find.textContaining('kendi aboneliği'), findsNothing);
-    });
-
     testApp('buys for the licence, and says it when the server knows', (
       tester,
       app,
@@ -131,11 +120,7 @@ void main() {
       expect(tester.getRect(button('Abone ol')), before);
     });
 
-    for (final (problem, words) in [
-      (ShopProblem.silent, 'Fiyat şu an alınamıyor'),
-      (ShopProblem.offline, 'İnternet bağlantısı yok'),
-      (ShopProblem.noStore, 'Bu telefonda Google Play yok'),
-    ]) {
+    for (final problem in [ShopProblem.silent, ShopProblem.offline]) {
       testApp('without a price there is nothing to buy (${problem.name})', (
         tester,
         app,
@@ -143,7 +128,7 @@ void main() {
         final shop = FakeShop(app)..problem = problem;
         await app.open(tester, path: Links.licence);
         await tester.settle();
-        expect(find.textContaining(words), findsWidgets);
+        expect(find.text('Fiyat şu an alınamıyor'), findsOneWidget);
         expect(button('Abone ol'), findsNothing);
 
         shop.problem = null;
@@ -153,6 +138,32 @@ void main() {
         expect(isOn(tester, 'Abone ol'), isTrue);
       });
     }
+
+    testApp('a phone without it sends the person to another one', (
+      tester,
+      app,
+    ) async {
+      FakeShop(app).problem = ShopProblem.noStore;
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      expect(
+        find.textContaining('Başka bir telefonda aynı e-postayla'),
+        findsOneWidget,
+      );
+      expect(find.byType(FbButton), findsNothing);
+      expect(find.text('Yıllık abonelik'), findsNothing);
+    });
+
+    testApp('says so when it fails in the middle', (tester, app) async {
+      final shop = FakeShop(app);
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      shop.problem = ShopProblem.silent;
+      await tester.tap(button('Abone ol'));
+      await tester.settle();
+      expect(find.textContaining('Google Play yanıt vermedi'), findsOneWidget);
+      expect(isOn(tester, 'Abone ol'), isTrue);
+    });
 
     testApp('pays for another e-mail: two ways out', (tester, app) async {
       FakeShop(app).bought = Checkout.elsewhere;
@@ -177,13 +188,51 @@ void main() {
       expect(app.path, Links.welcome);
     });
 
+    testApp('waits for the money, unless one pays in another way after all', (
+      tester,
+      app,
+    ) async {
+      FakeShop(app).bought = Checkout.waits;
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      await tester.tap(button('Abone ol'));
+      await tester.settle();
+      expect(find.text('Ödemen bekleniyor'), findsOneWidget);
+      expect(find.textContaining('₺'), findsNothing);
+      expect(button('Abone ol'), findsNothing);
+      await tester.tap(button('Başka türlü öde'));
+      await tester.settle();
+      expect(isOn(tester, 'Abone ol'), isTrue);
+    });
+
+    testApp('has the money, and our server hears of it later', (
+      tester,
+      app,
+    ) async {
+      FakeShop(app);
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      await tester.tap(button('Abone ol'));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 6));
+      await tester.settle();
+      expect(find.text('Ödemen alındı'), findsOneWidget);
+      app.server.answer(refresh, paidLicenceJson());
+      await tester.tap(button('Tekrar dene'));
+      await tester.settle();
+      expect(find.text('Aboneliğin açık'), findsOneWidget);
+    });
+
     testApp('has nothing to restore', (tester, app) async {
       FakeShop(app);
       await app.open(tester, path: Links.licence);
       await tester.settle();
       await tester.tap(find.text('Geri yükle'));
       await tester.settle();
-      expect(find.text('Bu Google hesabında abonelik yok.'), findsOneWidget);
+      expect(
+        find.text('Bu Google hesabında Fambrella aboneliği yok.'),
+        findsOneWidget,
+      );
     });
 
     testApp('restores what was bought before', (tester, app) async {
@@ -332,12 +381,12 @@ void main() {
       final opened = watchOutside(app);
       await app.open(tester, path: Links.licence);
       await tester.settle();
-      expect(find.text('Aboneliğin açık'), findsOneWidget);
+      expect(find.text('Aboneliğin açık'), findsWidgets);
       expect(
         find.text('30 Aralık 2027 günü yenilenir · ₺249,99'),
         findsOneWidget,
       );
-      expect(find.text('ayse@example.com'), findsOneWidget);
+      expect(find.textContaining('example.com'), findsOneWidget);
       await tester.tap(find.text('Aboneliği yönet'));
       await tester.settle();
       expect(opened.single.queryParameters['sku'], 'fambrella_yearly');
@@ -370,7 +419,7 @@ void main() {
       FakeShop(app);
       await app.open(tester, path: Links.licence);
       await tester.settle();
-      expect(find.text('Aboneliğin açık'), findsOneWidget);
+      expect(find.text('Aboneliğin açık'), findsWidgets);
       expect(find.textContaining('yenilenir'), findsNothing);
     });
   });

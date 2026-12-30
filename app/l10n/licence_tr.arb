@@ -16,7 +16,6 @@
   "licenceStartsToday": "Yılın bugün başlar.",
   "licenceRenews": "Google Play’de her yıl yenilenir, orada istediğin zaman iptal edersin.",
   "licenceEachOwn": "Ailendeki herkesin kendi aboneliği olur.",
-  "licenceMinor": "Satın almayı annen, baban veya vasin onaylar.",
   "licenceRestore": "Geri yükle",
   "licenceTerms": "Koşullar",
   "licencePrivacy": "Gizlilik",
@@ -36,13 +35,14 @@
   "licencePerYear": "Yılda {price}",
   "licenceBigNote": "Google Play’de her yıl yenilenir, orada iptal edilir.",
   "licenceLeaveFamily": "Aileden ayrıl",
+  "licencePendingOther": "Başka türlü öde",
   "licencePendingTrial": "Google Play onaylayınca aboneliğin kendiliğinden başlar.",
   "licencePaidTitle": "Ödemen alındı",
-  "licencePaidLine": "Fambrella birazdan kendiliğinden açılır. İnternetin yoksa bağlanınca.",
+  "licencePaidLine": "Fambrella birazdan ya da internet gelince kendiliğinden açılır.",
   "licencePaidTrial": "Aboneliğin birazdan burada görünür.",
   "licenceOpened": "Şemsiyen açık",
   "licenceNoPrice": "Fiyat şu an alınamıyor",
-  "licenceNoStore": "Bu telefonda Google Play yok. Aynı e-postayla başka bir telefonda abone olabilirsin.",
+  "licenceNoStore": "Bu telefonda Google Play yok. Başka bir telefonda aynı e-postayla abone olursan burada da geçerli olur.",
   "licenceSilent": "Google Play yanıt vermedi. Biraz sonra tekrar dene.",
-  "licenceNothing": "Bu Google hesabında abonelik yok."
+  "licenceNothing": "Bu Google hesabında Fambrella aboneliği yok."
 }

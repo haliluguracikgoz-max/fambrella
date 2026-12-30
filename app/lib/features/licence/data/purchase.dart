@@ -46,6 +46,7 @@ class PurchaseController extends Notifier<PurchaseStep?> {
   static const _aWhile = Duration(seconds: 5);
 
   bool _isInStore = false;
+  Timer? _pause;
 
   Shop get _shop => ref.read(shopProvider);
   LicenceController get _licence => ref.read(licenceProvider.notifier);
@@ -53,6 +54,7 @@ class PurchaseController extends Notifier<PurchaseStep?> {
   @override
   PurchaseStep? build() {
     ref
+      ..onDispose(() => _pause?.cancel())
       ..watch(accountKeyProvider)
       ..listen(licenceProvider, (_, now) {
         if (now?.state == LicenceState.active) unawaited(_set(null));
@@ -79,6 +81,9 @@ class PurchaseController extends Notifier<PurchaseStep?> {
   /// Looks for what was bought before with the store account of this phone. Throws a
   /// [ShopError].
   Future<Checkout> restore() async => _keep(await _shop.restore(_id));
+
+  /// The person wants to pay in another way than the one that is still on its way.
+  Future<void> forget() => _set(null);
 
   /// Goes on with what was begun: at every start, with every return to the page and when
   /// the internet is back. Without anything begun nobody is asked.
@@ -119,14 +124,18 @@ class PurchaseController extends Notifier<PurchaseStep?> {
 
   Future<void> _confirm() async {
     for (final pause in _pauses) {
-      if (pause > Duration.zero) await Future<void>.delayed(pause);
-      // The server may have told us meanwhile, or the person has signed out.
-      if (state == null) return;
+      if (pause > Duration.zero) {
+        final isOver = Completer<void>();
+        _pause = Timer(pause, isOver.complete);
+        await isOver.future;
+      }
       try {
         await _licence.refresh();
       } on ApiError {
         // The next one may arrive.
       }
+      // The server knows.
+      if (state == null) return;
     }
   }
 

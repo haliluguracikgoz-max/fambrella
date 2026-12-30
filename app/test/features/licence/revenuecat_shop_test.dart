@@ -143,6 +143,7 @@ void main() {
   test('a store that never answers is not waited for', () {
     fakeAsync((time) {
       plugin.isStuck = true;
+      final shop = RevenueCatShop('goog_example');
       Object? error;
       unawaited(
         shop.offer(_mine).then((_) {}, onError: (Object e) => error = e),
