@@ -18,7 +18,8 @@ class TalkBar extends ConsumerWidget {
     final c = context.colors;
     final l10n = context.l10n;
     final talk = this.talk;
-    final phone = talk?.partner?.phone;
+    final partner = talk?.partner;
+    final phone = partner?.phone;
     final other = talk?.other;
 
     return DecoratedBox(
@@ -57,13 +58,18 @@ class TalkBar extends ConsumerWidget {
                               child: Row(
                                 children: [
                                   // Plain, because the words beside it say how
-                                  // things are.
+                                  // things are. But what is written to somebody
+                                  // whose app is off does not reach them, and
+                                  // that has to catch the eye.
                                   if (other != null) ...[
                                     FbAvatar(
                                       name: other.name,
                                       colorIndex: other.colorIndex,
                                       photoUrl: other.photoUrl,
                                       size: 36,
+                                      state: partner != null && _isOff(partner)
+                                          ? partner.avatarState
+                                          : FbPersonState.ok,
                                     ),
                                     const SizedBox(width: 10),
                                   ],
@@ -117,6 +123,8 @@ class TalkBar extends ConsumerWidget {
     );
   }
 }
+
+bool _isOff(Member person) => person.presence?.isOff ?? false;
 
 /// The name, and below it the one thing that matters now: that there is no internet,
 /// that somebody is writing, or where the other person is.
@@ -172,7 +180,7 @@ class _Words extends ConsumerWidget {
     final partner = talk.partner;
     if (partner == null || talk.conversation.blocked) return null;
     final hidden = ref.watch(locationsProvider).valueOrNull?.value.hidden;
-    if (hidden?[partner.id] != null) return null;
+    if (hidden?[partner.id] != null && !_isOff(partner)) return null;
     return ref.watch(wordsProvider)(partner, context.format).status(l10n);
   }
 }

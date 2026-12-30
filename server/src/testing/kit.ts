@@ -13,7 +13,7 @@ import { identifyDevice, issueAccessToken } from '../core/identity.ts';
 import type { Lang } from '../core/i18n.ts';
 import { describeError, type Logger } from '../core/log.ts';
 import type { KeptMail } from '../core/mail/transport.ts';
-import { localFiles } from '../core/media/files.ts';
+import { localFiles, type FileStore } from '../core/media/files.ts';
 import type { ShareChange } from '../core/sight.ts';
 import type { Device, Role } from '../db/schema/index.ts';
 import { openSession, personBehind } from '../modules/auth/accounts.ts';
@@ -21,7 +21,7 @@ import { createFamily, join as joinFamily } from '../modules/families/membership
 import { modules as allModules } from '../modules/index.ts';
 import { createClient, type Client, type Json } from './client.ts';
 import { createTestClock, type TestClock } from './clock.ts';
-import { createDatabase } from './database.ts';
+import { createDatabase, putBack, takeBackup, type Backup } from './database.ts';
 import { createPhone, type Push, type TestPhone } from './phone.ts';
 import { createScreen, type ScreenMessage, type TestScreen } from './screen.ts';
 
@@ -80,6 +80,11 @@ export interface Kit {
    * back. What a test registered in the old one is gone, unless it came with `modules`.
    */
   restart(): Promise<void>;
+  /** The database as it is now. */
+  backup(): Promise<Backup>;
+  /** The database is lost. A new server runs on this old one, with the files as they are now, and no phone comes back. */
+  putBack(backup: Backup): Promise<void>;
+  files: FileStore;
   /** Somebody who just signed in and is in no family: `kit.user('Ayşe')`. With `email`: one more device of a person. */
   user(name: string, options?: PersonOptions): Promise<TestUser>;
   /**
@@ -119,7 +124,8 @@ export interface KitOptions {
 }
 
 export async function createKit(options: KitOptions = {}): Promise<Kit> {
-  const database = await createDatabase(inject('template'));
+  let database = await createDatabase(inject('template'));
+  const databases = [database];
   const env = { ...readEnv({ APP_ENV: 'test', DATABASE_URL: database.url }), ...options.env };
   const errors: { message: string }[] = [];
   const mails: KeptMail[] = [];
@@ -150,7 +156,7 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
   const isDevelopment = env.APP_ENV === 'development';
   const start = async () => {
     const running = createServer({
-      env,
+      env: { ...env, DATABASE_URL: database.url },
       log,
       clock,
       steady: clock,
@@ -173,6 +179,14 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
     server.screens.tick();
     do await server.ctx.background.idle();
     while ((await server.jobs.runDue()) > 0);
+  };
+
+  const hangUp = () => {
+    for (const { phone, screen } of people) {
+      phone.cut();
+      screen.cut();
+    }
+    killed.push({ server, app });
   };
 
   const user: Kit['user'] = async (name, options = {}) => {
@@ -260,17 +274,22 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
     async restart() {
       const online = people.filter((person) => person.phone.connected);
       const open = people.filter((person) => person.screen.connected);
-      for (const { phone, screen } of people) {
-        phone.cut();
-        screen.cut();
-      }
-      killed.push({ server, app });
+      hangUp();
       ({ server, app } = await start());
       await server.jobs.takeOver();
       for (const { phone } of online) await phone.online();
       for (const { screen } of open) await screen.open();
       await settle();
     },
+    backup: () => takeBackup(database.name),
+    async putBack(backup) {
+      hangUp();
+      database = await createDatabase(inject('template'));
+      databases.push(database);
+      await putBack(backup, database.name);
+      ({ server, app } = await start());
+    },
+    files,
     user,
     async family({ name = 'Yılmaz', members }) {
       const { ctx } = server;
@@ -328,7 +347,7 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       await one.server.ctx.background.idle();
       await one.server.database.close();
     }
-    await database.drop();
+    for (const one of databases) await one.drop();
   });
   return kit;
 }

@@ -1,5 +1,139 @@
 {
   "@@locale": "en",
   "timersTitle": "Safety timer",
-  "timersTimerTitle": "Safety timer"
+  "timersShort": "Timer",
+  "timersSentence": "{n, plural, one{{names} is told unless you say “I’m OK” within {time}} other{{names} are told unless you say “I’m OK” within {time}}}",
+  "@timersSentence": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timersForWhom": "Who is told unless you say “I’m OK” within {time}?",
+  "@timersForWhom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timersOther": "Other",
+  "timersHowLong": "How long?",
+  "timersWhat": "What are you doing?",
+  "timersAppOff": "{n, plural, one{{names} is not here: Fambrella is off on their phone.} other{{names} are not here: Fambrella is off on their phones.}}",
+  "@timersAppOff": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "timersCannotHear": "{name} cannot be told",
+  "@timersCannotHear": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timersTheySee": "{rest, select, some{If they are told they see this, where you are and the way you came. If they cannot be reached your family is told, but does not see where you are.} other{If they are told they see this, where you are and the way you came.}}",
+  "@timersTheySee": {
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "timersStart": "Start",
+  "timersNotStarted": "The timer did not start, no connection",
+  "timersUnsure": "It is not clear whether it started. Trying again never starts a second one.",
+  "timersRunning": "{unit, select, hours{{n, plural, one{hours to say “I’m OK”, then {names} is told} other{hours to say “I’m OK”, then {names} are told}}} minute{{n, plural, one{minute to say “I’m OK”, then {names} is told} other{minute to say “I’m OK”, then {names} are told}}} other{{n, plural, one{minutes to say “I’m OK”, then {names} is told} other{minutes to say “I’m OK”, then {names} are told}}}}",
+  "@timersRunning": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "timersOk": "I’m OK",
+  "timersMore": "15 more minutes",
+  "timersTimeIsUp": "Time is up",
+  "timersUntilTold": "{n, plural, one{until {names} is told} other{until {names} are told}}",
+  "@timersUntilTold": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "timersOkWaits": "“I’m OK” has not gone out yet",
+  "timersStopped": "The timer is off",
+  "timersWeTold": "Time is up, we are telling them",
+  "timersSayOk": "Say “I’m OK” and all of them hear it",
+  "timersNoAnswer": "{name} isn’t answering",
+  "@timersNoAnswer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timersTheyStarted": "Started the timer",
+  "timersLapsed": "12 hours passed, the alert closed",
+  "timersOkWaitsUntil": "{n, plural, one{{names} is told if there is no internet by {time}} other{{names} are told if there is no internet by {time}}}",
+  "@timersOkWaitsUntil": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "timersToldOk": "We told them that you are OK",
+  "timersNobody": "There is nobody to tell yet",
+  "timersNobodyMeans": "Invite somebody to your family, then we can tell them when the time is up",
+  "timersInvite": "Invite",
+  "timersSos": "Start an SOS",
+  "timersCall": "Call",
+  "timersShowOnMap": "Show on the map",
+  "timersIsOk": "{name} is OK",
+  "@timersIsOk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timersQuote": "“{note}”",
+  "@timersQuote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  }
 }

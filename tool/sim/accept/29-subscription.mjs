@@ -61,7 +61,7 @@ export default feature(29, 'The subscription', ({ proves, onPhone }) => {
     await again.app.delete('/me', { confirm: true });
     await world.pass('10 d', { step: '1 d' });
     assert.equal((await licenceOf(await beginner(stage, 'ayse', ayse))).state, 'ended');
-  }, { within: '3 min' });
+  }, { within: '3 min', alone: true });
 
   onPhone('After that a subscription is needed: 4.99 USD a year, in the currency and at the price that the store shows.', 'the store names the price; that one is needed is proven above');
   onPhone('It renews itself until it is cancelled in the store.', 'the store');
