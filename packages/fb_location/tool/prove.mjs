@@ -49,7 +49,9 @@ const sh = (command) => adb(['shell', command]);
 const open = (path) => sh(`am start -W -a android.intent.action.VIEW -d 'fambrella://${path}' ${APP}`);
 const tell = (what, text) => sh(`am broadcast -n ${APP}/.CommandReceiver --es do ${what}${text ? ` --es text '${text}'` : ''}`);
 const pid = () => sh(`pidof ${APP}`);
-const wifi = (on) => sh(`svc wifi ${on ? 'enable' : 'disable'}`);
+const wifi = (on) => sh(on ? 'svc wifi enable; sleep 1; cmd wifi start-scan' : 'svc wifi disable');
+/** Whether the phone is in a Wi-Fi now. After airplane mode it sometimes takes its time. */
+const hasWifi = async () => /Wifi is connected to/.test(await sh('cmd wifi status'));
 const airplane = (on) => sh(`cmd connectivity airplane-mode ${on ? 'enable' : 'disable'}`);
 /** The virtual phone reaches this computer under an address of its own. */
 const signIn = () => open(`harness/configure/10.0.2.2:${PORT}`);
@@ -87,14 +89,18 @@ async function shown(isEverything = false) {
   }).join(' || ');
 }
 
+let uid;
+
 /**
  * What this plugin has written into Android's log since [since], as pairs of time and words. The clock of a virtual
  * phone may be wrong by a minute, so the seconds since it was switched on are counted.
  */
 async function noted(since = 0, pattern = /./) {
+  // The app itself may be on the same phone and writes under the same name.
+  uid ??= (await sh(`pm list packages -U ${APP}`)).match(/uid:(\d+)/)?.[1];
   const asked = Date.now();
   const [uptime, log] = await Promise.all([
-    sh('cat /proc/uptime'), adb(['logcat', '-d', '-v', 'monotonic', '-s', 'fb_location:V', 'AndroidRuntime:E']),
+    sh('cat /proc/uptime'), adb(['logcat', '-d', '-v', 'monotonic', ...(uid ? [`--uid=${uid}`] : []), '-s', 'fb_location:V', 'AndroidRuntime:E']),
   ]);
   const boot = asked - Number(uptime.split(' ')[0]) * 1000;
   return log.split('\n').map((l) => l.match(/^\s*(\d+\.\d+)\s.*?(?:fb_location|AndroidRuntime)\s*: (.*)$/)).filter(Boolean)
@@ -369,6 +375,7 @@ const steps = {
       await airplane(false);
       // The Wi-Fi of the school.
       await wifi(true);
+      say(`in the Wi-Fi of the school after ${await until(hasWifi, 60_000, 2000) ? `${((Date.now() - now) / 1000).toFixed(0)} s` : 'a minute: not yet'}`);
       return now;
     });
     await stay(100);
