@@ -302,20 +302,25 @@ void main() {
   });
 
   group('in the big-button mode the page came by itself', () {
-    void simple(TestApp app) => app.server.answer(
-      'GET $familyPath',
-      familyJson(
-        change: {
-          'ayse': {'simpleMode': true},
-        },
-      ),
-    );
+    void simple(TestApp app) {
+      app.settings
+        ..set('user.simple', 'on')
+        ..set('user.simple.intro', 'done');
+      app.server.answer(
+        'GET $familyPath',
+        familyJson(
+          change: {
+            'ayse': {'simpleMode': true},
+          },
+        ),
+      );
+    }
 
-    /// Opens the page the way the big buttons do.
+    /// The big buttons open it.
     Future<void> comeUp(WidgetTester tester, TestApp app) async {
-      await app.open(tester, leadsTo: Links.simple);
-      app.router.push(Links.checkin(_id)).ignore();
+      await app.open(tester, path: Links.simple);
       await tester.settle();
+      expect(app.path, Links.checkin(_id));
       expect(find.text('Nasılsın?'), findsOneWidget);
     }
 
