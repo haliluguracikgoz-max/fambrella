@@ -191,9 +191,11 @@ describe('without a yes', () => {
     });
     expect(await write(ayse, nermin, FACTS)).toMatchObject({ ...FACTS, waiting: true });
     expect(await cardOf(ayse, nermin)).toMatchObject({ ...FACTS, waiting: true });
-    for (const other of [mehmet, elif, nermin]) {
+    for (const other of [mehmet, elif]) {
       expect(await cardOf(other, nermin)).toEqual({ ...NOTHING, ...AROUND });
     }
+    // She herself learns that something waits for her answer, and not what.
+    expect(await cardOf(nermin)).toEqual({ ...NOTHING, ...AROUND, waiting: true });
     expect(kit.pushes(nermin)).toMatchObject([
       {
         type: 'health.ask',
@@ -237,6 +239,7 @@ describe('without a yes', () => {
     kit.clear();
     await refuse(nermin);
     expect(await cardOf(ayse, nermin)).toEqual({ ...NOTHING, ...AROUND });
+    expect(await cardOf(nermin)).toMatchObject({ waiting: false });
     expect(kit.pushes(ayse)).toMatchObject([
       { title: 'Nermin sağlık bilgilerinin saklanmasını istemiyor', body: 'Girdiklerin silindi.' },
     ]);

@@ -33,7 +33,10 @@ export const HealthCard = z.object({
   notes: z.string().nullable(),
   birthDate: Day.nullable(),
   ...Switches,
-  /** Entered for somebody who has not agreed yet: nobody else sees it. */
+  /**
+   * There is no yes yet. For somebody else: this is what the caller entered, and nobody else sees it. For the person:
+   * others have entered something that waits for the answer.
+   */
   waiting: z.boolean(),
   /** What the plan says today, whether or not it is on the card. */
   medicines: z.array(z.object({ name: z.string(), dose: z.string() })),

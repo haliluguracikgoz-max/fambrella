@@ -12,8 +12,9 @@ import {
   type HealthFacts,
 } from '../../db/schema/index.ts';
 import { medicinesOf } from '../meds/meds.ts';
-import { askConsent, consentNeeded, hasAgreed } from './consent.ts';
+import { askConsent, consents, hasAgreed } from './consent.ts';
 import { eachOnce, type HealthCard, type NewHealthCard } from './shapes.ts';
+import { authorsFor } from './waiting.ts';
 
 /**
  * Two things on one page: what is true about a person's health, which needs their consent, and two switches, which are
@@ -61,15 +62,22 @@ export async function readCard(ctx: Ctx, me: Member, memberId: string): Promise<
   const switches = row ?? SWITCHES;
   const { includeMeds, showOnLockScreen } = switches;
   const agreed = await hasAgreed(ctx, person.userId);
-  const draft = agreed || me.id === person.id ? null : await draftOf(ctx, person, me);
+  const isMine = me.id === person.id;
+  const draft = agreed || isMine ? null : await draftOf(ctx, person, me);
   return {
     ...factsOf(draft ?? row ?? NOTHING),
     includeMeds,
     showOnLockScreen,
-    waiting: draft !== null,
+    waiting: draft !== null || (isMine && !agreed && (await somethingWaits(ctx, person))),
     medicines: agreed ? await medicinesToday(ctx, person) : [],
     contacts: maySeeContacts(ctx, me, person) ? await contactsOf(ctx, person) : null,
   };
+}
+
+/** Others entered something, and the person has not said yes or no to it. */
+async function somethingWaits(ctx: Ctx, person: Member): Promise<boolean> {
+  const { ofMeds, ofCard } = await authorsFor(ctx, person);
+  return ofMeds.length + ofCard.length > 0;
 }
 
 const medicinesToday = (ctx: Ctx, person: Member) =>
@@ -90,8 +98,8 @@ export async function writeCard(
   ctx.access.require(me, 'health.edit', person);
   const isMine = me.id === person.id;
   const facts = factsOf(card);
+  if (isMine && !isEmpty(facts)) await consents(ctx).require(person.userId, 'health');
   const agreed = await hasAgreed(ctx, person.userId);
-  if (!agreed && isMine && !isEmpty(facts)) throw consentNeeded();
 
   await ctx.db.transaction(async (tx) => {
     const now = ctx.clock.now();

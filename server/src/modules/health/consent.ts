@@ -4,37 +4,48 @@ import { AppError } from '../../core/errors.ts';
 
 /** Health data is stored only after the person said yes to exactly that. */
 
-/* Stands in for `ctx.consents` until core has it. */
-const store = new WeakMap<Ctx, Map<string, string>>();
-const given = (ctx: Ctx) => {
-  const found = store.get(ctx) ?? new Map<string, string>();
-  store.set(ctx, found);
-  return found;
-};
+/* Stands in for `ctx.consents` until core has it, with the same names. */
+type Kind = 'health';
 type Listener = (userId: string, given: boolean) => Promise<void>;
-const listeners = new WeakMap<Ctx, Listener[]>();
-
-export async function setConsent(ctx: Ctx, userId: string, version: string, yes: boolean): Promise<void> {
-  const before = given(ctx).has(userId);
-  if (yes) given(ctx).set(userId, version);
-  else given(ctx).delete(userId);
-  if (before !== yes || !yes) for (const listener of listeners.get(ctx) ?? []) await listener(userId, yes);
+interface Consents {
+  has(userIds: string[], kind: Kind): Promise<Set<string>>;
+  /** 409 with `details.consent`. The app asks first and never comes here; this is for everything else. */
+  require(userId: string, kind: Kind): Promise<void>;
+  set(userId: string, kind: Kind, answer: { version: string; given: boolean }): Promise<void>;
+  /** In the same transaction. A no counts also when there never was a yes: others may have entered something. */
+  onChange(kind: Kind, listener: Listener): void;
 }
 
-export const onConsent = (ctx: Ctx, listener: Listener) =>
-  listeners.set(ctx, [...(listeners.get(ctx) ?? []), listener]);
-
-export const hasAgreed = async (ctx: Ctx, userId: string) => given(ctx).has(userId);
-
-/** The members among these who agreed, by member id. */
-export async function agreedAmong(ctx: Ctx, people: Member[]): Promise<Set<string>> {
-  const agreed = new Set<string>();
-  for (const person of people) if (await hasAgreed(ctx, person.userId)) agreed.add(person.id);
-  return agreed;
+function createConsents(ctx: Ctx): Consents {
+  const given = new Set<string>();
+  const listeners: Listener[] = [];
+  return {
+    has: async (userIds) => new Set(userIds.filter((id) => given.has(id))),
+    require: async (userId, kind) => {
+      if (!given.has(userId)) throw new AppError('conflict', { details: { consent: kind } });
+    },
+    set: async (userId, _kind, { given: yes }) => {
+      if (yes && given.has(userId)) return;
+      if (yes) given.add(userId);
+      else given.delete(userId);
+      await ctx.db.transaction(async () => {
+        for (const listener of listeners) await listener(userId, yes);
+      });
+    },
+    onChange: (_kind, listener) => void listeners.push(listener),
+  };
 }
 
-/** The app asks first and never comes here; this is for everything else. */
-export const consentNeeded = () => new AppError('conflict', { details: { consent: 'health' } });
+const all = new WeakMap<Ctx, Consents>();
+export function consents(ctx: Ctx): Consents {
+  const found = all.get(ctx) ?? createConsents(ctx);
+  all.set(ctx, found);
+  return found;
+}
+/* End of the stand-in. */
+
+export const hasAgreed = async (ctx: Ctx, userId: string) =>
+  (await consents(ctx).has([userId], 'health')).has(userId);
 
 /** Somebody else entered something: the person's own phone asks, at most once a day. */
 export async function askConsent(ctx: Ctx, person: Member, by: Member): Promise<void> {
