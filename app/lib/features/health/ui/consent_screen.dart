@@ -109,7 +109,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
       final session = ref.read(sessionProvider.notifier);
       showFbToast(
         context,
-        context.l10n.healthLater,
+        context.l10n.healthAsked,
         actionLabel: context.l10n.coreDelete,
         onAction: () => unawaited(_refuse(navigator, session, by: by.name)),
       );
@@ -166,8 +166,12 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     final l10n = context.l10n;
     ref.listen(_agrees, (_, agrees) {
       if (agrees == (_given != null)) return;
-      if (!agrees) showFbToast(context, l10n.healthBackDone);
-      _close(agreed: agrees);
+      // The pages below read what is changing at this very moment.
+      scheduleMicrotask(() {
+        if (!context.mounted) return;
+        if (!agrees) showFbToast(context, l10n.healthBackDone);
+        _close(agreed: agrees);
+      });
     });
 
     final given = _given;

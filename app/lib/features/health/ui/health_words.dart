@@ -7,7 +7,9 @@ extension HealthWords on FbFormat {
     final letters = type.substring(0, type.length - 1);
     final sign = type.endsWith('+') ? '+' : '\u2212';
     final hasZero = language == FbLanguage.tr || language == FbLanguage.de;
-    return isolate('${letters == '0' && !hasZero ? 'O' : letters} Rh$sign');
+    return isolate(
+      '${letters == '0' && !hasZero ? 'O' : letters}\u00A0Rh$sign',
+    );
   }
 
   /// "Penicillin, bee stings". Each keeps its own direction.

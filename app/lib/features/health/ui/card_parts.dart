@@ -79,6 +79,7 @@ class CardHead extends StatelessWidget {
     return Padding(
       padding: FbSpace.page.copyWith(bottom: 12),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           MemberAvatar(person, showState: false),
           const SizedBox(width: 12),
@@ -90,25 +91,31 @@ class CardHead extends StatelessWidget {
               children: [
                 FbTap(
                   onTap: born == null ? null : onBirth,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      FbWholeWords(
-                        child: Text(
-                          format.isolate(person.name),
-                          style: t.heading,
-                        ),
-                      ),
-                      if (born != null)
-                        Text(
-                          context.l10n.healthYears(
-                            n: ageOn(format.now, born: born),
-                          ),
-                          style: t.caption.tabular.tinted(
-                            context.colors.inkSoft,
+                  child: ConstrainedBox(
+                    // One line stands beside the middle of the face.
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FbWholeWords(
+                          child: Text(
+                            format.isolate(person.name),
+                            style: t.heading,
                           ),
                         ),
-                    ],
+                        if (born != null)
+                          Text(
+                            context.l10n.healthYears(
+                              n: ageOn(format.now, born: born),
+                            ),
+                            style: t.caption.tabular.tinted(
+                              context.colors.inkSoft,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
                 if (blood != null)
@@ -199,7 +206,7 @@ class CardSkeleton extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Padding(
-          padding: EdgeInsets.fromLTRB(20, 14, 20, 26),
+          padding: EdgeInsets.fromLTRB(20, 14, 20, 32),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

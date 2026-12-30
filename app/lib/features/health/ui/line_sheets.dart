@@ -25,7 +25,9 @@ class _BloodSheetState extends State<BloodSheet> {
   /// Nobody has chosen anything while the group is empty and stays it.
   late bool _isChosen = _type != null;
 
-  Widget _choice(String? type) => FbChoiceRow(
+  Widget _choice(String? type, {EdgeInsetsGeometry padding = FbSpace.page}) =>
+      FbChoiceRow(
+        padding: padding,
     title: type == null
         ? context.l10n.healthBloodUnknown
         : context.format.bloodGroup(type),
@@ -48,8 +50,11 @@ class _BloodSheetState extends State<BloodSheet> {
         for (final letters in const ['A', 'B', 'AB', '0'])
           Row(
             children: [
-              for (final sign in const ['+', '-'])
-                Expanded(child: _choice('$letters$sign')),
+              for (final (sign, padding) in const [
+                ('+', EdgeInsetsDirectional.only(start: FbSpace.margin)),
+                ('-', EdgeInsetsDirectional.only(end: FbSpace.margin)),
+              ])
+                Expanded(child: _choice('$letters$sign', padding: padding)),
             ],
           ),
         _choice(null),
