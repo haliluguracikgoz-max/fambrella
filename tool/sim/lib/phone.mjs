@@ -630,16 +630,20 @@ export class Phone {
 
   /**
    * Twenty seconds after the start: everybody if nobody was reached, otherwise those who were not, unless it is silent.
+   * When only the first good news has arrived, also those of the family of whom nobody has spoken.
    * Three minutes after the start: everybody if nobody has reacted, because a phone that rings unheard is no help.
    */
   #sendDueSms() {
     const sos = this.emergency;
     if (!sos) return;
-    const { reached = [], unreached = [], seen = [], coming = [] } = sos.reach ?? {};
+    const { reached = [], unreached = [], seen = [], coming = [], complete = true } = sos.reach ?? {};
+    const knowing = [...reached, ...seen, ...coming];
     const goneBy = this.now() - Date.parse(sos.at);
     if (goneBy >= ms(this.smsAfter.noReaction) && !seen.length && !coming.length) this.#textSos(sos);
     if (goneBy < ms(this.smsAfter.notRinging)) return;
-    if (!reached.length) this.#textSos(sos);
-    else if (sos.kind !== 'silent') this.#textSos(sos, (number) => unreached.some(({ phone }) => phone === number));
+    if (!knowing.length) return void this.#textSos(sos);
+    if (sos.kind === 'silent') return;
+    const unspoken = complete ? [] : this.config.summary.members.filter(({ memberId }) => !knowing.includes(memberId));
+    this.#textSos(sos, (number) => [...unreached, ...unspoken].some(({ phone }) => phone === number));
   }
 }

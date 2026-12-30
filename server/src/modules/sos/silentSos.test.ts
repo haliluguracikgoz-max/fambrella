@@ -100,15 +100,18 @@ describe('Ayşe is meant to hear of it', () => {
   test('the phone of Zeynep hears who knows, and nothing that shows or sounds', async () => {
     const { ayse, zeynep } = await family();
     const { id } = await silently(zeynep);
-    await kit.clock.advance('10s');
-    expect(reach(zeynep)).toEqual({
+    const early = {
       sosId: id,
       reached: [ayse.id],
       seen: [],
       coming: [],
       comingAt: {},
+      complete: false,
       unreached: [],
-    });
+    };
+    expect(reach(zeynep)).toEqual(early);
+    await kit.clock.advance('10s');
+    expect(reach(zeynep)).toEqual({ ...early, complete: true });
     await ayse.post(`/sos/${id}/respond`, { state: 'coming' });
     expect(reach(zeynep)).toMatchObject({ coming: [ayse.id] });
 

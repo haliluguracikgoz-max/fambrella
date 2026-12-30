@@ -345,8 +345,8 @@ describe('an SMS', () => {
     phone.smsAfter = { notRinging: 400, noReaction: 900 };
     return phone.sos(options);
   };
-  const reach = (reached, unreached, seen = reached) =>
-    send('sos.reach', { sosId: phone.emergency.id, 'data.reached': reached, 'data.unreached': unreached, 'data.seen': seen, 'data.coming': [] });
+  const reach = (reached, unreached, seen = reached, complete = true) =>
+    send('sos.reach', { sosId: phone.emergency.id, 'data.reached': reached, 'data.unreached': unreached, 'data.seen': seen, 'data.coming': [], 'data.complete': complete });
   const NERMIN = { memberId: 'm-nermin', name: 'Nermin', phone: '+90 555 000 00 02' };
 
   it('goes to everybody when nobody was reached in time', async () => {
@@ -358,6 +358,13 @@ describe('an SMS', () => {
   it('goes only to those who were not reached when somebody was', async () => {
     await start();
     await reach(['m-mehmet'], [NERMIN]);
+    await sleep(600);
+    assert.deepEqual(phone.sms.map(({ to }) => to), [NERMIN.phone]);
+  });
+
+  it('goes to whoever nobody has spoken of when only the first good news arrived', async () => {
+    await start();
+    await reach(['m-mehmet'], [], [], false);
     await sleep(600);
     assert.deepEqual(phone.sms.map(({ to }) => to), [NERMIN.phone]);
   });

@@ -5,7 +5,7 @@ import { createKit, type TestMember } from '../../testing/kit.ts';
 import { fix, HOME, north, SCHOOL, stories } from './testing.ts';
 
 const kit = await createKit();
-const { addPlaces, alarms, end, from, help, joins, listed, reach, received, remove } = stories(kit);
+const { addPlaces, alarms, end, from, help, joins, listed, reach, received, remove, reports } = stories(kit);
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' } as const;
 
 /** How the phone in danger learns of somebody nobody could reach. */
@@ -191,16 +191,24 @@ describe('who has heard it', () => {
     await nermin.phone.offline();
     const { id } = await help(zeynep);
 
-    // Too early for bad news.
-    await kit.clock.advance('9s');
-    expect(reach(zeynep)).toBeUndefined();
-    await kit.clock.advance('1s');
-    expect(reach(zeynep)).toEqual({
+    // Good news at once. For bad news it is too early: a phone may still begin to ring.
+    const early = {
       sosId: id,
       reached: [ayse.id],
       seen: [],
       coming: [],
       comingAt: {},
+      complete: false,
+      unreached: [],
+    };
+    expect(reach(zeynep)).toEqual(early);
+    await kit.clock.advance('9s');
+    expect(reports(zeynep)).toEqual([early]);
+    // It comes although nothing has changed, because the text messages hang on it.
+    await kit.clock.advance('1s');
+    expect(reach(zeynep)).toEqual({
+      ...early,
+      complete: true,
       unreached: [person(mehmet, '+90 555 000 00 02'), person(nermin, '+90 555 000 00 04')],
     });
     const { responses } = await ayse.user.get(`/me/sos/${id}`);
@@ -211,6 +219,43 @@ describe('who has heard it', () => {
     expect(reach(zeynep)).toMatchObject({ reached: [ayse.id, nermin.id] });
     await mehmet.post(`/sos/${id}/respond`, { state: 'seen' });
     expect(reach(zeynep)).toMatchObject({ reached: [ayse.id, nermin.id], seen: [mehmet.id], unreached: [] });
+  });
+
+  test('while the phones begin to ring one after the other, no report is behind the one before', async () => {
+    const { ayse, mehmet, zeynep, nermin } = await kit.family({ members: FAMILY });
+    const others = [ayse, mehmet, nermin];
+    mute(...others);
+    await help(zeynep);
+    // Nobody has been reached, and nobody is accused of it yet.
+    expect(reports(zeynep)).toEqual([]);
+
+    await kit.clock.advance('1s');
+    await Promise.all(
+      others.map(async (one) => {
+        const [alarm] = alarms(one);
+        if (alarm) await one.phone.confirm(alarm, 'ringing');
+      }),
+    );
+    const told = reports(zeynep).map(({ reached, complete }) => [reached.length, complete]);
+    expect(told).toEqual([
+      [1, false],
+      [2, false],
+      [3, false],
+    ]);
+    await kit.clock.advance('9s');
+    expect(reach(zeynep)).toMatchObject({ complete: true, unreached: [] });
+    expect(reach(zeynep).reached).toHaveLength(3);
+  });
+
+  test('nobody reached: she hears nothing for ten seconds, and then of everybody', async () => {
+    const { ayse, mehmet, zeynep, nermin } = await kit.family({ members: FAMILY });
+    mute(ayse, mehmet, nermin);
+    await help(zeynep);
+    await kit.clock.advance('9s');
+    expect(reports(zeynep)).toEqual([]);
+    await kit.clock.advance('1s');
+    expect(reports(zeynep)).toMatchObject([{ reached: [], complete: true }]);
+    expect(reach(zeynep).unreached).toHaveLength(3);
   });
 
   test('the old phone in the kitchen rings, the one in the pocket does not', async () => {
@@ -358,10 +403,10 @@ describe('the call comes in a way nobody planned', () => {
         data: { startedAt: at() },
       },
     ]);
-    // Late or not: she hears who knows ten seconds after everybody was told, and nobody is told again before a minute.
-    expect(reach(zeynep)).toBeUndefined();
+    // Late or not: ten seconds after everybody was told she hears of everybody, and nobody is told again before a minute.
+    expect(reach(zeynep)).toMatchObject({ sosId: id, complete: false });
     await kit.clock.advance('10s');
-    expect(reach(zeynep)).toMatchObject({ sosId: id, unreached: [] });
+    expect(reach(zeynep)).toMatchObject({ sosId: id, complete: true, unreached: [] });
     expect(alarms(ayse)).toHaveLength(1);
   });
 
