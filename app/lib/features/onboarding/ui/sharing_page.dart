@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fambrella/features/onboarding/data/steps.dart';
 import 'package:fambrella/features/onboarding/ui/step_parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +19,23 @@ class _SharingPageState extends ConsumerState<SharingPage> {
   final _chosen = <String, ShareMode>{};
   bool _busy = false;
   String? _problem;
+
+  @override
+  void initState() {
+    super.initState();
+    // Answered already, on the phone before this one.
+    ref.listenManual(openSharingProvider, fireImmediately: true, (_, isOpen) {
+      if (isOpen.valueOrNull != false || _busy) return;
+      Future(() {
+        if (mounted) _goOn();
+      });
+    });
+  }
+
+  void _goOn() {
+    ref.read(answeredProvider.notifier).add(StartStep.sharing);
+    goOn(context);
+  }
 
   /// What the server knows already, by member id: some of it may have arrived before the
   /// internet went away.
@@ -97,7 +115,7 @@ class _SharingPageState extends ConsumerState<SharingPage> {
           }
         },
       );
-      if (mounted) goOn(context);
+      if (mounted) _goOn();
     } on ApiError catch (e) {
       if (mounted) {
         setState(() {
@@ -118,6 +136,11 @@ class _SharingPageState extends ConsumerState<SharingPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final family = ref.watch(familyNowProvider);
+    final isOpen = ref.watch(openSharingProvider);
+    final isKnown = isOpen.hasValue || isOpen.hasError;
+    if (!_busy && !(isKnown && (isOpen.valueOrNull ?? true))) {
+      return const FbPage(hasBack: false, body: Center(child: FbSpinner()));
+    }
     ref.watch(sharesProvider);
     final given = _given;
     final others = family?.others ?? const <Member>[];
@@ -153,6 +176,15 @@ class _SharingPageState extends ConsumerState<SharingPage> {
                   busy: _busy,
                   onPressed: () => _save(family),
                 ),
+                // Nobody has to wait here for the internet: the map asks again.
+                if (_problem != null) ...[
+                  const SizedBox(height: FbSpace.x2),
+                  FbButton.quiet(
+                    l10n.coreNotNow,
+                    expand: true,
+                    onPressed: _busy ? null : _goOn,
+                  ),
+                ],
               ],
             ),
       body: Column(

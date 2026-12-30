@@ -165,14 +165,40 @@ void main() {
       expect(app.server.called('PUT $familyPath/shares/mehmet'), isEmpty);
     });
 
-    testApp('without internet: the question waits, the way goes on', (
+    testApp('and answered on another phone: nobody is asked twice', (
       tester,
       app,
     ) async {
-      Newcomer(app, name: 'Nermin').join();
+      final server = Newcomer(app, name: 'Nermin')..join();
+      server.shares.addAll({
+        'ayse': 'off',
+        'mehmet': 'precise',
+        'zeynep': 'precise',
+      });
       app.phone.core.lacks([Guard.location]);
-      app.setOnline(false);
       await app.open(tester, path: Links.start, leadsTo: '/start/location');
+      expect(app.server.called('PUT $familyPath/shares/ayse'), isEmpty);
+    });
+
+    testApp('while the internet is away: the question comes later', (
+      tester,
+      app,
+    ) async {
+      final server = Newcomer(app, name: 'Nermin')..join();
+      app.phone.core.lacks([Guard.location]);
+      await app.open(tester, path: Links.start, leadsTo: Links.startSharing);
+      expect(find.text(app.l10n.coreNotNow), findsNothing);
+      app.setOnline(false);
+      await app.press(tester, '3 kişiyle paylaş');
+      expect(server.shares, isEmpty);
+      await app.press(tester, app.l10n.coreNotNow);
+      expect(app.path, '/start/location');
+
+      app.setOnline(true);
+      app.read(setupDoneProvider.notifier).finish();
+      await tester.pumpAndSettle();
+      expect(app.path, Links.home);
+      expect(find.text(app.l10n.onboardingShareOpen), findsOne);
     });
 
     testApp('between two permissions: nobody is asked twice', (
@@ -303,8 +329,8 @@ void main() {
       },
     );
     question(
-      'does not come back for a caregiver',
-      isOpen: false,
+      'is there for somebody who is paid to care, too',
+      isOpen: true,
       me: 'elif',
       mine: {'nermin': ('off', chosen: false)},
     );

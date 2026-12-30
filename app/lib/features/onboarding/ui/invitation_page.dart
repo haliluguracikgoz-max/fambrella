@@ -49,6 +49,10 @@ class _InvitationPageState extends ConsumerState<InvitationPage> {
       _moment = Timer(_welcome, welcomed.complete);
       setState(() => _joined = family);
       await ref.read(sessionProvider.notifier).reload();
+      if (!mounted) return;
+      ref.read(activeFamilyProvider.notifier).choose(family.id);
+      // So that the next page is there at once.
+      ref.listenManual(openSharingProvider, (_, _) {});
       await welcomed.future;
       _enter();
     } on ApiError catch (e) {

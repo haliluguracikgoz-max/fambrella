@@ -40,22 +40,10 @@ final onboardingModule = FeatureModule(
       redirect: (context, _) async {
         final container = ProviderScope.containerOf(context);
         var guards = const <Guard, GuardState>{};
-        var isSharingOpen = false;
-        // Without internet the question comes later, on the map.
-        final sharing = container.listen(openSharingProvider.future, (_, _) {});
-        await Future.wait([
-          quietly(
-            () async =>
-                guards = await container.read(protectionProvider.future),
-          ),
-          quietly(
-            () async => isSharingOpen = await sharing.read().timeout(
-              const Duration(seconds: 3),
-            ),
-          ),
-        ]);
-        sharing.close();
-        return nextStep(container.read, guards, isSharingOpen: isSharingOpen);
+        await quietly(
+          () async => guards = await container.read(protectionProvider.future),
+        );
+        return nextStep(container.read, guards);
       },
     ),
     GoRoute(

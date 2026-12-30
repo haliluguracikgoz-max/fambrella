@@ -64,14 +64,13 @@ class AnsweredSteps extends Notifier<Set<StartStep>> {
 /// is answered, on another phone too.
 ///
 /// Whoever was here before is not asked when somebody new comes: they show as much as they
-/// show the others. Neither is a caregiver, who shares with nobody to begin with.
+/// show the others, and nothing to somebody who is paid to care.
 final openSharingProvider = FutureProvider.autoDispose<bool>((ref) async {
   if (ref.watch(activeFamilyProvider) == null) return false;
   final (family, shares) = await (
     ref.watch(familyProvider.future),
     ref.watch(sharesProvider.future),
   ).wait;
-  if (family.value.me.role == Role.caregiver) return false;
   bool isPaid(String id) => family.value.member(id)?.role == Role.caregiver;
   final mine = [
     for (final share in shares.value)
@@ -90,19 +89,31 @@ final openSharingProvider = FutureProvider.autoDispose<bool>((ref) async {
 /// Where the first minutes go on. `/start` always leads there.
 String nextStep(
   T Function<T>(ProviderListenable<T>) read,
-  Map<Guard, GuardState> guards, {
-  required bool isSharingOpen,
-}) {
+  Map<Guard, GuardState> guards,
+) {
   final answered = read(answeredProvider);
   final name = read(userProvider)?.displayName ?? '';
   if (name.isEmpty) return StartStep.name.path;
-  if (isSharingOpen) return StartStep.sharing.path;
+  if (_hasJoined(read) && !answered.contains(StartStep.sharing)) {
+    return StartStep.sharing.path;
+  }
   if (read(keptInviteProvider) case final code?) return Links.invite(code);
   if (read(stageProvider) == AppStage.noFamily) return StartStep.family.path;
   for (final step in const [StartStep.location, ...StartStep.counted]) {
     if (!answered.contains(step) && _isOpen(step, guards)) return step.path;
   }
   return StartStep.protected.path;
+}
+
+/// Came into the family on screen by an invitation. Whether they have answered on another
+/// phone is for the page of that question to find out, `/start` does not wait for it.
+bool _hasJoined(T Function<T>(ProviderListenable<T>) read) {
+  final session = read(sessionProvider);
+  final id = read(activeFamilyProvider);
+  return session is SignedIn &&
+      (session.memberships ?? const <Membership>[]).any(
+        (family) => family.familyId == id && family.role != Role.owner,
+      );
 }
 
 /// Whether there is anything left to ask. What the phone does not tell counts as open.
