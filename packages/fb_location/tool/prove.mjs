@@ -685,8 +685,8 @@ const steps = {
   },
 
   /** Somebody signs out in the middle of their own SOS, maybe because they are forced to. */
-  async signout() {
-    for (const kind of ['sos', 'silent']) {
+  async signout(kinds = ['sos', 'silent']) {
+    for (const kind of kinds) {
       let since = Date.now();
       await tell('sos', kind);
       result(`${kind}: the first position after`, await position(since, () => true, 40_000).then((p) => p && (p.came - since) / 1000), 15, ' s');
@@ -716,6 +716,9 @@ const steps = {
       result('signed in again: a position after', await position(since, () => true, 90_000).then((p) => p && (p.came - since) / 1000), 90, ' s');
     }
   },
+
+  /** Half of it, for a short turn. */
+  signoutsilent: () => steps.signout(['silent']),
 
   /** A drive that ends against a wall, as far as the virtual accelerometer can play that. */
   async crash() {
