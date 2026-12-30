@@ -356,7 +356,7 @@ Maps here have no canopy: the fade under the clock and the floating buttons are 
 | phone silent (marker pale) | Zeynep | Ulaşılamıyor, 12 dakikadır · evden 900 m / Unreachable, for 12 min · 900 m from home |
 | arrived | Zeynep evde / Zeynep is at home | Yolculuk bitti, 18:27 / Trip over, 18:27 |
 | ended by her | Zeynep yolculuğu bitirdi / Zeynep ended the trip | 18:20, evden 900 m / 18:20, 900 m from home |
-| closed after 3 h | Zeynep | Yolculuk 21:25 olunca kapandı, varış görülmedi / The trip closed at 21:25, no arrival seen |
+| closed after 3 h | Zeynep | Yolculuk kapandı, varış görülmedi: 21:25 / Trip closed, no arrival seen: 21:25 |
 
 ### `places/trip-banner`: a trip of somebody else at home
 - Below the canopy at 12 from the edges, 56 high, radius 20, `card` with the soft shadow, face 36, `label`, arrow. One line, the same words as the title of the trip.
