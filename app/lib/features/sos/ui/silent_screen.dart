@@ -31,14 +31,19 @@ class SilentScreen extends ConsumerWidget {
     final t = context.type;
     final l10n = context.l10n;
     final reachesNobody = ref.watch(silentReachesNobodyProvider);
-    Widget words(String text, {double top = 12, bool isQuiet = false}) =>
-        Padding(
-          padding: EdgeInsets.fromLTRB(20, top, 20, 0),
-          child: Text(
-            text,
-            style: isQuiet ? t.caption.tinted(c.inkSoft) : t.body,
-          ),
-        );
+    Widget words(
+      String text, {
+      double top = 12,
+      bool isQuiet = false,
+      String? spoken,
+    }) => Padding(
+      padding: EdgeInsets.fromLTRB(20, top, 20, 0),
+      child: Text(
+        text,
+        semanticsLabel: spoken,
+        style: isQuiet ? t.caption.tinted(c.inkSoft) : t.body,
+      ),
+    );
 
     return FbPage(
       title: l10n.sosSilent,
@@ -75,7 +80,11 @@ class SilentScreen extends ConsumerWidget {
               _Ticks(1, l10n.sosSilentSent),
               _Ticks(2, l10n.sosSilentSeen),
               _Ticks(3, l10n.sosSilentComing),
-              words(l10n.sosSilentToEnd, top: 6),
+              words(
+                l10n.sosSilentToEnd,
+                top: 6,
+                spoken: l10n.sosSilentToEndSpoken(action: l10n.listsRename),
+              ),
               words(l10n.sosSilentOutside, isQuiet: true),
               const SizedBox(height: FbSpace.group),
               const Spacer(),

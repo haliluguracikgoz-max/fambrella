@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fambrella/features/sos/data/own_sos.dart';
 import 'package:fambrella/features/sos/data/received_words.dart';
 import 'package:fambrella/features/sos/data/sos_providers.dart';
+import 'package:fambrella/features/sos/ui/call_screen.dart';
 import 'package:fambrella/features/sos/ui/crash_drill_page.dart';
 import 'package:fambrella/features/sos/ui/emergency_screen.dart';
 import 'package:fambrella/features/sos/ui/practice_page.dart';
@@ -37,17 +38,23 @@ final sosModule = FeatureModule(
     ),
     GoRoute(
       path: Links.sosPractice,
-      builder: (_, _) => const PracticePage(isRepeated: true),
+      builder: (_, _) => const IfHelpComes(PracticePage()),
     ),
-    GoRoute(path: Links.crashDrill, builder: (_, _) => const CrashDrillPage()),
-    GoRoute(path: silentPath, builder: (_, _) => const SilentScreen()),
+    GoRoute(
+      path: Links.crashDrill,
+      builder: (_, _) => const IfHelpComes(CrashDrillPage()),
+    ),
+    GoRoute(
+      path: silentPath,
+      builder: (_, _) => const IfHelpComes(SilentScreen()),
+    ),
     GoRoute(
       path: Links.silentSosPeople,
-      builder: (_, _) => const SilentPeoplePage(),
+      builder: (_, _) => const IfHelpComes(SilentPeoplePage()),
     ),
   ],
   homeBanners: _othersInDanger,
-  strip: _ownStrip,
+  strip: (ref) => _ownStrip(ref) ?? _othersStrip(ref),
   overlay: _edgeLight,
 );
 
@@ -85,6 +92,23 @@ RunningStrip? _ownStrip(WidgetRef ref) {
     spoken: (l10n) => l10n.sosRunning,
     path: page,
     isAt: (path) => path == page || path == Links.emergency,
+  );
+}
+
+/// The same as [_othersInDanger] for whoever has no map: with the big buttons, before the
+/// app is set up, and when it is closed because the licence has ended.
+RunningStrip? _othersStrip(WidgetRef ref) {
+  if (ref.watch(stageProvider) == AppStage.ready) return null;
+  final sos = ref.watch(othersInDangerProvider).firstOrNull;
+  if (sos == null) return null;
+  String words(FbFormat format) => sos.title(format, nameOf: (_) => null);
+  return RunningStrip(
+    priority: HomeBannerPriority.sos,
+    label: words,
+    spoken: (l10n) => words(
+      FbFormat(FbLanguage.fromLocale(Locale(l10n.localeName)), l10n: l10n),
+    ),
+    path: Links.sos(sos.id),
   );
 }
 
