@@ -19,14 +19,21 @@ import online.fambrella.core.LocPoint
 internal class TrackBuffer {
     private val points = ArrayList<LocPoint>()
 
+    /** The moments of those that have just arrived. */
+    private var sent: Set<Instant> = emptySet()
+
     val size: Int get() = points.size
 
-    /** Adds a position. The same moment counts only once. */
-    fun add(point: LocPoint) {
+    /**
+     * Adds a position, unless it is there already or has just been sent: Google tells of the edge of a place with the
+     * same measurement that is a point of the way.
+     */
+    fun add(point: LocPoint): Boolean {
         val index = points.binarySearchBy(point.at) { it.at }
-        if (index >= 0) return
+        if (index >= 0 || point.at in sent) return false
         points.add(-index - 1, point)
         if (points.size > MOST) thinOut()
+        return true
     }
 
     /**
@@ -41,9 +48,12 @@ internal class TrackBuffer {
     }
 
     /** They have arrived, or nobody wants them. */
-    fun remove(sent: List<LocPoint>) {
-        val gone = sent.mapTo(HashSet()) { it.at }
+    fun remove(batch: List<LocPoint>) {
+        // Nothing was in it when somebody watches a phone that lies still.
+        if (batch.isEmpty()) return
+        val gone = batch.mapTo(HashSet()) { it.at }
         points.removeAll { it.at in gone }
+        sent = gone
     }
 
     fun clear() = points.clear()

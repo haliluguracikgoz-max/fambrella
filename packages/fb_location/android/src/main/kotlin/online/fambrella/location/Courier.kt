@@ -63,8 +63,7 @@ internal class Courier(
 
     /** Takes a position to the server; when somebody waits for it, at once. */
     fun take(point: LocPoint, urgent: Boolean) = inbox.put { now ->
-        points.add(point)
-        dispatch.onKept(now, urgent)
+        if (points.add(point)) dispatch.onKept(now, urgent) else if (urgent) dispatch.onHurry()
     }
 
     /**
