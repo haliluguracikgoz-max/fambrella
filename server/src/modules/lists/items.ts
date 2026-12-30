@@ -1,12 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { and, asc, eq, isNull, max } from 'drizzle-orm';
+import { and, asc, eq, isNull, max, ne } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { localDay } from '../../core/time.ts';
-import { listItems, type ListItemRow, type ListRow } from '../../db/schema/index.ts';
-import { stillHere } from '../calendar/people.ts';
+import { listItems, members, type ListItemRow, type ListRow } from '../../db/schema/index.ts';
 import { tellSoon } from './assigned.ts';
 import { announce, hold, itemOf, listOf, saidAt, viewOf } from './lists.ts';
 import { changedAt, isOff, merge, type Change, type Fields } from './merge.ts';
@@ -31,13 +30,17 @@ const itemsOn = (ctx: Ctx, list: ListRow): Promise<ListItemRow[]> =>
     .where(and(eq(listItems.listId, list.id), isNull(listItems.offAt)))
     .orderBy(asc(listItems.position), asc(listItems.id));
 
-/** What a request says, as far as it is still possible: nobody can be given to somebody who left. */
+/** What a request says, as far as it is still possible: nothing can be given to somebody who left meanwhile. */
 async function wordsOf(ctx: Ctx, me: Member, request: ItemEdit): Promise<Partial<Fields>> {
   const { text, amount, assigneeId, dueAt, done, position } = request;
-  const words = { text, amount, dueAt, done, position };
-  if (!assigneeId) return { ...words, assigneeId };
-  const [assignee] = await stillHere(ctx, me, [assigneeId]);
-  return { ...words, assigneeId: assignee ?? null };
+  const words = { text, amount, assigneeId, dueAt, done, position };
+  if (!assigneeId) return words;
+  const [assignee] = await ctx.db
+    .select({ status: members.status })
+    .from(members)
+    .where(and(eq(members.id, assigneeId), eq(members.familyId, me.familyId), ne(members.status, 'invited')));
+  if (!assignee) throw new AppError('not_found');
+  return assignee.status === 'active' ? words : { ...words, assigneeId: null };
 }
 
 /** What somebody says about an item, and when, if the request tells. */

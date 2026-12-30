@@ -2,10 +2,8 @@ import { and, asc, eq, isNotNull, isNull, min } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { Text } from '../../core/i18n.ts';
-import { earlier, plus } from '../../core/time.ts';
+import { addDays, earlier, localDay, plus } from '../../core/time.ts';
 import { listItems, lists, type ListItemRow, type ListKind, type ListRow } from '../../db/schema/index.ts';
-import { allDay } from '../calendar/repeat.ts';
-import { writeWhen } from '../calendar/wording.ts';
 
 /**
  * Whoever is given something is told once, not for every change. The message waits until nothing new came for a
@@ -83,13 +81,18 @@ function bodyOf(ctx: Ctx, receiver: Member, items: ListItemRow[]): string {
   const words = items.map(({ text, amount }) => (amount === null ? text : `${text} ${amount}`));
   const [first = ''] = words;
   const day = items[0]?.dueAt;
-  if (words.length === 1 && day) {
-    return `${first} · ${writeWhen(ctx, receiver, allDay(day, day, receiver.timezone), ctx.clock.now())}`;
-  }
+  if (words.length === 1 && day) return `${first} · ${dayFor(ctx, receiver, day)}`;
   // "and 1 more" would take the place of that one.
   const more = words.length > NAMED + 1 ? words.length - NAMED : 0;
   const named = words.slice(0, words.length - more).join(', ');
   return more > 0 ? ctx.t(receiver, 'lists.andMore', { items: named, n: more }) : named;
+}
+
+function dayFor(ctx: Ctx, receiver: Member, day: string): string {
+  const today = localDay(ctx.clock.now(), receiver.timezone);
+  if (day === today) return ctx.t(receiver, 'lists.today');
+  if (day === addDays(today, 1)) return ctx.t(receiver, 'lists.tomorrow');
+  return ctx.t(receiver, 'lists.day', { day: { day } });
 }
 
 export function register(ctx: Ctx): void {

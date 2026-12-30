@@ -12,5 +12,9 @@
   "errandsFor": "You've been asked to get {n} things",
   "@andMore": "The first items of a longer list: Milk, Bread, Eggs and 3 more",
   "andMore": "{items} and {n} more",
+  "@today": "Behind a single task: Call the boiler service · Today",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "day": "{day}",
   "gone": "This list has been deleted."
 }
