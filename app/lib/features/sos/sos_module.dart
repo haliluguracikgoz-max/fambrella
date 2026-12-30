@@ -4,7 +4,7 @@ import 'package:fambrella/features/sos/data/own_sos.dart';
 import 'package:fambrella/features/sos/data/received_words.dart';
 import 'package:fambrella/features/sos/data/sos_providers.dart';
 import 'package:fambrella/features/sos/ui/call_screen.dart';
-import 'package:fambrella/features/sos/ui/crash_drill_page.dart';
+import 'package:fambrella/features/sos/ui/crash_drill_sheet.dart';
 import 'package:fambrella/features/sos/ui/emergency_screen.dart';
 import 'package:fambrella/features/sos/ui/practice_page.dart';
 import 'package:fambrella/features/sos/ui/rest_screen.dart';
@@ -42,7 +42,7 @@ final sosModule = FeatureModule(
     ),
     GoRoute(
       path: Links.crashDrill,
-      builder: (_, _) => const IfHelpComes(CrashDrillPage()),
+      pageBuilder: (_, _) => const FbSheetPage<void>(child: CrashDrillSheet()),
     ),
     GoRoute(
       path: silentPath,

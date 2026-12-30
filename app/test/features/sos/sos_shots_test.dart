@@ -230,7 +230,11 @@ void main() {
   shotScreen(
     'sos',
     'crash',
-    Links.crashDrill,
-    looks: const [Look.tr, Look.trHuge],
+    Links.menu,
+    looks: const [Look.tr, Look.trDark, Look.en, Look.trHuge],
+    act: (tester, app) async {
+      unawaited(app.router.push(Links.crashDrill));
+      await tester.settle();
+    },
   );
 }
