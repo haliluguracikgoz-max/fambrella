@@ -34,9 +34,12 @@ class _AnsweredPageState extends ConsumerState<AnsweredPage> {
 
   Future<void> _send() async {
     setState(() => _isSending = true);
-    await ref
-        .read(checkinActionsProvider)
-        .sayOk(question: widget.question, note: _words.text.trim());
+    await sayOk(
+      context,
+      ref,
+      question: widget.question,
+      note: _words.text.trim(),
+    );
     if (mounted) setState(() => _isSending = false);
   }
 
@@ -164,10 +167,7 @@ class CalledPage extends StatelessWidget {
     return FbPage(
       title: l10n.checkinsYouAskedForHelp,
       subtitle: helpers.isEmpty ? l10n.checkinsTellingClose : null,
-      bottom: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        spacing: FbSpace.item,
+      bottom: LowerButtons(
         children: [
           FbButton.emergency(
             l10n.checkinsStartSos,
@@ -192,15 +192,7 @@ class CalledPage extends StatelessWidget {
               subtitle: reachedAt == null
                   ? l10n.checkinsNotYet
                   : l10n.checkinsRangAt(time: format.clock(reachedAt)),
-              trailing: canCall(member)
-                  ? FbIconButton(
-                      FbIcons.phone,
-                      label: l10n.checkinsCallPerson(
-                        name: format.isolate(member.name),
-                      ),
-                      onPressed: () => callPerson(member),
-                    )
-                  : null,
+              trailing: canCall(member) ? CallButton(member) : null,
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -243,10 +235,7 @@ class EndedPage extends ConsumerWidget {
         : null;
     return FbPage(
       bottom: _mayAnswer(context)
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              spacing: FbSpace.item,
+          ? LowerButtons(
               children: [
                 FbButton(
                   l10n.checkinsOk,

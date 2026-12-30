@@ -150,7 +150,7 @@ void main() {
     expect(find.text('Yardım istedin'), findsWidgets);
     expect(find.text('Telefonu çaldı, 09:41'), findsOneWidget);
     expect(find.text('Telefonuna henüz ulaşmadı'), findsOneWidget);
-    expect(find.bySemanticsLabel('Mehmet kişisini ara'), findsOneWidget);
+    expect(find.bySemanticsLabel('Ara: Mehmet'), findsOneWidget);
 
     await tester.tap(find.text('SOS başlat'));
     await tester.settle();

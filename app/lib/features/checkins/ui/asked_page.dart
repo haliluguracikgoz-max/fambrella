@@ -41,14 +41,7 @@ class AskedPage extends ConsumerWidget {
             ? null
             : format.sentence(format.day(question.askedAt)),
         onRefresh: onRefresh,
-        bottom: buttons.isEmpty
-            ? null
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                spacing: FbSpace.item,
-                children: buttons,
-              ),
+        bottom: buttons.isEmpty ? null : LowerButtons(children: buttons),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -88,7 +81,7 @@ class AskedPage extends ConsumerWidget {
       return [
         ?call,
         if (iAsked && !hasTold)
-          _Change(
+          ChangeButton(
             l10n.checkinsTakeBack,
             isQuiet: true,
             action: () =>
@@ -100,7 +93,7 @@ class AskedPage extends ConsumerWidget {
             },
           )
         else
-          _Change(
+          ChangeButton(
             l10n.checkinsSettle,
             action: () => ref.read(checkinActionsProvider).settle(question.id),
           ),
@@ -133,45 +126,4 @@ class AskedPage extends ConsumerWidget {
       ],
     };
   }
-}
-
-/// A button that changes the question on the server, now or visibly not.
-class _Change extends StatefulWidget {
-  const _Change(
-    this.label, {
-    required this.action,
-    this.after,
-    this.isQuiet = false,
-  });
-
-  final String label;
-  final Future<void> Function() action;
-  final void Function(BuildContext context)? after;
-  final bool isQuiet;
-
-  @override
-  State<_Change> createState() => _ChangeState();
-}
-
-class _ChangeState extends State<_Change> {
-  bool _isBusy = false;
-
-  Future<void> _run() async {
-    setState(() => _isBusy = true);
-    await orSay(context, () async {
-      await widget.action();
-      if (mounted) widget.after?.call(context);
-    });
-    if (mounted) setState(() => _isBusy = false);
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.isQuiet
-      ? FbButton.quiet(
-          widget.label,
-          expand: true,
-          busy: _isBusy,
-          onPressed: _run,
-        )
-      : FbButton.outline(widget.label, busy: _isBusy, onPressed: _run);
 }

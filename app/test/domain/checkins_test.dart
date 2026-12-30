@@ -114,6 +114,61 @@ void main() {
     expect({for (final one in all) (one.body! as Json)['id']}, hasLength(3));
   });
 
+  testData('it tells whether the server has it, and does not wait long', (
+    time,
+    app,
+  ) {
+    app.server.answer(_ok, null);
+    app.container.listen(familyNowProvider, (_, _) {});
+    app.container.listen(okIsWaitingProvider, (_, _) {});
+    time.elapse(const Duration(seconds: 1));
+    bool? say() {
+      bool? hasIt;
+      unawaited(actions(app).sayOk().then((value) => hasIt = value));
+      time.elapse(const Duration(milliseconds: 1600));
+      return hasIt;
+    }
+
+    expect(say(), isTrue);
+    time.elapse(const Duration(minutes: 2));
+    app.setOnline(false);
+    expect(say(), isFalse);
+    // Pressed again: still on its way, and not a second one.
+    expect(say(), isFalse);
+    app.setOnline(true);
+    time.elapse(const Duration(seconds: 5));
+    expect(app.server.called(_ok), hasLength(2));
+  });
+
+  testData('refused it is said so, and the next one is sent at once', (
+    time,
+    app,
+  ) {
+    app.server.answer(
+      _ok,
+      const FakeError(403, 'forbidden', message: 'Bu ailede değilsin.'),
+    );
+    app.container.listen(familyNowProvider, (_, _) {});
+    time.elapse(const Duration(seconds: 1));
+    Object? problem;
+    unawaited(
+      actions(
+        app,
+      ).sayOk().then<void>((_) {}, onError: (Object error) => problem = error),
+    );
+    time.elapse(const Duration(seconds: 2));
+    expect((problem! as ApiError).status, 403);
+
+    app.server.answer(_ok, null);
+    bool? hasIt;
+    unawaited(actions(app).sayOk().then((value) => hasIt = value));
+    time.elapse(const Duration(seconds: 2));
+    expect(hasIt, isTrue);
+    expect(app.server.called(_ok), hasLength(2));
+    // The one that was refused does not stay behind.
+    expect(app.container.read(outboxProvider).items, isEmpty);
+  });
+
   testData('a question is asked now or not at all', (time, app) {
     app.server.answer(_ask, listToJson([checkinJson()]));
     app.container.listen(familyNowProvider, (_, _) {});
@@ -182,6 +237,20 @@ void main() {
       app.setOnline(false);
       expect(press(time, app), 'sos-1');
     });
+  });
+
+  test('right after "Yardım lazım" nobody is said to have heard it yet', () {
+    final at = shotTime.add(const Duration(minutes: 1));
+    final asked = Checkin.fromJson(
+      checkinJson(
+        told: [toldJson('mehmet', Duration.zero, reached: Duration.zero)],
+      ),
+    );
+    expect(asked.told, hasLength(1));
+    final called = asked.withHelp(at: at);
+    expect(called.state, CheckinState.help);
+    expect(called.endedAt, at);
+    expect(called.told, isEmpty);
   });
 
   test('after twelve hours nobody waits for an answer any more', () {

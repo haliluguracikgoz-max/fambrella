@@ -1,6 +1,7 @@
 import 'package:fambrella/app/feature_modules.dart';
 import 'package:fambrella/features/checkins/checkins_module.dart';
 import 'package:fambrella/features/checkins/data/paths.dart';
+import 'package:flutter/material.dart' show SnackBar;
 
 import '../../support/app.dart';
 
@@ -194,12 +195,21 @@ void main() {
     await tester.settle();
     await tester.tap(find.text('Konuştum, iyi'));
     await tester.settle();
-    // It did not happen, and the page says so.
+    // It did not happen, and the page says so without covering the button.
     expect(find.text('Konuştum, iyi'), findsOneWidget);
+    expect(
+      tester
+          .getBottomLeft(
+            find.descendant(
+              of: find.byType(SnackBar),
+              matching: find.byType(Text),
+            ),
+          )
+          .dy,
+      lessThan(tester.getTopLeft(find.text('Ara')).dy),
+    );
 
     app.setOnline(true);
-    // The words at the lower edge lie above the button for three seconds.
-    await tester.pump(const Duration(seconds: 4));
     await tester.settle();
     await tester.tap(find.text('Konuştum, iyi'));
     await tester.settle();
@@ -407,9 +417,7 @@ void main() {
 
     Future<void> openMe(WidgetTester tester, TestApp app) async {
       only(app);
-      await app.open(tester);
-      await tester.settle();
-      await tester.tap(find.text('Ayşe (sen)'));
+      await app.open(tester, path: Links.member('ayse'));
       await tester.settle();
     }
 

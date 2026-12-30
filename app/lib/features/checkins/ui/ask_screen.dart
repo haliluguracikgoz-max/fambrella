@@ -87,10 +87,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
     // Any other refusal would be the same a second time.
     final canTry = problem.isOffline || problem.code == ApiErrorCode.internal;
     return FbPage(
-      bottom: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        spacing: FbSpace.item,
+      bottom: LowerButtons(
         children: [
           if (person != null && canCall(person))
             FbButton(

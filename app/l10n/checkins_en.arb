@@ -24,8 +24,8 @@
   "checkinsQuietSince": "We haven’t seen any activity since {time}",
   "checkinsLate": "You were due to arrive by now, so we’re checking in",
 
-  "checkinsFamilyTold": "Your family has been told",
-  "checkinsFamilyToldLater": "Your family will be told once there is internet",
+  "checkinsFamilyTold": "Your family knows",
+  "checkinsFamilyToldLater": "Your family will know once there is internet",
   "checkinsHasHeard": "{n, plural, one{{names} has been told} other{{names} have been told}}",
   "checkinsHasNotHeard": "{n, plural, one{{names} doesn’t know yet} other{{names} don’t know yet}}",
   "checkinsSentLater": "Your answer goes out by itself once there is internet",

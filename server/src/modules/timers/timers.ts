@@ -11,6 +11,7 @@ import {
   type TimerRow,
   type TimerStatus,
 } from '../../db/schema/index.ts';
+import { spare } from '../checkins/spared.ts';
 import { listeners } from '../safety/listeners.ts';
 import { tellEnd, tellExtended, tellOver } from './messages.ts';
 import type { NewTimer, Timer as TimerView } from './shapes.ts';
@@ -312,7 +313,18 @@ export async function takeOver(
     const timer = await lockOpen(ctx, person.id);
     if (!timer || timer.status === 'running') return;
     const told = toldIds(timer);
-    await ctx.link.withdraw(knownBy ? told.filter((id) => knownBy.includes(id)) : told, tags.alert(timer));
-    if (!knownBy) await finish(ctx, person, timer, timer.status === 'alerted' ? 'alerted' : 'cancelled');
+    if (!knownBy) {
+      await ctx.link.withdraw(told, tags.alert(timer));
+      await finish(ctx, person, timer, timer.status === 'alerted' ? 'alerted' : 'cancelled');
+      return;
+    }
+    const knowers = (await ctx.access.family(person.familyId)).filter(
+      ({ id }) => knownBy.includes(id) && told.includes(id),
+    );
+    await ctx.link.withdraw(
+      knowers.map(({ id }) => id),
+      tags.alert(timer),
+    );
+    await spare(ctx, tags.alert(timer), knowers);
   });
 }

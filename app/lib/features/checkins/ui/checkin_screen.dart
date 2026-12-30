@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import 'package:fambrella/features/checkins/ui/answer_page.dart';
 import 'package:fambrella/features/checkins/ui/answered_page.dart';
 import 'package:fambrella/features/checkins/ui/asked_page.dart';
+import 'package:fambrella/features/checkins/ui/parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -39,7 +40,7 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
       _pressed = question;
       _saysOk = true;
     });
-    await ref.read(checkinActionsProvider).sayOk(question: question);
+    await sayOk(context, ref, question: question);
     if (!mounted) return;
     setState(() {
       _pressed = null;

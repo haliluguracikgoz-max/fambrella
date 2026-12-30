@@ -79,7 +79,7 @@
   "checkinsLapsed": "12 saat geçti, soru kapandı",
 
   "checkinsCall": "Ara",
-  "checkinsCallPerson": "{name} kişisini ara",
+  "checkinsCallPerson": "Ara: {name}",
   "checkinsShowOnMap": "Haritada göster",
   "checkinsTakeBack": "Soruyu geri al",
   "checkinsTakeAllBack": "Soruları geri al",

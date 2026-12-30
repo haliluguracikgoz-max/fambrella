@@ -117,9 +117,8 @@ TodayItems questionsOfToday(BuildContext context, WidgetRef ref) {
             // stand too close to the other one.
             TodayAction(
               l10n.checkinsOk,
-              onPressed: () => unawaited(
-                ref.read(checkinActionsProvider).sayOk(question: question),
-              ),
+              onPressed: () =>
+                  unawaited(sayOk(context, ref, question: question)),
             ),
           ],
           onTap: () => unawaited(context.push(Links.checkin(question.id))),
@@ -139,8 +138,8 @@ Future<void> tellFamily(BuildContext context, WidgetRef ref) async {
     unawaited(context.push(Links.sos(sos.id)));
     return;
   }
-  final hasIt = await ref.read(checkinActionsProvider).sayOk();
-  if (!context.mounted) return;
+  final hasIt = await sayOk(context, ref);
+  if (hasIt == null || !context.mounted) return;
   showFbToast(
     context,
     hasIt
@@ -183,10 +182,8 @@ class _MyBanner extends ConsumerWidget {
   ) async {
     // The banner is gone at once. What it says afterwards needs another place.
     final page = Navigator.of(context, rootNavigator: true).context;
-    final hasIt = await ref
-        .read(checkinActionsProvider)
-        .sayOk(question: question);
-    if (!page.mounted) return;
+    final hasIt = await sayOk(page, ref, question: question);
+    if (hasIt == null || !page.mounted) return;
     final l10n = page.l10n;
     showFbToast(
       page,

@@ -122,18 +122,23 @@ class CheckinsScreen extends ConsumerWidget {
         if (one.fromIds.contains(family?.myId) && one.told.isEmpty) one,
     ];
     if (mine.length < 2) return null;
-    return FbButton.quiet(
-      l10n.checkinsTakeAllBack,
-      expand: true,
-      onPressed: () => unawaited(
-        orSay(context, () async {
-          final actions = ref.read(checkinActionsProvider);
-          await Future.wait([for (final one in mine) actions.takeBack(one.id)]);
-          if (!context.mounted) return;
-          showFbToast(context, l10n.checkinsYouTookBack);
-          fbGoBack(context);
-        }),
-      ),
+    return LowerButtons(
+      children: [
+        ChangeButton(
+          l10n.checkinsTakeAllBack,
+          isQuiet: true,
+          action: () {
+            final actions = ref.read(checkinActionsProvider);
+            return Future.wait([
+              for (final one in mine) actions.takeBack(one.id),
+            ]);
+          },
+          after: (context) {
+            showFbToast(context, l10n.checkinsYouTookBack);
+            fbGoBack(context);
+          },
+        ),
+      ],
     );
   }
 }

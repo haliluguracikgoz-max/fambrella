@@ -84,7 +84,9 @@ class CheckinActions {
   CheckinActions(this._ref);
 
   final Ref _ref;
-  DateTime? _saidOkAt;
+
+  /// My last "İyiyim" to the whole family: its item in the outbox, and when.
+  (String, DateTime)? _lastOk;
 
   ApiClient get _api => _ref.read(apiProvider);
   String get _path => _ref.read(familyPathProvider);
@@ -111,30 +113,35 @@ class CheckinActions {
   /// words may follow within the hour: call it again with a [note].
   ///
   /// True once the server has it, false when it still waits after a moment. Never say
-  /// that somebody knows before that.
+  /// that somebody knows before that. Throws the [ApiError] when the server refuses it at
+  /// once: then nobody will hear it.
   Future<bool> sayOk({Checkin? question, String? note}) async {
     final now = clock.now();
     final said = {'note': note, 'at': timeToJson(now)};
     if (question != null) {
       return _send('${_of(question.id)}/answer', {'answer': 'ok', ...said});
     }
-    // Pressed twice: the family has heard it already.
-    final last = _saidOkAt;
-    if (note == null && last != null && now.difference(last) < _twice) {
-      return !_ref.read(okIsWaitingProvider);
+    if (_lastOk case (final lastId, final at)) {
+      final outbox = _ref.read(outboxProvider);
+      final isRefused = outbox.items.any(
+        (item) => item.id == lastId && !item.isWaiting,
+      );
+      if (isRefused) {
+        // Nobody has heard that one, so this one takes its place.
+        await outbox.discard(lastId);
+      } else if (note == null && now.difference(at) < _twice) {
+        // Pressed twice: the family has heard it already.
+        return !_ref.read(okIsWaitingProvider);
+      }
     }
-    _saidOkAt = now;
-    try {
-      return await _send('$_path/ok', {
-        'id': const Uuid().v4(),
-        // For `_withOk` above. The server knows it already.
-        'memberId': _ref.read(meProvider)?.id,
-        ...said,
-      });
-    } on Object {
-      _saidOkAt = null;
-      rethrow;
-    }
+    final id = const Uuid().v4();
+    _lastOk = (id, now);
+    return _send('$_path/ok', {
+      'id': id,
+      // For `_withOk` above. The server knows it already.
+      'memberId': _ref.read(meProvider)?.id,
+      ...said,
+    });
   }
 
   static const _twice = Duration(minutes: 1);
@@ -146,8 +153,14 @@ class CheckinActions {
     final arrived = Completer<bool>();
     final results = outbox.results.listen((result) {
       if (result.item.id != id || arrived.isCompleted) return;
-      arrived.complete(result.sent);
+      if (result.error case final error?) {
+        arrived.completeError(error);
+      } else {
+        arrived.complete(true);
+      }
     });
+    // It may be refused while nobody waits for it here any more.
+    arrived.future.ignore();
     try {
       await outbox.add(
         queue: _queue,

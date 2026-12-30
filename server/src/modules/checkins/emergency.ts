@@ -5,7 +5,8 @@ import { sha256 } from '../../core/crypto.ts';
 import { plus } from '../../core/time.ts';
 import { checkins } from '../../db/schema/index.ts';
 import { finish } from './end.ts';
-import { changed, lock, STILL_COUNTS, tags, viewerIds, waitingIds } from './questions.ts';
+import { changed, lock, STILL_COUNTS, tags, toldIds, viewerIds, waitingIds } from './questions.ts';
+import { spare } from './spared.ts';
 
 /**
  * When the phone hears no answer to "Yardım lazım", it starts an SOS by itself. Its id is made from the token of the
@@ -40,8 +41,15 @@ export async function takeOver(
       const waiting = waitingIds(question).filter(knows);
       await ctx.link.withdraw(waiting, tags.news(question.id));
       if (question.helps > 0) await ctx.link.withdraw(waiting, tags.help(question));
-      if (knownBy) changed(ctx, question, viewerIds(question).filter(knows));
-      else await finish(ctx, question, { state: 'help', endedBy: 'sos', at, note: question.answerNote });
+      if (!knownBy) {
+        await finish(ctx, question, { state: 'help', endedBy: 'sos', at, note: question.answerNote });
+        continue;
+      }
+      // A phone that was not heard before it lost the message must be heard now as well.
+      const told = toldIds(question).filter(knows);
+      const people = (await ctx.access.family(person.familyId)).filter(({ id }) => told.includes(id));
+      await spare(ctx, tags.newest(question), people);
+      changed(ctx, question, viewerIds(question).filter(knows));
     }
   });
 }

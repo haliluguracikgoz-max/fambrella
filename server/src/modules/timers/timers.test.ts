@@ -487,6 +487,25 @@ describe('an SOS', () => {
     expect([ayse, kemal, can].flatMap((one) => kit.pushes(one))).toEqual([]);
   });
 
+  test('nor does it show that the phone of whoever knows has lost the alert', async () => {
+    const { mehmet, nermin, kemal } = await home();
+    await meant(nermin, [mehmet]);
+    const { id } = await start(nermin, [mehmet, kemal]);
+    await mehmet.phone.offline();
+    await kit.clock.advance('32m');
+    const mehmetIn = async () =>
+      (await kemal.get(`/timers/${id}`)).told.find((one: Json) => one.memberId === mehmet.id);
+    expect(await mehmetIn()).toMatchObject({ reachedAt: null });
+
+    await sos(nermin, 'silent');
+    await mehmet.phone.online();
+    kit.clear();
+    await kit.clock.advance('1m');
+
+    expect((await mehmetIn()).reachedAt).not.toBeNull();
+    expect(kit.events(kemal)).toMatchObject([{ type: 'timer.changed', data: { id } }]);
+  });
+
   test('a timer that runs out during a silent one is only for those who know of it', async () => {
     const { ayse, mehmet, nermin, kemal, can } = await home();
     await meant(nermin, [mehmet]);
