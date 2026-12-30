@@ -95,7 +95,11 @@ class HealthScreen extends ConsumerWidget {
 
 /// Asks whether we may store such things at all. True after a yes, with everything on
 /// the card that others had entered until then.
-Future<bool> _agree(BuildContext context, WidgetRef ref, String memberId) async {
+Future<bool> _agree(
+  BuildContext context,
+  WidgetRef ref,
+  String memberId,
+) async {
   final hadAgreed =
       ref.read(userProvider)?.agreesTo(ConsentKind.health) ?? false;
   if (hadAgreed) return true;

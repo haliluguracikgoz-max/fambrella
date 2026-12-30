@@ -21,7 +21,7 @@ void main() {
 
   /// What another app has received.
   Uint8List? received;
-  Object? problem;
+  Exception? problem;
   setUp(() {
     received = null;
     problem = null;
@@ -43,10 +43,10 @@ void main() {
     });
 
     test('is gone also when that fails', () async {
-      problem = StateError('no app takes it');
+      problem = const FileSystemException('no app takes it');
       await expectLater(
         cardFile().send(Uint8List.fromList([1])),
-        throwsStateError,
+        throwsA(isA<FileSystemException>()),
       );
       expect(left(), isEmpty);
     });

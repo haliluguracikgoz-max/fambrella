@@ -103,15 +103,15 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
   /// all says so here.
   void _later() {
     final asked = _asked;
-    if (asked != null) {
+    final by = asked == null ? null : ref.read(memberProvider(asked.by));
+    if (by != null) {
       final navigator = Navigator.of(context, rootNavigator: true);
       final session = ref.read(sessionProvider.notifier);
-      final by = ref.read(memberProvider(asked.by))?.name;
       showFbToast(
         context,
         context.l10n.healthLater,
         actionLabel: context.l10n.coreDelete,
-        onAction: () => unawaited(_refuse(navigator, session, by: by ?? '')),
+        onAction: () => unawaited(_refuse(navigator, session, by: by.name)),
       );
     }
     _close(agreed: false);

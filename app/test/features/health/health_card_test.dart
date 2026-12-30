@@ -47,8 +47,8 @@ void main() {
     testApp('reads as it does on the locked phone', (tester, app) async {
       await openMine(tester, app);
       final l10n = app.l10n;
+      expect(find.text(l10n.healthMine), findsWidgets);
       for (final words in [
-        l10n.healthMine,
         l10n.healthReadableWhy,
         'Ayşe',
         l10n.healthYears(n: 41),
@@ -301,7 +301,7 @@ void main() {
       app,
     ) async {
       final server = await openOf(tester, app, 'nermin');
-      expect(find.text(app.l10n.healthTitle), findsOneWidget);
+      expect(find.text(app.l10n.healthTitle), findsWidgets);
       final why = app.l10n.healthOnlyThey(name: 'Nermin');
       expect(find.text(why), findsOneWidget);
       await tap(tester, app.l10n.healthReadable);

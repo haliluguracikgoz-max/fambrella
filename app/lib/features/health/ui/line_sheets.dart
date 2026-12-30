@@ -60,10 +60,10 @@ class _BloodSheetState extends State<BloodSheet> {
 
 /// Several things, one in each line: allergies or conditions.
 class ThingsSheet extends StatefulWidget {
-  const ThingsSheet.allergies(this.memberId, HealthCard card, {super.key})
+  ThingsSheet.allergies(this.memberId, HealthCard card, {super.key})
     : _isAllergies = true,
       before = card.allergies;
-  const ThingsSheet.conditions(this.memberId, HealthCard card, {super.key})
+  ThingsSheet.conditions(this.memberId, HealthCard card, {super.key})
     : _isAllergies = false,
       before = card.conditions;
 
