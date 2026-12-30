@@ -1,0 +1,55 @@
+# secrets: never commit
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.mobileprovision
+secrets/
+
+# node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# flutter / dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+**/generated_l10n/
+*.g.dart.tmp
+
+# android / gradle
+.gradle/
+local.properties
+captures/
+.cxx/
+*.apk
+*.aab
+.kotlin/
+
+# ios
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/ephemeral/
+**/DerivedData/
+xcuserdata/
+
+# misc
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+.claude/
+*.log
+/tmp/
