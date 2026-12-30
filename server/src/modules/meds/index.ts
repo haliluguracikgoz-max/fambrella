@@ -31,7 +31,9 @@ export const meds: FbModule = {
     ctx.actions.handle('meds.answer', (call) => onButton(ctx, call));
     ctx.deviceConfig.contribute('reminders', (owner) => remindersFor(ctx, owner));
     ctx.deviceConfig.contribute('summaryNextDose', (owner) => nextDoseFor(ctx, owner));
-    ctx.today.contribute('doses', z.array(Dose), (me, day) => dosesOf(ctx, me, { from: day, to: day }));
+    ctx.today.contribute('doses', z.array(Dose), (me, day) =>
+      dosesOf(ctx, me, { memberId: me.id, from: day, to: day }),
+    );
 
     ctx.privacy.onExport('medicines', async (userId) => {
       const mine = await ctx.db.select({ id: members.id }).from(members).where(eq(members.userId, userId));
