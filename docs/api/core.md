@@ -91,7 +91,7 @@ Presence = {
 
 `Invite = { id, code, url, role, memberId, email, expiresAt, usedAt, createdBy }`. Codes are six characters from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`. The code alone is the key: it works with any e-mail address. An invite ends when the person who made it leaves, is removed or is no longer an admin.
 
-Towards the new member everybody starts with the most careful mode they have towards any other member, caregivers aside, or set for everyone (`PUT /shares`), so with `precise` if they never limited anything; towards a *caregiver* with `off`. The notification "… aileye katıldı" says in the receiver's text whether the new member can see their position, judged by the receiver's own switch alone, with the link `/sharing`: whoever joins with `off` can switch their side on a moment later, and nobody is told about that.
+Towards the new member everybody starts with the most careful mode they have towards any other member, caregivers aside, or set for everyone (`PUT /shares`), so with `precise` if they never limited anything; towards a *caregiver* with `off`. A pause (`temp`) counts for the new member too and ends for them like for the others; what is open only for a while opens nothing to them. The notification "… aileye katıldı" says in the receiver's text whether the new member can see their position, judged by the receiver's own switch alone, as it is without a pause, with the link `/sharing`: whoever joins with `off` can switch their side on a moment later, and nobody is told about that.
 
 ## Live connection for screens
 
@@ -101,7 +101,7 @@ Towards the new member everybody starts with the most careful mode they have tow
 WsEvent = { id, type, familyId: string|null, at, data }   // null: about the person, for example a new sign-in
 ```
 
-Types: `family.changed`, `member.changed`, `safety.changed`, `presence.changed {memberId, presence}`, `location.updated` (one item of `GET /locations`: `{memberId, point, approximate, radiusM}`), `share.changed`, `place.changed`, `place.event`, `trip.changed`, `timer.changed`, `checkin.changed`, `sos.changed`, `siren.changed`, `chat.message {message}`, `chat.status {conversationId, memberId, deliveredUpTo, readUpTo}`, `chat.typing {conversationId, memberId}`, `med.changed`, `calendar.changed`, `list.changed {listId}`, `mood.changed`, `feed.added {entry}`, `feed.changed` (an entry was taken back), `notification.added`, `plan.changed`. Unless data is shown it is `{ id, memberId }`: what changed and, if it belongs to a person, whose; the client fetches it. Every message goes only to those who may see the thing itself.
+Types: `family.changed`, `member.changed`, `safety.changed`, `presence.changed {memberId, presence}`, `location.updated` (one item of `GET /locations`: `{memberId, point, approximate, radiusM}`), `share.changed`, `place.changed`, `place.event`, `trip.changed`, `timer.changed`, `checkin.changed`, `sos.changed`, `siren.changed`, `chat.message {message}`, `chat.status {conversationId, memberId, deliveredUpTo, readUpTo}` (both are times or null: what was written until then), `chat.typing {conversationId, memberId}`, `med.changed`, `calendar.changed`, `list.changed {listId}`, `mood.changed`, `feed.added {entry}`, `feed.changed` (an entry was taken back), `notification.added`, `plan.changed`. Unless data is shown it is `{ id, memberId }`: what changed and, if it belongs to a person, whose; the client fetches it. Every message goes only to those who may see the thing itself.
 
 ## Feed, notifications, plan
 

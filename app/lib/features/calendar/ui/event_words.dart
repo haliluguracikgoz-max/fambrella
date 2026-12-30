@@ -70,3 +70,13 @@ List<Member> peopleOf(FamilyEvent event, FamilyState? family) {
   final others = [...all.where((member) => !family.isMe(member))];
   return others.isEmpty ? all : others;
 }
+
+/// Whose birthday it is, also one's own. The face then stands where others have their
+/// time. Null for everything else and for a birthday that two share.
+Member? birthdayOf(FamilyEvent event, FamilyState? family) =>
+    event.kind == EventKind.birthday && event.isAllDay
+    ? switch (event.memberIds) {
+        [final only] => family?.member(only),
+        _ => null,
+      }
+    : null;
