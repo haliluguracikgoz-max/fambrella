@@ -11,7 +11,7 @@
     "again": "Send a new code"
   },
   "families": {
-    "title": "Any family you own will be deleted too.",
+    "title": "If you’re the owner of a family, it will be deleted too.",
     "text": "If you delete your account, every family listed below will be deleted for all its members, with everything shared in it. If you want a family to stay, first use the app to hand it over to another adult member.",
     "delete": "Delete account and family"
   },
