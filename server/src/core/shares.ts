@@ -136,7 +136,7 @@ export function createShares(ctx: Ctx): Shares {
     return new Set([...sights].filter(([, sight]) => sight.view !== 'none').map(([id]) => id));
   };
 
-  /** What was recorded for another view does not count for the new one. Without this the map would be empty at first. */
+  /** What was recorded for another view does not count for the new one: the map would be empty at first, or old. */
   const look = async (me: Member, others: Member[]) => {
     for (const { userId } of [me, ...others]) {
       await ctx.live.request(userId, {
