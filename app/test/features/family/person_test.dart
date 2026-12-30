@@ -253,7 +253,7 @@ void main() {
       )
       ..emit('member.changed', {'memberId': 'kemal'});
     await tester.settle();
-    expect(find.byType(FbGone), findsOneWidget);
+    expect(find.text('Bu kişi artık ailede değil'), findsOneWidget);
     expect(find.byTooltip(app.l10n.coreMore), findsNothing);
   });
 

@@ -92,6 +92,7 @@
   "familySmsMissing": "Text messages are not allowed",
   "familySmsMissingMeans": "Without internet your SOS won’t go to them by itself",
   "familyIsTold": "{name} is told when you change something",
+  "familyPersonGone": "This person is no longer in the family",
   "familyAppearHint": "change name, place and colour",
   "@familyAppearHint": {
     "description": "A screen reader adds it to \"double-tap to\"."

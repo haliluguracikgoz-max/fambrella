@@ -235,7 +235,7 @@ class _Ways extends StatelessWidget {
     // Dark on white in the dark theme, too: many cameras read nothing else.
     const day = FbColors.light;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 36, 20, 0),
       child: Column(
         spacing: FbSpace.group,
         children: [

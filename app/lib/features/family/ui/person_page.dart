@@ -25,7 +25,7 @@ class PersonPage extends ConsumerWidget {
         : rareActions(context, ref, family!, member);
     return FbPage(
       title: member?.name,
-      subtitle: member == null ? null : personLine(l10n, member),
+      subtitle: member == null ? null : personLine(context, member),
       face: switch (member) {
         null => null,
         Member(isActive: true) => MemberAvatar(
@@ -52,7 +52,7 @@ class PersonPage extends ConsumerWidget {
         value: ref.watch(familyProvider),
         onRetry: ref.read(familyProvider.notifier).refresh,
         builder: (context, family) => switch (family.member(id)) {
-          null => const FbGone(),
+          null => FbGone(title: l10n.familyPersonGone),
           final member => _Rows(family, member),
         },
       ),
@@ -86,7 +86,10 @@ class _Rows extends ConsumerWidget {
             if (phone != null)
               FbRow(
                 icon: FbIcons.phone,
-                title: context.format.isolate('$phone'),
+                // Never broken in two, rather a little smaller.
+                title: context.format.isolate(
+                  '$phone'.replaceAll(' ', '\u00A0'),
+                ),
                 onTap: isMe ? editPhone : () => callNumber(phone.dialled),
               )
             else if (canEditPhone)

@@ -19,8 +19,10 @@ extension Whose on FamilyState {
   String whose(Member member) => isMe(member) ? 'mine' : 'theirs';
 }
 
-/// "Aile büyüğü · Büyükanne". Null for an adult about whom nobody has written anything.
-String? personLine(L10n l10n, Member member) {
+/// "Aile büyüğü · Büyükanne", each on its own line where both do not fit beside the face.
+/// Null for an adult about whom nobody has written anything.
+String? personLine(BuildContext context, Member member) {
+  final l10n = context.l10n;
   final words = [
     if (!member.isActive)
       l10n.coreInvited
@@ -28,7 +30,15 @@ String? personLine(L10n l10n, Member member) {
       member.role.text(l10n),
     if (member.relation?.isNotEmpty ?? false) member.relation!,
   ];
-  return words.isEmpty ? null : words.join(' · ');
+  if (words.isEmpty) return null;
+  final line = words.join(' · ');
+  final room =
+      MediaQuery.sizeOf(context).width -
+      2 * FbSpace.margin -
+      FbSpace.x4 -
+      FbHead.faceSize;
+  final fits = widthOf(context, line, context.type.body) <= room;
+  return fits ? line : words.join('\n');
 }
 
 /// "Davet 31 saat daha geçerli"
