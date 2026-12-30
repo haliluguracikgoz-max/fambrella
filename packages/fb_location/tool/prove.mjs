@@ -537,6 +537,8 @@ const steps = {
    */
   async reboot() {
     say(await sh(`locksettings set-disabled false; locksettings set-pin ${PIN}`));
+    // Somebody waits for a sign of the person, so each is told at once.
+    await mock('config', { inactivity: { enabled: true }, question: true });
     await sleep(3000);
     await adb(['reboot']);
     await sleep(5000);
@@ -562,17 +564,20 @@ const steps = {
     result('… an own SOS: the first position after', await position(since, (p) => p.source === 'sos', 40_000).then((p) => p && (p.came - since) / 1000), 15, ' s');
     await tell('sos-end');
     result('… and still nobody has typed the code', await isShut());
+    result('… nor does the phone claim that somebody has used it', !(await signs(started)).length);
     await showNotes(0);
 
     since = Date.now();
     await sh(`input keyevent WAKEUP; sleep 1; wm dismiss-keyguard; sleep 3; input text ${PIN}; sleep 1; input keyevent ENTER`);
     result('unlocked for the first time', await until(async () => !(await isShut()), 30_000, 1000));
+    result('… and that is a sign of the person', await until(async () => (await signs(since)).length, 30_000, 1000));
     result('… Google watches the places after', await until(async () => (await noted(since, /^watches 2 places/))[0], 90_000, 1000).then((n) => n && (n[0] - since) / 1000), 90, ' s');
     await screenOff();
     await arrive(HOME, CAR);
     result('… coming home is told', await until(async () => (await crossings(since)).find((c) => c.placeId === 'p-home'), 90_000, 1000));
     await showNotes(since);
     say(await sh(`locksettings clear --old ${PIN}`));
+    await mock('config', { inactivity: { enabled: false }, question: false });
   },
 
   /** Deep sleep: at rest nothing happens, alarms of others arrive, and leaving is still noticed. */
