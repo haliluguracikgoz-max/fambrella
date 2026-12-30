@@ -147,7 +147,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private val phone = PhoneState(app)
     private val screens = Screens(app)
     private val locks = WakeLocks(app, elapsed)
-    private val alarms = Alarms(app) { openings.intent("/today", null) }
+    private val alarms = Alarms(app, ::isWanted) { openings.intent("/today", null) }
     private val secondNet = SecondNet(app)
     private val clock = ServerClock(System::currentTimeMillis, elapsed, phone::bootCount, phone::automaticTime)
 
@@ -697,7 +697,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     val serviceHost: ServiceHostImpl = ServiceHostImpl(
         app, scope, elapsed,
         object : ServiceHostImpl.Host, Notes by diary {
-            override fun wanted(): Boolean = prefs.signedIn && !standsStill
+            override fun wanted(): Boolean = isWanted
             override fun mayUse(types: Int): Boolean =
                 types and ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION == 0 || guards.mayLocate(appVisible.value)
             override fun notification(): Notification {
@@ -853,6 +853,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     /** What the person wants, unless they are calling for help right now. */
     private val standsStill: Boolean get() = (prefs.paused || prefs.ended || prefs.closed) && !prefs.interrupted
 
+    /** Whether the protection has to run. Right from the first moment of the process, also before the session was read. */
+    private val isWanted: Boolean get() = prefs.signedIn && !standsStill
+
     /** True while a silent SOS runs here. */
     private val isQuiet: Boolean get() = ports.alert?.quiet?.value == true
 
@@ -943,7 +946,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private fun standStill(why: LinkReason) {
         line.setWanted(false, why)
         serviceHost.stop()
-        for (slot in Alarms.Slot.entries) if (slot != Alarms.Slot.Reminder) alarms.cancel(slot)
+        alarms.stop()
     }
 
     /** Somebody is signed in and has not stopped the protection. */

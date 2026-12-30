@@ -595,7 +595,7 @@ const steps = {
     result('signed out in the middle of an SOS: the phone stays connected', stands && links.at(-1).openedAt === before);
     const look = await seen();
     result(`… all there is to see: ${look}`, look === 'Çıkış yapıldı');
-    result('… and no medicine rings', !/core\.alarm\.Reminder/.test(await sh('dumpsys alarm | grep -A3 "core.alarm"')));
+    result('… and no medicine rings', !(await allAlarms()).includes('Reminder'));
     await shade(true);
     await picture('leave');
     await shade(false);
@@ -1044,8 +1044,17 @@ const moment = (line) => Date.parse(`2000-${line.slice(0, 18).replace(' ', 'T')}
 /** What the harness itself has written into the log. */
 const flutter = async (pattern) => (await adb(['logcat', '-d', '-v', 'time', '-s', 'flutter:I'])).split('\n').filter((l) => pattern.test(l));
 
-/** The alarms of the core that will ring, without the one for reminders. Further down Android lists the cancelled ones. */
-const alarms = async () => [...new Set([...(await sh('dumpsys alarm')).split('Removal history')[0].matchAll(/tag=\*walarm\*:online\.fambrella\.core\.alarm\.(\w+)/g)].map((m) => m[1]))].filter((n) => n !== 'Reminder');
+/**
+ * All alarms of the core that will ring. Further down Android lists the cancelled ones. The app itself may be on the
+ * same phone, and its alarms have the same names.
+ */
+const allAlarms = async () => {
+  const list = (await sh('dumpsys alarm')).split('Removal history')[0].split(/\bAlarm\{/).slice(1).filter((a) => a.split('\n')[0].includes(` ${APP}}`));
+  return [...new Set(list.map((a) => a.match(/tag=\*walarm\*:online\.fambrella\.core\.alarm\.(\w+)/)?.[1]).filter(Boolean))];
+};
+
+/** The same without the one for reminders. */
+const alarms = async () => (await allAlarms()).filter((n) => n !== 'Reminder');
 
 const service = async () => (await sh(`dumpsys activity services ${APP}`)).includes('FbCoreService');
 
