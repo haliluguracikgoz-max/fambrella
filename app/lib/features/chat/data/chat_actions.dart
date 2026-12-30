@@ -1,0 +1,96 @@
+import 'package:clock/clock.dart';
+import 'package:fambrella/features/chat/data/chat_providers.dart';
+import 'package:fambrella/features/chat/data/recordings.dart';
+import 'package:fambrella/features/chat/data/unsent.dart';
+import 'package:fambrella/modules/modules.dart';
+import 'package:uuid/uuid.dart';
+
+/// Everything that changes a conversation. It goes through the outbox, so it works
+/// without internet and is sent once.
+final chatActionsProvider = Provider<ChatActions>(ChatActions.new);
+
+class ChatActions {
+  ChatActions(this._ref);
+
+  final Ref _ref;
+
+  Outbox get _outbox => _ref.read(outboxProvider);
+  String get _family => _ref.read(familyPathProvider);
+
+  Future<void> write(String to, String text, {bool quick = false}) =>
+      _send(to, {
+        'id': const Uuid().v4(),
+        'kind': (quick ? MessageKind.quick : MessageKind.text).wire,
+        'body': text,
+      });
+
+  Future<void> speak(String to, Recording recording) => _send(
+    to,
+    {
+      'id': recording.id,
+      'kind': MessageKind.voice.wire,
+      'voice': {'ms': recording.length.inMilliseconds, 'wave': recording.wave},
+    },
+    file: OutboxFile(
+      path: recording.path,
+      uploadTo: '$_family/media',
+      into: 'voice.mediaId',
+    ),
+  );
+
+  Future<void> _send(String to, Json body, {OutboxFile? file}) => _outbox.add(
+    queue: queueOf(to),
+    method: 'POST',
+    path: '${conversationPath(_family, to)}/messages',
+    body: body,
+    file: file,
+  );
+
+  Future<void> retry(UnsentMessage message) => _outbox.retry(message.id);
+
+  Future<void> discard(UnsentMessage message) => _outbox.discard(message.id);
+
+  /// For everybody. At once on this phone, on the others as soon as it is sent.
+  Future<void> delete(ChatMessage message) async {
+    final to = message.conversationId;
+    _ref.read(timelineProvider(to).notifier).delete(message, clock.now());
+    await _outbox.add(
+      queue: queueOf(to),
+      method: 'DELETE',
+      path: '$_family/messages/${message.id}',
+    );
+  }
+
+  /// Everything up to [message] was on the screen. Only the newest mark is worth
+  /// sending, so there is never more than one waiting.
+  Future<void> read(ChatMessage message) async {
+    final to = message.conversationId;
+    final myId = _ref.read(meProvider)?.id;
+    if (myId == null) return;
+    _ref.read(timelineProvider(to).notifier).read(myId, message.at);
+    _ref.read(conversationsProvider.notifier).read(to);
+    final queue = '${queueOf(to)}/read';
+    for (final old in _outbox.items.where((item) => item.queue == queue)) {
+      await _outbox.discard(old.id);
+    }
+    await _outbox.add(
+      queue: queue,
+      method: 'POST',
+      path: '${conversationPath(_family, to)}/read',
+      body: {'messageId': message.id},
+    );
+  }
+}
+
+/// Cleans up behind [ChatActions] for as long as somebody is signed in: a mark or a
+/// deletion that the server refuses is nothing the person has to decide about.
+final chatHousekeepingProvider = Provider<void>((ref) {
+  final outbox = ref.watch(outboxProvider.notifier);
+  final results = outbox.results.listen((result) {
+    final item = result.item;
+    final isMessage = item.body?['kind'] != null;
+    if (result.sent || isMessage || !item.queue.startsWith('chat/')) return;
+    outbox.discard(item.id);
+  });
+  ref.onDispose(results.cancel);
+});

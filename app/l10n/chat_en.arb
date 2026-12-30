@@ -1,5 +1,189 @@
 {
   "@@locale": "en",
   "chatTitle": "Messages",
-  "chatConversationTitle": "Conversation"
+  "chatMine": "You: {text}",
+  "@chatMine": {
+    "description": "The last line of a conversation in the list, when it is one's own."
+  },
+  "chatFrom": "{name}: {text}",
+  "@chatFrom": {
+    "description": "The last line of the family conversation in the list: who wrote it and what."
+  },
+  "chatDraft": "Draft: {text}",
+  "@chatDraft": {
+    "description": "Words that were typed and not sent."
+  },
+  "chatVoice": "Voice message, {length}",
+  "@chatVoice": {
+    "description": "{length} is minutes and seconds, for example 0:18."
+  },
+  "chatDeleted": "This message was deleted",
+  "chatDeletedByMe": "You deleted this message",
+  "chatMuted": "Muted",
+  "@chatMuted": {
+    "description": "Read by a screen reader for a conversation without notifications."
+  },
+  "chatTyping": "Typing…",
+  "@chatTyping": {
+    "description": "Below the name of the other person."
+  },
+  "chatTypingName": "{name} is typing…",
+  "chatTypingMany": "{n, plural, other{{n} people are typing…}}",
+  "chatOffline": "No internet",
+  "@chatOffline": {
+    "description": "Below the name of a conversation. Short."
+  },
+  "chatCall": "Call",
+  "@chatCall": {
+    "description": "The phone button of a private conversation, for a screen reader: calls the other person."
+  },
+  "chatInfo": "Conversation options",
+  "@chatInfo": {
+    "description": "For a screen reader: opens the sheet with notifications, quick replies and blocking."
+  },
+  "chatFirst": "We are all here",
+  "@chatFirst": {
+    "description": "The family conversation before the first message."
+  },
+  "chatSafety": "Never send your address or photos to anyone outside the family. Hold a message that upsets you to report it to us.",
+  "@chatSafety": {
+    "description": "For somebody of 13 to 17, before their first message."
+  },
+  "chatNew": "{n, plural, one{{n} new message} other{{n} new messages}}",
+  "@chatNew": {
+    "description": "A quiet line above the first message that was not read yet."
+  },
+  "chatToNewest": "Go to the newest message",
+  "chatEarlierFailed": "Earlier messages didn’t load",
+  "chatHint": "Write a message",
+  "chatTooLong": "One message holds up to {n} characters",
+  "@chatTooLong": {
+    "description": "Short note after pasting a text that is too long. n is 4000.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSend": "Send",
+  "chatSending": "Sending",
+  "chatSent": "Sent",
+  "@chatSent": {
+    "description": "The server has it, but not everybody's phone."
+  },
+  "chatDelivered": "Delivered",
+  "chatRead": "Read",
+  "chatReadBy": "{n, plural, other{Read by {n}}}",
+  "chatReadByAll": "Read by everyone",
+  "chatWaiting": "Sends when you’re online",
+  "chatFailed": "Not sent",
+  "@chatFailed": {
+    "description": "Followed by the button to try again."
+  },
+  "chatWhoRead": "Read: {names}",
+  "chatWhoHas": "Delivered: {names}",
+  "chatWhoWaits": "Not delivered yet: {names}",
+  "chatNameAndTime": "{name}, {time}",
+  "@chatNameAndTime": {
+    "description": "Above a message that is held: \"Mehmet, 13:12\"."
+  },
+  "chatDeleteForAll": "Delete for everyone",
+  "chatDeleteTitle": "Delete this message for everyone?",
+  "chatDeleteBody": "A note says that it was deleted. This can’t be undone.",
+  "chatOptions": "Message options",
+  "@chatOptions": {
+    "description": "For a screen reader: what holding a message opens."
+  },
+  "chatRecord": "Record a voice message",
+  "chatHoldToTalk": "Hold while you talk",
+  "chatSlideToCancel": "Slide to cancel",
+  "chatStop": "Stop recording",
+  "chatHearsNothing": "The microphone hears nothing",
+  "chatInterrupted": "The recording stopped here",
+  "@chatInterrupted": {
+    "description": "A call came in. What was said until then can still be sent."
+  },
+  "chatDiscarded": "Recording deleted",
+  "chatUndo": "Undo",
+  "chatAllowedNow": "Now hold the button and talk",
+  "@chatAllowedNow": {
+    "description": "The person has just allowed the microphone."
+  },
+  "chatNotAllowedTitle": "Voice messages need the microphone",
+  "chatNotAllowedBody": "You can allow it in your phone’s settings under Apps, Fambrella, Permissions. You can always keep writing.",
+  "chatNoRoom": "Your phone is full. Make some room and try again.",
+  "chatRecordFailed": "The recording didn’t start. Another app may be using the microphone.",
+  "chatRecordLost": "This recording couldn’t be kept. Your phone may be full.",
+  "chatPlay": "Play",
+  "chatPause": "Pause",
+  "chatSpeed": "{speed}x",
+  "@chatSpeed": {
+    "description": "How fast a voice message plays, for example 1.5x."
+  },
+  "chatVoiceGone": "Recording deleted after 90 days",
+  "chatVoiceOffline": "You need internet to listen to this",
+  "chatVoiceFailed": "This recording didn’t open",
+  "chatNotifications": "Notifications",
+  "chatNotificationsHint": "When off, messages arrive without a sound",
+  "chatQuickReplies": "Quick replies",
+  "chatQuickRepliesHint": "One tap sends them. Hold and drag to reorder.",
+  "chatQuickEdit": "Edit quick replies",
+  "chatQuickAdd": "Add a reply",
+  "chatQuickFull": "{n} replies at most",
+  "@chatQuickFull": {
+    "description": "On the button that adds a reply, when there are already 12. n is 12.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatQuickNone": "No quick replies yet",
+  "chatQuickOnMyWay": "On my way",
+  "@chatQuickOnMyWay": {
+    "description": "Must stay the same as quickOnMyWay on the server."
+  },
+  "chatQuickArrived": "I’m here",
+  "chatQuickSoon": "There in 5 minutes",
+  "chatQuickCallYou": "I’ll call you",
+  "chatQuickOk": "OK",
+  "chatQuickBusy": "Can’t talk right now",
+  "chatClosed": "You can’t write here any more.",
+  "chatBlocked": "{name} is blocked",
+  "chatBlock": "Block",
+  "chatUnblock": "Unblock",
+  "chatIsBlocked": "Blocked",
+  "@chatIsBlocked": {
+    "description": "State at the end of the row \"Block\" on the page of a person who is blocked."
+  },
+  "chatBlockTitle": "Stop {name} from writing to you?",
+  "chatBlockBody": "Neither of you can write here in private. SOS, siren and location stay as they are.",
+  "chatReport": "Report",
+  "chatReportMessage": "What is wrong with this message?",
+  "chatReportPhoto": "What is wrong with this photo?",
+  "chatReportPerson": "What happened?",
+  "chatReportPromise": "It goes to us. Nobody in the family learns of it.",
+  "chatReasonHarassment": "Insult or harassment",
+  "chatReasonSexual": "Sexual content",
+  "chatReasonChild": "Harm to a child",
+  "chatReasonDanger": "Somebody is in danger",
+  "chatReasonOther": "Something else",
+  "chatReportNote": "Tell us briefly",
+  "chatReportThanks": "Thank you, we’ll look into it",
+  "chatReportAboutPerson": "The person",
+  "@chatReportAboutPerson": {
+    "description": "One of two chips: is the report about the person or their photo?"
+  },
+  "chatReportAboutPhoto": "The photo",
+  "chatDangerTitle": "Nobody reads this right away",
+  "chatDangerBody": "If somebody is in danger right now, call for help first.",
+  "chatDangerCall": "{number, select, other{Call {number}}}",
+  "@chatDangerCall": {
+    "description": "{number} is the emergency number of the country."
+  },
+  "chatDangerGoOn": "Report anyway",
+  "chatMessage": "Message",
+  "@chatMessage": {
+    "description": "The button on the page of a person: opens the private conversation."
+  }
 }

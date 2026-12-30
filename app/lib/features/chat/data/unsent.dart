@@ -1,0 +1,64 @@
+import 'package:fambrella/features/chat/data/chat_providers.dart';
+import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/foundation.dart';
+
+/// Messages of one conversation leave in the order they were written.
+String queueOf(String conversationId) => 'chat/$conversationId';
+
+/// A message that only this phone has.
+@immutable
+class UnsentMessage {
+  const UnsentMessage({
+    required this.id,
+    required this.kind,
+    required this.writtenAt,
+    this.body,
+    this.voice,
+    this.isRefused = false,
+    this.problem,
+  });
+
+  factory UnsentMessage.of(OutboxItem item) {
+    final body = item.body!;
+    final failed = item.failed;
+    return UnsentMessage(
+      id: item.id,
+      kind: body.choice('kind', MessageKind.values, or: MessageKind.text),
+      body: body.strOrNull('body'),
+      voice: body.objectOrNull('voice', VoiceNote.fromJson),
+      writtenAt: item.createdAt,
+      isRefused: failed != null,
+      // Without words of the server there is only the name of an error.
+      problem: ApiErrorCode.values.any((code) => code.name == failed)
+          ? null
+          : failed,
+    );
+  }
+
+  final String id;
+  final MessageKind kind;
+  final String? body;
+  final VoiceNote? voice;
+  final DateTime writtenAt;
+
+  /// The server does not take it. It stays until the person decides.
+  final bool isRefused;
+
+  /// Why, in the words of the server.
+  final String? problem;
+
+  /// After this long nobody believes any more that it will go by itself.
+  static const _patience = Duration(hours: 24);
+
+  /// It needs the person now.
+  bool isStuck(DateTime now) =>
+      isRefused || now.difference(writtenAt) >= _patience;
+}
+
+/// What waits in a conversation, oldest first.
+final unsentProvider = Provider.autoDispose.family<List<UnsentMessage>, String>(
+  (ref, conversationId) => [
+    for (final item in ref.watch(waitingProvider(queueOf(conversationId))))
+      if (item.body?['kind'] != null) UnsentMessage.of(item),
+  ],
+);

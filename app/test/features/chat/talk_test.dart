@@ -1,0 +1,631 @@
+import 'package:fambrella/features/chat/ui/line_view.dart';
+import 'package:fambrella/features/chat/ui/message_list.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'chat_samples.dart';
+
+final _zeynep = withAyse('zeynep');
+final _toZeynep = '${conversation(_zeynep)}/messages';
+
+/// Everything that is written about messages below them, for example "Okundu".
+Finder _foot(String words) => find.textContaining(words, findRichText: true);
+
+Finder _line(String id) => find.byWidgetPredicate(
+  (widget) => widget is LineView && widget.line.id == id,
+);
+
+Future<void> _write(WidgetTester tester, TestApp app, String text) async {
+  await tester.enterText(find.byType(TextField), text);
+  await tester.pump();
+  await tester.tap(find.bySemanticsLabel(app.l10n.chatSend));
+  await _settle(tester);
+}
+
+/// Lets answers arrive and movements finish.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> _open(WidgetTester tester, TestApp app, String id) async {
+  await app.open(tester, path: Links.chat(id));
+  await _settle(tester);
+}
+
+/// A long evening: [count] messages of Can, one a minute, already read.
+List<Json> _evening(int count, {int from = 0, bool read = true}) => [
+  for (var i = from; i < from + count; i++)
+    messageJson(
+      'e$i',
+      from: 'can',
+      at: timeToJson(DateTime(2026, 12, 29, 18).add(Duration(minutes: i))),
+      body: 'Satır $i',
+      read: read ? ['ayse'] : [],
+    ),
+];
+
+void main() {
+  testApp('a message is there at once and says how far it has come', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, _zeynep);
+    await tester.enterText(find.byType(TextField), 'Seni kapıdan alırım');
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel(app.l10n.chatSend));
+    await tester.pump();
+    expect(find.text('Seni kapıdan alırım', findRichText: true), findsOne);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '',
+    );
+
+    await _settle(tester);
+    expect(_foot(app.l10n.chatSent), findsOne);
+    final sent = app.server.called('POST $_toZeynep').single;
+    expect((sent.body! as Json)['body'], 'Seni kapıdan alırım');
+
+    final now = timeToJson(shotTime.add(const Duration(minutes: 1)));
+    app.server.emit('chat.status', {
+      'conversationId': _zeynep,
+      'memberId': 'zeynep',
+      'deliveredUpTo': now,
+      'readUpTo': null,
+    });
+    await _settle(tester);
+    expect(_foot(app.l10n.chatDelivered), findsOne);
+
+    app.server.emit('chat.status', {
+      'conversationId': _zeynep,
+      'memberId': 'zeynep',
+      'deliveredUpTo': now,
+      'readUpTo': now,
+    });
+    await _settle(tester);
+    expect(_foot(app.l10n.chatRead), findsOne, reason: 'only the last one');
+  });
+
+  testApp('without internet it waits, says so, and goes once', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, _zeynep);
+    app.setOnline(false);
+    await tester.pump();
+    expect(find.text(app.l10n.chatOffline), findsOne);
+    await _write(tester, app, 'Geç kalma');
+    expect(find.text(app.l10n.chatWaiting), findsOne);
+    expect(app.server.called('POST $_toZeynep'), isEmpty);
+
+    app.setOnline(true);
+    await tester.pump(const Duration(seconds: 3));
+    await _settle(tester);
+    expect(find.text(app.l10n.chatWaiting), findsNothing);
+    expect(_foot(app.l10n.chatSent), findsOne);
+    expect(app.server.called('POST $_toZeynep'), hasLength(1));
+    expect(find.text('Geç kalma', findRichText: true), findsOne);
+  });
+
+  testApp('the answer is lost: sent twice, there once', (tester, app) async {
+    teachChat(app);
+    var tries = 0;
+    app.server.on('POST $_toZeynep', (request) {
+      final body = request.body! as Json;
+      // The server had it the first time already and answers the same again.
+      if (tries++ == 0) throw const LostAnswer();
+      return messageJson(
+        body.str('id'),
+        to: _zeynep,
+        from: 'ayse',
+        at: timeToJson(shotTime),
+        body: body.str('body'),
+      );
+    });
+    await _open(tester, app, _zeynep);
+    await _write(tester, app, 'Bir kere');
+    await tester.pump(const Duration(seconds: 5));
+    await _settle(tester);
+    final calls = app.server.called('POST $_toZeynep');
+    expect(calls, hasLength(2));
+    expect({
+      for (final call in calls) (call.body! as Json)['id'],
+    }, hasLength(1));
+    expect(find.text('Bir kere', findRichText: true), findsOne);
+  });
+
+  testApp('the server says no: its reason and the way on stand there', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    app.server.on(
+      'POST $_toZeynep',
+      (_) => throw const FakeError(
+        403,
+        'forbidden',
+        message: 'Hesabın incelendiği için şu an yazamazsın.',
+      ),
+    );
+    await _open(tester, app, _zeynep);
+    await _write(tester, app, 'Merhaba');
+    expect(find.text('Hesabın incelendiği için şu an yazamazsın.'), findsOne);
+    expect(_foot(app.l10n.chatFailed), findsOne);
+
+    teachChat(app);
+    await tester.tap(_foot(app.l10n.chatFailed));
+    await _settle(tester);
+    expect(_foot(app.l10n.chatFailed), findsNothing);
+    expect(_foot(app.l10n.chatSent), findsOne);
+  });
+
+  testApp('after a day of waiting nobody pretends that it will go', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, _zeynep);
+    app.setOnline(false);
+    await tester.pump();
+    await _write(tester, app, 'Bekliyorum');
+    await tester.pump(const Duration(hours: 24, minutes: 1));
+    await _settle(tester);
+    expect(find.text(app.l10n.chatWaiting), findsNothing);
+    expect(_foot(app.l10n.chatFailed), findsOne);
+  });
+
+  testApp('what my other phone writes appears here as my own', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, _zeynep);
+    arrive(
+      app,
+      messageJson(
+        'other',
+        to: _zeynep,
+        from: 'ayse',
+        at: timeToJson(shotTime),
+        body: 'Tabletten yazdım',
+      ),
+    );
+    await _settle(tester);
+    expect(tester.widget<LineView>(_line('other')).line.isMine, isTrue);
+  });
+
+  testApp('new messages are announced once and marked as read once', (
+    tester,
+    app,
+  ) async {
+    teachChat(
+      app,
+      messages: {
+        familyId: [
+          messageJson(
+            'old',
+            from: 'can',
+            at: at(7, 0),
+            body: 'a',
+            read: ['ayse'],
+          ),
+          messageJson('new1', from: 'can', at: at(9, 0), body: 'b'),
+          messageJson('new2', from: 'nermin', at: at(9, 1), body: 'c'),
+        ],
+      },
+    );
+    await _open(tester, app, familyId);
+    expect(find.text(app.l10n.chatNew(n: 2)), findsOne);
+    await tester.pump(const Duration(seconds: 1));
+    await _settle(tester);
+    final read = 'POST ${conversation(familyId)}/read';
+    expect(app.server.called(read).single.body, {'messageId': 'new2'});
+    // It stays for as long as the person is here, and what comes now is not in it.
+    arrive(app, messageJson('now', from: 'can', at: at(9, 41), body: 'd'));
+    await tester.pump(const Duration(seconds: 1));
+    await _settle(tester);
+    expect(find.text(app.l10n.chatNew(n: 2)), findsOne);
+    expect(app.server.called(read).last.body, {'messageId': 'now'});
+    expect(app.server.called(read), hasLength(2));
+  });
+
+  testApp('nothing is marked as read behind another page', (tester, app) async {
+    teachChat(app, messages: {familyId: _evening(2)});
+    await _open(tester, app, familyId);
+    await tester.pump(const Duration(seconds: 1));
+    app.server.requests.clear();
+    app.router.push(Links.chat(_zeynep)).ignore();
+    await _settle(tester);
+    arrive(app, messageJson('now', from: 'can', at: at(9, 41), body: 'd'));
+    await tester.pump(const Duration(seconds: 2));
+    final read = 'POST ${conversation(familyId)}/read';
+    expect(app.server.called(read), isEmpty);
+
+    app.router.pop();
+    await _settle(tester);
+    await tester.pump(const Duration(seconds: 1));
+    expect(app.server.called(read), hasLength(1));
+  });
+
+  testApp('whoever reads further up is left in peace', (tester, app) async {
+    teachChat(app, messages: {familyId: _evening(60)});
+    await _open(tester, app, familyId);
+    await tester.drag(find.byType(MessageList), const Offset(0, 900));
+    await _settle(tester);
+    final place = tester.getTopLeft(find.text('Satır 40', findRichText: true));
+
+    arrive(app, messageJson('n1', from: 'can', at: at(9, 41), body: 'Yeni'));
+    arrive(app, messageJson('n2', from: 'can', at: at(9, 41), body: 'Yeni 2'));
+    await _settle(tester);
+    expect(
+      tester.getTopLeft(find.text('Satır 40', findRichText: true)),
+      place,
+      reason: 'nothing on the screen has moved',
+    );
+    final button = find.bySemanticsLabel(RegExp(app.l10n.chatToNewest));
+    expect(find.descendant(of: button, matching: find.text('2')), findsOne);
+
+    await tester.tap(button);
+    await _settle(tester);
+    expect(find.text('Yeni 2', findRichText: true), findsOne);
+    expect(find.bySemanticsLabel(RegExp(app.l10n.chatToNewest)), findsNothing);
+  });
+
+  testApp('a new message pushes the others up while one is there', (
+    tester,
+    app,
+  ) async {
+    teachChat(app, messages: {familyId: _evening(40)});
+    await _open(tester, app, familyId);
+    final before = tester.getBottomLeft(_line('e39')).dy;
+    arrive(app, messageJson('n', from: 'can', at: at(9, 41), body: 'Yeni'));
+    await _settle(tester);
+    expect(tester.getBottomLeft(_line('n')).dy, closeTo(before, 1));
+    expect(tester.getBottomLeft(_line('e39')).dy, lessThan(before));
+  });
+
+  testApp('older pages come by themselves, and the place stays', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    app.server.on(
+      'GET ${conversation(familyId)}/messages',
+      (request) => switch (request.query['before']) {
+        null => messagesJson(_evening(40, from: 80), before: 'p2'),
+        'p2' => messagesJson(_evening(40, from: 40), before: 'p1'),
+        _ => messagesJson(_evening(40)),
+      },
+    );
+    await _open(tester, app, familyId);
+    for (var i = 0; i < 40; i++) {
+      await tester.drag(find.byType(MessageList), const Offset(0, 500));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await _settle(tester);
+    expect(find.text('Satır 0', findRichText: true), findsOne);
+    expect(
+      app.server.called('GET ${conversation(familyId)}/messages'),
+      hasLength(3),
+      reason: 'every page once',
+    );
+  });
+
+  testApp('an older page that does not come can be asked for again', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    var isBroken = true;
+    app.server.on('GET ${conversation(familyId)}/messages', (request) {
+      if (request.query['before'] == null) {
+        return messagesJson(_evening(30, from: 30), before: 'p1');
+      }
+      if (isBroken) throw const FakeError(500, 'internal');
+      return messagesJson(_evening(30));
+    });
+    await _open(tester, app, familyId);
+    for (var i = 0; i < 12; i++) {
+      await tester.drag(find.byType(MessageList), const Offset(0, 500));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await _settle(tester);
+    expect(find.text(app.l10n.chatEarlierFailed), findsOne);
+    isBroken = false;
+    await tester.tap(find.text(app.l10n.coreRetry));
+    await _settle(tester);
+    expect(find.text(app.l10n.chatEarlierFailed), findsNothing);
+  });
+
+  testApp('more is new than fits: the talk opens where it begins', (
+    tester,
+    app,
+  ) async {
+    final evening = _evening(60, read: false);
+    teachChat(
+      app,
+      messages: {
+        familyId: [..._evening(10), ...evening.skip(10)],
+      },
+    );
+    await _open(tester, app, familyId);
+    expect(find.text(app.l10n.chatNew(n: 50)), findsOne);
+    expect(find.text('Satır 10', findRichText: true), findsOne);
+    expect(find.text('Satır 59', findRichText: true), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    expect(
+      app.server.called('POST ${conversation(familyId)}/read'),
+      isEmpty,
+      reason: 'the newest has not been on the screen',
+    );
+  });
+
+  testApp('one sees who is writing, and says so sparingly oneself', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, familyId);
+    void types(String who) => app.server.emit('chat.typing', {
+      'conversationId': familyId,
+      'memberId': who,
+    });
+    types('zeynep');
+    await _settle(tester);
+    expect(find.text(app.l10n.chatTypingName(name: 'Zeynep')), findsOne);
+    types('can');
+    await _settle(tester);
+    expect(find.text(app.l10n.chatTypingMany(n: 2)), findsOne);
+    await tester.pump(const Duration(seconds: 8));
+    expect(find.text(app.l10n.chatTypingMany(n: 2)), findsNothing);
+
+    for (final text in ['M', 'Me', 'Mer', 'Merh']) {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    final told = app.server.sockets.last.heard.where(
+      (message) => message['type'] == 'typing',
+    );
+    expect(told, hasLength(1));
+  });
+
+  testApp('words that were not sent are still there later', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await app.open(tester, path: Links.messages);
+    await _settle(tester);
+    app.router.push(Links.chat(withAyse('can'))).ignore();
+    await _settle(tester);
+    await tester.enterText(find.byType(TextField), 'Yarın saat');
+    await tester.pump(const Duration(seconds: 1));
+    app.router.pop();
+    await _settle(tester);
+    expect(
+      find.text(app.l10n.chatDraft(text: 'Yarın saat')),
+      findsOne,
+      reason: 'the list says so',
+    );
+    app.router.push(Links.chat(withAyse('can'))).ignore();
+    await _settle(tester);
+    expect(find.widgetWithText(TextField, 'Yarın saat'), findsOne);
+  });
+
+  testApp('one tap sends an answer that is ready', (tester, app) async {
+    teachChat(app);
+    await _open(tester, app, _zeynep);
+    await tester.tap(find.text('Yoldayım'));
+    await _settle(tester);
+    final body = app.server.called('POST $_toZeynep').single.body! as Json;
+    expect((body['kind'], body['body']), ('quick', 'Yoldayım'));
+
+    await tester.enterText(find.byType(TextField), 'A');
+    await _settle(tester);
+    expect(find.text('Geldim').hitTestable(), findsNothing);
+  });
+
+  testApp('a text that is too long is cut where the server would refuse it', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, _zeynep);
+    await tester.enterText(find.byType(TextField), '${'a' * 3999}\u{1F600}b');
+    await tester.pump();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'a' * 3999, reason: 'no half emoji');
+    expect(find.text(app.l10n.chatTooLong(n: 4000)), findsOne);
+  });
+
+  testApp('a message can be copied, reported and, if it is mine, deleted', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    await _open(tester, app, familyId);
+    await tester.longPress(find.text('Tatlı benden', findRichText: true));
+    await _settle(tester);
+    expect(find.text(app.l10n.chatReport), findsOne);
+    expect(find.text(app.l10n.chatDeleteForAll), findsNothing);
+    await tester.tap(find.text(app.l10n.coreCopy));
+    await _settle(tester);
+    expect(copied, 'Tatlı benden');
+
+    final mine = find.text(
+      'Dişçiden çıkınca biz de geliriz',
+      findRichText: true,
+    );
+    await tester.longPress(mine);
+    await _settle(tester);
+    expect(find.text(app.l10n.chatReport), findsNothing);
+    expect(
+      find.text(app.l10n.chatWhoWaits(names: 'Kemal')),
+      findsOne,
+      reason: 'his phone is off',
+    );
+    await tester.tap(find.text(app.l10n.chatDeleteForAll));
+    await _settle(tester);
+    expect(find.text(app.l10n.chatDeleteBody), findsOne);
+    await tester.tap(find.text(app.l10n.chatDeleteForAll));
+    await _settle(tester);
+    expect(mine, findsNothing);
+    expect(find.text(app.l10n.chatDeletedByMe), findsOne);
+    expect(app.server.called('DELETE $familyPath/messages/f6'), hasLength(1));
+  });
+
+  testApp('somebody deletes a message: it says so here, too', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, familyId);
+    arrive(
+      app,
+      messageJson('f4', from: 'mehmet', at: at(8, 31), deletedAt: at(9, 41)),
+    );
+    await _settle(tester);
+    expect(find.text('Tatlı benden', findRichText: true), findsNothing);
+    expect(find.text(app.l10n.chatDeleted), findsOne);
+    await tester.longPress(
+      find.text(app.l10n.chatDeleted),
+      warnIfMissed: false,
+    );
+    await _settle(tester);
+    expect(find.text(app.l10n.coreCopy), findsNothing);
+  });
+
+  testApp('blocking says what stays, closes the field and can be undone', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, _zeynep);
+    await tester.tap(find.text('Zeynep').first);
+    await _settle(tester);
+    await tester.tap(find.text(app.l10n.chatBlock));
+    await _settle(tester);
+    expect(find.text(app.l10n.chatBlockBody), findsOne);
+    await tester.tap(find.text(app.l10n.chatBlock));
+    await _settle(tester);
+    expect(app.server.called('PATCH ${conversation(_zeynep)}').single.body, {
+      'blocked': true,
+    });
+  });
+
+  testApp('what cannot be blocked right now goes back and says why', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, _zeynep);
+    app.setOnline(false);
+    await tester.pump();
+    await tester.tap(find.text('Zeynep').first);
+    await _settle(tester);
+    await tester.tap(find.text(app.l10n.chatBlock));
+    await _settle(tester);
+    await tester.tap(find.text(app.l10n.chatBlock));
+    await _settle(tester);
+    expect(find.byType(TextField), findsOne);
+    expect(find.text(app.l10n.coreOfflineTitle), findsOne);
+  });
+
+  testApp('somebody who has left can be read but not written to', (
+    tester,
+    app,
+  ) async {
+    final id = withAyse('elif');
+    teachChat(
+      app,
+      conversations: [
+        conversationJson(
+          id,
+          partner: 'elif',
+          writable: false,
+          former: [
+            {'id': 'elif', 'displayName': 'Elif', 'colorIndex': 6},
+          ],
+        ),
+      ],
+    );
+    app.server.answer(
+      'GET ${conversation(id)}/messages',
+      messagesJson([
+        messageJson('x', to: id, from: 'elif', at: at(8, 0), body: 'Hoşça kal'),
+      ]),
+    );
+    await _open(tester, app, id);
+    expect(find.text('Elif'), findsOne);
+    expect(find.text('Hoşça kal', findRichText: true), findsOne);
+    expect(find.text(app.l10n.chatClosed), findsOne);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.bySemanticsLabel(app.l10n.chatCall), findsNothing);
+  });
+
+  testApp('a conversation that is not ours is gone', (tester, app) async {
+    teachChat(app);
+    await _open(tester, app, 'somewhere-else');
+    expect(find.byType(FbGone), findsOne);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testApp('never opened and no internet: one can still write', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    app.setOnline(false);
+    await _open(tester, app, withAyse('mehmet'));
+    expect(find.text(app.l10n.coreRetry), findsOne);
+    await _write(tester, app, 'Eve gelince ara');
+    expect(find.text('Eve gelince ara', findRichText: true), findsOne);
+    expect(find.text(app.l10n.chatWaiting), findsOne);
+  });
+
+  testApp(
+    'a child reads what matters where nothing is written yet',
+    me: 'can',
+    (tester, app) async {
+      app.server
+        ..answer('GET $familyPath/conversations', listToJson(const []))
+        ..answer('GET $familyPath/quick-replies', {'items': <String>[]})
+        ..answer(
+          'GET ${conversation(familyId)}/messages',
+          messagesJson(const []),
+        );
+      await _open(tester, app, familyId);
+      expect(find.text(app.l10n.chatFirst), findsOne);
+      expect(find.text(app.l10n.chatSafety), findsOne);
+      arrive(
+        app,
+        messageJson('a', from: 'ayse', at: at(9, 41), body: 'Hoş geldin'),
+      );
+      await _settle(tester);
+      expect(find.text(app.l10n.chatSafety), findsNothing);
+    },
+  );
+
+  testApp('a screen reader hears who says what, when', (tester, app) async {
+    teachChat(app);
+    await _open(tester, app, familyId);
+    final line = tester.getSemantics(
+      find.text('Tatlı benden', findRichText: true),
+    );
+    expect(line.label, contains('Mehmet'));
+    expect(line.label, contains('Tatlı benden'));
+  });
+}
