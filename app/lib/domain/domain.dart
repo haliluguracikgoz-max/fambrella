@@ -20,6 +20,7 @@ export 'package:fambrella/domain/family/invitation.dart';
 export 'package:fambrella/domain/family/member_ui.dart';
 export 'package:fambrella/domain/family/person_words.dart';
 export 'package:fambrella/domain/family/phone_code.dart';
+export 'package:fambrella/domain/family/plan.dart';
 export 'package:fambrella/domain/family/visibility.dart';
 export 'package:fambrella/domain/history/day_words.dart';
 export 'package:fambrella/domain/history/history.dart';

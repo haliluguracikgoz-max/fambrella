@@ -4,6 +4,12 @@ import 'package:fambrella/features/settings/data/typed_word.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
+/// Whether the person goes on paying after the account is gone. Only they can end that.
+final _paysOnProvider = FutureProvider.autoDispose<bool>(
+  (ref) async =>
+      FbBuild.plus && ((await findMyPlus(ref))?.plan.renews ?? false),
+);
+
 /// What goes with the account, what stays, and one word against a slip of the finger.
 class DeletePage extends ConsumerStatefulWidget {
   const DeletePage({super.key});
@@ -75,8 +81,7 @@ class _DeletePageState extends ConsumerState<DeletePage> {
     final l10n = context.l10n;
     final t = context.type;
     final hasFamily = ref.watch(activeFamilyProvider) != null;
-    final hasPlus =
-        FbBuild.plus && ref.watch(familyNowProvider)?.plan == FamilyPlan.plus;
+    final paysOn = ref.watch(_paysOnProvider).valueOrNull ?? false;
     final typeWord = l10n.settingsDeleteType(word: l10n.settingsDeleteWord);
     return FbPage(
       title: l10n.settingsDeleteTitle,
@@ -107,14 +112,14 @@ class _DeletePageState extends ConsumerState<DeletePage> {
             ]),
             Padding(
               // A row brings 12 of its own.
-              padding: EdgeInsets.fromLTRB(20, 16, 20, hasPlus ? 12 : 32),
+              padding: EdgeInsets.fromLTRB(20, 16, 20, paysOn ? 12 : 32),
               child: Text(
                 l10n.settingsDeleteStays,
                 style: t.body.tinted(context.colors.inkSoft),
               ),
             ),
           ],
-          if (hasPlus) ...[
+          if (paysOn) ...[
             FbRow(
               icon: FbIcons.sparkle,
               title: l10n.settingsDeletePlus,

@@ -19,6 +19,8 @@
   "planTerms": "Renews by itself on Google Play, where you can cancel. SOS, sirens, location and “How are you?” are always free.",
   "planSoon": "Coming soon",
   "planFree": "SOS, sirens, location and “How are you?” are always free.",
+  "planTermsOfUse": "Terms of Use",
+  "planPolicy": "Privacy Policy",
   "planShopSilent": "Google Play didn’t answer. Try again in a moment.",
 
   "planWaits": "Waiting for your payment",
@@ -29,9 +31,20 @@
   "planPaid": "We’ve got your payment",
   "planPaidBody": "Fambrella Plus starts by itself in a moment, or as soon as you’re online.",
 
+  "planElsewhere": "Your subscription is in another family",
+  "@planElsewhere": {
+    "description": "Somebody belongs to two families and pays for the other one"
+  },
+  "planElsewhereBody": "Fambrella Plus works in one family at a time. If you move it here, the other one only sees today and yesterday.",
+  "planMove": "Move it here",
+
   "planOn": "Fambrella Plus is on",
   "planOnBody": "The whole family sees the last 30 days.",
-  "planOnUntil": "The whole family sees the last 30 days.\nPaid until {date}.",
+  "planRenews": "The subscription renews by itself.",
+  "planEnds": "The subscription is cancelled. Plus stays on until the paid period ends.",
   "planManage": "Manage subscription",
-  "planManagedBy": "Whoever bought it manages it on Google Play."
+  "planManagedBy": "{name} manages the subscription.",
+  "@planManagedBy": {
+    "description": "Shown to the others in the family. {name} is whoever bought it"
+  }
 }

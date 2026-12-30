@@ -12,6 +12,7 @@ dependencies:
   clock: ^1.1.2
   collection: ^1.19.1
   connectivity_plus: ^7.3.2
+  crypto: ^3.0.8
   device_info_plus: ^13.3.0
   dio: ^5.12.0
   fb_alert:
@@ -36,6 +37,7 @@ dependencies:
   image: ^4.15.1
   image_picker: ^1.2.4
   in_app_purchase: ^3.3.1
+  in_app_purchase_android: ^0.5.0
   intl: ^0.20.2
   just_audio: ^0.10.6
   maplibre_gl: ^0.27.1

@@ -10,6 +10,8 @@
   "planTerms": "Google Play’de kendiliğinden yenilenir, orada iptal edilir. SOS, siren, konum ve “Nasılsın?” hep ücretsizdir.",
   "planSoon": "Yakında",
   "planFree": "SOS, siren, konum ve “Nasılsın?” hep ücretsizdir.",
+  "planTermsOfUse": "Kullanım Koşulları",
+  "planPolicy": "Gizlilik Politikası",
   "planShopSilent": "Google Play yanıt vermedi. Biraz sonra tekrar dene.",
 
   "planWaits": "Ödemen bekleniyor",
@@ -17,9 +19,14 @@
   "planPaid": "Ödemen alındı",
   "planPaidBody": "Fambrella Plus birazdan kendiliğinden açılır. İnternetin yoksa bağlanınca.",
 
+  "planElsewhere": "Aboneliğin başka bir ailede",
+  "planElsewhereBody": "Fambrella Plus aynı anda tek bir ailede olur. Buraya taşırsan öbür aile yalnızca bugünü ve dünü görür.",
+  "planMove": "Bu aileye taşı",
+
   "planOn": "Fambrella Plus açık",
   "planOnBody": "Bütün aile son 30 günü görür.",
-  "planOnUntil": "Bütün aile son 30 günü görür.\n{date} tarihine kadar ödendi.",
+  "planRenews": "Abonelik kendiliğinden yenilenir.",
+  "planEnds": "Abonelik iptal edildi. Plus, ödenen sürenin sonuna kadar açık kalır.",
   "planManage": "Aboneliği yönet",
-  "planManagedBy": "Aboneliği, satın alan kişi Google Play’de yönetir."
+  "planManagedBy": "Aboneliği {name} yönetiyor."
 }

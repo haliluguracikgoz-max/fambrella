@@ -105,15 +105,13 @@ void keepDevices(TestApp app, List<Json> devices) {
   }
 }
 
-/// The family of the pictures with Fambrella Plus.
-Json familyWithPlusJson() => {
-  ...familyJson(),
-  'family': {
-    'id': familyId,
-    'name': familyName,
-    'plan': 'plus',
-    'planUntil': '2027-03-14T09:00:00.000Z',
-  },
+/// The answer to `GET /families/yilmaz/plan` when [buyerId] pays for Fambrella Plus.
+Json planJson({String buyerId = 'ayse', bool renews = true}) => {
+  'plan': 'plus',
+  'renews': renews,
+  'buyerId': buyerId,
+  'limits': {'historyDays': 30},
+  'canManage': true,
 };
 
 /// Stands in for the page of `f-family` on which a family gets a new owner.
