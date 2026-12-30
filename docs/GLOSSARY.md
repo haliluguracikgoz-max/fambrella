@@ -72,14 +72,14 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | roles, the same for women and men | Responsable, Admin, Adulte, Senior, 13–17 ans, Aide à domicile, Aide | Titulaire, Administrateur, Personne âgée, Aidant |
 | "Are you OK?", when there is reason to worry | Tout va bien ? | Ça va ?, which is also a hello |
 | somebody is told | nous prévenons vos proches de confiance | sont prévenus: it has a gender, and nobody does it |
-| hold | Appuyez 2 secondes; Appuyez plus longtemps | Maintenez |
+| hold | Appuyez 2 secondes; on the button itself: Appuyez longuement; after a press that was too short: Appuyez plus longtemps | Maintenez |
 | sound a siren | déclencher une sirène; la sirène sonne | lancer, activer |
 | end (an SOS, a trip, a timer) | arrêter | mettre fin à, terminer |
 | the timer runs out | arrive à zéro | expire |
 | taken, skipped, missed | c’est pris, prise sautée, prise manquée | oubliée: a reproach; ignorée: only the reminder |
 | location | position; "Position masquée" when somebody does not share it. "Localisation" is the switch of Android | géolocalisation |
 | last heard from a phone | dernier signal | vu, dernier signe |
-| somebody has arrived | est à la maison; est à destination; vient d’arriver; the noun Arrivée | est arrivé |
+| somebody has arrived | est à la maison; est à destination; later: a atteint sa destination; vient d’arriver; the noun Arrivée | est arrivé |
 | lock screen | écran verrouillé | |
 | done (closes a wheel or a sheet) | Valider | Terminé |
 | not now | Plus tard | Pas maintenant: breaks into two lines beside another button |
@@ -93,6 +93,13 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | report something to us | signaler, un signalement | dénoncer |
 | hold a message or a line with the finger | gardez le doigt dessus | maintenez, appui long |
 | called off | c’est annulé: fits every event | annulé, annulée |
+| Fambrella is off | Fambrella est désactivé; with a name: Fambrella est désactivé chez {name} | désactivée; le téléphone de {name} |
+| several people, or the reader, are told | nous prévenons {names}; Alerte envoyée à vous, Mehmet et Nermin (not "Au courant": it may not have arrived yet) | {names} ont été prévenus: it has a gender |
+| the emergency services | les secours | les services d’urgence |
+| practise, try | essayer, un essai: "ceci est un essai" is what everybody knows from sirens | s’entraîner, un exercice |
+| no movement, inactivity | sans activité, une inactivité | sans mouvement |
+| a permission or setting that is missing | un réglage à faire | un paramètre manquant |
+| the tile in the quick settings | les réglages rapides | la tuile: that is the one on the watch |
 
 - Nobody knows whether Can is he or she, or who holds the phone. Verbs with "avoir" (a rejoint la famille), "sort de l’école", "vient de", nouns and words with one form (injoignable, en retard) fit everybody; "arrivé", "connecté", "seul" about a person do not. No brackets, slashes or middle dots.
 - A name never stands after "de", "que" or an article, because nobody can know whether it needs "d’": "{name} : téléphone éteint", not "le téléphone de {name}". After such a word the name of a family stands in « ».
@@ -233,17 +240,28 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 | sound the siren | Tocar a sirene; a sirene toca | Acionar, Disparar |
 | the role of somebody | função | papel: "mudou seu papel na família" is a family drama |
 | delete the family, hand it over, removed from it | apagar o grupo da família, passar a administração, não está mais no grupo | apagar a família: slang for killing; não faz mais parte da família: what one says when disowning somebody |
-| X sees you | vê onde você está, vê sua localização | vê você: a question of eyesight |
+| X sees you | vê onde você está, vê sua localização; "Visível para 5 pessoas" where the line is short | vê você: a question of eyesight |
 | we remind you | avisamos você, vamos avisar você | lembramos você: also "we remember you" |
 | a phone that cannot be reached | Sem contato com o celular de Ayşe | Ayşe: celular sem contato: a label, not a sentence |
 | it ended by itself | foi encerrado automaticamente | se encerrou sozinho |
 | a page of the app | tela | página: that is in a browser |
+| start (an SOS, a timer, a trip) | Iniciar | Ligar: that is a phone call; Sair, for a trip: also "sign out" |
+| try it | Treinar the SOS, where one practises something; Testar the siren, a notification, the accident alert, which only make a noise | one word for both |
+| a dose that nobody has confirmed | Dose das 09:00 sem confirmação | não foi tomada: nobody knows that, and a second pill would be dangerous |
+| whom one may tell of a silent SOS | só à polícia ou à ambulância | serviços de emergência: one has to know at once who that is |
+| trip | trajeto; "Chegada não confirmada", when nobody saw the arrival | viagem: with suitcases |
+| around 10:10 | por volta das 10:10; "pelas 10:10" in a small button | umas 10:10; ca. |
+| consent, health card, conditions | consentimento (retirar), ficha médica, problemas de saúde | autorização, cartão, doenças |
+| nobody has got the SOS yet | Ninguém recebeu ainda | Seu SOS ainda não chegou a ninguém: two lines, and the round clock moves |
+| call the emergency number | ligue para o {number} | ligue para {number}: that is a person |
+| a time that may carry a day | behind a colon or a comma: "Terminou: ontem, 14:30"; "às" only before a bare time | Terminou às ontem, 14:30 |
 
 - Roles, on every phone the same for women and men: Admin principal, Admin, Pessoa adulta, Familiar de mais idade, 13–17 anos, Ajuda a cuidar, Ajudante. Several admins: os admins.
 - Nobody knows whether Can is he or she. A person is the subject of a verb ("Can chegou", "Can está sem contato"), never of a word with a gender ("atrasado", "convidado"), and the others are "essa pessoa", "quem você escolheu", "sua família". Names stand where no article is needed: "o celular de Can" and "a localização de Can" are fine, "do Can" is not.
 - A button is an infinitive (Enviar, Tocar a sirene), an instruction an imperative (Segure por 2 segundos). The app is an unspoken "nós" (Avisamos sua família), never "a gente". "Avisamos", "apagamos" and "enviamos" are present and past at once: what is still to come, and a frightened reader could take for done, is "vamos avisar". "Te" only in what people say to each other (Já te ligo).
 - A short date brings its own full stop (30 de dez.), so no sentence ends with a date.
-- "guarda-chuva" in a title is written `guarda-\u2060chuva` in the file: the invisible joiner keeps the word on one line, and the hyphen stays the one of our font.
+- A sentence names what it speaks of (A assinatura se renova, O celular pode não perceber) and does not begin with "Ela" or without a subject: the page may put another sentence in front of it.
+- "guarda-chuva" in a title is written `guarda-\u2060chuva` in the file: the invisible joiner keeps the word on one line, and the hyphen stays the one of our font. The same in `e-\u2060mail`.
 
 ## Arabic (ar)
 

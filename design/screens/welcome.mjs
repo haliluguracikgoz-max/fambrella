@@ -73,12 +73,15 @@ const join = (k) => {
     <div style="flex:1"></div>${keyboard(k)}`);
 };
 
-const fresh = (k) => {
+// Whoever is too young learns it where the server would say so as well: below the field. Then the sentence of the server
+// takes the place of the line, and the button leads on, because the same one again would only be refused again.
+const fresh = (k, { refused = false } = {}) => {
   const { t } = k;
+  const line = refused ? t('Aileyi yalnızca 18 yaşını doldurmuş biri kurabilir. Bir yetişkin kursun, sonra seni davet etsin.', 'Only someone aged 18 or over can start a family. Ask an adult to start it and invite you.') : t('18 yaşından küçüksen bir yetişkinden davet iste.', 'Under 18? Ask an adult to invite you.');
   return `${umbrella(k, { count: 3, lit: 1, edge: 220, lean: 0.3, faces: [{ who: 'ayse', place: true, bare: true }, 'ayse', { who: 'ayse', place: true, bare: true }], size: 72 })}${screen(k, `<div style="height:212px;position:relative;flex:none"><div style="position:absolute;top:4px;inset-inline-start:4px;color:var(--on-canopy)">${k.iconButton('arrowLeft')}</div></div>
     <h1 class="title" style="padding:0 20px">${t('Ailenizin adı ne olsun?', 'What do you call your family?')}</h1>
-    <div style="padding:16px 20px 0"><div class="field focus"><span class="body grow">Bizimkiler<span class="caret"></span></span></div></div>
-    <div style="flex:1"></div><div class="above-keys">${k.button(t('Aileyi kur', 'Start the family'))}</div>${keyboard(k)}`, { light: true })}`;
+    <div style="padding:16px 20px 0"><div class="field focus"><span class="body grow">Bizimkiler<span class="caret"></span></span></div><p class="caption" style="padding-top:8px;color:var(${refused ? '--sos-text' : '--ink-soft'})">${line}</p></div>
+    <div style="flex:1"></div><div class="above-keys">${k.button(refused ? t('Davetim var', 'I have an invitation') : t('Aileyi kur', 'Start the family'))}</div>${keyboard(k)}`, { light: true })}`;
 };
 
 // Before joining the server tells the names of the inviter and of the family, the role and the name prepared for me, nothing else.
@@ -173,7 +176,8 @@ export default {
   name: { looks: ['tr', 'dark'], render: nameIt },
   start: { render: start },
   join: { render: join },
-  new: { render: fresh },
+  new: { looks: ['tr', 'dark', 'big'], render: (k) => fresh(k) },
+  'new-refused': { render: (k) => fresh(k, { refused: true }) },
   invited: { looks: ['tr', 'big'], render: (k) => invited(k) },
   'invited-child': { render: (k) => invited(k, { child: true }) },
   share: { render: share },

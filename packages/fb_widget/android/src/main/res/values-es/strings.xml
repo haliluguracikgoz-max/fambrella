@@ -14,8 +14,8 @@
     <string name="fb_widget_nobody_shares">Ubicación sin compartir</string>
 
     <!-- The licence is over: Fambrella is off on this phone. The first two also stand under somebody else whose app is off. -->
-    <string name="fb_widget_closed">Fambrella está desactivado</string>
-    <string name="fb_widget_closed_short">Desactivado</string>
+    <string name="fb_widget_closed">Fambrella está desactivada</string>
+    <string name="fb_widget_closed_short">Desactivada</string>
     <string name="fb_widget_unseen">Tu familia no te ve</string>
     <string name="fb_widget_open_again">Activar</string>
 

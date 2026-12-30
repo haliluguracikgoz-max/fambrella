@@ -80,6 +80,17 @@ final endedOnceJson = licenceJson(
   kind: 'year',
 );
 
+/// The same where nobody hears an alarm any more, see `LICENCE_ALARMS=closed`.
+final endedWithoutAlarmsJson = {
+  ...endedJson,
+  'alarms': false,
+  'alarmsWhenOff': false,
+};
+
+/// The free days while the app is tried out before it is published: they begin weeks
+/// later, see `LICENCE_OPEN_UNTIL`.
+final longTrialJson = licenceJson(until: '2027-02-22T12:00:00.000Z');
+
 /// The last days of a single year: the first message about it has come.
 final yearNearlyOverJson = paidYearJson(until: '2027-01-01T12:00:00.000Z');
 const _yesterday = Duration(days: 1);
