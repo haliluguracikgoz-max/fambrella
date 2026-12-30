@@ -95,6 +95,7 @@ androidComponents {
                         add("permission.USE_EXACT_ALARM")
                         add("permission.ACTIVITY_RECOGNITION")
                         add("isMonitoringTool")
+                        add("com.amazon.")
                         if (!isOn("FB_SEND_SMS")) add("permission.SEND_SMS")
                         if (!isOn("FB_SPECIAL_USE")) {
                             add("permission.FOREGROUND_SERVICE_SPECIAL_USE")

@@ -56,7 +56,7 @@ void main() {
       await tester.settle();
       await tester.tap(button('Abone ol'));
       await tester.settle();
-      expect(shop.calls, contains(('buy', licenceId)));
+      expect(shop.calls, contains(('buy subscription', licenceId)));
       expect(find.text('Aboneliğin açık'), findsOneWidget);
       expect(find.text('30 Aralık 2027 günü yenilenir'), findsOneWidget);
       expect(app.read(purchaseProvider), isNull);
@@ -79,7 +79,7 @@ void main() {
       ];
       await tester.tap(button('Abone ol'));
       await tester.settle();
-      expect(shop.calls, contains(('buy', licenceId)));
+      expect(shop.calls, contains(('buy subscription', licenceId)));
       expect([
         for (final text in tester.widgetList<Text>(find.byType(Text)))
           text.data ?? text.textSpan!.toPlainText(),
@@ -165,14 +165,47 @@ void main() {
       expect(isOn(tester, 'Abone ol'), isTrue);
     });
 
-    testApp('pays for another e-mail: two ways out', (tester, app) async {
-      FakeShop(app).bought = Checkout.elsewhere;
-      final opened = watchOutside(app);
+    testApp('pays for another e-mail: sign in with that one, or pay once', (
+      tester,
+      app,
+    ) async {
+      final shop = FakeShop(app)
+        ..bought = Checkout.elsewhere
+        ..boughtOnce = Checkout.paid;
       await app.open(tester, path: Links.licence);
       await tester.settle();
       await tester.tap(button('Abone ol'));
       await tester.settle();
       expect(find.textContaining('başka bir e-posta için'), findsOneWidget);
+      expect(find.textContaining('₺249,99, kendiliğinden'), findsOneWidget);
+      await tester.tap(button('Öbür e-postayla gir'));
+      await tester.settle();
+      expect(find.text('Bu telefondan çıkış yapılsın mı?'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.settle();
+
+      app.server.answer(refresh, paidYearJson());
+      await tester.tap(button('Abone ol'));
+      await tester.settle();
+      await tester.tap(button('1 yıl için bir kez öde'));
+      await tester.settle();
+      expect(shop.calls, contains(('buy year', licenceId)));
+      expect(find.text('Yılın ödendi'), findsOneWidget);
+    });
+
+    testApp('sells no single year: then only another account is left', (
+      tester,
+      app,
+    ) async {
+      FakeShop(app)
+        ..bought = Checkout.elsewhere
+        ..sellsYear = false;
+      final opened = watchOutside(app);
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      await tester.tap(button('Abone ol'));
+      await tester.settle();
+      expect(button('1 yıl için bir kez öde'), findsNothing);
       await tester.tap(button('Google Play’i aç'));
       await tester.settle();
       expect(opened.single.host, 'play.google.com');
@@ -182,7 +215,6 @@ void main() {
       await tester.settle();
       await tester.tap(button('Öbür e-postayla gir'));
       await tester.settle();
-      expect(find.text('Bu telefondan çıkış yapılsın mı?'), findsOneWidget);
       await tester.tap(find.text(app.l10n.coreSignOut).last);
       await tester.settle();
       expect(app.path, Links.welcome);
@@ -367,7 +399,7 @@ void main() {
       expect(find.text('Yardım iste'), findsOneWidget);
       await tester.tap(find.text('Abone ol'));
       await tester.settle();
-      expect(shop.calls, contains(('buy', licenceId)));
+      expect(shop.calls, contains(('buy subscription', licenceId)));
     });
   });
 
@@ -421,6 +453,173 @@ void main() {
       await tester.settle();
       expect(find.text('Aboneliğin açık'), findsWidgets);
       expect(find.textContaining('yenilenir'), findsNothing);
+    });
+  });
+
+  group('from 13 to 17', () {
+    /// Everything somebody can read on the page.
+    String words(WidgetTester tester) => [
+      for (final text in tester.widgetList<Text>(find.byType(Text)))
+        text.data ?? text.textSpan!.toPlainText(),
+    ].join('\n').toLowerCase();
+
+    testApp('a year is paid once, and a parent can approve it', me: 'zeynep', (
+      tester,
+      app,
+    ) async {
+      final shop = FakeShop(app)..bought = Checkout.waits;
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      expect(find.text('1 yıl'), findsOneWidget);
+      expect(find.text('₺249,99'), findsOneWidget);
+      expect(
+        find.text(
+          'Kendiliğinden yenilenmez. Kalan günlerin bitince başlar. '
+          'Annen, baban veya vasin onaylayabilir ya da ödeyebilir.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Geri yükle'), findsNothing);
+      expect(words(tester), isNot(contains('abone')));
+
+      await tester.tap(button('Satın al'));
+      await tester.settle();
+      expect(shop.calls.toSet(), {
+        ('offer year', licenceId),
+        ('buy year', licenceId),
+      });
+      expect(find.text('Onay bekleniyor'), findsOneWidget);
+      expect(find.textContaining('bir yılın kendiliğinden'), findsOneWidget);
+      expect(words(tester), isNot(contains('abone')));
+      await tester.tap(button('Tekrar iste'));
+      await tester.settle();
+      expect(isOn(tester, 'Satın al'), isTrue);
+    });
+
+    testApp('approved days later it opens by itself', me: 'zeynep', (
+      tester,
+      app,
+    ) async {
+      setLicence(app, endedJson, me: 'zeynep');
+      FakeShop(app).bought = Checkout.waits;
+      await app.open(tester, path: Links.home, leadsTo: Links.licence);
+      expect(words(tester), isNot(contains('abone')));
+      await tester.tap(button('Satın al'));
+      await tester.settle();
+      expect(find.text('Onay bekleniyor'), findsOneWidget);
+
+      setLicence(app, paidYearJson(), me: 'zeynep');
+      app.server.emit('licence.changed', paidYearJson());
+      await tester.settle();
+      expect(find.text('Şemsiyen açık'), findsOneWidget);
+      expect(find.text('5 Ocak 2028 günü biter, yenilenmez'), findsOneWidget);
+      expect(app.read(purchaseProvider), isNull);
+    });
+
+    testApp('when the year is over it says so', me: 'zeynep', (
+      tester,
+      app,
+    ) async {
+      setLicence(app, endedOnceJson, me: 'zeynep');
+      FakeShop(app);
+      await app.open(tester, path: Links.home, leadsTo: Links.licence);
+      expect(find.text('Ödediğin yıl 29 Aralık günü bitti.'), findsOneWidget);
+      // No days are left that it could wait for.
+      expect(find.textContaining('Kalan günlerin'), findsNothing);
+      expect(words(tester), isNot(contains('abone')));
+    });
+
+    testApp('with the big buttons the same', me: 'zeynep', (tester, app) async {
+      setLicence(app, endedJson, me: 'zeynep');
+      useBigButtons(app, me: 'zeynep');
+      final shop = FakeShop(app)..bought = Checkout.waits;
+      await app.open(tester, path: Links.home, leadsTo: Links.licence);
+      expect(find.text('1 yıl için ₺249,99'), findsOneWidget);
+      expect(words(tester), isNot(contains('abone')));
+      await tester.tap(find.text('Satın al'));
+      await tester.settle();
+      expect(shop.calls, contains(('buy year', licenceId)));
+      expect(find.text('Onay bekleniyor'), findsOneWidget);
+      expect(button('Tekrar iste'), findsOneWidget);
+    });
+
+    testApp('without the store another phone can pay', me: 'zeynep', (
+      tester,
+      app,
+    ) async {
+      FakeShop(app).problem = ShopProblem.noStore;
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      expect(find.textContaining('aynı e-postayla ödenirse'), findsOneWidget);
+      expect(words(tester), isNot(contains('abone')));
+    });
+  });
+
+  group('a single year that is paid', () {
+    testApp('says until when, and there is nothing to end', me: 'zeynep', (
+      tester,
+      app,
+    ) async {
+      setLicence(app, paidYearJson(), me: 'zeynep');
+      final shop = FakeShop(app);
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      expect(find.text('Yılın ödendi'), findsWidgets);
+      expect(find.text('5 Ocak 2028 günü biter, yenilenmez'), findsOneWidget);
+      expect(find.text('Aboneliği yönet'), findsNothing);
+      expect(button('Satın al'), findsNothing);
+      expect(shop.calls, isEmpty, reason: 'nothing is for sale');
+    });
+
+    testApp('offers the next one in its last days', me: 'zeynep', (
+      tester,
+      app,
+    ) async {
+      setLicence(app, yearNearlyOverJson, me: 'zeynep');
+      final shop = FakeShop(app);
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      expect(find.text('Yılın ödendi'), findsWidgets);
+      expect(
+        find.textContaining('Kalan günlerin bitince başlar.'),
+        findsOneWidget,
+      );
+      app.server.answer(
+        refresh,
+        paidYearJson(until: '2028-01-01T12:00:00.000Z'),
+      );
+      await tester.tap(button('Satın al'));
+      await tester.settle();
+      expect(shop.calls, contains(('buy year', licenceId)));
+      expect(find.text('1 Ocak 2028 günü biter, yenilenmez'), findsOneWidget);
+      expect(button('Satın al'), findsNothing);
+    });
+
+    testApp('and while that waits, it says for what', me: 'zeynep', (
+      tester,
+      app,
+    ) async {
+      setLicence(app, yearNearlyOverJson, me: 'zeynep');
+      FakeShop(app).bought = Checkout.waits;
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      await tester.tap(button('Satın al'));
+      await tester.settle();
+      expect(find.text('Yılın ödendi'), findsWidgets);
+      expect(find.text('Onay bekleniyor'), findsOneWidget);
+    });
+
+    testApp('stands in the settings as what it is', me: 'zeynep', (
+      tester,
+      app,
+    ) async {
+      setLicence(app, paidYearJson(), me: 'zeynep');
+      FakeShop(app);
+      await app.open(tester, path: Links.settings);
+      await tester.settle();
+      expect(find.text('Ödeme'), findsOneWidget);
+      expect(find.text('Ödendi, son gün 5 Ocak 2028'), findsOneWidget);
+      expect(find.text('Abonelik'), findsNothing);
     });
   });
 

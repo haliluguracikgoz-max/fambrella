@@ -65,6 +65,7 @@ Json licenceJson({
   String? until = '2027-01-05T12:00:00.000Z',
   bool renews = false,
   String? store,
+  String? kind,
   bool alarms = true,
 }) => {
   'licenceId': licenceId,
@@ -72,6 +73,7 @@ Json licenceJson({
   'until': until,
   'renews': renews,
   'store': store,
+  'kind': kind,
   'alarms': alarms,
 };
 
@@ -81,7 +83,12 @@ Json paidLicenceJson({bool renews = true}) => licenceJson(
   until: '2027-12-30T12:00:00.000Z',
   renews: renews,
   store: 'play',
+  kind: 'subscription',
 );
+
+/// Paid once, on top of the free days.
+Json paidYearJson({String until = '2028-01-05T12:00:00.000Z'}) =>
+    licenceJson(state: 'active', until: until, store: 'play', kind: 'year');
 
 const licenceId = '7b0f3f6e-8d0e-4c55-9d39-2f6f0a9c1e11';
 
