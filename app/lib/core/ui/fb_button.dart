@@ -96,6 +96,9 @@ class FbButton extends StatelessWidget {
   final bool tall;
   final _Kind _kind;
 
+  /// The next step or an answer, which a panel over the map keeps in sight.
+  bool get isFilled => _kind == _Kind.primary || _kind == _Kind.emergency;
+
   /// Between the edge and the words.
   static const _side = 20.0;
 
@@ -118,8 +121,7 @@ class FbButton extends StatelessWidget {
       ),
       _Kind.emergency => (c.sos, c.onSos, BorderSide.none),
     };
-    final filled = _kind == _Kind.primary || _kind == _Kind.emergency;
-    final fill = enabled || !filled ? background : c.line;
+    final fill = enabled || !isFilled ? background : c.line;
     final color = enabled ? foreground : c.inkSoft;
 
     final text = FbWholeWords(
@@ -152,10 +154,10 @@ class FbButton extends StatelessWidget {
           : tall
           ? FbRadius.cardAll
           : FbRadius.buttonAll,
-      pressedColor: filled ? c.onAction.withValues(alpha: 0.14) : null,
+      pressedColor: isFilled ? c.onAction.withValues(alpha: 0.14) : null,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minWidth: dense && filled ? _narrowest : 0,
+          minWidth: dense && isFilled ? _narrowest : 0,
           minHeight: dense
               ? 40
               : tall

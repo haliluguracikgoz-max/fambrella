@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
-import 'package:fambrella/features/family/data/invites.dart';
-import 'package:fambrella/features/family/family_module.dart';
 import 'package:fambrella/features/family/ui/family_menu.dart';
 import 'package:fambrella/features/family/ui/family_words.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -89,7 +87,9 @@ class PeoplePage extends ConsumerWidget {
                             ),
                           ),
                     onTap: canInvite
-                        ? () => unawaited(context.push(invitePath(member.id)))
+                        ? () => unawaited(
+                            context.push(Links.invitation(member.id)),
+                          )
                         : null,
                   ),
               for (final invite in nameless)
@@ -97,7 +97,8 @@ class PeoplePage extends ConsumerWidget {
                   leading: const FreePlace(null),
                   title: l10n.familyNameless,
                   subtitle: inviteState(l10n, invite),
-                  onTap: () => unawaited(context.push(invitePath(invite.id))),
+                  onTap: () =>
+                      unawaited(context.push(Links.invitation(invite.id))),
                 ),
             ],
           ),
