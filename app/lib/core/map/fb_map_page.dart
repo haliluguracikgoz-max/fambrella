@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 
 /// A page that is a map without the umbrella above it: a day, a place, a trip. The map
 /// fades into the ground under the clock, the arrow floats above it, and a sheet lies on
@@ -82,7 +81,7 @@ class _FbMapPageState extends State<FbMapPage> {
             if (widget.cover == null)
               Align(
                 alignment: Alignment.bottomCenter,
-                child: _Measured(
+                child: FbMeasured(
                   onHeight: (height) {
                     if (mounted) setState(() => _panel = height);
                   },
@@ -256,36 +255,5 @@ class SheetCover extends ValueNotifier<double> {
   void dispose() {
     _sheet.removeListener(_follow);
     super.dispose();
-  }
-}
-
-/// Says how high its child is, after the frame in which that changed.
-class _Measured extends SingleChildRenderObjectWidget {
-  const _Measured({required this.onHeight, required Widget super.child});
-
-  final ValueChanged<double> onHeight;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderMeasured(onHeight);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderMeasured renderObject) =>
-      renderObject.onHeight = onHeight;
-}
-
-class _RenderMeasured extends RenderProxyBox {
-  _RenderMeasured(this.onHeight);
-
-  ValueChanged<double> onHeight;
-  double? _told;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    final height = size.height;
-    if (height == _told) return;
-    _told = height;
-    WidgetsBinding.instance.addPostFrameCallback((_) => onHeight(height));
   }
 }

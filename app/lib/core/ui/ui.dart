@@ -19,7 +19,8 @@ export 'package:fambrella/core/ui/fb_hold_button.dart';
 export 'package:fambrella/core/ui/fb_icon_button.dart';
 export 'package:fambrella/core/ui/fb_icon_span.dart';
 export 'package:fambrella/core/ui/fb_icons.dart';
-export 'package:fambrella/core/ui/fb_measure.dart' show namesThatFit;
+export 'package:fambrella/core/ui/fb_measure.dart'
+    show FbMeasured, namesThatFit;
 export 'package:fambrella/core/ui/fb_page.dart';
 export 'package:fambrella/core/ui/fb_phone_field.dart';
 export 'package:fambrella/core/ui/fb_pickers.dart';

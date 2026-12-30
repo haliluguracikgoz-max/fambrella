@@ -127,6 +127,7 @@
     "description": "How long somebody has been somewhere"
   },
   "coreSinceHours": "{n, plural, other{for {n} hr}}",
+  "coreSinceYesterday": "since yesterday",
   "coreSinceDays": "{n, plural, one{for {n} day} other{for {n} days}}",
   "coreTimeLeft": "{duration} left",
   "@coreTimeLeft": {
