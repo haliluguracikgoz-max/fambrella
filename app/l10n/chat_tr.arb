@@ -50,7 +50,7 @@
   "chatUndo": "Geri al",
   "chatAllowedNow": "Şimdi basılı tutup konuşabilirsin",
   "chatNotAllowedTitle": "Sesli mesaj için mikrofon gerekir",
-  "chatNotAllowedBody": "Telefonun ayarlarında Uygulamalar, Fambrella, İzinler altından açabilirsin. Yazmaya her zaman devam edebilirsin.",
+  "chatNotAllowedOpen": "Ayarı aç",
   "chatNoRoom": "Telefonda yer kalmamış. Biraz yer açıp tekrar dene.",
   "chatRecordFailed": "Kayıt başlamadı. Mikrofonu başka bir uygulama kullanıyor olabilir.",
   "chatRecordLost": "Bu kayıt saklanamadı. Telefonda yer kalmamış olabilir.",

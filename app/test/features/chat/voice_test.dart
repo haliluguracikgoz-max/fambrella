@@ -226,6 +226,36 @@ void main() {
     await tester.tap(find.text(app.l10n.coreClose));
     await tester.settle();
     expect(find.byType(TextField), findsOne);
+    expect(app.phone.core.calls, isNot(contains('openAppSettings')));
+  });
+
+  _testVoice('refused before: from the settings of the phone right back', (
+    tester,
+    app,
+    mic,
+  ) async {
+    mic
+      ..isAllowedAlready = false
+      ..saysYes = false;
+    Future<void> goToSettings({required bool allows}) async {
+      final finger = await holdDown(
+        tester,
+        _microphone(app),
+        const Duration(milliseconds: 500),
+      );
+      await finger.up();
+      await tester.settle();
+      mic.isAllowedAlready = allows;
+      await tester.tap(find.text(app.l10n.chatNotAllowedOpen));
+      await tester.settle();
+      expect(find.text(app.l10n.chatNotAllowedTitle), findsNothing);
+    }
+
+    await goToSettings(allows: false);
+    expect(app.phone.core.calls, ['openAppSettings']);
+    expect(find.text(app.l10n.chatAllowedNow), findsNothing);
+    await goToSettings(allows: true);
+    expect(find.text(app.l10n.chatAllowedNow), findsOne);
   });
 
   _testVoice('just allowed: one hears that it has to be held again', (
