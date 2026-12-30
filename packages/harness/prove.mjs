@@ -907,11 +907,21 @@ const steps = {
 
   /**
    * An SOS in the middle of sixty other envelopes, several times: a phone is not always equally busy, and neither is the
-   * computer it runs on. Measured by the server, so the way to the phone and back is included.
+   * computer it runs on. Measured by the server, so the way to the phone and back is included. The first three rounds
+   * meet a process that has just started, as after a night in which the maker of the phone has ended it.
    */
   async crowd() {
     const [confirmed, heard] = [[], []];
     for (let round = 1; round <= 6; round++) {
+      const isFresh = round <= 3;
+      if (isFresh) {
+        await sh(`am force-stop ${APP}`);
+        const since = Date.now();
+        await sh(`am start -W -n ${APP}/.MainActivity`);
+        await connected(since);
+        await home();
+        await sleep(5000);
+      }
       // Otherwise the sound of the round before would count for this one.
       if (!(await until(async () => !(await loud()), 30_000, 300))) say(`still to be heard before round ${round}: ${await playing()}`);
       await forget();
@@ -922,15 +932,15 @@ const steps = {
       const rang = !!(await until(loud, 20_000, 100));
       await verdict(sos, rang);
       const told = (await mock('state')).sent.find((s) => s.id === sos.id)?.ms ?? {};
-      result(`round ${round}: the SOS is confirmed after`, told.delivered ?? null, 1000);
+      result(`round ${round}, ${isFresh ? 'just started' : 'warm'}: the SOS is confirmed after`, told.delivered ?? null, 1000);
       result('… it is heard, and the server knows it, after', told.ringing ?? null, 3000);
       if (told.ringing == null) {
         say(`the server knows ${JSON.stringify(told)}, and the sound was ${rang ? 'there' : 'not there'}`);
         await whySilent();
       }
       say(`the computer was ${busy()} % busy, ${Math.round(freemem() / 1e6)} MB free`);
-      confirmed.push(told.delivered ?? Infinity);
-      heard.push(told.ringing ?? Infinity);
+      confirmed.push(told.delivered ?? 'never');
+      heard.push(told.ringing ?? 'never');
       await more;
       await through();
       let since = Date.now();
@@ -942,8 +952,7 @@ const steps = {
       await through();
       await sleep(3000);
     }
-    const sorted = (list) => list.sort((a, b) => a - b).join(', ');
-    say(`confirmed: ${sorted(confirmed)} ms; heard: ${sorted(heard)} ms`);
+    say(`confirmed: ${confirmed.join(', ')} ms; heard: ${heard.join(', ')} ms`);
   },
 
   /** What the process does in that moment, as a file for the profiler of Android Studio. Only with a debug build. */
