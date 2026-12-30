@@ -5,6 +5,7 @@
 library;
 
 export 'package:fambrella/domain/meds/dose.dart';
+export 'package:fambrella/domain/meds/hearers.dart';
 export 'package:fambrella/domain/meds/med.dart';
 export 'package:fambrella/domain/meds/meds_providers.dart';
 export 'package:fambrella/domain/meds/meds_words.dart';

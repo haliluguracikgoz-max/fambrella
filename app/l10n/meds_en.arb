@@ -25,7 +25,7 @@
   "@medsOtherMissed": {
     "description": "A fact, never a reproach."
   },
-  "medsOtherMissedYesterday": "Yesterday’s {time} dose was missed",
+  "medsOtherMissedYesterday": "Yesterday’s {time} dose may have been missed",
   "medsOtherTakenNextAt": "{time} taken, next at {next}",
   "medsNone": "No medicines added",
   "medsWaitingForYes": "Has not agreed yet",
@@ -148,6 +148,26 @@
   "medsBoxAsk": "How many are in the box?",
   "medsInBox": "{amount} in the box",
   "medsBoxHint": "We’ll remind you 5 days before it runs out.",
+  "medsHearers": "{who, select, you{If missed, you hear about it} one{If missed, {names} hears about it} family{If missed, we only tell the family that there was no answer} nobody{If missed, nobody hears about it right now} other{If missed, {names} hear about it}}",
+  "@medsHearers": {
+    "description": "On the page of a medicine: who is told when a dose is missed. you: only the reader. both: the reader and others, names begins with medsYou. one: one other person. other: several. family: nobody who may see the medicines can be reached, so the rest of the family hears that the person does not answer, but not that it is about a medicine. nobody: Fambrella is off on everybody else’s phone.",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "medsYou": "you",
+  "@medsYou": {
+    "description": "The reader, in front of other names inside medsHearers: “you and Mehmet”."
+  },
+  "medsStopped": "Reminders have stopped",
+  "@medsStopped": {
+    "description": "In place of a line like “Next at 21:00” when Fambrella is off on the phone of the person who takes the medicines."
+  },
   "medsNewBox": "New box",
   "@medsNewBox": {
     "description": "Button: a new box was opened."

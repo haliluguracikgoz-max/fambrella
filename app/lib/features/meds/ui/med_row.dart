@@ -84,7 +84,7 @@ class MedRow extends StatelessWidget {
         if (dose.medId == med.id)
           (
             switch (dose.state) {
-              DoseState.missed => l10n.medsRowMissed(
+              DoseState.missed when !meds.isOff => l10n.medsRowMissed(
                 time: words.clock(dose.time),
               ),
               DoseState.skipped => l10n.medsRowSkipped(
@@ -92,7 +92,7 @@ class MedRow extends StatelessWidget {
               ),
               _ => words.clock(dose.time),
             },
-            dose.state,
+            meds.isOff && dose.isMissed ? DoseState.upcoming : dose.state,
           ),
     ];
     if (today.isNotEmpty) return today;
