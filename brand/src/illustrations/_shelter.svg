@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!--
+    The frame every picture shares. The circle the mark is built on becomes the sheltered space:
+    the canopy covers its top, one object stands below and holds the stem.
+  -->
+  <g id="shelter">
+    <circle cx="100" cy="100" r="96" fill="var(--disc,#E3E7EF)"/>
+    <use href="../mark.svg#canopy" transform="translate(-9.714 -14.286) scale(2.28571)"/>
+    <path fill="var(--ink,#141E33)" d="M94 98.6A2 2 0 0 1 95.8 96.6A48.1 48.1 0 0 1 104.2 96.6A2 2 0 0 1 106 98.6V136H94Z"/>
+  </g>
+</svg>

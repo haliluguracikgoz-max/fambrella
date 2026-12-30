@@ -163,6 +163,12 @@ class FakeCore with _Unknown implements FbCore {
   @override
   Future<void> keepPrivate(bool on) async => isPrivate = on;
 
+  /// The screen stays on while the open page is visible.
+  bool isScreenKeptOn = false;
+
+  @override
+  Future<void> keepScreenOn(bool on) async => isScreenKeptOn = on;
+
   @override
   Future<void> snoozeReminder(String id, {int minutes = 10}) async =>
       calls.add('snoozeReminder $id $minutes');

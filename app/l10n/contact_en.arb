@@ -1,15 +1,25 @@
 {
   "@@locale": "en",
-  "contactTitle": "Emergency contact",
-  "contactWhat": "In an SOS they get a text message if there is no internet or nobody in the family responds. They don’t need the app.",
-  "contactName": "Name",
-  "contactRelation": "Relation",
-  "contactRelationHint": "Mother, neighbour, doctor",
-  "@contactRelationHint": {
-    "description": "Examples inside the empty field: who the contact is to the person."
+  "contactNew": "Who shall we add?",
+  "@contactNew": {
+    "description": "Title of the sheet with the name and number of somebody to call in an emergency."
   },
-  "contactAdd": "Add this person",
-  "contactRemove": "Remove this person",
-  "contactRemoveAsk": "Remove {name}?",
-  "contactRemoveMeans": "They will no longer get a text message in an SOS or stand on the lock-screen card."
+  "contactName": "Name",
+  "contactRelation": "Relationship, if you like",
+  "@contactRelation": {
+    "description": "Inside the empty field: neighbour, doctor, friend. It may stay empty."
+  },
+  "contactWhat": "Gets a text if nobody answers an SOS, no app needed.",
+  "contactTell": "We won’t tell {name}, so please do.",
+  "@contactTell": {
+    "description": "We write to nobody before an SOS does."
+  },
+  "contactTellThem": "We won’t tell them, so please do.",
+  "@contactTellThem": {
+    "description": "The same before a name is typed."
+  },
+  "contactAdd": "Add",
+  "contactRemove": "Remove from the list",
+  "contactRemoveAsk": "Remove {name} from the list?",
+  "contactRemoveMeans": "They will no longer get a text in an SOS or stand on the lock-screen card."
 }

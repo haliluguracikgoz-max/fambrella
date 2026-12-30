@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 import type { Lang } from '../../core/i18n.ts';
+import { plus } from '../../core/time.ts';
 import { families, invites, members, notificationPrefs, users } from '../../db/schema/index.ts';
 import type { Json } from '../../testing/client.ts';
 import { createKit, type TestMember, type TestUser } from '../../testing/kit.ts';
@@ -57,6 +58,7 @@ describe('from an address to a family', () => {
     const nermin = screens(await other.signIn('nermin@example.com'));
     expect((await nermin.get('/me')).memberships).toEqual([]);
     await nermin.patch('/me', { displayName: 'Nermin' });
+    await clock.advance('1m');
     const state = await nermin.post(`/invites/${code}/accept`, { mode: 'off' });
 
     expect(state.members).toMatchObject([
@@ -422,6 +424,8 @@ describe('when somebody joins', () => {
     const { ayse, mehmet, zeynep } = await home();
     await mehmet.share([zeynep], { mode: 'off' });
     await zeynep.share([mehmet], { mode: 'approximate' });
+    // A pause is over before long, so the sentence does not go by it.
+    await ayse.put('/shares', { temp: { mode: 'off', until: plus(clock.now(), '1h') } });
     kit.clear();
     const elif = await guest('Elif');
     const { me } = await accept(elif, await invite(ayse));

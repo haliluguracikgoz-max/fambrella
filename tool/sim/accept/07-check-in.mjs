@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
 import { sosOfHelp } from '../lib/phone.mjs';
+import { sleep } from '../lib/time.mjs';
 import { ids, same, soon } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' }; // Ayşe is everybody's close contact
@@ -86,7 +87,8 @@ export default feature(7, '"Nasılsın?" and "İyiyim"', ({ proves }) => {
     const [second] = await ask(mehmet, nermin);
     assert.equal(second.id, first.id);
     assert.deepEqual(second.fromIds, ids(ayse, mehmet));
-    await nermin.phone.envelopes.none('checkin.ask');
+    await sleep('500 ms');
+    assert.equal([...nermin.phone.shown.values()].filter(({ type }) => type === 'checkin.ask').length, 1, 'she sees two questions');
     await nermin.phone.press(asked, 'İyiyim');
     for (const person of [ayse, mehmet]) await person.hears('checkin', 'Nermin');
   });
@@ -167,7 +169,7 @@ export default feature(7, '"Nasılsın?" and "İyiyim"', ({ proves }) => {
     const { mehmet, nermin } = await household(FAMILY);
     await ask(mehmet, nermin);
     await question(nermin);
-    await world.pass('8 min', { step: '8 min' }); // nothing happened meanwhile, as if the server had been away
+    await world.withoutServer('8 min');
     await nermin.phone.envelopes.none('checkin.ask');
     await world.pass('2.1 min', { step: '30 s' });
     assert.equal((await question(nermin)).data.level, 2);

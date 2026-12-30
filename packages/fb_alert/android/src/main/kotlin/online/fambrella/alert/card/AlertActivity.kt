@@ -14,6 +14,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import online.fambrella.alert.board.Alert
 import online.fambrella.alert.board.AlertBoard
 import online.fambrella.alert.ring.Tune
@@ -41,9 +42,11 @@ internal class AlertActivity : FullScreen() {
             view.insetTop = top
             view.insetBottom = bottom
         }
-        scope.launch {
+        // Without a detour where nothing has to be waited for: the first picture is the card.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             alerts.awaitRestored()
             if (savedInstanceState == null) take(intent)
+            render(alerts.board.value)
             // A card also says how long ago something was.
             val time = flow { while (true) { emit(Unit); delay(REFRESH_MS) } }
             combine(alerts.board, time) { board, _ -> board }.collect(::render)
@@ -52,13 +55,15 @@ internal class AlertActivity : FullScreen() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        take(intent)
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { take(intent) }
     }
 
     /** Opened from a notification, perhaps with one of its buttons. */
-    private fun take(intent: Intent) {
+    private suspend fun take(intent: Intent) {
         val key = intent.data?.schemeSpecificPart ?: return
         val press = Press.of(intent) ?: return alerts.picked(key)
+        // The dialler and the question for the lock need a screen that is there.
+        yield()
         press(key, press)
     }
 
@@ -69,6 +74,7 @@ internal class AlertActivity : FullScreen() {
         val another = card.key != shown?.key || card.title != shown?.title
         shown = card
         view.show(card, ::photo) { press(card.key, it) }
+        isFilled = true
         // A screen reader reads the title of what has just appeared.
         if (another) ViewCompat.setAccessibilityPaneTitle(view, card.title)
         bars(darkSigns = !card.danger || look.colors.onSos == Palette.INK, darkSignsBelow = !look.colors.dark)

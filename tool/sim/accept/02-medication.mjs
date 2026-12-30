@@ -94,6 +94,7 @@ export default feature(2, 'Medication', ({ proves }) => {
     await ayse.hearsNothing('meds');
 
     assert.equal((await answer(nermin, dose, 'taken', world.now())).state, 'late');
+    await world.pass('2 min'); // it waits a little, for another medicine of the same time
     await ayse.hears('meds', 'Nermin', 'Tansiyon ilacı');
     await mehmet.hearsNothing('meds');
   });
@@ -109,6 +110,7 @@ export default feature(2, 'Medication', ({ proves }) => {
       const [dose] = await dosesOf(nermin, world.today());
       await answer(nermin, dose, 'taken', world.now());
       assert.equal(await left(), rest);
+      await world.pass('2 min');
       for (const person of [nermin, ayse]) {
         if (rest === 5 || rest === 1) await person.hears('meds', 'Tansiyon ilacı');
         else await person.hearsNothing('meds');

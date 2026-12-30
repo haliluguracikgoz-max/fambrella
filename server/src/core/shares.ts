@@ -11,9 +11,8 @@ import type { Ctx } from './ctx.ts';
 import { AppError } from './errors.ts';
 import {
   changeSetting,
-  mostCareful,
-  settingAt,
   sightAt,
+  towardsNewcomer,
   type Pair,
   type Setting,
   type ShareChange,
@@ -51,8 +50,8 @@ export interface Shares {
   changeAll(me: Member, change: ShareChange): Promise<void>;
   /**
    * Sets how somebody who has just joined and the others see each other. The new member chose `mode`; the others start
-   * as carefully as they are with anybody else, and with a caregiver switched off. An SOS that is running is also for
-   * the new member. Belongs into the transaction in which they join.
+   * as carefully as they are with anybody else, a pause included, and with a caregiver switched off. An SOS that is
+   * running is also for the new member. Belongs into the transaction in which they join.
    */
   begin(newcomer: Member, mode: ShareMode): Promise<void>;
   /** Somebody left. What a running SOS opened to them, or to others, stays until it is over. */
@@ -136,7 +135,7 @@ export function createShares(ctx: Ctx): Shares {
     return new Set([...sights].filter(([, sight]) => sight.view !== 'none').map(([id]) => id));
   };
 
-  /** What was recorded for another view does not count for the new one. Without this the map would be empty at first. */
+  /** What was recorded for another view does not count for the new one: the map would be empty at first, or old. */
   const look = async (me: Member, others: Member[]) => {
     for (const { userId } of [me, ...others]) {
       await ctx.live.request(userId, {
@@ -145,6 +144,13 @@ export function createShares(ctx: Ctx): Shares {
         intervalSec: FIRST_LOOK.intervalSec,
       });
     }
+  };
+
+  /** At the end of a setting for a while the screens hear of it, and the phones say where they are. */
+  const endAt = async (ownerId: string, viewerId: string, until: Date | null) => {
+    const key = `share:${ownerId}:${viewerId}`;
+    if (!until) await ctx.jobs.cancel(key);
+    else await ctx.jobs.schedule({ key, kind: 'share.expire', runAt: until, payload: { ownerId, viewerId } });
   };
 
   const shares: Shares = {
@@ -230,11 +236,7 @@ export function createShares(ctx: Ctx): Shares {
             .insert(shareTable)
             .values({ ownerId: me.id, viewerId: other.id, familyId: me.familyId, ...setting })
             .onConflictDoUpdate({ target: [shareTable.ownerId, shareTable.viewerId], set: { ...setting } });
-          const key = `share:${me.id}:${other.id}`;
-          if (setting.tempUntil) {
-            const payload = { ownerId: me.id, viewerId: other.id };
-            await ctx.jobs.schedule({ key, kind: 'share.expire', runAt: setting.tempUntil, payload });
-          } else await ctx.jobs.cancel(key);
+          await endAt(me.id, other.id, setting.tempUntil);
         }
         await shares.announce([me.id, ...targets.map((other) => other.id)]);
 
@@ -263,20 +265,19 @@ export function createShares(ctx: Ctx): Shares {
           .from(members)
           .where(eq(members.familyId, familyId));
         const caregivers = others.filter((other) => other.role === 'caregiver').map((other) => other.id);
-        const usual = (other: Member): ShareMode => {
-          if (role === 'caregiver') return 'off';
-          const set = forEverybody.find((row) => row.id === other.id)?.mode;
-          const modes = rows
-            .filter((row) => row.ownerId === other.id && !caregivers.includes(row.viewerId))
-            .map((row) => settingAt(row, now)?.mode ?? row.mode);
-          return mostCareful(set ? [...modes, set] : modes);
+        const usual = (other: Member): Setting => {
+          if (role === 'caregiver') return OFF(now);
+          const mine = rows.filter((row) => row.ownerId === other.id && !caregivers.includes(row.viewerId));
+          return towardsNewcomer(mine, forEverybody.find((row) => row.id === other.id)?.mode ?? null, now);
         };
-        await tx.insert(shareTable).values(
-          others.flatMap((other) => [
+        for (const other of others) {
+          const theirs = usual(other);
+          await tx.insert(shareTable).values([
             { ownerId: id, viewerId: other.id, familyId, mode, modeSince: now },
-            { ownerId: other.id, viewerId: id, familyId, mode: usual(other), modeSince: now },
-          ]),
-        );
+            { ownerId: other.id, viewerId: id, familyId, ...theirs },
+          ]);
+          if (theirs.tempUntil) await endAt(other.id, id, theirs.tempUntil);
+        }
         await ctx.emergencies.welcome(newcomer);
       }),
 

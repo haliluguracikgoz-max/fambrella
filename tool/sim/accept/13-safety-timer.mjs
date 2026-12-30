@@ -94,6 +94,7 @@ export default feature(13, 'Safety timer', ({ proves, onPhone }) => {
     assert.deepEqual([priority, data.name, data.phone], ['critical', 'Zeynep', zeynep.number]);
     near(data.point, AT.library);
     await ayse.phone.alarms.none();
+    await zeynep.phone.ok(); // only one runs at a time
 
     const next = await zeynep.make('/timers', { minutes: 15, note: null, alertIds: ids(mehmet) });
     await world.pass('15.1 min', { step: '2 min' });
@@ -120,7 +121,7 @@ export default feature(13, 'Safety timer', ({ proves, onPhone }) => {
     await alert(mehmet);
     await zeynep.phone.ok();
     await mehmet.hears(null, 'Zeynep');
-    assert.equal((await zeynep.list('/timers')).find(({ id }) => id === timer.id).status, 'done');
+    assert.equal((await zeynep.get(`/timers/${timer.id}`)).status, 'done');
     assert.equal(await mehmet.locates(zeynep), undefined);
 
     const second = await zeynep.make('/timers', { minutes: 15, note: null, alertIds: ids(mehmet) });
