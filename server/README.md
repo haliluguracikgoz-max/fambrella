@@ -99,6 +99,8 @@ test('a low mood is mentioned to the close contacts', async () => {
 - `kit.ctx` calls a service directly. An error in the log fails the test unless you fetch it with `kit.errors()`.
 - `createKit({ modules: [mine] })` adds something that only this test needs; all modules are there anyway. With `env: { APP_ENV: 'development' }` there is a `kit.ctx.dev`.
 
+A new route also goes into the table in `src/testing/calls.ts`: what it takes, and who in the family may call it. `src/core/closed.test.ts` fails until it is there, and then tries it as everybody else: without a key, from another family, as the wrong member, after leaving and after signing out.
+
 Always try what must _not_ happen: another family, a role without the right, sharing switched off, the same request twice, the phone off, somebody who is left out of a silent SOS.
 
 ## Tables
@@ -125,7 +127,7 @@ Of the variables in `.env.example` those marked with `*` are needed, and these a
 
 | Variable                              | Value        | Otherwise                                                                                |
 | ------------------------------------- | ------------ | ---------------------------------------------------------------------------------------- |
-| `APP_ENV`                             | `production` | the calls for tests are open, and mails stay here                                        |
+| `APP_ENV`                             | `production` | the same: the image takes itself for production unless this says something else          |
 | `HOST`                                | `::`         | the website does not reach the server where the private network has only IPv6            |
 | `CLIENT_IP_HEADER`                    | `x-real-ip`  | everybody shares one limit, because all calls seem to come from the proxy                |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `15`         | the old version is killed at once. It takes up to 13 seconds to finish what it has begun |
