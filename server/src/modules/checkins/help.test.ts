@@ -20,7 +20,7 @@ describe('"Yardım lazım"', () => {
           type: 'checkin.help',
           priority: 'critical',
           title: 'Nermin yardım istiyor',
-          body: '“Yardım lazım” dedi',
+          body: '“Yardım lazım” dedi, saat 12:01',
           memberId: nermin.id,
           data: { checkinId: id, memberId: nermin.id },
           notify: { sound: 'urgent', actions: [{ id: 'call', phone: '+90 555 000 00 03' }] },
@@ -51,14 +51,14 @@ describe('"Yardım lazım"', () => {
     kemal.phone.canRing = false;
     const { id } = await ask(ayse, nermin);
     await nermin.post(`/checkins/${id}/answer`, { answer: 'help', note: 'Düştüm' });
-    expect(reads(kemal)).toEqual(['Nermin yardım istiyor | “Düştüm”']);
+    expect(reads(kemal)).toEqual(['Nermin yardım istiyor | “Düştüm”, saat 12:00']);
 
     // Both phones have the message, but neither has rung.
     await kit.clock.advance('19s');
     expect(kit.pushes(mehmet)).toEqual([]);
     await kit.clock.advance('1s');
 
-    const wider = 'Nermin yardım istiyor | “Yardım lazım” dedi, henüz kimseye ulaşamadık.';
+    const wider = 'Nermin yardım istiyor | “Yardım lazım” dedi, saat 12:00. Henüz kimseye ulaşamadık.';
     for (const other of [mehmet, can]) {
       expect(reads(other)).toEqual([wider]);
       expect(last(other).priority).toBe('critical');
@@ -104,8 +104,8 @@ describe('"Yardım lazım"', () => {
     kit.clear();
 
     await nermin.phone.press(push, 'help');
-    expect(reads(kemal)).toEqual(['Nermin yardım istiyor | “Yardım lazım” dedi']);
-    expect(reads(ayse)).toEqual(['Nermin yardım istiyor | “Yardım lazım” dedi']);
+    expect(reads(kemal)).toEqual(['Nermin yardım istiyor | “Yardım lazım” dedi, saat 12:00']);
+    expect(reads(ayse)).toEqual(['Nermin yardım istiyor | “Yardım lazım” dedi, saat 12:00']);
   });
 
   test('a day later the phone hears so, and starts an SOS by itself', async () => {

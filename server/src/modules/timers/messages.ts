@@ -39,10 +39,11 @@ export const buttons = ({ id: timerId, endsAt }: Timer) =>
     },
   ] as const satisfies Button[];
 
-/** What the person reads when the time is up. */
+/** What the person reads when the time is up. A phone that was away meanwhile gets it when others know already. */
 export async function due(ctx: Ctx, timer: Timer): Promise<{ title: Text; body: Text }> {
-  const who = await whoHears(ctx, timer);
-  return { title: { key: 'timers.dueTitle' }, body: { key: 'timers.dueBody', params: { who } } };
+  const params = { who: await whoHears(ctx, timer) };
+  const key = timer.status === 'alerted' ? 'timers.toldBody' : 'timers.dueBody';
+  return { title: { key: 'timers.dueTitle' }, body: { key, params } };
 }
 
 export async function tellDue(ctx: Ctx, timer: Timer): Promise<void> {
@@ -76,14 +77,17 @@ export async function alertText(
   person: Member,
   receiver: Member,
 ): Promise<Extract<AlarmText, { type: 'timer.alert' }>> {
-  const { id: timerId, note, startedAt } = timer;
+  const { id: timerId, note, startedAt, endsAt } = timer;
   const { displayName: name, phone } = person;
   // The grant is given, so all of them see the same exact point.
   const { items } = await ctx.positions.current(receiver, [person]);
   const point = items.find((item) => !item.approximate)?.point ?? null;
   const place = whereText(await whereIs(ctx, person.familyId, point));
   // Only what is known: that there is no answer, not that something has happened.
-  const what: Text = note ? { key: 'timers.ranOutFor', params: { note } } : { key: 'timers.ranOut' };
+  const time = { time: endsAt };
+  const what: Text = note
+    ? { key: 'timers.ranOutFor', params: { note, time } }
+    : { key: 'timers.ranOut', params: { time } };
   return {
     type: 'timer.alert',
     priority: 'critical',
@@ -113,7 +117,7 @@ export function widerText(timer: Timer, person: Member): Extract<AlarmText, { ty
     priority: 'critical',
     channel: 'safety',
     title: { key: 'timers.alertTitle', params: { name } },
-    body: { key: 'timers.nobodyReached' },
+    body: { key: 'timers.nobodyReached', params: { time: { time: timer.endsAt } } },
     tag: tags.alert(timer),
     link: `/member/${person.id}`,
     buttons: phone ? [{ id: 'call', label: { key: 'timers.call' }, call: phone }] : [],

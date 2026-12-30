@@ -116,19 +116,23 @@ async function tellClose(ctx: Ctx, question: Question, person: Member): Promise<
   await toFeed(ctx, question, 'asked', { reachable, visibleTo: [person.id, ...to] });
 }
 
-/** Step 4. */
+/** Step 4: everybody. It rings at the close contacts, and at others as long as no phone was heard, see `tellLast`. */
 async function tellFamily(ctx: Ctx, question: Question, person: Member): Promise<void> {
   const { id, familyId } = question;
   await ctx.alarms.stop('checkin.unanswered', id);
   const others = idsOf(await ctx.access.family(familyId)).filter((other) => other !== person.id);
   const to = await listeners(ctx, person, others);
-  const close = idsOf(await ctx.access.closeContacts(person));
   const reachable = await isReachable(ctx, person);
+  const woken = await ctx.alarms.raise({
+    kind: 'checkin.last',
+    key: id,
+    payload: { checkinId: id },
+    about: person,
+    duringSilentSos: 'leftOut',
+  });
   const text = unanswered(question, person, { now: ctx.clock.now(), reachable });
-  const message = { ...text, familyId, about: person.id, evenFrozen: true };
-  const isClose = (other: string) => close.includes(other);
-  await ctx.notify({ ...message, to: to.filter(isClose), priority: 'critical' });
-  await ctx.notify({ ...message, to: to.filter((other) => !isClose(other)) });
+  const quietly = to.filter((other) => !woken.includes(other));
+  await ctx.notify({ ...text, familyId, to: quietly, about: person.id, evenFrozen: true });
 
   const before = waitingIds(question);
   await remember(ctx, question, others, to);
@@ -147,6 +151,26 @@ export async function tellCircle(ctx: Ctx, checkinId: string, round: AlarmRound)
   changed(ctx, question, [...viewerIds(question), ...told]);
   const isWider = question.told.length > 0;
   return unanswered(question, person, { now: ctx.clock.now(), reachable, isWider });
+}
+
+/**
+ * Who is woken by step 4: the close contacts, then the admins and caregivers, then everybody, until somebody's phone
+ * has rung. All of them have been told already, so whoever comes after the close contacts reads why it rings now.
+ */
+export async function tellLast(
+  ctx: Ctx,
+  checkinId: string,
+  { person, circle }: AlarmRound,
+): Promise<AlarmText | null> {
+  const question = await lockOne(ctx, checkinId);
+  if (question?.state !== 'open') return null;
+  const close = await ctx.access.closeContacts(person);
+  const text = unanswered(question, person, {
+    now: ctx.clock.now(),
+    reachable: await isReachable(ctx, person),
+    notReached: circle === 'close' ? [] : close.map((contact) => contact.displayName),
+  });
+  return { ...text, priority: 'critical' };
 }
 
 /** "Yardım lazım" goes to the close contacts, and to everybody who asked or heard that nobody answers. */

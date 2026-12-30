@@ -5,6 +5,7 @@ import type { Ctx } from '../../core/ctx.ts';
 import { plus } from '../../core/time.ts';
 import { timerAlerts, timers } from '../../db/schema/index.ts';
 import { spare } from '../checkins/spared.ts';
+import { waitingFor } from '../safety/listeners.ts';
 import { alertText, tellDue, widerText } from './messages.ts';
 import {
   alarmKey,
@@ -83,6 +84,8 @@ export async function alert(ctx: Ctx, timerId: string, plannedAt: Date): Promise
   const alerted = { ...timer, ...values };
   const until = plus(now, ALERT_LASTS);
   await ctx.live.request(person.userId, { reason: reasonOf(timerId), until, intervalSec: LIVE_SEC });
+  const waiting = await waitingFor(ctx, timer.familyId, tags.due(timerId));
+  if (waiting.includes(person.id)) await tellDue(ctx, alerted);
   await ctx.alarms.raise({
     kind: 'timer.alert',
     key: alarmKey(alerted),

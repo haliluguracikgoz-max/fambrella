@@ -55,7 +55,7 @@ describe('nobody has seen anything of the person', () => {
     await kit.clock.advance('10m');
     for (const other of [ayse, mehmet, can]) {
       expect(reads(other)).toEqual([
-        'Nermin hâlâ yanıt vermiyor | “İyi misin?” sorusuna 20 dakikadır yanıt yok.',
+        'Nermin hâlâ yanıt vermiyor | “İyi misin?” sorusuna yanıt yok. Soruldu: 16:00.',
       ]);
     }
   });
@@ -137,7 +137,7 @@ describe('nobody has seen anything of the person', () => {
     await kit.clock.to(at('13:04'));
     expect(questions(nermin)).toEqual([
       'Nasılsın? | Ayşe soruyor',
-      'İyi misin? | Ayşe 5 dakikadır yanıt bekliyor',
+      'İyi misin? | Ayşe yanıtını bekliyor. Soruldu: 15:55.',
     ]);
     expect(await open(nermin)).toMatchObject([{ kind: 'ask' }]);
   });
@@ -225,7 +225,7 @@ describe('it has to be right far more often than wrong', () => {
     expect(await open(nermin)).toEqual([]);
 
     await nermin.phone.online();
-    expect(reads(kemal).slice(1)).toEqual(['Nermin: telefonuna yeniden ulaşılıyor | Pil %80']);
+    expect(reads(kemal).slice(1)).toEqual(['Nermin: telefonuna yeniden ulaşılıyor | Saat 12:00 itibarıyla pil %80.']);
     // Good news makes no sound.
     expect(last(kemal).priority).toBe('low');
   });
@@ -435,7 +435,7 @@ describe('an SOS', () => {
     expect(questions(nermin)).toEqual([]);
 
     await safe(nermin, sosId);
-    expect(reads(kemal).slice(1)).toEqual(['Nermin: telefonuna yeniden ulaşılıyor | Pil %80']);
+    expect(reads(kemal).slice(1)).toEqual(['Nermin: telefonuna yeniden ulaşılıyor | Saat 19:00 itibarıyla pil %80.']);
     expect(everything(ayse, mehmet, can)).toEqual([]);
   });
 });

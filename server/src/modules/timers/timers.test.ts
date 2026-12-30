@@ -180,7 +180,7 @@ describe('the time is up', () => {
           priority: 'critical',
           memberId: ayse.id,
           title: 'Ayşe yanıt vermiyor',
-          body: '“Eve yürüyorum” için güvenlik sayacı doldu · Evden 380 m',
+          body: '“Eve yürüyorum” için güvenlik sayacı doldu, saat 12:31 · Evden 380 m',
           notify: { link: `/timers/${id}`, actions: [{ id: 'call', phone: '+90 555 000 00 01' }] },
           data: {
             timerId: id,
@@ -222,11 +222,26 @@ describe('the time is up', () => {
     expect((await ayse.phone.get('/config')).reminders).toEqual([]);
   });
 
+  test('a phone that comes back after the alert does not say that somebody will hear of it', async () => {
+    const { ayse, mehmet } = await home();
+    await start(ayse, [mehmet]);
+    await ayse.phone.offline();
+    await kit.clock.advance('31m');
+    await kit.clock.advance('9m');
+    expect(kit.pushes(mehmet)).toHaveLength(1);
+
+    await ayse.phone.online();
+
+    expect(reads(ayse)).toEqual(['Süre doldu | “İyiyim” demediğin için Mehmet haber aldı. İyiysen şimdi söyle.']);
+    await ayse.phone.press(last(ayse), 'ok');
+    expect(reads(mehmet).slice(1)).toEqual(['Ayşe iyi | “İyiyim” dedi, güvenlik sayacı kapandı.']);
+  });
+
   test('says only what is known when there is no note and no position', async () => {
     const { ayse, mehmet } = await home();
     await start(ayse, [mehmet]);
     await kit.clock.advance('32m');
-    expect(reads(mehmet)).toEqual(['Ayşe yanıt vermiyor | Güvenlik sayacı doldu']);
+    expect(reads(mehmet)).toEqual(['Ayşe yanıt vermiyor | Güvenlik sayacı doldu, saat 12:30']);
     expect(last(mehmet).data).toMatchObject({ point: null, place: null });
   });
 
@@ -248,7 +263,7 @@ describe('the time is up', () => {
 
     for (const other of [ayse, mehmet]) {
       expect(reads(other)).toEqual([
-        'Nermin yanıt vermiyor | Güvenlik sayacı doldu, haber vermek istediği kişilere de ulaşamadık.',
+        'Nermin yanıt vermiyor | Güvenlik sayacı doldu, saat 12:30. Haber vermek istediği kişilere de ulaşamadık.',
       ]);
       expect(last(other)).toMatchObject({
         priority: 'critical',

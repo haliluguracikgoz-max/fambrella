@@ -105,6 +105,8 @@ const columns = {
 };
 
 export const isAdmin = (member: Pick<Member, 'role'>) => member.role === 'owner' || member.role === 'admin';
+/** Who is asked to help when nobody close to a person can be reached. */
+export const isCarer = (member: Pick<Member, 'role'>) => isAdmin(member) || member.role === 'caregiver';
 /** Others have some power over the safety of a child or an elder, and of nobody else. */
 export const needsCare = (member: Pick<Member, 'role'>) => member.role === 'child' || member.role === 'elder';
 const isGrownUp = (member: Member) => isAdmin(member) || member.role === 'adult' || member.role === 'elder';

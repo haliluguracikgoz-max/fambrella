@@ -8,7 +8,7 @@ import { checkinAsks, checkins, members } from '../../db/schema/index.ts';
 import { answerHelp, answerOk, arrived, expire, forget, noticed, settle } from './answer.ts';
 import { askBySystem } from './ask.ts';
 import { sosIdOf, takeOver } from './emergency.ts';
-import { noteReached, takeStep, tellCircle, tellHelp } from './escalation.ts';
+import { noteReached, takeStep, tellCircle, tellHelp, tellLast } from './escalation.ts';
 import { BUTTONS_LIVE, changed, lockOne, openTo } from './questions.ts';
 import { registerSpared } from './spared.ts';
 
@@ -19,6 +19,11 @@ export function register(ctx: Ctx): void {
   ctx.jobs.handle('checkin.expire', ({ checkinId }) => expire(ctx, checkinId));
   ctx.jobs.handle('checkin.arrived', ({ tripId, at }) => arrived(ctx, tripId, new Date(at)));
   ctx.alarms.handle('checkin.unanswered', ({ checkinId }, round) => tellCircle(ctx, checkinId, round));
+  ctx.alarms.handle(
+    'checkin.last',
+    ({ checkinId }, round) => tellLast(ctx, checkinId, round),
+    ['close', 'carers', 'family'],
+  );
   ctx.alarms.handle('checkin.help', (payload, round) => tellHelp(ctx, payload, round));
   buttons(ctx);
   listen(ctx);
