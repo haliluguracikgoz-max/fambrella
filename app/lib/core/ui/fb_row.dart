@@ -171,6 +171,7 @@ class FbSwitchRow extends StatelessWidget {
     this.icon,
     this.leading,
     this.subtitle,
+    this.titleColor,
     this.padding = FbSpace.page,
     super.key,
   });
@@ -183,6 +184,7 @@ class FbSwitchRow extends StatelessWidget {
   final IconData? icon;
   final Widget? leading;
   final String? subtitle;
+  final Color? titleColor;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -192,6 +194,7 @@ class FbSwitchRow extends StatelessWidget {
       enabled: onChanged != null,
       child: FbRow(
         title: title,
+        titleColor: titleColor,
         subtitle: subtitle,
         icon: icon,
         leading: leading,
@@ -279,11 +282,7 @@ class FbChoiceRow extends StatelessWidget {
     leading: leading,
     padding: padding,
     onTap: onTap,
-    trailing: AnimatedOpacity(
-      opacity: selected ? 1 : 0,
-      duration: FbMotion.fast,
-      child: Icon(FbIcons.check, color: context.colors.rain),
-    ),
+    trailing: FbRadioMark(value: selected),
   );
 }
 

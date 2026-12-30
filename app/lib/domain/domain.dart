@@ -27,6 +27,7 @@ export 'package:fambrella/domain/licence/licence.dart';
 export 'package:fambrella/domain/places/place_ui.dart';
 export 'package:fambrella/domain/places/place_words.dart';
 export 'package:fambrella/domain/places/places.dart';
+export 'package:fambrella/domain/safety/safety_settings.dart';
 export 'package:fambrella/domain/session/devices.dart';
 export 'package:fambrella/domain/session/session.dart';
 export 'package:fambrella/domain/sharing/locations.dart';

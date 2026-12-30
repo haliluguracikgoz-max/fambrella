@@ -70,16 +70,9 @@ final tripsModule = FeatureModule(
         if (trip.memberId != lit) trip,
     ];
     if (trips.isEmpty) return const [];
-    bool needsSomebody(Trip trip) {
-      final question = questionOf(ref, trip);
-      return question != null &&
-          (question.isCallForHelp ||
-              question.isOpen && question.hasTaken(CheckinStep.close));
-    }
-
     final (urgent, calm) = (
-      [...trips.where(needsSomebody)],
-      [...trips.whereNot(needsSomebody)],
+      [...trips.where((trip) => _needsSomebody(ref, trip))],
+      [...trips.whereNot((trip) => _needsSomebody(ref, trip))],
     );
     return [
       for (final trip in urgent)
@@ -97,6 +90,18 @@ final tripsModule = FeatureModule(
           builder: (_) => TripBanner(calm),
         ),
     ];
+  },
+  questionsAtHome: (ref) {
+    final lit = ref.watch(litMemberProvider);
+    final mine = ref.watch(myTripProvider);
+    return {
+      for (final trip in _running(ref))
+        // My sheet asks me with both answers, and whoever needs somebody has a line.
+        if (trip.id == mine?.id
+            ? trip.memberId == lit && askedOfMe(ref, trip) != null
+            : trip.memberId != lit && _needsSomebody(ref, trip))
+          ?trip.checkinId,
+    };
   },
   mapLayer: (context, ref) {
     final lit = ref.watch(litMemberProvider);
@@ -144,3 +149,11 @@ List<Trip> _running(WidgetRef ref) =>
 
 Trip? _tripOf(WidgetRef ref, String memberId) =>
     _running(ref).firstWhereOrNull((trip) => trip.memberId == memberId);
+
+/// They did not answer in time or asked for help. Such a trip has a line of its own.
+bool _needsSomebody(WidgetRef ref, Trip trip) {
+  final question = questionOf(ref, trip);
+  return question != null &&
+      (question.isCallForHelp ||
+          question.isOpen && question.hasTaken(CheckinStep.close));
+}

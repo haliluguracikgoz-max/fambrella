@@ -6,6 +6,7 @@ import 'package:fambrella/core/api/api_error.dart';
 import 'package:fambrella/core/api/cached_read.dart';
 import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/native/native.dart';
+import 'package:fambrella/core/network.dart';
 import 'package:fambrella/core/services.dart';
 import 'package:fambrella/domain/checkins/checkin.dart';
 import 'package:fambrella/domain/family/family.dart';
@@ -83,7 +84,9 @@ class CheckinActions {
   CheckinActions(this._ref);
 
   final Ref _ref;
-  DateTime? _saidOkAt;
+
+  /// My last "İyiyim" to the whole family: its item in the outbox, and when.
+  (String, DateTime)? _lastOk;
 
   ApiClient get _api => _ref.read(apiProvider);
   String get _path => _ref.read(familyPathProvider);
@@ -108,34 +111,70 @@ class CheckinActions {
   /// "İyiyim": the answer to [question], or without one a word to the whole family. It is
   /// on screen at once, and keeps its time when it has to wait for the internet. A few
   /// words may follow within the hour: call it again with a [note].
-  Future<void> sayOk({Checkin? question, String? note}) async {
+  ///
+  /// True once the server has it, false when it still waits after a moment. Never say
+  /// that somebody knows before that. Throws the [ApiError] when the server refuses it at
+  /// once: then nobody will hear it.
+  Future<bool> sayOk({Checkin? question, String? note}) async {
     final now = clock.now();
     final said = {'note': note, 'at': timeToJson(now)};
     if (question != null) {
       return _send('${_of(question.id)}/answer', {'answer': 'ok', ...said});
     }
-    // Pressed twice: the family has heard it already.
-    final last = _saidOkAt;
-    if (note == null && last != null && now.difference(last) < _twice) return;
-    _saidOkAt = now;
-    try {
-      await _send('$_path/ok', {
-        'id': const Uuid().v4(),
-        // For `_withOk` above. The server knows it already.
-        'memberId': _ref.read(meProvider)?.id,
-        ...said,
-      });
-    } on Object {
-      _saidOkAt = null;
-      rethrow;
+    if (_lastOk case (final lastId, final at)) {
+      final outbox = _ref.read(outboxProvider);
+      final isRefused = outbox.items.any(
+        (item) => item.id == lastId && !item.isWaiting,
+      );
+      if (isRefused) {
+        // Nobody has heard that one, so this one takes its place.
+        await outbox.discard(lastId);
+      } else if (note == null && now.difference(at) < _twice) {
+        // Pressed twice: the family has heard it already.
+        return !_ref.read(okIsWaitingProvider);
+      }
     }
+    final id = const Uuid().v4();
+    _lastOk = (id, now);
+    return _send('$_path/ok', {
+      'id': id,
+      // For `_withOk` above. The server knows it already.
+      'memberId': _ref.read(meProvider)?.id,
+      ...said,
+    });
   }
 
   static const _twice = Duration(minutes: 1);
+  static const _moment = Duration(milliseconds: 1500);
 
-  Future<void> _send(String path, Json body) => _ref
-      .read(outboxProvider)
-      .add(queue: _queue, method: 'POST', path: path, body: body);
+  Future<bool> _send(String path, Json body) async {
+    final outbox = _ref.read(outboxProvider);
+    final id = body['id'] as String? ?? const Uuid().v4();
+    final arrived = Completer<bool>();
+    final results = outbox.results.listen((result) {
+      if (result.item.id != id || arrived.isCompleted) return;
+      if (result.error case final error?) {
+        arrived.completeError(error);
+      } else {
+        arrived.complete(true);
+      }
+    });
+    // It may be refused while nobody waits for it here any more.
+    arrived.future.ignore();
+    try {
+      await outbox.add(
+        queue: _queue,
+        method: 'POST',
+        path: path,
+        body: body,
+        id: id,
+      );
+      if (_ref.read(networkProvider).valueOrNull == false) return false;
+      return await arrived.future.timeout(_moment, onTimeout: () => false);
+    } finally {
+      unawaited(results.cancel());
+    }
+  }
 
   /// "Yardım lazım" to this question. Null once the close contacts are alarmed.
   ///

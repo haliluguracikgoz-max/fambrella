@@ -208,6 +208,14 @@ class Recorder extends AutoDisposeFamilyNotifier<RecorderState, String> {
     return null;
   }
 
+  /// Shows what this app may do in the settings of the phone. True when somebody comes
+  /// back and has allowed the microphone.
+  Future<bool> openSettings() async {
+    await quietly(_phone.openAppSettings);
+    if (_isGone) return false;
+    return (_microphone ??= Microphone.open()).isAllowed(ask: false);
+  }
+
   void _show(RecorderStage stage) => state = RecorderState(
     stage: stage,
     length: _watch?.elapsed ?? Duration.zero,

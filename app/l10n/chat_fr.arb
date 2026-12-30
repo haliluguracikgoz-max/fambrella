@@ -50,7 +50,7 @@
   "chatUndo": "Annuler",
   "chatAllowedNow": "C’est bon : gardez le doigt appuyé et parlez",
   "chatNotAllowedTitle": "Un message vocal a besoin du micro",
-  "chatNotAllowedBody": "Vous pouvez l’autoriser dans les paramètres du téléphone : Applications, Fambrella, Autorisations. Et vous pouvez toujours écrire.",
+  "chatNotAllowedOpen": "Ouvrir la page",
   "chatNoRoom": "Le téléphone est plein. Libérez un peu de place, puis réessayez.",
   "chatRecordFailed": "L’enregistrement n’a pas démarré. Une autre application utilise peut-être le micro.",
   "chatRecordLost": "Cet enregistrement n’a pas pu être conservé. Le téléphone est peut-être plein.",

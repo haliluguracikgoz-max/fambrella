@@ -8,8 +8,9 @@ import { checkinAsks, checkins, members } from '../../db/schema/index.ts';
 import { answerHelp, answerOk, arrived, expire, forget, noticed, settle } from './answer.ts';
 import { askBySystem } from './ask.ts';
 import { sosIdOf, takeOver } from './emergency.ts';
-import { noteReached, noteSpared, takeStep, tellCircle, tellHelp } from './escalation.ts';
+import { noteReached, takeStep, tellCircle, tellHelp } from './escalation.ts';
 import { BUTTONS_LIVE, changed, lockOne, openTo } from './questions.ts';
+import { registerSpared } from './spared.ts';
 
 const KEPT = '30d';
 
@@ -17,11 +18,11 @@ export function register(ctx: Ctx): void {
   ctx.jobs.handle('checkin.step', ({ checkinId }) => takeStep(ctx, checkinId));
   ctx.jobs.handle('checkin.expire', ({ checkinId }) => expire(ctx, checkinId));
   ctx.jobs.handle('checkin.arrived', ({ tripId, at }) => arrived(ctx, tripId, new Date(at)));
-  ctx.jobs.handle('checkin.spared', ({ checkinId, memberIds }) => noteSpared(ctx, checkinId, memberIds));
   ctx.alarms.handle('checkin.unanswered', ({ checkinId }, round) => tellCircle(ctx, checkinId, round));
   ctx.alarms.handle('checkin.help', (payload, round) => tellHelp(ctx, payload, round));
   buttons(ctx);
   listen(ctx);
+  registerSpared(ctx);
 
   ctx.deviceConfig.contribute('summaryQuestion', (owner) => forWidget(ctx, owner));
   ctx.privacy.onExport('checkins', (userId) => exported(ctx, userId));
