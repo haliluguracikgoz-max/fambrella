@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'vitest';
+import type { DoseState, MedDays } from '../../db/schema/index.ts';
 import {
   afterJourney,
   daysCovered,
   dosesBetween,
   isDoseDay,
   movedTimes,
-  type Days,
+  replan,
   type Plan,
 } from './schedule.ts';
 
@@ -25,7 +26,7 @@ const written = (doses: { day: string; time: string; dueAt: Date }[]) =>
   });
 
 describe('the days of a plan', () => {
-  const daysOf = (days: Days, more: Partial<Plan> = {}) => {
+  const daysOf = (days: MedDays, more: Partial<Plan> = {}) => {
     const medicine = plan({ days, startDate: '2027-03-01', ...more });
     return Array.from({ length: 14 }, (_, i) => `2027-03-${String(i + 1).padStart(2, '0')}`)
       .filter((day) => isDoseDay(medicine, day))
@@ -116,6 +117,95 @@ describe('changed times', () => {
     expect(moved(['09:00'], ['09:00', '21:00'])).toEqual({});
     expect(moved(['09:00', '21:00'], ['21:00'])).toEqual({});
     expect(moved(['09:00'], ['08:00', '20:00'])).toEqual({ '09:00': '08:00' });
+  });
+});
+
+describe('a changed plan', () => {
+  /** On 1 March at noon in Istanbul, with the doses of three days written. */
+  const change = (before: Partial<Plan>, after: Partial<Plan>, states: Record<string, DoseState> = {}) => {
+    const range = { from: '2027-02-28', to: '2027-03-02', timezone: 'Europe/Istanbul' };
+    const now = new Date('2027-03-01T09:00:00.000Z');
+    const doses = dosesBetween(plan(before), range.from, range.to, range.timezone).map((dose) => {
+      const usual: DoseState = dose.dueAt < now ? 'taken' : 'open';
+      return { ...dose, state: states[`${dose.day.slice(5)} ${dose.time}`] ?? usual };
+    });
+    const { moved, dropped, added } = replan(plan(before), plan(after), doses, { ...range, now });
+    const name = ({ day, time }: { day: string; time: string }) => `${day.slice(5)} ${time}`;
+    return {
+      moved: moved.map(({ dose, to }) => `${name(dose)} to ${to.time}`),
+      dropped: dropped.map(name),
+      added: added.map(name),
+    };
+  };
+
+  test('a new time moves what is still to come', () => {
+    expect(change({ times: ['21:00'] }, { times: ['22:00'] })).toEqual({
+      moved: ['03-01 21:00 to 22:00', '03-02 21:00 to 22:00'],
+      dropped: [],
+      added: [],
+    });
+  });
+
+  test('what was taken this morning is not asked again in the afternoon', () => {
+    expect(change({}, { times: ['13:00'] })).toEqual({
+      moved: ['03-02 09:00 to 13:00'],
+      dropped: [],
+      added: [],
+    });
+    expect(change({}, { times: ['13:00'] }, { '03-01 09:00': 'skipped' }).added).toEqual([]);
+  });
+
+  test('what was missed this morning is asked again at the new time', () => {
+    expect(change({}, { times: ['13:00'] }, { '03-01 09:00': 'missed' }).added).toEqual(['03-01 13:00']);
+  });
+
+  test('what is due and not answered moves with the plan', () => {
+    const { moved } = change({ times: ['11:50'] }, { times: ['12:30'] }, { '03-01 11:50': 'open' });
+    expect(moved[0]).toBe('03-01 11:50 to 12:30');
+  });
+
+  test('when the new time is over for today, today stays as it was', () => {
+    expect(change({ times: ['13:00'] }, { times: ['09:00'] })).toEqual({
+      moved: ['03-02 13:00 to 09:00'],
+      dropped: [],
+      added: [],
+    });
+  });
+
+  test('one more time a day starts with the next one', () => {
+    expect(change({}, { times: ['09:00', '21:00'] }).added).toEqual(['03-01 21:00', '03-02 21:00']);
+    expect(change({ times: ['21:00'] }, { times: ['09:00', '21:00'] }).added).toEqual(['03-02 09:00']);
+  });
+
+  test('one time less drops only what is open', () => {
+    expect(change({ times: ['09:00', '21:00'] }, { times: ['09:00'] }).dropped).toEqual([
+      '03-01 21:00',
+      '03-02 21:00',
+    ]);
+  });
+
+  test('other days', () => {
+    const everyOther: Partial<Plan> = { days: { kind: 'every', n: 2, from: '2027-03-01' } };
+    expect(change({ times: ['21:00'] }, { times: ['21:00'], ...everyOther })).toEqual({
+      moved: [],
+      dropped: ['03-02 21:00'],
+      added: [],
+    });
+    expect(change({ ...everyOther }, {}).added).toEqual(['03-02 09:00']);
+    expect(change({}, { endDate: '2027-03-01' }).dropped).toEqual(['03-02 09:00']);
+  });
+
+  test('an answered dose leaves its place when the times change twice', () => {
+    // At 11:00 from 13:00 to 09:00, and at noon back again: today is still at 13:00, once.
+    const range = { from: '2027-02-28', to: '2027-03-02', timezone: 'Europe/Istanbul' };
+    const now = new Date('2027-03-01T09:00:00.000Z');
+    const written = [
+      { day: '2027-03-01', time: '13:00', state: 'open' as const },
+      { day: '2027-03-02', time: '09:00', state: 'open' as const },
+    ];
+    const { moved, dropped, added } = replan(plan(), plan({ times: ['13:00'] }), written, { ...range, now });
+    expect(moved.map(({ dose, to }) => [dose.day, to.time])).toEqual([['2027-03-02', '13:00']]);
+    expect([dropped, added]).toEqual([[], []]);
   });
 });
 

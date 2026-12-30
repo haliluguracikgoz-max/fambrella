@@ -34,6 +34,7 @@ export const Action = z.discriminatedUnion('kind', [
   }),
   z.object({ id: z.string(), label: z.string(), kind: z.literal('link'), link: z.string() }),
   z.object({ id: z.string(), label: z.string(), kind: z.literal('dial'), phone: z.string() }),
+  z.object({ id: z.string(), label: z.string(), kind: z.literal('snooze'), minutes: z.number().int() }),
 ]);
 export type Action = z.output<typeof Action>;
 

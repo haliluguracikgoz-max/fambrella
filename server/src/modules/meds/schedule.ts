@@ -1,4 +1,5 @@
 import { addDays, daysBetween, momentOf, weekday } from '../../core/time.ts';
+import type { DoseState, MedDays } from '../../db/schema/index.ts';
 
 /**
  * When a medicine is taken. Nothing here knows a database or the time of now.
@@ -7,14 +8,10 @@ import { addDays, daysBetween, momentOf, weekday } from '../../core/time.ts';
  * this pair exists once, so no journey and no change of the clocks can double it.
  */
 
-/** 1 is Monday, 7 is Sunday. `every`: each n-th day, `from` is the first. */
-export type Days =
-  { kind: 'daily' } | { kind: 'weekdays'; list: number[] } | { kind: 'every'; n: number; from: string };
-
 export interface Plan {
   /** `HH:mm`, in order, each once. */
   times: string[];
-  days: Days;
+  days: MedDays;
   /** The first and the last day, both included. */
   startDate: string;
   endDate: string | null;
@@ -76,6 +73,42 @@ export function movedTimes(before: string[], after: string[]): Map<string, strin
     taken.add(to);
   }
   return moved;
+}
+
+const slotOf = ({ day, time }: Slot) => `${day} ${time}`;
+
+/**
+ * What a change of the plan does to the doses that are written already. It touches only the future:
+ * - What is answered stays, and nothing is added for a time that has passed.
+ * - A dose whose time moved keeps its identity, so that a button on a phone without internet still finds it.
+ * - When the new time is over for today, today's dose stays where it was.
+ */
+export function replan<D extends Slot & { state: DoseState }>(
+  before: Plan,
+  after: Plan,
+  written: D[],
+  range: { from: string; to: string; timezone: string; now: Date },
+): { moved: { dose: D; to: PlannedDose }[]; dropped: D[]; added: PlannedDose[] } {
+  const wanted = new Map(
+    dosesBetween(after, range.from, range.to, range.timezone).map((dose) => [slotOf(dose), dose]),
+  );
+  const times = movedTimes(before.times, after.times);
+  const occupied = new Set(written.map(slotOf));
+  const covered = new Set<string>();
+  const moved: { dose: D; to: PlannedDose }[] = [];
+  const dropped: D[] = [];
+  for (const dose of written) {
+    const own = slotOf(dose);
+    const goal = wanted.get(slotOf({ day: dose.day, time: times.get(dose.time) ?? dose.time }));
+    covered.add(own);
+    // Whoever did not take it is asked again at the new time.
+    if (goal && dose.state !== 'missed') covered.add(slotOf(goal));
+    if (dose.state !== 'open' || wanted.has(own)) continue;
+    if (!goal) dropped.push(dose);
+    else if (goal.dueAt > range.now && !occupied.has(slotOf(goal))) moved.push({ dose, to: goal });
+  }
+  const added = [...wanted.values()].filter((dose) => dose.dueAt > range.now && !covered.has(slotOf(dose)));
+  return { moved, dropped, added };
 }
 
 /**

@@ -25,6 +25,7 @@ export const Reminder = z.object({
   tag: z.string(),
   sound: z.enum(['soft', 'urgent']),
   repeatEveryMin: z.number().int().positive().nullable(),
+  repeatUntil: Time.nullish(),
   expiresAt: Time,
   actions: z.array(Action).max(3),
 });
@@ -38,7 +39,7 @@ export const LockScreenCard = z.object({
   allergies: z.array(z.string()),
   conditions: z.array(z.string()),
   notes: z.string().nullable(),
-  meds: z.array(z.object({ name: z.string(), dose: z.string() })),
+  medicines: z.array(z.object({ name: z.string(), dose: z.string() })),
   contacts: z.array(z.object({ name: z.string(), phone: z.string(), relation: z.string().nullable() })),
 });
 
