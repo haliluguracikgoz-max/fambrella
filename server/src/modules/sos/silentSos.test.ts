@@ -430,7 +430,10 @@ describe('a silent SOS is made loud', () => {
     });
     expect(his.track).toEqual([[Date.parse(loudAt) / 1000, north(600).lat, HOME.lng, 8]]);
     expect(JSON.stringify(his)).not.toContain('kilitledi');
-    expect((await kemal.get('/feed')).items).toMatchObject([
+    const { items: feed } = await kemal.get('/feed');
+    expect(feed.toSorted((a: Json, b: Json) => a.type.localeCompare(b.type))).toMatchObject([
+      // The first position he learns lies 600 m from home, and until then she was there for him.
+      { type: 'place.left', at: loudAt, data: { name: 'Ev' } },
       { type: 'sos.started', at: loudAt, data: { sosId: id, kind: 'sos' } },
     ]);
 
