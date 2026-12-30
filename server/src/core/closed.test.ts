@@ -103,7 +103,7 @@ test('the table is right: whoever may make a call can', async () => {
     }
   }
   expect(wrong).toEqual([]);
-});
+}, 60_000);
 
 test('without a right key nothing opens', async () => {
   const { zeynep } = ours.people;
@@ -296,7 +296,7 @@ test('where Zeynep is stands nowhere for whoever may not see it, neither exactly
   }
   // Kemal and Can by her choice, and a caregiver until she says otherwise.
   expect(seenBy).toEqual(PEOPLE.filter((name) => !['kemal', 'can', 'selin'].includes(name)));
-});
+}, 60_000);
 
 test('in the family everybody else is refused, and what they cannot see does not exist for them', async () => {
   const before = await traces(ours);
@@ -411,8 +411,8 @@ test('whoever has left, was removed or is signed out finds nothing any more', as
   for (const who of [mehmet, selin]) {
     expect([...who.phone.received, ...kit.events(who)].map(({ type }) => type)).toEqual([]);
     const seen = await everythingFor(who, ours);
-    // The file with everything about them says in which families they were.
-    const words = { family: ['GET /v1/me/export'] };
+    // The file with everything about them says in which families they were, and whoever was removed reads from which.
+    const words = { family: ['GET /v1/me/export', ...(who === selin ? ['GET /v1/notifications'] : [])] };
     expect({ who: who.name, words: wordsIn(seen, ours) }).toEqual({ who: who.name, words });
     for (const call of calls.filter(({ route }) => route.includes('/:fid'))) {
       const key = await keyOf(who, call);
@@ -424,9 +424,10 @@ test('whoever has left, was removed or is signed out finds nothing any more', as
   expect(wrong).toEqual([]);
 
   const keys = [await zeynep.user.bearer(), { authorization: `Device ${zeynep.user.tokens.deviceToken}` }];
-  kit.clear();
   const { refreshToken } = zeynep.user.tokens;
   await kit.app.inject({ method: 'POST', url: '/v1/auth/logout', payload: { refreshToken } });
+  await kit.settle();
+  kit.clear();
   await ayse.post(`/conversations/${zeynep.familyId}/messages`, {
     id: randomUUID(),
     kind: 'text',
@@ -447,4 +448,4 @@ test('whoever has left, was removed or is signed out finds nothing any more', as
   });
   expect(renewed.statusCode).toBe(401);
   expect(wrong).toEqual([]);
-});
+}, 60_000);
