@@ -13,7 +13,7 @@ Json endedLicenceJson({bool alarms = true}) => licenceJson(
 );
 
 /// The emergency of [who], as `GET /me/sos/:id` tells it. [knows] says how far it has got
-/// with each person: `sms`, `reached`, `seen` or `coming`.
+/// with each person: `sms`, `reached`, `seen` or `coming`, which they said [comingAgo].
 Json sosJson({
   String id = 'sos-zeynep',
   String who = 'zeynep',
@@ -30,6 +30,7 @@ Json sosJson({
     'mehmet': 'reached',
     'nermin': 'reached',
   },
+  Duration? comingAgo,
   bool hasWay = false,
 }) {
   final person = memberJson(who);
@@ -61,7 +62,7 @@ Json sosJson({
           'reached': state != 'sms',
           'sms': state == 'sms',
           'seenAt': state == 'seen' || state == 'coming' ? ago(since) : null,
-          'comingAt': state == 'coming' ? ago(since) : null,
+          'comingAt': state == 'coming' ? ago(comingAgo ?? since) : null,
         },
     ],
     'track': [

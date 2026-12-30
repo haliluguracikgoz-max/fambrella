@@ -5,6 +5,7 @@ import 'package:fambrella/app/router.dart';
 import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/domain/session/device_info.dart';
 import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/semantics.dart';
 
 /// What happens besides the screens: connecting while the app is visible, following
 /// sign-in and sign-out, passing on links and the language.
@@ -24,11 +25,31 @@ class AppController {
     );
     final events = _core.events.listen(_onNative);
     final pages = _router.routerDelegate..addListener(_tellPage);
+    final semantics = SemanticsBinding.instance
+      ..addSemanticsActionListener(_onAssisted);
     _ref
       ..onDispose(() => _isOver = true)
       ..onDispose(events.cancel)
-      ..onDispose(() => pages.removeListener(_tellPage));
+      ..onDispose(() => pages.removeListener(_tellPage))
+      ..onDispose(() => semantics.removeSemanticsActionListener(_onAssisted));
   }
+
+  /// What a screen reader does only because somebody asked for it. It also reads out and
+  /// scrolls by itself when a page appears, and that is nobody.
+  static const _byPerson = {
+    SemanticsAction.tap,
+    SemanticsAction.longPress,
+    SemanticsAction.dismiss,
+    SemanticsAction.customAction,
+    SemanticsAction.increase,
+    SemanticsAction.decrease,
+    SemanticsAction.expand,
+    SemanticsAction.collapse,
+    SemanticsAction.setText,
+    SemanticsAction.copy,
+    SemanticsAction.cut,
+    SemanticsAction.paste,
+  };
 
   final Ref _ref;
   bool _isVisible = true;
@@ -51,17 +72,25 @@ class AppController {
     if (_signedIn) await _enter(isNew: false);
   }
 
-  /// The app is on screen again.
+  /// The app is on screen again. That says nothing about a person: it may lie open below
+  /// while an alarm lights up the phone of somebody who cannot move, and counting that as
+  /// "used the phone" would end the alarm. The native side reports fingers and keys.
   void shown() {
     _isVisible = true;
     _tellPage();
     _ref.read(dayProvider.notifier).check();
     _ref.read(lastTouchProvider).now();
-    if (!_hasPerson(_ref.read(sessionProvider))) return;
-    unawaited(quietly(_core.reportActivity));
     if (!_signedIn) return;
     _ref.read(liveProvider).start();
     _ref.read(outboxProvider).kick();
+  }
+
+  /// A screen reader acts on the page itself, so no finger reaches the native side.
+  void _onAssisted(SemanticsActionEvent event) {
+    if (!_byPerson.contains(event.type)) return;
+    _ref.read(lastTouchProvider).now();
+    if (!_hasPerson(_ref.read(sessionProvider))) return;
+    unawaited(quietly(_core.reportActivity));
   }
 
   /// Another app is in front: the native side goes on alone.
@@ -92,7 +121,6 @@ class AppController {
       unawaited(quietly(_session.configureNative));
       unawaited(quietly(_session.reload));
     }
-    unawaited(quietly(_core.reportActivity));
     unawaited(quietly(_followTimezone));
     for (final module in _ref.read(featureModulesProvider)) {
       if (isNew) await quietly(() async => module.onSignedIn?.call(_ref));
