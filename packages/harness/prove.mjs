@@ -7,21 +7,24 @@
 //   node packages/harness/prove.mjs steps                                     what there is
 //
 // ADB_SERIAL chooses the phone, PROOF_DIR where the pictures go. "tidy" at the end puts the phone back in order.
-// A real phone needs SERVER=<address of this computer>:8788. "field" is only for one, see docs/NATIVE.md "Not proven yet".
+// A real phone needs SERVER=<address of this computer>:8798. "field" is only for one, see docs/NATIVE.md "Not proven yet".
 
 import { execFile, spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { cpus, freemem } from 'node:os';
 import { createInterface } from 'node:readline/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 const APP = 'online.fambrella.harness';
 const HERE = dirname(fileURLToPath(import.meta.url));
-const PORT = process.env.PORT ?? '8788';
+// Not the usual 8788: the app itself may be on the same phone and look for a server there. Then both would push each
+// other off the line, and nobody could tell whose sounds and answers these are.
+const PORT = process.env.PORT ?? '8798';
 const OUT = process.env.PROOF_DIR ?? join(HERE, 'build', 'proof');
 const PIN = '2580';
-const SERVER = process.env.SERVER;
+const SERVER = process.env.SERVER ?? `10.0.2.2:${PORT}`;
 const [apk, ...wanted] = process.argv.slice(2);
 
 // ------------------------------------------------------------------------------------------------ the phone
@@ -36,7 +39,7 @@ const adb = (args, options = {}) =>
 const sh = (command) => adb(['shell', command]);
 const open = (path) => sh(`am start -W -a android.intent.action.VIEW -d 'fambrella://${path}' ${APP}`);
 const tell = (what, text) => sh(`am broadcast -n ${APP}/.CommandReceiver --es do ${what}${text ? ` --es text '${text}'` : ''}`);
-const signIn = () => open(`harness/configure${SERVER ? `/${SERVER}` : ''}`);
+const signIn = () => open(`harness/configure/${SERVER}`);
 const pid = () => sh(`pidof ${APP}`);
 const home = () => sh('input keyevent HOME');
 const exempt = (on) => sh(`dumpsys deviceidle whitelist ${on ? '+' : '-'}${APP}`);
@@ -101,7 +104,7 @@ async function records() {
   const dump = await sh('dumpsys notification --noredact');
   return dump.split('NotificationRecord(').slice(1).filter((r) => r.includes(`pkg=${APP}`)).map((r) => {
     const of = (name) => r.match(new RegExp(`android\\.${name}=\\S+ \\((.*?)\\)\\n`, 's'))?.[1] ?? '';
-    return { tag: r.match(/tag=(\S+)/)?.[1], channel: r.match(/channel=(\S+)/)?.[1], title: of('title'), text: of('text'), group: r.match(/groupKey=(\S+)/)?.[1] };
+    return { tag: r.match(/tag=(\S+)/)?.[1], channel: r.match(/channel=(\S+)/)?.[1], title: of('title'), text: of('text'), all: of('bigText'), group: r.match(/groupKey=(\S+)/)?.[1] };
   });
 }
 
@@ -202,6 +205,15 @@ function result(what, value, limit) {
 const steps = {
   /** Installs the harness, allows what a person would allow, and signs in. */
   async setup() {
+    // A proof that was broken off leaves its PIN, its sign-in or airplane mode behind, and behind a PIN no app can be opened.
+    if ((await sh('getprop ro.boot.qemu')) === '1') {
+      await sh('cmd connectivity airplane-mode disable; svc wifi enable; svc data enable');
+      await sh('input keyevent WAKEUP');
+      if (/RUNNING_LOCKED/.test(await sh('dumpsys user'))) say(await sh(`locksettings clear --old ${PIN}`));
+      await sh('wm dismiss-keyguard');
+      await until(async () => !/RUNNING_LOCKED/.test(await sh('dumpsys user')), 30_000, 1000);
+      if (apk !== '-') await adb(['uninstall', APP]);
+    }
     if (apk !== '-') say((await adb(['install', '-r', apk], { timeout: 180_000 })).split('\n').at(-1));
     await sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
     await exempt(true);
@@ -217,7 +229,9 @@ const steps = {
     result('an ordinary envelope arrives', (await deliver('arrival')).ms, 5000);
     say((await logs(/guards:/)).join('').replace(/.*guards: /, ''));
     // Later steps say "no service", "no alarm", "no file". That means nothing unless this script sees them now.
-    const there = { alarms: (await alarms()).length, files: (await files()).length, notifications: (await notifications()).length };
+    const there = { alarms: (await alarms()).length, notifications: (await notifications()).length };
+    // Android shows the files of a release build to nobody. The steps that need them, or end the process, need a debug build.
+    if (!/not debuggable/.test(await sh(`run-as ${APP} id`))) there.files = (await files()).length;
     if (!isLean) there.service = await service();
     result(`the script sees ${JSON.stringify(there)}`, Object.values(there).every(Boolean));
   },
@@ -490,6 +504,8 @@ const steps = {
     result('… no alarm after', await gone(async () => (await alarms()).length, since), 15_000);
     await sleep(3000);
     result(`… and it stays so ${await alarms()}`, !(await service()) && !(await alarms()).length && !(await mock('state')).connected);
+    // Android takes it away with the service. A change in that moment must not put it back.
+    result('… the permanent notification is gone', !(await records()).some((n) => n.channel?.startsWith('service.')));
     await tell('ok');
     result('… "I am OK" still goes out', await until(async () => (await calls('/device/ok'))[0], 20_000).then(Boolean));
     await forget();
@@ -626,7 +642,7 @@ const steps = {
     const notice = async () => {
       const r = (await sh('dumpsys notification --noredact')).split('NotificationRecord(').slice(1).find((r) => r.includes(`pkg=${APP}`) && /channel=service\./.test(r));
       const of = (pattern) => r?.match(pattern)?.[1] ?? '';
-      return r ? { vis: of(/\bvis=(\w+)/), updated: of(/mUpdateTimeMs=(\d+)/), title: of(/android\.title=\S+ \((.*?)\)\n/), text: of(/android\.text=\S+ \((.*?)\)\n/) } : null;
+      return r ? { vis: of(/\bvis=(\w+)/), updated: of(/mUpdateTimeMs=(\d+)/), title: of(/android\.title=\S+ \((.*?)\)\n/), text: of(/android\.bigText=\S+ \((.*?)\)\n/s) } : null;
     };
     const locked = async () => {
       await sh('input keyevent SLEEP');
@@ -649,27 +665,31 @@ const steps = {
     say(await sh(`locksettings set-pin ${PIN}`));
     await locked();
     const before = await notice();
+    // The line that is seen without unfolding. Not the title: the app itself may be on the same phone and say the same.
+    const ours = before?.text.split('\n')[0] || 'nothing';
     result(`the permanent notification: ${JSON.stringify(before)}`, before?.vis === 'PUBLIC');
     result('… it says that the location is shared', /paylaşılıyor/.test(before?.text ?? ''));
-    result('… and can be read on the locked phone', await readable(before?.text || before?.title || '?'));
+    result('… and can be read on the locked phone', await readable(ours));
     await picture('lockscreen-1');
     await tell('sos', 'silent');
     await sleep(6000);
     await locked();
     result('a silent SOS: it has not changed, nor been shown again', JSON.stringify(await notice()) === JSON.stringify(before));
-    result('… and can still be read', await readable(before?.text || before?.title || '?'));
+    result('… and can still be read', await readable(ours));
     await picture('lockscreen-2-silent-sos');
     const locals = async () => (await sh('dumpsys notification --noredact')).split('NotificationRecord(').slice(1).filter((r) => r.includes(`pkg=${APP}`))
-      .map((r) => ({ tag: r.match(/tag=(\S+)/)?.[1], local: /\bflags=(\S+)/.exec(r)?.[1].includes('LOCAL_ONLY') }));
+      .map((r) => ({ tag: r.match(/tag=(\S+)/)?.[1], local: /\bflags=(\S+)/.exec(r)?.[1].includes('LOCAL_ONLY'), at: Number(r.match(/mUpdateTimeMs=(\d+)/)?.[1]) }));
+    // What lay there before the SOS has been on the watch already. Only what is posted from now on can give it away.
+    const known = new Map((await locals()).map((n) => [n.tag, n.at]));
     await deliver('chat');
     await deliver('arrival');
     await sleep(3000);
-    const during = await locals();
-    result(`… nothing of it goes to a watch: ${during.map((n) => `${n.tag}${n.local ? '' : ' (goes)'}`).join(', ')}`, during.length >= 4 && during.every((n) => n.local));
+    const during = (await locals()).filter((n) => known.get(n.tag) !== n.at);
+    result(`… nothing of it goes to a watch: ${during.map((n) => `${n.tag}${n.local ? '' : ' (goes)'}`).join(', ')}`, during.length >= 2 && during.every((n) => n.local));
     await tell('sos-end');
     await sleep(4000);
     result('… nor after its end', JSON.stringify(await notice()) === JSON.stringify(before));
-    for (const n of await notifications()) if (n.tag !== 'null') await mock('send', { template: 'cancel', tag: n.tag });
+    await takeBack();
     await sleep(3000);
     await deliver('arrival');
     await sleep(3000);
@@ -681,17 +701,42 @@ const steps = {
     result('protection stopped: it is gone', await until(async () => !(await notice()), 20_000, 1000));
     await locked();
     await picture('lockscreen-3-stopped');
+    const from = (await sh("date +'%m-%d %H:%M:%S.000'")).trim();
     let since = Date.now();
     await tell('sos', 'silent');
     result('… a silent SOS now: connected after', await connected(since), 30_000);
     await sleep(3000);
-    const hidden = async () => (await service()) && (await notice())?.vis === 'SECRET' && !(await readable('Fambrella', 3000)) && !(await readable('paylaşılıyor', 3000));
+    // Asking again and again may miss a short moment. Android's own record of events has every single time a notification was
+    // posted, and who might read it. The lock screen is looked at as well, for as long as Android may take to show it.
+    const posted = async () => (await sh(`logcat -b events -d -v time -T '${from}' -s notification_enqueue:I`)).split('\n')
+      .filter((l) => l.includes(`,${APP},1,`) && /channel=service\./.test(l)).map((l) => l.match(/\bvis=(\w+)/)?.[1] ?? '?');
+    const hidden = async (ms = 15_000) => {
+      let read = 0, looks = 0;
+      for (const end = Date.now() + ms; Date.now() < end; looks++) if ((await screen()).some((n) => n.text.includes(ours))) read++;
+      const all = await posted();
+      say(`posted ${all.length} times: ${[...new Set(all)].join(', ')}; looked at the lock screen ${looks} times, readable ${read} times; now ${(await notice())?.vis}`);
+      return (await service()) && (await notice())?.vis === 'SECRET' && all.length > 0 && all.every((v) => v === 'SECRET') && !read;
+    };
     result('… the service runs, and the lock screen does not show it', await hidden());
     await picture('lockscreen-4-stopped-silent-sos');
     since = Date.now();
     await kill();
     result('… killed in the middle of it: connected again after', await connected(since, 60_000), 60_000);
-    result('… and the lock screen still shows nothing', await hidden());
+    result('… and at no moment does the lock screen show anything', await hidden());
+    since = Date.now();
+    await kill();
+    result('… killed once more: connected again after', await connected(since, 90_000), 90_000);
+    // Whoever holds the phone can end the app in Android's list of active apps. Only an alarm starts the process then.
+    await sh(`am stop-app ${APP}`);
+    await sleep(3000);
+    result('… ended in the list of active apps: no process is left', (await pid()) === '');
+    say(`the next alarms: ${(await alarmList()).map((a) => `${a.match(/tag=\*walarm\*:(\S+)/)?.[1]} in ${a.match(/whenElapsed=(\S+)/)?.[1]}`).join(', ') || 'none'}`);
+    since = Date.now();
+    result('… and by itself connected again after', await connected(since, 150_000), 120_000);
+    // The question whether to start again would come after five seconds, and with it everything would stop.
+    result('… and at no moment does the lock screen show anything', await hidden(20_000));
+    result('… the SOS goes on: still connected', (await mock('state')).connected);
+    result('… and nothing asks whether to start again', !(await notifications()).some((n) => n.title === 'Koruma durduruldu. Tekrar açılsın mı?'));
     await tell('sos-end');
     result('… the SOS is over: gone again', await until(async () => !(await notice()), 20_000, 1000));
     await unlock();
@@ -744,12 +789,24 @@ const steps = {
     await sh(`am start -W -n ${APP}/.MainActivity`);
     await sleep(8000);
     result('… the app is opened: still closed', !(await service()) && !(await mock('state')).connected);
+    // The app stays open. Whoever pays looks at it, and nothing tells the phone but its own question.
+    since = Date.now();
+    await mock('config', { off: false, alarms: true, quiet: true });
+    result('paid while the app is open: connected after', await connected(since), 20_000);
+    result('… the service runs', await until(service, 10_000).then(Boolean));
+    const gladly = Date.now();
+    result('… and nothing says "off" any more after', await gone(notice, gladly, 20_000), 5_000);
+    say(`Android has dropped changes ${await dropped()} times`);
+    // The same once more, but paid while the app is away, and opened afterwards.
+    await mock('config', { off: true, alarms: false });
+    await gone(service, Date.now(), 20_000);
     await home();
+    await sleep(15_000);
     await mock('config', { off: false, alarms: true, quiet: true });
     since = Date.now();
     await sh(`am start -W -n ${APP}/.MainActivity`);
-    result('paid on another phone, and the app is opened: connected after', await connected(since), 30_000);
-    result('… and nothing says "off" any more', await until(async () => !(await notice()), 20_000).then(Boolean));
+    result('paid on another phone, and the app is opened: connected after', await connected(since), 20_000);
+    result('… and nothing says "off" any more', await until(async () => (await service()) && !(await notice()), 10_000).then(Boolean));
     await home();
   },
 
@@ -867,6 +924,19 @@ const steps = {
     await alone(false);
   },
 
+  /** The permanent notification changes faster than Android takes it, and has to say the last word all the same. */
+  async lines() {
+    const text = async () => (await records()).find((n) => n.channel?.startsWith('service.'))?.all ?? '';
+    await forget();
+    await tell('lines');
+    await until(async () => (await logs(/lines: /)).length, 20_000, 300);
+    const since = Date.now();
+    const shown = await until(async () => (await text()).includes('line 30 of 30'), 15_000, 300);
+    result('the permanent notification says the last of thirty lines after', shown ? Date.now() - since : null, 10_000);
+    if (!shown) say(`it says: ${await text()}`);
+    say(`Android has dropped changes ${await dropped()} times`);
+  },
+
   /** Android's page with everything the app may do, and that the app hears when the person is back. */
   async settings() {
     const onTop = async (what) => (await sh('dumpsys activity activities | grep -m1 topResumedActivity')).includes(what);
@@ -881,6 +951,77 @@ const steps = {
     result('… and hears that the person is back', await until(done, 20_000, 500));
     result('… on its own screen', await onTop(`${APP}/`));
     await home();
+  },
+
+  /**
+   * An SOS in the middle of sixty other envelopes, several times: a phone is not always equally busy, and neither is the
+   * computer it runs on. Measured by the server, so the way to the phone and back is included. The first three rounds
+   * meet a process that has just started, as after a night in which the maker of the phone has ended it.
+   */
+  async crowd() {
+    const [confirmed, heard] = [[], []];
+    for (let round = 1; round <= 6; round++) {
+      const isFresh = round <= 3;
+      if (isFresh) {
+        await sh(`am force-stop ${APP}`);
+        const since = Date.now();
+        await sh(`am start -W -n ${APP}/.MainActivity`);
+        await connected(since);
+        await home();
+        await sleep(5000);
+      }
+      // Otherwise the sound of the round before would count for this one.
+      if (!(await until(async () => !(await loud()), 30_000, 300))) say(`still to be heard before round ${round}: ${await playing()}`);
+      await forget();
+      const busy = load();
+      const more = flood();
+      await sleep(500);
+      const sos = await mock('send', { template: 'sos.start' });
+      const rang = !!(await until(loud, 20_000, 100));
+      await verdict(sos, rang);
+      const told = (await mock('state')).sent.find((s) => s.id === sos.id)?.ms ?? {};
+      result(`round ${round}, ${isFresh ? 'just started' : 'warm'}: the SOS is confirmed after`, told.delivered ?? null, 1000);
+      result('… it is heard, and the server knows it, after', told.ringing ?? null, 3000);
+      if (told.ringing == null) {
+        say(`the server knows ${JSON.stringify(told)}, and the sound was ${rang ? 'there' : 'not there'}`);
+        await whySilent();
+      }
+      say(`the computer was ${busy()} % busy, ${Math.round(freemem() / 1e6)} MB free`);
+      confirmed.push(told.delivered ?? 'never');
+      heard.push(told.ringing ?? 'never');
+      await more;
+      await through();
+      let since = Date.now();
+      say(`the last of the others is shown ${(await allShown()) ? Date.now() - since : 'more than 180,000'} ms later`);
+      since = Date.now();
+      await mock('send', { template: 'sos.end', sosId: sos.data.sosId });
+      result('… it has ended: quiet after', await gone(loud, since, 30_000), 5000);
+      await takeBack();
+      await through();
+      await sleep(3000);
+    }
+    say(`confirmed: ${confirmed.join(', ')} ms; heard: ${heard.join(', ')} ms`);
+  },
+
+  /** What the process does in that moment, as a file for the profiler of Android Studio. Only with a debug build. */
+  async trace() {
+    const there = '/data/local/tmp/crowd.trace';
+    say(await sh(`am profile start --clock-type wall --sampling 2000 ${APP} ${there}`));
+    await sleep(2000);
+    const more = flood();
+    await sleep(500);
+    const sos = await mock('send', { template: 'sos.start' });
+    const told = (await verdict(sos, true)) || {};
+    result('while it is written down: the SOS is confirmed after', told.delivered ?? null, 1000);
+    await more;
+    say(await sh(`am profile stop ${APP}`));
+    await sleep(8000);
+    mkdirSync(OUT, { recursive: true });
+    const here = join(OUT, 'crowd.trace');
+    say(`${await adb(['pull', there, here])}`);
+    await mock('send', { template: 'sos.end', sosId: sos.data.sosId });
+    await through();
+    await takeBack();
   },
 
   /** A link keeps what stands behind its question mark, wherever it comes from. */
@@ -1048,9 +1189,9 @@ const flutter = async (pattern) => (await adb(['logcat', '-d', '-v', 'time', '-s
  * All alarms of the core that will ring. Further down Android lists the cancelled ones. The app itself may be on the
  * same phone, and its alarms have the same names.
  */
+const alarmList = async () => (await sh('dumpsys alarm')).split('Removal history')[0].split(/\bAlarm\{/).slice(1).filter((a) => a.split('\n')[0].includes(` ${APP}}`));
 const allAlarms = async () => {
-  const list = (await sh('dumpsys alarm')).split('Removal history')[0].split(/\bAlarm\{/).slice(1).filter((a) => a.split('\n')[0].includes(` ${APP}}`));
-  return [...new Set(list.map((a) => a.match(/tag=\*walarm\*:online\.fambrella\.core\.alarm\.(\w+)/)?.[1]).filter(Boolean))];
+  return [...new Set((await alarmList()).map((a) => a.match(/tag=\*walarm\*:online\.fambrella\.core\.alarm\.(\w+)/)?.[1]).filter(Boolean))];
 };
 
 /** The same without the one for reminders. */
@@ -1104,6 +1245,9 @@ async function alone(on) {
   await kill();
   result(`${on ? 'alerts are left to the core' : 'fb_alert is back'}: connected again after`, await connected(since, 120_000), 120_000);
 }
+
+/** How often Android has thrown a change away since the log was emptied, because they came too fast. */
+const dropped = async () => (await adb(['logcat', '-d'])).split('\n').filter((l) => /enqueue rate/i.test(l)).length;
 
 const loud = async () => (await playing()).includes('USAGE_ALARM');
 
@@ -1181,14 +1325,34 @@ async function besides() {
   await stop(siren);
 }
 
+/** Sixty envelopes in one go, every sixth a question. */
+const flood = async () => {
+  for (let i = 0; i < 60; i++) await mock('send', { template: i % 6 ? 'arrival' : 'checkin.ask' });
+};
+const through = () => until(async () => !(await mock('state')).waiting.length, 120_000, 500);
+
+/** Arrived is not shown: Android needs its time for each of them. */
+const allShown = () => until(async () => (await mock('state')).sent.every((s) => ['shown', 'ringing', 'failed'].some((k) => k in s.ms)), 180_000, 500);
+
+const takeBack = async () => {
+  for (const n of await notifications()) if (n.tag !== 'null') await mock('send', { template: 'cancel', tag: n.tag });
+};
+
+/** Begins to measure how busy this computer is. The answer gives the percentage since then. */
+function load() {
+  const sum = () => cpus().reduce(([busy, all], { times }) => {
+    const total = Object.values(times).reduce((a, b) => a + b);
+    return [busy + total - times.idle, all + total];
+  }, [0, 0]);
+  const before = sum();
+  return () => {
+    const now = sum();
+    return Math.round((100 * (now[0] - before[0])) / Math.max(1, now[1] - before[1]));
+  };
+}
+
 /** Many more notifications than Android allows, and then a siren and an SOS. */
 async function crowded(who) {
-  const flood = async () => {
-    for (let i = 0; i < 60; i++) await mock('send', { template: i % 6 ? 'arrival' : 'checkin.ask' });
-  };
-  const through = () => until(async () => !(await mock('state')).waiting.length, 120_000, 500);
-  // Arrived is not shown: Android needs its time for each of them.
-  const allShown = () => until(async () => (await mock('state')).sent.every((s) => ['shown', 'ringing', 'failed'].some((k) => k in s.ms)), 120_000, 500);
   const heard = async (e, what) => {
     const rang = !!(await until(loud, 10_000, 100));
     const told = await verdict(e, rang);
@@ -1225,7 +1389,7 @@ async function crowded(who) {
   result(`… and Android has refused nothing (${refused.length})`, !refused.length);
   await mock('send', { template: 'sos.end', sosId: sos.data.sosId });
   await until(async () => !(await loud()), 10_000, 300);
-  for (const n of await notifications()) if (n.tag !== 'null') await mock('send', { template: 'cancel', tag: n.tag });
+  await takeBack();
   since = Date.now();
   const left = async () => (await records()).filter((n) => n.tag !== 'null').map((n) => n.tag);
   result('… and everything can be taken back, headings included, after', await gone(async () => (await left()).length, since, 90_000), 60_000);
@@ -1277,7 +1441,7 @@ async function whySilent() {
 
 /** What Android plans for the core. */
 async function planned(slot = 'Reminder') {
-  const found = (await sh('dumpsys alarm')).split(/\n(?=\s+\w+ #\d+: Alarm\{)/).find((a) => a.includes(`core.alarm.${slot}\n`));
+  const found = (await sh('dumpsys alarm')).split(/\n(?=\s+\w+ #\d+: Alarm\{)/).find((a) => a.includes(` ${APP}}`) && a.includes(`core.alarm.${slot}\n`));
   return found?.split('\n').filter((l) => /origWhen=|policyWhenElapsed|whenElapsed=|triggerTime/.test(l)).join(' ').replace(/\s+/g, ' ').trim() ?? `no alarm "${slot}"`;
 }
 

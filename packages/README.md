@@ -52,7 +52,7 @@ node packages/harness/prove.mjs steps                       # all of them
 node packages/harness/check-manifest.mjs                    # no permission that Google or we ourselves forbid
 ```
 
-Every step prints what it has measured, for example how long the phone could not be reached after the app was killed. Run it before every release and after every change to `fb_core`. A new step is one function in `prove.mjs`. Two things to know when you write one:
+Every step prints what it has measured, for example how long the phone could not be reached after the app was killed. The proofs have a server of their own on port 8798, so that the app itself, when it is on the same phone, does not answer in their place. `crowd` is for a release build, because a debug build is slower; steps that end the process or read files need a debug build. Run it before every release and after every change to `fb_core`. A new step is one function in `prove.mjs`. Two things to know when you write one:
 
 - The processor of a virtual phone never sleeps, so a timer inside the process hides an alarm that comes late. The steps `watchdog` and `alarms` freeze the process, and an envelope that is not confirmed meanwhile proves that it stands still.
 - "None left" proves nothing unless the same check has seen one before. What Android was given (`dumpsys notification`) is not what a person sees: read the screen, look at the picture.

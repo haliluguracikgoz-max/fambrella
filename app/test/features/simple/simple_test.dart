@@ -77,6 +77,25 @@ void main() {
       expect(phone.sounds.last, BigSound.done);
     }, me: 'nermin');
 
+    testApp('nobody hears a day later that all was well', me: 'nermin', (
+      tester,
+      app,
+    ) async {
+      final phone = bigButtons(app);
+      await open(tester, app);
+      app.setOnline(false);
+      await tester.tap(find.text('İyiyim'));
+      await tester.settle();
+      await tester.pump(const Duration(hours: 24, minutes: 5));
+      await tester.settle();
+      app.setOnline(true);
+      await tester.settle();
+      expect(find.text('İnternet gelince haber verilecek'), findsNothing);
+      expect(find.text('Ailene haber verildi'), findsNothing);
+      expect(phone.sounds, [BigSound.noted]);
+      expect(app.server.called(sayOk), isEmpty);
+    });
+
     testApp('refused, it says so and can be tried again', me: 'nermin', (
       tester,
       app,

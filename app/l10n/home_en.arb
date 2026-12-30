@@ -17,6 +17,10 @@
     }
   },
   "homeMeUnknown": "Your location is unknown",
+  "homeAskEverybody": "Ask everyone how they are",
+  "@homeAskEverybody": {
+    "description": "The last row below everybody. A tap asks all of them at once and names the question as the button at one person does."
+  },
   "homeInsideCircle": "Inside this circle",
   "@homeInsideCircle": {
     "description": "Where somebody is who shares only approximately. The circle is on the map above."

@@ -73,7 +73,7 @@ process.stdout.write(`${PHONES} phones that only hold their connection\n`);
 for (const [name, value] of Object.entries(rows)) process.stdout.write(`   ${name.padEnd(44)}${value}\n`);
 process.exit(errors.length > 0 ? 1 : 0);
 
-/** People who are in no family, each with one phone. */
+/** People who are in no family, each with one phone and a licence without an end. */
 async function moveIn(database) {
   const client = new pg.Client({
     connectionString: `postgres://fambrella@127.0.0.1:${DATABASE_PORT}/${database}`,
@@ -81,8 +81,13 @@ async function moveIn(database) {
   await client.connect();
   const ids = tokens.map(() => randomUUID());
   await client.query(
-    `insert into users (id, email, lang, timezone, grid_secret, created_at)
-     select id, id || '@example.com', 'tr', 'Europe/Istanbul', id, now() from unnest($1::uuid[]) as id`,
+    `insert into licences (id, trial_started_at, gives_access)
+     select id, now(), true from unnest($1::uuid[]) as id`,
+    [ids],
+  );
+  await client.query(
+    `insert into users (id, email, lang, timezone, grid_secret, licence_id, created_at)
+     select id, id || '@example.com', 'tr', 'Europe/Istanbul', id, id, now() from unnest($1::uuid[]) as id`,
     [ids],
   );
   await client.query(

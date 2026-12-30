@@ -130,7 +130,7 @@ class _ContactRow extends StatelessWidget {
           title: contact.name,
           subtitle: [
             if (contact.relation?.isNotEmpty ?? false) contact.relation!,
-            context.format.isolate('${PhoneNumber.parse(contact.phone)}'),
+            context.format.phone(PhoneNumber.parse(contact.phone)),
           ].join(' · '),
           onTap: onTap,
         ),

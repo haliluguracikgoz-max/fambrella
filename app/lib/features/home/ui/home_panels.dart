@@ -31,7 +31,11 @@ HomePanel everybodyPanel(FamilyState family, Lights light) => HomePanel(
   part: _list,
   body: Padding(
     padding: const EdgeInsets.only(top: 4, bottom: 8),
-    child: _People(family, light),
+    child: _People(
+      family,
+      light,
+      last: family.active.length > 2 ? const _AskEverybody() : null,
+    ),
   ),
 );
 
@@ -108,6 +112,7 @@ HomePanel myPanel(
     title: card == null
         ? _MyHead(me, onClose: () => light(null))
         : _Card(card, onClose: () => light(null)),
+    beginsWithSun: card is SunCard,
     actions: card == null ? _actions(family, me) : null,
     body: TodayPart(me),
     more: PersonActionRows(family: family, member: me),
@@ -130,6 +135,7 @@ HomePanel personPanel(
     return HomePanel(
       about: (member.id, 'card'),
       title: _Card(card, onClose: close),
+      beginsWithSun: card is SunCard,
       body: TodayPart(member),
       more: rows,
     );
@@ -149,6 +155,7 @@ HomePanel personPanel(
         )
       : const SizedBox(height: FbSpace.x6);
   if (isPaused) {
+    final hasAlarms = ref.watch(licenceProvider)?.hasAlarmsWhenOff ?? true;
     return HomePanel(
       about: (member.id, 'protection off', sight),
       title: head,
@@ -160,9 +167,11 @@ HomePanel personPanel(
           Padding(
             padding: FbSpace.page,
             child: _Line(
-              isOff
+              !isOff
+                  ? context.l10n.homeTheirProtectionOff
+                  : hasAlarms
                   ? context.l10n.coreAppOffMeans
-                  : context.l10n.homeTheirProtectionOff,
+                  : context.l10n.coreAppOffMeansAll,
             ),
           ),
           day,
@@ -270,20 +279,32 @@ class _Card extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      Padding(padding: const EdgeInsets.only(top: 8), child: card),
-      PositionedDirectional(
-        top: 0,
-        end: 4,
-        child: FbIconButton(
-          FbIcons.x,
-          label: context.l10n.coreClose,
-          onPressed: onClose,
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final isSun = card is SunCard;
+    return Stack(
+      children: [
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(height: 8, color: isSun ? c.sun : null),
+            card,
+          ],
         ),
-      ),
-    ],
-  );
+        PositionedDirectional(
+          top: 0,
+          end: 4,
+          child: FbIconButton(
+            FbIcons.x,
+            label: context.l10n.coreClose,
+            color: isSun ? c.onSun : null,
+            onPressed: onClose,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _PersonHead extends ConsumerWidget {
@@ -477,85 +498,30 @@ class _ShareAgain extends ConsumerWidget {
 
 /// Everybody but me, with hairlines that start at the names.
 class _People extends StatelessWidget {
-  const _People(this.family, this.light);
+  const _People(this.family, this.light, {this.last});
 
   final FamilyState family;
   final Lights light;
+  final Widget? last;
 
   @override
   Widget build(BuildContext context) => FbGroup.people(
     children: [
       for (final member in family.others)
-        _PersonRow(member, onTap: () => light(member.id)),
+        MemberRow(member, onTap: () => light(member.id)),
+      ?last,
     ],
   );
 }
 
-class _PersonRow extends ConsumerWidget {
-  const _PersonRow(this.member, {required this.onTap});
-
-  final Member member;
-  final VoidCallback onTap;
+/// What goes to everybody stands where everybody is, and says what a tap sends.
+class _AskEverybody extends StatelessWidget {
+  const _AskEverybody();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final words = ref.watch(wordsProvider);
-    final state = ref.watch(
-      locationsProvider.select(
-        (read) =>
-            (read.valueOrNull?.value ?? const Locations()).stateOf(member),
-      ),
-    );
-    return _Row(
-      onTap: onTap,
-      leading: FbAvatar(
-        name: member.name,
-        colorIndex: member.colorIndex,
-        photoUrl: member.photoUrl,
-        // The line below the name says it.
-        state: state == FbPersonState.lowBattery ? FbPersonState.ok : state,
-      ),
-      child: FbLiveBuilder(
-        builder: (context) {
-          final now = words(member, context.format);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FbWholeWords(child: Text(now.title, style: context.type.body)),
-              PersonLine.small(now),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.leading, required this.child, required this.onTap});
-
-  final Widget leading;
-  final Widget child;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => FbTap(
-    onTap: onTap,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 60),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: FbSpace.margin,
-          vertical: 8,
-        ),
-        child: Row(
-          spacing: FbSpace.item,
-          children: [
-            leading,
-            Expanded(child: child),
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => PeopleRow(
+    onTap: () => unawaited(context.push<void>(Links.askEverybody)),
+    leading: const SizedBox(width: 44, child: Icon(FbIcons.handWaving)),
+    child: Text(context.l10n.homeAskEverybody, style: context.type.body),
   );
 }

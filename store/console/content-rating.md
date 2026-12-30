@@ -13,12 +13,12 @@ Only the console shows the exact questions. These are theirs in our words, group
 | Question | Answer | Because |
 |---|---|---|
 | Can people write to each other or exchange content inside the app? | **Yes** | family chat, voice messages, profile photos ([what counts](https://support.google.com/googleplay/android-developer/answer/6161115)) |
-| … only with people they know or invited? | **Yes** | nobody gets into a family without a personal invitation; no search, no public profiles |
+| … only with people they know or invited? | **Yes** | nobody gets into a family without an invitation from an admin that works once and ends after 48 hours; no search, no public profiles |
 | … can they block somebody? | **Yes** | private messages |
 | … can they report content or people? | **Yes** | message, photo, person |
 | … is the chat read or filtered beforehand? | **No** | we read only what was reported |
 | Does the app show a person's exact position to other people? | **Yes** | live location in the family ([what counts](https://support.google.com/googleplay/android-developer/answer/6161128)) |
-| Can digital goods be bought? | **Yes** | Fambrella Plus. With `FB_PLUS=false`: **No** |
+| Can digital goods be bought? | **Yes** | a yearly subscription, or one year bought once. With `FB_BILLING=false`: **No** |
 | Is content by users, a forum or a social network the main purpose? | **No** | the purpose is safety within a family ([what counts](https://support.google.com/googleplay/android-developer/answer/6159973)) |
 | Violence, blood, frightening scenes | **No** | |
 | Sex, nudity, provocative clothing | **No** | |
@@ -35,4 +35,4 @@ PEGI 3, USK 0, ESRB Everyone, ClassInd L, with the notes that users interact, sh
 
 If the result is higher, look for a wrong answer first. If there is none, accept it: a PEGI 12 does not stop anything we do.
 
-**Answer again** when a release changes one of the answers, for example the first version with the plan or without it.
+**Answer again** when a release changes one of the answers, for example the first version in which something can be bought, or health features.

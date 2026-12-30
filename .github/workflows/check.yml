@@ -72,7 +72,7 @@ jobs:
       - name: Migrates, starts, answers and stops
         run: bash server/scripts/image.sh
 
-  # The real server with its database, and virtual phones that know it only from docs/.
+  # The real server with its database, and virtual phones that know it only from docs/. Then the app itself buys.
   family:
     if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/family')
     runs-on: ubuntu-latest
@@ -88,6 +88,14 @@ jobs:
         working-directory: server
       - name: Every feature from the outside
         run: node tool/sim/accept.mjs --servers 4 --trace
+      - uses: ./.github/actions/flutter
+        if: success() || failure()
+      - run: dart run tool/l10n.dart
+        if: success() || failure()
+        working-directory: app
+      - name: The licence in the app
+        if: success() || failure()
+        run: node tool/sim/licence.mjs
 
   # 200 families that are all on their way, and then more until something gives way. Only when somebody asks for it.
   load:
@@ -109,27 +117,35 @@ jobs:
         if: always()
         run: node server/scripts/connections.mjs
 
+  # The website needs only Node, there is nothing to install.
+  site:
+    if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/site') || endsWith(github.ref, '/all')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Tests
+        run: npm test
+        working-directory: site
+      - name: Every page like a visitor
+        if: success() || failure()
+        run: npm run check
+        working-directory: site
+      - name: Every page with all switches off
+        if: success() || failure()
+        run: FB_HEALTH=false FB_BILLING=false FB_SEND_SMS=false npm run check
+        working-directory: site
+
   app:
     if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/app') || endsWith(github.ref, '/all')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/flutter
-            ~/.pub-cache
-          key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('app/pubspec.lock') }}
-          restore-keys: flutter-${{ env.FLUTTER_VERSION }}-
-      - name: Flutter
-        run: |
-          [ -x ~/flutter/bin/flutter ] || git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git ~/flutter
-          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
-          ~/flutter/bin/flutter config --no-analytics > /dev/null
-          ~/flutter/bin/flutter --version
-      - run: flutter pub get
-        working-directory: app
+      - uses: ./.github/actions/flutter
       - name: Texts
         run: dart run tool/l10n.dart
         working-directory: app

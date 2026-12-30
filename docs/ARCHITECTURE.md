@@ -97,6 +97,7 @@ app/lib/
 ```
 
 - Reads go through a cache that keeps the last answer, so every screen opens offline with its age shown. Writes that must not be lost (messages, doses, check-ins, list items) go through the outbox with a client-made id, and the server treats a repeated id as the same request. Never through the outbox: "Yardım lazım", a safety timer, a trip, a siren, a question. They are sent now, or the screen says at once that it did not work.
+- A write may wait in the outbox for weeks, without internet or until somebody has a licence again. So whatever says how things are *now* has an age (`lasts` in `Outbox.add`), after which it is not sent by itself any more: a message 24 hours, then it stands in the chat as "Gönderilemedi" and the person sends it anew or deletes it; "İyiyim" 24 hours, a dose 7 days, a mood 6 days, then they go without a word, because the server would not take them either; "Geliyorum" one hour, then the button is back, because somebody in danger must not wait for a person who said so long ago. The screen says that something has arrived only when it has, never because nothing waits any more. No age for what stays true (lists, calendar, settings, deleting and reading a message) and for what the server itself knows to be over (a timer, a siren, having seen an SOS).
 - The live connection only says *what changed*; providers refresh themselves. Positions, chat messages and typing carry their data.
 
 ## Security and privacy
@@ -108,6 +109,10 @@ app/lib/
 - Retention: positions 30 days, also the last known one, voice messages 90 days, feed 90 days, an SOS with its way 90 days after it began, sirens 30 days, notifications 90 days. What only the server needs: messages to phones two days after they expired, what a phone may repeat (calls, pressed buttons) 30 days, signed-out devices 90 days, expired codes within the hour (`core/retention.ts`; a module cleans up what it stores itself).
   A licence stays when the account is deleted, under an id that says nothing about the address, until a year after it ended.
 - The log never contains names, positions, messages, health data, tokens or e-mail addresses, also not inside the text of an error (`core/log.ts`).
+
+### A backup that is put back
+
+It would undo what people have done to protect themselves. So the database counts a step every minute and writes it into the bucket as well: a server whose database is behind its bucket answers everything but `/health` with 503 until `scripts/restored.ts` has run. The script deletes again what was deleted, takes out again who has left, ends what ran, and closes the rest: nobody sees anybody until each person has chosen it again. What must not come back leaves a **marker** in the bucket, an empty file named after a moment and random ids (`ctx.markers`, `core/restored/`). A new way to take something away from somebody else needs one as well, and a new kind of job needs a line in `restore.ts`; without it the code does not compile. How it is done stands in `server/README.md`.
 
 ### Secrets
 

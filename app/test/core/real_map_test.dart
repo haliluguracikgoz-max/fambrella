@@ -336,6 +336,7 @@ void main() {
         'fb-markers-symbol',
       ]);
       expect(stage.map.features('fb-areas'), hasLength(1));
+      expect(stage.map.tolerances['fb-areas'], 0, reason: 'a round circle');
       expect(stage.map.features('fb-ways'), hasLength(1));
       _expectNear(stage.map.places.single, _here);
       expect(

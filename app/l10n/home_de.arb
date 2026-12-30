@@ -1,4 +1,22 @@
 {
   "@@locale": "de",
-  "homeDirections": "Route"
+  "homeDirections": "Route",
+  "homeOffline": "Kein Internet, die Standorte können veraltet sein",
+  "homeCentre": "Karte zentrieren",
+  "homeGone": "Diese Person ist nicht mehr in der Familie",
+  "homeMe": "{spot, select, home{Du bist zu Hause} school{Du bist in der Schule} work{Du bist bei der Arbeit} moving{Du bist unterwegs} other{Du bist hier}}",
+  "homeMeUnknown": "Dein Standort ist unbekannt",
+  "homeAskEverybody": "Alle fragen: „Alles gut?“",
+  "homeInsideCircle": "In diesem Kreis",
+  "homeShareAgain": "Wieder teilen",
+  "homeShareAgainBody": "Dann seht ihr euch beide wieder",
+  "homeShareAgainOneWay": "Auch die andere Person teilt gerade nicht",
+  "homeTheirProtectionOff": "Sirene und „Alles gut?“ kommen dort gerade nicht an. SOS funktioniert weiter.",
+  "homeSms": "SMS",
+  "homeProtectionOff": "Dein Schutz ist aus",
+  "homeProtectionOffBody": "Deine Familie erreicht dich nicht, SOS funktioniert weiter",
+  "homeSwitchOn": "Schutz einschalten",
+  "homeAlone": "Unter dem Schirm ist noch Platz",
+  "homeAloneBody": "Sobald jemand dazukommt, seht ihr euch hier.",
+  "homeAloneInvite": "Jemanden einladen"
 }

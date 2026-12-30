@@ -288,6 +288,89 @@ void main() {
       expect(app.read(litMemberProvider), 'mehmet');
     });
 
+    const known = '{"id":"user-ayse","email":"ayse@example.com"}';
+    for (final (who, link, opens, below) in [
+      ('somebody', 'fambrella://licence', Links.licence, Links.home),
+      ('a newcomer', 'fambrella://licence', Links.licence, '/start/sound'),
+      // A notification.
+      ('somebody', '/sos/7?family=yilmaz', '/sos/7', Links.home),
+      (
+        'somebody asked for a new code',
+        'https://www.fambrella.online/i/K7M4QX',
+        '/i/K7M4QX',
+        Links.home,
+      ),
+    ]) {
+      testApp('leaves $who above $below: $link', me: null, (tester, app) async {
+        if (who != 'somebody') await app.settings.set('user.setup', null);
+        if (who.endsWith('code')) await app.settings.set('user.known', known);
+        // The link is what starts the app.
+        app.read(linkOpenerProvider).open(link);
+        await app.open(
+          tester,
+          leadsTo: who.endsWith('code') ? Links.signIn : Links.welcome,
+        );
+        if (app.path == Links.welcome) {
+          await tester.tap(find.text(app.l10n.authStart));
+          await tester.pumpAndSettle();
+        }
+        await tester.enterText(find.byType(FbTextField), 'ayse@example.com');
+        await tester.tap(find.text(app.l10n.authSendCode));
+        await tester.pumpAndSettle();
+        if (who != 'a newcomer') await app.settings.set('user.setup', 'done');
+        await tester.enterText(find.byType(FbCodeField), '482913');
+        await tester.pumpAndSettle();
+        expect(app.path, opens);
+        // As Android goes back. The router's own way would look at the page below again.
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(app.path, below, reason: 'nobody is left on the page before');
+      });
+    }
+
+    testApp('with an invitation leaves nobody at the sign-in', me: null, (
+      tester,
+      app,
+    ) async {
+      await app.settings.set('user.setup', null);
+      app
+          .read(linkOpenerProvider)
+          .open('https://www.fambrella.online/i/K7M4QX');
+      await app.open(tester, leadsTo: Links.welcome);
+      await tester.tap(find.text(app.l10n.authStart));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(FbTextField), 'ayse@example.com');
+      await tester.tap(find.text(app.l10n.authSendCode));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(FbCodeField), '482913');
+      await tester.pumpAndSettle();
+      expect(app.read(keptInviteProvider), 'K7M4QX');
+      final pages = app.router.routerDelegate.currentConfiguration.matches;
+      expect([
+        for (final page in pages) page.matchedLocation,
+      ], everyElement(isNot(anyOf(Links.welcome, startsWith(Links.signIn)))));
+    });
+
+    testApp('to an SOS stays when the app has finished opening', (
+      tester,
+      app,
+    ) async {
+      await app.settings.set('user.memberships', null);
+      app.setOnline(false);
+      await app.open(tester, leadsTo: Links.opening);
+      app.read(linkOpenerProvider).open('/sos/7');
+      await tester.pumpAndSettle();
+      expect(app.path, '/sos/7');
+      app.setOnline(true);
+      await app.wait(tester, app.read(sessionProvider.notifier).reload());
+      await tester.pumpAndSettle();
+      expect(app.read(stageProvider), AppStage.ready);
+      expect(app.path, '/sos/7', reason: 'the help somebody waits for');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(app.path, Links.home);
+    });
+
     testApp('that is tapped twice opens one page', (tester, app) async {
       await app.open(tester);
       app.read(linkOpenerProvider)

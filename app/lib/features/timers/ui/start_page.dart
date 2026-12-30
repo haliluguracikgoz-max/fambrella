@@ -166,13 +166,11 @@ class _StartPageState extends ConsumerState<StartPage> {
             for (final member in off)
               Padding(
                 padding: const EdgeInsets.only(top: FbSpace.item),
-                child: FbRow(
-                  leading: MemberAvatar(member),
+                child: AppOffRow(
+                  member,
                   title: l10n.timersCannotHear(
                     name: format.isolate(member.name),
                   ),
-                  subtitle: l10n.coreAppOff,
-                  trailing: canCall(member) ? CallButton(member) : null,
                 ),
               )
           else

@@ -1,0 +1,23 @@
+# Flutter in the version of `FLUTTER_VERSION`, kept between the checks, and the packages of the app.
+name: Flutter
+description: Flutter and the packages of the app
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/flutter
+          ~/.pub-cache
+        key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('app/pubspec.lock') }}
+        restore-keys: flutter-${{ env.FLUTTER_VERSION }}-
+    - shell: bash
+      run: |
+        [ -x ~/flutter/bin/flutter ] || git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git ~/flutter
+        echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+        ~/flutter/bin/flutter config --no-analytics > /dev/null
+        ~/flutter/bin/flutter --version
+    - shell: bash
+      run: flutter pub get
+      working-directory: app

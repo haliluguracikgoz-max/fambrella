@@ -159,7 +159,10 @@ class FbSheetSurface extends StatelessWidget {
 }
 
 class FbHandle extends StatelessWidget {
-  const FbHandle({super.key});
+  const FbHandle({this.color, super.key});
+
+  /// On something else than `card`.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -167,9 +170,11 @@ class FbHandle extends StatelessWidget {
       width: 36,
       height: 4,
       decoration: BoxDecoration(
-        color: context.colors.isDark
-            ? const Color(0xFF3A4763)
-            : const Color(0xFFD2D8E3),
+        color:
+            color ??
+            (context.colors.isDark
+                ? const Color(0xFF3A4763)
+                : const Color(0xFFD2D8E3)),
         borderRadius: const BorderRadius.all(Radius.circular(2)),
       ),
     ),
@@ -228,6 +233,7 @@ class FbMapSheet extends StatefulWidget {
     this.controller,
     this.header,
     this.headerAt = 20,
+    this.beginsWithSun = false,
     this.about,
     this.end = 16,
     super.key,
@@ -244,6 +250,9 @@ class FbMapSheet extends StatefulWidget {
   /// How far below the edge of the sheet [header] begins. A button at the end of its
   /// first line is higher than the words and needs some of the room of the handle: 16.
   final double headerAt;
+
+  /// The [header] begins with yellow, so the sheet does as well, up to its edge.
+  final bool beginsWithSun;
 
   /// What the sheet speaks of. With something else it begins at the top again.
   final Object? about;
@@ -304,11 +313,14 @@ class _FbMapSheetState extends State<FbMapSheet> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(
+                    Container(
                       height: widget.headerAt,
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 20 - widget.headerAt),
-                        child: const FbHandle(),
+                      padding: EdgeInsets.only(top: 20 - widget.headerAt),
+                      color: widget.beginsWithSun ? context.colors.sun : null,
+                      child: FbHandle(
+                        color: widget.beginsWithSun
+                            ? context.colors.onSun
+                            : null,
                       ),
                     ),
                     ?widget.header,

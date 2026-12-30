@@ -48,6 +48,7 @@ class FbUmbrella extends StatefulWidget {
     required this.edge,
     this.face = 72,
     this.opens = false,
+    this.comesDown = false,
     this.hasArrow = true,
     super.key,
   }) : assert(lit >= 0 && lit < places.length, 'One panel is lit');
@@ -60,6 +61,7 @@ class FbUmbrella extends StatefulWidget {
       edge = 0,
       face = 72,
       opens = false,
+      comesDown = false,
       hasArrow = false;
 
   /// One for each panel, in reading direction. Null is plain cloth.
@@ -77,6 +79,10 @@ class FbUmbrella extends StatefulWidget {
 
   /// Opens at the start of the app instead of coming from another page.
   final bool opens;
+
+  /// Comes from above with everybody in it, on a page that had no umbrella until now.
+  /// Whoever [FbUmbrellaPlace.falls] arrives after it.
+  final bool comesDown;
 
   /// An arrow back may stand at its upper corner. Free places without a name give way.
   final bool hasArrow;
@@ -122,6 +128,9 @@ class _FbUmbrellaState extends State<FbUmbrella>
   late _Pose _to = _Pose.of(widget);
   late _Pose _changeFrom = _to;
 
+  /// What was seen before this page, for the pages after it.
+  final _Pose _seenBefore = _seen;
+
   /// The page before this one.
   late final _Pose _pageFrom;
   late final Set<Object> _alreadyHere;
@@ -130,6 +139,15 @@ class _FbUmbrellaState extends State<FbUmbrella>
   @override
   void initState() {
     super.initState();
+    if (widget.comesDown) {
+      _pageFrom = _changeFrom = _Pose.away;
+      _alreadyHere = {
+        for (final place in widget.places)
+          if (place != null && !place.falls) place.id,
+      };
+      unawaited(_change.forward(from: 0));
+      return;
+    }
     _pageFrom = _seen;
     _alreadyHere = _seenFaces;
     if (widget.opens && _seen == _Pose.away) {
@@ -166,6 +184,8 @@ class _FbUmbrellaState extends State<FbUmbrella>
 
   @override
   void dispose() {
+    // The page below never had an umbrella, so none goes on from here.
+    if (widget.comesDown && _seen == _to) _seen = _seenBefore;
     _change.dispose();
     super.dispose();
   }

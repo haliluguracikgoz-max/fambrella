@@ -18,6 +18,12 @@ internal class LockScreen(private val memory: Memory) {
         if (!silent) set(false) else if (!wasThere) set(true)
     }
 
+    /**
+     * The service is about to show itself for the first time in this process. A plugin may start it for a silent SOS
+     * before the core has heard of that SOS; when it is [known], what was kept is right. Returns whether something changes.
+     */
+    fun onService(silentSos: Boolean, known: Boolean): Boolean = silentSos && !known && set(true)
+
     /** The person has the app before them, or has started the protection again. Returns whether something changes. */
     fun onPerson(silentSos: Boolean): Boolean = !silentSos && set(false)
 

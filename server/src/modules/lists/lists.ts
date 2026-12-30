@@ -74,6 +74,7 @@ export function saidAt(ctx: Ctx, at: Date | undefined, last: Date): Date {
 
 export async function addList(ctx: Ctx, me: Member, request: NewList): Promise<ListView> {
   const { id = randomUUID(), kind, title } = request;
+  ctx.access.requireNotSuspended(me);
   return ctx.db.transaction(async () => {
     const now = ctx.clock.now();
     const [made] = await ctx.db
@@ -88,6 +89,7 @@ export async function addList(ctx: Ctx, me: Member, request: NewList): Promise<L
 }
 
 export async function editList(ctx: Ctx, me: Member, id: string, { title, at }: ListEdit): Promise<ListView> {
+  ctx.access.requireNotSuspended(me);
   return ctx.db.transaction(async () => {
     const list = await hold(ctx, me, id);
     const titledAt = saidAt(ctx, at, list.titledAt);

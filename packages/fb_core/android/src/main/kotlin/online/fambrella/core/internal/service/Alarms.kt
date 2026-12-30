@@ -37,6 +37,9 @@ internal class Alarms(
 
         /** The service was ended by somebody else. */
         Restart,
+
+        /** An SOS runs, and nobody has moved this alarm ahead: is the process still there? */
+        Sos,
         ;
 
         val action: String get() = "online.fambrella.core.alarm.$name"

@@ -1,5 +1,7 @@
 {
   "@@locale": "tr",
   "closeTitle": "{whose, select, mine{Senin için önce kim haber alsın?} other{{name} için önce kim haber alsın?}}",
-  "closeNobody": "Kimse seçili değilse önce ailenin bir yetişkini haber alır"
+  "closeNobody": "Kimse seçili değilse önce ailenin bir yetişkini haber alır",
+  "closeOff": "{n, plural, one{{names}: Fambrella telefonunda kapalı} other{{names}: Fambrella telefonlarında kapalı}}",
+  "closeInstead": "{who, select, family{Bu yüzden ailedeki diğer herkes haber alır} other{Şu an kimse haber almaz}}"
 }
