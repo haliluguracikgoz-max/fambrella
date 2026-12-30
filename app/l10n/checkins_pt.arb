@@ -51,7 +51,7 @@
   "checkinsYouAndAsked": "Quem perguntou: {names}",
   "checkinsTheyAsked": "{n, plural, one{{names} perguntou} other{{names} perguntaram}}",
   "checkinsAskedQuiet": "Sem atividade, por isso perguntamos",
-  "checkinsAskedLate": "Passou da hora de chegar, por isso perguntamos",
+  "checkinsAskedLate": "Passou da hora prevista de chegada, por isso perguntamos",
   "checkinsArrivedThere": "A pergunta chegou ao celular",
   "checkinsLouder": "{when, select, ahead{Vamos perguntar de novo, mais alto} now{Perguntando de novo, mais alto} other{Perguntamos de novo, mais alto}}",
   "checkinsAgain": "{when, select, ahead{Vamos perguntar de novo} now{Perguntando de novo} other{Perguntamos de novo}}",

@@ -54,5 +54,5 @@
   "protectionConnecting": "Conectando",
   "protectionLastDays": "A conexão nos últimos dias",
   "protectionOfAppOff": "O Fambrella está desativado no celular de {name}",
-  "protectionOfAppOffMeans": "A localização não chega, “Tudo bem?” não chega, e ninguém percebe se a pessoa ficar sem atividade"
+  "protectionOfAppOffMeans": "A localização e “Tudo bem?” não chegam, e ninguém percebe se a pessoa ficar sem atividade"
 }

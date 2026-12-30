@@ -93,7 +93,7 @@
   "sosSilentComing": "alguém está a caminho",
   "sosSilentToEnd": "Para encerrar, segure o nome da lista.",
   "sosSilentToEndSpoken": "Para encerrar, toque duas vezes no nome da lista e segure. Você ouve “{action}”, como em qualquer lista, mas aqui isso encerra o SOS.",
-  "sosSilentOutside": "Se você iniciar pelo botão das configurações rápidas, pelo atalho ou pelo relógio, nada se abre na tela.",
+  "sosSilentOutside": "Se você iniciar pelo botão das configurações rápidas, pelo atalho ou pelo relógio, nada aparece na tela.",
   "sosSilentWho": "Quem recebe",
   "sosSilentNobody": "No momento, não chega a ninguém da família",
   "sosListTitle": "Mercado",
