@@ -32,7 +32,7 @@ Diese Erklärung gilt für die App Fambrella und für diese Website. Darin stehe
 | Daten | Wozu | Wie lange |
 |---|---|---|
 | **Konto:** deine E-Mail-Adresse, dein Name, deine Sprache, deine Zeitzone und deine Nutzer-ID; wenn du möchtest, auch Telefonnummer und Foto; wann du den Nutzungsbedingungen zugestimmt {{#health}}und wann du in die Verarbeitung deiner Gesundheitsdaten eingewilligt {{/health}}hast | Dir den Anmeldecode schicken, dich deiner Familie vorstellen, dafür sorgen, dass man dich im Notfall anrufen kann, deine Zustimmung belegen | Bis du dein Konto löschst; der Anmeldecode 10 Minuten |
-| **Familie:** Name der Familie, Mitglieder, Rollen, eure Beziehung zueinander, Vertrauenspersonen, Einladungen | Festlegen, wer was sehen darf und wer Bescheid bekommt | Bis du dein Konto löschst; Einladungen bis 30 Tage nach ihrem Ablauf |
+| **Familie:** Name der Familie, Mitglieder, Rollen, eure Beziehung zueinander, Vertrauenspersonen, Einladungen und die Namen darin | Festlegen, wer was sehen darf und wer Bescheid bekommt | Bis du dein Konto löschst; Einladungen gelten 48 Stunden und werden 30 Tage danach gelöscht |
 | **Standort:** genauer Standort, Genauigkeit der Messung, Geschwindigkeit, Richtung, Höhe und Art der Bewegung, etwa zu Fuß oder mit dem Auto | Karte, Meldungen bei Ankunft und Aufbruch, begleitete Wege, Standortverlauf, Notfall | 30 Tage; dein Weg während eines SOS 90 Tage; dein letzter bekannter Standort, bis ein neuer da ist, höchstens 30 Tage |
 | **Orte, Aktivität und Benachrichtigungen:** Orte wie Zuhause, Schule und Arbeit; Ankunft, Aufbruch und Meldungen | Bescheid geben, wer wo angekommen ist, und auflisten, was in der Familie passiert | Orte, bis du oder deine Familie sie löscht; Aktivität und Benachrichtigungen 90 Tage |
 {{#health}}
@@ -148,13 +148,13 @@ Wir speichern deine Daten in der Europäischen Union, auf Servern in Amsterdam. 
 
 Daten, deren Frist abgelaufen ist, werden täglich automatisch gelöscht.
 
-Wenn du dein Konto löschst, werden deine Daten sofort aus dem laufenden System gelöscht, deine Fotos und Sprachnachrichten spätestens nach einem Tag. Läuft noch ein SOS von dir, geschieht das erst, wenn es vorbei ist. Übrig bleibt nur:
+Wenn du dein Konto löschst, werden deine Daten sofort aus dem laufenden System gelöscht, deine Fotos und Sprachnachrichten spätestens nach einem Tag. Läuft noch ein SOS von dir, geschieht das erst, wenn es vorbei ist. Übrig bleibt:
 
 - **Sicherungskopien:** bleiben noch höchstens einen Monat und werden dann automatisch gelöscht. In dieser Zeit dienen sie nur dazu, das System nach einer Störung wiederherzustellen.
 - **Technische Protokolle und schon verschickte E-Mails:** höchstens 30 Tage.
 - **Gemeinsame Einträge:** Orte, Termine und Listeneinträge, die du für deine Familie angelegt hast, bleiben ohne deinen Namen in der Familie.
-- **Aktivität der Familie:** Dass du dich aus der Familie abgemeldet hast, steht dort noch höchstens 90 Tage, mit deinem Namen und deiner Rolle.
-- **Was uns gemeldet wurde:** Hat jemand eine deiner Nachrichten, eines deiner Fotos oder dich selbst bei uns gemeldet, löschen wir das 90 Tage nach Ende unserer Prüfung, spätestens aber ein Jahr, nachdem es uns gemeldet wurde.
+- **Aktivität und Benachrichtigungen der Familie:** Was deine Familie schon erfahren hat, zum Beispiel dass du dich abgemeldet hast oder dass ein SOS vorbei ist, bleibt höchstens 90 Tage. Dein Name kann darin vorkommen.
+- **Was uns gemeldet wurde:** Was du uns gemeldet hast und was andere über dich, deine Nachrichten oder deine Fotos gemeldet haben, löschen wir samt den Namen darin 90 Tage nach Ende unserer Prüfung, spätestens aber ein Jahr, nachdem es uns gemeldet wurde.
 {{#billing}}
 - **Angaben zum Abo:** Dein Lizenzcode, der Zeitraum deines Abos und die Nummer des Kaufs bleiben bis 12 Monate nach dem Ende der kostenlosen Tage oder der bezahlten Zeit gespeichert. Legst du in dieser Zeit mit derselben Adresse wieder ein Konto an, erkennen wir daran dein Abo, und die kostenlosen Tage beginnen nicht noch einmal.
 {{/billing}}

@@ -34,7 +34,7 @@ Si ninguna de las dos opciones funciona, escribe «Quiero eliminar mi cuenta» a
 
 ## Qué se elimina {#deleted}
 
-Tu cuenta y tus datos se eliminan de inmediato (si tienes un SOS en curso, cuando termine); los archivos de tus fotos y mensajes de voz, en un día como máximo. Esto es lo que se elimina:
+Tu cuenta y los datos de esta lista se eliminan de inmediato (si tienes un SOS en curso, cuando termine); los archivos de tus fotos y mensajes de voz, en un día como máximo. Esto es lo que se elimina:
 
 - Tu dirección de correo, tu nombre, tu número de teléfono y tu foto
 - Tu ubicación, tu historial de ubicaciones y tus ajustes para compartirla
@@ -52,8 +52,8 @@ Tu cuenta y tus datos se eliminan de inmediato (si tienes un SOS en curso, cuand
 | **Copias de seguridad** | Para restaurar el sistema si algo falla | Un mes como máximo; después se eliminan solas |
 | **Registros técnicos y correos ya enviados** | Por seguridad y para encontrar errores | 30 días como máximo |
 | **Contenido compartido:** los lugares y lo que añadiste al calendario y a las listas para tu familia | Porque tu familia lo sigue usando | Hasta que tu familia lo elimine, sin tu nombre |
-| **Actividad de la familia:** el aviso de que saliste de la familia, con tu nombre y tu rol | Para que tu familia sepa quién salió | 90 días como máximo |
-| **Denuncias recibidas:** las que alguien nos envió sobre ti, tus mensajes o tus fotos | Para investigar abusos | Hasta 90 días después de terminar la revisión; en total, un año como máximo |
+| **Actividad y notificaciones de la familia:** lo que tu familia ya supo, por ejemplo, que saliste de la familia o que terminó un SOS; ahí puede aparecer tu nombre | Para que tu familia sepa qué pasó | 90 días como máximo |
+| **Denuncias:** las que nos enviaste y las que recibimos sobre ti, tus mensajes o tus fotos, con los nombres que contienen | Para investigar abusos | Hasta 90 días después de terminar la revisión; en total, un año como máximo |
 {{#billing}}
 | **Registro de la suscripción:** el código de licencia que generamos a partir de tu dirección de correo y que no la revela, las fechas de tu suscripción y el número de la compra | Para reconocer tu suscripción si vuelves con la misma dirección y para que los días gratis no empiecen otra vez | 12 meses después de que terminen los días gratis o el periodo pagado |
 {{/billing}}

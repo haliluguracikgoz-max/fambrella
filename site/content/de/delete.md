@@ -34,7 +34,7 @@ Geht beides nicht, schreib von der E-Mail-Adresse deines Kontos „Bitte löscht
 
 ## Was gelöscht wird {#deleted}
 
-Dein Konto und deine Daten werden sofort gelöscht, deine Fotos und Sprachnachrichten spätestens nach einem Tag. Läuft noch ein SOS von dir, geschieht das erst, wenn es vorbei ist. Gelöscht werden:
+Dein Konto und die folgenden Daten werden sofort gelöscht, deine Fotos und Sprachnachrichten spätestens nach einem Tag. Läuft noch ein SOS von dir, geschieht das erst, wenn es vorbei ist. Gelöscht werden:
 
 - Deine E-Mail-Adresse, dein Name, deine Telefonnummer und dein Foto
 - Dein Standort, dein Standortverlauf und deine Einstellungen zum Teilen
@@ -52,8 +52,8 @@ Dein Konto und deine Daten werden sofort gelöscht, deine Fotos und Sprachnachri
 | **Sicherungskopien** | Um das System nach einer Störung wiederherzustellen | Höchstens einen Monat, dann werden sie automatisch gelöscht |
 | **Technische Protokolle und schon verschickte E-Mails** | Für die Sicherheit und um Fehler zu finden | Höchstens 30 Tage |
 | **Gemeinsame Einträge:** Orte, Termine und Listeneinträge, die du für deine Familie angelegt hast | Weil deine Familie sie weiter nutzt | Bis deine Familie sie löscht, ohne deinen Namen |
-| **Aktivität der Familie:** der Eintrag, dass du dich aus der Familie abgemeldet hast, mit deinem Namen und deiner Rolle | Damit deine Familie sieht, wer sich abgemeldet hat | Höchstens 90 Tage |
-| **Was uns gemeldet wurde:** wenn jemand eine deiner Nachrichten, eines deiner Fotos oder dich selbst gemeldet hat | Um zu prüfen, ob Fambrella missbraucht wird | Nach der Prüfung noch 90 Tage, insgesamt höchstens ein Jahr |
+| **Aktivität und Benachrichtigungen der Familie:** was deine Familie schon erfahren hat, zum Beispiel dass du dich abgemeldet hast oder dass ein SOS vorbei ist; dein Name kann darin vorkommen | Damit deine Familie weiß, was passiert ist | Höchstens 90 Tage |
+| **Was uns gemeldet wurde:** was du uns gemeldet hast und was andere über dich, deine Nachrichten oder deine Fotos gemeldet haben, samt den Namen darin | Um zu prüfen, ob Fambrella missbraucht wird | Nach der Prüfung noch 90 Tage, insgesamt höchstens ein Jahr |
 {{#billing}}
 | **Angaben zum Abo:** der Zeitraum deines Abos, die Nummer des Kaufs und der Lizenzcode, den wir aus deiner E-Mail-Adresse erzeugen und der sie nicht verrät | Damit wir dein Abo erkennen, wenn du mit derselben Adresse zurückkommst, und die kostenlosen Tage nicht noch einmal beginnen | Bis 12 Monate nach dem Ende der kostenlosen Tage oder der bezahlten Zeit |
 {{/billing}}

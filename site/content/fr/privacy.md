@@ -32,7 +32,7 @@ Cette politique concerne l’application Fambrella et ce site web. Elle contient
 | Données | À quoi elles servent | Durée de conservation |
 |---|---|---|
 | **Compte :** votre adresse e-mail, votre nom, votre langue, votre fuseau horaire, votre identifiant d’utilisateur et, si vous les ajoutez, votre numéro de téléphone et votre photo ; la date à laquelle vous avez accepté les conditions{{#health}} et celle de votre consentement pour les données de santé{{/health}} | Envoyer votre code de connexion, montrer à votre famille que c’est vous, permettre de vous appeler en cas d’urgence, garder la preuve de vos accords | Jusqu’à ce que vous supprimiez votre compte ; code de connexion : 10 minutes |
-| **Famille :** le nom de la famille, ses membres, leurs rôles, les liens entre eux, les proches de confiance, les invitations | Savoir qui peut voir quoi et qui prévenir | Jusqu’à ce que vous supprimiez votre compte ; invitations : jusqu’à 30 jours après leur expiration |
+| **Famille :** le nom de la famille, ses membres, leurs rôles, les liens entre eux, les proches de confiance, les invitations et les noms qui y figurent | Savoir qui peut voir quoi et qui prévenir | Jusqu’à ce que vous supprimiez votre compte ; les invitations sont valables 48 heures et supprimées 30 jours plus tard |
 | **Position :** position exacte, précision de la mesure, vitesse, direction, altitude, façon de se déplacer, par exemple à pied ou en véhicule | Carte, alertes d’arrivée et de départ, trajets, historique des positions, urgences | 30 jours ; chemin parcouru pendant un SOS : 90 jours ; dernière position connue : jusqu’à ce qu’une plus récente la remplace, 30 jours au maximum |
 | **Lieux, activité et notifications :** lieux comme la maison, l’école ou le travail ; arrivées, départs et alertes | Dire qui arrive où, garder la liste de ce qui s’est passé dans la famille | Lieux : jusqu’à ce que vous ou votre famille les supprimiez ; activité et notifications : 90 jours |
 {{#health}}
@@ -148,13 +148,13 @@ Nous conservons vos données dans l’Union européenne, sur des serveurs situé
 
 Chaque jour, les données arrivées au bout de leur durée de conservation sont supprimées automatiquement.
 
-Quand vous supprimez votre compte, vos données sont aussitôt effacées du système que nous utilisons ou, si vous avez un SOS en cours, dès qu’il est arrêté ; pour votre photo et vos messages vocaux, cela prend un jour au plus. Il ne reste que ceci :
+Quand vous supprimez votre compte, vos données sont aussitôt effacées du système que nous utilisons ou, si vous avez un SOS en cours, dès qu’il est arrêté ; pour votre photo et vos messages vocaux, cela prend un jour au plus. Il reste ceci :
 
 - **Sauvegardes :** elles restent encore un mois au maximum, puis sont supprimées automatiquement. Pendant ce temps, elles servent uniquement à rétablir le système après une panne.
 - **Journaux techniques et e-mails déjà envoyés :** 30 jours au maximum.
 - **Données partagées :** les lieux, les événements du calendrier et les éléments des listes que vous avez ajoutés pour votre famille restent dans la famille, sans votre nom.
-- **Activité de la famille :** une seule ligne avec votre nom, votre rôle et votre départ de la famille reste 90 jours au maximum.
-- **Contenus signalés :** si quelqu’un nous a signalé un de vos messages, votre photo ou vous-même, nous supprimons ce signalement 90 jours après l’avoir traité, et au plus tard un an après l’avoir reçu.
+- **Activité et notifications de la famille :** ce que votre famille a déjà appris, par exemple que vous l’avez quittée ou qu’un SOS est terminé, reste 90 jours au maximum. Votre nom peut y figurer.
+- **Signalements :** ceux que vous nous avez envoyés et ceux qui portent sur vous, vos messages ou vos photos sont supprimés, avec les noms qu’ils contiennent, 90 jours après leur traitement, et au plus tard un an après leur réception.
 {{#billing}}
 - **Données d’abonnement :** votre code de licence, les dates de votre abonnement et le numéro de l’achat restent 12 mois après la fin des jours gratuits ou de la période payée. Si vous recréez un compte avec la même adresse pendant ces 12 mois, c’est ainsi que nous reconnaissons votre abonnement ; les jours gratuits, eux, ne recommencent pas.
 {{/billing}}

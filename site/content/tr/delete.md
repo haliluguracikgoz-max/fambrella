@@ -34,7 +34,7 @@ Ailenin kurucusuysan ve ailede başka üyeler varsa uygulama önce aileye ne ola
 
 ## Neler silinir {#deleted}
 
-Hesabın ve bilgilerin hemen (süren bir SOS’un varsa o bitince), fotoğraf ve ses dosyaların en geç bir gün içinde silinir:
+Hesabın ve aşağıdaki bilgilerin hemen (süren bir SOS’un varsa o bitince), fotoğraf ve ses dosyaların en geç bir gün içinde silinir:
 
 - E-posta adresin, adın, telefon numaran ve fotoğrafın
 - Konumun, konum geçmişin ve paylaşım ayarların
@@ -52,8 +52,8 @@ Hesabın ve bilgilerin hemen (süren bir SOS’un varsa o bitince), fotoğraf ve
 | **Yedekler** | Bir arızadan sonra sistemi geri getirmek için | En çok bir ay, sonra kendiliğinden silinir |
 | **Teknik kayıtlar ve gönderilmiş e-postalar** | Güvenliği sağlamak ve hataları bulmak için | En çok 30 gün |
 | **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri | Ailen kullanmaya devam ettiği için | Ailen silene kadar, senin adın olmadan |
-| **Ailenin akışı:** adını, rolünü ve aileden ayrıldığını gösteren tek bir kayıt | Ailen kimin ayrıldığını görebilsin diye | En çok 90 gün |
-| **Bize bildirilen içerik:** birisi bir mesajını, fotoğrafını ya da seni bize bildirdiyse | Kötüye kullanımı incelemek için | İncelememiz bitince 90 gün daha, toplamda en çok 1 yıl |
+| **Ailenin akışı ve bildirimleri:** ailene daha önce iletilmiş bilgiler, örneğin aileden ayrıldığın ya da bir SOS’un bittiği; içlerinde adın geçebilir | Ailen neler olduğunu bilsin diye | En çok 90 gün |
+| **Bize bildirilenler:** senin bize bildirdiklerin ve seninle, mesajlarınla ya da fotoğraflarınla ilgili bildirilenler, içlerindeki adlarla birlikte | Kötüye kullanımı incelemek için | İncelememiz bitince 90 gün daha, toplamda en çok 1 yıl |
 {{#billing}}
 | **Abonelik kaydı:** e-posta adresinden ürettiğimiz, adresini göstermeyen lisans kodu, abonelik tarihleri ve satın almanın numarası | Aynı adresle dönersen aboneliğin tanınsın, ücretsiz süre ikinci kez başlamasın diye | Ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay |
 {{/billing}}

@@ -34,7 +34,7 @@ If neither way works, write “Delete my account” to {{email}} from the email 
 
 ## What gets deleted {#deleted}
 
-Your account and your data are deleted immediately (or, if you have an SOS running, as soon as it ends), and your photo and voice files within a day:
+Your account and the data below are deleted immediately (or, if you have an SOS running, as soon as it ends), and your photo and voice files within a day:
 
 - Your email address, name, phone number and photo
 - Your location, location history and sharing settings
@@ -52,8 +52,8 @@ Your account and your data are deleted immediately (or, if you have an SOS runni
 | **Backups** | To restore the system after a failure | Up to one month, then deleted automatically |
 | **Technical logs and emails already sent** | To keep the service secure and find errors | Up to 30 days |
 | **Shared entries:** places, calendar entries and list items you added for your family | Because your family still uses them | Until your family deletes them, without your name |
-| **Family activity:** one entry with your name and role, saying that you left the family | So your family can see who left | Up to 90 days |
-| **Content reported to us:** if someone has reported you or one of your messages or photos | To look into abuse | Until 90 days after our review ends, but no longer than one year |
+| **Family activity and notifications:** what your family has already been told, for example that you left or that an SOS ended; your name may appear in it | So your family knows what happened | Up to 90 days |
+| **Reports to us:** reports you sent us, and reports about you, your messages or your photos, together with the names in them | To look into abuse | Until 90 days after our review ends, but no longer than one year |
 {{#billing}}
 | **Subscription record:** the licence code that we generate from your email address and that doesn’t reveal it, the dates of your subscription and the purchase number | So that your subscription is recognised if you come back with the same address, and the free period doesn’t start a second time | Until 12 months after the end of your free period or of the time you’ve paid for |
 {{/billing}}

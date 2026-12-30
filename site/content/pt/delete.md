@@ -34,7 +34,7 @@ Se nenhuma das duas opções funcionar, escreva “Apagar minha conta” para {{
 
 ## O que é apagado {#deleted}
 
-Sua conta e seus dados são apagados na hora ou, se você tiver um SOS em andamento, assim que ele terminar; os arquivos de foto e de voz, em no máximo um dia:
+Sua conta e os dados abaixo são apagados na hora ou, se você tiver um SOS em andamento, assim que ele terminar; os arquivos de foto e de voz, em no máximo um dia:
 
 - Seu e-mail, nome, telefone e foto
 - Sua localização, seu histórico de localização e seus ajustes de compartilhamento
@@ -52,8 +52,8 @@ Sua conta e seus dados são apagados na hora ou, se você tiver um SOS em andame
 | **Backups** | Para recuperar o sistema depois de uma falha | No máximo um mês, depois são apagados automaticamente |
 | **Registros técnicos e e-mails já enviados** | Para manter a segurança e encontrar falhas | No máximo 30 dias |
 | **Itens em comum:** lugares, compromissos do calendário e itens de lista que você adicionou para a família | Porque sua família continua usando | Até sua família apagar, sem o seu nome |
-| **Atividade da família:** o registro de que você saiu da família, com seu nome e sua função | Para sua família saber quem saiu | No máximo 90 dias |
-| **Denúncias que recebemos:** se alguém denunciou uma mensagem sua, uma foto sua ou você | Para investigar abusos | Até 90 dias depois do fim da análise; ao todo, no máximo um ano |
+| **Atividade e notificações da família:** o que sua família já soube, por exemplo, que você saiu da família ou que um SOS terminou; seu nome pode aparecer ali | Para sua família saber o que aconteceu | No máximo 90 dias |
+| **Denúncias:** as que você nos enviou e as que recebemos sobre você, suas mensagens ou suas fotos, com os nomes que contêm | Para investigar abusos | Até 90 dias depois do fim da análise; ao todo, no máximo um ano |
 {{#billing}}
 | **Registro da assinatura:** o código de licença que geramos a partir do seu e-mail, sem revelar o endereço, as datas da assinatura e o número da compra | Para reconhecer sua assinatura se você voltar com o mesmo e-mail e para que os dias grátis não comecem outra vez | Até 12 meses depois do fim dos dias grátis ou do período pago |
 {{/billing}}

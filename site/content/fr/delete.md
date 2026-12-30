@@ -34,7 +34,7 @@ Si aucune de ces deux solutions ne marche, écrivez « Supprimez mon compte »
 
 ## Ce qui est supprimé {#deleted}
 
-Votre compte et vos données sont supprimés aussitôt ou, si vous avez un SOS en cours, dès qu’il est arrêté. Pour votre photo et vos messages vocaux, cela prend un jour au plus. En détail :
+Votre compte et les données ci-dessous sont supprimés aussitôt ou, si vous avez un SOS en cours, dès qu’il est arrêté. Pour votre photo et vos messages vocaux, cela prend un jour au plus. En détail :
 
 - Votre adresse e-mail, votre nom, votre numéro de téléphone et votre photo
 - Votre position, l’historique de vos positions et vos réglages de partage
@@ -52,8 +52,8 @@ Votre compte et vos données sont supprimés aussitôt ou, si vous avez un SOS e
 | **Sauvegardes** | Pour rétablir le système après une panne | Un mois au maximum, puis suppression automatique |
 | **Journaux techniques et e-mails déjà envoyés** | Pour la sécurité et la recherche d’erreurs | 30 jours au maximum |
 | **Données partagées :** les lieux, les événements du calendrier et les éléments des listes que vous avez ajoutés pour votre famille | Parce que votre famille continue à s’en servir | Jusqu’à ce que votre famille les supprime, sans votre nom |
-| **Activité de la famille :** une seule ligne avec votre nom, votre rôle et votre départ de la famille | Pour que votre famille sache qui n’en fait plus partie | 90 jours au maximum |
-| **Contenus signalés :** si quelqu’un nous a signalé un de vos messages, votre photo ou vous-même | Pour vérifier s’il y a eu abus | 90 jours une fois le signalement traité, un an au maximum |
+| **Activité et notifications de la famille :** ce que votre famille a déjà appris, par exemple que vous l’avez quittée ou qu’un SOS est terminé ; votre nom peut y figurer | Pour que votre famille sache ce qui s’est passé | 90 jours au maximum |
+| **Signalements :** ceux que vous nous avez envoyés et ceux qui portent sur vous, vos messages ou vos photos, avec les noms qu’ils contiennent | Pour vérifier s’il y a eu abus | 90 jours une fois le signalement traité, un an au maximum |
 {{#billing}}
 | **Données d’abonnement :** le code de licence que nous créons à partir de votre adresse e-mail et qui ne la révèle pas, les dates de votre abonnement et le numéro de l’achat | Pour reconnaître votre abonnement si vous revenez avec la même adresse, sans que les jours gratuits recommencent | 12 mois à partir de la fin des jours gratuits ou de la période payée |
 {{/billing}}
