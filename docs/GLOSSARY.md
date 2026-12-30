@@ -169,19 +169,28 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 | add, take away, delete | Añadir, Quitar, Eliminar | Agregar; "borrar" is only for the data we delete |
 | press, hold | Toca; Mantén el dedo | pulsar, presionar |
 | type a code | Escribe el código | introducir, ingresar |
-| a code or a link that is too old | ya no es válido | caducar, vencer, expirar |
-| roles, the same for women and men | Titular, Admin, Persona adulta, Persona mayor, 13–17 años, Persona cuidadora, Ayudante; "quienes administran la familia" in a sentence | administrador/a, cuidador/a |
+| how long a code works | Sirve durante 48 horas; when it is over: ya no es válido | vale; caducar, vencer, expirar |
+| roles, the same for women and men | Responsable, Admin, Persona adulta, Persona mayor, 13–17 años, Persona cuidadora, Ayudante; "quienes administran la familia" in a sentence | Titular: that is the holder of a bank account; administrador/a, cuidador/a |
 | hand a family over | pasar la familia a otra persona | transferir, ceder |
 | "Are you OK?", when there is reason to worry | ¿Estás bien? | ¿Cómo estás?, which is the daily question |
 | I'm safe | Estoy a salvo | Estoy bien, which answers the daily question |
 | pressed by mistake | Falsa alarma | Fue un error: could mean the button "I'm safe" |
 | sound a siren | hacer sonar la sirena; "{name} te está buscando" | "{name} te llama": that is a phone call |
-| I'm coming | Voy para allá | Ya voy |
+| I'm coming | Voy para allá; about somebody who comes to help or is on a trip: está en camino | Ya voy |
+| on the way without a trip or an SOS | en movimiento | en camino: that is a promise to arrive |
+| somebody is told | Avisamos a {names}, Te avisamos, No avisa a nadie; {names} ya lo sabe | notificar, informar |
+| start an SOS | Enviar un SOS; Terminar el SOS | Iniciar, activar |
+| emergency call, the button | Llamar al {number}, Llamar a emergencias | Llamada de emergencia |
+| Fambrella, a phone's protection is off | Fambrella está desactivada: the app is "la aplicación"; Desactivar, Activar | desactivado; apagar, encender |
+| still works, still on | El SOS sigue funcionando; Tu SOS sigue activo | one verb for both |
+| the family reaches somebody | contactar: "Tu familia puede contactarte" | localizar |
 | cannot be reached | Sin señal | desconectado: it has a gender |
 | time runs out | Se acabó el tiempo; hora límite | expiró, venció |
 | crash | Posible accidente de {name} | {name} tuvo un accidente: we do not know |
-| dose | dosis; as a status or a button Tomado, Omitido (el medicamento) | toma |
-| how long a medicine lasts | Alcanza para {n} días; Queda poco | stock, existencias |
+| dose | dosis; the status Tomado, Omitido (el medicamento), the button Ya lo tomé | toma |
+| a dose nobody has answered for | Sin confirmar | sin tomar, olvidada: nobody knows, and a second pill can do harm |
+| an arrival nobody saw | llegada sin confirmar | no llegó |
+| how long a medicine lasts | Queda para {n} días; Queda poco | Alcanza, which one says in America only; stock, existencias |
 | calendar entry | evento | cita: a birthday or a dinner is none |
 | school | Escuela | colegio, instituto |
 | shopping cart | carrito | cesta, canasta |
@@ -194,6 +203,9 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 - A time never has an article, because "a las" is wrong for one o'clock: "Llegada prevista: {time}", "Hoy, {time}", "({time})".
 - "y" becomes "e" before the sound i: Ana e Isabel, but agua y hielo. `FbFormat.names` and the server's `i18n.ts` do it for names; a new text with "y {name}" gets it on the server by itself.
 - The name of a family stands in « » inside a sentence. Quotation marks are « », and ¿ ¡ open what ? ! close.
+- A list of names that begins with the reader needs a word before it that fits both: "el primer aviso es para ti, Nermin y Kemal", or a colon: "Recibieron el aviso: tú y Nermin". "Tú y Nermin lo saben" is wrong in Spain, "lo sabéis" everywhere else.
+- The shopping list behind which a silent SOS runs is called "la lista" every time, never "la": "Nadie la ve" could be read as "nobody sees her".
+- In a title and on a button a family is "eliminada de Fambrella", never only "eliminada", which one also says of a murder.
 - The emergency number is never written out: it is another one in every country.
 - Android's own words differ between Spain ("Permitir siempre") and America ("Permitir todo el tiempo"): where a setting is quoted, its name comes from the phone, never from us. "No molestar" is the same everywhere.
 
