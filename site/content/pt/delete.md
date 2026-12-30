@@ -6,7 +6,7 @@ controllerMissing: [Nome do desenvolvedor a ser incluído]
 addressMissing: [Endereço completo a ser incluído]
 ---
 
-Você pode apagar sua conta quando quiser, nesta página ou no app. Esta página é sobre o app **Fambrella** no Google Play. Desenvolvedor: {{controller}}.
+Você pode apagar sua conta nesta página ou no app. Esta página é sobre o app **Fambrella** no Google Play. Desenvolvedor: {{controller}}.
 
 {{#billing}}
 > Se você tem uma assinatura, cancele-a antes na [página de assinaturas do Google Play](https://play.google.com/store/account/subscriptions). Apagar a conta não cancela a assinatura.
@@ -26,11 +26,11 @@ Você não precisa ter o app instalado. Digite o e-mail da sua conta para recebe
 
 Se quiser guardar seus dados, toque antes em **Baixar meus dados**, na tela **Privacidade e meus dados**.
 
-Se você é admin principal e há outras pessoas na família, o app pergunta antes o que deve acontecer com ela. Você pode passar a família para outro membro adulto ou apagá-la.
+Se você é admin principal e há outras pessoas na família, o app pergunta antes o que deve acontecer com ela. Você pode passar a administração para outro membro adulto ou apagar o grupo da família.
 
 ## Por e-mail {#email}
 
-Se nenhuma das duas opções funcionar, escreva “Apagar minha conta” para {{email}} usando o e-mail da sua conta. Por esse mesmo endereço, confirmamos que foi você quem escreveu. Apagamos sua conta em no máximo 30 dias e avisamos você. Se você é admin principal de uma família, diga também para quem quer passá-la ou se ela deve ser apagada.
+Se nenhuma das duas opções funcionar, escreva “Apagar minha conta” para {{email}} usando o e-mail da sua conta. Por esse mesmo endereço, confirmamos que foi você quem escreveu. Apagamos sua conta em no máximo 30 dias e avisamos você. Se você é admin principal de uma família, diga também para quem quer passar a administração ou se o grupo da família deve ser apagado.
 
 ## O que é apagado {#deleted}
 
@@ -43,7 +43,7 @@ Sua conta e seus dados são apagados na hora ou, se você tiver um SOS em andame
 {{/health}}
 - Suas mensagens de texto e de voz
 - Seus registros de SOS, sirene, “Tudo bem?”, temporizador de segurança e trajetos
-- Seus contatos de emergência, os registros sobre o estado do seu celular e os acessos abertos à sua conta
+- Seus contatos de emergência, os registros sobre o estado do seu celular e a lista de aparelhos conectados à sua conta
 
 ## O que fica guardado {#kept}
 
@@ -52,7 +52,7 @@ Sua conta e seus dados são apagados na hora ou, se você tiver um SOS em andame
 | **Backups** | Para recuperar o sistema depois de uma falha | No máximo um mês, depois são apagados automaticamente |
 | **Registros técnicos e e-mails já enviados** | Para manter a segurança e encontrar falhas | No máximo 30 dias |
 | **Itens em comum:** lugares, compromissos do calendário e itens de lista que você adicionou para a família | Porque sua família continua usando | Até sua família apagar, sem o seu nome |
-| **Atividade da família:** o registro de que você saiu da família, com seu nome e seu papel | Para sua família saber quem saiu | No máximo 90 dias |
+| **Atividade da família:** o registro de que você saiu da família, com seu nome e sua função | Para sua família saber quem saiu | No máximo 90 dias |
 | **Denúncias que recebemos:** se alguém denunciou uma mensagem sua, uma foto sua ou você | Para investigar abusos | Até 90 dias depois do fim da análise; ao todo, no máximo um ano |
 {{#billing}}
 | **Registro da assinatura:** o código de licença que geramos a partir do seu e-mail, sem revelar o endereço, e as datas da assinatura | Para reconhecer sua assinatura se você voltar com o mesmo e-mail e para que os dias grátis não comecem outra vez | Até 12 meses depois do fim dos dias grátis ou da assinatura |
@@ -60,4 +60,4 @@ Sua conta e seus dados são apagados na hora ou, se você tiver um SOS em andame
 
 ## Apagar só alguns dados {#part}
 
-Para isso, você não precisa encerrar a conta. No app, dá para apagar mensagens, {{#health}}remédios, ficha médica, registros de humor, {{/health}}lugares e contatos de emergência.{{#health}} Se você retirar o consentimento para os dados de saúde, todos os seus registros de saúde são apagados, inclusive as doses passadas.{{/health}} Para apagar o histórico de localização{{#health}}, as doses passadas{{/health}} ou qualquer outro dado, escreva para {{email}} usando o e-mail da sua conta; ela continua aberta.
+Para isso, você não precisa encerrar a conta. No app, dá para apagar mensagens, {{#health}}remédios, ficha médica, registros de humor, {{/health}}lugares e contatos de emergência.{{#health}} Se você retirar o consentimento para os dados de saúde, todos os seus registros de saúde são apagados, inclusive as doses passadas.{{/health}} Para apagar o histórico de localização{{#health}}, as doses passadas{{/health}} ou qualquer outro dado, escreva para {{email}} usando o e-mail da sua conta. Ela continua ativa.

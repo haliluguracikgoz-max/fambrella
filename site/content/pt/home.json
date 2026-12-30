@@ -26,7 +26,7 @@
   },
   "mutual": {
     "title": "Quem você vê também vê você.",
-    "text": "Ninguém pode ver você sem que você saiba. O compartilhamento vale para os dois lados, e você decide com quem, pessoa por pessoa.",
+    "text": "Ninguém vê onde você está sem que você saiba. O compartilhamento vale para os dois lados, e você decide com quem, pessoa por pessoa.",
     "figure": {
       "you": "Você",
       "other": "Renata",
@@ -86,7 +86,7 @@
   "price": {
     "only": "billing",
     "title": "Os primeiros 7 dias são grátis.",
-    "text": "Com todos os recursos e sem pedir cartão. Depois, 4,99 dólares americanos por ano para cada conta. A assinatura vale em todo celular em que você entrar com o mesmo e-mail."
+    "text": "Com todos os recursos e sem pedir cartão. Depois, 4,99 dólares americanos por ano para cada conta; o Google Play mostra o preço exato na sua moeda. A assinatura vale em todo celular em que você entrar com o mesmo e-mail."
   },
   "end": {
     "title": "Guarde um lugar para a sua família.",

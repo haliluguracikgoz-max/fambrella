@@ -11,13 +11,13 @@
     "again": "Enviar novo código"
   },
   "families": {
-    "title": "A família também será apagada.",
-    "text": "Como você é admin principal, apagar sua conta também apaga cada família listada abaixo, para todos os membros, com tudo o que foi compartilhado nela. Se quiser que a família continue, use antes o app para passá-la para outro membro adulto.",
-    "delete": "Apagar conta e família"
+    "title": "O grupo da família também será apagado.",
+    "text": "Você é admin principal. Se apagar sua conta, o grupo de cada família listada abaixo também será apagado para todos os membros, com tudo o que foi compartilhado nele. Se quiser que o grupo continue, passe antes, no app, a administração para outro membro adulto.",
+    "delete": "Apagar conta e grupo"
   },
   "done": {
     "title": "Não há mais nenhuma conta com este e-mail.",
-    "text": "Qualquer conta aberta com {email} foi apagada, junto com os dados dela. Se você tem outra conta, com outro e-mail, apague essa conta separadamente.{{#billing}} Se você tem uma assinatura, cancele também no Google Play.{{/billing}}",
+    "text": "Qualquer conta criada com {email} foi apagada, junto com os dados dela. Se você tem outra conta, com outro e-mail, apague essa conta separadamente.{{#billing}} Se você tem uma assinatura, cancele-a também no Google Play.{{/billing}}",
     "home": "Voltar para o início"
   },
   "errors": {

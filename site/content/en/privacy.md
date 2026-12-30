@@ -235,7 +235,7 @@ This section was prepared in line with Article 10 of the Turkish Personal Data 
 | Location{{#health}} and health card{{/health}} of a person who is unable to give consent | Protecting that person’s life and physical integrity | Actual impossibility of obtaining consent, Art. 5/2-b{{#health}} and 6/3-c{{/health}} |
 | Name, phone number, email address and relationship of emergency contacts and people who have been invited | Reaching them in an emergency, delivering the invitation | Legitimate interests, Art. 5/2-f |
 {{#billing}}
-| Licence code, start of the free period, dates and status of the subscription, store | Recognising the subscription; making sure the free period is used only once | Performance of a contract, Art. 5/2-c; legitimate interests, Art. 5/2-f |
+| Licence code, start of the free period, dates and status of the subscription, store; when you buy: purchase record, IP address and country | Checking the purchase and recognising the subscription; making sure the free period is used only once | Performance of a contract, Art. 5/2-c; legitimate interests, Art. 5/2-f |
 {{/billing}}
 | IP address and technical logs; a message, photo or person reported to us, the reason for the report and its note | Keeping the service secure, finding errors, investigating and preventing abuse | Legitimate interests, Art. 5/2-f |
 

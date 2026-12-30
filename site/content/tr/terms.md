@@ -52,7 +52,7 @@ Fambrella, birbirini tanıyan ve birbirine güvenen insanlar içindir. Konumu g�
 
 Uyarılar internete, telefon şebekesine, uydu sinyaline, pile, telefonun ayarlarına, verdiğin izinlere ve sunucularımıza bağlıdır. Biri aksarsa uyarı gecikebilir ya da hiç ulaşmayabilir. Özellikle şunları bil:
 
-- **SOS:** ailenin uyarıyı göreceğini ya da yardıma geleceğini garanti edemeyiz. Bir üye, acil durumda ailede kimin haber alacağını kendisi seçebilir. SMS’ler senin hattından gider; operatörün ücret alabilir. {{#sms}}Telefonun SMS’i kendisi gönderemiyorsa hazır bir mesaj açılır;{{/sms}}{{^sms}}Fambrella SMS’i kendisi göndermez, hazır bir mesaj açar;{{/sms}} göndermek için bir kez dokunman gerekir. Sessiz SOS’ta bu mesaj açılmaz, çünkü ekranda hiçbir şey görünmemelidir; o zaman SMS de gitmez.
+- **SOS:** ailenin uyarıyı göreceğini ya da yardıma geleceğini garanti edemeyiz. Bir üye, acil durumda ailede kimin haber alacağını kendisi seçebilir. SMS’ler senin hattından gider; operatörün ücret alabilir. {{#sms}}Telefonun SMS’i kendisi gönderemiyorsa hazır bir mesaj açılır;{{/sms}}{{^sms}}Fambrella SMS’i kendisi göndermez, hazır bir mesaj açar;{{/sms}} göndermek için bir kez dokunman gerekir. Sessiz SOS’ta bu mesaj açılmaz, çünkü ekranda hiçbir şey görünmemelidir; {{#sms}}telefonun SMS’i kendisi gönderemiyorsa SMS gitmez.{{/sms}}{{^sms}}SMS de gitmez.{{/sms}}
 - **Siren:** telefon kapalıysa, bağlantısı yoksa, uygulamada koruma durdurulduysa, alarmlar da susturulduysa ya da gerekli izinler verilmediyse çalmaz.
 - **Kaza algılama:** bir kazayı fark etmeyebilir ya da kaza yokken çalışabilir.
 - **Hareketsizlik, güvenlik sayacı, pil ve varış bildirimleri:** geç gelebilir ya da hiç gelmeyebilir.

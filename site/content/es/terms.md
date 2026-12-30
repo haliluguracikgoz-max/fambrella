@@ -53,7 +53,7 @@ Fambrella es para personas que se conocen y confían unas en otras. Toda persona
 
 Las alertas dependen de internet, de la red telefónica, de la señal de los satélites, de la batería, de los ajustes del teléfono, de los permisos que diste y de nuestros servidores. Si algo de eso falla, una alerta puede retrasarse o no llegar nunca. Ten en cuenta sobre todo esto:
 
-- **SOS:** no podemos prometer que tu familia vea la alerta ni que acuda a ayudarte. En una emergencia, cada miembro puede elegir a qué personas de la familia se avisa. Los SMS salen de tu línea y tu compañía telefónica puede cobrártelos. {{#sms}}Si tu teléfono no puede enviar el SMS por sí solo, se abre el mensaje ya escrito{{/sms}}{{^sms}}Fambrella no envía el SMS por sí sola: abre el mensaje ya escrito{{/sms}} y tienes que tocar una vez para enviarlo. Con el SOS silencioso, ese mensaje no se abre, porque en la pantalla no debe aparecer nada; en ese caso no se envía ningún SMS.
+- **SOS:** no podemos prometer que tu familia vea la alerta ni que acuda a ayudarte. En una emergencia, cada miembro puede elegir a qué personas de la familia se avisa. Los SMS salen de tu línea y tu compañía telefónica puede cobrártelos. {{#sms}}Si tu teléfono no puede enviar el SMS por sí solo, se abre el mensaje ya escrito{{/sms}}{{^sms}}Fambrella no envía el SMS por sí solo: abre el mensaje ya escrito{{/sms}} y tienes que tocar una vez para enviarlo. Con el SOS silencioso, ese mensaje no se abre, porque en la pantalla no debe aparecer nada; {{#sms}}si tu teléfono no puede enviar el SMS por sí solo, no se envía ninguno.{{/sms}}{{^sms}}tampoco se envía ningún SMS.{{/sms}}
 - **Sirena:** no suena si el teléfono está apagado, si no tiene conexión, si la protección está desactivada, si están silenciados todos los sonidos, incluidas las alarmas, o si faltan los permisos necesarios.
 - **Detección de accidentes:** puede pasar por alto un accidente o activarse sin que haya ninguno.
 - **Avisos de inactividad, temporizador de seguridad, batería y llegada:** pueden llegar tarde o no llegar nunca.
@@ -85,15 +85,15 @@ Lo que escribes, lo que grabas y las fotos que añades te pertenecen. Solo nos d
 {{#billing}}Durante los primeros 7 días puedes usar Fambrella gratis, con todas las funciones y sin tarjeta. Ese plazo empieza cuando inicias sesión por primera vez con una dirección de correo y vale una sola vez por dirección. Después necesitas una suscripción anual.{{/billing}}{{^billing}}Fambrella es gratis. En la aplicación no se vende nada.{{/billing}}
 
 {{#billing}}
-- La suscripción se compra en Google Play. Antes de comprar, ves el precio total y cada cuánto se paga.
+- La suscripción se compra en Google Play. Antes de comprar, ves ahí el precio total y cada cuánto se paga; ese es el precio que cuenta.
 - Cada suscripción es para una sola cuenta y va unida a la dirección de correo de esa cuenta. Vale en todos los dispositivos donde inicies sesión con esa dirección. En una familia, cada cuenta necesita su propia suscripción.
 - Si tienes menos de 18 años, solo puedes comprar la suscripción con el consentimiento de tu madre, de tu padre o de quien tenga tu tutela.
 - La suscripción es de duración indefinida: hasta que la canceles, se renueva cada año y se cobra de nuevo.
 - Puedes cancelarla en cualquier momento, sin dar motivos, en la página de [suscripciones de Google Play](https://play.google.com/store/account/subscriptions). Fambrella sigue funcionando hasta que termine el periodo que pagaste.
-- Si cambias de opinión, puedes desistir de la compra en los 14 días siguientes y recuperas tu dinero; basta con que nos escribas. Conservas también los demás derechos de reembolso que te da la ley.
+- Si cambias de opinión en los 14 días siguientes a la compra, recuperas tu dinero sin dar motivos; basta con que nos escribas. También puedes pedir el reembolso a Google Play. En la Unión Europea, este es tu derecho legal de desistimiento. Conservas también los demás derechos de reembolso que te da la ley.
 - Desinstalar la aplicación o eliminar tu cuenta no cancela la suscripción.
 
-Si no te suscribes al terminar los días gratis o si termina tu suscripción, Fambrella se desactiva para tu cuenta: no se envía tu ubicación y no te llegan recordatorios ni preguntas como «¿Cómo estás?». {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS, las sirenas y las peticiones de ayuda de tu familia.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena.{{/alarms}} Si en ese momento hay un SOS, un trayecto o un temporizador de seguridad en curso, continúa hasta que termine. Tu familia ve que Fambrella está desactivada en tu teléfono. Para descargar tus datos, salir de una familia o eliminar tu cuenta no necesitas una suscripción.
+Si no te suscribes al terminar los días gratis o si termina tu suscripción, Fambrella se desactiva para tu cuenta: se detienen tu ubicación, las preguntas como «¿Cómo estás?», los mensajes y los recordatorios. {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS, las sirenas y las peticiones de ayuda de tu familia.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena.{{/alarms}} Si en ese momento hay un SOS, un trayecto o un temporizador de seguridad en curso, continúa hasta que termine. Tu familia ve que Fambrella está desactivado en tu teléfono. Para descargar tus datos, salir de una familia o eliminar tu cuenta no necesitas una suscripción.
 
 {{/billing}}
 ## Cambios en el servicio {#service}

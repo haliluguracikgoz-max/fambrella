@@ -30,11 +30,11 @@ O Fambrella é para quem tem 13 anos ou mais. A partir dos 18 anos, qualquer p
 
 Cadastre-se com seu próprio e-mail e mantenha esse e-mail protegido. É nele que chega o código de acesso: quem consegue abrir seu e-mail também consegue entrar na sua conta do Fambrella.
 
-## Família e papel de cada pessoa {#family}
+## Família e funções {#family}
 
-- O admin principal e os outros admins convidam e removem membros e mudam o papel de cada um. {{#health}}Podem editar os remédios e a ficha médica de todos os membros e, só no caso de adolescentes e familiares de mais idade, também os ajustes de segurança, o telefone, as pessoas de confiança e os contatos de emergência.{{/health}}{{^health}}No caso de adolescentes e familiares de mais idade, também podem editar os ajustes de segurança, o telefone, as pessoas de confiança e os contatos de emergência.{{/health}} Também podem encerrar o SOS de adolescentes e familiares de mais idade, mas não um SOS silencioso. Dê esses papéis só a pessoas em quem você confia. Os papéis “13–17 anos” e “Familiar de mais idade” dão a outras pessoas poderes sobre você. Por isso, ninguém pode impor esses papéis a você; eles só valem se você aceitar. Você pode deixar o papel “Familiar de mais idade” quando quiser, por conta própria; já a mudança de “13–17 anos” para “Pessoa adulta” só pode ser feita por um admin.
+- O admin principal e os outros admins convidam e removem membros e mudam a função de cada um. {{#health}}Podem editar os remédios e a ficha médica de todos os membros e, só no caso de adolescentes e familiares de mais idade, também os ajustes de segurança, o telefone, as pessoas de confiança e os contatos de emergência.{{/health}}{{^health}}No caso de adolescentes e familiares de mais idade, também podem editar os ajustes de segurança, o telefone, as pessoas de confiança e os contatos de emergência.{{/health}} Também podem encerrar o SOS de adolescentes e familiares de mais idade, mas não um SOS silencioso. Dê essas funções só a pessoas em quem você confia. As funções “13–17 anos” e “Familiar de mais idade” dão a outras pessoas poderes sobre você. Por isso, ninguém pode impor essas funções a você; elas só valem se você aceitar. Você pode deixar a função “Familiar de mais idade” quando quiser, por conta própria; já a mudança de “13–17 anos” para “Pessoa adulta” só pode ser feita por um admin.
 - Se você informar dados de outra pessoa, ela precisa saber e concordar.
-- Você pode sair da família quando quiser. Se você é admin principal, passe antes a família para outro membro adulto ou apague a família.
+- Você pode sair da família quando quiser. Se você é admin principal, passe antes a administração para outro membro adulto ou apague o grupo da família.
 
 ## Localização e consentimento {#consent}
 
@@ -53,7 +53,7 @@ O Fambrella é para pessoas que se conhecem e confiam umas nas outras. Só é pe
 
 Os alertas dependem da internet, da rede de telefonia, do sinal de satélite, da bateria, das configurações do celular, das permissões que você deu e dos nossos servidores. Se um deles falhar, o alerta pode atrasar ou nem chegar. É importante saber:
 
-- **SOS:** não podemos garantir que sua família veja o alerta ou vá ajudar. Em uma emergência, cada membro pode escolher quem da família será avisado. Os SMS saem pela sua linha, e a operadora pode cobrar por eles. {{#sms}}Se o celular não puder enviar o SMS sozinho, a{{/sms}}{{^sms}}O Fambrella não envia o SMS por conta própria: a{{/sms}} mensagem aparece pronta na tela, e você precisa tocar uma vez para enviar. No SOS silencioso, essa mensagem não aparece, porque nada pode aparecer na tela; nesse caso, o SMS não é enviado.
+- **SOS:** não podemos garantir que sua família veja o alerta ou vá ajudar. Em uma emergência, cada membro pode escolher quem da família será avisado. Os SMS saem pela sua linha, e a operadora pode cobrar por eles. {{#sms}}Se o celular não puder enviar o SMS sozinho, a{{/sms}}{{^sms}}O Fambrella não envia o SMS por conta própria: a{{/sms}} mensagem aparece pronta na tela, e você precisa tocar uma vez para enviar. No SOS silencioso, essa mensagem não abre, porque nada pode aparecer na tela; {{#sms}}se o celular não puder enviar o SMS sozinho, nenhum SMS é enviado.{{/sms}}{{^sms}}o SMS também não é enviado.{{/sms}}
 - **Sirene:** não toca se o celular estiver desligado ou sem conexão, se a proteção estiver desativada no app, se todos os sons, inclusive os alarmes, estiverem silenciados ou se faltar alguma permissão necessária.
 - **Detecção de acidente:** pode não perceber um acidente ou dar o alerta quando não houve nenhum.
 - **Avisos de inatividade, temporizador de segurança, bateria e chegada:** podem vir tarde ou nem chegar.
@@ -74,7 +74,7 @@ O Fambrella não é um dispositivo médico; não faz diagnóstico nem recomenda 
 - O abuso e a exploração sexual de crianças e adolescentes são estritamente proibidos. Se alguém pedir ou compartilhar conteúdo desse tipo, ou se aproximar de uma criança ou de um adolescente com essa intenção, encerramos a conta na hora e denunciamos o caso às autoridades competentes.
 - Não tente entrar na conta de outra pessoa, atrapalhar o serviço ou burlar a segurança dele.
 
-No app, você pode denunciar uma mensagem, uma foto ou uma pessoa que incomode você e qualquer conteúdo ilegal; ninguém da sua família fica sabendo. Também pode escrever para {{email}}. As denúncias não são lidas na hora, mas as que envolvem a segurança de uma criança ou de um adolescente têm prioridade. Se você estiver em perigo, ligue para o número de emergência local ou para o 112. Podemos suspender ou encerrar uma conta que não respeite estas regras. Avisamos antes, a não ser que a segurança de alguém esteja em risco. Com a conta suspensa, não dá para enviar mensagens, perguntar “Tudo bem?”, tocar a sirene, convidar alguém nem mudar o nome ou a foto. O SOS, a localização, os lembretes e os alertas que essa conta recebe continuam funcionando.
+No app, você pode denunciar uma mensagem, uma foto ou uma pessoa que incomode você e qualquer conteúdo ilegal; ninguém da sua família fica sabendo. Também pode escrever para {{email}}. As denúncias não são lidas na hora, mas as que envolvem a segurança de uma criança ou de um adolescente têm prioridade. Se você estiver em perigo, ligue para o número de emergência local ou para o 112. Podemos suspender ou encerrar uma conta que não respeite estas regras. Avisamos antes, a não ser que a segurança de alguém esteja em risco. Com a conta suspensa, não dá para enviar mensagens, perguntar “Tudo bem?”, tocar a sirene, convidar alguém nem mudar o nome ou a foto. O SOS, o compartilhamento de localização, os lembretes e os alertas que essa conta recebe continuam funcionando.
 
 ## Conteúdo e software {#content}
 
@@ -85,15 +85,15 @@ O que você escreve, grava e fotografa é seu. Você nos dá só a permissão ne
 {{#billing}}Nos primeiros 7 dias, você usa o Fambrella de graça, com todos os recursos e sem informar cartão. Esse prazo começa quando você entra com um e-mail pela primeira vez e vale uma única vez para cada e-mail. Depois, é preciso ter uma assinatura anual.{{/billing}}{{^billing}}O Fambrella é gratuito. Não há nada à venda no app.{{/billing}}
 
 {{#billing}}
-- Você compra a assinatura no Google Play. Antes de comprar, vê o preço total e o período de cobrança.
+- Você compra a assinatura no Google Play. Antes de comprar, você vê ali o preço total e o período de cobrança; o preço que vale é esse.
 - A assinatura vale para uma só conta e fica ligada ao e-mail dela. Funciona em todo aparelho em que você entrar com esse e-mail. Cada conta da família precisa da própria assinatura.
 - Menores de 18 anos só podem comprar a assinatura com o consentimento da mãe, do pai ou do responsável legal.
 - A assinatura é por tempo indeterminado: até você cancelar, ela se renova todo ano, e o valor é cobrado de novo.
 - Você pode cancelar quando quiser, sem dar motivo, na [página de assinaturas do Google Play](https://play.google.com/store/account/subscriptions). Você continua usando o Fambrella até o fim do período que já pagou.
-- Se você se arrepender em até 14 dias depois da compra, pode desistir dela e receber seu dinheiro de volta; basta escrever para nós. Os outros direitos de reembolso que a lei garante a você continuam valendo.
+- Em até 14 dias depois da compra, você pode desistir dela sem dar motivo e receber seu dinheiro de volta; basta escrever para nós. Também pode pedir o reembolso ao Google Play. Na União Europeia, esse é seu direito legal de arrependimento (direito de retratação). Os outros direitos de reembolso que a lei garante a você continuam valendo.
 - Desinstalar o app ou apagar a conta não cancela a assinatura.
 
-Se você não assinar depois dos dias grátis, ou se a assinatura terminar, o Fambrella fica desativado na sua conta: sua localização não é mais enviada, e você não recebe mais lembretes nem perguntas como “Tudo bem?”. {{#alarms}}Você ainda pode enviar um SOS e continua recebendo os SOS, as sirenes e os pedidos de ajuda da sua família.{{/alarms}}{{^alarms}}O SOS e a sirene também não funcionam.{{/alarms}} Um SOS, um trajeto ou um temporizador de segurança que já estiver em andamento continua até o fim. Sua família vê que o Fambrella está desativado no seu celular. Para baixar seus dados, sair da família ou apagar sua conta, você não precisa de assinatura.
+Se você não assinar depois dos dias grátis, ou se a assinatura terminar, o Fambrella fica desativado na sua conta: sua localização, perguntas como “Tudo bem?”, as mensagens e os lembretes param. {{#alarms}}Você ainda pode enviar um SOS e continua recebendo os SOS, as sirenes e os pedidos de ajuda da sua família.{{/alarms}}{{^alarms}}O SOS e a sirene também não funcionam.{{/alarms}} Um SOS, um trajeto ou um temporizador de segurança que já estiver em andamento continua até o fim. Sua família vê que o Fambrella está desativado no seu celular. Para baixar seus dados, sair da família ou apagar sua conta, você não precisa de assinatura.
 
 {{/billing}}
 ## Mudanças no serviço {#service}
@@ -120,7 +120,7 @@ Se houver um problema, pedimos que você escreva primeiro para nós; na maioria 
 
 Estes termos são regidos pela lei turca. Se você mora em outro país, também valem as regras obrigatórias de defesa do consumidor desse país, e você pode recorrer à Justiça do lugar onde mora.
 
-Na Turquia, o Ministério do Comércio publica um limite todo ano. Se o valor da disputa ficar abaixo dele, você pode recorrer à comissão de arbitragem de consumo do lugar onde mora. Se ficar acima, pode recorrer primeiro a um mediador e depois ao tribunal do consumidor.
+Na Turquia, o Ministério do Comércio publica todo ano um limite de valor. Se o valor da disputa ficar abaixo dele, você pode recorrer à comissão de arbitragem de consumo do lugar onde mora. Se ficar acima, pode recorrer primeiro a um mediador e depois ao tribunal do consumidor.
 
 ## Mudanças nos termos {#changes}
 

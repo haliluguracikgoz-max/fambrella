@@ -9,7 +9,7 @@ binding: Esta é uma tradução. O texto com valor legal é o turco.
 
 ## Em resumo {#short}
 
-- Só as pessoas da família que você escolher veem sua localização, e você vê a delas. Se você enviar um SOS, a família inteira vê onde você está até o SOS terminar. Para o SOS silencioso, você pode escolher com antecedência quem recebe.
+- Só as pessoas da família que você escolher veem sua localização, e você vê a delas. Se você enviar um SOS, a família inteira vê onde você está até o SOS terminar. Você pode escolher com antecedência quem recebe um SOS silencioso.
 - Não mostramos anúncios, não vendemos seus dados e não usamos serviços de análise nem de publicidade.
 - O histórico de localização fica guardado por 30 dias. O caminho que você fez durante um SOS e as mensagens de voz são apagados depois de 90 dias.
 {{#health}}
@@ -32,7 +32,7 @@ Esta política vale para o app Fambrella e para este site. Ela também traz as i
 | Dados | Para quê | Por quanto tempo |
 |---|---|---|
 | **Conta:** seu e-mail, nome, idioma, fuso horário e identificador de usuário; se você quiser, também telefone e foto; {{#health}}as datas em que você aceitou os termos e deu o consentimento para os dados de saúde{{/health}}{{^health}}a data em que você aceitou os termos{{/health}} | Enviar o código de acesso, identificar você para a família, permitir que liguem para você em uma emergência, documentar seu aceite{{#health}} e seu consentimento{{/health}} | Até você apagar a conta; o código de acesso, 10 minutos |
-| **Família:** nome da família, membros, papel de cada pessoa, parentesco, pessoas de confiança, convites | Definir quem pode ver o quê e quem recebe os avisos | Até você apagar a conta; os convites, até 30 dias depois de expirarem |
+| **Família:** nome da família, membros, função de cada pessoa, parentesco, pessoas de confiança, convites | Definir quem pode ver o quê e quem recebe os avisos | Até você apagar a conta; os convites, até 30 dias depois de expirarem |
 | **Localização:** localização exata e a precisão dela, velocidade, direção, altitude e forma de deslocamento, como a pé ou em um veículo | Mapa, avisos de chegada e saída, trajetos, histórico de localização, emergências | 30 dias; o caminho feito durante um SOS, 90 dias; sua última localização conhecida, até chegar uma mais recente, no máximo 30 dias |
 | **Lugares, atividade e notificações:** lugares como casa, escola e trabalho; chegadas, saídas e alertas | Informar quem chegou e aonde, listar o que acontece na família | Os lugares, até você ou sua família apagar; a atividade e as notificações, 90 dias |
 {{#health}}
@@ -62,11 +62,11 @@ Se alguém cadastrou você como contato de emergência ou enviou um convite para
 
 O Fambrella coleta dados de localização mesmo quando o aplicativo está fechado ou não está em uso. Faz isso para que estes recursos funcionem: localização em tempo real, avisos de chegada e saída, trajetos, temporizador de segurança, SOS, detecção de acidente e histórico de localização.
 
-Quando é desligado, seu celular também informa o último lugar onde estava. É você quem dá a permissão de localização do Android, e pode retirá-la quando quiser. Na tela **Status da proteção** do app, você também pode desativar a proteção por completo: até que você a ative de novo, seu celular não envia nada por conta própria, e sua família vê “Proteção desativada” ao lado do seu nome. Mesmo assim, o SOS continua funcionando; quando ele termina, a proteção volta a ficar desativada. Se o recurso de inatividade estiver ativado para você, suas pessoas de confiança também ficam sabendo que você desativou a proteção. Se sua conta está aberta em mais de um aparelho, sua localização vem só do aparelho principal; durante um SOS, vem do aparelho que enviou o SOS.
+Quando é desligado, seu celular também informa o último lugar onde estava. É você quem dá a permissão de localização do Android, e pode retirá-la quando quiser. Na tela **Status da proteção** do app, você também pode desativar a proteção por completo: até que você a ative de novo, seu celular não envia nada por conta própria, e sua família vê “Proteção desativada” ao lado do seu nome. Mesmo assim, o SOS continua funcionando; quando ele termina, a proteção volta a ficar desativada. Se o recurso de inatividade estiver ativado para você, suas pessoas de confiança também ficam sabendo que você desativou a proteção. Se sua conta está conectada em mais de um aparelho, sua localização vem só do aparelho principal; durante um SOS, vem do aparelho que enviou o SOS.
 
-- **Com que frequência:** a cada 5 a 10 segundos enquanto alguém vê você no mapa; mais ou menos a cada 45 segundos ou 75 metros enquanto você está em movimento. Quando não há movimento, o celular só informa, a cada 15 minutos, o próprio estado, como a bateria e o modo de som.
+- **Com que frequência:** a cada 5 a 10 segundos enquanto alguém vê sua localização no mapa; mais ou menos a cada 45 segundos ou 75 metros enquanto você está em movimento. Quando não há movimento, o celular só informa, a cada 15 minutos, o próprio estado, como a bateria e o modo de som.
 - **Quem vê:** para cada pessoa, você escolhe localização exata, aproximada ou desativada. O compartilhamento vale para os dois lados. Na localização aproximada, a outra pessoa não recebe o lugar onde você realmente está, e sim um círculo com raio de 1,5 quilômetro. Não dá para saber em que ponto do círculo você está.
-- **Quando alguém entra na família:** seu compartilhamento com essa pessoa começa com a opção mais restrita que você usa com algum outro membro, sem contar quem tem o papel {{#health}}“Quem cuida”{{/health}}{{^health}}“Ajudante”{{/health}}. Se você nunca restringiu nada, começa com a localização exata. Se a pessoa nova tiver o papel {{#health}}“Quem cuida”{{/health}}{{^health}}“Ajudante”{{/health}}, começa desativado. A notificação que você recebe diz se essa pessoa pode ver você. Toque nela para abrir a tela **Compartilhar localização**, onde você pode mudar a opção na hora.
+- **Quando alguém entra na família:** seu compartilhamento com essa pessoa começa com a opção mais restrita que você usa com algum outro membro, sem contar quem tem a função {{#health}}“Ajuda a cuidar”{{/health}}{{^health}}“Ajudante”{{/health}}. Se você nunca restringiu nada, começa com a localização exata. Se a pessoa nova tiver a função {{#health}}“Ajuda a cuidar”{{/health}}{{^health}}“Ajudante”{{/health}}, começa desativado. A notificação que você recebe diz se essa pessoa pode ver onde você está. Toque nela para abrir a tela **Compartilhar localização**, onde você pode mudar a opção na hora.
 - **Se você não compartilha com ninguém:** não coletamos sua localização. Se você enviar um SOS, iniciar um trajeto ou programar o temporizador de segurança, coletamos só enquanto isso durar.
 - **Como você percebe:** enquanto sua localização é compartilhada, uma notificação fica no seu celular e mostra com quantas pessoas. Se você tirar a notificação da tela, o compartilhamento continua. O SOS silencioso não aparece nessa notificação.
 - **Em uma emergência:** quando você envia um SOS, a família inteira vê sua localização exata até o SOS terminar (no máximo 12 horas), sejam quais forem seus ajustes de compartilhamento. Se você participa de mais de uma família, todas recebem o SOS. Sair da família ou da conta não encerra o SOS: quem recebeu o alerta continua vendo o SOS até o fim. Depois, essas pessoas ainda podem ver o caminho que você fez durante o SOS; apagamos esse registro depois de 90 dias. O SOS também começa sozinho se um acidente for detectado e você não responder à contagem regressiva, ou se sua resposta “Preciso de ajuda” não chegar a tempo ao nosso servidor.
@@ -81,9 +81,9 @@ No histórico de localização, cada pessoa só vê os horários em que podia ve
 
 Seus remédios, sua ficha médica e seu humor pertencem às categorias especiais de dados pessoais, os chamados dados sensíveis. Só tratamos esses dados com seu consentimento explícito. O app pede esse consentimento uma única vez, em uma tela separada. Se outra pessoa informar esses dados por você, o pedido aparece no seu celular. Até você dizer sim, só quem informou vê os dados; se você disser não, eles são apagados. Mesmo sem dar o consentimento, você pode usar o resto do app.
 
-- Você pode retirar o consentimento quando quiser, no app ou escrevendo para nós. Nesse caso, todos os seus registros de saúde são apagados. Você também pode apagar por conta própria seus remédios, sua ficha médica e seus registros de humor. A retirada não torna ilegal o que foi feito até aquele momento.
-- Os admins podem ver e editar seus remédios e sua ficha médica. Quem tem o papel “Quem cuida” pode ver e editar seus remédios, mas só ver sua ficha médica. Suas pessoas de confiança também veem seus remédios e ficam sabendo quando uma dose não é tomada ou uma caixa está acabando. A família inteira vê seu humor e a frase que você escrever; em um dia ruim, suas pessoas de confiança recebem também um aviso.
-- Você escolhe se a ficha médica aparece na tela de bloqueio. Se ativar essa opção, quem estiver com seu celular na mão pode ler a ficha sem desbloqueá-lo. Ela também mostra seus contatos de emergência. Se você tiver menos de três, suas pessoas de confiança ocupam os lugares que sobram.
+- Você pode retirar o consentimento quando quiser, no app ou escrevendo para nós. Nesse caso, todos os seus registros de saúde são apagados. Você também pode apagar por conta própria seus remédios, sua ficha médica e seus registros de humor. A retirada não torna ilegal o tratamento feito até aquele momento.
+- Os admins podem ver e editar seus remédios e sua ficha médica. Quem tem a função “Ajuda a cuidar” pode ver e editar seus remédios, mas só ver sua ficha médica. Suas pessoas de confiança também veem seus remédios e ficam sabendo quando uma dose não é tomada ou um remédio está acabando. A família inteira vê seu humor e a frase que você escrever; em um dia ruim, suas pessoas de confiança recebem também um aviso.
+- Você escolhe se a ficha médica aparece na tela de bloqueio. Se você ativar essa opção, quem estiver com seu celular na mão pode ler a ficha sem desbloqueá-lo. Ela também mostra seus contatos de emergência. Se você tiver menos de três, suas pessoas de confiança ocupam os lugares que sobram.
 
 {{/health}}
 ## Bases legais {#grounds}
@@ -96,19 +96,19 @@ Estas são as bases legais em que nos apoiamos segundo o GDPR. As da KVKK estão
 {{#health}}
 | Dados de saúde | Consentimento explícito, art. 6(1)(a) e art. 9(2)(a) |
 {{/health}}
-| Manter a segurança, encontrar falhas, impedir abusos, analisar as denúncias que recebemos;{{#billing}} fazer com que os dias grátis sejam usados uma só vez;{{/billing}} falar com contatos de emergência e pessoas convidadas | Legítimo interesse, art. 6(1)(f) |
+| Manter a segurança, encontrar falhas, impedir abusos, analisar as denúncias que recebemos;{{#billing}} fazer com que os dias grátis sejam usados uma só vez;{{/billing}} falar com contatos de emergência e pessoas convidadas | Interesses legítimos, art. 6(1)(f) |
 | Proteger a vida de alguém que não está em condições de dar consentimento | Interesses vitais, art. 6(1)(d){{#health}} e art. 9(2)(c){{/health}} |
 | Obrigações legais e pedidos oficiais | Obrigação legal, art. 6(1)(c) |
 
-Você pode se opor ao tratamento baseado em legítimo interesse. Não tomamos decisões sobre você que se baseiem apenas em tratamento automatizado e tenham efeitos jurídicos, nem traçamos seu perfil. A detecção de acidente e o recurso de inatividade enviam alertas automaticamente. Os dois vêm desativados, e é você quem ativa; para adolescentes e familiares de mais idade, um admin também pode ativar.
+Você pode se opor ao tratamento baseado em interesses legítimos. Não tomamos decisões sobre você que se baseiem apenas em tratamento automatizado e tenham efeitos jurídicos, nem traçamos seu perfil. A detecção de acidente e o recurso de inatividade enviam alertas automaticamente. Os dois vêm desativados, e é você quem ativa; para adolescentes e familiares de mais idade, um admin também pode ativar.
 
 ## Quem vê o quê na sua família {#family}
 
-- **Todos os membros:** seu nome, foto, papel{{#health}}, telefone e humor{{/health}}{{^health}} e telefone{{/health}}; a bateria, o modo de som e a conexão do seu celular; seus alertas de SOS; a conversa da família, o calendário, as listas e os lugares em comum.{{#billing}} Se sua assinatura terminar, eles veem que o Fambrella está desativado no seu celular; o app não diz o motivo.{{/billing}}
-- **Quem recebe sua localização:** onde você está; se você compartilha a localização exata, também suas chegadas e saídas e o histórico de localização desse período. Na página de cada lugar, você vê quem é avisado quando você chega lá ou sai de lá.
+- **Todos os membros:** seu nome, foto, função{{#health}}, telefone e humor{{/health}}{{^health}} e telefone{{/health}}; a bateria, o modo de som e a conexão do seu celular; seus alertas de SOS; a conversa da família, o calendário, as listas e os lugares em comum.{{#billing}} Se sua assinatura terminar, eles veem que o Fambrella está desativado no seu celular; o app não diz o motivo.{{/billing}}
+- **Quem recebe sua localização:** onde você está; se você compartilha a localização exata, também suas chegadas e saídas e o histórico de localização desse período. Na tela de cada lugar, você vê quem é avisado quando você chega lá ou sai de lá.
 - **Suas pessoas de confiança:** membros escolhidos para saber primeiro quando há um problema. Recebem antes dos outros os avisos de bateria fraca, {{#health}}dose não tomada, {{/health}}“Tudo bem?” sem resposta e inatividade.{{#health}} Também veem seus remédios.{{/health}} Se ninguém foi escolhido, quem ocupa esse lugar é o admin principal da família; no caso do próprio admin principal, é a primeira pessoa adulta que entrou na família.
 - **Admins:** também {{#health}}seus remédios, sua ficha médica, {{/health}}seus ajustes de segurança e o status da proteção do seu celular. Contatos de emergência, só os de adolescentes e familiares de mais idade. Se mudarem algum dado seu, você fica sabendo quem foi.
-- {{#health}}**Quem cuida:** também seus remédios e sua ficha médica. Contatos de emergência, só os de adolescentes e familiares de mais idade.{{/health}}{{^health}}**Ajudantes:** também os contatos de emergência de adolescentes e familiares de mais idade.{{/health}}
+- {{#health}}**Quem ajuda a cuidar:** também seus remédios e sua ficha médica. Contatos de emergência, só os de adolescentes e familiares de mais idade.{{/health}}{{^health}}**Ajudantes:** também os contatos de emergência de adolescentes e familiares de mais idade.{{/health}}
 - **Trajetos, temporizador de segurança e SOS silencioso:** só as pessoas que você escolheu. As exceções estão acima, na seção sobre localização. Em uma emergência, cada membro pode escolher quem da família será avisado.
 - **Conversas privadas:** só as duas pessoas da conversa.
 
@@ -125,7 +125,7 @@ Não vendemos seus dados. Usamos estes serviços só para fazer o Fambrella func
 | **Railway** (Railway Corporation, EUA) | Hospeda em Amsterdã nossos servidores, nosso banco de dados e os arquivos | Todos os dados listados acima |
 | **Resend** (Plus Five Five, Inc., EUA) | Envia da Irlanda os códigos para entrar e para apagar a conta, os convites e os e-mails de SOS; guarda os registros nos EUA | Seu endereço de e-mail, o conteúdo do e-mail, que no SOS inclui sua localização, e se ele foi entregue; guarda por 30 dias |
 {{#billing}}
-| **RevenueCat** (RevenueCat, Inc., EUA) | Confere sua compra e nos informa se a assinatura continua ativa; guarda os dados nos EUA | Seu código de licença; o registro da compra, ou seja, produto, preço, datas e o número que o Google Play deu a ela; modelo e idioma do seu celular, versão do Android e do app; seu endereço IP e o país que ele indica. Não recebe seu nome nem seu e-mail |
+| **RevenueCat** (RevenueCat, Inc., EUA) | Confere sua compra e nos informa se a assinatura continua ativa; guarda os dados nos EUA | Seu código de licença; o registro da compra, ou seja, produto, preço, datas e o número que o Google Play deu a ela; modelo e idioma do seu celular, versão do Android e do app; seu endereço IP e o país que ele indica. Não recebe seu nome, seu e-mail nem sua localização no mapa |
 {{/billing}}
 | **Google Play** (Google) | Distribui o app{{#billing}} e recebe o pagamento da assinatura{{/billing}} | {{#billing}}Os dados da sua compra e um código gerado a partir do código de licença, que não revela quem você é; o Google responde pelo tratamento que faz deles{{/billing}}{{^billing}}Nenhum dado enviado por nós; o Google responde pelo tratamento dos dados de download{{/billing}} |
 
@@ -133,7 +133,7 @@ As notificações chegam ao seu celular direto do nosso servidor, sem passar pel
 
 Quando um SOS começa, os membros da família que recebem o alerta também recebem um e-mail. Ele traz seu nome, a hora em que o SOS começou e onde você está e, exceto no SOS silencioso, também o recado que você escreveu e seu telefone. Sua localização aparece como um link que abre no Google Maps; se alguém tocar nele, o Google também fica sabendo onde você está. Os e-mails e SMS enviados ficam com quem os recebeu; não temos como apagá-los.
 
-O SMS só é usado em caso de SOS. A mensagem sai do seu celular, pela sua linha, e aparece nos registros da sua operadora. Se o SOS não chegar ao nosso servidor, se nenhum celular da família tocar ou se ninguém abrir o alerta em 3 minutos, {{#sms}}o SMS vai para os números da família e dos contatos de emergência salvos no app{{/sms}}{{^sms}}seu celular mostra uma mensagem pronta para os números da família e dos contatos de emergência salvos no app, e basta um toque para enviar{{/sms}}. A mensagem traz seu nome, a hora e o mesmo link com sua localização. Se o SOS alcançar só uma parte da família, o SMS vai só para os outros membros. {{#sms}}No SOS silencioso, o SMS vai só para quem deveria receber o SOS.{{/sms}}{{^sms}}No SOS silencioso, essa mensagem não aparece e nenhum SMS é enviado, porque nada pode aparecer na tela.{{/sms}}
+O SMS só é usado em caso de SOS. A mensagem sai do seu celular, pela sua linha, e aparece nos registros da sua operadora. Se o SOS não chegar ao nosso servidor, se nenhum celular da família tocar ou se ninguém abrir o alerta em 3 minutos, {{#sms}}o SMS vai para os números da família e dos contatos de emergência salvos no app{{/sms}}{{^sms}}seu celular mostra uma mensagem pronta para os números da família e dos contatos de emergência salvos no app, e basta um toque para enviar{{/sms}}. A mensagem traz seu nome, a hora e o mesmo link com sua localização. Se o SOS alcançar só uma parte da família, o SMS vai só para as outras pessoas. {{#sms}}No SOS silencioso, o SMS vai só para quem recebe esse SOS.{{/sms}}{{^sms}}No SOS silencioso, essa mensagem não aparece e nenhum SMS é enviado, porque nada pode aparecer na tela.{{/sms}}
 
 Se uma autoridade competente pedir dados de acordo com a lei, entregamos só o que somos obrigados a entregar.
 
@@ -141,22 +141,22 @@ Se uma autoridade competente pedir dados de acordo com a lei, entregamos só o q
 
 Guardamos seus dados na União Europeia, em servidores em Amsterdã. Já a Railway{{#billing}}, a Resend e a RevenueCat{{/billing}}{{^billing}} e a Resend{{/billing}} são empresas com sede nos Estados Unidos. A Resend envia os e-mails da Irlanda e guarda nos Estados Unidos o endereço de quem recebe, o conteúdo do e-mail e se ele foi entregue.{{#billing}} A RevenueCat também guarda lá os dados que recebe.{{/billing}} Por isso, seus dados são tratados fora da Turquia e, em parte, também fora da União Europeia.
 
-- As transferências a partir do Espaço Econômico Europeu se baseiam nas cláusulas contratuais padrão da Comissão Europeia; você pode nos pedir uma cópia. A Railway e a Resend também participam da Estrutura de Privacidade de Dados UE-EUA (Data Privacy Framework).
+- As transferências a partir do Espaço Econômico Europeu se baseiam nas cláusulas contratuais-tipo da Comissão Europeia; você pode nos pedir uma cópia. A Railway e a Resend também participam da Estrutura de Privacidade de Dados UE-EUA (Data Privacy Framework).
 - As transferências a partir da Turquia estão sujeitas ao art. 9º da KVKK.
 
 ## Quando os dados são apagados {#retention}
 
 Os dados cujo prazo terminou são apagados automaticamente todos os dias.
 
-Quando você apaga a conta, seus dados são apagados do sistema em uso na hora ou, se você tiver um SOS em andamento, assim que ele terminar; os arquivos de foto e de voz, em no máximo um dia. Só fica o seguinte:
+Quando você apaga a conta, seus dados são apagados imediatamente do sistema em uso ou, se você tiver um SOS em andamento, assim que ele terminar. Os arquivos de foto e de voz são apagados em no máximo um dia. Só fica guardado o seguinte:
 
 - **Backups:** ficam guardados por até um mês a mais e depois são apagados automaticamente. Nesse período, servem só para recuperar o sistema depois de uma falha.
 - **Registros técnicos e e-mails já enviados:** no máximo 30 dias.
 - **Itens em comum:** os lugares, os compromissos do calendário e os itens de lista que você adicionou para a família continuam com ela, sem o seu nome.
-- **Atividade da família:** o registro de que você saiu da família, com seu nome e seu papel, fica por no máximo 90 dias.
+- **Atividade da família:** o registro de que você saiu da família, com seu nome e sua função, fica por no máximo 90 dias.
 - **Denúncias que recebemos:** se alguém denunciou uma mensagem sua, uma foto sua ou você, apagamos a denúncia 90 dias depois do fim da análise ou, no máximo, um ano depois de recebê-la.
 {{#billing}}
-- **Registro da assinatura:** seu código de licença e as datas da assinatura ficam por 12 meses depois do fim dos dias grátis ou da assinatura. Se você criar uma conta de novo com o mesmo e-mail, é assim que reconhecemos sua assinatura; os dias grátis não começam outra vez.
+- **Registro da assinatura:** seu código de licença e as datas da assinatura ficam por 12 meses depois do fim dos dias grátis ou da assinatura. Se, nesse período, você criar uma conta de novo com o mesmo e-mail, é assim que reconhecemos sua assinatura, e os dias grátis não começam outra vez.
 {{/billing}}
 - **Registros exigidos por lei:** se a lei nos obrigar a guardar um registro, guardamos só esse registro e só pelo tempo exigido.
 
@@ -171,11 +171,11 @@ Tratamos os dados de adolescentes só para as finalidades descritas neste texto.
 ## Segurança {#security}
 
 - Tudo o que passa entre seu celular e nosso servidor é criptografado. O banco de dados e os backups também ficam guardados com criptografia.
-- Não existe senha. Os códigos de acesso e as chaves de sessão ficam no servidor em um formato que não pode ser lido. Se alguém entrar na sua conta em um aparelho novo, seus outros aparelhos recebem um aviso na hora.
+- Não existe senha. Os códigos e as chaves de acesso ficam no servidor em um formato que não pode ser lido. Se alguém entrar na sua conta em um aparelho novo, seus outros aparelhos recebem um aviso na hora.
 - O banco de dados não pode ser acessado pela internet.
-- Não gravamos localização, mensagens{{#health}}, dados de saúde{{/health}} nem endereços de e-mail nos registros técnicos.
+- Não gravamos sua localização, suas mensagens{{#health}}, seus dados de saúde{{/health}} nem seu e-mail nos registros técnicos.
 
-Nenhum sistema é perfeito. Se uma violação de segurança atingir seus dados, avisamos você e a autoridade competente dentro do prazo que a lei determina.
+Nenhum sistema é perfeito. Se houver uma violação de dados pessoais que afete você, vamos informar você e a autoridade competente dentro do prazo que a lei determina.
 
 ## Seus direitos {#rights}
 
@@ -191,7 +191,7 @@ Pelo art. 11 da KVKK, você tem o direito de:
 - contestar um resultado contrário a você que venha apenas de uma análise feita por sistemas automáticos,
 - pedir reparação se um tratamento ilegal causar prejuízo a você.
 
-O GDPR também dá a você o direito de acessar seus dados, de pedir a limitação do tratamento, de receber seus dados em um formato portável (portabilidade), de se opor ao tratamento baseado em legítimo interesse e de retirar o consentimento.
+O GDPR também dá a você o direito de acessar seus dados, de pedir a limitação do tratamento, de receber seus dados em um formato portável (portabilidade), de se opor ao tratamento baseado em interesses legítimos e de retirar o consentimento.
 
 Para exercer esses direitos, escreva para {{email}} usando o e-mail da sua conta ou envie uma carta para o endereço indicado acima. Respondemos de graça, em no máximo 30 dias.
 
@@ -206,7 +206,7 @@ As duas opções ficam no app, em **Menu > Ajustes > Privacidade e meus dados**:
 
 ## Site e cookie {#website}
 
-Este site não coleta estatísticas da sua visita, não mostra anúncios e não carrega nada de outros sites. Se você escolher um idioma na lista, um único cookie, chamado “lang”, guarda essa escolha por um ano e depois é apagado. Quem abre um link de convite vê o nome da família, o de quem fez o convite e o da pessoa convidada, além do papel dela na família. A página do convite busca esses dados no nosso servidor e não os guarda. A página “Apagar conta” envia ao nosso servidor o e-mail e o código que você digita, só para apagar a conta, e não os guarda.
+Este site não coleta estatísticas da sua visita, não mostra anúncios e não carrega nada de outros sites. Se você escolher um idioma na lista, um único cookie, chamado “lang”, guarda essa escolha por um ano e depois é apagado. Quem abre um link de convite vê o nome da família, o de quem fez o convite e o da pessoa convidada, além da função dela na família. A página do convite busca esses dados no nosso servidor e não os guarda. A página “Apagar conta” envia ao nosso servidor o e-mail e o código que você digita, só para apagar a conta, e não os guarda.
 
 ## Mudanças nesta política {#changes}
 
@@ -226,28 +226,28 @@ Esta seção foi preparada de acordo com o art. 10 da lei turca nº 6698 de pr
 
 | Dados pessoais | Finalidade | Base legal |
 |---|---|---|
-| Nome, e-mail, telefone, foto, idioma, fuso horário, identificador de usuário, família, papel, parentesco, {{#health}}datas de aceite e de consentimento{{/health}}{{^health}}data de aceite dos termos{{/health}} | Criar a conta, enviar o código de acesso, formar a família, apresentar os membros uns aos outros, documentar o aceite{{#health}} e o consentimento{{/health}} | Celebração e execução de um contrato, art. 5/2-c; proteção de um direito, art. 5/2-e |
+| Nome, e-mail, telefone, foto, idioma, fuso horário, identificador de usuário, família, função, parentesco, {{#health}}datas de aceite e de consentimento{{/health}}{{^health}}data de aceite dos termos{{/health}} | Criar a conta, enviar o código de acesso, formar a família, apresentar os membros uns aos outros, documentar o aceite{{#health}} e o consentimento{{/health}} | Celebração e execução de um contrato, art. 5/2-c; proteção de um direito, art. 5/2-e |
 | Localização, forma de deslocamento, lugares salvos, estado do celular; registros de SOS, sirene, “Tudo bem?”, temporizador de segurança e trajetos | Compartilhamento de localização, avisos de chegada e saída, trajetos, histórico de localização, SOS, sirene e outros alertas | Execução de um contrato, art. 5/2-c |
 | Mensagens, mensagens de voz, itens do calendário e das listas | Comunicação dentro da família, calendário e listas em comum, lembretes | Execução de um contrato, art. 5/2-c |
 {{#health}}
 | Remédios, doses, tipo sanguíneo, alergias, problemas de saúde, data de nascimento, observações de saúde, humor | Lembrar a hora dos remédios, mostrar a ficha médica, compartilhar o humor com a família | Consentimento explícito, art. 6/3-a |
 {{/health}}
 | Localização{{#health}} e ficha médica{{/health}} de quem não está em condições de dar consentimento | Proteger a vida e a integridade física dessa pessoa | Impossibilidade de fato de dar consentimento, art. 5/2-b{{#health}} e art. 6/3-c{{/health}} |
-| Nome, telefone, e-mail e parentesco de contatos de emergência e de pessoas convidadas | Falar com essas pessoas em uma emergência, entregar o convite | Legítimo interesse, art. 5/2-f |
+| Nome, telefone, e-mail e parentesco de contatos de emergência e de pessoas convidadas | Falar com essas pessoas em uma emergência, entregar o convite | Interesses legítimos, art. 5/2-f |
 {{#billing}}
-| Código de licença, início dos dias grátis, datas e situação da assinatura, loja | Reconhecer a assinatura; fazer com que os dias grátis sejam usados uma só vez | Execução de um contrato, art. 5/2-c; legítimo interesse, art. 5/2-f |
+| Código de licença, início dos dias grátis, datas e situação da assinatura, loja; na compra: registro da compra, endereço IP e país | Conferir a compra e reconhecer a assinatura; fazer com que os dias grátis sejam usados uma só vez | Execução de um contrato, art. 5/2-c; interesses legítimos, art. 5/2-f |
 {{/billing}}
-| Endereço IP e registros técnicos; mensagens, fotos ou pessoas denunciadas, com o motivo e a observação | Manter a segurança, encontrar falhas, investigar e impedir abusos | Legítimo interesse, art. 5/2-f |
+| Endereço IP e registros técnicos; mensagens, fotos ou pessoas denunciadas, com o motivo e a observação | Manter a segurança, encontrar falhas, investigar e impedir abusos | Interesses legítimos, art. 5/2-f |
 
 ### 3. Quem recebe os dados pessoais e para quê
 
 - **Railway Corporation (EUA):** todos os dados acima, para hospedar em Amsterdã os servidores, o banco de dados e os arquivos.
 - **Plus Five Five, Inc. (Resend, EUA):** o endereço de e-mail, o conteúdo do e-mail e se ele foi entregue, para o envio; o e-mail de SOS inclui também o nome, o telefone e a localização.
 {{#billing}}
-- **RevenueCat, Inc. (EUA):** o código de licença, o registro da compra, o modelo e o idioma do celular, a versão do Android e do app, o endereço IP e o país, para conferir a compra e informar a situação da assinatura. O nome e o e-mail não são transferidos.
+- **RevenueCat, Inc. (EUA):** o código de licença, o registro da compra, o modelo e o idioma do celular, a versão do Android e do app, o endereço IP e o país, para conferir a compra e informar a situação da assinatura. O nome, o e-mail e a localização no mapa não são transferidos.
 - **Google (Google Play):** um código gerado a partir do código de licença, que não revela quem você é, para saber a qual conta a compra pertence.
 {{/billing}}
-- **Membros da sua família:** para o compartilhamento e os alertas dentro da família, conforme o papel de cada um no app e os ajustes de compartilhamento que você escolheu.
+- **Membros da sua família:** para o compartilhamento e os alertas dentro da família, conforme a função de cada um no app e os ajustes de compartilhamento que você escolheu.
 - **Seus contatos de emergência:** por SMS, seu nome, a hora e sua localização, para que possam ajudar você em uma emergência.
 - **Autoridades públicas competentes:** só quando há obrigação legal, e só o que ela exige.
 

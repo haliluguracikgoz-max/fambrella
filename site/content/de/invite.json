@@ -11,7 +11,7 @@
   "family": "Familie",
   "role": "Deine Rolle",
   "roles": {
-    "owner": "Familienleitung",
+    "owner": "Hauptadmin",
     "admin": "Admin",
     "adult": "Erwachsen",
     "elder": "Älteres Familienmitglied",

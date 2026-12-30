@@ -72,7 +72,7 @@ Primero mira en la carpeta de spam y comprueba que escribiste bien tu dirección
 
 ### ¿Cómo paso Fambrella a un teléfono nuevo? {#new-phone}
 
-Instala Fambrella en el teléfono nuevo e inicia sesión con el mismo correo. Ahí estarán tu familia y tus datos, y desde ese momento tu ubicación vendrá del teléfono nuevo. Abre una vez **Estado de la protección** y da los permisos que falten.
+Instala Fambrella en el teléfono nuevo e inicia sesión con el mismo correo. Ahí estarán tu familia{{#billing}}, tus datos y tu suscripción{{/billing}}{{^billing}} y tus datos{{/billing}}, y desde ese momento tu ubicación vendrá del teléfono nuevo. Abre una vez **Estado de la protección** y da los permisos que falten.
 
 Si ya no tienes el teléfono anterior, abre **Dispositivos** en **Ajustes** y cierra ahí su sesión.
 
@@ -85,15 +85,15 @@ Para quitar a alguien, toca su nombre en la lista, después los tres puntos y **
 {{#billing}}
 ### ¿Cuánto cuesta Fambrella? {#price}
 
-Durante los primeros 7 días, todo es gratis. No hace falta tarjeta. Te avisamos antes de que terminen y no se cobra nada automáticamente. Después necesitas una suscripción anual: 4,99 dólares estadounidenses al año por cuenta. Se renueva cada año hasta que la canceles. Antes de pagar, Google Play te muestra el precio exacto en tu moneda.
+Durante los primeros 7 días, todo es gratis. No hace falta tarjeta. Te avisamos antes de que terminen y no se cobra nada automáticamente. Después necesitas una suscripción anual: 4,99 dólares estadounidenses al año por cuenta. Se renueva cada año hasta que la canceles. El precio que cuenta es el que Google Play te muestra en tu moneda antes de pagar.
 
 La suscripción va unida a tu correo y vale en todos los teléfonos donde inicies sesión con él. Cada cuenta de la familia necesita su propia suscripción. Puedes cancelarla en cualquier momento [en Google Play](https://play.google.com/store/account/subscriptions) y usar Fambrella hasta que termine el tiempo que pagaste.
 
 ### ¿Qué pasa cuando termina mi suscripción? {#subscription-end}
 
-Fambrella se desactiva para ti: no se envía tu ubicación y no te llegan recordatorios ni preguntas como «¿Cómo estás?». Tu familia ve que Fambrella está desactivada en tu teléfono. {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS y las sirenas de tu familia.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena. Si estás en peligro, llama al número de emergencias de tu país.{{/alarms}}
+Fambrella se desactiva para ti: se detienen tu ubicación, las preguntas «¿Cómo estás?», los mensajes y los recordatorios. Tu familia ve que Fambrella está desactivado en tu teléfono. {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS y las sirenas de tu familia.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena. Si estás en peligro, llama al número de emergencias de tu país.{{/alarms}}
 
-Tu cuenta y tu familia no se eliminan. Cuando te suscribes de nuevo, Fambrella se activa otra vez.
+Tu cuenta y tu familia no se eliminan. Cuando te suscribes de nuevo, Fambrella se activa otra vez. Si sigue desactivado aunque tengas una suscripción, comprueba que iniciaste sesión con el mismo correo y después toca **Restaurar**.
 
 {{/billing}}
 ### ¿Cómo elimino mi cuenta? {#delete}

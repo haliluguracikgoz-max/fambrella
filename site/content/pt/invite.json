@@ -9,14 +9,14 @@
   "titleUnknown": "Você recebeu um convite para uma família.",
   "text": "Seu lugar debaixo do guarda-chuva está guardado. Ao entrar, você decide com quem compartilhar sua localização.",
   "family": "Família",
-  "role": "Seu papel",
+  "role": "Sua função",
   "roles": {
     "owner": "Admin principal",
     "admin": "Admin",
     "adult": "Pessoa adulta",
     "elder": "Familiar de mais idade",
     "child": "13–17 anos",
-    "caregiver": "{{#health}}Quem cuida{{/health}}{{^health}}Ajudante{{/health}}"
+    "caregiver": "{{#health}}Ajuda a cuidar{{/health}}{{^health}}Ajudante{{/health}}"
   },
   "unknown": "No momento, não conseguimos mostrar os detalhes do convite. Se o código ainda estiver no prazo, ele funciona no app mesmo assim.",
   "open": "Abrir no app",

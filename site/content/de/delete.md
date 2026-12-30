@@ -26,11 +26,11 @@ Dafür muss die App nicht installiert sein. Gib die E-Mail-Adresse deines Kontos
 
 Wenn du deine Daten behalten möchtest, tippe unter **Daten und Datenschutz** zuerst auf **Meine Daten herunterladen**.
 
-Wenn du eine Familie leitest und noch andere dazugehören, fragt die App zuerst, wie es mit der Familie weitergehen soll. Du kannst die Leitung an ein erwachsenes Mitglied übergeben oder die Familie löschen.
+Hast du die Familie gegründet und gehören noch andere dazu, fragt die App zuerst, wie es mit der Familie weitergehen soll. Du kannst die Rolle „Hauptadmin“ an ein erwachsenes Mitglied weitergeben oder die Familie löschen.
 
 ## Per E-Mail {#email}
 
-Geht beides nicht, schreib von der E-Mail-Adresse deines Kontos „Bitte löscht mein Konto“ an {{email}}. Über dieselbe Adresse prüfen wir, ob die Nachricht von dir ist. Wir löschen dein Konto innerhalb von höchstens 30 Tagen und sagen dir Bescheid. Wenn du eine Familie leitest, schreib auch dazu, wer die Leitung übernehmen soll oder ob wir die Familie löschen sollen.
+Geht beides nicht, schreib von der E-Mail-Adresse deines Kontos „Bitte löscht mein Konto“ an {{email}}. Über dieselbe Adresse prüfen wir, ob die Nachricht von dir ist. Wir löschen dein Konto innerhalb von höchstens 30 Tagen und sagen dir Bescheid. Hast du eine Familie gegründet, schreib auch dazu, wer die Rolle „Hauptadmin“ übernehmen soll oder ob wir die Familie löschen sollen.
 
 ## Was gelöscht wird {#deleted}
 

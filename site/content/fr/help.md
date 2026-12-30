@@ -72,7 +72,7 @@ Regardez d’abord dans vos spams et vérifiez que vous avez bien tapé votre ad
 
 ### Comment passer à un nouveau téléphone ? {#new-phone}
 
-Installez Fambrella sur le nouveau téléphone et connectez-vous avec la même adresse e-mail. Vous y retrouvez votre famille et vos données, et votre position vient désormais de ce téléphone. Ouvrez une fois **État de la protection** et donnez les autorisations qui manquent.
+Installez Fambrella sur le nouveau téléphone et connectez-vous avec la même adresse e-mail. Vous y retrouvez votre famille{{#billing}}, vos données et votre abonnement{{/billing}}{{^billing}} et vos données{{/billing}}, et votre position vient désormais de ce téléphone. Ouvrez une fois **État de la protection** et donnez les autorisations qui manquent.
 
 Si vous n’avez plus l’ancien téléphone, ouvrez **Appareils** dans **Paramètres** et déconnectez-le.
 
@@ -85,15 +85,15 @@ Pour retirer quelqu’un, touchez son nom dans la liste, puis les trois points e
 {{#billing}}
 ### Combien coûte Fambrella ? {#price}
 
-Pendant les 7 premiers jours, tout est gratuit, sans carte bancaire. Nous vous prévenons avant la fin de ces 7 jours, et rien n’est débité automatiquement. Ensuite, il vous faut un abonnement annuel : 4,99 dollars américains par an et par compte. Il se renouvelle chaque année, tant que vous ne le résiliez pas. Avant le paiement, Google Play affiche le prix exact dans votre monnaie.
+Pendant les 7 premiers jours, tout est gratuit, sans carte bancaire. Nous vous prévenons avant la fin de ces 7 jours, et rien n’est débité automatiquement. Ensuite, il vous faut un abonnement annuel : 4,99 dollars américains par an et par compte. Il se renouvelle chaque année, tant que vous ne le résiliez pas. Le prix qui compte est celui que Google Play affiche dans votre monnaie avant le paiement.
 
 L’abonnement est lié à votre adresse e-mail. Il est valable sur tous les téléphones où vous vous connectez avec elle. Dans la famille, chaque compte a son propre abonnement. Vous pouvez résilier à tout moment [sur Google Play](https://play.google.com/store/account/subscriptions) et utiliser Fambrella jusqu’à la fin de la période payée.
 
 ### Que se passe-t-il à la fin de mon abonnement ? {#subscription-end}
 
-Fambrella se désactive pour vous : votre position n’est plus envoyée, les questions « Ça va ? » et les rappels n’arrivent plus. Votre famille voit que Fambrella est désactivé sur votre téléphone. {{#alarms}}Vous pouvez toujours lancer un SOS, et vous recevez toujours les SOS et les sirènes de votre famille.{{/alarms}}{{^alarms}}Le SOS et la sirène ne fonctionnent pas non plus. Si vous êtes en danger, appelez le 112 ou le numéro d’urgence local.{{/alarms}}
+Fambrella se désactive pour vous : le partage de votre position, les questions « Ça va ? », les messages et les rappels s’arrêtent. Votre famille voit que Fambrella est désactivé sur votre téléphone. {{#alarms}}Vous pouvez toujours lancer un SOS, et vous recevez toujours les SOS et les sirènes de votre famille.{{/alarms}}{{^alarms}}Le SOS et la sirène ne fonctionnent pas non plus. Si vous êtes en danger, appelez le 112 ou le numéro d’urgence local.{{/alarms}}
 
-Votre compte et votre famille ne sont pas supprimés. Dès que vous reprenez un abonnement, Fambrella se réactive.
+Votre compte et votre famille ne sont pas supprimés. Dès que vous reprenez un abonnement, Fambrella se réactive. S’il reste désactivé malgré votre abonnement, vérifiez que vous utilisez bien l’adresse e-mail de cet abonnement, puis touchez **Restaurer**.
 
 {{/billing}}
 ### Comment supprimer mon compte ? {#delete}

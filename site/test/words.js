@@ -10,7 +10,7 @@ export const GONE = {
     fr: word('médicament|médic|médec|pilule|doses?(?!\\p{L})|prises?(?!\\p{L})|aides? à domicile|santé|sangu|allerg|maladie|humeur|pharmac'),
     de: word('medikament|medizin|tablette|dosis|dosen|gesundheit|blutgrupp|allerg|krankheit|erkrankung|stimmung|arzt|ärzt|apothek|betreuungsperson|notfallpass|einnahme'),
     es: word('medicament|medicin|médic|pastilla|tomas?(?!\\p{L})|dosis|salud(?!\\p{L})|saludable|sangu|alergi|enfermedad|estados? de ánimo|farmac|cuidador'),
-    pt: word('medicament|remédio|médic|comprimido|doses?(?!\\p{L})|saúde|sangu|alergi|doença|humor|farmac|cuidador|quem cuida'),
+    pt: word('medicament|remédio|médic|comprimido|doses?(?!\\p{L})|saúde|sangu|alergi|doença|humor|farmac|cuidador|quem cuida|ajuda a cuidar'),
     ar: word('(?:[ولبفك]|ال|لل|وال|بال)*(?:دواء|دوائ|أدوي|رعاية|جرع|صحي(?:ة|ّة)?(?!\\p{L})|صحة|صحّة|صحت|فصيلة|حساسي[ةا]|أمراض|مرض|مزاج|طبي(?:ة|ّة)?(?!\\p{L})|طبيب|صيدل)'),
   },
   billing: {

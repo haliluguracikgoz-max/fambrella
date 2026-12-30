@@ -125,7 +125,7 @@ Nous ne vendons pas vos données. Nous faisons appel à ces services uniquement 
 | **Railway** (Railway Corporation, États-Unis) | Héberge nos serveurs, notre base de données et les fichiers à Amsterdam | Toutes les données citées plus haut |
 | **Resend** (Plus Five Five, Inc., États-Unis) | Envoie depuis l’Irlande les codes de connexion et de suppression, les invitations et les e-mails de SOS ; garde aux États-Unis la trace de ces envois | Votre adresse e-mail, le contenu de l’e-mail (pour un SOS, aussi votre position) et le résultat de l’envoi (arrivé ou non) ; conservés 30 jours |
 {{#billing}}
-| **RevenueCat** (RevenueCat, Inc., États-Unis) | Vérifie votre achat et nous indique si votre abonnement est toujours en cours ; conserve les données aux États-Unis | Votre code de licence ; les données de votre achat (produit, prix, dates et numéro attribué par Google Play) ; le modèle et la langue de votre téléphone, les versions d’Android et de l’application ; votre adresse IP et le pays qu’elle indique. RevenueCat ne reçoit ni votre nom ni votre adresse e-mail |
+| **RevenueCat** (RevenueCat, Inc., États-Unis) | Vérifie votre achat et nous indique si votre abonnement est toujours en cours ; conserve les données aux États-Unis | Votre code de licence ; les données de votre achat (produit, prix, dates et numéro attribué par Google Play) ; le modèle et la langue de votre téléphone, les versions d’Android et de l’application ; votre adresse IP et le pays qu’elle indique. RevenueCat ne reçoit ni votre nom, ni votre adresse e-mail, ni votre position sur la carte |
 {{/billing}}
 | **Google Play** (Google) | Distribue l’application{{#billing}} et encaisse l’abonnement{{/billing}} | {{#billing}}Les données de votre achat et un code, créé à partir de votre code de licence, qui n’indique pas qui vous êtes ; Google les traite sous sa propre responsabilité{{/billing}}{{^billing}}Rien de notre part ; Google traite les données de téléchargement sous sa propre responsabilité{{/billing}} |
 
@@ -235,7 +235,7 @@ Cette partie a été rédigée selon l’article 10 de la loi turque n° 6698 
 | Position{{#health}} et fiche médicale{{/health}} d’une personne qui n’est pas en état de donner son consentement | Protéger sa vie et son intégrité physique | Impossibilité de fait de consentir, art. 5/2-b{{#health}} et 6/3-c{{/health}} |
 | Nom, numéro de téléphone et adresse e-mail des contacts d’urgence et des personnes invitées, et leur lien avec vous | Les joindre en cas d’urgence, transmettre l’invitation | Intérêt légitime, art. 5/2-f |
 {{#billing}}
-| Code de licence, début des jours gratuits, dates et état de l’abonnement, boutique | Reconnaître l’abonnement ; veiller à ce que les jours gratuits ne servent qu’une fois | Exécution du contrat, art. 5/2-c ; intérêt légitime, art. 5/2-f |
+| Code de licence, début des jours gratuits, dates et état de l’abonnement, boutique ; lors de l’achat : données de l’achat, adresse IP et pays | Vérifier l’achat et reconnaître l’abonnement ; veiller à ce que les jours gratuits ne servent qu’une fois | Exécution du contrat, art. 5/2-c ; intérêt légitime, art. 5/2-f |
 {{/billing}}
 | Adresse IP et journaux techniques ; messages, photos et personnes que l’on nous signale, avec la raison et le commentaire | Assurer la sécurité, trouver les erreurs, examiner et empêcher les abus | Intérêt légitime, art. 5/2-f |
 
@@ -244,7 +244,7 @@ Cette partie a été rédigée selon l’article 10 de la loi turque n° 6698 
 - **Railway Corporation (États-Unis) :** toutes les données ci-dessus, pour héberger nos serveurs, notre base de données et les fichiers à Amsterdam.
 - **Plus Five Five, Inc. (Resend, États-Unis) :** l’adresse e-mail, le contenu de l’e-mail et le résultat de l’envoi (arrivé ou non), pour envoyer les e-mails ; un e-mail de SOS contient aussi le nom, le numéro de téléphone et la position.
 {{#billing}}
-- **RevenueCat, Inc. (États-Unis) :** le code de licence, les données de l’achat, le modèle et la langue du téléphone, les versions d’Android et de l’application, l’adresse IP et le pays, pour vérifier l’achat et nous indiquer l’état de l’abonnement. Le nom et l’adresse e-mail ne sont pas transmis.
+- **RevenueCat, Inc. (États-Unis) :** le code de licence, les données de l’achat, le modèle et la langue du téléphone, les versions d’Android et de l’application, l’adresse IP et le pays, pour vérifier l’achat et nous indiquer l’état de l’abonnement. Le nom, l’adresse e-mail et la position sur la carte ne sont pas transmis.
 - **Google (Google Play) :** un code créé à partir de votre code de licence, qui n’indique pas qui vous êtes, pour savoir à quel compte l’achat appartient.
 {{/billing}}
 - **Les membres de votre famille :** pour le partage et les alertes dans la famille, selon leur rôle dans l’application et vos réglages de partage.

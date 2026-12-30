@@ -234,7 +234,7 @@ Bu bölüm, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (Kanun) 10
 | Rızasını açıklayamayacak durumdaki kişinin konumu{{#health}} ve sağlık kartı{{/health}} | Hayatını ve beden bütünlüğünü korumak | Fiilî imkânsızlık, m. 5/2-b{{#health}} ve 6/3-c{{/health}} |
 | Acil durum kişilerinin ve davet edilenlerin adı, telefon numarası, e-posta adresi ve yakınlık derecesi | Acil durumda ulaşmak, daveti iletmek | Meşru menfaat, m. 5/2-f |
 {{#billing}}
-| Lisans kodu, ücretsiz sürenin başlangıcı, abonelik tarihleri ve durumu, mağaza | Aboneliği tanımak; ücretsiz sürenin bir kez kullanılmasını sağlamak | Sözleşmenin ifası, m. 5/2-c; meşru menfaat, m. 5/2-f |
+| Lisans kodu, ücretsiz sürenin başlangıcı, abonelik tarihleri ve durumu, mağaza; satın alırken satın alma kaydı, IP adresi ve ülke | Satın almayı doğrulamak, aboneliği tanımak; ücretsiz sürenin bir kez kullanılmasını sağlamak | Sözleşmenin ifası, m. 5/2-c; meşru menfaat, m. 5/2-f |
 {{/billing}}
 | IP adresi ve teknik kayıtlar; bize bildirilen mesaj, fotoğraf ya da kişi, bildirimin nedeni ve notu | Güvenliği sağlamak, hataları bulmak, kötüye kullanımı incelemek ve önlemek | Meşru menfaat, m. 5/2-f |
 

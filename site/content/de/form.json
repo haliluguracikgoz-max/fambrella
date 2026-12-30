@@ -11,8 +11,8 @@
     "again": "Neuen Code senden"
   },
   "families": {
-    "title": "Auch die Familie, die du leitest, wird gelöscht.",
-    "text": "Wenn du dein Konto löschst, wird jede Familie, die unten steht, für alle Mitglieder gelöscht, mit allem, was darin geteilt wurde. Soll eine Familie bestehen bleiben, übergib ihre Leitung vorher in der App an ein erwachsenes Mitglied.",
+    "title": "Als Hauptadmin löschst du auch die Familie.",
+    "text": "Wenn du dein Konto löschst, wird jede Familie, die unten steht, für alle Mitglieder gelöscht, mit allem, was darin geteilt wurde. Soll eine Familie bestehen bleiben, gib die Rolle „Hauptadmin“ vorher in der App an ein erwachsenes Mitglied weiter.",
     "delete": "Konto und Familie löschen"
   },
   "done": {

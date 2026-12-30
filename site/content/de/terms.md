@@ -26,40 +26,40 @@ Diese Bedingungen gelten zwischen dir und dem Anbieter {{controller}} ({{address
 
 ## Wer Fambrella nutzen kann {#who}
 
-Fambrella ist für Menschen ab 13 Jahren. Ab 18 kannst du selbst ein Konto anlegen und in der App eine Familie gründen. Von 13 bis 17 kannst du keine Familie gründen, sondern einer Familie nur auf Einladung beitreten. In diesem Alter darfst du Fambrella nur nutzen, wenn deine Eltern oder andere Sorgeberechtigte es erlauben und diesen Bedingungen für dich zustimmen.
+Fambrella ist für Menschen ab 13 Jahren. Ab 18 kannst du selbst ein Konto anlegen und in der App eine Familie gründen. Von 13 bis 17 kannst du keine Familie gründen, aber auf Einladung einer beitreten. In diesem Alter darfst du Fambrella nur nutzen, wenn deine Eltern oder andere Sorgeberechtigte es erlauben und diesen Bedingungen für dich zustimmen.
 
 Melde dich mit deiner eigenen E-Mail-Adresse an und schütze dein Postfach. Dorthin kommt der Anmeldecode. Wer in dein Postfach gelangt, gelangt auch in dein Konto.
 
 ## Familie und Rollen {#family}
 
-- Familienleitung und Admins laden Mitglieder ein, entfernen sie und ändern Rollen. {{#health}}Medikamente und Notfallpass können sie bei allen Mitgliedern bearbeiten, Sicherheitseinstellungen, Telefonnummer, Vertrauenspersonen und Notfallkontakte nur bei Kindern und älteren Familienmitgliedern.{{/health}}{{^health}}Sicherheitseinstellungen, Telefonnummer, Vertrauenspersonen und Notfallkontakte können sie nur bei Kindern und älteren Familienmitgliedern bearbeiten.{{/health}} Bei diesen können sie auch ein SOS beenden, nur kein stilles. Gib diese Rollen nur Menschen, denen du vertraust. Hast du die Rolle „13–17 Jahre“ oder „Älteres Familienmitglied“, dürfen andere mehr für dich bestimmen. Deshalb bekommst du eine solche Rolle nur, wenn du sie selbst annimmst. Die Rolle „Älteres Familienmitglied“ kannst du jederzeit allein wieder abgeben; die Rolle „13–17 Jahre“ können nur Admins in „Erwachsen“ ändern.
+- Hauptadmin (wer die Familie gegründet hat) und Admins können Mitglieder einladen, entfernen und ihre Rollen ändern. {{#health}}Medikamente und Notfallpass können sie bei allen Mitgliedern bearbeiten, Sicherheitseinstellungen, Telefonnummer, Vertrauenspersonen und Notfallkontakte nur bei Kindern und älteren Familienmitgliedern.{{/health}}{{^health}}Sicherheitseinstellungen, Telefonnummer, Vertrauenspersonen und Notfallkontakte können sie nur bei Kindern und älteren Familienmitgliedern bearbeiten.{{/health}} Auch das SOS dieser Mitglieder können sie beenden, ein stilles SOS aber nicht. Mach nur Menschen zu Admins, denen du vertraust. Hast du die Rolle „13–17 Jahre“ oder „Älteres Familienmitglied“, dürfen andere mehr für dich bestimmen. Deshalb bekommst du eine solche Rolle nur, wenn du sie selbst annimmst. Die Rolle „Älteres Familienmitglied“ kannst du jederzeit allein wieder abgeben; die Rolle „13–17 Jahre“ können nur Admins in „Erwachsen“ ändern.
 - Wenn du etwas für andere einträgst, sorge dafür, dass sie es wissen und einverstanden sind.
-- Du kannst dich jederzeit aus einer Familie abmelden. Wer die Familie leitet, gibt die Leitung vorher an ein anderes erwachsenes Mitglied ab oder löscht die Familie.
+- Du kannst dich jederzeit aus einer Familie abmelden. Bist du Hauptadmin, gib diese Rolle vorher an ein anderes erwachsenes Mitglied weiter oder lösche die Familie.
 
 ## Standort und Einverständnis {#consent}
 
 Fambrella ist für Menschen gedacht, die sich kennen und einander vertrauen. Alle, deren Standort zu sehen ist, müssen das wissen und damit einverstanden sein. Deshalb:
 
-- Installiere Fambrella nur dann auf dem Handy einer anderen Person und melde sie nur dann an, wenn sie es weiß.
+- Installiere Fambrella nie auf dem Handy einer anderen Person und melde niemanden an, ohne dass die Person es weiß.
 - Versuch nicht, die App oder die Benachrichtigung zu verstecken, die zeigt, dass der Standort geteilt wird.
-- Nutze Fambrella nicht, um nachzusehen, wo jemand ist, ohne dass die Person es weiß: nicht in der Ehe oder Beziehung, nicht nach einer Trennung, nicht bei der Arbeit und auch nicht bei anderen Erwachsenen. Alle teilen ihren Standort freiwillig und können jederzeit damit aufhören.
+- Nutze Fambrella nicht, um nachzusehen, wo jemand ist, ohne dass die Person es weiß. Das gilt in der Ehe oder Beziehung, nach einer Trennung, für Angestellte und für alle anderen Erwachsenen. Alle teilen ihren Standort freiwillig und können jederzeit damit aufhören.
 - Füge ein Kind nur hinzu, wenn du sorgeberechtigt bist. Erkläre dem Kind in Worten, die es versteht, dass sein Standort zu sehen ist.
 
 > Wer nachsieht, wo jemand ist, ohne dass die Person es weiß, kann sich strafbar machen. Wenn wir erfahren, dass Fambrella so genutzt wird, schließen wir das Konto. Glaubst du, dass jemand ohne dein Einverständnis sieht, wo du bist, schreib an {{email}}. Wenn du in Gefahr bist, ruf die 112 oder deine örtliche Notrufnummer an.
 
 ## Notfälle {#emergency}
 
-> Fambrella ist kein Notrufdienst. Die App verständigt weder die 112 noch Polizei oder Rettungsdienst, sondern nur deine Familie und deine Notfallkontakte. Wenn ein Leben in Gefahr ist, ruf zuerst die 112 an. Bist du in einem Land mit einer anderen Notrufnummer, ruf diese an.
+> Fambrella ist kein Notrufdienst. Die App verständigt weder die 112 noch Polizei oder Rettungsdienst. Bescheid bekommen nur deine Familie und deine Notfallkontakte. Wenn ein Leben in Gefahr ist, ruf zuerst die 112 an. Bist du in einem Land mit einer anderen Notrufnummer, ruf diese an.
 
 Ob eine Meldung ankommt, hängt von vielem ab: vom Internet, vom Mobilfunknetz, vom Satellitensignal, vom Akku, von den Einstellungen des Handys, von den erteilten Berechtigungen und von unseren Servern. Hakt es an einer Stelle, kann sich die Meldung verspäten oder ganz ausbleiben. Das solltest du wissen:
 
-- **SOS:** Wir können nicht versprechen, dass deine Familie die Meldung sieht oder zu Hilfe kommt. Jedes Mitglied kann selbst wählen, wer in der Familie im Notfall Bescheid bekommt. SMS gehen über deinen eigenen Mobilfunkvertrag; dein Anbieter kann dafür Geld verlangen. {{#sms}}Kann dein Handy die SMS nicht selbst verschicken, öffnet sich die fertige Nachricht, und du musst zum Senden einmal tippen.{{/sms}}{{^sms}}Fambrella verschickt SMS nicht selbst, sondern öffnet die fertige Nachricht, und du musst zum Senden einmal tippen.{{/sms}} Bei einem stillen SOS öffnet sie sich nicht, weil auf dem Bildschirm nichts zu sehen sein darf; dann geht auch keine SMS hinaus.
-- **Sirene:** bleibt stumm, wenn das Handy aus ist oder keine Verbindung hat, wenn der Schutz in der App ausgeschaltet ist, wenn auch Wecker und Alarme stumm gestellt sind oder wenn nötige Berechtigungen fehlen.
+- **SOS:** Wir können nicht garantieren, dass deine Familie den Alarm sieht oder zu Hilfe kommt. Jedes Mitglied kann selbst wählen, wer in der Familie im Notfall Bescheid bekommt. SMS gehen über deinen eigenen Mobilfunkvertrag; dein Anbieter kann dafür Geld verlangen. {{#sms}}Kann dein Handy die SMS nicht selbst verschicken, öffnet sich eine fertige Nachricht, und du musst zum Senden einmal tippen.{{/sms}}{{^sms}}Fambrella verschickt SMS nicht selbst, sondern öffnet eine fertige Nachricht, und du musst zum Senden einmal tippen.{{/sms}} Bei einem stillen SOS öffnet sich diese Nachricht nicht, weil auf dem Bildschirm nichts zu sehen sein darf. {{#sms}}Kann dein Handy die SMS dann nicht selbst verschicken, geht keine SMS raus.{{/sms}}{{^sms}}Dann wird auch keine SMS verschickt.{{/sms}}
+- **Sirene:** bleibt stumm, wenn das Handy aus ist oder keine Verbindung hat, wenn der Schutz in der App ausgeschaltet ist, wenn auch der Wecker stumm gestellt ist oder wenn nötige Berechtigungen fehlen.
 - **Unfallerkennung:** kann einen Unfall übersehen oder losgehen, obwohl es keinen gab.
-- **Meldungen zu Inaktivität, Sicherheits-Timer, Akku und Ankunft:** können zu spät kommen oder ganz ausbleiben.
+- **Andere Meldungen:** etwa wenn sich lange nichts rührt, ein Sicherheits-Timer abläuft, der Akku schwach ist oder jemand ankommt. Auch sie können zu spät kommen oder ganz ausbleiben.
 - **Standort:** kann falsch oder veraltet sein. Achte auf die Zeitangabe daneben.
 
-Verlass dich nicht allein auf Fambrella. Wirf in der App ab und zu einen Blick auf den **Schutzstatus**. Er zeigt, ob dein Handy Meldungen empfangen kann.
+Verlass dich nicht allein auf Fambrella. Sieh in der App ab und zu auf der Seite **Dein Schutz** nach. Dort steht, ob dein Handy Meldungen empfangen kann.
 
 {{#health}}
 ## Gesundheit {#health}
@@ -78,22 +78,22 @@ Wenn dich eine Nachricht, ein Foto oder eine Person stört oder ein Inhalt recht
 
 ## Inhalte und Software {#content}
 
-Was du schreibst, aufnimmst und fotografierst, gehört dir. Du gibst uns nur die Erlaubnis, die wir brauchen, um es zu speichern und an deine Familie weiterzugeben. Name, Logo, Gestaltung und Software von Fambrella gehören uns; wir geben dir das Recht, die App für dich persönlich zu nutzen.
+Was du schreibst, aufnimmst und fotografierst, gehört dir. Du gibst uns nur die Erlaubnis, die wir brauchen, um es zu speichern und an deine Familie weiterzugeben. Name, Logo, Gestaltung und Software von Fambrella gehören uns; wir geben dir das Recht, die App für persönliche Zwecke zu nutzen.
 
 ## Kosten{{#billing}} und Abo{{/billing}} {#price}
 
 {{#billing}}Die ersten 7 Tage nutzt du Fambrella kostenlos und mit allen Funktionen, ohne Kartendaten anzugeben. Diese Zeit beginnt, wenn du dich zum ersten Mal mit einer E-Mail-Adresse anmeldest, und jede Adresse bekommt sie nur einmal. Danach brauchst du ein Jahresabo.{{/billing}}{{^billing}}Fambrella ist kostenlos. In der App wird nichts verkauft.{{/billing}}
 
 {{#billing}}
-- Das Abo kaufst du bei Google Play. Den Gesamtpreis und den Abrechnungszeitraum siehst du vor dem Kauf.
+- Das Abo kaufst du bei Google Play. Den Gesamtpreis und den Abrechnungszeitraum siehst du dort vor dem Kauf. Es gilt der Preis, der dort steht.
 - Ein Abo gilt für ein einziges Konto und gehört zu dessen E-Mail-Adresse. Es funktioniert auf jedem Gerät, auf dem du dich mit dieser Adresse anmeldest. In einer Familie braucht jedes Konto ein eigenes Abo.
 - Wer unter 18 ist, darf ein Abo nur mit Zustimmung der Eltern oder anderer Sorgeberechtigter kaufen.
 - Das Abo läuft auf unbestimmte Zeit. Bis du es kündigst, verlängert es sich jedes Jahr, und der Preis wird neu abgebucht.
 - Du kannst jederzeit und ohne Angabe von Gründen kündigen, und zwar unter [Abos bei Google Play](https://play.google.com/store/account/subscriptions). Bis zum Ende des bezahlten Zeitraums kannst du Fambrella weiter nutzen.
-- Wenn du innerhalb von 14 Tagen nach dem Kauf widerrufst, bekommst du dein Geld zurück; dafür genügt eine Nachricht an uns. Andere gesetzliche Rechte auf Erstattung bleiben davon unberührt.
+- Innerhalb von 14 Tagen nach dem Kauf kannst du es dir ohne Angabe von Gründen anders überlegen und bekommst dein Geld zurück. Dafür genügt eine Nachricht an uns. Du kannst die Erstattung auch bei Google Play beantragen. In der Europäischen Union ist das dein gesetzliches Widerrufsrecht. Andere gesetzliche Rechte auf Erstattung bleiben davon unberührt.
 - Das Abo endet nicht, wenn du die App deinstallierst oder dein Konto löschst.
 
-Wenn du nach den kostenlosen Tagen kein Abo hast oder dein Abo endet, schaltet sich Fambrella für dein Konto aus: Dein Standort wird nicht mehr gesendet, und du bekommst keine Erinnerungen und keine Fragen wie „Alles gut?“ mehr. {{#alarms}}Ein SOS kannst du weiterhin starten, und auch SOS, Sirenen und Hilferufe deiner Familie kommen weiter bei dir an.{{/alarms}}{{^alarms}}Auch SOS und Sirene funktionieren dann nicht.{{/alarms}} Was in diesem Moment noch läuft, ob SOS, begleiteter Weg oder Sicherheits-Timer, läuft bis zum Ende weiter. Deine Familie sieht, dass Fambrella auf deinem Handy aus ist. Um deine Daten herunterzuladen, dich aus einer Familie abzumelden oder dein Konto zu löschen, brauchst du kein Abo.
+Wenn du nach den kostenlosen Tagen kein Abo hast oder dein Abo endet, schaltet sich Fambrella für dein Konto aus: Standort, Fragen wie „Alles gut?“, Nachrichten und Erinnerungen funktionieren dann nicht mehr. {{#alarms}}Ein SOS kannst du trotzdem starten, und auch SOS, Sirenen und Hilferufe deiner Familie erreichen dich weiterhin.{{/alarms}}{{^alarms}}Auch SOS und Sirene funktionieren dann nicht.{{/alarms}} Was in diesem Moment noch läuft, ob SOS, begleiteter Weg oder Sicherheits-Timer, läuft bis zum Ende weiter. Deine Familie sieht, dass Fambrella auf deinem Handy aus ist. Um deine Daten herunterzuladen, dich aus einer Familie abzumelden oder dein Konto zu löschen, brauchst du kein Abo.
 
 {{/billing}}
 ## Änderungen am Dienst {#service}

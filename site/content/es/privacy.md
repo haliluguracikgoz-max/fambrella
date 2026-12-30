@@ -104,7 +104,7 @@ Puedes oponerte al tratamiento basado en el interés legítimo. No tomamos decis
 
 ## Quién ve qué en tu familia {#family}
 
-- **Toda la familia:** tu nombre, tu foto, tu rol, tu número de teléfono, el estado de la batería, del sonido y de la conexión de tu teléfono, {{#health}}tu estado de ánimo, {{/health}}tus SOS, el chat de la familia, el calendario compartido, las listas y los lugares.{{#billing}} Si termina tu suscripción, tu familia ve que Fambrella está desactivada en tu teléfono; la aplicación no dice por qué.{{/billing}}
+- **Toda la familia:** tu nombre, tu foto, tu rol, tu número de teléfono, el estado de la batería, del sonido y de la conexión de tu teléfono, {{#health}}tu estado de ánimo, {{/health}}tus SOS, el chat de la familia, el calendario compartido, las listas y los lugares.{{#billing}} Si termina tu suscripción, tu familia ve que Fambrella está desactivado en tu teléfono; la aplicación no dice por qué.{{/billing}}
 - **Las personas con las que compartes tu ubicación:** dónde estás; si compartes la ubicación exacta, también tus llegadas y salidas y el historial de ese tiempo. En la página de cada lugar ves a quién se avisa cuando llegas allí o te vas.
 - **Tus personas de confianza:** son los miembros a los que se avisa primero si tienes poca batería, {{#health}}si falta una dosis, {{/health}}si no respondes a un «¿Cómo estás?» o si tu teléfono lleva horas inactivo.{{#health}} También ven tus medicamentos.{{/health}} Si no se eligió a nadie, ese papel lo tiene la persona titular de la familia; en el caso de la titular, la primera persona adulta que se unió.
 - **Quienes administran la familia:** además, {{#health}}tus medicamentos, tu ficha médica, {{/health}}tus ajustes de seguridad y el estado de la protección de tu teléfono. De los menores y de las personas mayores ven también los contactos de emergencia. Si cambian algún dato tuyo, recibes un aviso que dice quién lo hizo.
@@ -125,7 +125,7 @@ No vendemos tus datos. Trabajamos con estos servicios solo para que Fambrella fu
 | **Railway** (Railway Corporation, EE. UU.) | Aloja en Ámsterdam nuestros servidores, nuestra base de datos y los archivos | Todos los datos indicados arriba |
 | **Resend** (Plus Five Five, Inc., EE. UU.) | Envía desde Irlanda los códigos de acceso y de eliminación, las invitaciones y los correos de SOS, y guarda sus registros en EE. UU. | Tu dirección de correo, el contenido del mensaje (en un SOS, también tu ubicación) y si se entregó; los guarda 30 días |
 {{#billing}}
-| **RevenueCat** (RevenueCat, Inc., EE. UU.) | Comprueba tu compra y nos dice si tu suscripción sigue activa; guarda los datos en EE. UU. | Tu código de licencia; el registro de tu compra, es decir, el producto, el precio, las fechas y el número que le asignó Google Play; el modelo y el idioma de tu teléfono, la versión de Android y la de la aplicación; tu dirección IP y el país al que corresponde. No recibe tu nombre ni tu dirección de correo |
+| **RevenueCat** (RevenueCat, Inc., EE. UU.) | Comprueba tu compra y nos dice si tu suscripción sigue activa; guarda los datos en EE. UU. | Tu código de licencia; el registro de tu compra, es decir, el producto, el precio, las fechas y el número que le asignó Google Play; el modelo y el idioma de tu teléfono, la versión de Android y la de la aplicación; tu dirección IP y el país al que corresponde. No recibe tu nombre, tu dirección de correo ni tu ubicación en el mapa |
 {{/billing}}
 | **Google Play** (Google) | Distribuye la aplicación{{#billing}} y cobra la suscripción{{/billing}} | {{#billing}}Los datos de tu compra y un código generado a partir de tu código de licencia, que no te identifica; Google los trata bajo su propia responsabilidad{{/billing}}{{^billing}}No recibe datos de nosotros; Google trata los datos de la descarga bajo su propia responsabilidad{{/billing}} |
 
@@ -235,7 +235,7 @@ Esta sección está redactada conforme al artículo 10 de la Ley turca n.º 66
 | Ubicación{{#health}} y ficha médica{{/health}} de una persona que no puede dar su consentimiento | Proteger su vida y su integridad física | Imposibilidad de hecho para dar el consentimiento, {{#health}}arts. 5/2-b y 6/3-c{{/health}}{{^health}}art. 5/2-b{{/health}} |
 | Nombre, número de teléfono, dirección de correo y relación contigo de los contactos de emergencia y de las personas invitadas | Avisarles en una emergencia, hacerles llegar la invitación | Interés legítimo, art. 5/2-f |
 {{#billing}}
-| Código de licencia, inicio de los días gratis, fechas y estado de la suscripción, tienda | Reconocer la suscripción; asegurar que los días gratis se usen una sola vez | Ejecución de un contrato, art. 5/2-c; interés legítimo, art. 5/2-f |
+| Código de licencia, inicio de los días gratis, fechas y estado de la suscripción, tienda; al comprar: registro de la compra, dirección IP y país | Comprobar la compra y reconocer la suscripción; asegurar que los días gratis se usen una sola vez | Ejecución de un contrato, art. 5/2-c; interés legítimo, art. 5/2-f |
 {{/billing}}
 | Dirección IP y registros técnicos; mensaje, foto o persona que se denuncia, con el motivo y la nota | Mantener la seguridad, encontrar errores, investigar y prevenir abusos | Interés legítimo, art. 5/2-f |
 
@@ -244,7 +244,7 @@ Esta sección está redactada conforme al artículo 10 de la Ley turca n.º 66
 - **Railway Corporation (EE. UU.):** todos los datos anteriores, para alojar en Ámsterdam los servidores, la base de datos y los archivos.
 - **Plus Five Five, Inc. (Resend, EE. UU.):** la dirección de correo, el contenido del mensaje y si se entregó, para enviar los correos; los de SOS incluyen también el nombre, el número de teléfono y la ubicación.
 {{#billing}}
-- **RevenueCat, Inc. (EE. UU.):** el código de licencia, el registro de la compra, el modelo y el idioma del teléfono, la versión de Android y la de la aplicación, la dirección IP y el país, para comprobar la compra e informar del estado de la suscripción. No se transfieren el nombre ni la dirección de correo.
+- **RevenueCat, Inc. (EE. UU.):** el código de licencia, el registro de la compra, el modelo y el idioma del teléfono, la versión de Android y la de la aplicación, la dirección IP y el país, para comprobar la compra e informar del estado de la suscripción. No se transfieren el nombre, la dirección de correo ni la ubicación en el mapa.
 - **Google (Google Play):** un código generado a partir de tu código de licencia, que no te identifica, para saber a qué cuenta corresponde la compra.
 {{/billing}}
 - **Los miembros de tu familia:** para compartir datos y recibir alertas dentro de la familia, según su rol en la aplicación y lo que tú elijas compartir.
