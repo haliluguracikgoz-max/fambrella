@@ -34,7 +34,7 @@ Si ninguna de las dos opciones funciona, escribe «Quiero eliminar mi cuenta» a
 
 ## Qué se elimina {#deleted}
 
-Tu cuenta y los datos de esta lista se eliminan de inmediato (si tienes un SOS en curso, cuando termine); los archivos de tus fotos y mensajes de voz, en un día como máximo. Esto es lo que se elimina:
+Tu cuenta y los datos de esta lista se eliminan de inmediato (si tienes un SOS en curso, cuando termine):
 
 - Tu dirección de correo, tu nombre, tu número de teléfono y tu foto
 - Tu ubicación, tu historial de ubicaciones y tus ajustes para compartirla
@@ -49,8 +49,9 @@ Tu cuenta y los datos de esta lista se eliminan de inmediato (si tienes un SOS e
 
 | Qué | Por qué | Cuánto tiempo |
 |---|---|---|
-| **Copias de seguridad** | Para restaurar el sistema si algo falla | Un mes como máximo; después se eliminan solas |
-| **Registros técnicos y correos ya enviados** | Por seguridad y para encontrar errores | 30 días como máximo |
+| **Copias de seguridad de la base de datos**; de las fotos y los mensajes de voz no hay copias | Para restaurar el sistema si algo falla | 30 días como máximo; después se eliminan solas |
+| **Registros técnicos:** dirección IP, dirección web solicitada y tipo de dispositivo | Por seguridad y para encontrar errores | 30 días como máximo |
+| **Correos que ya enviamos**, junto con tu dirección de correo | Para poder ver si se entregaron | 30 días |
 | **Contenido compartido:** los lugares, los eventos del calendario y los elementos de las listas que añadiste para tu familia{{#health}}, y los medicamentos que registraste para otra persona{{/health}} | Porque tu familia lo sigue usando | Hasta que tu familia lo elimine, sin tu nombre |
 | **Tu salida de la familia**, con tu nombre | Para que tu familia sepa con quién ya no puede contar | 7 días |
 | **Tu nombre o tu número de teléfono en los datos de otras personas:** en los mensajes y otros datos que escribieron y en las notificaciones y los registros de SOS sobre ellas | Porque esos datos son de otras personas | Las notificaciones y los registros de SOS, 90 días; lo demás, hasta que se elimine |

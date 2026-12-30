@@ -34,7 +34,7 @@ Si aucune de ces deux solutions ne marche, écrivez « Supprimez mon compte »
 
 ## Ce qui est supprimé {#deleted}
 
-Votre compte et les données ci-dessous sont supprimés aussitôt ou, si vous avez un SOS en cours, dès qu’il est arrêté. Pour votre photo et vos messages vocaux, cela prend un jour au plus. En détail :
+Votre compte et les données ci-dessous sont supprimés aussitôt ou, si vous avez un SOS en cours, dès qu’il est arrêté :
 
 - Votre adresse e-mail, votre nom, votre numéro de téléphone et votre photo
 - Votre position, l’historique de vos positions et vos réglages de partage
@@ -49,8 +49,9 @@ Votre compte et les données ci-dessous sont supprimés aussitôt ou, si vous av
 
 | Ce qui reste | Pourquoi | Combien de temps |
 |---|---|---|
-| **Sauvegardes** | Pour rétablir le système après une panne | Un mois au maximum, puis suppression automatique |
-| **Journaux techniques et e-mails déjà envoyés** | Pour la sécurité et la recherche d’erreurs | 30 jours au maximum |
+| **Sauvegardes de la base de données** ; il n’y a pas de sauvegarde des photos ni des messages vocaux | Pour rétablir le système après une panne | 30 jours au maximum, puis suppression automatique |
+| **Journaux techniques :** adresse IP, adresse web demandée et type d’appareil | Pour la sécurité et la recherche d’erreurs | 30 jours au maximum |
+| **E-mails que nous avons envoyés**, avec votre adresse e-mail | Pour savoir s’ils sont bien arrivés | 30 jours |
 | **Données partagées :** les lieux, les événements du calendrier et les éléments des listes que vous avez ajoutés pour votre famille{{#health}}, ainsi que les médicaments que vous avez saisis pour quelqu’un d’autre{{/health}} | Parce que votre famille continue à s’en servir | Jusqu’à ce que votre famille les supprime, sans votre nom |
 | **Votre départ de la famille**, avec votre nom | Pour que votre famille sache sur qui elle ne peut plus compter | 7 jours |
 | **Votre nom ou votre numéro de téléphone dans les données des autres :** dans les messages et les informations qu’ils ont saisis, et dans les notifications et les SOS qui les concernent | Parce que ces données sont les leurs | Notifications et SOS : 90 jours ; le reste : jusqu’à sa suppression |

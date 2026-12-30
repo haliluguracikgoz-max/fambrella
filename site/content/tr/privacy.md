@@ -47,7 +47,7 @@ Bu politika Fambrella uygulamasını ve bu web sitesini kapsar. Avrupa Birliği 
 {{#billing}}
 | **Abonelik:** e-posta adresinden ürettiğimiz, adresini göstermeyen bir lisans kodu; ücretsiz sürenin başlangıcı, ödediğin sürenin bitiş tarihi, yenilenip yenilenmeyeceği, satın almanın numarası ve hangi mağazadan yapıldığı; kart bilgini görmeyiz | Aynı adresle giriş yaptığın her cihazda aboneliğini tanımak, ücretsiz sürenin bir kez kullanılmasını sağlamak | Ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay, hesabını silsen de |
 {{/billing}}
-| **Teknik kayıtlar:** IP adresi, tarih ve saat, istenen web adresi, uygulama ya da tarayıcı sürümü, hatalar | Güvenliği sağlamak, hataları bulmak, kötüye kullanımı önlemek | En çok 30 gün |
+| **Teknik kayıtlar:** IP adresi, tarih ve saat, istenen web adresi, cihazın türü, uygulama ya da tarayıcı sürümü, hatalar | Güvenliği sağlamak, hataları bulmak, kötüye kullanımı önlemek | En çok 30 gün |
 
 Bu bilgilerin bir kısmını uygulama ve site kendiliğinden toplar. Elle girilenleri ise sen ya da ailendeki yetkili üyeler yazar. Yalnızca e-posta adresin ve adın zorunludur. Diğerlerini vermezsen yalnızca onlara dayanan özellikler çalışmaz.
 
@@ -147,10 +147,11 @@ Bilgilerini Avrupa Birliği’nde, Amsterdam’daki sunucularda saklarız. Railw
 
 Süresi dolan bilgiler her gün kendiliğinden silinir.
 
-Hesabını sildiğinde bilgilerin kullandığımız sistemden hemen (süren bir SOS’un varsa o bitince), fotoğraf ve ses dosyaların en geç bir gün içinde silinir. Geriye yalnızca şunlar kalır:
+Hesabını sildiğinde bilgilerin, fotoğrafın ve sesli mesajların kullandığımız sistemden hemen silinir (süren bir SOS’un varsa o bitince). Geriye yalnızca şunlar kalır:
 
-- **Yedekler:** en çok bir ay daha durur, sonra kendiliğinden silinir. Bu sürede yalnızca bir arızadan sonra sistemi geri getirmek için kullanılır.
-- **Teknik kayıtlar ve gönderilmiş e-postalar:** en çok 30 gün.
+- **Yedekler:** veri tabanı yedekleri en çok 30 gün daha durur, sonra kendiliğinden silinir. Bu sürede yalnızca bir arızadan sonra sistemi geri getirmek için kullanılır. Fotoğrafların ve sesli mesajların yedeği yoktur.
+- **Teknik kayıtlar:** Railway, sunucumuza gelen her istek için IP adresini, istenen web adresini ve cihazın türünü en çok 30 gün saklar.
+- **Gönderdiğimiz e-postalar:** Resend bunları e-posta adresinle birlikte 30 gün saklar.
 - **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri{{#health}} ile başkası için girdiğin ilaçlar{{/health}} ailede kalır, ama adın silinir.
 - **Aileden ayrıldığın bilgisi:** ailenin akışında ve bildirimlerinde adınla birlikte 7 gün durur, sonra silinir.
 - **Başkalarının kayıtlarında geçen adın ve telefon numaran:** başkalarının yazdığı mesajlarda ve girdiği kayıtlarda, başkalarıyla ilgili bildirimlerde ve SOS kayıtlarında adın ya da numaran geçebilir, örneğin bir çocuğun SOS’unu sen bitirdiysen ya da bir SOS sırasında sana SMS geldiyse. Bu kayıtlar o kişiler için saklandığı sürece durur: bildirimler ve SOS kayıtları 90 gün, diğerleri silinene kadar.

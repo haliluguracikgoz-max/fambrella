@@ -34,7 +34,7 @@ Se nenhuma das duas opções funcionar, escreva “Apagar minha conta” para {{
 
 ## O que é apagado {#deleted}
 
-Sua conta e os dados abaixo são apagados na hora ou, se você tiver um SOS em andamento, assim que ele terminar; os arquivos de foto e de voz, em no máximo um dia:
+Sua conta e os dados abaixo são apagados na hora ou, se você tiver um SOS em andamento, assim que ele terminar:
 
 - Seu e-mail, nome, telefone e foto
 - Sua localização, seu histórico de localização e seus ajustes de compartilhamento
@@ -49,8 +49,9 @@ Sua conta e os dados abaixo são apagados na hora ou, se você tiver um SOS em a
 
 | O quê | Por quê | Por quanto tempo |
 |---|---|---|
-| **Backups** | Para recuperar o sistema depois de uma falha | No máximo um mês, depois são apagados automaticamente |
-| **Registros técnicos e e-mails já enviados** | Para manter a segurança e encontrar falhas | No máximo 30 dias |
+| **Backups do banco de dados**; não existe backup das fotos nem das mensagens de voz | Para recuperar o sistema depois de uma falha | No máximo 30 dias, depois são apagados automaticamente |
+| **Registros técnicos:** endereço IP, endereço web solicitado e tipo de aparelho | Para manter a segurança e encontrar falhas | No máximo 30 dias |
+| **E-mails que já enviamos**, junto com seu endereço de e-mail | Para podermos ver se chegaram | 30 dias |
 | **Itens em comum:** lugares, compromissos do calendário e itens de lista que você adicionou para a família{{#health}}, e os remédios que você cadastrou para outra pessoa{{/health}} | Porque sua família continua usando | Até sua família apagar, sem o seu nome |
 | **Sua saída da família**, com seu nome | Para sua família saber com quem não pode mais contar | 7 dias |
 | **Seu nome ou seu telefone nos dados de outras pessoas:** nas mensagens e em outros dados que elas escreveram e nas notificações e nos registros de SOS sobre elas | Porque esses dados são de outras pessoas | Notificações e registros de SOS por 90 dias, o restante até ser apagado |

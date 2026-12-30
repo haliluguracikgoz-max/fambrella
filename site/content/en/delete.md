@@ -34,7 +34,7 @@ If neither way works, write “Delete my account” to {{email}} from the email 
 
 ## What gets deleted {#deleted}
 
-Your account and the data below are deleted immediately (or, if you have an SOS running, as soon as it ends), and your photo and voice files within a day:
+Your account and the data below are deleted immediately (or, if you have an SOS running, as soon as it ends):
 
 - Your email address, name, phone number and photo
 - Your location, location history and sharing settings
@@ -49,8 +49,9 @@ Your account and the data below are deleted immediately (or, if you have an SOS 
 
 | What | Why | How long |
 |---|---|---|
-| **Backups** | To restore the system after a failure | Up to one month, then deleted automatically |
-| **Technical logs and emails already sent** | To keep the service secure and find errors | Up to 30 days |
+| **Backups of the database**; there are no backups of photos or voice messages | To restore the system after a failure | Up to 30 days, then deleted automatically |
+| **Technical logs:** your IP address, the web address requested and the kind of device | To keep the service secure and find errors | Up to 30 days |
+| **Emails we’ve sent**, with your email address | So we can see whether they arrived | 30 days |
 | **Shared entries:** places, calendar entries and list items you added for your family{{#health}}, and medicines you entered for someone else{{/health}} | Because your family still uses them | Until your family deletes them, without your name |
 | **That you left the family**, with your name | So your family knows who they can no longer rely on | 7 days |
 | **Your name or phone number in other people’s records:** in messages and entries they wrote, and in notifications and SOS records about them | Because these records belong to others | Notifications and SOS records for 90 days, everything else until it’s deleted |

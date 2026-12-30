@@ -48,7 +48,7 @@ Esta política abarca la aplicación Fambrella y este sitio web. Contiene tambi�
 {{#billing}}
 | **Suscripción:** un código de licencia que generamos a partir de tu dirección de correo y que no la revela; cuándo empezaron tus días gratis, cuándo termina el periodo pagado, si se renueva, el número de la compra y en qué tienda se hizo; no vemos los datos de tu tarjeta | Reconocer tu suscripción en todos los dispositivos donde inicies sesión con la misma dirección, asegurar que los días gratis se usen una sola vez | 12 meses después de que terminen los días gratis o el periodo pagado, aunque elimines tu cuenta |
 {{/billing}}
-| **Registros técnicos:** dirección IP, fecha y hora, dirección web solicitada, versión de la aplicación o del navegador, errores | Seguridad, búsqueda de errores, prevención de abusos | 30 días como máximo |
+| **Registros técnicos:** dirección IP, fecha y hora, dirección web solicitada, tipo de dispositivo, versión de la aplicación o del navegador, errores | Seguridad, búsqueda de errores, prevención de abusos | 30 días como máximo |
 
 La aplicación y el sitio web recopilan una parte de estos datos de forma automática. El resto lo escribes tú o alguien de tu familia que tiene permiso para hacerlo. Solo son obligatorios tu dirección de correo y tu nombre de pila. Si no nos das los demás datos, solo te quedas sin las funciones que los necesitan.
 
@@ -148,10 +148,11 @@ Guardamos tus datos en la Unión Europea, en servidores de Ámsterdam. Sin embar
 
 Cada día se eliminan automáticamente los datos que ya cumplieron su plazo.
 
-Cuando eliminas tu cuenta, tus datos se eliminan de inmediato de nuestro sistema activo (si tienes un SOS en curso, cuando termine); los archivos de tus fotos y mensajes de voz, en un día como máximo. Solo se conserva lo siguiente:
+Cuando eliminas tu cuenta, tus datos, tu foto y tus mensajes de voz se eliminan de inmediato de nuestro sistema activo (si tienes un SOS en curso, cuando termine). Solo se conserva lo siguiente:
 
-- **Copias de seguridad:** se conservan un mes más como máximo y después se eliminan solas. Durante ese tiempo solo se usan para restaurar el sistema si algo falla.
-- **Registros técnicos y correos ya enviados:** 30 días como máximo.
+- **Copias de seguridad:** las de la base de datos se conservan 30 días más como máximo y después se eliminan solas. Durante ese tiempo solo se usan para restaurar el sistema si algo falla. De las fotos y los mensajes de voz no hay copias de seguridad.
+- **Registros técnicos:** de cada solicitud a nuestro servidor, Railway guarda la dirección IP, la dirección web solicitada y el tipo de dispositivo durante 30 días como máximo.
+- **Correos que ya enviamos:** Resend los guarda 30 días, junto con tu dirección de correo.
 - **Contenido compartido:** los lugares, los eventos del calendario y los elementos de las listas que añadiste para tu familia{{#health}}, y los medicamentos que registraste para otra persona,{{/health}} se quedan en la familia, sin tu nombre.
 - **Tu salida de la familia:** aparece con tu nombre durante 7 días en la actividad y las notificaciones de la familia; después se elimina.
 - **Tu nombre o tu número de teléfono en los datos de otras personas:** los mensajes y otros datos que escribieron otras personas, así como las notificaciones y los registros de SOS sobre ellas, pueden mencionarte, por ejemplo, si terminaste el SOS de un menor o recibiste un SMS durante un SOS. Se conservan mientras se guarden para esas personas: las notificaciones y los registros de SOS, 90 días; lo demás, hasta que se elimine.

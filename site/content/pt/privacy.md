@@ -48,7 +48,7 @@ Esta política vale para o app Fambrella e para este site. Ela também traz as i
 {{#billing}}
 | **Assinatura:** um código de licença que geramos a partir do seu e-mail, sem revelar o endereço; quando seus dias grátis começaram, quando termina o período pago, se ele vai ser renovado, o número da compra e a loja em que ela foi feita; nunca vemos os dados do seu cartão | Reconhecer sua assinatura em todo aparelho em que você entrar com o mesmo e-mail, fazer com que os dias grátis sejam usados uma só vez | Até 12 meses depois do fim dos dias grátis ou do período pago, mesmo que você apague a conta |
 {{/billing}}
-| **Registros técnicos:** endereço IP, data e hora, endereço web solicitado, versão do app ou do navegador, erros | Manter a segurança, encontrar falhas, impedir abusos | No máximo 30 dias |
+| **Registros técnicos:** endereço IP, data e hora, endereço web solicitado, tipo de aparelho, versão do app ou do navegador, erros | Manter a segurança, encontrar falhas, impedir abusos | No máximo 30 dias |
 
 O app e o site coletam uma parte desses dados automaticamente. O resto é digitado por você ou por membros autorizados da sua família. Só seu e-mail e seu primeiro nome são obrigatórios. Se você não informar os outros dados, só deixam de funcionar os recursos que dependem deles.
 
@@ -148,13 +148,14 @@ Guardamos seus dados na União Europeia, em servidores em Amsterdã. Já a Railw
 
 Os dados cujo prazo terminou são apagados automaticamente todos os dias.
 
-Quando você apaga a conta, seus dados são apagados imediatamente do sistema em uso ou, se você tiver um SOS em andamento, assim que ele terminar. Os arquivos de foto e de voz são apagados em no máximo um dia. Só fica guardado o seguinte:
+Quando você apaga a conta, seus dados, sua foto e suas mensagens de voz são apagados imediatamente do sistema em uso ou, se você tiver um SOS em andamento, assim que ele terminar. Só fica guardado o seguinte:
 
-- **Backups:** ficam guardados por até um mês a mais e depois são apagados automaticamente. Nesse período, servem só para recuperar o sistema depois de uma falha.
-- **Registros técnicos e e-mails já enviados:** no máximo 30 dias.
+- **Backups:** os do banco de dados ficam guardados por até mais 30 dias e depois são apagados automaticamente. Nesse período, servem só para recuperar o sistema depois de uma falha. Não existe backup das fotos nem das mensagens de voz.
+- **Registros técnicos:** de cada solicitação ao nosso servidor, a Railway guarda por no máximo 30 dias o endereço IP, o endereço web solicitado e o tipo de aparelho.
+- **E-mails que já enviamos:** a Resend os guarda por 30 dias, junto com seu endereço de e-mail.
 - **Itens em comum:** os lugares, os compromissos do calendário e os itens de lista que você adicionou para a família{{#health}}, e os remédios que você cadastrou para outra pessoa,{{/health}} continuam na família, sem o seu nome.
 - **Sua saída da família:** aparece com seu nome por 7 dias na atividade e nas notificações da família; depois é apagada.
-- **Seu nome ou seu telefone nos dados de outras pessoas:** as mensagens e outros dados que outras pessoas escreveram, assim como as notificações e os registros de SOS delas, podem citar você, por exemplo, se você encerrou o SOS de um adolescente ou recebeu um SMS durante um SOS. Ficam enquanto estiverem guardados para essas pessoas: notificações e registros de SOS por 90 dias, o restante até ser apagado.
+- **Seu nome ou seu telefone nos dados de outras pessoas:** as mensagens e outros dados que outras pessoas escreveram, assim como as notificações e os registros de SOS sobre elas, podem citar você, por exemplo, se você encerrou o SOS de um adolescente ou recebeu um SMS durante um SOS. Ficam enquanto estiverem guardados para essas pessoas: notificações e registros de SOS por 90 dias, o restante até ser apagado.
 - **Notificações a caminho:** as que foram enviadas ao celular de outra pessoa e ainda não chegaram, por exemplo, o aviso de que um SOS terminou, ficam por no máximo 5 dias.
 - **Denúncias:** as que você nos enviou e as que recebemos sobre você, suas mensagens ou suas fotos ficam guardadas sem o seu nome, mas com o texto, a foto ou a gravação que foi denunciada. Nós as apagamos 90 dias depois do fim da análise ou, no máximo, um ano depois de recebidas.
 {{#billing}}

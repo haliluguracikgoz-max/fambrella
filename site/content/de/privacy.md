@@ -48,7 +48,7 @@ Diese Erklärung gilt für die App Fambrella und für diese Website. Darin stehe
 {{#billing}}
 | **Abo:** ein Lizenzcode, den wir aus deiner E-Mail-Adresse erzeugen und der sie nicht verrät; wann deine kostenlosen Tage begonnen haben, wann die bezahlte Zeit endet und ob sie sich verlängert; die Nummer des Kaufs und der Store, in dem du gekauft hast; deine Kartendaten sehen wir nicht | Dein Abo auf jedem Gerät erkennen, auf dem du dich mit derselben Adresse anmeldest; die kostenlosen Tage nur einmal gewähren | Bis 12 Monate nach dem Ende der kostenlosen Tage oder der bezahlten Zeit, auch wenn du dein Konto löschst |
 {{/billing}}
-| **Technische Protokolle:** IP-Adresse, Datum und Uhrzeit, aufgerufene Webadresse, Version von App oder Browser, Fehler | Für Sicherheit sorgen, Fehler finden, Missbrauch verhindern | Höchstens 30 Tage |
+| **Technische Protokolle:** IP-Adresse, Datum und Uhrzeit, aufgerufene Webadresse, Art des Geräts, Version von App oder Browser, Fehler | Für Sicherheit sorgen, Fehler finden, Missbrauch verhindern | Höchstens 30 Tage |
 
 Einen Teil dieser Daten erheben App und Website automatisch. Was von Hand eingetragen wird, kommt von dir oder von Mitgliedern deiner Familie, die das dürfen. Notwendig sind nur deine E-Mail-Adresse und ein Vorname. Alles andere kannst du weglassen; dann fehlen dir nur die Funktionen, die es brauchen.
 
@@ -148,10 +148,11 @@ Wir speichern deine Daten in der Europäischen Union, auf Servern in Amsterdam. 
 
 Daten, deren Frist abgelaufen ist, werden täglich automatisch gelöscht.
 
-Wenn du dein Konto löschst, werden deine Daten sofort aus dem laufenden System gelöscht, deine Fotos und Sprachnachrichten spätestens nach einem Tag. Läuft noch ein SOS von dir, geschieht das erst, wenn es vorbei ist. Übrig bleibt nur:
+Wenn du dein Konto löschst, werden deine Daten, dein Foto und deine Sprachnachrichten sofort aus dem laufenden System gelöscht. Läuft noch ein SOS von dir, geschieht das erst, wenn es vorbei ist. Übrig bleibt nur:
 
-- **Sicherungskopien:** bleiben noch höchstens einen Monat und werden dann automatisch gelöscht. In dieser Zeit dienen sie nur dazu, das System nach einer Störung wiederherzustellen.
-- **Technische Protokolle und schon verschickte E-Mails:** höchstens 30 Tage.
+- **Sicherungskopien:** Kopien der Datenbank bleiben noch höchstens 30 Tage und werden dann automatisch gelöscht. In dieser Zeit dienen sie nur dazu, das System nach einer Störung wiederherzustellen. Von Fotos und Sprachnachrichten gibt es keine Sicherungskopien.
+- **Technische Protokolle:** Zu jeder Anfrage an unseren Server speichert Railway höchstens 30 Tage lang die IP-Adresse, die aufgerufene Webadresse und die Art des Geräts.
+- **E-Mails, die wir verschickt haben:** Resend speichert sie 30 Tage, zusammen mit deiner E-Mail-Adresse.
 - **Gemeinsame Einträge:** Orte, Termine und Listeneinträge, die du für deine Familie angelegt hast,{{#health}} und Medikamente, die du für jemand anderen eingetragen hast,{{/health}} bleiben ohne deinen Namen in der Familie.
 - **Deine Abmeldung aus der Familie:** Sie steht noch 7 Tage mit deinem Namen in der Aktivität und in den Benachrichtigungen der Familie und wird dann gelöscht.
 - **Dein Name oder deine Telefonnummer in den Daten anderer:** In Nachrichten und Einträgen, die andere geschrieben haben, und in Benachrichtigungen und SOS-Einträgen über andere kannst du vorkommen, zum Beispiel wenn du das SOS eines Kindes beendet oder bei einem SOS eine SMS bekommen hast. Das alles bleibt so lange, wie es für diese Personen gespeichert ist: Benachrichtigungen und SOS-Einträge 90 Tage, alles andere, bis es gelöscht wird.

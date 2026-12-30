@@ -48,7 +48,7 @@ This policy covers the Fambrella app and this website. It also contains the info
 {{#billing}}
 | **Subscription:** a licence code that we generate from your email address and that doesn’t reveal it; when your free period began, when the time you’ve paid for ends, whether it renews, the purchase number and the store you bought from; we never see your card details | Recognising your subscription on every device where you sign in with the same address, making sure the free period is used only once | Until 12 months after the end of your free period or of the time you’ve paid for, even if you delete your account |
 {{/billing}}
-| **Technical logs:** IP address, date and time, the web address requested, app or browser version, errors | Security, finding errors, preventing abuse | Up to 30 days |
+| **Technical logs:** IP address, date and time, the web address requested, kind of device, app or browser version, errors | Security, finding errors, preventing abuse | Up to 30 days |
 
 The app and the website collect some of this data automatically. Anything typed in comes from you, or from family members who are allowed to add it. Only your email address and a first name are required. If you leave anything else out, you lose only the features that need it.
 
@@ -148,10 +148,11 @@ We store your data in the European Union, on servers in Amsterdam. However, Rail
 
 Data that has reached its time limit is deleted automatically every day.
 
-When you delete your account, your data is deleted from the live system immediately (or, if you have an SOS running, as soon as it ends), and your photo and voice files within a day. Only the following remains:
+When you delete your account, your data, your photo and your voice messages are deleted from the live system immediately (or, if you have an SOS running, as soon as it ends). Only the following remains:
 
-- **Backups:** kept for up to one more month, then deleted automatically. During that time they’re used only to restore the system after a failure.
-- **Technical logs and emails already sent:** up to 30 days.
+- **Backups:** copies of the database are kept for up to 30 more days, then deleted automatically. During that time they’re used only to restore the system after a failure. There are no backups of photos or voice messages.
+- **Technical logs:** for each request to our server, Railway keeps the IP address, the web address requested and the kind of device for up to 30 days.
+- **Emails we’ve sent:** Resend keeps them, with your email address, for 30 days.
 - **Shared entries:** places, calendar entries and list items you added for your family{{#health}}, and medicines you entered for someone else,{{/health}} stay with the family, without your name.
 - **That you left the family:** this stays in the family’s activity and notifications for 7 days, with your name, and is then deleted.
 - **Your name or phone number in other people’s records:** messages and entries that others wrote, and notifications and SOS records about them, may mention you, for example if you ended a child’s SOS or got a text message during an SOS. They stay for as long as they’re kept for those people: notifications and SOS records for 90 days, everything else until it’s deleted.

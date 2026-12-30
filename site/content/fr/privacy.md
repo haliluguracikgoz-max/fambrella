@@ -48,7 +48,7 @@ Cette politique concerne l’application Fambrella et ce site web. Elle contient
 {{#billing}}
 | **Abonnement :** un code de licence que nous créons à partir de votre adresse e-mail et qui ne la révèle pas ; le début de vos jours gratuits, la date de fin de la période payée, son renouvellement ou non, le numéro de l’achat et la boutique où il a été fait ; nous ne voyons pas les données de votre carte bancaire | Reconnaître votre abonnement sur chaque appareil où vous vous connectez avec la même adresse, veiller à ce que les jours gratuits ne servent qu’une fois | 12 mois à partir de la fin des jours gratuits ou de la période payée, même si vous supprimez votre compte |
 {{/billing}}
-| **Journaux techniques :** adresse IP, date et heure, adresse web demandée, version de l’application ou du navigateur, erreurs | Assurer la sécurité, trouver les erreurs, empêcher les abus | 30 jours au maximum |
+| **Journaux techniques :** adresse IP, date et heure, adresse web demandée, type d’appareil, version de l’application ou du navigateur, erreurs | Assurer la sécurité, trouver les erreurs, empêcher les abus | 30 jours au maximum |
 
 L’application et le site collectent une partie de ces données automatiquement. Ce qui est saisi à la main vient de vous ou des membres de votre famille qui en ont le droit. Seuls votre adresse e-mail et votre prénom sont obligatoires. Si vous ne donnez pas le reste, vous perdez seulement les fonctions qui en ont besoin.
 
@@ -148,13 +148,14 @@ Nous conservons vos données dans l’Union européenne, sur des serveurs situé
 
 Chaque jour, les données arrivées au bout de leur durée de conservation sont supprimées automatiquement.
 
-Quand vous supprimez votre compte, vos données sont aussitôt effacées du système que nous utilisons ou, si vous avez un SOS en cours, dès qu’il est arrêté ; pour votre photo et vos messages vocaux, cela prend un jour au plus. Seules les données suivantes sont conservées :
+Quand vous supprimez votre compte, vos données, votre photo et vos messages vocaux sont aussitôt effacés du système que nous utilisons ou, si vous avez un SOS en cours, dès qu’il est arrêté. Seules les données suivantes sont conservées :
 
-- **Sauvegardes :** elles restent encore un mois au maximum, puis sont supprimées automatiquement. Pendant ce temps, elles servent uniquement à rétablir le système après une panne.
-- **Journaux techniques et e-mails déjà envoyés :** 30 jours au maximum.
+- **Sauvegardes :** celles de la base de données restent encore 30 jours au maximum, puis sont supprimées automatiquement. Pendant ce temps, elles servent uniquement à rétablir le système après une panne. Il n’y a pas de sauvegarde des photos ni des messages vocaux.
+- **Journaux techniques :** pour chaque demande reçue par notre serveur, Railway garde l’adresse IP, l’adresse web demandée et le type d’appareil pendant 30 jours au maximum.
+- **E-mails que nous avons envoyés :** Resend les garde 30 jours, avec votre adresse e-mail.
 - **Données partagées :** les lieux, les événements du calendrier et les éléments des listes que vous avez ajoutés pour votre famille{{#health}}, ainsi que les médicaments que vous avez saisis pour quelqu’un d’autre,{{/health}} restent dans la famille, sans votre nom.
 - **Votre départ de la famille :** cette information reste visible, avec votre nom, pendant 7 jours dans l’activité et les notifications de la famille, puis elle est supprimée.
-- **Votre nom ou votre numéro de téléphone dans les données des autres :** les messages et les informations saisis par d’autres, ainsi que les notifications et les SOS qui les concernent, peuvent vous mentionner, par exemple si vous avez arrêté le SOS d’un enfant ou reçu un SMS pendant un SOS. Ces données restent aussi longtemps qu’elles sont conservées pour ces personnes : les notifications et les SOS 90 jours, le reste jusqu’à sa suppression.
+- **Votre nom ou votre numéro de téléphone dans les données des autres :** les messages et les informations saisis par d’autres, ainsi que les notifications et les SOS qui les concernent, peuvent vous mentionner, par exemple si vous avez arrêté le SOS d’un enfant ou reçu un SMS pendant un SOS. Ces données restent aussi longtemps qu’elles sont conservées pour ces personnes : les notifications et les SOS, pendant 90 jours ; le reste, jusqu’à sa suppression.
 - **Notifications en cours d’envoi :** ce qui a été envoyé au téléphone de quelqu’un d’autre et n’est pas encore arrivé, par exemple pour annoncer la fin d’un SOS, reste 5 jours au maximum.
 - **Signalements :** ceux que vous nous avez envoyés et ceux qui portent sur vous, vos messages ou vos photos sont conservés sans votre nom, mais avec le texte, la photo ou l’enregistrement signalé. Nous les supprimons 90 jours après leur traitement, et au plus tard un an après leur réception.
 {{#billing}}

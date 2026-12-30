@@ -34,7 +34,7 @@ Geht beides nicht, schreib von der E-Mail-Adresse deines Kontos „Bitte löscht
 
 ## Was gelöscht wird {#deleted}
 
-Dein Konto und die unten genannten Daten werden sofort gelöscht, deine Fotos und Sprachnachrichten spätestens nach einem Tag. Läuft noch ein SOS von dir, geschieht das erst, wenn es vorbei ist. Gelöscht werden:
+Dein Konto und die folgenden Daten werden sofort gelöscht (falls noch ein SOS von dir läuft, sobald es vorbei ist):
 
 - Deine E-Mail-Adresse, dein Name, deine Telefonnummer und dein Foto
 - Dein Standort, dein Standortverlauf und deine Einstellungen zum Teilen
@@ -49,8 +49,9 @@ Dein Konto und die unten genannten Daten werden sofort gelöscht, deine Fotos un
 
 | Was | Warum | Wie lange |
 |---|---|---|
-| **Sicherungskopien** | Um das System nach einer Störung wiederherzustellen | Höchstens einen Monat, dann werden sie automatisch gelöscht |
-| **Technische Protokolle und schon verschickte E-Mails** | Für die Sicherheit und um Fehler zu finden | Höchstens 30 Tage |
+| **Sicherungskopien der Datenbank**; von Fotos und Sprachnachrichten gibt es keine | Um das System nach einer Störung wiederherzustellen | Höchstens 30 Tage, dann werden sie automatisch gelöscht |
+| **Technische Protokolle:** IP-Adresse, aufgerufene Webadresse und Art des Geräts | Für die Sicherheit und um Fehler zu finden | Höchstens 30 Tage |
+| **E-Mails, die wir verschickt haben**, zusammen mit deiner E-Mail-Adresse | Damit wir sehen können, ob sie angekommen sind | 30 Tage |
 | **Gemeinsame Einträge:** Orte, Termine und Listeneinträge, die du für deine Familie angelegt hast{{#health}}, und Medikamente, die du für jemand anderen eingetragen hast{{/health}} | Weil deine Familie sie weiter nutzt | Bis deine Familie sie löscht, ohne deinen Namen |
 | **Deine Abmeldung aus der Familie**, mit deinem Namen | Damit deine Familie weiß, auf wen sie nicht mehr zählen kann | 7 Tage |
 | **Dein Name oder deine Telefonnummer in den Daten anderer:** in Nachrichten und Einträgen, die sie geschrieben haben, und in Benachrichtigungen und SOS-Einträgen über sie | Weil diese Daten anderen gehören | Benachrichtigungen und SOS-Einträge 90 Tage, alles andere, bis es gelöscht wird |

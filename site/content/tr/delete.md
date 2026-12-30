@@ -34,7 +34,7 @@ Ailenin kurucusuysan ve ailede başka üyeler varsa uygulama önce aileye ne ola
 
 ## Neler silinir {#deleted}
 
-Hesabın ve aşağıdaki bilgilerin hemen (süren bir SOS’un varsa o bitince), fotoğraf ve ses dosyaların en geç bir gün içinde silinir:
+Hesabın ve aşağıdaki bilgilerin hemen silinir (süren bir SOS’un varsa o bitince):
 
 - E-posta adresin, adın, telefon numaran ve fotoğrafın
 - Konumun, konum geçmişin ve paylaşım ayarların
@@ -49,8 +49,9 @@ Hesabın ve aşağıdaki bilgilerin hemen (süren bir SOS’un varsa o bitince),
 
 | Kalan | Neden | Ne kadar süre |
 |---|---|---|
-| **Yedekler** | Bir arızadan sonra sistemi geri getirmek için | En çok bir ay, sonra kendiliğinden silinir |
-| **Teknik kayıtlar ve gönderilmiş e-postalar** | Güvenliği sağlamak ve hataları bulmak için | En çok 30 gün |
+| **Veri tabanı yedekleri**; fotoğrafların ve sesli mesajların yedeği yoktur | Bir arızadan sonra sistemi geri getirmek için | En çok 30 gün, sonra kendiliğinden silinir |
+| **Teknik kayıtlar:** IP adresi, istenen web adresi ve cihazın türü | Güvenliği sağlamak ve hataları bulmak için | En çok 30 gün |
+| **Gönderdiğimiz e-postalar**, e-posta adresinle birlikte | Ulaşıp ulaşmadıklarını görebilmek için | 30 gün |
 | **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri{{#health}} ile başkası için girdiğin ilaçlar{{/health}} | Ailen kullanmaya devam ettiği için | Ailen silene kadar, senin adın olmadan |
 | **Aileden ayrıldığın bilgisi**, adınla birlikte | Ailen artık kimden yardım bekleyemeyeceğini bilsin diye | 7 gün |
 | **Başkalarının kayıtlarında geçen adın ve telefon numaran:** yazdıkları mesajlarda ve girdikleri kayıtlarda, kendileriyle ilgili bildirimlerde ve SOS kayıtlarında | Bu kayıtlar başkalarına ait olduğu için | Bildirimler ve SOS kayıtları 90 gün, diğerleri silinene kadar |
