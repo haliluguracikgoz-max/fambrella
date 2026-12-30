@@ -2,12 +2,12 @@
   "headline": {
     "map": "Toda la familia en un mismo mapa",
     "sos": "Pulsa 2 segundos y avisa a tu familia",
-    "coming": "Quién pide ayuda y quién va en camino",
+    "coming": "Quién pide ayuda\ny quién va en camino",
     "sharing": "Tú eliges quién te ve",
-    "question": "“Estoy bien” con un solo toque",
-    "timer": "¿Vuelves tarde? Pon el temporizador",
+    "question": "“Estoy bien”\ncon un solo toque",
+    "timer": "¿Vuelves tarde?\nPon el temporizador",
     "chat": "Un chat solo para tu familia",
-    "simple": "Pocos botones y bien grandes, si quieres"
+    "simple": "Pocos botones\ny bien grandes, si quieres"
   },
   "alt": {
     "map": "Mapa con seis miembros de la familia. Sofía lleva 40 minutos en la biblioteca, con la batería al 64 por ciento.",

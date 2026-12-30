@@ -51,7 +51,7 @@ jobs:
         run: node --test tool/sim/test/*.test.mjs
       - name: Store texts
         if: success() || failure()
-        run: node store/tool/listing.mjs check
+        run: node store/tool/listing.mjs check && node store/tool/console.mjs check
 
   app:
     if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/app') || endsWith(github.ref, '/all')
