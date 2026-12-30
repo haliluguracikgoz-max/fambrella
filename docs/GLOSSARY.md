@@ -21,7 +21,7 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | crash detection | kaza algılama | crash detection | détection d'accident | Unfallerkennung | detección de accidentes | detecção de acidente | كشف الحوادث |
 | precise location | tam konum | precise location | position exacte | genauer Standort | ubicación exacta | localização exata | الموقع الدقيق |
 | approximate location | yaklaşık konum | approximate location | position approximative | ungefährer Standort | ubicación aproximada | localização aproximada | الموقع التقريبي |
-| medicine, dose | ilaç, doz | medicine, dose | médicament, prise | Medikament, Einnahme | medicamento, dosis | medicamento, dose | دواء، جرعة |
+| medicine, dose | ilaç, doz | medicine, dose | médicament, prise | Medikament, Einnahme | medicamento, dosis | remédio, dose | دواء، جرعة |
 | health card | sağlık kartı | health card | fiche médicale | Notfallpass | ficha médica | ficha médica | البطاقة الصحية |
 | mood | ruh hali | mood | humeur | Stimmung | estado de ánimo | humor | المزاج |
 | appointment, calendar | randevu, takvim | appointment, calendar | rendez-vous, calendrier | Termin, Kalender | evento, calendario | compromisso, calendário | موعد، التقويم |
@@ -31,7 +31,7 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | protection stopped | koruma kapalı | protection off | protection désactivée | Schutz aus | protección desactivada | proteção desativada | الحماية متوقفة |
 | report (a message, a person) | bildir | report | signaler | melden | denunciar | denunciar | إبلاغ |
 | block | engelle | block | bloquer | blockieren | bloquear | bloquear | حظر |
-| main device | ana cihaz | main device | appareil principal | Hauptgerät | dispositivo principal | dispositivo principal | الجهاز الرئيسي |
+| main device | ana cihaz | main device | appareil principal | Hauptgerät | dispositivo principal | aparelho principal | الجهاز الرئيسي |
 | "remind me later" | Ertele | Later | Plus tard | Später | Más tarde | Mais tarde | لاحقًا |
 | activity feed | akış | activity | activité | Aktivität | actividad | atividade | أخبار العائلة |
 | invitation, its code | davet, davet kodu | invitation, invite code | invitation, code d'invitation | Einladung, Einladungscode | invitación, código de invitación | convite, código de convite | دعوة، رمز الدعوة |
@@ -174,3 +174,39 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 - The name of a family stands in « » inside a sentence. Quotation marks are « », and ¿ ¡ open what ? ! close.
 - The emergency number is never written out: it is another one in every country.
 - Android's own words differ between Spain ("Permitir siempre") and America ("Permitir todo el tiempo"): where a setting is quoted, its name comes from the phone, never from us. "No molestar" is the same everywhere.
+
+## Portuguese (pt)
+
+Written for Recife and Porto Alegre, and every sentence is understood at once in Lisbon.
+
+| Idea | We write | Not |
+|---|---|---|
+| medicine | remédio, also in the consent and on the card: it is the word families say | medicamento |
+| delete | Apagar (a list, a message, the account); Remover (a photo, a person from the family) | Excluir: "leave out" in Lisbon |
+| app, phone, device | app, celular, aparelho | aplicativo, smartphone, dispositivo. The one sentence of `docs/PLAY.md` 5.1 stays as it is |
+| "Are you OK?", when there is reason to worry | Você está bem? | Tudo bem?, which is only a hello |
+| "I'm safe" | Estou em segurança | Estou seguro: has a gender |
+| emergency services | Chamada de emergência | the number itself |
+| for 5 hours, 12 minutes ago | há 5 h; 12 min atrás | "há" for both: "Escola, há 45 min" has to mean that somebody is still there |
+| on the move; on the way | Em movimento, when nobody knows where to; A caminho, when there is a destination: a trip, or somebody coming to help | "A caminho" for both: in an emergency only who really comes is "a caminho" |
+| unreachable | Sem contato | Inacessível |
+| end (an SOS, a trip, a timer) | Encerrar, when somebody does it (Ayşe encerrou o SOS); Terminou, when it is over (O SOS terminou) | Finalizar, Cancelar, Acabou |
+| "Don't call, don't text" | Não ligue nem mande mensagem, the same in the app, on the lock screen, by SMS and by e-mail | Não ligue nem escreva: "write what?" |
+| the note to an SOS | Recado | Nota |
+| sign-in, signed in, sign out another device | Acesso (Novo acesso), a conta está conectada, Desconectar | Login, sessão; conta aberta: that is one in a bank |
+| basket of a shopping list | No carrinho | Na cesta |
+| settings | Ajustes for those of the app, Configurações for those of the phone | one word for both |
+| sound the siren | Tocar a sirene; a sirene toca | Acionar, Disparar |
+| the role of somebody | função | papel: "mudou seu papel na família" is a family drama |
+| delete the family, hand it over, removed from it | apagar o grupo da família, passar a administração, não está mais no grupo | apagar a família: slang for killing; não faz mais parte da família: what one says when disowning somebody |
+| X sees you | vê onde você está, vê sua localização | vê você: a question of eyesight |
+| we remind you | avisamos você, vamos avisar você | lembramos você: also "we remember you" |
+| a phone that cannot be reached | Sem contato com o celular de Ayşe | Ayşe: celular sem contato: a label, not a sentence |
+| it ended by itself | foi encerrado automaticamente | se encerrou sozinho |
+| a page of the app | tela | página: that is in a browser |
+
+- Roles, on every phone the same for women and men: Admin principal, Admin, Pessoa adulta, Familiar de mais idade, 13–17 anos, Ajuda a cuidar, Ajudante. Several admins: os admins.
+- Nobody knows whether Can is he or she. A person is the subject of a verb ("Can chegou", "Can está sem contato"), never of a word with a gender ("atrasado", "convidado"), and the others are "essa pessoa", "quem você escolheu", "sua família". Names stand where no article is needed: "o celular de Can" and "a localização de Can" are fine, "do Can" is not.
+- A button is an infinitive (Enviar, Tocar a sirene), an instruction an imperative (Segure por 2 segundos). The app is an unspoken "nós" (Avisamos sua família), never "a gente". "Avisamos", "apagamos" and "enviamos" are present and past at once: what is still to come, and a frightened reader could take for done, is "vamos avisar". "Te" only in what people say to each other (Já te ligo).
+- A short date brings its own full stop (30 de dez.), so no sentence ends with a date.
+- "guarda-chuva" in a title is written `guarda-\u2060chuva` in the file: the invisible joiner keeps the word on one line, and the hyphen stays the one of our font.
