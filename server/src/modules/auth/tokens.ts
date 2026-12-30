@@ -71,7 +71,7 @@ export async function signOut(ctx: Ctx, refreshToken: string): Promise<void> {
     .where(
       and(eq(refreshTokens.tokenHash, sha256(refreshToken)), gte(sessions.createdAt, devices.signedInAt)),
     );
-  if (device) await ctx.accounts.endDevices([device.id], { onItself: true });
+  if (device) await ctx.accounts.endDevices([device.id]);
 }
 
 export async function forgetOldTokens(ctx: Ctx, now: Date): Promise<void> {

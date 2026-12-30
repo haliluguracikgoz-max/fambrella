@@ -1,1 +1,12 @@
-{}
+{
+  "askTitle": "{name} añadió tus datos de salud",
+  "askBody": "¿Quieres que los guardemos? Hasta que digas que sí, nadie los ve y no hay recordatorios.",
+  "yesTitle": "{name} aceptó",
+  "yesBody": "Los datos de salud que añadiste están guardados.",
+  "yesBodyMeds": "Los datos de salud que añadiste están guardados. Ya están activos los recordatorios de los medicamentos.",
+  "noTitle": "{name} no quiere que guardemos datos de salud",
+  "noBody": "Borramos lo que añadiste.",
+  "noBodyMeds": "Borramos lo que añadiste. No habrá recordatorios.",
+  "changedTitle": "{name} actualizó tu ficha médica",
+  "changedBody": "Échale un vistazo y revisa que todo esté bien."
+}

@@ -706,7 +706,7 @@ The title is the first line that is true:
 - The day is the title of a group and not a word in every row: "Bugün", "Yarın", "4 Ocak Pazartesi", "Bir ara" (Some time) for what has no date. What is overdue stands first in "Bugün" with its day in `warn` below. A list without any date has no titles. The first title stands 4 below the title of the page, the others 32.
 - The face says who does it. Nobody yet: "Kim?" (Who?) in `caption`, 48 to touch, opens the faces.
 - While typing, the days and the people are chips over the field ("Bugün", "Yarın", "Başka gün", then the faces with their names): one tap each, and both may stay unanswered.
-- Ticked tasks sink as in the shopping list into one closed line at the end: "3 iş bitti" (3 done).
+- Ticked tasks sink as in the shopping list into one closed line at the end: "3 görev bitti" (3 done).
 - What is due today also stands in Bugün; a tick counts in both.
 
 ### `plan/task`, `plan/item`: one line of a list, opened
@@ -739,7 +739,7 @@ One row per list: icon, name, the first three things that are open, how many at 
 
 ### `chat/direct`: one other person
 - Same bubbles, but nobody has to be named: they start at 20, and the time stands below, on both sides alike. Below the name stands where the person is, in the words of the map ("Okul, 5 saattir"), nothing if the location is off. The phone calls.
-- States in words, last own message only: "Gönderiliyor", "İletildi", "Okundu". **Without internet** the line is `ink` with a clock, "İnternet gelince gider"; after 24 hours "Gitmedi. **Yeniden dene**". No red.
+- States in words, last own message only: "Gönderiliyor", "İletildi", "Okundu". **Without internet** the line is `ink` with a clock, "İnternet gelince gider"; after 24 hours "Gönderilemedi. **Yeniden dene**". No red.
 - As soon as something is typed, the quick replies go and the microphone becomes the arrow.
 - Blocked by me: instead of the field one line "Kemal engelli" and "Engeli kaldır" (dense). For the other one, as after somebody left: "Bu konuşmaya artık yazılamıyor."
 
@@ -747,7 +747,7 @@ One row per list: icon, name, the first three things that are open, how many at 
 The talk fades to 32 %, the microphone grows to 84 and is **the one lit thing**. Time as `heading`, the waveform of the real voice next to it, below it "Vazgeçmek için kaydır" with an arrow to the start side. Let go: sent. Slide up to the lock (a white disc of 44, 12 above): hands free, the lock becomes a stop, "Gönder" and "Sil" appear. At 1:50 the time turns to `warn`, at 2:00 it sends itself. Too short (below 1 s): "Konuşurken basılı tut". Playing: 1x, 1.5x, 2x by tapping the length.
 
 ### `chat/first`
-The empty talk: picture `chat` (176), "Hepimiz buradayız" / "We are all here", the quick replies ready to tap. Somebody of 13 to 17 also reads, once and only here: "Aile dışından kimseye adresini ya da fotoğrafını gönderme. Rahatsız eden mesaja basılı tut, bize bildir."
+The empty talk: picture `chat` (176), "Hepimiz buradayız" / "We are all here", the quick replies ready to tap. Somebody of 13 to 17 also reads, once and only here: "Aile dışından kimseye adresini ya da fotoğrafını gönderme. Rahatsız eden mesajı basılı tut, bize bildir."
 
 ### `chat/message`, `chat/report`, `chat/report-danger`, `chat/block`
 - Holding a message opens a sheet that repeats it, then "Kopyala" and "Bildir"; for an own one "Kopyala" and "Herkesten sil".

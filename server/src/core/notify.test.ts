@@ -60,8 +60,8 @@ describe('what concerns a person and no family', () => {
     const [push] = kit.pushes(can);
     if (!push) throw new Error('no message');
     await expect(elif.phone.press(push, 'undo')).rejects.toThrow('gone');
-    expect(await tablet.phone.press(push, 'undo')).toContain('düğme');
-    expect(await tablet.phone.press(push, 'undo')).toContain('düğme');
+    expect(await tablet.phone.press(push, 'undo')).toContain('buton');
+    expect(await tablet.phone.press(push, 'undo')).toContain('buton');
     expect(undone).toEqual([{ userId: can.id, value: 'x', deviceId: tablet.phone.deviceId }]);
     await clock.jump('25h');
     await expect(can.phone.press(push, 'undo')).rejects.toThrow('gone');

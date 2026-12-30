@@ -68,6 +68,20 @@ void main() {
     expect(d.now.recording!.wave, hasLength(48));
   });
 
+  _testVoice('the screen stays on for as long as somebody speaks', (d, mic) {
+    bool isOn() => d.app.phone.core.isScreenKeptOn;
+    d.done(d.recorder.begin());
+    expect(isOn(), isTrue);
+    d.done(d.recorder.end());
+    expect(isOn(), isFalse, reason: 'listening to it first is a quiet moment');
+
+    d.done(d.recorder.discard());
+    d.done(d.recorder.hold());
+    expect(isOn(), isTrue);
+    d.done(d.recorder.discard());
+    expect(isOn(), isFalse);
+  });
+
   test('a quiet voice has a shape, silence has none', () {
     expect(Recorder.waveOf([0, 0, 0]), [0, 0, 0]);
     expect(Recorder.waveOf([]), [0]);

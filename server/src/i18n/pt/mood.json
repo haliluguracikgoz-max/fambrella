@@ -1,1 +1,8 @@
-{}
+{
+  "questionTitle": "Como está seu humor?",
+  "questionBody": "Escolha uma carinha e conte para a sua família.",
+  "lowTitle": "{name} não está muito bem hoje",
+  "lowBody": "Uma ligação ou uma mensagem curta pode ajudar.",
+  "lowCall": "Ligar",
+  "dayNotOpen": "Você só pode escolher o humor dos últimos sete dias."
+}
