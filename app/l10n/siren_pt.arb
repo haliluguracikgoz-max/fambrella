@@ -26,7 +26,7 @@
   "sirenOffline": "Sem internet. Ligue ou mande um SMS.",
   "sirenLine": "{time} · “{message}”",
   "sirenSaidHere": "Respondeu “Estou aqui”",
-  "sirenIsSilent": "O celular não está fazendo som",
+  "sirenIsSilent": "O celular não toca",
   "sirenDoesNotAllow": "Não permite a sirene",
   "sirenRefusedBy": "{name} não permite a sirene",
   "sirenTooOften": "No máximo 5 sirenes por hora",

@@ -496,7 +496,8 @@ class _HereButton extends StatelessWidget {
               ),
               child: FbTap(
                 onTap: isSearching ? null : onPressed,
-                color: c.card,
+                // On the dark map `card` is hardly to be seen.
+                color: c.isDark ? c.line : c.card,
                 borderRadius: FbRadius.buttonAll,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: FbSize.touch),

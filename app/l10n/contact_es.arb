@@ -2,7 +2,7 @@
   "@@locale": "es",
   "contactNew": "¿A quién añadimos?",
   "contactName": "Nombre",
-  "contactRelation": "Relación contigo, opcional",
+  "contactRelation": "Quién es, opcional",
   "contactWhat": "Recibe un SMS si nadie responde a un SOS o si no hay internet. No necesita la aplicación.",
   "contactTell": "Fambrella no le dirá nada a {name}; cuéntaselo tú.",
   "contactTellThem": "Fambrella no le dirá nada; cuéntaselo tú.",
