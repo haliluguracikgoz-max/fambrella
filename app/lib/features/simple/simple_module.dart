@@ -2,6 +2,7 @@ import 'package:fambrella/features/simple/data/big_mode.dart';
 import 'package:fambrella/features/simple/simple_links.dart';
 import 'package:fambrella/features/simple/ui/big_call.dart';
 import 'package:fambrella/features/simple/ui/big_chat.dart';
+import 'package:fambrella/features/simple/ui/big_health.dart';
 import 'package:fambrella/features/simple/ui/big_home.dart';
 import 'package:fambrella/features/simple/ui/big_meds.dart';
 import 'package:fambrella/features/simple/ui/big_switch.dart';
@@ -34,11 +35,16 @@ final simpleModule = FeatureModule(
             return BigChat(id, key: ValueKey(id));
           },
         ),
-        if (FbBuild.health)
+        if (FbBuild.health) ...[
           GoRoute(
             path: SimpleLinks.meds.split('/').last,
             builder: (_, _) => const BigMeds(),
           ),
+          GoRoute(
+            path: SimpleLinks.health.split('/').last,
+            builder: (_, _) => const BigHealth(),
+          ),
+        ],
       ],
     ),
   ],

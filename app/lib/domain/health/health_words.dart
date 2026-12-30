@@ -1,4 +1,4 @@
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/core/l10n/l10n.dart';
 
 extension HealthWords on FbFormat {
   /// "A+" as doctors write it: "A Rh+". Turkish and German have a zero where the others

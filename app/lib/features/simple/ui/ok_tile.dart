@@ -21,6 +21,7 @@ class _OkTileState extends ConsumerState<OkTile> {
 
   /// Stands on the tile for a moment instead of its word.
   String? _answer;
+  bool _isForLater = false;
   Timer? _over;
 
   @override
@@ -41,8 +42,16 @@ class _OkTileState extends ConsumerState<OkTile> {
   }
 
   void _hasArrived() {
-    final told = context.l10n.simpleOkTold;
-    if (_answer != told) _show(told, BigSound.done);
+    final others = ref.read(familyNowProvider)?.others ?? const [];
+    final isHeard = others.isEmpty || others.any((one) => !one.hearsNothing);
+    final l10n = context.l10n;
+    final told = isHeard ? l10n.simpleOkTold : l10n.simpleOkUnseen;
+    if (_answer == told) return;
+    _show(
+      told,
+      sound: isHeard ? BigSound.done : BigSound.noted,
+      isForLater: !isHeard,
+    );
   }
 
   void _follow(OkState? before, OkState now) {
@@ -50,9 +59,12 @@ class _OkTileState extends ConsumerState<OkTile> {
     unawaited(ref.read(bigSoundProvider)(BigSound.noted));
   }
 
-  void _show(String answer, [BigSound? sound]) {
+  void _show(String answer, {BigSound? sound, bool isForLater = false}) {
     if (sound != null) unawaited(ref.read(bigSoundProvider)(sound));
-    setState(() => _answer = answer);
+    setState(() {
+      _answer = answer;
+      _isForLater = isForLater;
+    });
     _over?.cancel();
     _over = Timer(_shown, () => setState(() => _answer = null));
   }
@@ -67,7 +79,7 @@ class _OkTileState extends ConsumerState<OkTile> {
     return Semantics(
       liveRegion: _answer != null || state != OkState.arrived,
       child: BigTile(
-        icon: _answer == null && state == OkState.waiting
+        icon: (_answer == null ? state == OkState.waiting : _isForLater)
             ? FbIcons.clock
             : FbIcons.check,
         label:

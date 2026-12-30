@@ -123,6 +123,24 @@ void main() {
       expect(find.text('Haber verilemedi, tekrar dene'), findsNothing);
     });
 
+    testApp('while everybody has the app off nobody is told now', (
+      tester,
+      app,
+    ) async {
+      final phone = bigButtons(app, change: allOff);
+      await open(tester, app);
+      await tester.tap(find.text('İyiyim'));
+      await tester.settle();
+      expect(app.server.called(sayOk), hasLength(1), reason: 'for later');
+      expect(find.text('Ailene haber verildi'), findsNothing);
+      expect(find.text('Ailen sonra görecek'), findsOneWidget);
+      expect(find.byIcon(FbIcons.clock), findsOneWidget);
+      expect(phone.sounds, [BigSound.noted]);
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text('İyiyim'), findsOneWidget);
+      expect(find.byIcon(FbIcons.clock), findsNothing);
+    }, me: 'nermin');
+
     testApp('alone in the family nobody is told', me: 'nermin', (
       tester,
       app,

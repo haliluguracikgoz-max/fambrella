@@ -125,6 +125,8 @@ data class Member(
     val lastSeenAt: String? = null,
     val battery: Battery? = null,
     val phone: String? = null,
+    /** Their licence is over: Fambrella is off on their phone. Then [state] is `paused` or `sos`. */
+    val off: Boolean = false,
 )
 
 @Serializable
