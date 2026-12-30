@@ -132,6 +132,8 @@ class _ListFieldState extends ConsumerState<ListField> {
               child: FbChipRow(chosen: null, children: chips),
             ),
           Padding(
+            // Stays the same field when the chips come, and keeps the keyboard.
+            key: const ValueKey('field'),
             padding: FbSpace.page,
             child: FbTextField(
               controller: _text,

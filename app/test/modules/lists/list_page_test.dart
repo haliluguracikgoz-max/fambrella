@@ -56,10 +56,10 @@ void main() {
     }
   }
 
-  void push(WidgetTester tester, Widget page) => unawaited(
-    Navigator.of(
-      tester.element(find.byType(FbPage).last),
-    ).push(MaterialPageRoute<void>(builder: (_) => page)),
+  void push(TestApp app, Widget page) => unawaited(
+    app.router.routerDelegate.navigatorKey.currentState!.push(
+      MaterialPageRoute<void>(builder: (_) => page),
+    ),
   );
 
   /// Does with the page whatever one does with a list.
@@ -141,7 +141,7 @@ void main() {
     app.router.pop();
     await wait(tester);
     push(
-      tester,
+      app,
       _PageInMemory(
         FamilyList.fromJson(market()),
         onTitleHeld: () => fail('Nobody has held it'),
@@ -163,7 +163,7 @@ void main() {
     var held = 0;
     await app.open(tester);
     push(
-      tester,
+      app,
       _PageInMemory(FamilyList.fromJson(market()), onTitleHeld: () => held++),
     );
     await wait(tester);

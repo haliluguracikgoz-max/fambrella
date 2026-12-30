@@ -57,7 +57,7 @@ void main() {
     app,
   ) async {
     teachMoods(app);
-    for (final none in const ['meds', 'doses']) {
+    for (final none in const ['meds', 'doses', 'events', 'lists']) {
       app.server.answer('GET $familyPath/$none', listToJson([]));
     }
     await app.open(tester, path: Links.today);
