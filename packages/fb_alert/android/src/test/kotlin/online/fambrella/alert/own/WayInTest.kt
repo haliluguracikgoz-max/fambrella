@@ -10,17 +10,21 @@ import android.os.Looper
 import android.os.SystemClock
 import android.os.Vibrator
 import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
 import java.time.Duration
 import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import online.fambrella.alert.AlertPart
 import online.fambrella.alert.card.AlertActivity
 import online.fambrella.alert.own.OwnWay.State
+import online.fambrella.alert.ui.SosRing
 import online.fambrella.core.Envelope
 import online.fambrella.core.FbPerson
 import online.fambrella.core.SosEnd
@@ -86,6 +90,12 @@ class WayInTest {
     /** Whether we have opened the card ourselves since the last look. */
     private fun cardOpened(): Boolean = generateSequence { shadowOf(phone).nextStartedActivity }.toList()
         .any { it.component?.className == AlertActivity::class.java.name }
+
+    private fun ring(card: Activity): View? {
+        fun all(view: View): Sequence<View> =
+            sequenceOf(view) + if (view is ViewGroup) (0 until view.childCount).asSequence().flatMap { all(view.getChildAt(it)) } else emptySequence()
+        return all(card.window.decorView).firstOrNull { it is SosRing }
+    }
 
     private fun <A : Activity> ActivityController<A>.finished() {
         get().finish()
@@ -186,6 +196,26 @@ class WayInTest {
         assertFalse(cardOpened(), "the person has left the card")
         app.pause().stop()
         over()
+
+        // Above the lock screen there may be nothing but the card of the other one. The way stands in its corner.
+        for (what in calls) {
+            val tag = call(what)
+            val open = Robolectric.buildActivity(AlertActivity::class.java).setup()
+            assertTrue(pass(3000) { ring(open.get()) != null }, "$what: the way to the own SOS")
+            cardOpened()
+            assertTrue(ring(open.get())!!.performClick())
+            assertEquals(SosActivity::class.java.name, shadowOf(phone).nextStartedActivity?.component?.className)
+            assertNull(part.driver.current.value, "$what: it only opens the page")
+            open.pause()
+            val page = Robolectric.buildActivity(SosActivity::class.java, SosActivity.intent(phone)).setup()
+            open.stop()
+            assertTrue(pass(3000) { lies(tag) }, "$what: it makes room for the page")
+            page.finished()
+            assertTrue(pass(3000) { fills(tag) || cardOpened() }, "$what: the page is left, and the call is back")
+            open.get().finish()
+            open.destroy()
+            over()
+        }
 
         // The app is open, on its own page with the button.
         app.restart().resume()

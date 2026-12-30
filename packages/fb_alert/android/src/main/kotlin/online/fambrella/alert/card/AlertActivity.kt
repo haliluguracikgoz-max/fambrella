@@ -17,6 +17,7 @@ import kotlinx.coroutines.yield
 import online.fambrella.alert.board.Alert
 import online.fambrella.alert.board.AlertBoard
 import online.fambrella.alert.own.OwnWay
+import online.fambrella.alert.own.SosActivity
 import online.fambrella.alert.ring.Tune
 import online.fambrella.alert.ui.CardView
 import online.fambrella.alert.ui.FullScreen
@@ -112,6 +113,7 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
             Press.Emergency -> { alerts.silenced(key); part.dialler.emergency(this) }
             is Press.Open -> { alerts.silenced(key); open(press.link) }
             Press.StartSos -> part.startSos()
+            Press.OwnSos -> SosActivity.start(this)
             is Press.Pick -> alerts.picked(press.key)
             Press.Close -> alerts.closed(key)
         }

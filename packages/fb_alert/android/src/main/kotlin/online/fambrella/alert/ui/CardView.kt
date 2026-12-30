@@ -43,6 +43,7 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
     private var answers = emptyList<WideButton>()
     private var line: TextView? = null
     private var behind: View? = null
+    private var sos: View? = null
     private var card: Card? = null
     private var crown = 0f
     private var breath = 0f
@@ -94,6 +95,15 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
             }
         }
         answers.forEach(::addView)
+        sos = if (!card.ownSos) null else SosRing(context, look, on).also { ring ->
+            ring.setOnClickListener { press(Press.OwnSos) }
+            addView(ring)
+            // A screen reader says first what has happened and what one can answer.
+            (answers.lastOrNull() ?: items.last().view).let { last ->
+                if (last.id == NO_ID) last.id = generateViewId()
+                ring.accessibilityTraversalAfter = last.id
+            }
+        }
     }
 
     private fun plain(card: Card, on: Int, photos: (Face, Int, (Bitmap) -> Unit) -> Unit): List<Item> {
@@ -170,9 +180,10 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
             it.view.measure(MeasureSpec.makeMeasureSpec(room - look.px(16f), MeasureSpec.AT_MOST), any)
         }
         waiting?.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST), any)
+        MeasureSpec.makeMeasureSpec(look.px(SosRing.SIZE), MeasureSpec.EXACTLY).let { sos?.measure(it, it) }
 
         val foot = answers.sumOf { it.measuredHeight + look.px(12f) } - look.px(12f) + bottom()
-        val wanted = top() + content() + look.dp(20f)
+        val wanted = top(width) + content() + look.dp(20f)
         val under = waiting?.let { under(it, width) + it.measuredHeight + look.dp(16f) } ?: 0f
         val most = height - foot - max(look.dp(TIPS + 8f), under)
         crown = (height * if (answers.size > 1) 0.55f else 0.65f).coerceAtLeast(wanted).coerceAtMost(max(most, 0f))
@@ -189,7 +200,13 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
     /** Of a circle whose arc is [width] wide and [depth] high. */
     private fun radius(width: Float, depth: Float): Float = (width * width / 4 + depth * depth) / (2 * depth)
 
-    private fun top(): Int = max(look.px(40f), insetTop + look.px(12f))
+    private fun top(width: Int): Int {
+        val top = max(look.px(40f), insetTop + look.px(12f))
+        // A face has room beside the way to the own SOS, a wide title begins below it.
+        val first = shown().firstOrNull()?.view ?: return top
+        val besides = width / 2f - look.px(SIDE + SosRing.SIZE + 8f)
+        return if (sos == null || first.measuredWidth / 2f <= besides) top else max(top, insetTop + look.px(ABOVE + SosRing.SIZE + 8f))
+    }
 
     private fun bottom(): Int = max(look.px(36f), insetBottom + look.px(12f))
 
@@ -205,7 +222,7 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
             view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
         }
 
-        var y = top() + (crown.toInt() - top() - content()) / 2
+        var y = top(width).let { it + (crown.toInt() - it - content()) / 2 }
         shown().forEachIndexed { i, item ->
             if (i > 0) y += look.px(item.gap)
             put(item.view, y)
@@ -216,6 +233,11 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
         for (view in answers.asReversed()) {
             put(view, bottom - view.measuredHeight)
             bottom -= view.measuredHeight + look.px(12f)
+        }
+        sos?.let { view ->
+            val left = if (layoutDirection == LAYOUT_DIRECTION_RTL) look.px(SIDE) else width - look.px(SIDE) - view.measuredWidth
+            val top = insetTop + look.px(ABOVE)
+            view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
         }
         behind?.let { view ->
             val top = (crown + under(view, width)).toInt()
@@ -255,6 +277,10 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
     private companion object {
         /** How deep the arch is. */
         const val TIPS = 44f
+
+        /** Where the way to the own SOS stands, as in the bar of a page: from the side, and from the status bar. */
+        const val SIDE = 16f
+        const val ABOVE = 4f
         val FITS = listOf(Fit(1f, 1f, 72f), Fit(0.8f, 1f, 72f), Fit(0.6f, 0.9f, 64f), Fit(0f, 0.85f, 60f), Fit(0f, 0.7f, 56f), Fit(0f, 0.55f, 48f))
     }
 }

@@ -459,7 +459,7 @@ const WORDS = {
   'siren.start': { 'notify.title': 'Mehmet sana sesleniyor' },
   silent: {
     'notify.title': 'Arama, mesaj atma',
-    'notify.body': 'Zeynep sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, başka kimseye söyleme.',
+    'notify.body': 'Zeynep sessiz SOS gönderdi. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.',
   },
 };
 
@@ -1198,6 +1198,33 @@ const steps = {
       say(`  ${owner(text)}: ${lines.map((l) => l.trim().slice(0, 60)).join(' | ') || 'not in the list of those who got it'}`);
     }
     for (const l of denied.slice(0, 6)) say(`  ${l.trim().slice(0, 260)}`);
+  },
+
+  /** The person is taken out of the family while its cards lie on the locked phone. Only whoever needs help stays. */
+  async familyover() {
+    const lies = async (tag) => (await sh('dumpsys notification --noredact')).split('\n').some((l) => l.includes(`pkg=${APP} `) && l.includes(` tag=${tag} `));
+    const { families } = (await mock('config')).owner;
+    const tell = (list) => mock('config', { 'owner.families': list });
+    await setRinger('NORMAL');
+    await pin(true);
+    await lay();
+    const { notify: chat } = await mock('send', { template: 'chat' });
+    const { envelope: siren } = await alert('siren.start');
+    result('a message and a ringing siren of the family', !!(await until(() => lies(chat.tag), 5000)) && (await lies(siren.notify.tag)) && (await loudness()) !== null);
+    await tell([]);
+    result('… the family is over: both are gone', !!(await until(async () => !(await lies(chat.tag)) && !(await lies(siren.notify.tag)), 10_000)));
+    result('… it is still, and the card has closed', !!(await until(isStill, 5000)) && !(await front()).includes('AlertActivity'));
+    await picture('family-over');
+    await tell(families);
+    await takeBack();
+    await lay();
+    const { envelope: sos } = await alert('sos.start');
+    await tell([]);
+    await sleep(6000);
+    result('somebody still needs help: the family is over, and the SOS goes on', (await lies(sos.notify.tag)) && (await loudness()) !== null);
+    await takeBack();
+    result('… until the server says that it is over', !!(await until(isStill, 8000)));
+    await tell(families);
   },
 
   /** Android 16 writes out one new thing on the lock screen. The health card gets that place once after every unlocking. */
