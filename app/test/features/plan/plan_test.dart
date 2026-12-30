@@ -348,6 +348,7 @@ void main() {
     FakePlay(app);
     await app.open(tester, path: Links.menu);
     await tester.settle();
+    await tester.ensureVisible(find.text('Fambrella Plus'));
     await tester.tap(find.text('Fambrella Plus'));
     await tester.settle();
     expect(app.path, Links.plan);
