@@ -84,6 +84,7 @@ import online.fambrella.core.R
 import online.fambrella.core.ReceiptState
 import online.fambrella.core.ServiceHost
 import online.fambrella.core.SosKind
+import online.fambrella.core.WithoutPerson
 import online.fambrella.core.internal.account.ConfigKeeper
 import online.fambrella.core.internal.account.Receipts
 import online.fambrella.core.internal.account.Vitals
@@ -1193,6 +1194,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private fun watch() {
         // Without a delay, because the outbox tells the end of old calls as soon as it has started.
         scope.launch(start = CoroutineStart.UNDISPATCHED) { outbox.ends.collect { onEnd(it.call, it.delivery) } }
+        scope.launch { screens.arrivals.collect { if (it > 0) onArrival() } }
         scope.launch { screens.visible.collect { if (it) onAppVisible() } }
         scope.launch {
             // While the protection is stopped nobody tells this phone what the person has changed in the app. It asks
@@ -1268,8 +1270,20 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         if (tag.isNotEmpty()) buttons.onEnd(tag, delivery)
     }
 
+    /**
+     * A screen of ours has appeared, perhaps the card of an alert that nobody has asked for. A good moment to see that
+     * everything runs, but no sign that a person is there: only [onTouched] tells that.
+     */
     private suspend fun onAppVisible() {
         guards.refresh()
+        if (!active) return
+        serviceHost.ensure("app")
+        serviceHost.retryWorkers()
+        line.nudge("screen")
+    }
+
+    /** A person has opened the app. */
+    private suspend fun onArrival() {
         if (lockScreen.onPerson(isQuiet)) notice.refresh(serviceHost.running.value)
         if (prefs.ended) {
             ready.await()
@@ -1277,10 +1291,25 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         }
         if (!active) return
         serviceHost.ensure("app")
-        serviceHost.retryWorkers()
         line.nudge(LinkMachine.NUDGE_APP)
-        reportActivity(ActivityKind.App, now())
     }
+
+    /** A person does something on [screen]. Once a minute is enough, unless somebody has asked meanwhile how they are. */
+    fun onTouched(screen: Activity) {
+        val question = config.value?.summary?.question?.checkinId
+        val at = elapsed()
+        if (at - touchedAt < TOUCH_GAP_MS && question == touchedFor) return
+        touchedAt = at
+        touchedFor = question
+        reportActivity(ActivityKind.App, now())
+        if (screen !is WithoutPerson) scope.launch { onArrival() }
+    }
+
+    @Volatile
+    private var touchedAt = -TOUCH_GAP_MS
+
+    @Volatile
+    private var touchedFor: String? = null
 
     /** What only a running process is told, see [PhoneState.listen]. */
     private fun onHeard(what: String) {
@@ -1405,6 +1434,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         const val HELP_LATE_MS = 10 * 60_000L
         val PRESS_LIFE: Duration = Duration.ofDays(7)
         const val PLUGIN_MS = 5_000L
+        const val TOUCH_GAP_MS = 60_000L
         val PAUSE_WAIT: Duration = Duration.ofSeconds(6)
         const val REVOKED = "fb_core_revoked"
         const val STOPPED = "fb_core_stopped"
