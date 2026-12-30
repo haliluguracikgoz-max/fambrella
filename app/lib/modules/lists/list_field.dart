@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:fambrella/domain/domain.dart';
 import 'package:fambrella/modules/lists/amounts.dart';
-import 'package:fambrella/modules/lists/chip_line.dart';
 import 'package:fambrella/modules/lists/edge_to_edge.dart';
 import 'package:fambrella/modules/lists/family_list.dart';
 import 'package:fambrella/modules/lists/item_sheet.dart';
@@ -130,7 +129,7 @@ class _ListFieldState extends ConsumerState<ListField> {
           if (chips.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: ChipLine(children: chips),
+              child: FbChipRow(chosen: null, children: chips),
             ),
           Padding(
             padding: FbSpace.page,

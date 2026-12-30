@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:fambrella/domain/domain.dart';
 import 'package:fambrella/modules/lists/amounts.dart';
-import 'package:fambrella/modules/lists/chip_line.dart';
 import 'package:fambrella/modules/lists/family_list.dart';
 import 'package:fambrella/modules/people_picker.dart';
 import 'package:fambrella/modules/title_field.dart';
@@ -144,7 +143,7 @@ class _DayLine extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(dayProvider);
     final days = [today, _dayAfter(today)];
-    return ChipLine(
+    return FbChipRow(
       chosen: selected == null
           ? days.length + 1
           : days.contains(selected)
