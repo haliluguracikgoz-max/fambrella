@@ -2,6 +2,7 @@
 /// `import 'package:fambrella/modules/modules.dart';`
 library;
 
+export 'package:fambrella/core/fb_build.dart';
 export 'package:fambrella/core/map/fb_map.dart';
 export 'package:fambrella/core/native/native.dart';
 export 'package:fambrella/core/network.dart' show networkProvider;

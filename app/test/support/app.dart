@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:fambrella/app/app.dart';
 import 'package:fambrella/app/app_controller.dart';
 import 'package:fambrella/app/router.dart';
@@ -66,6 +67,9 @@ class TestApp {
   late final container = ProviderContainer(overrides: _overrides);
 
   GoRouter get router => container.read(routerProvider);
+
+  /// The texts on screen: `find.text(app.l10n.moodTitle)`.
+  L10n get l10n => FbFormat(look.language).l10n;
 
   /// Where the app is right now.
   String get path => router.state.uri.path;
@@ -220,6 +224,32 @@ void testApp(
     await body(tester, app);
     await app.close(tester);
   });
+});
+
+/// A test without a screen, for providers. It is Wednesday, 09:41, and nothing happens
+/// until `time.elapse(…)`:
+///
+/// ```dart
+/// testData('works offline', (time, app) {
+///   app.setOnline(false);
+///   final meds = app.container.listen(medsProvider, (_, _) {});
+///   time.elapse(const Duration(seconds: 1));
+///   expect(meds.read().value!.isOffline, isTrue);
+/// });
+/// ```
+void testData(
+  String description,
+  void Function(FakeAsync time, TestApp app) body, {
+  String? me = 'ayse',
+}) => test(description, () {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  FbFormat.prepare();
+  fakeAsync((time) {
+    final app = TestApp(me: me);
+    body(time, app);
+    app.container.dispose();
+    time.flushMicrotasks();
+  }, initialTime: shotTime);
 });
 
 /// Pictures of a page of the app in each of the [looks], see `shotWidget`.

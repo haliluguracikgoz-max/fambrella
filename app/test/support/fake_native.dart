@@ -134,6 +134,14 @@ class FakeCore with _Unknown implements FbCore {
       calls.add('cancelNotification $tag');
 
   @override
+  Future<void> snoozeReminder(String id, {int minutes = 10}) async =>
+      calls.add('snoozeReminder $id $minutes');
+
+  @override
+  Future<void> reminderDone(String idOrTag) async =>
+      calls.add('reminderDone $idOrTag');
+
+  @override
   Future<Map<Guard, GuardState>> protection() async => {...guards};
 
   @override
