@@ -180,9 +180,8 @@ class BirthdayWords {
 
   /// "Zeyneps", "Zeynepin", "Ayşenin": many people write it without an apostrophe.
   static const _endings = [
-    '',
-    's',
-    for (final n in ['', 'n'])
-      for (final vowel in ['ı', 'i', 'u', 'ü']) '$n${vowel}n',
+    ...['', 's'],
+    ...['ın', 'in', 'un', 'ün'],
+    ...['nın', 'nin', 'nun', 'nün'],
   ];
 }

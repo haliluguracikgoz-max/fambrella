@@ -1,6 +1,7 @@
 {
   "@@locale": "tr",
   "calendarTitle": "Takvim",
+  "calendarOne": "Randevu",
   "calendarNew": "Yeni randevu",
   "calendarAdd": "Takvime ekle",
   "calendarAdded": "Takvime eklendi",

@@ -18,9 +18,12 @@ import 'package:flutter/services.dart';
 /// One list: what is open, below it what is in the basket or done, and at the bottom
 /// the field where everybody writes.
 class ListScreen extends ConsumerStatefulWidget {
-  const ListScreen({required this.id, super.key});
+  const ListScreen({required this.id, this.isWriting = false, super.key});
 
   final String id;
+
+  /// Somebody has come to write something down for today.
+  final bool isWriting;
 
   @override
   ConsumerState<ListScreen> createState() => _ListScreenState();
@@ -255,7 +258,9 @@ class _ListScreenState extends ConsumerState<ListScreen> {
                 onPressed: () => _openMenu(list),
               ),
           ],
-          bottom: list == null ? null : ListField(list: list, onAdd: _add),
+          bottom: list == null
+              ? null
+              : ListField(list: list, isWriting: widget.isWriting, onAdd: _add),
           body: FbData(
             value: answer,
             onRetry: () => ref.invalidate(listsProvider),

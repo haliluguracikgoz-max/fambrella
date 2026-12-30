@@ -38,7 +38,17 @@ final calendarModule = FeatureModule(
       path: '/calendar',
     ),
   ],
-  today: const TodaySource(items: calendarToday),
+  today: TodaySource(
+    items: calendarToday,
+    adds: [
+      TodayAdd(
+        order: 10,
+        icon: FbIcons.calendarBlank,
+        label: (l) => l.calendarOne,
+        path: '/calendar/new',
+      ),
+    ],
+  ),
   // A change can be refused long after its page was closed.
   overlay: (context, ref) {
     ref.listen(calendarRefusalsProvider, (_, refusal) {

@@ -2,6 +2,10 @@
   "@@locale": "en",
   "listsTitle": "Lists",
   "listsListTitle": "List",
+  "listsTask": "To-do",
+  "@listsTask": {
+    "description": "One thing to do. What the plus of Today can add."
+  },
   "@listsListTitle": {
     "description": "Title of the page while the list is still loading."
   },

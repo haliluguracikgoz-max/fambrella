@@ -12,8 +12,6 @@ TodayItems listsToday(BuildContext context, WidgetRef ref) {
   final format = context.format;
   final today = ref.watch(dayProvider);
   final me = ref.watch(meProvider);
-  final lists = ref.watch(listsProvider);
-  final answer = lists.hasError ? null : lists.valueOrNull;
 
   bool isForToday(ListItem item) {
     final due = item.due;
@@ -22,14 +20,10 @@ TodayItems listsToday(BuildContext context, WidgetRef ref) {
     return item.doneAt?.toLocal().isAfter(today) ?? true;
   }
 
-  return TodayItems(
-    isLoading: lists.isLoading && answer == null,
-    problem: switch (lists.error) {
-      final ApiError error => error,
-      _ => answer?.problem,
-    },
-    [
-      for (final list in answer?.value ?? <FamilyList>[])
+  return TodayItems.from(
+    ref.watch(listsProvider),
+    (lists) => [
+      for (final list in lists)
         for (final item in list.items.where(isForToday))
           TodayItem(
             id: 'task-${item.id}',
@@ -44,5 +38,6 @@ TodayItems listsToday(BuildContext context, WidgetRef ref) {
             onTap: () => context.push(Links.list(list.id)),
           ),
     ],
+    refresh: () => ref.read(listsProvider.notifier).refresh(),
   );
 }

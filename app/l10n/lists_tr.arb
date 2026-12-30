@@ -2,6 +2,7 @@
   "@@locale": "tr",
   "listsTitle": "Listeler",
   "listsListTitle": "Liste",
+  "listsTask": "Görev",
   "listsNew": "Yeni liste",
   "listsCreate": "Listeyi oluştur",
   "listsName": "Listenin adı",

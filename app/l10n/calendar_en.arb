@@ -1,6 +1,10 @@
 {
   "@@locale": "en",
   "calendarTitle": "Calendar",
+  "calendarOne": "Appointment",
+  "@calendarOne": {
+    "description": "What the plus of Today can add, below it: To-do."
+  },
   "calendarNew": "New appointment",
   "@calendarNew": {
     "description": "Button, and the hint where the title of a new appointment is typed."

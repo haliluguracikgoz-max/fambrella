@@ -9,16 +9,11 @@ import 'package:flutter/widgets.dart';
 TodayItems calendarToday(BuildContext context, WidgetRef ref) {
   final today = ref.watch(dayProvider);
   final family = ref.watch(familyNowProvider);
-  final events = ref.watch(eventsProvider(monthOf(today)));
-  final answer = events.hasError ? null : events.valueOrNull;
-  return TodayItems(
-    isLoading: events.isLoading && answer == null,
-    problem: switch (events.error) {
-      final ApiError error => error,
-      _ => answer?.problem,
-    },
-    [
-      for (final event in eventsOn(answer?.value ?? const [], today))
+  final events = eventsProvider(monthOf(today));
+  return TodayItems.from(
+    ref.watch(events),
+    (all) => [
+      for (final event in eventsOn(all, today))
         TodayItem(
           id: 'event-${event.id}-${dayToJson(event.day)}',
           title: event.title,
@@ -38,5 +33,6 @@ TodayItems calendarToday(BuildContext context, WidgetRef ref) {
           onTap: () => context.push(eventLink(event)),
         ),
     ],
+    refresh: () => ref.read(events.notifier).refresh(),
   );
 }

@@ -17,9 +17,17 @@ typedef AddLines =
 /// Where one writes on a list, like on paper: type, enter, type, enter. Above it stand
 /// the usual things to touch, and for a to-do list who and when.
 class ListField extends ConsumerStatefulWidget {
-  const ListField({required this.list, required this.onAdd, super.key});
+  const ListField({
+    required this.list,
+    required this.onAdd,
+    this.isWriting = false,
+    super.key,
+  });
 
   final FamilyList list;
+
+  /// Begins with the keyboard, and with today.
+  final bool isWriting;
   final AddLines onAdd;
 
   @override
@@ -38,6 +46,7 @@ class _ListFieldState extends ConsumerState<ListField> {
   @override
   void initState() {
     super.initState();
+    if (widget.isWriting) _due = ref.read(dayProvider);
     _focus.addListener(_onFocus);
   }
 
@@ -126,6 +135,7 @@ class _ListFieldState extends ConsumerState<ListField> {
             child: FbTextField(
               controller: _text,
               focusNode: _focus,
+              autofocus: widget.isWriting,
               hint: submit,
               spokenLabel: submit,
               keyboardType: TextInputType.text,
