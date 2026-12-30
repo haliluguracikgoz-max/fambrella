@@ -40,6 +40,7 @@ import online.fambrella.alert.emergency.Dialler
 import online.fambrella.alert.health.Health
 import online.fambrella.alert.health.HealthNotice
 import online.fambrella.alert.own.OwnNotice
+import online.fambrella.alert.own.OwnWay
 import online.fambrella.alert.own.SosActivity
 import online.fambrella.alert.own.SosPages
 import online.fambrella.alert.quick.Shortcuts
@@ -98,6 +99,7 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     val driver = SosDriver(world, core.scope, marker.read())
     private val notice = OwnNotice(app, core)
     private val shortcuts = Shortcuts(app, core)
+    val way = OwnWay(core.scope, driver.sos, core.appVisible)
 
     /** When this process began; what is older comes from before a restart. */
     private val startedMs = SystemClock.elapsedRealtime()
@@ -107,11 +109,14 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
 
     /** What the person has been called to the page of an own SOS for. */
     private var announced: String? = null
+
+    /** What rang when the card was in front, see [opened]. */
+    @Volatile private var seen: String? = null
     private var doubtedMs = -DOUBT_AGAIN_MS
 
     private val phone = PhoneAlerts(
         app, core, clock, ringer, ::around, quiet = { driver.quiet.value }, onCrash = { driver.start(SosKind.Crash, null, null, null) },
-        isCardOpen = { front.let { it is AlertActivity && !it.isFinishing } },
+        way = way::now, isCardOpen = { front.let { it is AlertActivity && !it.isFinishing } },
     )
     val alerts: Alerts = Alerts(phone, core.scope)
 
@@ -276,6 +281,9 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
         driver.quiet.each(::beQuiet)
         driver.sos.map { sos -> sos?.takeIf { it.kind != SosKind.Silent }?.id }.distinctUntilChanged().each { if (it != null) alerts.calledForHelp() }
         core.appVisible.each { if (it) opened() }
+        way.states.each { ringer.aside.value = it != OwnWay.State.Free }
+        // What sounds while the person goes to their own SOS makes room, and comes back afterwards.
+        core.scope.launch { way.states.drop(1).collectLatest { guarded { alerts.callAgain() } } }
         // Who gets a message, and whether one can go out, may have changed.
         core.config.each {
             driver.wake()
@@ -315,12 +323,22 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     }
 
     private suspend fun opened() {
-        // Whoever opens the app while it rings, for example because Android shows no notification of ours, sees why.
-        if (alerts.board.value.sounding != null) AlertActivity.start(app)
+        // Whoever opens the app while it rings, for example because Android shows no notification of ours, sees why. But
+        // whoever has left the card wants something else in the app, perhaps the button for their own SOS.
+        val round = ringing()
+        if (round != null && round != seen && way.now == OwnWay.State.Free) AlertActivity.start(app)
         core.awaitReady()
         // In the language of the app, which may just have been changed.
         shortcuts.refresh(standing(), canSayOk())
     }
+
+    /** The card is in front of the person. */
+    fun cardSeen() {
+        ringing()?.let { seen = it }
+    }
+
+    /** What rings now. The next round of a siren is a new one. */
+    private fun ringing(): String? = alerts.board.value.sounding?.let { "${it.key}@${it.since.wallMs}" }
 
     // The SOS of this phone
 

@@ -56,7 +56,7 @@ export function registerSpared(ctx: Ctx): void {
     if (!person) return;
     const now = ctx.clock.now();
     const { userId } = person;
-    if ((await ctx.link.reachable(userId)).now) {
+    if (await ctx.link.answers(userId)) {
       await ctx.bus.emit('person.reached', { ...who, userId, type: null, data: {}, at: now });
     } else if (plus(now, AGAIN) <= new Date(until)) {
       await schedule(ctx, plus(now, AGAIN), spared);

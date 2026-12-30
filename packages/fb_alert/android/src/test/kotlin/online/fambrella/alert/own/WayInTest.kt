@@ -1,0 +1,212 @@
+package online.fambrella.alert.own
+
+import android.app.Activity
+import android.app.Application
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.Intent
+import android.content.pm.ShortcutManager
+import android.os.Looper
+import android.os.SystemClock
+import android.os.Vibrator
+import android.view.MotionEvent
+import java.time.Duration
+import kotlin.concurrent.thread
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import online.fambrella.alert.AlertPart
+import online.fambrella.alert.card.AlertActivity
+import online.fambrella.alert.own.OwnWay.State
+import online.fambrella.core.Envelope
+import online.fambrella.core.FbPerson
+import online.fambrella.core.SosEnd
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+
+/**
+ * The whole part with the core behind it: somebody else calls, and the person needs help themselves in that moment. No
+ * way to the own SOS may end on the card of the other one. One story, because the part lives as long as the process.
+ */
+@RunWith(RobolectricTestRunner::class)
+class WayInTest {
+    /** Any screen of the app. */
+    class App : Activity()
+
+    private val phone: Application = RuntimeEnvironment.getApplication()
+    private val shade = phone.getSystemService(NotificationManager::class.java)
+    private val vibrator = shadowOf(phone.getSystemService(Vibrator::class.java)).apply { setHasVibrator(true) }
+    private val part = AlertPart.get(phone)
+    private var number = 0
+
+    private val calls = listOf(
+        """"type":"siren.start","data":{"sirenId":"%s","ringSec":60}""",
+        """"type":"sos.start","data":{"sosId":"%s","kind":"sos"}""",
+        """"type":"timer.alert","data":{"timerId":"%s"}""",
+    )
+
+    /** Lets the time of the phone go as fast as ours, because half of the part lives in threads of its own. */
+    private fun pass(ms: Long, until: () -> Boolean = { false }): Boolean {
+        val end = System.nanoTime() + ms * 1_000_000
+        while (System.nanoTime() < end) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+            if (until()) return true
+            Thread.sleep(20)
+        }
+        return until()
+    }
+
+    /** Somebody else calls. Returns the tag of the notification. [loudest]: nothing more urgent sounds. */
+    private fun call(what: String, loudest: Boolean = true): String {
+        val id = "e${number++}"
+        val envelope = Envelope.parse(
+            """{"v":1,"id":"$id","priority":"critical","memberId":"m-$id","notify":{"channel":"sos","title":"Başlık","body":"Metin","tag":"$id"},${what.format(id)}}""",
+        )!!
+        thread(isDaemon = true) { runBlocking { part.alerts.arrived(envelope) } }
+        assertTrue(pass(10_000) { note(id) != null && (!loudest || part.alerts.board.value.sounding?.tag == id) }, "the alert $id is there")
+        return id
+    }
+
+    private fun note(tag: String): Notification? = shade.activeNotifications.firstOrNull { it.tag == tag }?.notification
+
+    /** Without a sound and without a word: it does not even come down from above. */
+    private fun lies(tag: String) = note(tag).let { it != null && it.fullScreenIntent == null && it.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0 }
+
+    private fun falls(tag: String) = note(tag).let { it != null && it.fullScreenIntent == null && it.flags and Notification.FLAG_ONLY_ALERT_ONCE == 0 }
+
+    private fun fills(tag: String) = note(tag)?.fullScreenIntent?.let { shadowOf(it).savedIntent.component?.className } == AlertActivity::class.java.name
+
+    /** Whether we have opened the card ourselves since the last look. */
+    private fun cardOpened(): Boolean = generateSequence { shadowOf(phone).nextStartedActivity }.toList()
+        .any { it.component?.className == AlertActivity::class.java.name }
+
+    private fun <A : Activity> ActivityController<A>.finished() {
+        get().finish()
+        pause().stop().destroy()
+    }
+
+    private fun over() {
+        part.alerts.board.value.alerts.forEach { part.alerts.over(it.key) }
+        pass(300)
+        cardOpened()
+    }
+
+    /** What each way in opens. The big widget and the small one share theirs, and so do the shortcut and the tile. */
+    private fun ways(): Map<String, Intent> {
+        val shortcut = assertNotNull(phone.getSystemService(ShortcutManager::class.java).dynamicShortcuts.firstOrNull { it.id == "sos" }?.intent)
+        return mapOf(
+            "widget" to Intent("online.fambrella.action.SOS").setPackage(phone.packageName),
+            "shortcut" to shortcut,
+            "tile and notification" to shadowOf(SosActivity.pending(phone)).savedIntent,
+            "button of the notification" to shadowOf(SosActivity.pending(phone, emergency = true)).savedIntent,
+        )
+    }
+
+    @Test fun `whatever sounds and whatever arrives, the way to the own SOS is free`() {
+        val app = Robolectric.buildActivity(App::class.java).setup()
+        assertTrue(pass(5000) { phone.getSystemService(ShortcutManager::class.java).dynamicShortcuts.isNotEmpty() })
+        app.pause().stop()
+        pass(1500)
+        cardOpened()
+
+        // Android may open the card in the very moment in which the person goes to the page. Then it goes at once.
+        val going = Robolectric.buildActivity(SosActivity::class.java, SosActivity.intent(phone)).create()
+        assertEquals(State.InFront, part.way.now)
+        val byItself = Robolectric.buildActivity(AlertActivity::class.java, shadowOf(AlertActivity.pending(phone)).savedIntent).create()
+        assertTrue(byItself.get().isFinishing)
+        byItself.destroy()
+        // Whoever touches the notification of the other one gets the card.
+        assertNotNull(shadowOf(AlertActivity.pending(phone, "sos:s")).savedIntent.data)
+        going.destroy()
+        assertEquals(State.Free, part.way.now)
+
+        for ((name, way) in ways()) {
+            assertEquals(SosActivity::class.java.name, phone.packageManager.resolveActivity(way, 0)?.activityInfo?.name, name)
+            for (what in calls) {
+                val first = call(what)
+                assertTrue(pass(3000) { fills(first) }, "$name, $what: with nothing else on the screen the card opens")
+                assertTrue(pass(3000) { vibrator.isVibrating })
+                cardOpened()
+
+                val page = Robolectric.buildActivity(SosActivity::class.java, way).setup()
+                assertTrue(pass(3000) { lies(first) }, "$name, $what: it makes room for the page")
+                assertTrue(pass(2000) { !vibrator.isVibrating }, "… and does not shake the button")
+                // Once longer than the phone looks whether somebody has seen the alert.
+                pass(if (number == 1) 5500 else 300)
+                val second = call(calls[(calls.indexOf(what) + 1) % calls.size], loudest = false)
+                pass(800)
+                assertFalse(cardOpened(), "$name, $what: no card opens above the page")
+                assertTrue(lies(first) && lies(second), "$name, $what: both lie in the notifications")
+                assertFalse(page.get().isFinishing)
+
+                page.finished()
+                val loudest = part.alerts.board.value.sounding!!.tag
+                assertTrue(pass(3000) { fills(loudest) || cardOpened() }, "$name, $what: the page is left, and the call is back")
+                assertTrue(pass(3000) { vibrator.isVibrating })
+                over()
+            }
+        }
+
+        // The own SOS runs, started on the wrist, and nobody looks at the phone.
+        val own = part.startSos()
+        assertTrue(pass(3000) { part.way.now == State.Taken })
+        for (what in calls) {
+            val tag = call(what)
+            pass(800)
+            assertTrue(falls(tag), "$what: it comes down from above, but no card opens")
+            assertFalse(cardOpened())
+            assertFalse(vibrator.isVibrating)
+            over()
+        }
+        val late = call(calls[1])
+        part.endSos(own, SosEnd.Safe)
+        assertTrue(pass(5000) { fills(late) || cardOpened() }, "the own SOS is over, and the other one is back")
+        over()
+
+        // Whoever opens the app while it rings sees why, but only once: then the tab with the button can be reached.
+        call(calls[0])
+        cardOpened()
+        app.restart().resume()
+        assertTrue(pass(3000, ::cardOpened), "nobody has seen the card yet")
+        app.pause().stop()
+        val card = Robolectric.buildActivity(AlertActivity::class.java).setup()
+        pass(500)
+        card.finished()
+        pass(500)
+        cardOpened()
+        app.restart().resume()
+        pass(1500)
+        assertFalse(cardOpened(), "the person has left the card")
+        app.pause().stop()
+        over()
+
+        // The app is open, on its own page with the button.
+        app.restart().resume()
+        part.way.showsInApp(true)
+        val inApp = call(calls[0])
+        pass(800)
+        assertFalse(cardOpened(), "no card above the page of the app")
+        assertTrue(lies(inApp))
+        part.way.showsInApp(false)
+        assertTrue(pass(3000, ::cardOpened), "that page is left")
+        over()
+
+        // Any page of the app, and a finger holds the big button on it.
+        val finger = FbPerson(app.get())
+        fun touch(action: Int) = SystemClock.uptimeMillis().let { finger.onTouch(MotionEvent.obtain(it, it, action, 10f, 10f, 0)) }
+        touch(MotionEvent.ACTION_DOWN)
+        call(calls[1])
+        pass(1000)
+        assertFalse(cardOpened(), "the button is not pulled away from under the finger")
+        touch(MotionEvent.ACTION_UP)
+        assertTrue(pass(2000, ::cardOpened), "the finger is gone")
+        over()
+    }
+}

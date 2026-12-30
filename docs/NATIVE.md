@@ -134,7 +134,7 @@ Never in any manifest: `CAMERA`, `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, `RE
 - Plugins do not depend on each other. They meet in `core.ports.location` and `core.ports.alert`.
 - Use `core.now()` for every time that is sent or compared, and `core.storage.context` for a database or preferences of your own.
 - Signs of life are sent by the core. Report what the person does with `reportActivity(kind)`.
-- **Only what a person did counts as use, never what appeared on the screen.** "İyi misin?" goes out as critical after five minutes, its card opens by itself above the lock screen, and until 30 December the core took that for somebody using the app: the server ended the question with "ok", and nobody was told about a person who may have been lying on the floor. What counts is a touch, a key, a click or an exploring finger of a screen reader, a button, unlocking and movement. What does not count is a screen that opens, a phone that lights up, and the app that lies open below. Every screen that a person uses passes on what arrives there to an `FbPerson`, as `MainActivity` does. Not from `onUserInteraction()`: Android calls that too when another app opens a screen on top (`Activity.performUserLeaving`). Touches on the health card do not count, because that is somebody who has found the phone.
+- **Only what a person did counts as use, never what appeared on the screen.** "İyi misin?" goes out as critical after five minutes, its card opens by itself above the lock screen, and until 30 December the core took that for somebody using the app: the server ended the question with "ok", and nobody was told about a person who may have been lying on the floor. What counts is a touch, a key, a click or an exploring finger of a screen reader, a button, unlocking and movement. What does not count is a screen that opens, a phone that lights up, and the app that lies open below. Every screen that a person uses passes on what arrives there to an `FbPerson`, as `MainActivity` does. Not from `onUserInteraction()`: Android calls that too when another app opens a screen on top (`Activity.performUserLeaving`). Touches on the health card do not count, because that is somebody who has found the phone. The remembered time of the last use is repeated with every sign of life; one that lies more than two minutes ahead was written down while the clock was wrong, so the core forgets it and the server does not count it.
 - A screen that comes without the person of the phone, like the card of an alert and the health card, is marked with `WithoutPerson`. Then it neither starts a protection again that the person has ended, nor brings the line back to the lock screen after a silent SOS. Both need a person who opens the app.
 
 ## fb_location
@@ -266,6 +266,7 @@ class FbAlert {
   Future<String> startSos({required SosKind kind, String? note}); // returns the id at once, works offline
   Future<void> endSos(String id, {required bool mistake});
   Stream<SosProgress?> get sos;                 // sending, sent, sms(sent, failed), seen, coming, ended
+  Future<void> sosPage({required bool isOpen}); // the app shows its own SOS button to hold, or no longer does
   Future<void> testSiren({Duration length});    // so the person can hear that it works
   Future<void> stopSound();
   Future<String> emergencyNumber();             // by the country the phone is in, 112 by default
@@ -280,6 +281,19 @@ Siren and SOS sound on the alarm stream at full volume with the earlier volume r
 It also shows every other envelope with `priority: 'critical'`, for example "Yardım lazım" or the alert of a safety timer: same sound, a full-screen card made of `notify` with its title, text, face and buttons. A `silent` SOS from somebody else has no phone number and no call button.
 
 While a silent SOS runs on this phone, everything that makes a sound or shows itself is held back, also reminders, and the ringer is set to silent (to vibrate or volume 0 where Android does not allow more) and put back afterwards. Its SMS go to `sos.silentSmsRecipients`, never to `sos.smsRecipients`.
+
+**The way to the own SOS is never covered.** Whoever needs help themselves in the moment when somebody else calls must get to the button. `OwnWay.kt` knows about it:
+
+| | Alerts of others | "Kaza mı oldu?", the own timer, "İyi misin?" |
+| --- | --- | --- |
+| The page with the button is in front (`SosActivity`, or the page of the app that says so with `sosPage`) | lie in the notifications, no card, nothing comes down from above | come down from above, no card |
+| The own loud SOS runs, or the person has gone from that page to the dialler or the SMS app (two minutes at most) | come down from above, no card | the same; while the own SOS runs nobody asks |
+| Neither | the card | the card |
+
+- In the first two rows what others send sounds at an eighth of its loudness and does not vibrate, so that a screen reader and the button that is being held are not drowned. It still sounds, and the server hears `ringing`. Afterwards it is as loud as before, and the card opens if nobody has answered.
+- A finger on any screen of ours may hold a button for the own SOS (tab, big buttons). So a card waits until it is lifted, a second longer than the button has to be held at most.
+- Touching the notification of the other one opens their card all the same.
+- Whoever opens the app while it rings gets the card, but only when it has not been in front yet. Otherwise nobody would get past it to the button in the app.
 
 What nobody would expect:
 

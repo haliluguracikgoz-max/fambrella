@@ -62,6 +62,8 @@ class TitleField extends StatelessWidget {
           decoration: InputDecoration.collapsed(
             hintText: hint,
             hintStyle: style.tinted(context.colors.inkSoft),
+            // A question of two lines leaves no empty one below a short title.
+            maintainHintSize: false,
           ),
         );
       },

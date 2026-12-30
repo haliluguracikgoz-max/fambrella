@@ -125,6 +125,8 @@ class _Phone {
         return live;
       }),
     ]);
+    // A new phone knows of no family, not of the one all other tests begin with.
+    await app.settings.set('user.memberships', null);
     final phone = _Phone._(name, app, store);
     app.container
       ..listen(licenceProvider, (_, _) {})

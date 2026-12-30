@@ -52,12 +52,17 @@ void main() {
   );
   page('name', '/start/name', prepare: (_, _) {}, act: typed('Ayşe'));
   page('family', '/start/family', prepare: (_, _) {});
+  page('new', '/start/new', prepare: (_, _) {}, act: typed('Bizimkiler'));
   page(
-    'new',
+    'new_refused',
     '/start/new',
     looks: _few,
-    prepare: (_, _) {},
-    act: typed('Bizimkiler'),
+    prepare: (_, server) => server.isMinor(),
+    act: (tester, app) async {
+      await typed('Bizimkiler')(tester, app);
+      await tester.settle();
+      await app.press(tester, app.l10n.onboardingNewDone);
+    },
   );
   page('join', '/start/code', prepare: (_, _) {}, act: typed('K7'));
   page(
@@ -133,7 +138,7 @@ void main() {
     Links.inviteSomebody,
     prepare: (_, server) => server.found('Bizimkiler'),
   );
-  const invitation = '${Links.inviteSomebody}/$selin';
+  final invitation = Links.invitation(selin);
   void hasInvited(TestApp app, Newcomer server) {
     server.found('Bizimkiler');
     inviteSelin(app, who: ['ayse'], left: const Duration(hours: 48));

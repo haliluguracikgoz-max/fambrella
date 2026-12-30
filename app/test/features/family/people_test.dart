@@ -260,6 +260,43 @@ void main() {
     expect(app.path, Links.inviteSomebody);
   });
 
+  testApp('somebody of 13 to 17 can join another family, but founds none', (
+    tester,
+    app,
+  ) async {
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    await more(tester, app);
+    expect(find.text('Başka aileye katıl'), findsOneWidget);
+    expect(find.text('Yeni aile kur'), findsNothing);
+  }, me: 'can');
+
+  testApp('a child elsewhere hears it on the page', (tester, app) async {
+    app.server.on(
+      'POST /families',
+      (_) => throw const FakeError(403, 'forbidden', message: 'Yalnızca 18'),
+    );
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    await more(tester, app);
+    await press(tester, 'Yeni aile kur');
+    expect(
+      find.text(app.l10n.onboardingNewMinor),
+      findsNothing,
+      reason: 'whoever is in a family knows how one gets into it',
+    );
+    await tester.enterText(find.byType(TextField), 'Annemler');
+    await tester.pump();
+    await press(tester, app.l10n.onboardingNewDone);
+    expect(find.text('Yalnızca 18'), findsOneWidget);
+    await press(tester, app.l10n.onboardingHaveInvite);
+    expect(app.path, Links.joinFamily);
+    // Back to the family, and not into the refusal.
+    app.router.pop();
+    await tester.settle();
+    expect(app.path, Links.family);
+  });
+
   testApp('without internet it shows what it knows', (tester, app) async {
     await app.open(tester);
     await tester.settle();

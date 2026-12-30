@@ -474,7 +474,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                     put("at", now().toIso())
                     put("timezone", ZoneId.systemDefault().id)
                     put("battery", phone.battery().toJson())
-                    put("lastActivityAt", prefs.activityAt.takeIf { it > 0 }?.let(Instant::ofEpochMilli).toJson())
+                    put("lastActivityAt", lastActivity()?.let(Instant::ofEpochMilli).toJson())
                     put("ringer", phone.ringer().id)
                     put("protection", protection())
                     put("configVersion", version())
@@ -489,7 +489,17 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
             override fun remember(at: Instant): Boolean {
                 val ms = at.toEpochMilli()
-                return (ms > prefs.activityAt).also { if (it) prefs.activityAt = ms }
+                val known = lastActivity() ?: 0
+                return (ms > known || known > clock.now()).also { if (it) prefs.activityAt = ms }
+            }
+
+            /**
+             * A time that is still to come was written down while the clock was wrong. It is forgotten: every sign of life
+             * would say that somebody has just been there, and no finger would count until then.
+             */
+            private fun lastActivity(): Long? {
+                if (prefs.activityAt > clock.now() + ACTIVITY_AHEAD_MS) prefs.activityAt = 0
+                return prefs.activityAt.takeIf { it > 0 }
             }
         },
     )
@@ -1460,6 +1470,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         const val AWAKE_NOTE_MS = 6 * 3600_000L
         const val CLOCK_MOVED_MS = 5_000L
         const val CLOCK_SEEN_MS = 1_000L
+
+        /** The server takes a time that is at most so far ahead for now. */
+        const val ACTIVITY_AHEAD_MS = 2 * 60_000L
         const val ALIVE_MS = 4 * 60_000L
         const val HOLE_MS = 30 * 60_000L
 

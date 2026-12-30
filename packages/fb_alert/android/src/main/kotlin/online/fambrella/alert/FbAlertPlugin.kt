@@ -38,6 +38,7 @@ class FbAlertPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHand
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         methods.setMethodCallHandler(null)
         progress.setStreamHandler(null)
+        part.way.showsInApp(false)
         onCancel(null)
         scope.cancel()
     }
@@ -63,6 +64,7 @@ class FbAlertPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHand
         "stopSound" -> part.stopSound()
         "emergencyNumber" -> part.emergencyNumber()
         "dialEmergency" -> part.dialler.emergency(screen?.activity ?: part.app)
+        "sosPage" -> part.way.showsInApp(call.arguments == true)
         "startCrashCountdown" -> part.startCrashCountdown(drill = call.arguments == true)
         "confirmOwner" -> (lock?.ask(part.core.localized(part.app).getString(R.string.fb_alert_owner_title)) ?: OwnerCheck.Cancelled).id
         else -> throw NotImplementedError()

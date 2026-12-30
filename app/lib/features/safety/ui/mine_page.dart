@@ -121,7 +121,7 @@ class _Rows extends ConsumerWidget {
                 title: l10n.safetyMyBattery(
                   level: format.percent(settings.batteryPercent),
                 ),
-                then: l10n.safetyMyBatteryThen,
+                then: l10n.safetyMyBatteryThen(who: first.who),
                 onTap: () => unawaited(chooseBattery(context, me)),
               ),
             ],
