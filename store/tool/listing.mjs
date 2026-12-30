@@ -12,7 +12,9 @@
 //
 // `location-disclosure.txt` is the sentence the app, the website and the store must say word for
 // word, `pictures.json` holds the headline and the alternative text of the eight screenshots and
-// the words that are seen in them.
+// the words that are seen in them. `plus-benefits.txt` belongs to the subscription, one benefit in
+// a line. `whats-new.txt` is what a release brings; `build` puts all languages into one file, in the
+// form the console takes.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -22,14 +24,17 @@ const STORE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MASTER = 'en-US';
 const LANGUAGES = ['tr-TR', 'en-US', 'fr-FR', 'de-DE', 'es-ES', 'pt-BR', 'ar'];
 const EXTRA = ['health', 'watch'];
-const FILES = ['title', 'short-description', 'full-description', ...EXTRA, 'sms-off', 'location-disclosure'];
+const LONG = ['full-description', ...EXTRA, 'plus-benefits', 'whats-new'];
+const FILES = ['title', 'short-description', 'sms-off', 'location-disclosure', ...LONG];
 const PLUS = 'Fambrella Plus';
 const PICTURES = ['map', 'sos', 'coming', 'sharing', 'question', 'timer', 'chat', 'simple'];
 
 // title, short and full description: https://support.google.com/googleplay/android-developer/answer/9859152
 // alternative text of a picture: https://support.google.com/googleplay/android-developer/answer/9866151
+// a benefit of a subscription, at most four: https://support.google.com/googleplay/android-developer/answer/140504
+// what is new: https://support.google.com/googleplay/android-developer/answer/9859348
 // The headline is our own limit: two lines in the upper fifth of a picture.
-const LIMIT = { title: 30, short: 80, full: 4000, headline: 42, alt: 140 };
+const LIMIT = { title: 30, short: 80, full: 4000, benefit: 40, news: 500, headline: 42, alt: 140 };
 
 // Words that must not stand in a text.
 //   promo   title, short description, headlines: Google wants no advertising words and no call to install
@@ -106,6 +111,7 @@ function check(languages) {
   const problems = [];
   const shape = (language) => text(language, 'full-description').split('\n\n').map((b) => b.split('\n').length).join('+');
   const rows = [];
+  const plan = readFileSync(join(STORE, 'screenshots', 'plan.md'), 'utf8');
 
   for (const language of languages) {
     const say = (where, what) => problems.push(`${language}, ${where}: ${what}`);
@@ -126,18 +132,22 @@ function check(languages) {
       if (raw.includes('\r')) say(name, 'has Windows line ends');
       if (!raw.endsWith('\n') || raw.endsWith('\n\n')) say(name, 'must end with exactly one line end');
       typography(language, value).forEach((what) => say(name, what));
-      if (name !== 'full-description' && name !== 'health' && name !== 'watch' && value.includes('\n')) say(name, 'has more than one line');
+      if (!LONG.includes(name) && value.includes('\n')) say(name, 'has more than one line');
       if (value.match(words.never)) say(name, `uses “${value.match(words.never)[0].trim()}”`);
       if (name !== 'health' && value.match(words.health)) say(name, `speaks of health: “${value.match(words.health)[0].trim()}”`);
       if ((name === 'watch') !== value.includes('Wear OS')) say(name, 'Wear OS is named in watch.txt and nowhere else');
       if (name !== 'full-description' && value.includes(PLUS)) say(name, `names ${PLUS}, which has its own section`);
     }
 
-    for (const [name, value] of [['title', title], ['short-description', short]]) {
+    for (const [name, value] of [['title', title], ['short-description', short], ['plus-benefits', text(language, 'plus-benefits')]]) {
       if (value.match(words.promo)) say(name, `uses the advertising word “${value.match(words.promo)[0].trim()}”`);
     }
     limit('title', title, LIMIT.title);
     limit('short-description', short, LIMIT.short);
+    limit('whats-new', text(language, 'whats-new'), LIMIT.news);
+    const benefits = text(language, 'plus-benefits').split('\n');
+    if (benefits.length > 4) say('plus-benefits', `has ${benefits.length} lines, at most 4`);
+    benefits.forEach((benefit) => limit('plus-benefits', benefit, LIMIT.benefit));
     if (!title.startsWith('Fambrella')) say('title', 'does not start with the name');
 
     const lines = full.split('\n');
@@ -158,7 +168,9 @@ function check(languages) {
       if (keys !== PICTURES.join()) say('pictures.json', `${kind} has ${keys} instead of ${PICTURES}`);
       for (const [picture, value] of Object.entries(shown[kind])) {
         const where = `${kind} of picture “${picture}”`;
+        if (kind === 'headline' && !plan.includes(`| ${value.replace('\n', '<br>')} |`)) say(where, 'is not the one in screenshots/plan.md');
         limit(where, value, LIMIT[kind]);
+        if (value.split('\n').length > (kind === 'headline' ? 2 : 1)) say(where, 'has too many line breaks');
         typography(language, value).forEach((what) => say(where, what));
         const word = value.match(words.never) ?? value.match(words.promo) ?? value.match(words.health);
         if (word) say(where, `uses “${word[0].trim()}”`);
@@ -196,7 +208,10 @@ function build(options) {
     writeFileSync(join(folder, 'title.txt'), text(language, 'title'));
     writeFileSync(join(folder, 'short-description.txt'), text(language, 'short-description'));
     writeFileSync(join(folder, 'full-description.txt'), full);
+    if (plus) writeFileSync(join(folder, 'plus-benefits.txt'), text(language, 'plus-benefits'));
   }
+  const news = LANGUAGES.map((language) => `<${language}>\n${text(language, 'whats-new')}\n</${language}>`);
+  writeFileSync(join(out, 'whats-new.txt'), news.join('\n'));
   console.log(`${LANGUAGES.length} languages in ${out}: health ${extra.includes('health') ? 'yes' : 'no'}, watch ${extra.includes('watch') ? 'yes' : 'no'}, plan ${plus ? 'yes' : 'no'}, SMS ${sms ? 'sent by the app' : 'sent by hand'}.`);
 }
 
