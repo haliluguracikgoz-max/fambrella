@@ -179,6 +179,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
             mayRoughly = access.roughly,
             mayAlways = access.always,
             isLocationOn = access.isOn,
+            hasGoogle = source.hasGoogle,
             isAppVisible = core.appVisible.value,
             isRunning = isRunning.value,
         )
@@ -342,7 +343,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     private fun wantedFences(): Flow<List<Fence>?> =
         combine(situation, core.config, rest, lookAgain.onStart { emit(Unit) }) { now, config, rest, _ ->
             when {
-                !now.mayExactly || !now.mayAlways || !now.isLocationOn || !source.hasGoogle -> null
+                !now.mayExactly || !now.mayAlways || !now.isLocationOn || !now.hasGoogle -> null
                 else -> {
                     val here = rest?.fix?.spot ?: newest.value?.let { Spot(it.lat, it.lng) }
                     val places = config?.geofences.orEmpty().takeIf { now.isInUse }.orEmpty()
