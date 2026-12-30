@@ -3,8 +3,8 @@ import { ALL } from '../lib/looks.mjs';
 
 const free = { top: 138, bottom: 440, left: 0, right: 0 }; // between canopy and sheet
 export const views = {
-  home: { center: [29.0279, 40.9838], zoom: 14.35, padding: free, themes: ['light', 'dark'], langs: ['tr', 'ar'], spots: { zeynep: [29.0286, 40.9829], can: [29.0232, 40.9852] } },
-  gym: { center: [29.0378, 40.9815], zoom: 14.35, padding: free, spots: { zeynep: [29.0379, 40.9802] } },
+  home: { center: [29.0286, 40.9838], zoom: 14.35, padding: free, themes: ['light', 'dark'], langs: ['tr', 'ar'], spots: { zeynep: [29.0286, 40.9829], can: [29.0232, 40.9852] } },
+  gym: { center: [29.0379, 40.9815], zoom: 14.35, padding: free, spots: { zeynep: [29.0379, 40.9802] } },
 };
 
 export const css = `

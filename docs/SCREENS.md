@@ -15,6 +15,37 @@ What all screens share. If a screen of yours breaks one of these, it is probably
 7. **People are faces, not words.** Who is concerned stands as small faces at the end of a row (28, overlapping by a quarter), without a list of names.
 8. **Large text** (above 1.15): five round actions become rows of three; what stood at the end of a big tile goes below its word; times stay on one line. Nothing is shortened with dots except a name in the canopy.
 
+## f-family, the first minutes
+
+One umbrella leads through all of it (`FbUmbrella`: three panels of 120, arch 22 deep, ribs that lean in by 0.55; the same drawing as the canopy, hanging lower). It opens on the welcome screen, holds your own panel as soon as you have a name, fills with the family, and in the end goes up and is the canopy of home. Between two steps it moves with 350 ms, faces come in with the soft spring, with reduced motion it fades. Titles sit where the thumb is, the button is always in the same place, 32 from the lower edge. Every page has a way back except the first and the last.
+
+### `family/welcome`
+Umbrella down to 392, lit panel at the end as in the mark. Word mark (88 wide, a signature and not a headline), 20, the tagline as `display`, 28, "Başla", 12, one `caption` line with the two links: "Başlayarak Kullanım Koşulları ve Gizlilik Politikası metinlerini kabul edersin." / "By starting you accept the Terms of Use and the Privacy Policy." Language at the start on the dark cloth, taken from the phone, opens a sheet with the seven names, each in its own language, applied at once. Nothing to swipe through, no feature list.
+
+### `family/address`, `family/address-again`, `family/code`
+- The keyboard is open from the start. A likely typing mistake is offered below the field as a link, 48 high, never corrected by itself.
+- Signed in before and signed out: "Tekrar hoş geldin", no arrow, and **SOS** as a ring of 48 (1.5 in `sos`) where the arrow is not. It opens the hold button and works without signing in.
+- Code: six boxes of 60 as one field, always from left to right. The line below says one thing at a time: "Yeni kod 0:42 sonra", then "Gelmedi mi? Spam klasörüne de bak. **Yeniden gönder**". Wrong: the boxes get the error outline and empty themselves, "Bu kod doğru değil, 3 hakkın kaldı" (`triesLeft`); expired or after the fifth wrong try, which the server answers alike: "Bu kod artık geçerli değil. **Yeni kod gönder**". The sixth digit sends, there is no button.
+
+### `family/name`
+"Ailen sana ne diyor?" / "What does your family call you?" The panel above is what the family will see and changes with every letter; before the first letter the face is empty. Tapping the face or the camera (30, on its lower edge) takes or picks a photo, entirely optional. First name only.
+
+### `family/start`
+"Merhaba Ayşe", two ways: "Aile kur", "Davetim var" (code or camera). Skipped when a link opened the app: then the invitation follows directly.
+
+### `family/invited`, `family/invited-child`, `family/share`
+- Before joining the server tells only who invites, to which family, as what, and the name prepared for me. So the umbrella (196 deep, faces 72) shows two: the one who invites, lit in the middle, and next to them **my place**, an empty ring of 1.5 with my name below. "Kabul et" joins with sharing off, my face falls into the ring and the family fills the canopy; only then comes the next page. Title "Ayşe seni çağırıyor" / "Ayşe invites you", line "Bizimkiler ailesine, aile büyüğü olarak". Only *elder* and *13–17 yaş* get the list of what admins may do, in whole sentences; for an adult the page is title, line and buttons. With larger text everything above the two buttons scrolls, the umbrella too.
+- Sharing is the next page and a decision of its own: one row and one switch per person, below the name "Tam konum", "Yaklaşık konum" or "Kapalı"; tapping the row opens the three choices. **The button says what will happen**: "3 kişiyle paylaş", with nobody "Paylaşmadan devam et". Everything starts exact, for a caregiver everything starts off. Whoever closes the app on this page shares with nobody, because joining came first; the page comes back at the next start.
+
+### `family/location-1`, `family/location-2`: the disclosure
+Wording from `location-disclosure.md`. Title, then the main sentence as `heading` in weight 500, larger than everything after it. The three questions stand in `label` and `ink`, their answers run on in `body` and `inkSoft`, 12 apart, like a letter: no icons, no boxes, no picture, no step count. The two buttons stand next to each other, "Şimdi değil" as wide as it needs, so that the whole text fits on 360 x 800 without scrolling; larger text scrolls under them. Step 2 keeps the upper half still and only exchanges the lower one; the words to look for on Android's page stand on a yellow pill instead of in quotation marks, and for a screen reader the quotation marks stay.
+
+### `family/permission-notifications`, `family/permission-battery`
+One picture (232), the gain as the title, one sentence about what does not work without it, the button in words ("Bildirimlere izin ver", not "Tamam"), "Şimdi değil". The number at the end of the bar says how many are left. The battery page is the important one: there is no push service behind us.
+
+### `family/protected`
+"Şemsiyen açık" / "Your umbrella is open". Everybody who is there hangs in the umbrella. What is missing stands as one row with its button, at most two, never as a warning; the rest is under "Koruma durumu". Then the umbrella goes up and home appears below it.
+
 ## f-map
 
 ### `map/home`: where is this person, since when, and what can I do
@@ -23,6 +54,7 @@ Canopy, map, sheet at its middle height (0.5), tab bar.
 
 - **Canopy.** The lower edge of every panel is an **arch**: concave, the tips point down, exactly the lit panel of the logo. Depth `clamp(panel width x 0.17, 12, 18)`; the seam ends at clock + 8 + 48 + 6 + name line + 5 + depth; the lit panel hangs 8 lower with the same arch. Tips are softened by a round line join of 2.5. Panels are 80 wide when there are more than four, so that half a panel at the edge says "there is more".
 - **Order**: the others as the family ordered them, me last, then "Davet et".
+- **The umbrella turns**: the lit panel always comes to the middle of the screen (350 ms), above its person on the map, whose marker stands on the same axis. So the yellow never lies under the white clock, also for the first and the last person; beyond the ends hangs plain cloth. With nobody lit the first panel starts at the edge.
 - **Nobody lit** means everybody: the map shows the family. You get there by tapping the lit panel again, the x in the sheet, or Android's back. There is no button on the map at rest; "centre again" (48, white, 20 from the edge, 12 above the sheet) appears only after the map was moved by hand.
 - **Sheet**: title and one line (see below), 20, five round actions from margin to margin, 24, "Bugün" with an arrow to the whole day, then stays and moves, newest first. Stays in `ink`, moves in `inkSoft` with their duration at the end. The first stay of the day is called "Gece".
 - **Moves**: the camera follows the lit person with 350 ms, the point lands in the middle of the free part of the map, not in the middle of the screen. Only the list scrolls; title and actions stay.

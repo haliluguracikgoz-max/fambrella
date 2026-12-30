@@ -44,6 +44,7 @@ class _HarnessPageState extends State<HarnessPage> with WidgetsBindingObserver {
   final _log = <String>[];
   final _subs = <StreamSubscription<Object?>>[];
   var _lang = 'tr';
+  var _paused = false;
   LinkState? _link;
   Map<Guard, GuardState> _guards = {};
   String? _sosId;
@@ -55,12 +56,54 @@ class _HarnessPageState extends State<HarnessPage> with WidgetsBindingObserver {
     _listen('link', _core.link, (s) => setState(() => _link = s));
     _listen('event', _core.events, (e) {
       if (e is ProtectionChanged) setState(() => _guards = e.protection);
+      if (e is LinkOpened) _command(e.link);
     });
+    _listen('paused', _core.paused, (p) => setState(() => _paused = p));
     _listen('config', _core.configs.map((c) => 'version ${c['version']}'));
     _listen('location', _location.state);
     _listen('sos', _alert.sos.map((p) => p?.stage));
     unawaited(_refresh());
-    unawaited(_run('launch link', _core.takeLaunchLink));
+    unawaited(
+      _run('launch link', () async {
+        final link = await _core.takeLaunchLink();
+        if (link != null) _command(link);
+        return link;
+      }),
+    );
+  }
+
+  /// Commands from a terminal come as links, for example
+  /// `adb shell am start -d fambrella://harness/configure`.
+  void _command(String link) {
+    if (!link.startsWith('/harness/')) return;
+    final [_, _, name, ...rest] = link.split('/');
+    final Future<Object?> Function()? call = switch (name) {
+      'configure' => _configure,
+      'clear' => _core.clear,
+      'pause' => _core.pause,
+      'resume' => _core.resume,
+      'sync' => _core.syncNow,
+      'diary' => _diary,
+      'lang' => () => _setLang(rest.first),
+      'open' => () => _core.setOpenLink('/${rest.join('/')}'),
+      'fix' => () => _core.fix(Guard.values.byName(rest.first)),
+      _ => null,
+    };
+    if (call == null) return _say('unknown command $name');
+    unawaited(_run(name, call));
+  }
+
+  Future<void> _setLang(String lang) {
+    setState(() => _lang = lang);
+    return _core.setLanguage(lang);
+  }
+
+  Future<String> _diary() async {
+    final diary = await _core.linkDiary();
+    for (final e in diary.take(40).toList().reversed) {
+      _say('  $e');
+    }
+    return '${diary.length} entries';
   }
 
   @override
@@ -151,13 +194,11 @@ class _HarnessPageState extends State<HarnessPage> with WidgetsBindingObserver {
                         ? 'none'
                         : 'version ${c['version']}, ${c.keys.join(' ')}';
                   }),
-                  _button('linkDiary', () async {
-                    final diary = await _core.linkDiary();
-                    for (final e in diary.take(12).toList().reversed) {
-                      _say('  $e');
-                    }
-                    return '${diary.length} entries';
-                  }),
+                  _button('linkDiary', _diary),
+                  if (_paused)
+                    _button('resume', _core.resume)
+                  else
+                    _button('pause', _core.pause),
                   _button('takeLaunchLink', _core.takeLaunchLink),
                   _button('reportActivity', _core.reportActivity),
                   _button(
@@ -180,12 +221,8 @@ class _HarnessPageState extends State<HarnessPage> with WidgetsBindingObserver {
                       ChoiceChip(
                         label: Text(l),
                         selected: _lang == l,
-                        onSelected: (_) {
-                          setState(() => _lang = l);
-                          unawaited(
-                            _run('setLanguage $l', () => _core.setLanguage(l)),
-                          );
-                        },
+                        onSelected: (_) =>
+                            _run('setLanguage $l', () => _setLang(l)),
                       ),
                   ],
                 ),

@@ -16,11 +16,12 @@ class FbCore {
   Future<void> configure(DeviceSession session); // {apiBase, deviceId, deviceToken, lang}
   Stream<LinkState> get link;                    // connected since, or not and why; for "Koruma durumu" and the offline banner
   Future<void> setLanguage(String lang);
-  Future<void> clear();                          // sign-out: stop everything, delete credentials and cached data
+  Future<void> clear();                          // sign-out by the person: stop everything, delete credentials and cached data
   Future<Map<String, dynamic>?> config();        // last DeviceConfig
   Stream<Map<String, dynamic>> get configs;
   Future<void> syncNow();                        // sign of life, then fetch the configuration if it changed
-  Stream<FbEvent> get events;                    // envelope received, notification tapped, protection changed
+  Stream<FbEvent> get events;                    // envelope received, notification tapped, protection changed, signed out from elsewhere
+  Future<bool> signedOutElsewhere();             // the server ended this device while the app was closed; asked at the start, true until configure()
   Future<String?> takeLaunchLink();              // the link that opened the app, once
   Future<void> cancelNotification(String tag);
   Future<Map<Guard, GuardState>> protection();   // GuardState: ok, missing, unavailable
@@ -29,6 +30,8 @@ class FbCore {
 }
 enum Guard { notifications, location, backgroundLocation, exactAlarm, fullScreen, silentOverride, battery, sms, unused }
 ```
+
+When our own server ends the device token (`device.md`, "Signed out from elsewhere"), the core clears itself. The app hears it as an event or asks `signedOutElsewhere()` at its start, and then deletes its own local data too and shows sign-in with the reason. A missing session alone is no such sign: when the user session is still good, the app registers the phone again.
 
 `unused`: Android puts an app to sleep that is not opened for months and takes its permissions away, which would silence the phone of somebody who never opens it. Checked with `PackageManagerCompat.getUnusedAppRestrictionsStatus`, fixed with `IntentCompat.createManageUnusedAppRestrictionsIntent`. Required, like `battery`. `fullScreen` is checked with `canUseFullScreenIntent()`; without it every button of the card is in the heads-up notification as well. `silentOverride` is missing also while the phone is in total silence or in a Do Not Disturb that mutes alarms; `ringer` says `total_silence` for both.
 

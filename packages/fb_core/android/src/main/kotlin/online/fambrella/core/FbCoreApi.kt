@@ -9,6 +9,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.JsonElement
@@ -38,6 +39,8 @@ interface FbCoreApi {
      * True while the person has stopped the protection: no service, no link, and nothing wakes the phone except local
      * reminders. Stop everything of yours that Android or Google keep running for you, too. What the person does
      * themselves ([act], [sendOk]) is still sent at once. Correct as soon as [awaitReady] has returned.
+     *
+     * An SOS interrupts it: false from the moment [AlertPort.sos] shows one, and true again when it is over.
      */
     val paused: StateFlow<Boolean>
 
@@ -146,7 +149,7 @@ interface FbCoreApi {
     /** Stops the protection, see [paused]. Tells the server first, for a few seconds at most. */
     suspend fun pause()
 
-    /** Starts the protection again. The core calls it by itself as soon as [AlertPort.sos] shows an SOS. */
+    /** Starts the protection again. Not needed for an SOS, see [paused]. */
     fun resume()
 
     /** Runs on sign-out before the credentials are deleted. Delete here whatever your plugin has stored. */
@@ -449,7 +452,6 @@ enum class Guard(val id: String) {
     FullScreen("fullScreen"),
     SilentOverride("silentOverride"),
     Battery("battery"),
-    Motion("motion"),
     Sms("sms"),
 
     /** Android leaves the app alone when nobody opens it for months, instead of taking its permissions away. */
@@ -504,7 +506,7 @@ enum class Ringer(val id: String) {
     Vibrate("vibrate"),
     Silent("silent"),
 
-    /** Do Not Disturb without any exception: not even an alarm can be heard. */
+    /** Do Not Disturb in which not even an alarm can be heard. */
     TotalSilence("total_silence"),
 }
 
@@ -514,7 +516,6 @@ enum class NetworkKind(val id: String) { Wifi("wifi"), Cellular("cellular"), Oth
 /** What somebody did, with the name the server uses. */
 enum class ActivityKind(val id: String) {
     Unlock("unlock"),
-    Steps("steps"),
     Motion("motion"),
     App("app"),
     Answer("answer"),
@@ -531,11 +532,17 @@ enum class ReceiptState(val id: String) {
 
 /** The small contracts between the plugins. Each is null until the plugin has started, or when it is not installed. */
 class Ports {
+    internal val alerts = MutableStateFlow<AlertPort?>(null)
+
     /** Set by `fb_location`. */
     @Volatile var location: LocationPort? = null
 
     /** Set by `fb_alert`. */
-    @Volatile var alert: AlertPort? = null
+    var alert: AlertPort?
+        get() = alerts.value
+        set(value) {
+            alerts.value = value
+        }
 }
 
 /** What `fb_location` offers to the others. */
@@ -555,7 +562,7 @@ interface AlertPort {
      */
     val quiet: StateFlow<Boolean>
 
-    /** The SOS that is running from this phone, or null. */
+    /** The SOS that is running from this phone, or null. Right as early as [quiet], or a pause comes back too soon. */
     val sos: StateFlow<OwnSos?>
 
     /**

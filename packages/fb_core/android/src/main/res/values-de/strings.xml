@@ -50,5 +50,6 @@
     <string name="fb_core_action_failed">Konnte nicht gesendet werden</string>
     <string name="fb_core_action_failed_text">Öffne die App und versuche es noch einmal.</string>
     <string name="fb_core_reply_hint">Antwort schreiben</string>
+    <string name="fb_core_me">Du</string>
     <string name="fb_core_locked_text">Entsperre dein Telefon, um es zu sehen.</string>
 </resources>
