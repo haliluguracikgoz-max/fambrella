@@ -4,7 +4,7 @@ import { ALL } from '../lib/looks.mjs';
 const free = { top: 138, bottom: 440, left: 0, right: 0 }; // between canopy and sheet
 export const views = {
   home: { center: [29.0279, 40.9838], zoom: 14.35, padding: free, themes: ['light', 'dark'], langs: ['tr', 'ar'], spots: { zeynep: [29.0286, 40.9829], can: [29.0232, 40.9852] } },
-  gym: { center: [29.0378, 40.9807], zoom: 14.35, padding: free, spots: { zeynep: [29.0379, 40.9802] } },
+  gym: { center: [29.0378, 40.9815], zoom: 14.35, padding: free, spots: { zeynep: [29.0379, 40.9802] } },
 };
 
 export const css = `
@@ -48,7 +48,7 @@ const home = (k) => {
       { when: '07:48', what: t('Otobüsle 3,2 km', 'By bus, 3.2 km', 'بالحافلة، 3.2 كم'), value: t('36 dk', '36 min', '36 د'), quiet: true },
       { when: t('Gece', 'Night', 'الليل'), what: t('Ev', 'Home', 'البيت') },
     ],
-  })}${k.tabs('family')}${k.gesture()}`;
+  })}${k.tabs('family', { unread: 'messages' })}${k.gesture()}`;
 };
 
 // A place the family named itself: the name alone, the place as it was written in the line below.
@@ -67,4 +67,28 @@ const homeNamed = (k) => {
   })}${k.tabs('family')}${k.gesture()}`;
 };
 
-export default { home: { looks: ALL, render: home }, 'home-named': { render: homeNamed } };
+// Every form the two lines can take. A board for engineers and translators, not a screen.
+const homeLines = (k) => {
+  const { t } = k;
+  const battery = (p) => `${t('Pil', 'Battery', 'البطارية')} ${k.lang === 'tr' ? `%${p}` : `${p}%`}`;
+  const low = (p) => `<span style="color:var(--warn)">${battery(p)}</span>`;
+  const items = [
+    [t('Zeynep okulda', 'Zeynep is at school', 'زينب في المدرسة'), `${t('5 saattir', 'For 5 hr', 'منذ 5 ساعات')} · ${battery(64)}`, t('okul, ev, iş', 'school, home, work', 'المدرسة، البيت، العمل')],
+    [t('Mehmet yolda', 'Mehmet is on the way', 'محمد في الطريق'), `${t('12 dakikadır', 'For 12 min', 'منذ 12 دقيقة')} · ${low(9)}`, t('hareket halinde', 'moving', 'أثناء التنقّل')],
+    [k.name('zeynep'), `${t('Spor salonu, 40 dakikadır', 'Spor salonu, for 40 min', 'Spor salonu، منذ 40 دقيقة')} · ${battery(58)}`, t('adını ailenin verdiği yer', 'a place the family named', 'مكان سمّته العائلة')],
+    [k.name('kemal'), `${t('Evden 1,2 km, 20 dakikadır', '1.2 km from home, for 20 min', '1.2 كم من البيت، منذ 20 دقيقة')} · ${battery(71)}`, t('başka bir yer', 'anywhere else', 'أي مكان آخر')],
+    [k.name('zeynep'), `${t('Okul, 45 dk önce', 'School, 45 min ago', 'المدرسة، قبل 45 دقيقة')} · ${battery(64)}`, t('eski konum', 'old position', 'موقع قديم')],
+    [k.name('nermin'), `${t('Yaklaşık konum', 'Approximate location', 'الموقع التقريبي')} · ${battery(80)}`, t('yaklaşık', 'approximate', 'تقريبي')],
+    [k.name('mehmet'), t('Konum kapalı', 'Location off', 'الموقع مغلق'), t('o kapattı', 'switched off by them', 'أغلقه الطرف الآخر')],
+    [k.name('mehmet'), t('Konumun ona kapalı', 'Your location is off for them', 'موقعك مغلق له'), t('ben kapattım', 'switched off by me', 'أغلقته أنا')],
+    [k.name('kemal'), `${t('Telefon kapalı, 45 dakikadır', 'Phone off, for 45 min', 'الهاتف مغلق، منذ 45 دقيقة')} · ${low(3)}`, t('telefon kapalı', 'phone off', 'الهاتف مغلق')],
+    [k.name('kemal'), `${t('Ulaşılamıyor, 50 dakikadır', 'Unreachable, for 50 min', 'تعذّر الوصول، منذ 50 دقيقة')} · ${battery(22)}`, t('ses yok', 'silent', 'لا استجابة')],
+  ];
+  return `<div style="flex:1;background:var(--card);padding:8px 20px">${items.map(([title, line, when], i) => `${i ? k.hair() : ''}<div style="padding:12px 0"><div style="display:flex;align-items:baseline;gap:12px"><h2 class="title" style="flex:1">${title}</h2><span class="caption soft">${when}</span></div><p class="body soft num">${line}</p></div>`).join('')}</div>`;
+};
+
+export default {
+  home: { looks: ALL, render: home },
+  'home-named': { render: homeNamed },
+  'home-lines': { looks: ['tr', 'en', 'ar'], render: homeLines, height: 900 },
+};

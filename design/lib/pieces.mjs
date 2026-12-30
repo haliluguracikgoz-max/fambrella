@@ -104,9 +104,9 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
     ['family', 'umbrella', t('Aile', 'Family', 'العائلة')], ['messages', 'chatCircle', t('Mesajlar', 'Messages', 'الرسائل')],
     ['sos'], ['today', 'sun', t('Bugün', 'Today', 'اليوم')], ['menu', 'list', t('Menü', 'Menu', 'القائمة')],
   ];
-  const tabs = (on) => `<nav class="tabs">${TABS.map(([id, glyph, words]) => id === 'sos'
+  const tabs = (on, { unread } = {}) => `<nav class="tabs">${TABS.map(([id, glyph, words]) => id === 'sos'
     ? `<a class="tab" data-tap><span class="sosdot${on === 'sos' ? ' on' : ''}">SOS</span></a>`
-    : `<a class="tab${on === id ? ' on' : ''}" data-tap>${icon(glyph, { fill: on === id })}<span class="caption one">${words}</span></a>`).join('')}</nav>`;
+    : `<a class="tab${on === id ? ' on' : ''}" data-tap><span class="${unread === id ? 'new' : ''}" style="display:grid">${icon(glyph, { fill: on === id })}</span><span class="caption one">${words}</span></a>`).join('')}</nav>`;
 
   const iconButton = (glyph, { floating = false, colour, size } = {}) =>
     `<a class="iconbtn${floating ? ' floating' : ''}" data-tap${colour ? ` style="color:${colour}"` : ''}>${icon(glyph, { size })}</a>`;
@@ -135,9 +135,9 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
     <div class="scroll">${title ? `<header style="padding:4px 20px 20px"><h1 class="title">${title}</h1>${sub ? `<p class="body soft" style="margin-top:4px">${sub}</p>` : ''}</header>` : ''}${body}</div>
     ${bottom ? `<div class="bottom${lined ? ' lined' : ''}">${bottom}</div>` : ''}</div>${gesture()}`;
   /** The first page of a tab. */
-  const root = ({ title, actions = '', body = '', tab, time }) => `${statusbar(time)}<div class="page">
+  const root = ({ title, actions = '', body = '', tab, time, unread }) => `${statusbar(time)}<div class="page">
     <div class="rootbar${actions ? ' has-actions' : ''}"><h1 class="title grow">${title}</h1>${actions}</div>
-    <div class="scroll">${body}</div>${tabs(tab)}</div>${gesture()}`;
+    <div class="scroll">${body}</div>${tabs(tab, { unread })}</div>${gesture()}`;
 
   const picture = (file, size) => `<img src="/brand/illustrations/${file}${dark ? '-dark' : ''}.svg" width="${size}" height="${size}" alt="">`;
   const mood = (level, { size = 44, lit = false } = {}) => `<img src="/brand/mood/mood-${level}${lit ? '-lit' : dark ? '-dark' : ''}.svg" width="${size}" height="${size}" alt="">`;
