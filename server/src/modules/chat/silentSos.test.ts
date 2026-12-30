@@ -43,14 +43,17 @@ test('for whoever is left out the phone has lost its connection until it is over
   const family = ayse.familyId;
   const direct = await openWith(kemal, ayse);
   const read = async (id: string, messageId: string) => ayse.post(`/conversations/${id}/read`, { messageId });
-  await read(direct, (await say(kemal, direct, 'Neredesin?')).id);
+  const first = await say(kemal, direct, 'Neredesin?');
+  await read(direct, first.id);
   const before = await say(kemal, family, 'Ayşe nerede?');
   const sosId = await start(ayse, 'silent', [zeynep]);
   kit.clear();
 
   await read(family, before.id);
-  await read(family, (await say(kemal, family, 'Cevap versin')).id);
-  await read(direct, (await say(kemal, direct, 'Neden cevap vermiyorsun?')).id);
+  const wondered = await say(kemal, family, 'Cevap versin');
+  await read(family, wondered.id);
+  const asked = await say(kemal, direct, 'Neden cevap vermiyorsun?');
+  await read(direct, asked.id);
   await ayse.screen.say({ type: 'typing', conversationId: direct });
   await ayse.screen.say({ type: 'typing', conversationId: family });
 
@@ -78,16 +81,26 @@ test('for whoever is left out the phone has lost its connection until it is over
   kit.clear();
   await end(ayse, sosId);
 
-  // It is over: the marks come now, and only once.
-  const news = about(kemal, 'chat.status').map((event) => event.data.conversationId);
-  expect(news).toHaveLength(2);
-  expect(new Set(news)).toEqual(new Set([direct, family]));
+  // It is over: the marks come now, and only once. A phone that finds its connection again first has the messages, and
+  // then they are read.
+  const news = (id: string) =>
+    about(kemal, 'chat.status')
+      .filter(({ data }) => data.conversationId === id)
+      .map(({ data }) => [data.deliveredUpTo, data.readUpTo]);
+  expect(news(direct)).toEqual([
+    [asked.at, first.at],
+    [asked.at, asked.at],
+  ]);
+  expect(news(family)).toEqual([
+    [wondered.at, null],
+    [wondered.at, wondered.at],
+  ]);
   expect(await marks(kemal, direct)).toEqual([
     [[ayse.id], [ayse.id]],
     [[ayse.id], [ayse.id]],
   ]);
   await end(ayse, sosId);
-  expect(about(kemal, 'chat.status')).toHaveLength(2);
+  expect(about(kemal, 'chat.status')).toHaveLength(4);
 });
 
 test('what the person writes arrives as always, and so does its end when it is made loud', async () => {

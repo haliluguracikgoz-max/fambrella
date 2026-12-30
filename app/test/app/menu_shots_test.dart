@@ -40,8 +40,9 @@ void main() {
     'menu-alone',
     Links.menu,
     looks: const [Look.tr],
-    prepare: (app) =>
-        app.server.answer('GET $familyPath', familyJson(who: ['ayse'])),
+    prepare: (app) => app.server
+      ..answer('GET $familyPath', familyJson(who: ['ayse']))
+      ..answer('GET $familyPath/shares', sharesJson(who: ['ayse'])),
   );
 }
 

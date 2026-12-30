@@ -311,6 +311,42 @@ void main() {
       expect(find.text(words), findsOneWidget);
     });
 
+    testApp('no internet: that is only said as long as it is so', (
+      tester,
+      app,
+    ) async {
+      const words = 'İnternet bağlantısı yok';
+      final shop = FakeShop(app);
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      app.setOnline(false);
+      shop.problem = ShopProblem.offline;
+      await tester.tap(button('Abone ol'));
+      await tester.settle();
+      expect(
+        find.descendant(of: find.byType(FbProblem), matching: find.text(words)),
+        findsOneWidget,
+      );
+      shop.problem = null;
+      app.setOnline(true);
+      await tester.settle();
+      expect(find.byType(FbProblem), findsNothing);
+      expect(isOn(tester, 'Abone ol'), isTrue);
+    });
+
+    testApp('the price comes by itself with the internet', (tester, app) async {
+      final shop = FakeShop(app)..problem = ShopProblem.offline;
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      app.setOnline(false);
+      await tester.settle();
+      expect(find.text('Fiyat şu an alınamıyor'), findsOneWidget);
+      shop.problem = null;
+      app.setOnline(true);
+      await tester.settle();
+      expect(find.text('₺249,99'), findsOneWidget);
+    });
+
     testApp('has nothing to restore', (tester, app) async {
       FakeShop(app);
       await app.open(tester, path: Links.licence);
