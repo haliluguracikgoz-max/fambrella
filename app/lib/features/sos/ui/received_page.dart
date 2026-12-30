@@ -276,7 +276,8 @@ class _ReceivedPageState extends ConsumerState<ReceivedPage> {
           MapLine(
             id: 'sos-way',
             points: [for (final point in sos.track) point.at],
-            tone: MapTone.sos,
+            // Red is only for what is going on.
+            tone: sos.isRunning ? MapTone.sos : MapTone.ink,
           ),
         for (final one in sos.responses)
           if (sos.isRunning && one.state == FbPersonState.coming)

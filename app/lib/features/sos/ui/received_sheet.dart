@@ -63,9 +63,8 @@ class ReceivedSheet extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Semantics(
-                          header: true,
                           liveRegion: true,
-                          child: Text(
+                          child: FbTitle(
                             sos.title(
                               format,
                               nameOf: (id) =>
@@ -74,11 +73,18 @@ class ReceivedSheet extends ConsumerWidget {
                               isMine: _isMine,
                               myId: myId,
                             ),
-                            style: t.title,
                           ),
                         ),
                         if (sos.isSilent && sos.isRunning)
-                          Text(l10n.sosDontCall, style: t.label),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              l10n.sosDontCall,
+                              style: t.body.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
                         _Line(
                           sos.line(format, places),
                           battery: sos.isRunning ? battery : null,
@@ -206,7 +212,7 @@ class _Line extends StatelessWidget {
             TextSpan(
               text: context.format.battery(level).replaceAll(' ', '\u00A0'),
               // How long we will still know where this person is.
-              style: level <= 15 ? TextStyle(color: c.sosText) : null,
+              style: level <= 15 ? TextStyle(color: c.warn) : null,
             ),
           ],
         ],

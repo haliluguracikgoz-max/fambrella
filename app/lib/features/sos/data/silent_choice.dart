@@ -1,3 +1,4 @@
+import 'package:fambrella/features/sos/data/sos_providers.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/foundation.dart';
 
@@ -84,8 +85,9 @@ class OwnSilentChoice extends AutoDisposeAsyncNotifier<SilentChoice> {
   SilentChoice? _wanted;
   Future<void>? _sending;
 
+  /// Who one is in this family is known before the family is.
   String get _path {
-    final me = ref.read(familyNowProvider)?.myId;
+    final me = ref.read(myMembershipsProvider)[ref.read(familyIdProvider)];
     return '${ref.read(familyPathProvider)}/members/$me/silent-sos';
   }
 

@@ -18,7 +18,7 @@ void main() {
   Future<void> holdTitle(WidgetTester tester) async {
     final finger = await holdDown(
       tester,
-      find.text('Market').first,
+      find.text('Market').last,
       const Duration(milliseconds: 2200),
     );
     await finger.up();
@@ -89,7 +89,7 @@ void main() {
     await tester.settle();
     final finger = await holdDown(
       tester,
-      find.text('Market').first,
+      find.text('Market').last,
       const Duration(milliseconds: 1500),
     );
     await finger.up();

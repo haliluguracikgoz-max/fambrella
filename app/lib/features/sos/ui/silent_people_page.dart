@@ -126,7 +126,7 @@ class _Choice extends ConsumerWidget {
               for (final contact in contacts)
                 _Tick(
                   name: contact.name,
-                  face: _Outsider(contact.name),
+                  face: FbAvatar(name: contact.name, colorIndex: null),
                   words: _wordsOf(context, contact, people),
                   value: texted.contains(contact.id),
                   onChanged: (isOn) => say(
@@ -140,7 +140,7 @@ class _Choice extends ConsumerWidget {
               for (final name in choice.gone)
                 _Tick(
                   name: name,
-                  face: _Outsider(name),
+                  face: FbAvatar(name: name, colorIndex: null),
                   words: l10n.sosPeopleGone,
                   value: true,
                 ),
@@ -211,32 +211,6 @@ class _Tick extends StatelessWidget {
         subtitle: words,
         onTap: onChanged == null ? null : () => onChanged!(!value),
         trailing: ExcludeSemantics(child: FbCheckMark(value: value)),
-      ),
-    ),
-  );
-}
-
-/// Whoever is not in the family has no colour, so that nobody takes them for the member
-/// who has it.
-class _Outsider extends StatelessWidget {
-  const _Outsider(this.name);
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Container(
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: context.colors.line,
-      ),
-      child: Text(
-        FbAvatar.initial(name),
-        textScaler: TextScaler.noScaling,
-        style: context.type.heading.tinted(context.colors.ink),
       ),
     ),
   );

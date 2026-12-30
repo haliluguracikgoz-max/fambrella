@@ -20,8 +20,9 @@ class SirenScreen extends ConsumerStatefulWidget {
 }
 
 class _SirenScreenState extends ConsumerState<SirenScreen> {
-  /// The page keeps its picture in one place, whatever stands below it.
-  static const _room = (4, 5);
+  /// A little lower than for an SOS, because there are no buttons below it.
+  static const _middle = 0.527;
+  static const _footPadding = EdgeInsets.only(bottom: 8);
 
   late Set<String> _chosen = {?widget.to};
 
@@ -194,7 +195,7 @@ class _SirenScreenState extends ConsumerState<SirenScreen> {
         null when family != null && people.isEmpty => l10n.sirenNobodyThere,
         null => l10n.sirenEvenSilent,
       },
-      room: _room,
+      middle: _middle,
       people: [
         for (final member in people)
           FbShelterPerson(
@@ -240,7 +241,8 @@ class _SirenScreenState extends ConsumerState<SirenScreen> {
       disc: chosen.isEmpty
           ? _PaleDisc(onTap: () => showFbToast(context, l10n.sirenChooseFirst))
           : _hold({for (final member in chosen) member.id}, _message),
-      foot: _Foot(
+      foot: Padding(
+        padding: _footPadding,
         child: problem == null
             ? _why(l10n)
             : _People([
@@ -299,7 +301,7 @@ class _SirenScreenState extends ConsumerState<SirenScreen> {
       onBack: news.isRunning ? null : () => fbGoBack(context),
       title: news.title(format),
       line: news.line(format),
-      room: _room,
+      middle: _middle,
       people: [
         for (final (:member, :target) in news.people)
           FbShelterPerson(
@@ -315,7 +317,8 @@ class _SirenScreenState extends ConsumerState<SirenScreen> {
           : again.isEmpty
           ? const _PaleDisc()
           : _hold(again, siren.message),
-      foot: _Foot(
+      foot: Padding(
+        padding: _footPadding,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -406,23 +409,6 @@ class _PaleDisc extends StatelessWidget {
           color: context.colors.inkSoft,
         ),
       ),
-    ),
-  );
-}
-
-/// Always at least as tall as the reasons, so that the button does not move when it has
-/// been pressed.
-class _Foot extends StatelessWidget {
-  const _Foot({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 112),
-      child: Align(alignment: Alignment.bottomCenter, child: child),
     ),
   );
 }

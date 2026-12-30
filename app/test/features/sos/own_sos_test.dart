@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../support/app.dart';
@@ -13,6 +12,7 @@ void main() {
   }
 
   final button = find.byType(FbHoldButton);
+  final safe = find.byType(FbHoldBar);
 
   group('The button', () {
     testApp('two seconds start it, a shorter press only explains', (
@@ -26,16 +26,45 @@ void main() {
 
       await hold(tester, button);
       expect(app.phone.alert.calls, ['startSos sos']);
-      expect(find.text('Güvendeyim'), findsOneWidget);
+      expect(safe, findsOneWidget);
       expect(find.text('Acil çağrı 112'), findsOneWidget);
     });
+
+    for (final look in const [Look.tr, Look.trLarge]) {
+      testApp('nothing moves away under the finger, $look', look: look, (
+        tester,
+        app,
+      ) async {
+        await app.open(tester, path: Links.emergency);
+        await tester.settle();
+        final before = tester.getRect(button);
+        await hold(tester, button);
+        final after = tester.getRect(find.byType(RunningDisc));
+        expect((after.center - before.center).distance, lessThan(1));
+      });
+    }
+
+    testApp(
+      'at the largest letters the time and both buttons stay whole',
+      (tester, app) async {
+        app.runsSos(knows: {'mehmet': 'coming'});
+        await app.open(tester, path: Links.emergency);
+        await tester.settle();
+        expect(
+          tester.getRect(find.byType(RunningDisc)).bottom,
+          lessThan(tester.getRect(find.text('Acil çağrı 112')).top),
+        );
+        expect(tester.getRect(safe).bottom, lessThan(Look.trHuge.size.height));
+      },
+      look: Look.trHuge,
+    );
 
     testApp('works without internet', (tester, app) async {
       app.setOnline(false);
       await app.open(tester, path: Links.emergency);
       await hold(tester, button);
       expect(app.phone.alert.calls, ['startSos sos']);
-      expect(find.text('Güvendeyim'), findsOneWidget);
+      expect(safe, findsOneWidget);
     });
 
     testApp('one that runs already is shown instead of the button', (
@@ -46,7 +75,7 @@ void main() {
       await app.open(tester, path: Links.emergency);
       await tester.settle();
       expect(button, findsNothing);
-      expect(find.text('Güvendeyim'), findsOneWidget);
+      expect(safe, findsOneWidget);
     });
   });
 
@@ -123,8 +152,6 @@ void main() {
   });
 
   group('“Güvendeyim”', () {
-    Finder bar() => find.byType(FbHoldBar);
-
     testApp('has to be held, and asks for the lock of the phone', (
       tester,
       app,
@@ -132,11 +159,11 @@ void main() {
       app.runsSos();
       await app.open(tester, path: Links.emergency);
       await tester.settle();
-      await tester.tap(bar());
+      await tester.tap(safe);
       await tester.settle();
       expect(app.phone.alert.calls, isEmpty);
 
-      await hold(tester, bar());
+      await hold(tester, safe);
       expect(app.phone.alert.calls, ['confirmOwner', 'endSos sos-1 safe']);
       await tester.settle();
       expect(button, findsOneWidget);
@@ -155,9 +182,9 @@ void main() {
       app.runsSos();
       await app.open(tester, path: Links.emergency);
       await tester.settle();
-      await hold(tester, bar());
+      await hold(tester, safe);
       expect(app.phone.alert.calls, ['confirmOwner']);
-      expect(find.text('Güvendeyim'), findsOneWidget);
+      expect(safe, findsOneWidget);
       expect(button, findsNothing);
     });
 
@@ -166,12 +193,31 @@ void main() {
       app.runsSos();
       await app.open(tester, path: Links.emergency);
       await tester.settle();
-      await hold(tester, bar());
+      await hold(tester, safe);
       expect(app.phone.alert.calls, ['confirmOwner', 'endSos sos-1 safe']);
     });
   });
 
-  group('On other pages', () {
+  group('While it runs', () {
+    testApp('the page has the whole screen, which stays on', (
+      tester,
+      app,
+    ) async {
+      await app.open(tester, path: Links.emergency);
+      await tester.settle();
+      expect(find.byType(FbTabBar), findsOneWidget);
+      await hold(tester, button);
+      expect(app.path, Links.emergency);
+      expect(find.byType(FbTabBar), findsNothing);
+      expect(app.phone.core.isScreenKeptOn, isTrue);
+
+      await tester.binding.handlePopRoute();
+      await tester.settle();
+      expect(app.path, Links.home);
+      expect(app.phone.core.isScreenKeptOn, isFalse);
+      expect(find.textContaining('SOS açık · '), findsOneWidget);
+    });
+
     testApp('a red line leads back to it', (tester, app) async {
       app.runsSos();
       await app.open(tester);
@@ -179,7 +225,7 @@ void main() {
       await tester.tap(find.textContaining('SOS açık · '));
       await tester.settle();
       expect(app.path, Links.sos('sos-1'));
-      expect(find.text('Güvendeyim'), findsOneWidget);
+      expect(safe, findsOneWidget);
       expect(find.textContaining('SOS açık · '), findsNothing);
     });
 
@@ -191,7 +237,7 @@ void main() {
       app.router.go(Links.emergency);
       await tester.settle();
       expect(button, findsOneWidget);
-      expect(find.text('Güvendeyim'), findsNothing);
+      expect(safe, findsNothing);
     });
   });
 
@@ -244,7 +290,7 @@ void main() {
       app.runsSos();
       await app.open(tester, path: Links.emergency);
       await tester.settle();
-      expect(find.text('Güvendeyim'), findsOneWidget);
+      expect(safe, findsOneWidget);
       app.phone.alert.setSos(null);
       await tester.settle();
       expect(find.text('Önce bir dene'), findsNothing);

@@ -23,6 +23,7 @@ final sosModule = FeatureModule(
       path: Links.emergency,
       builder: (_, _) => const EmergencyScreen(),
     ),
+    isAlone: (ref) => ref.watch(ownLoudSosProvider) != null,
   ),
   routes: [
     GoRoute(

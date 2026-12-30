@@ -56,6 +56,13 @@ class FbShelter extends StatefulWidget {
   final VoidCallback? onMore;
 
   static const size = 216.0;
+
+  /// Of the whole picture. In a lower place it becomes smaller.
+  static const height = above + _below;
+
+  /// From its upper edge to the middle of the round thing. Also room for the finger on
+  /// the topmost face.
+  static const above = _radius + _touch / 2;
   static const _radius = 150.0;
   static const _nearRadius = 134.0;
   static const _face = 40.0;
@@ -68,9 +75,6 @@ class FbShelter extends StatefulWidget {
   /// Room below the middle, with the ring of a hold button.
   static const _below = size / 2 + 14;
   static const _width = 2 * (_radius + _face / 2);
-
-  /// Room above the middle: also for the finger on the topmost face.
-  static const _above = _radius + _touch / 2;
 
   /// Who sits where. Nobody moves without a need.
   static List<String> _seat(List<FbShelterPerson> people, List<String> before) {
@@ -97,6 +101,34 @@ class FbShelter extends StatefulWidget {
     return seats;
   }
 
+  /// The angle of every seat from the top, in degrees. 30 apart, closer from six people
+  /// on. Whoever is coming is larger, and the neighbours make room: nobody covers the sign
+  /// of somebody else's answer.
+  static List<double> _anglesOf(List<bool> isComing) {
+    if (isComing.isEmpty) return const [];
+    final count = isComing.length;
+    final step = count < 2 ? 0.0 : math.min(30.0, 132 / (count - 1));
+    double halfOf(bool isComing) =>
+        isComing ? _nearFace / 2 + 4 : _face / 2 + 2;
+    final gaps = [
+      for (var i = 1; i < count; i++)
+        if (isComing[i - 1] || isComing[i])
+          math.max(
+            step,
+            (halfOf(isComing[i - 1]) + halfOf(isComing[i])) /
+                _nearRadius *
+                180 /
+                math.pi,
+          )
+        else
+          step,
+    ];
+    // Not below the middle of the round thing.
+    final closer = math.min(1, 150 / gaps.sum.clamp(1, double.infinity));
+    var angle = -gaps.sum * closer / 2;
+    return [angle, for (final gap in gaps) angle += gap * closer];
+  }
+
   @override
   State<FbShelter> createState() => _FbShelterState();
 }
@@ -105,7 +137,7 @@ class _FbShelterState extends State<FbShelter> {
   late List<String> _seats = FbShelter._seat(widget.people, const []);
 
   static const _radius = FbShelter._radius;
-  static const _above = FbShelter._above;
+  static const _above = FbShelter.above;
   static const _below = FbShelter._below;
   static const _width = FbShelter._width;
 
@@ -121,20 +153,19 @@ class _FbShelterState extends State<FbShelter> {
     final byId = {for (final person in widget.people) person.id: person};
     final shown = [for (final id in _seats) byId[id]!];
     final more = widget.people.length - shown.length;
-    final count = shown.length + (more > 0 ? 1 : 0);
-    // 30 degrees apart, closer from six people on.
-    final step = count < 2 ? 0.0 : math.min(30.0, 132 / (count - 1));
+    final angles = FbShelter._anglesOf([
+      for (final person in shown) person.state == FbPersonState.coming,
+      if (more > 0) false,
+    ]);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    double angleOf(int index) {
-      final degrees = (index - (count - 1) / 2) * step;
-      return (rtl ? -degrees : degrees) * math.pi / 180;
-    }
+    double angleOf(int index) =>
+        (rtl ? -angles[index] : angles[index]) * math.pi / 180;
 
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: SizedBox(
         width: _width,
-        height: _above + _below,
+        height: FbShelter.height,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -147,11 +178,14 @@ class _FbShelterState extends State<FbShelter> {
               child: Center(child: widget.child),
             ),
             if (more > 0)
-              _at(
-                angleOf(shown.length),
-                _radius,
-                FbShelter._touch,
-                _More(more, onTap: widget.onMore),
+              _Moving(
+                to: angleOf(shown.length),
+                builder: (angle) => _at(
+                  angle,
+                  _radius,
+                  FbShelter._touch,
+                  _More(more, onTap: widget.onMore),
+                ),
               ),
             // Where it is narrow, no neighbour covers the sign of an answer.
             for (final (i, person) in shown.indexed.sortedBy<num>(
@@ -184,6 +218,24 @@ class _FbShelterState extends State<FbShelter> {
         height: side,
         child: child,
       );
+}
+
+/// Moves aside softly for a neighbour who becomes larger.
+class _Moving extends StatelessWidget {
+  const _Moving({required this.to, required this.builder});
+
+  final double to;
+  final Widget Function(double angle) builder;
+
+  @override
+  Widget build(BuildContext context) => context.reduceMotion
+      ? builder(to)
+      : TweenAnimationBuilder(
+          tween: Tween(end: to),
+          duration: FbMotion.fast,
+          curve: FbMotion.ease,
+          builder: (_, angle, _) => builder(angle),
+        );
 }
 
 class _Face extends StatefulWidget {
@@ -232,55 +284,58 @@ class _FaceState extends State<_Face> with SingleTickerProviderStateMixin {
     final person = widget.person;
     final words = person.state.words(context.l10n);
     final ground = context.colors.ground;
-    return AnimatedBuilder(
-      animation: _near,
-      builder: (context, _) {
-        final near = _near.value;
-        final shows = near.clamp(0.0, 1.0);
-        double between(double arc, double disc) => arc + (disc - arc) * near;
-        return _FbShelterState._at(
-          widget.angle,
-          between(FbShelter._radius, FbShelter._nearRadius),
-          FbShelter._touch,
-          Semantics(
-            button: widget.onTap != null,
-            label: person.spoken ?? [person.name, ?words].join(', '),
-            excludeSemantics: true,
-            onTap: widget.onTap,
-            child: GestureDetector(
-              behavior: widget.onTap == null
-                  ? HitTestBehavior.deferToChild
-                  : HitTestBehavior.opaque,
+    return _Moving(
+      to: widget.angle,
+      builder: (angle) => AnimatedBuilder(
+        animation: _near,
+        builder: (context, _) {
+          final near = _near.value;
+          final shows = near.clamp(0.0, 1.0);
+          double between(double arc, double disc) => arc + (disc - arc) * near;
+          return _FbShelterState._at(
+            angle,
+            between(FbShelter._radius, FbShelter._nearRadius),
+            FbShelter._touch,
+            Semantics(
+              button: widget.onTap != null,
+              label: person.spoken ?? [person.name, ?words].join(', '),
+              excludeSemantics: true,
               onTap: widget.onTap,
-              child: Center(
-                child: DecoratedBox(
-                  // Keeps the face apart from the disc it leans on.
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: ground.withValues(alpha: shows),
-                    border: Border.all(
+              child: GestureDetector(
+                behavior: widget.onTap == null
+                    ? HitTestBehavior.deferToChild
+                    : HitTestBehavior.opaque,
+                onTap: widget.onTap,
+                child: Center(
+                  child: DecoratedBox(
+                    // Keeps the face apart from the disc it leans on.
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
                       color: ground.withValues(alpha: shows),
-                      width: 4 * shows,
-                      strokeAlign: BorderSide.strokeAlignOutside,
+                      border: Border.all(
+                        color: ground.withValues(alpha: shows),
+                        width: 4 * shows,
+                        strokeAlign: BorderSide.strokeAlignOutside,
+                      ),
                     ),
-                  ),
-                  child: AnimatedSwitcher(
-                    duration: FbMotion.fast,
-                    child: FbAvatar(
-                      key: ValueKey(person.state),
-                      name: person.name,
-                      colorIndex: person.colorIndex,
-                      photoUrl: person.photoUrl,
-                      size: between(FbShelter._face, FbShelter._nearFace),
-                      state: person.state,
+                    child: AnimatedSwitcher(
+                      duration: FbMotion.fast,
+                      child: FbAvatar(
+                        key: ValueKey(person.state),
+                        name: person.name,
+                        colorIndex: person.colorIndex,
+                        photoUrl: person.photoUrl,
+                        size: between(FbShelter._face, FbShelter._nearFace),
+                        state: person.state,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

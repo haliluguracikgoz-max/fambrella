@@ -18,39 +18,41 @@ class RunningPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final number = ref.watch(emergencyNumberProvider).valueOrNull ?? '112';
-    return FbLiveBuilder(
-      every: const Duration(seconds: 1),
-      builder: (context) {
-        final format = context.format;
-        final news = ownNews(ref, progress, format.now);
-        return RoundStage(
-          title: news.title(format),
-          line: news.line(format),
-          note: news.note(format),
-          people: [for (final one in news.family) one.face(format)],
-          onFace: (face) =>
-              unawaited(_showHelpers(context, progress, id: face.id)),
-          onMore: () => unawaited(_showHelpers(context, progress)),
-          disc: RunningDisc(since: news.passed, label: l10n.sosRunning),
-          foot: news.isAlone
-              ? _ToCall([
-                  for (final one in news.helpers)
-                    if (one.phone != null) one,
-                ])
-              : null,
-          buttons: [
-            FbButton.emergency(
-              l10n.sosCallNumber(number: number),
-              icon: FbIcons.phone,
-              onPressed: () => callEmergency(ref),
-            ),
-            FbHoldBar(
-              l10n.sosSafe,
-              onHeld: () => unawaited(endOwnSos(context, ref, progress.id)),
-            ),
-          ],
-        );
-      },
+    return ScreenOn(
+      child: FbLiveBuilder(
+        every: const Duration(seconds: 1),
+        builder: (context) {
+          final format = context.format;
+          final news = ownNews(ref, progress, format.now);
+          return RoundStage(
+            title: news.title(format),
+            line: news.line(format),
+            note: news.note(format),
+            people: [for (final one in news.family) one.face(format)],
+            onFace: (face) =>
+                unawaited(_showHelpers(context, progress, id: face.id)),
+            onMore: () => unawaited(_showHelpers(context, progress)),
+            disc: RunningDisc(since: news.passed, label: l10n.sosRunning),
+            foot: news.isAlone
+                ? _ToCall([
+                    for (final one in news.helpers)
+                      if (one.phone != null) one,
+                  ])
+                : null,
+            buttons: [
+              FbButton.emergency(
+                l10n.sosCallNumber(number: number),
+                icon: FbIcons.phone,
+                onPressed: () => callEmergency(ref),
+              ),
+              FbHoldBar(
+                l10n.sosSafe,
+                onHeld: () => unawaited(endOwnSos(context, ref, progress.id)),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

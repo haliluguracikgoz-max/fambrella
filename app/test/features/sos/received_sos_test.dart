@@ -108,10 +108,10 @@ void main() {
     ]);
     await app.open(tester, path: page);
     await tester.settle();
-    await tester.tap(find.text('Kemal kaza yapmış olabilir'));
+    await tester.tap(find.text('Kemal kaza geçirmiş olabilir'));
     await tester.settle();
     expect(app.path, Links.sos('sos-kemal'));
-    expect(find.text('Kemal kaza yapmış olabilir'), findsOneWidget);
+    expect(find.text('Kemal kaza geçirmiş olabilir'), findsOneWidget);
     expect(find.text('Zeynep yardım istiyor'), findsOneWidget);
   });
 

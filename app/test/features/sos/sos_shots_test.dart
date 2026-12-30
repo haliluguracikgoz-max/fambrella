@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fambrella/features/sos/ui/rest_screen.dart' show silentPath;
 
 import '../../support/app.dart';
@@ -8,6 +10,13 @@ void main() {
   const one = [Look.tr];
 
   shotScreen('sos', 'rest', Links.emergency);
+  shotScreen(
+    'sos',
+    'practice-first',
+    Links.emergency,
+    looks: one,
+    prepare: (app) => unawaited(app.settings.set('user.sosTried', 'no')),
+  );
   shotScreen(
     'sos',
     'practice',
@@ -61,25 +70,23 @@ void main() {
     'running-sms',
     Links.emergency,
     looks: const [Look.tr, Look.deLarge],
-    prepare: (app) => app
-      ..setOnline(false)
-      ..runsSos(
-        since: const Duration(seconds: 23),
-        sms: texts(SosSmsState.sent, last: SosSmsState.waiting),
-      ),
+    prepare: (app) => app.runsSos(
+      since: const Duration(seconds: 23),
+      sms: texts(SosSmsState.sent, last: SosSmsState.waiting),
+    ),
+    act: (_, app) async => app.setOnline(false),
   );
   shotScreen(
     'sos',
     'running-nobody',
     Links.emergency,
     looks: const [Look.tr, Look.trDark, Look.ar, Look.trHuge],
-    prepare: (app) => app
-      ..setOnline(false)
-      ..runsSos(
-        stage: SosStage.sending,
-        since: const Duration(seconds: 41),
-        sms: texts(SosSmsState.none),
-      ),
+    prepare: (app) => app.runsSos(
+      stage: SosStage.sending,
+      since: const Duration(seconds: 41),
+      sms: texts(SosSmsState.none),
+    ),
+    act: (_, app) async => app.setOnline(false),
   );
   shotScreen(
     'sos',

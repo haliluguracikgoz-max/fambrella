@@ -1,6 +1,6 @@
 import '../../support/app.dart';
 
-/// Where Zeynep is, 1.2 km from home, as one reads it to the emergency services.
+/// Where Zeynep is, 860 m from home, as one reads it to the emergency services.
 const danger = GeoPoint(40.9789, 29.035);
 
 /// The emergency of [who], as `GET /me/sos/:id` tells it. [knows] says how far it has got
@@ -187,7 +187,7 @@ extension Emergencies on TestApp {
           },
           {
             'id': 'second',
-            'name': 'Memo iş',
+            'name': 'Mehmet iş',
             'phone': '+905550000002',
             'relation': null,
           },
