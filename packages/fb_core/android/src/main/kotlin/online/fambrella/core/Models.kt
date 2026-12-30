@@ -1,6 +1,7 @@
 package online.fambrella.core
 
 import java.time.Instant
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -127,13 +128,16 @@ class SosRules internal constructor(json: JsonObject) {
 
     /** After this long without an answer from the server the SMS goes out. */
     val serverTimeoutMs: Int = (json.int("serverTimeoutMs") ?: 8000).coerceIn(2000, 60_000)
-    val smsRecipients: List<SmsRecipient> = recipients(json, "smsRecipients")
+    val smsRecipients: List<SmsRecipient> = recipients(json, "smsRecipients").orEmpty()
 
-    /** Who gets the SMS of a silent SOS. */
-    val silentSmsRecipients: List<SmsRecipient> = recipients(json, "silentSmsRecipients")
+    /** Who gets the SMS of a silent SOS. Null when a configuration from before does not say it: then nobody may. */
+    val silentSmsRecipients: List<SmsRecipient>? = recipients(json, "silentSmsRecipients")
 
-    private fun recipients(json: JsonObject, key: String) = json.objects(key).mapNotNull { r ->
-        r.text("phone")?.takeIf(String::isNotBlank)?.let { SmsRecipient(r.text("name").orEmpty(), it) }
+    private fun recipients(json: JsonObject, key: String): List<SmsRecipient>? {
+        if (json[key] !is JsonArray) return null
+        return json.objects(key).mapNotNull { r ->
+            r.text("phone")?.takeIf(String::isNotBlank)?.let { SmsRecipient(r.text("name").orEmpty(), it) }
+        }
     }
 }
 
@@ -181,6 +185,8 @@ data class Reminder(
     /** True for `sound: urgent`. */
     val urgent: Boolean,
     val repeatEveryMin: Int?,
+    /** After this it lies there without a sound, still with its buttons. Null: it repeats until [expiresAt]. */
+    val repeatUntil: Instant?,
     val expiresAt: Instant,
     val actions: List<Action>,
     val raw: JsonObject,
@@ -201,6 +207,7 @@ data class Reminder(
                 tag = json.text("tag") ?: "reminder:$id",
                 urgent = json.text("sound") == "urgent",
                 repeatEveryMin = json.int("repeatEveryMin")?.takeIf { it > 0 },
+                repeatUntil = json.time("repeatUntil"),
                 expiresAt = json.time("expiresAt")?.takeIf { it > at } ?: at.plusSeconds(3600),
                 actions = Action.parseAll(json),
                 raw = json,
@@ -229,7 +236,7 @@ data class SummaryMember(
     val name: String,
     val colorIndex: Int,
     val photoUrl: String?,
-    /** `ok`, `low_battery`, `unreachable`, `off`, `sos` or `hidden`. */
+    /** `ok`, `low_battery`, `unreachable`, `off`, `paused`, `sos` or `hidden`. */
     val state: String,
     val placeName: String?,
     val since: Instant?,
@@ -325,7 +332,7 @@ data class LocPoint(
     val speed: Float? = null,
     val heading: Float? = null,
     val altitude: Double? = null,
-    /** `still`, `walking`, `running`, `cycling`, `vehicle` or `unknown`. */
+    /** `still`, `walking`, `vehicle` or `unknown`. */
     val motion: String = "unknown",
     /** `live`, `moving`, `still`, `geofence`, `sos` or `manual`. */
     val source: String,

@@ -3,8 +3,8 @@ import { ALL } from '../lib/looks.mjs';
 
 const free = { top: 138, bottom: 440, left: 0, right: 0 }; // between canopy and sheet
 export const views = {
-  home: { center: [29.0279, 40.9838], zoom: 14.35, padding: free, themes: ['light', 'dark'], langs: ['tr', 'ar'], spots: { zeynep: [29.0286, 40.9829], can: [29.0232, 40.9852] } },
-  gym: { center: [29.0378, 40.9815], zoom: 14.35, padding: free, spots: { zeynep: [29.0379, 40.9802] } },
+  home: { center: [29.0286, 40.9838], zoom: 14.35, padding: free, themes: ['light', 'dark'], langs: ['tr', 'ar'], spots: { zeynep: [29.0286, 40.9829], can: [29.0232, 40.9852] } },
+  gym: { center: [29.0379, 40.9815], zoom: 14.35, padding: free, spots: { zeynep: [29.0379, 40.9802] } },
 };
 
 export const css = `
@@ -45,7 +45,7 @@ const home = (k) => {
     line: t('5 saattir · Pil %64', 'For 5 hr · Battery 64%', 'منذ 5 ساعات · البطارية 64%'),
     day: [
       { when: '08:24', what: t('Okul', 'School', 'المدرسة') },
-      { when: '07:48', what: t('Otobüsle 3,2 km', 'By bus, 3.2 km', 'بالحافلة، 3.2 كم'), value: t('36 dk', '36 min', '36 د'), quiet: true },
+      { when: '07:48', what: t('Araçla 3,2 km', 'By vehicle, 3.2 km', 'بالمركبة، 3.2 كم'), value: t('36 dk', '36 min', '36 د'), quiet: true },
       { when: t('Gece', 'Night', 'الليل'), what: t('Ev', 'Home', 'البيت') },
     ],
   })}${k.tabs('family', { unread: 'messages' })}${k.gesture()}`;

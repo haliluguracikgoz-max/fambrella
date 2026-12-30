@@ -1,0 +1,285 @@
+import 'package:fambrella/core/l10n/l10n.dart';
+import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_button.dart';
+import 'package:flutter/material.dart';
+
+/// Opens a sheet from the bottom. Put an [FbSheet] inside.
+Future<T?> showFbSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  bool dismissible = true,
+}) => Navigator.of(
+  context,
+  rootNavigator: true,
+).push(_sheetRoute<T>(context, builder: builder, dismissible: dismissible));
+
+ModalBottomSheetRoute<T> _sheetRoute<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  bool dismissible = true,
+  RouteSettings? settings,
+}) => ModalBottomSheetRoute<T>(
+  settings: settings,
+  isScrollControlled: true,
+  isDismissible: dismissible,
+  enableDrag: dismissible,
+  useSafeArea: true,
+  backgroundColor: Colors.transparent,
+  elevation: 0,
+  modalBarrierColor: FbColors.light.ink.withValues(alpha: 0.44),
+  barrierLabel: context.l10n.coreClose,
+  sheetAnimationStyle: AnimationStyle(
+    duration: context.reduceMotion ? Duration.zero : FbMotion.fast,
+    reverseDuration: context.reduceMotion ? Duration.zero : FbMotion.fast,
+  ),
+  builder: builder,
+);
+
+/// A sheet with an address, for a route:
+/// `GoRoute(path: '/emergency', pageBuilder: (_, _) => FbSheetPage(child: ...))`.
+class FbSheetPage<T> extends Page<T> {
+  const FbSheetPage({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Route<T> createRoute(BuildContext context) =>
+      _sheetRoute<T>(context, settings: this, builder: (_) => child);
+}
+
+/// The surface of a sheet: handle, title, content and buttons. Grows with its
+/// content, scrolls when there is too much, and stays above the keyboard.
+class FbSheet extends StatelessWidget {
+  const FbSheet({
+    required this.children,
+    this.title,
+    this.message,
+    this.actions = const [],
+    this.handle = true,
+    super.key,
+  });
+
+  final String? title;
+  final String? message;
+
+  /// Rows and other content. Give them their own [FbSpace.page] margin.
+  final List<Widget> children;
+
+  /// Buttons at the end, below each other. The primary one first.
+  final List<Widget> actions;
+  final bool handle;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.type;
+    final c = context.colors;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final bottom = keyboard > 0
+        ? keyboard
+        : MediaQuery.paddingOf(context).bottom;
+    return FbSheetSurface(
+      handle: handle,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: bottom + 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (title != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                        child: Semantics(
+                          header: true,
+                          child: Text(title!, style: t.heading),
+                        ),
+                      ),
+                    if (message != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+                        child: Text(message!, style: t.body.tinted(c.inkSoft)),
+                      ),
+                    if ((title != null || message != null) &&
+                        children.isNotEmpty)
+                      const SizedBox(height: 12),
+                    ...children,
+                  ],
+                ),
+              ),
+            ),
+            if (actions.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              for (final (i, action) in actions.indexed)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(20, i == 0 ? 0 : 8, 20, 0),
+                  child: action,
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Only the white shape with the round top and the handle.
+class FbSheetSurface extends StatelessWidget {
+  const FbSheetSurface({required this.child, this.handle = true, super.key});
+
+  final Widget child;
+  final bool handle;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Material(
+      color: c.card,
+      borderRadius: FbRadius.sheetTop,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: 20, child: handle ? const FbHandle() : null),
+          Flexible(child: child),
+        ],
+      ),
+    );
+  }
+}
+
+class FbHandle extends StatelessWidget {
+  const FbHandle({super.key});
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      width: 36,
+      height: 4,
+      decoration: BoxDecoration(
+        color: context.colors.isDark
+            ? const Color(0xFF3A4763)
+            : const Color(0xFFD2D8E3),
+        borderRadius: const BorderRadius.all(Radius.circular(2)),
+      ),
+    ),
+  );
+}
+
+/// Asks before something that cannot be undone. The button says what happens.
+Future<bool> confirmFb(
+  BuildContext context, {
+  required String title,
+  required String action,
+  String? message,
+  String? cancel,
+  bool destructive = false,
+  bool emergency = false,
+}) async {
+  final result = await showFbSheet<bool>(
+    context,
+    builder: (context) {
+      void close({required bool result}) => Navigator.of(context).pop(result);
+      return FbSheet(
+        title: title,
+        message: message,
+        actions: [
+          if (emergency)
+            FbButton.emergency(action, onPressed: () => close(result: true))
+          else if (destructive)
+            FbButton.destructive(
+              action,
+              outlined: true,
+              expand: true,
+              onPressed: () => close(result: true),
+            )
+          else
+            FbButton(action, onPressed: () => close(result: true)),
+          FbButton.quiet(
+            cancel ?? context.l10n.coreCancel,
+            expand: true,
+            onPressed: () => close(result: false),
+          ),
+        ],
+        children: const [],
+      );
+    },
+  );
+  return result ?? false;
+}
+
+/// A sheet that lies on the map and can be pulled up. Sizes are parts of the screen
+/// height, smallest first.
+class FbMapSheet extends StatelessWidget {
+  const FbMapSheet({
+    required this.slivers,
+    this.sizes = const [0.2, 0.5, 0.92],
+    this.initial,
+    this.controller,
+    this.header,
+    super.key,
+  });
+
+  final List<Widget> slivers;
+  final List<double> sizes;
+  final double? initial;
+  final DraggableScrollableController? controller;
+
+  /// Stays at the top while the rest scrolls.
+  final Widget? header;
+
+  @override
+  Widget build(BuildContext context) => DraggableScrollableSheet(
+    controller: controller,
+    minChildSize: sizes.first,
+    maxChildSize: sizes.last,
+    initialChildSize: initial ?? sizes.first,
+    snap: true,
+    snapSizes: sizes.length > 2 ? sizes.sublist(1, sizes.length - 1) : null,
+    snapAnimationDuration: FbMotion.fast,
+    builder: (context, scroll) => DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.colors.card,
+        borderRadius: FbRadius.sheetTop,
+        boxShadow: [
+          BoxShadow(
+            color: context.colors.shadow,
+            blurRadius: 24,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: FbRadius.sheetTop,
+        child: CustomScrollView(
+          controller: scroll,
+          slivers: [
+            PinnedHeaderSliver(
+              child: ColoredBox(
+                color: context.colors.card,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 20, child: FbHandle()),
+                    ?header,
+                  ],
+                ),
+              ),
+            ),
+            ...slivers,
+            SliverPadding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom + 16,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

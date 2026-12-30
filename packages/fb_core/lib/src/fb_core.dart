@@ -37,6 +37,28 @@ class FbCore {
   /// and cached data.
   Future<void> clear() => _methods.invokeMethod<void>('clear');
 
+  /// The server ended this phone while the app was closed, and the native side
+  /// has cleared itself. Asked at the start, true until [configure].
+  Future<bool> signedOutElsewhere() async =>
+      await _methods.invokeMethod<bool>('signedOutElsewhere') ?? false;
+
+  /// Stops the protection until [resume]: no connection, no location, and no
+  /// siren rings. Reminders of medicines keep ringing. The family sees it.
+  /// An SOS interrupts this until it is over.
+  Future<void> pause() => _methods.invokeMethod<void>('pause');
+
+  /// Starts the protection again.
+  Future<void> resume() => _methods.invokeMethod<void>('resume');
+
+  /// Whether the protection is stopped. False while an SOS runs. Starts with
+  /// the present state.
+  Stream<bool> get paused => _withCurrent(
+    'paused',
+    (m) => m['paused'] == true,
+    () async => {'paused': await _methods.invokeMethod<bool>('paused')},
+    (m) => m['paused'] == true,
+  );
+
   /// The permanent connection. Starts with the present state.
   Stream<LinkState> get link => _withCurrent(
     'linkState',
@@ -82,6 +104,23 @@ class FbCore {
   Future<void> cancelNotification(String tag) =>
       _methods.invokeMethod<void>('cancelNotification', tag);
 
+  /// Reminds again after some minutes, for the button "Remind me in 10 min".
+  /// [id] is that of the reminder in the configuration.
+  Future<void> snoozeReminder(String id, {int minutes = 10}) => _methods
+      .invokeMethod<void>('snoozeReminder', {'id': id, 'minutes': minutes});
+
+  /// Ends a reminder for good, because it was answered in the app. Also ends
+  /// every planned one with the same tag, and removes its notification. Works
+  /// without internet, when no new configuration can come.
+  Future<void> reminderDone(String idOrTag) =>
+      _methods.invokeMethod<void>('reminderDone', idOrTag);
+
+  /// The page the app shows now, on every change of route. While the app is
+  /// visible, news about the same page come only as [EnvelopeReceived] and not
+  /// as a notification, except emergencies; what already lies there goes away.
+  Future<void> setOpenLink(String? link) =>
+      _methods.invokeMethod<void>('setOpenLink', link);
+
   /// What Android allows us to do right now.
   Future<Map<Guard, GuardState>> protection() async => parseProtection(
     _object(await _methods.invokeMethod<String>('protection')),
@@ -99,6 +138,12 @@ class FbCore {
   /// the person is back.
   Future<void> fix(Guard guard) =>
       _methods.invokeMethod<void>('fix', guard.name);
+
+  /// What Android calls the choice "all the time" for the position, so that our
+  /// own text can name exactly that one before [fix] asks for
+  /// [Guard.backgroundLocation]. Null before Android 11, where a dialog asks.
+  Future<String?> backgroundLocationLabel() =>
+      _methods.invokeMethod<String>('backgroundLocationLabel');
 
   /// The person is using the app right now.
   Future<void> reportActivity() =>

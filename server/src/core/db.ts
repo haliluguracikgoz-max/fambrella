@@ -6,6 +6,7 @@ import * as schema from '../db/schema/index.ts';
 import type { Logger } from './log.ts';
 
 export type Db = PgDatabase<NodePgQueryResultHKT, typeof schema>;
+type Transaction = Parameters<Parameters<Db['transaction']>[0]>[0];
 
 /** What a transaction still has to do once it is safely stored: tell phones, screens and other modules. */
 type Effect = () => unknown;
@@ -18,13 +19,26 @@ interface Scope {
 
 export interface Database {
   /**
-   * Drizzle, with one addition: inside `db.transaction(...)` every use of `ctx.db`, also in functions that are
-   * called from there and in `ctx.jobs`, `ctx.notify`, `ctx.feed` and so on, belongs to that transaction.
+   * Drizzle, with two additions. Inside `db.transaction(...)` every use of `ctx.db`, also in functions that are
+   * called from there and in `ctx.jobs`, `ctx.notify`, `ctx.feed` and so on, belongs to that transaction. And when it
+   * collides with another one, the work of the outermost transaction runs again from the start: it must not change
+   * anything outside the database, except through `afterCommit`.
    */
   db: Db;
   /** Runs now, or right after the surrounding transaction is stored. Dropped if it is rolled back. */
   afterCommit: (effect: Effect) => Promise<void>;
   close(): Promise<void>;
+}
+
+const TRIES = 3;
+/** PostgreSQL ended one of two transactions that waited for each other, or that changed the same thing. */
+const COLLISIONS = ['40P01', '40001'];
+
+function isCollision(error: unknown): boolean {
+  for (let cause = error; cause instanceof Error; cause = cause.cause) {
+    if ('code' in cause && COLLISIONS.includes(cause.code as string)) return true;
+  }
+  return false;
 }
 
 export function openDatabase(url: string, log: Logger, options: { maxConnections?: number } = {}): Database {
@@ -50,21 +64,45 @@ export function openDatabase(url: string, log: Logger, options: { maxConnections
     }
   };
 
-  const transaction: Db['transaction'] = async (work, config) => {
-    const outer = current();
+  /** One try. What it leaves to do is handed over only when everything is stored. */
+  const attempt = async <T>(
+    begin: (inside: (tx: Transaction) => Promise<T>) => Promise<T>,
+    work: (tx: Transaction) => Promise<T>,
+  ): Promise<{ result: T; effects: Effect[] }> => {
     const scope: Scope = { db: root, effects: [], open: true };
-    const inside = (tx: Parameters<typeof work>[0]) => {
-      scope.db = tx;
-      return scopes.run(scope, () => work(tx));
-    };
-    let result;
     try {
-      result = outer ? await outer.db.transaction(inside) : await root.transaction(inside, config);
+      const result = await begin((tx) => {
+        scope.db = tx;
+        return scopes.run(scope, () => work(tx));
+      });
+      return { result, effects: scope.effects };
     } finally {
       scope.open = false;
     }
-    if (outer) outer.effects.push(...scope.effects);
-    else for (const effect of scope.effects) await run(effect);
+  };
+
+  const insist = async <T>(work: () => Promise<T>): Promise<T> => {
+    for (let tried = 1; ; tried += 1) {
+      try {
+        return await work();
+      } catch (error) {
+        if (tried === TRIES || !isCollision(error)) throw error;
+        log.warn({ err: error, tried }, 'two transactions collided');
+      }
+    }
+  };
+
+  const transaction: Db['transaction'] = async (work, config) => {
+    const outer = current();
+    if (outer) {
+      const { result, effects } = await attempt((inside) => outer.db.transaction(inside), work);
+      outer.effects.push(...effects);
+      return result;
+    }
+    const { result, effects } = await insist(() =>
+      attempt((inside) => root.transaction(inside, config), work),
+    );
+    for (const effect of effects) await run(effect);
     return result;
   };
 

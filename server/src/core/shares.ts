@@ -1,9 +1,24 @@
-import { and, eq, gt, gte, inArray, lte, or, sql } from 'drizzle-orm';
-import { grants as grantTable, members, positions, shares as shareTable, users } from '../db/schema/index.ts';
+import { and, eq, gt, inArray, like, lte, ne, not, or, sql } from 'drizzle-orm';
+import {
+  grants as grantTable,
+  members,
+  shares as shareTable,
+  users,
+  type ShareMode,
+} from '../db/schema/index.ts';
 import type { Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
 import { AppError } from './errors.ts';
-import { changeSetting, sightAt, type Pair, type Setting, type ShareChange, type Sight } from './sight.ts';
+import {
+  changeSetting,
+  mostCareful,
+  settingAt,
+  sightAt,
+  type Pair,
+  type Setting,
+  type ShareChange,
+  type Sight,
+} from './sight.ts';
 import { plus } from './time.ts';
 
 declare module './jobs.ts' {
@@ -19,19 +34,29 @@ export interface Watcher {
   /** The person being seen, as a member of that family. */
   subjectId: string;
   viewer: Member;
-  sightAt(at: Date): Sight;
+  sightAt: (at: Date) => Sight;
 }
 
 export interface Shares {
   sight(viewer: Member, subject: Member, at?: Date): Promise<Sight>;
   /** By member id of the subject. */
   sights(viewer: Member, subjects: Member[], at?: Date): Promise<Map<string, Sight>>;
-  /** Everybody in every family of the person, except themselves. */
+  /** Everybody in every family of the person, except themselves, and whoever still belongs to an SOS of theirs. */
   audience(userId: string): Promise<Watcher[]>;
   /** The stored settings of both directions with everybody else, by member id of the other. */
   settings(me: Member): Promise<Map<string, { mine: Setting; theirs: Setting }>>;
-  /** Changes how `me` shares with the others. Throws `forbidden` while an admin keeps it on. */
+  /** Changes how `me` shares with these others. */
   change(me: Member, others: Member[], change: ShareChange): Promise<void>;
+  /** The same with everybody. A `mode` also counts for those who join later. */
+  changeAll(me: Member, change: ShareChange): Promise<void>;
+  /**
+   * Sets how somebody who has just joined and the others see each other. The new member chose `mode`; the others start
+   * as carefully as they are with anybody else, and with a caregiver switched off. An SOS that is running is also for
+   * the new member. Belongs into the transaction in which they join.
+   */
+  begin(newcomer: Member, mode: ShareMode): Promise<void>;
+  /** Somebody left. What a running SOS opened to them, or to others, stays until it is over. */
+  forget(memberId: string): Promise<void>;
   /** Tells phones and screens that these members see more or less than before. */
   announce(memberIds: string[]): Promise<void>;
 }
@@ -40,7 +65,8 @@ export interface Shares {
 export interface Grants {
   /**
    * Opens the position of `subjectId` to the viewers until `until`. The same reason again changes the end. With
-   * `from` in the past, what was recorded since then is opened too, for "last known position".
+   * `from` in the past, what was recorded since then is opened too, for "last known position". `secret`: the person's
+   * own phone must not show that somebody more can see them.
    */
   give(grant: {
     subjectId: string;
@@ -48,6 +74,7 @@ export interface Grants {
     reason: string;
     until: Date;
     from?: Date;
+    secret?: boolean;
   }): Promise<void>;
   end(subjectId: string, reason: string): Promise<void>;
 }
@@ -59,6 +86,8 @@ const OFF = (at: Date): Setting => ({
   tempFrom: null,
   tempUntil: null,
 });
+/** Two people see each other from now on: the phones say once where they are, so that the map is not empty. */
+const FIRST_LOOK = { for: '60s', intervalSec: 10 } as const;
 
 export function createShares(ctx: Ctx): Shares {
   const pairs = async (viewer: Member, subjects: Member[], at: Date): Promise<Map<string, Pair>> => {
@@ -85,17 +114,21 @@ export function createShares(ctx: Ctx): Shares {
         ),
       );
     return new Map(
-      subjects.map((subject) => [
-        subject.id,
+      ids.map((id) => [
+        id,
         {
-          toViewer: rows.find((row) => row.ownerId === subject.id),
-          toSubject: rows.find((row) => row.viewerId === subject.id),
-          subjectLockedAt: subject.sharingLockedAt,
-          viewerLockedAt: viewer.sharingLockedAt,
-          grants: given.filter((grant) => grant.subjectId === subject.id),
+          toViewer: rows.find((row) => row.ownerId === id),
+          toSubject: rows.find((row) => row.viewerId === id),
+          grants: given.filter((grant) => grant.subjectId === id),
         },
       ]),
     );
+  };
+
+  /** Which of these pairs see each other now, in any way. */
+  const inSight = async (me: Member, others: Member[]): Promise<Set<string>> => {
+    const sights = await shares.sights(me, others);
+    return new Set([...sights].filter(([, sight]) => sight.view !== 'none').map(([id]) => id));
   };
 
   const shares: Shares = {
@@ -112,29 +145,30 @@ export function createShares(ctx: Ctx): Shares {
         [...(await pairs(viewer, others, at))].map(([id, pair]) => [id, sightAt(pair, at)]),
       );
       if (here.length > others.length) {
-        result.set(viewer.id, { view: 'precise', since: viewer.joinedAt, blockedBy: null });
+        result.set(viewer.id, { view: 'precise', since: viewer.joinedAt, blockedBy: null, secret: false });
       }
       return result;
     },
 
     async audience(userId) {
-      const mine = await ctx.access.memberships(userId);
-      if (mine.length === 0) return [];
-      const ids = mine.map((member) => member.id);
+      const departed = await ctx.emergencies.departed(userId);
+      const subjects = [...(await ctx.access.memberships(userId)), ...departed.subjects];
+      if (subjects.length === 0) return [];
+      const ids = subjects.map((member) => member.id);
       const rows = await ctx.db
         .select()
         .from(shareTable)
         .where(or(inArray(shareTable.ownerId, ids), inArray(shareTable.viewerId, ids)));
       const given = await ctx.db.select().from(grantTable).where(inArray(grantTable.subjectId, ids));
       const watchers: Watcher[] = [];
-      for (const subject of mine) {
-        for (const viewer of await ctx.access.family(subject.familyId)) {
+      for (const subject of subjects) {
+        const family = await ctx.access.family(subject.familyId);
+        const gone = departed.viewers.filter((viewer) => viewer.familyId === subject.familyId);
+        for (const viewer of [...family, ...gone]) {
           if (viewer.id === subject.id) continue;
           const pair: Pair = {
             toViewer: rows.find((row) => row.ownerId === subject.id && row.viewerId === viewer.id),
             toSubject: rows.find((row) => row.ownerId === viewer.id && row.viewerId === subject.id),
-            subjectLockedAt: subject.sharingLockedAt,
-            viewerLockedAt: viewer.sharingLockedAt,
             grants: given.filter((grant) => grant.subjectId === subject.id && grant.viewerId === viewer.id),
           };
           watchers.push({
@@ -168,10 +202,10 @@ export function createShares(ctx: Ctx): Shares {
     },
 
     async change(me, others, change) {
-      if (me.sharingLockedAt) throw new AppError('forbidden', { text: { key: 'common.sharingLocked' } });
       const now = ctx.clock.now();
       const targets = others.filter((other) => other.id !== me.id && other.familyId === me.familyId);
       await ctx.db.transaction(async (tx) => {
+        const before = await inSight(me, targets);
         for (const other of targets) {
           const pair = and(eq(shareTable.ownerId, me.id), eq(shareTable.viewerId, other.id));
           const [old] = await tx.select().from(shareTable).where(pair).for('update');
@@ -187,8 +221,69 @@ export function createShares(ctx: Ctx): Shares {
           } else await ctx.jobs.cancel(key);
         }
         await shares.announce([me.id, ...targets.map((other) => other.id)]);
+
+        const after = await inSight(me, targets);
+        const fresh = targets.filter((other) => after.has(other.id) && !before.has(other.id));
+        for (const { userId } of fresh.length > 0 ? [me, ...fresh] : []) {
+          await ctx.live.request(userId, {
+            reason: `look:${me.id}`,
+            until: plus(now, FIRST_LOOK.for),
+            intervalSec: FIRST_LOOK.intervalSec,
+          });
+        }
       });
     },
+
+    changeAll: (me, change) =>
+      ctx.db.transaction(async (tx) => {
+        const { mode } = change;
+        if (mode) await tx.update(members).set({ shareDefault: mode }).where(eq(members.id, me.id));
+        await shares.change(me, await ctx.access.family(me.familyId), change);
+      }),
+
+    begin: (newcomer, mode) =>
+      ctx.db.transaction(async (tx) => {
+        const { id, familyId, role } = newcomer;
+        const now = ctx.clock.now();
+        const others = (await ctx.access.family(familyId)).filter((other) => other.id !== id);
+        if (others.length === 0) return;
+        const rows = await tx.select().from(shareTable).where(eq(shareTable.familyId, familyId));
+        const forEverybody = await tx
+          .select({ id: members.id, mode: members.shareDefault })
+          .from(members)
+          .where(eq(members.familyId, familyId));
+        const caregivers = others.filter((other) => other.role === 'caregiver').map((other) => other.id);
+        const usual = (other: Member): ShareMode => {
+          if (role === 'caregiver') return 'off';
+          const set = forEverybody.find((row) => row.id === other.id)?.mode;
+          const modes = rows
+            .filter((row) => row.ownerId === other.id && !caregivers.includes(row.viewerId))
+            .map((row) => settingAt(row, now)?.mode ?? row.mode);
+          return mostCareful(set ? [...modes, set] : modes);
+        };
+        await tx.insert(shareTable).values(
+          others.flatMap((other) => [
+            { ownerId: id, viewerId: other.id, familyId, mode, modeSince: now },
+            { ownerId: other.id, viewerId: id, familyId, mode: usual(other), modeSince: now },
+          ]),
+        );
+        await ctx.emergencies.welcome(newcomer);
+      }),
+
+    forget: (memberId) =>
+      ctx.db.transaction(async (tx) => {
+        await tx
+          .delete(shareTable)
+          .where(or(eq(shareTable.ownerId, memberId), eq(shareTable.viewerId, memberId)));
+        await tx
+          .delete(grantTable)
+          .where(
+            and(
+              or(eq(grantTable.viewerId, memberId), eq(grantTable.subjectId, memberId)),
+              not(like(grantTable.reason, 'sos:%')),
+            ),
+          );
+      }),
 
     async announce(memberIds) {
       const rows = await ctx.db
@@ -211,27 +306,33 @@ export function createShares(ctx: Ctx): Shares {
 }
 
 export function createGrants(ctx: Ctx): Grants {
-  /** The viewers of a grant that ended, or one that is given, see something else from now on. */
-  const announce = async (subjectId: string) => {
-    const rows = await ctx.db
-      .select({ viewerId: grantTable.viewerId })
-      .from(grantTable)
-      .where(eq(grantTable.subjectId, subjectId));
-    await ctx.shares.announce([subjectId, ...new Set(rows.map((row) => row.viewerId))]);
+  /** The viewers see something else from now on, and the person is seen by more or fewer people. */
+  const announce = async (subjectId: string, given: { viewerId: string; secret: boolean }[]) => {
+    const isSecret = given.every((grant) => grant.secret);
+    await ctx.shares.announce([
+      ...(isSecret ? [] : [subjectId]),
+      ...new Set(given.map((grant) => grant.viewerId)),
+    ]);
   };
 
-  ctx.jobs.handle('grant.expire', ({ subjectId }) => announce(subjectId));
+  ctx.jobs.handle('grant.expire', async ({ subjectId }) => {
+    const given = await ctx.db.select().from(grantTable).where(eq(grantTable.subjectId, subjectId));
+    await announce(subjectId, given);
+  });
 
   return {
-    async give({ subjectId, viewerIds, reason, until, from }) {
+    async give({ subjectId, viewerIds, reason, until, from, secret = false }) {
       const now = ctx.clock.now();
       const [subject] = await ctx.db
         .select({ familyId: members.familyId, userId: members.userId })
         .from(members)
-        .where(and(eq(members.id, subjectId), eq(members.status, 'active')));
+        .where(and(eq(members.id, subjectId), ne(members.status, 'invited')));
       if (!subject?.userId) throw new AppError('not_found');
-      const viewers = await ctx.access.members(subject, viewerIds);
-      const ids = viewers.map((viewer) => viewer.id).filter((id) => id !== subjectId);
+      const { familyId, userId } = subject;
+      const everybody = await ctx.access.everybody(familyId);
+      const ids = everybody
+        .map((member) => member.id)
+        .filter((id) => id !== subjectId && viewerIds.includes(id));
       if (ids.length === 0) return;
       const fromAt = from ?? now;
       await ctx.db.transaction(async (tx) => {
@@ -242,33 +343,23 @@ export function createGrants(ctx: Ctx): Grants {
               subjectId,
               viewerId,
               reason,
-              familyId: subject.familyId,
+              familyId,
               fromAt,
               untilAt: until,
+              secret,
             })),
           )
           .onConflictDoUpdate({
             target: [grantTable.subjectId, grantTable.viewerId, grantTable.reason],
-            set: { fromAt: sql`least(${grantTable.fromAt}, excluded.from_at)`, untilAt: until },
+            set: { fromAt: sql`least(${grantTable.fromAt}, excluded.from_at)`, untilAt: until, secret },
           });
-        if (fromAt < now) {
-          const opened = sql.param(ids);
-          await tx
-            .update(positions)
-            .set({
-              visibleTo: sql`array(select distinct unnest(${positions.visibleTo} || ${opened}::uuid[]))`,
-            })
-            .where(
-              and(
-                eq(positions.userId, subject.userId ?? ''),
-                gte(positions.at, fromAt),
-                sql`not ${positions.visibleTo} @> ${opened}::uuid[]`,
-              ),
-            );
-        }
+        if (fromAt < now) await ctx.positions.open(userId, ids, fromAt);
         const key = `grant:${subjectId}:${reason}`;
         await ctx.jobs.schedule({ key, kind: 'grant.expire', runAt: until, payload: { subjectId } });
-        await announce(subjectId);
+        await announce(
+          subjectId,
+          ids.map((viewerId) => ({ viewerId, secret })),
+        );
       });
     },
 
@@ -285,10 +376,10 @@ export function createGrants(ctx: Ctx): Grants {
             gt(grantTable.untilAt, now),
           ),
         )
-        .returning({ viewerId: grantTable.viewerId });
+        .returning({ viewerId: grantTable.viewerId, secret: grantTable.secret });
       if (ended.length === 0) return;
       await ctx.jobs.cancel(`grant:${subjectId}:${reason}`);
-      await announce(subjectId);
+      await announce(subjectId, ended);
     },
   };
 }

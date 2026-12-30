@@ -55,6 +55,7 @@ function start() {
     log: [],
     config: sampleConfig(),
     sos: null,
+    paused: false, //        the person has stopped the protection
   };
 
   const serverNow = () => Date.now() + state.faults.clockSkewSec * 1000;
@@ -113,6 +114,11 @@ function start() {
     if (key === 'POST /device/checkins') {
       if (!body?.id || !Array.isArray(body.memberIds)) return bad('id or memberIds');
       return [200, { items: body.memberIds.map((toId) => ({ id: randomUUID(), kind: 'ask', fromIds: ['m-ayse'], toId, askedAt: iso(serverNow()), step: 1, state: 'open' })) }];
+    }
+    if (key === 'POST /device/pause') {
+      if (typeof body?.paused !== 'boolean') return bad('paused');
+      state.paused = body.paused;
+      return [204];
     }
     if (method === 'POST' && ['/device/geofence', '/device/power-off', '/device/activity', '/device/ok'].includes(p)) {
       return [204];
@@ -530,8 +536,8 @@ function start() {
     };
   }
 
-  /** A reminder some seconds from now, for `config reminder=30`. */
-  function sampleReminder(sec, kind = 'dose') {
+  /** A reminder some seconds from now, for `config reminder=30`; faster with `every=1 until=2` (minutes). */
+  function sampleReminder(sec, { kind = 'dose', every = 10, until = 30 }) {
     const id = randomUUID();
     const texts = {
       dose: ['İlaç zamanı', 'Ventolin, 1 puf', 'meds'],
@@ -542,7 +548,9 @@ function start() {
     return {
       id, at: iso(Date.now() + sec * 1000), kind, title: texts[0], body: texts[1], channel: texts[2],
       link: kind === 'dose' ? `/meds/${id}` : '/today', tag: `${kind}:${id}`, sound: kind === 'timer' ? 'urgent' : 'soft',
-      repeatEveryMin: kind === 'dose' ? 10 : null, expiresAt: iso(Date.now() + sec * 1000 + 30 * 60_000),
+      repeatEveryMin: kind === 'dose' ? every : null,
+      repeatUntil: kind === 'dose' ? iso(Date.now() + sec * 1000 + until * 60_000) : null,
+      expiresAt: iso(Date.now() + sec * 1000 + 240 * 60_000),
       actions: kind === 'dose'
         ? [
             { id: 'taken', label: 'Aldım', kind: 'server', token: `taken-${id}` },
@@ -578,31 +586,32 @@ function start() {
         data: { sirenId, round: 1, fromName: 'Mehmet', message: 'Telefonuna bakar mısın?', ringSec: 60, answerToken: `siren-${sirenId}` },
       };
     },
-    'siren.stop': (o) => ({ ...base('siren.stop', 'critical', o), data: { sirenId: o.sirenId ?? '?' } }),
+    'siren.stop': (o) => ({ ...base('siren.stop', 'high', o), data: { sirenId: o.sirenId ?? '?' } }),
     'sos.start': (o) => {
       const sosId = o.sosId ?? `sos-${n()}`;
       const silent = o.kind === 'silent';
+      const quiet = o.quiet === true || o.quiet === 'on';
       return {
         ...base('sos.start', 'critical', o), memberId: 'm-zeynep',
         notify: {
           channel: 'sos', title: silent ? 'Zeynep sessizce yardım istiyor' : 'Zeynep yardım istiyor',
           body: silent ? 'Arama, mesaj atma. Okul, 2 dakika önce' : 'Okul, 2 dakika önce', tag: `sos:${sosId}`, link: `/sos/${sosId}`,
-          sound: 'urgent', face: face('Zeynep', 3, true),
+          sound: quiet ? 'none' : 'urgent', face: face('Zeynep', 3, true),
           actions: [
             { id: 'coming', label: 'Geliyorum', kind: 'server', token: `coming-${sosId}` },
             ...(silent ? [] : [{ id: 'call', label: 'Ara', kind: 'dial', phone: '+90 555 000 00 02' }]),
           ],
         },
         data: {
-          sosId, name: 'Zeynep', phone: silent ? null : '+90 555 000 00 02', kind: o.kind ?? 'sos', point: point(), place: 'Okul', startedAt: iso(serverNow()),
+          sosId, name: 'Zeynep', phone: silent ? null : '+90 555 000 00 02', kind: o.kind ?? 'sos', quiet, point: point(), place: 'Okul', startedAt: iso(serverNow()),
           comingToken: `coming-${sosId}`, seenToken: `seen-${sosId}`,
         },
       };
     },
     'sos.update': (o) => ({ ...base('sos.update', 'high', o), data: { sosId: o.sosId ?? '?', point: point() } }),
-    'sos.end': (o) => ({ ...base('sos.end', 'critical', o), data: { sosId: o.sosId ?? '?', reason: 'safe' } }),
+    'sos.end': (o) => ({ ...base('sos.end', 'high', o), data: { sosId: o.sosId ?? '?', reason: 'safe' } }),
     'sos.reach': (o) => ({
-      ...base('sos.reach', 'critical', o),
+      ...base('sos.reach', 'high', o),
       data: {
         sosId: o.sosId ?? state.sos?.id ?? '?', reached: ['m-mehmet', 'm-zeynep'], seen: ['m-zeynep'], coming: [],
         unreached: [{ memberId: 'm-nermin', name: 'Nermin', phone: '+90 555 000 00 04' }],
@@ -699,7 +708,7 @@ function start() {
     for (const [key, value] of Object.entries(more)) {
       if (['ttlSec', 'level', 'quiet', 'sec', 'sirenId', 'sosId', 'tag'].includes(key)) continue;
       if (key === 'reminder') {
-        target.reminders = [...target.reminders, sampleReminder(Number(value), more.kind ?? 'dose')];
+        target.reminders = [...target.reminders, sampleReminder(Number(value), more)];
         continue;
       }
       if (key === 'question') {
@@ -708,7 +717,7 @@ function start() {
           : null;
         continue;
       }
-      if (key === 'kind') continue;
+      if (['kind', 'every', 'until'].includes(key)) continue;
       const path = key.split('.');
       let at = target;
       for (const part of path.slice(0, -1)) at = at[part] ??= {};
@@ -891,7 +900,7 @@ async function client(command, args) {
                                     timer.alert help arrival chat battery config.changed live.start live.end cancel
                                     unknown
                                     for example: send checkin.ask level=2      send siren.start ttlSec=5 data.ringSec=10
-                                                 send sos.start kind=silent
+                                                 send sos.start kind=silent quiet=on
                                                  send siren.stop sirenId=…     send chat notify.body="Merhaba"
   config [path=value …]             change the configuration and tell the phone: config tracking.enabled=on
                                     config reminder=30 [kind=dose|event|mood|timer] plans a reminder in 30 seconds

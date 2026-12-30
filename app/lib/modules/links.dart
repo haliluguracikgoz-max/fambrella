@@ -1,0 +1,104 @@
+import 'package:fambrella/core/fb_build.dart';
+
+/// Every address inside the app that more than one feature uses.
+///
+/// The ones with an id are the contract with server, notifications, widgets and
+/// website, see `docs/api/device.md` "Links". Each is owned by exactly one feature.
+abstract final class Links {
+  // Tabs.
+  static const home = '/home';
+  static const messages = '/chat';
+  static const today = '/today';
+  static const menu = '/menu';
+
+  // Before somebody is inside.
+  static const opening = '/opening';
+  static const welcome = '/welcome';
+  static const signIn = '/sign-in';
+
+  /// Name, creating or joining a family, permissions.
+  static const start = '/start';
+
+  /// The big-button interface.
+  static const simple = '/simple';
+
+  /// The SOS tab: the big button, silent SOS and the emergency number.
+  static const emergency = '/emergency';
+
+  static String member(String id) => '/member/$id';
+  static String memberHistory(String id) => '/member/$id/history';
+  static String memberSettings(String id) => '/member/$id/settings';
+  static String sos(String id) => '/sos/$id';
+  static String checkin(String id) => '/checkins/$id';
+  static String chat(String conversationId) => '/chat/$conversationId';
+  static String med(String id) => '/meds/$id';
+  static String event(String id) => '/calendar/$id';
+  static String list(String id) => '/lists/$id';
+  static String place(String id) => '/places/$id';
+  static String trip(String id) => '/trips/$id';
+  static String timer(String id) => '/timers/$id';
+  static String invite(String code) => '/i/$code';
+  static const mood = '/mood';
+  static const protection = '/protection';
+
+  /// Who sees me. The ongoing notification opens it.
+  static const sharing = '/sharing';
+
+  /// Where I am signed in.
+  static const devices = '/devices';
+  static const settings = '/settings';
+
+  /// One's own health card. In a build without health the emergency card: name and
+  /// emergency contacts.
+  static const health = '/health';
+
+  /// Asks once whether health data may be stored. Answers with a `bool`, see
+  /// `ensureHealthConsent`.
+  static const healthConsent = '/consent/health';
+
+  /// Our own words about the position, directly before Android asks. The only page that
+  /// may call `fix(Guard.location)` and `fix(Guard.backgroundLocation)`. Answers with a
+  /// `bool`: `await context.push<bool>(Links.locationDisclosure)`.
+  static const locationDisclosure = '/location-disclosure';
+
+  /// Adding somebody to the family, for example from the "+" of the canopy.
+  static const inviteSomebody = '/family/invite';
+
+  static bool isTab(String path) =>
+      const {home, messages, emergency, today, menu}.contains(path);
+
+  static final _known = [
+    RegExp(r'^/(home|today|health|protection|sharing|devices)$'),
+    RegExp(r'^/member/[\w-]{1,64}(/history)?$'),
+    RegExp(
+      r'^/(sos|checkins|chat|calendar|lists|places|trips|timers)/[\w-]{1,64}$',
+    ),
+    if (FbBuild.health) RegExp(r'^/(consent/health|mood|meds/[\w-]{1,64})$'),
+    RegExp(r'^/i/[0-9A-Za-z]{4,12}$'),
+  ];
+
+  /// Whether a notification or a widget may lead to [path].
+  static bool isKnown(String path) =>
+      _known.any((pattern) => pattern.hasMatch(path));
+
+  /// Reads a link from outside: `fambrella://sos/1`, `https://<site>/sos/1` or
+  /// `/sos/1`. Null for everything that is not ours.
+  static String? parse(String text, {required String siteHost}) {
+    final uri = Uri.tryParse(text.trim());
+    if (uri == null) return null;
+    final String path;
+    if (uri.scheme == 'fambrella') {
+      path = uri.host.isEmpty ? uri.path : '/${uri.host}${uri.path}';
+    } else if (uri.scheme == 'https' && uri.host == siteHost) {
+      path = uri.path;
+    } else if (!uri.hasScheme && !uri.hasAuthority) {
+      path = uri.path;
+    } else {
+      return null;
+    }
+    final clean = path.length > 1 && path.endsWith('/')
+        ? path.substring(0, path.length - 1)
+        : path;
+    return isKnown(clean) ? clean : null;
+  }
+}
