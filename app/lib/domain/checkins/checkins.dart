@@ -70,6 +70,14 @@ final questionToMeProvider = Provider.autoDispose<Checkin?>((ref) {
   return me == null ? null : ref.watch(openQuestionProvider(me.id));
 });
 
+extension WhoHearsOk on FamilyState {
+  /// Whether an "İyiyim" to the whole family rings anywhere. While Fambrella is off on the
+  /// phones of everybody else it is only written down, and they see it once they open it.
+  bool get hearsOk => others.any(
+    (one) => !one.hearsNothing && one.presence?.state != PresenceState.paused,
+  );
+}
+
 /// Whether an "İyiyim" of mine still waits for the internet.
 final okIsWaitingProvider = Provider.autoDispose<bool>(
   (ref) => ref.watch(waitingProvider(_queue)).any((item) => item.isWaiting),

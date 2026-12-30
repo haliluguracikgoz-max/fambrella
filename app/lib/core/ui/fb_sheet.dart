@@ -16,6 +16,20 @@ Future<T?> showFbSheet<T>(
   rootNavigator: true,
 ).push(_sheetRoute<T>(context, builder: builder, dismissible: dismissible));
 
+/// Closes the sheet that [context] stands on, and nothing else. After waiting for the
+/// server something may lie above it by now, for example the own SOS, and
+/// `Navigator.pop` would close that.
+void closeFbSheet(BuildContext context, [Object? result]) {
+  final sheet = ModalRoute.of(context);
+  if (sheet == null || !sheet.isActive) return;
+  final navigator = Navigator.of(context);
+  if (sheet.isCurrent) {
+    navigator.pop(result);
+  } else {
+    navigator.removeRoute(sheet, result);
+  }
+}
+
 ModalBottomSheetRoute<T> _sheetRoute<T>(
   BuildContext context, {
   required WidgetBuilder builder,

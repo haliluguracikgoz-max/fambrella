@@ -26,6 +26,10 @@
 
   "checkinsFamilyTold": "Your family knows",
   "checkinsFamilyToldLater": "Your family will know once there is internet",
+  "checkinsFamilyUnseen": "Your family will see it later",
+  "@checkinsFamilyUnseen": {
+    "description": "After “I’m OK”, in place of “Your family knows”, while Fambrella is off on the phones of everybody else: nobody was told, but it is written down. The same words as simpleOkUnseen."
+  },
   "checkinsHasHeard": "{n, plural, one{{names} has been told} other{{names} have been told}}",
   "checkinsHasNotHeard": "{n, plural, one{{names} doesn’t know yet} other{{names} don’t know yet}}",
   "checkinsSentLater": "Your answer goes out by itself once there is internet",

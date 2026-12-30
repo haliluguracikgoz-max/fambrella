@@ -1,5 +1,6 @@
 import 'package:fambrella/app/feature_modules.dart';
 import 'package:fambrella/features/safety/safety_module.dart';
+import 'package:fambrella/features/safety/ui/first_people.dart';
 import 'package:flutter/material.dart' show Text;
 
 import '../../support/app.dart';
@@ -58,6 +59,13 @@ void main() {
     await tester.tap(find.text(_byDay));
     await tester.settle();
     expect(find.text('İlk soru en erken 13:00 gibi gelir'), findsOneWidget);
+    expect(
+      find.text(
+        'Telefonunun kilidini açması ya da onunla yürümesi yeter. '
+        'Başkası kullanırsa anlayamayız.',
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.text('6'));
     await tester.settle();
     expect(find.text('İlk soru en erken 15:00 gibi gelir'), findsOneWidget);
@@ -67,6 +75,80 @@ void main() {
     expect(find.text('Kaydet'), findsNothing);
     expect(find.text('Gündüz 6 saat hareketsiz kalırsa'), findsOneWidget);
   });
+
+  testApp('saved while a call for help has opened: only the sheet goes', (
+    tester,
+    app,
+  ) async {
+    app.server
+      ..answer('GET $_kemal', safetyJson())
+      ..on('PUT $_kemal', (request) async {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        return request.body;
+      });
+    await app.open(tester, path: '/member/kemal/safety');
+    await tester.settle();
+    await tester.tap(find.text(_byDay));
+    await tester.settle();
+    await tester.tap(find.text('6'));
+    await tester.settle();
+    await tester.tap(find.text('Kaydet'));
+    await tester.pump(const Duration(milliseconds: 200));
+    app.router.push(Links.emergency).ignore();
+    await tester.settle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.settle();
+    expect(app.server.called('PUT $_kemal'), hasLength(1));
+    expect(app.path, Links.emergency);
+
+    app.router.pop();
+    await tester.settle();
+    expect(app.path, '/member/kemal/safety');
+    expect(find.byType(FbSheet), findsNothing);
+    expect(find.text('Gündüz 6 saat hareketsiz kalırsa'), findsOneWidget);
+  });
+
+  for (final look in [Look.tr, Look.trLarge, Look.ar]) {
+    testApp('the plus never stands in a line of its own, $look', look: look, (
+      tester,
+      app,
+    ) async {
+      app.server.answer('GET $familyPath/members/uroma/safety', safetyJson());
+      const chosen = ['ayse', 'selin', 'burak', 'max', 'hasan', 'elif', 'can'];
+      for (var n = 1; n <= chosen.length; n++) {
+        app.server.answer(
+          'GET $familyPath',
+          familyJson(
+            who: largeFamily,
+            change: {
+              'uroma': {'closeContactIds': chosen.take(n).toList()},
+            },
+          ),
+        );
+        if (n == 1) {
+          await app.open(tester, path: '/member/uroma/safety');
+        } else {
+          app.server.emit('family.changed');
+        }
+        await tester.settle();
+        final faces = find.descendant(
+          of: find.byType(FirstFaces),
+          matching: find.byType(MemberAvatar),
+        );
+        expect(faces, findsNWidgets(n));
+        final plus = tester.getCenter(
+          find.descendant(
+            of: find.byType(FirstFaces),
+            matching: find.byIcon(FbIcons.plus),
+          ),
+        );
+        expect(tester.getCenter(faces.last).dy, plus.dy, reason: '$n people');
+        if (n <= 5) {
+          expect(tester.getCenter(faces.first).dy, plus.dy, reason: '$n fit');
+        }
+      }
+    });
+  }
 
   testApp('off for a week, and the page says until when', (tester, app) async {
     keep(app, _kemal, safetyJson());
@@ -276,7 +358,55 @@ void main() {
       expect(find.text('Kapalı'), findsOneWidget);
       expect(find.text('Ailedeki herkes çalabilir'), findsOneWidget);
       expect(find.text('Kime gideceğini seç'), findsOneWidget);
+      expect(
+        find.text('Telefonun kapanınca da yakınların haber alır'),
+        findsOneWidget,
+      );
     });
+
+    testApp('the hours say what is enough, in words to me', (
+      tester,
+      app,
+    ) async {
+      keep(app, _mine, safetyJson(hours: 8, to: '15:00'));
+      await app.open(tester, path: '/safety');
+      await tester.settle();
+      await tester.tap(find.text('Gündüz 8 saat hareketsiz kalırsan'));
+      await tester.settle();
+      // Also below the warning that the hours do not fit into the day.
+      expect(find.text('Seçtiğin saatler 8 saatten kısa'), findsOneWidget);
+      expect(
+        find.text(
+          'Telefonunun kilidini açman ya da onunla yürümen yeter. '
+          'Başkası kullanırsa anlayamayız.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    for (final (who, then) in [
+      (everybody, 'Telefonun kapanınca da bütün aile haber alır'),
+      (['ayse', 'mehmet'], 'Şu an haber alacak kimse yok'),
+    ]) {
+      testApp('with Fambrella off for Mehmet: $then', (tester, app) async {
+        keep(app, _mine, safetyJson());
+        app.server.answer(
+          'GET $familyPath',
+          familyJson(
+            who: who,
+            change: {
+              'ayse': {
+                'closeContactIds': ['mehmet'],
+              },
+              'mehmet': {'presence': presenceJson('paused', off: true)},
+            },
+          ),
+        );
+        await app.open(tester, path: '/safety');
+        await tester.settle();
+        expect(find.text(then), findsOneWidget);
+      });
+    }
 
     testApp('the phone need not ask after a crash', (tester, app) async {
       keep(app, _mine, safetyJson());
