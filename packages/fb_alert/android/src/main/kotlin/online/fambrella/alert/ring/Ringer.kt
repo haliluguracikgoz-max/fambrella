@@ -39,7 +39,7 @@ internal class Ringer(
     /** The person has turned the volume down. */
     private val turnedDown: () -> Unit,
 ) {
-    private class Wish(val tune: Tune, val id: String, val sinceMs: Long, val untilMs: Long)
+    private class Wish(val tune: Tune, val id: String, val sinceMs: Long, val askedMs: Long, val untilMs: Long)
 
     private enum class Heard { Nothing, Starting, Yes, No }
 
@@ -66,7 +66,8 @@ internal class Ringer(
         val now = wish.value
         if (now?.id == id && now.tune == tune) return
         heard.value = Heard.Starting
-        wish.value = Wish(tune, id, sinceMs, SystemClock.elapsedRealtime() + lengthMs)
+        val askedMs = SystemClock.elapsedRealtime()
+        wish.value = Wish(tune, id, sinceMs, askedMs, askedMs + lengthMs)
     }
 
     fun stop() {
@@ -93,7 +94,7 @@ internal class Ringer(
                     throw e
                 } catch (e: RuntimeException) {
                     // The audio service has just restarted, or there is no loudspeaker. It still vibrates.
-                    Log.w("FbAlert", "No sound: ${e.javaClass.simpleName}")
+                    Log.w(TAG, "No sound: ${e.javaClass.simpleName}")
                     heard.value = Heard.No
                     delay(1000)
                 }
@@ -132,11 +133,13 @@ internal class Ringer(
                 volume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
 
                 delay(if (heard.value == Heard.Yes) 500 else 60)
+                val before = heard.value
                 heard.value = when {
                     !call && muted() -> Heard.No
                     (call || volume > 0) && voices.any(Voice::moves) -> Heard.Yes
-                    else -> heard.value
+                    else -> before
                 }
+                if (heard.value != before) Log.i(TAG, "${wish.tune}: heard ${heard.value} after ${SystemClock.elapsedRealtime() - wish.askedMs} ms")
             }
         } finally {
             voices.forEach(Voice::stop)
@@ -215,6 +218,8 @@ internal class Ringer(
     }
 
     private companion object {
+        const val TAG = "FbAlert"
+
         /** The server wants to know within three seconds. */
         const val HEARD_MS = 2500L
         const val SERVICE_MS = 700L

@@ -11,6 +11,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import java.time.Instant
 import java.util.UUID
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -239,9 +240,12 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
             alerts.clear()
             driver.clear()
         }
+        // First of all: what rings after a restart is put up anew, and the end of the old notification must not be missed.
+        core.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            core.notifier.over.collect { guarded { if (!phone.wasRemoved(it)) alerts.tagOver(it) } }
+        }
         forever { alerts.run() }
         forever { driver.run() }
-        core.notifier.over.each { if (!phone.wasRemoved(it)) alerts.tagOver(it) }
         core.queue.results.each(::onSent)
         driver.quiet.each(::beQuiet)
         driver.sos.map { sos -> sos?.takeIf { it.kind != SosKind.Silent }?.id }.distinctUntilChanged().each { if (it != null) alerts.calledForHelp() }

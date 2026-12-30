@@ -23,6 +23,9 @@ import online.fambrella.alert.ui.Look
 import online.fambrella.alert.ui.Palette
 import online.fambrella.alert.ui.Role
 import online.fambrella.alert.ui.alpha
+import online.fambrella.alert.ui.isolated
+import online.fambrella.alert.ui.runsLeft
+import online.fambrella.alert.ui.words
 import online.fambrella.core.HealthCard
 
 /**
@@ -75,7 +78,7 @@ internal class HealthView(context: Context, private val look: Look, private val 
         facts.addView(head)
         new.facts.forEach { fact ->
             facts.addView(line(Role.Body, SOFT, look.context.getString(fact.label)), below(20f))
-            facts.addView(ValueView(context, look, if (fact.large) Role.Display else Role.Heading).also { it.text = fact.value.joinToString(look.comma) })
+            facts.addView(ValueView(context, look, if (fact.large) Role.Display else Role.Heading).also { it.text = listed(fact.value) })
         }
         facts.addView(Space(context), LayoutParams(0, look.px(20f), 1f))
         new.note?.let { facts.addView(line(Role.Note, Color.WHITE, it), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)) }
@@ -87,11 +90,19 @@ internal class HealthView(context: Context, private val look: Look, private val 
 
     private fun below(space: Float) = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = look.px(space) }
 
-    private fun line(role: Role, color: Int, words: String): TextView = look.text(role, color, words).apply { gravity = Gravity.START }
+    /**
+     * With the comma of the letters it is written in, not of the language around it. What belongs together stays in one
+     * line, or "Arı sokması" would be read as two things.
+     */
+    private fun listed(values: List<String>): String =
+        values.joinToString(if (values.any(::runsLeft)) "، " else ", ") { if (it.length <= 20) it.replace(' ', '\u00A0') else it }
+
+    private fun line(role: Role, color: Int, words: String): TextView = look.text(role, color, words).atStart()
 
     private fun emergency(number: String) = CallButton(context, look, SOS, stroke = false).apply {
-        val words = look.context.getString(R.string.fb_alert_emergency_call, number)
-        middle()
+        val words = look.context.resources.words(R.string.fb_alert_emergency_call, number)
+        gravity = Gravity.CENTER
+        addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = look.px(10f) })
         label.text = words
         contentDescription = words
         setOnClickListener { on.onEmergency() }
@@ -104,6 +115,8 @@ internal class HealthView(context: Context, private val look: Look, private val 
         // On a small screen the facts need the room more.
         val low = MeasureSpec.getSize(heightMeasureSpec) < look.px(600f)
         for (i in 0 until calls.childCount) (calls.getChildAt(i) as CallButton).minimumHeight = look.px(if (low) 56f else 72f)
+        val room = MeasureSpec.getSize(widthMeasureSpec) - 2 * side
+        for (i in 0 until facts.childCount) (facts.getChildAt(i) as? TextView)?.let { look.fitWords(it, room) }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
@@ -114,15 +127,18 @@ internal class HealthView(context: Context, private val look: Look, private val 
     }
 }
 
+/** On the side where reading begins, also when it is written in the letters of the other side. */
+private fun TextView.atStart(): TextView = apply {
+    gravity = Gravity.START
+    textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+}
+
 /** Name and age, and at the other end the blood group, because it is looked for first. */
 @SuppressLint("ViewConstructor")
-private class HealthHead(context: Context, private val look: Look) : ViewGroup(context) {
+private class HealthHead(context: Context, private val look: Look) : LinearLayout(context) {
     private val name = ValueView(context, look, Role.Display)
-    private val blood = ValueView(context, look, Role.Display).apply { maxLines = 1 }
+    private val blood = ValueView(context, look, Role.Display)
     private val picture = ImageView(context).apply { visibility = GONE; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
-
-    /** Where there is no room for both, the blood group stands below the name. */
-    private var stacked = false
 
     var photo: Bitmap? = null
         set(value) {
@@ -132,35 +148,46 @@ private class HealthHead(context: Context, private val look: Look) : ViewGroup(c
         }
 
     init {
-        listOf(picture, name, blood).forEach(::addView)
+        // Beside a photo the words stand in its middle.
+        gravity = Gravity.CENTER_VERTICAL
+        addView(picture, LayoutParams(look.px(64f), look.px(64f)).apply { marginEnd = look.px(16f) })
+        addView(EndsRow(context, look, name, blood), LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         ViewCompat.setAccessibilityHeading(name, true)
     }
 
     fun show(page: HealthPage) {
         val res = look.context.resources
-        name.text = if (page.age == null) page.name else page.name + look.comma + page.age
+        // The age is nothing without the name, so it does not stand alone in the next line.
+        name.text = if (page.age == null) page.name else res.isolated(page.name) + look.comma.trim() + "\u00A0" + page.age
         name.contentDescription = if (page.age == null) page.name else "${page.name}, ${res.getString(R.string.fb_alert_health_age, page.age)}"
         blood.text = page.blood
-        blood.contentDescription = page.blood?.let { res.getString(R.string.fb_alert_health_blood, it) }
+        blood.contentDescription = page.blood?.let { res.words(R.string.fb_alert_health_blood, it) }
         blood.visibility = if (page.blood == null) GONE else VISIBLE
     }
+}
 
-    private fun lead() = if (picture.visibility == GONE) 0 else look.px(64f + 16f)
+/** Two texts in one row, one at each end. As soon as there is no room for both, the second stands below the first. */
+@SuppressLint("ViewConstructor")
+private class EndsRow(context: Context, private val look: Look, private val first: TextView, private val second: TextView) : ViewGroup(context) {
+    private var stacked = false
+
+    init {
+        addView(first)
+        addView(second)
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val any = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-        fun most(room: Int) = MeasureSpec.makeMeasureSpec(max(0, room), MeasureSpec.AT_MOST)
-        val photo = MeasureSpec.makeMeasureSpec(look.px(64f), MeasureSpec.EXACTLY)
-        picture.measure(photo, photo)
-        blood.measure(most(width), any)
-        val room = width - lead()
-        val end = if (blood.visibility == GONE) 0 else blood.measuredWidth + look.px(16f)
-        name.measure(any, any)
-        stacked = end > 0 && name.measuredWidth > room - end && room - end < look.px(160f)
-        name.measure(most(if (stacked) room else room - end), any)
-        val words = name.measuredHeight + if (stacked) blood.measuredHeight else 0
-        setMeasuredDimension(width, max(words, if (lead() > 0) look.px(64f) else 0))
+        val shown = listOf(first, second).filter { it.visibility != GONE }
+        shown.forEach { it.measure(any, any) }
+        stacked = shown.size == 2 && first.measuredWidth + look.px(12f) + second.measuredWidth > width
+        shown.forEach {
+            look.fitWords(it, width)
+            it.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), any)
+        }
+        val heights = shown.map { it.measuredHeight }
+        setMeasuredDimension(width, if (stacked) heights.sum() + look.px(2f) else heights.maxOrNull() ?: 0)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -169,15 +196,13 @@ private class HealthHead(context: Context, private val look: Look) : ViewGroup(c
             val left = if (rtl) width - start - view.measuredWidth else start
             view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
         }
-        put(picture, 0, 0)
-        // Beside a photo the words stand in its middle.
-        val words = name.measuredHeight + if (stacked) blood.measuredHeight else 0
-        val top = (height - words) / 2
-        put(name, lead(), top)
+        // Next to each other they stand on one line.
+        val below = if (second.visibility == GONE) 0 else (first.baseline - second.baseline).coerceAtLeast(0)
+        put(first, 0, 0)
         when {
-            blood.visibility == GONE -> Unit
-            stacked -> put(blood, lead(), top + name.measuredHeight)
-            else -> put(blood, width - blood.measuredWidth, top)
+            second.visibility == GONE -> Unit
+            stacked -> put(second, 0, first.measuredHeight + look.px(2f))
+            else -> put(second, width - second.measuredWidth, below)
         }
     }
 }
@@ -195,11 +220,16 @@ private class ValueView(context: Context, private val look: Look, private val ro
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        if (role == Role.Display) look.dress(this, role)
+        dress(role, widthMeasureSpec)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         if (role != Role.Display || lineCount < 2) return
-        look.dress(this, Role.Title)
+        dress(Role.Title, widthMeasureSpec)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    private fun dress(role: Role, widthMeasureSpec: Int) {
+        look.dress(this, role)
+        if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) look.fitWords(this, MeasureSpec.getSize(widthMeasureSpec))
     }
 }
 
@@ -215,14 +245,7 @@ private open class CallButton(context: Context, protected val look: Look, privat
         isFocusable = true
         setPaddingRelative(look.px(20f), look.px(12f), look.px(20f), look.px(12f))
         addView(icon, LayoutParams(look.px(28f), look.px(28f)))
-        addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = look.px(14f) })
         color(armed = false)
-    }
-
-    /** Icon and words in the middle, close to each other. */
-    fun middle() {
-        gravity = Gravity.CENTER
-        (label.layoutParams as LayoutParams).marginStart = look.px(10f)
     }
 
     /** [armed]: the next touch calls. */
@@ -250,12 +273,12 @@ private class ContactButton(context: Context, look: Look, private val contact: H
         .apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
     private val calm = Runnable { ask(false) }
     private var asking = false
-    private val name get() = contact.name.ifBlank { contact.phone }
+    private val name get() = contact.name.ifBlank { contact.phone.replace(' ', '\u00A0') }
 
     init {
-        label.gravity = Gravity.START
-        (label.layoutParams as LayoutParams).apply { width = 0; weight = 1f }
-        addView(relation, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = look.px(14f) })
+        label.atStart()
+        relation.atStart()
+        addView(EndsRow(context, look, label, relation), LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = look.px(14f) })
         ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
         ask(false)
         setOnClickListener {
@@ -267,7 +290,7 @@ private class ContactButton(context: Context, look: Look, private val contact: H
 
     private fun ask(now: Boolean) {
         asking = now
-        val question = look.context.getString(R.string.fb_alert_health_ask_call, name)
+        val question = look.context.resources.words(R.string.fb_alert_health_ask_call, name)
         color(armed = now)
         label.text = if (now) question else name
         relation.visibility = if (now || contact.relation.isNullOrBlank()) GONE else VISIBLE

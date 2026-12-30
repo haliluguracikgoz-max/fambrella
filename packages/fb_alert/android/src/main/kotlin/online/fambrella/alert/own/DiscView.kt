@@ -28,6 +28,7 @@ import online.fambrella.alert.ui.alpha
 import online.fambrella.alert.ui.baseline
 import online.fambrella.alert.ui.isSpoken
 import online.fambrella.alert.ui.spoken
+import online.fambrella.alert.ui.words
 
 /** The round thing in the middle: first the button, then the time since the SOS began. */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
@@ -104,7 +105,7 @@ internal class DiscView(context: Context, private val look: Look) : View(context
         contentDescription = when (disc) {
             is SosPage.Disc.Press -> res.getString(R.string.fb_alert_sos_word)
             is SosPage.Disc.Runs -> "${res.getString(R.string.fb_alert_sos_on)}, ${look.spoken(since(disc))}"
-            is SosPage.Disc.Number -> res.getString(R.string.fb_alert_emergency_call, disc.number)
+            is SosPage.Disc.Number -> res.words(R.string.fb_alert_emergency_call, disc.number)
             SosPage.Disc.Done, null -> null
         }
         isClickable = disc is SosPage.Disc.Press || disc is SosPage.Disc.Number

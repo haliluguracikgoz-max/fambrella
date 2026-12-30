@@ -64,6 +64,14 @@ class AlertBoardTest {
         assertEquals("sos:o2", board.picked("sos:o2").top?.key)
     }
 
+    @Test fun `what is heard is what is seen`() {
+        val board = pass(AlertBoard().arrived(siren("s1", ringSec = 10)), 10).arrived(siren("s2"))
+        assertEquals("siren:s2", board.sounding?.key)
+        assertEquals("siren:s2", board.top?.key)
+        // But of two that ring none pulls the card away from the other.
+        assertEquals("siren:s2", board.arrived(siren("s3")).top?.key)
+    }
+
     @Test fun `an answered emergency keeps its card for the call and the way, an answered siren only for a call back`() {
         var board = AlertBoard().arrived(siren()).arrived(sos()).answered("sos:o1", Alert.COMING, now)
         assertEquals("siren:s1", board.top?.key)

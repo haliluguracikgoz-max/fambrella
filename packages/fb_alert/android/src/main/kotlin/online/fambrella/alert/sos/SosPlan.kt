@@ -256,7 +256,7 @@ internal object SosPlan {
         }
         return when {
             told.kind != r.kind -> true
-            r.point != null && !told.fresh && (told.pointAt == null || r.point.at > told.pointAt) -> true
+            r.point != null && !told.found && (told.pointAt == null || r.point.at > told.pointAt) -> true
             r.refused -> after(REFUSED_MS)
             // Nobody has said yet whether anybody was reached. The answer to a repeated call says it, too.
             r.accepted != null && !r.alone && r.people.isEmpty() && after(ASK_AGAIN_MS) -> true
@@ -277,10 +277,11 @@ internal object SosPlan {
     }
 
     /** What the server knows once it has [body]. */
-    fun told(r: SosRecord, now: Moment) = SosRecord.Told(r.kind, r.point?.at, isFresh(r), smsTo(r), now)
+    fun told(r: SosRecord, now: Moment) = SosRecord.Told(r.kind, r.point?.at, isFound(r), smsTo(r), now)
 
-    /** Whether the position is one from the emergency itself and not from before. */
-    fun isFresh(r: SosRecord): Boolean = r.point != null && r.point.at >= r.askedAt.minus(FRESH)
+    /** Whether the position is one from the emergency itself, not from before, and exact enough to find somebody. */
+    fun isFound(r: SosRecord): Boolean =
+        r.point != null && r.point.at >= r.askedAt.minus(FRESH) && r.point.accuracy <= Finder.EXACT_M
 
     /** Who got an SMS: the numbers as they stood in the list, because two people can have the same name. */
     fun smsTo(r: SosRecord): List<String> =
