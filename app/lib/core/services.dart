@@ -5,6 +5,7 @@ import 'package:fambrella/core/api/api_client.dart';
 import 'package:fambrella/core/api/cache_store.dart';
 import 'package:fambrella/core/config.dart';
 import 'package:fambrella/core/l10n/language_controller.dart';
+import 'package:fambrella/core/last_touch.dart';
 import 'package:fambrella/core/live/live_connection.dart';
 import 'package:fambrella/core/media/media_store.dart';
 import 'package:fambrella/core/network.dart';
@@ -34,12 +35,17 @@ final apiProvider = Provider<ApiClient>(
 );
 
 final liveProvider = Provider<LiveConnection>((ref) {
+  final touch = ref.watch(lastTouchProvider);
   final live = LiveConnection(
     url: ref.watch(appConfigProvider).liveUrl,
     token: ({force = false}) => ref.read(apiProvider).freshToken(force: force),
+    isSomebodyHere: () => touch.isHere,
   );
+  touch.addListener(live.somebodyIsBack);
   onNetworkBack(ref, live.retryNow);
-  ref.onDispose(live.dispose);
+  ref
+    ..onDispose(() => touch.removeListener(live.somebodyIsBack))
+    ..onDispose(live.dispose);
   return live;
 });
 

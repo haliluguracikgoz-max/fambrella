@@ -60,6 +60,8 @@ class PersonWords {
         return words(l10n.corePhoneOff, when: sinceSeen);
       case PresenceState.unreachable:
         return words(l10n.coreUnreachable, when: sinceSeen);
+      case PresenceState.paused:
+        return words(l10n.coreProtectionOff, when: sinceSeen);
       case PresenceState.ok || PresenceState.lowBattery || null:
     }
     switch (locations.hidden[member.id]) {
@@ -141,7 +143,7 @@ class PersonWords {
   /// Everything for a screen reader, without the name.
   String spoken(L10n l10n) => [status(l10n), ?battery].join('. ');
 
-  static const _moving = {'walking', 'running', 'cycling', 'vehicle'};
+  static const _moving = {'walking', 'vehicle'};
 
   /// The names in all languages, because the family may use the app in several.
   static final _standard = {

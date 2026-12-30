@@ -13,7 +13,7 @@ class MemberScreen extends ConsumerWidget {
     final canOpenSettings = ref.watch(
       familyNowProvider.select((family) {
         final member = family?.member(id);
-        return member != null && family!.canEditProfile(member);
+        return member != null && family!.canEdit(member, Editable.profile);
       }),
     );
     return FbPage(

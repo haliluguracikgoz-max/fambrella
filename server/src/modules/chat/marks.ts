@@ -7,7 +7,6 @@ import {
   messages,
   type ConversationRow,
 } from '../../db/schema/index.ts';
-import { cutOff } from './cutOff.ts';
 import { newest, peopleIn, type Person, type View } from './view.ts';
 
 interface Marks {
@@ -41,7 +40,7 @@ export async function advance(ctx: Ctx, view: View, upTo: Date, how: 'delivered'
   if (isKnown(mine.deliveredUpTo) && (how === 'delivered' || isKnown(mine.readUpTo))) return false;
 
   // Whoever is left out of a silent SOS goes on seeing the marks as they were before the first of them moved.
-  const leftOut = await cutOff(ctx, mine.userId);
+  const leftOut = await ctx.emergencies.cutOff(mine.userId);
   const held = (kept: SQL) => (leftOut.size > 0 ? kept : null);
   const [seat] = await ctx.db
     .insert(seats)
@@ -88,7 +87,7 @@ export async function fetched(ctx: Ctx, view: View): Promise<void> {
 
 /** The silent SOS is over, or it is loud now: the phone has its connection back, and the marks come at this moment. */
 export async function letGo(ctx: Ctx, userId: string): Promise<void> {
-  if ((await cutOff(ctx, userId)).size > 0) return;
+  if ((await ctx.emergencies.cutOff(userId)).size > 0) return;
   const themselves = ctx.db.select({ id: members.id }).from(members).where(eq(members.userId, userId));
   const released = await ctx.db
     .update(seats)

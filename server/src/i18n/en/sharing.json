@@ -1,1 +1,18 @@
-{}
+{
+  "@off": "Title for the admin who no longer sees a child, because the child switched it off. {name} is the child.",
+  "off": "{name} turned off location sharing",
+  "@offForYou": "Text below it.",
+  "offForYou": "You can no longer see where {name} is.",
+  "@approximate": "Title when a child now shows an admin only the area, a circle of about 1.5 km.",
+  "approximate": "{name} now shares an approximate location",
+  "approximateForYou": "You see only the area, not the exact spot.",
+  "@changed": "Title for the other admins, who still see the child as before.",
+  "changed": "{name} changed location sharing",
+  "@offForOthers": "For the other admins. {names} are one or more admins, separated by commas, {name} is the child.",
+  "offForOthers": "{names} can no longer see where {name} is.",
+  "approximateForOthers": "{names} can now see only the area {name} is in.",
+  "@forNow": "{what} is one of the sentences above. {end} is a time (17:00) or a day with a time.",
+  "forNow": "{what} It goes back by itself after {end}.",
+  "@endIsOver": "The end somebody chose for sharing for a while has already passed.",
+  "endIsOver": "This time has passed. Choose a later one."
+}
