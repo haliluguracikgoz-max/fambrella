@@ -18,7 +18,7 @@ const screen = (k, inner, { time = '19:02', light = false } = {}) => `${k.status
 // `out`: the session of this phone was closed from another device. Whoever starts here now may be somebody else, so it is this page and not the next one.
 const welcome = (k, { out = false } = {}) => {
   const { t } = k;
-  return `${umbrella(k, { count: 3, lit: 2, edge: 392 })}${screen(k, `<div style="display:flex;padding:12px 20px 0"><a style="display:flex;align-items:center;gap:8px;min-height:48px;color:var(--on-canopy)" class="label" data-tap>${k.icon('globe', { size: 20 })}${t('Türkçe', 'English', 'العربية')}</a></div>
+  return `${umbrella(k, { count: 3, lit: 2, edge: k.scale > 1.15 ? 336 : 392 })}${screen(k, `<div style="display:flex;padding:12px 20px 0"><a style="display:flex;align-items:center;gap:8px;min-height:48px;color:var(--on-canopy)" class="label" data-tap>${k.icon('globe', { size: 20 })}${t('Türkçe', 'English', 'العربية')}</a></div>
     <div style="flex:1"></div>
     <div style="padding:0 20px 20px">${k.logo('wordmark', 88)}</div>${out ? `<h1 class="title" style="padding:0 20px;text-wrap:balance">${t('Bu telefondaki oturum başka bir cihazdan kapatıldı', 'This phone was signed out from another device')}</h1>`
     : `<h1 class="display" style="padding:0 20px">${t('Bütün aile tek şemsiyenin altında', 'The whole family under one umbrella', 'العائلة كلها تحت مظلّة واحدة')}</h1>`}
@@ -126,7 +126,7 @@ const disclosure = (k, step) => {
 };
 
 const permission = (k, picture, title, words, action, step = '') => screen(k, `${back(k, step ? `<span class="caption soft num">${step}</span>` : '')}
-    <div style="flex:1;min-height:0;display:grid;place-items:center">${k.picture(picture, 200)}</div>
+    <div class="gives-way">${k.picture(picture, 200)}</div>
     <h1 class="title" style="padding:0 20px;text-wrap:balance">${title}</h1><p class="body soft" style="padding:8px 20px 0">${words}</p>
     <div class="foot" style="padding-top:24px">${k.button(action)}${k.button(k.t('Şimdi değil', 'Not now'), { kind: 'quiet' })}</div>`, { time: '19:23' });
 
