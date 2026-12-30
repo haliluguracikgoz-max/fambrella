@@ -9,7 +9,7 @@
   "@contactRelation": {
     "description": "Inside the empty field: neighbour, doctor, friend. It may stay empty."
   },
-  "contactWhat": "Gets a text if nobody answers an SOS, no app needed.",
+  "contactWhat": "Gets a text if nobody answers an SOS or there’s no internet. No app needed.",
   "contactTell": "We won’t tell {name}, so please do.",
   "@contactTell": {
     "description": "We write to nobody before an SOS does."
