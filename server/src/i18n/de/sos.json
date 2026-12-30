@@ -1,7 +1,7 @@
 {
   "startTitle": "{name} braucht Hilfe",
   "crashTitle": "{name} hatte vielleicht einen Unfall",
-  "crashBody": "Das Handy hat einen harten Stoß gespürt, danach kam keine Antwort",
+  "crashBody": "Das Handy hat einen harten Aufprall gespürt, danach kam keine Antwort",
   "silentTitle": "Nicht anrufen, nicht schreiben",
   "silentBody": "{name} hat ein stilles SOS gestartet. Nur wer diese Nachricht bekommt, weiß davon. Sag es niemandem außer Polizei und Rettungsdienst.",
   "silentLateBody": "{name} hat um {time} Uhr ein stilles SOS gestartet. Nur wer diese Nachricht bekommt, weiß davon. Sag es niemandem außer Polizei und Rettungsdienst.",
