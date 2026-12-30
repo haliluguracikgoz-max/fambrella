@@ -85,7 +85,7 @@ void main() {
       await tester.fling(find.byType(MonthView), const Offset(-200, 0), 800);
       await tester.settle();
       expect(find.text('Şubat 2027'), findsOneWidget);
-      expect(find.text(app.l10n.calendarNothing), findsOneWidget);
+      expect(find.text(app.l10n.calendarNothingMonth), findsOneWidget);
       await tester.fling(find.byType(MonthView), const Offset(200, 0), 800);
       await tester.settle();
       expect(find.text('Ocak 2027'), findsOneWidget);
@@ -270,10 +270,17 @@ void main() {
       await open(tester, app, '/calendar/new');
       await tester.enterText(title, 'Kan tahlili');
       await tap(tester, find.bySemanticsLabel('Nermin'));
+      final reminders = find.text('1 gün ve 1 saat önce');
+      await tap(tester, reminders);
       // Ayşe is there herself, so nobody has to tell her.
       expect(find.text(app.l10n.calendarTellClose), findsNothing);
+      await tap(tester, find.text(app.l10n.coreDone));
+
       await tap(tester, find.bySemanticsLabel('Ayşe (sen)'));
+      await tap(tester, reminders);
       await tap(tester, find.text(app.l10n.calendarTellClose));
+      await tap(tester, find.text(app.l10n.coreDone));
+      expect(find.text(app.l10n.calendarCloseKnow), findsOneWidget);
       await tap(tester, find.text(app.l10n.calendarAdd));
       expect(sent(app, 'POST $events'), [containsPair('tellClose', true)]);
       await tester.pump(const Duration(seconds: 10));
@@ -509,7 +516,7 @@ void main() {
     app,
   ) async {
     final family = familyJson(who: [...everybody, 'elif']);
-    (family['members']! as List).add({
+    (family['members']! as List).add(<String, dynamic>{
       ...memberJson('elif'),
       'id': 'hasan',
       'displayName': 'Hasan',

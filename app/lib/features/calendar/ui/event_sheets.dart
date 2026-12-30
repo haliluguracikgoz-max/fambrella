@@ -98,58 +98,73 @@ Future<void> askLength(BuildContext context, EventDraft draft) =>
       },
     );
 
-/// When the phones ring before it. Several are possible.
-Future<void> askReminders(BuildContext context, EventDraft draft) =>
-    showFbSheet<void>(
-      context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) {
-          final l10n = context.l10n;
-          final format = context.format;
-          final chosen = draft.remindMin;
-          final usual = draft.isAllDay
-              ? const {0, 1440, 2880, 10080}
-              : const {0, 10, 30, 60, 120, 1440, 2880, 10080};
-          return FbSheet(
-            title: l10n.calendarWhenRemind,
-            message: draft.isAllDay
-                ? l10n.calendarRemindHour(
-                    time: format.clock(DateTime(2000, 1, 1, 9)),
-                  )
-                : null,
-            actions: [
-              FbButton(l10n.coreDone, onPressed: () => Navigator.pop(context)),
-            ],
-            children: [
-              Padding(
-                padding: FbSpace.page,
-                child: FbChips(
-                  children: [
-                    for (final minutes in {
-                      ...usual,
-                      ...chosen,
-                    }.toList()..sort())
-                      FbChip(
-                        label: context.reminders({
-                          minutes,
-                        }, isAllDay: draft.isAllDay)!,
-                        selected: chosen.contains(minutes),
-                        onTap: () => setState(() {
-                          if (chosen.contains(minutes)) {
-                            draft.remindMin = chosen.difference({minutes});
-                          } else if (chosen.length < 5) {
-                            draft.remindMin = {...chosen, minutes};
-                          }
-                        }),
-                      ),
-                  ],
-                ),
+/// When the phones ring before it. Several are possible. [close] are the people who may
+/// be told as well, because an elder has an appointment.
+Future<void> askReminders(
+  BuildContext context,
+  EventDraft draft, {
+  required List<Member> close,
+}) => showFbSheet<void>(
+  context,
+  builder: (context) => StatefulBuilder(
+    builder: (context, setState) {
+      final l10n = context.l10n;
+      final format = context.format;
+      final chosen = draft.remindMin;
+      final usual = draft.isAllDay
+          ? const {0, 1440, 2880, 10080}
+          : const {0, 10, 30, 60, 120, 1440, 2880, 10080};
+      return FbSheet(
+        title: l10n.calendarWhenRemind,
+        message: draft.isAllDay
+            ? l10n.calendarRemindHour(
+                time: format.clock(DateTime(2000, 1, 1, 9)),
+              )
+            : null,
+        actions: [
+          FbButton(l10n.coreDone, onPressed: () => Navigator.pop(context)),
+        ],
+        children: [
+          Padding(
+            padding: FbSpace.page,
+            child: FbChips(
+              children: [
+                for (final minutes in {...usual, ...chosen}.toList()..sort())
+                  FbChip(
+                    label: context.reminders({
+                      minutes,
+                    }, isAllDay: draft.isAllDay)!,
+                    selected: chosen.contains(minutes),
+                    onTap: () => setState(() {
+                      if (chosen.contains(minutes)) {
+                        draft.remindMin = chosen.difference({minutes});
+                      } else if (chosen.length < 5) {
+                        draft.remindMin = {...chosen, minutes};
+                      }
+                    }),
+                  ),
+              ],
+            ),
+          ),
+          if (close.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: FbSpace.x2),
+              child: FbSwitchRow(
+                title: l10n.calendarTellClose,
+                subtitle: format.names([
+                  for (final member in close) member.firstName,
+                ]),
+                value: draft.tellClose && chosen.isNotEmpty,
+                onChanged: chosen.isEmpty
+                    ? null
+                    : (value) => setState(() => draft.tellClose = value),
               ),
-            ],
-          );
-        },
-      ),
-    );
+            ),
+        ],
+      );
+    },
+  ),
+);
 
 /// Whether it happens again, and until when.
 Future<void> askRepetition(BuildContext context, EventDraft draft) =>

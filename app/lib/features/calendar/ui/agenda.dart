@@ -9,12 +9,14 @@ import 'package:flutter/material.dart';
 class Agenda extends StatelessWidget {
   const Agenda({required this.days, super.key});
 
+  /// None when nothing happens in the whole month.
   final List<({DateTime day, List<FamilyEvent> events})> days;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      if (days.isEmpty) _Nothing(context.l10n.calendarNothingMonth, above: 24),
       for (final (i, (:day, :events)) in days.indexed) ...[
         Padding(
           padding: FbSpace.page.copyWith(top: i == 0 ? 20 : 24, bottom: 2),
@@ -26,18 +28,24 @@ class Agenda extends StatelessWidget {
             ),
           ),
         ),
-        if (events.isEmpty)
-          Padding(
-            padding: FbSpace.page.copyWith(top: 10, bottom: 10),
-            child: Text(
-              context.l10n.calendarNothing,
-              style: context.type.body.tinted(context.colors.inkSoft),
-            ),
-          ),
+        if (events.isEmpty) _Nothing(context.l10n.calendarNothing, above: 10),
         for (final event in events)
           _Entry(event, day: day, key: ValueKey((event.id, event.day, day))),
       ],
     ],
+  );
+}
+
+class _Nothing extends StatelessWidget {
+  const _Nothing(this.words, {required this.above});
+
+  final String words;
+  final double above;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: FbSpace.page.copyWith(top: above, bottom: 10),
+    child: Text(words, style: context.type.body.tinted(context.colors.inkSoft)),
   );
 }
 

@@ -216,7 +216,7 @@ void _teachTwelve(TestApp app) {
     'uroma': 'Büyükanneannem Nermin',
   };
   final family = familyJson(who: [...everybody, 'elif']);
-  (family['members']! as List).addAll([
+  (family['members']! as List).addAll(<Json>[
     for (final MapEntry(:key, :value) in more.entries)
       {...memberJson('elif'), 'id': key, 'displayName': value},
   ]);

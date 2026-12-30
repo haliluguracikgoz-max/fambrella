@@ -6,12 +6,14 @@
     "description": "What the plus of Today can add, below it: To-do."
   },
   "calendarNew": "New appointment",
-  "@calendarNew": {
-    "description": "Button, and the hint where the title of a new appointment is typed."
+  "calendarWhat": "What is it?",
+  "@calendarWhat": {
+    "description": "Hint where the title of an appointment is typed, large, above its day and time."
   },
   "calendarAdd": "Add to the calendar",
   "calendarAdded": "Added to the calendar",
-  "calendarNothing": "Nothing planned",
+  "calendarNothing": "Nothing on this day",
+  "calendarNothingMonth": "Nothing this month",
   "calendarDayWith": "{day}, {n, plural, one{{n} appointment} other{{n} appointments}}",
   "@calendarDayWith": {
     "description": "Spoken by a screen reader for a day of the month."
@@ -50,6 +52,13 @@
     "description": "A reminder in the morning of the day itself. Stands alone or after: 1 day before and …"
   },
   "calendarTellClose": "Tell close contacts too",
+  "@calendarTellClose": {
+    "description": "Switch: the reminder also reaches the close contacts of the elder who has the appointment. Their names stand below it."
+  },
+  "calendarCloseKnow": "Close contacts are told too",
+  "@calendarCloseKnow": {
+    "description": "Below the reminders of an appointment, when that switch is on."
+  },
   "calendarRepeat": "Repeat",
   "calendarHowOften": "How often?",
   "calendarOnce": "Doesn’t repeat",

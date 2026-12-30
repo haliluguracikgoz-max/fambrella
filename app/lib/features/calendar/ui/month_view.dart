@@ -82,7 +82,7 @@ class _WeekdayName extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
     child: FittedBox(
       fit: BoxFit.scaleDown,
       child: Text(

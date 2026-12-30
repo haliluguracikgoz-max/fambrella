@@ -68,33 +68,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 20, end: 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    liveRegion: true,
-                    child: Text(
-                      format.sentence(format.month(_month)),
-                      style: context.type.title,
-                    ),
-                  ),
-                ),
-                FbIconButton(
-                  FbIcons.caretLeft,
-                  label: l10n.corePreviousMonth,
-                  onPressed: () => _turn(-1),
-                ),
-                FbIconButton(
-                  FbIcons.caretRight,
-                  label: l10n.coreNextMonth,
-                  onPressed: () => _turn(1),
-                ),
-              ],
-            ),
-          ),
+          _MonthTitle(format.sentence(format.month(_month)), onTurn: _turn),
           GestureDetector(
             onHorizontalDragEnd: (drag) {
               final speed = drag.primaryVelocity ?? 0;
@@ -144,7 +118,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   }
 
   /// The chosen day, also when it is free, and what comes in the 31 days after it. A
-  /// month without a chosen day is told from its beginning to its end.
+  /// month without a chosen day is told from its beginning to its end, and has no days
+  /// at all when it is free.
   List<({DateTime day, List<FamilyEvent> events})> _daysOf(
     List<FamilyEvent> events,
   ) {
@@ -155,10 +130,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         : lastDayKnownTo(_month, selected);
     final after = eventsAfter(events, from, until: until);
     return [
-      if (selected != null)
-        (day: selected, events: eventsOn(events, selected))
-      else if (after.isEmpty)
-        (day: _month, events: const []),
+      if (selected != null) (day: selected, events: eventsOn(events, selected)),
       for (final MapEntry(key: day, value: events) in after.entries)
         (day: day, events: events),
     ];
@@ -181,5 +153,61 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             if (event.memberIds.contains(member.id))
               colors.tint(member.colorIndex),
     }.take(3).toList();
+  }
+}
+
+/// The month stands where other pages have their title. The arrows on its line are
+/// higher than the line itself, which nobody should see.
+class _MonthTitle extends StatelessWidget {
+  const _MonthTitle(this.month, {required this.onTurn});
+
+  final String month;
+
+  /// How many months further.
+  final ValueChanged<int> onTurn;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final style = context.type.title;
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    const above = 4.0;
+    const end = 4.0;
+    return Stack(
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            FbSpace.margin,
+            above,
+            end + 2 * FbSize.touch,
+            6,
+          ),
+          child: Semantics(
+            header: true,
+            liveRegion: true,
+            child: Text(month, style: style),
+          ),
+        ),
+        PositionedDirectional(
+          top: above + (line - FbSize.touch) / 2,
+          end: end,
+          child: Row(
+            children: [
+              FbIconButton(
+                FbIcons.caretLeft,
+                label: l10n.corePreviousMonth,
+                onPressed: () => onTurn(-1),
+              ),
+              FbIconButton(
+                FbIcons.caretRight,
+                label: l10n.coreNextMonth,
+                onPressed: () => onTurn(1),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }

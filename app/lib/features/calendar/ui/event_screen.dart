@@ -8,7 +8,6 @@ import 'package:fambrella/features/calendar/data/family_event.dart';
 import 'package:fambrella/features/calendar/ui/event_sheets.dart';
 import 'package:fambrella/features/calendar/ui/event_words.dart';
 import 'package:fambrella/modules/modules.dart';
-import 'package:fambrella/modules/people_picker.dart';
 import 'package:fambrella/modules/title_field.dart';
 import 'package:flutter/material.dart';
 
@@ -268,7 +267,7 @@ class _EventPageState extends ConsumerState<_EventPage> {
               child: mayEdit
                   ? TitleField(
                       controller: _title,
-                      hint: l10n.calendarNew,
+                      hint: l10n.calendarWhat,
                       maxLength: 120,
                       autofocus: event == null,
                       onChanged: (text) => setState(() => _draft.title = text),
@@ -295,7 +294,7 @@ class _EventPageState extends ConsumerState<_EventPage> {
     );
     final repetition = context.repetition(draft.every, draft.until);
     final soft = context.colors.inkSoft;
-    final alsoTold = _closeToElders();
+    final close = _closeToElders();
     return [
       Padding(
         padding: FbSpace.page,
@@ -348,19 +347,14 @@ class _EventPageState extends ConsumerState<_EventPage> {
             icon: FbIcons.bell,
             title: reminders ?? l10n.calendarReminder,
             titleColor: reminders == null ? soft : null,
+            subtitle: reminders != null && draft.tellClose && close.isNotEmpty
+                ? l10n.calendarCloseKnow
+                : null,
             chevron: false,
-            onTap: () => _ask(askReminders),
-          ),
-          if (alsoTold.isNotEmpty)
-            FbSwitchRow(
-              icon: FbIcons.usersThree,
-              title: l10n.calendarTellClose,
-              subtitle: format.names([
-                for (final member in alsoTold) member.firstName,
-              ]),
-              value: draft.tellClose,
-              onChanged: (value) => setState(() => draft.tellClose = value),
+            onTap: () => _ask(
+              (context, draft) => askReminders(context, draft, close: close),
             ),
+          ),
           FbRow(
             icon: FbIcons.repeat,
             title: repetition ?? l10n.calendarRepeat,
