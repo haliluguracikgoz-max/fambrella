@@ -646,8 +646,8 @@ const steps = {
         return now.positions + now.sensors === 0 && (await noted(since, /^watches no places/)).length > 0;
       }, 60_000, 1000);
       result(`${how}: positions, sensors and geofences are let go after`, rests && (Date.now() - since) / 1000, 30, ' s');
-      say(`now: ${JSON.stringify(await asks())}, the notification: ${await shown()}`);
-      result('… the notification says nothing about the location', !/konum/i.test(await shown()));
+      result('… the notification says nothing about the location', await until(async () => !/konum|canlı/i.test(await shown()), 10_000, 1000));
+      say(`now: ${JSON.stringify(await asks())}, the notification: ${await shown() || 'none'}`);
       since = Date.now();
       const isHome = metres(where(since).at, HOME) < 60;
       await (isHome ? leave([HOME[0] + 0.004, HOME[1]], CAR) : arrive(HOME, CAR));
