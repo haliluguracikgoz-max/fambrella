@@ -1,0 +1,18 @@
+{
+  "@@locale": "en",
+  "onboardingTitle": "Your family starts here",
+  "onboardingBody": "Create a new family, or join one with an invitation.",
+  "onboardingFamilyName": "Family name",
+  "onboardingFamilyNameHint": "For example: The Millers",
+  "onboardingYourName": "Your name",
+  "onboardingCreate": "Create family",
+  "onboardingJoin": "I have an invitation code",
+  "onboardingJoinTitle": "Enter your invitation code",
+  "onboardingJoinBody": "The six-character code is in your invitation.",
+  "onboardingSetupTitle": "One last step",
+  "onboardingSetupBody": "Fambrella needs a few permissions so it can protect you even while your phone is in your pocket.",
+  "onboardingLocation": "Location",
+  "onboardingNotifications": "Notifications",
+  "onboardingBattery": "Running in the background",
+  "onboardingAllow": "Allow"
+}

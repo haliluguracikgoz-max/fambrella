@@ -1,0 +1,15 @@
+{
+  "@@locale": "tr",
+  "familyTitle": "Aile üyeleri",
+  "familyInviteTitle": "Aileye davet et",
+  "familyInviteRow": "Birini davet et",
+  "familyCall": "Ara",
+  "familySettingsTitle": "{name}: ayarlar",
+  "familySettings": "Ayarlar",
+  "familyInvitationTitle": "Aileye davetlisin",
+  "familyInvitationBody": "{name}, {family} için davet gönderdi.",
+  "familyAccept": "Aileye katıl",
+  "familySignInFirst": "Katılmak için giriş yap",
+  "familyInvitationGone": "Bu davet artık geçerli değil",
+  "familyInvitationGoneBody": "Davetler 48 saat geçerlidir ve bir kez kullanılır. Yeni bir tane iste."
+}

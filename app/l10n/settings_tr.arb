@@ -1,0 +1,12 @@
+{
+  "@@locale": "tr",
+  "settingsTitle": "Ayarlar",
+  "settingsLanguage": "Dil",
+  "settingsTheme": "Görünüm",
+  "settingsThemeSystem": "Telefonla aynı",
+  "settingsThemeLight": "Açık",
+  "settingsThemeDark": "Koyu",
+  "settingsAccount": "Hesap",
+  "settingsSignOutTitle": "Bu telefondan çıkış yapılsın mı?",
+  "settingsSignOutBody": "Bu telefon ailene konum göndermez ve uyarı almaz."
+}

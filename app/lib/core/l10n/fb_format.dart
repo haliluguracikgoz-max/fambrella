@@ -1,0 +1,262 @@
+import 'package:clock/clock.dart' as time_source;
+import 'package:fambrella/core/l10n/fb_language.dart';
+import 'package:fambrella/generated_l10n/l10n.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
+
+/// Turns times, durations, distances, percentages and names into short text in the
+/// person's language. In widgets: `context.format.ago(point.at)`.
+///
+/// Texts come in the form they have inside a sentence ("dün 14:30"). Use [sentence]
+/// when one stands alone at the start of a line. All digits are western, in Arabic too.
+class FbFormat {
+  FbFormat(this.language, {this.use24h = true, L10n? l10n})
+    : l10n = l10n ?? lookupL10n(language.locale);
+
+  final FbLanguage language;
+  final L10n l10n;
+
+  /// The clock setting of the phone. Only matters where a 12-hour clock is common.
+  final bool use24h;
+
+  static bool _ready = false;
+
+  /// Once, before the first text is formatted.
+  static void prepare() {
+    if (_ready) return;
+    _ready = true;
+    initializeDateFormatting();
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
+  }
+
+  String get _locale => language.code;
+  bool get _twelveHours =>
+      !use24h &&
+      const {FbLanguage.en, FbLanguage.es, FbLanguage.ar}.contains(language);
+
+  String sentence(String text) => language.sentence(text);
+
+  // Clock and calendar
+
+  /// 14:30, or 2:30 PM.
+  String clock(DateTime time) {
+    final local = time.toLocal();
+    return _twelveHours
+        ? DateFormat.jm(_locale).format(local)
+        : DateFormat('HH:mm', 'en').format(local);
+  }
+
+  /// 09:00–22:00
+  String clockRange(DateTime from, DateTime to) =>
+      '${clock(from)}\u2013${clock(to)}';
+
+  /// Today, yesterday, tomorrow, otherwise "Saturday, December 12".
+  String day(DateTime time) {
+    final named = _namedDay(time);
+    return named ?? longDay(time);
+  }
+
+  /// "Saturday, December 12", with the year if it is another one.
+  String longDay(DateTime time) {
+    final local = time.toLocal();
+    final format = local.year == now.year
+        ? DateFormat.MMMMEEEEd(_locale)
+        : DateFormat.yMMMMEEEEd(_locale);
+    return format.format(local);
+  }
+
+  /// "Dec 12", with the year if it is another one.
+  String shortDate(DateTime time) {
+    final local = time.toLocal();
+    final format = local.year == now.year
+        ? DateFormat.MMMd(_locale)
+        : DateFormat.yMMMd(_locale);
+    return format.format(local);
+  }
+
+  /// "December 2026"
+  String month(DateTime time) => DateFormat.yMMMM(_locale).format(time);
+
+  /// "Sat"
+  String shortWeekday(DateTime time) =>
+      DateFormat.E(_locale).format(time.toLocal());
+
+  /// "yesterday 14:30", "Dec 12, 14:30", and only the clock for today.
+  String moment(DateTime time) {
+    if (_daysFromToday(time) == 0) return clock(time);
+    return l10n.coreDayTime(
+      day: _namedDay(time) ?? shortDate(time),
+      time: clock(time),
+    );
+  }
+
+  /// 1 = Monday, 7 = Sunday: how the calendar of this language starts.
+  int get firstWeekday {
+    final index = DateFormat.E(_locale).dateSymbols.FIRSTDAYOFWEEK;
+    return index + 1;
+  }
+
+  // Passing time
+
+  /// "just now", "5 min ago", "2 hr ago", "yesterday 14:30", "Dec 12, 14:30".
+  String ago(DateTime time) {
+    final passed = now.difference(time);
+    if (passed.inMinutes < 1) return l10n.coreJustNow;
+    if (passed.inMinutes < 60) return l10n.coreMinutesAgo(n: passed.inMinutes);
+    if (passed.inHours < 12 || _daysFromToday(time) == 0) {
+      return l10n.coreHoursAgo(n: passed.inHours);
+    }
+    return moment(time);
+  }
+
+  /// "in 5 min", "in 2 hr", "tomorrow 14:30".
+  String until(DateTime time) {
+    final left = time.difference(now);
+    if (left.inMinutes < 1) return l10n.coreNow;
+    if (left.inMinutes < 60) return l10n.coreInMinutes(n: left.inMinutes);
+    if (left.inHours < 6) return l10n.coreInHours(n: left.inHours);
+    return moment(time);
+  }
+
+  /// How long something has lasted: "for 2 hr".
+  String since(DateTime time) {
+    final passed = now.difference(time);
+    if (passed.inMinutes < 1) return l10n.coreJustNow;
+    if (passed.inMinutes < 60) {
+      return l10n.coreSinceMinutes(n: passed.inMinutes);
+    }
+    if (passed.inHours < 24) return l10n.coreSinceHours(n: passed.inHours);
+    return l10n.coreSinceDays(n: passed.inDays);
+  }
+
+  /// "45 sec", "15 min", "2 hr 15 min", "3 days".
+  String duration(Duration value) {
+    final (d, h, m, s) = _parts(value);
+    if (d > 0 && h == 0) return l10n.coreDays(n: d);
+    final hours = d * 24 + h;
+    if (hours == 0 && m == 0) return l10n.coreSeconds(n: s);
+    if (hours == 0) return l10n.coreMinutes(n: m);
+    if (m == 0) return l10n.coreHours(n: hours);
+    return l10n.coreHoursMinutes(h: hours, m: m);
+  }
+
+  /// The same written out, for screen readers: "2 hours 15 minutes".
+  String spokenDuration(Duration value) {
+    final (d, h, m, s) = _parts(value);
+    if (d > 0 && h == 0) return l10n.coreDays(n: d);
+    final hours = d * 24 + h;
+    if (hours == 0 && m == 0) return l10n.coreSpokenSeconds(n: s);
+    if (hours == 0) return l10n.coreSpokenMinutes(n: m);
+    if (m == 0) return l10n.coreSpokenHours(n: hours);
+    return l10n.coreSpokenHoursMinutes(h: hours, m: m);
+  }
+
+  /// "2 hr 15 min left"
+  String timeLeft(Duration value) =>
+      l10n.coreTimeLeft(duration: duration(_atLeastZero(value)));
+
+  /// "15 min late"
+  String late(Duration value) =>
+      l10n.coreTimeLate(duration: duration(_atLeastZero(value)));
+
+  /// 4:05 or 1:04:05, for a running countdown. Rounds up, so that it ends at 0:00.
+  String countdown(Duration value) {
+    final seconds = (_atLeastZero(value).inMilliseconds / 1000).ceil();
+    final h = seconds ~/ 3600;
+    final m = seconds % 3600 ~/ 60;
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return h > 0 ? '$h:${m.toString().padLeft(2, '0')}:$s' : '$m:$s';
+  }
+
+  // Numbers
+
+  /// "350 m", "1.2 km", "14 km"
+  String distance(num metres) {
+    if (metres < 1000) {
+      final step = metres < 100 ? 5 : 10;
+      final rounded = (metres / step).round() * step;
+      if (rounded < 1000) return l10n.coreMetres(n: '$rounded');
+    }
+    final km = metres / 1000;
+    return l10n.coreKilometres(
+      n: number(km < 10 ? (km * 10).round() / 10 : km.round()),
+    );
+  }
+
+  /// "%12" in Turkish, "12%" in English.
+  String percent(num value) => l10n.corePercent(n: '${value.round()}');
+
+  /// "Battery 12%, charging", for screen readers and full sentences.
+  String battery(int percentage, {bool charging = false}) => charging
+      ? l10n.coreBatteryCharging(level: percent(percentage))
+      : l10n.coreBattery(level: percent(percentage));
+
+  /// With the decimal and thousands signs of the language.
+  String number(num value) {
+    final format = NumberFormat.decimalPattern(
+      language == FbLanguage.ar ? 'en' : _locale,
+    );
+    return format.format(value);
+  }
+
+  // People
+
+  /// "Ayşe, Mehmet and Can", "Ayşe, Mehmet and 3 more".
+  String names(List<String> names, {int max = 3}) {
+    if (names.isEmpty) return '';
+    if (names.length == 1) return names.single;
+    final comma = language.isRtl ? '، ' : ', ';
+    if (names.length > max) {
+      return l10n.coreAndOthers(
+        names: names.take(max - 1).join(comma),
+        n: names.length - (max - 1),
+      );
+    }
+    return l10n.coreTwoNames(
+      a: names.take(names.length - 1).join(comma),
+      b: names.last,
+    );
+  }
+
+  /// A name inside a sentence of the other writing direction keeps its own order and
+  /// does not disturb the rest: a Latin name in Arabic, an Arabic one in English.
+  String isolate(String text) =>
+      Bidi.hasAnyRtl(text) == language.isRtl ? text : '\u2068$text\u2069';
+
+  // Helpers
+
+  /// Now, from `package:clock`, so that tests and pictures can stop the time.
+  DateTime get now => time_source.clock.now().toLocal();
+
+  String? _namedDay(DateTime time) => switch (_daysFromToday(time)) {
+    0 => l10n.coreToday,
+    -1 => l10n.coreYesterday,
+    1 => l10n.coreTomorrow,
+    _ => null,
+  };
+
+  int _daysFromToday(DateTime time) {
+    final a = time.toLocal();
+    final b = now;
+    return DateTime.utc(
+      a.year,
+      a.month,
+      a.day,
+    ).difference(DateTime.utc(b.year, b.month, b.day)).inDays;
+  }
+
+  static Duration _atLeastZero(Duration value) =>
+      value.isNegative ? Duration.zero : value;
+
+  /// Days, hours, minutes and seconds, rounded the way people say them.
+  static (int, int, int, int) _parts(Duration value) {
+    var seconds = _atLeastZero(value).inSeconds;
+    if (seconds >= 60) seconds = (seconds / 60).round() * 60;
+    return (
+      seconds ~/ 86400,
+      seconds % 86400 ~/ 3600,
+      seconds % 3600 ~/ 60,
+      seconds % 60,
+    );
+  }
+}

@@ -1,0 +1,271 @@
+import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_switch.dart';
+import 'package:flutter/material.dart';
+
+/// How an entry stands in a list of times.
+enum FbTimeState {
+  open,
+
+  /// This is now: the time in a yellow pill, a larger title, its buttons open. One
+  /// entry of a screen at most.
+  lit,
+
+  /// Over, taken, done: quiet.
+  past,
+
+  /// Nobody answered in time. Keeps its buttons.
+  missed,
+}
+
+/// An entry of Bugün, of a history, an agenda or a medicine: the time stands on the
+/// margin, the words on the second line at 76. Between entries there is only space.
+class FbTimeRow extends StatelessWidget {
+  /// [time] is `context.format.clock(…)`, or a word like "Gece".
+  const FbTimeRow({
+    required String this.time,
+    required this.title,
+    this.detail,
+    this.state = FbTimeState.open,
+    this.trailing,
+    this.actions = const [],
+    this.onTap,
+    super.key,
+  }) : icon = null,
+       onTick = null;
+
+  /// A task without a time: its circle stands where the others have their time.
+  const FbTimeRow.task({
+    required this.title,
+    required ValueChanged<bool> this.onTick,
+    bool isDone = false,
+    this.detail,
+    this.trailing,
+    this.onTap,
+    super.key,
+  }) : time = null,
+       icon = null,
+       state = isDone ? FbTimeState.past : FbTimeState.open,
+       actions = const [];
+
+  /// Something that is going on and has no time, for example a trip.
+  const FbTimeRow.running({
+    required IconData this.icon,
+    required this.title,
+    bool isLit = true,
+    this.detail,
+    this.trailing,
+    this.actions = const [],
+    this.onTap,
+    super.key,
+  }) : time = null,
+       onTick = null,
+       state = isLit ? FbTimeState.lit : FbTimeState.open;
+
+  final String? time;
+  final IconData? icon;
+  final ValueChanged<bool>? onTick;
+  final String title;
+
+  /// One more line: "1 kapsül, tok karnına".
+  final String? detail;
+  final FbTimeState state;
+
+  /// At the end of the first line: faces, a duration, a tick.
+  final Widget? trailing;
+
+  /// Dense buttons below the words, only while the entry is lit or missed.
+  final List<Widget> actions;
+  final VoidCallback? onTap;
+
+  static const _gap = FbSpace.item;
+  static const _vertical = 10.0;
+
+  /// How wide the column of the times is. It grows with the text, so that a time always
+  /// stays on one line.
+  static double columnOf(BuildContext context) =>
+      44 * context.textScale.clamp(1.0, 2.0);
+
+  /// Where the words start.
+  static double wordsOf(BuildContext context) =>
+      FbSpace.margin + columnOf(context) + _gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    final isLit = state == FbTimeState.lit;
+    final isPast = state == FbTimeState.past;
+    // Time, title and what is at the end share one line, whatever their size.
+    final line = 28 * context.textScale.clamp(1.0, 2.0);
+    final hasActions =
+        actions.isNotEmpty && (isLit || state == FbTimeState.missed);
+
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: line),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: Text(
+              title,
+              style: (isLit ? t.heading : t.body).tinted(
+                isPast ? c.inkSoft : c.ink,
+              ),
+            ),
+          ),
+        ),
+        if (detail != null) Text(detail!, style: t.caption.tinted(c.inkSoft)),
+      ],
+    );
+
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: _vertical),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: wordsOf(context),
+            height: line,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: FbSpace.margin),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _start(context),
+              ),
+            ),
+          ),
+          Expanded(child: words),
+          if (trailing != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: _gap),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: line),
+                child: Align(widthFactor: 1, heightFactor: 1, child: trailing),
+              ),
+            ),
+          const SizedBox(width: FbSpace.margin),
+        ],
+      ),
+    );
+
+    final content = !hasActions
+        ? row
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              row,
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: wordsOf(context),
+                  end: FbSpace.margin,
+                  bottom: _vertical,
+                ),
+                child: Wrap(spacing: 4, runSpacing: 4, children: actions),
+              ),
+            ],
+          );
+    final tick = onTick;
+    return Material(
+      type: MaterialType.transparency,
+      child: Stack(
+        children: [
+          if (onTap == null)
+            MergeSemantics(child: content)
+          else
+            InkWell(onTap: onTap, child: content),
+          // The circle is small, what one touches is not.
+          if (tick != null)
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: wordsOf(context),
+              child: Semantics(
+                checked: isPast,
+                label: title,
+                child: InkResponse(
+                  onTap: () => tick(!isPast),
+                  containedInkWell: true,
+                  highlightShape: BoxShape.rectangle,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _start(BuildContext context) {
+    final c = context.colors;
+    if (time != null) return FbTime(time!, state: state);
+    if (icon == null) return FbCheckMark(value: state == FbTimeState.past);
+    final isLit = state == FbTimeState.lit;
+    return Container(
+      width: 32,
+      height: 32,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: isLit ? c.sun : c.line,
+        borderRadius: FbRadius.fieldAll,
+      ),
+      child: Icon(icon, size: 20, color: isLit ? c.onSun : c.ink),
+    );
+  }
+}
+
+/// A time on the margin. The pill of the lit one reaches out to both sides, so that its
+/// digits stand exactly below and above the others.
+class FbTime extends StatelessWidget {
+  const FbTime(this.text, {this.state = FbTimeState.open, super.key});
+
+  final String text;
+  final FbTimeState state;
+
+  static const _side = 7.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    // "2:05 PM" and "Heute" do not fit in the size of the others.
+    final isLong = text.length > 5;
+    if (state != FbTimeState.lit) {
+      return OverflowBox(
+        alignment: AlignmentDirectional.centerStart,
+        maxWidth: double.infinity,
+        child: Text(
+          text,
+          softWrap: false,
+          style: (isLong ? t.caption : t.body)
+              .tinted(state == FbTimeState.missed ? c.warn : c.inkSoft)
+              .tabular,
+        ),
+      );
+    }
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    return OverflowBox(
+      alignment: AlignmentDirectional.centerStart,
+      maxWidth: double.infinity,
+      maxHeight: double.infinity,
+      child: Transform.translate(
+        offset: Offset(isRtl ? _side : -_side, 0),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.sun,
+            borderRadius: FbRadius.fieldAll,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _side, vertical: 6),
+            child: Text(
+              text,
+              softWrap: false,
+              style: (isLong ? t.caption : t.label).tinted(c.onSun).tabular,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

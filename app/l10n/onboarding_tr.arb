@@ -1,0 +1,18 @@
+{
+  "@@locale": "tr",
+  "onboardingTitle": "Ailen burada başlıyor",
+  "onboardingBody": "Yeni bir aile kur ya da sana gelen davetle katıl.",
+  "onboardingFamilyName": "Ailenin adı",
+  "onboardingFamilyNameHint": "Örneğin: Yılmaz ailesi",
+  "onboardingYourName": "Senin adın",
+  "onboardingCreate": "Aileyi kur",
+  "onboardingJoin": "Davet kodum var",
+  "onboardingJoinTitle": "Davet kodunu gir",
+  "onboardingJoinBody": "Altı karakterli kod, davet mesajında yazar.",
+  "onboardingSetupTitle": "Son bir adım",
+  "onboardingSetupBody": "Fambrella, telefonun kapalı dursa da seni koruyabilsin diye birkaç izne ihtiyaç duyar.",
+  "onboardingLocation": "Konum",
+  "onboardingNotifications": "Bildirimler",
+  "onboardingBattery": "Arka planda çalışma",
+  "onboardingAllow": "İzin ver"
+}
