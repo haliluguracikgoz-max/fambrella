@@ -98,7 +98,7 @@
   "chatReportAboutPhoto": "A foto",
   "chatDangerTitle": "Ninguém lê isto na hora",
   "chatDangerBody": "Se alguém está em perigo agora, peça ajuda primeiro.",
-  "chatDangerCall": "{number, select, other{Ligar para {number}}}",
+  "chatDangerCall": "Chamada de emergência {number}",
   "chatDangerGoOn": "Denunciar mesmo assim",
   "chatMessage": "Mensagem"
 }

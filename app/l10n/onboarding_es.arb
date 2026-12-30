@@ -77,6 +77,7 @@
   "onboardingWorksAlarms": "El SOS y la sirena funcionan en este teléfono.",
   "onboardingWorksLocation": "Puedes enviar un SOS desde este teléfono, y tu ubicación también funciona.",
   "onboardingWorksSos": "Puedes enviar un SOS desde este teléfono en cualquier momento.",
+  "onboardingTrial": "Gratis hasta el {date}. No hace falta tarjeta.",
   "onboardingEnter": "Ver a mi familia",
   "onboardingAllow": "Permitir",
   "onboardingLacksNotifications": "Notificaciones",

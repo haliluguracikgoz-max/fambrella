@@ -102,9 +102,10 @@ class _BigMedsState extends ConsumerState<BigMeds> {
     final value = ref.watch(familyMedsProvider);
     return FbLiveBuilder(
       builder: (context) {
-        final meds = value.valueOrNull?.value.mine;
+        final all = value.valueOrNull?.value;
+        final meds = all?.mine;
         if (_done case final done?) return _confirmation(done, meds);
-        if (meds == null) {
+        if (all == null || meds == null) {
           return BigPage(
             title: l10n.simpleMeds,
             child: FbData(
@@ -117,7 +118,11 @@ class _BigMedsState extends ConsumerState<BigMeds> {
         }
         final slot = meds.due ?? meds.missed;
         if (slot != null) return _question(slot, meds);
-        return _Day(meds, onTaken: (slot) => _answer(slot, DoseAnswer.taken));
+        return _Day(
+          meds,
+          hearers: Hearers(all.family, all.family.me),
+          onTaken: (slot) => _answer(slot, DoseAnswer.taken),
+        );
       },
     );
   }
@@ -252,9 +257,10 @@ class _Doses extends StatelessWidget {
 
 /// What there is to take today, in the order of the day.
 class _Day extends StatelessWidget {
-  const _Day(this.meds, {required this.onTaken});
+  const _Day(this.meds, {required this.hearers, required this.onTaken});
 
   final PersonMeds meds;
+  final Hearers hearers;
   final void Function(DoseSlot slot) onTaken;
 
   @override
@@ -275,6 +281,7 @@ class _Day extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (meds.meds.isNotEmpty && hearers.isNobody) _NobodyHears(hearers),
             for (final slot in slots)
               Padding(
                 padding: const EdgeInsets.only(bottom: FbSpace.item),
@@ -300,6 +307,56 @@ class _Day extends StatelessWidget {
               child: Text(
                 l10n.healthDisclaimer,
                 style: t.body.tinted(c.inkSoft),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Nobody hears any more when a dose is missed. Whoever lives alone relies on it.
+class _NobodyHears extends StatelessWidget {
+  const _NobodyHears(this.hearers);
+
+  final Hearers hearers;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final t = context.type;
+    final c = context.colors;
+    final off = hearers.missing;
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 20),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: FbSpace.item,
+          children: [
+            Icon(FbIcons.warningCircle, size: 28, color: c.warn),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  FbWholeWords(
+                    child: Text(
+                      MedsWords.of(context).hearers(hearers),
+                      style: t.heading,
+                    ),
+                  ),
+                  Text(
+                    l10n.safetyAllOff(
+                      n: off.length,
+                      names: context.format.names([
+                        for (final person in off) person.name,
+                      ]),
+                    ),
+                    style: t.body.tinted(c.inkSoft),
+                  ),
+                ],
               ),
             ),
           ],

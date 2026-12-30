@@ -79,6 +79,16 @@ class _ContactSheetState extends ConsumerState<_ContactSheet> {
   bool get _isReady =>
       _name.text.trim().isNotEmpty && _phone.text.trim().isNotEmpty;
 
+  /// False for a land line and a number that was refused: the line below the field says
+  /// so, and nothing else on the sheet may promise an SMS.
+  bool get _mayGetSms =>
+      _problem == null &&
+      !(PhoneNumber.read(
+            _phone.text,
+            countryCode: ref.read(phoneCodeProvider(widget.memberId)),
+          )?.getsNoSms ??
+          false);
+
   Future<void> _save() async {
     final code = ref.read(phoneCodeProvider(widget.memberId));
     final phone = PhoneNumber.read(_phone.text, countryCode: code);
@@ -225,22 +235,25 @@ class _ContactSheetState extends ConsumerState<_ContactSheet> {
                 spokenLabel: l10n.contactRelation,
                 maxLength: 40,
               ),
-              if (widget.explains || contact == null)
-                ValueListenableBuilder(
-                  valueListenable: _name,
-                  builder: (_, name, _) => Text(
-                    [
-                      if (widget.explains) l10n.contactWhat,
-                      if (contact == null)
-                        name.text.trim().isEmpty
-                            ? l10n.contactTellThem
-                            : l10n.contactTell(
-                                name: format.isolate(name.text.trim()),
-                              ),
-                    ].join('\n'),
-                    style: t.caption.tinted(c.inkSoft),
-                  ),
-                ),
+              ListenableBuilder(
+                listenable: Listenable.merge([_name, _phone]),
+                builder: (_, _) {
+                  final name = _name.text.trim();
+                  final lines = [
+                    if (widget.explains && _mayGetSms) l10n.contactWhat,
+                    if (contact == null)
+                      name.isEmpty
+                          ? l10n.contactTellThem
+                          : l10n.contactTell(name: format.isolate(name)),
+                  ];
+                  return lines.isEmpty
+                      ? const SizedBox.shrink()
+                      : Text(
+                          lines.join('\n'),
+                          style: t.caption.tinted(c.inkSoft),
+                        );
+                },
+              ),
             ],
           ),
         ),

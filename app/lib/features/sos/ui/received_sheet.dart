@@ -232,67 +232,95 @@ class _Answers extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final isUnsent = ref.watch(comingUnsentProvider(sos.id));
-    final isComing =
-        isUnsent ||
-        (myId != null && sos.responseOf(myId!)?.state == FbPersonState.coming);
+    final isKnown =
+        myId != null && sos.responseOf(myId!)?.state == FbPersonState.coming;
+    final news = isKnown
+        ? ComingNews.arrived
+        : ref.watch(comingNewsProvider(sos.id));
+    final isWaiting = sos.isRunning && news == ComingNews.waiting;
     final at = sos.at;
     final phone = sos.phone;
-    final first = !sos.isRunning
-        ? null
-        : !isComing
+    final isSaid = news != null && news != ComingNews.sending;
+    final say = sos.isRunning && !isSaid
         ? FbButton(
             l10n.sosComing,
+            busy: news == ComingNews.sending,
             onPressed: () =>
                 unawaited(ref.read(sosAnswersProvider).coming(sos)),
           )
-        : at == null
-        ? null
-        : FbButton(
+        : null;
+    final way = sos.isRunning && isSaid && at != null
+        ? (isWaiting && phone != null ? FbButton.outline : FbButton.new)(
             l10n.sosDirections,
             icon: FbIcons.navigationArrow,
             onPressed: () => showWay(context, at, sos.name),
-          );
-    final second = phone == null
-        ? null
-        : FbButton.outline(
+          )
+        : null;
+    final call = phone != null
+        ? (isWaiting ? FbButton.new : FbButton.outline)(
             l10n.sosCallPerson,
             icon: FbIcons.phone,
             onPressed: () => callPhone(context, phone),
-          );
-    if (first == null && second == null) return const SizedBox.shrink();
-    final isLarge = context.textScale > 1.15;
+          )
+        : null;
+    // The person in danger does not know, but a call may still get through.
+    final buttons = [
+      if (isWaiting) ...[?call, ?way] else ...[?say, ?way, ?call],
+    ];
+    if (buttons.isEmpty && !isWaiting) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          if (isLarge) ...[
-            ?first,
-            ?second,
-          ] else
+          if (isWaiting) const _NotThereYet(),
+          if (context.textScale > 1.15)
+            ...buttons
+          else
             Row(
               spacing: 12,
-              children: [
-                if (first != null) Expanded(child: first),
-                if (second != null) Expanded(child: second),
-              ],
-            ),
-          if (isUnsent)
-            Row(
-              spacing: 8,
-              children: [
-                Icon(FbIcons.clock, size: 18, color: context.colors.inkSoft),
-                Expanded(
-                  child: Text(
-                    l10n.sosComingWaits,
-                    style: context.type.caption.tinted(context.colors.inkSoft),
-                  ),
-                ),
-              ],
+              children: [for (final button in buttons) Expanded(child: button)],
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// We said that we are coming, and nobody has heard it.
+class _NotThereYet extends StatelessWidget {
+  const _NotThereYet();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    return Semantics(
+      liveRegion: true,
+      child: MergeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Icon(FbIcons.clock, size: 22, color: c.ink),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.l10n.sosComingNotThere, style: t.label),
+                    Text(
+                      context.l10n.sosComingWaits,
+                      style: t.caption.tinted(c.inkSoft),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

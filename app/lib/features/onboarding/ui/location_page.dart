@@ -10,8 +10,14 @@ import 'package:flutter/material.dart';
 class LocationPage extends ConsumerStatefulWidget {
   const LocationPage({required this.onDone, super.key});
 
-  /// Whether the position is allowed at any time.
-  final void Function(BuildContext context, {required bool isAllowed}) onDone;
+  /// Whether the position is allowed at any time, and whether somebody said yes on this
+  /// page: Android may still have refused it.
+  final void Function(
+    BuildContext context, {
+    required bool isAllowed,
+    required bool isYes,
+  })
+  onDone;
 
   @override
   ConsumerState<LocationPage> createState() => _LocationPageState();
@@ -46,7 +52,9 @@ class _LocationPageState extends ConsumerState<LocationPage> {
     });
     if (!mounted) return;
     setState(() => _busy = false);
-    if (_choice == null) widget.onDone(context, isAllowed: isAllowed);
+    if (_choice == null) {
+      widget.onDone(context, isAllowed: isAllowed, isYes: true);
+    }
   }
 
   @override
@@ -54,32 +62,15 @@ class _LocationPageState extends ConsumerState<LocationPage> {
     final l10n = context.l10n;
     final type = context.type;
     final choice = _choice;
-    final no = FbButton.quiet(
-      l10n.coreNotNow,
-      expand: true,
-      onPressed: _busy ? null : () => widget.onDone(context, isAllowed: false),
-    );
-    final yes = FbButton(
-      choice == null ? l10n.coreContinue : l10n.onboardingLocationOpen,
-      busy: _busy,
-      onPressed: _next,
-    );
     return FbPage.root(
       title: l10n.onboardingLocationTitle,
-      bottom: context.textScale > 1.4
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: FbSpace.x2,
-              children: [yes, no],
-            )
-          : Row(
-              spacing: FbSpace.x2,
-              children: [
-                Expanded(flex: 10, child: no),
-                Expanded(flex: 14, child: yes),
-              ],
-            ),
+      bottom: FbAnswers(
+        no: l10n.coreNotNow,
+        onNo: () => widget.onDone(context, isAllowed: false, isYes: false),
+        yes: choice == null ? l10n.coreContinue : l10n.onboardingLocationOpen,
+        onYes: _next,
+        busy: _busy,
+      ),
       body: Padding(
         padding: FbSpace.page.copyWith(top: 4, bottom: FbSpace.item),
         child: Column(
@@ -179,9 +170,12 @@ class _LastStep extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
-                    name,
-                    style: type.heading.tinted(context.colors.onSun),
+                  // The span grows with the text around it already.
+                  child: MediaQuery.withNoTextScaling(
+                    child: Text(
+                      name,
+                      style: type.heading.tinted(context.colors.onSun),
+                    ),
                   ),
                 ),
               ),
@@ -201,7 +195,7 @@ class LocationDisclosurePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LocationPage(
-    onDone: (context, {required isAllowed}) {
+    onDone: (context, {required isAllowed, required isYes}) {
       if (context.canPop()) {
         context.pop(isAllowed);
       } else {

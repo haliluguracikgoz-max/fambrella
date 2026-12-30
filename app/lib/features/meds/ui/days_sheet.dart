@@ -178,39 +178,59 @@ class _DaysSheetState extends State<_DaysSheet> {
   }
 }
 
-/// The seven days as one week, from margin to margin.
+/// The seven days as one week, from margin to margin. With large letters four and three.
 class _Weekdays extends StatelessWidget {
   const _Weekdays({required this.chosen, required this.onChanged});
 
   final Set<int> chosen;
   final ValueChanged<Set<int>> onChanged;
 
+  static const _large = 64.0;
+
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: 15 / 13,
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        for (final day in MedsWords.of(context).weekdays)
-          _Weekday(
-            day,
-            isChosen: chosen.contains(day),
-            onTap: () => onChanged(
-              chosen.contains(day)
-                  ? ({...chosen}..remove(day))
-                  : {...chosen, day},
-            ),
+  Widget build(BuildContext context) {
+    final isLarge = context.textScale > 1.15;
+    final size = isLarge ? _large : 40.0;
+    final days = [
+      for (final day in MedsWords.of(context).weekdays)
+        _Weekday(
+          day,
+          size: size,
+          isChosen: chosen.contains(day),
+          onTap: () => onChanged(
+            chosen.contains(day)
+                ? ({...chosen}..remove(day))
+                : {...chosen, day},
           ),
+        ),
+    ];
+    Widget row(List<Widget> children) => Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: children,
+    );
+    if (!isLarge) return row(days);
+    return Column(
+      spacing: 4,
+      children: [
+        row(days.sublist(0, 4)),
+        // The three stand below the first three.
+        row([...days.sublist(4), const SizedBox.square(dimension: _large)]),
       ],
-    ),
-  );
+    );
+  }
 }
 
 class _Weekday extends StatelessWidget {
-  const _Weekday(this.day, {required this.isChosen, required this.onTap});
+  const _Weekday(
+    this.day, {
+    required this.size,
+    required this.isChosen,
+    required this.onTap,
+  });
 
   /// 1 is Monday.
   final int day;
+  final double size;
   final bool isChosen;
   final VoidCallback onTap;
 
@@ -226,7 +246,7 @@ class _Weekday extends StatelessWidget {
       label: words.longWeekday(date),
       excludeSemantics: true,
       onTap: onTap,
-      // 40 to look at, 48 to hit.
+      // 40 to look at is 48 to hit.
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -239,13 +259,19 @@ class _Weekday extends StatelessWidget {
             ),
             color: isChosen ? c.action : c.card,
             child: SizedBox.square(
-              dimension: 40,
+              dimension: size,
               child: Center(
-                child: Text(
-                  words.narrowWeekday(date),
-                  style: context.type.caption
-                      .tinted(isChosen ? c.onAction : c.ink)
-                      .copyWith(fontWeight: FontWeight.w600),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      words.narrowWeekday(date),
+                      style: context.type.caption
+                          .tinted(isChosen ? c.onAction : c.ink)
+                          .copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
                 ),
               ),
             ),

@@ -16,6 +16,24 @@ export async function viewersOf(ctx: Ctx, person: Member): Promise<string[]> {
     .map((member) => member.id);
 }
 
+/** Who hears of a missed dose or of an empty box: only people whose app is on, because nobody else would read it. */
+export interface Hearers {
+  ids: string[];
+  /** False when nobody is left who may see the medicines. They may hear that something is wrong, but not what. */
+  mayKnow: boolean;
+}
+
+/** The close contacts, otherwise whoever may look after the medicines, otherwise the rest of the family. */
+export async function whoHears(ctx: Ctx, person: Member): Promise<Hearers> {
+  const isThere = ({ id, offSince }: Member) => id !== person.id && !offSince;
+  const others = (await ctx.access.family(person.familyId)).filter(isThere);
+  const close = (await ctx.access.closeContacts(person)).filter(isThere);
+  const caring = others.filter((member) => ctx.access.can(member, 'meds.edit', person));
+  const knowing = close.length > 0 ? close : caring;
+  const hearers = knowing.length > 0 ? knowing : others;
+  return { ids: hearers.map(({ id }) => id), mayKnow: hearers === knowing };
+}
+
 /** Everybody whose medicines this member may see. */
 export async function peopleFor(ctx: Ctx, me: Member): Promise<Member[]> {
   const people: Member[] = [];

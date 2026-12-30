@@ -21,6 +21,7 @@ class FbRow extends StatelessWidget {
     this.leading,
     this.subtitle,
     this.subtitleColor,
+    this.note,
     this.value,
     this.valueColor,
     this.trailing,
@@ -39,6 +40,9 @@ class FbRow extends StatelessWidget {
   final Widget? leading;
   final String? subtitle;
   final Color? subtitleColor;
+
+  /// Below a [subtitle] in a color of its own, what follows from it. Always quiet.
+  final String? note;
 
   /// Short text at the end: "%64", "Açık".
   final String? value;
@@ -88,6 +92,11 @@ class FbRow extends StatelessWidget {
             ),
           ),
         ],
+        if (note case final note?)
+          Text(
+            format.standing(note),
+            style: t.caption.tabular.tinted(c.inkSoft),
+          ),
       ],
     );
 
@@ -209,9 +218,6 @@ class FbSwitchRow extends StatelessWidget {
     ),
   );
 }
-
-/// Its old name. It goes when no branch says it any more.
-typedef FbRadioRow = FbChoiceRow;
 
 /// One of several choices, exactly one of them is on. They stand below each other
 /// without lines, in a plain column.

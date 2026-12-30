@@ -128,7 +128,7 @@ class TheirPage extends StatelessWidget {
             title: l10n.timersTheyStarted,
             detail: timer.note == null
                 ? null
-                : l10n.timersQuote(note: timer.note!),
+                : l10n.timersQuote(note: format.isolate(timer.note!)),
             state: FbTimeState.past,
           ),
           FbTimeRow(
@@ -196,7 +196,8 @@ class TheirPage extends StatelessWidget {
               names: namesOf(still, format),
             ),
       state: timer.isOver ? FbTimeState.past : FbTimeState.lit,
-      trailing: facesOf(people),
+      // The lit one is large and says the names, so the faces would stand below it alone.
+      trailing: timer.isOver ? facesOf(people) : null,
     );
   }
 }
@@ -218,8 +219,7 @@ class StoppedPage extends StatelessWidget {
       body: Semantics(
         liveRegion: true,
         child: FbMessage(
-          picture: isWell ? 'success' : null,
-          icon: FbIcons.timer,
+          picture: isWell ? 'success' : 'timer',
           title: l10n.timersStopped,
           body: hadTold && isWell ? l10n.timersToldOk : null,
         ),

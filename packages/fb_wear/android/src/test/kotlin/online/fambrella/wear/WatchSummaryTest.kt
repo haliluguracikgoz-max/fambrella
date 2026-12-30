@@ -22,7 +22,7 @@ import org.junit.Test
 
 class WatchSummaryTest {
     private fun facts(config: String = FakeCore.FAMILY, own: OwnSos? = null, paused: Boolean = false) =
-        Facts("tr", "110", FakeCore.config(config).summary, START, paused, own)
+        Facts("tr", "110", off = false, canCall = true, FakeCore.config(config).summary, START, paused, own)
 
     private fun family(summary: String) = """{ "version": 1, "summary": { "familyId": "f-1", "familyName": "F", "meId": "m-zeynep", $summary } }"""
 
@@ -83,6 +83,21 @@ class WatchSummaryTest {
     }
 
     @Test
+    fun `when the licence is over the watch hears just that, and whether an SOS reaches anybody`() {
+        val own = OwnSos("s-7", SosKind.Sos, START, SosStage.Sent, emptyList())
+        val off = Facts("tr", "110", off = true, canCall = true, family = null, heardAt = START, paused = false, own = own)
+        assertEquals(
+            """{"updatedAt":"2026-12-30T09:12:00.000Z","lang":"tr","emergencyNumber":"110","signedIn":true,"off":true,"alarms":true,"members":[],"sos":[]}""",
+            WatchLink.encode(off.copy(own = null).forTheWatch(health = true)).decodeToString(),
+        )
+        assertEquals("s-7", off.forTheWatch(health = true).mySos?.sosId)
+        // Then the core stands still as with the protection off, but nothing says so.
+        val closed = off.copy(canCall = false, paused = true, own = null).forTheWatch(health = true)
+        assertEquals(false, closed.alarms)
+        assertEquals(emptyList(), closed.members)
+    }
+
+    @Test
     fun `an emergency is never left out, whatever is missing about it`() {
         val sos = facts(family(""""sos": [{ "sosId": "s-1", "name": "Ayşe", "kind": "something new" }]""")).forTheWatch(health = true).sos.single()
         assertEquals("s-1", sos.sosId)
@@ -128,9 +143,9 @@ class WatchSummaryTest {
 
     @Test
     fun `signed out the watch forgets the family but not an SOS that is still running`() {
-        val nobody = Facts("tr", "112", family = null, heardAt = START, paused = true, own = null)
+        val nobody = Facts("tr", "112", off = false, canCall = true, family = null, heardAt = START, paused = true, own = null)
         assertEquals(
-            """{"updatedAt":"2026-12-30T09:12:00.000Z","lang":"tr","emergencyNumber":"112","signedIn":false,"members":[],"sos":[]}""",
+            """{"updatedAt":"2026-12-30T09:12:00.000Z","lang":"tr","emergencyNumber":"112","signedIn":false,"off":false,"alarms":true,"members":[],"sos":[]}""",
             WatchLink.encode(nobody.forTheWatch(health = true)).decodeToString(),
         )
         val own = OwnSos("s-7", SosKind.Sos, START, SosStage.Sms, emptyList())

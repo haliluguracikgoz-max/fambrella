@@ -12,6 +12,7 @@ class PersonMeds {
     required Iterable<Med> meds,
     required Iterable<Dose> doses,
     required DateTime now,
+    bool isOff = false,
   }) {
     final own = [
       for (final dose in doses)
@@ -44,6 +45,7 @@ class PersonMeds {
       today: today,
       meds: current,
       doses: own,
+      isOff: isOff,
     );
   }
 
@@ -54,6 +56,7 @@ class PersonMeds {
     required this.today,
     required this.meds,
     required this.doses,
+    required this.isOff,
   });
 
   /// A dose nobody answered is asked for until the next one of the same medicine, and
@@ -75,6 +78,10 @@ class PersonMeds {
   /// Of the last seven days and the next seven, oldest first.
   final List<Dose> doses;
 
+  /// Fambrella is off on their phone. Nothing reminds them, so nobody can say that they
+  /// forgot something.
+  final bool isOff;
+
   /// What there is to take today, and what still waits from yesterday.
   List<DoseSlot> get todaysSlots => slotsOf([
     for (final slot in waiting)
@@ -95,8 +102,9 @@ class PersonMeds {
   /// The one that is due now. If there are two, the earlier one, as in "Bugün".
   DoseSlot? get due => waiting.firstWhereOrNull((slot) => slot.isDue);
 
-  /// The last one that was missed and is still open.
-  DoseSlot? get missed => waiting.lastWhereOrNull((slot) => slot.isMissed);
+  /// The last one that was missed and is still open. Never while the app [isOff].
+  DoseSlot? get missed =>
+      isOff ? null : waiting.lastWhereOrNull((slot) => slot.isMissed);
 
   /// The next one that is due or still to come.
   Dose? get next => doses.firstWhereOrNull(
