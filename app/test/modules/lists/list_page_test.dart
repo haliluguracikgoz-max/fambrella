@@ -139,6 +139,8 @@ void main() {
     final real = await goShopping(tester, app, screen);
 
     app.router.pop();
+    // Until the last message has gone.
+    await tester.pump(const Duration(seconds: 10));
     await wait(tester);
     push(
       app,

@@ -399,6 +399,76 @@ void main() {
         allOf(containsPair('kind', 'tasks'), containsPair('title', 'Taşınma')),
       ]);
     });
+
+    testApp('a deleted list keeps its face until it is closed', (
+      tester,
+      app,
+    ) async {
+      teachLists(
+        app,
+        lists: [
+          listJson('market', 'shopping', 'Market', [itemJson('milk', 'Süt')]),
+          listJson('todo', 'tasks', 'İşler', const []),
+        ],
+      );
+      await app.open(tester, path: '/lists');
+      await tester.settle();
+      await tester.tap(find.text('Market'));
+      await tester.settle();
+      await tester.tap(find.bySemanticsLabel(app.l10n.coreMore));
+      await tester.settle();
+      await tester.tap(find.text(app.l10n.listsDelete));
+      await tester.settle();
+      await tester.tap(find.widgetWithText(FbButton, app.l10n.listsDelete));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(shown(tester), ['Süt']);
+
+      await tester.settle();
+      expect(app.path, '/lists');
+      expect(find.text('Market'), findsNothing);
+      expect(find.text('İşler'), findsOneWidget);
+      expect(
+        app.server.called('DELETE $familyPath/lists/market'),
+        hasLength(1),
+      );
+    });
+  });
+
+  group('from Bugün', () {
+    const tasks = 'POST $familyPath/lists/todo/items';
+
+    testApp('a task is written down for today', (tester, app) async {
+      teachLists(
+        app,
+        lists: [
+          listJson('market', 'shopping', 'Market', const []),
+          listJson('todo', 'tasks', 'İşler', const []),
+        ],
+      );
+      await app.open(tester, path: Links.today);
+      app.router.push('/lists/tasks');
+      await tester.settle();
+      expect(find.text('İşler'), findsWidgets);
+      expect(tester.testTextInput.isVisible, isTrue);
+      await write(tester, 'Faturayı öde');
+      await sink(tester);
+      expect(shown(tester), ['Faturayı öde']);
+      expect(sent(app, tasks, 'due'), ['2026-12-30']);
+      expect(app.server.called('POST $familyPath/lists'), isEmpty);
+    });
+
+    testApp('a family without a list for it gets one', (tester, app) async {
+      final lists = teachLists(app, lists: []);
+      await app.open(tester, path: Links.today);
+      app.router.push('/lists/tasks');
+      await tester.settle();
+      await write(tester, 'Faturayı öde');
+      await sink(tester);
+      expect(shown(tester), ['Faturayı öde']);
+      expect(lists.lists, hasLength(1));
+      expect(sent(app, 'POST $familyPath/lists', 'kind'), ['tasks']);
+    });
   });
 
   group('without internet', () {
