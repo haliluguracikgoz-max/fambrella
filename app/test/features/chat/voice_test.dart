@@ -95,6 +95,54 @@ void main() {
     expect(find.text(app.l10n.chatWaiting), findsNothing);
   });
 
+  for (final isSentAnew in [true, false]) {
+    _testVoice(
+      'after a day of waiting it is ${isSentAnew ? 'sent anew' : 'deleted'}',
+      (tester, app, mic) async {
+        app.setOnline(false);
+        await tester.pump();
+        final finger = await holdDown(
+          tester,
+          _microphone(app),
+          const Duration(seconds: 2),
+        );
+        await finger.up();
+        await tester.settle();
+        await tester.pump(const Duration(hours: 24, minutes: 1));
+        // The last attempt still reads the file, in the time of this computer.
+        await _upload(tester);
+        app.setOnline(true);
+        await tester.pump(const Duration(seconds: 3));
+        await _upload(tester);
+        expect(app.server.called('POST $familyPath/media'), isEmpty);
+        final failed = find.textContaining(
+          app.l10n.chatFailed,
+          findRichText: true,
+        );
+        expect(failed, findsOne, reason: 'nothing goes by itself');
+
+        if (isSentAnew) {
+          await tester.tap(failed);
+          await _upload(tester);
+          expect(app.server.called('POST $familyPath/media'), hasLength(1));
+          final sent = app.server.called('POST $_toZeynep').single;
+          expect(_voiceIn(sent.body! as Json)['mediaId'], 'new');
+          expect(find.byType(VoicePlayer), findsOne);
+        } else {
+          // The middle of a short one lies between its button and its voice.
+          await tester.longPress(find.byType(VoicePlayer), warnIfMissed: false);
+          await tester.settle();
+          await tester.tap(find.text(app.l10n.coreDelete));
+          await tester.settle();
+          expect(find.byType(VoicePlayer), findsNothing);
+          expect(app.read(unsentProvider(_zeynep)), isEmpty);
+          expect(app.server.called('POST $_toZeynep'), isEmpty);
+        }
+        expect(failed, findsNothing);
+      },
+    );
+  }
+
   _testVoice('only tapped: nothing is sent, and one learns how it works', (
     tester,
     app,
