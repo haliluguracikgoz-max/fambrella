@@ -435,8 +435,9 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
         private const val READY_MS = 3000L
         private const val AGAIN_MS = 5000L
 
-        /** So long the core may need to wipe everything after somebody has signed out. */
         private const val REHEARSE_MS = 1500L
+
+        /** So long the core may need to wipe everything after somebody has signed out. */
         private const val WIPED_MS = 6000L
         private const val DOUBT_AFTER_MS = 60_000L
         private const val DOUBT_AGAIN_MS = 600_000L

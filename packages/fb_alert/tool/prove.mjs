@@ -94,8 +94,35 @@ async function tap(text) {
   return true;
 }
 
-/** A touch that Android treats like one of a real finger, also a screen reader. Those of `input` go past it. */
-const finger = (x, y) => adb(['emu', `event mouse ${x} ${y} 0 1\nevent mouse ${x} ${y} 0 0`]);
+/**
+ * A touch that Android takes for one of a real finger, also when a screen reader runs. Those of `input` go past it, so
+ * the phone gets a second touch screen for a moment.
+ */
+function finger(x, y, times = 1) {
+  const axis = (code, maximum) => ({ code, info: { value: 0, minimum: 0, maximum, fuzz: 0, flat: 0, resolution: 0 } });
+  const lines = [
+    {
+      command: 'register', name: 'Finger', vid: 6353, pid: 43981, bus: 'usb',
+      configuration: [
+        { type: 'UI_SET_EVBIT', data: ['EV_KEY', 'EV_ABS'] },
+        { type: 'UI_SET_KEYBIT', data: ['BTN_TOUCH'] },
+        { type: 'UI_SET_ABSBIT', data: ['ABS_MT_SLOT', 'ABS_MT_TRACKING_ID', 'ABS_MT_POSITION_X', 'ABS_MT_POSITION_Y'] },
+        { type: 'UI_SET_PROPBIT', data: ['INPUT_PROP_DIRECT'] },
+      ],
+      abs_info: [axis('ABS_MT_SLOT', 1), axis('ABS_MT_TRACKING_ID', 65535), axis('ABS_MT_POSITION_X', 1079), axis('ABS_MT_POSITION_Y', 2399)],
+    },
+    { command: 'delay', duration: 1500 },
+  ];
+  const events = (...events) => lines.push({ command: 'inject', events: [...events, 'EV_SYN', 'SYN_REPORT', 0] });
+  for (let i = 1; i <= times; i++) {
+    events('EV_ABS', 'ABS_MT_SLOT', 0, 'EV_ABS', 'ABS_MT_TRACKING_ID', i, 'EV_ABS', 'ABS_MT_POSITION_X', x, 'EV_ABS', 'ABS_MT_POSITION_Y', y, 'EV_KEY', 'BTN_TOUCH', 1);
+    lines.push({ command: 'delay', duration: 50 });
+    events('EV_ABS', 'ABS_MT_TRACKING_ID', -1, 'EV_KEY', 'BTN_TOUCH', 0);
+    lines.push({ command: 'delay', duration: 100 });
+  }
+  lines.push({ command: 'delay', duration: 300 });
+  return sh(`printf '%s\\n' '${lines.map((l) => JSON.stringify({ id: 1, ...l })).join('\n')}' | uinput -`);
+}
 
 /** Holds something for as long as it wants. */
 async function hold(text, ms) {
@@ -298,6 +325,9 @@ async function connected(since, ms = 90_000) {
 /** The alerts of this step. Whatever nobody has answered would lie on top of the next one. */
 let sentNow = [];
 
+/** By how much the clock of the phone is ahead of this one. */
+let ahead = null;
+
 async function takeBack() {
   for (const { type, data, notify } of sentNow) {
     if (type === 'siren.start') await mock('send', { template: 'siren.stop', sirenId: data.sirenId });
@@ -319,11 +349,13 @@ const WORDS = {
 
 /** Sends an alert and says after how many milliseconds the phone has said [state] about it. */
 async function alert(template, more = {}, state = 'ringing', ms = 15_000) {
+  ahead ??= (await phoneTime()) - Date.now();
   const envelope = await mock('send', { template, ...WORDS[more.kind ?? template], ...more });
   sentNow.push(envelope);
   const sent = await until(async () => (await mock('state'))?.sent.find((e) => e.id === envelope.id && state in e.ms), ms);
   const all = (await mock('state')).sent.find((e) => e.id === envelope.id)?.ms;
   if (!sent) say(`receipts: ${JSON.stringify(all)}`);
+  else say(`${template} left at ${new Date(Date.parse(sent.queuedAt) + ahead).toISOString().slice(11, 23)} by the clock of the phone`);
   return { envelope, ms: sent?.ms[state] ?? null };
 }
 
@@ -876,16 +908,13 @@ const steps = {
     await picture('talkback-sos');
     // Whoever cannot see it feels for the button. Nothing here may look at the screen as uiautomator does: that ends TalkBack.
     const [x, y] = [540, 1811];
-    await finger(x, y);
-    await sleep(1500);
-    result('… a finger on "Geliyorum" only reads it out', await speaks());
+    await until(async () => !(await speaks()), 15_000, 200);
+    const said = await finger(x, y);
+    if (said) say(`the finger: ${said.slice(0, 300)}`);
+    result('… a finger on "Geliyorum" reads it out', await until(speaks, 3000, 100));
     await picture('talkback-touched');
-    for (let i = 0; i < 4 && !(await calls('/device/actions')).length; i++) {
-      finger(x, y);
-      await sleep(180);
-      await finger(x, y);
-      await sleep(2000);
-    }
+    result('… and does not press it', (await calls('/device/actions')).length === 0);
+    await finger(x, y, 2);
     result('… and a double tap answers', await answered(sos.envelope.data.comingToken));
     await picture('talkback-answered');
     await sh('settings put secure accessibility_enabled 0; settings delete secure enabled_accessibility_services');
