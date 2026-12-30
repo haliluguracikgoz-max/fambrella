@@ -217,6 +217,13 @@ class ChatSamples {
 
   String get hungry => _('Aç mısın', 'Are you hungry', 'هل أنت جائعة');
 
+  /// The sentence of the server in a private conversation that is over.
+  String get closed => _(
+    'Bu konuşmaya artık yazılamıyor.',
+    'You can’t write here any more.',
+    'لم يعد بالإمكان الكتابة في هذه المحادثة.',
+  );
+
   /// The sentence of the server for an account that we have limited.
   String get limited => _(
     'Bir bildirim yüzünden hesabını kısıtladık: mesaj, soru, siren ve davet '

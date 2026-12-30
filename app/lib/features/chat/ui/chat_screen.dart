@@ -2,6 +2,7 @@ import 'package:fambrella/domain/chat/chat.dart';
 import 'package:fambrella/features/chat/data/drafts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 /// All conversations. Everybody in the family has a row from the first day, so nobody
 /// has to look for a button that begins one.
@@ -197,7 +198,10 @@ class _TalkRow extends ConsumerWidget {
     return switch ((days / 24).round()) {
       <= 0 => format.clock(at),
       1 => format.sentence(format.day(at)),
-      < 7 => format.sentence(format.shortWeekday(at)),
+      // The day on a calendar is a single letter in Arabic.
+      < 7 => format.sentence(
+        DateFormat.E(format.language.code).format(at.toLocal()),
+      ),
       _ => format.shortDate(at),
     };
   }

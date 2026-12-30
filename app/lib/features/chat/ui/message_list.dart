@@ -380,7 +380,9 @@ class _StaysAtNewest extends ScrollPhysics {
     required bool isScrolling,
     required double velocity,
   }) {
-    final wasThere = oldPosition.pixels <= oldPosition.minScrollExtent + 1;
+    // Not where the last picture was drawn, but where it is now: something may come in
+    // the very moment in which somebody moves away.
+    final wasThere = newPosition.pixels <= oldPosition.minScrollExtent + 1;
     return wasThere && !isScrolling
         ? newPosition.minScrollExtent
         : super.adjustPositionForNewDimensions(

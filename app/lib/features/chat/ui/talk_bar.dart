@@ -18,15 +18,8 @@ class TalkBar extends ConsumerWidget {
     final c = context.colors;
     final l10n = context.l10n;
     final talk = this.talk;
-    final partner = talk?.partner;
-    final phone = partner?.phone;
+    final phone = talk?.partner?.phone;
     final other = talk?.other;
-    final face = partner != null
-        ? MemberAvatar(partner, size: 36)
-        : other != null
-        // Somebody who has left.
-        ? FbAvatar(name: other.name, colorIndex: other.colorIndex, size: 36)
-        : null;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -56,15 +49,22 @@ class TalkBar extends ConsumerWidget {
                             constraints: const BoxConstraints(minHeight: 56),
                             child: Padding(
                               padding: EdgeInsetsDirectional.only(
-                                start: face == null ? 4 : 0,
+                                start: other == null ? 4 : 0,
                                 end: phone == null ? FbSpace.margin : 8,
                                 top: 4,
                                 bottom: 4,
                               ),
                               child: Row(
                                 children: [
-                                  if (face != null) ...[
-                                    face,
+                                  // Plain, because the words beside it say how
+                                  // things are.
+                                  if (other != null) ...[
+                                    FbAvatar(
+                                      name: other.name,
+                                      colorIndex: other.colorIndex,
+                                      photoUrl: other.photoUrl,
+                                      size: 36,
+                                    ),
                                     const SizedBox(width: 10),
                                   ],
                                   if (talk != null) ...[

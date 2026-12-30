@@ -94,7 +94,7 @@
   },
   "chatDeleteForAll": "Delete for everyone",
   "chatDeleteTitle": "Delete this message for everyone?",
-  "chatDeleteBody": "A note says that it was deleted. This can’t be undone.",
+  "chatDeleteBody": "A note will say it was deleted. This can’t be undone.",
   "chatOptions": "Message options",
   "@chatOptions": {
     "description": "For a screen reader: what holding a message opens."
@@ -115,7 +115,7 @@
     "description": "The person has just allowed the microphone."
   },
   "chatNotAllowedTitle": "Voice messages need the microphone",
-  "chatNotAllowedBody": "You can allow it in your phone’s settings under Apps, Fambrella, Permissions. You can always keep writing.",
+  "chatNotAllowedBody": "You can allow it in your phone’s settings under Apps, Fambrella, Permissions. You can always write instead.",
   "chatNoRoom": "Your phone is full. Make some room and try again.",
   "chatRecordFailed": "The recording didn’t start. Another app may be using the microphone.",
   "chatRecordLost": "This recording couldn’t be kept. Your phone may be full.",
@@ -138,7 +138,7 @@
   "chatQuickRepliesHint": "One tap sends them. Hold and drag to reorder.",
   "chatQuickEdit": "Edit quick replies",
   "chatQuickAdd": "Add a reply",
-  "chatQuickFull": "{n} replies at most",
+  "chatQuickFull": "Up to {n} replies",
   "@chatQuickFull": {
     "description": "On the button that adds a reply, when there are already 12. n is 12.",
     "placeholders": {
@@ -166,12 +166,12 @@
     "description": "State at the end of the row \"Block\" on the page of a person who is blocked."
   },
   "chatBlockTitle": "Stop {name} from writing to you?",
-  "chatBlockBody": "Neither of you can write here in private. SOS, siren and location stay as they are.",
+  "chatBlockBody": "You can’t message each other privately. SOS, siren and location stay as they are.",
   "chatReport": "Report",
-  "chatReportMessage": "What is wrong with this message?",
-  "chatReportPhoto": "What is wrong with this photo?",
+  "chatReportMessage": "What’s wrong with this message?",
+  "chatReportPhoto": "What’s wrong with this photo?",
   "chatReportPerson": "What happened?",
-  "chatReportPromise": "It goes to us. Nobody in the family learns of it.",
+  "chatReportPromise": "It goes to us. Nobody in your family will know.",
   "chatReasonHarassment": "Insult or harassment",
   "chatReasonSexual": "Sexual content",
   "chatReasonChild": "Harm to a child",

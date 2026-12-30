@@ -371,7 +371,11 @@ void main() {
       _prepare(app);
       app.server.on(
         'POST ${conversation(withAyse('zeynep'))}/messages',
-        (_) => throw const FakeError(400, 'invalid_request'),
+        (_) => throw FakeError(
+          403,
+          'forbidden',
+          message: ChatSamples(app.look.language).closed,
+        ),
       );
     },
     act: (tester, app) async {

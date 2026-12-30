@@ -53,7 +53,7 @@
   "chatNotAllowedBody": "Telefonun ayarlarında Uygulamalar, Fambrella, İzinler altından açabilirsin. Yazmaya her zaman devam edebilirsin.",
   "chatNoRoom": "Telefonda yer kalmamış. Biraz yer açıp tekrar dene.",
   "chatRecordFailed": "Kayıt başlamadı. Mikrofonu başka bir uygulama kullanıyor olabilir.",
-  "chatRecordLost": "Bu kayıt tutulamadı. Telefonda yer kalmamış olabilir.",
+  "chatRecordLost": "Bu kayıt saklanamadı. Telefonda yer kalmamış olabilir.",
   "chatPlay": "Dinle",
   "chatPause": "Duraklat",
   "chatSpeed": "{speed}x",

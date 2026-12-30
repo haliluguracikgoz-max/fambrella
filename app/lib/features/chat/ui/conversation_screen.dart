@@ -257,15 +257,17 @@ class _InTheMiddle extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, space) => SingleChildScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: space.maxHeight,
-          minWidth: double.infinity,
+  Widget build(BuildContext context) => FbFadingEnd(
+    child: LayoutBuilder(
+      builder: (context, space) => SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: space.maxHeight,
+            minWidth: double.infinity,
+          ),
+          child: Center(child: child),
         ),
-        child: Center(child: child),
       ),
     ),
   );
@@ -293,10 +295,13 @@ class _Beginning extends ConsumerWidget {
             constraints: BoxConstraints(
               maxWidth: MediaQuery.textScalerOf(context).scale(280),
             ),
-            child: Text(
-              words,
-              textAlign: TextAlign.center,
-              style: context.type.body.tinted(context.colors.inkSoft),
+            child: FbWholeWords(
+              balanced: true,
+              child: Text(
+                words,
+                textAlign: TextAlign.center,
+                style: context.type.body.tinted(context.colors.inkSoft),
+              ),
             ),
           );
     return Padding(
@@ -376,7 +381,11 @@ class _Closed extends ConsumerWidget {
                 ),
               )
             // The address in it can be tapped.
-            : SingleChildScrollView(child: MessageWords(notice, style: style)),
+            : FbFadingEnd(
+                child: SingleChildScrollView(
+                  child: MessageWords(notice, style: style),
+                ),
+              ),
       ),
     );
   }

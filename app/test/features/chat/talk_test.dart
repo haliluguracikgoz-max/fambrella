@@ -321,6 +321,20 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(app.l10n.chatToNewest)), findsNothing);
   });
 
+  testApp('what comes just as somebody moves away does not pull them back', (
+    tester,
+    app,
+  ) async {
+    teachChat(app, messages: {familyId: _evening(60)});
+    await _open(tester, app, familyId);
+    await tester.drag(find.byType(MessageList), const Offset(0, 900));
+    arrive(app, messageJson('n1', from: 'can', at: at(9, 41), body: 'Yeni'));
+    await tester.settle();
+    final button = find.bySemanticsLabel(RegExp(app.l10n.chatToNewest));
+    expect(find.descendant(of: button, matching: find.text('1')), findsOne);
+    expect(find.text('Yeni', findRichText: true), findsNothing);
+  });
+
   testApp('a new message pushes the others up while one is there', (
     tester,
     app,

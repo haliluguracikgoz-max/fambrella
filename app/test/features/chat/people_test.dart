@@ -75,6 +75,17 @@ void main() {
     expect(find.text('Ekmek al'), findsOne);
   });
 
+  testApp(
+    'a day of this week has its name in Arabic, too, not one letter',
+    (tester, app) async {
+      teachChat(app);
+      await app.open(tester, path: Links.messages);
+      await tester.settle();
+      expect(find.text('الاثنين'), findsOne);
+    },
+    look: Look.ar,
+  );
+
   testApp('a family that has never written has all its rows', (
     tester,
     app,
