@@ -1,0 +1,58 @@
+package online.fambrella.wear.core
+
+import online.fambrella.watchlink.EndReason
+import online.fambrella.watchlink.Envelope
+import online.fambrella.watchlink.Result
+import online.fambrella.watchlink.SosKind
+import online.fambrella.watchlink.Summary
+
+/** Everything that can happen. */
+sealed interface Event {
+    // the phone
+    data class PhoneChanged(val phone: Phone) : Event
+    data class SummaryArrived(val summary: Summary) : Event
+    data class ResultArrived(val result: Result) : Event
+    data class AlertArrived(val envelope: Envelope) : Event
+    data class AlertEnded(val tag: String) : Event
+
+    /** The attempt to send ended: the message left the watch, or no phone was there to take it. */
+    data class Sent(val requestId: String, val left: Boolean) : Event
+
+    /** Time has passed. */
+    data object Tick : Event
+
+    // the wearer
+    data object Refresh : Event
+    data object SayOk : Event
+    data class AskHowAreYou(val memberId: String) : Event
+    data class AnswerQuestion(val help: Boolean) : Event
+    data class AnswerAlert(val key: String, val help: Boolean = false) : Event
+    data class AlertSeen(val key: String) : Event
+    data class CloseAlert(val key: String) : Event
+    data class Open(val link: String) : Event
+    data class StartSos(val kind: SosKind) : Event
+    data class EndSos(val reason: EndReason) : Event
+    data object NoticeRead : Event
+}
+
+/** What the platform has to do after an event. */
+sealed interface Effect {
+    data class Send(val requestId: String, val path: String, val json: String) : Effect
+    data class Buzz(val feel: Feel) : Effect
+}
+
+enum class Feel {
+    /** It worked. */
+    DONE,
+
+    /** It did not. */
+    FAILED,
+
+    /** The SOS is on its way. */
+    SOS_STARTED,
+
+    /** Somebody saw the SOS or is coming. */
+    GOOD_NEWS,
+}
+
+data class Step(val state: WatchState, val effects: List<Effect> = emptyList())
