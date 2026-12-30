@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:clock/clock.dart';
 import 'package:fambrella/core/api/json.dart';
 import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/io.dart';
@@ -53,10 +54,12 @@ class LiveConnection {
   LiveConnection({
     required Uri url,
     required Future<String?> Function({bool force}) token,
+    bool Function()? isSomebodyHere,
     ChannelOpener open = _openChannel,
     Random? random,
   }) : _url = url,
        _token = token,
+       _isSomebodyHere = isSomebodyHere ?? _always,
        _open = open,
        _random = random ?? Random();
 
@@ -64,8 +67,13 @@ class LiveConnection {
 
   /// A valid access token; `force` asks for a new one.
   final Future<String?> Function({bool force}) _token;
+
+  /// See `LastTouch`.
+  final bool Function() _isSomebodyHere;
   final ChannelOpener _open;
   final Random _random;
+
+  static bool _always() => true;
 
   final _events = StreamController<LiveEvent>.broadcast();
   final _resyncs = StreamController<void>.broadcast();
@@ -75,7 +83,9 @@ class LiveConnection {
   WebSocketChannel? _channel;
   StreamSubscription<dynamic>? _incoming;
   Timer? _retry;
+  Timer? _patience;
   Timer? _watchTimer;
+  DateTime? _readySince;
   bool _wanted = false;
   bool _wasReady = false;
   bool _tokenRefused = false;
@@ -83,6 +93,13 @@ class LiveConnection {
   int _generation = 0;
 
   static const _steps = [1, 2, 4, 8, 15, 30];
+
+  /// Something that takes the connection but never says `ready` is not our server.
+  static const _readyWithin = Duration(seconds: 15);
+
+  /// A connection that breaks sooner does not count as a success, so that a server in
+  /// trouble is not asked every second.
+  static const _stable = Duration(seconds: 10);
 
   Stream<LiveEvent> get events => _events.stream;
 
@@ -117,15 +134,23 @@ class LiveConnection {
     unawaited(_connect());
   }
 
-  /// While the map is visible: asks the phones of the family for fresh positions.
+  /// While the map is visible: asks the phones of the family for fresh positions. Nobody
+  /// has to repeat it, and it rests by itself while nobody touches the screen.
   void watchFamily(String familyId, {required bool on}) {
-    on ? _watched.add(familyId) : _watched.remove(familyId);
-    _send({'type': 'watch', 'familyId': familyId, 'on': on});
+    if (on) {
+      _watched.add(familyId);
+      _sendWatched();
+    } else if (_watched.remove(familyId)) {
+      _send({'type': 'watch', 'familyId': familyId, 'on': false});
+    }
     _watchTimer?.cancel();
     _watchTimer = _watched.isEmpty
         ? null
         : Timer.periodic(const Duration(seconds: 30), (_) => _sendWatched());
   }
+
+  /// Somebody touches the screen again after a while.
+  void somebodyIsBack() => _sendWatched();
 
   void typing(String conversationId) =>
       _send({'type': 'typing', 'conversationId': conversationId});
@@ -168,6 +193,7 @@ class LiveConnection {
         cancelOnError: true,
       );
       channel.sink.add(jsonEncode({'type': 'auth', 'token': token}));
+      _patience = Timer(_readyWithin, _lost);
     } on Object {
       if (!stale()) _lost();
     }
@@ -182,7 +208,8 @@ class LiveConnection {
     }
     if (json is! Json || json['type'] is! String) return;
     if (json['type'] == 'ready') {
-      _attempt = 0;
+      _patience?.cancel();
+      _readySince = clock.now();
       _status.value = LiveStatus.ready;
       if (_wasReady) _resyncs.add(null);
       _wasReady = true;
@@ -193,6 +220,8 @@ class LiveConnection {
   }
 
   void _lost() {
+    final since = _readySince;
+    if (since != null && clock.now().difference(since) >= _stable) _attempt = 0;
     _close();
     if (!_wanted) return;
     _status.value = LiveStatus.waiting;
@@ -206,6 +235,9 @@ class LiveConnection {
   void _close() {
     _retry?.cancel();
     _retry = null;
+    _patience?.cancel();
+    _patience = null;
+    _readySince = null;
     unawaited(_incoming?.cancel());
     _incoming = null;
     unawaited(_channel?.sink.close());
@@ -213,6 +245,7 @@ class LiveConnection {
   }
 
   void _sendWatched() {
+    if (!_isSomebodyHere()) return;
     for (final familyId in _watched) {
       _send({'type': 'watch', 'familyId': familyId, 'on': true});
     }

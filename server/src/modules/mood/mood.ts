@@ -1,89 +1,176 @@
-import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
+import { and, arrayContains, asc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { DeviceOwner, Reminder as PhoneReminder } from '../../core/deviceConfig.ts';
 import { AppError } from '../../core/errors.ts';
-import { addDays, localDay, momentOf, plus } from '../../core/time.ts';
-import { members, moodReminders, moods } from '../../db/schema/index.ts';
-import { Mood, type NewMood, type Reminder } from './shapes.ts';
+import { addDays, earlier, localDay, momentOf, plus, startOfDay } from '../../core/time.ts';
+import { members, moodReminders, moods, type MoodRow } from '../../db/schema/index.ts';
+import { Mood, type NewMood, type Period, type Reminder } from './shapes.ts';
 
 const LOW = 2;
-/** The week on the screen can still be filled in. */
+/** So long a slip of the finger can be put right before anybody hears of it. There is time for a note, too. */
+const PAUSE = '2m';
+/** A face that was chosen without internet still counts when it arrives days later. */
 const DAYS_BACK = 6;
+/** A phone's clock may be a little slow. Only what waited longer than this counts as old. */
+const SLOW_CLOCK = '10m';
 const REMINDER_DAYS = 7;
 const DEFAULT_REMINDER: Reminder = { enabled: false, at: '20:00' };
 
-export async function setMood(ctx: Ctx, me: Member, { day, level, note }: NewMood): Promise<Mood> {
-  const today = localDay(ctx.clock.now(), me.timezone);
-  if (day > today || day < addDays(today, -DAYS_BACK)) {
+/** Names the job, the notification and the entry in the feed. `mood:<member>` stands for all days. */
+const keyOf = (memberId: string, day: string) => `mood:${memberId}:${day}`;
+
+/** The mood of this day as the person knows it. */
+async function ownMood(ctx: Ctx, memberId: string, day: string): Promise<MoodRow | undefined> {
+  const [mood] = await ctx.db
+    .select()
+    .from(moods)
+    .where(and(eq(moods.memberId, memberId), eq(moods.day, day), arrayContains(moods.visibleTo, [memberId])));
+  return mood;
+}
+
+export async function setMood(ctx: Ctx, me: Member, wish: NewMood): Promise<Mood> {
+  const { day, level } = wish;
+  const now = ctx.clock.now();
+  const today = localDay(now, me.timezone);
+  if (day > localDay(plus(now, '1h'), me.timezone) || day < addDays(today, -DAYS_BACK)) {
     throw new AppError('invalid_request', { text: { key: 'mood.dayNotOpen' } });
   }
+  const chosenAt = wish.at && wish.at < plus(now, `-${SLOW_CLOCK}`) ? wish.at : now;
+
   // Everything in here happens together or not at all; phones and screens hear about it afterwards.
   return ctx.db.transaction(async (tx) => {
-    const values = { level, note: note ?? null, at: ctx.clock.now() };
+    await oneByOne(ctx, me);
+    const old = await ownMood(ctx, me.id, day);
+    // Another device was faster: what waited on this one is older.
+    if (old && old.at > chosenAt) return old;
+
+    const readers = await readersOf(ctx, me, chosenAt);
+    const { wasLow } = await takeFrom(ctx, me, day, readers);
     const [mood] = await tx
       .insert(moods)
-      .values({ memberId: me.id, day, ...values })
-      .onConflictDoUpdate({ target: [moods.memberId, moods.day], set: values })
+      .values({ memberId: me.id, day, level, note: wish.note || null, at: chosenAt, visibleTo: readers })
       .returning();
     if (!mood) throw new Error('No mood was stored');
 
-    const family = await ctx.access.family(me.familyId);
-    const data = { memberId: me.id, day };
-    ctx.ws.toMembers(
-      family.map((member) => member.id),
-      { type: 'mood.changed', familyId: me.familyId, data },
-    );
-    const once = `mood:${me.id}:${day}`;
     await ctx.feed.add({
       type: 'mood.set',
       familyId: me.familyId,
       actorId: me.id,
+      subjectId: me.id,
       data: { day, level, note: mood.note },
+      at: chosenAt,
       visibleTo: 'family',
-      once,
+      once: keyOf(me.id, day),
       update: true,
     });
     await ctx.bus.emit('mood.set', { familyId: me.familyId, memberId: me.id, day, level });
-    if (level <= LOW && day === today) await tellCloseContacts(ctx, me, day, once);
-    // The question on the phone is answered. Only then: every touch makes the phone fetch everything again.
-    if ((await reminderOf(ctx, me.id)).enabled) await ctx.deviceConfig.touch([me.userId]);
+    if (level <= LOW && day >= today) {
+      const payload = { familyId: me.familyId, memberId: me.id, day };
+      await ctx.jobs.ensure({ key: keyOf(me.id, day), kind: 'mood.low', runAt: plus(now, PAUSE), payload });
+    } else if (wasLow) await tellNobody(ctx, me, day, readers);
+    await changed(ctx, me, day, readers);
     return mood;
   });
 }
 
-async function tellCloseContacts(ctx: Ctx, me: Member, day: string, once: string): Promise<void> {
-  const contacts = await ctx.access.closeContacts(me);
-  await ctx.notify({
-    type: 'mood.low',
-    familyId: me.familyId,
-    to: contacts.map((contact) => contact.id),
-    about: me.id,
-    channel: 'mood',
-    title: { key: 'mood.lowTitle', params: { name: me.displayName } },
-    body: { key: 'mood.lowBody' },
-    tag: once,
-    link: `/member/${me.id}`,
-    sound: 'soft',
-    data: { memberId: me.id, day },
-    pref: 'moods',
-    once,
+/** Tapped by mistake, or thought better of it. */
+export async function removeMood(ctx: Ctx, me: Member, day: string): Promise<void> {
+  await ctx.db.transaction(async () => {
+    await oneByOne(ctx, me);
+    const { lost, wasLow } = await takeFrom(ctx, me, day, await readersOf(ctx, me));
+    if (lost.length === 0) return;
+    await ctx.feed.remove(me.familyId, keyOf(me.id, day));
+    if (wasLow) await tellNobody(ctx, me, day, lost);
+    await changed(ctx, me, day, lost);
   });
 }
 
-export async function moodsOf(ctx: Ctx, me: Member, from: string, to: string): Promise<Mood[]> {
+/** Two devices of one person may write at the same moment. */
+const oneByOne = (ctx: Ctx, me: Member) =>
+  ctx.db.select({ id: members.id }).from(members).where(eq(members.id, me.id)).for('no key update');
+
+/**
+ * Everybody who was in the family when the face was chosen, but nobody who is left out of a silent SOS: for them this
+ * phone has lost its connection.
+ */
+async function readersOf(ctx: Ctx, me: Member, chosenAt?: Date): Promise<string[]> {
   const family = await ctx.access.family(me.familyId);
+  const there = family.filter((one) => !chosenAt || one.id === me.id || one.joinedAt <= chosenAt);
+  return ctx.emergencies.mayHear(
+    me.id,
+    there.map((member) => member.id),
+    chosenAt,
+  );
+}
+
+/** Whoever hears of a change no longer has what was before. The others keep it and notice nothing. */
+async function takeFrom(ctx: Ctx, me: Member, day: string, readers: string[]) {
+  const ofThisDay = and(eq(moods.memberId, me.id), eq(moods.day, day));
+  const lost: string[] = [];
+  let wasLow = false;
+  for (const { id, level, visibleTo } of await ctx.db.select().from(moods).where(ofThisDay)) {
+    const left = visibleTo.filter((reader) => !readers.includes(reader));
+    if (left.length === visibleTo.length) continue;
+    await (left.length === 0
+      ? ctx.db.delete(moods).where(eq(moods.id, id))
+      : ctx.db.update(moods).set({ visibleTo: left }).where(eq(moods.id, id)));
+    lost.push(...visibleTo.filter((reader) => readers.includes(reader)));
+    wasLow ||= level <= LOW;
+  }
+  return { lost, wasLow };
+}
+
+async function changed(ctx: Ctx, me: Member, day: string, readers: string[]): Promise<void> {
+  const data = { id: day, memberId: me.id };
+  ctx.ws.toMembers(readers, { type: 'mood.changed', familyId: me.familyId, data });
+  // The question on the phone has an answer now. Only then: every touch makes the phone fetch everything again.
+  if ((await reminderOf(ctx, me.id)).enabled) await ctx.deviceConfig.touch([me.userId]);
+}
+
+/** The day has turned out better: the message is not sent, or disappears again. */
+async function tellNobody(ctx: Ctx, me: Member, day: string, readers: string[]): Promise<void> {
+  await ctx.jobs.cancel(keyOf(me.id, day));
+  await ctx.link.withdraw(readers, keyOf(me.id, day));
+}
+
+/** Kindly, and once a day at most: `once` remembers it even if the mood goes up and down again. */
+async function tellCloseContacts(ctx: Ctx, me: Member, mood: MoodRow): Promise<void> {
+  const contacts = await ctx.access.closeContacts(me);
+  const to = contacts.map((contact) => contact.id).filter((id) => mood.visibleTo.includes(id));
+  const key = keyOf(me.id, mood.day);
+  await ctx.notify({
+    type: 'mood.low',
+    familyId: me.familyId,
+    to,
+    about: me.id,
+    channel: 'mood',
+    title: { key: 'mood.lowTitle', params: { name: me.displayName } },
+    // Their own words say more than any of ours.
+    body: mood.note ?? { key: 'mood.lowBody' },
+    tag: key,
+    link: `/member/${me.id}`,
+    sound: 'soft',
+    buttons: me.phone === null ? [] : [{ id: 'call', label: { key: 'mood.lowCall' }, call: me.phone }],
+    data: { memberId: me.id, day: mood.day },
+    pref: 'moods',
+    once: key,
+  });
+}
+
+/** Of everybody who is in the family. Who may know a mood was decided when it was chosen. */
+export async function moodsOf(ctx: Ctx, me: Member, { from, to }: Period): Promise<Mood[]> {
+  const family = await ctx.access.family(me.familyId);
+  const ids = family.map((member) => member.id);
   return ctx.db
     .select()
     .from(moods)
     .where(
       and(
-        inArray(
-          moods.memberId,
-          family.map((member) => member.id),
-        ),
+        inArray(moods.memberId, ids),
         gte(moods.day, from),
         lte(moods.day, to),
+        arrayContains(moods.visibleTo, [me.id]),
       ),
     )
     .orderBy(asc(moods.day), asc(moods.at));
@@ -113,29 +200,29 @@ async function phoneReminders(ctx: Ctx, owner: DeviceOwner): Promise<PhoneRemind
   const now = ctx.clock.now();
   const today = localDay(now, owner.timezone);
   const reminders: PhoneReminder[] = [];
-  for (const member of owner.members) {
-    const { enabled, at } = await reminderOf(ctx, member.id);
+  for (const { id: memberId } of owner.members) {
+    const { enabled, at } = await reminderOf(ctx, memberId);
     if (!enabled) continue;
-    const [answered] = await ctx.db
-      .select({ day: moods.day })
-      .from(moods)
-      .where(and(eq(moods.memberId, member.id), eq(moods.day, today)));
+    const answered = await ownMood(ctx, memberId, today);
     for (let i = answered ? 1 : 0; i < REMINDER_DAYS; i += 1) {
       const day = addDays(today, i);
       const moment = momentOf(day, at, owner.timezone);
-      const expiresAt = plus(moment, '3h');
+      // After midnight the answer would belong to the next day.
+      const expiresAt = earlier(plus(moment, '3h'), startOfDay(addDays(day, 1), owner.timezone));
       if (expiresAt <= now) continue;
+      const id = keyOf(memberId, day);
       reminders.push({
-        id: `mood:${member.id}:${day}`,
+        id,
         at: moment,
         kind: 'mood',
         title: ctx.t(owner, 'mood.questionTitle'),
         body: ctx.t(owner, 'mood.questionBody'),
         channel: 'mood',
         link: '/mood',
-        tag: `mood:${member.id}`,
+        tag: id,
         sound: 'soft',
         repeatEveryMin: null,
+        repeatUntil: null,
         expiresAt,
         actions: [],
       });
@@ -145,22 +232,36 @@ async function phoneReminders(ctx: Ctx, owner: DeviceOwner): Promise<PhoneRemind
 }
 
 export function register(ctx: Ctx): void {
+  ctx.jobs.handle('mood.low', async ({ familyId, memberId, day }) => {
+    const me = (await ctx.access.family(familyId)).find((member) => member.id === memberId);
+    const mood = await ownMood(ctx, memberId, day);
+    if (me && mood && mood.level <= LOW) await tellCloseContacts(ctx, me, mood);
+  });
+
+  // How somebody felt is nothing for a family they are no longer in.
+  ctx.bus.on('member.left', ({ familyId, memberId }) =>
+    ctx.db.transaction(async (tx) => {
+      await tx.delete(moods).where(eq(moods.memberId, memberId));
+      await tx.delete(moodReminders).where(eq(moodReminders.memberId, memberId));
+      await ctx.feed.remove(familyId, `mood:${memberId}`, { evenFrozen: true });
+      await ctx.jobs.cancel(`mood:${memberId}`);
+    }),
+  );
+
   ctx.deviceConfig.contribute('reminders', (owner) => phoneReminders(ctx, owner));
 
-  ctx.today.contribute('myMood', Mood.nullable(), async (me, day) => {
-    const [mood] = await ctx.db
-      .select()
-      .from(moods)
-      .where(and(eq(moods.memberId, me.id), eq(moods.day, day)));
-    return mood ?? null;
-  });
+  ctx.today.contribute(
+    'myMood',
+    Mood.nullable(),
+    async (me, day) => (await ownMood(ctx, me.id, day)) ?? null,
+  );
 
   ctx.privacy.onExport('moods', (userId) =>
     ctx.db
       .select({ day: moods.day, level: moods.level, note: moods.note })
       .from(moods)
       .innerJoin(members, eq(members.id, moods.memberId))
-      .where(eq(members.userId, userId))
+      .where(and(eq(members.userId, userId), sql`${moods.memberId} = any(${moods.visibleTo})`))
       .orderBy(asc(moods.day)),
   );
 }

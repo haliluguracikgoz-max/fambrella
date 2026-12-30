@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:fambrella/app/app.dart';
 import 'package:fambrella/app/app_controller.dart';
 import 'package:fambrella/app/router.dart';
@@ -59,6 +60,10 @@ class TestApp {
   final server = FakeServer();
   final phone = FakePhone();
   final SettingsStore settings;
+
+  /// Replaces parts of the app, for example what other features bring along:
+  /// `app.replace.add(featureModulesProvider.overrideWithValue([…]))`. Before [open].
+  final replace = <Override>[];
   final SavedSession? _saved;
   final _network = StreamController<bool>.broadcast();
   bool _hasNetwork = true;
@@ -66,6 +71,9 @@ class TestApp {
   late final container = ProviderContainer(overrides: _overrides);
 
   GoRouter get router => container.read(routerProvider);
+
+  /// The texts on screen: `find.text(app.l10n.moodTitle)`.
+  L10n get l10n => FbFormat(look.language).l10n;
 
   /// Where the app is right now.
   String get path => router.state.uri.path;
@@ -117,11 +125,44 @@ class TestApp {
     expect(this.path, Uri.parse(path).path, reason: 'The app went elsewhere');
   }
 
+  /// Waits for a call to the server. The time of a test stands still unless somebody
+  /// pumps, so a bare `await` would wait for ever.
+  Future<T> wait<T>(WidgetTester tester, Future<T> call) async {
+    var isDone = false;
+    unawaited(
+      call.then((_) {}, onError: (_) {}).whenComplete(() => isDone = true),
+    );
+    for (var i = 0; !isDone; i++) {
+      if (i == 300) fail('The call never came back');
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    return call;
+  }
+
   /// Ends everything that still runs. [testApp] and [shotScreen] do it for you.
   Future<void> close(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     container.dispose();
     await _network.close();
+  }
+
+  /// Closes the app also after a failure, otherwise the next test would find the rest of
+  /// this one and fail as well.
+  Future<void> _during(
+    WidgetTester tester,
+    Future<void> Function() body,
+  ) async {
+    try {
+      await body();
+    } on Object {
+      try {
+        await close(tester);
+      } on Object {
+        // The first failure is the one that matters.
+      }
+      rethrow;
+    }
+    await close(tester);
   }
 
   List<Override> get _overrides => [
@@ -172,7 +213,18 @@ class TestApp {
       ref.onDispose(live.dispose);
       return live;
     }),
+    ...replace,
   ];
+}
+
+extension Settle on WidgetTester {
+  /// Lets answers arrive and fades end. `pumpAndSettle` waits forever for whatever keeps
+  /// moving, such as a skeleton.
+  Future<void> settle() async {
+    for (var i = 0; i < 8; i++) {
+      await pump(const Duration(milliseconds: 100));
+    }
+  }
 }
 
 /// Nothing is written to the disk of the computer.
@@ -203,9 +255,34 @@ void testApp(
   );
   await withClock(moving, () async {
     final app = TestApp(me: me, look: look);
-    await body(tester, app);
-    await app.close(tester);
+    await app._during(tester, () => body(tester, app));
   });
+});
+
+/// A test without a screen, for providers. It is Wednesday, 09:41, and nothing happens
+/// until `time.elapse(…)`:
+///
+/// ```dart
+/// testData('works offline', (time, app) {
+///   app.setOnline(false);
+///   final meds = app.container.listen(medsProvider, (_, _) {});
+///   time.elapse(const Duration(seconds: 1));
+///   expect(meds.read().value!.isOffline, isTrue);
+/// });
+/// ```
+void testData(
+  String description,
+  void Function(FakeAsync time, TestApp app) body, {
+  String? me = 'ayse',
+}) => test(description, () {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  FbFormat.prepare();
+  fakeAsync((time) {
+    final app = TestApp(me: me);
+    body(time, app);
+    app.container.dispose();
+    time.flushMicrotasks();
+  }, initialTime: shotTime);
 });
 
 /// Pictures of a page of the app in each of the [looks], see `shotWidget`.
@@ -226,15 +303,16 @@ void shotScreen(
       await withClock(Clock.fixed(shotTime), () async {
         final view = ShotView.prepare(tester, look, statusBar: true);
         final app = TestApp(me: me, look: look);
-        prepare?.call(app);
-        await app.open(tester, path: path, wrap: view.wrap);
-        await view.settle();
-        if (act != null) {
-          await act(tester, app);
+        await app._during(tester, () async {
+          prepare?.call(app);
+          await app.open(tester, path: path, wrap: view.wrap);
           await view.settle();
-        }
-        await view.capture(group, '${name}_${look.name}');
-        await app.close(tester);
+          if (act != null) {
+            await act(tester, app);
+            await view.settle();
+          }
+          await view.capture(group, '${name}_${look.name}');
+        });
       });
     });
   }

@@ -58,7 +58,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 
 ## 8. Arrivals and departures
 - Places (home, school, work, other) have a name, a point and a radius (**150 m**, 100 to 1000). Everyone chooses for themselves whose arrival and departure at which place they want to hear about.
-- Told within 2 minutes in normal conditions. Jitter at the edge does not cause repeats: leaving needs a clear distance or two fixes in a row. Only exactly visible people can be followed, because an arrival gives the exact position away. On the place everybody can read who hears about their own coming and going.
+- Told within 2 minutes in normal conditions. Arriving is being inside and staying, so a walk or a bus past the school tells nobody anything. Jitter at the edge does not cause repeats: leaving needs a clear distance or two fixes in a row. Only exactly visible people can be followed, because an arrival gives the exact position away. On the place everybody can read who hears about their own coming and going.
 
 ## 9. Location history
 - A day as a line on the map plus a list: stays (place, from, to) and moves (distance, duration, way of moving).
@@ -70,7 +70,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 - When nothing has been heard for **45 min** the person shows as unreachable; the close contacts are told if that is switched on for this person (**off**). While inactivity (6) is on for the person they are always told, during its hours: a phone that says nothing cannot notice a fall either. Somebody whose last device was signed out is unreachable from that moment.
 
 ## 11. Approximate or timed sharing
-- Per person: exact, approximate or off. Approximate shows a circle of about 1.5 km that does not move with small changes and is the same for everybody who sees it, so the true point cannot be worked out, not even by comparing.
+- Per person: exact, approximate or off. Approximate shows a circle with a radius of about 1.5 km that does not move with small changes and is the same for everybody who sees it, so the true point cannot be worked out, not even by comparing.
 - Any of the three can be set for a while: 1 hour, 4 hours, until tonight, or a chosen time, and returns by itself to the earlier setting.
 
 ## 12. Trips

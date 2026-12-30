@@ -9,7 +9,7 @@ import 'shots.dart' show shotTime;
 /// | `ayse` | the person who uses this phone | owner | in the office since 08:52 |
 /// | `mehmet` | her husband | admin | on his way, seen a minute ago |
 /// | `zeynep` | daughter, 16 | child | at school since 08:24 |
-/// | `can` | son, 10 | child | at school, battery 12 % |
+/// | `can` | son, 14 | child | at school, battery 12 % |
 /// | `nermin` | her mother | elder | at home since yesterday, charging |
 /// | `kemal` | her father | elder | phone unreachable for almost three hours |
 ///
@@ -40,6 +40,10 @@ Json userJson({String id = 'ayse'}) => {
   'timezone': 'Europe/Istanbul',
   'avatar': {'photoUrl': null},
   'createdAt': '2026-03-01T09:00:00.000Z',
+  'consents': {
+    'terms': {'version': '2026-12-30', 'at': '2026-03-01T09:00:00.000Z'},
+    'health': {'version': '2026-12-30', 'at': '2026-03-01T09:05:00.000Z'},
+  },
 };
 
 Json membershipJson({String me = 'ayse'}) => {
@@ -82,8 +86,6 @@ Json memberJson(String id) {
     'phone': _phone(id),
     'avatar': {'photoUrl': null},
     'simpleMode': false,
-    'sharingLocked': false,
-    'sharingLockedBy': null,
     'closeContactIds': id == 'ayse' ? ['mehmet'] : ['ayse'],
     'joinedAt': '2026-03-01T09:00:00.000Z',
     'presence': _presence(id),
@@ -181,8 +183,6 @@ Json sharesJson() => listToJson([
         'mine': {'mode': 'precise', 'temp': null},
         'theirs': {'mode': 'precise'},
         'visible': true,
-        'locked': false,
-        'lockedBy': null,
       },
 ]);
 

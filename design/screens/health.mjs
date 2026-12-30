@@ -1,4 +1,4 @@
-// Slice f-health: medicines, the week of doses, the health card.
+// Slice f-health: medicines, the week of doses, the health card, the consent before all of it.
 import { css as daily } from './daily.mjs';
 
 export const css = `${daily}
@@ -10,7 +10,6 @@ export const css = `${daily}
 .med { display: block; padding: 12px 20px; }
 .med > .top { display: flex; align-items: center; gap: 12px; }
 .med > .top > .body { flex: 1; min-width: 0; }
-.med > .top > .ph { margin-inline: -6px -4px; color: var(--ink-soft); }
 .times { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .times > span { display: inline-flex; align-items: center; gap: 4px; }
 
@@ -28,9 +27,35 @@ export const css = `${daily}
 .week .days > .caption { font-size: min(15px, calc(13px*var(--s))); }
 
 /* The health card: what a stranger may read, large. */
-.fact { padding: 12px 20px; }
+.fact { padding: 10px 20px; }
 .fact > * { display: block; }
 `;
+
+/** The words of PLAY.md 5.5, sentence by sentence. Not one may be left out or changed. */
+export const CONSENT = [
+  ['İlaçlarını, kan grubunu, alerjilerini, hastalıklarını, notlarını ve ruh halini yalnızca sen istersen saklarız: sana hatırlatmak, kartını kilit ekranında göstermek ve kaçan bir dozu yakınlarına bildirmek için.',
+    'We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts about a missed dose.'],
+  ['Kabul ediyor musun?', 'Do you agree?'],
+  ['Vazgeçersen hepsini sileriz.', 'If you change your mind, we delete all of it.'],
+  ['Fambrella tıbbi bir cihaz değildir; sağlığınla ilgili kararlar için doktoruna danış.', 'Fambrella is not a medical device; ask your doctor about decisions on your health.'],
+];
+/** Stands under every list of medicines and on the page of the card. */
+const noDoctor = (k, above = 24) => `<p class="caption soft" style="padding:${above}px 20px 32px">${k.t(...CONSENT[3])}</p>`;
+
+/** Asked once, before the first medicine, card or mood. `from`: somebody else has written something down for me. */
+const consent = (k, { from } = {}) => {
+  const { t } = k, big = k.scale > 1.15;
+  return `${k.statusbar('14:05')}<div class="page">
+    <div class="scroll" style="display:flex;flex-direction:column">
+      <div style="flex:1;min-height:${big ? 148 : 180}px;display:grid;place-items:center">${from ? k.avatar(from, { size: big ? 88 : 112 }) : k.picture('meds', big ? 120 : 184)}</div>
+      <h1 class="title" style="padding:0 20px;text-wrap:balance">${from ? t('Ayşe senin için ilaç ekledi', 'Ayşe added a medicine for you') : t('Sağlık bilgilerin, yalnızca sen istersen', 'Your health, only if you want us to')}</h1>
+      ${from ? `<p class="body soft" style="padding:4px 20px 0">${t('Sen kabul etmeden kimseye göstermeyiz.', 'We show it to nobody until you agree.')}</p>` : ''}
+      <p class="body" style="padding:16px 20px 0">${t(...CONSENT[0])}</p>
+      <p class="body" style="padding:12px 20px 0;text-wrap:balance"><span class="label">${t(...CONSENT[1])}</span> ${t(...CONSENT[2])}</p>
+      <p class="caption soft" style="padding:12px 20px 0">${t(...CONSENT[3])}</p>
+    </div>
+    ${k.answers(t('Şimdi değil', 'Not now'), t('Kabul ediyorum', 'I agree'))}</div>${k.gesture()}`;
+};
 
 /** An entry with a time, like FbTimeRow: 20 for the time, 76 for the words. */
 export const timeRow = (k, { when, what, sub, trail = '', lit, body = '' }) => `<li class="entry"><span class="${lit ? 'label' : 'body soft'} num when">${lit ? `<span class="lit">${when}</span>` : when}</span>
@@ -43,7 +68,7 @@ export const empty = (k, file, title, body) => `<div style="height:100%;display:
 /** One medicine with its day: a list of [time, taken | missed | skipped | now | (still ahead)]. What went wrong is said in words. */
 const medicine = (k, { name, day, lasts, low }) => {
   const after = { taken: k.icon('check', { size: 16 }), missed: ` ${k.t('alınmadı', 'missed')}`, skipped: ` ${k.t('atlandı', 'skipped')}` };
-  return `<div class="med" data-tap><div class="top"><span class="body">${name}</span><span class="caption num" style="color:var(--${low ? 'warn' : 'ink-soft'})">${lasts}</span>${k.icon('caretRight', { size: 16 })}</div>
+  return `<div class="med" data-tap><div class="top"><span class="body">${name}</span><span class="caption num" style="color:var(--${low ? 'warn' : 'ink-soft'})">${lasts}</span></div>
   <div class="times body num">${day.map(([time, state]) => `<span style="color:var(--${{ missed: 'warn', now: 'ink' }[state] ?? 'ink-soft'})">${time}${after[state] ?? ''}</span>`).join('')}</div></div>`;
 };
 
@@ -59,7 +84,7 @@ const meds = (k) => {
       ${medicine(k, { name: t('Magnezyum', 'Magnesium'), day: [['22:00']], lasts: t('12 gün yeter', 'Lasts 12 days') })}${k.hair(20)}
       ${k.row({ title: t('Son 7 günde hepsi alındı', 'All taken in the last 7 days'), go: true })}
     </div>
-    <div style="padding-top:22px">${k.row({ lead: k.avatar('nermin', { size: 44 }), title: k.name('nermin'), sub: t('13:00 alındı, sıradaki 21:00', '13:00 taken, next at 21:00'), go: true })}</div>`,
+    <div style="padding-top:22px">${k.row({ lead: k.avatar('nermin', { size: 44 }), title: k.name('nermin'), sub: t('13:00 alındı, sıradaki 21:00', '13:00 taken, next at 21:00') })}</div>${noDoctor(k)}`,
   });
 };
 
@@ -80,7 +105,7 @@ const medsMissed = (k) => {
     body: `<div style="display:flex;gap:12px;padding:0 20px 20px">${k.button(t('Ara', 'Call'), { glyph: 'phone', style: 'flex:1' })}${k.button(t('Aldı', 'Taken'), { kind: 'outline', style: 'flex:1' })}</div>
       ${medicine(k, { name: t('Tansiyon ilacı', 'Blood pressure tablet'), day: [['09:00', 'taken'], ['21:00', 'missed']], lasts: t('4 gün yeter', 'Lasts 4 days'), low: true })}${k.hair(20)}
       ${medicine(k, { name: t('Kalsiyum', 'Calcium'), day: [['13:00', 'taken']], lasts: t('18 gün yeter', 'Lasts 18 days') })}${k.hair(20)}
-      ${k.row({ title: t('Son 7 günde 2 doz alınmadı', '2 doses missed in the last 7 days'), go: true })}`,
+      ${k.row({ title: t('Son 7 günde 2 doz alınmadı', '2 doses missed in the last 7 days'), go: true })}${noDoctor(k)}`,
   });
 };
 
@@ -126,12 +151,12 @@ const week = (k) => {
 /** Above my choice, below on the white sheet exactly what a stranger reads. */
 const card = (k) => {
   const { t } = k;
-  const fact = (value, label) => `<div class="fact" data-tap><span class="heading">${value}</span><span class="caption soft">${label}</span></div>`;
+  const fact = (value, label) => `<div class="fact" data-tap><span class="caption soft">${label}</span><span class="heading">${value}</span></div>`;
   return k.page({
     title: t('Sağlık kartın', 'Your health card'), actions: k.iconButton('shareNetwork'),
     body: `<div style="margin-top:-8px">${k.row({ title: t('Kilit ekranında okunsun', 'Readable on the lock screen'), sub: t('Yardıma gelen biri şifre olmadan görür', 'Whoever helps you sees it without a code'), trail: k.toggle(true) })}</div>
-    <section class="sheet" style="min-height:100%;margin-top:20px;padding-top:20px;box-shadow:0 0 0 1px var(--line)">
-      <div style="display:flex;gap:12px;align-items:center;padding:0 20px 16px">${k.avatar('ayse', { size: 44 })}<span style="flex:1"><span class="heading" style="display:block">${k.name('ayse')}</span><span class="caption soft num" style="display:block">${t('41 yaşında', '41 years old')}</span></span><span class="title">A Rh+</span></div>
+    <section class="sheet" style="min-height:100%;margin-top:12px;padding-top:16px;box-shadow:0 0 0 1px var(--line)">
+      <div style="display:flex;gap:12px;align-items:center;padding:0 20px 12px">${k.avatar('ayse', { size: 44 })}<span style="flex:1"><span class="heading" style="display:block">${k.name('ayse')}</span><span class="caption soft num" style="display:block">${t('41 yaşında', '41 years old')}</span></span><span class="title">A Rh+</span></div>
       ${k.hair(20)}${[
         fact(t('Arı sokması', 'Bee stings'), t('Alerji', 'Allergy')),
         fact(t('Astım', 'Asthma'), t('Hastalık', 'Condition')),
@@ -141,13 +166,15 @@ const card = (k) => {
       ${[
         k.row({ lead: k.avatar('mehmet', { size: 44 }), title: k.name('mehmet'), sub: t('Eşi', 'Husband') }),
         k.row({ lead: k.avatar('Selin', { size: 44 }), title: 'Selin', sub: t('Kardeşi', 'Sister') }),
-        k.row({ lead: `<span style="width:44px;display:grid;place-items:center;color:var(--ink-soft)">${k.icon('plus')}</span>`, title: t('Kişi ekle', 'Add a person'), colour: 'var(--ink-soft)' }),
-      ].join(k.hair(76))}
+        k.row({ lead: `<span style="width:44px;display:grid;place-items:center;color:var(--ink-soft)">${k.icon('plus')}</span>`, title: t('Kişi ekle', 'Add a person'), colour: 'var(--ink-soft)', style: 'padding-block:6px' }),
+      ].join(k.hair(76))}${noDoctor(k, 8)}
     </section>`,
   });
 };
 
 export default {
+  consent: { looks: ['tr', 'big', 'dark'], render: (k) => consent(k) },
+  'consent-asked': { looks: ['tr', 'big'], render: (k) => consent(k, { from: 'ayse' }) },
   meds: { render: meds },
   'meds-empty': { render: medsEmpty },
   'meds-missed': { render: medsMissed },

@@ -28,6 +28,42 @@ declare module '../../core/bus.ts' {
 
 declare module '../../core/ws.ts' {
   interface ScreenEvents {
-    'med.changed': { medId: string };
+    'med.changed': { id: string; memberId: string };
+  }
+}
+
+declare module '../../core/feed.ts' {
+  interface FeedTypes {
+    'dose.missed': { doseId: string; medId: string; name: string; dueAt: string };
+    'dose.late': { doseId: string; medId: string; name: string; dueAt: string };
+    'med.low': { medId: string; name: string; daysLeft: number };
+  }
+}
+
+declare module '../../core/notify.ts' {
+  interface NotificationTypes {
+    'dose.missed': { memberId: string; doseIds: string[] };
+    /** Taken after all: later, or on time by a phone that was offline. */
+    'dose.taken': { memberId: string; doseIds: string[] };
+    'med.low': { memberId: string; medIds: string[] };
+    /** Somebody else changed a medicine of this person. */
+    'med.changed': { memberId: string; medId: string };
+  }
+}
+
+declare module '../../core/actions.ts' {
+  interface ActionPayloads {
+    /** All doses of one time are answered together. */
+    'meds.answer': { doseIds: string[]; state: 'taken' | 'skipped' };
+  }
+}
+
+declare module '../../core/jobs.ts' {
+  interface JobPayload {
+    /** What time does to somebody's medicines: missed, a new day, another time zone, an empty box. One per person. */
+    'meds.clock': { memberId: string };
+    /** Tells the close contacts that it was taken after all, once for all medicines of that time. */
+    'meds.taken': { memberId: string; dueAt: number };
+    'meds.stock': { memberId: string };
   }
 }

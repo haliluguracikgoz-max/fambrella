@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_icon_button.dart';
@@ -97,6 +99,10 @@ class _FbPageState extends State<FbPage> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final background = widget.background ?? c.ground;
+    // With a button at the bottom the page ends there.
+    final below = widget.bottom == null
+        ? MediaQuery.paddingOf(context).bottom + 24
+        : 0.0;
 
     final slivers = [
       if (!widget.root && widget.title != null)
@@ -111,26 +117,24 @@ class _FbPageState extends State<FbPage> {
         SliverLayoutBuilder(
           builder: (context, constraints) => SliverToBoxAdapter(
             child: ConstrainedBox(
+              // Exactly the rest of the screen: what is centred sits in the middle of
+              // it, and a page with little on it does not scroll.
               constraints: BoxConstraints(
-                minHeight:
-                    (constraints.viewportMainAxisExtent -
-                            constraints.precedingScrollExtent)
-                        .clamp(0, double.infinity),
+                minWidth: double.infinity,
+                minHeight: math.max(
+                  0,
+                  constraints.viewportMainAxisExtent -
+                      constraints.precedingScrollExtent -
+                      below,
+                ),
               ),
-              child: Align(
-                alignment: Alignment.topCenter,
-                heightFactor: 1,
-                child: _Bottomless(child: widget.body!),
-              ),
+              child: widget.body,
             ),
           ),
         )
       else
         ...widget.slivers!,
-      if (widget.bottom == null)
-        SliverToBoxAdapter(
-          child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 24),
-        ),
+      if (below > 0) SliverToBoxAdapter(child: SizedBox(height: below)),
     ];
 
     Widget scroll = NotificationListener<ScrollMetricsNotification>(
@@ -271,17 +275,6 @@ class _FbPageState extends State<FbPage> {
       ),
     );
   }
-}
-
-/// The body gets the bottom margin once, from the page.
-class _Bottomless extends StatelessWidget {
-  const _Bottomless({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      SizedBox(width: double.infinity, child: child);
 }
 
 class _Title extends StatelessWidget {

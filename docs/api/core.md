@@ -52,14 +52,14 @@ Avatar      = { photoUrl: string|null }
 | `PATCH /families/:fid/members/:mid` `{displayName?, relation?, colorIndex?, phone?, simpleMode?, role?}` | self; admin for others, but `phone` only for a child, an elder or somebody without an account; `role` admin only, with two exceptions: `child` and `elder` are chosen by nobody but the person, and only by an *adult* (409), and an *elder* can go back to *adult* alone; a *child* only through an admin | `Member` |
 | `DELETE /families/:fid/members/:mid` | admin | |
 | `GET /families/:fid/members/:mid/protection` | self, admin | `{ reportedAt, guards: { <guard>: 'ok'\|'missing'\|'unavailable' }, link: { connected, lastSeenAt } }` of the main device |
-| `POST /families/:fid/owner` `{memberId}` | owner | hands over ownership |
+| `POST /families/:fid/owner` `{memberId}` | owner | hands over ownership, only to an active *admin*, *adult* or *elder*; anybody else answers 409 |
 | `PUT /families/:fid/members/:mid/close-contacts` `{memberIds}` | self; admin for a child or an elder | ordered |
 | `GET/PUT …/members/:mid/emergency-contacts` `[{id, name, phone, relation}]` | self; admin and caregiver for a child or an elder | also used for SMS |
-| `POST /families/:fid/reports` `{id, kind: 'message'\|'photo'\|'member', targetId, reason: 'harassment'\|'sexual'\|'child'\|'danger'\|'other', note?}` | member | 204. Goes to us with the message as it was, never to an admin; nobody in the family learns of it. `child` (harm to a child) and `danger` stand first in the subject of the mail to us |
+| `POST /families/:fid/reports` `{id, kind: 'message'\|'photo'\|'member', targetId, reason: 'harassment'\|'sexual'\|'child'\|'danger'\|'other', note?}` | member | 204. For `photo` and `member`, `targetId` is the id of the member. Goes to us with the message, the recording or the photo as it was, never to an admin; nobody in the family learns of it. The mail to us holds only id, kind and reason; we read the rest with `server/scripts/reports.ts`. `child` (harm to a child) and `danger` stand first in the subject of the mail to us |
 
 The owner cannot be removed or get another role, and nobody becomes owner by `PATCH`: 409. Phone numbers are sent and stored in international form (`+90…`), the phone helps to write them; anything else answers 400. What an admin changes for somebody else is told to that person with the admin's name.
 
-An account we suspend after a report can no longer write, ask, ring or invite. It stays signed in, and its SOS, position, reminders and every alert meant for it go on, because a report must never take away somebody's protection. After sending, the reporter's app shows nothing of the report, and no export of the person reported mentions it.
+An account we suspend after a report can no longer write, ask, ring or invite. It stays signed in, and its SOS, position, reminders and every alert meant for it go on, because a report must never take away somebody's protection. After sending, the reporter's app shows nothing of the report, and no export of the person reported mentions it: every export carries the same sentence about where to ask, whether there is a report or not. Reports are deleted 90 days after we closed them, or a year after they came.
 
 ```ts
 FamilyState = { family: { id, name, plan: 'free'|'plus', planUntil }, me: memberId, members: Member[] }
@@ -98,11 +98,11 @@ Towards the new member everybody starts with the most careful mode they have tow
 WsEvent = { id, type, familyId, at, data }
 ```
 
-Types: `family.changed`, `member.changed`, `presence.changed {memberId, presence}`, `location.updated` (one item of `GET /locations`: `{memberId, point, approximate, radiusM}`), `share.changed`, `place.changed`, `place.event`, `trip.changed`, `timer.changed`, `checkin.changed`, `sos.changed`, `siren.changed`, `chat.message {message}`, `chat.status {conversationId, memberId, deliveredUpTo, readUpTo}`, `chat.typing {conversationId, memberId}`, `med.changed`, `calendar.changed`, `list.changed {listId}`, `mood.changed`, `feed.added {entry}`, `notification.added`, `plan.changed`. Unless data is shown it is `{ id, memberId }`: what changed and, if it belongs to a person, whose; the client fetches it. Every message goes only to those who may see the thing itself.
+Types: `family.changed`, `member.changed`, `presence.changed {memberId, presence}`, `location.updated` (one item of `GET /locations`: `{memberId, point, approximate, radiusM}`), `share.changed`, `place.changed`, `place.event`, `trip.changed`, `timer.changed`, `checkin.changed`, `sos.changed`, `siren.changed`, `chat.message {message}`, `chat.status {conversationId, memberId, deliveredUpTo, readUpTo}`, `chat.typing {conversationId, memberId}`, `med.changed`, `calendar.changed`, `list.changed {listId}`, `mood.changed`, `feed.added {entry}`, `feed.changed` (an entry was taken back), `notification.added`, `plan.changed`. Unless data is shown it is `{ id, memberId }`: what changed and, if it belongs to a person, whose; the client fetches it. Every message goes only to those who may see the thing itself.
 
 ## Feed, notifications, plan
 
-- `GET /families/:fid/feed?memberId=` → `FeedEntry = { id, at, type, actorId, subjectId, data }`, already filtered for the caller. The types are listed below.
+- `GET /families/:fid/feed?memberId=` → `FeedEntry = { id, at, type, actorId, subjectId, data }`, already filtered for the caller, newest first by the time it happened, also when a phone could report it only later. The types are listed below. The answer also has `people: [{ id, name, colorIndex }]`: who is mentioned in these entries but has left the family.
 - `GET /notifications`, `POST /notifications/read {upTo}`; `GET/PUT /families/:fid/notification-prefs` `{ arrivals, battery, moods, chat, calendar, lists, meds, family: boolean }`. `arrivals` also covers trips, `battery` also phone-off and unreachable, `family` also joining, leaving and an "İyiyim" nobody asked for. SOS, sirens, questions and their answers, safety timers and a new sign-in have no choice. Reminders of one's own (`reminders`) are not affected.
 - `GET /families/:fid/plan` → `{ plan, until, limits: { historyDays }, canManage }`; `POST /billing/google/verify` `{familyId, productId, purchaseToken}`.
 

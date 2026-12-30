@@ -1,12 +1,11 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
-  check,
   date,
   doublePrecision,
   index,
+  jsonb,
   pgTable,
-  smallint,
   text,
   uniqueIndex,
   uuid,
@@ -14,8 +13,18 @@ import {
 import { at, choice, id, oneOf } from '../columns.ts';
 import { families, members } from './families.ts';
 
-export const MED_DAY_KINDS = ['daily', 'weekdays', 'every'] as const;
-export const DOSE_STATES = ['upcoming', 'due', 'taken', 'late', 'skipped', 'missed'] as const;
+/** 1 is Monday, 7 is Sunday. `every`: each n-th day, `from` is the first. */
+export type MedDays =
+  { kind: 'daily' } | { kind: 'weekdays'; list: number[] } | { kind: 'every'; n: number; from: string };
+
+export interface MedStock {
+  left: number;
+  perDose: number;
+  /** Say so when the box lasts this many days or less. */
+  warnDays: number;
+  /** How many were in the last box, the best guess for the next one. */
+  box: number;
+}
 
 /** Days are `YYYY-MM-DD` and times `HH:mm`, both in the person's own time zone. */
 export const meds = pgTable(
@@ -31,23 +40,19 @@ export const meds = pgTable(
     name: text('name').notNull(),
     dose: text('dose').notNull(),
     times: text('times').array().notNull(),
-    dayKind: choice('day_kind', MED_DAY_KINDS).notNull(),
-    /** For `weekdays`: 1 is Monday, 7 is Sunday. */
-    weekdays: smallint('weekdays').array(),
-    /** For `every`: every N days, counted from `everyFrom`. */
-    everyDays: smallint('every_days'),
-    everyFrom: date('every_from', { mode: 'string' }),
+    days: jsonb('days').$type<MedDays>().notNull(),
     startDate: date('start_date', { mode: 'string' }).notNull(),
     endDate: date('end_date', { mode: 'string' }),
     note: text('note'),
-    /** All three are set or none. */
-    stockLeft: doublePrecision('stock_left'),
-    stockPerDose: doublePrecision('stock_per_dose'),
-    stockWarnDays: smallint('stock_warn_days'),
+    stock: jsonb('stock').$type<MedStock>(),
     /** Reminders already sent for this box; cleared by a refill. */
     stockWarnedAt: at('stock_warned_at'),
     stockLastDayWarnedAt: at('stock_last_day_warned_at'),
+    /** The last refill as the client named it, so that a repeated request counts once. */
+    stockRefillId: uuid('stock_refill_id'),
     active: boolean('active').notNull().default(true),
+    /** The last day whose doses are written. Null while it is stopped or waits for the person's consent. */
+    plannedUntil: date('planned_until', { mode: 'string' }),
     createdBy: uuid('created_by').references(() => members.id, { onDelete: 'set null' }),
     createdAt: at('created_at').notNull(),
     updatedAt: at('updated_at').notNull(),
@@ -59,20 +64,18 @@ export const meds = pgTable(
       .on(t.memberId)
       .where(sql`${t.deletedAt} is null`),
     index('meds_family_idx').on(t.familyId),
-    oneOf('meds_day_kind_check', t.dayKind, MED_DAY_KINDS),
-    check(
-      'meds_days_check',
-      sql`(${t.dayKind} = 'weekdays') = (${t.weekdays} is not null) and (${t.dayKind} = 'every') = (${t.everyDays} is not null and ${t.everyFrom} is not null)`,
-    ),
-    check(
-      'meds_stock_check',
-      sql`num_nulls(${t.stockLeft}, ${t.stockPerDose}, ${t.stockWarnDays}) in (0, 3)`,
-    ),
   ],
 );
 export type MedRow = typeof meds.$inferSelect;
 
-/** Doses are written ahead for a few days. `day` and `time` are the plan, `dueAt` the exact moment. */
+/** `open`: not answered yet. Whether it is due or still to come is a question of the time. */
+export const DOSE_STATES = ['open', 'taken', 'late', 'skipped', 'missed'] as const;
+export type DoseState = (typeof DOSE_STATES)[number];
+
+/**
+ * Doses are written ahead for a few days, so that each has an id which a button on an offline phone can name. `day` and
+ * `time` are the plan, `dueAt` is the moment, which moves with the person's time zone.
+ */
 export const doses = pgTable(
   'doses',
   {
@@ -90,7 +93,9 @@ export const doses = pgTable(
     /** When it was taken or skipped, and by whom. */
     at: at('at'),
     byId: uuid('by_id').references(() => members.id, { onDelete: 'set null' }),
-    /** The close contacts were told that it was missed. */
+    /** What it took out of the box, to put back when the answer was wrong. */
+    stockUsed: doublePrecision('stock_used').notNull().default(0),
+    /** The close contacts believe that it was missed. */
     missedToldAt: at('missed_told_at'),
   },
   (t) => [

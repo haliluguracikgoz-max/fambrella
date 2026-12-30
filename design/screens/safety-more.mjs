@@ -35,7 +35,7 @@ export const css = `${emergency}
 /* ---------------------------------------------------------------- Koruma durumu */
 
 const wrong = (k, title, sub, now) => `<div class="wrong${now ? ' now' : ''}" data-tap>${k.icon('warningCircle')}<span class="texts"><span class="${now ? 'heading' : 'body'}">${title}</span>${sub ? `<span class="body soft num">${sub}</span>` : ''}</span>${now ? '' : k.icon('caretRight', { size: 16, cls: 'go' })}</div>`;
-const fine = (k, words, trail = '') => `<div class="fine">${k.icon('check', { size: 20 })}<span class="body grow">${words}</span>${trail}</div>`;
+const fine = (k, words, trail = '', faces = '') => `<div class="fine">${k.icon('check', { size: 20 })}<span class="fits"><span class="body grow">${words}</span>${faces}</span>${trail}</div>`;
 
 const stop = (k) => `<div class="fine" style="margin-top:20px" data-tap>${k.icon('pauseCircle')}<span class="body grow">${k.t('Korumayı durdur', 'Stop the protection')}</span></div>`;
 
@@ -48,8 +48,8 @@ const protection = (k) => {
     body: `${wrong(k, t('Bağlantı sık sık kopuyor', 'The connection keeps dropping'), t('Pil kısıtlaması yüzünden, dün 3 kez', 'Because of the battery limit, 3 times yesterday'), true)}${k.hair(60)}
       ${wrong(k, t('Siren çalmayabilir', 'The siren may stay silent'), t('“Rahatsız Etmeyin” açıkken', 'While “Do Not Disturb” is on'))}
       <div style="padding-top:24px">
-        ${fine(k, t('Şu an ailene bağlı', 'Connected to your family now'), k.stack(['ayse', 'mehmet', 'zeynep', 'can', 'kemal']))}
-        ${fine(k, t('Diğer 7 ayar tamam', 'The other 7 are fine'), k.icon('caretDown', { size: 16, cls: 'fold' }))}
+        ${fine(k, t('Şu an ailene bağlı', 'Connected to your family now'), '', k.stack(['ayse', 'mehmet', 'zeynep', 'can', 'kemal']))}
+        ${fine(k, t('Diğer 6 ayar tamam', 'The other 6 are fine'), k.icon('caretDown', { size: 16, cls: 'fold' }))}
         ${stop(k)}
       </div>`,
     bottom: k.button(t('Pil kısıtlamasını kaldır', 'Remove the battery limit')),
@@ -69,6 +69,31 @@ const protectionOk = (own, arc, top) => (k) => {
         ${stop(k)}
       </div>`,
     bottom: k.button(t('Sireni dene', 'Try the siren'), { kind: 'outline' }),
+  });
+};
+
+/** Before it stops: what no longer works, who is told, and what works all the same. Then the phone asks for its lock. */
+const stopping = (k) => {
+  const { t } = k;
+  return k.over(protectionOk(112, { radius: 124, size: 44, step: 30 }, 44)(k), {
+    title: t('Koruma dursun mu?', 'Stop the protection?'),
+    body: `<div style="padding-top:16px">${k.points([
+      ['mapPin', t('Ailen nerede olduğunu görmez', 'Your family does not see where you are')],
+      ['siren', t('Siren ve “Nasılsın?” sana ulaşmaz', 'Sirens and “How are you?” do not reach you')],
+      ['usersThree', t('Yakınların bunu öğrenir, çünkü hareketsiz kalırsan da fark edilmez', 'Your close contacts are told, because nobody would notice if you stopped moving')],
+      ['umbrella', t('SOS yine çalışır', 'SOS still works')],
+    ])}</div>`,
+    actions: `${k.button(t('Durdur', 'Stop'))}${k.button(t('Vazgeç', 'Cancel'), { kind: 'quiet' })}`,
+  });
+};
+
+/** The same page while it is stopped: the family is still there, but pale. */
+const stopped = (k) => {
+  const { t } = k;
+  return k.page({
+    time: '11:26', title: t('Koruma kapalı', 'Protection is off'), sub: t('Ailen sana ulaşamaz, SOS yine çalışır', 'Your family cannot reach you, SOS still works'),
+    body: `<div style="display:grid;place-items:center;padding-top:44px">${shelter(k, ['mehmet', 'ayse', 'kemal', 'zeynep', 'can'].map((who) => ({ who, state: 'waiting' })), `<span style="display:grid;place-items:center;width:216px;height:216px">${k.avatar('nermin', { size: 112, state: 'paused' })}</span>`, { radius: 124, size: 44, step: 30 })}</div>`,
+    bottom: k.button(t('Korumayı aç', 'Switch the protection on'), { kind: 'tall' }),
   });
 };
 
@@ -93,9 +118,9 @@ const timerStart = (k) => {
     time: '22:00',
     title: t('<b>30 dakika</b> <span class="soft">içinde “İyiyim” demezsen</span> <b>Mehmet ve Nermin</b> <span class="soft">haber alır</span>', '<b>Mehmet and Nermin</b> <span class="soft">are told unless you say “I’m OK” within</span> <b>30 minutes</b>'),
     body: `<div style="padding:12px 20px 0">${k.segments([t('15 dk', '15 min'), t('30 dk', '30 min'), t('60 dk', '60 min'), t('Başka', 'Other')], 1)}</div>
-      <div style="display:flex;justify-content:space-between;padding:28px 20px 0">${people.map((p) => k.avatar(p, { size: 52, state: told.includes(p) ? 'seen' : 'waiting' })).join('')}</div>
+      <div style="padding-top:28px">${k.people(people.map((who) => ({ who, state: told.includes(who) ? 'seen' : 'waiting' })), { size: 52 })}</div>
       <div style="padding:28px 20px 0"><div class="field"><span class="body grow">${t('Eve yürüyorum', 'Walking home')}</span></div>
-        <p class="caption soft" style="padding:10px 0 0">${t('Haber alırlarsa bunu, yerini ve geldiğin yolu görürler. Onlara ulaşılamazsa bütün aile haber alır.', 'If they are told they see this, where you are and the way you came. If they cannot be reached, the whole family is told.')}</p></div>`,
+        <p class="caption soft" style="padding:10px 0 0">${t('Haber alırlarsa bunu, yerini ve geldiğin yolu görürler. Onlara ulaşılamazsa ailen haber alır, ama yerini görmez.', 'If they are told they see this, where you are and the way you came. If they cannot be reached your family is told, but does not see where you are.')}</p></div>`,
     bottom: k.button(t('Başlat', 'Start')),
   });
 };
@@ -136,6 +161,22 @@ const asked = (k) => {
   });
 };
 
+/** Once somebody else knows, taking the question back is not enough: whoever has talked to her says so. */
+const askedTold = (k) => {
+  const { t } = k;
+  return k.page({
+    time: '14:27',
+    title: t('Nermin henüz yanıt vermedi', 'Nermin has not answered yet'),
+    body: `<ol>
+      ${step(k, { when: '14:15', state: 'past', what: t('Sordun, telefonuna ulaştı', 'You asked, the phone received it') })}
+      ${step(k, { when: '14:20', state: 'past', what: t('Daha yüksek sesle soruldu', 'Asked again, louder') })}
+      ${step(k, { when: '14:25', state: 'lit', what: t('Kemal haber aldı', 'Kemal was told'), trail: k.avatar('kemal', { size: 28 }) })}
+      ${step(k, { when: '14:35', what: t('Bütün aile haber alacak', 'The whole family will be told'), trail: k.stack(['mehmet', 'zeynep', 'can']) })}
+    </ol>`,
+    bottom: `<div style="display:flex;flex-direction:column;gap:12px">${k.button(t('Ara', 'Call'), { glyph: 'phone' })}${k.button(t('Konuştum, iyi', 'We talked, all is well'), { kind: 'outline' })}</div>`,
+  });
+};
+
 const askedOk = (k) => {
   const { t } = k;
   return k.page({
@@ -152,9 +193,12 @@ const askedOk = (k) => {
 export default {
   protection: { render: protection },
   'protection-ok': { render: protectionOk(112, { radius: 124, size: 44, step: 30 }, 44) },
+  stop: { render: stopping },
+  stopped: { render: stopped },
   timer: { render: timer },
   'timer-start': { render: timerStart },
   person: { render: person },
   asked: { render: asked },
+  'asked-told': { render: askedTold },
   'asked-ok': { render: askedOk },
 };
