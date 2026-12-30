@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:fambrella/core/config.dart';
 import 'package:fambrella/core/map/drawn_map.dart';
 import 'package:fambrella/core/map/map_copyright.dart';
+import 'package:fambrella/core/map/map_proof.dart';
 import 'package:fambrella/core/map/real_map.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -26,11 +27,16 @@ class _Stage {
     this.padding = EdgeInsets.zero,
     this.gestures = true,
     this.isOnline = true,
+    this.draws = true,
   });
 
   final bool isReal;
   final bool gestures;
   final bool isOnline;
+
+  /// Whether the native map shows its markers. Null when nobody can tell.
+  final bool? draws;
+  final proof = MapProof();
   final MapCamera camera;
   List<MapItem> items;
   EdgeInsets padding;
@@ -69,6 +75,10 @@ class _Stage {
           networkProvider.overrideWith((_) => Stream.value(isOnline)),
           drawMarkerProvider.overrideWithValue(
             (_, _) => Future.value(Uint8List(0)),
+          ),
+          mapProofProvider.overrideWithValue(proof),
+          readMapProvider.overrideWithValue(
+            (size, points) => map.read(size, points, draws: draws),
           ),
           openOutsideProvider.overrideWithValue((uri) async {
             opened.add(uri);
@@ -226,6 +236,78 @@ void main() {
       stage.controller.move(const MapAt(GeoPoint(38.42, 27.14)));
       await stage.begin(tester);
       expect(stage.map.camera.target.latitude, closeTo(38.42, 1e-6));
+    });
+  });
+
+  group('nobody vanishes', () {
+    final items = [
+      _person('mehmet', _here),
+      MapLine(id: 'rest', points: [_here, _here.offset(500, 90)], dashed: true),
+    ];
+    final faces = find.byWidgetPredicate(
+      (widget) =>
+          widget is CustomPaint && '${widget.painter}'.contains('_Symbols'),
+    );
+
+    testWidgets('a map that shows the square draws the faces', (tester) async {
+      final stage = _Stage(items: items);
+      await stage.begin(tester);
+      expect(stage.map.proofs, 1);
+      expect(stage.proof.draws, isTrue);
+      expect(stage.map.places, hasLength(1), reason: 'the square is gone');
+      _expectNear(stage.map.places.single, _here);
+      expect(faces, findsNothing);
+
+      // It lies in the phone, so the next map does not ask again.
+      stage.map.loadStyle();
+      await tester.pumpAndSettle();
+      expect(stage.map.proofs, 1);
+      expect(stage.map.places, hasLength(1));
+    });
+
+    testWidgets('above a map that leaves them out they are drawn by Flutter', (
+      tester,
+    ) async {
+      final stage = _Stage(items: items, draws: false);
+      await stage.begin(tester);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(stage.proof.draws, isFalse);
+      expect(faces, findsOneWidget);
+      expect(stage.map.places, isEmpty);
+      expect(stage.map.features('fb-ways'), isEmpty);
+
+      // And they go along with the streets.
+      final middle = _screen.center(Offset.zero);
+      PaintPattern beginsAt(double x) => paints
+        ..something(
+          (method, arguments) =>
+              method == #drawCircle &&
+              ((arguments.first as Offset).dx - x).abs() < 0.01,
+        );
+      expect(faces, beginsAt(middle.dx));
+      stage.map.go(
+        ml.CameraPosition(
+          target: ml.LatLng(_here.lat, _here.offset(300, 90).lng),
+          zoom: stage.map.camera.zoom,
+        ),
+      );
+      await tester.pump();
+      final there = stage.map.view(_screen).offsetOf(_here);
+      expect(there.dx, lessThan(middle.dx - 20));
+      expect(faces, beginsAt(there.dx));
+    });
+
+    testWidgets('without an answer Flutter draws them, until the next map', (
+      tester,
+    ) async {
+      final stage = _Stage(items: items, draws: null);
+      await stage.begin(tester);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(stage.proof.draws, isNull);
+      expect(faces, findsOneWidget);
+      expect(stage.map.places, isEmpty);
     });
   });
 

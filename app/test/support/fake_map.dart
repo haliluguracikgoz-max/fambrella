@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/map/fb_map.dart';
+import 'package:fambrella/core/map/map_proof.dart';
 import 'package:fambrella/core/map/map_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -37,6 +38,25 @@ class FakeNativeMap extends ml.MapLibrePlatform {
   List<Json> features(String source) => [
     for (final feature in sources[source]!['features'] as List) feature as Json,
   ];
+
+  /// What `readMapProvider` finds on the screen: land, and the square of [MapProof] in
+  /// the middle if it was put there and [draws] what it was given.
+  Future<List<List<int>>?> read(
+    Size size,
+    List<Offset> points, {
+    required bool? draws,
+  }) async {
+    if (draws == null) return null;
+    final isThere = features('fb-markers').any(
+      (feature) => (feature['properties'] as Json)['image'] == MapProof.image,
+    );
+    if (isThere) proofs++;
+    final color = draws && isThere ? MapProof.color.toARGB32() : 0xFFF1F3F7;
+    return [List.filled(points.length, color)];
+  }
+
+  /// How often somebody has looked while the square was there.
+  int proofs = 0;
 
   /// Where the markers stand, from back to front.
   List<GeoPoint> get places => [
