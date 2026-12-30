@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test } from 'vitest';
 import type { Json } from '../../testing/client.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
@@ -5,29 +6,27 @@ import { conversation, openWith, read, say } from './testing.ts';
 
 const kit = await createKit();
 
-/** Ayşe needs help and has left Kemal out. */
-const leftOut = new Map<string, Set<string>>();
-Object.assign(kit.ctx, {
-  emergencies: { cutOff: async (userId: string) => leftOut.get(userId) ?? new Set<string>() },
-});
-
-const announce = (person: TestMember, kind: 'silent' | 'sos') => ({
-  sosId: person.id,
-  userId: person.userId,
-  members: [{ familyId: person.familyId, memberId: person.id }],
-  kind,
-  at: kit.clock.now(),
-});
-
-async function start(person: TestMember, without: TestMember) {
-  leftOut.set(person.userId, new Set([without.id]));
-  await kit.ctx.bus.emit('sos.started', announce(person, 'silent'));
+/** What the module `sos` does when the phone reports one: a silent one goes to `to` alone. Returns its id. */
+async function start(person: TestMember, kind: 'silent' | 'sos', to: TestMember[] = []): Promise<string> {
+  const { userId, familyId, id: memberId, phone } = person;
+  if (to.length > 0) {
+    const choice = { to: to.map((one) => one.id), contacts: [] };
+    await kit.ctx.emergencies.choose(await person.me(), choice);
+  }
+  const at = kit.clock.now();
+  const { deviceId } = phone;
+  const sos = { sosId: randomUUID(), userId, deviceId, kind, at, point: null };
+  const { sosId } = await kit.ctx.emergencies.start(sos);
+  const members = [{ familyId, memberId }];
+  await kit.ctx.bus.emit('sos.started', { sosId, userId, members, kind, at, knownBy: null });
   await kit.settle();
+  return sosId;
 }
 
-async function end(person: TestMember) {
-  leftOut.delete(person.userId);
-  await kit.ctx.bus.emit('sos.ended', { ...announce(person, 'silent'), reason: 'safe' });
+async function end({ userId, familyId, id: memberId }: TestMember, sosId: string) {
+  await kit.ctx.emergencies.end(sosId);
+  const over = { sosId, userId, members: [{ familyId, memberId }], at: kit.clock.now() };
+  await kit.ctx.bus.emit('sos.ended', { ...over, reason: 'safe', knownBy: null });
   await kit.settle();
 }
 
@@ -46,7 +45,7 @@ test('for whoever is left out the phone has lost its connection until it is over
   const read = async (id: string, messageId: string) => ayse.post(`/conversations/${id}/read`, { messageId });
   await read(direct, (await say(kemal, direct, 'Neredesin?')).id);
   const before = await say(kemal, family, 'Ayşe nerede?');
-  await start(ayse, kemal);
+  const sosId = await start(ayse, 'silent', [zeynep]);
   kit.clear();
 
   await read(family, before.id);
@@ -77,7 +76,7 @@ test('for whoever is left out the phone has lost its connection until it is over
   ]);
 
   kit.clear();
-  await end(ayse);
+  await end(ayse, sosId);
 
   // It is over: the marks come now, and only once.
   const news = about(kemal, 'chat.status').map((event) => event.data.conversationId);
@@ -87,15 +86,17 @@ test('for whoever is left out the phone has lost its connection until it is over
     [[ayse.id], [ayse.id]],
     [[ayse.id], [ayse.id]],
   ]);
-  await end(ayse);
+  await end(ayse, sosId);
   expect(about(kemal, 'chat.status')).toHaveLength(2);
 });
 
 test('what the person writes arrives as always, and so does its end when it is made loud', async () => {
-  const { ayse, kemal } = await kit.family({ members: { ayse: 'owner', kemal: 'admin' } });
+  const { ayse, kemal, zeynep } = await kit.family({
+    members: { ayse: 'owner', kemal: 'admin', zeynep: 'adult' },
+  });
   const id = await openWith(ayse, kemal);
   const question = await say(kemal, id, 'İyi misin?');
-  await start(ayse, kemal);
+  await start(ayse, 'silent', [zeynep]);
   kit.clear();
 
   await ayse.post(`/conversations/${id}/read`, { messageId: question.id });
@@ -105,9 +106,7 @@ test('what the person writes arrives as always, and so does its end when it is m
   expect(await read(kemal, id)).toEqual(['İyi misin?', 'İyiyim']);
   expect((await marks(kemal, id)).at(-1)).toEqual([[ayse.id], []]);
 
-  leftOut.delete(ayse.userId);
-  await kit.ctx.bus.emit('sos.started', announce(ayse, 'sos'));
-  await kit.settle();
+  await start(ayse, 'sos');
   expect((await marks(kemal, id)).at(-1)).toEqual([[ayse.id], [ayse.id]]);
 });
 
@@ -115,7 +114,7 @@ test('a deleted message says nothing about who had it', async () => {
   const { ayse, kemal, zeynep } = await kit.family({
     members: { ayse: 'owner', kemal: 'admin', zeynep: 'adult' },
   });
-  await start(ayse, kemal);
+  await start(ayse, 'silent', [zeynep]);
   const { id } = await say(zeynep, ayse.familyId, 'Geliyorum');
   await ayse.post(`/conversations/${ayse.familyId}/read`, { messageId: id });
   kit.clear();

@@ -90,6 +90,8 @@ export async function tellPhones(ctx: Ctx, view: View, row: MessageRow): Promise
       familyId,
       to,
       about: row.fromId,
+      // What somebody in a silent SOS writes on purpose arrives as always.
+      evenFrozen: true,
       channel: 'chat',
       title: kind === 'family' ? (family?.name ?? '') : author,
       body: words(view, row, author, count),
