@@ -196,7 +196,8 @@ class TheirPage extends StatelessWidget {
               names: namesOf(still, format),
             ),
       state: timer.isOver ? FbTimeState.past : FbTimeState.lit,
-      trailing: facesOf(people),
+      // The lit one is large and says the names, so the faces would stand below it alone.
+      trailing: timer.isOver ? facesOf(people) : null,
     );
   }
 }

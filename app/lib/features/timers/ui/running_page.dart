@@ -93,7 +93,8 @@ class _TimeLeft extends StatelessWidget {
               balanced: true,
               child: Text(
                 context.l10n.timersRunning(
-                  unit: inHours ? 'hours' : (left == 1 ? 'minute' : 'minutes'),
+                  unit: inHours ? 'hours' : 'minutes',
+                  left: left,
                   n: people.length,
                   names: namesOf(people, format),
                 ),

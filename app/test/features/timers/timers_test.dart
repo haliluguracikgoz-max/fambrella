@@ -315,6 +315,93 @@ void main() {
     });
   });
 
+  for (final (how, by) in const [
+    ('fast', Duration(minutes: 10)),
+    ('slow', Duration(minutes: -10)),
+  ]) {
+    group('on a phone ten minutes $how', () {
+      testApp('it counts, asks and tells when the server does', (
+        tester,
+        app,
+      ) async {
+        app
+          ..phoneIsOffBy = by
+          ..phone.core.setClockAhead(-by);
+        app.server.timers([timerJson()]);
+        await open(tester, app);
+        expect(find.text('24'), findsOneWidget);
+        await tester.pump(const Duration(minutes: 23));
+        await tester.settle();
+        expect(find.text('1'), findsOneWidget);
+        expect(find.text('Süre doldu'), findsNothing);
+        await tester.pump(const Duration(minutes: 1));
+        await tester.settle();
+        expect(find.text('Süre doldu'), findsOneWidget);
+        expect(find.textContaining(RegExp(r'^1:5\d$')), findsOneWidget);
+        await tester.pump(const Duration(minutes: 2));
+        await tester.settle();
+        expect(find.text('Süre doldu, haber veriyoruz'), findsWidgets);
+      });
+
+      testApp('also without internet, as its reminder does', (
+        tester,
+        app,
+      ) async {
+        app
+          ..phoneIsOffBy = by
+          ..phone.core.setClockAhead(-by);
+        app.server.timers([timerJson()]);
+        await open(tester, app);
+        app.setOnline(false);
+        await tester.pump(const Duration(minutes: 1));
+        await tester.settle();
+        expect(find.text('23'), findsOneWidget);
+        await tester.tap(button('İyiyim'));
+        await tester.settle();
+        expect(
+          find.text(
+            'İnternet saat 10:07 olmadan gelmezse Mehmet ve Nermin haber alır',
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testApp('it is right as soon as the server has said the time', (
+        tester,
+        app,
+      ) async {
+        app.phoneIsOffBy = by;
+        app.server.timers([timerJson()]);
+        await open(tester, app);
+        expect(find.text('24'), findsNothing);
+        app.phone.core.setClockAhead(-by);
+        await tester.pump(const Duration(seconds: 1));
+        await tester.settle();
+        expect(find.text('24'), findsOneWidget);
+        // And when somebody puts the phone right while the page is open.
+        app
+          ..phoneIsOffBy = Duration.zero
+          ..phone.core.setClockAhead(Duration.zero);
+        await tester.pump(const Duration(seconds: 1));
+        await tester.settle();
+        expect(find.text('24'), findsOneWidget);
+      });
+
+      testApp('home does not ask too early or too late', (tester, app) async {
+        app
+          ..phoneIsOffBy = by
+          ..phone.core.setClockAhead(-by);
+        app.server.timers([timerJson()]);
+        await open(tester, app, path: Links.home);
+        expect(find.text('Süre doldu'), findsNothing);
+        app.server.timers([timerJson(started: const Duration(minutes: 31))]);
+        app.server.emit('timer.changed', {'id': 'timer', 'memberId': 'ayse'});
+        await tester.settle();
+        expect(find.text('Süre doldu'), findsOneWidget);
+      });
+    });
+  }
+
   testApp('others were told: who has it, and "İyiyim" tells all of them', (
     tester,
     app,
@@ -376,6 +463,8 @@ void main() {
       expect(find.text('Zeynep yanıt vermiyor'), findsWidgets);
       expect(find.text('“Eve yürüyorum”'), findsOneWidget);
       expect(find.text('Sen ve Mehmet haber aldınız'), findsOneWidget);
+      // His name is there twice, a face alone on a third line says nothing more.
+      expect(find.byType(FbAvatarStack), findsNothing);
       expect(find.text('Mehmet: telefonuna henüz ulaşmadı'), findsOneWidget);
       expect(button('Ara'), findsOneWidget);
       expect(button('Haritada göster'), findsOneWidget);

@@ -180,4 +180,22 @@ void main() {
       expect(await FbCore.instance.paused.take(2).toList(), [true, false]);
     },
   );
+
+  test('how far the clock of the phone is off, now and later', () async {
+    answer((call) => call.method == 'clockAhead' ? -600000 : null);
+    const events = EventChannel('online.fambrella/core/events');
+    messenger.setMockStreamHandler(
+      events,
+      MockStreamHandler.inline(
+        onListen: (_, sink) => Timer(const Duration(milliseconds: 50), () {
+          sink.success(jsonEncode({'kind': 'clockAhead', 'ms': 1500}));
+        }),
+      ),
+    );
+    addTearDown(() => messenger.setMockStreamHandler(events, null));
+    expect(await FbCore.instance.clockAhead.take(2).toList(), const [
+      Duration(minutes: -10),
+      Duration(milliseconds: 1500),
+    ]);
+  });
 }
