@@ -5,6 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
@@ -26,14 +28,18 @@ class VitalsTest {
     private var sent = 0
     private var arrived = 0
     private var newest = Instant.EPOCH
+    private var earlier: suspend () -> Unit = {}
+    private val steps = ArrayList<String>()
 
     private fun TestScope.vitals() = Vitals(
         backgroundScope, { currentTime }, null, queue,
         object : Vitals.Host {
             override fun config() = config
-            override fun facts() = JsonObject(emptyMap())
+            override suspend fun prepare() = earlier()
+            override fun facts() = JsonObject(emptyMap()).also { steps += "facts" }
             override suspend fun send(facts: JsonObject): HttpResult {
                 sent++
+                steps += "sent"
                 return answer
             }
 
@@ -88,6 +94,31 @@ class VitalsTest {
         // Now nothing is heard any more. When the alarm rings, the next one is planned before this one is sent.
         advanceTimeBy(quarter)
         assertEquals(quarter, vitals.restMs())
+    }
+
+    @Test
+    fun `older news arrive first, and what the sign of life says is looked up afterwards`() = runTest {
+        val vitals = vitals()
+        earlier = {
+            delay(3_000)
+            steps += "positions"
+        }
+        vitals.ifDue()
+        assertEquals(listOf("positions", "facts", "sent"), steps)
+        // The quarter of an hour begins when the server has heard it.
+        assertEquals(15 * 60_000L, vitals.restMs())
+    }
+
+    @Test
+    fun `older news that do not get through hold a sign of life up for twenty seconds at most`() = runTest {
+        val vitals = vitals()
+        earlier = { awaitCancellation() }
+        vitals.now("battery")
+        advanceTimeBy(20_000)
+        assertEquals(0, sent)
+        runCurrent()
+        assertEquals(1, sent)
+        assertEquals(1, arrived)
     }
 
     @Test

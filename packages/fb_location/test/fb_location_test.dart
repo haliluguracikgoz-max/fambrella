@@ -21,7 +21,16 @@ void main() {
     expect(TrackingState.fromJson({'mode': 'new'}).mode, TrackingMode.off);
     expect(
       TrackingState.fromJson({'mode': 'paused', 'reason': 'locationOff'}),
-      const TrackingState(TrackingMode.paused, PauseReason.locationOff),
+      const TrackingState(TrackingMode.paused, reason: PauseReason.locationOff),
+    );
+  });
+
+  test('whoever allows only the approximate location is told so', () {
+    final json = {'mode': 'still', 'reason': null, 'approximate': true};
+    expect(TrackingState.fromJson(json).approximate, isTrue);
+    expect(
+      TrackingState.fromJson(json),
+      isNot(const TrackingState(TrackingMode.still)),
     );
   });
 }

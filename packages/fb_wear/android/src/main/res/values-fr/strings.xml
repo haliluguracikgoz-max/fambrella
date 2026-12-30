@@ -2,8 +2,8 @@
 <resources>
     <string name="fb_wear_waiting">Votre téléphone est hors ligne. L’envoi se fera plus tard.</string>
     <string name="fb_wear_signed_out">Connectez-vous d’abord sur votre téléphone</string>
-    <string name="fb_wear_on_phone">Touchez la notification sur votre téléphone</string>
-    <string name="fb_wear_call">Touchez pour appeler</string>
-    <string name="fb_wear_open">Touchez pour ouvrir</string>
+    <string name="fb_wear_on_phone">Appuyez sur la notification de votre téléphone</string>
+    <string name="fb_wear_call">Appuyez pour appeler</string>
+    <string name="fb_wear_open">Appuyez pour ouvrir</string>
     <string name="fb_wear_from_watch">Depuis votre montre</string>
 </resources>

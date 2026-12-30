@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- The good face of the mood row. -->
+  <use href="_shelter.svg#shelter"/>
+  <circle cx="100" cy="145" r="39" fill="var(--body,#FFFFFF)"/>
+  <circle cx="86.9" cy="137.9" r="4.8" fill="var(--detail,#141E33)"/>
+  <circle cx="113.1" cy="137.9" r="4.8" fill="var(--detail,#141E33)"/>
+  <path fill="none" stroke="var(--detail,#141E33)" stroke-width="5.7" stroke-linecap="round" stroke-linejoin="round" d="M84 153.5A18.8 18.8 0 0 0 116 153.5"/>
+</svg>

@@ -95,7 +95,8 @@ class SosShotsTest {
         return view
     }
 
-    private fun faces(view: SosPageView) = (0 until view.childCount).map(view::getChildAt).filterIsInstance<FaceView>()
+    private fun children(view: SosPageView) = (0 until view.childCount).map(view::getChildAt)
+    private fun faces(view: SosPageView) = children(view).filterIsInstance<FaceView>()
 
     @Test fun `the button and the running SOS, light and dark`() {
         for (dark in listOf(false, true)) with(Glass(dark = dark)) {
@@ -114,15 +115,20 @@ class SosShotsTest {
         page("ask") { ask(around(), 2000) }
         page("nobody-signed-in") { nobody("112") }
         page("alone") { rest(SosPages.Around(now, SosSetup("Zeynep"), emptyList(), "112", true), 2000) }
-        page("sending") { running(record(2), around()) }
-        page("offline") { running(record(4), around(online = false)) }
-        page("reached") { running(record(12, listOf(person("ayse", Reach.Reached), person("mehmet", Reach.Reached))), around()) }
-        page("seen") { running(record(30, listOf(person("ayse", Reach.Seen), person("mehmet", Reach.Reached))), around()) }
-        page("texted") { running(noInternet.let { r -> r.copy(sms = r.sms.map { it.copy(state = Sms.State.Sent) }) }, around(online = false)) }
-        page("nobody-reached") { running(record(26, sms = listOf(sms("ayse", Sms.State.Waiting))), around(online = false)) }
-        page("airplane") { running(record(11), around(online = false, radioOff = true)) }
+        val running = listOf(
+            page("sending") { running(record(2), around()) },
+            page("offline") { running(record(4), around(online = false)) },
+            page("reached") { running(record(12, listOf(person("ayse", Reach.Reached), person("mehmet", Reach.Reached))), around()) },
+            page("seen") { running(record(30, listOf(person("ayse", Reach.Seen), person("mehmet", Reach.Reached))), around()) },
+            page("texted") { running(noInternet.let { r -> r.copy(sms = r.sms.map { it.copy(state = Sms.State.Sent) }) }, around(online = false)) },
+            page("nobody-reached") { running(record(26, sms = listOf(sms("ayse", Sms.State.Waiting))), around(online = false)) },
+            page("airplane") { running(record(11), around(online = false, radioOff = true)) },
+            page("touched", touch = "Mehmet") { running(onTheWay, around()) },
+            page("running") { running(onTheWay, around()) },
+        )
+        // Whatever there is to say, the eye stays on the faces and the time.
+        assertEquals(1, running.map { view -> children(view).first { it is DiscView }.top }.toSet().size)
         page("by-hand") { running(record(11, sms = listOf(sms("ayse", Sms.State.Waiting))), around(online = false, byHand = listOf(sms("ayse", Sms.State.Waiting)))) }
-        page("touched", touch = "Mehmet") { running(onTheWay, around()) }
         page("over-mistake") { over(ended(SosEnd.Mistake), online = true) }
         page("over-offline") { over(ended(SosEnd.Safe), online = false) }
         page("over-by-others") { over(ended(SosEnd.Safe, confirmed = false), online = true) }
@@ -163,6 +169,24 @@ class SosShotsTest {
     }
 
     private fun member(id: String, name: String, color: Int) = SummaryMember("m-$id", name, color, null, "ok", null, null, null, null, null)
+
+    @Test fun `an open page tells how its SOS has ended, one that comes later has the button`() {
+        val story = SosStory()
+        val over = ended(SosEnd.Safe)
+        assertNull(story.running(over))
+        assertNull(story.end, "over before this page came")
+        assertEquals(onTheWay.id, story.running(onTheWay)?.id)
+        assertNull(story.running(over))
+        assertEquals(SosEnd.Safe, story.end?.ending?.reason)
+        story.running(null)
+        assertEquals(SosEnd.Safe, story.end?.ending?.reason, "also when the phone has forgotten it")
+        story.forget()
+        assertNull(story.running(over))
+        assertNull(story.end, "opened once more")
+        story.running(onTheWay.copy(id = "next"))
+        assertNull(story.end)
+        assertNull(story.running(onTheWay.copy(id = "quiet", kind = SosKind.Silent)), "a silent one is never shown")
+    }
 
     @Test fun `the title is the best news`() = with(Glass()) {
         val pages = SosPages(context)

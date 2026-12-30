@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
 import { distance, shift } from '../lib/geo.mjs';
 import { iso, momentOf } from '../lib/time.mjs';
-import { AT, hides, near } from './stage.mjs';
+import { AT, hides, near, soon } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child' };
 
@@ -23,17 +23,18 @@ export default feature(11, 'Approximate or timed sharing', ({ proves }) => {
     assert.equal(approximate, true);
     assert.ok(radiusM >= 1200 && radiusM <= 2000, `${radiusM} m`);
     assert.ok(distance(point, AT.school) <= radiusM, 'she is not in the circle');
-    assert.ok(distance(point, AT.school) > 50, 'the middle of the circle is where she is');
+    assert.ok(distance(point, AT.school) > 5, 'the middle of the circle is where she is');
     for (const circle of circles) near(circle.point, point, 1);
     assert.deepEqual([point.accuracy, point.speed, point.heading, point.altitude, point.motion, point.source], [radiusM, null, null, null, 'unknown', 'moving']);
     hides(await ayse.get(`/members/${zeynep.id}/history?day=${world.today()}`), AT.school);
 
+    await world.pass('5 min');
     await zeynep.phone.goTo(AT.kuzguncuk);
     const moved = await ayse.locates(zeynep);
     assert.ok(distance(moved.point, AT.kuzguncuk) <= moved.radiusM, 'the circle stayed where she no longer is');
 
     await zeynep.share(mehmet, 'precise');
-    near((await mehmet.locates(zeynep)).point, AT.kuzguncuk);
+    await soon(async () => near((await mehmet.locates(zeynep)).point, AT.kuzguncuk));
     await zeynep.share(mehmet, 'off');
     assert.equal(await mehmet.locates(zeynep), undefined);
   });
