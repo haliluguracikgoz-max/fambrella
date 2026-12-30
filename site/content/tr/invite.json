@@ -11,7 +11,7 @@
   "family": "Aile",
   "role": "Rolün",
   "roles": {
-    "owner": "Aile kurucusu",
+    "owner": "Ana yönetici",
     "admin": "Yönetici",
     "adult": "Yetişkin",
     "elder": "Aile büyüğü",

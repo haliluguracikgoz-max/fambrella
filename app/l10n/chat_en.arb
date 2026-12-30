@@ -19,6 +19,10 @@
   },
   "chatDeleted": "This message was deleted",
   "chatDeletedByMe": "You deleted this message",
+  "chatRemoved": "This message was removed",
+  "@chatRemoved": {
+    "description": "In the place of a message that we have taken away after a report. Its author reads the same, so it does not say who did it or why."
+  },
   "chatMuted": "Muted",
   "@chatMuted": {
     "description": "Read by a screen reader for a conversation without notifications."

@@ -120,6 +120,7 @@ describe('a recording', () => {
     expect(last).toMatchObject({
       kind: 'voice',
       deletedAt: null,
+      removed: false,
       voice: { mediaId: null, ms: 18_400, wave: WAVE },
     });
   });

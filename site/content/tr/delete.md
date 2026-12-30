@@ -26,11 +26,11 @@ Uygulamanın yüklü olması gerekmez. Hesabındaki e-posta adresini yaz, sana a
 
 Bilgilerini saklamak istersen önce **Gizlilik ve verilerim** ekranında **Verilerimi indir** satırına dokun.
 
-Ailenin kurucusuysan ve ailede başka üyeler varsa uygulama önce aileye ne olacağını sorar. Kuruculuğu yetişkin bir üyeye devredebilir ya da aileyi silebilirsin.
+Ailenin ana yöneticisiysen ve ailede başka üyeler varsa uygulama önce aileye ne olacağını sorar. Aileyi yetişkin bir üyeye devredebilir ya da silebilirsin.
 
 ## E-postayla {#email}
 
-İkisi de olmazsa hesabındaki e-posta adresinden {{email}} adresine “Hesabımı silin” yaz. Yazanın sen olduğunu aynı adres üzerinden doğrularız. Hesabını en geç 30 gün içinde siler ve sana haber veririz. Ailenin kurucusuysan kuruculuğu kime devredeceğini ya da ailenin silinmesini istediğini de yaz.
+İkisi de olmazsa hesabındaki e-posta adresinden {{email}} adresine “Hesabımı silin” yaz. Yazanın sen olduğunu aynı adres üzerinden doğrularız. Hesabını en geç 30 gün içinde siler ve sana haber veririz. Ailenin ana yöneticisiysen aileyi kime devredeceğini ya da ailenin silinmesini istediğini de yaz.
 
 ## Neler silinir {#deleted}
 

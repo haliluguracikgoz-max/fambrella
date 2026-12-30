@@ -7,6 +7,7 @@
   "chatVoice": "Sesli mesaj, {length}",
   "chatDeleted": "Bu mesaj silindi",
   "chatDeletedByMe": "Bu mesajı sildin",
+  "chatRemoved": "Bu mesaj kaldırıldı",
   "chatMuted": "Sessizde",
   "chatTyping": "Yazıyor…",
   "chatTypingName": "{name} yazıyor…",

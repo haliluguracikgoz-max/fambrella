@@ -49,6 +49,7 @@ class ChatMessage {
     this.body,
     this.voice,
     this.deletedAt,
+    this.isRemoved = false,
     this.deliveredTo = const {},
     this.readBy = const {},
   });
@@ -62,6 +63,7 @@ class ChatMessage {
     voice: json.objectOrNull('voice', VoiceNote.fromJson),
     at: json.time('at'),
     deletedAt: json.timeOrNull('deletedAt'),
+    isRemoved: json.flag('removed'),
     deliveredTo: json.strings('deliveredTo').toSet(),
     readBy: json.strings('readBy').toSet(),
   );
@@ -79,6 +81,9 @@ class ChatMessage {
   final DateTime at;
   final DateTime? deletedAt;
 
+  /// Not its author has deleted it: Fambrella has taken it away after a report.
+  final bool isRemoved;
+
   /// Members who have it on their phone, without the author.
   final Set<String> deliveredTo;
   final Set<String> readBy;
@@ -95,6 +100,7 @@ class ChatMessage {
         body: body,
         voice: voice,
         deletedAt: deletedAt,
+        isRemoved: isRemoved,
         deliveredTo: deliveredTo ?? this.deliveredTo,
         readBy: readBy ?? this.readBy,
       );
@@ -121,6 +127,7 @@ class ChatMessage {
       final at? => timeToJson(at),
       _ => null,
     },
+    'removed': isRemoved,
     'deliveredTo': [...deliveredTo],
     'readBy': [...readBy],
   };

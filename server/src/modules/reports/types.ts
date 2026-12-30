@@ -6,5 +6,8 @@ declare module '../../core/jobs.ts' {
     'reports.suspend': { reportId: string };
     /** Suspending the account was a mistake. */
     'reports.restore': { reportId: string };
+    /** The message, the recording or the photo goes. */
+    'reports.remove': { reportId: string };
+    'reports.closeAccount': { reportId: string };
   }
 }
