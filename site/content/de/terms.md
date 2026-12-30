@@ -88,7 +88,7 @@ Was du schreibst, aufnimmst und fotografierst, gehört dir. Du gibst uns nur die
 - Das Abo kaufst du bei Google Play. Den Gesamtpreis und den Abrechnungszeitraum siehst du dort vor dem Kauf. Es gilt der Preis, der dort steht.
 - Ein Abo gilt für ein einziges Konto und gehört zu dessen E-Mail-Adresse. Es funktioniert auf jedem Gerät, auf dem du dich mit dieser Adresse anmeldest. In einer Familie braucht jedes Konto ein eigenes Abo.
 - Wer unter 18 ist, darf ein Abo nur mit Zustimmung der Eltern oder anderer Sorgeberechtigter kaufen.
-- Das Abo läuft auf unbestimmte Zeit. Bis du es kündigst, verlängert es sich jedes Jahr, und der Preis wird neu abgebucht.
+- Das Abo läuft auf unbestimmte Zeit. Bis du es kündigst, verlängert es sich jedes Jahr, und der Preis wird neu abgebucht. Dein Jahr beginnt am Tag des Kaufs; kostenlose Tage, die noch übrig sind, kommen nicht dazu.
 - Du kannst jederzeit und ohne Angabe von Gründen kündigen, und zwar unter [Abos bei Google Play](https://play.google.com/store/account/subscriptions). Bis zum Ende des bezahlten Zeitraums kannst du Fambrella weiter nutzen.
 - Innerhalb von 14 Tagen nach dem Kauf kannst du es dir ohne Angabe von Gründen anders überlegen und bekommst dein Geld zurück. Dafür genügt eine Nachricht an uns. Du kannst die Erstattung auch bei Google Play beantragen. In der Europäischen Union ist das dein gesetzliches Widerrufsrecht. Andere gesetzliche Rechte auf Erstattung bleiben davon unberührt.
 - Das Abo endet nicht, wenn du die App deinstallierst oder dein Konto löschst.

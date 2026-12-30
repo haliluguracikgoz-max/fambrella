@@ -88,7 +88,7 @@ Vos textes, vos enregistrements et vos photos sont à vous. Vous nous donnez seu
 - L’abonnement se prend sur Google Play. Avant l’achat, vous y voyez le prix total et la période de facturation ; c’est ce prix qui s’applique.
 - L’abonnement vaut pour un seul compte et reste lié à l’adresse e-mail de ce compte. Il est valable sur tous les appareils où vous vous connectez avec cette adresse. Dans une famille, chaque compte a besoin de son propre abonnement.
 - Les moins de 18 ans ne peuvent prendre un abonnement qu’avec l’accord d’un parent ou d’un tuteur.
-- L’abonnement est à durée indéterminée : tant que vous ne le résiliez pas, il se renouvelle chaque année et vous est de nouveau facturé.
+- L’abonnement est à durée indéterminée : tant que vous ne le résiliez pas, il se renouvelle chaque année et vous est de nouveau facturé. L’année commence le jour de l’achat ; les jours gratuits restants ne s’y ajoutent pas.
 - Vous pouvez résilier à tout moment, sans donner de raison, sur la page [Abonnements de Google Play](https://play.google.com/store/account/subscriptions). Vous gardez l’accès à Fambrella jusqu’à la fin de la période payée.
 - Dans les 14 jours qui suivent l’achat, vous pouvez changer d’avis sans donner de raison et récupérer votre argent. Il suffit de nous écrire ; vous pouvez aussi demander le remboursement à Google Play. Dans l’Union européenne, c’est votre droit de rétractation, prévu par la loi. Vos autres droits au remboursement prévus par la loi ne changent pas.
 - Désinstaller l’application ou supprimer votre compte ne résilie pas l’abonnement.

@@ -88,7 +88,7 @@ What you write, your recordings and your photos belong to you. You give us only 
 - You buy the subscription on Google Play. Before you buy, you see the total price and the billing period there; that price is the one that counts.
 - A subscription is for one account and is linked to that account’s email address. It works on every device where you sign in with that address. Each account in a family needs its own subscription.
 - Anyone under 18 may buy a subscription only with the consent of a parent or guardian.
-- The subscription is open-ended: until you cancel it, it renews every year and you’re charged again.
+- The subscription is open-ended: until you cancel it, it renews every year and you’re charged again. Your year starts on the day you buy; free days you have left aren’t added to it.
 - You can cancel at any time, without giving a reason, on the [Google Play subscriptions page](https://play.google.com/store/account/subscriptions). You can keep using Fambrella until the end of the period you’ve paid for.
 - You can change your mind within 14 days of buying, without giving a reason, and get your money back. Just write to us; you can also ask Google Play for the refund. In the European Union, this is your legal right of withdrawal. Your other legal rights to a refund are not affected.
 - Uninstalling the app or deleting your account does not cancel the subscription.

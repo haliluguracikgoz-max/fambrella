@@ -88,7 +88,7 @@ Lo que escribes, lo que grabas y las fotos que añades te pertenecen. Solo nos d
 - La suscripción se compra en Google Play. Antes de comprar, ves ahí el precio total y cada cuánto se paga; ese es el precio que se aplica.
 - Cada suscripción es para una sola cuenta y está vinculada a su dirección de correo. Funciona en todos los dispositivos donde inicies sesión con esa dirección. En una familia, cada cuenta necesita su propia suscripción.
 - Si tienes menos de 18 años, solo puedes comprar la suscripción con el consentimiento de tu madre, de tu padre o de quien tenga tu tutela.
-- La suscripción es de duración indefinida: hasta que la canceles, se renueva cada año y se cobra de nuevo.
+- La suscripción es de duración indefinida: hasta que la canceles, se renueva cada año y se cobra de nuevo. Tu año empieza el día de la compra; los días gratis que te queden no se suman.
 - Puedes cancelarla en cualquier momento, sin dar motivos, en la página de [suscripciones de Google Play](https://play.google.com/store/account/subscriptions). Fambrella sigue funcionando hasta que termine el periodo que pagaste.
 - En los 14 días siguientes a la compra, puedes cambiar de opinión sin dar motivos y recuperar tu dinero; basta con que nos escribas. También puedes pedir el reembolso a Google Play. En la Unión Europea, este es el derecho de desistimiento que te reconoce la ley. Conservas también los demás derechos de reembolso que te da la ley.
 - Desinstalar la aplicación o eliminar tu cuenta no cancela la suscripción.

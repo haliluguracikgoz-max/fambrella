@@ -88,7 +88,7 @@ O que você escreve, grava e fotografa é seu. Você nos dá só a permissão ne
 - Você compra a assinatura no Google Play. Antes de comprar, você vê ali o preço total e o período de cobrança; o preço que vale é esse.
 - A assinatura vale para uma só conta e fica ligada ao e-mail dela. Funciona em todo aparelho em que você entrar com esse e-mail. Cada conta da família precisa da própria assinatura.
 - Menores de 18 anos só podem comprar a assinatura com o consentimento da mãe, do pai ou do responsável legal.
-- A assinatura é por tempo indeterminado: até você cancelar, ela se renova todo ano, e o valor é cobrado de novo.
+- A assinatura é por tempo indeterminado: até você cancelar, ela se renova todo ano, e o valor é cobrado de novo. Seu ano começa no dia da compra; os dias grátis que sobrarem não são somados.
 - Você pode cancelar quando quiser, sem dar motivo, na [página de assinaturas do Google Play](https://play.google.com/store/account/subscriptions). Você continua usando o Fambrella até o fim do período que já pagou.
 - Em até 14 dias depois da compra, você pode desistir dela sem dar motivo e receber seu dinheiro de volta; basta escrever para nós. Também pode pedir o reembolso ao Google Play. Na União Europeia, esse é seu direito legal de arrependimento (direito de retratação). Os outros direitos de reembolso que a lei garante a você continuam valendo.
 - Desinstalar o app ou apagar a conta não cancela a assinatura.
