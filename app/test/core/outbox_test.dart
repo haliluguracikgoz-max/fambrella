@@ -81,7 +81,7 @@ void main() {
         ..isOffline = true
         ..on('DELETE /mood', (_) => null);
       final outbox = start();
-      for (final (method, body) in [
+      for (final (method, body) in const [
         ('POST', {'id': 'one', '_of': 'ayse'}),
         ('DELETE', {'_of': 'ayse'}),
       ]) {
@@ -92,10 +92,9 @@ void main() {
           body: body,
         );
       }
-      async.flushMicrotasks();
+      async.elapse(const Duration(seconds: 1));
       outbox.dispose();
 
-      server.requests.clear();
       server.isOffline = false;
       final next = start()..load();
       async.elapse(const Duration(seconds: 5));

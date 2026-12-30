@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:fambrella/core/api/api_error.dart';
 import 'package:fambrella/core/api/json.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -99,6 +100,7 @@ void main() {
           'data': data,
         },
       ],
+      'people': <Object>[],
       'nextBefore': null,
     };
     List<String> told(Json data) =>
@@ -133,5 +135,12 @@ void main() {
     expect(server.problems, ['event: plan.changed: the server has none']);
     // Otherwise this very test would.
     server.problems.clear();
+  });
+
+  test('every error of the server has a name here', () {
+    expect({
+      for (final code in ApiErrorCode.values)
+        if (code.wire case final wire?) wire,
+    }, Contract.ours.errors.toSet());
   });
 }

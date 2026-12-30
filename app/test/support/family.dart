@@ -265,24 +265,38 @@ Json sharesJson({
   Map<String, Json> mine = const {},
   Map<String, String> theirs = const {},
   Map<String, String>? answers,
-}) => {
-  'items': [
-    for (final id in who)
-      if (id != me)
-        {
-          'memberId': id,
-          'mine':
-              mine[id] ??
-              shareJson(
-                answers == null ? 'precise' : answers[id] ?? 'off',
-                chosen: answers?.containsKey(id) ?? true,
-              ),
-          'theirs': {'mode': theirs[id] ?? 'precise'},
-          'visible': (theirs[id] ?? 'precise') != 'off',
-        },
-  ],
+}) => sharesOf([
+  for (final id in who)
+    if (id != me)
+      shareWithJson(
+        id,
+        mine:
+            mine[id] ??
+            shareJson(
+              answers == null ? 'precise' : answers[id] ?? 'off',
+              chosen: answers?.containsKey(id) ?? true,
+            ),
+        theirs: theirs[id] ?? 'precise',
+      ),
+]);
+
+/// The same from single entries.
+Json sharesOf(List<Json> items) => {
+  ...listToJson(items),
   'myCircle': {'lat': 41.0725, 'lng': 29.0195, 'radiusM': 1500},
 };
+
+/// What the member [id] and I let each other see.
+Json shareWithJson(String id, {Json? mine, String theirs = 'precise'}) {
+  final share = mine ?? shareJson('precise');
+  final now = (share['temp'] as Json?)?['mode'] ?? share['mode'];
+  return {
+    'memberId': id,
+    'mine': share,
+    'theirs': {'mode': theirs},
+    'visible': now != 'off' && theirs != 'off',
+  };
+}
 
 /// How somebody shares: [mode] for good, and [temp] instead of it until [until].
 /// Whoever has only joined so far has not [chosen] anything.

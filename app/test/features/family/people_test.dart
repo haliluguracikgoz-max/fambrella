@@ -202,7 +202,7 @@ void main() {
   testApp('the family is still there when leaving fails', (tester, app) async {
     app.server.on(
       'POST $familyPath/leave',
-      (_) => throw const FakeError(503, 'unavailable'),
+      (_) => throw const FakeError(500, 'internal'),
     );
     await app.open(tester, path: Links.family);
     await tester.settle();

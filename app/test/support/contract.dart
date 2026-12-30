@@ -45,6 +45,8 @@ class Contract {
   /// By type, the names in the data of what a phone is told.
   final Map<String, Set<String>> envelopes;
 
+  Iterable<String> get errors => _errors.keys;
+
   /// Whether there is any call with this address.
   bool knows(String path) => _calls.any((call) => call.partsOf(path) != null);
 

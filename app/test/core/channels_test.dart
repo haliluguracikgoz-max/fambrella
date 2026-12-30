@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:fambrella/core/map/map_proof.dart';
 import 'package:fb_alert/fb_alert.dart';

@@ -233,7 +233,6 @@ void main() {
     });
 
     testApp('says why nothing can be heard of somebody', (tester, app) async {
-      final shares = sharesJson().list('items', (share) => share);
       app.server
         ..knowsPlaces(
           alerts: alertsJson(
@@ -244,27 +243,11 @@ void main() {
         )
         ..answer(
           'GET $familyPath/shares',
-          listToJson([
-            for (final share in shares)
-              switch (share['memberId']) {
-                'kemal' => {
-                  ...share,
-                  'theirs': {'mode': 'approximate'},
-                },
-                'nermin' => {
-                  ...share,
-                  'theirs': {'mode': 'off'},
-                  'visible': false,
-                },
-                // Whoever hides from somebody does not see them either.
-                'can' => {
-                  ...share,
-                  'mine': {'mode': 'off', 'temp': null},
-                  'visible': false,
-                },
-                _ => share,
-              },
-          ]),
+          sharesJson(
+            theirs: {'kemal': 'approximate', 'nermin': 'off'},
+            // Whoever hides from somebody does not see them either.
+            mine: {'can': shareJson('off')},
+          ),
         );
       await app.open(tester, path: Links.place('school'));
       await tester.settle();

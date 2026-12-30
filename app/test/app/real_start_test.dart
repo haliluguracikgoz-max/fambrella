@@ -1,18 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
 import 'package:fambrella/app/start.dart';
-import 'package:fambrella/core/api/api_client.dart';
-import 'package:fambrella/core/api/api_error.dart';
 import 'package:fambrella/core/api/cache_store.dart';
 import 'package:fambrella/core/config.dart';
 import 'package:fambrella/core/live/live_connection.dart';
 import 'package:fambrella/core/media/file_sharing.dart';
-import 'package:fambrella/core/network.dart';
-import 'package:fambrella/core/outbox/outbox.dart';
 import 'package:fambrella/core/server_clock.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
 import 'package:fambrella/domain/session/device_info.dart';
@@ -158,6 +153,8 @@ void main() {
             lasts: const Duration(days: 30),
           );
     }
+    // Android ends it only after it has tried in vain.
+    await _until(() => app.read(outboxProvider).items.first.attempts > 0);
     kill(app);
 
     await wire.restore();
@@ -360,7 +357,10 @@ Future<Cached<T>> _read<T>(
 }) async {
   final listening = app.listen(provider, (_, _) {});
   try {
-    await _until(() => listening.read().valueOrNull?.isOffline == isOffline);
+    await _until(
+      () => listening.read().valueOrNull?.isOffline == isOffline,
+      listening.read,
+    );
     return listening.read().requireValue;
   } finally {
     listening.close();
@@ -370,10 +370,12 @@ Future<Cached<T>> _read<T>(
 /// Whoever waits for ever fails, and says where.
 Future<T> _soon<T>(Future<T> work) => work.timeout(const Duration(seconds: 10));
 
-Future<void> _until(bool Function() isSo) async {
+Future<void> _until(bool Function() isSo, [Object? Function()? now]) async {
   final watch = Stopwatch()..start();
   while (!isSo()) {
-    if (watch.elapsed.inSeconds >= 10) fail('It never came to that');
+    if (watch.elapsed.inSeconds >= 10) {
+      fail('It never came to that: ${now?.call()}');
+    }
     await Future<void>.delayed(const Duration(milliseconds: 10));
   }
 }
