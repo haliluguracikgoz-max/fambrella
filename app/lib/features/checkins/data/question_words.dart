@@ -183,10 +183,8 @@ class QuestionWords {
                   names: _names(others),
                 ),
               },
-        // The text has named all of them already.
-        detail: _isOver || nobodyHasIt && others.length > 1
-            ? null
-            : _notReached(still, of: others),
+        // "Not told yet" has said it already.
+        detail: _isOver || nobodyHasIt ? null : _notReached(still, of: others),
         people: others,
         state: state,
       );
@@ -287,7 +285,9 @@ class QuestionWords {
     final by = question.closedBy;
     final isMe = by == family.myId;
     return switch (question.endedBy) {
-      CheckinEnd.answer when words != null => _l10n.checkinsQuote(note: words),
+      CheckinEnd.answer when words != null => _l10n.checkinsQuote(
+        note: format.isolate(words),
+      ),
       CheckinEnd.answer when question.state == CheckinState.help =>
         _l10n.checkinsHelp,
       CheckinEnd.answer => _l10n.checkinsOk,

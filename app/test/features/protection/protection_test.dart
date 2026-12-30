@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:fambrella/app/feature_modules.dart';
+import 'package:fambrella/features/protection/data/their_protection.dart';
 import 'package:fambrella/features/protection/protection_module.dart';
 
 import '../../support/app.dart';
@@ -362,6 +363,71 @@ void main() {
       await app.phone.core.pause();
       await open(tester, app, Links.menu);
       expect(find.text('Kapalı'), findsOneWidget);
+    });
+  });
+
+  group('the row on the page of a person', () {
+    Future<void> row(
+      WidgetTester tester,
+      TestApp app,
+      Json? theirs, {
+      Json change = const {},
+    }) async {
+      app.server.answer(
+        'GET $familyPath',
+        familyJson(change: {'kemal': change}),
+      );
+      if (theirs != null) app.server.answer(_kemalsPhone, theirs);
+      await open(tester, app, Links.person('kemal'));
+      expect(find.text('Koruma durumu'), findsOneWidget);
+    }
+
+    testApp('says that all is well', (tester, app) async {
+      await row(tester, app, protectionJson());
+      expect(find.text('Tamam'), findsOneWidget);
+    });
+
+    testApp('says what the page behind it says', (tester, app) async {
+      await row(
+        tester,
+        app,
+        protectionJson(guards: {'battery': 'missing'}),
+        change: {
+          'presence': {'state': 'ok', 'ringer': 'total_silence'},
+        },
+      );
+      expect(find.text('2 ayar eksik'), findsOneWidget);
+      await tester.tap(find.text('Koruma durumu'));
+      await tester.settle();
+      expect(find.text('Kemal: 2 ayar eksik'), findsWidgets);
+    });
+
+    testApp('says that it is off', (tester, app) async {
+      await row(
+        tester,
+        app,
+        protectionJson(isConnected: false),
+        change: {
+          'presence': {'state': 'paused'},
+        },
+      );
+      expect(find.text('Kapalı'), findsOneWidget);
+    });
+
+    testApp('claims nothing that we do not know', (tester, app) async {
+      await row(tester, app, protectionJson(isConnected: false));
+      expect(find.text('Tamam'), findsNothing);
+      expect(find.textContaining('eksik'), findsNothing);
+    });
+
+    testApp('claims nothing without internet', (tester, app) async {
+      await row(tester, app, protectionJson());
+      expect(find.text('Tamam'), findsOneWidget);
+      app.setOnline(false);
+      await tester.settle();
+      app.read(theirProtectionProvider('kemal').notifier).refresh().ignore();
+      await tester.settle();
+      expect(find.text('Tamam'), findsNothing);
     });
   });
 

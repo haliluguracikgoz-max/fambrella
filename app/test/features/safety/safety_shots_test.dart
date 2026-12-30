@@ -15,6 +15,7 @@ void main() {
     List<Look> looks = few,
     Json? settings,
     Json? family,
+    int contacts = 0,
     List<String Function(L10n l10n)> tap = const [],
   }) => shotScreen(
     'safety',
@@ -49,12 +50,22 @@ void main() {
           'GET $familyPath/members/ayse/safety',
           settings ?? safetyJson(watches: false),
         );
+      if (contacts > 0) {
+        app.server.answer(
+          'GET $familyPath/members/ayse/emergency-contacts',
+          contactsJson(contacts),
+        );
+      }
     },
     act: tap.isEmpty
         ? null
         : (tester, app) async {
             for (final words in tap) {
-              await tester.tap(find.text(words(app.l10n)));
+              final row = find.text(words(app.l10n));
+              // With large letters it stands below the edge.
+              await tester.ensureVisible(row);
+              await tester.settle();
+              await tester.tap(row);
               await tester.settle();
             }
           },
@@ -136,6 +147,12 @@ void main() {
   shot('battery', _person, tap: [(l) => l.safetyBattery(level: _percent(l))]);
 
   shot('mine', '/safety', looks: Look.all);
+  shot(
+    'mine-contacts',
+    '/safety',
+    looks: const [Look.tr, Look.en, Look.deLarge, Look.ar, Look.trHuge],
+    contacts: 2,
+  );
   shot('mine-alone', '/safety', family: familyJson(who: ['ayse']));
   shot('crash', '/safety', tap: [(l) => l.safetyCrash]);
   shot(

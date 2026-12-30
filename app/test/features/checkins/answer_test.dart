@@ -261,8 +261,8 @@ void main() {
     ]);
     app.server.emit('checkin.changed', {'id': _id, 'memberId': 'ayse'});
     await tester.settle();
-    expect(find.text('Soru kendiliğinden kapandı'), findsOneWidget);
-    expect(find.text('Telefonunu kullandığını gördük'), findsOneWidget);
+    expect(find.text('Yanıt vermene gerek kalmadı'), findsOneWidget);
+    expect(find.text('Telefonunu kullanınca soru kapandı.'), findsOneWidget);
     expect(find.text('İyiyim'), findsNothing);
   });
 

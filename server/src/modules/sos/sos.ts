@@ -8,7 +8,7 @@ import { AppError } from '../../core/errors.ts';
 import type { DeviceCaller } from '../../core/identity.ts';
 import type { LocPoint } from '../../core/shapes.ts';
 import { samePhone } from '../../core/silentChoices.ts';
-import { later, phoneTime, plus } from '../../core/time.ts';
+import { earlier, later, phoneTime, plus } from '../../core/time.ts';
 import {
   sosAlerts,
   sosFamilies,
@@ -248,12 +248,26 @@ async function tellEverybody(
   });
 }
 
+/** How long an answer may have waited for the internet. The app does not send an older one. */
+const STILL_TRUE = '1h';
+
 /** "Geliyorum", or somebody looked at it: in the app, on the notification or on the watch. */
 export function respond(
   ctx: Ctx,
   me: Member,
   sosId: string,
-  { state, at, deviceId }: { state: 'seen' | 'coming'; at: Date; deviceId: string | null | undefined },
+  {
+    state,
+    at: saidAt,
+    deviceId,
+    isClockRight = true,
+  }: {
+    state: 'seen' | 'coming';
+    at: Date;
+    deviceId: string | null | undefined;
+    /** Of the phone that says `at`. Only its native code compares its clock with ours. */
+    isClockRight?: boolean;
+  },
 ): Promise<Sos> {
   return ctx.db.transaction(async (tx) => {
     const emergency = await claim(ctx, sosId);
@@ -262,6 +276,10 @@ export function respond(
     if (view.memberId === me.id) throw new AppError('forbidden');
     // Nobody is told off for being late.
     if (view.endedAt) return view;
+    const { alertedAt } = emergency.sos;
+    const at = isClockRight
+      ? saidAt
+      : believable(saidAt, { now: ctx.clock.now(), since: view.startedAt, alertedAt });
 
     // Whoever shares two families with the person answers for both.
     const families = await openFamilies(ctx, emergency);
@@ -272,7 +290,7 @@ export function respond(
       .onConflictDoNothing();
     /** The first answer to this alarm counts, not the last. */
     const first = (column: AnyPgColumn) =>
-      sql`case when ${column} >= ${emergency.sos.alertedAt} then ${column} else ${at} end`;
+      sql`case when ${column} >= ${alertedAt} then ${column} else ${at} end`;
     await tx
       .update(sosResponses)
       .set({
@@ -286,6 +304,16 @@ export function respond(
     refresh(ctx, emergency, families);
     return (await seenBy(ctx, me, emergency)) ?? view;
   });
+}
+
+/**
+ * When somebody answered whose phone may have a wrong clock. Nobody can answer before they know of it, `since`: then the
+ * clock is slow, and they may be on their way right now. So that counts, as given at the alarm.
+ */
+function believable(at: Date, { now, since, alertedAt }: { now: Date; since: Date; alertedAt: Date }): Date {
+  // Whoever wanted to come so long ago may have been held up since then, and nobody must wait for them.
+  if (at >= since && at < plus(now, `-${STILL_TRUE}`)) throw new AppError('gone');
+  return later(earlier(at, now), alertedAt);
 }
 
 const idsOf = (families: Alerted[], userId: string) =>

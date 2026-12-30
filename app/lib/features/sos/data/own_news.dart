@@ -15,6 +15,7 @@ class Helper {
     this.sms,
     this.presence,
     this.howFar,
+    this.setOff,
     this.isFamily = true,
   });
 
@@ -33,6 +34,9 @@ class Helper {
   final PresenceState? presence;
   final HowFar? howFar;
 
+  /// How long ago they said that they are coming.
+  final Duration? setOff;
+
   /// Not somebody from outside, who only gets a text message.
   final bool isFamily;
 
@@ -47,10 +51,22 @@ class Helper {
   /// What happened to this person, as a sentence of its own.
   String words(FbFormat format) {
     final l10n = format.l10n;
-    if (state == FbPersonState.coming && howFar != null) {
-      return format.sentence(howFar!.away(format));
+    if (state == FbPersonState.coming) {
+      if (_onTheWay(format) case final way?) return format.sentence(way);
     }
     return knows ? state.words(l10n)! : format.sentence(trouble(format));
+  }
+
+  /// "4 dakika uzakta, 12 dk önce yola çıktı". It may have waited for the internet, so
+  /// it is only new when it really was said just now.
+  String? _onTheWay(FbFormat format) {
+    final setOff = this.setOff;
+    final parts = [
+      ?howFar?.away(format),
+      if (setOff != null && setOff >= const Duration(minutes: 2))
+        format.l10n.sosSetOff(when: format.ago(format.now.subtract(setOff))),
+    ];
+    return parts.isEmpty ? null : parts.join(format.comma);
   }
 
   /// Why they do not know yet and what is done about it, as inside a sentence:
@@ -89,13 +105,15 @@ class OwnNews {
   });
 
   /// [passed] is the time since the call for help. Without a [family] the names come
-  /// from the phone, which keeps them for the text messages.
+  /// from the phone, which keeps them for the text messages. [setOff]: how long after it
+  /// somebody said that they are coming.
   factory OwnNews.of(
     SosProgress progress, {
     required DateTime now,
     required Duration passed,
     FamilyState? family,
     Locations locations = const Locations(),
+    Map<String, Duration> setOff = const {},
     bool isOffline = false,
   }) {
     final texts = {for (final sms in progress.sms) ?sms.memberId: sms};
@@ -127,6 +145,10 @@ class OwnNews {
           howFar: progress.coming.contains(id)
               ? HowFar.of(locations[id]?.point, here, now: now)
               : null,
+          setOff: switch (setOff[id]) {
+            final after? => passed - after,
+            null => null,
+          },
         );
 
     final others = family?.others ?? const <Member>[];
@@ -228,11 +250,13 @@ class OwnNews {
   String line(FbFormat format) {
     final l10n = format.l10n;
     final coming = _all(FbPersonState.coming);
+    if (coming.length == 1) {
+      if (coming.single._onTheWay(format) case final way?) {
+        return format.sentence(way);
+      }
+    }
     if (HowFar.nearest(coming.map((one) => one.howFar)) case final nearest?) {
-      final away = nearest.away(format);
-      return coming.length == 1
-          ? format.sentence(away)
-          : l10n.sosNearest(away: away);
+      return l10n.sosNearest(away: nearest.away(format));
     }
     final seen = _all(FbPersonState.seen);
     if (coming.isNotEmpty || seen.isNotEmpty) {

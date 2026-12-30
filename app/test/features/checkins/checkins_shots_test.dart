@@ -131,6 +131,20 @@ void main() {
     looks: const [Look.tr, Look.ar],
   );
   shot(
+    'closed-unanswered',
+    checkinJson(
+      from: const ['ayse'],
+      to: 'nermin',
+      asked: const Duration(hours: 13),
+      shown: const Duration(hours: 13),
+      first: const ['kemal'],
+      state: 'expired',
+      ended: const Duration(hours: 1),
+    ),
+    me: 'nermin',
+    looks: const [Look.tr],
+  );
+  shot(
     'taken-back',
     toNermin(state: 'cancelled', endedBy: 'withdrawn', closedBy: 'ayse'),
     me: 'nermin',

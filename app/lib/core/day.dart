@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:fambrella/core/server_clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The present day at midnight. Watch it for everything that belongs to a day: it
@@ -12,7 +13,10 @@ class DayNotifier extends Notifier<DateTime> {
 
   @override
   DateTime build() {
-    ref.onDispose(() => _midnight?.cancel());
+    final time = ref.watch(serverClockProvider)..addListener(check);
+    ref
+      ..onDispose(() => time.removeListener(check))
+      ..onDispose(() => _midnight?.cancel());
     return _today();
   }
 

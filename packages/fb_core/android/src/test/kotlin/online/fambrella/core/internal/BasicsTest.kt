@@ -70,6 +70,45 @@ class ServerClockTest {
         clock.set(Instant.ofEpochMilli(1_500_000))
         assertEquals(elapsed + 7_000, clock.toElapsed(Instant.ofEpochMilli(1_507_000)))
     }
+
+    @Test
+    fun `a phone ten minutes fast or slow rings when the server does, and the app hears by how much it is off`() {
+        for (wrong in listOf(TEN_MINUTES, -TEN_MINUTES)) {
+            val start = 1_800_000_000_000
+            val end = Instant.ofEpochMilli(start + 24 * MINUTE)
+            wall = start + wrong
+            elapsed = 5_000
+            boot = 1
+            val clock = ServerClock({ wall }, { elapsed }, { boot }, { automatic })
+            assertEquals(0, clock.ahead())
+            clock.set(Instant.ofEpochMilli(start))
+            assertEquals(-wrong, clock.ahead())
+            assertEquals(elapsed + 24 * MINUTE, clock.toElapsed(end))
+
+            // Without internet, after ten minutes, switched off and on again.
+            pass(TEN_MINUTES)
+            elapsed = 9_000
+            boot = 2
+            val after = ServerClock({ wall }, { elapsed }, { boot }, { automatic }).apply { restore(clock.known) }
+            assertEquals(-wrong, after.ahead())
+            assertEquals(elapsed + 14 * MINUTE, after.toElapsed(end))
+        }
+    }
+
+    @Test
+    fun `the app hears it when somebody puts the phone's clock right or wrong`() {
+        clock.set(Instant.ofEpochMilli(1_500_000))
+        assertEquals(500_000, clock.ahead())
+        wall = 1_500_000
+        assertEquals(0, clock.ahead())
+        wall = 1_500_000 + TEN_MINUTES
+        assertEquals(-TEN_MINUTES, clock.ahead())
+    }
+
+    private companion object {
+        const val MINUTE = 60_000L
+        const val TEN_MINUTES = 10 * MINUTE
+    }
 }
 
 class AwakeTimeTest {

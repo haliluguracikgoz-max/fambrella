@@ -102,9 +102,9 @@ internal class ScenesTest {
     @Test
     fun `what is wrong is said in words, with a sign`() {
         val scene = family(s.facts(s.summary(
-            s.mehmet.with(state = "unreachable", seen = 52), s.zeynep.with(state = "off", seen = 130), s.can.with(state = "paused", place = null), s.elif.with(state = "hidden", place = null),
+            s.mehmet.with(state = "unreachable", seen = 52), s.zeynep.with(state = "off", seen = 130), s.can.with(state = "paused", place = null, seen = 100), s.elif.with(state = "hidden", place = null),
         )))
-        assertEquals(listOf("Mehmet: Ulaşılamıyor, 50 dk", "Zeynep: Telefon kapalı, 2 sa", "Can: Koruma kapalı", "Elif: Konum kapalı"), scene.seen())
+        assertEquals(listOf("Mehmet: Ulaşılamıyor, 50 dk", "Zeynep: Telefon kapalı, 2 sa", "Can: Koruma kapalı, 1 sa", "Elif: Konum kapalı"), scene.seen())
         assertEquals(listOf(Person.Sign.NoSignal, Person.Sign.Off, Person.Sign.Paused, Person.Sign.Hidden), scene.people.map { it.sign })
         assertTrue(scene.people.all { it.dim })
     }
@@ -142,7 +142,7 @@ internal class ScenesTest {
     fun `nobody signed in, nothing known yet, nobody else, nobody who shares`() {
         val out = family(s.facts(null, signedIn = false))
         assertEquals("Ailen burada görünür", out.across.said())
-        assertEquals("Giriş yap", assertIs<Lower.SignedOut>(out.lower).text)
+        assertEquals("Giriş yap", assertIs<Lower.Closed>(out.lower).text)
         assertEquals("Ailen burada görünür", family(s.facts(null)).across.said())
         assertIs<Lower.Everyday>(family(s.facts(null)).lower)
         assertEquals("Aileni davet et", family(s.facts(s.summary())).across.said())
@@ -159,6 +159,56 @@ internal class ScenesTest {
         assertEquals("/protection", scene.across?.link)
         assertTrue(scene.people.all { it.first == null && it.second == null && it.sign == null })
         assertIs<Lower.Everyday>(scene.lower, "I'm OK still works, and a question from before is over")
+    }
+
+    // ---------------------------------------------------------------- the licence is over
+
+    @Test
+    fun `when the licence is over the family is gone, and the way back and the SOS are there`() {
+        val scene = family(s.facts(off = true, press = s.press(Press.State.Waiting)))
+        assertEquals(emptyList(), scene.people)
+        assertEquals("Fambrella kapalı", scene.across.said())
+        assertEquals("Ailen seni göremez", scene.across?.more?.texts?.single())
+        assertEquals(Lower.Closed("Yeniden aç", "Kapalı", "/licence", call = null), scene.lower)
+        assertEquals(setOf("/licence"), setOf(scene.home, scene.across?.link))
+        assertEquals(OkScene(OkFace("Kapalı", OkFace.Mood.Off, "Fambrella kapalı"), null), ok(s.facts(off = true, press = s.press(Press.State.Waiting))))
+        assertIs<SosScene.Ready>(scenes.sos(s.facts(off = true)))
+    }
+
+    @Test
+    fun `where emergencies are closed to whoever is off, both red buttons call the number`() {
+        val facts = s.facts(off = true, canCall = false, paused = true)
+        val call = assertIs<SosScene.Call>(scenes.sos(facts))
+        assertEquals("112 aranır. Ailene haber gitmez.", call.spoken)
+        assertEquals(Lower.Closed("Yeniden aç", "Kapalı", "/licence", call), family(facts).lower)
+        assertEquals("Fambrella kapalı", family(facts).across.said())
+    }
+
+    @Test
+    fun `nobody reads "off" while an SOS runs, their own or somebody else's`() {
+        val own = family(s.facts(off = true, ownSos = OwnAlarm("s-1", sending = false)))
+        assertEquals("Fambrella", own.across.said())
+        assertNull(own.across?.more)
+        assertEquals(Lower.OwnSos("SOS açık", null), own.lower)
+        assertEquals("SOS açık", scenes.sos(s.facts(off = true, ownSos = OwnAlarm("s-1", sending = false))).spoken)
+
+        val called = family(s.facts(off = true, calls = s.calls(s.zeynep, 3)))
+        assertNull(called.across)
+        assertEquals("Zeynep: SOS, 14:02", called.seen().single())
+        assertEquals(Person.Panel.Alarm, called.people.single().panel)
+        assertEquals("/sos/s-m-zeynep?family=f-1", called.people.single().link)
+        assertEquals("Yeniden aç", assertIs<Lower.Closed>(called.lower).text)
+        assertEquals(called.seen(), family(s.facts(off = true, calls = s.calls(s.zeynep, 3), ownSos = OwnAlarm("s-1", sending = false))).seen())
+    }
+
+    @Test
+    fun `somebody else whose app is off is pale, with the sign of a pause, and in words of their own`() {
+        val scene = family(s.facts(s.summary(s.mehmet, s.can.with(state = "paused", place = null, battery = null, seen = 60 * 50, off = true))))
+        val can = scene.people.last()
+        assertEquals("Can: Fambrella kapalı, 2 gün", can.seen())
+        assertEquals("Can: Fambrella kapalı, 2 gündür", can.spoken.replace('\u00A0', ' '))
+        assertEquals(Person.Sign.Paused, can.sign)
+        assertTrue(can.dim)
     }
 
     // ---------------------------------------------------------------- questions and presses
@@ -244,7 +294,7 @@ internal class ScenesTest {
         val call = assertIs<SosScene.Call>(scenes.sos(s.facts(null, signedIn = false)))
         assertEquals("112", call.number)
         assertEquals("112 aranır. Ailene haber gitmez.", call.spoken)
-        assertEquals(call, assertIs<Lower.SignedOut>(family(s.facts(null, signedIn = false)).lower).call)
+        assertEquals(call, assertIs<Lower.Closed>(family(s.facts(null, signedIn = false)).lower).call)
         assertIs<SosScene.Ready>(scenes.sos(s.facts()))
     }
 
@@ -284,7 +334,7 @@ internal class ScenesTest {
         for (facts in samples) {
             var now = facts.now
             repeat(12) {
-                fun at(moment: java.time.Instant) = Facts(true, false, facts.summary, facts.connected, facts.heardAt, null, facts.press, emptySet(), "112", moment)
+                fun at(moment: java.time.Instant) = Facts(true, false, true, false, facts.summary, emptyList(), facts.connected, facts.heardAt, null, facts.press, emptySet(), "112", moment)
                 val clock = Clockwork(now)
                 val scene = scenes.family(at(now), clock)
                 val next = clock.next ?: return@repeat

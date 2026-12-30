@@ -17,10 +17,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import online.fambrella.core.ActivityKind
 import online.fambrella.core.AlertPort
 import online.fambrella.core.Delivery
 import online.fambrella.core.DeviceConfig
 import online.fambrella.core.DeviceSession
+import online.fambrella.core.DeviceStorage
+import online.fambrella.core.Envelope
 import online.fambrella.core.Face
 import online.fambrella.core.Faces
 import online.fambrella.core.FbCoreApi
@@ -45,12 +48,15 @@ internal inline fun <reified T : Any> nothing(): T =
 internal class FakeCore(
     private val context: Context,
     override val scope: CoroutineScope,
+    override val storage: FakeStorage = FakeStorage(),
     private val clock: () -> Instant,
 ) : FbCoreApi by nothing() {
     override val session = MutableStateFlow<DeviceSession?>(DeviceSession("https://api.example.com", "d-1", "token", "tr"))
     override val config = MutableStateFlow<DeviceConfig?>(Samples.config(Samples.mehmet, Samples.zeynep.with(since = 45)))
     override val link = MutableStateFlow(LinkState(connected = true, since = Samples.now, heardAt = Samples.now))
     override val paused = MutableStateFlow(false)
+    override val leaving = MutableStateFlow(false)
+    override val envelopes = MutableSharedFlow<Envelope>(extraBufferCapacity = 8)
     override val appVisible = MutableStateFlow(false)
     override val ports = Ports()
     override val faces = FakeFaces()
@@ -59,6 +65,9 @@ internal class FakeCore(
     /** What was sent, and the answer to it. */
     val sent = mutableListOf<String>()
     var answer = CompletableDeferred<Delivery>()
+
+    /** What we have reported as a sign of life. */
+    val used = mutableListOf<ActivityKind>()
 
     /** An "I'm OK" from before a restart. */
     var pending = false
@@ -85,8 +94,27 @@ internal class FakeCore(
         return answer.await()
     }
 
+    override fun reportActivity(kind: ActivityKind, at: Instant) {
+        used += kind
+    }
+
     override fun onClear(block: suspend () -> Unit) {
         clear = block
+    }
+
+    /** The same phone after its process was killed. */
+    fun restarted(scope: CoroutineScope) = FakeCore(context, scope, storage, clock).also {
+        it.session.value = session.value
+        it.config.value = config.value
+        it.paused.value = paused.value
+        it.ports.alert = ports.alert
+    }
+
+    /** They sign out during their own SOS. */
+    suspend fun leave() {
+        clear()
+        config.value = null
+        leaving.value = true
     }
 
     suspend fun signOut() {
@@ -98,6 +126,21 @@ internal class FakeCore(
     override val queue = object : OutboundQueue by nothing() {
         override suspend fun isPending(key: String) = pending && key == "ok"
         override val results get() = this@FakeCore.results
+    }
+}
+
+/** What stays when the process ends. */
+internal class FakeStorage : DeviceStorage by nothing() {
+    val files = mutableMapOf<String, ByteArray>()
+
+    override suspend fun read(name: String) = files[name]
+
+    override suspend fun write(name: String, bytes: ByteArray) {
+        files[name] = bytes
+    }
+
+    override suspend fun delete(name: String) {
+        files -= name
     }
 }
 
@@ -121,9 +164,9 @@ internal class FakeAlert : AlertPort by nothing() {
     override val quiet = MutableStateFlow(false)
     override val sos = MutableStateFlow<OwnSos?>(null)
 
-    fun runs(kind: SosKind, stage: SosStage = SosStage.Sent) {
+    fun runs(kind: SosKind, stage: SosStage = SosStage.Sent, at: Instant = Samples.now) {
         quiet.value = kind == SosKind.Silent
-        sos.value = OwnSos("s-1", kind, Samples.now, stage, emptyList())
+        sos.value = OwnSos("s-1", kind, at, stage, emptyList())
     }
 
     fun isOver() {

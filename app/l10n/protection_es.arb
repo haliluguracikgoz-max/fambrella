@@ -24,6 +24,7 @@
   "protectionConnected": "En contacto con tu familia",
   "protectionConnectedNow": "Con conexión",
   "protectionOthersFine": "{n, plural, one{El otro está en orden} other{Los otros {n} están en orden}}",
+  "protectionInOrder": "En orden",
   "protectionAllFine": "Todos los ajustes están en orden",
   "protectionLacks": "{what, select, battery{La conexión puede cortarse} batteryOften{La conexión se corta a menudo} silentOverride{La sirena podría no sonar} fullScreen{El SOS no se abre en la pantalla de bloqueo} notifications{Las notificaciones no llegan} location{Tu ubicación no se envía} locationClosed{Tu ubicación no se envía con la aplicación cerrada} theirLocation{Su ubicación no llega} theirLocationClosed{Su ubicación no llega con la aplicación cerrada} unused{Si pasa meses sin abrirse, el teléfono suspende la aplicación} exactAlarm{Los recordatorios pueden llegar tarde} other{Sin internet, el SOS no sale por SMS}}",
   "protectionBecause": "{what, select, battery{El teléfono puede detener la aplicación para ahorrar batería} other{Con «No molestar» activado}}",

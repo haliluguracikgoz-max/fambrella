@@ -32,7 +32,7 @@ internal class Disc(width: Int, height: Int, private val type: Type) {
         val (ground, ink) = when {
             question != null -> palette.sun to palette.onSun
             scene.face.mood == OkFace.Mood.Done -> palette.safe to palette.onSafe
-            else -> palette.calm to if (scene.face.mood == OkFace.Mood.Busy) palette.inkSoft else palette.ink
+            else -> palette.calm to if (scene.face.mood == OkFace.Mood.Busy || scene.face.mood == OkFace.Mood.Off) palette.inkSoft else palette.ink
         }
         ground(canvas, ground, if (ground == palette.calm) palette.edge else ground)
         val sign = scene.face.mood.icon

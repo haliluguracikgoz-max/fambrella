@@ -64,6 +64,8 @@ internal fun Int.over(other: Int, share: Float): Int {
 
 /** The type of the brand in the sizes of the widgets. */
 internal enum class Role(val weight: Int, val size: Float, val line: Float, val grows: Boolean = true) {
+    /** What stands in the place of the whole family. */
+    Title(600, 17f, 24f),
     /** The words on a button and the first line under a face. */
     Label(600, 15f, 20f),
     /** The same where a longer word has to fit. */

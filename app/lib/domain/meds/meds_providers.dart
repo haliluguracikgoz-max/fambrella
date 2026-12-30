@@ -63,6 +63,7 @@ class FamilyMeds {
     meds: _meds,
     doses: _doses,
     now: clock.now(),
+    isOff: family.member(memberId)?.hearsNothing ?? false,
   );
 
   PersonMeds get mine => of(family.myId);

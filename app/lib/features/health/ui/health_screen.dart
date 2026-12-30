@@ -47,7 +47,7 @@ class HealthScreen extends ConsumerWidget {
     if (person == null ||
         !person.isActive ||
         !family.canSee(person, Private.health)) {
-      return FbPage(title: title, body: const FbGone());
+      return const FbPage(body: FbGone());
     }
 
     final provider = healthCardProvider(person.id);

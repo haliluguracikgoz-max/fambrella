@@ -13,6 +13,12 @@
     <string name="fb_widget_soon">هنا تظهر عائلتك</string>
     <string name="fb_widget_nobody_shares">مشاركة الموقع متوقفة</string>
 
+    <!-- The licence is over: Fambrella is off on this phone. The first two also stand under somebody else whose app is off. -->
+    <string name="fb_widget_closed">Fambrella متوقف</string>
+    <string name="fb_widget_closed_short">متوقف</string>
+    <string name="fb_widget_unseen">لا تراك عائلتك</string>
+    <string name="fb_widget_open_again">تشغيل</string>
+
     <!-- Under a person: where, or what is wrong. The short one is used when the panel is narrow. -->
     <string name="fb_widget_on_map">على الخريطة</string>
     <string name="fb_widget_unreachable">الهاتف لا يستجيب</string>

@@ -32,6 +32,17 @@ class TheirProtection {
   final PhoneSettings settings;
   final bool isConnected;
   final DateTime? lastSeenAt;
+
+  /// Nothing protects [member] right now, whoever switched it off.
+  bool isOffFor(Member member) =>
+      isAppOff || member.presence?.state == PresenceState.paused;
+
+  /// What the phone allows as [member] has set it right now: in total silence not even an
+  /// alarm rings.
+  PhoneSettings settingsOf(Member member) =>
+      member.presence?.ringer == Ringer.totalSilence
+      ? settings.asMute()
+      : settings;
 }
 
 /// Only the person and an admin may read it: `family.canSee(member, Private.safety)`.

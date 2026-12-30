@@ -1,6 +1,7 @@
 package online.fambrella.widget
 
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -33,6 +34,11 @@ internal class CanopyTest {
         "trouble" to s.facts(s.summary(s.mehmet.with(state = "hidden", place = null), s.zeynep.with(state = "unreachable", seen = 90), s.can.with(state = "off", seen = 200), s.elif.with(state = "paused", place = null))),
         "old" to s.facts(s.summary(s.mehmet, s.zeynep, s.can, s.nermin, updated = 80), connected = false, heardMinutesAgo = 80),
         "signed out" to s.facts(null, signedIn = false),
+        "off" to s.facts(off = true),
+        "off, and no SOS" to s.facts(off = true, canCall = false),
+        "off, own SOS" to s.facts(off = true, ownSos = OwnAlarm("s-1", sending = false)),
+        "off, alarm" to s.facts(off = true, calls = s.calls(s.zeynep, 3)),
+        "somebody else is off" to s.facts(s.summary(s.mehmet, s.zeynep.with(state = "paused", place = null, seen = 60 * 50, off = true), s.can, s.nermin)),
     )
 
     private fun Glass.plan(facts: Facts, width: Float, height: Float): Pair<FamilyScene, FamilyPlan> {
@@ -53,7 +59,7 @@ internal class CanopyTest {
 
         /** The words under the faces with the place they take: left, top, right, bottom. */
         fun words(canopy: Canopy) = canopy.captions.map { c ->
-            val wording = Canopy.caption(c.first, c.second, c.room, canopy.under, type, canopy.grow)
+            val wording = Canopy.caption(c.first, c.second, c.room, canopy.under, type, canopy.grow, canopy.largest)
             Triple(c, wording, listOf(c.middle - wording.width / 2, c.top, c.middle + wording.width / 2, c.top + wording.height))
         }
 
@@ -138,7 +144,7 @@ internal class CanopyTest {
     fun `in the usual sizes every word is whole and everybody is there`() {
         for (lang in listOf("en", "tr", "de", "fr", "es", "pt", "ar")) for (scale in listOf(1f, 1.3f)) {
             val glass = Glass(lang, textScale = scale)
-            for (name in listOf("one", "four", "five, one has just arrived", "asked", "alarm", "trouble", "old", "signed out")) for ((w, h) in listOf(276f to 220f, 349f to 220f, 349f to 338f)) {
+            for (name in listOf("one", "four", "five, one has just arrived", "asked", "alarm", "trouble", "old", "signed out", "off", "off, and no SOS", "off, own SOS", "off, alarm", "somebody else is off")) for ((w, h) in listOf(276f to 220f, 349f to 220f, 349f to 338f)) {
                 val (scene, plan) = glass.plan(families.getValue(name), w, h)
                 val where = "$name in $lang x$scale, ${w.toInt()}x${h.toInt()} dp"
                 val canopy = assertNotNull(plan.canopy, where)
@@ -191,6 +197,43 @@ internal class CanopyTest {
             assertNotNull(canopy.across)
         }
         assertEquals(2, assertNotNull(Glass("tr").plan(families.getValue("signed out"), 130f, 220f).second.canopy).places.size)
+    }
+
+    @Test
+    fun `off, both sentences and our umbrella are there in the usual sizes, and the first one wherever there is any`() {
+        for (lang in listOf("en", "tr", "de", "fr", "es", "pt", "ar")) for (scale in listOf(1f, 1.3f)) {
+            val glass = Glass(lang, textScale = scale)
+            for ((w, h) in listOf(276f to 220f, 336f to 212f, 349f to 220f, 349f to 338f)) {
+                val said = assertNotNull(glass.plan(families.getValue("off"), w, h).second.canopy?.across, "$lang x$scale, ${w.toInt()}x${h.toInt()} dp").across
+                assertTrue(said.sign && said.more != null, "$lang x$scale, ${w.toInt()}x${h.toInt()} dp")
+            }
+            for (w in listOf(130f, 203f)) {
+                val canopy = assertNotNull(glass.plan(families.getValue("off"), w, 220f).second.canopy, "$lang x$scale, ${w.toInt()}x220 dp")
+                assertNotNull(canopy.across)
+                assertEquals(1, canopy.columns % 2, "Our umbrella hangs on a seam: $lang x$scale, ${w.toInt()}x220 dp")
+            }
+        }
+    }
+
+    @Test
+    fun `a button too narrow for its words shows our umbrella, or says how things are where nothing else does, and never half a word`() {
+        fun inner(glass: Glass, width: Float, height: Float) = glass.plan(families.getValue("off"), width, height).second.bar.buttons.first().also { assertEquals(Button.Does.LetIn, it.does) }.inner
+        fun long(glass: Glass, text: String) = ceil(ButtonLabel.of(text, null, glass.px(200f).toFloat(), glass.px(56f).toFloat(), Type(glass.context, glass.lang == "ar")).width).toInt()
+        val turkish = Glass("tr")
+        assertEquals(long(turkish, "Yeniden aç"), inner(turkish, 203f, 220f))
+        assertEquals(turkish.px(20f), inner(turkish, 130f, 220f))
+        assertEquals(long(turkish, "Kapalı"), inner(turkish, 130f, 102f))
+        assertEquals(Glass("fr").px(20f), inner(Glass("fr", textScale = 1.3f), 130f, 102f))
+    }
+
+    @Test
+    fun `all names of a widget have one size, the one that the longest needs`() {
+        val glass = Glass("de")
+        val family = s.facts(s.summary(s.mehmet.with(place = "Zuhause"), s.zeynep.with(place = "Schule"), s.can.with(place = "Schule", since = 1), s.nermin.with(place = "Park"), s.kemal.with(place = "Park")))
+        val canopy = assertNotNull(glass.plan(family, 336f, 212f).second.canopy)
+        assertEquals(Role.Small, canopy.largest)
+        assertEquals(setOf(Role.Small), Look(glass, glass.plan(family, 336f, 212f).first, glass.plan(family, 336f, 212f).second, glass.px(336f), glass.px(212f)).words(canopy).map { it.second.role }.toSet())
+        assertEquals(Role.Label, assertNotNull(glass.plan(s.facts(), 336f, 212f).second.canopy).largest)
     }
 
     @Test
