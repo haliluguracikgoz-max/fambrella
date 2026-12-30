@@ -182,7 +182,7 @@ describe('signing in', () => {
         consents: { terms: { version: '2027-01' }, health: null },
       },
     });
-    expect(await screens(result).get('/me')).toEqual({ user: result.user, memberships: [] });
+    expect(await screens(result).get('/me')).toMatchObject({ user: result.user, memberships: [] });
   });
 
   test('finds the families of somebody who comes back, and speaks the language of the new phone', async () => {
@@ -192,7 +192,7 @@ describe('signing in', () => {
 
     expect(result).toMatchObject({ isNewUser: false, user: { id: ayse.userId, lang: 'de' } });
     expect((await screens(result).get('/me')).memberships).toEqual([
-      { family: { id: ayse.familyId, name: 'Yılmaz', plan: 'free' }, memberId: ayse.id, role: 'owner' },
+      { family: { id: ayse.familyId, name: 'Yılmaz' }, memberId: ayse.id, role: 'owner' },
     ]);
   });
 

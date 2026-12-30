@@ -15,6 +15,7 @@ const member = (role: Role, id: string = role): Member => ({
   joinedAt: new Date(0),
   hasLeft: false,
   suspended: false,
+  offSince: null,
   lang: 'tr',
   timezone: 'Europe/Istanbul',
   photoId: null,

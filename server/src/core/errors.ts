@@ -3,7 +3,7 @@ import type { Text } from './i18n.ts';
 export const ERROR_STATUS = {
   invalid_request: 400,
   unauthorized: 401,
-  plan_required: 402,
+  licence_required: 402,
   forbidden: 403,
   not_found: 404,
   conflict: 409,

@@ -69,7 +69,8 @@ export interface Notification<T extends NotificationType = NotificationType> ext
   familyId: string;
   /**
    * The members who receive it. Those who left or were only invited are skipped, but a type that begins with `sos.`
-   * also reaches whoever left while that SOS was open.
+   * also reaches whoever left while that SOS was open. Whose app is off, because their licence has ended, gets only
+   * emergencies: `sos.`, `siren.`, and whatever belongs to an alarm that has told them.
    */
   to: string[];
   /** The member it is about; their face is shown. Whoever a silent SOS of theirs cuts off does not get it. */
@@ -118,6 +119,17 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
       .from(notificationPrefs)
       .where(inArray(notificationPrefs.memberId, ids));
     return receivers.filter((receiver) => rows.find((row) => row.memberId === receiver.id)?.[pref] !== false);
+  };
+
+  const evenOff = async (
+    receivers: Member[],
+    { type, tag }: Message<NotificationType>,
+  ): Promise<Member[]> => {
+    const isEmergency = type.startsWith('sos.') || type.startsWith('siren.');
+    const told = isEmergency ? null : await ctx.alarms.told(tag);
+    return receivers.filter(
+      (one) => !one.offSince || (ctx.licence.hearsAlarms(one) && (told?.has(one.id) ?? true)),
+    );
   };
 
   /** False when they have had it before. */
@@ -237,6 +249,7 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
         const ids = subject && !evenFrozen ? await ctx.emergencies.mayHear(subject.id, to) : to;
         const isStillTold = ({ hasLeft }: Member) => !hasLeft || message.type.startsWith('sos.');
         let receivers = everybody.filter((member) => ids.includes(member.id) && isStillTold(member));
+        if (receivers.some((member) => member.offSince)) receivers = await evenOff(receivers, message);
         if (pref && message.priority !== 'critical' && receivers.length > 0)
           receivers = await wants(receivers, pref);
         for (const member of receivers) {

@@ -1,6 +1,6 @@
 import type { FbModule } from '../../core/ctx.ts';
 import { routes } from './routes.ts';
-import { answer, exportOf, finish, forgetOld, heard, ringAgain, settle } from './sirens.ts';
+import { answer, exportOf, finish, forgetOld, heard, isRinging, ringAgain, settle } from './sirens.ts';
 
 /** Sounding a siren on the phone of somebody who does not hear it otherwise. */
 export const sirens: FbModule = {
@@ -16,6 +16,7 @@ export const sirens: FbModule = {
     });
     ctx.privacy.onExport('sirens', (userId) => exportOf(ctx, userId));
     ctx.cleanup.add('sirens', (now) => forgetOld(ctx, now));
+    ctx.licence.whileRunning('sirens', (userId) => isRinging(ctx, userId));
     await routes(app, ctx);
   },
 };

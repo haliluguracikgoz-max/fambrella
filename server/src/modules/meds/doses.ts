@@ -209,8 +209,9 @@ async function markMissed(ctx: Ctx, person: Member): Promise<void> {
       overdue.map((dose) => dose.id),
     ),
   );
-  await tellMissed(ctx, person, missed);
-  for (const { dose, med } of missed) {
+  // An app that is off has not reminded them, so nobody can say that they forgot it.
+  if (!person.offSince) await tellMissed(ctx, person, missed);
+  for (const { dose, med } of person.offSince ? [] : missed) {
     await writeFeed(ctx, person, { dose, med });
     if (dose.held) continue;
     await ctx.bus.emit('med.missed', {
