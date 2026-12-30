@@ -62,14 +62,18 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
 
     routes.post('/heartbeat', { schema: { body: Heartbeat, response: { 200: Answer } } }, async (req) => {
       const { device, body } = req;
-      const { timezone, battery, lastActivityAt, ringer, protection, configVersion } = body;
+      const { timezone, battery, ringer, protection, configVersion } = body;
       const now = ctx.clock.now();
+      // Every sign of life repeats when the person last did something. A time that is still to come was written down
+      // while the clock of the phone was wrong: taken for now, it would say every time that somebody is there.
+      const used = body.lastActivityAt;
+      const lastActivityAt = used && phoneTime(used, now) === used ? used : null;
       await ctx.phones.heard(device, {
         protection,
         ...batteryNews(battery),
         ...(ringer && { ringer }),
         ...(configVersion !== null && { configVersion }),
-        ...(lastActivityAt && { lastActivityAt: phoneTime(lastActivityAt, now) }),
+        ...(lastActivityAt && { lastActivityAt }),
       });
       await ctx.phones.inTimezone(device, timezone);
       if (await ctx.phones.isMain(device)) {

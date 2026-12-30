@@ -27,7 +27,7 @@
   "safetyMyStill": "{n, plural, =1{Wenn sich bei dir tagsüber 1 Stunde nichts rührt} other{Wenn sich bei dir tagsüber {n} Stunden nichts rührt}}",
   "safetyMyStillThen": "{who, select, one{Zuerst fragen wir dich. Antwortest du {close} Minuten lang nicht, bekommt {names} Bescheid, nach {family} Minuten die ganze Familie.} family{Zuerst fragen wir dich. Antwortest du {close} Minuten lang nicht, bekommt die ganze Familie Bescheid.} nobody{Zuerst fragen wir dich, aber gerade kann niemand Bescheid bekommen} other{Zuerst fragen wir dich. Antwortest du {close} Minuten lang nicht, bekommen {names} Bescheid, nach {family} Minuten die ganze Familie.}}",
   "safetyMyBattery": "Wenn dein Akku auf {level} fällt",
-  "safetyMyBatteryThen": "Und auch, wenn dein Handy ausgeht",
+  "safetyMyBatteryThen": "{who, select, other{Und auch, wenn dein Handy ausgeht}}",
   "safetySiren": "Sirene auf deinem Handy",
   "safetySirenThen": "{allowed, select, close{Nur deine Vertrauenspersonen können sie auslösen} nobody{Niemand kann sie auslösen} other{Alle in der Familie können sie auslösen}}",
   "safetySilent": "Stilles SOS",

@@ -18,6 +18,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
+import online.fambrella.core.ActivityKind
 import online.fambrella.core.DeviceSession
 import online.fambrella.core.FbPerson
 import online.fambrella.core.WithoutPerson
@@ -138,5 +139,23 @@ class NobodyTest {
         FbPerson(card) { core.onTouched(card) }.onKey(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN))
         settle(10_000) { server.told("/device/activity").isNotEmpty() }
         assertEquals(listOf("app"), server.told("/device/activity").map { it.body?.text("kind") })
+    }
+
+    @Test fun `a touch from before the clock was put right is forgotten, and the next one counts`() {
+        core.reportActivity(ActivityKind.App, core.now().plusSeconds(3 * 3600))
+        settle(10_000) { server.told("/device/activity").isNotEmpty() }
+        core.signOfLife("test")
+        settle(10_000) { server.told("/device/heartbeat").isNotEmpty() }
+        assertTrue(server.told("/device/heartbeat").isNotEmpty())
+        for (sign in server.told("/device/heartbeat")) assertNull(sign.body?.text("lastActivityAt"))
+
+        val touchedAt = core.now()
+        core.reportActivity(ActivityKind.Answer, touchedAt)
+        settle(10_000) { server.told("/device/activity").size > 1 }
+        assertEquals(listOf("app", "answer"), server.told("/device/activity").map { it.body?.text("kind") })
+        val before = server.told("/device/heartbeat").size
+        core.signOfLife("test")
+        settle(10_000) { server.told("/device/heartbeat").size > before }
+        assertEquals(touchedAt.toString(), server.told("/device/heartbeat").last().body?.text("lastActivityAt"))
     }
 }
