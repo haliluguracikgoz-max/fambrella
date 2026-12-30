@@ -219,7 +219,7 @@ Restarted with a PIN and never opened, and then in deep sleep (`prove.mjs reboot
 | Somebody drives away | noticed after 35 s | noticed after 34 s |
 | An own silent SOS | first position after 4 s | |
 | Counts as "used the phone" | nothing, until the PIN is typed; that counts | |
-| Google's geofences | **none.** Arrivals and departures are only seen by moving positions. 24 s after the PIN they are watched again | they tell it as always |
+| Google's geofences | **none**, because Google Play services do not work then. Arrivals and departures come only from moving positions, and nothing of ours can change that. 24 s after the PIN they are watched again | they tell it as always |
 
 ### Not proven yet: what only a real phone can show about location
 
