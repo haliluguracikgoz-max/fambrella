@@ -14,22 +14,16 @@
     <string name="fb_core_channel_safety_text">Safety timer, inactivity, low battery, phones that can\'t be reached, and news about an SOS.</string>
     <string name="fb_core_channel_arrivals">Arrivals and departures</string>
     <string name="fb_core_channel_arrivals_text">When people you chose arrive at a place or leave it.</string>
-    <string name="fb_core_channel_meds">Medication</string>
-    <string name="fb_core_channel_meds_text">Dose times and boxes running low.</string>
     <string name="fb_core_channel_chat">Messages</string>
     <string name="fb_core_channel_chat_text">Family chat and private messages.</string>
     <string name="fb_core_channel_calendar">Calendar</string>
     <string name="fb_core_channel_calendar_text">Reminders for appointments and events.</string>
     <string name="fb_core_channel_lists">Lists</string>
     <string name="fb_core_channel_lists_text">Tasks given to you and changes in lists.</string>
-    <string name="fb_core_channel_mood">Mood</string>
-    <string name="fb_core_channel_mood_text">The daily question and how your family feels.</string>
     <string name="fb_core_channel_family">Family</string>
     <string name="fb_core_channel_family_text">People joining or leaving, and other news.</string>
     <string name="fb_core_channel_service">Connection</string>
     <string name="fb_core_channel_service_text">The permanent notification that shows whether this phone is connected to your family.</string>
-    <string name="fb_core_channel_health">Health card</string>
-    <string name="fb_core_channel_health_text">Your health card on the lock screen.</string>
 
     <!-- The one permanent notification -->
     <string name="fb_core_service_connected">Connected to your family</string>

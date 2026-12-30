@@ -1,7 +1,5 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { readEnv } from '../src/core/env.ts';
 import * as schema from '../src/db/schema/index.ts';
@@ -11,7 +9,8 @@ import { kit, schemaSql } from './schema.ts';
  * node scripts/db.ts push       brings the development database to the tables in the code. If that fails: reset
  * node scripts/db.ts reset      the same after deleting everything
  * node scripts/db.ts migration  writes the first migration again. Only until the first release!
- * node scripts/db.ts migrate    applies the migrations, before the server starts in production
+ *
+ * What it writes is applied by `migrate.ts`.
  */
 const folder = fileURLToPath(new URL('../drizzle', import.meta.url));
 const url = new URL(readEnv({ ...process.env, APP_ENV: 'development' }).DATABASE_URL);
@@ -78,10 +77,6 @@ const commands: Record<string, () => Promise<void>> = {
     await push();
   },
   migration,
-  async migrate() {
-    await withClient(url.href, (client) => migrate(drizzle(client), { migrationsFolder: folder }));
-    say('The database is up to date');
-  },
 };
 const command = commands[process.argv[2] ?? ''];
 if (!command) throw new Error(`Use one of: ${Object.keys(commands).join(', ')}`);

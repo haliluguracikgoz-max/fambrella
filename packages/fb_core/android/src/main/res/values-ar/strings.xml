@@ -14,22 +14,16 @@
     <string name="fb_core_channel_safety_text">مؤقّت الأمان، وعدم الحركة، وضعف البطارية، والهاتف الذي لا يستجيب، وأخبار نداء الاستغاثة.</string>
     <string name="fb_core_channel_arrivals">الوصول والمغادرة</string>
     <string name="fb_core_channel_arrivals_text">عندما يصل من اخترتهم إلى مكان أو يغادرونه.</string>
-    <string name="fb_core_channel_meds">الأدوية</string>
-    <string name="fb_core_channel_meds_text">مواعيد الجرعات، والأدوية التي على وشك النفاد.</string>
     <string name="fb_core_channel_chat">الرسائل</string>
     <string name="fb_core_channel_chat_text">محادثة العائلة والرسائل الخاصة.</string>
     <string name="fb_core_channel_calendar">التقويم</string>
     <string name="fb_core_channel_calendar_text">تذكيرات المواعيد والمناسبات.</string>
     <string name="fb_core_channel_lists">القوائم</string>
     <string name="fb_core_channel_lists_text">المهام المطلوبة منك، وما تغيّر في القوائم.</string>
-    <string name="fb_core_channel_mood">المزاج</string>
-    <string name="fb_core_channel_mood_text">سؤال اليوم ومزاج العائلة.</string>
     <string name="fb_core_channel_family">العائلة</string>
     <string name="fb_core_channel_family_text">من ينضمّ إلى العائلة ومن يغادرها، وأخبار أخرى.</string>
     <string name="fb_core_channel_service">الاتصال بالعائلة</string>
     <string name="fb_core_channel_service_text">إشعار دائم يُظهر إن كان هذا الهاتف متصلًا بعائلتك.</string>
-    <string name="fb_core_channel_health">البطاقة الصحية</string>
-    <string name="fb_core_channel_health_text">بطاقتك الصحية على شاشة القفل.</string>
 
     <!-- The one permanent notification -->
     <string name="fb_core_service_connected">متصل بعائلتك</string>
