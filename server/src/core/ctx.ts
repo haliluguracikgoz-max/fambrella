@@ -1,9 +1,11 @@
 import type { Access } from './access.ts';
+import type { Accounts } from './accounts.ts';
 import type { Actions } from './actions.ts';
 import type { Alarms } from './alarms.ts';
 import type { Background } from './background.ts';
 import type { Bus } from './bus.ts';
 import type { Cleanup } from './cleanup.ts';
+import type { Consents } from './consents.ts';
 import type { Database, Db } from './db.ts';
 import type { Dev } from './dev.ts';
 import type { DeviceConfigService } from './deviceConfig.ts';
@@ -19,7 +21,7 @@ import type { Live } from './live.ts';
 import type { Logger } from './log.ts';
 import type { Mailer } from './mail/index.ts';
 import type { Media } from './media/index.ts';
-import type { Notify } from './notify.ts';
+import type { Notify, TellPerson } from './notify.ts';
 import type { Phones } from './phones.ts';
 import type { Plans } from './plan.ts';
 import type { Positions } from './positions.ts';
@@ -46,6 +48,9 @@ export interface Ctx {
   t: Translate;
 
   access: Access;
+  /** Signing out, leaving a family, deleting it or the account. */
+  accounts: Accounts;
+  consents: Consents;
   shares: Shares;
   grants: Grants;
   positions: Positions;
@@ -59,6 +64,8 @@ export interface Ctx {
   link: Link;
   actions: Actions;
   notify: Notify;
+  /** For what concerns somebody themselves and not one of their families, for example a new sign-in. */
+  tellPerson: TellPerson;
   /** For what must not end with nobody: who was reached, and who is told next. */
   alarms: Alarms;
 

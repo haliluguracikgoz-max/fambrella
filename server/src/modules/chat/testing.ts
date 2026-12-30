@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
-import { members, type Role } from '../../db/schema/index.ts';
+import type { Role } from '../../db/schema/index.ts';
 import type { Client, Json } from '../../testing/client.ts';
 import type { Kit, TestMember, TestUser } from '../../testing/kit.ts';
 import { join } from '../families/membership.ts';
@@ -54,11 +53,7 @@ export async function joinLater(
   };
 }
 
-export async function leave(kit: Kit, { id, familyId, userId }: TestMember): Promise<void> {
-  await kit.ctx.db
-    .update(members)
-    .set({ status: 'left', leftAt: kit.ctx.clock.now() })
-    .where(eq(members.id, id));
-  await kit.ctx.bus.emit('member.left', { familyId, memberId: id, userId });
+export async function leave(kit: Kit, who: TestMember): Promise<void> {
+  await kit.ctx.accounts.leave(await who.me(), { removed: false });
   await kit.settle();
 }
