@@ -23,6 +23,9 @@ const FACTS = {
   birthDate: '1985-06-12',
 };
 
+/** What an answer says beyond the facts when there is no plan. */
+const AROUND = { waiting: false, medicines: [], contacts: expect.any(Array) as unknown };
+
 const cardOf = (by: TestMember, person = by) => by.get(`/members/${person.id}/health-card`);
 const write = (by: TestMember, person: TestMember, change: object = {}) =>
   by.put(`/members/${person.id}/health-card`, { ...NOTHING, ...change });
@@ -34,7 +37,7 @@ const contact = (person: TestMember, position: number, name: string, phone: stri
 describe('the health card', () => {
   test('is empty at first and keeps what the person writes', async () => {
     const { nermin } = await home();
-    expect(await cardOf(nermin)).toEqual({ ...NOTHING, waiting: false });
+    expect(await cardOf(nermin)).toEqual({ ...NOTHING, ...AROUND });
 
     const card = await write(nermin, nermin, {
       ...FACTS,
@@ -44,7 +47,7 @@ describe('the health card', () => {
       ...NOTHING,
       ...FACTS,
       allergies: ['Arı sokması', 'Penisilin'],
-      waiting: false,
+      ...AROUND,
     });
     expect(await cardOf(nermin)).toEqual(card);
     expect(kit.pushes(nermin)).toEqual([]);
@@ -61,6 +64,25 @@ describe('the health card', () => {
       await write(person, nermin, FACTS).fails('forbidden');
     }
     expect(await cardOf(nermin)).toMatchObject({ bloodType: 'B+' });
+  });
+
+  test('says itself what else stands on the locked phone', async () => {
+    const { ayse, nermin, elif, mehmet } = await fullHouse();
+    await add(nermin, nermin, { name: 'Tansiyon ilacı' });
+    await write(nermin, nermin, { showOnLockScreen: true });
+    const { medicines, contacts } = await lockScreen(nermin);
+    // As long as she has chosen nobody it is Ayşe, who is close to her.
+    expect(await cardOf(nermin)).toMatchObject({ medicines, contacts: [{ ...contacts[0], id: null }] });
+
+    await contact(nermin, 0, 'Selin', '+90 555 000 00 07', 'Kardeşi');
+    for (const person of [nermin, ayse, elif]) {
+      const card = await cardOf(person, nermin);
+      expect(card.contacts).toMatchObject([{ name: 'Selin', id: expect.any(String) }]);
+      expect(card.medicines).toEqual(medicines);
+    }
+    // An adult decides alone, and whom Mehmet would call is nobody's business.
+    await contact(mehmet, 0, 'Kemal', '+90 555 000 00 06', 'Babası');
+    for (const person of [ayse, elif]) expect((await cardOf(person, mehmet)).contacts).toBeNull();
   });
 
   test('does not exist for another family', async () => {
@@ -170,7 +192,7 @@ describe('without a yes', () => {
     expect(await write(ayse, nermin, FACTS)).toMatchObject({ ...FACTS, waiting: true });
     expect(await cardOf(ayse, nermin)).toMatchObject({ ...FACTS, waiting: true });
     for (const other of [mehmet, elif, nermin]) {
-      expect(await cardOf(other, nermin)).toEqual({ ...NOTHING, waiting: false });
+      expect(await cardOf(other, nermin)).toEqual({ ...NOTHING, ...AROUND });
     }
     expect(kit.pushes(nermin)).toMatchObject([
       {
@@ -200,7 +222,7 @@ describe('without a yes', () => {
       allergies: ['Penisilin', 'Arı sokması'],
       notes: 'İşitme cihazım var',
       birthDate: '1954-02-03',
-      waiting: false,
+      ...AROUND,
     });
     for (const author of [ayse, mehmet]) {
       expect(kit.pushes(author)).toMatchObject([
@@ -214,7 +236,7 @@ describe('without a yes', () => {
     await write(ayse, nermin, FACTS);
     kit.clear();
     await refuse(nermin);
-    expect(await cardOf(ayse, nermin)).toEqual({ ...NOTHING, waiting: false });
+    expect(await cardOf(ayse, nermin)).toEqual({ ...NOTHING, ...AROUND });
     expect(kit.pushes(ayse)).toMatchObject([
       { title: 'Nermin sağlık bilgilerinin saklanmasını istemiyor', body: 'Girdiklerin silindi.' },
     ]);
@@ -225,7 +247,7 @@ describe('without a yes', () => {
     await add(nermin, nermin);
     await write(nermin, nermin, { ...FACTS, showOnLockScreen: true });
     await refuse(nermin);
-    expect(await cardOf(nermin)).toEqual({ ...NOTHING, showOnLockScreen: true, waiting: false });
+    expect(await cardOf(nermin)).toEqual({ ...NOTHING, showOnLockScreen: true, ...AROUND });
     expect(await lockScreen(nermin)).toMatchObject({ name: 'Nermin', bloodType: null, medicines: [] });
     // Agreeing again brings nothing back.
     await agree(nermin);

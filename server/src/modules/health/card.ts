@@ -62,8 +62,23 @@ export async function readCard(ctx: Ctx, me: Member, memberId: string): Promise<
   const { includeMeds, showOnLockScreen } = switches;
   const agreed = await hasAgreed(ctx, person.userId);
   const draft = agreed || me.id === person.id ? null : await draftOf(ctx, person, me);
-  return { ...factsOf(draft ?? row ?? NOTHING), includeMeds, showOnLockScreen, waiting: draft !== null };
+  return {
+    ...factsOf(draft ?? row ?? NOTHING),
+    includeMeds,
+    showOnLockScreen,
+    waiting: draft !== null,
+    medicines: agreed ? await medicinesToday(ctx, person) : [],
+    contacts: maySeeContacts(ctx, me, person) ? await contactsOf(ctx, person) : null,
+  };
 }
+
+const medicinesToday = (ctx: Ctx, person: Member) =>
+  medicinesOf(ctx, person.id, localDay(ctx.clock.now(), person.timezone));
+
+/** Others have a word in the safety of children and elders, and in nobody else's. */
+const maySeeContacts = (ctx: Ctx, me: Member, person: Member) =>
+  me.id === person.id ||
+  ((person.role === 'child' || person.role === 'elder') && ctx.access.can(me, 'meds.edit', person));
 
 export async function writeCard(
   ctx: Ctx,
@@ -166,12 +181,12 @@ export async function lockScreenCard(ctx: Ctx, owner: DeviceOwner): Promise<Devi
     .from(users)
     .where(eq(users.id, owner.userId));
   const agreed = await hasAgreed(ctx, owner.userId);
-  const today = localDay(ctx.clock.now(), owner.timezone);
+  const contacts = await contactsOf(ctx, member);
   return {
     name: user?.name ?? member.displayName,
     ...(agreed ? factsOf(card) : NOTHING),
-    medicines: agreed && card.includeMeds ? await medicinesOf(ctx, member.id, today) : [],
-    contacts: await contactsOf(ctx, member),
+    medicines: agreed && card.includeMeds ? await medicinesToday(ctx, member) : [],
+    contacts: contacts.map(({ name, phone, relation }) => ({ name, phone, relation })),
   };
 }
 
@@ -179,6 +194,7 @@ export async function lockScreenCard(ctx: Ctx, owner: DeviceOwner): Promise<Devi
 async function contactsOf(ctx: Ctx, member: Member) {
   const chosen = await ctx.db
     .select({
+      id: emergencyContacts.id,
       name: emergencyContacts.name,
       phone: emergencyContacts.phone,
       relation: emergencyContacts.relation,
@@ -188,6 +204,6 @@ async function contactsOf(ctx: Ctx, member: Member) {
     .orderBy(asc(emergencyContacts.position));
   if (chosen.length > 0) return chosen;
   return (await ctx.access.closeContacts(member)).flatMap(({ displayName, phone }) =>
-    phone ? [{ name: displayName, phone, relation: null }] : [],
+    phone ? [{ id: null, name: displayName, phone, relation: null }] : [],
   );
 }
