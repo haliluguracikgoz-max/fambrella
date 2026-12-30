@@ -22,7 +22,7 @@ Ama SOS verirsen, o bitene kadar bütün ailen nerede olduğunu görür, konumun
 
 ### Uyarılar neden geç geliyor ya da hiç gelmiyor? {#late-alerts}
 
-Çoğu zaman pil ayarı yüzünden: bazı telefonlar pili korumak için o an kullanmadığın uygulamaları durdurur. **Menü** sekmesinde **Koruma durumu** ekranını aç. Eksik bir ayar varsa orada yazar; düğmesine dokun, seni doğru yere götürür.
+Çoğu zaman pil ayarı yüzünden: bazı telefonlar pili korumak için o an kullanmadığın uygulamaları durdurur. **Menü** sekmesinde **Koruma durumu** ekranını aç. Eksik bir ayar varsa orada yazar; butonuna dokun, seni doğru yere götürür.
 
 Telefonun kapalıysa ya da internetin yoksa ailenden gelen uyarılar sana ancak yeniden bağlanınca ulaşır. Yalnızca SOS, telefon numaran kayıtlıysa SMS ile de gelebilir.
 
@@ -36,9 +36,9 @@ Konumunu ve uyarıları tümüyle durdurmak istersen **Koruma durumu** ekranın�
 
 ### SOS’a basınca ne olur? {#sos-start}
 
-SOS düğmesini 2 saniye basılı tut. Ailendeki herkesin telefonu sessizde bile çalar ve senin nerede olduğunu gösterir. Uyarıyı kimin gördüğü ve kimin geldiği kendi ekranında yazar.
+SOS butonunu 2 saniye basılı tut. Ailendeki herkesin telefonu sessizde bile çalar ve senin nerede olduğunu gösterir. Uyarıyı kimin gördüğü ve kimin geldiği kendi ekranında yazar.
 
-Tehlike geçince “Güvendeyim” düğmesini 2 saniye basılı tut. Sen bitirmezsen SOS 12 saat sonra kendiliğinden biter. Yanlışlıkla bastıysan hemen bitirebilirsin, ailene de haber verilir.
+Tehlike geçince “Güvendeyim” butonunu 2 saniye basılı tut. Sen bitirmezsen SOS 12 saat sonra kendiliğinden biter. Yanlışlıkla bastıysan hemen bitirebilirsin, ailene de haber verilir.
 
 ### İnternet yoksa SOS gider mi, SMS ücretli mi? {#sos-sms}
 
@@ -54,7 +54,7 @@ Bir üye, acil durumda ailede kimin haber alacağını kendisi seçebilir. Bu se
 
 ### Telefonum sessizdeyken siren neden çalıyor? {#siren}
 
-Siren, telefonu sessizde ya da başka bir odada olan birine ulaşmak için var. Bu yüzden en yüksek sesle çalar. “Buradayım” düğmesine dokununca ya da 60 saniye sonra susar. Yanıt vermezsen birkaç dakika içinde iki kez daha çalar.
+Siren, telefonu sessizde ya da başka bir odada olan birine ulaşmak için var. Bu yüzden en yüksek sesle çalar. “Buradayım” butonuna dokununca ya da 60 saniye sonra susar. Yanıt vermezsen birkaç dakika içinde iki kez daha çalar.
 
 Telefonunda kimlerin siren çalabileceğine sen karar verirsin: ailedeki herkes, yalnızca yakınların ya da hiç kimse. Telefonunda alarmların sesi de kapalıysa siren çalmaz.
 
@@ -93,7 +93,7 @@ Abonelik e-posta adresine bağlıdır ve aynı adresle giriş yaptığın her te
 
 Fambrella senin için kapanır: konumun, “Nasılsın?” soruları, mesajlar ve hatırlatmalar durur. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS ve siren uyarılarını alabilirsin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz. Tehlikedeysen 112’yi ara.{{/alarms}}
 
-Hesabın ve ailen silinmez. Yeniden abone olunca Fambrella da yeniden açılır. Abone olduğun halde kapalı kalırsa aynı e-posta adresiyle giriş yaptığından emin ol, sonra **Geri yükle** düğmesine dokun.
+Hesabın ve ailen silinmez. Yeniden abone olunca Fambrella da yeniden açılır. Abone olduğun halde kapalı kalırsa aynı e-posta adresiyle giriş yaptığından emin ol, sonra **Geri yükle** butonuna dokun.
 
 {{/billing}}
 ### Hesabımı nasıl silerim? {#delete}

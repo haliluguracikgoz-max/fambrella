@@ -60,7 +60,7 @@ Hat dich jemand als Notfallkontakt eingetragen oder per E-Mail eingeladen, haben
 
 ## Standort im Hintergrund {#location}
 
-Fambrella erhebt Standortdaten auch dann, wenn die App geschlossen ist oder nicht benutzt wird. Das ist für diese Funktionen nötig: Live-Standort, Meldungen bei Ankunft und Aufbruch, begleitete Wege, Sicherheits-Timer, SOS, Unfallerkennung und Standortverlauf.
+Fambrella erfasst Standortdaten auch dann, wenn die App geschlossen ist oder nicht benutzt wird. Das ist für diese Funktionen nötig: Live-Standort, Meldungen bei Ankunft und Aufbruch, begleitete Wege, Sicherheits-Timer, SOS, Unfallerkennung und Standortverlauf.
 
 Wenn dein Handy ausgeht, meldet es noch, wo es zuletzt war. Die Berechtigung für den Standort erteilst du selbst in Android, und du kannst sie jederzeit wieder entziehen. In der App kannst du auf der Seite **Dein Schutz** den Schutz auch ganz ausschalten. Dann sendet dein Handy von sich aus nichts mehr, bis du ihn wieder einschaltest, und deine Familie sieht neben deinem Namen „Schutz aus“. Ein SOS funktioniert trotzdem; danach ist der Schutz wieder aus. Fragt Fambrella sonst bei dir nach, wenn sich lange nichts rührt, sagen wir auch deinen Vertrauenspersonen Bescheid, dass du den Schutz ausgeschaltet hast. Bist du auf mehreren Geräten angemeldet, kommt dein Standort nur von deinem Hauptgerät. Während eines SOS kommt er von dem Gerät, auf dem du es gestartet hast.
 

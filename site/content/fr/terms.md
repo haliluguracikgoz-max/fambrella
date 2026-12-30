@@ -22,7 +22,7 @@ binding: Ceci est une traduction. Seul le texte turc fait foi.
 
 ## Notre accord {#agreement}
 
-Ces conditions s’appliquent entre vous, qui utilisez l’application Fambrella et ce site web, et {{controller}} ({{address}}), qui fournit le service. En créant un compte, vous les acceptez. La façon dont vos données sont traitées est expliquée dans un texte à part, la [politique de confidentialité](page:privacy).
+Ces conditions couvrent l’application Fambrella et ce site web. Elles forment un contrat entre vous et {{controller}} ({{address}}), qui fournit le service. En créant un compte, vous les acceptez. La façon dont vos données sont traitées est expliquée dans un texte à part, la [politique de confidentialité](page:privacy).
 
 ## Qui peut utiliser Fambrella {#who}
 
@@ -34,7 +34,7 @@ Inscrivez-vous avec votre propre adresse e-mail et protégez l’accès à votre
 
 - La personne responsable de la famille et les admins peuvent inviter des membres, en retirer et changer les rôles. Ils peuvent modifier {{#health}}les médicaments et la fiche médicale de tous les membres, ainsi que {{/health}}les paramètres de sécurité, le numéro de téléphone, les proches de confiance et les contacts d’urgence des enfants et des seniors. Ils peuvent aussi arrêter le SOS d’un enfant ou d’un senior, mais pas un SOS silencieux. Ne confiez ces rôles qu’à des personnes en qui vous avez confiance. Avec le rôle « 13–17 ans » ou « Senior », d’autres membres peuvent décider de certaines choses à votre place ; personne ne peut donc vous l’attribuer sans votre accord. Vous pouvez renoncer au rôle « Senior » à tout moment, sans rien demander à personne. En revanche, seul un admin peut vous faire passer du rôle « 13–17 ans » au rôle « Adulte ».
 - Si vous saisissez des informations pour quelqu’un d’autre, cette personne doit le savoir et être d’accord.
-- Vous pouvez quitter une famille à tout moment. Avant de partir, la personne responsable confie la famille à un autre membre adulte ou la supprime.
+- Vous pouvez quitter une famille à tout moment. Si vous en êtes responsable, confiez-la d’abord à un autre membre adulte ou supprimez-la.
 
 ## Position et consentement {#consent}
 
@@ -43,15 +43,15 @@ Fambrella s’adresse à des personnes qui se connaissent et se font confiance. 
 - N’installez pas Fambrella sur le téléphone de quelqu’un à son insu, et ne vous connectez pas au nom de quelqu’un sans le lui dire.
 - N’essayez pas de cacher l’application, ni la notification qui signale que la position est partagée.
 - N’utilisez pas Fambrella pour regarder où est votre partenaire, votre ex, une personne que vous employez ou tout autre adulte sans que cette personne le sache. Chaque personne partage sa position de son plein gré et peut arrêter quand elle veut.
-- N’ajoutez un enfant que si vous êtes l’un de ses parents ou son tuteur. Expliquez-lui, avec des mots qu’il comprend, que sa position est visible.
+- N’ajoutez un enfant que si vous êtes l’un de ses parents ou son tuteur. Expliquez-lui, avec des mots à sa portée, que sa position est visible.
 
 > Regarder où est quelqu’un à son insu peut être un délit. Si nous apprenons que Fambrella sert à cela, nous fermons le compte. Si vous pensez que quelqu’un voit où vous êtes sans votre consentement, écrivez à {{email}} ; si vous êtes en danger, appelez le 112 ou le numéro d’urgence local.
 
 ## En cas d’urgence {#emergency}
 
-> Fambrella n’est pas un service d’appel d’urgence. L’application ne prévient ni le 112, ni la police, ni une ambulance : elle prévient seulement votre famille et vos contacts d’urgence. Si une vie est en danger, appelez d’abord le 112 ou le numéro d’urgence local. À l’étranger, appelez le numéro d’urgence du pays où vous êtes.
+> Fambrella n’est pas un service d’appel d’urgence. L’application ne prévient ni le 112 ni la police et n’appelle pas d’ambulance : elle prévient seulement votre famille et vos contacts d’urgence. Si une vie est en danger, appelez d’abord le 112 ou le numéro d’urgence local. À l’étranger, appelez le numéro d’urgence du pays où vous êtes.
 
-Les alertes dépendent d’Internet, du réseau mobile, du signal satellite, de la batterie, des réglages du téléphone, des autorisations que vous avez données et de nos serveurs. Si l’un de ces éléments fait défaut, une alerte peut arriver en retard ou ne jamais arriver. Retenez surtout ceci :
+Les alertes dépendent d’Internet, du réseau mobile, du signal satellite, de la batterie, des réglages du téléphone, des autorisations que vous avez données et de nos serveurs. Si l’un d’eux fait défaut, une alerte peut arriver en retard ou ne jamais arriver. Retenez surtout ceci :
 
 - **SOS :** nous ne pouvons pas promettre que votre famille verra l’alerte ni qu’elle viendra vous aider. Chaque membre peut choisir qui prévenir dans la famille en cas d’urgence. Les SMS partent de votre propre ligne ; votre opérateur peut les facturer. {{#sms}}Si votre téléphone ne peut pas envoyer le SMS lui-même, un message déjà rédigé s’ouvre,{{/sms}}{{^sms}}L’application n’envoie pas le SMS elle-même : elle ouvre un message déjà rédigé,{{/sms}} et c’est à vous de l’envoyer d’un geste. Pendant un SOS silencieux, ce message ne s’ouvre pas, car rien ne doit apparaître à l’écran ; {{#sms}}si votre téléphone ne peut pas envoyer le SMS lui-même, aucun SMS ne part.{{/sms}}{{^sms}}aucun SMS ne part non plus.{{/sms}}
 - **Sirène :** elle ne sonne pas si le téléphone est éteint, s’il n’a pas de connexion, si la protection est désactivée dans l’application, si tous les sons sont coupés, alarmes comprises, ou si les autorisations nécessaires manquent.
@@ -64,17 +64,17 @@ Ne faites pas de Fambrella votre seule protection. Regardez de temps en temps l�
 {{#health}}
 ## Santé {#health}
 
-Fambrella n’est pas un dispositif médical : l’application ne pose pas de diagnostic et ne propose aucun traitement. Les rappels de médicaments suivent simplement les heures saisies. C’est votre médecin ou votre pharmacien qui décide quel médicament vous prenez, en quelle quantité et à quel moment. Même si un rappel n’arrive pas, c’est à vous de prendre votre médicament à l’heure. C’est à vous aussi de veiller à ce que votre fiche médicale soit exacte et à jour.
+Fambrella n’est pas un dispositif médical : l’application ne pose pas de diagnostic et ne propose aucun traitement. Les rappels de médicaments suivent simplement les heures saisies. C’est votre médecin ou votre pharmacie qui vous dit quel médicament prendre, en quelle quantité et à quel moment. Même si un rappel n’arrive pas, c’est à vous de prendre votre médicament à l’heure. C’est à vous aussi de veiller à ce que votre fiche médicale soit exacte et à jour.
 
 {{/health}}
 ## Règles à respecter {#rules}
 
 - N’utilisez pas la sirène, le SOS ou les autres alertes pour plaisanter ou pour importuner quelqu’un.
 - Ne menacez personne, ne harcelez personne, ne partagez rien d’illégal.
-- Les abus sexuels et l’exploitation sexuelle des enfants sont strictement interdits. Si quelqu’un demande ou partage des contenus de ce type, ou approche un enfant dans ce but, nous fermons aussitôt son compte et signalons les faits aux autorités compétentes.
+- Les abus sexuels sur des enfants et leur exploitation sexuelle sont strictement interdits. Si quelqu’un demande ou partage des contenus de ce type, ou approche un enfant dans ce but, nous fermons aussitôt son compte et signalons les faits aux autorités compétentes.
 - N’essayez pas d’entrer dans le compte de quelqu’un d’autre, de perturber le service ou de contourner sa sécurité.
 
-Vous pouvez nous signaler dans l’application un message, une photo ou une personne qui vous dérange, et tout contenu illégal ; personne ne l’apprend dans votre famille. Vous pouvez aussi écrire à {{email}}. Nous ne lisons pas les signalements immédiatement, mais ceux qui concernent la sécurité d’un enfant passent en premier. En cas de danger, appelez le 112 ou le numéro d’urgence local. Nous pouvons suspendre ou fermer un compte qui ne respecte pas ces règles. Nous envoyons d’abord un avertissement, sauf si la sécurité de quelqu’un est en jeu. Un compte suspendu ne permet plus d’écrire, de demander « Ça va ? », de déclencher une sirène, d’inviter quelqu’un, ni de changer de nom ou de photo. Le SOS, le partage de position, les rappels et la réception des alertes continuent de fonctionner.
+Vous pouvez nous signaler dans l’application un message, une photo ou une personne qui vous dérange, et tout contenu illégal ; personne dans votre famille ne l’apprend. Vous pouvez aussi écrire à {{email}}. Nous ne pouvons pas lire les signalements immédiatement ; ceux qui concernent la sécurité d’un enfant passent en premier. En cas de danger, appelez le 112 ou le numéro d’urgence local. Nous pouvons suspendre ou fermer un compte qui ne respecte pas ces règles. Nous envoyons d’abord un avertissement, sauf si la sécurité de quelqu’un est en jeu. Un compte suspendu ne permet plus d’écrire des messages, de demander « Ça va ? », de déclencher une sirène, d’inviter quelqu’un, ni de changer de nom ou de photo. Le SOS, le partage de position, les rappels et la réception des alertes continuent de fonctionner.
 
 ## Contenus et logiciel {#content}
 
@@ -90,7 +90,7 @@ Vos textes, vos enregistrements et vos photos sont à vous. Vous nous donnez seu
 - Les moins de 18 ans ne peuvent prendre un abonnement qu’avec l’accord d’un parent ou d’un tuteur.
 - L’abonnement est à durée indéterminée : tant que vous ne le résiliez pas, il se renouvelle chaque année et vous est de nouveau facturé.
 - Vous pouvez résilier à tout moment, sans donner de raison, sur la page [Abonnements de Google Play](https://play.google.com/store/account/subscriptions). Vous gardez l’accès à Fambrella jusqu’à la fin de la période payée.
-- Dans les 14 jours qui suivent l’achat, vous pouvez changer d’avis sans donner de raison et récupérer votre argent. Il suffit de nous écrire ; vous pouvez aussi demander le remboursement à Google Play. Dans l’Union européenne, c’est votre droit légal de rétractation. Vos autres droits au remboursement prévus par la loi ne changent pas.
+- Dans les 14 jours qui suivent l’achat, vous pouvez changer d’avis sans donner de raison et récupérer votre argent. Il suffit de nous écrire ; vous pouvez aussi demander le remboursement à Google Play. Dans l’Union européenne, c’est votre droit de rétractation, prévu par la loi. Vos autres droits au remboursement prévus par la loi ne changent pas.
 - Désinstaller l’application ou supprimer votre compte ne résilie pas l’abonnement.
 
 Si vous ne prenez pas d’abonnement après les jours gratuits, ou si votre abonnement prend fin, Fambrella se désactive pour votre compte : le partage de votre position, les questions comme « Ça va ? », les messages et les rappels s’arrêtent. {{#alarms}}Vous pouvez toujours lancer un SOS, et vous recevez toujours les SOS, les sirènes et les appels à l’aide de votre famille.{{/alarms}}{{^alarms}}Le SOS et la sirène ne fonctionnent pas non plus.{{/alarms}} Un SOS, un trajet ou un minuteur de sécurité en cours à ce moment-là continue jusqu’au bout. Votre famille voit que Fambrella est désactivé sur votre téléphone. Vous n’avez pas besoin d’abonnement pour télécharger vos données, quitter une famille ou supprimer votre compte.
@@ -105,22 +105,22 @@ En développant Fambrella, nous pouvons ajouter, modifier ou retirer des fonctio
 Nous développons Fambrella avec soin, mais nous ne pouvons pas promettre que tout marchera toujours sans interruption ni erreur. Voici ce qui ne dépend pas de nous et peut retarder une alerte ou l’empêcher d’arriver :
 
 - Internet, le réseau mobile et le signal satellite,
-- la batterie du téléphone, ses réglages, son système et les autorisations manquantes,
+- la batterie, les réglages et le système d’exploitation du téléphone, ainsi que les autorisations manquantes,
 - des informations fausses, incomplètes ou anciennes, et le fait que les membres de la famille voient ou non une alerte.
 
 Nous répondons de nos propres fautes, comme le prévoit la loi. Ces conditions ne réduisent ni cette responsabilité, ni les droits que la loi donne aux consommateurs.
 
 ## Fermeture du compte {#ending}
 
-Vous pouvez supprimer votre compte à tout moment ; les étapes sont sur la page [Suppression du compte](page:delete). En cas de manquement grave à ces conditions, nous pouvons aussi fermer un compte. Nous indiquons alors la raison par écrit et nous laissons le temps de télécharger les données. Si la sécurité de quelqu’un est en jeu, nous pouvons fermer le compte aussitôt.
+Vous pouvez supprimer votre compte à tout moment ; les étapes sont sur la page [Suppression du compte](page:delete). Nous pouvons aussi fermer un compte qui enfreint gravement ces conditions. Nous vous en donnons alors la raison par écrit et vous laissons le temps de télécharger vos données. Si la sécurité de quelqu’un est en jeu, nous pouvons fermer le compte aussitôt.
 
 ## Droit applicable et litiges {#law}
 
 En cas de problème, merci de nous écrire d’abord. Le plus souvent, nous trouverons vite une solution ensemble.
 
-Ces conditions sont soumises au droit turc. Si vous vivez dans un autre pays, les règles qui y protègent les consommateurs et auxquelles on ne peut pas renoncer s’appliquent aussi, et vous pouvez saisir les tribunaux de votre lieu de résidence.
+Ces conditions sont soumises au droit turc. Si vous vivez dans un autre pays, les règles impératives qui y protègent les consommateurs s’appliquent aussi, et vous pouvez saisir les tribunaux de votre lieu de résidence.
 
-En Turquie, le ministère du Commerce fixe chaque année un montant. Pour un litige inférieur à ce montant, vous pouvez saisir le comité d’arbitrage des consommateurs (tüketici hakem heyeti) de votre lieu de résidence. Au-dessus, il faut d’abord passer par un médiateur, puis saisir le tribunal de la consommation (tüketici mahkemesi).
+En Turquie, le ministère du Commerce fixe chaque année un plafond. Pour un litige inférieur à ce plafond, vous pouvez saisir le comité d’arbitrage des consommateurs (tüketici hakem heyeti) de votre lieu de résidence. Au-dessus, il faut d’abord passer par une médiation, puis saisir le tribunal de la consommation (tüketici mahkemesi).
 
 ## Modifications {#changes}
 

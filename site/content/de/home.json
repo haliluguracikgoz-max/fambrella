@@ -39,7 +39,7 @@
       { "title": "Nichts ist versteckt", "text": "Auf deinem Handy steht immer, mit wie vielen Personen du deinen Standort teilst. Ändern kannst das nur du. Schaltet ein Kind seinen Standort aus, erfahren es die Admins der Familie." },
       { "title": "Keine Werbung, kein Datenverkauf", "text": "Wir nutzen deine Daten nicht für Werbung und verkaufen sie an niemanden. Du kannst sie jederzeit herunterladen oder löschen." }
     ],
-    "note": "Fambrella erhebt Standortdaten auch dann, wenn die App geschlossen ist oder nicht benutzt wird. Das ist für diese Funktionen nötig: Live-Standort, Meldungen bei Ankunft und Aufbruch, begleitete Wege, Sicherheits-Timer, SOS, Unfallerkennung und Standortverlauf.",
+    "note": "Fambrella erfasst Standortdaten auch dann, wenn die App geschlossen ist oder nicht benutzt wird. Das ist für diese Funktionen nötig: Live-Standort, Meldungen bei Ankunft und Aufbruch, begleitete Wege, Sicherheits-Timer, SOS, Unfallerkennung und Standortverlauf.",
     "link": "Datenschutzerklärung lesen"
   },
   "sos": {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Fambrella: Bütün aile tek şemsiyenin altında",
-    "description": "Karşılıklı konum paylaşımı, acil durum düğmesi, {{#health}}ilaç hatırlatması, {{/health}}sohbet ve ortak takvim. Reklam yok, veri satışı yok."
+    "description": "Karşılıklı konum paylaşımı, acil durum butonu, {{#health}}ilaç hatırlatması, {{/health}}sohbet ve ortak takvim. Reklam yok, veri satışı yok."
   },
   "hero": {
     "title": "Bütün aile tek şemsiyenin altında.",
@@ -44,7 +44,7 @@
   },
   "sos": {
     "title": "Başına bir şey gelirse yalnız değilsin.",
-    "text": "SOS düğmesini 2 saniye basılı tut. Ailendeki herkesin telefonu sessizde bile çalar. SOS bitene kadar hepsi senin nerede olduğunu görür, konumunu kapattığın kişiler de.",
+    "text": "SOS butonunu 2 saniye basılı tut. Ailendeki herkesin telefonu sessizde bile çalar. SOS bitene kadar hepsi senin nerede olduğunu görür, konumunu kapattığın kişiler de.",
     "figure": { "title": "Zeynep yardım istiyor", "place": "Çınar Parkı yakınında, az önce", "coming": "Geliyorum", "call": "Ara" },
     "items": [
       { "title": "Sessiz SOS", "text": "Telefonundan ses çıkmaz, ekranda hiçbir şey belli olmaz. Haber alanlar önce şunu görür: “Arama, mesaj atma.”" },
@@ -64,7 +64,7 @@
       { "only": "health", "title": "İlaçlar", "text": "İnternet yokken bile saatinde hatırlatır. Doz kaçarsa ya da ilaç azalırsa yakınlarına haber gider." },
       { "title": "Hareketsizlik", "text": "İstersen aç. Telefon gün içinde saatlerce kullanılmaz ve yerinden oynamazsa önce sahibine sorar, yanıt gelmezse yakınlarına haber verir." },
       { "title": "{{#health}}Sağlık{{/health}}{{^health}}Acil durum{{/health}} kartı", "text": "{{#health}}Kan grubu, alerjiler{{/health}}{{^health}}Ad{{/health}} ve acil durum kişileri. Sahibi isterse kilit ekranında da görünür." },
-      { "title": "Büyük butonlu mod", "text": "Telefonla arası iyi olmayanlar için tek ekran, birkaç büyük düğme. Menü yok, harita yok." }
+      { "title": "Büyük butonlu mod", "text": "Telefonla arası iyi olmayanlar için tek ekran, birkaç büyük buton. Menü yok, harita yok." }
     ]
   },
   "daily": {

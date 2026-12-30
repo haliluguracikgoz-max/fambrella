@@ -26,7 +26,7 @@ Pas besoin d’avoir l’application. Indiquez l’adresse e-mail de votre compt
 
 Si vous voulez garder une copie de vos données, touchez d’abord **Télécharger mes données**, dans **Vie privée et données**.
 
-Si vous êtes responsable de la famille et qu’elle compte d’autres membres, l’application vous demande d’abord ce que la famille doit devenir. Vous pouvez la confier à un autre membre adulte ou la supprimer.
+Si vous êtes responsable de la famille et qu’elle compte d’autres membres, l’application vous demande d’abord ce que deviendra la famille. Vous pouvez la confier à un autre membre adulte ou la supprimer.
 
 ## Par e-mail {#email}
 
@@ -52,7 +52,7 @@ Votre compte et vos données sont supprimés aussitôt ou, si vous avez un SOS e
 | **Sauvegardes** | Pour rétablir le système après une panne | Un mois au maximum, puis suppression automatique |
 | **Journaux techniques et e-mails déjà envoyés** | Pour la sécurité et la recherche d’erreurs | 30 jours au maximum |
 | **Données partagées :** les lieux, les événements du calendrier et les éléments des listes que vous avez ajoutés pour votre famille | Parce que votre famille continue à s’en servir | Jusqu’à ce que votre famille les supprime, sans votre nom |
-| **Activité de la famille :** votre nom, votre rôle et le fait que vous avez quitté la famille | Pour que votre famille sache qui n’en fait plus partie | 90 jours au maximum |
+| **Activité de la famille :** une seule ligne avec votre nom, votre rôle et votre départ de la famille | Pour que votre famille sache qui n’en fait plus partie | 90 jours au maximum |
 | **Contenus signalés :** si quelqu’un nous a signalé un de vos messages, votre photo ou vous-même | Pour vérifier s’il y a eu abus | 90 jours une fois le signalement traité, un an au maximum |
 {{#billing}}
 | **Données d’abonnement :** le code de licence que nous créons à partir de votre adresse e-mail et qui ne la révèle pas, et les dates de votre abonnement | Pour reconnaître votre abonnement si vous revenez avec la même adresse, sans que les jours gratuits recommencent | 12 mois à partir de la fin des jours gratuits ou de l’abonnement |

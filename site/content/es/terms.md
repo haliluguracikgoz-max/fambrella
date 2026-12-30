@@ -22,13 +22,13 @@ binding: Esta es una traducción. El texto vinculante es el turco.
 
 ## Acuerdo {#agreement}
 
-Estas condiciones son un acuerdo entre tú, que usas la aplicación Fambrella y este sitio web, y quien presta el servicio, {{controller}} ({{address}}). Al crear una cuenta, las aceptas. Cómo se tratan tus datos se explica en un texto aparte, la [política de privacidad](page:privacy).
+Estas condiciones se aplican a la aplicación Fambrella y a este sitio web. Son un acuerdo entre tú y quien presta el servicio, {{controller}} ({{address}}). Al crear una cuenta, las aceptas. Cómo se tratan tus datos se explica en un texto aparte, la [política de privacidad](page:privacy).
 
 ## Quién puede usar Fambrella {#who}
 
 Fambrella es para personas de 13 años o más. A partir de los 18 años, cualquier persona puede crear una cuenta y una familia. Si tienes entre 13 y 17 años, no puedes crear una familia, pero sí unirte a una por invitación. A esa edad, solo puedes usar Fambrella con permiso de tu madre, de tu padre o de quien tenga tu tutela; esa persona acepta estas condiciones en tu nombre.
 
-Regístrate con tu propia dirección de correo electrónico y protégela bien. El código de acceso llega ahí: quien pueda entrar en ese correo también puede entrar en tu cuenta de Fambrella.
+Regístrate con tu propia dirección de correo electrónico y protege bien esa cuenta de correo. El código de acceso llega ahí: quien pueda entrar en ella también puede entrar en tu cuenta de Fambrella.
 
 ## Familia y roles {#family}
 
@@ -43,7 +43,7 @@ Fambrella es para personas que se conocen y confían unas en otras. Toda persona
 - No instales Fambrella en el teléfono de nadie ni inicies sesión en nombre de nadie sin que lo sepa.
 - No intentes ocultar la aplicación ni la notificación que indica que se comparte la ubicación.
 - No uses Fambrella para mirar dónde está tu pareja, tu expareja, alguien que trabaja para ti o cualquier otra persona adulta sin que lo sepa. Cada persona comparte su ubicación porque quiere y puede dejar de hacerlo cuando quiera.
-- Añade a un menor solo si eres su madre, su padre o quien tiene su tutela. Explícale, con palabras que entienda, que su ubicación se ve.
+- Añade a un menor solo si eres su madre, su padre o quien tiene su tutela. Explícale, con palabras que entienda, que su ubicación se puede ver.
 
 > Mirar dónde está alguien sin que lo sepa puede ser un delito. Si nos enteramos de que Fambrella se usa así, cerramos la cuenta. Si crees que alguien puede ver dónde estás sin tu consentimiento, escribe a {{email}}; si estás en peligro, llama al número de emergencias de tu país.
 
@@ -72,9 +72,9 @@ Fambrella no es un dispositivo médico: no hace diagnósticos ni recomienda trat
 - No uses la sirena, el SOS ni las demás alertas para hacer bromas o molestar.
 - No amenaces ni acoses a nadie y no compartas contenido ilegal.
 - El abuso sexual y la explotación sexual de menores están terminantemente prohibidos. A quien pida o comparta contenido de ese tipo, o se acerque a un menor con ese fin, le cerramos la cuenta de inmediato y lo denunciamos ante las autoridades competentes.
-- No intentes entrar en la cuenta de otra persona, interrumpir el servicio ni saltarte su seguridad.
+- No intentes entrar en la cuenta de otra persona, interrumpir el servicio ni burlar su seguridad.
 
-Si te molesta un mensaje, una foto o una persona, o si ves contenido ilegal, puedes denunciarlo en la aplicación; nadie de tu familia se entera. También puedes escribirnos a {{email}}. No podemos leer las denuncias al instante; damos prioridad a las que afectan a la seguridad de un menor. Si estás en peligro, llama al número de emergencias de tu país. Podemos suspender o cerrar una cuenta que no cumpla estas reglas. Antes avisamos, salvo que la seguridad de alguien esté en peligro. Con una cuenta suspendida no se puede escribir en el chat, preguntar «¿Cómo estás?», hacer sonar la sirena, invitar a nadie ni cambiar el nombre o la foto. En cambio, siguen funcionando el SOS, la ubicación compartida, los recordatorios y las alertas que recibe esa cuenta.
+Si te molesta un mensaje, una foto o una persona, o si ves contenido ilegal, puedes denunciarlo en la aplicación; nadie de tu familia se entera. También puedes escribirnos a {{email}}. No podemos leer las denuncias al instante; damos prioridad a las que afectan a la seguridad de un menor. Si estás en peligro, llama al número de emergencias de tu país. Podemos suspender o cerrar una cuenta que no cumpla estas reglas. Antes avisamos, salvo que la seguridad de alguien esté en peligro. Con una cuenta suspendida no se puede escribir mensajes, preguntar «¿Cómo estás?», hacer sonar la sirena, invitar a nadie ni cambiar el nombre o la foto. En cambio, siguen funcionando el SOS, la ubicación compartida, los recordatorios y las alertas que recibe esa cuenta.
 
 ## Contenido y software {#content}
 
@@ -82,15 +82,15 @@ Lo que escribes, lo que grabas y las fotos que añades te pertenecen. Solo nos d
 
 ## Precio{{#billing}} y suscripción{{/billing}} {#price}
 
-{{#billing}}Durante los primeros 7 días puedes usar Fambrella gratis, con todas las funciones y sin tarjeta. Ese plazo empieza cuando inicias sesión por primera vez con una dirección de correo y vale una sola vez por dirección. Después necesitas una suscripción anual.{{/billing}}{{^billing}}Fambrella es gratis. En la aplicación no se vende nada.{{/billing}}
+{{#billing}}Durante los primeros 7 días puedes usar Fambrella gratis, con todas las funciones y sin tarjeta. Ese plazo empieza cuando inicias sesión por primera vez con una dirección de correo; cada dirección lo tiene una sola vez. Después necesitas una suscripción anual.{{/billing}}{{^billing}}Fambrella es gratis. En la aplicación no se vende nada.{{/billing}}
 
 {{#billing}}
-- La suscripción se compra en Google Play. Antes de comprar, ves ahí el precio total y cada cuánto se paga; ese es el precio que cuenta.
-- Cada suscripción es para una sola cuenta y va unida a la dirección de correo de esa cuenta. Vale en todos los dispositivos donde inicies sesión con esa dirección. En una familia, cada cuenta necesita su propia suscripción.
+- La suscripción se compra en Google Play. Antes de comprar, ves ahí el precio total y cada cuánto se paga; ese es el precio que se aplica.
+- Cada suscripción es para una sola cuenta y está vinculada a su dirección de correo. Funciona en todos los dispositivos donde inicies sesión con esa dirección. En una familia, cada cuenta necesita su propia suscripción.
 - Si tienes menos de 18 años, solo puedes comprar la suscripción con el consentimiento de tu madre, de tu padre o de quien tenga tu tutela.
 - La suscripción es de duración indefinida: hasta que la canceles, se renueva cada año y se cobra de nuevo.
 - Puedes cancelarla en cualquier momento, sin dar motivos, en la página de [suscripciones de Google Play](https://play.google.com/store/account/subscriptions). Fambrella sigue funcionando hasta que termine el periodo que pagaste.
-- Si cambias de opinión en los 14 días siguientes a la compra, recuperas tu dinero sin dar motivos; basta con que nos escribas. También puedes pedir el reembolso a Google Play. En la Unión Europea, este es tu derecho legal de desistimiento. Conservas también los demás derechos de reembolso que te da la ley.
+- En los 14 días siguientes a la compra, puedes cambiar de opinión sin dar motivos y recuperar tu dinero; basta con que nos escribas. También puedes pedir el reembolso a Google Play. En la Unión Europea, este es el derecho de desistimiento que te reconoce la ley. Conservas también los demás derechos de reembolso que te da la ley.
 - Desinstalar la aplicación o eliminar tu cuenta no cancela la suscripción.
 
 Si no te suscribes al terminar los días gratis o si termina tu suscripción, Fambrella se desactiva para tu cuenta: se detienen tu ubicación, las preguntas como «¿Cómo estás?», los mensajes y los recordatorios. {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS, las sirenas y las peticiones de ayuda de tu familia.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena.{{/alarms}} Si en ese momento hay un SOS, un trayecto o un temporizador de seguridad en curso, continúa hasta que termine. Tu familia ve que Fambrella está desactivado en tu teléfono. Para descargar tus datos, salir de una familia o eliminar tu cuenta no necesitas una suscripción.
@@ -126,7 +126,7 @@ En Turquía, si la reclamación no llega al importe que publica cada año el Min
 
 Solo cambiamos estas condiciones por un motivo justificado: cuando cambia la ley, cuando lo exige la seguridad o cuando cambia el propio servicio. Publicamos aquí el texto nuevo y su fecha. Si el cambio es importante, te avisamos en la aplicación o por correo electrónico al menos 30 días antes; si no lo aceptas, puedes eliminar tu cuenta antes de que entre en vigor.
 
-Este texto se publica en siete idiomas. Si hay diferencias entre ellos, vale la versión turca. Eso no afecta a los derechos que la ley del país donde vives da a los consumidores.
+Este texto se publica en siete idiomas. Si hay diferencias entre ellos, prevalece la versión turca. Eso no afecta a los derechos que la ley del país donde vives da a los consumidores.
 
 ## Contacto {#contact}
 

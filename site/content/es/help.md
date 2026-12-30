@@ -8,11 +8,11 @@ updated: 2026-12-30
 
 ## Ubicación y alertas {#location}
 
-### ¿Por qué no veo la ubicación de alguien o es antigua? {#old-location}
+### ¿Por qué la ubicación de alguien no aparece o es antigua? {#old-location}
 
-Puede que su teléfono esté apagado o sin internet, o que esa persona haya desactivado su ubicación. Si tú desactivaste la tuya para ella, tampoco ves la suya. Si una ubicación tiene más de 5 minutos, al lado ves hace cuánto se recibió.
+Puede que su teléfono esté apagado o sin internet, o que esa persona haya desactivado su ubicación. Si tú desactivaste la tuya para ella, tampoco ves la suya. Si una ubicación tiene más de 5 minutos, al lado se indica hace cuánto se recibió.
 
-Si el teléfono está encendido, pídele que abra **Estado de la protección** en la pestaña **Menú**. Si falta algún ajuste, aparece ahí y se arregla con un toque.
+Si su teléfono está encendido, pídele que abra **Estado de la protección** en la pestaña **Menú**. Si falta algún ajuste, aparece ahí y se arregla con un toque.
 
 ### ¿Quién puede ver mi ubicación y cómo la desactivo? {#who-sees-me}
 
@@ -22,21 +22,21 @@ Si envías un SOS, toda tu familia ve dónde estás hasta que termina, incluso l
 
 ### ¿Por qué las alertas llegan tarde o no llegan? {#late-alerts}
 
-Casi siempre es por los ajustes de batería: para ahorrar energía, algunos teléfonos detienen las aplicaciones que funcionan en segundo plano. Abre **Estado de la protección** en la pestaña **Menú**. Ahí ves qué ajuste falta, y el botón te lleva al sitio correcto.
+La mayoría de las veces es por los ajustes de la batería: para ahorrar energía, algunos teléfonos detienen las aplicaciones que funcionan en segundo plano. Abre **Estado de la protección** en la pestaña **Menú**. Ahí ves qué ajuste falta, y el botón te lleva al lugar correcto.
 
 Si tu teléfono está apagado o sin internet, las alertas de tu familia solo te llegan cuando vuelve la conexión. La excepción es el SOS: también puede llegarte por SMS si tu número está guardado en Fambrella.
 
 ### ¿Por qué no se va la notificación de Fambrella? {#notification}
 
-Te dice que tu teléfono está conectado con tu familia y cuántas personas pueden ver tu ubicación. Está siempre ahí para que tu ubicación nunca se comparta sin que lo sepas. Aunque la deslices para quitarla, tu ubicación se sigue compartiendo.
+Te dice que tu teléfono está conectado con tu familia y cuántas personas pueden ver tu ubicación. Está siempre ahí para que tu ubicación nunca se comparta sin que lo sepas. Aunque deslices la notificación para quitarla, tu ubicación se sigue compartiendo.
 
-Si quieres detener del todo la ubicación y las alertas, puedes desactivar la protección al final de la pantalla **Estado de la protección**. Tu familia lo verá. Aun así, puedes enviar un SOS.
+Si quieres detener del todo la ubicación y las alertas, puedes desactivar la protección al final de la pantalla **Estado de la protección**. Tu familia lo verá. Incluso con la protección desactivada, puedes enviar un SOS.
 
 ## SOS y sirena {#sos}
 
 ### ¿Qué pasa cuando envío un SOS? {#sos-start}
 
-Mantén el dedo sobre el botón SOS durante 2 segundos. El teléfono de cada persona de tu familia suena, incluso en silencio, y muestra dónde estás. En tu pantalla ves quién vio la alerta y quién está en camino.
+Mantén el dedo sobre el botón SOS durante 2 segundos. El teléfono de cada persona de tu familia suena, aunque esté en silencio, y muestra dónde estás. En tu pantalla ves quién vio la alerta y quién está en camino.
 
 Cuando pase el peligro, mantén el dedo sobre «Estoy a salvo» durante 2 segundos. Si no lo haces, el SOS termina automáticamente después de 12 horas. Si fue una falsa alarma, puedes terminarlo enseguida, y tu familia también lo sabrá.
 
@@ -46,7 +46,7 @@ Cuando pase el peligro, mantén el dedo sobre «Estoy a salvo» durante 2 segun
 
 Los SMS salen de tu línea y tu compañía telefónica puede cobrártelos. Fambrella solo envía SMS en caso de SOS.
 
-### ¿Cuándo sirve el SOS silencioso? {#silent-sos}
+### ¿Cuándo conviene usar el SOS silencioso? {#silent-sos}
 
 Cuando hacer ruido te pondría en peligro. Lo inicias desde la pantalla del SOS. Tu teléfono no suena y en la pantalla no se nota nada. Quienes reciben la alerta leen primero «No llames ni escribas» y después ven dónde estás.{{^sms}} Con el SOS silencioso no se envía ningún SMS, porque en la pantalla no debe aparecer nada.{{/sms}}
 
@@ -74,20 +74,20 @@ Primero mira en la carpeta de spam y comprueba que escribiste bien tu dirección
 
 Instala Fambrella en el teléfono nuevo e inicia sesión con el mismo correo. Ahí estarán tu familia{{#billing}}, tus datos y tu suscripción{{/billing}}{{^billing}} y tus datos{{/billing}}, y desde ese momento tu ubicación vendrá del teléfono nuevo. Abre una vez **Estado de la protección** y da los permisos que falten.
 
-Si ya no tienes el teléfono anterior, abre **Dispositivos** en **Ajustes** y cierra ahí su sesión.
+Si ya no tienes el teléfono anterior, abre **Dispositivos** en **Ajustes** y cierra desde ahí la sesión de ese teléfono.
 
 ### ¿Cómo añado o quito a alguien de la familia? {#members}
 
 Solo pueden hacerlo la persona titular de la familia y quienes tienen el rol «Admin». En la lista de miembros, toca **Invitar a alguien** y después envía el enlace, muestra el código QR o di el código de seis caracteres. La invitación vale 48 horas y se usa una sola vez.
 
-Para quitar a alguien, toca su nombre en la lista, después los tres puntos y **Quitar de la familia**. Esa persona recibe un aviso. Cada persona puede también salir de la familia por su cuenta; la titular tiene que pasarla antes a otra persona.
+Para quitar a alguien, toca su nombre en la lista, después los tres puntos y **Quitar de la familia**. Esa persona recibe un aviso. Cualquiera puede también salir de la familia por su cuenta; quien es titular tiene que pasarla antes a otra persona.
 
 {{#billing}}
 ### ¿Cuánto cuesta Fambrella? {#price}
 
-Durante los primeros 7 días, todo es gratis. No hace falta tarjeta. Te avisamos antes de que terminen y no se cobra nada automáticamente. Después necesitas una suscripción anual: 4,99 dólares estadounidenses al año por cuenta. Se renueva cada año hasta que la canceles. El precio que cuenta es el que Google Play te muestra en tu moneda antes de pagar.
+Durante los primeros 7 días, todo es gratis y no hace falta tarjeta. Te avisamos antes de que terminen y, al terminar, no se cobra nada automáticamente. Después necesitas una suscripción anual: 4,99 dólares estadounidenses al año por cuenta. Se renueva sola cada año hasta que la canceles. Se aplica el precio que Google Play te muestra en tu moneda antes de pagar.
 
-La suscripción va unida a tu correo y vale en todos los teléfonos donde inicies sesión con él. Cada cuenta de la familia necesita su propia suscripción. Puedes cancelarla en cualquier momento [en Google Play](https://play.google.com/store/account/subscriptions) y usar Fambrella hasta que termine el tiempo que pagaste.
+La suscripción está vinculada a tu correo y funciona en todos los teléfonos donde inicies sesión con él. Cada cuenta de la familia necesita su propia suscripción. Puedes cancelarla en cualquier momento [en Google Play](https://play.google.com/store/account/subscriptions); Fambrella sigue funcionando hasta que termine el periodo que pagaste.
 
 ### ¿Qué pasa cuando termina mi suscripción? {#subscription-end}
 
@@ -102,4 +102,4 @@ En **Menú > Ajustes > Privacidad y mis datos**, toca **Eliminar mi cuenta**. Si
 
 ## ¿No encontraste la respuesta? {#contact}
 
-Escribe a {{email}}. Cuéntanos en pocas palabras qué pasó y qué teléfono tienes, pero no le envíes a nadie tu código de acceso. En una emergencia no nos escribas: llama al número de emergencias de tu país.
+Escribe a {{email}}. Cuéntanos en pocas palabras qué pasó y qué teléfono tienes. No envíes a nadie tu código de acceso. En una emergencia no nos escribas: llama al número de emergencias de tu país.

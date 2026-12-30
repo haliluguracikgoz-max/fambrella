@@ -61,8 +61,8 @@
     "figure": { "from": "Laura pregunta", "question": "¿Cómo estás?", "ok": "Estoy bien", "help": "Necesito ayuda" },
     "items": [
       { "title": "Si no hay respuesta", "text": "Primero se repite la pregunta. Después se avisa a las personas de confianza y, por último, a toda la familia." },
-      { "only": "health", "title": "Medicamentos", "text": "El teléfono te recuerda cada dosis a su hora, incluso sin internet. Si falta una dosis o queda poco en la caja, avisamos también a tus personas de confianza." },
-      { "title": "Inactividad", "text": "Actívala si quieres. Si un teléfono pasa horas del día sin uso ni movimiento, primero pregunta «¿Estás bien?». Si nadie responde, avisamos a las personas de confianza." },
+      { "only": "health", "title": "Medicamentos", "text": "El teléfono te recuerda cada dosis a su hora, incluso sin internet. Si hay una dosis sin tomar o quedan pocas, avisamos a tus personas de confianza." },
+      { "title": "Inactividad", "text": "Actívala si quieres. Si durante el día un teléfono pasa horas sin uso ni movimiento, primero pregunta «¿Estás bien?». Si nadie responde, avisamos a las personas de confianza." },
       { "title": "{{#health}}Ficha médica{{/health}}{{^health}}Ficha de emergencia{{/health}}", "text": "{{#health}}Grupo sanguíneo, alergias{{/health}}{{^health}}Nombre{{/health}} y contactos de emergencia. Cada persona decide si aparece en la pantalla de bloqueo." },
       { "title": "Modo sencillo", "text": "Para quienes no se llevan bien con el teléfono: una sola pantalla con unos pocos botones grandes. Sin menús ni mapa." }
     ]
@@ -86,7 +86,7 @@
   "price": {
     "only": "billing",
     "title": "Gratis los primeros 7 días.",
-    "text": "Con todas las funciones y sin tarjeta. Después, 4,99 dólares estadounidenses al año por cuenta; Google Play muestra el precio exacto en tu moneda. Tu suscripción vale en todos los teléfonos donde inicies sesión con el mismo correo."
+    "text": "Con todas las funciones y sin tarjeta. Después, 4,99 dólares estadounidenses al año por cuenta; Google Play muestra el precio exacto en tu moneda. Tu suscripción funciona en todos los teléfonos donde inicies sesión con el mismo correo."
   },
   "end": {
     "title": "Aquí cabe toda tu familia.",
