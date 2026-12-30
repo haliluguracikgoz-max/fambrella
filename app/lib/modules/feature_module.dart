@@ -340,7 +340,8 @@ class PersonAction {
   }) : isQuick = true,
        value = null;
 
-  /// A row below them: medicines, history, trips.
+  /// A row below them: medicines, history, trips. With an [order] of 900 or more it is
+  /// rarely needed and stands behind three dots: reporting somebody, blocking them.
   const PersonAction.row({
     required this.order,
     required this.icon,
@@ -365,6 +366,8 @@ class PersonAction {
 
   /// Without a rule: for everybody who has joined, except oneself.
   final bool Function(FamilyState family, Member member)? isVisible;
+
+  bool get isRare => !isQuick && order >= 900;
 
   bool showsFor(FamilyState family, Member member) =>
       isVisible?.call(family, member) ??
