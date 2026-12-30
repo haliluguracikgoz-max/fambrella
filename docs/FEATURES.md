@@ -52,7 +52,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 ## 7. "Nasılsın?" and "İyiyim"
 - One tap asks a person or everyone. They answer **İyiyim** or **Yardım lazım** from the notification, the lock screen, the widget, the watch or the app.
 - No answer: the question runs through the same steps as 6. Only an answer ends it; using the phone is none. When two people ask the same person it is one question, and both get the answer.
-- **Yardım lazım** alerts the close contacts and whoever asked at once, critically, and offers to start an SOS. It never waits silently: when the server has not answered after **8 s**, the phone starts the SOS by itself, because only that can also go out as an SMS.
+- **Yardım lazım** alerts the close contacts and whoever asked at once, critically, and offers to start an SOS. It never waits silently: when the server has not answered after **8 s**, or answers that the question is over, the phone starts the SOS by itself, because only that can also go out as an SMS, and nobody who asks for help may hear "too late".
 - No alarm ends with nobody. When "Yardım lazım", step 2 of a question or the alert of a safety timer has reached none of its people after **20 s**, or none of them is in the family any more, it goes one circle further: chosen people, close contacts, whole family.
 - Anyone can also send "İyiyim" to the family without being asked.
 

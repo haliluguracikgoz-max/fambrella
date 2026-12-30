@@ -35,11 +35,18 @@ class ModelsTest {
         assertEquals(listOf("q"), config.geofences.map(Geofence::placeId))
         assertEquals(2000, config.sos.holdMs)
         assertEquals(1, config.sos.smsRecipients.size)
-        assertEquals("Zeynep", config.sos.silentSmsRecipients.single().name)
+        assertEquals("Zeynep", config.sos.silentSmsRecipients?.single()?.name)
         assertEquals(listOf("Penisilin", "3"), config.healthCard!!.allergies)
         assertTrue(config.healthCard!!.contacts.isEmpty())
         assertEquals(listOf("2"), config.reminders.map(Reminder::id))
         assertNull(config.summary!!.question!!.fromMemberId)
+    }
+
+    @Test
+    fun `a configuration from before does not say who gets the text of a silent SOS`() {
+        val config = DeviceConfig.parse(parseJsonObject("""{"version":1,"sos":{"smsRecipients":[]}}"""))!!
+        assertNull(config.sos.silentSmsRecipients)
+        assertTrue(config.sos.smsRecipients.isEmpty())
     }
 
     @Test
