@@ -550,8 +550,8 @@ Red panel, a ring of 200 (10 wide) that empties in 30 s, the number in 88 px. "�
 
 | State | Title and line, tr | en |
 |---|---|---|
-| something is missing | 2 ayar eksik / Böyle kalırsa ailen sana her zaman ulaşamaz | 2 settings missing / Until then your family cannot always reach you |
-| all is well | Telefonun hazır / Ailen sana her an ulaşabilir | Your phone is ready / Your family can reach you at any time |
+| something is missing | 2 ayar eksik / Böyle kalırsa ailen sana her zaman ulaşamaz | 2 settings missing / Until then, your family cannot always reach you |
+| all is well | Telefonun hazır / Ailen sana şu an ulaşabilir | Your phone is ready / Your family can reach you right now |
 | no connection | Şu an bağlı değilsin / İnternet gelince kendiliğinden bağlanır | You are not connected right now / It connects by itself once there is internet |
 | stopped | Koruma kapalı / Ailen sana ulaşamaz, SOS yine çalışır | Protection is off / Your family cannot reach you, SOS still works |
 
