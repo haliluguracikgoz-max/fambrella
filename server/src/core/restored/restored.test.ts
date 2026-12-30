@@ -445,6 +445,19 @@ describe('after yesterday’s backup was put back', SLOW, () => {
     expect(await readMarkers(files, plus(clock.now(), '-90d'))).toEqual([]);
   });
 
+  test('whom we have suspended does not write again, and whom we have forgiven does', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    await kit.ctx.accounts.suspend(mehmet.userId);
+    await clock.advance('1m');
+    await loseTheDay(async () => {
+      await kit.ctx.accounts.suspend(ayse.userId);
+      await clock.advance('1m');
+      await kit.ctx.accounts.restore(mehmet.userId);
+    });
+    const [hers, his] = [await ayse.me(), await mehmet.me()];
+    expect([hers.suspended, his.suspended]).toEqual([true, false]);
+  });
+
   test('when the script is cut off in the middle nobody gets in, and it can run again', async () => {
     const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
     await kit.server.age.check();

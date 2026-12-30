@@ -18,6 +18,8 @@ interface Details {
   left: undefined;
   /** This member has another role. */
   role: Role;
+  /** We have suspended this user, or let them write again. */
+  suspended: 'on' | 'off';
   /** This user keeps no health data with us any more. */
   noHealth: undefined;
   /** This user has left somebody out of their silent SOS: another user, or one of their emergency contacts. */

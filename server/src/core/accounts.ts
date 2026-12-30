@@ -284,9 +284,11 @@ export function createAccounts(ctx: Ctx): Accounts {
 
     async suspend(userId) {
       await ctx.db.update(users).set({ suspendedAt: ctx.clock.now() }).where(eq(users.id, userId));
+      await ctx.markers.set('suspended', userId, 'on');
     },
     async restore(userId) {
       await ctx.db.update(users).set({ suspendedAt: null }).where(eq(users.id, userId));
+      await ctx.markers.set('suspended', userId, 'off');
     },
 
     async isReview(userId) {

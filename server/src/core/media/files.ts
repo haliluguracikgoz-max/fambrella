@@ -81,7 +81,7 @@ export function bucketFiles(bucket: {
           ...(inside !== undefined && { prefix: `${inside}/` }),
           ...(more !== undefined && { 'continuation-token': more }),
         });
-        const response = await call('GET', `?${query}`);
+        const response = await call('GET', `?${query.toString()}`);
         if (!response.ok) throw new Error('The bucket does not exist');
         const page = await response.text();
         // Our names hold nothing that XML would write in another way.

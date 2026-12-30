@@ -142,6 +142,11 @@ async function takeBackAgain(ctx: Ctx, markers: Marker[]): Promise<void> {
   for (const { kind, id, detail } of markers)
     if (kind === 'leftOut') leftOut.set(id, [...(leftOut.get(id) ?? []), detail]);
   for (const [userId, ids] of leftOut) await ctx.emergencies.leaveOut(userId, ids);
+  const suspended = new Map<string, 'on' | 'off'>();
+  for (const marker of markers) if (marker.kind === 'suspended') suspended.set(marker.id, marker.detail);
+  for (const [userId, how] of suspended) {
+    await (how === 'on' ? ctx.accounts.suspend(userId) : ctx.accounts.restore(userId));
+  }
   for (const userId of idsOf('noHealth')) {
     await ctx.consents.set(userId, 'health', { version: '', given: false });
   }

@@ -36,7 +36,7 @@ function describe({ from, until, markers }: Gap): string[] {
   const numberOf = (kind: MarkerKind) => markers.filter((marker) => marker.kind === kind).length;
   return [
     `This database is from ${time(from)}. The last one was in use until ${time(until)}, ${hours} hours later.`,
-    `In that time ${numberOf('deleted')} accounts were deleted, and ${numberOf('left')} times somebody left a family.`,
+    `What it does not know: accounts deleted ${numberOf('deleted')}, families left ${numberOf('left')}.`,
   ];
 }
 
@@ -73,7 +73,7 @@ try {
 } catch (error) {
   process.exitCode = 1;
   process.stderr.write(
-    `${error instanceof Error ? error.message : String(error)}\nThe server still lets nobody in.\n`,
+    `${error instanceof Error ? error.message : String(error)}\nIt has not finished. Run it again.\n`,
   );
 } finally {
   await server.ctx.background.idle();
