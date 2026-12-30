@@ -570,6 +570,7 @@ describe('whoever asked leaves the family', () => {
     expect(await open(kemal)).toMatchObject([{ fromIds: [], step: 3 }]);
     await kit.clock.advance('10m');
     expect(reads(ayse)).toEqual([
+      'Mehmet aileden ayrıldı | Artık birbirinizin konumunu görmüyorsunuz.',
       'Nermin hâlâ yanıt vermiyor | “İyi misin?” sorusuna 20 dakikadır yanıt yok.',
     ]);
   });

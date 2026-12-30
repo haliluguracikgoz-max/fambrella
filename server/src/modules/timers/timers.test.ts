@@ -434,7 +434,7 @@ describe('it is over', () => {
     kit.clear();
     await kit.ctx.accounts.delete(can.userId);
     await kit.clock.advance('13h');
-    expect(kit.pushes(mehmet)).toEqual([]);
+    expect(kit.pushes(mehmet).map((push) => push.title)).toEqual(['Can aileden ayrıldı']);
   });
 });
 
