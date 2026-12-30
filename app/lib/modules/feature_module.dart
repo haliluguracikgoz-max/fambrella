@@ -110,7 +110,7 @@ class FeatureTab {
   final int Function(WidgetRef ref)? badge;
 }
 
-enum MenuGroup { family, safety, daily, app }
+enum MenuGroup { family, safety, app }
 
 @immutable
 class MenuEntry {

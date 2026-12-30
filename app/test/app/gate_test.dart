@@ -123,6 +123,8 @@ void main() {
         Links.protection,
         Links.sharing,
         Links.devices,
+        Links.family,
+        Links.memberSettings('mehmet'),
         Links.healthConsent,
         Links.invite('K7M4QX'),
       ]) {
@@ -141,7 +143,7 @@ void main() {
         'fambrella://sign-in',
         'fambrella://sos/1/2',
         'fambrella://sos/1%2F2',
-        'fambrella://member/mehmet/settings',
+        'fambrella://family/invite',
         'javascript:alert(1)',
         '',
         '::',
@@ -257,15 +259,16 @@ void main() {
   });
 
   testApp('the phone knows which page is open', (tester, app) async {
+    String link(String path) => Links.of(path, family: familyId);
     await app.open(tester);
     await tester.pump();
-    expect(app.phone.core.openLink, Links.home);
+    expect(app.phone.core.openLink, link(Links.home));
     app.router.go(Links.messages);
     await tester.pumpAndSettle();
     expect(app.phone.core.openLink, isNull, reason: 'not a link of a card');
     unawaited(app.router.push(Links.sharing));
     await tester.pumpAndSettle();
-    expect(app.phone.core.openLink, Links.sharing);
+    expect(app.phone.core.openLink, link(Links.sharing));
 
     // Another app is in front, then this one again.
     app.read(appControllerProvider).hidden();
@@ -273,13 +276,13 @@ void main() {
     expect(app.phone.core.openLink, isNull);
     app.read(appControllerProvider).shown();
     await tester.pump();
-    expect(app.phone.core.openLink, Links.sharing);
+    expect(app.phone.core.openLink, link(Links.sharing));
 
     app.router.pop();
     await tester.pumpAndSettle();
     app.router.go(Links.home);
     await tester.pumpAndSettle();
-    expect(app.phone.core.openLink, Links.home);
+    expect(app.phone.core.openLink, link(Links.home));
   });
 
   test('SOS works while the server wants a new code', () {

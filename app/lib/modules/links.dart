@@ -34,7 +34,9 @@ abstract final class Links {
 
   static String member(String id) => '/member/$id';
   static String memberHistory(String id) => '/member/$id/history';
-  static String memberSettings(String id) => '/member/$id/settings';
+
+  /// Number, close contacts and settings of a person.
+  static String memberSettings(String id) => '/family/person/$id';
   static String sos(String id) => '/sos/$id';
   static String checkin(String id) => '/checkins/$id';
   static String chat(String conversationId) => '/chat/$conversationId';
@@ -93,12 +95,14 @@ abstract final class Links {
       const {home, messages, emergency, today, menu}.contains(path);
 
   static final _known = [
-    RegExp(r'^/(home|today|health|protection|sharing|devices)$'),
+    RegExp(r'^/(home|today|health|protection|sharing|devices|family)$'),
     RegExp(r'^/member/[\w-]{1,64}(/history)?$'),
+    RegExp(r'^/family/person/[\w-]{1,64}$'),
     RegExp(
       r'^/(sos|checkins|chat|calendar|lists|places|trips|timers)/[\w-]{1,64}$',
     ),
     if (FbBuild.health) RegExp(r'^/(consent/health|mood|meds/[\w-]{1,64})$'),
+    if (FbBuild.plus) RegExp(r'^/plan$'),
     RegExp(r'^/i/[0-9A-Za-z]{4,12}$'),
   ];
 
@@ -132,4 +136,8 @@ abstract final class Links {
   static String? familyIn(String text) =>
       _family.firstMatch(Uri.tryParse(text.trim())?.query ?? '')?.group(1);
   static final _family = RegExp(r'(?:^|&)family=([\w-]{1,64})(?:&|$)');
+
+  /// The same the other way round.
+  static String of(String path, {required String? family}) =>
+      family == null ? path : '$path?family=$family';
 }

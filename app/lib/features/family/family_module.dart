@@ -21,7 +21,7 @@ final familyModule = FeatureModule(
       builder: (_, state) => MemberScreen(id: state.pathParameters['id']!),
     ),
     GoRoute(
-      path: '/member/:id/settings',
+      path: '/family/person/:id',
       builder: (_, state) =>
           MemberSettingsScreen(id: state.pathParameters['id']!),
     ),
