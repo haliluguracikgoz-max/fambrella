@@ -8,6 +8,7 @@ import {
   type SosKind,
 } from '../db/schema/index.ts';
 import type { Member } from './access.ts';
+import { type Act, actNow } from './acts.ts';
 import type { Ctx } from './ctx.ts';
 import { AppError } from './errors.ts';
 import { SILENT_AFTER } from './phones.ts';
@@ -71,6 +72,8 @@ export interface Silence {
    * known: a phone that loses its connection takes nothing back.
    */
   from: Date;
+  /** The last thing they did meanwhile that somebody who is left out could see, see `Emergencies.acted`. */
+  actedAt: Date | null;
   /** Null while it goes on. */
   until: Date | null;
   /** Member ids, in all families of the person. Everybody else is cut off. */
@@ -148,6 +151,12 @@ export interface Emergencies extends SilentChoices {
   mayHear(subjectId: string, memberIds: string[], at?: Date): Promise<string[]>;
   /** By member id: how the viewer sees those they are cut off from. */
   snapshots(viewer: Member, subjects: Member[]): Promise<Map<string, Snapshot>>;
+  /**
+   * The person has done something with their own hand, and `told` could see it. If somebody is among them who is left
+   * out of a silent SOS, their phone was there for that moment, for everybody who is left out: as if it had connected,
+   * said this one thing and gone silent again. What nobody of them can see changes nothing.
+   */
+  acted(act: Act, told: ReadonlySet<string>): Promise<void>;
   /** Every silent SOS of a person whose positions may still be stored or arrive. */
   silences(userId: string): Promise<Silence[]>;
   /**
@@ -254,6 +263,15 @@ export function createEmergencies(ctx: Ctx): Emergencies {
 
   const watch = (sosId: string, runAt: Date) =>
     ctx.jobs.schedule({ key: silentJob(sosId), kind: 'emergency.silent', runAt, payload: { sosId } });
+
+  /** When whoever is left out believes that the phone was heard last. */
+  const lastWord = ({ userId, snapshot, actedAt }: EmergencyRow): Date | null => {
+    const { presence, deviceId } = readSnapshot(snapshot);
+    const act = actNow();
+    const isActing = act?.userId === userId && act.deviceId === deviceId;
+    const words = [presence.lastSeenAt, actedAt, isActing ? earlier(act.at, ctx.clock.now()) : null];
+    return words.filter((at) => at !== null).reduce<Date | null>((a, b) => (a ? later(a, b) : b), null);
+  };
 
   const silentFrom = ({ snapshot, startedAt, reportedAt }: EmergencyRow): Date => {
     const { lastSeenAt } = readSnapshot(snapshot).presence;
@@ -612,16 +630,48 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         const here = inFamilies.find((row) => row.familyId === familyId);
         const row = here ?? inFamilies[0];
         if (!row || viewers.get(row.sosId)?.has(viewer.id)) continue;
-        const { presence, ...rest } = readSnapshot(row.snapshot);
+        const { presence, protection, ...rest } = readSnapshot(row.snapshot);
+        const lastSeenAt = lastWord(row);
         const seen: Presence = {
           ...presence,
+          lastSeenAt,
           ...(row.unreachableAt && { state: 'unreachable' }),
           // In a family they joined meanwhile the places of another one mean nothing.
           ...(!here && { place: null }),
         };
-        found.set(id, { ...rest, presence: seen, since: row.reportedAt });
+        const link = { ...protection.link, lastSeenAt };
+        found.set(id, {
+          ...rest,
+          presence: seen,
+          protection: { ...protection, link },
+          since: row.reportedAt,
+        });
       }
       return found;
+    },
+
+    async acted({ userId, deviceId, at }, told) {
+      const isIt = and(eq(table.userId, userId), isRunning, eq(table.kind, 'silent'));
+      const [sos] = await ctx.db.select().from(table).where(isIt).limit(1);
+      // Of another device of theirs nobody knew before whether it is there.
+      if (!sos || readSnapshot(sos.snapshot).deviceId !== deviceId) return;
+      const cutOff = await emergencies.cutOff(userId);
+      if (![...told].some((id) => cutOff.has(id))) return;
+      const now = ctx.clock.now();
+      const actedAt = earlier(at, now);
+      const silentAgainAt = plus(actedAt, SILENT_AFTER);
+      const isBack = sos.unreachableAt !== null && silentAgainAt > now;
+      await ctx.db
+        .update(table)
+        .set({
+          actedAt: sql`greatest(${table.actedAt}, ${actedAt.toISOString()}::timestamptz)`,
+          ...(isBack && { unreachableAt: null }),
+        })
+        .where(isIt);
+      if (!isBack) return;
+      await watch(sos.sosId, silentAgainAt);
+      await ctx.bus.emit('device.back', { userId, deviceId, at: now, seenBy: [...cutOff] });
+      await ctx.presence.changed(userId, cutOff);
     },
 
     async silences(userId) {
@@ -640,8 +690,10 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         const families = rows.filter((row) => row.sosId === sosId);
         const ends = families.map((row) => row.loudAt ?? row.endedAt).filter((at) => at !== null);
         const until = ends.length < families.length ? null : ends.reduce(later);
+        const acts = families.map((row) => row.actedAt).filter((at) => at !== null);
         return {
           from: families.map(silentFrom).reduce(earlier),
+          actedAt: acts.length > 0 ? acts.reduce(later) : null,
           until,
           knowers: new Set([...since].filter(([, at]) => until === null || at < until).map(([id]) => id)),
         };
@@ -695,7 +747,8 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     if (!sos) return;
     const { userId } = sos;
     const { presence, deviceId } = readSnapshot(sos.snapshot);
-    const { lastSeenAt, state } = presence;
+    const { state } = presence;
+    const lastSeenAt = lastWord(sos);
     if (!deviceId || !lastSeenAt || !(state === 'ok' || state === 'low_battery')) return;
     // The same moment as for a phone that really says nothing, also when the server has only just started.
     const judgeAt = ctx.phones.judgeAt(plus(lastSeenAt, SILENT_AFTER));

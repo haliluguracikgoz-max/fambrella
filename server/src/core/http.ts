@@ -8,6 +8,7 @@ import type {
 } from 'fastify';
 import { z } from 'zod';
 import type { Member } from './access.ts';
+import { byHand } from './acts.ts';
 import type { Ctx } from './ctx.ts';
 import { AppError } from './errors.ts';
 import type { Reader } from './i18n.ts';
@@ -53,6 +54,7 @@ export async function userRoutes(app: App, ctx: Ctx, routes: Routes): Promise<vo
   await app.register(
     async (scope: App) => {
       scope.addHook('onRequest', async (req) => signIn(ctx, req));
+      noticeActs(scope, ctx);
       await routes(scope);
     },
     { prefix: '/v1' },
@@ -87,6 +89,7 @@ export async function familyRoutes(
         await signIn(ctx, req);
         req.me = await membership(req.user.id, (req.params as { fid: string }).fid);
       });
+      noticeActs(scope, ctx);
       await routes(scope);
     },
     { prefix: '/v1/families/:fid' },
@@ -102,10 +105,32 @@ export async function deviceRoutes(app: App, ctx: Ctx, routes: Routes): Promise<
         req.reader = req.device;
         await ctx.licence.admit(req.device.userId, routeOf(req));
       });
+      noticeActs(scope, ctx, ['/ok', '/checkins', '/actions']);
       await routes(scope);
     },
     { prefix: '/v1/device' },
   );
+}
+
+/**
+ * Whatever is changed in the app somebody does themselves. The native code of a phone calls by itself most of the time,
+ * so there it is `only` the buttons of the widget, the watch and the notifications. What waited for the internet says
+ * when it was.
+ */
+function noticeActs(scope: App, ctx: Ctx, only?: string[]): void {
+  scope.addHook('onRoute', (route) => {
+    if (route.method === 'GET' || route.method === 'HEAD') return;
+    if (only && !only.includes(route.routePath)) return;
+    const { handler } = route;
+    route.handler = function act(req, reply) {
+      const { at: said } = (req.body ?? {}) as { at?: unknown };
+      const at = said instanceof Date ? said : ctx.clock.now();
+      const act = only
+        ? { userId: req.device.userId, deviceId: req.device.id, at }
+        : { userId: req.user.id, deviceId: req.user.deviceId, at };
+      return byHand(ctx, act, async () => handler.call(this, req, reply));
+    };
+  });
 }
 
 /**

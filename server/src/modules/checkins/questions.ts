@@ -195,13 +195,15 @@ const JUST_HEARD = '2m';
 /**
  * Whether a question gets through to this person now, as far as the viewer may know. Without a viewer: what may be
  * said in a message, because during a silent SOS only those who are left out of it get one. To them it looks like any
- * lost connection from the first moment on, so for these two minutes nothing is said yet.
+ * lost connection from the first moment on, or from the last thing on that the person did and they could see, so for
+ * these two minutes nothing is said yet.
  */
 export async function isReachable(ctx: Ctx, person: Member, viewer?: Member): Promise<boolean> {
   const since = plus(ctx.clock.now(), `-${JUST_HEARD}`);
   const silence = (await ctx.emergencies.silences(person.userId)).find(({ until }) => until === null);
   const mayKnow = viewer && (viewer.userId === person.userId || silence?.knowers.has(viewer.id));
-  if (silence && !mayKnow) return silence.from > since;
+  if (silence && !mayKnow)
+    return silence.from > since || (silence.actedAt !== null && silence.actedAt > since);
   const { now, lastSeenAt } = await ctx.link.reachable(person.userId);
   return now || (lastSeenAt !== null && lastSeenAt > since);
 }

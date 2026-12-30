@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Member } from './access.ts';
+import { noteTold } from './acts.ts';
 import type { Ctx } from './ctx.ts';
 import type { FeedEntry } from './feed.ts';
 import { identifyUser } from './identity.ts';
@@ -247,6 +248,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
 
   return {
     toMembers(memberIds, event) {
+      noteTold(memberIds);
       const at = ctx.clock.now();
       // Also whoever listens now and no longer afterwards: that an SOS is over is the last thing they hear.
       const before = listening(memberIds, event.type);
