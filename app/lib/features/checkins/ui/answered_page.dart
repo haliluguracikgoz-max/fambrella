@@ -81,7 +81,7 @@ class _AnsweredPageState extends ConsumerState<AnsweredPage> {
             if (said != null) ...[
               const SizedBox(height: FbSpace.x4),
               Text(
-                l10n.checkinsQuote(note: said),
+                l10n.checkinsQuote(note: context.format.isolate(said)),
                 textAlign: TextAlign.center,
                 style: t.body,
               ),

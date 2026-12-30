@@ -2,6 +2,7 @@ import 'package:fambrella/features/timers/data/timer.dart';
 import 'package:fambrella/features/timers/ui/parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show Bidi;
 
 /// "24 dakika içinde “İyiyim” demezsen Mehmet ve Nermin haber alır": the number is the
 /// first word of the sentence and can be read from two metres away. No ring, no map, no
@@ -184,6 +185,13 @@ class _Bar extends StatelessWidget {
                 header: true,
                 child: Text(
                   title,
+                  // As its first letter runs, or an Arabic app would cut a Turkish note
+                  // at its beginning.
+                  textDirection: Bidi.startsWithRtl(title)
+                      ? TextDirection.rtl
+                      : Bidi.startsWithLtr(title)
+                      ? TextDirection.ltr
+                      : null,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,

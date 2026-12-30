@@ -304,6 +304,22 @@ void main() {
       expect(find.text('Sayaç kapandı'), findsOneWidget);
     });
 
+    testApp('a note is cut at its end, whatever the app speaks', (
+      tester,
+      app,
+    ) async {
+      app.server.timers([timerJson(note: 'مشي إلى البيت')]);
+      await open(tester, app);
+      TextDirection? direction(String note) =>
+          tester.widget<Text>(find.text(note)).textDirection;
+      expect(direction('مشي إلى البيت'), TextDirection.rtl);
+      app.server
+        ..timers([timerJson(note: '10 km koşu')])
+        ..emit('timer.changed', {'id': 'timer', 'memberId': 'ayse'});
+      await tester.settle();
+      expect(direction('10 km koşu'), TextDirection.ltr);
+    });
+
     testApp('long ones count in hours', (tester, app) async {
       app.server.timers([timerJson(minutes: 111)]);
       await open(tester, app);

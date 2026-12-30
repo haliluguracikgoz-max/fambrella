@@ -128,7 +128,7 @@ class TheirPage extends StatelessWidget {
             title: l10n.timersTheyStarted,
             detail: timer.note == null
                 ? null
-                : l10n.timersQuote(note: timer.note!),
+                : l10n.timersQuote(note: format.isolate(timer.note!)),
             state: FbTimeState.past,
           ),
           FbTimeRow(
