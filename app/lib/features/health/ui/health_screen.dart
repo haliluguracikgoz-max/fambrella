@@ -305,11 +305,10 @@ class _Card extends ConsumerWidget {
     CardContact contact, {
     required bool canEdit,
   }) {
-    final phone = '${PhoneNumber.parse(contact.phone)}';
+    final phone = PhoneNumber.parse(contact.phone);
     final member = family.active.firstWhereOrNull(
       (member) =>
-          member.phone != null &&
-          '${PhoneNumber.parse(member.phone!)}' == phone,
+          member.phone != null && PhoneNumber.parse(member.phone!) == phone,
     );
     final VoidCallback? onTap;
     if (contact.id != null) {
@@ -326,7 +325,7 @@ class _Card extends ConsumerWidget {
           ? FbAvatar(name: contact.name, colorIndex: null)
           : MemberAvatar(member, showState: false),
       title: contact.name,
-      subtitle: contact.relation ?? phone,
+      subtitle: contact.relation ?? context.format.phone(phone),
       onTap: onTap,
     );
   }

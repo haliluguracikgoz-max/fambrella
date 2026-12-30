@@ -13,14 +13,14 @@
         <item quantity="other">Tu ubicación aproximada se comparte con %1$d personas</item>
     </plurals>
     <!-- While somebody looks at this moment, or the own SOS runs -->
-    <string name="fb_location_live">Están viendo tu ubicación en vivo</string>
+    <string name="fb_location_live">Tu familia está viendo tu ubicación en vivo</string>
     <!-- For example during a safety timer: only an alarm would show it -->
     <string name="fb_location_recorded">Tu ubicación se registra, pero ahora nadie la ve</string>
     <!-- Nobody may see the location, but driving has to be noticed -->
-    <string name="fb_location_crash_only">La detección de accidentes está activada, tu ubicación no se comparte</string>
+    <string name="fb_location_crash_only">La detección de accidentes está activada; tu ubicación no se comparte</string>
     <!-- Location is shared in the app, but Android does not give it to us -->
     <string name="fb_location_no_permission">Sin permiso de ubicación, nadie puede ver dónde estás</string>
     <!-- Android gives it to us only while a screen of the app is visible -->
-    <string name="fb_location_only_open">Tu ubicación solo se comparte mientras la app está abierta</string>
+    <string name="fb_location_only_open">Tu ubicación solo se comparte mientras la aplicación está abierta</string>
     <string name="fb_location_switched_off">La ubicación está desactivada en este teléfono</string>
 </resources>

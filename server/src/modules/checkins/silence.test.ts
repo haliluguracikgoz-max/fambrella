@@ -13,11 +13,16 @@ const kit = await createKit();
 const { clock } = kit;
 const { ask, close, family, last, meant, newDay, safe, sos } = stories(kit);
 
-async function home() {
+type Name = 'ayse' | 'mehmet' | 'nermin' | 'kemal' | 'can';
+
+async function home(closeOnes: Name[]) {
   const people = await family({
     members: { ayse: 'owner', mehmet: 'adult', nermin: 'elder', kemal: 'elder', can: 'child' },
   });
-  await close(people.nermin, [people.kemal, people.ayse]);
+  await close(
+    people.nermin,
+    closeOnes.map((name) => people[name]),
+  );
   await meant(people.nermin, [people.ayse, people.mehmet]);
   return people;
 }
@@ -61,9 +66,9 @@ async function found({ kemal, ...others }: Home): Promise<Json> {
 }
 
 /** `calls`: in one family the SOS begins, in the other the connection ends. `ends`: both are back. */
-async function twice() {
+async function twice({ closeOnes = ['kemal', 'ayse'] }: { closeOnes?: Name[] } = {}) {
   await newDay();
-  const [inSos, lost] = [await home(), await home()];
+  const [inSos, lost] = [await home(closeOnes), await home(closeOnes)];
   const both = [inSos, lost];
   // Heard at the same moment, so that both are missed at the same moment.
   for (const { nermin } of both) await nermin.phone.beat();
@@ -127,6 +132,23 @@ describe('whoever is left out of a silent SOS finds what a lost connection would
     await clock.advance('10m');
     expect((await compare()).pushes).toHaveLength(2);
   });
+
+  test.for([true, false])(
+    'when only somebody who knows is close, and their phone is on: %s',
+    async (isOn) => {
+      const { each, calls, compare } = await twice({ closeOnes: ['ayse'] });
+      if (!isOn) await each(({ ayse }) => ayse.phone.offline());
+      await calls();
+      await each(asks);
+      await clock.advance('10m');
+      expect(told(await compare())).toEqual([isOn ? 'ayse at once' : 'ayse no']);
+      await clock.advance('8s');
+      await compare();
+      // 20 seconds without a sound from Ayşe, and everybody else is looked for.
+      await clock.advance('2s');
+      expect(told(await compare())).toHaveLength(isOn ? 1 : 4);
+    },
+  );
 
   test('in "Yardım lazım" that was pressed before', async () => {
     const { each, calls, compare } = await twice();

@@ -12,6 +12,22 @@ void main() {
   shotScreen('sos', 'rest', Links.emergency);
   shotScreen(
     'sos',
+    'rest-alone',
+    Links.emergency,
+    looks: const [Look.tr, Look.en, Look.deLarge, Look.trHuge],
+    prepare: (app) => app.isAlone(),
+  );
+  shotScreen(
+    'sos',
+    'rest-alone-texts',
+    Links.emergency,
+    looks: const [Look.tr, Look.en],
+    prepare: (app) => app
+      ..isAlone()
+      ..choosesSilent(),
+  );
+  shotScreen(
+    'sos',
     'rest-first',
     Links.emergency,
     looks: const [Look.tr, Look.trDark, Look.trLarge, Look.en, Look.ar],
@@ -230,7 +246,11 @@ void main() {
   shotScreen(
     'sos',
     'crash',
-    Links.crashDrill,
-    looks: const [Look.tr, Look.trHuge],
+    Links.menu,
+    looks: const [Look.tr, Look.trDark, Look.en, Look.trHuge],
+    act: (tester, app) async {
+      unawaited(app.router.push(Links.crashDrill));
+      await tester.settle();
+    },
   );
 }

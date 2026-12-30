@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:fambrella/domain/chat/chat.dart';
 import 'package:fambrella/features/chat/ui/composer.dart';
 import 'package:fambrella/features/chat/ui/hold_to_talk.dart';
@@ -118,7 +119,14 @@ class _PageState extends ConsumerState<_Page> {
       if (talk == null || myId == null || talk.conversation.blocked) return;
       final messages =
           ref.read(timelineProvider(_id)).valueOrNull?.value.messages ?? [];
-      final last = unreadIn(messages, myId: myId).lastOrNull;
+      // After a silent SOS the server counts as new what was read meanwhile.
+      final isCounted = talk.conversation.unread > 0;
+      final last =
+          unreadIn(messages, myId: myId).lastOrNull ??
+          messages.lastWhereOrNull(
+            (message) =>
+                isCounted && message.fromId != myId && !message.isDeleted,
+          );
       if (last != null) unawaited(ref.read(chatActionsProvider).read(last));
     });
   }
@@ -126,6 +134,12 @@ class _PageState extends ConsumerState<_Page> {
   @override
   Widget build(BuildContext context) {
     final talk = ref.watch(talkProvider(_id));
+    ref.listen(
+      talkProvider(_id).select((talk) => talk?.conversation.unread ?? 0),
+      (_, unread) {
+        if (unread > 0) _markRead();
+      },
+    );
     // Everybody one could write to is known without the server. An address that is not
     // among them may still be a conversation with somebody who has left.
     final known = ref.watch(conversationsProvider);
