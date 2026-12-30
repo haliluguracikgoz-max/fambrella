@@ -1,5 +1,5 @@
 import { plus, type Duration } from '../../core/time.ts';
-import type { DoseState } from '../../db/schema/index.ts';
+import type { DoseRow, DoseState } from '../../db/schema/index.ts';
 
 /** Taken later than this counts as late, and without an answer it is missed. */
 export const ON_TIME: Duration = '30m';
@@ -41,4 +41,12 @@ export function afterAnswer(
       if (!before || at < before) return 'same';
       return { state: 'open', at: null };
   }
+}
+
+/** With the answer that some must not hear of yet, see `held`. */
+export function heard(dose: DoseRow, now: Date): DoseRow {
+  const { held } = dose;
+  if (!held) return dose;
+  const next = afterAnswer(dose, { state: held.state, at: new Date(held.at) }, now);
+  return typeof next === 'string' ? dose : { ...dose, ...next, byId: next.at ? dose.memberId : null };
 }
