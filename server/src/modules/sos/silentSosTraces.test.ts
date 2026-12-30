@@ -183,21 +183,19 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
 
   // What the phone says first when it is back is what it had said last to those who know.
   await inSilence(() => zeynep.phone.beat());
-  if (isSilent) {
-    await end(zeynep, sosId);
-  } else {
-    // She has the talk open, and the app is back a moment before the rest of the phone. It can only say that she has
-    // read what it has fetched.
-    for (const id of [alone, together]) await zeynep.get(`/conversations/${id}/messages`);
-    await reads();
-    await zeynep.phone.online();
-  }
+  if (isSilent) await end(zeynep, sosId);
+  else await zeynep.phone.online();
   await zeynep.phone.beat();
   // A phone that is switched on again finds out where it is, and after a silent SOS the server asks it. Until then
   // nobody can say that she is somewhere else.
   await kit.clock.advance('1s');
   await zeynep.phone.at(north(metres));
   await look('it is over');
+  // Only now she can have read what was written meanwhile, also if she had read it in silence.
+  await kit.clock.advance('1m');
+  for (const id of [alone, together]) await zeynep.get(`/conversations/${id}/messages`);
+  await reads();
+  await look('when she opens the talks');
   // She rests, so her phone gives signs of life without a new position.
   await kit.clock.advance('11m');
   await zeynep.phone.beat();
