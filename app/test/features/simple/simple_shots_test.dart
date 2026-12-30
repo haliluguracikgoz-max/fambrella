@@ -22,6 +22,7 @@ void main() {
   void shot(
     String name, {
     List<Look> looks = const [Look.tr],
+    List<Look> huge = _huge,
     String path = Links.simple,
     void Function(TestApp app) prepare = bigButtons,
     Future<void> Function(WidgetTester tester, TestApp app)? act,
@@ -30,7 +31,7 @@ void main() {
     name,
     path,
     me: 'nermin',
-    looks: {...looks, ..._huge}.toList(),
+    looks: {...looks, ...huge}.toList(),
     prepare: prepare,
     act: act,
   );
@@ -71,6 +72,8 @@ void main() {
       Look.trHuge.copyWith(size: const Size(360, 640)),
       Look.arHuge.copyWith(size: const Size(360, 640)),
     ],
+    // All of them fit on a larger phone.
+    huge: const [],
     act: (tester, app) => goOn(tester, app, 1),
   );
   shot(

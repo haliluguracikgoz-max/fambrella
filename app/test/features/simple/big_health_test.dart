@@ -7,8 +7,8 @@ import 'simple_samples.dart';
 void main() {
   const page = '/simple/health';
 
-  Future<void> open(WidgetTester tester, TestApp app, {String? path}) async {
-    await app.open(tester, path: path ?? page);
+  Future<void> open(WidgetTester tester, TestApp app) async {
+    await app.open(tester, path: page);
     await tester.settle();
   }
 
@@ -18,7 +18,9 @@ void main() {
   ) async {
     bigButtons(app);
     CardServer(app, me: 'nermin', card: nerminsCard());
-    await open(tester, app, path: Links.health);
+    await app.open(tester, path: Links.simple);
+    app.router.go(Links.health);
+    await tester.settle();
     expect(app.path, page);
     for (final words in [
       'Sağlık kartın',
