@@ -118,7 +118,7 @@
   "coreRoleHelper": "Ayudante",
   "coreMap": "Mapa",
   "coreSignOut": "Cerrar sesión",
-  "coreBadge": "{n, plural, one{{n} novedad} other{{n} novedades}}",
+  "coreBadge": "{n, plural, one{{n} nuevo} other{{n} nuevos}}",
   "coreAmPm": "a. m. o p. m.",
   "corePersonHome": "{name} está en casa",
   "corePersonSchool": "{name} está en la escuela",
