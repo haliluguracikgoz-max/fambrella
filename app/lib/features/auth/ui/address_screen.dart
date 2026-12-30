@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fambrella/features/auth/data/address.dart';
 import 'package:fambrella/features/auth/data/sign_in.dart';
 import 'package:fambrella/features/auth/ui/code_screen.dart';
+import 'package:fambrella/features/auth/ui/linked_text.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,6 +23,8 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
 
   late final TextEditingController _email;
   Timer? _typing;
+
+  /// Offered below the field, never put in by itself.
   String? _better;
   String? _error;
   ApiError? _problem;
@@ -65,25 +68,26 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
 
   void _use(String address) {
     _typing?.cancel();
-    _email.text = address;
+    _email.value = TextEditingValue(
+      text: address,
+      selection: TextSelection.collapsed(offset: address.length),
+    );
     setState(() => _better = _error = _problem = null);
   }
 
   Future<void> _submit() async {
     _typing?.cancel();
-    var address = _email.text.trim();
+    final address = _email.text.trim();
     final better = betterAddress(address);
-    if (!isAddress(address)) {
+    // Nobody should wait for a code that went to a wrong address. Whoever sends once more
+    // with the offer in sight means what they typed.
+    final isOffered = better == null || better == _better;
+    if (!isAddress(address) || !isOffered) {
       setState(() {
-        _error = context.l10n.authEmailInvalid;
         _better = better;
+        _error = isAddress(address) ? null : context.l10n.authEmailInvalid;
       });
       return;
-    }
-    if (better != null) {
-      final chosen = await _askWhich(address, better);
-      if (chosen == null || !mounted) return;
-      _use(address = chosen);
     }
     setState(() {
       _busy = true;
@@ -98,29 +102,6 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
       if (mounted) setState(() => _busy = false);
     }
   }
-
-  /// Nobody waits for a code that went to a wrong address. The typed one stays a choice,
-  /// because it may be right after all.
-  Future<String?> _askWhich(String typed, String better) => showFbSheet<String>(
-    context,
-    builder: (context) {
-      final l10n = context.l10n;
-      Widget choice(String address, String note) => FbRow(
-        title: '\u2066$address\u2069',
-        subtitle: note,
-        strong: true,
-        onTap: () => Navigator.of(context).pop(address),
-      );
-      return FbSheet(
-        title: l10n.authWhichTitle,
-        children: [
-          choice(better, l10n.authWhichBetter),
-          const FbHairline(indent: FbSpace.margin),
-          choice(typed, l10n.authWhichTyped),
-        ],
-      );
-    },
-  );
 
   Future<void> _leavePhone() async {
     final l10n = context.l10n;
@@ -138,151 +119,103 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isAgain = _known(ref.watch) != null;
-    final body = _content(context, isAgain: isAgain);
-    final bottom = FbButton(l10n.authSendCode, busy: _busy, onPressed: _submit);
-    if (!isAgain) {
-      return FbPage(
-        title: l10n.authEmailTitle,
-        subtitle: l10n.authEmailBody,
-        bottom: bottom,
-        body: body,
-      );
-    }
-    return FbPage.root(
-      title: l10n.authAgainTitle,
-      subtitle: _isProtected ? l10n.authAgainProtected : l10n.authAgainBody,
-      actions: [
-        FbSosTab(
-          isCurrent: false,
-          onTap: () => context.go(Links.emergency),
-          onHeld: () => unawaited(startSos(context, ref)),
-        ),
-      ],
-      bottom: bottom,
-      body: body,
-    );
-  }
-
-  /// Whether link, siren, SOS and reminders really go on. Nothing is claimed that the
-  /// phone does not say.
-  bool get _isProtected {
-    final link = ref.watch(linkStateProvider).valueOrNull;
-    if (link == null) return false;
-    return link.connected ||
-        !const {
-          null,
-          LinkReason.signedOut,
-          LinkReason.refused,
-          LinkReason.paused,
-        }.contains(link.reason);
-  }
-
-  Widget _content(BuildContext context, {required bool isAgain}) {
-    final l10n = context.l10n;
-    final better = _better;
-    final problem = _problem;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return FbPage(
+      hasBack: !isAgain,
+      actions: [if (isAgain) const _SosRing()],
+      bottom: FbButton(l10n.authSendCode, busy: _busy, onPressed: _submit),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AutofillGroup(
-            child: FbTextField(
-              controller: _email,
-              spokenLabel: l10n.authEmailTitle,
-              hint: l10n.authEmailHint,
-              error: _error,
-              autofocus: !isAgain,
-              enabled: !_busy,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.send,
-              textCapitalization: TextCapitalization.none,
-              textDirection: TextDirection.ltr,
-              autofillHints: const [AutofillHints.email],
-              inputFormatters: [
-                FilteringTextInputFormatter.deny(RegExp(r'\s')),
+          FbStepTitle(
+            isAgain ? l10n.authAgainTitle : l10n.authEmailTitle,
+            subtitle: l10n.authEmailBody,
+          ),
+          const SizedBox(height: FbSpace.x6),
+          // Whoever sees nothing would not know why nothing was sent.
+          FbReveal(
+            news: _better ?? _error ?? _problem,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _field(context),
+                _belowField(context, isAgain: isAgain),
               ],
-              onChanged: _onTyped,
-              onSubmitted: (_) => _submit(),
             ),
           ),
-          if (better != null) ...[
-            const SizedBox(height: FbSpace.item),
-            _Suggestion(address: better, onTap: () => _use(better)),
-          ],
-          if (problem != null) ...[
-            const SizedBox(height: FbSpace.item),
-            FbBanner(
-              tone: FbTone.warn,
-              icon: problem.isOffline
-                  ? FbIcons.wifiSlash
-                  : FbIcons.warningCircle,
-              title: problem.text(l10n),
-            ),
-          ],
-          if (isAgain) ...[
-            const SizedBox(height: FbSpace.item),
-            Transform.translate(
-              offset: Offset(
-                Directionality.of(context) == TextDirection.ltr ? -14 : 14,
-                0,
-              ),
-              child: FbButton.quiet(
-                l10n.authLeave,
-                dense: true,
-                onPressed: _busy ? null : _leavePhone,
-              ),
-            ),
-          ],
         ],
       ),
     );
   }
+
+  Widget _field(BuildContext context) => Padding(
+    padding: FbSpace.page,
+    child: AutofillGroup(
+      child: FbTextField(
+        controller: _email,
+        spokenLabel: context.l10n.authEmailTitle,
+        hint: context.l10n.authEmailHint,
+        error: _error,
+        autofocus: true,
+        keyboardType: TextInputType.emailAddress,
+        textInputAction: TextInputAction.send,
+        textCapitalization: TextCapitalization.none,
+        textDirection: TextDirection.ltr,
+        autofillHints: const [AutofillHints.email],
+        inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
+        onChanged: _onTyped,
+        onSubmitted: (_) => _submit(),
+      ),
+    ),
+  );
+
+  /// One thing at a time.
+  Widget _belowField(BuildContext context, {required bool isAgain}) {
+    final l10n = context.l10n;
+    final better = _better;
+    final problem = _problem;
+    return Padding(
+      padding: FbSpace.page.copyWith(top: 8),
+      child: better != null
+          ? LinkedLine(
+              l10n.authDidYouMean(address: context.format.isolate(better)),
+              links: {'better': () => _use(better)},
+            )
+          : problem != null
+          ? LinkedLine(problem.text(l10n))
+          : isAgain
+          ? LinkedLine(l10n.authLeave, links: {'leave': _leavePhone})
+          : const SizedBox.shrink(),
+    );
+  }
 }
 
-/// "Bunu mu demek istedin?" with the address that was probably meant.
-class _Suggestion extends StatelessWidget {
-  const _Suggestion({required this.address, required this.onTap});
-
-  final String address;
-  final VoidCallback onTap;
+/// SOS without signing in, where other pages have nothing.
+class _SosRing extends StatelessWidget {
+  const _SosRing();
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final t = context.type;
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      button: true,
-      child: FbTap(
-        onTap: onTap,
-        borderRadius: FbRadius.fieldAll,
-        color: c.rainSoft,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.authWhichBetter,
-                      style: t.caption.tinted(c.ink),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      address,
-                      textDirection: TextDirection.ltr,
-                      style: t.label.tinted(c.rain),
-                    ),
-                  ],
-                ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 6),
+      child: Semantics(
+        button: true,
+        label: context.l10n.coreSosSpoken,
+        excludeSemantics: true,
+        onTap: () => context.go(Links.emergency),
+        child: FbTap(
+          onTap: () => context.go(Links.emergency),
+          shape: CircleBorder(side: BorderSide(color: c.sos, width: 1.5)),
+          color: c.ground,
+          child: SizedBox.square(
+            dimension: FbSize.touch,
+            child: Center(
+              child: Text(
+                context.l10n.coreSos,
+                textScaler: TextScaler.noScaling,
+                style: context.type.label.tinted(c.sosText),
               ),
-              const SizedBox(width: 12),
-              Icon(FbIcons.check, size: 20, color: c.rain),
-            ],
+            ),
           ),
         ),
       ),

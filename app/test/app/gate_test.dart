@@ -23,11 +23,12 @@ void main() {
         Links.settings,
         Links.start,
         Links.opening,
+        // The welcome page itself says who invites, see `keptInviteProvider`.
+        Links.invite('K7M4QX'),
       ]) {
         expect(gate(AppStage.signedOut, path), Links.welcome, reason: path);
       }
       expect(gate(AppStage.signedOut, Links.signIn), isNull);
-      expect(gate(AppStage.signedOut, Links.invite('K7M4QX')), isNull);
     });
 
     test('waits while the families are not known', () {
@@ -45,6 +46,7 @@ void main() {
     test('lets the setup explain the position, and others be answered', () {
       expect(gate(AppStage.setup, Links.home), Links.start);
       expect(gate(AppStage.setup, Links.locationDisclosure), isNull);
+      expect(gate(AppStage.setup, Links.smsDisclosure), isNull);
       expect(gate(AppStage.setup, Links.checkin('1')), isNull);
       expect(gate(AppStage.setup, Links.timer('1')), isNull);
     });

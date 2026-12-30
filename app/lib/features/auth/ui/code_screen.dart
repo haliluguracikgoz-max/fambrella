@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fambrella/features/auth/data/sign_in.dart';
+import 'package:fambrella/features/auth/ui/linked_text.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -14,13 +15,30 @@ class CodeScreen extends ConsumerStatefulWidget {
   ConsumerState<CodeScreen> createState() => _CodeScreenState();
 }
 
+/// Why the last code did not open the app.
+sealed class _Refusal {
+  const _Refusal();
+}
+
+class _Wrong extends _Refusal {
+  const _Wrong(this.triesLeft);
+
+  final int? triesLeft;
+}
+
+/// Too old, or tried too often. Nobody can tell which, and only a new one helps.
+class _Dead extends _Refusal {
+  const _Dead();
+}
+
 class _CodeScreenState extends ConsumerState<CodeScreen> {
   final _code = TextEditingController();
 
   /// Stays on the page while the next one opens.
   late SentCode _sent = ref.read(sentCodeProvider)!;
   bool _busy = false;
-  String? _error;
+  bool _wasSentAgain = false;
+  _Refusal? _refusal;
 
   /// Nothing wrong with the code, so the digits stay for another try.
   ApiError? _problem;
@@ -34,40 +52,41 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
   Future<void> _enter(String code) async {
     setState(() {
       _busy = true;
-      _error = _problem = null;
+      _refusal = null;
+      _problem = null;
     });
     try {
       // Afterwards the gate leads on.
       await ref.read(sentCodeProvider.notifier).enter(code);
     } on ApiError catch (e) {
       if (!mounted) return;
-      final l10n = context.l10n;
       final left = e.details['triesLeft'];
       setState(() {
         _busy = false;
         switch (e.code) {
-          case ApiErrorCode.codeInvalid when left is! int || left > 0:
-            _error = left is int ? l10n.authCodeWrong(n: left) : e.text(l10n);
+          case ApiErrorCode.codeInvalid when left != 0:
+            _refusal = _Wrong(left is int ? left : null);
           case ApiErrorCode.codeInvalid || ApiErrorCode.codeExpired:
-            _error = l10n.authCodeDead;
+            _refusal = const _Dead();
           default:
             _problem = e;
         }
       });
-      if (_error != null) _code.clear();
+      if (_refusal != null) _code.clear();
     }
   }
 
   Future<void> _sendAgain() async {
     setState(() {
       _busy = true;
-      _error = _problem = null;
+      _refusal = null;
+      _problem = null;
     });
     try {
       await ref.read(sentCodeProvider.notifier).sendCode(_sent.email);
       if (!mounted) return;
       _code.clear();
-      showFbToast(context, context.l10n.authResent, icon: FbIcons.check);
+      _wasSentAgain = true;
     } on ApiError catch (e) {
       if (mounted) setState(() => _problem = e);
     } finally {
@@ -79,91 +98,104 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final sent = _sent = ref.watch(sentCodeProvider) ?? _sent;
-    final problem = _problem;
-    final canRetry = problem != null && _code.text.length == 6;
     return PopScope(
       // Going back means another address.
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) ref.read(sentCodeProvider.notifier).forget();
       },
       child: FbPage(
-        title: l10n.authCodeTitle,
-        subtitle: l10n.authCodeBody(email: '\u2066${sent.email}\u2069'),
-        bottom: canRetry
-            ? FbButton(
-                l10n.coreRetry,
-                busy: _busy,
-                onPressed: () => _enter(_code.text),
-              )
-            : null,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            FbStepTitle(
+              l10n.authCodeTitle,
+              below: LinkedText(
+                l10n.authCodeTo(email: context.format.isolate(sent.email)),
+                style: context.type.body.tinted(context.colors.inkSoft),
+                links: {'change': () => fbGoBack(context)},
+              ),
+            ),
+            const SizedBox(height: 28),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+              padding: FbSpace.page,
               child: FbCodeField(
                 controller: _code,
-                error: _error,
+                isWrong: _refusal != null,
                 enabled: !_busy,
+                onChanged: (text) {
+                  if (_refusal != null && text.isNotEmpty) {
+                    setState(() => _refusal = null);
+                  }
+                },
                 onCompleted: _enter,
               ),
             ),
-            if (problem != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, FbSpace.item, 20, 0),
-                child: FbBanner(
-                  tone: FbTone.warn,
-                  icon: problem.isOffline
-                      ? FbIcons.wifiSlash
-                      : FbIcons.warningCircle,
-                  title: problem.text(l10n),
-                ),
+            const SizedBox(height: 8),
+            FbReveal(
+              news: _busy ? _busy : _refusal ?? _problem,
+              child: Padding(
+                padding: FbSpace.page,
+                child: _busy
+                    ? const Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: SizedBox.square(
+                          dimension: FbSize.touch,
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: FbSpinner(),
+                          ),
+                        ),
+                      )
+                    : FbLiveBuilder(
+                        every: const Duration(seconds: 1),
+                        builder: (context) => _line(context, sent),
+                      ),
               ),
-            const SizedBox(height: FbSpace.x6),
-            _busy && !canRetry
-                ? const SizedBox(height: 56, child: Center(child: FbSpinner()))
-                : FbLiveBuilder(
-                    every: const Duration(seconds: 1),
-                    builder: (context) => _waiting(context, sent),
-                  ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  /// No code yet: first patience, then what helps.
-  Widget _waiting(BuildContext context, SentCode sent) {
+  static String _sentence(String text) =>
+      RegExp(r'[.!?…؟]$').hasMatch(text) ? text : '$text.';
+
+  /// Below the boxes stands one thing at a time: what went wrong, then patience, then
+  /// what helps.
+  Widget _line(BuildContext context, SentCode sent) {
     final l10n = context.l10n;
-    final c = context.colors;
+    final bad = context.colors.sosText;
+    if (_problem case final problem?) {
+      final canTryAgain = _code.text.length == 6;
+      return LinkedLine(
+        l10n.authCodeProblem(problem: _sentence(problem.text(l10n))),
+        links: {'retry': canTryAgain ? () => _enter(_code.text) : _sendAgain},
+      );
+    }
+    switch (_refusal) {
+      case _Wrong(:final triesLeft?):
+        return LinkedLine(l10n.authCodeWrong(n: triesLeft), color: bad);
+      case _Wrong():
+        return LinkedLine(l10n.authCodeWrongOnly, color: bad);
+      case _Dead():
+        return LinkedLine(
+          l10n.authCodeDead,
+          links: {'again': _sendAgain},
+          color: bad,
+        );
+      case null:
+        break;
+    }
     final wait = sent.wait;
-    final isSoon = wait > Duration.zero;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: FbSpace.page.copyWith(bottom: 6),
-          child: Text(
-            isSoon ? l10n.authCodeSoon : l10n.authCodeLate,
-            style: context.type.caption.tinted(c.inkSoft),
-          ),
-        ),
-        FbRow(
-          icon: FbIcons.arrowClockwise,
-          title: l10n.authResend,
-          titleColor: isSoon ? c.inkSoft : null,
-          value: isSoon ? context.format.countdown(wait) : null,
-          chevron: false,
-          onTap: isSoon || _busy ? null : _sendAgain,
-        ),
-        const FbHairline(indent: 60),
-        FbRow(
-          icon: FbIcons.pencilSimple,
-          title: l10n.authOtherEmail,
-          chevron: false,
-          onTap: () => fbGoBack(context),
-        ),
-      ],
+    if (wait <= Duration.zero) {
+      return LinkedLine(l10n.authCodeLate, links: {'again': _sendAgain});
+    }
+    final isJustSent = wait > SentCode.pause - const Duration(seconds: 4);
+    return LinkedLine(
+      _wasSentAgain && isJustSent
+          ? l10n.authResent
+          : l10n.authCodeNext(time: context.format.countdown(wait)),
     );
   }
 }
