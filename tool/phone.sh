@@ -79,9 +79,10 @@ start() {
   timeout 30 adb start-server >/dev/null 2>&1
   local began=$SECONDS
   # No snapshot at all: one that is being written while the phone is ended locks it for everybody.
+  # The sample family lives in Istanbul, and the server goes by the time zone of the phone.
   # With `-gpu host` the map draws everything, the software renderers leave out faces and names.
   emulator -avd "$PHONE_AVD" -port "$PHONE_PORT" -no-window -no-audio -no-boot-anim -no-snapshot -no-snapstorage \
-    -no-metrics -gpu host "$@" > "$log" 2>&1 < /dev/null &
+    -no-metrics -gpu host -timezone Europe/Istanbul "$@" > "$log" 2>&1 < /dev/null &
   disown
   while [ $((SECONDS - began)) -lt "${PHONE_BOOT:-300}" ]; do
     sleep 3
