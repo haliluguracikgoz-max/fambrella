@@ -6,7 +6,6 @@ import 'package:fambrella/features/meds/data/person_meds.dart';
 import 'package:fambrella/features/meds/ui/doses_sheet.dart';
 import 'package:fambrella/features/meds/ui/give_answer.dart';
 import 'package:fambrella/features/meds/ui/meds_words.dart';
-import 'package:fambrella/features/meds/ui/waiting_doses.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/widgets.dart';
 
@@ -51,20 +50,19 @@ TodayItem _item(
         : slot.isMissed
         ? TodayStatus.missed
         : TodayStatus.open,
-    actions: open.isEmpty || (slot.isMissed && !isAskedFor)
-        ? null
-        : (context) => [
-            TookButton(
-              l10n.medsTook,
-              onPressed: () => giveAnswer(context, ref, slot, DoseAnswer.taken),
-            ),
-            if (slot.isDue)
-              FbButton.quiet(
-                l10n.medsPutOff(n: DoseAnswers.putOffMinutes),
-                dense: true,
-                onPressed: () => putOff(context, ref, slot),
-              ),
-          ],
+    actions: [
+      if (open.isNotEmpty && (!slot.isMissed || isAskedFor)) ...[
+        TodayAction(
+          l10n.medsTook,
+          onPressed: () => giveAnswer(context, ref, slot, DoseAnswer.taken),
+        ),
+        if (slot.isDue)
+          TodayAction(
+            l10n.medsPutOff(n: DoseAnswers.putOffMinutes),
+            onPressed: () => putOff(context, ref, slot),
+          ),
+      ],
+    ],
     onTap: () => unawaited(showDoses(context, slot, isMine: true)),
   );
 }

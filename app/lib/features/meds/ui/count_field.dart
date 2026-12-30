@@ -2,7 +2,22 @@ import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// A number between minus and plus. It can also be typed.
+/// "2,5" and "2.5", also from an Arabic keyboard. Null when it is no number that counts.
+double? readNumber(String text, {required double min, required double max}) {
+  final typed = double.tryParse(
+    westernDigits(text).replaceAll(RegExp('[,٫]'), '.'),
+  );
+  return typed != null && typed >= min && typed <= max ? typed : null;
+}
+
+List<TextInputFormatter> numberFormatters({required bool isWhole}) => [
+  FilteringTextInputFormatter.allow(
+    RegExp(isWhole ? r'[\d٠-٩۰-۹]' : r'[\d٠-٩۰-۹.,٫]'),
+  ),
+  LengthLimitingTextInputFormatter(6),
+];
+
+/// A small number between minus and plus. It can also be typed.
 class CountField extends StatefulWidget {
   const CountField({
     required this.label,
@@ -12,7 +27,6 @@ class CountField extends StatefulWidget {
     this.min = 1,
     this.max = 9999,
     this.isWhole = true,
-    this.autofocus = false,
     super.key,
   });
 
@@ -28,7 +42,6 @@ class CountField extends StatefulWidget {
   final double min;
   final double max;
   final bool isWhole;
-  final bool autofocus;
 
   @override
   State<CountField> createState() => _CountFieldState();
@@ -71,13 +84,7 @@ class _CountFieldState extends State<CountField> {
   }
 
   void _onText(String text) {
-    // "2,5" and "2.5", also from an Arabic keyboard.
-    final typed = double.tryParse(
-      westernDigits(text).replaceAll(RegExp('[,٫]'), '.'),
-    );
-    _value = typed != null && typed >= widget.min && typed <= widget.max
-        ? typed
-        : null;
+    _value = readNumber(text, min: widget.min, max: widget.max);
     widget.onChanged(_value);
     setState(() {});
   }
@@ -123,17 +130,11 @@ class _CountFieldState extends State<CountField> {
                 label: widget.label,
                 child: TextField(
                   controller: _text,
-                  autofocus: widget.autofocus,
                   onChanged: _onText,
                   keyboardType: TextInputType.numberWithOptions(
                     decimal: !widget.isWhole,
                   ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(
-                      RegExp(widget.isWhole ? r'[\d٠-٩۰-۹]' : r'[\d٠-٩۰-۹.,٫]'),
-                    ),
-                    LengthLimitingTextInputFormatter(6),
-                  ],
+                  inputFormatters: numberFormatters(isWhole: widget.isWhole),
                   textAlign: TextAlign.center,
                   style: style,
                   cursorColor: c.rain,

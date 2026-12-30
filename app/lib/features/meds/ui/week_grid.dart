@@ -142,7 +142,7 @@ class _DayName extends StatelessWidget {
         children: [
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(context.format.shortWeekday(day), style: style),
+            child: Text(MedsWords.of(context).narrowWeekday(day), style: style),
           ),
           Text('${day.day}', style: style),
         ],

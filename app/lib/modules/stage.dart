@@ -68,11 +68,16 @@ String? gate(AppStage stage, String path) {
   // ended or the app has not finished opening.
   if (under(Links.emergency) || under('/sos')) return null;
   final isInvite = under('/i');
+  final isForOneMoreFamily = const {
+    Links.newFamily,
+    Links.joinFamily,
+    Links.startSharing,
+  }.contains(path);
   final isEntry =
       under(Links.welcome) ||
       under(Links.signIn) ||
       under(Links.opening) ||
-      under(Links.start);
+      under(Links.start) && !isForOneMoreFamily;
   switch (stage) {
     case AppStage.signedOut:
       final fits = under(Links.welcome) || under(Links.signIn);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fambrella/features/meds/data/med.dart';
 import 'package:fambrella/features/meds/ui/count_field.dart';
 import 'package:fambrella/features/meds/ui/meds_words.dart';
@@ -108,7 +110,7 @@ class _DaysSheetState extends State<_DaysSheet> {
     final words = MedsWords.of(context);
     final dates = _dates;
     final end = _end;
-    Widget choice(_Kind kind, String title) => FbChoiceRow(
+    Widget choice(_Kind kind, String title) => FbRadioRow(
       title: title,
       selected: kind == _kind,
       onTap: () => setState(() => _kind = kind),
@@ -128,20 +130,10 @@ class _DaysSheetState extends State<_DaysSheet> {
         choice(_Kind.weekdays, l10n.medsCertainDays),
         if (_kind == _Kind.weekdays)
           Padding(
-            padding: FbSpace.page.copyWith(bottom: 8),
-            child: FbChips(
-              children: [
-                for (final day in words.weekdays)
-                  FbChip(
-                    label: words.weekday(day),
-                    selected: _weekdays.contains(day),
-                    onTap: () => setState(
-                      () => _weekdays = _weekdays.contains(day)
-                          ? ({..._weekdays}..remove(day))
-                          : {..._weekdays, day},
-                    ),
-                  ),
-              ],
+            padding: FbSpace.page.copyWith(top: 4, bottom: 4),
+            child: _Weekdays(
+              chosen: _weekdays,
+              onChanged: (days) => setState(() => _weekdays = days),
             ),
           ),
         choice(
@@ -152,7 +144,7 @@ class _DaysSheetState extends State<_DaysSheet> {
         ),
         if (_kind == _Kind.everyFew)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(vertical: 4),
             child: CountField(
               label: l10n.medsEveryFewDays,
               value: _n,
@@ -161,17 +153,19 @@ class _DaysSheetState extends State<_DaysSheet> {
               onChanged: (n) => setState(() => _n = n),
             ),
           ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         FbRow(
           title: l10n.medsFirstDay,
-          value: _first == widget.today ? l10n.coreToday : words.date(_first),
-          onTap: _chooseStart,
+          value: _first == widget.today
+              ? context.format.sentence(l10n.coreToday)
+              : words.date(_first),
+          onTap: () => unawaited(_chooseStart()),
         ),
         const FbHairline(indent: FbSpace.margin),
         FbRow(
           title: l10n.medsLastDay,
           value: end == null ? l10n.medsNoEnd : words.date(end),
-          onTap: _chooseEnd,
+          onTap: () => unawaited(_chooseEnd()),
           trailing: end == null
               ? null
               : FbIconButton(
@@ -181,6 +175,84 @@ class _DaysSheetState extends State<_DaysSheet> {
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// The seven days as one week, from margin to margin.
+class _Weekdays extends StatelessWidget {
+  const _Weekdays({required this.chosen, required this.onChanged});
+
+  final Set<int> chosen;
+  final ValueChanged<Set<int>> onChanged;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: 15 / 13,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (final day in MedsWords.of(context).weekdays)
+          _Weekday(
+            day,
+            isChosen: chosen.contains(day),
+            onTap: () => onChanged(
+              chosen.contains(day)
+                  ? ({...chosen}..remove(day))
+                  : {...chosen, day},
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+class _Weekday extends StatelessWidget {
+  const _Weekday(this.day, {required this.isChosen, required this.onTap});
+
+  /// 1 is Monday.
+  final int day;
+  final bool isChosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final words = MedsWords.of(context);
+    // The 1st of January 2024 was a Monday.
+    final date = DateTime(2024, 1, day);
+    return Semantics(
+      button: true,
+      selected: isChosen,
+      label: words.longWeekday(date),
+      excludeSemantics: true,
+      onTap: onTap,
+      // 40 to look at, 48 to hit.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: FbTap(
+            onTap: onTap,
+            shape: CircleBorder(
+              side: isChosen ? BorderSide.none : BorderSide(color: c.line),
+            ),
+            color: isChosen ? c.action : c.card,
+            child: SizedBox.square(
+              dimension: 40,
+              child: Center(
+                child: Text(
+                  words.narrowWeekday(date),
+                  style: context.type.caption
+                      .tinted(isChosen ? c.onAction : c.ink)
+                      .copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

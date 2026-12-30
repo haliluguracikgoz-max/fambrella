@@ -3,6 +3,5 @@
   "todayEmpty": "Bugün sakin",
   "todayDone": "{n, plural, other{{n} tamamlandı}}",
   "todayAdd": "Ne eklemek istersin?",
-  "todayIncomplete": "Listenin bir kısmı eksik",
-  "todayIncompleteBody": "Bazı kayıtlar şu an yüklenemedi."
+  "todayIncomplete": "Listenin bir kısmı yüklenemedi."
 }

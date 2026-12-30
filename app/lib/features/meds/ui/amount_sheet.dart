@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fambrella/features/meds/ui/amounts.dart';
 import 'package:fambrella/features/meds/ui/count_field.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -78,24 +80,11 @@ class _AmountSheetState extends State<_AmountSheet> {
           isWhole: false,
           onChanged: (n) => setState(() => _n = n),
         ),
-        const SizedBox(height: 12),
-        Padding(
-          padding: FbSpace.page,
-          child: FbChips(
-            children: [
-              for (final kind in AmountKind.values)
-                FbChip(
-                  label: kind.word(format, _n ?? 1),
-                  selected: kind == _kind,
-                  onTap: () => setState(() => _kind = kind),
-                ),
-              FbChip(
-                label: l10n.medsOtherKind,
-                selected: _kind == null,
-                onTap: () => setState(() => _kind = null),
-              ),
-            ],
-          ),
+        const SizedBox(height: 16),
+        _Kinds(
+          chosen: _kind,
+          n: _n ?? 1,
+          onChosen: (kind) => setState(() => _kind = kind),
         ),
         if (_kind == null)
           Padding(
@@ -110,7 +99,7 @@ class _AmountSheetState extends State<_AmountSheet> {
               onChanged: (_) => setState(() {}),
             ),
           ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         Padding(
           padding: FbSpace.page,
           child: FbChips(
@@ -127,6 +116,82 @@ class _AmountSheetState extends State<_AmountSheet> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The kinds in one row that runs off the edge, "Başka" at its end. The chosen one comes
+/// to the middle.
+class _Kinds extends StatefulWidget {
+  const _Kinds({required this.chosen, required this.n, required this.onChosen});
+
+  /// Null: something else.
+  final AmountKind? chosen;
+  final double n;
+  final ValueChanged<AmountKind?> onChosen;
+
+  @override
+  State<_Kinds> createState() => _KindsState();
+}
+
+class _KindsState extends State<_Kinds> {
+  final _chosen = GlobalKey();
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _toMiddle(Duration.zero);
+  }
+
+  @override
+  void didUpdateWidget(_Kinds old) {
+    super.didUpdateWidget(old);
+    if (old.chosen != widget.chosen) {
+      _toMiddle(context.reduceMotion ? Duration.zero : FbMotion.fast);
+    }
+  }
+
+  void _toMiddle(Duration duration) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final chip = _chosen.currentContext?.findRenderObject();
+        if (chip == null) return;
+        // Only this row moves, not the sheet.
+        unawaited(
+          _scroll.position.ensureVisible(
+            chip,
+            alignment: 0.5,
+            duration: duration,
+            curve: FbMotion.ease,
+          ),
+        );
+      });
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final format = context.format;
+    return SingleChildScrollView(
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      padding: FbSpace.page,
+      child: Row(
+        spacing: 8,
+        children: [
+          for (final kind in [...AmountKind.values, null])
+            FbChip(
+              key: kind == widget.chosen ? _chosen : null,
+              label: kind?.word(format, widget.n) ?? format.l10n.medsOtherKind,
+              selected: kind == widget.chosen,
+              onTap: () => widget.onChosen(kind),
+            ),
+        ],
+      ),
     );
   }
 }

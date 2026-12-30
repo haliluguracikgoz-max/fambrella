@@ -18,6 +18,7 @@
   "medsRowSkipped": "{time} atlandı",
   "medsLastDayOn": "Son gün {date}",
   "medsFirstDayOn": "İlk gün {date}",
+  "medsLastsToTheEnd": "Son güne kadar yeter",
   "medsLasts": "{n, plural, other{{n} gün yeter}}",
   "medsRunsOutToday": "Bugün bitiyor",
   "medsBoxEmpty": "Kutu boş",
