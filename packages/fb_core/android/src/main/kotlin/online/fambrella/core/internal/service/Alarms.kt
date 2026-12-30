@@ -6,13 +6,16 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.PowerManager
+import android.os.SystemClock
 import online.fambrella.core.FbCore
 
 /**
  * The alarms of the core. They wake the phone from its deepest sleep, exactly when Android allows it and a little
- * later otherwise. All times count from when the phone was switched on, so setting the clock changes nothing.
+ * later otherwise. All times count from when the phone was switched on, so setting the clock changes nothing. [show]
+ * is what opens when somebody taps on a reminder in Android's list of coming alarms.
  */
-internal class Alarms(private val context: Context) {
+internal class Alarms(private val context: Context, private val show: () -> PendingIntent) {
     /** What an alarm is for. Every purpose has one alarm; setting it again replaces the earlier one. */
     enum class Slot {
         /** Every 15 minutes: is everything still running? */
@@ -39,6 +42,7 @@ internal class Alarms(private val context: Context) {
     }
 
     private val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    private val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
 
     /** True when Android lets this app ring on the minute. */
     fun canBeExact(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
@@ -47,16 +51,23 @@ internal class Alarms(private val context: Context) {
     fun set(slot: Slot, at: Long) {
         val intent = intent(slot)
         try {
-            if (canBeExact()) {
-                manager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent)
+            if (slot == Slot.Reminder && !power.isIgnoringBatteryOptimizations(context.packageName)) {
+                manager.setAlarmClock(AlarmManager.AlarmClockInfo(onTheWall(at), show()), intent)
             } else {
-                manager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent)
+                manager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent)
             }
         } catch (_: SecurityException) {
-            // The permission was taken away between the question and the call.
+            // The person has not allowed exact alarms.
             runCatching { manager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent) }
         }
     }
+
+    /**
+     * With battery limits an app may wake a sleeping phone only once in nine minutes, whatever for. An alarm clock is
+     * always on time, but Android shows its sign for it, so only what the person waits for is one. It goes by the
+     * clock on the wall: when somebody sets that, [FbSystemReceiver] hears it and the alarm is set again.
+     */
+    private fun onTheWall(at: Long): Long = System.currentTimeMillis() + at - SystemClock.elapsedRealtime()
 
     fun cancel(slot: Slot) {
         manager.cancel(intent(slot))

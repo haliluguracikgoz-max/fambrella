@@ -7,7 +7,10 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import online.fambrella.core.internal.notify.FacesImpl
+import online.fambrella.core.internal.notify.ServiceNotice.Look
+import online.fambrella.core.internal.notify.ServiceNotice.Mood
 import online.fambrella.core.internal.store.Sealer
 
 class ServerClockTest {
@@ -161,5 +164,26 @@ class InitialsTest {
         assertEquals("?", FacesImpl.initialsOf("  ", tr))
         assertEquals("\uD83D\uDC75", FacesImpl.initialsOf("\uD83D\uDC75 ", tr))
         assertEquals("م", FacesImpl.initialsOf("محمد", Locale.forLanguageTag("ar")))
+    }
+}
+
+class StopButtonTest {
+    @Test
+    fun `only Android's own words for the button in the list of active apps count`() {
+        assertTrue(isStopButton("[STOP APP] fully stop online.fambrella.app/0 by user request"))
+        assertTrue(isStopButton("fully stop online.fambrella.app/0 by user request"))
+        for (other in listOf(null, "", "stop online.fambrella.app due to from pid 1", "[REMOVE TASK] remove task", "[KILL BACKGROUND] kill background", "stop online.fambrella.app due to installPackageLI")) {
+            assertFalse(isStopButton(other), other)
+        }
+    }
+}
+
+class NoticeLookTest {
+    @Test
+    fun `begins with what it showed last, and survives nonsense`() {
+        val look = Look(Mood.Connected, listOf("Konumun 3 kişiyle paylaşılıyor", "\"x\""), "/sharing")
+        assertEquals(look, Look.read(look.write()))
+        assertEquals(Look(Mood.Offline), Look.read(Look(Mood.Offline).write()))
+        for (broken in listOf(null, "", "{", "[]", "{}", """{"mood":"Sunny"}""")) assertNull(Look.read(broken), broken)
     }
 }

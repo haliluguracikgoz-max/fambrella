@@ -69,6 +69,7 @@ class FbCorePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChanne
         )
         "setLanguage" -> core.setLanguage(call.arguments as String)
         "clear" -> core.clear()
+        "signedOutElsewhere" -> core.signedOutElsewhere()
         "pause" -> core.pause()
         "resume" -> core.resume()
         "paused" -> core.run {

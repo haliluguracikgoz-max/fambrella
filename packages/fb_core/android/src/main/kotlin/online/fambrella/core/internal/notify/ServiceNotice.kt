@@ -27,7 +27,6 @@ internal class ServiceNotice(
     private val channels: Channels,
     private val texts: () -> Context,
     private val open: (link: String) -> PendingIntent,
-    private val gone: () -> PendingIntent,
     private val memory: Memory,
 ) {
     /** How the connection looks. */
@@ -61,34 +60,24 @@ internal class ServiceNotice(
 
     private var look = Look.read(memory.look) ?: Look(Mood.Connecting)
     private var shown: Look? = null
-    private var wipedAway = false
 
     /**
-     * Changes the notification when something in it is different. [visible] is false while the service does not run:
-     * it starts again with what it showed before. While it is [frozen] nothing changes, so that nobody who looks at the
-     * phone notices anything.
+     * Changes the notification when something in it is different. From Android 14 on the person can wipe it away; it is
+     * back with the next change, not at once. [visible] is false while the service does not run: it starts again with
+     * what it showed before. While it is [frozen] nothing changes, so that nobody who looks at the phone notices
+     * anything.
      */
     @Synchronized
     fun update(next: Look, visible: Boolean, frozen: Boolean) {
         if (frozen || !visible) return
-        val worse = next.mood == Mood.Offline && look.mood != Mood.Offline
         look = next
-        // Whoever has wiped it away does not want it back with every change, only when it matters.
-        if (next == shown || (wipedAway && !worse)) return
-        wipedAway = false
-        runCatching { manager.notify(ServiceHostImpl.NOTIFICATION_ID, build()) }
+        if (next != shown) refresh(visible = true)
     }
 
-    /** The person has wiped it away, which Android allows from version 14 on. The service goes on. */
-    @Synchronized
-    fun onWipedAway() {
-        wipedAway = true
-    }
-
-    /** Shows it again in another language. */
+    /** Shows it again, for example in another language. */
     @Synchronized
     fun refresh(visible: Boolean) {
-        if (visible && !wipedAway) runCatching { manager.notify(ServiceHostImpl.NOTIFICATION_ID, build()) }
+        if (visible) runCatching { manager.notify(ServiceHostImpl.NOTIFICATION_ID, build()) }
     }
 
     /** Forgets what it showed, for sign-out. */
@@ -123,7 +112,6 @@ internal class ServiceNotice(
             .setContentText(text?.substringBefore('\n'))
             .setStyle(text?.let { NotificationCompat.BigTextStyle().bigText(it) })
             .setContentIntent(open(now.link?.takeIf { now.mood == Mood.Connected } ?: "/protection"))
-            .setDeleteIntent(gone())
             .setOngoing(true)
             .setSilent(true)
             .setLocalOnly(true)
