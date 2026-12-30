@@ -49,7 +49,7 @@ class PhoneNumber {
     final text = westernDigits(typed);
     var digits = text.replaceAll(_notDigit, '');
     if (digits.isEmpty) return (null, PhoneProblem.empty);
-    var isWhole = text.trimLeft().startsWith(_plus);
+    var isWhole = text.contains(_plus);
     if (!isWhole) {
       if (digits.length <= 4) return (null, PhoneProblem.short);
       final out = own == '1' ? '011' : '00';
@@ -77,7 +77,10 @@ class PhoneNumber {
     // The server keeps 7 to 15 digits, and none begins with a zero.
     final count = clean.countryCode.length + clean._rest.length;
     return switch (count) {
-      _ when clean.countryCode.startsWith('0') => (null, PhoneProblem.noCountry),
+      _ when clean.countryCode.startsWith('0') => (
+        null,
+        PhoneProblem.noCountry,
+      ),
       < 7 => (null, PhoneProblem.tooFew),
       > 15 => (null, PhoneProblem.tooMany),
       _ => (clean, null),
@@ -130,7 +133,9 @@ class PhoneNumber {
   int get hashCode => dialled.hashCode;
 
   static final _notDigit = RegExp('[^0-9]');
-  static final _plus = RegExp(r'[\u200e\u200f\u2066-\u2069]*[+\uff0b]');
+
+  /// In front of the first digit, also behind a word: "Tel: +90 …".
+  static final _plus = RegExp(r'^[^0-9]*[+\uff0b]');
 
   /// The codes with two digits. "1" and "7" stand alone, all others have three.
   static final _twoDigits = RegExp(
