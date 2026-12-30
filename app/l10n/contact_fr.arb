@@ -1,12 +1,13 @@
 {
   "@@locale": "fr",
-  "contactTitle": "Contact d’urgence",
-  "contactWhat": "Pendant un SOS, ce contact reçoit un SMS s’il n’y a pas d’Internet ou si la famille ne répond pas. Il n’a pas besoin de l’application.",
+  "contactNew": "Qui voulez⁠-⁠vous ajouter ?",
   "contactName": "Nom",
-  "contactRelation": "Lien avec la personne",
-  "contactRelationHint": "Mère, voisine, médecin",
-  "contactAdd": "Ajouter ce contact",
-  "contactRemove": "Retirer ce contact",
-  "contactRemoveAsk": "Retirer {name} ?",
+  "contactRelation": "Qui est-ce ? (facultatif)",
+  "contactWhat": "Reçoit un SMS de notre part si personne ne répond à un SOS, même sans l’application.",
+  "contactTell": "Parlez-en à {name}, nous ne lui disons rien d’ici là.",
+  "contactTellThem": "Parlez-en à cette personne, nous ne lui disons rien d’ici là.",
+  "contactAdd": "Ajouter",
+  "contactRemove": "Retirer de la liste",
+  "contactRemoveAsk": "Retirer {name} de la liste ?",
   "contactRemoveMeans": "Ce contact ne recevra plus de SMS pendant un SOS et ne figurera plus sur la fiche de l’écran verrouillé."
 }

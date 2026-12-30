@@ -1,1 +1,23 @@
-{}
+{
+  "today": "Hoje",
+  "tomorrow": "Amanhã",
+  "day": "{day}",
+  "todayAt": "Hoje às {time}",
+  "tomorrowAt": "Amanhã às {time}",
+  "dayAt": "{at}",
+  "everyDay": "todos os dias",
+  "everyWeek": "todas as semanas",
+  "everyMonth": "todos os meses",
+  "everyYear": "todos os anos",
+  "forElder": "{names}: {title}",
+  "movedTitle": "{title}: novo horário",
+  "newPlaceTitle": "{title}: novo lugar",
+  "removedTitle": "{title}: cancelado",
+  "notYours": "Você não participa mais",
+  "addedBy": "adicionado por {name}",
+  "changedBy": "alterado por {name}",
+  "removedBy": "cancelado por {name}",
+  "mayNotEdit": "Só quem adicionou, quem participa, os admins e quem ajuda a cuidar podem mudar isto.",
+  "endBeforeStart": "O fim não pode ser antes do começo.",
+  "nothingLeft": "A repetição terminaria antes da primeira vez."
+}

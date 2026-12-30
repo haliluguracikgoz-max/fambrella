@@ -1,5 +1,6 @@
 // Everything a person sees of Fambrella without opening it: widgets, notifications, the health card on the locked phone.
 import { css as emergency } from '../lib/emergency.mjs';
+import { words } from '../lib/licence-words.mjs';
 
 export const css = `${emergency}
 .wall { position: absolute; inset: 0; background: var(--wall); }
@@ -12,7 +13,7 @@ export const css = `${emergency}
 .calm { background: var(--calm); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); }
 .app { width: 56px; height: 56px; border-radius: 50%; background: var(--glass); color: var(--glyph); display: grid; place-items: center; }
 .apps { position: absolute; left: 26px; right: 26px; display: flex; justify-content: space-between; }
-.notices { position: relative; list-style: none; margin: 0 12px; display: grid; gap: 3px; }
+.notices { position: relative; list-style: none; margin: 0 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
 .notice { background: var(--card); border-radius: 6px; padding: 14px 16px 14px 12px; display: flex; gap: 12px; align-items: flex-start; }
 .notice:first-child { border-start-start-radius: 28px; border-start-end-radius: 28px; } .notice:last-child { border-end-start-radius: 28px; border-end-end-radius: 28px; }
 .notice .say { flex: 1; min-width: 0; padding-top: 1px; } .notice .say > * { display: block; }
@@ -20,6 +21,12 @@ export const css = `${emergency}
 .notice .text { font: 400 15px/20px Figtree, Plex; }
 .notice .acts { display: flex !important; gap: 28px; padding-top: 14px; font: 600 15px/20px Figtree, Plex; }
 .notice.single { align-items: center; } .notice.single .say { padding-top: 0; } .notice.silent { padding-block: 10px; } .notice.silent b { font-weight: 500 !important; font-size: 13px !important; color: var(--ink-soft); }
+
+.wrow { display: flex; gap: 16px; padding: 20px; background: #CDD4E0; height: 100%; }
+.wface { position: relative; width: 192px; height: 192px; border-radius: 50%; overflow: hidden; background: #000; color: #fff; text-align: center; font-family: Figtree, Plex; }
+.wface > p { position: absolute; inset-inline: 0; } .wtime { top: 9px; font: 500 13px/18px Figtree; color: #D5DAE5; } .wtitle { top: 36px; font: 600 16px/22px Figtree, Plex; padding: 0 14px; } .wtext { font: 400 14px/20px Figtree, Plex; color: #A3ADC4; padding: 0 28px; }
+.wpill { position: absolute; left: 10px; width: 172px; border-radius: 40px; background: #F2F4F9; color: #141E33; display: grid; place-content: center; font: 600 15px/18px Figtree, Plex; }
+.wpill.red { background: #FF5C6C; } .wpill.red b { font: 600 18px/22px Figtree; } .wpill.red span { font: 500 13px/16px Figtree, Plex; } .wpill.dark { background: #1B2740; color: #F2F4F9; }
 
 .card-night { position: absolute; inset: 0; background: #0B1220; color: #fff; display: flex; flex-direction: column; }
 .fact { padding-top: 20px; } .fact .lab { font: 500 16px/22px Figtree, Plex; color: #A3ADC4; } .fact .big { font: 600 34px/40px Figtree, Plex; letter-spacing: -.8px; } .fact .val { font: 600 19px/26px Figtree, Plex; }
@@ -59,6 +66,8 @@ const lower = {
   rest: (k) => `<a class="pill calm" style="flex:1">${k.icon('check', { size: 20 })}${k.t('İyiyim', 'I’m OK')}</a>${sosDisc}`,
   // Nobody is signed in: an SOS would reach no one, so the red circle becomes the emergency number.
   out: (k) => `<a class="pill calm" style="flex:1">${k.t('Giriş yap', 'Sign in')}</a><a class="pill" style="flex:none;width:56px;flex-direction:column;gap:1px;background:var(--sos);color:var(--on-sos);font:700 13px/14px Figtree">${k.icon('phone', { size: 20, fill: true })}112</a>`,
+  // The app is off on this phone: an SOS still goes out, everything else begins with switching it on.
+  off: (k) => `<a class="pill calm" style="flex:1">${words(k.lang)('again')}</a>${sosDisc}`,
   asked: (k) => `<a class="pill" style="flex:1;background:var(--action);color:var(--on-action)">${k.t('İyiyim', 'I’m OK')}</a><a class="pill calm" style="flex:1;color:var(--sos-text)">${k.t('Yardım lazım', 'I need help')}</a>`,
 };
 
@@ -91,6 +100,17 @@ const signedOut = (k) => {
     <div class="apps" style="top:688px">${['phone', 'chatCircle', 'globe', 'camera'].map(app).join('')}</div>${k.gesture()}`;
 };
 
+/** The licence is over. The cloth stays, the family is gone from it: nobody may read "all is well" here. */
+const off = (k) => {
+  const w = words(k.lang), app = (glyph) => `<span class="app">${k.icon(glyph, { size: 26 })}</span>`;
+  const cloth = wide(k, { top: 72, row: 'off', people: [{}, {}, {}], labels: [] }).replace(/<span class="at" style="left:[^"]*;top:14px">.*?<\/span><\/span>/g, '')
+    .replace('<div style="position:absolute;inset-inline:0;top:152px', `<div style="position:absolute;inset:24px 16px auto;display:grid;justify-items:center;gap:4px;text-align:center;color:var(--on-canopy)">${k.icon('umbrella', { size: 28, style: 'opacity:.72' })}<span class="heading" style="font-size:17px">${w('off')}</span><span class="caption" style="opacity:.72">${w('unseen')}</span></div><div style="position:absolute;inset-inline:0;top:152px`);
+  return `<div class="wall"></div>${k.statusbar('08:32')}${cloth}
+    <a class="discw" style="left:16px;top:316px;width:152px;height:152px;background:var(--sos);color:var(--on-sos)"><span style="font:700 40px/1 Figtree">SOS</span></a>
+    <a class="discw calm" style="left:192px;top:316px;width:152px;height:152px;color:var(--ink-soft)">${k.icon('umbrella', { size: 40 })}<span class="heading">${w('offShort')}</span></a>
+    <div class="apps" style="top:688px">${['phone', 'chatCircle', 'globe', 'camera'].map(app).join('')}</div>${k.gesture()}`;
+};
+
 /* ---------------------------------------------------------------- notifications on the lock screen */
 
 const badge = (k, size) => `<span style="width:${size}px;height:${size}px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none"><svg width="${size * 0.62}" height="${size * 0.62}" viewBox="0 0 96 96" fill="var(--card)"><path d="M46.2 9V11.5A4 4 0 0 1 44.9 14.5A48 48 0 0 0 29.3 46.3A1.6 1.6 0 0 1 26.8 47.4A18.4 18.4 0 0 0 8.7 45.6A1.6 1.6 0 0 1 6.4 43.9A42 42 0 0 1 45.2 8.1A.9.9 0 0 1 46.2 9ZM48.7 17.2A44.4 44.4 0 0 1 63.1 46.8A1.6 1.6 0 0 1 60.7 48.3A24.7 24.7 0 0 0 35.3 48.3A1.6 1.6 0 0 1 32.9 46.8A44.4 44.4 0 0 1 47.3 17.2A1.1 1.1 0 0 1 48.7 17.2ZM50.8 8.1A42 42 0 0 1 89.6 43.9A1.6 1.6 0 0 1 87.3 45.6A18.4 18.4 0 0 0 69.2 47.4A1.6 1.6 0 0 1 66.7 46.3A48 48 0 0 0 51.1 14.5A4 4 0 0 1 49.8 11.5V9A.9.9 0 0 1 50.8 8.1ZM44.3 48.7A21 21 0 0 1 51.7 48.7A1 1 0 0 1 52.5 49.7V72.5A16.5 16.5 0 0 1 19.5 72.5A4.5 4.5 0 0 1 28.5 72.5A7.5 7.5 0 0 0 43.5 72.5V49.7A1 1 0 0 1 44.3 48.7Z"/></svg></span>`;
@@ -111,6 +131,16 @@ const notifications = (k) => {
       ${notice(k, { title: 'Bizimkiler', when: t('40 dk', '40 min'), text: t('Zeynep: Anneanne, mantı var mı?', 'Zeynep: Grandma, is there mantı?'), from: 'zeynep' })}
       ${notice(k, { title: t('Konumunu 5 kişi görebilir', '5 people can see where you are'), silent: true })}
     </ul>${k.gesture()}`;
+};
+
+/** Said in time: two days before, and once more on the last day. The family is told about somebody else once. */
+const night = (k, clock, day, list) => `<div class="wall"></div>${k.statusbar('')}
+    <div style="position:relative;padding:56px 28px 24px"><p style="font:500 72px/76px Figtree;letter-spacing:-2px;margin-inline-start:-3px" class="num"><bdi>${clock}</bdi></p><p class="body" style="font-weight:500">${day}</p></div>
+    <ul class="notices">${list.map((n) => notice(k, n)).join('')}</ul>${k.gesture()}`;
+const soon = (k) => { const w = words(k.lang); return night(k, '10:00', w.day('soonDay'), [{ title: w('soonTitle', { date: 'end' }), when: w.day('now'), text: w('soonText'), actions: [w('look')] }]); };
+const last = (k) => {
+  const w = words(k.lang);
+  return night(k, '10:00', w.day('lastDay'), [{ title: w('lastTitle'), when: w.day('now'), text: w('lastText'), actions: [w('look')] }, { title: k.name('kemal'), when: '09:12', text: w('theirs'), from: 'kemal' }]);
 };
 
 /* ---------------------------------------------------------------- the health card on the locked phone */
@@ -142,9 +172,24 @@ const states = (k) => {
   ].map((m, i) => wide(k, { top: 40 + i * 236, left: 42, width: 276, ...m })).join('')}`;
 };
 
+/* ---------------------------------------------------------------- the watch, when the app on the phone is off */
+
+const watch = (k) => {
+  const w = words(k.lang), pill = (cls, inside, style) => `<a class="wpill ${cls}" style="${style}">${inside}</a>`;
+  const two = ['fr', 'es', 'pt'].includes(k.lang), face = (inside) => `<div class="wface">${inside}</div>`, sos = (style) => pill('red', `<b>SOS</b><span>${w('hold')}</span>`, style);
+  return `<div class="wrow">${face(`<p class="wtime num">11:56</p><p class="wtitle"${two ? ' style="top:30px;font-size:15px;line-height:19px;padding:0 40px"' : ''}>${w('off')}</p>${sos(`top:${two ? 74 : 70}px;height:52px`)}${pill('', w('onPhone'), `top:${two ? 132 : 128}px;height:52px`)}`)}
+    ${face(`${sos('top:-14px;height:52px')}${pill('', w('onPhone'), 'top:46px;height:52px')}<p class="wtext" style="top:108px">${w('unseen')}</p>`)}
+    ${face(`<p class="wtitle" style="top:26px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px">${k.icon('umbrella', { size: 18 })}${w('offShort')}</p>${sos('top:54px;height:78px;left:14px;width:164px')}${pill('dark', w('onPhone'), 'top:138px;height:36px;left:33px;width:126px;font-size:13px')}`)}</div>`;
+};
+
+const SEVEN = ['tr', 'dark', 'en', 'fr', 'de', 'es', 'pt', 'ar'];
 export default {
   widgets: { render: widgets, looks: ['tr', 'dark'] },
   'widgets-signed-out': { render: signedOut },
+  'watch-off': { looks: ['tr', 'en', 'fr', 'de', 'es', 'pt', 'ar'], render: watch, width: 640, height: 232 },
+  'widgets-off': { looks: SEVEN, render: off },
+  'licence-soon': { looks: SEVEN, render: soon },
+  'licence-last': { looks: SEVEN, render: last },
   'widgets-states': { render: states, height: 1000 },
   notifications: { render: notifications },
   'health-card': { render: healthCard },

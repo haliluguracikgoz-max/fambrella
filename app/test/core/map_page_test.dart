@@ -101,6 +101,76 @@ void main() {
     expect(cover.value, 0.5);
   });
 
+  group('a sheet on the map', () {
+    late StateSetter change;
+    late DraggableScrollableController sheet;
+    var about = 'Zeynep';
+
+    Future<void> show(WidgetTester tester, {required double initial}) async {
+      sheet = DraggableScrollableController();
+      addTearDown(sheet.dispose);
+      await pumpFb(
+        tester,
+        (_) => StatefulBuilder(
+          builder: (_, set) {
+            change = set;
+            return FbMapSheet(
+              controller: sheet,
+              about: about,
+              sizes: const [0.2, 0.5, 0.9],
+              initial: initial,
+              slivers: [
+                SliverList.builder(
+                  itemCount: 40,
+                  itemBuilder: (_, i) => FbRow(title: '$about $i'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+    }
+
+    Future<void> wait(WidgetTester tester) async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('stays in the hand while something new arrives', (
+      tester,
+    ) async {
+      await show(tester, initial: 0.2);
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(FbHandle)),
+      );
+      await finger.moveBy(const Offset(0, -20));
+      await finger.moveBy(const Offset(0, -100));
+      await tester.pump();
+      final held = sheet.size;
+      expect(held, inExclusiveRange(0.25, 0.45));
+      change(() {});
+      await wait(tester);
+      expect(sheet.size, held);
+      await finger.up();
+      await wait(tester);
+      expect([0.2, 0.5], contains(closeTo(sheet.size, 0.001)));
+    });
+
+    testWidgets('begins at the top when it speaks of somebody else', (
+      tester,
+    ) async {
+      await show(tester, initial: 0.9);
+      await tester.drag(find.text('Zeynep 5'), const Offset(0, -400));
+      await wait(tester);
+      expect(find.text('Zeynep 0'), findsNothing);
+      change(() => about = 'Can');
+      await wait(tester);
+      expect(find.text('Can 0'), findsOneWidget);
+      expect(sheet.size, 0.9, reason: 'It stays as high as it was');
+    });
+  });
+
   testWidgets('the map knows how high a panel is, also when it grows', (
     tester,
   ) async {

@@ -17,7 +17,7 @@
   "chatFirst": "Hepimiz buradayız",
   "chatAlone": "Ailen gelince burada konuşursunuz",
   "chatAloneHint": "Sonradan katılanlar önceki mesajları göremez.",
-  "chatSafety": "Aile dışından kimseye adresini ya da fotoğrafını gönderme. Rahatsız eden mesaja basılı tut, bize bildir.",
+  "chatSafety": "Aile dışından kimseye adresini ya da fotoğrafını gönderme. Rahatsız eden mesajı basılı tut, bize bildir.",
   "chatNew": "{n, plural, other{{n} yeni mesaj}}",
   "chatToNewest": "En yeni mesaja git",
   "chatEarlierFailed": "Eski mesajlar gelmedi",
@@ -31,7 +31,7 @@
   "chatReadBy": "{n, plural, other{{n} kişi okudu}}",
   "chatReadByAll": "Herkes okudu",
   "chatWaiting": "İnternet gelince gider",
-  "chatFailed": "Gitmedi",
+  "chatFailed": "Gönderilemedi",
   "chatWhoRead": "Okudu: {names}",
   "chatWhoHas": "İletildi: {names}",
   "chatWhoWaits": "Henüz ulaşmadı: {names}",
@@ -98,7 +98,7 @@
   "chatReportAboutPhoto": "Fotoğraf",
   "chatDangerTitle": "Bunu hemen kimse okumaz",
   "chatDangerBody": "Biri şu an tehlikedeyse önce yardım çağır.",
-  "chatDangerCall": "{number, select, 112{112’yi ara} other{{number} numarasını ara}}",
+  "chatDangerCall": "Acil çağrı {number}",
   "chatDangerGoOn": "Yine de bildir",
   "chatMessage": "Mesaj"
 }

@@ -138,7 +138,7 @@ internal class CanopyTest {
     fun `in the usual sizes every word is whole and everybody is there`() {
         for (lang in listOf("en", "tr", "de", "fr", "es", "pt", "ar")) for (scale in listOf(1f, 1.3f)) {
             val glass = Glass(lang, textScale = scale)
-            for (name in listOf("one", "four", "five, one has just arrived", "asked", "alarm", "old", "signed out")) for ((w, h) in listOf(276f to 220f, 349f to 220f, 349f to 338f)) {
+            for (name in listOf("one", "four", "five, one has just arrived", "asked", "alarm", "trouble", "old", "signed out")) for ((w, h) in listOf(276f to 220f, 349f to 220f, 349f to 338f)) {
                 val (scene, plan) = glass.plan(families.getValue(name), w, h)
                 val where = "$name in $lang x$scale, ${w.toInt()}x${h.toInt()} dp"
                 val canopy = assertNotNull(plan.canopy, where)
@@ -148,6 +148,16 @@ internal class CanopyTest {
                 for ((caption, wording, _) in look.words(canopy)) assertTrue(wording.whole, "$where: ${caption.first.texts.first()}")
                 canopy.across?.let { assertTrue(Canopy.sentence(it.across, it.room, it.lines, look.type, canopy.grow).whole, where) }
             }
+        }
+    }
+
+    @Test
+    fun `in every language there is room to say that somebody has just arrived`() {
+        for (lang in listOf("en", "tr", "de", "fr", "es", "pt", "ar")) for ((w, h) in listOf(336f to 212f, 349f to 220f)) {
+            val glass = Glass(lang)
+            val (scene, plan) = glass.plan(s.facts(s.summary(s.mehmet, s.zeynep, s.can.with(since = 1), s.nermin, s.kemal)), w, h)
+            val news = Look(glass, scene, plan, glass.px(w), glass.px(h)).words(assertNotNull(plan.canopy)).single { it.first.person.panel == Person.Panel.Lit }
+            assertEquals(2, news.second.blocks.size, "$lang, ${w.toInt()}x${h.toInt()} dp")
         }
     }
 
