@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import type { Ctx } from '../../core/ctx.ts';
 import { licenceIdOf, type AskStore, type StoreWord, type Year } from '../../core/licence.ts';
-import { describeError } from '../../core/log.ts';
 import { later } from '../../core/time.ts';
 import type { Store } from '../../db/schema/index.ts';
 
@@ -107,8 +106,7 @@ export function revenueCat(
       ]);
       return { ...newest(subscriptions), years: purchases.map(yearOf) };
     } catch (error) {
-      if (!(error instanceof NoAnswer))
-        ctx.log.warn({ err: describeError(error) }, 'RevenueCat did not answer');
+      if (!(error instanceof NoAnswer)) ctx.log.warn({ err: error }, 'RevenueCat did not answer');
       return null;
     }
   };

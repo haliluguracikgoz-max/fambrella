@@ -43,19 +43,21 @@ final myMoodProvider = Provider.autoDispose<Mood?>((ref) {
   return me == null ? null : moods?.of(me.id, ref.watch(dayProvider));
 });
 
-/// What the server refuses is not kept, and the question stands there again. If it was
-/// because the person has decided on another phone that moods may not be stored, the next
-/// tap asks about that first.
-final refusedMoodsProvider = Provider<void>((ref) {
+/// What the server refuses is not kept, and what stood there before stands there again.
+/// If it was because the person has decided on another phone that moods may not be stored,
+/// the next tap asks about that first.
+final refusedMoodsProvider = StreamProvider<ApiError>((ref) {
   final outbox = ref.read(outboxProvider);
-  final refused = outbox.results
+  return outbox.results
       .where((result) => !result.sent && result.item.queue == _queue)
-      .listen((result) {
+      .map((result) {
+        final error = result.error!;
         unawaited(outbox.discard(result.item.id));
-        if (result.error!.details['consent'] == null) return;
-        unawaited(quietly(ref.read(sessionProvider.notifier).reload));
+        if (error.details['consent'] != null) {
+          unawaited(quietly(ref.read(sessionProvider.notifier).reload));
+        }
+        return error;
       });
-  ref.onDispose(refused.cancel);
 });
 
 /// `ref.read`, or the one of the app's container for what can still happen when the

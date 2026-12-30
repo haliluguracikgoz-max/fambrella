@@ -100,6 +100,21 @@ describe('choosing a face', () => {
     await john.put('/mood', { day: addDays(day, 1), level: 3 });
   });
 
+  test('whoever we have suspended can say how they are, but not write to the others that way', async () => {
+    const { ayse, can } = await family({ members: { ayse: 'owner', can: 'child' } });
+    const day = today();
+    await can.put('/mood', { day, level: 4, note: 'Karne günü' });
+    await kit.ctx.accounts.suspend(can.userId);
+    await can.put('/mood', { day, level: 4, note: 'Pişman olacaksın' }).fails('forbidden');
+    const seen = async () => (await ayse.get('/moods', { from: day, to: day })).items;
+    expect(await seen()).toMatchObject([{ level: 4, note: 'Karne günü' }]);
+
+    // Another face goes, also with the sentence that was there before.
+    await can.put('/mood', { day, level: 2, note: 'Karne günü' });
+    await can.put('/mood', { day, level: 3 });
+    expect(await seen()).toMatchObject([{ level: 3, note: null }]);
+  });
+
   test('nobody outside the family learns that it exists', async () => {
     const { ayse } = await family({ members: { ayse: 'owner' } });
     const { kemal } = await family({ name: 'Demir', members: { kemal: 'owner' } });
@@ -223,7 +238,7 @@ describe('the daily question', () => {
       kind: 'mood',
       at: momentOf(today(), '21:30', ZONE).toISOString(),
       expiresAt: momentOf(addDays(today(), 1), '00:00', ZONE).toISOString(),
-      title: 'Bugün nasıl geçti?',
+      title: 'Keyfin nasıl?',
       link: `/mood?family=${ayse.familyId}`,
     });
 

@@ -28,8 +28,13 @@ abstract final class Links {
   /// Who sees me in the family on screen, right after joining.
   static const startSharing = '/start/sharing';
 
-  /// The big-button interface.
+  /// The big-button interface. `gate` leads everybody who uses it to its pages.
   static const simple = '/simple';
+
+  /// What the open page [path] shows, as an address of the contract: the big
+  /// `/simple/chat/1` is `/chat/1`.
+  static String standsFor(String path) =>
+      path.startsWith('$simple/') ? path.substring(simple.length) : path;
 
   /// The SOS tab: the big button, silent SOS and the emergency number.
   static const emergency = '/emergency';
@@ -53,7 +58,6 @@ abstract final class Links {
   /// Where somebody was today, or on the day of [at], with what they did then lit.
   static String memberHistory(String id, {DateTime? at}) =>
       '/member/$id/history${at == null ? '' : '?at=${timeToJson(at)}'}';
-  static String memberSettings(String id) => '/member/$id/settings';
   static String sos(String id) => '/sos/$id';
   static String checkin(String id) => '/checkins/$id';
   static String chat(String conversationId) => '/chat/$conversationId';
@@ -62,6 +66,14 @@ abstract final class Links {
   static String list(String id) => '/lists/$id';
   static String place(String id) => '/places/$id';
   static String trip(String id) => '/trips/$id';
+
+  /// Where to, and who may see it. With [placeId] the goal is chosen already.
+  static String setOff({String? placeId}) =>
+      placeId == null ? '/trips/new' : '/trips/new?place=$placeId';
+
+  /// Choosing a point by moving the map under a pin. Answers with a `GeoPoint`:
+  /// `await context.push<GeoPoint>(Links.pointOnMap)`.
+  static const pointOnMap = '/places/point';
   static String timer(String id) => '/timers/$id';
   static String invite(String code) => '/i/$code';
 
