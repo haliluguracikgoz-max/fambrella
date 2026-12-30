@@ -1,1 +1,12 @@
-{}
+{
+  "askTitle": "{name} adicionou informações sobre a sua saúde",
+  "askBody": "Podemos guardar? Enquanto você não disser que sim, ninguém vê e nenhum lembrete chega.",
+  "yesTitle": "{name} aceitou",
+  "yesBody": "As informações de saúde que você adicionou foram salvas.",
+  "yesBodyMeds": "As informações de saúde que você adicionou foram salvas. Os lembretes dos remédios já começaram.",
+  "noTitle": "{name} não quer guardar informações de saúde",
+  "noBody": "O que você adicionou foi apagado.",
+  "noBodyMeds": "O que você adicionou foi apagado. Não haverá lembretes.",
+  "changedTitle": "{name} atualizou sua ficha médica",
+  "changedBody": "Dê uma olhada e veja se está tudo certo."
+}
