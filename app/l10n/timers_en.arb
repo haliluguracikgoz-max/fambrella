@@ -38,7 +38,7 @@
       }
     }
   },
-  "timersCannotHear": "{name} cannot be told",
+  "timersCannotHear": "{name} won’t be told",
   "@timersCannotHear": {
     "placeholders": {
       "name": {

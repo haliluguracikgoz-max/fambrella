@@ -48,7 +48,7 @@
   "@onlyHandOver": "Somebody tried to remove the owner or to give the owner another role.",
   "onlyHandOver": "Ana yönetici ancak aileyi devrederek değişir.",
   "@roleOfInvite": "An admin tried to change the role of somebody who has not joined yet.",
-  "roleOfInvite": "Bu kişinin rolü davetinde yazıyor. Değiştirmek için daveti geri çekip yeniden davet et.",
+  "roleOfInvite": "Bu kişinin rolü davetinde yazıyor. Değiştirmek için daveti geri çekip yeni bir davet hazırla.",
   "@onlyThemselves": "An admin tried to turn somebody into an elder or a child, or a child wants to become an elder.",
   "onlyThemselves": "“Aile büyüğü” ve “13–17 yaş” rolünü yalnızca kişinin kendisi, yetişkinken seçebilir.",
   "@cannotOwn": "Handing over to a child, a caregiver or somebody who has not joined yet.",

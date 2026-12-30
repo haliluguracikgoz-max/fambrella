@@ -5,7 +5,7 @@
   },
   "hero": {
     "title": "Bütün aile tek şemsiyenin altında.",
-    "text": "Herkesin iyi olduğunu bilirsin. Acil durumda hepiniz aynı anda haber alırsınız.",
+    "text": "Herkes iyi mi, bir bakışta görürsün. Acil durumda hepinize aynı anda haber gider.",
     "pick": "Aileden birini seç",
     "people": [
       { "name": "Nermin", "says": "{{#health}}{name} sabah ilacını 08.30’da aldı{{/health}}{{^health}}{name} alışveriş listesine limon ekledi{{/health}}" },
@@ -62,7 +62,7 @@
     "items": [
       { "title": "Yanıt gelmezse", "text": "Soru önce tekrarlanır. Sonra o kişinin yakınlarına, en son bütün aileye haber gider." },
       { "only": "health", "title": "İlaçlar", "text": "İnternet yokken bile saatinde hatırlatır. Doz kaçarsa ya da ilaç azalırsa yakınlarına haber gider." },
-      { "title": "Hareketsizlik", "text": "İstersen aç. Telefon gün içinde saatlerce kullanılmaz ve yerinden oynamazsa önce sahibine sorar, yanıt gelmezse yakınlarına haber verir." },
+      { "title": "Hareketsizlik", "text": "İstersen aç. Telefon gün içinde saatlerce kullanılmazsa ve onunla yürünmezse önce sahibine sorar, yanıt gelmezse yakınlarına haber verir." },
       { "title": "{{#health}}Sağlık{{/health}}{{^health}}Acil durum{{/health}} kartı", "text": "{{#health}}Kan grubu, alerjiler{{/health}}{{^health}}Ad{{/health}} ve acil durum kişileri. Sahibi isterse kilit ekranında da görünür." },
       { "title": "Büyük butonlu mod", "text": "Telefonla arası iyi olmayanlar için tek ekran, birkaç büyük buton. Menü yok, harita yok." }
     ]
@@ -90,6 +90,6 @@
   },
   "end": {
     "title": "Aileni şemsiyenin altında topla.",
-    "text": "Aileyi bir kişi kurar, diğerlerini bağlantıyla ya da kodla davet eder."
+    "text": "Aileyi bir yetişkin kurar, diğerlerini bağlantıyla ya da kodla davet eder."
   }
 }
