@@ -32,7 +32,7 @@ Tick exactly these. *Functionality* means **App functionality**, *Account* means
 
 | Group | Type | Required? | Why | What it is |
 |---|---|---|---|---|
-| Location | Approximate location | optional | Functionality | circle of 1.5 km, for whoever is shown that; the country that RevenueCat reads from the IP address counts as this too |
+| Location | Approximate location | required | Functionality | the country that RevenueCat reads from the IP address, which nobody can switch off; a circle of 1.5 km, for whoever is shown that |
 | Location | Precise location | optional | Functionality | live position, places, trips, timer, SOS, history |
 | Personal info | Name | required | Functionality, Account | first name for the family |
 | Personal info | Email address | required | Functionality, Account, **Developer communications** | sign-in, invitations, SOS by e-mail, news about terms and security |
@@ -53,7 +53,7 @@ Tick exactly these. *Functionality* means **App functionality**, *Account* means
 
 Five answers that look odd and are right:
 
-- **Location is optional**, although it is the heart of the app: everybody can refuse the permission or switch each person off, and the rest still works. If the review objects, change it to *required*. That costs nothing.
+- **Precise location is optional**, although it is the heart of the app: everybody can refuse the permission or switch each person off, and the rest still works. If the review objects, change it to *required*. That costs nothing.
 - **Purchase history is required**, because after seven days nobody gets on without a purchase.
 - **Analytics** only because Google counts finding and repairing errors as analytics. There is no analytics or advertising library of ours in the app. **Google's own payment component** (Play Billing) reports to Google how it is working, with model, Android version, language, country and kind of connection, without an advertising ID. We read that in its source and have not measured it. No page of Google says whether it has to be declared; what it sends is *Diagnostics*, and that is ticked.
 - **Contacts** although `READ_CONTACTS` is absent: what a person picks and saves is stored on our server.
