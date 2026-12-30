@@ -85,6 +85,10 @@
     <string name="fb_alert_signed_out">Primero inicia sesión</string>
     <string name="fb_alert_nobody_told">No se avisó a nadie</string>
     <string name="fb_alert_nobody_told_line">No hay sesión abierta en este teléfono</string>
+    <string name="fb_alert_off_title">Fambrella está desactivado en este teléfono</string>
+    <string name="fb_alert_off_line">El SOS no funciona. En una emergencia, llama al %1$s</string>
+    <string name="fb_alert_off_again">Activar</string>
+    <string name="fb_alert_off_word">Desactivado</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Enviando</string>
