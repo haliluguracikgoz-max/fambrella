@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, describe, expect, test } from 'vitest';
-import { plus, type Duration } from '../../core/time.ts';
+import { localDay, plus, type Duration } from '../../core/time.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 import { BEHIND_PROXY, createPhones } from '../auth/testing.ts';
 import { openWith, say } from '../chat/testing.ts';
@@ -9,7 +9,7 @@ import { HOME, north, stories } from '../sos/testing.ts';
 
 const kit = await createKit({ env: BEHIND_PROXY });
 const { ctx, clock } = kit;
-const { newPhone } = createPhones(kit);
+const { newPhone, screens } = createPhones(kit);
 const { help, end } = stories(kit);
 const { set } = questions(kit);
 
@@ -35,6 +35,12 @@ const lastHour = async (...people: TestMember[]) => {
 };
 const buy = (who: TestMember) => ctx.licence.grant(who.email);
 
+/** A new phone with nobody's family on it. */
+const signIn = async (email: string) => {
+  const result = await newPhone().signIn(email);
+  return { user: result.user, app: screens(result) };
+};
+
 const people: { phone: TestMember['phone'] }[] = [];
 /** Ayşe pays, Mehmet has just begun. Zeynep has paid as well. */
 const family = async () => {
@@ -59,9 +65,7 @@ afterEach(async () => {
 describe('seven days', () => {
   test('begin with the first sign-in and are the same on every device', async () => {
     const until = inTime('7d');
-    const phone = newPhone();
-    const { app } = phone;
-    const { user } = await phone.signIn('Selin@Example.com');
+    const { app, user } = await signIn('Selin@Example.com');
     const licence = { state: 'trial', until, renews: false, store: null, alarms: true };
     const me = await app.get('/me');
     expect(me.licence).toEqual({ ...licence, licenceId: expect.any(String) });
@@ -69,30 +73,26 @@ describe('seven days', () => {
     expect(JSON.stringify(me.licence)).not.toContain(user.id);
 
     await clock.jump('2d');
-    const [tablet, other] = [newPhone(), newPhone()];
-    await tablet.signIn('selin@example.com');
+    const tablet = await signIn('selin@example.com');
     expect((await tablet.app.get('/me')).licence).toEqual(me.licence);
-    await other.signIn('deniz@example.com');
-    const { licence: another } = await other.app.get('/me');
+    const { licence: another } = await (await signIn('deniz@example.com')).app.get('/me');
     expect(another).toMatchObject({ state: 'trial', until: inTime('7d') });
     expect(another.licenceId).not.toBe(me.licence.licenceId);
   });
 
   test('are not there a second time for whoever deletes the account and comes back', async () => {
-    const phone = newPhone();
-    const { app } = phone;
-    const { user: first } = await phone.signIn('kemal@example.com');
-    const { licence } = await app.get('/me');
+    const first = await signIn('kemal@example.com');
+    const { licence } = await first.app.get('/me');
     await clock.jump('5d');
-    await app.delete('/me', { confirm: true });
+    await first.app.delete('/me', { confirm: true });
     await clock.jump('1d');
-    const { user: again } = await phone.signIn('kemal@example.com');
-    expect(again.id).not.toBe(first.id);
-    expect((await app.get('/me')).licence).toEqual(licence);
+    const again = await signIn('kemal@example.com');
+    expect(again.user.id).not.toBe(first.user.id);
+    expect((await again.app.get('/me')).licence).toEqual(licence);
 
-    await app.delete('/me', { confirm: true });
+    await again.app.delete('/me', { confirm: true });
     await clock.jump('1d');
-    await phone.signIn('kemal@example.com');
+    const { app } = await signIn('kemal@example.com');
     expect((await app.get('/me')).licence).toEqual({ ...licence, state: 'ended' });
     await app.post('/families', { name: 'Yılmaz' }).fails('licence_required');
   });
@@ -164,6 +164,7 @@ describe('when it has ended', () => {
 
   test('the phone knows that it is off: no places, no sensors, no reminders, no list of the others', async () => {
     const { ayse, mehmet } = await family();
+    await lastHour(ayse, mehmet);
     await mehmet.post('/meds', {
       memberId: mehmet.id,
       name: 'Ventolin',
@@ -176,7 +177,7 @@ describe('when it has ended', () => {
     expect(before).toMatchObject({ off: false, inactivity: { enabled: true } });
     expect(before.reminders.length).toBeGreaterThan(0);
 
-    await pass('7d', ayse, mehmet);
+    await clock.advance('1h');
     const config = await configOf(mehmet);
     expect(config.version).toBeGreaterThan(before.version);
     expect(config).toMatchObject({
@@ -221,7 +222,7 @@ describe('when it has ended', () => {
     kit.clear();
     await say(ayse, chat, 'Akşam yemeği 7’de');
     await ayse.phone.at(north(900));
-    await ayse.put('/mood', { day: '2027-03-08', level: 2 });
+    await ayse.put('/mood', { day: localDay(clock.now(), 'Europe/Istanbul'), level: 2 });
     await zeynep.phone.beat({ battery: { pct: 2, charging: false } });
     await clock.advance('1h');
     expect(types(mehmet)).toEqual([]);
