@@ -102,7 +102,10 @@ void main() {
       (ref) => [
         question('Nasılsın?', from: people(ref, ['nermin'])),
         trip('Eve yolculuk'),
-        birthday('Nermin 71 yaşında', person: people(ref, ['nermin']).firstOrNull),
+        birthday(
+          'Nermin 71 yaşında',
+          person: people(ref, ['nermin']).firstOrNull,
+        ),
         dose(6, 0, TodayStatus.done, name: 'Vitamin'),
         dose(7, 0, TodayStatus.done, name: 'Demir'),
         dose(8, 30, TodayStatus.missed),

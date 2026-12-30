@@ -374,6 +374,8 @@ void main() {
     expect(face('Bugünü değiştir'), findsOneWidget);
     // The place for a sentence is above, so the message does not offer it.
     expect(find.text('Ailen görecek'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.settle();
     await tester.tap(find.text('Bir cümle ekle'));
     await tester.settle();
     expect(find.text('Kaydet'), findsOneWidget);

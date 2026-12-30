@@ -492,6 +492,53 @@ describe('a silent SOS', () => {
     expect(heardBy(mehmet)).toEqual({ pushes: one, entries: one });
   });
 
+  test('says when it is over to whom something may be told again, and since when they heard nothing', async () => {
+    const { ayse, mehmet, can } = await home();
+    const over: unknown[] = [];
+    ctx.bus.on('silence.over', (silence) => {
+      if (silence.userId === can.userId) over.push(silence);
+    });
+    await can.phone.beat();
+    const lastWord = clock.now();
+    await clock.advance('3m');
+    const [first, person] = [await mehmet.me(), await can.me()];
+    const known = async (at: Date) => ctx.emergencies.knownFrom(first, person, at);
+
+    // Nobody is left out: nothing has been kept from anybody.
+    await end((await start(can, 'silent')).sosId);
+    expect(over).toEqual([]);
+    expect(await ctx.live.current(can.userId)).toBeNull();
+
+    await meant(can, [ayse]);
+    await can.phone.beat();
+    await clock.advance('3m');
+    const { sosId } = await start(can, 'silent');
+    await clock.advance('10m');
+    const during = clock.now();
+    expect(await known(lastWord)).toEqual(lastWord);
+    expect(await known(during)).toBeNull();
+    expect(await ctx.emergencies.knownFrom(await ayse.me(), person, during)).toEqual(during);
+    expect(await ctx.emergencies.knownFrom(person, person, during)).toEqual(during);
+    await end(sosId);
+    const at = clock.now();
+    expect(await known(during)).toEqual(at);
+    expect(over).toHaveLength(1);
+    expect(over[0]).toMatchObject({ at, from: expect.any(Date) });
+    expect(new Set((over[0] as { memberIds: string[] }).memberIds)).toContain(mehmet.id);
+    expect((over[0] as { memberIds: string[] }).memberIds).not.toContain(ayse.id);
+    // Until it speaks the map shows them the place from before, and what is told now would not fit to it.
+    expect(await ctx.live.current(can.userId)).toEqual({ until: plus(at, '60s'), intervalSec: 10 });
+
+    // Made loud it is news for them at that moment, and its end is not another one.
+    await clock.advance('1m');
+    const again = await start(can, 'silent');
+    await clock.advance('1m');
+    await start(can, 'sos', { sosId: again.sosId });
+    expect(over).toHaveLength(2);
+    await end(again.sosId);
+    expect(over).toHaveLength(2);
+  });
+
   test('keeps the phones of the person quiet until it is over', async () => {
     const { ayse, can } = await home();
     const tablet = await kit.user('Can', { email: can.email, kind: 'tablet' });

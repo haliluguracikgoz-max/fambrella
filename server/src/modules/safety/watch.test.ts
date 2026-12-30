@@ -156,6 +156,7 @@ describe('it has to be right far more often than wrong', () => {
   test('a phone without connection is told as such, once, and nobody is called quiet', async () => {
     const { ayse, mehmet, nermin, kemal } = await watched();
     await kit.clock.to(at('10:00'));
+    await nermin.phone.beat();
     await nermin.phone.offline();
 
     await kit.clock.to(at('10:44'));

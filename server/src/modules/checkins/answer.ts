@@ -2,7 +2,7 @@ import { and, eq, gt, inArray, isNull, or } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
-import { plus } from '../../core/time.ts';
+import { later, phoneTime, plus } from '../../core/time.ts';
 import { checkinAsks, checkins } from '../../db/schema/index.ts';
 import { listeners } from '../safety/listeners.ts';
 import { endTimerWithOk } from '../timers/timers.ts';
@@ -23,6 +23,7 @@ import {
   waitingIds,
   type Question,
 } from './questions.ts';
+import type { Answer } from './shapes.ts';
 
 interface Said {
   /** When the person said it. A press without internet arrives later. */
@@ -50,9 +51,24 @@ export async function answerOk(
   await ctx.alarms.answered(me, tags.ask(question.id));
   if (!counts(ctx, question)) return heard;
   const ended = await finish(ctx, question, { state: 'ok', endedBy: 'answer', at, note });
-  const to = await listeners(ctx, me, waitingIds(ended));
-  await tellEnd(ctx, ended, me, to);
+  await tellWaiting(ctx, me, ended);
   const { id: checkinId, familyId } = ended;
+  await ctx.bus.emit('checkin.answered', { checkinId, familyId, memberId: me.id, answer: 'ok', at });
+  return [...heard, ...waitingIds(ended)];
+}
+
+/** Everybody who waited hears that the person is OK. */
+async function tellWaiting(
+  ctx: Ctx,
+  me: Member,
+  ended: Question,
+  { isAddition = false }: { isAddition?: boolean } = {},
+): Promise<void> {
+  const to = await listeners(ctx, me, waitingIds(ended));
+  await tellEnd(ctx, ended, me, to, { isAddition });
+  // The line in the feed is one for all, also for those who know of an SOS that has begun since.
+  if (isAddition && (await ctx.emergencies.running(me.userId))) return;
+  const { id: checkinId, familyId, helps, answerNote: note } = ended;
   await ctx.feed.add({
     type: 'checkin.ok',
     familyId,
@@ -60,9 +76,21 @@ export async function answerOk(
     data: { checkinId, note },
     visibleTo: [me.id, ...to],
     evenFrozen: true,
+    once: `ok:${checkinId}:${helps}`,
+    update: true,
   });
-  await ctx.bus.emit('checkin.answered', { checkinId, familyId, memberId: me.id, answer: 'ok', at });
-  return [...heard, ...waitingIds(ended)];
+}
+
+/** Nobody types before they press, so a few words may follow an "İyiyim". */
+const mayAddWords = ({ state, endedBy, endedAt }: Question, at: Date) =>
+  state === 'ok' && endedBy === 'answer' && endedAt !== null && at <= plus(endedAt, '1h');
+
+/** The answer is as new as its last words, so during an SOS they are no all-clear either, see `asKnown`. */
+async function addWords(ctx: Ctx, me: Member, question: Question, { at, note }: Said): Promise<void> {
+  if (note === question.answerNote) return;
+  const last = later(at, question.endedAt ?? at);
+  const ended = await finish(ctx, question, { state: 'ok', endedBy: 'answer', at: last, note });
+  await tellWaiting(ctx, me, ended, { isAddition: true });
 }
 
 /** "Yardım lazım". Nobody who asks for help hears that it is too late, except a day after the question. */
@@ -92,18 +120,16 @@ export async function answerHelp(
 const SAME_PRESS_MS = 120_000;
 
 /** The person answers in the app. */
-export async function answer(
-  ctx: Ctx,
-  me: Member,
-  id: string,
-  said: { answer: 'ok' | 'help'; note?: string | null | undefined },
-): Promise<void> {
+export async function answer(ctx: Ctx, me: Member, id: string, said: Answer): Promise<void> {
   await ctx.db.transaction(async () => {
     const question = await lockFor(ctx, me, id);
     if (question.toId !== me.id) throw new AppError('forbidden');
-    const words = { at: ctx.clock.now(), note: said.note ?? null };
-    if (said.answer === 'ok') await answerOk(ctx, me, question, words);
-    else await answerHelp(ctx, me, question, words);
+    const now = ctx.clock.now();
+    const at = said.at ? later(phoneTime(said.at, now), question.askedAt) : now;
+    const words = { at, note: said.note ?? null };
+    if (said.answer === 'help') await answerHelp(ctx, me, question, words);
+    else if (words.note !== null && mayAddWords(question, at)) await addWords(ctx, me, question, words);
+    else await answerOk(ctx, me, question, words);
   });
 }
 
@@ -188,7 +214,7 @@ async function closeWithout(
   const { id: checkinId, familyId, toId } = question;
   const person = await ctx.access.member(me, toId);
   const ended = await finish(ctx, question, end);
-  await tellEnd(ctx, ended, person, await listeners(ctx, person, waitingIds(ended)), me);
+  await tellEnd(ctx, ended, person, await listeners(ctx, person, waitingIds(ended)), { by: me });
   if (end.endedBy !== 'settled') return;
   const family = (await ctx.access.family(familyId)).map((member) => member.id);
   await ctx.feed.add({

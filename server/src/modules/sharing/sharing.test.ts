@@ -36,7 +36,7 @@ describe('who sees whom', () => {
 
     expect(answer).toEqual({
       memberId: ayse.id,
-      mine: { mode: 'off', temp: null },
+      mine: { mode: 'off', chosen: true, temp: null },
       theirs: { mode: 'precise' },
       visible: false,
     });
@@ -419,6 +419,7 @@ describe('a child', () => {
     // Can closes the app before answering. The map says that nothing is shared, and that is all.
     await kit.clock.advance('1h');
     expect(await sightOf(ayse, can)).toBe('them');
+    expect(await shareWith(can, ayse)).toMatchObject({ mine: { mode: 'off', chosen: false } });
     expect([ayse, mehmet, john].flatMap(heard)).toEqual([]);
 
     // Then the answers come one after the other. No for Ayşe is no change, and yet she hears of it.

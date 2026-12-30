@@ -73,7 +73,7 @@ Role = 'owner'|'admin'|'adult'|'elder'|'child'|'caregiver'
 Presence = {
   state: 'ok'|'low_battery'|'unreachable'|'off'|'paused'|'sos', lastSeenAt,    // 'unreachable' also for somebody without a signed-in device; 'paused': protection stopped by the person; 'sos' only for those who may know of it
   battery: { pct, charging } | null, ringer: 'normal'|'vibrate'|'silent'|'total_silence'|null,
-  place: { id, name, kind, since } | null      // only if the caller may see the member precisely
+  place: { id, name, kind, since } | null      // only if the caller may see the member precisely; since: not before they could
 }
 ```
 
@@ -81,8 +81,8 @@ Presence = {
 
 | Call | Who | |
 |---|---|---|
-| `POST /families/:fid/invites` `{role, name?, relation?, email?, guardian?}` | admin | `Invite`; every role except *owner* and *admin*; for *child* `guardian: true` is required (400 without): the caller says that they are the parent or guardian, and who said so and when is kept as long as the member; with `name` a member with status `invited` is prepared; with `email` the invitation is mailed |
-| `GET /families/:fid/invites`, `DELETE /families/:fid/invites/:id` | admin | withdrawing also removes the prepared member |
+| `POST /families/:fid/invites` `{id?, role, name?, relation?, email?, guardian?, memberId?}` | admin | `Invite`; every role except *owner* and *admin*; for *child* `guardian: true` is required (400 without): the caller says that they are the parent or guardian, and who said so and when is kept as long as the member; with `name` a member with status `invited` is prepared; with `email` the invitation is mailed. The same `id` (made on the phone) again answers the same invitation. `memberId` makes a new invitation for somebody who is prepared and still waits: an older unused one for that place ends, role and name are those of the member, and what was entered for them (relation, number, colour, close contacts) stays; 404 when there is no such member, 409 when they have joined meanwhile |
+| `GET /families/:fid/invites`, `DELETE /families/:fid/invites/:id` | admin | the list also holds unused invitations that have run out, as long as the prepared member waits; withdrawing also removes the prepared member |
 | `GET /invites/:code` | public, strictly rate limited | `{valid: true, familyName, inviterName, role, memberName}`; used, expired, withdrawn and unknown ones all answer `{valid: false}` and nothing else |
 | `POST /invites/:code/accept` `{displayName?, mode: 'precise'\|'approximate'\|'off'}` (towards everybody; for only some of them the app joins with `off` and then sends `PUT /shares/:memberId` for each one, because nobody knows a member id before joining). The message about joining says nothing about it. What a *child* answers first towards an admin counts as a change from `precise`, so the admins hear of approximate or off as they do of any later change; the app therefore sends the answer for each admin, also when it is `off` | signed in | `FamilyState`; 422 `invite_invalid`; 409 for somebody who is already a member, the invite stays unused |
 
@@ -108,7 +108,7 @@ Types: `family.changed`, `member.changed`, `safety.changed`, `presence.changed {
 
 ### What is in the feed
 
-Only what a family would want to read in the evening. The module that writes an entry names who may see it at that moment, and the feed shows it to them for as long as they are in the family. So an arrival stays hidden from somebody who could not see the person then, and nobody sees what happened before they joined. `data` holds names as they were, so an entry still reads right when the thing is renamed or gone. `subjectId` is the person it is about, `actorId` who did it.
+Only what a family would want to read in the evening. The module that writes an entry names who may see it at that moment, and the feed shows it to them for as long as they are in the family. So an arrival stays hidden from somebody who could not see the person then, and nobody sees what happened before they joined. `data` holds names as they were, so an entry still reads right when the thing is renamed or gone. `at` is when it happened, also when a phone told of it later. `subjectId` is the person it is about, `actorId` who did it.
 
 | Type | Data | Who sees it |
 |---|---|---|
@@ -116,7 +116,7 @@ Only what a family would want to read in the evening. The module that writes an 
 | `member.role` | `{ role }` | family |
 | `place.added` | `{ placeId, name, kind }` | family |
 | `place.arrived`, `place.left` | `{ placeId, name, kind }` | who could see the person exactly |
-| `trip.started`, `trip.arrived`, `trip.ended` | `{ tripId, name }` | traveller, followers |
+| `trip.started`, `trip.arrived`, `trip.ended` | `{ tripId, name }`, `ended` also `by: 'traveller'\|'nobody'\|'time'`; `name` is null for a point on the map without one | traveller, followers |
 | `checkin.ok` | `{ checkinId, note }`; `checkinId` is null for an "İyiyim" nobody asked for | that one: family; an answer: who asked, was asked or was told |
 | `checkin.help` | `{ checkinId, note }` | who asked, was asked or was told |
 | `checkin.unanswered` | `{ checkinId, kind, reachable }`, written in step 3 | who asked, was asked or was told; from step 4 on the family |

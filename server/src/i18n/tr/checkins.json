@@ -33,6 +33,7 @@
   "helpAt": "“Yardım lazım” dedi, saat {time}",
   "helpWider": "“Yardım lazım” dedi, henüz kimseye ulaşamadık.",
   "quote": "“{note}”",
+  "quoteAt": "“{note}”, saat {time}",
   "okTitle": "{name} iyi",
   "okNow": "“İyiyim” dedi",
   "okAt": "“İyiyim” dedi, saat {time}",

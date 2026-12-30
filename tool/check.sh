@@ -5,12 +5,14 @@
 #   bash tool/check.sh app        analyzer, format, all tests of the app and of the phone packages
 #   bash tool/check.sh all        both at the same time
 #   bash tool/check.sh app shots  also brings the pictures to app/build/shots
+#   bash tool/check.sh family     every feature of docs/FEATURES.md with virtual phones against the real server
+#   bash tool/check.sh load       200 families that are all on their way: response times, memory, what gives way first
 #
 # It pushes to `check/<branch>/<what>` and removes that branch again. The repository is public: only commit what may
 # be seen. Exit code 0 only when everything is green, otherwise what failed is printed and where the whole log lies.
 set -u
-what=${1:?server, app or all}
-case $what in server | app | all) ;; *) echo "server, app or all" >&2; exit 2 ;; esac
+what=${1:?server, app, all, family or load}
+case $what in server | app | all | family | load) ;; *) echo "server, app, all, family or load" >&2; exit 2 ;; esac
 cd "$(git rev-parse --show-toplevel)" || exit 2
 [ -z "$(git status --porcelain -uno)" ] || echo "note: only what is committed is checked"
 sha=$(git rev-parse HEAD)
@@ -32,9 +34,14 @@ done
 
 echo "$conclusion ${sha:0:7} https://github.com/$repo/actions/runs/$run"
 gh run view "$run" --repo "$repo" --json jobs --jq '.jobs[] | select(.conclusion != "skipped") | .name as $job | .steps[] | select(.conclusion != "success" and .conclusion != "skipped") | "\($job): \(.name) \(.conclusion)"'
-if [ "$conclusion" != success ]; then
-  log=$(mktemp -d)/${what}.log
-  gh run view "$run" --repo "$repo" --log-failed 2>/dev/null | cut -f2- | sed -E 's/[0-9T:.-]{20,}Z //; s/\x1b\[[0-9;]*m//g' >"$log"
+log=$(mktemp -d)/${what}.log
+fetch() { gh run view "$run" --repo "$repo" "$1" 2>/dev/null | cut -f2- | sed -E 's/[0-9T:.-]{20,}Z //; s/(\x1b|\^\[)\[[0-9;]*m//g' >"$log"; }
+if [ "$what" = family ] || [ "$what" = load ]; then
+  fetch --log
+  sed -nE 's/^(Every feature from the outside|Many families at once)\t//p' "$log" | sed -nE '/^ +proven +on a phone|families with/,$p' | grep -v '^##\[' | cut -c1-300
+  echo "everything: $log"
+elif [ "$conclusion" != success ]; then
+  fetch --log-failed
   grep -E 'error TS|error -|error •|warning -|warning •| FAIL |AssertionError|Expected:|  Actual:|\[E\]|^[^ ]+\sChanged |not ok |✖|Tests  |Test Files|tests failed|##\[error\]' "$log" | cut -c1-300 | sort -u | head -n 80
   echo "everything: $log"
 fi

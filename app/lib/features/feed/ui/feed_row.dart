@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
+import 'package:fambrella/core/ui/fb_measure.dart';
 import 'package:fambrella/features/feed/ui/feed_words.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -36,10 +38,10 @@ class FeedRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final FeedWords(:moodLevel, :link) = words;
     // What people have written keeps its own direction.
-    final title = context.format.isolate(words.title);
+    final title = context.format.standing(words.title);
     final detail = switch (words.detail) {
       null => null,
-      final detail => context.format.isolate(detail),
+      final detail => context.format.standing(detail),
     };
     final c = context.colors;
     final t = context.type;
@@ -66,10 +68,14 @@ class FeedRow extends StatelessWidget {
         (faces?.width ?? 0) -
         FbSpace.item -
         FbSpace.margin;
+    bool fits(String words, TextStyle style) {
+      final longest = maxBy(words.split(' '), (word) => word.length)!;
+      return widthOf(context, longest, style) <= room;
+    }
+
     final isBelow =
         faces != null &&
-        (_longestWord(context, title, titleStyle) > room ||
-            _longestWord(context, detail ?? '', detailStyle) > room);
+        !(fits(title, titleStyle) && fits(detail ?? '', detailStyle));
 
     final choosePerson = switch (peopleLabel) {
       null => null,
@@ -105,7 +111,9 @@ class FeedRow extends StatelessWidget {
                           Container(
                             constraints: BoxConstraints(minHeight: line),
                             alignment: AlignmentDirectional.centerStart,
-                            child: Text(title, style: titleStyle),
+                            child: FbWholeWords(
+                              child: Text(title, style: titleStyle),
+                            ),
                           ),
                           if (detail != null) Text(detail, style: detailStyle),
                         ],
@@ -134,21 +142,6 @@ class FeedRow extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static double _longestWord(
-    BuildContext context,
-    String text,
-    TextStyle style,
-  ) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final width = painter.minIntrinsicWidth;
-    painter.dispose();
-    return width;
   }
 }
 

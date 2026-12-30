@@ -56,6 +56,7 @@ export type LocPoint = z.output<typeof LocPoint>;
 export const Avatar = z.object({ photoUrl: z.string().nullable() });
 
 export const Battery = z.object({ pct: z.number().int().min(0).max(100), charging: z.boolean() });
+export type Battery = z.output<typeof Battery>;
 
 /** Answer without a body. The status 204 is set for you. */
 export const Nothing = z.undefined();

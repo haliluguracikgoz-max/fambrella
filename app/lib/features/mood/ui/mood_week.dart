@@ -303,12 +303,7 @@ Future<void> showMoodsOf(
           child: Row(
             spacing: FbSpace.item,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(member.name, style: context.type.title),
-                ),
-              ),
+              Expanded(child: FbTitle(member.name)),
               MemberAvatar(member, size: 44, showState: false),
             ],
           ),
@@ -323,10 +318,7 @@ Future<void> showMoodsOf(
               ),
             ),
             title: context.format.sentence(context.format.day(mood.day)),
-            subtitle: switch (mood.note) {
-              null => l10n.moodLevel(level: '${mood.level}'),
-              final note => context.format.isolate(note),
-            },
+            subtitle: mood.note ?? l10n.moodLevel(level: '${mood.level}'),
           ),
         if (said.isEmpty)
           Padding(

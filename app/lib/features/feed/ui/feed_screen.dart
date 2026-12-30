@@ -193,7 +193,6 @@ class FeedScreen extends ConsumerWidget {
                   FbRow(
                     leading: MemberAvatar(member, showState: false),
                     title: member.name,
-                    chevron: false,
                     onTap: () => Navigator.of(context).pop(member),
                   ),
               ],
@@ -216,12 +215,7 @@ class _Person extends StatelessWidget {
     child: Row(
       spacing: FbSpace.item,
       children: [
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(member.name, style: context.type.title),
-          ),
-        ),
+        Expanded(child: FbTitle(member.name)),
         MemberAvatar(member, size: 60, showState: false),
       ],
     ),

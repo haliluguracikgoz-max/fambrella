@@ -100,12 +100,7 @@ class FbCheckMark extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: value ? c.safe : c.card,
-        border: Border.all(
-          color: value
-              ? c.safe
-              : c.inkSoft.withValues(alpha: c.isDark ? 0.7 : 0.5),
-          width: 1.5,
-        ),
+        border: Border.all(color: value ? c.safe : c.ring, width: 1.5),
       ),
       child: AnimatedOpacity(
         opacity: value ? 1 : 0,
@@ -114,6 +109,31 @@ class FbCheckMark extends StatelessWidget {
           FbIcons.check,
           size: 16,
           color: c.isDark ? FbColors.inkOnTint : Colors.white,
+        ),
+      ),
+    );
+  }
+}
+
+/// Only the ring of a choice, for a row that is itself what one touches.
+class FbRadioMark extends StatelessWidget {
+  const FbRadioMark({required this.value, super.key});
+
+  final bool value;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AnimatedContainer(
+      duration: FbMotion.fast,
+      curve: FbMotion.ease,
+      width: FbSize.icon,
+      height: FbSize.icon,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: value ? c.rain : c.ring,
+          width: value ? 7 : 1.5,
         ),
       ),
     );

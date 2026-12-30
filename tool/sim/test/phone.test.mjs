@@ -2,7 +2,6 @@
 
 import assert from 'node:assert/strict';
 import { after, afterEach, before, beforeEach, describe, it } from 'node:test';
-import { Link } from '../lib/link.mjs';
 import { shift } from '../lib/geo.mjs';
 import { sosOfHelp } from '../lib/phone.mjs';
 import { ms, sleep } from '../lib/time.mjs';
@@ -18,10 +17,7 @@ beforeEach(async () => {
   await server.control('reset', {});
   phone = await newPhone(server);
 });
-afterEach(() => {
-  phone.dispose();
-  Link.tidyUp();
-});
+afterEach(() => phone.dispose());
 
 const send = (template, more = {}) => server.control('send', { template, ...more });
 const states = async (id) => (await server.control('state')).sent.find((one) => one.id === id)?.times ?? {};
