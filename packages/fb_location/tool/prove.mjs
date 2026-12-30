@@ -709,7 +709,7 @@ const steps = {
     say(`battery saver: ${(await sh('dumpsys power')).split('\n').filter((l) => /mIsBatterySaver|LocationMode|location_mode/i.test(l)).slice(0, 4).join(' ').trim()}`);
     await settle();
     const since = Date.now();
-    const walk = leave([HOME[0] + 0.0035, HOME[1]], WALK);
+    const walk = leave([HOME[0] + 0.00225, HOME[1]], WALK);
     await seeMoving('battery saver, somebody walks away with it', since, 150);
     await walk;
     await describe('on foot with battery saver', since, Date.now());
@@ -840,7 +840,7 @@ const steps = {
     await mock('config', { crash: { enabled: true, sensitivity: 'normal', countdownSec: 30 } });
     const since = Date.now();
     await settle();
-    await leave([HOME[0] + 0.02, HOME[1]], 14);
+    await leave([HOME[0] + 0.014, HOME[1]], 14);
     const hit = Date.now();
     await adb(['emu', 'sensor', 'set', 'acceleration', '-39:5:20']);
     await adb(['emu', 'sensor', 'set', 'acceleration', '0:0:9.81']);
@@ -861,10 +861,10 @@ const steps = {
     result('without Google: connected', await connected(Date.now() - 1000, 180_000));
     await settle();
     const since = Date.now();
-    const walk = leave([HOME[0] + 0.0035, HOME[1]], WALK);
-    await seeMoving('… somebody walks away with it', since, 150);
-    await walk;
-    await describe('on foot without Google', since, Date.now());
+    const drive = leave([HOME[0] + 0.008, HOME[1]], CAR);
+    await seeMoving('… somebody drives away with it', since, 60);
+    await drive;
+    await describe('by car without Google', since, Date.now());
     await showNotes(since);
     say(await sh('pm enable com.google.android.gms'));
     await putHome();
