@@ -32,30 +32,39 @@ enum StartStep {
   static const counted = [notifications, battery, sound];
 }
 
-/// The steps somebody has answered on this phone, with a yes or with a no. Nobody is
-/// asked twice.
-final answeredProvider = NotifierProvider<AnsweredSteps, Set<StartStep>>(
+/// The steps somebody has answered on this phone: true is a yes, false is "Şimdi değil".
+/// Nobody is asked twice.
+final answeredProvider = NotifierProvider<AnsweredSteps, Map<StartStep, bool>>(
   AnsweredSteps.new,
 );
 
-class AnsweredSteps extends Notifier<Set<StartStep>> {
+class AnsweredSteps extends Notifier<Map<StartStep, bool>> {
+  /// `name,location:no`: a no is written behind the step.
   static const _key = 'user.answered';
+  static const _no = ':no';
 
   @override
-  Set<StartStep> build() {
+  Map<StartStep, bool> build() {
     ref.watch(accountKeyProvider);
-    final names = (ref.read(settingsStoreProvider)[_key] ?? '').split(',');
+    final said = (ref.read(settingsStoreProvider)[_key] ?? '').split(',');
     return {
       for (final step in StartStep.values)
-        if (names.contains(step.name)) step,
+        if (said.contains(step.name))
+          step: true
+        else if (said.contains('${step.name}$_no'))
+          step: false,
     };
   }
 
-  void add(StartStep step) {
-    if (state.contains(step)) return;
-    state = {...state, step};
-    final names = [for (final step in state) step.name].join(',');
-    unawaited(ref.read(settingsStoreProvider).set(_key, names));
+  /// Whoever goes back may answer differently, and the last answer counts.
+  void add(StartStep step, {bool isYes = true}) {
+    if (state[step] == isYes) return;
+    state = {...state, step: isYes};
+    final said = [
+      for (final MapEntry(key: step, value: isYes) in state.entries)
+        isYes ? step.name : '${step.name}$_no',
+    ].join(',');
+    unawaited(ref.read(settingsStoreProvider).set(_key, said));
   }
 }
 
@@ -94,13 +103,13 @@ String nextStep(
   final answered = read(answeredProvider);
   final name = read(userProvider)?.displayName ?? '';
   if (name.isEmpty) return StartStep.name.path;
-  if (_hasJoined(read) && !answered.contains(StartStep.sharing)) {
+  if (_hasJoined(read) && !answered.containsKey(StartStep.sharing)) {
     return StartStep.sharing.path;
   }
   if (read(keptInviteProvider) case final code?) return Links.invite(code);
   if (read(stageProvider) == AppStage.noFamily) return StartStep.family.path;
   for (final step in const [StartStep.location, ...StartStep.counted]) {
-    if (!answered.contains(step) && _isOpen(step, guards)) return step.path;
+    if (!answered.containsKey(step) && _isOpen(step, guards)) return step.path;
   }
   return StartStep.protected.path;
 }
@@ -133,9 +142,9 @@ bool _isOpen(StartStep step, Map<Guard, GuardState> guards) {
 /// The counted steps on this phone: what is allowed already is left out, unless it was
 /// allowed on the way through here.
 List<StartStep> countedSteps(
-  Set<StartStep> answered,
+  Map<StartStep, bool> answered,
   Map<Guard, GuardState> guards,
 ) => [
   for (final step in StartStep.counted)
-    if (answered.contains(step) || _isOpen(step, guards)) step,
+    if (answered.containsKey(step) || _isOpen(step, guards)) step,
 ];
