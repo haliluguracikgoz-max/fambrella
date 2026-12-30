@@ -23,6 +23,8 @@ class WaitingDoses extends ConsumerWidget {
     final l10n = context.l10n;
     final words = MedsWords.of(context);
     final lit = slots.where((slot) => slot.isDue).firstOrNull;
+    // One button of a page is filled at most.
+    final first = lit ?? slots.firstOrNull;
     return _Steady(
       about: slots.firstOrNull?.dueAt,
       child: AnimatedSize(
@@ -44,6 +46,7 @@ class WaitingDoses extends ConsumerWidget {
                     ? FbTimeState.missed
                     : FbTimeState.open,
                 took: isMine ? l10n.medsTook : l10n.medsTheyTook,
+                isFirst: slot == first,
               ),
           ],
         ),
@@ -58,6 +61,7 @@ class WaitingDoses extends ConsumerWidget {
     required (String, String) words,
     required FbTimeState state,
     required String took,
+    required bool isFirst,
   }) => FbTimeRow(
     key: ValueKey(slot.dueAt),
     time: context.format.clock(slot.onTheirClock),
@@ -68,6 +72,7 @@ class WaitingDoses extends ConsumerWidget {
     actions: [
       TookButton(
         took,
+        isFirst: isFirst,
         onPressed: () => giveAnswer(context, ref, slot, DoseAnswer.taken),
       ),
       if (isMine && state == FbTimeState.lit)
@@ -83,15 +88,30 @@ class WaitingDoses extends ConsumerWidget {
 /// "Aldım" inside a list: as high as every dense button, and wide enough to be the one
 /// thing to press.
 class TookButton extends StatelessWidget {
-  const TookButton(this.label, {required this.onPressed, super.key});
+  const TookButton(
+    this.label, {
+    required this.onPressed,
+    this.isFirst = true,
+    super.key,
+  });
 
   final String label;
+
+  /// Filled. Where several stand next to each other they are outlines.
+  final bool isFirst;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(minWidth: 104),
-    child: FbButton(label, dense: true, expand: false, onPressed: onPressed),
+    child: isFirst
+        ? FbButton(label, dense: true, expand: false, onPressed: onPressed)
+        : FbButton.outline(
+            label,
+            dense: true,
+            expand: false,
+            onPressed: onPressed,
+          ),
   );
 }
 
