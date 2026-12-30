@@ -30,7 +30,11 @@ class HearersRow extends StatelessWidget {
       icon: missing.isEmpty ? FbIcons.usersThree : null,
       leading: missing.isEmpty
           ? null
-          : Icon(FbIcons.warningCircle, color: context.colors.warn),
+          // As far from the words as the icons of the rows above.
+          : Padding(
+              padding: const EdgeInsetsDirectional.only(end: 4),
+              child: Icon(FbIcons.warningCircle, color: context.colors.warn),
+            ),
       title: MedsWords.of(context).hearers(hearers),
       subtitle: isAlone
           ? l10n.safetyAlone
@@ -46,6 +50,7 @@ class HearersRow extends StatelessWidget {
           : canChoose
           ? () => unawaited(showCloseContactsSheet(context, person.id))
           : null,
+      arrow: missing.isNotEmpty && canChoose,
     );
   }
 }

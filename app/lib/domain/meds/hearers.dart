@@ -53,6 +53,9 @@ class Hearers {
   /// Nobody is left who may know what it is about.
   bool get isLost => missing.isNotEmpty && people.isEmpty;
 
+  /// Nobody is left at all. Somebody alone in the family knows that without us.
+  bool get isNobody => isLost && !hasOthers;
+
   bool get _hasMe => people.any(_family.isMe);
 
   /// Picks the sentence.

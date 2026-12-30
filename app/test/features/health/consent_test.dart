@@ -4,6 +4,7 @@ import 'package:fambrella/features/health/ui/consent_screen.dart';
 
 import '../../support/app.dart';
 import '../meds/meds_samples.dart';
+import '../simple/simple_samples.dart';
 import 'health_samples.dart';
 
 void main() {
@@ -127,6 +128,40 @@ void main() {
       await tap(tester, app.l10n.healthAgree);
       expect(app.path, Links.health);
     });
+
+    for (final (what, leadsTo) in [
+      ('medicine', '/simple/meds'),
+      ('card', Links.simple),
+    ]) {
+      testApp(
+        'with the big buttons the yes for the $what leads to $leadsTo',
+        me: 'nermin',
+        (tester, app) async {
+          bigButtons(app);
+          MedsServer(app, []);
+          final server = CardServer(
+            app,
+            me: 'nermin',
+            hasAgreed: false,
+            card: {
+              ...emptyCardJson(),
+              'asked': askedJson(what: what),
+            },
+          );
+          await app.open(tester, path: Links.healthConsent);
+          await tester.settle();
+          await tap(tester, app.l10n.healthAgree);
+          expect(server.answers, [true]);
+          expect(app.path, leadsTo);
+          // Below it is the home with the tiles, once.
+          while (app.router.canPop()) {
+            app.router.pop();
+            await tester.settle();
+            expect(app.path, Links.simple);
+          }
+        },
+      );
+    }
 
     testApp('"not now" lets it wait', (tester, app) async {
       final server = await openAsked(tester, app);

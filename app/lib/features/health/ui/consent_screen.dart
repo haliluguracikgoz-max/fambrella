@@ -149,15 +149,20 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     } else {
       router.go(Links.home);
     }
+    final asked = _asked;
+    if (!agreed || asked == null) return;
+    // From a notification: now they see what was entered for them.
     final now = router.state.uri.path;
-    if (agreed && _asked != null && (Links.isTab(now) || now == Links.simple)) {
-      // From a notification: now they see what was entered for them.
-      unawaited(
-        router.push(switch (_asked!.what) {
-          AskedWhat.medicine => HealthLinks.medicines,
-          AskedWhat.card => Links.health,
-        }),
-      );
+    final hasBigButtons = now == Links.simple;
+    if (!hasBigButtons && !Links.isTab(now)) return;
+    switch (asked.what) {
+      case AskedWhat.medicine:
+        unawaited(router.push(HealthLinks.medicines));
+      case AskedWhat.card when !hasBigButtons:
+        unawaited(router.push(Links.health));
+      case AskedWhat.card:
+        // With the big buttons there is no page for it.
+        break;
     }
   }
 
@@ -207,13 +212,30 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
         isThere: isKnown,
         child: _Answer(
           error: _error,
-          child: FbAnswers(
-            no: l10n.coreNotNow,
-            onNo: _later,
-            yes: l10n.healthAgree,
-            onYes: () => unawaited(_answer(given: true)),
-            busy: _isBusy,
-          ),
+          child: ref.watch(simpleModeProvider)
+              ? Column(
+                  spacing: 12,
+                  children: [
+                    FbButton(
+                      l10n.healthAgree,
+                      tall: true,
+                      busy: _isBusy,
+                      onPressed: () => unawaited(_answer(given: true)),
+                    ),
+                    FbButton.outline(
+                      l10n.coreNotNow,
+                      tall: true,
+                      onPressed: _isBusy ? null : _later,
+                    ),
+                  ],
+                )
+              : FbAnswers(
+                  no: l10n.coreNotNow,
+                  onNo: _later,
+                  yes: l10n.healthAgree,
+                  onYes: () => unawaited(_answer(given: true)),
+                  busy: _isBusy,
+                ),
         ),
       ),
     );

@@ -45,7 +45,7 @@ class MedsScreen extends ConsumerWidget {
         if (person == null ||
             !person.isActive ||
             !family.canSee(person, Private.meds)) {
-          return FbPage(title: l10n.medsTitle, body: const FbGone());
+          return const FbPage(body: FbGone());
         }
         final isMe = family.isMe(person);
         final canEdit = family.canEdit(person, Editable.meds);
@@ -198,6 +198,7 @@ class _Content extends ConsumerWidget {
             if (week != null)
               FbRow(
                 title: week,
+                arrow: true,
                 onTap: () =>
                     unawaited(context.push(MedsLinks.week(of: person.id))),
               ),
