@@ -18,6 +18,7 @@
   "medsRowSkipped": "{time} تم تخطّيها",
   "medsLastDayOn": "آخر يوم: {date}",
   "medsFirstDayOn": "أول يوم: {date}",
+  "medsLastsToTheEnd": "يكفي حتى آخر يوم",
   "medsLasts": "{n, plural, zero{ينتهي اليوم} one{يكفي يومًا واحدًا} two{يكفي يومين} few{يكفي {n} أيام} many{يكفي {n} يومًا} other{يكفي {n} يوم}}",
   "medsRunsOutToday": "ينتهي اليوم",
   "medsBoxEmpty": "العلبة فارغة",

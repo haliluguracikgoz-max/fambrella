@@ -3,6 +3,5 @@
   "todayEmpty": "يوم هادئ",
   "todayDone": "{n, plural, zero{لا شيء مكتمل بعد} one{واحدة مكتملة} two{اثنتان مكتملتان} few{{n} مكتملة} many{{n} مكتملة} other{{n} مكتملة}}",
   "todayAdd": "ماذا نضيف؟",
-  "todayIncomplete": "جزء من القائمة غير ظاهر",
-  "todayIncompleteBody": "تعذّر الآن تحميل بعض ما فيها."
+  "todayIncomplete": "تعذّر تحميل جزء من القائمة."
 }
