@@ -569,13 +569,16 @@ Total silence is worse than all of these and stands above them, icon in `sos`: "
 - Faces at the end say who. A step that will not come does not stand there.
 - "Ara" is the filled button, calling is better than waiting. "Soruyu geri al" stands below it for whoever asked, as long as nobody else knows. **Once somebody else has been told** it gives way to "Konuştum, iyi" / "We talked, all is well" (56, outline, 12 below), for the one who asked and for everybody who was told: whoever has reached her on the phone says so, and all of them hear who said it.
 - After the answer the future is gone. The last line is the answer in their own words, otherwise "İyiyim", with the face. No button is left.
-- Asked everybody: one row per person with the last step, tapping leads here.
+- **Help is asked for**: the lit time is `sos` with white figures instead of yellow, the line says "Yardım lazım". "Ara" and "Haritada göster" stand below.
+- Asked everybody: one row per person with the last step, tapping leads here. When everybody has answered, "Herkese sor" is an outline: a filled button after good news reads like "Tamam", and this one rings on every phone.
+- **On the phone that was asked**, after "İyiyim": the picture with the tick and "Ayşe haber aldı", below it one field that asks "Bir şey eklemek ister misin?". No example in it: grey words under "haber aldı" read as if they had been sent. Without internet "Ayşe henüz bilmiyor" / "Yanıtın internet gelince kendiliğinden gider".
+- After "Yardım lazım": "Yardım istedin", who was told and whether it reached their phone, each with the telephone, then "SOS başlat" and "İyiyim".
 
 | State | Title, tr | en |
 |---|---|---|
 | waiting | {name} henüz yanıt vermedi | {name} has not answered yet |
 | OK | {name} iyi | {name} is OK |
-| help | {name}: Yardım lazım | {name} needs help |
+| help | {name} yardım istiyor | {name} needs help |
 | out of reach | {name}: Telefona ulaşılamıyor | {name}: phone out of reach |
 
 | Step | Ahead or now, tr | Past, tr | en |
