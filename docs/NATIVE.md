@@ -195,6 +195,16 @@ One day in thirty minutes on the virtual phone, release build of the harness, 30
 | Beside the truth | half of them 4 to 8 m, at most 15 m |
 | Processor, the whole harness | 3 s in 30 minutes; our own wake locks 2 s; one alarm that wakes the phone |
 
+The rest in the debug build, the same day (`prove.mjs off signout`):
+
+| | |
+| --- | --- |
+| The licence ends (`off`) | positions, sensors and geofences are let go after 2 to 5 s; a drive of a minute sends nothing |
+| An own SOS without a licence | first position after 1 s, none after it is over |
+| The licence is paid | a position after 0 to 2 s, Google watches the places again |
+| Signed out during an own SOS, loud or silent | first position after 2 to 4 s, then at least one every 6 s, none after it is over |
+| What a silent one shows then | "Signed out", nothing else of ours; Android's own location sign stands in the status bar |
+
 - The same positions through the real server: both stays 3 and 5 m beside the truth, ways of 2452 and 2446 m (really 2457 and 2456), the line at most 32 m beside the road. The history shows a walk and the drive after it as one way by car.
 - **How late the family hears of an arrival by car: 160 seconds after the edge of the place.** The phone knows after 90; the rest is the patience of the server with somebody who only parks.
 - Google Play services put ten wake-ups in thirty minutes on our account (`NetworkLocationActivityDetection`). They belong to its geofences on a phone without a chip for that, as the virtual one is. Look for them on a real phone.
