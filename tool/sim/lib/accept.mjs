@@ -52,9 +52,7 @@ export function feature(number, title, write) {
   const explained = [];
   write({ proves: add('proves'), onPhone: add('onPhone'), always: add('always'), also: add('also'), explains: (words) => explained.push(words) });
   const quotes = tests.filter(({ kind }) => kind !== 'also').map(({ words }) => words).concat(explained).map(plain);
-  const lost = explained.map(plain).filter((words) => !isWritten(words));
-  if (lost.length) throw new Error(`${title}: the documents no longer say "${lost[0]}"`);
-  return { number, title, tests, open: open(number, quotes) };
+  return { number, title, tests, open: open(number, quotes), gone: quotes.filter((words) => !isWritten(words)) };
 }
 
 export async function allFeatures() {

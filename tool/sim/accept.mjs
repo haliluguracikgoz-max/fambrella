@@ -3,7 +3,8 @@
 //   node tool/sim/accept.mjs              everything, on a server of its own
 //   node tool/sim/accept.mjs 11 15-17     only these numbers; 0 is signing in, from 24 on what concerns all features
 //   node tool/sim/accept.mjs 3 --only 60  only the tests with these words
-//   node tool/sim/accept.mjs --open       lists the sentences nobody tests yet, without running anything
+//   node tool/sim/accept.mjs --open       lists the sentences nobody tests yet and the quotes that no longer stand in the
+//                                         documents, without running anything
 //   node tool/sim/accept.mjs --api http://localhost:8787     a server in development that runs already; its clock is moved
 //
 // Every test has a family of its own. They run one after the other, because they all move the same clock.
@@ -30,8 +31,9 @@ const cut = (text, width) => (text.length > width ? `${text.slice(0, width - 1)}
 const indent = (text, by) => text.split('\n').map((line) => ' '.repeat(by) + line).join('\n');
 
 if (options.open) {
-  for (const { number, title, open } of features) {
-    if (open.length) console.log(`\n${number}  ${title}\n${open.map((sentence) => `   - ${sentence}`).join('\n')}`);
+  for (const { number, title, open, gone } of features) {
+    const lines = [...open.map((words) => `   untested    ${words}`), ...gone.map((words) => `   not there   ${words}`)];
+    if (lines.length) console.log(`\n${number}  ${title}\n${lines.join('\n')}`);
   }
   process.exit();
 }
