@@ -9,5 +9,5 @@
   "contactAdd": "Ekle",
   "contactRemove": "Listeden çıkar",
   "contactRemoveAsk": "{name} listeden çıkarılsın mı?",
-  "contactRemoveMeans": "SOS’ta artık SMS almaz, kilit ekranındaki kartta da görünmez."
+  "contactRemoveMeans": "SOS’a yanıt gelmezse ya da internet yoksa artık SMS almaz. Kilit ekranındaki kartta da görünmez."
 }

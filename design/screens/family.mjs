@@ -43,12 +43,12 @@ const people = (k) => {
 const who = (k, { minor = false } = {}) => {
   const { t } = k;
   return k.page({
-    title: t('Kimi çağırıyorsun?', 'Who are you inviting?'),
+    title: t('Kimi davet ediyorsun?', 'Who are you inviting?'),
     body: `<div style="padding:0 20px 16px"><div class="field"><span class="body grow">${minor ? 'Deniz' : 'Selin'}</span></div></div>
-      ${k.choice(t('Yetişkin', 'Adult'), { on: !minor, sub: t('Kendi ayarlarına kendisi karar verir', 'Decides about everything of their own') })}
+      ${k.choice(t('Yetişkin', 'Adult'), { on: !minor, sub: t('Kendi ayarlarına kendisi karar verir', 'Decides on their own settings') })}
       ${k.choice(t('Aile büyüğü', 'Elder'), { sub: t('Güvenlik ayarlarında yöneticiler yardım eder', 'Admins help with the safety settings') })}
       ${k.choice(t('13–17 yaş', 'Aged 13–17'), { on: minor, sub: t('Güvenlik ayarlarını yöneticilerle birlikte yapar', 'Sets the safety settings together with the admins') })}
-      ${k.choice(t('Bakıcı', 'Caregiver'), { sub: t('İlaçlara bakar, konumlar kapalı başlar', 'Looks after medicines, locations start switched off') })}`,
+      ${k.choice(t('Bakıcı', 'Caregiver'), { sub: t('İlaçlara bakar. Başta birbirinizin yerini görmezsiniz.', 'Looks after medicines. At first you don’t see each other’s location.') })}`,
     bottom: (minor ? `<div data-tap style="display:flex;align-items:center;gap:16px;min-height:56px;padding-bottom:12px"><span class="body" style="flex:1">${t('Annesi, babası veya vasisiyim.', 'I am the parent or guardian.')}</span>${k.check(false)}</div>` : '') + k.button(t('Daveti hazırla', 'Prepare the invitation'), { kind: minor ? 'off' : '' }),
   });
 };
@@ -112,7 +112,7 @@ const handover = (k) => {
   const { t } = k;
   const one = (who, sub, on) => k.row({ lead: k.avatar(who, { size: 44 }), title: k.name(who), sub, trail: `<span class="radio${on ? ' on' : ''}"></span>` });
   return k.page({
-    title: t('Bizimkiler kime kalsın?', 'Who shall take over Bizimkiler?'), sub: t('Bu ailenin ana yöneticisi sensin. Hesabını silmeden önce aileyi birine devret.', 'You founded the family. Hand it over before you delete your account.'),
+    title: t('Bizimkiler kime devredilsin?', 'Who should take over Bizimkiler?'), sub: t('Bu ailenin ana yöneticisi sensin. Hesabını silmeden önce aileyi birine devret.', 'You founded the family. Hand it over before you delete your account.'),
     body: rows(k, [one('mehmet', t('Yönetici', 'Admin'), true), one('nermin', t('Aile büyüğü', 'Elder')), one('kemal', t('Aile büyüğü', 'Elder'))], 76),
     bottom: `${k.button(t('Mehmet’e devret', 'Hand over to Mehmet'))}${k.button(t('Aileyi de sil', 'Delete the family too'), { kind: 'destructive', style: 'margin-top:4px;margin-bottom:-12px' })}`,
   });

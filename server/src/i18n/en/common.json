@@ -7,5 +7,5 @@
   "suspended": "We've limited your account after a report: no messages, questions, sirens or invitations, and no writing in lists or the calendar. SOS and all your protection still work. If this is a mistake, write to support@fambrella.online.",
   "removedTitle": "You were removed from {family}",
   "deletedTitle": "{family} was deleted",
-  "sosReachesNobody": "{alone, select, yes {An SOS no longer reaches anybody. Join a family or start your own to be protected again.} other {An SOS no longer reaches anybody in this family.}}"
+  "sosReachesNobody": "{alone, select, yes {An SOS no longer reaches anybody. Join a family or set up your own to be protected again.} other {An SOS no longer reaches anybody in this family.}}"
 }

@@ -128,7 +128,7 @@ void main() {
     await tester.pump(const Duration(seconds: 9));
     await tester.settle();
     expect(find.text('Sorunun gidip gitmediği belli değil'), findsOneWidget);
-    expect(find.text('Yeniden denersen iki kez sorulmaz'), findsOneWidget);
+    expect(find.text('Tekrar denersen iki kez sorulmaz'), findsOneWidget);
     await tester.pump(const Duration(seconds: 15));
   });
 
@@ -240,7 +240,7 @@ void main() {
     await tester.settle();
     expect(find.text('Kemal ile konuştun'), findsWidgets);
     expect(find.text('“Konuştum, iyi” dedin'), findsOneWidget);
-    expect(find.text('Yeniden sor'), findsOneWidget);
+    expect(find.text('Tekrar sor'), findsOneWidget);
   });
 
   testApp('an SOS has taken over: its page is one tap away', (

@@ -50,7 +50,7 @@
     "description": "At the end of the row “Protection status” on the page of a family member: their phone can reach them. One or two words."
   },
   "protectionAllFine": "All settings are fine",
-  "protectionLacks": "{what, select, battery{The connection can drop} batteryOften{The connection keeps dropping} silentOverride{The siren may stay silent} fullScreen{SOS does not open on the lock screen} notifications{Notifications do not arrive} location{Your location is not sent} locationClosed{Your location is not sent while the app is closed} theirLocation{No location arrives} theirLocationClosed{No location arrives while the app is closed} unused{If not opened for months, the phone puts the app to sleep} exactAlarm{Reminders may come late} other{Without internet no SOS goes out by SMS}}",
+  "protectionLacks": "{what, select, battery{The connection can drop} batteryOften{The connection keeps dropping} silentOverride{The siren may stay silent} fullScreen{SOS does not open on the lock screen} notifications{Notifications do not arrive} location{Your location is not sent} locationClosed{Your location is not sent while the app is closed} theirLocation{No location arrives} theirLocationClosed{No location arrives while the app is closed} unused{If not opened for months, the phone puts the app to sleep} exactAlarm{Reminders may come late} other{Without internet, no SOS goes out by text message}}",
   "@protectionLacks": {
     "placeholders": {
       "what": {
@@ -66,7 +66,7 @@
       }
     }
   },
-  "protectionBecauseDrops": "{days, plural, =1{Because of the battery limit, {n} times today} other{Because of the battery limit, {n} times in {days} days}}",
+  "protectionBecauseDrops": "{days, plural, =1{Because of battery restrictions, {n} times today} other{Because of battery restrictions, {n} times in {days} days}}",
   "@protectionBecauseDrops": {
     "placeholders": {
       "days": {
@@ -79,7 +79,7 @@
   },
   "protectionMaker": "A screen of the phone’s maker opens. Allow Fambrella there.",
   "protectionStill": "Nothing has changed yet. Find Fambrella on the screen that opens and allow it.",
-  "protectionFine": "{what, select, battery{No battery limit} silentOverride{The siren also rings in “Do Not Disturb”} fullScreen{SOS opens on the lock screen} notifications{Notifications arrive} location{Your location is sent while the app is closed too} theirLocation{Their location arrives while the app is closed too} unused{The phone does not put the app to sleep} exactAlarm{Reminders ring on time} other{Without internet the SOS goes out by SMS}}",
+  "protectionFine": "{what, select, battery{No battery restrictions} silentOverride{The siren also rings in “Do Not Disturb”} fullScreen{SOS opens on the lock screen} notifications{Notifications arrive} location{Your location is sent while the app is closed too} theirLocation{Their location arrives while the app is closed too} unused{The phone does not put the app to sleep} exactAlarm{Reminders ring on time} other{Without internet, the SOS goes out by text message}}",
   "@protectionFine": {
     "placeholders": {
       "what": {
@@ -87,7 +87,7 @@
       }
     }
   },
-  "protectionFix": "{what, select, battery{Remove the battery limit} silentOverride{Allow the siren} fullScreen{Allow the lock screen} notifications{Allow notifications} location{Allow location} unused{Turn off sleeping} exactAlarm{Allow alarms} other{Allow SMS}}",
+  "protectionFix": "{what, select, battery{Remove battery restrictions} silentOverride{Allow the siren} fullScreen{Allow the lock screen} notifications{Allow notifications} location{Allow location} unused{Turn off sleeping} exactAlarm{Allow alarms} other{Allow text messages}}",
   "@protectionFix": {
     "placeholders": {
       "what": {
@@ -154,7 +154,7 @@
       }
     }
   },
-  "protectionOfNoLink": "{name}: phone out of reach",
+  "protectionOfNoLink": "{name}: phone can’t be reached",
   "@protectionOfNoLink": {
     "placeholders": {
       "name": {

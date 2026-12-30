@@ -1,6 +1,6 @@
 {
   "closed": "Bu konuşmaya artık yazılamıyor.",
-  "recordingGone": "Bu ses kaydı artık yok. Yeniden kaydedip gönderebilirsin.",
+  "recordingGone": "Bu ses kaydı artık yok. Tekrar kaydedip gönderebilirsin.",
   "notYours": "Yalnızca kendi mesajlarını silebilirsin.",
 
   "voice": "Sesli mesaj, {length}",

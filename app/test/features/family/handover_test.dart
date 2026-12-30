@@ -43,7 +43,7 @@ void main() {
     );
     await show(tester, app);
     // Also in the bar, where it shows as soon as the page is scrolled.
-    expect(find.text('Yılmaz ailesi kime kalsın?'), findsWidgets);
+    expect(find.text('Yılmaz ailesi kime devredilsin?'), findsWidgets);
     expect(find.textContaining('Hesabını silmeden önce'), findsOneWidget);
     expect(people(tester), ['Mehmet *', 'Kemal', 'Nermin']);
   });
@@ -75,7 +75,7 @@ void main() {
       })
       ..answer('POST /families/kaya/owner', null);
     final answers = await show(tester, app, id: 'kaya');
-    expect(find.text('Kaya ailesi kime kalsın?'), findsWidgets);
+    expect(find.text('Kaya ailesi kime devredilsin?'), findsWidgets);
     expect(people(tester), ['Elif *']);
     await tester.tap(find.text('Aileyi devret'));
     await tester.settle();
@@ -108,7 +108,7 @@ void main() {
     final answers = await show(tester, app);
     await tester.tap(find.text('Aileyi de sil'));
     await tester.settle();
-    expect(find.text('Yılmaz ailesi silinsin mi?'), findsOneWidget);
+    expect(find.text('“Yılmaz ailesi” silinsin mi?'), findsOneWidget);
     expect(
       find.textContaining('SOS’lar artık buradaki kimseye ulaşmaz'),
       findsOneWidget,
@@ -135,7 +135,7 @@ void main() {
     final answers = await show(tester, app);
     expect(people(tester), isEmpty);
     // It is no question then.
-    expect(find.textContaining('kime kalsın?'), findsNothing);
+    expect(find.textContaining('kime devredilsin?'), findsNothing);
     expect(find.text('Aileyi devralacak yetişkin yok'), findsWidgets);
     expect(
       find.text('Önce bir yetişkini davet et ya da aileyi de sil.'),

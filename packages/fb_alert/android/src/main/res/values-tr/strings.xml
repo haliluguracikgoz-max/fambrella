@@ -73,7 +73,7 @@
     <string name="fb_alert_hold">Basılı tut</string>
     <string name="fb_alert_mistake">Yanlışlıkla bastım</string>
     <string name="fb_alert_sos_over_safe">Ailen güvende olduğunu biliyor</string>
-    <string name="fb_alert_sos_over_mistake">Ailen yanlışlıkla olduğunu biliyor</string>
+    <string name="fb_alert_sos_over_mistake">Ailen yanlışlıkla bastığını biliyor</string>
     <string name="fb_alert_sos_over">SOS bitti</string>
     <string name="fb_alert_owner_title">Sen olduğunu doğrula</string>
     <string name="fb_alert_text_ready">SMS hazır</string>

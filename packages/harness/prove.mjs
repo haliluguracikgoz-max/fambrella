@@ -525,7 +525,7 @@ const steps = {
     result('… no connection', !(await mock('state')).connected);
     result('… no service', !(await service()));
     result(`… no alarm ${await alarms()}`, !(await alarms()).length);
-    result('… one question', (await notifications()).filter((n) => n.title === 'Koruma durduruldu. Tekrar açılsın mı?').length === 1);
+    result('… one question', (await notifications()).filter((n) => n.title === 'Koruma kapalı. Yeniden açılsın mı?').length === 1);
     await kill();
     await sleep(30_000);
     result('… killed: no process comes back', (await pid()) === '');
@@ -535,10 +535,10 @@ const steps = {
     await shade(true);
     await picture('ended');
     const since = Date.now();
-    await tap('Tekrar aç');
+    await tap('Yeniden aç');
     result('… its button: connected again after', await connected(since), 15_000);
     await shade(false);
-    result('… and the question is gone', !(await notifications()).some((n) => n.title === 'Koruma durduruldu. Tekrar açılsın mı?'));
+    result('… and the question is gone', !(await notifications()).some((n) => n.title === 'Koruma kapalı. Yeniden açılsın mı?'));
     await sh(`am stop-app ${APP}`);
     await sleep(3000);
     const opened = Date.now();
@@ -790,7 +790,7 @@ const steps = {
     // The question whether to start again would come after five seconds, and with it everything would stop.
     result('… and at no moment does the lock screen show anything', await hidden(20_000));
     result('… the SOS goes on: still connected', (await mock('state')).connected);
-    result('… and nothing asks whether to start again', !(await notifications()).some((n) => n.title === 'Koruma durduruldu. Tekrar açılsın mı?'));
+    result('… and nothing asks whether to start again', !(await notifications()).some((n) => n.title === 'Koruma kapalı. Yeniden açılsın mı?'));
     await tell('sos-end');
     result('… the SOS is over: gone again', await until(async () => !(await notice()), 20_000, 1000));
     await unlock();

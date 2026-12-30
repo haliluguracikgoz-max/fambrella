@@ -14,11 +14,11 @@
     "description": "Title of a day without a single move. {place} is home, school, or other for work"
   },
   "historyMeAlways": "{day, select, today{{place, select, home{You’ve been at home all day} school{You’ve been at school all day} other{You’ve been at work all day}}} other{{place, select, home{You were at home all day} school{You were at school all day} other{You were at work all day}}}}",
-  "historyMoving": "{day, select, other{{name} was on the way}}",
+  "historyMoving": "{day, select, other{{name} was on the move}}",
   "@historyMoving": {
     "description": "Title of a day on which somebody only travelled and stayed nowhere"
   },
-  "historyMeMoving": "{day, select, other{You were on the way}}",
+  "historyMeMoving": "{day, select, other{You were on the move}}",
   "historyNight": "Night",
   "@historyNight": {
     "description": "Stands in the column of the times for a stay that began the day before. As short as a time"
