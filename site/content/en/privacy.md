@@ -32,7 +32,7 @@ This policy covers the Fambrella app and this website. It also contains the info
 | Data | What we use it for | How long we keep it |
 |---|---|---|
 | **Account:** your email address, name, language, time zone and user ID; your phone number and photo if you add them; when you accepted the terms{{#health}} and when you gave consent for health information{{/health}} | Sending your sign-in code, showing your family who you are, letting them call you in an emergency, keeping a record of what you agreed to | Until you delete your account; sign-in codes for 10 minutes |
-| **Family:** the family’s name, its members, their roles and how they’re related, close contacts, invitations and the names entered for them | Deciding who can see what and who gets alerted | Until you delete your account; invitations are valid for 48 hours and are deleted 30 days after that |
+| **Family:** the family’s name, its members, their roles and how they’re related, close contacts, invitations and the names entered in them | Deciding who can see what and who gets alerted | Until you delete your account; invitations are valid for 48 hours and are deleted 30 days after that |
 | **Location:** your precise location and how accurate it is, speed, direction, altitude, and how you’re moving, such as on foot or in a vehicle | The map, arrival and departure notifications, trips, location history, emergencies | 30 days; your route during an SOS for 90 days; your last known location until there’s a newer one, but no longer than 30 days |
 | **Places, activity and notifications:** places such as home, school and work; arrivals, departures and alerts | Telling your family who arrived where, listing what happened in the family | Places until you or your family delete them, activity and notifications for 90 days |
 {{#health}}
@@ -153,7 +153,7 @@ When you delete your account, your data is deleted from the live system immediat
 - **Backups:** kept for up to one more month, then deleted automatically. During that time they’re used only to restore the system after a failure.
 - **Technical logs and emails already sent:** up to 30 days.
 - **Shared entries:** places, calendar entries and list items you added for your family stay with the family, without your name.
-- **Family activity and notifications:** what your family has already been told, for example that you left or that an SOS ended, stays for up to 90 days. Your name may appear in it.
+- **Family activity and notifications:** what your family has already been told, for example that you left the family or that an SOS ended, stays for up to 90 days. It may include your name.
 - **Reports to us:** reports you sent us, and reports about you, your messages or your photos, are deleted together with the names in them 90 days after our review ends, and in any case no later than one year after we received them.
 {{#billing}}
 - **Subscription record:** your licence code, the dates of your subscription and the purchase number stay for 12 months after the end of your free period or of the time you’ve paid for. If you create an account with the same address again during this time, this is how we recognise your subscription; the free period doesn’t start a second time.

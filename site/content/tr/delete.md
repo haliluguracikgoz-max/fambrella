@@ -52,7 +52,7 @@ Hesabın ve aşağıdaki bilgilerin hemen (süren bir SOS’un varsa o bitince),
 | **Yedekler** | Bir arızadan sonra sistemi geri getirmek için | En çok bir ay, sonra kendiliğinden silinir |
 | **Teknik kayıtlar ve gönderilmiş e-postalar** | Güvenliği sağlamak ve hataları bulmak için | En çok 30 gün |
 | **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri | Ailen kullanmaya devam ettiği için | Ailen silene kadar, senin adın olmadan |
-| **Ailenin akışı ve bildirimleri:** ailene daha önce iletilmiş bilgiler, örneğin aileden ayrıldığın ya da bir SOS’un bittiği; içlerinde adın geçebilir | Ailen neler olduğunu bilsin diye | En çok 90 gün |
+| **Ailenin akışı ve bildirimleri:** ailene daha önce iletilenler, örneğin aileden ayrıldığın ya da bir SOS’un bittiği bilgisi; içlerinde adın geçebilir | Ailen neler olduğunu bilsin diye | En çok 90 gün |
 | **Bize bildirilenler:** senin bize bildirdiklerin ve seninle, mesajlarınla ya da fotoğraflarınla ilgili bildirilenler, içlerindeki adlarla birlikte | Kötüye kullanımı incelemek için | İncelememiz bitince 90 gün daha, toplamda en çok 1 yıl |
 {{#billing}}
 | **Abonelik kaydı:** e-posta adresinden ürettiğimiz, adresini göstermeyen lisans kodu, abonelik tarihleri ve satın almanın numarası | Aynı adresle dönersen aboneliğin tanınsın, ücretsiz süre ikinci kez başlamasın diye | Ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay |

@@ -31,7 +31,7 @@ Bu politika Fambrella uygulamasını ve bu web sitesini kapsar. Avrupa Birliği 
 | Bilgi | Ne için | Ne kadar süre |
 |---|---|---|
 | **Hesap:** e-posta adresin, adın, dilin, saat dilimin, kullanıcı numaran; eklersen telefon numaran ve fotoğrafın; koşulları ne zaman kabul ettiğin{{#health}}, sağlık bilgilerin için ne zaman rıza verdiğin{{/health}} | Giriş kodunu göndermek, seni ailene tanıtmak, acil durumda aranabilmeni sağlamak, onaylarını belgelemek | Hesabını silene kadar; giriş kodu 10 dakika |
-| **Aile:** ailenin adı, üyeler, roller, yakınlık dereceleri, yakın olarak seçilen üyeler, davetler ve davetlere yazılan adlar | Kimin neyi görebileceğini ve kime haber verileceğini belirlemek | Hesabını silene kadar; davetler 48 saat geçerlidir, bundan 30 gün sonra silinir |
+| **Aile:** ailenin adı, üyeler, roller, yakınlık dereceleri, yakın olarak seçilen üyeler, davetler ve davetlere yazılan adlar | Kimin neyi görebileceğini ve kime haber verileceğini belirlemek | Hesabını silene kadar; davetler 48 saat geçerlidir, süreleri dolduktan 30 gün sonra silinir |
 | **Konum:** tam konum, ölçümün doğruluğu, hız, yön, yükseklik, hareket türü (örneğin yürüyerek ya da araçla) | Harita, varış ve ayrılış bildirimi, yolculuk, konum geçmişi, acil durum | 30 gün; SOS sırasında gittiğin yol 90 gün; son bilinen konumun yenisi gelene kadar, en çok 30 gün |
 | **Yerler, akış ve bildirimler:** ev, okul, iş gibi yerler; varışlar, ayrılışlar ve uyarılar | Kimin nereye vardığını haber vermek, ailede olup bitenleri listelemek | Yerler sen ya da ailen silene kadar, akış ve bildirimler 90 gün |
 {{#health}}
@@ -152,7 +152,7 @@ Hesabını sildiğinde bilgilerin kullandığımız sistemden hemen (süren bir 
 - **Yedekler:** en çok bir ay daha durur, sonra kendiliğinden silinir. Bu sürede yalnızca bir arızadan sonra sistemi geri getirmek için kullanılır.
 - **Teknik kayıtlar ve gönderilmiş e-postalar:** en çok 30 gün.
 - **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri ailede kalır, ama adın silinir.
-- **Ailenin akışı ve bildirimleri:** ailene daha önce iletilmiş bilgiler, örneğin aileden ayrıldığın ya da bir SOS’un bittiği, en çok 90 gün durur. İçlerinde adın geçebilir.
+- **Ailenin akışı ve bildirimleri:** ailene daha önce iletilenler, örneğin aileden ayrıldığın ya da bir SOS’un bittiği bilgisi, en çok 90 gün durur. İçlerinde adın geçebilir.
 - **Bize bildirilenler:** senin bize bildirdiklerini ve seninle, mesajlarınla ya da fotoğraflarınla ilgili bildirilenleri, içlerindeki adlarla birlikte, incelememiz bittikten 90 gün sonra, en geç de bize ulaştıktan 1 yıl sonra sileriz.
 {{#billing}}
 - **Abonelik kaydı:** lisans kodun, abonelik tarihlerin ve satın almanın numarası, ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay durur. Bu süre içinde aynı adresle yeniden hesap açarsan aboneliğin böyle tanınır, ücretsiz süre de ikinci kez başlamaz.

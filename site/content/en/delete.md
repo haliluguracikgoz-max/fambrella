@@ -52,7 +52,7 @@ Your account and the data below are deleted immediately (or, if you have an SOS 
 | **Backups** | To restore the system after a failure | Up to one month, then deleted automatically |
 | **Technical logs and emails already sent** | To keep the service secure and find errors | Up to 30 days |
 | **Shared entries:** places, calendar entries and list items you added for your family | Because your family still uses them | Until your family deletes them, without your name |
-| **Family activity and notifications:** what your family has already been told, for example that you left or that an SOS ended; your name may appear in it | So your family knows what happened | Up to 90 days |
+| **Family activity and notifications:** what your family has already been told, for example that you left the family or that an SOS ended; it may include your name | So your family knows what happened | Up to 90 days |
 | **Reports to us:** reports you sent us, and reports about you, your messages or your photos, together with the names in them | To look into abuse | Until 90 days after our review ends, but no longer than one year |
 {{#billing}}
 | **Subscription record:** the licence code that we generate from your email address and that doesn’t reveal it, the dates of your subscription and the purchase number | So that your subscription is recognised if you come back with the same address, and the free period doesn’t start a second time | Until 12 months after the end of your free period or of the time you’ve paid for |

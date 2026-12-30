@@ -153,7 +153,7 @@ Wenn du dein Konto löschst, werden deine Daten sofort aus dem laufenden System 
 - **Sicherungskopien:** bleiben noch höchstens einen Monat und werden dann automatisch gelöscht. In dieser Zeit dienen sie nur dazu, das System nach einer Störung wiederherzustellen.
 - **Technische Protokolle und schon verschickte E-Mails:** höchstens 30 Tage.
 - **Gemeinsame Einträge:** Orte, Termine und Listeneinträge, die du für deine Familie angelegt hast, bleiben ohne deinen Namen in der Familie.
-- **Aktivität und Benachrichtigungen der Familie:** Was deine Familie schon erfahren hat, zum Beispiel dass du dich abgemeldet hast oder dass ein SOS vorbei ist, bleibt höchstens 90 Tage. Dein Name kann darin vorkommen.
+- **Aktivität und Benachrichtigungen der Familie:** Was deine Familie schon erfahren hat, zum Beispiel dass du dich aus der Familie abgemeldet hast oder dass ein SOS vorbei ist, bleibt höchstens 90 Tage gespeichert. Dein Name kann darin vorkommen.
 - **Was uns gemeldet wurde:** Was du uns gemeldet hast und was andere über dich, deine Nachrichten oder deine Fotos gemeldet haben, löschen wir samt den Namen darin 90 Tage nach Ende unserer Prüfung, spätestens aber ein Jahr, nachdem es uns gemeldet wurde.
 {{#billing}}
 - **Angaben zum Abo:** Dein Lizenzcode, der Zeitraum deines Abos und die Nummer des Kaufs bleiben bis 12 Monate nach dem Ende der kostenlosen Tage oder der bezahlten Zeit gespeichert. Legst du in dieser Zeit mit derselben Adresse wieder ein Konto an, erkennen wir daran dein Abo, und die kostenlosen Tage beginnen nicht noch einmal.

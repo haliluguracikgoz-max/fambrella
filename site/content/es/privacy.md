@@ -32,7 +32,7 @@ Esta política abarca la aplicación Fambrella y este sitio web. Contiene tambi�
 | Datos | Para qué | Cuánto tiempo |
 |---|---|---|
 | **Cuenta:** tu dirección de correo electrónico, tu nombre, tu idioma, tu zona horaria y tu identificador de usuario; si quieres, tu número de teléfono y tu foto; cuándo aceptaste las condiciones{{#health}} y cuándo diste tu consentimiento para los datos de salud{{/health}} | Enviarte el código de acceso, mostrar a tu familia quién eres, permitir que te llamen en una emergencia, dejar constancia de lo que aceptaste | Hasta que elimines tu cuenta; el código de acceso, 10 minutos |
-| **Familia:** el nombre de la familia, los miembros, sus roles y parentescos, las personas de confianza, las invitaciones y los nombres que contienen | Determinar quién puede ver qué y a quién se avisa | Hasta que elimines tu cuenta; las invitaciones son válidas durante 48 horas y se eliminan 30 días después |
+| **Familia:** el nombre de la familia, los miembros, sus roles y parentescos, las personas de confianza, las invitaciones y los nombres que contienen | Determinar quién puede ver qué y a quién se avisa | Hasta que elimines tu cuenta; las invitaciones son válidas durante 48 horas y se eliminan 30 días después de ese plazo |
 | **Ubicación:** la ubicación exacta y su margen de error, la velocidad, el rumbo, la altitud y la forma de moverte, por ejemplo a pie o en un vehículo | Mapa, avisos de llegada y salida, trayectos, historial de ubicaciones, emergencias | 30 días; el recorrido que hiciste durante un SOS, 90 días; tu última ubicación conocida, hasta que haya una más reciente o, como máximo, 30 días |
 | **Lugares, actividad y notificaciones:** lugares como la casa, la escuela o el trabajo; llegadas, salidas y alertas | Avisar de quién llegó adónde, mostrar en una lista lo que pasa en la familia | Los lugares, hasta que los elimines tú o alguien de tu familia; la actividad y las notificaciones, 90 días |
 {{#health}}
@@ -148,12 +148,12 @@ Guardamos tus datos en la Unión Europea, en servidores de Ámsterdam. Sin embar
 
 Cada día se eliminan automáticamente los datos que ya cumplieron su plazo.
 
-Cuando eliminas tu cuenta, tus datos se eliminan de inmediato de nuestro sistema activo (si tienes un SOS en curso, cuando termine); los archivos de tus fotos y mensajes de voz, en un día como máximo. Queda esto:
+Cuando eliminas tu cuenta, tus datos se eliminan de inmediato de nuestro sistema activo (si tienes un SOS en curso, cuando termine); los archivos de tus fotos y mensajes de voz, en un día como máximo. Se conserva lo siguiente:
 
 - **Copias de seguridad:** se conservan un mes más como máximo y después se eliminan solas. Durante ese tiempo solo se usan para restaurar el sistema si algo falla.
 - **Registros técnicos y correos ya enviados:** 30 días como máximo.
 - **Contenido compartido:** los lugares y lo que añadiste al calendario y a las listas para tu familia se quedan en ella, sin tu nombre.
-- **Actividad y notificaciones de la familia:** lo que tu familia ya supo, por ejemplo, que saliste de la familia o que terminó un SOS, se conserva 90 días como máximo. Ahí puede aparecer tu nombre.
+- **Actividad y notificaciones de la familia:** lo que ya se le comunicó a tu familia, por ejemplo, que saliste de ella o que terminó un SOS, se conserva 90 días como máximo. Puede incluir tu nombre.
 - **Denuncias:** las que nos enviaste y las que recibimos sobre ti, tus mensajes o tus fotos se eliminan, con los nombres que contienen, 90 días después de terminar la revisión y, a más tardar, un año después de recibirlas.
 {{#billing}}
 - **Registro de la suscripción:** tu código de licencia, las fechas de tu suscripción y el número de la compra se conservan 12 meses después de que terminen los días gratis o el periodo pagado. Si en ese tiempo vuelves a crear una cuenta con la misma dirección, así reconocemos tu suscripción y los días gratis no empiezan otra vez.

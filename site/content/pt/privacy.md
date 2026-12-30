@@ -32,7 +32,7 @@ Esta política vale para o app Fambrella e para este site. Ela também traz as i
 | Dados | Para quê | Por quanto tempo |
 |---|---|---|
 | **Conta:** seu e-mail, nome, idioma, fuso horário e identificador de usuário; se você quiser, também telefone e foto; {{#health}}as datas em que você aceitou os termos e deu o consentimento para os dados de saúde{{/health}}{{^health}}a data em que você aceitou os termos{{/health}} | Enviar o código de acesso, identificar você para a família, permitir que liguem para você em uma emergência, documentar seu aceite{{#health}} e seu consentimento{{/health}} | Até você apagar a conta; o código de acesso, 10 minutos |
-| **Família:** nome da família, membros, função de cada pessoa, parentesco, pessoas de confiança, convites e os nomes que contêm | Definir quem pode ver o quê e quem recebe os avisos | Até você apagar a conta; os convites valem por 48 horas e são apagados 30 dias depois |
+| **Família:** nome da família, membros, função de cada pessoa, parentesco, pessoas de confiança, convites e os nomes escritos neles | Definir quem pode ver o quê e quem recebe os avisos | Até você apagar a conta; os convites valem por 48 horas e são apagados 30 dias depois de expirarem |
 | **Localização:** localização exata e a precisão dela, velocidade, direção, altitude e forma de deslocamento, como a pé ou em um veículo | Mapa, avisos de chegada e saída, trajetos, histórico de localização, emergências | 30 dias; o caminho feito durante um SOS, 90 dias; sua última localização conhecida, até chegar uma mais recente, no máximo 30 dias |
 | **Lugares, atividade e notificações:** lugares como casa, escola e trabalho; chegadas, saídas e alertas | Informar quem chegou e aonde, listar o que acontece na família | Os lugares, até você ou sua família apagar; a atividade e as notificações, 90 dias |
 {{#health}}
@@ -153,7 +153,7 @@ Quando você apaga a conta, seus dados são apagados imediatamente do sistema em
 - **Backups:** ficam guardados por até um mês a mais e depois são apagados automaticamente. Nesse período, servem só para recuperar o sistema depois de uma falha.
 - **Registros técnicos e e-mails já enviados:** no máximo 30 dias.
 - **Itens em comum:** os lugares, os compromissos do calendário e os itens de lista que você adicionou para a família continuam com ela, sem o seu nome.
-- **Atividade e notificações da família:** o que sua família já soube, por exemplo, que você saiu da família ou que um SOS terminou, fica por no máximo 90 dias. Seu nome pode aparecer ali.
+- **Atividade e notificações da família:** o que já foi informado à sua família, por exemplo, que você saiu dela ou que um SOS terminou, fica guardado por no máximo 90 dias. Pode incluir seu nome.
 - **Denúncias:** as que você nos enviou e as que recebemos sobre você, suas mensagens ou suas fotos são apagadas, com os nomes que contêm, 90 dias depois do fim da análise ou, no máximo, um ano depois de recebidas.
 {{#billing}}
 - **Registro da assinatura:** seu código de licença, as datas da assinatura e o número da compra ficam por 12 meses depois do fim dos dias grátis ou do período pago. Se, nesse período, você criar uma conta de novo com o mesmo e-mail, é assim que reconhecemos sua assinatura, e os dias grátis não começam outra vez.
