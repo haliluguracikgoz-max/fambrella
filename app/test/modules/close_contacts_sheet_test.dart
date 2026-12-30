@@ -125,6 +125,16 @@ void main() {
     await show(tester, app);
     expect(inSheet('Fambrella telefonunda kapalı'), findsOneWidget);
     expect(places(tester), [1, 2, 0, 0, 0]);
+    expect(
+      [
+        for (final mark in tester.widgetList<FbCheckMark>(
+          find.byType(FbCheckMark),
+        ))
+          if (mark.value) mark.isIdle,
+      ],
+      [false, true],
+      reason: 'green would say that Mehmet hears it',
+    );
     const instead = 'Bu yüzden ailedeki diğer herkes haber alır';
     expect(inSheet(instead), findsNothing);
 

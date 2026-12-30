@@ -111,18 +111,27 @@ class FbCheck extends StatelessWidget {
 
 /// Only the circle, for a row that is itself what one touches.
 class FbCheckMark extends StatelessWidget {
-  const FbCheckMark({required this.value, super.key}) : place = null;
+  const FbCheckMark({required this.value, super.key})
+    : place = null,
+      isIdle = false;
 
   /// Where the order counts: 1, 2, 3 instead of the tick, and 0 for what is not chosen.
-  const FbCheckMark.place(int this.place, {super.key}) : value = place > 0;
+  const FbCheckMark.place(int this.place, {this.isIdle = false, super.key})
+    : value = place > 0;
 
   final bool value;
   final int? place;
 
+  /// Chosen and kept, but without effect for now. Not green, which would say that it
+  /// works.
+  final bool isIdle;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final sign = c.isDark ? FbColors.inkOnTint : Colors.white;
+    final (disc, sign) = isIdle
+        ? (c.plus, c.ink)
+        : (c.safe, c.isDark ? FbColors.inkOnTint : Colors.white);
     return AnimatedContainer(
       duration: FbMotion.fast,
       width: 26,
@@ -130,8 +139,8 @@ class FbCheckMark extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: value ? c.safe : c.card,
-        border: Border.all(color: value ? c.safe : c.ring, width: 1.5),
+        color: value ? disc : c.card,
+        border: Border.all(color: value ? disc : c.ring, width: 1.5),
       ),
       child: switch (place) {
         null => AnimatedOpacity(

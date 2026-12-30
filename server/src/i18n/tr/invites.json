@@ -4,7 +4,7 @@
   "@mailPreview": "What the inbox shows after the subject.",
   "mailPreview": "Davet 48 saat geçerli.",
   "@mailBody": "The reader does not know Fambrella yet.",
-  "mailBody": "Fambrella ile aileler birbirinin iyi olduğunu bilir, zor anda birbirine hemen ulaşır. Daveti aç, uygulamayı indir ve katıl. Kimin neyi göreceğine sen karar verirsin.",
+  "mailBody": "Fambrella ile aileler birbirinin iyi olduğunu bilir, zor anda birbirine hemen ulaşır. Daveti aç, uygulamayı indir ve katıl. Konumunu kimin göreceğine sen karar verirsin.",
   "@mailCode": "{code} has six letters and digits.",
   "mailCode": "Uygulama sorarsa davet kodun: {code}",
   "mailButton": "Daveti aç",

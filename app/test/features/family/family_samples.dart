@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
+
 import '../../support/app.dart';
 
 /// An invitation as the server keeps it. [member] is the place that is kept for somebody
@@ -64,6 +66,19 @@ Future<void> goToFamily(WidgetTester tester, TestApp app) async {
   await tester.settle();
 }
 
+/// Android's share sheet opens and closes again. Returns what was handed to it.
+List<String> sharesInto(WidgetTester tester) {
+  final said = <String>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    const MethodChannel('dev.fluttercommunity.plus/share'),
+    (call) async {
+      said.add((call.arguments as Map)['text'] as String);
+      return 'success';
+    },
+  );
+  return said;
+}
+
 const invitesPath = '$familyPath/invites';
 
 /// The member that [invitedJson] makes for Selin.
@@ -75,11 +90,13 @@ void inviteSelin(
   Duration left = const Duration(hours: 31),
   Role role = Role.adult,
   String me = 'ayse',
+  Iterable<String> who = everybody,
 }) => app.server
   ..answer(
     'GET $familyPath',
     familyJson(
       me: me,
+      who: who,
       invited: [invitedJson('Selin', role: role)],
     ),
   )
