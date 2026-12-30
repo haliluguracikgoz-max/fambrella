@@ -13,11 +13,48 @@ What all screens share. If a screen of yours breaks one of these, it is probably
 5. **Buttons**: 56 high at the lower edge of a screen or sheet, `dense` (40, touch 48) inside a list. One filled button per screen.
 6. **Edges**: icons at the end of a bar stop with their ink at the margin, so their 48 px box lies 4 px from the edge of the screen.
 7. **People are faces, not words.** Who is concerned stands as small faces at the end of a row (28, overlapping by a quarter), without a list of names.
-8. **Large text** (above 1.15): five round actions become rows of three; what stood at the end of a big tile goes below its word; times stay on one line. Nothing is shortened with dots except a name in the canopy.
-
+8. **Large text** (above 1.15): five round actions become rows of three; what stood at the end of a big tile goes below its word; times stay on one line.
 9. **An arrow** (16, `inkSoft`) stands only behind a line that otherwise reads as a mere statement: "Bugün", "Son 7 günde hepsi alındı", "Siren çalmayabilir". Things, people and settings have none, a row is something to tap anyway.
 10. **What something is stands above it**, small: "Alerji" over "Arı sokması". A label below its value reads as a second value.
 11. **Yes and no of the same weight** stand side by side, the quiet "no" at the start (1 : 1.4, 8 apart); with large text below each other, "yes" on top.
+
+## Long words, long names, large families
+
+Tried with German at 130 %, with "Maximilian-Alexander" and "Büyükanneannem Nermin", and with twelve people. The pictures end in `-de`, `-long`, `-long-big`, `-many`, the sheet is `group-8`. **Words are never cut and never broken. Something else gives way**, in this order: the picture, the place at the end of the line, the size of a title, the height of the page.
+
+**Words**
+- **Tab bar**: the place of SOS is 56 wide, the other four share the rest. Their words have one size, all four the same: `caption`, growing with the text until the longest fills its place less 2, never below 11. "Nachrichten" is 73 wide at 13, a fifth of the bar is 70.
+- **A row**: what stands at its end (a value, faces) goes below the words, at their start, as soon as both do not fit into one line (`Wrap`, `spaceBetween`, 12 apart, 2 below). Switches, ticks and arrows stay where they are.
+- **Titles** wrap. If a single word is wider than the line, the title gets smaller until it fits (`TextPainter.minIntrinsicWidth`), instead of breaking the word.
+- **Buttons** grow to a second line. Two side by side are equally wide and have 10 at their sides instead of 20.
+- **Chips and days** run off the edge in one row. The chosen one stands in the middle, as far as the ends of the row allow, so that one sees there is more on both sides.
+- **A picture gives way**: 200 at most, and none at all below 112. The umbrella of the welcome page ends at 336 instead of 392 above 1.15. Only then the words scroll, while the buttons stay; when something is hidden behind them the page fades over the last 24.
+- **Big buttons**: every tile is as high as its words need, the rest is shared equally. "Yardım iste" stays on the screen, whatever happens above it.
+- **A number stays with its word**: a no-break space (U+00A0) in dates and durations ("30 Aralık", "30. Dezember", "36 dk").
+- **A bubble** is as wide as its longest line (`TextWidthBasis.longestLine`), not as wide as it may be.
+
+**Names**
+- In titles, rows and sentences a name is always whole and wraps, "Büyükanneannem Nermin seni nasıl görsün?"
+- **In the canopy** and wherever a name stands below a face: the whole name if it fits (panel less 8), otherwise its first word, "Maximilian". Dots only if that does not fit either ("Büyükann…"), or if two people would then be called the same. So a name always begins with the letter in its face.
+- Above a bubble the name gets dots, never the time.
+
+**Many people**
+- **The last circle counts the others**, "+7" in `ink` on `#DEE3ED` (dark `#33405C`), as large as the faces next to it. It stands for at least two people, because one face needs no more room than "+1". Tapping it opens the whole list. Four or fewer circles on the map would hide the map, so there it is three; at the end of a row five; above the SOS button and in every other arc nine, which then move closer together.
+- **During an SOS** whoever answers and was behind the "+3" takes the place of a face that is still pale. An answer is never hidden.
+- **Faces to choose from**: up to six from margin to margin, more run off the edge, 12 apart, the chosen ones first.
+- **The canopy** does not get smaller panels. It turns, the order never changes, and whoever is in an emergency is turned to the middle.
+
+## Arabic
+
+One page of every kind is drawn (`-ar`, sheet `group-9`): home, a person, the family chat, a day, SOS, the big buttons, the settings, the health card on the locked phone.
+
+- **Everything turns around**: the order in the canopy, bars, rows, tabs, chips, bubbles, sliders, the arrow back and the swipe to the day before. Which icons turn with it is written in `FbIcons`.
+- **What does not**: the map and all that lies on it; the ring around SOS and every clock, they run clockwise everywhere; the word SOS and the word mark; and **the voice bar**, with play at the left, the wave running to the right and the length at the right, because sound runs the same way in every language.
+- **Digits are western**: 112, times, telephone numbers and codes look the same on every phone of a family.
+- **What is dialled, typed or read out to somebody stands from left to right in itself** (`FbFormat.isolate`): numbers, codes, e-mail addresses, coordinates and the **blood group**. Without it "A Rh+" turns into "+A Rh" on the health card.
+- **Sentences without a verb** fit everybody: "محمد في مكانين أمس", "نرمين على علم بكل تغيير تجريه", "من كبار العائلة" instead of "أحد كبار العائلة".
+- **Short units in lists** as CLDR has them, "29 د", "8 س 34 د". The words written out are for screen readers.
+- **IBM Plex Sans Arabic also stands outside the app**, on the health card, the full-screen alerts and the widgets. Otherwise Android takes its own Arabic, which looks like another product.
 
 ## f-family, the first minutes
 
