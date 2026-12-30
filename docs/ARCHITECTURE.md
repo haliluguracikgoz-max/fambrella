@@ -113,7 +113,7 @@ app/lib/
 - Codes and tokens are stored hashed. Sign-in codes: 10 minutes, 5 tries, per-address and per-IP limits, same answer whether or not the address is known.
 - Positions carry the list of members allowed to see them at the time they were recorded, so neither history nor the current position ever shows a time when sharing was off. Feed entries carry such a list too.
 - Signing out, removing a device and deleting the account end the access token and all connections at once. Leaving a family does the same for everything of that family.
-- Retention: positions 48 h (free) or 30 days (paid), voice messages 90 days, feed 90 days, expired codes and jobs daily.
+- Retention: positions 48 h (free) or 30 days (paid), voice messages 90 days, feed 90 days, an SOS with its way 90 days after it began, sirens 30 days, expired codes and jobs daily.
 - The log never contains positions, messages, health data, tokens or e-mail addresses.
 
 ## Environments
