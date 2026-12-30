@@ -29,7 +29,6 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -104,6 +103,8 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     /** Starts to work. Call it once. */
     fun start() {
         core.onClear(::clear)
+        // The server takes the last place it knows for the place at that moment.
+        core.beforeSignOfLife(courier::flush)
         core.scope.launch {
             core.awaitReady()
             // The parts of the app start one after the other on the main thread. Behind this line all of them are there.
@@ -174,20 +175,9 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         _situation.value = now
         if (before.isSignedIn && before.isLocationOn != now.isLocationOn) {
             core.guards.refresh()
-            signOfLife(if (now.isLocationOn) "location is on" else "location is off")
+            core.signOfLife(if (now.isLocationOn) "location is on" else "location is off")
         }
         tell(now)
-    }
-
-    /**
-     * Tells the server how this phone is, now. What was recorded before goes first: the server takes the last place it
-     * knows for the place at that moment.
-     */
-    fun signOfLife(why: String) {
-        core.scope.launch {
-            withTimeoutOrNull(FLUSH_MS) { courier.flush() }
-            core.signOfLife(why)
-        }
     }
 
     /** Puts it into words for the notification and for the app. */
@@ -366,8 +356,6 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         /** A position that needs no better one. */
         const val GOOD_M = 30f
         const val FRESH_MS = 15_000L
-
-        const val FLUSH_MS = 20_000L
 
         const val FENCE_FIX_MS = 6_000L
     }

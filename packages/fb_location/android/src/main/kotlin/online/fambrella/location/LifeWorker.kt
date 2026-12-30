@@ -78,7 +78,7 @@ internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : S
         ).collect {
             val battery = core.device.battery()
             val alertPct = core.config.value?.batteryAlertPct ?: return@collect
-            if (watch.isNews(battery.pct, battery.charging, alertPct)) hub.signOfLife("the battery is low")
+            if (watch.isNews(battery.pct, battery.charging, alertPct)) core.signOfLife("the battery is low")
         }
     }
 
