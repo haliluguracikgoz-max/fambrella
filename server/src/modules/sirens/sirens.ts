@@ -4,6 +4,7 @@ import type { Member } from '../../core/access.ts';
 import type { BusEvents } from '../../core/bus.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
+import type { Presence } from '../../core/presence.ts';
 import { later, plus, type Duration } from '../../core/time.ts';
 import {
   members,
@@ -138,7 +139,7 @@ export function sound(ctx: Ctx, me: Member, { id, memberIds, message }: NewSiren
     const toRing: Member[] = [];
     for (const other of others) {
       const refusal = await ctx.emergencies.refusal(me, other);
-      const isStopped = seen.get(other.id)?.state === 'paused';
+      const isStopped = cannotHear(ctx, other, seen.get(other.id));
       let state: SirenState = 'sent';
       if (!allowed.has(other.id) || refusal === 'not_allowed') state = 'not_allowed';
       else if (limited.has(other.userId)) state = 'limited';
@@ -281,6 +282,10 @@ export async function settle(ctx: Ctx, sirenId: string): Promise<void> {
 const waiting = ({ targets }: Call) =>
   targets.filter(({ state }) => state !== 'answered' && !wasRefused(state));
 
+/** They have stopped the protection. Where only the app is off, because the licence has ended, a siren still rings. */
+const cannotHear = (ctx: Ctx, other: Member, seen: Presence | undefined) =>
+  other.offSince ? !ctx.licence.hearsAlarms(other) : seen?.state === 'paused';
+
 export async function ringAgain(ctx: Ctx, sirenId: string, round: 2 | 3): Promise<void> {
   const call = await claim(ctx, sirenId);
   if (!call || call.siren.stoppedAt) return;
@@ -299,7 +304,7 @@ export async function ringAgain(ctx: Ctx, sirenId: string, round: 2 | 3): Promis
   for (const other of others) {
     // The later siren of the same person rings for both.
     if (newer.some(({ memberId }) => memberId === other.id)) continue;
-    if (seen.get(other.id)?.state === 'paused' || (await ctx.emergencies.refusal(from, other))) continue;
+    if (cannotHear(ctx, other, seen.get(other.id)) || (await ctx.emergencies.refusal(from, other))) continue;
     if (await hasHidden(ctx, from, other, siren.at)) continue;
     toRing.push(other);
   }

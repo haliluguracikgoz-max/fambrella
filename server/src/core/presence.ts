@@ -6,13 +6,18 @@ import type { Ctx } from './ctx.ts';
 import type { Phone } from './phones.ts';
 import { Battery, Id, Time } from './shapes.ts';
 import type { Sight } from './sight.ts';
-import { later } from './time.ts';
+import { earlier, later } from './time.ts';
 
 export const PRESENCE_STATES = ['ok', 'low_battery', 'unreachable', 'off', 'paused', 'sos'] as const;
 
 export const Presence = z.object({
   /** `paused`: the person stopped the protection. `sos` only for somebody who may know of it. */
   state: z.enum(PRESENCE_STATES),
+  /**
+   * The app is off on this phone, because the licence of the person has ended. Then `state` is `paused` or `sos`, never
+   * `ok`, and the phone says nothing more about itself.
+   */
+  off: z.boolean(),
   lastSeenAt: Time.nullable(),
   battery: Battery.nullable(),
   ringer: z.enum(RINGERS).nullable(),
@@ -23,6 +28,8 @@ export type Presence = z.output<typeof Presence>;
 
 /** "Koruma durumu" of the main device. */
 export const ProtectionView = z.object({
+  /** The app is off on this phone: nothing protects. */
+  off: z.boolean(),
   reportedAt: Time.nullable(),
   guards: z.record(z.string(), z.enum(GUARD_STATES)),
   link: z.object({ connected: z.boolean(), lastSeenAt: Time.nullable() }),
@@ -69,6 +76,7 @@ function combine(phone: Phone | undefined, parts: PresencePart[]): Presence {
   };
   return {
     state: word(),
+    off: false,
     lastSeenAt: state?.lastSeenAt ?? null,
     battery,
     ringer: state?.ringer ?? null,
@@ -76,14 +84,26 @@ function combine(phone: Phone | undefined, parts: PresencePart[]): Presence {
   };
 }
 
-const asSeen = (presence: Presence, sight: Sight | undefined, sos: boolean): Presence => ({
-  ...presence,
-  state: sos ? 'sos' : presence.state,
-  place:
-    presence.place && sight?.view === 'precise'
-      ? { ...presence.place, since: later(presence.place.since, sight.since) }
-      : null,
-});
+const asSeen = (
+  presence: Presence,
+  { offSince }: Member,
+  sight: Sight | undefined,
+  sos: boolean,
+): Presence => {
+  if (offSince && !sos) {
+    const lastSeenAt = presence.lastSeenAt && earlier(presence.lastSeenAt, offSince);
+    return { state: 'paused', off: true, lastSeenAt, battery: null, ringer: null, place: null };
+  }
+  return {
+    ...presence,
+    off: offSince !== null,
+    state: sos ? 'sos' : presence.state,
+    place:
+      presence.place && sight?.view === 'precise'
+        ? { ...presence.place, since: later(presence.place.since, sight.since) }
+        : null,
+  };
+};
 
 export function createPresence(ctx: Ctx): PresenceService {
   const contributors = new Map<string, (members: Member[]) => Promise<Map<string, PresencePart>>>();
@@ -129,20 +149,32 @@ export function createPresence(ctx: Ctx): PresenceService {
         const { id } = subject;
         const presence = snapshots.get(id)?.presence ?? current.get(id);
         if (!presence) continue;
-        seen.set(id, await withoutSecrets(asSeen(presence, sights.get(id), known.has(id)), viewer, subject));
+        seen.set(id, await withoutSecrets(asSeen(presence, subject, sights.get(id), known.has(id)), viewer, subject));
       }
       return seen;
     },
 
     async protection(viewer, subject) {
+      const { offSince } = subject;
+      if (offSince) {
+        const state = (await ctx.phones.main([subject.userId])).get(subject.userId)?.state;
+        const upToThen = (at: Date | null | undefined) => (at ? earlier(at, offSince) : null);
+        return {
+          off: true,
+          reportedAt: upToThen(state?.protectionAt),
+          guards: {},
+          link: { connected: false, lastSeenAt: upToThen(state?.lastSeenAt) },
+        };
+      }
       const snapshot = (await ctx.emergencies.snapshots(viewer, [subject])).get(subject.id);
       if (snapshot) {
         const { reportedAt, guards, link } = snapshot.protection;
-        return { reportedAt, guards, link: { ...link, connected: false } };
+        return { off: false, reportedAt, guards, link: { ...link, connected: false } };
       }
       const state = (await ctx.phones.main([subject.userId])).get(subject.userId)?.state;
       const { now, lastSeenAt } = await ctx.link.reachable(subject.userId);
       return {
+        off: false,
         reportedAt: state?.protectionAt ?? null,
         guards: state?.protection ?? {},
         link: { connected: now, lastSeenAt },
@@ -166,12 +198,15 @@ export function createPresence(ctx: Ctx): PresenceService {
           ...others.map(({ viewer, sightAt }) => ({ viewer, sight: sightAt(now) })),
         ];
         for (const { viewer, sight } of viewers) {
+          // Whose own app is off hears of nobody, except in an emergency.
+          if (viewer.offSince && viewer.id !== subject.id && !hasSos) continue;
           if (only ? !only.has(viewer.id) : cutOff.has(viewer.id)) continue;
           const seen = cutOff.has(viewer.id)
             ? (await presence.of(viewer, [subject])).get(subject.id)
             : await withoutSecrets(
                 asSeen(
                   current,
+                  subject,
                   sight,
                   hasSos && (await ctx.emergencies.known(viewer, [subject])).has(subject.id),
                 ),

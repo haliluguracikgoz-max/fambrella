@@ -192,7 +192,7 @@ describe('signing in', () => {
 
     expect(result).toMatchObject({ isNewUser: false, user: { id: ayse.userId, lang: 'de' } });
     expect((await screens(result).get('/me')).memberships).toEqual([
-      { family: { id: ayse.familyId, name: 'Yılmaz', plan: 'free' }, memberId: ayse.id, role: 'owner' },
+      { family: { id: ayse.familyId, name: 'Yılmaz' }, memberId: ayse.id, role: 'owner' },
     ]);
   });
 

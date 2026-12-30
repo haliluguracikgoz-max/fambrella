@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNotNull, lt } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Ctx } from '../../core/ctx.ts';
 import type { DeviceOwner, Reminder } from '../../core/deviceConfig.ts';
@@ -29,6 +29,15 @@ export function register(ctx: Ctx): void {
       endsAt: new Date(payload.endsAt),
     });
     return { message: { key: 'timers.newEnd', params: { time: { time: endsAt } } } };
+  });
+
+  ctx.licence.whileRunning('timers', async (userId, endedAt) => {
+    const found = await ctx.db
+      .select({ id: timers.id })
+      .from(timers)
+      .innerJoin(members, eq(members.id, timers.memberId))
+      .where(and(eq(members.userId, userId), isNull(timers.finishedAt), lt(timers.startedAt, endedAt)));
+    return found.length > 0;
   });
 
   ctx.bus.on('person.reached', (event) => noteReached(ctx, event));

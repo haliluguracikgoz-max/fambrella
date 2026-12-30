@@ -277,6 +277,12 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     }
   };
 
+  /** Whom an SOS in this family can be for. Not for whoever has no licence, if we have closed alarms to them. */
+  const othersOf = async (familyId: string, memberId: string): Promise<Member[]> =>
+    (await ctx.access.family(familyId)).filter(
+      (member) => member.id !== memberId && ctx.licence.hearsAlarms(member),
+    );
+
   /** How the person looks at this moment, also where: not everybody may see that. */
   const snapshotOf = async (person: Member): Promise<Omit<Snapshot, 'since'>> => {
     const presence = (await ctx.presence.of(person, [person])).get(person.id);
@@ -301,7 +307,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     const rows: EmergencyRow[] = [];
     let snapshot: Omit<Snapshot, 'since'> | null = null;
     for (const person of await ctx.access.memberships(userId)) {
-      const others = (await ctx.access.family(person.familyId)).filter((other) => other.id !== person.id);
+      const others = await othersOf(person.familyId, person.id);
       const receivers = kind === 'silent' ? others.filter((other) => !isLeftOut(other)) : others;
       snapshot = kind === 'silent' ? await snapshotOf(person) : null;
       const [row] = await ctx.db
@@ -364,7 +370,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       .returning();
     if (loud) {
       for (const { familyId, memberId } of rows) {
-        const others = (await ctx.access.family(familyId)).filter((member) => member.id !== memberId);
+        const others = await othersOf(familyId, memberId);
         await letKnow(
           sosId,
           others.map((other) => ({ memberId: other.id, since: now })),
@@ -404,6 +410,22 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     const { for: soLong, intervalSec } = FIRST_WORD;
     await ctx.live.request(first.userId, { reason: 'again', until: plus(now, soLong), intervalSec });
   };
+
+  // Nobody loses the app in the middle of an SOS that they see. Their own silent one shows nowhere, so it does not
+  // change what they and the others were to see at this moment. With alarms open none of it is lost anyway.
+  ctx.licence.whileRunning('sos', async (userId) => {
+    const theirs = await ctx.db
+      .select({ kind: table.kind, isOwn: sql<boolean>`${table.userId} = ${userId}` })
+      .from(table)
+      .innerJoin(members, eq(members.userId, userId))
+      .leftJoin(
+        emergencyViewers,
+        and(eq(emergencyViewers.sosId, table.sosId), eq(emergencyViewers.memberId, members.id)),
+      )
+      .where(and(isRunning, or(eq(table.userId, userId), isNotNull(emergencyViewers.memberId))));
+    const isClosed = ctx.env.LICENCE_ALARMS === 'closed';
+    return theirs.some(({ kind, isOwn }) => kind !== 'silent' || (isClosed && !isOwn));
+  });
 
   const emergencies: Emergencies = {
     ...choices,

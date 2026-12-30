@@ -43,6 +43,9 @@ export async function startTrip(ctx: Ctx, me: Member, wanted: NewTrip): Promise<
   return ctx.db.transaction(async (tx) => {
     const same = await already(ctx, me, id);
     if (same) return same;
+    // They would not see them, and whoever is on the way would rely on it.
+    const off = chosen.find((member) => member.offSince);
+    if (off) throw isOff(off);
     if (dueAt && dueAt <= now) throw refused('trips.dueInPast');
     if (dueAt && dueAt > plus(now, LONGEST)) throw refused('trips.dueTooFar');
 
@@ -169,6 +172,8 @@ async function already(ctx: Ctx, me: Member, id: string | undefined): Promise<Tr
 
 const refused = (key: 'trips.nobodyChosen' | 'trips.dueInPast' | 'trips.dueTooFar') =>
   new AppError('invalid_request', { text: { key } });
+const isOff = ({ displayName: name }: Member) =>
+  new AppError('conflict', { text: { key: 'trips.followerOff', params: { name } } });
 
 /** A copy, so that the trip stays true when the place changes. */
 async function destination(ctx: Ctx, me: Member, dest: Dest) {

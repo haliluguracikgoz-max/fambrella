@@ -1,7 +1,7 @@
 {
   "invalid_request": "Falta algo o hay un dato incorrecto. Revísalo e inténtalo de nuevo.",
   "unauthorized": "Se ha cerrado tu sesión. Vuelve a entrar, por favor.",
-  "plan_required": "Para esto necesitas Fambrella Plus.",
+  "licence_required": "Para esto necesitas una suscripción.",
   "forbidden": "No tienes permiso para hacer esto. Pídeselo a un administrador de la familia.",
   "not_found": "No lo encontramos. Puede que se haya eliminado.",
   "conflict": "Algo acaba de cambiar aquí. Actualiza e inténtalo de nuevo.",

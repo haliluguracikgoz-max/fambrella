@@ -1,7 +1,7 @@
 {
   "invalid_request": "Falta algo ou há um dado incorreto. Confira e tente de novo.",
   "unauthorized": "Sua sessão foi encerrada. Entre novamente, por favor.",
-  "plan_required": "Para isso você precisa do Fambrella Plus.",
+  "licence_required": "Para isso você precisa de uma assinatura.",
   "forbidden": "Você não tem permissão para fazer isso. Peça a um administrador da família.",
   "not_found": "Não encontramos. Talvez tenha sido apagado.",
   "conflict": "Algo acabou de mudar aqui. Atualize e tente de novo.",

@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 import { localDay, plus } from '../../core/time.ts';
-import { purchases } from '../../db/schema/index.ts';
 import type { Json } from '../../testing/client.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 import { BEHIND_PROXY, createPhones } from '../auth/testing.ts';
@@ -69,6 +68,8 @@ async function oneOfEverything(who: TestMember, other: TestMember, third: TestMe
     conditions: [],
     notes: words(who, 'gözlük'),
     birthDate: '1980-05-05',
+    includeMeds: true,
+    showOnLockScreen: true,
   });
   const med = { name: words(who, 'Ventolin'), dose: '1 puf', times: ['12:30'], days: { kind: 'daily' } };
   await who.post('/meds', { id: randomUUID(), memberId: who.id, ...med, note: words(who, 'aç karnına') });
@@ -145,7 +146,7 @@ async function fullLives() {
   const people = await kit.family({
     members: { ayse: 'owner', mehmet: 'admin', zeynep: 'admin', nermin: 'elder' },
   });
-  const { ayse, mehmet, zeynep, nermin } = people;
+  const { mehmet, zeynep, nermin } = people;
   const { zeynep: alone } = await kit.family({
     name: 'Zeynep’in evi',
     members: { zeynep: { role: 'owner', user: zeynep.user } },
@@ -158,16 +159,8 @@ async function fullLives() {
     conditions: [],
     notes: 'Gözlüğü var',
     birthDate: null,
-  });
-  await ctx.db.insert(purchases).values({
-    familyId: ayse.familyId,
-    userId: zeynep.userId,
-    store: 'google',
-    productId: 'family_plus',
-    tokenHash: randomUUID(),
-    paidUntil: plus(clock.now(), '30d'),
-    createdAt: clock.now(),
-    checkedAt: clock.now(),
+    includeMeds: false,
+    showOnLockScreen: false,
   });
   return { ...people, alone };
 }

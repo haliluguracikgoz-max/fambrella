@@ -64,6 +64,8 @@ export interface PersonOptions {
   /** Of somebody who already exists: they sign in on one more device. */
   email?: string;
   kind?: Device['kind'];
+  /** Without it their licence has no end, so that nothing closes in the middle of a story about something else. */
+  licence?: 'trial';
 }
 type Seat = Role | (PersonOptions & { role: Role; user?: TestUser });
 
@@ -186,6 +188,8 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       lang,
       timezone,
     };
+    const isNew = !people.some((person) => person.email === email);
+    if (isNew && options.licence !== 'trial') await ctx.licence.grant(email);
     const { user: row } = await personBehind(ctx, email, info);
     const session = await openSession(ctx, row, info);
     // The app renews its access token when it runs out; here every request has a fresh one.
