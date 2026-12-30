@@ -326,6 +326,7 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
   Duration? _startedAt;
   bool _down = false;
   bool _held = false;
+  bool _isAsking = false;
   int _nextTick = 0;
 
   @override
@@ -337,6 +338,7 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     if (_down) FbUndisturbed.end();
+    if (_isAsking) FbUndisturbed.end();
     _progress.dispose();
     super.dispose();
   }
@@ -396,19 +398,23 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
   }
 
   Future<void> _ask() async {
-    final yes = await FbUndisturbed.during(
-      () => confirmFb(
-        context,
-        title:
-            widget.confirm?.call(context.l10n) ??
-            context.l10n.coreHoldConfirm(action: widget.label),
-        action:
-            widget.confirmAction?.call(context.l10n) ??
-            context.l10n.coreHoldConfirmYes,
-        emergency: widget.isEmergency,
-      ),
+    if (_isAsking) return;
+    _isAsking = true;
+    FbUndisturbed.begin();
+    final yes = await confirmFb(
+      context,
+      title:
+          widget.confirm?.call(context.l10n) ??
+          context.l10n.coreHoldConfirm(action: widget.label),
+      action:
+          widget.confirmAction?.call(context.l10n) ??
+          context.l10n.coreHoldConfirmYes,
+      emergency: widget.isEmergency,
     );
-    if (yes && mounted) widget.onHeld();
+    if (!mounted) return;
+    _isAsking = false;
+    FbUndisturbed.end();
+    if (yes) widget.onHeld();
   }
 
   @override

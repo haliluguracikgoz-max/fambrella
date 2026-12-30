@@ -2,23 +2,37 @@ import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
 /// Asks on a page of its own before help is called. Going back means no.
-Future<bool> askForHelp(BuildContext context) async {
-  final isMeant = await FbUndisturbed.during(
-    () => Navigator.of(context).push<bool>(
+Future<bool> askForHelp(BuildContext context) async =>
+    await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) => const _HelpQuestion(),
       ),
-    ),
-  );
-  return isMeant ?? false;
-}
+    ) ??
+    false;
 
-class _HelpQuestion extends ConsumerWidget {
+class _HelpQuestion extends ConsumerStatefulWidget {
   const _HelpQuestion();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_HelpQuestion> createState() => _HelpQuestionState();
+}
+
+class _HelpQuestionState extends ConsumerState<_HelpQuestion> {
+  @override
+  void initState() {
+    super.initState();
+    FbUndisturbed.begin();
+  }
+
+  @override
+  void dispose() {
+    FbUndisturbed.end();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final number = ref.watch(emergencyNumberProvider).valueOrNull ?? '112';
     return FbSteady(

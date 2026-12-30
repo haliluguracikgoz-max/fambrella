@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fambrella/core/native/native.dart';
-import 'package:fambrella/core/ui/ui.dart';
 import 'package:fambrella/domain/checkins/checkins.dart';
 import 'package:fambrella/domain/licence/licence.dart';
 import 'package:fambrella/modules/links.dart';
@@ -30,10 +29,7 @@ Future<void> startSos(
   final router = GoRouter.of(context);
   if (!ref.read(canCallForHelpProvider)) return router.go(Links.emergency);
   try {
-    final alert = ref.read(fbAlertProvider);
-    final id = await FbUndisturbed.during(
-      () => alert.startSos(kind: kind, note: note),
-    );
+    final id = await ref.read(fbAlertProvider).startSos(kind: kind, note: note);
     // The page with the button becomes the page of the SOS by itself.
     if (router.state.uri.path == Links.emergency) return;
     unawaited(router.push(Links.sos(id)));
