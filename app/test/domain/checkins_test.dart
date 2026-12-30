@@ -65,7 +65,7 @@ void main() {
       ..on(_answer, (_) => throw const FakeError(403, 'forbidden'));
     final mine = app.container.listen(questionToMeProvider, (_, _) {});
     time.elapse(const Duration(seconds: 1));
-    unawaited(actions(app).sayOk(question: mine.read()));
+    actions(app).sayOk(question: mine.read()).ignore();
     time.elapse(const Duration(seconds: 5));
     expect(mine.read(), isNotNull);
   });
@@ -144,9 +144,9 @@ void main() {
     time,
     app,
   ) {
-    app.server.answer(
+    app.server.on(
       _ok,
-      const FakeError(403, 'forbidden', message: 'Bu ailede değilsin.'),
+      (_) => throw const FakeError(403, 'forbidden', message: 'Aile yok.'),
     );
     app.container.listen(familyNowProvider, (_, _) {});
     time.elapse(const Duration(seconds: 1));

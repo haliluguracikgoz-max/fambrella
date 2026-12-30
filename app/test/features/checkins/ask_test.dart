@@ -1,7 +1,7 @@
 import 'package:fambrella/app/feature_modules.dart';
 import 'package:fambrella/features/checkins/checkins_module.dart';
 import 'package:fambrella/features/checkins/data/paths.dart';
-import 'package:flutter/material.dart' show SnackBar;
+import 'package:flutter/material.dart' show SnackBar, Text;
 
 import '../../support/app.dart';
 

@@ -135,10 +135,32 @@ class SafetySettings {
     required CrashSensitivity sensitivity,
   }) => _with('crash', {'enabled': asks, 'sensitivity': sensitivity.wire});
 
+  /// Who may sound a siren on this phone, by its name on the wire.
+  SafetySettings withSiren(String allowed) =>
+      _with('siren', {'allow': allowed});
+
   SafetySettings _with(String part, Json value) => SafetySettings({
     ...json,
     part: {...json.object(part, (before) => before), ...value},
   });
+}
+
+/// Who hears first when something is wrong with [member]. The server decides the same way
+/// when nobody was chosen: the owner, and for the owner the first adult.
+List<Member> firstToHear(FamilyState family, Member member) {
+  final others = [
+    for (final other in family.active)
+      if (other.id != member.id) other,
+  ];
+  final chosen = [
+    for (final id in member.closeContactIds)
+      ...others.where((other) => other.id == id),
+  ];
+  if (chosen.isNotEmpty) return chosen;
+  final first =
+      others.where((other) => other.role == Role.owner).firstOrNull ??
+      others.where((other) => other.role.isAdult).firstOrNull;
+  return [?first];
 }
 
 /// The settings of one member. Only the person and an admin may read them:
@@ -151,11 +173,7 @@ final safetyProvider = cachedReadBy<SafetySettings, String>(
 );
 
 /// Changes them now or not at all. Shown at once, and taken back when it does not arrive.
-Future<void> changeSafety(
-  WidgetRef ref,
-  String memberId,
-  SafetySettings next,
-) {
+Future<void> changeSafety(WidgetRef ref, String memberId, SafetySettings next) {
   final api = ref.read(apiProvider);
   final path = _path(ref.read(familyPathProvider), memberId);
   return ref

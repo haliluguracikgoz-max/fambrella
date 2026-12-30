@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
-import 'package:fambrella/features/checkins/data/paths.dart';
 import 'package:fambrella/features/checkins/data/question_words.dart';
 import 'package:fambrella/features/checkins/ui/parts.dart';
 import 'package:fambrella/modules/modules.dart';
