@@ -53,6 +53,16 @@ jobs:
         if: success() || failure()
         run: node store/tool/listing.mjs check && node store/tool/console.mjs check
 
+  # The image as Railway builds and runs it.
+  image:
+    if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/server') || endsWith(github.ref, '/all')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Migrates, starts, answers and stops
+        run: bash server/scripts/image.sh
+
   # The real server with its database, and virtual phones that know it only from docs/.
   family:
     if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/family')

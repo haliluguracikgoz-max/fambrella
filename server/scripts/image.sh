@@ -1,0 +1,45 @@
+#!/bin/bash
+# Builds the image and runs it as Railway does: migrate, start, answer, stop. Needs Docker, which GitHub has.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+clean() {
+  docker rm --force --volumes fb-server fb-db
+  docker network rm fb
+} >/dev/null 2>&1
+trap clean EXIT
+
+docker build --quiet --tag fambrella-server . >/dev/null
+docker network create fb >/dev/null
+docker run --detach --name fb-db --network fb --env POSTGRES_PASSWORD=image postgres:18 >/dev/null
+# Over the network, because the server that prepares the database answers only on its socket.
+until docker exec fb-db pg_isready --quiet --host localhost --username postgres; do sleep 1; done
+
+settings=(
+  --network fb
+  --env APP_ENV=production
+  --env HOST=::
+  --env DATABASE_URL=postgres://postgres:image@fb-db/postgres
+  --env SECRET=only-for-this-image-on-this-machine
+  --env API_URL=http://localhost:8787
+  --env RESEND_API_KEY=none
+  --env S3_ENDPOINT=http://localhost --env S3_BUCKET=none
+  --env S3_ACCESS_KEY_ID=none --env S3_SECRET_ACCESS_KEY=none
+)
+for run in first second; do
+  echo "migrate, $run time: $(docker run --rm "${settings[@]}" fambrella-server node scripts/migrate.ts)"
+done
+
+docker run --detach --name fb-server --publish 8787:8787 "${settings[@]}" fambrella-server >/dev/null
+health() { curl --silent --fail --max-time 5 http://localhost:8787/health; }
+for _ in $(seq 30); do health >/dev/null && break || sleep 1; done
+health && echo " after $(docker inspect --format '{{.State.StartedAt}}' fb-server)" || {
+  docker logs fb-server
+  exit 1
+}
+echo "user $(docker exec fb-server id --user --name), $(docker image inspect --format '{{.Size}}' fambrella-server | numfmt --to=iec) image, $(docker stats --no-stream --format '{{.MemUsage}}' fb-server) in use"
+
+docker stop --time 12 fb-server >/dev/null
+docker logs fb-server
+code=$(docker inspect --format '{{.State.ExitCode}}' fb-server)
+echo "stopped with exit code $code"
+[ "$code" = 0 ]

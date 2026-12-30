@@ -36,6 +36,9 @@ internal class Vitals(
         /** Sends a sign of life. It is worthless later, so nobody tries again. */
         suspend fun send(facts: JsonObject): HttpResult
 
+        /** The server has received one. */
+        fun onSent()
+
         /** Remembers when the person last did something. Returns false when something newer is known. */
         fun remember(at: Instant): Boolean
     }
@@ -54,6 +57,12 @@ internal class Vitals(
     /** Sends one when the last one is a quarter of an hour old. [toleranceMs] is for good moments that come early. */
     suspend fun ifDue(toleranceMs: Long = 0) {
         if (isDue(toleranceMs)) turn.withLock { if (isDue(toleranceMs)) send() }
+    }
+
+    /** How long until the next one is due; a whole period when it is due already, because then it is being sent. */
+    fun restMs(toleranceMs: Long = 0): Long {
+        val rest = (sentAt ?: return PERIOD_MS) + PERIOD_MS - elapsed()
+        return if (rest > toleranceMs) rest else PERIOD_MS
     }
 
     /** Sends one and waits for the answer. */
@@ -106,7 +115,9 @@ internal class Vitals(
 
     private suspend fun send() {
         val startedAt = elapsed()
-        if (host.send(host.facts()).ok) sentAt = startedAt
+        if (!host.send(host.facts()).ok) return
+        sentAt = startedAt
+        host.onSent()
     }
 
     companion object {
