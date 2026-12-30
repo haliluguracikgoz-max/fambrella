@@ -28,6 +28,8 @@ export interface Positions {
   ): Promise<{ items: Sighting[]; hidden: { memberId: string; reason: 'me' | 'them' | 'no_data' }[] }>;
   /** Exact points from `from` to before `to` that the viewer may see, in order of time. For the person: all. */
   trail(viewer: Member, subject: Member, from: Date, to: Date): Promise<LocPoint[]>;
+  /** When the first of these points was recorded, not earlier than `from`. */
+  earliest(viewer: Member, subject: Member, from: Date): Promise<Date | null>;
 }
 
 type Row = typeof table.$inferSelect;
@@ -214,6 +216,23 @@ export function createPositions(ctx: Ctx): Positions {
         )
         .orderBy(asc(table.at));
       return rows.map(toPoint);
+    },
+
+    async earliest(viewer, subject, from) {
+      const own = viewer.id === subject.id;
+      const [row] = await ctx.db
+        .select({ at: table.at })
+        .from(table)
+        .where(
+          and(
+            eq(table.userId, subject.userId),
+            gte(table.at, from),
+            own ? undefined : sql`${table.visibleTo} @> array[${viewer.id}]::uuid[]`,
+          ),
+        )
+        .orderBy(asc(table.at))
+        .limit(1);
+      return row?.at ?? null;
     },
   };
 }
