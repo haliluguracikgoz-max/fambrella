@@ -56,7 +56,7 @@ class JoinedPage extends ConsumerWidget {
               isLarge: true,
             ),
           ),
-          const SizedBox(height: FbSpace.x6),
+          const SizedBox(height: FbSpace.x6 + FbSpace.x2),
         ],
       ),
     );
