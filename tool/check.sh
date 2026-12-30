@@ -34,7 +34,7 @@ echo "$conclusion ${sha:0:7} https://github.com/$repo/actions/runs/$run"
 gh run view "$run" --repo "$repo" --json jobs --jq '.jobs[] | select(.conclusion != "skipped") | .name as $job | .steps[] | select(.conclusion != "success" and .conclusion != "skipped") | "\($job): \(.name) \(.conclusion)"'
 if [ "$conclusion" != success ]; then
   log=$(mktemp -d)/${what}.log
-  gh run view "$run" --repo "$repo" --log-failed 2>/dev/null | cut -f2- | sed -E 's/[0-9T:.-]{20,}Z //; s/\x1b\[[0-9;]*m//g' >"$log"
+  gh run view "$run" --repo "$repo" --log-failed 2>/dev/null | cut -f2- | sed -E 's/[0-9T:.-]{20,}Z //; s/(\x1b|\^\[)\[[0-9;]*m//g' >"$log"
   grep -E 'error TS|error -|error •|warning -|warning •| FAIL |AssertionError|Expected:|  Actual:|\[E\]|^[^ ]+\sChanged |not ok |✖|Tests  |Test Files|tests failed|##\[error\]' "$log" | cut -c1-300 | sort -u | head -n 80
   echo "everything: $log"
 fi
