@@ -84,8 +84,11 @@ export const Dose = z.object({
 });
 export type Dose = z.output<typeof Dose>;
 
-/** Both days included, on the clock of the person whose doses they are. */
-export const DoseQuery = MedQuery.extend({ from: Day, to: Day });
+/**
+ * Both days included, on the clock of the person whose doses they are. Without them the last seven days and the next
+ * seven, so that the answer a phone has kept still has the right day in it when there is no internet.
+ */
+export const DoseQuery = MedQuery.extend({ from: Day.optional(), to: Day.optional() });
 export type DoseQuery = z.output<typeof DoseQuery>;
 
 /** `due` takes an answer back. */

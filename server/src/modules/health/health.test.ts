@@ -173,7 +173,11 @@ describe('without a yes', () => {
       expect(await cardOf(other, nermin)).toEqual({ ...NOTHING, waiting: false });
     }
     expect(kit.pushes(nermin)).toMatchObject([
-      { type: 'health.ask', title: 'Ayşe senin için sağlık bilgisi girdi', notify: { link: '/consent/health' } },
+      {
+        type: 'health.ask',
+        title: 'Ayşe senin için sağlık bilgisi girdi',
+        notify: { link: '/consent/health' },
+      },
     ]);
     // Entering more on the same day does not ask again.
     await write(ayse, nermin, { ...FACTS, notes: null });

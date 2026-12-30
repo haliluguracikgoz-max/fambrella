@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, gte, inArray, lte } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, inArray, lte, or } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
@@ -36,15 +36,18 @@ const toDose = ({ dose, med }: MedDose, now: Date): Dose => ({
   by: dose.byId,
 });
 
-export async function dosesOf(ctx: Ctx, me: Member, { memberId, from, to }: DoseQuery): Promise<Dose[]> {
+export async function dosesOf(ctx: Ctx, me: Member, { memberId, ...days }: DoseQuery): Promise<Dose[]> {
   if (memberId !== undefined) await ctx.access.member(me, memberId);
-  if (daysBetween(from, to) >= MAX_DAYS) throw new AppError('invalid_request');
   const people = (await peopleFor(ctx, me)).filter(({ id }) => memberId === undefined || id === memberId);
   if (people.length === 0) return [];
   const now = ctx.clock.now();
-  const ids = people.map((person) => person.id);
-  const rows = await dosesWhere(ctx, inArray(doses.memberId, ids), gte(doses.day, from), lte(doses.day, to));
-  return rows.map((row) => toDose(row, now));
+  const wanted = people.map(({ id, timezone }) => {
+    const today = localDay(now, timezone);
+    const { from = addDays(today, -6), to = addDays(today, 7) } = days;
+    if (daysBetween(from, to) >= MAX_DAYS) throw new AppError('invalid_request');
+    return and(eq(doses.memberId, id), gte(doses.day, from), lte(doses.day, to));
+  });
+  return (await dosesWhere(ctx, or(...wanted))).map((row) => toDose(row, now));
 }
 
 /* Writing ahead */

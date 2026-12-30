@@ -224,10 +224,15 @@ function countedAgain(
 /** Null when only the count of the box is another one. */
 function kindOf(before: MedRow, after: MedRow): Edit | null {
   if (before.active !== after.active) return after.active ? 'resumed' : 'stopped';
-  const plan = ({ name, dose, times, days, startDate, endDate, note }: MedRow) => [
-    ...[name, dose, times, days],
-    ...[startDate, endDate, note],
-  ];
+  const plan = ({ name, dose, times, days, startDate, endDate, note }: MedRow) => ({
+    name,
+    dose,
+    times,
+    days,
+    startDate,
+    endDate,
+    note,
+  });
   return isDeepStrictEqual(plan(before), plan(after)) ? null : 'changed';
 }
 

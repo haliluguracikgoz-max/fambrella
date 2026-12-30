@@ -20,7 +20,13 @@ import { eachOnce, type HealthCard, type NewHealthCard } from './shapes.ts';
  * theirs alone. Without any health data the card on the lock screen still says who it is and whom to call.
  */
 
-export const NOTHING: HealthFacts = { bloodType: null, allergies: [], conditions: [], notes: null, birthDate: null };
+export const NOTHING: HealthFacts = {
+  bloodType: null,
+  allergies: [],
+  conditions: [],
+  notes: null,
+  birthDate: null,
+};
 const SWITCHES = { includeMeds: true, showOnLockScreen: false };
 
 const factsOf = ({ bloodType, allergies, conditions, notes, birthDate }: HealthFacts): HealthFacts => ({

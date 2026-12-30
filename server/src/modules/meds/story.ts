@@ -55,13 +55,13 @@ export async function createStories() {
     refuse,
     family,
     /** Nermin takes medicines and has agreed. Ayşe is the owner and her close contact. */
-    async home() {
+    home: async () => {
       const people = await family({ members: { ayse: 'owner', nermin: 'elder' } });
       await agree(people.nermin);
       return people;
     },
     /** The same with Elif, who cares for her, and with two who are neither close nor caring. */
-    async fullHouse() {
+    fullHouse: async () => {
       const people = await family({
         members: { ayse: 'owner', nermin: 'elder', elif: 'caregiver', mehmet: 'adult', can: 'child' },
       });
@@ -70,24 +70,23 @@ export async function createStories() {
     },
     add: (by: TestMember, person: TestMember, more: object = {}) =>
       by.post('/meds', { ...PILL, memberId: person.id, ...more }),
-    async doses(by: TestMember, person = by, from = day(), to = from): Promise<Json[]> {
-      return (await by.get('/doses', { memberId: person.id, from, to })).items;
-    },
+    doses: async (by: TestMember, person = by, from = day(), to = from): Promise<Json[]> =>
+      (await by.get('/doses', { memberId: person.id, from, to })).items,
     answer: (by: TestMember, dose: Json, state: 'taken' | 'skipped' | 'due', when = kit.clock.now()) =>
       by.post(`/doses/${dose.id}`, { state, at: when }),
     /** What rings on the phone of this person at that time, with its buttons. */
-    async ringing(
+    ringing: async (
       person: TestMember,
       time: string,
       days = 0,
-    ): Promise<{ reminder: Json; taken: string; skip: string }> {
+    ): Promise<{ reminder: Json; taken: string; skip: string }> => {
       const { reminders } = await person.phone.get('/config');
       const reminder = reminders.find((one: Json) => one.at === at(time, days).toISOString());
       if (!reminder) throw new Error(`Nothing rings at ${time}`);
       const token = (id: string) => reminder.actions.find((action: Json) => action.id === id).token;
       return { reminder, taken: token('taken'), skip: token('skip') };
     },
-    async leave(person: TestMember) {
+    leave: async (person: TestMember) => {
       const { id, familyId, userId } = person;
       await kit.ctx.db
         .update(members)
@@ -96,7 +95,7 @@ export async function createStories() {
       await kit.ctx.bus.emit('member.left', { familyId, memberId: id, userId });
       await kit.settle();
     },
-    async cleanUp() {
+    cleanUp: async () => {
       await kit.ctx.cleanup.start();
       await kit.settle();
     },

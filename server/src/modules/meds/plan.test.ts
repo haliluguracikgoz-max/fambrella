@@ -64,6 +64,19 @@ describe('another time zone', () => {
     expect(nermin.phone.received).toMatchObject([{ type: 'config.changed' }]);
     expect(kit.events(nermin, 'med.changed')).toHaveLength(1);
   });
+
+  test('without dates everybody reads the last week and the next, on the calendar of the person', async () => {
+    const { ayse, nermin } = await home();
+    await add(nermin, nermin);
+    await kit.clock.advance('8d');
+    const days = async () => (await ayse.get('/doses')).items.map((dose: Json) => dose.day);
+    const fortnight = (from: number) => Array.from({ length: 14 }, (_, i) => day(from + i));
+    expect(await days()).toEqual(fortnight(2));
+
+    // Noon in Istanbul is still the evening before in Honolulu.
+    await travel(nermin, 'Pacific/Honolulu');
+    expect(await days()).toEqual(fortnight(1));
+  });
 });
 
 describe('a changed plan', () => {
@@ -81,10 +94,8 @@ describe('a changed plan', () => {
     // The coming days are written once, not again with every round of the clock.
     await kit.clock.advance('1d');
     expect(states(await doses(nermin))).toEqual(['12:30 taken', '21:00 missed']);
-    expect(states(await doses(nermin, nermin, day(1), day(2)))).toEqual([
-      ...['14:00 upcoming', '21:00 upcoming'],
-      ...['14:00 upcoming', '21:00 upcoming'],
-    ]);
+    const nextDay = ['14:00 upcoming', '21:00 upcoming'];
+    expect(states(await doses(nermin, nermin, day(1), day(2)))).toEqual([...nextDay, ...nextDay]);
   });
 
   test('moves the reminder of today with it', async () => {
