@@ -55,7 +55,8 @@ class TestApp {
         'user': userJson(id: me),
         'memberships': [membershipJson(me: me)],
       })
-      ..answer('GET $familyPath', familyJson(me: me));
+      ..answer('GET $familyPath', familyJson(me: me))
+      ..answer('GET $familyPath/shares', sharesJson(me: me));
   }
 
   final Look look;

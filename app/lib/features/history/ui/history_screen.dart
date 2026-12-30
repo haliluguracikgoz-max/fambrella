@@ -150,15 +150,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        context.format.dayTitle(
-                          day,
-                          member!,
-                          isMe: family!.isMe(member),
-                        ),
-                        style: context.type.title,
+                    child: FbTitle(
+                      context.format.dayTitle(
+                        day,
+                        member!,
+                        isMe: family!.isMe(member),
                       ),
                     ),
                   ),

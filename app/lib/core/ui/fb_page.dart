@@ -20,6 +20,7 @@ class FbPage extends StatefulWidget {
   const FbPage({
     this.title,
     this.subtitle,
+    this.titleEnd,
     this.body,
     this.slivers,
     this.actions = const [],
@@ -47,6 +48,7 @@ class FbPage extends StatefulWidget {
     this.background,
     super.key,
   }) : root = true,
+       titleEnd = null,
        onBack = null,
        hasBack = false,
        onTitleHeld = null,
@@ -56,6 +58,10 @@ class FbPage extends StatefulWidget {
 
   /// One short line under the title.
   final String? subtitle;
+
+  /// At the end of the title, on its first line: the `FbSwitch.alone` for everything on
+  /// the page.
+  final Widget? titleEnd;
   final Widget? body;
   final List<Widget>? slivers;
 
@@ -120,8 +126,22 @@ class _FbPageState extends State<FbPage> {
           child: _held(
             Padding(
               key: _titleKey,
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-              child: _Title(title: widget.title!, subtitle: widget.subtitle),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                widget.titleEnd == null ? 4 : 0,
+                20,
+                20,
+              ),
+              child: switch (widget.titleEnd) {
+                null => _Title(title: widget.title!, subtitle: widget.subtitle),
+                final end => _TitleWithEnd(
+                  title: _Title(
+                    title: widget.title!,
+                    subtitle: widget.subtitle,
+                  ),
+                  end: end,
+                ),
+              },
             ),
             widget.onTitleHeld,
           ),
@@ -263,10 +283,12 @@ class _FbPageState extends State<FbPage> {
 
   Widget _bar(BuildContext context) {
     final t = context.type;
+    // What stands at the end of the title needs these 4 for the finger.
+    final below = widget.titleEnd == null ? _side : 0.0;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
+      constraints: BoxConstraints(minHeight: 52 + below),
       child: Padding(
-        padding: const EdgeInsets.all(_side),
+        padding: EdgeInsets.fromLTRB(_side, _side, _side, below),
         child: Row(
           children: [
             // The arrow itself stands on the margin, above the title.
@@ -333,6 +355,42 @@ class _Title extends StatelessWidget {
       ],
     ],
   );
+}
+
+/// The end is as high as a finger needs, which is more than the line of a title: its box
+/// begins above the words.
+class _TitleWithEnd extends StatelessWidget {
+  const _TitleWithEnd({required this.title, required this.end});
+
+  final Widget title;
+  final Widget end;
+
+  static const _above = 8.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.type.title;
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: _above),
+            child: title,
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(
+            top: math.max(0, _above + (line - FbSize.touch) / 2),
+          ),
+          child: end,
+        ),
+      ],
+    );
+  }
 }
 
 /// Back, or to the start page when this page was opened by a link.
