@@ -122,6 +122,16 @@ void main() {
   );
   shotScreen(
     'sos',
+    'running-first',
+    Links.emergency,
+    looks: const [Look.tr, Look.en, Look.trHuge],
+    prepare: (app) => app.runsSos(
+      since: const Duration(seconds: 2),
+      knows: {'nermin': 'reached'},
+    ),
+  );
+  shotScreen(
+    'sos',
     'running-sms',
     Links.emergency,
     looks: const [Look.tr, Look.deLarge],

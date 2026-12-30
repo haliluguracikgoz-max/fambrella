@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fambrella/features/sos/data/how_far.dart';
+import 'package:fambrella/features/sos/data/own_sos.dart';
 import 'package:fambrella/features/sos/data/received_words.dart';
 import 'package:fambrella/features/sos/data/sos.dart';
 import 'package:fambrella/features/sos/data/sos_providers.dart';
@@ -127,8 +128,10 @@ class ReceivedSheet extends ConsumerWidget {
                 row,
                 const FbHairline(indent: 76),
               ],
-            if (sos.isRunning)
+            if (sos.isRunning) ...[
               EmergencyCallRow(at: sos.at, time: sos.point?.at),
+              if (!_isMine) const OwnHelpRow(),
+            ],
             if (sos.track.isNotEmpty)
               _Way(sos: sos, places: places, onShow: onShow),
             if (_mayEnd) _End(sos),
@@ -274,7 +277,7 @@ class _Answers extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          if (isWaiting) const _NotThereYet(),
+          if (isWaiting) _NotThereYet(sos.name),
           if (context.textScale > 1.15)
             ...buttons
           else
@@ -290,7 +293,10 @@ class _Answers extends ConsumerWidget {
 
 /// We said that we are coming, and nobody has heard it.
 class _NotThereYet extends StatelessWidget {
-  const _NotThereYet();
+  const _NotThereYet(this.name);
+
+  /// Who is in danger.
+  final String name;
 
   @override
   Widget build(BuildContext context) {
@@ -310,7 +316,13 @@ class _NotThereYet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.l10n.sosComingNotThere, style: t.label),
+                    Text(
+                      context.l10n.checkinsHasNotHeard(
+                        n: 1,
+                        names: context.format.isolate(name),
+                      ),
+                      style: t.label,
+                    ),
                     Text(
                       context.l10n.sosComingWaits,
                       style: t.caption.tinted(c.inkSoft),
@@ -491,6 +503,29 @@ class EmergencyCallRow extends ConsumerWidget {
           : l10n.sosLocationToRead(at: point),
       trailing: Text(number, style: context.type.label.tabular),
       onTap: () => callEmergency(ref),
+    );
+  }
+}
+
+/// Two people may be in danger at the same moment. It opens the own page, where the
+/// button has to be held, so a wrong tap alarms nobody. While the own SOS runs, the strip
+/// under the clock leads there. A silent one changes nothing here: it would show.
+class OwnHelpRow extends ConsumerWidget {
+  const OwnHelpRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(ownLoudSosProvider) != null ||
+        !ref.watch(canCallForHelpProvider)) {
+      return const SizedBox.shrink();
+    }
+    return FbRow(
+      leading: SizedBox(
+        width: 44,
+        child: Icon(FbIcons.siren, color: context.colors.ink),
+      ),
+      title: context.l10n.sosMeToo,
+      onTap: () => context.go(Links.emergency),
     );
   }
 }
