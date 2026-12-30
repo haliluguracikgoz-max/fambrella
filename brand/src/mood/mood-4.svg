@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Good: a smile. -->
+  <circle cx="24" cy="24" r="22" fill="var(--disc,#E3E7EF)"/>
+  <circle cx="16.6" cy="20" r="2.7" fill="var(--ink,#141E33)"/>
+  <circle cx="31.4" cy="20" r="2.7" fill="var(--ink,#141E33)"/>
+  <path fill="none" stroke="var(--ink,#141E33)" stroke-width="3.2" stroke-linecap="round" d="M15 28.8A10.6 10.6 0 0 0 33 28.8"/>
+</svg>

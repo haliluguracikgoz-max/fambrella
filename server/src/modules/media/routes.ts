@@ -4,6 +4,7 @@ import { AppError } from '../../core/errors.ts';
 import { familyRoutes, IdParam, publicRoutes, type App } from '../../core/http.ts';
 import { identifyUser } from '../../core/identity.ts';
 import { recognize } from '../../core/media/types.ts';
+import { uploadedFile } from '../../core/media/upload.ts';
 import { Id } from '../../core/shapes.ts';
 import type { Duration } from '../../core/time.ts';
 
@@ -21,12 +22,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     routes.post('/media', { schema: { response: { 200: Uploaded } } }, async (req) => {
       const { userId, familyId, id } = req.me;
       ctx.limits.take('media.upload', id, { max: 60, per: '10m' });
-      const file = await req.file();
-      const bytes = await file?.toBuffer().catch((error: { code?: string }) => {
-        if (error.code !== 'FST_REQ_FILE_TOO_LARGE') throw error;
-        throw new AppError('invalid_request', { text: { key: 'common.fileTooLarge' } });
-      });
-      if (!bytes) throw new AppError('invalid_request');
+      const bytes = await uploadedFile(req);
       const type = recognize(bytes);
       const found = [...ctx.media.kinds()].find(
         ([, kind]) => kind.upload && type !== null && kind.types.includes(type),

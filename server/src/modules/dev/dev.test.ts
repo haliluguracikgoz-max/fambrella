@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { beforeEach, expect, test } from 'vitest';
 import { createKit } from '../../testing/kit.ts';
 
 declare module '../../core/jobs.ts' {
@@ -51,34 +51,49 @@ test('the newest mail comes first, with the code it shows', async () => {
   expect((await call('GET', 'mail')).json().items).toHaveLength(3);
 });
 
-test('the clock moves, and what is due on the way happens at its own time', async () => {
-  const start = kit.clock.now();
-  const at = (minutes: number) => new Date(start.getTime() + minutes * 60_000);
-  const ran: string[] = [];
-  kit.ctx.jobs.handle('dev.test', async ({ name }) => {
-    ran.push(`${name} ${(kit.clock.now().getTime() - start.getTime()) / 60_000}`);
-    if (name === 'first') await plan('follows', 20);
+/** What ran, and how many minutes after the start of the test. */
+let ran: string[];
+let start: number;
+const plan = (name: string, minute: number) =>
+  kit.ctx.jobs.schedule({
+    key: `dev.test:${name}`,
+    kind: 'dev.test',
+    runAt: new Date(start + minute * 60_000),
+    payload: { name },
   });
-  const plan = (name: string, minutes: number) =>
-    kit.ctx.jobs.schedule({
-      key: `dev.test:${name}`,
-      kind: 'dev.test',
-      runAt: at(minutes),
-      payload: { name },
-    });
+kit.ctx.jobs.handle('dev.test', async ({ name }) => {
+  ran.push(`${name} ${(kit.clock.now().getTime() - start) / 60_000}`);
+  if (name === 'first') await plan('follows', 20);
+});
+beforeEach(() => {
+  ran = [];
+  start = kit.clock.now().getTime();
+});
+
+test('the clock moves, and what is due on the way happens at its own time', async () => {
   await plan('late', 90);
   await plan('second', 30);
   await plan('first', 10);
 
   const answer = await call('POST', 'clock', { advanceSec: 3600 });
 
+  const end = { now: new Date(start + 3_600_000).toISOString() };
   expect(ran).toEqual(['first 10', 'follows 20', 'second 30']);
-  expect(answer.json()).toEqual({ now: at(60).toISOString() });
-  expect((await call('GET', 'clock')).json()).toEqual({ now: at(60).toISOString() });
+  expect(answer.json()).toEqual(end);
+  expect((await call('GET', 'clock')).json()).toEqual(end);
+});
+
+test('a server that was away does at the end what became due meanwhile', async () => {
+  await plan('late', 90);
+  await plan('second', 30);
+  await plan('early', 10);
+
+  await call('POST', 'clock', { advanceSec: 3600, away: true });
+
+  expect(ran.toSorted()).toEqual(['early 60', 'second 60']);
 });
 
 test('two moves at once come one after the other', async () => {
-  const start = kit.clock.now().getTime();
   await Promise.all([call('POST', 'clock', { advanceSec: 60 }), call('POST', 'clock', { advanceSec: 60 })]);
   expect(kit.clock.now().getTime()).toBe(start + 120_000);
 });

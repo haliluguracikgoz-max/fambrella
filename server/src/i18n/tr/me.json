@@ -1,1 +1,6 @@
-{}
+{
+  "@mainTitle": "On the other devices of a person, when somebody has chosen which one is the main device now.",
+  "mainTitle": "Ana cihazın değişti",
+  "@main": "{model} is the name of the device, for example Pixel 9.",
+  "main": "Konumun artık {model} {kind, select, tablet {tabletinden} other {telefonundan}} paylaşılıyor. Bunu sen yapmadıysan cihazlarına bak."
+}
