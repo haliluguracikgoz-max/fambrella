@@ -517,7 +517,34 @@ void main() {
         path,
         (_) => throw const FakeError(
           409,
-          'CONFLICT',
+          'conflict',
+          message: 'Bu mesaj alınamadı.',
+        ),
+      );
+      await _open(tester, app, bigChat(_ayse));
+      await _tap(tester, 'Yanıt seç');
+      await _tap(tester, 'Yoldayım');
+      expect(find.text(app.l10n.chatFailed), findsOne);
+      expect(find.text('Bu mesaj alınamadı.'), findsOne);
+      expect(find.widgetWithIcon(BigNoted, FbIcons.x), findsOne);
+      expect(chat.phone.sounds, isEmpty);
+      await _tap(tester, 'Tekrar dene');
+      expect(app.server.called(path), hasLength(2));
+      await _tap(tester, 'Sil');
+      expect(find.text('Yoldayım'), findsNothing);
+    });
+
+    testApp('where nobody can write any more there is one way out', (
+      tester,
+      app,
+    ) async {
+      NerminsChat(app, ayse: _yesterday(3));
+      final path = 'POST ${conversation(_ayse)}/messages';
+      app.server.on(
+        path,
+        (_) => throw const FakeError(
+          403,
+          'forbidden',
           message: 'Bu konuşmaya artık yazılamıyor.',
         ),
       );
@@ -526,13 +553,12 @@ void main() {
       await _tap(tester, 'Yoldayım');
       expect(find.text(app.l10n.chatFailed), findsOne);
       expect(find.text('Bu konuşmaya artık yazılamıyor.'), findsOne);
-      expect(find.widgetWithIcon(BigNoted, FbIcons.x), findsOne);
-      expect(chat.phone.sounds, isEmpty);
-      await _tap(tester, 'Tekrar dene');
-      expect(app.server.called(path), hasLength(2));
-      await _tap(tester, 'Sil');
+      expect(find.byType(FbButton), findsOne, reason: 'no way in a circle');
+      await _tap(tester, 'Tamam');
+      expect(app.server.called(path), hasLength(1));
+      expect(find.text(app.l10n.chatFailed), findsNothing);
       expect(find.text('Yoldayım'), findsNothing);
-    });
+    }, me: 'nermin');
 
     testApp('a trembling second tap sends nothing twice', me: 'nermin', (
       tester,

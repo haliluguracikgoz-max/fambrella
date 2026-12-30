@@ -58,6 +58,16 @@ bool isWaitedFor(Talk talk) => talk.partner?.hearsNothing ?? false;
 bool nobodySees(Talk talk) =>
     talk.others.isNotEmpty && talk.others.every((one) => one.hearsNothing);
 
+/// The id of a message that came back because nobody can write there any more. It says so
+/// only once, so whoever sends has to listen before.
+final refusedForGoodProvider = StreamProvider.autoDispose<String>(
+  (ref) => ref
+      .watch(outboxProvider.notifier)
+      .results
+      .where((result) => result.error?.code == ApiErrorCode.forbidden)
+      .map((result) => result.item.id),
+);
+
 /// The one voice of a page that is lit, or none. First what [isNew] here, then what
 /// waits elsewhere, then the last one that nobody has listened to on this phone.
 ({String? id, bool isNew}) voiceToHear(

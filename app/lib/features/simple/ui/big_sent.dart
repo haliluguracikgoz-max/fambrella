@@ -26,6 +26,7 @@ class BigSent extends ConsumerStatefulWidget {
     this.talkId, {
     required this.messageId,
     required this.onDone,
+    this.isClosed = false,
     super.key,
   });
 
@@ -34,6 +35,10 @@ class BigSent extends ConsumerStatefulWidget {
   /// Null until the phone has kept it.
   final String? messageId;
   final VoidCallback onDone;
+
+  /// It came back because nobody can write there any more. Trying again would end the same
+  /// way.
+  final bool isClosed;
 
   @override
   ConsumerState<BigSent> createState() => _BigSentState();
@@ -102,6 +107,7 @@ class _BigSentState extends ConsumerState<BigSent> {
         ? _Fate.waiting
         : _Fate.sending;
     _tell(fate);
+    final isClosed = fate == _Fate.refused && widget.isClosed;
 
     final voice = unsent == null ? sent?.voice : unsent.voice;
     final body = unsent == null ? sent?.body : unsent.body;
@@ -133,7 +139,13 @@ class _BigSentState extends ConsumerState<BigSent> {
           ? null
           : context.format.isolate(body),
       actions: [
-        if (fate == _Fate.refused && unsent != null)
+        if (isClosed)
+          FbButton(
+            l10n.simpleFine,
+            tall: true,
+            onPressed: () => _takeBack(unsent, sent),
+          )
+        else if (fate == _Fate.refused && unsent != null)
           FbButton(
             l10n.coreRetry,
             tall: true,
@@ -142,14 +154,15 @@ class _BigSentState extends ConsumerState<BigSent> {
           )
         else
           FbButton(l10n.simpleFine, tall: true, onPressed: widget.onDone),
-        FbButton.outline(
-          fate == _Fate.refused ? l10n.coreDelete : l10n.simpleMistake,
-          tall: true,
-          // What is on its way can neither be stopped nor deleted yet.
-          onPressed: fate == _Fate.sending || (unsent ?? sent) == null
-              ? null
-              : () => _takeBack(unsent, sent),
-        ),
+        if (!isClosed)
+          FbButton.outline(
+            fate == _Fate.refused ? l10n.coreDelete : l10n.simpleMistake,
+            tall: true,
+            // What is on its way can neither be stopped nor deleted yet.
+            onPressed: fate == _Fate.sending || (unsent ?? sent) == null
+                ? null
+                : () => _takeBack(unsent, sent),
+          ),
       ],
     );
   }

@@ -599,26 +599,36 @@ void main() {
       await tester.settle();
     },
   );
+  void refuse(TestApp app, FakeError error) {
+    NerminsChat(app, ayse: morning(app));
+    app.server.on('POST ${conversation(ayse)}/messages', (_) => throw error);
+  }
+
+  Future<void> sendFirst(WidgetTester tester, TestApp app) async {
+    await tap(tester, app.l10n.simpleChatReply);
+    await tester.tap(find.byType(BigTile).first);
+    await tester.settle();
+  }
+
   shot(
     'messages refused',
     path: bigChat(ayse),
     looks: const [Look.tr, Look.trDark, Look.ar],
-    prepare: (app) {
-      NerminsChat(app, ayse: morning(app));
-      app.server.on(
-        'POST ${conversation(ayse)}/messages',
-        (_) => throw FakeError(
-          409,
-          'conflict',
-          message: ChatSamples(app.look.language).closed,
-        ),
-      );
-    },
-    act: (tester, app) async {
-      await tap(tester, app.l10n.simpleChatReply);
-      await tester.tap(find.byType(BigTile).first);
-      await tester.settle();
-    },
+    prepare: (app) => refuse(
+      app,
+      FakeError(
+        403,
+        'forbidden',
+        message: ChatSamples(app.look.language).closed,
+      ),
+    ),
+    act: sendFirst,
+  );
+  shot(
+    'messages refused for now',
+    path: bigChat(ayse),
+    prepare: (app) => refuse(app, const FakeError(409, 'conflict')),
+    act: sendFirst,
   );
   shot(
     'messages listening',
