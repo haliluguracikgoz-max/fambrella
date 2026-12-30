@@ -73,8 +73,8 @@ internal class FakeCore(
     val done = mutableListOf<String>()
     private val clearing = mutableListOf<suspend () -> Unit>()
 
-    /** When somebody was last active, as far as we said so. */
-    var activeAt: Instant? = null
+    /** What we have reported as a sign of life. */
+    val used = mutableListOf<String>()
 
     /** What the server says. It says nothing while this is [Delivery.Waiting]. */
     var server: Delivery = Delivery.Delivered(null)
@@ -99,16 +99,10 @@ internal class FakeCore(
         return answer(wait)
     }
 
-    override suspend fun sendOk(wait: Duration): Delivery {
-        done += "ok"
-        return answer(wait)
-    }
-
     private suspend fun answer(wait: Duration): Delivery = server.also { if (it == Delivery.Waiting) delay(wait.toMillis()) }
 
     override fun reportActivity(kind: ActivityKind, at: Instant) {
-        done += "activity ${kind.id}"
-        activeAt = at
+        used += "${kind.id} $at"
     }
 
     override fun openIntent(link: String): PendingIntent =
@@ -146,7 +140,7 @@ internal class FakeCore(
 
     override val queue = object : OutboundQueue by nothing() {
         override fun enqueue(path: String, body: JsonObject, key: String, expiresAt: Instant?, urgent: Boolean, replace: Boolean): OutboundQueue.Ticket {
-            done += "send $path $body${if (urgent) " urgent" else ""} until $expiresAt"
+            done += "send $path $body${if (urgent) " urgent" else ""}${if (replace) " in place of others" else ""} until $expiresAt"
             return object : OutboundQueue.Ticket {
                 override suspend fun stored() = Unit
 
