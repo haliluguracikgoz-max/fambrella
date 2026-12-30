@@ -100,7 +100,10 @@ MergeResult mergeArbs(List<ArbFile> files, List<String> languages) {
     };
     for (final key in own.keys) {
       if (!english.containsKey(key)) {
-        result.problems.add('$language: $key does not exist in English');
+        // Left over from a text that is gone. It is left out, nobody has to wait.
+        result.warnings.add(
+          '$language: $key does not exist in English, remove it',
+        );
       }
     }
     for (final key in english.keys.toList()..sort()) {

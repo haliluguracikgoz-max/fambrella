@@ -13,12 +13,18 @@ export function umbrella(k, { count = 3, lit, edge = 380, lean = 0.55, faces = [
   };
   const all = Array.from({ length: count + 6 }, (_, i) => i - 3);
   const drop = 8, h = edge + drop + 4;
-  const face = (who) => who.place ? `<span style="width:${size}px;height:${size}px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--on-canopy) 56%, transparent);display:block"></span>` : k.avatar(who, { size });
+  const face = (who) => who.place ? `<span style="width:${size}px;height:${size}px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--on-canopy) 56%, transparent);display:block"></span>` : k.avatar(who.who ?? who, { size });
   const people = faces.map((who, i) => who ? `<div style="position:absolute;top:${edge - depth - size - 44 + (i === lit ? drop : 0)}px;left:${n((seam(i) + seam(i + 1)) / 2 - 80)}px;width:160px;display:grid;justify-items:center;color:${i === lit ? 'var(--on-sun)' : 'var(--on-canopy)'}">${face(who)}${who.bare ? '' : `<span class="label" style="margin-top:8px">${k.name(who.who ?? who)}</span>`}</div>` : '').join('');
   return `<div style="position:absolute;z-index:5;inset:0 0 auto;height:${h}px"><svg width="360" height="${h}" viewBox="0 0 360 ${h}" style="position:absolute" stroke-width="2.5" stroke-linejoin="round">
     <path d="${all.map((i) => shape(i, 0)).join('')}" fill="var(--canopy)" stroke="var(--canopy)"/>
     <g fill="none" stroke="var(--on-canopy)" stroke-opacity=".16" stroke-width="1">${all.map((i) => `<path d="M${n(at(seam(i), 0))} 0${side(i, true)}"/>`).join('')}</g>
     ${lit === undefined ? '' : `<path d="${shape(lit, drop)}" fill="var(--sun)" stroke="var(--sun)"/>`}</svg>${people}</div>`;
+}
+
+/** The umbrella rolled up: only its edge is left below the clock. */
+export function rolledUp() {
+  const edge = 40, depth = 12, w = 72, count = 5, r = ((w / 2) ** 2 + depth ** 2) / (2 * depth);
+  return `<svg width="360" height="${edge + depth}" style="position:absolute;z-index:30;inset:0 0 auto;overflow:visible;filter:drop-shadow(0 6px 12px var(--shadow))" stroke-width="2.5" stroke-linejoin="round"><path d="M0 -4V${edge + depth}${Array.from({ length: count }, (_, i) => `A${r} ${r} 0 0 1 ${(i + 1) * w} ${edge + depth}`).join('')}V-4Z" fill="var(--canopy)" stroke="var(--canopy)"/></svg>`;
 }
 
 /** A plain keyboard, so that one can see what stays visible above it. */

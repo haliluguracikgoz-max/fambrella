@@ -499,6 +499,25 @@ describe('where she is', () => {
   });
 });
 
+describe('somebody else holds her phone', () => {
+  test('"İyiyim" is no all-clear: nobody hears it, and the SOS goes on', async () => {
+    const { ayse, mehmet, zeynep, nermin } = await kit.family({ members: FAMILY });
+    const { id } = await help(zeynep);
+    await kit.clock.advance('10s');
+    const before = (await ayse.get('/feed')).items;
+    kit.clear();
+
+    await zeynep.post('/ok', { note: 'Yanlış alarm, gelmeyin' });
+    await zeynep.phone.post('/ok', { at: new Date(kit.clock.now()).toISOString() });
+
+    for (const one of [ayse, mehmet, nermin]) expect(received(one)).toEqual([]);
+    expect((await ayse.get('/feed')).items).toEqual(before);
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null });
+    await kit.clock.advance('1m');
+    expect(alarms(ayse)).toHaveLength(1);
+  });
+});
+
 describe('it is over', () => {
   test('she says so herself, on her phone', async () => {
     const { ayse, mehmet, zeynep } = await kit.family({ members: FAMILY });
@@ -542,7 +561,7 @@ describe('it is over', () => {
     kit.clear();
     await zeynep.post(`/sos/${id}/end`, { reason: 'mistake' });
     expect(kit.pushes(ayse)).toMatchObject([
-      { title: 'Yanlış alarm', body: 'Zeynep SOS düğmesine yanlışlıkla bastığını bildirdi.' },
+      { title: 'Yanlış alarm', body: 'Zeynep SOS butonuna yanlışlıkla bastığını bildirdi.' },
     ]);
   });
 

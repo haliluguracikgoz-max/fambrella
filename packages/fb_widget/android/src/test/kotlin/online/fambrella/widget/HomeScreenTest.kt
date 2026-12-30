@@ -1,0 +1,360 @@
+package online.fambrella.widget
+
+import android.app.Application
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
+import android.os.Bundle
+import android.os.Looper
+import android.os.PowerManager
+import android.os.UserManager
+import android.util.SizeF
+import android.view.View
+import android.view.ViewGroup
+import android.widget.RemoteViews
+import java.time.Duration
+import kotlin.test.assertContains
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import online.fambrella.core.Delivery
+import online.fambrella.core.DeviceSession
+import online.fambrella.core.LinkState
+import online.fambrella.core.QueueResult
+import online.fambrella.core.SosKind
+import online.fambrella.core.SosStage
+import online.fambrella.widget.Samples.question
+import online.fambrella.widget.Samples.sos
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadow.api.Shadow
+
+/** The three widgets on a home screen, and when they are drawn. */
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [37], shadows = [Launcher::class])
+internal class HomeScreenTest {
+    private val context: Application = RuntimeEnvironment.getApplication()
+    private val manager = context.getSystemService(AppWidgetManager::class.java)
+    private val launcher: Launcher = Shadow.extract(manager)
+    private val alert = FakeAlert()
+    private lateinit var core: FakeCore
+
+    @After
+    fun after() = Dispatchers.resetMain()
+
+    private fun test(block: suspend TestScope.() -> Unit) = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        core = FakeCore(context, backgroundScope) { Samples.now.plusMillis(currentTime) }.also { it.ports.alert = alert }
+        launcher.setAllowedToBindAppWidgets(true)
+        place(FAMILY, FbFamilyWidget::class.java, SizeF(336f, 212f))
+        place(OK, FbOkWidget::class.java, SizeF(152f, 152f))
+        place(SOS, FbSosWidget::class.java, SizeF(152f, 152f))
+        block()
+    }
+
+    private fun place(id: Int, provider: Class<*>, vararg sizes: SizeF) {
+        val options = Bundle().apply { putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(*sizes)) }
+        check(manager.bindAppWidgetIdIfAllowed(id, ComponentName(context, provider), options))
+    }
+
+    private fun TestScope.home() = HomeScreen(context, core).also {
+        it.start()
+        settle()
+    }
+
+    private fun TestScope.settle(ms: Long = 500) {
+        advanceTimeBy(ms)
+        runCurrent()
+    }
+
+    private fun screen(on: Boolean) {
+        shadowOf(context.getSystemService(PowerManager::class.java)).turnScreenOn(on)
+        if (on) context.sendBroadcast(Intent(Intent.ACTION_SCREEN_ON))
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** What was drawn since the last time. */
+    private fun drawn(): List<Int> = launcher.drawn.toList().also { launcher.drawn.clear() }
+
+    /** What opens when everything is tapped that opens something. */
+    private fun opens(id: Int): List<String> {
+        fun View.all(): List<View> = listOf(this) + ((this as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { g.getChildAt(it).all() } }.orEmpty())
+        return launcher.getViewFor(id).all().filter { it.hasOnClickListeners() }.mapNotNull {
+            it.performClick()
+            shadowOf(context).nextStartedActivity?.run { dataString ?: action }
+        }
+    }
+
+    /** What somebody hears who cannot see it. */
+    private fun said(id: Int): List<String> {
+        fun View.all(): List<String> = when {
+            visibility != View.VISIBLE -> emptyList()
+            else -> listOfNotNull(contentDescription?.toString()?.replace('\u00A0', ' ')) + ((this as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { g.getChildAt(it).all() } }.orEmpty())
+        }
+        return launcher.getViewFor(id).all()
+    }
+
+    @Test
+    fun `everything stands there as soon as the phone runs, and is drawn once`() = test {
+        home()
+        assertEquals(listOf(FAMILY, OK, SOS), drawn())
+        assertEquals(listOf("Aile", "Mehmet: İş, 4 saattir", "Zeynep: Okul, 45 dakikadır", "İyiyim", "SOS, acil durum düğmesi"), said(FAMILY))
+        assertEquals(listOf("İyiyim"), said(OK))
+        assertEquals(listOf("SOS, acil durum düğmesi"), said(SOS))
+    }
+
+    @Test
+    fun `only what has changed is drawn again`() = test {
+        home()
+        drawn()
+        core.link.value = LinkState(connected = true, since = Samples.now, heardAt = core.now())
+        settle()
+        assertEquals(emptyList(), drawn())
+        core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(place = "Ev", since = 0))
+        settle()
+        assertEquals(listOf(FAMILY), drawn())
+        assertContains(said(FAMILY), "Zeynep: Ev, az önce")
+    }
+
+    @Test
+    fun `the times go on while the screen is on, and rest while it is off`() = test {
+        home()
+        drawn()
+        settle(Duration.ofMinutes(12).toMillis())
+        // Every five minutes are enough for a glance.
+        assertEquals(listOf(FAMILY, FAMILY), drawn())
+        assertContains(said(FAMILY), "Zeynep: Okul, 55 dakikadır")
+        screen(on = false)
+        // The one that was being waited for.
+        settle(Duration.ofMinutes(4).toMillis())
+        drawn()
+        settle(Duration.ofHours(2).toMillis())
+        assertEquals(emptyList(), drawn())
+        screen(on = true)
+        settle()
+        assertEquals(listOf(FAMILY), drawn())
+    }
+
+    @Test
+    fun `a press says that it is being sent, then that it has arrived, and goes back`() = test {
+        val home = home()
+        val press = launch { home.press(null) }
+        settle()
+        assertEquals("Gönderiliyor", said(OK).single())
+        assertContains(said(FAMILY), "Gönderiliyor")
+        core.answer.complete(Delivery.Delivered(null))
+        settle()
+        assertEquals("Gönderildi", said(OK).single())
+        settle(5_000)
+        assertEquals("İyiyim", said(OK).single())
+        assertTrue(press.isCompleted)
+        assertEquals(listOf("ok"), core.sent)
+    }
+
+    @Test
+    fun `an answer takes the question away`() = test {
+        core.config.value = Samples.config(Samples.mehmet) { question(Samples.mehmet) }
+        val home = home()
+        assertEquals(listOf("Mehmet: Nasılsın?, İyiyim"), said(OK))
+        assertContains(said(FAMILY), "Yardım lazım")
+        core.answer.complete(Delivery.Delivered(null))
+        launch { home.press(Answer("c-1", "help-1", help = true)) }
+        settle(6_000)
+        assertEquals(listOf("help-1 as help"), core.sent)
+        assertContains(said(FAMILY), "SOS, acil durum düğmesi")
+        assertEquals(listOf("İyiyim"), said(OK))
+    }
+
+    @Test
+    fun `an I am OK from before a restart still waits, and arrives`() = test {
+        core.pending = true
+        home()
+        val waiting = said(OK).single()
+        assertTrue(waiting != "İyiyim" && waiting != "Gönderildi", waiting)
+        core.results.emit(QueueResult("/device/ok", "ok", Delivery.Delivered(null)))
+        settle()
+        assertEquals("Gönderildi", said(OK).single())
+    }
+
+    @Test
+    fun `nothing is drawn because of a silent SOS, not when it begins and not when it ends`() = test {
+        home()
+        drawn()
+        alert.runs(SosKind.Silent, SosStage.Sending)
+        settle()
+        alert.runs(SosKind.Silent)
+        settle()
+        alert.isOver()
+        settle()
+        assertEquals(emptyList(), drawn())
+    }
+
+    @Test
+    fun `the own SOS stands on all of them that can call for help`() = test {
+        home()
+        drawn()
+        alert.runs(SosKind.Sos, SosStage.Sending)
+        settle()
+        assertEquals(setOf(FAMILY, SOS), drawn().toSet())
+        assertEquals("SOS gönderiliyor", said(SOS).single())
+        alert.isOver()
+        settle()
+        assertEquals("SOS, acil durum düğmesi", said(SOS).single())
+    }
+
+    @Test
+    fun `a running SOS leads to the page above the lock screen, and one from another device into the app`() = test {
+        home()
+        assertEquals(listOf(HOLD), opens(SOS))
+        alert.runs(SosKind.Sos)
+        settle()
+        assertEquals(listOf(HOLD), opens(SOS))
+        assertEquals(HOLD, opens(FAMILY).last())
+        alert.isOver()
+        core.config.value = Samples.config(Samples.mehmet) { sos(Samples.ayse, 2) }
+        settle()
+        assertEquals(listOf("fambrella://sos/s-m-ayse?family=f-1"), opens(SOS))
+        assertEquals("fambrella://sos/s-m-ayse?family=f-1", opens(FAMILY).last())
+    }
+
+    @Test
+    fun `whoever is in two families lands in the one that the widget shows`() = test {
+        home()
+        assertEquals(
+            listOf("fambrella://home?family=f-1", "fambrella://member/m-mehmet?family=f-1", "fambrella://member/m-zeynep?family=f-1", HOLD),
+            opens(FAMILY),
+        )
+        core.signOut()
+        settle()
+        assertEquals("fambrella://home", opens(FAMILY).first())
+        assertEquals(listOf("fambrella://home"), opens(OK))
+    }
+
+    @Test
+    fun `with nobody signed in there is the emergency number, and nothing is left of the family`() = test {
+        val home = home()
+        core.signOut()
+        settle()
+        assertEquals(listOf("110 aranır. Ailene haber gitmez."), said(SOS))
+        assertEquals(listOf("Giriş yap"), said(OK))
+        assertTrue(said(FAMILY).none { "Mehmet" in it || "Zeynep" in it })
+        home.press(null)
+        assertEquals(emptyList(), core.sent)
+    }
+
+    @Test
+    fun `a language that is chosen while nobody is signed in stands there when the app is closed`() = test {
+        core.session.value = null
+        core.config.value = null
+        core.lang = "en"
+        home()
+        core.appVisible.value = true
+        settle()
+        assertEquals(listOf("Sign in"), said(OK))
+        core.lang = "tr"
+        core.appVisible.value = false
+        settle()
+        assertEquals(listOf("Giriş yap"), said(OK))
+    }
+
+    @Test
+    fun `a photo takes the place of the letter, and is asked for once for each connection`() = test {
+        core.config.value = Samples.config(Samples.mehmet.with(photo = "https://example.com/1"), Samples.nermin)
+        home()
+        settle(2_000)
+        assertEquals(listOf(FAMILY, OK, SOS), drawn())
+        repeat(5) {
+            core.link.value = LinkState(connected = true, since = Samples.now, heardAt = core.now())
+            settle(2_000)
+        }
+        assertEquals(1, core.faces.asked)
+        core.faces.there = true
+        core.link.value = LinkState(connected = true, since = core.now(), heardAt = core.now())
+        settle(2_000)
+        // It was on the phone already when we asked.
+        assertEquals(2, core.faces.asked)
+    }
+
+    @Test
+    fun `a new photo is drawn`() = test {
+        core.config.value = Samples.config(Samples.mehmet.with(photo = "https://example.com/1"), Samples.nermin)
+        home()
+        drawn()
+        core.faces.there = true
+        settle(2_000)
+        assertEquals(setOf(FAMILY, OK, SOS), drawn().toSet())
+    }
+
+    @Test
+    fun `a home screen that refuses a picture gets the next one`() = test {
+        launcher.refuses = true
+        home()
+        assertEquals(emptyList(), drawn())
+        launcher.refuses = false
+        core.link.value = LinkState(connected = true, since = Samples.now, heardAt = core.now())
+        settle()
+        assertEquals(listOf(FAMILY, OK, SOS), drawn())
+    }
+
+    @Test
+    fun `before the first unlock nothing is drawn, and then everything`() = test {
+        val user = shadowOf(context.getSystemService(UserManager::class.java))
+        user.setUserUnlocked(false)
+        val home = home()
+        assertEquals(emptyList(), drawn())
+        user.setUserUnlocked(true)
+        home.draw(listOf(FAMILY))
+        assertEquals(listOf(FAMILY, OK, SOS), drawn())
+    }
+
+    @Test
+    fun `pictures are never larger than Android allows, however large the widget is`() = test {
+        val metrics = context.resources.displayMetrics
+        val whole = SizeF(metrics.widthPixels / metrics.density, metrics.heightPixels / metrics.density)
+        place(FAMILY, FbFamilyWidget::class.java, whole, SizeF(whole.height, whole.width), SizeF(whole.width * 0.9f, whole.height), SizeF(whole.width, whole.height * 0.9f))
+        home()
+        val bytes = RemoteViews::class.java.getMethod("estimateMemoryUsage").invoke(launcher.lying.getValue(FAMILY)) as Number
+        val most = 6L * metrics.widthPixels * metrics.heightPixels
+        assertTrue(bytes.toLong() in most / 3..most, "$bytes of $most")
+    }
+
+    @Test
+    fun `whoever signs in next does not see the press of the last person`() = test {
+        val home = home()
+        core.answer = CompletableDeferred(Delivery.Refused(403, "forbidden", "Bu ailede değilsin."))
+        launch { home.press(null) }
+        settle()
+        assertEquals("Bu ailede değilsin.", said(OK).single())
+        core.signOut()
+        core.session.value = DeviceSession("https://api.example.com", "d-2", "token", "tr")
+        core.config.value = Samples.config(Samples.can)
+        settle()
+        assertEquals("İyiyim", said(OK).single())
+    }
+
+    private companion object {
+        const val FAMILY = 1
+        const val OK = 2
+        const val SOS = 3
+        const val HOLD = "online.fambrella.action.SOS"
+    }
+}

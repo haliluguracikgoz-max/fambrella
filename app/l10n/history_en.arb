@@ -31,6 +31,7 @@
   "@historyByVehicle": {
     "description": "Car, bus, ferry or bicycle: the phone cannot tell. {distance} is like \"6.9 km\""
   },
+  "historySwitchedOff": "Protection switched off",
   "historyNoRecord": "No record",
   "@historyNoRecord": {
     "description": "Part of a day of which nothing is known. Never say or hint at why"

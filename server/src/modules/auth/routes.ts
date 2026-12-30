@@ -2,7 +2,8 @@ import type { Ctx } from '../../core/ctx.ts';
 import { callerOf, publicRoutes, type App } from '../../core/http.ts';
 import { Nothing } from '../../core/shapes.ts';
 import { reviewAccount, sendCode } from './codes.ts';
-import { AuthResult, CodeRequest, RefreshToken, SignIn, Tokens } from './shapes.ts';
+import { deleteByCode } from './deletion.ts';
+import { AuthResult, CodeRequest, Deletion, RefreshToken, SignIn, Tokens } from './shapes.ts';
 import { signIn } from './signIn.ts';
 import { renew, signOut } from './tokens.ts';
 
@@ -23,6 +24,12 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
       const caller = callerOf(ctx, req);
       ctx.limits.take('auth.code', caller, TRIES);
       return signIn(ctx, req.body, caller);
+    });
+
+    routes.post('/auth/delete', { schema: { body: Deletion, response: { 204: Nothing } } }, async (req) => {
+      const caller = callerOf(ctx, req);
+      ctx.limits.take('auth.code', caller, TRIES);
+      await deleteByCode(ctx, req.body, caller);
     });
 
     // No limit by address for these two: whoever has no token of ours gets nowhere.

@@ -19,6 +19,9 @@ class AppShell extends ConsumerWidget {
       for (final module in ref.watch(featureModulesProvider)) ?module.tab,
     ];
     final current = FbTab.values[shell.currentIndex];
+    final isAlone = roots.any(
+      (root) => root.tab == current && (root.isAlone?.call(ref) ?? false),
+    );
     int badge(FbTab tab) => roots
         .where((root) => root.tab == tab)
         .fold(0, (sum, root) => sum + (root.badge?.call(ref) ?? 0));
@@ -41,7 +44,8 @@ class AppShell extends ConsumerWidget {
         body: shell,
         // Before somebody is inside and in the big-button interface there are no tabs,
         // only the page for emergencies.
-        bottomNavigationBar: ref.watch(stageProvider) != AppStage.ready
+        bottomNavigationBar:
+            isAlone || ref.watch(stageProvider) != AppStage.ready
             ? null
             : FbTabBar(
                 current: current == FbTab.sos ? null : _sides.indexOf(current),

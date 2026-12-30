@@ -35,12 +35,14 @@ void main() {
     WidgetTester tester,
     TestApp app, {
     EmergencyContact? contact,
+    bool explains = false,
   }) async {
     unawaited(
       showEmergencyContactSheet(
         tester.element(find.byType(Navigator).last),
         'nermin',
         contact: contact,
+        explains: explains,
       ),
     );
     await tester.settle();
@@ -169,6 +171,20 @@ void main() {
     await tester.settle();
     expect(kept.map((contact) => contact['name']), ['Dr. Kaya', 'Hatice']);
     expect(kept.first, containsPair('relation', 'Doktor'));
+  });
+
+  testApp('says what they are for where the page behind does not', (
+    tester,
+    app,
+  ) async {
+    serve(app);
+    await app.open(tester);
+    await show(tester, app);
+    expect(find.textContaining(app.l10n.contactWhat), findsNothing);
+    Navigator.of(tester.element(find.byType(FbSheet))).pop();
+    await tester.settle();
+    await show(tester, app, explains: true);
+    expect(find.textContaining(app.l10n.contactWhat), findsOneWidget);
   });
 
   testApp('taking somebody off the list asks once', (tester, app) async {

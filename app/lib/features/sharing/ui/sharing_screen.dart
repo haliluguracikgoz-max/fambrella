@@ -15,6 +15,8 @@ class SharingScreen extends ConsumerWidget {
     final shares = read.hasError ? null : read.valueOrNull?.value;
     // Without others there is nobody to answer about.
     final answer = shares == null || shares.items.isEmpty ? null : shares;
+    final isAlone = shares != null && shares.items.isEmpty;
+    final mayInvite = ref.watch(meProvider)?.role.managesFamily ?? false;
     final problem = ref.watch(sendingProblemProvider);
     return FbLiveBuilder(
       builder: (context) => FbPage(
@@ -34,11 +36,22 @@ class SharingScreen extends ConsumerWidget {
                 onChanged: (on) => unawaited(_setAll(context, ref, on: on)),
               ),
         onRefresh: ref.read(sharesProvider.notifier).refresh,
+        bottom: isAlone && mayInvite
+            ? FbButton(
+                l10n.coreInvite,
+                onPressed: () =>
+                    unawaited(context.push<void>(Links.inviteSomebody)),
+              )
+            : null,
         body: FbData(
           value: read,
           onRetry: () => ref.invalidate(sharesProvider),
           isEmpty: (shares) => shares.items.isEmpty,
-          empty: const _Alone(),
+          empty: FbEmpty(
+            picture: 'invite',
+            title: l10n.sharingAlone,
+            body: l10n.sharingAloneBody,
+          ),
           builder: (context, shares) => _People(shares),
         ),
       ),
@@ -164,29 +177,6 @@ class _NotSent extends ConsumerWidget {
         actionLabel: action,
         onAction: () => unawaited(context.push<void>(path)),
       ),
-    );
-  }
-}
-
-class _Alone extends ConsumerWidget {
-  const _Alone();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final mayInvite = ref.watch(meProvider)?.role.managesFamily ?? false;
-    return FbEmpty(
-      picture: 'invite',
-      title: l10n.sharingAlone,
-      body: l10n.sharingAloneBody,
-      action: mayInvite
-          ? FbButton(
-              l10n.coreInvite,
-              expand: false,
-              onPressed: () =>
-                  unawaited(context.push<void>(Links.inviteSomebody)),
-            )
-          : null,
     );
   }
 }

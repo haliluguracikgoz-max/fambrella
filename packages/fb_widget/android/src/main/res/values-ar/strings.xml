@@ -24,8 +24,8 @@
     <string name="fb_widget_paused">الحماية متوقفة</string>
     <string name="fb_widget_paused_short">بلا حماية</string>
     <string name="fb_widget_how_are_you">كيف حالك؟</string>
-    <string name="fb_widget_battery">البطارية\u00A0%1$s%%</string>
-    <string name="fb_widget_battery_short">%1$s%%</string>
+    <string name="fb_widget_battery">البطارية\u00A0%1$s\u200E%%\u200E</string>
+    <string name="fb_widget_battery_short">%1$s\u200E%%\u200E</string>
     <string name="fb_widget_together">كلكم معًا</string>
 
     <!-- Since when, as it is read out -->
@@ -117,10 +117,10 @@
     <string name="fb_widget_help">أحتاج إلى مساعدة</string>
     <string name="fb_widget_sending">جارٍ الإرسال</string>
     <string name="fb_widget_sent">تم الإرسال</string>
-    <string name="fb_widget_waiting">بانتظار الاتصال</string>
+    <string name="fb_widget_waiting">بانتظار الإنترنت</string>
     <string name="fb_widget_failed">لم يُرسل</string>
     <string name="fb_widget_sos_sending">جارٍ إرسال النداء</string>
-    <string name="fb_widget_sos_running">النداء مفعّل</string>
+    <string name="fb_widget_sos_running">النداء مستمر</string>
 
     <!-- For people who listen instead of looking -->
     <string name="fb_widget_spoken_person">‏%1$s: %2$s</string>

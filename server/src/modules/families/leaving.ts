@@ -56,6 +56,8 @@ export async function deleteFamily(ctx: Ctx, { userId, familyId }: Member): Prom
 export function onLeaving(ctx: Ctx): void {
   ctx.accounts.onLeave(async (member, { gone }) => {
     await endInvitationsBy(ctx, member.id);
+    // Who said to be the guardian of a child is kept as long as the child is in the family.
+    await ctx.db.update(members).set({ guardianId: null, guardianAt: null }).where(eq(members.id, member.id));
     // Their account is being deleted, and nobody else would say so to the family.
     if (gone) await tellLeft(ctx, member, member, await whoReliesOn(ctx, member));
   });
