@@ -323,7 +323,7 @@ void main() {
       expect(note, findsOneWidget);
       expect(find.text(app.l10n.coreAppOff), findsOneWidget);
       expect(
-        find.bySemanticsLabel(app.l10n.sosCallSomebody(name: 'Nermin')),
+        find.bySemanticsLabel(app.l10n.checkinsCallPerson(name: 'Nermin')),
         findsOneWidget,
       );
       await tap(tester, find.text(app.l10n.calendarAdd));

@@ -13,26 +13,10 @@ class AppOffRow extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final phone = member.phone;
-    return FbRow(
-      leading: MemberAvatar(member),
-      title: title,
-      subtitle: l10n.coreAppOff,
-      trailing: phone == null || phone.isEmpty
-          ? null
-          // Of its own, so that a screen reader does not take the whole line for it.
-          : Semantics(
-              container: true,
-              child: FbIconButton(
-                FbIcons.phone,
-                label: l10n.sosCallSomebody(
-                  name: context.format.isolate(member.name),
-                ),
-                onPressed: () => callPhone(context, phone),
-              ),
-            ),
-    );
-  }
+  Widget build(BuildContext context) => FbRow(
+    leading: MemberAvatar(member),
+    title: title,
+    subtitle: context.l10n.coreAppOff,
+    trailing: canCall(member) ? CallButton(member) : null,
+  );
 }

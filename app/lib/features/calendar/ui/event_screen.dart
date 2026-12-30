@@ -400,7 +400,7 @@ class _EventPageState extends ConsumerState<_EventPage> {
     final format = context.format;
     final people = [
       for (final member in _family.meLast)
-        if (_draft.memberIds.contains(member.id) && member.isAppOff) member,
+        if (_draft.memberIds.contains(member.id) && member.hearsNothing) member,
     ];
     if (people.length > 2) {
       return [
@@ -438,7 +438,7 @@ class _EventPageState extends ConsumerState<_EventPage> {
     }.difference(_draft.memberIds);
     return [
       for (final member in _family.meLast)
-        if (close.contains(member.id) && !member.isAppOff) member,
+        if (close.contains(member.id) && !member.hearsNothing) member,
     ];
   }
 

@@ -129,7 +129,7 @@ class _ItemSheetState extends ConsumerState<ItemSheet> {
             onChanged: (chosen) =>
                 setState(() => _assigneeId = chosen.firstOrNull),
           ),
-        if (assignee != null && assignee.isAppOff)
+        if (assignee != null && assignee.hearsNothing)
           Padding(
             padding: const EdgeInsets.only(top: FbSpace.item),
             child: AppOffRow(
