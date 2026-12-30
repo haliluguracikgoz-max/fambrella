@@ -10,9 +10,9 @@ updated: 2026-12-30
 
 ### Warum ist ein Standort veraltet oder gar nicht zu sehen? {#old-location}
 
-Vielleicht ist das Handy aus oder ohne Internet, oder die Person hat den Standort ausgeschaltet. Auch wenn du deinen Standort für sie ausgeschaltet hast, siehst du ihren nicht. Ist ein Standort älter als 5 Minuten, steht daneben, wie alt er ist.
+Vielleicht ist das Handy aus oder ohne Internet, oder die Person hat den Standort ausgeschaltet. Auch wenn du deinen Standort für sie ausgeschaltet hast, siehst du ihren nicht. Ist ein Standort älter als 5 Minuten, steht daneben, wie alt er ist. Hören wir 45 Minuten lang nichts von dem Handy, steht dort „Nicht erreichbar“: Vielleicht ist der Akku leer, oder es gibt keinen Empfang. Das allein heißt nicht, dass etwas passiert ist.
 
-Ist das Handy an, bitte die Person, im Tab **Menü** die Seite **Dein Schutz** zu öffnen. Stimmt eine Einstellung nicht, steht es dort und lässt sich mit einem Fingertipp beheben.
+Ist das Handy an, bitte die Person, im Tab **Menü** die Seite **Schutz** zu öffnen. Stimmt eine Einstellung nicht, steht es dort und lässt sich mit einem Fingertipp beheben.
 
 ### Wer sieht meinen Standort, und wie schalte ich ihn aus? {#who-sees-me}
 
@@ -22,7 +22,7 @@ Wenn du ein SOS startest, sieht deine ganze Familie, wo du bist, bis es beendet 
 
 ### Warum kommen Meldungen zu spät oder gar nicht? {#late-alerts}
 
-Meistens liegt es an den Akku-Einstellungen des Handys: Um Strom zu sparen, halten manche Handys Apps an, die im Hintergrund laufen. Öffne im Tab **Menü** die Seite **Dein Schutz**. Dort steht, was nicht stimmt, und ein Knopf bringt dich direkt zur richtigen Einstellung.
+Meistens liegt es an den Akku-Einstellungen des Handys: Um Strom zu sparen, halten manche Handys Apps an, die im Hintergrund laufen. Öffne im Tab **Menü** die Seite **Schutz**. Dort steht, was nicht stimmt, und ein Knopf bringt dich direkt zur richtigen Einstellung.
 
 Ist dein Handy aus oder ohne Internet, erreichen dich Meldungen deiner Familie erst, wenn es wieder verbunden ist. Nur ein SOS kann auch per SMS kommen, wenn deine Nummer in Fambrella gespeichert ist.
 
@@ -30,13 +30,13 @@ Ist dein Handy aus oder ohne Internet, erreichen dich Meldungen deiner Familie e
 
 Sie zeigt dir, dass dein Handy mit deiner Familie verbunden ist und wie viele Personen deinen Standort sehen können. Sie bleibt immer da, damit dein Standort nie geteilt wird, ohne dass du es weißt. Auch wenn du sie wegwischst, wird dein Standort weiter geteilt.
 
-Möchtest du Standort und Meldungen ganz ausschalten, öffne die Seite **Dein Schutz** und schalte ganz unten den Schutz aus. Deine Familie sieht das. Ein SOS kannst du trotzdem starten.
+Möchtest du Standort und Meldungen ganz ausschalten, öffne die Seite **Schutz** und schalte ganz unten den Schutz aus. Deine Familie sieht das. Ein SOS kannst du trotzdem starten.
 
-### Warum fragt mein Handy, ob es mir gut geht? {#are-you-ok}
+### Warum fragt mein Handy: „Geht’s dir gut?“ {#are-you-ok}
 
-Wenn du eingeschaltet hast, dass wir auf Inaktivität achten, und sich an deinem Handy tagsüber stundenlang nichts rührt, fragen wir, ob es dir gut geht. Das tun wir auch, wenn du auf einem begleiteten Weg spät dran bist. Tippe auf „Mir geht’s gut“, dann ist die Frage erledigt. Kommt keine Antwort, fragen wir lauter noch einmal, geben dann deinen Vertrauenspersonen Bescheid und zuletzt der ganzen Familie.
+Das passiert, wenn du es unter **Sicherheit** eingeschaltet hast und dein Handy tagsüber stundenlang nicht benutzt wurde. Wir fragen auch, wenn du auf einem begleiteten Weg spät dran bist. Tippe auf „Mir geht’s gut“, dann ist die Frage erledigt. Kommt keine Antwort, fragen wir noch einmal, diesmal lauter. Danach bekommen deine Vertrauenspersonen Bescheid oder die Personen, die deinen Weg begleiten, und zuletzt die ganze Familie.
 
-Es reicht, das Handy zu entsperren, mit ihm zu gehen oder Fambrella zu berühren. Autofahren und Telefonieren zählen nicht. Benutzt jemand anders das Handy, merken wir das nicht. Nach wie vielen Stunden wir fragen, wählst du im Tab **Menü** auf der Seite **Sicherheit**. Geht jemand in deiner Familie langsam oder mit Rollator, reicht es, das Handy einmal zu entsperren, bevor diese Stunden um sind.
+Es reicht, das Handy zu entsperren, es beim Gehen dabeizuhaben oder in Fambrella etwas anzutippen. Autofahren und Telefonieren zählen nicht. Ob jemand anderes das Handy benutzt, merken wir nicht. Nach wie vielen Stunden wir fragen, wählst du im Tab **Menü** auf der Seite **Sicherheit**. Geht jemand in deiner Familie langsam oder mit Rollator, reicht es, das Handy einmal zu entsperren, bevor diese Stunden um sind.
 
 ## SOS und Sirene {#sos}
 
@@ -48,7 +48,7 @@ Ist die Gefahr vorbei, halte „Ich bin in Sicherheit“ 2 Sekunden gedrückt. B
 
 ### Geht das SOS auch ohne Internet, und kostet die SMS etwas? {#sos-sms}
 
-{{#sms}}Ja, das geht. Erreicht dein Handy unseren Server 8 Sekunden lang nicht, schickt es eine SMS an die Familienmitglieder und Notfallkontakte, deren Nummer in Fambrella gespeichert ist. Darin stehen dein Name, die Uhrzeit und ein Link, der zeigt, wo du bist.{{/sms}}{{^sms}}Ja, per SMS. Erreicht dein Handy unseren Server nicht, öffnet sich eine fertige SMS. Mit einem Fingertipp schickst du sie an die Familienmitglieder und Notfallkontakte, deren Nummer in Fambrella gespeichert ist. Darin stehen dein Name, die Uhrzeit und ein Link, der zeigt, wo du bist.{{/sms}} Trag deshalb deine Notfallkontakte schon vorher ein, und bitte alle in der Familie, auch ihre eigene Telefonnummer einzutragen.
+{{#sms}}Ja, das geht. Erreicht dein Handy unseren Server 8 Sekunden lang nicht, schickt es eine SMS an die Familienmitglieder und Notfallkontakte, deren Nummer in Fambrella gespeichert ist. Darin stehen dein Name, die Uhrzeit und ein Link, der zeigt, wo du bist. Klingelt bei jemandem aus der Familie das Handy nicht, bekommt auch diese Person eine SMS. Antwortet niemand, bekommen sie auch deine Notfallkontakte.{{/sms}}{{^sms}}Ja, per SMS. Erreicht dein Handy unseren Server nicht, öffnet sich eine fertige SMS. Mit einem Fingertipp schickst du sie an die Familienmitglieder und Notfallkontakte, deren Nummer in Fambrella gespeichert ist. Darin stehen dein Name, die Uhrzeit und ein Link, der zeigt, wo du bist.{{/sms}} Trag deshalb deine Notfallkontakte schon vorher ein, und bitte alle in der Familie, auch ihre eigene Telefonnummer einzutragen.
 
 SMS gehen über deinen eigenen Mobilfunkvertrag, und dein Anbieter kann dafür Geld verlangen. Außer bei einem SOS verschickt Fambrella keine SMS.
 
@@ -78,21 +78,21 @@ Schau zuerst im Spam-Ordner nach und prüfe, ob du deine E-Mail-Adresse richtig 
 
 ### Wie wechsle ich auf ein neues Handy? {#new-phone}
 
-Installiere Fambrella auf dem neuen Handy und melde dich mit derselben E-Mail-Adresse an. {{#billing}}Deine Familie, deine Daten und dein Abo{{/billing}}{{^billing}}Deine Familie und deine Daten{{/billing}} sind schon da, und dein Standort kommt ab jetzt vom neuen Handy. Öffne danach einmal die Seite **Dein Schutz** und erlaube, was dort noch fehlt.
+Installiere Fambrella auf dem neuen Handy und melde dich mit derselben E-Mail-Adresse an. {{#billing}}Deine Familie, deine Daten und dein Abo{{/billing}}{{^billing}}Deine Familie und deine Daten{{/billing}} sind schon da, und dein Standort kommt ab jetzt vom neuen Handy. Öffne danach einmal die Seite **Schutz** und erlaube, was dort noch fehlt.
 
 Hast du das alte Handy nicht mehr, öffne in den **Einstellungen** die Seite **Geräte** und melde es dort ab.
 
 ### Wie lade ich jemanden ein oder entferne ein Mitglied? {#members}
 
-Das kann nur, wer die Familie gegründet hat oder Admin ist. Tippe in der Liste der Familienmitglieder auf **Jemanden einladen**. Schick dann den Link, zeig den QR-Code oder lies den Code aus sechs Zeichen vor. Die Einladung gilt 48 Stunden und nur einmal.
+Eine Familie gründen kann nur, wer mindestens 18 ist. Wer 13 bis 17 Jahre alt ist, kommt mit einer Einladung dazu. Mitglieder einladen und entfernen können nur Hauptadmin und Admins. Tippe dafür in der Liste der Familienmitglieder auf **Jemanden einladen**. Schick dann den Link, zeig den QR-Code oder lies den Code aus sechs Zeichen vor. Die Einladung gilt 48 Stunden und nur einmal.
 
-Um jemanden zu entfernen, tippe in der Liste auf den Namen, dann auf die drei Punkte und auf **Aus der Familie entfernen**. Die Person bekommt Bescheid. Alle können sich auch selbst aus der Familie abmelden. Wer sie gegründet hat, gibt vorher die Rolle „Hauptadmin“ an jemand anderen weiter.
+Um jemanden zu entfernen, tippe in der Liste auf den Namen, dann auf die drei Punkte und auf **Aus der Familie entfernen**. Die Person bekommt Bescheid. Alle können sich auch selbst aus der Familie abmelden. Bist du Hauptadmin, gib diese Rolle vorher an jemand anderen weiter.
 
 ### Wie lösche oder melde ich eine Nachricht? {#messages}
 
-Halte die Nachricht gedrückt. Ist es deine eigene, wähle **Für alle löschen**: An ihrer Stelle steht dann „Diese Nachricht wurde gelöscht“. Stört dich die Nachricht von jemand anderem, wähle **Melden**. Deine Meldung geht nur an das Team von Fambrella, und wir sagen nie, von wem sie kommt.
+Halte die Nachricht gedrückt. Ist es deine eigene, wähle **Für alle löschen**. Dann verschwindet sie auf allen Handys, und an ihrer Stelle steht „Diese Nachricht wurde gelöscht“. Stört dich die Nachricht von jemand anderem, wähle **Melden**. Deine Meldung geht nur an uns, und wir sagen nie, von wem sie kommt.
 
-Nachrichten, Aufnahmen und Fotos, die gegen die Regeln verstoßen, können wir entfernen. An ihrer Stelle steht dann „Diese Nachricht wurde entfernt“. Soll dir jemand nicht mehr privat schreiben, wähle in den Optionen des Chats **Blockieren**. SOS, Sirene und Standort bleiben, wie sie sind.
+Nachrichten, Aufnahmen und Fotos, die gegen die Regeln verstoßen, können wir entfernen. An ihrer Stelle steht dann „Diese Nachricht wurde entfernt“. Wenn dir jemand nicht mehr privat schreiben soll, wähle in den Optionen des Chats **Blockieren**. SOS, Sirene und Standort bleiben, wie sie sind.
 
 ### Wie schalte ich die großen Knöpfe ein oder aus? {#big-buttons}
 

@@ -32,7 +32,7 @@ Melde dich mit deiner eigenen E-Mail-Adresse an und schütze dein Postfach. Dort
 
 ## Familie und Rollen {#family}
 
-- Hauptadmin (wer die Familie gegründet hat) und Admins können Mitglieder einladen, entfernen und ihre Rollen ändern. {{#health}}Medikamente und Notfallpass können sie bei allen Mitgliedern bearbeiten, Sicherheitseinstellungen, Telefonnummer, Vertrauenspersonen und Notfallkontakte nur bei Kindern und älteren Familienmitgliedern.{{/health}}{{^health}}Sicherheitseinstellungen, Telefonnummer, Vertrauenspersonen und Notfallkontakte können sie nur bei Kindern und älteren Familienmitgliedern bearbeiten.{{/health}} Auch das SOS dieser Mitglieder können sie beenden, ein stilles SOS aber nicht. Mach nur Menschen zu Admins, denen du vertraust. Hast du die Rolle „13–17 Jahre“ oder „Älteres Familienmitglied“, dürfen andere mehr für dich bestimmen. Deshalb bekommst du eine solche Rolle nur, wenn du sie selbst annimmst. Die Rolle „Älteres Familienmitglied“ kannst du jederzeit allein wieder abgeben; die Rolle „13–17 Jahre“ können nur Admins in „Erwachsen“ ändern.
+- Hauptadmin und Admins können Mitglieder einladen, entfernen und ihre Rollen ändern. {{#health}}Medikamente und Notfallpass können sie bei allen Mitgliedern bearbeiten, Sicherheitseinstellungen, Telefonnummer, Vertrauenspersonen und Notfallkontakte nur bei Kindern und älteren Familienmitgliedern.{{/health}}{{^health}}Sicherheitseinstellungen, Telefonnummer, Vertrauenspersonen und Notfallkontakte können sie nur bei Kindern und älteren Familienmitgliedern bearbeiten.{{/health}} Auch das SOS dieser Mitglieder können sie beenden, ein stilles SOS aber nicht. Gib diese Rollen nur Menschen, denen du vertraust. Hast du die Rolle „13–17 Jahre“ oder „Älteres Familienmitglied“, dürfen andere mehr für dich bestimmen. Deshalb bekommst du eine solche Rolle nur, wenn du sie selbst annimmst. Die Rolle „Älteres Familienmitglied“ kannst du jederzeit allein wieder abgeben; die Rolle „13–17 Jahre“ können nur Admins in „Erwachsen“ ändern.
 - Wenn du etwas für andere einträgst, sorge dafür, dass sie es wissen und einverstanden sind.
 - Du kannst dich jederzeit aus einer Familie abmelden. Bist du Hauptadmin, gib diese Rolle vorher an ein anderes erwachsenes Mitglied weiter oder lösche die Familie.
 
@@ -59,7 +59,7 @@ Ob eine Meldung ankommt, hängt von vielem ab: vom Internet, vom Mobilfunknetz, 
 - **Andere Meldungen:** etwa wenn sich lange nichts rührt, ein Sicherheits-Timer abläuft, der Akku schwach ist oder jemand ankommt. Auch sie können zu spät kommen oder ganz ausbleiben.
 - **Standort:** kann falsch oder veraltet sein. Achte auf die Zeitangabe daneben.
 
-Verlass dich nicht allein auf Fambrella. Sieh in der App ab und zu auf der Seite **Dein Schutz** nach. Dort steht, ob dein Handy Meldungen empfangen kann.
+Verlass dich nicht allein auf Fambrella. Sieh in der App ab und zu auf der Seite **Schutz** nach. Dort steht, ob dein Handy Meldungen empfangen kann.
 
 {{#health}}
 ## Gesundheit {#health}
@@ -74,7 +74,7 @@ Fambrella ist kein Medizinprodukt, stellt keine Diagnosen und empfiehlt keine Be
 - Sexueller Missbrauch und sexuelle Ausbeutung von Kindern sind strengstens verboten. Wer Darstellungen davon anfordert oder teilt oder sich einem Kind in sexueller Absicht nähert, verliert sofort sein Konto, und wir melden den Fall den zuständigen Behörden.
 - Versuch nicht, in fremde Konten zu gelangen, den Dienst zu stören oder seinen Schutz zu umgehen.
 
-Wenn dich eine Nachricht, ein Foto oder eine Person stört oder ein Inhalt rechtswidrig ist, kannst du uns das in der App melden; in deiner Familie erfährt es niemand. Du kannst auch an {{email}} schreiben. Was uns gemeldet wird, können wir nicht sofort lesen; geht es um die Sicherheit eines Kindes, lesen wir es zuerst. Wenn du in Gefahr bist, ruf die 112 oder deine örtliche Notrufnummer an. Wird mit einem Konto gegen diese Regeln verstoßen, können wir es sperren oder schließen. Wenn niemand in Gefahr ist, warnen wir vorher. Mit einem gesperrten Konto kann man nicht mehr schreiben, nicht „Alles gut?“ fragen, keine Sirene auslösen, niemanden einladen und weder Namen noch Foto ändern. SOS, Standort und Erinnerungen funktionieren aber weiter, und auch die Meldungen an dieses Konto kommen an.
+Wenn dich eine Nachricht, ein Foto oder eine Person stört oder du rechtswidrige Inhalte siehst, kannst du uns das in der App melden. Deine Meldung geht nur an uns. Sperren wir deshalb ein Konto, erfährt die betroffene Person, dass es eine Meldung gab, aber wir sagen nie, von wem sie kam. Du kannst auch an {{email}} schreiben. Was uns gemeldet wird, können wir nicht sofort lesen; geht es um die Sicherheit eines Kindes, lesen wir es zuerst. Wenn du in Gefahr bist, ruf die 112 oder deine örtliche Notrufnummer an. Eine Nachricht, eine Aufnahme oder ein Foto, das gegen diese Regeln verstößt, können wir entfernen, und wir können das Konto sperren oder schließen. Bevor wir es sperren, warnen wir, außer wenn jemand in Gefahr ist. Mit einem gesperrten Konto kann man keine Nachrichten schreiben, nicht „Alles gut?“ fragen, keine Sirene auslösen, niemanden einladen und nichts ändern, was andere sehen, etwa Namen, Foto, Listen, Kalender oder Orte. SOS, das Teilen des Standorts, Erinnerungen und eingehende Meldungen funktionieren weiter.
 
 ## Inhalte und Software {#content}
 

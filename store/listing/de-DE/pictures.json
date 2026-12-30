@@ -15,9 +15,9 @@
     "coming": "Karte mit Lara, die Hilfe braucht. Darunter die Knöpfe „Ich komme“ und „Anrufen“. Anna ist unterwegs, noch 4 Minuten entfernt.",
     "sharing": "Standort teilen: neben jedem Familienmitglied ein Schalter, eingestellt auf „Genauer Standort“, „Ungefährer Standort“ oder „Aus“.",
     "question": "Frage von Anna im Vollbild: „Alles gut?“ Darunter die Knöpfe „Mir geht’s gut“ und „Ich brauche Hilfe“.",
-    "place": "Die Bibliothek als Kreis auf der Karte, darin Lara. Darunter Häkchen: Bei wem du von Ankunft und Aufbruch erfährst.",
+    "place": "Die Bibliothek als Kreis auf der Karte, darin Lara. Darunter wählst du, bei wem du Bescheid bekommst, wenn jemand kommt oder geht.",
     "chat": "Familienchat mit Textnachrichten, einer Sprachnachricht und fertigen Antworten wie „Bin unterwegs“.",
-    "simple": "Einfacher Modus: „Mir geht’s gut“, „Anrufen“, „Chats“ und „Hilfe rufen“, jeder Knopf so breit wie der Bildschirm."
+    "simple": "Einfache Ansicht: „Mir geht’s gut“, „Anrufen“, „Chats“ und „Hilfe rufen“, jeder Knopf so breit wie der Bildschirm."
   },
   "sample": {
     "people": [
