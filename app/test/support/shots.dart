@@ -12,8 +12,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fonts.dart';
 import 'look.dart';
+import 'touch.dart';
 
 export 'look.dart';
+export 'touch.dart';
 
 /// Every picture is taken at this moment.
 final shotTime = DateTime(2026, 12, 30, 9, 41);
@@ -55,36 +57,7 @@ void shotWidget(
     testWidgets('shot $group/$name $look', (tester) async {
       await withClock(Clock.fixed(shotTime), () async {
         final view = _prepare(tester, look, statusBar: statusBar);
-        await tester.pumpWidget(
-          view.wrap(
-            MaterialApp(
-              debugShowCheckedModeBanner: false,
-              theme: fbTheme(
-                brightness: look.dark ? Brightness.dark : Brightness.light,
-                arabic: look.language == FbLanguage.ar,
-              ),
-              locale: look.language.locale,
-              supportedLocales: [
-                for (final language in FbLanguage.values) language.locale,
-              ],
-              localizationsDelegates: const [
-                L10n.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  textScaler: TextScaler.linear(look.textScale),
-                  disableAnimations: look.reduceMotion,
-                  alwaysUse24HourFormat: true,
-                ),
-                child: child!,
-              ),
-              home: Builder(builder: builder),
-            ),
-          ),
-        );
+        await tester.pumpWidget(view.wrap(_frame(look, builder)));
         await view.settle();
         if (act != null) {
           await act(tester);
@@ -94,6 +67,58 @@ void shotWidget(
     });
   }
 }
+
+/// A test of one component in our theme and language: `await pumpFb(tester, (context) =>
+/// FbButton('Kaydet', onPressed: …));`
+Future<void> pumpFb(
+  WidgetTester tester,
+  WidgetBuilder builder, {
+  Look look = Look.tr,
+  bool statusBar = false,
+}) async {
+  _prepare(tester, look, statusBar: statusBar);
+  addTearDown(() => debugDisableShadows = true);
+  await tester.pumpWidget(_frame(look, builder));
+  debugDisableShadows = true;
+}
+
+/// Presses [finder] for [time] and leaves the finger there. An animation counts from the
+/// first frame after the touch, as on a phone.
+Future<TestGesture> holdDown(
+  WidgetTester tester,
+  Finder finder,
+  Duration time,
+) async {
+  final finger = await tester.startGesture(tester.getCenter(finder));
+  await tester.pump();
+  await tester.pump(time);
+  return finger;
+}
+
+Widget _frame(Look look, WidgetBuilder builder) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: fbTheme(
+    brightness: look.dark ? Brightness.dark : Brightness.light,
+    arabic: look.language == FbLanguage.ar,
+  ),
+  locale: look.language.locale,
+  supportedLocales: [for (final language in FbLanguage.values) language.locale],
+  localizationsDelegates: const [
+    L10n.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(
+      textScaler: TextScaler.linear(look.textScale),
+      disableAnimations: look.reduceMotion,
+      alwaysUse24HourFormat: true,
+    ),
+    child: child!,
+  ),
+  home: Builder(builder: builder),
+);
 
 ShotView _prepare(WidgetTester tester, Look look, {required bool statusBar}) {
   FbFormat.prepare();
@@ -150,6 +175,7 @@ class ShotView {
       _taken[group]?.add((name, image));
     });
     debugDisableShadows = true;
+    expectTouchable(tester);
   }
 
   /// The clock and the bars of the phone, so that the top can be judged.

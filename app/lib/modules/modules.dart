@@ -2,6 +2,7 @@
 /// `import 'package:fambrella/modules/modules.dart';`
 library;
 
+export 'package:fambrella/core/fb_build.dart';
 export 'package:fambrella/core/map/fb_map.dart';
 export 'package:fambrella/core/native/native.dart';
 export 'package:fambrella/core/network.dart' show networkProvider;
@@ -9,6 +10,7 @@ export 'package:fambrella/core/ui/ui.dart';
 export 'package:fambrella/domain/domain.dart';
 export 'package:fambrella/modules/emergency.dart';
 export 'package:fambrella/modules/feature_module.dart';
+export 'package:fambrella/modules/health_consent.dart';
 export 'package:fambrella/modules/home_banners.dart';
 export 'package:fambrella/modules/links.dart';
 export 'package:fambrella/modules/person_parts.dart';
