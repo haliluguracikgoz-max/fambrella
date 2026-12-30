@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:fambrella/app/link_opener.dart';
 import 'package:fambrella/features/sos/data/sos_providers.dart';
-import 'package:flutter/material.dart';
 
 import '../features/health/health_samples.dart';
 import '../features/simple/simple_samples.dart';
