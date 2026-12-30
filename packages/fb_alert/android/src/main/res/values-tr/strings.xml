@@ -9,6 +9,7 @@
     <string name="fb_alert_get_help">Yardım çağır</string>
     <string name="fb_alert_show_place">Konumu göster</string>
     <string name="fb_alert_open_map">Haritayı aç</string>
+    <string name="fb_alert_open">Aç</string>
     <string name="fb_alert_close">Kapat</string>
     <string name="fb_alert_cancel">Vazgeç</string>
     <string name="fb_alert_emergency_call">Acil çağrı %1$s</string>
@@ -21,17 +22,13 @@
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s yardım istiyor</string>
-    <string name="fb_alert_crash_title">%1$s kaza geçirmiş olabilir</string>
     <string name="fb_alert_silent_title">Arama, mesaj atma</string>
     <string name="fb_alert_silent_line">%1$s sessizce yardım istiyor</string>
     <string name="fb_alert_coming_told">Ailen geldiğini biliyor</string>
     <string name="fb_alert_now">Şimdi</string>
     <string name="fb_alert_km_away">%1$s km uzakta</string>
 
-    <!-- Questions to the person -->
-    <string name="fb_alert_question_title">İyi misin?</string>
-    <string name="fb_alert_question_line">%1$s yanıt bekliyor</string>
-    <string name="fb_alert_question_nobody">Bugün hiç hareket görmedik</string>
+    <!-- The safety timer of the person -->
     <string name="fb_alert_due_title">Süre doldu</string>
     <string name="fb_alert_due_names">sonra %1$s haber alacak</string>
     <string name="fb_alert_due_someone">sonra yakınların haber alacak</string>
@@ -92,8 +89,8 @@
 
     <!-- Quick settings and app shortcuts -->
     <string name="fb_alert_tile_silent">Sessiz SOS</string>
-    <string name="fb_alert_tile_sent">Haber verildi</string>
-    <string name="fb_alert_tile_waiting">Bağlantı bekleniyor</string>
+    <string name="fb_alert_told">Haber verildi</string>
+    <string name="fb_alert_waiting">Bağlantı bekleniyor</string>
 
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">Sağlık kartı</string>

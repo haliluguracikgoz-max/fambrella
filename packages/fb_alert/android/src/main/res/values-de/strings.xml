@@ -9,6 +9,7 @@
     <string name="fb_alert_get_help">Hilfe rufen</string>
     <string name="fb_alert_show_place">Standort zeigen</string>
     <string name="fb_alert_open_map">Karte öffnen</string>
+    <string name="fb_alert_open">Öffnen</string>
     <string name="fb_alert_close">Schließen</string>
     <string name="fb_alert_cancel">Abbrechen</string>
     <string name="fb_alert_emergency_call">Notruf %1$s</string>
@@ -21,17 +22,13 @@
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s braucht Hilfe</string>
-    <string name="fb_alert_crash_title">%1$s hatte vielleicht einen Unfall</string>
     <string name="fb_alert_silent_title">Nicht anrufen, nicht schreiben</string>
     <string name="fb_alert_silent_line">%1$s bittet still um Hilfe</string>
     <string name="fb_alert_coming_told">Deine Familie weiß, dass du kommst</string>
     <string name="fb_alert_now">Jetzt</string>
     <string name="fb_alert_km_away">%1$s km entfernt</string>
 
-    <!-- Questions to the person -->
-    <string name="fb_alert_question_title">Alles in Ordnung?</string>
-    <string name="fb_alert_question_line">%1$s wartet auf eine Antwort</string>
-    <string name="fb_alert_question_nobody">Heute noch keine Aktivität</string>
+    <!-- The safety timer of the person -->
     <string name="fb_alert_due_title">Die Zeit ist um</string>
     <string name="fb_alert_due_names">dann benachrichtigen wir %1$s</string>
     <string name="fb_alert_due_someone">dann benachrichtigen wir deine Vertrauenspersonen</string>
@@ -95,8 +92,8 @@
 
     <!-- Quick settings and app shortcuts -->
     <string name="fb_alert_tile_silent">Stiller SOS</string>
-    <string name="fb_alert_tile_sent">Gesendet</string>
-    <string name="fb_alert_tile_waiting">Wartet auf Verbindung</string>
+    <string name="fb_alert_told">Gesendet</string>
+    <string name="fb_alert_waiting">Wartet auf Verbindung</string>
 
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">Notfallpass</string>

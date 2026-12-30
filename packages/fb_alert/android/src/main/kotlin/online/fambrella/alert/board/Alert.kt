@@ -107,8 +107,12 @@ internal data class Alert(
                 AlertTypes.SOS_START -> alert(Kind.Sos, "sos:${data.text("sosId")}", if (data.bool("quiet") == true) 0 else RING_MS)
                 AlertTypes.TIMER_ALERT -> alert(Kind.Timer, "timer:${data.text("timerId")}")
                 // From the server and from the phone's own alarm: one reminder, held together by the tag.
-                AlertTypes.TIMER_DUE, AlertTypes.REMINDER_TIMER ->
-                    if (critical) alert(Kind.Due, "due:${envelope.tag}", (data.int("graceSec") ?: 120).coerceIn(10, 600) * 1000L) else null
+                AlertTypes.TIMER_DUE, AlertTypes.REMINDER_TIMER -> if (!critical) null else {
+                    val graceMs = (data.int("graceSec") ?: 120).coerceIn(10, 600) * 1000L
+                    // The others are told at a fixed time, however late this arrives. Ten seconds are for the person anyway.
+                    val late = envelope.at?.let { now.wallMs - it.toEpochMilli() }?.coerceIn(0, graceMs - 10_000) ?: 0
+                    alert(Kind.Due, "due:${envelope.tag}", graceMs).copy(since = now + -late)
+                }
                 AlertTypes.CHECKIN_ASK -> if ((data.int("level") ?: 1) >= 2) alert(Kind.Question, "question:${data.text("checkinId")}") else null
                 else -> if (critical && envelope.notify != null) alert(Kind.Help, "help:${envelope.tag}") else null
             }

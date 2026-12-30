@@ -9,6 +9,7 @@
     <string name="fb_alert_get_help">Get help</string>
     <string name="fb_alert_show_place">Show location</string>
     <string name="fb_alert_open_map">Open the map</string>
+    <string name="fb_alert_open">Open</string>
     <string name="fb_alert_close">Close</string>
     <string name="fb_alert_cancel">Cancel</string>
     <string name="fb_alert_emergency_call">Emergency call %1$s</string>
@@ -21,17 +22,13 @@
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s needs help</string>
-    <string name="fb_alert_crash_title">%1$s may have been in a crash</string>
     <string name="fb_alert_silent_title">Don\'t call, don\'t text</string>
     <string name="fb_alert_silent_line">%1$s is silently asking for help</string>
     <string name="fb_alert_coming_told">Your family knows you\'re coming</string>
     <string name="fb_alert_now">Now</string>
     <string name="fb_alert_km_away">%1$s km away</string>
 
-    <!-- Questions to the person -->
-    <string name="fb_alert_question_title">Are you OK?</string>
-    <string name="fb_alert_question_line">%1$s is waiting for an answer</string>
-    <string name="fb_alert_question_nobody">We haven\'t seen any activity today</string>
+    <!-- The safety timer of the person -->
     <string name="fb_alert_due_title">Time\'s up</string>
     <string name="fb_alert_due_names">then %1$s will be told</string>
     <string name="fb_alert_due_someone">then your close contacts will be told</string>
@@ -96,8 +93,8 @@
 
     <!-- Quick settings and app shortcuts -->
     <string name="fb_alert_tile_silent">Silent SOS</string>
-    <string name="fb_alert_tile_sent">Sent</string>
-    <string name="fb_alert_tile_waiting">Waiting for connection</string>
+    <string name="fb_alert_told">Sent</string>
+    <string name="fb_alert_waiting">Waiting for connection</string>
 
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">Health card</string>

@@ -43,6 +43,9 @@ internal data class AlertBoard(val alerts: List<Alert> = emptyList(), private va
         }
     }
 
+    /** Something about it has changed, but nobody has to look up for that. */
+    fun updated(key: String, envelope: (JsonObject) -> JsonObject): AlertBoard = change(key) { it.copy(envelope = it.envelope?.let(envelope)) }
+
     /** The person has answered. It keeps its card if there is something left to do on it. */
     fun answered(key: String): AlertBoard = change(key) {
         it.copy(phase = Phase.Answered, open = it.open && it.kind.danger && it.kind != Kind.Crash)

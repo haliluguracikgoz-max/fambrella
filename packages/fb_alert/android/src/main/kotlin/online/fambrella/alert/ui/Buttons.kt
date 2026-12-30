@@ -1,0 +1,86 @@
+package online.fambrella.alert.ui
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.view.Gravity
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
+import android.widget.TextView
+import online.fambrella.alert.R
+
+/** A wide button as the emergency screens use it. */
+internal class WideButton(context: Context, private val look: Look, private val style: Style) : TextView(context) {
+    enum class Style { Filled, Outline, Red, Quiet }
+
+    init {
+        val c = look.colors
+        val (fill, text) = when (style) {
+            Style.Filled -> c.action to c.onAction
+            Style.Outline -> c.card to c.ink
+            Style.Red -> c.sos to c.onSos
+            Style.Quiet -> 0 to c.ink
+        }
+        val shape = GradientDrawable().apply {
+            cornerRadius = look.dp(20f)
+            setColor(fill)
+            if (style == Style.Outline) setStroke(look.px(1f), c.line)
+        }
+        val mask = GradientDrawable().apply { cornerRadius = look.dp(20f); setColor(-1) }
+        background = RippleDrawable(ColorStateList.valueOf(text.alpha(0.16f)), shape, mask)
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        isClickable = true
+        isFocusable = true
+        setTextColor(text)
+        val side = look.px(20f)
+        val edge = look.px(if (style == Style.Quiet) 8f else 14f)
+        setPadding(side, edge, side, edge)
+        fit(72f)
+    }
+
+    /** Smaller where there is little room, but never too small for a thumb. */
+    fun fit(height: Float) {
+        look.dress(this, if (style == Style.Quiet) Role.Label else Role.Heading)
+        minHeight = look.px(if (style == Style.Quiet) 56f else height)
+    }
+
+    /** A telephone before the word. */
+    fun phone() {
+        val icon = context.getDrawable(R.drawable.fb_alert_phone)?.mutate() ?: return
+        icon.setTint(currentTextColor)
+        // Icon and word are centred together, so the icon is part of the text.
+        val size = look.px(24f)
+        icon.setBounds(0, 0, size, size)
+        val gap = look.px(10f)
+        text = android.text.SpannableStringBuilder("\u00A0").append(text).apply {
+            setSpan(IconSpan(icon, gap), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
+    override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.text = text.toString().trim('\u00A0')
+    }
+}
+
+/** An icon in a line of text, in the middle of the capitals. */
+private class IconSpan(private val icon: android.graphics.drawable.Drawable, private val gap: Int) : android.text.style.ReplacementSpan() {
+    override fun getSize(paint: android.graphics.Paint, text: CharSequence?, start: Int, end: Int, fm: android.graphics.Paint.FontMetricsInt?): Int =
+        icon.bounds.width() + gap
+
+    override fun draw(
+        canvas: android.graphics.Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int,
+        paint: android.graphics.Paint,
+    ) {
+        val capitals = android.graphics.Rect().also { paint.getTextBounds("H", 0, 1, it) }
+        val rtl = text is android.text.Spanned && android.text.TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(text, 0, text.length)
+        canvas.save()
+        canvas.translate(x + if (rtl) gap else 0, y + capitals.exactCenterY() - icon.bounds.height() / 2f)
+        icon.draw(canvas)
+        canvas.restore()
+    }
+}
