@@ -37,6 +37,21 @@ class FbCore {
   /// and cached data.
   Future<void> clear() => _methods.invokeMethod<void>('clear');
 
+  /// Stops the protection until [resume]: no connection, no location, and no
+  /// siren rings. Reminders of medicines keep ringing. The family sees it.
+  Future<void> pause() => _methods.invokeMethod<void>('pause');
+
+  /// Starts the protection again. An SOS does this by itself.
+  Future<void> resume() => _methods.invokeMethod<void>('resume');
+
+  /// Whether the protection is stopped. Starts with the present state.
+  Stream<bool> get paused => _withCurrent(
+    'paused',
+    (m) => m['paused'] == true,
+    () async => {'paused': await _methods.invokeMethod<bool>('paused')},
+    (m) => m['paused'] == true,
+  );
+
   /// The permanent connection. Starts with the present state.
   Stream<LinkState> get link => _withCurrent(
     'linkState',
@@ -99,6 +114,12 @@ class FbCore {
   /// the person is back.
   Future<void> fix(Guard guard) =>
       _methods.invokeMethod<void>('fix', guard.name);
+
+  /// What Android calls the choice "all the time" for the position, so that our
+  /// own text can name exactly that one before [fix] asks for
+  /// [Guard.backgroundLocation]. Null before Android 11, where a dialog asks.
+  Future<String?> backgroundLocationLabel() =>
+      _methods.invokeMethod<String>('backgroundLocationLabel');
 
   /// The person is using the app right now.
   Future<void> reportActivity() =>

@@ -23,8 +23,9 @@
 
 ## The two identities
 
-- **User session** (screens): 30-minute access token (JWT) and a rotating refresh token. The previous one works until the new one was used once, so that a lost answer signs nobody out. Used by Dart only.
+- **User session** (screens): 30-minute access token (JWT) and a rotating refresh token. The previous one works until the new one was used once, so that a lost answer signs nobody out. It does not run out by itself: somebody who has not opened the app for a year must not meet a sign-in page in an emergency. Used by Dart only.
 - **Device token** (background): long, random, stored hashed on the server, tied to one device and one user, revocable, valid only for `/v1/device/*`. Used by native code only, so background work never races with the screens over refresh tokens.
+- **Each ends for itself.** Only a 401 with our own error body ends the user session; any other answer, such as the host's 404 page during a restart or the page of a hotel Wi-Fi, counts as no connection. When it has ended, the app asks for a new code, but link, siren, SOS and reminders go on: the native side stops only when the person signs out on this phone or the server refuses the device token.
 
 A user belongs to one or more families through a *member* record. Almost everything hangs on the member, except location points, device state and the health of the phone, which belong to the user's device. With several devices the *main* one counts for position, battery, phone-off, unreachable and inactivity; alerts go to all of them.
 
@@ -34,7 +35,7 @@ We use no outside push service. Every signed-in phone keeps **one permanent conn
 
 `ctx.notify(...)` stores one *envelope* per device (see `docs/api/device.md`) and sends it over the link at once. The phone confirms it, drops duplicates by id, shows it and handles its buttons in native code; Dart only hears about it if the app is open. What a phone has not confirmed waits on the server and is delivered in order when it comes back: emergencies first, expired ones never, and of several with the same tag only the newest.
 
-**Staying connected.** The server sends the keep-alive, so that a sleeping phone is woken by the network and not by its own clock. The phone finds the longest interval each network allows (4 to 10 minutes) and notices by an alarm when the server has gone quiet. It reconnects at once when the network changes, the screen turns on, the phone moves, starts or is updated, and at the latest every 15 minutes. Permission to run without battery limits is therefore part of setting up the app and the first line of "Koruma durumu".
+**Staying connected.** The server sends the keep-alive, so that a sleeping phone is woken by the network and not by its own clock. The phone finds the longest interval each network allows (4 to 8 minutes) and notices by an alarm when the server has gone quiet. It reconnects at once when the network changes, the screen turns on, the phone moves, starts or is updated, and at the latest every 15 minutes. Permission to run without battery limits is therefore part of setting up the app and the first line of "Koruma durumu".
 
 **What rings.** Every envelope with `priority: 'critical'` sounds and fills the screen, whatever its type. Everything else obeys the phone.
 
@@ -88,7 +89,7 @@ export interface Ctx {
 }
 ```
 
-- **Jobs** live in one table, picked up every 2 seconds with `FOR UPDATE SKIP LOCKED`, run at least once, so handlers must be safe to repeat.
+- **Jobs** live in one table, picked up every 2 seconds with `FOR UPDATE SKIP LOCKED`, run at least once, so handlers must be safe to repeat. After a start nobody is judged silent for 20 minutes, so that an outage of ours does not report every phone as unreachable; deadlines set by people run at once.
 - **Visibility** is decided in one place: `access.locationView(viewerMember, subjectMember, now)` returns `precise`, `approximate` or `none` from the pair's shares and active grants. Locations, feed, places, history, trips and the summary all ask it. Arrivals, departures and the names of places need `precise`.
 - **Who may know of an SOS** is decided there too, because a silent one can leave out a member of the family (`docs/api/features.md` "Silent SOS"). Everything that could betray it asks first: envelopes, e-mail, live messages, feed, presence, summary, positions, history and the answers to sirens and questions.
 - **Approximate** points are computed on the server from a fixed grid of about 1.5 km with a secret offset per person located. Everybody who sees this person approximately gets the same circle: with one offset per viewer, two of them could lay their circles over each other. The precise point never leaves the server for these viewers.
