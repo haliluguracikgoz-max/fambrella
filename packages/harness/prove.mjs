@@ -205,8 +205,9 @@ function result(what, value, limit) {
 const steps = {
   /** Installs the harness, allows what a person would allow, and signs in. */
   async setup() {
-    // A proof that was broken off leaves its PIN and its sign-in behind, and behind a PIN no app can be opened.
+    // A proof that was broken off leaves its PIN, its sign-in or airplane mode behind, and behind a PIN no app can be opened.
     if ((await sh('getprop ro.boot.qemu')) === '1') {
+      await sh('cmd connectivity airplane-mode disable; svc wifi enable; svc data enable');
       await sh('input keyevent WAKEUP');
       if (/RUNNING_LOCKED/.test(await sh('dumpsys user'))) say(await sh(`locksettings clear --old ${PIN}`));
       await sh('wm dismiss-keyguard');
