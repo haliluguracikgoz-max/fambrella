@@ -1,3 +1,5 @@
+import java.util.Base64
+
 group = "online.fambrella.wear"
 version = "1.0"
 
@@ -29,6 +31,9 @@ plugins {
 // Not among the plugins above: there Gradle only knows what the app has loaded, and the app does not need this one.
 apply(plugin = "org.jetbrains.kotlin.plugin.serialization")
 
+// The same --dart-define that Dart reads, see docs/NATIVE.md "Build switches".
+val health = (findProperty("dart-defines") as String?).orEmpty().split(',').none { String(Base64.getDecoder().decode(it)) == "FB_HEALTH=false" }
+
 android {
     namespace = "online.fambrella.wear"
     compileSdk = 36
@@ -36,8 +41,8 @@ android {
 
     defaultConfig {
         minSdk = 26
-        // See "Build switches" in docs/NATIVE.md. A constant, so that nothing of it is left in the app when it is off.
-        buildConfigField("boolean", "HEALTH", "${findProperty("FB_HEALTH") != "false"}")
+        // A constant, so that nothing of it is left in the app when it is off.
+        buildConfigField("boolean", "HEALTH", "$health")
     }
 
     buildFeatures {
