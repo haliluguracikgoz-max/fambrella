@@ -7,12 +7,12 @@ import android.os.PowerManager
  * Keeps the processor awake for short work. Every lock ends by itself, so a bug can never drain the battery, and the
  * time is counted: Google shows an app less often when it keeps phones awake for hours.
  *
- * All share one lock of Android's. Each call to Android has to wait until it has time, and while it is busy with sixty
- * notifications that is long: with a lock for each envelope an SOS behind them came seconds too late. So Android is
- * asked only when the first one comes, when the last one goes, and when somebody needs it longer than the others.
+ * All share one lock of Android's. While Android is busy with sixty notifications every call to it waits, a tenth of a
+ * second and sometimes two whole ones, and with a lock for each envelope an SOS behind them came seconds too late. So
+ * only the first one waits for Android. Holding on for longer and letting go happen on the side, in [later].
  */
-internal class WakeLocks(private val elapsed: () -> Long, private val phone: Phone) {
-    constructor(context: Context, elapsed: () -> Long) : this(elapsed, AndroidLock(context))
+internal class WakeLocks(private val elapsed: () -> Long, private val phone: Phone, private val later: (work: () -> Unit) -> Unit) {
+    constructor(context: Context, elapsed: () -> Long, later: (work: () -> Unit) -> Unit) : this(elapsed, AndroidLock(context), later)
 
     /** The lock of Android. */
     interface Phone {
@@ -26,8 +26,9 @@ internal class WakeLocks(private val elapsed: () -> Long, private val phone: Pho
     /** How long the phone was kept awake. */
     val time = AwakeTime(elapsed)
 
-    /** Until when Android keeps the phone awake for us. */
+    /** Until when Android keeps the phone awake for us. It changes only once Android has answered. */
     private var until = 0L
+    private var isPlanned = false
 
     /** A lock that somebody holds. Releasing it twice is harmless. */
     inner class Held internal constructor(private var deadline: Long?) {
@@ -35,22 +36,54 @@ internal class WakeLocks(private val elapsed: () -> Long, private val phone: Pho
             synchronized(this@WakeLocks) {
                 time.end(deadline ?: return)
                 deadline = null
-                if (time.isAwake || until == 0L) return
-                until = 0
-                runCatching { phone.letGo() }
+                if (time.last == null && until != 0L) plan()
             }
         }
     }
 
-    /** Takes a lock for at most [maxMs]. */
-    @Synchronized
+    /** Takes a lock for at most [maxMs]. When this returns, the phone stays awake. */
     fun take(maxMs: Long = MAX_MS): Held {
         val limit = maxMs.coerceIn(1, MAX_MS)
-        if (elapsed() + limit > until) {
-            // A little longer than needed, otherwise the next one a millisecond later would have to ask again.
-            until = if (runCatching { phone.hold(limit + SPARE_MS) }.isSuccess) elapsed() + limit + SPARE_MS else 0
+        val held: Held
+        synchronized(this) {
+            held = Held(time.begin(limit))
+            val sure = until - elapsed()
+            if (sure >= limit) return held
+            if (sure >= SURE_MS) {
+                plan()
+                return held
+            }
         }
-        return Held(time.begin(limit))
+        settle()
+        return held
+    }
+
+    private fun plan() {
+        if (isPlanned) return
+        isPlanned = true
+        later(::settle)
+    }
+
+    /** Tells Android what is needed now. One call after the other, and nobody else waits for it here. */
+    private fun settle() {
+        synchronized(phone) {
+            val last = synchronized(this) {
+                isPlanned = false
+                val last = time.last
+                if (last == null && until == 0L || last != null && last <= until) return
+                // From here on whoever comes knows that the phone may fall asleep, and asks again.
+                if (last == null) until = 0
+                last
+            }
+            if (last == null) {
+                runCatching { phone.letGo() }
+                return
+            }
+            // A little longer than needed, otherwise the next one a millisecond later would have to ask again.
+            val wanted = last + SPARE_MS
+            val works = runCatching { phone.hold(wanted - elapsed()) }.isSuccess
+            synchronized(this) { until = if (works) wanted else 0 }
+        }
     }
 
     /** Runs [block] with a lock. */
@@ -67,6 +100,9 @@ internal class WakeLocks(private val elapsed: () -> Long, private val phone: Pho
         /** No single lock lasts longer. What needs more time goes on when the phone wakes up again. */
         const val MAX_MS = 10_000L
         private const val SPARE_MS = 2_000L
+
+        /** So long the lock has to last at least, for Android to have time to hold on to it. */
+        private const val SURE_MS = 4_000L
     }
 }
 
@@ -99,9 +135,9 @@ internal class AwakeTime(private val elapsed: () -> Long) {
         deadlines.remove(deadline)
     }
 
-    /** Whether somebody still needs the phone awake. */
-    val isAwake: Boolean
-        @Synchronized get() = elapsed().let { now -> deadlines.any { it > now } }
+    /** When the last lock that is still held ends, or null. */
+    val last: Long?
+        @Synchronized get() = deadlines.maxOrNull()?.takeIf { it > elapsed() }
 
     /** How long since when, for example `9 s in 61 min`. */
     @Synchronized

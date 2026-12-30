@@ -146,7 +146,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private val elapsed: () -> Long = SystemClock::elapsedRealtime
     private val phone = PhoneState(app)
     private val screens = Screens(app)
-    private val locks = WakeLocks(app, elapsed)
+    private val locks = WakeLocks(app, elapsed) { work -> scope.launch(Dispatchers.IO) { work() } }
     private val alarms = Alarms(app, ::isWanted) { openings.intent("/today", null) }
     private val secondNet = SecondNet(app)
     private val clock = ServerClock(System::currentTimeMillis, elapsed, phone::bootCount, phone::automaticTime)
