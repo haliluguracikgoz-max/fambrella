@@ -192,6 +192,11 @@ void main() {
     'chat',
     'hands free',
     Links.chat(withAyse('zeynep')),
+    looks: const [
+      ...Look.all,
+      Look(language: FbLanguage.es, textScale: 2),
+      Look(language: FbLanguage.de, textScale: 2),
+    ],
     prepare: (app) {
       _prepare(app);
       usePhoneFolder();
@@ -335,6 +340,55 @@ void main() {
           ),
         ]),
       );
+    },
+  );
+  shotScreen(
+    'chat',
+    'app off',
+    Links.chat(withAyse('zeynep')),
+    looks: const [...Look.all, Look.arHuge],
+    prepare: (app) {
+      _prepare(app);
+      app.server.answer(
+        'GET $familyPath',
+        familyJson(
+          change: {
+            'zeynep': {
+              'presence': presenceJson(
+                'paused',
+                seen: const Duration(days: 2),
+                off: true,
+              ),
+            },
+          },
+        ),
+      );
+    },
+    act: (tester, app) async {
+      await tester.enterText(
+        find.byType(TextField),
+        ChatSamples(app.look.language).pickUp,
+      );
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(app.l10n.chatSend));
+      await tester.settle();
+    },
+  );
+  shotScreen(
+    'chat',
+    'microphone refused',
+    Links.chat(withAyse('zeynep')),
+    looks: const [Look.tr, Look.trDark, Look.ar, Look.trHuge],
+    prepare: _prepare,
+    act: (tester, app) async {
+      FakeMicrophone(isAllowedAlready: false, saysYes: false);
+      final finger = await holdDown(
+        tester,
+        find.bySemanticsLabel(app.l10n.chatRecord),
+        const Duration(milliseconds: 500),
+      );
+      await finger.up();
+      await tester.settle();
     },
   );
   shotScreen('chat', 'quick replies', '/quick-replies', prepare: _prepare);

@@ -38,6 +38,15 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
 - `/consent/health` comes before the first medicine, health card or mood of a person: `if (!await ensureHealthConsent(context)) return;` opens it only when it is needed.
 - `/location-disclosure` (`Links.locationDisclosure`) is the only place that calls `fix(Guard.location)` and `fix(Guard.backgroundLocation)`, because Google wants our own words directly before Android's question. Everybody else opens it: `await context.push<bool>(Links.locationDisclosure)`.
 
+## The map
+
+`FbMap` is the only map. On a phone it is `RealMap` over MapLibre, in tests `DrawnMap`, with the same items and the same camera. The streets come from our own service (`MAP_BASE`).
+
+- Faces, places, circles and ways are part of the native map, so that they stick to the streets under a finger. The names of the map give way to them.
+- **Nobody may vanish from the map.** There are graphics drivers that leave out every icon without a word, the software graphics of a virtual phone among them. So the first map after a start proves itself: `MapProof` puts a square where the faces are, below the picture for waiting, and `MapPixels.kt` looks for it on the screen. Not seen, or no answer: Flutter draws the faces above the map.
+- A virtual phone needs `-gpu host` for names and faces of MapLibre itself. With `-gpu swiftshader_indirect` one sees the other way.
+- When the map cannot load, `FbMapController.hasFailed` says so.
+
 ## What the check looks for
 
 `dart run tool/check.dart` reads `lib/features` and `lib/modules` for what the analyser cannot know, and the same runs with the tests: `left` and `right` that do not turn in Arabic, texts, colours and addresses written into the code, `Icons.`, `DateTime.now()`, a feature that imports another one, and a question for the location outside its page. Where it is meant, say why on the line or the one above: `// check:ignore a voice runs from left to right in every language`.
@@ -53,6 +62,8 @@ A redirect of a route is written with `redirectWith((read, state) => …)`. go_r
 Everybody has seven free days and then needs a licence of their own. `licenceProvider` says what the server last said about whoever is signed in; `isClosedProvider` is true when nothing lasts any longer. Then `AppStage.closed` leaves only `/licence`, the settings with what stays, leaving a family, what is still running and everything around SOS (`gate`). A feature does nothing about it: a refusal of the server (402 `licence_required`) closes the app by itself, and a phone without internet never closes. What it costs comes from the store alone, never from us.
 
 There are two ways to pay the same price, and the page shows only one of them. `Product.subscription` renews itself. `Product.year` is paid once, for somebody of 13 to 17 (`paysOnceProvider`), because a parent can approve that at Google and no subscription, and for a second person paid by the same Google account. Whoever pays once reads nothing about a subscription: words that differ are chosen in `licence_words.dart` and nowhere else. The server adds the year to what is left and says in `Licence.kind` which of the two runs.
+
+When it opens again, `LicenceController.take` is the one place that sees it: it connects anew, and it has the native side fetch what it may do (`syncNow`).
 
 `RevenueCatShop` is the only file that knows `purchases_flutter`. It needs `RC_KEY`, the public key of RevenueCat, as a `--dart-define`; without it the page says that there is no price at the moment. No key is in this repository. A key of the Test Store (`test_…`) works in debug builds only, `build.gradle.kts` refuses to build a release with it.
 

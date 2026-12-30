@@ -8,6 +8,7 @@ import 'package:fambrella/core/map/glides.dart';
 import 'package:fambrella/core/map/map_colors.dart';
 import 'package:fambrella/core/map/map_copyright.dart';
 import 'package:fambrella/core/map/map_photos.dart';
+import 'package:fambrella/core/map/map_proof.dart';
 import 'package:fambrella/core/map/map_scene.dart';
 import 'package:fambrella/core/map/map_view.dart';
 import 'package:fambrella/core/map/native_scene.dart';
@@ -38,6 +39,10 @@ class RealMap extends ConsumerStatefulWidget {
 class _RealMapState extends ConsumerState<RealMap>
     with SingleTickerProviderStateMixin
     implements MapSurface {
+  /// How long the native map may take to show what it was given, and to take it away.
+  static const _proofTime = Duration(seconds: 3);
+  static const _proofStep = Duration(milliseconds: 80);
+
   /// To the same thing in a new middle.
   static const _shift = Duration(milliseconds: 300);
 
@@ -59,6 +64,13 @@ class _RealMapState extends ConsumerState<RealMap>
 
   /// The streets are there, and so is everything on them.
   bool _isReady = false;
+
+  /// The native map does not show the faces on this phone, or nobody can tell, so they
+  /// are drawn above it.
+  bool _isDrawnAbove = false;
+
+  /// Whenever something has moved on the way to its new place.
+  final _moved = ValueNotifier(0);
 
   late MapCamera _camera = widget.setup.camera;
   bool _isByHand = false;
@@ -92,6 +104,7 @@ class _RealMapState extends ConsumerState<RealMap>
     _ticker.dispose();
     _photos.dispose();
     _view.dispose();
+    _moved.dispose();
     super.dispose();
   }
 
@@ -220,11 +233,13 @@ class _RealMapState extends ConsumerState<RealMap>
     _glides.pass(elapsed - _lastTick);
     _lastTick = elapsed;
     if (!_glides.isMoving) _ticker.stop();
+    _moved.value++;
     unawaited(_send());
   }
 
   bool _isSending = false;
   bool _isStale = false;
+  GeoPoint? _proof;
 
   /// One at a time. What changes in the meantime goes with the next one.
   Future<void> _send() async {
@@ -234,7 +249,15 @@ class _RealMapState extends ConsumerState<RealMap>
     while (_isStale && mounted) {
       _isStale = false;
       final native = _native;
-      if (native != null) await quietly(() => native.show(_scene, _glides));
+      if (native == null) continue;
+      await quietly(
+        () => native.show(
+          _scene,
+          _glides,
+          proof: _proof,
+          symbols: !_isDrawnAbove,
+        ),
+      );
     }
     _isSending = false;
   }
@@ -273,7 +296,50 @@ class _RealMapState extends ConsumerState<RealMap>
     if (!mounted || _native != native) return;
     _patience?.cancel();
     widget.setup.controller?.hasFailed.value = false;
-    setState(() => _isReady = true);
+    final draws = ref.read(mapProofProvider).draws ?? await _prove(native);
+    if (!mounted || _native != native) return;
+    setState(() {
+      _isDrawnAbove = !draws;
+      _isReady = true;
+    });
+    if (!draws) await _send();
+  }
+
+  /// Finds out whether the native map shows the faces. A phone that does not answer
+  /// counts as one that does not show them, until the next map.
+  Future<bool> _prove(NativeScene native) async {
+    final proof = ref.read(mapProofProvider);
+    final read = ref.read(readMapProvider);
+    final size = _size * native.ratio;
+    final points = MapProof.pointsIn(size);
+    Future<bool?> look() async {
+      final maps = await read(size, points);
+      return maps == null ? null : MapProof.isSeen(maps);
+    }
+
+    Future<bool?> until({required bool isSeen}) async {
+      bool? last;
+      for (var time = Duration.zero; time < _proofTime; time += _proofStep) {
+        if (!mounted || _native != native) return null;
+        if (isSeen && _proof != _view.value.center) {
+          _proof = _view.value.center;
+          await _send();
+        }
+        last = await look() ?? last;
+        if (last == isSeen) break;
+        await Future<void>.delayed(_proofStep);
+      }
+      return last;
+    }
+
+    final draws = await until(isSeen: true);
+    _proof = null;
+    await _send();
+    if (draws == null) return false;
+    // Nobody shall ever see the square itself.
+    final isGone = !draws || await until(isSeen: false) == false;
+    if (isGone) proof.draws = draws;
+    return draws && isGone;
   }
 
   /// MapLibre never says that it cannot load, and goes on trying. Without a connection
@@ -389,6 +455,7 @@ class _RealMapState extends ConsumerState<RealMap>
           final isFirst = _style == null;
           _style = style;
           _native = null;
+          _proof = null;
           _isReady = false;
           if (!isFirst) _beginToWait();
         }
@@ -430,6 +497,8 @@ class _RealMapState extends ConsumerState<RealMap>
                 child: CustomPaint(painter: _Waiting(this, land)),
               ),
             ),
+            if (_isDrawnAbove)
+              IgnorePointer(child: CustomPaint(painter: _Symbols(this))),
             ValueListenableBuilder(
               valueListenable: _view,
               builder: (context, view, _) => Stack(
@@ -457,9 +526,25 @@ class _RealMapState extends ConsumerState<RealMap>
   }
 }
 
+/// The faces above the streets, on a phone whose native map leaves them out.
+class _Symbols extends CustomPainter {
+  _Symbols(this.map)
+    : super(repaint: Listenable.merge([map._view, map._moved]));
+
+  final _RealMapState map;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      paintSymbols(canvas, map._scene, map._view.value, glides: map._glides);
+
+  @override
+  bool shouldRepaint(_Symbols old) => true;
+}
+
 /// The faces on plain land, until the streets are there.
 class _Waiting extends CustomPainter {
-  _Waiting(this.map, this.land) : super(repaint: map._view);
+  _Waiting(this.map, this.land)
+    : super(repaint: Listenable.merge([map._view, map._moved]));
 
   final _RealMapState map;
   final Color land;
@@ -467,7 +552,7 @@ class _Waiting extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = land);
-    paintScene(canvas, map._scene, map._view.value);
+    paintScene(canvas, map._scene, map._view.value, glides: map._glides);
   }
 
   @override
