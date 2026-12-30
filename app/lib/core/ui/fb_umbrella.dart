@@ -82,6 +82,10 @@ class FbUmbrella extends StatefulWidget {
   /// What the umbrella takes below [edge], with its round tips.
   static const _below = drop + 4;
 
+  /// One hangs on the screen already, or did a moment ago. The canopy of home goes on
+  /// from it and does not open a second time.
+  static bool get isOpen => _FbUmbrellaState._seen != _Pose.away;
+
   /// How long it takes from one page to the next.
   static const move = Duration(milliseconds: 350);
 

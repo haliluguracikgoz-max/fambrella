@@ -89,7 +89,7 @@
     <!-- For people who listen instead of looking -->
     <string name="fb_widget_spoken_person">%1$s: %2$s</string>
     <string name="fb_widget_spoken_and">%1$s, %2$s</string>
-    <string name="fb_widget_spoken_sos">SOS, acil durum düğmesi</string>
+    <string name="fb_widget_spoken_sos">SOS, acil durum butonu</string>
     <string name="fb_widget_spoken_call">%1$s aranır. Ailene haber gitmez.</string>
     <plurals name="fb_widget_spoken_others">
         <item quantity="one">%1$s kişi daha</item>
