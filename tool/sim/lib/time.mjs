@@ -53,6 +53,12 @@ export const addDays = (day, count) => iso(Date.parse(`${day}T12:00:00.000Z`) + 
 /** 1 Monday to 7 Sunday. */
 export const weekday = (day) => new Date(`${day}T12:00:00.000Z`).getUTCDay() || 7;
 
+/**
+ * So far the phones are ahead of the server. What it says about the time is always a little old when it arrives, and with a
+ * clock that is late, a position sent right after a change would seem to be from before it.
+ */
+export const BLINK = 250;
+
 /** The time of the server. When a test moves its clock, all phones move along. */
 export class World {
   phones = new Set();
@@ -86,22 +92,35 @@ export class World {
 
   /** Takes over the clock of the server. */
   async meet() {
-    this.#ahead = (await this.#dev.clock()) - Date.now();
+    this.#follow(await this.#dev.clock());
   }
 
   /** Begins at another moment, for an empty database. */
   async start(at) {
-    this.#ahead = (await this.#dev.setClock(at)) - Date.now();
+    this.#follow(await this.#dev.setClock(at));
   }
 
   /** Time goes by, and the phones live on meanwhile: a sign of life every 15 minutes, reminders on time. */
   async pass(duration, { step = '15 min' } = {}) {
     for (let left = ms(duration); left > 0;) {
       const part = Math.min(left, ms(step));
-      this.#ahead = (await this.#dev.advance(part)) - Date.now();
+      await this.#move(part);
       left -= part;
-      await Promise.all([...this.phones].map((phone) => phone.tick()));
     }
+  }
+
+  /** For so long nothing happens, as if the server had been switched off. What was due meanwhile comes late. */
+  async withoutServer(duration) {
+    await this.#move(ms(duration), { away: true });
+  }
+
+  async #move(time, how) {
+    this.#follow(await this.#dev.advance(time, how));
+    await Promise.all([...this.phones].map((phone) => phone.tick()));
+  }
+
+  #follow(serverTime) {
+    this.#ahead = serverTime - Date.now() + BLINK;
   }
 
   /** Something takes this long, and nobody minds how it goes by. */
@@ -109,10 +128,10 @@ export class World {
     return this.movable ? this.pass(duration) : sleep(duration);
   }
 
-  /** On to the next moment at which the clocks on the wall show this time. */
+  /** On to the next moment at which the clocks on the wall show this time. What is due then has just happened. */
   async until(time, options) {
     let at = momentOf(this.today(), time, this.zone);
     if (at <= this.now()) at = momentOf(this.today(1), time, this.zone);
-    await this.pass(at - this.now(), options);
+    await this.pass(at + ms('1 s') - this.now(), options);
   }
 }

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "phoneLabel": "Phone",
+  "phoneLabel": "Phone number",
   "phoneShort": "This is a short service number, not a person’s number.",
   "@phoneShort": {
     "description": "Somebody typed 112, 155 or 911 as the number of a person."

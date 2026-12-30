@@ -52,6 +52,9 @@ describe('the health card', () => {
     });
     expect(await cardOf(nermin)).toEqual(card);
     expect(kit.pushes(nermin)).toEqual([]);
+
+    // A field that somebody has emptied.
+    expect(await write(nermin, nermin, { ...FACTS, notes: ' ' })).toMatchObject({ notes: null });
   });
 
   test('is read by admins and caregivers, and changed by the person and admins', async () => {

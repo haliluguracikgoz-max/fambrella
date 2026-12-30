@@ -42,6 +42,7 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
     DATABASE_URL: `postgres://fambrella@127.0.0.1:${DATABASE_PORT}/${database}`,
     MEDIA_DIR: join(tmpdir(), `${database}-media`),
     CLIENT_IP_HEADER: 'x-real-ip', // every virtual phone names its own address
+    MAIL_REPLY_TO: 'fambrella@example.com', // that is us: reports come here
     MAIL_DAILY_LIMIT: '1000000',
     MAIL_MONTHLY_LIMIT: '1000000',
     LOG_LEVEL: 'info',
