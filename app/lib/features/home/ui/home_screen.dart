@@ -172,7 +172,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           approximateRadiusM: place.approximate ? place.radiusM : null,
           accuracyM: place.point.accuracy,
           onTap: () => _select(member.id),
-          spoken: member.firstName,
         ),
   ];
 }
