@@ -1881,6 +1881,12 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false
+        },
+        "unreachable_at": {
+          "name": "unreachable_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -7474,17 +7480,29 @@
           "primaryKey": true,
           "notNull": true
         },
-        "member_ids": {
-          "name": "member_ids",
-          "type": "uuid[]",
+        "to_family": {
+          "name": "to_family",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "people": {
+          "name": "people",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
-        "contact_ids": {
-          "name": "contact_ids",
-          "type": "uuid[]",
+        "all_contacts": {
+          "name": "all_contacts",
+          "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
+        },
+        "contacts": {
+          "name": "contacts",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {},
@@ -7504,6 +7522,82 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.silent_sos_left_out": {
+      "name": "silent_sos_left_out",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "other_id": {
+          "name": "other_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "silent_sos_left_out_other_idx": {
+          "name": "silent_sos_left_out_other_idx",
+          "columns": [
+            {
+              "expression": "other_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "silent_sos_left_out_user_id_users_id_fk": {
+          "name": "silent_sos_left_out_user_id_users_id_fk",
+          "tableFrom": "silent_sos_left_out",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "silent_sos_left_out_other_id_users_id_fk": {
+          "name": "silent_sos_left_out_other_id_users_id_fk",
+          "tableFrom": "silent_sos_left_out",
+          "tableTo": "users",
+          "columnsFrom": [
+            "other_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "silent_sos_left_out_user_id_other_id_pk": {
+          "name": "silent_sos_left_out_user_id_other_id_pk",
+          "columns": [
+            "user_id",
+            "other_id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -8906,6 +9000,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "635e07c1-66a9-48a4-8044-0f79d177d65c",
+  "id": "4fd4adff-587b-4da2-9314-825e7551d151",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
