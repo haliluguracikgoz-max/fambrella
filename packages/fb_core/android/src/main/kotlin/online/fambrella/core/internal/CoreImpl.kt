@@ -425,7 +425,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
             override fun facts(): JsonObject {
                 // Somebody may have changed something in the settings of Android.
-                guards.refresh()
+                guards.look()
                 return buildJsonObject {
                     put("at", now().toIso())
                     put("timezone", ZoneId.systemDefault().id)

@@ -54,6 +54,11 @@ internal class GuardsImpl(
 
     override fun refresh() {
         expiry.ask()
+        look()
+    }
+
+    /** The same without a question to the Play services, which phones before Android 11 need. For every sign of life. */
+    fun look() {
         val facts = facts()
         val now = Guard.entries.associateWith { GuardRules.state(it, facts) }
         val before = _states.value
