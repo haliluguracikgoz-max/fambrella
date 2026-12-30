@@ -18,8 +18,10 @@ import kotlinx.coroutines.yield
 import online.fambrella.alert.R
 import online.fambrella.alert.Standing
 import online.fambrella.alert.sos.SosRecord
+import online.fambrella.alert.sos.trace
 import online.fambrella.alert.ui.FullScreen
 import online.fambrella.core.Face
+import online.fambrella.core.Reach
 import online.fambrella.core.SosEnd
 
 /**
@@ -77,7 +79,10 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
             // Some news is that nothing has happened for a while.
             val time = flow { while (true) { emit(Unit); delay(REFRESH_MS) } }
             val config = part.core.config
-            combine(listOf(isReady, driver.current, driver.byHand, step, config, time)) { page() }.collect(view::show)
+            combine(listOf(isReady, driver.current, driver.byHand, step, config, time)) { page() }.collect {
+                view.show(it)
+                traceNews()
+            }
         }
     }
 
@@ -101,6 +106,16 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
 
     private fun running(): SosRecord? = story.running(driver.current.value)
 
+    private var traced: String? = null
+
+    private fun traceNews() {
+        val people = running()?.people ?: return
+        fun count(vararg of: Reach) = people.count { it.reach in of }
+        val news = "reached ${count(Reach.Reached, Reach.Seen, Reach.Coming)}, seen ${count(Reach.Seen, Reach.Coming)}, coming ${count(Reach.Coming)}"
+        if (news != traced) trace("page shows $news")
+        traced = news
+    }
+
     private fun page(): SosPage {
         val running = running()
         val over = story.end
@@ -119,6 +134,7 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
     // What the person does
 
     override fun onHeld() {
+        trace("held")
         step.value = Step.Rest
         story.forget()
         part.startSos()
