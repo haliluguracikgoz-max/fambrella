@@ -91,22 +91,30 @@ enum PauseReason {
 /// The state of location sharing on this phone.
 @immutable
 class TrackingState {
-  const TrackingState(this.mode, [this.reason]);
+  const TrackingState(this.mode, {this.reason, this.approximate = false});
 
   factory TrackingState.fromJson(Map<String, dynamic> json) => TrackingState(
     TrackingMode.values.asNameMap()[json['mode']] ?? TrackingMode.off,
-    PauseReason.values.asNameMap()[json['reason']],
+    reason: PauseReason.values.asNameMap()[json['reason']],
+    approximate: json['approximate'] == true,
   );
 
   final TrackingMode mode;
   final PauseReason? reason;
 
-  @override
-  bool operator ==(Object other) =>
-      other is TrackingState && other.mode == mode && other.reason == reason;
+  /// Android gives the app only the approximate location. Then a place is
+  /// known to within some kilometres, and arrivals are not noticed.
+  final bool approximate;
 
   @override
-  int get hashCode => Object.hash(mode, reason);
+  bool operator ==(Object other) =>
+      other is TrackingState &&
+      other.mode == mode &&
+      other.reason == reason &&
+      other.approximate == approximate;
+
+  @override
+  int get hashCode => Object.hash(mode, reason, approximate);
 
   @override
   String toString() =>

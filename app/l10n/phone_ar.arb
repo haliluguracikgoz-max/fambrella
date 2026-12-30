@@ -1,0 +1,10 @@
+{
+  "@@locale": "ar",
+  "phoneLabel": "رقم الهاتف",
+  "phoneShort": "هذا رقم خدمة قصير، وليس رقم شخص.",
+  "phoneNoCountry": "أضف رمز البلد في البداية، مثل {example}.",
+  "phoneTooFew": "هذا الرقم ناقص.",
+  "phoneTooMany": "هذا الرقم أطول من اللازم.",
+  "phoneCheck": "{number}: راجع الأرقام مرة أخرى",
+  "phoneCallsOnly": "{number}: للمكالمات فقط، ولا تصله رسائل نصية"
+}

@@ -96,6 +96,7 @@ async function remindersOf(
       if (at < plannedAt || expiresAt <= now || at > plus(now, `${DAYS}d`)) continue;
       const text = writeWhen(ctx, reader, when, at);
       reminders.push({
+        memberId: me.id,
         id: `event:${id}:${day}:${minutes}`,
         at,
         kind: 'event',

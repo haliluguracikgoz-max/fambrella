@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { Track } from '../lib/geo.mjs';
+import { about } from '../lib/people.mjs';
 import { sleep } from '../lib/time.mjs';
-import { AT, PLACES, ids, prescribe, same, soon, write } from './stage.mjs';
+import { AT, PLACES, ids, prescribe, running, same, soon, sosOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child' }; // Ayşe is Zeynep's close contact
 
@@ -13,7 +14,7 @@ async function once(person, match, what) {
   await person.phone.envelopes.none(match, { what: `${person.name}: ${what} once more`, during: '1 s' });
 }
 
-const says = (...words) => ({ notify }) => notify && words.every((word) => `${notify.title} ${notify.body}`.includes(word));
+const says = (...words) => about(null, words);
 
 export default feature(26, 'Everything twice, and a quiet configuration', ({ also }) => {
   for (const [when, how] of [['after', 'and again after its answer got lost'], ['together', 'over the link and HTTP at the same moment']]) {
@@ -26,6 +27,7 @@ export default feature(26, 'Everything twice, and a quiet configuration', ({ als
     };
 
     also(`"İyiyim", a question, battery, off and on have one effect when the phone sends them ${how}`, async (stage) => {
+      const { world } = stage;
       const { ayse, mehmet, zeynep } = await twice(stage);
       await zeynep.phone.ok();
       for (const person of [ayse, mehmet]) await once(person, says('Zeynep'), 'her "İyiyim"');
@@ -39,6 +41,7 @@ export default feature(26, 'Everything twice, and a quiet configuration', ({ als
       await zeynep.phone.batteryAt(14);
       await once(ayse, says('Zeynep', '14'), 'the low battery');
       await zeynep.phone.switchOff();
+      await world.pass('5.5 min'); // before that it may be a restart
       await once(ayse, says('Zeynep', '14'), 'the phone that was switched off');
       assert.equal((await ayse.list('/feed')).filter(({ type }) => type === 'phone.off').length, 1);
     });
@@ -49,11 +52,11 @@ export default feature(26, 'Everything twice, and a quiet configuration', ({ als
       await zeynep.phone.goTo(AT.school);
       const { id } = await zeynep.phone.sos();
       for (const person of [ayse, mehmet]) await once(person, 'sos.start', 'the SOS');
-      const [sos, ...more] = await ayse.list('/sos?status=active');
+      const [sos, ...more] = await running(ayse);
       assert.deepEqual([sos.id, more.length], [id, 0]);
       await zeynep.phone.goTo(AT.library);
       await zeynep.phone.settled();
-      const { track } = await ayse.get(`/sos/${id}`);
+      const { track } = await sosOf(ayse, id);
       assert.equal(new Set(track.map((point) => JSON.stringify(point))).size, track.length, 'a position stands there twice');
       await zeynep.phone.safe();
       for (const person of [ayse, mehmet]) await once(person, 'sos.end', 'its end');

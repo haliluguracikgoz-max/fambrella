@@ -112,7 +112,9 @@ class _ContactSheetState extends ConsumerState<_ContactSheet> {
     final l10n = context.l10n;
     final sure = await confirmFb(
       context,
-      title: l10n.contactRemoveAsk(name: widget.contact!.name),
+      title: l10n.contactRemoveAsk(
+        name: context.format.isolate(widget.contact!.name),
+      ),
       message: l10n.contactRemoveMeans,
       action: l10n.contactRemove,
       destructive: true,
@@ -158,32 +160,30 @@ class _ContactSheetState extends ConsumerState<_ContactSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final format = context.format;
     final c = context.colors;
-    final isNew = widget.contact == null;
+    final t = context.type;
+    final contact = widget.contact;
     final error = _error;
     // Keeps the list alive while the sheet is open.
     ref.listen(emergencyContactsProvider(widget.memberId), (_, _) {});
     return FbSheet(
-      title: l10n.contactTitle,
-      message: l10n.contactWhat,
+      title: contact == null ? l10n.contactNew : format.isolate(contact.name),
       actions: [
         if (error != null)
           Semantics(
             liveRegion: true,
-            child: Text(
-              error.text(l10n),
-              style: context.type.caption.tinted(c.sosText),
-            ),
+            child: Text(error.text(l10n), style: t.caption.tinted(c.sosText)),
           ),
         ListenableBuilder(
           listenable: Listenable.merge([_name, _phone]),
           builder: (_, _) => FbButton(
-            isNew ? l10n.contactAdd : l10n.coreSave,
+            contact == null ? l10n.contactAdd : l10n.coreSave,
             busy: _isBusy,
             onPressed: _isReady ? () => unawaited(_save()) : null,
           ),
         ),
-        if (!isNew)
+        if (contact != null)
           FbButton.destructive(
             l10n.contactRemove,
             expand: true,
@@ -192,15 +192,16 @@ class _ContactSheetState extends ConsumerState<_ContactSheet> {
       ],
       children: [
         Padding(
-          padding: FbSpace.page.copyWith(top: 4),
+          padding: FbSpace.page.copyWith(top: 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 16,
+            spacing: 12,
             children: [
               FbTextField(
                 controller: _name,
-                label: l10n.contactName,
-                autofocus: isNew,
+                hint: l10n.contactName,
+                spokenLabel: l10n.contactName,
+                autofocus: contact == null,
                 maxLength: 60,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
@@ -217,9 +218,24 @@ class _ContactSheetState extends ConsumerState<_ContactSheet> {
               FbTextField(
                 controller: _relation,
                 focusNode: _relationFocus,
-                label: l10n.contactRelation,
-                hint: l10n.contactRelationHint,
+                hint: l10n.contactRelation,
+                spokenLabel: l10n.contactRelation,
                 maxLength: 40,
+              ),
+              ValueListenableBuilder(
+                valueListenable: _name,
+                builder: (_, name, _) => Text(
+                  [
+                    l10n.contactWhat,
+                    if (contact == null)
+                      name.text.trim().isEmpty
+                          ? l10n.contactTellThem
+                          : l10n.contactTell(
+                              name: format.isolate(name.text.trim()),
+                            ),
+                  ].join('\n'),
+                  style: t.caption.tinted(c.inkSoft),
+                ),
               ),
             ],
           ),
