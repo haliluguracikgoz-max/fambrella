@@ -5,7 +5,7 @@ import { reports, users } from '../../db/schema/index.ts';
 import type { Client } from '../../testing/client.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 import { joinLater, leave, openWith, say } from '../chat/testing.ts';
-import { closeReport, decide, dueAt, openReports, readFile, readReport } from './desk.ts';
+import { closeReport, decide, dueAt, openReports, readFile, readReport, takeBack } from './desk.ts';
 
 const SUPPORT = 'support@example.com';
 const kit = await createKit({ env: { MAIL_REPLY_TO: SUPPORT } });
@@ -226,10 +226,20 @@ describe('for whoever reads them', () => {
     expect(await read(harmless)).toMatchObject({ outcome: 'nothing', others: 1 });
     expect(await read(serious)).toMatchObject({ outcome: 'suspended', closedAt: kit.clock.now() });
 
-    await decide(kit.ctx, serious, 'restore');
+    expect(await takeBack(kit.ctx, serious)).toBe(true);
     await kit.settle();
     expect((await kemal.me()).suspended).toBe(false);
     expect(await read(serious)).toMatchObject({ outcome: 'nothing' });
+  });
+
+  test('a suspension is taken back before the server has come to it: it never happens', async () => {
+    const { ayse, kemal } = await kit.family({ members: { ayse: 'owner', kemal: 'adult' } });
+    const id = await send(ayse, about('member', kemal.id));
+    await decide(kit.ctx, id, 'suspend');
+    expect(await takeBack(kit.ctx, id)).toBe(false);
+    await kit.settle();
+    expect((await kemal.me()).suspended).toBe(false);
+    expect(await read(id)).toMatchObject({ outcome: null });
   });
 
   test('a report outlives the account, but not for ever', async () => {

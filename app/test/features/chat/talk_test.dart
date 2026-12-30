@@ -1,5 +1,6 @@
 import 'package:fambrella/features/chat/ui/line_view.dart';
 import 'package:fambrella/features/chat/ui/message_list.dart';
+import 'package:fambrella/features/chat/ui/talk_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -80,6 +81,48 @@ void main() {
     });
     await tester.settle();
     expect(_foot(app.l10n.chatRead), findsOne, reason: 'only the last one');
+  });
+
+  testApp('their Fambrella is off: said at the top, and nothing has arrived', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    app.server
+      ..answer(
+        'GET $familyPath',
+        familyJson(
+          change: {
+            'zeynep': {
+              'presence': presenceJson(
+                'paused',
+                seen: const Duration(days: 2),
+                off: true,
+              ),
+            },
+          },
+        ),
+      )
+      ..answer(
+        'GET $familyPath/locations',
+        locationsJson(hidden: {'zeynep': 'no_data'}),
+      );
+    await _open(tester, app, _zeynep);
+    expect(find.text('Fambrella telefonunda kapalı, 2 gündür'), findsOne);
+    expect(
+      tester
+          .widget<FbAvatar>(
+            find.descendant(
+              of: find.byType(TalkBar),
+              matching: find.byType(FbAvatar),
+            ),
+          )
+          .state,
+      FbPersonState.paused,
+    );
+    await _write(tester, app, 'Orada mısın?');
+    expect(_foot(app.l10n.chatSent), findsOne);
+    expect(_foot(app.l10n.chatDelivered), findsNothing);
   });
 
   testApp('without internet it waits, says so, and goes once', (

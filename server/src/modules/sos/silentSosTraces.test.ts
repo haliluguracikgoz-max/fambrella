@@ -184,7 +184,9 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
   if (isSilent) {
     await end(zeynep, sosId);
   } else {
-    // She has the talk open, and the app is back a moment before the rest of the phone.
+    // She has the talk open, and the app is back a moment before the rest of the phone. It can only say that she has
+    // read what it has fetched.
+    for (const id of [alone, together]) await zeynep.get(`/conversations/${id}/messages`);
     await reads();
     await zeynep.phone.online();
   }
