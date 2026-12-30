@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- A stopwatch, a third of the time left. -->
+  <use href="_shelter.svg#shelter"/>
+  <rect x="88" y="103" width="24" height="9" rx="4" fill="var(--tone,#A3ADC4)"/>
+  <circle cx="100" cy="148" r="38" fill="var(--body,#FFFFFF)"/>
+  <path fill="var(--tone,#A3ADC4)" d="M100 148V121A27 27 0 0 1 123.38 161.5Z"/>
+  <path fill="none" stroke="var(--detail,#141E33)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M100 148L120.78 160"/>
+  <circle cx="100" cy="148" r="5.5" fill="var(--detail,#141E33)"/>
+</svg>

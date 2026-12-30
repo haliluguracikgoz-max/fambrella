@@ -40,3 +40,16 @@ export async function refreshPhones(ctx: Ctx, familyId: string): Promise<void> {
   const family = await ctx.access.family(familyId);
   await ctx.deviceConfig.touch(family.map((member) => member.userId));
 }
+
+/** Something about a person is different in all their families: the name, the number or the photo. */
+export async function refreshEverywhere(ctx: Ctx, userId: string): Promise<void> {
+  for (const { familyId, id } of await ctx.access.memberships(userId)) {
+    await refreshScreens(ctx, familyId, id);
+    await refreshPhones(ctx, familyId);
+  }
+}
+
+/** A name or a photo that others see is a way of writing to them too. */
+export async function requireMayShow(ctx: Ctx, userId: string): Promise<void> {
+  for (const member of await ctx.access.memberships(userId)) ctx.access.requireNotSuspended(member);
+}

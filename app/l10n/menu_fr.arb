@@ -1,0 +1,7 @@
+{
+  "@@locale": "fr",
+  "menuPeople": "{n, plural, one{{n} personne} other{{n} personnes}}",
+  "menuOnlyYou": "Vous seulement, pour l’instant",
+  "menuWhichFamily": "Quelle famille ?",
+  "menuOtherFamily": "Changer de famille"
+}
