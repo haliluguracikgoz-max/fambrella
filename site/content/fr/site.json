@@ -1,0 +1,19 @@
+{
+  "skip": "Aller au contenu",
+  "homeLink": "Page d’accueil de Fambrella",
+  "language": "Langue",
+  "privacy": "Confidentialité",
+  "terms": "Conditions",
+  "delete": "Suppression du compte",
+  "soon": "Bientôt sur Google Play",
+  "soonNote": "D’abord sur Android, puis sur iPhone.",
+  "get": "Disponible sur Google Play",
+  "getNote": "Pour les téléphones Android. La version iPhone suivra.",
+  "updated": "Dernière mise à jour : {date}",
+  "contents": "Sommaire",
+  "notFound": {
+    "title": "Cette page est introuvable.",
+    "text": "L’adresse contient peut-être une erreur, ou la page a été déplacée. Si le lien vient de l’application, il faut l’ouvrir sur le téléphone où vous avez installé Fambrella.",
+    "action": "Retour à l’accueil"
+  }
+}

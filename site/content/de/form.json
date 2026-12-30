@@ -1,0 +1,32 @@
+{
+  "email": "E-Mail-Adresse deines Kontos",
+  "send": "Code senden",
+  "back": "Abbrechen",
+  "code": {
+    "title": "Gib den Code ein.",
+    "text": "Wir haben einen sechsstelligen Code an {email} geschickt. Er gilt 10 Minuten. Wenn du ihn nicht findest, schau auch im Spam-Ordner nach.",
+    "label": "Code aus der E-Mail",
+    "warning": "Dein Konto und deine Daten werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    "delete": "Konto löschen",
+    "again": "Neuen Code senden"
+  },
+  "families": {
+    "title": "Auch die Familie, die du leitest, wird gelöscht.",
+    "text": "Wenn du dein Konto löschst, wird jede Familie, die unten steht, für alle Mitglieder gelöscht, mit allem, was darin geteilt wurde. Soll eine Familie bestehen bleiben, übergib ihre Leitung vorher in der App an ein erwachsenes Mitglied.",
+    "delete": "Konto und Familie löschen"
+  },
+  "done": {
+    "title": "Zu dieser Adresse gibt es kein Konto mehr.",
+    "text": "Wenn es ein Konto mit {email} gab, ist es jetzt samt seinen Daten gelöscht. Ein Konto mit einer anderen Adresse musst du gesondert löschen.{{#plus}} Wenn du Fambrella Plus hast, kündige das Abo bei Google Play.{{/plus}}",
+    "home": "Zur Startseite"
+  },
+  "errors": {
+    "email": "Diese Adresse scheint unvollständig oder falsch zu sein. Gib sie bitte noch einmal ein.",
+    "code": "Der Code stimmt nicht.",
+    "left": "Verbleibende Versuche: {left}",
+    "expired": "Dieser Code gilt nicht mehr. Lass dir einen neuen schicken.",
+    "wait": "Das ging etwas zu schnell. Warte eine Minute und versuch es dann noch einmal.",
+    "often": "Es gab zu viele Versuche. Probier es später noch einmal oder schreib an {support}.",
+    "down": "Wir erreichen unseren Server gerade nicht. Versuch es gleich noch einmal oder schreib an {support}."
+  }
+}

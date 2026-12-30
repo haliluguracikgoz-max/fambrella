@@ -1,0 +1,19 @@
+{
+  "skip": "Ir al contenido",
+  "homeLink": "Página de inicio de Fambrella",
+  "language": "Idioma",
+  "privacy": "Privacidad",
+  "terms": "Condiciones",
+  "delete": "Eliminar cuenta",
+  "soon": "Próximamente en Google Play",
+  "soonNote": "Primero para Android, después para iPhone.",
+  "get": "Disponible en Google Play",
+  "getNote": "Para teléfonos Android. La versión para iPhone llegará después.",
+  "updated": "Actualizado el {date}",
+  "contents": "Contenido",
+  "notFound": {
+    "title": "La página que buscas no está aquí.",
+    "text": "Puede que la dirección esté mal escrita o que la página se haya movido. Si el enlace viene de la aplicación, ábrelo en el teléfono donde tienes Fambrella.",
+    "action": "Volver al inicio"
+  }
+}

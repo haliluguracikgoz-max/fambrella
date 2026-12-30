@@ -1,0 +1,63 @@
+---
+title: Delete your account
+description: How to delete your Fambrella account on this page, in the app or by email, what gets deleted and what is kept.
+updated: 2026-12-30
+controllerMissing: [Name of the developer to be added]
+addressMissing: [Postal address to be added]
+---
+
+You can delete your account yourself, on this page or in the app. This page is for the **Fambrella** app on Google Play. Developer: {{controller}}.
+
+{{#plus}}
+> If you have Fambrella Plus, first cancel it on the [Google Play subscriptions page](https://play.google.com/store/account/subscriptions). Deleting your account does not cancel the subscription.
+
+{{/plus}}
+## On this page {#web}
+
+You don’t need the app for this. Enter the email address of your account and we’ll send you a six-digit code. Once you’ve entered the code and confirmed, your account is deleted.
+
+{{form}}
+
+## In the app {#app}
+
+1. Open the **Menu** tab in Fambrella and go to **Settings**.
+2. Tap **Privacy and my data**, then **Delete my account**.
+3. Read what will be deleted and confirm.
+
+If you’d like a copy of your data, first tap **Download my data** under **Privacy and my data**.
+
+If you’re the owner of the family and there are others in it, the app first asks what should happen: you can hand the family over to another adult member or delete it.
+
+## By email {#email}
+
+If neither way works, write “Delete my account” to {{email}} from the email address of your account. We’ll use the same address to check that it was you who wrote. We’ll delete your account within 30 days and let you know. If you’re the owner of a family, also tell us who should take it over, or whether it should be deleted.
+
+## What gets deleted {#deleted}
+
+Your account and your data are deleted immediately (or, if you have an SOS running, as soon as it ends), and your photo and voice files within a day:
+
+- Your email address, name, phone number and photo
+- Your location, location history and sharing settings
+{{#health}}
+- Your medicines, dose records, health card and mood entries
+{{/health}}
+- Your messages and voice messages
+- Your SOS, siren, “How are you?”, safety timer and trip records
+- Your emergency contacts, our records about your phone and your open sessions
+
+## What is kept {#kept}
+
+| What | Why | How long |
+|---|---|---|
+| **Backups** | To restore the system after a failure | Up to 90 days, then deleted automatically |
+| **Technical logs and emails already sent** | For security and finding errors | Up to 30 days |
+| **Shared entries:** places, calendar entries and list items you added for your family | Because your family still uses them | Until your family deletes them, without your name |
+| **Family activity:** one entry with your name and role, saying that you left the family | So your family can see who left | Up to 90 days |
+| **Content reported to us:** if someone has reported you or one of your messages or photos | To look into abuse | Until 90 days after our review ends, but no longer than one year |
+{{#plus}}
+| **Purchase record** | Only if the law requires it | For as long as the law requires |
+{{/plus}}
+
+## Deleting only some of your data {#part}
+
+You don’t have to close your account to delete individual things. You can delete your messages, {{#health}}medicines, health card, mood entries, {{/health}}places and emergency contacts in the app.{{#health}} If you withdraw your consent for health information, all your health records are deleted, past doses included.{{/health}} To have your location history{{#health}}, past doses{{/health}} or anything else deleted, write to {{email}} from the email address of your account. Your account stays open.

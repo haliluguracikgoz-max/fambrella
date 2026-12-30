@@ -1,0 +1,63 @@
+---
+title: Hesap silme
+description: Fambrella hesabını bu sayfadan, uygulamadan ya da e-postayla nasıl silersin, neler silinir, neler kalır.
+updated: 2026-12-30
+controllerMissing: [Geliştiricinin adı eklenecek]
+addressMissing: [Açık adres eklenecek]
+---
+
+Hesabını bu sayfadan ya da uygulamadan kendin silebilirsin. Bu sayfa Google Play’deki **Fambrella** uygulaması içindir. Geliştirici: {{controller}}.
+
+{{#plus}}
+> Fambrella Plus’ın varsa aboneliğini önce [Google Play’deki abonelikler](https://play.google.com/store/account/subscriptions) sayfasından iptal et. Hesabını silmek aboneliği iptal etmez.
+
+{{/plus}}
+## Bu sayfadan {#web}
+
+Uygulamanın yüklü olması gerekmez. Hesabındaki e-posta adresini yaz, sana altı haneli bir kod gönderelim. Kodu girip onayladığında hesabın silinir.
+
+{{form}}
+
+## Uygulamadan {#app}
+
+1. Fambrella’da **Menü** sekmesini aç, **Ayarlar**’a gir.
+2. Önce **Gizlilik ve verilerim**, sonra **Hesabımı sil** satırına dokun.
+3. Nelerin silineceğini oku ve onayla.
+
+Bilgilerini saklamak istersen önce **Gizlilik ve verilerim** ekranında **Verilerimi indir** satırına dokun.
+
+Ailenin kurucusuysan ve ailede başka üyeler varsa uygulama önce aileye ne olacağını sorar. Kuruculuğu yetişkin bir üyeye devredebilir ya da aileyi silebilirsin.
+
+## E-postayla {#email}
+
+İkisi de olmazsa hesabındaki e-posta adresinden {{email}} adresine “Hesabımı silin” yaz. Yazanın sen olduğunu aynı adres üzerinden doğrularız. Hesabını en geç 30 gün içinde siler ve sana haber veririz. Ailenin kurucusuysan kuruculuğu kime devredeceğini ya da ailenin silinmesini istediğini de yaz.
+
+## Neler silinir {#deleted}
+
+Hesabın ve bilgilerin hemen (süren bir SOS’un varsa o bitince), fotoğraf ve ses dosyaların en geç bir gün içinde silinir:
+
+- E-posta adresin, adın, telefon numaran ve fotoğrafın
+- Konumun, konum geçmişin ve paylaşım ayarların
+{{#health}}
+- İlaçların, doz kayıtların, sağlık kartın ve ruh hali kayıtların
+{{/health}}
+- Yazılı ve sesli mesajların
+- SOS, siren, “Nasılsın?”, güvenlik sayacı ve yolculuk kayıtların
+- Acil durum kişilerin, telefonunun durum kayıtları ve açık oturumların
+
+## Neler kalır {#kept}
+
+| Kalan | Neden | Ne kadar süre |
+|---|---|---|
+| **Yedekler** | Bir arızadan sonra sistemi geri getirmek için | En çok 90 gün, sonra kendiliğinden silinir |
+| **Teknik kayıtlar ve gönderilmiş e-postalar** | Güvenliği sağlamak ve hataları bulmak için | En çok 30 gün |
+| **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri | Ailen kullanmaya devam ettiği için | Ailen silene kadar, senin adın olmadan |
+| **Ailenin akışı:** adını, rolünü ve aileden ayrıldığını gösteren tek bir kayıt | Ailen kimin ayrıldığını görebilsin diye | En çok 90 gün |
+| **Bize bildirilen içerik:** birisi bir mesajını, fotoğrafını ya da seni bize bildirdiyse | Kötüye kullanımı incelemek için | İncelememiz bitince 90 gün daha, toplamda en çok 1 yıl |
+{{#plus}}
+| **Satın alma kaydı** | Yalnızca yasa gerektirirse | Yasadaki süre kadar |
+{{/plus}}
+
+## Hesabını silmeden {#part}
+
+Yalnızca bazı bilgileri silmek için hesabını kapatman gerekmez. Mesajlarını, {{#health}}ilaçlarını, sağlık kartını, ruh hali kayıtlarını, {{/health}}yerleri ve acil durum kişilerini uygulamada silebilirsin.{{#health}} Sağlık bilgilerin için verdiğin rızayı geri alırsan geçmiş dozların dâhil bütün sağlık kayıtların silinir.{{/health}} Konum geçmişini{{#health}}, geçmiş dozları{{/health}} ya da başka bir bilgiyi sildirmek için hesabındaki e-posta adresinden {{email}} adresine yaz; hesabın açık kalır.

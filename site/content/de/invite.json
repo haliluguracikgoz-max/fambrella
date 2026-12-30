@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "title": "Du bist in eine Familie bei Fambrella eingeladen",
+    "description": "Öffne die Einladung und komm dazu. Mit wem du deinen Standort teilst, entscheidest du."
+  },
+  "you": "Du",
+  "title": "{inviter} lädt dich ein.",
+  "titleNamed": "Hallo {member},\n{inviter} lädt dich ein.",
+  "titleUnknown": "Du bist in eine Familie eingeladen.",
+  "text": "Unter dem Schirm ist ein Platz für dich frei. Wenn du dazukommst, entscheidest du selbst, mit wem du deinen Standort teilst.",
+  "family": "Familie",
+  "role": "Deine Rolle",
+  "roles": {
+    "owner": "Familienleitung",
+    "admin": "Admin",
+    "adult": "Erwachsen",
+    "elder": "Älteres Familienmitglied",
+    "child": "13–17 Jahre",
+    "caregiver": "{{#health}}Betreuungsperson{{/health}}{{^health}}Unterstützung{{/health}}"
+  },
+  "unknown": "Die Angaben zu deiner Einladung lassen sich gerade nicht abrufen. Ist der Code noch nicht abgelaufen, funktioniert er in der App trotzdem.",
+  "open": "In der App öffnen",
+  "missing": "Die App ist auf diesem Handy nicht installiert.",
+  "elsewhere": "Öffne diesen Link auf deinem Android-Handy oder gib den Code in der App ein.",
+  "codeLabel": "Dein Einladungscode",
+  "codeHelp": "Wenn sich der Link nicht öffnet, gib diesen Code in der App ein.",
+  "copy": "Code kopieren",
+  "copied": "Kopiert",
+  "valid": "Die Einladung gilt 48 Stunden und nur einmal.",
+  "invalid": {
+    "title": "Diese Einladung gilt nicht mehr.",
+    "text": "Vielleicht ist sie abgelaufen, wurde schon benutzt oder zurückgenommen. Einladungen gelten 48 Stunden und nur einmal. Bitte die Person, die dich eingeladen hat, um eine neue.",
+    "action": "Was ist Fambrella?"
+  }
+}

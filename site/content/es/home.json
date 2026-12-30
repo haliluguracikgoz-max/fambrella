@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "title": "Fambrella: Toda la familia bajo un mismo paraguas",
+    "description": "Ubicación compartida en ambos sentidos, botón de emergencia, {{#health}}recordatorios de medicamentos, {{/health}}chat y calendario familiar. Sin anuncios ni venta de datos."
+  },
+  "hero": {
+    "title": "Toda la familia bajo un mismo paraguas.",
+    "text": "Sabes que los tuyos están bien. Y en una emergencia, todos se enteran al mismo tiempo.",
+    "pick": "Elige a alguien de la familia",
+    "people": [
+      { "name": "Carmen", "says": "{{#health}}{name} tomó la pastilla de las 8:30{{/health}}{{^health}}{name} añadió limones a la lista{{/health}}" },
+      { "name": "Antonio", "says": "{name} dijo “Estoy bien” hace 10 minutos" },
+      { "name": "Laura", "says": "{name} vuelve a casa y llega en 14 minutos" },
+      { "name": "Mateo", "says": "{name} llegó a la escuela a las 8:42" },
+      { "name": "Sofía", "says": "{name} está en la biblioteca, batería al 15 %" }
+    ]
+  },
+  "where": {
+    "title": "Se acabó el “avísame cuando llegues”.",
+    "text": "Tu familia está en el mapa, bajo el paraguas. Cuando alguien llega a casa, a la escuela o al trabajo, lo sabes.",
+    "figure": { "title": "Mateo ya está en la escuela", "time": "8:42" },
+    "items": [
+      { "title": "Trayectos", "text": "Elige el destino y las personas que pueden ver tu trayecto. Cuando llegas, reciben un aviso y dejas de compartirlo automáticamente." },
+      { "title": "Historial de ubicaciones", "text": "El recorrido de un día en una sola línea sobre el mapa, con cada parada y su duración. Solo ves la parte que se compartió contigo." }
+    ]
+  },
+  "mutual": {
+    "title": "Si ves a alguien, también te ve a ti.",
+    "text": "Nadie puede verte sin que lo sepas. La ubicación se comparte en ambos sentidos y tú decides con quién.",
+    "figure": {
+      "you": "Tú",
+      "other": "Laura",
+      "switch": "Compartir mi ubicación con Laura",
+      "on": "Tú ves a Laura en el mapa y Laura te ve a ti.",
+      "off": "Ni tú ves a Laura ni Laura te ve a ti."
+    },
+    "items": [
+      { "title": "Persona por persona", "text": "Elige para cada miembro: ubicación exacta, aproximada o desactivada. Si quieres, solo durante una hora o hasta esta noche." },
+      { "title": "Sin secretos", "text": "Tu teléfono muestra con cuántas personas compartes tu ubicación. Solo tú puedes cambiarlo. Si un menor desactiva la suya, se avisa a los admins de la familia." },
+      { "title": "Sin anuncios ni venta de datos", "text": "Tus datos no se usan para publicidad ni se venden a nadie. Puedes descargarlos o eliminarlos cuando quieras." }
+    ],
+    "note": "Fambrella recopila datos de ubicación incluso cuando la aplicación está cerrada o no se está usando. Lo hace para estas funciones: ubicación en tiempo real, avisos de llegada y salida, trayectos, temporizador de seguridad, SOS, detección de accidentes e historial de ubicaciones.",
+    "link": "Leer la política de privacidad"
+  },
+  "sos": {
+    "title": "Si pasa algo, tu familia está contigo.",
+    "text": "Mantén el dedo sobre el botón SOS durante 2 segundos. Los teléfonos de tu familia suenan, aunque estén en silencio, y muestran dónde estás.",
+    "figure": { "title": "Sofía necesita ayuda", "place": "Cerca de la plaza del Mercado, hace un momento", "coming": "Voy para allá", "call": "Llamar" },
+    "items": [
+      { "title": "SOS silencioso", "text": "Tu teléfono no suena y en la pantalla no se nota nada. Quienes reciben la alerta leen primero esto: “No llames ni escribas”." },
+      { "title": "SOS por SMS", "text": "{{#sms}}Sin internet, tu familia y tus contactos de emergencia reciben un SMS con tu ubicación. Si a alguien de tu familia no le suena el teléfono, también recibe un SMS.{{/sms}}{{^sms}}Sin internet, tu teléfono prepara un SMS con tu ubicación. Con un solo toque lo envías a tu familia y a tus contactos de emergencia.{{/sms}}" },
+      { "title": "Temporizador de seguridad", "text": "¿Vuelves a casa sin compañía? Pon el temporizador. Si se acaba el tiempo y no tocas “Estoy bien”, las personas que elegiste reciben una alerta." },
+      { "title": "Detección de accidentes", "text": "Si la activas y el teléfono detecta un golpe fuerte cuando vas en un vehículo, tienes 30 segundos para responder. Si no respondes, envía un SOS a tu familia." },
+      { "title": "Sirena", "text": "¿Alguien no contesta? La sirena hace sonar su teléfono, aunque esté en silencio. En 10 segundos sabes si suena. Cada persona elige quién puede activarla en el suyo." }
+    ],
+    "note": "Fambrella no sustituye a los servicios de emergencia ni los llama por su cuenta. La detección de accidentes puede fallar, y las alertas dependen de la red y de la configuración del teléfono. En una emergencia, llama primero al 112 o al número de emergencias de tu país."
+  },
+  "care": {
+    "title": "Cerca, aunque estés lejos.",
+    "text": "Con un toque preguntas “¿Cómo estás?” y con otro te responden “Estoy bien”.{{#health}} Y de la hora de la pastilla se acuerda el teléfono.{{/health}}",
+    "figure": { "from": "Laura pregunta", "question": "¿Cómo estás?", "ok": "Estoy bien", "help": "Necesito ayuda" },
+    "items": [
+      { "title": "Si no hay respuesta", "text": "Primero se repite la pregunta. Después se avisa a las personas de confianza y, por último, a toda la familia." },
+      { "only": "health", "title": "Medicamentos", "text": "Te recuerda cada dosis a su hora, incluso sin internet. Si olvidas una o queda poco en la caja, también lo saben tus personas de confianza." },
+      { "title": "Inactividad", "text": "Si activas este aviso y un teléfono pasa horas sin uso ni movimiento durante el día, primero pregunta si todo va bien. Si nadie responde, avisa a las personas de confianza." },
+      { "title": "{{#health}}Ficha médica{{/health}}{{^health}}Ficha de emergencia{{/health}}", "text": "{{#health}}Grupo sanguíneo, alergias{{/health}}{{^health}}Nombre{{/health}} y contactos de emergencia. Cada persona decide si aparece en la pantalla de bloqueo." },
+      { "title": "Modo sencillo", "text": "Para quienes no se llevan bien con el teléfono: una sola pantalla con unos pocos botones grandes. Sin menús ni mapa." }
+    ]
+  },
+  "daily": {
+    "title": "También para el día a día.",
+    "text": "¿Quién compra el pan? ¿A qué hora es la cita? Alguien lo anota y todos lo ven.",
+    "figure": {
+      "title": "Compras",
+      "items": [
+        { "text": "Leche, 2 litros", "who": "Mateo", "done": true },
+        { "text": "Pan", "who": "Laura", "done": false },
+        { "text": "Limones, 4", "who": "", "done": false }
+      ]
+    },
+    "items": [
+      { "title": "Mensajes", "text": "El chat de la familia y conversaciones privadas: texto, mensajes de voz y respuestas rápidas como “Estoy en camino”." },
+      { "title": "Calendario compartido", "text": "Citas y cumpleaños, con recordatorios a tiempo." }
+    ]
+  },
+  "plans": {
+    "only": "plus",
+    "title": "Gratis y Plus",
+    "text": "La única diferencia es el historial de ubicaciones: ayer y hoy en el plan gratuito, los últimos 30 días con Fambrella Plus."
+  },
+  "end": {
+    "title": "Aquí cabe toda tu familia.",
+    "text": "Una persona crea la familia e invita a las demás con un enlace o un código."
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "title": "Fambrella: The whole family under one umbrella",
+    "description": "Location sharing that goes both ways, an SOS button, {{#health}}medicine reminders, {{/health}}chat and a shared calendar. No ads, and your data is never sold."
+  },
+  "hero": {
+    "title": "The whole family under one umbrella.",
+    "text": "You’ll know that everyone is OK. In an emergency, everyone knows at once.",
+    "pick": "Choose someone in the family",
+    "people": [
+      { "name": "Rose", "says": "{{#health}}{name} took her morning medicine at 8:30{{/health}}{{^health}}{name} added lemons to the shopping list{{/health}}" },
+      { "name": "Walter", "says": "{name} said “I’m OK” 10 minutes ago" },
+      { "name": "Kate", "says": "{name} is on her way home, 14 minutes away" },
+      { "name": "Leo", "says": "{name} got to school at 8:42" },
+      { "name": "Mia", "says": "{name} is at the library, battery at 15%" }
+    ]
+  },
+  "where": {
+    "title": "No more “Text me when you get there.”",
+    "text": "Your family is right there on the map. When someone gets to school, to work or back home, you’ll know.",
+    "figure": { "title": "Leo arrived at school", "time": "8:42" },
+    "items": [
+      { "title": "Trips", "text": "Choose where you’re going and who can see your trip. When you get there, they’re told and the trip is no longer shared." },
+      { "title": "Location history", "text": "The day as one line on the map, with every stop and how long it lasted. You only see the parts that were shared with you." }
+    ]
+  },
+  "mutual": {
+    "title": "If you can see them, they can see you.",
+    "text": "Nobody can see you without you knowing. Sharing goes both ways, and you decide who you share with.",
+    "figure": {
+      "you": "You",
+      "other": "Kate",
+      "switch": "Share my location with Kate",
+      "on": "You can see each other on the map.",
+      "off": "You can’t see each other on the map."
+    },
+    "items": [
+      { "title": "Person by person", "text": "Choose for each person: precise location, approximate location or off. Just for an hour or until tonight, if you like." },
+      { "title": "Never hidden", "text": "Your phone always shows how many people you’re sharing with. Only you can change the setting. If a child turns sharing off, the family’s admins are told." },
+      { "title": "No ads, no data for sale", "text": "We never use your data for ads and never sell it. You can download or delete it whenever you like." }
+    ],
+    "note": "Fambrella collects location data to enable live location, arrival and departure alerts, trips, the safety timer, SOS, crash detection and location history, even when the app is closed or not in use.",
+    "link": "Read the privacy policy"
+  },
+  "sos": {
+    "title": "If things go wrong, you’re not alone.",
+    "text": "Hold the SOS button for 2 seconds. Your family’s phones ring, even on silent, and show where you are.",
+    "figure": { "title": "Mia needs help", "place": "Near West Park, just now", "coming": "I’m coming", "call": "Call" },
+    "items": [
+      { "title": "Silent SOS", "text": "Your phone makes no sound and the screen shows no sign of it. Anyone who gets the alert sees this first: “Don’t call, don’t text.”" },
+      { "title": "SOS by text message", "text": "{{#sms}}With no internet, your family and emergency contacts get your location by text message. If a family member’s phone doesn’t ring, they get a text too.{{/sms}}{{^sms}}With no internet, the app writes a text message with your location. One tap sends it to your family and emergency contacts.{{/sms}}" },
+      { "title": "Safety timer", "text": "Walking home alone? Set the timer. If you don’t tap “I’m OK” in time, the people you chose are alerted." },
+      { "title": "Crash detection", "text": "Turn it on if you like. If your phone senses a hard impact in the car, it counts down for 30 seconds. If you don’t respond, your family gets an SOS." },
+      { "title": "Siren", "text": "Makes a family member’s phone ring loudly, even on silent. Within 10 seconds you see whether it’s ringing. Each person chooses who can do this to their phone." }
+    ],
+    "note": "Fambrella does not replace the emergency services and does not call them by itself. Crash detection can make mistakes, and alerts depend on the network and the phone’s settings. In an emergency, call 112 or your local emergency number first."
+  },
+  "care": {
+    "title": "Be there for them, even from far away.",
+    "text": "One tap to ask “How are you?”, one tap to answer “I’m OK”.{{#health}} And a reminder when it’s time for their medicine.{{/health}}",
+    "figure": { "from": "Kate is asking", "question": "How are you?", "ok": "I’m OK", "help": "I need help" },
+    "items": [
+      { "title": "If there’s no answer", "text": "First, the question is asked again. Then the person’s close contacts are told, and finally the whole family." },
+      { "only": "health", "title": "Medicines", "text": "Reminders come on time, even without internet. If a dose is missed or a medicine runs low, close contacts are told too." },
+      { "title": "Inactivity", "text": "Turn it on if you like. If a phone isn’t used or moved for hours during the day, it asks if its owner is OK. If there’s no answer, close contacts are told." },
+      { "title": "{{#health}}Health card{{/health}}{{^health}}Emergency card{{/health}}", "text": "{{#health}}Blood group, allergies{{/health}}{{^health}}Name{{/health}} and emergency contacts. On the lock screen too, if the person wants it there." },
+      { "title": "Big-button mode", "text": "For anyone who finds phones difficult: one screen, a few big buttons. No menu, no map." }
+    ]
+  },
+  "daily": {
+    "title": "For ordinary days, too.",
+    "text": "Who’s buying the bread? When’s the appointment? One person writes it down, everyone sees it.",
+    "figure": {
+      "title": "Shopping",
+      "items": [
+        { "text": "Milk, 2 litres", "who": "Leo", "done": true },
+        { "text": "Bread", "who": "Kate", "done": false },
+        { "text": "Lemons, 4", "who": "", "done": false }
+      ]
+    },
+    "items": [
+      { "title": "Messages", "text": "One chat for the whole family, private chats for two: text, voice messages and quick replies like “On my way”." },
+      { "title": "Shared calendar", "text": "Appointments and birthdays, with reminders ahead of time." }
+    ]
+  },
+  "plans": {
+    "only": "plus",
+    "title": "Free and Plus",
+    "text": "The only difference is location history: today and yesterday on the free plan, the last 30 days with Fambrella Plus."
+  },
+  "end": {
+    "title": "Bring your family under the umbrella.",
+    "text": "One person sets up the family and invites the others with a link or a code."
+  }
+}

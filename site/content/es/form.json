@@ -1,0 +1,32 @@
+{
+  "email": "Correo electrónico de tu cuenta",
+  "send": "Enviar código",
+  "back": "Cancelar",
+  "code": {
+    "title": "Escribe el código.",
+    "text": "Te enviamos un código de seis dígitos a {email}. Es válido durante 10 minutos. Si no lo encuentras, mira también en el correo no deseado.",
+    "label": "Código que recibiste por correo",
+    "warning": "Se eliminarán tu cuenta y tus datos. No podrás recuperarlos.",
+    "delete": "Eliminar mi cuenta",
+    "again": "Enviar otro código"
+  },
+  "families": {
+    "title": "También se elimina la familia de la que eres titular.",
+    "text": "Si eliminas tu cuenta, cada familia de esta lista se elimina para todos sus miembros, con todo lo que se ha compartido en ella. Si quieres que una familia continúe, cede antes la titularidad a otro miembro adulto desde la aplicación.",
+    "delete": "Eliminar cuenta y familia"
+  },
+  "done": {
+    "title": "Ya no hay ninguna cuenta con esta dirección.",
+    "text": "Si había una cuenta creada con {email}, se eliminó junto con sus datos. Si tienes otra con una dirección distinta, elimínala aparte.{{#plus}} Si tienes Fambrella Plus, cancela la suscripción en Google Play.{{/plus}}",
+    "home": "Volver al inicio"
+  },
+  "errors": {
+    "email": "Esta dirección parece incompleta o mal escrita. ¿Puedes escribirla de nuevo?",
+    "code": "Ese no es el código.",
+    "left": "Intentos restantes: {left}",
+    "expired": "Este código ya no es válido. Pide uno nuevo.",
+    "wait": "Es demasiado pronto. Espera un minuto e inténtalo de nuevo.",
+    "often": "Ha habido demasiados intentos. Inténtalo de nuevo más tarde o escribe a {support}.",
+    "down": "Ahora no podemos conectar con nuestro servidor. Inténtalo de nuevo en un momento o escribe a {support}."
+  }
+}

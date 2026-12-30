@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "title": "Fambrella: Bütün aile tek şemsiyenin altında",
+    "description": "Karşılıklı konum paylaşımı, acil durum düğmesi, {{#health}}ilaç hatırlatması, {{/health}}sohbet ve ortak takvim. Reklam yok, veri satışı yok."
+  },
+  "hero": {
+    "title": "Bütün aile tek şemsiyenin altında.",
+    "text": "Herkesin iyi olduğunu bilirsin. Acil durumda hepiniz aynı anda haber alırsınız.",
+    "pick": "Aileden birini seç",
+    "people": [
+      { "name": "Nermin", "says": "{{#health}}{name} sabah ilacını 08.30’da aldı{{/health}}{{^health}}{name} alışveriş listesine limon ekledi{{/health}}" },
+      { "name": "Kemal", "says": "{name} 10 dakika önce “İyiyim” dedi" },
+      { "name": "Ayşe", "says": "{name} yolda, 14 dakika sonra evde" },
+      { "name": "Can", "says": "{name} 08.42’de okula vardı" },
+      { "name": "Zeynep", "says": "{name} kütüphanede, şarjı yüzde 15" }
+    ]
+  },
+  "where": {
+    "title": "“Varınca haber ver” demene gerek yok.",
+    "text": "Ailen haritada, şemsiyenin altında. Biri okula, işe ya da eve varınca haberin olur.",
+    "figure": { "title": "Can okula vardı", "time": "08.42" },
+    "items": [
+      { "title": "Yolculuk", "text": "Gideceğin yeri ve yolculuğunu görecek kişileri seç. Varınca onlara haber gider, paylaşım kendiliğinden biter." },
+      { "title": "Konum geçmişi", "text": "Bir günde gidilen yol, haritada tek bir çizgi. Nerede ne kadar kalındığı da yazar. Yalnızca seninle paylaşılan kısmı görürsün." }
+    ]
+  },
+  "mutual": {
+    "title": "Sen onu görüyorsan o da seni görür.",
+    "text": "Haberin olmadan kimse seni göremez. Konum karşılıklı paylaşılır, kimlerle paylaşacağına tek tek sen karar verirsin.",
+    "figure": {
+      "you": "Sen",
+      "other": "Ayşe",
+      "switch": "Konumumu Ayşe ile paylaş",
+      "on": "Haritada birbirinizi görüyorsunuz.",
+      "off": "Haritada birbirinizi göremiyorsunuz."
+    },
+    "items": [
+      { "title": "Kişi kişi ayar", "text": "Her üye için ayrı seç: tam konum, yaklaşık konum ya da kapalı. İstersen bir saatliğine, istersen akşama kadar." },
+      { "title": "Gizlisi saklısı yok", "text": "Konumunu kaç kişiyle paylaştığın telefonunda hep yazar. Ayarı yalnızca sen değiştirebilirsin. Bir çocuk konumunu kapatırsa aile yöneticilerine haber gider." },
+      { "title": "Reklam yok, veri satışı yok", "text": "Bilgilerini reklam için kullanmayız, kimseye satmayız. İstediğin an indirebilir ya da silebilirsin." }
+    ],
+    "note": "Fambrella, uygulama kapalıyken veya kullanılmıyorken de konum verilerini toplar. Bunu şu özellikler için yapar: canlı konum, varış ve ayrılış bildirimleri, yolculuk, güvenlik sayacı, SOS, kaza algılama ve konum geçmişi.",
+    "link": "Gizlilik politikasını oku"
+  },
+  "sos": {
+    "title": "Başına bir şey gelirse yalnız değilsin.",
+    "text": "SOS düğmesini 2 saniye basılı tut. Ailendeki herkesin telefonu sessizde bile çalar ve senin nerede olduğunu gösterir.",
+    "figure": { "title": "Zeynep yardım istiyor", "place": "Çınar Parkı yakınında, az önce", "coming": "Geliyorum", "call": "Ara" },
+    "items": [
+      { "title": "Sessiz SOS", "text": "Telefonundan ses çıkmaz, ekranda hiçbir şey belli olmaz. Haber alanlar önce şunu görür: “Arama, mesaj atma.”" },
+      { "title": "SMS ile SOS", "text": "{{#sms}}İnternet yoksa ailene ve acil durum kişilerine nerede olduğunu yazan bir SMS gider. Ailenden birinin telefonu çalmazsa SMS ona da gider.{{/sms}}{{^sms}}İnternet yoksa nerede olduğunu yazan bir SMS hazırlanır. Ailene ve acil durum kişilerine tek dokunuşla gönderirsin.{{/sms}}" },
+      { "title": "Güvenlik sayacı", "text": "Eve yalnız mı dönüyorsun? Sayacı kur. Süre dolunca “İyiyim” demezsen seçtiğin kişilere haber gider." },
+      { "title": "Kaza algılama", "text": "İstersen aç. Telefonun araçta sert bir çarpma algılarsa 30 saniye geri sayar. Yanıt vermezsen ailene SOS gönderir." },
+      { "title": "Siren", "text": "Ailenden birinin telefonunu sessizde bile çaldırır. Çalıp çalmadığını 10 saniye içinde görürsün. Telefonunda kimin siren çalabileceğini herkes kendi seçer." }
+    ],
+    "note": "Fambrella 112’nin yerini tutmaz, 112’yi kendiliğinden aramaz. Kaza algılama yanılabilir, uyarılar şebekeye ve telefonun ayarlarına bağlıdır. Acil durumda önce 112’yi ara."
+  },
+  "care": {
+    "title": "Uzakta olsan da yanlarındasın.",
+    "text": "“Nasılsın?” demek de “İyiyim” demek de tek dokunuş.{{#health}} İlaç saatini telefon hatırlatır.{{/health}}",
+    "figure": { "from": "Ayşe soruyor", "question": "Nasılsın?", "ok": "İyiyim", "help": "Yardım lazım" },
+    "items": [
+      { "title": "Yanıt gelmezse", "text": "Soru önce tekrarlanır. Sonra o kişinin yakınlarına, en son bütün aileye haber gider." },
+      { "only": "health", "title": "İlaçlar", "text": "İnternet yokken bile saatinde hatırlatır. Doz kaçarsa ya da ilaç azalırsa yakınlarına haber gider." },
+      { "title": "Hareketsizlik", "text": "İstersen aç. Telefonda gün içinde saatlerce hiç hareket olmazsa önce sahibine sorar, yanıt gelmezse yakınlarına haber verir." },
+      { "title": "{{#health}}Sağlık{{/health}}{{^health}}Acil durum{{/health}} kartı", "text": "{{#health}}Kan grubu, alerjiler{{/health}}{{^health}}Ad{{/health}} ve acil durum kişileri. Sahibi isterse kilit ekranında da görünür." },
+      { "title": "Büyük butonlu mod", "text": "Telefonla arası iyi olmayanlar için tek ekran, birkaç büyük düğme. Menü yok, harita yok." }
+    ]
+  },
+  "daily": {
+    "title": "Evin işleri de burada.",
+    "text": "Ekmeği kim alacak, randevu saat kaçta? Biri yazar, herkes görür.",
+    "figure": {
+      "title": "Alışveriş",
+      "items": [
+        { "text": "Süt, 2 litre", "who": "Can", "done": true },
+        { "text": "Ekmek", "who": "Ayşe", "done": false },
+        { "text": "Limon, 4 tane", "who": "", "done": false }
+      ]
+    },
+    "items": [
+      { "title": "Mesajlar", "text": "Bütün aileyle ya da baş başa: yazı, sesli mesaj ve “Yoldayım” gibi hazır yanıtlar." },
+      { "title": "Ortak takvim", "text": "Randevular ve doğum günleri bir arada. Zamanı gelince hatırlatır." }
+    ]
+  },
+  "plans": {
+    "only": "plus",
+    "title": "Ücretsiz ve Plus",
+    "text": "Tek fark konum geçmişi: ücretsiz planda bugün ve dün, Fambrella Plus’ta son 30 gün."
+  },
+  "end": {
+    "title": "Aileni şemsiyenin altında topla.",
+    "text": "Aileyi bir kişi kurar, diğerlerini bağlantıyla ya da kodla davet eder."
+  }
+}

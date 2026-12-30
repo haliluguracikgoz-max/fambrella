@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "title": "Te invitan a unirte a una familia en Fambrella",
+    "description": "Abre la invitación y únete a tu familia. Tú decides con quién compartes tu ubicación."
+  },
+  "you": "Tú",
+  "title": "{inviter} te invita a unirte a la familia.",
+  "titleNamed": "Hola, {member}.\n{inviter} te invita a unirte a la familia.",
+  "titleUnknown": "Te invitan a unirte a una familia.",
+  "text": "Tienes un lugar bajo el paraguas. Al unirte, tú decides con quién compartes tu ubicación.",
+  "family": "Familia",
+  "role": "Tu rol",
+  "roles": {
+    "owner": "Titular",
+    "admin": "Admin",
+    "adult": "Persona adulta",
+    "elder": "Persona mayor",
+    "child": "13–17 años",
+    "caregiver": "{{#health}}Persona cuidadora{{/health}}{{^health}}Ayudante{{/health}}"
+  },
+  "unknown": "Ahora no podemos mostrar los detalles de la invitación. Si el código todavía es válido, funciona en la aplicación.",
+  "open": "Abrir en la aplicación",
+  "missing": "La aplicación no está instalada en este teléfono.",
+  "elsewhere": "Abre este enlace en tu teléfono Android o escribe el código en la aplicación.",
+  "codeLabel": "Tu código de invitación",
+  "codeHelp": "Si el enlace no se abre, escribe este código en la aplicación.",
+  "copy": "Copiar código",
+  "copied": "Copiado",
+  "valid": "La invitación es válida durante 48 horas y para un solo uso.",
+  "invalid": {
+    "title": "Esta invitación ya no es válida.",
+    "text": "Puede que haya expirado, que ya se haya usado o que la hayan retirado. Las invitaciones son válidas durante 48 horas y para un solo uso. Pide una nueva a quien te invitó.",
+    "action": "¿Qué es Fambrella?"
+  }
+}

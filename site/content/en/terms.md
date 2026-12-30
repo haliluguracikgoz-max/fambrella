@@ -1,0 +1,127 @@
+---
+title: Terms of use
+description: The rules for using Fambrella: emergencies, location and consent, {{#health}}health, {{/health}}price and liability.
+updated: 2026-12-30
+controllerMissing: [Name of the provider to be added]
+addressMissing: [Postal address to be added]
+binding: This is a translation. The Turkish text is binding.
+---
+
+## In short {#short}
+
+- Fambrella does not replace the emergency services. In an emergency, call 112 or your local emergency number first.
+- SOS, siren, crash detection and other alerts may come late, never arrive or go off by mistake.
+- Everyone whose location can be seen must know this and have agreed to it.
+{{#health}}
+- Medicine reminders are not medical advice.
+{{/health}}
+- You can delete your account at any time.
+
+## Agreement {#agreement}
+
+These terms cover the Fambrella app and this website. They are an agreement between you and {{controller}} ({{address}}), the provider of the service. By creating an account, you accept them. How we process your data is explained in a separate text, the [privacy policy](page:privacy).
+
+## Who can use Fambrella {#who}
+
+Fambrella is for people aged 13 and over. Anyone aged 18 or over can create an account and set up a family. People aged 13 to 17 can’t set up a family; they join one by invitation. They may use Fambrella only with the permission of a parent or guardian, who accepts these terms on their behalf.
+
+Sign up with your own email address and keep your email account secure. That’s where your sign-in code goes, so anyone who can open your inbox can also get into your Fambrella account.
+
+## Family and roles {#family}
+
+- The owner and the admins can invite members, remove them and change their roles. {{#health}}They can edit every member’s medicines and health card, and for children and older relatives also the safety settings, phone number, close contacts and emergency contacts.{{/health}}{{^health}}For children and older relatives, they can also edit the safety settings, phone number, close contacts and emergency contacts.{{/health}} They can also end an SOS of a child or an older relative, but not a silent one. Give these roles only to people you trust. The roles “Age 13–17” and “Older relative” give others rights over you, so nobody can choose them for you: only you can accept them. You can give up the role “Older relative” by yourself at any time. Only an admin can change your role from “Age 13–17” to “Adult”.
+- If you enter information about someone else, make sure they know and agree.
+- You can leave a family at any time. If you’re the owner, first hand the family over to another adult member or delete it.
+
+## Location and consent {#consent}
+
+Fambrella is for people who know and trust each other. Everyone whose location can be seen must know this and have agreed to it. That means:
+
+- Don’t install Fambrella on anyone’s phone, or sign in for anyone, without their knowledge.
+- Don’t try to hide the app or the notification showing that location is being shared.
+- Don’t use it to track your partner, your ex, an employee or any other adult. Everyone shares their location by choice and can stop whenever they want.
+- Only add a child if you’re their parent or guardian. Explain to the child, in words they understand, that their location can be seen.
+
+> Tracking someone in secret can be a crime. If we learn that Fambrella is being used this way, we’ll close the account. If you think you’re being tracked without your consent, write to {{email}}. If you’re in danger, call 112 or your local emergency number.
+
+## Emergencies {#emergency}
+
+> Fambrella is not an emergency call service. It does not contact the emergency services, such as the police or an ambulance; it alerts only your family and your emergency contacts. If someone’s life is in danger, call 112 or your local emergency number first. If you’re in another country, call the emergency number there.
+
+Alerts depend on the internet, the mobile network, satellite signals, the battery, the phone’s settings, the permissions you’ve given and our servers. If one of these fails, an alert may come late or never arrive. In particular, keep in mind:
+
+- **SOS:** we can’t guarantee that your family will see the alert or come to help. In an emergency a member can choose who in the family is told. Text messages are sent on your own mobile plan, and your mobile provider may charge you for them. {{#sms}}If your phone can’t send them by itself, the finished message opens and you need to tap once to send it.{{/sms}}{{^sms}}Fambrella doesn’t send them by itself; it opens a finished message, and you need to tap once to send it.{{/sms}} With a silent SOS, the message doesn’t open, because nothing may appear on the screen; in that case, no text message is sent.
+- **Siren:** it won’t sound if the phone is off or has no connection, if all its sounds are muted, alarms included, if it hasn’t been given the permissions it needs, or if protection is turned off in the app.
+- **Crash detection:** it may miss a crash, or go off when there hasn’t been one.
+- **Inactivity, safety timer, battery and arrival notifications:** they may come late or not at all.
+- **Location:** it may be wrong or out of date. Check the time shown next to it.
+
+Don’t rely on Fambrella alone. Look at the **Protection status** screen in the app from time to time; it shows whether your phone can receive alerts.
+
+{{#health}}
+## Health {#health}
+
+Fambrella is not a medical device. It doesn’t make diagnoses or recommend treatment. Medicine reminders are based only on the times that were entered. Your doctor or pharmacist decides which medicines you take, how much and when. Taking them on time is your responsibility, even if a reminder doesn’t come. So is keeping your health card correct and up to date.
+
+{{/health}}
+## Rules {#rules}
+
+- Don’t use the siren, SOS or other alerts as a joke or to bother people.
+- Don’t threaten or harass anyone, and don’t share illegal content.
+- Child sexual abuse and exploitation are strictly forbidden. If someone asks for or shares material of this kind, or approaches a child for this purpose, we close their account immediately and report the case to the authorities.
+- Don’t try to get into someone else’s account, disrupt the service or get around its security.
+
+If a message, a photo or a person bothers you, or you see illegal content, you can report it to us in the app; nobody in your family will find out. You can also write to {{email}}. We can’t read reports right away; those about the safety of a child come first. If you’re in danger, call 112 or your local emergency number. We may suspend or close an account that breaks these rules. Unless someone’s safety is at risk, we’ll give a warning first. A suspended account can’t be used to write messages, ask “How are you?”, sound a siren or invite anyone. SOS, location sharing, reminders and incoming alerts keep working.
+
+## Content and software {#content}
+
+What you write, your recordings and your photos belong to you. You give us only the permission we need to store them and pass them on to your family. Fambrella’s name, logo, design and software belong to us; we give you the right to use the app for personal purposes.
+
+## {{#plus}}Plans and payment{{/plus}}{{^plus}}Price{{/plus}} {#plans}
+
+Fambrella is free. {{#plus}}Fambrella Plus is optional. It extends location history to 30 days and covers the whole family.{{/plus}}{{^plus}}There’s nothing to buy in the app.{{/plus}}
+
+{{#plus}}
+- You buy Fambrella Plus on Google Play. You see the total price and the billing period before you buy.
+- The subscription is open-ended: it runs until you cancel it, and you’re charged again for each billing period.
+- You can cancel at any time, without giving a reason, on the [Google Play subscriptions page](https://play.google.com/store/account/subscriptions). You can keep using Fambrella Plus until the period you’ve paid for ends.
+- If you change your mind within 14 days of buying, you can withdraw from the purchase and get your money back. Just write to us. Your other legal rights to a refund are not affected.
+- Uninstalling the app or deleting your account does not cancel the subscription.
+- The phone of the person who bought Fambrella Plus tells us automatically that the subscription is still active. If Fambrella doesn’t run on that phone, or can’t connect to the internet, for 40 days, Fambrella Plus stops. It comes back as soon as the app connects again.
+
+{{/plus}}
+## Changes to the service {#service}
+
+As we develop Fambrella, we may add, change or remove features. If we ever have to end the service, we’ll tell you at least 30 days in advance. During that time you can download your data.{{#plus}} You’ll get back what you paid for any period you can no longer use.{{/plus}}
+
+## Liability {#liability}
+
+We develop Fambrella with care, but we can’t promise that it will always work without interruptions or errors. These things are beyond our control and can delay an alert or stop it from arriving:
+
+- the internet, the mobile network and satellite signals
+- the phone’s battery, settings and operating system, and permissions that haven’t been given
+- wrong, incomplete or outdated information, and whether family members see an alert
+
+We are liable for our own fault as provided by law. These terms don’t reduce that liability or your rights as a consumer.
+
+## Closing an account {#ending}
+
+You can delete your account at any time; the steps are on the page [Delete your account](page:delete). We can also close an account if these terms are seriously breached. We’ll then tell you why in writing and give you time to download your data. If someone’s safety is at risk, we can close the account immediately.
+
+## Law and disputes {#law}
+
+If something’s wrong, please write to us first. Together we can solve most problems quickly.
+
+These terms are governed by Turkish law. If you live in another country, the mandatory consumer protection rules of that country also apply, and you can go to the courts where you live.
+
+In Türkiye, the Ministry of Trade announces a limit every year. If the value of your dispute is below it, you can go to the consumer arbitration committee where you live. If it’s above, you can go first to a mediator and then to the consumer court.
+
+## Changes {#changes}
+
+We change these terms only for a good reason: when the law changes, when security requires it or when the service itself changes. We publish the new text and its date here. We’ll tell you about any important change at least 30 days in advance, in the app or by email. If you don’t agree, you can delete your account before the change takes effect.
+
+This text is published in seven languages. If they differ, the Turkish text is binding. This doesn’t affect the rights you have as a consumer in the country where you live.
+
+## Contact {#contact}
+
+For questions, suggestions and complaints: {{email}}

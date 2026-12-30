@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "title": "Fambrella: Die ganze Familie unter einem Schirm",
+    "description": "Standort gegenseitig teilen, Notfallknopf, {{#health}}Erinnerung an Medikamente, {{/health}}Chat und gemeinsamer Kalender. Keine Werbung, kein Datenverkauf."
+  },
+  "hero": {
+    "title": "Die ganze Familie unter einem Schirm.",
+    "text": "Du weißt, dass es allen gut geht. Und im Notfall bekommen alle im selben Moment Bescheid.",
+    "pick": "Tippe auf jemanden aus der Familie",
+    "people": [
+      { "name": "Selma", "says": "{{#health}}{name} hat ihre Morgentablette genommen{{/health}}{{^health}}{name} hat Zitronen auf die Liste gesetzt{{/health}}" },
+      { "name": "Karl", "says": "{name} vor 10 Minuten: „Mir geht’s gut“" },
+      { "name": "Anna", "says": "{name} ist in 14 Minuten zu Hause" },
+      { "name": "Elias", "says": "{name} ist seit 7:42 Uhr in der Schule" },
+      { "name": "Lara", "says": "{name} ist in der Bibliothek, Akku bei 15 %" }
+    ]
+  },
+  "where": {
+    "title": "„Gut angekommen?“ Das weißt du schon.",
+    "text": "Auf der Karte siehst du deine Familie unter einem Schirm. Kommt jemand in der Schule, bei der Arbeit oder zu Hause an, erfährst du es.",
+    "figure": { "title": "Elias ist in der Schule", "time": "7:42 Uhr" },
+    "items": [
+      { "title": "Begleitete Wege", "text": "Wähle ein Ziel und die Menschen, die deinen Weg auf der Karte sehen dürfen. Kommst du an, erfahren sie es, und das Teilen endet von selbst." },
+      { "title": "Standortverlauf", "text": "Der Weg eines Tages als Linie auf der Karte. Dabei steht auch, wo jemand wie lange war. Du siehst nur, was mit dir geteilt wurde." }
+    ]
+  },
+  "mutual": {
+    "title": "Wer andere sieht, wird auch gesehen.",
+    "text": "Niemand kann dich sehen, ohne dass du es weißt. Ihr teilt euren Standort gegenseitig, und du entscheidest für jede Person einzeln.",
+    "figure": {
+      "you": "Du",
+      "other": "Anna",
+      "switch": "Standort mit Anna teilen",
+      "on": "Auf der Karte seht ihr euch.",
+      "off": "Auf der Karte seht ihr euch nicht."
+    },
+    "items": [
+      { "title": "Person für Person", "text": "Du wählst für jedes Mitglied: genauer Standort, ungefährer Standort oder aus. Das geht auch nur für eine Stunde oder bis heute Abend." },
+      { "title": "Nichts ist versteckt", "text": "Auf deinem Handy steht immer, mit wie vielen Personen du deinen Standort teilst. Ändern kannst das nur du. Schaltet ein Kind seinen Standort aus, erfahren es die Admins der Familie." },
+      { "title": "Keine Werbung, kein Datenverkauf", "text": "Wir nutzen deine Daten nicht für Werbung und verkaufen sie an niemanden. Du kannst sie jederzeit herunterladen oder löschen." }
+    ],
+    "note": "Fambrella erhebt Standortdaten auch dann, wenn die App geschlossen ist oder nicht benutzt wird. Das ist für diese Funktionen nötig: Live-Standort, Meldungen bei Ankunft und Aufbruch, begleitete Wege, Sicherheits-Timer, SOS, Unfallerkennung und Standortverlauf.",
+    "link": "Datenschutzerklärung lesen"
+  },
+  "sos": {
+    "title": "Wenn etwas passiert, bist du nicht allein.",
+    "text": "Halte den SOS-Knopf 2 Sekunden gedrückt. Die Handys deiner Familie klingeln, auch wenn sie auf lautlos stehen, und zeigen, wo du bist.",
+    "figure": { "title": "Lara braucht Hilfe", "place": "Nähe Lindenplatz, gerade eben", "coming": "Ich komme", "call": "Anrufen" },
+    "items": [
+      { "title": "Stilles SOS", "text": "Dein Handy bleibt still, und nichts auf dem Bildschirm verrät das SOS. Wer Bescheid bekommt, liest zuerst: „Nicht anrufen, nicht schreiben.“" },
+      { "title": "SOS per SMS", "text": "{{#sms}}Ohne Internet geht eine SMS mit deinem Standort an Familie und Notfallkontakte. Klingelt bei jemandem aus der Familie das Handy nicht, bekommt auch diese Person eine SMS.{{/sms}}{{^sms}}Ohne Internet bereitet dein Handy eine SMS mit deinem Standort vor. Mit einem Fingertipp schickst du sie an Familie und Notfallkontakte.{{/sms}}" },
+      { "title": "Sicherheits-Timer", "text": "Allein auf dem Heimweg? Stell den Timer. Tippst du nicht rechtzeitig auf „Mir geht’s gut“, bekommen die Personen Bescheid, die du ausgesucht hast." },
+      { "title": "Unfallerkennung", "text": "Schalte sie ein, wenn du magst. Bemerkt dein Handy im Auto einen harten Aufprall, zählt es 30 Sekunden herunter. Antwortest du nicht, schickt es deiner Familie ein SOS." },
+      { "title": "Sirene", "text": "Damit klingelt ein Handy in deiner Familie, auch wenn es auf lautlos steht. Ob es wirklich klingelt, siehst du innerhalb von 10 Sekunden. Wer das bei dir darf, bestimmst du." }
+    ],
+    "note": "Fambrella ersetzt den Notruf nicht und wählt ihn auch nicht von selbst. Die Unfallerkennung kann sich irren, und ob Meldungen ankommen, hängt vom Netz und von den Einstellungen des Handys ab. Ruf im Notfall zuerst die 112 oder deine örtliche Notrufnummer an."
+  },
+  "care": {
+    "title": "Weit weg und trotzdem da.",
+    "text": "Ein Fingertipp fragt „Alles gut?“, ein Fingertipp antwortet „Mir geht’s gut“.{{#health}} Und an die Medikamente denkt das Handy.{{/health}}",
+    "figure": { "from": "Anna fragt", "question": "Alles gut?", "ok": "Mir geht’s gut", "help": "Ich brauche Hilfe" },
+    "items": [
+      { "title": "Wenn keine Antwort kommt", "text": "Erst wird noch einmal gefragt. Dann bekommen die Vertrauenspersonen Bescheid, zuletzt die ganze Familie." },
+      { "only": "health", "title": "Medikamente", "text": "Das Handy erinnert pünktlich, auch ohne Internet. Wurde eine Einnahme verpasst oder ist die Packung fast leer, erfahren es auch die Vertrauenspersonen." },
+      { "title": "Inaktivität", "text": "Wenn ihr das einschaltet, fragt ein Handy nach, sobald es tagsüber stundenlang weder bewegt noch benutzt wurde. Bleibt die Antwort aus, bekommen die Vertrauenspersonen Bescheid." },
+      { "title": "{{#health}}Notfallpass{{/health}}{{^health}}Notfallkarte{{/health}}", "text": "{{#health}}Blutgruppe, Allergien{{/health}}{{^health}}Name{{/health}} und Notfallkontakte, auf Wunsch auch auf dem Sperrbildschirm." },
+      { "title": "Einfacher Modus", "text": "Für alle, denen ein Handy sonst zu viel ist: ein Bildschirm, ein paar große Knöpfe. Kein Menü, keine Karte." }
+    ]
+  },
+  "daily": {
+    "title": "Auch der Alltag ist hier gut aufgehoben.",
+    "text": "Wer holt Brot? Wann ist der Termin? Eine Person schreibt es auf, alle sehen es.",
+    "figure": {
+      "title": "Einkauf",
+      "items": [
+        { "text": "2 Liter Milch", "who": "Elias", "done": true },
+        { "text": "Brot", "who": "Anna", "done": false },
+        { "text": "4 Zitronen", "who": "", "done": false }
+      ]
+    },
+    "items": [
+      { "title": "Chat", "text": "Ein Chat für die ganze Familie und Chats zu zweit, mit Text, Sprachnachrichten und fertigen Antworten wie „Bin unterwegs“." },
+      { "title": "Gemeinsamer Kalender", "text": "Termine und Geburtstage, an die dich dein Handy rechtzeitig erinnert." }
+    ]
+  },
+  "plans": {
+    "only": "plus",
+    "title": "Kostenlos und Plus",
+    "text": "Der einzige Unterschied ist der Standortverlauf: Kostenlos siehst du heute und gestern, mit Fambrella Plus die letzten 30 Tage."
+  },
+  "end": {
+    "title": "Unter dem Schirm ist noch Platz.",
+    "text": "Eine Person gründet die Familie und lädt die anderen mit einem Link oder einem Code ein."
+  }
+}

@@ -1,0 +1,63 @@
+---
+title: Suppression du compte
+description: Comment supprimer votre compte Fambrella sur cette page, dans l’application ou par e-mail, ce qui est effacé et ce qui reste.
+updated: 2026-12-30
+controllerMissing: [Nom du développeur à compléter]
+addressMissing: [Adresse postale à compléter]
+---
+
+Vous pouvez supprimer votre compte vous-même, ici ou dans l’application. Cette page concerne l’application **Fambrella** sur Google Play. Développeur : {{controller}}.
+
+{{#plus}}
+> Si vous avez un abonnement Fambrella Plus, résiliez-le d’abord sur la page [Abonnements de Google Play](https://play.google.com/store/account/subscriptions). Supprimer votre compte ne résilie pas l’abonnement.
+
+{{/plus}}
+## Sur cette page {#web}
+
+Pas besoin d’avoir l’application. Indiquez l’adresse e-mail de votre compte : nous y envoyons un code à six chiffres. Tapez-le, confirmez, et votre compte est supprimé.
+
+{{form}}
+
+## Dans l’application {#app}
+
+1. Dans Fambrella, ouvrez l’onglet **Menu**, puis **Paramètres**.
+2. Touchez **Vie privée et données**, puis **Supprimer mon compte**.
+3. Lisez ce qui sera supprimé, puis confirmez.
+
+Si vous voulez garder une copie de vos données, touchez d’abord **Télécharger mes données**, dans **Vie privée et données**.
+
+Si vous êtes responsable de la famille et qu’elle compte d’autres membres, l’application vous demande d’abord ce que la famille doit devenir. Vous pouvez confier votre rôle à un autre membre adulte ou supprimer la famille.
+
+## Par e-mail {#email}
+
+Si aucune de ces deux solutions ne marche, écrivez « Supprimez mon compte » à {{email}} depuis l’adresse e-mail de votre compte. Nous vérifions, par cette même adresse, que la demande vient bien de vous. Nous supprimons votre compte dans un délai de 30 jours au plus et nous vous le confirmons. Si vous êtes responsable d’une famille, indiquez aussi à qui confier ce rôle, ou s’il faut supprimer la famille.
+
+## Ce qui est supprimé {#deleted}
+
+Votre compte et vos données sont supprimés aussitôt ou, si vous avez un SOS en cours, dès qu’il est terminé. Pour votre photo et vos messages vocaux, cela prend un jour au plus. En détail :
+
+- Votre adresse e-mail, votre nom, votre numéro de téléphone et votre photo
+- Votre position, l’historique de vos positions et vos réglages de partage
+{{#health}}
+- Vos médicaments, l’historique des prises, votre fiche médicale et votre humeur
+{{/health}}
+- Vos messages écrits et vocaux
+- L’historique de vos SOS, sirènes, questions « Ça va ? », minuteurs de sécurité et trajets
+- Vos contacts d’urgence, les données sur l’état de votre téléphone et vos sessions ouvertes
+
+## Ce qui reste {#kept}
+
+| Ce qui reste | Pourquoi | Combien de temps |
+|---|---|---|
+| **Sauvegardes** | Pour rétablir le système après une panne | 90 jours au maximum, puis suppression automatique |
+| **Journaux techniques et e-mails déjà envoyés** | Pour la sécurité et la recherche d’erreurs | 30 jours au maximum |
+| **Données partagées :** les lieux, les événements du calendrier et les éléments des listes que vous avez ajoutés pour votre famille | Parce que votre famille continue à s’en servir | Jusqu’à ce que votre famille les supprime, sans votre nom |
+| **Activité de la famille :** votre nom, votre rôle et le fait que vous avez quitté la famille | Pour que votre famille sache qui n’en fait plus partie | 90 jours au maximum |
+| **Contenus signalés :** si quelqu’un nous a signalé un de vos messages, votre photo ou vous-même | Pour vérifier s’il y a eu abus | 90 jours une fois le signalement traité, un an au maximum |
+{{#plus}}
+| **Données d’achat** | Seulement si la loi l’exige | Le temps prévu par la loi |
+{{/plus}}
+
+## Supprimer seulement certaines données {#part}
+
+Pour effacer une donnée précise, pas besoin de fermer votre compte. Dans l’application, vous pouvez supprimer vos messages, {{#health}}vos médicaments, votre fiche médicale, les humeurs que vous avez notées, {{/health}}des lieux et des contacts d’urgence.{{#health}} Si vous retirez votre consentement pour les données de santé, elles sont toutes supprimées, y compris les prises passées.{{/health}} Pour faire effacer l’historique de vos positions{{#health}}, vos prises passées{{/health}} ou une autre donnée, écrivez à {{email}} depuis l’adresse e-mail de votre compte ; votre compte reste ouvert.

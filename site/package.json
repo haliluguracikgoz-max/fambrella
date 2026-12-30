@@ -1,0 +1,14 @@
+{
+  "name": "fambrella-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website, invitation page and legal texts of Fambrella",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch-path=src --watch-path=content --watch-path=public src/server.js",
+    "test": "node --test test/*.test.js",
+    "check": "node tool/check.js"
+  }
+}
