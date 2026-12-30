@@ -541,6 +541,8 @@ const steps = {
     await mock('config', { inactivity: { enabled: true }, question: true });
     await sleep(3000);
     await adb(['reboot']);
+    // The server has not noticed yet that the old line is dead.
+    const off = Date.now();
     await sleep(5000);
     await adb(['wait-for-device']);
     await until(async () => (await sh('getprop sys.boot_completed')) === '1', 240_000, 1000);
@@ -548,7 +550,7 @@ const steps = {
     await sh('dumpsys battery unplug');
     const isShut = async () => /RUNNING_LOCKED/.test(await sh('dumpsys user'));
     result('restarted, and nobody has typed the code', await isShut());
-    const link = await connected(started - 60_000);
+    const link = await connected(off);
     result('… connected after', link && (Date.parse(link.openedAt) - started) / 1000, 90, ' s');
     const first = await position(started, () => true, 120_000);
     result('… a position after', first && (first.came - started) / 1000, 120, ' s');
