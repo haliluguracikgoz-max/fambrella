@@ -1,1 +1,16 @@
-{}
+{
+  "closed": "Não é mais possível escrever nesta conversa.",
+  "recordingGone": "Este áudio não está mais aqui. Você pode gravar de novo.",
+  "notYours": "Você só pode apagar suas próprias mensagens.",
+  "voice": "Áudio, {length}",
+  "from": "{name}: {text}",
+  "withMore": "{text}\n{count, plural, one {Mais # mensagem não lida} other {Mais # mensagens não lidas}}",
+  "reply": "Responder",
+  "markRead": "Marcar como lida",
+  "quickOnMyWay": "Estou a caminho",
+  "quickArrived": "Cheguei",
+  "quickSoon": "Chego em 5 minutos",
+  "quickCallYou": "Já te ligo",
+  "quickOk": "OK",
+  "quickBusy": "Agora não posso falar"
+}

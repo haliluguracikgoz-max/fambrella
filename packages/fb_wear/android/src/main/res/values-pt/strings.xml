@@ -2,6 +2,6 @@
 <resources>
     <!-- Short answers shown on the watch -->
     <string name="fb_wear_sent">Enviado</string>
-    <string name="fb_wear_waiting">Seu celular está sem conexão. O envio será feito depois.</string>
-    <string name="fb_wear_signed_out">Entre primeiro no celular</string>
+    <string name="fb_wear_waiting">Seu celular está sem conexão. Enviamos depois.</string>
+    <string name="fb_wear_signed_out">Entre primeiro na sua conta no celular</string>
 </resources>

@@ -1,0 +1,12 @@
+{
+  "@@locale": "pt",
+  "settingsTitle": "Ajustes",
+  "settingsLanguage": "Idioma",
+  "settingsTheme": "Aparência",
+  "settingsThemeSystem": "Igual ao celular",
+  "settingsThemeLight": "Claro",
+  "settingsThemeDark": "Escuro",
+  "settingsAccount": "Conta",
+  "settingsSignOutTitle": "Sair da conta neste celular?",
+  "settingsSignOutBody": "Este celular deixa de compartilhar a localização e não recebe mais alertas."
+}
