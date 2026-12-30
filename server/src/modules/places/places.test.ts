@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
+import { metresBetween } from '../../core/geo.ts';
 import type { Point } from '../../core/shapes.ts';
 import { plus } from '../../core/time.ts';
 import { notificationPrefs } from '../../db/schema/index.ts';
@@ -494,6 +495,38 @@ describe('a phone without internet', () => {
     await kit.clock.advance('10m');
     expect(kit.pushes(ayse)).toEqual([]);
     expect(await eventsOf(ayse)).toEqual(['exit', 'enter', 'exit']);
+  });
+
+  test('is not taken for one that has not moved, when its sign of life comes before what it recorded', async () => {
+    const { ayse, zeynep } = await yilmaz();
+    const whereabouts = async () => (await ayse.get('/locations')).items[0]?.point;
+    await travel(kit, zeynep, [lie(60)]);
+    await zeynep.phone.offline();
+    const legs = [...toSchool, lie(600)];
+    const track = record(legs, { start: HOME, at: plus(kit.clock.now(), '1s') });
+    await kit.clock.advance('16m');
+    kit.clear();
+
+    await zeynep.phone.online();
+    await zeynep.phone.beat();
+    await zeynep.phone.post('/locations', { points: track, battery: null });
+    expect(metresBetween(await whereabouts(), SCHOOL)).toBeLessThan(100);
+    await kit.clock.advance('10m');
+    await zeynep.phone.beat();
+    expect(titles(ayse)).toEqual(['Zeynep okula vardı']);
+    expect(await eventsOf(ayse)).toEqual(['enter', 'exit']);
+    expect(await placeOf(ayse, zeynep)).toMatchObject({ name: 'Okul' });
+    expect(metresBetween(await whereabouts(), SCHOOL)).toBeLessThan(100);
+
+    // Reached again in the middle of the way back.
+    await zeynep.phone.offline();
+    const back = record([drive(-1000, 0, 1.2)], { start: SCHOOL, at: plus(kit.clock.now(), '1s') });
+    await kit.clock.advance('14m');
+    await zeynep.phone.online();
+    await zeynep.phone.beat();
+    await zeynep.phone.post('/locations', { points: back, battery: null });
+    expect(await whereabouts()).toMatchObject({ at: back.at(-1)?.at.toISOString(), motion: 'vehicle' });
+    expect(titles(ayse)).toEqual(['Zeynep okula vardı', 'Zeynep okuldan çıktı']);
   });
 });
 
