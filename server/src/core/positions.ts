@@ -30,6 +30,8 @@ export interface Positions {
   ): Promise<{ items: Sighting[]; hidden: { memberId: string; reason: 'me' | 'them' | 'no_data' }[] }>;
   /** Exact points from `from` to before `to` that the viewer may see, in order of time. For the person: all. */
   trail(viewer: Member, subject: Member, from: Date, to: Date): Promise<LocPoint[]>;
+  /** When the first of these points was recorded, not earlier than `from`. */
+  earliest(viewer: Member, subject: Member, from: Date): Promise<Date | null>;
   /** Shows these members what was recorded since `from`, but not what a silent SOS keeps from them for good. */
   open(userId: string, viewerIds: string[], from: Date): Promise<void>;
   /** For decisions only: which of the others are within so many metres of this person, as far as we know. */
@@ -228,6 +230,16 @@ export function createPositions(ctx: Ctx): Positions {
         .where(and(visible(viewer, subject), gte(table.at, from), lt(table.at, to)))
         .orderBy(asc(table.at));
       return rows.map(toPoint);
+    },
+
+    async earliest(viewer, subject, from) {
+      const [row] = await ctx.db
+        .select({ at: table.at })
+        .from(table)
+        .where(and(visible(viewer, subject), gte(table.at, from)))
+        .orderBy(asc(table.at))
+        .limit(1);
+      return row?.at ?? null;
     },
 
     async open(userId, viewerIds, from) {
