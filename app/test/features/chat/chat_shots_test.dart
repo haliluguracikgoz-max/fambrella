@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:fambrella/core/api/cache_store.dart';
 import 'package:fambrella/features/chat/data/drafts.dart';
+import 'package:fambrella/features/chat/ui/message_list.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/chat/chat_samples.dart';
@@ -383,6 +384,45 @@ void main() {
           ],
         },
       );
+    },
+    act: (tester, app) async => app.server.emit('chat.typing', {
+      'conversationId': familyId,
+      'memberId': 'zeynep',
+    }),
+  );
+
+  // Somebody reads what was written yesterday, and the others go on.
+  shotScreen(
+    'chat',
+    'further up',
+    Links.chat(familyId),
+    looks: _few,
+    prepare: (app) {
+      _prepare(app);
+      final samples = ChatSamples(app.look.language).family;
+      teachChat(
+        app,
+        messages: {
+          familyId: [
+            for (final day in [2, 1])
+              for (final (i, message) in samples.take(6).indexed)
+                {
+                  ...message,
+                  'id': 'day$day$i',
+                  'at': at(17, i * 7, day: day),
+                  'readBy': everybody,
+                },
+          ],
+        },
+      );
+    },
+    act: (tester, app) async {
+      await tester.drag(find.byType(MessageList), const Offset(0, 380));
+      final [_, _, _, first, second, ...] = ChatSamples(
+        app.look.language,
+      ).family;
+      arrive(app, {...first, 'at': at(9, 40), 'readBy': const <String>[]});
+      arrive(app, {...second, 'at': at(9, 41), 'readBy': const <String>[]});
     },
   );
 
