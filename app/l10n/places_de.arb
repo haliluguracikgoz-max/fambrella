@@ -17,7 +17,7 @@
   "placesSizeHome": "Im Umkreis von {distance} ist man zu Hause",
   "placesSizeSchool": "Im Umkreis von {distance} ist man in der Schule",
   "placesSizeWork": "Im Umkreis von {distance} ist man bei der Arbeit",
-  "placesSizeNamed": "Im Umkreis von {distance} ist man hier",
+  "placesSizeNamed": "Alles im Umkreis von {distance} zählt zu diesem Ort",
   "placesSize": "Größe des Ortes",
   "placesChoose": "Genau hier",
   "placesImHere": "Ich bin hier",
