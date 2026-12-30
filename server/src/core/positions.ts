@@ -26,7 +26,8 @@ export interface Positions {
   record(device: { id: string; userId: string }, points: LocPoint[]): Promise<void>;
   /**
    * A phone at rest gave a sign of life. It says no position then, because nothing has changed, so its last one counts
-   * once more: otherwise a night at home would look like a night without a phone.
+   * once more: otherwise a night at home would look like a night without a phone. Only if somebody could see it all the
+   * time since.
    */
   still(device: { id: string; userId: string }): Promise<void>;
   /** Where the others are now, as far as the viewer may know. */
@@ -127,12 +128,21 @@ export function createPositions(ctx: Ctx): Positions {
     return row ? toPoint(row) : null;
   };
 
-  /** Without `isNews` the person is where they were, so nobody has to think about it. */
-  const take = async (device: { id: string; userId: string }, points: LocPoint[], isNews: boolean) => {
+  /** `atRestSince`: the person is where they were at that time, so nobody has to think about it. */
+  const take = async (
+    device: { id: string; userId: string },
+    points: LocPoint[],
+    atRestSince: Date | null,
+  ) => {
     const now = ctx.clock.now();
     if (points.length === 0 || (await ctx.phones.locating(device.userId)) !== device.id) return;
 
     const watchers = await ctx.shares.audience(device.userId);
+    // While nobody could see it the phone was silent and may have moved. And whoever sees it only now must not learn
+    // where it was before.
+    const sightsNow = watchers.map(({ sightAt }) => sightAt(now));
+    const wasSeenSince = (at: Date) => sightsNow.some(({ view, since }) => view !== 'none' && since <= at);
+    if (atRestSince && !wasSeenSince(atRestSince)) return;
     const silences = await ctx.emergencies.silences(device.userId);
     // Neither what was recorded meanwhile nor what arrives meanwhile: their connection to the phone is gone.
     const isKept = (viewerId: string, at: Date) =>
@@ -198,7 +208,7 @@ export function createPositions(ctx: Ctx): Positions {
         if (sighting) ctx.ws.toMembers([viewer.id], { type: 'location.updated', familyId, data: sighting });
       }
     }
-    if (!isNews) return;
+    if (atRestSince) return;
     const members = await ctx.access.memberships(device.userId);
     await ctx.bus.emit('location.received', {
       userId: device.userId,
@@ -210,7 +220,7 @@ export function createPositions(ctx: Ctx): Positions {
   };
 
   return {
-    record: (device, points) => take(device, points, true),
+    record: (device, points) => take(device, points, null),
 
     async still(device) {
       const now = ctx.clock.now();
@@ -226,7 +236,7 @@ export function createPositions(ctx: Ctx): Positions {
       if (isBlind || !last || last.motion === 'walking' || last.motion === 'vehicle') return;
       if (last.at > plus(now, `-${STILL_EVERY}`) || last.at < plus(now, `-${SILENT_AFTER}`)) return;
       const rest = { speed: null, heading: null, motion: 'still', source: 'still' } as const;
-      await take(device, [{ ...toPoint(last), at: now, ...rest }], false);
+      await take(device, [{ ...toPoint(last), at: now, ...rest }], last.at);
     },
 
     async current(viewer, subjects) {

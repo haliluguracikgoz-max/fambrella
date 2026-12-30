@@ -103,7 +103,7 @@ export function createPhone(options: PhoneOptions): TestPhone {
     async online({ keepaliveSec = 240 } = {}) {
       hears = true;
       closeCode = null;
-      const caller = { id: deviceId, userId, lang: 'tr', timezone } as const;
+      const caller = { id: deviceId, userId, isEnding: false, lang: 'tr', timezone } as const;
       const mine = life;
       peer = link().accept(caller, `Device ${token}`, {
         send(text) {
