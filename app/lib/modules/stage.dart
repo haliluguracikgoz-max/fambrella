@@ -160,6 +160,7 @@ String? _bigPageFor(String path) {
   if (isFine) return null;
   if (under(Links.messages)) return '${Links.simple}$path';
   if (under('/member')) return '${Links.simple}/call';
+  if (path == Links.health && FbBuild.health) return '${Links.simple}$path';
   final isMedicine = under(Links.today) || under('/meds');
   return isMedicine && FbBuild.health ? '${Links.simple}/meds' : Links.simple;
 }
