@@ -191,6 +191,43 @@ describe('jobs', () => {
     expect(done).toEqual(['anew']);
   });
 
+  test('one that plans itself for later does not push aside what was planned or cancelled meanwhile', async () => {
+    const { id } = await kit.user('Can');
+    const story = async (meanwhile: () => Promise<void>) => {
+      const { stuck, release } = gate();
+      let hasBegun = false;
+      work = async (name) => {
+        if (name !== 'first') return;
+        hasBegun = true;
+        await stuck;
+        await ctx.db.update(users).set({ displayName: 'too late' }).where(eq(users.id, id));
+        await plan('look', '30m', 'by itself');
+      };
+      await plan('look', '0s', 'first');
+      const running = kit.server.jobs.runDue();
+      await expect.poll(() => hasBegun).toBe(true);
+      await meanwhile();
+      release();
+      await running;
+      await clock.advance('1h');
+      const [person] = await ctx.db.select().from(users).where(eq(users.id, id));
+      expect(person?.displayName).not.toBe('too late');
+      return done.splice(0);
+    };
+
+    expect(await story(() => plan('look', '1m', 'sooner'))).toEqual(['sooner']);
+    expect(await story(() => ctx.jobs.cancel('look'))).toEqual([]);
+  });
+
+  test('one can be planned again by what comes after it', async () => {
+    work = async (name) => {
+      if (name === 'first') await ctx.afterCommit(() => plan('round', '10m', 'second'));
+    };
+    await plan('round', '0s', 'first');
+    await clock.advance('1h');
+    expect(done).toEqual(['first', 'second']);
+  });
+
   test('one that takes longer than its lease is not started a second time by the same server', async () => {
     const { stuck, release } = gate();
     let began = 0;
