@@ -1,0 +1,25 @@
+:root { --ink: #141e33; --card: #fff; --line: #e3e7ef; --ring: #fff; color-scheme: light; }
+:root[data-theme="dark"] { --ink: #f2f4f9; --card: #141d30; --line: #243049; --ring: #f2f4f9; color-scheme: dark; }
+
+body { margin: 0; font: 500 15px/20px system-ui, sans-serif; color: var(--ink); }
+#map { position: fixed; inset: 0; background: var(--card); }
+
+#controls {
+  position: fixed; inset-block-start: 20px; inset-inline-start: 20px; display: flex; flex-wrap: wrap;
+  background: var(--card); border-radius: 16px; box-shadow: 0 6px 24px rgb(20 30 51 / 10%);
+}
+#controls label + label { border-inline-start: 1px solid var(--line); }
+#controls span { position: absolute; clip-path: inset(50%); }
+#controls select {
+  min-height: 48px; padding-inline: 14px; border: 0; border-radius: 16px; background: var(--card); color: var(--ink);
+  font: inherit; cursor: pointer;
+}
+#controls select:focus-visible { outline: 2px solid #2d5bd8; outline-offset: -2px; }
+.bare #controls { display: none; }
+
+.person { width: 44px; height: 52px; }
+.person svg { display: block; filter: drop-shadow(0 2px 6px rgb(20 30 51 / 22%)); }
+
+.maplibregl-ctrl-attrib { font: 11px/16px system-ui, sans-serif; }
+:root[data-theme="dark"] .maplibregl-ctrl-attrib { background: rgb(20 29 48 / 70%); color: #a3adc4; }
+:root[data-theme="dark"] .maplibregl-ctrl-attrib a { color: inherit; }
