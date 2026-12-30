@@ -4,6 +4,7 @@ import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/core/theme/theme_controller.dart';
 import 'package:fambrella/features/settings/data/app_version.dart';
 import 'package:fambrella/features/settings/data/settings_pages.dart';
+import 'package:fambrella/features/settings/ui/page_parts.dart';
 import 'package:fambrella/features/settings/ui/theme_sheet.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -89,7 +90,7 @@ class _Me extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
     if (user == null) return const SizedBox.shrink();
-    final address = context.format.isolate(user.email);
+    final address = context.format.address(user.email);
     return FbRow(
       leading: FbAvatar(
         name: user.displayName ?? user.email,

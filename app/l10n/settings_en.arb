@@ -72,6 +72,61 @@
   },
   "settingsAllowedOn": "Allowed on {date}",
   "settingsHealthNotAllowed": "You haven’t allowed it",
+  "settingsExport": "Download my data",
+  "settingsExportDetail": "Everything in one file that other apps can read",
+  "settingsDelete": "Delete my account",
+
+  "settingsDeleteTitle": "Delete your account?",
+  "settingsDeleteBody": "At once, and for good.",
+  "settingsDeleteLocations": "Your locations and history go",
+  "settingsDeleteMessages": "Your messages go, for everybody",
+  "settingsDeleteHealth": "Your medicines and health card go",
+  "settingsDeleteSos": "Your family no longer gets your SOS",
+  "settingsDeleteStays": "Places and lists you added stay, without your name.",
+  "settingsDeletePlus": "Cancel your subscription at Google Play yourself",
+  "@settingsDeletePlus": {
+    "description": "A row that opens Google Play. Deleting the account does not end the subscription"
+  },
+  "settingsDeleteType": "Type {word} to be sure",
+  "@settingsDeleteType": {
+    "description": "Above an empty field. {word} is settingsDeleteWord"
+  },
+  "settingsDeleteWord": "DELETE",
+  "@settingsDeleteWord": {
+    "description": "One short word in capital letters that the person has to type. Small letters count too"
+  },
+  "settingsDeleteUnsure": "No answer came, so your account may not be deleted. Check your internet and try again.",
+  "settingsDeleted": "Your account is deleted",
+
+  "settingsDevicesTitle": "{n, plural, =1{You’re signed in on this device only} other{Signed in on {n} devices}}",
+  "settingsDevicesNote": "Location and battery come from the main device.\nAlerts ring on all of them.",
+  "settingsNewSignIn": "New sign-in: {device}",
+  "@settingsNewSignIn": {
+    "description": "{device} is the model of a phone or tablet: Pixel 9"
+  },
+  "settingsNewMain": "{when}, now your main device",
+  "@settingsNewMain": {
+    "description": "Below settingsNewSignIn. {when} is a time or a day: 14:02, yesterday 14:02"
+  },
+  "settingsSignItOut": "Sign it out",
+  "@settingsSignItOut": {
+    "description": "Ends the sign-in of another device"
+  },
+  "settingsWasMe": "It was me",
+  "settingsSignedOut": "Signed out: {device}",
+  "settingsSignedOutHint": "Sign-in codes come to your e-mail. If that wasn’t you, change your e-mail password too.",
+  "settingsStillSignedIn": "No internet, so it’s still signed in. Try again when you’re online.",
+  "settingsThisPhone": "This phone",
+  "settingsThisPhoneMain": "This phone, your main device",
+  "settingsThisTablet": "This tablet",
+  "settingsThisTabletMain": "This tablet, your main device",
+  "settingsMainDevice": "Main device",
+  "settingsLastUsed": "Last used {when}",
+  "@settingsLastUsed": {
+    "description": "{when} is a distance in time: 2 hr ago"
+  },
+  "settingsMakeMain": "Make it the main device",
+  "settingsMakeMainDetail": "Location and battery then come from it",
 
   "settingsVersion": "Version {version}",
   "settingsMapData": "Map data",

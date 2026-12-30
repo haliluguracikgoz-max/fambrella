@@ -17,6 +17,7 @@ export 'package:fambrella/core/ui/fb_emergency_edge.dart';
 export 'package:fambrella/core/ui/fb_field.dart';
 export 'package:fambrella/core/ui/fb_hold_button.dart';
 export 'package:fambrella/core/ui/fb_icon_button.dart';
+export 'package:fambrella/core/ui/fb_icon_span.dart';
 export 'package:fambrella/core/ui/fb_icons.dart';
 export 'package:fambrella/core/ui/fb_page.dart';
 export 'package:fambrella/core/ui/fb_pickers.dart';

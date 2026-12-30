@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:fambrella/features/settings/ui/answer_sheet.dart';
-import 'package:fambrella/features/settings/ui/page_head.dart';
+import 'package:fambrella/features/settings/ui/page_parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -23,8 +23,9 @@ class _MePageState extends ConsumerState<MePage> {
       answer: user.displayName ?? '',
       maxLength: 40,
       autofillHints: const [AutofillHints.givenName],
-      onSave: (name) =>
-          ref.read(sessionProvider.notifier).updateMe({'displayName': name}),
+      onSave: (name) => ref.read(sessionProvider.notifier).updateMe({
+        'displayName': name,
+      }),
     ),
   );
 
@@ -52,38 +53,25 @@ class _MePageState extends ConsumerState<MePage> {
     final l10n = context.l10n;
     final user = ref.watch(userProvider);
     if (user == null) return const FbPage(body: SizedBox.shrink());
-    final name = user.displayName ?? l10n.settingsNameAdd;
     return FbPage(
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHead(
             title: TextSpan(
-              // The pencil never stands alone on a line.
-              text: '$name\u00a0',
+              text: user.displayName ?? l10n.settingsNameAdd,
               children: [
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.middle,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 2),
-                    child: Icon(
-                      FbIcons.pencilSimple,
-                      size: 20,
-                      color: context.colors.inkSoft,
-                    ),
-                  ),
+                fbIconSpan(
+                  context,
+                  FbIcons.pencilSimple,
+                  color: context.colors.inkSoft,
                 ),
               ],
             ),
-            subtitle: context.format.isolate(user.email),
+            subtitle: context.format.address(user.email),
             onTap: () => unawaited(_changeName(user)),
             tapHint: l10n.settingsNameChange,
-            end: FbAvatar(
-              name: name,
-              colorIndex: ref.watch(meProvider)?.colorIndex ?? 0,
-              photoUrl: user.photoUrl,
-              size: PageHead.endSize,
-            ),
+            end: _Face(user),
           ),
           FbRow(
             icon: FbIcons.signOut,
@@ -92,6 +80,58 @@ class _MePageState extends ConsumerState<MePage> {
             onTap: _isLeaving ? null : _signOut,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// My photo, with a small camera on its lower end.
+class _Face extends ConsumerWidget {
+  const _Face(this.user);
+
+  final User user;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    void change() => unawaited(changeMyPhoto(context));
+    return Semantics(
+      button: true,
+      label: context.l10n.corePhotoTitle,
+      excludeSemantics: true,
+      onTap: change,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: change,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            FbAvatar(
+              name: user.displayName ?? user.email,
+              colorIndex: ref.watch(meProvider)?.colorIndex ?? 0,
+              photoUrl: user.photoUrl,
+              size: PageHead.endSize,
+            ),
+            PositionedDirectional(
+              end: -4,
+              bottom: -2,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: c.card,
+                  border: Border.all(
+                    color: c.line,
+                    strokeAlign: BorderSide.strokeAlignOutside,
+                  ),
+                ),
+                child: SizedBox.square(
+                  dimension: 24,
+                  child: Icon(FbIcons.camera, size: 14, color: c.ink),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

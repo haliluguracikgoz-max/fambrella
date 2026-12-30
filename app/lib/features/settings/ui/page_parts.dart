@@ -15,7 +15,7 @@ class PageHead extends StatelessWidget {
   final InlineSpan title;
   final String? subtitle;
 
-  /// 60 high.
+  /// [endSize] high.
   final Widget end;
 
   /// For the words. What stands at the end answers for itself.
@@ -48,11 +48,13 @@ class PageHead extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: FbSpace.x1,
                     children: [
-                      Text.rich(title, style: t.title),
+                      FbBalanced(child: Text.rich(title, style: t.title)),
                       if (subtitle != null)
-                        Text(
-                          subtitle!,
-                          style: t.body.tinted(context.colors.inkSoft),
+                        FbBalanced(
+                          child: Text(
+                            subtitle!,
+                            style: t.body.tinted(context.colors.inkSoft),
+                          ),
                         ),
                     ],
                   ),
@@ -65,4 +67,42 @@ class PageHead extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One sentence of explanation below the rows.
+class PageNote extends StatelessWidget {
+  const PageNote(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+    child: Text(
+      text,
+      style: context.type.caption.tinted(context.colors.inkSoft),
+    ),
+  );
+}
+
+/// What went wrong with the button above it.
+class Problem extends StatelessWidget {
+  const Problem(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Text(
+      text,
+      style: context.type.caption.tinted(context.colors.sosText),
+    ),
+  );
+}
+
+extension AddressText on FbFormat {
+  /// An e-mail address keeps its direction in Arabic and may wrap after the "@", but
+  /// nowhere else.
+  String address(String email) => isolate(email.replaceFirst('@', '@\u200b'));
 }

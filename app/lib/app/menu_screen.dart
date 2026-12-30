@@ -55,25 +55,28 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
             ),
             child: NotificationListener<ScrollUpdateNotification>(
               onNotification: _onScroll,
-              child: ListView(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.only(bottom: FbSpace.x6),
-                children: [
-                  const _FamilyHead(),
-                  for (final (i, rows) in groups.indexed) ...[
-                    if (i > 0) const SizedBox(height: FbSpace.x6),
-                    FbGroup(
-                      children: [
-                        for (final entry in rows)
-                          FbRow(
-                            icon: entry.icon,
-                            title: entry.label(l10n),
-                            value: entry.value?.call(context, ref),
-                            onTap: () => context.push(entry.path),
-                          ),
-                      ],
-                    ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _FamilyHead(),
+                    for (final (i, rows) in groups.indexed) ...[
+                      if (i > 0) const SizedBox(height: FbSpace.x6),
+                      FbGroup(
+                        children: [
+                          for (final entry in rows)
+                            FbRow(
+                              icon: entry.icon,
+                              title: entry.label(l10n),
+                              value: entry.value?.call(context, ref),
+                              onTap: () => context.push(entry.path),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -134,7 +137,9 @@ class _FamilyHead extends ConsumerWidget {
                     padding: const EdgeInsets.only(top: FbSpace.item),
                     child: Semantics(
                       header: true,
-                      child: Text(name, style: context.type.title),
+                      child: FbBalanced(
+                        child: Text(name, style: context.type.title),
+                      ),
                     ),
                   ),
                 Text(
@@ -178,18 +183,14 @@ class _NameWithArrow extends StatelessWidget {
       borderRadius: FbRadius.fieldAll,
       child: Padding(
         padding: const EdgeInsets.only(top: FbSpace.item, bottom: 4),
-        child: Text.rich(
-          TextSpan(
-            // The arrow never stands alone on a line.
-            text: '$name\u00a0',
-            children: const [
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: Icon(FbIcons.caretDown, size: 20),
-              ),
-            ],
+        child: FbBalanced(
+          child: Text.rich(
+            TextSpan(
+              text: name,
+              children: [fbIconSpan(context, FbIcons.caretDown)],
+            ),
+            style: context.type.title,
           ),
-          style: context.type.title,
         ),
       ),
     ),
@@ -205,7 +206,7 @@ Future<void> _chooseFamily(BuildContext context) => showFbSheet<void>(
         title: context.l10n.menuWhichFamily,
         children: [
           for (final family in ref.watch(_membershipsProvider))
-            FbChoiceRow(
+            FbRadioRow(
               title: family.familyName,
               selected: family.familyId == now,
               onTap: () {

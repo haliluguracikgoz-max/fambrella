@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:fambrella/features/settings/data/sign_ins.dart';
+import 'package:fambrella/features/settings/ui/page_parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -65,22 +66,27 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
         value: devices,
         onRetry: ref.read(devicesProvider.notifier).refresh,
         skeleton: const FbSkeletonRows(count: 2),
-        builder: (context, devices) => FbGroup.people(
-          footer: devices.length < 2 ? null : l10n.settingsDevicesNote,
+        builder: (context, devices) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (newest != null)
-              _NewSignIn(
-                newest,
-                isBusy: _isBusy,
-                problem: _problem,
-                onSignOut: () => _signOut(newest),
-                onMine: () => _wasMe(newest),
-              )
-            else if (signedOut != null)
-              _SignedOut(signedOut),
-            for (final device in _inOrder(devices))
-              if (device.id != newest?.id)
-                _DeviceRow(device, isOnly: devices.length == 1),
+            FbGroup.people(
+              children: [
+                if (newest != null)
+                  _NewSignIn(
+                    newest,
+                    isBusy: _isBusy,
+                    problem: _problem,
+                    onSignOut: () => _signOut(newest),
+                    onMine: () => _wasMe(newest),
+                  )
+                else if (signedOut != null)
+                  _SignedOut(signedOut),
+                for (final device in _inOrder(devices))
+                  if (device.id != newest?.id)
+                    _DeviceRow(device, isOnly: devices.length == 1),
+              ],
+            ),
+            if (devices.length > 1) PageNote(l10n.settingsDevicesNote),
           ],
         ),
       ),
@@ -154,10 +160,7 @@ class _NewSignIn extends StatelessWidget {
         if (problem != null)
           Padding(
             padding: const EdgeInsets.only(top: FbSpace.x1),
-            child: Semantics(
-              liveRegion: true,
-              child: Text(problem!, style: t.caption.tinted(c.sosText)),
-            ),
+            child: Problem(problem!),
           ),
       ],
     );
@@ -309,7 +312,6 @@ class _DeviceSheetState extends ConsumerState<_DeviceSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final c = context.colors;
     final device = widget.device;
     Widget? sign(_Step step) => _running == step ? const FbSpinner() : null;
     return FbSheet(
@@ -341,14 +343,8 @@ class _DeviceSheetState extends ConsumerState<_DeviceSheet> {
         ),
         if (_problem != null)
           Padding(
-            padding: FbSpace.page.add(const EdgeInsets.only(top: FbSpace.x2)),
-            child: Semantics(
-              liveRegion: true,
-              child: Text(
-                _problem!,
-                style: context.type.caption.tinted(c.sosText),
-              ),
-            ),
+            padding: FbSpace.page.copyWith(top: FbSpace.x2),
+            child: Problem(_problem!),
           ),
       ],
     );

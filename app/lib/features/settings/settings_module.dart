@@ -1,5 +1,7 @@
 import 'package:fambrella/features/settings/data/settings_pages.dart';
 import 'package:fambrella/features/settings/ui/about_page.dart';
+import 'package:fambrella/features/settings/ui/delete_page.dart';
+import 'package:fambrella/features/settings/ui/devices_page.dart';
 import 'package:fambrella/features/settings/ui/help_page.dart';
 import 'package:fambrella/features/settings/ui/licences_page.dart';
 import 'package:fambrella/features/settings/ui/me_page.dart';
@@ -8,7 +10,8 @@ import 'package:fambrella/features/settings/ui/privacy_page.dart';
 import 'package:fambrella/features/settings/ui/settings_screen.dart';
 import 'package:fambrella/modules/modules.dart';
 
-/// Myself, language and appearance, what I want to hear about, and the app itself.
+/// Myself, language and appearance, what I want to hear about, where I am signed in, my
+/// data, and the app itself.
 final settingsModule = FeatureModule(
   name: 'settings',
   routes: [
@@ -22,6 +25,8 @@ final settingsModule = FeatureModule(
       path: SettingsPages.privacy,
       builder: (_, _) => const PrivacyPage(),
     ),
+    GoRoute(path: SettingsPages.delete, builder: (_, _) => const DeletePage()),
+    GoRoute(path: Links.devices, builder: (_, _) => const DevicesPage()),
     GoRoute(path: SettingsPages.about, builder: (_, _) => const AboutPage()),
     GoRoute(path: SettingsPages.help, builder: (_, _) => const HelpPage()),
     GoRoute(

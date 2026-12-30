@@ -12,7 +12,7 @@ Future<void> chooseTheme(BuildContext context) => showFbSheet<void>(
         title: context.l10n.settingsTheme,
         children: [
           for (final mode in ThemeMode.values)
-            FbChoiceRow(
+            FbRadioRow(
               title: mode.words(context.l10n),
               selected: mode == now,
               onTap: () {

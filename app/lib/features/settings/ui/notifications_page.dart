@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fambrella/core/outbox/outbox.dart';
 import 'package:fambrella/features/settings/data/notify_prefs.dart';
+import 'package:fambrella/features/settings/ui/page_parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -74,7 +75,6 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             onRetry: refresh,
             skeleton: const FbSkeletonRows(count: 8, avatar: false),
             builder: (context, prefs) => FbGroup.plain(
-              footer: _footer(l10n),
               children: [
                 for (final kind in NotifyKind.offered)
                   FbSwitchRow(
@@ -87,13 +87,14 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
               ],
             ),
           ),
+          if (_onlyHere(l10n) case final note?) PageNote(note),
         ],
       ),
     );
   }
 
   /// Every family has its own answers. Only somebody in several needs to know.
-  String? _footer(L10n l10n) {
+  String? _onlyHere(L10n l10n) {
     final session = ref.watch(sessionProvider);
     final count = session is SignedIn ? session.memberships?.length ?? 0 : 0;
     final family = ref.watch(familyNowProvider)?.name;
