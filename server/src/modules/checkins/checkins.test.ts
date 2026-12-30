@@ -153,6 +153,22 @@ describe('asking', () => {
     await ask(ayse, nermin);
   });
 
+  test('a limited account cannot ask, but it is asked and answers', async () => {
+    const { ayse, mehmet, nermin } = await home();
+    await kit.ctx.accounts.suspend(mehmet.userId);
+
+    const body = { id: randomUUID(), memberIds: [nermin.id] };
+    const { message } = await mehmet.post('/checkins', body).fails('forbidden');
+    expect(message).toContain('Bir bildirim yüzünden hesabını kısıtladık');
+    await mehmet.phone.post('/checkins', body).fails('forbidden');
+    expect(kit.pushes(nermin)).toEqual([]);
+
+    const { id } = await ask(ayse, mehmet);
+    expect(await mehmet.post(`/checkins/${id}/answer`, { answer: 'ok' })).toMatchObject({ state: 'ok' });
+    await mehmet.post('/ok', {});
+    expect(reads(nermin)).toEqual(['Mehmet iyi | “İyiyim” dedi']);
+  });
+
   test('the words of somebody they have blocked are not shown, the question is', async () => {
     const { ayse, nermin, mehmet } = await home();
     await block(nermin, mehmet);
@@ -445,6 +461,48 @@ describe('nobody answers', () => {
 
     expect([...kit.pushes(ayse), ...kit.pushes(kemal)]).toEqual([]);
     expect(await open(ayse)).toEqual([]);
+  });
+});
+
+describe('whoever asked leaves the family', () => {
+  test('nobody waits any more, so the question ends', async () => {
+    const { ayse, mehmet, nermin, kemal } = await home();
+    const { id } = await ask(mehmet, nermin);
+
+    await leave(mehmet);
+
+    expect(await open(nermin)).toEqual([]);
+    const gone = expect.objectContaining({ type: 'cancel', data: { tag: `checkin:${id}` } });
+    expect(nermin.phone.received).toContainEqual(gone);
+    await kit.clock.advance('1h');
+    expect([ayse, kemal].flatMap((one) => kit.pushes(one))).toEqual([]);
+  });
+
+  test('somebody else who asked as well still gets an answer', async () => {
+    const { ayse, mehmet, nermin } = await home();
+    await ask(mehmet, nermin);
+    await ask(ayse, nermin);
+
+    await leave(mehmet);
+    await kit.clock.advance('5m');
+
+    expect(last(nermin).body).toBe('Ayşe 5 dakikadır yanıt bekliyor');
+    expect(await open(ayse)).toMatchObject([{ fromIds: [ayse.id] }]);
+  });
+
+  test('once others have been told it goes on, also when the account is deleted', async () => {
+    const { ayse, mehmet, nermin, kemal } = await home();
+    await ask(mehmet, nermin);
+    await kit.clock.advance('10m');
+
+    await kit.ctx.accounts.delete(mehmet.userId);
+    await kit.settle();
+
+    expect(await open(kemal)).toMatchObject([{ fromIds: [], step: 3 }]);
+    await kit.clock.advance('10m');
+    expect(reads(ayse)).toEqual([
+      'Nermin hâlâ yanıt vermiyor | “İyi misin?” sorusuna 20 dakikadır yanıt yok.',
+    ]);
   });
 });
 

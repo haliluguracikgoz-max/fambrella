@@ -80,7 +80,8 @@ function listen(ctx: Ctx): void {
       if (person) await takeOver(ctx, person, { at, knownBy });
     }
   });
-  ctx.bus.on('member.left', ({ memberId }) => forget(ctx, memberId));
+  // In the same transaction, because of a deleted account nothing is left afterwards.
+  ctx.accounts.onLeave((member) => forget(ctx, member));
 }
 
 /** The question has appeared on one of the devices of the person. Whoever asked sees that. */
