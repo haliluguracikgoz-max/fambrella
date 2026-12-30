@@ -508,6 +508,36 @@ test('nobody is told about something that is over', async () => {
   expect(texts(can)).toEqual([]);
 });
 
+describe('during a silent SOS', () => {
+  /** This person needs help, and only these may know. */
+  const callsQuietly = async (who: TestMember, only: TestMember[]) => {
+    await kit.ctx.emergencies.choose(await who.me(), { to: only.map(({ id }) => id), contacts: 'all' });
+    const { userId, phone } = who;
+    const more = { deviceId: phone.deviceId, kind: 'silent' as const, at: kit.clock.now(), point: null };
+    await kit.ctx.emergencies.start({ sosId: randomUUID(), userId, ...more });
+    await kit.settle();
+    kit.clear();
+  };
+  const feed = async (who: TestMember) => (await who.get('/feed')).items.map(({ type }: Json) => type);
+
+  test('whoever is left out hears nothing of what the person does, but is reminded as always', async () => {
+    const { ayse, mehmet, nermin } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'adult', nermin: 'elder' },
+    });
+    await nermin.post('/events', dentist({ memberIds: [nermin.id], tellClose: true }));
+    const before = await rings(ayse);
+    expect(before).toHaveLength(2);
+
+    await callsQuietly(nermin, [mehmet]);
+    await nermin.post('/events', { ...swimming(), memberIds: [ayse.id, mehmet.id] });
+    expect(texts(mehmet)).toHaveLength(1);
+    expect(texts(ayse)).toEqual([]);
+    expect(await feed(mehmet)).toEqual(['event.added', 'event.added']);
+    expect(await feed(ayse)).toEqual(['event.added']);
+    expect(await rings(ayse)).toEqual(before);
+  });
+});
+
 describe('when somebody leaves', () => {
   test('their own appointments go, and from the others they are gone', async () => {
     const { ayse, mehmet, can } = await kit.family({
