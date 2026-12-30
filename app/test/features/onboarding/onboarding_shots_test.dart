@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 import '../../support/app.dart';
 import '../family/family_samples.dart';
 import 'newcomer.dart';
@@ -62,13 +60,8 @@ void main() {
     prepare: (_, server) => server.isMinor(),
     act: (tester, app) async {
       await typed('Bizimkiler')(tester, app);
-      await tester.pump();
-      final old = FlutterError.onError;
-      FlutterError.onError = (details) {
-        debugPrint('SEEN ${details.exceptionAsString()}\n${details.stack}');
-        old?.call(details);
-      };
-      await tester.tap(find.text(app.l10n.onboardingNewDone));
+      await tester.settle();
+      await app.press(tester, app.l10n.onboardingNewDone);
     },
   );
   page('join', '/start/code', prepare: (_, _) {}, act: typed('K7'));
