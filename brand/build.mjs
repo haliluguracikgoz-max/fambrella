@@ -15,6 +15,7 @@ const INK = light.ink;
 
 const mark = load('mark.svg');
 const small = load('mark-small.svg');
+const word = load('wordmark.svg');
 
 /** Source to finished SVG file, refused if it uses anything flutter_svg cannot draw. */
 function saveSvg(file, tree, theme, overrides) {
@@ -37,6 +38,34 @@ function markAt(content, cx, cy, width, down = 1 / 50) {
   return place(content, cx - markCircle.x * s, cy + width * down - markCircle.y * s, s);
 }
 
+// Mark and name together, in units of the wordmark (baseline 717, x-height line 217, width in its viewBox).
+const lockup = (() => {
+  const wordWidth = Number(word.attrs.viewBox.split(' ')[2]);
+  const box = { left: 6.2, right: 89.8, top: 8, bottom: 89, rim: 47.4 };
+  const el = (name, attrs, children) => ({ name, attrs, children });
+  const svg = (w, h, children) => el('svg', { xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${num(w, 0)} ${num(h, 0)}` }, children);
+  const put = (x, y, scale, tree) => el('g', { transform: `translate(${num(x)} ${num(y)})${scale === 1 ? '' : ` scale(${num(scale, 4)})`}` }, tree.children);
+
+  // Side by side the umbrella stands on the baseline like a letter: hook on the baseline (with the
+  // overshoot of round letters), rim on the x-height. That makes the handle as thick as the stems.
+  const s = 512 / (box.bottom - box.rim);
+  const markWidth = (box.right - box.left) * s, markHeight = (box.bottom - box.top) * s;
+  const gap = 200;
+  const horizontal = svg(markWidth + gap + wordWidth, markHeight, [
+    put(-box.left * s, -box.top * s, s, mark),
+    put(markWidth + gap, markHeight - 729, 1, word),
+  ]);
+
+  // Above one another the canopy is a little less than half as wide as the name.
+  const t = (wordWidth * 0.46) / (box.right - box.left);
+  const above = (box.bottom - box.top) * t + 330;
+  const stacked = svg(wordWidth, above + 729, [
+    put(wordWidth / 2 - 48 * t, -box.top * t, t, mark),
+    put(0, above, 1, word),
+  ]);
+  return { horizontal, stacked };
+})();
+
 const steps = {
   logo() {
     saveSvg('logo/mark.svg', mark, 'light');
@@ -45,6 +74,11 @@ const steps = {
     saveSvg('logo/mark-mono-dark.svg', mark, 'dark', { sun: dark.ink });
     saveSvg('logo/mark-small.svg', small, 'light');
     saveSvg('logo/mark-small-dark.svg', small, 'dark');
+    for (const [theme, end] of [['light', ''], ['dark', '-dark']]) {
+      saveSvg(`logo/wordmark${end}.svg`, word, theme);
+      saveSvg(`logo/lockup-horizontal${end}.svg`, lockup.horizontal, theme);
+      saveSvg(`logo/lockup-stacked${end}.svg`, lockup.stacked, theme);
+    }
   },
 
   android() {
