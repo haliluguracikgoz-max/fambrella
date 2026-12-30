@@ -1,5 +1,6 @@
 {
   "@@locale": "de",
+  "phoneTitle": "{whose, select, mine{Unter welcher Nummer erreicht dich deine Familie?} other{Unter welcher Nummer ist {name} erreichbar?}}",
   "phoneLabel": "Telefonnummer",
   "phoneShort": "Das ist eine kurze Servicenummer und nicht die Nummer einer Person.",
   "phoneNoCountry": "Schreib die Ländervorwahl davor, zum Beispiel {example}.",

@@ -1,4 +1,4 @@
-Toute la famille sous un même parapluie : on partage sa position, on dit « Je vais bien » d’un geste, on sait aussitôt qui a besoin d’aide.
+Toute la famille sous un même parapluie : on partage sa position, on dit « Je vais bien » d’un geste, on sait aussitôt qui a besoin d’aide. 7 jours gratuits, puis un abonnement annuel par personne.
 
 Fambrella ne remplace pas les secours et ne les appelle pas à votre place. En cas d’urgence, appelez d’abord le 112 ou le numéro d’urgence local.
 
@@ -6,7 +6,7 @@ Votre famille sur la carte
 • Position en direct : à quelques secondes près quand vous regardez la carte.
 • Alertes d’arrivée et de départ : maison, travail… Vous choisissez qui et où.
 • Trajets : dites où vous allez et qui peut vous voir jusqu’à l’arrivée.
-• Historique des positions : les parcours d’hier et d’aujourd’hui.
+• Historique des positions : les parcours des 30 derniers jours.
 
 Fambrella collecte des données de localisation même quand l’application est fermée ou n’est pas utilisée. Elles servent aux fonctions suivantes : position en direct, alertes d’arrivée et de départ, trajets, minuteur de sécurité, SOS, détection d’accident et historique des positions.
 
@@ -31,8 +31,8 @@ Au quotidien
 • Mode simplifié : un seul écran, quelques grands boutons.
 • Widget : « Je vais bien » et SOS sur l’écran d’accueil.
 
-Fambrella Plus
-Un seul abonnement payant pour toute la famille : 30 jours d’historique des positions au lieu de 2. Tout le reste, SOS compris, fonctionne sans abonnement.
+7 jours gratuits, puis un abonnement annuel
+Les 7 premiers jours, tout est inclus, sans carte bancaire. Ensuite, il faut un abonnement par personne, ados compris. Il se renouvelle chaque année sur Google Play, où vous pouvez l’annuler à tout moment. De 13 à 17 ans, on paie une seule fois pour un an. Le prix s’affiche dans votre monnaie avant l’achat. Sans abonnement, le SOS fonctionne toujours, et vous recevez encore les SOS et les sirènes de la famille. Le reste s’arrête.
 
 Bon à savoir
 • Dès 13 ans. Un adulte crée la famille dans l’application.

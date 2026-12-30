@@ -119,7 +119,6 @@ void main() {
             ),
             title: name,
             subtitle: line,
-            trailing: FbBattery(battery),
             onTap: () {},
           ),
       ],

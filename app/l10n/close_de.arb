@@ -1,0 +1,7 @@
+{
+  "@@locale": "de",
+  "closeTitle": "{whose, select, mine{Wer bekommt zuerst Bescheid, wenn es um dich geht?} other{Wer bekommt zuerst Bescheid, wenn es um {name} geht?}}",
+  "closeNobody": "Ist niemand ausgewählt, bekommt zuerst eine erwachsene Person der Familie Bescheid",
+  "closeOff": "{n, plural, one{{names}: Fambrella ist auf dem Handy aus} other{{names}: Fambrella ist auf den Handys aus}}",
+  "closeInstead": "{who, select, family{Deshalb bekommen alle anderen in der Familie Bescheid} other{Im Moment bekommt niemand Bescheid}}"
+}

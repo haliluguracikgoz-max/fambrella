@@ -7,7 +7,6 @@ export 'package:fambrella/core/theme/fb_theme.dart';
 export 'package:fambrella/core/ui/fb_alert_page.dart';
 export 'package:fambrella/core/ui/fb_avatar.dart';
 export 'package:fambrella/core/ui/fb_banner.dart';
-export 'package:fambrella/core/ui/fb_battery.dart';
 export 'package:fambrella/core/ui/fb_button.dart';
 export 'package:fambrella/core/ui/fb_canopy.dart' hide CanopyGeometry;
 export 'package:fambrella/core/ui/fb_card.dart';

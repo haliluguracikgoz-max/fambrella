@@ -1,0 +1,15 @@
+{
+  "yearly": {
+    "name": "Jahresabo",
+    "benefits": [
+      "Live-Standort und 30 Tage Verlauf",
+      "Sirene, Sicherheits-Timer, „Alles gut?“",
+      "Chat, Kalender und Listen",
+      "Auf jedem Gerät mit dieser E-Mail"
+    ]
+  },
+  "year": {
+    "title": "1 Jahr, ohne Verlängerung",
+    "description": "Alle Funktionen von Fambrella für ein Konto, 365 Tage lang. Einmal bezahlt, verlängert sich nicht von selbst. Tage, die du noch hast, gehen nicht verloren."
+  }
+}

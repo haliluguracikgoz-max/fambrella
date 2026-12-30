@@ -26,7 +26,7 @@
   "ownerStays": "Vous êtes responsable de cette famille. Confiez-la d’abord à quelqu’un d’autre, ou supprimez-la.",
   "onlyHandOver": "Pour changer de responsable, il faut confier la famille à quelqu’un d’autre.",
   "roleOfInvite": "Le rôle de cette personne est fixé dans son invitation. Pour le changer, annulez l’invitation et créez-en une nouvelle.",
-  "onlyThemselves": "Seule la personne elle-même peut choisir « Senior » ou « 13–17 ans », et seulement à partir du rôle « Adulte ».",
+  "onlyThemselves": "Seule la personne elle-même peut choisir « Senior » ou « 13–17 ans », et seulement si son rôle est « Adulte ».",
   "cannotOwn": "Vous ne pouvez confier la famille qu’à quelqu’un qui en fait déjà partie, avec le rôle Admin, Adulte ou Senior.",
   "nameFirst": "Indiquez d’abord votre nom. C’est ainsi que votre famille vous verra."
 }

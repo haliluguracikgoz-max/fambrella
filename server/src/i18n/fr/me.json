@@ -1,4 +1,5 @@
 {
   "mainTitle": "Votre appareil principal a changé",
-  "main": "Votre position est maintenant partagée depuis {kind, select, tablet {votre tablette} other {votre téléphone}} {model}. Si ce choix ne vient pas de vous, vérifiez vos appareils."
+  "main": "Votre position est maintenant partagée depuis {kind, select, tablet {votre tablette} other {votre téléphone}} {model}. Si ce choix ne vient pas de vous, vérifiez vos appareils.",
+  "ownsFamilies": "Vous êtes « Responsable » d’une famille qui a d’autres membres. Confiez-la d’abord à quelqu’un ou supprimez-la."
 }

@@ -9,7 +9,13 @@ import 'package:fambrella/modules/modules.dart';
 /// arrives before somebody is signed in waits.
 class LinkOpener {
   LinkOpener(this._ref) {
-    _ref.listen(stageProvider, (_, _) => _openWaiting());
+    _ref
+      ..listen(stageProvider, (before, _) {
+        if (before == AppStage.opening) _holdOnToSos();
+        _openWaiting();
+      })
+      // The page below has changed, perhaps to one a link may lie on.
+      ..listen(pathProvider, (_, _) => _openWaiting());
   }
 
   final Ref _ref;
@@ -50,9 +56,30 @@ class LinkOpener {
     if (!isIn && gate(stage, path) != null) return;
     final isOut = stage == AppStage.signedOut || stage == AppStage.signInAgain;
     if (isOut && !_worksSignedOut(path)) return;
+    // The page of the sign-in, or whatever else is over now, must not stay below: Android
+    // goes back to it, and nobody gets on from there.
+    if (!_isBelowFine) {
+      _ref.read(routerProvider).go(Links.home);
+      // The first minutes ask the phone before they know their page. Then the link waits.
+      if (!_isBelowFine) return;
+    }
     _waiting = null;
     // With the big buttons another page stands for it.
     _show((path: gate(stage, path) ?? path, family: waiting.family));
+  }
+
+  /// Whether the page that all others lie on belongs to where somebody is now.
+  bool get _isBelowFine {
+    final pages = _ref.read(routerProvider).routerDelegate.currentConfiguration;
+    return pages.isNotEmpty &&
+        gate(_ref.read(stageProvider), pages.uri.path) == null;
+  }
+
+  /// An SOS is shown before the app has finished opening. When it has, everything on the
+  /// screen is replaced, but this has to stay.
+  void _holdOnToSos() {
+    final path = _ref.read(pathProvider);
+    if (path.startsWith('/sos/')) _waiting ??= (path: path, family: null);
   }
 
   /// Whoever is still in the first minutes sees who invites them, and joins when it is
