@@ -15,7 +15,7 @@ List<String> brokenRules(String path, String source) {
     final line = '\n'.allMatches(source.substring(0, at)).length;
     final lines = source.split('\n');
     final said = [if (line > 0) lines[line - 1], lines[line]];
-    if (said.any((text) => _ignored.hasMatch(text))) return;
+    if (said.any(_ignored.hasMatch)) return;
     found.add((line + 1, what));
   }
 
