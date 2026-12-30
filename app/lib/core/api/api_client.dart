@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
@@ -37,7 +38,8 @@ class ApiClient {
       ..connectTimeout = const Duration(seconds: 10)
       ..sendTimeout = const Duration(seconds: 30)
       ..receiveTimeout = const Duration(seconds: 20)
-      ..validateStatus = (status) => status != null && status < 400;
+      ..validateStatus = (status) =>
+          status != null && status >= 200 && status < 300;
   }
 
   final Dio _dio;
@@ -63,6 +65,36 @@ class ApiClient {
 
   Future<Object?> request(String method, String path, {Object? body}) =>
       _send(method, path, body: body);
+
+  /// How long somebody waits for an answer to something urgent.
+  static const nowLimit = Duration(seconds: 8);
+
+  /// For what has to happen now or not at all: "Yardım lazım", a siren, a question, a
+  /// safety timer, a trip.
+  ///
+  /// One try, an answer within [limit], and never the outbox: a siren that rings an hour
+  /// later is worse than none. When it throws, say at once that it did **not** happen,
+  /// and what else the person can do. Send an `id` made on this phone, so that pressing
+  /// again is safe when only the answer was lost.
+  Future<Object?> sendNow(
+    String method,
+    String path, {
+    Object? body,
+    Duration limit = nowLimit,
+  }) async {
+    final cancel = CancelToken();
+    try {
+      return await _send(
+        method,
+        path,
+        body: body,
+        cancel: cancel,
+      ).timeout(limit);
+    } on TimeoutException {
+      cancel.cancel();
+      throw const ApiError(ApiErrorCode.timeout);
+    }
+  }
 
   /// Without an access token: asking for a code, looking at an invitation.
   Future<Object?> public(String method, String path, {Object? body}) =>
@@ -114,6 +146,7 @@ class ApiClient {
     bool signedIn = true,
     bool binary = false,
     bool isRetry = false,
+    CancelToken? cancel,
     void Function(double part)? onProgress,
   }) async {
     final token = signedIn ? await freshToken() : null;
@@ -137,12 +170,20 @@ class ApiClient {
               'Authorization': 'Bearer $token',
           },
         ),
+        cancelToken: cancel,
         onSendProgress: onProgress == null
             ? null
             : (sent, total) => onProgress(total <= 0 ? 0 : sent / total),
       );
+      if (response.statusCode == HttpStatus.noContent) return null;
       final data = response.data;
-      return data is String && data.isEmpty ? null : data;
+      final type = response.headers.value(Headers.contentTypeHeader) ?? '';
+      // We answer with JSON or a file. A text is the page of a hotel Wi-Fi, and nothing
+      // has arrived where it should.
+      if (data is String || binary && type.startsWith('text/')) {
+        throw const ApiError.offline();
+      }
+      return data;
     } on DioException catch (e) {
       final error = _toApiError(e);
       final expired = error.status == 401 && token != null && !isRetry;
@@ -156,6 +197,7 @@ class ApiClient {
         form: form,
         binary: binary,
         isRetry: true,
+        cancel: cancel,
         onProgress: onProgress,
       );
     }
@@ -178,29 +220,38 @@ class ApiClient {
   }
 
   static ApiError _toApiError(DioException e) {
-    final response = e.response;
-    if (response == null) {
-      return switch (e.type) {
-        DioExceptionType.connectionTimeout ||
-        DioExceptionType.sendTimeout ||
-        DioExceptionType.receiveTimeout => const ApiError(ApiErrorCode.timeout),
-        DioExceptionType.connectionError => const ApiError.offline(),
-        _ when e.error is SocketException || e.error is HttpException =>
-          const ApiError.offline(),
-        _ => const ApiError(ApiErrorCode.unknown),
-      };
+    if (_ourError(e.response) case final error?) {
+      final status = e.response!.statusCode;
+      return ApiError(
+        ApiErrorCode.parse(error['code'] as String, status),
+        status: status,
+        message: error['message'] as String?,
+        details: error['details'] is Json
+            ? error['details'] as Json
+            : const <String, dynamic>{},
+      );
     }
-    final data = response.data;
-    final error = data is Json && data['error'] is Json
-        ? data['error'] as Json
-        : const <String, dynamic>{};
-    return ApiError(
-      ApiErrorCode.parse(error['code'] as String?, response.statusCode),
-      status: response.statusCode,
-      message: error['message'] as String?,
-      details: error['details'] is Json
-          ? error['details'] as Json
-          : const <String, dynamic>{},
-    );
+    return switch (e.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout => const ApiError(ApiErrorCode.timeout),
+      // A mistake in our own code must not look like a missing network.
+      _ when e.error is Error => const ApiError(ApiErrorCode.unknown),
+      _ => const ApiError.offline(),
+    };
+  }
+
+  /// The error body of `docs/api/core.md`, or null when somebody else answered.
+  static Json? _ourError(Response<Object?>? response) {
+    var data = response?.data;
+    try {
+      if (data is List<int>) data = jsonDecode(utf8.decode(data));
+    } on FormatException {
+      return null;
+    }
+    return switch (data) {
+      {'error': final Json error} when error['code'] is String => error,
+      _ => null,
+    };
   }
 }

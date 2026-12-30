@@ -37,7 +37,7 @@ class _RestScreenState extends ConsumerState<RestScreen> {
     final l10n = context.l10n;
     final family = ref.watch(familyNowProvider);
     final number = ref.watch(emergencyNumberProvider).valueOrNull ?? '112';
-    final isSimple = ref.watch(stageProvider) == AppStage.simple;
+    final hasTabs = ref.watch(stageProvider) == AppStage.ready;
 
     return AnnotatedRegion(
       value: fbSystemBars(context),
@@ -51,13 +51,14 @@ class _RestScreenState extends ConsumerState<RestScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (isSimple)
+                    if (!hasTabs)
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: FbIconButton(
                           FbIcons.x,
                           label: l10n.coreClose,
-                          onPressed: () => context.go(Links.simple),
+                          // Leads to wherever this person has got to.
+                          onPressed: () => context.go(Links.home),
                         ),
                       ),
                     // What to do stands above the button, where no hand covers it.

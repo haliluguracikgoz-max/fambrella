@@ -6,8 +6,8 @@ import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/services.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
 import 'package:fambrella/domain/family/member.dart';
-import 'package:fambrella/domain/family/visibility.dart' as visible;
-import 'package:fambrella/domain/family/visibility.dart' show Private;
+import 'package:fambrella/domain/family/visibility.dart' as rights;
+import 'package:fambrella/domain/family/visibility.dart' show Editable, Private;
 import 'package:fambrella/domain/session/session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,29 +70,29 @@ class FamilyState {
   /// end.
   List<Member> get meLast => [...members.where((m) => !isMe(m)), me];
 
-  // Who may do what, from the table in docs/FEATURES.md, 21. The server decides; this
-  // only keeps away what it would refuse.
+  // Who may do what, see `visibility.dart`. The server decides; this only keeps away
+  // what it would refuse.
 
   /// Invite, remove, change roles.
   bool get canManage => me.role.managesFamily;
   bool get canEditPlaces => me.role.isAdult;
 
-  /// Name, photo, colour, phone, big-button mode.
-  bool canEditProfile(Member member) => isMe(member) || canManage;
+  /// Whether this phone may show [what] of [member].
+  bool canSee(Member member, Private what) => rights.canSee(me, member, what);
 
-  /// Safety settings and the health card.
-  bool canEditSafety(Member member) => isMe(member) || canManage;
-  bool canEditMeds(Member member) =>
-      isMe(member) || canManage || me.role == Role.caregiver;
+  /// Whether the person who uses this phone may change [what] of [member].
+  bool canEdit(Member member, Editable what) =>
+      rights.canEdit(me, member, what);
 
-  /// Whether this phone may show [what] of [member], see `visibility.dart`.
-  bool canSee(Member member, Private what) => visible.canSee(me, member, what);
+  /// What the person who uses this phone may make of [member].
+  Set<Role> rolesFor(Member member) => rights.rolesFor(me, member);
 
-  /// A child may only ring the adults.
+  /// Everybody may ring everybody, only children not each other. Whether the phone rings
+  /// is up to its owner: the answer to the siren says `not_allowed`.
   bool canRingSiren(Member member) =>
       !isMe(member) &&
       member.isActive &&
-      (me.role != Role.child || member.role.isAdult);
+      (me.role != Role.child || member.role != Role.child);
 
   FamilyState withPresence(String memberId, Presence presence) => FamilyState(
     id: id,

@@ -11,7 +11,6 @@ import {
   type ConversationRow,
   type MessageRow,
 } from '../../db/schema/index.ts';
-import { cutOff } from './cutOff.ts';
 import type { Message } from './shapes.ts';
 
 /** Somebody who is or was in a conversation, and how far they are in it. */
@@ -31,7 +30,7 @@ export interface Person {
 /** A conversation as one of the people in it has it. */
 export interface View {
   row: ConversationRow;
-  mine: Person;
+  mine: Person & { userId: string };
   /** Everybody, `mine` included, and also those who have left. With the marks that `mine` may see. */
   people: Person[];
 }
@@ -80,7 +79,10 @@ export async function peopleIn(ctx: Ctx, row: ConversationRow, viewerId: string)
     .orderBy(asc(members.joinedAt), asc(members.id));
   return Promise.all(
     rows.map(async ({ status, joinedAt, muted, heldAt, heldDeliveredUpTo, heldReadUpTo, ...person }) => {
-      const isHeld = heldAt !== null && (await cutOff(ctx, person.userId)).has(viewerId);
+      const isHeld =
+        heldAt !== null &&
+        person.userId !== null &&
+        (await ctx.emergencies.cutOff(person.userId)).has(viewerId);
       return {
         ...person,
         ...(isHeld && { deliveredUpTo: heldDeliveredUpTo, readUpTo: heldReadUpTo }),
@@ -96,7 +98,7 @@ export async function look(ctx: Ctx, me: Member, row: ConversationRow): Promise<
   const people = await peopleIn(ctx, row, me.id);
   const mine = people.find((person) => person.id === me.id);
   if (!mine) throw new AppError('not_found');
-  return { row, mine, people };
+  return { row, mine: Object.assign(mine, { userId: me.userId }), people };
 }
 
 /** The one of the family and that of every two members exist from the moment somebody asks for them. */

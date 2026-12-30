@@ -41,6 +41,11 @@ final linkStateProvider = StreamProvider<LinkState>(
   (ref) => ref.watch(fbCoreProvider).link,
 );
 
+/// Whether the person has stopped the protection on this phone.
+final protectionPausedProvider = StreamProvider<bool>(
+  (ref) => ref.watch(fbCoreProvider).paused,
+);
+
 /// What the phone allows us to do right now. Follows changes in the settings.
 final protectionProvider = StreamProvider<Map<Guard, GuardState>>((ref) async* {
   final core = ref.watch(fbCoreProvider);

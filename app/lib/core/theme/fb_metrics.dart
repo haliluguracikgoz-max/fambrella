@@ -37,6 +37,9 @@ abstract final class FbSize {
   static const touch = 48.0;
   static const touchSimple = 72.0;
   static const button = 56.0;
+
+  /// Answers below a full-screen alert.
+  static const tallButton = 72.0;
   static const icon = 24.0;
   static const hairline = 1.0;
 }
@@ -45,6 +48,9 @@ abstract final class FbMotion {
   /// Everything that fades or slides.
   static const fast = Duration(milliseconds: 200);
   static const ease = Curves.easeOut;
+
+  /// The umbrella turning to the lit panel.
+  static const turn = Duration(milliseconds: 350);
 
   /// The umbrella opening at launch.
   static const open = Duration(milliseconds: 600);
