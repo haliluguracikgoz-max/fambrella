@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const APP = 'online.fambrella.harness';
 const ALERT = 'online.fambrella.alert';
+const TALKBACK = 'com.google.android.marvin.talkback';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT ?? '8788';
 const OUT = process.env.PROOF_DIR ?? join(HERE, '..', 'build', 'proof');
@@ -385,6 +386,24 @@ const steps = {
     }
   },
 
+  /** The first alarm of a new process, which still has everything to load, and the one after it. */
+  async first() {
+    for (const round of [1, 2, 3]) {
+      // Not by a crash: after the second one Android would no longer start it.
+      await sh(`am force-stop ${APP}`);
+      const since = Date.now();
+      await open('harness/configure');
+      if ((await connected(since)) === null) return result('the app is there again', null);
+      await sleep(12_000);
+      await lay();
+      result(`new process ${round}: its first siren rings after`, (await alert('siren.start')).ms, 1000);
+      await takeBack();
+      await sleep(1500);
+      result('… and the next one after', (await alert('siren.start')).ms, 1000);
+      await takeBack();
+    }
+  },
+
   /** Do Not Disturb in all three kinds. */
   async dnd() {
     await setRinger('NORMAL');
@@ -562,6 +581,35 @@ const steps = {
     result('… and the page says so', await reads('Ailen güvende olduğunu biliyor', 6000));
     await picture('own-over');
     await sh('input keyevent BACK');
+  },
+
+  /** What the picture of the app in the launcher offers when it is held, and "İyiyim" as a tile on the locked phone. */
+  async shortcuts() {
+    await pin(true);
+    await unlock();
+    await home();
+    await sleep(1000);
+    // Upwards: the list of all apps.
+    await sh('input swipe 540 1900 540 500 200');
+    await sleep(1500);
+    await hold('Fb harness', 900);
+    for (const name of ['Sessiz SOS', 'İyiyim', 'SOS']) result(`held, the app offers "${name}"`, await reads(name, 4000));
+    await picture('shortcuts');
+    await tap('İyiyim');
+    result('"İyiyim" from there: the server has it', !!(await heard('/device/ok')));
+    await picture('shortcut-ok');
+    await home();
+    await sh(`cmd statusbar add-tile ${APP}/${ALERT}.quick.OkTile`);
+    await lay();
+    await sh('input keyevent WAKEUP');
+    await sleep(3000);
+    const before = (await calls('/device/ok')).length;
+    await tile('OkTile');
+    result('"İyiyim" as a tile on the locked phone: the server has it', !!(await until(async () => (await calls('/device/ok')).length > before, 10_000)));
+    result('… still locked', await isLocked());
+    await shade(true);
+    await picture('tile-ok');
+    await shade(false);
   },
 
   /** A silent SOS from the tile: nothing on this phone may show it. */
@@ -766,6 +814,25 @@ const steps = {
     await sh('input keyevent BACK');
   },
 
+  /** Somebody who cannot see the screen: TalkBack reads the card out, and the alarm lets it speak. */
+  async talkback() {
+    if (!(await sh('pm list packages')).includes(TALKBACK)) return say('there is no TalkBack on this phone');
+    await sh(`settings put secure enabled_accessibility_services ${TALKBACK}/${TALKBACK}.TalkBackService; settings put secure accessibility_enabled 1`);
+    // When it starts for the first time it wants to explain itself.
+    await sleep(8000);
+    await lay();
+    const sos = await alert('sos.start');
+    result('with TalkBack: an SOS rings after', sos.ms, 1000);
+    result('… the card is in front', await until(async () => (await front()).includes('AlertActivity'), 6000));
+    result('… and is read out', await until(async () => /usage=USAGE_ASSISTANCE_ACCESSIBILITY[^\n]*state:started/.test(await sh('dumpsys audio')), 10_000, 200));
+    await picture('talkback-sos');
+    await sleep(4000);
+    await picture('talkback-sos-later');
+    await sh('settings put secure accessibility_enabled 0; settings delete secure enabled_accessibility_services');
+    await takeBack();
+    result('… taken back by the server: it is still', await until(isStill, 5000));
+  },
+
   /** Puts everything back that a step may have changed, and removes the harness. */
   async tidy() {
     await sh('input keyevent WAKEUP; wm dismiss-keyguard');
@@ -773,6 +840,7 @@ const steps = {
     await internet(true);
     await sh(`locksettings clear --old ${PIN}`);
     await sh('cmd notification set_dnd off; cmd audio set-enable-hardening disable');
+    await sh('settings put secure accessibility_enabled 0; settings delete secure enabled_accessibility_services');
     await setRinger('NORMAL');
     await setAlarmVolume(6);
     await sh(`dumpsys deviceidle whitelist -${APP}`);
