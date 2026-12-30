@@ -276,15 +276,14 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
         return;
       }
       const rows = await ctx.db.update(users).set(raised()).where(inOrder()).returning(idAndVersion);
-      for (const { id, version } of rows) {
-        await ctx.link.send([id], {
-          type: 'config.changed',
-          priority: 'normal',
-          expiresAt: plus(ctx.clock.now(), '24h'),
-          replaceKey: 'config',
-          data: { version },
-        });
-      }
+      const versions = new Map(rows.map(({ id, version }) => [id, version]));
+      await ctx.link.send([...versions.keys()], {
+        type: 'config.changed',
+        priority: 'normal',
+        expiresAt: plus(ctx.clock.now(), '24h'),
+        replaceKey: 'config',
+        data: (userId) => ({ version: versions.get(userId) }),
+      });
     },
 
     async version(userId) {
