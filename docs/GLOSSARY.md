@@ -24,7 +24,7 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | medicine, dose | ilaç, doz | medicine, dose | médicament, prise | Medikament, Einnahme | medicamento, dosis | medicamento, dose | دواء، جرعة |
 | health card | sağlık kartı | health card | fiche médicale | Notfallpass | ficha médica | ficha médica | البطاقة الصحية |
 | mood | ruh hali | mood | humeur | Stimmung | estado de ánimo | humor | المزاج |
-| appointment, calendar | randevu, takvim | appointment, calendar | rendez-vous, calendrier | Termin, Kalender | cita, calendario | compromisso, calendário | موعد، التقويم |
+| appointment, calendar | randevu, takvim | appointment, calendar | rendez-vous, calendrier | Termin, Kalender | evento, calendario | compromisso, calendário | موعد، التقويم |
 | shopping list, to-do list | alışveriş listesi, görev listesi | shopping list, to-do list | liste de courses, liste de tâches | Einkaufsliste, Aufgabenliste | lista de compras, lista de tareas | lista de compras, lista de tarefas | قائمة التسوّق، قائمة المهام |
 | big-button mode | büyük butonlu mod | big-button mode | mode simplifié | einfacher Modus | modo sencillo | modo simples | وضع الأزرار الكبيرة |
 | protection status | koruma durumu | protection status | état de la protection | Schutzstatus | estado de la protección | status da proteção | حالة الحماية |
@@ -80,3 +80,41 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 - A button is an infinitive (Envoyer, Arrêter le trajet), an instruction an imperative (Appuyez 2 secondes), a consent speaks itself (J’accepte). The app is "nous".
 - U+00A0 before ? ! : ; % and inside « », in the app, on the server and in Android; not U+202F, which our font does not have. ’ and not '.
 - Android's own words: Toujours autoriser, Position exacte, Position approximative, Sans restriction, Ne pas déranger, Écran de verrouillage only where its settings are quoted.
+
+## Spanish (es)
+
+One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them, we write around it: a word that only one side uses is wrong for the other half.
+
+| Idea | We write | Not |
+|---|---|---|
+| phone, app, e-mail | teléfono, aplicación, correo | móvil, celular |
+| add, take away, delete | Añadir, Quitar, Eliminar | Agregar; "borrar" is only for the data we delete |
+| press, hold | Toca; Mantén el dedo | pulsar, presionar |
+| type a code | Escribe el código | introducir, ingresar |
+| a code or a link that is too old | ya no es válido | caducar, vencer, expirar |
+| roles, the same for women and men | Titular, Admin, Persona adulta, Persona mayor, 13–17 años, Persona cuidadora, Ayudante; "quienes administran la familia" in a sentence | administrador/a, cuidador/a |
+| hand a family over | pasar la familia a otra persona | transferir, ceder |
+| "Are you OK?", when there is reason to worry | ¿Estás bien? | ¿Cómo estás?, which is the daily question |
+| I'm safe | Estoy a salvo | Estoy bien, which answers the daily question |
+| pressed by mistake | Falsa alarma | Fue un error: could mean the button "I'm safe" |
+| sound a siren | hacer sonar la sirena; "{name} te está buscando" | "{name} te llama": that is a phone call |
+| I'm coming | Voy para allá | Ya voy |
+| cannot be reached | Sin señal | desconectado: it has a gender |
+| time runs out | Se acabó el tiempo; hora límite | expiró, venció |
+| crash | Posible accidente de {name} | {name} tuvo un accidente: we do not know |
+| dose | dosis; as a status or a button Tomado, Omitido (el medicamento) | toma |
+| how long a medicine lasts | Alcanza para {n} días; Queda poco | stock, existencias |
+| calendar entry | evento | cita: a birthday or a dinner is none |
+| school | Escuela | colegio, instituto |
+| shopping cart | carrito | cesta, canasta |
+| no date, "some time" | Sin prisa | Sin fecha |
+| for everybody | en todos los teléfonos, toda la familia | todos, where it means people |
+| location | ubicación; compartir, ver | localización; seguir, rastrear, vigilar, controlar |
+
+- Nobody knows whether Can is he or she, or who holds the phone. Nouns, verbs and words with one form fit everybody ("en casa", "sin señal", "a salvo"); "conectado", "solo", "listo" about a person do not. No brackets, slashes, "@" or "x".
+- Present tense, nouns and participles first ("Llegada a casa"). Where a past is needed it is "añadió", never "ha añadido", which half of our readers would not say of today.
+- A time never has an article, because "a las" is wrong for one o'clock: "Llegada prevista: {time}", "Hoy, {time}", "({time})".
+- "y" becomes "e" before the sound i: Ana e Isabel, but agua y hielo. `FbFormat.names` and the server's `i18n.ts` do it for names; a new text with "y {name}" gets it on the server by itself.
+- The name of a family stands in « » inside a sentence. Quotation marks are « », and ¿ ¡ open what ? ! close.
+- The emergency number is never written out: it is another one in every country.
+- Android's own words differ between Spain ("Permitir siempre") and America ("Permitir todo el tiempo"): where a setting is quoted, its name comes from the phone, never from us. "No molestar" is the same everywhere.
