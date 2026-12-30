@@ -63,7 +63,7 @@ const REASONS = (t) => [t('Hakaret veya taciz', 'Insult or harassment'), t('Cins
 const report = (k) => {
   const { t } = k;
   return k.over(family.family.render(k), {
-    title: t('Bu mesajda ne var?', 'What is wrong with this message?'), sub: t('Bize gelir, ailede kimse öğrenmez.', 'It goes to us. Nobody in the family learns of it.'),
+    title: t('Bu mesajda ne var?', 'What is wrong with this message?'), sub: t('Yalnızca bize gelir. Kimin gönderdiğini söylemeyiz.', 'It goes only to us. We never say who sent it.'),
     body: `<div style="padding-top:12px">${REASONS(t).map((r) => k.choice(r)).join('')}</div>`, actions: k.button(t('Bildir', 'Report'), { kind: 'off' }),
   });
 };

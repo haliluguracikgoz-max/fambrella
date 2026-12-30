@@ -196,7 +196,7 @@ const modes = ({ t }) => [
   [t('Kapalı', 'Off'), t('İkiniz de birbirinizi görmezsiniz', 'Neither of you sees the other')],
 ];
 const choices = (k, on) => modes(k).map(([title, sub], i) => k.choice(title, { on: i === on, sub })).join('');
-const durations = (k, on) => `<div class="durations">${[k.t('Süresiz', 'Until changed'), k.t('1 saat', '1 hour'), k.t('Akşama kadar', 'Until tonight'), k.t('Saat seç', 'Pick a time')].map((w, i) => k.chip(w, { on: i === on })).join('')}</div>`;
+const durations = (k, on) => `<div class="durations">${[k.t('Süresiz', 'Until I change it'), k.t('1 saat', '1 hour'), k.t('Akşama kadar', 'Until tonight'), k.t('Saat seç', 'Pick a time')].map((w, i) => k.chip(w, { on: i === on })).join('')}</div>`;
 const over = (k, map, inside, { time = '14:05', still = false } = {}) => `${map}${k.statusbar(time)}${k.mapBar()}<div style="flex:1"></div>${still ? sheet(inside).replace('<div class="handle"></div>', '<div style="height:20px"></div>') : sheet(inside)}${k.gesture()}`;
 
 const sharingPerson = (k) => {

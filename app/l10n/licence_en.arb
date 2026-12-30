@@ -56,17 +56,17 @@
     "description": "A slow way to pay, for example cash in a shop"
   },
   "licencePendingLine": "Fambrella switches on by itself once Google Play confirms it.",
-  "licenceOtherTitle": "This Google account pays for another e-mail",
+  "licenceOtherTitle": "This Google account pays for another email",
   "@licenceOtherTitle": {
-    "description": "One Google account can pay for one e-mail only"
+    "description": "One Google account can pay for one email only"
   },
-  "licenceOtherLine": "Sign in with that e-mail and Fambrella works here too. For {mail}, choose another account in Google Play.",
-  "licenceOtherSignIn": "Sign in with that e-mail",
+  "licenceOtherLine": "Sign in with that email and Fambrella works here too. For {mail}, choose another account in Google Play.",
+  "licenceOtherSignIn": "Sign in with that email",
   "licenceOtherStore": "Open Google Play",
   "licenceActiveTitle": "Your subscription is active",
   "licenceActiveLine": "Renews on {date}",
   "licenceEndsLine": "Ends on {date} and does not renew",
-  "licenceAllDevices": "On every device where you use this e-mail",
+  "licenceAllDevices": "On every device where you use this email",
   "licenceManage": "Manage subscription",
   "licenceAtStore": "Change or cancel it on Google Play",
   "licenceOff": "Fambrella is off",
@@ -104,7 +104,7 @@
   "@licenceNoPrice": {
     "description": "Stands where the price would be"
   },
-  "licenceNoStore": "This phone has no Google Play. Subscribe on another phone with the same e-mail and it works here too.",
+  "licenceNoStore": "This phone has no Google Play. Subscribe on another phone with the same email and it works here too.",
   "@licenceNoStore": {
     "description": "In the place of price and button, on a phone without Google Play. The subscription belongs to the account, so it counts here too"
   },
@@ -150,7 +150,7 @@
   "@licenceOncePrice": {
     "description": "Second line of the big button"
   },
-  "licenceOnceNoStore": "This phone has no Google Play. Pay on another phone with the same e-mail and it works here too.",
+  "licenceOnceNoStore": "This phone has no Google Play. Pay on another phone with the same email and it works here too.",
   "@licenceOnceNoStore": {
     "description": "In the place of price and button, on a phone without Google Play"
   },
@@ -190,13 +190,13 @@
   "@licenceOncePaid": {
     "description": "Value of the row \"Payment\" in the settings. Short"
   },
-  "licenceOtherOnce": "Sign in with that e-mail and Fambrella works here too. For {mail}, 1 year costs {price} and does not renew by itself.",
+  "licenceOtherOnce": "Sign in with that email and Fambrella works here too. For {mail}, 1 year costs {price} and does not renew by itself.",
   "@licenceOtherOnce": {
-    "description": "Below \"This Google account pays for another e-mail\""
+    "description": "Below \"This Google account pays for another email\""
   },
   "licenceOtherPay": "Pay once for 1 year",
   "@licenceOtherPay": {
-    "description": "Quiet button: the single year for this e-mail, paid by the same Google account"
+    "description": "Quiet button: the single year for this email, paid by the same Google account"
   },
   "licenceOncePendingTrial": "Your year will be added automatically once Google Play confirms it.",
   "@licenceOncePendingTrial": {

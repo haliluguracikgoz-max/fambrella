@@ -847,7 +847,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Dinle'));
       await _upload(tester);
-      expect(find.text('Dinletemedik'), findsOne);
+      expect(find.text(app.l10n.simpleChatNotHeard), findsOne);
       expect(find.text(app.l10n.chatVoiceOffline), findsOne);
       await _tap(tester, 'Tamam');
       expect(find.text('Dinle'), findsOne);

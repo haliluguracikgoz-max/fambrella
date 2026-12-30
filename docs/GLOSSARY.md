@@ -1,6 +1,6 @@
 # Glossary
 
-One word per idea, everywhere: app, notifications, e-mails, watch, website, store.
+One word per idea, everywhere: app, notifications, emails, watch, website, store.
 
 | Idea | tr | en | fr | de | es | pt (BR) | ar |
 | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -32,6 +32,12 @@ Ela mostra que seu celular está conectado à sua família e quantas pessoas pod
 
 Se quiser parar por completo a localização e os alertas, desative a proteção no fim da tela **Status da proteção**. Sua família vê que ela está desativada. Se precisar, você ainda pode enviar um SOS.
 
+### Por que meu celular pergunta se estou bem? {#are-you-ok}
+
+Se a inatividade estiver ativada e seu celular passar horas sem uso durante o dia, perguntamos se você está bem. Também perguntamos quando você se atrasa em um trajeto. Toque em “Estou bem” e a pergunta se encerra. Sem resposta, perguntamos de novo mais alto, depois avisamos suas pessoas de confiança e, por fim, toda a família.
+
+Basta desbloquear o celular, andar com ele ou tocar no Fambrella. Ir de carro e falar ao telefone não contam. Se outra pessoa usar o celular, não temos como saber. O número de horas se escolhe na aba **Menu**, em **Segurança**. Se alguém da sua família anda devagar ou com andador, basta desbloquear o celular uma vez antes que essas horas acabem.
+
 ## SOS e sirene {#sos}
 
 ### O que acontece quando aperto o SOS? {#sos-start}
@@ -81,6 +87,18 @@ Se o celular antigo não está mais com você, abra **Aparelhos**, em **Ajustes*
 Só o admin principal (quem criou a família) e os outros admins podem fazer isso. Na lista de membros da família, toque em **Convidar alguém**. Depois, envie o link, mostre o QR code ou diga o código de seis letras e números. O convite vale por 48 horas e só pode ser usado uma vez.
 
 Para remover alguém, toque no nome da pessoa na lista, depois nos três pontos e em **Remover da família**. Ela recebe um aviso. Qualquer pessoa também pode sair da família por conta própria; se for o admin principal, precisa antes passar a administração para outra pessoa.
+
+### Como apago ou denuncio uma mensagem? {#messages}
+
+Mantenha o dedo sobre a mensagem. Se for sua, escolha **Apagar para todos**: no lugar dela aparece “Esta mensagem foi apagada”. Se a mensagem de outra pessoa incomoda você, escolha **Denunciar**. A denúncia chega só a nós, e nunca dizemos quem enviou.
+
+Podemos remover uma mensagem, uma gravação ou uma foto que não respeite as regras; no lugar dela aparece “Esta mensagem foi removida”. Se você não quer que alguém escreva para você em particular, escolha **Bloquear** nas opções da conversa. SOS, sirene e localização continuam como estão.
+
+### Como ativo ou desativo os botões grandes? {#big-buttons}
+
+Na aba **Menu**, toque no nome da sua família, depois no seu nome na lista, e ative **Modo simples**. O app fica só com alguns botões grandes: para dizer “Estou bem”, para ligar, para as mensagens{{#health}}, para os remédios{{/health}} e para pedir ajuda. Os admins também podem ativar esse modo pelo próprio celular para menores e familiares de mais idade.
+
+Para voltar ao visual de sempre, toque na engrenagem na tela dos botões grandes. O Fambrella pergunta antes, e nada é apagado.
 
 {{#billing}}
 ### O Fambrella é pago? {#price}
