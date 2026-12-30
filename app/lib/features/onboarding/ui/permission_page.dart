@@ -51,7 +51,7 @@ class _PermissionPageState extends ConsumerState<PermissionPage> {
       ref.read(answeredProvider.notifier).add(step, isYes: isYes);
       goOn(context);
     } else if (context.canPop()) {
-      context.pop(isAllowed);
+      whenInFront(context, () => context.pop(isAllowed));
     } else {
       goOn(context);
     }

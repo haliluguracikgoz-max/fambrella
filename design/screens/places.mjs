@@ -91,7 +91,7 @@ const listEmpty = (k) => {
   const { t } = k;
   const choice = (glyph, words) => `<a class="firstring" data-tap>${k.icon(glyph, { size: 32 })}<span class="heading">${words}</span></a>`;
   return k.page({
-    title: t('Nereyi ekleyelim?', 'Which place shall we add?'), sub: t('Biri gelince ya da ayrılınca haber alırsın.', 'You hear when somebody arrives or leaves.'),
+    title: t('Nereyi ekleyelim?', 'Which place should we add?'), sub: t('Biri gelince ya da ayrılınca haber alırsın.', 'You hear when somebody arrives or leaves.'),
     body: `<div class="rings" style="padding-top:72px">${choice('house', t('Ev', 'Home'))}${choice('graduationCap', t('Okul', 'School'))}${choice('briefcase', t('İş', 'Work'))}${choice('mapPin', t('Başka', 'Other'))}</div>`,
   });
 };
@@ -178,7 +178,7 @@ const tripLate = (k) => {
     <section class="sheet on-map fixed" style="min-height:352px;padding-bottom:36px"><header style="padding:0 20px"><h1 class="title">${t('Zeynep yanıt vermiyor', 'Zeynep is not answering')}</h1><p class="body soft num">${t('25 dk gecikti · Konum 2 dk önce', '25 min late · Position 2 min ago')}</p></header>
       <div class="two" style="padding:24px 20px 0">${k.button(t('Ara', 'Call'), { glyph: 'phone' })}${k.button(t('Siren', 'Siren'), { kind: 'outline', glyph: 'siren' })}</div>
       <div style="padding-top:12px">${k.row({ glyph: 'navigationArrow', title: t('Yanına git', 'Go there'), value: '700 m' })}${k.hair(60)}${k.row({ glyph: 'check', title: t('Konuştum, iyi', 'We talked, all is well') })}</div>
-      <p class="caption soft num" style="padding:12px 20px 0">${t('Yanıt gelmezse 19:00 olunca bütün aile haber alır', 'Without an answer the whole family is told at 19:00')}</p></section>${k.gesture()}`;
+      <p class="caption soft num" style="padding:12px 20px 0">${t('Yanıt gelmezse 19:00 olunca bütün aile haber alır', 'Without an answer, the whole family is told at 19:00')}</p></section>${k.gesture()}`;
 };
 
 const tripBanner = (k) => {

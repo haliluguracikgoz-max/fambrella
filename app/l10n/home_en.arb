@@ -1,13 +1,13 @@
 {
   "@@locale": "en",
   "homeDirections": "Directions",
-  "homeOffline": "No internet, positions may be old",
+  "homeOffline": "No internet, locations may be out of date",
   "homeCentre": "Centre the map",
   "@homeCentre": {
     "description": "Button on the map after somebody has moved it: back to the person, or to the whole family."
   },
   "homeGone": "This person is no longer in the family",
-  "homeMe": "{spot, select, home{You are at home} school{You are at school} work{You are at work} moving{You are on the way} other{You are here}}",
+  "homeMe": "{spot, select, home{You are at home} school{You are at school} work{You are at work} moving{You are on the move} other{You are here}}",
   "@homeMe": {
     "description": "The title when somebody taps their own face. “You are here”: at a spot without a name, or at a place the family named itself; its name stands below.",
     "placeholders": {
@@ -31,11 +31,11 @@
   "@homeShareAgainOneWay": {
     "description": "Below “Share again”: we still will not see each other, because the other person has switched their location off as well."
   },
-  "homeTheirProtectionOff": "Siren and “How are you?” do not get through now. Their SOS still works.",
+  "homeTheirProtectionOff": "Sirens and “How are you?” do not reach them now. Their SOS still works.",
   "@homeTheirProtectionOff": {
     "description": "About somebody else who has switched the protection off on their phone."
   },
-  "homeSms": "SMS",
+  "homeSms": "Text",
   "@homeSms": {
     "description": "Button: writes a text message with the phone's own app. As short as possible."
   },

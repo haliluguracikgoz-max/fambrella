@@ -41,7 +41,7 @@ class Invitation {
 
   String get inviterFirstName => inviterName.trim().split(RegExp(r'\s+')).first;
 
-  /// "Ayşe seni çağırıyor"
+  /// "Ayşe seni davet ediyor"
   String title(L10n l10n) => l10n.coreInviteTitle(name: inviterFirstName);
 
   /// "Bizimkiler ailesine, aile büyüğü olarak"

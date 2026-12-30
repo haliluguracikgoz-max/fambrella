@@ -32,9 +32,10 @@ Future<void> startSos(
     final id = await ref.read(fbAlertProvider).startSos(kind: kind, note: note);
     // The page with the button becomes the page of the SOS by itself.
     if (router.state.uri.path == Links.emergency) return;
+    // check:ignore the own help comes first
     unawaited(router.push(Links.sos(id)));
   } on Exception {
-    // Never leave somebody in need with nothing: the page with the emergency call.
+    // check:ignore never leave somebody in need with nothing: the page with the number
     router.go(Links.emergency);
   }
 }
@@ -52,8 +53,10 @@ Future<bool> callForHelp(
   try {
     final sosId = await ref.read(checkinActionsProvider).callForHelp(checkinId);
     if (sosId == null) return true;
+    // check:ignore the own help comes first
     unawaited(router.push(Links.sos(sosId)));
   } on Exception {
+    // check:ignore the same
     router.go(Links.emergency);
   }
   return false;

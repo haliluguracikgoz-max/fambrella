@@ -67,7 +67,7 @@ class _EditState extends ConsumerState<_Edit> {
       final place = Place.fromJson(answer! as Json);
       unawaited(places.change((all) => all.withPlace(place), () async {}));
     }
-    if (mounted) context.pop();
+    if (mounted) whenInFront(context, () => context.pop());
   }
 
   Future<void> _delete() async {
@@ -92,7 +92,7 @@ class _EditState extends ConsumerState<_Edit> {
         return;
       }
     }
-    if (mounted) context.pop(true);
+    if (mounted) whenInFront(context, () => context.pop(true));
     unawaited(places.change((all) => all.without(_before.id), () async {}));
   }
 

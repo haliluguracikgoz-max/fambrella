@@ -214,6 +214,17 @@ class OwnNews {
   ];
 
   bool get _somebodyKnows => helpers.any((one) => one.knows);
+
+  /// The first phone that rings, as long as it is the only one: one is not the family.
+  Helper? get _onlyOneRinging {
+    final knowing = helpers.where((one) => one.knows);
+    return knowing.length == 1 &&
+            knowing.single.state == FbPersonState.reached &&
+            family.length > 1
+        ? knowing.single
+        : null;
+  }
+
   bool get _isTexting => helpers.any((one) => one.sms == SosSmsState.sending);
   bool get _hasTexted => helpers.any((one) => one.hasText);
 
@@ -240,6 +251,9 @@ class OwnNews {
       return l10n.sosOneSaw(name: format.isolate(seen.single.name));
     }
     if (seen.length > 1) return l10n.sosManySaw(n: seen.length);
+    if (_onlyOneRinging case final one?) {
+      return l10n.sosOneRings(name: format.isolate(one.name));
+    }
     if (_somebodyKnows) return l10n.sosReachedFamily;
     if (_isTexting) return l10n.sosTexting;
     if (_hasTexted) return l10n.sosTexted;
@@ -264,6 +278,7 @@ class OwnNews {
           ? l10n.sosSeeYou(n: coming.isEmpty ? seen.length : coming.length)
           : l10n.sosWaitForAnswer;
     }
+    if (_onlyOneRinging != null) return l10n.sosWaitForAnswer;
     if (_somebodyKnows) return l10n.sosPhonesRing;
     if (_isTexting || _hasTexted) {
       return isOffline ? l10n.sosNoInternet : l10n.sosAlsoInternet;

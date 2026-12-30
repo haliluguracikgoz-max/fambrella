@@ -52,12 +52,10 @@ extension SosWords on Sos {
     final l10n = format.l10n;
     if (endedAt case final endedAt?) {
       // "dün 21:41–22:03", and only the clock for today.
-      final times = format.sentence(
-        '${format.moment(startedAt)}\u2013${format.clock(endedAt)}',
-      );
+      final times = '${format.moment(startedAt)}\u2013${format.clock(endedAt)}';
       return end == SosEnd.expired
           ? l10n.corePlaceSince(place: l10n.sosNobodyEnded, since: times)
-          : times;
+          : format.sentence(times);
     }
     final where = this.where(format, places);
     if (where == null) {

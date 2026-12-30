@@ -2,6 +2,7 @@
 // with the tests.
 import 'dart:io';
 
+import 'src/after_waiting.dart';
 import 'src/house.dart';
 
 void main() {
@@ -13,6 +14,7 @@ void main() {
             file.path.replaceAll(r'\', '/'),
             file.readAsStringSync(),
           ),
+    ...movesAfterWaiting(sourcesOfApp()),
   ];
   broken.forEach(stdout.writeln);
   stdout.writeln(broken.isEmpty ? 'ok' : '${broken.length} broken rule(s)');

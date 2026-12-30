@@ -140,6 +140,14 @@ Recorded mehmetToday({DateTime? availableFrom}) =>
       ..stay('08:49', '09:18', at: toWork[2])
       ..move('09:18', '09:41', 4100, 'vehicle', toWork.sublist(2, 6));
 
+/// On foot to the ferry, over the water, on foot up the hill, without a stay between.
+Recorded onFootAndByFerry() => Recorded(yesterday)
+  ..stay('00:00', '08:12', at: homeAt, place: homePlace)
+  ..move('08:12', '08:33', 1400, 'walking', toWork.sublist(0, 3))
+  ..move('08:33', '08:55', 4600, 'vehicle', toWork.sublist(2, 7))
+  ..move('08:55', '09:10', 1000, 'walking', toWork.sublist(6))
+  ..stay('09:10', '24:00', at: workAt, place: workPlace);
+
 /// Nothing was recorded.
 Json emptyDay(DateTime day, {DateTime? availableFrom}) =>
     Recorded(day, availableFrom: availableFrom).json;
