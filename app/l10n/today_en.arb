@@ -1,0 +1,10 @@
+{
+  "@@locale": "en",
+  "todayEmpty": "A quiet day",
+  "todayDone": "{n, plural, one{{n} done} other{{n} done}}",
+  "todayAdd": "What would you like to add?",
+  "todayIncomplete": "Part of the list could not be loaded.",
+  "@todayIncomplete": {
+    "description": "One line above the list, followed by \"Try again\"."
+  }
+}

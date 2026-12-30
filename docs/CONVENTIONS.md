@@ -19,12 +19,15 @@ Read this before touching the repository. It applies to every contributor, human
 ## This machine
 
 - Windows 11, Git Bash and PowerShell. 8 cores, 31 GB RAM of which only a few GB are free. No Docker, no local PostgreSQL install, no ffmpeg.
-- Every heavy command goes through the machine-wide lock: `bash tool/heavy.sh <slot> <command...>`.
+- **Whole suites run on GitHub, not here**: `bash tool/check.sh server|app|all [shots]` sends your last commit to a clean machine, waits, prints what failed and takes 2 to 4 minutes (types, lint, format, every test; `shots` brings the pictures back). It pushes to `check/<branch>/…` and removes that branch again; it is the only push a slice makes. The repository is public, so commit only what may be seen. The branch must contain the workflow, so merge `main` first.
+- Here you run only the test files you are working on, Android builds and the virtual phone, all through the machine-wide lock: `bash tool/heavy.sh <slot> <command...>`.
   - `gradle` slot (1 at a time): anything that starts Gradle, including `flutter build` and `flutter run`.
   - `flutter` slot (2 at a time): `flutter test`, `flutter analyze`, `dart analyze`.
   - `node` slot (3 at a time): `npm ci`, `vitest`, `tsc`.
   - `emulator` slot (1 at a time): anything that uses the Android emulator. Hold it only while you use it.
 - Java for Gradle: `source tool/env.sh` sets `JAVA_HOME` (the system value is broken), `ANDROID_HOME` and `PATH`.
+- `Unable to establish loopback connection` from Gradle means `tool/env.sh` was not sourced in that shell. A daemon started before that must be stopped once with `./gradlew --stop`.
+- Every `gradle.properties` in this repo uses `org.gradle.jvmargs=-Xmx2560m -XX:MaxMetaspaceSize=768m`, `kotlin.compiler.execution.strategy=in-process` and `org.gradle.daemon.idletimeout=120000`: the PC is short of memory and several builds wait for each other.
 - Flutter is 3.41.9 at `/c/src/flutter`. Do not upgrade it. Let `flutter pub add` pick versions that fit.
 - Stop only processes you started, by their id.
 
@@ -32,9 +35,9 @@ Read this before touching the repository. It applies to every contributor, human
 
 The repository is public while the app is being built.
 
-- Never commit a secret, key, token, keystore, `google-services.json`, `.env`, e-mail address or phone number of a real person, or anything about the owner. Secrets live outside the repository.
+- Never commit a secret, key, token, keystore, `.env`, e-mail address or phone number of a real person, or anything about the owner. Secrets live outside the repository.
 - Sample people are fictional: Ayşe, Mehmet, Zeynep, Can, Nermin, Kemal, Elif. Sample phones are `+90 555 000 00 0X`, sample e-mails end in `@example.com`.
-- No new outside service. Allowed: Railway, GitHub, Resend, and Firebase Cloud Messaging for push only. Libraries from npm, pub.dev, Maven and Google's Android SDK are fine; prefer few, well-kept ones.
+- No outside service except Railway, GitHub and Resend. In particular **no Firebase, not even for push**: alerts reach phones over our own permanent connection (`docs/ARCHITECTURE.md`). Libraries from npm, pub.dev, Maven and Google's Android SDK are fine; prefer few, well-kept ones.
 
 ## Commits
 

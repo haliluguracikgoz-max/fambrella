@@ -1,0 +1,15 @@
+{
+  "invalid_request": "Il manque quelque chose, ou une information n’est pas correcte. Vérifiez et réessayez.",
+  "unauthorized": "Votre session a pris fin. Reconnectez-vous.",
+  "plan_required": "Il vous faut Fambrella Plus pour cela.",
+  "forbidden": "Vous ne pouvez pas le faire vous-même. Demandez aux admins de la famille.",
+  "not_found": "Introuvable. Cela a peut-être été supprimé.",
+  "conflict": "Quelque chose vient de changer ici. Actualisez et réessayez.",
+  "gone": "Ce n’est plus valable.",
+  "code_invalid": "Ce n’est pas le bon code. Vérifiez celui de l’e-mail.",
+  "code_expired": "Ce code n’est plus valable. Demandez-en un nouveau.",
+  "invite_invalid": "Cette invitation n’est plus valable. Demandez-en une nouvelle.",
+  "rate_limited": "Trop d’essais en peu de temps. Attendez un instant, puis réessayez.",
+  "internal": "Un problème est survenu de notre côté. Réessayez dans un instant.",
+  "mail_unavailable": "Nous ne pouvons pas envoyer d’e-mail pour le moment. Réessayez un peu plus tard."
+}

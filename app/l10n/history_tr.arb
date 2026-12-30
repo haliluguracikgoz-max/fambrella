@@ -1,0 +1,19 @@
+{
+  "@@locale": "tr",
+  "historyTitle": "Konum geçmişi",
+  "historyPlaces": "{day, select, today{{n, plural, other{{name} bugün {n} yerdeydi}}} yesterday{{n, plural, other{{name} dün {n} yerdeydi}}} other{{n, plural, other{{name} {n} yerdeydi}}}}",
+  "historyMyPlaces": "{day, select, today{{n, plural, other{Bugün {n} yerdeydin}}} yesterday{{n, plural, other{Dün {n} yerdeydin}}} other{{n, plural, other{{n} yerdeydin}}}}",
+  "historyAlways": "{day, select, today{{place, select, home{{name} bugün hep evdeydi} school{{name} bugün hep okuldaydı} other{{name} bugün hep işteydi}}} yesterday{{place, select, home{{name} dün hep evdeydi} school{{name} dün hep okuldaydı} other{{name} dün hep işteydi}}} other{{place, select, home{{name} hep evdeydi} school{{name} hep okuldaydı} other{{name} hep işteydi}}}}",
+  "historyMeAlways": "{day, select, today{{place, select, home{Bugün hep evdeydin} school{Bugün hep okuldaydın} other{Bugün hep işteydin}}} yesterday{{place, select, home{Dün hep evdeydin} school{Dün hep okuldaydın} other{Dün hep işteydin}}} other{{place, select, home{Hep evdeydin} school{Hep okuldaydın} other{Hep işteydin}}}}",
+  "historyMoving": "{day, select, today{{name} bugün yoldaydı} yesterday{{name} dün yoldaydı} other{{name} yoldaydı}}",
+  "historyMeMoving": "{day, select, today{Bugün yoldaydın} yesterday{Dün yoldaydın} other{Yoldaydın}}",
+  "historyNight": "Gece",
+  "historyOnFoot": "Yürüyerek {distance}",
+  "historyByVehicle": "Araçla {distance}",
+  "historyNoRecord": "Kayıt yok",
+  "historyUnnamed": "Adsız yer",
+  "historyPlus": "Plus ile 30 gün",
+  "historyEmpty": "Bu günden kayıt yok",
+  "historyEmptyToday": "Bugün henüz kayıt yok",
+  "historyEmptyBody": "Telefon kapalıydı ya da konum paylaşılmıyordu."
+}

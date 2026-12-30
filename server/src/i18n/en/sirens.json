@@ -1,0 +1,13 @@
+{
+  "title": "{name} is trying to reach you",
+  "@title": "On a full-screen card while the phone sounds a siren. {name} is the family member who sounded it.",
+  "noMessage": "Waiting to hear from you",
+  "@noMessage": "Stands below the title when the person wrote no message.",
+  "here": "I'm here",
+  "@here": "The button that stops the siren and tells the other person that it was heard.",
+  "answerDone": "We've told them you heard it",
+  "answeredTitle": "{name}: I'm here",
+  "@answeredTitle": "For the person who sounded the siren. The same words as on the button.",
+  "answeredBody": "Heard your siren and answered it.",
+  "limited": "You can sound a siren for the same person up to 5 times an hour. Try calling instead."
+}

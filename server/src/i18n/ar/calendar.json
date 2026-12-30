@@ -1,0 +1,23 @@
+{
+  "today": "اليوم",
+  "tomorrow": "غدًا",
+  "day": "{day}",
+  "todayAt": "اليوم الساعة {time}",
+  "tomorrowAt": "غدًا الساعة {time}",
+  "dayAt": "{at}",
+  "everyDay": "كل يوم",
+  "everyWeek": "كل أسبوع",
+  "everyMonth": "كل شهر",
+  "everyYear": "كل سنة",
+  "forElder": "\u2068{names}\u2069: \u2068{title}\u2069",
+  "movedTitle": "\u2068{title}\u2069: تغيّر الموعد",
+  "newPlaceTitle": "\u2068{title}\u2069: تغيّر المكان",
+  "removedTitle": "\u2068{title}\u2069: تم الإلغاء",
+  "notYours": "لم يعد هذا الموعد لك",
+  "addedBy": "إضافة من \u2068{name}\u2069",
+  "changedBy": "تعديل من \u2068{name}\u2069",
+  "removedBy": "إلغاء من \u2068{name}\u2069",
+  "mayNotEdit": "لا يغيّر هذا الموعد إلا من أضافه والمشاركون فيه والمشرفون ومقدّمو الرعاية.",
+  "endBeforeStart": "لا يمكن أن تكون النهاية قبل البداية.",
+  "nothingLeft": "بهذا التاريخ ينتهي التكرار قبل أن يبدأ."
+}

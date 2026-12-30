@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Short answers shown on the watch -->
+    <string name="fb_wear_sent">Gesendet</string>
+    <string name="fb_wear_waiting">Dein Telefon ist offline. Es wird später gesendet.</string>
+    <string name="fb_wear_signed_out">Melde dich zuerst auf dem Telefon an</string>
+</resources>

@@ -1,0 +1,259 @@
+import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
+import {
+  alarms as table,
+  CIRCLES,
+  devices,
+  envelopes,
+  reached,
+  type Circle,
+  type DuringSilentSos,
+} from '../db/schema/index.ts';
+import type { Member } from './access.ts';
+import type { Ctx } from './ctx.ts';
+import type { Notification, NotificationType } from './notify.ts';
+import { plus } from './time.ts';
+
+export type { Circle, DuringSilentSos };
+
+/**
+ * What must not end with nobody, by kind, with what its handler needs. A module adds its own in its folder:
+ *
+ *   declare module '../../core/alarms.ts' {
+ *     interface AlarmPayloads { 'timer.alert': { timerId: string } }
+ *   }
+ */
+// oxlint-disable-next-line typescript/no-empty-object-type -- filled by declaration merging
+export interface AlarmPayloads {}
+export type AlarmKind = keyof AlarmPayloads;
+
+export interface AlarmRound {
+  /** Whom it is about. */
+  person: Member;
+  /** Who is told now. */
+  receivers: Member[];
+  circle: Circle;
+}
+/** What they are told. Only `high` and `critical` notifications can reach somebody. */
+export type AlarmText = {
+  [T in NotificationType]: Omit<Notification<T>, 'familyId' | 'to' | 'about' | 'priority'> & {
+    priority: 'high' | 'critical';
+  };
+}[NotificationType];
+
+declare module './jobs.ts' {
+  interface JobPayload {
+    'alarm.circle': { kind: string; key: string };
+  }
+}
+declare module './bus.ts' {
+  interface BusEvents {
+    /**
+     * Somebody was reached. Comes once for every envelope that did it and for every `ctx.alarms.answered`, so what
+     * listens must be harmless to repeat.
+     */
+    'person.reached': {
+      familyId: string;
+      memberId: string;
+      userId: string;
+      tag: string;
+      /** Of the envelope. Null when they answered something that was never sent to them. */
+      type: string | null;
+      data: Record<string, unknown>;
+      at: Date;
+    };
+  }
+}
+
+export interface Alarms {
+  /**
+   * Who was really reached by the notification with this tag: their main device made itself heard, or they answered on
+   * any device. Known only for notifications of priority `high` and `critical`, for 30 days.
+   */
+  reached(tag: string, memberIds: string[]): Promise<Set<string>>;
+  /**
+   * They answered, in whatever way. They count as reached, and the notification disappears from their devices, but not
+   * from the one in `except`, where they are perhaps still looking at it.
+   */
+  answered(member: Member, tag: string, options?: { except?: string | undefined }): Promise<void>;
+
+  /**
+   * How an alarm of this kind is told. Runs in a transaction: write down who is told, because from now on they may see
+   * it, and return the notification, or null when it is over meanwhile.
+   */
+  handle<K extends AlarmKind>(
+    kind: K,
+    tell: (payload: AlarmPayloads[K], round: AlarmRound) => Promise<AlarmText | null>,
+  ): void;
+  /**
+   * Tells the first of three circles that has anybody in it: the people in `first`, the close contacts, the family. 20
+   * seconds later, if nobody was reached, the next one as well, and so on. Nobody is told twice, and the person never.
+   * The same kind and key again does nothing.
+   *
+   * `duringSilentSos`: while the person is in a silent SOS, `known` tells only those who know of it. With `leftOut`,
+   * and for an alarm that was raised before the SOS, it goes on as if there were none for those who were left out;
+   * whoever knows of the SOS gets nothing and counts as reached.
+   */
+  raise<K extends AlarmKind>(alarm: {
+    kind: K;
+    key: string;
+    payload: AlarmPayloads[K];
+    about: Member;
+    first?: string[];
+    duringSilentSos?: DuringSilentSos;
+  }): Promise<void>;
+  /** It is over: nobody else is told. */
+  stop(kind: AlarmKind, key: string): Promise<void>;
+}
+
+/** What a receipt says about being reached. */
+export interface Reaching {
+  tag: string;
+  familyId: string;
+  memberId: string;
+  userId: string;
+  type: string | null;
+  data: Record<string, unknown>;
+  at: Date;
+}
+
+const NEXT_AFTER = '20s';
+
+export async function countAsReached(ctx: Ctx, reaching: Reaching): Promise<void> {
+  const { tag, memberId, at } = reaching;
+  await ctx.db
+    .insert(reached)
+    .values({ tag, memberId, at })
+    .onConflictDoUpdate({
+      target: [reached.tag, reached.memberId],
+      set: { at: sql`greatest(${reached.at}, excluded.at)` },
+    });
+  await ctx.bus.emit('person.reached', reaching);
+}
+
+export function createAlarms(ctx: Ctx): Alarms {
+  type Tell = (payload: never, round: AlarmRound) => Promise<AlarmText | null>;
+  const handlers = new Map<string, Tell>();
+  const jobKey = (kind: string, key: string) => `alarm:${kind}:${key}`;
+  const isThis = (kind: string, key: string) => and(eq(table.kind, kind), eq(table.key, key));
+
+  const peopleOf = async (circle: Circle, person: Member, firstIds: string[] | null): Promise<Member[]> => {
+    if (circle === 'close') return ctx.access.closeContacts(person);
+    const family = await ctx.access.family(person.familyId);
+    return circle === 'family' ? family : family.filter((member) => firstIds?.includes(member.id));
+  };
+
+  /** Tells the next circle that has anybody, unless somebody was reached. Safe to run late and to run again. */
+  const goOn = async (kind: string, key: string): Promise<void> => {
+    const [alarm] = await ctx.db.select().from(table).where(isThis(kind, key)).for('update');
+    if (!alarm || alarm.stoppedAt) return;
+    const { familyId, memberId, toldIds, tag } = alarm;
+    const person = (await ctx.access.everybody(familyId)).find((member) => member.id === memberId);
+    const tell = handlers.get(kind);
+    if (!person || !tell) throw new Error(`An alarm of kind ${kind} cannot be told`);
+
+    const knowers = await ctx.emergencies.knowers(person.userId);
+    const asIfNothing = knowers !== null && alarm.duringSilentSos === 'leftOut';
+    if (tag && (await alarms.reached(tag, toldIds)).size > 0) return;
+    if (asIfNothing && toldIds.some((id) => knowers.has(id))) return;
+
+    const done = alarm.circle ? CIRCLES.indexOf(alarm.circle) + 1 : 0;
+    for (const circle of CIRCLES.slice(done)) {
+      const people = (await peopleOf(circle, person, alarm.firstIds)).filter(
+        ({ id }) => id !== person.id && !toldIds.includes(id),
+      );
+      const receivers = people.filter(({ id }) => !knowers || knowers.has(id) !== asIfNothing);
+      const isEnough = asIfNothing && receivers.length < people.length;
+      if (receivers.length > 0) {
+        const text = await tell(alarm.payload as never, { person, receivers, circle });
+        if (!text) return;
+        const ids = receivers.map((receiver) => receiver.id);
+        await ctx.db
+          .update(table)
+          .set({ circle, toldIds: [...toldIds, ...ids], tag: text.tag })
+          .where(isThis(kind, key));
+        await ctx.notify({ ...text, familyId, to: ids, about: person.id, evenFrozen: asIfNothing });
+        if (isEnough || circle === 'family') return;
+        const runAt = plus(ctx.clock.now(), NEXT_AFTER);
+        await ctx.jobs.schedule({
+          key: jobKey(kind, key),
+          kind: 'alarm.circle',
+          runAt,
+          payload: { kind, key },
+        });
+        return;
+      }
+      if (isEnough) return;
+    }
+  };
+
+  const alarms: Alarms = {
+    async reached(tag, memberIds) {
+      if (memberIds.length === 0) return new Set();
+      const rows = await ctx.db
+        .select({ id: reached.memberId })
+        .from(reached)
+        .where(and(eq(reached.tag, tag), inArray(reached.memberId, memberIds)));
+      return new Set(rows.map((row) => row.id));
+    },
+
+    answered: ({ id, familyId, userId }, tag, { except } = {}) =>
+      ctx.db.transaction(async () => {
+        const [last] = await ctx.db
+          .select({ type: envelopes.type, body: envelopes.body })
+          .from(envelopes)
+          .innerJoin(devices, eq(devices.id, envelopes.deviceId))
+          .where(and(eq(devices.userId, userId), eq(envelopes.memberId, id), eq(envelopes.replaceKey, tag)))
+          .orderBy(desc(envelopes.number))
+          .limit(1);
+        await countAsReached(ctx, {
+          tag,
+          familyId,
+          memberId: id,
+          userId,
+          type: last?.type ?? null,
+          data: (last?.body as { data: Record<string, unknown> } | undefined)?.data ?? {},
+          at: ctx.clock.now(),
+        });
+        await ctx.link.withdraw([id], tag, { exceptDevice: except });
+      }),
+
+    handle(kind, tell) {
+      if (handlers.has(kind)) throw new Error(`Alarms of kind ${kind} already have a handler`);
+      handlers.set(kind, tell);
+    },
+
+    raise: ({ kind, key, payload, about, first, duringSilentSos = 'known' }) =>
+      ctx.db.transaction(async (tx) => {
+        const isSilent = (await ctx.emergencies.knowers(about.userId)) !== null;
+        const { rowCount } = await tx
+          .insert(table)
+          .values({
+            kind,
+            key,
+            familyId: about.familyId,
+            memberId: about.id,
+            payload,
+            firstIds: first ?? null,
+            // Whoever is left out of an SOS that starts now has seen this one begin, so they must see it go on.
+            duringSilentSos: isSilent ? duringSilentSos : 'leftOut',
+            createdAt: ctx.clock.now(),
+          })
+          .onConflictDoNothing();
+        if (rowCount) await goOn(kind, key);
+      }),
+
+    stop: (kind, key) =>
+      ctx.db.transaction(async (tx) => {
+        await tx.update(table).set({ stoppedAt: ctx.clock.now() }).where(isThis(kind, key));
+        await ctx.jobs.cancel(jobKey(kind, key));
+      }),
+  };
+
+  ctx.jobs.handle('alarm.circle', ({ kind, key }) => goOn(kind, key));
+  // Kept for a while after the end, so that a module that raises it again after a failure disturbs nobody.
+  ctx.cleanup.add('alarms', async (now) => {
+    await ctx.db.delete(table).where(lt(table.createdAt, plus(now, '-2d')));
+    await ctx.db.delete(reached).where(lt(reached.at, plus(now, '-30d')));
+  });
+  return alarms;
+}

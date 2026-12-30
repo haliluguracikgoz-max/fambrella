@@ -1,0 +1,7 @@
+{
+  "mailSubject": "{reason, select, child {ATTEINTE À UN ENFANT} danger {DANGER} harassment {Insulte ou harcèlement} sexual {Contenu sexuel} other {Autre motif}} : {kind, select, message {un message signalé} photo {une photo signalée} other {une personne signalée}}",
+  "mailTitle": "{kind, select, message {Un message a été signalé} photo {Une photo a été signalée} other {Une personne a été signalée}}",
+  "mailReason": "Motif : {reason, select, child {atteinte à un enfant} danger {danger} harassment {insulte ou harcèlement} sexual {contenu sexuel} other {autre motif}}. À traiter sous {hours, plural, one {# heure} other {# heures}}.",
+  "mailHow": "Le contenu signalé est absent de cet e-mail, volontairement. À lire sur le serveur : node scripts/reports.ts show {id}",
+  "export": "Les signalements ne figurent pas dans ce fichier. Pour protéger les personnes qui signalent quelque chose, nous ne montrons les signalements à personne. Une question sur un signalement que vous avez fait ? Écrivez-nous."
+}

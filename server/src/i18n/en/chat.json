@@ -1,0 +1,22 @@
+{
+  "closed": "You can’t write here any more.",
+  "recordingGone": "This recording is no longer here. You can record it again.",
+  "notYours": "You can only delete your own messages.",
+
+  "voice": "Voice message, {length}",
+  "@voice": "{length} is minutes and seconds, for example 0:18.",
+  "from": "{name}: {text}",
+  "@from": "A message in the family conversation, in a notification: who wrote it and what.",
+  "withMore": "{text}\n{count, plural, one {# more unread message} other {# more unread messages}}",
+  "@withMore": "The newest message, and below it how many earlier ones are not read yet.",
+  "reply": "Reply",
+  "markRead": "Mark as read",
+
+  "quickOnMyWay": "On my way",
+  "quickArrived": "I’m here",
+  "quickSoon": "There in 5 minutes",
+  "quickCallYou": "I’ll call you",
+  "quickOk": "OK",
+  "quickBusy": "Can’t talk right now",
+  "@quickOnMyWay": "The six quick replies are what somebody sends with one tap, while walking or driving."
+}

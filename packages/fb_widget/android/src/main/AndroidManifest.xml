@@ -1,0 +1,59 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="online.fambrella.widget.FbWidgetInitializer"
+                android:value="androidx.startup" />
+        </provider>
+
+        <receiver
+            android:name="online.fambrella.widget.FbFamilyWidget"
+            android:directBootAware="true"
+            android:exported="false"
+            android:label="@string/fb_widget_family">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/fb_widget_family" />
+        </receiver>
+
+        <receiver
+            android:name="online.fambrella.widget.FbSosWidget"
+            android:directBootAware="true"
+            android:exported="false"
+            android:label="@string/fb_widget_sos">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/fb_widget_sos" />
+        </receiver>
+
+        <receiver
+            android:name="online.fambrella.widget.FbOkWidget"
+            android:directBootAware="true"
+            android:exported="false"
+            android:label="@string/fb_widget_ok">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/fb_widget_ok" />
+        </receiver>
+
+        <receiver
+            android:name="online.fambrella.widget.FbPressReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+    </application>
+</manifest>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Names in the widget picker -->
+    <string name="fb_widget_family">Familia</string>
+    <string name="fb_widget_sos">SOS</string>
+    <string name="fb_widget_ok">Estoy bien</string>
+    <string name="fb_widget_family_about">Mira dónde está tu familia, di que estás bien o pide ayuda</string>
+    <string name="fb_widget_sos_about">Abre la pantalla SOS. Mantén pulsado allí para pedir ayuda.</string>
+    <string name="fb_widget_ok_about">Dile a tu familia que estás bien con un toque</string>
+
+    <!-- One sentence instead of the family -->
+    <string name="fb_widget_alone">Invita a tu familia</string>
+    <string name="fb_widget_soon">Aquí aparece tu familia</string>
+    <string name="fb_widget_nobody_shares">Ubicación sin compartir</string>
+
+    <!-- Under a person: where, or what is wrong. The short one is used when the panel is narrow. -->
+    <string name="fb_widget_on_map">En el mapa</string>
+    <string name="fb_widget_unreachable">Sin señal</string>
+    <string name="fb_widget_unreachable_short">Sin señal</string>
+    <string name="fb_widget_off">Teléfono apagado</string>
+    <string name="fb_widget_off_short">Apagado</string>
+    <string name="fb_widget_hidden">Ubicación desactivada</string>
+    <string name="fb_widget_hidden_short">Oculta</string>
+    <string name="fb_widget_paused">Protección desactivada</string>
+    <string name="fb_widget_paused_short">Inactiva</string>
+    <string name="fb_widget_how_are_you">¿Cómo estás?</string>
+    <string name="fb_widget_battery">Batería\u00A0%1$s\u00A0%%</string>
+    <string name="fb_widget_battery_short">%1$s\u00A0%%</string>
+    <string name="fb_widget_together">Todos juntos</string>
+
+    <!-- Since when, as it is read out -->
+    <string name="fb_widget_now">ahora mismo</string>
+    <plurals name="fb_widget_since_minutes">
+        <item quantity="one">desde hace %1$s\u00A0min</item>
+        <item quantity="many">desde hace %1$s\u00A0min</item>
+        <item quantity="other">desde hace %1$s\u00A0min</item>
+    </plurals>
+    <plurals name="fb_widget_since_hours">
+        <item quantity="one">desde hace %1$s\u00A0h</item>
+        <item quantity="many">desde hace %1$s\u00A0h</item>
+        <item quantity="other">desde hace %1$s\u00A0h</item>
+    </plurals>
+    <plurals name="fb_widget_since_days">
+        <item quantity="one">desde hace %1$s\u00A0día</item>
+        <item quantity="many">desde hace %1$s\u00A0días</item>
+        <item quantity="other">desde hace %1$s\u00A0días</item>
+    </plurals>
+
+    <!-- The same for the eye, in as few letters as possible -->
+    <string name="fb_widget_now_short">ahora</string>
+    <plurals name="fb_widget_minutes">
+        <item quantity="one">%1$s\u00A0min</item>
+        <item quantity="many">%1$s\u00A0min</item>
+        <item quantity="other">%1$s\u00A0min</item>
+    </plurals>
+    <plurals name="fb_widget_hours">
+        <item quantity="one">%1$s\u00A0h</item>
+        <item quantity="many">%1$s\u00A0h</item>
+        <item quantity="other">%1$s\u00A0h</item>
+    </plurals>
+    <plurals name="fb_widget_days">
+        <item quantity="one">%1$s\u00A0día</item>
+        <item quantity="many">%1$s\u00A0días</item>
+        <item quantity="other">%1$s\u00A0días</item>
+    </plurals>
+
+    <!-- When the phone of a person was last heard -->
+    <plurals name="fb_widget_minutes_ago">
+        <item quantity="one">hace\u00A0%1$s\u00A0min</item>
+        <item quantity="many">hace\u00A0%1$s\u00A0min</item>
+        <item quantity="other">hace\u00A0%1$s\u00A0min</item>
+    </plurals>
+    <plurals name="fb_widget_hours_ago">
+        <item quantity="one">hace\u00A0%1$s\u00A0h</item>
+        <item quantity="many">hace\u00A0%1$s\u00A0h</item>
+        <item quantity="other">hace\u00A0%1$s\u00A0h</item>
+    </plurals>
+    <plurals name="fb_widget_days_ago">
+        <item quantity="one">hace\u00A0%1$s\u00A0día</item>
+        <item quantity="many">hace\u00A0%1$s\u00A0días</item>
+        <item quantity="other">hace\u00A0%1$s\u00A0días</item>
+    </plurals>
+
+    <!-- Under the family when the phone has had no connection for a while: 14:05, yesterday 14:05, 28 Dec 14:05 -->
+    <string name="fb_widget_as_of">Actualizado %1$s</string>
+    <string name="fb_widget_yesterday">ayer %1$s</string>
+
+    <!-- Buttons, and what became of a press -->
+    <string name="fb_widget_sign_in">Iniciar sesión</string>
+    <string name="fb_widget_help">Necesito ayuda</string>
+    <string name="fb_widget_sending">Enviando</string>
+    <string name="fb_widget_sent">Enviado</string>
+    <string name="fb_widget_waiting">Esperando conexión</string>
+    <string name="fb_widget_failed">No se envió</string>
+    <string name="fb_widget_sos_sending">Enviando SOS</string>
+    <string name="fb_widget_sos_running">SOS activo</string>
+
+    <!-- For people who listen instead of looking -->
+    <string name="fb_widget_spoken_person">%1$s: %2$s</string>
+    <string name="fb_widget_spoken_and">%1$s, %2$s</string>
+    <string name="fb_widget_spoken_sos">SOS, botón de emergencia</string>
+    <string name="fb_widget_spoken_call">Llamar al %1$s. Tu familia no recibirá ningún aviso.</string>
+    <plurals name="fb_widget_spoken_others">
+        <item quantity="one">%1$s persona más</item>
+        <item quantity="many">%1$s personas más</item>
+        <item quantity="other">%1$s personas más</item>
+    </plurals>
+</resources>

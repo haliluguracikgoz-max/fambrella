@@ -1,0 +1,21 @@
+{
+  "@mailTitle": "Subject and title of the mail with an invitation. {name} is the one who invites, typed by themselves.",
+  "mailTitle": "{name} invites you to their family",
+  "@mailPreview": "What the inbox shows after the subject.",
+  "mailPreview": "The invite is valid for 48 hours.",
+  "@mailBody": "The reader does not know Fambrella yet.",
+  "mailBody": "With Fambrella, families know that everyone is fine and reach each other at once when it matters. Open the invite, install the app and join. You decide who sees what.",
+  "@mailCode": "{code} has six letters and digits.",
+  "mailCode": "If the app asks for it, your invite code is {code}",
+  "mailButton": "Open the invite",
+  "@mailNote": "Small, below a line.",
+  "mailNote": "The invite works once. If you don't know this person, you can delete this e-mail; nobody can see you unless you join.",
+  "@hasJoined": "An admin wants to withdraw or renew an invitation that was used a moment ago.",
+  "hasJoined": "This invite was used and the person is in the family now. If you want, you can remove them on the members page.",
+  "@alreadyIn": "Somebody who is in the family opens an invitation to it.",
+  "alreadyIn": "You're already in this family. The invite stays valid for someone else.",
+  "@guardian": "Only a parent or guardian may invite somebody of 13 to 17 years.",
+  "guardian": "Only a parent or guardian can invite someone aged 13 to 17. If you are, please confirm it.",
+  "@notInReview": "The accounts with which app shops test the app stay among themselves. Shown when one of them invites somebody or wants to join a real family.",
+  "notInReview": "A test account can't share a family with anyone else."
+}

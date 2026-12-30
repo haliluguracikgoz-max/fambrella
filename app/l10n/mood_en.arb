@@ -1,0 +1,42 @@
+{
+  "@@locale": "en",
+  "moodQuestion": "How are you today?",
+  "moodLevel": "{level, select, 1{Very bad} 2{Not great} 3{Okay} 4{Good} other{Very good}}",
+  "moodIntro": "One face a day, a sentence if you like. Your family sees it, and on a bad day your close contacts are told.",
+  "moodVisible": "Your family sees it. On a bad day your close contacts are told.",
+  "moodSeen": "Your family will see it",
+  "@moodSeen": {
+    "description": "A short message right after choosing a face, with the button \"Add a sentence\"."
+  },
+  "moodTold": "Your close contacts will be told",
+  "@moodTold": {
+    "description": "Instead of moodSeen after one of the two sad faces. Calm, not a warning."
+  },
+  "moodNote": "A sentence",
+  "@moodNote": {
+    "description": "Read by a screen reader: the field for one sentence about the day."
+  },
+  "moodNoteAdd": "Add a sentence",
+  "moodNoteHint": "Add a sentence if you like",
+  "moodQuote": "“{note}”",
+  "@moodQuote": {
+    "description": "What somebody wrote, in the quotation marks of this language."
+  },
+  "moodChange": "Change",
+  "moodChangeToday": "Change today",
+  "moodRemove": "Delete my answer",
+  "moodRemoved": "Your answer is deleted",
+  "moodUndo": "Undo",
+  "moodWeekTitle": "How were we this week?",
+  "moodNothing": "Nothing this week",
+  "moodNoDay": "nothing",
+  "@moodNoDay": {
+    "description": "Read by a screen reader for a day without a mood."
+  },
+  "moodDaySpoken": "{day}: {mood}",
+  "@moodDaySpoken": {
+    "description": "One day of the weekly strip for a screen reader: \"Monday: good\"."
+  },
+  "moodReminder": "Ask me every day",
+  "moodReminderTime": "Time"
+}

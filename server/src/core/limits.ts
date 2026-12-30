@@ -1,0 +1,64 @@
+import { isIPv6 } from 'node:net';
+import { AppError } from './errors.ts';
+import { ms, type Clock, type Duration } from './time.ts';
+
+export interface Limits {
+  /**
+   * Counts one attempt and throws `rate_limited` when there were too many. The allowance fills up again evenly, so
+   * `{ max: 10, per: '10m' }` allows ten at once and then one a minute. Kept in memory: we are one process. Returns
+   * how many are left at this moment.
+   */
+  take(name: string, key: string, rule: Rule): number;
+  /** Throws as `take` would, and counts nothing: for attempts of which only those that go wrong count. */
+  check(name: string, key: string, rule: Rule): void;
+}
+interface Rule {
+  max: number;
+  per: Duration;
+}
+
+export function createLimits(clock: Clock): Limits {
+  const buckets = new Map<string, { left: number; at: number; full: number }>();
+  let sweepAt = 0;
+
+  const sweep = (now: number) => {
+    if (now < sweepAt) return;
+    sweepAt = now + 60_000;
+    for (const [id, bucket] of buckets) if (bucket.full <= now) buckets.delete(id);
+  };
+
+  const available = (id: string, now: number, { max, per }: Rule): number => {
+    const perToken = ms(per) / max;
+    const bucket = buckets.get(id);
+    const left = bucket ? Math.min(max, bucket.left + (now - bucket.at) / perToken) : max;
+    if (left >= 1) return left;
+    const retryAfterSec = Math.ceil(((1 - left) * perToken) / 1000);
+    throw new AppError('rate_limited', { details: { retryAfterSec } });
+  };
+
+  return {
+    take(name, key, rule) {
+      const now = clock.now().getTime();
+      sweep(now);
+      const id = `${name}:${key}`;
+      const left = available(id, now, rule) - 1;
+      buckets.set(id, { left, at: now, full: now + (rule.max - left) * (ms(rule.per) / rule.max) });
+      return Math.floor(left);
+    },
+    check(name, key, rule) {
+      available(`${name}:${key}`, clock.now().getTime(), rule);
+    },
+  };
+}
+
+/** One household or phone: a whole IPv4 address, or the /64 network of an IPv6 address. */
+export function networkOf(ip: string): string {
+  if (!isIPv6(ip)) return ip;
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (mapped?.[1]) return mapped[1];
+  const [head = '', tail = ''] = ip.split('::');
+  const left = head.split(':').filter(Boolean);
+  const right = tail.split(':').filter(Boolean);
+  const zeros = Array.from({ length: Math.max(0, 8 - left.length - right.length) }, () => '0');
+  return [...left, ...zeros, ...right].slice(0, 4).join(':');
+}

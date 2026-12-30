@@ -1,0 +1,121 @@
+package online.fambrella.alert.ui
+
+import android.app.Activity
+import android.app.ActivityOptions
+import android.app.PendingIntent
+import android.content.Context
+import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import android.text.TextUtils
+import android.view.View
+import android.view.ViewTreeObserver
+import android.view.WindowManager
+import android.window.OnBackInvokedDispatcher
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import online.fambrella.alert.AlertPart
+
+/** A screen of our own that needs no Flutter and shows above the lock screen, in the language of the app. */
+internal abstract class FullScreen : Activity() {
+    protected val scope = MainScope()
+    protected lateinit var part: AlertPart
+    protected lateinit var texts: Context
+    protected lateinit var look: Look
+
+    /** Whether there is something to see. Before that the screen stays as it was, see [fill]. */
+    protected var isFilled = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        part = AlertPart.get(this)
+        texts = part.core.localized(this)
+        look = Look(texts)
+        aboveLock()
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, ::back)
+    }
+
+    private fun aboveLock() {
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
+        }
+    }
+
+    /** Fills the screen with [view], also behind the bars of Android. [insets] says how much of it they cover. */
+    protected fun fill(view: View, insets: (top: Int, bottom: Int) -> Unit) {
+        // The app may speak another language than the phone.
+        view.layoutDirection = TextUtils.getLayoutDirectionFromLocale(look.locale)
+        ViewCompat.setOnApplyWindowInsetsListener(view) { _, all ->
+            val bars = all.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            insets(bars.top, bars.bottom)
+            view.requestLayout()
+            WindowInsetsCompat.CONSUMED
+        }
+        setContentView(view)
+        // An empty sheet above the lock screen would be the first thing one sees of an alarm. But nobody waits for long.
+        val untilMs = SystemClock.uptimeMillis() + FILLED_MS
+        view.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (!isFilled && SystemClock.uptimeMillis() < untilMs) return false
+                view.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
+    }
+
+    /** Dark or light signs in the status bar, and in the navigation bar. */
+    protected fun bars(darkSigns: Boolean, darkSignsBelow: Boolean) = WindowCompat.getInsetsController(window, window.decorView).run {
+        isAppearanceLightStatusBars = darkSigns
+        isAppearanceLightNavigationBars = darkSignsBelow
+    }
+
+    /** The screen stays on, and bright so that it can be found. */
+    protected fun shine(on: Boolean) {
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.attributes = window.attributes.apply {
+            screenBrightness = if (on) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        }
+    }
+
+    /** Opens a page of the app. On a locked phone the person unlocks it first. */
+    protected fun open(link: String) = part.dialler.unlocked(this) { send(part.core.openIntent(link)) }
+
+    private fun send(intent: PendingIntent) {
+        // Since Android 14 a visible app has to say that it wants to open something, even something of its own.
+        val options = if (Build.VERSION.SDK_INT < 34) null else ActivityOptions.makeBasic()
+            .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle()
+        runCatching { startIntentSender(intent.intentSender, null, 0, 0, 0, options) }
+    }
+
+    protected open fun back() = finishAndRemoveTask()
+
+    override fun onStart() {
+        super.onStart()
+        part.front = this
+    }
+
+    override fun onStop() {
+        if (part.front === this) part.front = null
+        super.onStop()
+    }
+
+    @Deprecated("Only called before Android 13")
+    override fun onBackPressed() = back()
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private companion object {
+        const val FILLED_MS = 500L
+    }
+}
