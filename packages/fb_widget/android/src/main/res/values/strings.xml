@@ -1,8 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Names in the widget picker of the launcher, and buttons -->
+    <!-- Names in the widget picker -->
     <string name="fb_widget_family">Family</string>
     <string name="fb_widget_sos">SOS</string>
-    <string name="fb_widget_ok">I\'m OK</string>
+    <string name="fb_widget_ok">I’m OK</string>
+    <string name="fb_widget_family_about">See where your family is, say you’re OK or call for help</string>
+    <string name="fb_widget_sos_about">Opens the SOS screen. Hold there to call for help.</string>
+    <string name="fb_widget_ok_about">Tells your family you’re OK, in one tap</string>
+
+    <!-- One sentence instead of the family -->
     <string name="fb_widget_signed_out">Tap to sign in</string>
+    <string name="fb_widget_alone">Invite your family</string>
+    <string name="fb_widget_soon">Your family will show up here</string>
+    <string name="fb_widget_nobody_shares">Location sharing is off</string>
+
+    <!-- Under a person: where, or what is wrong. The short one is used when the panel is narrow. -->
+    <string name="fb_widget_on_map">On the map</string>
+    <string name="fb_widget_unreachable">Unreachable</string>
+    <string name="fb_widget_unreachable_short">No signal</string>
+    <string name="fb_widget_off">Phone off</string>
+    <string name="fb_widget_off_short">Off</string>
+    <string name="fb_widget_hidden">Location off</string>
+    <string name="fb_widget_hidden_short">Hidden</string>
+    <string name="fb_widget_paused">Protection off</string>
+    <string name="fb_widget_paused_short">Off</string>
+    <string name="fb_widget_paused_tap">Tap to turn it on</string>
+    <string name="fb_widget_how_are_you">How are you?</string>
+    <string name="fb_widget_battery">Battery\u00A0%1$s%%</string>
+    <string name="fb_widget_battery_short">%1$s%%</string>
+    <string name="fb_widget_together">All of you together</string>
+
+    <!-- Since when, as it is read out -->
+    <string name="fb_widget_now">just now</string>
+    <plurals name="fb_widget_since_minutes">
+        <item quantity="one">for\u00A0%1$s\u00A0min</item>
+        <item quantity="other">for\u00A0%1$s\u00A0min</item>
+    </plurals>
+    <plurals name="fb_widget_since_hours">
+        <item quantity="one">for\u00A0%1$s\u00A0hr</item>
+        <item quantity="other">for\u00A0%1$s\u00A0hr</item>
+    </plurals>
+    <plurals name="fb_widget_since_days">
+        <item quantity="one">for\u00A0%1$s\u00A0day</item>
+        <item quantity="other">for\u00A0%1$s\u00A0days</item>
+    </plurals>
+
+    <!-- The same for the eye, in as few letters as possible -->
+    <string name="fb_widget_now_short">now</string>
+    <plurals name="fb_widget_minutes">
+        <item quantity="one">%1$s\u00A0min</item>
+        <item quantity="other">%1$s\u00A0min</item>
+    </plurals>
+    <plurals name="fb_widget_hours">
+        <item quantity="one">%1$s\u00A0hr</item>
+        <item quantity="other">%1$s\u00A0hr</item>
+    </plurals>
+    <plurals name="fb_widget_days">
+        <item quantity="one">%1$s\u00A0day</item>
+        <item quantity="other">%1$s\u00A0days</item>
+    </plurals>
+
+    <!-- When the phone of a person was last heard -->
+    <plurals name="fb_widget_minutes_ago">
+        <item quantity="one">%1$s\u00A0min ago</item>
+        <item quantity="other">%1$s\u00A0min ago</item>
+    </plurals>
+    <plurals name="fb_widget_hours_ago">
+        <item quantity="one">%1$s\u00A0hr ago</item>
+        <item quantity="other">%1$s\u00A0hr ago</item>
+    </plurals>
+    <plurals name="fb_widget_days_ago">
+        <item quantity="one">%1$s\u00A0day ago</item>
+        <item quantity="other">%1$s\u00A0days ago</item>
+    </plurals>
+
+    <!-- Under the family when the phone has had no connection for a while: 14:05, yesterday 14:05, 28 Dec 14:05 -->
+    <string name="fb_widget_as_of">As of %1$s</string>
+    <string name="fb_widget_yesterday">yesterday %1$s</string>
+
+    <!-- Buttons, and what became of a press -->
+    <string name="fb_widget_help">I need help</string>
+    <string name="fb_widget_sending">Sending</string>
+    <string name="fb_widget_sent">Sent</string>
+    <string name="fb_widget_waiting">Waiting for connection</string>
+    <string name="fb_widget_failed">Not sent</string>
+    <string name="fb_widget_sos_sending">Sending SOS</string>
+    <string name="fb_widget_sos_running">SOS is on</string>
+
+    <!-- For people who listen instead of looking -->
+    <string name="fb_widget_spoken_person">%1$s: %2$s</string>
+    <string name="fb_widget_spoken_and">%1$s, %2$s</string>
+    <string name="fb_widget_spoken_sos">SOS, emergency button</string>
+    <string name="fb_widget_spoken_call">Call %1$s. Your family will not be told.</string>
+    <plurals name="fb_widget_spoken_others">
+        <item quantity="one">%1$s more person</item>
+        <item quantity="other">%1$s more people</item>
+    </plurals>
 </resources>

@@ -1,8 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Names in the widget picker of the launcher, and buttons -->
+    <!-- Names in the widget picker -->
     <string name="fb_widget_family">Aile</string>
     <string name="fb_widget_sos">SOS</string>
     <string name="fb_widget_ok">İyiyim</string>
+    <string name="fb_widget_family_about">Ailen nerede, bir bakışta. İyiyim ve SOS tek dokunuşta.</string>
+    <string name="fb_widget_sos_about">SOS ekranını açar. Yardım, orada basılı tutunca çağrılır.</string>
+    <string name="fb_widget_ok_about">Tek dokunuşla ailene iyi olduğunu söyler</string>
+
+    <!-- One sentence instead of the family -->
     <string name="fb_widget_signed_out">Giriş yapmak için dokun</string>
+    <string name="fb_widget_alone">Aileni davet et</string>
+    <string name="fb_widget_soon">Ailen burada görünecek</string>
+    <string name="fb_widget_nobody_shares">Konum paylaşımı kapalı</string>
+
+    <!-- Under a person: where, or what is wrong. The short one is used when the panel is narrow. -->
+    <string name="fb_widget_on_map">Haritada</string>
+    <string name="fb_widget_unreachable">Ulaşılamıyor</string>
+    <string name="fb_widget_unreachable_short">Sinyal yok</string>
+    <string name="fb_widget_off">Telefon kapalı</string>
+    <string name="fb_widget_off_short">Kapalı</string>
+    <string name="fb_widget_hidden">Konum kapalı</string>
+    <string name="fb_widget_hidden_short">Kapalı</string>
+    <string name="fb_widget_paused">Koruma kapalı</string>
+    <string name="fb_widget_paused_short">Kapalı</string>
+    <string name="fb_widget_paused_tap">Açmak için dokun</string>
+    <string name="fb_widget_how_are_you">Nasılsın?</string>
+    <string name="fb_widget_battery">Pil\u00A0%%%1$s</string>
+    <string name="fb_widget_battery_short">%%%1$s</string>
+    <string name="fb_widget_together">Hepiniz birlikte</string>
+
+    <!-- Since when, as it is read out -->
+    <string name="fb_widget_now">az önce</string>
+    <plurals name="fb_widget_since_minutes">
+        <item quantity="one">%1$s\u00A0dakikadır</item>
+        <item quantity="other">%1$s\u00A0dakikadır</item>
+    </plurals>
+    <plurals name="fb_widget_since_hours">
+        <item quantity="one">%1$s\u00A0saattir</item>
+        <item quantity="other">%1$s\u00A0saattir</item>
+    </plurals>
+    <plurals name="fb_widget_since_days">
+        <item quantity="one">%1$s\u00A0gündür</item>
+        <item quantity="other">%1$s\u00A0gündür</item>
+    </plurals>
+
+    <!-- The same for the eye, in as few letters as possible -->
+    <string name="fb_widget_now_short">şimdi</string>
+    <plurals name="fb_widget_minutes">
+        <item quantity="one">%1$s\u00A0dk</item>
+        <item quantity="other">%1$s\u00A0dk</item>
+    </plurals>
+    <plurals name="fb_widget_hours">
+        <item quantity="one">%1$s\u00A0sa</item>
+        <item quantity="other">%1$s\u00A0sa</item>
+    </plurals>
+    <plurals name="fb_widget_days">
+        <item quantity="one">%1$s\u00A0gün</item>
+        <item quantity="other">%1$s\u00A0gün</item>
+    </plurals>
+
+    <!-- When the phone of a person was last heard -->
+    <plurals name="fb_widget_minutes_ago">
+        <item quantity="one">%1$s\u00A0dk önce</item>
+        <item quantity="other">%1$s\u00A0dk önce</item>
+    </plurals>
+    <plurals name="fb_widget_hours_ago">
+        <item quantity="one">%1$s\u00A0saat önce</item>
+        <item quantity="other">%1$s\u00A0saat önce</item>
+    </plurals>
+    <plurals name="fb_widget_days_ago">
+        <item quantity="one">%1$s\u00A0gün önce</item>
+        <item quantity="other">%1$s\u00A0gün önce</item>
+    </plurals>
+
+    <!-- Under the family when the phone has had no connection for a while: 14:05, yesterday 14:05, 28 Dec 14:05 -->
+    <string name="fb_widget_as_of">%1$s itibarıyla</string>
+    <string name="fb_widget_yesterday">dün %1$s</string>
+
+    <!-- Buttons, and what became of a press -->
+    <string name="fb_widget_help">Yardım lazım</string>
+    <string name="fb_widget_sending">Gönderiliyor</string>
+    <string name="fb_widget_sent">Gönderildi</string>
+    <string name="fb_widget_waiting">Bağlantı bekleniyor</string>
+    <string name="fb_widget_failed">Gönderilemedi</string>
+    <string name="fb_widget_sos_sending">SOS gönderiliyor</string>
+    <string name="fb_widget_sos_running">SOS açık</string>
+
+    <!-- For people who listen instead of looking -->
+    <string name="fb_widget_spoken_person">%1$s: %2$s</string>
+    <string name="fb_widget_spoken_and">%1$s, %2$s</string>
+    <string name="fb_widget_spoken_sos">SOS, acil durum düğmesi</string>
+    <string name="fb_widget_spoken_call">%1$s aranır. Ailene haber gitmez.</string>
+    <plurals name="fb_widget_spoken_others">
+        <item quantity="one">%1$s kişi daha</item>
+        <item quantity="other">%1$s kişi daha</item>
+    </plurals>
 </resources>
