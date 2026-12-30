@@ -4,8 +4,7 @@ import { moved } from '../geo.ts';
 /**
  * Tracks as a phone would have recorded them. Somebody moves along a line, second by second, and the phone reports
  * like `packages/fb_location`: every 45 s or 75 m while it moves, once more when it has come to rest, then every
- * quarter of an hour. The error of the positions wanders slowly, as it does between houses, and the phone notices only
- * after a while that somebody walks instead of driving.
+ * quarter of an hour. The error of the positions wanders slowly, as it does between houses.
  */
 
 type Motion = LocPoint['motion'];
@@ -23,6 +22,8 @@ export interface Recorder {
   liveSec?: number;
   /** The phone does not know how it is being moved. */
   blind?: boolean;
+  /** How long it takes to notice that it moves differently, or not at all. */
+  noticeSec?: number;
 }
 
 /** Always the same numbers for the same seed. */
@@ -39,11 +40,9 @@ function dice(seed: number): () => number {
 const EVERY_SEC = 45;
 const EVERY_M = 75;
 const AT_REST_SEC = 15 * 60;
-/** How long a phone needs to notice that it moves differently, or not at all. */
-const NOTICE_SEC = 30;
 
 export function record(legs: Leg[], recorder: Recorder): LocPoint[] {
-  const { start, at, seed = 1, accuracy = 12, liveSec, blind = false } = recorder;
+  const { start, at, seed = 1, accuracy = 12, liveSec, blind = false, noticeSec = 30 } = recorder;
   const next = dice(seed);
   const normal = () => Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next());
   // The error is as large as it was a moment ago: it forgets half of itself in 40 seconds.
@@ -78,7 +77,7 @@ export function record(legs: Leg[], recorder: Recorder): LocPoint[] {
   const tick = (motion: Motion, speed: number) => {
     error.east = error.east * keep + normal() * spread * Math.sqrt(1 - keep ** 2);
     error.north = error.north * keep + normal() * spread * Math.sqrt(1 - keep ** 2);
-    if (motion !== known && sec - changedAt >= NOTICE_SEC) known = motion;
+    if (motion !== known && sec - changedAt >= noticeSec) known = motion;
     if (motion === known) changedAt = sec;
     const quiet = last ? sec - last.sec : Number.POSITIVE_INFINITY;
     const travelled = last ? Math.hypot(here[0] - last.spot[0], here[1] - last.spot[1]) : 0;
@@ -103,10 +102,7 @@ export function record(legs: Leg[], recorder: Recorder): LocPoint[] {
     const length = Math.hypot(leg.to[0] - from[0], leg.to[1] - from[1]);
     const steps = Math.max(1, Math.round(length / leg.speed));
     for (let i = 1; i <= steps; i += 1) {
-      here = [
-        from[0] + ((leg.to[0] - from[0]) * i) / steps,
-        from[1] + ((leg.to[1] - from[1]) * i) / steps,
-      ];
+      here = [from[0] + ((leg.to[0] - from[0]) * i) / steps, from[1] + ((leg.to[1] - from[1]) * i) / steps];
       tick(leg.motion, leg.speed);
     }
   }

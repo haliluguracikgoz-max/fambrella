@@ -65,19 +65,9 @@ const FAST = 3.5;
 
 /** A phone that lies still may lie in a bus at a red light: it depends on how it came. */
 function paceOf({ motion, speed }: Fix, before: Pace | null): Pace {
-  if (speed !== null && speed > FAST) return 'driving';
-  switch (motion) {
-    case 'vehicle':
-    case 'cycling':
-      return 'driving';
-    case 'walking':
-    case 'running':
-      return 'on_foot';
-    case 'still':
-      return before === 'driving' || before === 'parked' ? 'parked' : 'still';
-    case 'unknown':
-      return 'unknown';
-  }
+  if (motion === 'vehicle' || (speed !== null && speed > FAST)) return 'driving';
+  if (motion === 'still') return before === 'driving' || before === 'parked' ? 'parked' : 'still';
+  return motion === 'unknown' ? 'unknown' : 'on_foot';
 }
 
 /** How long somebody has to be at the same spot. In a vehicle longer than a bus stop or a red light lasts. */
@@ -143,7 +133,8 @@ function enter(circle: Circle, last: Stay | null, sign: Fix | Pick<Fix, 'at'>, b
   };
 }
 
-function lastAway(circle: Circle, before: Fix[]): Date | null {
+/** When somebody was last seen elsewhere, if they were not seen here since. */
+export function lastAway(circle: Circle, before: Fix[]): Date | null {
   for (const fix of before.toReversed()) {
     const side = sideOf(circle, fix);
     if (side === 'inside') return null;
@@ -242,6 +233,7 @@ export function cross(circle: Circle, stay: Stay | null, crossing: Crossing, bef
  */
 export function lookBack(circle: Circle, fixes: Fix[]): Stay | null {
   let stay: Stay | null = null;
-  for (const [i, fix] of fixes.entries()) stay = follow(circle, stay, fix, fixes.slice(Math.max(0, i - 10), i));
+  for (const [i, fix] of fixes.entries())
+    stay = follow(circle, stay, fix, fixes.slice(Math.max(0, i - 10), i));
   return stay && !stay.leftAt ? { ...stay, awayAt: null } : null;
 }

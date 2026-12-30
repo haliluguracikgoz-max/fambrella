@@ -1,10 +1,84 @@
-import type { FbModule } from '../../core/ctx.ts';
+import { and, eq, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm';
+import type { Ctx, FbModule } from '../../core/ctx.ts';
+import { plus } from '../../core/time.ts';
+import {
+  members,
+  placeAlerts,
+  placeEvents,
+  placeProgress,
+  places as table,
+  placeVisits,
+} from '../../db/schema/index.ts';
+import { geofences, whereabouts } from './places.ts';
 import { routes } from './routes.ts';
+import { lookAtCrossing, lookAtPositions, loseSight, settleVisit } from './visits.ts';
 
-/** Home, school, work: arrivals and departures. */
+/** Home, school, work: arrivals and departures. How somebody arrives is in `stay.ts`, who hears of it in `news.ts`. */
 export const places: FbModule = {
   name: 'places',
   async register(app, ctx) {
+    register(ctx);
     await routes(app, ctx);
   },
 };
+
+function register(ctx: Ctx): void {
+  ctx.bus.on('location.received', async (event) => {
+    for (const member of event.members) await lookAtPositions(ctx, member);
+  });
+  ctx.bus.on('device.geofence', (event) => lookAtCrossing(ctx, event));
+  ctx.jobs.handle('place.settle', (payload) => settleVisit(ctx, payload));
+
+  ctx.bus.on('share.changed', async ({ familyId, memberIds }) => {
+    for (const member of await ctx.access.family(familyId)) {
+      if (memberIds.includes(member.id)) await loseSight(ctx, member);
+    }
+  });
+  ctx.bus.on('member.left', ({ memberId }) => forgetMember(ctx, memberId));
+
+  ctx.presence.contribute('places', (them) => whereabouts(ctx, them));
+  ctx.deviceConfig.contribute('geofences', (owner) => geofences(ctx, owner.members));
+
+  ctx.cleanup.add('places', async (now) => {
+    await ctx.db.delete(placeEvents).where(lt(placeEvents.at, plus(now, '-90d')));
+    const passedBy = and(isNull(placeVisits.confirmedAt), lt(placeVisits.leftAt, plus(now, '-2d')));
+    const longAgo = lt(placeVisits.leftAt, plus(now, '-90d'));
+    await ctx.db.delete(placeVisits).where(or(passedBy, longAgo));
+  });
+
+  ctx.privacy.onExport('places', async (userId) => {
+    const mine = await ctx.db.select({ id: members.id }).from(members).where(eq(members.userId, userId));
+    const ids = mine.map(({ id }) => id);
+    if (ids.length === 0) return { created: [], visits: [] };
+    return {
+      created: await ctx.db
+        .select({
+          name: table.name,
+          kind: table.kind,
+          lat: table.lat,
+          lng: table.lng,
+          radiusM: table.radiusM,
+        })
+        .from(table)
+        .where(inArray(table.createdBy, ids)),
+      visits: await ctx.db
+        .select({ place: table.name, from: placeVisits.enteredAt, to: placeVisits.leftAt })
+        .from(placeVisits)
+        .innerJoin(table, eq(table.id, placeVisits.placeId))
+        .where(and(inArray(placeVisits.memberId, ids), isNotNull(placeVisits.confirmedAt)))
+        .orderBy(placeVisits.enteredAt),
+    };
+  });
+}
+
+/** Whoever left takes along where they were, what they wanted to hear and what others wanted to hear of them. */
+async function forgetMember(ctx: Ctx, memberId: string): Promise<void> {
+  await ctx.db.transaction(async (tx) => {
+    await tx
+      .delete(placeAlerts)
+      .where(or(eq(placeAlerts.listenerId, memberId), eq(placeAlerts.memberId, memberId)));
+    await tx.delete(placeEvents).where(eq(placeEvents.memberId, memberId));
+    await tx.delete(placeVisits).where(eq(placeVisits.memberId, memberId));
+    await tx.delete(placeProgress).where(eq(placeProgress.memberId, memberId));
+  });
+}

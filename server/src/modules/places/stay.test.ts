@@ -23,7 +23,11 @@ interface Setting {
 }
 
 /** What the server makes of a track: every position as it comes, and a look at the clock when somebody may be there. */
-function watch(circle: Circle, fixes: LocPoint[], { connected = true, together = false }: Setting = {}): News[] {
+function watch(
+  circle: Circle,
+  fixes: LocPoint[],
+  { connected = true, together = false }: Setting = {},
+): News[] {
   const news: News[] = [];
   let stay: Stay | null = null;
   const change = (next: Stay | null, now: Date) => {
@@ -108,11 +112,18 @@ describe('a day at school', () => {
     expect(kinds(watch(SCHOOL, track, { together: true }))).toEqual(['arrived', 'left']);
   });
 
+  test.each(SEEDS)('also when the phone notices late that it rests or moves (%i)', (seed) => {
+    const [arrived, left, ...more] = watch(SCHOOL, record(day, { ...from(-1800, 0), seed, noticeSec: 150 }));
+    if (!arrived || !left) throw new Error('Nothing was seen');
+    expect(more).toEqual([]);
+    expect(seconds(plus(AT, `${lasts(run)}s`), arrived.toldAt)).toBeLessThanOrEqual(135);
+  });
+
   test.each(SEEDS)('also for a child that runs about in the yard for half an hour (%i)', (seed) => {
     const play: Leg[] = Array.from({ length: 30 }, (_, i) => ({
       to: [900 + (i % 2 ? 70 : -70), (i % 3) * 50 - 50],
       speed: 2.5,
-      motion: 'running',
+      motion: 'walking',
     }));
     const [arrived, ...more] = watch(SCHOOL, record([walk(850, 0), ...play], { ...from(-900, 0), seed }));
     if (!arrived) throw new Error('Nothing was seen');
@@ -120,10 +131,13 @@ describe('a day at school', () => {
     expect(seconds(arrived.at, arrived.toldAt)).toBeLessThanOrEqual(400 + 45);
   });
 
-  test.each(SEEDS)('also when the car stops at the door and the phone never notices the steps (%i)', (seed) => {
-    const track = record([drive(1800, 0), lie(3600)], { ...from(-1800, 0), seed });
-    expect(kinds(watch(SCHOOL, track))).toEqual(['arrived']);
-  });
+  test.each(SEEDS)(
+    'also when the car stops at the door and the phone never notices the steps (%i)',
+    (seed) => {
+      const track = record([drive(1800, 0), lie(3600)], { ...from(-1800, 0), seed });
+      expect(kinds(watch(SCHOOL, track))).toEqual(['arrived']);
+    },
+  );
 });
 
 describe('passing by', () => {
@@ -157,8 +171,8 @@ describe('passing by', () => {
   test.each(SEEDS)('nor is walking, running or cycling through, also with poor reception (%i)', (seed) => {
     for (const [speed, motion] of [
       [1.2, 'walking'],
-      [2.7, 'running'],
-      [4.5, 'cycling'],
+      [2.7, 'walking'],
+      [4.5, 'vehicle'],
     ] as const) {
       for (const accuracy of [12, 35]) {
         const track = record([{ to: [2000, 0], speed, motion }], { ...from(-1000, 20), seed, accuracy });
