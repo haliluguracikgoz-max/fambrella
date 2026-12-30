@@ -1,0 +1,381 @@
+import { and, asc, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import { emergencyContacts, families, ROLES, users } from '../db/schema/index.ts';
+import type { Member } from './access.ts';
+import type { Ctx } from './ctx.ts';
+import type { DeviceCaller } from './identity.ts';
+import { Action, CHANNELS } from './link/protocol.ts';
+import { PRESENCE_STATES } from './presence.ts';
+import { Battery, Day, Id, Time } from './shapes.ts';
+import { plus } from './time.ts';
+
+/** Everything a phone needs to do its job while the app is closed and the internet is gone. */
+
+const Geofence = z.object({ placeId: Id, lat: z.number(), lng: z.number(), radiusM: z.number() });
+
+export const Reminder = z.object({
+  /** The same id and time again replaces the earlier one. */
+  id: z.string(),
+  at: Time,
+  kind: z.enum(['dose', 'event', 'mood', 'timer']),
+  title: z.string(),
+  body: z.string(),
+  channel: z.enum(CHANNELS),
+  link: z.string().nullable(),
+  tag: z.string(),
+  sound: z.enum(['soft', 'urgent']),
+  repeatEveryMin: z.number().int().positive().nullable(),
+  expiresAt: Time,
+  actions: z.array(Action).max(3),
+});
+export type Reminder = z.output<typeof Reminder>;
+
+/** Only what the person allows on the lock screen. */
+export const LockScreenCard = z.object({
+  name: z.string(),
+  bloodType: z.string().nullable(),
+  birthDate: Day.nullable(),
+  allergies: z.array(z.string()),
+  conditions: z.array(z.string()),
+  notes: z.string().nullable(),
+  meds: z.array(z.object({ name: z.string(), dose: z.string() })),
+  contacts: z.array(z.object({ name: z.string(), phone: z.string(), relation: z.string().nullable() })),
+});
+
+const Live = z.object({ until: Time, intervalSec: z.number().int() });
+
+const Question = z.object({
+  checkinId: Id,
+  fromName: z.string(),
+  askedAt: Time,
+  okToken: z.string(),
+  helpToken: z.string(),
+});
+const RunningSos = z.object({
+  sosId: Id,
+  memberId: Id,
+  name: z.string(),
+  kind: z.enum(['sos', 'silent', 'crash']),
+  startedAt: Time,
+});
+const NextDose = z.object({ doseId: Id, title: z.string(), at: Time, takenToken: z.string() });
+
+export const DeviceConfig = z.object({
+  version: z.number().int(),
+  serverTime: Time,
+  lang: z.string(),
+  owner: z.object({
+    userId: Id,
+    displayName: z.string().nullable(),
+    families: z.array(
+      z.object({
+        familyId: Id,
+        familyName: z.string(),
+        memberId: Id,
+        role: z.enum(ROLES),
+        simpleMode: z.boolean(),
+      }),
+    ),
+  }),
+  tracking: z.object({
+    enabled: z.boolean(),
+    viewerCount: z.number().int(),
+    movingIntervalSec: z.number().int(),
+    movingDistanceM: z.number().int(),
+    stillHeartbeatMin: z.number().int(),
+    live: Live.nullable(),
+  }),
+  geofences: z.array(Geofence),
+  inactivity: z.object({ enabled: z.boolean() }),
+  crash: z.object({
+    enabled: z.boolean(),
+    sensitivity: z.enum(['low', 'normal', 'high']),
+    countdownSec: z.number().int(),
+  }),
+  battery: z.object({ alertPct: z.number().int() }),
+  sos: z.object({
+    activeId: Id.nullable(),
+    holdMs: z.number().int(),
+    serverTimeoutMs: z.number().int(),
+    smsRecipients: z.array(z.object({ name: z.string(), phone: z.string() })),
+  }),
+  healthCard: LockScreenCard.nullable(),
+  reminders: z.array(Reminder),
+  summary: z
+    .object({
+      updatedAt: Time,
+      familyId: Id,
+      familyName: z.string(),
+      meId: Id,
+      members: z.array(
+        z.object({
+          memberId: Id,
+          name: z.string(),
+          colorIndex: z.number().int(),
+          photoUrl: z.string().nullable(),
+          state: z.enum([...PRESENCE_STATES, 'hidden']),
+          placeName: z.string().nullable(),
+          since: Time.nullable(),
+          lastSeenAt: Time.nullable(),
+          battery: Battery.nullable(),
+          phone: z.string().nullable(),
+        }),
+      ),
+      question: Question.nullable(),
+      sos: z.array(RunningSos),
+      nextDose: NextDose.nullable(),
+    })
+    .nullable(),
+});
+export type DeviceConfig = z.output<typeof DeviceConfig>;
+
+/** What modules add. Several may add to a list; everything else belongs to one module. */
+export interface DeviceConfigParts {
+  geofences: DeviceConfig['geofences'];
+  reminders: Reminder[];
+  inactivity: DeviceConfig['inactivity'];
+  crash: DeviceConfig['crash'];
+  battery: DeviceConfig['battery'];
+  healthCard: DeviceConfig['healthCard'];
+  /** The person's own running SOS. */
+  sosActiveId: string | null;
+  /** For the widget and the watch. */
+  summaryQuestion: z.output<typeof Question> | null;
+  summarySos: z.output<typeof RunningSos>[];
+  summaryNextDose: z.output<typeof NextDose> | null;
+}
+const LISTS = ['geofences', 'reminders', 'summarySos'] as const satisfies (keyof DeviceConfigParts)[];
+
+/** Whose phone it is. */
+export interface DeviceOwner {
+  userId: string;
+  lang: DeviceCaller['lang'];
+  timezone: string;
+  /** The person in each of their families, the oldest membership first. */
+  members: Member[];
+  /** The family the widget and the watch show. */
+  main: Member | null;
+}
+
+export interface DeviceConfigService {
+  contribute<K extends keyof DeviceConfigParts>(
+    part: K,
+    fn: (owner: DeviceOwner) => Promise<DeviceConfigParts[K]>,
+  ): void;
+  /**
+   * What these people's phones should know has changed, and they fetch it again at once. Call it only when something
+   * really changed. `quiet` is for what only the widget shows (place, battery, age): the phones notice with their
+   * next sign of life, and at most every ten minutes.
+   */
+  touch(userIds: string[], options?: { quiet?: boolean }): Promise<void>;
+  /** The version a phone should have. Quiet changes become a new one here. */
+  version(userId: string): Promise<number>;
+  build(device: DeviceCaller): Promise<DeviceConfig>;
+}
+
+const DEFAULTS: Omit<DeviceConfigParts, (typeof LISTS)[number]> = {
+  inactivity: { enabled: false },
+  crash: { enabled: false, sensitivity: 'normal', countdownSec: 30 },
+  battery: { alertPct: 15 },
+  healthCard: null,
+  sosActiveId: null,
+  summaryQuestion: null,
+  summaryNextDose: null,
+};
+const MAX_REMINDERS = 100;
+const QUIET_PAUSE = '10m';
+const idAndVersion = { id: users.id, version: users.configVersion };
+
+export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
+  const sources = new Map<string, ((owner: DeviceOwner) => Promise<unknown>)[]>();
+
+  const raised = () => ({
+    configVersion: sql`${users.configVersion} + 1`,
+    configRaisedAt: ctx.clock.now(),
+    summaryChanged: false,
+  });
+
+  const collect = async (owner: DeviceOwner): Promise<DeviceConfigParts> => {
+    const parts = { ...DEFAULTS, geofences: [], reminders: [], summarySos: [] } as Record<string, unknown>;
+    for (const [part, fns] of sources) {
+      const values = [];
+      for (const fn of fns) values.push(await fn(owner));
+      parts[part] = isList(part) ? values.flat() : values[0];
+    }
+    return parts as unknown as DeviceConfigParts;
+  };
+
+  const smsRecipients = async (owner: DeviceOwner) => {
+    const mine = owner.members.map((member) => member.id);
+    if (mine.length === 0) return [];
+    const contacts = await ctx.db
+      .select({ name: emergencyContacts.name, phone: emergencyContacts.phone })
+      .from(emergencyContacts)
+      .where(inArray(emergencyContacts.memberId, mine))
+      .orderBy(asc(emergencyContacts.position));
+    const relatives = (
+      await Promise.all(owner.members.map((member) => ctx.access.family(member.familyId)))
+    ).flat();
+    const all = [
+      ...contacts,
+      ...relatives
+        .filter((member) => member.userId !== owner.userId)
+        .flatMap(({ displayName, phone }) => (phone ? [{ name: displayName, phone }] : [])),
+    ];
+    const seen = new Set<string>();
+    return all.filter(({ phone }) => {
+      const digits = phone.replace(/[^\d+]/g, '');
+      if (seen.has(digits)) return false;
+      seen.add(digits);
+      return true;
+    });
+  };
+
+  const summary = async (owner: DeviceOwner, names: Map<string, string>, parts: DeviceConfigParts) => {
+    const { main } = owner;
+    if (!main) return null;
+    const others = (await ctx.access.family(main.familyId)).filter((member) => member.id !== main.id);
+    const presences = await ctx.presence.of(main, others);
+    const sights = await ctx.shares.sights(main, others);
+    return {
+      updatedAt: ctx.clock.now(),
+      familyId: main.familyId,
+      familyName: names.get(main.familyId) ?? '',
+      meId: main.id,
+      members: others.map((member) => {
+        const presence = presences.get(member.id);
+        const hidden = sights.get(member.id)?.view === 'none' && presence?.state !== 'sos';
+        return {
+          memberId: member.id,
+          name: member.displayName,
+          colorIndex: member.colorIndex,
+          photoUrl: ctx.media.photoUrl(member.photoId),
+          state: hidden ? ('hidden' as const) : (presence?.state ?? 'ok'),
+          placeName: presence?.place?.name ?? null,
+          since: presence?.place?.since ?? null,
+          lastSeenAt: presence?.lastSeenAt ?? null,
+          battery: presence?.battery ?? null,
+          phone: member.phone,
+        };
+      }),
+      question: parts.summaryQuestion,
+      sos: parts.summarySos,
+      nextDose: parts.summaryNextDose,
+    };
+  };
+
+  return {
+    contribute(part, fn) {
+      const fns = sources.get(part) ?? [];
+      if (fns.length > 0 && !isList(part)) throw new Error(`The device configuration already has ${part}`);
+      sources.set(part, [...fns, fn]);
+    },
+
+    async touch(userIds, { quiet = false } = {}) {
+      if (userIds.length === 0) return;
+      const people = inArray(users.id, userIds);
+      if (quiet) {
+        await ctx.db
+          .update(users)
+          .set({ summaryChanged: true })
+          .where(and(people, eq(users.summaryChanged, false)));
+        return;
+      }
+      for (const { id, version } of await ctx.db
+        .update(users)
+        .set(raised())
+        .where(people)
+        .returning(idAndVersion)) {
+        await ctx.link.send([id], {
+          type: 'config.changed',
+          priority: 'normal',
+          expiresAt: plus(ctx.clock.now(), '24h'),
+          replaceKey: 'config',
+          data: { version },
+        });
+      }
+    },
+
+    async version(userId) {
+      const pause = plus(ctx.clock.now(), `-${QUIET_PAUSE}`);
+      const rested = or(isNull(users.configRaisedAt), lte(users.configRaisedAt, pause));
+      const [changed] = await ctx.db
+        .update(users)
+        .set(raised())
+        .where(and(eq(users.id, userId), eq(users.summaryChanged, true), rested))
+        .returning(idAndVersion);
+      if (changed) return changed.version;
+      const [user] = await ctx.db.select(idAndVersion).from(users).where(eq(users.id, userId));
+      return user?.version ?? 0;
+    },
+
+    async build(device) {
+      const now = ctx.clock.now();
+      // Read first: if something changes while we gather the rest, the phone comes again.
+      const [user] = await ctx.db
+        .select({ version: users.configVersion, displayName: users.displayName })
+        .from(users)
+        .where(eq(users.id, device.userId));
+      const members = await ctx.access.memberships(device.userId);
+      const familyIds = members.map((member) => member.familyId);
+      const names = new Map(
+        familyIds.length === 0
+          ? []
+          : (
+              await ctx.db
+                .select({ id: families.id, name: families.name })
+                .from(families)
+                .where(and(inArray(families.id, familyIds)))
+            ).map((family) => [family.id, family.name]),
+      );
+      const owner: DeviceOwner = { ...device, members, main: members[0] ?? null };
+      const parts = await collect(owner);
+
+      const watchers = await ctx.shares.audience(device.userId);
+      const viewers = watchers.filter((watcher) => watcher.sightAt(now).view !== 'none');
+      const viewerCount = new Set(viewers.map((watcher) => watcher.viewer.userId)).size;
+      const live = await ctx.live.current(device.userId);
+      const enabled = (viewerCount > 0 || live !== null) && (await ctx.phones.isCarried(device));
+
+      return {
+        version: user?.version ?? 0,
+        serverTime: now,
+        lang: device.lang,
+        owner: {
+          userId: device.userId,
+          displayName: user?.displayName ?? null,
+          families: members.map((member) => ({
+            familyId: member.familyId,
+            familyName: names.get(member.familyId) ?? '',
+            memberId: member.id,
+            role: member.role,
+            simpleMode: member.simpleMode,
+          })),
+        },
+        tracking: {
+          enabled,
+          viewerCount,
+          movingIntervalSec: 45,
+          movingDistanceM: 75,
+          stillHeartbeatMin: 15,
+          live,
+        },
+        geofences: enabled ? parts.geofences : [],
+        inactivity: parts.inactivity,
+        crash: parts.crash,
+        battery: parts.battery,
+        sos: {
+          activeId: parts.sosActiveId,
+          holdMs: 2000,
+          serverTimeoutMs: 8000,
+          smsRecipients: await smsRecipients(owner),
+        },
+        healthCard: parts.healthCard,
+        reminders: parts.reminders.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, MAX_REMINDERS),
+        summary: await summary(owner, names, parts),
+      };
+    },
+  };
+}
+
+const isList = (part: string) => (LISTS as readonly string[]).includes(part);

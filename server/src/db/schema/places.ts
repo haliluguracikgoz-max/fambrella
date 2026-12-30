@@ -1,0 +1,118 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  doublePrecision,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import { at, choice, id, oneOf } from '../columns.ts';
+import { families, members } from './families.ts';
+
+export const PLACE_KINDS = ['home', 'school', 'work', 'other'] as const;
+export const PLACE_EVENT_KINDS = ['arrive', 'leave'] as const;
+
+export const places = pgTable(
+  'places',
+  {
+    id: id(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    kind: choice('kind', PLACE_KINDS).notNull(),
+    lat: doublePrecision('lat').notNull(),
+    lng: doublePrecision('lng').notNull(),
+    radiusM: integer('radius_m').notNull().default(150),
+    createdBy: uuid('created_by').references(() => members.id, { onDelete: 'set null' }),
+    createdAt: at('created_at').notNull(),
+    updatedAt: at('updated_at').notNull(),
+  },
+  (t) => [
+    index('places_family_idx').on(t.familyId),
+    oneOf('places_kind_check', t.kind, PLACE_KINDS),
+    check('places_radius_check', sql`${t.radiusM} between 100 and 1000`),
+    check('places_point_check', sql`${t.lat} between -90 and 90 and ${t.lng} between -180 and 180`),
+  ],
+);
+export type PlaceRow = typeof places.$inferSelect;
+
+/** `listenerId` wants to hear when `memberId` arrives at or leaves the place. */
+export const placeAlerts = pgTable(
+  'place_alerts',
+  {
+    placeId: uuid('place_id')
+      .notNull()
+      .references(() => places.id, { onDelete: 'cascade' }),
+    listenerId: uuid('listener_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    onArrive: boolean('on_arrive').notNull(),
+    onLeave: boolean('on_leave').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.placeId, t.listenerId, t.memberId] }),
+    index('place_alerts_member_idx').on(t.memberId, t.placeId),
+    index('place_alerts_listener_idx').on(t.listenerId),
+  ],
+);
+
+/** A stay at a place. The open one (`leftAt` null) is where the member is now. */
+export const placeVisits = pgTable(
+  'place_visits',
+  {
+    id: id(),
+    placeId: uuid('place_id')
+      .notNull()
+      .references(() => places.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    enteredAt: at('entered_at').notNull(),
+    leftAt: at('left_at'),
+    /** Fixes in a row that were outside, so that jitter at the edge does not end the stay. */
+    outsideCount: integer('outside_count').notNull().default(0),
+  },
+  (t) => [
+    uniqueIndex('place_visits_open_key')
+      .on(t.memberId, t.placeId)
+      .where(sql`${t.leftAt} is null`),
+    index('place_visits_member_idx').on(t.memberId, t.enteredAt.desc()),
+    index('place_visits_place_idx').on(t.placeId),
+  ],
+);
+
+export const placeEvents = pgTable(
+  'place_events',
+  {
+    id: id(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    placeId: uuid('place_id')
+      .notNull()
+      .references(() => places.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    kind: choice('kind', PLACE_EVENT_KINDS).notNull(),
+    at: at('at').notNull(),
+    /** Members who could see the exact position then. */
+    visibleTo: uuid('visible_to').array().notNull(),
+  },
+  (t) => [
+    uniqueIndex('place_events_once_key').on(t.memberId, t.placeId, t.kind, t.at),
+    index('place_events_family_idx').on(t.familyId, t.at.desc()),
+    index('place_events_member_idx').on(t.memberId, t.at.desc()),
+    index('place_events_place_idx').on(t.placeId),
+    oneOf('place_events_kind_check', t.kind, PLACE_EVENT_KINDS),
+  ],
+);

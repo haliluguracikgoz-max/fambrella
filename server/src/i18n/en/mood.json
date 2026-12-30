@@ -1,0 +1,7 @@
+{
+  "questionTitle": "How was your day?",
+  "questionBody": "Pick a face and let your family know.",
+  "lowTitle": "{name} isn't feeling great today",
+  "lowBody": "A call or a short message might help.",
+  "dayNotOpen": "You can only choose a mood for the last seven days."
+}
