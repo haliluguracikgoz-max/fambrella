@@ -323,3 +323,27 @@ Red panel, a ring of 200 (10 wide) that empties in 30 s, the number in 88 px. "�
 - Quick replies are one row that runs off the edge; it disappears as soon as something is typed, and the microphone turns into "send".
 - The list sticks to the newest message; scrolled up, a round button of 48 with the number of new ones appears 12 above the quick replies.
 - **Left out**: names in colour, tails on bubbles, a background pattern, ticks, a second bar for calls.
+
+### `chat/list`: who wrote
+- Everybody in the family has a row from the first day, so there is no "new message" button and no search. Rows of 68 from 76: name, last line as `caption`, time at the end. The family talk stands first, its face is the umbrella (`canopy` disc, glyph in `sun`). The others by their last message, then those without one.
+- Unread: name in `label`, last line in `ink`, a dot of 11 in `rain` below the time. No number: how many is not what one wants to know.
+- Own last words begin with "Sen: ". A muted talk has the crossed-out bell instead of the dot.
+
+### `chat/direct`: one other person
+- Same bubbles, but nobody has to be named: they start at 20, and the time stands below, on both sides alike. Below the name stands where the person is, in the words of the map ("Okulda, 5 saattir"), nothing if the location is off. The phone calls.
+- States in words, last own message only: "Gönderiliyor", "İletildi", "Okundu". **Without internet** the line is `ink` with a clock, "İnternet gelince gider"; after 24 hours "Gitmedi. **Yeniden dene**". No red.
+- As soon as something is typed, the quick replies go and the microphone becomes the arrow.
+- Blocked by me: instead of the field one line "Kemal engelli" and "Engeli kaldır" (dense). For the other one, as after somebody left: "Bu konuşmaya artık yazılamıyor."
+
+### `chat/record`: while the finger is down
+The talk fades to 32 %, the microphone grows to 84 and is **the one lit thing**. Time as `heading`, the waveform of the real voice next to it, below it "Vazgeçmek için kaydır" with an arrow to the start side. Let go: sent. Slide up to the lock (a white disc of 44, 12 above): hands free, the lock becomes a stop, "Gönder" and "Sil" appear. At 1:50 the time turns to `warn`, at 2:00 it sends itself. Too short (below 1 s): "Konuşurken basılı tut". Playing: 1x, 1.5x, 2x by tapping the length.
+
+### `chat/first`
+The empty talk: picture `chat` (176), "Hepimiz buradayız" / "We are all here", the quick replies ready to tap. Somebody of 13 to 17 also reads, once and only here: "Aile dışından kimseye adresini ya da fotoğrafını gönderme. Rahatsız eden mesaja basılı tut, bize bildir."
+
+### `chat/message`, `chat/report`, `chat/report-danger`, `chat/block`
+- Holding a message opens a sheet that repeats it, then "Kopyala" and "Bildir"; for an own one "Kopyala" and "Herkesten sil".
+- **Report**, the same sheet for a message, a photo ("Bu fotoğrafta ne var?") and a person ("Ne oldu?"): nothing is chosen beforehand, and the button is off until something is. The promise stands on top: "Bize gelir, ailede kimse öğrenmez." With "Başka bir şey" a field "Kısaca anlat" opens, and the button waits for it. Afterwards a short message, "Teşekkürler, bakacağız", and nothing else in the app shows that there was a report.
+- **"Biri tehlikede"** first leads to a sheet that says "Bunu hemen kimse okumaz" / "Nobody reads this right away". The one red button calls the emergency number of the country, "Yine de bildir" goes on.
+- **Block** says what stays: "Özelden ikiniz de yazamazsınız. SOS, siren ve konum olduğu gibi kalır." No red, it can be undone at any time.
+- Every sheet that asks something has its question as `title` (26/32), not as `heading`: the same words, the same place as on a page.
