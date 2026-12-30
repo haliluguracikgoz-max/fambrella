@@ -108,7 +108,6 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
       Widget choice(String address, String note) => FbRow(
         title: '\u2066$address\u2069',
         subtitle: note,
-        strong: true,
         onTap: () => Navigator.of(context).pop(address),
       );
       return FbSheet(

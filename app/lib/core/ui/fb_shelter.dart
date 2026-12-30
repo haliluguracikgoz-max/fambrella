@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_avatar.dart';
@@ -32,15 +33,17 @@ class FbShelterPerson {
 /// The family as an umbrella above something round: the big SOS button, the time of a
 /// running emergency, a siren. The faces keep their places while their state changes;
 /// whoever is coming grows and leans on the disc.
-class FbShelter extends StatelessWidget {
+class FbShelter extends StatefulWidget {
   const FbShelter({
     required this.people,
     required this.child,
     this.onTap,
+    this.onMore,
     super.key,
   });
 
-  /// More than nine end with "+3".
+  /// Nine circles at most: of eleven people the last one says "+3". Whoever answers from
+  /// behind it gets the place of somebody who has not answered.
   final List<FbShelterPerson> people;
 
   /// Something round of [size] in diameter.
@@ -48,6 +51,9 @@ class FbShelter extends StatelessWidget {
 
   /// A face was touched: say its state in words, or choose this person.
   final ValueChanged<FbShelterPerson>? onTap;
+
+  /// The last circle was touched: show everybody.
+  final VoidCallback? onMore;
 
   static const size = 216.0;
   static const _radius = 150.0;
@@ -66,12 +72,55 @@ class FbShelter extends StatelessWidget {
   /// Room above the middle: also for the finger on the topmost face.
   static const _above = _radius + _touch / 2;
 
+  /// Who sits where. Nobody moves without a need.
+  static List<String> _seat(List<FbShelterPerson> people, List<String> before) {
+    if (people.length <= _max) return [for (final person in people) person.id];
+    final byId = {for (final person in people) person.id: person};
+    bool isHeard(String id) => switch (byId[id]!.state) {
+      FbPersonState.seen || FbPersonState.coming || FbPersonState.sos => true,
+      _ => false,
+    };
+
+    final seats = before.where(byId.containsKey).take(_max - 1).toList();
+    final standing = byId.keys.whereNot(seats.contains).toList();
+    while (seats.length < _max - 1) {
+      seats.add(standing.removeAt(0));
+    }
+    for (final id in standing.where(isHeard)) {
+      final pale = seats.lastIndexWhere((id) => byId[id]!.state.dimmed);
+      final silent = pale < 0
+          ? seats.lastIndexWhere((id) => !isHeard(id))
+          : pale;
+      if (silent < 0) break;
+      seats[silent] = id;
+    }
+    return seats;
+  }
+
+  @override
+  State<FbShelter> createState() => _FbShelterState();
+}
+
+class _FbShelterState extends State<FbShelter> {
+  late List<String> _seats = FbShelter._seat(widget.people, const []);
+
+  static const _radius = FbShelter._radius;
+  static const _above = FbShelter._above;
+  static const _below = FbShelter._below;
+  static const _width = FbShelter._width;
+
+  @override
+  void didUpdateWidget(FbShelter oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _seats = FbShelter._seat(widget.people, _seats);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final shown = people.length > _max
-        ? people.take(_max - 1).toList()
-        : people;
-    final more = people.length - shown.length;
+    final onTap = widget.onTap;
+    final byId = {for (final person in widget.people) person.id: person};
+    final shown = [for (final id in _seats) byId[id]!];
+    final more = widget.people.length - shown.length;
     final count = shown.length + (more > 0 ? 1 : 0);
     // 30 degrees apart, closer from six people on.
     final step = count < 2 ? 0.0 : math.min(30.0, 132 / (count - 1));
@@ -95,22 +144,36 @@ class FbShelter extends StatelessWidget {
               top: _above - _below,
               width: 2 * _below,
               height: 2 * _below,
-              child: Center(child: child),
+              child: Center(child: widget.child),
             ),
-            for (final (i, person) in shown.indexed)
+            if (more > 0)
+              _at(
+                angleOf(shown.length),
+                _radius,
+                FbShelter._touch,
+                _More(more, onTap: widget.onMore),
+              ),
+            // Where it is narrow, no neighbour covers the sign of an answer.
+            for (final (i, person) in shown.indexed.sortedBy<num>(
+              (seat) => _layerOf(seat.$2.state),
+            ))
               _Face(
                 person,
                 key: ValueKey(person.id),
                 angle: angleOf(i),
-                onTap: onTap == null ? null : () => onTap!(person),
+                onTap: onTap == null ? null : () => onTap(person),
               ),
-            if (more > 0)
-              _at(angleOf(shown.length), _radius, _face, _More(more)),
           ],
         ),
       ),
     );
   }
+
+  static int _layerOf(FbPersonState state) => switch (state) {
+    FbPersonState.coming || FbPersonState.sos => 3,
+    FbPersonState.seen => 2,
+    _ => state.dimmed ? 0 : 1,
+  };
 
   /// A square of [side] whose middle stands on the arc.
   static Widget _at(double angle, double radius, double side, Widget child) =>
@@ -175,7 +238,7 @@ class _FaceState extends State<_Face> with SingleTickerProviderStateMixin {
         final near = _near.value;
         final shows = near.clamp(0.0, 1.0);
         double between(double arc, double disc) => arc + (disc - arc) * near;
-        return FbShelter._at(
+        return _FbShelterState._at(
           widget.angle,
           between(FbShelter._radius, FbShelter._nearRadius),
           FbShelter._touch,
@@ -223,25 +286,23 @@ class _FaceState extends State<_Face> with SingleTickerProviderStateMixin {
 }
 
 class _More extends StatelessWidget {
-  const _More(this.count);
+  const _More(this.count, {required this.onTap});
 
   final int count;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: context.format.number(count),
+    button: onTap != null,
+    label: context.l10n.coreMorePeople(n: count),
     excludeSemantics: true,
-    child: Container(
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: context.colors.line,
-      ),
-      child: Text(
-        '+$count',
-        textScaler: TextScaler.noScaling,
-        style: context.type.label.tabular,
-      ),
+    onTap: onTap,
+    child: GestureDetector(
+      behavior: onTap == null
+          ? HitTestBehavior.deferToChild
+          : HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Center(child: FbMoreFaces(count, size: FbShelter._face)),
     ),
   );
 }

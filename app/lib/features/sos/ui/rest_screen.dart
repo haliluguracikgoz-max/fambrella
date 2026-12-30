@@ -128,7 +128,6 @@ class _RestScreenState extends ConsumerState<RestScreen> {
                       icon: FbIcons.phone,
                       title: l10n.sosCall,
                       value: number,
-                      chevron: false,
                       onTap: () => ref.read(fbAlertProvider).dialEmergency(),
                     ),
                     const SizedBox(height: FbSpace.x2),

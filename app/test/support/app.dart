@@ -20,19 +20,21 @@ import 'package:fambrella/domain/session/device_info.dart';
 import 'package:fambrella/domain/session/session_store.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide find;
 
 import 'fake_native.dart';
 import 'fake_server.dart';
 import 'family.dart';
+import 'fonts.dart';
 import 'shots.dart';
 
 export 'package:fambrella/modules/modules.dart';
-export 'package:flutter_test/flutter_test.dart';
+export 'package:flutter_test/flutter_test.dart' hide expect, find;
 
 export 'fake_native.dart';
 export 'fake_server.dart';
 export 'family.dart';
+export 'plain_words.dart' show expect, find, plain;
 export 'shots.dart';
 
 /// The whole app with a server and a phone that do as they are told. Change them before
@@ -105,6 +107,8 @@ class TestApp {
         disableAnimations: look.reduceMotion,
       );
     addTearDown(platform.clearAllTestValues);
+    // Words of the test font are twice as wide as ours.
+    await tester.runAsync(loadAppFonts);
     const app = FambrellaApp();
     await tester.pumpWidget(
       UncontrolledProviderScope(

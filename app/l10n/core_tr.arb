@@ -84,6 +84,7 @@
   "coreBatteryCharging": "Pil {level}, şarj oluyor",
   "coreTwoNames": "{a} ve {b}",
   "coreAndOthers": "{n, plural, other{{names} ve {n} kişi daha}}",
+  "coreMorePeople": "{n, plural, other{{n} kişi daha}}",
   "coreChooseTime": "Saat seç",
   "coreChooseDate": "Tarih seç",
   "coreHour": "Saat",

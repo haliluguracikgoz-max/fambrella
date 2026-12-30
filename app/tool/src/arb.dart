@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:fambrella/core/l10n/glue.dart';
+
 /// One `l10n/<feature>_<lang>.arb`.
 class ArbFile {
   ArbFile(this.feature, this.language, this.texts, this.metadata);
@@ -104,8 +106,11 @@ MergeResult mergeArbs(List<ArbFile> files, List<String> languages) {
     for (final key in english.keys.toList()..sort()) {
       final text = own[key];
       if (text == null) missing.add(key);
-      merged[key] = text ?? english[key];
       final shape = shapes[key];
+      merged[key] = glueMessage(
+        text ?? english[key]!,
+        shape == null ? const {} : _numbersOf(metadata[key], shape),
+      );
       if (text != null && shape != null && language != 'en') {
         _compare(language, key, text, shape, result);
       }
@@ -116,6 +121,20 @@ MergeResult mergeArbs(List<ArbFile> files, List<String> languages) {
     }
   }
   return result;
+}
+
+/// The placeholders that stand for a number: those that are counted, those with such a
+/// type, and the short names that `FbFormat` fills ("{n} km").
+Set<String> _numbersOf(Object? own, MessageShape shape) {
+  final given = own is Map<String, dynamic> ? own['placeholders'] : null;
+  bool isNumber(String name) {
+    final hand = given is Map<String, dynamic> ? given[name] : null;
+    final type = hand is Map<String, dynamic> ? hand['type'] : null;
+    return const {'int', 'double', 'num'}.contains(type) ||
+        const {'n', 'h', 'm'}.contains(name);
+  }
+
+  return {...shape.plurals.keys, ...shape.arguments.keys.where(isNumber)};
 }
 
 /// Every placeholder gets a type, so that call sites are checked by the compiler.
@@ -176,7 +195,7 @@ const _pluralForms = {
 };
 
 /// Abbreviated units ("5 min") are the same for one and many. So a missing form is
-/// only worth a note when English tells them apart, or in Arabic, which always does.
+/// only worth a note when English or this language tells them apart.
 void _checkPlurals(
   String language,
   String key,
@@ -192,7 +211,7 @@ void _checkPlurals(
     };
     final lacking = _pluralForms[language]!.difference(covered);
     final matters =
-        language == 'ar' || (english?.plurals[argument] ?? forms).length > 1;
+        forms.length > 1 || (english?.plurals[argument] ?? forms).length > 1;
     if (lacking.contains('other')) {
       result.problems.add(
         '$language: $key: the plural of {$argument} has no "other"',
