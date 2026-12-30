@@ -170,7 +170,10 @@ Every link that the server sends ends in `?family=<familyId>` when it is about a
 The watch talks only to the phone, through the Wear Data Layer. The phone side (`fb_wear`) answers without the Flutter app.
 
 - Data item `/summary`: the `Summary` above plus `{lang, emergencyNumber}`, updated whenever it changes.
-- Messages watch → phone: `/refresh`, `/ok`, `/ask {memberId}`, `/answer {token}`, `/sos/start {id, kind, at}`, `/sos/end {id, reason}`, `/siren/answer {token}`, `/open {link}`. Each is answered with `/result {requestId, ok, message}`. `/ask` becomes `POST /device/checkins`.
+- Messages watch → phone: `/refresh`, `/ok`, `/ask {memberId}`, `/answer {token}`, `/sos/start {id, kind, at, ended?}`, `/sos/end {id, reason}`, `/siren/answer {token}`, `/open {link}`. Each is answered with `/result {requestId, ok, message}`. `/ask` becomes `POST /device/checkins`.
 - `/sos/end` works only on a watch with a screen lock of its own (it locks when taken off); any other says "Telefondan bitir".
 - Messages phone → watch: `/alert` with the envelope for everything `critical`, for `sos.end` and `checkin.ask`, and `/alert/end {tag}`.
+- `ended` in `/sos/start` names earlier calls for help that the person ended while the phone was out of reach; the phone ends those first.
+- **Clock.** The watch takes its time from the phone, so the phone moves all times to its own clock before it passes them on, and moves `at` of `/sos/start` back. Only `alertedAt` stays as it is: the watch just looks whether it is the same as before.
+- `WatchLink.kt` stands in `packages/fb_wear` and in `wear/`, byte for byte the same.
 - Capabilities: `fambrella_phone`, `fambrella_watch`.
