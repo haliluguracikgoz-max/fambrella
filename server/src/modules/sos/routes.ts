@@ -53,8 +53,9 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
         ({ me, user, params, body }) =>
           respond(ctx, me, params.id, {
             state: body.state,
-            at: ctx.clock.now(),
+            at: body.at ?? ctx.clock.now(),
             deviceId: user.deviceId,
+            isClockRight: false,
           }),
       );
     },

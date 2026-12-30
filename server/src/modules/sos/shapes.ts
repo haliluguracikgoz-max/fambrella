@@ -89,7 +89,11 @@ export type HelpCall = z.output<typeof HelpCall>;
 
 export const OwnEnd = z.object({ reason: z.enum(['safe', 'mistake']) });
 export const End = z.object({ reason: z.enum(['safe', 'mistake', 'helped']) });
-export const Answer = z.object({ state: z.enum(['seen', 'coming']) });
+export const Answer = z.object({
+  state: z.enum(['seen', 'coming']),
+  /** When it was pressed, if the phone could say so only later. */
+  at: nothingIfBroken(Time).optional(),
+});
 
 /** Who gets a silent SOS of mine. */
 export const Choice = z.object({
