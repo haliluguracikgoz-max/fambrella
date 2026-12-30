@@ -118,7 +118,8 @@ describe('on the way', () => {
 
     expect(told(track)).toBe('home, vehicle, school');
     const [move] = track.moves;
-    expect(move?.distanceM).toBeGreaterThan(2350);
+    // 2.8 km from door to door, and between the two circles a little less.
+    expect(move?.distanceM).toBeGreaterThan(2150);
     expect(move?.distanceM).toBeLessThan(3000);
     expect(between(move?.from, left)).toBeLessThan(9);
     expect(between(move?.to, arrived)).toBeLessThan(5);
@@ -160,6 +161,21 @@ describe('on the way', () => {
       expect(told(read(errand))).toBe('home, vehicle, home');
     },
   );
+
+  it.each(phones)('a short walk is as long as its time allows (phone %i)', (phone) => {
+    const corner: Spot = { id: 'corner', ...beside(home, 420, 0), radiusM: 100 };
+    const morning = on(phone).rest(30, { every: 30 }).go(corner, walk).rest(30, { every: 30 });
+    const track = read(morning, [home, corner]);
+    expect(told(track)).toBe('home, walking, corner');
+    const [move] = track.moves;
+    // Between the two circles there are 170 m, and nobody walks faster than 3 m/s.
+    expect((move?.distanceM ?? 0) / (minutes(move) * 60)).toBeLessThan(3);
+    expect(move?.distanceM).toBeLessThan(330);
+    // The line itself goes from door to door.
+    for (const spot of [home, corner]) {
+      expect(track.line.some((fix) => metresBetween(fix, spot) < 40)).toBe(true);
+    }
+  });
 
   it.each(phones)('driving and walking past the school are no visits (phone %i)', (phone) => {
     const past = [beside(school, -60, -90), beside(school, 700, 900)];

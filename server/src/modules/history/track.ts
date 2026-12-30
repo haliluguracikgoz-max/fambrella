@@ -99,11 +99,16 @@ export function readTrack(fixes: Fix[], { from, to, spots }: { from: Date; to: D
         const distanceM = Math.round(lengthOf(shown));
         track.moves.push({ from: first.at, to: last.at, distanceM, motion });
       }
-      track.line.push(...shown);
+      for (const fix of shown) {
+        // The line begins and ends where the stays around it do.
+        if (track.line.at(-1)?.at.getTime() === fix.at.getTime()) {
+          if (!stay) continue;
+          track.line.pop();
+        }
+        track.line.push(fix);
+      }
     }
   }
-  // A move begins and ends where the stays around it do.
-  track.line = track.line.filter((fix, i) => fix.at.getTime() !== track.line[i - 1]?.at.getTime());
   return track;
 }
 
@@ -424,29 +429,31 @@ function partsOf({ stays, ways }: Settled): Part[] {
   return ways.flatMap((way, i) => {
     const [before, stay] = [stays[i - 1], stays[i]];
     const path = [
-      ...(before ? [{ ...before.last, ...before.centre, at: leftAt(before, way[0] ?? stay?.first) }] : []),
+      ...(before ? [leaving(before, way[0] ?? stay?.first)] : []),
       ...withoutSpikes(way),
-      ...(stay ? [{ ...stay.first, ...stay.centre }] : []),
+      ...(stay ? [stay.first] : []),
     ];
     const parts: Part[] = pieces(path)
       .filter((piece) => piece.length > 1)
       .map((piece) => ({ stay: null, motion: motionOf(piece), path: thin(piece) }));
     if (!stay) return parts;
-    const end = leftAt(stay, ways[i + 1]?.[0] ?? stays[i + 1]?.first);
+    const { at: end } = leaving(stay, ways[i + 1]?.[0] ?? stays[i + 1]?.first);
     const rest = [stay.first.at, end].map((at) => ({ ...stay.last, ...stay.centre, at }));
     return [...parts, { stay, motion: 'still', path: rest }];
   });
 }
 
 /**
- * A phone at rest looks up only every quarter of an hour. So the moment somebody left is worked out backwards from the
- * first position on the way, if that one is near enough to know.
+ * When somebody left, and from where. Often that is the last position that still belongs to the stay, at its edge: time
+ * and distance of the way both count from there. But a phone at rest looks up only every quarter of an hour. Then the
+ * moment is worked out backwards from the first position on the way, if that one is near enough to know.
  */
-function leftAt({ centre, last }: Cluster, next: Fix | undefined): Date {
+function leaving({ centre, last }: Cluster, next: Fix | undefined): Fix {
   const way = next ? metresBetween(centre, next) : Infinity;
-  if (!next || way > 1500) return last.at;
+  if (!next || way > 1500) return last;
   const pace = Math.max((next.motion === 'vehicle' ? BY_VEHICLE : ON_FOOT).usual, next.speed ?? 0);
-  return new Date(Math.max(last.at.getTime(), next.at.getTime() - (way / pace) * 1000));
+  const at = new Date(next.at.getTime() - (way / pace) * 1000);
+  return at > last.at ? { ...last, ...centre, at } : last;
 }
 
 /** Without single positions that lie far off the way and come straight back. */
