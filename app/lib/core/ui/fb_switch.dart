@@ -4,8 +4,20 @@ import 'package:flutter/material.dart';
 
 /// On and off. Blue when on, so that it never competes with the yellow accent.
 class FbSwitch extends StatelessWidget {
-  const FbSwitch({required this.value, required this.onChanged, super.key});
+  const FbSwitch({required this.value, required this.onChanged, super.key})
+    : label = null;
 
+  /// At the end of a title, or of a row that leads somewhere: spoken by itself as
+  /// [label], and as large for the finger as a button. Where the row is about nothing
+  /// else use `FbSwitchRow`.
+  const FbSwitch.alone({
+    required String this.label,
+    required this.value,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String? label;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -14,37 +26,49 @@ class FbSwitch extends StatelessWidget {
     final c = context.colors;
     final off = c.isDark ? const Color(0xFF3A4763) : const Color(0xFFC3CAD8);
     final track = value ? c.rain : off;
+    final toggle = onChanged == null ? null : () => onChanged!(!value);
+    final isAlone = label != null;
+    final drawn = AnimatedOpacity(
+      opacity: onChanged == null ? 0.5 : 1,
+      duration: FbMotion.fast,
+      child: AnimatedContainer(
+        duration: FbMotion.fast,
+        curve: FbMotion.ease,
+        width: 50,
+        height: 30,
+        padding: const EdgeInsets.all(3),
+        decoration: ShapeDecoration(color: track, shape: const StadiumBorder()),
+        alignment: value
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: value && c.isDark ? FbColors.inkOnTint : Colors.white,
+          ),
+          child: const SizedBox.square(dimension: 24),
+        ),
+      ),
+    );
     return Semantics(
+      container: isAlone,
+      label: label,
       toggled: value,
       enabled: onChanged != null,
-      onTap: onChanged == null ? null : () => onChanged!(!value),
+      onTap: toggle,
       child: GestureDetector(
-        onTap: onChanged == null ? null : () => onChanged!(!value),
-        child: AnimatedOpacity(
-          opacity: onChanged == null ? 0.5 : 1,
-          duration: FbMotion.fast,
-          child: AnimatedContainer(
-            duration: FbMotion.fast,
-            curve: FbMotion.ease,
-            width: 50,
-            height: 30,
-            padding: const EdgeInsets.all(3),
-            decoration: ShapeDecoration(
-              color: track,
-              shape: const StadiumBorder(),
-            ),
-            alignment: value
-                ? AlignmentDirectional.centerEnd
-                : AlignmentDirectional.centerStart,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: value && c.isDark ? FbColors.inkOnTint : Colors.white,
-              ),
-              child: const SizedBox.square(dimension: 24),
-            ),
-          ),
-        ),
+        behavior: isAlone ? HitTestBehavior.opaque : null,
+        onTap: toggle,
+        child: isAlone
+            ? SizedBox(
+                width: 56,
+                height: FbSize.touch,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: drawn,
+                ),
+              )
+            : drawn,
       ),
     );
   }
