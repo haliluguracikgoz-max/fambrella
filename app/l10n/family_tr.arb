@@ -57,7 +57,7 @@
   "familyPhoneChange": "Numarayı değiştir",
   "familyClose": "{whose, select, mine{Yakınların} other{Yakınları}}",
   "familyEmergency": "{whose, select, mine{Acil durum kişilerin} other{Acil durum kişileri}}",
-  "familyContactsMean": "SOS’a yanıt yoksa SMS alırlar",
+  "familyContactsMean": "SOS’a yanıt yoksa ya da internet yoksa SMS alırlar",
   "familyContactsNobody": "Ailenden olmayan biri de bilsin",
   "familyContactAdd": "Kişi ekle",
   "familySmsMissing": "SMS izni eksik",

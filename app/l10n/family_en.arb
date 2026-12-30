@@ -102,7 +102,7 @@
   "@familyEmergency": {
     "description": "People outside the family, for example a neighbour."
   },
-  "familyContactsMean": "They get a text message if an SOS stays without an answer",
+  "familyContactsMean": "They get a text message if an SOS stays without an answer or there’s no internet",
   "familyContactsNobody": "Let somebody outside the family know too",
   "familyContactAdd": "Add somebody",
   "familySmsMissing": "Text messages are not allowed",
