@@ -1,5 +1,4 @@
 import 'package:clock/clock.dart';
-import 'package:fambrella/core/day.dart';
 import 'package:fambrella/core/server_clock.dart';
 
 import '../support/app.dart';
@@ -21,6 +20,8 @@ void main() {
     expect(time.clock.now(), DateTime(2026, 12, 30, 9, 31));
     core.setClockAhead(const Duration(minutes: -10));
     await pumpEventQueue();
+    // Asked twice it does not wait for an answer that has come already.
+    await time.follow();
     expect(changes, 1);
     time.dispose();
   });

@@ -163,39 +163,33 @@ void main() {
     expect(unknown.reason, isNull);
   });
 
-  test(
-    'paused starts with the present state and follows every change',
-    () async {
-      answer((call) => call.method == 'paused' ? true : null);
-      const events = EventChannel('online.fambrella/core/events');
-      messenger.setMockStreamHandler(
-        events,
-        MockStreamHandler.inline(
-          onListen: (_, sink) => Timer(const Duration(milliseconds: 50), () {
-            sink.success(jsonEncode({'kind': 'paused', 'paused': false}));
-          }),
-        ),
-      );
-      addTearDown(() => messenger.setMockStreamHandler(events, null));
-      expect(await FbCore.instance.paused.take(2).toList(), [true, false]);
-    },
-  );
-
-  test('how far the clock of the phone is off, now and later', () async {
-    answer((call) => call.method == 'clockAhead' ? -600000 : null);
+  // One test for both, because the one core listens to the native side only once.
+  test('paused and the clock start with the present state and follow every '
+      'change', () async {
+    answer(
+      (call) => switch (call.method) {
+        'paused' => true,
+        'clockAhead' => -600000,
+        _ => null,
+      },
+    );
     const events = EventChannel('online.fambrella/core/events');
     messenger.setMockStreamHandler(
       events,
       MockStreamHandler.inline(
         onListen: (_, sink) => Timer(const Duration(milliseconds: 50), () {
-          sink.success(jsonEncode({'kind': 'clockAhead', 'ms': 1500}));
+          sink
+            ..success(jsonEncode({'kind': 'paused', 'paused': false}))
+            ..success(jsonEncode({'kind': 'clockAhead', 'ms': 1500}));
         }),
       ),
     );
     addTearDown(() => messenger.setMockStreamHandler(events, null));
-    expect(await FbCore.instance.clockAhead.take(2).toList(), const [
-      Duration(minutes: -10),
-      Duration(milliseconds: 1500),
-    ]);
+    final (paused, ahead) = await (
+      FbCore.instance.paused.take(2).toList(),
+      FbCore.instance.clockAhead.take(2).toList(),
+    ).wait;
+    expect(paused, [true, false]);
+    expect(ahead, const [Duration(minutes: -10), Duration(milliseconds: 1500)]);
   });
 }

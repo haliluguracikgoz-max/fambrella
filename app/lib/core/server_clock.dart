@@ -18,19 +18,22 @@ class ServerClock extends ChangeNotifier {
   final FbCore _core;
   final Clock _phone;
   StreamSubscription<Duration>? _ahead;
+  Future<void>? _following;
   Duration _by = Duration.zero;
 
   late final Clock clock = Clock(() => _phone.now().add(_by));
 
   /// Completes once the native side has said how far the phone is off, or after a moment
   /// without an answer. Changes that come later tell the listeners.
-  Future<void> follow() async {
+  Future<void> follow() => _following ??= _follow();
+
+  Future<void> _follow() async {
     final known = Completer<void>();
     void isKnown() {
       if (!known.isCompleted) known.complete();
     }
 
-    _ahead ??= _core.clockAhead.listen(
+    _ahead = _core.clockAhead.listen(
       (by) {
         final isNew = by != _by;
         _by = by;
