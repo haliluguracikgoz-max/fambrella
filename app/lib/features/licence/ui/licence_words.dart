@@ -90,6 +90,18 @@ extension PurchaseWords on Purchase {
   }
 }
 
+extension CheckoutWords on Checkout {
+  /// Null when the page says it itself, or when the person has closed the window.
+  String? trouble(L10n l10n) => switch (this) {
+    Checkout.failed => l10n.licenceFailed,
+    Checkout.nothing => l10n.licenceNothing,
+    Checkout.paid ||
+    Checkout.waits ||
+    Checkout.cancelled ||
+    Checkout.elsewhere => null,
+  };
+}
+
 extension ShopWords on ShopError {
   String text(L10n l10n, Product product) => switch (problem) {
     ShopProblem.offline => l10n.coreOfflineTitle,
