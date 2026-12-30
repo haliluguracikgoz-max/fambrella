@@ -898,7 +898,9 @@ const steps = {
   },
 };
 
+/** The signs of the person that have arrived since then. */
 const signs = async (since) => (await calls('/device/activity', since)).filter((c) => Date.parse(c.body.at) >= since - 1000);
+
 /** Nobody touches the phone while [happens]. */
 const nobody = async (what, ms, happens) => {
   const since = Date.now();
@@ -907,6 +909,8 @@ const nobody = async (what, ms, happens) => {
   const seen = await signs(since);
   result(`${what}: nobody${seen.length ? `, but it says ${seen.map((c) => c.body.kind)}` : ''}`, !seen.length);
 };
+
+/** Somebody does [happens], and [most] seconds later that is known. */
 const somebody = async (what, most, happens) => {
   // The core tells two signs only 20 seconds apart.
   await sleep(21_000);
@@ -915,6 +919,7 @@ const somebody = async (what, most, happens) => {
   const [sign] = (await until(async () => (await signs(since)).length && signs(since), most * 1000, 500)) || [];
   result(`${what}: a person after`, sign && (Date.parse(sign.at) - since) / 1000, most, ' s');
 };
+
 const lock = () => sh('input keyevent SLEEP').then(() => sleep(7000));
 const wake = () => sh('input keyevent WAKEUP');
 
