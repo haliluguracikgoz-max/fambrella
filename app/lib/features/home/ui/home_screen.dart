@@ -1,0 +1,177 @@
+import 'dart:async';
+
+import 'package:fambrella/features/home/ui/home_sheet.dart';
+import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/material.dart';
+
+/// "Aile": the map, the umbrella above it and the people below.
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  static const _sheetSizes = [0.24, 0.5, 0.92];
+
+  /// The umbrella opens once, when the app starts.
+  static bool _hasOpened = false;
+
+  final _map = FbMapController();
+  final _sheet = DraggableScrollableController();
+  late final _opening = AnimationController(
+    vsync: this,
+    duration: FbMotion.open,
+    value: _hasOpened ? 1 : 0,
+  );
+  String? _selectedId;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_hasOpened) return;
+    _hasOpened = true;
+    if (context.reduceMotion) {
+      _opening.value = 1;
+    } else {
+      unawaited(_opening.forward());
+    }
+  }
+
+  @override
+  void dispose() {
+    _opening.dispose();
+    _sheet.dispose();
+    super.dispose();
+  }
+
+  Locations get _locations =>
+      ref.read(locationsProvider).valueOrNull?.value ?? const Locations();
+
+  void _select(String? id) {
+    setState(() => _selectedId = id == _selectedId ? null : id);
+    final at = _locations[_selectedId ?? '']?.at;
+    if (at != null) {
+      _map.move(MapAt(at));
+    } else if (_selectedId == null) {
+      _showEveryone();
+    }
+    if (!_sheet.isAttached) return;
+    unawaited(
+      _sheet.animateTo(
+        _selectedId == null ? _sheetSizes.first : _sheetSizes[1],
+        duration: context.reduceMotion
+            ? const Duration(milliseconds: 1)
+            : FbMotion.fast,
+        curve: FbMotion.ease,
+      ),
+    );
+  }
+
+  void _showEveryone() {
+    final points = [for (final place in _locations.items.values) place.at];
+    if (points.isNotEmpty) _map.move(MapFit(points));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final family = ref.watch(familyNowProvider);
+    final locations =
+        ref.watch(locationsProvider).valueOrNull?.value ?? const Locations();
+    // The first positions decide where the map looks, later ones do not move it.
+    ref.listen(locationsProvider, (before, now) {
+      if (before?.valueOrNull == null && _selectedId == null) _showEveryone();
+    });
+    final words = ref.watch(wordsProvider);
+    final height = MediaQuery.sizeOf(context).height;
+    final canopy = FbCanopy.heightOf(context);
+
+    return Scaffold(
+      backgroundColor: context.colors.ground,
+      body: AnnotatedRegion(
+        value: fbSystemBars(context, darkBehind: true),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: FbMap(
+                controller: _map,
+                camera: _firstCamera(locations),
+                padding: EdgeInsets.only(
+                  top: canopy + 24,
+                  bottom: height * _sheetSizes.first,
+                ),
+                items: [
+                  for (final module in ref.watch(featureModulesProvider))
+                    ...?module.mapLayer?.call(context, ref),
+                  if (family != null) ..._people(family, locations),
+                ],
+              ),
+            ),
+            PositionedDirectional(
+              top: canopy + 8,
+              start: 12,
+              end: 12,
+              child: const HomeBanners(),
+            ),
+            Positioned.fill(
+              top: canopy,
+              child: HomeSheet(
+                controller: _sheet,
+                sizes: _sheetSizes,
+                selectedId: _selectedId,
+                onSelected: _select,
+              ),
+            ),
+            Align(
+              alignment: Alignment.topCenter,
+              child: FbCanopy(
+                opening: _opening,
+                selectedId: _selectedId,
+                onSelected: _select,
+                onInvite: family?.canManage ?? false
+                    ? () => context.push(Links.inviteSomebody)
+                    : null,
+                people: [
+                  for (final member in [...?family?.others, ?family?.me])
+                    FbCanopyPerson(
+                      id: member.id,
+                      name: member.firstName,
+                      colorIndex: member.colorIndex,
+                      photoUrl: member.photoUrl,
+                      state: locations.stateOf(member),
+                      spoken: words(member, context.format).spoken(l10n),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Without any position the map starts far out instead of in a wrong city.
+  static MapCamera _firstCamera(Locations locations) => locations.items.isEmpty
+      ? const MapAt(GeoPoint(41, 29), zoom: 4)
+      : MapFit([for (final place in locations.items.values) place.at]);
+
+  List<MapPerson> _people(FamilyState family, Locations locations) => [
+    for (final member in family.active)
+      if (locations[member.id] case final place?)
+        MapPerson(
+          id: 'person-${member.id}',
+          at: place.at,
+          name: member.firstName,
+          colorIndex: member.colorIndex,
+          photoUrl: member.photoUrl,
+          state: member.avatarState,
+          isLit: member.id == _selectedId,
+          approximateRadiusM: place.approximate ? place.radiusM : null,
+          accuracyM: place.point.accuracy,
+          onTap: () => _select(member.id),
+        ),
+  ];
+}

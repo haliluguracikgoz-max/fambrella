@@ -1,15 +1,22 @@
 import { sql } from 'drizzle-orm';
-import { check, doublePrecision, index, integer, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  check,
+  doublePrecision,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { at, choice, oneOf } from '../columns.ts';
-import { families, members } from './families.ts';
+import { families, members, SHARE_MODES } from './families.ts';
 import { users } from './users.ts';
-
-export const SHARE_MODES = ['precise', 'approximate', 'off'] as const;
-export type ShareMode = (typeof SHARE_MODES)[number];
 
 /**
  * One direction of a pair: how `ownerId` lets `viewerId` see where they are. Both directions must be on for either
- * to see the other. A missing row means off. Read and changed only through `core/visibility.ts`.
+ * to see the other. A missing row means off. Read and changed only through `core/shares.ts`.
  */
 export const shares = pgTable(
   'shares',
@@ -26,6 +33,8 @@ export const shares = pgTable(
     mode: choice('mode', SHARE_MODES).notNull(),
     /** Before this moment we do not know the setting any more, so nothing older becomes visible. */
     modeSince: at('mode_since').notNull(),
+    /** The owner has set `mode` themselves. Until then it comes from joining, and nobody was told about it. */
+    modeChosen: boolean('mode_chosen').notNull().default(false),
     tempMode: choice('temp_mode', SHARE_MODES),
     tempFrom: at('temp_from'),
     tempUntil: at('temp_until'),
@@ -63,6 +72,8 @@ export const grants = pgTable(
       .references(() => families.id, { onDelete: 'cascade' }),
     fromAt: at('from_at').notNull(),
     untilAt: at('until_at').notNull(),
+    /** Of a silent SOS: the person's own phone must not show that somebody more is watching. */
+    secret: boolean('secret').notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.subjectId, t.viewerId, t.reason] }),
@@ -74,7 +85,7 @@ export type GrantRow = typeof grants.$inferSelect;
 
 /**
  * The circle everybody with approximate access sees. There is one per person, not one per viewer, so that two
- * relatives comparing their phones learn nothing more. Changed only by `core/visibility.ts`.
+ * relatives comparing their phones learn nothing more. Changed only by `core/positions.ts`.
  */
 export const approximatePositions = pgTable('approximate_positions', {
   userId: uuid('user_id')

@@ -1,11 +1,18 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Env } from '../env.ts';
-import type { Logger } from '../log.ts';
+import type { Clock } from '../time.ts';
+import type { MailKind } from './index.ts';
 import type { RenderedMail } from './layout.ts';
 
 export interface OutgoingMail extends RenderedMail {
+  kind: MailKind;
   to: string;
   key: string;
+  /** The code it shows. */
+  code: string | null;
+}
+export interface KeptMail extends OutgoingMail {
+  at: Date;
 }
 
 /** Hands a mail over. Resolves with the reason when that failed. */
@@ -54,16 +61,23 @@ export function resend(env: Env, apiKey: string, post: typeof fetch = fetch): Ma
   };
 }
 
-/** Development without a key: the mail goes to the log, so that the code can be read there. */
-export const toLog =
-  (log: Logger): MailTransport =>
-  async ({ to, subject, text }) => {
-    log.info({ to, subject, text }, 'mail (not sent, there is no RESEND_API_KEY)');
-    return null;
-  };
+const KEPT = 200;
 
-export function openTransport(env: Env, log: Logger): MailTransport {
-  if (env.RESEND_API_KEY) return resend(env, env.RESEND_API_KEY);
-  if (env.APP_ENV === 'production') throw new Error('Production needs RESEND_API_KEY');
-  return toLog(log);
+/** Development: mails are kept in memory, where `GET /v1/dev/mail` finds them, and sent only if there is a key. */
+export function openMailbox(env: Env, clock: Clock): { transport: MailTransport; mails: () => KeptMail[] } {
+  const kept: KeptMail[] = [];
+  const send = env.RESEND_API_KEY ? resend(env, env.RESEND_API_KEY) : null;
+  return {
+    async transport(mail) {
+      kept.unshift({ ...mail, at: clock.now() });
+      kept.length = Math.min(kept.length, KEPT);
+      return send ? send(mail) : null;
+    },
+    mails: () => [...kept],
+  };
+}
+
+export function openTransport(env: Env): MailTransport {
+  if (!env.RESEND_API_KEY) throw new Error('There is no RESEND_API_KEY');
+  return resend(env, env.RESEND_API_KEY);
 }

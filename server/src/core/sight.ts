@@ -11,9 +11,14 @@ export interface Sight {
   since: Date;
   /** With `none`: whose switch is off, seen from the viewer. */
   blockedBy: 'me' | 'them' | null;
+  /** Only a silent SOS opens this view. The person's own phone must not show that somebody is watching. */
+  secret: boolean;
 }
 
-export type Setting = Pick<ShareRow, 'mode' | 'modeSince' | 'tempMode' | 'tempFrom' | 'tempUntil'>;
+export type Setting = Pick<
+  ShareRow,
+  'mode' | 'modeSince' | 'modeChosen' | 'tempMode' | 'tempFrom' | 'tempUntil'
+>;
 
 export interface ShareChange {
   mode?: ShareMode | undefined;
@@ -30,8 +35,7 @@ interface InForce {
  * What one direction said at a moment. Null when we do not know, which counts as off: the row remembers only the
  * latest change, and guessing would show positions from a time when sharing was off.
  */
-export function settingAt(setting: Setting | undefined, lockedAt: Date | null, at: Date): InForce | null {
-  if (lockedAt && at >= lockedAt) return { mode: 'precise', since: lockedAt };
+export function settingAt(setting: Setting | undefined, at: Date): InForce | null {
   if (!setting) return null;
   const { mode, modeSince, tempMode, tempFrom, tempUntil } = setting;
   if (tempMode && tempFrom && tempUntil && at >= tempFrom) {
@@ -42,16 +46,22 @@ export function settingAt(setting: Setting | undefined, lockedAt: Date | null, a
   return at >= modeSince ? { mode, since: modeSince } : null;
 }
 
+const CAREFUL: ShareMode[] = ['off', 'approximate', 'precise'];
+/** The one that shows least; `precise` when nothing was ever limited. */
+export const mostCareful = (modes: ShareMode[]): ShareMode =>
+  CAREFUL.find((mode) => modes.includes(mode)) ?? 'precise';
+
 /** `mode` alone also ends a temporary setting: somebody who presses "off" must be off. */
 export function changeSetting(old: Setting | undefined, change: ShareChange, now: Date): Setting {
   if (old && change.mode === undefined && change.temp === undefined) return old;
-  const inForce = settingAt(old, null, now);
+  const inForce = settingAt(old, now);
   const since = (mode: ShareMode) => (inForce?.mode === mode ? inForce.since : now);
   const mode = change.mode ?? old?.mode ?? 'off';
   const temp = change.temp && change.temp.mode !== mode && change.temp.until > now ? change.temp : null;
   return {
     mode,
     modeSince: since(mode),
+    modeChosen: change.mode !== undefined || (old?.modeChosen ?? false),
     tempMode: temp?.mode ?? null,
     tempFrom: temp && since(temp.mode),
     tempUntil: temp?.until ?? null,
@@ -63,26 +73,28 @@ export interface Pair {
   toViewer: Setting | undefined;
   /** How the viewer lets the subject see them: both directions must be on. */
   toSubject: Setting | undefined;
-  subjectLockedAt: Date | null;
-  viewerLockedAt: Date | null;
-  grants: Pick<GrantRow, 'fromAt' | 'untilAt'>[];
+  grants: Pick<GrantRow, 'fromAt' | 'untilAt' | 'secret'>[];
 }
 
 export function sightAt(pair: Pair, at: Date): Sight {
-  const theirs = settingAt(pair.toViewer, pair.subjectLockedAt, at);
-  const mine = settingAt(pair.toSubject, pair.viewerLockedAt, at);
+  const theirs = settingAt(pair.toViewer, at);
+  const mine = settingAt(pair.toSubject, at);
   const iShare = mine !== null && mine.mode !== 'off';
   const theyShare = theirs !== null && theirs.mode !== 'off';
   const both = iShare && theyShare;
 
   if (both && theirs.mode === 'precise') {
-    return { view: 'precise', since: later(theirs.since, mine.since), blockedBy: null };
+    return { view: 'precise', since: later(theirs.since, mine.since), blockedBy: null, secret: false };
   }
-  const granted = pair.grants
-    .filter((grant) => grant.fromAt <= at && at < grant.untilAt)
-    .map((grant) => grant.fromAt);
-  if (granted.length > 0) return { view: 'precise', since: granted.reduce(earlier), blockedBy: null };
-
-  if (both) return { view: 'approximate', since: later(theirs.since, mine.since), blockedBy: null };
-  return { view: 'none', since: at, blockedBy: iShare ? 'them' : 'me' };
+  const granted = pair.grants.filter((grant) => grant.fromAt <= at && at < grant.untilAt);
+  if (granted.length > 0) {
+    const since = granted.map((grant) => grant.fromAt).reduce(earlier);
+    const secret = !both && granted.every((grant) => grant.secret);
+    return { view: 'precise', since, blockedBy: null, secret };
+  }
+  if (both) {
+    const since = later(theirs.since, mine.since);
+    return { view: 'approximate', since, blockedBy: null, secret: false };
+  }
+  return { view: 'none', since: at, blockedBy: iShare ? 'them' : 'me', secret: false };
 }

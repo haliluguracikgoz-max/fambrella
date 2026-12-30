@@ -6,13 +6,13 @@ For a feature `x`, its owner owns `server/src/modules/x/`, `server/src/db/schema
 
 | Slice | Branch | Features | Server modules | App features |
 |---|---|---|---|---|
-| Sign-in and family | `f-family` | 21 (roles), 23, sign-in, account | reviews `auth`, `me`, `families`, `invites`, `plan` | `auth`, `onboarding`, `family`, `settings`, `plan` |
+| Sign-in and family | `f-family` | 21 (roles), 23, sign-in, account | `auth`, `me`, `families`, `invites`, `plan` | `auth`, `onboarding`, `family`, `settings`, `plan` |
 | Map | `f-map` | 1, 9, 11 | `sharing`, `history` | `home`, `sharing`, `history` |
 | Places and trips | `f-places` | 8, 12 | `places`, `trips` | `places`, `trips` |
 | Emergencies | `f-sos` | 3, 5, 14, 15, 17 (server and screens) | `sos`, `sirens` | `sos`, `siren` |
 | Safety | `f-safety` | 6, 7, 10, 13, "Koruma durumu" | `checkins`, `safety`, `timers` | `checkins`, `safety`, `timers`, `protection` |
 | Health | `f-health` | 2, 16 | `meds`, `health` | `meds`, `health` |
-| Chat | `f-chat` | 4 | `chat` | `chat` |
+| Chat | `f-chat` | 4, report and block | `chat`, `media`, `reports` | `chat` |
 | Calendar and lists | `f-plan` | 18, 19 | `calendar`, `lists` | `calendar`, `lists` |
 | Everyday | `f-daily` | 20, 21 (big buttons), Bugün, Akış | `mood`, `feed`, `today` | `mood`, `simple`, `today`, `feed` |
 | Phone: location | `n-location` | 1, 6, 8, 10, 14 (on the phone) | - | `packages/fb_location` |

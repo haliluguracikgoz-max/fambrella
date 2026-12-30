@@ -1,0 +1,41 @@
+{
+  "headline": {
+    "map": "Die ganze Familie auf einer Karte",
+    "sos": "2 Sekunden drücken: SOS an die Familie",
+    "coming": "Wer Hilfe braucht und wer schon kommt",
+    "sharing": "Du bestimmst, wer dich sieht",
+    "question": "„Alles gut?“ Ein Fingertipp genügt",
+    "timer": "Allein nach Hause? Stell den Timer",
+    "chat": "Ein Chat nur für deine Familie",
+    "simple": "Auf Wunsch nur ein paar große Knöpfe"
+  },
+  "alt": {
+    "map": "Karte mit sechs Familienmitgliedern. Lara ist seit 40 Minuten in der Bibliothek, Akku bei 64 Prozent.",
+    "sos": "Notfallseite: in der Mitte ein großer roter SOS-Knopf, darunter „Stilles SOS“ und „Notruf“.",
+    "coming": "Karte mit Lara, die Hilfe braucht. Darunter die Knöpfe „Ich komme“ und „Anrufen“. Anna ist unterwegs, noch 4 Minuten entfernt.",
+    "sharing": "Standort teilen: neben jedem Familienmitglied ein Schalter, eingestellt auf „Genauer Standort“, „Ungefährer Standort“ oder „Aus“.",
+    "question": "Frage von Anna im Vollbild: „Alles gut?“ Darunter die Knöpfe „Mir geht’s gut“ und „Ich brauche Hilfe“.",
+    "timer": "Sicherheits-Timer: noch 24 Minuten Zeit für „Mir geht’s gut“, sonst werden zwei ausgewählte Personen alarmiert.",
+    "chat": "Familienchat mit Textnachrichten, einer Sprachnachricht und fertigen Antworten wie „Bin unterwegs“.",
+    "simple": "Einfacher Modus: „Mir geht’s gut“, „Anrufen“, „Nachrichten“ und „Hilfe rufen“, jeder Knopf so breit wie der Bildschirm."
+  },
+  "sample": {
+    "people": [
+      "Anna",
+      "Stefan",
+      "Lara",
+      "Elias",
+      "Renate",
+      "Karl"
+    ],
+    "place": "Bibliothek",
+    "timer": "Zu Fuß nach Hause",
+    "chat": [
+      "Heute Abend gibt’s Rouladen, ihr kommt doch alle?",
+      "Oh ja, bitte mit ganz viel Soße",
+      "Den Nachtisch bringe ich mit",
+      "Ich nehme den Zug um halb sieben",
+      "Wir kommen direkt nach der Arbeit"
+    ]
+  }
+}

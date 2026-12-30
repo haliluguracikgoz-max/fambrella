@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "homeDirections": "Directions",
+  "homeOffline": "No connection. Showing the last known positions.",
+  "homeAlone": "Bring your family under the umbrella",
+  "homeAloneBody": "Invite the first person. They’ll show up here once they join."
+}

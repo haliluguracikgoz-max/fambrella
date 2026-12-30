@@ -6,7 +6,7 @@ import type { Sighting } from './positions.ts';
 import type { Presence } from './presence.ts';
 import { Id } from './shapes.ts';
 import type { Peer, Socket } from './socket.ts';
-import { plus } from './time.ts';
+import { plus, type Clock } from './time.ts';
 
 /**
  * What open screens are told, by type. Most events only say what changed and the screen fetches it. A module adds its
@@ -26,13 +26,22 @@ export interface ScreenEvents {
   'notification.added': { id: string };
   'plan.changed': Record<never, never>;
 }
-export type ScreenEvent = {
-  [T in keyof ScreenEvents]: { type: T; familyId: string; data: ScreenEvents[T] };
+/** Something that concerns a person and not one of their families. */
+export type PersonalEvent = {
+  [T in keyof ScreenEvents]: { type: T; data: ScreenEvents[T] };
 }[keyof ScreenEvents];
+export type ScreenEvent = PersonalEvent & { familyId: string };
 
 export interface Screens {
-  /** After the surrounding transaction is stored. Members without an open screen are skipped. */
+  /**
+   * After the surrounding transaction is stored. Members without an open screen are skipped. Whoever has left hears
+   * nothing more, except about an SOS that is still open and theirs.
+   */
   toMembers(memberIds: string[], event: ScreenEvent): void;
+  /** On the wire it has `familyId: null`. */
+  toPerson(userId: string, event: PersonalEvent): void;
+  /** What the open screens of these people may hear has changed: another family, or an SOS is over. */
+  follow(userIds: string[]): void;
   /** The people behind these sessions were signed out. */
   close(sessionIds: string[]): void;
 }
@@ -55,6 +64,9 @@ type ScreenFrame = z.output<typeof ScreenFrame>;
 
 const CLOSE = { internal: 1011, restart: 1012, unauthorized: 4401 } as const;
 
+/** What somebody who has left still hears about an SOS that is theirs. */
+const AFTER_LEAVING = ['sos.changed', 'presence.changed', 'location.updated'];
+
 /** The map is visible: the phones it shows report this often, until a minute after the last word from the screen. */
 const WATCH = { intervalSec: 8, for: '60s' } as const;
 
@@ -65,19 +77,20 @@ interface Screen {
   authBy: number | null;
   userId: string;
   sessionId: string;
+  /** What it hears of. */
   memberIds: Set<string>;
+  /** Those of them that are over. */
+  left: Set<string>;
   /** Families whose map is visible. */
   watching: Set<string>;
 }
 
-export function createScreens(ctx: Ctx): Screens & ScreenServer {
+/** `steady` is never moved by hand, because whoever has to say `auth` counts real seconds. */
+export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
   const screens = new Set<Screen>();
   const byMember = new Map<string, Set<Screen>>();
+  const turns = new Map<string, Promise<void>>();
 
-  const follow = (screen: Screen, memberId: string) => {
-    screen.memberIds.add(memberId);
-    byMember.set(memberId, (byMember.get(memberId) ?? new Set()).add(screen));
-  };
   const unfollow = (screen: Screen, memberId: string) => {
     screen.memberIds.delete(memberId);
     const others = byMember.get(memberId);
@@ -85,8 +98,45 @@ export function createScreens(ctx: Ctx): Screens & ScreenServer {
     if (others?.size === 0) byMember.delete(memberId);
   };
 
+  const followNow = async (userId: string): Promise<void> => {
+    if (ofUser(userId).length === 0) return;
+    const active = (await ctx.access.memberships(userId)).map((member) => member.id);
+    const left = (await ctx.emergencies.stillIn(userId)).map((member) => member.id);
+    for (const screen of ofUser(userId)) {
+      for (const memberId of screen.memberIds) unfollow(screen, memberId);
+      screen.memberIds = new Set([...active, ...left]);
+      screen.left = new Set(left);
+      for (const memberId of screen.memberIds)
+        byMember.set(memberId, (byMember.get(memberId) ?? new Set()).add(screen));
+    }
+  };
+  /** One after the other for each person, so that what was read last also counts last. */
+  const follow = async (userId: string): Promise<void> => {
+    const before = turns.get(userId) ?? Promise.resolve();
+    const turn = before.catch(() => {}).then(() => followNow(userId));
+    turns.set(userId, turn);
+    try {
+      await turn;
+    } finally {
+      if (turns.get(userId) === turn) turns.delete(userId);
+    }
+  };
+
+  const listening = (memberIds: string[], type: string): Screen[] =>
+    memberIds.flatMap((id) =>
+      [...(byMember.get(id) ?? [])].filter((screen) => !screen.left.has(id) || AFTER_LEAVING.includes(type)),
+    );
+
   const send = (screen: Screen, frame: unknown) => {
     if (screen.open) screen.socket.send(JSON.stringify(frame));
+  };
+  const tell = (
+    receivers: Set<Screen>,
+    { type, familyId, at, data }: PersonalEvent & { familyId: string | null; at: Date },
+  ) => {
+    if (receivers.size === 0) return;
+    const text = JSON.stringify({ id: crypto.randomUUID(), type, familyId, at, data });
+    for (const { open, socket } of receivers) if (open) socket.send(text);
   };
 
   const watch = async (screen: Screen, familyId: string, on: boolean) => {
@@ -128,10 +178,8 @@ export function createScreens(ctx: Ctx): Screens & ScreenServer {
     if (frame.type === 'auth') {
       const user = await identifyUser(ctx, `Bearer ${frame.token}`).catch(() => null);
       if (!user) return close(screen, CLOSE.unauthorized, 'unauthorized');
-      const memberships = await ctx.access.memberships(user.id);
-      if (!screen.open) return;
       Object.assign(screen, { authBy: null, userId: user.id, sessionId: user.sessionId });
-      for (const member of memberships) follow(screen, member.id);
+      await follow(user.id);
       return send(screen, { type: 'ready' });
     }
     if (screen.authBy !== null) return close(screen, CLOSE.unauthorized, 'auth expected');
@@ -146,23 +194,29 @@ export function createScreens(ctx: Ctx): Screens & ScreenServer {
     }
   };
 
-  ctx.bus.on('member.joined', ({ userId, memberId }) => {
-    for (const screen of ofUser(userId)) follow(screen, memberId);
-  });
-  ctx.bus.on('member.left', ({ userId, memberId }) => {
-    for (const screen of ofUser(userId)) unfollow(screen, memberId);
-  });
+  ctx.bus.on('member.joined', ({ userId }) => follow(userId));
+  ctx.bus.on('member.left', ({ userId }) => follow(userId));
 
   return {
     toMembers(memberIds, event) {
       const at = ctx.clock.now();
-      void ctx.afterCommit(() => {
-        const receivers = new Set(memberIds.flatMap((id) => [...(byMember.get(id) ?? [])]));
-        if (receivers.size === 0) return;
-        const { type, familyId, data } = event;
-        const text = JSON.stringify({ id: crypto.randomUUID(), type, familyId, at, data });
-        for (const screen of receivers) screen.socket.send(text);
-      });
+      // Also whoever listens now and no longer afterwards: that an SOS is over is the last thing they hear.
+      const before = listening(memberIds, event.type);
+      void ctx.afterCommit(() =>
+        tell(new Set([...before, ...listening(memberIds, event.type)]), { ...event, at }),
+      );
+    },
+
+    toPerson(userId, event) {
+      const at = ctx.clock.now();
+      void ctx.afterCommit(() => tell(new Set(ofUser(userId)), { ...event, familyId: null, at }));
+    },
+
+    follow(userIds) {
+      const all = async () => {
+        for (const userId of new Set(userIds)) await follow(userId);
+      };
+      ctx.background.add(ctx.afterCommit(all));
     },
 
     close(sessionIds) {
@@ -177,10 +231,11 @@ export function createScreens(ctx: Ctx): Screens & ScreenServer {
       const screen: Screen = {
         socket,
         open: true,
-        authBy: plus(ctx.clock.now(), '10s').getTime(),
+        authBy: plus(steady.now(), '10s').getTime(),
         userId: '',
         sessionId: '',
         memberIds: new Set(),
+        left: new Set(),
         watching: new Set(),
       };
       screens.add(screen);
@@ -207,7 +262,7 @@ export function createScreens(ctx: Ctx): Screens & ScreenServer {
     },
 
     tick() {
-      const now = ctx.clock.now().getTime();
+      const now = steady.now().getTime();
       for (const screen of screens) {
         if (screen.authBy !== null && screen.authBy <= now)
           close(screen, CLOSE.unauthorized, 'auth expected');

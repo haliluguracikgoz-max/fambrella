@@ -3,6 +3,7 @@ import { auth } from './auth/index.ts';
 import { calendar } from './calendar/index.ts';
 import { chat } from './chat/index.ts';
 import { checkins } from './checkins/index.ts';
+import { dev } from './dev/index.ts';
 import { device } from './device/index.ts';
 import { families } from './families/index.ts';
 import { feed } from './feed/index.ts';
@@ -17,6 +18,7 @@ import { mood } from './mood/index.ts';
 import { notifications } from './notifications/index.ts';
 import { places } from './places/index.ts';
 import { plan } from './plan/index.ts';
+import { reports } from './reports/index.ts';
 import { safety } from './safety/index.ts';
 import { sharing } from './sharing/index.ts';
 import { sirens } from './sirens/index.ts';
@@ -49,7 +51,9 @@ export const modules: FbModule[] = [
   meds,
   health,
   chat,
+  reports,
   calendar,
   lists,
   mood,
+  dev,
 ];

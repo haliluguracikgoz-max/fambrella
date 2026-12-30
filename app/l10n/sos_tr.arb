@@ -1,0 +1,8 @@
+{
+  "@@locale": "tr",
+  "sosTitle": "Acil durum",
+  "sosSilent": "Sessiz SOS",
+  "sosHoldBody": "Konumun ailene gider",
+  "sosHoldLonger": "Biraz daha uzun bas",
+  "sosCall": "Acil çağrı"
+}

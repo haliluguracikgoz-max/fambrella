@@ -1,0 +1,236 @@
+import { randomUUID } from 'node:crypto';
+import { describe, expect, test } from 'vitest';
+import { notificationPrefs } from '../../db/schema/index.ts';
+import { createKit } from '../../testing/kit.ts';
+import { conversation, leave, openWith, read, say } from './testing.ts';
+
+const kit = await createKit();
+/** Invisible marks around a name or a text that may run in the other direction. */
+const apart = (text: string) => `\u2068${text}\u2069`;
+
+describe('a notification', () => {
+  test('one per conversation, always with the newest message', async () => {
+    const { ayse, mehmet } = await kit.family({
+      name: 'Bizimkiler',
+      members: { ayse: 'owner', mehmet: 'adult' },
+    });
+    const id = ayse.familyId;
+
+    await say(mehmet, id, 'Ekmek\nvar mı?');
+    await say(mehmet, id, 'Süt de alayım mı?');
+
+    expect(kit.pushes(ayse)).toMatchObject([
+      {
+        type: 'chat.message',
+        title: 'Bizimkiler',
+        body: `${apart('Mehmet')}: ${apart('Ekmek var mı?')}`,
+        priority: 'normal',
+        notify: {
+          channel: 'chat',
+          tag: `chat:${id}`,
+          link: `/chat/${id}`,
+          face: { name: 'Mehmet' },
+          actions: [
+            { id: 'reply', label: 'Yanıtla', input: 'text' },
+            { id: 'read', label: 'Okundu olarak işaretle' },
+          ],
+        },
+      },
+      {
+        body: `${apart('Mehmet')}: ${apart('Süt de alayım mı?')}\n1 okunmamış mesaj daha`,
+        notify: { tag: `chat:${id}` },
+      },
+    ]);
+    expect(kit.pushes(mehmet)).toEqual([]);
+    // Chat is not repeated in the list of notifications.
+    expect(kit.events(ayse, 'notification.added')).toEqual([]);
+  });
+
+  test('a private one is titled with the name, and everybody reads it in their language', async () => {
+    const { ayse, john } = await kit.family({
+      members: { ayse: 'owner', john: { role: 'adult', lang: 'en' } },
+    });
+    const id = await openWith(ayse, john);
+
+    await say(ayse, id, 'مرحبا');
+    await say(ayse, id, 'Merhaba');
+    await say(ayse, id, 'Hello');
+
+    expect(kit.pushes(john).map(({ title, body }) => [title, body])).toEqual([
+      ['Ayşe', 'مرحبا'],
+      ['Ayşe', 'Merhaba\n1 more unread message'],
+      ['Ayşe', 'Hello\n2 more unread messages'],
+    ]);
+  });
+
+  test('a very long text is cut between two letters', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    const id = await openWith(ayse, mehmet);
+
+    await say(ayse, id, '👨‍👩‍👧‍👦'.repeat(300));
+
+    const body = kit.pushes(mehmet)[0]?.body ?? '';
+    expect(body.endsWith('👨‍👩‍👧‍👦…')).toBe(true);
+    expect(body.length).toBeLessThanOrEqual(301);
+  });
+
+  test('a phone that was off gets one, and the others learn when it arrived', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    const id = await openWith(ayse, mehmet);
+    await mehmet.phone.offline();
+    await say(ayse, id, 'Bir');
+    await say(ayse, id, 'İki');
+    await kit.clock.jump('30h');
+    expect((await conversation(ayse, id)).last.deliveredTo).toEqual([]);
+
+    await mehmet.phone.online();
+
+    expect(kit.pushes(mehmet).map((push) => push.body)).toEqual(['İki\n1 okunmamış mesaj daha']);
+    const { items } = await ayse.get(`/conversations/${id}/messages`);
+    expect(items).toMatchObject([{ deliveredTo: [mehmet.id] }, { deliveredTo: [mehmet.id] }]);
+  });
+});
+
+describe('without opening the app', () => {
+  test('a reply is sent once, and what it answers counts as read', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    const id = await openWith(ayse, mehmet);
+    await say(ayse, id, 'Neredesin?');
+    const [push] = kit.pushes(mehmet);
+    if (!push) throw new Error('No notification');
+    kit.clear();
+
+    await mehmet.phone.press(push, 'reply', '  Köprüdeyim ');
+    await mehmet.phone.press(push, 'reply', '  Köprüdeyim ');
+
+    expect(await read(ayse, id)).toEqual(['Neredesin?', 'Köprüdeyim']);
+    expect(kit.events(ayse, 'chat.status')).toMatchObject([
+      { data: { memberId: mehmet.id, readUpTo: expect.any(String) } },
+      { data: { memberId: ayse.id, readUpTo: null } },
+    ]);
+    expect(kit.pushes(ayse).map((one) => one.body)).toEqual(['Köprüdeyim']);
+    // The answered notification disappears.
+    expect(mehmet.phone.received).toMatchObject([{ type: 'cancel', data: { tag: `chat:${id}` } }]);
+  });
+
+  test('an empty reply sends nothing', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    const id = await openWith(ayse, mehmet);
+    await say(ayse, id, 'Neredesin?');
+    const [push] = kit.pushes(mehmet);
+    if (!push) throw new Error('No notification');
+
+    await mehmet.phone.press(push, 'reply', '   ');
+
+    expect(await read(ayse, id)).toEqual(['Neredesin?']);
+  });
+
+  test('marked as read, but only up to the message that was shown', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    const id = await openWith(ayse, mehmet);
+    await say(ayse, id, 'Bir');
+    await say(ayse, id, 'İki');
+    const [first, second] = kit.pushes(mehmet);
+    if (!first || !second) throw new Error('No notification');
+    kit.clear();
+
+    await mehmet.phone.press(first, 'read');
+    expect((await conversation(mehmet, id)).unread).toBe(1);
+    expect(mehmet.phone.received).toEqual([]);
+
+    await mehmet.phone.press(second, 'read');
+    expect((await conversation(mehmet, id)).unread).toBe(0);
+    expect(mehmet.phone.received).toMatchObject([{ type: 'cancel' }]);
+  });
+
+  test('the button of somebody who has left does nothing any more', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    await say(ayse, ayse.familyId, 'Neredesin?');
+    const [push] = kit.pushes(mehmet);
+    if (!push) throw new Error('No notification');
+    kit.clear();
+
+    await leave(kit, mehmet);
+
+    expect(mehmet.phone.received.map(({ type }) => type)).toContain('cancel');
+    await expect(mehmet.phone.press(push, 'reply', 'Alo')).rejects.toThrow('gone');
+    expect(await read(ayse, ayse.familyId)).toEqual(['Neredesin?']);
+  });
+});
+
+describe('quiet', () => {
+  test('muted, or chat switched off: nothing is shown, and nobody else can tell', async () => {
+    const { ayse, mehmet, can } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'adult', can: 'child' },
+    });
+    const id = ayse.familyId;
+    expect(await mehmet.patch(`/conversations/${id}`, { muted: true })).toMatchObject({ muted: true });
+    await kit.ctx.db.insert(notificationPrefs).values({ memberId: can.id, chat: false });
+
+    const { id: messageId } = await say(ayse, id, 'Kimse yok mu?');
+
+    for (const one of [mehmet, can]) {
+      expect(one.phone.received).toMatchObject([{ type: 'chat.message', notify: null, data: { messageId } }]);
+    }
+    expect((await conversation(ayse, id)).last.deliveredTo).toEqual([mehmet.id, can.id]);
+    // It still counts in the app.
+    expect(await conversation(mehmet, id)).toMatchObject({ unread: 1, muted: true });
+
+    await mehmet.patch(`/conversations/${id}`, { muted: false });
+    await say(ayse, id, 'Alo?');
+    expect(kit.pushes(mehmet)).toHaveLength(1);
+  });
+
+  test('a private conversation stays loud when the family is muted', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    await mehmet.patch(`/conversations/${ayse.familyId}`, { muted: true });
+
+    await say(ayse, await openWith(ayse, mehmet), 'Önemli');
+
+    expect(kit.pushes(mehmet).map((push) => push.body)).toEqual(['Önemli']);
+  });
+});
+
+describe('a deleted message', () => {
+  test('is taken out of the notification, also on a phone that is off', async () => {
+    const { ayse, mehmet, can } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'adult', can: 'child' },
+    });
+    await can.phone.offline();
+    const { id } = await say(ayse, ayse.familyId, 'Sürpriz parti cumartesi');
+    kit.clear();
+
+    await ayse.delete(`/messages/${id}`);
+    await can.phone.online();
+
+    const cancel = { type: 'cancel', data: { tag: `chat:${ayse.familyId}` } };
+    expect(mehmet.phone.received).toMatchObject([cancel]);
+    expect(can.phone.received).toEqual([]);
+  });
+
+  test('an older one leaves the notification alone, because it shows a newer one', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    const { id } = await say(ayse, ayse.familyId, 'Bir');
+    await say(ayse, ayse.familyId, 'İki');
+    kit.clear();
+
+    await ayse.delete(`/messages/${id}`);
+
+    expect(mehmet.phone.received).toEqual([]);
+    expect((await conversation(mehmet, ayse.familyId)).unread).toBe(1);
+  });
+});
+
+test('receipts for messages that are gone do no harm', async () => {
+  const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+  await kit.ctx.link.send([ayse.userId], {
+    type: 'chat.message',
+    priority: 'low',
+    expiresAt: new Date(kit.clock.now().getTime() + 60_000),
+    familyId: ayse.familyId,
+    memberId: ayse.id,
+    data: { conversationId: ayse.familyId, messageId: randomUUID() },
+  });
+  await kit.settle();
+  expect(ayse.phone.received).toHaveLength(1);
+});

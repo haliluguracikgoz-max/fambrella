@@ -1,1 +1,13 @@
-{}
+{
+  "askTitle": "{name} senin için sağlık bilgisi girdi",
+  "askBody": "Saklamamızı istiyor musun? Sen evet demeden kimse görmez, hatırlatma da gelmez.",
+  "yesTitle": "{name} onayladı",
+  "yesBody": "Girdiğin sağlık bilgileri kaydedildi.",
+  "yesBodyMeds": "Girdiğin sağlık bilgileri kaydedildi. İlaç hatırlatmaları başladı.",
+  "noTitle": "{name} sağlık bilgilerinin saklanmasını istemiyor",
+  "noBody": "Girdiklerin silindi.",
+  "noBodyMeds": "Girdiklerin silindi, ilaç hatırlatması gelmeyecek.",
+  "changedTitle": "{name} sağlık kartını güncelledi",
+  "@changedTitle": "Kart, bu bildirimi alan kişinin kartıdır",
+  "changedBody": "Bilgiler doğru mu, bir göz at."
+}

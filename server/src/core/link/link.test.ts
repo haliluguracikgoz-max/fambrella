@@ -24,7 +24,8 @@ describe('delivery', () => {
     const ayse = await alone();
     await send(ayse, 'now');
     expect(names(ayse)).toEqual(['now']);
-    expect(await ctx.link.waiting(ayse.phone.deviceId, 10)).toEqual([]);
+    await kit.settle();
+    expect(await ctx.link.waiting({ id: ayse.phone.deviceId, userId: ayse.userId }, 10)).toEqual([]);
   });
 
   test('waits for a phone that is away: emergencies first, then by time, and nothing twice', async () => {
@@ -60,14 +61,11 @@ describe('delivery', () => {
     expect(names(ayse)).toEqual(['can', 'elif', 'new']);
   });
 
-  test('a long queue arrives completely and in order', async () => {
+  test('a long queue arrives completely and in order, even if all of it was made in the same moment', async () => {
     const ayse = await alone();
     await ayse.phone.offline();
     const all = Array.from({ length: 250 }, (_, i) => i);
-    for (const i of all) {
-      await send(ayse, String(i));
-      await clock.jump('1s');
-    }
+    for (const i of all) await send(ayse, String(i));
     await ayse.phone.online();
     expect(names(ayse)).toEqual(all.map(String));
   });
@@ -146,7 +144,7 @@ describe('the protocol', () => {
       live: null,
     });
     await ayse.phone.say({ type: 'network', network: 'cellular', keepaliveSec: 100_000 });
-    await clock.advance('14m');
+    await clock.advance('7m');
     expect(ayse.phone.frames.filter((frame) => frame.type === 'ping')).toHaveLength(0);
     await clock.advance('1m');
     expect(ayse.phone.frames.filter((frame) => frame.type === 'ping')).toHaveLength(1);
@@ -176,9 +174,9 @@ describe('the protocol', () => {
     expect(ayse.phone.closeCode).toBe(4400);
   });
 
-  test('a new connection replaces the old one of the same phone, and two phones live side by side', async () => {
+  test('a new connection replaces the old one of the same phone, and a tablet lives beside it', async () => {
     const ayse = await alone();
-    const tablet = await kit.user('Ayşe', { email: ayse.email });
+    const tablet = await kit.user('Ayşe', { email: ayse.email, kind: 'tablet' });
     expect(tablet.id).toBe(ayse.userId);
     await ayse.phone.online();
     expect(ayse.phone.frames.filter((frame) => frame.type === 'bye')).toEqual([

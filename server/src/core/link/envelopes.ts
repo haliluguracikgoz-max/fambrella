@@ -1,7 +1,23 @@
 import { randomUUID } from 'node:crypto';
-import { and, asc, eq, gt, inArray, isNotNull, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  like,
+  ne,
+  not,
+  notInArray,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { z } from 'zod';
-import { devices, envelopes as table, type Priority } from '../../db/schema/index.ts';
+import { devices, envelopes as table, type EnvelopeRow, type Priority } from '../../db/schema/index.ts';
+import { countAsReached } from '../alarms.ts';
 import type { Ctx } from '../ctx.ts';
 import { earlier } from '../time.ts';
 import { Envelope, type Receipt } from './protocol.ts';
@@ -20,24 +36,48 @@ export interface EnvelopeDraft {
   subjectId?: string;
   /** Of several that still wait with the same key only the newest is delivered. The notification tag by default. */
   replaceKey?: string;
+  /** Not for all devices of the person, but for this one, or for all but this one. */
+  onlyDevice?: string | undefined;
+  exceptDevice?: string | undefined;
 }
+
+/** Members who have left, or phones that were signed out. */
+export type Whose = { memberIds: string[] } | { deviceIds: string[] };
 
 /** An envelope as it goes over the wire: text that is already encoded. */
 export interface Outgoing {
   id: string;
   deviceId: string;
   critical: boolean;
+  /** Shows nothing, so it may go out while the person is in a silent SOS. */
+  discreet: boolean;
   frame: string;
 }
 
-type Row = Pick<typeof table.$inferSelect, 'id' | 'deviceId' | 'priority' | 'body'>;
+type Row = Pick<EnvelopeRow, 'id' | 'deviceId' | 'type' | 'priority' | 'body'>;
+const bodyOf = (row: Pick<EnvelopeRow, 'body'>) => row.body as z.input<typeof Envelope>;
+
+/** `docs/api/device.md`, "During a silent SOS". */
+const DISCREET = ['config.changed', 'live.start', 'live.end', 'sos.reach', 'cancel'];
+const isDiscreet = and(inArray(table.type, DISCREET), sql`${table.body} -> 'notify' = 'null'::jsonb`);
+/** All that still goes to a phone which was signed out while an SOS reports from it. */
+const isForSos = (type: string) => DISCREET.includes(type) || type.startsWith('sos.');
 
 const outgoing = (row: Row): Outgoing => ({
   id: row.id,
   deviceId: row.deviceId,
   critical: row.priority === 'critical',
+  discreet: DISCREET.includes(row.type) && bodyOf(row).notify === null,
   frame: JSON.stringify({ type: 'envelope', envelope: row.body }),
 });
+
+type Receipted = Pick<EnvelopeRow, 'priority' | 'body' | 'shownAt' | 'ringingAt' | 'answeredAt'>;
+/** `docs/api/device.md`, "Reached": whether what the phone confirmed so far means that somebody noticed. */
+function hasReached(row: Receipted, isMain: boolean): boolean {
+  if (row.answeredAt) return true;
+  if (!isMain || bodyOf(row).data.quiet === true) return false;
+  return (row.priority === 'critical' ? row.ringingAt : row.shownAt) !== null;
+}
 
 export const MAX_BYTES = 16 * 1024;
 
@@ -50,10 +90,19 @@ export function createEnvelopes(ctx: Ctx) {
     /** Stores one envelope per phone. Must run in a transaction together with what caused it. */
     async store(userIds: string[], draft: EnvelopeDraft): Promise<{ added: Outgoing[]; replaced: string[] }> {
       if (userIds.length === 0) return { added: [], replaced: [] };
+      const { onlyDevice, exceptDevice } = draft;
       const phones = await ctx.db
         .select({ id: devices.id, userId: devices.userId })
         .from(devices)
-        .where(and(inArray(devices.userId, userIds), isNull(devices.revokedAt)));
+        .where(
+          and(
+            inArray(devices.userId, userIds),
+            isNull(devices.revokedAt),
+            isForSos(draft.type) ? undefined : isNull(devices.endingAt),
+            onlyDevice === undefined ? undefined : eq(devices.id, onlyDevice),
+            exceptDevice === undefined ? undefined : ne(devices.id, exceptDevice),
+          ),
+        );
       if (phones.length === 0) return { added: [], replaced: [] };
 
       const now = ctx.clock.now();
@@ -123,13 +172,31 @@ export function createEnvelopes(ctx: Ctx) {
       return rows.map((row) => row.id);
     },
 
-    /** Emergencies first, then by time. */
-    async waiting(deviceId: string, limit: number): Promise<Row[]> {
+    /** Drops what still waits, except what an SOS needs. */
+    async forget(whose: Whose): Promise<{ id: string; deviceId: string }[]> {
+      const ids = 'memberIds' in whose ? whose.memberIds : whose.deviceIds;
+      if (ids.length === 0) return [];
+      const theirs = inArray('memberIds' in whose ? table.memberId : table.deviceId, ids);
+      const isOther = and(notInArray(table.type, DISCREET), not(like(table.type, 'sos.%')));
       return ctx.db
-        .select({ id: table.id, deviceId: table.deviceId, priority: table.priority, body: table.body })
+        .delete(table)
+        .where(and(theirs, isNull(table.deliveredAt), isOther))
+        .returning({ id: table.id, deviceId: table.deviceId });
+    },
+
+    /** Emergencies first, then in the order they were made. */
+    async waiting(deviceId: string, limit: number, discreetOnly: boolean): Promise<Row[]> {
+      return ctx.db
+        .select({
+          id: table.id,
+          deviceId: table.deviceId,
+          type: table.type,
+          priority: table.priority,
+          body: table.body,
+        })
         .from(table)
-        .where(waitingFor(deviceId))
-        .orderBy(sql`(${table.priority} = 'critical') desc`, asc(table.createdAt), asc(table.id))
+        .where(and(waitingFor(deviceId), discreetOnly ? isDiscreet : undefined))
+        .orderBy(sql`(${table.priority} = 'critical') desc`, asc(table.number))
         .limit(limit);
     },
 
@@ -146,40 +213,34 @@ export function createEnvelopes(ctx: Ctx) {
       return rows.map((row) => row.userId);
     },
 
-    /** Notes what a phone confirmed and announces every state once. */
-    async confirm(device: { id: string; userId: string }, receipts: Receipt[]): Promise<void> {
-      const now = ctx.clock.now();
-      for (const { id, state, at } of receipts) {
-        const when = earlier(at, now);
-        const column = {
-          delivered: table.deliveredAt,
-          shown: table.shownAt,
-          ringing: table.ringingAt,
-          answered: table.answeredAt,
-          failed: table.failedAt,
-        }[state];
-        const [row] = await ctx.db
-          .update(table)
-          .set({
-            deliveredAt: sql`coalesce(${table.deliveredAt}, ${when.toISOString()}::timestamptz)`,
-            ...(state !== 'delivered' && { [`${state}At`]: when }),
-          })
-          .where(and(eq(table.id, id), eq(table.deviceId, device.id), isNull(column)))
-          .returning();
-        if (!row) continue;
-        await ctx.bus.emit('link.receipt', {
-          envelopeId: row.id,
-          type: row.type,
-          data: (row.body as z.input<typeof Envelope>).data,
-          state,
-          at: when,
-          userId: row.userId,
-          deviceId: row.deviceId,
-          familyId: row.familyId,
-          memberId: row.memberId,
-        });
-      }
-    },
+    /** Notes what a phone confirmed, announces every state once, and who was reached by it. */
+    confirm: (device: { id: string; userId: string }, receipts: Receipt[]): Promise<void> =>
+      ctx.db.transaction(async (tx) => {
+        const now = ctx.clock.now();
+        const main = await ctx.phones.isMain(device);
+        for (const { id, state, at } of receipts) {
+          const when = earlier(at, now);
+          const column = `${state}At` as const;
+          const [row] = await tx
+            .update(table)
+            .set({
+              deliveredAt: sql`coalesce(${table.deliveredAt}, ${when.toISOString()}::timestamptz)`,
+              ...(state !== 'delivered' && { [column]: when }),
+            })
+            .where(and(eq(table.id, id), eq(table.deviceId, device.id), isNull(table[column])))
+            .returning();
+          if (!row) continue;
+          const { type, userId, deviceId, familyId, memberId } = row;
+          const { data, notify } = bodyOf(row);
+          const tag = notify?.tag ?? null;
+          const receipt = { envelopeId: id, type, tag, data, state, at: when, userId, deviceId, main };
+          await ctx.bus.emit('link.receipt', { ...receipt, familyId, memberId });
+          const isNews = hasReached(row, main) && !hasReached({ ...row, [column]: null }, main);
+          if (isNews && tag && familyId && memberId) {
+            await countAsReached(ctx, { tag, familyId, memberId, userId, type, data, at: when });
+          }
+        }
+      }),
   };
 }
 export type Envelopes = ReturnType<typeof createEnvelopes>;

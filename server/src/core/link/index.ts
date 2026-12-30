@@ -1,28 +1,34 @@
-import { and, eq, inArray, isNull, max } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import type { InjectOptions, LightMyRequestResponse as Response } from 'fastify';
 import { z } from 'zod';
-import { devices, deviceState, members } from '../../db/schema/index.ts';
+import { devices, members } from '../../db/schema/index.ts';
 import type { Ctx } from '../ctx.ts';
 import type { DeviceCaller } from '../identity.ts';
+import { batteryNews } from '../phones.ts';
 import type { Peer, Socket } from '../socket.ts';
-import { later, plus } from '../time.ts';
-import { createEnvelopes, type EnvelopeDraft } from './envelopes.ts';
+import { plus, type Clock } from '../time.ts';
+import { createEnvelopes, type EnvelopeDraft, type Whose } from './envelopes.ts';
 import { createHub, type Connection } from './hub.ts';
 import { CLOSE, Envelope, readFrame, type PhoneFrame, type Receipt } from './protocol.ts';
 
 /** The permanent connections to the phones. */
 export interface Link {
   /**
-   * Whether a phone of this person answers right now. A phone that lost its network without a word looks connected
-   * until the next ping, so an emergency counts receipts (`link.receipt` on the bus), never this alone.
+   * Whether the main device of this person answers right now, never while they have stopped the protection. A phone
+   * that lost its network without a word looks connected until the next ping, so an emergency counts who was reached
+   * (`ctx.alarms`), never this alone. Before you ask whether somebody can be rung, ask `ctx.emergencies.refusal`.
    */
   reachable(userId: string): Promise<{ now: boolean; lastSeenAt: Date | null }>;
   /** Low level: modules normally use `ctx.notify`. Stored first, delivered at once or when the phone comes back. */
   send(userIds: string[], draft: EnvelopeDraft): Promise<void>;
   /** Takes a notification back: it is not delivered any more, and removed where it is already shown. */
-  withdraw(memberIds: string[], tag: string): Promise<void>;
-  /** What a phone has not confirmed yet, emergencies first. */
-  waiting(deviceId: string, limit: number): Promise<Envelope[]>;
+  withdraw(memberIds: string[], tag: string, options?: { exceptDevice?: string | undefined }): Promise<void>;
+  /** What still waits for them is not delivered any more, except what an SOS needs. */
+  forget(whose: Whose): Promise<void>;
+  /** A silent SOS of this person has begun or is over: other things may go to their phones from now on. */
+  hush(userId: string): Promise<void>;
+  /** What a phone has not confirmed yet, emergencies first. During a silent SOS only what shows nothing. */
+  waiting(device: { id: string; userId: string }, limit: number): Promise<Envelope[]>;
   confirm(device: { id: string; userId: string }, receipts: Receipt[]): Promise<void>;
   /** The tokens of these phones are no longer valid. */
   revoke(deviceIds: string[]): Promise<void>;
@@ -36,6 +42,8 @@ export interface LinkServer {
   tick(): void;
   nextAt(): Date | null;
   connected(): number;
+  /** Envelopes on the wire which no phone has confirmed yet. */
+  unconfirmed(): number;
   /** Says good-bye so that the phones come back a little later, spread over 20 seconds. */
   shutdown(): void;
 }
@@ -46,17 +54,22 @@ export const LINK_HEADER = 'x-fambrella-link';
 const READ_AT_ONCE = 200;
 const CALLS_AT_ONCE = 8;
 
-export function createLink(ctx: Ctx): Link & LinkServer {
+/** `steady` is never moved by hand, because the phones at the other end count real seconds. */
+export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
   const envelopes = createEnvelopes(ctx);
-  const hub = createHub(() => ctx.clock.now().getTime());
+  const hub = createHub(() => steady.now().getTime());
   let inject: ((options: InjectOptions) => Promise<Response>) | undefined;
 
-  const stored = async (deviceId: string) => {
-    const rows = await envelopes.waiting(deviceId, READ_AT_ONCE + 1);
-    return {
-      envelopes: rows.slice(0, READ_AT_ONCE).map(envelopes.outgoing),
-      more: rows.length > READ_AT_ONCE,
-    };
+  const isHushed = async (userId: string) => (await ctx.emergencies.running(userId))?.kind === 'silent';
+
+  /** Reads what is stored and lets out what may go out now. */
+  const refill = async (connection: Connection): Promise<void> => {
+    const reading = hub.hold(connection);
+    const { id, userId } = connection.device;
+    const hushed = await isHushed(userId);
+    const rows = await envelopes.waiting(id, READ_AT_ONCE + 1, hushed);
+    const more = rows.length > READ_AT_ONCE;
+    hub.fill(connection, reading, rows.slice(0, READ_AT_ONCE).map(envelopes.outgoing), { more, hushed });
   };
 
   const greet = async (connection: Connection, hello: Extract<PhoneFrame, { type: 'hello' }>) => {
@@ -64,15 +77,17 @@ export function createLink(ctx: Ctx): Link & LinkServer {
     await ctx.phones.heard(device, {
       protection: hello.protection,
       ...(hello.configVersion !== null && { configVersion: hello.configVersion }),
-      ...(hello.battery && { batteryPct: hello.battery.pct, batteryCharging: hello.battery.charging }),
+      ...batteryNews(hello.battery),
     });
-    const live = await ctx.live.current(device.userId);
-    const configVersion = await ctx.deviceConfig.version(device.userId);
-    const waiting = await stored(device.id);
-    const { keepaliveSec } = hello;
-    hub.pace(connection, keepaliveSec);
-    hub.send(connection, { type: 'welcome', serverTime: ctx.clock.now(), keepaliveSec, configVersion, live });
-    hub.greet(connection, waiting.envelopes, waiting.more);
+    await ctx.phones.inTimezone(device, hello.timezone);
+    hub.welcome(connection, {
+      type: 'welcome',
+      serverTime: ctx.clock.now(),
+      keepaliveSec: hello.keepaliveSec,
+      configVersion: await ctx.deviceConfig.version(device.userId),
+      live: await ctx.live.forDevice(device),
+    });
+    await refill(connection);
   };
 
   const call = async (connection: Connection, frame: Extract<PhoneFrame, { type: 'call' }>) => {
@@ -114,16 +129,11 @@ export function createLink(ctx: Ctx): Link & LinkServer {
 
   const link: Link & LinkServer = {
     async reachable(userId) {
-      const rows = await ctx.db
-        .select({ id: devices.id, lastSeenAt: max(deviceState.lastSeenAt) })
-        .from(devices)
-        .leftJoin(deviceState, eq(deviceState.deviceId, devices.id))
-        .where(and(eq(devices.userId, userId), isNull(devices.revokedAt)))
-        .groupBy(devices.id);
-      const seen = rows.map((row) => row.lastSeenAt).filter((at) => at !== null);
+      const main = (await ctx.phones.main([userId])).get(userId);
+      const isStopped = main?.state?.paused === true && !(await ctx.emergencies.running(userId));
       return {
-        now: rows.some((row) => hub.answers(row.id)),
-        lastSeenAt: seen.length > 0 ? seen.reduce(later) : null,
+        now: main !== undefined && !isStopped && hub.answers(main.device.id),
+        lastSeenAt: main?.state?.lastSeenAt ?? null,
       };
     },
 
@@ -138,7 +148,7 @@ export function createLink(ctx: Ctx): Link & LinkServer {
         });
       }),
 
-    async withdraw(memberIds, tag) {
+    async withdraw(memberIds, tag, { exceptDevice } = {}) {
       if (memberIds.length === 0) return;
       await ctx.db.transaction(async (tx) => {
         const phones = await tx
@@ -154,13 +164,28 @@ export function createLink(ctx: Ctx): Link & LinkServer {
           priority: 'high',
           expiresAt: plus(ctx.clock.now(), '24h'),
           replaceKey: `cancel:${tag}`,
+          exceptDevice,
           data: { tag },
         });
       });
     },
 
-    async waiting(deviceId, limit) {
-      const rows = await envelopes.waiting(deviceId, limit);
+    async forget(whose) {
+      const forgotten = await envelopes.forget(whose);
+      await ctx.afterCommit(() => {
+        for (const { id, deviceId } of forgotten) hub.settle(deviceId, [id]);
+      });
+    },
+
+    hush: (userId) =>
+      ctx.afterCommit(async () => {
+        for (const connection of hub.all()) {
+          if (connection.device.userId === userId && connection.helloBy === null) await refill(connection);
+        }
+      }),
+
+    async waiting({ id, userId }, limit) {
+      const rows = await envelopes.waiting(id, limit, await isHushed(userId));
       return rows.map((row) => z.decode(Envelope, row.body as z.input<typeof Envelope>));
     },
 
@@ -171,10 +196,7 @@ export function createLink(ctx: Ctx): Link & LinkServer {
         receipts.map((receipt) => receipt.id),
       );
       const connection = hub.of(device.id);
-      if (!needsMore || !connection) return;
-      const rest = await stored(device.id);
-      connection.more = rest.more;
-      hub.deliver(device.id, rest.envelopes);
+      if (needsMore && connection) await refill(connection);
     },
 
     async revoke(deviceIds) {
@@ -233,6 +255,7 @@ export function createLink(ctx: Ctx): Link & LinkServer {
       return next === null ? null : new Date(next);
     },
     connected: () => hub.count(),
+    unconfirmed: () => hub.unconfirmed(),
     shutdown() {
       for (const connection of hub.all()) {
         hub.send(connection, { type: 'bye', reason: 'restart' });

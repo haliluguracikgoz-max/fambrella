@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import { feature } from '../lib/accept.mjs';
+import { sleep } from '../lib/time.mjs';
+import { wordsOf } from './stage.mjs';
+
+const FAMILY = { ayse: 'owner', mehmet: 'adult', nermin: 'elder' };
+
+/** Ayşe is Nermin's close contact, Mehmet is not. Nobody has touched Nermin's phone since ten to nine. */
+async function quietMorning({ household, world }) {
+  const people = await household(FAMILY);
+  await people.nermin.setSafety(people.nermin, { inactivity: { enabled: true } });
+  await people.nermin.phone.configured(({ inactivity }) => inactivity.enabled, { what: 'the watch over inactivity' });
+  await world.until('08:50');
+  await people.nermin.phone.use();
+  return people;
+}
+
+const isAsked = ({ phone }, level) => phone.envelopes.next(({ type, data }) => type === 'checkin.ask' && data.level === level, { what: `question of level ${level}` });
+
+export default feature(6, 'Inactivity', ({ proves }) => {
+  proves('Off until switched on for a member.', async ({ household, world }) => {
+    const { ayse, nermin } = await household(FAMILY);
+    const { inactivity } = await nermin.get(`/members/${nermin.id}/safety`);
+    assert.deepEqual(inactivity, { enabled: false, hours: 4, from: '09:00', to: '22:00', pausedUntil: null });
+    assert.equal(nermin.phone.config.inactivity.enabled, false);
+    await world.until('08:50');
+    await nermin.phone.use();
+    await world.until('13:30');
+    await nermin.phone.envelopes.none('checkin.ask');
+    await ayse.hearsNothing('checkin');
+  });
+
+  proves('No sign of activity (unlocking, movement of the phone, using the app) for **4 h** between **09:00 and 22:00** starts an escalation. Only the time between these hours counts, so the first question comes at 13:00 at the earliest:', async (stage) => {
+    const { world } = stage;
+    const { ayse, nermin } = await quietMorning(stage);
+    await world.until('12:59');
+    await nermin.phone.envelopes.none('checkin.ask');
+    await world.pass('1.5 min');
+    assert.notEqual((await isAsked(nermin, 1)).priority, 'critical');
+    await nermin.phone.use('motion');
+
+    await world.until('20:00');
+    await nermin.phone.use('app'); // two hours are left until ten
+    nermin.phone.envelopes.clear();
+    await world.until('10:59', { step: '30 min' });
+    await nermin.phone.envelopes.none('checkin.ask');
+    await world.pass('1.5 min');
+    await isAsked(nermin, 1);
+    await ayse.hearsNothing('checkin', 'Nermin');
+  }, { within: '3 min' });
+
+  proves('the person is asked "İyi misin?", again after 5 min with a louder sound;', async (stage) => {
+    const { world } = stage;
+    const { ayse, nermin } = await quietMorning(stage);
+    await world.until('13:01');
+    const question = await isAsked(nermin, 1);
+    assert.match(wordsOf(question), /İyi misin/);
+    await world.pass('3 min');
+    await nermin.phone.envelopes.none('checkin.ask');
+    await world.pass('2 min');
+    assert.equal((await isAsked(nermin, 2)).priority, 'critical');
+    await nermin.phone.alarms.next('checkin.ask');
+    await ayse.hearsNothing('checkin');
+  });
+
+  proves('**10 min** after the first question without an answer: the close contacts;', async (stage) => {
+    const { world } = stage;
+    const { ayse, mehmet, nermin } = await quietMorning(stage);
+    await world.until('13:01');
+    await isAsked(nermin, 1);
+    await world.pass('8 min');
+    await ayse.hearsNothing('checkin');
+    await world.pass('2 min');
+    const told = await ayse.hears('checkin', 'Nermin');
+    assert.equal(told.priority, 'high');
+    assert.doesNotMatch(wordsOf(told), /ulaşılam/);
+    await mehmet.hearsNothing('checkin');
+  });
+
+  proves('**20 min** after it: the whole family, and the close contacts once more, now critically.', async (stage) => {
+    const { world } = stage;
+    const { ayse, mehmet } = await quietMorning(stage);
+    await world.until('13:11');
+    await ayse.hears('checkin', 'Nermin');
+    await world.pass('8 min');
+    await mehmet.hearsNothing('checkin');
+    await world.pass('2 min');
+    assert.equal((await mehmet.hears('checkin', 'Nermin')).priority, 'high');
+    assert.equal((await ayse.hears('checkin', 'Nermin')).priority, 'critical');
+    await ayse.phone.alarms.next(({ notify }) => notify?.channel === 'checkin');
+  });
+
+  proves('Any activity or answer ends it and tells whoever was already alerted.', async (stage) => {
+    const { world } = stage;
+    const { ayse, mehmet, nermin } = await quietMorning(stage);
+    await world.until('13:11');
+    await ayse.hears('checkin', 'Nermin');
+    await nermin.phone.use('motion');
+    await ayse.hears('checkin', 'Nermin');
+    await world.pass('15 min');
+    await mehmet.hearsNothing('checkin');
+
+    await nermin.phone.use('app');
+    nermin.phone.envelopes.clear();
+    await world.pass('241 min');
+    const question = await isAsked(nermin, 1);
+    await nermin.phone.press(question, 'İyiyim');
+    await world.pass('30 min');
+    for (const person of [ayse, mehmet]) await person.hearsNothing('checkin');
+  });
+
+  proves('`pausedUntil` is the day on which it starts again by itself, for a stay in hospital; until then nobody is asked and nobody told', async (stage) => {
+    const { world } = stage;
+    const { ayse, nermin } = await quietMorning(stage);
+    await nermin.setSafety(nermin, { inactivity: { pausedUntil: world.today(2) } });
+    for (const days of [1, 1]) {
+      await world.pass(`${days} d`, { step: '30 min' });
+      await nermin.phone.envelopes.none('checkin.ask', { during: 0 });
+    }
+    await ayse.hearsNothing('checkin');
+    await world.until('13:01', { step: '30 min' });
+    await isAsked(nermin, 1);
+  }, { within: '4 min' });
+
+  proves('A phone without connection is reported as "telefonuna ulaşılamıyor", never as "hareketsiz": while it cannot be reached no question starts (10 applies)', async (stage) => {
+    const { world } = stage;
+    const { ayse, mehmet, nermin } = await quietMorning(stage);
+    await world.until('12:00');
+    nermin.network.lose();
+    await world.until('13:30');
+    assert.match(wordsOf(await ayse.hears(null, 'Nermin')), /ulaşılam/);
+    await ayse.hearsNothing(null, 'Nermin');
+    await mehmet.hearsNothing();
+  });
+
+  proves('and when it is lost during a question the others are told exactly that.', async (stage) => {
+    const { world } = stage;
+    const { ayse, nermin } = await quietMorning(stage);
+    await world.until('13:01');
+    await isAsked(nermin, 1);
+    nermin.network.lose();
+    await world.pass('5 min'); // the louder question finds nobody any more
+    await sleep('11 s'); // the server waits so long for a receipt before it gives the connection up
+    await world.pass('5.5 min');
+    assert.match(wordsOf(await ayse.hears('checkin', 'Nermin')), /ulaşılam/);
+  });
+});

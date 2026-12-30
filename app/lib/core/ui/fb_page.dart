@@ -1,0 +1,336 @@
+import 'dart:math' as math;
+
+import 'package:fambrella/core/l10n/l10n.dart';
+import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_fading_end.dart';
+import 'package:fambrella/core/ui/fb_icon_button.dart';
+import 'package:fambrella/core/ui/fb_icons.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+
+/// A screen: a back arrow, a large title that shrinks into the bar while scrolling,
+/// the content, and at most one primary button at the bottom.
+///
+/// Give it a [body] (one widget, scrolls as a whole; loading, empty and error states
+/// from `FbData` sit in the middle by themselves) or [slivers] for long lists.
+class FbPage extends StatefulWidget {
+  const FbPage({
+    this.title,
+    this.subtitle,
+    this.body,
+    this.slivers,
+    this.actions = const [],
+    this.bottom,
+    this.onRefresh,
+    this.onBack,
+    this.hasBack = true,
+    this.controller,
+    this.background,
+    super.key,
+  }) : root = false,
+       assert((body == null) != (slivers == null), 'Give a body or slivers');
+
+  /// The first page of a tab: the title stays, there is no back arrow.
+  const FbPage.root({
+    required String this.title,
+    this.subtitle,
+    this.body,
+    this.slivers,
+    this.actions = const [],
+    this.bottom,
+    this.onRefresh,
+    this.controller,
+    this.background,
+    super.key,
+  }) : root = true,
+       onBack = null,
+       hasBack = false,
+       assert((body == null) != (slivers == null), 'Give a body or slivers');
+
+  final String? title;
+
+  /// One short line under the title.
+  final String? subtitle;
+  final Widget? body;
+  final List<Widget>? slivers;
+
+  /// `FbIconButton`s at the end of the bar, two at most.
+  final List<Widget> actions;
+
+  /// Stays above the keyboard and the edge of the screen. Usually an `FbButton`.
+  final Widget? bottom;
+
+  /// Pull to refresh.
+  final Future<void> Function()? onRefresh;
+
+  /// Instead of simply going back.
+  final VoidCallback? onBack;
+
+  /// False for the first page there is.
+  final bool hasBack;
+  final ScrollController? controller;
+  final Color? background;
+  final bool root;
+
+  @override
+  State<FbPage> createState() => _FbPageState();
+}
+
+class _FbPageState extends State<FbPage> {
+  final _titleKey = GlobalKey();
+  final _scrolled = ValueNotifier(false);
+  final _titleGone = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _scrolled.dispose();
+    _titleGone.dispose();
+    super.dispose();
+  }
+
+  bool _onScroll(ScrollMetrics metrics) {
+    if (metrics.axis != Axis.vertical) return false;
+    _scrolled.value = metrics.pixels > 1;
+    final box = _titleKey.currentContext?.findRenderObject() as RenderBox?;
+    _titleGone.value = metrics.pixels > (box?.size.height ?? 48) - 12;
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final background = widget.background ?? c.ground;
+    // With a button at the bottom the page ends there.
+    final below = widget.bottom == null
+        ? MediaQuery.paddingOf(context).bottom + 24
+        : 0.0;
+
+    final slivers = [
+      if (!widget.root && widget.title != null)
+        SliverToBoxAdapter(
+          child: Padding(
+            key: _titleKey,
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: _Title(title: widget.title!, subtitle: widget.subtitle),
+          ),
+        ),
+      if (widget.body != null)
+        SliverLayoutBuilder(
+          builder: (context, constraints) => SliverToBoxAdapter(
+            child: ConstrainedBox(
+              // Exactly the rest of the screen: what is centred sits in the middle of
+              // it, and a page with little on it does not scroll.
+              constraints: BoxConstraints(
+                minWidth: double.infinity,
+                minHeight: math.max(
+                  0,
+                  constraints.viewportMainAxisExtent -
+                      constraints.precedingScrollExtent -
+                      below,
+                ),
+              ),
+              child: widget.body,
+            ),
+          ),
+        )
+      else
+        ...widget.slivers!,
+      if (below > 0) SliverToBoxAdapter(child: SizedBox(height: below)),
+    ];
+
+    Widget scroll = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) => _onScroll(n.metrics),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (n) => n.depth == 0 && _onScroll(n.metrics),
+        child: CustomScrollView(
+          controller: widget.controller,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: slivers,
+        ),
+      ),
+    );
+    if (widget.onRefresh != null) {
+      scroll = RefreshIndicator(
+        onRefresh: widget.onRefresh!,
+        color: c.ink,
+        backgroundColor: c.card,
+        elevation: 1,
+        strokeWidth: 2,
+        child: scroll,
+      );
+    }
+
+    if (widget.bottom != null) {
+      scroll = FbFadingEnd(color: background, child: scroll);
+    }
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: fbSystemBars(context),
+      child: Scaffold(
+        backgroundColor: background,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SafeArea(
+              bottom: false,
+              child: widget.root ? _rootBar(context) : _bar(context),
+            ),
+            _line(_scrolled),
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                removeBottom: widget.bottom != null,
+                child: scroll,
+              ),
+            ),
+            if (widget.bottom != null)
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  12,
+                  20,
+                  12 +
+                      (MediaQuery.viewInsetsOf(context).bottom > 0
+                          ? 0
+                          : MediaQuery.paddingOf(context).bottom),
+                ),
+                child: widget.bottom,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _line(ValueListenable<bool> visible) => ValueListenableBuilder(
+    valueListenable: visible,
+    builder: (context, on, _) => AnimatedContainer(
+      duration: FbMotion.fast,
+      height: 1,
+      color: on
+          ? context.colors.line
+          : context.colors.line.withValues(alpha: 0),
+    ),
+  );
+
+  /// The box of an icon is larger than its ink, which ends on the margin.
+  static const _side = 4.0;
+
+  Widget _rootBar(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 64),
+    child: Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        20,
+        8,
+        widget.actions.isEmpty ? 20 : _side,
+        8,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _Title(title: widget.title!, subtitle: widget.subtitle),
+          ),
+          ...widget.actions,
+        ],
+      ),
+    ),
+  );
+
+  Widget _bar(BuildContext context) {
+    final t = context.type;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.all(_side),
+        child: Row(
+          children: [
+            // The arrow itself stands on the margin, above the title.
+            if (widget.hasBack)
+              FbIconButton(
+                FbIcons.arrowLeft,
+                label: context.l10n.coreBack,
+                onPressed: widget.onBack ?? () => fbGoBack(context),
+              ),
+            Expanded(
+              child: widget.title == null
+                  ? const SizedBox()
+                  : ValueListenableBuilder(
+                      valueListenable: _titleGone,
+                      builder: (context, gone, child) => AnimatedOpacity(
+                        opacity: gone ? 1 : 0,
+                        duration: FbMotion.fast,
+                        child: child,
+                      ),
+                      child: ExcludeSemantics(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Text(
+                            widget.title!,
+                            style: t.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
+            ...widget.actions,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Title extends StatelessWidget {
+  const _Title({required this.title, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      FbTitle(title),
+      if (subtitle != null) ...[
+        const SizedBox(height: 4),
+        Text(
+          subtitle!,
+          style: context.type.body.tinted(context.colors.inkSoft),
+        ),
+      ],
+    ],
+  );
+}
+
+/// Back, or to the start page when this page was opened by a link.
+void fbGoBack(BuildContext context) {
+  final navigator = Navigator.of(context);
+  if (navigator.canPop()) {
+    navigator.maybePop();
+  } else {
+    GoRouter.maybeOf(context)?.go('/home');
+  }
+}
+
+/// Clock, battery and navigation bar of the phone on top of our colours.
+SystemUiOverlayStyle fbSystemBars(BuildContext context, {bool? darkBehind}) {
+  final dark = darkBehind ?? context.colors.isDark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+    statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarContrastEnforced: false,
+    systemNavigationBarIconBrightness: context.colors.isDark
+        ? Brightness.light
+        : Brightness.dark,
+  );
+}

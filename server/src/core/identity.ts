@@ -1,4 +1,4 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { jwtVerify, SignJWT } from 'jose';
 import { devices, sessions, users } from '../db/schema/index.ts';
 import type { Ctx } from './ctx.ts';
@@ -19,6 +19,8 @@ export interface SignedIn extends Reader {
 export interface DeviceCaller extends Reader {
   id: string;
   userId: string;
+  /** Signed out from elsewhere while an SOS reports from it: it gets what that still needs and nothing else. */
+  isEnding: boolean;
 }
 
 const ACCESS_TTL = '30m';
@@ -76,7 +78,13 @@ export async function identifyDevice(ctx: Ctx, header: string | undefined): Prom
   const token = credentials(header, 'Device');
   if (!token) throw new AppError('unauthorized');
   const [found] = await ctx.db
-    .select({ id: devices.id, userId: devices.userId, lang: users.lang, timezone: users.timezone })
+    .select({
+      id: devices.id,
+      userId: devices.userId,
+      isEnding: sql<boolean>`${devices.endingAt} is not null`,
+      lang: users.lang,
+      timezone: users.timezone,
+    })
     .from(devices)
     .innerJoin(users, eq(users.id, devices.userId))
     .where(and(eq(devices.tokenHash, sha256(token)), isNull(devices.revokedAt)));

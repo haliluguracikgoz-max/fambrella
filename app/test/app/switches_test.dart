@@ -1,0 +1,58 @@
+import 'package:fambrella/app/gone_page.dart';
+import 'package:flutter/material.dart';
+
+import '../support/app.dart';
+
+/// Runs for both positions of every switch, see `tool/check.sh`:
+/// `flutter test --dart-define=FB_HEALTH=false --dart-define=FB_PLUS=false test/app/switches_test.dart`
+void main() {
+  Set<String> names(TestApp app) => {
+    for (final module in app.read(featureModulesProvider)) module.name,
+  };
+
+  testApp('a feature that is left out registers nothing', (tester, app) async {
+    await app.open(tester);
+    expect(names(app).contains('meds'), FbBuild.health);
+    expect(names(app).contains('mood'), FbBuild.health);
+    expect(names(app), contains('health'), reason: 'the emergency card stays');
+    expect(names(app).contains('plan'), FbBuild.plus);
+
+    for (final (path, isThere) in [
+      (Links.mood, FbBuild.health),
+      ('/plan', FbBuild.plus),
+    ]) {
+      app.router.go(path);
+      // The first frame still shows the page before.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final page = find.byType(GonePage);
+      expect(page, isThere ? findsNothing : findsOneWidget, reason: path);
+    }
+  });
+
+  testApp('the menu says nothing about what is left out', (tester, app) async {
+    await app.open(tester, path: Links.menu);
+    await tester.pump(const Duration(seconds: 1));
+    final words = [
+      for (final text in tester.widgetList<Text>(find.byType(Text))) ?text.data,
+    ];
+    expect(words.contains(app.l10n.planTitle), FbBuild.plus);
+    expect(words.contains(app.l10n.moodTitle), FbBuild.health);
+    expect(words.contains(app.l10n.medsTitle), FbBuild.health);
+  });
+
+  test('links to what is left out lead nowhere', () {
+    for (final link in [Links.healthConsent, Links.mood, Links.med('a1')]) {
+      expect(Links.isKnown(link), FbBuild.health, reason: link);
+    }
+    expect(Links.isKnown(Links.health), isTrue);
+  });
+
+  test('without health there are helpers, not caregivers', () {
+    FbFormat.prepare();
+    expect(
+      Role.caregiver.text(FbFormat(FbLanguage.tr).l10n),
+      FbBuild.health ? 'Bakıcı' : 'Yardımcı',
+    );
+  });
+}

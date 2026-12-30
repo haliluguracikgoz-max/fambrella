@@ -17,7 +17,7 @@ declare module './bus.ts' {
       /** False when newer ones were already known: right for history, wrong for "where are they now". */
       current: boolean;
     };
-    /** The phone's system saw somebody cross the edge of a place. */
+    /** The phone's system saw somebody cross the edge of a place. Only from the device whose positions count. */
     'device.geofence': {
       userId: string;
       deviceId: string;
@@ -26,6 +26,7 @@ declare module './bus.ts' {
       at: Date;
       point: LocPoint | null;
     };
+    /** A sign of life of the main device, like the events below unless they say otherwise. */
     'device.heartbeat': {
       userId: string;
       deviceId: string;
@@ -33,11 +34,12 @@ declare module './bus.ts' {
       battery: { pct: number; charging: boolean } | null;
       lastActivityAt: Date | null;
     };
+    /** The person did something, on any of their devices. */
     'device.activity': {
       userId: string;
       deviceId: string;
       at: Date;
-      kind: 'unlock' | 'steps' | 'motion' | 'app' | 'answer';
+      kind: 'unlock' | 'motion' | 'app' | 'answer';
     };
     'device.powerOff': {
       userId: string;
@@ -45,26 +47,47 @@ declare module './bus.ts' {
       at: Date;
       battery: { pct: number; charging: boolean } | null;
     };
-    /** Nothing was heard for 45 minutes, although the phone was not switched off. */
-    'device.unreachable': { userId: string; deviceId: string; lastSeenAt: Date };
-    /** Heard again after `device.unreachable` or `device.powerOff`. */
-    'device.back': { userId: string; deviceId: string; at: Date };
+    /** The person stopped the protection or started it again. */
+    'device.paused': { userId: string; deviceId: string; at: Date; paused: boolean };
+    /**
+     * Nothing was heard for 45 minutes, although the phone was neither switched off nor stopped, or the person was
+     * signed out of the last device they had. `seenBy`: the members for whom it is like that, null for everybody.
+     * During a silent SOS it comes for those who were left out: tell nobody else, with `evenFrozen: true`.
+     */
+    'device.unreachable': { userId: string; deviceId: string; lastSeenAt: Date; seenBy: string[] | null };
+    /** Heard again after `device.unreachable` or `device.powerOff`. `seenBy` as there. */
+    'device.back': { userId: string; deviceId: string; at: Date; seenBy: string[] | null };
+    /**
+     * A silent SOS is over or became loud, and these members, in all families of the person, hear of them again. What
+     * they missed since `from` may be told to them now, but as if it had happened at `at`: for them the phone has only
+     * just found its connection again.
+     */
+    'silence.over': { userId: string; memberIds: string[]; from: Date; at: Date };
     /** A phone confirmed something about an envelope. Each state is announced once. */
     'link.receipt': {
       envelopeId: string;
       type: string;
+      /** Of its notification. */
+      tag: string | null;
       data: Record<string, unknown>;
       state: ReceiptState;
       at: Date;
       userId: string;
       deviceId: string;
+      /** It came from the person's main device. */
+      main: boolean;
       familyId: string | null;
       /** The member who received it. */
       memberId: string | null;
     };
+    /** The person is in another time zone now: their day, their hours and their times of day have moved. */
+    'person.timezone': { userId: string; timezone: string };
     'member.joined': { familyId: string; memberId: string; userId: string };
-    /** Left or was removed. The row still exists with status `left`. */
-    'member.left': { familyId: string; memberId: string; userId: string };
+    /**
+     * Left or was removed. The row still exists with status `left`. `gone`: the account or the whole family is being
+     * deleted, so write nothing down about it.
+     */
+    'member.left': { familyId: string; memberId: string; userId: string; gone: boolean };
     /** These members see more or less of each other than before. */
     'share.changed': { familyId: string; memberIds: string[] };
     'family.planChanged': { familyId: string; plan: Plan };

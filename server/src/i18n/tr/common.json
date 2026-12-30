@@ -2,5 +2,10 @@
   "buttonExpired": "Bu düğmenin süresi dolmuş. Uygulamayı açıp oradan devam et.",
   "fileTooLarge": "Bu dosya çok büyük. Daha küçük bir dosya seç.",
   "fileNotSupported": "Bu dosya türünü açamıyoruz.",
-  "sharingLocked": "Konum paylaşımını bir aile yöneticisi açık tutuyor. Değiştirmek için onunla konuş."
+  "nobodyChosen": "En az bir kişi seç. Yoksa sessiz SOS kimseye ulaşmaz.",
+  "consentNeeded": "Bunun için önce onay vermen gerekiyor.",
+  "suspended": "Bir bildirim yüzünden hesabını kısıtladık: mesaj, soru, siren ve davet kapalı. SOS ve korumanın geri kalanı çalışmaya devam ediyor. Bir yanlışlık varsa support@fambrella.online adresine yaz.",
+  "removedTitle": "{family} ailesinden çıkarıldın",
+  "deletedTitle": "{family} ailesi silindi",
+  "sosReachesNobody": "{alone, select, yes {SOS artık kimseye ulaşmıyor. Yeniden korunmak için bir aileye katıl ya da kendi aileni kur.} other {SOS artık bu ailede kimseye ulaşmıyor.}}"
 }

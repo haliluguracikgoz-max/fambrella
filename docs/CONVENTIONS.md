@@ -19,7 +19,8 @@ Read this before touching the repository. It applies to every contributor, human
 ## This machine
 
 - Windows 11, Git Bash and PowerShell. 8 cores, 31 GB RAM of which only a few GB are free. No Docker, no local PostgreSQL install, no ffmpeg.
-- Every heavy command goes through the machine-wide lock: `bash tool/heavy.sh <slot> <command...>`.
+- **Whole suites run on GitHub, not here**: `bash tool/check.sh server|app|all [shots]` sends your last commit to a clean machine, waits, prints what failed and takes 2 to 4 minutes (types, lint, format, every test; `shots` brings the pictures back). It pushes to `check/<branch>/…` and removes that branch again; it is the only push a slice makes. The repository is public, so commit only what may be seen. The branch must contain the workflow, so merge `main` first.
+- Here you run only the test files you are working on, Android builds and the virtual phone, all through the machine-wide lock: `bash tool/heavy.sh <slot> <command...>`.
   - `gradle` slot (1 at a time): anything that starts Gradle, including `flutter build` and `flutter run`.
   - `flutter` slot (2 at a time): `flutter test`, `flutter analyze`, `dart analyze`.
   - `node` slot (3 at a time): `npm ci`, `vitest`, `tsc`.

@@ -32,12 +32,11 @@ export const line = (max: number) =>
     .min(1)
     .max(max);
 
-/** Digits and a leading plus; spaces and punctuation are only for the eye. */
+/** International form, `+905550000001`. Spaces and punctuation are only for the eye and are dropped. */
 export const Phone = z
   .string()
-  .trim()
-  .max(32)
-  .regex(/^\+?[\d\s().-]{3,}$/);
+  .overwrite((text) => text.replace(/[\s().-]/g, ''))
+  .regex(/^\+[1-9]\d{6,14}$/);
 
 export const Point = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });
 export type Point = z.output<typeof Point>;
@@ -57,6 +56,7 @@ export type LocPoint = z.output<typeof LocPoint>;
 export const Avatar = z.object({ photoUrl: z.string().nullable() });
 
 export const Battery = z.object({ pct: z.number().int().min(0).max(100), charging: z.boolean() });
+export type Battery = z.output<typeof Battery>;
 
 /** Answer without a body. The status 204 is set for you. */
 export const Nothing = z.undefined();

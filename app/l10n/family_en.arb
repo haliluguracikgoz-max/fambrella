@@ -1,0 +1,18 @@
+{
+  "@@locale": "en",
+  "familyTitle": "Family members",
+  "familyInviteTitle": "Invite to the family",
+  "familyInviteRow": "Invite someone",
+  "familyCall": "Call",
+  "familySettingsTitle": "{name}: settings",
+  "@familySettingsTitle": {
+    "description": "Settings of one family member. Never put the name next to a suffix."
+  },
+  "familySettings": "Settings",
+  "familyInvitationTitle": "You’re invited to the family",
+  "familyInvitationBody": "{name} sent you an invitation to {family}.",
+  "familyAccept": "Join the family",
+  "familySignInFirst": "Sign in to join",
+  "familyInvitationGone": "This invitation is no longer valid",
+  "familyInvitationGoneBody": "Invitations are valid for 48 hours and work once. Ask for a new one."
+}
