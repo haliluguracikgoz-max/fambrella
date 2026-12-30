@@ -25,11 +25,17 @@ internal class Opener(private val context: Context, private val core: FbCoreApi)
         val number = if (link.startsWith(TEL)) link.removePrefix(TEL).takeWhile { it in NUMBER }.filter { it.isDigit() || it == '+' } else null
         val target = when {
             number != null -> if (number.isEmpty()) return Opened.No else dial(number)
-            link.startsWith("/") || link.startsWith("fambrella:") -> core.openIntent(link)
+            link.startsWith("/") || link.startsWith("fambrella:") -> core.openIntent(inFamily(link))
             else -> return Opened.No
         }
         if (core.appVisible.value && start(target)) return Opened.Now
         return if (offer(target, number)) Opened.OnTap else Opened.No
+    }
+
+    /** The server names the family in its links. The others are the watch's own, about the family that it shows. */
+    private fun inFamily(link: String): String {
+        val family = core.config.value?.summary?.familyId
+        return if (family == null || '?' in link) link else "$link?family=$family"
     }
 
     private fun dial(number: String): PendingIntent = PendingIntent.getActivity(

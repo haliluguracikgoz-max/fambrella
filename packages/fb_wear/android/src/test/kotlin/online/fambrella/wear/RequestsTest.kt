@@ -1,6 +1,7 @@
 package online.fambrella.wear
 
 import android.app.Application
+import java.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -43,8 +44,8 @@ class RequestsTest {
     /** Runs with everything in place, and makes sure that the watch never waits longer than it would. */
     private fun test(block: suspend TestScope.() -> Unit) = runTest {
         core = FakeCore(backgroundScope, context) { START.plusMillis(currentTime) }.also { it.ports.alert = alert }
-        alerts = AlertPost(core, watches)
-        requests = Requests(context, core, SummaryPost(context, core, watches, health = true), alerts, WatchSos(core), Opener(context, core))
+        alerts = AlertPost(core, watches, core.clock())
+        requests = Requests(context, core, SummaryPost(context, core, watches, core.clock(), health = true), alerts, WatchSos(core), Opener(context, core), core.clock())
         block()
     }
 
@@ -88,7 +89,8 @@ class RequestsTest {
             core.done,
         )
         val id = "0d7a3c52-3a51-4c43-9a0a-6f3a5b1c0007"
-        assertEquals(listOf("start sos $id at 2026-12-30T09:11:00Z", "end $id safe", "stop sound"), alert.done)
+        val earlier = "5f0e2b7a-6a1c-4f7e-8b1d-2c3d4e5f0001"
+        assertEquals(listOf("end $earlier safe", "start sos $id at 2026-12-30T09:11:00Z", "end $id safe", "stop sound"), alert.done)
     }
 
     @Test
@@ -171,7 +173,7 @@ class RequestsTest {
             alert.sos.value = null
             alert.done.clear()
             core.storage.files.clear()
-            requests = Requests(context, core, SummaryPost(context, core, watches, health = true), alerts, WatchSos(core), Opener(context, core))
+            requests = Requests(context, core, SummaryPost(context, core, watches, core.clock(), health = true), alerts, WatchSos(core), Opener(context, core), core.clock())
             core.server = end
             assertEquals(yes, ask(WatchLink.ANSWER, """, "token": "tok-help-41""""), "$end")
             assertEquals(listOf("start sos ${helpSosId("tok-help-41")}"), alert.done)
@@ -246,6 +248,13 @@ class RequestsTest {
     }
 
     @Test
+    fun `a wrong clock does not change when somebody called for help`() = test {
+        requests = Requests(context, core, SummaryPost(context, core, watches, core.clock(), health = true), alerts, WatchSos(core), Opener(context, core), core.clock(Duration.ofHours(3)))
+        ask(WatchLink.SOS_START, """, "id": "w-1", "kind": "sos", "at": "2026-12-30T12:11:00Z"""")
+        assertEquals(listOf("start sos w-1 at 2026-12-30T09:11:00Z"), alert.done)
+    }
+
+    @Test
     fun `a call for help is understood whatever else it says, or does not say`() = test {
         assertEquals(yes, ask(WatchLink.SOS_START, """, "id": "w-1", "kind": "something new", "at": 5"""))
         assertEquals(listOf("start sos w-1"), alert.done)
@@ -259,7 +268,7 @@ class RequestsTest {
             override suspend fun awaitReady() = awaitCancellation()
         }
         core.session.value = null
-        requests = Requests(context, waiting, SummaryPost(context, waiting, watches, health = true), alerts, WatchSos(waiting), Opener(context, waiting))
+        requests = Requests(context, waiting, SummaryPost(context, waiting, watches, core.clock(), health = true), alerts, WatchSos(waiting), Opener(context, waiting), core.clock())
         assertEquals(yes, ask(WatchLink.SOS_START, """, "id": "w-1", "kind": "sos""""))
         assertEquals(listOf("start sos w-1"), alert.done)
         assertEquals(2_000, testScheduler.currentTime)
@@ -308,7 +317,9 @@ class RequestsTest {
         core.appVisible.value = true
         assertEquals(yes, ask(WatchLink.OPEN, """, "link": "fambrella://member/m-ayse""""))
         assertTrue(core.notifier.posted.isEmpty())
-        assertEquals("fambrella://member/m-ayse", shadowOf(context).nextStartedActivity.dataString?.removePrefix("fambrella:/"))
+        assertEquals("fambrella:/fambrella://member/m-ayse?family=f-1", shadowOf(context).nextStartedActivity.dataString)
+        ask(WatchLink.OPEN, """, "link": "/sos/s-9?family=f-2"""")
+        assertEquals("fambrella://sos/s-9?family=f-2", shadowOf(context).nextStartedActivity.dataString, "the server knows better")
     }
 
     @Test

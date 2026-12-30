@@ -36,6 +36,7 @@ internal class Requests(
     private val alerts: AlertPost,
     private val sos: WatchSos,
     private val opener: Opener,
+    private val clock: WatchClock,
 ) {
     /** Handles one message. [reply] is called once, or never when the message is none of ours. */
     suspend fun handle(path: String, bytes: ByteArray, reply: suspend (Result) -> Unit) {
@@ -86,7 +87,7 @@ internal class Requests(
         // Otherwise the new call would count as part of an old one, and end with it.
         for (old in message.texts("ended")) if (old != id) sos.end(old, SosEnd.Safe)
         val kind = message.text("kind").let { said -> SosKind.entries.find { it.id == said } } ?: SosKind.Sos
-        return yesIf(sos.start(id, kind, message.time("at")))
+        return yesIf(sos.start(id, kind, message.time("at")?.let(clock::fromWatch)))
     }
 
     private suspend fun endSos(message: JsonObject): End {

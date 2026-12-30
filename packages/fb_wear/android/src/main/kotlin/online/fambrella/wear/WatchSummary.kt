@@ -48,11 +48,13 @@ internal fun Facts.forTheWatch(health: Boolean): Summary {
         mySos = own?.forTheWatch(),
     )
     val family = family ?: return all
+    // A call would give away whoever asks for help in secret.
+    val secret = family.sos.filter { SosKind.entries.called(it.kind) == SosKind.SILENT }.map { it.memberId }
     return all.copy(
         familyId = family.familyId,
         familyName = family.familyName,
         meId = family.meId,
-        members = family.members.map { it.forTheWatch() } + listOfNotNull(family.meId?.takeIf { paused }?.let(::me)),
+        members = family.members.map { it.forTheWatch(isSecret = it.memberId in secret) } + listOfNotNull(family.meId?.takeIf { paused }?.let(::me)),
         // Nobody asks somebody whose protection is off, and the server cannot take back what is left from before.
         question = family.question?.takeIf { !paused }?.forTheWatch(heardAt),
         sos = family.sos.map { it.forTheWatch(heardAt) },
@@ -63,7 +65,7 @@ internal fun Facts.forTheWatch(health: Boolean): Summary {
 /** The server never names the wearer among the members. With the protection off the phone does, and the watch says so. */
 private fun me(id: String) = Member(memberId = id, name = "", state = MemberState.PAUSED)
 
-private fun SummaryMember.forTheWatch() = Member(
+private fun SummaryMember.forTheWatch(isSecret: Boolean) = Member(
     memberId = memberId,
     name = name,
     colorIndex = colorIndex,
@@ -73,7 +75,7 @@ private fun SummaryMember.forTheWatch() = Member(
     since = since?.toIso(),
     lastSeenAt = lastSeenAt?.toIso(),
     battery = battery?.let { Battery(it.pct, it.charging) },
-    phone = phone,
+    phone = phone.takeUnless { isSecret },
 )
 
 /** Without its tokens nobody could answer it. */

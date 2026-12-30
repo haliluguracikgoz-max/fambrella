@@ -32,7 +32,7 @@ import online.fambrella.watchlink.WatchLink
  * Sends on to the watch what cannot wait, and says when it is over. A watch that was away learns both when it is back,
  * also after a restart of the phone.
  */
-internal class AlertPost(private val core: FbCoreApi, private val watches: Watches) {
+internal class AlertPost(private val core: FbCoreApi, private val watches: Watches, private val clock: WatchClock) {
     /**
      * What there is to say under one notification tag. [told] is what each watch heard last about it: the id of the
      * envelope.
@@ -47,7 +47,11 @@ internal class AlertPost(private val core: FbCoreApi, private val watches: Watch
 
     /** Sends it on. False when it is nothing for the watch. */
     suspend fun arrived(envelope: Envelope): Boolean {
-        if (!envelope.isForTheWatch) return false
+        if (!envelope.isForTheWatch) {
+            // On the phone it takes the place of the alert, for example the news that a timer is over.
+            over(envelope.tag)
+            return false
+        }
         change { cards ->
             val before = cards.find { it.envelope.tag == envelope.tag }
             cards - setOfNotNull(before) + Card(envelope, over = false, before?.told.orEmpty())
@@ -111,7 +115,7 @@ internal class AlertPost(private val core: FbCoreApi, private val watches: Watch
                 if (card.over) {
                     if (node in told && watches.send(node, WatchLink.ALERT_END, WatchLink.encode(AlertEnd(card.envelope.tag)))) told = told - node
                 } else if (!quiet && told[node] != card.envelope.id) {
-                    if (watches.send(node, WatchLink.ALERT, card.envelope.raw.toString().encodeToByteArray())) told = told + (node to card.envelope.id)
+                    if (watches.send(node, WatchLink.ALERT, clock.toWatch(card.envelope.raw.toString().encodeToByteArray()))) told = told + (node to card.envelope.id)
                 }
             }
             card.copy(told = told)

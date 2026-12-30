@@ -48,6 +48,9 @@ internal inline fun <reified T : Any> nothing(): T =
 
 internal val START: Instant = Instant.parse("2026-12-30T09:12:00Z")
 
+/** The clock of a phone that is this far [ahead] of the right time. */
+internal fun FbCoreApi.clock(ahead: Duration = Duration.ZERO) = WatchClock(this) { now().plus(ahead) }
+
 /** The core as this plugin sees it. It remembers what it was asked for. */
 internal class FakeCore(
     override val scope: CoroutineScope,

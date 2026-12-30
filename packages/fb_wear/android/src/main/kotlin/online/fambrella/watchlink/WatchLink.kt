@@ -247,7 +247,7 @@ enum class EndReason {
 @Serializable
 data class SirenAnswer(val requestId: String, val token: String)
 
-/** [link] is a path of the app (`fambrella://member/<id>`). Added: or `tel:<number>`, which opens the dialler. */
+/** [link] is a path of the app (`fambrella://member/<id>?family=<id>`). Added: or `tel:<number>`, which opens the dialler. */
 @Serializable
 data class Open(val requestId: String, val link: String)
 
@@ -347,6 +347,8 @@ data class SosStartData(
     val quiet: Boolean = false,
     val place: String? = null,
     val startedAt: String? = null,
+    /** The server rings up to three times for one alarm. A later time here is another call for help. */
+    val alertedAt: String? = null,
     val comingToken: String? = null,
     val seenToken: String? = null,
 )

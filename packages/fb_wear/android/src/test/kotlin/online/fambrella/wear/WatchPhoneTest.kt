@@ -63,8 +63,11 @@ class WatchPhoneTest {
         block()
     }
 
+    /** How far the clock of this phone is ahead. */
+    private var ahead = Duration.ZERO
+
     private fun TestScope.phone(core: FbCoreApi = this@WatchPhoneTest.core) =
-        WatchPhone(context, core, watches, health = true, line = StandardTestDispatcher(testScheduler)) { it() }.also {
+        WatchPhone(context, core, watches, WatchClock(core) { core.now().plus(ahead) }, health = true, line = StandardTestDispatcher(testScheduler)) { it() }.also {
             it.start()
             settle()
         }
@@ -141,6 +144,22 @@ class WatchPhoneTest {
     }
 
     @Test
+    fun `the watch reads the family by the clock of the phone, and again when somebody sets that`() = test {
+        ahead = Duration.ofMinutes(45)
+        phone()
+        assertEquals("2026-12-30T09:57:00.000Z", summary?.updatedAt)
+        assertEquals("2026-12-30T07:50:00.000Z", summary?.members?.first()?.since)
+        ahead = Duration.ZERO
+        writes()
+        repeat(2) {
+            core.link.value = LinkState(connected = true, since = START, heardAt = START.plusSeconds(it.toLong()))
+            settle()
+        }
+        assertEquals(1, writes())
+        assertEquals("2026-12-30T07:05:00.000Z", summary?.members?.first()?.since)
+    }
+
+    @Test
     fun `its age is true when the phone hears nothing any more`() = test {
         phone()
         core.link.value = LinkState(connected = false, since = START, heardAt = START)
@@ -165,7 +184,7 @@ class WatchPhoneTest {
     @Test
     fun `a part that starts after us is heard as well`() = test {
         core.ports.alert = null
-        val phone = WatchPhone(context, core, watches, health = true, line = StandardTestDispatcher(testScheduler)) { it() }
+        val phone = WatchPhone(context, core, watches, core.clock(), health = true, line = StandardTestDispatcher(testScheduler)) { it() }
         phone.start()
         core.ports.alert = alert
         settle()

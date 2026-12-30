@@ -15,10 +15,14 @@ internal class SummaryPost(
     private val context: Context,
     private val core: FbCoreApi,
     private val watches: Watches,
+    private val clock: WatchClock,
     private val health: Boolean,
 ) {
     private val turn = Mutex()
     private var written: Summary? = null
+
+    /** How far the phone was ahead then. */
+    private var writtenAhead = Duration.ZERO
 
     /** When the configuration was last fetched for a watch. The core only counts what comes over the link. */
     @Volatile private var fetchedAt: Instant? = null
@@ -30,10 +34,14 @@ internal class SummaryPost(
     suspend fun write(anyway: Boolean = false): Boolean = turn.withLock {
         val facts = facts() ?: return false
         val next = facts.forTheWatch(health)
-        val last = written
+        val ahead = clock.ahead()
+        val last = written.takeIf { ahead == writtenAhead }
         val same = last != null && last == next.copy(updatedAt = last.updatedAt)
         if (same && !anyway && Duration.between(Instant.parse(last.updatedAt), facts.heardAt) < RENEW) return true
-        return watches.put(WatchLink.SUMMARY, WatchLink.encode(next)).also { if (it) written = next }
+        if (!watches.put(WatchLink.SUMMARY, clock.toWatch(WatchLink.encode(next), ahead))) return false
+        written = next
+        writtenAhead = ahead
+        return true
     }
 
     /** Asks the server first. False when it does not answer; then the watch gets what there is, with its true age. */

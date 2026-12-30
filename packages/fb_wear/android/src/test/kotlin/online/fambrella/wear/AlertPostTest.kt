@@ -25,7 +25,7 @@ class AlertPostTest {
 
     private fun TestScope.core() = FakeCore(backgroundScope) { START.plusMillis(currentTime) }.also { it.ports.alert = alert }
 
-    private fun post(core: FbCoreApi) = AlertPost(core, watches)
+    private fun post(core: FbCoreApi, ahead: Duration = Duration.ZERO) = AlertPost(core, watches, core.clock(ahead))
 
     private fun envelope(id: String, type: String, tag: String, priority: String = "critical", data: String = "{}", minutes: Long = 10): Envelope {
         val button = """{ "id": "help", "label": "Yardım lazım", "kind": "server", "token": "tok-button-$id" }"""
@@ -67,6 +67,32 @@ class AlertPostTest {
         assertEquals(emptyList(), watches.heard())
         repeat(2) { post.over("siren:12") }
         assertEquals("""w1 /alert/end {"tag":"siren:12"}""", watches.sent.single())
+    }
+
+    @Test
+    fun `news that takes the place of an alert on the phone ends it on the watch`() = runTest {
+        val post = post(core())
+        post.arrived(envelope("e-1", "timer.alert", "timer:t-5:1"))
+        watches.heard()
+        assertFalse(post.arrived(envelope("e-2", "timer.over", "timer:t-6:1", priority = "high")))
+        assertEquals(emptyList(), watches.heard())
+        assertFalse(post.arrived(envelope("e-3", "timer.over", "timer:t-5:1", priority = "high")))
+        assertEquals("""w1 /alert/end {"tag":"timer:t-5:1"}""", watches.sent.single())
+    }
+
+    @Test
+    fun `on a phone with a wrong clock an alert is as fresh for the watch as it is`() = runTest {
+        val late = envelope("e-1", "sos.start", "sos:s-9", data = """{ "startedAt": "2026-12-30T09:11:30Z", "alertedAt": "2026-12-30T09:11:31Z", "point": { "at": "2026-12-30T11:11:00.500+02:00", "lat": 40.98 } }""")
+        post(core(), ahead = Duration.ofMinutes(-125)).arrived(late)
+        val told = watches.sent.single()
+        for (time in listOf(""""at":"2026-12-30T07:07:00.000Z"""", """"expiresAt":"2026-12-30T07:17:00.000Z"""", """"startedAt":"2026-12-30T07:06:30.000Z"""", """{"at":"2026-12-30T07:06:00.500Z","lat":40.98}""")) {
+            assertTrue(time in told, "$time in $told")
+        }
+        assertTrue(""""title":"Ayşe"""" in told && """"new":"kept"""" in told)
+        assertTrue(""""alertedAt":"2026-12-30T09:11:31Z"""" in told, "the same every time the server rings")
+        // Twenty seconds are no matter.
+        post(core(), ahead = Duration.ofSeconds(20)).arrived(siren)
+        assertEquals("w1 /alert ${siren.raw}", watches.sent.last())
     }
 
     @Test

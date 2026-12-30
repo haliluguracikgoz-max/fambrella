@@ -30,15 +30,16 @@ internal class WatchPhone(
     context: Context,
     private val core: FbCoreApi,
     private val watches: Watches,
+    clock: WatchClock,
     health: Boolean,
     private val line: CoroutineDispatcher,
     private val awake: suspend (work: suspend () -> Unit) -> Unit,
 ) {
-    private val summary = SummaryPost(context, core, watches, health)
+    private val summary = SummaryPost(context, core, watches, clock, health)
     private val photos = PhotoPost(core, watches)
-    private val alerts = AlertPost(core, watches)
+    private val alerts = AlertPost(core, watches, clock)
     private val sos = WatchSos(core)
-    private val requests = Requests(context, core, summary, alerts, sos, Opener(context, core))
+    private val requests = Requests(context, core, summary, alerts, sos, Opener(context, core), clock)
 
     /** The summary may have changed. */
     private val news = Channel<Unit>(Channel.CONFLATED)

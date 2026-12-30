@@ -60,6 +60,16 @@ class WatchSummaryTest {
     }
 
     @Test
+    fun `nobody is offered a call to somebody who asks for help in secret`() {
+        val members = listOf("a", "b", "c").joinToString { """{ "memberId": "$it", "name": "A", "state": "sos", "phone": "+905550000001" }""" }
+        val sos = """[{ "sosId": "s-1", "memberId": "a", "name": "A", "kind": "silent" }, { "sosId": "s-2", "memberId": "b", "name": "A", "kind": "sos" }]"""
+        assertEquals(
+            listOf(null, "+905550000001", "+905550000001"),
+            facts(family(""""members": [$members], "sos": $sos""")).forTheWatch(health = true).members.map { it.phone },
+        )
+    }
+
+    @Test
     fun `without the health part nothing says that there are medicines`() {
         assertNull(facts().forTheWatch(health = false).nextDose)
     }
