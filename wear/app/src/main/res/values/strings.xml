@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  English. Turkish (values-tr) and English are written by hand; the other languages are written from both.
+  The screen is 192 to 227 dp wide and round, so every word counts:
+    button   one line has room for about 16 characters, two lines are allowed
+    caption  one line has room for about 22 characters
+  Rules: docs/CONVENTIONS.md "Language", docs/GLOSSARY.md.
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="app_name" translatable="false">Fambrella</string>
+
+    <!-- The main actions, buttons -->
+    <string name="ok">I\'m OK</string>
+    <string name="help">I need help</string>
+    <string name="how_are_you">How are you?</string>
+    <string name="sos">SOS</string>
+
+    <!-- Home: one calm line above the family list -->
+    <string name="everyone_fine">Everyone\'s fine</string>
+    <string name="family">Family</string>
+    <string name="only_you">It\'s just you so far. Invite your family from the phone.</string>
+
+    <!-- State of a member, caption under the name; also after the name and a colon -->
+    <string name="state_unreachable">Can\'t be reached</string>
+    <string name="state_off">Phone is off</string>
+    <string name="state_low_battery">Low battery</string>
+    <string name="state_sos">SOS</string>
+    <string name="state_sos_silent">Silent SOS</string>
+    <string name="state_hidden">Location is off</string>
+    <!-- "Can: Phone is off" on the tile and the watch face -->
+    <string name="person_state"><xliff:g id="name" example="Can">%1$s</xliff:g>: <xliff:g id="state" example="Phone is off">%2$s</xliff:g></string>
+
+    <!-- "Home · for 2 h": the place and since when. The place is a name the family chose. -->
+    <string name="place_since"><xliff:g id="place" example="Home">%1$s</xliff:g> · <xliff:g id="since" example="for 2 h">%2$s</xliff:g></string>
+    <string name="since_now">just now</string>
+    <plurals name="since_minutes">
+        <item quantity="one">for <xliff:g id="n" example="1">%1$d</xliff:g> min</item>
+        <item quantity="other">for <xliff:g id="n" example="12">%1$d</xliff:g> min</item>
+    </plurals>
+    <plurals name="since_hours">
+        <item quantity="one">for <xliff:g id="n" example="1">%1$d</xliff:g> h</item>
+        <item quantity="other">for <xliff:g id="n" example="2">%1$d</xliff:g> h</item>
+    </plurals>
+    <plurals name="since_days">
+        <item quantity="one">for <xliff:g id="n" example="1">%1$d</xliff:g> day</item>
+        <item quantity="other">for <xliff:g id="n" example="3">%1$d</xliff:g> days</item>
+    </plurals>
+
+    <!-- When the phone of a member was last heard, caption under the name -->
+    <string name="seen_now">Seen just now</string>
+    <plurals name="seen_minutes">
+        <item quantity="one">Seen <xliff:g id="n" example="1">%1$d</xliff:g> min ago</item>
+        <item quantity="other">Seen <xliff:g id="n" example="12">%1$d</xliff:g> min ago</item>
+    </plurals>
+    <plurals name="seen_hours">
+        <item quantity="one">Seen <xliff:g id="n" example="1">%1$d</xliff:g> h ago</item>
+        <item quantity="other">Seen <xliff:g id="n" example="2">%1$d</xliff:g> h ago</item>
+    </plurals>
+    <plurals name="seen_days">
+        <item quantity="one">Seen <xliff:g id="n" example="1">%1$d</xliff:g> day ago</item>
+        <item quantity="other">Seen <xliff:g id="n" example="3">%1$d</xliff:g> days ago</item>
+    </plurals>
+
+    <!-- How old everything on the watch is, caption -->
+    <string name="age_now">Updated just now</string>
+    <plurals name="age_minutes">
+        <item quantity="one">Updated <xliff:g id="n" example="1">%1$d</xliff:g> min ago</item>
+        <item quantity="other">Updated <xliff:g id="n" example="12">%1$d</xliff:g> min ago</item>
+    </plurals>
+    <plurals name="age_hours">
+        <item quantity="one">Updated <xliff:g id="n" example="1">%1$d</xliff:g> h ago</item>
+        <item quantity="other">Updated <xliff:g id="n" example="2">%1$d</xliff:g> h ago</item>
+    </plurals>
+    <plurals name="age_days">
+        <item quantity="one">Updated <xliff:g id="n" example="1">%1$d</xliff:g> day ago</item>
+        <item quantity="other">Updated <xliff:g id="n" example="3">%1$d</xliff:g> days ago</item>
+    </plurals>
+
+    <!-- Battery: how the language writes a percentage, and how it is spoken -->
+    <string name="percent"><xliff:g id="n" example="76">%1$d</xliff:g>%%</string>
+    <string name="battery_spoken">Battery <xliff:g id="n" example="76">%1$d</xliff:g> percent</string>
+    <string name="battery_charging_spoken">Battery <xliff:g id="n" example="76">%1$d</xliff:g> percent, charging</string>
+
+    <!-- The phone -->
+    <string name="phone_away">Phone not connected</string>
+    <string name="phone_away_body">Turn on Bluetooth on your phone and keep it close.</string>
+    <string name="loading">Getting your family from the phone</string>
+    <string name="no_data_title">No answer from your phone</string>
+    <string name="no_data_body">Open Fambrella on your phone, then try again.</string>
+    <string name="retry">Try again</string>
+    <string name="no_app_title">Fambrella isn\'t on your phone</string>
+    <string name="no_app_body">The watch works together with the app on your phone.</string>
+    <string name="no_app_button">Install on phone</string>
+    <string name="signed_out_title">Sign in on your phone</string>
+    <string name="signed_out_body">Your family will then appear here.</string>
+    <string name="open_on_phone">Open on phone</string>
+    <string name="call_from_phone">Call from phone</string>
+
+    <!-- Alerts are not allowed on this watch -->
+    <string name="allow_title">Alerts are off</string>
+    <string name="allow_body">Allow them so that sirens, SOS and questions reach your wrist.</string>
+    <string name="allow_button">Allow</string>
+
+    <!-- SOS page: hold the button for 2 seconds -->
+    <string name="sos_hint">Hold for 2 seconds</string>
+    <string name="sos_holding">Keep holding</string>
+    <string name="sos_released">Not sent. Hold for 2 seconds.</string>
+    <string name="sos_silent">Silent SOS</string>
+    <string name="sos_silent_body">No sound, no vibration, nothing on screen</string>
+    <string name="sos_silent_tip">Shortcut: with the app open, hold two fingers on the screen for 2 seconds.</string>
+    <!-- The emergency number of the country, 112 or 911 -->
+    <string name="call_emergency">Call <xliff:g id="number" example="112">%1$s</xliff:g></string>
+
+    <!-- The wearer's own SOS: what happened so far. Titles, then one sentence below. -->
+    <string name="sos_on">SOS is on</string>
+    <string name="sos_sending">Sending SOS</string>
+    <string name="sos_sent">SOS sent</string>
+    <string name="sos_sms">SOS sent by text</string>
+    <string name="sos_nobody_yet">You\'ll see here who has seen it and who\'s coming.</string>
+    <string name="sos_waiting">SOS not sent yet</string>
+    <string name="sos_waiting_body">Your phone isn\'t connected. The SOS goes out by itself as soon as it is.</string>
+    <string name="sos_no_answer_body">Your phone isn\'t answering. Trying again.</string>
+    <string name="sos_refused_body">Your phone couldn\'t send it. Trying again.</string>
+    <!-- How far the SOS got with one person, caption under the name -->
+    <string name="reach_coming">Coming</string>
+    <string name="reach_seen">Has seen it</string>
+    <string name="reach_reached">Phone is ringing</string>
+    <string name="reach_sms">Text sent</string>
+    <string name="reach_unreached">Not reached</string>
+    <!-- Ending it -->
+    <string name="im_safe">I\'m safe</string>
+    <string name="by_mistake">Pressed by mistake</string>
+    <string name="sos_cancel">Cancel SOS</string>
+    <string name="sos_end_title">End the SOS?</string>
+    <string name="sos_end_body">Your family will be told.</string>
+    <string name="sos_ending">Telling your family</string>
+    <string name="sos_ending_away">Your family will be told as soon as your phone is connected.</string>
+
+    <!-- A short word after something was done, for 2 seconds in the middle of the screen -->
+    <string name="done_ok">Your family knows</string>
+    <string name="done_asked">Asked</string>
+    <string name="done_help">Your close contacts have been told</string>
+    <string name="done_answered">Sent</string>
+    <string name="done_coming">They know you\'re coming</string>
+    <string name="done_opened">Opened on your phone</string>
+    <string name="done_call">Ready to call on your phone</string>
+    <string name="done_sos_over">SOS ended</string>
+    <string name="done_sos_dropped">SOS was not sent</string>
+    <string name="fail_no_phone">Not sent. Your phone isn\'t connected.</string>
+    <string name="fail_no_answer">Your phone didn\'t answer. Try again.</string>
+    <string name="fail">That didn\'t work. Try again.</string>
+
+    <!-- Alerts over the whole screen -->
+    <string name="alert_siren"><xliff:g id="name" example="Mehmet">%1$s</xliff:g> is trying to reach you</string>
+    <string name="im_here">I\'m here</string>
+    <string name="alert_sos"><xliff:g id="name" example="Ayşe">%1$s</xliff:g>: SOS</string>
+    <string name="alert_sos_silent"><xliff:g id="name" example="Ayşe">%1$s</xliff:g>: silent SOS</string>
+    <string name="alert_sos_body">Needs help</string>
+    <string name="alert_sos_silent_body">Don\'t call, don\'t text.</string>
+    <string name="im_coming">I\'m coming</string>
+    <string name="knows_coming">Knows you\'re coming</string>
+    <string name="show_map">Show map on phone</string>
+    <string name="alert_checkin"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> is asking</string>
+    <string name="are_you_ok">Are you OK?</string>
+    <string name="alert_timer">Time\'s up</string>
+    <string name="alert_timer_body">If you don\'t answer, your close contacts will be told.</string>
+    <string name="alert_safe"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> is safe</string>
+    <string name="close">Close</string>
+
+    <!-- Notification channels, in the settings of the watch -->
+    <string name="channel_alerts">Urgent alerts</string>
+    <string name="channel_sos">Your own SOS</string>
+
+    <!-- Tile and watch face, in the pickers of the watch -->
+    <string name="tile_name">My family</string>
+    <string name="tile_description">How everyone is, I\'m OK and SOS</string>
+    <string name="complication_name">Family status</string>
+    <!-- On the tile instead of the button text -->
+    <string name="tile_sending">Sending</string>
+    <string name="tile_failed">Not sent</string>
+
+    <!-- Spoken by TalkBack only -->
+    <string name="spoken_send_sos">Send SOS</string>
+    <string name="spoken_open_sos">Open the SOS page</string>
+    <string name="spoken_open_person">Open details</string>
+    <string name="spoken_open_app">Open Fambrella</string>
+    <plurals name="spoken_fine">
+        <item quantity="one"><xliff:g id="fine" example="1">%1$d</xliff:g> of <xliff:g id="all" example="5">%2$d</xliff:g> family members is fine</item>
+        <item quantity="other"><xliff:g id="fine" example="4">%1$d</xliff:g> of <xliff:g id="all" example="5">%2$d</xliff:g> family members are fine</item>
+    </plurals>
+</resources>
