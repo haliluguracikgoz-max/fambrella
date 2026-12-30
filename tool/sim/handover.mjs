@@ -22,10 +22,10 @@ const OVERLAP = Number(options.overlap); // from "ready" to SIGTERM: 5.0 to 5.4 
 const AFTER = 25_000; //                    so long after SIGTERM the last one calls
 const PATIENCE = 45_000; //                 whatever has not arrived by then counts as lost
 
-const sos = { name: 'an SOS on the phones of the others', late: 1500 };
+const sos = { name: 'an SOS on the phones of the others', late: 1500, rings: true };
 const coming = { name: '"Geliyorum" on the phone in danger', late: 1500 };
 const report = { name: 'who was not reached, due after 10 s', late: 3500 }; // jobs are looked for every 2 s
-const siren = { name: 'a siren on the phone it is for', late: 1500 };
+const siren = { name: 'a siren on the phone it is for', late: 1500, rings: true };
 const found = { name: '"Buradayım" on the screen of who rang it', late: 1500 };
 const seen = new Map([sos, coming, report, siren, found].map((what) => [what, []]));
 
@@ -92,12 +92,14 @@ try {
   edge.close();
 }
 
-/** Notes how long it took until something arrived, and how often it came. */
+/** Notes how long it took until something arrived, and whether an alarm rang a second time. */
 async function expect(what, inbox, match, since, due = 0) {
   const item = await inbox.next(match, { within: PATIENCE, what: what.name }).catch(() => null);
   const took = item ? clock() - since - due : null;
   if (item) await timer(6000);
-  seen.get(what).push({ at: since + due, took, times: inbox.all(match).length });
+  // That somebody is coming is a state, which may be said again. An alarm may not.
+  const isTwice = what.rings && inbox.all(match).length > 1;
+  seen.get(what).push({ at: since + due, took, isTwice });
 }
 
 /** Zeynep calls for help, and Mehmet comes. */
@@ -142,7 +144,7 @@ async function rings({ ayse, zeynep }) {
   await zeynep.phone.answerSiren();
   const isAnswered = async () => (await ayse.list('/sirens').catch(() => [])).some((one) => one.id === id && one.targets[0].state === 'answered');
   while (!(await isAnswered()) && clock() - pressed < PATIENCE) await timer(100);
-  seen.get(found).push({ at: pressed, took: clock() - pressed < PATIENCE ? clock() - pressed : null, times: 1 });
+  seen.get(found).push({ at: pressed, took: clock() - pressed < PATIENCE ? clock() - pressed : null });
   await heard;
 }
 
@@ -188,13 +190,13 @@ function print(gone, gaps, http) {
   console.log(`${''.padEnd(46)}${['count', 'half under', '95 % under', 'slowest', 'late', 'twice', 'lost'].map((cell) => cell.padStart(12)).join('')}`);
   for (const [what, list] of seen) {
     const numbers = [
-      list.filter(({ took }) => took > what.late).length, list.filter(({ times }) => times > 1).length, list.filter(({ took }) => took === null).length,
+      list.filter(({ took }) => took > what.late).length, list.filter(({ isTwice }) => isTwice).length, list.filter(({ took }) => took === null).length,
     ];
     console.log(`   ${what.name.padEnd(43)}${String(list.length).padStart(12)}${spread(list.filter(({ took }) => took !== null).map(({ took }) => took)).padStart(36)}${numbers.map((number) => String(number).padStart(12)).join('')}`);
   }
   console.log(`   ${'a phone without connection'.padEnd(43)}${String(gaps.length).padStart(12)}${spread(gaps)}`);
-  const late = [...seen].flatMap(([what, list]) => list.filter(({ took, times }) => took === null || took > what.late || times > 1)
-    .map(({ at, took, times }) => ({ at, text: `${what.name}: ${took === null ? 'never' : `after ${Math.round(took)} ms`}${times > 1 ? `, ${times} times` : ''}` })));
+  const late = [...seen].flatMap(([what, list]) => list.filter(({ took, isTwice }) => took === null || took > what.late || isTwice)
+    .map(({ at, took, isTwice }) => ({ at, text: `${what.name}: ${took === null ? 'never' : `after ${Math.round(took)} ms`}${isTwice ? ', twice' : ''}` })));
   const inOrder = (list) => list.sort((a, b) => a.at - b.at)
     .map(({ at, text }) => `${`${Math.round(at - ended)}`.padStart(8)} ms  ${text}`).join('\n');
   if (late.length) console.log(`\nLate, twice or lost, by the time before or after SIGTERM\n${inOrder(late)}`);
@@ -202,6 +204,6 @@ function print(gone, gaps, http) {
   console.log(`\n${http.wrong.length} of ${http.count} questions of an app had no good answer\n${inOrder(http.wrong.slice(0, 20))}`);
   const errors = errorsIn([...old.log, ...young.log]);
   if (errors.length) console.log(`\nThe servers logged ${errors.length} errors, first: ${errors[0]}`);
-  const bad = [...seen].some(([, list]) => list.some(({ took, times }) => took === null || times > 1));
+  const bad = [...seen].some(([, list]) => list.some(({ took, isTwice }) => took === null || isTwice));
   process.exitCode = bad || errors.length ? 1 : 0;
 }

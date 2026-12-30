@@ -4,6 +4,7 @@ import { and, asc, eq, gt, inArray, isNull, like, lte, notInArray, or, sql, type
 import { jobs as table } from '../db/schema/index.ts';
 import type { Database } from './db.ts';
 import type { Logger } from './log.ts';
+import type { Neighbour } from './neighbour.ts';
 import { plus, type Clock, type Duration } from './time.ts';
 
 /**
@@ -45,8 +46,8 @@ export interface Jobs {
 
 export interface JobRunner {
   /**
-   * Frees the jobs that the server before us had started and perhaps never finished. If it is still at work, one of
-   * the two finishes first, and what the other one did is taken back.
+   * Frees the jobs that the server before us had started and perhaps never finished. For the moment when it is gone;
+   * should it still be at work, one of the two finishes first, and what the other one did is taken back.
    */
   takeOver(): Promise<void>;
   start(): void;
@@ -56,6 +57,7 @@ export interface JobRunner {
   runDue(): Promise<number>;
   /** Runs all jobs of these kinds one after the other, whenever they were to run. False when one of them failed. */
   runNow(kinds: JobKind[]): Promise<boolean>;
+  /** When the next one may start. */
   nextAt(): Promise<Date | null>;
 }
 
@@ -72,7 +74,12 @@ class Superseded extends Error {}
 /** As if it had never been tried. */
 const FRESH = { attempts: 0, claim: null, claimedUntil: null, lastError: null, failedAt: null };
 
-export function createJobs(ctx: { database: Database; clock: Clock; log: Logger }): Jobs & JobRunner {
+export function createJobs(ctx: {
+  database: Database;
+  clock: Clock;
+  log: Logger;
+  neighbour: Pick<Neighbour, 'isThere'>;
+}): Jobs & JobRunner {
   const { db } = ctx.database;
   const handlers = new Map<string, Handler>();
   const running = new Map<string, Promise<void>>();
@@ -81,17 +88,20 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
   let timer: NodeJS.Timeout | undefined;
   let polling: Promise<unknown> | undefined;
 
+  const notHere = () => (running.size > 0 ? notInArray(table.key, [...running.keys()]) : undefined);
+
   const claim = async (limit: number, which?: SQL): Promise<Row[]> => {
     const now = ctx.clock.now();
     const free = or(isNull(table.claimedUntil), lte(table.claimedUntil, now));
-    const notHere = running.size > 0 ? notInArray(table.key, [...running.keys()]) : undefined;
+    // A newer server beside us has planned kinds of which we know nothing. They are its business.
+    const known = ctx.neighbour.isThere() ? inArray(table.kind, [...handlers.keys()]) : undefined;
     // In a `with`, which PostgreSQL works out once because of its lock. A plain subquery it may ask again for every row
     // of the table, and as those already taken are skipped, that takes more than `limit`.
     const due = db.$with('due').as(
       db
         .select({ key: table.key })
         .from(table)
-        .where(and(isNull(table.failedAt), lte(table.runAt, now), free, notHere, which))
+        .where(and(isNull(table.failedAt), lte(table.runAt, now), free, notHere(), known, which))
         .orderBy(asc(table.runAt), asc(table.key))
         .limit(limit)
         .for('update', { skipLocked: true }),
@@ -156,10 +166,10 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
   const runAll = async (which?: SQL): Promise<number> => {
     let count = 0;
     for (;;) {
-      const [job] = await claim(1, which);
-      if (!job) return count;
-      await begin(job);
-      count += 1;
+      const claimed = await claim(1, which);
+      if (claimed.length === 0) return count;
+      for (const job of claimed) await begin(job);
+      count += claimed.length;
     }
   };
 
@@ -172,28 +182,29 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
 
   /**
    * Changes `key`, or everything below it. If that is the job which is running here, then only as long as it is ours:
-   * what somebody else has planned meanwhile is newer than what the job knew when it began.
+   * what somebody else has planned meanwhile is newer than what the job knew when it began. `how` hears whether the
+   * row under this key is the running job itself, which is as good as gone.
    */
-  const change = async (key: string, how: () => Promise<unknown>): Promise<void> => {
+  const change = async (key: string, how: (isItself: boolean) => Promise<unknown>): Promise<void> => {
     const own = inside.getStore();
     const isItself = own && (own.job.key === key || own.job.key.startsWith(`${key}:`));
     if (!isItself || own.isOver || own.changedItself) {
-      await how();
+      await how(false);
       return;
     }
     await db.transaction(async (tx) => {
       const [row] = await tx.select({ key: table.key }).from(table).where(mine(own.job)).for('update');
       if (!row) throw new Superseded();
       own.changedItself = true;
-      await how();
+      await how(own.job.key === key);
     });
   };
 
   const add = async (job: Job, keep: boolean) => {
     const values = { key: job.key, kind: job.kind, payload: job.payload, runAt: job.runAt };
-    await change(job.key, async () => {
+    await change(job.key, async (isItself) => {
       const insert = db.insert(table).values(values);
-      if (keep) await insert.onConflictDoNothing();
+      if (keep && !isItself) await insert.onConflictDoNothing();
       else await insert.onConflictDoUpdate({ target: table.key, set: { ...values, ...FRESH } });
     });
     if (job.runAt <= ctx.clock.now()) await ctx.database.afterCommit(wake);
@@ -213,7 +224,10 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
     },
     async takeOver() {
       const now = ctx.clock.now();
-      await db.update(table).set({ claimedUntil: now }).where(gt(table.claimedUntil, now));
+      await db
+        .update(table)
+        .set({ claimedUntil: now })
+        .where(and(gt(table.claimedUntil, now), notHere()));
     },
     start() {
       timer = setInterval(wake, EVERY_MS);
@@ -236,13 +250,13 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
       return (await db.select({ key: table.key }).from(table).where(these)).length === 0;
     },
     async nextAt() {
+      // One that somebody has taken may be started again only when its lease is over. `greatest` skips what is null.
+      const free = sql<Date | null>`min(greatest(${table.runAt}, ${table.claimedUntil}))`;
       const [row] = await db
-        .select({ runAt: table.runAt })
+        .select({ at: free.mapWith(table.runAt) })
         .from(table)
-        .where(isNull(table.failedAt))
-        .orderBy(asc(table.runAt))
-        .limit(1);
-      return row?.runAt ?? null;
+        .where(isNull(table.failedAt));
+      return row?.at ?? null;
     },
   };
 }
