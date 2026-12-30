@@ -17,7 +17,7 @@
   "addedBy": "ajouté par {name}",
   "changedBy": "modifié par {name}",
   "removedBy": "supprimé par {name}",
-  "mayNotEdit": "Seules peuvent le modifier la personne qui l’a ajouté, celles qui y participent, les admins et les aides à domicile.",
+  "mayNotEdit": "Pour le modifier, il faut l’avoir ajouté, y participer, ou être admin ou aide à domicile.",
   "endBeforeStart": "La fin ne peut pas être avant le début.",
   "nothingLeft": "La répétition s’arrêterait avant la première date."
 }

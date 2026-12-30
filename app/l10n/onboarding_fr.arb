@@ -42,7 +42,7 @@
   "onboardingApproximate": "Position approximative",
   "onboardingApproximateMeans": "Voit à peu près où vous êtes",
   "onboardingOff": "Position masquée",
-  "onboardingOffMeans": "Vous ne vous voyez pas sur la carte",
+  "onboardingOffMeans": "Aucun des deux ne voit l’autre sur la carte",
   "onboardingShareSome": "{n, plural, one{Partager avec {n} personne} other{Partager avec {n} personnes}}",
   "onboardingShareNone": "Continuer sans partager",
   "onboardingLocationTitle": "Votre position, même quand l’application est fermée",

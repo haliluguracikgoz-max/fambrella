@@ -16,7 +16,7 @@
   "healthReadableWhy": "Toute personne qui vous aide la voit sans code",
   "healthPrivate": "Visible seulement par vous, les admins et les aides à domicile",
   "healthNobodySees": "Personne ne peut la voir",
-  "healthOnlyThey": "Modifiable par {name} uniquement",
+  "healthOnlyThey": "Modifiable seulement par {name}",
   "healthYears": "{n, plural, one{{n} an} other{{n} ans}}",
   "healthAllergy": "{n, plural, one{Allergie} other{Allergies}}",
   "healthCondition": "{n, plural, one{Maladie} other{Maladies}}",

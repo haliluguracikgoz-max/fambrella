@@ -15,7 +15,7 @@
   "endsBeforeStart": "Le dernier jour ne peut pas être avant le premier.",
   "missedTitle": "{name} a peut-être manqué {count, plural, =1 {une prise} one {# prise} other {# prises}}",
   "missedBody": "{med}, prise de {time}. Peut-être faite, mais pas notée.",
-  "missedOfflineBody": "{med}, prise de {time}. Le téléphone était injoignable, elle a très bien pu être faite.",
+  "missedOfflineBody": "{med}, prise de {time}. Peut-être faite, mais le téléphone était injoignable.",
   "lateTitle": "{name} a finalement pris {count, plural, one {son médicament} other {ses médicaments}}",
   "lateBody": "{med}, à {time}.",
   "onTimeTitle": "{name} a pris {count, plural, one {son médicament} other {ses médicaments}} à l’heure",
