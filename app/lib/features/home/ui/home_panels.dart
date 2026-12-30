@@ -31,11 +31,7 @@ HomePanel everybodyPanel(FamilyState family, Lights light) => HomePanel(
   part: _list,
   body: Padding(
     padding: const EdgeInsets.only(top: 4, bottom: 8),
-    child: _People(
-      family,
-      light,
-      last: family.active.length > 2 ? const _AskEverybody() : null,
-    ),
+    child: _People(family, light),
   ),
 );
 
@@ -481,18 +477,16 @@ class _ShareAgain extends ConsumerWidget {
 
 /// Everybody but me, with hairlines that start at the names.
 class _People extends StatelessWidget {
-  const _People(this.family, this.light, {this.last});
+  const _People(this.family, this.light);
 
   final FamilyState family;
   final Lights light;
-  final Widget? last;
 
   @override
   Widget build(BuildContext context) => FbGroup.people(
     children: [
       for (final member in family.others)
         _PersonRow(member, onTap: () => light(member.id)),
-      ?last,
     ],
   );
 }
@@ -535,18 +529,6 @@ class _PersonRow extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// What goes to everybody stands where everybody is, and says what a tap sends.
-class _AskEverybody extends StatelessWidget {
-  const _AskEverybody();
-
-  @override
-  Widget build(BuildContext context) => _Row(
-    onTap: () => unawaited(context.push<void>(Links.askEverybody)),
-    leading: const SizedBox(width: 44, child: Icon(FbIcons.handWaving)),
-    child: Text(context.l10n.homeAskEverybody, style: context.type.body),
-  );
 }
 
 class _Row extends StatelessWidget {
