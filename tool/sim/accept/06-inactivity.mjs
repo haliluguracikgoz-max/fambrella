@@ -47,7 +47,7 @@ export default feature(6, 'Inactivity', ({ proves }) => {
     // Until ten it is quiet for two hours. The morning starts anew: nobody is asked right after getting up.
     await world.until('12:59', { step: '30 min' });
     await nermin.phone.envelopes.none('checkin.ask');
-    await world.pass('1.5 min');
+    await world.pass('7 min'); // right after a sign of life the server waits a few minutes for what the phone may still have to say
     await isAsked(nermin, 1);
     await ayse.hearsNothing('checkin', 'Nermin');
   }, { within: '3 min' });

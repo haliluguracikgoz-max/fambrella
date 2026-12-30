@@ -126,7 +126,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     await ayse.phone.envelopes.next('sos.end');
     await mehmet.phone.goTo(AT.kadikoy);
     await soon(async () => assert.equal(await stateOf(ayse, mehmet), 'paused'));
-    near((await ayse.locates(mehmet)).point, AT.work);
+    near((await ayse.locates(mehmet)).point, AT.karakoy); // where he was during the SOS stays readable, and nothing new comes
   });
 
   proves('When a *child* stops it, the admins are told, as with sharing.', async ({ household }) => {

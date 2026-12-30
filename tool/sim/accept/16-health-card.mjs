@@ -20,13 +20,14 @@ async function withCard({ household }) {
 
 export default feature(16, 'Health card on the lock screen', ({ proves, onPhone }) => {
   proves('Blood type, allergies, conditions, medicines (from 2, if allowed), notes and emergency contacts with a call button.', async (stage) => {
-    const { zeynep } = await withCard(stage);
+    const { ayse, zeynep } = await withCard(stage);
     const { healthCard } = await zeynep.phone.configured(
-      (config) => config.healthCard?.contacts.length === 1 && config.healthCard.medicines.length === 1, { what: 'the card' },
+      (config) => config.healthCard?.contacts[0]?.name === SELIN.name && config.healthCard.medicines.length === 1, { what: 'the card' },
     );
     assert.deepEqual(healthCard, {
       name: 'Zeynep', birthDate: CARD.birthDate, bloodType: 'A+', allergies: ['Penisilin'], conditions: ['Astım'], notes: CARD.notes,
-      medicines: [{ name: 'Ventolin', dose: '1 puf' }], contacts: [SELIN],
+      medicines: [{ name: 'Ventolin', dose: '1 puf' }],
+      contacts: [SELIN, { name: 'Ayşe', phone: ayse.number, relation: null }], // three places: first whom she chose, then her close contacts
     });
   });
 

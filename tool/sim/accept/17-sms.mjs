@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
 import { sleep } from '../lib/time.mjs';
-import { AT, SELIN, ids, knows, same, soon } from './stage.mjs';
+import { AT, SELIN, ids, knows, same, soon, sosOf } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child' };
 
@@ -32,7 +32,7 @@ export default feature(17, 'SOS by SMS', ({ proves, onPhone }) => {
     const { data } = await mehmet.phone.alarms.next('sos.start', { within: '15 s' });
     assert.equal(data.name, 'Zeynep');
     await soon(async () => {
-      const { responses } = await zeynep.get(`/sos/${data.sosId}`);
+      const { responses } = await sosOf(zeynep, data.sosId);
       assert.deepEqual(responses.map(({ sms }) => sms), [true, true]);
     });
   });

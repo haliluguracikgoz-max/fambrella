@@ -75,6 +75,15 @@ export const SELIN = { name: 'Selin', phone: '+905550000008', relation: 'Teyze' 
 export const knows = (person, ...contacts) =>
   person.put(`/members/${person.id}/emergency-contacts`, { items: contacts.map((contact) => ({ id: randomUUID(), ...contact })) });
 
+/** What this person finds under this SOS, also when it is over, or undefined. An SOS belongs to people and not to a family. */
+export async function sosOf({ app }, id) {
+  const { status, body } = await app.ask('GET', `/me/sos/${id}`);
+  assert.ok([200, 404].includes(status), `/me/sos/:id answers ${status}`);
+  return status === 200 ? body : undefined;
+}
+/** Every SOS that is running now and that this person knows of. */
+export const running = async ({ app }) => (await app.get('/me/sos')).items;
+
 export const ids = (...people) => people.map(({ id }) => id);
 
 /** The same things in any order. */

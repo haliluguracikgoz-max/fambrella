@@ -4,7 +4,7 @@ import { feature } from '../lib/accept.mjs';
 import { Track } from '../lib/geo.mjs';
 import { about } from '../lib/people.mjs';
 import { sleep } from '../lib/time.mjs';
-import { AT, PLACES, ids, prescribe, same, soon, write } from './stage.mjs';
+import { AT, PLACES, ids, prescribe, running, same, soon, sosOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child' }; // Ayşe is Zeynep's close contact
 
@@ -52,11 +52,11 @@ export default feature(26, 'Everything twice, and a quiet configuration', ({ als
       await zeynep.phone.goTo(AT.school);
       const { id } = await zeynep.phone.sos();
       for (const person of [ayse, mehmet]) await once(person, 'sos.start', 'the SOS');
-      const [sos, ...more] = await ayse.list('/sos?status=active');
+      const [sos, ...more] = await running(ayse);
       assert.deepEqual([sos.id, more.length], [id, 0]);
       await zeynep.phone.goTo(AT.library);
       await zeynep.phone.settled();
-      const { track } = await ayse.get(`/sos/${id}`);
+      const { track } = await sosOf(ayse, id);
       assert.equal(new Set(track.map((point) => JSON.stringify(point))).size, track.length, 'a position stands there twice');
       await zeynep.phone.safe();
       for (const person of [ayse, mehmet]) await once(person, 'sos.end', 'its end');
