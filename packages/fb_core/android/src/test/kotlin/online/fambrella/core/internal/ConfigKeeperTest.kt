@@ -92,6 +92,19 @@ class ConfigKeeperTest {
     }
 
     @Test
+    fun `looks again without an announcement, once a minute at most`() = runTest {
+        val keeper = keeper()
+        answer = version(5)
+        repeat(3) { keeper.renew() }
+        runCurrent()
+        assertEquals(1, asked)
+        advanceTimeBy(61_000)
+        keeper.renew()
+        runCurrent()
+        assertEquals(2, asked)
+    }
+
+    @Test
     fun `an answer that is no configuration changes nothing`() = runTest {
         val keeper = keeper()
         answer = version(5)
@@ -114,6 +127,27 @@ class ConfigKeeperTest {
         assertNull(keeper.live.value)
         keeper.setLive(LiveRequest(now().minusSeconds(1), 10))
         assertNull(keeper.live.value)
+    }
+
+    @Test
+    fun `sign-out in the middle of an SOS leaves nobody else`() = runTest {
+        val keeper = keeper()
+        answer = version(
+            5,
+            ""","owner":{"userId":"u","displayName":"Elif","families":[{"familyId":"f","familyName":"Aile"}]},"tracking":{"enabled":true},
+            "geofences":[{"id":"p","lat":1,"lng":1,"radiusM":100}],"sos":{"smsRecipients":[{"name":"Can","phone":"+90 555 000 00 03"}]},
+            "healthCard":{"bloodType":"A"},"reminders":[{"id":"r"}],"summary":{"members":[]}""",
+        )
+        keeper.fetch()
+        keeper.forgetFamily()
+        val left = keeper().apply { load() }.config.value!!.raw
+        assertEquals(setOf("version", "owner", "tracking", "sos"), left.keys)
+        assertEquals("""{"userId":"u","displayName":"Elif"}""", left["owner"].toString())
+        // The next word of the server brings its own version.
+        answer = version(5)
+        keeper.hint(5)
+        runCurrent()
+        assertEquals(setOf("version"), keeper.config.value!!.raw.keys)
     }
 
     @Test

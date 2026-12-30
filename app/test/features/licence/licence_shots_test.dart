@@ -22,6 +22,19 @@ void main() {
     await tester.settle();
   }
 
+  // Zeynep is 15.
+  void Function(TestApp) child(
+    Json licence, [
+    void Function(FakeShop shop)? change,
+  ]) => (app) {
+    setLicence(app, licence, me: 'zeynep');
+    store(change)(app);
+  };
+  Future<void> buy(WidgetTester tester, TestApp app) async {
+    await tester.tap(find.text(app.l10n.licenceBuy));
+    await tester.settle();
+  }
+
   shotScreen(
     'licence',
     'trial',
@@ -109,7 +122,7 @@ void main() {
     'licence',
     'other-account',
     Links.licence,
-    looks: const [Look.tr, Look.deLarge],
+    looks: const [Look.tr, Look.deLarge, Look.ar],
     prepare: over(endedJson, (shop) => shop.bought = Checkout.elsewhere),
     act: subscribe,
   );
@@ -150,5 +163,75 @@ void main() {
     looks: const [Look.tr],
     prepare: over(endedJson),
     act: (tester, app) => tester.tap(find.byTooltip(app.l10n.settingsTitle)),
+  );
+  shotScreen(
+    'licence',
+    'child',
+    Links.licence,
+    me: 'zeynep',
+    looks: const [...Look.all, Look.trLarge],
+    prepare: store(),
+  );
+  shotScreen(
+    'licence',
+    'child-ended',
+    Links.licence,
+    me: 'zeynep',
+    looks: const [Look.tr, Look.trDark, Look.deLarge],
+    prepare: child(endedOnceJson),
+  );
+  shotScreen(
+    'licence',
+    'child-simple',
+    Links.licence,
+    me: 'zeynep',
+    looks: const [Look.tr, Look.deLarge, Look.ar],
+    prepare: (app) {
+      child(endedJson)(app);
+      useBigButtons(app, me: 'zeynep');
+    },
+  );
+  shotScreen(
+    'licence',
+    'child-waits',
+    Links.licence,
+    me: 'zeynep',
+    looks: const [Look.tr, Look.deLarge],
+    prepare: child(endedJson, (shop) => shop.bought = Checkout.waits),
+    act: buy,
+  );
+  shotScreen(
+    'licence',
+    'child-waits-trial',
+    Links.licence,
+    me: 'zeynep',
+    looks: const [Look.tr, Look.ar],
+    prepare: store((shop) => shop.bought = Checkout.waits),
+    act: buy,
+  );
+  shotScreen(
+    'licence',
+    'child-active',
+    Links.licence,
+    me: 'zeynep',
+    looks: const [Look.tr, Look.trDark],
+    prepare: child(paidYearJson()),
+  );
+  shotScreen(
+    'licence',
+    'child-next-year',
+    Links.licence,
+    me: 'zeynep',
+    looks: const [Look.tr, Look.deLarge],
+    prepare: child(yearNearlyOverJson),
+  );
+  shotScreen(
+    'licence',
+    'child-next-year-waits',
+    Links.licence,
+    me: 'zeynep',
+    looks: const [Look.tr],
+    prepare: child(yearNearlyOverJson, (shop) => shop.bought = Checkout.waits),
+    act: buy,
   );
 }

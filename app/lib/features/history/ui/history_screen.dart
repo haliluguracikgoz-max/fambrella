@@ -33,6 +33,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   late DateTime? _litAt = widget.at;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showAskedFor());
+  }
+
+  /// The moment somebody came for may stand further down in the list.
+  void _showAskedFor() {
+    if (mounted && widget.at != null) unawaited(_uncoverMap(toLit: true));
+  }
+
+  @override
   void dispose() {
     _cover.dispose();
     _sheet.dispose();
@@ -85,8 +96,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         curve: FbMotion.ease,
       );
     }
+    if (!toLit) return;
+    // Until then the key is at the row that was lit before.
+    await WidgetsBinding.instance.endOfFrame;
     final row = _litRow.currentContext;
-    if (!toLit || row == null || !row.mounted) return;
+    if (row == null || !row.mounted) return;
     await Scrollable.ensureVisible(
       row,
       alignment: 0.5,
@@ -105,7 +119,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final member = family?.member(widget.id);
     final read = ref.watch(historyProvider(of));
     ref.listen(historyProvider(of), (before, now) {
-      if (before?.valueOrNull == null) _showWhole(now.valueOrNull?.value);
+      if (before?.valueOrNull != null) return;
+      _showWhole(now.valueOrNull?.value);
+      _showAskedFor();
     });
     final history = read.hasError ? null : read.valueOrNull?.value;
     final lit = history == null ? null : _litOf(history);
@@ -213,27 +229,16 @@ class _Skeleton extends StatelessWidget {
   const _Skeleton();
 
   @override
-  Widget build(BuildContext context) => FbSkeletonPulse(
-    child: Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const FbSkeleton(width: 220, height: 22, radius: 11),
-          const SizedBox(height: 10),
-          for (final width in const [44.0, 148.0, 72.0, 160.0, 96.0])
-            SizedBox(
-              height: 48,
-              child: Row(
-                children: [
-                  const FbSkeleton(width: 40),
-                  const SizedBox(width: 16),
-                  FbSkeleton(width: width),
-                ],
-              ),
-            ),
-        ],
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(20, 20, 20, 10),
+        child: FbSkeletonPulse(
+          child: FbSkeleton(width: 220, height: 22, radius: 11),
+        ),
       ),
-    ),
+      DaySkeleton(),
+    ],
   );
 }

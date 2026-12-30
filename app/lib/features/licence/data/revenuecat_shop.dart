@@ -13,6 +13,7 @@ class RevenueCatShop implements Shop {
   RevenueCatShop(this._key);
 
   static const _offering = 'default';
+  static const _single = 'year';
   static const _entitlement = 'full';
   static const _aYear = {'P1Y', 'P12M'};
   static const _patience = Duration(seconds: 15);
@@ -24,15 +25,19 @@ class RevenueCatShop implements Shop {
   Future<void> _turn = Future.value();
 
   @override
-  Future<Offer> offer(String licenceId) => _ask(licenceId, () async {
-    final package = await _package().timeout(_patience);
-    return Offer(price: package.storeProduct.priceString);
-  });
+  Future<Offer> offer(String licenceId, Product product) =>
+      _ask(licenceId, () async {
+        final package = await _package(product).timeout(_patience);
+        return Offer(price: package.storeProduct.priceString);
+      });
 
   @override
-  Future<Checkout> buy(String licenceId) => _ask(licenceId, () async {
+  Future<Checkout> buy(
+    String licenceId,
+    Product product,
+  ) => _ask(licenceId, () async {
     try {
-      final package = await _package().timeout(_patience);
+      final package = await _package(product).timeout(_patience);
       await Purchases.purchase(PurchaseParams.package(package));
       return Checkout.paid;
     } on PlatformException catch (e) {
@@ -42,8 +47,12 @@ class RevenueCatShop implements Shop {
         case PurchasesErrorCode.paymentPendingError:
           return Checkout.waits;
         case PurchasesErrorCode.productAlreadyPurchasedError:
-          // On another phone, or for another e-mail.
-          return _restore();
+          // A subscription: on another phone, or for another e-mail. A single year
+          // can be bought again and again, unless the last one is not final yet.
+          return switch (product) {
+            Product.subscription => _restore(),
+            Product.year => Checkout.waits,
+          };
         case final code when _isElsewhere(code):
           return Checkout.elsewhere;
         default:
@@ -82,15 +91,21 @@ class RevenueCatShop implements Shop {
     PurchasesErrorCode.purchaseBelongsToOtherUser,
   }.contains(code);
 
-  /// The page says "a year". Whatever lasts longer or shorter must not be sold on it.
-  Future<Package> _package() async {
-    final offerings = await Purchases.getOfferings();
-    final annual = offerings.getOffering(_offering)?.annual;
-    if (annual == null ||
-        !_aYear.contains(annual.storeProduct.subscriptionPeriod)) {
-      throw const ShopError(ShopProblem.silent);
-    }
-    return annual;
+  /// The page says "a year", and whether it renews itself. Nothing else must be sold on
+  /// it.
+  Future<Package> _package(Product product) async {
+    final offering = (await Purchases.getOfferings()).getOffering(_offering);
+    final package = switch (product) {
+      Product.subscription => offering?.annual,
+      Product.year => offering?.getPackage(_single),
+    };
+    final period = package?.storeProduct.subscriptionPeriod;
+    final isIt = switch (product) {
+      Product.subscription => _aYear.contains(period),
+      Product.year => period == null,
+    };
+    if (package == null || !isIt) throw const ShopError(ShopProblem.silent);
+    return package;
   }
 
   /// One after the other, and always as [licenceId]: nobody pays for whoever used this

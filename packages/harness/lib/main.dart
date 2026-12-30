@@ -94,6 +94,7 @@ class _HarnessPageState extends State<HarnessPage> with WidgetsBindingObserver {
       'private' => () => _core.keepPrivate(rest.first == 'on'),
       'bright' => () => _core.keepScreenOn(rest.first == 'on'),
       'fix' => () => _core.fix(Guard.values.byName(rest.first)),
+      'app-settings' => _core.openAppSettings,
       _ => null,
     };
     if (call == null) return _say('unknown command $name');

@@ -26,6 +26,15 @@ enum LicenceState {
 /// Where somebody has bought it, and where it is changed and cancelled.
 enum LicenceStore { play, app }
 
+/// What was bought.
+enum LicenceKind {
+  /// Goes on by itself until the person cancels.
+  subscription,
+
+  /// Paid once, over after that.
+  year,
+}
+
 /// What lets a person use the app. It belongs to the account: every phone on which they
 /// sign in has the same.
 @immutable
@@ -36,6 +45,7 @@ class Licence {
     this.until,
     this.renews = false,
     this.store,
+    this.kind,
     this.hasAlarms = true,
   });
 
@@ -48,6 +58,9 @@ class Licence {
     store: json['store'] == null
         ? null
         : json.choice('store', LicenceStore.values, or: LicenceStore.play),
+    kind: json['kind'] == null
+        ? null
+        : json.choice('kind', LicenceKind.values, or: LicenceKind.subscription),
     hasAlarms: json.flag('alarms', or: true),
   );
 
@@ -64,6 +77,9 @@ class Licence {
   /// Null as long as nothing was bought.
   final LicenceStore? store;
 
+  /// Null as long as nothing was bought.
+  final LicenceKind? kind;
+
   /// Whether this phone can hold and hear an SOS, whatever [state] says.
   final bool hasAlarms;
 
@@ -76,12 +92,23 @@ class Licence {
     return until != null && until.isAfter(clock.now()) ? until : null;
   }
 
+  /// The last days of a single year, from the first message about its end on. Nothing
+  /// renews it, so the next one is offered then.
+  bool get isYearNearlyOver {
+    final end = comingEnd;
+    return state == LicenceState.active &&
+        kind == LicenceKind.year &&
+        end != null &&
+        end.difference(clock.now()) < const Duration(days: 3);
+  }
+
   Json toJson() => {
     'licenceId': id,
     'state': state.wire,
     'until': until == null ? null : timeToJson(until!),
     'renews': renews,
     'store': store?.wire,
+    'kind': kind?.wire,
     'alarms': hasAlarms,
   };
 
@@ -90,6 +117,7 @@ class Licence {
     state: LicenceState.ended,
     until: until,
     store: store,
+    kind: kind,
     hasAlarms: hasAlarms,
   );
 
@@ -101,10 +129,12 @@ class Licence {
       other.until == until &&
       other.renews == renews &&
       other.store == store &&
+      other.kind == kind &&
       other.hasAlarms == hasAlarms;
 
   @override
-  int get hashCode => Object.hash(id, state, until, renews, store, hasAlarms);
+  int get hashCode =>
+      Object.hash(id, state, until, renews, store, kind, hasAlarms);
 }
 
 /// The licence of whoever is signed in, known from the first frame on. Null while nobody
