@@ -879,14 +879,9 @@ const steps = {
     await mock('config', { inactivity: { enabled: false }, question: false });
   },
 
-  /** What else may light the screen or open it: calls, a phone without a lock, and our own question. */
+  /** What else may light the screen or push the lock screen aside: calls, and our own question. */
   async person() {
     await mock('config', { inactivity: { enabled: true }, question: true });
-    const before = {};
-    for (const name of ['system screen_off_timeout', 'global stay_on_while_plugged_in']) before[name] = await sh(`settings get ${name}`);
-    await sh('settings put system screen_off_timeout 30000; settings put global stay_on_while_plugged_in 0');
-
-    // Our virtual phone has no lock screen of its own. Without one Android calls every light an unlocking.
     const hadNone = (await sh('locksettings get-disabled')).trim() === 'true';
     await sh('locksettings set-disabled false');
 
@@ -907,7 +902,24 @@ const steps = {
     }
     await sh('cmd audio set-ringer-mode NORMAL');
 
-    // The lock screen that is there now stays until it was opened once more.
+    await lock();
+    await nobody('our own question, loud and on the whole screen', 30_000, async () => {
+      await mock('send', { template: 'checkin.ask', level: 2 });
+      await sleep(8000);
+      say(`in front: ${(await sh('dumpsys activity activities | grep -m1 topResumedActivity')).trim()}`);
+    });
+    await sh(`input keyevent HOME; locksettings set-disabled ${hadNone}`);
+    await mock('config', { inactivity: { enabled: false }, question: false });
+  },
+
+  /** A phone without a lock screen, for which Android calls every light an unlocking. Only touching it tells of a person. */
+  async nolock() {
+    await mock('config', { inactivity: { enabled: true }, question: true });
+    const before = {};
+    for (const name of ['system screen_off_timeout', 'global stay_on_while_plugged_in']) before[name] = await sh(`settings get ${name}`);
+    await sh('settings put system screen_off_timeout 30000; settings put global stay_on_while_plugged_in 0');
+    const hadNone = (await sh('locksettings get-disabled')).trim() === 'true';
+    // A lock screen that is there now stays until it was opened once more.
     await sh('locksettings set-disabled true; input keyevent WAKEUP; sleep 1; wm dismiss-keyguard; sleep 2');
     await lock();
     await nobody('no lock at all, the screen goes on and dark again', 40_000, wake);
@@ -918,15 +930,7 @@ const steps = {
       }
       say(`the screen: ${(await sh('dumpsys power')).match(/mWakefulness=\w+/)?.[0]}, a lock screen: ${await isLocked() ? 'yes' : 'no'}`);
     });
-    for (const [name, value] of Object.entries(before)) await sh(`settings put ${name} ${value}`);
-
-    await sh('locksettings set-disabled false');
-    await lock();
-    await nobody('our own question, loud and on the whole screen', 30_000, async () => {
-      await mock('send', { template: 'checkin.ask', level: 2 });
-      await sleep(8000);
-      say(`in front: ${(await sh('dumpsys activity activities | grep -m1 topResumedActivity')).trim()}`);
-    });
+    for (const [name, value] of Object.entries(before)) await sh(value === 'null' ? `settings delete ${name}` : `settings put ${name} ${value}`);
     await sh(`input keyevent HOME; locksettings set-disabled ${hadNone}`);
     await mock('config', { inactivity: { enabled: false }, question: false });
   },
