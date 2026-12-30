@@ -225,6 +225,13 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 | a phone that cannot be reached | Sem contato com o celular de Ayşe | Ayşe: celular sem contato: a label, not a sentence |
 | it ended by itself | foi encerrado automaticamente | se encerrou sozinho |
 | a page of the app | tela | página: that is in a browser |
+| start (an SOS, a timer, a trip) | Iniciar | Ligar: that is a phone call; Sair, for a trip: also "sign out" |
+| try it | Treinar the SOS, where one practises something; Testar the siren, a notification, the accident alert, which only make a noise | one word for both |
+| a dose that nobody has confirmed | Dose das 09:00 sem confirmação | não foi tomada: nobody knows that, and a second pill would be dangerous |
+| whom one may tell of a silent SOS | só à polícia ou à ambulância | serviços de emergência: one has to know at once who that is |
+| trip | trajeto; "Chegada não confirmada", when nobody saw the arrival | viagem: with suitcases |
+| around 10:10 | por volta das 10:10; "pelas 10:10" in a small button | umas 10:10; ca. |
+| consent, health card, conditions | consentimento (retirar), ficha médica, problemas de saúde | autorização, cartão, doenças |
 
 - Roles, on every phone the same for women and men: Admin principal, Admin, Pessoa adulta, Familiar de mais idade, 13–17 anos, Ajuda a cuidar, Ajudante. Several admins: os admins.
 - Nobody knows whether Can is he or she. A person is the subject of a verb ("Can chegou", "Can está sem contato"), never of a word with a gender ("atrasado", "convidado"), and the others are "essa pessoa", "quem você escolheu", "sua família". Names stand where no article is needed: "o celular de Can" and "a localização de Can" are fine, "do Can" is not.
