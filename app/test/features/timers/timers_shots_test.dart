@@ -48,6 +48,20 @@ void main() {
   shot('start', const [], looks: Look.all);
   shot('start-alone', const [], family: familyJson(who: ['ayse']));
   shot(
+    'start-app-off',
+    const [],
+    family: familyJson(
+      change: {
+        'ayse': {
+          'closeContactIds': ['nermin'],
+        },
+        'mehmet': {
+          'presence': {'state': 'paused', 'off': true},
+        },
+      },
+    ),
+  );
+  shot(
     'start-offline',
     const [],
     act: (tester, app) async {

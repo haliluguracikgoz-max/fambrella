@@ -235,5 +235,17 @@
   "safetySirenWho": "Who may sound a siren on your phone?",
   "safetyTrySiren": "Try the siren",
   "safetyPausedMe": "Protection is off. Until you switch it on, none of this works except SOS.",
-  "safetyPausedThem": "Their protection is off. Until they switch it on, none of this works."
+  "safetyPausedThem": "Their protection is off. Until they switch it on, none of this works.",
+  "safetyAppOffThem": "Fambrella is off on their phone. None of this works at the moment.",
+  "safetyFirstOff": "{n, plural, one{{names}: Fambrella is off on their phone. Choose somebody else.} other{{names}: Fambrella is off on their phones. Choose somebody else.}}",
+  "@safetyFirstOff": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  }
 }

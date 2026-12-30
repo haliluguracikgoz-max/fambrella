@@ -147,7 +147,8 @@ class SafetySettings {
 }
 
 /// Who hears first when something is wrong with [member]. The server decides the same way
-/// when nobody was chosen: the owner, and for the owner the first adult.
+/// when nobody was chosen: the owner, and for the owner the first adult, of those whose app
+/// is not off. Whom somebody has chosen stays, also when nothing reaches them.
 List<Member> firstToHear(FamilyState family, Member member) {
   final others = [
     for (final other in family.active)
@@ -158,9 +159,11 @@ List<Member> firstToHear(FamilyState family, Member member) {
       ...others.where((other) => other.id == id),
   ];
   if (chosen.isNotEmpty) return chosen;
+  Member? firstOf(Iterable<Member> some) =>
+      some.where((other) => other.role == Role.owner).firstOrNull ??
+      some.where((other) => other.role.isAdult).firstOrNull;
   final first =
-      others.where((other) => other.role == Role.owner).firstOrNull ??
-      others.where((other) => other.role.isAdult).firstOrNull;
+      firstOf(others.where((other) => !other.isAppOff)) ?? firstOf(others);
   return [?first];
 }
 

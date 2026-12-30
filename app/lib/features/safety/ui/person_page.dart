@@ -42,7 +42,9 @@ class PersonSafetyPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FirstFaces(first),
-          if (member.presence?.state == PresenceState.paused)
+          if (member.isAppOff)
+            NotWatched(l10n.safetyAppOffThem)
+          else if (member.presence?.state == PresenceState.paused)
             NotWatched(l10n.safetyPausedThem),
           FbData(
             value: settings,

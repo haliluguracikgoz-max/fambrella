@@ -2,6 +2,7 @@ import '../../support/app.dart';
 import '../../support/safety.dart';
 
 const _person = '/member/kemal/safety';
+const _off = {'state': 'paused', 'off': true};
 
 /// "Güvenlik" of a person and of oneself, as in `docs/SCREENS.md`, "f-safety".
 void main() {
@@ -65,6 +66,19 @@ void main() {
     'person-off',
     _person,
     settings: safetyJson(until: '2027-01-06', night: true),
+  );
+  shot(
+    'person-app-off',
+    _person,
+    family: familyJson(
+      change: {
+        'kemal': {
+          'closeContactIds': ['nermin', 'mehmet'],
+          'presence': _off,
+        },
+        'mehmet': {'presence': _off},
+      },
+    ),
   );
   shot('person-never', _person, settings: safetyJson(watches: false));
   shot(

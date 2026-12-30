@@ -169,6 +169,9 @@ class Member {
 
   bool get isActive => status == MemberStatus.active;
 
+  /// See [Presence.isOff]: no question and no first alarm reaches this person.
+  bool get isAppOff => presence?.isOff ?? false;
+
   String get firstName => name.trim().split(RegExp(r'\s+')).first;
 
   /// What the avatar shows.

@@ -326,6 +326,55 @@ void main() {
     expect(find.textContaining('Koruması kapalı.'), findsOneWidget);
   });
 
+  testApp('nor for somebody whose app is off', (tester, app) async {
+    keep(app, _kemal, safetyJson());
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        change: {
+          'kemal': {
+            'presence': {'state': 'paused', 'off': true},
+          },
+        },
+      ),
+    );
+    await app.open(tester, path: '/member/kemal/safety');
+    await tester.settle();
+    expect(
+      find.textContaining('Fambrella telefonunda kapalı.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Koruması kapalı.'), findsNothing);
+  });
+
+  testApp('whoever hears nothing is not named as the first to hear', (
+    tester,
+    app,
+  ) async {
+    keep(app, _kemal, safetyJson());
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        change: {
+          'kemal': {
+            'closeContactIds': ['mehmet', 'nermin'],
+          },
+          'mehmet': {
+            'presence': {'state': 'paused', 'off': true},
+          },
+        },
+      ),
+    );
+    await app.open(tester, path: '/member/kemal/safety');
+    await tester.settle();
+    expect(find.text('Kemal için önce Nermin haber alır'), findsWidgets);
+    await tester.tap(
+      find.text('Mehmet: Fambrella telefonunda kapalı. Başka birini seç.'),
+    );
+    await tester.settle();
+    expect(find.byType(FbSheet), findsOneWidget);
+  });
+
   testApp('the menu leads there', (tester, app) async {
     app.replace.add(
       featureModulesProvider.overrideWithValue([

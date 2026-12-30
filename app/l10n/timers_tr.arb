@@ -7,6 +7,7 @@
   "timersOther": "Başka",
   "timersHowLong": "Ne kadar sürsün?",
   "timersWhat": "Ne yapıyorsun?",
+  "timersAppOff": "{n, plural, one{{names} burada yok: Fambrella telefonunda kapalı.} other{{names} burada yok: Fambrella telefonlarında kapalı.}}",
   "timersTheySee": "{rest, select, some{Haber alırlarsa bunu, yerini ve geldiğin yolu görürler. Onlara ulaşılamazsa ailen haber alır, ama yerini görmez.} other{Haber alırlarsa bunu, yerini ve geldiğin yolu görürler.}}",
   "timersStart": "Başlat",
   "timersNotStarted": "Süre başlamadı, bağlantı yok",

@@ -84,6 +84,32 @@ void main() {
       expect(tester.widget<FbButton>(button('Başlat')).onPressed, isNull);
     });
 
+    testApp('nobody relies on somebody whose app is off', (tester, app) async {
+      Json away() => {
+        'presence': {'state': 'paused', 'off': true},
+      };
+      app.server.answer(
+        'GET $familyPath',
+        familyJson(change: {'mehmet': away()}),
+      );
+      await open(tester, app);
+      expect(
+        find.text('30 dakika içinde “İyiyim” demezsen kim haber alsın?'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Mehmet burada yok: Fambrella telefonunda kapalı.'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(RegExp(r'^Mehmet$')), findsNothing);
+      await tester.tap(find.bySemanticsLabel(RegExp('^Nermin')));
+      await tester.settle();
+      expect(
+        find.text('30 dakika içinde “İyiyim” demezsen Nermin haber alır'),
+        findsOneWidget,
+      );
+    });
+
     testApp('without internet it says that nothing runs', (tester, app) async {
       await open(tester, app);
       app.setOnline(false);

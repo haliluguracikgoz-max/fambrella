@@ -29,7 +29,7 @@ class _StartPageState extends ConsumerState<StartPage> {
 
   late Set<String> _chosen = {
     for (final member in firstToHear(widget.family, widget.family.me))
-      member.id,
+      if (!member.isAppOff) member.id,
   };
   int _minutes = 30;
   bool _isOther = false;
@@ -42,7 +42,10 @@ class _StartPageState extends ConsumerState<StartPage> {
     super.dispose();
   }
 
-  List<Member> get _people => activeOf(_chosen, widget.family);
+  List<Member> get _people => [
+    for (final member in activeOf(_chosen, widget.family))
+      if (!member.isAppOff) member,
+  ];
 
   Future<void> _start() async {
     final l10n = context.l10n;
@@ -103,6 +106,10 @@ class _StartPageState extends ConsumerState<StartPage> {
       format.spokenDuration(Duration(minutes: _minutes)),
     );
     final others = widget.family.active.length - 1;
+    final off = [
+      for (final member in widget.family.active)
+        if (member.isAppOff && !widget.family.isMe(member)) member,
+    ];
     return FbPage(
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
@@ -147,12 +154,24 @@ class _StartPageState extends ConsumerState<StartPage> {
             ),
           ),
           const SizedBox(height: 28),
-          PeoplePicker(
-            family: widget.family,
-            chosen: _chosen,
-            withMe: false,
-            onChanged: (chosen) => setState(() => _chosen = chosen),
-          ),
+          if (off.length < others)
+            PeoplePicker(
+              family: widget.family,
+              chosen: _chosen,
+              withMe: false,
+              withAppOff: false,
+              onChanged: (chosen) => setState(() => _chosen = chosen),
+            ),
+          if (off.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              child: Text(
+                l10n.timersAppOff(n: off.length, names: namesOf(off, format)),
+                style: context.type.caption.copyWith(
+                  color: context.colors.inkSoft,
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
             child: FbTextField(

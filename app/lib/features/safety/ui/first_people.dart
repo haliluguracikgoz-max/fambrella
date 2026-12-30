@@ -1,16 +1,37 @@
 import 'dart:async';
 
+import 'package:fambrella/features/safety/ui/not_watched.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
 /// Who hears first of [member], for the texts that speak to the person who reads them.
 @immutable
 class FirstPeople {
-  FirstPeople(this.family, this.member) : people = firstToHear(family, member);
+  factory FirstPeople(FamilyState family, Member member) {
+    final all = firstToHear(family, member);
+    final hearing = [
+      for (final person in all)
+        if (!person.isAppOff) person,
+    ];
+    return FirstPeople._(family, member, all, hearing.isEmpty ? all : hearing);
+  }
+
+  const FirstPeople._(this.family, this.member, this.all, this.people);
 
   final FamilyState family;
   final Member member;
+
+  /// With those whose app is off, so that one can choose somebody else.
+  final List<Member> all;
+
+  /// Who does hear it. Only when the app of all of them is off it is [all].
   final List<Member> people;
+
+  /// They hear nothing first, whatever was chosen.
+  List<Member> get silent => [
+    for (final person in all)
+      if (person.isAppOff) person,
+  ];
 
   bool get _hasMe => people.any(family.isMe);
 
@@ -35,7 +56,27 @@ class FirstFaces extends StatelessWidget {
   final FirstPeople first;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final silent = first.silent;
+    if (silent.isEmpty) return _faces(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _faces(context),
+        NotWatched(
+          context.l10n.safetyFirstOff(
+            n: silent.length,
+            names: context.format.names([
+              for (final person in silent) person.name,
+            ]),
+          ),
+          onTap: () => _choose(context),
+        ),
+      ],
+    );
+  }
+
+  Widget _faces(BuildContext context) => Padding(
     padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
     child: Align(
       alignment: AlignmentDirectional.centerStart,
@@ -54,8 +95,8 @@ class FirstFaces extends StatelessWidget {
               spacing: FbSpace.item,
               runSpacing: FbSpace.item,
               children: [
-                for (final person in first.people)
-                  MemberAvatar(person, showState: false),
+                for (final person in first.all)
+                  MemberAvatar(person, showState: person.isAppOff),
                 const _Plus(),
               ],
             ),

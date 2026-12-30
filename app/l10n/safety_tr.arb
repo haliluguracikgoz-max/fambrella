@@ -71,5 +71,7 @@
   "safetySirenWho": "Telefonunda kim siren çalabilsin?",
   "safetyTrySiren": "Sireni dene",
   "safetyPausedMe": "Koruma kapalı. Açana kadar SOS dışında bunların hiçbiri çalışmaz.",
-  "safetyPausedThem": "Koruması kapalı. Açana kadar bunların hiçbiri çalışmaz."
+  "safetyPausedThem": "Koruması kapalı. Açana kadar bunların hiçbiri çalışmaz.",
+  "safetyAppOffThem": "Fambrella telefonunda kapalı. Şu an bunların hiçbiri çalışmaz.",
+  "safetyFirstOff": "{n, plural, one{{names}: Fambrella telefonunda kapalı. Başka birini seç.} other{{names}: Fambrella telefonlarında kapalı. Başka birini seç.}}"
 }

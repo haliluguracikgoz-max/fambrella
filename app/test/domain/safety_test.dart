@@ -75,6 +75,24 @@ void main() {
       expect(first(family_, 'ayse'), ['mehmet']);
     });
 
+    test('not somebody whose app is off, unless they were chosen', () {
+      const off = {
+        'presence': {'state': 'paused', 'off': true},
+      };
+      final family_ = family({
+        'ayse': {'closeContactIds': <String>[], ...off},
+        'kemal': {'closeContactIds': <String>[]},
+        'nermin': {
+          'closeContactIds': ['ayse'],
+        },
+      });
+      expect(first(family_, 'kemal'), ['mehmet']);
+      expect(first(family_, 'nermin'), ['ayse']);
+      // With nobody else there it is still them.
+      final two = family({'ayse': off}, who: ['ayse', 'kemal']);
+      expect(first(two, 'kemal'), ['ayse']);
+    });
+
     test('nobody is there', () {
       expect(first(family({}, who: ['ayse']), 'ayse'), isEmpty);
     });
