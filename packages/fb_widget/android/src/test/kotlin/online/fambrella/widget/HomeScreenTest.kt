@@ -14,10 +14,12 @@ import android.view.ViewGroup
 import android.widget.RemoteViews
 import java.time.Duration
 import java.util.TimeZone
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -321,6 +323,24 @@ internal class HomeScreenTest {
         says(FAMILY, "Zeynep: SOS, 14:05")
         settle(Duration.ofHours(1).toMillis())
         assertEquals("Fambrella kapalı, Ailen seni göremez", said(FAMILY).first())
+    }
+
+    @Test
+    fun `nothing is drawn before all parts of the app are there to say whether an SOS runs`() = test {
+        val later = mutableListOf<Runnable>()
+        Dispatchers.setMain(object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                later += block
+            }
+        })
+        alert.runs(SosKind.Sos)
+        core.ports.alert = null
+        home()
+        assertEquals(emptyList(), drawn())
+        core.ports.alert = alert
+        later.forEach { it.run() }
+        settle()
+        assertEquals("SOS açık", said(SOS).single())
     }
 
     @Test

@@ -243,6 +243,21 @@ class WatchPhoneTest {
     }
 
     @Test
+    fun `whoever signs out during their own SOS leaves no alert of others behind, not even for a watch that was away`() = test {
+        phone()
+        alert.startSos(SosKind.Silent, id = "s-1")
+        core.envelopes.emit(envelope("e-1", "siren.start", "siren:12"))
+        settle()
+        assertTrue("wear-alerts" in core.storage.files.keys)
+        core.leave()
+        settle()
+        assertFalse("wear-alerts" in core.storage.files.keys)
+        alert.endSos("s-1", SosEnd.Safe)
+        settle()
+        assertEquals(emptyList(), watches.heard())
+    }
+
+    @Test
     fun `a stopped protection looks stopped and as old as before during an own silent SOS, after it, and after a restart`() = test {
         core.paused.value = true
         core.link.value = LinkState(connected = false, since = START, heardAt = START)
