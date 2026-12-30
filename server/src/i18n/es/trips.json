@@ -41,5 +41,6 @@
   "youArrived": "Ya llegaste",
   "theyKnow": "{count, plural, one {{names} ya lo sabe} other {{names} ya lo saben}}",
   "youClosed": "Trayecto cerrado",
-  "theyKnowNoArrival": "{count, plural, one {{names} ya sabe que no vimos tu llegada} other {{names} ya saben que no vimos tu llegada}}"
+  "theyKnowNoArrival": "{count, plural, one {{names} ya sabe que no vimos tu llegada} other {{names} ya saben que no vimos tu llegada}}",
+  "followerOff": "{name}: Fambrella está desactivada en este teléfono. Elige a otra persona."
 }

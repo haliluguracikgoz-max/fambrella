@@ -4,6 +4,7 @@ import type { Ctx } from '../../core/ctx.ts';
 import { addDays, localDay, plus, startOfDay } from '../../core/time.ts';
 import { places as placeTable } from '../../db/schema/index.ts';
 import type { HistoryDay } from './shapes.ts';
+import { KEPT_DAYS } from './keeping.ts';
 import { readTrack } from './track.ts';
 
 /** So much of the days around it is read too, to understand the first and the last hour. It is not shown. */
@@ -13,12 +14,10 @@ const AROUND = '3h';
 export async function dayOf(ctx: Ctx, me: Member, person: Member, day: string): Promise<HistoryDay> {
   const zone = me.timezone;
   const today = localDay(ctx.clock.now(), zone);
-  const { limits } = await ctx.plan.of(me.familyId);
-  const keptFrom = addDays(today, 1 - limits.historyDays);
-  const first = await ctx.positions.earliest(me, person, startOfDay(keptFrom, zone));
+  const first = await ctx.positions.earliest(me, person, startOfDay(addDays(today, 1 - KEPT_DAYS), zone));
   const availableFrom = first ? localDay(first, zone) : today;
   if (day < availableFrom || day > today) {
-    return { day, points: [], stays: [], moves: [], availableFrom, limitedByPlan: day < keptFrom };
+    return { day, points: [], stays: [], moves: [], availableFrom };
   }
 
   const from = startOfDay(day, zone);
@@ -47,7 +46,6 @@ export async function dayOf(ctx: Ctx, me: Member, person: Member, day: string): 
     })),
     moves: moves.map((move) => ({ ...move, from: aSecond(move.from), to: aSecond(move.to) })),
     availableFrom,
-    limitedByPlan: false,
   };
 }
 

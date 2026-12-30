@@ -41,5 +41,6 @@
   "youArrived": "Você chegou",
   "theyKnow": "Avisamos {names}",
   "youClosed": "Trajeto encerrado",
-  "theyKnowNoArrival": "Sua chegada não foi confirmada. Avisamos {names}."
+  "theyKnowNoArrival": "Sua chegada não foi confirmada. Avisamos {names}.",
+  "followerOff": "O Fambrella está desativado no celular de {name}. Escolha outra pessoa."
 }

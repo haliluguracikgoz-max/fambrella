@@ -15,6 +15,7 @@ import type { Feed } from './feed.ts';
 import type { App } from './http.ts';
 import type { Translate } from './i18n.ts';
 import type { Jobs } from './jobs.ts';
+import type { Licences } from './licence.ts';
 import type { Limits } from './limits.ts';
 import type { Link } from './link/index.ts';
 import type { Live } from './live.ts';
@@ -23,7 +24,6 @@ import type { Mailer } from './mail/index.ts';
 import type { Media } from './media/index.ts';
 import type { Notify, TellPerson } from './notify.ts';
 import type { Phones } from './phones.ts';
-import type { Plans } from './plan.ts';
 import type { Positions } from './positions.ts';
 import type { PresenceService } from './presence.ts';
 import type { Privacy } from './privacy.ts';
@@ -52,6 +52,8 @@ export interface Ctx {
   access: Access;
   /** Signing out, leaving a family, deleting it or the account. */
   accounts: Accounts;
+  /** Who may use the app: seven days for everybody, afterwards whoever has a subscription. */
+  licence: Licences;
   consents: Consents;
   shares: Shares;
   grants: Grants;
@@ -76,7 +78,6 @@ export interface Ctx {
   today: Today;
   media: Media;
   mailer: Mailer;
-  plan: Plans;
   privacy: Privacy;
   cleanup: Cleanup;
   /** Null everywhere but in development. */
