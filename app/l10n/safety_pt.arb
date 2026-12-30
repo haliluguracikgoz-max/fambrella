@@ -61,7 +61,7 @@
   "safetyMyLevel": "Com quanta bateria devemos avisar?",
   "safetyLevelOnce": "É um aviso só, cada vez que a bateria chega a esse nível",
   "safetyCrashHonest": "Pode não perceber um acidente e também pode se enganar.",
-  "safetyCrashAsks": "Quando o celular pergunta",
+  "safetyCrashAsks": "Seu celular pergunta",
   "safetyCrashHard": "Só depois de um impacto forte",
   "safetyCrashMedium": "Também depois de um impacto médio",
   "safetyCrashLight": "Também depois de um impacto leve",

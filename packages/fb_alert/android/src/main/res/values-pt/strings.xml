@@ -67,7 +67,7 @@
     <string name="fb_alert_sos_texted">SMS enviados</string>
     <string name="fb_alert_sos_offline">Sem internet, continuamos tentando</string>
     <string name="fb_alert_sos_progress">Enviados: %1$d, na fila: %2$d</string>
-    <string name="fb_alert_sos_nobody">Seu SOS ainda não chegou a ninguém</string>
+    <string name="fb_alert_sos_nobody">Ninguém recebeu ainda</string>
     <string name="fb_alert_sos_nobody_line">Ligue para o número de emergência</string>
     <string name="fb_alert_sos_airplane">O modo avião está ligado</string>
     <string name="fb_alert_sos_airplane_line">Desative o modo avião para enviar o SOS</string>

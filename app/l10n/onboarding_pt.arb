@@ -5,7 +5,7 @@
   "onboardingNameHint": "Seu nome",
   "onboardingPhotoAdd": "Adicionar uma foto",
   "onboardingPhotoChange": "Trocar a foto",
-  "onboardingOtherTitle": "Usar outro e-mail?",
+  "onboardingOtherTitle": "Usar outro e-\u2060mail?",
   "onboardingOtherBody": "Você entrou com {email}. Para usar outro endereço, saia da conta primeiro.",
   "onboardingHello": "Olá, {name}",
   "onboardingHelloBody": "Agora traga sua família.",

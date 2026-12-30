@@ -22,7 +22,7 @@
   "protectionTryMessage": "Testar uma notificação",
   "protectionMessageComes": "Daqui a pouco chega uma notificação de teste",
   "protectionConnected": "Conectado à sua família",
-  "protectionConnectedNow": "Conectado agora",
+  "protectionConnectedNow": "Conectado",
   "protectionOthersFine": "{n, plural, one{O outro está em ordem} other{Os outros {n} estão em ordem}}",
   "protectionInOrder": "Tudo certo",
   "protectionAllFine": "Todos os ajustes estão em ordem",
