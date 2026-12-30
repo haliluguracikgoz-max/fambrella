@@ -153,7 +153,7 @@ export function createAlarms(ctx: Ctx): Alarms {
 
   /** Whether one of these phones would be heard now. For people who are not told, so that it can only be asked. */
   const wouldHear = async (people: Member[]): Promise<boolean> => {
-    for (const { userId } of people) if ((await ctx.link.reachable(userId)).now) return true;
+    for (const { userId } of people) if (await ctx.link.answers(userId)) return true;
     return false;
   };
 

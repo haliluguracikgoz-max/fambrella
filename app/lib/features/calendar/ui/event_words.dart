@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:fambrella/features/calendar/data/family_event.dart';
 import 'package:fambrella/features/calendar/data/rhythm.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -5,19 +6,21 @@ import 'package:flutter/material.dart';
 
 /// How the calendar speaks about times.
 extension EventWords on BuildContext {
-  /// "1 gün ve 1 saat önce", "1 gün önce ve başladığında". Null when nothing rings.
+  /// "1 gün önce ve 1 saat önce", "1 gün önce ve başladığında": each with its own word,
+  /// because "1 gün ve 1 saat önce" is a single time. Null when nothing rings.
   String? reminders(Set<int> minutes, {required bool isAllDay}) {
-    final before = [
-      for (final before in minutes.toList()..sort((a, b) => b.compareTo(a)))
-        if (before > 0) format.spokenDuration(Duration(minutes: before)),
-    ];
     final parts = [
-      if (before.isNotEmpty)
-        l10n.calendarBefore(time: format.names(before, max: before.length)),
-      if (minutes.contains(0))
-        isAllDay ? l10n.calendarSameDay : l10n.calendarAtStart,
+      for (final before in minutes.sorted((a, b) => b.compareTo(a)))
+        if (before > 0)
+          l10n.calendarBefore(
+            time: format.spokenDuration(Duration(minutes: before)),
+          )
+        else
+          isAllDay ? l10n.calendarSameDay : l10n.calendarAtStart,
     ];
-    return parts.isEmpty ? null : format.sentence(format.names(parts));
+    return parts.isEmpty
+        ? null
+        : format.sentence(format.names(parts, max: parts.length));
   }
 
   String rhythm(Every every) => switch (every) {
@@ -56,7 +59,7 @@ extension EventWords on BuildContext {
       if (note != null && note.isNotEmpty && note.length <= 40) note,
       ?event.place,
     ];
-    return parts.isEmpty ? null : parts.join(', ');
+    return parts.isEmpty ? null : parts.join(format.comma);
   }
 }
 

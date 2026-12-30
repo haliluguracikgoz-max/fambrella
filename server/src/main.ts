@@ -28,11 +28,13 @@ const server =
   env.APP_ENV === 'development'
     ? inDevelopment()
     : createServer({ ...common, clock: systemClock, mail: openTransport(env) });
-const { ctx, database, jobs, link, screens, age } = server;
+const { ctx, database, jobs, link, screens, neighbour, age } = server;
 
 const app = await buildApp(server);
 // Before the first phone can ask for anything.
 await age.check();
+// Nor before the server that still runs beside us knows that some of them are here from now on.
+await neighbour.start();
 await app.listen({ host: env.HOST, port: env.PORT });
 
 const ticking: NodeJS.Timeout[] = [];
@@ -41,14 +43,17 @@ async function stop(reason: string): Promise<void> {
   if (stopping) return;
   stopping = true;
   log.info({ reason, phones: link.connected(), screens: screens.connected() }, 'stopping');
-  // Whatever hangs must not keep the new version waiting.
-  setTimeout(() => process.exit(1), 9000).unref();
-  for (const timer of ticking) clearInterval(timer);
-  link.shutdown();
+  // Whatever hangs must not keep the new version waiting, and Railway ends us after 15 seconds anyway.
+  setTimeout(() => process.exit(1), 13_000).unref();
+  const lastJobs = jobs.stop();
   screens.shutdown();
+  // Meanwhile everything goes on for the phones that are still here, and for requests that still come to us.
+  await link.leave();
+  for (const timer of ticking) clearInterval(timer);
   await app.close();
-  await jobs.stop();
+  await lastJobs;
   await ctx.background.idle();
+  await neighbour.stop();
   await database.close();
   log.info({}, 'stopped');
 }
@@ -70,7 +75,9 @@ async function begin(): Promise<void> {
     if (stopping) return;
     await age.check();
   }
-  await jobs.takeOver();
+  // What the server before us had begun is its business as long as it lives.
+  neighbour.onGone(() => jobs.takeOver());
+  if (!ctx.neighbour.isThere()) await jobs.takeOver();
   await ctx.cleanup.start();
   jobs.start();
   const tick = () => {

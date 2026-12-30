@@ -22,9 +22,11 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -43,7 +45,7 @@ internal class Ringer(
     /** The person has turned the volume down. */
     private val turnedDown: () -> Unit,
 ) {
-    private class Wish(val tune: Tune, val id: String, val sinceMs: Long, val askedMs: Long, val untilMs: Long) {
+    private class Wish(val tune: Tune, val id: String, val sinceMs: Long, val askedMs: Long, val untilMs: Long, val yields: Boolean) {
         // Of its own, so that the end of one alert never counts for the next one.
         val heard = MutableStateFlow(Heard.Starting)
     }
@@ -61,6 +63,9 @@ internal class Ringer(
     /** Quieter, so that the voice of a screen reader can be heard above it. */
     @Volatile var softer = false
 
+    /** The person calls for help themselves: what yields to that is quieter and does not move the phone. */
+    val aside = MutableStateFlow(false)
+
     init {
         scope.launch(Dispatchers.Default.limitedParallelism(1)) {
             // Left over from a process that died while it was ringing.
@@ -69,12 +74,12 @@ internal class Ringer(
         }
     }
 
-    /** Rings for [lengthMs]. The same [id] again goes on as it is. */
-    fun ring(tune: Tune, id: String, sinceMs: Long, lengthMs: Long) {
+    /** Rings for [lengthMs]. The same [id] again goes on as it is. [yields]: see [aside]. */
+    fun ring(tune: Tune, id: String, sinceMs: Long, lengthMs: Long, yields: Boolean = false) {
         val now = wish.value
         if (now?.id == id && now.tune == tune) return
         val askedMs = SystemClock.elapsedRealtime()
-        wish.value = Wish(tune, id, sinceMs, askedMs, askedMs + lengthMs)
+        wish.value = Wish(tune, id, sinceMs, askedMs, askedMs + lengthMs, yields)
     }
 
     fun stop() {
@@ -113,8 +118,10 @@ internal class Ringer(
                 // wake lock; until then the phone is awake by the one the core holds while an alert arrives.
                 launch(Dispatchers.Default) {
                     runCatching { awake.acquire(wish.leftMs() + 2000) }
-                    runCatching { vibrate(wish.tune) }
                     runCatching { audio.requestAudioFocus(focus) }
+                }
+                val shaking = launch(Dispatchers.Default) {
+                    aside.map { it && wish.yields }.distinctUntilChanged().collect { runCatching { if (it) vibrator.cancel() else vibrate(wish.tune) } }
                 }
                 withTimeoutOrNull(SERVICE_MS) { ready() }
                 while (wish.leftMs() > 0) {
@@ -129,6 +136,7 @@ internal class Ringer(
                         delay(1000)
                     }
                 }
+                shaking.cancel()
             }
         } finally {
             runCatching { audio.abandonAudioFocusRequest(focus) }
@@ -159,7 +167,7 @@ internal class Ringer(
                     volume = -1
                 }
                 val share = if (wish.tune.rises) Tune.rise(SystemClock.elapsedRealtime() - wish.sinceMs) else 1f
-                voices.forEach { it.volume(if (softer) share * SOFTER else share) }
+                voices.forEach { it.volume(if (softer || wish.isAside) share * SOFTER else share) }
 
                 if (!call) {
                     val full = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
@@ -193,6 +201,8 @@ internal class Ringer(
     private fun outputs(): List<AudioDeviceInfo> = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).toList()
 
     private fun Wish.leftMs() = untilMs - SystemClock.elapsedRealtime()
+
+    private val Wish.isAside get() = yields && aside.value
 
     /** Whether somebody holds this phone to an ear. An app that has merely forgotten to end its call does not count. */
     private fun isTalking(): Boolean = when (audio.mode) {

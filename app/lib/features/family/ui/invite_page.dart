@@ -111,7 +111,7 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
         body: FbData(
           value: list,
           onRetry: ref.read(invitesProvider.notifier).refresh,
-          builder: (_, _) => FbGone(title: l10n.familyInviteGone),
+          builder: (_, _) => FbGone(title: l10n.coreInviteGone),
         ),
       );
     }

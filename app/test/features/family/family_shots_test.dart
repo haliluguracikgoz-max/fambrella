@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart' show Navigator, Scrollable;
 
 import '../../support/app.dart';
+import '../../support/protection.dart';
 import 'family_samples.dart';
 
 void main() {
@@ -99,7 +100,7 @@ void main() {
     Links.inviteSomebody,
     act: (tester, app) => press(tester, app.l10n.coreRoleChild),
   );
-  const invitation = '${Links.inviteSomebody}/$selin';
+  final invitation = Links.invitation(selin);
   shotScreen('family', 'invite', invitation, prepare: inviteSelin);
   shotScreen(
     'family',
@@ -181,6 +182,105 @@ void main() {
     looks: const [Look.tr, Look.ar, Look.trHuge],
     prepare: (app) =>
         closeContactsOff(app, ['mehmet', 'kemal'], ['mehmet', 'kemal']),
+  );
+  // As much and as little as the page can have, where it is tightest.
+  const tight = [
+    Look.tr,
+    Look.trDark,
+    Look.trHuge,
+    Look(language: FbLanguage.de, textScale: 2),
+    Look.ar,
+    Look.arHuge,
+    Look(language: FbLanguage.de, textScale: 2, dark: true),
+  ];
+  shotScreen(
+    'family',
+    'person everything',
+    Links.person('nermin'),
+    looks: tight,
+    prepare: (app) {
+      neighboursOfNermin(app);
+      app.server
+        ..answer(
+          'GET $familyPath',
+          familyJson(
+            who: largeFamily,
+            change: {
+              'nermin': {
+                'displayName': 'Nermin Karaosmanoğlu',
+                'relation': 'Babaanne',
+                'simpleMode': true,
+                'closeContactIds': [
+                  for (final id in largeFamily)
+                    if (id != 'nermin') id,
+                ],
+              },
+              'mehmet': appOffJson(),
+            },
+          ),
+        )
+        ..answer(
+          'GET $familyPath/members/nermin/protection',
+          protectionJson(guards: {'battery': 'missing', 'sms': 'missing'}),
+        );
+    },
+  );
+  shotScreen(
+    'family',
+    'person off everything',
+    Links.person('nermin'),
+    looks: tight,
+    prepare: (app) {
+      neighboursOfNermin(app);
+      app.server
+        ..answer(
+          'GET $familyPath',
+          familyJson(
+            change: {
+              'nermin': {
+                ...appOffJson(),
+                'closeContactIds': ['mehmet', 'kemal'],
+              },
+              'mehmet': appOffJson(),
+              'kemal': appOffJson(),
+            },
+          ),
+        )
+        ..answer(
+          'GET $familyPath/members/nermin/protection',
+          protectionJson(isOff: true),
+        );
+    },
+  );
+  shotScreen('family', 'person child', Links.person('can'), looks: tight);
+  shotScreen(
+    'family',
+    'person end',
+    Links.person('nermin'),
+    looks: [
+      for (final look in tight)
+        if (look.textScale == 2) look,
+    ],
+    act: (tester, app) async {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
+      await tester.settle();
+    },
+  );
+  shotScreen(
+    'family',
+    'person nothing',
+    Links.person('mehmet'),
+    me: 'can',
+    looks: tight,
+    prepare: (app) => app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        me: 'can',
+        change: {
+          'mehmet': {'phone': null, 'relation': null},
+        },
+      ),
+    ),
   );
   shotScreen(
     'family',

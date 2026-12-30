@@ -157,9 +157,9 @@ export async function addItem(
     const isNew = await newLine(ctx, me, list, id, request.text);
     const row = await find(ctx, list, id);
     if (!row) throw new AppError('not_found');
-    // The same request again. Without a time it would have the last word about what was changed since then.
-    const isKnown = !isNew && at === undefined;
-    const stored = isKnown ? row : await apply(ctx, me, list, row, { at, set });
+    // The same request again has nothing new to say. With its words taken once more, a phone whose clock is ahead would
+    // have the last word about what others changed since then.
+    const stored = isNew ? await apply(ctx, me, list, row, { at, set }) : row;
     if (stored !== row) await announce(ctx, me.familyId, listId);
     if (isNew && !stored.doneAt) return show(await joinTwin(ctx, me, list, stored, at));
     const twin = stored.sameAs ? await find(ctx, list, stored.sameAs) : undefined;

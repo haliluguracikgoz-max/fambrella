@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { eq, inArray } from 'drizzle-orm';
 import type { InjectOptions, LightMyRequestResponse as Response } from 'fastify';
 import { z } from 'zod';
@@ -6,10 +7,19 @@ import type { Ctx } from '../ctx.ts';
 import type { DeviceCaller } from '../identity.ts';
 import { batteryNews } from '../phones.ts';
 import type { Peer, Socket } from '../socket.ts';
-import { plus, type Clock } from '../time.ts';
+import { plus, type Clock, type Duration } from '../time.ts';
 import { cancelKey, createEnvelopes, type EnvelopeDraft, type Whose } from './envelopes.ts';
 import { createHub, type Connection } from './hub.ts';
 import { CLOSE, Envelope, readFrame, type PhoneFrame, type Receipt } from './protocol.ts';
+
+declare module '../neighbour.ts' {
+  interface NeighbourNews {
+    /** Something new is stored for these phones. */
+    'link.waiting': { deviceIds: string[] };
+    'link.hush': { userId: string };
+    'link.revoke': { deviceIds: string[] };
+  }
+}
 
 /** The permanent connections to the phones. */
 export interface Link {
@@ -17,8 +27,13 @@ export interface Link {
    * Whether the main device of this person answers right now, never while they have stopped the protection. A phone
    * that lost its network without a word looks connected until the next ping, so an emergency counts who was reached
    * (`ctx.alarms`), never this alone. Before you ask whether somebody can be rung, ask `ctx.emergencies.refusal`.
+   *
+   * While a new version of the server starts, a phone that was heard a moment ago counts as well: nobody shall read
+   * that a phone is off because we are changing the server.
    */
   reachable(userId: string): Promise<{ now: boolean; lastSeenAt: Date | null }>;
+  /** The same without this kindness, for deciding whether others must be asked for help. */
+  answers(userId: string): Promise<boolean>;
   /** Low level: modules normally use `ctx.notify`. Stored first, delivered at once or when the phone comes back. */
   send(userIds: string[], draft: EnvelopeDraft): Promise<void>;
   /** Takes a notification back: it is not delivered any more, and removed where it is already shown. */
@@ -46,8 +61,12 @@ export interface LinkServer {
   connected(): number;
   /** Envelopes on the wire which no phone has confirmed yet. */
   unconfirmed(): number;
-  /** Says good-bye so that the phones come back a little later, spread over 20 seconds. */
-  shutdown(): void;
+  /**
+   * This server stops. If the next one is there already, the phones go over to it one after the other, each in a moment
+   * in which nothing is under way, and are away for about a second. Otherwise, or when they are too many for that, they
+   * hear that they should come back a little later, spread over 20 seconds.
+   */
+  leave(): Promise<void>;
 }
 
 /** Marks requests that came over the link: their waiting envelopes travel on their own. */
@@ -55,6 +74,15 @@ export const LINK_HEADER = 'x-fambrella-link';
 
 const READ_AT_ONCE = 200;
 const CALLS_AT_ONCE = 8;
+/** So long phones go over one by one. Who is left then, from 1500 phones on, comes back spread over 20 seconds. */
+const LEAVE_WITHIN_MS = 6000;
+/** Greeting more than 250 phones a second would keep the new server from everything else. */
+const LEAVE_EVERY_MS = 4;
+/** For so long after a start a phone that was there a moment ago may still be on its way back. */
+const COMING_BACK: Duration = '30s';
+/** So often at least a connected phone is heard: the longest keep-alive and the time for an answer. */
+const HEARD_WITHIN: Duration = '10m';
+const IDS_AT_ONCE = 100;
 
 /** `steady` is never moved by hand, because the phones at the other end count real seconds. */
 export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
@@ -67,6 +95,10 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
 
   const isHushed = async (userId: string) => (await ctx.emergencies.running(userId))?.kind === 'silent';
 
+  const startedAt = steady.now();
+  /** The phones of the other server are out of our sight, and after a start all of them are for a moment. */
+  const seesAll = () => !ctx.neighbour.isThere() && steady.now() >= plus(startedAt, COMING_BACK);
+
   /** Reads what is stored and lets out what may go out now. */
   const refill = async (connection: Connection): Promise<void> => {
     const reading = hub.hold(connection);
@@ -76,6 +108,36 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     const more = rows.length > READ_AT_ONCE;
     hub.fill(connection, reading, rows.slice(0, READ_AT_ONCE).map(envelopes.outgoing), { more, hushed });
   };
+
+  /** The greeting reads what is stored anyway, and nothing goes out before it. */
+  const refillGreeted = async (connection: Connection | undefined) => {
+    if (connection?.helloBy === null) await refill(connection);
+  };
+  const hushHere = async (userId: string) => {
+    for (const connection of hub.all()) {
+      if (connection.device.userId !== userId || connection.helloBy !== null) continue;
+      await refill(connection);
+      // Whoever is left out of a silent SOS sees by its last word that the phone is there again. Afterwards it
+      // speaks in the pace of a phone that has just connected, and not in the one it had all the time.
+      hub.ask(connection);
+    }
+  };
+  const revokeHere = (deviceIds: string[]) => {
+    for (const deviceId of deviceIds) {
+      const connection = hub.of(deviceId);
+      if (!connection) continue;
+      hub.send(connection, { type: 'bye', reason: 'revoked' });
+      hub.close(connection, CLOSE.revoked, 'revoked');
+    }
+  };
+  ctx.neighbour.on('link.waiting', async ({ deviceIds }) => {
+    for (const deviceId of deviceIds) await refillGreeted(hub.of(deviceId));
+  });
+  ctx.neighbour.on('link.hush', ({ userId }) => hushHere(userId));
+  ctx.neighbour.on('link.revoke', ({ deviceIds }) => revokeHere(deviceIds));
+  ctx.neighbour.on('missed', async () => {
+    for (const connection of hub.all()) await refillGreeted(connection);
+  });
 
   const greet = async (connection: Connection, hello: Extract<PhoneFrame, { type: 'hello' }>) => {
     const { device } = connection;
@@ -142,15 +204,31 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     await settle(await envelopes.erase(mine.map(({ id }) => id)));
   });
 
+  const look = async (userId: string) => {
+    const main = (await ctx.phones.main([userId])).get(userId);
+    const isStopped = main?.state?.paused === true && !(await ctx.emergencies.running(userId));
+    return {
+      state: main?.state ?? null,
+      answers: main && !isStopped ? hub.answers(main.device.id) : false,
+      isStopped,
+    };
+  };
+
   const link: Link & LinkServer = {
     async reachable(userId) {
-      const main = (await ctx.phones.main([userId])).get(userId);
-      const isStopped = main?.state?.paused === true && !(await ctx.emergencies.running(userId));
-      return {
-        now: main !== undefined && !isStopped && hub.answers(main.device.id),
-        lastSeenAt: main?.state?.lastSeenAt ?? null,
-      };
+      const { state, answers, isStopped } = await look(userId);
+      const lastSeenAt = state?.lastSeenAt ?? null;
+      const mayBeBackSoon =
+        !seesAll() &&
+        !isStopped &&
+        !state?.unreachableSince &&
+        !state?.poweredOffAt &&
+        lastSeenAt !== null &&
+        lastSeenAt > plus(ctx.clock.now(), `-${HEARD_WITHIN}`);
+      return { now: answers || mayBeBackSoon, lastSeenAt };
     },
+
+    answers: async (userId) => (await look(userId)).answers,
 
     send: (userIds, draft) =>
       ctx.db.transaction(async () => {
@@ -161,6 +239,10 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
             hub.deliver(envelope.deviceId, [envelope]);
           }
         });
+        for (let i = 0; i < added.length; i += IDS_AT_ONCE) {
+          const deviceIds = added.slice(i, i + IDS_AT_ONCE).map((envelope) => envelope.deviceId);
+          await ctx.neighbour.tell('link.waiting', { deviceIds });
+        }
       }),
 
     async withdraw(memberIds, tag, { exceptDevice } = {}) {
@@ -193,16 +275,10 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
 
     forget: async (whose) => settle(await envelopes.forget(whose)),
 
-    hush: (userId) =>
-      atOnce(async () => {
-        for (const connection of hub.all()) {
-          if (connection.device.userId !== userId || connection.helloBy !== null) continue;
-          await refill(connection);
-          // Whoever is left out of a silent SOS sees by its last word that the phone is there again. Afterwards it
-          // speaks in the pace of a phone that has just connected, and not in the one it had all the time.
-          hub.ask(connection);
-        }
-      }),
+    async hush(userId) {
+      await atOnce(() => hushHere(userId));
+      await ctx.neighbour.tell('link.hush', { userId });
+    },
 
     async waiting({ id, userId }, limit) {
       const rows = await envelopes.waiting(id, limit, await isHushed(userId));
@@ -220,14 +296,9 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     },
 
     async revoke(deviceIds) {
-      await atOnce(() => {
-        for (const deviceId of deviceIds) {
-          const connection = hub.of(deviceId);
-          if (!connection) continue;
-          hub.send(connection, { type: 'bye', reason: 'revoked' });
-          hub.close(connection, CLOSE.revoked, 'revoked');
-        }
-      });
+      await atOnce(() => revokeHere(deviceIds));
+      for (let i = 0; i < deviceIds.length; i += IDS_AT_ONCE)
+        await ctx.neighbour.tell('link.revoke', { deviceIds: deviceIds.slice(i, i + IDS_AT_ONCE) });
     },
 
     attach(fn) {
@@ -276,9 +347,23 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     },
     connected: () => hub.count(),
     unconfirmed: () => hub.unconfirmed(),
-    shutdown() {
+    async leave() {
+      const isFree = (connection: Connection) => !hub.isBusy(connection);
+      const began = performance.now();
+      const time = () => performance.now() - began;
+      let gone = 0;
+      while (ctx.neighbour.isThere() && hub.count() > 0 && time() < LEAVE_WITHIN_MS) {
+        const due = Math.ceil(time() / LEAVE_EVERY_MS) - gone;
+        for (const connection of hub.all().filter(isFree).slice(0, due)) {
+          // Without a word before: a phone that only loses its connection is back after a second.
+          hub.close(connection, CLOSE.restart, 'restart');
+          gone += 1;
+        }
+        await sleep(20);
+      }
       for (const connection of hub.all()) {
-        hub.send(connection, { type: 'bye', reason: 'restart' });
+        if (!ctx.neighbour.isThere() || isFree(connection))
+          hub.send(connection, { type: 'bye', reason: 'restart' });
         hub.close(connection, CLOSE.restart, 'restart');
       }
     },

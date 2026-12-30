@@ -453,16 +453,16 @@ class _EventPageState extends ConsumerState<_EventPage> {
               ? '${format.shortDate(start)} \u2013 ${format.shortDate(end!)}'
               : '${format.moment(start)} \u2013 ${format.moment(end!)}'
         : [
-            format.sentence(format.day(start)),
+            format.day(start),
             if (!isAllDay)
               end == null ? format.clock(start) : format.clockRange(start, end),
-          ].join(', ');
+          ].join(format.comma);
     final repetition = context.repetition(_draft.every, _draft.until);
     return [
       Padding(
         padding: FbSpace.page,
         child: Text(
-          when,
+          format.sentence(when),
           style: context.type.body.tinted(context.colors.inkSoft),
         ),
       ),

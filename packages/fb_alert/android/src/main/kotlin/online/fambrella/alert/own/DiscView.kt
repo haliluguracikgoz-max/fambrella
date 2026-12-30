@@ -20,6 +20,7 @@ import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.sin
 import online.fambrella.alert.R
+import online.fambrella.alert.sos.trace
 import online.fambrella.alert.ui.Hold
 import online.fambrella.alert.ui.Look
 import online.fambrella.alert.ui.Role
@@ -124,8 +125,11 @@ internal class DiscView(context: Context, private val look: Look) : View(context
 
     override fun getAccessibilityClassName(): CharSequence = if (isClickable) Button::class.java.name else super.getAccessibilityClassName()
 
-    override fun onTouchEvent(event: MotionEvent): Boolean =
-        if (disc is SosPage.Disc.Press) hold.onTouch(event) else super.onTouchEvent(event)
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (disc !is SosPage.Disc.Press) return super.onTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) trace("finger down")
+        return hold.onTouch(event)
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         // With room for the ring that closes outside of it.

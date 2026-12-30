@@ -70,7 +70,7 @@ class _ListEntry extends StatelessWidget {
           ? list.isShopping
                 ? l10n.listsNothingNeeded
                 : l10n.listsNothingToDo
-          : open.take(3).map((item) => item.text).join(', '),
+          : open.take(3).map((item) => item.text).join(context.format.comma),
       // Always at the end of the line, also next to several lines of words.
       trailing: open.isEmpty
           ? null

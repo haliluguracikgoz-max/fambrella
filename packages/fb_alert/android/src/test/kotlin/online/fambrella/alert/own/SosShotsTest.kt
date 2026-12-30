@@ -108,6 +108,26 @@ class SosShotsTest {
         }
     }
 
+    @Test fun `an old coming is not said as if it were new`() {
+        fun comes(ago: Long) = onTheWay.let { r ->
+            r.copy(people = r.people.map { if (it.reach == Reach.Coming) it.copy(comingAt = Instant.ofEpochMilli(now.wallMs - ago * 1000)) else it })
+        }
+        fun line(lang: String, ago: Long) = SosPages(Glass(lang).context).running(comes(ago), around()).line
+        assertEquals("3\u00A0kişi gördü", line("tr", 100))
+        assertEquals("12 dakika önce yola çıktı", line("tr", 730))
+        assertEquals("Set off 12 minutes ago", line("en", 730))
+        assertEquals("Ist vor 12 Minuten aufgebrochen", line("de", 730))
+        assertEquals("Départ il y a 12 minutes", line("fr", 730))
+        assertEquals("Salió hace 12 minutos", line("es", 730))
+        assertEquals("Saiu há 12 minutos", line("pt", 730))
+        assertEquals("الانطلاق: قبل 12 دقيقة", line("ar", 730)?.replace(Regex("[\u200e\u200f\u2068\u2069]"), ""))
+        with(Glass()) {
+            val ayse = SosPages(context).running(comes(730), around()).people.first { it.state == SosPage.Person.State.Coming }
+            assertEquals("Ayşe: Geliyor · 12 dakika önce yola çıktı", SosPages(context).told(ayse))
+            page("coming-long-ago") { running(comes(730), around()) }
+        }
+    }
+
     private fun ended(reason: SosEnd, confirmed: Boolean = true) = onTheWay.copy(ending = SosRecord.Ending(reason, Instant.EPOCH, now, confirmed, told = true))
 
     @Test fun `every other state`() = with(Glass()) {

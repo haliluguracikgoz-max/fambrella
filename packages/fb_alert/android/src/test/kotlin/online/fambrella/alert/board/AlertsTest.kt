@@ -162,6 +162,31 @@ class AlertsTest {
         assertEquals("Quiet", w.notifications["t-siren.start"])
     }
 
+    @Test fun `what nobody has answered calls once more when the person comes back from their own SOS`() = story { w ->
+        arrives(w, siren)
+        suspend fun again(): String? {
+            w.notifications.clear()
+            w.alerts.callAgain()
+            return w.notifications["t-siren.start"]
+        }
+        assertEquals("Ringing call", again())
+        // It has fallen silent meanwhile, and nobody has said anything.
+        pass(60)
+        assertEquals("Quiet call", again())
+        w.alerts.answer("siren:s", Alert.HERE, "a")
+        assertNull(again())
+        pass(30)
+        // One without a sound was never heard, so it must not be forgotten.
+        arrives(w, envelope("sos.start", """{"sosId":"q","kind":"silent","quiet":true}"""))
+        w.notifications.clear()
+        w.alerts.callAgain()
+        assertEquals("Quiet call", w.notifications["t-sos.start"])
+        w.alerts.closed("sos:q")
+        w.notifications.clear()
+        w.alerts.callAgain()
+        assertTrue(w.notifications.isEmpty())
+    }
+
     @Test fun `when it cannot be heard the server hears that, and the card comes anyway`() = story { w ->
         w.heard = false
         assertTrue(arrives(w, siren))

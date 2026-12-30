@@ -39,12 +39,14 @@ Future<void> showFamilyMenu(
         isRed: false,
         act: () => context.push(Links.joinFamily),
       ),
-      (
-        icon: FbIcons.plus,
-        title: l10n.familyNewOne,
-        isRed: false,
-        act: () => context.push(Links.newFamily),
-      ),
+      // The server lets only adults found one.
+      if (family.me.role != Role.child)
+        (
+          icon: FbIcons.plus,
+          title: l10n.familyNewOne,
+          isRed: false,
+          act: () => context.push(Links.newFamily),
+        ),
     ],
     if (isOwner)
       (
