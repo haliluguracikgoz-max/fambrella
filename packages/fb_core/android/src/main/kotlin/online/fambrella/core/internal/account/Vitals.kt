@@ -79,7 +79,7 @@ internal class Vitals(
             askedFor = true
         }
         host.note("sign of life", why)
-        val held = locks?.take("vitals")
+        val held = locks?.take()
         scope.launch {
             try {
                 turn.withLock {
@@ -120,7 +120,7 @@ internal class Vitals(
     private suspend fun send() {
         withTimeoutOrNull(PREPARE_MS) { host.prepare() }
         // That may have lasted longer than the lock of whoever asked for this.
-        val held = locks?.take("vitals")
+        val held = locks?.take()
         try {
             val startedAt = elapsed()
             if (!host.send(host.facts()).ok) return

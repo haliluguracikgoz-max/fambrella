@@ -3,7 +3,7 @@
 Base path `/v1`. JSON in camelCase. Times are ISO 8601 in UTC (`2026-12-30T09:00:00.000Z`), days are `YYYY-MM-DD` in the person's time zone. Ids are UUIDs.
 
 - **Auth**: `Authorization: Bearer <accessToken>`, or `Authorization: Device <deviceToken>` for `/v1/device/*`.
-- **Errors**: `{ "error": { "code": "code_expired", "message": "…", "details": {} } }`. `message` is in the caller's language and fit to show. Codes: `invalid_request` 400, `unauthorized` 401, `forbidden` 403, `not_found` 404, `conflict` 409, `gone` 410, `code_invalid` / `code_expired` / `invite_invalid` 422, `licence_required` 402 (see "Licence"), `rate_limited` 429 (with `details.retryAfterSec`), `mail_unavailable` 503, `internal` 500.
+- **Errors**: `{ "error": { "code": "code_expired", "message": "…", "details": {} } }`. `message` is in the caller's language and fit to show. Codes: `invalid_request` 400, `unauthorized` 401, `forbidden` 403, `not_found` 404, `conflict` 409, `gone` 410, `code_invalid` / `code_expired` / `invite_invalid` 422, `licence_required` 402 (see "Licence"), `rate_limited` 429 (with `details.retryAfterSec`), `mail_unavailable` 503, `internal` 500. While the server waits because an old database was put back, everything but `/health` answers `internal` with 503 and no link opens. For a phone that is the same as no server at all: it stays signed in and tries again, and an SOS goes out by SMS.
 - **Safe to repeat**: a create request may carry its own `id`. Sending it again returns the first result.
 - **Several things**: an answer with several things is always `{ "items": [] }`; a shape written as `[…]` in these documents describes the items. Long ones are paged with `?limit=50&before=<cursor>` and add `"nextBefore": null`. A PUT of a whole list takes `{ "items": [] }`. `from` and `to` are days, both included.
 - **Answers of writes**: POST, PUT and PATCH answer 200 with the thing they made or changed as GET shows it, also actions such as `POST /timers/:id/extend`. DELETE and calls that leave nothing to show (`leave`, `read`, `logout`) answer 204.
@@ -65,7 +65,8 @@ Licence = {
   kind: 'subscription'|'year'|null, // what it is that runs, or ran last. null: nothing was bought, or a licence without an end
   store: 'play'|'app'|null,
   licenceId: uuid,          // the App User ID at RevenueCat. Made from the address and says nothing about it
-  alarms: boolean           // this person can call for help and hears alarms, now. Only false where that is closed, see below
+  alarms: boolean,          // this person can call for help and hears alarms, now. Only false where that is closed, see below
+  alarmsWhenOff: boolean    // whether somebody whose app is off still can. The same for everybody, so it says nothing about anyone
 }
 ```
 
@@ -91,7 +92,7 @@ The list is in `server/src/core/gate.ts`, and a test calls every route there is.
 - the others see `state: 'paused', off: true` with the last sign of life before the end, and nothing else about the phone. Nobody asks for them: no question about stillness, no missed dose, no low battery. `POST …/checkins` answers 409 when nobody else was asked, `POST …/trips` 409 when one of the followers is off;
 - they see nobody and hear nothing of the family, whatever the switches say. The switches stay as they are and count again with a licence.
 
-**Emergencies cost nothing** (`LICENCE_ALARMS=open`). Whoever is off holds SOS and is seen until it is over, hears an SOS and where the person is, a siren rings on their phone, and an alarm reaches them in its last step, with the whole family; the first steps go to those whose app is on. With `LICENCE_ALARMS=closed` none of this is there for whoever is off, and only an SOS that was running already goes on to its end. `alarms` says which of the two it is.
+**Emergencies cost nothing** (`LICENCE_ALARMS=open`). Whoever is off holds SOS and is seen until it is over, hears an SOS and where the person is, a siren rings on their phone, and an alarm reaches them in its last step, with the whole family; the first steps go to those whose app is on. With `LICENCE_ALARMS=closed` none of this is there for whoever is off, and only an SOS that was running already goes on to its end. `alarmsWhenOff` says which of the two it is, also to the others, whose screens name what still gets through to somebody who is off; `alarms` is what holds for oneself.
 
 What stays when the account is deleted: this id, the dates and the purchases counted, for a year after the end.
 

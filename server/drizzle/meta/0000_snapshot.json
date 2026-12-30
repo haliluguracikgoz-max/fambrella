@@ -1256,6 +1256,42 @@
       },
       "isRLSEnabled": false
     },
+    "public.database_age": {
+      "name": "database_age",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "step": {
+          "name": "step",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "database_age_one_check": {
+          "name": "database_age_one_check",
+          "value": "\"database_age\".\"id\" = 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.device_calls": {
       "name": "device_calls",
       "schema": "",
@@ -9302,6 +9338,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "restored_at": {
+          "name": "restored_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "deleted_at": {
           "name": "deleted_at",
           "type": "timestamp (3) with time zone",
@@ -9423,6 +9465,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "b041b378-475f-4b78-8af7-73faa3362509",
+  "id": "a73490ff-3ee2-4826-8a2d-9507bc8755e5",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

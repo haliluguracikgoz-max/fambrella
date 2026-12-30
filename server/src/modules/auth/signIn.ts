@@ -7,6 +7,7 @@ import { profileOf } from '../me/profile.ts';
 import { openSession, personBehind } from './accounts.ts';
 import { reviewAccount, withCode } from './codes.ts';
 import { tellOtherDevices } from './newDevice.ts';
+import { tellRestored } from './restored.ts';
 import type { AuthResult, SignIn } from './shapes.ts';
 
 export const signIn = (
@@ -28,6 +29,7 @@ export const signIn = (
       await ctx.db.update(users).set({ lang: device.lang }).where(eq(users.id, user.id));
       await ctx.deviceConfig.touch([user.id]);
     }
+    if (user.restoredAt) await tellRestored(ctx, user.id);
     if (isAnother) await tellOtherDevices(ctx, user.id, { ...device, deviceId: session.deviceId, isMain });
     if (review) {
       await ctx.db.update(users).set({ review: true }).where(eq(users.id, user.id));

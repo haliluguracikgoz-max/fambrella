@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import java.time.Duration
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -51,6 +52,11 @@ class CommandReceiver : BroadcastReceiver() {
                     // An SOS without fb_alert, to see what the core does meanwhile: "sos silent", then "sos-end".
                     "sos" -> stand(core).startSos(SosKind.entries.firstOrNull { it.id == text } ?: SosKind.Sos)
                     "sos-end" -> stand(core).run { sos.value?.let { endSos(it.id, SosEnd.Safe) } }
+                    // The line of the worker changes much faster than Android takes it. In the end the last one has to be there.
+                    "lines" -> repeat(30) {
+                        HarnessWorker.line.value = "line ${it + 1} of 30"
+                        delay(30)
+                    }
                     else -> "unknown"
                 }
                 Log.i("HARNESS", "$what: $answer")

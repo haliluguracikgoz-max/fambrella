@@ -78,7 +78,7 @@ internal class Inbox(
     /** Envelopes from the server. Returns at once; the phone stays awake until they are handled. */
     fun receive(items: List<JsonObject>) {
         if (items.isEmpty()) return
-        val held = locks?.take("inbox")
+        val held = locks?.take()
         scope.launch {
             try {
                 items.mapNotNull { accept(it) }.forEach { it.join() }
@@ -91,7 +91,7 @@ internal class Inbox(
     /** Something this phone tells itself, for example a reminder. Goes the same way, without the server. */
     fun receiveLocal(envelope: Envelope) {
         if (!recent.add(envelope.id)) return
-        val held = locks?.take("inbox")
+        val held = locks?.take()
         scope.launch {
             try {
                 inOrder(envelope) { process(envelope, local = true) }.join()

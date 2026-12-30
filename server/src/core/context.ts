@@ -29,6 +29,8 @@ import { createPhones } from './phones.ts';
 import { createPositions } from './positions.ts';
 import { createPresence } from './presence.ts';
 import { createPrivacy } from './privacy.ts';
+import { createAge, type Age } from './restored/age.ts';
+import { createMarkers } from './restored/markers.ts';
 import { addRetention } from './retention.ts';
 import { createGrants, createShares } from './shares.ts';
 import type { Clock } from './time.ts';
@@ -55,6 +57,7 @@ export interface Server {
   jobs: JobRunner;
   link: LinkServer;
   screens: ScreenServer;
+  age: Age;
 }
 
 /**
@@ -82,7 +85,9 @@ export function createServer(parts: Parts): Server {
     privacy: createPrivacy(),
   } as unknown as Ctx;
 
+  const age = createAge({ db, files, clock, log });
   ctx.cleanup = createCleanup(ctx);
+  ctx.markers = createMarkers(ctx, files, age);
   ctx.access = createAccess(ctx);
   ctx.accounts = createAccounts(ctx);
   ctx.licence = createLicences(ctx);
@@ -109,5 +114,5 @@ export function createServer(parts: Parts): Server {
   ctx.mailer = createMailer(ctx, mail);
   addRetention(ctx);
   ctx.dev = dev && { ...dev, jobs, unconfirmed: () => link.unconfirmed() };
-  return { ctx, database, jobs, link, screens };
+  return { ctx, database, jobs, link, screens, age };
 }

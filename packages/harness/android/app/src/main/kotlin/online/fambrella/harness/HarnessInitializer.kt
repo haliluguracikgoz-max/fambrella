@@ -10,6 +10,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import online.fambrella.alert.FbAlertInitializer
@@ -58,7 +59,7 @@ internal class Alone(context: Context) {
 }
 
 /** Does nothing but say since when it runs. */
-private class HarnessWorker(
+internal class HarnessWorker(
     override val id: String,
     override val serviceTypes: Int,
     override val wanted: StateFlow<Boolean>,
@@ -69,9 +70,14 @@ private class HarnessWorker(
     override suspend fun run() {
         status.value = "The worker \"$id\" runs since ${LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"))}"
         try {
-            awaitCancellation()
+            if (serviceTypes == 0) line.filterNotNull().collect { status.value = it } else awaitCancellation()
         } finally {
             status.value = null
         }
+    }
+
+    companion object {
+        /** Replaces the line of the worker without a type, see [CommandReceiver]. */
+        val line = MutableStateFlow<String?>(null)
     }
 }
