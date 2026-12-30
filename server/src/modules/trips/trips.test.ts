@@ -208,6 +208,16 @@ describe('on the way', () => {
     expect(kit.events(can).every(({ data }) => data.presence.place === null)).toBe(true);
   });
 
+  test.each([250, 90_000, -90_000])(
+    'with a clock that is %i ms ahead she arrives as well',
+    async (aheadMs) => {
+      const { ayse, zeynep, trip } = await onTheWay();
+      await travel(kit, zeynep, [...toSchool, lie(180)], { aheadMs });
+      expect(await ayse.get(`/trips/${trip.id}`)).toMatchObject({ status: 'arrived' });
+      expect(news(ayse).at(-1)).toMatch(/^Zeynep okula vardı/);
+    },
+  );
+
   test('a new time is told without a sound, and only when it is worth it', async () => {
     const { ayse, zeynep, trip } = await onTheWay({ dueAt: plus(kit.clock.now(), '10m') });
     kit.clear();
@@ -443,6 +453,15 @@ describe('being late', () => {
     expect(await ayse.get(`/checkins/${checkinId}`)).toMatchObject({ state: 'ok', endedBy: 'arrival' });
     expect(news(ayse).at(-1)).toMatch(/^Zeynep okula vardı/);
     expect(late).toHaveLength(1);
+  });
+
+  test('ends also when her phone has not said a word since she set off', async () => {
+    const { ayse, zeynep, trip } = await onTheWay({ dueAt: plus(kit.clock.now(), '20m') });
+    for (let i = 0; i < 23; i++) await kit.clock.advance('2m');
+    expect(await ayse.get(`/trips/${trip.id}`)).toMatchObject({ status: 'late' });
+    await zeynep.phone.at(SCHOOL);
+    for (let i = 0; i < 4; i++) await kit.clock.advance('30s');
+    expect(await ayse.get(`/trips/${trip.id}`)).toMatchObject({ status: 'arrived' });
   });
 
   test('is no longer what the followers read once she has said that she is fine', async () => {

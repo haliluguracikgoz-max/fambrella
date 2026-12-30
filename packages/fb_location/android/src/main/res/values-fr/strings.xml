@@ -17,10 +17,10 @@
     <!-- For example during a safety timer: only an alarm would show it -->
     <string name="fb_location_recorded">Votre position est enregistrée, personne ne la voit en ce moment</string>
     <!-- Nobody may see the location, but driving has to be noticed -->
-    <string name="fb_location_crash_only">La détection d\'accident est activée, votre position n\'est pas partagée</string>
+    <string name="fb_location_crash_only">La détection d’accident est activée, votre position n’est pas partagée</string>
     <!-- Location is shared in the app, but Android does not give it to us -->
-    <string name="fb_location_no_permission">Pas d\'autorisation de localisation : personne ne voit où vous êtes</string>
+    <string name="fb_location_no_permission">Pas d’autorisation de localisation\u00A0: personne ne voit où vous êtes</string>
     <!-- Android gives it to us only while a screen of the app is visible -->
-    <string name="fb_location_only_open">Votre position n\'est partagée que lorsque l\'application est ouverte</string>
+    <string name="fb_location_only_open">Votre position n’est partagée que si l’application est ouverte</string>
     <string name="fb_location_switched_off">La localisation est désactivée sur ce téléphone</string>
 </resources>

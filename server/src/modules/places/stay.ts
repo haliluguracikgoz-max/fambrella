@@ -103,7 +103,7 @@ function stayedAt(circle: Circle, stay: Stay): Date {
 }
 
 /** A phone that moves is never quiet for this long. */
-const SILENCE = '60s';
+export const SILENCE = '60s';
 
 /** When a stay that is not confirmed yet counts as an arrival, if nothing more is heard. */
 export const settlesAt = (circle: Circle, stay: Stay): Date =>
@@ -117,8 +117,9 @@ function enter(circle: Circle, last: Stay | null, sign: Fix | Pick<Fix, 'at'>, b
   const previous = before.at(-1);
   const cameBy =
     previous && sign.at.getTime() - previous.at.getTime() < JUST_NOW ? paceOf(previous, null) : null;
-  // A stay that was ended without a sign of being elsewhere, because nobody could see them any more, says nothing.
-  const left = last?.outsideAt ? last.leftAt : null;
+  // A stay that was ended without a sign of being elsewhere, because nobody could see them any more, says nothing. Nor
+  // does one that ended only after this sign.
+  const left = last?.outsideAt && last.leftAt && last.leftAt <= sign.at ? last.leftAt : null;
   const away = lastAway(circle, before);
   return {
     enteredAt: sign.at,
@@ -175,6 +176,8 @@ export const isComing = (circle: Circle, stay: Stay | null, fix: Fix): boolean =
 /** The stay after one more position. They must come in order of time; `before` holds the earlier ones, in order too. */
 export function follow(circle: Circle, stay: Stay | null, fix: Fix, before: Fix[]): Stay | null {
   const side = sideOf(circle, fix);
+  // From the time of a stay that is over: it came late and says nothing new.
+  if (stay?.leftAt && stay.enteredAt <= fix.at && fix.at <= stay.leftAt) return stay;
   if (!stay || stay.leftAt) return side === 'inside' ? enter(circle, stay, fix, before) : stay;
   const now = settle(circle, stay, fix.at, false);
   if (side === null) return now;

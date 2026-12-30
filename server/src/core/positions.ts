@@ -22,7 +22,11 @@ export interface Positions {
    * Stores what a phone recorded, each point with the members who were allowed to see it then, and shows the newest
    * to them. Repeating the same points is harmless, and those of a device whose positions do not count are dropped.
    */
-  record(device: { id: string; userId: string }, points: LocPoint[]): Promise<void>;
+  record(
+    device: { id: string; userId: string },
+    points: LocPoint[],
+    how?: { ofCrossing: boolean },
+  ): Promise<void>;
   /**
    * A phone at rest gave a sign of life. It says no position then, because nothing has changed, so its last one counts
    * once more: otherwise a night at home would look like a night without a phone. Only if somebody could see it all the
@@ -34,8 +38,11 @@ export interface Positions {
     viewer: Member,
     subjects: Member[],
   ): Promise<{ items: Sighting[]; hidden: { memberId: string; reason: 'me' | 'them' | 'no_data' }[] }>;
-  /** Exact points from `from` to before `to` that the viewer may see, in order of time. For the person: all. */
-  trail(viewer: Member, subject: Member, from: Date, to: Date): Promise<LocPoint[]>;
+  /**
+   * Exact points from `from` to before `to` that the viewer may see, in order of time. For the person: all. Leave
+   * `to` out for everything so far: the clock of a phone may run ahead of ours, see `phoneTime`.
+   */
+  trail(viewer: Member, subject: Member, from: Date, to?: Date): Promise<LocPoint[]>;
   /** When the first of these points was recorded, not earlier than `from`. */
   earliest(viewer: Member, subject: Member, from: Date): Promise<Date | null>;
   /** Shows these members what was recorded since `from`, but not what a silent SOS keeps from them for good. */
@@ -173,7 +180,11 @@ export function createPositions(ctx: Ctx): Positions {
   };
 
   /** `copied`: the person is still where that point was, so nobody has to think about it. */
-  const take = async (device: { id: string; userId: string }, points: LocPoint[], copied: Row | null) => {
+  const take = async (
+    device: { id: string; userId: string },
+    points: LocPoint[],
+    { copied = null, ofCrossing = false }: { copied?: Row | null; ofCrossing?: boolean } = {},
+  ) => {
     const now = ctx.clock.now();
     if (points.length === 0 || (await ctx.phones.locating(device.userId)) !== device.id) return;
 
@@ -260,11 +271,12 @@ export function createPositions(ctx: Ctx): Positions {
       members: await ctx.access.memberships(device.userId),
       points: stored,
       current,
+      ofCrossing,
     });
   };
 
   return {
-    record: (device, points) => take(device, points, null),
+    record: take,
 
     async still(device) {
       const now = ctx.clock.now();
@@ -280,7 +292,7 @@ export function createPositions(ctx: Ctx): Positions {
       if (isBlind || !last || last.motion === 'walking' || last.motion === 'vehicle') return;
       if (last.at > plus(now, `-${STILL_EVERY}`) || last.at < plus(now, `-${SILENT_AFTER}`)) return;
       const rest = { speed: null, heading: null, motion: 'still', source: 'still' } as const;
-      await take(device, [{ ...toPoint(last), at: now, ...rest }], last);
+      await take(device, [{ ...toPoint(last), at: now, ...rest }], { copied: last });
     },
 
     async current(viewer, subjects) {
@@ -312,7 +324,7 @@ export function createPositions(ctx: Ctx): Positions {
       const rows = await ctx.db
         .select()
         .from(table)
-        .where(and(visible(viewer, subject), gte(table.at, from), lt(table.at, to)))
+        .where(and(visible(viewer, subject), gte(table.at, from), to && lt(table.at, to)))
         .orderBy(asc(table.at));
       return rows.map(toPoint);
     },

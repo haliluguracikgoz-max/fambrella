@@ -27,7 +27,9 @@ class TodayScreen extends StatelessWidget {
           if (add.isVisible?.call(ref) ?? true) add,
     ].sortedBy<num>((add) => add.order);
     return FbPage.root(
-      title: context.format.longDay(ref.watch(dayProvider)),
+      title: context.format.sentence(
+        context.format.longDay(ref.watch(dayProvider)),
+      ),
       actions: [
         if (adds.isNotEmpty)
           FbIconButton(

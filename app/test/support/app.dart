@@ -50,6 +50,8 @@ class TestApp {
           'user.setup': 'done',
           // Elders are asked once whether they would like the big buttons.
           'user.simple.suggested': 'done',
+          // The real button stands on the SOS tab, not the one for practice.
+          'user.sosTried': 'yes',
           'user.memberships': jsonEncode(listToJson([membershipJson(me: me)])),
         },
       }) {

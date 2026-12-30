@@ -16,6 +16,8 @@ declare module './bus.ts' {
       points: (LocPoint & { visibleTo: string[] })[];
       /** False when newer ones were already known: right for history, wrong for "where are they now". */
       current: boolean;
+      /** The position of an edge that was crossed: `device.geofence` follows at once. */
+      ofCrossing: boolean;
     };
     /** The phone's system saw somebody cross the edge of a place. Only from the device whose positions count. */
     'device.geofence': {
@@ -60,9 +62,14 @@ declare module './bus.ts' {
     /** Heard again after `device.unreachable` or `device.powerOff`. `seenBy` as there. */
     'device.back': { userId: string; deviceId: string; at: Date; seenBy: string[] | null };
     /**
+     * A silent SOS begins, and these members, in all families of the person, hear nothing of them until it is over.
+     * Once more for somebody who comes into a family meanwhile: `at` is always when it began.
+     */
+    'silence.began': { userId: string; memberIds: string[]; at: Date };
+    /**
      * A silent SOS is over or became loud, and these members, in all families of the person, hear of them again. What
      * they missed since `from` may be told to them now, but as if it had happened at `at`: for them the phone has only
-     * just found its connection again.
+     * just found its connection again. Where it is they do not know before its first position.
      */
     'silence.over': { userId: string; memberIds: string[]; from: Date; at: Date };
     /** A phone confirmed something about an envelope. Each state is announced once. */
