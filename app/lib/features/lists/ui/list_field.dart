@@ -1,0 +1,206 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:fambrella/features/lists/data/amounts.dart';
+import 'package:fambrella/features/lists/data/family_list.dart';
+import 'package:fambrella/features/lists/data/lists_providers.dart';
+import 'package:fambrella/features/lists/ui/item_sheet.dart';
+import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// Lines that somebody has written, with who has to do them and when.
+typedef AddLines =
+    void Function(List<ListLine> lines, {String? assigneeId, DateTime? due});
+
+/// Where one writes on a list, like on paper: type, enter, type, enter. Above it stand
+/// the usual things to touch, and for a to-do list who and when.
+class ListField extends ConsumerStatefulWidget {
+  const ListField({required this.list, required this.onAdd, super.key});
+
+  final FamilyList list;
+  final AddLines onAdd;
+
+  @override
+  ConsumerState<ListField> createState() => _ListFieldState();
+}
+
+class _ListFieldState extends ConsumerState<ListField> {
+  final _text = TextEditingController();
+  final _focus = FocusNode();
+
+  /// Stay for the next lines too, until the person has finished writing.
+  String? _assigneeId;
+  DateTime? _due;
+  bool _isChoosingDay = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocus);
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _onFocus() => setState(() {
+    if (_focus.hasFocus || _isChoosingDay) return;
+    _assigneeId = null;
+    _due = null;
+  });
+
+  List<String> get _usual {
+    final written = ref.watch(suggestionsProvider(widget.list.kind));
+    return [
+      ...?written.valueOrNull?.value,
+      if (widget.list.isShopping) ...context.l10n.listsFirstItems.split('|'),
+    ];
+  }
+
+  ListLine _read(String typed) => widget.list.isShopping
+      ? splitAmount(
+          typed,
+          context.language,
+          known: [for (final item in widget.list.items) item.text, ..._usual],
+        )
+      : (text: typed.trim(), amount: null);
+
+  void _add(List<ListLine> lines) {
+    if (lines.isNotEmpty) {
+      widget.onAdd(lines, assigneeId: _assigneeId, due: _due);
+    }
+    _text.clear();
+    setState(() {});
+  }
+
+  void _submit() {
+    if (_text.text.trim().isEmpty) return;
+    _add([_read(_text.text)]);
+    // The keyboard stays for the next line.
+    _focus.requestFocus();
+  }
+
+  void _onChanged(String text) {
+    // Somebody has pasted a list from a message.
+    if (text.contains('\n')) {
+      _add([
+        for (final line in LineSplitter.split(text))
+          if (line.replaceFirst(_bullet, '').trim() case final words
+              when words.isNotEmpty)
+            _read(
+              words.length > _longest ? words.substring(0, _longest) : words,
+            ),
+      ]);
+    } else {
+      setState(() {});
+    }
+  }
+
+  /// As much as the server takes.
+  static const _longest = 200;
+  static final _bullet = RegExp(
+    r'^\s*(?:[-–—•*·▪◦☐□✓✔]|\[[ xX]?\]|\d{1,2}[.)])\s+',
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final chips = widget.list.isShopping ? _offers() : _details();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (chips.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              // The line runs to the edges of the screen.
+              clipBehavior: Clip.none,
+              child: Row(spacing: 8, children: chips),
+            ),
+          ),
+        FbTextField(
+          controller: _text,
+          focusNode: _focus,
+          hint: context.l10n.coreAdd,
+          spokenLabel: context.l10n.coreAdd,
+          keyboardType: TextInputType.text,
+          textInputAction: TextInputAction.next,
+          minLines: 1,
+          maxLines: 4,
+          inputFormatters: [
+            TextInputFormatter.withFunction(
+              (before, now) =>
+                  now.text.length <= _longest || now.text.contains('\n')
+                  ? now
+                  : before,
+            ),
+          ],
+          onChanged: _onChanged,
+          onSubmitted: (_) => _submit(),
+          trailing: _text.text.trim().isEmpty
+              ? null
+              : FbIconButton(
+                  FbIcons.plus,
+                  label: context.l10n.coreAdd,
+                  onPressed: _submit,
+                ),
+        ),
+      ],
+    );
+  }
+
+  /// What the family usually buys and what is not on the list yet.
+  List<Widget> _offers() {
+    if (!_focus.hasFocus && widget.list.open.isNotEmpty) return const [];
+    final language = context.language;
+    final typed = _read(_text.text);
+    final offers = <String>[];
+    for (final text in _usual) {
+      final isThere =
+          offers.any((other) => isSameText(other, text, language)) ||
+          widget.list.open.any((item) => isSameText(item.text, text, language));
+      if (!isThere && hasWordLike(text, typed.text, language)) offers.add(text);
+      if (offers.length == 12) break;
+    }
+    return [
+      for (final text in offers)
+        FbChip(
+          label: text,
+          onTap: () => _add([(text: text, amount: typed.amount)]),
+        ),
+    ];
+  }
+
+  /// When and who, while somebody is writing down what there is to do.
+  List<Widget> _details() {
+    if (!_focus.hasFocus && !_isChoosingDay) return const [];
+    return [
+      ...dayChips(
+        context,
+        today: ref.watch(dayProvider),
+        selected: _due,
+        onSelected: (day) => setState(() => _due = day == _due ? null : day),
+        whileChoosing: (choosing) async {
+          _isChoosingDay = true;
+          await choosing;
+          if (!mounted) return;
+          _isChoosingDay = false;
+          _focus.requestFocus();
+        },
+      ),
+      for (final member in ref.watch(familyNowProvider)?.active ?? <Member>[])
+        PersonChip(
+          member,
+          selected: member.id == _assigneeId,
+          onTap: () => setState(
+            () => _assigneeId = member.id == _assigneeId ? null : member.id,
+          ),
+        ),
+    ];
+  }
+}

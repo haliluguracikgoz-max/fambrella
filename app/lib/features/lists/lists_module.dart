@@ -1,3 +1,4 @@
+import 'package:fambrella/features/lists/lists_today.dart';
 import 'package:fambrella/features/lists/ui/list_screen.dart';
 import 'package:fambrella/features/lists/ui/lists_screen.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -21,4 +22,5 @@ final listsModule = FeatureModule(
       path: '/lists',
     ),
   ],
+  today: const TodaySource(items: listsToday),
 );
