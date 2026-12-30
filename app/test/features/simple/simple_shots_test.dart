@@ -99,18 +99,44 @@ void main() {
       await tester.settle();
     },
   );
+  void teachQuestion(TestApp app) {
+    bigButtons(app);
+    app.server.checkins([
+      checkinJson(from: ['ayse', 'zeynep'], to: 'nermin'),
+    ]);
+  }
+
   shot(
     'asked',
     looks: const [Look.tr, Look.ar],
-    prepare: (app) {
-      bigButtons(app);
-      app.server.checkins([
-        checkinJson(from: ['ayse', 'zeynep'], to: 'nermin'),
-      ]);
-    },
+    prepare: teachQuestion,
     act: (tester, app) async {
       await tester.settle();
       app.router.go(Links.simple);
+      await tester.settle();
+    },
+  );
+  // It comes up by itself.
+  shot('question', prepare: teachQuestion);
+  shot(
+    'question answered',
+    prepare: (app) {
+      teachQuestion(app);
+      app.server.on('POST $familyPath/checkins/question/answer', (_) {
+        final ok = checkinJson(
+          from: ['ayse', 'zeynep'],
+          to: 'nermin',
+          state: 'ok',
+          endedBy: 'answer',
+          ended: Duration.zero,
+        );
+        app.server.checkins([ok]);
+        return ok;
+      });
+    },
+    act: (tester, app) async {
+      await tester.settle();
+      await tester.tap(find.text(app.l10n.checkinsOk).last);
       await tester.settle();
     },
   );
@@ -333,6 +359,30 @@ void main() {
     path: '${Links.simple}/health',
     looks: const [Look.tr, Look.trDark, Look.en, Look.de, Look.ar],
     prepare: (app) => teachCard(app, nerminsCard()),
+  );
+  void askForCard(TestApp app) {
+    bigButtons(app);
+    CardServer(
+      app,
+      me: 'nermin',
+      hasAgreed: false,
+      card: {
+        ...emptyCardJson(),
+        'asked': askedJson(by: 'ayse', what: 'card'),
+      },
+    );
+  }
+
+  shot('health question', path: Links.healthConsent, prepare: askForCard);
+  shot(
+    'health question at the end',
+    path: Links.healthConsent,
+    prepare: askForCard,
+    act: (tester, app) async {
+      while (find.text(app.l10n.simpleMore).evaluate().isNotEmpty) {
+        await goOn(tester, app, 1);
+      }
+    },
   );
   shot(
     'health card empty',
