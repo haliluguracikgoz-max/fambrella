@@ -125,6 +125,16 @@ void main() {
     ]);
   });
 
+  test('a page can keep the screen on', () async {
+    answer((_) => null);
+    await FbCore.instance.keepScreenOn(true);
+    await FbCore.instance.keepScreenOn(false);
+    expect(calls.map((c) => '${c.method} ${c.arguments}'), [
+      'keepScreenOn true',
+      'keepScreenOn false',
+    ]);
+  });
+
   test('events are read by kind and unknown ones are ignored', () {
     expect(
       FbCore.parseEvent({'kind': 'link', 'link': '/sos/1'}),
