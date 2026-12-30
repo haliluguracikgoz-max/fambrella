@@ -75,7 +75,8 @@ export default feature(27, 'Stories', ({ also }) => {
     const began = world.now();
     await marked.zeynep.phone.sos({ kind: 'silent' });
     await marked.mehmet.phone.envelopes.next('sos.start');
-    await control.zeynep.phone.switchOff({ lastWords: false }); // the battery is gone, nobody knows
+    control.zeynep.phone.link.close(); // "the phone has lost its connection" (features.md), and the server knows at once
+    await control.zeynep.phone.switchOff({ lastWords: false });
     await sleep('1 s');
     await compare('right after it began');
 

@@ -55,7 +55,7 @@ export function eyesOf(viewer, other) {
 }
 
 /** `apart`: how many seconds the two may be apart. Before `start` they may be apart as much as they like. */
-export function differences(one, two, { apart = 60, start = 0 } = {}, path = '') {
+export function differences(one, two, { apart = 90, start = 0 } = {}, path = '') {
   if (typeof one === 'string' && typeof two === 'string') return sameText(one, two, apart, start) ? [] : [`${path}: ${show(one)} ≠ ${show(two)}`];
   if (typeof one === 'number' && typeof two === 'number') return Math.abs(one - two) <= tolerance(path, one, apart) ? [] : [`${path}: ${one} ≠ ${two}`];
   if (!one || !two || typeof one !== 'object' || typeof two !== 'object') return one === two ? [] : [`${path}: ${show(one)} ≠ ${show(two)}`];

@@ -33,6 +33,8 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     await ayse.make('/places', PLACES.school);
     await zeynep.share(nermin, 'approximate');
     await zeynep.phone.configured(({ geofences }) => geofences.length > 0, { what: 'the fence around the school' });
+    await zeynep.phone.goTo(AT.home); // from somewhere else, otherwise it is no arrival
+    await world.pass('1 min');
     await zeynep.phone.goTo(AT.school);
     await world.pass('3 min', { step: '30 s' });
     await zeynep.phone.sos();
