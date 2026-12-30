@@ -142,6 +142,46 @@ class CourierTest {
     }
 
     @Test
+    fun `when the licence has ended nothing leaves the phone, and nothing from then comes after it`() = runTest {
+        val core = core().apply { answer = null }
+        val courier = courier(core)
+        courier.take(point(0), urgent = false)
+        backgroundScope.launch { courier.take(listOf(crossing(0))) }
+        core.turn(off = true)
+        isWatched.value = true
+        core.answer = HttpResult.Ok(200, null)
+        core.ping()
+        courier.take(point(10), urgent = true)
+        courier.flush()
+        advanceTimeBy(600_000)
+        assertEquals(emptyList(), core.said())
+        assertEquals(emptySet(), core.storage.files.keys)
+
+        core.turn(off = false)
+        advanceTimeBy(1_000)
+        isWatched.value = false
+        val words = core.heard.size
+        courier.take(point(700), urgent = true)
+        advanceTimeBy(1_000)
+        assertEquals(listOf("locations" to 1), core.said().drop(words))
+        assertEquals(listOf(point(700).at.toIso()), core.times())
+    }
+
+    @Test
+    fun `an own SOS brings the position also without a licence, until it is over`() = runTest {
+        val core = core().apply { turn(off = true) }
+        val courier = courier(core)
+        core.callForHelp()
+        courier.take(point(0), urgent = true)
+        advanceTimeBy(1_000)
+        assertEquals(listOf("locations" to 1), core.said())
+        core.sos.value = null
+        courier.take(point(5), urgent = true)
+        advanceTimeBy(600_000)
+        assertEquals(1, core.heard.size)
+    }
+
+    @Test
     fun `while somebody watches the phone says something at least twice a minute`() = runTest {
         val core = core()
         courier(core)

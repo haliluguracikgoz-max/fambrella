@@ -135,7 +135,7 @@ Never in any manifest: `CAMERA`, `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, `RE
 - Plugins do not depend on each other. They meet in `core.ports.location` and `core.ports.alert`.
 - Use `core.now()` for every time that is sent or compared, and `core.storage.context` for a database or preferences of your own.
 - Signs of life are sent by the core. Report what the person does with `reportActivity(kind)`.
-- **Only what a person did counts as use, never what appeared on the screen.** "İyi misin?" goes out as critical after five minutes, its card opens by itself above the lock screen, and until 30 December the core took that for somebody using the app: the server ended the question with "ok", and nobody was told about a person who may have been lying on the floor. What counts is a touch, a key, a click or an exploring finger of a screen reader, a button, unlocking and movement. What does not count is a screen that opens, a phone that lights up, and the app that lies open below. Every screen that a person uses passes on what arrives there to an `FbPerson`, as `MainActivity` does. Not from `onUserInteraction()`: Android calls that too when another app opens a screen on top (`Activity.performUserLeaving`). Touches on the health card do not count, because that is somebody who has found the phone.
+- **Only what a person did counts as use, never what appeared on the screen.** "İyi misin?" goes out as critical after five minutes, its card opens by itself above the lock screen, and until 30 December the core took that for somebody using the app: the server ended the question with "ok", and nobody was told about a person who may have been lying on the floor. What counts is a touch, a key, a click or an exploring finger of a screen reader, a button, unlocking and movement. What does not count is a screen that opens, a phone that lights up, and the app that lies open below. Every screen that a person uses passes on what arrives there to an `FbPerson`, as `MainActivity` does. Not from `onUserInteraction()`: Android calls that too when another app opens a screen on top (`Activity.performUserLeaving`). Touches on the health card do not count, because that is somebody who has found the phone. The remembered time of the last use is repeated with every sign of life; one that lies more than two minutes ahead was written down while the clock was wrong, so the core forgets it and the server does not count it.
 - A screen that comes without the person of the phone, like the card of an alert and the health card, is marked with `WithoutPerson`. Then it neither starts a protection again that the person has ended, nor brings the line back to the lock screen after a silent SOS. Both need a person who opens the app.
 
 ## fb_location
@@ -145,11 +145,119 @@ class FbLocation {
   static final FbLocation instance;
   Future<void> refresh();                       // apply the current configuration now
   Future<LocPoint?> current({Duration timeout}); // one fresh position for the screens
-  Stream<TrackingState> get state;              // off, still, moving, live, paused(reason)
+  Stream<TrackingState> get state;              // off, still, moving, live, paused(reason), and whether only roughly
 }
 ```
 
-A worker of the service in `fb_core` with type `location`, wanted only while `tracking.enabled`; it never starts a service of its own. Modes *still*, *moving*, *live* follow `DeviceConfig`, the sensor for significant motion, the speed of the positions and one geofence around the resting place. No step counter and no `ACTIVITY_RECOGNITION`: Google counts both as health data, and they would cost one more question. Registers `geofences`. Collects battery, ringer, unlocks and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its status line says that location is shared and with how many people, and opens `/sharing`. While a silent SOS runs it stays exactly as it was, whatever pace the server asks for. On a device that is not the main one the server switches `tracking` off, except for an SOS that was started there.
+A worker of the service in `fb_core` with type `location`, wanted while `tracking.enabled`, while the crash detector is on (then no position leaves the phone) and during an SOS of this phone; it never starts a service of its own. Modes *still*, *moving*, *live* follow `DeviceConfig`, the sensor for significant motion, the speed of the positions and one geofence around the resting place. No step counter and no `ACTIVITY_RECOGNITION`: Google counts both as health data, and they would cost one more question. Registers `geofences`. Collects battery, ringer, unlocks and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its status line says that location is shared and with how many people, and opens `/sharing`. While a silent SOS runs it stays exactly as it was, whatever pace the server asks for. On a device that is not the main one the server switches `tracking` off, except for an SOS that was started there.
+
+What nobody would expect:
+
+- At rest it asks for nothing: no satellites, no timer. It only listens. The sensor for significant motion, the geofence around the resting place or another Wi-Fi make it look, first with Wi-Fi and masts, and with satellites when that leaves a doubt.
+- With "location accuracy" of Google switched off, Google Play services accept geofences and never hear of them again. The plugin sees that Android has no network provider and does not count on them: places then come from the positions alone, and leaving is noticed by the sensor or the lost Wi-Fi.
+- A phone at rest sends one position in 15 minutes, on foot one in 45 seconds or 75 metres, in a car one in about 14 seconds. What waits is sent within two minutes, at once at a departure, an arrival and while somebody looks.
+- Positions leave the phone in the order in which they were recorded, geofence events and signs of life behind them, because the server reads a way only forwards. The one exception is an SOS of this phone: then the newest goes first.
+- The crash detector measures 100 times a second, but only while the phone drives: 500 metres after the first position faster than 10 km/h until the car has stood for some minutes.
+- Without a licence (`off`) the plugin lets go of everything by itself, whatever else the configuration says: no positions, no sensors, no geofences, no crash detector, and what was still waiting to be sent is thrown away. An own SOS is the one exception, as long as it runs. After paying, `syncNow()` brings the new configuration and everything starts again without the app being opened a second time.
+- After signing out during an own SOS the position goes on until that is over. The family's places, the crash detector and every line about location end at once.
+- Android shows its own sign for location while somebody watches live or an SOS runs. No app can hide it, also not during a silent SOS.
+
+### What counts as "used the phone"
+
+The alarm for somebody who is quiet for long rests on this, so the rule is strict: **only what a person did counts, never what appeared on the screen.** A question too many costs somebody who holds the phone one touch. An activity too many means that nobody is told about somebody who lies on the floor.
+
+| Counts, once, for that moment | Does not count |
+| --- | --- |
+| The lock screen was there and is gone. Android says so (`USER_PRESENT`), and a look at the lock shows it as well | It went away while an alarm clock or a caller rang, or less than a minute after an alert of ours. On a phone without a code, or at home when it trusts its surroundings, also: within a second, or with any sound, because there every app may push it aside |
+| The screen stays lit 90 seconds longer than it does by itself, without a lock screen. Whoever has none at all is seen only like this | There is any sound or a call, a screen of ours is in front, the phone is set to stay awake while charging, or its screen never goes dark |
+| Steps: the phone was moved, and in the next nine seconds the accelerometer feels a walk (`Gait`) | A car, a bus, a robot that pushes the phone about, picking it up and putting it down |
+| Inside the app: a touch, reported by `fb_core` and the app itself | A screen of ours that opened by itself |
+| | A phone call, made or answered |
+
+- An unlocked screen that stays lit for hours counts once. It may be a film or a map.
+- The charger, a message, the screen coming on and the position never count.
+- **Phone calls do not count**, because a phone may answer by itself: a setting, a hearing aid or a car does that, and it is made for people who cannot reach the phone. Android tells no app without a permission who began a call. The sound mode shows that it rang, but with the sound off it goes straight from "normal" to "in call" (measured), so a call that was made cannot be told apart either. Whoever makes one has unlocked the phone before, and that counts.
+- **Somebody who shuffles, limps or walks with a frame may never be seen walking.** In the invented walks of `GaitTest` an even step is seen nearly always and a limping one in two of three tries, and there is a try at most every four minutes. The help text should tell such a person to unlock the phone once a morning and once in the afternoon, and not to walk with it.
+- Nobody can tell **who** does it. A phone that somebody else took along or uses looks used.
+- `USER_PRESENT` comes from the lock screen, which is an app of its own. A receiver with `RECEIVER_NOT_EXPORTED` never hears it, without any error. The same goes for whatever the telephone or Bluetooth sends. Such a receiver must be exported, and that is safe only for broadcasts that Android protects, as it does this one.
+- **On a phone without a lock screen Android sends `USER_PRESENT` every time the screen lights up**, also for a message or for our own alert. So it means a person only when a lock screen was there before.
+
+### What was measured about location
+
+One day in thirty minutes on the virtual phone, release build of the harness, 30 December 2026: home, a walk to the baker, by car to the office, a stay, by car back home, eight minutes of it without internet (`prove.mjs day`).
+
+| | |
+| --- | --- |
+| Positions sent | 43 in 21 calls, 4 geofence events, 2 signs of life |
+| Leaving noticed after | 11 s on foot (16 m), 25 and 20 s by car |
+| Standing at the goal noticed after | 84 to 90 s |
+| Geofences of Google | 6 to 40 s after the edge |
+| Without internet | nothing lost; 13 positions arrived 4 s after it came back, in order |
+| Beside the truth | half of them 4 to 8 m, at most 15 m |
+| Processor, the whole harness | 3 s in 30 minutes; our own wake locks 2 s; one alarm that wakes the phone |
+
+The rest in the debug build, the same day (`prove.mjs off signout`):
+
+| | |
+| --- | --- |
+| The licence ends (`off`) | positions, sensors and geofences are let go after 2 to 5 s; a drive of a minute sends nothing |
+| An own SOS without a licence | first position after 1 s, none after it is over |
+| The licence is paid | a position after 0 to 2 s, Google watches the places again |
+| Signed out during an own SOS, loud or silent | first position after 2 to 4 s, then at least one every 6 s, none after it is over |
+| What a silent one shows then | "Signed out", nothing else of ours; Android's own location sign stands in the status bar |
+
+- The same positions through the real server: both stays 3 and 5 m beside the truth, ways of 2452 and 2446 m (really 2457 and 2456), the line at most 32 m beside the road. The history shows a walk and the drive after it as one way by car.
+- **How late the family hears of an arrival by car: 160 seconds after the edge of the place.** The phone knows after 90; the rest is the patience of the server with somebody who only parks.
+- Google Play services put ten wake-ups in thirty minutes on our account (`NetworkLocationActivityDetection`). They belong to its geofences on a phone without a chip for that, as the virtual one is. Look for them on a real phone.
+- A whole day is only simulated (`MovementTest` and its made-up phones, two ways of 25 minutes, Wi-Fi at home and at work): 204 positions, 57 requests, 66 minutes of satellites, the motion sensor wakes the phone 177 times. **Without any Wi-Fi it does so 732 times**, because nothing else tells that somebody only walks about at home.
+
+### Not proven yet: what only a real phone can show about location
+
+`node packages/fb_location/tool/prove.mjs` proves a day on the virtual phone. That phone has no sensor for significant motion, no positions from Wi-Fi and masts, a processor that never sleeps, and nobody ever drove with it. So nobody can say yet how soon a real phone notices that it leaves, what a day costs, or how often the crash detector is wrong.
+
+You need two phones in the same family, with the app signed in to the test server, and a computer with `adb`. `adb logcat -d -v time -s fb_location` afterwards shows every decision ("moves", "rests", "still here"), never a position.
+
+**1. Leaving and coming back, one hour, each phone** (first Samsung, Xiaomi, Oppo, Huawei; one of them without Google Play services)
+
+1. Lay the phone on a table at home for 20 minutes, then put it in a pocket and walk 500 metres. The second phone sees it on its way before it is 150 metres away, two minutes at the latest.
+2. Sit down somewhere for ten minutes: the map says that it stands there after one to two minutes.
+3. Walk home. The arrival is announced within two minutes after the door.
+4. The same by car. On its way out it is seen before the second corner, 30 seconds after the start.
+5. Walk about at home for 20 minutes with the phone in a pocket: the map never shows it anywhere else, and the log has no "moves".
+6. Repeat step 1 with "location accuracy" switched off, and with the battery saver of the maker on.
+
+**2. What a day costs, two days, each phone**
+
+1. Charge to 100 %, `adb shell dumpsys batterystats --reset`, pull out the cable. Use the phone as always, once with location sharing and once paused.
+2. In the evening `adb shell dumpsys batterystats online.fambrella.app > day.txt` and the percentage in the settings of the battery. At rest less than 3 % may be ours, and there are fewer than 10 wake-ups an hour. A phone with a power monitor (Pixel 6 or later, Android Studio, *Power Profiler*) shows more in an hour than that in two days.
+
+**3. Makers that end services, one night and one morning, each phone** (first Xiaomi, Oppo, Huawei or Honor, Vivo, Samsung)
+
+1. Put the phone on a table in the evening, not on the charger, with nothing changed in its settings but what *Koruma durumu* has asked for. Wipe the app off the list of recent apps.
+2. In the morning do not unlock it. Put it in a pocket and leave the house. The second phone sees it on its way within two minutes. If it only does after the phone was unlocked, the maker has ended the service.
+3. `adb shell dumpsys activity exit-info online.fambrella.app` says when and why, and the diary in *Koruma durumu* has a `gap` at that time. Note the version of the maker's system: the next one may do it differently.
+4. Do it again with "autostart" or "no restrictions" switched on. Whatever helps belongs into the help page for that maker.
+
+**4. Where satellites do not reach, one hour, each phone**
+
+1. Ride through a tunnel that takes more than a minute (in Istanbul the Eurasia Tunnel or Marmaray). The way may have a gap there, but no point beside the road, no stay in the tunnel, and no second departure behind it.
+2. Leave the car in an underground car park for twenty minutes and drive out again. The arrival is announced from outside the car park at the latest, and the departure within two minutes of the street.
+3. Spend an hour in a shopping centre. The map shows one stay. `adb shell dumpsys location` afterwards: satellites were asked for at most three minutes in that hour.
+4. Take a ferry. It is a ride, and the crash detector stays quiet at the pier.
+
+**5. Steps, one hour, each phone, inactivity switched on for its owner**
+
+`Gait` has only ever seen invented walks and rides. The log says "somebody walks with it" or "moved, but nobody walks with it", at most every four minutes, after steps every ten.
+
+1. Walk through the flat for ten minutes with the phone in a trouser pocket, then in a handbag, then in the hand. At least every second line has to say that somebody walks. The same with an old person who takes small steps, and with a walking frame.
+2. Ride in a car, a bus and a metro for half an hour each, with the phone on the seat, in a holder and in the pocket of somebody who sits. Not one line may say it.
+3. Lay the phone on a washing machine that spins, and on the floor in front of a robot that cleans. Not one line may say it.
+
+**6. Crash detection, before anybody is promised anything**
+
+1. Two weeks of ordinary rides by at least five people, with the phone in a holder, a pocket, a bag, on the seat: bus, car, ferry, bicycle, cobbles, speed bumps. Any alarm is a false one. Note the place of the phone and what happened.
+2. Drop the phone in a standing and, as a passenger, in a driving car: on the floor, on the seat, against the door. No alarm.
+3. Nobody can test a real crash. What the detector knows about those comes from published measurements and a made-up set of rides (`CrashDetectorTest`, `SituationsTest`). A share of detected crashes must not be stated anywhere.
 
 ## fb_alert
 
