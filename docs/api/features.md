@@ -131,6 +131,7 @@ Nothing here is stored before the person agreed (`core.md` "Me").
   - `at` says when the face was chosen, for one that had to wait for the internet: an older choice never replaces a newer one. The last seven days are open for it.
   - A low mood is told two minutes later, so that a slip of the finger worries nobody, and the message disappears when the day turns out better.
   - Like the feed, `GET /moods` shows nothing from before the caller joined, and whoever leaves takes their moods along.
+  - A mood is health data: without the consent, `PUT /mood` and turning the reminder on answer 409 with `details.consent: 'health'`. Taking the consent back deletes the moods, their entries in the feed and the reminder.
 
 ## Today
 - `GET /today` → `{ day, doses, events, tasks, trips, timers, myMood }`, the day of the caller where they are: their own doses, trips, timers and mood, the tasks that are theirs or nobody's, and the events of the whole family
