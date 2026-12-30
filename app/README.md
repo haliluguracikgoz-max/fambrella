@@ -75,7 +75,7 @@ From this folder, after `source ../tool/env.sh`:
 |---|---|
 | `dart run tool/l10n.dart` | merge the texts, once after a checkout and after every change |
 | `bash ../tool/heavy.sh flutter flutter test test/features/mood` | tests and pictures of one feature |
-| `bash ../tool/heavy.sh flutter flutter analyze` | must say nothing |
+| `bash ../tool/check.sh app shots` | analyzer, format and all tests on GitHub, brings the pictures to `build/shots` |
 | `dart format lib test tool` | |
 | `bash tool/check.sh` | all of it, also with every part left out; before every commit to `main` |
 | `bash ../tool/heavy.sh gradle flutter build apk --debug --dart-define-from-file=config/local.json` | |

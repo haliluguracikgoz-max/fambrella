@@ -89,6 +89,65 @@ class FbChips extends StatelessWidget {
       Wrap(spacing: 8, runSpacing: 4, children: children);
 }
 
+/// Chips in one row that runs off the edge: days, lengths of time. The one that was
+/// chosen stands in the middle, as far as the ends of the row allow, so that one sees
+/// that there is more on both sides.
+class FbChipRow extends StatefulWidget {
+  const FbChipRow({required this.children, required this.chosen, super.key});
+
+  final List<Widget> children;
+
+  /// Its place in the row, or null when nothing is chosen.
+  final int? chosen;
+
+  @override
+  State<FbChipRow> createState() => _FbChipRowState();
+}
+
+class _FbChipRowState extends State<FbChipRow> {
+  final _chosen = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _show(animate: false);
+  }
+
+  @override
+  void didUpdateWidget(FbChipRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.chosen != widget.chosen) _show(animate: true);
+  }
+
+  void _show({required bool animate}) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final chip = _chosen.currentContext;
+        if (chip == null || !chip.mounted) return;
+        // Only this row: the page around it stays where it is.
+        Scrollable.of(chip).position.ensureVisible(
+          chip.findRenderObject()!,
+          alignment: 0.5,
+          duration: animate && !context.reduceMotion
+              ? FbMotion.fast
+              : Duration.zero,
+          curve: FbMotion.ease,
+        );
+      });
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: FbSpace.page,
+    child: Row(
+      spacing: 8,
+      children: [
+        for (final (i, child) in widget.children.indexed)
+          KeyedSubtree(key: i == widget.chosen ? _chosen : null, child: child),
+      ],
+    ),
+  );
+}
+
 /// Two to four choices of which exactly one is active, like tam, yaklaşık, kapalı.
 class FbSegments<T extends Object> extends StatelessWidget {
   const FbSegments({
