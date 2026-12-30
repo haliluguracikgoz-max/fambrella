@@ -133,19 +133,22 @@ describe('whoever is left out of a silent SOS finds what a lost connection would
     expect((await compare()).pushes).toHaveLength(2);
   });
 
-  test.for([true, false])('when only somebody who knows is close, and their phone is on: %s', async (isOn) => {
-    const { each, calls, compare } = await twice({ closeOnes: ['ayse'] });
-    if (!isOn) await each(({ ayse }) => ayse.phone.offline());
-    await calls();
-    await each(asks);
-    await clock.advance('10m');
-    expect(told(await compare())).toEqual([isOn ? 'ayse at once' : 'ayse no']);
-    await clock.advance('8s');
-    await compare();
-    // 20 seconds without a sound from Ayşe, and everybody else is looked for.
-    await clock.advance('2s');
-    expect(told(await compare())).toHaveLength(isOn ? 1 : 4);
-  });
+  test.for([true, false])(
+    'when only somebody who knows is close, and their phone is on: %s',
+    async (isOn) => {
+      const { each, calls, compare } = await twice({ closeOnes: ['ayse'] });
+      if (!isOn) await each(({ ayse }) => ayse.phone.offline());
+      await calls();
+      await each(asks);
+      await clock.advance('10m');
+      expect(told(await compare())).toEqual([isOn ? 'ayse at once' : 'ayse no']);
+      await clock.advance('8s');
+      await compare();
+      // 20 seconds without a sound from Ayşe, and everybody else is looked for.
+      await clock.advance('2s');
+      expect(told(await compare())).toHaveLength(isOn ? 1 : 4);
+    },
+  );
 
   test('in "Yardım lazım" that was pressed before', async () => {
     const { each, calls, compare } = await twice();
