@@ -47,3 +47,35 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | ar | Modern Standard Arabic, short; buttons as verbal nouns (إرسال، تشغيل) so they fit every gender; Western digits |
 
 A native-level writer may change a term when it reads better, but must change it here first.
+
+## German (de)
+
+For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for everybody, in mails as well.
+
+| Idea | We write | Not |
+|---|---|---|
+| close contact | Vertrauensperson, always in full | Nahestehende, Kontakt: a consent has to say exactly who is told |
+| "How are you?"; "Are you OK?", when there is reason to worry; the daily mood | Alles gut?; Geht’s dir gut?; Wie geht’s dir heute? | one sentence for all three |
+| somebody is told | bekommt Bescheid; wir geben deiner Familie Bescheid | wird benachrichtigt, informieren |
+| phone, phone number | Handy, Telefonnummer | Telefon, Smartphone |
+| messages page, conversation, one message | Chats, Chat, Nachricht | Nachrichten for all three |
+| what fills the screen and rings | Alarm | Warnung; Meldung: that is a report |
+| sound a siren | die Sirene auslösen; das Handy klingelt | abspielen |
+| SOS | das SOS; es läuft, es ist beendet | der SOS |
+| "I'm safe", and what the others read about it | Ich bin in Sicherheit; hat noch keine Entwarnung gegeben | sicher sein |
+| get help | Hilfe rufen | Hilfe holen |
+| trip | Begleiteter Weg; macht sich auf den Weg, ist unterwegs, ist spät dran, ist angekommen | Reise, Fahrt |
+| somebody leaves a place | ist aufgebrochen | hat verlassen |
+| somebody leaves the family | hat sich aus der Familie abgemeldet | hat die Familie verlassen: a drama at home; ist nicht mehr dabei: sounds like a death |
+| roles, the same for women and men | Familienleitung, Admin, Erwachsen, Älteres Familienmitglied, 13–17 Jahre, Betreuungsperson, Unterstützung | Inhaber, Senior, Kind, Pfleger, Helfer |
+| missed, skipped, taken late | nicht genommen, ausgelassen, später genommen | vergessen, versäumt: a reproach |
+| stop a medicine, start it again | absetzen, wieder ansetzen | beenden, fortsetzen |
+| condition, on the health card and in the consent | Erkrankung | Krankheit |
+| "Help" in the settings | Hilfe und Kontakt | Hilfe: somebody in danger would open it |
+| no end (sharing, a medicine, a repetition) | Unbegrenzt | |
+
+- Nobody knows whether Can is he or she. "Hat den Standort ausgeschaltet", not "seinen"; "die Person", "das neue Mitglied"; never brackets, stars or colons inside a word. A name has no ending: "der Standort von {name}".
+- A button is an infinitive (Weg beenden) or what the person says (Ich komme), an instruction the short imperative people use (Versuch es noch einmal, Ruf an).
+- Units and short dates bring their own full stop (5 Min., 30. Dez.), so no sentence ends with a time or a date. A day can stand before a time ("heute, 14:20"): "{time} Uhr angekommen", not "Um {time} Uhr".
+- „…“ and ’. U+00A0 between a number and its unit on the server and in Android; the app does it by itself.
+- Android's own words: Standort, Genauer Standort, Benachrichtigungen, Bitte nicht stören, Sperrbildschirm, Akku.
