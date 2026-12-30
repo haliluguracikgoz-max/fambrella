@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { asc, eq } from 'drizzle-orm';
 import { localTime, plus, type Duration } from '../../core/time.ts';
-import { members, notifications, places } from '../../db/schema/index.ts';
+import { notifications, places } from '../../db/schema/index.ts';
 import type { Json } from '../../testing/client.ts';
 import type { Kit, Push, TestMember, TestUser } from '../../testing/kit.ts';
 import { join } from '../families/membership.ts';
@@ -98,11 +98,9 @@ export function stories(kit: Kit) {
       return { id, user };
     },
 
-    /** Somebody is thrown out of the family, or leaves it. */
-    async remove({ id, familyId, userId }: TestMember): Promise<void> {
-      const leftAt = kit.clock.now();
-      await kit.ctx.db.update(members).set({ status: 'left', leftAt }).where(eq(members.id, id));
-      await kit.ctx.bus.emit('member.left', { familyId, memberId: id, userId });
+    /** An admin throws somebody out of the family. */
+    async remove(member: TestMember): Promise<void> {
+      await kit.ctx.accounts.leave(await member.me(), { removed: true });
       await kit.settle();
     },
   };

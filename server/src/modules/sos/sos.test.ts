@@ -768,6 +768,7 @@ describe('the family changes while it runs', () => {
     await end(zeynep, id);
     for (const member of [ayse, mehmet, nermin]) {
       expect(kit.pushes(member)).toMatchObject([{ type: 'sos.end', title: 'Zeynep güvende' }]);
+      expect(kit.events(member, 'sos.changed')).toMatchObject([{ data: { id } }]);
     }
     await mehmet.user.get(`/me/sos/${id}`).fails('not_found');
     expect((await mehmet.user.get('/me/sos')).items).toEqual([]);

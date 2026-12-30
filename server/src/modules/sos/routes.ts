@@ -42,18 +42,26 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     );
   });
 
-  await familyRoutes(app, ctx, (routes) => {
-    routes.post(
-      '/sos/:id/respond',
-      { schema: { params: IdParam, body: Answer, response: { 200: Sos } } },
-      ({ me, user, params, body }) =>
-        respond(ctx, me, params.id, {
-          state: body.state,
-          at: ctx.clock.now(),
-          deviceId: user.deviceId,
-        }),
-    );
+  // Whoever got it before they left may still be the one who comes.
+  await familyRoutes(
+    app,
+    ctx,
+    (routes) => {
+      routes.post(
+        '/sos/:id/respond',
+        { schema: { params: IdParam, body: Answer, response: { 200: Sos } } },
+        ({ me, user, params, body }) =>
+          respond(ctx, me, params.id, {
+            state: body.state,
+            at: ctx.clock.now(),
+            deviceId: user.deviceId,
+          }),
+      );
+    },
+    { evenAfterLeaving: true },
+  );
 
+  await familyRoutes(app, ctx, (routes) => {
     routes.post(
       '/sos/:id/end',
       { schema: { params: IdParam, body: End, response: { 200: Sos } } },

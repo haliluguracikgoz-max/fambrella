@@ -26,6 +26,12 @@ export async function seenBy(
 export const ownView = (ctx: Ctx, { sos, families }: Emergency): Promise<Sos[]> =>
   Promise.all(families.map((here) => describe(ctx, sos, here, beganAt(sos))));
 
+/** In which families to look for somebody: also in one they have left, as long as an SOS from there is still theirs. */
+const everywhere = async (ctx: Ctx, userId: string): Promise<Member[]> => [
+  ...(await ctx.access.memberships(userId)),
+  ...(await ctx.emergencies.stillIn(userId)),
+];
+
 /**
  * The same for a person, in whichever of their families. One's own silent SOS never: somebody else may be looking at
  * this screen.
@@ -38,7 +44,7 @@ export async function seenByPerson(
 ): Promise<Sos | null> {
   if (emergency.sos.userId === userId && emergency.sos.kind === 'silent') return null;
   const views: Sos[] = [];
-  for (const me of await ctx.access.memberships(userId)) {
+  for (const me of await everywhere(ctx, userId)) {
     const view = await seenBy(ctx, me, emergency, options);
     if (view) views.push(view);
   }
@@ -48,12 +54,9 @@ export async function seenByPerson(
 
 /** What is running now, as far as this person knows of it, the newest first. */
 export async function running(ctx: Ctx, userId: string): Promise<Sos[]> {
-  const memberships = await ctx.access.memberships(userId);
+  const families = (await everywhere(ctx, userId)).map(({ familyId }) => familyId);
   const views: Sos[] = [];
-  for (const emergency of await openIn(
-    ctx,
-    memberships.map(({ familyId }) => familyId),
-  )) {
+  for (const emergency of await openIn(ctx, families)) {
     const view = await seenByPerson(ctx, userId, emergency);
     if (view?.endedAt === null) views.push(view);
   }
