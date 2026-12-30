@@ -85,7 +85,6 @@ class _WaySheet extends StatelessWidget {
       icon: icon,
       title: title,
       titleColor: color,
-      chevron: false,
       onTap: () => Navigator.of(context).pop(way),
     );
     return FbSheet(
