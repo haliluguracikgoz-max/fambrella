@@ -700,28 +700,44 @@ const steps = {
     result('protection stopped: it is gone', await until(async () => !(await notice()), 20_000, 1000));
     await locked();
     await picture('lockscreen-3-stopped');
+    const from = (await sh("date +'%m-%d %H:%M:%S.000'")).trim();
     let since = Date.now();
     await tell('sos', 'silent');
     result('… a silent SOS now: connected after', await connected(since), 30_000);
     await sleep(3000);
-    // Android shows the notification of a service up to ten seconds late. Not one of its states may be readable.
-    const hidden = async () => {
-      const seen = new Set();
-      const end = Date.now() + 15_000;
-      while (Date.now() < end) {
-        seen.add((await notice())?.vis ?? 'not there');
-        if ((await screen()).some((n) => n.text.includes(ours))) seen.add('READ');
-        await sleep(300);
-      }
-      say(`states: ${[...seen].join(', ')}`);
-      return (await service()) && seen.has('SECRET') && !seen.has('PUBLIC') && !seen.has('PRIVATE') && !seen.has('READ');
+    // Asking again and again may miss a short moment. Android's own record of events has every single time a notification was
+    // posted, and who might read it. The lock screen is looked at as well, for as long as Android may take to show it.
+    const posted = async () => (await sh(`logcat -b events -d -v time -T '${from}' -s notification_enqueue:I`)).split('\n')
+      .filter((l) => l.includes(`,${APP},1,`) && /channel=service\./.test(l)).map((l) => l.match(/\bvis=(\w+)/)?.[1] ?? '?');
+    const hidden = async (ms = 15_000) => {
+      let read = 0, looks = 0;
+      for (const end = Date.now() + ms; Date.now() < end; looks++) if ((await screen()).some((n) => n.text.includes(ours))) read++;
+      const all = await posted();
+      say(`posted ${all.length} times: ${[...new Set(all)].join(', ')}; looked at the lock screen ${looks} times, readable ${read} times; now ${(await notice())?.vis}`);
+      return (await service()) && (await notice())?.vis === 'SECRET' && all.length > 0 && all.every((v) => v === 'SECRET') && !read;
     };
     result('… the service runs, and the lock screen does not show it', await hidden());
     await picture('lockscreen-4-stopped-silent-sos');
     since = Date.now();
     await kill();
     result('… killed in the middle of it: connected again after', await connected(since, 60_000), 60_000);
-    result('… and the lock screen still shows nothing', await hidden());
+    result('… and at no moment does the lock screen show anything', await hidden());
+    since = Date.now();
+    await kill();
+    result('… killed once more: connected again after', await connected(since, 90_000), 90_000);
+    // Whoever holds the phone can end the app in Android's list of active apps. The next alarm starts the process.
+    await sh(`am stop-app ${APP}`);
+    await sleep(3000);
+    result('… ended in the list of active apps: no process is left', (await pid()) === '');
+    // This is how long it takes in real life until the phone is back.
+    say(`the next alarms: ${(await alarmList()).map((a) => `${a.match(/tag=\*walarm\*:(\S+)/)?.[1]} in ${a.match(/whenElapsed=(\S+)/)?.[1]}`).join(', ') || 'none'}`);
+    since = Date.now();
+    await tell('link');
+    result('… with the next process: connected again after', await connected(since, 60_000), 60_000);
+    // The question whether to start again would come after five seconds, and with it everything would stop.
+    result('… and at no moment does the lock screen show anything', await hidden(20_000));
+    result('… the SOS goes on: still connected', (await mock('state')).connected);
+    result('… and nothing asks whether to start again', !(await notifications()).some((n) => n.title === 'Koruma durduruldu. Tekrar açılsın mı?'));
     await tell('sos-end');
     result('… the SOS is over: gone again', await until(async () => !(await notice()), 20_000, 1000));
     await unlock();
@@ -1174,9 +1190,9 @@ const flutter = async (pattern) => (await adb(['logcat', '-d', '-v', 'time', '-s
  * All alarms of the core that will ring. Further down Android lists the cancelled ones. The app itself may be on the
  * same phone, and its alarms have the same names.
  */
+const alarmList = async () => (await sh('dumpsys alarm')).split('Removal history')[0].split(/\bAlarm\{/).slice(1).filter((a) => a.split('\n')[0].includes(` ${APP}}`));
 const allAlarms = async () => {
-  const list = (await sh('dumpsys alarm')).split('Removal history')[0].split(/\bAlarm\{/).slice(1).filter((a) => a.split('\n')[0].includes(` ${APP}}`));
-  return [...new Set(list.map((a) => a.match(/tag=\*walarm\*:online\.fambrella\.core\.alarm\.(\w+)/)?.[1]).filter(Boolean))];
+  return [...new Set((await alarmList()).map((a) => a.match(/tag=\*walarm\*:online\.fambrella\.core\.alarm\.(\w+)/)?.[1]).filter(Boolean))];
 };
 
 /** The same without the one for reminders. */
