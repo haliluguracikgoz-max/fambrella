@@ -41,7 +41,7 @@
   "safetyEveryDay": "Jeden Tag",
   "safetyFrom": "Ab wie viel Uhr?",
   "safetyTo": "Bis wie viel Uhr?",
-  "safetyFirstQuestion": "Die erste Frage kommt frühestens gegen {time} Uhr",
+  "safetyFirstQuestion": "Die erste Frage kommt frühestens gegen {time} Uhr",
   "safetyTooShort": "{n, plural, one{Der Zeitraum ist kürzer als {n} Stunde} other{Der Zeitraum ist kürzer als {n} Stunden}}",
   "safetySwitchOn": "Einschalten",
   "safetySwitchOffForNow": "Vorübergehend ausschalten",

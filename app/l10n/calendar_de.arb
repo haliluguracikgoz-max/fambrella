@@ -22,7 +22,7 @@
   "calendarLastDay": "Letzter Tag",
   "calendarReminder": "Erinnerung",
   "calendarWhenRemind": "Wann sollen wir erinnern?",
-  "calendarRemindHour": "Die Erinnerung kommt um {time} Uhr.",
+  "calendarRemindHour": "Die Erinnerung kommt um {time} Uhr.",
   "calendarBefore": "{time} vorher",
   "calendarAtStart": "zu Beginn",
   "calendarSameDay": "am selben Tag",

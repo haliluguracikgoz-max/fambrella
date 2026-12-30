@@ -150,8 +150,9 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | impact | ein starker, mittlerer, leichter Aufprall | Crash, Schlag |
 
 - Nobody knows whether Can is he or she. "Hat den Standort ausgeschaltet", not "seinen"; "die Person", "das neue Mitglied"; never brackets, stars or colons inside a word. A name has no ending: "der Standort von {name}".
+- Before "Uhr" stands a no-break space in the app ("{time} Uhr" with U+00A0); the app glues only numbers to their word, not clock times. In the small field beside a place it is "ca. 10:10", without "Uhr".
 - A button is an infinitive (Weg beenden) or what the person says (Ich komme), an instruction the short imperative people use (Versuch es noch einmal, Ruf an).
-- The page of the safety settings is called "Sicherheit" (the long word shrinks in a title); in a sentence they are "deine Sicherheitseinstellungen". "Daten und Datenschutz" as in a Google account.
+- The page of the safety settings is called "Sicherheit" (the long word shrinks in a title); in a sentence they are "deine Sicherheitseinstellungen". In a narrow line "Einstellungen zur Sicherheit", because at 200 % the long word breaks before its last letter. "Daten und Datenschutz" as in a Google account.
 - The shopping list that hides a silent SOS is always "die Liste", never "sie": "Nermin hat sie gesehen" could be read by the wrong person as a sentence about a woman.
 - Units and short dates bring their own full stop (5 Min., 30. Dez.), so no sentence ends with a time or a date. A day can stand before a time ("heute, 14:20"): "{time} Uhr angekommen", not "Um {time} Uhr".
 - „…“ and ’. U+00A0 between a number and its unit on the server and in Android; the app does it by itself.

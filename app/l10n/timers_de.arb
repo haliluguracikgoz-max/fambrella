@@ -25,7 +25,7 @@
   "timersNoAnswer": "{name} antwortet nicht",
   "timersTheyStarted": "Timer gestartet",
   "timersLapsed": "Nach 12 Stunden hat sich der Alarm von selbst beendet",
-  "timersOkWaitsUntil": "{n, plural, one{Bist du bis {time} Uhr nicht online, bekommt {names} Bescheid} other{Bist du bis {time} Uhr nicht online, bekommen {names} Bescheid}}",
+  "timersOkWaitsUntil": "{n, plural, one{Bist du bis {time} Uhr nicht online, bekommt {names} Bescheid} other{Bist du bis {time} Uhr nicht online, bekommen {names} Bescheid}}",
   "timersToldOk": "Alle, die Bescheid bekommen hatten, erfahren jetzt, dass es dir gut geht",
   "timersNobody": "Noch kann niemand Bescheid bekommen",
   "timersNobodyMeans": "Lade jemanden in deine Familie ein. Läuft der Timer ab, bekommt diese Person Bescheid.",
