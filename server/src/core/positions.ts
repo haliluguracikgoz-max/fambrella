@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, gte, inArray, lt, or, sql } from 'drizzle-orm';
-import { approximatePositions, positions as table, users } from '../db/schema/index.ts';
+import { and, arrayOverlaps, asc, desc, eq, gte, inArray, lt, or, sql } from 'drizzle-orm';
+import { approximatePositions, members, positions as table, users } from '../db/schema/index.ts';
 import type { Member } from './access.ts';
 import { moveCircle, RADIUS_M, shownTime, type Circle } from './circle.ts';
 import type { Ctx } from './ctx.ts';
@@ -32,6 +32,8 @@ export interface Positions {
   trail(viewer: Member, subject: Member, from: Date, to: Date): Promise<LocPoint[]>;
   /** Shows these members what was recorded since `from`, but not what a silent SOS keeps from them for good. */
   open(userId: string, viewerIds: string[], from: Date): Promise<void>;
+  /** The view of these members ended at `from`: takes back what was recorded since, unless they may see it anyway. */
+  close(subjectId: string, viewerIds: string[], from: Date): Promise<void>;
   /** For decisions only: which of the others are within so many metres of this person, as far as we know. */
   closeTo(userId: string, others: string[], withinM: number): Promise<Set<string>>;
 }
@@ -186,11 +188,10 @@ export function createPositions(ctx: Ctx): Positions {
           if (sighting) ctx.ws.toMembers([viewer.id], { type: 'location.updated', familyId, data: sighting });
         }
       }
-      const members = await ctx.access.memberships(device.userId);
       await ctx.bus.emit('location.received', {
         userId: device.userId,
         deviceId: device.id,
-        members,
+        members: await ctx.access.memberships(device.userId),
         points: stored,
         current,
       });
@@ -250,6 +251,32 @@ export function createPositions(ctx: Ctx): Positions {
               ...kept,
             ),
           );
+      }
+    },
+
+    async close(subjectId, viewerIds, from) {
+      const [subject] = await ctx.db
+        .select({ userId: members.userId })
+        .from(members)
+        .where(eq(members.id, subjectId));
+      if (!subject?.userId) return;
+      const { userId } = subject;
+      const watchers = (await ctx.shares.audience(userId)).filter(({ viewer }) =>
+        viewerIds.includes(viewer.id),
+      );
+      const rows = await ctx.db
+        .select({ id: table.id, at: table.at, visibleTo: table.visibleTo })
+        .from(table)
+        .where(and(eq(table.userId, userId), gte(table.at, from), arrayOverlaps(table.visibleTo, viewerIds)));
+      for (const { id, at, visibleTo } of rows) {
+        const lost = viewerIds.filter(
+          (viewerId) =>
+            !watchers.some(({ viewer, sightAt }) => viewer.id === viewerId && sightAt(at).view === 'precise'),
+        );
+        const left = visibleTo.filter((viewerId) => !lost.includes(viewerId));
+        if (left.length < visibleTo.length) {
+          await ctx.db.update(table).set({ visibleTo: left }).where(eq(table.id, id));
+        }
       }
     },
 

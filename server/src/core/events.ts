@@ -57,6 +57,12 @@ declare module './bus.ts' {
     'device.unreachable': { userId: string; deviceId: string; lastSeenAt: Date; seenBy: string[] | null };
     /** Heard again after `device.unreachable` or `device.powerOff`. `seenBy` as there. */
     'device.back': { userId: string; deviceId: string; at: Date; seenBy: string[] | null };
+    /**
+     * A silent SOS is over or became loud, and these members, in all families of the person, hear of them again. What
+     * they missed since `from` may be told to them now, but as if it had happened at `at`: for them the phone has only
+     * just found its connection again.
+     */
+    'silence.over': { userId: string; memberIds: string[]; from: Date; at: Date };
     /** A phone confirmed something about an envelope. Each state is announced once. */
     'link.receipt': {
       envelopeId: string;

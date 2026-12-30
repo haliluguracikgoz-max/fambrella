@@ -31,6 +31,8 @@ export interface NewFeedEntry<T extends FeedType> {
   actorId?: string;
   subjectId?: string;
   data: FeedTypes[T];
+  /** When it happened, if a phone told of it late. Now when left out. */
+  at?: Date;
   /**
    * Who may see it at this moment, and later as long as they are in the family. Whoever joins afterwards does not.
    * `docs/api/core.md` "What is in the feed" says it for every type.
@@ -53,14 +55,14 @@ export interface Feed {
 
 export function createFeed(ctx: Ctx): Feed {
   return {
-    async add({ type, familyId, actorId, subjectId, data, visibleTo, evenFrozen, once, update = false }) {
+    async add({ type, familyId, actorId, subjectId, data, at, visibleTo, evenFrozen, once, update = false }) {
       const meant =
         visibleTo === 'family' ? (await ctx.access.family(familyId)).map((member) => member.id) : visibleTo;
       const readers = subjectId && !evenFrozen ? await ctx.emergencies.mayHear(subjectId, meant) : meant;
       const insert = ctx.db.insert(feedEntries).values({
         familyId,
         type,
-        at: ctx.clock.now(),
+        at: at ?? ctx.clock.now(),
         actorId: actorId ?? null,
         subjectId: subjectId ?? null,
         data,

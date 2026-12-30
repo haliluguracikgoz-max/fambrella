@@ -75,6 +75,8 @@ export interface Silence {
   until: Date | null;
   /** Member ids, in all families of the person. Everybody else is cut off. */
   knowers: ReadonlySet<string>;
+  /** Where the person was when it began, by their member id: every family has places of its own. */
+  places: ReadonlyMap<string, Presence['place']>;
 }
 export const isCutOff = (silences: Silence[], viewerId: string, at: Date) =>
   silences.some(
@@ -138,6 +140,16 @@ export interface Emergencies {
   snapshots(viewer: Member, subjects: Member[]): Promise<Map<string, Snapshot>>;
   /** Every silent SOS of a person whose positions may still be stored or arrive. */
   silences(userId: string): Promise<Silence[]>;
+  /**
+   * When the viewer could first know of what the phone of this person said at `at`: then, or for somebody who was left
+   * out of a silent SOS only when that was over. Null: it goes on.
+   */
+  knownFrom(viewer: Member, person: Member, at: Date): Promise<Date | null>;
+  /**
+   * Since when the person has been at `place`, as far as the viewer can know. Somebody who was left out of a silent SOS
+   * must not notice that they went away meanwhile and came back.
+   */
+  thereSince(viewer: Member, person: Member, place: NonNullable<Presence['place']>): Promise<Date>;
 
   /** Somebody has just joined: a loud SOS that is running is for them too, from now on. */
   welcome(newcomer: Member): Promise<void>;
@@ -330,6 +342,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     const now = ctx.clock.now();
     // An impact alone does not make a silent one loud: only the person decides that.
     const loud = first.kind === 'silent' && kind === 'sos';
+    const cutOff = await emergencies.cutOff(userId);
     const rows = await ctx.db
       .update(table)
       // The first phone may be broken or in the wrong hands. The one that called last is the one that counts.
@@ -353,10 +366,22 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         await ctx.jobs.cancel(silentJob(sosId));
         await openView(rows, now);
         await ctx.presence.changed(userId);
+        await hearAgain(rows, cutOff);
       }
       await ctx.live.repeat(userId);
     }
     return { sosId, news: loud ? 'loud' : 'again', rows };
+  };
+
+  const hearAgain = async (rows: EmergencyRow[], cutOff: Set<string>): Promise<void> => {
+    const [first] = rows;
+    if (!first || cutOff.size === 0) return;
+    await ctx.bus.emit('silence.over', {
+      userId: first.userId,
+      memberIds: [...cutOff],
+      from: rows.map(silentFrom).reduce(earlier),
+      at: ctx.clock.now(),
+    });
   };
 
   const emergencies: Emergencies = {
@@ -399,6 +424,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         }
         await ctx.live.repeat(userId);
         await ctx.presence.changed(userId);
+        await hearAgain(ended, cutOff);
         if (cutOff.size > 0) await comeBack(ended, [...cutOff]);
       }),
 
@@ -539,8 +565,29 @@ export function createEmergencies(ctx: Ctx): Emergencies {
           from: families.map(silentFrom).reduce(earlier),
           until,
           knowers: new Set([...since].filter(([, at]) => until === null || at < until).map(([id]) => id)),
+          places: new Map(families.map((row) => [row.memberId, readSnapshot(row.snapshot).presence.place])),
         };
       });
+    },
+
+    async knownFrom(viewer, person, at) {
+      if (viewer.userId === person.userId) return at;
+      const silence = (await emergencies.silences(person.userId)).find((one) =>
+        isCutOff([one], viewer.id, at),
+      );
+      return silence ? silence.until : at;
+    },
+
+    async thereSince(viewer, person, { id, since }) {
+      if (viewer.userId === person.userId) return since;
+      const silences = await emergencies.silences(person.userId);
+      let known = since;
+      for (const silence of silences.toSorted((a, b) => b.from.getTime() - a.from.getTime())) {
+        if (!isCutOff([silence], viewer.id, known)) continue;
+        const before = silence.places.get(person.id);
+        known = before?.id === id ? before.since : (silence.until ?? known);
+      }
+      return known;
     },
 
     async welcome(newcomer) {
