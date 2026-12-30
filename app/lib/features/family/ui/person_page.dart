@@ -152,7 +152,7 @@ class _AppOff extends ConsumerWidget {
   }
 }
 
-/// Who hears first when something is wrong, as faces.
+/// Who hears first when something is wrong, as faces. Whose app is off is none of them.
 class _CloseContactsRow extends StatelessWidget {
   const _CloseContactsRow(this.family, this.member);
 
@@ -161,19 +161,18 @@ class _CloseContactsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final people = [
-      for (final id in member.closeContactIds)
-        if (family.member(id)?.isActive ?? false) family.member(id)!,
-    ];
+    final (:hearing, :trouble) = closeContactsNow(context, family, member);
     return FbRow(
       icon: FbIcons.usersThree,
       title: context.l10n.familyClose(whose: family.whose(member)),
-      trailing: people.isEmpty
+      subtitle: trouble,
+      subtitleColor: context.colors.warn,
+      trailing: hearing.isEmpty
           ? null
           : FbAvatarStack(
               size: 32,
               people: [
-                for (final person in people)
+                for (final person in hearing)
                   (
                     name: person.name,
                     colorIndex: person.colorIndex,

@@ -63,6 +63,50 @@ void main() {
     expect(find.text('+90 555 000 00 06'), findsOneWidget);
   });
 
+  testApp('a close contact whose app is off is none of the faces', (
+    tester,
+    app,
+  ) async {
+    List<String> faces() => [
+      for (final stack in tester.widgetList<FbAvatarStack>(
+        find.byType(FbAvatarStack),
+      ))
+        for (final person in stack.people) person.name,
+    ];
+    closeContactsOff(app, ['ayse', 'mehmet'], ['mehmet']);
+    await show(tester, app, 'nermin');
+    expect(faces(), ['Ayşe']);
+    expect(find.text('Mehmet: Fambrella telefonunda kapalı'), findsOneWidget);
+
+    closeContactsOff(app, ['kemal', 'mehmet'], ['kemal', 'mehmet']);
+    app.server.emit('member.changed', {'memberId': 'nermin'});
+    await tester.settle();
+    expect(faces(), isEmpty);
+    expect(
+      find.text(
+        'Kemal ve Mehmet: Fambrella telefonlarında kapalı\n'
+        'Bu yüzden ailedeki diğer herkes haber alır',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testApp('what protects somebody stands in one order', (tester, app) async {
+    List<String> rows() => [
+      for (final row in tester.widgetList<FbRow>(find.byType(FbRow))) row.title,
+    ];
+    await show(tester, app, 'nermin');
+    expect(rows().skip(3), [
+      'Koruma durumu',
+      'Güvenlik',
+      if (FbBuild.health) ...['İlaçlar', 'Sağlık kartı'],
+      'Büyük butonlu mod',
+    ]);
+    // My own are in the menu.
+    await show(tester, app, 'ayse');
+    expect(rows().skip(3), ['Büyük butonlu mod']);
+  });
+
   testApp('an emergency comes before an app that is off', (tester, app) async {
     app.server.answer(
       'GET $familyPath',
