@@ -13,7 +13,7 @@ An ink-blue umbrella with a single yellow panel is the brand mark, the top of th
 
 ## What makes it elegant
 
-1. **Quiet surfaces.** White and a barely cool grey, ink text, hairlines. No gradients, no glows, no tinted card piles, no decorative icons.
+1. **Quiet surfaces.** White and a barely cool grey, ink text, hairlines. No gradients, no glows, no tinted card piles, no decorative icons. One exception: on maps without the canopy the map fades into `ground` under the clock.
 2. **One accent.** Yellow appears once per screen: on the lit panel, the current item or the brand mark. Never as a background for whole areas and never on two things at once. The one exception is the panel of a full-screen alert that asks for somebody (question, siren, timer): there it fills the panel and is the only yellow.
 3. **Space does the grouping.** Prefer whitespace and a hairline over a box. A card is used only when something is an object you can act on as a whole. No card inside a card.
 4. **Type does the hierarchy.** One family, big size steps, few weights. No all-caps labels, no letter-spaced eyebrows.
