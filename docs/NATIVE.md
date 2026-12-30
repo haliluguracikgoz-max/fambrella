@@ -118,11 +118,46 @@ class FbLocation {
   static final FbLocation instance;
   Future<void> refresh();                       // apply the current configuration now
   Future<LocPoint?> current({Duration timeout}); // one fresh position for the screens
-  Stream<TrackingState> get state;              // off, still, moving, live, paused(reason)
+  Stream<TrackingState> get state;              // off, still, moving, live, paused(reason), and whether only roughly
 }
 ```
 
-A worker of the service in `fb_core` with type `location`, wanted only while `tracking.enabled`; it never starts a service of its own. Modes *still*, *moving*, *live* follow `DeviceConfig`, the sensor for significant motion, the speed of the positions and one geofence around the resting place. No step counter and no `ACTIVITY_RECOGNITION`: Google counts both as health data, and they would cost one more question. Registers `geofences`. Collects battery, ringer, unlocks and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its status line says that location is shared and with how many people, and opens `/sharing`. While a silent SOS runs it stays exactly as it was, whatever pace the server asks for. On a device that is not the main one the server switches `tracking` off, except for an SOS that was started there.
+A worker of the service in `fb_core` with type `location`, wanted while `tracking.enabled`, while the crash detector is on (then no position leaves the phone) and during an SOS of this phone; it never starts a service of its own. Modes *still*, *moving*, *live* follow `DeviceConfig`, the sensor for significant motion, the speed of the positions and one geofence around the resting place. No step counter and no `ACTIVITY_RECOGNITION`: Google counts both as health data, and they would cost one more question. Registers `geofences`. Collects battery, ringer, unlocks and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its status line says that location is shared and with how many people, and opens `/sharing`. While a silent SOS runs it stays exactly as it was, whatever pace the server asks for. On a device that is not the main one the server switches `tracking` off, except for an SOS that was started there.
+
+What nobody would expect:
+
+- At rest it asks for nothing: no satellites, no timer. It only listens. The sensor for significant motion, the geofence around the resting place or another Wi-Fi make it look, first with Wi-Fi and masts, and with satellites when that leaves a doubt.
+- With "location accuracy" of Google switched off, Google Play services accept geofences and never hear of them again. The plugin sees that Android has no network provider and does not count on them: places then come from the positions alone, and leaving is noticed by the sensor or the lost Wi-Fi.
+- A phone at rest sends one position in 15 minutes, on foot one in 45 seconds or 75 metres, in a car one in about 14 seconds. What waits is sent within two minutes, at once at a departure, an arrival and while somebody looks.
+- Positions leave the phone in the order in which they were recorded, geofence events and signs of life behind them, because the server reads a way only forwards. The one exception is an SOS of this phone: then the newest goes first.
+- The crash detector measures 100 times a second, but only while the phone drives: 500 metres after the first position faster than 10 km/h until the car has stood for some minutes.
+- Android shows its own sign for location while somebody watches live or an SOS runs. No app can hide it, also not during a silent SOS.
+
+### Not proven yet: what only a real phone can show about location
+
+`node packages/fb_location/tool/prove.mjs` proves a day on the virtual phone. That phone has no sensor for significant motion, no positions from Wi-Fi and masts, a processor that never sleeps, and nobody ever drove with it. So nobody can say yet how soon a real phone notices that it leaves, what a day costs, or how often the crash detector is wrong.
+
+You need two phones in the same family, with the app signed in to the test server, and a computer with `adb`. `adb logcat -d -v time -s fb_location` afterwards shows every decision ("moves", "rests", "still here"), never a position.
+
+**1. Leaving and coming back, one hour, each phone** (first Samsung, Xiaomi, Oppo, Huawei; one of them without Google Play services)
+
+1. Lay the phone on a table at home for 20 minutes, then put it in a pocket and walk 500 metres. The second phone sees it on its way before it is 150 metres away, two minutes at the latest.
+2. Sit down somewhere for ten minutes: the map says that it stands there after one to two minutes.
+3. Walk home. The arrival is announced within two minutes after the door.
+4. The same by car. On its way out it is seen before the second corner, 30 seconds after the start.
+5. Walk about at home for 20 minutes with the phone in a pocket: the map never shows it anywhere else, and the log has no "moves".
+6. Repeat step 1 with "location accuracy" switched off, and with the battery saver of the maker on.
+
+**2. What a day costs, two days, each phone**
+
+1. Charge to 100 %, `adb shell dumpsys batterystats --reset`, pull out the cable. Use the phone as always, once with location sharing and once paused.
+2. In the evening `adb shell dumpsys batterystats online.fambrella.app > day.txt` and the percentage in the settings of the battery. At rest less than 3 % may be ours, and there are fewer than 10 wake-ups an hour. A phone with a power monitor (Pixel 6 or later, Android Studio, *Power Profiler*) shows more in an hour than that in two days.
+
+**3. Crash detection, before anybody is promised anything**
+
+1. Two weeks of ordinary rides by at least five people, with the phone in a holder, a pocket, a bag, on the seat: bus, car, ferry, bicycle, cobbles, speed bumps. Any alarm is a false one. Note the place of the phone and what happened.
+2. Drop the phone in a standing and, as a passenger, in a driving car: on the floor, on the seat, against the door. No alarm.
+3. Nobody can test a real crash. What the detector knows about those comes from published measurements and a made-up set of rides (`CrashDetectorTest`, `SituationsTest`). A share of detected crashes must not be stated anywhere.
 
 ## fb_alert
 
