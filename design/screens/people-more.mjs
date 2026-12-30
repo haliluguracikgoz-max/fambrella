@@ -69,7 +69,7 @@ const contacts = (k) => {
 const contact = (k) => {
   const { t } = k;
   return k.over(contacts(k), {
-    title: t('Kimi ekleyelim?', 'Who shall we add?'),
+    title: t('Kimi ekleyelim?', 'Who should we add?'),
     body: `<div style="display:flex;flex-direction:column;gap:12px;padding:20px 20px 0">${field('Orhan')}${field('0555 000 00 09', { focus: true })}${field(t('Yakınlığı, istersen', 'How you know each other, if you like'), { hint: true })}
       <p class="caption soft">${t('Orhan bunu bizden duymaz, ona sen söyle', 'Orhan does not hear this from us, please say it yourself')}</p></div>`,
     actions: k.button(t('Ekle', 'Add')),

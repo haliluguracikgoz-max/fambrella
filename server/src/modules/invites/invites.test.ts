@@ -323,7 +323,7 @@ describe('somebody of 13 to 17', () => {
     const { ayse, mehmet } = await home();
     for (const guardian of [undefined, false]) {
       const { message } = await ayse.post('/invites', { role: 'child', guardian }).fails('invalid_request');
-      expect(message).toContain('velisi');
+      expect(message).toContain('vasisi');
     }
     const made = await invite(mehmet, { role: 'child', name: 'Can', guardian: true });
     const invitedAt = clock.now();
