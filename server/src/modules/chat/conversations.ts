@@ -2,11 +2,7 @@ import { and, desc, eq, gt, inArray, isNotNull, lte, ne, or, sql } from 'drizzle
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
-import {
-  conversationMembers as seats,
-  conversations,
-  messages,
-} from '../../db/schema/index.ts';
+import { conversationMembers as seats, conversations, messages } from '../../db/schema/index.ts';
 import { advance, fetched } from './marks.ts';
 import { tagOf } from './phones.ts';
 import type { Conversation, ConversationChange } from './shapes.ts';
