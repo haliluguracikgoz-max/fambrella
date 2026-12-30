@@ -23,7 +23,7 @@ const PIECES_AT_ONCE = 4;
 /** Somebody is waiting for their map, so a read that takes longer is given up. */
 const READ_MS = 3000;
 /** Most reads take 0.2 seconds and a few ten times as long. A second one usually overtakes such a slow one. */
-const SLOW_MS = 400;
+const SLOW_MS = 250;
 /** After so many failures in a row nobody waits for the bucket for a while. */
 const FAILURES = 5;
 const REST_MS = 15_000;
