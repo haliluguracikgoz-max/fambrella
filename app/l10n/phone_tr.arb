@@ -1,0 +1,10 @@
+{
+  "@@locale": "tr",
+  "phoneLabel": "Telefon",
+  "phoneShort": "Bu bir kişinin numarası değil, kısa bir servis numarası.",
+  "phoneNoCountry": "Başına ülke kodunu da yaz, örneğin {example}.",
+  "phoneTooFew": "Bu numarada rakam eksik.",
+  "phoneTooMany": "Bu numarada fazla rakam var.",
+  "phoneCheck": "{number}: rakamlara bir daha bak",
+  "phoneCallsOnly": "{number}: yalnızca aranır, SMS almaz"
+}

@@ -147,6 +147,54 @@ It also shows every other envelope with `priority: 'critical'`, for example "Yar
 
 While a silent SOS runs on this phone, everything that makes a sound or shows itself is held back, also reminders, and the ringer is set to silent (to vibrate or volume 0 where Android does not allow more) and put back afterwards. Its SMS go to `sos.silentSmsRecipients`, never to `sos.smsRecipients`.
 
+What nobody would expect:
+
+- In total silence, or in a Do Not Disturb that lets no alarm through, Android neither plays the sound nor fills the screen, and no app can change that. The phone then says `failed` to the server within three seconds, and the alert lies on the lock screen as a notification.
+- The sound comes out of the loudspeaker at full volume also when headphones are connected, and quietly out of the headphones. During a call it is only a quiet tone in the call, with vibration: a siren next to the ear can do harm. When the call is over it rings as an alarm.
+- Neither the volume keys nor the power key end a siren or the countdown after a crash, only an answer does. Every other alert is silenced by the volume keys, and that is no answer.
+- Where `SEND_SMS` is missing or not granted, the finished message opens in the SMS app, for one person after the other: one message to several people becomes an MMS there, and that needs internet.
+- The emergency number is that of the network the phone is in, then of the SIM, then of the region of the phone, otherwise 112. The health card speaks the language of that country, because it is for whoever helps.
+
+### Not proven yet: what only a real phone can show
+
+`node packages/fb_alert/tool/prove.mjs` proves on the virtual phone (Android 16) that alerts ring as alarms at full volume above silent mode and Do Not Disturb, fill the locked screen, give the volume back, and that an SOS without internet sends its text messages. That phone has no loudspeaker, no real SIM and no maker who has changed Android. Until somebody has done the following with real phones, nobody says that a siren wakes somebody up or that a text message arrives.
+
+You need a phone with a SIM that may send text messages, a second phone in the same family, and a third with any app that measures loudness. Write down maker, model and version of Android for every line that is not as it should be.
+
+**1. Loud enough, 10 minutes**
+
+1. Put the first phone on silent, its volume of alarms on the lowest step, switch the screen off and lay it face down on a table. Send a siren from the second phone.
+2. One metre away the meter shows at least 70 dB, and the siren can be heard in the next room with the door closed. The phone also vibrates.
+3. The same with headphones connected by cable, then by Bluetooth: the loudspeaker is as loud as before, in the headphones it is quiet.
+4. The same while music plays: the music pauses and goes on after the answer.
+5. After "Buradayım" the volume of alarms in the settings of the phone stands where it stood.
+
+**2. In the middle of a call, 5 minutes**
+
+1. Call the first phone from the third, answer, hold it to the ear and send a siren: a quiet tone and vibration, nothing that hurts, and the other side does not hear it. Hang up: now it rings loudly.
+2. The same with a call over WhatsApp or another app.
+
+**3. Text messages from a real SIM, 20 minutes**
+
+1. In the app, enter two numbers that get text messages in an SOS. Switch Wi-Fi and mobile data off, not airplane mode. Hold the SOS button and take the time: both messages are there within 20 seconds, in one piece, with name, time, and a link that opens the map at the right place.
+2. The page says "SMS gitti". Where the network reports deliveries, `adb logcat -s FbAlert` shows `message Delivered` a moment later. The page makes no difference between the two, because many networks never say it.
+3. "Güvendeyim": both get the message that all is well.
+4. With two SIMs, set messages to "ask every time" in the settings of the phone and repeat step 1: nothing asks, the messages go out.
+5. With a SIM that has no credit or no network, the page does not say "SMS gitti". It keeps the names there with a button to call.
+6. Airplane mode on: the page says so. Off: the messages go out within half a minute.
+7. Restart the phone in the middle of an SOS and do not unlock it: the messages and the SOS go out all the same. With a SIM that asks for its PIN they can only go out after that.
+
+**4. Every maker, 10 minutes for each phone** (first Samsung, Xiaomi, Oppo, Huawei or Honor, Vivo)
+
+1. A siren on the locked phone fills the screen. Xiaomi, Oppo and Vivo have permissions of their own for that ("show on lock screen", "open windows from the background"). Without them only the notification comes; its buttons must work.
+2. "Acil çağrı" on the locked phone opens the dialler for emergencies with the number in it. The virtual phone knows `com.android.phone.EmergencyDialer.DIAL`. If a phone does not, it asks for unlocking and opens the ordinary dialler; write that down.
+3. The notification of the health card can be seen on the lock screen without unlocking. Some makers hide quiet notifications there or show only their icon.
+4. The three tiles can be added, and "SOS" and "İyiyim" work on the locked phone.
+
+**5. Older versions of Android, 15 minutes for each phone** (8, 10, 12)
+
+Vibration, position, SIM cards, full screen and the search for the emergency dialler go other ways there than on Android 16. With the phone connected by cable: `node packages/fb_alert/tool/prove.mjs <apk of the harness> setup silent dnd sos killed tile offline tidy`. Every line should say ok.
+
 ## fb_widget
 
 `Future<void> refresh()`. Widgets built from `DeviceConfig.summary`: a small SOS and a wide family widget with İyiyim and SOS, light and dark, resizable, with the age of the data.

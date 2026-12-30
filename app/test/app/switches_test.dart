@@ -37,7 +37,6 @@ void main() {
       for (final text in tester.widgetList<Text>(find.byType(Text))) ?text.data,
     ];
     expect(words.contains(app.l10n.planTitle), FbBuild.plus);
-    expect(words.contains(app.l10n.moodTitle), FbBuild.health);
     expect(words.contains(app.l10n.medsTitle), FbBuild.health);
   });
 

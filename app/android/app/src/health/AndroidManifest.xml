@@ -2,7 +2,7 @@
     <!-- Merged only into a build with FB_HEALTH: links that a build without it must not know. -->
     <application>
         <activity
-            android:name=".MainActivity"
+            android:name="online.fambrella.core.internal.app.FbLinkActivity"
             android:exported="true">
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -12,6 +12,7 @@
                 <data android:host="${siteHost}" />
                 <data android:pathPrefix="/meds/" />
                 <data android:path="/consent/health" />
+                <data android:path="/health" />
                 <data android:path="/mood" />
             </intent-filter>
         </activity>

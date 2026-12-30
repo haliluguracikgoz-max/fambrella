@@ -104,6 +104,7 @@ void main() {
     me: 'nermin',
     looks: _short,
     prepare: (app) {
+      app.settings.set('user.simple', 'on').ignore();
       app.server.answer(
         'GET $familyPath',
         familyJson(
@@ -121,10 +122,14 @@ void main() {
     'loading',
     '/meds',
     looks: const [Look.tr],
-    prepare: (app) => app.server.on(
-      'GET $familyPath/meds',
-      (_) => Completer<Object?>().future,
-    ),
+    prepare: (app) {
+      for (final part in ['meds', 'doses']) {
+        app.server.on(
+          'GET $familyPath/$part',
+          (_) => Completer<Object?>().future,
+        );
+      }
+    },
   );
   shotScreen(
     'meds',

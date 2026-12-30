@@ -6,9 +6,36 @@ import 'package:fambrella/features/mood/ui/mood_faces.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
+/// My answer of today with one tap. The first one ever asks whether it may be stored.
+/// Afterwards a message says who will see it. It [offersNote] once; where the page has a
+/// place for the sentence anyway it does not.
+Future<void> answerMood(
+  BuildContext context,
+  int level, {
+  bool offersNote = true,
+}) async {
+  final read = ProviderScope.containerOf(context, listen: false).read;
+  if (!await ensureHealthConsent(context)) return;
+  final closeContacts = read(meProvider)?.closeContactIds ?? const [];
+  await saveMood(read, level);
+  if (!context.mounted) return;
+  final l10n = context.l10n;
+  showFbToast(
+    context,
+    Mood.isLow(level) && closeContacts.isNotEmpty
+        ? l10n.moodTold
+        : l10n.moodSeen,
+    actionLabel: offersNote ? l10n.moodNoteAdd : null,
+    onAction: () {
+      if (context.mounted) unawaited(changeMood(context, writing: true));
+    },
+  );
+}
+
 /// Opens the sheet for my answer of today: another face, a sentence, or no answer after
 /// all. With [writing] the keyboard is there at once.
 Future<void> changeMood(BuildContext context, {bool writing = false}) async {
+  if (!await ensureHealthConsent(context) || !context.mounted) return;
   // "Geri al" can be tapped when what opened this sheet is gone.
   final read = ProviderScope.containerOf(context, listen: false).read;
   final before = read(myMoodProvider);
