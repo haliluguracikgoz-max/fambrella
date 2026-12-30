@@ -27,7 +27,6 @@ class DayChips extends ConsumerWidget {
       )
         day,
     ];
-    final family = ref.watch(familyNowProvider);
     final format = context.format;
     return FbChipRow(
       chosen: days.indexOf(chosen),
@@ -43,32 +42,9 @@ class DayChips extends ConsumerWidget {
             isChosen: day == chosen,
             onTap: () => onChosen(day),
           ),
-        if (family != null && _offersMore(family))
-          FbTap(
-            onTap: () => context.push(Links.plan),
-            borderRadius: FbRadius.fieldAll,
-            child: SizedBox(
-              height: FbSize.touch,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Center(
-                  child: Text(
-                    context.l10n.historyPlus,
-                    style: context.type.label.tinted(context.colors.inkSoft),
-                  ),
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }
-
-  /// Nobody of 13 to 17 is offered anything to buy.
-  static bool _offersMore(FamilyState family) =>
-      FbBuild.plus &&
-      family.plan == FamilyPlan.free &&
-      family.me.role != Role.child;
 }
 
 class _Day extends StatelessWidget {

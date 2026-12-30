@@ -17,18 +17,8 @@ class _MePageState extends ConsumerState<MePage> {
   bool _isLeaving = false;
 
   Future<void> _signOut() async {
-    final l10n = context.l10n;
     final session = ref.read(sessionProvider.notifier);
-    final unsent = ref.read(outboxProvider).items.length;
-    final sure = await confirmFb(
-      context,
-      title: l10n.settingsSignOutTitle,
-      message: [
-        l10n.settingsSignOutBody,
-        if (unsent > 0) l10n.settingsSignOutUnsent(n: unsent),
-      ].join('\n'),
-      action: l10n.coreSignOut,
-    );
+    final sure = await askToSignOut(context, ref);
     if (!sure || !mounted) return;
     // Without internet this takes a few seconds. The page goes when it is done.
     setState(() => _isLeaving = true);

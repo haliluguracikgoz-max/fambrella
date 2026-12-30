@@ -345,6 +345,7 @@ class _LiveWave extends StatelessWidget {
         ];
         final fitting = Waveform.barsIn(space.maxWidth);
         return Align(
+          // check:ignore a voice runs from left to right in every language
           alignment: Alignment.centerLeft,
           child: Waveform(
             bars.sublist(math.max(0, bars.length - fitting)),

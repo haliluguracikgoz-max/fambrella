@@ -135,9 +135,7 @@ class _Answers extends StatelessWidget {
           answer(l10n.onboardingLocationSos, l10n.onboardingLocationSosAnswer),
           answer(
             l10n.onboardingLocationKept,
-            FbBuild.plus
-                ? l10n.onboardingLocationKeptPlus
-                : l10n.onboardingLocationKeptAnswer,
+            l10n.onboardingLocationKeptAnswer,
           ),
           Padding(
             padding: const EdgeInsets.only(top: 4),

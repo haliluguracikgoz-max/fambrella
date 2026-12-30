@@ -120,30 +120,14 @@ void keepDevices(TestApp app, List<Json> devices) {
   }
 }
 
-/// The family of the pictures with Fambrella Plus.
-Json familyWithPlusJson() => {
-  ...familyJson(),
-  'family': {
-    'id': familyId,
-    'name': familyName,
-    'plan': 'plus',
-    'planUntil': '2027-03-14T09:00:00.000Z',
-  },
-};
-
-/// Stands in for the page of `f-family` on which a family gets a new owner.
-FeatureModule handoverStandIn({required bool answer}) => FeatureModule(
-  name: 'handover',
-  routes: [
-    GoRoute(
-      path: Links.handover(':id'),
-      builder: (context, state) => FbPage(
-        title: 'Kime kalsın: ${state.pathParameters['id']}',
-        body: FbButton('Seç', onPressed: () => context.pop(answer)),
-      ),
-    ),
-  ],
-);
+/// A server that says [licence] about whoever is signed in.
+void setLicence(TestApp app, Json licence, {String me = 'ayse'}) => app.server
+  ..answer('GET /me', {
+    'user': userJson(id: me),
+    'memberships': [membershipJson(me: me)],
+    'licence': licence,
+  })
+  ..answer('GET /me/licence', licence);
 
 /// All features, but with the rows of the menu as they are drawn. Every owner moves the
 /// own row to its place; until then the page is measured against the drawing with these.
