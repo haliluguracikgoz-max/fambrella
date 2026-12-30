@@ -1,6 +1,6 @@
 {
   "@@locale": "es",
-  "phoneLabel": "Teléfono",
+  "phoneLabel": "Número de teléfono",
   "phoneShort": "Este es un número corto de servicio, no el de una persona.",
   "phoneNoCountry": "Escribe primero el código del país, por ejemplo {example}.",
   "phoneTooFew": "A este número le faltan dígitos.",
