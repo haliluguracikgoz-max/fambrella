@@ -1,4 +1,5 @@
 // Slice f-family after the first minutes: the menu, the people, inviting, a person's page, settings, devices, plan.
+import { words } from '../lib/licence-words.mjs';
 import { qr } from '../lib/qr.mjs';
 import { css as firstCss } from './welcome.mjs';
 
@@ -9,7 +10,6 @@ export const css = `${firstCss}
 .ring44.lit { background: var(--sun); color: var(--on-sun); box-shadow: none; }
 .qrcard { width: 216px; height: 216px; margin: 0 auto; border-radius: 28px; background: #fff; display: grid; place-items: center; box-shadow: 0 6px 24px var(--shadow); }
 .spelled { font-weight: 600; font-size: calc(34px*var(--s)); line-height: 40px; letter-spacing: 4px; text-align: center; direction: ltr; font-variant-numeric: tabular-nums; }
-.price { font-weight: 600; font-size: calc(15px*var(--s)); }
 `;
 
 const gap = '<div class="gap"></div>';
@@ -22,7 +22,7 @@ const menu = (k, { health = true } = {}) => {
     <a data-tap style="display:flex;align-items:center;gap:12px;padding:20px 20px 20px"><span style="flex:1;min-width:0"><h1 class="title">Bizimkiler</h1><span class="body soft">${t(`${k.many ? 12 : 6} kişi`, '6 people')}</span></span>${k.stack(['mehmet', 'zeynep', 'can', 'nermin', 'kemal'], { size: 36 })}</a>
     ${rows(k, [row('mapPin', t('Konum paylaşımı', 'Location sharing'), t(`Seni ${k.many ? 10 : 4} kişi görüyor`, '4 people see you')), row('houseLine', t('Yerler', 'Places')), row('calendarBlank', t('Takvim', 'Calendar')), row('listChecks', t('Listeler', 'Lists')), row('clockCounterClockwise', t('Akış', 'Activity'))])}${gap}
     ${rows(k, [row('shieldCheck', t('Koruma durumu', 'Protection status'), t('2 ayar eksik', '2 settings missing'), true), row('lifebuoy', t('Güvenlik', 'Safety')), health && row('pill', t('İlaçlar', 'Medicines')), health && row('identificationCard', t('Sağlık kartı', 'Health card'))])}${gap}
-    ${rows(k, [row('gearSix', t('Ayarlar', 'Settings')), row('sparkle', 'Fambrella Plus'), row('question', t('Yardım', 'Help'))])}
+    ${rows(k, [row('gearSix', t('Ayarlar', 'Settings')), row('question', t('Yardım', 'Help'))])}
   </div>${k.tabs('menu')}</div>${k.gesture()}`;
 };
 
@@ -75,14 +75,14 @@ const person = (k) => {
   });
 };
 
-export const settings = (k) => {
-  const { t } = k;
+export const settings = (k, { state = 'rowTrial' } = {}) => {
+  const { t } = k, w = words(k.lang);
   const r = (glyph, title, value) => k.row({ glyph, title, value });
   return k.page({
     title: t('Ayarlar', 'Settings', 'الإعدادات'),
     body: `${k.row({ lead: k.avatar('ayse', { size: 44 }), title: k.name('ayse'), sub: '<span class="ltr">ayse@example.com</span>' })}${gap}
       ${rows(k, [r('bell', t('Bildirimler', 'Notifications', 'الإشعارات')), r('globe', t('Dil', 'Language', 'اللغة'), t('Türkçe', 'English', 'العربية')), r('moon', t('Görünüm', 'Appearance', 'المظهر'), t('Telefonla aynı', 'Same as the phone', 'مثل الهاتف')), r('deviceMobile', t('Cihazlar', 'Devices', 'الأجهزة'), '2')])}${gap}
-      ${rows(k, [r('lock', t('Gizlilik ve verilerim', 'Privacy and my data', 'الخصوصية وبياناتي')), r('info', t('Hakkında', 'About', 'حول التطبيق'), '1.0.0')])}`,
+      ${rows(k, [r('creditCard', w('row'), w(state, { date: state === 'rowTrial' ? 'end' : 'renewal' })), r('lock', t('Gizlilik ve verilerim', 'Privacy and my data', 'الخصوصية وبياناتي')), r('info', t('Hakkında', 'About', 'حول التطبيق'), '1.0.0')])}`,
   });
 };
 
@@ -107,17 +107,6 @@ const notifications = (k, { health = true } = {}) => {
   });
 };
 
-const plan = (k) => {
-  const { t } = k;
-  const offer = (title, price, on, sub) => `<div class="choice" data-tap><span class="radio${on ? ' on' : ''}"></span><span class="texts"><span class="body">${title}</span>${sub ? `<span class="caption soft num">${sub}</span>` : ''}</span><span class="price num">${price}</span></div>`;
-  return `${k.statusbar('14:05')}<div class="page"><div class="bar" style="justify-content:flex-end">${k.iconButton('x')}</div>
-    <div style="flex:1;min-height:0;display:grid;place-items:center">${k.picture('history', 184)}</div>
-    <h1 class="title" style="padding:0 20px">${t('Bir ay geriye bak', 'Look back a whole month')}</h1>
-    <p class="body soft" style="padding:4px 20px 16px">${t('Bugün ve dün ücretsiz. Fambrella Plus ile bütün aile son 30 günü görür.', 'Today and yesterday are free. With Fambrella Plus the whole family sees the last 30 days.')}</p>
-    ${offer(t('Yıllık', 'Yearly'), t('₺399,99', '₺399.99'), true, t('Ayda ₺33,33', '₺33.33 a month'))}${offer(t('Aylık', 'Monthly'), t('₺49,99', '₺49.99'))}
-    <div class="foot" style="padding-top:12px;gap:12px">${k.button(t('Plus’a geç', 'Get Plus'))}<p class="caption soft center">${t('Google Play’de kendiliğinden yenilenir, orada iptal edilir. SOS, siren, konum ve “Nasılsın?” hep ücretsizdir.', 'Renews by itself on Google Play, where you can cancel. SOS, sirens, location and “How are you?” are always free.')}</p></div></div>${k.gesture()}`;
-};
-
 /** Before the founder can go, or from the dots on the page of people. */
 const handover = (k) => {
   const { t } = k;
@@ -129,11 +118,11 @@ const handover = (k) => {
   });
 };
 
-const remove = (k) => {
+const remove = (k, { paid = false } = {}) => {
   const { t } = k;
   return k.page({
     title: t('Hesabın silinsin mi?', 'Delete your account?'), sub: t('Hemen ve geri dönüşü olmadan.', 'At once, and for good.'),
-    body: `<div style="padding-top:8px">${k.points([['mapPin', t('Konumların ve geçmişin silinir', 'Your locations and history go')], ['chatCircle', t('Mesajların herkesten silinir', 'Your messages go, for everybody')], ['pill', t('İlaçların ve sağlık kartın silinir', 'Your medicines and health card go')], ['umbrella', t('Ailen SOS’unu artık alamaz', 'Your family no longer gets your SOS')]])}</div>
+    body: `<div style="padding-top:8px">${k.points([['mapPin', t('Konumların ve geçmişin silinir', 'Your locations and history go')], ['chatCircle', t('Mesajların herkesten silinir', 'Your messages go, for everybody')], ['pill', t('İlaçların ve sağlık kartın silinir', 'Your medicines and health card go')], ['siren', t('Ailen SOS’unu artık alamaz', 'Your family no longer gets your SOS')], paid && ['creditCard', t('Aboneliğini Google Play’den ayrıca <a class="link">iptal et</a>', '<a class="link">Cancel</a> your subscription at Google Play yourself')]].filter(Boolean))}</div>
       <p class="body soft" style="padding:16px 20px 0">${t('Eklediğin yerler ve listeler adın olmadan kalır.', 'Places and lists you added stay, without your name.')}</p>
       <p class="body" style="padding:32px 20px 8px">${t('Emin olmak için SİL yaz', 'Type DELETE to be sure')}</p><div style="padding:0 20px"><div class="field focus"><span class="body grow"><span class="caret"></span></span></div></div>`,
     bottom: k.button(t('Hesabımı sil', 'Delete my account'), { kind: 'off' }),
@@ -151,7 +140,7 @@ export default {
   settings: { render: settings },
   devices: { render: devices },
   notifications: { render: (k) => notifications(k) },
-  plan: { render: plan },
   handover: { render: handover },
-  delete: { render: remove },
+  delete: { render: (k) => remove(k) },
+  'delete-paid': { render: (k) => remove(k, { paid: true }) },
 };

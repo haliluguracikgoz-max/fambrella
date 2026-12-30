@@ -136,7 +136,7 @@ describe('without a yes', () => {
     expect(kit.pushes(nermin)).toMatchObject([
       {
         title: 'Ayşe senin için sağlık bilgisi girdi',
-        body: 'Saklamamızı istiyor musun? Sen evet demeden kimse görmez, hatırlatma da gelmez.',
+        body: 'Saklamamızı istiyor musun? Sen evet diyene kadar onu yalnızca giren kişi görür, hatırlatma da gelmez.',
         notify: { link: '/consent/health' },
       },
     ]);

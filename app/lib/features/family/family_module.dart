@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fambrella/features/family/ui/family_screen.dart';
+import 'package:fambrella/features/family/ui/handover_page.dart';
 import 'package:fambrella/features/family/ui/invite_screen.dart';
 import 'package:fambrella/features/family/ui/member_screen.dart';
 import 'package:fambrella/features/family/ui/member_settings_screen.dart';
@@ -15,6 +16,14 @@ final familyModule = FeatureModule(
     GoRoute(
       path: Links.inviteSomebody,
       builder: (_, _) => const InviteScreen(),
+    ),
+    GoRoute(
+      path: Links.handover(':id'),
+      builder: (_, state) => HandoverPage(state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: Links.person(':id'),
+      builder: (_, state) => MemberScreen(id: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/member/:id',

@@ -1,1 +1,4 @@
-{}
+{
+  "mainTitle": "Tu dispositivo principal cambió",
+  "main": "Ahora tu ubicación se comparte desde otro dispositivo: {model}. Si no fuiste tú, revisa tus dispositivos."
+}

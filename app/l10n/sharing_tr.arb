@@ -13,7 +13,7 @@
   "sharingUntilMorning": "{what}, sabaha kadar",
   "sharingUntil": "{what}, bitiş {time}",
   "sharingOffByThem": "Konumunu kapattı",
-  "sharingSos": "SOS’ta hepsi yerini görür, kapalı olanlar da",
+  "sharingSos": "SOS’ta hepsi yerini görür, kapalı olanlar da; sessiz SOS’ta yalnızca onun için seçtiklerin",
   "sharingSwitchAll": "Konumumu herkesle paylaş",
   "sharingSwitchOne": "Konumumu paylaş: {name}",
   "sharingAlone": "Seni kim görsün?",
