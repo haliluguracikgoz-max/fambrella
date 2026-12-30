@@ -16,7 +16,8 @@ const inactivity = (k) => {
     title: t('Kaç saat hareketsiz kalırsa soralım?', 'After how many hours without movement do we ask?'),
     body: `<div style="padding:20px 20px 12px">${k.segments([2, 3, 4, 6, 8], 2)}</div>
       <div class="span"><span class="body grow">${t('Her gün', 'Every day')}</span>${k.chip('09:00')}<span class="body soft">–</span>${k.chip('22:00')}</div>
-      <p class="caption soft" style="padding:12px 20px 0">${t('İlk soru en erken 13:00 gibi gelir', 'The first question comes at about 13:00 at the earliest')}</p>`,
+      <p class="caption soft" style="padding:12px 20px 0">${t('İlk soru en erken 13:00 gibi gelir', 'The first question comes at about 13:00 at the earliest')}</p>
+      <p class="caption soft" style="padding:8px 20px 0">${t('Telefonunun kilidini açması ya da onunla yürümesi yeter. Başkası kullanırsa anlayamayız.', 'Unlocking their phone or walking with it is enough. We can’t tell if someone else does it.')}</p>`,
     actions: `${k.button(t('Kaydet', 'Save'))}${k.button(t('Bir süre kapat', 'Switch off for a while'), { kind: 'quiet', style: 'margin-bottom:-12px' })}`,
   });
 };

@@ -28,5 +28,6 @@
   "roleOfInvite": "Le rôle de cette personne est fixé dans son invitation. Pour le changer, annulez l’invitation et créez-en une nouvelle.",
   "onlyThemselves": "Seule la personne elle-même peut choisir « Senior » ou « 13–17 ans », et seulement si son rôle est « Adulte ».",
   "cannotOwn": "Vous ne pouvez confier la famille qu’à quelqu’un qui en fait déjà partie, avec le rôle Admin, Adulte ou Senior.",
-  "nameFirst": "Indiquez d’abord votre nom. C’est ainsi que votre famille vous verra."
+  "nameFirst": "Indiquez d’abord votre nom. C’est ainsi que votre famille vous verra.",
+  "adultsFound": "Pour créer une famille, il faut avoir au moins 18 ans. Demandez à un adulte de la créer, puis de vous inviter."
 }

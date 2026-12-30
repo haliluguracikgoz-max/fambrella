@@ -17,6 +17,7 @@ export 'package:fambrella/domain/family/emergency_contact_sheet.dart';
 export 'package:fambrella/domain/family/emergency_contacts.dart';
 export 'package:fambrella/domain/family/family.dart';
 export 'package:fambrella/domain/family/invitation.dart';
+export 'package:fambrella/domain/family/invites.dart';
 export 'package:fambrella/domain/family/member_ui.dart';
 export 'package:fambrella/domain/family/person_words.dart';
 export 'package:fambrella/domain/family/phone_code.dart';

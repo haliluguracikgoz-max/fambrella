@@ -126,6 +126,9 @@ abstract final class Links {
   /// Adding somebody to the family, for example from the "+" of the canopy.
   static const inviteSomebody = '/family/invite';
 
+  /// The invitation of a member a place is kept for, or by its own id one without a name.
+  static String invitation(String id) => '$inviteSomebody/$id';
+
   /// Who takes over a family whose founder deletes the account. Answers with `true` when
   /// it is in other hands or deleted: `await context.push<bool>(Links.handover(id))`.
   static String handover(String familyId) => '/family/handover/$familyId';
