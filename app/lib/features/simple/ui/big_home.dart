@@ -7,7 +7,7 @@ import 'package:fambrella/features/simple/simple_links.dart';
 import 'package:fambrella/features/simple/ui/big_leave.dart';
 import 'package:fambrella/features/simple/ui/big_page.dart';
 import 'package:fambrella/features/simple/ui/big_tile.dart';
-import 'package:fambrella/features/simple/ui/big_tiles.dart';
+import 'package:fambrella/features/simple/ui/big_scroll.dart';
 import 'package:fambrella/features/simple/ui/chat_tile.dart';
 import 'package:fambrella/features/simple/ui/help_tile.dart';
 import 'package:fambrella/features/simple/ui/meds_tile.dart';

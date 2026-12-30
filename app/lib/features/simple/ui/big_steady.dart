@@ -6,9 +6,15 @@ import 'package:flutter/material.dart';
 /// trembling finger taps twice, and the second tap must not answer what has just come
 /// under it.
 class BigSteady extends StatefulWidget {
-  const BigSteady({required this.child, this.about, super.key});
+  const BigSteady({required this.child, this.about, super.key})
+    : waitsAtFirst = true;
+
+  /// Only after [about] has changed.
+  const BigSteady.after(this.about, {required this.child, super.key})
+    : waitsAtFirst = false;
 
   final Object? about;
+  final bool waitsAtFirst;
   final Widget child;
 
   @override
@@ -22,7 +28,7 @@ class _BigSteadyState extends State<BigSteady> {
   @override
   void initState() {
     super.initState();
-    _wait();
+    if (widget.waitsAtFirst) _wait();
   }
 
   @override

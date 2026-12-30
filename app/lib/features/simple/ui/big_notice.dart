@@ -68,19 +68,46 @@ class BigNotice extends StatelessWidget {
   );
 }
 
-/// It has worked.
+/// It has worked, and somebody has it.
 class BigTick extends StatelessWidget {
   const BigTick({super.key});
 
   @override
+  Widget build(BuildContext context) => _Disc(
+    color: context.colors.safeSoft,
+    icon: FbIcons.check,
+    ink: context.colors.safe,
+  );
+}
+
+/// Noted, but not what the green tick says: it goes later, or it was not taken. Whoever
+/// does not read sees the difference.
+class BigNoted extends StatelessWidget {
+  const BigNoted(this.icon, {super.key});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => _Disc(
+    color: context.colors.line,
+    icon: icon,
+    ink: context.colors.inkSoft,
+  );
+}
+
+class _Disc extends StatelessWidget {
+  const _Disc({required this.color, required this.icon, required this.ink});
+
+  final Color color;
+  final IconData icon;
+  final Color ink;
+
+  @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: context.colors.safeSoft,
-      shape: BoxShape.circle,
-    ),
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     child: Padding(
       padding: const EdgeInsets.all(FbSpace.x6),
-      child: Icon(FbIcons.check, size: 64, color: context.colors.safe),
+      child: Icon(icon, size: 64, color: ink),
     ),
   );
 }

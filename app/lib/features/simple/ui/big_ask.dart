@@ -7,30 +7,37 @@ Future<bool> askForHelp(BuildContext context) async =>
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (context) {
-          final l10n = context.l10n;
-          void answer({required bool yes}) => Navigator.of(context).pop(yes);
-          return BigSteady(
-            child: FbAlertPage(
-              tone: FbAlertTone.question,
-              top: const Icon(FbIcons.siren, size: 72),
-              title: l10n.simpleHelpAsk,
-              line: l10n.simpleHelpAskLine,
-              actions: [
-                FbButton.emergency(
-                  l10n.simpleHelp,
-                  tall: true,
-                  onPressed: () => answer(yes: true),
-                ),
-                FbButton.outline(
-                  l10n.coreCancel,
-                  tall: true,
-                  onPressed: () => answer(yes: false),
-                ),
-              ],
-            ),
-          );
-        },
+        builder: (_) => const _HelpQuestion(),
       ),
     ) ??
     false;
+
+class _HelpQuestion extends ConsumerWidget {
+  const _HelpQuestion();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final number = ref.watch(emergencyNumberProvider).valueOrNull ?? '112';
+    return BigSteady(
+      child: FbAlertPage(
+        tone: FbAlertTone.question,
+        top: const Icon(FbIcons.siren, size: 72),
+        title: l10n.simpleHelpAsk,
+        line: l10n.simpleHelpAskLine(number: context.format.isolate(number)),
+        actions: [
+          FbButton.emergency(
+            l10n.simpleHelp,
+            tall: true,
+            onPressed: () => Navigator.pop(context, true),
+          ),
+          FbButton.outline(
+            l10n.coreCancel,
+            tall: true,
+            onPressed: () => Navigator.pop(context, false),
+          ),
+        ],
+      ),
+    );
+  }
+}

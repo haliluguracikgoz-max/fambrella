@@ -39,6 +39,10 @@
   "@simpleMore": {
     "description": "Large button at the lower edge of a page that goes on. Scrolls down."
   },
+  "simpleTop": "Back to the top",
+  "@simpleTop": {
+    "description": "Stands in the place of “More” at the end of the page."
+  },
   "simpleChatWho": "Who do you want to talk to?",
   "simpleChatPeople": "Choose a person",
   "simpleChatMe": "You",
@@ -93,7 +97,10 @@
     "description": "On the red button while the person's own SOS is running."
   },
   "simpleHelpAsk": "Do you need help?",
-  "simpleHelpAskLine": "Your family is told at once and sees where you are.",
+  "simpleHelpAskLine": "Your family is told at once and sees where you are. This does not call {number}.",
+  "@simpleHelpAskLine": {
+    "description": "{number} is the emergency number of the country, for example 112. It must be plain that nobody calls it."
+  },
   "simpleLeaveAsk": "Leave the big buttons?",
   "simpleLeaveLine": "The app goes back to its usual look.",
   "simpleLeaveNo": "No, keep them",

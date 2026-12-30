@@ -94,7 +94,11 @@ class _BigSentState extends ConsumerState<BigSent> {
     final voice = unsent == null ? sent?.voice : unsent.voice;
     final body = unsent == null ? sent?.body : unsent.body;
     return BigNotice(
-      above: fate == _Fate.refused ? null : const BigTick(),
+      above: switch (fate) {
+        _Fate.sent => const BigTick(),
+        _Fate.sending || _Fate.waiting => const BigNoted(FbIcons.clock),
+        _Fate.refused => null,
+      },
       title: switch (fate) {
         _Fate.sending => l10n.chatSending,
         _Fate.sent => l10n.chatSent,

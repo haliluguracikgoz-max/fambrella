@@ -83,12 +83,17 @@ class _BigChatState extends ConsumerState<BigChat> {
   String? _lastId;
   bool _isLoading = false;
 
+  /// Where the page began before older messages came.
+  String? _seenId;
+  final _seenKey = GlobalKey();
+
   /// What has just been said is told on a page of its own, from the tap on. The id is
   /// there as soon as the phone has kept the message.
   bool _isTelling = false;
   String? _toldId;
   String? _problemTitle;
   String? _problem;
+  bool _mayWrite = false;
 
   String get _id => widget.id;
 
@@ -229,17 +234,16 @@ class _BigChatState extends ConsumerState<BigChat> {
     }
     final from = math.max(0, first() - _more);
     if (messages().isEmpty || messages()[from].id == _firstId) return;
-    final before = _scroll.position.maxScrollExtent;
     setState(() {
+      _seenId = _firstId;
       _firstId = messages()[from].id;
       _knowsNew = true;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
-      // The last of those that have come stands at the lower edge.
-      final position = _scroll.position;
-      final come = position.maxScrollExtent - before;
-      _scroll.jumpTo(math.max(0, come - position.viewportDimension * 0.75));
+      final seen = _seenKey.currentContext;
+      if (seen == null) return;
+      // Above it stands the last of those that have come.
+      unawaited(Scrollable.ensureVisible(seen, alignment: 0.6));
     });
   }
 
@@ -286,11 +290,11 @@ class _BigChatState extends ConsumerState<BigChat> {
     final l10n = context.l10n;
     switch (problem) {
       case RecorderProblem.notAllowed:
-        _say(l10n.chatNotAllowedTitle, l10n.chatNotAllowedBody);
+        _say(l10n.chatNotAllowedTitle, l10n.chatNotAllowedBody, mayWrite: true);
       case RecorderProblem.noRoom:
-        _say(l10n.simpleChatNoVoice, l10n.chatNoRoom);
+        _say(l10n.simpleChatNoVoice, l10n.chatNoRoom, mayWrite: true);
       case RecorderProblem.failed || RecorderProblem.allowedNow:
-        _say(l10n.simpleChatNoVoice, l10n.chatRecordFailed);
+        _say(l10n.simpleChatNoVoice, l10n.chatRecordFailed, mayWrite: true);
     }
   }
 
@@ -304,9 +308,11 @@ class _BigChatState extends ConsumerState<BigChat> {
     _say(context.l10n.simpleChatNoVoice, context.l10n.chatRecordLost);
   }
 
-  void _say(String title, String line) => setState(() {
+  /// With [mayWrite] there is another way to say it.
+  void _say(String title, String line, {bool mayWrite = false}) => setState(() {
     _problemTitle = title;
     _problem = line;
+    _mayWrite = mayWrite;
   });
 
   /// Back to the conversation, to its end.
@@ -331,7 +337,18 @@ class _BigChatState extends ConsumerState<BigChat> {
       return BigNotice(
         title: _problemTitle!,
         line: problem,
-        actions: [FbButton(l10n.simpleFine, tall: true, onPressed: _goOn)],
+        actions: [
+          FbButton(l10n.simpleFine, tall: true, onPressed: _goOn),
+          if (_mayWrite)
+            FbButton.outline(
+              l10n.simpleChatReply,
+              tall: true,
+              onPressed: () {
+                _goOn();
+                unawaited(_reply());
+              },
+            ),
+        ],
       );
     }
     if (_isTelling) {
@@ -380,20 +397,25 @@ class _BigChatState extends ConsumerState<BigChat> {
             ),
           ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: FbSpace.item,
-        children: [
-          if (talkToOpen([...elsewhere]) case final other?)
-            BigNewsBanner(other, onTap: () => _open(other.id)),
-          Expanded(child: _messages(talk)),
-        ],
-      ),
+      child: _content(talk, talkToOpen([...elsewhere])),
     );
   }
 
-  Widget _messages(Talk talk) {
-    final l10n = context.l10n;
+  /// The messages, below what is new [elsewhere].
+  Widget _content(Talk talk, Talk? elsewhere) {
+    Widget below(Widget messages, {bool isLit = true}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: FbSpace.item,
+      children: [
+        if (elsewhere != null)
+          BigNewsBanner(
+            elsewhere,
+            isLit: isLit,
+            onTap: () => _open(elsewhere.id),
+          ),
+        Expanded(child: messages),
+      ],
+    );
     final answer = ref.watch(timelineProvider(_id));
     final unsent = ref.watch(unsentProvider(_id));
     final myId = ref.watch(familyNowProvider.select((family) => family?.myId));
@@ -401,14 +423,16 @@ class _BigChatState extends ConsumerState<BigChat> {
     if (myId == null) return const SizedBox.shrink();
     if (known == null && unsent.isEmpty) {
       final error = answer.error;
-      return error == null || answer.isLoading
-          ? const FbSkeletonRows(count: 3, avatar: false)
-          : SingleChildScrollView(
-              child: FbErrorState(
-                error: error,
-                onRetry: () => ref.invalidate(timelineProvider(_id)),
+      return below(
+        error == null || answer.isLoading
+            ? const FbSkeletonRows(count: 3, avatar: false)
+            : BigScroll(
+                child: FbErrorState(
+                  error: error,
+                  onRetry: () => ref.invalidate(timelineProvider(_id)),
+                ),
               ),
-            );
+      );
     }
     if (known != null) _find(known, myId);
     final timeline = known?.value ?? const Timeline();
@@ -424,40 +448,53 @@ class _BigChatState extends ConsumerState<BigChat> {
       isComplete: timeline.isComplete,
     );
     _follow(lines.lastOrNull?.id);
+    final heard = ref.watch(heardProvider);
+    final (:id, :isNew) = voiceToHear(
+      lines,
+      isUnheard: heard.isNew,
+      hasNewsElsewhere: elsewhere != null,
+    );
+    final l10n = context.l10n;
     final closed = talk.isWritable ? null : talk.notice ?? l10n.chatClosed;
-    return BigScroll(
-      controller: _scroll,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: FbSpace.item,
-        children: [
-          if (hasEarlier && lines.isNotEmpty)
-            FbButton.outline(
-              l10n.simpleChatEarlier,
-              tall: true,
-              busy: _isLoading,
-              onPressed: () => unawaited(_showEarlier()),
-            ),
-          if (lines.isEmpty)
-            _Words(talk.others.isEmpty ? l10n.chatAlone : l10n.simpleChatNone),
-          for (final (i, line) in lines.indexed) ...[
-            if (_dayAbove(line, isFirst: i == 0) case final day?) _Words(day),
-            if (line.newCount > 0)
-              _Words(
-                key: _newKey,
-                l10n.chatNew(n: line.newCount),
-                isImportant: true,
+    return below(
+      isLit: !isNew,
+      BigScroll(
+        controller: _scroll,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: FbSpace.item,
+          children: [
+            if (hasEarlier && lines.isNotEmpty)
+              FbButton.outline(
+                l10n.simpleChatEarlier,
+                tall: true,
+                busy: _isLoading,
+                onPressed: () => unawaited(_showEarlier()),
               ),
-            BigMessage(
-              key: ValueKey(line.id),
-              line,
-              talk: talk,
-              onVoiceProblem: (problem) =>
-                  _say(l10n.simpleChatNotHeard, problem),
-            ),
+            if (lines.isEmpty)
+              _Words(
+                talk.others.isEmpty ? l10n.chatAlone : l10n.simpleChatNone,
+              ),
+            for (final (i, line) in lines.indexed) ...[
+              if (_dayAbove(line, isFirst: i == 0) case final day?) _Words(day),
+              if (line.newCount > 0)
+                _Words(
+                  key: _newKey,
+                  l10n.chatNew(n: line.newCount),
+                  isImportant: true,
+                ),
+              BigMessage(
+                key: line.id == _seenId ? _seenKey : ValueKey(line.id),
+                line,
+                talk: talk,
+                isLit: line.id == id,
+                onVoiceProblem: (problem) =>
+                    _say(l10n.simpleChatNotHeard, problem),
+              ),
+            ],
+            if (closed != null) _Words(closed),
           ],
-          if (closed != null) _Words(closed),
-        ],
+        ),
       ),
     );
   }

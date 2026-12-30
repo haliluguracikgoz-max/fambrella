@@ -69,7 +69,9 @@ class _OkTileState extends ConsumerState<OkTile> {
     return Semantics(
       liveRegion: _answer != null || state != OkState.arrived,
       child: BigTile(
-        icon: FbIcons.check,
+        icon: _answer == null && state == OkState.waiting
+            ? FbIcons.clock
+            : FbIcons.check,
         label:
             _answer ??
             (state == OkState.sending ? l10n.simpleOkTelling : l10n.simpleOk),

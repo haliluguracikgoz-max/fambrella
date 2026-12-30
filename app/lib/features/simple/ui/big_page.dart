@@ -104,7 +104,7 @@ class BigLink extends StatelessWidget {
             spacing: FbSpace.x2,
             children: [
               Icon(icon, size: 24 * math.min(context.textScale, 1.5)),
-              Text(label, style: context.type.heading),
+              Flexible(child: Text(label, style: context.type.heading)),
             ],
           ),
         ),

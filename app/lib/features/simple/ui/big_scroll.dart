@@ -1,73 +1,114 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
+import 'package:fambrella/features/simple/ui/big_steady.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
-/// The part of a large page that scrolls. Nobody has to know that one can: as long as
-/// there is more below, a button leads there.
-class BigScroll extends StatefulWidget {
-  const BigScroll({
-    required this.child,
-    this.controller,
-    this.pinned = 0,
-    super.key,
-  });
+/// The part of a large page that may be longer than the screen. Nobody has to know that
+/// one can swipe: then a button below it leads on, and from the end back to the top.
+class BigScroll extends StatelessWidget {
+  const BigScroll({required this.child, this.controller, super.key});
 
   final Widget child;
   final ScrollController? controller;
 
-  /// How much at the lower edge never scrolls away.
-  final double pinned;
-
   @override
-  State<BigScroll> createState() => _BigScrollState();
+  Widget build(BuildContext context) => _Scroll(
+    controller: controller,
+    shares: false,
+    keepsLast: false,
+    highest: double.infinity,
+    children: [child],
+  );
 }
 
-class _BigScrollState extends State<BigScroll> {
-  final _own = ScrollController();
-  bool _hasMore = false;
-  bool _isMoving = false;
+/// Tiles below each other that share the height of the page: each gets what its words
+/// need, and what is left makes them equally high. In very large text, or with many of
+/// them, they scroll like a [BigScroll].
+class BigTiles extends StatelessWidget {
+  const BigTiles(
+    this.tiles, {
+    this.keepsLast = false,
+    this.highest = double.infinity,
+    super.key,
+  });
 
-  /// A second tap out of habit must touch nothing of what has just come.
-  Timer? _settling;
+  final List<Widget> tiles;
+
+  /// The last one never scrolls away: it is the way to help.
+  final bool keepsLast;
+
+  /// Few tiles need not fill the page.
+  final double highest;
+
+  @override
+  Widget build(BuildContext context) => _Scroll(
+    shares: true,
+    keepsLast: keepsLast,
+    highest: highest,
+    children: tiles,
+  );
+}
+
+class _Scroll extends StatefulWidget {
+  const _Scroll({
+    required this.children,
+    required this.shares,
+    required this.keepsLast,
+    required this.highest,
+    this.controller,
+  });
+
+  final List<Widget> children;
+  final bool shares;
+  final bool keepsLast;
+  final double highest;
+  final ScrollController? controller;
+
+  @override
+  State<_Scroll> createState() => _ScrollState();
+}
+
+class _ScrollState extends State<_Scroll> {
+  final _own = ScrollController();
+  final _content = GlobalKey();
+  bool _isAtEnd = false;
+
+  /// Counts the steps, so that a trembling second tap touches nothing of what has come.
+  int _steps = 0;
 
   ScrollController get _scroll => widget.controller ?? _own;
 
   @override
   void dispose() {
-    _settling?.cancel();
     _own.dispose();
     super.dispose();
   }
 
   bool _look(ScrollMetrics metrics) {
-    final hasMore = metrics.extentAfter > 16;
-    if (hasMore != _hasMore) setState(() => _hasMore = hasMore);
+    final isAtEnd = metrics.extentAfter <= 1;
+    if (isAtEnd != _isAtEnd) setState(() => _isAtEnd = isAtEnd);
     return false;
   }
 
-  Future<void> _goOn() async {
-    if (_isMoving) return;
+  void _go() {
     final position = _scroll.position;
+    final content = _content.currentContext!.findRenderObject()! as _RenderBig;
     // The last line seen stays on the page.
-    final step = (position.viewportDimension - widget.pinned) * 0.75;
-    final to = math.min(position.pixels + step, position.maxScrollExtent);
-    setState(() {
-      _settling?.cancel();
-      _settling = Timer(
-        const Duration(milliseconds: 600),
-        () => setState(() => _settling = null),
-      );
-    });
+    final to = _isAtEnd
+        ? 0.0
+        : math.min(
+            position.pixels + content.free * 0.75,
+            position.maxScrollExtent,
+          );
+    setState(() => _steps++);
     if (context.reduceMotion) return position.jumpTo(to);
-    _isMoving = true;
-    await position.animateTo(
-      to,
-      duration: FbMotion.turn,
-      curve: Curves.easeInOut,
+    unawaited(
+      position.animateTo(to, duration: FbMotion.turn, curve: Curves.easeInOut),
     );
-    _isMoving = false;
   }
 
   @override
@@ -76,37 +117,41 @@ class _BigScrollState extends State<BigScroll> {
         onNotification: (n) => n.depth == 0 && _look(n.metrics),
         child: NotificationListener<ScrollUpdateNotification>(
           onNotification: (n) => n.depth == 0 && _look(n.metrics),
-          child: Stack(
-            fit: StackFit.passthrough,
-            children: [
-              FbFadingEnd(
-                isOn: widget.pinned == 0,
-                child: AbsorbPointer(
-                  // What is pinned is the way to help, and that never waits.
-                  absorbing: _settling != null && widget.pinned == 0,
-                  child: SingleChildScrollView(
-                    controller: _scroll,
-                    child: widget.child,
+          child: LayoutBuilder(
+            builder: (context, space) => SingleChildScrollView(
+              controller: _scroll,
+              child: _Big(
+                key: _content,
+                height: space.maxHeight,
+                shares: widget.shares,
+                keepsLast: widget.keepsLast,
+                highest: widget.highest,
+                scroll: _scroll,
+                ground: context.colors.ground,
+                children: [
+                  for (final (i, child) in widget.children.indexed)
+                    if (widget.keepsLast && i == widget.children.length - 1)
+                      // The way to help never waits.
+                      child
+                    else
+                      BigSteady.after(_steps, key: child.key, child: child),
+                  BigSteady.after(
+                    _steps,
+                    child: _Way(isAtEnd: _isAtEnd, onTap: _go),
                   ),
-                ),
+                ],
               ),
-              if (_hasMore)
-                Positioned.fill(
-                  bottom: widget.pinned + FbSpace.x2,
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: _More(onTap: () => unawaited(_goOn())),
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
       );
 }
 
-class _More extends StatelessWidget {
-  const _More({required this.onTap});
+/// "Devamı", or back to the top.
+class _Way extends StatelessWidget {
+  const _Way({required this.isAtEnd, required this.onTap});
 
+  final bool isAtEnd;
   final VoidCallback onTap;
 
   static const _round = BorderRadius.all(Radius.circular(FbSize.button));
@@ -114,19 +159,11 @@ class _More extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Semantics(
-      button: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: _round,
-          boxShadow: [
-            BoxShadow(
-              color: c.shadow,
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
+    final l10n = context.l10n;
+    return Center(
+      heightFactor: 1,
+      child: Semantics(
+        button: true,
         child: FbTap(
           onTap: onTap,
           color: c.card,
@@ -141,16 +178,310 @@ class _More extends StatelessWidget {
                 spacing: FbSpace.x2,
                 children: [
                   Icon(
-                    FbIcons.arrowDown,
+                    isAtEnd ? FbIcons.arrowUp : FbIcons.arrowDown,
                     size: 24 * math.min(context.textScale, 1.5),
                   ),
-                  Text(context.l10n.simpleMore, style: context.type.heading),
+                  Flexible(
+                    child: Text(
+                      isAtEnd ? l10n.simpleTop : l10n.simpleMore,
+                      style: context.type.heading,
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The last child is the way on. It has a place only when the others need more height
+/// than there is.
+class _Big extends MultiChildRenderObjectWidget {
+  const _Big({
+    required this.height,
+    required this.shares,
+    required this.keepsLast,
+    required this.highest,
+    required this.scroll,
+    required this.ground,
+    required super.children,
+    super.key,
+  });
+
+  final double height;
+  final bool shares;
+  final bool keepsLast;
+  final double highest;
+  final ScrollController scroll;
+  final Color ground;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderBig(this);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderBig renderObject) =>
+      renderObject.widget = this;
+}
+
+class _Place extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderBig extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _Place>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _Place> {
+  _RenderBig(this._widget);
+
+  static const _gap = FbSpace.item;
+  static const _lowest = 96.0;
+  static const _fade = 20.0;
+
+  _Big _widget;
+  set widget(_Big value) {
+    final old = _widget;
+    _widget = value;
+    if (old.scroll != value.scroll && attached) {
+      old.scroll.removeListener(markNeedsLayout);
+      value.scroll.addListener(markNeedsLayout);
+    }
+    if (old.height != value.height ||
+        old.shares != value.shares ||
+        old.keepsLast != value.keepsLast ||
+        old.highest != value.highest ||
+        old.scroll != value.scroll) {
+      markNeedsLayout();
+    }
+    if (old.ground != value.ground) markNeedsPaint();
+  }
+
+  /// The words do not fit, so the way on has a place.
+  bool _isLong = false;
+
+  /// What is on the screen, and where the part ends that moves.
+  double _scrolled = 0;
+  double _end = 0;
+  final _clip = LayerHandle<ClipRectLayer>();
+
+  /// How much of the moving part is seen at once.
+  double get free => _end - _scrolled;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _widget.scroll.addListener(markNeedsLayout);
+  }
+
+  @override
+  void detach() {
+    _widget.scroll.removeListener(markNeedsLayout);
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _clip.layer = null;
+    super.dispose();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _Place) child.parentData = _Place();
+  }
+
+  static _Place _placeOf(RenderBox child) => child.parentData! as _Place;
+
+  bool _stays(RenderObject child) =>
+      child == lastChild ||
+      _widget.keepsLast && child == childBefore(lastChild!);
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final height = _widget.height;
+    final way = lastChild!;
+    final others = getChildrenAsList()..removeLast();
+    if (_widget.shares) {
+      _share(others, width);
+    } else {
+      final free = BoxConstraints.tightFor(width: width);
+      for (final child in others) {
+        child.layout(free, parentUsesSize: true);
+      }
+    }
+    way.layout(BoxConstraints.tightFor(width: width), parentUsesSize: true);
+
+    var top = 0.0;
+    for (final child in others) {
+      _placeOf(child).offset = Offset(0, top);
+      top += child.size.height + _gap;
+    }
+    final all = math.max<double>(0, top - _gap);
+    _isLong = all > height + 0.5;
+    if (!_isLong) {
+      size = constraints.constrain(Size(width, all));
+      _scrolled = 0;
+      _end = all;
+      return;
+    }
+
+    size = constraints.constrain(Size(width, all + _gap + way.size.height));
+    final position = _widget.scroll.hasClients ? _widget.scroll.position : null;
+    final scrolled = position != null && position.hasPixels
+        ? math.max<double>(0, position.pixels)
+        : 0.0;
+    // After something has gone it may have been scrolled further than there is.
+    var bottom = math.min(scrolled + height, size.height);
+    _scrolled = bottom - height;
+    if (_widget.keepsLast) {
+      final last = others.last;
+      bottom -= last.size.height;
+      _placeOf(last).offset = Offset(0, bottom);
+      bottom -= _gap;
+    }
+    bottom -= way.size.height;
+    _placeOf(way).offset = Offset(0, bottom);
+    _end = bottom - _gap;
+  }
+
+  void _share(List<RenderBox> tiles, double width) {
+    final needs = [
+      for (final tile in tiles)
+        math.max(_lowest, tile.getMinIntrinsicHeight(width)),
+    ];
+    final share = math.min(
+      _widget.highest,
+      _shareOf(_widget.height - _gap * (tiles.length - 1), needs),
+    );
+    for (final (i, tile) in tiles.indexed) {
+      tile.layout(
+        BoxConstraints.tightFor(
+          width: width,
+          height: math.max(needs[i], share),
+        ),
+        parentUsesSize: true,
+      );
+    }
+  }
+
+  /// How high all those become that need less.
+  static double _shareOf(double height, List<double> needs) {
+    final open = [...needs]..sort();
+    var left = height;
+    while (open.isNotEmpty) {
+      final share = left / open.length;
+      if (open.last <= share) return share;
+      left -= open.removeLast();
+    }
+    return 0;
+  }
+
+  Rect get _window => Rect.fromLTRB(0, _scrolled, size.width, _end);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (!_isLong) {
+      _clip.layer = null;
+      return _paintMoving(context, offset);
+    }
+    _clip.layer = context.pushClipRect(
+      needsCompositing,
+      offset,
+      _window,
+      _paintMoving,
+      oldLayer: _clip.layer,
+    );
+    final window = _window.shift(offset);
+    final hasMore = _scrolled + _widget.height < size.height - 1;
+    if (_scrolled > 1) _paintFade(context, window.topLeft, isBelow: true);
+    if (hasMore) {
+      final edge = window.bottomLeft - const Offset(0, _fade);
+      _paintFade(context, edge, isBelow: false);
+    }
+    for (final child in getChildrenAsList()) {
+      if (_stays(child)) {
+        context.paintChild(child, _placeOf(child).offset + offset);
+      }
+    }
+  }
+
+  void _paintMoving(PaintingContext context, Offset offset) {
+    for (final child in getChildrenAsList()) {
+      if (child == lastChild || _isLong && _stays(child)) continue;
+      context.paintChild(child, _placeOf(child).offset + offset);
+    }
+  }
+
+  /// What goes on behind an edge becomes one with the ground there.
+  void _paintFade(PaintingContext context, Offset at, {required bool isBelow}) {
+    final ground = _widget.ground;
+    final clear = ground.withValues(alpha: 0);
+    context.canvas.drawRect(
+      at & Size(size.width, _fade),
+      Paint()
+        ..shader = ui.Gradient.linear(at, at + const Offset(0, _fade), [
+          if (isBelow) ...[ground, clear] else ...[clear, ground],
+        ]),
+    );
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (final child in getChildrenAsList().reversed) {
+      if (!_isLong && child == lastChild) continue;
+      if (_isLong && !_stays(child) && !_window.contains(position)) continue;
+      final isHit = result.addWithPaintOffset(
+        offset: _placeOf(child).offset,
+        position: position,
+        hitTest: (result, at) => child.hitTest(result, position: at),
+      );
+      if (isHit) return true;
+    }
+    return false;
+  }
+
+  @override
+  Rect? describeApproximatePaintClip(RenderObject child) =>
+      _isLong && !_stays(child) ? _window : null;
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    for (final child in getChildrenAsList()) {
+      if (_isLong || child != lastChild) visitor(child);
+    }
+  }
+
+  /// A screen reader brings something onto the page: not behind what stays there.
+  @override
+  void showOnScreen({
+    RenderObject? descendant,
+    Rect? rect,
+    Duration duration = Duration.zero,
+    Curve curve = Curves.ease,
+  }) {
+    var child = descendant;
+    while (child != null && child.parent != this) {
+      child = child.parent;
+    }
+    if (!_isLong || descendant == null || child == null || _stays(child)) {
+      return super.showOnScreen(
+        descendant: descendant,
+        rect: rect,
+        duration: duration,
+        curve: curve,
+      );
+    }
+    final place = MatrixUtils.transformRect(
+      descendant.getTransformTo(this),
+      rect ?? descendant.paintBounds,
+    );
+    final stays = _widget.height - free;
+    super.showOnScreen(
+      descendant: this,
+      rect: place.topLeft & Size(place.width, place.height + stays),
+      duration: duration,
+      curve: curve,
     );
   }
 }

@@ -49,3 +49,23 @@ BigLines linesFrom(
   final from = first >= 0 ? first : (all.length < 3 ? 0 : all.length - 3);
   return (lines: all.sublist(from), hasEarlier: from > 0 || !isComplete);
 }
+
+/// The one voice of a page that is lit, or none. First what [isNew] here, then what
+/// waits elsewhere, then the last one that nobody has listened to on this phone.
+({String? id, bool isNew}) voiceToHear(
+  List<Line> lines, {
+  required bool Function(ChatMessage message) isUnheard,
+  required bool hasNewsElsewhere,
+}) {
+  bool waits(Line line) =>
+      !line.isMine &&
+      line.voice?.mediaId != null &&
+      line.sent != null &&
+      isUnheard(line.sent!);
+  final fresh = lines
+      .skipWhile((line) => line.newCount == 0)
+      .firstWhereOrNull(waits);
+  if (fresh != null) return (id: fresh.id, isNew: true);
+  final last = hasNewsElsewhere ? null : lines.lastWhereOrNull(waits);
+  return (id: last?.id, isNew: false);
+}

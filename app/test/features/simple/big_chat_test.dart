@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fambrella/features/simple/data/big_sounds.dart';
 import 'package:fambrella/features/simple/ui/big_message.dart';
+import 'package:fambrella/features/simple/ui/big_notice.dart';
 import 'package:flutter/material.dart';
 
 import '../meds/meds_samples.dart' show MedsServer, medJson;
@@ -36,6 +37,14 @@ Future<void> _upload(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
+
+/// The colour that [words] stand on.
+Color? _behind(WidgetTester tester, String words) => tester
+    .widgetList<DecoratedBox>(
+      find.ancestor(of: find.text(words), matching: find.byType(DecoratedBox)),
+    )
+    .map((box) => (box.decoration as BoxDecoration).color)
+    .firstWhere((color) => color != null, orElse: () => null);
 
 void main() {
   group('the tile', () {
@@ -90,18 +99,9 @@ void main() {
         medJson('drops', of: 'nermin', name: 'Göz damlası', times: ['09:30']),
       ]);
       await _open(tester, app, Links.simple);
-      Color? behind(String words) => tester
-          .widgetList<DecoratedBox>(
-            find.ancestor(
-              of: find.text(words),
-              matching: find.byType(DecoratedBox),
-            ),
-          )
-          .map((box) => (box.decoration as BoxDecoration).color)
-          .firstWhere((color) => color != null, orElse: () => null);
       final sun = tester.element(find.text('İyiyim')).colors.sun;
-      expect(behind('09:30'), sun);
-      expect(behind('1 yeni'), isNot(sun));
+      expect(_behind(tester, '09:30'), sun);
+      expect(_behind(tester, '1 yeni'), isNot(sun));
     });
 
     testApp('without a message leads to the family', me: 'nermin', (
@@ -314,9 +314,12 @@ void main() {
       expect(sent['body'], 'Tamam');
       expect(sent['kind'], 'quick');
       expect(find.text('Gönderildi'), findsOne);
+      expect(find.byType(BigTick), findsOne);
       expect(chat.phone.sounds, [BigSound.done]);
 
-      await _tap(tester, 'Tamam');
+      // The answer says the same word as the button below it.
+      await tester.tap(find.widgetWithText(FbButton, 'Tamam'));
+      await tester.settle();
       expect(find.byType(BigMessage), findsNWidgets(3));
       expect(find.text('Tamam').hitTestable(), findsOne);
     });
@@ -375,6 +378,7 @@ void main() {
       await _tap(tester, 'Yoldayım');
       expect(find.text('Gönderildi'), findsNothing);
       expect(find.text('İnternet gelince gider'), findsOne);
+      expect(find.byType(BigTick), findsNothing, reason: 'nobody has it yet');
       expect(chat.phone.sounds, [BigSound.noted]);
       await _tap(tester, 'Yanlış bastım');
       expect(find.text('Yoldayım'), findsNothing);
@@ -533,6 +537,13 @@ void main() {
       expect(find.text(app.l10n.chatNotAllowedBody), findsOne);
       await _tap(tester, 'Tamam');
       expect(find.text('Konuş'), findsOne);
+
+      // The other way to say it is one tap away too.
+      await _tap(tester, 'Konuş');
+      await _tap(tester, 'Yanıt seç');
+      expect(find.text('Yoldayım'), findsOne);
+      await _tap(tester, 'Geri');
+      expect(find.text('Konuş'), findsOne);
     });
 
     testApp('something comes on top: what was said is kept', me: 'nermin', (
@@ -591,6 +602,56 @@ void main() {
       expect(speaker.calls, contains('play'));
       await _tap(tester, app.l10n.chatPause);
       expect(speaker.calls, contains('pause'));
+    });
+
+    testApp('is lit until it is heard, and only one thing is', me: 'nermin', (
+      tester,
+      app,
+    ) async {
+      Json voice(String id, String clock, {required bool isRead}) =>
+          messageJson(
+            id,
+            to: _ayse,
+            from: 'ayse',
+            at: clock,
+            voiceSeconds: id.length,
+            read: isRead ? ['nermin'] : [],
+          );
+      NerminsChat(
+        app,
+        ayse: [
+          voice('heard', at(8, 0), isRead: true),
+          voice('new', at(9, 0), isRead: false),
+          voice('last', at(9, 1), isRead: false),
+        ],
+        mehmet: [
+          messageJson(
+            'm1',
+            to: _mehmet,
+            from: 'mehmet',
+            at: at(9, 2),
+            body: 'Anne?',
+          ),
+        ],
+      );
+      await app.read(cacheStoreProvider).write('chat/heard', {
+        'since': timeToJson(shotTime.subtract(const Duration(days: 9))),
+        'ids': ['heard'],
+      }, shotTime);
+      await _open(tester, app, bigChat(_ayse));
+      final sun = tester.element(find.text('Konuş')).colors.sun;
+      const news = 'Yeni mesaj: Mehmet';
+      List<String> lit() => [
+        for (final words in ['0:05', '0:03', '0:04', news])
+          if (_behind(tester, words) == sun) words,
+      ];
+      expect(lit(), ['0:03'], reason: 'the first one nobody has heard');
+      await app.read(heardProvider.notifier).add('new');
+      await tester.pump();
+      expect(lit(), ['0:04']);
+      await app.read(heardProvider.notifier).add('last');
+      await tester.pump();
+      expect(lit(), [news]);
     });
 
     testApp('that cannot be heard says why', me: 'nermin', (tester, app) async {

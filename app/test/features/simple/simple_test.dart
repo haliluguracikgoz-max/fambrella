@@ -249,6 +249,9 @@ void main() {
       await tester.tap(find.text('Yardım iste'));
       await tester.settle();
       expect(find.text('Yardım istiyor musun?'), findsOneWidget);
+      // Nobody may think that an ambulance is on its way.
+      expect(find.textContaining('112'), findsOneWidget);
+      expect(find.textContaining('aranmaz'), findsOneWidget);
       await tester.tap(find.text('Vazgeç'));
       await tester.settle();
       expect(app.phone.alert.calls, isEmpty);
@@ -432,6 +435,9 @@ void main() {
           );
           await tester.settle();
           expect(tester.getRect(help), before);
+          // What leads on has a place of its own and covers no word.
+          final way = tester.getRect(find.byIcon(FbIcons.arrowDown));
+          expect(way.bottom, lessThan(before.top));
           await tester.tap(find.text('Ara'));
           await tester.settle();
           expect(app.path, '/simple/call');

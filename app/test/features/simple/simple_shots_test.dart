@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show Size;
 
+import 'package:clock/clock.dart';
 import 'package:fambrella/features/simple/ui/big_leave.dart';
 import 'package:fambrella/features/simple/ui/big_tile.dart';
 import 'package:flutter/material.dart'
@@ -47,6 +48,20 @@ void main() {
       Look.de.copyWith(size: const Size(360, 640)),
     ],
   );
+
+  /// By tapping, as somebody goes who does not know that one can swipe.
+  Future<void> goOn(WidgetTester tester, TestApp app, int steps) async {
+    for (var i = 0; i < steps; i++) {
+      await tester.tap(find.text(app.l10n.simpleMore));
+      await tester.settle();
+    }
+  }
+
+  shot(
+    'home gone on',
+    looks: const [Look.trHuge, Look.arHuge],
+    act: (tester, app) => goOn(tester, app, 1),
+  );
   shot(
     'told',
     looks: const [Look.tr, Look.trDark, Look.trHuge],
@@ -88,7 +103,7 @@ void main() {
   );
   shot(
     'help asked',
-    looks: const [Look.tr, Look.trDark, Look.ar, Look.trHuge],
+    looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
     act: (tester, app) async {
       await tester.tap(find.text(app.l10n.simpleHelp));
       await tester.settle();
@@ -134,6 +149,23 @@ void main() {
       Look.trHuge,
     ],
     prepare: (app) => teachPlaces(app, more: sixMore()),
+  );
+  shot(
+    'call twelve people gone on',
+    path: call,
+    looks: const [Look.tr, Look.trDark],
+    prepare: (app) => teachPlaces(app, more: sixMore()),
+    act: (tester, app) => goOn(tester, app, 1),
+  );
+  shot(
+    'call twelve people at the end',
+    path: call,
+    prepare: (app) => teachPlaces(app, more: sixMore()),
+    act: (tester, app) async {
+      while (find.text(app.l10n.simpleMore).evaluate().isNotEmpty) {
+        await goOn(tester, app, 1);
+      }
+    },
   );
   shot(
     'call one',
@@ -212,6 +244,31 @@ void main() {
         teachMeds(app, [dueNow('drops', 'Göz damlası', '2 damla')]),
     act: (tester, app) async {
       await tester.tap(find.text(app.l10n.simpleMedTook));
+      await tester.settle();
+    },
+  );
+  shot(
+    'medicine put off',
+    path: meds,
+    prepare: (app) =>
+        teachMeds(app, [dueNow('drops', 'Göz damlası', '2 damla')]),
+    act: (tester, app) async {
+      await tester.tap(find.text(app.l10n.simpleMedLater(n: 10)));
+      await tester.settle();
+    },
+  );
+  shot(
+    'medicine not taken',
+    path: meds,
+    prepare: (app) => teachMeds(
+      app,
+      [bloodPressure()],
+      went: {
+        'pressure': {'0 09:00': 'missed'},
+      },
+    ),
+    act: (tester, app) async {
+      await tester.tap(find.text(app.l10n.simpleMedNot));
       await tester.settle();
     },
   );
@@ -454,12 +511,18 @@ void main() {
     },
     act: (tester, app) async {
       final microphone = FakeMicrophone();
-      await tester.tap(find.text(app.l10n.simpleChatTalk));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      microphone.hear(wave.take(12));
-      await tester.pump(const Duration(seconds: 7));
-      await tester.pump(const Duration(milliseconds: 400));
+      // The time stands still in pictures.
+      final start = tester.binding.clock.now();
+      DateTime now() =>
+          shotTime.add(tester.binding.clock.now().difference(start));
+      await withClock(Clock(now), () async {
+        await tester.tap(find.text(app.l10n.simpleChatTalk));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        microphone.hear(wave.take(12));
+        await tester.pump(const Duration(seconds: 7));
+        await tester.pump(const Duration(milliseconds: 400));
+      });
     },
   );
   shot(

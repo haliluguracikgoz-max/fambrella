@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:fambrella/domain/chat/chat.dart';
 import 'package:fambrella/features/simple/ui/big_page.dart';
 import 'package:fambrella/features/simple/ui/big_tile.dart';
-import 'package:fambrella/features/simple/ui/big_tiles.dart';
+import 'package:fambrella/features/simple/ui/big_scroll.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 

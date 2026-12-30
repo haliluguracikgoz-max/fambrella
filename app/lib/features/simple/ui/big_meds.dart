@@ -18,7 +18,13 @@ class BigMeds extends ConsumerStatefulWidget {
 }
 
 /// What the last tap has done, and how it is undone.
-typedef _Done = ({String title, String? line, VoidCallback undo, bool leaves});
+typedef _Done = ({
+  Widget above,
+  String title,
+  String? line,
+  VoidCallback undo,
+  bool leaves,
+});
 
 class _BigMedsState extends ConsumerState<BigMeds> {
   /// The phone may lie on the table until the next dose, and then it has to ask again.
@@ -59,6 +65,7 @@ class _BigMedsState extends ConsumerState<BigMeds> {
     unawaited(answers.give(slot, answer, only: doses));
     final isTaken = answer == DoseAnswer.taken;
     _show((
+      above: isTaken ? const BigTick() : const BigNoted(FbIcons.minus),
       title: isTaken ? l10n.simpleMedWasTaken : l10n.simpleMedWasNotTaken,
       line: context.format.names([for (final dose in doses) dose.name], max: 9),
       undo: () => unawaited(answers.give(slot, DoseAnswer.due, only: doses)),
@@ -69,6 +76,7 @@ class _BigMedsState extends ConsumerState<BigMeds> {
   void _putOff(DoseSlot slot) {
     unawaited(quietly(() => ref.read(doseAnswersProvider).putOff(slot)));
     _show((
+      above: const BigNoted(FbIcons.clock),
       title: context.l10n.simpleMedWasPutOff(n: DoseAnswers.putOffMinutes),
       line: null,
       undo: () {},
@@ -118,7 +126,7 @@ class _BigMedsState extends ConsumerState<BigMeds> {
     final l10n = context.l10n;
     final isMore = meds != null && meds.waiting.isNotEmpty;
     return BigNotice(
-      above: const BigTick(),
+      above: done.above,
       title: done.title,
       line: done.line,
       actions: [

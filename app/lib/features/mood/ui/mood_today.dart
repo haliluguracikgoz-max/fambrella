@@ -39,12 +39,10 @@ class MoodToday extends ConsumerWidget {
               child: Padding(
                 // The words begin at the margin, the button around them earlier.
                 padding: const EdgeInsets.symmetric(
-                  horizontal: FbSpace.margin - 14,
-                  vertical: FbSpace.x1,
+                  horizontal: FbSpace.margin - 20,
                 ),
                 child: FbButton.quiet(
                   context.l10n.moodWeekTitle,
-                  dense: true,
                   onPressed: () => unawaited(context.push(Links.mood)),
                 ),
               ),

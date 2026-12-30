@@ -15,11 +15,15 @@ class BigMessage extends StatelessWidget {
     this.line, {
     required this.talk,
     required this.onVoiceProblem,
+    this.isLit = false,
     super.key,
   });
 
   final Line line;
   final Talk talk;
+
+  /// This voice is the one to listen to next. Only one thing on a page is lit.
+  final bool isLit;
 
   /// A recording could not be heard, and why.
   final ValueChanged<String> onVoiceProblem;
@@ -40,7 +44,7 @@ class BigMessage extends StatelessWidget {
           spacing: FbSpace.x2,
           children: [
             _Head(line, talk),
-            _Said(line, talk, onVoiceProblem: onVoiceProblem),
+            _Said(line, talk, isLit: isLit, onVoiceProblem: onVoiceProblem),
           ],
         ),
       ),
@@ -103,15 +107,21 @@ class _Head extends StatelessWidget {
   }
 }
 
-class _Said extends ConsumerWidget {
-  const _Said(this.line, this.talk, {required this.onVoiceProblem});
+class _Said extends StatelessWidget {
+  const _Said(
+    this.line,
+    this.talk, {
+    required this.isLit,
+    required this.onVoiceProblem,
+  });
 
   final Line line;
   final Talk talk;
+  final bool isLit;
   final ValueChanged<String> onVoiceProblem;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final gone = context.type.heading
         .copyWith(fontWeight: FontWeight.w400)
@@ -141,22 +151,30 @@ class _Said extends ConsumerWidget {
     if (line.sent != null && voice.mediaId == null) {
       return Text(l10n.chatVoiceGone, style: gone);
     }
-    return _Voice(line, voice, talkId: talk.id, onProblem: onVoiceProblem);
+    return _Voice(
+      line,
+      voice,
+      talkId: talk.id,
+      isLit: isLit,
+      onProblem: onVoiceProblem,
+    );
   }
 }
 
-/// "Dinle", the whole width. Yellow as long as nobody has listened to it here.
+/// "Dinle", the whole width.
 class _Voice extends ConsumerWidget {
   const _Voice(
     this.line,
     this.voice, {
     required this.talkId,
+    required this.isLit,
     required this.onProblem,
   });
 
   final Line line;
   final VoiceNote voice;
   final String talkId;
+  final bool isLit;
   final ValueChanged<String> onProblem;
 
   Future<void> _toggle(BuildContext context, WidgetRef ref) async {
@@ -173,25 +191,20 @@ class _Voice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final l10n = context.l10n;
-    final sent = line.sent;
-    final isNew =
-        !line.isMine &&
-        sent != null &&
-        ref.watch(heardProvider.select((heard) => heard.isNew(sent)));
     final playback = ref.watch(
       playerProvider(
         talkId,
       ).select((now) => now.id == line.id ? now : const Playback()),
     );
-    final ink = isNew ? c.onSun : c.ink;
+    final ink = isLit ? c.onSun : c.ink;
     final style = context.type.heading.tinted(ink);
     return Semantics(
       container: true,
       button: true,
       child: FbTap(
         onTap: () => unawaited(_toggle(context, ref)),
-        color: isNew ? c.sun : c.ground,
-        side: isNew ? BorderSide.none : BorderSide(color: c.line),
+        color: isLit ? c.sun : c.card,
+        side: isLit ? BorderSide.none : BorderSide(color: c.line),
         borderRadius: FbRadius.buttonAll,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: FbSize.touchSimple),
@@ -318,11 +331,18 @@ class _State extends ConsumerWidget {
   }
 }
 
-/// Somewhere else something new was said. One tap leads there.
+/// Somewhere else something new was said. One tap leads there. It is lit unless a voice
+/// on this page comes first.
 class BigNewsBanner extends StatelessWidget {
-  const BigNewsBanner(this.talk, {required this.onTap, super.key});
+  const BigNewsBanner(
+    this.talk, {
+    required this.isLit,
+    required this.onTap,
+    super.key,
+  });
 
   final Talk talk;
+  final bool isLit;
   final VoidCallback onTap;
 
   @override
@@ -333,7 +353,8 @@ class BigNewsBanner extends StatelessWidget {
       button: true,
       child: FbTap(
         onTap: onTap,
-        color: c.sun,
+        color: isLit ? c.sun : c.card,
+        side: isLit ? BorderSide.none : BorderSide(color: c.line),
         borderRadius: FbRadius.cardAll,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: FbSize.touchSimple),
@@ -349,7 +370,9 @@ class BigNewsBanner extends StatelessWidget {
                       context.l10n.simpleChatElsewhere(
                         name: context.format.isolate(talk.title),
                       ),
-                      style: context.type.heading.tinted(c.onSun),
+                      style: context.type.heading.tinted(
+                        isLit ? c.onSun : c.ink,
+                      ),
                     ),
                   ),
                 ),
