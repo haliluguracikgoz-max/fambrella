@@ -8,10 +8,10 @@ addressMissing: [Falta añadir la dirección postal]
 
 Puedes eliminar tu cuenta aquí mismo o en la aplicación. Esta página es para la aplicación **Fambrella** de Google Play. Desarrollador: {{controller}}.
 
-{{#plus}}
-> Si tienes Fambrella Plus, cancélalo primero en la página de [suscripciones de Google Play](https://play.google.com/store/account/subscriptions). Eliminar tu cuenta no cancela la suscripción.
+{{#billing}}
+> Si tienes una suscripción, cancélala primero en la página de [suscripciones de Google Play](https://play.google.com/store/account/subscriptions). Eliminar tu cuenta no la cancela.
 
-{{/plus}}
+{{/billing}}
 ## En esta página {#web}
 
 No hace falta tener la aplicación instalada. Escribe la dirección de correo de tu cuenta y te enviamos un código de seis dígitos. En cuanto lo escribas y confirmes, se elimina tu cuenta.
@@ -26,11 +26,11 @@ No hace falta tener la aplicación instalada. Escribe la dirección de correo de
 
 Si quieres conservar tus datos, toca antes **Descargar mis datos**, en **Privacidad y mis datos**.
 
-Si eres titular de una familia en la que hay más personas, la aplicación te pregunta antes qué quieres hacer con ella: puedes ceder la titularidad a otro miembro adulto o eliminar la familia.
+Si eres titular de una familia en la que hay más personas, la aplicación te pregunta antes qué quieres hacer con ella: puedes pasarla a otra persona adulta o eliminarla.
 
 ## Por correo electrónico {#email}
 
-Si ninguna de las dos opciones funciona, escribe “Quiero eliminar mi cuenta” a {{email}} desde la dirección de correo de tu cuenta. Usamos esa misma dirección para comprobar que nos escribiste tú. Eliminamos tu cuenta en un plazo máximo de 30 días y te avisamos. Si eres titular de una familia, dinos también a quién quieres ceder la titularidad o si quieres que eliminemos la familia.
+Si ninguna de las dos opciones funciona, escribe «Quiero eliminar mi cuenta» a {{email}} desde la dirección de correo de tu cuenta. Usamos esa misma dirección para comprobar que nos escribiste tú. Eliminamos tu cuenta en un plazo máximo de 30 días y te avisamos. Si eres titular de una familia, dinos también a quién quieres pasarla o si quieres que la eliminemos.
 
 ## Qué se elimina {#deleted}
 
@@ -42,21 +42,21 @@ Tu cuenta y tus datos se eliminan de inmediato (si tienes un SOS en curso, cuand
 - Tus medicamentos, el registro de tus dosis, tu ficha médica y tu estado de ánimo
 {{/health}}
 - Tus mensajes y tus mensajes de voz
-- Los registros de tus SOS, sirenas, preguntas “¿Cómo estás?”, temporizadores de seguridad y trayectos
+- Los registros de tus SOS, sirenas, preguntas «¿Cómo estás?», temporizadores de seguridad y trayectos
 - Tus contactos de emergencia, los registros sobre el estado de tu teléfono y tus sesiones abiertas
 
 ## Qué se conserva {#kept}
 
 | Qué | Por qué | Cuánto tiempo |
 |---|---|---|
-| **Copias de seguridad** | Para restaurar el sistema si algo falla | 90 días como máximo; después se eliminan solas |
+| **Copias de seguridad** | Para restaurar el sistema si algo falla | Un mes como máximo; después se eliminan solas |
 | **Registros técnicos y correos ya enviados** | Por seguridad y para encontrar errores | 30 días como máximo |
 | **Contenido compartido:** los lugares y lo que añadiste al calendario y a las listas para tu familia | Porque tu familia lo sigue usando | Hasta que tu familia lo elimine, sin tu nombre |
-| **Actividad de la familia:** el aviso de que saliste de la familia, con tu nombre y tu rol | Para que los demás sepan quién salió de la familia | 90 días como máximo |
+| **Actividad de la familia:** el aviso de que saliste de la familia, con tu nombre y tu rol | Para que tu familia sepa quién salió | 90 días como máximo |
 | **Denuncias recibidas:** las que alguien nos envió sobre ti, tus mensajes o tus fotos | Para investigar abusos | Hasta 90 días después de terminar la revisión; en total, un año como máximo |
-{{#plus}}
-| **Registro de la compra** | Solo si la ley lo exige | El plazo que fije la ley |
-{{/plus}}
+{{#billing}}
+| **Registro de la suscripción:** el código de licencia que generamos a partir de tu dirección de correo y que no la revela, y las fechas de tu suscripción | Para reconocer tu suscripción si vuelves con la misma dirección y para que los días gratis no empiecen otra vez | 12 meses después de que terminen los días gratis o la suscripción |
+{{/billing}}
 
 ## Eliminar solo algunos datos {#part}
 

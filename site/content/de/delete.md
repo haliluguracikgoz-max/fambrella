@@ -8,10 +8,10 @@ addressMissing: [Anschrift wird ergänzt]
 
 Du kannst dein Konto selbst löschen, gleich hier oder in der App. Diese Seite gehört zur App **Fambrella** bei Google Play. Entwickelt von {{controller}}.
 
-{{#plus}}
-> Wenn du Fambrella Plus hast, kündige es zuerst unter [Abos bei Google Play](https://play.google.com/store/account/subscriptions). Das Abo endet nicht, wenn du dein Konto löschst.
+{{#billing}}
+> Wenn du ein Abo hast, kündige es zuerst unter [Abos bei Google Play](https://play.google.com/store/account/subscriptions). Es endet nicht, wenn du dein Konto löschst.
 
-{{/plus}}
+{{/billing}}
 ## Auf dieser Seite {#web}
 
 Dafür muss die App nicht installiert sein. Gib die E-Mail-Adresse deines Kontos ein, dann schicken wir dir einen sechsstelligen Code. Sobald du ihn eingibst und bestätigst, wird dein Konto gelöscht.
@@ -21,10 +21,10 @@ Dafür muss die App nicht installiert sein. Gib die E-Mail-Adresse deines Kontos
 ## In der App {#app}
 
 1. Öffne in Fambrella den Tab **Menü** und geh zu **Einstellungen**.
-2. Tippe auf **Datenschutz und meine Daten** und dann auf **Mein Konto löschen**.
+2. Tippe auf **Daten und Datenschutz** und dann auf **Mein Konto löschen**.
 3. Lies, was gelöscht wird, und bestätige.
 
-Wenn du deine Daten behalten möchtest, tippe unter **Datenschutz und meine Daten** zuerst auf **Meine Daten herunterladen**.
+Wenn du deine Daten behalten möchtest, tippe unter **Daten und Datenschutz** zuerst auf **Meine Daten herunterladen**.
 
 Wenn du eine Familie leitest und noch andere dazugehören, fragt die App zuerst, wie es mit der Familie weitergehen soll. Du kannst die Leitung an ein erwachsenes Mitglied übergeben oder die Familie löschen.
 
@@ -49,14 +49,14 @@ Dein Konto und deine Daten werden sofort gelöscht, deine Fotos und Sprachnachri
 
 | Was | Warum | Wie lange |
 |---|---|---|
-| **Sicherungskopien** | Um das System nach einer Störung wiederherzustellen | Höchstens 90 Tage, dann werden sie automatisch gelöscht |
+| **Sicherungskopien** | Um das System nach einer Störung wiederherzustellen | Höchstens einen Monat, dann werden sie automatisch gelöscht |
 | **Technische Protokolle und schon verschickte E-Mails** | Für die Sicherheit und um Fehler zu finden | Höchstens 30 Tage |
 | **Gemeinsame Einträge:** Orte, Termine und Listeneinträge, die du für deine Familie angelegt hast | Weil deine Familie sie weiter nutzt | Bis deine Familie sie löscht, ohne deinen Namen |
-| **Aktivität der Familie:** der Eintrag, dass du die Familie verlassen hast, mit deinem Namen und deiner Rolle | Damit deine Familie sieht, wer nicht mehr dabei ist | Höchstens 90 Tage |
+| **Aktivität der Familie:** der Eintrag, dass du dich aus der Familie abgemeldet hast, mit deinem Namen und deiner Rolle | Damit deine Familie sieht, wer sich abgemeldet hat | Höchstens 90 Tage |
 | **Was uns gemeldet wurde:** wenn jemand eine deiner Nachrichten, eines deiner Fotos oder dich selbst gemeldet hat | Um zu prüfen, ob Fambrella missbraucht wird | Nach der Prüfung noch 90 Tage, insgesamt höchstens ein Jahr |
-{{#plus}}
-| **Kaufbeleg** | Nur wenn das Gesetz es verlangt | So lange, wie das Gesetz es vorschreibt |
-{{/plus}}
+{{#billing}}
+| **Angaben zum Abo:** der Lizenzcode, den wir aus deiner E-Mail-Adresse erzeugen und der sie nicht verrät, und der Zeitraum deines Abos | Damit wir dein Abo erkennen, wenn du mit derselben Adresse zurückkommst, und die kostenlosen Tage nicht noch einmal beginnen | Bis 12 Monate nach dem Ende der kostenlosen Tage oder des Abos |
+{{/billing}}
 
 ## Nur einzelne Daten löschen {#part}
 

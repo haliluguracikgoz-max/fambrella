@@ -5,22 +5,22 @@
   },
   "hero": {
     "title": "Toute la famille sous le même parapluie.",
-    "text": "Vous savez que les vôtres vont bien. En cas d’urgence, vous êtes tous prévenus en même temps.",
+    "text": "Vous savez que les vôtres vont bien. En cas d’urgence, toute la famille le sait en même temps.",
     "pick": "Choisissez un membre de la famille",
     "people": [
       { "name": "Nicole", "says": "{{#health}}{name} a pris son médicament à 8 h 30{{/health}}{{^health}}{name} a ajouté des citrons à la liste de courses{{/health}}" },
       { "name": "Bernard", "says": "{name} a dit « Je vais bien » il y a 10 min" },
       { "name": "Claire", "says": "{name} rentre, encore 14 min de route" },
-      { "name": "Hugo", "says": "{name} est arrivé à l’école à 8 h 22" },
+      { "name": "Hugo", "says": "{name} est à l’école depuis 8 h 22" },
       { "name": "Emma", "says": "{name} est à la bibliothèque, batterie à 15 %" }
     ]
   },
   "where": {
     "title": "Plus besoin de dire « Appelle en arrivant ».",
     "text": "Votre famille est sur la carte, sous le parapluie. Quand quelqu’un arrive à l’école, au travail ou à la maison, vous le savez.",
-    "figure": { "title": "Hugo est arrivé à l’école", "time": "8 h 22" },
+    "figure": { "title": "Hugo est à l’école", "time": "8 h 22" },
     "items": [
-      { "title": "Trajets", "text": "Dites où vous allez et qui peut voir votre trajet. Quand vous arrivez, ces personnes sont prévenues et le partage s’arrête tout seul." },
+      { "title": "Trajets", "text": "Dites où vous allez et qui peut voir votre trajet. À l’arrivée, nous prévenons ces personnes et le partage s’arrête tout seul." },
       { "title": "Historique des positions", "text": "La journée d’un seul trait sur la carte, avec chaque arrêt et sa durée. Vous ne voyez que les moments partagés avec vous." }
     ]
   },
@@ -36,7 +36,7 @@
     },
     "items": [
       { "title": "Personne par personne", "text": "Position exacte, approximative ou masquée : à vous de choisir pour chaque membre. Pour une heure ou jusqu’à ce soir, si vous voulez." },
-      { "title": "Rien de caché", "text": "Votre téléphone indique toujours combien de personnes vous voient. Personne ne règle le partage à votre place. Si un enfant l’arrête, les admins de la famille sont prévenus." },
+      { "title": "Rien de caché", "text": "Votre téléphone indique toujours combien de personnes vous voient. Personne ne règle le partage à votre place. Si un enfant l’arrête, nous prévenons les admins de la famille." },
       { "title": "Ni publicité ni vente de données", "text": "Vos données ne servent pas à la publicité et ne sont vendues à personne. Vous pouvez les télécharger ou les supprimer quand vous voulez." }
     ],
     "note": "Fambrella collecte des données de localisation même quand l’application est fermée ou n’est pas utilisée. Elles servent aux fonctions suivantes : position en direct, alertes d’arrivée et de départ, trajets, minuteur de sécurité, SOS, détection d’accident et historique des positions.",
@@ -44,14 +44,14 @@
   },
   "sos": {
     "title": "S’il arrive quelque chose, la famille est là.",
-    "text": "Appuyez 2 secondes sur le bouton SOS. Les téléphones de la famille sonnent, même en silencieux, et montrent où vous êtes.",
+    "text": "Appuyez 2 secondes sur le bouton SOS. Les téléphones de la famille sonnent, même en silencieux. Jusqu’à la fin du SOS, chacun voit où vous êtes, même si vous lui masquez votre position.",
     "figure": { "title": "Emma a besoin d’aide", "place": "Près du square des Tilleuls, à l’instant", "coming": "J’arrive", "call": "Appeler" },
     "items": [
       { "title": "SOS silencieux", "text": "Votre téléphone reste muet et l’écran ne trahit rien. Les personnes prévenues lisent d’abord : « N’appelez pas, n’écrivez pas. »" },
-      { "title": "SOS par SMS", "text": "{{#sms}}Sans Internet, un SMS indique à votre famille et à vos contacts d’urgence où vous êtes. Si un téléphone de la famille ne sonne pas, il reçoit aussi ce SMS.{{/sms}}{{^sms}}Sans Internet, Fambrella prépare un SMS qui indique où vous êtes. Vous l’envoyez d’un geste à votre famille et à vos contacts d’urgence.{{/sms}}" },
-      { "title": "Minuteur de sécurité", "text": "Personne pour vous raccompagner ? Réglez le minuteur. Si vous ne répondez pas « Je vais bien » à la fin, les personnes choisies sont prévenues." },
+      { "title": "SOS par SMS", "text": "{{#sms}}Sans Internet, votre position est envoyée par SMS aux membres de la famille et aux contacts d’urgence dont le numéro est enregistré. Si un téléphone de la famille ne sonne pas, il reçoit aussi ce SMS.{{/sms}}{{^sms}}Sans Internet, Fambrella prépare un SMS qui indique où vous êtes. Vous l’envoyez d’un geste aux membres de la famille et aux contacts d’urgence dont le numéro est enregistré.{{/sms}}" },
+      { "title": "Minuteur de sécurité", "text": "Personne pour vous raccompagner ? Réglez le minuteur. S’il arrive à zéro sans votre « Je vais bien », nous prévenons les personnes choisies." },
       { "title": "Détection d’accident", "text": "À activer si vous voulez. En voiture, si un choc violent est détecté, un compte à rebours de 30 secondes démarre. Sans réponse, votre famille reçoit un SOS." },
-      { "title": "Sirène", "text": "Pour joindre quelqu’un dont le téléphone est en silencieux. En 10 secondes, vous voyez si la sirène a sonné. Chacun choisit qui peut la déclencher sur son téléphone." }
+      { "title": "Sirène", "text": "Fait sonner un téléphone de la famille, même en silencieux. En 10 secondes, vous savez s’il sonne. Chacun choisit qui peut déclencher une sirène sur le sien." }
     ],
     "note": "Fambrella ne remplace pas les secours et ne les appelle pas à votre place. La détection d’accident peut se tromper, et les alertes dépendent du réseau et des réglages du téléphone. En cas d’urgence, appelez d’abord le 112 ou le numéro d’urgence local."
   },
@@ -60,9 +60,9 @@
     "text": "Un geste pour demander « Ça va ? », un geste pour répondre « Je vais bien ».{{#health}} Et le téléphone rappelle l’heure des médicaments.{{/health}}",
     "figure": { "from": "Claire vous demande", "question": "Ça va ?", "ok": "Je vais bien", "help": "J’ai besoin d’aide" },
     "items": [
-      { "title": "Sans réponse", "text": "La question est posée une deuxième fois. Ensuite, les proches de confiance sont prévenus, puis toute la famille." },
-      { "only": "health", "title": "Médicaments", "text": "Un rappel à l’heure, même sans Internet. Si une prise est manquée ou si la boîte se vide, les proches de confiance le savent aussi." },
-      { "title": "Inactivité", "text": "À activer si vous voulez. Quand un téléphone ne bouge pas et ne sert pas pendant des heures en journée, il demande si tout va bien. Sans réponse, il prévient les proches de confiance." },
+      { "title": "Sans réponse", "text": "Nous posons d’abord la question une deuxième fois. Ensuite, nous prévenons les proches de confiance, puis toute la famille." },
+      { "only": "health", "title": "Médicaments", "text": "Un rappel à l’heure, même sans Internet. Si une prise est manquée ou si une boîte se vide, nous prévenons aussi les proches de confiance." },
+      { "title": "Inactivité", "text": "À activer si vous voulez. En journée, si un téléphone n’est ni utilisé ni déplacé pendant des heures, il demande si tout va bien. Sans réponse, nous prévenons les proches de confiance." },
       { "title": "{{#health}}Fiche médicale{{/health}}{{^health}}Fiche d’urgence{{/health}}", "text": "{{#health}}Groupe sanguin, allergies{{/health}}{{^health}}Nom{{/health}} et contacts d’urgence. Sur l’écran verrouillé aussi, si la personne le souhaite." },
       { "title": "Mode simplifié", "text": "Pour les personnes peu à l’aise avec un téléphone : un seul écran et quelques gros boutons. Ni menu ni carte." }
     ]
@@ -83,10 +83,10 @@
       { "title": "Calendrier partagé", "text": "Rendez-vous et anniversaires, avec un rappel au bon moment." }
     ]
   },
-  "plans": {
-    "only": "plus",
-    "title": "Gratuit ou Fambrella Plus",
-    "text": "Une seule différence, l’historique des positions : aujourd’hui et hier avec la formule gratuite, les 30 derniers jours avec Fambrella Plus."
+  "price": {
+    "only": "billing",
+    "title": "Les 7 premiers jours sont gratuits.",
+    "text": "Avec toutes les fonctions, et sans carte bancaire. Ensuite, 4,99 dollars américains par an et par compte. Votre abonnement est valable sur tous les téléphones où vous vous connectez avec la même adresse e-mail."
   },
   "end": {
     "title": "Réunissez votre famille sous le parapluie.",

@@ -15,6 +15,9 @@ binding: Dies ist eine Übersetzung. Verbindlich ist der türkische Text.
 {{#health}}
 - Erinnerungen an Medikamente sind kein medizinischer Rat.
 {{/health}}
+{{#billing}}
+- Die ersten 7 Tage sind kostenlos, danach braucht jedes Konto ein Jahresabo.
+{{/billing}}
 - Du kannst dein Konto jederzeit löschen.
 
 ## Vereinbarung {#agreement}
@@ -31,18 +34,18 @@ Melde dich mit deiner eigenen E-Mail-Adresse an und schütze dein Postfach. Dort
 
 - Familienleitung und Admins laden Mitglieder ein, entfernen sie und ändern Rollen. {{#health}}Medikamente und Notfallpass können sie bei allen Mitgliedern bearbeiten, Sicherheitseinstellungen, Telefonnummer, Vertrauenspersonen und Notfallkontakte nur bei Kindern und älteren Familienmitgliedern.{{/health}}{{^health}}Sicherheitseinstellungen, Telefonnummer, Vertrauenspersonen und Notfallkontakte können sie nur bei Kindern und älteren Familienmitgliedern bearbeiten.{{/health}} Bei diesen können sie auch ein SOS beenden, nur kein stilles. Gib diese Rollen nur Menschen, denen du vertraust. Hast du die Rolle „13–17 Jahre“ oder „Älteres Familienmitglied“, dürfen andere mehr für dich bestimmen. Deshalb bekommst du eine solche Rolle nur, wenn du sie selbst annimmst. Die Rolle „Älteres Familienmitglied“ kannst du jederzeit allein wieder abgeben; die Rolle „13–17 Jahre“ können nur Admins in „Erwachsen“ ändern.
 - Wenn du etwas für andere einträgst, sorge dafür, dass sie es wissen und einverstanden sind.
-- Du kannst eine Familie jederzeit verlassen. Wer die Familie leitet, gibt die Leitung vorher an ein anderes erwachsenes Mitglied ab oder löscht die Familie.
+- Du kannst dich jederzeit aus einer Familie abmelden. Wer die Familie leitet, gibt die Leitung vorher an ein anderes erwachsenes Mitglied ab oder löscht die Familie.
 
 ## Standort und Einverständnis {#consent}
 
 Fambrella ist für Menschen gedacht, die sich kennen und einander vertrauen. Alle, deren Standort zu sehen ist, müssen das wissen und damit einverstanden sein. Deshalb:
 
-- Installiere Fambrella nicht heimlich auf dem Handy einer anderen Person und melde niemanden heimlich an.
+- Installiere Fambrella nur dann auf dem Handy einer anderen Person und melde sie nur dann an, wenn sie es weiß.
 - Versuch nicht, die App oder die Benachrichtigung zu verstecken, die zeigt, dass der Standort geteilt wird.
-- Nutze Fambrella nicht, um andere Erwachsene zu überwachen: nicht in der Ehe oder Beziehung, nicht nach einer Trennung und nicht bei der Arbeit. Alle teilen ihren Standort freiwillig und können jederzeit damit aufhören.
+- Nutze Fambrella nicht, um nachzusehen, wo jemand ist, ohne dass die Person es weiß: nicht in der Ehe oder Beziehung, nicht nach einer Trennung, nicht bei der Arbeit und auch nicht bei anderen Erwachsenen. Alle teilen ihren Standort freiwillig und können jederzeit damit aufhören.
 - Füge ein Kind nur hinzu, wenn du sorgeberechtigt bist. Erkläre dem Kind in Worten, die es versteht, dass sein Standort zu sehen ist.
 
-> Wer andere heimlich überwacht, kann sich strafbar machen. Wenn wir erfahren, dass Fambrella so genutzt wird, schließen wir das Konto. Glaubst du, dass dich jemand ohne dein Einverständnis überwacht, schreib an {{email}}. Wenn du in Gefahr bist, ruf die 112 oder deine örtliche Notrufnummer an.
+> Wer nachsieht, wo jemand ist, ohne dass die Person es weiß, kann sich strafbar machen. Wenn wir erfahren, dass Fambrella so genutzt wird, schließen wir das Konto. Glaubst du, dass jemand ohne dein Einverständnis sieht, wo du bist, schreib an {{email}}. Wenn du in Gefahr bist, ruf die 112 oder deine örtliche Notrufnummer an.
 
 ## Notfälle {#emergency}
 
@@ -50,7 +53,7 @@ Fambrella ist für Menschen gedacht, die sich kennen und einander vertrauen. All
 
 Ob eine Meldung ankommt, hängt von vielem ab: vom Internet, vom Mobilfunknetz, vom Satellitensignal, vom Akku, von den Einstellungen des Handys, von den erteilten Berechtigungen und von unseren Servern. Hakt es an einer Stelle, kann sich die Meldung verspäten oder ganz ausbleiben. Das solltest du wissen:
 
-- **SOS:** Wir können nicht garantieren, dass deine Familie die Meldung sieht oder zu Hilfe kommt. Jedes Mitglied kann selbst wählen, wer in der Familie im Notfall Bescheid bekommt. SMS gehen über deinen eigenen Mobilfunkvertrag; dein Anbieter kann dafür Geld verlangen. {{#sms}}Kann dein Handy die SMS nicht selbst verschicken, öffnet sich die fertige Nachricht, und du musst zum Senden einmal tippen.{{/sms}}{{^sms}}Fambrella verschickt SMS nicht selbst, sondern öffnet die fertige Nachricht, und du musst zum Senden einmal tippen.{{/sms}} Bei einem stillen SOS öffnet sie sich nicht, weil auf dem Bildschirm nichts zu sehen sein darf; dann geht auch keine SMS hinaus.
+- **SOS:** Wir können nicht versprechen, dass deine Familie die Meldung sieht oder zu Hilfe kommt. Jedes Mitglied kann selbst wählen, wer in der Familie im Notfall Bescheid bekommt. SMS gehen über deinen eigenen Mobilfunkvertrag; dein Anbieter kann dafür Geld verlangen. {{#sms}}Kann dein Handy die SMS nicht selbst verschicken, öffnet sich die fertige Nachricht, und du musst zum Senden einmal tippen.{{/sms}}{{^sms}}Fambrella verschickt SMS nicht selbst, sondern öffnet die fertige Nachricht, und du musst zum Senden einmal tippen.{{/sms}} Bei einem stillen SOS öffnet sie sich nicht, weil auf dem Bildschirm nichts zu sehen sein darf; dann geht auch keine SMS hinaus.
 - **Sirene:** bleibt stumm, wenn das Handy aus ist oder keine Verbindung hat, wenn der Schutz in der App ausgeschaltet ist, wenn auch Wecker und Alarme stumm gestellt sind oder wenn nötige Berechtigungen fehlen.
 - **Unfallerkennung:** kann einen Unfall übersehen oder losgehen, obwohl es keinen gab.
 - **Meldungen zu Inaktivität, Sicherheits-Timer, Akku und Ankunft:** können zu spät kommen oder ganz ausbleiben.
@@ -71,28 +74,31 @@ Fambrella ist kein Medizinprodukt, stellt keine Diagnosen und empfiehlt keine Be
 - Sexueller Missbrauch und sexuelle Ausbeutung von Kindern sind strengstens verboten. Wer Darstellungen davon anfordert oder teilt oder sich einem Kind in sexueller Absicht nähert, verliert sofort sein Konto, und wir melden den Fall den zuständigen Behörden.
 - Versuch nicht, in fremde Konten zu gelangen, den Dienst zu stören oder seinen Schutz zu umgehen.
 
-Wenn dich eine Nachricht, ein Foto oder eine Person stört oder ein Inhalt rechtswidrig ist, kannst du uns das in der App melden; in deiner Familie erfährt es niemand. Du kannst auch an {{email}} schreiben. Was uns gemeldet wird, können wir nicht sofort lesen; geht es um die Sicherheit eines Kindes, lesen wir es zuerst. Wenn du in Gefahr bist, ruf die 112 oder deine örtliche Notrufnummer an. Wird mit einem Konto gegen diese Regeln verstoßen, können wir es sperren oder schließen. Wenn niemand in Gefahr ist, warnen wir vorher. Mit einem gesperrten Konto kann man nicht mehr schreiben, nicht „Alles gut?“ fragen, keine Sirene auslösen und niemanden einladen. SOS, Standort und Erinnerungen funktionieren aber weiter, und auch die Meldungen an dieses Konto kommen an.
+Wenn dich eine Nachricht, ein Foto oder eine Person stört oder ein Inhalt rechtswidrig ist, kannst du uns das in der App melden; in deiner Familie erfährt es niemand. Du kannst auch an {{email}} schreiben. Was uns gemeldet wird, können wir nicht sofort lesen; geht es um die Sicherheit eines Kindes, lesen wir es zuerst. Wenn du in Gefahr bist, ruf die 112 oder deine örtliche Notrufnummer an. Wird mit einem Konto gegen diese Regeln verstoßen, können wir es sperren oder schließen. Wenn niemand in Gefahr ist, warnen wir vorher. Mit einem gesperrten Konto kann man nicht mehr schreiben, nicht „Alles gut?“ fragen, keine Sirene auslösen, niemanden einladen und weder Namen noch Foto ändern. SOS, Standort und Erinnerungen funktionieren aber weiter, und auch die Meldungen an dieses Konto kommen an.
 
 ## Inhalte und Software {#content}
 
 Was du schreibst, aufnimmst und fotografierst, gehört dir. Du gibst uns nur die Erlaubnis, die wir brauchen, um es zu speichern und an deine Familie weiterzugeben. Name, Logo, Gestaltung und Software von Fambrella gehören uns; wir geben dir das Recht, die App für dich persönlich zu nutzen.
 
-## {{#plus}}Abo und Bezahlung{{/plus}}{{^plus}}Kosten{{/plus}} {#plans}
+## Kosten{{#billing}} und Abo{{/billing}} {#price}
 
-Fambrella ist kostenlos. {{#plus}}Wenn du möchtest, gibt es dazu Fambrella Plus: Damit reicht der Standortverlauf 30 Tage zurück, und das für die ganze Familie.{{/plus}}{{^plus}}In der App wird nichts verkauft.{{/plus}}
+{{#billing}}Die ersten 7 Tage nutzt du Fambrella kostenlos und mit allen Funktionen, ohne Kartendaten anzugeben. Diese Zeit beginnt, wenn du dich zum ersten Mal mit einer E-Mail-Adresse anmeldest, und jede Adresse bekommt sie nur einmal. Danach brauchst du ein Jahresabo.{{/billing}}{{^billing}}Fambrella ist kostenlos. In der App wird nichts verkauft.{{/billing}}
 
-{{#plus}}
-- Fambrella Plus kaufst du bei Google Play. Den Gesamtpreis und den Abrechnungszeitraum siehst du vor dem Kauf.
-- Das Abo läuft auf unbestimmte Zeit, bis du es kündigst. Der Preis wird für jeden Zeitraum neu abgebucht.
-- Du kannst jederzeit und ohne Angabe von Gründen kündigen, und zwar unter [Abos bei Google Play](https://play.google.com/store/account/subscriptions). Bis zum Ende des bezahlten Zeitraums kannst du Fambrella Plus weiter nutzen.
+{{#billing}}
+- Das Abo kaufst du bei Google Play. Den Gesamtpreis und den Abrechnungszeitraum siehst du vor dem Kauf.
+- Ein Abo gilt für ein einziges Konto und gehört zu dessen E-Mail-Adresse. Es funktioniert auf jedem Gerät, auf dem du dich mit dieser Adresse anmeldest. In einer Familie braucht jedes Konto ein eigenes Abo.
+- Wer unter 18 ist, darf ein Abo nur mit Zustimmung der Eltern oder anderer Sorgeberechtigter kaufen.
+- Das Abo läuft auf unbestimmte Zeit. Bis du es kündigst, verlängert es sich jedes Jahr, und der Preis wird neu abgebucht.
+- Du kannst jederzeit und ohne Angabe von Gründen kündigen, und zwar unter [Abos bei Google Play](https://play.google.com/store/account/subscriptions). Bis zum Ende des bezahlten Zeitraums kannst du Fambrella weiter nutzen.
 - Wenn du innerhalb von 14 Tagen nach dem Kauf widerrufst, bekommst du dein Geld zurück; dafür genügt eine Nachricht an uns. Andere gesetzliche Rechte auf Erstattung bleiben davon unberührt.
 - Das Abo endet nicht, wenn du die App deinstallierst oder dein Konto löschst.
-- Das Handy der Person, die das Abo gekauft hat, bestätigt uns automatisch, dass das Abo noch besteht. Wenn Fambrella dort 40 Tage lang nicht läuft oder keine Verbindung zum Internet hat, pausiert Fambrella Plus, bis die App wieder online ist.
 
-{{/plus}}
+Wenn du nach den kostenlosen Tagen kein Abo hast oder dein Abo endet, schaltet sich Fambrella für dein Konto aus: Dein Standort wird nicht mehr gesendet, und du bekommst keine Erinnerungen und keine Fragen wie „Alles gut?“ mehr. {{#alarms}}Ein SOS kannst du weiterhin starten, und auch SOS, Sirenen und Hilferufe deiner Familie kommen weiter bei dir an.{{/alarms}}{{^alarms}}Auch SOS und Sirene funktionieren dann nicht.{{/alarms}} Was in diesem Moment noch läuft, ob SOS, begleiteter Weg oder Sicherheits-Timer, läuft bis zum Ende weiter. Deine Familie sieht, dass Fambrella auf deinem Handy aus ist. Um deine Daten herunterzuladen, dich aus einer Familie abzumelden oder dein Konto zu löschen, brauchst du kein Abo.
+
+{{/billing}}
 ## Änderungen am Dienst {#service}
 
-Wir entwickeln Fambrella weiter und können dabei Funktionen hinzufügen, ändern oder entfernen. Wenn wir den Dienst einstellen müssen, sagen wir dir mindestens 30 Tage vorher Bescheid. In dieser Zeit kannst du deine Daten herunterladen.{{#plus}} Hast du für einen Zeitraum bezahlt, den du nicht mehr nutzen kannst, bekommst du das Geld dafür zurück.{{/plus}}
+Wir entwickeln Fambrella weiter und können dabei Funktionen hinzufügen, ändern oder entfernen. Wenn wir den Dienst einstellen müssen, sagen wir dir mindestens 30 Tage vorher Bescheid. In dieser Zeit kannst du deine Daten herunterladen.{{#billing}} Hast du für einen Zeitraum bezahlt, den du nicht mehr nutzen kannst, bekommst du das Geld dafür zurück.{{/billing}}
 
 ## Haftung {#liability}
 

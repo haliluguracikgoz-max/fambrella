@@ -9,9 +9,9 @@ binding: Dies ist eine Übersetzung. Verbindlich ist der türkische Text.
 
 ## Kurz gesagt {#short}
 
-- Deinen Standort sehen nur die Menschen aus deiner Familie, die du auswählst, und du siehst ihren. Wenn du ein SOS auslöst, sieht die ganze Familie deinen Standort, bis das SOS endet; wer ein stilles SOS bekommt, kannst du vorher selbst festlegen.
-- Wir zeigen keine Werbung, verkaufen deine Daten nicht und nutzen keine Programme, die dein Verhalten verfolgen.
-- Der Standortverlauf bleibt {{#plus}}in der kostenlosen Version 48 Stunden gespeichert, mit Fambrella Plus 30 Tage{{/plus}}{{^plus}}48 Stunden gespeichert{{/plus}}. Sprachnachrichten werden nach 90 Tagen gelöscht.
+- Deinen Standort sehen nur die Menschen aus deiner Familie, die du auswählst, und du siehst auch ihren. Wenn du ein SOS startest, sieht die ganze Familie deinen Standort, bis das SOS endet; wer ein stilles SOS bekommt, kannst du vorher selbst festlegen.
+- Wir zeigen keine Werbung, verkaufen deine Daten nicht und nutzen keine Analyse- oder Werbedienste.
+- Den Standortverlauf speichern wir 30 Tage. Dein Weg während eines SOS und Sprachnachrichten werden nach 90 Tagen gelöscht.
 {{#health}}
 - Angaben zur Gesundheit sind freiwillig. Wenn du welche machst, nutzen wir sie nur, um dich an Medikamente zu erinnern, deinen Notfallpass zu zeigen und deiner Familie Bescheid zu geben.
 {{/health}}
@@ -33,7 +33,7 @@ Diese Erklärung gilt für die App Fambrella und für diese Website. Darin stehe
 |---|---|---|
 | **Konto:** deine E-Mail-Adresse, dein Name, deine Sprache, deine Zeitzone und deine Nutzer-ID; wenn du möchtest, auch Telefonnummer und Foto; wann du den Nutzungsbedingungen zugestimmt {{#health}}und wann du in die Verarbeitung deiner Gesundheitsdaten eingewilligt {{/health}}hast | Dir den Anmeldecode schicken, deiner Familie zeigen, wer du bist und wie sie dich im Notfall anrufen kann, und belegen, dass du zugestimmt hast | Bis du dein Konto löschst; der Anmeldecode 10 Minuten |
 | **Familie:** Name der Familie, Mitglieder, Rollen, eure Beziehung zueinander, Vertrauenspersonen, Einladungen | Festlegen, wer was sehen darf und wer Bescheid bekommt | Bis du dein Konto löschst; Einladungen bis 30 Tage nach ihrem Ablauf |
-| **Standort:** genauer Standort, Genauigkeit der Messung, Geschwindigkeit, Richtung, Höhe und Art der Bewegung, etwa zu Fuß oder mit dem Auto | Karte, Meldungen bei Ankunft und Aufbruch, begleitete Wege, Standortverlauf, Notfall | {{#plus}}In der kostenlosen Version 48 Stunden, mit Fambrella Plus 30 Tage{{/plus}}{{^plus}}48 Stunden{{/plus}}; dein letzter bekannter Standort, bis ein neuer da ist, höchstens 30 Tage |
+| **Standort:** genauer Standort, Genauigkeit der Messung, Geschwindigkeit, Richtung, Höhe und Art der Bewegung, etwa zu Fuß oder mit dem Auto | Karte, Meldungen bei Ankunft und Aufbruch, begleitete Wege, Standortverlauf, Notfall | 30 Tage; dein Weg während eines SOS 90 Tage; dein letzter bekannter Standort, bis ein neuer da ist, höchstens 30 Tage |
 | **Orte, Aktivität und Benachrichtigungen:** Orte wie Zuhause, Schule und Arbeit; Ankunft, Aufbruch und Meldungen | Bescheid geben, wer wo angekommen ist, und auflisten, was in der Familie passiert | Orte, bis du oder deine Familie sie löscht; Aktivität und Benachrichtigungen 90 Tage |
 {{#health}}
 | **Gesundheit:** Medikamente und ihre Einnahme, Restmenge in der Packung; Blutgruppe, Allergien, Erkrankungen, Geburtsdatum, Notizen; Stimmung | An Medikamente erinnern, im Notfall den Notfallpass zeigen, deiner Familie sagen, wie dein Tag war | Bis du die Angaben oder dein Konto löschst; frühere Einnahmen höchstens 400 Tage, auch wenn du das Medikament löschst |
@@ -44,13 +44,13 @@ Diese Erklärung gilt für die App Fambrella und für diese Website. Darin stehe
 | **Notfallkontakte:** Name, Telefonnummer und Beziehung, wie du sie einträgst | Im Notfall anrufen oder eine SMS schicken | Bis du sie oder dein Konto löschst |
 | **Kalender und Listen:** Termine, Geburtstage, Einkäufe, Aufgaben und Notizen | Gemeinsame Listen und gemeinsamer Kalender, Erinnerungen und Vorschläge | Bis du oder deine Familie sie löscht; danach liegen sie noch höchstens 180 Tage unsichtbar auf unserem Server |
 | **Bewegungssensoren:** Beschleunigung und Bewegung | Inaktivität und Unfälle erkennen, den Akku schonen | Die Rohdaten verlassen dein Handy nicht und werden nicht gespeichert; wir bekommen nur Ergebnisse wie „im Auto“ oder „letzte Bewegung 14:10 Uhr“ |
-| **Zustand deines Handys:** Modell, Version von Android und App, eine Nummer für diese Installation, Akku, Klingelmodus, Verbindung, letzte Nutzung, erteilte Berechtigungen und ob es ausgeschaltet wird | Wissen, ob eine Meldung angekommen ist; Bescheid geben, wenn der Akku schwach oder das Handy nicht erreichbar ist | Nur der letzte Stand, bis du dich auf dem Handy abmeldest |
-{{#plus}}
-| **Abo:** gewählte Version, wer es gekauft hat (das sieht auch deine Familie), der Kaufbeleg von Google Play (Bestellnummer, Datum, Kaufkennung) und der Status des Abos; deine Kartendaten sehen wir nicht | Fambrella Plus freischalten | Bis du dein Konto löschst; verlangt das Gesetz eine längere Frist, dann so lange |
-{{/plus}}
+| **Zustand deines Handys:** Modell, Version von Android und App, eine Nummer für diese Installation, Akku, Klingelmodus, Verbindung, letzte Nutzung, erteilte Berechtigungen und ob es ausgeschaltet wird | Wissen, ob eine Meldung angekommen ist; Bescheid geben, wenn der Akku schwach oder das Handy nicht erreichbar ist | Nur der letzte Stand; meldest du dich auf dem Handy ab, noch 90 Tage |
+{{#billing}}
+| **Abo:** ein Lizenzcode, den wir aus deiner E-Mail-Adresse erzeugen und der sie nicht verrät; wann deine kostenlosen Tage begonnen haben, wann dein Abo endet, ob es sich verlängert und in welchem Store es gekauft wurde; deine Kartendaten sehen wir nicht | Dein Abo auf jedem Gerät erkennen, auf dem du dich mit derselben Adresse anmeldest; die kostenlosen Tage nur einmal gewähren | Bis 12 Monate nach dem Ende der kostenlosen Tage oder des Abos, auch wenn du dein Konto löschst |
+{{/billing}}
 | **Technische Protokolle:** IP-Adresse, Datum und Uhrzeit, aufgerufene Webadresse, Version von App oder Browser, Fehler | Für Sicherheit sorgen, Fehler finden, Missbrauch verhindern | Höchstens 30 Tage |
 
-Einen Teil dieser Daten erheben App und Website automatisch. Was von Hand eingetragen wird, kommt von dir oder von Mitgliedern deiner Familie, die das dürfen. Notwendig ist nur deine E-Mail-Adresse. Wenn du anderes weglässt, funktioniert nur das nicht, was darauf aufbaut.
+Einen Teil dieser Daten erheben App und Website automatisch. Was von Hand eingetragen wird, kommt von dir oder von Mitgliedern deiner Familie, die das dürfen. Notwendig sind nur deine E-Mail-Adresse und ein Vorname. Alles andere kannst du weglassen; dann fehlen dir nur die Funktionen, die es brauchen.
 
 Dein Adressbuch, deine Anrufliste, deine SMS und deine Fotogalerie lesen wir nicht. Wenn du ein Foto hinzufügst, bekommen wir nur dieses eine. Das Mikrofon ist nur an, während du eine Sprachnachricht aufnimmst.
 
@@ -62,17 +62,17 @@ Hat dich jemand als Notfallkontakt eingetragen oder per E-Mail eingeladen, haben
 
 Fambrella erhebt Standortdaten auch dann, wenn die App geschlossen ist oder nicht benutzt wird. Das ist für diese Funktionen nötig: Live-Standort, Meldungen bei Ankunft und Aufbruch, begleitete Wege, Sicherheits-Timer, SOS, Unfallerkennung und Standortverlauf.
 
-Wenn dein Handy ausgeht, meldet es noch, wo es zuletzt war. Die Berechtigung für den Standort erteilst du selbst in Android, und du kannst sie jederzeit wieder entziehen. In der App kannst du den Schutz unter **Schutzstatus** auch ganz ausschalten. Dann sendet dein Handy von sich aus nichts mehr, bis du ihn wieder einschaltest, und deine Familie sieht neben deinem Namen „Schutz aus“. Ein SOS funktioniert trotzdem; danach ist der Schutz wieder aus. Ist bei dir die Funktion Inaktivität eingeschaltet, bekommen deine Vertrauenspersonen Bescheid, dass du den Schutz ausgeschaltet hast. Bist du auf mehreren Geräten angemeldet, kommt dein Standort nur von deinem Hauptgerät, während eines SOS von dem Gerät, auf dem du es ausgelöst hast.
+Wenn dein Handy ausgeht, meldet es noch, wo es zuletzt war. Die Berechtigung für den Standort erteilst du selbst in Android, und du kannst sie jederzeit wieder entziehen. In der App kannst du den Schutz unter **Schutzstatus** auch ganz ausschalten. Dann sendet dein Handy von sich aus nichts mehr, bis du ihn wieder einschaltest, und deine Familie sieht neben deinem Namen „Schutz aus“. Ein SOS funktioniert trotzdem; danach ist der Schutz wieder aus. Ist bei dir die Funktion Inaktivität eingeschaltet, bekommen deine Vertrauenspersonen Bescheid, dass du den Schutz ausgeschaltet hast. Bist du auf mehreren Geräten angemeldet, kommt dein Standort nur von deinem Hauptgerät, während eines SOS von dem Gerät, auf dem du es gestartet hast.
 
 - **Wie oft:** alle 5 bis 10 Sekunden, während jemand auf der Karte nach dir schaut, und etwa alle 45 Sekunden oder 75 Meter, während du dich bewegst. Wenn du dich nicht bewegst, meldet dein Handy alle 15 Minuten nur seinen eigenen Zustand, zum Beispiel Akku und Klingelmodus.
 - **Wer ihn sieht:** Das wählst du für jedes Mitglied einzeln: genauer Standort, ungefährer Standort oder aus. Geteilt wird gegenseitig. Beim ungefähren Standort bekommt die andere Person nicht den Ort, an dem du wirklich bist, sondern einen Kreis mit einem Radius von 1,5 Kilometern. Wo in diesem Kreis du bist, lässt sich nicht erkennen.
 - **Wenn jemand neu in die Familie kommt:** Für diese Person gilt am Anfang die strengste Einstellung, die du bei anderen Mitgliedern gewählt hast; was du bei {{#health}}Betreuungspersonen{{/health}}{{^health}}Personen mit der Rolle „Unterstützung“{{/health}} gewählt hast, zählt dabei nicht. Hast du nie etwas eingeschränkt, gilt „genauer Standort“. {{#health}}Ist die neue Person eine Betreuungsperson{{/health}}{{^health}}Hat die neue Person die Rolle „Unterstützung“{{/health}}, gilt „aus“. Du bekommst eine Benachrichtigung, in der steht, ob dich die neue Person sehen kann. Tippst du darauf, öffnet sich die Seite „Standort teilen“, und du kannst die Einstellung sofort ändern.
-- **Wenn du mit niemandem teilst:** Dann erheben wir deinen Standort nicht. Wenn du ein SOS auslöst, einen begleiteten Weg startest oder den Sicherheits-Timer stellst, erheben wir ihn nur für diese Zeit.
+- **Wenn du mit niemandem teilst:** Dann erheben wir deinen Standort nicht. Wenn du ein SOS oder einen begleiteten Weg startest oder den Sicherheits-Timer stellst, erheben wir ihn nur für diese Zeit.
 - **Woran du es merkst:** Solange dein Standort geteilt wird, zeigt dein Handy eine Benachrichtigung. Darin steht auch, mit wie vielen Personen. Auch wenn du die Benachrichtigung wegwischst, wird dein Standort weiter geteilt. Ein stilles SOS taucht darin nicht auf.
-- **Im Notfall:** Wenn du ein SOS auslöst, sieht die ganze Familie deinen genauen Standort, bis das SOS endet (höchstens 12 Stunden), egal was du beim Teilen eingestellt hast. Gehörst du zu mehreren Familien, geht das SOS an alle. Es endet nicht, wenn du dich abmeldest oder die Familie verlässt; wer es bekommen hat, sieht es, bis es vorbei ist. Danach können diese Personen noch nachsehen, welchen Weg du während des SOS genommen hast; die Aufzeichnung davon löschen wir nach 90 Tagen. Von selbst startet ein SOS, wenn ein Unfall erkannt wird und du auf den Countdown nicht reagierst oder wenn deine Antwort „Ich brauche Hilfe“ unseren Server nicht rechtzeitig erreicht.
+- **Im Notfall:** Wenn du ein SOS startest, sieht die ganze Familie deinen genauen Standort, bis das SOS endet (höchstens 12 Stunden), egal was du beim Teilen eingestellt hast. Gehörst du zu mehreren Familien, geht das SOS an alle. Es endet nicht, wenn du dich auf dem Handy oder aus der Familie abmeldest; wer es bekommen hat, sieht es, bis es vorbei ist. Danach können diese Personen noch nachsehen, welchen Weg du während des SOS genommen hast; die Aufzeichnung davon löschen wir nach 90 Tagen. Von selbst startet ein SOS, wenn ein Unfall erkannt wird und du auf den Countdown nicht reagierst oder wenn deine Antwort „Ich brauche Hilfe“ unseren Server nicht rechtzeitig erreicht.
 - **Beim stillen SOS:** Wer es bekommt, kannst du vorher festlegen. Ohne Auswahl geht es an die ganze Familie{{#sms}} und, wenn eine SMS nötig ist, auch an deine Notfallkontakte{{/sms}}. Deine Auswahl siehst nur du, auch Admins sehen sie nicht.
 - **Bei einem begleiteten Weg und beim Sicherheits-Timer:** Startest du einen begleiteten Weg, sehen die Personen, die du ausgewählt hast, deinen genauen Standort, bis der Weg endet. Das geschieht von selbst, wenn du ankommst, spätestens aber 3 Stunden nach der erwarteten Ankunft. Läuft der Timer ab, ohne dass du auf „Mir geht’s gut“ tippst, sehen die Personen, die du dafür ausgewählt hast, deinen genauen Standort, auch rückwirkend ab dem Moment, in dem du den Timer gestellt hast. Das endet, sobald du auf „Mir geht’s gut“ tippst, spätestens nach 12 Stunden. Ist keine dieser Personen zu erreichen, geht die Meldung an deine Vertrauenspersonen, und wenn auch sie nicht zu erreichen sind, an die ganze Familie. Dein Standort und deine Notiz stehen dann nicht darin, sondern nur, dass dein Timer abgelaufen ist und die Personen, die du ausgewählt hast, nicht zu erreichen waren.
-- **Bei Kindern:** Das Kind stellt selbst ein, mit wem es seinen Standort teilt. Niemand kann das Teilen für das Kind einschalten, ausschalten oder sperren. Schaltet das Kind seinen Standort für einen Admin aus, wechselt es zum ungefähren Standort oder schaltet es den Schutz aus, bekommen die Admins Bescheid. Das Kind liest das auf dem Bildschirm, bevor es bestätigt.
+- **Bei Kindern:** Das Kind stellt selbst ein, mit wem es seinen Standort teilt. Niemand kann das Teilen für das Kind einschalten, ausschalten oder sperren. Schaltet das Kind seinen Standort für einen Admin aus, wechselt es zum ungefähren Standort, kommt es schon mit einer dieser Einstellungen in die Familie oder schaltet es den Schutz aus, bekommen die Admins Bescheid. Das Kind liest das auf dem Bildschirm, bevor es bestätigt.
 
 Von deinem Standortverlauf sehen andere nur die Zeiten, in denen sie deinen genauen Standort sehen konnten. Diese Zeiten bleiben für sie sichtbar, auch wenn du das Teilen später ausschaltest. Zeiten, in denen es aus war, sieht niemand, auch wenn du es später wieder einschaltest. Wir nutzen deinen Standort nicht für Werbung und verkaufen ihn an niemanden.
 
@@ -92,11 +92,11 @@ Nach der DSGVO stützen wir uns auf diese Rechtsgrundlagen. Die Rechtsgrundlagen
 
 | Zweck | Rechtsgrundlage |
 |---|---|
-| Konto, Familie, Teilen des Standorts, Chat, Kalender, Listen{{#plus}}, Meldungen und Abo{{/plus}}{{^plus}} und Meldungen{{/plus}} | Erfüllung eines Vertrags, Art. 6 Abs. 1 Buchst. b DSGVO |
+| Konto, Familie, Teilen des Standorts, Chat, Kalender, Listen{{#billing}}, Meldungen und Abo{{/billing}}{{^billing}} und Meldungen{{/billing}} | Erfüllung eines Vertrags, Art. 6 Abs. 1 Buchst. b DSGVO |
 {{#health}}
 | Gesundheitsdaten | Ausdrückliche Einwilligung, Art. 6 Abs. 1 Buchst. a und Art. 9 Abs. 2 Buchst. a DSGVO |
 {{/health}}
-| Für Sicherheit sorgen, Fehler finden, Missbrauch verhindern und prüfen, was uns gemeldet wird; Notfallkontakte und eingeladene Personen erreichen | Berechtigtes Interesse, Art. 6 Abs. 1 Buchst. f DSGVO |
+| Für Sicherheit sorgen, Fehler finden, Missbrauch verhindern und prüfen, was uns gemeldet wird;{{#billing}} die kostenlosen Tage nur einmal gewähren;{{/billing}} Notfallkontakte und eingeladene Personen erreichen | Berechtigtes Interesse, Art. 6 Abs. 1 Buchst. f DSGVO |
 | Das Leben einer Person schützen, die nicht einwilligen kann | Lebenswichtige Interessen, Art. 6 Abs. 1 Buchst. d{{#health}} und Art. 9 Abs. 2 Buchst. c{{/health}} DSGVO |
 | Gesetzliche Pflichten und behördliche Anfragen | Rechtliche Verpflichtung, Art. 6 Abs. 1 Buchst. c DSGVO |
 
@@ -104,7 +104,7 @@ Wenn wir uns auf ein berechtigtes Interesse stützen, kannst du der Verarbeitung
 
 ## Wer in der Familie was sieht {#family}
 
-- **Alle Mitglieder:** deinen Namen, dein Foto, deine Rolle, deine Telefonnummer, Akku, Klingelmodus und Verbindung deines Handys, {{#health}}deine Stimmung, {{/health}}deine SOS-Meldungen, den Familienchat, den gemeinsamen Kalender, die Listen und die Orte.
+- **Alle Mitglieder:** deinen Namen, dein Foto, deine Rolle, deine Telefonnummer, Akku, Klingelmodus und Verbindung deines Handys, {{#health}}deine Stimmung, {{/health}}deine SOS-Meldungen, den Familienchat, den gemeinsamen Kalender, die Listen und die Orte.{{#billing}} Endet dein Abo, sehen sie, dass Fambrella auf deinem Handy aus ist; den Grund nennt die App nicht.{{/billing}}
 - **Alle, mit denen du deinen Standort teilst:** wo du bist; beim genauen Standort auch, wann du ankommst und aufbrichst, und den Standortverlauf für diese Zeit. Auf der Seite eines Ortes siehst du, wer Bescheid bekommt, wenn du dort ankommst oder aufbrichst.
 - **Deine Vertrauenspersonen:** Mitglieder, die dafür ausgewählt wurden, bei einem Problem als Erste Bescheid zu bekommen: wenn dein Akku schwach ist, {{#health}}eine Einnahme verpasst wurde, {{/health}}„Alles gut?“ ohne Antwort bleibt oder dein Handy lange weder bewegt noch benutzt wurde. Wurde niemand ausgewählt, ist das die Familienleitung; für sie selbst ist es das erwachsene Mitglied, das als Erstes in die Familie gekommen ist.{{#health}} Vertrauenspersonen sehen auch deine Medikamente.{{/health}}
 - **Admins:** außerdem {{#health}}deine Medikamente, deinen Notfallpass, {{/health}}deine Sicherheitseinstellungen und den Schutzstatus deines Handys. Bei Kindern und älteren Familienmitgliedern sehen sie auch die Notfallkontakte. Ändern Admins etwas bei dir, erfährst du, wer es war.
@@ -112,7 +112,7 @@ Wenn wir uns auf ein berechtigtes Interesse stützen, kannst du der Verarbeitung
 - **Begleitete Wege, Sicherheits-Timer und stilles SOS:** nur die Personen, die du ausgewählt hast. Die Ausnahmen stehen oben im Abschnitt über den Standort. Jedes Mitglied kann selbst wählen, wer in der Familie im Notfall Bescheid bekommt.
 - **Chats zu zweit:** nur die beiden, die sich schreiben.
 
-Außerhalb deiner Familie kann das in der App niemand sehen. Nur bei einem SOS können dein Name, die Uhrzeit und dein Standort per SMS an deine Notfallkontakte gehen.{{^health}} Wenn du deine Notfallkarte auf dem Sperrbildschirm anzeigen lässt, können alle, die dein Handy in die Hand nehmen, deinen Namen, dein Foto und deine Notfallkontakte sehen, auch ohne es zu entsperren. Hast du weniger als drei Notfallkontakte eingetragen, stehen dort auch deine Vertrauenspersonen.{{/health}} Wenn du zu mehreren Familien gehörst, sieht jede nur das, was zu ihr gehört. Verlässt du eine Familie, bekommt sie danach nichts Neues mehr von dir, außer zu einem SOS, das noch läuft.{{#health}} Deine Gesundheitsdaten in dieser Familie werden gelöscht.{{/health}} Deine Nachrichten und die gemeinsamen Einträge, die du angelegt hast, bleiben dort; was unter „Aktivität“ über dich steht, bleibt höchstens 90 Tage.
+Außerhalb deiner Familie kann das in der App niemand sehen. Nur bei einem SOS können dein Name, die Uhrzeit und dein Standort per SMS an deine Notfallkontakte gehen.{{^health}} Wenn du deine Notfallkarte auf dem Sperrbildschirm anzeigen lässt, können alle, die dein Handy in die Hand nehmen, deinen Namen, dein Foto und deine Notfallkontakte sehen, auch ohne es zu entsperren. Hast du weniger als drei Notfallkontakte eingetragen, stehen dort auch deine Vertrauenspersonen.{{/health}} Wenn du zu mehreren Familien gehörst, sieht jede nur das, was zu ihr gehört. Meldest du dich aus einer Familie ab, bekommt sie danach nichts Neues mehr von dir, außer zu einem SOS, das noch läuft.{{#health}} Deine Gesundheitsdaten in dieser Familie werden gelöscht.{{/health}} Deine Nachrichten und die gemeinsamen Einträge, die du angelegt hast, bleiben dort; was unter „Aktivität“ über dich steht, bleibt höchstens 90 Tage.
 
 Nachrichten sind nicht Ende-zu-Ende-verschlüsselt. Auf dem Weg und auf dem Server sind sie verschlüsselt, technisch können wir aber darauf zugreifen. Wir lesen deine Nachrichten nicht. Nur in diesen Fällen sehen wir hinein, und nur so weit wie nötig: wenn du uns um Hilfe bittest, wenn uns jemand eine Nachricht meldet, wenn die Sicherheit es zwingend erfordert oder wenn das Gesetz es verlangt.
 
@@ -122,36 +122,42 @@ Wir verkaufen deine Daten nicht. Diese Dienste nutzen wir nur, um Fambrella zu b
 
 | Dienst | Was er macht | Welche Daten er bekommt |
 |---|---|---|
-| **Railway** (Railway Corporation, USA) | Betreibt unsere Server und unsere Datenbank | Alle oben genannten Daten |
-| **Resend** (Plus Five Five, Inc., USA) | Verschickt Codes zum Anmelden und zum Löschen des Kontos, Einladungen und E-Mails bei einem SOS | Deine E-Mail-Adresse und den Inhalt der E-Mail, bei einem SOS auch deinen Standort; speichert alles 30 Tage |
-| **Google Play** (Google) | Stellt die App bereit{{#plus}} und nimmt die Zahlung für das Abo entgegen{{/plus}} | {{#plus}}Deine Kaufdaten und einen Code, der zeigt, für welche Familie du kaufst, aber keinen Namen enthält; Google verarbeitet beides in eigener Verantwortung{{/plus}}{{^plus}}Von uns keine; Daten zum Download verarbeitet Google in eigener Verantwortung{{/plus}} |
+| **Railway** (Railway Corporation, USA) | Betreibt in Amsterdam unsere Server, unsere Datenbank und den Speicher für Dateien | Alle oben genannten Daten |
+| **Resend** (Plus Five Five, Inc., USA) | Verschickt aus Irland Codes zum Anmelden und zum Löschen des Kontos, Einladungen und E-Mails bei einem SOS; bewahrt die Protokolle darüber in den USA auf | Deine E-Mail-Adresse, den Inhalt der E-Mail (bei einem SOS auch deinen Standort) und ob sie angekommen ist; speichert alles 30 Tage |
+{{#billing}}
+| **RevenueCat** (RevenueCat, Inc., USA) | Prüft deinen Kauf und sagt uns, ob dein Abo noch läuft; speichert die Daten in den USA | Deinen Lizenzcode; die Angaben zu deinem Kauf, also Produkt, Preis, Zeitpunkte und die Nummer, die er bei Google Play hat; Modell und Sprache deines Handys, Version von Android und App; deine IP-Adresse und das Land, auf das sie hinweist. Deinen Namen und deine E-Mail-Adresse bekommt RevenueCat nicht |
+{{/billing}}
+| **Google Play** (Google) | Stellt die App bereit{{#billing}} und nimmt die Zahlung für das Abo entgegen{{/billing}} | {{#billing}}Deine Kaufdaten und einen Code, der aus deinem Lizenzcode entsteht und nicht zeigt, wer du bist; Google verarbeitet beides in eigener Verantwortung{{/billing}}{{^billing}}Von uns keine; Daten zum Download verarbeitet Google in eigener Verantwortung{{/billing}} |
 
-Benachrichtigungen kommen direkt von unserem Server auf dein Handy, nicht über den Benachrichtigungsdienst einer anderen Firma. Auch die Karte wird von unserem Server geladen.
+Benachrichtigungen kommen direkt von unserem Server auf dein Handy, nicht über den Benachrichtigungsdienst einer anderen Firma. Auch die Karte kommt von unserem Server oder von einem Server von Railway, der näher bei dir steht; ein Kartendienst ist nicht beteiligt. Welcher Teil der Karte abgerufen wurde, steht zusammen mit deiner IP-Adresse höchstens 30 Tage in den technischen Protokollen, aber ohne deinen Namen. Ob du unsere E-Mails öffnest oder auf Links darin tippst, messen wir nicht.
 
-Wenn ein SOS beginnt, bekommen die Familienmitglieder, die alarmiert werden, auch eine E-Mail. Darin stehen dein Name, der Beginn des SOS und dein Standort, außer bei einem stillen SOS auch deine Notiz und deine Telefonnummer. Der Standort ist ein Link, der sich in Google Maps öffnet; tippt jemand darauf, erfährt auch Google, wo du bist. Verschickte E-Mails und SMS bleiben bei denen, die sie bekommen haben; wir können sie nicht löschen.
+Wenn ein SOS beginnt, bekommen die Familienmitglieder, die alarmiert werden, auch eine E-Mail. Darin stehen dein Name, der Beginn des SOS und dein Standort. Ist es kein stilles SOS, stehen auch deine Notiz und deine Telefonnummer darin. Der Standort ist ein Link, der sich in Google Maps öffnet; tippt jemand darauf, erfährt auch Google, wo du bist. Verschickte E-Mails und SMS bleiben bei denen, die sie bekommen haben; wir können sie nicht löschen.
 
-SMS werden nur für ein SOS verschickt. Dein Handy sendet sie über deinen eigenen Mobilfunkvertrag, und sie stehen in den Aufzeichnungen deines Anbieters. Erreicht das SOS unseren Server nicht, klingelt in deiner Familie kein einziges Handy oder öffnet 3 Minuten lang niemand die Meldung, {{#sms}}geht die SMS an Familienmitglieder und Notfallkontakte{{/sms}}{{^sms}}erscheint eine fertige Nachricht, die du mit einem Fingertipp an Familienmitglieder und Notfallkontakte schickst{{/sms}}. Darin stehen dein Name, die Uhrzeit und derselbe Link zu deinem Standort. Erreicht das SOS nur einen Teil der Familie, geht die SMS nur an die übrigen Mitglieder. {{#sms}}Bei einem stillen SOS geht sie nur an die Personen, die das stille SOS bekommen sollen.{{/sms}}{{^sms}}Bei einem stillen SOS erscheint diese Nachricht nicht, und es wird keine SMS verschickt, weil auf dem Bildschirm nichts zu sehen sein darf.{{/sms}}
+SMS werden nur für ein SOS verschickt. Dein Handy sendet sie über deinen eigenen Mobilfunkvertrag, und sie stehen in den Aufzeichnungen deines Anbieters. Erreicht das SOS unseren Server nicht, klingelt in deiner Familie kein einziges Handy oder öffnet 3 Minuten lang niemand die Meldung, {{#sms}}geht die SMS an Familienmitglieder und Notfallkontakte, deren Telefonnummer gespeichert ist{{/sms}}{{^sms}}erscheint eine fertige Nachricht, die du mit einem Fingertipp an Familienmitglieder und Notfallkontakte schickst, deren Telefonnummer gespeichert ist{{/sms}}. Darin stehen dein Name, die Uhrzeit und derselbe Link zu deinem Standort. Erreicht das SOS nur einen Teil der Familie, geht die SMS nur an die übrigen Mitglieder. {{#sms}}Bei einem stillen SOS geht sie nur an die Personen, die das stille SOS bekommen sollen.{{/sms}}{{^sms}}Bei einem stillen SOS erscheint diese Nachricht nicht, und es wird keine SMS verschickt, weil auf dem Bildschirm nichts zu sehen sein darf.{{/sms}}
 
 Wenn eine zuständige Behörde rechtmäßig Daten verlangt, geben wir nur heraus, was wir herausgeben müssen.
 
 ## Übermittlung ins Ausland {#transfer}
 
-Railway und Resend haben ihren Sitz in den USA. Deshalb werden deine Daten auch außerhalb der Türkei und der Europäischen Union verarbeitet.
+Wir speichern deine Daten in der Europäischen Union, auf Servern in Amsterdam. Railway{{#billing}}, Resend und RevenueCat{{/billing}}{{^billing}} und Resend{{/billing}} haben ihren Sitz aber in den USA. Resend verschickt die E-Mails aus Irland und speichert in den USA, an welche Adresse sie gingen, was darin stand und ob sie angekommen sind.{{#billing}} Auch RevenueCat speichert in den USA, was es bekommt.{{/billing}} Deshalb werden deine Daten außerhalb der Türkei verarbeitet, zum Teil auch außerhalb der Europäischen Union.
 
-- Übermittlungen aus dem Europäischen Wirtschaftsraum beruhen auf den Standardvertragsklauseln der Europäischen Kommission; eine Kopie kannst du bei uns anfordern. Beide Unternehmen nehmen außerdem am Datenschutzrahmen EU-USA teil.
+- Übermittlungen aus dem Europäischen Wirtschaftsraum beruhen auf den Standardvertragsklauseln der Europäischen Kommission; eine Kopie kannst du bei uns anfordern. Railway und Resend nehmen außerdem am Datenschutzrahmen EU-USA teil.
 - Für Übermittlungen aus der Türkei gilt Artikel 9 des KVKK.
 
 ## Löschen und Sicherungskopien {#retention}
 
-Daten, deren Frist abgelaufen ist, werden täglich automatisch gelöscht.{{#plus}} Endet Fambrella Plus, wird 3 Tage später alles aus dem Standortverlauf gelöscht, was älter als 48 Stunden ist.{{/plus}}
+Daten, deren Frist abgelaufen ist, werden täglich automatisch gelöscht.
 
 Wenn du dein Konto löschst, werden deine Daten sofort aus dem laufenden System gelöscht, deine Fotos und Sprachnachrichten spätestens nach einem Tag. Läuft noch ein SOS von dir, geschieht das erst, wenn es vorbei ist. Übrig bleibt nur:
 
-- **Sicherungskopien:** bleiben noch höchstens 90 Tage und werden dann automatisch gelöscht. In dieser Zeit dienen sie nur dazu, das System nach einer Störung wiederherzustellen.
+- **Sicherungskopien:** bleiben noch höchstens einen Monat und werden dann automatisch gelöscht. In dieser Zeit dienen sie nur dazu, das System nach einer Störung wiederherzustellen.
 - **Technische Protokolle und schon verschickte E-Mails:** höchstens 30 Tage.
 - **Gemeinsame Einträge:** Orte, Termine und Listeneinträge, die du für deine Familie angelegt hast, bleiben ohne deinen Namen in der Familie.
-- **Aktivität der Familie:** Dass du die Familie verlassen hast, steht dort noch höchstens 90 Tage, mit deinem Namen und deiner Rolle.
-- **Was uns gemeldet wurde:** Hat jemand eine deiner Nachrichten, eines deiner Fotos oder dich selbst bei uns gemeldet, löschen wir diese Meldung 90 Tage nach Ende unserer Prüfung, spätestens aber ein Jahr, nachdem wir sie bekommen haben.
+- **Aktivität der Familie:** Dass du dich aus der Familie abgemeldet hast, steht dort noch höchstens 90 Tage, mit deinem Namen und deiner Rolle.
+- **Was uns gemeldet wurde:** Hat jemand eine deiner Nachrichten, eines deiner Fotos oder dich selbst bei uns gemeldet, löschen wir das 90 Tage nach Ende unserer Prüfung, spätestens aber ein Jahr, nachdem es uns gemeldet wurde.
+{{#billing}}
+- **Angaben zum Abo:** Dein Lizenzcode und der Zeitraum deines Abos bleiben bis 12 Monate nach dem Ende der kostenlosen Tage oder des Abos gespeichert. Legst du mit derselben Adresse wieder ein Konto an, erkennen wir daran dein Abo; die kostenlosen Tage beginnen aber nicht noch einmal.
+{{/billing}}
 - **Gesetzlich vorgeschriebene Unterlagen:** Wenn das Gesetz verlangt, dass wir etwas aufbewahren, behalten wir nur das und nur so lange wie vorgeschrieben.
 
 ## Kinder {#children}
@@ -169,7 +175,7 @@ Daten von Kindern verarbeiten wir nur für die Zwecke, die in diesem Text stehen
 - Die Datenbank ist aus dem Internet nicht erreichbar.
 - In technische Protokolle schreiben wir keine Standorte, Nachrichten{{#health}}, Gesundheitsdaten{{/health}} oder E-Mail-Adressen.
 
-Kein System ist perfekt. Kommt es zu einer Datenpanne, die deine Daten betrifft, informieren wir die zuständige Behörde und dich innerhalb der gesetzlichen Frist.
+Kein System ist perfekt. Kommt es zu einer Datenpanne, die deine Daten betrifft, melden wir das der zuständigen Behörde und dir innerhalb der gesetzlichen Frist.
 
 ## Deine Rechte {#rights}
 
@@ -193,10 +199,10 @@ Lehnen wir deinen Antrag ab, reicht unsere Antwort nicht aus oder kommt sie nich
 
 ## Daten herunterladen und Konto löschen {#export}
 
-Beides findest du in der App unter **Menü > Einstellungen > Datenschutz und meine Daten**:
+Beides findest du in der App unter **Menü > Einstellungen > Daten und Datenschutz**:
 
 - **Meine Daten herunterladen:** Du bekommst deine Daten in einer einzigen Datei. Angaben zum stillen SOS stehen bei niemandem darin, weil jemand anderes die Datei sehen könnte. Auch was andere uns gemeldet haben, steht nicht darin, denn wir schützen alle, die uns etwas melden. Nach beidem kannst du uns per E-Mail fragen.
-- **Konto löschen:** Damit löschst du dein Konto und deine Daten. Hast du die App nicht zur Hand, geht das auch auf der Seite [Konto löschen](page:delete).
+- **Mein Konto löschen:** Damit löschst du dein Konto und deine Daten. Hast du die App nicht zur Hand, geht das auch auf der Seite [Konto löschen](page:delete).
 
 ## Website und Cookie {#website}
 
@@ -228,23 +234,24 @@ Dieser Abschnitt beruht auf Artikel 10 des türkischen Gesetzes Nr. 6698 zum S
 {{/health}}
 | Standort{{#health}} und Notfallpass{{/health}} einer Person, die nicht einwilligen kann | Leben und körperliche Unversehrtheit dieser Person schützen | Tatsächliche Unmöglichkeit der Einwilligung, Art. 5/2-b{{#health}} und 6/3-c{{/health}} |
 | Name, Telefonnummer, E-Mail-Adresse und Beziehung von Notfallkontakten und eingeladenen Personen | Im Notfall erreichen, Einladung zustellen | Berechtigtes Interesse, Art. 5/2-f |
-{{#plus}}
-| Gewählte Version, wer das Abo gekauft hat, Kaufbeleg, Status des Abos | Fambrella Plus freischalten; Unterlagen führen, die das Gesetz verlangt | Erfüllung eines Vertrags, Art. 5/2-c; rechtliche Verpflichtung, Art. 5/2-ç |
-{{/plus}}
+{{#billing}}
+| Lizenzcode, Beginn der kostenlosen Tage, Zeitraum und Status des Abos, Store | Das Abo erkennen; die kostenlosen Tage nur einmal gewähren | Erfüllung eines Vertrags, Art. 5/2-c; berechtigtes Interesse, Art. 5/2-f |
+{{/billing}}
 | IP-Adresse und technische Protokolle; gemeldete Nachrichten, Fotos und Personen, dazu Grund und Notiz | Für Sicherheit sorgen, Fehler finden, Missbrauch aufklären und verhindern | Berechtigtes Interesse, Art. 5/2-f |
 
 ### 3. An wen die Daten gehen und wozu
 
-- **Railway Corporation (USA):** alle oben genannten Daten, um Server und Datenbank zu betreiben.
-- **Plus Five Five, Inc. (Resend, USA):** die E-Mail-Adresse und den Inhalt der E-Mail, um E-Mails zu verschicken; bei einem SOS gehören dazu auch Name, Telefonnummer und Standort.
-{{#plus}}
-- **Google (Google Play):** einen Code, der keinen Namen enthält, damit klar ist, für welche Familie das Abo gekauft wurde.
-{{/plus}}
+- **Railway Corporation (USA):** alle oben genannten Daten, um in Amsterdam Server, Datenbank und Dateispeicher zu betreiben.
+- **Plus Five Five, Inc. (Resend, USA):** die E-Mail-Adresse, den Inhalt der E-Mail und ob sie angekommen ist, um E-Mails zu verschicken; bei einem SOS gehören dazu auch Name, Telefonnummer und Standort.
+{{#billing}}
+- **RevenueCat, Inc. (USA):** den Lizenzcode, die Angaben zum Kauf, Modell und Sprache des Handys, die Version von Android und App, die IP-Adresse und das Land, um den Kauf zu prüfen und uns den Status des Abos zu melden. Name und E-Mail-Adresse werden nicht übermittelt.
+- **Google (Google Play):** einen Code, der aus deinem Lizenzcode entsteht und nicht zeigt, wer du bist, damit klar ist, zu welchem Konto der Kauf gehört.
+{{/billing}}
 - **Mitglieder deiner Familie:** für das Teilen und die Meldungen in der Familie, je nach ihrer Rolle in der App und deinen Einstellungen zum Teilen.
 - **Deine Notfallkontakte:** per SMS deinen Namen, die Uhrzeit und deinen Standort, damit sie dir im Notfall helfen können.
 - **Zuständige Behörden:** nur wenn wir rechtlich dazu verpflichtet sind, und nur so weit, wie diese Pflicht reicht.
 
-Railway und Resend haben ihren Sitz im Ausland. Deshalb werden die Daten im Rahmen von Artikel 9 des Gesetzes ins Ausland übermittelt.
+Die Daten werden auf Servern in den Niederlanden gespeichert. E-Mails werden aus Irland verschickt, die Protokolle darüber liegen in den USA.{{#billing}} Auch was RevenueCat bekommt, wird in den USA gespeichert.{{/billing}} Deshalb werden die Daten im Rahmen von Artikel 9 des Gesetzes ins Ausland übermittelt.
 
 ### 4. Wie die Daten erhoben werden
 

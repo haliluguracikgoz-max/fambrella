@@ -155,7 +155,7 @@ The texts follow `docs/` and the server as of commit f1dcda2 and, for the licenc
 - What stays open without a licence is what the terms say in `#price`: signing in, export, leaving a family, deleting the account, help and, unless `LICENCE_ALARMS=closed`, sending an SOS and hearing the alarms of the family. The family sees that Fambrella is off on that phone; the app does not say why.
 - An account that is suspended after a report keeps its SOS, position, reminders and alerts.
 - When somebody signs in on a new device, their other devices are told at once.
-- Logs hold no positions, messages, health data or e-mail addresses.
+- Logs hold no positions, messages, health data or e-mail addresses. The path of a map tile tells which part of the map somebody looked at; Railway keeps it for 30 days with the IP address, and the policy says so.
 - Contacts, text messages, call list and pictures on the phone are not read. Steps are not counted. The microphone runs only while a voice message is recorded.
 - The names and ways in the app: "Menü > Ayarlar > Gizlilik ve verilerim" with "Verilerimi indir" and "Hesabımı sil"; and the screen "Koruma durumu", where the protection can be stopped. Names of screens, buttons and roles are the app's own (`app/l10n`), in all seven languages. The owner of a family hands it over to a grown-up member or deletes it first.
 - 30 days' notice before the service or the terms change for the worse or end, and money back for unused time.

@@ -44,7 +44,7 @@
   },
   "sos": {
     "title": "Başına bir şey gelirse yalnız değilsin.",
-    "text": "SOS düğmesini 2 saniye basılı tut. Ailendeki herkesin telefonu sessizde bile çalar. SOS bitene kadar hepsi nerede olduğunu görür, konumunu kapattığın kişiler de.",
+    "text": "SOS düğmesini 2 saniye basılı tut. Ailendeki herkesin telefonu sessizde bile çalar. SOS bitene kadar hepsi senin nerede olduğunu görür, konumunu kapattığın kişiler de.",
     "figure": { "title": "Zeynep yardım istiyor", "place": "Çınar Parkı yakınında, az önce", "coming": "Geliyorum", "call": "Ara" },
     "items": [
       { "title": "Sessiz SOS", "text": "Telefonundan ses çıkmaz, ekranda hiçbir şey belli olmaz. Haber alanlar önce şunu görür: “Arama, mesaj atma.”" },
@@ -86,7 +86,7 @@
   "price": {
     "only": "billing",
     "title": "İlk 7 gün ücretsiz.",
-    "text": "Bütün özelliklerle, kart bilgisi istemeden. Sonra hesap başına yılda 4,99 ABD doları. Aboneliğin, aynı e-posta adresiyle giriş yaptığın her telefonda geçerlidir."
+    "text": "Bütün özellikler açık, kart bilgisi istenmez. Sonrası hesap başına yılda 4,99 ABD doları. Aboneliğin, aynı e-posta adresiyle giriş yaptığın her telefonda geçerlidir."
   },
   "end": {
     "title": "Aileni şemsiyenin altında topla.",

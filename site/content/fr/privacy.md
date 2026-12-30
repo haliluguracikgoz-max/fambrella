@@ -9,9 +9,9 @@ binding: Ceci est une traduction. Seul le texte turc fait foi.
 
 ## En bref {#short}
 
-- Seules les personnes que vous choisissez dans votre famille voient votre position, et vous voyez la leur. Si vous lancez un SOS, toute votre famille voit où vous êtes jusqu’à la fin du SOS ; pour un SOS silencieux, vous pouvez choisir à l’avance qui le reçoit.
-- Nous n’affichons pas de publicité, nous ne vendons pas vos données et nous n’utilisons aucun outil pour vous pister.
-- L’historique des positions est conservé 48 heures{{#plus}} avec la formule gratuite et 30 jours avec Fambrella Plus{{/plus}}. Les messages vocaux sont supprimés au bout de 90 jours.
+- Seules les personnes que vous choisissez dans votre famille voient votre position, et vous voyez la leur. Si vous lancez un SOS, toute votre famille voit où vous êtes jusqu’à la fin du SOS. Vous pouvez choisir à l’avance qui reçoit un SOS silencieux.
+- Nous n’affichons pas de publicité, nous ne vendons pas vos données et nous n’utilisons aucun service d’analyse ou de publicité.
+- L’historique des positions est conservé 30 jours. Le chemin parcouru pendant un SOS et les messages vocaux sont supprimés au bout de 90 jours.
 {{#health}}
 - Rien ne vous oblige à indiquer des données de santé. Si vous le faites, elles servent uniquement à vous rappeler vos médicaments, à montrer votre fiche médicale et à informer votre famille.
 {{/health}}
@@ -32,8 +32,8 @@ Cette politique concerne l’application Fambrella et ce site web. Elle contient
 | Données | À quoi elles servent | Durée de conservation |
 |---|---|---|
 | **Compte :** votre adresse e-mail, votre nom, votre langue, votre fuseau horaire, votre identifiant d’utilisateur et, si vous les ajoutez, votre numéro de téléphone et votre photo ; la date à laquelle vous avez accepté les conditions{{#health}} et celle de votre consentement pour les données de santé{{/health}} | Envoyer votre code de connexion, montrer à votre famille que c’est vous, permettre de vous appeler en cas d’urgence, garder la preuve de vos accords | Jusqu’à ce que vous supprimiez votre compte ; code de connexion : 10 minutes |
-| **Famille :** le nom de la famille, ses membres, leurs rôles, les liens entre eux, les proches de confiance, les invitations | Savoir qui peut voir quoi et qui doit être prévenu | Jusqu’à ce que vous supprimiez votre compte ; invitations : jusqu’à 30 jours après leur expiration |
-| **Position :** position exacte, précision de la mesure, vitesse, direction, altitude, façon de se déplacer, par exemple à pied ou en véhicule | Carte, alertes d’arrivée et de départ, trajets, historique des positions, urgences | 48 heures{{#plus}} avec la formule gratuite, 30 jours avec Fambrella Plus{{/plus}} ; dernière position connue : jusqu’à ce qu’une plus récente la remplace, 30 jours au maximum |
+| **Famille :** le nom de la famille, ses membres, leurs rôles, les liens entre eux, les proches de confiance, les invitations | Savoir qui peut voir quoi et qui prévenir | Jusqu’à ce que vous supprimiez votre compte ; invitations : jusqu’à 30 jours après leur expiration |
+| **Position :** position exacte, précision de la mesure, vitesse, direction, altitude, façon de se déplacer, par exemple à pied ou en véhicule | Carte, alertes d’arrivée et de départ, trajets, historique des positions, urgences | 30 jours ; chemin parcouru pendant un SOS : 90 jours ; dernière position connue : jusqu’à ce qu’une plus récente la remplace, 30 jours au maximum |
 | **Lieux, activité et notifications :** lieux comme la maison, l’école ou le travail ; arrivées, départs et alertes | Dire qui est arrivé où, garder la liste de ce qui s’est passé dans la famille | Lieux : jusqu’à ce que vous ou votre famille les supprimiez ; activité et notifications : 90 jours |
 {{#health}}
 | **Santé :** médicaments, prises, quantité restante dans la boîte ; groupe sanguin, allergies, maladies, date de naissance, notes ; humeur | Rappeler les médicaments, montrer la fiche médicale en cas d’urgence, dire à votre famille comment s’est passée votre journée | Jusqu’à ce que vous supprimiez ces données ou votre compte ; prises passées : 400 jours au maximum, même si vous supprimez le médicament |
@@ -44,13 +44,13 @@ Cette politique concerne l’application Fambrella et ce site web. Elle contient
 | **Contacts d’urgence :** leur nom, leur numéro de téléphone et leur lien avec vous, tels que vous les saisissez | Les appeler ou leur envoyer un SMS en cas d’urgence | Jusqu’à ce que vous supprimiez ces données ou votre compte |
 | **Calendrier et listes :** rendez-vous, anniversaires, courses, tâches et notes | Partager le calendrier et les listes, envoyer des rappels, faire des suggestions | Jusqu’à ce que vous ou votre famille les supprimiez ; ils restent ensuite sur notre serveur, sans être visibles, 180 jours au maximum |
 | **Capteurs de mouvement :** accélération et mouvements | Repérer l’inactivité et les accidents, économiser la batterie | Les mesures brutes ne quittent pas votre téléphone et ne sont pas conservées ; nous ne recevons que des résultats comme « en véhicule » ou « dernier mouvement à 14 h 10 » |
-| **État du téléphone :** modèle, versions d’Android et de l’application, numéro attribué à cette installation, batterie, mode sonore, connexion, heure de la dernière utilisation, autorisations données, extinction du téléphone | Savoir si une alerte est bien arrivée, signaler une batterie faible ou un téléphone injoignable | Seulement le dernier état connu, jusqu’à ce que vous vous déconnectiez sur ce téléphone |
-{{#plus}}
-| **Abonnement :** formule, personne qui a pris l’abonnement (votre famille voit aussi qui c’est), preuve d’achat de Google Play (numéro de commande, date, code d’achat) et état de l’abonnement ; nous ne voyons pas les données de votre carte bancaire | Activer Fambrella Plus | Jusqu’à ce que vous supprimiez votre compte, ou plus longtemps si la loi l’exige |
-{{/plus}}
+| **État du téléphone :** modèle, versions d’Android et de l’application, numéro attribué à cette installation, batterie, mode sonore, connexion, heure de la dernière utilisation, autorisations données, extinction du téléphone | Savoir si une alerte est bien arrivée, signaler une batterie faible ou un téléphone injoignable | Seulement le dernier état connu ; si vous vous déconnectez sur ce téléphone, encore 90 jours |
+{{#billing}}
+| **Abonnement :** un code de licence que nous créons à partir de votre adresse e-mail et qui ne la révèle pas ; le début de vos jours gratuits, la date de fin de l’abonnement, son renouvellement ou non et la boutique où vous l’avez pris ; nous ne voyons pas les données de votre carte bancaire | Reconnaître votre abonnement sur chaque appareil où vous vous connectez avec la même adresse, veiller à ce que les jours gratuits ne servent qu’une fois | 12 mois à partir de la fin des jours gratuits ou de l’abonnement, même si vous supprimez votre compte |
+{{/billing}}
 | **Journaux techniques :** adresse IP, date et heure, adresse demandée, version de l’application ou du navigateur, erreurs | Assurer la sécurité, trouver les erreurs, empêcher les abus | 30 jours au maximum |
 
-L’application et le site collectent une partie de ces données automatiquement. Ce qui est saisi à la main vient de vous ou des membres de votre famille qui en ont le droit. Seule votre adresse e-mail est obligatoire. Si vous ne donnez pas le reste, vous perdez seulement les fonctions qui en ont besoin.
+L’application et le site collectent une partie de ces données automatiquement. Ce qui est saisi à la main vient de vous ou des membres de votre famille qui en ont le droit. Seuls votre adresse e-mail et votre prénom sont obligatoires. Si vous ne donnez pas le reste, vous perdez seulement les fonctions qui en ont besoin.
 
 Nous ne lisons ni votre carnet d’adresses, ni votre journal d’appels, ni vos SMS, ni votre galerie photo. Si vous ajoutez une photo, nous recevons seulement celle que vous choisissez. Le micro s’ouvre uniquement quand vous enregistrez un message vocal.
 
@@ -62,17 +62,17 @@ Si quelqu’un a fait de vous son contact d’urgence ou vous a envoyé une invi
 
 Fambrella collecte des données de localisation même quand l’application est fermée ou n’est pas utilisée. Elles servent aux fonctions suivantes : position en direct, alertes d’arrivée et de départ, trajets, minuteur de sécurité, SOS, détection d’accident et historique des positions.
 
-Quand votre téléphone s’éteint, il transmet aussi sa dernière position. C’est vous qui donnez l’autorisation de localisation d’Android, et vous pouvez la retirer quand vous voulez. Vous pouvez aussi tout arrêter sur l’écran **État de la protection** de l’application : votre téléphone n’envoie alors plus rien de lui-même jusqu’à ce que vous réactiviez la protection, et votre famille voit « Protection désactivée » à côté de votre nom. Un SOS fonctionne quand même ; une fois qu’il est terminé, la protection s’arrête de nouveau. Si la détection de l’inactivité est activée pour vous, vos proches de confiance sont prévenus que vous avez désactivé la protection. Si vous utilisez votre compte sur plusieurs appareils, votre position vient uniquement de l’appareil principal ; pendant un SOS, elle vient de l’appareil sur lequel vous l’avez lancé.
+Quand votre téléphone s’éteint, il transmet aussi sa dernière position. C’est vous qui donnez l’autorisation de localisation d’Android, et vous pouvez la retirer quand vous voulez. Vous pouvez aussi tout arrêter sur l’écran **État de la protection** de l’application : votre téléphone n’envoie alors plus rien de lui-même jusqu’à ce que vous réactiviez la protection, et votre famille voit « Protection désactivée » à côté de votre nom. Vous pouvez quand même lancer un SOS ; une fois qu’il est arrêté, la protection se désactive de nouveau. Si la détection de l’inactivité est activée pour vous, nous prévenons aussi vos proches de confiance que la protection est désactivée. Si vous utilisez votre compte sur plusieurs appareils, votre position vient uniquement de l’appareil principal ; pendant un SOS, elle vient de l’appareil sur lequel vous l’avez lancé.
 
 - **À quelle fréquence :** toutes les 5 à 10 secondes quand quelqu’un regarde votre position sur la carte, et environ toutes les 45 secondes ou tous les 75 mètres quand vous vous déplacez. Quand vous ne bougez pas, votre téléphone transmet seulement son propre état, toutes les 15 minutes : par exemple la batterie et le mode sonore.
 - **Qui la voit :** pour chaque personne, vous choisissez entre position exacte, position approximative et position masquée. Le partage est réciproque. Avec la position approximative, l’autre personne ne reçoit pas votre position réelle, mais un cercle de 1,5 kilomètre de rayon, sans savoir où vous êtes à l’intérieur.
-- **Quand quelqu’un rejoint la famille :** votre partage avec cette personne commence avec le réglage le plus restrictif que vous ayez choisi pour un autre membre ; les réglages choisis pour une {{#health}}aide à domicile{{/health}}{{^health}}personne qui a le rôle « Aide »{{/health}} ne comptent pas. Si vous n’avez rien restreint, il commence avec la position exacte. Pour une {{#health}}aide à domicile{{/health}}{{^health}}personne qui a le rôle « Aide »{{/health}}, votre position est d’abord masquée. Vous recevez une notification qui dit si cette personne peut vous voir et qui ouvre l’écran **Partage de position**, où vous pouvez aussitôt changer le réglage.
+- **Quand quelqu’un rejoint la famille :** votre partage avec cette personne commence avec le réglage le plus restrictif que vous ayez choisi pour un autre membre, sans compter ceux qui ont le rôle « {{#health}}Aide à domicile{{/health}}{{^health}}Aide{{/health}} ». Si vous n’avez rien restreint, il commence avec la position exacte. Si cette personne a elle-même le rôle « {{#health}}Aide à domicile{{/health}}{{^health}}Aide{{/health}} », votre position est d’abord masquée. Une notification vous dit si cette personne peut vous voir. Touchez-la pour ouvrir l’écran **Partage de position** et changer aussitôt le réglage.
 - **Si vous ne partagez avec personne :** votre position n’est pas collectée. Si vous lancez un SOS, un trajet ou un minuteur de sécurité, elle l’est seulement pendant ce temps.
 - **Comment vous le savez :** tant que votre position est partagée, une notification reste affichée sur votre téléphone et indique avec combien de personnes. Si vous effacez cette notification, le partage continue. Un SOS silencieux n’y apparaît pas.
 - **En cas d’urgence :** quand vous lancez un SOS, toute votre famille voit votre position exacte jusqu’à la fin du SOS (12 heures au maximum), quels que soient vos réglages de partage. Si vous faites partie de plusieurs familles, toutes reçoivent le SOS. Quitter la famille ou vous déconnecter ne l’arrête pas : les personnes qui l’ont reçu le voient jusqu’à la fin. Ensuite, elles peuvent encore consulter le chemin que vous avez parcouru pendant le SOS ; nous le supprimons au bout de 90 jours. Un SOS se lance aussi tout seul si un accident est détecté et que vous ne répondez pas au compte à rebours, ou si votre réponse « J’ai besoin d’aide » n’atteint pas notre serveur à temps.
-- **Pour un SOS silencieux :** vous pouvez choisir à l’avance qui le reçoit. Si vous n’avez rien choisi, il va à toute votre famille{{#sms}} et, s’il faut envoyer un SMS, aussi à vos contacts d’urgence{{/sms}}. Personne d’autre que vous ne voit ce choix, pas même les admins.
-- **Pendant un trajet ou avec le minuteur de sécurité :** quand vous lancez un trajet, les personnes que vous avez choisies voient votre position exacte jusqu’à la fin du trajet. Il se termine tout seul à votre arrivée, ou au plus tard 3 heures après l’arrivée prévue. Si vous ne répondez pas « Je vais bien » à la fin du minuteur, les personnes que vous avez choisies voient votre position exacte depuis le moment où vous avez réglé le minuteur. Cela s’arrête quand vous répondez « Je vais bien », ou au bout de 12 heures au plus tard. Si aucune de ces personnes ne peut être jointe, l’alerte va à vos proches de confiance ou, s’ils sont injoignables eux aussi, à toute votre famille. Dans ce cas, elle ne contient ni votre position ni la note que vous avez écrite : elle dit seulement que votre minuteur est arrivé à zéro et que personne n’a pu être joint.
-- **Pour les enfants :** c’est l’enfant qui règle son partage ; personne ne peut l’activer, le désactiver ou le verrouiller à sa place. Si un enfant masque sa position à un admin, passe à la position approximative ou désactive la protection, les admins sont prévenus. L’enfant le lit à l’écran avant de confirmer.
+- **Pour un SOS silencieux :** vous pouvez choisir à l’avance qui le reçoit. Si vous ne choisissez personne, il va à toute votre famille{{#sms}} et, s’il faut envoyer un SMS, aussi à vos contacts d’urgence{{/sms}}. Personne d’autre que vous ne voit ce choix, pas même les admins.
+- **Pendant un trajet ou avec le minuteur de sécurité :** quand vous lancez un trajet, les personnes que vous avez choisies voient votre position exacte jusqu’à la fin du trajet. Il s’arrête tout seul à votre arrivée, ou au plus tard 3 heures après l’arrivée prévue. Si le minuteur arrive à zéro sans que vous ayez répondu « Je vais bien », les personnes que vous avez choisies voient votre position exacte, à partir du moment où vous avez réglé le minuteur. Cela s’arrête quand vous répondez « Je vais bien », ou au bout de 12 heures au plus tard. Si aucune de ces personnes ne peut être jointe, l’alerte va à vos proches de confiance ou, s’ils sont injoignables eux aussi, à toute votre famille. Dans ce cas, elle ne contient ni votre position ni la note que vous avez écrite : elle dit seulement que votre minuteur est arrivé à zéro et que les personnes choisies sont injoignables.
+- **Pour les enfants :** c’est l’enfant qui règle son partage ; personne ne peut l’activer, le désactiver ou le verrouiller à sa place. Si un enfant masque sa position à un admin, passe à la position approximative, rejoint la famille avec l’un de ces deux réglages ou désactive la protection, nous prévenons les admins. L’enfant le lit à l’écran avant de confirmer.
 
 Dans votre historique, les autres ne voient que les moments où ils pouvaient voir votre position exacte. Ces moments leur restent visibles, même si vous arrêtez ensuite le partage. À l’inverse, personne ne voit les moments où le partage était désactivé, même si vous le réactivez plus tard. Nous n’utilisons pas votre position pour la publicité et nous ne la vendons à personne.
 
@@ -82,7 +82,7 @@ Dans votre historique, les autres ne voient que les moments où ils pouvaient vo
 Vos médicaments, votre fiche médicale et votre humeur sont des données sensibles, que la loi appelle « catégories particulières de données à caractère personnel ». Nous ne les traitons qu’avec votre consentement explicite. L’application vous le demande une seule fois, sur un écran à part. Si quelqu’un d’autre saisit ces données pour vous, la question s’affiche sur votre propre téléphone. Tant que vous n’avez pas dit oui, seule la personne qui les a saisies les voit ; si vous dites non, elles sont supprimées. Sans votre accord, vous pouvez quand même utiliser tout le reste de l’application.
 
 - Vous pouvez retirer votre consentement à tout moment, dans l’application ou en nous écrivant. Toutes vos données de santé sont alors supprimées. Vous pouvez aussi supprimer vous-même vos médicaments, votre fiche médicale et les humeurs que vous avez notées. Retirer votre consentement ne rend pas illégal ce qui a été fait auparavant.
-- Les admins voient et modifient vos médicaments et votre fiche médicale. Les aides à domicile voient et modifient vos médicaments, et voient votre fiche médicale sans pouvoir la modifier. Vos proches de confiance voient aussi vos médicaments et apprennent qu’une prise a été manquée ou qu’une boîte se vide. Toute la famille voit votre humeur et le mot qui l’accompagne ; quand la journée est mauvaise, vos proches de confiance en sont aussi prévenus.
+- Les admins voient et modifient vos médicaments et votre fiche médicale. Les aides à domicile voient et modifient vos médicaments, et voient votre fiche médicale sans pouvoir la modifier. Vos proches de confiance voient aussi vos médicaments ; nous les prévenons si une prise est manquée ou si une boîte se vide. Toute la famille voit votre humeur et le mot qui l’accompagne ; quand la journée est mauvaise, nous prévenons aussi vos proches de confiance.
 - C’est vous qui décidez si votre fiche médicale s’affiche sur l’écran verrouillé. Si c’est le cas, toute personne qui prend votre téléphone en main peut la lire sans le déverrouiller. La fiche indique aussi vos contacts d’urgence. Si vous en avez ajouté moins de trois, vos proches de confiance occupent les places restantes.
 
 {{/health}}
@@ -92,11 +92,11 @@ Voici les bases légales sur lesquelles nous nous appuyons selon le RGPD. Celles
 
 | Finalité | RGPD |
 |---|---|
-| Compte, famille, partage de position, messages, calendrier, listes{{#plus}}, alertes et abonnement{{/plus}}{{^plus}} et alertes{{/plus}} | Exécution du contrat, article 6.1.b |
+| Compte, famille, partage de position, messages, calendrier, listes{{#billing}}, alertes et abonnement{{/billing}}{{^billing}} et alertes{{/billing}} | Exécution du contrat, article 6.1.b |
 {{#health}}
 | Données de santé | Consentement explicite, articles 6.1.a et 9.2.a |
 {{/health}}
-| Assurer la sécurité, trouver les erreurs, empêcher les abus, examiner les signalements ; joindre les contacts d’urgence et les personnes invitées | Intérêt légitime, article 6.1.f |
+| Assurer la sécurité, trouver les erreurs, empêcher les abus, examiner les signalements ;{{#billing}} veiller à ce que les jours gratuits ne servent qu’une fois ;{{/billing}} joindre les contacts d’urgence et les personnes invitées | Intérêt légitime, article 6.1.f |
 | Protéger la vie d’une personne qui n’est pas en état de donner son consentement | Intérêts vitaux, {{#health}}articles 6.1.d et 9.2.c{{/health}}{{^health}}article 6.1.d{{/health}} |
 | Respecter nos obligations légales et répondre aux demandes officielles | Obligation légale, article 6.1.c |
 
@@ -104,12 +104,12 @@ Vous pouvez vous opposer aux traitements fondés sur l’intérêt légitime. No
 
 ## Qui voit quoi dans votre famille {#family}
 
-- **Tous les membres :** votre nom, votre photo, votre rôle, votre numéro de téléphone, l’état de votre téléphone (batterie, son, connexion), {{#health}}votre humeur, {{/health}}vos SOS, la conversation de famille, le calendrier partagé, les listes et les lieux.
-- **Les personnes avec qui vous partagez votre position :** l’endroit où vous êtes ; si vous partagez votre position exacte, aussi vos arrivées, vos départs et l’historique des positions pour ces moments. Sur la page d’un lieu, vous voyez qui est prévenu quand vous y arrivez ou que vous en partez.
-- **Vos proches de confiance :** les membres choisis pour être prévenus en premier quand quelque chose ne va pas, par exemple si votre batterie est faible, {{#health}}si une prise est manquée, {{/health}}si un « Ça va ? » reste sans réponse ou en cas d’inactivité.{{#health}} Ils voient aussi vos médicaments.{{/health}} Si personne n’a été choisi, il s’agit de la personne responsable de la famille ou, si c’est vous, du premier adulte qui a rejoint la famille.
+- **Tous les membres :** votre nom, votre photo, votre rôle, votre numéro de téléphone, l’état de votre téléphone (batterie, son, connexion), {{#health}}votre humeur, {{/health}}vos SOS, la conversation de famille, le calendrier partagé, les listes et les lieux.{{#billing}} Si votre abonnement prend fin, ils voient que Fambrella est désactivé sur votre téléphone ; l’application n’en donne pas la raison.{{/billing}}
+- **Les personnes avec qui vous partagez votre position :** l’endroit où vous êtes ; si vous partagez votre position exacte, aussi vos arrivées, vos départs et l’historique des positions pour ces moments. Sur la page d’un lieu, vous voyez qui nous prévenons quand vous y arrivez ou que vous en partez.
+- **Vos proches de confiance :** les membres choisis pour l’apprendre en premier quand quelque chose ne va pas : batterie faible, {{#health}}prise manquée, {{/health}}« Ça va ? » sans réponse ou inactivité.{{#health}} Ils voient aussi vos médicaments.{{/health}} Si personne n’a été choisi, il s’agit de la personne responsable de la famille ou, si c’est vous, du premier adulte à avoir rejoint la famille.
 - **Les admins :** en plus, {{#health}}vos médicaments, votre fiche médicale, {{/health}}vos paramètres de sécurité et l’état de la protection de votre téléphone. Pour les enfants et les seniors, aussi leurs contacts d’urgence. Si un admin modifie une de vos données, l’application vous dit qui l’a fait.
 - {{#health}}**Les aides à domicile :** en plus, vos médicaments et votre fiche médicale. Pour les enfants et les seniors, aussi leurs contacts d’urgence.{{/health}}{{^health}}**Les aides :** en plus, les contacts d’urgence des enfants et des seniors.{{/health}}
-- **Trajets, minuteurs de sécurité et SOS silencieux :** seulement les personnes que vous avez choisies. Les exceptions sont indiquées plus haut, dans la partie sur la position. Chaque membre peut choisir qui prévenir dans la famille en cas d’urgence.
+- **Trajets, minuteurs de sécurité et SOS silencieux :** seulement les personnes que vous avez choisies. Les exceptions sont indiquées plus haut, dans « La position en arrière-plan ». Chaque membre peut choisir qui prévenir dans la famille en cas d’urgence.
 - **Messages privés :** seulement les deux personnes concernées.
 
 En dehors de votre famille, personne ne voit ces données dans l’application. Pendant un SOS seulement, votre nom, l’heure et votre position peuvent partir par SMS vers vos contacts d’urgence.{{^health}} Si vous affichez votre fiche d’urgence sur l’écran verrouillé, toute personne qui prend votre téléphone en main peut voir, sans le déverrouiller, votre nom, votre photo et vos contacts d’urgence, ainsi que vos proches de confiance si vous avez ajouté moins de trois contacts.{{/health}} Si vous faites partie de plusieurs familles, chacune ne voit que ses propres données. Si vous quittez une famille, elle ne reçoit plus rien de nouveau de votre part, sauf si vous avez un SOS en cours.{{#health}} Vos données de santé y sont supprimées.{{/health}} Les messages que vous avez écrits et les éléments partagés que vous avez ajoutés y restent ; sur l’écran **Activité**, ce qui vous concerne reste 90 jours au maximum.
@@ -122,36 +122,42 @@ Nous ne vendons pas vos données. Nous faisons appel à ces services uniquement 
 
 | Service | Ce qu’il fait | Ce qu’il reçoit |
 |---|---|---|
-| **Railway** (Railway Corporation, États-Unis) | Héberge nos serveurs et notre base de données | Toutes les données citées plus haut |
-| **Resend** (Plus Five Five, Inc., États-Unis) | Envoie les codes de connexion et de suppression, les invitations et les e-mails de SOS | Votre adresse e-mail et le contenu de l’e-mail, y compris votre position pour un SOS ; conservés 30 jours |
-| **Google Play** (Google) | Distribue l’application{{#plus}} et encaisse l’abonnement{{/plus}} | {{#plus}}Les données de votre achat et un code, sans aucun nom, qui indique pour quelle famille vous prenez l’abonnement ; Google les traite sous sa propre responsabilité{{/plus}}{{^plus}}Rien de notre part ; Google traite les données de téléchargement sous sa propre responsabilité{{/plus}} |
+| **Railway** (Railway Corporation, États-Unis) | Héberge nos serveurs, notre base de données et les fichiers à Amsterdam | Toutes les données citées plus haut |
+| **Resend** (Plus Five Five, Inc., États-Unis) | Envoie depuis l’Irlande les codes de connexion et de suppression, les invitations et les e-mails de SOS ; garde aux États-Unis la trace de ces envois | Votre adresse e-mail, le contenu de l’e-mail (pour un SOS, aussi votre position) et le résultat de l’envoi (arrivé ou non) ; conservés 30 jours |
+{{#billing}}
+| **RevenueCat** (RevenueCat, Inc., États-Unis) | Vérifie votre achat et nous indique si votre abonnement est toujours en cours ; conserve les données aux États-Unis | Votre code de licence ; les données de votre achat (produit, prix, dates et numéro attribué par Google Play) ; le modèle et la langue de votre téléphone, les versions d’Android et de l’application ; votre adresse IP et le pays qu’elle indique. RevenueCat ne reçoit ni votre nom ni votre adresse e-mail |
+{{/billing}}
+| **Google Play** (Google) | Distribue l’application{{#billing}} et encaisse l’abonnement{{/billing}} | {{#billing}}Les données de votre achat et un code, créé à partir de votre code de licence, qui n’indique pas qui vous êtes ; Google les traite sous sa propre responsabilité{{/billing}}{{^billing}}Rien de notre part ; Google traite les données de téléchargement sous sa propre responsabilité{{/billing}} |
 
-Les notifications vont directement de notre serveur à votre téléphone, sans passer par le service de notification d’une autre entreprise. La carte aussi est chargée depuis notre serveur.
+Les notifications vont directement de notre serveur à votre téléphone, sans passer par le service de notification d’une autre entreprise. La carte vient elle aussi de notre serveur, ou d’un serveur de Railway plus proche de vous ; aucun fournisseur de cartes n’intervient. Pendant 30 jours au maximum, les journaux techniques indiquent quelle partie de la carte a été demandée, avec votre adresse IP mais sans votre nom. Nous ne mesurons pas si vous ouvrez nos e-mails, ni si vous touchez les liens qu’ils contiennent.
 
-Quand un SOS démarre, les membres de la famille qui sont prévenus reçoivent aussi un e-mail. Il contient votre nom, l’heure de début et l’endroit où vous êtes, ainsi que, sauf pour un SOS silencieux, votre note et votre numéro de téléphone. Votre position est un lien qui s’ouvre dans Google Maps ; si quelqu’un le touche, Google connaît aussi cette position. Les e-mails et les SMS envoyés restent chez les personnes qui les ont reçus ; nous ne pouvons pas les supprimer.
+Quand un SOS démarre, les membres de la famille que nous prévenons reçoivent aussi un e-mail. Il contient votre nom, l’heure de début et l’endroit où vous êtes, ainsi que, sauf pour un SOS silencieux, votre note et votre numéro de téléphone. Votre position est un lien qui s’ouvre dans Google Maps ; si quelqu’un le touche, Google connaît aussi cette position. Les e-mails et les SMS envoyés restent chez les personnes qui les ont reçus ; nous ne pouvons pas les supprimer.
 
-Les SMS servent uniquement aux SOS. Ils partent de votre téléphone, avec votre propre ligne, et apparaissent dans les relevés de votre opérateur. Si le SOS n’atteint pas notre serveur, si aucun téléphone ne sonne dans votre famille ou si personne n’ouvre l’alerte dans les 3 minutes, {{#sms}}un SMS part vers les membres de la famille et vers vos contacts d’urgence{{/sms}}{{^sms}}un message déjà rédigé s’ouvre : vous l’envoyez d’un geste aux membres de la famille et à vos contacts d’urgence{{/sms}}. Il contient votre nom, l’heure et le même lien vers votre position. Si le SOS n’atteint qu’une partie de la famille, le SMS part seulement vers les autres membres. {{#sms}}Pour un SOS silencieux, il va uniquement aux personnes qui doivent recevoir ce SOS.{{/sms}}{{^sms}}Pendant un SOS silencieux, ce message ne s’ouvre pas et aucun SMS ne part, car rien ne doit apparaître à l’écran.{{/sms}}
+Les SMS servent uniquement aux SOS. Ils partent de votre téléphone, avec votre propre ligne, et apparaissent dans les relevés de votre opérateur. Si le SOS n’atteint pas notre serveur, si aucun téléphone ne sonne dans votre famille ou si personne n’ouvre l’alerte dans les 3 minutes, {{#sms}}un SMS part vers les membres de la famille et les contacts d’urgence dont le numéro est enregistré{{/sms}}{{^sms}}un message déjà rédigé s’ouvre : vous l’envoyez d’un geste aux membres de la famille et aux contacts d’urgence dont le numéro est enregistré{{/sms}}. Il contient votre nom, l’heure et le même lien vers votre position. Si le SOS n’atteint qu’une partie de la famille, le SMS part seulement vers les autres membres. {{#sms}}Pour un SOS silencieux, il va uniquement aux personnes qui doivent recevoir ce SOS.{{/sms}}{{^sms}}Pendant un SOS silencieux, ce message ne s’ouvre pas et aucun SMS ne part, car rien ne doit apparaître à l’écran.{{/sms}}
 
 Si une autorité compétente nous demande des données dans le respect de la loi, nous ne lui donnons que ce que nous sommes tenus de donner.
 
 ## Transferts à l’étranger {#transfer}
 
-Railway et Resend sont des entreprises établies aux États-Unis. Vos données sont donc aussi traitées en dehors de la Turquie et de l’Union européenne.
+Nous conservons vos données dans l’Union européenne, sur des serveurs situés à Amsterdam. Railway{{#billing}}, Resend et RevenueCat{{/billing}}{{^billing}} et Resend{{/billing}} sont toutefois des entreprises établies aux États-Unis. Resend envoie les e-mails depuis l’Irlande ; l’adresse du destinataire, le contenu de l’e-mail et le résultat de l’envoi (arrivé ou non) sont conservés aux États-Unis.{{#billing}} RevenueCat y conserve aussi ce qu’il reçoit.{{/billing}} Vos données sont donc traitées en dehors de la Turquie et, en partie, aussi en dehors de l’Union européenne.
 
-- Les transferts depuis l’Espace économique européen reposent sur les clauses contractuelles types de la Commission européenne ; vous pouvez nous en demander une copie. Les deux entreprises participent aussi au cadre de protection des données UE-États-Unis.
+- Les transferts depuis l’Espace économique européen reposent sur les clauses contractuelles types de la Commission européenne ; vous pouvez nous en demander une copie. Railway et Resend participent aussi au cadre de protection des données UE-États-Unis.
 - Les transferts depuis la Turquie sont soumis à l’article 9 de la KVKK.
 
 ## Suppression et sauvegardes {#retention}
 
-Chaque jour, les données arrivées au bout de leur durée de conservation sont supprimées automatiquement.{{#plus}} Quand l’abonnement Fambrella Plus prend fin, les positions de plus de 48 heures sont supprimées de l’historique 3 jours plus tard.{{/plus}}
+Chaque jour, les données arrivées au bout de leur durée de conservation sont supprimées automatiquement.
 
-Quand vous supprimez votre compte, vos données sont aussitôt effacées du système que nous utilisons ou, si vous avez un SOS en cours, dès qu’il est terminé ; pour votre photo et vos messages vocaux, cela prend un jour au plus. Il ne reste que ceci :
+Quand vous supprimez votre compte, vos données sont aussitôt effacées du système que nous utilisons ou, si vous avez un SOS en cours, dès qu’il est arrêté ; pour votre photo et vos messages vocaux, cela prend un jour au plus. Il ne reste que ceci :
 
-- **Sauvegardes :** elles restent encore 90 jours au maximum, puis sont supprimées automatiquement. Pendant ce temps, elles servent uniquement à rétablir le système après une panne.
+- **Sauvegardes :** elles restent encore un mois au maximum, puis sont supprimées automatiquement. Pendant ce temps, elles servent uniquement à rétablir le système après une panne.
 - **Journaux techniques et e-mails déjà envoyés :** 30 jours au maximum.
 - **Données partagées :** les lieux, les événements du calendrier et les éléments des listes que vous avez ajoutés pour votre famille restent dans la famille, sans votre nom.
 - **Activité de la famille :** votre nom, votre rôle et le fait que vous avez quitté la famille restent 90 jours au maximum.
 - **Contenus signalés :** si quelqu’un nous a signalé un de vos messages, votre photo ou vous-même, nous supprimons ce signalement 90 jours après l’avoir traité, et au plus tard un an après l’avoir reçu.
+{{#billing}}
+- **Données d’abonnement :** votre code de licence et les dates de votre abonnement restent 12 mois après la fin des jours gratuits ou de l’abonnement. Si vous recréez un compte avec la même adresse, c’est ainsi que nous reconnaissons votre abonnement ; les jours gratuits, eux, ne recommencent pas.
+{{/billing}}
 - **Obligations légales :** si la loi nous oblige à conserver certaines données, nous ne gardons que celles-là, et seulement le temps prévu.
 
 ## Enfants {#children}
@@ -195,7 +201,7 @@ Si nous refusons votre demande, si notre réponse ne suffit pas ou si elle n’a
 
 Dans l’application, ouvrez **Menu > Paramètres > Vie privée et données**. Vous y trouverez deux options :
 
-- **Télécharger mes données :** vous recevez vos données dans un seul fichier. Deux choses n’y figurent jamais, quelle que soit la personne : ce qui concerne le SOS silencieux, car quelqu’un d’autre pourrait voir ce fichier, et ce que d’autres nous ont signalé, car nous protégeons ces personnes. Vous pouvez nous interroger sur ces deux points par e-mail.
+- **Télécharger mes données :** vous recevez vos données dans un seul fichier. Deux choses n’y figurent jamais, quelle que soit la personne : ce qui concerne les SOS silencieux, car quelqu’un d’autre pourrait voir ce fichier, et ce que d’autres nous ont signalé, car nous protégeons ces personnes. Vous pouvez nous interroger sur ces deux points par e-mail.
 - **Supprimer mon compte :** cette option supprime votre compte et vos données. Si vous n’avez pas l’application sous la main, passez par la page [Suppression du compte](page:delete).
 
 ## Site web et cookie {#website}
@@ -228,23 +234,24 @@ Cette partie a été rédigée selon l’article 10 de la loi turque n° 6698 
 {{/health}}
 | Position{{#health}} et fiche médicale{{/health}} d’une personne qui n’est pas en état de donner son consentement | Protéger sa vie et son intégrité physique | Impossibilité de fait de consentir, art. 5/2-b{{#health}} et 6/3-c{{/health}} |
 | Nom, numéro de téléphone et adresse e-mail des contacts d’urgence et des personnes invitées, et leur lien avec vous | Les joindre en cas d’urgence, transmettre l’invitation | Intérêt légitime, art. 5/2-f |
-{{#plus}}
-| Formule, personne qui a pris l’abonnement, preuve d’achat, état de l’abonnement | Activer Fambrella Plus ; conserver les données exigées par la loi | Exécution du contrat, art. 5/2-c ; obligation légale, art. 5/2-ç |
-{{/plus}}
+{{#billing}}
+| Code de licence, début des jours gratuits, dates et état de l’abonnement, boutique | Reconnaître l’abonnement ; veiller à ce que les jours gratuits ne servent qu’une fois | Exécution du contrat, art. 5/2-c ; intérêt légitime, art. 5/2-f |
+{{/billing}}
 | Adresse IP et journaux techniques ; messages, photos et personnes que l’on nous signale, avec la raison et le commentaire | Assurer la sécurité, trouver les erreurs, examiner et empêcher les abus | Intérêt légitime, art. 5/2-f |
 
 ### 3. Finalités du transfert et catégories de destinataires
 
-- **Railway Corporation (États-Unis) :** toutes les données ci-dessus, pour héberger nos serveurs et notre base de données.
-- **Plus Five Five, Inc. (Resend, États-Unis) :** l’adresse e-mail et le contenu de l’e-mail, pour envoyer les e-mails ; un e-mail de SOS contient aussi le nom, le numéro de téléphone et la position.
-{{#plus}}
-- **Google (Google Play) :** un code sans aucun nom, qui indique pour quelle famille l’abonnement est acheté.
-{{/plus}}
+- **Railway Corporation (États-Unis) :** toutes les données ci-dessus, pour héberger nos serveurs, notre base de données et les fichiers à Amsterdam.
+- **Plus Five Five, Inc. (Resend, États-Unis) :** l’adresse e-mail, le contenu de l’e-mail et le résultat de l’envoi (arrivé ou non), pour envoyer les e-mails ; un e-mail de SOS contient aussi le nom, le numéro de téléphone et la position.
+{{#billing}}
+- **RevenueCat, Inc. (États-Unis) :** le code de licence, les données de l’achat, le modèle et la langue du téléphone, les versions d’Android et de l’application, l’adresse IP et le pays, pour vérifier l’achat et nous indiquer l’état de l’abonnement. Le nom et l’adresse e-mail ne sont pas transmis.
+- **Google (Google Play) :** un code créé à partir de votre code de licence, qui n’indique pas qui vous êtes, pour savoir à quel compte l’achat appartient.
+{{/billing}}
 - **Les membres de votre famille :** pour le partage et les alertes dans la famille, selon leur rôle dans l’application et vos réglages de partage.
 - **Vos contacts d’urgence :** votre nom, l’heure et votre position, par SMS, pour qu’ils puissent vous aider en cas d’urgence.
 - **Les autorités publiques :** seulement si la loi nous y oblige, et dans cette limite.
 
-Railway et Resend se trouvent à l’étranger. Les données y sont donc transférées selon l’article 9 de la Loi.
+Les données sont conservées sur des serveurs situés aux Pays-Bas. Les e-mails partent d’Irlande, et la trace de ces envois est conservée aux États-Unis.{{#billing}} Ce que reçoit RevenueCat y est conservé aussi.{{/billing}} Les données sont donc transférées à l’étranger, selon l’article 9 de la Loi.
 
 ### 4. Mode de collecte
 

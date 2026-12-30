@@ -50,12 +50,12 @@ Your account and your data are deleted immediately (or, if you have an SOS runni
 | What | Why | How long |
 |---|---|---|
 | **Backups** | To restore the system after a failure | Up to one month, then deleted automatically |
-| **Technical logs and emails already sent** | For security and finding errors | Up to 30 days |
+| **Technical logs and emails already sent** | To keep the service secure and find errors | Up to 30 days |
 | **Shared entries:** places, calendar entries and list items you added for your family | Because your family still uses them | Until your family deletes them, without your name |
 | **Family activity:** one entry with your name and role, saying that you left the family | So your family can see who left | Up to 90 days |
 | **Content reported to us:** if someone has reported you or one of your messages or photos | To look into abuse | Until 90 days after our review ends, but no longer than one year |
 {{#billing}}
-| **Subscription record:** the licence code that we generate from your email address and that doesn’t reveal it, and the dates of your subscription | So that your subscription is recognised if you come back with the same address, and the free days don’t start a second time | 12 months after the free days or the subscription end |
+| **Subscription record:** the licence code that we generate from your email address and that doesn’t reveal it, and the dates of your subscription | So that your subscription is recognised if you come back with the same address, and the free period doesn’t start a second time | Until 12 months after the end of your free period or subscription |
 {{/billing}}
 
 ## Deleting only some of your data {#part}

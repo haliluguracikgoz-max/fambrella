@@ -44,7 +44,7 @@ Fambrella, birbirini tanıyan ve birbirine güvenen insanlar içindir. Konumu g�
 - Eşinin, eski eşinin, çalışanının ya da başka bir yetişkinin nerede olduğuna ondan habersiz bakmak için kullanma. Herkes konumunu kendi isteğiyle paylaşır ve istediği an durdurabilir.
 - Bir çocuğu ancak velisi ya da vasisi sensen ekle. Konumunun göründüğünü ona anlayacağı bir dille anlat.
 
-> Birinin nerede olduğuna ondan habersiz bakmak suç oluşturabilir. Fambrella’nın böyle kullanıldığını öğrenirsek hesabı kapatırız. Birinin yerini senin rızan olmadan gördüğünü düşünüyorsan {{email}} adresine yaz; tehlikedeysen 112’yi ara.
+> Birinin nerede olduğuna ondan habersiz bakmak suç oluşturabilir. Fambrella’nın böyle kullanıldığını öğrenirsek hesabı kapatırız. Birinin, senin nerede olduğunu rızan olmadan gördüğünü düşünüyorsan {{email}} adresine yaz; tehlikedeysen 112’yi ara.
 
 ## Acil durumlar {#emergency}
 
@@ -52,7 +52,7 @@ Fambrella, birbirini tanıyan ve birbirine güvenen insanlar içindir. Konumu g�
 
 Uyarılar internete, telefon şebekesine, uydu sinyaline, pile, telefonun ayarlarına, verdiğin izinlere ve sunucularımıza bağlıdır. Biri aksarsa uyarı gecikebilir ya da hiç ulaşmayabilir. Özellikle şunları bil:
 
-- **SOS:** ailenin uyarıyı göreceğini ya da yardıma geleceğini garanti edemeyiz. Bir üye, acil durumda ailede kimin haber alacağını kendisi seçebilir. SMS’ler senin hattından gider; operatörün ücret alabilir. {{#sms}}Telefonun SMS’i kendisi gönderemiyorsa hazır mesaj açılır,{{/sms}}{{^sms}}Fambrella SMS’i kendisi göndermez, hazır bir mesaj açar;{{/sms}} göndermek için bir kez dokunman gerekir. Sessiz SOS’ta bu mesaj açılmaz, çünkü ekranda hiçbir şey görünmemelidir; o zaman SMS de gitmez.
+- **SOS:** ailenin uyarıyı göreceğini ya da yardıma geleceğini garanti edemeyiz. Bir üye, acil durumda ailede kimin haber alacağını kendisi seçebilir. SMS’ler senin hattından gider; operatörün ücret alabilir. {{#sms}}Telefonun SMS’i kendisi gönderemiyorsa hazır bir mesaj açılır;{{/sms}}{{^sms}}Fambrella SMS’i kendisi göndermez, hazır bir mesaj açar;{{/sms}} göndermek için bir kez dokunman gerekir. Sessiz SOS’ta bu mesaj açılmaz, çünkü ekranda hiçbir şey görünmemelidir; o zaman SMS de gitmez.
 - **Siren:** telefon kapalıysa, bağlantısı yoksa, uygulamada koruma durdurulduysa, alarmlar da susturulduysa ya da gerekli izinler verilmediyse çalmaz.
 - **Kaza algılama:** bir kazayı fark etmeyebilir ya da kaza yokken çalışabilir.
 - **Hareketsizlik, güvenlik sayacı, pil ve varış bildirimleri:** geç gelebilir ya da hiç gelmeyebilir.
@@ -92,7 +92,7 @@ Yazdıkların, sesli mesajların ve fotoğrafların senindir. Bize, onları sakl
 - Satın aldıktan sonra 14 gün içinde cayma hakkını kullanırsan paranı geri alırsın; bize yazman yeterlidir. Yasadan doğan diğer iade hakların da saklıdır.
 - Uygulamayı kaldırmak ya da hesabını silmek aboneliği iptal etmez.
 
-Ücretsiz süre ya da abonelik biterse Fambrella o hesap için kapanır: konum gönderilmez, sorular ve hatırlatmalar gelmez. {{#alarms}}SOS vermeye ve ailenin SOS, siren ve yardım uyarılarını almaya devam edersin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz.{{/alarms}} O sırada süren bir SOS, yolculuk ya da güvenlik sayacı sonuna kadar çalışır. Ailen, Fambrella’nın telefonunda kapalı olduğunu görür. Verilerini indirmek, aileden ayrılmak ve hesabını silmek için aboneliğe gerek yoktur.
+Ücretsiz süreden sonra abone olmazsan ya da aboneliğin biterse Fambrella hesabın için kapanır: konumun gönderilmez, “Nasılsın?” gibi sorular ve hatırlatmalar gelmez. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS, siren ve yardım uyarılarını alabilirsin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz.{{/alarms}} Fambrella kapanırken süren bir SOS, yolculuk ya da güvenlik sayacı sonuna kadar çalışır. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. Verilerini indirmek, aileden ayrılmak ve hesabını silmek için aboneliğe gerek yoktur.
 
 {{/billing}}
 ## Hizmetteki değişiklikler {#service}

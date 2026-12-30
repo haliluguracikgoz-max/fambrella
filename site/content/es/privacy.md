@@ -10,16 +10,16 @@ binding: Esta es una traducción. El texto vinculante es el turco.
 ## En pocas palabras {#short}
 
 - Tu ubicación solo la ven las personas de tu familia que tú eliges, y tú ves la suya. Si envías un SOS, toda tu familia ve dónde estás hasta que termina; para el SOS silencioso, puedes elegir de antemano a quién le llega.
-- No mostramos anuncios, no vendemos tus datos y no usamos herramientas que te rastreen.
-- El historial de ubicaciones se guarda {{#plus}}48 horas en el plan gratuito y 30 días con Fambrella Plus{{/plus}}{{^plus}}48 horas{{/plus}}. Los mensajes de voz se eliminan a los 90 días.
+- No mostramos anuncios, no vendemos tus datos y no usamos servicios de análisis ni de publicidad.
+- El historial de ubicaciones se guarda 30 días. El recorrido que hiciste durante un SOS y los mensajes de voz se eliminan a los 90 días.
 {{#health}}
 - Los datos de salud son opcionales. Si los añades, solo los usamos para recordarte los medicamentos, mostrar tu ficha médica e informar a tu familia.
 {{/health}}
-- En la aplicación puedes descargar tus datos en un solo archivo. Tu cuenta puedes eliminarla allí o en este sitio web.
+- En la aplicación puedes descargar tus datos en un solo archivo. Puedes eliminar tu cuenta allí o en este sitio web.
 
 ## Quién es responsable de tus datos {#controller}
 
-Fambrella es una aplicación para que en la familia todos sepan cómo están los demás. El responsable del tratamiento de tus datos personales es:
+Fambrella es una aplicación para que cada persona de la familia sepa cómo están las demás. El responsable del tratamiento de tus datos personales es:
 
 - **Nombre:** {{controller}}
 - **Dirección:** {{address}}
@@ -32,25 +32,25 @@ Esta política abarca la aplicación Fambrella y este sitio web. Contiene tambi�
 | Datos | Para qué | Cuánto tiempo |
 |---|---|---|
 | **Cuenta:** tu dirección de correo electrónico, tu nombre, tu idioma, tu zona horaria y tu identificador de usuario; si quieres, tu número de teléfono y tu foto; cuándo aceptaste las condiciones{{#health}} y cuándo diste tu consentimiento para los datos de salud{{/health}} | Enviarte el código de acceso, mostrar a tu familia quién eres, permitir que te llamen en una emergencia, dejar constancia de lo que aceptaste | Hasta que elimines tu cuenta; el código de acceso, 10 minutos |
-| **Familia:** el nombre de la familia, los miembros, sus roles y parentescos, las personas de confianza, las invitaciones | Determinar quién puede ver qué y a quién se avisa | Hasta que elimines tu cuenta; las invitaciones, hasta 30 días después de caducar |
-| **Ubicación:** la ubicación exacta y su margen de error, la velocidad, el rumbo, la altitud y la forma de moverte, por ejemplo a pie o en un vehículo | Mapa, avisos de llegada y salida, trayectos, historial de ubicaciones, emergencias | {{#plus}}48 horas en el plan gratuito, 30 días con Fambrella Plus{{/plus}}{{^plus}}48 horas{{/plus}}; tu última ubicación conocida, hasta que haya una más reciente o, como máximo, 30 días |
+| **Familia:** el nombre de la familia, los miembros, sus roles y parentescos, las personas de confianza, las invitaciones | Determinar quién puede ver qué y a quién se avisa | Hasta que elimines tu cuenta; las invitaciones, hasta 30 días después de que dejen de ser válidas |
+| **Ubicación:** la ubicación exacta y su margen de error, la velocidad, el rumbo, la altitud y la forma de moverte, por ejemplo a pie o en un vehículo | Mapa, avisos de llegada y salida, trayectos, historial de ubicaciones, emergencias | 30 días; el recorrido que hiciste durante un SOS, 90 días; tu última ubicación conocida, hasta que haya una más reciente o, como máximo, 30 días |
 | **Lugares, actividad y notificaciones:** lugares como la casa, la escuela o el trabajo; llegadas, salidas y alertas | Avisar de quién llegó adónde, mostrar en una lista lo que pasa en la familia | Los lugares, hasta que los elimines tú o alguien de tu familia; la actividad y las notificaciones, 90 días |
 {{#health}}
 | **Salud:** medicamentos, dosis y lo que queda en la caja; grupo sanguíneo, alergias, enfermedades, fecha de nacimiento, notas; estado de ánimo | Recordarte los medicamentos, mostrar tu ficha médica en una emergencia, contar a tu familia cómo te sientes | Hasta que elimines esos datos o tu cuenta; las dosis anteriores, 400 días como máximo, aunque elimines el medicamento |
 {{/health}}
 | **Mensajes:** textos, respuestas rápidas, mensajes de voz; si se enviaron, llegaron y se leyeron | Chat de la familia y conversaciones privadas | Los textos, hasta que elimines el mensaje o tu cuenta; los mensajes de voz, 90 días |
 | **Denuncias que nos envías:** el mensaje, la foto o la persona, el motivo que eliges y la nota que escribes | Investigar abusos y, si hace falta, tomar medidas | Hasta 90 días después de terminar la revisión; en total, un año como máximo |
-| **Registros de seguridad:** SOS, el recorrido que hiciste mientras estaba activo, tu nota y los números a los que se envió un SMS; sirenas, preguntas “¿Cómo estás?” y sus respuestas, temporizadores de seguridad, trayectos y sus destinos | Avisar a tu familia, mostrar quién respondió | SOS, 90 días; lo demás, 30 días |
+| **Registros de seguridad:** SOS, el recorrido que hiciste mientras estaba activo, tu nota y los números a los que se envió un SMS; sirenas, preguntas «¿Cómo estás?» y sus respuestas, temporizadores de seguridad, trayectos y sus destinos | Avisar a tu familia, mostrar quién respondió | SOS, 90 días; lo demás, 30 días |
 | **Contactos de emergencia:** su nombre, su número de teléfono y su relación contigo, tal como los escribes | Llamarlos o enviarles un SMS en una emergencia | Hasta que elimines el contacto o tu cuenta |
-| **Calendario y listas:** citas, cumpleaños, compras, tareas y notas | Listas y calendario compartidos, recordatorios y sugerencias | Hasta que los elimines tú o alguien de tu familia; después quedan ocultos en nuestro servidor, 180 días como máximo |
-| **Sensores de movimiento:** aceleración y detección de movimiento | Detectar inactividad y accidentes, ahorrar batería | Las mediciones en bruto no salen de tu teléfono ni se guardan; solo recibimos resultados como “en un vehículo” o “último movimiento a las 14:10” |
-| **Estado del teléfono:** modelo, versión de Android y de la aplicación, número asignado a esta instalación, batería, modo de sonido, conexión, hora del último uso, permisos concedidos, apagado del teléfono | Saber si una alerta llegó, avisar de una batería baja o de un teléfono sin señal | Solo el último estado, hasta que cierres la sesión en ese teléfono |
-{{#plus}}
-| **Suscripción:** plan, quién la compró (tu familia también lo ve), el registro de la compra en Google Play (número de pedido, fecha, código de la compra) y el estado de la suscripción; no vemos los datos de tu tarjeta | Activar Fambrella Plus | Hasta que elimines tu cuenta; si la ley obliga a guardarlos más tiempo, durante ese plazo |
-{{/plus}}
+| **Calendario y listas:** eventos, cumpleaños, compras, tareas y notas | Listas y calendario compartidos, recordatorios y sugerencias | Hasta que los elimines tú o alguien de tu familia; después quedan ocultos en nuestro servidor, 180 días como máximo |
+| **Sensores de movimiento:** aceleración y detección de movimiento | Detectar inactividad y accidentes, ahorrar batería | Las mediciones en bruto no salen de tu teléfono ni se guardan; solo recibimos resultados como «en un vehículo» o «último movimiento a las 14:10» |
+| **Estado del teléfono:** modelo, versión de Android y de la aplicación, número asignado a esta instalación, batería, modo de sonido, conexión, hora del último uso, permisos que diste, apagado del teléfono | Saber si una alerta llegó, avisar de una batería baja o de un teléfono sin señal | Solo el último estado; si cierras la sesión en ese teléfono, 90 días más |
+{{#billing}}
+| **Suscripción:** un código de licencia que generamos a partir de tu dirección de correo y que no la revela; cuándo empezaron tus días gratis, cuándo termina tu suscripción, si se renueva y en qué tienda se compró; no vemos los datos de tu tarjeta | Reconocer tu suscripción en todos los dispositivos donde inicies sesión con la misma dirección, asegurar que los días gratis se usen una sola vez | 12 meses después de que terminen los días gratis o la suscripción, aunque elimines tu cuenta |
+{{/billing}}
 | **Registros técnicos:** dirección IP, fecha y hora, dirección web solicitada, versión de la aplicación o del navegador, errores | Seguridad, búsqueda de errores, prevención de abusos | 30 días como máximo |
 
-La aplicación y el sitio web recopilan una parte de estos datos de forma automática. El resto lo escribes tú o alguien de tu familia que tiene permiso para hacerlo. El único dato obligatorio es tu dirección de correo. Si no nos das los demás, solo te quedas sin las funciones que los necesitan.
+La aplicación y el sitio web recopilan una parte de estos datos de forma automática. El resto lo escribes tú o alguien de tu familia que tiene permiso para hacerlo. Solo son obligatorios tu dirección de correo y tu nombre de pila. Si no nos das los demás datos, solo te quedas sin las funciones que los necesitan.
 
 No leemos los contactos, el registro de llamadas, los SMS ni la galería de tu teléfono. Si añades una foto, solo recibimos la que elijas. El micrófono solo se activa mientras grabas un mensaje de voz.
 
@@ -62,28 +62,28 @@ Si alguien te puso como contacto de emergencia o te invitó por correo electrón
 
 Fambrella recopila datos de ubicación incluso cuando la aplicación está cerrada o no se está usando. Lo hace para estas funciones: ubicación en tiempo real, avisos de llegada y salida, trayectos, temporizador de seguridad, SOS, detección de accidentes e historial de ubicaciones.
 
-Al apagarse, tu teléfono también comunica su última ubicación. El permiso de ubicación de Android lo das tú y puedes retirarlo en cualquier momento. En la pantalla **Estado de la protección** de la aplicación también puedes desactivar la protección por completo: hasta que la actives de nuevo, tu teléfono no envía nada por sí solo, y tu familia ve “Protección desactivada” junto a tu nombre. Si tienes activada la detección de inactividad, avisamos además a tus personas de confianza. El SOS sigue funcionando; cuando termina, la protección vuelve a quedar desactivada. Si usas Fambrella en varios dispositivos, solo recopilamos la ubicación del dispositivo principal; durante un SOS, la del dispositivo con el que lo enviaste.
+Al apagarse, tu teléfono también comunica su última ubicación. El permiso de ubicación de Android lo das tú y puedes retirarlo en cualquier momento. En la pantalla **Estado de la protección** de la aplicación también puedes desactivar la protección por completo: hasta que la actives de nuevo, tu teléfono no envía nada por sí solo, y tu familia ve «Protección desactivada» junto a tu nombre. Si tienes activada la detección de inactividad, avisamos además a tus personas de confianza. El SOS sigue funcionando; cuando termina, la protección vuelve a quedar desactivada. Si usas Fambrella en varios dispositivos, solo recopilamos la ubicación del dispositivo principal; durante un SOS, la del dispositivo con el que lo enviaste.
 
 - **Con qué frecuencia:** mientras alguien te mira en el mapa, cada 5 a 10 segundos; mientras te mueves, cada 45 segundos o cada 75 metros, más o menos. Si no te mueves, tu teléfono solo comunica su propio estado cada 15 minutos, por ejemplo la batería y el modo de sonido.
 - **Quién la ve:** lo decides tú. Para cada persona eliges: ubicación exacta, aproximada o desactivada. La ubicación se comparte en ambos sentidos. Con la ubicación aproximada, la otra persona no recibe el punto donde estás, sino un círculo de un kilómetro y medio de radio. No se puede saber en qué parte del círculo estás.
-- **Cuando alguien se une a la familia:** al principio se le aplica la opción más limitada que hayas elegido para otro miembro, sin contar a {{#health}}las personas cuidadoras{{/health}}{{^health}}los ayudantes{{/health}}. Si nunca pusiste límites, esa persona ve tu ubicación exacta. Si es {{#health}}una persona cuidadora{{/health}}{{^health}}ayudante{{/health}}, al principio no ve tu ubicación. La notificación que recibes dice si esa persona puede verte. Al tocar la notificación, se abre la pantalla **Compartir ubicación**, donde puedes cambiarlo al momento.
+- **Cuando alguien se une a la familia:** al principio se le aplica la opción más limitada que elegiste para otro miembro, sin contar a {{#health}}las personas cuidadoras{{/health}}{{^health}}quienes tienen el rol «Ayudante»{{/health}}. Si nunca pusiste límites, esa persona ve tu ubicación exacta. Si {{#health}}es una persona cuidadora{{/health}}{{^health}}tiene el rol «Ayudante»{{/health}}, al principio no ve tu ubicación. La notificación que recibes dice si esa persona puede verte. Al tocar la notificación, se abre la pantalla **Compartir ubicación**, donde puedes cambiarlo al momento.
 - **Si no la compartes con nadie:** no recopilamos tu ubicación. Si envías un SOS, inicias un trayecto o pones el temporizador de seguridad, la recopilamos solo durante ese tiempo.
 - **Cómo lo sabes:** mientras se comparte tu ubicación, una notificación en tu teléfono lo indica y dice con cuántas personas. Aunque la deslices para quitarla, tu ubicación se sigue compartiendo. Un SOS silencioso no aparece en esa notificación.
-- **En una emergencia:** cuando envías un SOS, toda tu familia ve tu ubicación exacta hasta que termina (12 horas como máximo), sean cuales sean tus ajustes. Si estás en más de una familia, el SOS llega a todas. Aunque salgas de la familia o cierres la sesión, el SOS continúa: quienes lo recibieron lo ven hasta que termina. Después todavía pueden consultar el recorrido que hiciste durante el SOS; lo eliminamos a los 90 días. El SOS también se envía de forma automática si se detecta un accidente y no respondes, o si tu respuesta “Necesito ayuda” no llega a tiempo a nuestro servidor.
-- **Con el SOS silencioso:** puedes elegir de antemano a quién le llega. Si no eliges, le llega a toda tu familia{{#sms}} y, si hace falta enviar un SMS, también a tus contactos de emergencia{{/sms}}. Nadie más puede ver tu elección, ni siquiera los admins.
-- **En un trayecto o con el temporizador de seguridad:** cuando inicias un trayecto, las personas que elegiste ven tu ubicación exacta hasta que termina. El trayecto termina de forma automática cuando llegas o, a más tardar, 3 horas después de la llegada prevista. Si se acaba el tiempo del temporizador y no tocas “Estoy bien”, las personas que elegiste ven tu ubicación exacta, también la que se registró desde que lo pusiste. Eso termina cuando tocas “Estoy bien” o, a más tardar, al cabo de 12 horas. Si no se puede avisar a ninguna de ellas, la alerta llega a tus personas de confianza y, si eso tampoco es posible, a toda tu familia. Esa alerta no lleva tu ubicación ni tu nota: solo dice que se acabó el tiempo de tu temporizador y que no se pudo avisar a nadie.
-- **Con los menores:** cada menor decide cómo comparte su ubicación; nadie puede activarla, desactivarla ni bloquearla en su lugar. Si un menor deja de compartirla con un admin, la cambia a aproximada o desactiva la protección, los admins reciben un aviso. Antes de confirmar, el menor lo lee en la pantalla.
+- **En una emergencia:** cuando envías un SOS, toda tu familia ve tu ubicación exacta hasta que termina (12 horas como máximo), sean cuales sean tus ajustes. Si estás en más de una familia, el SOS llega a todas. Aunque salgas de la familia o cierres la sesión, el SOS continúa: quienes lo recibieron lo ven hasta que termina. Después todavía pueden consultar el recorrido que hiciste durante el SOS; lo eliminamos a los 90 días. El SOS también se envía de forma automática si se detecta un accidente y no respondes, o si tu respuesta «Necesito ayuda» no llega a tiempo a nuestro servidor.
+- **Con el SOS silencioso:** puedes elegir de antemano a quién le llega. Si no eliges, le llega a toda tu familia{{#sms}} y, si hace falta enviar un SMS, también a tus contactos de emergencia{{/sms}}. Nadie más puede ver tu elección, ni siquiera quienes administran la familia.
+- **En un trayecto o con el temporizador de seguridad:** cuando inicias un trayecto, las personas que elegiste ven tu ubicación exacta hasta que termina. El trayecto termina de forma automática cuando llegas o, a más tardar, 3 horas después de la llegada prevista. Si se acaba el tiempo del temporizador y no tocas «Estoy bien», las personas que elegiste ven tu ubicación exacta, también la que se registró desde que lo pusiste. Eso termina cuando tocas «Estoy bien» o, a más tardar, al cabo de 12 horas. Si no se puede avisar a ninguna de ellas, la alerta llega a tus personas de confianza y, si eso tampoco es posible, a toda tu familia. Esa alerta no lleva tu ubicación ni tu nota: solo dice que se acabó el tiempo de tu temporizador y que no se pudo avisar a nadie.
+- **Con los menores:** cada menor decide cómo comparte su ubicación; nadie puede activarla, desactivarla ni bloquearla en su lugar. Si un menor deja de compartirla con alguien que administra la familia, la cambia a aproximada, se une a la familia con una de esas dos opciones o desactiva la protección, quienes administran la familia reciben un aviso. Antes de confirmar, el menor lo lee en la pantalla.
 
 De tu historial de ubicaciones, cada persona solo ve los momentos en que podía ver tu ubicación exacta. Los sigue viendo aunque después dejes de compartirla. En cambio, el tiempo en que no la compartías no lo ve nunca, aunque después vuelvas a compartirla. No usamos tu ubicación para publicidad ni se la vendemos a nadie.
 
 {{#health}}
 ## Datos de salud {#health}
 
-Tus medicamentos, tu ficha médica y tu estado de ánimo pertenecen a las categorías especiales de datos personales. Solo los tratamos con tu consentimiento explícito. La aplicación te lo pide una sola vez, en una pantalla aparte. Si otra persona añade estos datos por ti, la pregunta aparece en tu teléfono. Hasta que digas que sí, solo los ve quien los añadió; si dices que no, se eliminan. Si no das tu consentimiento, puedes seguir usando el resto de la aplicación.
+Tus medicamentos, tu ficha médica y tu estado de ánimo pertenecen a las categorías especiales de datos personales. Solo los tratamos con tu consentimiento explícito. La aplicación te lo pide una sola vez, en una pantalla aparte. Si otra persona añade estos datos por ti, la pregunta aparece en tu teléfono. Hasta que digas que sí, solo los ve quien los añadió; si dices que no, se eliminan. Si no das tu consentimiento, puedes usar igualmente el resto de la aplicación.
 
 - Puedes retirar tu consentimiento en cualquier momento, en la aplicación o escribiéndonos. Entonces se eliminan todos tus datos de salud. También puedes eliminar directamente tus medicamentos, tu ficha médica y los registros de tu estado de ánimo. Lo que se hizo antes de retirar el consentimiento sigue siendo lícito.
-- Los admins pueden ver y modificar tus medicamentos y tu ficha médica. Las personas cuidadoras pueden ver y modificar tus medicamentos; tu ficha médica solo pueden verla. Tus personas de confianza también ven tus medicamentos y se enteran si olvidas una dosis o si queda poco en la caja. Toda tu familia ve tu estado de ánimo y tu nota; si tienes un mal día, tus personas de confianza reciben además un aviso.
-- Tú decides si tu ficha médica aparece en la pantalla de bloqueo. Si la pones ahí, cualquiera que tenga tu teléfono en la mano puede leerla sin desbloquearlo. La ficha también muestra tus contactos de emergencia. Si has añadido menos de tres, tus personas de confianza ocupan los lugares que quedan.
+- Quienes administran la familia pueden ver y modificar tus medicamentos y tu ficha médica. Las personas cuidadoras pueden ver y modificar tus medicamentos; tu ficha médica solo pueden verla. Tus personas de confianza también ven tus medicamentos y reciben un aviso si falta una dosis o si queda poco en la caja. Toda tu familia ve tu estado de ánimo y tu nota; si tienes un mal día, tus personas de confianza reciben además un aviso.
+- Tú decides si tu ficha médica aparece en la pantalla de bloqueo. Si la pones ahí, cualquiera que tenga tu teléfono en la mano puede leerla sin desbloquearlo. La ficha también muestra tus contactos de emergencia. Si añadiste menos de tres, tus personas de confianza ocupan los lugares que quedan.
 
 {{/health}}
 ## Bases jurídicas {#grounds}
@@ -92,27 +92,27 @@ Estas son las bases jurídicas en las que nos apoyamos según el RGPD. Las de la
 
 | Finalidad | RGPD |
 |---|---|
-| Cuenta, familia, ubicación compartida, chat, calendario, listas{{#plus}}, alertas y suscripción{{/plus}}{{^plus}} y alertas{{/plus}} | Ejecución de un contrato, artículo 6.1.b) |
+| Cuenta, familia, ubicación compartida, chat, calendario, listas{{#billing}}, alertas y suscripción{{/billing}}{{^billing}} y alertas{{/billing}} | Ejecución de un contrato, artículo 6.1.b) |
 {{#health}}
 | Datos de salud | Consentimiento explícito, artículos 6.1.a) y 9.2.a) |
 {{/health}}
-| Seguridad, búsqueda de errores, prevención de abusos, revisión de denuncias; avisar a los contactos de emergencia y a las personas invitadas | Interés legítimo, artículo 6.1.f) |
+| Seguridad, búsqueda de errores, prevención de abusos, revisión de denuncias;{{#billing}} asegurar que los días gratis se usen una sola vez;{{/billing}} avisar a los contactos de emergencia y a las personas invitadas | Interés legítimo, artículo 6.1.f) |
 | Proteger la vida de alguien que no puede dar su consentimiento | Intereses vitales, {{#health}}artículos 6.1.d) y 9.2.c){{/health}}{{^health}}artículo 6.1.d){{/health}} |
 | Obligaciones legales y requerimientos oficiales | Obligación legal, artículo 6.1.c) |
 
-Puedes oponerte al tratamiento basado en el interés legítimo. No tomamos decisiones sobre ti que tengan efectos jurídicos y se basen únicamente en un tratamiento automatizado, ni elaboramos perfiles. La detección de accidentes y la de inactividad envían alertas por sí solas. Al principio, ambas están desactivadas. Las activas tú; en el caso de los menores y de las personas mayores, también puede hacerlo un admin.
+Puedes oponerte al tratamiento basado en el interés legítimo. No tomamos decisiones sobre ti que tengan efectos jurídicos y se basen únicamente en un tratamiento automatizado, ni elaboramos perfiles. La detección de accidentes y la de inactividad envían alertas por sí solas. Al principio, ambas están desactivadas. Las activas tú; en el caso de los menores y de las personas mayores, también puede hacerlo alguien que administre la familia.
 
 ## Quién ve qué en tu familia {#family}
 
-- **Todos los miembros:** tu nombre, tu foto, tu rol, tu número de teléfono, el estado de la batería, del sonido y de la conexión de tu teléfono, {{#health}}tu estado de ánimo, {{/health}}tus SOS, el chat de la familia, el calendario compartido, las listas y los lugares.
+- **Toda la familia:** tu nombre, tu foto, tu rol, tu número de teléfono, el estado de la batería, del sonido y de la conexión de tu teléfono, {{#health}}tu estado de ánimo, {{/health}}tus SOS, el chat de la familia, el calendario compartido, las listas y los lugares.{{#billing}} Si termina tu suscripción, tu familia ve que Fambrella está desactivada en tu teléfono; la aplicación no dice por qué.{{/billing}}
 - **Las personas con las que compartes tu ubicación:** dónde estás; si compartes la ubicación exacta, también tus llegadas y salidas y el historial de ese tiempo. En la página de cada lugar ves a quién se avisa cuando llegas allí o te vas.
-- **Tus personas de confianza:** son los miembros a los que se avisa primero si tienes poca batería, {{#health}}si olvidas una dosis, {{/health}}si no respondes a un “¿Cómo estás?” o si tu teléfono lleva horas inactivo.{{#health}} También ven tus medicamentos.{{/health}} Si no se eligió ninguna, es el titular de la familia; para el titular, es la primera persona adulta que se unió.
-- **Los admins:** además, {{#health}}tus medicamentos, tu ficha médica, {{/health}}tus ajustes de seguridad y el estado de la protección de tu teléfono. De los menores y de las personas mayores ven también los contactos de emergencia. Si cambian algún dato tuyo, recibes un aviso que dice quién lo hizo.
-- {{#health}}**Las personas cuidadoras:** además, tus medicamentos y tu ficha médica. De los menores y de las personas mayores ven también los contactos de emergencia.{{/health}}{{^health}}**Los ayudantes:** además, los contactos de emergencia de los menores y de las personas mayores.{{/health}}
+- **Tus personas de confianza:** son los miembros a los que se avisa primero si tienes poca batería, {{#health}}si falta una dosis, {{/health}}si no respondes a un «¿Cómo estás?» o si tu teléfono lleva horas inactivo.{{#health}} También ven tus medicamentos.{{/health}} Si no se eligió a nadie, ese papel lo tiene la persona titular de la familia; en el caso de la titular, la primera persona adulta que se unió.
+- **Quienes administran la familia:** además, {{#health}}tus medicamentos, tu ficha médica, {{/health}}tus ajustes de seguridad y el estado de la protección de tu teléfono. De los menores y de las personas mayores ven también los contactos de emergencia. Si cambian algún dato tuyo, recibes un aviso que dice quién lo hizo.
+- {{#health}}**Las personas cuidadoras:** además, tus medicamentos y tu ficha médica. De los menores y de las personas mayores ven también los contactos de emergencia.{{/health}}{{^health}}**Quienes tienen el rol «Ayudante»:** además, los contactos de emergencia de los menores y de las personas mayores.{{/health}}
 - **Los trayectos, el temporizador de seguridad y el SOS silencioso:** solo las personas que tú elijas. Las excepciones están más arriba, en la sección sobre la ubicación. En una emergencia, cada miembro puede elegir a qué personas de la familia se avisa.
 - **Las conversaciones privadas:** solo las dos personas que las mantienen.
 
-Nadie de fuera de tu familia puede ver estos datos en la aplicación. Solo durante un SOS, tus contactos de emergencia pueden recibir un SMS con tu nombre, la hora y tu ubicación.{{^health}} Si pones tu ficha de emergencia en la pantalla de bloqueo, cualquiera que tenga tu teléfono en la mano puede ver, sin desbloquearlo, tu nombre, tu foto y tus contactos de emergencia (y, si has añadido menos de tres, también tus personas de confianza).{{/health}} Si estás en más de una familia, cada una ve solo sus propios datos. Si sales de una familia, esta deja de recibir datos tuyos, salvo los de un SOS que siga en curso{{#health}}, y se eliminan los datos de salud que tenías en ella{{/health}}. Los mensajes que escribiste y el contenido compartido que añadiste se quedan en ella; lo que aparece sobre ti en la actividad de la familia se conserva 90 días como máximo.
+Nadie de fuera de tu familia puede ver estos datos en la aplicación. Solo durante un SOS, tus contactos de emergencia pueden recibir un SMS con tu nombre, la hora y tu ubicación.{{^health}} Si pones tu ficha de emergencia en la pantalla de bloqueo, cualquiera que tenga tu teléfono en la mano puede ver, sin desbloquearlo, tu nombre, tu foto y tus contactos de emergencia (y, si añadiste menos de tres, también tus personas de confianza).{{/health}} Si estás en más de una familia, cada una ve solo sus propios datos. Si sales de una familia, esta deja de recibir datos tuyos, salvo los de un SOS que siga en curso{{#health}}, y se eliminan los datos de salud que tenías en ella{{/health}}. Los mensajes que escribiste y el contenido compartido que añadiste se quedan en ella; lo que aparece sobre ti en la actividad de la familia se conserva 90 días como máximo.
 
 Los mensajes no están cifrados de extremo a extremo. Viajan y se guardan cifrados, pero técnicamente podemos acceder a ellos. No los leemos. Solo miramos lo imprescindible, y solo en estos casos: si nos pides ayuda, si alguien denuncia un mensaje, si la seguridad lo hace inevitable o si la ley lo exige.
 
@@ -122,45 +122,51 @@ No vendemos tus datos. Trabajamos con estos servicios solo para que Fambrella fu
 
 | Servicio | Qué hace | Qué datos recibe |
 |---|---|---|
-| **Railway** (Railway Corporation, EE. UU.) | Aloja nuestros servidores y nuestra base de datos | Todos los datos indicados arriba |
-| **Resend** (Plus Five Five, Inc., EE. UU.) | Envía los códigos de acceso y de eliminación, las invitaciones y los correos de SOS | Tu dirección de correo y el contenido del mensaje, que en un SOS incluye tu ubicación; los guarda 30 días |
-| **Google Play** (Google) | Distribuye la aplicación{{#plus}} y cobra la suscripción{{/plus}} | {{#plus}}Los datos de tu compra y un código que no contiene ningún nombre e indica para qué familia compras; Google los trata bajo su propia responsabilidad{{/plus}}{{^plus}}No recibe datos de nosotros; Google trata los datos de la descarga bajo su propia responsabilidad{{/plus}} |
+| **Railway** (Railway Corporation, EE. UU.) | Aloja en Ámsterdam nuestros servidores, nuestra base de datos y los archivos | Todos los datos indicados arriba |
+| **Resend** (Plus Five Five, Inc., EE. UU.) | Envía desde Irlanda los códigos de acceso y de eliminación, las invitaciones y los correos de SOS, y guarda sus registros en EE. UU. | Tu dirección de correo, el contenido del mensaje (en un SOS, también tu ubicación) y si se entregó; los guarda 30 días |
+{{#billing}}
+| **RevenueCat** (RevenueCat, Inc., EE. UU.) | Comprueba tu compra y nos dice si tu suscripción sigue activa; guarda los datos en EE. UU. | Tu código de licencia; el registro de tu compra, es decir, el producto, el precio, las fechas y el número que le asignó Google Play; el modelo y el idioma de tu teléfono, la versión de Android y la de la aplicación; tu dirección IP y el país al que corresponde. No recibe tu nombre ni tu dirección de correo |
+{{/billing}}
+| **Google Play** (Google) | Distribuye la aplicación{{#billing}} y cobra la suscripción{{/billing}} | {{#billing}}Los datos de tu compra y un código generado a partir de tu código de licencia, que no te identifica; Google los trata bajo su propia responsabilidad{{/billing}}{{^billing}}No recibe datos de nosotros; Google trata los datos de la descarga bajo su propia responsabilidad{{/billing}} |
 
-Las notificaciones llegan a tu teléfono directamente desde nuestro servidor, sin pasar por el servicio de notificaciones de otra empresa. El mapa también se carga desde nuestro servidor.
+Las notificaciones llegan a tu teléfono directamente desde nuestro servidor, sin pasar por el servicio de notificaciones de otra empresa. El mapa también viene de nuestro servidor o, a veces, de un servidor de Railway más cercano a ti; no interviene ninguna empresa de mapas. Los registros técnicos guardan qué parte del mapa se pidió, junto con tu dirección IP pero sin tu nombre, durante 30 días como máximo. No medimos si abres nuestros correos ni si tocas los enlaces que llevan.
 
-Cuando empieza un SOS, a los miembros de la familia que reciben la alerta les llega también un correo. Lleva tu nombre, la hora de inicio y dónde estás y, salvo en un SOS silencioso, también tu nota y tu número de teléfono. Tu ubicación va en un enlace que se abre en Google Maps; si alguien lo toca, Google también recibe esa ubicación. Los correos y los SMS enviados quedan en manos de quienes los recibieron; no podemos borrarlos.
+Cuando empieza un SOS, a los miembros de la familia que reciben la alerta les llega también un correo. Lleva tu nombre, la hora de inicio y dónde estás y, salvo en un SOS silencioso, también tu nota y tu número de teléfono. Tu ubicación va en un enlace que se abre en Google Maps; si alguien lo toca, Google también recibe esa ubicación. Los correos y los SMS enviados quedan en manos de quienes los recibieron; no podemos eliminarlos.
 
-Solo se envían SMS en caso de SOS. Salen de tu teléfono, con tu línea, y quedan en los registros de tu operador. Si el SOS no llega a nuestro servidor, si en tu familia no suena ningún teléfono o si nadie abre la alerta en 3 minutos, {{#sms}}el SMS va a los miembros de tu familia y a tus contactos de emergencia{{/sms}}{{^sms}}se abre un mensaje ya escrito para los miembros de tu familia y tus contactos de emergencia; para enviarlo, basta con tocar una vez{{/sms}}. Lleva tu nombre, la hora y el mismo enlace a tu ubicación. Si el SOS llega solo a una parte de tu familia, el SMS va solo a los demás miembros. {{#sms}}Con el SOS silencioso, el SMS va solo a las personas que deben recibir la alerta.{{/sms}}{{^sms}}Con el SOS silencioso, ese mensaje no se abre y no se envía ningún SMS, porque en la pantalla no debe aparecer nada.{{/sms}}
+Solo se envían SMS en caso de SOS. Salen de tu teléfono, con tu línea, y quedan en los registros de tu compañía telefónica. Si el SOS no llega a nuestro servidor, si en tu familia no suena ningún teléfono o si nadie abre la alerta en 3 minutos, {{#sms}}el SMS va a los números de teléfono guardados de tu familia y de tus contactos de emergencia{{/sms}}{{^sms}}se abre un mensaje ya escrito para los números de teléfono guardados de tu familia y de tus contactos de emergencia; para enviarlo, basta con tocar una vez{{/sms}}. Lleva tu nombre, la hora y el mismo enlace a tu ubicación. Si el SOS llega solo a una parte de tu familia, el SMS va solo a los demás miembros. {{#sms}}Con el SOS silencioso, el SMS va solo a las personas que deben recibir la alerta.{{/sms}}{{^sms}}Con el SOS silencioso, ese mensaje no se abre y no se envía ningún SMS, porque en la pantalla no debe aparecer nada.{{/sms}}
 
 Si una autoridad competente nos pide datos conforme a la ley, entregamos solo los que estamos obligados a dar.
 
 ## Transferencias internacionales {#transfer}
 
-Railway y Resend son empresas establecidas en Estados Unidos. Por eso tus datos se tratan también fuera de Turquía y de la Unión Europea.
+Guardamos tus datos en la Unión Europea, en servidores de Ámsterdam. Sin embargo, Railway{{#billing}}, Resend y RevenueCat{{/billing}}{{^billing}} y Resend{{/billing}} son empresas establecidas en Estados Unidos. Resend envía los correos desde Irlanda y guarda en Estados Unidos la dirección de quien los recibe, el contenido y si se entregaron.{{#billing}} RevenueCat también guarda allí lo que recibe.{{/billing}} Por eso tus datos se tratan fuera de Turquía y, en parte, también fuera de la Unión Europea.
 
-- Las transferencias desde el Espacio Económico Europeo se basan en las cláusulas contractuales tipo de la Comisión Europea; puedes pedirnos una copia. Además, las dos empresas están adheridas al Marco de Privacidad de Datos UE-EE. UU.
+- Las transferencias desde el Espacio Económico Europeo se basan en las cláusulas contractuales tipo de la Comisión Europea; puedes pedirnos una copia. Además, Railway y Resend están adheridas al Marco de Privacidad de Datos UE-EE. UU.
 - Las transferencias desde Turquía se rigen por el artículo 9 de la KVKK.
 
 ## Eliminación y copias de seguridad {#retention}
 
-Cada día se eliminan automáticamente los datos cuyo plazo ha terminado.{{#plus}} Cuando termina Fambrella Plus, las ubicaciones de hace más de 48 horas se eliminan del historial 3 días después.{{/plus}}
+Cada día se eliminan automáticamente los datos que ya cumplieron su plazo.
 
 Cuando eliminas tu cuenta, tus datos se eliminan de inmediato de nuestro sistema activo (si tienes un SOS en curso, cuando termine); los archivos de tus fotos y mensajes de voz, en un día como máximo. Solo queda esto:
 
-- **Copias de seguridad:** se conservan hasta 90 días más y después se eliminan solas. Durante ese tiempo solo se usan para restaurar el sistema si algo falla.
+- **Copias de seguridad:** se conservan un mes más como máximo y después se eliminan solas. Durante ese tiempo solo se usan para restaurar el sistema si algo falla.
 - **Registros técnicos y correos ya enviados:** 30 días como máximo.
 - **Contenido compartido:** los lugares y lo que añadiste al calendario y a las listas para tu familia se quedan en ella, sin tu nombre.
 - **Actividad de la familia:** el aviso de que saliste de la familia, con tu nombre y tu rol, se conserva 90 días como máximo.
 - **Denuncias recibidas:** las que alguien nos envió sobre ti, tus mensajes o tus fotos se eliminan 90 días después de terminar la revisión y, a más tardar, un año después de recibirlas.
+{{#billing}}
+- **Registro de la suscripción:** tu código de licencia y las fechas de tu suscripción se conservan 12 meses después de que terminen los días gratis o la suscripción. Si vuelves a crear una cuenta con la misma dirección, así reconocemos tu suscripción; los días gratis, en cambio, no empiezan otra vez.
+{{/billing}}
 - **Registros legales:** si la ley nos obliga a conservar un registro, guardamos solo ese registro y solo durante el plazo que fija la ley.
 
 ## Menores {#children}
 
-Fambrella es para personas de 13 años o más. Los menores de 18 años solo pueden usarla con permiso de su madre, su padre o su tutor legal. Quien añade a un menor a una familia confirma que es su madre, su padre o su tutor legal. Mientras el menor esté en la familia, guardamos un registro de quién lo confirmó y cuándo.
+Fambrella es para personas de 13 años o más. Los menores de 18 años solo pueden usarla con permiso de su madre, de su padre o de quien tenga su tutela. Quien añade a un menor a una familia confirma que es su madre, su padre o quien tiene su tutela. Mientras el menor esté en la familia, guardamos un registro de quién lo confirmó y cuándo.
 
 Fambrella no es una red abierta al público. El menor solo ve a las personas de su propia familia y solo puede escribirse con ellas.
 
-Tratamos los datos de los menores solo para los fines que se explican en este texto. Su madre, su padre o su tutor legal puede escribirnos para verlos, corregirlos o eliminarlos. Si descubrimos que se añadió a un menor sin permiso, eliminamos sus datos.
+Tratamos los datos de los menores solo para los fines que se explican en este texto. Su madre, su padre o quien tenga su tutela puede escribirnos para verlos o para pedir que los corrijamos o eliminemos. Si descubrimos que se añadió a un menor sin permiso, eliminamos sus datos.
 
 ## Seguridad {#security}
 
@@ -189,7 +195,7 @@ El RGPD te da además derecho a acceder a tus datos, a pedir la limitación del 
 
 Para ejercer tus derechos, escribe a {{email}} desde la dirección de correo de tu cuenta o envía una carta a la dirección postal de arriba. Respondemos gratis y en un plazo máximo de 30 días.
 
-Si rechazamos tu solicitud, si nuestra respuesta no es suficiente o si no llega a tiempo, puedes presentar una reclamación ante la [Junta de Protección de Datos Personales](https://www.kvkk.gov.tr) de Turquía. El plazo es de 30 días desde que conoces la respuesta y, como máximo, de 60 días desde que nos escribiste. Si vives en la Unión Europea, también puedes acudir a la autoridad de control de tu país.
+Si rechazamos tu solicitud, si nuestra respuesta no es suficiente o si no llega a tiempo, puedes presentar una reclamación ante la [Junta de Protección de Datos Personales](https://www.kvkk.gov.tr) de Turquía. El plazo es de 30 días desde que conoces la respuesta y, como máximo, de 60 días desde que nos escribiste. Si vives en la Unión Europea, también puedes acudir a la autoridad de protección de datos de tu país.
 
 ## Descargar tus datos y eliminar tu cuenta {#export}
 
@@ -200,7 +206,7 @@ Encontrarás las dos opciones en la aplicación, en **Menú > Ajustes > Privacid
 
 ## Sitio web y cookie {#website}
 
-Este sitio no recopila estadísticas de tu visita, no muestra anuncios y no carga nada de otros sitios. Si eliges un idioma de la lista, se guarda una sola cookie, llamada “lang”, para recordarlo; se elimina al cabo de un año. Quien abre un enlace de invitación ve el nombre de la familia, el de quien invita y el de la persona invitada, y también el rol de esta en la familia. La página de la invitación recibe estos datos de nuestro servidor y no los guarda. La página “Eliminar cuenta” envía a nuestro servidor la dirección de correo y el código que escribes, solo para eliminar la cuenta, y no los guarda.
+Este sitio no recopila estadísticas de tu visita, no muestra anuncios y no carga nada de otros sitios. Si eliges un idioma de la lista, se guarda una sola cookie, llamada «lang», para recordarlo; se elimina al cabo de un año. Quien abre un enlace de invitación ve el nombre de la familia, el de quien invita y el de la persona invitada, y también el rol de esta en la familia. La página de la invitación recibe estos datos de nuestro servidor y no los guarda. La página «Eliminar cuenta» envía a nuestro servidor la dirección de correo y el código que escribes, solo para eliminar la cuenta, y no los guarda.
 
 ## Cambios {#changes}
 
@@ -210,7 +216,7 @@ Este texto se publica en siete idiomas. Si hay diferencias entre ellos, vale la 
 
 ## Aviso informativo de la KVKK {#kvkk}
 
-Esta sección se ha redactado conforme al artículo 10 de la Ley turca n.º 6698 de Protección de Datos Personales (la Ley) y puede leerse por separado.
+Esta sección está redactada conforme al artículo 10 de la Ley turca n.º 6698 de Protección de Datos Personales (la Ley) y puede leerse por separado.
 
 ### 1. Identidad del responsable del tratamiento
 
@@ -221,30 +227,31 @@ Esta sección se ha redactado conforme al artículo 10 de la Ley turca n.º 66
 | Datos personales | Finalidad | Base jurídica |
 |---|---|---|
 | Nombre, dirección de correo electrónico, número de teléfono, foto, idioma, zona horaria, identificador de usuario, familia, rol, parentesco, {{#health}}fechas de aceptación y de consentimiento{{/health}}{{^health}}fecha de aceptación{{/health}} | Abrir la cuenta, enviar el código de acceso, crear la familia, mostrar quién es quién, dejar constancia de lo aceptado | Celebración y ejecución de un contrato, art. 5/2-c; protección de un derecho, art. 5/2-e |
-| Ubicación, forma de moverse, lugares guardados, estado del teléfono; registros de SOS, sirenas, “¿Cómo estás?”, temporizadores de seguridad y trayectos | Compartir la ubicación, avisos de llegada y salida, trayectos, historial de ubicaciones, SOS, sirena y otras alertas | Ejecución de un contrato, art. 5/2-c |
+| Ubicación, forma de moverse, lugares guardados, estado del teléfono; registros de SOS, sirenas, «¿Cómo estás?», temporizadores de seguridad y trayectos | Compartir la ubicación, avisos de llegada y salida, trayectos, historial de ubicaciones, SOS, sirena y otras alertas | Ejecución de un contrato, art. 5/2-c |
 | Mensajes, mensajes de voz, contenido del calendario y de las listas | Comunicación dentro de la familia, calendario y listas compartidos, recordatorios | Ejecución de un contrato, art. 5/2-c |
 {{#health}}
 | Medicamentos, dosis, grupo sanguíneo, alergias, enfermedades, fecha de nacimiento, notas de salud, estado de ánimo | Recordar los medicamentos, mostrar la ficha médica, compartir el estado de ánimo con la familia | Consentimiento explícito, art. 6/3-a |
 {{/health}}
 | Ubicación{{#health}} y ficha médica{{/health}} de una persona que no puede dar su consentimiento | Proteger su vida y su integridad física | Imposibilidad de hecho para dar el consentimiento, {{#health}}arts. 5/2-b y 6/3-c{{/health}}{{^health}}art. 5/2-b{{/health}} |
 | Nombre, número de teléfono, dirección de correo y relación contigo de los contactos de emergencia y de las personas invitadas | Avisarles en una emergencia, hacerles llegar la invitación | Interés legítimo, art. 5/2-f |
-{{#plus}}
-| Plan, quién compró la suscripción, registro de la compra, estado de la suscripción | Activar Fambrella Plus; llevar los registros que exige la ley | Ejecución de un contrato, art. 5/2-c; obligación legal, art. 5/2-ç |
-{{/plus}}
-| Dirección IP y registros técnicos; mensaje, foto o persona que se denuncia, con el motivo y la nota | Garantizar la seguridad, encontrar errores, investigar y prevenir abusos | Interés legítimo, art. 5/2-f |
+{{#billing}}
+| Código de licencia, inicio de los días gratis, fechas y estado de la suscripción, tienda | Reconocer la suscripción; asegurar que los días gratis se usen una sola vez | Ejecución de un contrato, art. 5/2-c; interés legítimo, art. 5/2-f |
+{{/billing}}
+| Dirección IP y registros técnicos; mensaje, foto o persona que se denuncia, con el motivo y la nota | Mantener la seguridad, encontrar errores, investigar y prevenir abusos | Interés legítimo, art. 5/2-f |
 
 ### 3. Destinatarios y finalidad de la transferencia
 
-- **Railway Corporation (EE. UU.):** todos los datos anteriores, para alojar los servidores y la base de datos.
-- **Plus Five Five, Inc. (Resend, EE. UU.):** la dirección de correo y el contenido del mensaje, para enviar los correos; los de SOS incluyen también el nombre, el número de teléfono y la ubicación.
-{{#plus}}
-- **Google (Google Play):** un código que no contiene ningún nombre e indica para qué familia se compró la suscripción.
-{{/plus}}
-- **Los miembros de tu familia:** para compartir datos y recibir alertas dentro de la familia, según su rol en la aplicación y lo que tú hayas elegido compartir.
+- **Railway Corporation (EE. UU.):** todos los datos anteriores, para alojar en Ámsterdam los servidores, la base de datos y los archivos.
+- **Plus Five Five, Inc. (Resend, EE. UU.):** la dirección de correo, el contenido del mensaje y si se entregó, para enviar los correos; los de SOS incluyen también el nombre, el número de teléfono y la ubicación.
+{{#billing}}
+- **RevenueCat, Inc. (EE. UU.):** el código de licencia, el registro de la compra, el modelo, el idioma y las versiones del teléfono, la dirección IP y el país, para comprobar la compra e informar del estado de la suscripción. No se transfieren el nombre ni la dirección de correo.
+- **Google (Google Play):** un código generado a partir de tu código de licencia, que no te identifica, para saber a qué cuenta corresponde la compra.
+{{/billing}}
+- **Los miembros de tu familia:** para compartir datos y recibir alertas dentro de la familia, según su rol en la aplicación y lo que tú elijas compartir.
 - **Tus contactos de emergencia:** por SMS, tu nombre, la hora y tu ubicación, para que puedan ayudarte en una emergencia.
 - **Autoridades públicas competentes:** solo si hay una obligación legal y en la medida en que esta lo exija.
 
-Como Railway y Resend están en el extranjero, los datos se transfieren fuera de Turquía en el marco del artículo 9 de la Ley.
+Los datos se guardan en servidores de los Países Bajos. Los correos se envían desde Irlanda, y sus registros se guardan en EE. UU.{{#billing}} Lo que recibe RevenueCat también se guarda en EE. UU.{{/billing}} Por eso, los datos se transfieren fuera de Turquía en el marco del artículo 9 de la Ley.
 
 ### 4. Cómo se recopilan los datos personales
 

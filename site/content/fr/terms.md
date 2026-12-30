@@ -15,6 +15,9 @@ binding: Ceci est une traduction. Seul le texte turc fait foi.
 {{#health}}
 - Les rappels de médicaments ne sont pas un avis médical.
 {{/health}}
+{{#billing}}
+- Les 7 premiers jours sont gratuits. Ensuite, chaque compte a besoin d’un abonnement annuel.
+{{/billing}}
 - Vous pouvez supprimer votre compte à tout moment.
 
 ## Notre accord {#agreement}
@@ -29,9 +32,9 @@ Inscrivez-vous avec votre propre adresse e-mail et protégez l’accès à votre
 
 ## Famille et rôles {#family}
 
-- La personne responsable de la famille et les admins invitent des membres, en retirent et changent les rôles. Ils peuvent modifier {{#health}}les médicaments et la fiche médicale de tous les membres, ainsi que {{/health}}les paramètres de sécurité, le numéro de téléphone, les proches de confiance et les contacts d’urgence des enfants et des seniors. Ils peuvent aussi mettre fin au SOS d’un enfant ou d’un senior, mais pas à un SOS silencieux. Ne confiez ces rôles qu’à des personnes de confiance. Avec le rôle « 13–17 ans » ou « Senior », d’autres membres peuvent décider de certaines choses à votre place ; personne ne peut donc vous l’attribuer sans votre accord. Vous pouvez renoncer au rôle « Senior » à tout moment, sans rien demander à personne. En revanche, seul un admin peut vous faire passer du rôle « 13–17 ans » au rôle « Adulte ».
+- La personne responsable de la famille et les admins peuvent inviter des membres, en retirer et changer les rôles. Ils peuvent modifier {{#health}}les médicaments et la fiche médicale de tous les membres, ainsi que {{/health}}les paramètres de sécurité, le numéro de téléphone, les proches de confiance et les contacts d’urgence des enfants et des seniors. Ils peuvent aussi arrêter le SOS d’un enfant ou d’un senior, mais pas un SOS silencieux. Ne confiez ces rôles qu’à des personnes en qui vous avez confiance. Avec le rôle « 13–17 ans » ou « Senior », d’autres membres peuvent décider de certaines choses à votre place ; personne ne peut donc vous l’attribuer sans votre accord. Vous pouvez renoncer au rôle « Senior » à tout moment, sans rien demander à personne. En revanche, seul un admin peut vous faire passer du rôle « 13–17 ans » au rôle « Adulte ».
 - Si vous saisissez des informations pour quelqu’un d’autre, cette personne doit le savoir et être d’accord.
-- Vous pouvez quitter une famille à tout moment. Avant de partir, la personne responsable confie son rôle à un autre membre adulte ou supprime la famille.
+- Vous pouvez quitter une famille à tout moment. Avant de partir, la personne responsable confie la famille à un autre membre adulte ou la supprime.
 
 ## Position et consentement {#consent}
 
@@ -39,10 +42,10 @@ Fambrella s’adresse à des personnes qui se connaissent et se font confiance. 
 
 - N’installez pas Fambrella sur le téléphone de quelqu’un à son insu, et ne vous connectez pas au nom de quelqu’un sans le lui dire.
 - N’essayez pas de cacher l’application, ni la notification qui signale que la position est partagée.
-- N’utilisez pas Fambrella pour surveiller votre partenaire, votre ex, une personne que vous employez ou tout autre adulte. Chaque personne partage sa position de son plein gré et peut arrêter quand elle veut.
+- N’utilisez pas Fambrella pour regarder où est votre partenaire, votre ex, une personne que vous employez ou tout autre adulte sans que cette personne le sache. Chaque personne partage sa position de son plein gré et peut arrêter quand elle veut.
 - N’ajoutez un enfant que si vous êtes l’un de ses parents ou son tuteur. Expliquez-lui, avec des mots qu’il comprend, que sa position est visible.
 
-> Suivre quelqu’un en secret peut être un délit. Si nous apprenons que Fambrella sert à cela, nous fermons le compte. Si vous pensez que l’on vous suit sans votre consentement, écrivez à {{email}} ; si vous êtes en danger, appelez le 112 ou le numéro d’urgence local.
+> Regarder où est quelqu’un à son insu peut être un délit. Si nous apprenons que Fambrella sert à cela, nous fermons le compte. Si vous pensez que quelqu’un voit où vous êtes sans votre consentement, écrivez à {{email}} ; si vous êtes en danger, appelez le 112 ou le numéro d’urgence local.
 
 ## En cas d’urgence {#emergency}
 
@@ -50,7 +53,7 @@ Fambrella s’adresse à des personnes qui se connaissent et se font confiance. 
 
 Les alertes dépendent d’Internet, du réseau mobile, du signal satellite, de la batterie, des réglages du téléphone, des autorisations que vous avez données et de nos serveurs. Si l’un de ces éléments fait défaut, une alerte peut arriver en retard ou ne jamais arriver. Retenez surtout ceci :
 
-- **SOS :** nous ne pouvons pas garantir que votre famille verra l’alerte ni qu’elle viendra vous aider. Chaque membre peut choisir qui prévenir dans la famille en cas d’urgence. Les SMS partent de votre propre ligne ; votre opérateur peut les facturer. {{#sms}}Si votre téléphone ne peut pas envoyer le SMS lui-même, le message s’ouvre déjà rédigé,{{/sms}}{{^sms}}L’application n’envoie pas le SMS elle-même : elle ouvre un message déjà rédigé,{{/sms}} et c’est à vous de l’envoyer d’un geste. Pendant un SOS silencieux, ce message ne s’ouvre pas, car rien ne doit apparaître à l’écran ; le SMS ne part donc pas.
+- **SOS :** nous ne pouvons pas promettre que votre famille verra l’alerte ni qu’elle viendra vous aider. Chaque membre peut choisir qui prévenir dans la famille en cas d’urgence. Les SMS partent de votre propre ligne ; votre opérateur peut les facturer. {{#sms}}Si votre téléphone ne peut pas envoyer le SMS lui-même, un message déjà rédigé s’ouvre,{{/sms}}{{^sms}}L’application n’envoie pas le SMS elle-même : elle ouvre un message déjà rédigé,{{/sms}} et c’est à vous de l’envoyer d’un geste. Pendant un SOS silencieux, ce message ne s’ouvre pas, car rien ne doit apparaître à l’écran ; dans ce cas, aucun SMS ne part.
 - **Sirène :** elle ne sonne pas si le téléphone est éteint, s’il n’a pas de connexion, si la protection est désactivée dans l’application, si tous les sons sont coupés, alarmes comprises, ou si les autorisations nécessaires manquent.
 - **Détection d’accident :** elle peut ne pas remarquer un accident, ou se déclencher alors qu’il n’y en a pas eu.
 - **Inactivité, minuteur de sécurité, batterie et arrivées :** ces alertes peuvent venir en retard ou ne pas venir du tout.
@@ -71,28 +74,31 @@ Fambrella n’est pas un dispositif médical : l’application ne pose pas de d
 - Les abus sexuels et l’exploitation sexuelle des enfants sont strictement interdits. Si quelqu’un demande ou partage des contenus de ce type, ou approche un enfant dans ce but, nous fermons aussitôt son compte et signalons les faits aux autorités compétentes.
 - N’essayez pas d’entrer dans le compte de quelqu’un d’autre, de perturber le service ou de contourner sa sécurité.
 
-Vous pouvez nous signaler dans l’application un message, une photo ou une personne qui vous dérange, et tout contenu illégal ; personne ne l’apprend dans votre famille. Vous pouvez aussi écrire à {{email}}. Nous ne lisons pas les signalements immédiatement, mais ceux qui concernent la sécurité d’un enfant passent en premier. En cas de danger, appelez le 112 ou le numéro d’urgence local. Nous pouvons suspendre ou fermer un compte qui ne respecte pas ces règles. Nous envoyons d’abord un avertissement, sauf si la sécurité de quelqu’un est en jeu. Un compte suspendu ne permet plus d’écrire, de demander « Ça va ? », de déclencher une sirène ni d’inviter quelqu’un. Le SOS, le partage de position, les rappels et la réception des alertes continuent de fonctionner.
+Vous pouvez nous signaler dans l’application un message, une photo ou une personne qui vous dérange, et tout contenu illégal ; personne ne l’apprend dans votre famille. Vous pouvez aussi écrire à {{email}}. Nous ne lisons pas les signalements immédiatement, mais ceux qui concernent la sécurité d’un enfant passent en premier. En cas de danger, appelez le 112 ou le numéro d’urgence local. Nous pouvons suspendre ou fermer un compte qui ne respecte pas ces règles. Nous envoyons d’abord un avertissement, sauf si la sécurité de quelqu’un est en jeu. Un compte suspendu ne permet plus d’écrire, de demander « Ça va ? », de déclencher une sirène, d’inviter quelqu’un, ni de changer de nom ou de photo. Le SOS, le partage de position, les rappels et la réception des alertes continuent de fonctionner.
 
 ## Contenus et logiciel {#content}
 
 Vos textes, vos enregistrements et vos photos sont à vous. Vous nous donnez seulement l’autorisation nécessaire pour les conserver et les transmettre à votre famille. Le nom, le logo, le design et le logiciel de Fambrella nous appartiennent ; nous vous donnons le droit d’utiliser l’application à titre personnel.
 
-## {{#plus}}Formules et paiement{{/plus}}{{^plus}}Prix{{/plus}} {#plans}
+## Prix{{#billing}} et abonnement{{/billing}} {#price}
 
-L’application est gratuite. {{#plus}}En option, Fambrella Plus étend l’historique des positions à 30 jours, pour toute la famille.{{/plus}}{{^plus}}Rien n’y est vendu.{{/plus}}
+{{#billing}}Pendant les 7 premiers jours, vous utilisez Fambrella gratuitement, avec toutes ses fonctions et sans carte bancaire. Cette période commence quand vous vous connectez pour la première fois avec une adresse e-mail ; chaque adresse n’y a droit qu’une fois. Ensuite, il vous faut un abonnement annuel.{{/billing}}{{^billing}}L’application est gratuite. Rien n’y est vendu.{{/billing}}
 
-{{#plus}}
-- Fambrella Plus s’achète sur Google Play. Vous voyez le prix total et la période de facturation avant d’acheter.
-- L’abonnement est à durée indéterminée : il continue tant que vous ne le résiliez pas, et il est facturé à chaque nouvelle période.
-- Vous pouvez résilier à tout moment, sans donner de raison, sur la page [Abonnements de Google Play](https://play.google.com/store/account/subscriptions). Vous gardez Fambrella Plus jusqu’à la fin de la période payée.
+{{#billing}}
+- L’abonnement se prend sur Google Play. Vous voyez le prix total et la période de facturation avant d’acheter.
+- L’abonnement vaut pour un seul compte et reste lié à l’adresse e-mail de ce compte. Il est valable sur tous les appareils où vous vous connectez avec cette adresse. Dans une famille, chaque compte a besoin de son propre abonnement.
+- Les moins de 18 ans ne peuvent prendre un abonnement qu’avec l’accord d’un parent ou d’un tuteur.
+- L’abonnement est à durée indéterminée : tant que vous ne le résiliez pas, il se renouvelle chaque année et vous est de nouveau facturé.
+- Vous pouvez résilier à tout moment, sans donner de raison, sur la page [Abonnements de Google Play](https://play.google.com/store/account/subscriptions). Vous gardez l’accès à Fambrella jusqu’à la fin de la période payée.
 - Si vous vous rétractez dans les 14 jours qui suivent l’achat, vous récupérez votre argent : il suffit de nous écrire. Vos autres droits au remboursement prévus par la loi ne changent pas.
 - Désinstaller l’application ou supprimer votre compte ne résilie pas l’abonnement.
-- Le téléphone de la personne qui a pris l’abonnement nous confirme automatiquement que celui-ci est toujours en cours. Si, pendant 40 jours, Fambrella ne fonctionne pas sur ce téléphone ou ne peut pas se connecter à Internet, Fambrella Plus s’arrête ; il revient dès que l’application se reconnecte.
 
-{{/plus}}
+Si vous ne prenez pas d’abonnement après les jours gratuits, ou si votre abonnement prend fin, Fambrella se désactive pour votre compte : votre position n’est plus envoyée, les questions comme « Ça va ? » et les rappels n’arrivent plus. {{#alarms}}Vous pouvez toujours lancer un SOS, et vous recevez toujours les SOS, les sirènes et les appels à l’aide de votre famille.{{/alarms}}{{^alarms}}Le SOS et la sirène ne fonctionnent pas non plus.{{/alarms}} Un SOS, un trajet ou un minuteur de sécurité en cours à ce moment-là continue jusqu’au bout. Votre famille voit que Fambrella est désactivé sur votre téléphone. Vous n’avez pas besoin d’abonnement pour télécharger vos données, quitter une famille ou supprimer votre compte.
+
+{{/billing}}
 ## Évolution du service {#service}
 
-En développant Fambrella, nous pouvons ajouter, modifier ou retirer des fonctions. Si nous devons arrêter le service, nous vous prévenons au moins 30 jours à l’avance. Pendant ce temps, vous pouvez télécharger vos données.{{#plus}} Nous vous remboursons la période payée que vous ne pouvez plus utiliser.{{/plus}}
+En développant Fambrella, nous pouvons ajouter, modifier ou retirer des fonctions. Si nous devons arrêter le service, nous vous prévenons au moins 30 jours à l’avance. Pendant ce temps, vous pouvez télécharger vos données.{{#billing}} Nous vous remboursons la période payée que vous ne pouvez plus utiliser.{{/billing}}
 
 ## Responsabilité {#liability}
 

@@ -17,7 +17,7 @@
   },
   "done": {
     "title": "Zu dieser Adresse gibt es kein Konto mehr.",
-    "text": "Wenn es ein Konto mit {email} gab, ist es jetzt samt seinen Daten gelöscht. Ein Konto mit einer anderen Adresse musst du gesondert löschen.{{#plus}} Wenn du Fambrella Plus hast, kündige das Abo bei Google Play.{{/plus}}",
+    "text": "Wenn es ein Konto mit {email} gab, ist es jetzt samt seinen Daten gelöscht. Ein Konto mit einer anderen Adresse musst du gesondert löschen.{{#billing}} Wenn du ein Abo hast, kündige es noch bei Google Play.{{/billing}}",
     "home": "Zur Startseite"
   },
   "errors": {

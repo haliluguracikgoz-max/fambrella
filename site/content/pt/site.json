@@ -2,9 +2,10 @@
   "skip": "Pular para o conteúdo",
   "homeLink": "Página inicial do Fambrella",
   "language": "Idioma",
+  "help": "Ajuda",
   "privacy": "Privacidade",
   "terms": "Termos",
-  "delete": "Excluir conta",
+  "delete": "Apagar conta",
   "soon": "Em breve no Google Play",
   "soonNote": "Primeiro no Android, depois no iPhone.",
   "get": "Baixar no Google Play",
@@ -13,7 +14,7 @@
   "contents": "Índice",
   "notFound": {
     "title": "Esta página não está aqui.",
-    "text": "O endereço pode ter um erro de digitação, ou a página mudou de lugar. Se o link veio do aplicativo, abra no celular em que o Fambrella está instalado.",
+    "text": "O endereço pode ter um erro de digitação, ou a página mudou de lugar. Se o link veio do app, abra no celular em que o Fambrella está instalado.",
     "action": "Voltar para o início"
   }
 }

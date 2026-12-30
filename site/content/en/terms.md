@@ -53,7 +53,7 @@ Fambrella is for people who know and trust each other. Everyone whose location c
 
 Alerts depend on the internet, the mobile network, satellite signals, the battery, the phone’s settings, the permissions you’ve given and our servers. If one of these fails, an alert may come late or never arrive. In particular, keep in mind:
 
-- **SOS:** we can’t guarantee that your family will see the alert or come to help. In an emergency a member can choose who in the family is told. Text messages are sent on your own mobile plan, and your mobile provider may charge you for them. {{#sms}}If your phone can’t send them by itself, the finished message opens and you need to tap once to send it.{{/sms}}{{^sms}}Fambrella doesn’t send them by itself; it opens a finished message, and you need to tap once to send it.{{/sms}} With a silent SOS, the message doesn’t open, because nothing may appear on the screen; in that case, no text message is sent.
+- **SOS:** we can’t guarantee that your family will see the alert or come to help. In an emergency a member can choose who in the family is told. Text messages are sent on your own mobile plan, and your mobile provider may charge you for them. {{#sms}}If your phone can’t send them by itself, a ready-to-send message opens, and you need to tap once to send it.{{/sms}}{{^sms}}Fambrella doesn’t send them by itself; it opens a ready-to-send message, and you need to tap once to send it.{{/sms}} With a silent SOS, this message doesn’t open, because the screen must not show anything; in that case, no text message is sent.
 - **Siren:** it won’t sound if the phone is off or has no connection, if all its sounds are muted, alarms included, if it hasn’t been given the permissions it needs, or if protection is turned off in the app.
 - **Crash detection:** it may miss a crash, or go off when there hasn’t been one.
 - **Inactivity, safety timer, battery and arrival notifications:** they may come late or not at all.
@@ -82,18 +82,18 @@ What you write, your recordings and your photos belong to you. You give us only 
 
 ## Price{{#billing}} and subscription{{/billing}} {#price}
 
-{{#billing}}For the first 7 days you can use Fambrella with every feature free of charge, and no card is needed. This time starts when you sign in with an email address for the first time, and each address gets it once. After that you need a yearly subscription.{{/billing}}{{^billing}}Fambrella is free. There’s nothing to buy in the app.{{/billing}}
+{{#billing}}For the first 7 days, you can use Fambrella with every feature free of charge, and no card is needed. This free period starts when you first sign in with an email address, and each address gets it only once. After that, you need a yearly subscription.{{/billing}}{{^billing}}Fambrella is free. There’s nothing to buy in the app.{{/billing}}
 
 {{#billing}}
 - You buy the subscription on Google Play. You see the total price and the billing period before you buy.
-- A subscription is for one account and belongs to the account’s email address. It works on every device where you sign in with that address. Each account in a family needs its own subscription.
+- A subscription is for one account and is linked to that account’s email address. It works on every device where you sign in with that address. Each account in a family needs its own subscription.
 - Anyone under 18 may buy a subscription only with the consent of a parent or guardian.
 - The subscription is open-ended: until you cancel it, it renews every year and you’re charged again.
-- You can cancel at any time, without giving a reason, on the [Google Play subscriptions page](https://play.google.com/store/account/subscriptions). You can keep using Fambrella until the period you’ve paid for ends.
+- You can cancel at any time, without giving a reason, on the [Google Play subscriptions page](https://play.google.com/store/account/subscriptions). You can keep using Fambrella until the end of the period you’ve paid for.
 - If you change your mind within 14 days of buying, you can withdraw from the purchase and get your money back. Just write to us. Your other legal rights to a refund are not affected.
 - Uninstalling the app or deleting your account does not cancel the subscription.
 
-When the free days or the subscription end, Fambrella turns off for that account: its location isn’t sent, and questions and reminders don’t come. {{#alarms}}You can still send an SOS, and you still get SOS alerts, sirens and calls for help from your family.{{/alarms}}{{^alarms}}SOS and siren don’t work either.{{/alarms}} An SOS, a trip or a safety timer that is running at that moment continues until it ends. Your family can see that Fambrella is off on your phone. You don’t need a subscription to download your data, leave a family or delete your account.
+If you don’t subscribe after the free period, or if your subscription ends, Fambrella turns off for your account: your location is no longer sent, and you no longer get reminders or questions such as “How are you?”. {{#alarms}}You can still send an SOS, and you still get SOS alerts, sirens and calls for help from your family.{{/alarms}}{{^alarms}}SOS and siren don’t work either.{{/alarms}} An SOS, a trip or a safety timer that is running when Fambrella turns off continues until it ends. Your family can see that Fambrella is off on your phone. You don’t need a subscription to download your data, leave a family or delete your account.
 
 {{/billing}}
 ## Changes to the service {#service}
@@ -112,7 +112,7 @@ We are liable for our own fault as provided by law. These terms don’t reduce t
 
 ## Closing an account {#ending}
 
-You can delete your account at any time; the steps are on the page [Delete your account](page:delete). We can also close an account if these terms are seriously breached. We’ll then tell you why in writing and give you time to download your data. If someone’s safety is at risk, we can close the account immediately.
+You can delete your account at any time; the steps are on the [Delete your account](page:delete) page. We can also close an account if these terms are seriously breached. We’ll then tell you why in writing and give you time to download your data. If someone’s safety is at risk, we can close the account immediately.
 
 ## Law and disputes {#law}
 

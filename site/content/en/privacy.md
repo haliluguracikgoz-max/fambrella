@@ -11,7 +11,7 @@ binding: This is a translation. The Turkish text is binding.
 
 - Only the family members you choose can see your location, and you can see theirs. If you send an SOS, your whole family can see where you are until the SOS ends. You can choose in advance who gets a silent SOS.
 - We don’t show ads, we don’t sell your data and we don’t use any analytics or advertising services.
-- Location history is kept for 30 days. The route you took during an SOS and voice messages are deleted after 90 days.
+- Location history is kept for 30 days. Voice messages and the route you took during an SOS are deleted after 90 days.
 {{#health}}
 - Adding health information is optional. If you add it, we use it only to remind you about your medicines, to show your health card and to keep your family informed.
 {{/health}}
@@ -46,7 +46,7 @@ This policy covers the Fambrella app and this website. It also contains the info
 | **Motion sensors:** acceleration and movement | Detecting inactivity and crashes, saving battery | Raw readings never leave your phone and aren’t stored; we only receive results such as “in a vehicle” or “last movement 14:10” |
 | **Phone status:** model, Android and app version, an ID number for this installation, battery, sound mode, connection, when it was last used, permissions you’ve given, when it’s switched off | Knowing whether an alert got through, reporting a low battery or a phone that can’t be reached | Only the latest status; if you sign out on that phone, for another 90 days |
 {{#billing}}
-| **Subscription:** a licence code that we generate from your email address and that doesn’t reveal it; when your free days began, when your subscription ends, whether it renews and which store it was bought from; we never see your card details | Recognising your subscription on every device where you sign in with the same address, making sure the free days are used only once | 12 months after the free days or the subscription end, even if you delete your account |
+| **Subscription:** a licence code that we generate from your email address and that doesn’t reveal it; when your free period began, when your subscription ends, whether it renews and which store it was bought from; we never see your card details | Recognising your subscription on every device where you sign in with the same address, making sure the free period is used only once | Until 12 months after the end of your free period or subscription, even if you delete your account |
 {{/billing}}
 | **Technical logs:** IP address, date and time, the web address requested, app or browser version, errors | Security, finding errors, preventing abuse | Up to 30 days |
 
@@ -72,7 +72,7 @@ As your phone switches off, it also reports its last location. You decide whethe
 - **In an emergency:** when you send an SOS, your whole family can see your precise location until the SOS ends (12 hours at most), whatever your sharing settings are. If you belong to more than one family, the SOS goes to all of them. Leaving a family or signing out doesn’t end an SOS: everyone who got it can see it until it’s over. Afterwards they can still look at the route you took during the SOS; we delete this record after 90 days. An SOS starts by itself if a crash is detected and you don’t respond to the countdown, or if your answer “I need help” doesn’t reach our server in time.
 - **With a silent SOS:** you can choose in advance who it goes to. If you haven’t chosen anyone, it goes to your whole family{{#sms}} and, if a text message is needed, to your emergency contacts too{{/sms}}. Nobody but you can see your choice, not even admins.
 - **On a trip or with a safety timer:** if you start a trip, the people you chose can see your precise location until the trip ends. It ends by itself when you arrive, or at the latest 3 hours after your expected arrival. If a safety timer runs out and you don’t tap “I’m OK”, the people you chose can see your precise location, starting from when you set the timer. This ends when you tap “I’m OK”, or after 12 hours at the latest. If none of them can be reached, the alert goes to your close contacts and, if they can’t be reached either, to your whole family. This alert doesn’t include your location or your note; it only says that your timer has run out and that the people you chose couldn’t be reached.
-- **For children:** they decide for themselves what they share. Nobody else can turn it on or off for them, or lock it. If a child turns sharing off for an admin, switches to approximate location, joins the family with either of these settings or stops protection, the admins are told. The child reads this on the screen before confirming.
+- **For children:** they decide for themselves what they share. Nobody else can turn sharing on or off for them, or lock the setting. If a child turns sharing off for an admin, switches to approximate location, joins the family with either of these settings or stops protection, the admins are told. The child reads this on the screen before confirming.
 
 In your location history, each person sees only the times when they could see your precise location. They can still see those times if you stop sharing later. They can’t see the times when sharing was off, even if you turn it back on. We don’t use your location for advertising, and we don’t sell it to anyone.
 
@@ -96,7 +96,7 @@ These are the legal bases we rely on under the GDPR. Those under the KVKK are in
 {{#health}}
 | Health information | Explicit consent, Art. 6(1)(a) and 9(2)(a) |
 {{/health}}
-| Security, finding errors, preventing abuse, looking into what’s reported to us;{{#billing}} making sure the free days are used only once;{{/billing}} reaching emergency contacts and people who have been invited | Legitimate interests, Art. 6(1)(f) |
+| Security, finding errors, preventing abuse, looking into what’s reported to us;{{#billing}} making sure the free period is used only once;{{/billing}} reaching emergency contacts and people who have been invited | Legitimate interests, Art. 6(1)(f) |
 | Protecting the life of someone who is unable to give consent | Vital interests, Art. 6(1)(d){{#health}} and 9(2)(c){{/health}} |
 | Legal obligations and official requests | Legal obligation, Art. 6(1)(c) |
 
@@ -122,24 +122,24 @@ We don’t sell your data. We use these services only to run Fambrella:
 
 | Service | What it does | What it receives |
 |---|---|---|
-| **Railway** (Railway Corporation, USA) | Hosts our servers, our database and the files in Amsterdam | All the data listed above |
+| **Railway** (Railway Corporation, USA) | Hosts our servers, database and files in Amsterdam | All the data listed above |
 | **Resend** (Plus Five Five, Inc., USA) | Sends sign-in and deletion codes, invitations and SOS emails from Ireland, and keeps its records in the USA | Your email address, the content of the email (for an SOS, this includes your location) and whether it was delivered; kept for 30 days |
 {{#billing}}
-| **RevenueCat** (RevenueCat, Inc., USA) | Checks your purchase and tells us whether your subscription is still active; stores the data in the USA | Your licence code; your purchase record, meaning the product, price, dates and the number Google Play gave it; your phone’s model and language, Android and app version; the country your IP address points to. It doesn’t receive your name or email address |
+| **RevenueCat** (RevenueCat, Inc., USA) | Checks your purchase and tells us whether your subscription is still active; stores the data in the USA | Your licence code; your purchase record, meaning the product, price, dates and the number assigned by Google Play; your phone’s model and language, Android and app version; your IP address and the country it points to. It doesn’t receive your name or email address |
 {{/billing}}
 | **Google Play** (Google) | Distributes the app{{#billing}} and takes the subscription payment{{/billing}} | {{#billing}}Your purchase details and a code that is generated from your licence code and doesn’t identify you; Google itself is responsible for processing them{{/billing}}{{^billing}}Nothing from us; Google itself is responsible for processing your download details{{/billing}} |
 
-Notifications come to your phone directly from our own server. They don’t pass through any other company’s notification service. The map is loaded from our own server too. We don’t measure whether you open our emails or tap the links in them.
+Notifications come to your phone directly from our own server. They don’t pass through any other company’s notification service. The map comes from our own server too, or from a Railway server closer to you; no map company is involved. For up to 30 days, the technical logs show which part of the map was requested, together with your IP address but without your name. We don’t record whether you open our emails or tap the links in them.
 
 When an SOS starts, the family members who are alerted also get an email. It contains your name, the time the SOS started and where you are, and, unless the SOS is silent, your note and your phone number. Your location comes as a link that opens in Google Maps; if someone taps it, Google learns your location too. Emails and text messages that have been sent stay with the people who received them; we can’t delete them.
 
-Text messages (SMS) are sent only for an SOS. They go out from your phone, on your own mobile plan, and appear in your mobile provider’s records. If an SOS doesn’t reach our server, if no phone in your family rings, or if nobody looks at the alert within 3 minutes, {{#sms}}a text message goes to the family members and emergency contacts whose phone numbers are saved{{/sms}}{{^sms}}a finished message to the family members and emergency contacts whose phone numbers are saved opens on your phone, and one tap sends it{{/sms}}. It contains your name, the time and the same link to your location. If the SOS reaches only some of your family, only the others get a text message. {{#sms}}With a silent SOS, text messages go only to the people who are meant to get it.{{/sms}}{{^sms}}With a silent SOS, no text message is sent, because nothing may appear on the screen.{{/sms}}
+Text messages (SMS) are sent only for an SOS. They go out from your phone, on your own mobile plan, and appear in your mobile provider’s records. If an SOS doesn’t reach our server, if no phone in your family rings, or if nobody looks at the alert within 3 minutes, {{#sms}}a text message goes to the family members and emergency contacts whose phone numbers are saved{{/sms}}{{^sms}}a ready-to-send message opens on your phone, and one tap sends it to the family members and emergency contacts whose phone numbers are saved{{/sms}}. It contains your name, the time and the same link to your location. If the SOS reaches only some of your family, only the others get a text message. {{#sms}}With a silent SOS, text messages go only to the people who are meant to get it.{{/sms}}{{^sms}}With a silent SOS, this message doesn’t open and no text message is sent, because the screen must not show anything.{{/sms}}
 
 If a public authority makes a lawful request for data, we hand over only what we’re obliged to.
 
 ## Transfers abroad {#transfer}
 
-We store your data in the European Union, on servers in Amsterdam. Railway{{#billing}}, Resend and RevenueCat{{/billing}}{{^billing}} and Resend{{/billing}}, however, are companies based in the United States. Resend sends the emails from Ireland and stores the recipient’s address, the content of the email and whether it was delivered in the United States.{{#billing}} RevenueCat stores what it receives there too.{{/billing}} This means that your data is processed outside Türkiye, and some of it outside the European Union too.
+We store your data in the European Union, on servers in Amsterdam. However, Railway{{#billing}}, Resend and RevenueCat{{/billing}}{{^billing}} and Resend{{/billing}} are companies based in the United States. Resend sends the emails from Ireland and keeps its records in the United States: the recipient’s address, the content of the email and whether it was delivered.{{#billing}} RevenueCat also stores what it receives in the United States.{{/billing}} This means that your data is processed outside Türkiye, and some of it outside the European Union too.
 
 - Transfers from the European Economic Area are based on the European Commission’s standard contractual clauses; you can ask us for a copy. Railway and Resend have also joined the EU-US Data Privacy Framework.
 - Transfers from Türkiye are governed by Article 9 of the KVKK.
@@ -154,9 +154,9 @@ When you delete your account, your data is deleted from the live system immediat
 - **Technical logs and emails already sent:** up to 30 days.
 - **Shared entries:** places, calendar entries and list items you added for your family stay with the family, without your name.
 - **Family activity:** one entry with your name and role, saying that you left the family, stays for up to 90 days.
-- **Content reported to us:** if someone has reported you or one of your messages or photos, we delete that report 90 days after our review ends, and in any case within one year.
+- **Content reported to us:** if someone has reported you or one of your messages or photos, we delete that report 90 days after our review ends, and in any case no later than one year after we received it.
 {{#billing}}
-- **Subscription record:** your licence code and the dates of your subscription stay for 12 months after the free days or the subscription end. If you create an account with the same address again, this is how we recognise your subscription; the free days don’t start a second time.
+- **Subscription record:** your licence code and the dates of your subscription stay for 12 months after the end of your free period or subscription. If you create an account with the same address again during this time, this is how we recognise your subscription; the free period doesn’t start a second time.
 {{/billing}}
 - **Legal records:** if the law requires us to keep a record, we keep only that record, and only for the period required.
 
@@ -171,9 +171,9 @@ We process children’s data only for the purposes described here. A parent or g
 ## Security {#security}
 
 - All traffic between your phone and our server is encrypted. The database and the backups are stored in encrypted form too.
-- There are no passwords. Sign-in codes and session keys are stored on the server in unreadable form. If someone signs in to your account on a new device, your other devices are told right away.
+- There are no passwords. Sign-in codes and session keys are stored on the server in unreadable form. If someone signs in to your account on a new device, you’re told right away on your other devices.
 - The database can’t be reached from the internet.
-- We don’t write locations, messages{{#health}}, health information{{/health}} or email addresses into technical logs.
+- We don’t write your location, your messages{{#health}}, your health information{{/health}} or your email address into technical logs.
 
 No system is perfect. If a breach affects your data, we’ll inform the competent authority and you within the time set by law.
 
@@ -202,7 +202,7 @@ If we refuse your request, or if our answer isn’t good enough or doesn’t com
 You can do both in the app, under **Menu > Settings > Privacy and my data**:
 
 - **Download my data:** gives you your data in a single file. Two things are never in anyone’s file: information about a silent SOS, because someone else might see the file, and what others have reported to us, to protect them. You can ask us about both by email.
-- **Delete my account:** deletes your account and your data. If you can’t open the app, use the page [Delete your account](page:delete) instead.
+- **Delete my account:** deletes your account and your data. If you can’t open the app, use the [Delete your account](page:delete) page instead.
 
 ## Website and cookie {#website}
 
@@ -235,7 +235,7 @@ This section was prepared in line with Article 10 of the Turkish Personal Data 
 | Location{{#health}} and health card{{/health}} of a person who is unable to give consent | Protecting that person’s life and physical integrity | Actual impossibility of obtaining consent, Art. 5/2-b{{#health}} and 6/3-c{{/health}} |
 | Name, phone number, email address and relationship of emergency contacts and people who have been invited | Reaching them in an emergency, delivering the invitation | Legitimate interests, Art. 5/2-f |
 {{#billing}}
-| Licence code, start of the free days, dates and status of the subscription, store | Recognising the subscription; making sure the free days are used only once | Performance of a contract, Art. 5/2-c; legitimate interests, Art. 5/2-f |
+| Licence code, start of the free period, dates and status of the subscription, store | Recognising the subscription; making sure the free period is used only once | Performance of a contract, Art. 5/2-c; legitimate interests, Art. 5/2-f |
 {{/billing}}
 | IP address and technical logs; a message, photo or person reported to us, the reason for the report and its note | Keeping the service secure, finding errors, investigating and preventing abuse | Legitimate interests, Art. 5/2-f |
 
@@ -244,7 +244,7 @@ This section was prepared in line with Article 10 of the Turkish Personal Data 
 - **Railway Corporation (USA):** all the data above, for hosting our servers, database and files in Amsterdam.
 - **Plus Five Five, Inc. (Resend, USA):** the email address, the content of the email and whether it was delivered, for sending emails; an SOS email also contains the name, phone number and location.
 {{#billing}}
-- **RevenueCat, Inc. (USA):** licence code, purchase record, the phone’s model, language and versions, and the country, for checking the purchase and reporting the status of the subscription. Name and email address are not transferred.
+- **RevenueCat, Inc. (USA):** licence code, purchase record, the phone’s model, language and versions, IP address and country, for checking the purchase and reporting the status of the subscription. Name and email address are not transferred.
 - **Google (Google Play):** a code that is generated from your licence code and doesn’t identify you, so that it’s clear which account the purchase belongs to.
 {{/billing}}
 - **Members of your family:** for sharing and alerts within the family, according to their roles in the app and your sharing settings.

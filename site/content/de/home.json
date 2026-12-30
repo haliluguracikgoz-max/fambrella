@@ -44,11 +44,11 @@
   },
   "sos": {
     "title": "Wenn etwas passiert, bist du nicht allein.",
-    "text": "Halte den SOS-Knopf 2 Sekunden gedrückt. Die Handys deiner Familie klingeln, auch wenn sie auf lautlos stehen, und zeigen, wo du bist.",
+    "text": "Halte den SOS-Knopf 2 Sekunden gedrückt. Die Handys deiner Familie klingeln, auch auf lautlos. Bis das SOS endet, sehen alle, wo du bist, auch wer deinen Standort sonst nicht sehen darf.",
     "figure": { "title": "Lara braucht Hilfe", "place": "Nähe Lindenplatz, gerade eben", "coming": "Ich komme", "call": "Anrufen" },
     "items": [
       { "title": "Stilles SOS", "text": "Dein Handy bleibt still, und nichts auf dem Bildschirm verrät das SOS. Wer Bescheid bekommt, liest zuerst: „Nicht anrufen, nicht schreiben.“" },
-      { "title": "SOS per SMS", "text": "{{#sms}}Ohne Internet geht eine SMS mit deinem Standort an Familie und Notfallkontakte. Klingelt bei jemandem aus der Familie das Handy nicht, bekommt auch diese Person eine SMS.{{/sms}}{{^sms}}Ohne Internet bereitet dein Handy eine SMS mit deinem Standort vor. Mit einem Fingertipp schickst du sie an Familie und Notfallkontakte.{{/sms}}" },
+      { "title": "SOS per SMS", "text": "{{#sms}}Ohne Internet geht dein Standort per SMS an Familienmitglieder und Notfallkontakte, deren Nummer gespeichert ist. Klingelt bei jemandem aus der Familie das Handy nicht, bekommt auch diese Person eine SMS.{{/sms}}{{^sms}}Ohne Internet bereitet dein Handy eine SMS mit deinem Standort vor. Mit einem Fingertipp schickst du sie an Familienmitglieder und Notfallkontakte, deren Nummer gespeichert ist.{{/sms}}" },
       { "title": "Sicherheits-Timer", "text": "Allein auf dem Heimweg? Stell den Timer. Tippst du nicht rechtzeitig auf „Mir geht’s gut“, bekommen die Personen Bescheid, die du ausgesucht hast." },
       { "title": "Unfallerkennung", "text": "Schalte sie ein, wenn du magst. Bemerkt dein Handy im Auto einen harten Aufprall, zählt es 30 Sekunden herunter. Antwortest du nicht, schickt es deiner Familie ein SOS." },
       { "title": "Sirene", "text": "Damit klingelt ein Handy in deiner Familie, auch wenn es auf lautlos steht. Ob es wirklich klingelt, siehst du innerhalb von 10 Sekunden. Wer das bei dir darf, bestimmst du." }
@@ -83,10 +83,10 @@
       { "title": "Gemeinsamer Kalender", "text": "Termine und Geburtstage, an die dich dein Handy rechtzeitig erinnert." }
     ]
   },
-  "plans": {
-    "only": "plus",
-    "title": "Kostenlos und Plus",
-    "text": "Der einzige Unterschied ist der Standortverlauf: Kostenlos siehst du heute und gestern, mit Fambrella Plus die letzten 30 Tage."
+  "price": {
+    "only": "billing",
+    "title": "Die ersten 7 Tage sind kostenlos.",
+    "text": "Mit allen Funktionen und ohne Kartendaten. Danach kostet jedes Konto 4,99 US-Dollar im Jahr. Dein Abo gilt auf jedem Handy, auf dem du dich mit derselben E-Mail-Adresse anmeldest."
   },
   "end": {
     "title": "Unter dem Schirm ist noch Platz.",

@@ -44,7 +44,7 @@
   },
   "sos": {
     "title": "If things go wrong, you’re not alone.",
-    "text": "Hold the SOS button for 2 seconds. Your family’s phones ring, even on silent. Until the SOS ends, they all see where you are, even people you’ve turned location off for.",
+    "text": "Hold the SOS button for 2 seconds. Every phone in your family rings, even on silent. Until the SOS ends, everyone can see where you are, even people you’ve turned location off for.",
     "figure": { "title": "Mia needs help", "place": "Near West Park, just now", "coming": "I’m coming", "call": "Call" },
     "items": [
       { "title": "Silent SOS", "text": "Your phone makes no sound and the screen shows no sign of it. Anyone who gets the alert sees this first: “Don’t call, don’t text.”" },

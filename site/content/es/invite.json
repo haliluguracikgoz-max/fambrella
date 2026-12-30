@@ -26,10 +26,10 @@
   "codeHelp": "Si el enlace no se abre, escribe este código en la aplicación.",
   "copy": "Copiar código",
   "copied": "Copiado",
-  "valid": "La invitación es válida durante 48 horas y para un solo uso.",
+  "valid": "La invitación vale 48 horas y se usa una sola vez.",
   "invalid": {
     "title": "Esta invitación ya no es válida.",
-    "text": "Puede que haya expirado, que ya se haya usado o que la hayan retirado. Las invitaciones son válidas durante 48 horas y para un solo uso. Pide una nueva a quien te invitó.",
+    "text": "Puede que ya se haya usado, que la hayan retirado o que sea demasiado antigua. Cada invitación vale 48 horas y se usa una sola vez. Pide una nueva a quien te invitó.",
     "action": "¿Qué es Fambrella?"
   }
 }

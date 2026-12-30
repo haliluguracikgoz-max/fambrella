@@ -10,7 +10,7 @@ addressMissing: [Açık adres eklenecek]
 
 - Konumunu ailende kimlerin göreceğini tek tek sen seçersin. Seni görenleri sen de görürsün. SOS verirsen bütün ailen, SOS bitene kadar senin nerede olduğunu görür. Sessiz SOS’un kimlere gideceğini önceden seçebilirsin.
 - Reklam göstermeyiz, bilgilerini satmayız, analiz ya da reklam hizmeti kullanmayız.
-- Konum geçmişini 30 gün saklarız. SOS sırasında gittiğin yol ve sesli mesajlar 90 gün sonra silinir.
+- Konum geçmişini 30 gün saklarız. SOS sırasında gittiğin yolu ve sesli mesajlarını 90 gün sonra sileriz.
 {{#health}}
 - Sağlık bilgisi girmek isteğe bağlıdır. Girersen bu bilgileri yalnızca ilacını hatırlatmak, sağlık kartını göstermek ve ailene haber vermek için kullanırız.
 {{/health}}
@@ -45,7 +45,7 @@ Bu politika Fambrella uygulamasını ve bu web sitesini kapsar. Avrupa Birliği 
 | **Hareket sensörleri:** ivme ve hareket algılama | Hareketsizliği ve kazayı algılamak, pilden tasarruf etmek | Ham ölçümler telefonundan çıkmaz ve saklanmaz; bize yalnızca “araçta” ya da “son hareket 14.10” gibi sonuçlar gelir |
 | **Telefonun durumu:** model, Android ve uygulama sürümü, uygulamanın kurulum numarası, pil, ses modu, bağlantı, son kullanım zamanı, verilen izinler, telefonun kapanması | Bir uyarının ulaşıp ulaşmadığını bilmek, azalan pili ve ulaşılamayan telefonu haber vermek | Yalnızca son durum; o telefonda hesabından çıkarsan 90 gün daha |
 {{#billing}}
-| **Abonelik:** e-posta adresinden ürettiğimiz, adresini göstermeyen bir lisans kodu; ücretsiz sürenin başlangıcı, aboneliğin bitiş tarihi, yenilenip yenilenmediği ve hangi mağazadan alındığı; kart bilgini görmeyiz | Aynı adresle giriş yaptığın her cihazda aboneliğini tanımak, ücretsiz sürenin bir kez kullanılmasını sağlamak | Ücretsiz süre ya da abonelik bittikten sonra 12 ay, hesabını silsen de |
+| **Abonelik:** e-posta adresinden ürettiğimiz, adresini göstermeyen bir lisans kodu; ücretsiz sürenin başlangıcı, aboneliğin bitiş tarihi, yenilenip yenilenmeyeceği ve hangi mağazadan alındığı; kart bilgini görmeyiz | Aynı adresle giriş yaptığın her cihazda aboneliğini tanımak, ücretsiz sürenin bir kez kullanılmasını sağlamak | Ücretsiz süre ya da abonelik bittikten sonra 12 ay, hesabını silsen de |
 {{/billing}}
 | **Teknik kayıtlar:** IP adresi, tarih ve saat, istenen web adresi, uygulama ya da tarayıcı sürümü, hatalar | Güvenliği sağlamak, hataları bulmak, kötüye kullanımı önlemek | En çok 30 gün |
 
@@ -103,7 +103,7 @@ Meşru menfaate dayanan işlemeye itiraz edebilirsin. Hakkında yalnızca otomat
 
 ## Ailende kim neyi görür {#family}
 
-- **Bütün üyeler:** adını, fotoğrafını, rolünü, telefon numaranı; telefonunun pil, ses ve bağlantı durumunu; {{#health}}ruh halini, {{/health}}SOS uyarılarını, aile sohbetini, ortak takvimi, listeleri ve yerleri.{{#billing}} Aboneliğin biterse Fambrella’nın telefonunda kapalı olduğunu görürler; nedenini uygulama söylemez.{{/billing}}
+- **Bütün üyeler:** adını, fotoğrafını, rolünü, telefon numaranı; telefonunun pil, ses ve bağlantı durumunu; {{#health}}ruh halini, {{/health}}SOS uyarılarını, aile sohbetini, ortak takvimi, listeleri ve yerleri.{{#billing}} Aboneliğin biterse senin telefonunda Fambrella’nın kapalı olduğunu da görürler; uygulama nedenini söylemez.{{/billing}}
 - **Konumunu paylaştıkların:** nerede olduğunu. Tam konumunu paylaşıyorsan varış ve ayrılışlarını, o zamana ait konum geçmişini de görürler. Bir yerin sayfasında, senin oraya varışının ve oradan ayrılışının kimlere bildirildiği yazar.
 - **Yakınların:** bir sorun olunca önce haber alsın diye seçilen üyeler. Kimse seçilmediyse ailenin kurucusu yakının sayılır; kurucunun yakını ise aileye ilk katılan yetişkindir. Azalan pil, {{#health}}kaçırılan doz, {{/health}}yanıtsız kalan “Nasılsın?” ve hareketsizlik uyarıları önce onlara gider.{{#health}} İlaçlarını da görürler.{{/health}}
 - **Yöneticiler:** ayrıca {{#health}}ilaçlarını, sağlık kartını, {{/health}}güvenlik ayarlarını ve telefonunun koruma durumunu. Çocukların ve aile büyüklerinin acil durum kişilerini de görürler. Senin bir bilgini değiştirirlerse bunu kimin yaptığı sana bildirilir.
@@ -124,15 +124,15 @@ Bilgilerini satmayız. Şu hizmetleri yalnızca Fambrella’yı çalıştırmak 
 | **Railway** (Railway Corporation, ABD) | Sunucularımızı, veri tabanımızı ve dosyaları Amsterdam’da barındırır | Yukarıdaki bilgilerin tümü |
 | **Resend** (Plus Five Five, Inc., ABD) | Giriş ve silme kodlarını, davetleri ve SOS e-postalarını İrlanda’dan gönderir, kayıtlarını ABD’de tutar | E-posta adresin, e-postanın içeriği (SOS’ta konumun da) ve ulaşıp ulaşmadığı; 30 gün saklar |
 {{#billing}}
-| **RevenueCat** (RevenueCat, Inc., ABD) | Satın almanı doğrular, aboneliğinin sürüp sürmediğini bize bildirir; verileri ABD’de saklar | Lisans kodun; satın alma kaydın, yani ürün, fiyat, tarihler ve Google Play’in verdiği numara; telefonunun modeli, dili, Android ve uygulama sürümü; IP adresinden anlaşılan ülke. Adını ve e-posta adresini almaz |
+| **RevenueCat** (RevenueCat, Inc., ABD) | Satın almanı doğrular, aboneliğinin sürüp sürmediğini bize bildirir; verileri ABD’de saklar | Lisans kodun; satın alma kaydın, yani ürün, fiyat, tarihler ve Google Play’in verdiği numara; telefonunun modeli, dili, Android ve uygulama sürümü; IP adresin ve ondan anlaşılan ülke. Adını ve e-posta adresini almaz |
 {{/billing}}
-| **Google Play** (Google) | Uygulamayı dağıtır{{#billing}}, aboneliğin ödemesini alır{{/billing}} | {{#billing}}Satın alma bilgilerin ve lisans kodundan üretilmiş, seni tanıtmayan bir kod; Google bunları kendi sorumluluğunda işler{{/billing}}{{^billing}}Bizden bilgi almaz; indirme bilgilerini Google kendi sorumluluğunda işler{{/billing}} |
+| **Google Play** (Google) | Uygulamayı dağıtır{{#billing}}, aboneliğin ödemesini alır{{/billing}} | {{#billing}}Satın alma bilgilerin ve lisans kodundan üretilmiş, kim olduğunu göstermeyen bir kod; Google bunları kendi sorumluluğunda işler{{/billing}}{{^billing}}Bizden bilgi almaz; indirme bilgilerini Google kendi sorumluluğunda işler{{/billing}} |
 
-Bildirimler telefonuna doğrudan bizim sunucumuzdan gelir; başka bir şirketin bildirim hizmetinden geçmez. Harita da bizim sunucumuzdan yüklenir. E-postalarımızı açıp açmadığını ya da içlerindeki bağlantılara dokunup dokunmadığını ölçmeyiz.
+Bildirimler telefonuna doğrudan bizim sunucumuzdan gelir; başka bir şirketin bildirim hizmetinden geçmez. Harita da bizim sunucumuzdan ya da Railway’in sana daha yakın bir sunucusundan yüklenir; araya bir harita şirketi girmez. Haritanın hangi bölümünün istendiği, IP adresinle birlikte teknik kayıtlarda en çok 30 gün durur; adın orada yazmaz. E-postalarımızı açıp açmadığını ya da içlerindeki bağlantılara dokunup dokunmadığını ölçmeyiz.
 
 SOS başlayınca haber alan aile üyelerine e-posta da gider. İçinde adın, SOS’un başladığı saat ve nerede olduğun yazar; SOS sessiz değilse notun ve telefon numaran da bulunur. Konumunu Google Haritalar’da açılan bir bağlantı gösterir; biri ona dokunursa konumunu Google da öğrenir. Gönderilmiş e-postalar ve SMS’ler alan kişide kalır, onları biz silemeyiz.
 
-SMS yalnızca SOS için gönderilir. Senin telefonundan, senin hattınla gider ve operatörünün kayıtlarında yer alır. SOS sunucumuza ulaşmazsa, ailende kimsenin telefonu çalmazsa ya da 3 dakika içinde kimse uyarıya bakmazsa {{#sms}}SMS, telefon numarası kayıtlı aile üyelerine ve acil durum kişilerine gider{{/sms}}{{^sms}}hazır bir mesaj açılır; tek dokunuşla telefon numarası kayıtlı aile üyelerine ve acil durum kişilerine gönderirsin{{/sms}}. İçinde adın, saat ve konumunu gösteren aynı bağlantı bulunur. SOS ailenin bir kısmına ulaşırsa SMS yalnızca diğerlerine gider. {{#sms}}Sessiz SOS’ta ise SMS yalnızca sessiz SOS’u alacak kişilere gider.{{/sms}}{{^sms}}Sessiz SOS’ta bu mesaj açılmaz ve SMS gitmez, çünkü ekranda hiçbir şey görünmemelidir.{{/sms}}
+SMS yalnızca SOS için gönderilir. Senin telefonundan, senin hattınla gider ve operatörünün kayıtlarında yer alır. SOS sunucumuza ulaşmazsa, ailende kimsenin telefonu çalmazsa ya da 3 dakika içinde kimse uyarıya bakmazsa {{#sms}}SMS, telefon numarası kayıtlı aile üyelerine ve acil durum kişilerine gider{{/sms}}{{^sms}}hazır bir mesaj açılır; onu, telefon numarası kayıtlı aile üyelerine ve acil durum kişilerine tek dokunuşla gönderirsin{{/sms}}. İçinde adın, saat ve konumunu gösteren aynı bağlantı bulunur. SOS ailenin bir kısmına ulaşırsa SMS yalnızca diğerlerine gider. {{#sms}}Sessiz SOS’ta ise SMS yalnızca sessiz SOS’u alacak kişilere gider.{{/sms}}{{^sms}}Sessiz SOS’ta bu mesaj açılmaz ve SMS gitmez, çünkü ekranda hiçbir şey görünmemelidir.{{/sms}}
 
 Yetkili bir makam yasaya uygun biçimde isterse yalnızca vermek zorunda olduğumuz bilgiyi veririz.
 
@@ -155,7 +155,7 @@ Hesabını sildiğinde bilgilerin kullandığımız sistemden hemen (süren bir 
 - **Ailenin akışı:** adını, rolünü ve aileden ayrıldığını gösteren tek bir kayıt en çok 90 gün durur.
 - **Bize bildirilen içerik:** birisi bir mesajını, fotoğrafını ya da seni bize bildirdiyse o bildirimi incelememiz bittikten 90 gün sonra, en geç de bize ulaştıktan 1 yıl sonra sileriz.
 {{#billing}}
-- **Abonelik kaydı:** lisans kodun ve abonelik tarihlerin, ücretsiz süre ya da abonelik bittikten sonra 12 ay durur. Aynı adresle yeniden hesap açarsan aboneliğin böyle tanınır; ücretsiz süre ise ikinci kez başlamaz.
+- **Abonelik kaydı:** lisans kodun ve abonelik tarihlerin, ücretsiz süre ya da abonelik bittikten sonra 12 ay durur. Bu süre içinde aynı adresle yeniden hesap açarsan aboneliğin böyle tanınır, ücretsiz süre de ikinci kez başlamaz.
 {{/billing}}
 - **Yasal kayıtlar:** yasa bir kaydı saklamamızı gerektirirse yalnızca o kaydı ve yalnızca yasadaki süre kadar tutarız.
 
@@ -172,7 +172,7 @@ Fambrella herkese açık bir ağ değildir. Çocuk yalnızca kendi ailesindeki k
 - Telefonunla sunucumuz arasındaki bütün iletişim şifrelidir. Veri tabanı ve yedekler de şifreli saklanır.
 - Parola yoktur. Giriş kodları ve oturum anahtarları sunucuda okunamaz biçimde tutulur. Hesabına yeni bir cihazdan girilirse diğer cihazlarına hemen haber gider.
 - Veri tabanına internetten ulaşılamaz.
-- Teknik kayıtlara konum, mesaj{{#health}}, sağlık bilgisi{{/health}} ya da e-posta adresi yazmayız.
+- Teknik kayıtlara konumunu, mesajlarını{{#health}}, sağlık bilgilerini{{/health}} ya da e-posta adresini yazmayız.
 
 Hiçbir sistem kusursuz değildir. Bilgilerini etkileyen bir veri ihlali olursa yetkili kuruma ve sana, yasadaki süre içinde haber veririz.
 
@@ -243,14 +243,14 @@ Bu bölüm, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (Kanun) 10
 - **Railway Corporation (ABD):** Amsterdam’daki sunucu, veri tabanı ve dosya barındırma hizmeti için yukarıdaki verilerin tümü.
 - **Plus Five Five, Inc. (Resend, ABD):** e-posta gönderimi için e-posta adresi, e-postanın içeriği ve ulaşıp ulaşmadığı; SOS e-postasında ad, telefon numarası ve konum da vardır.
 {{#billing}}
-- **RevenueCat, Inc. (ABD):** satın almayı doğrulamak ve aboneliğin durumunu bildirmek için lisans kodu, satın alma kaydı, telefonun modeli, dili ve sürümleri ile ülke. Ad ve e-posta adresi aktarılmaz.
-- **Google (Google Play):** satın almanın hangi hesaba ait olduğu belli olsun diye, lisans kodundan üretilmiş ve seni tanıtmayan bir kod.
+- **RevenueCat, Inc. (ABD):** satın almayı doğrulamak ve aboneliğin durumunu bildirmek için lisans kodu, satın alma kaydı, telefonun modeli ve dili, Android ve uygulama sürümü, IP adresi ve ülke. Ad ve e-posta adresi aktarılmaz.
+- **Google (Google Play):** satın almanın hangi hesaba ait olduğu belli olsun diye, lisans kodundan üretilmiş, kim olduğunu göstermeyen bir kod.
 {{/billing}}
 - **Ailendeki üyeler:** aile içi paylaşım ve uyarılar için, onların uygulamadaki rollerine ve senin paylaşım ayarlarına göre.
 - **Acil durum kişilerin:** acil durumda sana yardım edebilmeleri için SMS ile adın, saat ve konumun.
 - **Yetkili kamu kurumları:** yalnızca hukuki yükümlülük varsa ve onun gerektirdiği kadar.
 
-Veriler Hollanda’daki sunucularda saklanır. E-postalar İrlanda’dan gönderilir, kayıtları ABD’de tutulur.{{#billing}} RevenueCat’e aktarılanlar da ABD’de saklanır.{{/billing}} Veriler bu yüzden Kanun’un 9. maddesi kapsamında yurt dışına aktarılır.
+Veriler Hollanda’daki sunucularda saklanır. E-postalar İrlanda’dan gönderilir, kayıtları ABD’de tutulur.{{#billing}} RevenueCat’e aktarılanlar da ABD’de saklanır.{{/billing}} Bu yüzden veriler Kanun’un 9. maddesi kapsamında yurt dışına aktarılır.
 
 ### 4. Kişisel veri toplamanın yöntemi
 

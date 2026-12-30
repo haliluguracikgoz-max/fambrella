@@ -4,20 +4,20 @@
   "back": "Cancelar",
   "code": {
     "title": "Digite o código.",
-    "text": "Enviamos um código de seis dígitos para {email}. O código vale por 10 minutos. Se não encontrar o e-⁠mail, olhe também na caixa de spam.",
+    "text": "Enviamos um código de seis dígitos para {email}. O código vale por 10 minutos. Se não encontrar o e-mail, olhe também na caixa de spam.",
     "label": "Código recebido por e-mail",
-    "warning": "Sua conta e seus dados serão excluídos. Isso não pode ser desfeito.",
-    "delete": "Excluir minha conta",
+    "warning": "Sua conta e seus dados serão apagados. Isso não pode ser desfeito.",
+    "delete": "Apagar minha conta",
     "again": "Enviar novo código"
   },
   "families": {
-    "title": "A família também será excluída.",
-    "text": "Como você é admin principal, excluir sua conta também exclui cada família listada abaixo, para todos os membros, com tudo o que foi compartilhado nela. Se quiser que a família continue, passe antes esse papel para outro membro adulto, no aplicativo.",
-    "delete": "Excluir conta e família"
+    "title": "A família também será apagada.",
+    "text": "Como você é admin principal, apagar sua conta também apaga cada família listada abaixo, para todos os membros, com tudo o que foi compartilhado nela. Se quiser que a família continue, use antes o app para passá-la para outro membro adulto.",
+    "delete": "Apagar conta e família"
   },
   "done": {
     "title": "Não há mais nenhuma conta com este e-mail.",
-    "text": "Qualquer conta aberta com {email} foi excluída, junto com os dados dela. Se você tem outra conta, com outro e-⁠mail, exclua essa conta separadamente.{{#plus}} Se você tem o Fambrella Plus, cancele a assinatura no Google Play.{{/plus}}",
+    "text": "Qualquer conta aberta com {email} foi apagada, junto com os dados dela. Se você tem outra conta, com outro e-mail, apague essa conta separadamente.{{#billing}} Se você tem uma assinatura, cancele também no Google Play.{{/billing}}",
     "home": "Voltar para o início"
   },
   "errors": {
