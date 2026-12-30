@@ -10,17 +10,7 @@ import { tripFollowers, trips } from '../../db/schema/index.ts';
 import { whereIs, whereText } from '../sos/where.ts';
 import { isBelievable } from './eta.ts';
 import type { Trip, TripQuery, Way } from './shapes.ts';
-import {
-  circleOf,
-  closesAt,
-  idsOf,
-  isRunning,
-  justAfter,
-  LATE,
-  SILENT,
-  withFollowers,
-  type Running,
-} from './trips.ts';
+import { circleOf, closesAt, idsOf, isRunning, LATE, SILENT, withFollowers, type Running } from './trips.ts';
 
 /** Who sees which trip, and how much of it. Only the traveller and the followers know that there is one. */
 
@@ -81,7 +71,8 @@ export async function wayOf(ctx: Ctx, me: Member, id: string): Promise<Way> {
   const { memberId, startedAt, endedAt } = await tripOf(ctx, me, id);
   const traveller = (await ctx.access.everybody(me.familyId)).find((member) => member.id === memberId);
   if (!traveller) return { points: [] };
-  const fixes = await ctx.positions.trail(me, traveller, startedAt, justAfter(endedAt ?? ctx.clock.now()));
+  const until = endedAt ? new Date(endedAt.getTime() + 1) : undefined;
+  const fixes = await ctx.positions.trail(me, traveller, startedAt, until);
   return {
     points: fixes
       .filter(isBelievable)
