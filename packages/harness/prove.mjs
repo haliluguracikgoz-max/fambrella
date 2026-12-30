@@ -655,8 +655,6 @@ const steps = {
       await sh(`input text ${PIN}; input keyevent ENTER`);
       await sleep(3000);
     };
-    // Not the title: the app itself may be on the same phone and say the same.
-    const ours = 'runs since';
     const readable = async (text, ms = 20_000) => !!(await until(async () => (await screen()).some((n) => n.text.includes(text)), ms, 1000));
     await locate('grant', 'COARSE', 'FINE', 'BACKGROUND');
     await shared(true);
@@ -666,6 +664,8 @@ const steps = {
     say(await sh(`locksettings set-pin ${PIN}`));
     await locked();
     const before = await notice();
+    // The line that is seen without unfolding. Not the title: the app itself may be on the same phone and say the same.
+    const ours = before?.text.split('\n')[0] || 'nothing';
     result(`the permanent notification: ${JSON.stringify(before)}`, before?.vis === 'PUBLIC');
     result('… it says that the location is shared', /paylaşılıyor/.test(before?.text ?? ''));
     result('… and can be read on the locked phone', await readable(ours));
@@ -677,12 +677,14 @@ const steps = {
     result('… and can still be read', await readable(ours));
     await picture('lockscreen-2-silent-sos');
     const locals = async () => (await sh('dumpsys notification --noredact')).split('NotificationRecord(').slice(1).filter((r) => r.includes(`pkg=${APP}`))
-      .map((r) => ({ tag: r.match(/tag=(\S+)/)?.[1], local: /\bflags=(\S+)/.exec(r)?.[1].includes('LOCAL_ONLY') }));
+      .map((r) => ({ tag: r.match(/tag=(\S+)/)?.[1], local: /\bflags=(\S+)/.exec(r)?.[1].includes('LOCAL_ONLY'), at: Number(r.match(/mUpdateTimeMs=(\d+)/)?.[1]) }));
+    // What lay there before the SOS has been on the watch already. Only what is posted from now on can give it away.
+    const known = new Map((await locals()).map((n) => [n.tag, n.at]));
     await deliver('chat');
     await deliver('arrival');
     await sleep(3000);
-    const during = await locals();
-    result(`… nothing of it goes to a watch: ${during.map((n) => `${n.tag}${n.local ? '' : ' (goes)'}`).join(', ')}`, during.length >= 4 && during.every((n) => n.local));
+    const during = (await locals()).filter((n) => known.get(n.tag) !== n.at);
+    result(`… nothing of it goes to a watch: ${during.map((n) => `${n.tag}${n.local ? '' : ' (goes)'}`).join(', ')}`, during.length >= 2 && during.every((n) => n.local));
     await tell('sos-end');
     await sleep(4000);
     result('… nor after its end', JSON.stringify(await notice()) === JSON.stringify(before));
@@ -702,7 +704,18 @@ const steps = {
     await tell('sos', 'silent');
     result('… a silent SOS now: connected after', await connected(since), 30_000);
     await sleep(3000);
-    const hidden = async () => (await service()) && (await notice())?.vis === 'SECRET' && !(await readable(ours, 3000)) && !(await readable('paylaşılıyor', 3000));
+    // Android shows the notification of a service up to ten seconds late. Not one of its states may be readable.
+    const hidden = async () => {
+      const seen = new Set();
+      const end = Date.now() + 15_000;
+      while (Date.now() < end) {
+        seen.add((await notice())?.vis ?? 'not there');
+        if ((await screen()).some((n) => n.text.includes(ours))) seen.add('READ');
+        await sleep(300);
+      }
+      say(`states: ${[...seen].join(', ')}`);
+      return (await service()) && seen.has('SECRET') && !seen.has('PUBLIC') && !seen.has('PRIVATE') && !seen.has('READ');
+    };
     result('… the service runs, and the lock screen does not show it', await hidden());
     await picture('lockscreen-4-stopped-silent-sos');
     since = Date.now();
