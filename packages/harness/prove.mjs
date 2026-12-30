@@ -220,7 +220,9 @@ const steps = {
     result('an ordinary envelope arrives', (await deliver('arrival')).ms, 5000);
     say((await logs(/guards:/)).join('').replace(/.*guards: /, ''));
     // Later steps say "no service", "no alarm", "no file". That means nothing unless this script sees them now.
-    const there = { alarms: (await alarms()).length, files: (await files()).length, notifications: (await notifications()).length };
+    const there = { alarms: (await alarms()).length, notifications: (await notifications()).length };
+    // Android shows the files of a release build to nobody. The steps that need them, or end the process, need a debug build.
+    if (!/not debuggable/.test(await sh(`run-as ${APP} id`))) there.files = (await files()).length;
     if (!isLean) there.service = await service();
     result(`the script sees ${JSON.stringify(there)}`, Object.values(there).every(Boolean));
   },
