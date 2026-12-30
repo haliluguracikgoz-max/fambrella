@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
-import { addDays, iso, weekday } from '../lib/time.mjs';
-import { clock, prescribe, soon, wordsOf } from './stage.mjs';
+import { addDays, iso, timeOf, weekday } from '../lib/time.mjs';
+import { clock, prescribe, runsOut, soon, wordsOf } from './stage.mjs';
 
 /** Nermin has agreed that we store her medicines, and Ayşe hears first when something is wrong with her. */
 async function withNermin({ household }, others = {}) {
@@ -13,7 +13,7 @@ async function withNermin({ household }, others = {}) {
 const answer = (person, dose, state, at) => person.post(`/doses/${dose.id}`, { state, at: iso(at) });
 const dosesOf = (person, from, to = from) => person.list(`/doses?memberId=${person.id}&from=${from}&to=${to}`);
 
-export default feature(2, 'Medication', ({ proves }) => {
+export default feature(2, 'Medication', ({ proves, onPhone }) => {
   proves('A medicine has a name, dose text, times of day, days (daily, chosen weekdays, or every N days), start and optional end, note, and how many units are left and used per dose.', async ({ household, world }) => {
     const { ayse } = await household({ ayse: 'owner' });
     await ayse.app.consent('health');
@@ -119,6 +119,139 @@ export default feature(2, 'Medication', ({ proves }) => {
     await nermin.make(`/meds/${med.id}/restock`, { add: 30 });
     assert.equal(await left(), 31);
   }, { within: '3 min' });
+
+  proves('**When Fambrella is off on the phones of all close contacts** ("The subscription"), the admins and caregivers whose app is on are told in their place, about a missed dose and about a low box.', async (stage) => {
+    const { world } = stage;
+    const { ayse, mehmet, elif, can, nermin } = await withNermin(stage, { mehmet: 'adult', elif: 'caregiver', can: 'child' });
+    await nermin.put(`/members/${nermin.id}/close-contacts`, { memberIds: [mehmet.id] });
+    await runsOut(stage, mehmet);
+    await world.until('08:30');
+    await prescribe(nermin, nermin, { stock: { left: 6, perDose: 1 } });
+    await world.until('09:31');
+    for (const person of [ayse, elif]) await person.hears('meds', 'Nermin', 'almamış görünüyor');
+    const [dose] = await dosesOf(nermin, world.today());
+    await answer(nermin, dose, 'taken', world.now());
+    await world.pass('2 min');
+    for (const person of [ayse, elif]) await person.hears('meds', 'Nermin', 'Tansiyon ilacı azalıyor');
+    for (const person of [mehmet, can]) await person.hearsNothing(null, 'Nermin');
+  });
+
+  /** Only Mehmet and Can are left, who may not know that Nermin takes something. */
+  async function withStrangers(stage) {
+    const people = await withNermin(stage, { mehmet: 'adult', can: 'child' });
+    const { ayse, mehmet, can, nermin } = people;
+    await nermin.put(`/members/${nermin.id}/close-contacts`, { memberIds: [ayse.id] });
+    await runsOut(stage, ayse);
+    await stage.world.until('08:30');
+    for (const { phone } of [mehmet, can, nermin]) phone.envelopes.clear();
+    return people;
+  }
+
+  proves('When there is none of them either, the rest of the family hears of a missed dose that the person does not answer and that a call would be good, and afterwards that it is no longer needed.', async (stage) => {
+    const { world } = stage;
+    const { mehmet, can, nermin } = await withStrangers(stage);
+    await prescribe(nermin, nermin);
+    await world.until('09:31');
+    for (const person of [mehmet, can]) await person.hears('safety', 'Nermin yanıt vermiyor', 'arar mısın');
+    const [dose] = await dosesOf(nermin, world.today());
+    await answer(nermin, dose, 'taken', world.now());
+    await world.pass('2 min');
+    for (const person of [mehmet, can]) await person.hears('safety', 'Nermin', 'aramana gerek kalmadı');
+  });
+
+  proves('Not a word says what about, because only those named below may know that somebody takes medicine; a low box is then told to the person alone.', async (stage) => {
+    const { world } = stage;
+    const { mehmet, can, nermin } = await withStrangers(stage);
+    await prescribe(nermin, nermin, { stock: { left: 6, perDose: 1 } });
+    await world.until('09:31');
+    const [dose] = await dosesOf(nermin, world.today());
+    await answer(nermin, dose, 'taken', world.now());
+    await world.pass('2 min');
+    await nermin.hears('meds', 'Tansiyon ilacı azalıyor');
+    for (const person of [mehmet, can]) {
+      await person.hears('safety', 'Nermin yanıt vermiyor');
+      await person.hears('safety', 'Nermin', 'aramana gerek kalmadı');
+      const seen = [...person.phone.envelopes.all(), await person.app.get('/notifications'), await person.get('/feed')];
+      assert.doesNotMatch(JSON.stringify(seen), /ilaç|ilac|\bdoz|tablet|kutu|hatırlat|dose|meds|medic|stock|remind/i);
+    }
+  });
+
+  onPhone('The page of a medicine says who is told now, and also when it is nobody.', 'the page');
+
+  proves('When the app of the person themselves is off, nothing reminds them, so nobody is told that a dose was missed, and no page says that it looks forgotten.', async (stage) => {
+    const { world } = stage;
+    const { ayse, nermin } = await withNermin(stage);
+    await world.until('08:30');
+    await prescribe(ayse, nermin);
+    await nermin.phone.configured(({ reminders }) => reminders.length > 0, { what: 'the reminder' });
+    await runsOut(stage, nermin);
+    await nermin.phone.configured(({ reminders }) => reminders.length === 0, { what: 'that nothing rings' });
+    await world.until('10:00');
+    await nermin.phone.rang.none('dose');
+    await ayse.hearsNothing('meds');
+  });
+
+  /** What Ayşe, who looks after Nermin, and Can read when her app is switched off. */
+  async function noticeOfOff(stage) {
+    const { ayse, can, nermin } = await withNermin(stage, { can: 'child' });
+    await prescribe(ayse, nermin);
+    await runsOut(stage, nermin);
+    return Promise.all([ayse, can].map(async ({ phone }) => wordsOf(await phone.envelopes.next('member.off'))));
+  }
+
+  proves('Whoever may see the medicines reads that in the one notice that Fambrella is off, if the person has a medicine that would still ring, and on the pages of the medicines.', async (stage) => {
+    const [ayse] = await noticeOfOff(stage);
+    assert.match(ayse, /Nermin/);
+    assert.match(ayse, /İlaç hatırlatmaları durdu/);
+  });
+
+  proves('Everybody else reads the notice without it.', async (stage) => {
+    const [, can] = await noticeOfOff(stage);
+    assert.match(can, /Nermin/);
+    assert.doesNotMatch(can, /ilaç/i);
+  });
+
+  proves('On a journey every dose moves to its time on the new clock.', async (stage) => {
+    const { world } = stage;
+    const { nermin } = await withNermin(stage);
+    await world.until('10:00');
+    await prescribe(nermin, nermin, { times: ['21:00'] });
+    nermin.phone.timezone = 'Europe/London';
+    await world.pass('16 min');
+    await soon(async () => {
+      const [dose] = await dosesOf(nermin, world.today());
+      assert.equal(dose.time, '21:00');
+      assert.equal(timeOf(Date.parse(dose.dueAt), 'Europe/London'), '21:00');
+    });
+  });
+
+  proves('One that would come sooner than half its usual distance after the one before falls away, and the week says why.', async (stage) => {
+    const { world } = stage;
+    const { nermin } = await withNermin(stage);
+    await world.until('08:30');
+    nermin.phone.timezone = 'America/Phoenix';
+    await world.pass('16 min');
+    await soon(async () => assert.equal((await nermin.app.get('/me')).user.timezone, 'America/Phoenix'));
+    await prescribe(nermin, nermin, { times: ['09:00', '21:00'] });
+    // Ten hours behind Istanbul: nine in the evening there is seven in the morning here.
+    await world.until('07:01');
+    const evening = await soon(async () => {
+      const dose = (await dosesOf(nermin, world.today(-1))).find(({ time }) => time === '21:00');
+      assert.equal(dose.state, 'due');
+      return dose;
+    });
+    await answer(nermin, evening, 'taken', world.now());
+    // At home it is seven, and at nine the next tablet would be due.
+    nermin.phone.timezone = world.zone;
+    await world.pass('16 min');
+    await soon(async () => {
+      const [morning, night] = await dosesOf(nermin, world.today());
+      assert.deepEqual([morning.time, morning.state, morning.at], ['09:00', 'skipped', null]);
+      assert.deepEqual([night.time, night.state], ['21:00', 'upcoming']);
+    });
+    await world.until('09:10');
+    await nermin.phone.rang.none('dose', { during: 0 });
+  });
 
   proves('The person, admins and caregivers can edit, the close contacts can look.', async (stage) => {
     const { ayse, nermin, mehmet, zeynep, elif } = await withNermin(stage, { mehmet: 'adult', zeynep: 'child', elif: 'caregiver' });

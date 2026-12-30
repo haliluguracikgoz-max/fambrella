@@ -66,6 +66,12 @@ export function talkOf(one, other) {
 export const write = (person, body, { to, id = randomUUID(), kind = 'text' } = {}) =>
   person.post(`/conversations/${to ? talkOf(person, to) : person.fid}/messages`, { id, kind, body });
 
+/** The licence of these people is over, and their phones know it. */
+export async function runsOut({ dev }, ...people) {
+  for (const { email } of people) await dev.licence(email, 'ended');
+  for (const { phone } of people) await phone.configured(({ off }) => off === true, { what: 'that it is off' });
+}
+
 /** A medicine of somebody who has agreed that we store such things. */
 export const prescribe = (writer, person, more = {}) => writer.make('/meds', {
   memberId: person.id, name: 'Tansiyon ilacı', dose: '1 tablet', times: ['09:00'], days: { kind: 'daily' }, ...more,

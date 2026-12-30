@@ -7,6 +7,7 @@ import type { Words } from '../../core/notify.ts';
 import { earlier, plus, type Duration } from '../../core/time.ts';
 import { doses } from '../../db/schema/index.ts';
 import { hasFallenAway, heard, ON_TIME } from './answers.ts';
+import { outcomeOf } from './counted.ts';
 import { answerDoses } from './doses.ts';
 import { byTime, dosesWhere, type MedDose } from './rows.ts';
 import { namesOf } from './tell.ts';
@@ -151,10 +152,17 @@ export async function onButton(
   { me, payload, at }: ActionCall<'meds.answer'>,
 ): Promise<ActionAnswer> {
   try {
-    await answerDoses(ctx, me, payload.doseIds, { state: payload.state, at });
+    const { doses: answered, left } = await answerDoses(ctx, me, payload.doseIds, {
+      state: payload.state,
+      at,
+    });
+    return await outcomeOf(ctx, me, answered.length, left);
   } catch (error) {
-    // The plan has changed since, or it is far too early. That is an answer, not a failure.
+    // The medicine was deleted meanwhile. That is an answer, not a failure.
     if (!(error instanceof AppError)) throw error;
-    return { message: error.text ?? { key: 'meds.notPlanned' } };
+    return {
+      message: error.text ?? { key: 'meds.notPlanned' },
+      outcome: { counted: false, reason: 'gone' },
+    };
   }
 }

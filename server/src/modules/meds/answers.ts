@@ -14,7 +14,7 @@ export const isTaken = (state: DoseState) => state === 'taken' || state === 'lat
 export const hasFallenAway = ({ state, at }: Pick<Answered, 'state' | 'at'>) =>
   state === 'skipped' && at === null;
 
-interface Answered {
+export interface Answered {
   dueAt: Date;
   state: DoseState;
   /** When it was answered, null while it is not. */
@@ -45,6 +45,33 @@ export function afterAnswer(
       if (!before || at < before) return 'same';
       return { state: 'open', at: null };
   }
+}
+
+/** Why an answer does not count. */
+export type NotCounted =
+  | { reason: 'tooEarly'; dueAt: Date }
+  | { reason: 'tooLate' }
+  | { reason: 'alreadyTaken' | 'alreadySkipped'; at: Date; by: string | null };
+
+/**
+ * Null when the answer of `meId` counts. "Taken" counts only once, also when the second one brings the earlier time:
+ * two people may have given the same tablet, and whoever hears nothing gives another one.
+ */
+export function whyNot(
+  dose: Answered & { byId: string | null },
+  answer: { state: 'taken' | 'skipped' | 'due'; at: Date },
+  next: ReturnType<typeof afterAnswer>,
+  meId: string,
+): NotCounted | null {
+  if (next === 'tooEarly') return { reason: 'tooEarly', dueAt: dose.dueAt };
+  if (next === 'tooOld') return { reason: 'tooLate' };
+  const { state, at, byId: by } = dose;
+  if (answer.state === 'due' || !at) return null;
+  if (!isTaken(state))
+    return answer.state === 'taken' && next === 'same' ? { reason: 'alreadySkipped', at, by } : null;
+  // A phone sends the same answer again when it did not hear that the first one had arrived.
+  const isSent = answer.state === 'taken' && by === meId && at.getTime() === answer.at.getTime();
+  return !isSent && (answer.state === 'taken' || next === 'same') ? { reason: 'alreadyTaken', at, by } : null;
 }
 
 /** With the answer that some must not hear of yet, see `held`. */

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { ms } from '../lib/time.mjs';
-import { AT, ids, near, prescribe, running, soon, sosOf, wordsOf, write } from './stage.mjs';
+import { AT, ids, near, prescribe, running, runsOut, soon, sosOf, wordsOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', nermin: 'elder' };
 
@@ -16,12 +16,6 @@ async function beginner({ somebody, dev }, key, like) {
   await person.signIn();
   await person.app.patch('/me', { displayName: person.name });
   return person;
-}
-
-/** Their time is over, and their phone knows it. */
-async function runsOut({ dev }, ...people) {
-  for (const { email } of people) await dev.licence(email, 'ended');
-  for (const { phone } of people) await phone.configured(({ off }) => off === true, { what: 'that it is off' });
 }
 
 async function isClosed(person, method, path, body) {
