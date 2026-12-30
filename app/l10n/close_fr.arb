@@ -1,0 +1,5 @@
+{
+  "@@locale": "fr",
+  "closeTitle": "{whose, select, mine{Qui prévenir en premier pour vous ?} other{Qui prévenir en premier pour {name} ?}}",
+  "closeNobody": "Si personne n’est choisi, nous prévenons d’abord un adulte de la famille"
+}
