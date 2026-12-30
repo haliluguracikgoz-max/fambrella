@@ -114,6 +114,7 @@ class FbAvatar extends StatelessWidget {
     this.size = 44,
     this.state = FbPersonState.ok,
     this.onCanopy = false,
+    this.onSun = false,
     super.key,
   });
 
@@ -128,6 +129,11 @@ class FbAvatar extends StatelessWidget {
   /// The canopy is dark in both themes, so its badges use the bright tones.
   final bool onCanopy;
 
+  /// On the lit panel. Yellow must not shine through a pale face, it would look ill.
+  final bool onSun;
+
+  static final _arabic = RegExp(r'\p{Script=Arabic}', unicode: true);
+
   static String initial(String name) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return '?';
@@ -138,13 +144,24 @@ class FbAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final photo = FbPhotos.maybe(context, photoUrl);
-    final (tint, onTint) = switch (colorIndex) {
+    var (tint, onTint) = switch (colorIndex) {
       final index? => (c.tint(index), FbColors.inkOnTint),
       null => (c.plus, c.ink),
     };
-    final letter = Center(
+    final isPaleOnSun = onSun && state.dimmed;
+    if (isPaleOnSun) {
+      tint = Color.alphaBlend(tint.withValues(alpha: 0.36), Colors.white);
+      onTint = FbColors.inkOnTint.withValues(alpha: 0.56);
+    }
+    final sign = initial(name);
+    final letter = Container(
+      alignment: Alignment.center,
+      // Most Arabic letters reach below the line, so the middle of the line is too low.
+      padding: EdgeInsets.only(
+        bottom: _arabic.hasMatch(sign) ? size * 0.06 : 0,
+      ),
       child: Text(
-        initial(name),
+        sign,
         textScaler: TextScaler.noScaling,
         style: TextStyle(
           fontFamily: FbType.family,
@@ -166,6 +183,7 @@ class FbAvatar extends StatelessWidget {
             : Image(
                 image: photo,
                 fit: BoxFit.cover,
+                opacity: isPaleOnSun ? const AlwaysStoppedAnimation(0.5) : null,
                 gaplessPlayback: true,
                 errorBuilder: (_, _, _) => letter,
                 frameBuilder: (_, child, frame, sync) =>
@@ -173,7 +191,7 @@ class FbAvatar extends StatelessWidget {
               ),
       ),
     );
-    if (state.dimmed) {
+    if (state.dimmed && !isPaleOnSun) {
       face = Opacity(opacity: onCanopy ? 0.45 : 0.5, child: face);
     }
 
