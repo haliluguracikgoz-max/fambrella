@@ -1,7 +1,7 @@
 {
-  "mailSubject": "{reason, select, child {VIOLÊNCIA CONTRA CRIANÇA} danger {PERIGO} harassment {Insulto ou assédio} sexual {Conteúdo sexual} other {Outro motivo}}: {kind, select, message {uma mensagem foi denunciada} photo {uma foto foi denunciada} other {uma pessoa foi denunciada}}",
+  "mailSubject": "{reason, select, child {VIOLÊNCIA CONTRA CRIANÇA} danger {PERIGO} harassment {Ofensa ou assédio} sexual {Conteúdo sexual} other {Outro motivo}}: {kind, select, message {uma mensagem foi denunciada} photo {uma foto foi denunciada} other {uma pessoa foi denunciada}}",
   "mailTitle": "{kind, select, message {Uma mensagem foi denunciada} photo {Uma foto foi denunciada} other {Uma pessoa foi denunciada}}",
-  "mailReason": "Motivo: {reason, select, child {violência contra criança} danger {perigo} harassment {insulto ou assédio} sexual {conteúdo sexual} other {outro motivo}}. Tome providências em até {hours} horas.",
+  "mailReason": "Motivo: {reason, select, child {violência contra criança} danger {perigo} harassment {ofensa ou assédio} sexual {conteúdo sexual} other {outro motivo}}. Tome providências em até {hours} horas.",
   "mailHow": "De propósito, este e-mail não mostra o que foi denunciado. Leia no servidor: node scripts/reports.ts show {id}",
   "export": "As denúncias não fazem parte deste arquivo. Para proteger quem denuncia, não mostramos denúncias a ninguém. Se você tiver dúvidas sobre uma denúncia sua, escreva para nós."
 }

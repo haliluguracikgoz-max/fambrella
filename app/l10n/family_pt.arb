@@ -4,12 +4,12 @@
   "familyInviteTitle": "Convidar para a família",
   "familyInviteRow": "Convidar alguém",
   "familyCall": "Ligar",
-  "familySettingsTitle": "{name}: ajustes",
+  "familySettingsTitle": "Ajustes de {name}",
   "familySettings": "Ajustes",
   "familyInvitationTitle": "Um convite para entrar na família",
   "familyInvitationBody": "{name} convidou você para entrar em {family}.",
   "familyAccept": "Entrar na família",
-  "familySignInFirst": "Entrar e participar",
+  "familySignInFirst": "Entrar na conta primeiro",
   "familyInvitationGone": "Este convite não vale mais",
   "familyInvitationGoneBody": "Um convite vale por 48 horas e só pode ser usado uma vez. Peça outro."
 }

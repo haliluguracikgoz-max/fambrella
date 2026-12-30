@@ -66,14 +66,21 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 | end (an SOS, a trip, a timer) | Encerrar, when somebody does it (Ayşe encerrou o SOS); Terminou, when it is over (O SOS terminou) | Finalizar, Cancelar, Acabou |
 | "Don't call, don't text" | Não ligue nem mande mensagem, the same in the app, on the lock screen, by SMS and by e-mail | Não ligue nem escreva: "write what?" |
 | the note to an SOS | Recado | Nota |
-| sign-in, signed in, sign out another device | Acesso (Novo acesso), a conta está aberta, Desconectar | Login, sessão |
+| sign-in, signed in, sign out another device | Acesso (Novo acesso), a conta está conectada, Desconectar | Login, sessão; conta aberta: that is one in a bank |
 | basket of a shopping list | No carrinho | Na cesta |
 | settings | Ajustes for those of the app, Configurações for those of the phone | one word for both |
 | sound the siren | Tocar a sirene; a sirene toca | Acionar, Disparar |
+| the role of somebody | função | papel: "mudou seu papel na família" is a family drama |
+| delete the family, hand it over, removed from it | apagar o grupo da família, passar a administração, não está mais no grupo | apagar a família: slang for killing; não faz mais parte da família: what one says when disowning somebody |
+| X sees you | vê onde você está, vê sua localização | vê você: a question of eyesight |
+| we remind you | avisamos você, vamos avisar você | lembramos você: also "we remember you" |
+| a phone that cannot be reached | Sem contato com o celular de Ayşe | Ayşe: celular sem contato: a label, not a sentence |
+| it ended by itself | foi encerrado automaticamente | se encerrou sozinho |
+| a page of the app | tela | página: that is in a browser |
 
-- Roles, on every phone the same for women and men: Admin principal, Admin, Pessoa adulta, Familiar de mais idade, 13–17 anos, Quem cuida, Ajudante. Several admins: os admins.
+- Roles, on every phone the same for women and men: Admin principal, Admin, Pessoa adulta, Familiar de mais idade, 13–17 anos, Ajuda a cuidar, Ajudante. Several admins: os admins.
 - Nobody knows whether Can is he or she. A person is the subject of a verb ("Can chegou", "Can está sem contato"), never of a word with a gender ("atrasado", "convidado"), and the others are "essa pessoa", "quem você escolheu", "sua família". Names stand where no article is needed: "o celular de Can" and "a localização de Can" are fine, "do Can" is not.
-- A button is an infinitive (Enviar, Tocar a sirene), an instruction an imperative (Segure por 2 segundos). The app is an unspoken "nós" (Avisamos sua família), never "a gente". "Te" only in what people say to each other (Já te ligo).
+- A button is an infinitive (Enviar, Tocar a sirene), an instruction an imperative (Segure por 2 segundos). The app is an unspoken "nós" (Avisamos sua família), never "a gente". "Avisamos", "apagamos" and "enviamos" are present and past at once: what is still to come, and a frightened reader could take for done, is "vamos avisar". "Te" only in what people say to each other (Já te ligo).
 - A short date brings its own full stop (30 de dez.), so no sentence ends with a date.
 - "guarda-chuva" in a title is written `guarda-\u2060chuva` in the file: the invisible joiner keeps the word on one line, and the hyphen stays the one of our font.
 

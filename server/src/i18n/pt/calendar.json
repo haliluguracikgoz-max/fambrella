@@ -17,7 +17,7 @@
   "addedBy": "adicionado por {name}",
   "changedBy": "alterado por {name}",
   "removedBy": "cancelado por {name}",
-  "mayNotEdit": "Só quem adicionou, quem participa, os admins e quem cuida podem mudar isto.",
+  "mayNotEdit": "Só quem adicionou, quem participa, os admins e quem ajuda a cuidar podem mudar isto.",
   "endBeforeStart": "O fim não pode ser antes do começo.",
   "nothingLeft": "A repetição terminaria antes da primeira vez."
 }

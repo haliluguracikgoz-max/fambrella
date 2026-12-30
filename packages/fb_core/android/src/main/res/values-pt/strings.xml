@@ -17,7 +17,7 @@
     <string name="fb_core_channel_chat">Mensagens</string>
     <string name="fb_core_channel_chat_text">Conversa da família e mensagens privadas.</string>
     <string name="fb_core_channel_calendar">Calendário</string>
-    <string name="fb_core_channel_calendar_text">Lembretes de compromissos e eventos.</string>
+    <string name="fb_core_channel_calendar_text">Lembretes de compromissos.</string>
     <string name="fb_core_channel_lists">Listas</string>
     <string name="fb_core_channel_lists_text">Tarefas para você e mudanças nas listas.</string>
     <string name="fb_core_channel_family">Família</string>

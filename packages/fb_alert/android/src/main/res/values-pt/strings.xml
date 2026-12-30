@@ -16,21 +16,21 @@
     <!-- Siren -->
     <string name="fb_alert_siren_title">%1$s está chamando você</string>
     <string name="fb_alert_siren_missed">%1$s chamou você</string>
-    <string name="fb_alert_siren_answered">%1$s sabe que você está aqui</string>
+    <string name="fb_alert_siren_answered">%1$s sabe que você ouviu</string>
     <string name="fb_alert_waits_for_connection">Avisamos assim que a conexão voltar</string>
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s precisa de ajuda</string>
     <string name="fb_alert_silent_title">Não ligue nem mande mensagem</string>
-    <string name="fb_alert_silent_line">%1$s pede ajuda em silêncio</string>
+    <string name="fb_alert_silent_line">%1$s está pedindo ajuda em silêncio</string>
     <string name="fb_alert_coming_told">Sua família sabe que você está indo</string>
     <string name="fb_alert_now">Agora</string>
     <string name="fb_alert_km_away">A %1$s km</string>
 
     <!-- The safety timer of the person -->
     <string name="fb_alert_due_title">O tempo acabou</string>
-    <string name="fb_alert_due_names">depois avisamos %1$s</string>
-    <string name="fb_alert_due_someone">depois avisamos suas pessoas de confiança</string>
+    <string name="fb_alert_due_names">depois vamos avisar %1$s</string>
+    <string name="fb_alert_due_someone">depois vamos avisar suas pessoas de confiança</string>
     <string name="fb_alert_due_now">Estamos avisando agora</string>
 
     <!-- After a suspected crash -->
@@ -67,10 +67,10 @@
     <string name="fb_alert_sos_texted">SMS enviados</string>
     <string name="fb_alert_sos_offline">Sem internet, continuamos tentando</string>
     <string name="fb_alert_sos_progress">Enviados: %1$d, na fila: %2$d</string>
-    <string name="fb_alert_sos_nobody">Ainda não chegou a ninguém</string>
+    <string name="fb_alert_sos_nobody">Seu SOS ainda não chegou a ninguém</string>
     <string name="fb_alert_sos_nobody_line">Ligue para o número de emergência</string>
     <string name="fb_alert_sos_airplane">O modo avião está ligado</string>
-    <string name="fb_alert_sos_airplane_line">Desligue para enviar o SOS</string>
+    <string name="fb_alert_sos_airplane_line">Desative o modo avião para enviar o SOS</string>
     <string name="fb_alert_sos_texted_person">%1$s: SMS enviado</string>
     <string name="fb_alert_sos_unreached_person">%1$s: sem contato</string>
     <string name="fb_alert_sos_text_person">Enviar SMS para %1$s</string>
@@ -84,7 +84,7 @@
     <string name="fb_alert_text_ready">SMS pronto</string>
     <string name="fb_alert_signed_out">Primeiro, entre na sua conta</string>
     <string name="fb_alert_nobody_told">Ninguém foi avisado</string>
-    <string name="fb_alert_nobody_told_line">Nenhuma conta está aberta neste celular</string>
+    <string name="fb_alert_nobody_told_line">Nenhuma conta conectada neste celular</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Enviando</string>

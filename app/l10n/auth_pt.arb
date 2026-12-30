@@ -17,7 +17,7 @@
   "authCodeTo": "{email} · <change>Mudar</change>",
   "authCodeNext": "Novo código em {time}",
   "authCodeLate": "Não chegou? Veja também na pasta de spam. <again>Enviar de novo</again>",
-  "authCodeWrong": "{n, plural, =1{O código não é esse. Você tem só mais uma tentativa} other{O código não é esse. Você tem mais {n} tentativas}}",
+  "authCodeWrong": "{n, plural, =1{O código não é esse. Você tem só mais uma tentativa.} other{O código não é esse. Você tem mais {n} tentativas.}}",
   "authCodeWrongOnly": "O código não é esse",
   "authCodeDead": "Este código não vale mais. <again>Enviar um novo</again>",
   "authCodeProblem": "{problem} <retry>Tentar de novo</retry>",
@@ -25,5 +25,5 @@
   "authAgainTitle": "Que bom ver você de novo",
   "authLeave": "<leave>Sair da conta neste celular</leave>",
   "authLeaveTitle": "Sair da conta neste celular?",
-  "authLeaveBody": "SOS, sirene, localização e lembretes param neste celular."
+  "authLeaveBody": "SOS, sirene, localização e lembretes deixam de funcionar neste celular."
 }

@@ -4,7 +4,7 @@
   "plan_required": "Para isso, você precisa do Fambrella Plus.",
   "forbidden": "Só os admins da família podem fazer isso. Peça a um deles.",
   "not_found": "Não encontramos. Pode ter sido apagado.",
-  "conflict": "Algo acabou de mudar aqui. Atualize e tente de novo.",
+  "conflict": "Algo acabou de mudar aqui. Abra esta tela de novo e tente outra vez.",
   "gone": "Isto não vale mais.",
   "code_invalid": "O código não está certo. Confira o que enviamos por e-mail.",
   "code_expired": "Este código não vale mais. Peça outro.",

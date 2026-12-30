@@ -1,5 +1,5 @@
 {
-  "alreadyRunning": "Você já tem um trajeto em andamento. Encerre esse primeiro.",
+  "alreadyRunning": "Você já tem um trajeto em andamento. Encerre esse antes de começar outro.",
   "nobodyChosen": "Escolha pelo menos uma pessoa que possa ver onde você está.",
   "dueInPast": "Esse horário já passou. Escolha outro para a chegada.",
   "dueTooFar": "A chegada pode ser no máximo daqui a 12 horas.",
@@ -37,7 +37,7 @@
   "untilThere": "{place}, até você chegar",
   "end": "Encerrar trajeto",
   "over": "Trajeto encerrado",
-  "nobodyLeft": "Não há mais ninguém que possa ver você",
+  "nobodyLeft": "Não há mais ninguém que possa ver onde você está",
   "youArrived": "Você chegou",
   "theyKnow": "Avisamos {names}",
   "youClosed": "Trajeto encerrado",
