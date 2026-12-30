@@ -112,14 +112,17 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | messages page, conversation, one message | Chats, Chat, Nachricht | Nachrichten for all three |
 | what fills the screen and rings | Alarm | Warnung; Meldung: that is a report |
 | sound a siren | die Sirene auslösen; das Handy klingelt | abspielen |
+| sound the siren for somebody, and what that person reads | Nach {name} rufen; {name} ruft nach dir | anklingeln; jemanden orten |
 | SOS | das SOS; es läuft, es ist beendet | der SOS |
 | "I'm safe", and what the others read about it | Ich bin in Sicherheit; hat noch keine Entwarnung gegeben | sicher sein |
 | get help | Hilfe rufen | Hilfe holen |
-| trip | Begleiteter Weg; macht sich auf den Weg, ist unterwegs, ist spät dran, ist angekommen | Reise, Fahrt |
+| the emergency services, where one must know whom one may tell | Polizei und Rettungsdienst | Einsatzkräfte, Notdienste |
+| SOS still works; an SOS is still on | SOS funktioniert weiter; das SOS läuft noch | SOS geht weiter: could mean either |
+| trip | Begleiteter Weg; Weg starten, Weg beenden; macht sich auf den Weg, ist unterwegs, ist spät dran, ist angekommen | Reise, Fahrt |
 | somebody leaves a place | ist aufgebrochen | hat verlassen |
-| somebody leaves the family | hat sich aus der Familie abgemeldet | hat die Familie verlassen: a drama at home; ist nicht mehr dabei: sounds like a death |
+| somebody leaves the family | hat sich aus der Familie abgemeldet; the button is "Familie verlassen", as in every group | hat die Familie verlassen: a drama at home; ist nicht mehr dabei: sounds like a death |
 | roles, the same for women and men | Hauptadmin, Admin, Erwachsen, Älteres Familienmitglied, 13–17 Jahre, Betreuungsperson, Unterstützung | Familienleitung: says who is in charge of the real family; Inhaber, Senior, Kind, Pfleger, Helfer |
-| missed, skipped, taken late | nicht genommen, ausgelassen, später genommen | vergessen, versäumt: a reproach |
+| missed, skipped, taken late | nicht genommen, as long as nobody is sure "wohl nicht genommen"; ausgelassen; später genommen | vergessen, versäumt: a reproach |
 | stop a medicine, start it again | absetzen, wieder ansetzen; when somebody else did it, "aus dem Plan genommen" | beenden, fortsetzen; "Can hat dein Medikament abgesetzt": sounds like a doctor's order |
 | the page of the protection status | Dein Schutz | Schutzstatus: a word of asylum law |
 | inactivity | wenn sich lange nichts rührt | Inaktivität, inaktiv |
@@ -129,10 +132,17 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | condition, on the health card and in the consent | Erkrankung | Krankheit |
 | "Help" in the settings | Hilfe und Kontakt | Hilfe: somebody in danger would open it |
 | no end (sharing, a medicine, a repetition) | Unbegrenzt | |
+| a button, above all a large one | Knopf, Knöpfe | Button, Schaltfläche; Taste: belongs to a keyboard |
+| comes, goes (a place) | kommt, geht | trifft ein, entfernt sich |
+| hand the family over, pass a role on | die Familie übergeben, eine Rolle weitergeben | übertragen |
+| the free days | kostenlose Tage; Kostenlos bis {date} | Probezeit: the first months of a job |
+| withdraw a consent | die Einwilligung widerrufen | zurücknehmen |
+| whoever comes to help | Helfende | Helfer; Ersthelfer: we do not know who comes |
 
 - Nobody knows whether Can is he or she. "Hat den Standort ausgeschaltet", not "seinen"; "die Person", "das neue Mitglied"; never brackets, stars or colons inside a word. A name has no ending: "der Standort von {name}".
 - A button is an infinitive (Weg beenden) or what the person says (Ich komme), an instruction the short imperative people use (Versuch es noch einmal, Ruf an).
 - The page of the safety settings is called "Sicherheit" (the long word shrinks in a title); in a sentence they are "deine Sicherheitseinstellungen". "Daten und Datenschutz" as in a Google account.
+- The shopping list that hides a silent SOS is always "die Liste", never "sie": "Nermin hat sie gesehen" could be read by the wrong person as a sentence about a woman.
 - Units and short dates bring their own full stop (5 Min., 30. Dez.), so no sentence ends with a time or a date. A day can stand before a time ("heute, 14:20"): "{time} Uhr angekommen", not "Um {time} Uhr".
 - „…“ and ’. U+00A0 between a number and its unit on the server and in Android; the app does it by itself.
 - Android's own words: Standort, Genauer Standort, Benachrichtigungen, Bitte nicht stören, Sperrbildschirm, Akku.
