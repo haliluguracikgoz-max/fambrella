@@ -1,6 +1,6 @@
 import 'package:collection/collection.dart';
-import 'package:fambrella/features/meds/data/med.dart';
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/domain/domain.dart';
+import 'package:fambrella/domain/meds/med.dart';
 import 'package:flutter/material.dart';
 
 enum DoseState { upcoming, due, taken, late, skipped, missed }

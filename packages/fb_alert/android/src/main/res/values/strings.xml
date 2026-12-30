@@ -41,8 +41,8 @@
     <!-- The SOS of this phone -->
     <string name="fb_alert_sos_word" translatable="false">SOS</string>
     <plurals name="fb_alert_sos_hold">
-        <item quantity="one">Hold for %1$d second</item>
-        <item quantity="other">Hold for %1$d seconds</item>
+        <item quantity="one">Hold for %1$d\u00A0second</item>
+        <item quantity="other">Hold for %1$d\u00A0seconds</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">Your location goes to your family</string>
     <string name="fb_alert_sos_longer">Hold a little longer</string>
@@ -53,18 +53,18 @@
     <string name="fb_alert_sos_reached">Your family knows</string>
     <string name="fb_alert_sos_seen_one">%1$s has seen it</string>
     <plurals name="fb_alert_sos_seen_many">
-        <item quantity="one">%1$d person has seen it</item>
-        <item quantity="other">%1$d people have seen it</item>
+        <item quantity="one">%1$d\u00A0person has seen it</item>
+        <item quantity="other">%1$d\u00A0people have seen it</item>
     </plurals>
     <string name="fb_alert_sos_coming_one">%1$s is coming</string>
     <plurals name="fb_alert_sos_coming_many">
-        <item quantity="one">%1$d person is coming</item>
-        <item quantity="other">%1$d people are coming</item>
+        <item quantity="one">%1$d\u00A0person is coming</item>
+        <item quantity="other">%1$d\u00A0people are coming</item>
     </plurals>
     <string name="fb_alert_sos_texting">Sending text messages</string>
     <string name="fb_alert_sos_texted">Text messages sent</string>
     <string name="fb_alert_sos_offline">No internet, we keep trying</string>
-    <string name="fb_alert_sos_progress">Sent to %1$d, %2$d to go</string>
+    <string name="fb_alert_sos_progress">Sent to %1$d, %2$d\u00A0to go</string>
     <string name="fb_alert_sos_nobody">Nobody has been reached yet</string>
     <string name="fb_alert_sos_nobody_line">Call the emergency number</string>
     <string name="fb_alert_sos_airplane">Airplane mode is on</string>
@@ -106,7 +106,7 @@
     <string name="fb_alert_health_allergy">Allergy</string>
     <string name="fb_alert_health_condition">Condition</string>
     <string name="fb_alert_health_medicines">Medicines</string>
-    <string name="fb_alert_health_age">%1$d years old</string>
+    <string name="fb_alert_health_age">%1$d\u00A0years old</string>
     <string name="fb_alert_health_ask_call">Call %1$s?</string>
 
     <!-- The SMS. The words in braces are filled in by the app; special letters are replaced by plain ones on the way -->

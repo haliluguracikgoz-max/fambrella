@@ -15,6 +15,8 @@ import online.fambrella.alert.sos.SosRecord
 import online.fambrella.alert.sos.SosRecord.Sms
 import online.fambrella.alert.sos.SosSetup
 import online.fambrella.alert.sos.SosView
+import online.fambrella.alert.ui.isolated
+import online.fambrella.alert.ui.words
 import online.fambrella.core.Face
 import online.fambrella.core.Reach
 import online.fambrella.core.SosEnd
@@ -54,7 +56,10 @@ internal data class SosPage(
             Seen,
             Coming,
             Texted,
-            Unreached,
+            Unreached;
+
+            /** Whether this person has reacted. */
+            val answers get() = this == Seen || this == Coming
         }
     }
 
@@ -76,6 +81,20 @@ internal data class SosPage(
     }
 }
 
+/**
+ * Whom there is room for when only [most] circles fit; the last one counts the others. An answer is never hidden: whoever
+ * gives one takes the place of somebody who has not.
+ */
+internal fun List<Person>.thatFit(most: Int): List<Person> {
+    if (size <= most) return this
+    val shown = take(most - 1).toMutableList()
+    for (person in drop(most - 1).filter { it.state.answers }) {
+        val place = shown.indexOfLast { it.state != State.Reached && !it.state.answers }.takeIf { it >= 0 } ?: shown.indexOfLast { !it.state.answers }
+        if (place >= 0) shown[place] = person
+    }
+    return shown
+}
+
 /** Makes the pages. The title is always the best news there is; what does not work is said as what happens instead. */
 internal class SosPages(context: Context) {
     private val res = context.resources
@@ -93,7 +112,7 @@ internal class SosPages(context: Context) {
         val byHand: List<Sms> = emptyList(),
     )
 
-    private fun s(id: Int, vararg values: Any): String = res.getString(id, *values)
+    private fun s(id: Int, vararg values: Any): String = res.words(id, *values)
 
     private fun many(id: Int, count: Int): String = res.getQuantityString(id, count, count)
 
@@ -203,7 +222,7 @@ internal class SosPages(context: Context) {
             State.Texted -> R.string.fb_alert_state_texted
             State.Unreached -> R.string.fb_alert_state_unreached
         }
-        return "${person.face.name}: ${s(state)}"
+        return "${res.isolated(person.face.name)}: ${s(state)}"
     }
 
     /** The family; without one, those outside of it who get a message. */

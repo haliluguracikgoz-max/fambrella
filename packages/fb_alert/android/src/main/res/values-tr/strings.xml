@@ -40,7 +40,7 @@
 
     <!-- The SOS of this phone -->
     <plurals name="fb_alert_sos_hold">
-        <item quantity="other">%1$d saniye basılı tut</item>
+        <item quantity="other">%1$d\u00A0saniye basılı tut</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">Konumun ailene gider</string>
     <string name="fb_alert_sos_longer">Biraz daha uzun bas</string>
@@ -51,16 +51,16 @@
     <string name="fb_alert_sos_reached">Ailene ulaştı</string>
     <string name="fb_alert_sos_seen_one">%1$s gördü</string>
     <plurals name="fb_alert_sos_seen_many">
-        <item quantity="other">%1$d kişi gördü</item>
+        <item quantity="other">%1$d\u00A0kişi gördü</item>
     </plurals>
     <string name="fb_alert_sos_coming_one">%1$s geliyor</string>
     <plurals name="fb_alert_sos_coming_many">
-        <item quantity="other">%1$d kişi geliyor</item>
+        <item quantity="other">%1$d\u00A0kişi geliyor</item>
     </plurals>
     <string name="fb_alert_sos_texting">SMS gönderiliyor</string>
     <string name="fb_alert_sos_texted">SMS gitti</string>
     <string name="fb_alert_sos_offline">İnternet yok, denemeye devam ediyoruz</string>
-    <string name="fb_alert_sos_progress">%1$d kişiye gitti, %2$d kişi sırada</string>
+    <string name="fb_alert_sos_progress">%1$d\u00A0kişiye gitti, %2$d\u00A0kişi sırada</string>
     <string name="fb_alert_sos_nobody">Henüz kimseye ulaşılamadı</string>
     <string name="fb_alert_sos_nobody_line">Acil numarayı ara</string>
     <string name="fb_alert_sos_airplane">Uçak modu açık</string>
@@ -102,7 +102,7 @@
     <string name="fb_alert_health_allergy">Alerji</string>
     <string name="fb_alert_health_condition">Hastalık</string>
     <string name="fb_alert_health_medicines">İlaçlar</string>
-    <string name="fb_alert_health_age">%1$d yaşında</string>
+    <string name="fb_alert_health_age">%1$d\u00A0yaşında</string>
     <string name="fb_alert_health_ask_call">%1$s aransın mı?</string>
 
     <!-- The SMS. The words in braces are filled in by the app; special letters are replaced by plain ones on the way -->

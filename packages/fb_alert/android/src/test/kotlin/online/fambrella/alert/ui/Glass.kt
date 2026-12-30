@@ -9,6 +9,7 @@ import android.view.View.MeasureSpec
 import android.view.ViewGroup
 import android.widget.TextView
 import java.io.File
+import java.text.BreakIterator
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.test.assertEquals
@@ -62,9 +63,19 @@ internal class Glass(
             assertTrue(child.left >= 0 && child.right <= view.width && child.top >= 0 && child.bottom <= view.height, "$name: outside")
             if (child.isClickable) assertTrue(child.height >= look.px(if (child is FaceView) 20f else 48f), "$name: too small to press")
             if (child is WideButton) assertEquals(minOf(view.width - look.px(40f), look.px(440f)), child.width, "$name: not over the whole width")
-            for (text in texts(child)) assertTrue(text.layout.height <= text.height, "$name: cut off")
+            words(child, name)
         }
         for ((above, below) in children.filterNot(mayOverlap).sortedBy { it.top }.zipWithNext()) assertTrue(above.bottom <= below.top, "$name: overlaps")
+    }
+
+    /** No text is cut off, and no word is broken. */
+    fun words(view: View, name: String) {
+        for (text in texts(view)) {
+            val layout = text.layout ?: continue
+            assertTrue(layout.height <= text.height, "$name: cut off: ${text.text}")
+            val places = BreakIterator.getLineInstance(look.locale).apply { setText(text.text.toString()) }
+            for (line in 0 until layout.lineCount - 1) assertTrue(places.isBoundary(layout.getLineEnd(line)), "$name: broken: ${text.text}")
+        }
     }
 
     private fun texts(view: View): List<TextView> = when (view) {

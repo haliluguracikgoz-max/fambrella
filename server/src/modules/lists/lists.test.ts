@@ -53,7 +53,8 @@ describe('lists', () => {
     kit.clear();
     const id = randomUUID();
     const list = await can.post('/lists', { id, kind: 'shopping', title: 'Doğum günü' });
-    expect(list).toEqual({ id, kind: 'shopping', title: 'Doğum günü', items: [] });
+    const changedAt = kit.clock.now().toISOString();
+    expect(list).toEqual({ id, kind: 'shopping', title: 'Doğum günü', changedAt, items: [] });
     expect(await can.post('/lists', { id, kind: 'shopping', title: 'Doğum günü' })).toEqual(list);
     expect(kit.events(ayse, 'list.changed')).toMatchObject([{ data: { listId: id } }]);
 
@@ -318,6 +319,30 @@ describe('who has to do it', () => {
     expect(texts(can)).toEqual([]);
   });
 
+  test('hears nothing from somebody whose silent SOS leaves them out', async () => {
+    const { ayse, mehmet, can, nermin, market, tasks } = await family();
+    await kit.ctx.emergencies.choose(await nermin.me(), { to: [ayse.id], contacts: 'all' });
+    const { userId, phone } = nermin;
+    const more = { deviceId: phone.deviceId, kind: 'silent' as const, at: kit.clock.now(), point: null };
+    await kit.ctx.emergencies.start({ sosId: randomUUID(), userId, ...more });
+    await kit.settle();
+    kit.clear();
+
+    const give = (who: TestMember, text: string, to: TestMember) =>
+      write(who, market, text, { assigneeId: to.id });
+    await give(nermin, 'Süt', ayse);
+    await give(nermin, 'Süt', mehmet);
+    await give(can, 'Ekmek', mehmet);
+    const { id } = await write(nermin, tasks, 'Çiçekleri sula');
+    await nermin.patch(`/lists/${tasks}/items/${id}`, { done: true });
+    await kit.clock.advance('1m');
+    expect(texts(ayse)).toEqual(['Nermin senden bir şey istiyor | Süt']);
+    expect(texts(mehmet)).toEqual(['Can senden bir şey istiyor | Ekmek']);
+    const done = async (who: TestMember) =>
+      (await who.get('/feed')).items.filter(({ type }: Json) => type === 'task.done').length;
+    expect([await done(ayse), await done(mehmet)]).toEqual([1, 0]);
+  });
+
   test('must be in this family, and whoever leaves has nothing to do any more', async () => {
     const { ayse, mehmet, can, tasks } = await family();
     const { john } = await kit.family({ members: { john: 'owner' } });
@@ -417,7 +442,8 @@ test('a person can take their lines along', async () => {
   await write(ayse, tasks, 'Kombi', { assigneeId: mehmet.id });
   await write(ayse, tasks, 'Çiçekler');
   const { lists } = await kit.ctx.privacy.export(mehmet.userId);
-  expect((lists as Json[]).map(({ list, text }) => `${list}: ${text}`)).toEqual([
+  // Written in the same moment, so they stand in any order.
+  expect((lists as Json[]).map(({ list, text }) => `${list}: ${text}`).sort()).toEqual([
     'Yapılacaklar: Fatura',
     'Yapılacaklar: Kombi',
   ]);

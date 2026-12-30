@@ -52,7 +52,7 @@ internal interface SosWorld {
     /** The newest position there is, without waiting. */
     fun place(): LocPoint?
 
-    /** Looks for a fresh position for some seconds. */
+    /** Looks for a new position for some seconds. Null at once where there is none to be had. */
     suspend fun findPlace(): LocPoint?
 
     /** Whether the phone can send SMS by itself. */
@@ -107,7 +107,7 @@ internal class SosDriver(
             (record.value == null).also { if (it) set(if (lost) stored?.copy(told = null) else stored) }
         }
         if (!first) stored?.let { sayOver(it) }
-        if (record.value?.let { !it.over && !SosPlan.isFresh(it) } == true) look()
+        if (record.value?.let { !it.over && !SosPlan.isFound(it) } == true) look()
         restored.complete(Unit)
         while (true) {
             val againMs = step()
@@ -141,6 +141,7 @@ internal class SosDriver(
             set(next)
             next
         }
+        Log.i(TAG, "sos: asked for")
         kick.trySend(Unit)
         look()
         return started.shownId
@@ -156,11 +157,16 @@ internal class SosDriver(
     }
 
     /** The server has taken the call. */
-    fun answered(id: String, answer: JsonElement?) =
+    fun answered(id: String, answer: JsonElement?) {
+        Log.i(TAG, "sos: the server has it")
         change(id) { SosPlan.answered(it, answer, world.setup(), world.time(), world.now()) }
+    }
 
     /** The server does not want the call. */
-    fun refused(id: String) = change(id) { SosPlan.refused(it) }
+    fun refused(id: String) {
+        Log.i(TAG, "sos: the server refuses")
+        change(id) { SosPlan.refused(it) }
+    }
 
     /** `sos.reach`. */
     fun reached(data: JsonObject) = change { SosPlan.reached(it, data, world.setup(), world.now()) }
@@ -173,7 +179,10 @@ internal class SosDriver(
     fun doubted() = change { if (it.accepted != null && !it.over) it.copy(told = null) else it }
 
     /** What became of a message. */
-    fun smsResult(id: String, key: String, state: Sms.State) = change(id) { SosPlan.result(it, key, state, world.now()) }
+    fun smsResult(id: String, key: String, state: Sms.State) {
+        Log.i(TAG, "sos: message ${state.name}")
+        change(id) { SosPlan.result(it, key, state, world.now()) }
+    }
 
     /** The person has sent a message from the SMS app, or at least opened it there. */
     fun sentByHand(key: String) = change { SosPlan.result(it, key, Sms.State.Handed, world.now()) }
@@ -255,6 +264,7 @@ internal class SosDriver(
         // On disk first: after a crash right here the message is tried again instead of being forgotten.
         remember(r)
         val parts = attempt { world.send(r, sms) }
+        Log.i(TAG, "sos: message given to the network in $parts parts")
         change(id) { if (parts == null) SosPlan.result(it, sms.key, Sms.State.Waiting, world.now()) else SosPlan.cut(it, sms.key, parts) }
     }
 
@@ -263,15 +273,22 @@ internal class SosDriver(
         world.place()?.let { point -> change(id) { SosPlan.located(it, point) } }
     }
 
-    /** Looks for a fresh position until there is one, for about a minute. */
+    /** Looks for an exact position of right now, for about a minute. */
     private fun look() {
         if (search?.isActive == true) return
         search = scope.launch {
-            repeat(6) {
+            repeat(ROUNDS) {
+                val began = world.now()
                 val point = attempt { world.findPlace() }
+                val tookMs = world.now() - began
                 val r = record.value?.takeIf { !it.over } ?: return@launch
                 if (point != null) change(r.id) { SosPlan.located(it, point) }
-                if (record.value?.let(SosPlan::isFresh) != false) return@launch
+                val found = record.value?.let(SosPlan::isFound) != false
+                Log.i(TAG, "sos: ${if (found) "place" else if (point != null) "rough place" else "no place"} after $tookMs ms")
+                // Whoever says at once that there is none will say so again: location is switched off.
+                if (found || point == null && tookMs < 1000) return@launch
+                // A rough place comes at once and again and again, an exact one needs its time.
+                delay((ROUND_MS - tookMs).coerceAtLeast(0))
             }
         }.also { job -> job.invokeOnCompletion { wake() } }
     }
@@ -288,7 +305,7 @@ internal class SosDriver(
     } catch (e: Exception) {
         // Something that was cancelled inside is a failure like any other. Only when this phone stops, we stop.
         currentCoroutineContext().ensureActive()
-        Log.w("FbAlert", "A step of the SOS failed: ${e.javaClass.simpleName}")
+        Log.w(TAG, "A step of the SOS failed: ${e.javaClass.simpleName}")
         null
     }
 
@@ -310,6 +327,9 @@ internal class SosDriver(
     }
 
     private companion object {
+        const val TAG = "FbAlert"
         const val NOTE = 500
+        const val ROUNDS = 6
+        const val ROUND_MS = 10_000L
     }
 }

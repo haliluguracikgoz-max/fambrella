@@ -73,7 +73,13 @@ internal class PhoneAlerts(
         val direct = call && core.appVisible.value
         if (call && !direct) builder.setFullScreenIntent(AlertActivity.pending(app), true)
         else builder.setOnlyAlertOnce(true).setSilent(true)
-        val shown = synchronized(removed) { !current() || core.notifier.post(alert.tag, builder.build()) }
+        val shown = synchronized(removed) {
+            if (!current()) return@synchronized true
+            // Android fills the screen only for a notification that is new: not for the next round of a siren, nor after
+            // this process was killed and has left its notification behind.
+            if (call && !direct && notes.activeNotifications.any { it.tag == alert.tag }) hide(alert)
+            core.notifier.post(alert.tag, builder.build())
+        }
         if (!call || !current()) return shown
         if (direct) return AlertActivity.start(app) || shown
         // Without the permission to fill the screen a dark one would stay dark.
