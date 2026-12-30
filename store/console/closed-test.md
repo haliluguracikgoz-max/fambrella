@@ -19,19 +19,13 @@ Whoever is in the **internal** test cannot join. They have to leave it first, on
 
 ## 2. Messages to the testers
 
-The first one can go out today, the others when it is time.
-
-**Asking**
-
-> Merhaba! Aileler için bir Android uygulaması hazırlıyorum, adı Fambrella. Google, yayınlamadan önce en az 12 kişinin onu 14 gün denemesini istiyor. Yardım eder misin? 18 yaşından büyük olman ve Android telefon kullanman yeterli. Günde iki üç dakikanı alır, para ödemezsin. Ailenden biri de katılırsa daha da iyi olur. Google Play’de kullandığın e-posta adresini ve hesabının hangi ülkede açıldığını yazar mısın? Adresini yalnızca Google’ın test listesine ekleyeceğim.
-
-> Hi! I’m making an Android app for families called Fambrella. Before it can be published, Google wants at least 12 people to try it for 14 days. Would you help? You need to be over 18 and have an Android phone. It takes two or three minutes a day and costs nothing. It’s even better if somebody from your family joins too. Please send me the email address you use on Google Play and the country your account is registered in. I’ll only add it to Google’s list of testers.
+The owner sends them, because the testers know the owner and not us. The first one, which asks for help, can go out today; it stands in [`../YAYIN-LISTESI.md`](../YAYIN-LISTESI.md#deneyecek-kişilere) in Turkish and English. We put link and date into the others before handing them over.
 
 **It begins**
 
-> Fambrella hazır. 1) Bu bağlantıyı Google Play’deki hesabınla aç ve daveti kabul et: [bağlantı] 2) Aynı sayfadan uygulamayı indir. 3) [tarih] gününe kadar testten çıkma ve uygulamayı silme, yoksa 14 gün baştan başlar. Her gün için küçük bir deneme var: [liste]. Garip bir şey görürsen ekran görüntüsüyle support@fambrella.online adresine yaz. Gerçek bir acil durumda uygulamayı bekleme, 112’yi ara.
+> Fambrella hazır. 1) Bu bağlantıyı Google Play’deki hesabınla aç ve daveti kabul et: [bağlantı] 2) Aynı sayfadan uygulamayı indir. 3) [tarih] gününe kadar testten çıkma, yoksa 14 gün baştan başlar. Uygulama da telefonunda kalsın. Her gün için küçük bir deneme var: [liste]. Garip bir şey görürsen ekran görüntüsüyle support@fambrella.online adresine yaz. Gerçek bir acil durumda uygulamayı bekleme, 112’yi ara.
 
-> Fambrella is ready. 1) Open this link with your Google Play account and accept the invitation: [link] 2) Install the app from the same page. 3) Please don’t leave the test or delete the app before [date], or the 14 days start again. There’s one small thing to try each day: [list]. If something looks wrong, send a screenshot to support@fambrella.online. In a real emergency don’t wait for the app, call 112.
+> Fambrella is ready. 1) Open this link with your Google Play account and accept the invitation: [link] 2) Install the app from the same page. 3) Please don’t leave the test before [date], or the 14 days start again. Keep the app on your phone too. There’s one small thing to try each day: [list]. If something looks wrong, send a screenshot to support@fambrella.online. In a real emergency don’t wait for the app, call 112.
 
 **Halfway**
 
@@ -88,7 +82,7 @@ First test version. What we want to know most: Is signing in easy, is the locati
 
 *Dashboard > Apply for production*, three pages. Whoever leaves a page without *Next* loses what they typed. The answer comes by e-mail to the owner of the account, usually within 7 days.
 
-**Fill the gaps from the issues and the console, and take out what was not so.** Google compares the answers with what it has counted itself.
+**Fill the gaps from the issues and the console, and take out what was not so.** Google knows itself how many testers were opted in and how much they used the app.
 
 | Question | Answer |
 |---|---|
