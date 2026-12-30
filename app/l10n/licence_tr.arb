@@ -45,6 +45,8 @@
   "licenceNoStore": "Bu telefonda Google Play yok. Başka bir telefonda aynı e-postayla abone olursan burada da geçerli olur.",
   "licenceSilent": "Google Play yanıt vermedi. Biraz sonra tekrar dene.",
   "licenceNothing": "Bu Google hesabında Fambrella aboneliği yok.",
+  "licenceFailed": "Satın alma tamamlanmadı. Tekrar deneyebilirsin.",
+  "licenceRefresh": "Yenile",
   "licenceOnce": "1 yıl",
   "licenceBuy": "Satın al",
   "licenceOnceTrial": "Her şey açık. Sonra bir yıl için bir kez ödenir.",

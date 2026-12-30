@@ -18,6 +18,8 @@ class Desk {
     required this.onRetry,
     required this.onPayOtherwise,
     required this.onAskAgain,
+    required this.onLook,
+    this.trouble,
     this.isBuying = false,
     this.isRestoring = false,
     this.isAskingAgain = false,
@@ -37,8 +39,14 @@ class Desk {
   /// Leaves a payment that is on its way to itself and leads back to the offer.
   final VoidCallback onPayOtherwise;
 
-  /// Asks our server whether it has heard of the payment by now.
+  /// Asks the store and our server about the payment, because the person wants to know.
   final VoidCallback onAskAgain;
+
+  /// Asks our server alone, while the page waits.
+  final VoidCallback onLook;
+
+  /// Why the last try has not worked. Stays until the next one.
+  final String? trouble;
   final bool isBuying;
   final bool isRestoring;
   final bool isAskingAgain;
@@ -162,6 +170,11 @@ class DeskCounter extends StatelessWidget {
           ),
         ),
         if (print != null) const ForWhom(),
+        if (desk.trouble case final trouble?)
+          Padding(
+            padding: const EdgeInsets.only(top: FbSpace.item),
+            child: FbProblem(trouble),
+          ),
         const SizedBox(height: FbSpace.x4),
         if (desk.price == null && !desk.isAsking)
           FbButton(l10n.coreRetry, onPressed: desk.onRetry)
@@ -194,12 +207,50 @@ class WaitingCounter extends StatelessWidget {
           expand: true,
           onPressed: desk.onPayOtherwise,
         )
-      : FbButton.quiet(
-          context.l10n.coreRetry,
-          expand: true,
-          busy: desk.isAskingAgain,
-          onPressed: desk.onAskAgain,
-        );
+      : _PaidCounter(desk);
+}
+
+/// The store has the money and our server does not know yet. The page looks by itself,
+/// so there is nothing to press for the first minute.
+class _PaidCounter extends StatefulWidget {
+  const _PaidCounter(this.desk);
+
+  final Desk desk;
+
+  @override
+  State<_PaidCounter> createState() => _PaidCounterState();
+}
+
+class _PaidCounterState extends State<_PaidCounter> {
+  static const _pause = Duration(seconds: 5);
+  static const _looks = 12;
+
+  late final Timer _timer;
+  bool _isLooking = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(_pause, (timer) {
+      if (timer.tick < _looks) return widget.desk.onLook();
+      timer.cancel();
+      setState(() => _isLooking = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FbButton.quiet(
+    context.l10n.licenceRefresh,
+    expand: true,
+    busy: _isLooking || widget.desk.isAskingAgain,
+    onPressed: widget.desk.onAskAgain,
+  );
 }
 
 /// How far the payment has come, where the title of the page speaks of something else.
