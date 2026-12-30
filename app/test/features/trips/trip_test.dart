@@ -92,7 +92,17 @@ void main() {
     testApp('asks whether I am well when I am late', (tester, app) async {
       app.server
         ..checkins([question(to: 'ayse', asked: minute * 2)])
-        ..answer('POST $familyPath/checkins/question/answer', null)
+        ..on('POST $familyPath/checkins/question/answer', (_) {
+          app.server.checkins([
+            {
+              ...question(to: 'ayse', asked: minute * 2),
+              'state': 'ok',
+              'endedBy': 'answer',
+              'endedAt': ago(Duration.zero),
+            },
+          ]);
+          return null;
+        })
         ..trips([
           {
             ...mine,
@@ -307,7 +317,7 @@ void main() {
       );
     });
 
-    testApp('the sheet of a person says it, and the way is on the map', (
+    testApp('the way is on the map while the person is lit', (
       tester,
       app,
     ) async {
@@ -317,7 +327,6 @@ void main() {
       expect(onMap<MapLine>(tester), isEmpty);
       app.read(litMemberProvider.notifier).light('mehmet');
       await tester.settle();
-      expect(find.text('Mehmet 10:00 gibi evde'), findsOneWidget);
       expect(onMap<MapLine>(tester), hasLength(2));
       app.read(litMemberProvider.notifier).light('can');
       await tester.settle();

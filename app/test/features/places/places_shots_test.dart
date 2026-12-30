@@ -196,7 +196,17 @@ void main() {
     Links.place('school'),
     looks: few,
     prepare: school,
-    act: (tester, app) => tester.tap(find.textContaining('haber alıyor')),
+    act: (tester, app) async {
+      // In large letters it stands further down.
+      final line = find.textContaining('haber alıyor');
+      await tester.dragUntilVisible(
+        line,
+        find.byType(FbMapSheet),
+        const Offset(0, -120),
+      );
+      await tester.settle();
+      await tester.tap(line);
+    },
   );
 
   shotScreen(

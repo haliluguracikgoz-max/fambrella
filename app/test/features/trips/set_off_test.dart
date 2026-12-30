@@ -83,7 +83,7 @@ void main() {
     expect(app.path, Links.home);
   });
 
-  testApp('nothing is chosen for somebody who has never done it', (
+  testApp('the first time only the close contacts are chosen', (
     tester,
     app,
   ) async {
@@ -91,22 +91,21 @@ void main() {
     await tester.settle();
     expect(rows(tester).first, 'Ev');
     expect(lit(tester), isNull);
-    expect(seers(tester), isEmpty);
-    expect(button(tester).onPressed, isNull);
+    expect(seers(tester), {'mehmet'});
+    expect(button(tester).onPressed, isNull, reason: 'Where to?');
 
     await tester.tap(find.text('Ev'));
     await tester.settle();
     expect(lit(tester), 'Ev');
     // Nobody can say when, so there is no made-up time.
     expect(find.text('Saat seç'), findsOneWidget);
-    expect(button(tester).onPressed, isNull, reason: 'Nobody would see it');
-
-    await tester.tap(face('Mehmet'));
-    await tester.settle();
     expect(button(tester).onPressed, isNotNull);
     await tester.tap(face('Mehmet'));
     await tester.settle();
-    expect(button(tester).onPressed, isNull);
+    expect(button(tester).onPressed, isNull, reason: 'Nobody would see it');
+    await tester.tap(face('Zeynep'));
+    await tester.settle();
+    expect(button(tester).onPressed, isNotNull);
   });
 
   testApp('comes with the place of the page before', (tester, app) async {
@@ -126,7 +125,7 @@ void main() {
     await tester.tap(find.text('10:10 gibi'));
     await tester.settle();
     expect(find.text('Ne zaman varırsın?'), findsOneWidget);
-    await tester.tap(find.text(app.l10n.coreSave));
+    await tester.tap(find.text(app.l10n.coreDone));
     await tester.settle();
     expect(find.text('10:10'), findsOneWidget);
 
@@ -142,7 +141,7 @@ void main() {
     await tester.settle();
     await tester.tap(find.text('10:10 gibi'));
     await tester.settle();
-    await tester.tap(find.text(app.l10n.coreSave));
+    await tester.tap(find.text(app.l10n.coreDone));
     await tester.settle();
     await tester.tap(find.text('Ev'));
     await tester.settle();
@@ -163,7 +162,7 @@ void main() {
     await tester.tap(find.text('Yola çık'));
     await tester.settle();
     expect(app.path, Links.locationDisclosure);
-    fbGoBack(tester.element(find.byType(Scaffold).last));
+    app.router.pop();
     await tester.settle();
     // Refused: then nobody could see me, so there is no trip that claims it.
     expect(app.path, '/trips/new');
@@ -251,8 +250,9 @@ void main() {
     await tester.settle();
     expect(rows(tester), contains('Ofis'));
     expect(rows(tester), isNot(contains('Okul')), reason: 'She is there');
+    // Her mother is her close contact.
+    expect(seers(tester), {'ayse'});
     await tester.tap(find.text('Ev'));
-    await tester.tap(face('Ayşe'));
     await tester.settle();
     expect(button(tester).onPressed, isNotNull);
   }, me: 'zeynep');

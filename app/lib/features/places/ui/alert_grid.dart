@@ -36,36 +36,7 @@ class AlertGrid extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: FbSpace.page,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(l10n.placesTell, style: context.type.heading),
-                  ),
-                ),
-                // Every tick says by itself what it is for.
-                ExcludeSemantics(
-                  child: Text(l10n.placesArrives, style: caption),
-                ),
-                SizedBox(
-                  width: columns.step,
-                  child: ExcludeSemantics(
-                    child: Text(
-                      l10n.placesLeaves,
-                      style: caption,
-                      textAlign: TextAlign.end,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        _Heading(columns: columns, caption: caption),
         for (final (i, member) in people.indexed) ...[
           if (i > 0) const FbHairline(indent: 76),
           switch (_reason(l10n, shares, member)) {
@@ -92,6 +63,71 @@ class AlertGrid extends ConsumerWidget {
         MemberShare(theirs: ShareMode.approximate) => l10n.coreApproximate,
         MemberShare() => null,
       };
+}
+
+/// "Haber ver", and what the two columns are. Very large words stand above each other.
+class _Heading extends StatelessWidget {
+  const _Heading({required this.columns, required this.caption});
+
+  final _Columns columns;
+  final TextStyle caption;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final style = context.type.heading;
+    final heading = Semantics(
+      header: true,
+      child: Text(l10n.placesTell, style: style),
+    );
+    // Every tick says by itself what it is for.
+    final captions = ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.placesArrives, style: caption),
+          SizedBox(
+            width: columns.step,
+            child: Text(
+              l10n.placesLeaves,
+              style: caption,
+              textAlign: TextAlign.end,
+            ),
+          ),
+        ],
+      ),
+    );
+    final needed =
+        widthOf(context, l10n.placesTell, style) +
+        FbSpace.item +
+        widthOf(context, l10n.placesArrives, caption) +
+        columns.step;
+    return Padding(
+      padding: FbSpace.page,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 40),
+        child: LayoutBuilder(
+          builder: (context, space) => needed <= space.maxWidth
+              ? Row(
+                  children: [
+                    Expanded(child: heading),
+                    captions,
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    heading,
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: captions,
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Words and circles of a column end on the same line. The box of a tick is larger than

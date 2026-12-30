@@ -66,33 +66,40 @@ class _SetOffScreenState extends ConsumerState<SetOffScreen> with FbSending {
     });
   }
 
+  /// The phone may say exactly where it is. With the approximate position alone nobody
+  /// would notice that I have arrived.
+  Future<bool> _mayBeLocated() async {
+    var may = false;
+    await quietly(() async {
+      final guards = await ref.read(fbCoreProvider).protection();
+      may = guards[Guard.location] == GuardState.ok;
+    });
+    return may;
+  }
+
   /// Whoever lets others see them must be visible: asks for what is missing on this
-  /// phone, once.
-  Future<bool> _canBeSeen() async {
-    final missing = ref.read(sendingProblemProvider);
-    if (missing == null) return true;
-    if (missing == SendingProblem.protection) {
+  /// phone, once. [problem] is why it sends nothing.
+  Future<bool> _canBeSeen(SendingProblem? problem) async {
+    if (problem == SendingProblem.protection) {
       await context.push<void>(Links.protection);
       if (!mounted) return false;
-      if (ref.read(sendingProblemProvider) != SendingProblem.protection) {
-        return true;
-      }
+      if (ref.read(sendingProblemProvider) == null) return true;
     } else {
-      await context.push<bool>(Links.locationDisclosure);
-      GuardState? allowed;
-      await quietly(() async {
-        final guards = await ref.read(fbCoreProvider).protection();
-        allowed = guards[Guard.location];
-      });
+      if (problem == null && await _mayBeLocated()) return true;
       if (!mounted) return false;
-      if (allowed == GuardState.ok) return true;
+      await context.push<bool>(Links.locationDisclosure);
+      if (await _mayBeLocated()) return true;
     }
-    setState(() => problem = context.l10n.tripsNotVisible);
+    if (mounted) setState(() => this.problem = context.l10n.tripsNotVisible);
     return false;
   }
 
-  Future<void> _setOff(Destination to, Set<String> followers) async {
-    if (!await _canBeSeen() || !mounted) return;
+  Future<void> _setOff(
+    Destination to,
+    Set<String> followers,
+    SendingProblem? missing,
+  ) async {
+    if (!await _canBeSeen(missing) || !mounted) return;
     var id = _id;
     var isAnother = false;
     final isRunning = await send(() async {
@@ -131,6 +138,8 @@ class _SetOffScreenState extends ConsumerState<SetOffScreen> with FbSending {
     // One trip at a time. While the answer to this one is on its way, the page stays.
     if (running != null && !isSending) return TripScreen(id: running.id);
 
+    // Watched, because the phone needs a moment to say it.
+    final missing = ref.watch(sendingProblemProvider);
     final places = ref.watch(placesProvider);
     final trips = family == null
         ? null
@@ -170,7 +179,7 @@ class _SetOffScreenState extends ConsumerState<SetOffScreen> with FbSending {
             busy: isSending,
             onPressed: to == null || followers.isEmpty
                 ? null
-                : () => unawaited(_setOff(to, followers)),
+                : () => unawaited(_setOff(to, followers, missing)),
           ),
         ],
       ),

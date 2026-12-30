@@ -165,7 +165,7 @@ class _PlaceState extends ConsumerState<_Place> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _Header(_place, people, myId: family?.myId, key: _header),
-                    const SizedBox(height: FbSpace.margin),
+                    const SizedBox(height: FbSpace.item),
                     _Alerts(_place.id),
                   ],
                 ),
