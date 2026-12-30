@@ -1,0 +1,181 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test } from 'vitest';
+import type { App } from '../../core/http.ts';
+import { localDay, plus } from '../../core/time.ts';
+import type { Json } from '../../testing/client.ts';
+import { createKit, type Kit, type TestMember } from '../../testing/kit.ts';
+import { FAR, fix, HOME, north, stories } from './testing.ts';
+
+/**
+ * Two worlds in which the same things happen at the same moments. In one of them Zeynep starts a silent SOS and leaves
+ * out Kemal, who owns the family. In the other one her phone has lost its connection. Kemal looks at everything he can
+ * reach, all the time. As long as both look the same to him, he cannot know which one he lives in.
+ */
+const silentWorld = await createKit();
+const lostWorld = await createKit();
+
+/** Every address that can be read, as the server itself lists them, so that nobody forgets a new one here. */
+function readable(app: App): string[] {
+  const found: string[] = [];
+  const path: string[] = [];
+  for (const line of app.printRoutes({ commonPrefix: false }).split('\n')) {
+    const [, indent = '', piece = '', methods = ''] =
+      /^((?:[│ ] {3})*)[├└]── (\S+) \((.+)\)$/.exec(line) ?? [];
+    if (piece === '') continue;
+    path.length = indent.length / 4;
+    path.push(piece);
+    if (methods.split(', ').includes('GET')) found.push(path.join(''));
+  }
+  return found;
+}
+
+type People = Record<'kemal' | 'ayse' | 'zeynep' | 'can', TestMember>;
+
+/** What Kemal can find out at this moment, by where he looks. */
+async function everything(kit: Kit, people: People, sosId: string): Promise<Record<string, Json>> {
+  const { kemal, zeynep } = people;
+  const now = kit.clock.now();
+  const query = {
+    memberId: zeynep.id,
+    day: localDay(now, 'Europe/Istanbul'),
+    from: plus(now, '-24h').toISOString(),
+    to: plus(now, '24h').toISOString(),
+    status: 'all',
+    state: 'recent',
+  };
+  const seen: Record<string, Json> = {
+    phone: kemal.phone.received.map(({ type, priority, notify, data }) => ({ type, priority, notify, data })),
+    app: kit.events(kemal).map(({ type, at, data }) => ({ type, at, data })),
+    mails: kit.mails(kemal.email).map(({ subject, text }) => ({ subject, text })),
+  };
+  for (const path of readable(kit.app)) {
+    const url = path.replace(':fid', kemal.familyId).replace(':mid', zeynep.id).replaceAll(/:\w+/g, sosId);
+    const headers = path.startsWith('/v1/device')
+      ? { authorization: `Device ${kemal.user.tokens.deviceToken}` }
+      : await kemal.user.bearer();
+    for (const asked of [{}, query]) {
+      const answer = await kit.app.inject({ method: 'GET', url, headers, query: asked });
+      seen[`${path} ${Object.keys(asked).length > 0 ? 'about Zeynep' : ''}`] = [
+        answer.statusCode,
+        answer.body,
+      ];
+    }
+  }
+  await kit.settle();
+  return seen;
+}
+
+/** With names in the place of ids, which are different in every world. */
+function plain(seen: Record<string, Json>, people: People): Json {
+  let text = JSON.stringify(seen, (_, value) => {
+    if (typeof value !== 'string') return value;
+    try {
+      const inner: unknown = value.startsWith('{') ? JSON.parse(value) : value;
+      return inner;
+    } catch {
+      return value;
+    }
+  });
+  for (const [name, member] of Object.entries(people)) {
+    text = text.replaceAll(member.id, name).replaceAll(member.userId, `user of ${name}`);
+  }
+  return JSON.parse(
+    text
+      .replaceAll(people.kemal.familyId, 'family')
+      .replaceAll(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, 'id')
+      .replaceAll(/"[\w-]{40,}(\.[\w-]+)*"/g, '"token"'),
+  );
+}
+
+interface Moment {
+  what: string;
+  seen: Json;
+}
+
+async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
+  const { addPlaces, end, help } = stories(kit);
+  const people = await kit.family({
+    members: { kemal: 'owner', ayse: 'admin', zeynep: 'adult', can: 'child' },
+  });
+  const { kemal, ayse, zeynep, can } = people;
+  await addPlaces(kemal);
+  for (const member of [kemal, zeynep, can]) await member.phone.at(HOME);
+  await ayse.phone.at(FAR);
+  await zeynep.put(`/members/${zeynep.id}/silent-sos`, { to: [ayse.id], contacts: 'all' });
+  await kit.clock.advance('1m');
+  kit.clear();
+
+  const sosId = randomUUID();
+  const moments: Moment[] = [];
+  const look = async (what: string) => {
+    moments.push({ what, seen: plain(await everything(kit, people, sosId), people) });
+  };
+  /** Only in the world in which her phone is really there. */
+  const inSilence = async (what: () => PromiseLike<unknown>) => {
+    if (isSilent) await what();
+  };
+  const tries: Json[] = [];
+  const attempt = async (path: string, body: Json) => {
+    const answer = await kemal.post(path, body).raw();
+    tries.push([path, answer.statusCode, answer.body === '' ? null : answer.json()]);
+  };
+
+  await look('before');
+  if (isSilent) await help(zeynep, { id: sosId, kind: 'silent', point: fix(HOME) });
+  else await zeynep.phone.offline();
+  await look('at once');
+
+  await attempt('/sirens', { id: randomUUID(), memberIds: [zeynep.id], message: 'Neredesin?' });
+  await attempt('/checkins', { id: randomUUID(), memberIds: [zeynep.id], note: 'Neredesin?' });
+  await attempt(`/sos/${sosId}/respond`, { state: 'seen' });
+  await attempt(`/sos/${sosId}/end`, { reason: 'helped' });
+  await look('after he has tried to reach her');
+
+  await kit.clock.advance('8s');
+  await inSilence(() => zeynep.phone.at(north(300)));
+  await inSilence(() => ayse.post(`/sos/${sosId}/respond`, { state: 'coming' }));
+  await look('while she runs away');
+  await kit.clock.advance('2s');
+  await look('after ten seconds');
+
+  let metres = 300;
+  for (const minutes of [1, 1, 3, 6, 5, 14, 14, 1, 1, 15]) {
+    await kit.clock.advance(`${minutes}m`);
+    metres += 200;
+    await inSilence(() => zeynep.phone.at(north(metres)));
+    await inSilence(() => zeynep.phone.beat({ battery: { pct: 12, charging: false } }));
+    await look(`${minutes} minutes later`);
+  }
+  await attempt('/sirens', { id: randomUUID(), memberIds: [zeynep.id], message: null });
+  await look('after he has tried once more');
+
+  // What the phone says first when it is back is what it had said last to those who know.
+  await inSilence(() => zeynep.phone.beat());
+  if (isSilent) await end(zeynep, sosId);
+  else await zeynep.phone.online();
+  await zeynep.phone.beat();
+  await zeynep.phone.at(north(metres));
+  await look('it is over');
+  await kit.clock.advance('1h');
+  await look('an hour later');
+  return [...moments, { what: 'what he was told when he tried', seen: plain({ tries }, people) }];
+}
+
+test('for Kemal her phone has lost its connection, and nothing else', async () => {
+  const silent = await live(silentWorld, true);
+  const lost = await live(lostWorld, false);
+  expect(silent.map(({ what }) => what)).toEqual(lost.map(({ what }) => what));
+  for (const [index, { what, seen }] of silent.entries()) {
+    for (const [where, answer] of Object.entries(seen)) {
+      expect({ what, where, answer }).toEqual({ what, where, answer: lost[index]?.seen[where] });
+    }
+  }
+  // The net is only as good as what it looks at.
+  expect(Object.keys(silent[0]?.seen)).toEqual(
+    expect.arrayContaining([
+      '/v1/families/:fid/locations ',
+      '/v1/families/:fid/sos/:id ',
+      '/v1/device/config ',
+    ]),
+  );
+}, 120_000);
