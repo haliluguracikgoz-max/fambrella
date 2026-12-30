@@ -58,8 +58,9 @@ class _FbMapPageState extends State<FbMapPage> {
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final line = MediaQuery.paddingOf(context).top + FbSpace.x2;
+    // Nothing the map puts in sight may end up behind the arrow.
     Widget map(double covered) =>
-        widget.map(EdgeInsets.only(top: line + FbSpace.x6, bottom: covered));
+        widget.map(EdgeInsets.only(top: line + FbSize.touch, bottom: covered));
 
     return AnnotatedRegion(
       value: fbSystemBars(context),
@@ -144,8 +145,9 @@ class _Veil extends StatelessWidget {
   }
 }
 
-/// A sheet on a map that is as high as what it says. When the words are very large they
-/// scroll, and [bottom] stays in sight. It goes up with the keyboard.
+/// A sheet on a map that is as high as what it says, so there is nothing to pull and no
+/// handle. When the words are very large they scroll, and [bottom] stays in sight. It goes
+/// up with the keyboard.
 class FbMapPanel extends StatelessWidget {
   const FbMapPanel({
     required this.children,
@@ -183,6 +185,7 @@ class FbMapPanel extends StatelessWidget {
             ],
           ),
           child: FbSheetSurface(
+            handle: false,
             child: Padding(
               padding: EdgeInsets.only(
                 bottom:
@@ -194,20 +197,25 @@ class FbMapPanel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Flexible(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (title != null)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-                              child: Semantics(
-                                header: true,
-                                child: Text(title!, style: context.type.title),
+                    child: FbFadingEnd(
+                      color: context.colors.card,
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (title != null)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  4,
+                                  20,
+                                  12,
+                                ),
+                                child: FbTitle(title!),
                               ),
-                            ),
-                          ...children,
-                        ],
+                            ...children,
+                          ],
+                        ),
                       ),
                     ),
                   ),

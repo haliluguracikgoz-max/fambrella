@@ -545,11 +545,24 @@ void main() {
     expect(find.text('Pasta al'), findsNothing);
     expect(find.text('Kolileri al'), findsNothing);
 
-    await tester.tap(find.bySemanticsLabel('Faturayı öde'));
+    // Ticked, it keeps its place for a moment. Then it goes into the line of what is done
+    // and can be taken back from there.
+    final tick = find.bySemanticsLabel('Faturayı öde');
+    await tester.tap(tick);
+    await tester.pump(const Duration(seconds: 1));
+    expect(tick, findsOneWidget);
     await sink(tester);
+    expect(tick, findsNothing);
+
+    await tester.tap(find.text('1 tamamlandı'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(tick);
+    await sink(tester);
+    expect(find.text('1 tamamlandı'), findsNothing);
+    expect(find.text('Dün · İşler'), findsOneWidget);
     expect(sent(app, 'PATCH $familyPath/lists/todo/items/late', 'done'), [
       true,
+      false,
     ]);
-    expect(find.text('Faturayı öde'), findsOneWidget);
   });
 }
