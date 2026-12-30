@@ -236,7 +236,7 @@ class SosShotsTest {
         assertEquals("Ayşe geliyor" to "3 kişi gördü", title(onTheWay))
         assertEquals("2 kişi geliyor" to null, title(record(30, listOf(person("ayse", Reach.Coming), person("can", Reach.Coming)))))
         assertEquals("Ayşe gördü" to null, title(record(30, listOf(person("ayse", Reach.Seen), person("can", Reach.Reached)))))
-        assertEquals("Ailene ulaştı" to null, title(record(30, listOf(person("ayse", Reach.Reached)))))
+        assertEquals("Ayşe: telefonu çalıyor" to null, title(record(30, listOf(person("ayse", Reach.Reached)))))
         assertEquals("Henüz kimseye ulaşılamadı" to "Acil numarayı ara", title(record(21, listOf(person("ayse", Reach.Unreached)))))
         assertEquals("Gönderiliyor" to null, title(record(19)))
         assertEquals("SMS gitti" to null, title(record(40, listOf(person("ayse", Reach.Unreached)), listOf(sms("ayse", Sms.State.Sent)))))

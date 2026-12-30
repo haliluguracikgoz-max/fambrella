@@ -307,7 +307,7 @@ While a silent SOS runs on this phone, everything that makes a sound or shows it
 - In the first two rows what others send sounds at an eighth of its loudness and does not vibrate, so that a screen reader and the button that is being held are not drowned. It still sounds, and the server hears `ringing`. Afterwards it is as loud as before, and the card opens if nobody has answered.
 - A finger on any screen of ours may hold a button for the own SOS (tab, big buttons). So a card waits until it is lifted, a second longer than the button has to be held at most.
 - Touching the notification of the other one opens their card all the same.
-- **Every card about somebody else has the way in its corner** (`SosRing`): a ring with "SOS" that opens the page with the button and starts nothing. On a locked phone the tile is no way to rely on: on the virtual phone (Android 16) quick settings opened above a card in one round and did not in another, and the home button leaves the card where it is. The own questions do not have it, "Yardım lazım" is one of their answers.
+- **The card of somebody else's SOS and of a siren has the way in its corner** (`SosRing`): a ring with "SOS" that opens the page with the button and starts nothing. On a locked phone the tile is no way to rely on: on the virtual phone (Android 16) quick settings opened above a card in one round and did not in another, and the home button leaves the card where it is. The own questions do not have it, "Yardım lazım" is one of their answers.
 - Whoever opens the app while it rings gets the card, but only when it has not been in front yet. Otherwise nobody would get past it to the button in the app.
 
 What nobody would expect:

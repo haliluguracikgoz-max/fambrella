@@ -122,8 +122,8 @@ class CardShotsTest {
 
     @Test fun `whoever is with the one who calls gets to their own SOS, whoever is asked themselves has an answer for it`() {
         for (lang in listOf("tr", "en", "ar")) with(Glass(lang)) {
-            for (about in listOf(Samples.sos(), Samples.silent(), Samples.siren(), Samples.timer(), Samples.help())) {
-                val view = card(of(Samples.alert(about, now)), "ring-${about.type}-$lang")
+            for ((name, about) in mapOf("sos" to Samples.sos(), "silent" to Samples.silent(), "siren" to Samples.siren())) {
+                val view = card(of(Samples.alert(about, now)), "ring-$name-$lang")
                 val ring = ring(view)!!
                 assertTrue(ring.contentDescription.contains("SOS"))
                 var pressed: Press? = null
@@ -132,7 +132,7 @@ class CardShotsTest {
                 assertTrue(ring(view)!!.performClick())
                 assertEquals(Press.OwnSos, pressed)
             }
-            for (own in listOf(of(Samples.alert(Samples.question(), now)), of(Samples.alert(Samples.due(), now)), of(Alert.crash(30, drill = false, now)))) {
+            for (own in listOf(of(Samples.alert(Samples.question(), now)), of(Samples.alert(Samples.due(), now)), of(Samples.alert(Samples.timer(), now)), of(Alert.crash(30, drill = false, now)))) {
                 assertFalse(own.ownSos)
             }
         }

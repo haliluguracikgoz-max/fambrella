@@ -18,7 +18,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import online.fambrella.alert.AlertPart
@@ -198,14 +197,15 @@ class WayInTest {
         over()
 
         // Above the lock screen there may be nothing but the card of the other one. The way stands in its corner.
-        for (what in calls) {
+        for (what in calls.filter { "sos.start" in it || "siren.start" in it }.also { assertEquals(2, it.size) }) {
             val tag = call(what)
             val open = Robolectric.buildActivity(AlertActivity::class.java).setup()
             assertTrue(pass(3000) { ring(open.get()) != null }, "$what: the way to the own SOS")
             cardOpened()
+            val before = part.driver.current.value?.id
             assertTrue(ring(open.get())!!.performClick())
             assertEquals(SosActivity::class.java.name, shadowOf(phone).nextStartedActivity?.component?.className)
-            assertNull(part.driver.current.value, "$what: it only opens the page")
+            assertEquals(before, part.driver.current.value?.id, "$what: it only opens the page")
             open.pause()
             val page = Robolectric.buildActivity(SosActivity::class.java, SosActivity.intent(phone)).setup()
             open.stop()

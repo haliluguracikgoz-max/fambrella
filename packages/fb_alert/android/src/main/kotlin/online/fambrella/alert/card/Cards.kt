@@ -53,7 +53,7 @@ internal class Cards(context: Context) {
     }
 
     fun of(alert: Alert, around: Around): Card {
-        val asked = asked(alert, around).copy(ownSos = alert.kind.isAboutOthers)
+        val asked = asked(alert, around).copy(ownSos = alert.kind == Kind.Sos || alert.kind == Kind.Siren)
         val answer = alert.answer?.takeIf { it.id != Alert.COMING } ?: return asked
         return answered(asked, alert, answer, around)
     }

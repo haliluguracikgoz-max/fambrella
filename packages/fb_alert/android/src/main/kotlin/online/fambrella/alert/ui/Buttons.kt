@@ -85,9 +85,9 @@ internal open class WideButton(context: Context, protected val look: Look, priva
  * The way to the person's own SOS on the card of somebody else: a ring in the colour of the letters, as on the page of a
  * timer. Red would say that this is the SOS that rings.
  */
-internal class SosRing(context: Context, look: Look, ink: Int) : View(context) {
+internal class SosRing(context: Context, private val look: Look, ink: Int) : View(context) {
     private val word = context.getString(R.string.fb_alert_sos_word)
-    private val letters = look.paint(700, look.dp(14f), ink)
+    private val letters = look.paint(600, look.sp(15f), ink)
 
     init {
         fun disc() = GradientDrawable().apply { shape = GradientDrawable.OVAL }
@@ -98,14 +98,13 @@ internal class SosRing(context: Context, look: Look, ink: Int) : View(context) {
         isFocusable = true
     }
 
+    /** Large enough for a thumb, and larger when the letters are. */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
+        maxOf(look.px(48f), (letters.measureText(word) + look.dp(18f)).toInt()).let { setMeasuredDimension(it, it) }
+
     override fun onDraw(canvas: Canvas) = canvas.drawText(word, width / 2f, letters.baseline(height / 2f), letters)
 
     override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
-
-    companion object {
-        /** Large enough for a thumb. */
-        const val SIZE = 48f
-    }
 }
 
 /** Behind something small that can be touched. The finger has a little more room than the eye sees. */
