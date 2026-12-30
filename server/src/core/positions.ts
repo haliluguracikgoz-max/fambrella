@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, gte, inArray, lt, or, sql } from 'drizzle-orm';
-import { approximatePositions, positions as table, users } from '../db/schema/index.ts';
+import { and, arrayOverlaps, asc, desc, eq, gt, gte, inArray, lt, or, sql } from 'drizzle-orm';
+import { approximatePositions, members, positions as table, users } from '../db/schema/index.ts';
 import type { Member } from './access.ts';
 import { moveCircle, RADIUS_M, shownTime, type Circle } from './circle.ts';
 import type { Ctx } from './ctx.ts';
@@ -41,6 +41,8 @@ export interface Positions {
   earliest(viewer: Member, subject: Member, from: Date): Promise<Date | null>;
   /** Shows these members what was recorded since `from`, but not what a silent SOS keeps from them for good. */
   open(userId: string, viewerIds: string[], from: Date): Promise<void>;
+  /** The view of these members ended at `from`: takes back what was recorded since, unless they may see it anyway. */
+  close(subjectId: string, viewerIds: string[], from: Date): Promise<void>;
   /** The circle around this person that everybody with approximate access sees, or would see. Only for themselves. */
   ownCircle(userId: string): Promise<(Point & { radiusM: number }) | null>;
   /** For decisions only: which of the others are within so many metres of this person, as far as we know. */
@@ -48,6 +50,9 @@ export interface Positions {
 }
 
 type Row = typeof table.$inferSelect;
+
+/** `restsSince`: nothing the phone has said, it was there at that time and has rested since. */
+type Told = LocPoint & { restsSince?: Date };
 
 const toPoint = (row: Pick<Row, keyof LocPoint>): LocPoint => ({
   at: row.at,
@@ -75,6 +80,9 @@ const circlePoint = (circle: Circle): LocPoint => ({
   source: 'moving',
   mock: false,
 });
+
+const byTime = (a: { at: Date }, b: { at: Date }) => a.at.getTime() - b.at.getTime();
+const isSameSpot = (a: Point, b: Point | undefined) => a.lat === b?.lat && a.lng === b.lng;
 
 /** Older points are not worth keeping: the free history ends there. */
 const oldest = (now: Date) => plus(now, '-48h');
@@ -128,12 +136,45 @@ export function createPositions(ctx: Ctx): Positions {
     return row ? toPoint(row) : null;
   };
 
+  /**
+   * A phone that could not be reached looked like one at rest. Now it says where it was meanwhile: what `still` had
+   * counted once more in that time comes again with the place where it really rested, or not at all.
+   */
+  const recount = async (deviceId: string, points: LocPoint[]): Promise<Told[]> => {
+    const [first] = points;
+    if (!first) return points;
+    const own = eq(table.deviceId, deviceId);
+    const [any] = await ctx.db
+      .select({ id: table.id })
+      .from(table)
+      .where(and(own, eq(table.source, 'still'), gt(table.at, first.at)))
+      .limit(1);
+    if (!any) return points;
+    const rows = await ctx.db
+      .select()
+      .from(table)
+      .where(and(own, gte(table.at, plus(first.at, `-${SILENT_AFTER}`))))
+      .orderBy(asc(table.at));
+    // A phone may say the same spot twice by itself, but then its message has taken a moment.
+    const isCounted = ({ source, at, receivedAt, ...spot }: Row, i: number) =>
+      source === 'still' && at >= receivedAt && isSameSpot(spot, rows[i - 1]);
+    const told = [...points, ...rows.filter((row, i) => !isCounted(row, i))].sort(byTime);
+    const wrong: number[] = [];
+    const right: Told[] = [];
+    for (const row of rows.filter(isCounted)) {
+      const last = told.findLast(({ at }) => at < row.at);
+      if (!last || isSameSpot(row, last)) continue;
+      wrong.push(row.id);
+      const { lat, lng, accuracy, altitude, motion } = last;
+      const isMoving = motion === 'walking' || motion === 'vehicle';
+      if (!isMoving) right.push({ ...toPoint(row), lat, lng, accuracy, altitude, restsSince: last.at });
+    }
+    if (wrong.length > 0) await ctx.db.delete(table).where(inArray(table.id, wrong));
+    return [...points, ...right].sort(byTime);
+  };
+
   /** `copied`: the person is still where that point was, so nobody has to think about it. */
-  const take = async (
-    device: { id: string; userId: string },
-    points: LocPoint[],
-    copied: typeof table.$inferSelect | null,
-  ) => {
+  const take = async (device: { id: string; userId: string }, points: LocPoint[], copied: Row | null) => {
     const now = ctx.clock.now();
     if (points.length === 0 || (await ctx.phones.locating(device.userId)) !== device.id) return;
 
@@ -151,15 +192,22 @@ export function createPositions(ctx: Ctx): Positions {
     const live = (await ctx.live.current(device.userId)) !== null;
 
     // Nobody may see it and nothing is going on: then it is nobody's business, not even the database's.
-    const byTime = new Map<number, LocPoint>();
+    const worthKeeping = new Map<number, LocPoint>();
     for (const point of points) {
       const at = phoneTime(point.at, now);
       // `sos` would tell whoever sees the point anyway that there is one.
       const source = point.source === 'sos' ? 'live' : point.source;
-      if (at > oldest(now) && (live || watched(at))) byTime.set(at.getTime(), { ...point, at, source });
+      if (at > oldest(now) && (live || watched(at))) worthKeeping.set(at.getTime(), { ...point, at, source });
     }
-    const kept = [...byTime.values()].sort((a, b) => a.at.getTime() - b.at.getTime());
+    const recorded = [...worthKeeping.values()].sort(byTime);
+    const kept: Told[] = copied ? recorded : await recount(device.id, recorded);
     if (kept.length === 0) return;
+    // A copy is for those who have seen the original. After a silent SOS the others would see their first point marked
+    // as one at which the phone had rested, and know that we had kept the way there from them.
+    const sawOriginal = ({ viewer, sightAt }: (typeof watchers)[number], restsSince?: Date) =>
+      copied
+        ? copied.visibleTo.includes(viewer.id) || sightAt(copied.at).view !== 'precise'
+        : !restsSince || isKept(viewer.id, restsSince);
 
     const [before] = await ctx.db
       .select({ at: table.at })
@@ -170,24 +218,20 @@ export function createPositions(ctx: Ctx): Positions {
     const rows = await ctx.db
       .insert(table)
       .values(
-        kept.map((point) => ({
+        kept.map(({ restsSince, ...point }) => ({
           ...point,
           userId: device.userId,
           deviceId: device.id,
           receivedAt: now,
           visibleTo: watchers
-            .filter(({ sightAt }) => sightAt(point.at).view === 'precise')
+            .filter((one) => one.sightAt(point.at).view === 'precise' && sawOriginal(one, restsSince))
             .map(({ viewer }) => viewer.id)
-            // A copy is for those who have seen the original. After a silent SOS the others would see their first
-            // point marked as one at which the phone had rested, and know that we had kept the way there from them.
-            .filter((id) => isKept(id, point.at) && (copied?.visibleTo.includes(id) ?? true)),
+            .filter((id) => isKept(id, point.at)),
         })),
       )
       .onConflictDoNothing({ target: [table.deviceId, table.at] })
       .returning();
-    const stored = rows
-      .map((row) => ({ ...toPoint(row), visibleTo: row.visibleTo }))
-      .sort((a, b) => a.at.getTime() - b.at.getTime());
+    const stored = rows.map((row) => ({ ...toPoint(row), visibleTo: row.visibleTo })).sort(byTime);
     const latest = stored.at(-1);
     if (!latest) return;
 
@@ -211,11 +255,10 @@ export function createPositions(ctx: Ctx): Positions {
       }
     }
     if (copied) return;
-    const members = await ctx.access.memberships(device.userId);
     await ctx.bus.emit('location.received', {
       userId: device.userId,
       deviceId: device.id,
-      members,
+      members: await ctx.access.memberships(device.userId),
       points: stored,
       current,
     });
@@ -305,6 +348,32 @@ export function createPositions(ctx: Ctx): Positions {
               ...kept,
             ),
           );
+      }
+    },
+
+    async close(subjectId, viewerIds, from) {
+      const [subject] = await ctx.db
+        .select({ userId: members.userId })
+        .from(members)
+        .where(eq(members.id, subjectId));
+      if (!subject?.userId) return;
+      const { userId } = subject;
+      const watchers = (await ctx.shares.audience(userId)).filter(({ viewer }) =>
+        viewerIds.includes(viewer.id),
+      );
+      const rows = await ctx.db
+        .select({ id: table.id, at: table.at, visibleTo: table.visibleTo })
+        .from(table)
+        .where(and(eq(table.userId, userId), gte(table.at, from), arrayOverlaps(table.visibleTo, viewerIds)));
+      for (const { id, at, visibleTo } of rows) {
+        const lost = viewerIds.filter(
+          (viewerId) =>
+            !watchers.some(({ viewer, sightAt }) => viewer.id === viewerId && sightAt(at).view === 'precise'),
+        );
+        const left = visibleTo.filter((viewerId) => !lost.includes(viewerId));
+        if (left.length < visibleTo.length) {
+          await ctx.db.update(table).set({ visibleTo: left }).where(eq(table.id, id));
+        }
       }
     },
 
