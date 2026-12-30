@@ -2,6 +2,6 @@
   "@@locale": "fr",
   "todayEmpty": "Une journée tranquille",
   "todayDone": "{n, plural, one{{n} chose faite} other{{n} choses faites}}",
-  "todayAdd": "Que voulez-vous ajouter ?",
+  "todayAdd": "Que voulez⁠-⁠vous ajouter ?",
   "todayIncomplete": "Il manque une partie de la liste."
 }

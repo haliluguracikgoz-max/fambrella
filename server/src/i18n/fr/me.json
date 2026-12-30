@@ -1,1 +1,4 @@
-{}
+{
+  "mainTitle": "Votre appareil principal a changé",
+  "main": "Votre position est maintenant partagée depuis {kind, select, tablet {votre tablette} other {votre téléphone}} {model}. Si ce choix ne vient pas de vous, vérifiez vos appareils."
+}

@@ -87,11 +87,16 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | hand a family over | confier la famille à quelqu’un | transférer, céder |
 | withdraw an invitation | annuler l’invitation | retirer |
 | no date, "some time" | Un de ces jours | Sans date |
+| a message on its way | Envoi en cours, Envoyé, Reçu, Lu; "Lu par Can et Nermin" | Distribué, Délivré: words of the post |
+| block somebody | bloquer; vous avez bloqué {name} | {name} est bloqué: it has a gender |
+| report something to us | signaler, un signalement | dénoncer |
+| hold a message or a line with the finger | gardez le doigt dessus | maintenez, appui long |
+| called off | c’est annulé: fits every event | annulé, annulée |
 
 - Nobody knows whether Can is he or she, or who holds the phone. Verbs with "avoir" (a rejoint la famille), "sort de l’école", "vient de", nouns and words with one form (injoignable, en retard) fit everybody; "arrivé", "connecté", "seul" about a person do not. No brackets, slashes or middle dots.
 - A name never stands after "de", "que" or an article, because nobody can know whether it needs "d’": "{name} : téléphone éteint", not "le téléphone de {name}". After such a word the name of a family stands in « ».
 - A button is an infinitive (Envoyer, Arrêter le trajet), an instruction an imperative (Appuyez 2 secondes), a consent speaks itself (J’accepte). The app is "nous".
-- U+00A0 before ? ! : ; % and inside « », in the app, on the server and in Android; not U+202F, which our font does not have. ’ and not '.
+- U+00A0 before ? ! : ; % and inside « », in the app, on the server and in Android; not U+202F, which our font does not have. ’ and not '. In a title a hyphen stands between two U+2060 (voulez-vous), so that large text does not break there.
 - Android's own words: Toujours autoriser, Position exacte, Position approximative, Sans restriction, Ne pas déranger, Écran de verrouillage only where its settings are quoted.
 
 ## German (de)
