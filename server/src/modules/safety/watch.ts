@@ -222,7 +222,7 @@ async function askIfQuiet(
   const quiet = afterQuiet(now, quietSince, `${inactivity.hours}h`, inactivity, timezone);
   const due = quiet && ctx.phones.judgeAt(quiet);
   if (!due || due > now) return due ? earlier(due, plus(now, AT_LEAST)) : plus(now, AT_LEAST);
-  if (!(await ctx.link.reachable(userId)).now) return plus(now, UNTIL_CONNECTED);
+  if (!(await ctx.link.answers(userId))) return plus(now, UNTIL_CONNECTED);
   if (reportedAt && plus(reportedAt, A_MOMENT) > now) return plus(reportedAt, A_MOMENT);
   await askBySystem(ctx, person, { cause: 'inactivity', quietSince: seenAt ?? from });
   return plus(now, MEANWHILE);
