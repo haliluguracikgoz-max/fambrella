@@ -43,8 +43,9 @@ internal class UseWatch {
     /** What a look at the phone shows. */
     data class Look(
         val isLocked: Boolean = false,
-        /** It takes a code, a finger or a face to open it. */
+        /** The phone has a code, a finger or a face, and [needsCode] when it wants one now. In a trusted place it does not. */
         val isSecure: Boolean = false,
+        val needsCode: Boolean = false,
         /** A screen of ours is in front. An alert opens one by itself, and keeps the phone lit. */
         val isOurs: Boolean = false,
         /** An alarm clock or a caller. Both light the screen and may push the lock screen aside. */
@@ -60,29 +61,35 @@ internal class UseWatch {
     private var isLit = false
     private var isProven = false
 
-    /** While it is, somebody should [look][isUsed] every minute. */
+    /** While it is, somebody should [look][isUsed] again after [nextLookIn]. */
     val isOpen: Boolean get() = isLit && !isProven
 
     /** Since when nothing else explains that the screen is lit. */
     private var litAt = NEVER
     private var onAt = NEVER
+
+    /** The lock screen was there a second after the light. Before that it may only be on its way out. */
     private var wasLocked = false
+    private var isTrusting = false
     private var alertAt = NEVER
 
     /** The screen went dark, or shows the screen saver. */
     fun onScreenOff() {
         isLit = false
         isProven = false
+        wasLocked = false
     }
 
-    /** The screen came on. [isLocked] when the lock screen shows. */
-    fun onScreenOn(now: Long, isLocked: Boolean) {
+    /** The screen came on. */
+    fun onScreenOn(now: Long) {
+        onScreenOff()
         isLit = true
-        isProven = false
         litAt = now
         onAt = now
-        wasLocked = isLocked
     }
+
+    /** The first look comes a second after the light, and then one every minute. */
+    fun nextLookIn(now: Long): Long = (onAt + HAND_MS - now).takeIf { it > 0 } ?: LOOK_MS
 
     /** Something of ours rings, or fills the screen. We may hear of it a moment after the screen came on. */
     fun onAlert(now: Long) {
@@ -90,12 +97,15 @@ internal class UseWatch {
         litAt = now
     }
 
-    /** Android says that the lock screen is gone. Returns whether a person did it, once. */
+    /**
+     * Android says that the lock screen is gone. Returns whether a person did it, once. On a phone without a lock screen
+     * Android says it whenever the screen lights up, and even a moment before.
+     */
     fun isOpened(now: Long, look: Look): Boolean {
         if (isProven) return false
         // A finger may open the phone before the screen is on. Without a code any app may push the lock screen aside, as
         // some do that remind of a medicine: at once, and with a sound of their own.
-        val isByHand = look.isSecure || wasLocked && now - onAt >= HAND_MS && !look.isPlaying
+        val isByHand = look.isSecure && !isTrusting || wasLocked && !look.isPlaying
         val isPerson = isByHand && !look.isRinging && now - alertAt >= OURS_MS
         wasLocked = false
         isProven = isPerson
@@ -104,9 +114,10 @@ internal class UseWatch {
 
     /** Whether the [look] shows for the first time that a person uses the phone. */
     fun isUsed(now: Long, look: Look): Boolean {
+        if (look.isLocked) isTrusting = look.isSecure && !look.needsCode
         if (!isOpen) return false
         if (look.isOurs) alertAt = now
-        if (look.isLocked) wasLocked = true else if (wasLocked && isOpened(now, look)) return true
+        if (look.isLocked) wasLocked = now - onAt >= HAND_MS else if (wasLocked && isOpened(now, look)) return true
         val isExplained = look.isLocked || look.isOurs || look.isRinging || look.isPlaying || look.staysLit
         if (isExplained) litAt = now
         isProven = now - litAt > look.darkAfterMs + MARGIN_MS
@@ -120,6 +131,7 @@ internal class UseWatch {
 
         /** Nobody is quicker from the first light to the end of the lock screen. */
         const val HAND_MS = 1_000L
+        const val LOOK_MS = 60_000L
 
         /** Longer than from one look to the next, because whatever rang may have ended in between. */
         const val MARGIN_MS = 90_000L

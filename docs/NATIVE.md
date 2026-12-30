@@ -167,7 +167,7 @@ The alarm for somebody who is quiet for long rests on this, so the rule is stric
 
 | Counts, once, for that moment | Does not count |
 | --- | --- |
-| The lock screen was there and is gone. Android says so (`USER_PRESENT`), and a look at the lock shows it as well | It went away while an alarm clock or a caller rang, or less than a minute after an alert of ours. On a phone without a code also: within a second, or with any sound, because there every app may push it aside |
+| The lock screen was there and is gone. Android says so (`USER_PRESENT`), and a look at the lock shows it as well | It went away while an alarm clock or a caller rang, or less than a minute after an alert of ours. On a phone without a code, or at home when it trusts its surroundings, also: within a second, or with any sound, because there every app may push it aside |
 | The screen stays lit 90 seconds longer than it does by itself, without a lock screen. Whoever has none at all is seen only like this | There is any sound or a call, a screen of ours is in front, the phone is set to stay awake while charging, or its screen never goes dark |
 | Steps: the phone was moved, and in the next nine seconds the accelerometer feels a walk (`Gait`) | A car, a bus, a robot that pushes the phone about, picking it up and putting it down |
 | Inside the app: a touch, reported by `fb_core` and the app itself | A screen of ours that opened by itself |

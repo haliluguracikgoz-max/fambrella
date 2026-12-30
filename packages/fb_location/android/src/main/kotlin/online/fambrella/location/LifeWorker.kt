@@ -60,7 +60,6 @@ internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : S
     private suspend fun watchUse() {
         val use = UseWatch()
         fun now() = SystemClock.elapsedRealtime()
-        fun screenOn() = use.onScreenOn(now(), keyguard.isKeyguardLocked)
         merge(
             // The lock screen is an app of its own. All five are Android's own, no other app may send them.
             context.broadcasts(
@@ -70,11 +69,13 @@ internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : S
             ).map { it.action },
             // These may switch the screen on.
             core.envelopes.filter { it.priority >= Priority.High }.map { ALERT },
+            // For a look at the lock while the phone lies in the dark.
+            hub.pings().map { null },
         ).onStart {
             emit(if (context.getSystemService(PowerManager::class.java).isInteractive) Intent.ACTION_SCREEN_ON else null)
         }.collectLatest { sign ->
             when (sign) {
-                Intent.ACTION_SCREEN_ON, Intent.ACTION_DREAMING_STOPPED -> screenOn()
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_DREAMING_STOPPED -> use.onScreenOn(now())
                 Intent.ACTION_SCREEN_OFF, Intent.ACTION_DREAMING_STARTED -> use.onScreenOff()
                 Intent.ACTION_USER_PRESENT -> if (use.isOpened(now(), look())) core.reportActivity(ActivityKind.Unlock)
                 ALERT -> use.onAlert(now())
@@ -82,7 +83,7 @@ internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : S
             while (true) {
                 if (use.isUsed(now(), look())) core.reportActivity(ActivityKind.Unlock)
                 if (!use.isOpen) break
-                delay(LOOK_MS)
+                delay(use.nextLookIn(now()))
             }
         }
     }
@@ -93,6 +94,7 @@ internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : S
         return UseWatch.Look(
             isLocked = keyguard.isKeyguardLocked,
             isSecure = keyguard.isDeviceSecure,
+            needsCode = keyguard.isDeviceLocked,
             isOurs = core.appVisible.value,
             isRinging = audio.mode == AudioManager.MODE_RINGTONE || AudioAttributes.USAGE_ALARM in usages ||
                 AudioAttributes.USAGE_NOTIFICATION_RINGTONE in usages,
@@ -174,7 +176,6 @@ internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : S
 
     private companion object {
         const val ALERT = "alert"
-        const val LOOK_MS = 60_000L
         const val DARK_MS = 60_000L
         const val MOTION_PAUSE_MS = 5 * 60_000L
         val WORTH: Duration = Duration.ofMinutes(5)
