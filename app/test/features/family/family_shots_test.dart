@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' show Navigator;
+import 'package:flutter/material.dart' show Navigator, Scrollable;
 
 import '../../support/app.dart';
 import 'family_samples.dart';
@@ -10,8 +10,11 @@ void main() {
   shotGroup('family');
 
   Future<void> press(WidgetTester tester, String words) async {
-    await tester.ensureVisible(find.text(words).last);
-    await tester.tap(find.text(words).last);
+    final target = find.text(words).last;
+    // In the middle, where neither the bar nor the buttons cover it.
+    unawaited(Scrollable.ensureVisible(tester.element(target), alignment: 0.5));
+    await tester.pump();
+    await tester.tap(target);
     await tester.settle();
   }
 
