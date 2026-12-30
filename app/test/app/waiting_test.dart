@@ -120,6 +120,22 @@ void main() {
       expect(find.text(app.l10n.sosMistake), findsOneWidget);
     });
   }
+
+  testApp('nor where the own SOS stands in its tab', (tester, app) async {
+    await app.open(tester);
+    await tester.settle();
+    final top = app.router.routerDelegate.navigatorKey.currentContext!;
+    showFbToast(top, 'Silindi', actionLabel: 'Geri al', onAction: () {});
+    await tester.settle();
+    app.runsSos();
+    app.router.go(Links.emergency);
+    await tester.settle();
+    expect(find.byType(FbHoldBar), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+    showFbToast(top, 'Silinemedi');
+    await tester.settle();
+    expect(find.byType(SnackBar), findsNothing);
+  });
 }
 
 /// As the pages of the app do it: leaves once the server has answered.
