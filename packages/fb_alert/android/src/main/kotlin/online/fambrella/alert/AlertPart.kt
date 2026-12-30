@@ -32,6 +32,7 @@ import online.fambrella.alert.card.AlertActivity
 import online.fambrella.alert.card.Around
 import online.fambrella.alert.card.Press
 import online.fambrella.alert.emergency.Dialler
+import online.fambrella.alert.health.Health
 import online.fambrella.alert.own.OwnNotice
 import online.fambrella.alert.own.SosActivity
 import online.fambrella.alert.own.SosPages
@@ -72,6 +73,7 @@ import online.fambrella.core.text
 internal class AlertPart private constructor(val app: Context) : AlertPort {
     val core: FbCoreApi = FbCore.get(app)
     val dialler = Dialler(app)
+    val health = Health(app, core, dialler)
     private val clock = PhoneClock(app, core::now)
     private val audio = app.getSystemService(AudioManager::class.java)
     private val keeper = Keeper(listOf(Volume(audio), RingerMode(audio)), NotesOnDisk(core.storage.context))
@@ -250,6 +252,11 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
             doubt(it)
         }
         core.device.network.each { driver.wake() }
+        core.scope.launch {
+            core.awaitReady()
+            // During a silent SOS nothing on the phone may change.
+            combine(core.config, driver.quiet, ::Pair).collect { (config, quiet) -> if (!quiet) guarded { health.follow(config) } }
+        }
         core.session.each { if (it == null && driver.sos.value != null) signedOut() }
         core.scope.launch {
             combine(driver.current, driver.byHand, core.device.network) { record, _, _ -> record }.collectLatest { record ->

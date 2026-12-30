@@ -13,14 +13,20 @@ import online.fambrella.alert.sms.Phones
 
 /** Calls people and the emergency number, also from a phone that is locked. */
 internal class Dialler(private val context: Context) {
-    /** The emergency number of the country this phone is in. Needs nothing: no session, no permission, no unlocked phone. */
-    fun emergencyNumber(): String {
+    /** The country this phone is in, `TR`, as far as that can be known. */
+    fun country(): String? {
         val phone = context.getSystemService(TelephonyManager::class.java)
         // A tablet without a radio may refuse the question.
         fun ask(what: () -> String?) = runCatching(what).getOrNull()
         val locale = Resources.getSystem().configuration.locales[0]
-        return EmergencyNumbers.of(ask { phone?.networkCountryIso }, ask { phone?.simCountryIso }, locale.country)
+        return EmergencyNumbers.country(ask { phone?.networkCountryIso }, ask { phone?.simCountryIso }, locale.country)
     }
+
+    /** The emergency number there. Needs nothing: no session, no permission, no unlocked phone. */
+    fun emergencyNumber(): String = EmergencyNumbers.of(country())
+
+    /** Whether [call] calls without a dialler in between. */
+    val callsAtOnce: Boolean get() = context.checkSelfPermission(CALL_PHONE) == PERMISSION_GRANTED
 
     /**
      * Opens a dialler with the emergency number; no app may call one by itself. On a locked phone that is the one for
@@ -36,8 +42,7 @@ internal class Dialler(private val context: Context) {
     /** Calls somebody. Without the permission the dialler opens with the number in it. */
     fun call(from: Context, phone: String) {
         val tel = Uri.fromParts("tel", Phones.dialable(phone), null)
-        val allowed = context.checkSelfPermission(CALL_PHONE) == PERMISSION_GRANTED
-        if (!(allowed && start(from, Intent(Intent.ACTION_CALL, tel)))) dial(from, tel)
+        if (!(callsAtOnce && start(from, Intent(Intent.ACTION_CALL, tel)))) dial(from, tel)
     }
 
     private fun dial(from: Context, tel: Uri) = unlocked(from) { start(from, Intent(Intent.ACTION_DIAL, tel)) }

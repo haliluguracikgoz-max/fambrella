@@ -1,5 +1,7 @@
 package online.fambrella.alert.emergency
 
+import java.util.Locale
+
 /**
  * The one number to show for "emergency call", by country.
  *
@@ -66,11 +68,11 @@ internal object EmergencyNumbers {
     ).flatMap { (number, countries) -> countries.split(' ').map { it to number } }.toMap()
 
     /**
-     * The number for the country the phone is in. The network knows that best; without one the SIM card and then the
-     * language settings are the next best guess. All are two-letter codes in any case, or empty.
+     * The country the phone is in, `TR`. The network knows that best; without one the SIM card and then the language
+     * settings are the next best guess. All are two-letter codes in any case, or empty.
      */
-    fun of(network: String?, sim: String?, locale: String?): String {
-        val country = sequenceOf(network, sim, locale).firstOrNull { it?.length == 2 && it.all(Char::isLetter) }
-        return exceptions[country?.uppercase(java.util.Locale.ROOT)] ?: EVERYWHERE
-    }
+    fun country(network: String?, sim: String?, locale: String?): String? =
+        sequenceOf(network, sim, locale).firstOrNull { it?.length == 2 && it.all(Char::isLetter) }?.uppercase(Locale.ROOT)
+
+    fun of(country: String?): String = exceptions[country] ?: EVERYWHERE
 }

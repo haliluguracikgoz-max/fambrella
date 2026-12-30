@@ -10,7 +10,7 @@
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <!-- Everything here also works before the phone is unlocked for the first time after a restart. -->
-    <application>
+    <application android:supportsRtl="true">
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
@@ -63,6 +63,22 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- The card for whoever finds this phone. -->
+        <activity
+            android:name="online.fambrella.alert.health.HealthActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/fb_alert_health"
+            android:turnScreenOn="true"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity"
+            tools:targetApi="27" />
 
         <!-- Silent SOS and "I'm OK" from a shortcut or the widget. Nobody ever sees it. -->
         <activity

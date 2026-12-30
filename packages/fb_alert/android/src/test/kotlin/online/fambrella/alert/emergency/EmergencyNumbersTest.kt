@@ -6,7 +6,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class EmergencyNumbersTest {
-    private fun of(country: String) = EmergencyNumbers.of(country, null, null)
+    private fun of(network: String?, sim: String? = null, locale: String? = null) =
+        EmergencyNumbers.of(EmergencyNumbers.country(network, sim, locale))
 
     @Test fun `the countries our languages are spoken in`() {
         for (country in listOf("tr", "de", "at", "ch", "fr", "be", "es", "pt", "it", "nl", "cy", "gr")) assertEquals("112", of(country), country)
@@ -21,14 +22,14 @@ class EmergencyNumbersTest {
     }
 
     @Test fun `the network counts before the SIM card, and that before the language`() {
-        assertEquals("911", EmergencyNumbers.of("us", "tr", "tr"))
-        assertEquals("999", EmergencyNumbers.of("", "gb", "tr"))
-        assertEquals("110", EmergencyNumbers.of(null, "", "JP"))
+        assertEquals("911", of("us", "tr", "tr"))
+        assertEquals("999", of("", "gb", "tr"))
+        assertEquals("110", of(null, "", "JP"))
     }
 
     @Test fun `unknown is 112`() {
-        assertEquals("112", EmergencyNumbers.of(null, null, null))
-        assertEquals("112", EmergencyNumbers.of("", "", "419"))
+        assertEquals("112", of(null))
+        assertEquals("112", of("", "", "419"))
         assertEquals("112", of("zz"))
     }
 
