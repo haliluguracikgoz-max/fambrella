@@ -1,6 +1,6 @@
 {
   "@@locale": "de",
-  "protectionTitle": "Dein Schutz",
+  "protectionTitle": "Schutz",
   "protectionMissing": "{n, plural, one{1 Einstellung fehlt} other{{n} Einstellungen fehlen}}",
   "protectionMissingMeans": "So erreicht dich deine Familie nicht immer",
   "protectionReady": "Dein Handy ist bereit",
@@ -46,7 +46,7 @@
   "protectionOfOffMeans": "Sirene und „Alles gut?“ kommen dort gerade nicht an. SOS funktioniert weiter.",
   "protectionOfUnknown": "{name}: noch nichts vom Handy gehört",
   "protectionOfUnknownMeans": "Sobald Fambrella auf dem Handy geöffnet ist, siehst du es hier",
-  "protectionOnlyThere": "Nur auf dem Handy selbst: Menü, „Dein Schutz“",
+  "protectionOnlyThere": "Nur auf dem Handy selbst: Menü, „Schutz“",
   "protectionCall": "Anrufen",
   "protectionMute": "Die Sirene bleibt stumm",
   "protectionMuteBecause": "Das Handy ist komplett stummgeschaltet",

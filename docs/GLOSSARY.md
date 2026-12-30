@@ -27,7 +27,7 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | appointment, calendar | randevu, takvim | appointment, calendar | rendez-vous, calendrier | Termin, Kalender | evento, calendario | compromisso, calendário | موعد، التقويم |
 | shopping list, to-do list, one thing to do | alışveriş listesi, yapılacaklar, görev | shopping list, to-do list, task | liste de courses, liste de tâches | Einkaufsliste, Aufgabenliste | lista de compras, lista de tareas | lista de compras, lista de tarefas | قائمة التسوّق، قائمة المهام |
 | big-button mode | büyük butonlu mod | big-button mode | mode simplifié | einfache Ansicht | modo sencillo | modo simples | وضع الأزرار الكبيرة |
-| protection status | koruma durumu | protection status | état de la protection | Dein Schutz | estado de la protección | status da proteção | حالة الحماية |
+| protection status | koruma durumu | protection status | état de la protection | Schutz | estado de la protección | status da proteção | حالة الحماية |
 | protection stopped | koruma kapalı | protection off | protection désactivée | Schutz aus | protección desactivada | proteção desativada | الحماية متوقفة |
 | report (a message, a person) | bildir | report | signaler | melden | denunciar | denunciar | إبلاغ |
 | block | engelle | block | bloquer | blockieren | bloquear | bloquear | حظر |
@@ -124,7 +124,7 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | roles, the same for women and men | Hauptadmin, Admin, Erwachsen, Älteres Familienmitglied, 13–17 Jahre, Betreuungsperson, Unterstützung | Familienleitung: says who is in charge of the real family; Inhaber, Senior, Kind, Pfleger, Helfer |
 | missed, skipped, taken late | nicht genommen, as long as nobody is sure "wohl nicht genommen"; ausgelassen; später genommen | vergessen, versäumt: a reproach |
 | stop a medicine, start it again | absetzen, wieder ansetzen; when somebody else did it, "aus dem Plan genommen" | beenden, fortsetzen; "Can hat dein Medikament abgesetzt": sounds like a doctor's order |
-| the page of the protection status | Dein Schutz | Schutzstatus: a word of asylum law |
+| the page of the protection status | Schutz; in a sentence about oneself "Dein Schutz ist aus" | Schutzstatus: a word of asylum law; "Dein Schutz" as the name of the page: the row also stands on the page of somebody else |
 | inactivity | wenn sich lange nichts rührt | Inaktivität, inaktiv |
 | an entry removed from the calendar | nicht mehr im Kalender | abgesagt: only the entry is gone, and somebody might not go to the doctor |
 | the time of a timer is up | Dein Timer ist abgelaufen | Die Zeit ist um: gloomy on a lock screen |
