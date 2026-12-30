@@ -219,7 +219,7 @@ The sheet is as high as what it has to say. "Yol tarifi" is missing; the other f
 | nobody | Seni kimse görmüyor / Sen de kimseyi görmüyorsun | Nobody sees you / And you see nobody |
 | one | Seni 1 kişi görüyor / Sen de onu görüyorsun | 1 person sees you / And you see them |
 | several | Seni 4 kişi görüyor / Sen de onları görüyorsun | 4 people see you / And you see them |
-| row, exact | Tam konum | Exact location |
+| row, exact | Tam konum | Precise location |
 | row, approximate, for a while | Yaklaşık, akşama kadar · Yaklaşık, bitiş 17:40 | Approximate, until tonight · Approximate, until 17:40 |
 | row, off by me | Kapalı · Kapalı, bitiş 17:40 | Off · Off, until 17:40 |
 | row, off by them | Konumunu kapattı | Switched off their location |

@@ -19,7 +19,7 @@ import {
   type ShareChange,
   type Sight,
 } from './sight.ts';
-import { plus } from './time.ts';
+import { earlier, plus } from './time.ts';
 
 declare module './jobs.ts' {
   interface JobPayload {
@@ -76,17 +76,22 @@ export interface Grants {
     from?: Date;
     secret?: boolean;
   }): Promise<void>;
-  end(subjectId: string, reason: string): Promise<void>;
+  /**
+   * With `at` it was over then already, as when a phone tells late of an arrival: whoever could see the person only for
+   * this reason loses what was recorded since.
+   */
+  end(subjectId: string, reason: string, at?: Date): Promise<void>;
 }
 
 const OFF = (at: Date): Setting => ({
   mode: 'off',
   modeSince: at,
+  modeChosen: false,
   tempMode: null,
   tempFrom: null,
   tempUntil: null,
 });
-/** Two people see each other from now on: the phones say once where they are, so that the map is not empty. */
+/** So long the phones say where they are when somebody sees them in another way than before. */
 const FIRST_LOOK = { for: '60s', intervalSec: 10 } as const;
 
 export function createShares(ctx: Ctx): Shares {
@@ -129,6 +134,17 @@ export function createShares(ctx: Ctx): Shares {
   const inSight = async (me: Member, others: Member[]): Promise<Set<string>> => {
     const sights = await shares.sights(me, others);
     return new Set([...sights].filter(([, sight]) => sight.view !== 'none').map(([id]) => id));
+  };
+
+  /** What was recorded for another view does not count for the new one. Without this the map would be empty at first. */
+  const look = async (me: Member, others: Member[]) => {
+    for (const { userId } of [me, ...others]) {
+      await ctx.live.request(userId, {
+        reason: `look:${me.id}`,
+        until: plus(ctx.clock.now(), FIRST_LOOK.for),
+        intervalSec: FIRST_LOOK.intervalSec,
+      });
+    }
   };
 
   const shares: Shares = {
@@ -224,13 +240,7 @@ export function createShares(ctx: Ctx): Shares {
 
         const after = await inSight(me, targets);
         const fresh = targets.filter((other) => after.has(other.id) && !before.has(other.id));
-        for (const { userId } of fresh.length > 0 ? [me, ...fresh] : []) {
-          await ctx.live.request(userId, {
-            reason: `look:${me.id}`,
-            until: plus(now, FIRST_LOOK.for),
-            intervalSec: FIRST_LOOK.intervalSec,
-          });
-        }
+        if (after.size > 0) await look(me, fresh);
       });
     },
 
@@ -301,7 +311,15 @@ export function createShares(ctx: Ctx): Shares {
     },
   };
 
-  ctx.jobs.handle('share.expire', ({ ownerId, viewerId }) => shares.announce([ownerId, viewerId]));
+  ctx.jobs.handle('share.expire', async ({ ownerId, viewerId }) => {
+    await shares.announce([ownerId, viewerId]);
+    const [row] = await ctx.db
+      .select({ familyId: shareTable.familyId })
+      .from(shareTable)
+      .where(and(eq(shareTable.ownerId, ownerId), eq(shareTable.viewerId, viewerId)));
+    const [owner, viewer] = row ? await ctx.access.members(row, [ownerId, viewerId]) : [];
+    if (owner && viewer && (await inSight(owner, [viewer])).size > 0) await look(owner, [viewer]);
+  });
   return shares;
 }
 
@@ -363,23 +381,35 @@ export function createGrants(ctx: Ctx): Grants {
       });
     },
 
-    async end(subjectId, reason) {
+    async end(subjectId, reason, at) {
       const now = ctx.clock.now();
-      // Kept with its real end: points of that time may still arrive from a phone that was offline.
-      const ended = await ctx.db
-        .update(grantTable)
-        .set({ untilAt: sql`greatest(${grantTable.fromAt}, ${now})` })
-        .where(
-          and(
-            eq(grantTable.subjectId, subjectId),
-            eq(grantTable.reason, reason),
-            gt(grantTable.untilAt, now),
-          ),
-        )
-        .returning({ viewerId: grantTable.viewerId, secret: grantTable.secret });
-      if (ended.length === 0) return;
-      await ctx.jobs.cancel(`grant:${subjectId}:${reason}`);
-      await announce(subjectId, ended);
+      const end = at ? earlier(at, now) : now;
+      await ctx.db.transaction(async (tx) => {
+        const lasting = and(
+          eq(grantTable.subjectId, subjectId),
+          eq(grantTable.reason, reason),
+          gt(grantTable.untilAt, end),
+        );
+        const rows = await tx.select().from(grantTable).where(lasting).for('update');
+        if (rows.length === 0) return;
+        // Kept with its real end: points of that time may still arrive from a phone that was offline.
+        await tx
+          .update(grantTable)
+          .set({ untilAt: sql`greatest(${grantTable.fromAt}, ${end})` })
+          .where(lasting);
+        if (end < now) {
+          await ctx.positions.close(
+            subjectId,
+            rows.map(({ viewerId }) => viewerId),
+            end,
+          );
+        }
+        // For whom it was over already, nothing looks different now.
+        const running = rows.filter(({ untilAt }) => untilAt > now);
+        if (running.length === 0) return;
+        await ctx.jobs.cancel(`grant:${subjectId}:${reason}`);
+        await announce(subjectId, running);
+      });
     },
   };
 }

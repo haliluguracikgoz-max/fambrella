@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   boolean,
   index,
@@ -40,12 +41,17 @@ export const devices = pgTable(
     signedInAt: at('signed_in_at').notNull(),
     /** The person made it their main device. Forgotten when they sign in the next time, see `core/phones.ts`. */
     chosenAt: at('chosen_at'),
+    /** Signed out from elsewhere while an SOS reports from it: it goes on until that is over, and no list shows it. */
+    endingAt: at('ending_at'),
     revokedAt: at('revoked_at'),
   },
   (t) => [
     uniqueIndex('devices_user_install_key').on(t.userId, t.installId),
     uniqueIndex('devices_token_key').on(t.tokenHash),
     index('devices_install_idx').on(t.installId),
+    index('devices_ending_idx')
+      .on(t.id)
+      .where(sql`${t.endingAt} is not null`),
     oneOf('devices_kind_check', t.kind, DEVICE_KINDS),
     oneOf('devices_platform_check', t.platform, PLATFORMS),
   ],

@@ -100,11 +100,11 @@ One WebSocket per signed-in phone, open day and night. There is no other push pa
 { type: 'bye', reason: 'replaced'|'revoked'|'restart' }   // revoked: sign out; restart: come back after a random 0 to 20 s
 ```
 
-- **Keep-alive.** Only the server pings, with a text frame and not with a protocol ping (HTTP libraries hide those from the app), every `keepaliveSec` (60 to 900, the phone asks, 240 to start). No pong within 20 s: the connection is dead and the phone is not reachable now. The phone checks by an alarm that a ping arrived within `keepaliveSec` + 60 s and otherwise connects again. It raises the interval step by step up to 480 while a network allows it and remembers the result per kind of network. A due sign of life travels right after a ping.
+- **Keep-alive.** Only the server pings, with a text frame and not with a protocol ping (HTTP libraries hide those from the app), every `keepaliveSec` (60 to 480, the phone asks, 240 to start). No pong within 20 s: the connection is dead and the phone is not reachable now. The phone checks by an alarm that a ping arrived within `keepaliveSec` + 60 s and otherwise connects again. It raises the interval step by step up to 480 while a network allows it and remembers the result per kind of network. A due sign of life travels right after a ping.
 - **Confirming.** The phone writes an envelope to disk, sends the receipt `delivered` within 2 s and then shows it; after a restart of the app it shows what it had stored and not shown. Without it the server sends once more after 5 s; after 10 s it closes the connection and counts the phone as not reachable. An envelope waits on the server until it is confirmed or expired. A repeated id is confirmed again and otherwise ignored.
 - **Reached.** `delivered` only says that a phone has it. For every `critical` envelope the phone also sends, within 3 s, `ringing` when the sound really plays or `failed` when it cannot (total silence, a Do Not Disturb without alarms, no permission). A person counts as reached when their main device reports `ringing` (`shown` for an envelope that is not critical) or when they answered on any device. An alert that came `quiet` counts only with an answer.
 - **One connection per device.** A new one replaces the old one (`bye: replaced`). A device token that is no longer valid gets 401 when connecting and `bye: revoked` with close code 4401 on an open connection.
-- **Signed out from elsewhere.** Only `bye: revoked`, or a 401 with our own error body, means that the device token is over. The phone then signs itself out without the app, because on a lost phone nobody opens it: service, alarms, credentials, cached data and cards go, and one quiet notification says that Fambrella no longer protects this phone and leads to sign-in. Any other answer, such as the sign-in page of a hotel or an error of the host, is no refusal: the phone keeps everything and tries again. An SOS of this phone that is still running goes on by SMS until it is over.
+- **Signed out from elsewhere.** Only `bye: revoked`, or a 401 with our own error body, means that the device token is over. The phone then signs itself out without the app, because on a lost phone nobody opens it: service, alarms, credentials, cached data and cards go, and one quiet notification says that Fambrella no longer protects this phone and leads to sign-in. Any other answer, such as the sign-in page of a hotel or an error of the host, is no refusal: the phone keeps everything and tries again. An SOS of this phone that is still running goes on by SMS until it is over. While the server still needs the phone for an SOS it says nothing: the token keeps working, but the configuration names no family any more (`owner.families` is empty, `summary` null, no places and reminders) and only the messages of SOSes arrive.
 - **Clock.** The phone compares `serverTime` with its own clock and corrects `at` and `expiresAt` by the difference, so that a wrong clock never makes an emergency look expired.
 - **Coming back.** After 1, 2, 5, 10, 30, 60 s, then every 2 minutes while the phone is awake, each with some chance added; at once when the network, the screen, the charger or the movement state changes.
 
@@ -114,7 +114,9 @@ One JSON object, at most 16 KB, delivered over the link.
 
 ```ts
 Envelope = {
-  v: 1, id, type, familyId, memberId, at, expiresAt,
+  v: 1, id, type, at, expiresAt,
+  familyId: string|null,                          // null: about the person, for example a new sign-in
+  memberId: string|null,                          // the member it is about
   priority: 'low'|'normal'|'high'|'critical',
   notify: null | {
     channel, title, body, tag, link,              // same tag replaces the earlier notification
@@ -156,7 +158,7 @@ Notification channels: `sos`, `siren`, `checkin`, `safety`, `arrivals`, `meds`, 
 
 ## Links
 
-`fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id`, `/member/:id/history`, `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/health` (the own health card), `/consent/health`, `/i/:code`. In `/calendar/:id` the id is an event, one occurrence of it (`<event>_<day>`) or a day.
+`fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id` (the map with that person lit), `/member/:id/history`, `/family/person/:id` (number, close contacts and settings of a person), `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/health` (the own health card), `/consent/health`, `/i/:code`. In `/calendar/:id` the id is an event, one occurrence of it (`<event>_<day>`) or a day.
 
 ## Watch link
 

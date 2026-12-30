@@ -5,7 +5,7 @@ import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { localDay, localTime } from '../../core/time.ts';
 import { feedEntries, meds, notifications, type MedRow, type MedStock } from '../../db/schema/index.ts';
-import { agreedAmong, askConsent, consentNeeded, hasAgreed } from '../health/consent.ts';
+import { askConsent, hasAgreed } from '../health/consent.ts';
 import { dropOpen, rewrite, setClock, writeAhead } from './doses.ts';
 import { alone, maySee, peopleFor, viewersOf } from './people.ts';
 import { activeMeds, tidy } from './rows.ts';
@@ -22,7 +22,11 @@ export async function medsOf(ctx: Ctx, me: Member, memberId?: string): Promise<M
   if (memberId !== undefined) await ctx.access.member(me, memberId);
   const people = (await peopleFor(ctx, me)).filter(({ id }) => memberId === undefined || id === memberId);
   if (people.length === 0) return [];
-  const agreed = await agreedAmong(ctx, people);
+  const users = await ctx.consents.has(
+    people.map((person) => person.userId),
+    'health',
+  );
+  const agreed = new Set(people.filter(({ userId }) => users.has(userId)).map(({ id }) => id));
   const rows = await ctx.db
     .select()
     .from(meds)
@@ -45,8 +49,8 @@ export async function addMed(ctx: Ctx, me: Member, input: NewMed): Promise<Med> 
   const person = await ctx.access.member(me, input.memberId);
   ctx.access.require(me, 'meds.edit', person);
   return alone(ctx, person.id, async () => {
+    if (person.id === me.id) await ctx.consents.require(person.userId, 'health');
     const agreed = await hasAgreed(ctx, person.userId);
-    if (!agreed && person.id === me.id) throw consentNeeded();
     const now = ctx.clock.now();
     const { stock, ...plan } = input;
     const values = {

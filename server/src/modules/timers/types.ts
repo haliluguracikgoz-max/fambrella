@@ -1,6 +1,6 @@
-/** What this module announces. Other modules may already listen, so do not rename; add what is missing. */
+import type { LocPoint } from '../../core/shapes.ts';
 
-export {};
+/** What this module announces. Other modules may already listen, so do not rename; add what is missing. */
 
 declare module '../../core/bus.ts' {
   interface BusEvents {
@@ -15,15 +15,59 @@ declare module '../../core/bus.ts' {
   }
 }
 
+declare module '../../core/jobs.ts' {
+  interface JobPayload {
+    'timer.due': { timerId: string };
+    /** `at`: when it was planned. */
+    'timer.alert': { timerId: string; at: string };
+    'timer.over': { timerId: string };
+  }
+}
+
+declare module '../../core/alarms.ts' {
+  interface AlarmPayloads {
+    'timer.alert': { timerId: string };
+  }
+}
+
+declare module '../../core/actions.ts' {
+  interface ActionPayloads {
+    'timer.ok': { timerId: string };
+    /** `endsAt`: the end the person saw, so that pressing twice does not add twice. */
+    'timer.more': { timerId: string; endsAt: string };
+  }
+}
+
 declare module '../../core/ws.ts' {
   interface ScreenEvents {
-    'timer.changed': { timerId: string };
+    /** `memberId` is whose timer it is. */
+    'timer.changed': { id: string; memberId: string };
+  }
+}
+
+declare module '../../core/feed.ts' {
+  interface FeedTypes {
+    /** The note is null for whoever was told because the chosen people could not be reached. */
+    'timer.alerted': { timerId: string; note: string | null };
+    'timer.done': { timerId: string; note: string | null };
   }
 }
 
 declare module '../../core/notify.ts' {
   interface NotificationTypes {
-    /** Loud on the phone of the person until answered. */
-    'timer.due': { timerId: string; okToken: string; graceSec: number };
+    /** Loud on the phone of the person until answered. `people` hear of it after `graceSec`. */
+    'timer.due': { timerId: string; okToken: string; graceSec: number; people: string[] };
+    /** To the chosen people. In a wider circle `point` and `place` are null. */
+    'timer.alert': {
+      timerId: string;
+      memberId: string;
+      name: string;
+      phone: string | null;
+      point: LocPoint | null;
+      place: string | null;
+      startedAt: Date;
+    };
+    /** It is over, or has a new end. */
+    'timer.over': { timerId: string; memberId: string };
   }
 }

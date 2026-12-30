@@ -12,8 +12,9 @@ import {
   type HealthFacts,
 } from '../../db/schema/index.ts';
 import { medicinesOf } from '../meds/meds.ts';
-import { askConsent, consentNeeded, hasAgreed } from './consent.ts';
+import { askConsent, hasAgreed } from './consent.ts';
 import { eachOnce, type HealthCard, type NewHealthCard } from './shapes.ts';
+import { authorsFor } from './waiting.ts';
 
 /**
  * Two things on one page: what is true about a person's health, which needs their consent, and two switches, which are
@@ -61,15 +62,26 @@ export async function readCard(ctx: Ctx, me: Member, memberId: string): Promise<
   const switches = row ?? SWITCHES;
   const { includeMeds, showOnLockScreen } = switches;
   const agreed = await hasAgreed(ctx, person.userId);
-  const draft = agreed || me.id === person.id ? null : await draftOf(ctx, person, me);
+  const isMine = me.id === person.id;
+  const draft = agreed || isMine ? null : await draftOf(ctx, person, me);
   return {
     ...factsOf(draft ?? row ?? NOTHING),
     includeMeds,
     showOnLockScreen,
     waiting: draft !== null,
+    asked: isMine && !agreed ? await whoAsks(ctx, person) : null,
     medicines: agreed ? await medicinesToday(ctx, person) : [],
     contacts: maySeeContacts(ctx, me, person) ? await contactsOf(ctx, person) : null,
   };
+}
+
+async function whoAsks(ctx: Ctx, person: Member): Promise<HealthCard['asked']> {
+  const {
+    ofMeds: [byMedicine],
+    ofCard: [byCard],
+  } = await authorsFor(ctx, person);
+  if (byMedicine) return { by: byMedicine, what: 'medicine' };
+  return byCard ? { by: byCard, what: 'card' } : null;
 }
 
 const medicinesToday = (ctx: Ctx, person: Member) =>
@@ -90,8 +102,8 @@ export async function writeCard(
   ctx.access.require(me, 'health.edit', person);
   const isMine = me.id === person.id;
   const facts = factsOf(card);
+  if (isMine && !isEmpty(facts)) await ctx.consents.require(person.userId, 'health');
   const agreed = await hasAgreed(ctx, person.userId);
-  if (!agreed && isMine && !isEmpty(facts)) throw consentNeeded();
 
   await ctx.db.transaction(async (tx) => {
     const now = ctx.clock.now();
@@ -132,8 +144,19 @@ export async function writeCard(
         data: { memberId: person.id },
       });
     }
+    await tellScreens(ctx, person);
   });
   return readCard(ctx, me, memberId);
+}
+
+/** Every open page with this card fetches it again. */
+export async function tellScreens(ctx: Ctx, person: Member): Promise<void> {
+  const readers = (await ctx.access.family(person.familyId)).filter(
+    (one) => one.role === 'caregiver' || ctx.access.can(one, 'health.edit', person),
+  );
+  const ids = await ctx.emergencies.mayHear(person.id, [person.id, ...readers.map((one) => one.id)]);
+  const data = { id: person.id, memberId: person.id };
+  ctx.ws.toMembers(ids, { type: 'health.changed', familyId: person.familyId, data });
 }
 
 /** The person said yes: what others entered becomes their card. Nothing gets lost when two had the same idea. */

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { join } from '../modules/families/membership.ts';
 import { createKit, type TestMember, type TestUser } from '../testing/kit.ts';
+import { plus } from './time.ts';
 
 const kit = await createKit();
 const { ctx, clock } = kit;
@@ -64,6 +65,54 @@ describe('sharing', () => {
     expect(await view(mehmet, can)).toBe('none');
     await clock.advance('10m');
     expect(await view(ayse, can)).toBe('none');
+  });
+
+  test('a grant that was over earlier than known takes back what came after, unless it was seen anyway', async () => {
+    const { ayse, mehmet, elif, can } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'admin', elif: 'adult', can: 'child' },
+    });
+    // Mehmet sees Can anyway, Elif only roughly, Ayşe not at all.
+    await can.share([ayse], { mode: 'off' });
+    await can.share([elif], { mode: 'approximate' });
+    const reason = 'trip:1';
+    const viewerIds = [ayse.id, mehmet.id, elif.id];
+    await ctx.grants.give({ subjectId: can.id, viewerIds, reason, until: plus(clock.now(), '2h') });
+    const start = clock.now();
+    for (let i = 0; i < 6; i += 1) {
+      await can.phone.at({ lat: 41 + i / 100, lng: 29 });
+      await clock.advance('5m');
+    }
+    const minutes = async (viewer: TestMember) => {
+      const trail = await ctx.positions.trail(await viewer.me(), await can.me(), start, clock.now());
+      return trail.map(({ at }) => (at.getTime() - start.getTime()) / 60_000);
+    };
+    expect(await minutes(ayse)).toEqual([0, 5, 10, 15, 20, 25]);
+
+    kit.clear();
+    await ctx.grants.end(can.id, reason, plus(start, '12m'));
+    await kit.settle();
+    expect(await minutes(ayse)).toEqual([0, 5, 10]);
+    expect(await minutes(elif)).toEqual([0, 5, 10]);
+    expect(await minutes(mehmet)).toEqual([0, 5, 10, 15, 20, 25]);
+    expect(await minutes(can)).toEqual([0, 5, 10, 15, 20, 25]);
+    expect(await view(ayse, can)).toBe('none');
+    expect(await view(elif, can)).toBe('approximate');
+    expect(kit.events(ayse, 'share.changed')).toHaveLength(1);
+
+    // What arrives still later is judged by the same end.
+    const late = { accuracy: 10, speed: null, heading: null, altitude: null, mock: false };
+    await can.phone.post('/locations', {
+      points: [7, 17].map((minute) => ({
+        ...late,
+        at: plus(start, `${minute}m`),
+        lat: 41,
+        lng: 29,
+        motion: 'still',
+        source: 'moving',
+      })),
+      battery: null,
+    });
+    expect(await minutes(ayse)).toEqual([0, 5, 7, 10]);
   });
 });
 

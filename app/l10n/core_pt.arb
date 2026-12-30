@@ -84,6 +84,7 @@
   "coreBatteryCharging": "Bateria {level}, carregando",
   "coreTwoNames": "{a} e {b}",
   "coreAndOthers": "{n, plural, other{{names} e mais {n}}}",
+  "coreMorePeople": "{n, plural, one{mais {n} pessoa} other{mais {n} pessoas}}",
   "coreChooseTime": "Escolher o horário",
   "coreChooseDate": "Escolher a data",
   "coreHour": "Hora",

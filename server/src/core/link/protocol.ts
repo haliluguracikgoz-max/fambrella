@@ -80,7 +80,7 @@ export const Receipts = z.object({
 });
 export type Receipt = z.output<typeof Receipts>['items'][number];
 
-export const KEEPALIVE_SEC = { least: 60, most: 900 };
+const KEEPALIVE_SEC = { least: 60, most: 480 };
 const KeepaliveSec = z
   .number()
   .transform((sec) => Math.round(Math.min(KEEPALIVE_SEC.most, Math.max(KEEPALIVE_SEC.least, sec))));

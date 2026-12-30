@@ -1,8 +1,17 @@
-import { asc, eq, inArray } from 'drizzle-orm';
-import { emergencyContacts, members, silentSosChoices, users } from '../db/schema/index.ts';
+import { and, asc, eq, inArray, notInArray, sql, type SQLWrapper } from 'drizzle-orm';
+import {
+  emergencies,
+  emergencyContacts,
+  members,
+  silentSosChoices,
+  silentSosLeftOut,
+  users,
+  type ChosenContact,
+  type ChosenPerson,
+  type SilentSosChoice,
+} from '../db/schema/index.ts';
 import type { Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
-import type { Emergencies } from './emergencies.ts';
 import { AppError } from './errors.ts';
 
 export interface Recipient {
@@ -10,144 +19,387 @@ export interface Recipient {
   phone: string;
 }
 
+/** Somebody outside the family who may be called and gets the SOS by SMS. */
+export interface Contact extends Recipient {
+  id: string;
+  relation: string | null;
+}
+
 /** Who gets the silent SOS of a member. */
 export interface SilentChoice {
   to: 'family' | string[];
   contacts: 'all' | string[];
+  /** Contacts whom the person wants although they have a phone number of somebody who is left out. */
+  sameNumber?: string[];
+}
+export type CurrentChoice = Required<SilentChoice> & {
+  /** Chosen people and contacts who are no longer there. They still get the SMS. */
+  gone: { name: string }[];
+};
+
+/**
+ * Who is meant to get a silent SOS. As soon as the person leaves somebody out, people, contacts and numbers count as
+ * they were at that moment, in all families of the person, and only the person changes them: whoever is left out may
+ * be the one who manages the family. See "Silent SOS" in `docs/api/features.md`.
+ */
+export interface SilentChoices {
+  choice(member: Member): Promise<CurrentChoice>;
+  choose(member: Member, choice: SilentChoice): Promise<void>;
+  /** Every phone number the SMS goes to, once each: family first, then the contacts. */
+  smsRecipients(userId: string): Promise<{ all: Recipient[]; silent: Recipient[] }>;
+
+  contacts(person: Member): Promise<Contact[]>;
+  /** Replaces the emergency contacts, in this order. The app makes the ids. Whether `by` may do it is for the caller. */
+  setContacts(person: Member, contacts: Contact[], by: Member): Promise<void>;
+  /**
+   * Somebody has changed their own phone number, in one family or for all, so whoever chose them means the new one.
+   * Not to be called when anybody else has changed it.
+   */
+  ownNumberChanged(userId: string, change: { phone: string | null; familyId?: string }): Promise<void>;
 }
 
 /** By the last nine digits, because people type `+90 0555…` too. When in doubt it is the same phone. */
-export function samePhone(a: string, b: string): boolean {
+function samePhone(a: string, b: string): boolean {
   const [x, y] = [a, b].map((phone) => phone.replace(/\D/g, '').slice(-9));
   return x === y;
 }
+const hasPhone = (numbers: string[], phone: string) => numbers.some((number) => samePhone(number, phone));
 
 const onceEach = (recipients: Recipient[]) =>
-  recipients.filter(({ phone }, index) => recipients.findIndex((other) => other.phone === phone) === index);
+  recipients.filter(
+    ({ phone }, index) => recipients.findIndex((other) => samePhone(other.phone, phone)) === index,
+  );
+const withPhone = (people: { name: string; phone: string | null }[]): Recipient[] =>
+  people.flatMap(({ name, phone }) => (phone === null ? [] : [{ name, phone }]));
 
-const withPhone = (people: Member[]): Recipient[] =>
-  people.flatMap(({ displayName, phone }) => (phone ? [{ name: displayName, phone }] : []));
+const find = <T extends { id: string }>(some: T[], { id }: { id: string }) =>
+  some.find((one) => one.id === id);
+const findPerson = <T extends { userId: string }>(some: T[], { userId }: { userId: string }) =>
+  some.find((one) => one.userId === userId);
+const toPerson = ({ userId, displayName, phone }: Member): ChosenPerson => ({
+  userId,
+  name: displayName,
+  phone,
+});
+const toContact = ({ id, name, phone }: Contact): ChosenContact => ({ id, name, phone });
 
-type SilentChoices = Pick<Emergencies, 'choice' | 'choose' | 'smsRecipients'> & {
-  /** Whom this person leaves out, in any of their families. */
-  leavesOut: (userId: string) => Promise<(other: Member) => boolean>;
+/** One family of the person. */
+interface Place {
+  person: Member;
+  /** Everybody else who is in it. */
+  here: Member[];
+  /** Removed while an SOS that is still open was theirs. */
+  departed: Member[];
+  /** The emergency contacts as they are now. */
+  contacts: Contact[];
+  choice: SilentSosChoice | undefined;
+}
+interface Picture {
+  places: Place[];
+  /** User ids of those the person has left out, also of somebody who is in none of these families any more. */
+  marked: Set<string>;
+}
+/** What the person has just said about one family. */
+interface Page {
+  memberId: string;
+  people: Member[];
+  toFamily: boolean;
+  contacts: SilentChoice['contacts'];
+  sameNumber: string[];
+}
+
+const peopleIn = ({ here, departed, choice }: Place, marked: Set<string>): ChosenPerson[] =>
+  choice?.people ?? [...here, ...departed].map(toPerson).filter(({ userId }) => !marked.has(userId));
+/** Chosen, and no longer in the family. Nobody can cut the help off by removing them. */
+const goneFrom = ({ here, choice }: Place): ChosenPerson[] =>
+  (choice?.people ?? []).filter((one) => one.phone !== null && !findPerson(here, one));
+const contactsIn = ({ contacts, choice }: Place): ChosenContact[] => {
+  if (choice?.people) return choice.contacts;
+  return contacts.filter((one) => !choice || choice.allContacts || find(choice.contacts, one)).map(toContact);
 };
 
-/** The part of `core/emergencies.ts` that says who is meant to get a silent SOS. */
-export function createSilentChoices(ctx: Ctx): SilentChoices {
-  /** Chosen, but no longer in the family. They still get the SMS, so nobody can cut the help off by removing them. */
-  const goneOf = async ({ familyId }: Member, chosen: string[] | null): Promise<Member[]> =>
-    chosen === null
-      ? []
-      : (await ctx.access.everybody(familyId)).filter((other) => other.hasLeft && chosen.includes(other.id));
+export function createSilentChoices(ctx: Ctx): SilentChoices & {
+  /** Whom this person leaves out, in any of their families. */
+  leavesOut: (userId: string) => Promise<(other: Member) => boolean>;
+  /** The person has joined a family. If they leave somebody out, whoever is there now is meant, and nobody later. */
+  settleIn: (person: Member) => Promise<void>;
+} {
+  /** Choices are rare, and one can touch what another has just read. */
+  const oneByOne = () =>
+    ctx.db.execute(sql`select pg_advisory_xact_lock(hashtextextended('silent choices', 0))`);
 
-  /**
-   * The person in all families, with whom they chose. Whoever is left out in one family gets it through no other one
-   * either, and no emergency contact with their phone number does.
-   */
-  const choicesOf = async (userId: string) => {
-    const mine = await ctx.access.memberships(userId);
+  const contactsOf = (memberIds: string[]) =>
+    ctx.db
+      .select()
+      .from(emergencyContacts)
+      .where(inArray(emergencyContacts.memberId, memberIds))
+      .orderBy(asc(emergencyContacts.position), asc(emergencyContacts.id));
+
+  const read = async (userId: string): Promise<Picture> => {
+    // Whoever was removed during an SOS, or whose family was deleted, still needs the help that was there.
+    const departed = await ctx.emergencies.departed(userId);
+    const mine = [...(await ctx.access.memberships(userId)), ...departed.subjects];
     const ids = mine.map((member) => member.id);
-    const choices =
-      ids.length === 0
-        ? []
-        : await ctx.db.select().from(silentSosChoices).where(inArray(silentSosChoices.memberId, ids));
-    const contacts =
-      ids.length === 0
-        ? []
-        : await ctx.db
-            .select()
-            .from(emergencyContacts)
-            .where(inArray(emergencyContacts.memberId, ids))
-            .orderBy(asc(emergencyContacts.position), asc(emergencyContacts.id));
-    const families = [];
+    const choices = await ctx.db
+      .select()
+      .from(silentSosChoices)
+      .where(inArray(silentSosChoices.memberId, ids));
+    const contacts = await contactsOf(ids);
+    const marks = await ctx.db.select().from(silentSosLeftOut).where(eq(silentSosLeftOut.userId, userId));
+    const places: Place[] = [];
     for (const person of mine) {
-      const { memberIds = null, contactIds = null } = choices.find((row) => row.memberId === person.id) ?? {};
-      const others = (await ctx.access.family(person.familyId)).filter((other) => other.id !== person.id);
-      families.push({
-        others,
-        leftOut: memberIds ? others.filter((other) => !memberIds.includes(other.id)) : [],
-        gone: await goneOf(person, memberIds),
-        contacts: contacts
-          .filter((contact) => contact.memberId === person.id)
-          .map(({ id, name, phone }) => ({ name, phone, chosen: contactIds?.includes(id) ?? true })),
+      const { id, familyId } = person;
+      places.push({
+        person,
+        here: (await ctx.access.family(familyId)).filter((other) => other.userId !== userId),
+        departed: departed.viewers.filter((other) => other.familyId === familyId),
+        contacts: contacts.filter((contact) => contact.memberId === id),
+        choice: choices.find((choice) => choice.memberId === id),
       });
     }
-    const leftOut = new Set(families.flatMap((family) => family.leftOut.map((other) => other.userId)));
-    return { families, leftOut };
+    return { places, marked: new Set(marks.map((mark) => mark.otherId)) };
   };
+  const placeOf = ({ places }: Picture, member: Member): Place => {
+    const place = places.find(({ person }) => person.id === member.id);
+    if (!place) throw new AppError('not_found');
+    return place;
+  };
+  /** Whoever is meant in one family gets it in all of them. */
+  const receivers = ({ places, marked }: Picture): Set<string> =>
+    new Set(places.flatMap((place) => peopleIn(place, marked)).map(({ userId }) => userId));
 
   /** Every number we know of these people: the one in each of their families and their own. */
-  const numbersOf = async (userIds: string[]): Promise<string[]> => {
-    if (userIds.length === 0) return [];
+  const numbersOf = async (userIds: Iterable<string>): Promise<string[]> => {
     const rows = await ctx.db
       .select({ here: members.phone, own: users.phone })
       .from(users)
-      .innerJoin(members, eq(members.userId, users.id))
-      .where(inArray(users.id, userIds));
+      .leftJoin(members, eq(members.userId, users.id))
+      .where(inArray(users.id, [...userIds]));
     return rows.flatMap(({ here, own }) => [here, own]).filter((phone) => phone !== null);
   };
 
+  const save = async (memberId: string, choice: Omit<SilentSosChoice, 'memberId'>) => {
+    await ctx.db
+      .insert(silentSosChoices)
+      .values({ memberId, ...choice })
+      .onConflictDoUpdate({ target: silentSosChoices.memberId, set: choice });
+  };
+
+  /**
+   * Stores for every family whom a silent SOS reaches there. What was stored before stays, without whoever is left out
+   * from now on and their numbers.
+   */
+  const freeze = async (places: Place[], before: Set<string>, marked: Set<string>, page?: Page) => {
+    const all = await numbersOf(marked);
+    const added = await numbersOf([...marked].filter((id) => !before.has(id)));
+    for (const place of places) {
+      const { person, here, contacts, choice } = place;
+      const says = page?.memberId === person.id ? page : null;
+      const stored = choice?.people ? { people: choice.people, contacts: choice.contacts } : null;
+      const people = says ? says.people.map(toPerson) : (stored?.people ?? here.map(toPerson));
+      const listed = contacts
+        .filter(({ id }) => says?.contacts === 'all' || says?.contacts.includes(id))
+        .map((contact) => find(stored?.contacts ?? [], contact) ?? toContact(contact));
+      await save(person.id, {
+        toFamily: says?.toFamily ?? choice?.toFamily ?? true,
+        people: people
+          .filter(({ userId }) => !marked.has(userId))
+          .map((one) => {
+            const known = findPerson(stored?.people ?? [], one);
+            const { phone } = known ?? one;
+            return { ...one, phone: phone && hasPhone(known ? added : all, phone) ? null : phone };
+          }),
+        allContacts: says ? says.contacts === 'all' : (choice?.allContacts ?? true),
+        contacts: says
+          ? listed.filter(({ id, phone }) => !hasPhone(all, phone) || says.sameNumber.includes(id))
+          : contactsIn(place).filter(({ phone }) => !hasPhone(stored ? added : all, phone)),
+      });
+    }
+  };
+
+  /** Nobody is left out any more: people and numbers count as they are, and of the contacts whom the person chose. */
+  const loosen = async (places: Place[], page: Page) => {
+    for (const { person, contacts, choice } of places) {
+      const says = page.memberId === person.id ? page.contacts : null;
+      if (says ? says === 'all' : (choice?.allContacts ?? true)) {
+        await ctx.db.delete(silentSosChoices).where(eq(silentSosChoices.memberId, person.id));
+        continue;
+      }
+      const chosen = says ? contacts.filter(({ id }) => says.includes(id)).map(toContact) : choice?.contacts;
+      await save(person.id, { toFamily: true, people: null, allContacts: false, contacts: chosen ?? [] });
+    }
+  };
+
+  /** The person has changed the contacts themselves, so what is stored for their silent SOS follows. */
+  const follow = async (person: Member, before: Contact[], now: Contact[]): Promise<void> => {
+    const picture = await read(person.userId);
+    const { choice } = placeOf(picture, person);
+    if (!choice?.people) return;
+    const theirs = await numbersOf(picture.marked);
+    const listed = now.flatMap((contact): ChosenContact[] => {
+      const stored = find(choice.contacts, contact);
+      const isNews = find(before, contact)?.phone !== contact.phone;
+      if (!isNews) return stored ? [{ ...stored, name: contact.name }] : [];
+      return (stored || choice.allContacts) && !hasPhone(theirs, contact.phone) ? [toContact(contact)] : [];
+    });
+    // Somebody else had deleted these. They stay until the person chooses anew.
+    const gone = choice.contacts.filter((one) => !find(before, one) && !find(now, one));
+    await save(person.id, { ...choice, contacts: [...listed, ...gone] });
+  };
+
+  /** Changes what others have stored about somebody. */
+  const rewrite = async (
+    userId: string,
+    how: (one: ChosenPerson) => ChosenPerson[],
+    familyId?: string,
+  ): Promise<void> => {
+    const isAmong = sql`${silentSosChoices.people} @> ${JSON.stringify([{ userId }])}::jsonb`;
+    const rows = await ctx.db
+      .select({ choice: silentSosChoices, chooserId: members.userId })
+      .from(silentSosChoices)
+      .innerJoin(members, eq(members.id, silentSosChoices.memberId))
+      .where(and(isAmong, familyId === undefined ? undefined : eq(members.familyId, familyId)));
+    for (const { choice, chooserId } of rows) {
+      const people = (choice.people ?? []).flatMap((one) => (one.userId === userId ? how(one) : [one]));
+      await save(choice.memberId, { ...choice, people });
+      if (chooserId) await ctx.deviceConfig.touch([chooserId]);
+    }
+  };
+
+  const forgetWhoeverLeft = async () => {
+    const isOver = (memberId: SQLWrapper) => sql`
+      exists (select 1 from ${members} m where m.id = ${memberId} and m.status = 'left')
+      and not exists (select 1 from ${emergencies} e where e.member_id = ${memberId} and e.ended_at is null)`;
+    await ctx.db.delete(silentSosChoices).where(isOver(silentSosChoices.memberId));
+    await ctx.db.delete(emergencyContacts).where(isOver(emergencyContacts.memberId));
+  };
+  ctx.accounts.onLeave(forgetWhoeverLeft);
+  ctx.cleanup.add('emergency contacts', forgetWhoeverLeft);
+  ctx.privacy.onDelete('silent choices', async (userId) => {
+    await oneByOne();
+    await rewrite(userId, () => []);
+  });
+
   return {
     async leavesOut(userId) {
-      const { leftOut } = await choicesOf(userId);
-      return (other) => leftOut.has(other.userId);
+      const meant = receivers(await read(userId));
+      return (other) => !meant.has(other.userId);
     },
 
+    settleIn: (person) =>
+      ctx.db.transaction(async () => {
+        await oneByOne();
+        const { places, marked } = await read(person.userId);
+        const isLimited = marked.size > 0 || places.some(({ choice }) => choice?.people);
+        if (isLimited) await freeze(places, marked, marked);
+      }),
+
     async choice(member) {
-      const [row] = await ctx.db
-        .select()
-        .from(silentSosChoices)
-        .where(eq(silentSosChoices.memberId, member.id));
-      const { memberIds = null, contactIds = null } = row ?? {};
-      const gone = await goneOf(member, memberIds);
+      const picture = await read(member.userId);
+      const place = placeOf(picture, member);
+      const { here, contacts, choice } = place;
+      const meant = receivers(picture);
+      const getIt = here.filter((other) => meant.has(other.userId));
+      const isAll = getIt.length === here.length && choice?.toFamily !== false;
+      const on = contactsIn(place);
+      const theirs = await numbersOf(picture.marked);
+      const isTheirs = (contact: Contact) => hasPhone(theirs, (find(on, contact) ?? contact).phone);
+      const gone = [...goneFrom(place), ...on.filter((one) => !find(contacts, one))];
       return {
-        to: memberIds?.filter((id) => !gone.some((one) => one.id === id)) ?? 'family',
-        contacts: contactIds ?? 'all',
-        gone: gone.map(({ id, displayName }) => ({ id, name: displayName })),
+        to: isAll ? 'family' : getIt.map(({ id }) => id),
+        contacts:
+          choice && (choice.people || !choice.allContacts)
+            ? contacts.filter((contact) => find(on, contact)).map(({ id }) => id)
+            : 'all',
+        sameNumber: contacts.filter(isTheirs).map(({ id }) => id),
+        gone: gone.map(({ name }) => ({ name })),
       };
     },
 
-    choose: (member, { to, contacts }) =>
+    choose: (member, { to, contacts, sameNumber = [] }) =>
       ctx.db.transaction(async (tx) => {
-        const chosen = to === 'family' ? null : await ctx.access.members(member, to);
-        const mine = await tx
-          .select({ id: emergencyContacts.id })
-          .from(emergencyContacts)
-          .where(eq(emergencyContacts.memberId, member.id));
-        if (contacts !== 'all' && contacts.some((id) => !mine.some((contact) => contact.id === id))) {
+        await oneByOne();
+        const { id: memberId, userId } = member;
+        const before = await read(userId);
+        const { here, contacts: listed } = placeOf(before, member);
+        if (contacts !== 'all' && contacts.some((id) => !find(listed, { id })))
           throw new AppError('not_found');
+        const asked = to === 'family' ? here : await ctx.access.members(member, to);
+        const people = asked.filter(({ id }) => id !== memberId);
+
+        const marked = new Set(before.marked);
+        for (const other of here) {
+          if (findPerson(people, other)) marked.delete(other.userId);
+          else marked.add(other.userId);
         }
-        const memberIds = chosen && chosen.map(({ id }) => id).filter((id) => id !== member.id);
-        const contactIds = contacts === 'all' ? null : [...new Set(contacts)];
-        // Otherwise a silent SOS would reach nobody, and the person would not know.
-        if (memberIds?.length === 0 && (contactIds ?? mine).length === 0) {
+        await tx.delete(silentSosLeftOut).where(eq(silentSosLeftOut.userId, userId));
+        if (marked.size > 0) {
+          await tx.insert(silentSosLeftOut).values([...marked].map((otherId) => ({ userId, otherId })));
+        }
+
+        const page: Page = { memberId, people, toFamily: to === 'family', contacts, sameNumber };
+        const isElsewhere = ({ person, choice }: Place) =>
+          person.id !== memberId && choice?.toFamily === false;
+        const isLimited = marked.size > 0 || !page.toFamily || before.places.some(isElsewhere);
+        if (isLimited) await freeze(before.places, before.marked, marked, page);
+        else await loosen(before.places, page);
+
+        const after = await read(userId);
+        const isReached = (place: Place) =>
+          contactsIn(place).length > 0 ||
+          peopleIn(place, marked).some((one) => one.phone !== null || findPerson(place.here, one));
+        // Otherwise the person would not know that nobody hears them.
+        if (!page.toFamily && !after.places.some(isReached)) {
           throw new AppError('invalid_request', { text: { key: 'common.nobodyChosen' } });
         }
-        const values = { memberIds, contactIds };
-        await tx
-          .insert(silentSosChoices)
-          .values({ memberId: member.id, ...values })
-          .onConflictDoUpdate({ target: silentSosChoices.memberId, set: values });
-        await ctx.deviceConfig.touch([member.userId]);
+        await ctx.deviceConfig.touch([userId]);
       }),
 
     async smsRecipients(userId) {
-      const { families, leftOut } = await choicesOf(userId);
-      const others = families.flatMap((family) => family.others);
-      const gone = families.flatMap((family) => family.gone);
-      const contacts = families.flatMap((family) => family.contacts);
-      const plain = ({ name, phone }: Recipient) => ({ name, phone });
-      const theirs = await numbersOf([...leftOut]);
-      const all = onceEach([...withPhone(others), ...contacts.map(plain)]);
-      const meant = onceEach([
-        ...withPhone([...others, ...gone].filter((other) => !leftOut.has(other.userId))),
-        ...contacts.filter((contact) => contact.chosen).map(plain),
-      ]);
+      const { places, marked } = await read(userId);
+      const others = places.flatMap(({ here, departed }) => [...here, ...departed]);
       return {
-        all,
-        silent: meant.filter(({ phone }) => !theirs.some((number) => samePhone(number, phone))),
+        all: onceEach([
+          ...withPhone(others.map(toPerson)),
+          ...withPhone(places.flatMap(({ contacts }) => contacts)),
+        ]),
+        silent: onceEach([
+          ...withPhone(places.flatMap((place) => peopleIn(place, marked))),
+          ...withPhone(places.flatMap(contactsIn)),
+        ]),
       };
     },
+
+    async contacts(person) {
+      const rows = await contactsOf([person.id]);
+      return rows.map(({ id, name, phone, relation }) => ({ id, name, phone, relation }));
+    },
+
+    setContacts: (person, contacts, by) =>
+      ctx.db.transaction(async (tx) => {
+        await oneByOne();
+        const before = await contactsOf([person.id]);
+        const ids = contacts.map(({ id }) => id);
+        const isTheirs = eq(emergencyContacts.memberId, person.id);
+        await tx.delete(emergencyContacts).where(and(isTheirs, notInArray(emergencyContacts.id, ids)));
+        for (const [position, { id, name, phone, relation }] of contacts.entries()) {
+          const values = { name, phone, relation, position };
+          const { rowCount } = await tx
+            .insert(emergencyContacts)
+            .values({ id, memberId: person.id, ...values })
+            .onConflictDoUpdate({ target: emergencyContacts.id, set: values, setWhere: isTheirs });
+          // The id belongs to a contact of somebody else.
+          if (!rowCount) throw new AppError('conflict');
+        }
+        if (by.id === person.id) await follow(person, before, contacts);
+        await ctx.deviceConfig.touch([person.userId]);
+      }),
+
+    ownNumberChanged: (userId, { phone, familyId }) =>
+      ctx.db.transaction(async (tx) => {
+        await oneByOne();
+        const [own] = await tx.select({ phone: users.phone }).from(users).where(eq(users.id, userId));
+        await rewrite(userId, (one) => [{ ...one, phone: phone ?? own?.phone ?? null }], familyId);
+      }),
   };
 }

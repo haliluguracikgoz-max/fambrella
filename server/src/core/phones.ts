@@ -1,7 +1,9 @@
-import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { deviceCalls, devices, deviceState, type Device, type DeviceState } from '../db/schema/index.ts';
 import type { Ctx } from './ctx.ts';
-import { later, plus } from './time.ts';
+import type { DeviceCaller } from './identity.ts';
+import type { Battery } from './shapes.ts';
+import { earlier, later, plus } from './time.ts';
 
 declare module './jobs.ts' {
   interface JobPayload {
@@ -28,6 +30,10 @@ export type News = Partial<
   >
 >;
 
+/** What a phone says about its battery, as it is stored. Null: it does not know. */
+export const batteryNews = (battery: Battery | null): News =>
+  battery ? { batteryPct: battery.pct, batteryCharging: battery.charging } : {};
+
 /** The devices of a person and what they last said about themselves. */
 export interface Phones {
   /**
@@ -35,6 +41,11 @@ export interface Phones {
    * the one they chose, otherwise the phone they signed in on last, and a tablet only if there is no phone.
    */
   main(userIds: string[]): Promise<Map<string, Phone>>;
+  /**
+   * What the person is signed in on, the main device first. For lists, and to find one by its id: a phone that was
+   * signed out during an SOS and still reports is not among them, although `main` may name it when there is no other.
+   */
+  all(userId: string): Promise<Phone[]>;
   isMain(device: { id: string; userId: string }): Promise<boolean>;
   /** Whose positions count: the main device, or while an SOS is running the one the person is holding. */
   locating(userId: string): Promise<string | null>;
@@ -47,9 +58,18 @@ export interface Phones {
   state(device: { id: string }): Promise<DeviceState | null>;
   /** Any sign of life, with what the phone said. */
   heard(device: { id: string; userId: string }, news?: News): Promise<void>;
-  poweredOff(device: { id: string; userId: string }, at: Date): Promise<void>;
+  /** The time zone the phone is in. The person is where their main device is. */
+  inTimezone(device: DeviceCaller, timezone: string): Promise<void>;
+  /** Its last words. `battery` is often what explains them. */
+  poweredOff(device: { id: string; userId: string }, at: Date, battery: Battery | null): Promise<void>;
   /** The person stopped the protection on this device, or started it again. An older call that comes late is ignored. */
   pause(device: { id: string; userId: string }, change: { at: Date; paused: boolean }): Promise<void>;
+  /**
+   * When somebody may be judged by the silence of their phone, or by what it has not told, if that would be due at
+   * this moment. After a start of the server the phones need a while to come back and to hand in what they kept, so
+   * for 20 minutes nobody is. Deadlines that people have set do not wait.
+   */
+  judgeAt(due: Date): Date;
   /** A new sign-in on this device: what it said before means nothing any more. */
   startAfresh(deviceId: string): Promise<void>;
   /**
@@ -62,19 +82,22 @@ export interface Phones {
 
 /** After so long without a word a phone counts as unreachable. */
 export const SILENT_AFTER = '45m';
+const PATIENCE = '20m';
 
 export function createPhones(ctx: Ctx): Phones {
+  let startedAt = ctx.clock.now();
+
   /** During a silent SOS only those who know of it may notice what the phone really does. Null: everybody. */
   const seenBy = async (userId: string): Promise<string[] | null> => {
     const knowers = await ctx.emergencies.knowers(userId);
     return knowers && [...knowers];
   };
 
-  const watch = (deviceId: string, lastSeenAt: Date) =>
+  const watch = (deviceId: string, runAt = plus(ctx.clock.now(), SILENT_AFTER)) =>
     ctx.jobs.schedule({
       key: `device:${deviceId}:silent`,
       kind: 'device.silent',
-      runAt: plus(lastSeenAt, SILENT_AFTER),
+      runAt,
       payload: { deviceId },
     });
 
@@ -88,7 +111,8 @@ export function createPhones(ctx: Ctx): Phones {
     if (!row || row.revokedAt || row.state.paused || row.state.unreachableSince || row.state.poweredOffAt)
       return;
     const { lastSeenAt } = row.state;
-    if (plus(lastSeenAt, SILENT_AFTER) > ctx.clock.now()) return watch(deviceId, lastSeenAt);
+    const judgeAt = phones.judgeAt(plus(lastSeenAt, SILENT_AFTER));
+    if (judgeAt > ctx.clock.now()) return watch(deviceId, judgeAt);
     await ctx.db
       .update(deviceState)
       .set({ unreachableSince: ctx.clock.now() })
@@ -103,6 +127,15 @@ export function createPhones(ctx: Ctx): Phones {
     });
     await ctx.presence.changed(userId);
   });
+
+  /** The main device first. One that only goes on until an SOS is over counts when there is no other. */
+  const order = [
+    sql`${devices.endingAt} desc nulls first`,
+    sql`${devices.chosenAt} desc nulls last`,
+    sql`(${devices.kind} = 'phone') desc`,
+    desc(devices.signedInAt),
+    desc(devices.id),
+  ];
 
   /** Any they ever signed in on. */
   const someDevice = async (userId: string) =>
@@ -131,15 +164,17 @@ export function createPhones(ctx: Ctx): Phones {
         .from(devices)
         .leftJoin(deviceState, eq(deviceState.deviceId, devices.id))
         .where(and(inArray(devices.userId, userIds), isNull(devices.revokedAt)))
-        .orderBy(
-          devices.userId,
-          sql`${devices.chosenAt} desc nulls last`,
-          sql`(${devices.kind} = 'phone') desc`,
-          desc(devices.signedInAt),
-          desc(devices.id),
-        );
+        .orderBy(asc(devices.userId), ...order);
       return new Map(rows.map((row) => [row.device.userId, row]));
     },
+
+    all: (userId) =>
+      ctx.db
+        .select({ device: devices, state: deviceState })
+        .from(devices)
+        .leftJoin(deviceState, eq(deviceState.deviceId, devices.id))
+        .where(and(eq(devices.userId, userId), isNull(devices.revokedAt), isNull(devices.endingAt)))
+        .orderBy(...order),
 
     async isMain(device) {
       return (await phones.main([device.userId])).get(device.userId)?.device.id === device.id;
@@ -212,7 +247,7 @@ export function createPhones(ctx: Ctx): Phones {
         unreachableSince: null,
       }));
       const wasAway = Boolean(old?.unreachableSince ?? old?.poweredOffAt);
-      if (!old || wasAway) await watch(device.id, now);
+      if (!old || wasAway) await watch(device.id);
       const looksDifferent = (['batteryPct', 'batteryCharging', 'ringer'] as const).some(
         (name) => news[name] !== undefined && news[name] !== old?.[name],
       );
@@ -225,8 +260,13 @@ export function createPhones(ctx: Ctx): Phones {
       await ctx.presence.changed(userId);
     },
 
-    async poweredOff(device, at) {
-      await change(device.id, () => ({ poweredOffAt: at }));
+    async inTimezone(device, timezone) {
+      if (timezone === device.timezone || !(await phones.isMain(device))) return;
+      await ctx.accounts.setTimezone(device.userId, timezone);
+    },
+
+    async poweredOff(device, at, battery) {
+      await change(device.id, () => ({ ...batteryNews(battery), poweredOffAt: at }));
       if (await phones.isMain(device)) await ctx.presence.changed(device.userId);
     },
 
@@ -238,14 +278,21 @@ export function createPhones(ctx: Ctx): Phones {
             : { paused, pauseChangedAt: at, poweredOffAt: null, unreachableSince: null },
         );
         if (!changed || (old?.paused ?? false) === paused) return;
-        if (!paused) await watch(device.id, ctx.clock.now());
+        if (!paused) await watch(device.id);
         if (!(await phones.isMain(device))) return;
         await ctx.bus.emit('device.paused', { userId: device.userId, deviceId: device.id, at, paused });
         await ctx.presence.changed(device.userId);
       }),
 
+    judgeAt(due) {
+      // In development the clock can be set back.
+      startedAt = earlier(startedAt, ctx.clock.now());
+      return later(due, plus(startedAt, PATIENCE));
+    },
+
     async startAfresh(deviceId) {
       await ctx.db.delete(deviceState).where(eq(deviceState.deviceId, deviceId));
+      await ctx.db.update(devices).set({ endingAt: null }).where(eq(devices.id, deviceId));
     },
 
     once: (device, key, work) =>

@@ -1,0 +1,167 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { feature } from '../lib/accept.mjs';
+import { shift } from '../lib/geo.mjs';
+import { AT, ids, near, prescribe, same, soon, wordsOf, write } from './stage.mjs';
+
+const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' };
+const SELIN = { id: randomUUID(), name: 'Selin', phone: '+905550000008', relation: 'Teyze' };
+
+const chooses = (person, to, contacts = 'all') => person.put(`/members/${person.id}/silent-sos`, { to: ids(...to), contacts });
+const contactsOf = (person, ...items) => person.put(`/members/${person.id}/emergency-contacts`, { items });
+const gets = ({ name, phone }) => phone.envelopes.next('sos.start', { what: `${name}: the silent SOS` });
+
+export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
+  onPhone('Starts from the emergency sheet, a quick-settings tile, the watch, or holding the app icon.', 'four ways to press it');
+  onPhone('The phone of the person in danger makes no sound, no vibration and shows nothing that gives it away.', 'the quiet phone');
+
+  proves('Until it is over nothing that makes a sound reaches this phone, its ringer is silent as far as Android allows, and its ongoing notification stays as it was.', async ({ household, world, settled }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
+    await zeynep.app.consent('health');
+    await prescribe(zeynep, zeynep, { times: ['12:00', '15:00', '18:00', '21:00'] });
+    const viewers = zeynep.phone.config.tracking.viewerCount;
+    await zeynep.phone.sos({ kind: 'silent' });
+    await write(ayse, 'Neredesin?', { to: zeynep });
+    await nermin.make('/checkins', { memberIds: ids(zeynep) });
+    const { targets } = await mehmet.make('/sirens', { memberIds: ids(zeynep), message: 'Aç' });
+    assert.equal(targets[0].state, 'not_allowed', 'Mehmet knows about it and reads why');
+    await ayse.make('/events', { title: 'Diş hekimi', kind: 'appointment', allDay: false, startsAt: world.later('61 min'), endsAt: world.later('2 h'), memberIds: ids(zeynep) });
+    await world.pass('30 min');
+    await settled();
+    // every envelope that should not have come would now lie in `betrayals`, which the frame looks at
+    assert.deepEqual([...zeynep.phone.shown.keys()], []);
+    await zeynep.phone.fetchConfig();
+    assert.equal(zeynep.phone.config.tracking.viewerCount, viewers);
+
+    await zeynep.phone.safe();
+    await zeynep.hears('chat', 'Neredesin?');
+  });
+
+  proves('The family sees "Arama, mesaj atma" and only then the position.', async ({ household }) => {
+    const { zeynep, ...others } = await household(FAMILY);
+    await zeynep.phone.goTo(AT.school);
+    await zeynep.phone.sos({ kind: 'silent' });
+    for (const person of Object.values(others)) {
+      const alert = await gets(person);
+      assert.match(wordsOf(alert), /Arama, mesaj atma/i);
+      assert.equal(alert.data.phone, null);
+      near(alert.data.point, AT.school);
+      assert.ok(!person.phone.buttons(alert).some(({ kind }) => kind === 'dial'), 'there is a button to call');
+    }
+  });
+
+  proves('Phones of the family within about 200 m show it without a sound, because the danger may stand next to them too.', async ({ household }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
+    await zeynep.phone.goTo(AT.school);
+    await mehmet.phone.goTo(shift(AT.school, 100, 60));
+    await ayse.phone.goTo(shift(AT.school, 300, 250));
+    await zeynep.phone.sos({ kind: 'silent' });
+    assert.equal((await gets(mehmet)).data.quiet, true);
+    await mehmet.phone.alarms.none();
+    for (const { phone } of [ayse, nermin]) assert.equal((await phone.alarms.next('sos.start')).data.quiet, false);
+    const { data } = await zeynep.phone.envelopes.next('sos.reach', { within: '15 s' });
+    same(data.reached, ids(ayse, nermin), 'a quiet phone does not count as reached');
+  });
+
+  explains('The danger can come from somebody in the family.');
+
+  proves('So everyone can choose who gets their silent SOS: **the whole family** or chosen people; emergency contacts from outside the family are included unless taken off.', async ({ household }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
+    await contactsOf(zeynep, SELIN);
+    const { to, contacts } = await zeynep.get(`/members/${zeynep.id}/silent-sos`);
+    assert.deepEqual([to, contacts], ['family', 'all']);
+    const numbers = () => zeynep.phone.config.sos.silentSmsRecipients.map(({ phone }) => phone);
+    await zeynep.phone.configured(() => numbers().length === 4, { what: 'all numbers' });
+
+    await chooses(zeynep, [mehmet]);
+    await zeynep.phone.configured(() => numbers().length === 2, { what: 'the numbers of the chosen ones' });
+    same(numbers(), [mehmet.number, SELIN.phone]);
+    await zeynep.phone.sos({ kind: 'silent' });
+    await gets(mehmet);
+    for (const { phone } of [ayse, nermin]) await phone.envelopes.none();
+    await zeynep.phone.safe();
+
+    await chooses(zeynep, [mehmet], []);
+    await zeynep.phone.configured(() => numbers().length === 1, { what: 'the number of Mehmet alone' });
+  });
+
+  proves('Only the person can see or change this choice, no admin can, and nothing hints that there is one.', async ({ household }) => {
+    const { ayse, mehmet, zeynep } = await household(FAMILY);
+    const path = `/members/${zeynep.id}/silent-sos`;
+    const looks = async () => {
+      const answers = [];
+      for (const { app, fid } of [ayse, mehmet]) {
+        answers.push(await app.ask('GET', `/families/${fid}${path}`), await app.ask('PUT', `/families/${fid}${path}`, { to: 'family', contacts: 'all' }));
+      }
+      return answers.map(({ status, body }) => ({ status, body }));
+    };
+    const before = await looks();
+    assert.deepEqual(before.map(({ status }) => status), [403, 403, 403, 403]);
+    for (const { phone } of [ayse, mehmet]) phone.envelopes.clear();
+    await chooses(zeynep, [mehmet]);
+    assert.deepEqual(await looks(), before);
+    for (const { phone } of [ayse, mehmet]) await phone.envelopes.none();
+    assert.deepEqual((await zeynep.get(path)).to, ids(mehmet));
+  });
+
+  proves('Whoever was left out, in any of the person\'s families, finds no trace of the SOS, for them the phone looks as if it had lost its connection; whoever gets it sees who else did and that nobody else may hear of it.', async ({ household, newcomer, world }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
+    const here = { fid: ayse.fid, id: ayse.id };
+    await chooses(zeynep, [mehmet, nermin]);
+    const elif = await newcomer('elif');
+    await elif.found('Kaya ailesi');
+    for (const person of [ayse, zeynep]) await person.join((await elif.invite('adult')).code); // both belong to a second family
+    const there = { fid: ayse.fid, id: ayse.id };
+    await zeynep.phone.goTo(AT.school);
+    ayse.phone.envelopes.clear();
+
+    const { id } = await zeynep.phone.sos({ kind: 'silent' });
+    await zeynep.phone.goTo(AT.library);
+    for (const person of [mehmet, nermin, elif]) {
+      const alert = await gets(person);
+      assert.match(wordsOf(alert), /yalnızca|kimseye/i, 'that nobody else may hear of it');
+    }
+    const [{ responses }] = await mehmet.list('/sos?status=active');
+    assert.deepEqual(responses.map(({ memberId }) => memberId), ids(nermin), 'only the others who are meant to get it');
+
+    await ayse.phone.envelopes.none();
+    for (const home of [here, there]) {
+      Object.assign(ayse, home);
+      assert.equal(await ayse.tries('GET', `/sos/${id}`), 404);
+      assert.deepEqual(await ayse.list('/sos?status=all'), []);
+      const seen = await ayse.list('/locations');
+      for (const { point } of seen) near(point, AT.school);
+    }
+    await world.pass('46 min', { step: '11.5 min' });
+    Object.assign(ayse, here);
+    const { members } = await ayse.get();
+    assert.equal(members.find(({ displayName }) => displayName === 'Zeynep').presence.state, 'unreachable');
+  });
+
+  onPhone('The page of this choice and the end of a silent SOS ask for the phone\'s own lock.', 'the lock');
+
+  proves('A loud SOS always goes to everyone.', async ({ household, world }) => {
+    const { ayse, mehmet, zeynep } = await household(FAMILY);
+    await chooses(zeynep, [mehmet]);
+    await zeynep.phone.sos();
+    await ayse.phone.alarms.next('sos.start');
+    await zeynep.phone.safe();
+    await ayse.phone.envelopes.next('sos.end');
+    ayse.phone.envelopes.clear();
+
+    await zeynep.phone.goTo(AT.school);
+    const { id } = await zeynep.phone.sos({ kind: 'silent' });
+    await world.pass('5 min');
+    await ayse.phone.envelopes.none();
+    await zeynep.phone.goTo(AT.library);
+    const loud = world.now();
+    await zeynep.phone.makeLoud();
+    const alert = await ayse.phone.alarms.next('sos.start');
+    assert.ok(Date.parse(alert.data.startedAt) >= loud - 5000, 'she can tell that it had been silent before');
+    await soon(async () => {
+      const { startedAt, track } = await ayse.get(`/sos/${id}`);
+      assert.ok(Date.parse(startedAt) >= loud - 5000);
+      assert.ok(!JSON.stringify(track).includes(String(AT.school.lat)), 'the way from before is in the track');
+    });
+  });
+});

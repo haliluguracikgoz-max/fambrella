@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The umbrella and the buttons below it. They lie on the wallpaper without a card around them, so the
+     launcher must not cut their corners: that is what clipToOutline without a background says. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:clipToOutline="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    tools:targetApi="31">
+
+    <!-- Umbrella, faces and words are one picture. What can be tapped lies above it, unseen. -->
+    <FrameLayout
+        android:id="@+id/fb_canopy"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/fb_picture_day"
+            style="@style/FbWidgetByDay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:scaleType="center" />
+
+        <ImageView
+            android:id="@+id/fb_picture_night"
+            style="@style/FbWidgetByNight"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:scaleType="center" />
+
+        <LinearLayout
+            android:id="@+id/fb_people"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/fb_lower"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+</LinearLayout>

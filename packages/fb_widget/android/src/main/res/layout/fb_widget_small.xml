@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small widget is one round button. The launcher must not cut it: that is what clipToOutline without a background says. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true"
+    tools:targetApi="31">
+
+    <ImageView
+        android:id="@+id/fb_picture_day"
+        style="@style/FbWidgetByDay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="center" />
+
+    <ImageView
+        android:id="@+id/fb_picture_night"
+        style="@style/FbWidgetByNight"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="center" />
+
+    <!-- Shows the press, wherever the finger is. -->
+    <FrameLayout
+        android:id="@+id/fb_touch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/fb_widget_touch_round"
+        android:duplicateParentState="true" />
+</FrameLayout>

@@ -1,6 +1,8 @@
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_button.dart';
+import 'package:fambrella/core/ui/fb_fading_end.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
 
 /// Opens a sheet from the bottom. Put an [FbSheet] inside.
@@ -80,39 +82,43 @@ class FbSheet extends StatelessWidget {
     return FbSheetSurface(
       handle: handle,
       child: Padding(
-        padding: EdgeInsets.only(bottom: bottom + 16),
+        // The last button stands where it stands on a page.
+        padding: EdgeInsets.only(bottom: bottom + 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (title != null)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                        child: Semantics(
-                          header: true,
-                          child: Text(title!, style: t.heading),
+              child: FbFadingEnd(
+                color: c.card,
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (title != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                          child: FbTitle(title!),
                         ),
-                      ),
-                    if (message != null)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
-                        child: Text(message!, style: t.body.tinted(c.inkSoft)),
-                      ),
-                    if ((title != null || message != null) &&
-                        children.isNotEmpty)
-                      const SizedBox(height: 12),
-                    ...children,
-                  ],
+                      if (message != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                          child: Text(
+                            message!,
+                            style: t.body.tinted(c.inkSoft),
+                          ),
+                        ),
+                      if ((title != null || message != null) &&
+                          children.isNotEmpty)
+                        const SizedBox(height: 12),
+                      ...children,
+                    ],
+                  ),
                 ),
               ),
             ),
             if (actions.isNotEmpty) ...[
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               for (final (i, action) in actions.indexed)
                 Padding(
                   padding: EdgeInsets.fromLTRB(20, i == 0 ? 0 : 8, 20, 0),

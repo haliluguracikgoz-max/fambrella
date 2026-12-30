@@ -53,13 +53,17 @@ androidComponents {
         if (isOn("FB_HEALTH")) {
             variant.sources.manifests.addStaticManifestFile("src/health/AndroidManifest.xml")
         }
-        // The billing library brings its permission along.
-        if (!isOn("FB_PLUS")) {
-            variant.sources.manifests.addStaticManifestFile("src/noplus/AndroidManifest.xml")
+        // What a library or a plugin of ours brings along for a part that is switched off.
+        mapOf(
+            "FB_PLUS" to "noplus",
+            "FB_SEND_SMS" to "nosms",
+            "FB_SPECIAL_USE" to "nospecialuse",
+        ).filterKeys { !isOn(it) }.values.forEach {
+            variant.sources.manifests.addStaticManifestFile("src/$it/AndroidManifest.xml")
         }
         val name = variant.name.replaceFirstChar(Char::uppercase)
         val check =
-            tasks.register<CheckManifest>("check${name}Manifest") {
+            tasks.register<CheckManifest>("check${name}Permissions") {
                 manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
                 forbidden =
                     buildList {
@@ -74,7 +78,11 @@ androidComponents {
                         add("permission.ACTIVITY_RECOGNITION")
                         add("isMonitoringTool")
                         if (!isOn("FB_SEND_SMS")) add("permission.SEND_SMS")
-                        if (!isOn("FB_SPECIAL_USE")) add("permission.FOREGROUND_SERVICE_SPECIAL_USE")
+                        if (!isOn("FB_SPECIAL_USE")) {
+                            add("permission.FOREGROUND_SERVICE_SPECIAL_USE")
+                            add("specialUse")
+                            add("PROPERTY_SPECIAL_USE")
+                        }
                         if (!isOn("FB_PLUS")) add("vending.BILLING")
                     }
             }
