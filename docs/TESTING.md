@@ -9,6 +9,7 @@
 | Every feature | `bash tool/check.sh family` | `bash tool/heavy.sh node node tool/sim/accept.mjs 5 9` (only these chapters) |
 | The licence in the app | part of `family` | `bash tool/heavy.sh flutter node tool/sim/licence.mjs` |
 | Many families at once | `bash tool/check.sh load` | not here, it needs the whole PC |
+| A new version starts | part of `family` | `bash tool/heavy.sh node node tool/sim/handover.mjs --every 1500` |
 | The virtual phones themselves | part of `server` | `node --test tool/sim/test/` |
 | A family that lives | | `node tool/sim/family.mjs` |
 | A server on the internet | | `REVIEW_CODE=... node tool/sim/far.mjs` |
@@ -73,6 +74,21 @@ Two comparisons are worth knowing, because they find what nobody thought of. `ac
 | processors the server used | 0.59 | 0.76 | 0.86 | 0.67 |
 
 The third looked twelve times slower than the last, and the code that takes positions was the same in both.
+
+## A new version starts
+
+`tool/sim/handover.mjs` starts a second server beside the first, with something in front of them that behaves like Railway: new requests go to the new one as soon as it answers, 5 seconds later the old one is told to stop, and what is connected stays connected. From before the change until 25 seconds after it, a family calls for help every half second: an SOS that Mehmet answers with "Geliyorum", an SOS that reaches nobody, a siren that Zeynep answers. With `--edge both` new connections go to either of the two while both run, because Railway does not say what it does in those seconds; the numbers were the same. It fails when something never arrives or an alarm rings twice.
+
+| from the tap to the other phone, slowest of three runs | before | now |
+|---|---|---|
+| an SOS | 9.5 s | 0.5 s |
+| "Geliyorum" on the phone in danger | 5.7 s | 0.5 s |
+| that nobody was reached, after the 10 seconds | 6.1 s | 1.9 s |
+| a siren | 9.5 s | 1.0 s |
+| **a phone without connection**, half under | 10.6 s | 1.2 s |
+| a phone without connection, slowest | 19.9 s | 1.35 s |
+
+30 December 2026 on GitHub's machines, 687401f0 and 2558cc78. Nothing was lost before either, because everything is stored until a phone confirms it, but a quarter of all these messages came late (78 of 327; now none of 330). The phones are 240 virtual ones on the same machine; in a mobile network the time to connect comes on top.
 
 ## Contract questions
 

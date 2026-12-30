@@ -26,7 +26,7 @@
   "missedOfflineBody": "{med} at {time}. The phone couldn't be reached, so it may well have been taken.",
   "silentBody": "A notification on their phone hasn't been answered for a while. Could you give them a call?",
   "@silentBody": "A missed dose, told to somebody who may not see the medicines. No word about a medicine, a dose, a reminder or health. Title: Nermin isn't answering",
-  "silentOfflineBody": "It may be off or offline. Could you give them a call?",
+  "silentOfflineBody": "It may be off or offline. If a call doesn't get through, try their home number or somebody nearby.",
   "@silentOfflineBody": "The same when the phone can't be reached. Title: Nermin: phone can't be reached",
   "silentOverTitle": "{name}: no need to call any more",
   "@silentOverTitle": "The dose was marked later; still no word about a medicine",
