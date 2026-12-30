@@ -64,6 +64,7 @@
   "coreInHours": "{n, plural, other{{n} saat sonra}}",
   "coreSinceMinutes": "{n, plural, other{{n} dakikadır}}",
   "coreSinceHours": "{n, plural, other{{n} saattir}}",
+  "coreSinceYesterday": "dünden beri",
   "coreSinceDays": "{n, plural, other{{n} gündür}}",
   "coreTimeLeft": "{duration} kaldı",
   "coreTimeLate": "{duration} gecikti",

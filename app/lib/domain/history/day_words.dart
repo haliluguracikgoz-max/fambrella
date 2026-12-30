@@ -56,7 +56,14 @@ extension DayWords on FbFormat {
 /// What somebody did on a day, the newest first: where they stayed in ink, ways and what
 /// is not known quietly between.
 class DayRows extends ConsumerWidget {
-  const DayRows(this.day, {this.lit, this.litKey, this.onTap, super.key});
+  const DayRows(
+    this.day, {
+    this.lit,
+    this.litKey,
+    this.onTap,
+    this.switchedOffAt,
+    super.key,
+  });
 
   final HistoryDay day;
 
@@ -67,16 +74,32 @@ class DayRows extends ConsumerWidget {
   /// A stay or a way. Nobody can look at what is not known.
   final ValueChanged<DayPart>? onTap;
 
+  /// When somebody switched the protection off, if that is why nothing is known since
+  /// then. Only for where the family is told so anyway: a gap of the history never says
+  /// where it comes from.
+  final DateTime? switchedOffAt;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final places = ref.watch(placesProvider).valueOrNull?.value ?? const [];
     return FbLiveBuilder(
       builder: (context) {
         final format = context.format;
+        final off = switchedOffAt;
+        final parts = day.parts;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final part in day.parts.reversed)
+            if (off != null && !off.isBefore(day.day))
+              FbTimeRow(
+                time: format.clock(off),
+                title: context.l10n.historySwitchedOff,
+                state: FbTimeState.past,
+              ),
+            for (final part
+                in off != null && parts.lastOrNull is Gap
+                    ? parts.reversed.skip(1)
+                    : parts.reversed)
               FbTimeRow(
                 key: part == lit ? litKey : null,
                 time: day.beganBefore(part)
