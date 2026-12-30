@@ -147,6 +147,12 @@ The app is made for people from 13 on. A parent or guardian confirms when somebo
 A silent SOS is for a person in danger who must not be noticed while asking for help. Only the person holding the phone can start it. Started in the app, a page explains it first; from the quick-settings tile or the app icon it starts without opening anything. The phone makes no sound, and in the app the screen shows what looks like an ordinary shopping list, in which the first three ticks mean sent, seen, someone is coming. The person chooses beforehand who gets it. Family members who were left out are not told: for them the phone looks as if it had lost its connection until it is over, because the danger can come from somebody in the family. Our terms, the privacy policy and the help say to everybody that in an emergency a member can choose who in the family is told. Nobody is located or recorded without knowing it.
 ```
 
+**Why does the app come back during an SOS after it was stopped in Android's list of active apps?**
+
+```text max=1000
+Only while an SOS is running. The person who started it ends it in the app: with "I’m safe" and the phone's own lock, or in a silent SOS on its page. Whoever else holds the phone could otherwise cut off a call for help with two taps, and the family would believe that it had ended. So an exact alarm starts the app again within 90 seconds, and the SOS goes on until it is ended, or for 12 hours at most. At any other time the service does not start again by itself after "Stop" in that list: one quiet notification asks whether it shall. In the app the user can stop the service under "Protection status".
+```
+
 **Is the SMS used to locate somebody?**
 
 ```text max=1000
