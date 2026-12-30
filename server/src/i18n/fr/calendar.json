@@ -1,1 +1,23 @@
-{}
+{
+  "today": "Aujourd’hui",
+  "tomorrow": "Demain",
+  "day": "Le {day}",
+  "todayAt": "Aujourd’hui à {time}",
+  "tomorrowAt": "Demain à {time}",
+  "dayAt": "Le {at}",
+  "everyDay": "chaque jour",
+  "everyWeek": "chaque semaine",
+  "everyMonth": "chaque mois",
+  "everyYear": "chaque année",
+  "forElder": "{names} : {title}",
+  "movedTitle": "{title} : nouvel horaire",
+  "newPlaceTitle": "{title} : nouveau lieu",
+  "removedTitle": "{title} : annulé",
+  "notYours": "Vous n’y participez plus",
+  "addedBy": "ajouté par {name}",
+  "changedBy": "modifié par {name}",
+  "removedBy": "supprimé par {name}",
+  "mayNotEdit": "Seules peuvent le modifier la personne qui l’a ajouté, celles qui y participent, les admins et les aides à domicile.",
+  "endBeforeStart": "La fin ne peut pas être avant le début.",
+  "nothingLeft": "La répétition s’arrêterait avant la première date."
+}

@@ -1,0 +1,12 @@
+{
+  "@@locale": "fr",
+  "settingsTitle": "Paramètres",
+  "settingsLanguage": "Langue",
+  "settingsTheme": "Apparence",
+  "settingsThemeSystem": "Comme le téléphone",
+  "settingsThemeLight": "Clair",
+  "settingsThemeDark": "Sombre",
+  "settingsAccount": "Compte",
+  "settingsSignOutTitle": "Déconnecter ce téléphone ?",
+  "settingsSignOutBody": "Ce téléphone ne partagera plus sa position et ne recevra plus d’alertes."
+}
