@@ -228,12 +228,12 @@ void main() {
             Clock.fixed(shotTime),
             () => person(presenceJson('ok'), language: FbLanguage.pt),
           ),
-          end: context.format.seenBy(5),
+          end: sentence,
         ),
       ),
     );
     final line = tester.renderObject<RenderParagraph>(find.byType(RichText));
-    final text = line.text.toPlainText().replaceAll('\u00A0', ' ');
+    final text = line.text.toPlainText();
     expect(text, endsWith(sentence));
     final tops = <double>{};
     var at = text.length - sentence.length;

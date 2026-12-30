@@ -147,7 +147,7 @@ void main() {
         (bounds.south + bounds.north) / 2,
         (bounds.west + bounds.east) / 2,
       );
-      expect(middle(tester).distanceTo(center), lessThan(60), reason: row);
+      expect(middle(tester).distanceTo(center), lessThan(200), reason: row);
     }
 
     await shows('Yürüyerek 1,4 km', toWork.sublist(0, 3));

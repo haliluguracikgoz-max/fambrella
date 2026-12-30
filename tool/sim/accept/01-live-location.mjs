@@ -96,7 +96,7 @@ export default feature(1, 'Live location, mutual and per person', ({ proves, onP
       phone.skew = by;
       phone.link.close();
       phone.link.open();
-      await phone.link.diary.next('welcome');
+      await soon(() => assert.ok(Math.abs(phone.now() - world.now()) < 2_000, 'It has not heard the time yet'));
     }
     const isFrom = (time, moment, whose) => assert.ok(Math.abs(Date.parse(time) - moment) < 60_000, `${whose}: ${time} instead of ${new Date(moment).toISOString()}`);
 

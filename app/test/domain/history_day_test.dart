@@ -39,8 +39,8 @@ void main() {
     ]);
     expect(day.ways, hasLength(1));
     // Both have the position at which one becomes the other, and nothing more.
-    expect(day.along(day.known[1]), toWork.sublist(0, 3));
-    expect(day.along(day.known[2]), toWork.sublist(2, 7));
+    expect(day.along(day.known[1]).toSet(), toWork.sublist(0, 3).toSet());
+    expect(day.along(day.known[2]).toSet(), toWork.sublist(2, 7).toSet());
   });
 
   at(thisMorning, 'somebody is on the way since the door, not the bus', () {

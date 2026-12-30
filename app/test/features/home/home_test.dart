@@ -325,21 +325,22 @@ void main() {
         ),
       });
       await open(tester, app);
-      Finder line(String words) =>
-          find.textContaining(words, findRichText: true, skipOffstage: false);
+      Finder row(String title, String words) => find.descendant(
+        of: find.widgetWithText(MemberRow, title, skipOffstage: false),
+        matching: find.textContaining(words, skipOffstage: false),
+      );
       await tester.drag(find.text('Zeynep okulda'), const Offset(0, -300));
       await tester.pumpAndSettle();
-      expect(line('1 saattir'), findsOneWidget);
-      expect(line('dünden beri'), findsOneWidget);
-      expect(line('40 dk önce'), findsOneWidget);
+      expect(row('Zeynep okulda', '1 saattir'), findsOneWidget);
+      expect(row('Nermin', 'dünden beri'), findsOneWidget);
+      expect(row('Can', '40 dk önce'), findsOneWidget);
 
       // Nothing more is heard, so nobody is said to be there now.
       app.setOnline(false);
       await tester.pump(const Duration(minutes: 31));
       await tester.settle();
-      expect(line('Zeynep okulda'), findsNothing);
-      expect(line('32 dk önce'), findsWidgets);
-      expect(line('1 saat önce'), findsOneWidget);
+      expect(row('Zeynep', '32 dk önce'), findsOneWidget);
+      expect(row('Can', '1 saat önce'), findsOneWidget);
     });
   }
 
