@@ -803,8 +803,9 @@ Android draws the frame, shows the time and opens only the first one by itself. 
 - **States, not events**: "Can okulda" is still true when it is read an hour later. A place with its own name follows home: "Can" / "Spor salonu".
 - Never the name of the app, never "Yeni mesaj", no emoji, no exclamation mark.
 - The first button is what is nearly always true. After an answer the notification says it ("Aldım, 09:02") for 4 s and goes.
-- The last two are silent, permanent and always at the end. Tapping the location opens who sees it.
-- The one about the location is `VISIBILITY_SECRET` today and so does not stand on the lock screen at all. For this picture it has to be public.
+- The last two are silent and permanent. Tapping the location opens who sees it.
+- The one about the location stands on the lock screen for everybody to read, so it names the number of people and nobody by name. It may stand higher than in the picture: Android does not show a channel of low importance on a locked phone at all, so both channels have the normal importance, without a sound.
+- One exception: if the protection was stopped before a silent SOS, this notice stays off the lock screen until the person opens the app. Whoever holds the phone must not learn from it that something is running again.
 
 ### `outside/health-card`: what a stranger reads
 
