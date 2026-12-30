@@ -171,7 +171,9 @@ class _ScrollState extends State<_Scroll> {
       );
 }
 
-/// "Devamı", or back to the top.
+/// "Devamı", or back to the top. Both are equally high, whatever the language and however
+/// large the letters: a word on two lines would push the end of the page away again, and
+/// nobody would ever get there.
 class _Way extends StatelessWidget {
   const _Way({required this.isAtEnd, required this.isLit, required this.onTap});
 
@@ -186,6 +188,10 @@ class _Way extends StatelessWidget {
     final c = context.colors;
     final l10n = context.l10n;
     final ink = isLit ? c.onSun : c.ink;
+    final heading = context.type.heading;
+    final line = MediaQuery.textScalerOf(
+      context,
+    ).scale(heading.fontSize! * heading.height!);
     return Center(
       heightFactor: 1,
       child: Semantics(
@@ -195,8 +201,8 @@ class _Way extends StatelessWidget {
           color: isLit ? c.sun : c.card,
           side: isLit ? BorderSide.none : BorderSide(color: c.line),
           borderRadius: _round,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: FbSize.button),
+          child: SizedBox(
+            height: math.max(FbSize.button, line),
             child: Padding(
               padding: const EdgeInsetsDirectional.only(start: 20, end: 24),
               child: Row(
@@ -209,9 +215,12 @@ class _Way extends StatelessWidget {
                     color: ink,
                   ),
                   Flexible(
-                    child: Text(
-                      isAtEnd ? l10n.simpleTop : l10n.simpleMore,
-                      style: context.type.heading.tinted(ink),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        isAtEnd ? l10n.simpleTop : l10n.simpleMore,
+                        style: heading.tinted(ink),
+                      ),
                     ),
                   ),
                 ],
@@ -303,13 +312,15 @@ class _RenderBig extends RenderBox
   }
 
   /// Where the page begins after a step: with the first tile that is not whole yet.
-  /// Within one long thing the last lines seen stay on the page.
+  /// Within one that is longer than the page the last lines seen stay on it.
   double get next {
-    for (final child in getChildrenAsList()) {
-      final top = _placeOf(child).offset.dy;
-      final isWhole = top + child.size.height <= _end + 0.5;
-      if (!_stays(child) && !isWhole && top > _scrolled + 1) return top;
-    }
+    final cut = getChildrenAsList().firstWhereOrNull(
+      (child) =>
+          !_stays(child) &&
+          _placeOf(child).offset.dy + child.size.height > _end + 0.5,
+    );
+    final top = cut == null ? 0.0 : _placeOf(cut).offset.dy;
+    if (top > _scrolled + 1) return top;
     return _scrolled + (_end - _scrolled) * 0.75;
   }
 

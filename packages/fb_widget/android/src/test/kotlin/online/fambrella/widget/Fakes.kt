@@ -110,11 +110,10 @@ internal class FakeCore(
         it.ports.alert = ports.alert
     }
 
-    /** They sign out during their own SOS. */
-    suspend fun leave() {
-        clear()
-        config.value = null
+    /** They sign out during their own SOS. The core only clears when that is over. */
+    fun leave() {
         leaving.value = true
+        config.value = null
     }
 
     suspend fun signOut() {

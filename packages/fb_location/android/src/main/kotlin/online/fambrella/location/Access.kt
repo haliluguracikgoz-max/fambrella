@@ -49,14 +49,19 @@ internal data class Access(
     }
 }
 
-/** What Android tells everybody, for as long as somebody listens. */
-internal fun Context.broadcasts(vararg actions: String): Flow<Intent> = callbackFlow {
+/**
+ * What Android tells everybody, for as long as somebody listens. Some of it comes from a part of Android that is an app of
+ * its own: the lock screen, the telephone, Bluetooth. Android passes over a receiver that is closed to other apps then,
+ * without a word, so it has to be [open][fromApps]. Only for what no ordinary app may send.
+ */
+internal fun Context.broadcasts(vararg actions: String, fromApps: Boolean = false): Flow<Intent> = callbackFlow {
     val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             trySend(intent)
         }
     }
     val filter = IntentFilter().apply { actions.forEach(::addAction) }
-    ContextCompat.registerReceiver(this@broadcasts, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+    val whom = if (fromApps) ContextCompat.RECEIVER_EXPORTED else ContextCompat.RECEIVER_NOT_EXPORTED
+    ContextCompat.registerReceiver(this@broadcasts, receiver, filter, whom)
     awaitClose { unregisterReceiver(receiver) }
 }.buffer(Channel.UNLIMITED)

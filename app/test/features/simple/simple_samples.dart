@@ -2,6 +2,7 @@ import 'package:fambrella/features/simple/data/big_calls.dart';
 import 'package:fambrella/features/simple/data/big_sounds.dart';
 
 import '../../support/app.dart';
+import '../health/health_samples.dart';
 
 const sayOk = 'POST $familyPath/ok';
 const changeNermin = 'PATCH $familyPath/members/nermin';
@@ -65,6 +66,12 @@ void useBigButtons(
   ),
 );
 
+/// Nobody but Nermin has Fambrella on.
+final allOff = {
+  for (final id in everybody)
+    if (id != 'nermin') id: {'presence': presenceJson('paused', off: true)},
+};
+
 /// Six more, some with long names, and all with a phone.
 List<Json> sixMore() => [
   for (final (i, name) in const [
@@ -83,3 +90,17 @@ List<Json> sixMore() => [
       'presence': null,
     },
 ];
+
+/// What Ayşe has entered for Nermin.
+Json nerminsCard() => {
+  ...emptyCardJson(contacts: [contactJson('Ayşe', '+905550000001')]),
+  'bloodType': '0+',
+  'allergies': ['Penisilin', 'Fındık'],
+  'conditions': ['Yüksek tansiyon'],
+  'notes': 'Sol kulağım az duyar',
+  'birthDate': '1948-04-03',
+  'medicines': [
+    {'name': 'Tansiyon ilacı', 'dose': '1 tablet'},
+    {'name': 'Kalsiyum', 'dose': '1 tablet'},
+  ],
+};

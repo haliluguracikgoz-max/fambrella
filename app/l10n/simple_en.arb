@@ -19,6 +19,10 @@
     "description": "On the same button for three seconds after it has arrived."
   },
   "simpleOkWaiting": "They’ll know when the internet is back",
+  "simpleOkUnseen": "Your family will see it later",
+  "@simpleOkUnseen": {
+    "description": "On the tile “I’m OK” after a tap, in place of “Your family knows”, while Fambrella is off on the phones of everybody else: nobody was told, but it is written down."
+  },
   "simpleOkNobody": "There is nobody else in your family yet",
   "simpleOkFailed": "That didn’t reach them, please try again",
   "simpleAsking": "{count, plural, one{{names} is asking} other{{names} are asking}}",
@@ -73,6 +77,14 @@
     "description": "Large yellow button. {name} is a person or the family."
   },
   "simpleChatNone": "No messages yet",
+  "simpleChatUnseen": "Your message is waiting",
+  "@simpleChatUnseen": {
+    "description": "The title after a message was sent to somebody whose Fambrella is off, in place of “Sent”. The next text stands below it. It may also be a voice message."
+  },
+  "simpleChatSeenLater": "{who, select, family{Your family will see this only after opening Fambrella again.} other{{name} will see this only after opening Fambrella again.}}",
+  "@simpleChatSeenLater": {
+    "description": "{who} is family when it was written to everybody and nobody has Fambrella on. Never a word about money."
+  },
   "simpleMeds": "My medicines",
   "simpleMedAsk": "{count, plural, one{Have you taken your medicine?} other{Have you taken your medicines?}}",
   "simpleMedTook": "I’ve taken it",

@@ -65,7 +65,7 @@ class _StopSheetState extends ConsumerState<_StopSheet> {
       // Somebody else who holds this phone does not get past here.
       if (check != OwnerCheck.cancelled) {
         await ref.read(fbCoreProvider).pause();
-        if (mounted) Navigator.of(context).pop();
+        if (mounted) closeFbSheet(context);
       }
     } on Exception {
       if (mounted) _hasFailed = true;

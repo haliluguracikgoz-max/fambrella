@@ -185,6 +185,12 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
         if (state.value[key] == before && before.phase == Phase.Ringing) scope.launch { attempt { show(before, call = false) } }
     }
 
+    /** What nobody has answered shows itself anew: the way to the own SOS is taken now, or free again. */
+    suspend fun callAgain() {
+        val alert = state.value.run { sounding ?: top?.takeIf { it.waits } } ?: return
+        attempt { show(alert, call = true) }
+    }
+
     /** The person wants to see this one. */
     fun picked(key: String) = change { it.picked(key) }
 

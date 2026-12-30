@@ -139,7 +139,11 @@ class _Header extends ConsumerWidget {
     child: Row(
       children: [
         Expanded(
-          child: FbTitle(context.format.longDay(ref.watch(dayProvider))),
+          child: FbTitle(
+            context.format.sentence(
+              context.format.longDay(ref.watch(dayProvider)),
+            ),
+          ),
         ),
         FbIconButton(
           FbIcons.gearSix,

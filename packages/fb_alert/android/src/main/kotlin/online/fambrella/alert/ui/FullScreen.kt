@@ -13,6 +13,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityManager
 import android.window.OnBackInvokedDispatcher
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -118,6 +119,17 @@ internal abstract class FullScreen : Activity() {
     }
 
     protected open fun back() = finishAndRemoveTask()
+
+    override fun onResume() {
+        super.onResume()
+        // Whoever cannot see the screen has to be able to hear what it says.
+        part.ringer.softer = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
+    }
+
+    override fun onPause() {
+        part.ringer.softer = false
+        super.onPause()
+    }
 
     override fun onStart() {
         super.onStart()

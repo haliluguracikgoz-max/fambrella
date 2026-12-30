@@ -7,13 +7,22 @@ import 'package:fambrella/features/simple/ui/big_tile.dart';
 import 'package:flutter/material.dart'
     show MaterialPageRoute, Navigator, NavigatorState, TextField;
 
+import '../health/health_samples.dart';
 import '../meds/meds_samples.dart';
 import 'big_chat_samples.dart';
+
+/// Whoever needs the large buttons often has the largest letters too.
+const _huge = [
+  Look.trHuge,
+  Look(language: FbLanguage.de, textScale: 2),
+  Look.arHuge,
+];
 
 void main() {
   void shot(
     String name, {
     List<Look> looks = const [Look.tr],
+    List<Look> huge = _huge,
     String path = Links.simple,
     void Function(TestApp app) prepare = bigButtons,
     Future<void> Function(WidgetTester tester, TestApp app)? act,
@@ -22,7 +31,7 @@ void main() {
     name,
     path,
     me: 'nermin',
-    looks: looks,
+    looks: {...looks, ...huge}.toList(),
     prepare: prepare,
     act: act,
   );
@@ -63,11 +72,22 @@ void main() {
       Look.trHuge.copyWith(size: const Size(360, 640)),
       Look.arHuge.copyWith(size: const Size(360, 640)),
     ],
+    // All of them fit on a larger phone.
+    huge: const [],
     act: (tester, app) => goOn(tester, app, 1),
   );
   shot(
     'told',
     looks: const [Look.tr, Look.trDark, Look.trHuge],
+    act: (tester, app) async {
+      await tester.tap(find.text(app.l10n.simpleOk));
+      await tester.settle();
+    },
+  );
+  shot(
+    'told for later',
+    looks: const [Look.tr, Look.trDark, Look.en],
+    prepare: (app) => bigButtons(app, change: allOff),
     act: (tester, app) async {
       await tester.tap(find.text(app.l10n.simpleOk));
       await tester.settle();
@@ -82,18 +102,44 @@ void main() {
       await tester.settle();
     },
   );
+  void teachQuestion(TestApp app) {
+    bigButtons(app);
+    app.server.checkins([
+      checkinJson(from: ['ayse', 'zeynep'], to: 'nermin'),
+    ]);
+  }
+
   shot(
     'asked',
     looks: const [Look.tr, Look.ar],
-    prepare: (app) {
-      bigButtons(app);
-      app.server.checkins([
-        checkinJson(from: ['ayse', 'zeynep'], to: 'nermin'),
-      ]);
-    },
+    prepare: teachQuestion,
     act: (tester, app) async {
       await tester.settle();
       app.router.go(Links.simple);
+      await tester.settle();
+    },
+  );
+  // It comes up by itself.
+  shot('question', prepare: teachQuestion);
+  shot(
+    'question answered',
+    prepare: (app) {
+      teachQuestion(app);
+      app.server.on('POST $familyPath/checkins/question/answer', (_) {
+        final ok = checkinJson(
+          from: ['ayse', 'zeynep'],
+          to: 'nermin',
+          state: 'ok',
+          endedBy: 'answer',
+          ended: Duration.zero,
+        );
+        app.server.checkins([ok]);
+        return ok;
+      });
+    },
+    act: (tester, app) async {
+      await tester.settle();
+      await tester.tap(find.text(app.l10n.checkinsOk).last);
       await tester.settle();
     },
   );
@@ -232,15 +278,8 @@ void main() {
     'medicines nobody hears',
     path: meds,
     looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
-    prepare: (app) => teachMeds(
-      app,
-      [bloodPressure(), calcium()],
-      change: {
-        for (final id in everybody)
-          if (id != 'nermin')
-            id: {'presence': presenceJson('paused', off: true)},
-      },
-    ),
+    prepare: (app) =>
+        teachMeds(app, [bloodPressure(), calcium()], change: allOff),
   );
   shot(
     'medicine missed',
@@ -312,6 +351,47 @@ void main() {
     ),
   );
   shot('no medicines', path: meds, prepare: (app) => teachMeds(app, []));
+
+  void teachCard(TestApp app, Json card) {
+    bigButtons(app);
+    CardServer(app, me: 'nermin', card: card);
+  }
+
+  shot(
+    'health card',
+    path: '${Links.simple}/health',
+    looks: const [Look.tr, Look.trDark, Look.en, Look.de, Look.ar],
+    prepare: (app) => teachCard(app, nerminsCard()),
+  );
+  void askForCard(TestApp app) {
+    bigButtons(app);
+    CardServer(
+      app,
+      me: 'nermin',
+      hasAgreed: false,
+      card: {
+        ...emptyCardJson(),
+        'asked': askedJson(by: 'ayse', what: 'card'),
+      },
+    );
+  }
+
+  shot('health question', path: Links.healthConsent, prepare: askForCard);
+  shot(
+    'health question at the end',
+    path: Links.healthConsent,
+    prepare: askForCard,
+    act: (tester, app) async {
+      while (find.text(app.l10n.simpleMore).evaluate().isNotEmpty) {
+        await goOn(tester, app, 1);
+      }
+    },
+  );
+  shot(
+    'health card empty',
+    path: '${Links.simple}/health',
+    prepare: (app) => teachCard(app, emptyCardJson()),
+  );
 
   final ayse = withNermin('ayse');
 
@@ -490,6 +570,23 @@ void main() {
     },
   );
   shot(
+    'messages sent to somebody whose app is off',
+    path: bigChat(ayse),
+    looks: const [Look.tr, Look.trDark, Look.en, Look.de, Look.ar],
+    prepare: (app) => NerminsChat(
+      app,
+      ayse: morning(app),
+      members: {
+        'ayse': {'presence': presenceJson('paused', off: true)},
+      },
+    ),
+    act: (tester, app) async {
+      await tap(tester, app.l10n.simpleChatReply);
+      await tester.tap(find.byType(BigTile).first);
+      await tester.settle();
+    },
+  );
+  shot(
     'messages waiting for the internet',
     path: bigChat(ayse),
     looks: const [Look.tr, Look.trHuge],
@@ -502,25 +599,36 @@ void main() {
       await tester.settle();
     },
   );
+  void refuse(TestApp app, FakeError error) {
+    NerminsChat(app, ayse: morning(app));
+    app.server.on('POST ${conversation(ayse)}/messages', (_) => throw error);
+  }
+
+  Future<void> sendFirst(WidgetTester tester, TestApp app) async {
+    await tap(tester, app.l10n.simpleChatReply);
+    await tester.tap(find.byType(BigTile).first);
+    await tester.settle();
+  }
+
   shot(
     'messages refused',
     path: bigChat(ayse),
-    prepare: (app) {
-      NerminsChat(app, ayse: morning(app));
-      app.server.on(
-        'POST ${conversation(ayse)}/messages',
-        (_) => throw FakeError(
-          409,
-          'conflict',
-          message: ChatSamples(app.look.language).closed,
-        ),
-      );
-    },
-    act: (tester, app) async {
-      await tap(tester, app.l10n.simpleChatReply);
-      await tester.tap(find.byType(BigTile).first);
-      await tester.settle();
-    },
+    looks: const [Look.tr, Look.trDark, Look.ar],
+    prepare: (app) => refuse(
+      app,
+      FakeError(
+        403,
+        'forbidden',
+        message: ChatSamples(app.look.language).closed,
+      ),
+    ),
+    act: sendFirst,
+  );
+  shot(
+    'messages refused for now',
+    path: bigChat(ayse),
+    prepare: (app) => refuse(app, const FakeError(409, 'conflict')),
+    act: sendFirst,
   );
   shot(
     'messages listening',

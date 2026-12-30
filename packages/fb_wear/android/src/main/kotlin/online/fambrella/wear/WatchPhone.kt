@@ -59,6 +59,8 @@ internal class WatchPhone(
             sos.forget()
             ok.forget()
         }
+        // Signing out during an own SOS ends later, but what is known of others goes at once.
+        follow(core.leaving) { if (it) inOrder("leaving") { alerts.forget() } }
         follow(core.notifier.over) { tag -> inOrder("end") { alerts.over(tag) } }
         follow(core.envelopes) { envelope ->
             inOrder("alert") {

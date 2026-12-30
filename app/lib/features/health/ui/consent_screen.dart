@@ -187,17 +187,14 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     if (!agreed || asked == null) return;
     // From a notification: now they see what was entered for them.
     final now = router.state.uri.path;
-    final hasBigButtons = now == Links.simple;
-    if (!hasBigButtons && !Links.isTab(now)) return;
-    switch (asked.what) {
-      case AskedWhat.medicine:
-        unawaited(router.push(HealthLinks.medicines));
-      case AskedWhat.card when !hasBigButtons:
-        unawaited(router.push(Links.health));
-      case AskedWhat.card:
-        // With the big buttons there is no page for it.
-        break;
-    }
+    if (now != Links.simple && !Links.isTab(now)) return;
+    // With the big buttons `gate` leads to the large pages.
+    unawaited(
+      router.push(switch (asked.what) {
+        AskedWhat.medicine => HealthLinks.medicines,
+        AskedWhat.card => Links.health,
+      }),
+    );
   }
 
   @override
