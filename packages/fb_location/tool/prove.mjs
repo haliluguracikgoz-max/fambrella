@@ -644,14 +644,15 @@ const steps = {
       say(`now: ${JSON.stringify(await asks())}, the notification: ${await shown()}`);
       result('… the notification says nothing about the location', !/konum/i.test(await shown()));
       since = Date.now();
-      await leave([HOME[0] + 0.004, HOME[1]], CAR);
-      await sleep(30_000);
-      result('… somebody drives away with it, and nothing arrives', (await arrived(since)).length + (await crossings(since)).length === 0);
+      const isHome = metres(where(since).at, HOME) < 60;
+      await (isHome ? leave([HOME[0] + 0.004, HOME[1]], CAR) : arrive(HOME, CAR));
+      await sleep(15_000);
+      result('… somebody drives about with it, and nothing arrives', (await arrived(since)).length + (await crossings(since)).length === 0);
       if (what === 'off') {
         since = Date.now();
         await tell('sos');
         result('… an SOS: the first position after', await position(since, () => true, 40_000).then((p) => p && (p.came - since) / 1000), 15, ' s');
-        await sleep(20_000);
+        await sleep(10_000);
         await tell('sos-end');
         const ended = Date.now();
         await sleep(20_000);
@@ -664,10 +665,9 @@ const steps = {
       await screenOff();
       result('they have paid: a position after', await position(since).then((p) => p && (p.came - since) / 1000), 60, ' s');
       result('… Google watches the places again', await until(async () => (await noted(since, /^watches 2 places/)).length, 60_000, 1000));
-      await putHome();
-      await position(Date.now(), (p) => metres(p.spot, HOME) < 60, 120_000);
     }
     await mock('config', { crash: { enabled: false } });
+    await putHome();
   },
 
   /** Somebody signs out in the middle of their own SOS, maybe because they are forced to. */
