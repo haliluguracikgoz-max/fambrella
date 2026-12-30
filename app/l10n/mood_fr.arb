@@ -1,6 +1,6 @@
 {
   "@@locale": "fr",
-  "moodQuestion": "Comment ça va aujourd’hui ?",
+  "moodQuestion": "Comment ça va aujourd’hui ?",
   "moodLevel": "{level, select, 1{Très mal} 2{Pas très bien} 3{Ça va} 4{Bien} other{Très bien}}",
   "moodIntro": "Un visage par jour, et un mot si vous voulez. Votre famille le voit. Les mauvais jours, nous prévenons vos proches de confiance.",
   "moodVisible": "Votre famille le voit. Les mauvais jours, nous prévenons vos proches de confiance.",

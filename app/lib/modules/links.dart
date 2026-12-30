@@ -33,6 +33,20 @@ abstract final class Links {
   /// The SOS tab: the big button, silent SOS and the emergency number.
   static const emergency = '/emergency';
 
+  /// Trying the button without alarming anybody.
+  static const sosPractice = '/emergency/practice';
+
+  /// The countdown after a crash, tried without alarming anybody.
+  static const crashDrill = '/emergency/crash';
+
+  /// Who gets a silent SOS. Asks for the lock of the phone by itself. Whatever leads
+  /// there says the same to everybody, never what was chosen.
+  static const silentSosPeople = '/emergency/silent/people';
+
+  /// Calling somebody whose phone is on silent. Without an [id] the page asks for whom.
+  static String siren([String? id]) => id == null ? '/siren' : '/siren?to=$id';
+
+  /// The map with that person lit. What the family knows about them stands at [person].
   static String member(String id) => '/member/$id';
   static String memberHistory(String id) => '/member/$id/history';
   static String memberSettings(String id) => '/member/$id/settings';
@@ -96,12 +110,16 @@ abstract final class Links {
   /// it is in other hands or deleted: `await context.push<bool>(Links.handover(id))`.
   static String handover(String familyId) => '/family/handover/$familyId';
 
+  /// Number, close contacts and settings of a person. Where they are says [member].
+  static String person(String id) => '/family/person/$id';
+
   static bool isTab(String path) =>
       const {home, messages, emergency, today, menu}.contains(path);
 
   static final _known = [
     RegExp(r'^/(home|today|health|protection|sharing|devices)$'),
     RegExp(r'^/member/[\w-]{1,64}(/history)?$'),
+    RegExp(r'^/family/person/[\w-]{1,64}$'),
     RegExp(
       r'^/(sos|checkins|chat|calendar|lists|places|trips|timers)/[\w-]{1,64}$',
     ),

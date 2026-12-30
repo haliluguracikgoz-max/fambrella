@@ -9,6 +9,23 @@
     "description": "Settings of one family member. Never put the name next to a suffix."
   },
   "familySettings": "Settings",
+  "familyDelete": "Delete the family",
+  "familyDeleteTitle": "Delete {family}?",
+  "familyDeleteBody": "It is deleted for everybody, at once and for good. Everybody is told. An SOS no longer reaches anybody here.",
+  "familyDeleteAloneBody": "It is deleted at once and for good.",
+  "familyHeirTitle": "Who shall take over {family}?",
+  "familyHeirBody": "You stay in the family as an admin.",
+  "familyHeirAccountBody": "You founded this family. Hand it over before you delete your account.",
+  "familyHeirNobody": "There is no adult who could take over the family.",
+  "@familyHeirNobody": {
+    "description": "Only children, caregivers or people who have not joined yet are left. The founder can only delete the family."
+  },
+  "familyHandOver": "Hand over the family",
+  "familyHandedOver": "The family now belongs to {name}",
+  "familyDeleteToo": "Delete the family as well",
+  "@familyDeleteToo": {
+    "description": "Below the button for handing over, for somebody who is about to delete their account"
+  },
   "familyInvitationTitle": "You’re invited to the family",
   "familyInvitationBody": "{name} sent you an invitation to {family}.",
   "familyAccept": "Join the family",

@@ -126,7 +126,7 @@ void main() {
     });
 
     /// The server lets the account go once the family has somebody else.
-    void needsNewOwner(TestApp app, {required bool answer}) {
+    void needsNewOwner(TestApp app) {
       var isFirst = true;
       app.server.on(call, (_) {
         if (!isFirst) return null;
@@ -141,33 +141,28 @@ void main() {
           },
         );
       });
-      app.replace.add(
-        featureModulesProvider.overrideWithValue([
-          handoverStandIn(answer: answer),
-          ...featureModules,
-        ]),
-      );
+      app.server.answer('POST $familyPath/owner', familyJson());
     }
 
     testApp('others need a new owner first, then it goes on by itself', (
       tester,
       app,
     ) async {
-      needsNewOwner(app, answer: true);
+      needsNewOwner(app);
       await openPage(tester, app);
       await delete(tester);
       expect(app.path, Links.handover(familyId));
-      await tester.tap(find.text('Seç'));
+      await tester.tap(find.text('Aileyi devret'));
       await tester.settle();
       expect(app.server.called(call), hasLength(2));
       expectNothingLeft(app);
     });
 
     testApp('whoever keeps the family keeps the account', (tester, app) async {
-      needsNewOwner(app, answer: false);
+      needsNewOwner(app);
       await openPage(tester, app);
       await delete(tester);
-      await tester.tap(find.text('Seç'));
+      await tester.binding.handlePopRoute();
       await tester.settle();
       expect(app.path, '/settings/delete');
       expect(app.server.called(call), hasLength(1));

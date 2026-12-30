@@ -44,6 +44,9 @@ export default feature(27, 'Stories', ({ also }) => {
       for (const people of [marked, control]) await step(people);
     };
     await world.until('13:00');
+    const start = world.now(); // the families moved in one after the other, perhaps with a pause between them
+    await both(({ zeynep }) => zeynep.phone.goTo(AT.park)); // where somebody is seen first they have not arrived
+    await world.pass('1 min');
     await both(async (people) => {
       const { ayse, mehmet, zeynep } = people;
       await zeynep.app.consent('health');
@@ -65,16 +68,21 @@ export default feature(27, 'Stories', ({ also }) => {
     await both(({ zeynep }) => zeynep.phone.goTo(AT.library, { motion: 'walking' }));
     await world.pass('1 min');
     const eyes = [eyesOf(marked.ayse, marked.zeynep), eyesOf(control.ayse, control.zeynep)];
+    const reads = async ({ ayse, zeynep }) => {
+      const talk = `/conversations/${ayse.fid}`;
+      await zeynep.post(`${talk}/read`, { messageId: (await zeynep.list(`${talk}/messages`))[0].id });
+    };
     const compare = async (when) => {
       const [hers, theirs] = [await eyes[0](), await eyes[1]()];
-      assert.deepEqual(differences(hers, theirs), [], when);
+      assert.deepEqual(differences(hers, theirs, { start }), [], when);
     };
     await compare('before it began');
 
     const began = world.now();
     await marked.zeynep.phone.sos({ kind: 'silent' });
     await marked.mehmet.phone.envelopes.next('sos.start');
-    await control.zeynep.phone.switchOff({ lastWords: false }); // the battery is gone, nobody knows
+    control.zeynep.phone.link.close(); // "the phone has lost its connection" (features.md), and the server knows at once
+    await control.zeynep.phone.switchOff({ lastWords: false });
     await sleep('1 s');
     await compare('right after it began');
 
@@ -88,7 +96,7 @@ export default feature(27, 'Stories', ({ also }) => {
       await ayse.make('/checkins', { memberIds: ids(zeynep) });
       ayse.screen.watch(ayse.fid);
     });
-    await marked.zeynep.post(`/conversations/${marked.ayse.fid}/read`, { messageId: (await marked.zeynep.list(`/conversations/${marked.ayse.fid}/messages`))[0].id });
+    await reads(marked);
     await sleep('12 s'); // so long the server waits for a receipt before it gives a phone up
     await compare('after her questions');
     await world.pass('12 min', { step: '3 min' });
@@ -101,12 +109,15 @@ export default feature(27, 'Stories', ({ also }) => {
     await world.pass('60 min');
     await compare('when the trip is late');
 
+    // Both are at the library when they are heard again: Ayşe is still looking, so each phone says at once where it is.
+    await both(({ zeynep }) => zeynep.phone.put(AT.library));
     await marked.zeynep.phone.safe();
     await marked.mehmet.phone.envelopes.next('sos.end');
-    control.zeynep.phone.put(AT.school);
-    control.zeynep.phone.battery = { pct: 9, charging: false };
+    // News about her battery is not made up for later (features.md), so both phones hang on their chargers now.
+    for (const { zeynep } of [marked, control]) zeynep.phone.battery = { pct: 9, charging: true };
     control.zeynep.phone.switchOn();
     await control.zeynep.phone.link.diary.next('welcome');
+    await reads(control);
     await both(({ zeynep }) => zeynep.phone.heartbeat());
     await both(({ zeynep }) => zeynep.phone.goTo(AT.library));
     await world.pass('5 min');

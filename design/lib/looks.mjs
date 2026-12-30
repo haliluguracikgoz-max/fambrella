@@ -7,6 +7,9 @@ export const LOOKS = {
   big: { suffix: '-big', lang: 'tr', scale: 1.3 },
   // The hard cases: the longest words, the longest names.
   de: { suffix: '-de', lang: 'de', scale: 1.3 },
+  // The languages without a text of their own in `t` read English there; pages with a table of words have them all.
+  fr: { suffix: '-fr', lang: 'fr' }, es: { suffix: '-es', lang: 'es' }, pt: { suffix: '-pt', lang: 'pt' },
+  huge: { suffix: '-200', lang: 'tr', scale: 2 }, 'de-huge': { suffix: '-de-200', lang: 'de', scale: 2 }, 'ar-huge': { suffix: '-ar-200', lang: 'ar', scale: 2 },
   long: { suffix: '-long', lang: 'tr', names: { Mehmet: 'Maximilian-Alexander', Nermin: 'Büyükanneannem Nermin' } },
   many: { suffix: '-many', lang: 'tr', many: true },
   'many-big': { suffix: '-many-big', lang: 'tr', scale: 1.3, many: true },

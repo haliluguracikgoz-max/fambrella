@@ -37,4 +37,35 @@ void main() {
       expect(short(2025), '4 Oca 2025');
     });
   });
+
+  test(
+    'Spanish says "e" before a name with the sound i, and "y" before all others',
+    () {
+      String two(String a, String b) => FbFormat(FbLanguage.es).names([a, b]);
+      expect(two('Ana', 'Isabel'), 'Ana e Isabel');
+      expect(two('Ana', 'Íñigo'), 'Ana e Íñigo');
+      expect(two('Ayşe', 'İrem'), 'Ayşe e İrem');
+      expect(two('Ana', 'Hilda'), 'Ana e Hilda');
+      expect(two('Agua', 'Hielo'), 'Agua y Hielo');
+      expect(two('1 día', '1 hora'), '1 día y 1 hora');
+      expect(two('Isabel', 'Ana'), 'Isabel y Ana');
+      expect(
+        FbFormat(FbLanguage.es).names(['Rey y Reina', 'Ana', 'Inés']),
+        'Rey y Reina, Ana e Inés',
+      );
+    },
+  );
+
+  test('Spanish counts to 12 where the phone does', () {
+    String at(int hour, {bool use24h = false}) => plain(
+      FbFormat(
+        FbLanguage.es,
+        use24h: use24h,
+      ).clock(DateTime(2026, 1, 1, hour, 5)),
+    );
+    expect(at(0), '12:05 a. m.');
+    expect(at(9), '9:05 a. m.');
+    expect(at(14), '2:05 p. m.');
+    expect(at(14, use24h: true), '14:05');
+  });
 }
