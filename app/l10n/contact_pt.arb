@@ -1,0 +1,12 @@
+{
+  "@@locale": "pt",
+  "contactTitle": "Contato de emergência",
+  "contactWhat": "Em um SOS, essa pessoa recebe um SMS se não houver internet ou se ninguém da família responder. Ela não precisa ter o app.",
+  "contactName": "Nome",
+  "contactRelation": "Quem é",
+  "contactRelationHint": "Mãe, vizinho, médica",
+  "contactAdd": "Adicionar contato",
+  "contactRemove": "Remover contato",
+  "contactRemoveAsk": "Remover {name}?",
+  "contactRemoveMeans": "Em um SOS, essa pessoa não vai mais receber SMS. Ela também deixa de aparecer na ficha da tela de bloqueio."
+}

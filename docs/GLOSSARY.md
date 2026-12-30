@@ -61,7 +61,7 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 | "I'm safe" | Estou em segurança | Estou seguro: has a gender |
 | emergency services | Chamada de emergência | the number itself |
 | for 5 hours, 12 minutes ago | há 5 h; 12 min atrás | "há" for both: "Escola, há 45 min" has to mean that somebody is still there |
-| on the move; on the way to you | Em movimento; A caminho | "A caminho" for both: in an emergency only who really comes is "a caminho" |
+| on the move; on the way | Em movimento, when nobody knows where to; A caminho, when there is a destination: a trip, or somebody coming to help | "A caminho" for both: in an emergency only who really comes is "a caminho" |
 | unreachable | Sem contato | Inacessível |
 | end (an SOS, a trip, a timer) | Encerrar | Finalizar, Cancelar |
 | settings | Ajustes for those of the app, Configurações for those of the phone | one word for both |

@@ -1,0 +1,10 @@
+{
+  "@@locale": "pt",
+  "phoneLabel": "Telefone",
+  "phoneShort": "Este número curto é de um serviço, não de uma pessoa.",
+  "phoneNoCountry": "Comece pelo código do país, por exemplo {example}.",
+  "phoneTooFew": "Faltam dígitos neste número.",
+  "phoneTooMany": "Há dígitos demais neste número.",
+  "phoneCheck": "{number}: confira os dígitos mais uma vez",
+  "phoneCallsOnly": "{number}: só para ligações, não recebe SMS"
+}

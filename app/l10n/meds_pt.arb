@@ -18,6 +18,7 @@
   "medsRowSkipped": "Pulado às {time}",
   "medsLastDayOn": "Último dia: {date}",
   "medsFirstDayOn": "Primeiro dia: {date}",
+  "medsLastsToTheEnd": "Dá até o último dia",
   "medsLasts": "{n, plural, one{Dá para {n} dia} other{Dá para {n} dias}}",
   "medsRunsOutToday": "Acaba hoje",
   "medsBoxEmpty": "Caixa vazia",
