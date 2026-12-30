@@ -1179,6 +1179,15 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
             }
         }
         scope.launch {
+            // Somebody may be paying at this moment, here or on another phone, and is protected only once this phone knows.
+            combine(screens.visible, _paused, Boolean::and).distinctUntilChanged().collectLatest { waits ->
+                while (waits && prefs.closed) {
+                    delay(PAID_MS)
+                    keeper.fetch()
+                }
+            }
+        }
+        scope.launch {
             var first = true
             ports.alerts.filterNotNull().flatMapLatest { it.sos }.map { it != null }.distinctUntilChanged().collectLatest { runs ->
                 // After a restart in the middle of an SOS the plugin may need a moment to remember it.
@@ -1395,6 +1404,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
         /** One screen has gone and the next one comes. Short, because Android soon freezes an app that nobody sees. */
         const val FLICKER_MS = 2_000L
+
+        /** So often this phone asks whether the subscription runs again, while somebody looks at the app. */
+        const val PAID_MS = 10_000L
         const val TELL_AGAIN_MS = 6 * 3600_000L
         const val LOOK_TOLERANCE_MS = 60_000L
         const val NOTICE_CALM_MS = 10_000L

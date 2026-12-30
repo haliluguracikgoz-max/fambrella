@@ -751,14 +751,24 @@ const steps = {
     await sh(`am start -W -n ${APP}/.MainActivity`);
     await sleep(8000);
     result('… the app is opened: still closed', !(await service()) && !(await mock('state')).connected);
-    await home();
-    await mock('config', { off: false, alarms: true, quiet: true });
+    // The app stays open. Whoever pays looks at it, and nothing tells the phone but its own question.
     since = Date.now();
-    await sh(`am start -W -n ${APP}/.MainActivity`);
-    result('paid on another phone, and the app is opened: connected after', await connected(since), 30_000);
+    await mock('config', { off: false, alarms: true, quiet: true });
+    result('paid while the app is open: connected after', await connected(since), 20_000);
+    result('… the service runs', await until(service, 10_000).then(Boolean));
     const gladly = Date.now();
     result('… and nothing says "off" any more after', await gone(notice, gladly, 20_000), 5_000);
     say(`Android has dropped changes ${await dropped()} times`);
+    // The same once more, but paid while the app is away, and opened afterwards.
+    await mock('config', { off: true, alarms: false });
+    await gone(service, Date.now(), 20_000);
+    await home();
+    await sleep(15_000);
+    await mock('config', { off: false, alarms: true, quiet: true });
+    since = Date.now();
+    await sh(`am start -W -n ${APP}/.MainActivity`);
+    result('paid on another phone, and the app is opened: connected after', await connected(since), 20_000);
+    result('… and nothing says "off" any more', await until(async () => (await service()) && !(await notice()), 10_000).then(Boolean));
     await home();
   },
 
