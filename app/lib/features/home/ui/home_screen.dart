@@ -21,6 +21,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   final _map = FbMapController();
   final _sheet = DraggableScrollableController();
+  late final _cover = SheetCover(
+    _sheet,
+    sizes: _sheetSizes,
+    most: _sheetSizes[1],
+  )..value = _sheetSizes.first;
   late final _opening = AnimationController(
     vsync: this,
     duration: FbMotion.open,
@@ -41,6 +46,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   @override
   void dispose() {
     _opening.dispose();
+    _cover.dispose();
     _sheet.dispose();
     super.dispose();
   }
@@ -88,6 +94,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final words = ref.watch(wordsProvider);
     final height = MediaQuery.sizeOf(context).height;
     final canopy = FbCanopy.heightOf(context);
+    final items = [
+      for (final module in ref.watch(featureModulesProvider))
+        ...?module.mapLayer?.call(context, ref),
+      if (family != null) ..._people(family, locations, lit),
+    ];
 
     return Scaffold(
       backgroundColor: context.colors.ground,
@@ -96,18 +107,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         child: Stack(
           children: [
             Positioned.fill(
-              child: FbMap(
-                controller: _map,
-                camera: _firstCamera(locations),
-                padding: EdgeInsets.only(
-                  top: canopy + 24,
-                  bottom: height * _sheetSizes.first,
+              child: ValueListenableBuilder(
+                valueListenable: _cover,
+                builder: (_, cover, _) => FbMap(
+                  controller: _map,
+                  camera: _firstCamera(locations),
+                  padding: EdgeInsets.only(
+                    top: canopy + 24,
+                    // The sheet has the room below the umbrella.
+                    bottom: (height - canopy) * cover,
+                  ),
+                  items: items,
                 ),
-                items: [
-                  for (final module in ref.watch(featureModulesProvider))
-                    ...?module.mapLayer?.call(context, ref),
-                  if (family != null) ..._people(family, locations, lit),
-                ],
               ),
             ),
             PositionedDirectional(

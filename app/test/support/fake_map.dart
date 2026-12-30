@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/map/fb_map.dart';
 import 'package:fambrella/core/map/map_view.dart';
 import 'package:flutter/foundation.dart';
@@ -7,8 +8,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' as ml;
-
-typedef _Json = Map<String, dynamic>;
 
 /// The native half of MapLibre for tests: it looks where it is told to at once, keeps
 /// what was put on it, and remembers how the camera went there.
@@ -31,19 +30,18 @@ class FakeNativeMap extends ml.MapLibrePlatform {
 
   /// `jump`, `ease 300`, `fly 1400`.
   final moves = <String>[];
-  final sources = <String, _Json>{};
+  final sources = <String, Json>{};
   final layers = <String>[];
   final images = <String>{};
 
-  List<_Json> features(String source) => [
-    for (final feature in sources[source]!['features'] as List)
-      feature as _Json,
+  List<Json> features(String source) => [
+    for (final feature in sources[source]!['features'] as List) feature as Json,
   ];
 
   /// Where the markers stand, from back to front.
   List<GeoPoint> get places => [
     for (final feature in features('fb-markers'))
-      switch ((feature['geometry'] as _Json)['coordinates']) {
+      switch ((feature['geometry'] as Json)['coordinates']) {
         [final double lng, final double lat] => GeoPoint(lat, lng),
         final other => throw StateError('$other'),
       },
@@ -89,7 +87,7 @@ class FakeNativeMap extends ml.MapLibrePlatform {
 
   @override
   Widget buildView(
-    _Json creationParams,
+    Json creationParams,
     ml.OnPlatformViewCreatedCallback onPlatformViewCreated,
     Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
   ) => _NativeView(() {
@@ -104,7 +102,7 @@ class FakeNativeMap extends ml.MapLibrePlatform {
   Future<void> initPlatform(int id) async {}
 
   @override
-  Future<ml.CameraPosition?> updateMapOptions(_Json optionsUpdate) async {
+  Future<ml.CameraPosition?> updateMapOptions(Json optionsUpdate) async {
     style = optionsUpdate['styleString'] as String? ?? style;
     return null;
   }
@@ -132,12 +130,12 @@ class FakeNativeMap extends ml.MapLibrePlatform {
   @override
   Future<void> addGeoJsonSource(
     String sourceId,
-    _Json geojson, {
+    Json geojson, {
     String? promoteId,
   }) async => sources[sourceId] = geojson;
 
   @override
-  Future<void> setGeoJsonSource(String sourceId, _Json geojson) async =>
+  Future<void> setGeoJsonSource(String sourceId, Json geojson) async =>
       sources[sourceId] = geojson;
 
   @override
@@ -154,7 +152,7 @@ class FakeNativeMap extends ml.MapLibrePlatform {
   Future<void> addFillLayer(
     String sourceId,
     String layerId,
-    _Json properties, {
+    Json properties, {
     required bool enableInteraction,
     String? belowLayerId,
     String? sourceLayer,
@@ -167,7 +165,7 @@ class FakeNativeMap extends ml.MapLibrePlatform {
   Future<void> addLineLayer(
     String sourceId,
     String layerId,
-    _Json properties, {
+    Json properties, {
     required bool enableInteraction,
     String? belowLayerId,
     String? sourceLayer,
@@ -180,7 +178,7 @@ class FakeNativeMap extends ml.MapLibrePlatform {
   Future<void> addSymbolLayer(
     String sourceId,
     String layerId,
-    _Json properties, {
+    Json properties, {
     required bool enableInteraction,
     String? belowLayerId,
     String? sourceLayer,

@@ -1,0 +1,7 @@
+{
+  "@@locale": "de",
+  "todayEmpty": "Ein ruhiger Tag",
+  "todayDone": "{n, plural, one{{n} erledigt} other{{n} erledigt}}",
+  "todayAdd": "Was möchtest du eintragen?",
+  "todayIncomplete": "Ein Teil der Liste konnte nicht geladen werden."
+}

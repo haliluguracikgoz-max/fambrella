@@ -55,7 +55,10 @@
     "description": "A link leads to something that was deleted"
   },
   "coreGoneBody": "It may have been deleted, or it’s no longer shared with you.",
-  "coreGoHome": "Go to the start page",
+  "coreGoHome": "Go to my family",
+  "@coreGoHome": {
+    "description": "The same words as onboardingEnter: the tab Family is where everybody comes in"
+  },
   "coreWaitingToSend": "Waiting to be sent",
   "@coreWaitingToSend": {
     "description": "Something written offline"
@@ -127,6 +130,7 @@
     "description": "How long somebody has been somewhere"
   },
   "coreSinceHours": "{n, plural, other{for {n} hr}}",
+  "coreSinceYesterday": "since yesterday",
   "coreSinceDays": "{n, plural, one{for {n} day} other{for {n} days}}",
   "coreTimeLeft": "{duration} left",
   "@coreTimeLeft": {

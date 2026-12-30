@@ -5,11 +5,14 @@ import 'package:flutter/services.dart';
 
 /// Whether there is a watch we can use.
 enum WatchState {
-  /// No watch is paired, or the phone has no Google services.
+  /// No watch is connected, or the phone has no Google services.
   none,
 
-  /// A watch is paired but Fambrella is not installed on it.
+  /// A watch is connected but Fambrella is not installed on it.
   appMissing,
+
+  /// The watch app is there but out of reach at the moment.
+  away,
 
   /// The watch app is there and in reach.
   connected,

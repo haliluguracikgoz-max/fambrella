@@ -257,7 +257,8 @@ class SessionController extends Notifier<Session> implements TokenSource {
     if (_saved == null && _knownPerson() == null) return;
     // First, so that no position is sent any more whatever happens next.
     await quietly(ref.read(fbCoreProvider).clear);
-    await forgetMaps();
+    // The map may take its time, nobody waits for it.
+    unawaited(forgetMaps());
     await _forget();
   }
 

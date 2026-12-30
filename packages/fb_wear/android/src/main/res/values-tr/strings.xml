@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Short answers shown on the watch -->
-    <string name="fb_wear_sent">Gönderildi</string>
     <string name="fb_wear_waiting">Telefonunun interneti yok. Bağlanınca gönderilecek.</string>
     <string name="fb_wear_signed_out">Önce telefonunda giriş yap</string>
+    <string name="fb_wear_on_phone">Telefonundaki bildirime dokun</string>
+    <string name="fb_wear_call">Aramak için dokun</string>
+    <string name="fb_wear_open">Açmak için dokun</string>
+    <string name="fb_wear_from_watch">Saatinden istedin</string>
 </resources>

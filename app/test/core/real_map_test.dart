@@ -5,8 +5,6 @@ import 'package:fambrella/core/config.dart';
 import 'package:fambrella/core/map/drawn_map.dart';
 import 'package:fambrella/core/map/map_copyright.dart';
 import 'package:fambrella/core/map/real_map.dart';
-import 'package:fambrella/core/network.dart';
-import 'package:fambrella/core/open_outside.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +40,7 @@ class _Stage {
   final taps = <GeoPoint>[];
   final opened = <Uri>[];
   int byHand = 0;
+  bool _hasBegun = false;
   late StateSetter _set;
 
   FakeNativeMap get map => native.last;
@@ -51,7 +50,8 @@ class _Stage {
     Look look = Look.tr,
     bool loads = true,
   }) async {
-    addTearDown(controller.dispose);
+    if (!_hasBegun) addTearDown(controller.dispose);
+    _hasBegun = true;
     await pumpFb(
       tester,
       (_) => ProviderScope(
@@ -203,7 +203,7 @@ void main() {
       final finger = await tester.startGesture(const Offset(180, 300));
       await finger.moveBy(const Offset(0, 60));
       stage.map.go(
-        ml.CameraPosition(target: const ml.LatLng(41.01, 29.05), zoom: 14),
+        const ml.CameraPosition(target: ml.LatLng(41.01, 29.05), zoom: 14),
       );
       await finger.up();
       await tester.pumpAndSettle();

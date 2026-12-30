@@ -99,7 +99,7 @@ class _TimeSheetState extends State<_TimeSheet> {
                 count: 2,
                 initial: _hour ~/ 12,
                 loops: false,
-                text: (value) => value == 0 ? 'AM' : 'PM',
+                text: (value) => context.format.halvesOfTheDay[value],
                 onChanged: (value) => _hour = _hour % 12 + value * 12,
               ),
           ],
@@ -110,7 +110,7 @@ class _TimeSheetState extends State<_TimeSheet> {
 }
 
 /// Wheels next to each other with one calm band behind the chosen line. For times,
-/// durations and small numbers.
+/// durations, small numbers and a date of birth.
 class FbWheels extends StatelessWidget {
   const FbWheels({required this.wheels, super.key});
 
@@ -201,10 +201,13 @@ class _FbWheelState extends State<FbWheel> {
     final items = [
       for (var i = 0; i < widget.count; i++)
         Center(
-          child: Text(
-            widget.text(i),
-            textScaler: TextScaler.linear(context.textScale.clamp(1.0, 1.6)),
-            style: style,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              widget.text(i),
+              textScaler: TextScaler.linear(context.textScale.clamp(1.0, 1.6)),
+              style: style,
+            ),
           ),
         ),
     ];

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How a watch finds this app on the phone: docs/api/device.md, "Watch link". Kept by res/raw/fb_wear_keep.xml. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string-array name="android_wear_capabilities" translatable="false" tools:ignore="ResourceName">
+        <item>fambrella_phone</item>
+    </string-array>
+</resources>

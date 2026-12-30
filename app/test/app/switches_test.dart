@@ -1,6 +1,7 @@
 import 'package:fambrella/app/gone_page.dart';
 import 'package:flutter/material.dart';
 
+import '../features/health/health_samples.dart';
 import '../support/app.dart';
 
 /// Runs for both positions of every switch, see `tool/check.sh`:
@@ -38,6 +39,42 @@ void main() {
     ];
     expect(words.contains(app.l10n.planTitle), FbBuild.plus);
     expect(words.contains(app.l10n.medsTitle), FbBuild.health);
+  });
+
+  testApp('without health the card has the name and whom to call', (
+    tester,
+    app,
+  ) async {
+    final server = CardServer(
+      app,
+      card: emptyCardJson(contacts: [mehmetToCall]),
+    );
+    await app.open(tester, path: Links.health);
+    await tester.settle();
+    final l10n = app.l10n;
+    const onlyWithHealth = FbBuild.health ? findsOneWidget : findsNothing;
+    expect(
+      find.text(FbBuild.health ? l10n.healthMine : l10n.healthEmergencyCard),
+      findsWidgets,
+    );
+    expect(find.text('Ayşe'), findsOneWidget);
+    expect(find.text('Mehmet'), findsOneWidget);
+    expect(find.text(l10n.healthAddPerson), findsOneWidget);
+    for (final words in [
+      l10n.healthAddBlood,
+      l10n.healthAddBirth,
+      l10n.healthAddAllergy,
+      l10n.healthAddCondition,
+      l10n.healthAddNote,
+      l10n.healthDisclaimer,
+    ]) {
+      expect(find.text(words), onlyWithHealth, reason: words);
+    }
+
+    // Whether a stranger may read it is asked there as well.
+    await tester.tap(find.text(l10n.healthReadable));
+    await tester.settle();
+    expect(server.puts.single['showOnLockScreen'], isTrue);
   });
 
   test('links to what is left out lead nowhere', () {

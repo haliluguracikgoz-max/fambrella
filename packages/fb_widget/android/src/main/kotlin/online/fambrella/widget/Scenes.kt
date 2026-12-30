@@ -41,6 +41,8 @@ internal data class FamilyScene(
     /** Said once for the whole picture instead of under each person. */
     val across: Across?,
     val lower: Lower,
+    /** What a tap opens that hits nobody in particular. */
+    val home: String,
 ) : Scene
 
 /** A sentence that concerns everybody in the picture, and what a tap on it does: it opens [link]. */
@@ -90,7 +92,8 @@ internal sealed interface Lower {
 
     data class Asked(val question: Question) : Lower
 
-    data class OwnSos(val text: String, val link: String) : Lower
+    /** An SOS of this person is running, and a tap leads to it: see [SosScene.Running]. */
+    data class OwnSos(val text: String, val link: String?) : Lower
 
     /** Nobody is signed in: the way in, and instead of an SOS that would reach nobody a call. */
     data class SignedOut(val text: String, val call: SosScene.Call) : Lower
@@ -112,8 +115,11 @@ internal sealed interface SosScene : Scene {
 
     data class Ready(val text: String, override val spoken: String) : SosScene
 
-    /** An SOS of this person is running. A tap leads to it. */
-    data class Running(val text: String, val link: String) : SosScene {
+    /**
+     * An SOS of this person is running. A tap leads to [link], or when there is none to the page of `fb_alert` that also
+     * lies above the lock screen. That page only knows what was started on this phone.
+     */
+    data class Running(val text: String, val link: String?) : SosScene {
         override val spoken get() = text
     }
 
@@ -129,33 +135,37 @@ internal sealed interface SosScene : Scene {
  */
 internal class Scenes(private val words: Words) {
     fun family(facts: Facts, clock: Clockwork): FamilyScene {
-        if (!facts.signedIn) return FamilyScene(emptyList(), said(R.string.fb_widget_soon, "/home"), Lower.SignedOut(words.text(R.string.fb_widget_sign_in), call(facts)))
+        if (!facts.signedIn) return FamilyScene(emptyList(), said(R.string.fb_widget_soon, HOME), Lower.SignedOut(words.text(R.string.fb_widget_sign_in), call(facts)), HOME)
         val summary = facts.summary
+        val home = summary.link(HOME)
         val others = summary?.members.orEmpty().filter { it.memberId != summary?.meId }
         val alarms = summary?.sos.orEmpty().filter { it.kind != SILENT && (it.memberId == null || it.memberId != summary?.meId) }
         val lower = lower(facts, clock)
         if (others.isEmpty() && alarms.isEmpty()) {
-            return FamilyScene(emptyList(), said(if (summary == null) R.string.fb_widget_soon else R.string.fb_widget_alone, "/home"), lower)
+            return FamilyScene(emptyList(), said(if (summary == null) R.string.fb_widget_soon else R.string.fb_widget_alone, home), lower, home)
         }
         // What a stopped phone knows is old, and it gets older without anybody noticing. So it only names the people.
         if (facts.paused) {
             val faces = others.map { m ->
-                Person(m.memberId, m.name.trim(), m.face, Person.Panel.Calm, null, dim = false, null, null, null, "/member/${m.memberId}", m.name.trim())
+                Person(m.memberId, m.name.trim(), m.face, Person.Panel.Calm, null, dim = false, null, null, null, summary.link("/member/${m.memberId}"), m.name.trim())
             }
-            return FamilyScene(faces, said(R.string.fb_widget_paused, "/protection"), lower)
+            return FamilyScene(faces, said(R.string.fb_widget_paused, "/protection"), lower, home)
         }
         val asOf = staleSince(facts, clock)
         val people = people(summary!!, others, alarms, asker(facts, clock), asOf, clock)
         val across = when {
             asOf != null -> Across(Line(listOf(words.asOf(asOf, facts.now), words.clock(asOf, facts.now)), Line.Tone.Soft))
             others.all { it.state == HIDDEN } && alarms.isEmpty() && lower !is Lower.Asked ->
-                said(R.string.fb_widget_nobody_shares, "/sharing")
+                said(R.string.fb_widget_nobody_shares, summary.link("/sharing"))
             lower is Lower.Asked && people.none { it.panel == Person.Panel.Lit } ->
-                said(R.string.fb_widget_how_are_you, "/checkins/${lower.question.checkinId}")
+                said(R.string.fb_widget_how_are_you, summary.link("/checkins/${lower.question.checkinId}"))
             else -> null
         }
-        return FamilyScene(people, across, lower)
+        return FamilyScene(people, across, lower, home)
     }
+
+    /** Whoever is in two families lands in the one that this widget shows. */
+    private fun Summary?.link(path: String): String = this?.familyId?.let { "$path?family=$it" } ?: path
 
     private fun said(@StringRes id: Int, link: String) = Across(Line(words.text(id), Line.Tone.Strong), link)
 
@@ -173,10 +183,12 @@ internal class Scenes(private val words: Words) {
     fun sos(facts: Facts): SosScene {
         if (!facts.signedIn) return call(facts)
         val own = ownAlarm(facts) ?: return SosScene.Ready(words.text(R.string.fb_widget_sos), words.text(R.string.fb_widget_spoken_sos))
-        return SosScene.Running(running(own), "/sos/${own.sosId}")
+        return SosScene.Running(running(own), page(own, facts))
     }
 
     private fun running(own: OwnAlarm) = words.text(if (own.sending) R.string.fb_widget_sos_sending else R.string.fb_widget_sos_running)
+
+    private fun page(own: OwnAlarm, facts: Facts): String? = if (facts.ownSos != null) null else facts.summary.link("/sos/${own.sosId}")
 
     /**
      * From when the data is, when that is worth saying. While the link stands the server would have told us, however
@@ -190,7 +202,7 @@ internal class Scenes(private val words: Words) {
 
     private fun lower(facts: Facts, clock: Clockwork): Lower {
         ownAlarm(facts)?.let { own ->
-            return Lower.OwnSos(running(own), "/sos/${own.sosId}")
+            return Lower.OwnSos(running(own), page(own, facts))
         }
         val question = question(facts, clock) ?: return Lower.Everyday(face(press(facts, clock)))
         return Lower.Asked(Question(question.okToken, question.helpToken, question.checkinId))
@@ -263,7 +275,7 @@ internal class Scenes(private val words: Words) {
         }
         // An SOS of somebody who is not in the list, for whatever reason, must not disappear.
         val strangers = alarms.filter { a -> others.none { it.memberId == a.memberId } }.map { alarmed(it.name, Face(it.name, 0, null), it, clock) }
-        return strangers + known
+        return (strangers + known).map { it.copy(link = summary.link(it.link)) }
     }
 
     /** Where somebody is right now, if that is known by a name. */
@@ -351,6 +363,7 @@ internal class Scenes(private val words: Words) {
         words.text(R.string.fb_widget_spoken_person, name.trim(), if (second == null) first else words.text(R.string.fb_widget_spoken_and, first, second))
 
     private companion object {
+        const val HOME = "/home"
         val STALE: Duration = Duration.ofMinutes(15)
         val SILENCE: Duration = Duration.ofMinutes(30)
         val NEWS: Duration = Duration.ofMinutes(10)
