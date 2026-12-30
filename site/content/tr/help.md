@@ -85,7 +85,7 @@ Birini çıkarmak için listede adına, sonra üç noktaya dokun ve **Aileden ç
 {{#billing}}
 ### Fambrella ücretli mi? {#price}
 
-İlk 7 gün bütün özellikler ücretsizdir. Kart bilgisi istenmez. Süre bitmeden sana haber veririz, bitince de kendiliğinden ücret alınmaz. Sonrası için yıllık abonelik gerekir: hesap başına yılda 4,99 ABD doları. Abonelik, sen iptal edene kadar her yıl kendiliğinden yenilenir. Geçerli olan, Google Play’in ödemeden önce kendi para biriminde gösterdiği fiyattır.
+İlk 7 gün bütün özellikler ücretsizdir. Kart bilgisi istenmez. Süre bitmeden sana haber veririz, bitince de kendiliğinden ücret alınmaz. Sonrası için yıllık abonelik gerekir: hesap başına yılda 4,99 ABD doları. Abonelik, sen iptal edene kadar her yıl kendiliğinden yenilenir. Geçerli olan, ödemeden önce Google Play’de kendi para biriminde gördüğün fiyattır.
 
 Abonelik e-posta adresine bağlıdır ve aynı adresle giriş yaptığın her telefonda geçerlidir. Ailedeki her hesap için ayrı abonelik gerekir. İstediğin an [Google Play’den](https://play.google.com/store/account/subscriptions) iptal edebilirsin; ödediğin süre bitene kadar kullanmaya devam edersin.
 
