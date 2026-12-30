@@ -47,6 +47,16 @@ void main() {
     looks: const [Look.tr, Look.trDark, Look.en, Look.deLarge, Look.trHuge],
     prepare: (app) => app.losesLicence(alarms: false),
   );
+  // Whoever has no map learns it from the strip.
+  shotScreen(
+    'sos',
+    'closed-other',
+    Links.licence,
+    looks: const [Look.tr, Look.trDark, Look.deLarge],
+    prepare: (app) => app
+      ..losesLicence()
+      ..knowsOf([sosJson()]),
+  );
 
   // The own SOS.
   shotScreen(
