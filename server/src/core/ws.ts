@@ -44,6 +44,8 @@ export interface Screens {
   follow(userIds: string[]): void;
   /** The people behind these sessions were signed out. */
   close(sessionIds: string[]): void;
+  /** Whether this person has the app in front of them somewhere right now. */
+  isOpen(userId: string): boolean;
 }
 
 export interface ScreenServer {
@@ -180,7 +182,8 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
       if (!user) return close(screen, CLOSE.unauthorized, 'unauthorized');
       Object.assign(screen, { authBy: null, userId: user.id, sessionId: user.sessionId });
       await follow(user.id);
-      return send(screen, { type: 'ready' });
+      send(screen, { type: 'ready' });
+      return ctx.bus.emit('screen.opened', { userId: user.id, deviceId: user.deviceId });
     }
     if (screen.authBy !== null) return close(screen, CLOSE.unauthorized, 'auth expected');
     switch (frame.type) {
@@ -226,6 +229,8 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
         }
       });
     },
+
+    isOpen: (userId) => ofUser(userId).length > 0,
 
     accept(socket) {
       const screen: Screen = {

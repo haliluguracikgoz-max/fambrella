@@ -19,6 +19,7 @@ import type notifications from './en/notifications.json' with { type: 'json' };
 import type places from './en/places.json' with { type: 'json' };
 import type plan from './en/plan.json' with { type: 'json' };
 import type reports from './en/reports.json' with { type: 'json' };
+import type review from './en/review.json' with { type: 'json' };
 import type safety from './en/safety.json' with { type: 'json' };
 import type sharing from './en/sharing.json' with { type: 'json' };
 import type sirens from './en/sirens.json' with { type: 'json' };
@@ -49,6 +50,7 @@ interface Files {
   places: typeof places;
   plan: typeof plan;
   reports: typeof reports;
+  review: typeof review;
   safety: typeof safety;
   sharing: typeof sharing;
   sirens: typeof sirens;

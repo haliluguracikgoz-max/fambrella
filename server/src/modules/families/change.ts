@@ -20,6 +20,14 @@ export async function rename(ctx: Ctx, me: Member, name: string): Promise<void> 
   });
 }
 
+/**
+ * The phone sends real messages in an SOS. Many people who test the app for a shop share one account, so a number that
+ * one of them enters would be rung and written to by all the others.
+ */
+export async function requireMayHaveNumber(ctx: Ctx, userId: string): Promise<void> {
+  if (await ctx.accounts.isReview(userId)) throw new AppError('conflict', { text: { key: 'review.noNumbers' } });
+}
+
 /** What is different now. The same again, because the answer was lost, needs no right and no message. */
 function differences(person: Person, wanted: MemberEdit): MemberEdit {
   const { phone, ...rest } = wanted;
@@ -54,6 +62,7 @@ export async function changeMember(
     if (change.role) requireMayTurnInto(ctx, me, person, change.role);
     if ('displayName' in change || 'relation' in change) ctx.access.requireNotSuspended(me);
     if (Object.keys(change).length === 0) return;
+    if (change.phone) await requireMayHaveNumber(ctx, userId);
 
     await tx.update(members).set(change).where(eq(members.id, person.id));
     if (change.role) {

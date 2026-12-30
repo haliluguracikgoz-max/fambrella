@@ -41,8 +41,9 @@ export const reports: FbModule = {
 /** Says that there is a report, and nothing of what is in it: a mailbox is not the place for that. */
 async function tellUs(ctx: Ctx, reportId: string): Promise<void> {
   const [row] = await ctx.db
-    .select({ id: table.id, kind: table.kind, reason: table.reason })
+    .select({ id: table.id, kind: table.kind, reason: table.reason, isTest: users.review })
     .from(table)
+    .leftJoin(users, eq(users.id, table.reporterId))
     .where(eq(table.id, reportId));
   if (!row) return;
   const to = ctx.env.MAIL_REPLY_TO;
@@ -50,7 +51,8 @@ async function tellUs(ctx: Ctx, reportId: string): Promise<void> {
     ctx.log.warn({}, 'a report is waiting, but there is no MAIL_REPLY_TO to tell about it');
     return;
   }
-  const params = { ...row, hours: hoursFor(row.reason) };
+  const { isTest, ...facts } = row;
+  const params = { ...facts, hours: hoursFor(row.reason), from: isTest ? 'test' : 'family' };
   await ctx.mailer.send({
     kind: 'report',
     to,

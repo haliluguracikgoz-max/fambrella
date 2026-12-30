@@ -141,6 +141,8 @@ export type DeviceConfig = z.output<typeof DeviceConfig>;
 export interface DeviceConfigParts {
   geofences: DeviceConfig['geofences'];
   reminders: Reminder[];
+  /** More numbers for every SOS from exactly this phone, next to the family and the emergency contacts. */
+  smsRecipients: DeviceConfig['sos']['smsRecipients'];
   inactivity: DeviceConfig['inactivity'];
   crash: DeviceConfig['crash'];
   battery: DeviceConfig['battery'];
@@ -149,10 +151,11 @@ export interface DeviceConfigParts {
   summaryQuestion: z.output<typeof Question> | null;
   summaryNextDose: z.output<typeof NextDose> | null;
 }
-const LISTS = ['geofences', 'reminders'] as const satisfies (keyof DeviceConfigParts)[];
+const LISTS = ['geofences', 'reminders', 'smsRecipients'] as const satisfies (keyof DeviceConfigParts)[];
 
 /** Whose phone it is. */
 export interface DeviceOwner {
+  deviceId: string;
   userId: string;
   lang: DeviceCaller['lang'];
   timezone: string;
@@ -202,7 +205,7 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
   });
 
   const collect = async (owner: DeviceOwner): Promise<DeviceConfigParts> => {
-    const parts = { ...DEFAULTS, geofences: [], reminders: [] } as Record<string, unknown>;
+    const parts = { ...DEFAULTS, geofences: [], reminders: [], smsRecipients: [] } as Record<string, unknown>;
     for (const [part, fns] of sources) {
       const values = [];
       for (const fn of fns) values.push(await fn(owner));
@@ -322,7 +325,7 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
                 .where(and(inArray(families.id, familyIds)))
             ).map((family) => [family.id, family.name]),
       );
-      const owner: DeviceOwner = { ...device, members, main: members[0] ?? null };
+      const owner: DeviceOwner = { ...device, deviceId: device.id, members, main: members[0] ?? null };
       const parts = await collect(owner);
 
       const watchers = await ctx.shares.audience(device.userId);
@@ -375,8 +378,8 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
           activeId: own?.deviceId === device.id ? own.sosId : null,
           holdMs: 2000,
           serverTimeoutMs: 8000,
-          smsRecipients: recipients.all,
-          silentSmsRecipients: recipients.silent,
+          smsRecipients: [...recipients.all, ...parts.smsRecipients],
+          silentSmsRecipients: [...recipients.silent, ...parts.smsRecipients],
         },
         healthCard: parts.healthCard,
         reminders,
