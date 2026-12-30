@@ -86,8 +86,8 @@ async function moveIn(database) {
     [ids],
   );
   await client.query(
-    `insert into devices (user_id, install_id, kind, platform, model, os_version, app_version, token_hash, created_at, signed_in_at)
-     select id, gen_random_uuid(), 'phone', 'android', 'Pixel 9', '16', '1.0.0', hash, now(), now()
+    `insert into devices (id, user_id, install_id, kind, platform, model, os_version, app_version, token_hash, created_at, signed_in_at)
+     select gen_random_uuid(), id, gen_random_uuid(), 'phone', 'android', 'Pixel 9', '16', '1.0.0', hash, now(), now()
      from unnest($1::uuid[], $2::text[]) as phone (id, hash)`,
     [ids, tokens.map((token) => createHash('sha256').update(token).digest('base64url'))],
   );
