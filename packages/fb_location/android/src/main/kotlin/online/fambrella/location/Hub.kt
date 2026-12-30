@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonNull
@@ -178,6 +179,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
             mayRoughly = access.roughly,
             mayAlways = access.always,
             isLocationOn = access.isOn,
+            hasGoogle = source.hasGoogle,
             isAppVisible = core.appVisible.value,
             isRunning = isRunning.value,
         )
@@ -270,9 +272,10 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         }
     }
 
-    /** Nobody looks for positions any more. */
+    /** Nobody looks for positions any more, so from now on nobody knows whether the phone still lies there either. */
     fun onStopped() {
         isMoving.value = false
+        _rest.update { it?.copy(isSure = false) }
         courier.hurry()
     }
 
@@ -340,7 +343,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     private fun wantedFences(): Flow<List<Fence>?> =
         combine(situation, core.config, rest, lookAgain.onStart { emit(Unit) }) { now, config, rest, _ ->
             when {
-                !now.mayExactly || !now.mayAlways || !now.isLocationOn || !source.hasGoogle -> null
+                !now.mayExactly || !now.mayAlways || !now.isLocationOn || !now.hasGoogle -> null
                 else -> {
                     val here = rest?.fix?.spot ?: newest.value?.let { Spot(it.lat, it.lng) }
                     val places = config?.geofences.orEmpty().takeIf { now.isInUse }.orEmpty()
