@@ -357,8 +357,8 @@ describe('changing one that repeats', () => {
     }
     expect(await days(ayse)).toEqual(['03-02 17:00 Yüzme', '03-16 17:00 Yüzme']);
     expect(texts(can)).toEqual([
-      'Yüzme: iptal | 9 Mart Salı 17:00 · Ayşe sildi',
-      'Yüzme: iptal | 23 Mart Salı 17:00 · her hafta · Ayşe sildi',
+      'Yüzme: takvimden silindi | 9 Mart Salı 17:00 · Ayşe sildi',
+      'Yüzme: takvimden silindi | 23 Mart Salı 17:00 · her hafta · Ayşe sildi',
     ]);
     expect(kit.pushes(can)[0]?.notify?.link).toBe('/calendar/2027-03-09');
     await ayse.get(`/events/${id}`, { occurrence: '2027-03-09' }).fails('not_found');
