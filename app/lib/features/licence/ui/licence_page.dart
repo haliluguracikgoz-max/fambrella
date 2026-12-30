@@ -96,8 +96,9 @@ class _LicencePageState extends ConsumerState<LicencePage> {
         showFbToast(context, context.l10n.licenceNothing);
       }
     } on ShopError catch (e) {
-      if (mounted)
+      if (mounted) {
         showFbToast(context, e.text(context.l10n, ref.read(productProvider)));
+      }
     }
   }
 
