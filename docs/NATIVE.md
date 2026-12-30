@@ -177,7 +177,7 @@ You need a phone with a SIM that may send text messages, a second phone in the s
 **3. Text messages from a real SIM, 20 minutes**
 
 1. In the app, enter two numbers that get text messages in an SOS. Switch Wi-Fi and mobile data off, not airplane mode. Hold the SOS button and take the time: both messages are there within 20 seconds, in one piece, with name, time, and a link that opens the map at the right place.
-2. The page says "SMS gitti". Where the network reports it, the sign at the faces changes when the message has been delivered.
+2. The page says "SMS gitti". Where the network reports deliveries, `adb logcat -s FbAlert` shows `message Delivered` a moment later. The page makes no difference between the two, because many networks never say it.
 3. "Güvendeyim": both get the message that all is well.
 4. With two SIMs, set messages to "ask every time" in the settings of the phone and repeat step 1: nothing asks, the messages go out.
 5. With a SIM that has no credit or no network, the page does not say "SMS gitti". It keeps the names there with a button to call.
