@@ -1,13 +1,16 @@
 {
   "@@locale": "en",
-  "moodTitle": "Mood",
   "moodQuestion": "How are you today?",
   "moodLevel": "{level, select, 1{Very bad} 2{Not great} 3{Okay} 4{Good} other{Very good}}",
   "moodIntro": "One face a day, a sentence if you like. Your family sees it, and on a bad day your close contacts are told.",
   "moodVisible": "Your family sees it. On a bad day your close contacts are told.",
-  "moodLow": "On days like this your close contacts are told.",
-  "@moodLow": {
-    "description": "Below the answer of today when it was one of the two sad faces. Calm, not a warning."
+  "moodSeen": "Your family will see it",
+  "@moodSeen": {
+    "description": "A short message right after choosing a face, with the button \"Add a sentence\"."
+  },
+  "moodTold": "Your close contacts will be told",
+  "@moodTold": {
+    "description": "Instead of moodSeen after one of the two sad faces. Calm, not a warning."
   },
   "moodNote": "A sentence",
   "@moodNote": {

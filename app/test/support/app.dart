@@ -6,7 +6,6 @@ import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:fambrella/app/app.dart';
-import 'package:fambrella/app/app_controller.dart';
 import 'package:fambrella/app/router.dart';
 import 'package:fambrella/app/start.dart';
 import 'package:fambrella/core/api/api_client.dart';
@@ -75,7 +74,7 @@ class TestApp {
 
   GoRouter get router => container.read(routerProvider);
 
-  /// The texts on screen: `find.text(app.l10n.moodTitle)`.
+  /// The texts on screen: `find.text(app.l10n.moodWeekTitle)`.
   L10n get l10n => FbFormat(look.language).l10n;
 
   /// Where the app is right now.
@@ -189,7 +188,6 @@ class TestApp {
     settingsStoreProvider.overrideWithValue(settings),
     savedSessionProvider.overrideWithValue(_saved),
     sessionStoreProvider.overrideWithValue(MemorySessionStore()),
-    websiteLinksProvider.overrideWithValue(const Stream.empty()),
     mediaProvider.overrideWithValue(FakeMedia()),
     networkProvider.overrideWith((ref) async* {
       yield _hasNetwork;

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fambrella/core/api/api_error.dart';
 import 'package:fambrella/core/api/json.dart';
+import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/services.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
@@ -49,7 +50,8 @@ class Invitation {
     family: l10n.localeName == 'tr'
         ? familyName.replaceFirst(_family, '')
         : familyName,
-    role: role.name,
+    // Without health nobody is paid to care, somebody only helps.
+    role: role == Role.caregiver && !FbBuild.health ? 'helper' : role.name,
   );
 
   static final _family = RegExp(r'\s+a[iİ]les[iİ]$', caseSensitive: false);
