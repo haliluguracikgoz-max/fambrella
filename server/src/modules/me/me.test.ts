@@ -34,7 +34,7 @@ describe('what a person says about themselves', () => {
       timezone: 'Europe/Istanbul',
     });
     expect(memberships).toMatchObject([
-      { family: { id: ayse.familyId, name: 'Yılmaz', plan: 'free' }, role: 'adult' },
+      { family: { id: ayse.familyId, name: 'Yılmaz' }, role: 'adult' },
       { family: { id: kemal.familyId, name: 'Kaya' }, role: 'adult' },
     ]);
   });

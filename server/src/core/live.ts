@@ -1,4 +1,4 @@
-import { and, eq, gt, min, max } from 'drizzle-orm';
+import { and, eq, gt, like, max, min } from 'drizzle-orm';
 import { liveRequests } from '../db/schema/index.ts';
 import type { Ctx } from './ctx.ts';
 import { plus } from './time.ts';
@@ -10,7 +10,8 @@ export interface LiveState {
 
 /**
  * Asks a phone to report every few seconds. Every reason stands alone (`sos:<id>`, `trip:<id>`, `watch:<memberId>`):
- * the shortest interval and the latest end of all running reasons count, and ending one leaves the others.
+ * the shortest interval and the latest end of all running reasons count, and ending one leaves the others. A phone on
+ * which the app is off reports for nobody, only for its own SOS.
  */
 export interface Live {
   request(userId: string, request: { reason: string; until: Date; intervalSec: number }): Promise<void>;
@@ -24,7 +25,8 @@ export interface Live {
 
 export function createLive(ctx: Ctx): Live {
   const current = async (userId: string): Promise<LiveState | null> => {
-    const running = and(eq(liveRequests.userId, userId), gt(liveRequests.untilAt, ctx.clock.now()));
+    const only = (await ctx.licence.isOff(userId)) ? like(liveRequests.reason, 'sos:%') : undefined;
+    const running = and(eq(liveRequests.userId, userId), gt(liveRequests.untilAt, ctx.clock.now()), only);
     const [state] = await ctx.db
       .select({ until: max(liveRequests.untilAt), intervalSec: min(liveRequests.intervalSec) })
       .from(liveRequests)
@@ -59,7 +61,8 @@ export function createLive(ctx: Ctx): Live {
       // Without anybody to share with, this is what switches the location service on or off.
       const now = ctx.clock.now();
       const watchers = await ctx.shares.audience(userId);
-      const shared = watchers.some((watcher) => watcher.sightAt(now).view !== 'none');
+      const isOff = await ctx.licence.isOff(userId);
+      const shared = !isOff && watchers.some((watcher) => watcher.sightAt(now).view !== 'none');
       if (!shared) await ctx.deviceConfig.touch([userId]);
     }
     const deviceId = await ctx.phones.locating(userId);

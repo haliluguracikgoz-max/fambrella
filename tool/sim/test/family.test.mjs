@@ -718,6 +718,7 @@ async function pretendServer() {
       ahead = body.to ? Date.parse(body.to) - Date.now() : ahead + body.advanceSec * 1000;
       return { now: iso(now()) };
     }],
+    ['POST /dev/licence', () => {}],
     ['POST /auth/otp', ({ body }) => void mail(body.email, String(100_000 + mails.length))],
     ['POST /auth/verify', ({ body }) => {
       const { email, device } = body;

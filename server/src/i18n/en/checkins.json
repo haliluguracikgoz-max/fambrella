@@ -47,5 +47,6 @@
   "tooOften": "You've asked {name} three times in the last hour. Wait a little, or call.",
   "needsHelp": "{name} needs help. Open the SOS page instead of asking.",
   "hides": "{name} is silently asking for help. Don't call, don't text, don't ask.",
-  "tooOld": "This question is more than a day old."
+  "tooOld": "This question is more than a day old.",
+  "off": "Fambrella is off on {name}'s phone, so your question won't get there. Call instead."
 }

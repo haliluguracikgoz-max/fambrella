@@ -4,6 +4,7 @@ import type { Member } from './access.ts';
 import { deriveKey, hmac, safeEqual, sha256 } from './crypto.ts';
 import type { Ctx } from './ctx.ts';
 import { AppError } from './errors.ts';
+import { isOpenButton } from './gate.ts';
 import type { Text } from './i18n.ts';
 import type { DeviceCaller } from './identity.ts';
 import { earlier, plus, type Duration } from './time.ts';
@@ -145,6 +146,9 @@ export function createActions(ctx: Ctx): Actions {
       const pressedAt = earlier(at, now);
       const run = await prepare(device, button, { token, at: pressedAt, input });
       if (!run || pressedAt > button.validUntil) throw expired();
+      if (!isOpenButton(button.action) && (await ctx.licence.isOff(device.userId))) {
+        throw new AppError('licence_required');
+      }
       const useKey = sha256(JSON.stringify([token, at, input]));
 
       return ctx.db.transaction(async (tx) => {

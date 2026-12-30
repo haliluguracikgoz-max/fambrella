@@ -3,6 +3,7 @@ import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { IdParam, userRoutes, type App } from '../../core/http.ts';
 import type { SignedIn } from '../../core/identity.ts';
+import { Licence } from '../../core/licence.ts';
 import { uploadedFile } from '../../core/media/upload.ts';
 import { line, Nothing } from '../../core/shapes.ts';
 import { CONSENTS } from '../../db/schema/index.ts';
@@ -13,7 +14,7 @@ import { exportOf } from './export.ts';
 import { changePhoto } from './photo.ts';
 import { Membership, membershipsOf, Profile, profileOf } from './profile.ts';
 
-const Me = z.object({ user: Profile, memberships: z.array(Membership) });
+const Me = z.object({ user: Profile, memberships: z.array(Membership), licence: Licence });
 const Devices = z.object({ items: z.array(DeviceView) });
 const KindParam = z.object({ kind: z.enum(CONSENTS) });
 const Answer = z.object({ version: line(40), given: z.boolean() });
@@ -25,6 +26,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
   const meOf = async ({ id }: SignedIn) => ({
     user: await profileOf(ctx, id),
     memberships: await membershipsOf(ctx, id),
+    licence: await ctx.licence.of(id),
   });
 
   await userRoutes(app, ctx, (routes) => {

@@ -1,4 +1,5 @@
 import { beforeEach, expect, test } from 'vitest';
+import { plus } from '../../core/time.ts';
 import { createKit } from '../../testing/kit.ts';
 
 declare module '../../core/jobs.ts' {
@@ -17,7 +18,7 @@ const CALLS: ['GET' | 'POST', string, object?][] = [
   ['GET', 'mail?to=ayse@example.com'],
   ['GET', 'clock'],
   ['POST', 'clock', { advanceSec: 60 }],
-  ['POST', 'plan', { familyId: crypto.randomUUID(), plan: 'plus' }],
+  ['POST', 'licence', { email: 'ayse@example.com', state: 'ended' }],
 ];
 
 test.each(CALLS)('%s /dev/%s exists nowhere but in development', async (method, path, body) => {
@@ -105,18 +106,24 @@ test('the clock can go back, for a family with a past', async () => {
   expect((await call('POST', 'clock', { advanceSec: -1 })).statusCode).toBe(400);
 });
 
-test('a family gets the paid plan, for a while', async () => {
-  const { ayse } = await kit.family({ members: { ayse: 'owner' } });
-  const { familyId } = ayse;
-  const until = new Date(kit.clock.now().getTime() + 24 * 60 * 60 * 1000);
+test('a licence is as somebody wants to see it, also before the first sign-in', async () => {
+  const licence = (state: string, until?: Date) =>
+    call('POST', 'licence', { email: 'Selin@Example.com', state, until: until?.toISOString() });
+  expect((await licence('active')).statusCode).toBe(204);
+  const selin = await kit.user('Selin', { email: 'selin@example.com', licence: 'trial' });
+  const now = () => selin.get('/me/licence');
+  expect(await now()).toMatchObject({ state: 'active', until: null, store: null });
 
-  expect(
-    (await call('POST', 'plan', { familyId, plan: 'plus', until: until.toISOString() })).statusCode,
-  ).toBe(204);
-  expect(await kit.ctx.plan.of(familyId)).toMatchObject({ plan: 'plus', until });
+  const until = plus(kit.clock.now(), '1d');
+  await licence('trial', until);
+  expect(await now()).toMatchObject({ state: 'trial', until: until.toISOString() });
+  await licence('active', until);
+  expect(await now()).toMatchObject({ state: 'active', until: until.toISOString(), store: 'play' });
+  // Nobody renews it here.
   await kit.clock.advance('25h');
-  expect(await kit.ctx.plan.of(familyId)).toMatchObject({ plan: 'free' });
-
-  const nobody = await call('POST', 'plan', { familyId: crypto.randomUUID(), plan: 'plus' });
-  expect(nobody.statusCode).toBe(404);
+  expect(await now()).toMatchObject({ state: 'ended', until: until.toISOString() });
+  await licence('trial');
+  expect(await now()).toMatchObject({ state: 'trial', until: plus(kit.clock.now(), '7d').toISOString() });
+  await licence('ended');
+  expect(await now()).toMatchObject({ state: 'ended', until: kit.clock.now().toISOString() });
 });
