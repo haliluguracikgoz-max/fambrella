@@ -164,6 +164,39 @@ void main() {
     });
   });
 
+  testApp('says once that somebody is not told whose Fambrella is off', (
+    tester,
+    app,
+  ) async {
+    app.server.answer('GET $familyPath', familyWithAppOff(['zeynep']));
+    teachLists(app, lists: [listJson('todo', 'tasks', 'İşler', const [])]);
+    await openList(tester, app, 'todo');
+    await tester.tap(find.byType(TextField));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.dragUntilVisible(
+      find.text('Zeynep'),
+      find.byType(FbChip).first,
+      const Offset(-60, 0),
+    );
+    await tester.tap(find.text('Zeynep'));
+    await tester.pump(const Duration(milliseconds: 500));
+    final toast = find.text(
+      'Zeynep haber alamaz: Fambrella telefonunda kapalı',
+    );
+    // Only when there is something to hear of.
+    expect(toast, findsNothing);
+    await write(tester, 'Çöpü çıkar');
+    await tester.pump(const Duration(seconds: 1));
+    expect(toast, findsOneWidget);
+
+    await sink(tester);
+    await sink(tester);
+    expect(toast, findsNothing);
+    await write(tester, 'Odanı topla');
+    await tester.pump(const Duration(seconds: 1));
+    expect(toast, findsNothing);
+  });
+
   group('ticking', () {
     testApp('rests for a moment, sinks, and comes back', (tester, app) async {
       market(app, [
@@ -357,6 +390,28 @@ void main() {
       expect(sent(app, 'PATCH $familyPath/lists/todo/items/room'), [
         {'assigneeId': null, 'dueAt': '2026-12-31', 'at': isA<String>()},
       ]);
+    });
+
+    testApp('somebody whose Fambrella is off gets it, but is not told', (
+      tester,
+      app,
+    ) async {
+      app.server.answer('GET $familyPath', familyWithAppOff(['can']));
+      market(app, [itemJson('milk', 'Süt', position: 1)]);
+      await openList(tester, app, 'market');
+      await tester.longPress(findLine('milk'));
+      await tester.settle();
+      await tester.tap(find.bySemanticsLabel('Zeynep'));
+      await tester.pump();
+      expect(find.text(app.l10n.coreAppOff), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('Can'));
+      await tester.pump();
+      expect(find.text('Can haber alamaz'), findsOneWidget);
+      expect(find.text(app.l10n.coreAppOff), findsOneWidget);
+      await tester.tap(find.text(app.l10n.coreSave));
+      await sink(tester);
+      expect(sent(app, 'PATCH $items/milk', 'assigneeId'), ['can']);
     });
 
     testApp('closed without saving, it stays as it was', (tester, app) async {

@@ -133,6 +133,20 @@ describe('lines', () => {
     expect(kit.events(ayse, 'list.changed')).toHaveLength(1);
   });
 
+  test('a line sent twice without a time is written once, and never undoes what came between', async () => {
+    const { ayse, mehmet, market } = await family();
+    const body = { id: randomUUID(), amount: '2' };
+    const [first, second] = await Promise.all([1, 2].map(() => write(ayse, market, 'Süt', body)));
+    expect(second).toEqual(first);
+    expect(kit.events(mehmet, 'list.changed')).toHaveLength(1);
+    const path = `/lists/${market}/items/${body.id}`;
+    const changed = await mehmet.patch(path, { amount: '3' });
+    expect(await write(ayse, market, 'Süt', body)).toEqual(changed);
+    await mehmet.delete(path);
+    expect(await write(ayse, market, 'Süt', body)).toBeNull();
+    expect(await lines(mehmet, market)).toEqual([]);
+  });
+
   test('what is ticked is cleared away, and comes back when it is ticked again', async () => {
     const { ayse, mehmet, market } = await family();
     const items = [];
@@ -165,6 +179,28 @@ describe('lines', () => {
     await add({ text: 'Süt', amount: 'x'.repeat(41) });
     await add({ text: 'x'.repeat(201) });
   });
+});
+
+test('whoever we have suspended writes nothing and gives nobody anything to do, but ticks and tidies up', async () => {
+  const { ayse, mehmet, can, market, tasks } = await family();
+  const milk = await write(ayse, market, 'Süt');
+  const room = await write(ayse, tasks, 'Odanı topla');
+  await kit.ctx.accounts.suspend(mehmet.userId);
+
+  const refused = await write(mehmet, market, 'Yine ben').fails('forbidden');
+  expect(refused.message).toContain('hesabını kısıtladık');
+  await mehmet.post('/lists', { kind: 'tasks', title: 'Yine ben' }).fails('forbidden');
+  await mehmet.patch(`/lists/${market}`, { title: 'Yine ben' }).fails('forbidden');
+  await mehmet.patch(`/lists/${market}/items/${milk.id}`, { text: 'Yine ben' }).fails('forbidden');
+  await mehmet.patch(`/lists/${market}/items/${milk.id}`, { amount: 'yine ben' }).fails('forbidden');
+  await mehmet.patch(`/lists/${tasks}/items/${room.id}`, { assigneeId: can.id }).fails('forbidden');
+
+  await mehmet.patch(`/lists/${tasks}/items/${room.id}`, { assigneeId: mehmet.id, dueAt: '2027-03-02' });
+  await mehmet.patch(`/lists/${tasks}/items/${room.id}`, { assigneeId: null });
+  await mehmet.patch(`/lists/${market}/items/${milk.id}`, { done: true });
+  await mehmet.post(`/lists/${market}/clear-done`, {});
+  expect(await lines(ayse, market)).toEqual([]);
+  expect(await lines(ayse, tasks)).toEqual(['Odanı topla']);
 });
 
 describe('without internet', () => {
@@ -209,8 +245,11 @@ describe('without internet', () => {
   test('two people write the same thing: it is there once, with what both of them said', async () => {
     const { ayse, mehmet, can, market } = await family();
     await write(mehmet, market, 'Süt', { at: minutes(-9) });
-    const mine = await write(ayse, market, 'SÜT', { id: randomUUID(), amount: '2', at: minutes(-8) });
+    const own = randomUUID();
+    const mine = await write(ayse, market, 'SÜT', { id: own, amount: '2', at: minutes(-8) });
     expect(mine).toMatchObject({ text: 'Süt', amount: '2' });
+    const again = await write(ayse, market, 'SÜT', { id: own, amount: '2', at: minutes(-8) });
+    expect(again).toEqual(mine);
     expect(await lines(can, market)).toEqual(['Süt 2']);
     await write(can, market, 'Süt', { amount: '1', at: minutes(-7) });
     expect(await lines(can, market)).toEqual(['Süt 2', 'Süt 1']);
