@@ -268,6 +268,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     /** Whatever a server answer contains beside the answer itself. */
     private fun onAnswer(path: String, result: HttpResult) {
         if (result is HttpResult.Refused && result.code == 401 && result.error != null) awake("session") { checkSession() }
+        // This alone switches nothing off: what is over and what still runs stands in the configuration.
+        if (result is HttpResult.Refused && result.error == NO_LICENCE && config.value?.off == false) keeper.renew()
         val body = result.json ?: return
         when (path) {
             "/device/heartbeat", "/device/locations" -> {
@@ -295,7 +297,14 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private val keeper: ConfigKeeper = ConfigKeeper(
         storage, scope, ::now, { transport.get("/device/config") },
         object : ConfigKeeper.Host, Notes by diary {
-            override suspend fun onNew(config: DeviceConfig) = reminders.update(config.reminders)
+            override suspend fun onNew(config: DeviceConfig) {
+                reminders.update(config.reminders)
+                if (prefs.closed == !config.alarms) return
+                prefs.closed = !config.alarms
+                diary.note("licence", if (config.alarms) "alarms are open" else "closed")
+                // Not here: whoever fetches the configuration may be the one who signs in or out.
+                scope.launch { signing.withLock { followPause() } }
+            }
         },
     )
 
@@ -825,7 +834,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     }
 
     /** What the person wants, unless they are calling for help right now. */
-    private val standsStill: Boolean get() = (prefs.paused || prefs.ended) && !prefs.interrupted
+    private val standsStill: Boolean get() = (prefs.paused || prefs.ended || prefs.closed) && !prefs.interrupted
 
     /** Stops or starts everything, whatever [standsStill] says now. */
     private fun followPause() {
@@ -1169,10 +1178,11 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
             if (workers.isEmpty()) flowOf(emptyList())
             else combine(workers.map { w -> w.status.map { text -> text?.let { it to w.link } } }) { it.filterNotNull() }
         }
+        val special = combine(_leaving, config.map { it?.off == true }.distinctUntilChanged(), ::Pair)
         scope.launch {
-            combine(mood, lines, quiet, serviceHost.running, _leaving) { now, texts, hush, running, leaves ->
+            combine(mood, lines, quiet, serviceHost.running, special) { now, texts, hush, running, (leaves, off) ->
                 val look = if (leaves) ServiceNotice.Look(ServiceNotice.Mood.Leaving)
-                else ServiceNotice.Look(now, texts.map { it.first }, texts.firstNotNullOfOrNull { it.second })
+                else ServiceNotice.Look(now, texts.map { it.first }, texts.firstNotNullOfOrNull { it.second }, off)
                 // "Connected to your family" on a phone where nobody is signed in would tell of a silent SOS.
                 notice.update(look, visible = running, frozen = hush && !leaves)
             }.collect { }
@@ -1217,6 +1227,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                 ready.await()
                 if (active) secondNet.keepLooking() else if (_paused.value) secondNet.daily()
             }
+            // Somebody may have paid on another phone. Without a service this is only heard while the app is not asleep.
+            "unlock" -> if (prefs.closed) keeper.renew() else wakeUp(what)
             "settings" -> scope.launch {
                 // Passing Do Not Disturb only counts for channels that are made after it was allowed.
                 step { channels.create(texts()) }
@@ -1320,6 +1332,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         /** The button "I need help", see `docs/api/device.md`. */
         const val HELP_BUTTON = "help"
         const val HELP_LOST = "fb_core_help"
+
+        /** What the server says to a call that needs a licence. */
+        const val NO_LICENCE = "licence_required"
         const val HELP_MS = 8_000
         const val HELP_LATE_MS = 10 * 60_000L
         val PRESS_LIFE: Duration = Duration.ofDays(7)

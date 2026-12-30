@@ -92,6 +92,19 @@ class ConfigKeeperTest {
     }
 
     @Test
+    fun `looks again without an announcement, once a minute at most`() = runTest {
+        val keeper = keeper()
+        answer = version(5)
+        repeat(3) { keeper.renew() }
+        runCurrent()
+        assertEquals(1, asked)
+        advanceTimeBy(61_000)
+        keeper.renew()
+        runCurrent()
+        assertEquals(2, asked)
+    }
+
+    @Test
     fun `an answer that is no configuration changes nothing`() = runTest {
         val keeper = keeper()
         answer = version(5)

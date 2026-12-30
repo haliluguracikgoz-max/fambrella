@@ -2,6 +2,7 @@ package online.fambrella.core.internal.account
 
 import java.time.Duration
 import java.time.Instant
+import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -47,6 +48,8 @@ internal class ConfigKeeper(
     @Volatile
     private var announced: Long? = null
 
+    private var renewedAt = 0L
+
     val config: StateFlow<DeviceConfig?> = _config.asStateFlow()
     val live: StateFlow<LiveRequest?> = _live.asStateFlow()
 
@@ -78,6 +81,16 @@ internal class ConfigKeeper(
                 }
             }
         }
+    }
+
+    /** Fetches it although nothing was announced, but not more often than once a minute. */
+    fun renew() {
+        val at = now().toEpochMilli()
+        synchronized(this) {
+            if (abs(at - renewedAt) < RENEW_MS) return
+            renewedAt = at
+        }
+        scope.launch { fetch() }
     }
 
     /** Fetches what was announced, and waits for it. */
@@ -146,6 +159,7 @@ internal class ConfigKeeper(
 
     private companion object {
         const val FILE = "config"
+        const val RENEW_MS = 60_000L
 
         /** What has nothing to do with anybody else. */
         val OWN = listOf("serverTime", "lang", "tracking", "sos")

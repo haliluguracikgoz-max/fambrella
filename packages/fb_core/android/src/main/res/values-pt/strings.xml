@@ -30,6 +30,7 @@
     <string name="fb_core_service_connected_text">A sirene e os SOS chegam a este celular.</string>
     <string name="fb_core_service_connecting">Conectando</string>
     <string name="fb_core_service_leaving">Você saiu da conta</string>
+    <string name="fb_core_service_off">O Fambrella está desativado neste celular</string>
     <string name="fb_core_service_offline">Sem conexão</string>
     <string name="fb_core_service_offline_text">No momento, a sirene e os SOS não chegam a este celular.</string>
     <string name="fb_core_stopped">Este celular não está conectado à sua família</string>

@@ -621,6 +621,55 @@ const steps = {
     await home();
   },
 
+  /** The licence of the person has ended. Only the server says so, and only it says whether alarms go on. */
+  async off() {
+    const notice = async () => (await notifications()).map((n) => n.title).find((t) => t === 'Fambrella bu telefonda kapalı');
+    const fetched = async () => (await calls('/device/config')).length;
+    const before = await fetched();
+    await faults({ licence: true });
+    await tell('ok');
+    result('a call is refused with 402: the phone asks for the configuration', await until(async () => (await fetched()) > before, 20_000).then(Boolean));
+    await sleep(3000);
+    result('… and does not switch itself off', !(await notice()) && (await mock('state')).connected);
+    await faults({ none: true });
+    await shared(false);
+    await mock('config', { off: true, reminders: [] });
+    result('the server says "off": the permanent notification says it', await until(notice, 20_000).then(Boolean));
+    await home();
+    await shade(true);
+    await picture('off');
+    await forget();
+    await tap('Fambrella bu telefonda kapalı');
+    result('… and opens the page of the subscription', await until(async () => (await flutter(/\/licence\b/)).length, 20_000, 500).then(Boolean));
+    await home();
+    let since = Date.now();
+    await kill();
+    result('… killed: connected again after', await connected(since, 60_000), 60_000);
+    result('… and it still says so', await until(notice, 20_000).then(Boolean));
+    const { envelope, ms } = await deliver('siren.start');
+    result('… a siren arrives after', ms, 5000);
+    result('… and is heard', await until(loud, 10_000, 300).then(Boolean));
+    await stop(envelope);
+    since = Date.now();
+    await mock('config', { alarms: false });
+    result('the server closes the alarms too: no connection after', await gone(async () => (await mock('state')).connected, since), 20_000);
+    result('… no service after', await gone(service, since), 20_000);
+    result('… no alarm after', await gone(async () => (await alarms()).length, since), 20_000);
+    await kill();
+    await sleep(30_000);
+    result('… killed: no process comes back', (await pid()) === '');
+    await sh(`am start -W -n ${APP}/.MainActivity`);
+    await sleep(8000);
+    result('… the app is opened: still closed', !(await service()) && !(await mock('state')).connected);
+    await home();
+    await mock('config', { off: false, alarms: true, quiet: true });
+    since = Date.now();
+    await sh(`am start -W -n ${APP}/.MainActivity`);
+    result('paid on another phone, and the app is opened: connected after', await connected(since), 30_000);
+    result('… and nothing says "off" any more', await until(async () => !(await notice()), 20_000).then(Boolean));
+    await home();
+  },
+
   /** The service has the type "location" only while Android allows that, and goes on without it otherwise. */
   async location() {
     await shared(true);

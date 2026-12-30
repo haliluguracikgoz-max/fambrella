@@ -34,6 +34,11 @@ internal class Prefs(context: Context) : ServiceNotice.Memory {
         get() = p.getBoolean("interrupted", false)
         set(value) = p.edit { putBoolean("interrupted", value) }
 
+    /** Whether the server has closed even the alarms of this phone, see [online.fambrella.core.DeviceConfig.alarms]. */
+    var closed: Boolean
+        get() = p.getBoolean("closed", false)
+        set(value) = p.edit { putBoolean("closed", value) }
+
     /** Whether the person has ended the app in Android's list of active apps and not started it again. */
     var ended: Boolean
         get() = p.getBoolean("ended", false)
@@ -145,6 +150,7 @@ internal class Prefs(context: Context) : ServiceNotice.Memory {
         remove("paused")
         remove("interrupted")
         remove("ended")
+        remove("closed")
         remove("unwanted")
         remove("leaving")
         remove("overAt")

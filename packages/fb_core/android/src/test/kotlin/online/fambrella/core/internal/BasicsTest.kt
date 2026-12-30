@@ -225,6 +225,7 @@ class NoticeLookTest {
         val look = Look(Mood.Connected, listOf("Konumun 3 kişiyle paylaşılıyor", "\"x\""), "/sharing")
         assertEquals(look, Look.read(look.write()))
         assertEquals(Look(Mood.Offline), Look.read(Look(Mood.Offline).write()))
+        assertEquals(Look(Mood.Connected, off = true), Look.read(Look(Mood.Connected, off = true).write()))
         for (broken in listOf(null, "", "{", "[]", "{}", """{"mood":"Sunny"}""")) assertNull(Look.read(broken), broken)
     }
 }

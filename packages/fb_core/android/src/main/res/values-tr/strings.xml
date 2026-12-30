@@ -30,6 +30,7 @@
     <string name="fb_core_service_connected_text">Siren ve SOS bu telefona ulaşır.</string>
     <string name="fb_core_service_connecting">Bağlanıyor</string>
     <string name="fb_core_service_leaving">Çıkış yapıldı</string>
+    <string name="fb_core_service_off">Fambrella bu telefonda kapalı</string>
     <string name="fb_core_service_offline">Bağlantı yok</string>
     <string name="fb_core_service_offline_text">Siren ve SOS bu telefona şu an ulaşamaz.</string>
     <string name="fb_core_stopped">Bu telefon ailene bağlı değil</string>
