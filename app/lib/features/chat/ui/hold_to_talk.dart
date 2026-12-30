@@ -83,17 +83,26 @@ class HoldToTalkState extends ConsumerState<HoldToTalk> {
       case RecorderProblem.failed:
         showFbToast(context, l10n.chatRecordFailed);
       case RecorderProblem.notAllowed:
-        await showFbSheet<void>(
+        final isOpening = await showFbSheet<bool>(
           context,
           builder: (context) => FbSheet(
             title: l10n.chatNotAllowedTitle,
-            message: l10n.chatNotAllowedBody,
             actions: [
-              FbButton(l10n.coreClose, onPressed: () => Navigator.pop(context)),
+              FbButton(
+                l10n.chatNotAllowedOpen,
+                onPressed: () => Navigator.pop(context, true),
+              ),
+              FbButton.outline(
+                l10n.coreClose,
+                onPressed: () => Navigator.pop(context),
+              ),
             ],
             children: const [],
           ),
         );
+        if (isOpening != true || !mounted) return;
+        final isAllowedNow = await _recorder.openSettings();
+        if (isAllowedNow && mounted) showFbToast(context, l10n.chatAllowedNow);
     }
   }
 
@@ -296,10 +305,12 @@ class _Listening extends ConsumerWidget {
                       child: now.hearsNothing
                           ? hint
                           : ExcludeSemantics(
-                              child: Text(
-                                l10n.chatSend,
-                                textAlign: TextAlign.end,
-                                style: t.label,
+                              child: FbWholeWords(
+                                child: Text(
+                                  l10n.chatSend,
+                                  textAlign: TextAlign.end,
+                                  style: t.label,
+                                ),
                               ),
                             ),
                     ),
@@ -345,6 +356,7 @@ class _LiveWave extends StatelessWidget {
         ];
         final fitting = Waveform.barsIn(space.maxWidth);
         return Align(
+          // check:ignore a voice runs from left to right in every language
           alignment: Alignment.centerLeft,
           child: Waveform(
             bars.sublist(math.max(0, bars.length - fitting)),

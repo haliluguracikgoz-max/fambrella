@@ -96,6 +96,7 @@ class Recorder extends AutoDisposeFamilyNotifier<RecorderState, String> {
   /// Bars of a voice message, see `VoiceNote.wave`.
   static const bars = 48;
 
+  late FbCore _phone;
   Microphone? _microphone;
   final _listening = <StreamSubscription<void>>[];
   Timer? _ticks;
@@ -117,6 +118,7 @@ class Recorder extends AutoDisposeFamilyNotifier<RecorderState, String> {
 
   @override
   RecorderState build(String arg) {
+    _phone = ref.watch(fbCoreProvider);
     ref
       // Nobody hears what the person before them has left on this phone.
       ..watch(accountKeyProvider)
@@ -201,8 +203,17 @@ class Recorder extends AutoDisposeFamilyNotifier<RecorderState, String> {
         microphone.interruptions.listen((_) => end(RecorderStop.interruption)),
       );
     _ticks = Timer.periodic(const Duration(milliseconds: 100), (_) => _tick());
+    _keepScreenOn(true);
     _show(_isLocked ? RecorderStage.handsFree : stage);
     return null;
+  }
+
+  /// Shows what this app may do in the settings of the phone. True when somebody comes
+  /// back and has allowed the microphone.
+  Future<bool> openSettings() async {
+    await quietly(_phone.openAppSettings);
+    if (_isGone) return false;
+    return (_microphone ??= Microphone.open()).isAllowed(ask: false);
   }
 
   void _show(RecorderStage stage) => state = RecorderState(
@@ -294,7 +305,12 @@ class Recorder extends AutoDisposeFamilyNotifier<RecorderState, String> {
     );
   }
 
+  /// A dark screen would hide the page, and with it the recording would end.
+  void _keepScreenOn(bool on) =>
+      unawaited(quietly(() => _phone.keepScreenOn(on)));
+
   void _hangUp() {
+    if (_ticks != null) _keepScreenOn(false);
     _ticks?.cancel();
     _ticks = null;
     _watch?.stop();

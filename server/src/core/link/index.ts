@@ -7,7 +7,7 @@ import type { DeviceCaller } from '../identity.ts';
 import { batteryNews } from '../phones.ts';
 import type { Peer, Socket } from '../socket.ts';
 import { plus, type Clock } from '../time.ts';
-import { createEnvelopes, type EnvelopeDraft, type Whose } from './envelopes.ts';
+import { cancelKey, createEnvelopes, type EnvelopeDraft, type Whose } from './envelopes.ts';
 import { createHub, type Connection } from './hub.ts';
 import { CLOSE, Envelope, readFrame, type PhoneFrame, type Receipt } from './protocol.ts';
 
@@ -32,13 +32,15 @@ export interface Link {
   confirm(device: { id: string; userId: string }, receipts: Receipt[]): Promise<void>;
   /** The tokens of these phones are no longer valid. */
   revoke(deviceIds: string[]): Promise<void>;
+  /** A phone has connected. The one that `modules/review` simulates lives in this process and connects the same way. */
+  accept(device: DeviceCaller, authorization: string, socket: Socket): Peer;
 }
 
 /** The part that only the server itself uses. */
 export interface LinkServer {
   /** Calls that arrive over the link are answered by the same routes as over HTTP. */
   attach(inject: (options: InjectOptions) => Promise<Response>): void;
-  accept(device: DeviceCaller, authorization: string, socket: Socket): Peer;
+  accept: Link['accept'];
   tick(): void;
   nextAt(): Date | null;
   connected(): number;
@@ -59,6 +61,9 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
   const envelopes = createEnvelopes(ctx);
   const hub = createHub(() => steady.now().getTime());
   let inject: ((options: InjectOptions) => Promise<Response>) | undefined;
+
+  /** What the phones hear comes before all other effects of a transaction, and among itself in order. */
+  const atOnce = (effect: () => unknown) => ctx.afterCommit(effect, { first: true });
 
   const isHushed = async (userId: string) => (await ctx.emergencies.running(userId))?.kind === 'silent';
 
@@ -127,6 +132,16 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     }
   };
 
+  /** These are no longer waited for. */
+  const settle = (gone: { id: string; deviceId: string }[]): Promise<void> =>
+    atOnce(() => {
+      for (const { id, deviceId } of gone) hub.settle(deviceId, [id]);
+    });
+  ctx.privacy.onDelete('envelopes', async (userId) => {
+    const mine = await ctx.db.select({ id: members.id }).from(members).where(eq(members.userId, userId));
+    await settle(await envelopes.erase(mine.map(({ id }) => id)));
+  });
+
   const link: Link & LinkServer = {
     async reachable(userId) {
       const main = (await ctx.phones.main([userId])).get(userId);
@@ -140,7 +155,7 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     send: (userIds, draft) =>
       ctx.db.transaction(async () => {
         const { added, replaced } = await envelopes.store([...new Set(userIds)], draft);
-        await ctx.afterCommit(() => {
+        await atOnce(() => {
           for (const envelope of added) {
             if (replaced.length > 0) hub.settle(envelope.deviceId, replaced);
             hub.deliver(envelope.deviceId, [envelope]);
@@ -157,28 +172,29 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
           .innerJoin(members, eq(members.userId, devices.userId))
           .where(inArray(members.id, memberIds));
         const ids = phones.map((phone) => phone.id);
-        const dropped = await envelopes.drop(ids, tag);
-        await ctx.afterCommit(() => ids.forEach((id) => hub.settle(id, dropped)));
-        await link.send(await envelopes.delivered(memberIds, tag), {
+        const dropped = await envelopes.drop(ids, [tag]);
+        const droppedIds = dropped.map(({ id }) => id);
+        await atOnce(() => ids.forEach((id) => hub.settle(id, droppedIds)));
+        // Not confirmed does not mean that it is not there: it may be on its way, or the answer was lost.
+        const mayHaveIt = [
+          ...(await envelopes.delivered(memberIds, tag)),
+          ...dropped.map(({ userId }) => userId),
+        ];
+        await link.send(mayHaveIt, {
           type: 'cancel',
           priority: 'high',
           expiresAt: plus(ctx.clock.now(), '24h'),
-          replaceKey: `cancel:${tag}`,
+          replaceKey: cancelKey(tag),
           exceptDevice,
           data: { tag },
         });
       });
     },
 
-    async forget(whose) {
-      const forgotten = await envelopes.forget(whose);
-      await ctx.afterCommit(() => {
-        for (const { id, deviceId } of forgotten) hub.settle(deviceId, [id]);
-      });
-    },
+    forget: async (whose) => settle(await envelopes.forget(whose)),
 
     hush: (userId) =>
-      ctx.afterCommit(async () => {
+      atOnce(async () => {
         for (const connection of hub.all()) {
           if (connection.device.userId !== userId || connection.helloBy !== null) continue;
           await refill(connection);
@@ -204,7 +220,7 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     },
 
     async revoke(deviceIds) {
-      await ctx.afterCommit(() => {
+      await atOnce(() => {
         for (const deviceId of deviceIds) {
           const connection = hub.of(deviceId);
           if (!connection) continue;

@@ -58,8 +58,42 @@ Json userJson({String id = 'ayse'}) => {
   },
 };
 
+/// What `GET /me` says about the licence: in every picture and most tests the first
+/// seven days, which end on Tuesday, 5 January.
+Json licenceJson({
+  String state = 'trial',
+  String? until = '2027-01-05T12:00:00.000Z',
+  bool renews = false,
+  String? store,
+  String? kind,
+  bool alarms = true,
+}) => {
+  'licenceId': licenceId,
+  'state': state,
+  'until': until,
+  'renews': renews,
+  'store': store,
+  'kind': kind,
+  'alarms': alarms,
+};
+
+/// Paid until the end of next year.
+Json paidLicenceJson({bool renews = true}) => licenceJson(
+  state: 'active',
+  until: '2027-12-30T12:00:00.000Z',
+  renews: renews,
+  store: 'play',
+  kind: 'subscription',
+);
+
+/// Paid once, on top of the free days.
+Json paidYearJson({String until = '2028-01-05T12:00:00.000Z'}) =>
+    licenceJson(state: 'active', until: until, store: 'play', kind: 'year');
+
+const licenceId = '7b0f3f6e-8d0e-4c55-9d39-2f6f0a9c1e11';
+
 Json membershipJson({String me = 'ayse'}) => {
-  'family': {'id': familyId, 'name': familyName, 'plan': 'free'},
+  'family': {'id': familyId, 'name': familyName},
   'memberId': me,
   'role': _people[me]!.$3.wire,
 };
@@ -72,12 +106,7 @@ Json familyJson({
   Map<String, Json> change = const {},
   List<Json> invited = const [],
 }) => {
-  'family': {
-    'id': familyId,
-    'name': familyName,
-    'plan': 'free',
-    'planUntil': null,
-  },
+  'family': {'id': familyId, 'name': familyName},
   'me': me,
   'members': [
     for (final id in who) {...memberJson(id), ...?change[id]},
@@ -118,7 +147,8 @@ Json invitedJson(String name, {Role role = Role.adult}) => {
 };
 
 /// How a phone is doing. [state] as on the wire: `ok`, `low_battery`, `unreachable`,
-/// `off`, `sos`. [place] is one of the ids of [placesJson].
+/// `off`, `sos`. [place] is one of the ids of [placesJson]. With [off] Fambrella is off on
+/// this phone; then the state is `paused`.
 Json presenceJson(
   String state, {
   Duration seen = const Duration(minutes: 1),
@@ -127,11 +157,13 @@ Json presenceJson(
   String ringer = 'normal',
   String? place,
   Duration since = const Duration(hours: 1),
+  bool off = false,
 }) => {
   'state': state,
+  'off': off,
   'lastSeenAt': ago(seen),
-  'battery': {'pct': battery, 'charging': charging},
-  'ringer': ringer,
+  'battery': off ? null : {'pct': battery, 'charging': charging},
+  'ringer': off ? null : ringer,
   'place': place == null
       ? null
       : {

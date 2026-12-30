@@ -23,5 +23,6 @@
   "overBody": "Uyarı kendiliğinden kapandı. Haber almadıysan hemen ara.",
   "notYourself": "Kendin dışında birini seç.",
   "alreadyRunning": "Bir sayacın zaten çalışıyor.",
-  "over": "Bu sayaç kapandı."
+  "over": "Bu sayaç kapandı.",
+  "off": "{name}: Fambrella telefonunda kapalı. Başka birini seç."
 }

@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 import type { Point } from '../../core/shapes.ts';
 import { plus } from '../../core/time.ts';
+import { placeBeliefs } from '../../db/schema/index.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
+import { join } from '../families/membership.ts';
 import { lasts, moved, record, type Leg } from '../places/testing/tracks.ts';
 import { drive, HOME, lie, SCHOOL, walk } from '../places/testing/travel.ts';
 
@@ -62,11 +65,16 @@ async function call({ zeynep, ayse }: Family): Promise<() => Promise<void>> {
   };
 }
 
-/** Lists of people stand in the order of their ids, which are random. */
+/**
+ * Lists of people stand in the order of their ids, which are random. So are the seconds until a phone is heard that
+ * was spared, and `checkins/silence.test.ts` looks at those.
+ */
 const byName = (key: string, value: unknown) =>
-  ['followerIds', 'firstIds', 'told'].includes(key) && Array.isArray(value)
-    ? value.map((person) => JSON.stringify(person)).toSorted()
-    : value;
+  key === 'reachedAt'
+    ? undefined
+    : ['followerIds', 'firstIds', 'told'].includes(key) && Array.isArray(value)
+      ? value.map((person) => JSON.stringify(person)).toSorted()
+      : value;
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 
 /** Everything Mehmet can find out about Zeynep, with names instead of ids. */
@@ -97,7 +105,10 @@ async function found({ mehmet, zeynep, ayse, home, school }: Family) {
     active: await mehmet.get('/trips', { status: 'active' }),
     today: (await mehmet.get('/today')).trips,
     questions: (await mehmet.get('/checkins', { state: 'recent' })).items,
-    visits: await mehmet.get('/place-events', { memberId: zeynep.id }),
+    // Two at the same moment have no order.
+    visits: (await mehmet.get('/place-events', { memberId: zeynep.id })).items
+      .map(({ kind, placeId, at }: Record<string, string>) => `${at} ${kind} ${names.get(placeId ?? '')}`)
+      .toSorted(),
     presence: (await ctx.presence.of(viewer, [person])).get(zeynep.id),
     position: await ctx.positions.current(viewer, [person]),
     way: await ctx.positions.trail(viewer, person, new Date(0), clock.now()),
@@ -128,11 +139,22 @@ async function twice() {
   /** `first`: what the other Zeynep does as soon as her phone is on again. */
   const comeBack = async (end: () => Promise<void>, at: Point, first?: () => PromiseLike<unknown>) => {
     await clock.advance('1m');
+    const before = await compare();
     await end();
     await lost.zeynep.phone.online();
     await first?.();
+    for (const { phone } of both) await phone.beat();
+    // The phones are there again, and nobody knows yet where they are.
+    const { visits, position, presence } = await compare();
+    expect(visits).toEqual(before.visits);
+    expect(position).toEqual(before.position);
+    expect(presence?.place).toEqual(before.presence?.place);
+    const backAt = clock.now().toISOString();
+    await clock.advance('4s');
     for (const { phone } of both) await phone.at(at);
     for (const { phone } of both) await phone.beat();
+    await compare();
+    return backAt;
   };
   return { sos, lost, both, compare, comeBack };
 }
@@ -159,7 +181,7 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
     const late = await compare();
     expect(late.trips).toMatchObject([{ status: 'late' }]);
     expect(late.pushes.at(-1)).toMatchObject({ title: 'Zeynep gecikti' });
-    expect(late.visits.items.map(({ kind }: { kind: string }) => kind)).toEqual(['exit']);
+    expect(late.visits).toEqual([expect.stringContaining('exit home')]);
 
     await comeBack(end, SCHOOL);
     const at = clock.now().toISOString();
@@ -168,7 +190,7 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
     expect(after.trips).toMatchObject([{ status: 'arrived', endedAt: at }]);
     expect(after.pushes.at(-1)).toMatchObject({ title: 'Zeynep okula vardı' });
     expect(after.presence).toMatchObject({ place: { name: 'Okul', since: at } });
-    expect(after.visits.items[0]).toMatchObject({ kind: 'enter', at });
+    expect(after.visits.at(-1)).toBe(`${at} enter school`);
     // She herself reads the truth, and once.
     const { items } = await sos.zeynep.get('/place-events', { memberId: sos.zeynep.id });
     expect(items.map(({ kind }: { kind: string }) => kind)).toEqual(['enter', 'exit']);
@@ -188,7 +210,7 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
     await go(both, [lie(900)], park);
     const after = await compare();
     expect(after.trips).toMatchObject([{ status: expect.stringMatching(/active|late/) }]);
-    expect(after.visits.items).toHaveLength(1);
+    expect(after.visits).toHaveLength(1);
     expect(after.pushes.filter(({ title }) => title.includes('okul') && title.includes('vardı'))).toEqual([]);
   });
 
@@ -196,24 +218,138 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
     const { sos, lost, both, compare, comeBack } = await twice();
     let end = await call(sos);
     await lost.zeynep.phone.offline();
-    await go([sos.zeynep], [walk(900, 0), walk(0, 0), lie(300)], HOME);
+    // Longer than the server believes a phone at rest to be still there.
+    await go([sos.zeynep], [walk(900, 0), walk(0, 0), lie(3000)], HOME);
     await compare();
     await comeBack(end, HOME);
     await go(both, [lie(600)], HOME);
     const same = await compare();
     expect(same.presence).toMatchObject({ place: { name: 'Ev' } });
-    expect(same.visits.items).toEqual([]);
+    expect(same.visits).toEqual([]);
 
     end = await call(sos);
     await lost.zeynep.phone.offline();
-    await go([sos.zeynep], [walk(900, 0)], HOME);
+    await go([sos.zeynep], [walk(900, 0), lie(3000)], HOME);
     await compare();
     await comeBack(end, moved(HOME, 900, 0));
     const at = clock.now().toISOString();
     await go(both, [walk(60, 0), lie(600)], moved(HOME, 900, 0));
     const after = await compare();
-    expect(after.visits.items).toMatchObject([{ kind: 'exit', at }]);
+    expect(after.visits).toEqual([`${at} exit home`]);
     expect(after.pushes.at(-1)).toMatchObject({ title: 'Zeynep evden çıktı' });
+  });
+
+  test('also when she is somewhere else afterwards: he hears of it as from any phone that is back', async () => {
+    const { sos, lost, both, compare, comeBack } = await twice();
+    const end = await call(sos);
+    await lost.zeynep.phone.offline();
+    await go([sos.zeynep], [drive(1800, 0), lie(3000)], HOME);
+    // Whoever knows of the SOS hears of everything at once.
+    const titles = (who: TestMember) => kit.pushes(who, 'place.event').map(({ title }) => title);
+    expect((await sos.ayse.get('/place-events')).items).toHaveLength(2);
+    expect(titles(sos.mehmet)).toEqual([]);
+
+    await comeBack(end, SCHOOL);
+    const at = clock.now().toISOString();
+    const first = await compare();
+    expect(first.visits).toEqual([`${at} exit home`]);
+    // That she stays there nobody can know from one position.
+    expect(first.presence).toMatchObject({ place: null });
+    for (const seconds of [40, 40, 40, 600]) {
+      await go(both, [lie(seconds)], SCHOOL);
+      await compare();
+    }
+    const after = await compare();
+    expect(after.visits).toEqual([`${at} enter school`, `${at} exit home`]);
+    expect(after.presence).toMatchObject({ place: { name: 'Okul', since: at } });
+    expect(titles(sos.mehmet)).toEqual(['Zeynep evden çıktı', 'Zeynep okula vardı']);
+
+    // Once she goes on, everybody knows the same again.
+    const beliefs = () => ctx.db.select().from(placeBeliefs).where(eq(placeBeliefs.memberId, sos.zeynep.id));
+    expect(await beliefs()).toMatchObject([{ viewerId: sos.mehmet.id }]);
+    await go(both, [drive(900, 0), lie(300)], SCHOOL);
+    expect((await compare()).presence).toMatchObject({ place: null });
+    expect(titles(sos.mehmet).at(-1)).toBe('Zeynep okuldan çıktı');
+    expect(await beliefs()).toEqual([]);
+  });
+
+  test('also when it begins just as she comes in', async () => {
+    const { sos, lost, both, compare, comeBack } = await twice();
+    await go(both, [walk(1760, 0)], HOME);
+    expect((await compare()).presence).toMatchObject({ place: null });
+    const end = await call(sos);
+    await lost.zeynep.phone.offline();
+    await clock.advance('5m');
+    // Whoever walks in and is not heard any more is behind thick walls.
+    const inside = await compare();
+    expect(inside.presence).toMatchObject({ place: { name: 'Okul' } });
+    expect(inside.pushes.at(-1)).toMatchObject({ title: 'Zeynep okula vardı' });
+    await go([sos.zeynep], [lie(300), walk(900, 0)], moved(HOME, 1760, 0));
+    expect(await compare()).toEqual(inside);
+    await comeBack(end, moved(HOME, 2660, 0));
+    await go(both, [walk(100, 0), lie(60)], moved(HOME, 2660, 0));
+    expect((await compare()).pushes.at(-1)).toMatchObject({ title: 'Zeynep okuldan çıktı' });
+  });
+
+  test('also when the places change meanwhile', async () => {
+    const { sos, lost, both, compare, comeBack } = await twice();
+    const end = await call(sos);
+    await lost.zeynep.phone.offline();
+    const park = moved(HOME, 600, 0);
+    await go([sos.zeynep], [walk(600, 0), lie(3000)], HOME);
+    const placeNow = async () => (await compare()).presence?.place?.name;
+    for (const { mehmet, home } of [sos, lost]) await mehmet.patch(`/places/${home.id}`, { name: 'Yuva' });
+    expect(await placeNow()).toBe('Yuva');
+    for (const { mehmet } of [sos, lost]) {
+      await mehmet.post('/places', { name: 'Park', kind: 'other', ...park, radiusM: 150 });
+      await mehmet.post('/places', { name: 'Mahalle', kind: 'other', ...HOME, radiusM: 400 });
+    }
+    expect(await placeNow()).toBe('Yuva');
+    for (const { mehmet, home } of [sos, lost]) await mehmet.delete(`/places/${home.id}`);
+    expect(await placeNow()).toBe('Mahalle');
+    await comeBack(end, park);
+    expect(await placeNow()).toBeUndefined();
+    await go(both, [lie(600)], park);
+    expect(await placeNow()).toBe('Park');
+  });
+
+  test('also for somebody who comes into the family meanwhile', async () => {
+    const { sos, lost, both } = await twice();
+    const end = await call(sos);
+    await lost.zeynep.phone.offline();
+    await go([sos.zeynep], [drive(1800, 0), lie(3000)], HOME);
+    const newcomers = new Map<string, string>();
+    for (const { zeynep } of [sos, lost]) {
+      const { id: userId } = await kit.user('Elif');
+      const newcomer = {
+        familyId: zeynep.familyId,
+        userId,
+        displayName: 'Elif',
+        role: 'adult',
+        mode: 'precise',
+      } as const;
+      newcomers.set(zeynep.familyId, (await join(ctx, newcomer)).id);
+      await kit.settle();
+    }
+    const placesSeen = async () => {
+      const seen: (string | undefined)[] = [];
+      for (const { zeynep } of [sos, lost]) {
+        const [viewer] = await ctx.access.members(zeynep, [newcomers.get(zeynep.familyId) ?? '']);
+        const presence = viewer && (await ctx.presence.of(viewer, [await zeynep.me()])).get(zeynep.id);
+        seen.push(presence?.place?.name);
+      }
+      return seen;
+    };
+    expect(await placesSeen()).toEqual(['Ev', 'Ev']);
+    await clock.advance('1m');
+    await end();
+    await lost.zeynep.phone.online();
+    expect(await placesSeen()).toEqual(['Ev', 'Ev']);
+    for (const { phone } of both) await phone.at(SCHOOL);
+    await kit.settle();
+    expect(await placesSeen()).toEqual([undefined, undefined]);
+    await go(both, [lie(600)], SCHOOL);
+    expect(await placesSeen()).toEqual(['Okul', 'Okul']);
   });
 
   test('also when she ends the trip meanwhile: he hears of it afterwards', async () => {
@@ -233,9 +369,10 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
       await compare();
     }
 
-    await comeBack(end, moved(HOME, 700, 0), () => lost.zeynep.post(`/trips/${theirs.id}/end`));
+    const first = () => lost.zeynep.post(`/trips/${theirs.id}/end`);
+    const endedAt = await comeBack(end, moved(HOME, 700, 0), first);
     const over = await compare();
-    expect(over.trips).toMatchObject([{ status: 'ended', endedAt: clock.now().toISOString() }]);
+    expect(over.trips).toMatchObject([{ status: 'ended', endedAt }]);
     expect(over.pushes.filter(({ title }) => title === 'Zeynep yolculuğu bitirdi')).toHaveLength(1);
     await clock.advance('5h');
     for (const { phone } of both) await phone.beat();
@@ -323,7 +460,11 @@ test('made loud, it lets whoever was left out hear of her again', async () => {
     point: null,
   });
   await kit.settle();
-  const at = clock.now().toISOString();
+  expect(await mehmet.get('/place-events', { memberId: zeynep.id })).toMatchObject({
+    items: [{ kind: 'exit' }],
+  });
+  // With the first position her phone says after that.
+  const at = plus(clock.now(), '1s').toISOString();
   await go([zeynep], [lie(600)], SCHOOL);
   expect(kit.pushes(mehmet, 'trip.news').at(-1)).toMatchObject({ title: 'Zeynep okula vardı' });
   const { items } = await mehmet.get('/place-events', { memberId: zeynep.id });

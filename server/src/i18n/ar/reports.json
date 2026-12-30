@@ -1,7 +1,7 @@
 {
-  "mailSubject": "{reason, select, child{عاجل، ضرر بطفل} danger{عاجل، خطر} harassment{إهانة أو تحرّش} sexual{محتوى جنسي} other{سبب آخر}}: بلاغ عن {kind, select, message{رسالة} photo{صورة} other{شخص}}",
+  "mailSubject": "{from, select, test{تجربة من متجر، لا يلزم أي إجراء: } other{}}{reason, select, child{عاجل، إيذاء طفل} danger{عاجل، خطر} harassment{إهانة أو مضايقة} sexual{محتوى جنسي} other{سبب آخر}}: بلاغ عن {kind, select, message{رسالة} photo{صورة} other{شخص}}",
   "mailTitle": "بلاغ عن {kind, select, message{رسالة} photo{صورة} other{شخص}}",
-  "mailReason": "السبب: {reason, select, child{ضرر بطفل} danger{خطر} harassment{إهانة أو تحرّش} sexual{محتوى جنسي} other{سبب آخر}}. يجب التعامل معه خلال {hours, plural, zero{ساعة} one{ساعة} two{ساعتين} few{# ساعات} many{# ساعة} other{# ساعة}}.",
+  "mailReason": "السبب: {reason, select, child{إيذاء طفل} danger{خطر} harassment{إهانة أو مضايقة} sexual{محتوى جنسي} other{سبب آخر}}. يجب التعامل معه خلال {hours, plural, zero{ساعة} one{ساعة} two{ساعتين} few{# ساعات} many{# ساعة} other{# ساعة}}.",
   "mailHow": "محتوى البلاغ غير موجود في هذه الرسالة عمدًا. يمكن قراءته على الخادم: \u2066node scripts/reports.ts show {id}\u2069",
   "export": "لا يتضمّن هذا الملف البلاغات. لحماية كل من يقدّم بلاغًا، لا نعرض البلاغات على أحد. إذا كان لديك سؤال عن بلاغ قدّمته، فاكتب إلينا."
 }

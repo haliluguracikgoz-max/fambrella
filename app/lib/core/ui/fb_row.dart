@@ -5,6 +5,7 @@ import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_avatar.dart';
 import 'package:fambrella/core/ui/fb_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
+import 'package:fambrella/core/ui/fb_linked_text.dart';
 import 'package:fambrella/core/ui/fb_switch.dart';
 import 'package:fambrella/core/ui/fb_tap.dart';
 import 'package:fambrella/core/ui/fb_whole_words.dart';
@@ -170,6 +171,7 @@ class FbSwitchRow extends StatelessWidget {
     this.icon,
     this.leading,
     this.subtitle,
+    this.titleColor,
     this.padding = FbSpace.page,
     super.key,
   });
@@ -182,6 +184,7 @@ class FbSwitchRow extends StatelessWidget {
   final IconData? icon;
   final Widget? leading;
   final String? subtitle;
+  final Color? titleColor;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -191,6 +194,7 @@ class FbSwitchRow extends StatelessWidget {
       enabled: onChanged != null,
       child: FbRow(
         title: title,
+        titleColor: titleColor,
         subtitle: subtitle,
         icon: icon,
         leading: leading,
@@ -278,19 +282,23 @@ class FbChoiceRow extends StatelessWidget {
     leading: leading,
     padding: padding,
     onTap: onTap,
-    trailing: AnimatedOpacity(
-      opacity: selected ? 1 : 0,
-      duration: FbMotion.fast,
-      child: Icon(FbIcons.check, color: context.colors.rain),
-    ),
+    trailing: FbRadioMark(value: selected),
   );
 }
 
-/// What something means, point by point: a sign and a sentence each, nothing to tap.
+/// What something means, point by point: a sign and a sentence each.
 class FbPoints extends StatelessWidget {
-  const FbPoints(this.points, {this.padding = FbSpace.page, super.key});
+  const FbPoints(
+    this.points, {
+    this.links = const {},
+    this.padding = FbSpace.page,
+    super.key,
+  });
 
   final List<(IconData, String)> points;
+
+  /// What a link in a sentence does, by the name of its tag, see [LinkedText].
+  final Map<String, VoidCallback> links;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -309,7 +317,9 @@ class FbPoints extends StatelessWidget {
                 spacing: FbSpace.x4,
                 children: [
                   _OnFirstLine(style: style, child: Icon(icon)),
-                  Expanded(child: Text(words, style: style)),
+                  Expanded(
+                    child: LinkedText(words, links: links, style: style),
+                  ),
                 ],
               ),
             ),

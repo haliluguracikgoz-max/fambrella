@@ -134,8 +134,7 @@ void main() {
     'delete-ready',
     '/settings/delete',
     looks: const [Look.tr, Look.trDark, Look.ar],
-    prepare: (app) =>
-        app.server.answer('GET $familyPath', familyWithPlusJson()),
+    prepare: (app) => setLicence(app, paidLicenceJson()),
     act: (tester, app) =>
         tester.enterText(find.byType(TextField), app.l10n.settingsDeleteWord),
   );

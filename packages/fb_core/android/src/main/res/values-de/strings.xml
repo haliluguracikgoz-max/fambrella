@@ -1,42 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Groups and channels in the notification settings of Android -->
-    <string name="fb_core_group_urgent">Notfälle</string>
+    <string name="fb_core_group_urgent">Dringend</string>
     <string name="fb_core_group_daily">Alltag</string>
     <string name="fb_core_group_app">App</string>
-    <string name="fb_core_channel_card">Notfallmeldungen</string>
-    <string name="fb_core_channel_card_text">SOS, Sirene und alle anderen Meldungen, die den ganzen Bildschirm füllen. Den Ton spielt die App selbst, auch wenn das Telefon stumm ist.</string>
-    <string name="fb_core_channel_alarm">Notfallmeldungen (Reserve)</string>
-    <string name="fb_core_channel_alarm_text">Klingelt von selbst, falls die Meldung nicht im Vollbild erscheinen kann.</string>
+    <string name="fb_core_channel_card">Alarme</string>
+    <string name="fb_core_channel_card_text">SOS, Sirene und alles andere, was den ganzen Bildschirm füllt. Den Ton spielt die App selbst, auch wenn das Handy stumm ist.</string>
+    <string name="fb_core_channel_alarm">Alarme (Reserve)</string>
+    <string name="fb_core_channel_alarm_text">Klingelt von selbst, falls ein Alarm nicht den ganzen Bildschirm füllen kann.</string>
     <string name="fb_core_channel_checkin">Alles gut?</string>
     <string name="fb_core_channel_checkin_text">Wenn jemand fragt, ob es dir gut geht.</string>
     <string name="fb_core_channel_safety">Sicherheit</string>
-    <string name="fb_core_channel_safety_text">Sicherheits-Timer, Inaktivität, schwacher Akku, nicht erreichbare Telefone und Neues zu einem SOS.</string>
+    <string name="fb_core_channel_safety_text">Sicherheits-Timer, lange keine Bewegung, schwacher Akku, nicht erreichbare Handys und Neues zu einem SOS.</string>
     <string name="fb_core_channel_arrivals">Ankunft und Aufbruch</string>
-    <string name="fb_core_channel_arrivals_text">Wenn ausgewählte Personen an einem Ort ankommen oder ihn verlassen.</string>
-    <string name="fb_core_channel_chat">Nachrichten</string>
+    <string name="fb_core_channel_arrivals_text">Wenn Personen, die du ausgewählt hast, an einem Ort ankommen oder dort aufbrechen.</string>
+    <string name="fb_core_channel_chat">Chats</string>
     <string name="fb_core_channel_chat_text">Familienchat und private Nachrichten.</string>
     <string name="fb_core_channel_calendar">Kalender</string>
-    <string name="fb_core_channel_calendar_text">Erinnerungen an Termine und Ereignisse.</string>
+    <string name="fb_core_channel_calendar_text">Erinnerungen an Termine.</string>
     <string name="fb_core_channel_lists">Listen</string>
     <string name="fb_core_channel_lists_text">Aufgaben für dich und Änderungen in Listen.</string>
     <string name="fb_core_channel_family">Familie</string>
-    <string name="fb_core_channel_family_text">Wer dazukommt oder geht, und andere Neuigkeiten.</string>
+    <string name="fb_core_channel_family_text">Wer dazukommt, wer geht und was es sonst Neues gibt.</string>
     <string name="fb_core_channel_service">Verbindung</string>
-    <string name="fb_core_channel_service_text">Die dauerhafte Benachrichtigung, die zeigt, ob dieses Telefon mit deiner Familie verbunden ist.</string>
+    <string name="fb_core_channel_service_text">Zeigt ständig, ob dieses Handy mit deiner Familie verbunden ist.</string>
 
     <!-- The one permanent notification -->
     <string name="fb_core_service_connected">Mit deiner Familie verbunden</string>
-    <string name="fb_core_service_connected_text">Sirene und SOS erreichen dieses Telefon.</string>
-    <string name="fb_core_service_connecting">Verbindung wird hergestellt</string>
+    <string name="fb_core_service_connected_text">Sirene und SOS erreichen dieses Handy.</string>
+    <string name="fb_core_service_connecting">Verbindung wird aufgebaut</string>
+    <string name="fb_core_service_leaving">Abgemeldet</string>
+    <string name="fb_core_service_off">Fambrella ist auf diesem Handy aus</string>
     <string name="fb_core_service_offline">Keine Verbindung</string>
-    <string name="fb_core_service_offline_text">Sirene und SOS erreichen dieses Telefon gerade nicht.</string>
-    <string name="fb_core_stopped">Dieses Telefon ist nicht mit deiner Familie verbunden</string>
+    <string name="fb_core_service_offline_text">Sirene und SOS erreichen dieses Handy gerade nicht.</string>
+    <string name="fb_core_stopped">Dieses Handy ist nicht mit deiner Familie verbunden</string>
     <string name="fb_core_stopped_text">Android hat die Verbindung beendet. Tippe hier, um dich wieder zu verbinden.</string>
     <string name="fb_core_ended">Der Schutz ist aus. Wieder einschalten?</string>
     <string name="fb_core_ended_start">Einschalten</string>
-    <string name="fb_core_revoked">Fambrella schützt dieses Telefon nicht mehr</string>
-    <string name="fb_core_revoked_text">Es wurde von anderswo abgemeldet. Tippe hier, um dich wieder anzumelden.</string>
+    <string name="fb_core_revoked">Dieses Handy wurde abgemeldet</string>
+    <string name="fb_core_revoked_text">Das ging von einem anderen Gerät aus. Tippe hier zum Anmelden, sonst erreichen dich hier weder SOS noch Sirene.</string>
 
     <!-- After a button in a notification was pressed -->
     <string name="fb_core_action_sending">Wird gesendet</string>
@@ -44,8 +46,8 @@
     <string name="fb_core_action_waiting">Noch nicht gesendet</string>
     <string name="fb_core_action_waiting_text">Kein Internet. Es wird gesendet, sobald du wieder online bist.</string>
     <string name="fb_core_action_failed">Konnte nicht gesendet werden</string>
-    <string name="fb_core_action_failed_text">Öffne die App und versuche es noch einmal.</string>
+    <string name="fb_core_action_failed_text">Öffne die App und versuch es noch einmal.</string>
     <string name="fb_core_reply_hint">Antwort schreiben</string>
     <string name="fb_core_me">Du</string>
-    <string name="fb_core_locked_text">Entsperre dein Telefon, um es zu sehen.</string>
+    <string name="fb_core_locked_text">Entsperre dein Handy, um mehr zu sehen.</string>
 </resources>

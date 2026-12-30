@@ -55,11 +55,29 @@ androidComponents {
         }
         // What a library or a plugin of ours brings along for a part that is switched off.
         mapOf(
-            "FB_PLUS" to "noplus",
+            "FB_BILLING" to "nobilling",
             "FB_SEND_SMS" to "nosms",
             "FB_SPECIAL_USE" to "nospecialuse",
         ).filterKeys { !isOn(it) }.values.forEach {
             variant.sources.manifests.addStaticManifestFile("src/$it/AndroidManifest.xml")
+        }
+        // RevenueCat ends a released app that carries a key of its Test Store.
+        if (variant.buildType == "release") {
+            val key = rootProject.extra["RC_KEY"] as String
+            val refuse =
+                tasks.register("check${variant.name.replaceFirstChar(Char::uppercase)}ShopKey") {
+                    val isTest = key.startsWith("test_")
+                    doLast {
+                        if (isTest) {
+                            throw GradleException(
+                                "RC_KEY is a key of the Test Store. A release needs the public key of the app.",
+                            )
+                        }
+                    }
+                }
+            tasks
+                .matching { it.name == "preReleaseBuild" }
+                .configureEach { dependsOn(refuse) }
         }
         val name = variant.name.replaceFirstChar(Char::uppercase)
         val check =
@@ -77,13 +95,14 @@ androidComponents {
                         add("permission.USE_EXACT_ALARM")
                         add("permission.ACTIVITY_RECOGNITION")
                         add("isMonitoringTool")
+                        add("com.amazon.")
                         if (!isOn("FB_SEND_SMS")) add("permission.SEND_SMS")
                         if (!isOn("FB_SPECIAL_USE")) {
                             add("permission.FOREGROUND_SERVICE_SPECIAL_USE")
                             add("specialUse")
                             add("PROPERTY_SPECIAL_USE")
                         }
-                        if (!isOn("FB_PLUS")) add("vending.BILLING")
+                        if (!isOn("FB_BILLING")) add("vending.BILLING")
                     }
             }
         tasks

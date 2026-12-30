@@ -4,13 +4,14 @@ import { plus } from '../../core/time.ts';
 import {
   members,
   placeAlerts,
+  placeBeliefs,
   placeEvents,
   placeProgress,
   places as table,
   placeVisits,
 } from '../../db/schema/index.ts';
 import { lookAtPositions as lookAtTrip } from '../trips/progress.ts';
-import { catchUp } from './news.ts';
+import { standStill } from './pictures.ts';
 import { geofences, whereabouts } from './places.ts';
 import { routes } from './routes.ts';
 import { lookAtCrossing, lookAtPositions, loseSight, settleVisit } from './visits.ts';
@@ -29,7 +30,8 @@ function register(ctx: Ctx): void {
     for (const member of event.members) {
       // An arrival ends the view of whoever may see somebody only on the way, so first of all the trip.
       await lookAtTrip(ctx, member, event.points);
-      await lookAtPositions(ctx, member);
+      // Where somebody crossed an edge says only together with the crossing whether they come or go.
+      if (!event.ofCrossing) await lookAtPositions(ctx, member);
     }
   });
   ctx.bus.on('device.geofence', (event) => lookAtCrossing(ctx, event));
@@ -40,7 +42,7 @@ function register(ctx: Ctx): void {
       if (memberIds.includes(member.id)) await loseSight(ctx, member);
     }
   });
-  ctx.bus.on('silence.over', (silence) => catchUp(ctx, silence));
+  ctx.bus.on('silence.began', (silence) => standStill(ctx, silence));
   ctx.bus.on('member.left', ({ memberId }) => forgetMember(ctx, memberId));
 
   ctx.presence.contribute('places', (them) => whereabouts(ctx, them));
@@ -67,7 +69,8 @@ function register(ctx: Ctx): void {
           radiusM: table.radiusM,
         })
         .from(table)
-        .where(inArray(table.createdBy, ids)),
+        .where(inArray(table.createdBy, ids))
+        .orderBy(table.createdAt, table.name),
       visits: await ctx.db
         .select({ place: table.name, from: placeVisits.enteredAt, to: placeVisits.leftAt })
         .from(placeVisits)
@@ -87,5 +90,8 @@ async function forgetMember(ctx: Ctx, memberId: string): Promise<void> {
     await tx.delete(placeEvents).where(eq(placeEvents.memberId, memberId));
     await tx.delete(placeVisits).where(eq(placeVisits.memberId, memberId));
     await tx.delete(placeProgress).where(eq(placeProgress.memberId, memberId));
+    await tx
+      .delete(placeBeliefs)
+      .where(or(eq(placeBeliefs.memberId, memberId), eq(placeBeliefs.viewerId, memberId)));
   });
 }

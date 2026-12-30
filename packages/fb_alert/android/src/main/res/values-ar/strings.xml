@@ -14,14 +14,14 @@
     <string name="fb_alert_emergency_call">مكالمة طوارئ %1$s</string>
 
     <!-- Siren -->
-    <string name="fb_alert_siren_title">نداء لك من %1$s</string>
-    <string name="fb_alert_siren_missed">فاتك نداء من %1$s</string>
+    <string name="fb_alert_siren_title">صفّارة من %1$s</string>
+    <string name="fb_alert_siren_missed">فاتتك صفّارة من %1$s</string>
     <string name="fb_alert_siren_answered">وصل ردّك إلى %1$s</string>
-    <string name="fb_alert_waits_for_connection">سيُرسل ردّك فور عودة الاتصال</string>
+    <string name="fb_alert_waits_for_connection">سيُرسل ردّك فور عودة الإنترنت</string>
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">\u200f%1$s بحاجة إلى مساعدة</string>
-    <string name="fb_alert_silent_title">لا تتصل ولا تراسل</string>
+    <string name="fb_alert_silent_title">لا تتصل ولا ترسل رسالة</string>
     <string name="fb_alert_silent_line">استغاثة صامتة من %1$s</string>
     <string name="fb_alert_coming_told">عائلتك تعرف أنك في الطريق</string>
     <string name="fb_alert_now">الآن</string>
@@ -29,32 +29,32 @@
 
     <!-- The safety timer of the person -->
     <string name="fb_alert_due_title">انتهى الوقت</string>
-    <string name="fb_alert_due_names">ثم نخبر %1$s</string>
-    <string name="fb_alert_due_someone">ثم نخبر المقرّبين منك</string>
+    <string name="fb_alert_due_names">بعدها نخبر %1$s</string>
+    <string name="fb_alert_due_someone">بعدها نخبر المقرّبين منك</string>
     <string name="fb_alert_due_now">نخبرهم الآن</string>
 
     <!-- After a suspected crash -->
-    <string name="fb_alert_crash_question">هل وقع حادث؟</string>
-    <string name="fb_alert_crash_line">من دون ردّ منك يبدأ نداء استغاثة</string>
+    <string name="fb_alert_crash_question">هل تعرّضت لحادث؟</string>
+    <string name="fb_alert_crash_line">إذا لم تردّ، يبدأ نداء استغاثة</string>
     <string name="fb_alert_crash_drill">هذه تجربة، ولن نخبر أحدًا</string>
 
     <!-- The SOS of this phone -->
     <plurals name="fb_alert_sos_hold">
-        <item quantity="zero">ضغطة مطوّلة</item>
-        <item quantity="one">ضغطة مطوّلة لثانية</item>
-        <item quantity="two">ضغطة مطوّلة لثانيتين</item>
-        <item quantity="few">ضغطة مطوّلة لمدة %1$d\u00A0ثوانٍ</item>
-        <item quantity="many">ضغطة مطوّلة لمدة %1$d\u00A0ثانية</item>
-        <item quantity="other">ضغطة مطوّلة لمدة %1$d\u00A0ثانية</item>
+        <item quantity="zero">اضغط مطوّلًا</item>
+        <item quantity="one">اضغط مطوّلًا لمدة ثانية</item>
+        <item quantity="two">اضغط مطوّلًا لمدة ثانيتين</item>
+        <item quantity="few">اضغط مطوّلًا لمدة %1$d\u00A0ثوانٍ</item>
+        <item quantity="many">اضغط مطوّلًا لمدة %1$d\u00A0ثانية</item>
+        <item quantity="other">اضغط مطوّلًا لمدة %1$d\u00A0ثانية</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">يصل موقعك إلى عائلتك</string>
-    <string name="fb_alert_sos_longer">ضغطة أطول قليلًا</string>
+    <string name="fb_alert_sos_longer">اضغط مدة أطول قليلًا</string>
     <string name="fb_alert_sos_ask">بدء نداء الاستغاثة؟</string>
     <string name="fb_alert_sos_start">بدء النداء</string>
-    <string name="fb_alert_sos_on">النداء مفعّل</string>
+    <string name="fb_alert_sos_on">النداء مستمر</string>
     <string name="fb_alert_sos_sending">جارٍ الإرسال</string>
     <string name="fb_alert_sos_reached">وصل النداء إلى عائلتك</string>
-    <string name="fb_alert_sos_seen_one">تمت المشاهدة: %1$s</string>
+    <string name="fb_alert_sos_seen_one">شوهد النداء على هاتف %1$s</string>
     <plurals name="fb_alert_sos_seen_many">
         <item quantity="zero">لم يشاهده أحد</item>
         <item quantity="one">شاهده شخص واحد</item>
@@ -79,21 +79,25 @@
     <string name="fb_alert_sos_nobody">لم يصل النداء إلى أحد بعد</string>
     <string name="fb_alert_sos_nobody_line">اتصل برقم الطوارئ</string>
     <string name="fb_alert_sos_airplane">وضع الطيران مفعّل</string>
-    <string name="fb_alert_sos_airplane_line">سيُرسل النداء فور إيقافه</string>
-    <string name="fb_alert_sos_texted_person">\u200f%1$s: أُرسلت رسالة نصية</string>
-    <string name="fb_alert_sos_unreached_person">\u200f%1$s: لم يصل النداء</string>
+    <string name="fb_alert_sos_airplane_line">أوقفه الآن ليُرسل النداء</string>
+    <string name="fb_alert_sos_texted_person">أُرسلت رسالة نصية إلى %1$s</string>
+    <string name="fb_alert_sos_unreached_person">لم يصل النداء إلى %1$s</string>
     <string name="fb_alert_sos_text_person">إرسال رسالة نصية إلى %1$s</string>
     <string name="fb_alert_safe">أنا بأمان</string>
     <string name="fb_alert_hold">ضغطة مطوّلة</string>
     <string name="fb_alert_mistake">ضغطت بالخطأ</string>
     <string name="fb_alert_sos_over_safe">عائلتك تعرف أنك بأمان</string>
-    <string name="fb_alert_sos_over_mistake">عائلتك تعرف أنه كان بالخطأ</string>
+    <string name="fb_alert_sos_over_mistake">عائلتك تعرف أن النداء كان بالخطأ</string>
     <string name="fb_alert_sos_over">انتهى النداء</string>
     <string name="fb_alert_owner_title">تأكيد هويتك</string>
     <string name="fb_alert_text_ready">الرسالة النصية جاهزة</string>
     <string name="fb_alert_signed_out">سجّل الدخول أولًا</string>
     <string name="fb_alert_nobody_told">لم نخبر أحدًا</string>
     <string name="fb_alert_nobody_told_line">لم يسجّل أحد الدخول على هذا الهاتف</string>
+    <string name="fb_alert_off_title">Fambrella متوقف على هذا الهاتف</string>
+    <string name="fb_alert_off_line">SOS لا يعمل. في الطوارئ اتصل بالرقم %1$s</string>
+    <string name="fb_alert_off_again">تشغيل</string>
+    <string name="fb_alert_off_word">متوقف</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">جارٍ الإرسال</string>
@@ -107,7 +111,7 @@
     <string name="fb_alert_tile_silent">استغاثة صامتة</string>
     <string name="fb_alert_told">تم الإرسال</string>
     <string name="fb_alert_not_told">لم يصل ردّك</string>
-    <string name="fb_alert_waiting">بانتظار الاتصال</string>
+    <string name="fb_alert_waiting">بانتظار الإنترنت</string>
 
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">البطاقة الصحية</string>
@@ -126,12 +130,12 @@
     <string name="fb_sms_help">\u200f{name} بحاجة إلى مساعدة.</string>
     <string name="fb_sms_crash">حادث محتمل: {name}.</string>
     <string name="fb_sms_call">اتصل الآن.</string>
-    <string name="fb_sms_no_call">لا تتصل ولا تراسل.</string>
+    <string name="fb_sms_no_call">لا تتصل ولا ترسل رسالة.</string>
     <string name="fb_sms_place">الموقع: {link}</string>
     <string name="fb_sms_old_place">آخر موقع ({time}): {link}</string>
     <string name="fb_sms_no_place">الموقع غير معروف.</string>
     <string name="fb_sms_note">ملاحظة: {note}</string>
     <string name="fb_sms_safe">\u200f{name} بأمان. انتهى النداء الساعة {time}.</string>
     <string name="fb_sms_mistake">\u200f{name} بأمان. أُرسل النداء بالخطأ.</string>
-    <string name="fb_sms_unconfirmed">انتهى النداء الساعة {time}. لا تأكيد بعد من {name} أن كل شيء بخير.</string>
+    <string name="fb_sms_unconfirmed">انتهى النداء الساعة {time}. لم يصلنا بعد من {name} تأكيد بأن كل شيء بخير.</string>
 </resources>

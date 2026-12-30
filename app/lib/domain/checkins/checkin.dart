@@ -153,7 +153,14 @@ class Checkin {
   /// Who closed it although there was no answer.
   final String? closedBy;
 
-  bool get isOpen => state == CheckinState.open;
+  /// Nobody has answered, and somebody still waits.
+  bool get isOpen => state == CheckinState.open && !isExpired;
+
+  /// After twelve hours the server has closed it, also if this phone could not hear of it.
+  bool get isExpired =>
+      state == CheckinState.expired ||
+      (state == CheckinState.open &&
+          clock.now().difference(askedAt) >= const Duration(hours: 12));
 
   /// They pressed "Yardım lazım", and no SOS has taken over.
   bool get isCallForHelp =>
@@ -184,37 +191,43 @@ class Checkin {
     final isAnswered = state == CheckinState.ok;
     final addsWords = endedBy == CheckinEnd.answer && note != null;
     if (endedBy == CheckinEnd.sos || (isAnswered && !addsWords)) return this;
-    return Checkin(
-      id: id,
-      kind: kind,
-      fromIds: fromIds,
-      toId: toId,
-      note: this.note,
-      noteFromId: noteFromId,
-      askedAt: askedAt,
-      quietSince: quietSince,
-      shownAt: shownAt,
-      reachable: reachable,
-      step: step,
-      loud: loud,
-      steps: steps,
-      firstIds: firstIds,
-      told: told,
-      state: CheckinState.ok,
-      endedBy: CheckinEnd.answer,
-      endedAt: at.isBefore(askedAt) ? askedAt : at,
-      answerNote: note,
-    );
+    return _answered(CheckinState.ok, at: at, words: note, told: told);
   }
+
+  /// The same for "Yardım lazım", until the server says who has heard it.
+  Checkin withHelp({required DateTime at}) =>
+      _answered(CheckinState.help, at: at, told: const []);
+
+  Checkin _answered(
+    CheckinState state, {
+    required DateTime at,
+    required List<CheckinTold> told,
+    String? words,
+  }) => Checkin(
+    id: id,
+    kind: kind,
+    fromIds: fromIds,
+    toId: toId,
+    note: note,
+    noteFromId: noteFromId,
+    askedAt: askedAt,
+    quietSince: quietSince,
+    shownAt: shownAt,
+    reachable: reachable,
+    step: step,
+    loud: loud,
+    steps: steps,
+    firstIds: firstIds,
+    told: told,
+    state: state,
+    endedBy: CheckinEnd.answer,
+    endedAt: at.isBefore(askedAt) ? askedAt : at,
+    answerNote: words,
+  );
 }
 
 extension Checkins on List<Checkin> {
-  /// The question that waits for an answer of this person. After twelve hours the server
-  /// has closed it, also if this phone could not hear of it.
-  Checkin? openTo(String memberId) => firstWhereOrNull(
-    (one) =>
-        one.isOpen &&
-        one.toId == memberId &&
-        clock.now().difference(one.askedAt) < const Duration(hours: 12),
-  );
+  /// The question that waits for an answer of this person.
+  Checkin? openTo(String memberId) =>
+      firstWhereOrNull((one) => one.isOpen && one.toId == memberId);
 }

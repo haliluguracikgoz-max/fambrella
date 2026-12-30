@@ -10,10 +10,10 @@
   "historyNight": "ليلًا",
   "historyOnFoot": "مشيًا، {distance}",
   "historyByVehicle": "بوسيلة نقل، {distance}",
+  "historySwitchedOff": "أُوقفت الحماية",
   "historyNoRecord": "لا توجد بيانات",
   "historyUnnamed": "مكان بلا اسم",
-  "historyPlus": "30 يومًا مع Plus",
   "historyEmpty": "لا شيء محفوظ من هذا اليوم",
-  "historyEmptyToday": "لا شيء اليوم حتى الآن",
+  "historyEmptyToday": "لا شيء حتى الآن",
   "historyEmptyBody": "كان الهاتف مغلقًا، أو كانت مشاركة الموقع متوقفة."
 }

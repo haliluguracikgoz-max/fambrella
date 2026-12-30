@@ -33,7 +33,7 @@ final sharingModule = FeatureModule(
   ],
   personActions: [
     PersonAction.quick(
-      order: 30,
+      order: 40,
       icon: FbIcons.eye,
       label: (l) => l.sharingAction,
       isVisible: (family, member) => family.isMe(member),

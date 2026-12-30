@@ -2,15 +2,13 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { file } from '../lib/app.mjs';
-import { AT, PIXEL, near, soon, talkOf, write } from './stage.mjs';
+import { sleep } from '../lib/time.mjs';
+import { AT, PIXEL, near, recording, soon, talkOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child' };
 
 const read = async (person, talk = person.fid) => person.list(`/conversations/${talk}/messages`);
 const find = async (person, id, talk) => (await read(person, talk)).find((message) => message.id === id);
-
-/** The first bytes of a recording in the format Android makes, and enough after them to be one. */
-const recording = () => file(Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypM4A isomM4A '), Buffer.alloc(4000, 7)]), { filename: 'ses.m4a', type: 'audio/mp4' });
 
 export default feature(4, 'Chat', ({ proves, onPhone }) => {
   proves('One family conversation and private ones between two members.', async ({ household }) => {
@@ -107,13 +105,15 @@ export default feature(4, 'Chat', ({ proves, onPhone }) => {
     assert.ok(!seen.includes('Doğum günü'));
   });
 
-  proves('A message, a photo or a person can be reported from the message or the person\'s page. The report goes to us, never to the family\'s admin, and nobody in the family learns of it.', async ({ household, dev }) => {
+  proves('A message, a photo or a person can be reported from the message or the person\'s page. The report goes to us, never to the family\'s admin, and nobody in the family learns of it.', async ({ household, dev, settled }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
     await mehmet.app.put('/me/photo', file(PIXEL));
     const bad = await write(mehmet, 'Çok kötü bir söz');
-    await zeynep.hears('chat', 'Çok kötü');
+    for (const { screen } of [ayse, mehmet, zeynep]) await screen.open();
+    for (const person of [ayse, zeynep]) await person.hears('chat', 'Çok kötü');
+    await settled(); // the marks of the message have come
+    await sleep('500 ms');
     for (const { phone, screen } of [ayse, mehmet, zeynep]) {
-      await screen.open();
       phone.envelopes.clear();
       screen.events.clear();
     }

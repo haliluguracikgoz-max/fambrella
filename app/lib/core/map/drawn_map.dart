@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import 'package:fambrella/core/map/far_away_faces.dart';
 import 'package:fambrella/core/map/fb_map.dart';
 import 'package:fambrella/core/map/map_colors.dart';
+import 'package:fambrella/core/map/map_copyright.dart';
 import 'package:fambrella/core/map/map_scene.dart';
 import 'package:fambrella/core/map/map_view.dart';
+import 'package:fambrella/core/map/scene_painter.dart';
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:flutter/material.dart';
 
@@ -23,6 +25,7 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
   late MapCamera _camera = widget.setup.camera;
   Offset _shift = Offset.zero;
   MapScene? _scene;
+  (MapView, EdgeInsets)? _told;
 
   @override
   void initState() {
@@ -36,6 +39,7 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
     if (oldWidget.setup.controller != widget.setup.controller) {
       oldWidget.setup.controller?.detach(this);
       widget.setup.controller?.attach(this);
+      _told = null;
     }
   }
 
@@ -53,6 +57,20 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
     if (mounted && context.debugDoingBuild == false) setState(() {});
   }
 
+  /// After the frame, because whoever hears it may want to build something new.
+  void _tell(MapView view, EdgeInsets padding) {
+    if (_told == (view, padding)) return;
+    _told = (view, padding);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.setup.controller
+        ?..zoom.value = view.zoom
+        ..center.value = view.pointAt(
+          padding.deflateRect(Offset.zero & view.size).center,
+        );
+    });
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -62,6 +80,7 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
         constraints.biggest,
         setup.padding,
       ).shifted(_shift);
+      _tell(view, setup.padding);
       final scene = _scene = MapScene(
         setup.items,
         colors: context.colors,
@@ -86,11 +105,6 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
         onPanUpdate: setup.gestures
             ? (details) {
                 setState(() => _shift += details.delta);
-                setup.controller?.center.value = view.pointAt(
-                  setup.padding
-                      .deflateRect(Offset.zero & constraints.biggest)
-                      .center,
-                );
                 setup.onMovedByHand?.call();
               }
             : null,
@@ -98,10 +112,17 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
           child: CustomPaint(
             size: constraints.biggest,
             painter: _MapPainter(view, scene, context.colors, context.type),
-            child: FarAwayFaces(
-              setup.items,
-              view: view,
-              padding: setup.padding,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                MapCopyright(
+                  scene,
+                  view: view,
+                  padding: setup.padding,
+                  isSmall: !setup.gestures,
+                ),
+                FarAwayFaces(setup.items, view: view, padding: setup.padding),
+              ],
             ),
           ),
         ),
@@ -128,20 +149,7 @@ class _MapPainter extends CustomPainter {
     _water(canvas);
     _bridges(canvas);
     _labels(canvas, size);
-    for (final area in scene.areas) {
-      _area(canvas, area);
-    }
-    for (final way in scene.ways) {
-      _way(canvas, way);
-    }
-    for (final marker in scene.markers) {
-      final corner = view.offsetOf(marker.at) - marker.painter.anchor;
-      canvas
-        ..save()
-        ..translate(corner.dx, corner.dy);
-      marker.painter.paint(canvas);
-      canvas.restore();
-    }
+    paintScene(canvas, scene, view);
   }
 
   Path _path(List<(double, double)> points, {bool close = true}) {
@@ -153,13 +161,6 @@ class _MapPainter extends CustomPainter {
     if (close) path.close();
     return path;
   }
-
-  Paint _brush(Color color, double width) => Paint()
-    ..color = color
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round
-    ..strokeJoin = StrokeJoin.round
-    ..strokeWidth = width;
 
   void _parks(Canvas canvas) {
     final paint = Paint()..color = _map.green;
@@ -183,7 +184,7 @@ class _MapPainter extends CustomPainter {
     ..drawPath(_path([..._europe, ..._asia]), Paint()..color = _map.water)
     ..drawPath(
       _path(_goldenHorn, close: false),
-      _brush(_map.water, math.max(3, view.pixels(420, 41.03))),
+      mapBrush(_map.water, math.max(3, view.pixels(420, 41.03))),
     );
 
   void _bridges(Canvas canvas) {
@@ -194,8 +195,8 @@ class _MapPainter extends CustomPainter {
   }
 
   void _road(Canvas canvas, Path path, double width) => canvas
-    ..drawPath(path, _brush(_map.roadEdge, width + 2))
-    ..drawPath(path, _brush(_map.road, width));
+    ..drawPath(path, mapBrush(_map.roadEdge, width + 2))
+    ..drawPath(path, mapBrush(_map.road, width));
 
   /// A bent grid with holes, the same at every look: enough to read as a city.
   void _streets(Canvas canvas, Size size) {
@@ -264,39 +265,10 @@ class _MapPainter extends CustomPainter {
           fontWeight: type.caption.fontWeight,
           fontSize: type.caption.fontSize,
           height: type.caption.height,
-          foreground: _brush(_map.halo, 3),
+          foreground: mapBrush(_map.halo, 3),
         ),
       ).paint(canvas, offset);
       text.paint(canvas, offset);
-    }
-  }
-
-  void _area(Canvas canvas, MapArea area) {
-    final at = view.offsetOf(area.at);
-    final radius = view.pixels(area.radiusM, area.at.lat);
-    canvas
-      ..drawCircle(at, radius, Paint()..color = area.fill)
-      ..drawCircle(at, radius, _brush(area.line, area.lineWidth));
-  }
-
-  void _way(Canvas canvas, MapWay way) {
-    final path = _path([
-      for (final p in way.points) (p.lat, p.lng),
-    ], close: false);
-    if (!way.isDotted) {
-      canvas
-        ..drawPath(path, _brush(way.edge, way.edgeWidth))
-        ..drawPath(path, _brush(way.color, way.width));
-      return;
-    }
-    for (final metric in path.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += MapWay.dotStep) {
-        canvas.drawCircle(
-          metric.getTangentForOffset(d)!.position,
-          MapWay.dot / 2,
-          Paint()..color = way.color,
-        );
-      }
     }
   }
 

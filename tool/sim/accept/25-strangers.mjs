@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { feature } from '../lib/accept.mjs';
-import { shift } from '../lib/geo.mjs';
+import { distance, shift } from '../lib/geo.mjs';
 import { sleep } from '../lib/time.mjs';
 import { AT, PLACES, hides, ids, near, prescribe, running, soon, sosOf, talkOf, write } from './stage.mjs';
 
@@ -15,7 +15,7 @@ function documented() {
     const text = readFileSync(new URL(`../../../docs/api/${name}.md`, import.meta.url), 'utf8').replace(/^```[^]*?^```/gm, '');
     for (const [, code] of text.matchAll(/`([^`\n]+)`/g)) {
       const [, methods, path] = /^((?:GET|POST|PUT|PATCH|DELETE)(?:\/(?:GET|POST|PUT|PATCH|DELETE))*) (…?\/[^\s?]*)/.exec(code) ?? [];
-      if (!path || /^\/(me|auth|v1|invites|notifications|billing|families$|dev|device)\b/.test(path)) continue;
+      if (!path || /^\/(me|auth|v1|invites|notifications|families$|dev|device|customers)\b/.test(path)) continue; // `customers` is at RevenueCat
       for (const method of methods.split('/')) calls.add(`${method} ${path.replace(/^(\/families\/:fid|…)/, '')}`);
     }
   }
@@ -61,7 +61,7 @@ function callsOf(world, { ayse, zeynep, place, med, dose, trip, timer, question,
     'PUT /members/:mid/emergency-contacts': [`/members/${mid}/emergency-contacts`, { items: [] }],
     'POST /reports': ['/reports', { id, kind: 'member', targetId: mid, reason: 'other' }],
     'GET /invites': ['/invites'], 'POST /invites': ['/invites', { role: 'adult' }], 'DELETE /invites/:id': [`/invites/${invite.id}`],
-    'GET /feed': ['/feed'], 'GET /plan': ['/plan'], 'GET /notification-prefs': ['/notification-prefs'],
+    'GET /feed': ['/feed'], 'GET /notification-prefs': ['/notification-prefs'],
     'PUT /notification-prefs': ['/notification-prefs', { arrivals: true, battery: true, moods: true, chat: true, calendar: true, lists: true, meds: true, family: true }],
     'GET /locations': ['/locations'], 'GET /shares': ['/shares'], 'PUT /shares': ['/shares', { mode: 'precise' }],
     'PUT /shares/:memberId': [`/shares/${mid}`, { mode: 'precise' }],
@@ -73,6 +73,7 @@ function callsOf(world, { ayse, zeynep, place, med, dose, trip, timer, question,
     'GET /place-events': [`/place-events?memberId=${mid}`],
     'GET /trips': ['/trips?status=active'], 'GET /trips/:id': [`/trips/${trip.id}`],
     'POST /trips': ['/trips', { id, dest: { placeId: place.id }, followerIds: [mid] }], 'POST /trips/:id/end': [`/trips/${trip.id}/end`],
+    'POST /trips/estimate': ['/trips/estimate', { dest: { placeId: place.id } }], 'GET /trips/:id/way': [`/trips/${trip.id}/way`],
     'POST /checkins': ['/checkins', { id, memberIds: [mid] }], 'GET /checkins': ['/checkins?state=open'],
     'GET /checkins/:id': [`/checkins/${question.id}`], 'POST /checkins/:id/settle': [`/checkins/${question.id}/settle`],
     'POST /checkins/:id/answer': [`/checkins/${question.id}/answer`, { answer: 'ok' }], 'POST /checkins/:id/cancel': [`/checkins/${question.id}/cancel`],
@@ -242,6 +243,10 @@ export default feature(25, 'Strangers, people who left, and what a viewer may no
     await write(zeynep, 'Artık yok');
     await zeynep.phone.safe();
     await mehmet.phone.envelopes.next('sos.end');
+    await stage.settled();
+    await sleep('500 ms');
+    await mehmet.phone.envelopes.none(({ type }) => type !== 'config.changed', { during: 0 }); // the SOS stood in it until now
+    mehmet.phone.envelopes.clear();
     await zeynep.phone.batteryAt(9);
     await mehmet.phone.envelopes.none();
     await mehmet.screen.events.none(({ type }) => type !== 'sos.changed');
@@ -306,8 +311,17 @@ export default feature(25, 'Strangers, people who left, and what a viewer may no
       for (const path of ['', '/locations', '/shares', `/members/${zeynep.id}/history?day=${world.today()}`, `/place-events?memberId=${zeynep.id}`, '/feed', '/today', '/trips?status=active']) {
         answers.push((await person.app.ask('GET', `/families/${person.fid}${path}`)).body);
       }
-      const theirs = JSON.parse(JSON.stringify(answers), (key, value) => (key === 'geofences' || (value?.name === 'Okul' && 'radiusM' in value) ? undefined : value));
+      const circles = [];
+      const theirs = JSON.parse(JSON.stringify(answers), (key, value) => {
+        if (value?.approximate) circles.push(value.point);
+        return value?.approximate || key === 'geofences' || (value?.name === 'Okul' && 'radiusM' in value) ? undefined : value;
+      });
       hides(theirs, ...way, ...way.map((spot) => shift(spot, 0, 320)));
+      // The middle of a circle lies near one of these spots in one run of twelve, by chance. It betrays nothing as long as
+      // it does not follow her: either it stays where it is, or it is far away.
+      assert.equal(circles.length > 0, person === can);
+      const apart = circles.map((point) => distance(point, circles[0]));
+      assert.ok(circles.every((one) => circles.every((other) => distance(one, other) < 1 || distance(one, other) > 1000)), `the circle goes with her: ${apart.map(Math.round)} m`);
       assert.equal((await person.sees(zeynep)).presence.place, null);
       assert.ok(!(await person.list('/feed')).some(({ type }) => type.startsWith('place.a') && type !== 'place.added'), `${person.name} reads where she arrived`);
     }

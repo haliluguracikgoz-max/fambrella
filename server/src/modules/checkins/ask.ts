@@ -65,6 +65,7 @@ async function refuse(ctx: Ctx, me: Member, person: Member): Promise<AppError | 
     const key = sos.kind === 'silent' ? 'checkins.hides' : 'checkins.needsHelp';
     return new AppError('conflict', { text: { key, params: { name } }, details: { sosId: sos.sosId } });
   }
+  if (person.offSince) return new AppError('conflict', { text: { key: 'checkins.off', params: { name } } });
   const now = ctx.clock.now();
   const lately = await ctx.db
     .select({ at: checkinAsks.at })
@@ -106,7 +107,7 @@ export async function askBySystem(ctx: Ctx, person: Member, why: Cause): Promise
     await oneAfterTheOther(ctx, [person]);
     // An SOS says it louder. Of a silent one nothing may be noticed, so then everything goes on as it always does.
     const sos = await ctx.emergencies.running(person.userId);
-    if (sos && sos.kind !== 'silent') return;
+    if (person.offSince || (sos && sos.kind !== 'silent')) return;
     const open = await lockOpen(ctx, person.id);
     if (!open) {
       const { id } = await send(ctx, person, await create(ctx, person, why));

@@ -108,7 +108,7 @@ export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
     for (const person of [ayse, mehmet]) {
       const { data, notify } = await ends(person, id);
       assert.deepEqual([data.reason, data.endedBy], ['expired', null]);
-      assert.match(wordsOf({ notify }), /onayla|doğrula|teyit|kimse/i);
+      assert.match(wordsOf({ notify }), /onayla|doğrula|teyit|kimse|bildirmedi/i);
     }
     await soon(() => assert.equal(zeynep.phone.emergency, null));
   });
@@ -131,7 +131,7 @@ export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
     }
   });
 
-  proves('signing out', async ({ household }) => {
+  proves('signing out', async ({ household, world }) => {
     const { ayse, mehmet } = await household(FAMILY);
     await mehmet.phone.goTo(AT.work);
     const { id } = await mehmet.phone.sos();
@@ -140,6 +140,7 @@ export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
     await soon(async () => near((await sosOf(ayse, id))?.point, AT.karakoy), { within: '11 s' });
     await mehmet.phone.safe();
     await ends(ayse, id);
+    await world.pass('2 min'); // the phone still hears the answer to its last call
     await soon(() => assert.equal(mehmet.phone.signedOut, true));
   });
 

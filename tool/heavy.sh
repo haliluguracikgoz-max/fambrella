@@ -6,11 +6,16 @@ slot="${1:?slot}"; shift
 case "$slot" in gradle) n=1;; flutter) n=2;; node) n=3;; emulator) n=1;; *) echo "unknown slot $slot" >&2; exit 64;; esac
 root="/c/src/fb-locks"; mkdir -p "$root/queue"
 # Whoever came first goes first: everybody who waits has a ticket named after the second it came and its process.
-# Many wait at the same time, so a round of waiting starts no program but `sleep`.
+# Many wait at the same time, and each program that starts costs the whole PC something (the virus scanner looks at
+# every one), so a round of waiting starts none at all: it reads from a pipe into which nobody ever writes.
+quiet="$root/.quiet.$$"
+if mkfifo "$quiet" 2>/dev/null && exec 8<>"$quiet"; then rm -f "$quiet"; pause() { read -rt "$1" -u 8 _ || true; }; else pause() { sleep "$1"; }; fi
 printf -v came '%(%s)T' -1
 held=""; ticket="$root/queue/$slot.$came.$$"
 release() { [ -n "$held" ] && rm -rf "$held"; [ -n "$ticket" ] && rm -f "$ticket"; held=""; ticket=""; }
-trap release EXIT INT TERM
+trap release EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 : > "$ticket"
 round=0
 while [ -z "$held" ]; do
@@ -41,7 +46,7 @@ while [ -z "$held" ]; do
     printf -v now '%(%s)T' -1
     echo "[heavy] waiting for a $slot slot ($((now - came))s, $ahead before me)" >&2
   fi
-  round=$((round + 1)); sleep $((ahead < 4 ? 3 + ahead * 2 : 10))
+  round=$((round + 1)); pause $((ahead < 4 ? 3 + ahead * 2 : 10))
 done
 rm -f "$ticket"; ticket=""
 # Low memory slows everybody down, so wait a little for others to finish, but never for ever.
@@ -50,7 +55,7 @@ free_mb() { awk '/^MemFree/ {print int($2 / 1024); found = 1} END {if (!found) p
 waited=0
 while [ "$(free_mb)" -lt "$need" ] && [ "$waited" -lt 240 ]; do
   [ $((waited % 60)) -eq 0 ] && echo "[heavy] waiting for memory: $(free_mb) MB free, $need MB wanted" >&2
-  sleep 5; waited=$((waited+5))
+  pause 5; waited=$((waited+5))
 done
 "$@"; code=$?
 exit $code

@@ -13,6 +13,7 @@ import { setTimeout as timer } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { SPOTS } from './family/tracks.mjs';
 import { shift } from './lib/geo.mjs';
+import { errorsIn } from './lib/logged.mjs';
 import { Run } from './lib/people.mjs';
 import { startServer } from './lib/server.mjs';
 import { ms } from './lib/time.mjs';
@@ -45,6 +46,9 @@ async function forAll(items, atOnce, work) {
 
 const calls = new Times(); //      what a phone or an app waits for
 const arrivals = new Times(); //   from the tap of one person to the phone of another
+const count = () => calls.read().reduce((sum, kind) => sum + kind.count, 0);
+const tapped = new Map();
+const tap = (key, what) => tapped.set(key, { what, at: performance.now(), phones: new Set() });
 const failed = new Map();
 const limited = new Map(); //      refused because one person did something too often, which is as it should be
 const plain = (text) => text.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id').slice(0, 110);
@@ -82,8 +86,8 @@ try {
   for (const [title, list] of [['Did not work', failed], ['Refused, because somebody did it too often', limited]]) {
     if (list.size) console.log(`\n${title}\n${[...list].map(([what, many]) => `${String(many).padStart(7)}  ${what}`).join('\n')}`);
   }
-  const errors = [...log, ...server.log].filter((line) => line.includes('"level":"error"'));
-  if (errors.length) console.log(`\nThe server logged ${errors.length} errors, first: ${errors[0].slice(0, 500)}`);
+  const errors = errorsIn([...log, ...server.log]);
+  if (errors.length) console.log(`\nThe server logged ${errors.length} errors, first: ${errors[0]}`);
   process.exitCode = failed.size || errors.length ? 1 : 0;
 } finally {
   life.abort();
@@ -126,14 +130,16 @@ function measure({ app, phone }) {
   }
   const add = phone.envelopes.add.bind(phone.envelopes);
   phone.envelopes.add = (envelope) => {
-    const sent = tapped.get(envelope.notify?.body?.match(/№\w+/)?.[0]) ?? tapped.get(envelope.data?.sosId) ?? tapped.get(envelope.data?.sirenId);
-    if (sent && envelope.priority !== 'silent' && !/end|stop|cancel/.test(envelope.type)) arrivals.add(sent.what, performance.now() - sent.at);
+    const { type, data, notify } = envelope;
+    const key = { 'chat.message': notify?.body?.match(/№\w+/)?.[0], 'sos.start': data?.sosId, 'siren.start': data?.sirenId }[type];
+    const sent = tapped.get(key);
+    if (sent && !sent.phones.has(phone)) {
+      sent.phones.add(phone); // an alert may come once more, for example with who is coming
+      arrivals.add(sent.what, performance.now() - sent.at);
+    }
     add(envelope);
   };
 }
-const tapped = new Map();
-const tap = (key, what) => tapped.set(key, { what, at: performance.now() });
-
 /** One family until the end: everybody moves, somebody writes, looks at the map, asks, and now and then there is an alarm. */
 async function live(family) {
   const people = Object.values(family);
@@ -222,8 +228,6 @@ async function stage(duration) {
     ...{ working: seen.working, waiting: seen.waiting, open: seen.open },
   };
 }
-
-const count = () => calls.read().reduce((sum, kind) => sum + kind.count, 0);
 
 function printCalls() {
   const table = (title, times) => {

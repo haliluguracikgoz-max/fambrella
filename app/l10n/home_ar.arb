@@ -1,7 +1,21 @@
 {
   "@@locale": "ar",
   "homeDirections": "الاتجاهات",
-  "homeOffline": "بلا إنترنت. هذه آخر المواقع المعروفة.",
-  "homeAlone": "اجمع عائلتك تحت المظلّة",
-  "homeAloneBody": "ابدأ بدعوة أول فرد. سيظهر هنا فور انضمامه."
+  "homeOffline": "لا يوجد إنترنت، قد تكون المواقع قديمة",
+  "homeCentre": "توسيط الخريطة",
+  "homeGone": "هذا الشخص لم يعد في العائلة",
+  "homeMe": "{spot, select, home{أنت في البيت} school{أنت في المدرسة} work{أنت في العمل} moving{أنت في الطريق} other{أنت هنا}}",
+  "homeMeUnknown": "موقعك غير معروف",
+  "homeInsideCircle": "داخل هذه الدائرة",
+  "homeShareAgain": "المشاركة من جديد",
+  "homeShareAgainBody": "سيرى كلٌّ منكما الآخر من جديد",
+  "homeShareAgainOneWay": "المشاركة متوقفة من الطرف الآخر أيضًا",
+  "homeTheirProtectionOff": "لا تصل الصفّارة ولا «كيف حالك؟» إلى الهاتف الآن. لكن نداء الاستغاثة منه ما زال يعمل.",
+  "homeSms": "رسالة نصية",
+  "homeProtectionOff": "الحماية متوقفة",
+  "homeProtectionOffBody": "عائلتك لا تصل إليك، لكن SOS ما زال يعمل",
+  "homeSwitchOn": "تشغيل الحماية",
+  "homeAlone": "تحت المظلّة متّسع للجميع",
+  "homeAloneBody": "عندما ينضمّ أحد إلى العائلة، يرى كلٌّ منكما الآخر هنا.",
+  "homeAloneInvite": "دعوة شخص"
 }

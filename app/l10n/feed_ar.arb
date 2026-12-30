@@ -16,7 +16,7 @@
   "feedTripStarted": "{who, select, other{في الطريق}}",
   "feedTripArrivedAt": "{who, select, me{وصولك: {time}} us{وصولكم: {time}} other{الوصول: {time}}}",
   "feedTripArrived": "{who, select, me{وصلت} us{وصلتم} other{وصول}}",
-  "feedTripOver": "انتهت الرحلة",
+  "feedTripOver": "تم إنهاء الرحلة",
   "feedOver": "الانتهاء: {time}",
   "feedOk": "أنا بخير",
   "feedOkAt": "«أنا بخير»، {time}",
@@ -37,7 +37,7 @@
   "feedPhoneOffAt": "أُغلق، والبطارية {level}",
   "feedPhoneOn": "أُعيد تشغيله",
   "feedPhoneOnAt": "إعادة التشغيل: {time}",
-  "feedDoseMissed": "فاتت جرعة الساعة {time}",
+  "feedDoseMissed": "ربما فاتت جرعة الساعة {time}",
   "feedDoseLate": "أُخذت جرعة الساعة {time} متأخرة",
   "feedMedLow": "{n, plural, zero{نفد الدواء} one{يكفي يومًا واحدًا} two{يكفي يومين} few{يكفي {n} أيام} many{يكفي {n} يومًا} other{يكفي {n} يوم}}",
   "feedMedsLow": "على وشك النفاد",
@@ -49,8 +49,8 @@
   "feedEventNewDay": "التاريخ الجديد: {day}",
   "feedEventRemoved": "أُلغي",
   "feedJoined": "{n, plural, zero{لا أحد جديد في العائلة} one{فرد جديد في العائلة} two{فردان جديدان في العائلة} few{{n} أفراد جدد في العائلة} many{{n} فردًا جديدًا في العائلة} other{{n} فرد جديد في العائلة}}",
-  "feedMemberLeft": "مغادرة العائلة",
-  "feedMemberRemoved": "إزالة من العائلة",
+  "feedMemberLeft": "خروج من مجموعة العائلة",
+  "feedMemberRemoved": "إزالة من مجموعة العائلة",
   "feedNewRole": "{role, select, owner{دور جديد: إدارة العائلة} admin{دور جديد: من المشرفين} adult{دور جديد: شخص بالغ} elder{دور جديد: من كبار العائلة} child{دور جديد: من 13 إلى 17 سنة} caregiver{دور جديد: من مقدّمي الرعاية} other{دور جديد}}",
   "feedPlaceAdded": "{n, plural, zero{لا أماكن جديدة} one{مكان جديد} two{مكانان جديدان} few{{n} أماكن جديدة} many{{n} مكانًا جديدًا} other{{n} مكان جديد}}"
 }

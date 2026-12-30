@@ -93,6 +93,8 @@ function plain(seen: Record<string, Json>, people: People): Json {
       .replaceAll(people.kemal.familyId, 'family')
       .replaceAll(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, 'id')
       .replaceAll(/"[\w-]{40,}(\.[\w-]+)*"/g, '"token"')
+      // The phones here answer at once. One that was spared takes a second or two, as in real life: `checkins/spared.ts`.
+      .replaceAll(/(T\d\d:\d\d:\d)\d\.(?!000)\d{3}Z/g, '$10.000Z')
       // Where his own circle lies hangs on a secret of his own.
       .replaceAll(/"myCircle":\{[^}]*\}/g, '"myCircle":"his own"'),
     (_, value: Json) => (Array.isArray(value) && value.every(isDated) ? inOrder(value) : value),
@@ -184,7 +186,9 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
   if (isSilent) {
     await end(zeynep, sosId);
   } else {
-    // She has the talk open, and the app is back a moment before the rest of the phone.
+    // She has the talk open, and the app is back a moment before the rest of the phone. It can only say that she has
+    // read what it has fetched.
+    for (const id of [alone, together]) await zeynep.get(`/conversations/${id}/messages`);
     await reads();
     await zeynep.phone.online();
   }

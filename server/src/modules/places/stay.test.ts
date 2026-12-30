@@ -344,6 +344,26 @@ describe('messages from the phone about a circle', () => {
     expect(cross(SCHOOL, back, exit(40), elsewhere)).toBe(back);
   });
 
+  test('what was recorded before the exit and comes after it opens no second stay', () => {
+    const gone = cross(SCHOOL, there, exit(180, point(230, 180)), elsewhere)!;
+    expect(gone.leftAt).toEqual(at(180));
+    for (const minutes of [100, 180]) {
+      expect(follow(SCHOOL, gone, point(12, minutes, 'still'), elsewhere)).toBe(gone);
+    }
+    expect(follow(SCHOOL, gone, point(12, 200, 'still'), elsewhere)).toMatchObject({
+      enteredAt: at(200),
+      awayAt: at(180),
+    });
+  });
+
+  test('an exit that came first is no sign that they were elsewhere before they came in', () => {
+    const gone = cross(SCHOOL, null, exit(40), []);
+    expect(follow(SCHOOL, gone, point(12, 20, 'still'), [])).toMatchObject({
+      enteredAt: at(20),
+      awayAt: null,
+    });
+  });
+
   test('driving through is no arrival', () => {
     const stay = entered(12, point(140, 12, 'vehicle'));
     const doubt = cross(SCHOOL, stay, exit(12.5, point(-160, 12.5, 'vehicle')), elsewhere);

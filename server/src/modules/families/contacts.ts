@@ -5,6 +5,7 @@ import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import type { Contact } from '../../core/silentChoices.ts';
 import { closeContacts } from '../../db/schema/index.ts';
+import { contactsOn, keepContacts } from '../review/contacts.ts';
 import { tellCloseContacts, tellEmergencyContacts } from './messages.ts';
 import { personIn, refreshPhones, refreshScreens } from './people.ts';
 
@@ -54,10 +55,16 @@ export async function whoReliesOn(ctx: Ctx, { id }: Pick<Member, 'id'>): Promise
   return chosen;
 }
 
-/** Whoever may change them may see them, and nobody else. */
-export async function emergencyContactsOf(ctx: Ctx, me: Member, memberId: string): Promise<Contact[]> {
+/** Whoever may change them may see them, and nobody else. `deviceId`: the device of whoever asks. */
+export async function emergencyContactsOf(
+  ctx: Ctx,
+  me: Member,
+  memberId: string,
+  deviceId: string,
+): Promise<Contact[]> {
   const person = await ctx.access.member(me, memberId);
   ctx.access.require(me, 'emergencyContacts.edit', person);
+  if (await ctx.accounts.isReview(me.userId)) return contactsOn(ctx, deviceId, person.id);
   return ctx.emergencies.contacts(person);
 }
 
@@ -65,10 +72,15 @@ export async function setEmergencyContacts(
   ctx: Ctx,
   me: Member,
   memberId: string,
+  deviceId: string,
   wanted: Contact[],
 ): Promise<void> {
   await ctx.db.transaction(async () => {
-    const before = await emergencyContactsOf(ctx, me, memberId);
+    const before = await emergencyContactsOf(ctx, me, memberId, deviceId);
+    // Many testers share one account, so what one of them enters stays on that phone.
+    if (await ctx.accounts.isReview(me.userId)) {
+      return keepContacts(ctx, { deviceId, memberId, userId: me.userId }, wanted);
+    }
     if (isDeepStrictEqual(before, wanted)) return;
     const person = await ctx.access.member(me, memberId);
     await ctx.emergencies.setContacts(person, wanted, me);

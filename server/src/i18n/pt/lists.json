@@ -1,1 +1,13 @@
-{}
+{
+  "shopping": "Compras",
+  "tasks": "Tarefas",
+  "taskFor": "{name} passou {n, plural, =1 {uma tarefa} other {# tarefas}} para você",
+  "tasksFor": "Você tem {n} novas tarefas",
+  "errandFor": "{name} pediu para você comprar {n, plural, =1 {uma coisa} other {# coisas}}",
+  "errandsFor": "Pediram para você comprar {n} coisas",
+  "andMore": "{items} e mais {n}",
+  "today": "Hoje",
+  "tomorrow": "Amanhã",
+  "day": "{day}",
+  "gone": "Esta lista foi apagada."
+}

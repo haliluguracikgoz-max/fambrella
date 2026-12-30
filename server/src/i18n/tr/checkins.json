@@ -47,5 +47,6 @@
   "tooOften": "{name} için son bir saatte üç kez sordun. Biraz bekle ya da ara.",
   "needsHelp": "{name} yardım istiyor. Sormak yerine SOS sayfasını aç.",
   "hides": "{name} sessizce yardım istiyor. Arama, mesaj atma, soru da sorma.",
-  "tooOld": "Bu sorunun üzerinden bir günden fazla geçti."
+  "tooOld": "Bu sorunun üzerinden bir günden fazla geçti.",
+  "off": "{name}: Fambrella telefonunda kapalı, sorun ulaşmaz. Ara."
 }

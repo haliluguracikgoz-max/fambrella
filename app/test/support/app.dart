@@ -48,6 +48,10 @@ class TestApp {
         'app.language': look.language.code,
         if (me != null) ...{
           'user.setup': 'done',
+          // Elders are asked once whether they would like the big buttons.
+          'user.simple.suggested': 'done',
+          // The real button stands on the SOS tab, not the one for practice.
+          'user.sosTried': 'yes',
           'user.memberships': jsonEncode(listToJson([membershipJson(me: me)])),
         },
       }) {
@@ -56,6 +60,7 @@ class TestApp {
       ..answer('GET /me', {
         'user': userJson(id: me),
         'memberships': [membershipJson(me: me)],
+        'licence': licenceJson(),
       })
       ..answer('GET $familyPath', familyJson(me: me))
       ..answer('GET $familyPath/shares', sharesJson(me: me));
@@ -158,6 +163,8 @@ class TestApp {
     await tester.pumpWidget(const SizedBox());
     container.dispose();
     await _network.close();
+    // What was asked in the last moment still gets its answer.
+    await tester.pump(const Duration(milliseconds: 1));
   }
 
   /// Closes the app also after a failure, otherwise the next test would find the rest of

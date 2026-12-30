@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
-import { Track } from '../lib/geo.mjs';
+import { Track, distance } from '../lib/geo.mjs';
 import { about } from '../lib/people.mjs';
 import { sleep } from '../lib/time.mjs';
 import { AT, PLACES, ids, prescribe, running, same, soon, sosOf, write } from './stage.mjs';
@@ -62,7 +62,8 @@ export default feature(26, 'Everything twice, and a quiet configuration', ({ als
       for (const person of [ayse, mehmet]) await once(person, 'sos.end', 'its end');
       const kinds = (await ayse.list('/feed')).map(({ type }) => type);
       same(kinds.filter((kind) => kind.startsWith('sos.')), ['sos.started', 'sos.ended']);
-      assert.equal((await dev.mail(ayse.email)).filter(({ kind }) => kind === 'sos').length, 1);
+      const subjects = (await dev.mail(ayse.email)).filter(({ kind }) => kind === 'sos').map(({ subject }) => subject);
+      assert.deepEqual([subjects.length, new Set(subjects).size], [2, 2], `one mail at the start and one at the end, not ${subjects}`);
     });
 
     also(`Buttons, arrivals and positions count once when the phone sends them ${how}`, async (stage) => {
@@ -85,7 +86,12 @@ export default feature(26, 'Everything twice, and a quiet configuration', ({ als
       await once(ayse, says('Zeynep', 'Okul'), 'her arrival');
       assert.equal((await ayse.list(`/place-events?memberId=${zeynep.id}`)).length, 1);
       const { points } = await ayse.get(`/members/${zeynep.id}/history?day=${world.today()}`);
-      assert.equal(new Set(points.map(([at]) => at)).size, points.length);
+      // The phone itself says twice within a moment that she is there: with a position and at the fence.
+      const said = ([sec, lat, lng]) => new Set(zeynep.phone.said.filter((one) => Math.abs(one.at / 1000 - sec) <= 1 && distance(one, { lat, lng }) < 3).map(({ at }) => at)).size;
+      for (const point of points) {
+        const times = points.filter((other) => JSON.stringify(other) === JSON.stringify(point)).length;
+        assert.ok(times <= said(point), `a position stands there ${times} times, and the phone told of it ${said(point)} times`);
+      }
 
       await ayse.make('/checkins', { memberIds: ids(zeynep) });
       await zeynep.phone.press(await zeynep.phone.envelopes.next('checkin.ask'), 'Yardım lazım');

@@ -32,9 +32,10 @@ internal object Samples {
         val seen: Long? = 2,
         val state: String = "ok",
         val battery: Int? = 64,
+        val photo: String? = null,
     ) {
-        fun with(place: String? = this.place, since: Long? = this.since, seen: Long? = this.seen, state: String = this.state, battery: Int? = this.battery, name: String = this.name) =
-            Member(id, name, color, place, since, seen, state, battery)
+        fun with(place: String? = this.place, since: Long? = this.since, seen: Long? = this.seen, state: String = this.state, battery: Int? = this.battery, name: String = this.name, photo: String? = this.photo) =
+            Member(id, name, color, place, since, seen, state, battery, photo)
     }
 
     val ayse = Member("m-ayse", "Ayşe", 2, "İş", 190)
@@ -45,7 +46,10 @@ internal object Samples {
     val kemal = Member("m-kemal", "Kemal", 6, "Ev", 60 * 14, battery = 88)
     val elif = Member("m-elif", "Elif", 3, "Spor salonu", 40, battery = 55)
 
-    fun summary(vararg others: Member, updated: Long = 1, change: JsonObjectBuilder.() -> Unit = {}): Summary = DeviceConfig.parse(
+    fun summary(vararg others: Member, updated: Long = 1, change: JsonObjectBuilder.() -> Unit = {}): Summary =
+        config(*others, updated = updated, change = change).summary!!
+
+    fun config(vararg others: Member, updated: Long = 1, change: JsonObjectBuilder.() -> Unit = {}): DeviceConfig = DeviceConfig.parse(
         buildJsonObject {
             put("version", 1)
             putJsonObject("summary") {
@@ -58,7 +62,7 @@ internal object Samples {
                         put("memberId", m.id)
                         put("name", m.name)
                         put("colorIndex", m.color)
-                        put("photoUrl", JsonNull)
+                        put("photoUrl", m.photo)
                         put("state", m.state)
                         put("placeName", m.place)
                         put("since", m.since?.let { ago(it).toIso() })
@@ -71,7 +75,7 @@ internal object Samples {
                 change()
             }
         },
-    )!!.summary!!
+    )!!
 
     fun JsonObjectBuilder.question(from: Member?, help: Boolean = true) = putJsonObject("question") {
         put("checkinId", "c-1")

@@ -1,6 +1,78 @@
 # Testing from the outside
 
-`tool/sim/` proves the 23 features the way a family would notice them: virtual phones that speak `docs/api/`, nothing else. They were written from the documents alone, without looking at the server's code. When the server behaves differently, that is reported and the test stays as it is.
+`tool/sim/` proves the features the way a family would notice them: virtual phones that speak `docs/api/`, nothing else. The tests were written from the documents alone, without looking at the server's code. When the server behaves differently, that is reported and the test stays as it is. A test is changed only when it judged something the documents do not promise, and the commit says so.
+
+## What there is
+
+| | On GitHub | Here |
+|---|---|---|
+| Every feature | `bash tool/check.sh family` | `bash tool/heavy.sh node node tool/sim/accept.mjs 5 9` (only these chapters) |
+| The licence in the app | part of `family` | `bash tool/heavy.sh flutter node tool/sim/licence.mjs` |
+| Many families at once | `bash tool/check.sh load` | not here, it needs the whole PC |
+| The virtual phones themselves | part of `server` | `node --test tool/sim/test/` |
+| A family that lives | | `node tool/sim/family.mjs` |
+| A server on the internet | | `REVIEW_CODE=... node tool/sim/far.mjs` |
+
+Only what is committed is checked on GitHub. Whole counts belong there: on a busy PC a test runs out of time for no reason of ours.
+
+## The features
+
+Each test in `tool/sim/accept/` quotes the sentence of [FEATURES.md](FEATURES.md) that it proves, word for word. So whoever changes a sentence there finds out which test spoke of it, and `node tool/sim/accept.mjs --open` lists in a second, without a server, the sentences nobody tests and the quotes that no longer stand there. A chapter without any file is an error.
+
+The table at the end counts:
+
+- **proven**: seen from the outside.
+- **on a phone**: a promise that cannot be seen from outside, mostly because only a real phone can keep it, for example that a siren is audible. A few are about the store, our backups or our mail. The reason stands beside each. Nobody has proven these here.
+- **not built**: the server does not know the call yet.
+- **failed**: with the difference and the last things the phones did. `tool/check.sh` names the file with the whole log.
+- **untested**: nobody has written a test.
+
+Chapters 1 to 23 are the features, 0 is signing in, 24 what concerns all of them. 25 is about strangers and people who left, 26 about calls that come twice, 27 tells stories across several features, 28 walks the ways of Google's reviewers in `store/console/reviewer.md`, 29 is the subscription.
+
+Every test has people and a family of its own, and moves the clock of its server: hours pass in seconds. Whatever a test is about, it also fails when a phone was refused something it did by itself, got a notification with a hole in its text, was woken by something that is no emergency, or when a name, a position, a text or a token stands in the server's log.
+
+Two comparisons are worth knowing, because they find what nobody thought of. `accept/compare.mjs` lets two families live through the same and lists every difference one member could see: so somebody who is left out of a silent SOS cannot tell it from a phone that is switched off. And 26 sends every call twice.
+
+## The licence in the app
+
+`tool/sim/licence.mjs` starts the server and beside it a small RevenueCat, which answers in their format and sends signed hooks. Then the data layer of the app itself, `app/test/real/licence_test.dart`, signs in on several phones with one e-mail, buys, runs out, deletes the account and comes back. Without that server the test skips itself, so it stays in the suite of the app. It needs `npm ci` in `server/`, Flutter in the PATH and no key. It does not cover the pages, the native part, the real RevenueCat or Google. `SIM_APP=<folder>` takes the app of another checkout.
+
+## The family that lives
+
+`node tool/sim/family.mjs` starts a server on port 8787 with a family in Istanbul that has seven days behind it, and prints an invitation for a real phone. It goes on with its day and takes commands such as `sos nermin`, `battery can 9` or `trip ayse ev`; `help` lists them. The homes and schools are public places, and the numbers belong to nobody.
+
+`licence mehmet ended` shows what the app looks like when somebody has not paid, on their phone and on all the others. It also works for any address, so for your own phone too.
+
+## A server on the internet
+
+`node tool/sim/far.mjs` lives with the simulated member of the family that Google's testers get, for a day if nobody stops it: it opens the app, asks for a siren, a question, an SOS and a walk, calls for help itself, and says in the end how long everything took, what never arrived and how often the connection was closed. It needs the code of that account in `REVIEW_CODE`, and never runs while a shop is testing, because all testers share that family.
+
+## Load
+
+200 families with five members, all on their way at once, as often as real phones report. One GitHub machine carries the database, the server and all phones on 4 processors, so these numbers compare one version with another and do not promise anything about Railway.
+
+| 30 December 2026, ed78730d | half under | 95 % under |
+|---|---|---|
+| a position | 36 ms | 531 ms |
+| the configuration of a phone | 411 ms | 711 ms |
+| opening the app | 24 ms | 207 ms |
+| a message on the other phone | 23 ms | 200 ms |
+| a siren on the other phone | 21 ms | 180 ms |
+| an SOS on the other phone | 87 ms | 270 ms |
+
+76 calls a second, 0.67 processors, 450 MB, 4 of 20 database connections, no deadlock. After a restart of 2 seconds all 1000 phones were back within 17. In the second half of the job 5,000 phones only hold their connection: 22 KB each, and all are back 20 seconds after a restart.
+
+**The one processor that Node can use gives way first**, far before the database: at twice as many calls (106 a second) it is busy to 96 %, and 5 % of the positions wait longer than 2.3 seconds.
+
+**Look at a call that does nothing before you compare two runs.** It shows how fast the machine was, and everything else follows it:
+
+| | 2d88256 | b86648b | 4b79e7d7 | ed78730d |
+|---|---|---|---|---|
+| a call that does nothing, 95 % under | 27 ms | 54 ms | 67 ms | 17 ms |
+| a position, half under | 31 ms | 274 ms | 422 ms | 36 ms |
+| processors the server used | 0.59 | 0.76 | 0.86 | 0.67 |
+
+The third looked twelve times slower than the last, and the code that takes positions was the same in both.
 
 ## Contract questions
 

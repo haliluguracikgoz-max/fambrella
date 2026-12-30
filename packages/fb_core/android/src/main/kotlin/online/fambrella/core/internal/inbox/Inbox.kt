@@ -1,6 +1,8 @@
 package online.fambrella.core.internal.inbox
 
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -30,6 +32,8 @@ internal class Inbox(
     private val locks: WakeLocks?,
     private val serverNow: () -> Long,
     private val host: Host,
+    /** Where everything that is not critical is handled, so that it can hold up no thread that an emergency needs. */
+    private val ordinary: CoroutineContext = EmptyCoroutineContext,
 ) {
     /** What the inbox needs from the core. */
     interface Host : Notes {
@@ -74,7 +78,7 @@ internal class Inbox(
     /** Envelopes from the server. Returns at once; the phone stays awake until they are handled. */
     fun receive(items: List<JsonObject>) {
         if (items.isEmpty()) return
-        val held = locks?.take("inbox")
+        val held = locks?.take()
         scope.launch {
             try {
                 items.mapNotNull { accept(it) }.forEach { it.join() }
@@ -87,7 +91,7 @@ internal class Inbox(
     /** Something this phone tells itself, for example a reminder. Goes the same way, without the server. */
     fun receiveLocal(envelope: Envelope) {
         if (!recent.add(envelope.id)) return
-        val held = locks?.take("inbox")
+        val held = locks?.take()
         scope.launch {
             try {
                 inOrder(envelope) { process(envelope, local = true) }.join()
@@ -149,7 +153,7 @@ internal class Inbox(
         }
         // Written down first and confirmed then: from the confirmation on nobody sends it again. When the disk does
         // not work, the person is told anyway.
-        val new = guarded(::failed) { withTimeoutOrNull(STORE_MS) { store.remember(id, json, serverNow()) } } ?: true
+        val new = guarded(::failed) { withTimeoutOrNull(STORE_MS) { store.remember(id, json, serverNow(), first = envelope.priority == Priority.Critical) } } ?: true
         host.confirm(listOf(id))
         if (!new) return null
         listenFor(envelope)
@@ -161,7 +165,7 @@ internal class Inbox(
         val subject = InboxRules.subject(envelope)
         synchronized(tails) {
             val before = tails[subject]
-            val job = scope.launch {
+            val job = scope.launch(if (envelope.priority == Priority.Critical) EmptyCoroutineContext else ordinary) {
                 before?.join()
                 work()
             }

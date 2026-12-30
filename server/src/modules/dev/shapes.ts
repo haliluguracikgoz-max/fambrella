@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { PLANS } from '../../db/schema/index.ts';
-import { Id, Time } from '../../core/shapes.ts';
+import { EmailAddress } from '../../core/email.ts';
+import { LICENCE_STATES } from '../../core/licence.ts';
+import { Time } from '../../core/shapes.ts';
 
 export const MailQuery = z.object({ to: z.string().optional() });
 
@@ -21,4 +22,12 @@ export const Move = z.union([
   z.strictObject({ to: Time }),
 ]);
 
-export const Paid = z.object({ familyId: Id, plan: z.enum(PLANS), until: Time.nullable().default(null) });
+export const Licensed = z.object({
+  /** Also of somebody who has never signed in. */
+  email: EmailAddress,
+  state: z.enum(LICENCE_STATES),
+  /** Of a trial or of what was paid. An `active` licence without it has no end. */
+  until: Time.optional(),
+  /** What was paid: a subscription unless it says otherwise. */
+  kind: z.enum(['subscription', 'year']).default('subscription'),
+});

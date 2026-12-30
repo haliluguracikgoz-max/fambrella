@@ -1,6 +1,6 @@
 {
   "askTitle": "{name} senin için sağlık bilgisi girdi",
-  "askBody": "Saklamamızı istiyor musun? Sen evet demeden kimse görmez, hatırlatma da gelmez.",
+  "askBody": "Saklamamızı istiyor musun? Sen evet diyene kadar onu yalnızca giren kişi görür, hatırlatma da gelmez.",
   "yesTitle": "{name} onayladı",
   "yesBody": "Girdiğin sağlık bilgileri kaydedildi.",
   "yesBodyMeds": "Girdiğin sağlık bilgileri kaydedildi. İlaç hatırlatmaları başladı.",

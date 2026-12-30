@@ -22,17 +22,21 @@ export const lie = (wait: number): Leg => ({ wait, motion: 'still' });
 /** By bus from home to the school gate, and in. */
 export const toSchool: Leg[] = [walk(60, 0), drive(1760, 0), walk(1800, 0)];
 
-/** The person moves, and their phone reports as it goes. Track positions are metres from home. */
+/**
+ * The person moves, and their phone reports as it goes. Track positions are metres from home. The clock of the phone
+ * is `aheadMs` ahead of ours.
+ */
 export async function travel(
   kit: Kit,
   who: TestMember,
   legs: Leg[],
-  more: Partial<Recorder> = {},
+  { aheadMs = 0, ...more }: Partial<Recorder> & { aheadMs?: number } = {},
 ): Promise<void> {
   const start = kit.clock.now();
   for (const fix of record(legs, { start: HOME, at: start, ...more })) {
     await kit.clock.to(fix.at);
-    await who.phone.post('/locations', { points: [fix], battery: null });
+    const at = new Date(fix.at.getTime() + aheadMs);
+    await who.phone.post('/locations', { points: [{ ...fix, at }], battery: null });
   }
   await kit.clock.to(plus(start, `${lasts(legs)}s`));
 }

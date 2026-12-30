@@ -2,9 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { family, tints } from '../lib/family.mjs';
+import { words } from '../lib/licence-words.mjs';
 import { places } from '../lib/maps.mjs';
 import { OUT } from '../lib/paths.mjs';
-import { umbrella } from '../lib/umbrella.mjs';
+import { rolledUp, umbrella } from '../lib/umbrella.mjs';
 import { everyone } from './map.mjs';
 
 export const slice = 'map';
@@ -18,7 +19,7 @@ const way = {
   c0: [28.9752, 41.0222], c1: [28.9737, 41.0195], c2: [28.9742, 41.0170], c3: [28.9768, 41.0148], d0: [29.0303, 41.0003], d1: [29.0290, 40.9960], d2: [29.0275, 40.9915], d3: [29.0282, 40.9870], d4: [29.0268, 40.9825],
 };
 export const views = {
-  family: { center: [29.004, 41.0088], zoom: 11.04, padding: { top: 207, bottom: 395, left: 0, right: 0 }, themes: ['light', 'dark'], spots: { mehmet: places.work, elders: places.grandparents, kadikoy: middle } },
+  family: { center: [29.004, 41.0088], zoom: 11.04, padding: { top: 207, bottom: 395, left: 0, right: 0 }, themes: ['light', 'dark'], langs: ['tr', 'ar'], spots: { mehmet: places.work, elders: places.grandparents, kadikoy: middle } },
   circle: { center: [29.0318, 41.0352], zoom: Z.circle, padding: { top: 138, bottom: 270, left: 0, right: 0 }, spots: { nermin: [29.0318, 41.0352] } },
   kemal: { center: places.grove, zoom: 14.2, padding: { top: 170, bottom: 440, left: 0, right: 0 }, spots: { kemal: places.grove } },
   mine: { center: [29.0330, 40.9905], zoom: Z.mine, padding: { top: 60, bottom: 440, left: 0, right: 0 }, spots: { ayse: [29.0330, 40.9905] } },
@@ -138,6 +139,17 @@ const approximate = (k) => {
   });
 };
 
+/** The seven free days or the year are over. No position, so no marker; what is said here has no word about money. */
+const appOff = (k) => {
+  const w = words(k.lang);
+  return home(k, {
+    map: wholeFamily(k, { without: ['kemal'], shift: [0, 20] }), canopy: k.canopy(everyone({ kemal: 'paused' }), { lit: 'kemal' }),
+    sheetHtml: sheet(`${personHead(k, k.name('kemal'), `${w('theirs')}, ${w('since').replace(/ /g, '\u00a0')}`)}
+      <div class="two" style="padding:20px 20px 0">${k.button(w('call'), { glyph: 'phone' })}${k.button('SMS', { kind: 'outline', glyph: 'chatText' })}</div>
+      <p class="body soft" style="padding:16px 20px 24px">${w('theirsText')}</p>`),
+  });
+};
+
 /* ---------------------------------------------------------------- protection switched off */
 
 const timeRow = ({ when, what, value, quiet, lit }) => `<div class="time-row${quiet ? ' soft' : ''}"><span class="body num when${lit ? '' : ' soft'}">${lit ? `<span class="lit-pill">${when}</span>` : when}</span><span class="${lit ? 'heading' : 'body'} what">${what}</span>${value ? `<span class="caption num soft">${value}</span>` : ''}</div>`;
@@ -154,16 +166,10 @@ const protectionOff = (k) => {
   });
 };
 
-/** The umbrella rolled up: only its edge is left below the clock. */
-const closedCanopy = (k) => {
-  const edge = 40, depth = 12, w = 72, n = 5, r = ((w / 2) ** 2 + depth ** 2) / (2 * depth);
-  return `<svg width="360" height="${edge + depth}" style="position:absolute;z-index:30;inset:0 0 auto;overflow:visible;filter:drop-shadow(0 6px 12px var(--shadow))" stroke-width="2.5" stroke-linejoin="round"><path d="M0 -4V${edge + depth}${Array.from({ length: n }, (_, i) => `A${r} ${r} 0 0 1 ${(i + 1) * w} ${edge + depth}`).join('')}V-4Z" fill="var(--canopy)" stroke="var(--canopy)"/></svg>`;
-};
-
 const protectionOffMe = (k) => {
   const { t } = k;
   return home(k, {
-    map: wholeFamily(k, { without: ['ayse'], shift: [0, -74] }), canopy: closedCanopy(k),
+    map: wholeFamily(k, { without: ['ayse'], shift: [0, -74] }), canopy: rolledUp(),
     sheetHtml: sheet(`${personHead(k, t('Koruma kapalı', 'Protection is off'), t('Ailen sana ulaşamaz, SOS yine çalışır', 'Your family cannot reach you, SOS still works'), { close: false })}
       <div style="padding:20px 20px 12px">${k.button(t('Korumayı aç', 'Switch it on'))}</div>
       ${list(k, [member(k, 'mehmet', t('Mehmet işte', 'Mehmet is at work'), t('4 saattir', 'For 4 hr')), member(k, 'zeynep', t('Zeynep okulda', 'Zeynep is at school'), t('5 saattir', 'For 5 hr')), member(k, 'can', t('Can okulda', 'Can is at school'), t('5 saattir', 'For 5 hr')), member(k, 'nermin', t('Nermin evde', 'Nermin is at home'), t('Dünden beri', 'Since yesterday'))])}`, 376),
@@ -180,13 +186,13 @@ const sharing = (k) => {
     ${[row('mehmet', t('Tam konum', 'Exact location')), row('zeynep', t('Tam konum', 'Exact location')), row('can', t('Tam konum', 'Exact location')),
       row('nermin', t('Yaklaşık, akşama kadar', 'Approximate, until tonight')), ...(k.many ? ['selin', 'burak', 'elif', 'hasan', 'max', 'uroma'].map((who) => row(who, t('Tam konum', 'Exact location'))) : [])].join(k.hair(76))}
     <div style="padding-top:24px">${row('kemal', t('Konumunu kapattı', 'Switched off their location'), true, 'hidden')}</div>
-    <p class="caption soft" style="padding:20px">${t('SOS’ta hepsi yerini görür, kapalı olanlar da', 'In an SOS they all see you, even those switched off')}</p>
+    <p class="caption soft" style="padding:20px">${t('SOS’ta hepsi yerini görür, kapalı olanlar da; sessiz SOS’ta yalnızca onun için seçtiklerin', 'In an SOS they all see you, even those switched off; in a silent SOS, only the people you choose for it')}</p>
   </div></div>${k.gesture()}`;
 };
 
 const modes = ({ t }) => [
   [t('Tam konum', 'Exact'), t('Nerede olduğunu görür', 'Sees where you are')],
-  [t('Yaklaşık', 'Approximate'), t('Aşağı yukarı nerede olduğunu görür', 'Sees roughly where you are')],
+  [t('Yaklaşık konum', 'Approximate'), t('Aşağı yukarı nerede olduğunu görür', 'Sees roughly where you are')],
   [t('Kapalı', 'Off'), t('İkiniz de birbirinizi görmezsiniz', 'Neither of you sees the other')],
 ];
 const choices = (k, on) => modes(k).map(([title, sub], i) => k.choice(title, { on: i === on, sub })).join('');
@@ -210,7 +216,7 @@ const sharingChild = (k) => {
 
 /* ---------------------------------------------------------------- a day */
 
-const days = (k, on, { plus = false } = {}) => `<div class="days">${[k.t('Bugün', 'Today', 'اليوم'), k.t('Dün', 'Yesterday', 'أمس'), ...(plus ? [k.t('Pzt 28', 'Mon 28'), k.t('Paz 27', 'Sun 27'), k.t('Cmt 26', 'Sat 26')] : [])].map((w, i) => k.chip(w, { on: i === on })).join('')}${plus ? '' : `<a class="label soft">${k.t('Plus ile 30 gün', '30 days with Plus', '30 يومًا مع Plus')}</a>`}</div>`;
+const days = (k, on) => `<div class="days">${[k.t('Bugün', 'Today', 'اليوم'), k.t('Dün', 'Yesterday', 'أمس'), k.t('Pzt 28', 'Mon 28', 'الاثنين 28'), k.t('Paz 27', 'Sun 27', 'الأحد 27'), k.t('Cmt 26', 'Sat 26', 'السبت 26')].map((w, i) => k.chip(w, { on: i === on })).join('')}</div>`;
 const track = (view, ids, { width = 4 } = {}) => { const s = spots(view), points = ids.map((id) => (s[id] ?? [0, 0]).join(',')).join(' '); return [['var(--card)', width + 4], ['var(--ink)', width]].map(([c, w]) => `<polyline points="${points}" stroke="${c}" stroke-width="${w}"/>`).join(''); };
 
 const history = (k) => {
@@ -233,8 +239,8 @@ const history = (k) => {
 
 const historyEmpty = (k) => {
   const { t } = k;
-  return over(k, k.map('day'), `<div style="padding-top:4px">${days(k, 2, { plus: true })}</div>
-    <div style="display:grid;justify-items:center;padding:24px 20px 56px;text-align:center">${k.picture('history', 176)}
+  return over(k, k.map('day'), `<div style="padding-top:4px">${days(k, 2)}</div>
+    <div style="display:grid;justify-items:center;padding:24px 20px 56px;text-align:center">${k.picture('history', 148)}
       <h1 class="title" style="margin-top:20px">${t('Bu günden kayıt yok', 'Nothing kept from this day')}</h1>
       <p class="body soft" style="margin-top:4px;text-wrap:balance">${t('Telefon kapalıydı ya da konum paylaşılmıyordu.', 'The phone was off, or the location was not shared.')}</p></div>`);
 };
@@ -254,6 +260,7 @@ export default {
   hidden: { render: hidden },
   'hidden-by-me': { render: hiddenByMe },
   approximate: { render: approximate },
+  'app-off': { looks: ['tr', 'dark', 'en', 'fr', 'de', 'es', 'pt', 'ar'], render: appOff },
   'protection-off': { render: protectionOff },
   'protection-off-me': { render: protectionOffMe },
   sharing: { looks: ['tr', 'dark', 'big'], render: sharing },

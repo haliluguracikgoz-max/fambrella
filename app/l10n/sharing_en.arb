@@ -21,7 +21,7 @@
   },
   "sharingApproximate": "Approximate",
   "@sharingApproximate": {
-    "description": "One of the three ways to share: only a circle of about 1.5 km."
+    "description": "Only where its end stands behind it, in sharingUntil and the like. Alone it is coreApproximate."
   },
   "sharingOff": "Off",
   "sharingUntilEvening": "{what}, until tonight",
@@ -40,7 +40,7 @@
   "@sharingOffByThem": {
     "description": "Below the name of somebody whom I would let see me, but who does not share. Must fit every gender."
   },
-  "sharingSos": "In an SOS they all see you, even those switched off",
+  "sharingSos": "In an SOS they all see you, even those switched off; in a silent SOS, only the people you choose for it",
   "sharingSwitchAll": "Share my location with everybody",
   "@sharingSwitchAll": {
     "description": "Only read aloud: the switch beside the title."
@@ -73,7 +73,7 @@
   "sharingHours": "{n, plural, =1{1 hour} other{{n} hours}}",
   "sharingEvening": "Until tonight",
   "sharingMorning": "Until morning",
-  "sharingPickTime": "Pick a time",
+  "sharingPickTime": "Choose a time",
   "sharingEndsAt": "Until {time}",
   "sharingUntilWhen": "Until when?",
   "sharingDo": "{mode, select, precise{Share precise location} approximate{Share approximate location} offForAll{Hide from everybody} other{Switch off}}",

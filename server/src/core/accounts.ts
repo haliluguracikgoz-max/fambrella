@@ -44,10 +44,12 @@ export interface Departure {
 export interface Accounts {
   /**
    * Signs these devices out: the app, `/v1/ws`, the link and the token of the phone. One from which an open SOS reports
-   * loses only its sessions, its place in the list and everything about the family, and ends with the SOS. `onItself`:
-   * the person did it on the device, or somebody else has signed in there, so it ends at once in any case.
+   * loses only its sessions, its place in the list and everything about the family, and ends with the SOS. That is also so
+   * when somebody signs out on that phone itself: it may be in the wrong hands, and "Güvendeyim" on it must still reach
+   * us, or the alarm of an adult could be ended by nobody. `takenOver`: somebody else has signed in on it and our token
+   * is gone from there, so it ends at once in any case.
    */
-  endDevices(deviceIds: string[], options?: { onItself?: boolean }): Promise<void>;
+  endDevices(deviceIds: string[], options?: { takenOver?: boolean }): Promise<void>;
   /**
    * This member is no longer in the family: sharing, close contacts and waiting messages end, phones and screens hear
    * of it. Whoever was removed gets one last notification about it. Who may do it, the feed and what the others are
@@ -103,7 +105,7 @@ export function createAccounts(ctx: Ctx): Accounts {
     ctx.ws.close(ended.map((session) => session.id));
   };
 
-  const endDevices = (deviceIds: string[], { onItself = false } = {}): Promise<void> =>
+  const endDevices = (deviceIds: string[], { takenOver = false } = {}): Promise<void> =>
     ctx.db.transaction(async (tx) => {
       if (deviceIds.length === 0) return;
       // Locked first, so that an SOS which begins at this very moment is either seen here or came too late.
@@ -116,7 +118,7 @@ export function createAccounts(ctx: Ctx): Accounts {
         .select({ id: emergencies.deviceId })
         .from(emergencies)
         .where(and(inArray(emergencies.deviceId, deviceIds), isNull(emergencies.endedAt)));
-      const goesOn = ({ id }: { id: string }) => !onItself && reporting.some((one) => one.id === id);
+      const goesOn = ({ id }: { id: string }) => !takenOver && reporting.some((one) => one.id === id);
       const now = ctx.clock.now();
       for (const userId of new Set(signedIn.map((device) => device.userId))) {
         const theirs = signedIn.filter((device) => device.userId === userId);
@@ -155,7 +157,10 @@ export function createAccounts(ctx: Ctx): Accounts {
     const ids = rows.map((row) => row.id);
     if (ids.length === 0) return [];
     const left = who.filter((member) => ids.includes(member.id));
-    for (const id of ids) await ctx.shares.forget(id);
+    for (const id of ids) {
+      await ctx.shares.forget(id);
+      await ctx.markers.set('left', id);
+    }
     await ctx.link.forget({ memberIds: ids });
     for (const member of left) for (const fn of leaving) await fn(member, how);
     await ctx.db
@@ -197,6 +202,8 @@ export function createAccounts(ctx: Ctx): Accounts {
   };
   const erase = async (userId: string): Promise<void> => {
     await ctx.privacy.delete(userId);
+    const theirs = await ctx.db.select({ id: devices.id }).from(devices).where(eq(devices.userId, userId));
+    for (const { id } of theirs) await ctx.jobs.cancel(`device:${id}`);
     await ctx.media.forget({ ownerId: userId });
     await ctx.db.delete(users).where(eq(users.id, userId));
   };
@@ -260,6 +267,7 @@ export function createAccounts(ctx: Ctx): Accounts {
         const here = and(eq(users.id, userId), isNull(users.deletedAt));
         const [user] = await tx.select({ id: users.id }).from(users).where(here).for('update');
         if (!user) return;
+        await ctx.markers.set('deleted', userId);
         for (const member of await ctx.access.memberships(userId)) {
           const family = await ctx.access.family(member.familyId);
           if (family.length === 1) await closeFamily(member.familyId, family);
@@ -276,9 +284,11 @@ export function createAccounts(ctx: Ctx): Accounts {
 
     async suspend(userId) {
       await ctx.db.update(users).set({ suspendedAt: ctx.clock.now() }).where(eq(users.id, userId));
+      await ctx.markers.set('suspended', userId, 'on');
     },
     async restore(userId) {
       await ctx.db.update(users).set({ suspendedAt: null }).where(eq(users.id, userId));
+      await ctx.markers.set('suspended', userId, 'off');
     },
 
     async isReview(userId) {

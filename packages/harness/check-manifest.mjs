@@ -2,7 +2,7 @@
 // Checks a merged Android manifest against docs/NATIVE.md: what Google Play would refuse must not come in, neither
 // from us nor from a library.
 //
-//   node packages/harness/check-manifest.mjs [manifest or build folder] [FB_HEALTH=false] [FB_PLUS=false]
+//   node packages/harness/check-manifest.mjs [manifest or build folder] [FB_HEALTH=false] [FB_BILLING=false]
 //        [FB_SEND_SMS=false] [FB_SPECIAL_USE=false]
 //
 // Without a path it looks at the release build of the app. The manifest alone is quick to make:
@@ -38,12 +38,12 @@ function newest(folder) {
   return found[0]?.path;
 }
 
-/** Every page of the path scheme in the contract, and two of the app's own. */
+/** Every page of the path scheme in the contract. */
 function pages() {
   const line = /share one path scheme:(.*)/.exec(readFileSync(join(here, '../../docs/api/device.md'), 'utf8'))?.[1] ?? '';
   const listed = [...line.matchAll(/`(\/[^`]*)`/g)].map((m) => m[1].replace(/:\w+/g, 'x1'));
   if (listed.length < 15) throw new Error('The path scheme in docs/api/device.md is not where it was.');
-  return new Set([...listed, '/family', '/plan']);
+  return new Set(listed);
 }
 
 function check(xml) {
@@ -66,6 +66,7 @@ function check(xml) {
   for (const p of permissions) wrong(new RegExp(`(^|\\.)(${never.join('|')})$`).test(p), `permission ${p}`);
 
   wrong(/isMonitoringTool/.test(text), 'isMonitoringTool');
+  wrong(/com\.amazon\./.test(text), 'the store of Amazon');
   const telephony = tags('uses-feature').filter((f) => f.get('name') === 'android.hardware.telephony');
   wrong(telephony.some((f) => f.get('required') !== 'false'), 'android.hardware.telephony is required');
   wrong(permissions.includes('android.permission.SEND_SMS') && !telephony.length, 'SEND_SMS without telephony required="false"');
@@ -85,7 +86,7 @@ function check(xml) {
   wrong(own.length !== 1, `${own.length} activities answer fambrella://`);
   const claims = [...(one?.inside ?? '').matchAll(/android:path(Prefix)?\s*=\s*"([^"]*)"/g)].map((m) => ({ all: !!m[1], path: m[2] }));
   const opens = (path) => claims.some((c) => (c.all ? path.startsWith(c.path) : path === c.path));
-  const gone = [...(off('FB_HEALTH') ? ['/meds/', '/mood', '/consent/health'] : []), ...(off('FB_PLUS') ? ['/plan'] : [])];
+  const gone = [...(off('FB_HEALTH') ? ['/meds/', '/mood', '/consent/health'] : []), ...(off('FB_BILLING') ? ['/licence'] : [])];
   for (const path of pages()) {
     const left = gone.some((g) => path.startsWith(g));
     wrong(opens(path) === left, left ? `a link to ${path}, which this build does not have` : `a link to ${path} stays in the browser`);

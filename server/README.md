@@ -57,7 +57,7 @@ The tests start PostgreSQL themselves. Settings are listed in `.env.example`; de
 | keep files, send mail                                                | `ctx.media`, `ctx.mailer`                                                                                                                                                                                                                                                                                                      |
 | limit attempts                                                       | `ctx.limits.take('auth.otp', key, { max: 5, per: '15m' })`. `check(…)` asks without counting, where only what goes wrong counts. For whoever is not signed in the key is `callerOf(ctx, req)`                                                                                                                                  |
 | sign a device out, let somebody leave, delete a family or an account | `ctx.accounts`, nothing else, because an open SOS outlives all of it. `ctx.accounts.onLeave` runs in the same transaction, the event `member.left` after it                                                                                                                                                                    |
-| respect the plan                                                     | `(await ctx.plan.of(familyId)).limits`                                                                                                                                                                                                                                                                                         |
+| respect the licence                                                  | closed by itself: a new route answers 402 when the licence has ended, `core/gate.ts` lists what does not. Whatever you start without the person asking looks at `member.offSince` first; what others rely on once it runs goes into `ctx.licence.whileRunning`                                                                 |
 | add to the export, delete with the account, clean up old rows        | `ctx.privacy.onExport`, `ctx.privacy.onDelete`, `ctx.cleanup.add`                                                                                                                                                                                                                                                              |
 
 Reasons **stack**: two trips and an SOS may ask for the same person at once. The shortest interval, the latest end and the widest view count, and ending one reason never ends what another still needs. So always name them `<module>:<id>`.
@@ -116,6 +116,7 @@ Railway builds the `Dockerfile` in this folder and runs one service from it. `sc
 | Health check       | `/health`. Railway goes on asking and starts a server anew that is no longer well     |
 | Restart policy     | always                                                                                |
 | Replicas           | 1, never more: limits, the links of the phones and open screens are kept in memory    |
+| Memory             | about 75 MB in the image, for a moment 330 MB while it starts                         |
 
 Of the variables in `.env.example` those marked with `*` are needed, and these are different from development:
 
@@ -126,6 +127,33 @@ Of the variables in `.env.example` those marked with `*` are needed, and these a
 | `CLIENT_IP_HEADER`                    | `x-real-ip`  | everybody shares one limit, because all calls seem to come from the proxy               |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `15`         | the old version is killed at once. It takes up to 9 seconds to finish what it has begun |
 
+One is enough for a long time. `bash tool/check.sh load` measures it on GitHub: 5,000 phones that only hold their connection need 17.5 KB each and 1.5 % of a processor, and all of them are back 20 seconds after a restart.
+
 For a moment the old version runs next to the new one, so a migration must leave tables that both can use. The phones hear that the server goes and connect to the new one within seconds; what was sent meanwhile waits for them.
 
 Reports are read in the running container: `railway ssh`, then `node scripts/reports.ts`.
+
+### When a backup is put back
+
+A backup knows everything as it was. It brings back **what people have taken away since then**: accounts they have deleted, members who have left or were removed and would see the family again, positions somebody no longer shares, whom a silent SOS must not reach. For somebody who has just left a violent partner that is a danger. So nobody gets in before a script has run, and the server notices by itself that it is needed: the database counts a step every minute and writes it into the bucket as well, which has no backups. Nothing but an old database is behind its bucket.
+
+1. Put it back as a new database next to the old one, never over it, and as late a moment as possible. With point-in-time recovery Railway does both.
+2. Let the server use the new database, with the **same bucket** and the same `SECRET` and `LICENCE_SECRET`. It writes `an old database was put back` into its log and answers everything except `/health` with 503. For the phones that is a server that is down: they stay as they are, and an SOS goes out by SMS. A server that still runs with the other database stops by itself once the script has run.
+3. `railway ssh`, then `node scripts/restored.ts`. It says from when the database is and what is missing, and changes nothing. If a later moment can be had, go back to 1: what is lost is lost for good.
+4. `node scripts/restored.ts --yes`. The server begins within ten seconds. If the script stops in the middle, the server goes on waiting; run it again.
+
+What the script does, without a word to anybody (`src/core/restored/`):
+
+- Every SOS, trip, siren and question of that time ends, because nobody can know whether they are over. A phone that is still in an SOS notices that it is signed out and sends its SMS. A safety timer whose time is not up goes on.
+- What people have taken back since then is taken back again: deleted accounts, whom we have suspended, who has left or was removed, roles and the owner, whom somebody has left out of their silent SOS, the consent for health data. For each of these an empty file lies in the bucket for 35 days, longer than any backup. Its name holds the moment and random ids.
+- Nobody sees anybody until each person has chosen it again, all invitations end, and everybody has to sign in. Then one message tells them why, and leads to the pages where they choose.
+- The shop is asked again what everybody has bought, two accounts a second.
+- Photos and recordings that came later belong to nobody any more. They are deleted within the hour.
+
+What it cannot know comes back as it was, or is gone. Who is told first, emergency contacts, blocked conversations and names are as they were at that time. Reports to us since then are gone, and our mails say only that there were some. Whoever has joined a family since then needs a new invitation; whoever has signed up since then does it again. If a family was handed over to somebody the backup does not know, its longest admin owns it. Also not noticed is a backup that is younger than the last step, so at most a minute old, unless somebody has left or deleted something in that minute.
+
+For the same reason every environment has a bucket of its own: with two databases the one that is behind lets nobody in.
+
+The whole way was tried on one PC, with a base backup, an archive and a recovery to a moment, but not yet on Railway.
+
+If the bucket is lost as well, the server cannot notice anything and lets everybody in; it only writes `these files know nothing of this database` into its log. So set the pre-deploy command for this one deployment to `sh -c "node scripts/migrate.ts && node scripts/restored.ts --without-files --yes"`. Then everything in the list happens except the second point. Never run it so on a database that is in use: it does not ask.

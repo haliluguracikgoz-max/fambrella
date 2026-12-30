@@ -205,8 +205,8 @@ The English sentence follows the form that Google recommends and names **every**
 
 ### 5.2 SMS (only with `FB_SEND_SMS`)
 
-- tr: SOS veya kaza sırasında internet yoksa ya da birinin telefonu çalmıyorsa Fambrella adını, saati ve yerini SMS ile acil durum kişilerine ve ailene gönderir. Başka hiçbir şey için SMS göndermez, mesajlarını okumaz. Operatörün ücret alabilir.
-- en: If there is no internet during an SOS or a crash, or somebody's phone does not ring, Fambrella sends your name, the time and your location by text message to your emergency contacts and your family. It sends texts for nothing else and never reads your messages. Your carrier may charge for them.
+- tr: SOS veya kaza sırasında internet yoksa, birinin telefonu çalmıyorsa ya da kimse yanıt vermiyorsa Fambrella adını, saati ve yerini SMS ile acil durum kişilerine ve ailene gönderir. Başka hiçbir şey için SMS göndermez, mesajlarını okumaz. Operatörün ücret alabilir.
+- en: If there is no internet during an SOS or a crash, somebody's phone does not ring or nobody answers, Fambrella sends your name, the time and your location by text message to your emergency contacts and your family. It sends texts for nothing else and never reads your messages. Your carrier may charge for them.
 
 ### 5.3 Sound at full volume
 
@@ -220,8 +220,8 @@ The English sentence follows the form that Google recommends and names **every**
 
 ### 5.5 Health data (only with `FB_HEALTH`)
 
-- tr: İlaçlarını, kan grubunu, alerjilerini, hastalıklarını, notlarını ve ruh halini yalnızca sen istersen saklarız: sana hatırlatmak, kartını kilit ekranında göstermek ve kaçan bir dozu yakınlarına bildirmek için. Kabul ediyor musun? Vazgeçersen hepsini sileriz. Fambrella tıbbi bir cihaz değildir; sağlığınla ilgili kararlar için doktoruna danış.
-- en: We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts about a missed dose. Do you agree? If you change your mind, we delete all of it. Fambrella is not a medical device; ask your doctor about decisions on your health.
+- tr: İlaçlarını, kan grubunu, alerjilerini, hastalıklarını, notlarını ve ruh halini yalnızca sen istersen saklarız: sana hatırlatmak, kartını kilit ekranında göstermek ve kaçan bir dozu yakınlarına bildirmek için. Kabul ediyor musun? İznini geri alırsan hepsini sileriz. Fambrella tıbbi bir cihaz değildir; sağlığınla ilgili kararlar için doktoruna danış.
+- en: We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts about a missed dose. Do you agree? If you withdraw your consent, we delete all of it. Fambrella is not a medical device; ask your doctor about decisions on your health.
 - Buttons: Kabul ediyorum · Şimdi değil / I agree · Not now. Nothing is ticked beforehand.
 
 ### 5.6 Silent SOS, on its start page

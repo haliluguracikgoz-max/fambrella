@@ -19,11 +19,20 @@ class HistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
-  static const _sizes = [0.28, 0.49, 0.92];
+  static const _middle = 0.49;
+
+  /// Room below a message that a whole page needs and a sheet does not.
+  static const _air = 48;
+
+  /// Where the sheet can rest. The one in the middle is higher for a long message.
+  List<double> _sizes = const [0.28, _middle, 0.92];
+
+  double _headerHeight = 0;
+  double _contentHeight = 0;
 
   final _map = FbMapController();
   final _sheet = DraggableScrollableController();
-  late final _cover = SheetCover(_sheet, sizes: _sizes, most: _sizes[1]);
+  late SheetCover _cover = _newCover();
   final _litRow = GlobalKey();
 
   /// Null is today, also after midnight.
@@ -33,6 +42,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   late DateTime? _litAt = widget.at;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showAskedFor());
+  }
+
+  /// The moment somebody came for may stand further down in the list.
+  void _showAskedFor() {
+    if (mounted && widget.at != null) unawaited(_uncoverMap(toLit: true));
+  }
+
+  @override
   void dispose() {
     _cover.dispose();
     _sheet.dispose();
@@ -40,7 +60,43 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     super.dispose();
   }
 
+  SheetCover _newCover() => SheetCover(_sheet, sizes: _sizes, most: _sizes[1]);
+
   DayOf get _shown => (memberId: widget.id, day: _day ?? ref.read(dayProvider));
+
+  /// A message is read whole without pulling at the sheet. A list may run off the edge.
+  void _fitMessage() {
+    if (!mounted) return;
+    final day = ref.read(historyProvider(_shown));
+    final isMessage =
+        day.hasError || (day.valueOrNull?.value.known.isEmpty ?? false);
+    final needed =
+        (_headerHeight +
+            _contentHeight -
+            _air +
+            MediaQuery.paddingOf(context).bottom) /
+        MediaQuery.sizeOf(context).height;
+    final middle = isMessage ? needed.clamp(_middle, 0.75) : _middle;
+    final before = _sizes[1];
+    if ((middle - before).abs() < 0.002) return;
+    final rested = (_sheet.size - before).abs() < 0.01;
+    final old = _cover;
+    setState(() {
+      _sizes = [_sizes.first, middle, _sizes.last];
+      _cover = _newCover();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Until now the page has listened to it.
+      old.dispose();
+      if (mounted && rested) unawaited(_moveSheet(middle));
+    });
+  }
+
+  Future<void> _moveSheet(double size) =>
+      _sheet.animateTo(size, duration: _duration, curve: FbMotion.ease);
+
+  Duration get _duration =>
+      context.reduceMotion ? const Duration(milliseconds: 1) : FbMotion.fast;
 
   void _showWhole(HistoryDay? day) {
     // A day without anything leaves the map where it is.
@@ -75,18 +131,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
   /// What was touched has to be in sight on the map, and what is lit in the list.
   Future<void> _uncoverMap({required bool toLit}) async {
-    final duration = context.reduceMotion
-        ? const Duration(milliseconds: 1)
-        : FbMotion.fast;
-    if (_sheet.size > _sizes[1]) {
-      await _sheet.animateTo(
-        _sizes[1],
-        duration: duration,
-        curve: FbMotion.ease,
-      );
-    }
+    final duration = _duration;
+    if (_sheet.size > _sizes[1]) await _moveSheet(_sizes[1]);
+    if (!toLit) return;
+    // Until then the key is at the row that was lit before.
+    await WidgetsBinding.instance.endOfFrame;
     final row = _litRow.currentContext;
-    if (!toLit || row == null || !row.mounted) return;
+    if (row == null || !row.mounted) return;
     await Scrollable.ensureVisible(
       row,
       alignment: 0.5,
@@ -105,7 +156,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final member = family?.member(widget.id);
     final read = ref.watch(historyProvider(of));
     ref.listen(historyProvider(of), (before, now) {
-      if (before?.valueOrNull == null) _showWhole(now.valueOrNull?.value);
+      if (before?.valueOrNull != null) return;
+      _showWhole(now.valueOrNull?.value);
+      _showAskedFor();
     });
     final history = read.hasError ? null : read.valueOrNull?.value;
     final lit = history == null ? null : _litOf(history);
@@ -124,42 +177,58 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       sheet: FbMapSheet(
         controller: _sheet,
         sizes: _sizes,
-        initial: _sizes[1],
-        header: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: DayChips(memberId: widget.id, chosen: day, onChosen: _choose),
+        initial: _middle,
+        header: FbMeasured(
+          onHeight: (height) {
+            _headerHeight = height;
+            _fitMessage();
+          },
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: DayChips(
+              memberId: widget.id,
+              chosen: day,
+              onChosen: _choose,
+            ),
+          ),
         ),
         slivers: [
           SliverToBoxAdapter(
-            child: FbData<HistoryDay>(
-              value: member == null && !read.hasError
-                  ? const AsyncLoading()
-                  : read,
-              onRetry: ref.read(historyProvider(of).notifier).refresh,
-              skeleton: const _Skeleton(),
-              isEmpty: (day) => day.known.isEmpty,
-              empty: FbEmpty(
-                picture: 'history',
-                title: day == today
-                    ? l10n.historyEmptyToday
-                    : l10n.historyEmpty,
-                body: l10n.historyEmptyBody,
-              ),
-              builder: (context, day) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-                    child: FbTitle(
-                      context.format.dayTitle(
-                        day,
-                        member!,
-                        isMe: family!.isMe(member),
+            child: FbMeasured(
+              onHeight: (height) {
+                _contentHeight = height;
+                _fitMessage();
+              },
+              child: FbData<HistoryDay>(
+                value: member == null && !read.hasError
+                    ? const AsyncLoading()
+                    : read,
+                onRetry: ref.read(historyProvider(of).notifier).refresh,
+                skeleton: const _Skeleton(),
+                isEmpty: (day) => day.known.isEmpty,
+                empty: FbEmpty(
+                  picture: 'history',
+                  title: day == today
+                      ? l10n.historyEmptyToday
+                      : l10n.historyEmpty,
+                  body: l10n.historyEmptyBody,
+                ),
+                builder: (context, day) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                      child: FbTitle(
+                        context.format.dayTitle(
+                          day,
+                          member!,
+                          isMe: family!.isMe(member),
+                        ),
                       ),
                     ),
-                  ),
-                  DayRows(day, lit: lit, litKey: _litRow, onTap: _touch),
-                ],
+                    DayRows(day, lit: lit, litKey: _litRow, onTap: _touch),
+                  ],
+                ),
               ),
             ),
           ),
@@ -213,27 +282,16 @@ class _Skeleton extends StatelessWidget {
   const _Skeleton();
 
   @override
-  Widget build(BuildContext context) => FbSkeletonPulse(
-    child: Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const FbSkeleton(width: 220, height: 22, radius: 11),
-          const SizedBox(height: 10),
-          for (final width in const [44.0, 148.0, 72.0, 160.0, 96.0])
-            SizedBox(
-              height: 48,
-              child: Row(
-                children: [
-                  const FbSkeleton(width: 40),
-                  const SizedBox(width: 16),
-                  FbSkeleton(width: width),
-                ],
-              ),
-            ),
-        ],
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(20, 20, 20, 10),
+        child: FbSkeletonPulse(
+          child: FbSkeleton(width: 220, height: 22, radius: 11),
+        ),
       ),
-    ),
+      DaySkeleton(),
+    ],
   );
 }

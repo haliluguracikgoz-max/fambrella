@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { afterEach, describe, expect, test } from 'vitest';
 import { jobs as table, users } from '../db/schema/index.ts';
 import { createKit } from '../testing/kit.ts';
@@ -136,6 +136,42 @@ describe('jobs', () => {
     expect(seen.sort()).toEqual(Array.from({ length: 20 }, (_, i) => `shared:${i}`).sort());
   });
 
+  test('those of a kind can be run at once, whenever they were to run, and it is said when one fails', async () => {
+    ctx.jobs.handle('test.other', async ({ name }) => {
+      await work(name);
+      done.push(name);
+    });
+    const planOther = (name: string, wait: Parameters<typeof plus>[1]) =>
+      ctx.jobs.schedule({ key: name, kind: 'test.other', runAt: plus(clock.now(), wait), payload: { name } });
+    await plan('untouched', '1h');
+    await planOther('today', '1h');
+    await planOther('someday', '300d');
+    expect(await kit.server.jobs.runNow(['test.other'])).toBe(true);
+    expect(done).toEqual(['someday', 'today']);
+
+    await planOther('broken', '1h');
+    work = async () => Promise.reject(new Error('no'));
+    expect(await kit.server.jobs.runNow(['test.other'])).toBe(false);
+    kit.errors();
+    // At once again, and not only when it would be tried again anyway.
+    work = async () => {};
+    expect(await kit.server.jobs.runNow(['test.other'])).toBe(true);
+    expect(done).toEqual(['someday', 'today', 'broken']);
+    await ctx.jobs.cancel('untouched');
+  });
+
+  test('no more are taken than asked for, however small PostgreSQL believes the table to be', async () => {
+    const more = ['one', 'two', 'three', 'four', 'five', 'six'];
+    await ctx.db.delete(table);
+    await plan('zero', '0s');
+    await ctx.db.execute(sql`analyze ${table}`);
+    for (const key of more) await plan(key, '0s');
+
+    // What is taken and not run stays away for a minute, and the test clock would creep towards it.
+    expect(await kit.server.jobs.runDue()).toBe(1 + more.length);
+    expect(done.toSorted()).toEqual(['zero', ...more].toSorted());
+  });
+
   test('what a dead server had begun is taken over at once, and what it does after that counts no more', async () => {
     const { id } = await kit.user('Can');
     const rename = async (name: string) => {
@@ -189,6 +225,43 @@ describe('jobs', () => {
     done.length = 0;
     await clock.advance('1h');
     expect(done).toEqual(['anew']);
+  });
+
+  test('one that plans itself for later does not push aside what was planned or cancelled meanwhile', async () => {
+    const { id } = await kit.user('Can');
+    const story = async (meanwhile: () => Promise<void>) => {
+      const { stuck, release } = gate();
+      let hasBegun = false;
+      work = async (name) => {
+        if (name !== 'first') return;
+        hasBegun = true;
+        await stuck;
+        await ctx.db.update(users).set({ displayName: 'too late' }).where(eq(users.id, id));
+        await plan('look', '30m', 'by itself');
+      };
+      await plan('look', '0s', 'first');
+      const running = kit.server.jobs.runDue();
+      await expect.poll(() => hasBegun).toBe(true);
+      await meanwhile();
+      release();
+      await running;
+      await clock.advance('1h');
+      const [person] = await ctx.db.select().from(users).where(eq(users.id, id));
+      expect(person?.displayName).not.toBe('too late');
+      return done.splice(0);
+    };
+
+    expect(await story(() => plan('look', '1m', 'sooner'))).toEqual(['sooner']);
+    expect(await story(() => ctx.jobs.cancel('look'))).toEqual([]);
+  });
+
+  test('one can be planned again by what comes after it', async () => {
+    work = async (name) => {
+      if (name === 'first') await ctx.afterCommit(() => plan('round', '10m', 'second'));
+    };
+    await plan('round', '0s', 'first');
+    await clock.advance('1h');
+    expect(done).toEqual(['first', 'second']);
   });
 
   test('one that takes longer than its lease is not started a second time by the same server', async () => {

@@ -3,6 +3,8 @@
 import { iso, ms, sleep } from './time.mjs';
 
 export class Dev {
+  #licensed = new Set();
+
   constructor(api) {
     this.api = api;
   }
@@ -40,8 +42,20 @@ export class Dev {
     return Date.parse((await this.#call('POST', 'clock', { to: iso(at) })).now);
   }
 
-  async plan(familyId, plan, until = null) {
-    await this.#call('POST', 'plan', { familyId, plan, until: until && iso(until) });
+  /** `trial`, `active` (without `until` it never ends) or `ended`, also before the first sign-in with this address. */
+  async licence(email, state, until) {
+    this.#licensed.add(email);
+    await this.#call('POST', 'licence', { email, state, until: until && iso(until) });
+  }
+
+  /** Nobody in a story runs out of a trial by the way. Whoever wants to see that sets a licence before the sign-in. */
+  async letIn(email) {
+    if (!this.#licensed.has(email)) await this.licence(email, 'active');
+  }
+
+  /** This one signs in like anybody: seven days, and then it is over. */
+  startsFree(email) {
+    this.#licensed.add(email);
   }
 
   async #call(method, path, body) {

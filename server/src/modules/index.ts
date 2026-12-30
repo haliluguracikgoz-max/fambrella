@@ -10,6 +10,7 @@ import { feed } from './feed/index.ts';
 import { health } from './health/index.ts';
 import { history } from './history/index.ts';
 import { invites } from './invites/index.ts';
+import { licence } from './licence/index.ts';
 import { lists } from './lists/index.ts';
 import { me } from './me/index.ts';
 import { media } from './media/index.ts';
@@ -17,8 +18,8 @@ import { meds } from './meds/index.ts';
 import { mood } from './mood/index.ts';
 import { notifications } from './notifications/index.ts';
 import { places } from './places/index.ts';
-import { plan } from './plan/index.ts';
 import { reports } from './reports/index.ts';
+import { review } from './review/index.ts';
 import { safety } from './safety/index.ts';
 import { sharing } from './sharing/index.ts';
 import { sirens } from './sirens/index.ts';
@@ -37,7 +38,7 @@ export const modules: FbModule[] = [
   feed,
   notifications,
   media,
-  plan,
+  licence,
   today,
   sharing,
   history,
@@ -55,5 +56,6 @@ export const modules: FbModule[] = [
   calendar,
   lists,
   mood,
+  review,
   dev,
 ];

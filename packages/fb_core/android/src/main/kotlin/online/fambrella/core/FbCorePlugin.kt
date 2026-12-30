@@ -20,6 +20,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -135,7 +136,7 @@ class FbCorePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
         }
         "syncNow" -> core.syncNow()
         "takeLaunchLink" -> core.openings.take()
-        "cancelNotification" -> core.notifier.cancel(call.arguments as String)
+        "cancelNotification" -> withContext(Dispatchers.Default) { core.notifier.cancel(call.arguments as String) }
         "setOpenLink" -> core.setOpenLink(call.arguments as String?)
         "keepPrivate" -> keepPrivate(call.arguments as Boolean)
         "keepScreenOn" -> keepScreenOn(call.arguments as Boolean)
@@ -146,6 +147,7 @@ class FbCorePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
         "backgroundLocationLabel" -> core.guards.backgroundLocationLabel()
         "nextStep" -> core.guards.nextStep(call.guard())
         "fix" -> core.guards.fix(call.guard())
+        "openAppSettings" -> core.guards.openAppSettings()
         "snoozeReminder" -> core.reminders.snooze(call.need("id"), call.argument<Int>("minutes") ?: 10)
         "reminderDone" -> core.reminders.done(call.arguments as String)
         "reportActivity" -> core.reportActivity(ActivityKind.App, core.now())

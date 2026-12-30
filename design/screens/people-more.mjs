@@ -32,7 +32,7 @@ const first = (k) => {
   return k.over(family.person.render(k), {
     title: t('Nermin için önce kim haber alsın?', 'Who hears about Nermin first?'),
     body: `<div style="padding-top:12px">${['ayse', 'mehmet', 'zeynep', 'can', 'kemal'].map(one).join(k.hair(76))}</div>
-      <p class="caption soft" style="padding:12px 20px 0">${t('Kimse seçili değilse bütün aile haber alır', 'With nobody chosen the whole family is told')}</p>`,
+      <p class="caption soft" style="padding:12px 20px 0">${t('Kimse seçili değilse önce ailenin bir yetişkini haber alır', 'With nobody chosen, an adult of the family is told first')}</p>`,
     actions: k.button(t('Kaydet', 'Save')),
   });
 };

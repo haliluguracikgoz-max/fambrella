@@ -151,6 +151,11 @@ class FbCore {
   Future<void> fix(Guard guard) =>
       _methods.invokeMethod<void>('fix', guard.name);
 
+  /// Shows Android's page with everything this app may do, for what is not a
+  /// [Guard], such as the microphone. Completes when the person is back.
+  Future<void> openAppSettings() =>
+      _methods.invokeMethod<void>('openAppSettings');
+
   /// What Android calls the choice "all the time" for the position, so that our
   /// own text can name exactly that one before [fix] asks for
   /// [Guard.backgroundLocation]. Null before Android 11, where a dialog asks.
