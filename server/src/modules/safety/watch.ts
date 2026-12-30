@@ -15,6 +15,7 @@ import {
 import { askBySystem } from '../checkins/ask.ts';
 import { openTo } from '../checkins/questions.ts';
 import { afterQuiet, nextHours } from './hours.ts';
+import { closest } from './listeners.ts';
 import { forgetLowBattery, tellLowBattery, tellPhoneNews } from './messages.ts';
 import { GRACE, nextNews } from './phoneNews.ts';
 import { settingsOf, watchedSince, type SafetySettings } from './settings.ts';
@@ -70,7 +71,7 @@ const isResting = (ctx: Ctx, { timezone }: Member, { inactivity }: SafetySetting
 async function tellAboutPhone(ctx: Ctx, person: Member, settings: SafetySettings): Promise<Date | null> {
   const now = ctx.clock.now();
   const rows = await ctx.db.select().from(safetyTold).where(eq(safetyTold.memberId, person.id));
-  const close = (await ctx.access.closeContacts(person)).map((contact) => contact.id);
+  const close = await closest(ctx, person);
   const isWatched = settings.inactivity.enabled && !isResting(ctx, person, settings);
   const moments: Date[] = [];
   for (const reader of await ctx.access.family(person.familyId)) {
@@ -271,8 +272,10 @@ export async function onBattery(
     await ctx.db.transaction(async () => {
       const isNews = await (isLow ? sayOnce : takeBack)(ctx, person.id, 'lowBatteryAt');
       if (!isNews) return;
-      const close = (await ctx.access.closeContacts(person)).map((contact) => contact.id);
-      await (isLow ? tellLowBattery(ctx, person, close, pct) : forgetLowBattery(ctx, person, close));
+      if (isLow) return tellLowBattery(ctx, person, await closest(ctx, person), pct);
+      // Others may have heard it than would hear it now.
+      const family = (await ctx.access.family(person.familyId)).map(({ id }) => id);
+      await forgetLowBattery(ctx, person, family);
     });
   }
 }

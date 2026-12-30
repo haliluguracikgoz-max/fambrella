@@ -23,7 +23,7 @@ class MySafetyPage extends ConsumerWidget {
     }
     final me = family.me;
     final first = FirstPeople(family, me);
-    final isAlone = first.people.isEmpty;
+    final isAlone = first.all.isEmpty;
     final settings = ref.watch(safetyProvider(me.id));
     Future<void> refresh() =>
         ref.read(safetyProvider(me.id).notifier).refresh();
@@ -71,7 +71,7 @@ class _Rows extends ConsumerWidget {
     final l10n = context.l10n;
     final format = context.format;
     final me = first.member;
-    final isAlone = first.people.isEmpty;
+    final isAlone = first.all.isEmpty;
     final still = settings.inactivity;
     final today = ref.watch(dayProvider);
     final isPaused = still.isPausedOn(today);

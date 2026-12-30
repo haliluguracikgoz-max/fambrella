@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import '../../support/app.dart';
 import '../../support/timers.dart';
 
+const _off = {
+  'presence': {'state': 'paused', 'off': true},
+};
 const _list = '$familyPath/timers';
 const _start = 'POST $_list';
 const _done = 'POST $_list/timer/done';
@@ -85,27 +88,36 @@ void main() {
     });
 
     testApp('nobody relies on somebody whose app is off', (tester, app) async {
-      Json away() => {
-        'presence': {'state': 'paused', 'off': true},
-      };
       app.server.answer(
         'GET $familyPath',
-        familyJson(change: {'mehmet': away()}),
+        familyJson(change: {'mehmet': _off}),
       );
       await open(tester, app);
       expect(
         find.text('30 dakika içinde “İyiyim” demezsen kim haber alsın?'),
         findsOneWidget,
       );
-      expect(
-        find.text('Mehmet burada yok: Fambrella telefonunda kapalı.'),
-        findsOneWidget,
-      );
+      expect(find.text('Mehmet haber alamaz'), findsOneWidget);
+      expect(find.text('Fambrella telefonunda kapalı'), findsOneWidget);
+      expect(find.bySemanticsLabel('Ara: Mehmet'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Mehmet$')), findsNothing);
       await tester.tap(find.bySemanticsLabel(RegExp('^Nermin')));
       await tester.settle();
       expect(
         find.text('30 dakika içinde “İyiyim” demezsen Nermin haber alır'),
+        findsOneWidget,
+      );
+    });
+
+    testApp('three of them are one sentence', (tester, app) async {
+      app.server.answer(
+        'GET $familyPath',
+        familyJson(change: {'can': _off, 'mehmet': _off, 'zeynep': _off}),
+      );
+      await open(tester, app);
+      expect(find.textContaining('haber alamaz'), findsNothing);
+      expect(
+        find.textContaining('burada yok: Fambrella telefonlarında kapalı.'),
         findsOneWidget,
       );
     });

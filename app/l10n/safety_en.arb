@@ -2,7 +2,7 @@
   "@@locale": "en",
   "safetyTitle": "Safety",
   "safetyYou": "You",
-  "safetyFirst": "{who, select, you{You hear about {name} first} one{{names} hears about {name} first} other{{names} hear about {name} first}}",
+  "safetyFirst": "{who, select, you{You hear about {name} first} one{{names} hears about {name} first} family{The whole family hears about {name}} other{{names} hear about {name} first}}",
   "@safetyFirst": {
     "placeholders": {
       "who": {
@@ -16,7 +16,7 @@
       }
     }
   },
-  "safetyMyFirst": "{who, select, one{{names} hears about you first} other{{names} hear about you first}}",
+  "safetyMyFirst": "{who, select, one{{names} hears about you first} family{The whole family hears about you} nobody{Alerts about you have stopped} other{{names} hear about you first}}",
   "@safetyMyFirst": {
     "placeholders": {
       "who": {
@@ -39,7 +39,7 @@
       }
     }
   },
-  "safetyStillThen": "{who, select, you{The phone asks first. After {close} minutes without an answer you are told, after {family} the whole family.} both{The phone asks first. After {close} minutes without an answer you are told, after {family} the whole family.} other{The phone asks first. After {close} minutes without an answer the close contacts are told, after {family} the whole family.}}",
+  "safetyStillThen": "{who, select, you{The phone asks first. After {close} minutes without an answer you are told, after {family} the whole family.} both{The phone asks first. After {close} minutes without an answer you are told, after {family} the whole family.} family{The phone asks first. After {close} minutes without an answer the whole family is told.} other{The phone asks first. After {close} minutes without an answer the close contacts are told, after {family} the whole family.}}",
   "@safetyStillThen": {
     "placeholders": {
       "who": {
@@ -62,7 +62,7 @@
     }
   },
   "safetyNight": "Phone out of reach at night",
-  "safetyNightThen": "{who, select, you{By day you are told after 45 minutes} both{By day you are told after 45 minutes} other{By day the close contacts are told after 45 minutes}}",
+  "safetyNightThen": "{who, select, you{By day you are told after 45 minutes} both{By day you are told after 45 minutes} family{By day you are told after 45 minutes} other{By day the close contacts are told after 45 minutes}}",
   "@safetyNightThen": {
     "placeholders": {
       "who": {
@@ -71,7 +71,7 @@
     }
   },
   "safetyNoSignal": "Phone out of reach for 45 minutes",
-  "safetyNoSignalThen": "{who, select, you{You are told, day and night} both{You are told, day and night} other{The close contacts are told, day and night}}",
+  "safetyNoSignalThen": "{who, select, you{You are told, day and night} both{You are told, day and night} family{You are told, day and night} other{The close contacts are told, day and night}}",
   "@safetyNoSignalThen": {
     "placeholders": {
       "who": {
@@ -87,7 +87,7 @@
       }
     }
   },
-  "safetyBatteryThen": "{who, select, you{You are also told when the phone switches off} both{You are also told when the phone switches off} other{The close contacts are also told when the phone switches off}}",
+  "safetyBatteryThen": "{who, select, you{You are also told when the phone switches off} both{You are also told when the phone switches off} family{You are also told when the phone switches off} other{The close contacts are also told when the phone switches off}}",
   "@safetyBatteryThen": {
     "placeholders": {
       "who": {
@@ -95,7 +95,7 @@
       }
     }
   },
-  "safetySeesIt": "{name} sees what you change",
+  "safetySeesIt": "If you change something, {name} is told",
   "@safetySeesIt": {
     "placeholders": {
       "name": {
@@ -131,7 +131,7 @@
       }
     }
   },
-  "safetyMyStillThen": "{who, select, one{You are asked first. After {close} minutes without an answer {names} is told, after {family} the whole family.} other{You are asked first. After {close} minutes without an answer {names} are told, after {family} the whole family.}}",
+  "safetyMyStillThen": "{who, select, one{You are asked first. After {close} minutes without an answer {names} is told, after {family} the whole family.} family{You are asked first. After {close} minutes without an answer the whole family is told.} nobody{You are asked first, but right now there is nobody to tell} other{You are asked first. After {close} minutes without an answer {names} are told, after {family} the whole family.}}",
   "@safetyMyStillThen": {
     "placeholders": {
       "who": {
@@ -235,8 +235,34 @@
   "safetySirenWho": "Who may sound a siren on your phone?",
   "safetyTrySiren": "Try the siren",
   "safetyPausedMe": "Protection is off. Until you switch it on, none of this works except SOS.",
-  "safetyPausedThem": "Their protection is off. Until they switch it on, none of this works.",
-  "safetyAppOffThem": "Fambrella is off on their phone. None of this works at the moment.",
+  "safetyStopped": "Alerts about {name} have stopped",
+  "@safetyStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyStoppedWhy": "{why, select, app{Fambrella is off on their phone. You are still told about an SOS.} other{Their protection is off. You are still told about an SOS.}}",
+  "@safetyStoppedWhy": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyAfterwards": "Once it is on again",
+  "safetyAllOff": "{n, plural, one{{names}: Fambrella is off on their phone.} other{{names}: Fambrella is off on their phones.}}",
+  "@safetyAllOff": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "safetyFirstOff": "{n, plural, one{{names}: Fambrella is off on their phone. Choose somebody else.} other{{names}: Fambrella is off on their phones. Choose somebody else.}}",
   "@safetyFirstOff": {
     "placeholders": {

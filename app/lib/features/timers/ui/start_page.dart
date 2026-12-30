@@ -162,7 +162,20 @@ class _StartPageState extends ConsumerState<StartPage> {
               withAppOff: false,
               onChanged: (chosen) => setState(() => _chosen = chosen),
             ),
-          if (off.isNotEmpty)
+          if (off.length <= 2)
+            for (final member in off)
+              Padding(
+                padding: const EdgeInsets.only(top: FbSpace.item),
+                child: FbRow(
+                  leading: MemberAvatar(member),
+                  title: l10n.timersCannotHear(
+                    name: format.isolate(member.name),
+                  ),
+                  subtitle: l10n.coreAppOff,
+                  trailing: canCall(member) ? CallButton(member) : null,
+                ),
+              )
+          else
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: Text(

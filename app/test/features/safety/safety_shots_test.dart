@@ -2,7 +2,6 @@ import '../../support/app.dart';
 import '../../support/safety.dart';
 
 const _person = '/member/kemal/safety';
-const _off = {'state': 'paused', 'off': true};
 
 /// "Güvenlik" of a person and of oneself, as in `docs/SCREENS.md`, "f-safety".
 void main() {
@@ -70,13 +69,42 @@ void main() {
   shot(
     'person-app-off',
     _person,
+    looks: Look.all,
+    family: familyJson(
+      change: {
+        'kemal': {'presence': presenceJson('paused', off: true)},
+      },
+    ),
+  );
+  shot(
+    'person-stopped',
+    _person,
+    looks: [Look.tr],
+    family: familyJson(
+      change: {
+        'kemal': {'presence': presenceJson('paused')},
+      },
+    ),
+  );
+  shot(
+    'person-first-off',
+    _person,
     family: familyJson(
       change: {
         'kemal': {
           'closeContactIds': ['nermin', 'mehmet'],
-          'presence': _off,
         },
-        'mehmet': {'presence': _off},
+        'mehmet': {'presence': presenceJson('paused', off: true)},
+      },
+    ),
+  );
+  shot(
+    'mine-first-off',
+    '/safety',
+    looks: [Look.tr],
+    family: familyJson(
+      change: {
+        'mehmet': {'presence': presenceJson('paused', off: true)},
       },
     ),
   );

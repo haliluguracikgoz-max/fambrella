@@ -52,6 +52,29 @@ describe('a low battery', () => {
     expect(await feed(ayse, 'phone')).toEqual([]);
   });
 
+  test('is told to everybody else when Fambrella is off on the phones of all close contacts', async () => {
+    const { ayse, mehmet, nermin } = await kit.family({
+      members: { ayse: 'owner', mehmet: { role: 'adult', licence: 'trial' }, nermin: 'elder' },
+    });
+    await nermin.put(`/members/${nermin.id}/close-contacts`, { memberIds: [mehmet.id] });
+    await set(nermin, nermin, { unreachable: { tellClose: true } });
+    await kit.clock.jump('8d');
+    for (const { phone } of [ayse, mehmet]) await phone.beat();
+    await beat(nermin, 50);
+    kit.clear();
+
+    await beat(nermin, 15);
+    expect(reads(ayse)).toEqual(['Nermin: pil %15 | Telefonu şarjda değil.']);
+    await beat(nermin, 80);
+    expect(cancelled(ayse, `battery:${nermin.id}`)).toBe(true);
+
+    await nermin.phone.offline();
+    await kit.clock.advance('46m');
+    expect(reads(ayse)).toHaveLength(2);
+    expect(last(ayse)).toMatchObject({ type: 'safety.phone', data: { news: 'unreachable' } });
+    expect(reads(mehmet)).toEqual([]);
+  });
+
   test('says nothing while it is charging', async () => {
     const { nermin, kemal } = await home();
     await beat(nermin, 5, true);

@@ -38,6 +38,14 @@
       }
     }
   },
+  "timersCannotHear": "{name} cannot be told",
+  "@timersCannotHear": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "timersTheySee": "{rest, select, some{If they are told they see this, where you are and the way you came. If they cannot be reached your family is told, but does not see where you are.} other{If they are told they see this, where you are and the way you came.}}",
   "@timersTheySee": {
     "placeholders": {

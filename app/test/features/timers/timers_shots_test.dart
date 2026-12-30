@@ -55,9 +55,18 @@ void main() {
         'ayse': {
           'closeContactIds': ['nermin'],
         },
-        'mehmet': {
-          'presence': {'state': 'paused', 'off': true},
-        },
+        'mehmet': {'presence': presenceJson('paused', off: true)},
+      },
+    ),
+  );
+  shot(
+    'start-many-off',
+    const [],
+    looks: [Look.tr],
+    family: familyJson(
+      change: {
+        for (final id in ['mehmet', 'can', 'zeynep'])
+          id: {'presence': presenceJson('paused', off: true)},
       },
     ),
   );

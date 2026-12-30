@@ -366,6 +366,10 @@ void main() {
   });
 
   group('somebody else', () {
+    /// The family has heard nothing of his phone for a while, but this page knows better.
+    FbPersonState face(WidgetTester tester) =>
+        tester.widget<FbAvatar>(find.byType(FbAvatar).first).state;
+
     testApp('what is missing, where it is put right, and a call', (
       tester,
       app,
@@ -378,6 +382,7 @@ void main() {
       expect(find.text('Kemal: 1 ayar eksik'), findsWidgets);
       expect(find.text('Bağlantı kopabilir'), findsOneWidget);
       expect(find.text('Şu an bağlı'), findsOneWidget);
+      expect(face(tester), FbPersonState.ok);
       expect(
         find.text(
           'Bunu yalnızca kendi telefonunda düzeltebilir: Menü, Koruma durumu',
@@ -412,6 +417,7 @@ void main() {
       expect(find.text('Kemal: telefonuna ulaşılamıyor'), findsWidgets);
       expect(find.text('Son sinyal 2 saat önce'), findsOneWidget);
       expect(find.text('Şu an bağlı'), findsNothing);
+      expect(face(tester), FbPersonState.noSignal);
     });
 
     testApp('nothing heard yet', (tester, app) async {
@@ -428,6 +434,7 @@ void main() {
       app.server.answer(_kemalsPhone, protectionJson(isOff: true));
       await open(tester, app, _kemal);
       expect(find.text('Kemal: Fambrella telefonunda kapalı'), findsWidgets);
+      expect(face(tester), FbPersonState.paused);
       expect(find.textContaining('fark edilmez'), findsOneWidget);
       expect(find.textContaining('tamam'), findsNothing);
       expect(find.textContaining('ulaşılabilir'), findsNothing);

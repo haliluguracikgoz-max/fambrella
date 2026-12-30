@@ -9,14 +9,27 @@ import 'package:flutter/material.dart';
 class FirstPeople {
   factory FirstPeople(FamilyState family, Member member) {
     final all = firstToHear(family, member);
-    final hearing = [
-      for (final person in all)
-        if (!person.isAppOff) person,
-    ];
-    return FirstPeople._(family, member, all, hearing.isEmpty ? all : hearing);
+    return FirstPeople._(
+      family,
+      member,
+      all: all,
+      people: [
+        for (final person in all)
+          if (!person.isAppOff) person,
+      ],
+      hasOthers: family.active.any(
+        (other) => other.id != member.id && !other.isAppOff,
+      ),
+    );
   }
 
-  const FirstPeople._(this.family, this.member, this.all, this.people);
+  const FirstPeople._(
+    this.family,
+    this.member, {
+    required this.all,
+    required this.people,
+    required this.hasOthers,
+  });
 
   final FamilyState family;
   final Member member;
@@ -24,8 +37,11 @@ class FirstPeople {
   /// With those whose app is off, so that one can choose somebody else.
   final List<Member> all;
 
-  /// Who does hear it. Only when the app of all of them is off it is [all].
+  /// Who does hear it. When this is empty, everybody else in the family does.
   final List<Member> people;
+
+  /// Whether there is anybody at all whose app is on.
+  final bool hasOthers;
 
   /// They hear nothing first, whatever was chosen.
   List<Member> get silent => [
@@ -35,8 +51,10 @@ class FirstPeople {
 
   bool get _hasMe => people.any(family.isMe);
 
-  /// Picks the sentence: only the reader, the reader and others, one other, others.
+  /// Picks the sentence: only the reader, the reader and others, one other, others, the
+  /// whole family, nobody.
   String get who => switch (people.length) {
+    0 => hasOthers ? 'family' : 'nobody',
     1 => _hasMe ? 'you' : 'one',
     _ => _hasMe ? 'both' : 'many',
   };
@@ -59,19 +77,22 @@ class FirstFaces extends StatelessWidget {
   Widget build(BuildContext context) {
     final silent = first.silent;
     if (silent.isEmpty) return _faces(context);
+    final l10n = context.l10n;
+    final n = silent.length;
+    final names = context.format.names([
+      for (final person in silent) person.name,
+    ]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _faces(context),
-        NotWatched(
-          context.l10n.safetyFirstOff(
-            n: silent.length,
-            names: context.format.names([
-              for (final person in silent) person.name,
-            ]),
-          ),
-          onTap: () => _choose(context),
-        ),
+        if (first.hasOthers)
+          NotWatched(
+            l10n.safetyFirstOff(n: n, names: names),
+            onTap: () => _choose(context),
+          )
+        else
+          NotWatched(l10n.safetyAllOff(n: n, names: names)),
       ],
     );
   }
@@ -129,14 +150,19 @@ class _Plus extends StatelessWidget {
 class IfRow extends StatelessWidget {
   const IfRow({
     required this.title,
-    required this.then,
+    required String this.then,
     required this.onTap,
     this.warns = false,
     super.key,
   });
 
+  /// Only the "if", because nothing follows from it at the moment.
+  const IfRow.resting({required this.title, required this.onTap, super.key})
+    : then = null,
+      warns = false;
+
   final String title;
-  final String then;
+  final String? then;
   final VoidCallback onTap;
 
   /// It is off although somebody wants it: until a day.
@@ -145,6 +171,7 @@ class IfRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FbRow(
     title: title,
+    titleColor: then == null ? context.colors.inkSoft : null,
     subtitle: then,
     subtitleColor: warns ? context.colors.warn : null,
     arrow: true,

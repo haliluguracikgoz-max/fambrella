@@ -33,7 +33,13 @@ class PersonProtectionPage extends ConsumerWidget {
     return FbPage(
       title: news?.title ?? context.l10n.protectionTitle,
       subtitle: news?.means,
-      face: MemberAvatar(member, size: FbHead.faceSize),
+      face: FbAvatar(
+        name: member.name,
+        colorIndex: member.colorIndex,
+        photoUrl: member.photoUrl,
+        size: FbHead.faceSize,
+        state: news?.face ?? FbPersonState.ok,
+      ),
       onRefresh: refresh,
       bottom: (news?.isWrong ?? false) && canCall(member)
           ? FbButton(
@@ -55,7 +61,13 @@ class PersonProtectionPage extends ConsumerWidget {
 /// How it is, in the order in which it matters.
 @immutable
 class _News {
-  const _News(this.title, this.means, {this.isWrong = true, this.settings});
+  const _News(
+    this.title,
+    this.means, {
+    this.face = FbPersonState.ok,
+    this.isWrong = true,
+    this.settings,
+  });
 
   factory _News.of(TheirProtection theirs, Member member, FbFormat format) {
     final l10n = format.l10n;
@@ -65,15 +77,21 @@ class _News {
       return _News(
         l10n.protectionOfAppOff(name: name),
         l10n.protectionOfAppOffMeans,
+        face: FbPersonState.paused,
       );
     }
     if (presence?.state == PresenceState.paused) {
-      return _News(l10n.protectionOfOff(name: name), l10n.protectionOfOffMeans);
+      return _News(
+        l10n.protectionOfOff(name: name),
+        l10n.protectionOfOffMeans,
+        face: FbPersonState.paused,
+      );
     }
     if (theirs.reportedAt == null) {
       return _News(
         l10n.protectionOfUnknown(name: name),
         l10n.protectionOfUnknownMeans,
+        face: theirs.isConnected ? FbPersonState.ok : FbPersonState.noSignal,
       );
     }
     final settings = presence?.ringer == Ringer.totalSilence
@@ -84,6 +102,7 @@ class _News {
       return _News(
         l10n.protectionOfNoLink(name: name),
         last == null ? null : l10n.protectionOfLastSeen(ago: format.ago(last)),
+        face: FbPersonState.noSignal,
         settings: settings,
       );
     }
@@ -103,6 +122,9 @@ class _News {
 
   final String title;
   final String? means;
+
+  /// The face says what the title says, also when the family has heard something else.
+  final FbPersonState face;
   final bool isWrong;
 
   /// Null when they say nothing at the moment.

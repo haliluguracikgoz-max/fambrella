@@ -171,23 +171,18 @@ class _ProtectionScreenState extends ConsumerState<ProtectionScreen> {
             const SizedBox(height: 32),
             FamilyArc(
               me: family.me,
-              others: [...family.others.where((one) => one.isActive)],
+              others: family.others,
               myState: link.isGone ? FbPersonState.noSignal : FbPersonState.ok,
               isPale: link.isGone,
             ),
           ],
           SizedBox(height: showsFamily ? FbSpace.x4 : 24),
           if (link.isKnown && !link.isGone)
-            _LinkRow(
-              link,
-              others: showsFamily
-                  ? const []
-                  : [...family.others.where((one) => one.isActive)],
-            ),
+            _LinkRow(link, others: showsFamily ? const [] : family.others),
           if (link.isGone)
             QuietRow(
               l10n.protectionLastDays,
-              icon: null,
+              icon: FbIcons.clock,
               onTap: () => unawaited(showLinkDays(context)),
             ),
           FineSettings(settings),
@@ -282,14 +277,17 @@ class _Stopped extends ConsumerWidget {
         tall: true,
         onPressed: () => unawaited(quietly(ref.read(fbCoreProvider).resume)),
       ),
-      body: Padding(
-        padding: const EdgeInsets.only(top: 32),
-        child: FamilyArc(
-          me: family.me,
-          others: [...family.others.where((one) => one.isActive)],
-          myState: FbPersonState.paused,
-          isPale: true,
-        ),
+      // Where it stands while everything is well, so that nothing jumps.
+      body: Column(
+        children: [
+          const SizedBox(height: 32),
+          FamilyArc(
+            me: family.me,
+            others: family.others,
+            myState: FbPersonState.paused,
+            isPale: true,
+          ),
+        ],
       ),
     );
   }

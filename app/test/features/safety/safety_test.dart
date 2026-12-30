@@ -323,7 +323,8 @@ void main() {
     );
     await app.open(tester, path: '/member/kemal/safety');
     await tester.settle();
-    expect(find.textContaining('Koruması kapalı.'), findsOneWidget);
+    expect(find.text('Kemal için haberler durdu'), findsWidgets);
+    expect(find.textContaining('Koruması kapalı.'), findsWidgets);
   });
 
   testApp('nor for somebody whose app is off', (tester, app) async {
@@ -340,11 +341,16 @@ void main() {
     );
     await app.open(tester, path: '/member/kemal/safety');
     await tester.settle();
-    expect(
-      find.textContaining('Fambrella telefonunda kapalı.'),
-      findsOneWidget,
-    );
+    expect(find.text('Kemal için haberler durdu'), findsWidgets);
+    expect(find.textContaining('Fambrella telefonunda kapalı.'), findsWidgets);
     expect(find.textContaining('Koruması kapalı.'), findsNothing);
+    expect(find.widgetWithText(FbButton, 'Ara'), findsOneWidget);
+    // Not a word on who hears of what, but it can be made ready for afterwards.
+    expect(find.textContaining('önce'), findsNothing);
+    expect(find.textContaining('Önce'), findsNothing);
+    await tester.tap(find.text('Gündüz 4 saat hareketsiz kalırsa'));
+    await tester.settle();
+    expect(find.byType(FbSheet), findsOneWidget);
   });
 
   testApp('whoever hears nothing is not named as the first to hear', (
@@ -373,6 +379,57 @@ void main() {
     );
     await tester.settle();
     expect(find.byType(FbSheet), findsOneWidget);
+  });
+
+  testApp('when none of them hears it, the whole family does', (
+    tester,
+    app,
+  ) async {
+    keep(app, _kemal, safetyJson());
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        change: {
+          'kemal': {
+            'closeContactIds': ['mehmet'],
+          },
+          'mehmet': {
+            'presence': {'state': 'paused', 'off': true},
+          },
+        },
+      ),
+    );
+    await app.open(tester, path: '/member/kemal/safety');
+    await tester.settle();
+    expect(find.text('Kemal için bütün aile haber alır'), findsWidgets);
+    expect(
+      find.text(
+        'Önce ona sorulur. 10 dakika yanıt yoksa bütün aile haber alır.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testApp('nor does it name somebody when there is nobody else', (
+    tester,
+    app,
+  ) async {
+    keep(app, _mine, safetyJson());
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        who: ['ayse', 'mehmet'],
+        change: {
+          'mehmet': {
+            'presence': {'state': 'paused', 'off': true},
+          },
+        },
+      ),
+    );
+    await app.open(tester, path: '/safety');
+    await tester.settle();
+    expect(find.text('Senin için haberler durdu'), findsWidgets);
+    expect(find.text('Mehmet: Fambrella telefonunda kapalı.'), findsOneWidget);
   });
 
   testApp('the menu leads there', (tester, app) async {
