@@ -22,7 +22,7 @@
   "familyDeleteAloneBody": "Hemen ve geri dönüşü olmadan silinir.",
   "familyHeirTitle": "{family} kime kalsın?",
   "familyHeirBody": "Sen yönetici olarak ailede kalırsın.",
-  "familyHeirAccountBody": "Ailenin kurucusu sensin. Hesabını silmeden önce birine devret.",
+  "familyHeirAccountBody": "Bu ailede kurucu rolü sende. Hesabını silmeden önce aileyi birine devret.",
   "familyNoHeir": "Aileyi devralacak yetişkin yok",
   "familyNoHeirBody": "{way, select, invite{Önce bir yetişkini davet et ya da aileyi de sil.} other{Hesabını silmek için aileyi de silmen gerekir.}}",
   "familyHandOver": "Aileyi devret",

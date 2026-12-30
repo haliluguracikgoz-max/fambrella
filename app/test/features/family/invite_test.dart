@@ -71,6 +71,54 @@ void main() {
     expect(app.path, startsWith('/start/'));
   });
 
+  testApp('once it was shared, going on is the button that counts', (
+    tester,
+    app,
+  ) async {
+    /// The label and the place of the filled button, and where the other one is.
+    (String, double, double) buttons() {
+      final [send, next] = [
+        for (final words in ['Daveti gönder', 'Devam et'])
+          find.ancestor(of: find.text(words), matching: find.byType(FbButton)),
+      ];
+      Color? fill(Finder button) => tester
+          .widget<FbTap>(
+            find.descendant(of: button, matching: find.byType(FbTap)),
+          )
+          .color;
+      final action = tester.element(send).colors.action;
+      final filled = [
+        if (fill(send) == action) 'Daveti gönder',
+        if (fill(next) == action) 'Devam et',
+      ];
+      return (
+        filled.single,
+        tester.getTopLeft(send).dy,
+        tester.getTopLeft(next).dy,
+      );
+    }
+
+    inviteSelin(app, who: ['ayse']);
+    await app.settings.set('user.setup', null);
+    await app.open(tester, path: page);
+    await tester.settle();
+    final (filled, send, next) = buttons();
+    expect(filled, 'Daveti gönder');
+
+    // Without a share sheet nothing has happened yet.
+    await press(tester, 'Daveti gönder');
+    expect(buttons(), (filled, send, next));
+
+    final said = sharesInto(tester);
+    await press(tester, 'Daveti gönder');
+    expect(said, hasLength(1));
+    expect(buttons(), ('Devam et', send, next), reason: 'the places stay');
+    await press(tester, 'Daveti gönder');
+    expect(said, hasLength(2), reason: 'it can be sent again');
+    await press(tester, 'Devam et');
+    expect(app.path, startsWith('/start/'));
+  });
+
   testApp('the name may stay empty', (tester, app) async {
     prepares(app, member: null);
     await app.open(tester, path: Links.inviteSomebody);
@@ -143,14 +191,7 @@ void main() {
   });
 
   testApp('the message has the link and the code', (tester, app) async {
-    final said = <Object?>[];
-    const channel = MethodChannel('dev.fluttercommunity.plus/share');
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
-      call,
-    ) async {
-      said.add((call.arguments as Map)['text']);
-      return 'success';
-    });
+    final said = sharesInto(tester);
     inviteSelin(app);
     await app.open(tester, path: page);
     await tester.settle();

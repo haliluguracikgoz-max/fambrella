@@ -62,34 +62,15 @@ class _LocationPageState extends ConsumerState<LocationPage> {
     final l10n = context.l10n;
     final type = context.type;
     final choice = _choice;
-    final no = FbButton.quiet(
-      l10n.coreNotNow,
-      expand: true,
-      onPressed: _busy
-          ? null
-          : () => widget.onDone(context, isAllowed: false, isYes: false),
-    );
-    final yes = FbButton(
-      choice == null ? l10n.coreContinue : l10n.onboardingLocationOpen,
-      busy: _busy,
-      onPressed: _next,
-    );
     return FbPage.root(
       title: l10n.onboardingLocationTitle,
-      bottom: context.textScale > 1.4
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: FbSpace.x2,
-              children: [yes, no],
-            )
-          : Row(
-              spacing: FbSpace.x2,
-              children: [
-                Expanded(flex: 10, child: no),
-                Expanded(flex: 14, child: yes),
-              ],
-            ),
+      bottom: FbAnswers(
+        no: l10n.coreNotNow,
+        onNo: () => widget.onDone(context, isAllowed: false, isYes: false),
+        yes: choice == null ? l10n.coreContinue : l10n.onboardingLocationOpen,
+        onYes: _next,
+        busy: _busy,
+      ),
       body: Padding(
         padding: FbSpace.page.copyWith(top: 4, bottom: FbSpace.item),
         child: Column(
