@@ -20,6 +20,7 @@ import {
   mayRing,
   tags,
   toldIds,
+  viewerIds,
   waitingIds,
   type Question,
 } from './questions.ts';
@@ -139,7 +140,7 @@ export async function tellCircle(ctx: Ctx, checkinId: string, round: AlarmRound)
   const reachable = await isReachable(ctx, person);
   await remember(ctx, question, await circleOf(ctx, person, circle, question.followerIds), told);
   await toFeed(ctx, question, circle, { reachable, visibleTo: told });
-  changed(ctx, question, told);
+  changed(ctx, question, [...viewerIds(question), ...told]);
   const isWider = question.told.length > 0;
   return unanswered(question, person, { now: ctx.clock.now(), reachable, isWider });
 }
@@ -177,7 +178,7 @@ export async function tellHelp(
     once: `${tags.help(question)}:${circle}`,
     evenFrozen: true,
   });
-  changed(ctx, question, told);
+  changed(ctx, question, [...viewerIds(question), ...told]);
   return helpWanted(question, person, { now: ctx.clock.now(), isWider: circle !== 'first' });
 }
 

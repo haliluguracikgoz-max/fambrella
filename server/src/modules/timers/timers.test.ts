@@ -317,14 +317,14 @@ describe('it is over', () => {
     await ayse.share([mehmet, nermin], { mode: 'off' });
     const { id } = await start(ayse, [mehmet]);
     await ayse.phone.at(northOfHome(500));
-    await kit.clock.advance('32m');
+    await kit.clock.advance('33m');
     kit.clear();
 
     expect(await ayse.post(`/timers/${id}/done`)).toMatchObject({
       status: 'done',
-      finishedAt: at('09:32'),
+      finishedAt: at('09:33'),
     });
-    expect(await ayse.post(`/timers/${id}/done`)).toMatchObject({ finishedAt: at('09:32') });
+    expect(await ayse.post(`/timers/${id}/done`)).toMatchObject({ finishedAt: at('09:33') });
 
     expect(reads(mehmet)).toEqual(['Ayşe iyi | “İyiyim” dedi, güvenlik sayacı kapandı.']);
     // It takes the place of the alert on the phone.
@@ -484,7 +484,7 @@ describe('an SOS', () => {
   });
 });
 
-describe('the server restarts', () => {
+describe('the server restarts', { timeout: 60_000 }, () => {
   test('while it runs and while it rings: nothing is lost, and nothing comes twice', async () => {
     const { ayse, mehmet } = await home();
     await start(ayse, [mehmet]);

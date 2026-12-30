@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { NotificationPref } from '../../core/notify.ts';
 import type { Point } from '../../core/shapes.ts';
+import { plus, type Duration } from '../../core/time.ts';
 import {
   closeContacts,
   conversationMembers,
@@ -88,6 +89,15 @@ export function stories(kit: Kit) {
       const moment = new Date(`${today}T${time}${time.length === 5 ? ':00' : ''}Z`);
       moment.setUTCDate(moment.getUTCDate() + daysLater);
       return moment.toISOString();
+    },
+    /**
+     * A long time, in steps. What is due on the way happens, but up to one step late, so the last stretch before an
+     * exact moment needs `kit.clock.to`. Moving through every ping of a whole night takes too long.
+     */
+    async pass(until: string, step: Duration = '30m'): Promise<void> {
+      const end = new Date(until);
+      while (plus(kit.clock.now(), step) < end) await kit.clock.jump(step);
+      await kit.clock.jump(`${(end.getTime() - kit.clock.now().getTime()) / 1000}s`);
     },
     /** One more device of somebody. */
     async tablet(who: TestMember): Promise<TestUser> {

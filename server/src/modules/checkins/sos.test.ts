@@ -132,13 +132,18 @@ describe('a silent SOS', () => {
     await nermin.phone.press(last(nermin), 'help');
     await kit.clock.advance('10s');
     kit.clear();
-    const before = events(kemal);
 
     await sos(nermin, 'silent');
-    await kit.clock.advance('30s');
 
+    // Neither the message goes from his phone nor does the open page hear of a change.
     expect(cancelled(kemal, `checkin:${id}:help:1`)).toBe(false);
-    expect(events(kemal)).toBe(before);
+    expect(events(kemal)).toBe(0);
+    const seen = await kemal.get(`/checkins/${id}`);
+    expect(seen).toMatchObject({ state: 'help', endedBy: 'answer' });
+
+    // Nobody could be reached, so now the family would be told. He sees that it was, and those who know of the SOS
+    // hear nothing more.
+    await kit.clock.advance('30s');
     expect(await kemal.get(`/checkins/${id}`)).toMatchObject({ state: 'help', endedBy: 'answer' });
     expect([ayse, mehmet, can].flatMap((one) => kit.pushes(one, 'checkin.help'))).toEqual([]);
   });

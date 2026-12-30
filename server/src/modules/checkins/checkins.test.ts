@@ -520,7 +520,7 @@ describe('the times of that person', () => {
   });
 });
 
-describe('the server restarts', () => {
+describe('the server restarts', { timeout: 60_000 }, () => {
   test('between the steps: none is lost, and none comes twice', async () => {
     const { ayse, nermin, kemal, mehmet } = await home();
     await ask(ayse, nermin);

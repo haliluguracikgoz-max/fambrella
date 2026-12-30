@@ -296,9 +296,9 @@ export async function lastWords(ctx: Ctx, { askers }: Question, readerId: string
   return last ?? null;
 }
 
-/** Open screens fetch it again. */
-export function changed(ctx: Ctx, question: Question, more: string[] = []): void {
-  ctx.ws.toMembers([...new Set([...viewerIds(question), ...more])], {
+/** The open screens of these people fetch it again. */
+export function changed(ctx: Ctx, question: Question, memberIds = viewerIds(question)): void {
+  ctx.ws.toMembers([...new Set(memberIds)], {
     type: 'checkin.changed',
     familyId: question.familyId,
     data: { id: question.id, memberId: question.toId },

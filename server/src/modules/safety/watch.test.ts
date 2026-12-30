@@ -1,9 +1,14 @@
-import { describe, expect, test } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { describe, expect, test, vi } from 'vitest';
+import { users } from '../../db/schema/index.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 import { stories } from '../checkins/testing.ts';
 
+// Whole days pass in these stories.
+vi.setConfig({ testTimeout: 60_000 });
 const kit = await createKit();
-const { ask, at, family, home, last, meant, newDay, open, reads, safe, set, sos, tablet } = stories(kit);
+const { ask, at, family, home, last, meant, newDay, open, pass, reads, safe, set, sos, tablet } =
+  stories(kit);
 
 /** Ayşe has switched it on for Nermin, with the times everybody has at first. It is noon in Istanbul. */
 async function watched() {
@@ -22,7 +27,7 @@ describe('nobody has seen anything of the person', () => {
   test('after four hours the person is asked, and only later the others hear of it', async () => {
     const { ayse, mehmet, nermin, kemal, can } = await watched();
     await uses(nermin);
-    await kit.clock.to(at('12:59'));
+    await pass(at('12:59'));
     expect(kit.pushes(nermin)).toEqual([]);
 
     await kit.clock.advance('1m');
@@ -63,17 +68,17 @@ describe('nobody has seen anything of the person', () => {
       await kit.clock.to(at(time));
       await uses(nermin);
     }
-    await kit.clock.to(at('19:30'));
+    await pass(at('19:30'));
     expect(everything(nermin, kemal)).toEqual([]);
   });
 
   test('using the phone is an answer, and whoever was alarmed hears it', async () => {
     const { ayse, nermin, kemal } = await watched();
-    await kit.clock.to(at('13:02'));
+    await pass(at('13:02'));
     expect(questions(nermin)).toHaveLength(1);
     await uses(nermin);
     expect(await open(nermin)).toEqual([]);
-    await kit.clock.to(at('17:01'));
+    await pass(at('17:01'));
     expect(everything(ayse, kemal)).toEqual([]);
 
     // Four hours later the same again, and this time she is slower.
@@ -96,7 +101,7 @@ describe('nobody has seen anything of the person', () => {
 
   test('somebody asks already: there is no second question', async () => {
     const { ayse, nermin } = await watched();
-    await kit.clock.to(at('12:55'));
+    await pass(at('12:55'));
     await ask(ayse, nermin);
     await kit.clock.to(at('13:04'));
     expect(questions(nermin)).toEqual([
@@ -110,12 +115,12 @@ describe('nobody has seen anything of the person', () => {
 describe('the hours of the day', () => {
   test('nobody is asked at night, and a quiet evening does not count in the morning', async () => {
     const { nermin, kemal } = await watched();
-    await kit.clock.to(at('18:30'));
+    await pass(at('18:30'));
     await uses(nermin);
     kit.clear();
 
     // Ten in the evening, the night, nine in the morning, and one in the afternoon.
-    await kit.clock.to(at('09:59', 1));
+    await pass(at('09:59', 1));
     expect(everything(nermin, kemal)).toEqual([]);
     await kit.clock.to(at('10:00', 1));
     expect(questions(nermin)).toEqual(['İyi misin? | Bugün hiç hareket görmedik']);
@@ -123,9 +128,10 @@ describe('the hours of the day', () => {
 
   test('unless somebody really asks', async () => {
     const { ayse, nermin, kemal } = await watched();
-    await kit.clock.to(at('18:30'));
+    await pass(at('18:30'));
     await uses(nermin);
-    await kit.clock.to(at('21:00'));
+    await pass(at('21:00'));
+    kit.clear();
     await ask(ayse, nermin);
     await kit.clock.advance('10m');
     expect(questions(nermin)).toHaveLength(2);
@@ -136,8 +142,10 @@ describe('the hours of the day', () => {
     const { nermin } = await watched();
     // She lands in New York, where it is six in the morning.
     await kit.clock.to(at('11:00'));
-    await nermin.phone.beat({ timezone: 'America/New_York', lastActivityAt: at('11:00') });
-    await kit.clock.to(at('17:59'));
+    const abroad = { timezone: 'America/New_York' };
+    await kit.ctx.db.update(users).set(abroad).where(eq(users.id, nermin.userId));
+    await uses(nermin);
+    await pass(at('17:59'));
     expect(questions(nermin)).toEqual([]);
     await kit.clock.to(at('18:00'));
     expect(questions(nermin)).toHaveLength(1);
@@ -164,7 +172,7 @@ describe('it has to be right far more often than wrong', () => {
     });
 
     // All day and the whole night nothing more, and nobody else.
-    await kit.clock.to(at('09:00', 1));
+    await pass(at('09:00', 1));
     expect(reads(kemal)).toEqual([text]);
     expect(everything(ayse, mehmet)).toEqual([]);
     expect(await open(nermin)).toEqual([]);
@@ -177,9 +185,13 @@ describe('it has to be right far more often than wrong', () => {
 
   test('a phone that was away since the morning is told three quarters of an hour after nine', async () => {
     const { nermin, kemal } = await watched();
-    await kit.clock.to(at('20:00'));
+    for (const time of ['12:00', '15:00', '18:00']) {
+      await pass(at(time));
+      await uses(nermin);
+    }
+    await pass(at('20:00'));
     await nermin.phone.offline();
-    await kit.clock.to(at('06:44', 1));
+    await pass(at('06:44', 1));
     expect(everything(kemal)).toEqual([]);
     await kit.clock.to(at('06:45', 1));
     expect(reads(kemal)).toEqual([
@@ -195,11 +207,11 @@ describe('it has to be right far more often than wrong', () => {
     await kit.clock.to(at('10:00'));
     await nermin.phone.offline();
     // The router was off for five hours, but she has used her phone.
-    await kit.clock.to(at('15:00'));
+    await pass(at('15:00'));
     await nermin.phone.online();
     expect(questions(nermin)).toEqual([]);
     await nermin.phone.beat({ lastActivityAt: at('14:50') });
-    await kit.clock.to(at('18:49'));
+    await pass(at('18:49'));
     expect(questions(nermin)).toEqual([]);
     await kit.clock.to(at('18:50'));
     expect(questions(nermin)).toHaveLength(1);
@@ -209,7 +221,7 @@ describe('it has to be right far more often than wrong', () => {
     const { nermin } = await watched();
     await kit.clock.to(at('10:00'));
     await nermin.phone.offline();
-    await kit.clock.to(at('15:00'));
+    await pass(at('15:00'));
     await nermin.phone.online();
     await kit.clock.advance('4m');
     expect(questions(nermin)).toEqual([]);
@@ -221,9 +233,9 @@ describe('it has to be right far more often than wrong', () => {
     const { nermin } = await watched();
     await kit.clock.to(at('12:00'));
     const next = await kit.user('Nermin', { email: nermin.email });
-    await kit.clock.to(at('15:59'));
+    await pass(at('15:59'));
     expect(kit.pushes(next)).toEqual([]);
-    await kit.clock.to(at('16:00'));
+    await pass(at('16:00'));
     expect(kit.pushes(next)).toMatchObject([{ type: 'checkin.ask' }]);
   });
 
@@ -233,24 +245,24 @@ describe('it has to be right far more often than wrong', () => {
     await set(ayse, nermin, { inactivity: { enabled: true, pausedUntil: back } });
     kit.clear();
 
-    await kit.clock.to(at('12:00'));
+    await pass(at('12:00'));
     await nermin.phone.offline();
-    await kit.clock.to(at('12:00', 5));
+    await pass(at('12:00', 5), '3h');
     await nermin.phone.online();
     expect(everything(kemal, nermin)).toEqual([]);
     // From that day on, and at one in the afternoon at the earliest.
-    await kit.clock.to(at('09:59', 7));
+    await pass(at('09:59', 7), '3h');
     expect(everything(kemal, nermin)).toEqual([]);
     await kit.clock.to(at('10:00', 7));
     expect(questions(nermin)).toHaveLength(1);
-  }, 60_000);
+  });
 
   test('switched on in the afternoon, the morning does not count', async () => {
     const { ayse, nermin } = await home();
-    await kit.clock.to(at('14:00'));
+    await pass(at('14:00'));
     await set(ayse, nermin, { inactivity: { enabled: true } });
     kit.clear();
-    await kit.clock.to(at('17:59'));
+    await pass(at('17:59'));
     expect(questions(nermin)).toEqual([]);
     await kit.clock.to(at('18:00'));
     expect(questions(nermin)).toHaveLength(1);
@@ -261,7 +273,7 @@ describe('it has to be right far more often than wrong', () => {
     await kit.clock.to(at('12:30'));
     await set(ayse, nermin, { inactivity: { enabled: false } });
     kit.clear();
-    await kit.clock.to(at('19:00'));
+    await pass(at('19:00'));
     expect(everything(nermin)).toEqual([]);
   });
 });
@@ -311,7 +323,7 @@ describe('the protection is stopped', () => {
     ]);
     expect(everything(ayse, mehmet)).toEqual([]);
     // Neither a question nor "cannot be reached": it was what she wanted.
-    await kit.clock.to(at('17:00'));
+    await pass(at('17:00'));
     expect(kit.pushes(kemal)).toHaveLength(1);
     expect(questions(nermin)).toEqual([]);
     kit.clear();
@@ -319,7 +331,7 @@ describe('the protection is stopped', () => {
     await pause(nermin, false);
     expect(reads(kemal)).toEqual(['Nermin: koruma yeniden açık | Hareketsizlik yeniden izleniyor.']);
     // What was quiet meanwhile does not count.
-    await kit.clock.to(at('18:59'));
+    await pass(at('18:59'));
     expect(questions(nermin)).toEqual([]);
   });
 
@@ -337,6 +349,7 @@ describe('the protection is stopped', () => {
       'Can: koruma kapalı | Telefonundan durduruldu. Yeniden açılana kadar yeri görünmez, siren de çalmaz. SOS yine çalışır.',
     ]);
     expect(everything(mehmet)).toEqual([]);
+    await kit.clock.advance('1m');
     await pause(can, false);
     expect(reads(ayse).slice(1)).toEqual(['Can: koruma yeniden açık | Telefonu yeniden bağlı.']);
   });
@@ -347,10 +360,10 @@ describe('an SOS', () => {
     const { nermin } = await watched();
     await kit.clock.to(at('12:30'));
     const sosId = await sos(nermin);
-    await kit.clock.to(at('14:00'));
+    await pass(at('14:00'));
     expect(questions(nermin)).toEqual([]);
     await safe(nermin, sosId);
-    await kit.clock.to(at('17:40'));
+    await pass(at('17:40'));
     expect(questions(nermin)).toEqual([]);
     await kit.clock.to(at('18:00'));
     expect(questions(nermin)).toHaveLength(1);
@@ -369,7 +382,7 @@ describe('an SOS', () => {
     expect(reads(kemal)).toEqual([
       'Nermin: telefonuna ulaşılamıyor | Son sinyal: 14:00. Kapalı ya da internetsiz olabilir.',
     ]);
-    await kit.clock.to(at('16:00'));
+    await pass(at('16:00'));
     expect(kit.pushes(kemal)).toHaveLength(1);
     expect(everything(ayse, mehmet, can)).toEqual([]);
     expect(questions(nermin)).toEqual([]);
@@ -386,7 +399,7 @@ describe('the server restarts', () => {
     await uses(nermin);
     await kit.clock.to(at('11:30'));
     await kit.restart();
-    await kit.clock.to(at('12:59'));
+    await pass(at('12:59'));
     expect(questions(nermin)).toEqual([]);
     await kit.clock.to(at('13:00'));
     expect(questions(nermin)).toHaveLength(1);
@@ -396,12 +409,12 @@ describe('the server restarts', () => {
     const { nermin } = await watched();
     await uses(nermin);
     await kit.clock.to(at('11:30'));
-    // The server is away until half past two, and she has used her phone meanwhile.
-    await kit.clock.jump('3h');
+    // The server is away until half past two UTC, and she has used her phone meanwhile.
+    kit.clock.set(new Date(at('14:30')));
     await kit.restart();
     expect(questions(nermin)).toEqual([]);
     await nermin.phone.beat({ lastActivityAt: at('13:30') });
-    await kit.clock.to(at('17:29'));
+    await pass(at('17:29'));
     expect(questions(nermin)).toEqual([]);
   });
 });

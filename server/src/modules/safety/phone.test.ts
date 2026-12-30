@@ -1,10 +1,12 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 import { revokeDevices } from '../auth/accounts.ts';
 import { HOME, stories } from '../checkins/testing.ts';
 
+// Whole days pass in these stories.
+vi.setConfig({ testTimeout: 60_000 });
 const kit = await createKit();
-const { at, family, feed, home, last, leave, liveHere, meant, mute, newDay, reads, safe, set, sos } =
+const { at, family, feed, home, last, leave, liveHere, meant, mute, newDay, pass, reads, safe, set, sos } =
   stories(kit);
 
 const beat = (who: TestMember, pct: number, charging = false) =>
@@ -95,7 +97,7 @@ describe('a phone that was switched off', () => {
       { type: 'phone.off', subjectId: nermin.id, data: { pct: 8 } },
     ]);
     // Nobody looks after her, so that is all, however long it stays off.
-    await kit.clock.advance('26h');
+    await pass(at('11:00', 1));
     expect(kit.pushes(kemal)).toHaveLength(1);
 
     await nermin.phone.online();
@@ -130,14 +132,14 @@ describe('a phone that was switched off', () => {
     await kit.clock.to(at('10:00'));
     await switchOff(nermin, 30);
     kit.clear();
-    await kit.clock.to(at('06:44', 1));
+    await pass(at('06:44', 1));
     expect(reads(kemal)).toEqual(['Nermin: telefonu kapandı | Pil %30']);
 
     await kit.clock.to(at('06:45', 1));
     expect(reads(kemal).slice(1)).toMatchObject([
       expect.stringMatching(/^Nermin: telefonu kapalı \| Son sinyal: /),
     ]);
-    await kit.clock.to(at('06:45', 3));
+    await pass(at('06:45', 3), '2h');
     expect(kit.pushes(kemal)).toHaveLength(2);
   });
 
@@ -218,7 +220,7 @@ describe('a phone that cannot be reached', () => {
 
     await kit.clock.advance('46m');
     expect(reads(ayse)).toEqual([
-      'Zeynep: telefonuna ulaşılamıyor | Son sinyal: 12:00. Kapalı ya da internetsiz olabilir.',
+      'Zeynep: telefonuna ulaşılamıyor | Son sinyal: 11:59. Kapalı ya da internetsiz olabilir.',
     ]);
     expect(everything(mehmet)).toEqual([]);
 

@@ -5,7 +5,7 @@ import { sha256 } from '../../core/crypto.ts';
 import { plus } from '../../core/time.ts';
 import { checkins } from '../../db/schema/index.ts';
 import { finish } from './end.ts';
-import { changed, lock, STILL_COUNTS, tags, waitingIds } from './questions.ts';
+import { changed, lock, STILL_COUNTS, tags, viewerIds, waitingIds } from './questions.ts';
 
 /**
  * When the phone hears no answer to "Yardım lazım", it starts an SOS by itself. Its id is made from the token of the
@@ -28,6 +28,7 @@ export async function takeOver(
   person: Member,
   { at, knownBy }: { at: Date; knownBy: string[] | null },
 ): Promise<void> {
+  const knows = (memberId: string) => !knownBy || knownBy.includes(memberId);
   await ctx.db.transaction(async () => {
     const isOpen = eq(checkins.state, 'open');
     const wantsHelp = and(
@@ -36,11 +37,10 @@ export async function takeOver(
       gt(checkins.endedAt, plus(ctx.clock.now(), `-${STILL_COUNTS}`)),
     );
     for (const question of await lock(ctx, and(eq(checkins.toId, person.id), or(isOpen, wantsHelp)))) {
-      const waiting = waitingIds(question);
-      const quiet = knownBy ? waiting.filter((id) => knownBy.includes(id)) : waiting;
-      await ctx.link.withdraw(quiet, tags.news(question.id));
-      if (question.helps > 0) await ctx.link.withdraw(quiet, tags.help(question));
-      if (knownBy) changed(ctx, question);
+      const waiting = waitingIds(question).filter(knows);
+      await ctx.link.withdraw(waiting, tags.news(question.id));
+      if (question.helps > 0) await ctx.link.withdraw(waiting, tags.help(question));
+      if (knownBy) changed(ctx, question, viewerIds(question).filter(knows));
       else await finish(ctx, question, { state: 'help', endedBy: 'sos', at, note: question.answerNote });
     }
   });
