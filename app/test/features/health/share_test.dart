@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:fambrella/core/media/file_sharing.dart';
+import 'package:fambrella/features/health/ui/shared_card.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../support/app.dart';
 import 'health_samples.dart';
@@ -69,6 +71,40 @@ void main() {
     }
     expect(app.sharing.shared, isEmpty);
   });
+
+  testApp(
+    'keeps blood type, doses and numbers in order between Arabic words',
+    look: Look.ar,
+    (tester, app) async {
+      await openSheet(tester, app);
+      final card = find.byType(SharedCard);
+
+      /// How far to the left the letters of [part] stand, one after the other.
+      List<double> lefts(String part) {
+        for (final text in tester.renderObjectList<RenderParagraph>(
+          find.descendant(of: card, matching: find.byType(RichText)),
+        )) {
+          final start = text.text.toPlainText().indexOf(part);
+          if (start < 0) continue;
+          return [
+            for (var i = start; i < start + part.length; i++)
+              text
+                  .getBoxesForSelection(
+                    TextSelection(baseOffset: i, extentOffset: i + 1),
+                  )
+                  .single
+                  .left,
+          ];
+        }
+        fail('"$part" does not stand on the card');
+      }
+
+      for (final part in ['A\u00A0Rh+', '1 kapsül', '+90 555 000 00 08']) {
+        final found = lefts(part);
+        expect(found, [...found]..sort(), reason: part);
+      }
+    },
+  );
 
   testApp('hands over exactly that picture', (tester, app) async {
     await openSheet(tester, app);
