@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 import { emergencyContacts, healthCards } from '../../db/schema/index.ts';
 import type { TestMember } from '../../testing/kit.ts';
+import { silentSos } from '../../testing/later.ts';
 import { createStories } from '../meds/story.ts';
 
 const { kit, day, agree, refuse, family, home, fullHouse, add, leave, cleanUp } = await createStories();
@@ -24,7 +25,7 @@ const FACTS = {
 };
 
 /** What an answer says beyond the facts when there is no plan. */
-const AROUND = { waiting: false, medicines: [], contacts: expect.any(Array) as unknown };
+const AROUND = { waiting: false, asked: null, medicines: [], contacts: expect.any(Array) as unknown };
 
 const cardOf = (by: TestMember, person = by) => by.get(`/members/${person.id}/health-card`);
 const write = (by: TestMember, person: TestMember, change: object = {}) =>
@@ -64,6 +65,25 @@ describe('the health card', () => {
       await write(person, nermin, FACTS).fails('forbidden');
     }
     expect(await cardOf(nermin)).toMatchObject({ bloodType: 'B+' });
+  });
+
+  test('is fetched again by the open pages of those who may read it', async () => {
+    const { ayse, nermin, elif, mehmet, can } = await fullHouse();
+    kit.clear();
+    await write(nermin, nermin, FACTS);
+    const event = { data: { id: nermin.id, memberId: nermin.id } };
+    for (const person of [ayse, nermin, elif]) {
+      expect(kit.events(person, 'health.changed')).toMatchObject([event]);
+    }
+    for (const person of [mehmet, can]) expect(kit.events(person, 'health.changed')).toEqual([]);
+
+    // The phone of somebody who hides seems to be gone, and so nothing can have come from it.
+    const over = await silentSos(kit, nermin, [ayse]);
+    kit.clear();
+    await write(nermin, nermin, { ...FACTS, notes: null });
+    expect(kit.events(ayse, 'health.changed')).toHaveLength(1);
+    expect(kit.events(elif, 'health.changed')).toEqual([]);
+    await over();
   });
 
   test('says itself what else stands on the locked phone', async () => {
@@ -194,8 +214,8 @@ describe('without a yes', () => {
     for (const other of [mehmet, elif]) {
       expect(await cardOf(other, nermin)).toEqual({ ...NOTHING, ...AROUND });
     }
-    // She herself learns that something waits for her answer, and not what.
-    expect(await cardOf(nermin)).toEqual({ ...NOTHING, ...AROUND, waiting: true });
+    // She herself learns that something waits for her answer, and not what it says.
+    expect(await cardOf(nermin)).toEqual({ ...NOTHING, ...AROUND, asked: { by: ayse.id, what: 'card' } });
     expect(kit.pushes(nermin)).toMatchObject([
       {
         type: 'health.ask',
@@ -203,6 +223,7 @@ describe('without a yes', () => {
         notify: { link: '/consent/health' },
       },
     ]);
+    expect(kit.events(nermin, 'health.changed')).toHaveLength(1);
     // Entering more on the same day does not ask again.
     await write(ayse, nermin, { ...FACTS, notes: null });
     expect(kit.pushes(nermin)).toHaveLength(1);
@@ -239,7 +260,7 @@ describe('without a yes', () => {
     kit.clear();
     await refuse(nermin);
     expect(await cardOf(ayse, nermin)).toEqual({ ...NOTHING, ...AROUND });
-    expect(await cardOf(nermin)).toMatchObject({ waiting: false });
+    expect(await cardOf(nermin)).toMatchObject({ asked: null });
     expect(kit.pushes(ayse)).toMatchObject([
       { title: 'Nermin sağlık bilgilerinin saklanmasını istemiyor', body: 'Girdiklerin silindi.' },
     ]);

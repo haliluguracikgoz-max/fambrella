@@ -49,6 +49,8 @@ export const hasAgreed = async (ctx: Ctx, userId: string) =>
 
 /** Somebody else entered something: the person's own phone asks, at most once a day. */
 export async function askConsent(ctx: Ctx, person: Member, by: Member): Promise<void> {
+  const data = { id: person.id, memberId: person.id };
+  ctx.ws.toMembers([person.id], { type: 'health.changed', familyId: person.familyId, data });
   await ctx.notify({
     type: 'health.ask',
     familyId: person.familyId,

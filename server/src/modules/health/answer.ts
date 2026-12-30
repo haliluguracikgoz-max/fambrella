@@ -3,7 +3,7 @@ import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { healthCards, healthDrafts, members } from '../../db/schema/index.ts';
 import { forgetMeds, startWaiting } from '../meds/meds.ts';
-import { acceptDrafts, NOTHING } from './card.ts';
+import { acceptDrafts, NOTHING, tellScreens } from './card.ts';
 import { authorsFor, type Authors } from './waiting.ts';
 
 /** The person agreed that we keep health data, or does not want it (any more). In the same transaction as the answer. */
@@ -21,6 +21,7 @@ export async function onAnswer(ctx: Ctx, userId: string, given: boolean): Promis
 
   await ctx.deviceConfig.touch([userId]);
   for (const [person, { ofMeds, ofCard }] of authors) {
+    await tellScreens(ctx, person);
     await tellAuthors(ctx, person, ofMeds, given, given ? 'health.yesBodyMeds' : 'health.noBodyMeds');
     await tellAuthors(ctx, person, ofCard, given, given ? 'health.yesBody' : 'health.noBody');
   }

@@ -1,11 +1,10 @@
-import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
 import { closeContacts } from '../../db/schema/index.ts';
 import type { Json, TestMember } from '../../testing/kit.ts';
+import { silentSos } from '../../testing/later.ts';
 import { createStories, PILL, states } from './story.ts';
 
 const { kit, at, agree, family, add, doses, answer, ringing } = await createStories();
-const { emergencies } = kit.ctx;
 
 /**
  * Nermin takes medicines. Ayşe and Mehmet are her close contacts, Elif cares for her. At 12:50 she calls for help
@@ -23,24 +22,9 @@ async function hiding(medicine = {}) {
   ]);
   await add(nermin, nermin, medicine);
   await kit.clock.to(at('12:50'));
-  await emergencies.choose(await nermin.me(), { to: [ayse.id], contacts: 'all' });
-  await emergencies.start({
-    sosId: randomUUID(),
-    userId: nermin.userId,
-    deviceId: nermin.phone.deviceId,
-    kind: 'silent',
-    at: kit.clock.now(),
-    point: null,
-  });
-  await kit.settle();
+  const safeAgain = await silentSos(kit, nermin, [ayse]);
   kit.clear();
-  return people;
-}
-
-async function safeAgain(person: TestMember) {
-  const running = await emergencies.running(person.userId);
-  await emergencies.end(running?.sosId ?? '');
-  await kit.settle();
+  return { ...people, safeAgain };
 }
 
 const feedOf = async (person: TestMember) =>
@@ -65,7 +49,7 @@ describe('during a silent SOS', () => {
   });
 
   test('what she answers reaches only those who know, and all others when it is over', async () => {
-    const { ayse, mehmet, elif, nermin } = await hiding();
+    const { ayse, mehmet, elif, nermin, safeAgain } = await hiding();
     await kit.clock.to(at('13:05'));
     kit.clear();
     const [dose] = await doses(nermin);
@@ -100,7 +84,7 @@ describe('during a silent SOS', () => {
     // It is over. Her phone seems to come back and to bring its answer.
     await kit.clock.to(at('14:00'));
     kit.clear();
-    await safeAgain(nermin);
+    await safeAgain();
     await kit.clock.advance('10m');
     for (const person of [mehmet, elif, ayse, nermin]) {
       expect(await doses(person, nermin)).toMatchObject([
@@ -119,14 +103,14 @@ describe('during a silent SOS', () => {
   });
 
   test('she can take an answer back, and then nothing was held', async () => {
-    const { ayse, mehmet, nermin } = await hiding();
+    const { ayse, mehmet, nermin, safeAgain } = await hiding();
     await kit.clock.to(at('13:05'));
     const [dose] = await doses(nermin);
     await answer(nermin, dose, 'taken');
     await kit.clock.advance('1m');
     expect(await answer(nermin, dose, 'due')).toMatchObject({ state: 'due', at: null });
     expect((await ringing(nermin, '13:00')).reminder.title).toBe(PILL.name);
-    await safeAgain(nermin);
+    await safeAgain();
     await kit.clock.to(at('13:31'));
     for (const person of [ayse, mehmet]) expect(kit.pushes(person, 'dose.missed')).toHaveLength(1);
   });

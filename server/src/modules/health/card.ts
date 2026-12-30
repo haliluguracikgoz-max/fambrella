@@ -68,16 +68,20 @@ export async function readCard(ctx: Ctx, me: Member, memberId: string): Promise<
     ...factsOf(draft ?? row ?? NOTHING),
     includeMeds,
     showOnLockScreen,
-    waiting: draft !== null || (isMine && !agreed && (await somethingWaits(ctx, person))),
+    waiting: draft !== null,
+    asked: isMine && !agreed ? await whoAsks(ctx, person) : null,
     medicines: agreed ? await medicinesToday(ctx, person) : [],
     contacts: maySeeContacts(ctx, me, person) ? await contactsOf(ctx, person) : null,
   };
 }
 
-/** Others entered something, and the person has not said yes or no to it. */
-async function somethingWaits(ctx: Ctx, person: Member): Promise<boolean> {
-  const { ofMeds, ofCard } = await authorsFor(ctx, person);
-  return ofMeds.length + ofCard.length > 0;
+async function whoAsks(ctx: Ctx, person: Member): Promise<HealthCard['asked']> {
+  const {
+    ofMeds: [byMedicine],
+    ofCard: [byCard],
+  } = await authorsFor(ctx, person);
+  if (byMedicine) return { by: byMedicine, what: 'medicine' };
+  return byCard ? { by: byCard, what: 'card' } : null;
 }
 
 const medicinesToday = (ctx: Ctx, person: Member) =>
@@ -140,8 +144,19 @@ export async function writeCard(
         data: { memberId: person.id },
       });
     }
+    await tellScreens(ctx, person);
   });
   return readCard(ctx, me, memberId);
+}
+
+/** Every open page with this card fetches it again. */
+export async function tellScreens(ctx: Ctx, person: Member): Promise<void> {
+  const readers = (await ctx.access.family(person.familyId)).filter(
+    (one) => one.role === 'caregiver' || ctx.access.can(one, 'health.edit', person),
+  );
+  const ids = await ctx.emergencies.mayHear(person.id, [person.id, ...readers.map((one) => one.id)]);
+  const data = { id: person.id, memberId: person.id };
+  ctx.ws.toMembers(ids, { type: 'health.changed', familyId: person.familyId, data });
 }
 
 /** The person said yes: what others entered becomes their card. Nothing gets lost when two had the same idea. */

@@ -129,7 +129,7 @@ describe('without a yes', () => {
     expect(await doses(ayse, nermin)).toEqual([]);
     expect((await nermin.phone.get('/config')).reminders).toEqual([]);
     expect(await nermin.get(`/members/${nermin.id}/health-card`)).toMatchObject({
-      waiting: true,
+      asked: { by: ayse.id, what: 'medicine' },
       medicines: [],
     });
     // Her own phone asks, once, and does not say what it is about.
