@@ -80,7 +80,7 @@ void main() {
     final memberships = [
       membershipJson(),
       {
-        'family': {'id': 'parents', 'name': 'Annemler', 'plan': 'free'},
+        'family': {'id': 'parents', 'name': 'Annemler'},
         'memberId': 'ayse',
         'role': 'admin',
       },
@@ -93,12 +93,7 @@ void main() {
       ..answer('GET /me', {'user': userJson(), 'memberships': memberships})
       ..answer('GET /families/parents', {
         ...familyJson(who: ['ayse', 'nermin', 'kemal']),
-        'family': {
-          'id': 'parents',
-          'name': 'Annemler',
-          'plan': 'free',
-          'planUntil': null,
-        },
+        'family': {'id': 'parents', 'name': 'Annemler'},
       });
     await app.open(tester, path: Links.menu);
     await tester.settle();

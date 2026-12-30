@@ -5,6 +5,7 @@ import 'package:fambrella/features/trips/ui/follow_sheet.dart';
 import 'package:fambrella/features/trips/ui/trip_card.dart';
 import 'package:fambrella/features/trips/ui/trip_map.dart';
 import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// One trip on the map: my own, or that of somebody who lets me see it.
@@ -53,6 +54,9 @@ class _TripPageState extends ConsumerState<_TripPage> {
 
   /// Whoever has moved the map themselves wants to look there.
   bool _isMine = false;
+
+  /// What the map was last made to show.
+  List<GeoPoint> _shown = const [];
 
   /// Nobody tells this phone where it is itself, so it asks.
   Timer? _again;
@@ -111,9 +115,10 @@ class _TripPageState extends ConsumerState<_TripPage> {
       _ => (last?.point, last?.at),
     };
     final points = [_trip.goal.at, ?at, if (way.isNotEmpty) way.first.point];
-    if (!_isMine) {
+    if (!_isMine && !listEquals(points, _shown)) {
+      _shown = points;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_isMine) _map.move(MapFit(points));
+        if (mounted) _map.move(MapFit(points));
       });
     }
 
