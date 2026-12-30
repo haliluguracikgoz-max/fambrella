@@ -168,6 +168,25 @@ The alarm for somebody who is quiet for long rests on this, so the rule is stric
 - Nobody can tell **who** does it. A phone that somebody else took along looks used, and so does one that answers calls by itself (a setting for people who cannot reach it).
 - `USER_PRESENT` comes from the lock screen, which is an app of its own. A receiver with `RECEIVER_NOT_EXPORTED` never hears it, without any error. The same goes for whatever the telephone or Bluetooth sends. Such a receiver must be exported, and that is safe only for broadcasts that Android protects.
 
+### What was measured about location
+
+One day in thirty minutes on the virtual phone, release build of the harness, 30 December 2026: home, a walk to the baker, by car to the office, a stay, by car back home, eight minutes of it without internet (`prove.mjs day`).
+
+| | |
+| --- | --- |
+| Positions sent | 43 in 21 calls, 4 geofence events, 2 signs of life |
+| Leaving noticed after | 11 s on foot (16 m), 25 and 20 s by car |
+| Standing at the goal noticed after | 84 to 90 s |
+| Geofences of Google | 6 to 40 s after the edge |
+| Without internet | nothing lost; 13 positions arrived 4 s after it came back, in order |
+| Beside the truth | half of them 4 to 8 m, at most 15 m |
+| Processor, the whole harness | 3 s in 30 minutes; our own wake locks 2 s; one alarm that wakes the phone |
+
+- The same positions through the real server: both stays 3 and 5 m beside the truth, ways of 2452 and 2446 m (really 2457 and 2456), the line at most 32 m beside the road. The history shows a walk and the drive after it as one way by car.
+- **How late the family hears of an arrival by car: 160 seconds after the edge of the place.** The phone knows after 90; the rest is the patience of the server with somebody who only parks.
+- Google Play services put ten wake-ups in thirty minutes on our account (`NetworkLocationActivityDetection`). They belong to its geofences on a phone without a chip for that, as the virtual one is. Look for them on a real phone.
+- A whole day is only simulated (`MovementTest` and its made-up phones, two ways of 25 minutes, Wi-Fi at home and at work): 204 positions, 57 requests, 66 minutes of satellites, the motion sensor wakes the phone 177 times. **Without any Wi-Fi it does so 732 times**, because nothing else tells that somebody only walks about at home.
+
 ### Not proven yet: what only a real phone can show about location
 
 `node packages/fb_location/tool/prove.mjs` proves a day on the virtual phone. That phone has no sensor for significant motion, no positions from Wi-Fi and masts, a processor that never sleeps, and nobody ever drove with it. So nobody can say yet how soon a real phone notices that it leaves, what a day costs, or how often the crash detector is wrong.
