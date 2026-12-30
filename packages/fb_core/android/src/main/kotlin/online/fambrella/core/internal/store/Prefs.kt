@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import online.fambrella.core.internal.PhoneState
+import online.fambrella.core.internal.Rest
 import online.fambrella.core.internal.notify.LockScreen
 import online.fambrella.core.internal.notify.ServiceNotice
 
@@ -11,7 +12,7 @@ import online.fambrella.core.internal.notify.ServiceNotice
  * The few plain values that are needed at once when the process starts, before the encrypted storage is open, or
  * that are written often. Nothing personal: language, times, counters.
  */
-internal class Prefs(context: Context) : ServiceNotice.Memory, LockScreen.Memory {
+internal class Prefs(context: Context) : ServiceNotice.Memory, LockScreen.Memory, Rest {
     /** [context] has to be the one whose storage can be read before the first unlock. */
     private val p: SharedPreferences = context.getSharedPreferences("fb_core", Context.MODE_PRIVATE)
 
@@ -25,13 +26,11 @@ internal class Prefs(context: Context) : ServiceNotice.Memory, LockScreen.Memory
         get() = p.getBoolean("signedIn", false)
         set(value) = p.edit { putBoolean("signedIn", value) }
 
-    /** Whether the person has stopped the protection. */
-    var paused: Boolean
+    override var paused: Boolean
         get() = p.getBoolean("paused", false)
         set(value) = p.edit { putBoolean("paused", value) }
 
-    /** Whether an SOS interrupts that right now. */
-    var interrupted: Boolean
+    override var interrupted: Boolean
         get() = p.getBoolean("interrupted", false)
         set(value) = p.edit { putBoolean("interrupted", value) }
 
@@ -40,13 +39,11 @@ internal class Prefs(context: Context) : ServiceNotice.Memory, LockScreen.Memory
         get() = p.getBoolean("keepsAway", false)
         set(value) = p.edit { putBoolean("keepsAway", value) }
 
-    /** Whether the server has closed even the alarms of this phone, see [online.fambrella.core.DeviceConfig.alarms]. */
-    var closed: Boolean
+    override var closed: Boolean
         get() = p.getBoolean("closed", false)
         set(value) = p.edit { putBoolean("closed", value) }
 
-    /** Whether the person has ended the app in Android's list of active apps and not started it again. */
-    var ended: Boolean
+    override var ended: Boolean
         get() = p.getBoolean("ended", false)
         set(value) = p.edit { putBoolean("ended", value) }
 
@@ -148,6 +145,12 @@ internal class Prefs(context: Context) : ServiceNotice.Memory, LockScreen.Memory
     var stoppedToldAt: Long
         get() = p.getLong("stoppedToldAt", 0)
         set(value) = p.edit { putLong("stoppedToldAt", value) }
+
+    /**
+     * Returns when everything set so far is on the disk. Without it Android takes a tenth of a second or more, and what
+     * was set just before the process is ended would be lost.
+     */
+    fun keep() = p.edit(commit = true) {}
 
     /** Forgets everything about the person; what is known about the phone stays. */
     fun clearPersonal() = p.edit {
