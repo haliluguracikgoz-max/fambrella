@@ -127,6 +127,16 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     }
   };
 
+  /** These are no longer waited for. */
+  const settle = (gone: { id: string; deviceId: string }[]): Promise<void> =>
+    ctx.afterCommit(() => {
+      for (const { id, deviceId } of gone) hub.settle(deviceId, [id]);
+    });
+  ctx.privacy.onDelete('envelopes', async (userId) => {
+    const mine = await ctx.db.select({ id: members.id }).from(members).where(eq(members.userId, userId));
+    await settle(await envelopes.erase(mine.map(({ id }) => id)));
+  });
+
   const link: Link & LinkServer = {
     async reachable(userId) {
       const main = (await ctx.phones.main([userId])).get(userId);
@@ -176,12 +186,7 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
       });
     },
 
-    async forget(whose) {
-      const forgotten = await envelopes.forget(whose);
-      await ctx.afterCommit(() => {
-        for (const { id, deviceId } of forgotten) hub.settle(deviceId, [id]);
-      });
-    },
+    forget: async (whose) => settle(await envelopes.forget(whose)),
 
     hush: (userId) =>
       ctx.afterCommit(async () => {
