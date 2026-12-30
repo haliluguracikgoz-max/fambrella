@@ -4,6 +4,7 @@ export {};
 declare module '../core/jobs.ts' {
   interface JobPayload {
     'test.step': { name: string };
+    'test.other': { name: string };
   }
 }
 

@@ -64,6 +64,7 @@ export class Phone {
 
   envelopes = new Inbox(); //     each envelope once
   deliveries = []; //             every delivery, also repeated ones
+  said = []; //                   every position it has told of, once, however often it was sent
   rang = new Inbox(); //          reminders, each time they ring
   shown = new Map(); //           tag → envelope: the notifications on the lock screen
   alarms = new Inbox(); //        what sounded above silent mode and filled the screen
@@ -468,6 +469,7 @@ export class Phone {
     at ??= iso(Math.max(this.now(), (this.#lastReport?.at ?? 0) + 1));
     this.#lastReport = { ...this.place, at: Date.parse(at) };
     this.#points.push({ at, ...this.place, source: source ?? reason, mock: false });
+    keep(this.said, { at: Date.parse(at), ...this.place });
     await this.#flush();
   }
 
@@ -512,7 +514,10 @@ export class Phone {
   }
 
   #point(source) {
-    return this.place && { at: this.iso(), ...this.place, source, mock: false };
+    if (!this.place) return this.place;
+    const at = this.iso();
+    keep(this.said, { at: Date.parse(at), ...this.place });
+    return { at, ...this.place, source, mock: false };
   }
 
   #goLive(live) {

@@ -15,6 +15,7 @@ import {
 import { askBySystem } from '../checkins/ask.ts';
 import { openTo } from '../checkins/questions.ts';
 import { afterQuiet, nextHours } from './hours.ts';
+import { closest } from './listeners.ts';
 import { forgetLowBattery, tellLowBattery, tellPhoneNews } from './messages.ts';
 import { GRACE, nextNews } from './phoneNews.ts';
 import { settingsOf, watchedSince, type SafetySettings } from './settings.ts';
@@ -70,7 +71,7 @@ const isResting = (ctx: Ctx, { timezone }: Member, { inactivity }: SafetySetting
 async function tellAboutPhone(ctx: Ctx, person: Member, settings: SafetySettings): Promise<Date | null> {
   const now = ctx.clock.now();
   const rows = await ctx.db.select().from(safetyTold).where(eq(safetyTold.memberId, person.id));
-  const close = (await ctx.access.closeContacts(person)).map((contact) => contact.id);
+  const close = await closest(ctx, person);
   const isWatched = settings.inactivity.enabled && !isResting(ctx, person, settings);
   const moments: Date[] = [];
   for (const reader of await ctx.access.family(person.familyId)) {
@@ -96,8 +97,10 @@ async function tellAboutPhone(ctx: Ctx, person: Member, settings: SafetySettings
       hours: isWatched ? settings.inactivity : null,
     });
     if (!next) continue;
-    if (next.at > now) {
-      moments.push(next.at);
+    // After a start of the server a phone can be on again without our knowing.
+    const at = next.news === 'back' || next.news === 'paused' ? next.at : ctx.phones.judgeAt(next.at);
+    if (at > now) {
+      moments.push(at);
       continue;
     }
     await tellPhoneNews(ctx, person, reader, {
@@ -168,7 +171,7 @@ async function writeFeed(ctx: Ctx, person: Member, phone: Phone | undefined): Pr
   const add = (type: 'phone.off' | 'phone.on') =>
     ctx.feed.add({ type, familyId, subjectId: id, data: { pct }, visibleTo: 'family' });
   if (poweredOffAt) {
-    const from = plus(poweredOffAt, GRACE);
+    const from = ctx.phones.judgeAt(plus(poweredOffAt, GRACE));
     if (from > ctx.clock.now()) return from;
     if (await sayOnce(ctx, id, 'offAt')) await add('phone.off');
   } else if (!unreachableSince && (await takeBack(ctx, id, 'offAt'))) await add('phone.on');
@@ -181,8 +184,11 @@ const MEANWHILE = '15m';
 const AT_LEAST = '30m';
 /** A question would wait for a phone that is perhaps gone for good. */
 const UNTIL_CONNECTED = '5m';
-/** A phone that has just come back first says what happened while it was away. */
-const JUST_BACK = '1m';
+/**
+ * A phone that comes back says hello first and a moment later what happened while it was away. An ordinary sign of life
+ * looks the same from here, so this must be short: the question is to come at the hour that was set.
+ */
+const A_MOMENT = '20s';
 
 /** What is quiet meanwhile does not count afterwards. */
 async function startAnew(ctx: Ctx, { id }: Member): Promise<void> {
@@ -213,10 +219,11 @@ async function askIfQuiet(
   const from = await countsFrom(ctx, person, phone);
   const { lastActivityAt: seenAt, protectionAt: reportedAt } = phone.state;
   const quietSince = seenAt ? later(seenAt, from) : from;
-  const due = afterQuiet(now, quietSince, `${inactivity.hours}h`, inactivity, timezone);
+  const quiet = afterQuiet(now, quietSince, `${inactivity.hours}h`, inactivity, timezone);
+  const due = quiet && ctx.phones.judgeAt(quiet);
   if (!due || due > now) return due ? earlier(due, plus(now, AT_LEAST)) : plus(now, AT_LEAST);
-  const isJustBack = reportedAt !== null && plus(reportedAt, JUST_BACK) > now;
-  if (isJustBack || !(await ctx.link.reachable(userId)).now) return plus(now, UNTIL_CONNECTED);
+  if (!(await ctx.link.reachable(userId)).now) return plus(now, UNTIL_CONNECTED);
+  if (reportedAt && plus(reportedAt, A_MOMENT) > now) return plus(reportedAt, A_MOMENT);
   await askBySystem(ctx, person, { cause: 'inactivity', quietSince: seenAt ?? from });
   return plus(now, MEANWHILE);
 }
@@ -265,8 +272,10 @@ export async function onBattery(
     await ctx.db.transaction(async () => {
       const isNews = await (isLow ? sayOnce : takeBack)(ctx, person.id, 'lowBatteryAt');
       if (!isNews) return;
-      const close = (await ctx.access.closeContacts(person)).map((contact) => contact.id);
-      await (isLow ? tellLowBattery(ctx, person, close, pct) : forgetLowBattery(ctx, person, close));
+      if (isLow) return tellLowBattery(ctx, person, await closest(ctx, person), pct);
+      // Others may have heard it than would hear it now.
+      const family = (await ctx.access.family(person.familyId)).map(({ id }) => id);
+      await forgetLowBattery(ctx, person, family);
     });
   }
 }

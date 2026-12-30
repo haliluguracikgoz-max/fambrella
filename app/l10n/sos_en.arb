@@ -48,10 +48,11 @@
   "sosSafeTelling": "We’re telling your family that you’re safe",
   "sosMistake": "I pressed it by mistake",
   "sosOver": "The SOS is over",
-  "sosTryTitle": "Try it first",
+  "sosSwitchOn": "Switch on",
+  "sosTryDo": "Practise",
+  "sosTryQuiet": "Nobody is told",
   "sosTryBody": "Nobody is told while you practise",
   "sosTryHold": "Hold the button for 2 seconds",
-  "sosTrySkip": "Skip practice",
   "sosTryRunning": "Practice",
   "sosTryDone": "This is how it works",
   "sosTryNobody": "Nobody was told",
@@ -90,6 +91,15 @@
   "sosSilentSeen": "seen",
   "sosSilentComing": "someone is coming",
   "sosSilentToEnd": "To end it, hold the name of the list.",
+  "sosSilentToEndSpoken": "To end it, double-tap and hold the name of the list. It says “{action}” as on every list, but here it ends the SOS.",
+  "@sosSilentToEndSpoken": {
+    "description": "The same for a screen reader. {action} is what it says at the name of every list: listsRename.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
   "sosSilentOutside": "If you start it from the tile, the shortcut or the watch, nothing opens on the screen.",
   "sosSilentWho": "Who gets it",
   "sosSilentNobody": "Right now it reaches nobody in the family",

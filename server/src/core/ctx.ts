@@ -27,6 +27,7 @@ import type { Phones } from './phones.ts';
 import type { Positions } from './positions.ts';
 import type { PresenceService } from './presence.ts';
 import type { Privacy } from './privacy.ts';
+import type { Markers } from './restored/markers.ts';
 import type { Grants, Shares } from './shares.ts';
 import type { Clock } from './time.ts';
 import type { Today } from './today.ts';
@@ -79,6 +80,8 @@ export interface Ctx {
   media: Media;
   mailer: Mailer;
   privacy: Privacy;
+  /** For what must not come back with a backup: whom somebody has shut out, and what they have taken back. */
+  markers: Markers;
   cleanup: Cleanup;
   /** Null everywhere but in development. */
   dev: Dev | null;

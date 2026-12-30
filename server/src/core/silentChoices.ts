@@ -45,6 +45,12 @@ export type CurrentChoice = Required<SilentChoice> & {
 export interface SilentChoices {
   choice(member: Member): Promise<CurrentChoice>;
   choose(member: Member, choice: SilentChoice): Promise<void>;
+  /**
+   * After an old database was put back: none of these gets a silent SOS of this person, whoever they are. User ids and
+   * ids of emergency contacts. Whoever comes later does not get it either, because one of them may be somebody whom
+   * this database does not know.
+   */
+  leaveOut(userId: string, ids: string[]): Promise<void>;
   /** Every phone number the SMS goes to, once each: family first, then the contacts. */
   smsRecipients(userId: string): Promise<{ all: Recipient[]; silent: Recipient[] }>;
 
@@ -337,6 +343,11 @@ export function createSilentChoices(ctx: Ctx): SilentChoices & {
           await tx.insert(silentSosLeftOut).values([...marked].map((otherId) => ({ userId, otherId })));
         }
 
+        const isNotMeant = ({ id }: Contact) => contacts !== 'all' && !contacts.includes(id);
+        for (const id of [...marked, ...listed.filter(isNotMeant).map((contact) => contact.id)]) {
+          await ctx.markers.set('leftOut', userId, id);
+        }
+
         const page: Page = { memberId, people, toFamily: to === 'family', contacts, sameNumber };
         const isElsewhere = ({ person, choice }: Place) =>
           person.id !== memberId && choice?.toFamily === false;
@@ -351,6 +362,24 @@ export function createSilentChoices(ctx: Ctx): SilentChoices & {
         // Otherwise the person would not know that nobody hears them.
         if (!page.toFamily && !after.places.some(isReached)) {
           throw new AppError('invalid_request', { text: { key: 'common.nobodyChosen' } });
+        }
+        await ctx.deviceConfig.touch([userId]);
+      }),
+
+    leaveOut: (userId, ids) =>
+      ctx.db.transaction(async (tx) => {
+        await oneByOne();
+        const { places, marked: before } = await read(userId);
+        const known = await tx.select({ id: users.id }).from(users).where(inArray(users.id, ids));
+        const marked = new Set([...before, ...known.map(({ id }) => id)]);
+        const values = [...marked].map((otherId) => ({ userId, otherId }));
+        if (values.length > 0) await tx.insert(silentSosLeftOut).values(values).onConflictDoNothing();
+        await freeze(places, before, marked);
+        for (const { person, choice } of (await read(userId)).places) {
+          const contacts = choice?.contacts.filter(({ id }) => !ids.includes(id)) ?? [];
+          if (choice && contacts.length < choice.contacts.length) {
+            await save(person.id, { ...choice, allContacts: false, contacts });
+          }
         }
         await ctx.deviceConfig.touch([userId]);
       }),

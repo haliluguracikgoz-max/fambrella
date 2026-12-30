@@ -38,5 +38,9 @@ Future<void> sayOk(WidgetRef ref) async {
     if (age < const Duration(minutes: 1)) return outbox.retry(item.id);
     await outbox.discard(item.id);
   }
-  await ref.read(checkinActionsProvider).sayOk();
+  try {
+    await ref.read(checkinActionsProvider).sayOk();
+  } on ApiError {
+    // [okStateProvider] says it, and the tile shows it.
+  }
 }

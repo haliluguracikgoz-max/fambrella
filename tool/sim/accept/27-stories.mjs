@@ -3,6 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
+import { shift } from '../lib/geo.mjs';
 import { sosOfHelp } from '../lib/phone.mjs';
 import { sleep } from '../lib/time.mjs';
 import { AT, PLACES, hides, ids, near, prescribe, running, soon, sosOf, write } from './stage.mjs';
@@ -122,11 +123,50 @@ export default feature(27, 'Stories', ({ also }) => {
     await both(({ zeynep }) => zeynep.phone.heartbeat());
     await both(({ zeynep }) => zeynep.phone.goTo(AT.library));
     await world.pass('5 min');
-    await both(({ zeynep }) => zeynep.phone.heartbeat()); // whether a ping came since then is chance
+    // After the end her phone is asked for a minute to report more often, and says where it is when that is over. The
+    // clock has jumped past it, so both do.
+    await both(({ zeynep }) => zeynep.phone.heartbeat());
+    await both(({ zeynep }) => zeynep.phone.report());
     await compare('when it is over');
     const { points } = await marked.ayse.get(`/members/${marked.zeynep.id}/history?day=${world.today()}`);
     assert.deepEqual(points.filter(([at]) => at * 1000 > began && at * 1000 < world.now() - 6 * 60_000), [], 'the time of the SOS stays empty');
   }, { within: '6 min' });
+
+  also('After a silent SOS her phone speaks no more often than one that was really dead: whoever follows her trip and was left out counts no more positions', async ({ household, world }) => {
+    const [marked, control] = [await household(FAMILY), await household(FAMILY)];
+    const both = (step) => Promise.all([marked, control].map(step));
+    await both(async (people) => {
+      const { ayse, mehmet, zeynep } = people;
+      await chooses(zeynep, mehmet);
+      await zeynep.phone.goTo(AT.home, { motion: 'walking' });
+      people.trip = await zeynep.make('/trips', { dest: { name: 'Okul', ...AT.school }, followerIds: ids(ayse) });
+      await soon(() => assert.ok(zeynep.phone.live, 'the trip asks for her positions'));
+    });
+    await marked.zeynep.phone.sos({ kind: 'silent' });
+    await marked.mehmet.phone.envelopes.next('sos.start');
+    control.zeynep.phone.link.close();
+    await control.zeynep.phone.switchOff({ lastWords: false });
+    await world.pass('12 min', { step: '4 min' });
+
+    await marked.zeynep.phone.safe();
+    await marked.mehmet.phone.envelopes.next('sos.end');
+    control.zeynep.phone.switchOn();
+    await control.zeynep.phone.link.diary.next('welcome');
+    const back = world.now();
+    // 45 seconds in which both walk on. No clock jumps, and the phones speak when they want to.
+    const paces = [];
+    for (let metres = 5; metres <= 75; metres += 5) {
+      await both(({ zeynep }) => zeynep.phone.put(shift(AT.home, metres, 0), { motion: 'walking', speed: 1.6 }));
+      await sleep('3 s');
+      paces.push([marked, control].map(({ zeynep }) => zeynep.phone.live?.intervalSec));
+    }
+    assert.deepEqual(paces.filter(([hers, theirs]) => hers !== theirs), [], 'the server asks both for the same pace');
+    // What a phone says twice within 3 seconds, because it has just started, is one word.
+    const [hers, theirs] = await both(async ({ ayse, trip }) => (await ayse.get(`/trips/${trip.id}/way`)).points
+      .map(([at]) => at - back / 1000).filter((at) => at > -2).filter((at, i, all) => i === 0 || at - all[i - 1] > 3).map(Math.round));
+    assert.ok(hers.length <= theirs.length, `after so many seconds she was seen: ${hers.join(', ')}, the phone that was dead: ${theirs.join(', ')}`);
+    assert.ok(hers[0] <= 35, `she is seen again only after ${hers[0]} s`);
+  }, { within: '3 min' });
 
   also('Grandmother\'s only phone is signed out: she is unreachable at once, and the watch over inactivity tells her close contacts', async ({ household, world }) => {
     const { ayse, mehmet, nermin } = await household(FAMILY);

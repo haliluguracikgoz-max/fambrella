@@ -147,6 +147,14 @@ const protectedNow = (k) => {
     <div class="foot" style="padding-top:20px">${k.button(t('Aileme git', 'Go to my family'))}</div>`, { light: true, time: '19:26' })}`;
 };
 
+// The page with the code is often still open when the other phone reads it: the new face takes the ring next to me.
+const joined = (k) => {
+  const { t } = k;
+  return `${umbrella(k, { count: 3, lit: 1, edge: 392, faces: ['mehmet', 'selin', 'zeynep'], size: 72 })}${screen(k, `<div style="flex:1"></div>
+    <h1 class="display" style="padding:0 20px;text-wrap:balance">${t('Selin aileye katıldı', 'Selin joined the family')}</h1><p class="body soft" style="padding:4px 20px 24px">${t('Artık 7 kişisiniz.', 'You are 7 now.')}</p>
+    <div class="foot" style="padding-top:20px">${k.button(t('Devam et', 'Continue'))}</div>`, { light: true, time: '14:05' })}`;
+};
+
 export default {
   welcome: { looks: ['tr', 'dark', 'ar', 'big'], render: (k) => welcome(k) },
   'signed-out': { render: (k) => welcome(k, { out: true }) },
@@ -166,5 +174,6 @@ export default {
   'permission-battery': { looks: ['tr', 'en'], render: (k) => permission(k, 'permission-battery', k.t('Telefonun uyurken de açık kalsın', 'Open, even while your phone sleeps'), k.t(...CONNECTED), k.t('Pil kısıtlamasını kaldır', 'Remove battery restrictions'), '2 / 3') },
   'permission-sound': { looks: ['tr', 'en', 'dark'], render: sound },
   'permission-sms': { render: (k) => permission(k, 'no-signal', k.t('İnternet yoksa SMS gitsin', 'A text message without internet'), k.t(...SMS), k.t('SMS’e izin ver', 'Allow text messages')) },
+  'invite-joined': { looks: ['tr', 'dark'], render: joined },
   protected: { render: protectedNow },
 };

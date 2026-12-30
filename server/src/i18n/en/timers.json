@@ -23,5 +23,6 @@
   "overBody": "The alert has ended by itself. If you haven't heard from them, call now.",
   "notYourself": "Choose somebody other than yourself.",
   "alreadyRunning": "You already have a timer running.",
-  "over": "This timer is over."
+  "over": "This timer is over.",
+  "off": "Fambrella is off on {name}'s phone. Choose somebody else."
 }

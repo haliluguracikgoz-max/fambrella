@@ -187,6 +187,51 @@ void main() {
       // Once is enough.
       expect(find.text('Yoldasın, 10:00 gibi'), findsNothing);
     });
+
+    group('asks at home', () {
+      void lateMine(TestApp app) => app.server
+        ..checkins([question(to: 'ayse', asked: minute * 2)])
+        ..trips([
+          {
+            ...mine,
+            'status': 'late',
+            'awaitedAt': ago(minute * 17),
+            'checkinId': 'question',
+          },
+        ]);
+
+      testApp('above the map, or on my sheet with both answers', (
+        tester,
+        app,
+      ) async {
+        lateMine(app);
+        await app.open(tester);
+        await tester.settle();
+        expect(find.text('İyi misin?'), findsOneWidget);
+        expect(find.text('Yardım lazım'), findsNothing);
+        app.read(litMemberProvider.notifier).light('ayse');
+        await tester.settle();
+        expect(find.text('İyi misin?'), findsOneWidget);
+        expect(find.text('Yardım lazım'), findsOneWidget);
+      });
+
+      testApp('above the map as long as the trip has not come', (
+        tester,
+        app,
+      ) async {
+        lateMine(app);
+        app.server.on(
+          'GET $familyPath/trips',
+          (_) => throw const FakeError(500, 'internal'),
+        );
+        await app.open(tester);
+        await tester.settle();
+        app.read(litMemberProvider.notifier).light('ayse');
+        await tester.settle();
+        expect(find.byType(MyTripCard), findsNothing);
+        expect(find.text('İyi misin?'), findsOneWidget);
+      });
+    });
   });
 
   group('the trip of somebody else', () {
