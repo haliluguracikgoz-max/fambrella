@@ -1,1 +1,12 @@
-{}
+{
+  "askTitle": "{name} hat Gesundheitsdaten für dich eingetragen",
+  "askBody": "Dürfen wir sie speichern? Bis du zustimmst, sieht sie niemand, und wir erinnern dich an nichts.",
+  "yesTitle": "{name} hat zugestimmt",
+  "yesBody": "Die Gesundheitsdaten, die du eingetragen hast, sind gespeichert.",
+  "yesBodyMeds": "Die Gesundheitsdaten, die du eingetragen hast, sind gespeichert. Ab jetzt kommen auch die Erinnerungen an die Medikamente.",
+  "noTitle": "{name} möchte keine Gesundheitsdaten speichern lassen",
+  "noBody": "Was du eingetragen hast, ist gelöscht.",
+  "noBodyMeds": "Was du eingetragen hast, ist gelöscht. Es kommen keine Erinnerungen.",
+  "changedTitle": "{name} hat deinen Notfallpass geändert",
+  "changedBody": "Schau kurz nach, ob alles stimmt."
+}
