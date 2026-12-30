@@ -51,7 +51,7 @@
   "licenceBuy": "Comprar",
   "licenceOnceTrial": "Tudo está incluído. Depois, um único pagamento vale por um ano.",
   "licenceOnceRenews": "Não renova automaticamente.",
-  "licenceOnceStarts": "Começa quando seus dias restantes terminarem.",
+  "licenceOnceStarts": "Começa quando o período atual terminar.",
   "licenceParent": "Sua mãe, seu pai ou responsável pode aprovar ou pagar.",
   "licenceOnceBig": "Um único pagamento ativa de novo por um ano.",
   "licenceOncePrice": "{price} por 1 ano",

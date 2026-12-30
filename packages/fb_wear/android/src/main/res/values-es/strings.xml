@@ -2,6 +2,8 @@
 <resources>
     <string name="fb_wear_waiting">Tu teléfono no tiene conexión. Se enviará en cuanto vuelva.</string>
     <string name="fb_wear_signed_out">Primero inicia sesión en el teléfono</string>
+    <string name="fb_wear_off">Fambrella está desactivado</string>
+    <string name="fb_wear_no_sos">El SOS no funciona. En una emergencia, llama al %1$s</string>
     <string name="fb_wear_on_phone">Toca la notificación en tu teléfono</string>
     <string name="fb_wear_call">Toca para llamar</string>
     <string name="fb_wear_open">Toca para abrir</string>
