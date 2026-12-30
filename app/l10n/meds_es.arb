@@ -43,7 +43,7 @@
   "medsUndo": "Deshacer",
   "medsSeveral": "{n, plural, one{{n} medicamento} other{{n} medicamentos}}",
   "medsEmptyTitle": "¿Qué medicamentos tomas?",
-  "medsEmptyBody": "Tu teléfono te los recuerda a su hora. Si se te olvida, lo hacen tus personas de confianza.",
+  "medsEmptyBody": "Tu teléfono te los recuerda a su hora. Si se te olvida, te avisan tus personas de confianza.",
   "medsEmptyTitleOther": "¿Qué medicamentos toma {name}?",
   "medsEmptyBodyOther": "Su teléfono se los recuerda a su hora. Si falta una dosis, sus personas de confianza reciben un aviso.",
   "medsNameHint": "Nombre del medicamento",
