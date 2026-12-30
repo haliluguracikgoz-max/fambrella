@@ -14,22 +14,16 @@
     <string name="fb_core_channel_safety_text">Sicherheits-Timer, Inaktivität, schwacher Akku, nicht erreichbare Telefone und Neues zu einem SOS.</string>
     <string name="fb_core_channel_arrivals">Ankunft und Aufbruch</string>
     <string name="fb_core_channel_arrivals_text">Wenn ausgewählte Personen an einem Ort ankommen oder ihn verlassen.</string>
-    <string name="fb_core_channel_meds">Medikamente</string>
-    <string name="fb_core_channel_meds_text">Einnahmezeiten und Packungen, die bald leer sind.</string>
     <string name="fb_core_channel_chat">Nachrichten</string>
     <string name="fb_core_channel_chat_text">Familienchat und private Nachrichten.</string>
     <string name="fb_core_channel_calendar">Kalender</string>
     <string name="fb_core_channel_calendar_text">Erinnerungen an Termine und Ereignisse.</string>
     <string name="fb_core_channel_lists">Listen</string>
     <string name="fb_core_channel_lists_text">Aufgaben für dich und Änderungen in Listen.</string>
-    <string name="fb_core_channel_mood">Stimmung</string>
-    <string name="fb_core_channel_mood_text">Die tägliche Frage und wie es deiner Familie geht.</string>
     <string name="fb_core_channel_family">Familie</string>
     <string name="fb_core_channel_family_text">Wer dazukommt oder geht, und andere Neuigkeiten.</string>
     <string name="fb_core_channel_service">Verbindung</string>
     <string name="fb_core_channel_service_text">Die dauerhafte Benachrichtigung, die zeigt, ob dieses Telefon mit deiner Familie verbunden ist.</string>
-    <string name="fb_core_channel_health">Notfallpass</string>
-    <string name="fb_core_channel_health_text">Dein Notfallpass auf dem Sperrbildschirm.</string>
 
     <!-- The one permanent notification -->
     <string name="fb_core_service_connected">Mit deiner Familie verbunden</string>

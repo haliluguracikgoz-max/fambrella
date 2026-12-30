@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fb_core_channel_meds">İlaçlar</string>
+    <string name="fb_core_channel_meds_text">İlaç saatleri ve bitmek üzere olan kutular.</string>
+    <string name="fb_core_channel_mood">Ruh hali</string>
+    <string name="fb_core_channel_mood_text">Günlük soru ve ailenin kendini nasıl hissettiği.</string>
+    <string name="fb_core_channel_health">Sağlık kartı</string>
+    <string name="fb_core_channel_health_text">Kilit ekranındaki sağlık kartın.</string>
+</resources>
