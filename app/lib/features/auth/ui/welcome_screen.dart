@@ -60,7 +60,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       ),
       _ when invitation?.hasValue ?? false => (
         l10n.coreInviteGone,
-        l10n.authInviteGoneBody,
+        [l10n.authInviteGoneBody, ?trial].join('\n'),
         false,
       ),
       _ => (l10n.authTagline, trial, true),
