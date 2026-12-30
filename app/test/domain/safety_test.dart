@@ -53,15 +53,15 @@ void main() {
     FamilyState family(Json kemal) => FamilyState.fromJson(
       familyJson(who: everybody, change: {'kemal': kemal}),
     );
-    (List<String>, List<String>) of(FamilyState family) {
+    List<List<String>> of(FamilyState family) {
       final kemal = family.member('kemal')!;
       List<String> ids(List<Member> people) => [
         for (final person in people) person.id,
       ];
-      return (
+      return [
         ids(family.closeContactsOf(kemal)),
         ids(family.alarmContactsOf(kemal)),
-      );
+      ];
     }
 
     test('come from the server, in the order of the person', () {
@@ -72,7 +72,10 @@ void main() {
             'alarmContactIds': ['nermin', 'ayse'],
           }),
         ),
-        (['nermin', 'ayse'], ['nermin', 'ayse']),
+        [
+          ['nermin', 'ayse'],
+          ['nermin', 'ayse'],
+        ],
       );
       expect(
         of(
@@ -81,7 +84,10 @@ void main() {
             'alarmContactIds': ['mehmet'],
           }),
         ),
-        (['ayse'], ['mehmet']),
+        [
+          ['ayse'],
+          ['mehmet'],
+        ],
         reason: 'nobody was chosen, and the app of the owner is off',
       );
     });
@@ -93,7 +99,10 @@ void main() {
             'closeContactIds': ['ayse'],
           }),
         ),
-        (['ayse'], ['ayse']),
+        [
+          ['ayse'],
+          ['ayse'],
+        ],
       );
     });
   });

@@ -117,6 +117,7 @@ void main() {
         me: 'nermin',
         change: {
           'ayse': off,
+          'mehmet': {'role': 'adult'},
           'nermin': {
             'closeContactIds': ['ayse'],
             'alarmContactIds': ['mehmet'],
@@ -244,6 +245,9 @@ void main() {
           familyJson(
             who: ['ayse', 'nermin', 'can'],
             change: {
+              'ayse': {
+                'closeContactIds': ['nermin'],
+              },
               if (isOff) ...{'nermin': off, 'can': off},
             },
           ),

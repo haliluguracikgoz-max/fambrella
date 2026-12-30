@@ -59,8 +59,8 @@ void main() {
       final standsIn = Member.fromJson({
         ...memberJson('elif'),
         'role': Role.elder.wire,
-        'closeContactIds': ['owner'],
-        'alarmContactIds': ['me'],
+        'closeContactIds': const ['owner'],
+        'alarmContactIds': const ['me'],
       });
       expect(
         canSee(person('me', Role.adult), standsIn, Private.meds),
