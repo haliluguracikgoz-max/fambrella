@@ -127,7 +127,7 @@ class RequestsTest {
     fun `how are you asks one person, and a message that comes twice asks once`() = test {
         assertEquals(yes, ask(WatchLink.ASK, """, "memberId": "m-ayse""""))
         assertEquals(
-            listOf("activity app", """send /device/checkins {"id":"r-1","memberIds":["m-ayse"]} urgent until 2026-12-30T09:42:00Z"""),
+            listOf("""send /device/checkins {"id":"r-1","memberIds":["m-ayse"]} urgent until 2026-12-30T09:42:00Z"""),
             core.done,
         )
         core.server = Delivery.Waiting
@@ -139,10 +139,42 @@ class RequestsTest {
     fun `an answer goes to the server and ends the question on the phone`() = test {
         arrive("checkin.ask", "checkin:c-41", """{ "okToken": "tok-ok-41", "helpToken": "tok-help-41" }""")
         assertEquals(yes, ask(WatchLink.ANSWER, """, "token": "tok-ok-41""""))
-        assertEquals(listOf("activity answer", "act tok-ok-41"), core.done)
+        assertEquals(listOf("act tok-ok-41"), core.done)
         assertEquals(listOf("checkin:c-41"), core.notifier.cancelled)
         // Another alert may be ringing for somebody else.
         assertEquals(emptyList(), alert.done)
+    }
+
+    @Test
+    fun `only a touch is a sign of life, and nothing the watch does by itself`() = test {
+        val touch = """, "touchedAt": "2026-12-30T09:11:30Z""""
+        val messages = mapOf(
+            WatchLink.ASK to """, "memberId": "m-ayse"""", WatchLink.ANSWER to """, "token": "tok-ok-41"""", WatchLink.SIREN_ANSWER to """, "token": "tok-siren"""",
+            WatchLink.OPEN to """, "link": "fambrella://home"""",
+        )
+        for ((path, message) in messages) {
+            core.done.clear()
+            assertEquals(true, ask(path, message)?.ok, path)
+            assertTrue(core.done.none { "activity" in it }, "$path without a touch: ${core.done}")
+            assertEquals(true, ask(path, message + touch)?.ok, path)
+            assertEquals(if (path in setOf(WatchLink.ASK, WatchLink.OPEN)) 1 else 0, core.done.count { it == "activity app" }, path)
+            assertEquals(1, core.done.count { "activity" in it }, path)
+            assertEquals("2026-12-30T09:11:30Z", core.activeAt.toString())
+        }
+        core.done.clear()
+        core.fresh = core.config.value
+        ask(WatchLink.REFRESH, touch)
+        // That an alert was on the glass says nothing about the wearer, also when this phone has forgotten the alert.
+        ask(WatchLink.ANSWER, """, "token": "tok-seen-of-an-old-alert"""")
+        ask(WatchLink.SOS_START, """, "id": "w-1", "kind": "sos"""")
+        ask(WatchLink.SOS_END, """, "id": "w-1", "reason": "safe"""")
+        assertTrue(core.done.none { "activity" in it }, "${core.done}")
+    }
+
+    @Test
+    fun `a watch whose clock is ahead hides nobody who does not move`() = test {
+        ask(WatchLink.OPEN, """, "link": "fambrella://home", "touchedAt": "2026-12-31T09:00:00Z"""")
+        assertEquals(START, core.activeAt)
     }
 
     @Test
@@ -291,6 +323,50 @@ class RequestsTest {
     }
 
     @Test
+    fun `while Fambrella is off nobody hears an I am OK, but an SOS and the answers to those of others go on`() = test {
+        core.config.value = FakeCore.off()
+        val off = Result("r-1", false, "Fambrella kapalı")
+        assertEquals(off, ask(WatchLink.OK))
+        assertEquals(off, ask(WatchLink.ASK, """, "memberId": "m-ayse""""))
+        assertEquals(emptyList(), core.done)
+        arrive("sos.start", "sos:s-1", """{ "sosId": "s-1", "comingToken": "tok-coming", "seenToken": "tok-seen" }""")
+        assertEquals(yes, ask(WatchLink.ANSWER, """, "token": "tok-coming""""))
+        assertEquals(yes, ask(WatchLink.SOS_START, """, "id": "w-1", "kind": "sos""""))
+        assertEquals("w-1", alert.sos.value?.id)
+        assertTrue("fetch" !in core.done)
+    }
+
+    @Test
+    fun `where nobody would hear of an SOS the watch says so, unless somebody has just paid`() = test {
+        core.paused.value = true
+        core.config.value = FakeCore.off(alarms = false)
+        val call = """, "id": "w-1", "kind": "sos""""
+        val closed = Result("r-1", false, "SOS çalışmaz. Acil durumda 110 numarasını ara")
+        assertEquals(closed, ask(WatchLink.SOS_START, call))
+        assertEquals(listOf("fetch"), core.done)
+        assertEquals(emptyList(), alert.done)
+        core.fresh = FakeCore.config(FakeCore.FAMILY)
+        assertEquals(yes, ask(WatchLink.SOS_START, call))
+        assertEquals("w-1", alert.sos.value?.id)
+        // One that runs goes on, whatever happens to the licence, and can still become loud.
+        core.fresh = null
+        core.config.value = FakeCore.off(alarms = false)
+        assertEquals(yes, ask(WatchLink.SOS_START, call))
+        assertEquals(yes, ask(WatchLink.SOS_END, """, "id": "w-1", "reason": "safe""""))
+    }
+
+    @Test
+    fun `a server that does not answer does not hold up the way to the emergency number`() = test {
+        val slow = object : online.fambrella.core.FbCoreApi by core {
+            override suspend fun fetchConfig() = awaitCancellation()
+        }
+        core.config.value = FakeCore.off(alarms = false)
+        requests = Requests(context, slow, SummaryPost(context, slow, watches, core.clock(), health = true), alerts, WatchSos(slow), Opener(context, slow), core.clock())
+        assertEquals(false, ask(WatchLink.SOS_START, """, "id": "w-1", "kind": "sos"""")?.ok)
+        assertEquals(2_500, testScheduler.currentTime)
+    }
+
+    @Test
     fun `calling from the phone offers the dialler with the name of the person`() = test {
         assertEquals(Result("r-1", true, "Telefonundaki bildirime dokun"), ask(WatchLink.OPEN, """, "link": "tel:+905550000001""""))
         val shown = shadowOf(core.notifier.posted.getValue("wear:open"))
@@ -347,6 +423,6 @@ class RequestsTest {
         assertEquals(false, ask(WatchLink.OK)?.ok)
         core.session.value = DeviceSession("https://api.example.com", "d-2", "token", "de")
         core.server = Delivery.Waiting
-        assertEquals("Dein Telefon ist offline. Es wird später gesendet.", ask(WatchLink.OK)?.message)
+        assertEquals("Wird gesendet, sobald dein Handy online ist.", ask(WatchLink.OK)?.message)
     }
 }

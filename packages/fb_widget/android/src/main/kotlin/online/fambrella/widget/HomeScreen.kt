@@ -12,6 +12,8 @@ import androidx.core.content.ContextCompat
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -19,8 +21,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import online.fambrella.core.ActivityKind
 import online.fambrella.core.AlertPort
 import online.fambrella.core.FbCoreApi
+import online.fambrella.core.isSignedIn
 
 /**
  * Keeps the widgets true: it draws them again when something in them has changed. It never wakes the phone for that. The
@@ -32,15 +36,25 @@ internal class HomeScreen(private val context: Context, private val core: FbCore
         val token = answer?.token
         if (token == null) core.sendOk(FOREVER) else core.act(token, wait = FOREVER, id = if (answer.help) "help" else "ok")
     }
-    private val widgets = Widgets(context, core, presses)
+    private val calls = Calls(core)
+    private val widgets = Widgets(context, core, presses, calls)
+
+    /** Done when all plugins have started. Before that nobody says whether an SOS runs, and a silent one would show. */
+    private val started = CompletableDeferred<Unit>()
     private var alert: AlertPort? = null
 
     fun start() {
-        core.onClear { presses.forget() }
+        core.onClear {
+            presses.forget()
+            calls.forget()
+        }
+        // Signing out during an own SOS ends later, but the names of others go at once.
+        core.scope.launch { core.leaving.collect { if (it) calls.forget() } }
+        core.scope.launch(start = CoroutineStart.UNDISPATCHED) { core.envelopes.collect { if (calls.heard(it)) signals.trySend(Unit) } }
         // Whoever closes the app sees the widgets next, perhaps in a language that was chosen just now.
-        for (flow in listOf(core.session, core.config, core.link, core.paused, core.appVisible, presses.last)) follow(flow)
+        for (flow in listOf(core.session, core.leaving, core.config, core.link, core.paused, core.appVisible, presses.last)) follow(flow)
         // Android runs this after the last plugin has started.
-        core.scope.launch(Dispatchers.Main) { signals.trySend(Unit) }
+        core.scope.launch(Dispatchers.Main) { started.complete(Unit) }
         core.scope.launch {
             core.awaitReady()
             if (core.queue.isPending("ok")) presses.resume { core.queue.results.first { it.path == "/device/ok" }.delivery }
@@ -63,7 +77,12 @@ internal class HomeScreen(private val context: Context, private val core: FbCore
     /** A press on a widget. Returns when there is nothing more to see of it for now. */
     suspend fun press(answer: Answer?) {
         core.awaitReady()
-        if (core.session.value != null) presses.press(answer)
+        // The button may still stand there for a moment after Fambrella has been switched off.
+        if (core.isSignedIn && (answer != null || core.config.value?.off != true)) {
+            // Only a press is a sign of life, never that something was drawn. The core counts "I'm OK" itself.
+            if (answer != null) core.reportActivity(ActivityKind.Answer)
+            presses.press(answer)
+        }
         attempt()
         if (presses.last.value?.state == Press.State.Sent) {
             // A phone whose protection is off lets the process sleep right after this.
@@ -77,6 +96,7 @@ internal class HomeScreen(private val context: Context, private val core: FbCore
     }
 
     private suspend fun run(power: PowerManager) {
+        started.await()
         while (true) {
             if (alert == null) alert = core.ports.alert?.also { follow(it.sos); follow(it.quiet) }
             val next = attempt()

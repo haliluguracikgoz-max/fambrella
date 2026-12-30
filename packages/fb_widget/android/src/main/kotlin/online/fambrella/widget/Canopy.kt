@@ -41,6 +41,8 @@ internal class Canopy(
     val more: Int,
     val face: Float,
     val under: Under,
+    /** The largest type under the faces: that of the longest name, so that all of them have one size. */
+    val largest: Role,
     /** Enlarges type and faces when there is room to spare. */
     val grow: Float,
     val drop: Float,
@@ -52,33 +54,38 @@ internal class Canopy(
          */
         fun of(people: List<Person>, across: Across?, steady: Boolean, width: Int, height: Int, corner: Float, type: Type): Canopy? {
             val drop = if (steady || people.any { it.panel != Person.Panel.Calm }) type.dp(if (height < type.dp(90f)) 5f else DROP) else 0f
+            if (people.isEmpty() && across?.sign == true) return alone(across, drop, width, height, corner, type)
             // Empty rings keep a place for the family that is not here yet.
             val row = people.ifEmpty { List((width / type.dp(RING)).toInt().coerceIn(1, RINGS)) { null } }
             return CanopyPlanner(row, across, drop, width, height, corner, type).best() ?: across?.let { alone(it, drop, width, height, corner, type) }
         }
 
-        /** A sentence that finds no room beside faces stands alone. */
+        /** A sentence in the place of the family, or one that finds no room beside faces. */
         private fun alone(across: Across, drop: Float, width: Int, height: Int, corner: Float, type: Type): Canopy? {
             val high = min(height.toFloat(), type.dp(134f))
-            val panels = if (width < type.dp(180f)) 2 else 3
+            // Our umbrella never hangs on a seam.
+            val panels = if (width < type.dp(180f) && !across.sign) 2 else 3
             val depth = Umbrella.depth(width / panels.toFloat(), high, type.density)
             val edge = high - drop - type.dp(Umbrella.SOFT)
             val room = width - 2 * type.dp(10f)
-            val sentence = sentence(across, room, 3, type, 1f)
-            if (!sentence.whole || sentence.height > edge - depth - type.dp(8f)) return null
+            // Where it is low the umbrella goes first, then what follows from it.
+            val (said, sentence) = listOf(across, across.copy(sign = false), across.copy(more = null), across.copy(more = null, sign = false)).distinct()
+                .map { it to sentence(it, room, 3, type, 1f) }.firstOrNull { (_, it) -> it.whole && it.height <= edge - depth - type.dp(8f) } ?: return null
             val umbrella = Umbrella(width.toFloat(), panels, listOf(edge), depth, corner, type.rtl, type.density)
             val top = (edge - depth - sentence.height) / 2 + type.dp(3f)
-            return Canopy(width, high.toInt(), umbrella, panels, listOf(edge), listOf(top - type.dp(4f)), emptyList(), emptyList(), Spot(across, width / 2f, top, room, 3), 0, 0f, Under.Nothing, 1f, drop)
+            return Canopy(width, high.toInt(), umbrella, panels, listOf(edge), listOf(top + sentence.above - type.dp(4f)), emptyList(), emptyList(), Spot(said, width / 2f, top, room, 3), 0, 0f, Under.Nothing, Role.Label, 1f, drop)
         }
 
         /**
          * The words under a face: the place in large letters, smaller when it is long, in two lines when the time can be
          * missed for it, and dots only when nothing else is left. The better they say it, the higher the quality.
+         * Nothing is larger than [largest].
          */
-        fun caption(first: Line, second: Line?, room: Float, under: Under, type: Type, grow: Float, color: (Line.Tone) -> Int = { 0 }): Wording {
-            val roles = listOf(Role.Label, Role.Small, Role.Least)
+        fun caption(first: Line, second: Line?, room: Float, under: Under, type: Type, grow: Float, largest: Role = Role.Label, color: (Line.Tone) -> Int = { 0 }): Wording {
+            val roles = listOf(Role.Label, Role.Small, Role.Least).filter { it >= largest }
             val high = type.line(Role.Label, grow)
-            fun block(text: String, role: Role, lines: Int) = TextBlock(text, type.paint(role, color(first.tone), grow, text), high, room, lines)
+            var used = roles.last()
+            fun block(text: String, role: Role, lines: Int) = TextBlock(text, type.paint(role, color(first.tone), grow, text), high, room, lines).also { used = role }
             fun one(texts: List<String>, share: Float) = texts.firstNotNullOfOrNull { t -> roles.firstOrNull { type.fits(t, it, grow, room * share) }?.let { block(t, it, 1) } }
             fun two(texts: List<String>) = if (!under.times) null else texts.firstNotNullOfOrNull { t -> roles.firstNotNullOfOrNull { r -> block(t, r, 2).takeIf { it.whole } } }
             val time = second?.takeIf { under.times }?.let { line ->
@@ -87,21 +94,23 @@ internal class Canopy(
             }
             val spare = if (time == null) 0 else 2
             val best = first.texts.take(1)
-            one(best, AIRY)?.let { return Wording(listOfNotNull(it, time), 6 + spare) }
-            if (time == null) two(best)?.let { return Wording(listOf(it), 5) }
-            one(best, 1f)?.let { return Wording(listOfNotNull(it, time), 5 + spare) }
-            one(first.texts, 1f)?.let { return Wording(listOfNotNull(it, time), 4 + spare) }
-            two(first.texts)?.let { return Wording(listOf(it), 4) }
-            return Wording(listOfNotNull(block(first.texts.last(), roles.last(), 1), time), spare - 6)
+            one(best, AIRY)?.let { return Wording(listOfNotNull(it, time), 6 + spare, used) }
+            if (time == null) two(best)?.let { return Wording(listOf(it), 5, used) }
+            one(best, 1f)?.let { return Wording(listOfNotNull(it, time), 5 + spare, used) }
+            one(first.texts, 1f)?.let { return Wording(listOfNotNull(it, time), 4 + spare, used) }
+            two(first.texts)?.let { return Wording(listOf(it), 4, used) }
+            return Wording(listOfNotNull(block(first.texts.last(), roles.last(), 1), time), spare - 6, used)
         }
 
         /** The words of [across]: whole, in as few lines as possible, and in the largest type for that. */
         fun sentence(across: Across, room: Float, lines: Int, type: Type, grow: Float, color: (Line.Tone) -> Int = { 0 }): Wording {
             fun block(text: String, role: Role, tone: Line.Tone, lines: Int) = TextBlock(text, type.paint(role, color(tone), grow, text), type.line(role, grow), room, lines)
             val (texts, tone) = across.words
-            val roles = if (tone == Line.Tone.Strong) listOf(Role.Label, Role.Small) else listOf(Role.Caption)
+            val roles = if (across.sign) listOf(Role.Title, Role.Label, Role.Small) else if (tone == Line.Tone.Strong) listOf(Role.Label, Role.Small) else listOf(Role.Caption)
             val options = sequence { for (n in 1..lines) for (text in texts) for (role in roles) yield(block(text, role, tone, n)) }
-            return Wording(listOf(options.firstOrNull { it.whole } ?: block(texts.last(), roles.last(), tone, lines)))
+            val said = options.firstOrNull { it.whole } ?: block(texts.last(), roles.last(), tone, lines)
+            val more = across.more?.let { block(it.texts.first(), Role.Caption, it.tone, 2) }
+            return Wording(listOfNotNull(said, more), above = if (across.sign) type.dp(SIGN + SIGN_GAP) else 0f, gap = type.dp(SIGN_GAP))
         }
 
         /** How much of its panel a text may fill, and how much of that it should. */
@@ -117,20 +126,24 @@ internal class Canopy(
 
         /** How much lower everything in such a panel stands, in dp. */
         const val SINK = 4f
+
+        /** Our umbrella above a sentence, and the air below it and between the lines there, in dp. */
+        const val SIGN = 28f
+        private const val SIGN_GAP = 4f
     }
 }
 
-/** Texts below each other in their final lines. */
-internal class Wording(val blocks: List<TextBlock>, val quality: Int = 0) {
+/** Texts below each other in their final lines, the first of them in [role], with room for a sign [above] them. */
+internal class Wording(val blocks: List<TextBlock>, val quality: Int = 0, val role: Role = Role.Label, val above: Float = 0f, private val gap: Float = 0f) {
     val width: Float = blocks.maxOf { it.width }
-    val height: Float = blocks.fold(0f) { sum, block -> sum + block.height }
+    val height: Float = above + blocks.fold(0f) { sum, block -> sum + block.height } + gap * (blocks.size - 1)
     val whole: Boolean = blocks.all { it.whole }
 
     fun draw(canvas: Canvas, middle: Float, top: Float) {
-        var y = top
+        var y = top + above
         for (block in blocks) {
             block.draw(canvas, middle - block.room / 2f, y)
-            y += block.height
+            y += block.height + gap
         }
     }
 }
@@ -274,8 +287,8 @@ private class CanopyPlanner(
         }
 
         /** The words of a group as they will be drawn, without their colours. */
-        fun wording(group: Group): Wording? =
-            if (!draft.under.places) null else group.first?.let { Canopy.caption(it, group.second, room(group), draft.under, type, draft.grow) }
+        fun wording(group: Group, largest: Role = Role.Label): Wording? =
+            if (!draft.under.places) null else group.first?.let { Canopy.caption(it, group.second, room(group), draft.under, type, draft.grow, largest) }
 
         /**
          * Words stand under the faces. But the edge of a panel with a colour can be seen all the way down, and it leans
@@ -325,14 +338,15 @@ private class CanopyPlanner(
             val column = i % draft.columns
             Place(person, row, frame.first + column, frame.middle(row, column + 0.5f), frame.tops[row] + sink(person))
         }
+        val largest = draft.groups.mapNotNull { frame.wording(it)?.role }.maxOrNull() ?: Role.Label
         val captions = draft.groups.mapNotNull { g ->
-            val wording = frame.wording(g) ?: return@mapNotNull null
+            val wording = frame.wording(g, largest) ?: return@mapNotNull null
             Caption(g.person!!, g.first!!, g.second, frame.clear(g.row, g.columns, wording.width), frame.tops[g.row] + frame.face + frame.after + sink(g.person), frame.room(g))
         }
         val spot = across?.let { Spot(it, width / 2f, frame.tops.last() + frame.face + frame.after + draft.words, width * WIDE, 2) }
         val high = frame.edges.last() + drop + dp(Umbrella.SOFT)
         return Canopy(width, high.toInt().coerceAtMost(height), frame.umbrella, draft.panels, frame.edges, frame.tops.map { it + frame.face + dp(4f) }, places, captions, spot, more, frame.face,
-            draft.under, draft.grow, drop)
+            draft.under, largest, draft.grow, drop)
     }
 
     private companion object {

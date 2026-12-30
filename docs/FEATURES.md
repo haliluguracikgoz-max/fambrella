@@ -46,7 +46,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 - Afterwards the position and track of that time stay readable for those who could see them, like history. Nothing new is added.
 
 ## 6. Inactivity
-- Off until switched on for a member. No sign of activity (unlocking, walking with the phone, a phone call made or answered, a touch in the app) for **4 h** between **09:00 and 22:00** starts an escalation. Only the time between these hours counts, so the first question comes at 13:00 at the earliest:
+- Off until switched on for a member. No sign of activity (unlocking, walking with the phone, a touch in the app) for **4 h** between **09:00 and 22:00** starts an escalation. Only the time between these hours counts, so the first question comes at 13:00 at the earliest:
   1. the person is asked "İyi misin?", again after 5 min with a louder sound;
   2. **10 min** after the first question without an answer: the close contacts;
   3. **20 min** after it: the whole family, and the close contacts once more, now critically.
