@@ -98,6 +98,8 @@ declare module './bus.ts' {
     'member.left': { familyId: string; memberId: string; userId: string; gone: boolean };
     /** These members see more or less of each other than before. */
     'share.changed': { familyId: string; memberIds: string[] };
+    /** Somebody has the app in front of them on this device. */
+    'screen.opened': { userId: string; deviceId: string };
     /** Somebody is typing. Whether they are in this conversation is for the chat to check. */
     'screen.typing': { userId: string; conversationId: string };
   }

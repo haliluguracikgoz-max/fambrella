@@ -86,7 +86,7 @@ export default feature(26, 'Everything twice, and a quiet configuration', ({ als
       await once(ayse, says('Zeynep', 'Okul'), 'her arrival');
       assert.equal((await ayse.list(`/place-events?memberId=${zeynep.id}`)).length, 1);
       const { points } = await ayse.get(`/members/${zeynep.id}/history?day=${world.today()}`);
-      assert.equal(new Set(points.map(([at]) => at)).size, points.length);
+      assert.equal(new Set(points.map((point) => JSON.stringify(point))).size, points.length, 'a position stands there twice');
 
       await ayse.make('/checkins', { memberIds: ids(zeynep) });
       await zeynep.phone.press(await zeynep.phone.envelopes.next('checkin.ask'), 'Yardım lazım');

@@ -7,6 +7,7 @@ import type { Json } from '../../testing/client.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 import { BEHIND_PROXY, createPhones } from '../auth/testing.ts';
 import { openWith } from '../chat/testing.ts';
+import { keepContacts } from '../review/contacts.ts';
 import { DEFAULTS } from '../safety/settings.ts';
 import { fix, HOME, north, stories } from '../sos/testing.ts';
 import { picture, sendPhoto } from './testing.ts';
@@ -147,6 +148,18 @@ async function oneOfEverything(who: TestMember, other: TestMember, third: TestMe
   await clock.advance('2m');
   await end(who, sos.id);
   await clock.advance('2m');
+
+  // Only somebody who tests the app for a shop has this, in a family without others (`docs/api/core.md`, "Review
+  // accounts"). The file leaves it out, so it is not in `said`.
+  const secondPhone = {
+    id: randomUUID(),
+    name: `${who.name}: ikinci`,
+    phone: '+905550000099',
+    relation: null,
+  };
+  await keepContacts(ctx, { deviceId: who.phone.deviceId, memberId: who.id, userId: who.userId }, [
+    secondPhone,
+  ]);
 }
 
 /** The last we hear of them: they leave a place, call for help in secret, and the battery is empty. */
@@ -246,6 +259,7 @@ describe('somebody who has done one of everything', () => {
     expect(own.filter((text) => !file.includes(text))).toEqual([]);
     for (const { email } of [ayse, mehmet, nermin]) expect(file).not.toContain(email);
     expect(file).not.toContain('selin@example.com');
+    expect(file).not.toContain('ikinci');
     expect(file).not.toMatch(/token|secret/i);
     // Whoever holds this phone or this file must not read of it: it says the same to everybody.
     const about = (text: string) => JSON.parse(text).sos.silentSos as string;
