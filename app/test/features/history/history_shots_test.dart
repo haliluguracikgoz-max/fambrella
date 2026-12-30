@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import '../../support/app.dart';
 import 'days.dart';
 
@@ -148,7 +146,13 @@ void main() {
     looks: few,
     prepare: (app) => app.server.on(
       'GET $familyPath/members/mehmet/history',
-      (_) => throw const FakeError(500, 'internal'),
+      (_) => throw FakeError(
+        500,
+        'internal',
+        message: app.look.language == FbLanguage.tr
+            ? 'Bizde bir şey ters gitti.'
+            : 'Something went wrong on our side.',
+      ),
     ),
   );
 }

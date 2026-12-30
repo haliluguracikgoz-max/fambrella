@@ -33,6 +33,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   late DateTime? _litAt = widget.at;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showAskedFor());
+  }
+
+  /// The moment somebody came for may stand further down in the list.
+  void _showAskedFor() {
+    if (mounted && widget.at != null) unawaited(_uncoverMap(toLit: true));
+  }
+
+  @override
   void dispose() {
     _cover.dispose();
     _sheet.dispose();
@@ -85,8 +96,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         curve: FbMotion.ease,
       );
     }
+    if (!toLit) return;
+    // Until then the key is at the row that was lit before.
+    await WidgetsBinding.instance.endOfFrame;
     final row = _litRow.currentContext;
-    if (!toLit || row == null || !row.mounted) return;
+    if (row == null || !row.mounted) return;
     await Scrollable.ensureVisible(
       row,
       alignment: 0.5,
@@ -105,7 +119,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final member = family?.member(widget.id);
     final read = ref.watch(historyProvider(of));
     ref.listen(historyProvider(of), (before, now) {
-      if (before?.valueOrNull == null) _showWhole(now.valueOrNull?.value);
+      if (before?.valueOrNull != null) return;
+      _showWhole(now.valueOrNull?.value);
+      _showAskedFor();
     });
     final history = read.hasError ? null : read.valueOrNull?.value;
     final lit = history == null ? null : _litOf(history);

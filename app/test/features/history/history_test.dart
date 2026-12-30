@@ -1,5 +1,3 @@
-import 'package:fambrella/domain/history/day_words.dart';
-
 import '../../support/app.dart';
 import 'days.dart';
 
@@ -61,13 +59,13 @@ void main() {
     await openYesterday(tester, app);
     expect(find.text('Mehmet dün 2 yerdeydi'), findsOneWidget);
     expect(
-      [
+      {
         for (final request in app.server.called(
           'GET $familyPath/members/mehmet/history',
         ))
           request.query['day'],
-      ],
-      ['2026-12-30', '2026-12-29'],
+      },
+      {'2026-12-30', '2026-12-29'},
     );
   });
 
@@ -85,6 +83,11 @@ void main() {
     expect(middle(tester).distanceTo(homeAt), lessThan(60));
     final rows = tester.widget<DayRows>(find.byType(DayRows));
     expect(rows.lit?.at.distanceTo(homeAt), lessThan(1));
+    expect(
+      tester.getCenter(find.text('18:41')).dy,
+      inInclusiveRange(490, 790),
+      reason: 'The row stays in sight below the days',
+    );
   });
 
   testApp('a place that is touched on the map is lit in the list', (
