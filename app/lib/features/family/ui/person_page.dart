@@ -126,6 +126,8 @@ class _AppOff extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final words = ref.watch(wordsProvider);
+    // It counts for everybody or for nobody, so the own licence knows it.
+    final hasAlarms = ref.watch(licenceProvider)?.hasAlarms ?? true;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, FbSpace.x6),
       child: Column(
@@ -139,7 +141,7 @@ class _AppOff extends ConsumerWidget {
           ),
           const SizedBox(height: FbSpace.x1),
           Text(
-            l10n.coreAppOffMeans,
+            hasAlarms ? l10n.coreAppOffMeans : l10n.coreAppOffMeansAll,
             style: context.type.body.tinted(context.colors.inkSoft),
           ),
         ],
