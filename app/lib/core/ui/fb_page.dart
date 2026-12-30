@@ -173,9 +173,13 @@ class _FbPageState extends State<FbPage> {
       );
     }
 
-    if (widget.bottom != null) {
-      scroll = FbFadingEnd(color: background, child: scroll);
-    }
+    // Also without a button: when one appears while somebody is writing, the page must not
+    // be built anew. That would close the keyboard and scroll back to the top.
+    scroll = FbFadingEnd(
+      color: background,
+      isOn: widget.bottom != null,
+      child: scroll,
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: fbSystemBars(context),
