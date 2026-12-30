@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- A bell. -->
+  <use href="_shelter.svg#shelter"/>
+  <path fill="var(--tone,#A3ADC4)" d="M89 176H111A11 11 0 0 1 89 176Z"/>
+  <path fill="var(--body,#FFFFFF)" d="M100 105A6 6 0 0 1 106 111V112.5C119 115.5 128 126.5 128 140V153C128 157 130 160 133 163.5A5.5 5.5 0 0 1 128.8 172.5H71.2A5.5 5.5 0 0 1 67 163.5C70 160 72 157 72 153V140C72 126.5 81 115.5 94 112.5V111A6 6 0 0 1 100 105Z"/>
+</svg>

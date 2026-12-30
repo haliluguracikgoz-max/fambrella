@@ -117,8 +117,17 @@ export function trace(run, count = 14) {
       for (const { type, at } of screen?.events.all() ?? []) if (at) all.push({ at: Date.parse(at), text: `${name}'s screen heard ${type}` });
     }
   }
-  return all.sort((a, b) => a.at - b.at).slice(-count).map(({ at, text }) => `${new Date(at).toISOString().slice(5, 19)} ${text}`);
+  const lines = [];
+  for (const { at, text } of all.sort((a, b) => a.at - b.at)) {
+    const last = lines.at(-1);
+    if (last?.text === text) last.times += 1; // somebody who looks again and again
+    else lines.push({ at, text, times: 1 });
+  }
+  return lines.slice(-count).map(({ at, text, times }) => `${new Date(at).toISOString().slice(5, 19)} ${text}${times > 1 ? ` (${times} times)` : ''}`);
 }
+
+/** What went wrong inside the server, without its long way there. */
+const errorsIn = (log) => log.filter((line) => line.includes('"level":"error"')).map((line) => line.slice(0, 600));
 
 const problem = (body) => (body?.error ? ` ${body.error.code}: ${body.error.message}` : '');
 
@@ -151,13 +160,15 @@ export async function prove({ kind, words, work, within }, { api, server }) {
     const log = await written();
     const found = [...run.people].flatMap((person) => [...flaws(person), ...told(person, log)]);
     if (found.length) throw new Error(found.slice(0, 5).join('\n'));
-    const errors = log.filter((line) => line.includes('"level":"error"'));
-    if (errors.length) throw new Error(`The server logged ${errors.length} errors, first: ${errors[0].slice(0, 600)}`);
+    if (errorsIn(log).length) throw new Error('Everything went well, but not inside the server');
     return { state: 'proven' };
   } catch (error) {
-    const unknown = (await written()).some((line) => line.includes('"route":"unknown"'));
+    const log = await written();
+    const [wrong] = errorsIn(log);
+    const unknown = log.some((line) => line.includes('"route":"unknown"'));
     const where = error.stack?.split('\n').find((line) => line.includes('/accept/'))?.match(/([\w-]+\.mjs:\d+)/)?.[1];
-    return { state: unknown ? 'missing' : 'failed', reason: `${error.message}${where ? ` (${where})` : ''}`, trace: trace(run) };
+    const reason = `${error.message}${where ? ` (${where})` : ''}${wrong ? `\nThe server logged: ${wrong}` : ''}`;
+    return { state: unknown ? 'missing' : 'failed', reason, trace: trace(run) };
   } finally {
     clearTimeout(late);
     run.end();

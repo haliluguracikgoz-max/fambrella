@@ -38,6 +38,15 @@ describe('the link', () => {
     assert.ok((await states(id)).delivered && (await states(id)).shown);
   });
 
+  it('stays silent for good once the phone is put away', async () => {
+    phone.dispose();
+    phone.switchOn(); // a test that ran out of time goes on by itself
+    phone.network.lose();
+    phone.network.back();
+    await sleep(300);
+    assert.equal((await server.control('state')).link, null);
+  });
+
   it('answers pings and stays connected', async () => {
     await server.control('faults', { keepaliveSec: 1 });
     phone.link.tellNetwork();

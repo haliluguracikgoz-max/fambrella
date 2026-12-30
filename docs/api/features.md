@@ -10,7 +10,7 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
   - `reason` is `me` when both sides are off, because that is what the caller can change.
 - `GET /shares` → `{ items: [{ memberId, mine: Share, theirs: { mode }, visible: boolean }], myCircle: { lat, lng, radiusM } | null }`, `Share = { mode: 'precise'|'approximate'|'off', chosen: boolean, temp: { mode, until } | null }`. `chosen` is false as long as `mode` is only what one joined with: a *child* then reads that the admins hear of its answer, also of "off". `theirs.mode` is what counts right now
   - `myCircle` is the circle that everybody with approximate access sees of me, or would see. The app shows it before I choose "Yaklaşık". `null` as long as no position of mine is known.
-- `PUT /shares/:memberId` `{ mode?, temp?: {mode, until} | null }` answers with that item · `PUT /shares` the same for everyone, also for those who join later (not for a caregiver), answers like `GET /shares`. When a *child* turns an admin's view off or to approximate, every admin gets an ordinary notification, also when that is its first answer after joining with `off` (`core.md`)
+- `PUT /shares/:memberId` `{ mode?, temp?: {mode, until} | null }` answers with that item; `mode` alone also ends `temp`, so that "off" is off · `PUT /shares` the same for everyone, also for those who join later (not for a caregiver), answers like `GET /shares`. When a *child* turns an admin's view off or to approximate, every admin gets an ordinary notification, also when that is its first answer after joining with `off` (`core.md`)
 - `GET /members/:mid/history?day=` → `{ day, points: [[tSec, lat, lng, acc]], stays: [{ from, to, lat, lng, place: { id, name, kind } | null }], moves: [{ from, to, distanceM, motion }], availableFrom, limitedByPlan }`
   - `tSec` are Unix seconds, `day` is a day in the time zone of the caller, because the app shows every time on the clock of whoever reads it.
   - Only parts of the day that were shared exactly. An approximate part would betray the place through distances and stays, so it is a gap like any other.
@@ -112,7 +112,7 @@ Nothing here is stored before the person agreed (`core.md` "Me").
   - While a silent SOS runs, whoever was left out of it sees the marks of the person in danger as they were when it began, and never sees them type; afterwards the marks come as they are then. What the person writes arrives as always.
   - A deleted message comes again as `chat.message` with `deletedAt` and without content.
   - Somebody who joins later gets only what was written afterwards. A conversation the caller is not in answers 404. Whoever leaves the family leaves their words behind, whoever deletes their account takes them along.
-- `GET/PUT /quick-replies` `[string]` · `POST /media` (multipart) → `{ mediaId, url }`, files are read through `GET /v1/media/:id`
+- `GET/PUT /quick-replies` `[string]` · `POST /media` (multipart) → `{ mediaId, url }`, files are read through `GET /v1/media/:id`; an upload that nothing uses is gone after a day
 
 ## Calendar, lists, mood
 - `GET /events?from=&to=` (occurrences, 400 days at most), `GET/PATCH/DELETE /events/:id`, `POST /events` `{ id, title, kind: 'appointment'|'birthday'|'other', allDay, startsAt, endsAt, timezone, place, notes, memberIds, remindMin: [], tellClose, repeat: { every: 'none'|'day'|'week'|'month'|'year', until } }`; answers also have `createdBy`
