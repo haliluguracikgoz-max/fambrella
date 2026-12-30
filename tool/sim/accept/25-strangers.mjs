@@ -118,7 +118,7 @@ async function photo({ ayse, zeynep }, world) {
   return JSON.parse(JSON.stringify(answers), (key, value) => (['presence', 'point', 'track', 'lastSeenAt'].includes(key) ? undefined : value));
 }
 
-const WORDS = /Zeynep|Ayşe|Mehmet|Yılmaz|Okul|Ventolin|Kütüphane|Tiyatro|Kömür|Sürpriz|Güneşli|Teyze/;
+const WORDS = /Zeynep|Ayşe|Mehmet|Yılmaz|Okul|Ventolin|Kütüphane|Tiyatro|Kömür|Sürpriz|Güneşli|Teyze/i;
 
 export default feature(25, 'Strangers, people who left, and what a viewer may not find out', ({ also }) => {
   also('This list knows every call of a family that stands in docs/api', async (stage) => {

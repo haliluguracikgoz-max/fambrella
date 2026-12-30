@@ -38,7 +38,7 @@ export default feature(10, 'Low battery and phone off', ({ proves }) => {
     await world.pass('5.5 min');
     await ayse.hears(null, 'Zeynep', '41', 'Okul');
     const told = wordsOf(await mehmet.hears(null, 'Zeynep', '41'));
-    assert.doesNotMatch(told, /Okul/);
+    assert.doesNotMatch(told, /okul/i);
     assert.equal(await stateOf(ayse, zeynep), 'off');
     zeynep.phone.switchOn();
     await soon(async () => assert.equal(await stateOf(ayse, zeynep), 'ok'));
@@ -66,8 +66,8 @@ export default feature(10, 'Low battery and phone off', ({ proves }) => {
 
   proves('While inactivity (6) is on for the person they are always told, during its hours: a phone that says nothing cannot notice a fall either.', async ({ household, world }) => {
     const { ayse, zeynep } = await household(FAMILY);
-    await zeynep.setSafety(zeynep, { inactivity: { enabled: true } });
     await world.until('14:00');
+    await zeynep.setSafety(zeynep, { inactivity: { enabled: true } });
     await zeynep.phone.use();
     zeynep.network.lose();
     await world.until('14:40');
@@ -77,8 +77,10 @@ export default feature(10, 'Low battery and phone off', ({ proves }) => {
     zeynep.network.back();
     await zeynep.phone.link.diary.next('welcome', { within: '10 s' });
 
-    await world.until('23:00');
-    await zeynep.phone.use();
+    for (const time of ['17:00', '20:00', '23:00']) {
+      await world.until(time);
+      await zeynep.phone.use();
+    }
     ayse.phone.envelopes.clear();
     zeynep.network.lose();
     await world.until('08:59', { step: '30 min' });

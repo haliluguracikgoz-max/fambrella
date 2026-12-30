@@ -189,8 +189,11 @@ export class Person {
 /** How many see somebody who joined as number `i`. Towards a caregiver who joins, everybody begins with off. */
 const viewers = (roles, i) => roles.filter((_, j) => j !== i && roles[Math.max(i, j)] !== 'caregiver').length;
 
-const about = (channel, words) => ({ notify }) =>
-  notify && (!channel || notify.channel === channel) && words.every((word) => `${notify.title}\n${notify.body}`.includes(word));
+const inTurkish = (text) => text.toLocaleLowerCase('tr');
+
+/** Whether an envelope is a notification with these words. In a sentence "Okul" becomes "okula vardı". */
+export const about = (channel, words) => ({ notify }) =>
+  notify && (!channel || notify.channel === channel) && words.every((word) => inTurkish(`${notify.title}\n${notify.body}`).includes(inTurkish(word)));
 
 /** One server, one clock and everybody who takes part. */
 export class Run {

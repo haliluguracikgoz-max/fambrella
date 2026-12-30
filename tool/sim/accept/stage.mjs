@@ -9,6 +9,9 @@ import { ms, sleep } from '../lib/time.mjs';
 
 export { PLACES };
 
+/** The smallest picture there is. */
+export const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+
 /** Street corners and public places by name: `AT.school`. */
 export const AT = Object.fromEntries(Object.entries(SPOTS).map(([name, [lat, lng]]) => [name, { lat, lng }]));
 

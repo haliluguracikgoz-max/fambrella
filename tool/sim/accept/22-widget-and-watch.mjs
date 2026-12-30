@@ -4,7 +4,6 @@ import { file } from '../lib/app.mjs';
 import { AT, PLACES, ids, prescribe } from './stage.mjs';
 
 /** A picture of one pixel. */
-const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
 export default feature(22, 'Widget and watch', ({ proves, onPhone, also }) => {
   proves('Home-screen widgets: a small SOS, and a wide one with the family (avatar, place, age of the position) plus **İyiyim** and **SOS**.', async ({ household, world }) => {

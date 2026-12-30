@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
+import { journey } from '../family/tracks.mjs';
 import { Track, distance } from '../lib/geo.mjs';
 import { AT, PLACES, hides, near } from './stage.mjs';
 
@@ -10,16 +11,20 @@ const sleepWell = { step: '6 h' };
 /** Whose phones do not matter: for weeks they would only tell each other that nobody has heard of them. */
 const rest = (...people) => Promise.all(people.map(({ phone }) => phone.switchOff()));
 
-/** On foot from one spot to the other, as the crow flies, at 1.4 m/s. */
-async function walk(person, world, from, to) {
-  const way = new Track([from, to].map(({ lat, lng }) => [lat, lng]));
+/** On foot at 1.4 m/s, with the phone in the pocket. */
+async function walk(person, world, way) {
   for (let metres = 0; metres < way.length;) {
-    metres += 1.4 * 45;
+    metres += 1.4 * 15;
     await person.phone.carry(way.at(metres), { motion: 'walking', speed: 1.4 });
-    await world.pass('45 s');
+    await world.pass('15 s');
   }
-  await person.phone.goTo(to);
-  return way.length;
+  await person.phone.goTo(way.at(way.length));
+}
+
+/** How far a point is from a line. */
+function besides(point, line) {
+  const spots = Array.from({ length: Math.ceil(line.length / 5) + 1 }, (_, i) => line.at(i * 5));
+  return Math.min(...spots.map((spot) => distance(spot, point)));
 }
 
 export default feature(9, 'Location history', ({ proves }) => {
@@ -30,12 +35,17 @@ export default feature(9, 'Location history', ({ proves }) => {
     await ayse.make('/places', PLACES.school);
     await zeynep.phone.goTo(AT.home);
     await world.until('08:30');
-    const metres = await walk(zeynep, world, AT.home, AT.school);
+    const [{ track: way }] = journey('home', 'school', 'walk');
+    await walk(zeynep, world, way);
     const arrived = world.now();
     await world.pass('3 h');
     const { points, stays, moves } = await dayOf(ayse, zeynep, world.today());
 
-    assert.ok(points.length >= 6, `only ${points.length} points`);
+    const line = new Track(points.map(([, lat, lng]) => [lat, lng]));
+    for (let metres = 0; metres <= way.length; metres += 20) {
+      const off = Math.round(besides(way.at(metres), line));
+      assert.ok(off < 45, `The line passes ${off} m beside the way she took, ${metres} m after home`);
+    }
     assert.deepEqual([...points].sort((a, b) => a[0] - b[0]), points, 'the line is out of order');
     near({ lat: points[0][1], lng: points[0][2] }, AT.home, 60);
     near({ lat: points.at(-1)[1], lng: points.at(-1)[2] }, AT.school, 60);
@@ -43,7 +53,7 @@ export default feature(9, 'Location history', ({ proves }) => {
     assert.ok(Math.abs(Date.parse(stays[1].from) - arrived) < 3 * 60_000, `${stays[1].from} instead of ${new Date(arrived).toISOString()}`);
     assert.equal(moves.length, 1);
     assert.equal(moves[0].motion, 'walking');
-    assert.ok(Math.abs(moves[0].distanceM - metres) < metres * 0.2, `${moves[0].distanceM} m instead of ${Math.round(metres)} m`);
+    assert.ok(Math.abs(moves[0].distanceM - way.length) < way.length * 0.2, `${moves[0].distanceM} m instead of ${Math.round(way.length)} m`);
     const minutes = (Date.parse(moves[0].to) - Date.parse(moves[0].from)) / 60_000;
     assert.ok(minutes > 2 && minutes < 8, `${minutes} min on the way`);
   });
@@ -105,16 +115,16 @@ export default feature(9, 'Location history', ({ proves }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
     await world.until('10:00');
     await zeynep.phone.goTo(AT.home);
-    await world.pass('30 min');
+    await world.pass('1 h');
     await zeynep.share(ayse, 'approximate');
     await zeynep.phone.goTo(AT.park);
-    await world.pass('30 min');
-    await zeynep.share(ayse, 'precise');
+    await world.pass('1 h');
     await zeynep.phone.goTo(AT.kadikoy);
-    await world.pass('30 min');
+    await zeynep.share(ayse, 'precise');
+    await world.pass('1 h');
     await zeynep.share(ayse, 'off');
     await zeynep.phone.goTo(AT.court);
-    await world.pass('30 min');
+    await world.pass('1 h');
 
     const day = await dayOf(ayse, zeynep, world.today());
     hides(day, AT.park, AT.court);

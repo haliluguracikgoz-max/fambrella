@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { Track } from '../lib/geo.mjs';
+import { about } from '../lib/people.mjs';
 import { sleep } from '../lib/time.mjs';
 import { AT, PLACES, ids, prescribe, same, soon, write } from './stage.mjs';
 
@@ -13,7 +14,7 @@ async function once(person, match, what) {
   await person.phone.envelopes.none(match, { what: `${person.name}: ${what} once more`, during: '1 s' });
 }
 
-const says = (...words) => ({ notify }) => notify && words.every((word) => `${notify.title} ${notify.body}`.includes(word));
+const says = (...words) => about(null, words);
 
 export default feature(26, 'Everything twice, and a quiet configuration', ({ also }) => {
   for (const [when, how] of [['after', 'and again after its answer got lost'], ['together', 'over the link and HTTP at the same moment']]) {
