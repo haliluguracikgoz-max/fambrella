@@ -182,6 +182,21 @@ void main() {
       expect(middle(tester).distanceTo(berlin), lessThan(60));
     });
 
+    testApp('looks below a banner, so that nobody stands behind it', (
+      tester,
+      app,
+    ) async {
+      await open(tester, app);
+      final before = map(tester).padding.top;
+      app.setOnline(false);
+      await tester.settle();
+      final banner = tester.getBottomLeft(find.byType(FbBanner)).dy;
+      expect(map(tester).padding.top, closeTo(banner, 1));
+      app.setOnline(true);
+      await tester.settle();
+      expect(map(tester).padding.top, before);
+    });
+
     testApp('leaves the screen to the list when it cannot load', (
       tester,
       app,

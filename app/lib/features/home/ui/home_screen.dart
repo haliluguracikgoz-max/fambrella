@@ -30,6 +30,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// How much of the map the sheet covers.
   double _cover = 0;
 
+  /// How high the banners below the umbrella are.
+  double _banners = 0;
+
   /// The sheet stands right below the umbrella. A finger or a screen reader then finds
   /// nothing on the map.
   bool _isHidden = false;
@@ -269,7 +272,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 child: FbMap(
                   controller: _map,
                   camera: _atFirst,
-                  padding: EdgeInsets.only(top: roof, bottom: _cover),
+                  padding: EdgeInsets.only(
+                    top: _banners == 0 ? roof : roof + 8 + _banners,
+                    bottom: _cover,
+                  ),
                   onMovedByHand: () {
                     if (!_isByHand) setState(() => _isByHand = true);
                   },
@@ -290,7 +296,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 top: roof + 8,
                 start: 12,
                 end: 12,
-                child: const HomeBanners(),
+                child: HomeBanners(
+                  onHeight: (height) {
+                    if (mounted) setState(() => _banners = height);
+                  },
+                ),
               ),
               HomeSheet(
                 panel: panel,
