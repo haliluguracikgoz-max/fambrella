@@ -58,7 +58,7 @@ Uyarılar internete, telefon şebekesine, uydu sinyaline, pile, telefonun ayarla
 - **Hareketsizlik, güvenlik sayacı, pil ve varış bildirimleri:** geç gelebilir ya da hiç gelmeyebilir.
 - **Konum:** yanlış ya da eski olabilir. Yanında yazan zamana bak.
 
-Fambrella tek güvencen olmasın. Uygulamadaki **Koruma durumu** ekranına ara sıra bak; telefonunun uyarıları alıp alamayacağını gösterir.
+Fambrella tek güvencen olmasın. Uygulamadaki **Koruma durumu** sayfasına ara sıra bak; telefonunun uyarıları alıp alamayacağını gösterir.
 
 {{#health}}
 ## Sağlık {#health}
@@ -73,7 +73,7 @@ Fambrella tıbbi cihaz değildir; teşhis koymaz, tedavi önermez. İlaç hatır
 - Çocukların cinsel istismarı ve sömürüsü kesinlikle yasaktır. Bu tür içerik isteyen, paylaşan ya da bir çocuğa bu amaçla yaklaşan herkesin hesabını hemen kapatır, durumu yetkili makamlara bildiririz.
 - Başkasının hesabına girmeye, hizmeti aksatmaya ya da güvenliğini aşmaya çalışma.
 
-Seni rahatsız eden bir mesajı, fotoğrafı ya da kişiyi ve yasaya aykırı her içeriği uygulamadan bize bildirebilirsin; bunu ailenden kimse öğrenmez. {{email}} adresine de yazabilirsin. Bize bildirilenleri anında okuyamayız; bir çocuğun güvenliğiyle ilgili olanları öne alırız. Tehlikedeysen 112’yi ara. Bu kurallara uymayan bir hesabı durdurabilir ya da kapatabiliriz; kimsenin güvenliği tehlikede değilse önce uyarırız. Durdurulan bir hesapla mesaj yazılamaz, “Nasılsın?” diye sorulamaz, siren çalınamaz, kimse davet edilemez, ad ve fotoğraf değiştirilemez. SOS, konum paylaşımı, hatırlatmalar ve o hesaba gelen uyarılar ise çalışmaya devam eder.
+Seni rahatsız eden bir mesajı, fotoğrafı ya da kişiyi ve yasaya aykırı her içeriği uygulamadan bize bildirebilirsin. Bildirimin yalnızca bize gelir. Bu yüzden bir hesabı durdurursak, o kişi bir bildirim olduğunu öğrenir ama kimden geldiğini söylemeyiz. {{email}} adresine de yazabilirsin. Bize bildirilenleri anında okuyamayız; bir çocuğun güvenliğiyle ilgili olanları öne alırız. Tehlikedeysen 112’yi ara. Bu kurallara uymayan bir mesajı, ses kaydını ya da fotoğrafı kaldırabilir, hesabı da durdurabilir ya da kapatabiliriz. Kimsenin güvenliği tehlikede değilse hesabı durdurmadan önce uyarırız. Durdurulan bir hesapla mesaj yazılamaz, “Nasılsın?” diye sorulamaz, siren çalınamaz, kimse davet edilemez; ad, fotoğraf, liste, takvim ve yerler gibi başkalarının gördüğü şeyler değiştirilemez. SOS, konum paylaşımı, hatırlatmalar ve o hesaba gelen uyarılar ise çalışmaya devam eder.
 
 ## İçerik ve yazılım {#content}
 

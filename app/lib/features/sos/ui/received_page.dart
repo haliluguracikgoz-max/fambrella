@@ -339,7 +339,7 @@ class _Nothing extends ConsumerWidget {
             builder: (_, _) => const SizedBox.shrink(),
           ),
         ),
-        if (!isGone) const EmergencyCallRow(),
+        if (!isGone) ...const [EmergencyCallRow(), OwnHelpRow()],
       ],
     );
   }

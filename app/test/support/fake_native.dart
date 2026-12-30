@@ -261,6 +261,12 @@ class FakeAlert with _Unknown implements FbAlert {
 
   void setSos(SosProgress? progress) => _sos.set(progress);
 
+  /// Whether the phone keeps the cards of others away, as far as the app has said so.
+  bool? isHelpInFront;
+
+  @override
+  Future<void> sosPage({required bool isOpen}) async => isHelpInFront = isOpen;
+
   @override
   Future<String> startSos({required SosKind kind, String? note}) async {
     calls.add('startSos ${kind.name}');

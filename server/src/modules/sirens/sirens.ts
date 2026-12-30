@@ -404,17 +404,20 @@ export function answer(
       .orderBy(sirens.id);
     const from = (await ctx.access.everybody(asked.familyId)).find(({ id }) => id === asked.fromId);
     const isHidden = from !== undefined && (await ctx.emergencies.cutOffSince(from, me)) !== null;
+    // A phone says it twice at the same moment, with its receipt and with the button.
+    let isNew = false;
     for (const { id } of open) {
       await ctx.alarms.answered(me, tagOf(id), { except: deviceId ?? undefined });
       const call = isHidden ? null : await claim(ctx, id);
       const mine = call?.targets.find((row) => row.memberId === me.id);
       if (!call || !mine || mine.state === 'answered') continue;
+      isNew = true;
       await setState(ctx, mine, 'answered', later(at, call.siren.at));
       await record(ctx, call.siren, me.id, true);
       changed(ctx, call);
     }
     if (isHidden) return false;
-    if (open.length > 0) {
+    if (isNew) {
       await ctx.notify({
         type: 'siren.answered',
         familyId: asked.familyId,

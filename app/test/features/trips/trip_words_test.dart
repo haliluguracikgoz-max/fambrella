@@ -141,7 +141,7 @@ void main() {
       expect(
         seen(late, question: question(), position: minute * 2),
         'Mehmet gecikti | İyi olup olmadığını sorduk · Konum 2 dk önce / '
-        'Mehmet is late | We asked if all is well · Position 2 min ago',
+        'Mehmet is late | We asked if all is well · Location 2 min ago',
       );
     });
 
@@ -153,7 +153,7 @@ void main() {
           position: minute * 2,
         ),
         'Mehmet yanıt vermiyor | 25 dk gecikti · Konum 2 dk önce / '
-        'Mehmet is not answering | 25 min late · Position 2 min ago',
+        'Mehmet is not answering | 25 min late · Location 2 min ago',
       );
       expect(
         seen({
@@ -173,7 +173,7 @@ void main() {
           question: question(state: 'ok', endedBy: 'answer', ended: minute * 3),
         ),
         'Mehmet iyi | 09:38 yanıt verdi · 900 m kaldı / '
-        'Mehmet is fine | Answered at 09:38 · 900 m to go',
+        'Mehmet is OK | Answered at 09:38 · 900 m to go',
       );
       expect(
         seen(
@@ -185,7 +185,7 @@ void main() {
             closedBy: 'nermin',
           ),
         ),
-        startsWith('Mehmet iyi | Nermin konuştu, 09:38 · 900 m kaldı'),
+        startsWith('Mehmet iyi | Nermin: “Konuştum, iyi”, 09:38 · 900 m kaldı'),
       );
       expect(
         seen(
@@ -197,7 +197,7 @@ void main() {
             closedBy: 'ayse',
           ),
         ),
-        startsWith('Mehmet iyi | Konuştun, 09:38'),
+        startsWith('Mehmet iyi | “Konuştum, iyi” dedin, 09:38'),
       );
     });
 
@@ -209,7 +209,7 @@ void main() {
           position: minute,
         ),
         'Mehmet yardım istiyor | Konum 1 dk önce / '
-        'Mehmet asks for help | Position 1 min ago',
+        'Mehmet needs help | Location 1 min ago',
       );
     });
 

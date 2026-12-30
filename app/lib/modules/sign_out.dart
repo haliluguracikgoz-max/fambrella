@@ -27,7 +27,7 @@ Future<bool> askToSignOut(BuildContext context, WidgetRef ref) async {
   final waiting = ref.read(outboxProvider).items.length;
   final unsent = waiting == 0 ? null : l10n.settingsSignOutUnsent(n: waiting);
   final sos = await _ownSos(ref);
-  if (!context.mounted) return false;
+  if (!context.mounted || !context.isInFront) return false;
   if (sos == null ||
       sos.stage == SosStage.ended ||
       sos.kind == SosKind.silent) {

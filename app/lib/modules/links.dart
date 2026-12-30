@@ -39,6 +39,9 @@ abstract final class Links {
   /// The SOS tab: the big button, silent SOS and the emergency number.
   static const emergency = '/emergency';
 
+  /// Where a silent SOS begins.
+  static const silentSos = '/emergency/silent';
+
   /// Trying the button without alarming anybody.
   static const sosPractice = '/emergency/practice';
 

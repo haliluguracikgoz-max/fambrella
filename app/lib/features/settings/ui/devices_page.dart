@@ -295,7 +295,7 @@ class _DeviceSheetState extends ConsumerState<_DeviceSheet> {
     });
     try {
       await run(ref, widget.device);
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) closeFbSheet(context);
     } on ApiError catch (e) {
       if (!mounted) return;
       final l10n = context.l10n;

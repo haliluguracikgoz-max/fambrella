@@ -52,7 +52,7 @@
     <string name="fb_alert_sos_on">SOS is on</string>
     <string name="fb_alert_sos_sending">Sending</string>
     <string name="fb_alert_sos_one_rings">%1$s’s phone is ringing</string>
-    <string name="fb_alert_sos_reached">Your family knows</string>
+    <string name="fb_alert_sos_reached">It has reached your family</string>
     <string name="fb_alert_sos_seen_one">%1$s has seen it</string>
     <plurals name="fb_alert_sos_seen_many">
         <item quantity="one">%1$d\u00A0person has seen it</item>

@@ -72,7 +72,10 @@ export function stories(kit: Kit) {
         .where(eq(notifications.userId, 'user' in who ? who.user.id : who.id))
         .orderBy(asc(notifications.createdAt)),
 
-    /** What the phone in danger heard last about who knows. */
+    /** Everything the phone in danger has heard about who knows, oldest first. */
+    reports: (who: { phone: TestMember['phone'] }): Json[] =>
+      who.phone.received.filter(({ type }) => type === 'sos.reach').map(({ data }) => data),
+    /** What it heard last. */
     reach: (who: { phone: TestMember['phone'] }): Json =>
       who.phone.received.findLast((message) => message.type === 'sos.reach')?.data,
 

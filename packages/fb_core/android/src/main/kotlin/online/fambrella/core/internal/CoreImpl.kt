@@ -189,8 +189,13 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     /** Two clocks never run quite alike, so the app hears only of what somebody could notice. */
     fun compareClocks() {
+        if (clock.measure()) keepClock()
         val ahead = clock.ahead()
         if (abs(ahead - _clockAhead.value) >= CLOCK_SEEN_MS) _clockAhead.value = ahead
+    }
+
+    private fun keepClock() {
+        prefs.clock = clock.known?.run { listOf(serverMs, wallMs, elapsedMs, bootId.toLong()) }
     }
 
     private fun failed(e: Throwable) {
@@ -304,7 +309,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     private fun onServerTime(at: Instant) {
         val moved = clock.set(at)
-        prefs.clock = clock.known?.run { listOf(serverMs, wallMs, elapsedMs, bootId.toLong()) }
+        keepClock()
         compareClocks()
         if (abs(moved) < CLOCK_MOVED_MS) return
         diary.note("clock", "moved by ${moved / 1000} s")

@@ -39,7 +39,7 @@
   },
   "listsWhat": "What?",
   "listsWho": "Who?",
-  "listsNotTold": "{name} cannot be told",
+  "listsNotTold": "{name} won’t be told",
   "@listsNotTold": {
     "description": "Somebody gets a task, but “Fambrella is off on their phone” (the line below)",
     "placeholders": {
@@ -48,7 +48,7 @@
       }
     }
   },
-  "listsNotToldWhy": "{name} cannot be told: Fambrella is off on their phone",
+  "listsNotToldWhy": "{name} won’t be told: Fambrella is off on their phone",
   "@listsNotToldWhy": {
     "description": "The two lines of listsNotTold in one, for a short message after a task was written down",
     "placeholders": {

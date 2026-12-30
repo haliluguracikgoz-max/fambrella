@@ -33,7 +33,7 @@ The owner sends them, because the testers know the owner and not us. The first o
 **It begins**
 
 > Fambrella hazır.
-> 1) Bu bağlantıyı Google Play’deki hesabınla aç ve oradaki düğmeyle teste katıl: [bağlantı]
+> 1) Bu bağlantıyı Google Play’deki hesabınla aç ve oradaki butonla teste katıl: [bağlantı]
 > 2) Aynı sayfadan uygulamayı indir.
 > 3) [tarih] gününe kadar testten çıkma, yoksa 14 gün baştan başlar. Uygulama da telefonunda kalsın.
 >

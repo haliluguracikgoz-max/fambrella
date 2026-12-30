@@ -200,7 +200,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (member?.isActive ?? false) return;
     _light(null);
     if (member != null) {
-      unawaited(context.push<void>(Links.family));
+      whenInFront(context, () => unawaited(context.push(Links.family)));
     } else if (ref.read(familyProvider).valueOrNull?.problem == null) {
       showFbToast(context, context.l10n.homeGone);
     }

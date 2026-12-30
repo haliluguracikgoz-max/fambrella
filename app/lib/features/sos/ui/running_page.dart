@@ -75,7 +75,9 @@ Future<void> endOwnSos(BuildContext context, WidgetRef ref, String id) async {
   } on Exception {
     // It goes on, which is better than a family that wrongly believes in a good end.
     endedHere.state = null;
-    if (above.mounted) showFbToast(above, l10n.coreErrorTitle);
+    if (above.mounted) {
+      showFbToast(above, l10n.coreErrorTitle, isAboutHelp: true);
+    }
     return;
   }
   if (!above.mounted) return;
@@ -84,6 +86,7 @@ Future<void> endOwnSos(BuildContext context, WidgetRef ref, String id) async {
     isConnected ?? false ? l10n.sosSafeKnown : l10n.sosSafeTelling,
     actionLabel: l10n.sosMistake,
     onAction: () => unawaited(_sayMistake(above, alert, id)),
+    isAboutHelp: true,
   );
 }
 
@@ -95,7 +98,7 @@ Future<void> _sayMistake(BuildContext context, FbAlert alert, String id) async {
   } on Exception {
     text = l10n.coreErrorTitle;
   }
-  if (context.mounted) showFbToast(context, text);
+  if (context.mounted) showFbToast(context, text, isAboutHelp: true);
 }
 
 extension on Helper {
