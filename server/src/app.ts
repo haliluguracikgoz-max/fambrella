@@ -30,8 +30,22 @@ function toAppError(error: FastifyError | AppError): AppError {
 export async function buildApp(server: Server, modules: FbModule[] = allModules): Promise<App> {
   const { ctx, age } = server;
   const app = useZod(
-    fastify({ bodyLimit: 256 * 1024, forceCloseConnections: true, exposeHeadRoutes: false }),
+    fastify({
+      bodyLimit: 256 * 1024,
+      exposeHeadRoutes: false,
+      // Whoever still waits for an answer when the server stops gets it, and so does whoever asks at the last moment.
+      forceCloseConnections: 'idle',
+      return503OnClosing: false,
+    }),
   );
+  let isClosing = false;
+  app.addHook('preClose', () => {
+    isClosing = true;
+  });
+  app.addHook('onSend', async (_req, reply) => {
+    // It would stay open for the next request, and we would wait for it.
+    if (isClosing) reply.header('connection', 'close');
+  });
 
   app.addHook('onRequest', async (_req, reply) => {
     reply.headers(HEADERS);

@@ -271,20 +271,14 @@ class _Alone extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final invited = [
-      for (final member in family.members)
-        if (!member.isActive) member,
-    ];
+    final invited = family.invited;
     // Only those who may invite know of an invitation without a name.
     final invites = family.canManage
         ? ref.watch(invitesProvider).valueOrNull?.value
         : null;
     return FbLiveBuilder(
       builder: (context) {
-        final nameless = [
-          for (final invite in invites ?? const <Invite>[])
-            if (invite.memberId == null && invite.isOpen) invite,
-        ];
+        final nameless = invites?.nameless ?? const [];
         final ids = [
           for (final member in invited) member.id,
           for (final invite in nameless) invite.id,

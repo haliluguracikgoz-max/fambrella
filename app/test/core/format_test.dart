@@ -49,6 +49,65 @@ void main() {
     });
   });
 
+  test('the first of a month is written the way each language does', () {
+    withClock(Clock.fixed(DateTime(2027, 2, 20)), () {
+      List<String> days(FbLanguage language, int month, int day) {
+        final format = FbFormat(language);
+        final at = DateTime(2027, month, day);
+        return [
+          format.longDay(at),
+          format.shortDate(at),
+          format.fullDate(at),
+        ].map(plain).toList();
+      }
+
+      expect(days(FbLanguage.fr, 3, 1), [
+        'lundi 1er mars',
+        '1er mars',
+        '1er mars 2027',
+      ]);
+      expect(days(FbLanguage.pt, 3, 1), [
+        'segunda-feira, 1º de março',
+        '1º de mar.',
+        '1º de março de 2027',
+      ]);
+      expect(days(FbLanguage.tr, 3, 1), [
+        '1 Mart Pazartesi',
+        '1 Mar',
+        '1 Mart 2027',
+      ]);
+      expect(days(FbLanguage.en, 3, 1), [
+        'Monday, March 1',
+        'Mar 1',
+        'March 1, 2027',
+      ]);
+      expect(days(FbLanguage.de, 3, 1), [
+        'Montag, 1. März',
+        '1. März',
+        '1. März 2027',
+      ]);
+      expect(days(FbLanguage.es, 3, 1), [
+        'lunes, 1 de marzo',
+        '1 mar',
+        '1 de marzo de 2027',
+      ]);
+      expect(days(FbLanguage.ar, 3, 1), [
+        'الاثنين، 1 مارس',
+        '1 مارس',
+        '1 مارس 2027',
+      ]);
+      // The day stays with its month, whatever stands between them.
+      final at = DateTime(2027, 3);
+      expect(FbFormat(FbLanguage.fr).date(at), '1er\u00A0mars');
+      expect(FbFormat(FbLanguage.pt).date(at), '1º\u00A0de\u00A0março');
+      // Only the first: "le onze mars", "onze de março".
+      expect(days(FbLanguage.fr, 3, 11).last, '11 mars 2027');
+      expect(days(FbLanguage.fr, 3, 21).last, '21 mars 2027');
+      expect(days(FbLanguage.pt, 3, 11).last, '11 de março de 2027');
+      expect(days(FbLanguage.pt, 3, 2).last, '2 de março de 2027');
+    });
+  });
+
   test(
     'Spanish says "e" before a name with the sound i, and "y" before all others',
     () {

@@ -1,7 +1,7 @@
 import { and, asc, eq, isNotNull, isNull, min } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
-import type { Text } from '../../core/i18n.ts';
+import { comma, type Text } from '../../core/i18n.ts';
 import { addDays, earlier, localDay, plus } from '../../core/time.ts';
 import { listItems, lists, type ListItemRow, type ListKind, type ListRow } from '../../db/schema/index.ts';
 
@@ -97,7 +97,7 @@ function bodyOf(ctx: Ctx, receiver: Member, items: ListItemRow[]): string {
   if (words.length === 1 && day) return `${first} · ${dayFor(ctx, receiver, day)}`;
   // "and 1 more" would take the place of that one.
   const more = words.length > NAMED + 1 ? words.length - NAMED : 0;
-  const named = words.slice(0, words.length - more).join(', ');
+  const named = words.slice(0, words.length - more).join(comma(receiver.lang));
   return more > 0 ? ctx.t(receiver, 'lists.andMore', { items: named, n: more }) : named;
 }
 
