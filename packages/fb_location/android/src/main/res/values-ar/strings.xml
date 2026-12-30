@@ -9,5 +9,24 @@
         <item quantity="many">%1$d شخصًا يرون موقعك</item>
         <item quantity="other">%1$d شخص يرون موقعك</item>
     </plurals>
+    <!-- The same while the person allows only the approximate location -->
+    <plurals name="fb_location_shared_roughly">
+        <item quantity="zero">لا أحد يرى موقعك</item>
+        <item quantity="one">شخص واحد يرى موقعك التقريبي</item>
+        <item quantity="two">شخصان يريان موقعك التقريبي</item>
+        <item quantity="few">%1$d أشخاص يرون موقعك التقريبي</item>
+        <item quantity="many">%1$d شخصًا يرون موقعك التقريبي</item>
+        <item quantity="other">%1$d شخص يرون موقعك التقريبي</item>
+    </plurals>
+    <!-- While somebody looks at this moment, or the own SOS runs -->
+    <string name="fb_location_live">موقعك يُشاهَد الآن مباشرةً</string>
+    <!-- For example during a safety timer: only an alarm would show it -->
+    <string name="fb_location_recorded">يُسجَّل موقعك، ولا أحد يراه الآن</string>
+    <!-- Nobody may see the location, but driving has to be noticed -->
+    <string name="fb_location_crash_only">كشف الحوادث مفعّل، ولا تتم مشاركة موقعك</string>
+    <!-- Location is shared in the app, but Android does not give it to us -->
+    <string name="fb_location_no_permission">لا يوجد إذن للموقع، ولا أحد يستطيع أن يرى مكانك</string>
+    <!-- Android gives it to us only while a screen of the app is visible -->
+    <string name="fb_location_only_open">تتم مشاركة موقعك فقط عندما يكون التطبيق مفتوحًا</string>
     <string name="fb_location_switched_off">خدمة الموقع متوقفة على هذا الهاتف</string>
 </resources>
