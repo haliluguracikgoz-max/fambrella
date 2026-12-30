@@ -702,7 +702,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                 types and ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION == 0 || guards.mayLocate(appVisible.value)
             override fun notification(): Notification {
                 // A plugin may start the service for a silent SOS before the SOS itself is known here.
-                if (!serviceHost.running.value && isQuiet && !prefs.interrupted) lockScreen.onSos(silent = true, wasThere = false)
+                if (!serviceHost.running.value && lockScreen.onService(isQuiet, known = prefs.interrupted)) keepNow()
                 return notice.build()
             }
             override fun onRefused(reason: String) = withoutService()
@@ -850,8 +850,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         }
     }
 
-    /** What the person wants, unless they are calling for help right now. */
-    private val standsStill: Boolean get() = (prefs.paused || prefs.ended || prefs.closed) && !prefs.interrupted
+    private val standsStill: Boolean get() = prefs.standsStill
 
     /** Whether the protection has to run. Right from the first moment of the process, also before the session was read. */
     private val isWanted: Boolean get() = prefs.signedIn && !standsStill
@@ -886,10 +885,19 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         if (prefs.interrupted == runs) return
         // Before the lock, because the person may be stopping the protection in this very moment.
         prefs.interrupted = runs
+        keepNow()
         signing.withLock {
             if (prefs.paused) diary.note(if (runs) "pause interrupted" else "pause goes on")
             followPause()
         }
+    }
+
+    /**
+     * During an SOS somebody may end the app at any moment. The next process has to know then what this one knew. Nothing
+     * waits for it: on a busy phone the disk may take a second.
+     */
+    private fun keepNow() {
+        scope.launch(Dispatchers.IO) { step { prefs.keep() } }
     }
 
     /**
@@ -901,12 +909,16 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         if (prefs.generation != phone.generation()) prefs.ended = false
         val at = phone.stoppedInListAt()?.takeIf { it > prefs.endSeen } ?: return
         prefs.endSeen = at
-        prefs.ended = prefs.signedIn
+        prefs.onEndedInList(prefs.signedIn)
     }
 
     /** Nothing goes on, but what waits is fetched once, and the person is asked whether they meant this. */
-    private fun askToStartAgain() {
-        standStill(LinkReason.Paused)
+    private suspend fun askToStartAgain() {
+        signing.withLock {
+            // An SOS may have begun meanwhile, and then everything has to run.
+            if (!prefs.ended || !standsStill) return
+            standStill(LinkReason.Paused)
+        }
         awake { transport.get("/device/envelopes") }
         scope.launch {
             // The app may be on its way to the screen. Then the answer is clear.
@@ -1194,6 +1206,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                 if (first && !runs) delay(PLUGIN_MS)
                 first = false
                 onSos(runs)
+                if (runs) leaveAlarm { alarms.set(Alarms.Slot.Sos, elapsed() + it) }
+                alarms.cancel(Alarms.Slot.Sos)
             }
         }
         if (!BuildConfig.SPECIAL_USE) scope.launch {
