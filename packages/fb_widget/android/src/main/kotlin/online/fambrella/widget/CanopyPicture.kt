@@ -15,7 +15,7 @@ internal class CanopyPicture(private val plan: Canopy, private val type: Type) {
         }
         for (place in plan.places) if (place.person == null) ring(canvas, place, palette) else person(canvas, place, place.person, faces(place.person), palette)
         for (caption in plan.captions) {
-            Canopy.caption(caption.first, caption.second, caption.room, plan.under, type, plan.grow) { ink(it, caption.panel, palette) }.draw(canvas, caption.middle, caption.top)
+            Canopy.caption(caption.first, caption.second, caption.room, plan.under, type, plan.grow) { ink(it, caption.person.panel, palette) }.draw(canvas, caption.middle, caption.top)
         }
         plan.across?.let { spot ->
             Canopy.sentence(spot.across, spot.room, spot.lines, type, plan.grow) { ink(it, Person.Panel.Calm, palette) }.draw(canvas, spot.middle, spot.top)

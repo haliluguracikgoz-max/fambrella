@@ -137,12 +137,17 @@ internal class Bar(val buttons: List<Button>, val stacked: Boolean, gap: Int) {
                     else -> min(round, height).let { Bar(listOf(ok(lower.ok, it, it), sos(it)), stacked = false, gap) }
                 }
                 is Lower.Asked -> {
-                    val high = if (lower.question.helpToken == null) min(round, height) else half
-                    val labels = ButtonLabel.of(texts(lower.question).map { it to null }, width * 0.54f - type.dp(2 * SIDE), high.toFloat(), type)
+                    val texts = texts(lower.question)
+                    // One below the other, or next to each other where that would make them too low for a finger.
+                    val stacked = texts.size == 1 || half >= type.dp(40f)
+                    val high = if (texts.size > 1 && stacked) half else min(round, height)
+                    val most = if (stacked) width * 0.54f else width * 0.36f
+                    val labels = ButtonLabel.of(texts.map { it to null }, most - type.dp(2 * SIDE), high.toFloat(), type)
                     val part = ceil(labels.maxOf { it.width } + type.dp(2 * SIDE)).toInt()
-                    if (labels.all { it.whole } && width - part - gap >= type.dp(LEAST)) answers(lower.question, part, high, stacked = true)
+                    val all = if (stacked) part else texts.size * part + gap
+                    if (labels.all { it.whole } && width - all - gap >= type.dp(LEAST)) answers(lower.question, part, high, stacked)
                     // Without the face of the one who asks beside them, the likely answer is yellow itself.
-                    else answers(lower.question, width, high, stacked = true, lit = true)
+                    else answers(lower.question, if (stacked) width else (width - gap) / texts.size, high, stacked, lit = true)
                 }
                 is Lower.OwnSos -> {
                     val high = min(round, height)
@@ -217,7 +222,7 @@ internal class FamilyPlan private constructor(
     companion object {
         fun of(scene: FamilyScene, width: Int, height: Int, corner: Float, type: Type, words: Words): FamilyPlan {
             val maker = Bar.Maker(scene.lower, type, words)
-            fun canopy(steady: Boolean, width: Int, height: Int) = if (width <= 0 || height <= 0) null else Canopy.of(scene.people, scene.across, steady, width, height, corner, type)
+            fun canopy(steady: Boolean, width: Int, height: Int) = if (width < type.dp(Bar.LEAST) || height <= 0) null else Canopy.of(scene.people, scene.across, steady, width, height, corner, type)
             if (height >= type.dp(LOW)) {
                 val roomy = height >= type.dp(196f)
                 val gap = if (scene.lower == Lower.Nothing) 0 else type.dp(if (roomy) 10f else 4f).toInt()
@@ -228,7 +233,10 @@ internal class FamilyPlan private constructor(
             }
             val bar = maker.beside(width, height)
             val gap = type.dp(Bar.GAP).toInt()
-            return FamilyPlan(canopy(steady = false, if (bar.buttons.isEmpty()) width else width - bar.width - gap, height), bar, below = false, gap)
+            val canopy = canopy(steady = false, if (bar.buttons.isEmpty()) width else width - bar.width - gap, height)
+            // Where only the buttons have room, they take all of it and have words.
+            if (canopy == null && scene.lower is Lower.Everyday && !bar.stacked) return FamilyPlan(null, maker.below(width, min(height, type.dp(Bar.ROUND).toInt())).first(), below = false, 0)
+            return FamilyPlan(canopy, bar, below = false, if (bar.buttons.isEmpty()) 0 else gap)
         }
 
         /** Below this height the buttons stand beside the umbrella, in dp. */

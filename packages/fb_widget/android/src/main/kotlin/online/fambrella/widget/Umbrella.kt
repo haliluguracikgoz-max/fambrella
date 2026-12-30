@@ -5,6 +5,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import kotlin.math.asin
+import kotlin.math.min
 
 /**
  * The umbrella over the family, as on the home screen of the app: one panel per person, the seams lean towards the
@@ -129,7 +130,7 @@ internal class Umbrella(
         /** How far the round line around a panel reaches over its edge, in dp. */
         const val SOFT = 1.25f
 
-        /** How deep the arch of a panel is. */
-        fun depth(panel: Float, density: Float): Float = (panel * 0.17f).coerceIn(12 * density, 18 * density)
+        /** How deep the arch of a panel is, flatter in a place that is not [high]. */
+        fun depth(panel: Float, high: Float, density: Float): Float = min(panel * 0.17f, high * 0.16f).coerceIn(12 * density, 18 * density)
     }
 }
