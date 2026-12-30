@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/domain/session/legal.dart';
 import 'package:fambrella/features/auth/data/sign_in.dart';
-import 'package:fambrella/features/auth/ui/linked_text.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 

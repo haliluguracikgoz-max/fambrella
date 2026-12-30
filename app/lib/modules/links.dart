@@ -87,8 +87,9 @@ abstract final class Links {
   /// `ensureHealthConsent`.
   static const healthConsent = '/consent/health';
 
-  /// What costs money. Only when `FbBuild.plus` is on.
-  static const plan = '/plan';
+  /// The yearly subscription: what it costs, buying it, how long it lasts. Whoever has
+  /// none any more finds the whole app here. Only when `FbBuild.billing` is on.
+  static const licence = '/licence';
 
   /// Our own words about the position, directly before Android asks. The only page that
   /// may call `fix(Guard.location)` and `fix(Guard.backgroundLocation)`. Answers with a
@@ -123,6 +124,7 @@ abstract final class Links {
       r'^/(sos|checkins|chat|calendar|lists|places|trips|timers)/[\w-]{1,64}$',
     ),
     if (FbBuild.health) RegExp(r'^/(consent/health|mood|meds/[\w-]{1,64})$'),
+    if (FbBuild.billing) RegExp(r'^/licence$'),
     RegExp(r'^/i/[0-9A-Za-z]{4,12}$'),
   ];
 

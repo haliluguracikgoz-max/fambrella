@@ -60,7 +60,7 @@
   "settingsDeleteHealth": "Se borran tus medicamentos y tu ficha médica",
   "settingsDeleteSos": "Tu SOS ya no llegará a tu familia",
   "settingsDeleteStays": "Los lugares y las listas que añadiste se quedan, sin tu nombre.",
-  "settingsDeletePlus": "Cancela tu suscripción aparte, en Google Play",
+  "settingsDeleteSubscription": "<cancel>Cancela</cancel> tu suscripción por tu cuenta en Google Play",
   "settingsDeleteType": "Escribe {word} para confirmar",
   "settingsDeleteWord": "ELIMINAR",
   "settingsDeleteUnsure": "No hubo respuesta y puede que tu cuenta no esté eliminada. Revisa tu conexión a internet e inténtalo de nuevo.",

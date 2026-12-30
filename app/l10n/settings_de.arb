@@ -60,7 +60,7 @@
   "settingsDeleteHealth": "Deine Medikamente und dein Notfallpass werden gelöscht",
   "settingsDeleteSos": "Deine Familie bekommt kein SOS mehr von dir",
   "settingsDeleteStays": "Orte und Listen, die du angelegt hast, bleiben, aber ohne deinen Namen.",
-  "settingsDeletePlus": "Dein Abo musst du extra bei Google Play kündigen",
+  "settingsDeleteSubscription": "<cancel>Kündige</cancel> dein Abo selbst bei Google Play",
   "settingsDeleteType": "Gib zur Sicherheit {word} ein",
   "settingsDeleteWord": "LÖSCHEN",
   "settingsDeleteUnsure": "Es kam keine Antwort, vielleicht ist dein Konto noch nicht gelöscht. Prüf dein Internet und versuch es noch einmal.",

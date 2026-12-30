@@ -10,6 +10,7 @@ import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/core/native/native.dart';
 import 'package:fambrella/core/services.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
+import 'package:fambrella/domain/licence/licence.dart';
 import 'package:fambrella/domain/session/device_info.dart';
 import 'package:fambrella/domain/session/session_store.dart';
 import 'package:fambrella/domain/session/user.dart';
@@ -144,6 +145,8 @@ class SessionController extends Notifier<Session> implements TokenSource {
     final me = answer! as Json;
     final user = me.object('user', User.fromJson);
     final memberships = me.list('memberships', Membership.fromJson);
+    final licence = me.objectOrNull('licence', Licence.fromJson);
+    if (licence != null) await ref.read(licenceProvider.notifier).take(licence);
     await _keep(saved.withUser(user));
     await _settings.set(
       _membershipsKey,
