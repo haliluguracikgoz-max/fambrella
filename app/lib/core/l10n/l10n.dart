@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 export 'package:fambrella/core/l10n/digits.dart';
 export 'package:fambrella/core/l10n/fb_format.dart';
 export 'package:fambrella/core/l10n/fb_language.dart';
+export 'package:fambrella/core/l10n/phone_number.dart';
 export 'package:fambrella/generated_l10n/l10n.dart' show L10n;
 
 extension FbL10nContext on BuildContext {
