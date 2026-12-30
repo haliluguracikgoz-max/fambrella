@@ -34,6 +34,17 @@ final homeModule = FeatureModule(
       ),
   ],
   personActions: [
+    // While Fambrella is off on their phone, a message goes the way it went before.
+    PersonAction.quick(
+      order: 25,
+      icon: FbIcons.chatText,
+      label: (l) => l.homeSms,
+      needs: PhoneNeed.nothing,
+      isVisible: (_, member) =>
+          (member.presence?.isOff ?? false) && (member.phone ?? '').isNotEmpty,
+      onPressed: (_, _, member) =>
+          unawaited(launchUrl(Uri(scheme: 'sms', path: member.phone))),
+    ),
     PersonAction.quick(
       order: 40,
       icon: FbIcons.navigationArrow,

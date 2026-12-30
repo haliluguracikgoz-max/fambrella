@@ -338,7 +338,7 @@ class PersonAction {
     required this.onPressed,
     this.isVisible,
     this.needsPosition = false,
-    this.needsProtection = true,
+    this.needs = PhoneNeed.protection,
   }) : isQuick = true,
        value = null;
 
@@ -352,7 +352,7 @@ class PersonAction {
     this.isVisible,
   }) : isQuick = false,
        needsPosition = false,
-       needsProtection = false;
+       needs = PhoneNeed.nothing;
 
   final bool isQuick;
 
@@ -373,13 +373,30 @@ class PersonAction {
   /// Not offered while nobody may see exactly where this person is.
   final bool needsPosition;
 
-  /// Not offered while this person has switched the protection off. A call and a message
-  /// get through all the same.
-  final bool needsProtection;
+  /// Not offered while the phone of this person would not hear of it.
+  final PhoneNeed needs;
 
   bool showsFor(FamilyState family, Member member) =>
       isVisible?.call(family, member) ??
       (member.isActive && !family.isMe(member));
+}
+
+/// What has to work on the phone of somebody so that an action reaches them.
+enum PhoneNeed {
+  /// Gets through to every phone, like a call.
+  nothing,
+
+  /// Fambrella is not off on it, see [Presence.isOff].
+  app,
+
+  /// The person has not switched the protection off either.
+  protection;
+
+  bool isMetBy(Presence? presence) => switch (this) {
+    nothing => true,
+    app => !(presence?.isOff ?? false),
+    protection => presence?.state != PresenceState.paused,
+  };
 }
 
 /// Stands on the sheet of a person instead of "Zeynep yolda" and the line below it.

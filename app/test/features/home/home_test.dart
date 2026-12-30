@@ -312,6 +312,44 @@ void main() {
       );
     });
 
+    testApp('on whose phone Fambrella is off stands nowhere on the map', (
+      tester,
+      app,
+    ) async {
+      teachPhones(app, {
+        'kemal': presenceJson(
+          'paused',
+          seen: const Duration(days: 2),
+          off: true,
+        ),
+      });
+      await open(tester, app, lit: 'kemal');
+      expect(
+        find.text('Fambrella telefonunda kapalı, 2 gündür'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(FbButton, 'Ara'), findsOneWidget);
+      expect(find.widgetWithText(FbButton, 'SMS'), findsOneWidget);
+      expect(find.text('Mesaj'), findsNothing);
+      expect(find.text('Bugün'), findsNothing);
+      expect([
+        for (final person in map(tester).items.whereType<MapPerson>())
+          person.name,
+      ], isNot(contains('Kemal')));
+    });
+
+    testApp('an emergency of somebody whose Fambrella is off is on the map', (
+      tester,
+      app,
+    ) async {
+      teachPhones(app, {'kemal': presenceJson('sos', off: true)});
+      await open(tester, app);
+      expect([
+        for (final person in map(tester).items.whereType<MapPerson>())
+          person.name,
+      ], contains('Kemal'));
+    });
+
     testApp('who is not in the family any more is told about once', (
       tester,
       app,

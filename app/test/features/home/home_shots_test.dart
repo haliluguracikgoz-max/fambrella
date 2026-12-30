@@ -180,6 +180,13 @@ void main() {
     }),
   );
   homeShot(
+    'app_off_theirs',
+    lit: 'kemal',
+    prepare: (app) => teachPhones(app, {
+      'kemal': presenceJson('paused', seen: const Duration(days: 2), off: true),
+    }),
+  );
+  homeShot(
     'emergency',
     lit: 'zeynep',
     looks: few,

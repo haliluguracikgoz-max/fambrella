@@ -46,11 +46,10 @@ List<PersonAction> quickActionsOf(
 ) {
   final location = ref.watch(locationsProvider).valueOrNull?.value[member.id];
   final hasPosition = location != null && !location.approximate;
-  final isProtected = member.presence?.state != PresenceState.paused;
   return [
     for (final action in _actions(ref, family, member, quick: true))
       if ((hasPosition || !action.needsPosition) &&
-          (isProtected || !action.needsProtection))
+          action.needs.isMetBy(member.presence))
         action,
   ];
 }

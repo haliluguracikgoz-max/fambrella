@@ -118,7 +118,8 @@ Json invitedJson(String name, {Role role = Role.adult}) => {
 };
 
 /// How a phone is doing. [state] as on the wire: `ok`, `low_battery`, `unreachable`,
-/// `off`, `sos`. [place] is one of the ids of [placesJson].
+/// `off`, `sos`. [place] is one of the ids of [placesJson]. With [off] Fambrella is off on
+/// this phone; then the state is `paused`.
 Json presenceJson(
   String state, {
   Duration seen = const Duration(minutes: 1),
@@ -127,8 +128,10 @@ Json presenceJson(
   String ringer = 'normal',
   String? place,
   Duration since = const Duration(hours: 1),
+  bool off = false,
 }) => {
   'state': state,
+  'off': off,
   'lastSeenAt': ago(seen),
   'battery': {'pct': battery, 'charging': charging},
   'ringer': ringer,

@@ -74,7 +74,10 @@ class PersonWords {
       case PresenceState.unreachable:
         return words(l10n.coreUnreachable, when: sinceSeen);
       case PresenceState.paused:
-        return words(l10n.coreProtectionOff, when: sinceSeen);
+        return words(
+          presence!.isOff ? l10n.coreAppOff : l10n.coreProtectionOff,
+          when: sinceSeen,
+        );
       case PresenceState.ok || PresenceState.lowBattery || null:
     }
     switch (locations.hidden[member.id]) {

@@ -141,8 +141,9 @@ HomePanel personPanel(
     ref.watch(locationsProvider).valueOrNull?.value ?? const Locations(),
   );
   final isPaused = member.presence?.state == PresenceState.paused;
+  final isOff = member.presence?.isOff ?? false;
   final head = _PersonHead(member, sight, hasMap: hasMap, onClose: close);
-  final day = sight == _Sight.exact
+  final day = sight == _Sight.exact && !isOff
       ? TodayPart(
           member,
           switchedOffAt: isPaused ? member.presence?.lastSeenAt : null,
@@ -159,7 +160,11 @@ HomePanel personPanel(
           const SizedBox(height: 16),
           Padding(
             padding: FbSpace.page,
-            child: _Line(context.l10n.homeTheirProtectionOff),
+            child: _Line(
+              isOff
+                  ? context.l10n.homeTheirAppOff
+                  : context.l10n.homeTheirProtectionOff,
+            ),
           ),
           _Below(family, member, child: day),
         ],
@@ -415,7 +420,8 @@ class _Below extends StatelessWidget {
   );
 }
 
-/// Whoever has switched the protection off still hears a call and reads a message.
+/// Whoever has switched the protection off still hears a call and reads a message, and
+/// so does somebody on whose phone Fambrella is off.
 class _WhatGetsThrough extends ConsumerWidget {
   const _WhatGetsThrough(this.family, this.member);
 

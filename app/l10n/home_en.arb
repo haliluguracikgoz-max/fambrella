@@ -35,6 +35,14 @@
   "@homeTheirProtectionOff": {
     "description": "About somebody else who has switched the protection off on their phone."
   },
+  "homeTheirAppOff": "Location, “How are you?” and messages have stopped. Siren and SOS still work.",
+  "@homeTheirAppOff": {
+    "description": "About somebody else on whose phone Fambrella is off, because the subscription has ended. Never a word about money."
+  },
+  "homeSms": "SMS",
+  "@homeSms": {
+    "description": "Button: writes a text message with the phone's own app. As short as possible."
+  },
   "homeProtectionOff": "Protection is off",
   "@homeProtectionOff": {
     "description": "The title at home while the protection is switched off on this phone."

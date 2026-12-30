@@ -39,7 +39,7 @@ final chatModule = FeatureModule(
       order: 20,
       icon: FbIcons.chatCircle,
       label: (l10n) => l10n.chatMessage,
-      needsProtection: false,
+      needs: PhoneNeed.app,
       onPressed: (context, ref, member) {
         final id = _privateTalk(ref, member);
         if (id != null) context.push(Links.chat(id));

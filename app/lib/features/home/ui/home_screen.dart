@@ -370,6 +370,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         : state;
   }
 
+  static bool _isGone(Member member) => switch (member.presence) {
+    final presence? => presence.isOff && presence.state != PresenceState.sos,
+    null => false,
+  };
+
   List<MapPerson> _people(
     FamilyState family,
     Locations locations,
@@ -378,8 +383,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }) {
     final seen = {
       for (final member in family.active)
-        // While my protection is off, nobody knows where I am, this phone neither.
-        if (!(isOff && family.isMe(member))) member: ?locations[member.id],
+        // While my protection is off, nobody knows where I am, this phone neither. And
+        // whoever is off would only stand where they were days ago.
+        if (!(isOff && family.isMe(member)) && !_isGone(member))
+          member: ?locations[member.id],
     };
     final farAway = lit != null
         ? const <String>{}

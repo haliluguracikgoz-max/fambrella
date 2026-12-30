@@ -40,7 +40,7 @@ final familyModule = FeatureModule(
       order: 30,
       icon: FbIcons.phone,
       label: (l) => l.familyCall,
-      needsProtection: false,
+      needs: PhoneNeed.nothing,
       isVisible: (family, member) =>
           !family.isMe(member) && (member.phone ?? '').isNotEmpty,
       onPressed: (_, _, member) =>
