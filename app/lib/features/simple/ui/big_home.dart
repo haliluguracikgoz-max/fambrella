@@ -151,7 +151,7 @@ class _Faces extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ExcludeSemantics(
     child: FbAvatarStack(
-      size: 44,
+      size: 40,
       people: [
         for (final member in ref.watch(callableProvider).take(3))
           (

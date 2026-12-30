@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:collection/collection.dart';
 import 'package:fambrella/features/simple/ui/big_steady.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -263,6 +264,9 @@ class _RenderBig extends RenderBox
 
   static const _gap = FbSpace.item;
   static const _lowest = 96.0;
+
+  /// On a small phone, when that keeps all of them on one page.
+  static const _lowestToFit = 88.0;
   static const _fade = 20.0;
 
   _Big _widget;
@@ -389,14 +393,14 @@ class _RenderBig extends RenderBox
   }
 
   void _share(List<RenderBox> tiles, double width) {
-    final needs = [
-      for (final tile in tiles)
-        math.max(_lowest, tile.getMinIntrinsicHeight(width)),
+    final room = _widget.height - _gap * (tiles.length - 1);
+    final words = [for (final tile in tiles) tile.getMinIntrinsicHeight(width)];
+    List<double> atLeast(double lowest) => [
+      for (final height in words) math.max(lowest, height),
     ];
-    final share = math.min(
-      _widget.highest,
-      _shareOf(_widget.height - _gap * (tiles.length - 1), needs),
-    );
+    var needs = atLeast(_lowestToFit);
+    if (needs.sum > room) needs = atLeast(_lowest);
+    final share = math.min(_widget.highest, _shareOf(room, needs));
     for (final (i, tile) in tiles.indexed) {
       tile.layout(
         BoxConstraints.tightFor(

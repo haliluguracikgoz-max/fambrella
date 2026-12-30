@@ -418,6 +418,29 @@ void main() {
     });
 
     testApp(
+      'five tiles fit on a small phone',
+      me: 'nermin',
+      look: Look.de.copyWith(size: const Size(360, 640)),
+      (tester, app) async {
+        bigButtons(app);
+        MedsServer(app, [
+          medJson('drops', of: 'nermin', name: 'Göz damlası', times: ['21:00']),
+        ]);
+        await open(tester, app);
+        for (final words in [
+          app.l10n.simpleOk,
+          app.l10n.simpleCall,
+          app.l10n.chatTitle,
+          app.l10n.simpleMeds,
+          app.l10n.simpleHelp,
+        ]) {
+          expect(find.text(words).hitTestable(), findsOneWidget);
+        }
+        expect(find.text(app.l10n.simpleMore).hitTestable(), findsNothing);
+      },
+    );
+
+    testApp(
       'a screen reader goes on to what is below the edge',
       me: 'nermin',
       look: Look.trHuge.copyWith(size: const Size(360, 640)),
