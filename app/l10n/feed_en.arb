@@ -40,7 +40,7 @@
   "feedPhoneOffAt": "Switched off, battery {level}",
   "feedPhoneOn": "On again",
   "feedPhoneOnAt": "On again at {time}",
-  "feedDoseMissed": "The {time} dose was missed",
+  "feedDoseMissed": "The {time} dose may have been missed",
   "feedDoseLate": "The {time} dose was taken late",
   "feedMedLow": "{n, plural, =0{Used up} one{Lasts {n} day} other{Lasts {n} days}}",
   "feedMedsLow": "Almost used up",

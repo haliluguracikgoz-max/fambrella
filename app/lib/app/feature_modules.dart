@@ -8,12 +8,12 @@ import 'package:fambrella/features/feed/feed_module.dart';
 import 'package:fambrella/features/health/health_module.dart';
 import 'package:fambrella/features/history/history_module.dart';
 import 'package:fambrella/features/home/home_module.dart';
+import 'package:fambrella/features/licence/licence_module.dart';
 import 'package:fambrella/features/lists/lists_module.dart';
 import 'package:fambrella/features/meds/meds_module.dart';
 import 'package:fambrella/features/mood/mood_module.dart';
 import 'package:fambrella/features/onboarding/onboarding_module.dart';
 import 'package:fambrella/features/places/places_module.dart';
-import 'package:fambrella/features/plan/plan_module.dart';
 import 'package:fambrella/features/protection/protection_module.dart';
 import 'package:fambrella/features/safety/safety_module.dart';
 import 'package:fambrella/features/settings/settings_module.dart';
@@ -51,6 +51,6 @@ final featureModules = <FeatureModule>[
   todayModule,
   feedModule,
   simpleModule,
-  if (FbBuild.plus) planModule,
+  if (FbBuild.billing) licenceModule,
   settingsModule,
 ];

@@ -72,13 +72,17 @@ class FakeServer implements HttpClientAdapter {
     answer('GET /me', {
       'user': userJson(),
       'memberships': [membershipJson()],
+      'licence': licenceJson(),
     });
+    answer('GET /me/licence', licenceJson());
+    answer('POST /me/licence/refresh', licenceJson());
     answer('PATCH /me', userJson());
     answer('GET $familyPath', familyJson());
     answer('GET $familyPath/locations', locationsJson());
     answer('GET $familyPath/shares', sharesJson());
     answer('GET $familyPath/places', placesJson());
     answer('GET $familyPath/checkins', listToJson(const []));
+    answer('GET $familyPath/trips', listToJson(const []));
     answer('GET /me/devices', devicesJson());
     answer('POST /auth/otp', null);
     answer('POST /auth/verify', sessionJson());

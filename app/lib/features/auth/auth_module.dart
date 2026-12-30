@@ -20,10 +20,9 @@ final authModule = FeatureModule(
     GoRoute(
       path: CodeScreen.path,
       // Without a code underway there is nothing to enter.
-      redirect: (context, _) =>
-          ProviderScope.containerOf(context).read(sentCodeProvider) == null
-          ? Links.signIn
-          : null,
+      redirect: redirectWith(
+        (read, _) => read(sentCodeProvider) == null ? Links.signIn : null,
+      ),
       pageBuilder: (_, state) => fbStepPage(state, const CodeScreen()),
     ),
   ],

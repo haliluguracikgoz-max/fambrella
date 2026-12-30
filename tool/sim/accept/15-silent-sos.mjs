@@ -19,6 +19,7 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
     await prescribe(zeynep, zeynep, { times: ['12:00', '15:00', '18:00', '21:00'] });
     await chooses(zeynep, [ayse, mehmet]);
     const viewers = zeynep.phone.config.tracking.viewerCount;
+    const before = [...zeynep.phone.shown.keys()];
     await zeynep.phone.sos({ kind: 'silent' });
     await write(ayse, 'Neredesin?', { to: zeynep });
     assert.equal(await ayse.tries('POST', '/checkins', { id: randomUUID(), memberIds: ids(zeynep) }), 409, 'Ayşe knows about it and reads why');
@@ -29,7 +30,7 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
     await world.pass('30 min');
     await settled();
     // every envelope that should not have come would now lie in `betrayals`, which the frame looks at
-    assert.deepEqual([...zeynep.phone.shown.keys()], []);
+    assert.deepEqual([...zeynep.phone.shown.keys()], before);
     await zeynep.phone.fetchConfig();
     assert.equal(zeynep.phone.config.tracking.viewerCount, viewers);
 
@@ -122,7 +123,7 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
       assert.match(wordsOf(alert), /yalnızca|kimseye/i, 'that nobody else may hear of it');
     }
     const [{ responses }] = await running(mehmet);
-    assert.deepEqual(responses.map(({ memberId }) => memberId), ids(nermin), 'only the others who are meant to get it');
+    same(responses.map(({ memberId }) => memberId), ids(mehmet, nermin), 'only himself and the others who are meant to get it');
 
     await ayse.phone.envelopes.none();
     assert.equal(await sosOf(ayse, id), undefined);

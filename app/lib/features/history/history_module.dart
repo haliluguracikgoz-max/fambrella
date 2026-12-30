@@ -6,7 +6,7 @@ final historyModule = FeatureModule(
   name: 'history',
   routes: [
     GoRoute(
-      path: '/member/:id/history',
+      path: Links.memberHistory(':id'),
       builder: (_, state) => HistoryScreen(
         id: state.pathParameters['id']!,
         at: DateTime.tryParse(state.uri.queryParameters['at'] ?? ''),

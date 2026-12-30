@@ -1,0 +1,8 @@
+{
+  "@@locale": "en",
+  "closeTitle": "{whose, select, mine{Who hears about you first?} other{Who hears about {name} first?}}",
+  "@closeTitle": {
+    "description": "Above the faces of the family: who is told first when something is wrong with this person."
+  },
+  "closeNobody": "With nobody chosen, an adult of the family is told first"
+}

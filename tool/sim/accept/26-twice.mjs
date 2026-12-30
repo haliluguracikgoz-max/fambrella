@@ -62,7 +62,8 @@ export default feature(26, 'Everything twice, and a quiet configuration', ({ als
       for (const person of [ayse, mehmet]) await once(person, 'sos.end', 'its end');
       const kinds = (await ayse.list('/feed')).map(({ type }) => type);
       same(kinds.filter((kind) => kind.startsWith('sos.')), ['sos.started', 'sos.ended']);
-      assert.equal((await dev.mail(ayse.email)).filter(({ kind }) => kind === 'sos').length, 1);
+      const subjects = (await dev.mail(ayse.email)).filter(({ kind }) => kind === 'sos').map(({ subject }) => subject);
+      assert.deepEqual([subjects.length, new Set(subjects).size], [2, 2], `one mail at the start and one at the end, not ${subjects}`);
     });
 
     also(`Buttons, arrivals and positions count once when the phone sends them ${how}`, async (stage) => {
@@ -85,7 +86,7 @@ export default feature(26, 'Everything twice, and a quiet configuration', ({ als
       await once(ayse, says('Zeynep', 'Okul'), 'her arrival');
       assert.equal((await ayse.list(`/place-events?memberId=${zeynep.id}`)).length, 1);
       const { points } = await ayse.get(`/members/${zeynep.id}/history?day=${world.today()}`);
-      assert.equal(new Set(points.map(([at]) => at)).size, points.length);
+      assert.equal(new Set(points.map((point) => JSON.stringify(point))).size, points.length, 'a position stands there twice');
 
       await ayse.make('/checkins', { memberIds: ids(zeynep) });
       await zeynep.phone.press(await zeynep.phone.envelopes.next('checkin.ask'), 'Yardım lazım');

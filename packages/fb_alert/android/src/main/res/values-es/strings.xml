@@ -17,7 +17,7 @@
     <string name="fb_alert_siren_title">%1$s te está buscando</string>
     <string name="fb_alert_siren_missed">%1$s te estuvo buscando</string>
     <string name="fb_alert_siren_answered">%1$s sabe que estás aquí</string>
-    <string name="fb_alert_waits_for_connection">Tu respuesta saldrá en cuanto vuelva la conexión</string>
+    <string name="fb_alert_waits_for_connection">Avisaremos en cuanto vuelva la conexión</string>
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s necesita ayuda</string>
@@ -25,27 +25,27 @@
     <string name="fb_alert_silent_line">%1$s pide ayuda en silencio</string>
     <string name="fb_alert_coming_told">Tu familia sabe que vas para allá</string>
     <string name="fb_alert_now">Ahora</string>
-    <string name="fb_alert_km_away">A %1$s km</string>
+    <string name="fb_alert_km_away">A\u00A0%1$s\u00A0km</string>
 
     <!-- The safety timer of the person -->
     <string name="fb_alert_due_title">Se acabó el tiempo</string>
     <string name="fb_alert_due_names">después avisaremos a %1$s</string>
     <string name="fb_alert_due_someone">después avisaremos a tus personas de confianza</string>
-    <string name="fb_alert_due_now">Les estamos avisando ahora</string>
+    <string name="fb_alert_due_now">Ya les estamos avisando</string>
 
     <!-- After a suspected crash -->
     <string name="fb_alert_crash_question">¿Tuviste un accidente?</string>
     <string name="fb_alert_crash_line">Si no respondes, se inicia un SOS</string>
-    <string name="fb_alert_crash_drill">Es una prueba, no se avisará a nadie</string>
+    <string name="fb_alert_crash_drill">Es una prueba: no avisaremos a nadie</string>
 
     <!-- The SOS of this phone -->
     <plurals name="fb_alert_sos_hold">
-        <item quantity="one">Mantén pulsado %1$d\u00A0segundo</item>
-        <item quantity="many">Mantén pulsado %1$d\u00A0segundos</item>
-        <item quantity="other">Mantén pulsado %1$d\u00A0segundos</item>
+        <item quantity="one">Mantén el dedo %1$d\u00A0segundo</item>
+        <item quantity="many">Mantén el dedo %1$d\u00A0segundos</item>
+        <item quantity="other">Mantén el dedo %1$d\u00A0segundos</item>
     </plurals>
-    <string name="fb_alert_sos_goes_to">Tu ubicación llega a tu familia</string>
-    <string name="fb_alert_sos_longer">Mantén un poco más</string>
+    <string name="fb_alert_sos_goes_to">Tu familia recibirá tu ubicación</string>
+    <string name="fb_alert_sos_longer">Mantén el dedo un poco más</string>
     <string name="fb_alert_sos_ask">¿Iniciar un SOS?</string>
     <string name="fb_alert_sos_start">Iniciar SOS</string>
     <string name="fb_alert_sos_on">SOS activo</string>
@@ -57,16 +57,16 @@
         <item quantity="many">%1$d\u00A0personas lo vieron</item>
         <item quantity="other">%1$d\u00A0personas lo vieron</item>
     </plurals>
-    <string name="fb_alert_sos_coming_one">%1$s va en camino</string>
+    <string name="fb_alert_sos_coming_one">%1$s está en camino</string>
     <plurals name="fb_alert_sos_coming_many">
-        <item quantity="one">%1$d\u00A0persona va en camino</item>
-        <item quantity="many">%1$d\u00A0personas van en camino</item>
-        <item quantity="other">%1$d\u00A0personas van en camino</item>
+        <item quantity="one">%1$d\u00A0persona está en camino</item>
+        <item quantity="many">%1$d\u00A0personas están en camino</item>
+        <item quantity="other">%1$d\u00A0personas están en camino</item>
     </plurals>
     <string name="fb_alert_sos_texting">Enviando SMS</string>
     <string name="fb_alert_sos_texted">SMS enviados</string>
     <string name="fb_alert_sos_offline">Sin internet, seguimos intentándolo</string>
-    <string name="fb_alert_sos_progress">%1$d\u00A0enviados, %2$d\u00A0pendientes</string>
+    <string name="fb_alert_sos_progress">Enviados:\u00A0%1$d, pendientes:\u00A0%2$d</string>
     <string name="fb_alert_sos_nobody">Aún no lo sabe nadie</string>
     <string name="fb_alert_sos_nobody_line">Llama al número de emergencia</string>
     <string name="fb_alert_sos_airplane">El modo avión está activado</string>
@@ -75,16 +75,20 @@
     <string name="fb_alert_sos_unreached_person">%1$s: no se pudo avisar</string>
     <string name="fb_alert_sos_text_person">Enviar SMS a %1$s</string>
     <string name="fb_alert_safe">Estoy a salvo</string>
-    <string name="fb_alert_hold">Mantén pulsado</string>
-    <string name="fb_alert_mistake">Lo pulsé por error</string>
+    <string name="fb_alert_hold">Mantén el dedo</string>
+    <string name="fb_alert_mistake">Falsa alarma</string>
     <string name="fb_alert_sos_over_safe">Tu familia sabe que estás a salvo</string>
-    <string name="fb_alert_sos_over_mistake">Tu familia sabe que fue un error</string>
+    <string name="fb_alert_sos_over_mistake">Tu familia sabe que fue una falsa alarma</string>
     <string name="fb_alert_sos_over">El SOS terminó</string>
     <string name="fb_alert_owner_title">Confirma que eres tú</string>
     <string name="fb_alert_text_ready">SMS listo</string>
     <string name="fb_alert_signed_out">Primero inicia sesión</string>
     <string name="fb_alert_nobody_told">No se avisó a nadie</string>
-    <string name="fb_alert_nobody_told_line">Nadie ha iniciado sesión en este teléfono</string>
+    <string name="fb_alert_nobody_told_line">No hay sesión abierta en este teléfono</string>
+    <string name="fb_alert_off_title">Fambrella está desactivado en este teléfono</string>
+    <string name="fb_alert_off_line">El SOS no funciona. En una emergencia, llama al %1$s</string>
+    <string name="fb_alert_off_again">Activar</string>
+    <string name="fb_alert_off_word">Desactivado</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Enviando</string>
@@ -115,14 +119,14 @@
     <string name="fb_sms_sos">SOS, {time}</string>
     <string name="fb_sms_silent">SOS silencioso, {time}</string>
     <string name="fb_sms_help">{name} necesita ayuda.</string>
-    <string name="fb_sms_crash">{name} puede haber tenido un accidente.</string>
+    <string name="fb_sms_crash">Posible accidente de {name}.</string>
     <string name="fb_sms_call">Llama ahora.</string>
     <string name="fb_sms_no_call">No llames ni escribas.</string>
     <string name="fb_sms_place">Ubicación: {link}</string>
     <string name="fb_sms_old_place">Última ubicación ({time}): {link}</string>
     <string name="fb_sms_no_place">Ubicación desconocida.</string>
     <string name="fb_sms_note">Nota: {note}</string>
-    <string name="fb_sms_safe">{name} está a salvo. SOS terminado a las {time}.</string>
-    <string name="fb_sms_mistake">{name} está a salvo. El SOS se envió por error.</string>
-    <string name="fb_sms_unconfirmed">SOS terminado a las {time}. {name} aún no ha dicho que esté bien.</string>
+    <string name="fb_sms_safe">{name} está a salvo. SOS terminado ({time}).</string>
+    <string name="fb_sms_mistake">{name} está a salvo. Fue una falsa alarma.</string>
+    <string name="fb_sms_unconfirmed">SOS terminado ({time}). Falta que {name} confirme que está a salvo.</string>
 </resources>

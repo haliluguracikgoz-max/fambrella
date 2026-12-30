@@ -15,15 +15,24 @@ class AppController {
       ..listen(languageProvider, (_, language) {
         unawaited(_tellServer({'lang': language.code}));
       });
+    // Nothing may be read while a provider is being renewed, so a moment later.
+    _ref.listen(
+      activeFamilyProvider,
+      (_, _) => scheduleMicrotask(() {
+        if (!_isOver) _tellPage();
+      }),
+    );
     final events = _core.events.listen(_onNative);
     final pages = _router.routerDelegate..addListener(_tellPage);
     _ref
+      ..onDispose(() => _isOver = true)
       ..onDispose(events.cancel)
       ..onDispose(() => pages.removeListener(_tellPage));
   }
 
   final Ref _ref;
   bool _isVisible = true;
+  bool _isOver = false;
   String? _toldPage;
 
   GoRouter get _router => _ref.read(routerProvider);
@@ -62,12 +71,15 @@ class AppController {
     _ref.read(liveProvider).stop();
   }
 
-  /// No notification appears for the page somebody is looking at right now.
+  /// No notification appears for the page somebody is looking at right now. The same
+  /// page of another family is another page.
   void _tellPage() {
     final path = _router.routerDelegate.currentConfiguration.isEmpty
         ? ''
-        : _router.state.uri.path;
-    final page = _isVisible && Links.isKnown(path) ? path : null;
+        : Links.standsFor(_router.state.uri.path);
+    final page = _isVisible && Links.isKnown(path)
+        ? Links.of(path, family: _ref.read(activeFamilyProvider))
+        : null;
     if (page == _toldPage) return;
     _toldPage = page;
     unawaited(quietly(() => _core.setOpenLink(page)));

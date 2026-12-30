@@ -42,10 +42,20 @@ class FbFormat {
   /// 14:30, or 2:30 PM.
   String clock(DateTime time) {
     final local = time.toLocal();
-    return _twelveHours
-        ? glue(DateFormat.jm(_locale).format(local))
-        : DateFormat('HH:mm', 'en').format(local);
+    if (!_twelveHours) return DateFormat('HH:mm', 'en').format(local);
+    if (language != FbLanguage.es) {
+      return glue(DateFormat.jm(_locale).format(local));
+    }
+    // DateFormat.jm counts to 24 in Spanish, whatever the phone is set to.
+    final half = halvesOfTheDay[local.hour ~/ 12];
+    return '${DateFormat('h:mm', 'en').format(local)}$noBreakSpace$half';
   }
+
+  /// AM and PM: "a. m.", "p. m." in Spanish.
+  List<String> get halvesOfTheDay => [
+    for (final half in DateFormat.E(_locale).dateSymbols.AMPMS)
+      half.replaceAll('\u202F', noBreakSpace),
+  ];
 
   /// 09:00–22:00
   String clockRange(DateTime from, DateTime to) =>
@@ -66,6 +76,15 @@ class FbFormat {
     return glueDate(format.format(local));
   }
 
+  /// "December 12", with the year if it is another one and not near.
+  String date(DateTime time) {
+    final local = time.toLocal();
+    final format = _needsNoYear(time)
+        ? DateFormat.MMMMd(_locale)
+        : DateFormat.yMMMMd(_locale);
+    return glueDate(format.format(local));
+  }
+
   /// "Dec 12", with the year if it is another one and not near.
   String shortDate(DateTime time) {
     final local = time.toLocal();
@@ -81,6 +100,12 @@ class FbFormat {
 
   /// "December 2026"
   String month(DateTime time) => DateFormat.yMMMM(_locale).format(time);
+
+  /// "Dec"
+  String shortMonth(DateTime time) => DateFormat.LLL(_locale).format(time);
+
+  /// Whether one says "December 30" and not "30 December".
+  bool get hasMonthFirst => DateFormat.yMMMMd(_locale).pattern!.startsWith('M');
 
   /// "Sat". Arabic has one letter here: its short names are whole words, which touch each
   /// other above a calendar.
@@ -227,11 +252,20 @@ class FbFormat {
         n: names.length - (max - 1),
       );
     }
-    return l10n.coreTwoNames(
-      a: names.take(names.length - 1).join(comma),
-      b: names.last,
-    );
+    final first = names.take(names.length - 1).join(comma);
+    final all = l10n.coreTwoNames(a: first, b: names.last);
+    return language == FbLanguage.es && _soundI.hasMatch(people.last)
+        ? all.replaceFirst(' y ', ' e ', first.length)
+        : all;
   }
+
+  /// Spanish says "e" instead of "y" before this sound: "Ana e Isabel", but "agua y
+  /// hielo". The server does the same.
+  static final _soundI = RegExp(
+    r'^[^\p{L}\p{N}]*h?[iíİ](?![aeoáéó])',
+    caseSensitive: false,
+    unicode: true,
+  );
 
   /// Something in the other writing direction keeps its own order and does not disturb
   /// the rest: a Latin name in Arabic, an Arabic one in English.
@@ -241,6 +275,10 @@ class FbFormat {
   /// turns into "+A Rh" in Arabic.
   String isolate(String text) =>
       Bidi.hasAnyRtl(text) == language.isRtl ? text : '\u2068$text\u2069';
+
+  /// An e-mail address keeps its direction in Arabic and may wrap after the "@", but
+  /// nowhere else.
+  String address(String email) => isolate(email.replaceFirst('@', '@\u200b'));
 
   /// [isolate] for a text with a line or a place of its own. The shared widgets do this
   /// by themselves. A range ("09:00–22:00") runs from right to left like the language.

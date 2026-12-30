@@ -1,5 +1,5 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Fails when something on the screen says that it can be tapped or held, but does not
@@ -63,11 +63,13 @@ bool _saysTouch(RenderBox box) => switch (box) {
   _ => false,
 };
 
-/// The middle first, then four points around it that also lie inside a circle.
+/// The middle first, then points around it that also lie inside a circle.
 const _points = [
   Offset.zero,
   Offset(0, -0.35),
   Offset(0, 0.35),
+  Offset(0, -0.2),
+  Offset(0, 0.2),
   Offset(-0.35, 0),
   Offset(0.35, 0),
 ];
@@ -83,6 +85,7 @@ String? _problemOf(WidgetTester tester, RenderBox box, Rect screen) {
 
   RenderObject? cover;
   var isReached = false;
+  final isNoToast = !_isInToast(box);
   for (final point in _points) {
     final at = visible.center.translate(
       point.dx * visible.width,
@@ -94,6 +97,8 @@ String? _problemOf(WidgetTester tester, RenderBox box, Rect screen) {
       continue;
     }
     final front = path.map((e) => e.target).whereType<RenderObject>().first;
+    // It goes away by itself.
+    if (isNoToast && _isInToast(front)) return null;
     if (_covers(front, box)) {
       cover ??= front;
       continue;
@@ -108,6 +113,12 @@ String? _problemOf(WidgetTester tester, RenderBox box, Rect screen) {
       '  is covered everywhere by\n'
       '  ${_creatorOf(cover!)}\n';
 }
+
+bool _isInToast(RenderObject object) => switch (object.debugCreator) {
+  DebugCreator(:final element) =>
+    element.findAncestorWidgetOfExactType<SnackBar>() != null,
+  _ => false,
+};
 
 Rect _visiblePartOf(RenderBox box, Rect area) {
   var visible = area;

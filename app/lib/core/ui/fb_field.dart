@@ -431,6 +431,7 @@ class _FbCodeFieldState extends State<FbCodeField> {
                     autocorrect: false,
                     enableSuggestions: false,
                     showCursor: false,
+                    selectionControls: _NoHandle(),
                     expands: true,
                     maxLines: null,
                     style: const TextStyle(
@@ -462,6 +463,20 @@ class _FbCodeFieldState extends State<FbCodeField> {
       ],
     );
   }
+}
+
+/// Pasting with a long press works, but no drop hangs below the invisible text.
+class _NoHandle extends MaterialTextSelectionControls {
+  @override
+  Size getHandleSize(double textLineHeight) => Size.zero;
+
+  @override
+  Widget buildHandle(
+    BuildContext context,
+    TextSelectionHandleType type,
+    double textLineHeight, [
+    VoidCallback? onTap,
+  ]) => const SizedBox.shrink();
 }
 
 class _CodeBox extends StatelessWidget {

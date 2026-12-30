@@ -48,6 +48,10 @@ class TestApp {
         'app.language': look.language.code,
         if (me != null) ...{
           'user.setup': 'done',
+          // Elders are asked once whether they would like the big buttons.
+          'user.simple.suggested': 'done',
+          // The real button stands on the SOS tab, not the one for practice.
+          'user.sosTried': 'yes',
           'user.memberships': jsonEncode(listToJson([membershipJson(me: me)])),
         },
       }) {
@@ -56,6 +60,7 @@ class TestApp {
       ..answer('GET /me', {
         'user': userJson(id: me),
         'memberships': [membershipJson(me: me)],
+        'licence': licenceJson(),
       })
       ..answer('GET $familyPath', familyJson(me: me))
       ..answer('GET $familyPath/shares', sharesJson(me: me));

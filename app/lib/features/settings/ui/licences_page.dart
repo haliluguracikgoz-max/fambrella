@@ -67,6 +67,7 @@ class _Paragraph extends StatelessWidget {
   Widget build(BuildContext context) {
     final isCentred = paragraph.indent == LicenseParagraph.centeredIndent;
     return Padding(
+      // check:ignore licences are English
       padding: EdgeInsets.only(
         left: isCentred ? 0 : 16.0 * paragraph.indent,
         bottom: FbSpace.item,
@@ -74,6 +75,7 @@ class _Paragraph extends StatelessWidget {
       child: Text(
         paragraph.text,
         style: context.type.caption,
+        // check:ignore licences are English
         textAlign: isCentred ? TextAlign.center : TextAlign.left,
         textDirection: TextDirection.ltr,
       ),

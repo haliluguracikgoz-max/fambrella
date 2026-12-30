@@ -70,6 +70,13 @@ const NextDose = z.object({ doseId: Id, title: z.string(), at: Time, takenToken:
 export const DeviceConfig = z.object({
   version: z.number().int(),
   serverTime: Time,
+  /**
+   * The app is off here, because the licence of the person has ended: the app, the widget and the watch say so, and
+   * never that all is well. It switches nothing by itself, everything below says for itself whether it runs.
+   */
+  off: z.boolean(),
+  /** SOS and sirens work here, so the phone keeps its link. False only where they are closed to whoever is off. */
+  alarms: z.boolean(),
   lang: z.string(),
   owner: z.object({
     userId: Id,
@@ -122,6 +129,7 @@ export const DeviceConfig = z.object({
           colorIndex: z.number().int(),
           photoUrl: z.string().nullable(),
           state: z.enum([...PRESENCE_STATES, 'hidden']),
+          off: z.boolean(),
           placeName: z.string().nullable(),
           since: Time.nullable(),
           lastSeenAt: Time.nullable(),
@@ -141,6 +149,8 @@ export type DeviceConfig = z.output<typeof DeviceConfig>;
 export interface DeviceConfigParts {
   geofences: DeviceConfig['geofences'];
   reminders: Reminder[];
+  /** More numbers for every SOS from exactly this phone, next to the family and the emergency contacts. */
+  smsRecipients: DeviceConfig['sos']['smsRecipients'];
   inactivity: DeviceConfig['inactivity'];
   crash: DeviceConfig['crash'];
   battery: DeviceConfig['battery'];
@@ -149,10 +159,11 @@ export interface DeviceConfigParts {
   summaryQuestion: z.output<typeof Question> | null;
   summaryNextDose: z.output<typeof NextDose> | null;
 }
-const LISTS = ['geofences', 'reminders'] as const satisfies (keyof DeviceConfigParts)[];
+const LISTS = ['geofences', 'reminders', 'smsRecipients'] as const satisfies (keyof DeviceConfigParts)[];
 
 /** Whose phone it is. */
 export interface DeviceOwner {
+  deviceId: string;
   userId: string;
   lang: DeviceCaller['lang'];
   timezone: string;
@@ -186,6 +197,7 @@ const DEFAULTS: Omit<DeviceConfigParts, (typeof LISTS)[number]> = {
   summaryQuestion: null,
   summaryNextDose: null,
 };
+const NOTHING: DeviceConfigParts = { ...DEFAULTS, geofences: [], reminders: [], smsRecipients: [] };
 const MAX_REMINDERS = 100;
 const QUIET_PAUSE = '10m';
 /** Reminders reach only some days ahead, so a phone has to come for the next ones even if nothing else changes. */
@@ -202,7 +214,7 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
   });
 
   const collect = async (owner: DeviceOwner): Promise<DeviceConfigParts> => {
-    const parts = { ...DEFAULTS, geofences: [], reminders: [] } as Record<string, unknown>;
+    const parts = { ...DEFAULTS, geofences: [], reminders: [], smsRecipients: [] } as Record<string, unknown>;
     for (const [part, fns] of sources) {
       const values = [];
       for (const fn of fns) values.push(await fn(owner));
@@ -234,6 +246,7 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
           colorIndex: member.colorIndex,
           photoUrl: ctx.media.photoUrl(member.photoId),
           state: hidden ? ('hidden' as const) : (presence?.state ?? 'ok'),
+          off: presence?.off ?? false,
           placeName: presence?.place?.name ?? null,
           since: presence?.place?.since ?? null,
           lastSeenAt: presence?.lastSeenAt ?? null,
@@ -276,15 +289,14 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
         return;
       }
       const rows = await ctx.db.update(users).set(raised()).where(inOrder()).returning(idAndVersion);
-      for (const { id, version } of rows) {
-        await ctx.link.send([id], {
-          type: 'config.changed',
-          priority: 'normal',
-          expiresAt: plus(ctx.clock.now(), '24h'),
-          replaceKey: 'config',
-          data: { version },
-        });
-      }
+      const versions = new Map(rows.map(({ id, version }) => [id, version]));
+      await ctx.link.send([...versions.keys()], {
+        type: 'config.changed',
+        priority: 'normal',
+        expiresAt: plus(ctx.clock.now(), '24h'),
+        replaceKey: 'config',
+        data: (userId) => ({ version: versions.get(userId) }),
+      });
     },
 
     async version(userId) {
@@ -322,21 +334,25 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
                 .where(and(inArray(families.id, familyIds)))
             ).map((family) => [family.id, family.name]),
       );
-      const owner: DeviceOwner = { ...device, members, main: members[0] ?? null };
-      const parts = await collect(owner);
+      const owner: DeviceOwner = { ...device, deviceId: device.id, members, main: members[0] ?? null };
+      const isOff = !device.isEnding && (await ctx.licence.isOff(device.userId));
+      const own = await ctx.emergencies.running(device.userId);
+      const canCall = !isOff || own !== null || ctx.env.LICENCE_ALARMS === 'open';
+      const parts = isOff ? NOTHING : await collect(owner);
 
       const watchers = await ctx.shares.audience(device.userId);
       const viewers = watchers.filter(({ sightAt }) => {
         const { view, secret } = sightAt(now);
-        return view !== 'none' && !secret;
+        return !isOff && view !== 'none' && !secret;
       });
       const viewerCount = new Set(viewers.map((watcher) => watcher.viewer.userId)).size;
       const live = await ctx.live.forDevice(device);
       const isLocating = (await ctx.phones.locating(device.userId)) === device.id;
       const isMain = await ctx.phones.isMain(device);
       const enabled = isLocating && (viewerCount > 0 || live !== null);
-      const own = await ctx.emergencies.running(device.userId);
-      const recipients = await ctx.emergencies.smsRecipients(device.userId);
+      const recipients = canCall
+        ? await ctx.emergencies.smsRecipients(device.userId)
+        : { all: [], silent: [] };
       const inOrder = parts.reminders.toSorted((a, b) => a.at.getTime() - b.at.getTime());
       const reminders = inOrder.slice(0, MAX_REMINDERS).map(({ memberId, link, ...reminder }) => {
         const familyId = members.find((member) => member.id === memberId)?.familyId;
@@ -346,6 +362,8 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
       return {
         version: user?.version ?? 0,
         serverTime: now,
+        off: isOff,
+        alarms: canCall,
         lang: device.lang,
         owner: {
           userId: device.userId,
@@ -375,12 +393,12 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
           activeId: own?.deviceId === device.id ? own.sosId : null,
           holdMs: 2000,
           serverTimeoutMs: 8000,
-          smsRecipients: recipients.all,
-          silentSmsRecipients: recipients.silent,
+          smsRecipients: [...recipients.all, ...parts.smsRecipients],
+          silentSmsRecipients: [...recipients.silent, ...parts.smsRecipients],
         },
         healthCard: parts.healthCard,
         reminders,
-        summary: await summary(owner, names, parts),
+        summary: isOff ? null : await summary(owner, names, parts),
       };
     },
   };

@@ -1,7 +1,0 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-    <!-- Merged only into a build with FB_PLUS=false: nothing can be bought in it. -->
-    <uses-permission
-        android:name="com.android.vending.BILLING"
-        tools:node="remove" />
-</manifest>

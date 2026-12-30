@@ -3,7 +3,7 @@
   "contactNew": "Kimi ekleyelim?",
   "contactName": "Ad",
   "contactRelation": "Yakınlığı, istersen",
-  "contactWhat": "SOS’a yanıt yoksa SMS alır, uygulama gerekmez.",
+  "contactWhat": "SOS’a yanıt yoksa ya da internet yoksa SMS alır, uygulama gerekmez.",
   "contactTell": "{name} bunu bizden duymaz, ona sen söyle.",
   "contactTellThem": "Bunu bizden duymaz, ona sen söyle.",
   "contactAdd": "Ekle",

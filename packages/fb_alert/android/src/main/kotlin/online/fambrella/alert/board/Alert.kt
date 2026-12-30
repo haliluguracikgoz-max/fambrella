@@ -35,6 +35,8 @@ internal data class Alert(
     val answer: Answer? = null,
     /** Whoever is in danger knows that this person has seen it. */
     val noticed: Boolean = false,
+    /** It came or was taken away while a silent SOS ran on this phone, and has made no sound since. */
+    val heldBack: Boolean = false,
 ) {
     /**
      * In the order of urgency: first the person's own life, then somebody else's, then what is said to them.
@@ -83,6 +85,15 @@ internal data class Alert(
     val data: JsonObject get() = message?.data ?: JsonObject(emptyMap())
     val waits: Boolean get() = phase != Phase.Answered
 
+    /** Somebody calls for help without being heard. */
+    val isSilentSos: Boolean get() = kind == Kind.Sos && data.text("kind") == "silent"
+
+    /**
+     * Nothing around this person may ring, buzz or light up because of it. Whoever is the danger may stand next to them,
+     * or next to the one who has called for help in silence.
+     */
+    val isDiscreet: Boolean get() = isSilentSos || heldBack || data.bool("quiet") == true
+
     /** Whether there is anything about it that belongs into a notification. Whoever is on the way needs the map until the end. */
     val matters: Boolean get() = waits || open || answer?.id == COMING
 
@@ -125,6 +136,7 @@ internal data class Alert(
         put("open", open)
         put("drill", drill)
         put("noticed", noticed)
+        put("heldBack", heldBack)
         put("answer", answer?.let { a ->
             buildJsonObject {
                 put("id", a.id)
@@ -159,6 +171,7 @@ internal data class Alert(
                     Answer(a.text("id") ?: return@let null, reply, Moment.parse(a.obj("since")) ?: return@let null)
                 },
                 noticed = json.bool("noticed") ?: false,
+                heldBack = json.bool("heldBack") ?: false,
             )
         }
 

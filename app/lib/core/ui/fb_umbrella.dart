@@ -48,6 +48,7 @@ class FbUmbrella extends StatefulWidget {
     required this.edge,
     this.face = 72,
     this.opens = false,
+    this.hasArrow = true,
     super.key,
   }) : assert(lit >= 0 && lit < places.length, 'One panel is lit');
 
@@ -58,7 +59,8 @@ class FbUmbrella extends StatefulWidget {
       lit = 1,
       edge = 0,
       face = 72,
-      opens = false;
+      opens = false,
+      hasArrow = false;
 
   /// One for each panel, in reading direction. Null is plain cloth.
   final List<FbUmbrellaPlace?> places;
@@ -75,6 +77,9 @@ class FbUmbrella extends StatefulWidget {
 
   /// Opens at the start of the app instead of coming from another page.
   final bool opens;
+
+  /// An arrow back may stand at its upper corner. Free places without a name give way.
+  final bool hasArrow;
 
   /// How far the yellow panel hangs below the others.
   static const drop = 8.0;
@@ -217,7 +222,9 @@ class _FbUmbrellaState extends State<FbUmbrella>
   /// With this much of it the faces still hang below the clock.
   double _leastEdge(BuildContext context, TextScaler names) {
     final clock = MediaQuery.paddingOf(context).top;
-    if (widget.places.every((place) => place == null)) return clock + 144;
+    if (widget.places.every((place) => place == null)) {
+      return clock + (context.textScale > 1.5 ? 104 : 144);
+    }
     final name = names.scale(20);
     return clock + 4 + widget.face + _Person.gap + name + _Places.gap + 24;
   }
@@ -243,7 +250,9 @@ class _FbUmbrellaState extends State<FbUmbrella>
               ],
               height: _to.edge,
               least: math.min(_leastEdge(context, names), _to.edge),
-              arrow: MediaQuery.paddingOf(context).top + 44,
+              arrow: widget.hasArrow
+                  ? MediaQuery.paddingOf(context).top + 44
+                  : 0,
               rtl: rtl,
               relayout: moving,
             ),

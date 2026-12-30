@@ -141,7 +141,7 @@ internal class Buttons(private val notifier: NotifierImpl, private val host: Hos
     }
 
     /** A press has come to its end, also one from before a restart. */
-    fun onEnd(tag: String, delivery: Delivery) {
+    suspend fun onEnd(tag: String, delivery: Delivery) {
         val texts = host.texts()
         val failed = texts.getString(R.string.fb_core_action_failed)
         val tryAgain = texts.getString(R.string.fb_core_action_failed_text)

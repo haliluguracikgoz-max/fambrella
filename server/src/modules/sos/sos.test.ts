@@ -81,7 +81,7 @@ describe('Zeynep holds the button', () => {
     await help(zeynep, { kind: 'crash', point: fix(SCHOOL) });
     expect(alarms(ayse)).toMatchObject([
       {
-        title: 'Zeynep kaza yapmış olabilir',
+        title: 'Zeynep kaza geçirmiş olabilir',
         body: 'Konumu henüz bilinmiyor · Telefonu sert bir darbe algıladı, sonra yanıt gelmedi',
       },
     ]);
@@ -179,8 +179,8 @@ describe('Zeynep holds the button', () => {
       expect((await member.user.get('/me/sos')).items).toHaveLength(2);
     }
     // They hear of each other as well.
-    expect(alarms(mehmet)).toMatchObject([{ title: 'Zeynep kaza yapmış olabilir' }]);
-    expect(alarms(zeynep)).toMatchObject([{ title: 'Mehmet kaza yapmış olabilir' }]);
+    expect(alarms(mehmet)).toMatchObject([{ title: 'Zeynep kaza geçirmiş olabilir' }]);
+    expect(alarms(zeynep)).toMatchObject([{ title: 'Mehmet kaza geçirmiş olabilir' }]);
   });
 });
 
@@ -496,6 +496,25 @@ describe('where she is', () => {
     expect(await ayse.user.get(`/me/sos/${id}`)).toEqual(before);
     expect(before).toMatchObject({ point: SCHOOL, track: [[at.sec(), SCHOOL.lat, SCHOOL.lng, 8]] });
     expect((await ayse.user.get('/me/sos')).items).toEqual([]);
+  });
+});
+
+describe('somebody else holds her phone', () => {
+  test('"İyiyim" is no all-clear: nobody hears it, and the SOS goes on', async () => {
+    const { ayse, mehmet, zeynep, nermin } = await kit.family({ members: FAMILY });
+    const { id } = await help(zeynep);
+    await kit.clock.advance('10s');
+    const before = (await ayse.get('/feed')).items;
+    kit.clear();
+
+    await zeynep.post('/ok', { note: 'Yanlış alarm, gelmeyin' });
+    await zeynep.phone.post('/ok', { at: new Date(kit.clock.now()).toISOString() });
+
+    for (const one of [ayse, mehmet, nermin]) expect(received(one)).toEqual([]);
+    expect((await ayse.get('/feed')).items).toEqual(before);
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null });
+    await kit.clock.advance('1m');
+    expect(alarms(ayse)).toHaveLength(1);
   });
 });
 

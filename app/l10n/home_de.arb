@@ -1,7 +1,4 @@
 {
   "@@locale": "de",
-  "homeDirections": "Route",
-  "homeOffline": "Offline. Du siehst die letzten bekannten Standorte.",
-  "homeAlone": "Hol deine Familie unter den Schirm",
-  "homeAloneBody": "Lade die erste Person ein. Sobald sie dabei ist, siehst du sie hier."
+  "homeDirections": "Route"
 }

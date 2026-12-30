@@ -55,7 +55,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
 
   await deviceRoutes(app, ctx, (routes) => {
     routes.get('/config', { schema: { response: { 200: DeviceConfig } } }, async ({ device }) => {
-      const config = await ctx.deviceConfig.build(device);
+      const config = await ctx.reading(() => ctx.deviceConfig.build(device));
       await ctx.phones.heard(device, { configVersion: config.version, configFetchedAt: ctx.clock.now() });
       return config;
     });
@@ -94,7 +94,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
       if ((await ctx.phones.locating(userId)) !== deviceId) return;
       for (const { placeId, kind, at, point } of req.body.events) {
         await ctx.phones.once(req.device, `geofence:${placeId}:${at.toISOString()}`, async () => {
-          if (point) await ctx.positions.record(req.device, [point]);
+          if (point) await ctx.positions.record(req.device, [point], { ofCrossing: true });
           const when = phoneTime(at, ctx.clock.now());
           await ctx.bus.emit('device.geofence', { userId, deviceId, placeId, kind, at: when, point });
         });
