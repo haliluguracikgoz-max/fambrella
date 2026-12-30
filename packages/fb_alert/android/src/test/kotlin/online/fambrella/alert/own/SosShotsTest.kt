@@ -154,6 +154,10 @@ class SosShotsTest {
         with(Glass()) {
             assertEquals(8, faces(page("rest-many") { rest(around(many), 2000) }).size)
             page("running-many") { running(onTheWay, around(many)) }
+            // An answer is never hidden behind the last circle.
+            val answers = record(30, listOf(Person("m-x6", "Derya", null, Reach.Coming), Person("m-x7", "Ömer", null, Reach.Seen), person("ayse", Reach.Reached)))
+            val shown = faces(page("running-many-answers") { running(answers, around(many)) }).map { it.contentDescription.toString().substringBefore(':') }
+            assertEquals(listOf("Ayşe", "Mehmet", "Can", "Nermin", "Kemal", "Zehra", "Ömer", "Derya"), shown)
         }
         with(Glass(width = 1280, height = 800)) { page("running-tablet") { running(onTheWay, around()) } }
     }
@@ -162,7 +166,8 @@ class SosShotsTest {
 
     @Test fun `the title is the best news`() = with(Glass()) {
         val pages = SosPages(context)
-        fun title(r: SosRecord, around: SosPages.Around = around()) = pages.running(r, around).let { it.title to it.line }
+        fun String.plain() = replace('\u00A0', ' ')
+        fun title(r: SosRecord, around: SosPages.Around = around()) = pages.running(r, around).let { it.title.plain() to it.line?.plain() }
         assertEquals("Ayşe geliyor" to "3 kişi gördü", title(onTheWay))
         assertEquals("2 kişi geliyor" to null, title(record(30, listOf(person("ayse", Reach.Coming), person("can", Reach.Coming)))))
         assertEquals("Ayşe gördü" to null, title(record(30, listOf(person("ayse", Reach.Seen), person("can", Reach.Reached)))))

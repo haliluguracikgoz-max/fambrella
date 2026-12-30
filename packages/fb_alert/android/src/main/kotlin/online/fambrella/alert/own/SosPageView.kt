@@ -105,7 +105,7 @@ internal class SosPageView(
     }
 
     private fun people(people: List<Person>) {
-        val shown = if (people.size > MOST) people.take(MOST - 1) else people
+        val shown = people.thatFit(MOST)
         faces.keys.filter { key -> shown.none { it.key == key } }.forEach {
             removeView(faces.remove(it))
             states.remove(it)
@@ -193,12 +193,13 @@ internal class SosPageView(
         val room = min(width - look.px(40f), look.px(440f))
         fun set(view: TextView, role: Role, most: Int) {
             look.dress(view, role, fit.letters)
+            look.fitWords(view, most)
             view.measure(MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST), any)
         }
         set(title, Role.Title, room)
         set(line, Role.Body, room)
         set(note, Role.Body, min(room, look.px(280f)))
-        chip.fit(fit.letters)
+        chip.fit(fit.letters, room)
         chip.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST), any)
         // Narrower than the arc is wide: a very small phone.
         scale = min(fit.disc, (width - look.px(8f)) / look.dp(2 * (RADIUS + FACE / 2)))
@@ -206,7 +207,7 @@ internal class SosPageView(
         disc.measure(any, any)
         faces.forEach { (key, view) ->
             val coming = page?.people?.firstOrNull { it.key == key }?.state == State.Coming
-            view.size = look.dp((if (coming) NEAR_FACE else FACE) * scale)
+            view.size = look.dp((if (coming) nearFace() else FACE) * scale)
             view.ringWidth = if (coming) look.dp(4f * scale) else 0f
             view.measure(any, any)
         }
@@ -215,10 +216,16 @@ internal class SosPageView(
         buttons.forEach {
             it.fit(fit.button)
             look.dress(it, Role.Label, max(fit.letters, 0.75f))
+            look.fitWords(it, room)
             it.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.EXACTLY), any)
         }
         return top() + words() + look.px(8f) + above() + disc.radius + below() + look.px(16f) + foot() <= height
     }
+
+    /** Whoever comes is larger, as far as the neighbours leave room for it. */
+    private fun nearFace(): Float = if (circles() > 7) 46f else 56f
+
+    private fun circles(): Int = faces.size + if (more.visibility == GONE) 0 else 1
 
     private fun top(): Int = insetTop + look.px(28f)
 
@@ -275,19 +282,21 @@ internal class SosPageView(
         views.forEachIndexed { i, view ->
             val angle = side * (i - (views.size - 1) / 2f) * step * PI.toFloat() / 180
             val near = view is FaceView && view.ringWidth > 0
-            val r = look.dp((if (near) NEAR_RADIUS else RADIUS) * scale)
+            // Closer to the disc by as much as it is larger.
+            val r = look.dp((if (near) RADIUS + FACE - nearFace() else RADIUS) * scale)
             put(view, middle + r * sin(angle), centre - r * cos(angle) - view.measuredHeight / 2f)
+            // The sign of an answer is never behind a neighbour, and whoever comes stands in front of the disc.
+            view.translationZ = when {
+                near -> 1f
+                view is FaceView && view.signed -> 2f
+                else -> 0f
+            }
         }
-        // Whoever comes stands in front of their neighbours and of the disc.
-        faces.values.filter { it.ringWidth > 0 }.forEach { it.translationZ = 1f }
-        faces.values.filter { it.ringWidth == 0f }.forEach { it.translationZ = 0f }
     }
 
     private companion object {
         const val RADIUS = 150f
-        const val NEAR_RADIUS = 134f
         const val FACE = 40f
-        const val NEAR_FACE = 56f
 
         /** So many faces fit above the disc. */
         const val MOST = 9
@@ -299,7 +308,7 @@ internal class SosPageView(
 /** "+3": more people than there is room for. */
 @SuppressLint("ViewConstructor")
 private class MoreView(context: Context, private val look: Look) : View(context) {
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = look.colors.line }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = look.colors.others }
     var size = 0f
     var count = 0
         set(value) {
@@ -346,7 +355,10 @@ private class PersonChip(context: Context, private val look: Look) : LinearLayou
         contentDescription = if (number == null) text else "$text, ${look.context.getString(R.string.fb_alert_call)}"
     }
 
-    fun fit(letters: Float) = look.dress(words, Role.Label, letters)
+    fun fit(letters: Float, width: Int) {
+        look.dress(words, Role.Label, letters)
+        look.fitWords(words, width - paddingStart - paddingEnd - if (phone.visibility == GONE) 0 else look.px(36f))
+    }
 
     override fun getAccessibilityClassName(): CharSequence = if (isClickable) Button::class.java.name else super.getAccessibilityClassName()
 }

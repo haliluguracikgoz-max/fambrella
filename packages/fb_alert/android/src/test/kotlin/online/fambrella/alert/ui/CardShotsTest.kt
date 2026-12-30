@@ -1,8 +1,11 @@
 package online.fambrella.alert.ui
 
 import android.os.SystemClock
+import android.view.View
+import android.widget.TextView
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import online.fambrella.alert.board.Alert
 import online.fambrella.alert.board.AlertBoard
 import online.fambrella.alert.card.Around
@@ -67,6 +70,30 @@ class CardShotsTest {
             card(of(Alert.crash(30, drill = false, now)), "crash-small")
         }
         with(Glass(width = 1280, height = 800)) { card(of(Samples.alert(Samples.sos(), now)), "alarm-tablet") }
+    }
+
+    @Test fun `passing minutes and other alerts leave the buttons under the finger`() = with(Glass()) {
+        val first = of(Samples.alert(Samples.sos(), now))
+        val view = card(first, "alarm")
+        fun children() = (0 until view.childCount).map(view::getChildAt)
+        val buttons = children().filterIsInstance<WideButton>()
+        view.show(first.copy(line = "Okul · 3 dakika önce", behind = Card.Behind("siren:x", null, "Mehmet seni arıyor", 0)), { _, _, _ -> }) {}
+        check(hold(view), "alarm")
+        assertEquals(buttons, children().filterIsInstance<WideButton>())
+        assertEquals("Okul · 3 dakika önce", children().filterIsInstance<TextView>()[1].text.toString())
+        assertEquals("Mehmet seni arıyor", children().first { it.isClickable }.contentDescription.toString())
+        view.show(first, { _, _, _ -> }) {}
+        assertEquals(buttons.size + 3, view.childCount)
+    }
+
+    @Test fun `long names and long words are never broken`() {
+        for ((lang, scale) in listOf("tr" to 1f, "de" to 1.3f, "tr" to 2f)) with(Glass(lang, textScale = scale)) {
+            card(of(Samples.alert(Samples.sos("Büyükanneannem Nermin yardım istiyor"), now)), "alarm-long-$lang-$scale")
+            card(of(Samples.alert(Samples.siren("Maximilian-Alexander seni arıyor"), now)), "siren-long-$lang-$scale")
+            val board = AlertBoard().arrived(Samples.alert(Samples.siren("Büyükanneannem Nermin seni arıyor"), now)).arrived(Samples.alert(Samples.sos(), now))
+            val view = card(Cards(context).top(board, around)!!, "behind-long-$lang-$scale")
+            assertTrue((0 until view.childCount).map(view::getChildAt).all { it.visibility != View.INVISIBLE }, "there is room for the one that waits")
+        }
     }
 
     @Test fun `another alert waits under the arch`() = with(Glass()) {

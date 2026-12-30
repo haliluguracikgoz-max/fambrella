@@ -68,7 +68,7 @@ const received = (k) => {
   const { t } = k;
   return `${k.map('danger', [{ who: 'zeynep', lit: true, state: 'sos', at: [180, 261] }], { track: [[272, 410], [265, 392], [250, 364], [234, 338], [215, 310], [202, 291], [190, 274], [180, 261]] })}
   ${k.canopy(['ayse', 'zeynep', 'can', 'nermin', 'kemal', 'mehmet'].map((who) => ({ who, state: { ayse: 'coming', zeynep: 'sos', nermin: 'seen' }[who] })), { lit: 'zeynep' })}${k.statusbar('21:42', { light: true })}<div style="flex:1"></div>
-  <section class="sheet on-map" style="height:358px;position:relative;z-index:10;overflow:hidden"><div class="handle"></div>
+  <section class="sheet on-map" style="height:358px;position:relative;z-index:10;clip-path:inset(-40px 0 0)"><div class="handle"></div>
     <header style="padding:4px 20px 0"><h1 class="title">${t('Zeynep yardım istiyor', 'Zeynep needs help')}</h1><p class="body soft num">${t('Evden 1,2 km, 1 dakikadır · Pil %41', '1.2 km from home, for 1 min · Battery 41%')}</p></header>
     <div class="two" style="margin-top:20px">${k.button(t('Geliyorum', 'I’m coming'))}${k.button(t('Ara', 'Call'), { kind: 'outline', glyph: 'phone' })}</div>
     <div style="padding-top:12px">${k.row({ lead: k.avatar('ayse', { size: 44, state: 'coming' }), title: t('Ayşe geliyor', 'Ayşe is coming'), value: t('4 dk', '4 min') })}${k.hair(76)}

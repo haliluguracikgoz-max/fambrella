@@ -62,7 +62,7 @@ describe('a safety timer', () => {
     const common = {
       kind: 'timer',
       body: '“İyiyim” demezsen Mehmet haber alacak.',
-      link: `/timers/${id}`,
+      link: `/timers/${id}?family=${ayse.familyId}`,
       tag: `timer:${id}`,
       actions,
     };
@@ -434,7 +434,7 @@ describe('it is over', () => {
     kit.clear();
     await kit.ctx.accounts.delete(can.userId);
     await kit.clock.advance('13h');
-    expect(kit.pushes(mehmet)).toEqual([]);
+    expect(kit.pushes(mehmet).map((push) => push.title)).toEqual(['Can aileden ayrıldı']);
   });
 });
 

@@ -6,7 +6,9 @@ import android.os.Build
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import java.time.Duration
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import online.fambrella.alert.AlertReceiver
 import online.fambrella.alert.PhoneClock
@@ -36,6 +38,8 @@ internal class PhoneAlerts(
     private val around: () -> Around,
     private val quiet: () -> Boolean,
     private val onCrash: () -> Unit,
+    /** The person has the card in front of them. */
+    private val isCardOpen: () -> Boolean,
 ) : AlertWorld {
     private val notes = app.getSystemService(NotificationManager::class.java)
     private val power = app.getSystemService(PowerManager::class.java)
@@ -66,20 +70,36 @@ internal class PhoneAlerts(
 
     override suspend fun isHeard(): Boolean = ringer.isHeard()
 
+    /**
+     * Somebody who is looking at the app gets the card at once. Everybody else gets it from Android, which decides
+     * whether it fills the screen or comes down from above.
+     */
     override suspend fun show(alert: Alert, call: Boolean, current: () -> Boolean): Boolean {
-        val builder = notification(alert)
-        // Somebody who is looking at the app gets the card at once; everybody else gets it from Android, which decides
-        // whether it fills the screen or comes down from above.
-        val direct = call && core.appVisible.value
-        if (call && !direct) builder.setFullScreenIntent(AlertActivity.pending(app), true)
-        else builder.setOnlyAlertOnce(true).setSilent(true)
-        val shown = synchronized(removed) { !current() || core.notifier.post(alert.tag, builder.build()) }
-        if (!call || !current()) return shown
-        if (direct) return AlertActivity.start(app) || shown
+        if (call && core.appVisible.value) {
+            val shown = post(alert, fills = false, current)
+            if (!current()) return shown
+            if (AlertActivity.start(app) && opens()) return true
+            // The screen that was visible has just closed, and Android has taken no notice of us. Then it is its turn.
+        }
+        val shown = post(alert, fills = call, current)
         // Without the permission to fill the screen a dark one would stay dark.
-        if (Build.VERSION.SDK_INT >= 34 && !notes.canUseFullScreenIntent()) lightUp()
+        if (call && current() && Build.VERSION.SDK_INT >= 34 && !notes.canUseFullScreenIntent()) lightUp()
         return shown
     }
+
+    private suspend fun post(alert: Alert, fills: Boolean, current: () -> Boolean): Boolean {
+        val builder = notification(alert)
+        if (fills) builder.setFullScreenIntent(AlertActivity.pending(app), true) else builder.setOnlyAlertOnce(true).setSilent(true)
+        return synchronized(removed) {
+            if (!current()) return true
+            // Android fills the screen only for a notification that is new: not for the next round of a siren, nor after
+            // this process was killed and has left its notification behind.
+            if (fills && notes.activeNotifications.any { it.tag == alert.tag }) hide(alert)
+            core.notifier.post(alert.tag, builder.build())
+        }
+    }
+
+    private suspend fun opens(): Boolean = withTimeoutOrNull(OPENS_MS) { while (!isCardOpen()) delay(50) } != null
 
     private suspend fun notification(alert: Alert): NotificationCompat.Builder {
         val card = Cards(core.localized(app)).of(alert, around())
@@ -154,6 +174,7 @@ internal class PhoneAlerts(
     private companion object {
         const val FILE = "fb_alert_board"
         const val LIGHT_MS = 3000L
+        const val OPENS_MS = 2000L
 
         /** So long the card can say that an answer has arrived after all. */
         val ANSWER: Duration = Duration.ofMinutes(10)

@@ -15,11 +15,13 @@ import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sqrt
 import online.fambrella.alert.card.Card
 import online.fambrella.alert.card.Press
 import online.fambrella.core.Face
@@ -41,6 +43,7 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
     private val circle = RectF()
     private var items = emptyList<Item>()
     private var answers = emptyList<WideButton>()
+    private var line: TextView? = null
     private var behind: View? = null
     private var card: Card? = null
     private var crown = 0f
@@ -63,15 +66,28 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
 
     /** Shows a card. [photos] is asked for the picture of a face and may answer later. */
     fun show(card: Card, photos: (Face, Int, (Bitmap) -> Unit) -> Unit, press: (Press) -> Unit) {
-        if (card == this.card) return
+        val old = this.card
+        if (card == old) return
         this.card = card
+        // Minutes pass and other alerts arrive. Because of that nobody must lose the button under the finger, and no
+        // screen reader its place.
+        val same = old != null && old.copy(line = card.line, behind = card.behind) == card && (line == null) == (card.line == null)
+        if (same) line?.text = card.line else build(card, photos, press)
+        if (!same || old?.behind != card.behind) {
+            behind?.let(::removeView)
+            behind = card.behind?.let { waiting -> behind(waiting, photos) { press(Press.Pick(waiting.key)) } }?.also { addView(it, items.size) }
+        }
+        requestLayout()
+        invalidate()
+    }
+
+    private fun build(card: Card, photos: (Face, Int, (Bitmap) -> Unit) -> Unit, press: (Press) -> Unit) {
         removeAllViews()
         val c = look.colors
         val on = if (card.danger) c.onSos else c.onSun
         panel.color = if (card.danger) c.sos else c.sun
         items = if (card.head is Card.Head.Clock) clock(card, card.head, on, photos) else plain(card, on, photos)
         items.forEach { addView(it.view) }
-        behind = card.behind?.let { waiting -> behind(waiting, photos) { press(Press.Pick(waiting.key)) } }?.also(::addView)
         answers = card.buttons.map { button ->
             WideButton(context, look, WideButton.Style.valueOf(button.style.name)).apply {
                 text = button.label
@@ -80,8 +96,6 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
             }
         }
         answers.forEach(::addView)
-        requestLayout()
-        invalidate()
     }
 
     private fun plain(card: Card, on: Int, photos: (Face, Int, (Bitmap) -> Unit) -> Unit): List<Item> {
@@ -94,7 +108,7 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
             else -> MarkView(context, look, on).let { view -> Item(view, 0f) { view.size = look.dp(it.head * 112) } }
         }
         val title = look.text(Role.Display, on, card.title)
-        val line = card.line?.let { look.text(Role.Sentence, on, it) }
+        line = card.line?.let { look.text(Role.Sentence, on, it) }
         return listOfNotNull(
             head,
             Item(title, 24f) { look.dress(title, Role.Display, it.letters) },
@@ -106,12 +120,12 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
     private fun clock(card: Card, head: Card.Head.Clock, on: Int, photos: (Face, Int, (Bitmap) -> Unit) -> Unit): List<Item> {
         val title = look.text(Role.Sentence, on, card.title)
         val clock = look.clock(on, head.endMs)
-        val line = card.line?.let { look.text(Role.Heading, on, it) }
+        line = card.line?.let { look.text(Role.Heading, on, it) }
         val people = card.people.takeIf { it.isNotEmpty() }?.map { face(it, on, photos) }
         return listOfNotNull(
-            Item(title, 0f),
+            Item(title, 0f) { look.dress(title, Role.Sentence) },
             Item(clock, 0f) { look.dress(clock, Role.Clock, max(it.letters, 0.7f)) },
-            line?.let { Item(it, 4f) },
+            line?.let { view -> Item(view, 4f) { look.dress(view, Role.Heading) } },
             people?.let { faces -> Item(FaceRow(context, look, faces), 20f) { fit -> faces.forEach { it.fit(fit.head * 56) } } },
         )
     }
@@ -138,24 +152,44 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
-        for (fit in FITS) if (measure(fit, width, height)) break
+        // On a very small screen the alert that waits has no room. It comes up when this one is answered.
+        if (behind == null || FITS.take(4).none { measure(it, width, height, behind) }) FITS.any { measure(it, width, height, null) }
         setMeasuredDimension(width, height)
     }
 
-    /** Measures everything for this [fit] and says whether nothing overlaps. */
-    private fun measure(fit: Fit, width: Int, height: Int): Boolean {
+    /** Measures everything for this [fit] and says whether nothing overlaps, also not the alert that is [waiting]. */
+    private fun measure(fit: Fit, width: Int, height: Int, waiting: View?): Boolean {
         val room = min(width - look.px(40f), look.px(440f))
         val any = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-        answers.forEach { it.fit(fit.button); it.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.EXACTLY), any) }
-        items.forEach { it.fit(fit); it.view.measure(MeasureSpec.makeMeasureSpec(room - look.px(16f), MeasureSpec.AT_MOST), any) }
-        behind?.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST), any)
+        answers.forEach {
+            it.fit(fit.button)
+            look.fitWords(it, room)
+            it.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.EXACTLY), any)
+        }
+        items.forEach {
+            it.fit(fit)
+            (it.view as? TextView)?.let { text -> look.fitWords(text, room - look.px(16f)) }
+            it.view.measure(MeasureSpec.makeMeasureSpec(room - look.px(16f), MeasureSpec.AT_MOST), any)
+        }
+        waiting?.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST), any)
 
         val foot = answers.sumOf { it.measuredHeight + look.px(12f) } - look.px(12f) + bottom()
         val wanted = top() + content() + look.dp(20f)
-        val most = height - foot - look.dp(TIPS + 8f)
+        val under = waiting?.let { under(it, width) + it.measuredHeight + look.dp(16f) } ?: 0f
+        val most = height - foot - max(look.dp(TIPS + 8f), under)
         crown = (height * if (answers.size > 1) 0.55f else 0.65f).coerceAtLeast(wanted).coerceAtMost(max(most, 0f))
         return wanted <= crown
     }
+
+    /** How far below the crown of the arch another alert stands: the wider it is, the lower, so that it is not on the arch. */
+    private fun under(view: View, width: Int): Float {
+        val radius = radius(width.toFloat(), look.dp(TIPS))
+        val half = view.measuredWidth / 2f
+        return max(look.dp(24f), radius - sqrt(radius * radius - half * half) + look.dp(10f))
+    }
+
+    /** Of a circle whose arc is [width] wide and [depth] high. */
+    private fun radius(width: Float, depth: Float): Float = (width * width / 4 + depth * depth) / (2 * depth)
 
     private fun top(): Int = max(look.px(40f), insetTop + look.px(12f))
 
@@ -186,7 +220,7 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
             bottom -= view.measuredHeight + look.px(12f)
         }
         behind?.let { view ->
-            val top = crown.toInt() + look.px(24f)
+            val top = (crown + under(view, width)).toInt()
             put(view, top)
             view.visibility = if (top + view.measuredHeight <= bottom) VISIBLE else INVISIBLE
         }
@@ -197,8 +231,7 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
         val w = width.toFloat()
         val tips = crown + look.dp(TIPS)
         val top = crown + look.dp(3f) * breath
-        val depth = tips - top
-        val radius = (w * w / 4 + depth * depth) / (2 * depth)
+        val radius = radius(w, tips - top)
         val angle = Math.toDegrees(asin((w / 2 / radius).toDouble())).toFloat()
         circle.set(w / 2 - radius, top, w / 2 + radius, top + 2 * radius)
         path.rewind()
@@ -266,10 +299,9 @@ private class BehindView(context: Context, look: Look, waiting: Card.Behind) : L
             0, look.px(4f), 0, look.px(4f),
         )
         // After the background, which brings a padding of its own.
-        setPaddingRelative(look.px(12f), 0, look.px(16f), 0)
+        setPaddingRelative(look.px(12f), look.px(12f), look.px(16f), look.px(12f))
         face?.let { addView(it) }
-        val text = look.text(Role.Label, c.ink, if (waiting.more > 0) "${waiting.text} +${waiting.more}" else waiting.text)
-        text.maxLines = 2
+        val text = look.text(Role.Label, c.ink, if (waiting.more > 0) "${waiting.text}\u00A0+${waiting.more}" else waiting.text)
         addView(text, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = look.px(10f) })
         isClickable = true
         isFocusable = true

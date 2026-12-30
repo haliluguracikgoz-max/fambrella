@@ -5,6 +5,7 @@ import type { Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
 import type { DeviceCaller } from './identity.ts';
 import { Action, CHANNELS } from './link/protocol.ts';
+import { linkInFamily } from './links.ts';
 import { PRESENCE_STATES } from './presence.ts';
 import { Battery, Day, Id, Time } from './shapes.ts';
 import { plus } from './time.ts';
@@ -30,7 +31,8 @@ export const Reminder = z.object({
   expiresAt: Time,
   actions: z.array(Action).max(3),
 });
-export type Reminder = z.output<typeof Reminder>;
+/** `memberId`: whose it is. The family of their link is added here. */
+export type Reminder = z.output<typeof Reminder> & { memberId: string };
 
 /** Only what the person allows on the lock screen. */
 export const HealthCard = z.object({
@@ -171,7 +173,7 @@ export interface DeviceConfigService {
    * next sign of life, and at most every ten minutes.
    */
   touch(userIds: string[], options?: { quiet?: boolean }): Promise<void>;
-  /** The version a phone should have. Quiet changes become a new one here. */
+  /** The version a phone should have. Quiet changes become a new one here, and so does every day. */
   version(userId: string): Promise<number>;
   build(device: DeviceCaller): Promise<DeviceConfig>;
 }
@@ -186,6 +188,8 @@ const DEFAULTS: Omit<DeviceConfigParts, (typeof LISTS)[number]> = {
 };
 const MAX_REMINDERS = 100;
 const QUIET_PAUSE = '10m';
+/** Reminders reach only some days ahead, so a phone has to come for the next ones even if nothing else changes. */
+const LONGEST = '1d';
 const idAndVersion = { id: users.id, version: users.configVersion };
 
 export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
@@ -284,12 +288,14 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
     },
 
     async version(userId) {
-      const pause = plus(ctx.clock.now(), `-${QUIET_PAUSE}`);
+      const now = ctx.clock.now();
+      const pause = plus(now, `-${QUIET_PAUSE}`);
       const rested = or(isNull(users.configRaisedAt), lte(users.configRaisedAt, pause));
+      const old = lte(sql`coalesce(${users.configRaisedAt}, ${users.createdAt})`, plus(now, `-${LONGEST}`));
       const [changed] = await ctx.db
         .update(users)
         .set(raised())
-        .where(and(eq(users.id, userId), eq(users.summaryChanged, true), rested))
+        .where(and(eq(users.id, userId), or(and(eq(users.summaryChanged, true), rested), old)))
         .returning(idAndVersion);
       if (changed) return changed.version;
       const [user] = await ctx.db.select(idAndVersion).from(users).where(eq(users.id, userId));
@@ -331,6 +337,11 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
       const enabled = isLocating && (viewerCount > 0 || live !== null);
       const own = await ctx.emergencies.running(device.userId);
       const recipients = await ctx.emergencies.smsRecipients(device.userId);
+      const inOrder = parts.reminders.toSorted((a, b) => a.at.getTime() - b.at.getTime());
+      const reminders = inOrder.slice(0, MAX_REMINDERS).map(({ memberId, link, ...reminder }) => {
+        const familyId = members.find((member) => member.id === memberId)?.familyId;
+        return { ...reminder, link: link !== null && familyId ? linkInFamily(link, familyId) : link };
+      });
 
       return {
         version: user?.version ?? 0,
@@ -368,7 +379,7 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
           silentSmsRecipients: recipients.silent,
         },
         healthCard: parts.healthCard,
-        reminders: parts.reminders.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, MAX_REMINDERS),
+        reminders,
         summary: await summary(owner, names, parts),
       };
     },

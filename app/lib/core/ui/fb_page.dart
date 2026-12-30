@@ -7,6 +7,7 @@ import 'package:fambrella/core/ui/fb_icon_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
 import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +21,7 @@ class FbPage extends StatefulWidget {
   const FbPage({
     this.title,
     this.subtitle,
+    this.titleEnd,
     this.body,
     this.slivers,
     this.actions = const [],
@@ -27,6 +29,7 @@ class FbPage extends StatefulWidget {
     this.onRefresh,
     this.onBack,
     this.hasBack = true,
+    this.onTitleHeld,
     this.controller,
     this.background,
     super.key,
@@ -46,14 +49,20 @@ class FbPage extends StatefulWidget {
     this.background,
     super.key,
   }) : root = true,
+       titleEnd = null,
        onBack = null,
        hasBack = false,
+       onTitleHeld = null,
        assert((body == null) != (slivers == null), 'Give a body or slivers');
 
   final String? title;
 
   /// One short line under the title.
   final String? subtitle;
+
+  /// At the end of the title, on its first line: the `FbSwitch.alone` for everything on
+  /// the page.
+  final Widget? titleEnd;
   final Widget? body;
   final List<Widget>? slivers;
 
@@ -71,6 +80,11 @@ class FbPage extends StatefulWidget {
 
   /// False for the first page there is.
   final bool hasBack;
+
+  /// The title was held down for two seconds, also the small one in the bar. Only for the
+  /// page behind which a silent SOS hides: nothing shows, sounds or says that this is
+  /// possible, and nobody finds it by accident.
+  final VoidCallback? onTitleHeld;
   final ScrollController? controller;
   final Color? background;
   final bool root;
@@ -111,10 +125,27 @@ class _FbPageState extends State<FbPage> {
     final slivers = [
       if (!widget.root && widget.title != null)
         SliverToBoxAdapter(
-          child: Padding(
-            key: _titleKey,
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: _Title(title: widget.title!, subtitle: widget.subtitle),
+          child: _held(
+            Padding(
+              key: _titleKey,
+              padding: EdgeInsets.fromLTRB(
+                20,
+                widget.titleEnd == null ? 4 : 0,
+                20,
+                20,
+              ),
+              child: switch (widget.titleEnd) {
+                null => _Title(title: widget.title!, subtitle: widget.subtitle),
+                final end => _TitleWithEnd(
+                  title: _Title(
+                    title: widget.title!,
+                    subtitle: widget.subtitle,
+                  ),
+                  end: end,
+                ),
+              },
+            ),
+            widget.onTitleHeld,
           ),
         ),
       if (widget.body != null)
@@ -211,6 +242,22 @@ class _FbPageState extends State<FbPage> {
     );
   }
 
+  static Widget _held(Widget title, VoidCallback? onHeld) => RawGestureDetector(
+    behavior: HitTestBehavior.opaque,
+    excludeFromSemantics: true,
+    gestures: {
+      if (onHeld != null)
+        LongPressGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+              () => LongPressGestureRecognizer(
+                duration: const Duration(seconds: 2),
+              ),
+              (recognizer) => recognizer.onLongPress = onHeld,
+            ),
+    },
+    child: title,
+  );
+
   Widget _line(ValueListenable<bool> visible) => ValueListenableBuilder(
     valueListenable: visible,
     builder: (context, on, _) => AnimatedContainer(
@@ -247,10 +294,12 @@ class _FbPageState extends State<FbPage> {
 
   Widget _bar(BuildContext context) {
     final t = context.type;
+    // What stands at the end of the title needs these 4 for the finger.
+    final below = widget.titleEnd == null ? _side : 0.0;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
+      constraints: BoxConstraints(minHeight: 52 + below),
       child: Padding(
-        padding: const EdgeInsets.all(_side),
+        padding: EdgeInsets.fromLTRB(_side, _side, _side, below),
         child: Row(
           children: [
             // The arrow itself stands on the margin, above the title.
@@ -265,13 +314,18 @@ class _FbPageState extends State<FbPage> {
                   ? const SizedBox()
                   : ValueListenableBuilder(
                       valueListenable: _titleGone,
-                      builder: (context, gone, child) => AnimatedOpacity(
-                        opacity: gone ? 1 : 0,
-                        duration: FbMotion.fast,
-                        child: child,
+                      builder: (context, gone, child) => _held(
+                        AnimatedOpacity(
+                          opacity: gone ? 1 : 0,
+                          duration: FbMotion.fast,
+                          child: child,
+                        ),
+                        gone ? widget.onTitleHeld : null,
                       ),
                       child: ExcludeSemantics(
-                        child: Padding(
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          alignment: AlignmentDirectional.centerStart,
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Text(
                             widget.title!,
@@ -312,6 +366,42 @@ class _Title extends StatelessWidget {
       ],
     ],
   );
+}
+
+/// The end is as high as a finger needs, which is more than the line of a title: its box
+/// begins above the words.
+class _TitleWithEnd extends StatelessWidget {
+  const _TitleWithEnd({required this.title, required this.end});
+
+  final Widget title;
+  final Widget end;
+
+  static const _above = 8.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.type.title;
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: _above),
+            child: title,
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(
+            top: math.max(0, _above + (line - FbSize.touch) / 2),
+          ),
+          child: end,
+        ),
+      ],
+    );
+  }
 }
 
 /// Back, or to the start page when this page was opened by a link.

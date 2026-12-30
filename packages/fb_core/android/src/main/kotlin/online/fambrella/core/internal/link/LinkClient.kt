@@ -149,8 +149,8 @@ internal class LinkClient(
     /** Something happened that makes a look worthwhile. */
     fun nudge(why: String) = event { onNudge(why, it) }
 
-    /** The alarm asked for with [Host.setAlarm] has rung. Returns when everything that follows from it has begun. */
-    suspend fun onAlarm() = withContext(thread) {
+    /** Does what is due by now, above all when an alarm has rung. Returns when everything that follows has begun. */
+    suspend fun look() = withContext(thread) {
         alarmAt = null
         step { onTime(it) }
     }

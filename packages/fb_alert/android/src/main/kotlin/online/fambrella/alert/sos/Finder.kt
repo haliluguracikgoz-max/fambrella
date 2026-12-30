@@ -7,12 +7,20 @@ import android.content.Context
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.location.Location
 import android.location.LocationManager
+import android.location.LocationRequest
+import android.os.Build
 import android.os.CancellationSignal
 import android.os.SystemClock
 import androidx.core.location.LocationCompat
 import androidx.core.location.LocationManagerCompat
+import java.time.Duration
 import kotlin.coroutines.resume
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import online.fambrella.core.FbCoreApi
 import online.fambrella.core.LocPoint
 
@@ -28,15 +36,33 @@ internal class Finder(private val context: Context, private val core: FbCoreApi)
     fun last(): LocPoint? =
         providers.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.elapsedRealtimeNanos }?.toPoint()
 
-    /** Takes as long as Android needs, up to half a minute. */
-    suspend fun current(): LocPoint? {
-        val provider = PREFERRED.firstOrNull { it in providers } ?: return null
-        return suspendCancellableCoroutine { result ->
-            val stop = CancellationSignal()
-            result.invokeOnCancellation { stop.cancel() }
-            LocationManagerCompat.getCurrentLocation(manager, provider, stop, Runnable::run) { found ->
-                if (result.isActive) result.resume(found?.toPoint())
-            }
+    /**
+     * Asks everything that knows places at the same time: indoors the satellites are silent, without internet the others
+     * are. Returns as soon as one of them is exact, otherwise after [wait] with the best there is.
+     */
+    suspend fun current(wait: Duration): LocPoint? {
+        val found = mutableListOf<LocPoint>()
+        withTimeoutOrNull(wait.toMillis()) {
+            channelFlow {
+                // One that has just been switched off or refuses must not take the others with it.
+                for (name in providers.filter { it in KNOWING }) launch { runCatching { ask(name) }.getOrNull()?.let { send(it) } }
+            }.onEach(found::add).firstOrNull { it.accuracy <= EXACT_M }
+        }
+        return found.minByOrNull { it.accuracy }
+    }
+
+    private suspend fun ask(provider: String): LocPoint? = suspendCancellableCoroutine { result ->
+        val stop = CancellationSignal()
+        result.invokeOnCancellation { stop.cancel() }
+        fun answer(found: Location?) {
+            if (result.isActive) result.resume(found?.toPoint())
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            // Otherwise the fused provider spares the battery and does not even ask the satellites.
+            val exact = LocationRequest.Builder(0).setQuality(LocationRequest.QUALITY_HIGH_ACCURACY).build()
+            manager.getCurrentLocation(provider, exact, stop, Runnable::run, ::answer)
+        } else {
+            LocationManagerCompat.getCurrentLocation(manager, provider, stop, Runnable::run, ::answer)
         }
     }
 
@@ -48,7 +74,10 @@ internal class Finder(private val context: Context, private val core: FbCoreApi)
         source = "sos", mock = LocationCompat.isMock(this),
     )
 
-    private companion object {
-        val PREFERRED = listOf("fused", LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+    companion object {
+        private val KNOWING = setOf("fused", LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+
+        /** Exact enough to find somebody. */
+        const val EXACT_M = 100f
     }
 }
