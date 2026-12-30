@@ -94,7 +94,7 @@ What you write, your recordings and your photos belong to you. You give us only 
 - For refunds, Google Play’s rules and your legal rights apply. In the European Union, the law gives you 14 days after your purchase to withdraw from it without giving a reason. To get a refund, ask Google Play or write to us. If you get your money back, the year you paid for is over.
 - Uninstalling the app or deleting your account does not cancel the subscription.
 
-If you don’t pay after the free period, or if the time you’ve paid for ends, Fambrella turns off for your account: your location, questions such as “How are you?”, messages and reminders stop. {{#alarms}}You can still send an SOS, and you still get SOS alerts, sirens and calls for help from your family.{{/alarms}}{{^alarms}}SOS and siren don’t work either.{{/alarms}} An SOS, a trip or a safety timer that is running when Fambrella turns off continues until it ends. Your family can see that Fambrella is off on your phone. You don’t have to pay to download your data, leave a family or delete your account.
+If you don’t pay after the free period, or if the time you’ve paid for ends, Fambrella turns off for your account: your location, questions such as “How are you?”, messages and reminders stop. {{#alarms}}You can still send an SOS, and you still get SOS alerts, sirens and calls for help from your family. But you can’t sound a siren on anyone else’s phone.{{/alarms}}{{^alarms}}SOS and siren don’t work either.{{/alarms}} An SOS, a trip or a safety timer that is running when Fambrella turns off continues until it ends. Your family can see that Fambrella is off on your phone. You don’t have to pay to download your data, leave a family or delete your account.
 
 {{/billing}}
 ## Changes to the service {#service}

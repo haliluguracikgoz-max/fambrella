@@ -93,7 +93,7 @@ Anyone aged 13 to 17 buys one year of Fambrella at the same price instead of a s
 
 ### What happens when my subscription ends? {#subscription-end}
 
-Fambrella turns off for you: your location, “How are you?” questions, messages and reminders stop. Your family can see that Fambrella is off on your phone. {{#alarms}}You can still send an SOS, and you still get SOS alerts and sirens from your family.{{/alarms}}{{^alarms}}SOS and siren don’t work either. If you’re in danger, call 112 or your local emergency number.{{/alarms}}
+Fambrella turns off for you: your location, “How are you?” questions, messages and reminders stop. Your family can see that Fambrella is off on your phone. {{#alarms}}You can still send an SOS, and you still get SOS alerts and sirens from your family. But you can’t sound a siren on anyone else’s phone.{{/alarms}}{{^alarms}}SOS and siren don’t work either. If you’re in danger, call 112 or your local emergency number.{{/alarms}}
 
 Your account and your family are not deleted. After a new payment, Fambrella turns back on. If it stays off even though you have a subscription, make sure you’re signed in with the same email address, then tap **Restore**.
 

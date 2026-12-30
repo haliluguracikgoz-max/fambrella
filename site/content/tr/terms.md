@@ -93,7 +93,7 @@ Yazdıkların, sesli mesajların ve fotoğrafların senindir. Bize, onları sakl
 - İadelerde Google Play’in kuralları ve yasadan doğan hakların geçerlidir. Avrupa Birliği’nde yasa, satın aldıktan sonra 14 gün içinde neden göstermeden cayma hakkı tanır. İadeyi Google Play’den iste ya da bize yaz. Ücreti iade edilen yıl, iadeyle birlikte sona erer.
 - Uygulamayı kaldırmak ya da hesabını silmek aboneliği iptal etmez.
 
-Ücretsiz süreden sonra ödeme yapmazsan ya da ödediğin süre biterse Fambrella hesabın için kapanır: konumun, “Nasılsın?” gibi sorular, mesajlar ve hatırlatmalar durur. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS, siren ve yardım uyarılarını alabilirsin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz.{{/alarms}} Fambrella kapanırken süren bir SOS, yolculuk ya da güvenlik sayacı sonuna kadar çalışır. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. Verilerini indirmek, aileden ayrılmak ve hesabını silmek için ödeme yapman gerekmez.
+Ücretsiz süreden sonra ödeme yapmazsan ya da ödediğin süre biterse Fambrella hesabın için kapanır: konumun, “Nasılsın?” gibi sorular, mesajlar ve hatırlatmalar durur. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS, siren ve yardım uyarılarını alabilirsin. Ama başkasının telefonunda siren çalamazsın.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz.{{/alarms}} Fambrella kapanırken süren bir SOS, yolculuk ya da güvenlik sayacı sonuna kadar çalışır. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. Verilerini indirmek, aileden ayrılmak ve hesabını silmek için ödeme yapman gerekmez.
 
 {{/billing}}
 ## Hizmetteki değişiklikler {#service}

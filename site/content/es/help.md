@@ -93,7 +93,7 @@ Quienes tienen entre 13 y 17 años compran un año de Fambrella al mismo precio
 
 ### ¿Qué pasa cuando termina mi suscripción? {#subscription-end}
 
-Fambrella se desactiva para ti: se detienen tu ubicación, las preguntas «¿Cómo estás?», los mensajes y los recordatorios. Tu familia ve que Fambrella está desactivado en tu teléfono. {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS y las sirenas de tu familia.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena. Si estás en peligro, llama al número de emergencias de tu país.{{/alarms}}
+Fambrella se desactiva para ti: se detienen tu ubicación, las preguntas «¿Cómo estás?», los mensajes y los recordatorios. Tu familia ve que Fambrella está desactivado en tu teléfono. {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS y las sirenas de tu familia. Lo que ya no puedes es hacer sonar la sirena en otro teléfono.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena. Si estás en peligro, llama al número de emergencias de tu país.{{/alarms}}
 
 Tu cuenta y tu familia no se eliminan. Con un nuevo pago, Fambrella se activa otra vez. Si sigue desactivado aunque tengas una suscripción, comprueba que iniciaste sesión con el mismo correo y después toca **Restaurar**.
 

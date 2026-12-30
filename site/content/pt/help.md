@@ -93,7 +93,7 @@ Quem tem de 13 a 17 anos compra um ano de uso, pelo mesmo preço, em vez da ass
 
 ### O que acontece quando minha assinatura termina? {#subscription-end}
 
-O Fambrella fica desativado para você: sua localização, as perguntas “Tudo bem?”, as mensagens e os lembretes param. Sua família vê que o Fambrella está desativado no seu celular. {{#alarms}}Você ainda pode enviar um SOS e continua recebendo os alertas de SOS e de sirene da sua família.{{/alarms}}{{^alarms}}O SOS e a sirene também não funcionam. Se você estiver em perigo, ligue para o número de emergência local ou para o 112.{{/alarms}}
+O Fambrella fica desativado para você: sua localização, as perguntas “Tudo bem?”, as mensagens e os lembretes param. Sua família vê que o Fambrella está desativado no seu celular. {{#alarms}}Você ainda pode enviar um SOS e continua recebendo os alertas de SOS e de sirene da sua família. Mas não pode mais tocar a sirene no celular de outra pessoa.{{/alarms}}{{^alarms}}O SOS e a sirene também não funcionam. Se você estiver em perigo, ligue para o número de emergência local ou para o 112.{{/alarms}}
 
 Nem sua conta nem o grupo da sua família são apagados. Depois de um novo pagamento, o Fambrella volta a funcionar. Se ele continuar desativado mesmo com a assinatura, confira se você entrou com o mesmo e-mail e toque em **Restaurar**.
 

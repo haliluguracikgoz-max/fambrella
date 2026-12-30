@@ -27,7 +27,7 @@ const LONGEST_FORM = 4096;
 
 /** Paths that belong to the app; the same list as in docs/api/device.md. */
 const APP_PATHS = [
-  '/home', '/today', '/mood', '/protection', '/sharing', '/devices', '/i/*', '/member/*', '/family/person/*', '/sos/*', '/checkins/*',
+  '/home', '/today', '/mood', '/protection', '/sharing', '/devices', '/licence', '/i/*', '/member/*', '/family', '/family/person/*', '/sos/*', '/checkins/*',
   '/chat/*', '/meds/*', '/calendar/*', '/lists/*', '/places/*', '/trips/*', '/timers/*', '/health', '/consent/health',
 ];
 

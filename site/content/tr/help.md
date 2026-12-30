@@ -93,7 +93,7 @@ Abonelik e-posta adresine bağlıdır ve aynı adresle giriş yaptığın her te
 
 ### Aboneliğim biterse ne olur? {#subscription-end}
 
-Fambrella senin için kapanır: konumun, “Nasılsın?” soruları, mesajlar ve hatırlatmalar durur. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS ve siren uyarılarını alabilirsin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz. Tehlikedeysen 112’yi ara.{{/alarms}}
+Fambrella senin için kapanır: konumun, “Nasılsın?” soruları, mesajlar ve hatırlatmalar durur. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS ve siren uyarılarını alabilirsin. Ama başkasının telefonunda siren çalamazsın.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz. Tehlikedeysen 112’yi ara.{{/alarms}}
 
 Hesabın ve ailen silinmez. Yeniden ödeme yapılınca Fambrella da yeniden açılır. Abone olduğun halde kapalı kalırsa aynı e-posta adresiyle giriş yaptığından emin ol, sonra **Geri yükle** butonuna dokun.
 

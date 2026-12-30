@@ -144,7 +144,7 @@ The Turkish texts are binding; the translations say so at the top.
 
 ### What the app and the server must keep, because the texts promise it
 
-The texts follow `docs/` and the server as of commit d40f536a, where `docs/FEATURES.md` ("The subscription") and `docs/SCREENS.md` (`licence/…`) describe the subscription. `git diff d40f536a -- docs server/src` shows what may have to be changed here since.
+The texts follow `docs/` and the server as of commit c8f1ce30, where `docs/FEATURES.md` ("The subscription") and `docs/SCREENS.md` (`licence/…`) describe the subscription. `git diff c8f1ce30 -- docs server/src` shows what may have to be changed here since.
 
 - Someone who shares with nobody is not located, except during an SOS, a trip or a safety timer they started. A trip ends by itself 3 hours after the expected arrival, an SOS after 12 hours.
 - Whoever sets up a family is 18 or older; people from 13 to 17 join by invitation, with the permission of a parent or guardian.
@@ -157,7 +157,8 @@ The texts follow `docs/` and the server as of commit d40f536a, where `docs/FEATU
 - Whoever is alerted by an SOS also gets an e-mail, with a link that opens in Google Maps. So Resend sees the location of somebody in an SOS, and so does Google when the link is tapped; the policy says both.
 - Every account has its own licence, tied to its e-mail address, children's accounts too: 7 days free once per address and without a card, then a yearly subscription from Google Play. We keep a code made from the address with a secret, the dates and the number of a purchase; all of it stays for 12 months after the free days or the paid time ended, also when the account is deleted.
 - The subscription starts on the day it is bought, free days that are left are lost. The single year, for people from 13 to 17 and for whoever pays for a second person with the same Google Play account, costs the same, does not renew and starts when the free or paid days that are left are over. RevenueCat gets that code and never a name or an address, Google a code made from it. After the 12 months the customer has to be deleted at RevenueCat too, which does not happen by itself.
-- What stays open without a licence is what the terms say in `#price`: signing in, export, leaving a family, deleting the account, help and, unless `LICENCE_ALARMS=closed`, sending an SOS and hearing the alarms of the family. The family sees that Fambrella is off on that phone; the app does not say why.
+- What stays open without a licence is what the terms say in `#price`: signing in, export, leaving a family, deleting the account, help and, unless `LICENCE_ALARMS=closed`, sending an SOS and hearing the alarms of the family. Sounding a siren on another phone needs the subscription. The family sees that Fambrella is off on that phone; the app does not say why.
+- The permanent notification about the location can be read on the lock screen; it says with how many people, never a name.
 - An account that is suspended after a report keeps its SOS, position, reminders and alerts.
 - When somebody signs in on a new device, their other devices are told at once.
 - Logs hold no positions, messages, health data or e-mail addresses. The path of a map tile tells which part of the map somebody looked at; Railway keeps it for 30 days with the IP address, and the policy says so.
