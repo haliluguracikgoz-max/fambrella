@@ -1,0 +1,52 @@
+package online.fambrella.wear.watchface
+
+import android.app.Application
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import online.fambrella.wear.core.Phone
+import online.fambrella.wear.fake.Scene
+import online.fambrella.wear.shots.NOW
+import online.fambrella.wear.shots.goneWithoutAWord
+import online.fambrella.wear.shots.stateOf
+import online.fambrella.wear.text.inLanguage
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** What the wearer believes without opening anything, and what everybody around them can read. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [37], application = Application::class)
+class GlanceTest {
+    private val words = ApplicationProvider.getApplicationContext<Context>().inLanguage("tr").resources
+    private val fine = stateOf(Scene.FINE, "tr")
+
+    @Test
+    fun `all are fine only as long as the watch can know it`() {
+        val hour = 60 * 60_000L
+        for (glance in listOf(glance(fine, NOW, words), glance(fine, NOW + 2 * hour, words))) {
+            assertEquals("4/4", glance.short)
+            assertEquals("Herkes iyi", glance.long)
+        }
+        assertEquals("–", glance(fine, NOW + 4 * hour, words).short)
+        val away = glance(fine.copy(phone = Phone.AWAY), NOW, words)
+        assertEquals("–", away.short)
+        assertEquals("the reason is there to read", words.getString(online.fambrella.wear.R.string.phone_away), away.long)
+        for (scene in listOf(Scene.SIGNED_OUT, Scene.NOTHING, Scene.NO_APP)) assertEquals("–", glance(stateOf(scene, "tr"), NOW, words).short)
+    }
+
+    @Test
+    fun `an open alert counts before the family's data knows of it`() {
+        val help = glance(stateOf(Scene.HELP, "tr"), NOW, words)
+        assertEquals("Nermin", help.short)
+        assertEquals("Nermin yardım istiyor", help.long)
+        assertEquals("Ayşe", glance(goneWithoutAWord("tr"), NOW, words).short)
+    }
+
+    @Test
+    fun `nobody can read there that somebody hides`() {
+        val glance = glance(stateOf(Scene.SILENT_SOS, "tr"), NOW, words)
+        assertEquals(listOf("Ayşe", "Ayşe", "Ayşe"), listOf(glance.short, glance.long, glance.spoken))
+    }
+}
