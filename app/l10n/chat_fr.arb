@@ -81,7 +81,7 @@
   "chatUnblock": "Débloquer",
   "chatIsBlocked": "Oui",
   "chatBlockTitle": "Empêcher {name} de vous écrire ?",
-  "chatBlockBody": "Plus aucun message privé ne passera entre vous. SOS, sirène et position restent comme avant.",
+  "chatBlockBody": "Plus aucun message privé entre vous. SOS, sirène et position ne changent pas.",
   "chatReport": "Signaler",
   "chatReportMessage": "Qu’y a-t-il dans ce message ?",
   "chatReportPhoto": "Qu’y a-t-il sur cette photo ?",
