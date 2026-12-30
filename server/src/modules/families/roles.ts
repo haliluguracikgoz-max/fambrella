@@ -26,6 +26,12 @@ export function requireMayTurnInto(ctx: Ctx, me: Member, person: Person, role: R
 
 const MAY_OWN: Role[] = ['admin', 'adult', 'elder'];
 
+/** Who takes over when the owner cannot choose: an admin before all others, and of two the one who came first. */
+export function heirOf<M extends Pick<Member, 'role' | 'joinedAt'>>(family: M[]): M | undefined {
+  const inOrder = family.toSorted((a, b) => a.joinedAt.getTime() - b.joinedAt.getTime());
+  return MAY_OWN.map((role) => inOrder.find((member) => member.role === role)).find(Boolean);
+}
+
 /** The family gets another owner, and the one who had it stays as an admin. */
 export async function handOver(ctx: Ctx, { userId, familyId }: Member, memberId: string): Promise<void> {
   await ctx.db.transaction(async (tx) => {

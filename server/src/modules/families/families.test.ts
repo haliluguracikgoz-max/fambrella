@@ -80,6 +80,32 @@ describe('founding a family', () => {
   });
 });
 
+describe('somebody of 13 to 17', () => {
+  test('founds no family, neither now nor after leaving the one that knows it', async () => {
+    const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
+    await can.user.patch('/me', { displayName: 'Can' });
+    const found = () => can.user.post('/families', { id: randomUUID(), name: 'Bizimkiler' });
+    expect((await found().fails('forbidden')).message).toContain('18 yaşını doldurmuş biri kurabilir');
+    await can.post('/leave');
+    await found().fails('forbidden');
+    expect((await can.user.get('/me')).families).toEqual([]);
+    // Another family says that Can has grown up.
+    await kit.family({
+      members: { ayse: { role: 'owner', user: ayse.user }, can: { role: 'adult', user: can.user } },
+    });
+    expect((await found()).members).toMatchObject([{ role: 'owner', userId: can.userId }]);
+  });
+
+  test('is only who has said so: an invitation as a child keeps no adult from it', async () => {
+    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    const deniz = await kit.user('Deniz');
+    await deniz.patch('/me', { displayName: 'Deniz' });
+    const invited = { id: randomUUID(), role: 'child', guardian: true, email: deniz.email };
+    await ayse.post('/invites', invited);
+    await deniz.post('/families', { name: 'Demir' });
+  });
+});
+
 describe('who may do what', () => {
   /** What only an admin may do, with somebody else and with a place that is kept. Nothing is sent before `await`. */
   const forAdmins = (who: Client, other: { id: string }, place: { id: string; memberId: string }): Call[] => [

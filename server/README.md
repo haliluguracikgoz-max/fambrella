@@ -133,7 +133,7 @@ One is enough for a long time. `bash tool/check.sh load` measures it on GitHub: 
 
 For a moment the old version runs next to the new one, so a migration must leave tables that both can use. The phones hear that the server goes and connect to the new one within seconds; what was sent meanwhile waits for them.
 
-Reports are read in the running container: `railway ssh`, then `node scripts/reports.ts`.
+Reports are read in the running container: `railway ssh`, then `node scripts/reports.ts`. The same script removes a message, a recording or a photo, suspends an account or closes it. Without `--yes` it only says what would happen, and who could be in danger because of it.
 
 ### When a backup is put back
 

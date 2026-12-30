@@ -612,6 +612,30 @@ void main() {
     expect(find.text(app.l10n.coreCopy), findsNothing);
   });
 
+  testApp('one that we took away after a report says so, also to its author', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, familyId);
+    for (final (id, from) in [('f4', 'mehmet'), ('f5', 'ayse')]) {
+      arrive(
+        app,
+        messageJson(
+          id,
+          from: from,
+          at: at(8, from == 'ayse' ? 32 : 31),
+          deletedAt: at(9, 41),
+          isRemoved: true,
+        ),
+      );
+    }
+    await tester.settle();
+    expect(find.text(app.l10n.chatRemoved), findsExactly(2));
+    expect(find.text(app.l10n.chatDeleted), findsNothing);
+    expect(find.text(app.l10n.chatDeletedByMe), findsNothing);
+  });
+
   testApp('blocking says what stays, closes the field and can be undone', (
     tester,
     app,

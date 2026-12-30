@@ -50,5 +50,7 @@
   "@cannotOwn": "Handing over to a child, a caregiver or somebody who has not joined yet.",
   "cannotOwn": "Aile yalnızca katılmış bir yöneticiye, yetişkine ya da aile büyüğüne devredilebilir.",
   "@nameFirst": "Somebody without a name wants to found or join a family.",
-  "nameFirst": "Önce adını yaz. Ailen seni bu adla görecek."
+  "nameFirst": "Önce adını yaz. Ailen seni bu adla görecek.",
+  "@adultsFound": "Somebody of 13 to 17 wants to found a family. What they can do instead.",
+  "adultsFound": "Aileyi yalnızca 18 yaşını doldurmuş biri kurabilir. Bir yetişkin kursun, sonra seni davet etsin."
 }
