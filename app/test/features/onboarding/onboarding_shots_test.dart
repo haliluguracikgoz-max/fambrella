@@ -103,18 +103,17 @@ void main() {
     server
       ..user['displayName'] = 'Nermin'
       ..join();
-    app.settings.set('user.openSharing', '$_code $familyId');
   }
 
   page(
     'share',
-    '/i/$_code/sharing',
+    Links.startSharing,
     prepare: hasJoined,
     act: (tester, app) async => tester.tap(find.byType(FbSwitch).last),
   );
   page(
     'share_choice',
-    '/i/$_code/sharing',
+    Links.startSharing,
     looks: const [Look.tr, Look.trDark, Look.en],
     prepare: hasJoined,
     act: (tester, app) async => tester.tap(find.text('Mehmet')),
@@ -122,12 +121,9 @@ void main() {
 
   page(
     'share_child',
-    '/i/$_code/sharing',
+    Links.startSharing,
     looks: _few,
-    prepare: (app, server) {
-      server.join(me: 'zeynep');
-      app.settings.set('user.openSharing', '$_code $familyId');
-    },
+    prepare: (_, server) => server.join(me: 'zeynep'),
     act: (tester, app) async => tester.tap(find.byType(FbSwitch).first),
   );
 
