@@ -1,6 +1,6 @@
-/** What this module announces. Other modules may already listen, so do not rename; add what is missing. */
+import type { PlaceKind } from '../../db/schema/index.ts';
 
-export {};
+/** What this module announces. Other modules may already listen, so do not rename; add what is missing. */
 
 declare module '../../core/bus.ts' {
   interface BusEvents {
@@ -21,7 +21,29 @@ declare module '../../core/bus.ts' {
 
 declare module '../../core/ws.ts' {
   interface ScreenEvents {
-    'place.changed': { placeId: string };
-    'place.event': { memberId: string; placeId: string; kind: 'arrive' | 'leave' };
+    'place.changed': { id: string };
+    'place.event': { id: string; memberId: string };
+  }
+}
+
+declare module '../../core/feed.ts' {
+  interface FeedTypes {
+    'place.added': PlaceEntry;
+    'place.arrived': PlaceEntry;
+    'place.left': PlaceEntry;
+  }
+}
+export type PlaceEntry = { placeId: string; name: string; kind: PlaceKind };
+
+declare module '../../core/notify.ts' {
+  interface NotificationTypes {
+    'place.event': { placeId: string; memberId: string; kind: 'arrive' | 'leave' };
+  }
+}
+
+declare module '../../core/jobs.ts' {
+  interface JobPayload {
+    /** Somebody has been inside a place for a while and nothing more was heard: they have arrived. */
+    'place.settle': { familyId: string; memberId: string; placeId: string };
   }
 }

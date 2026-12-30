@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_avatar.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
+import 'package:fambrella/core/ui/fb_measure.dart';
 import 'package:fambrella/core/ui/fb_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
@@ -23,7 +25,7 @@ class FbCanopyPerson {
 
   final String id;
 
-  /// The first name.
+  /// The whole name. A panel that is too narrow for it shows the first word.
   final String name;
   final int colorIndex;
   final String? photoUrl;
@@ -38,7 +40,7 @@ class FbCanopyPerson {
 /// Lies at the very top of the screen, behind the clock. The umbrella turns until the
 /// lit panel hangs in the middle, above its person on the map; beyond the first and the
 /// last person hangs plain cloth. With nobody lit it starts with the first person. It
-/// can be turned by hand as well.
+/// can be turned by hand as well, and turns to whoever gets into danger.
 class FbCanopy extends StatefulWidget {
   const FbCanopy({
     required this.people,
@@ -81,6 +83,9 @@ class _Metrics {
   static const topGap = 8.0;
   static const avatar = 48.0;
   static const nameGap = 6.0;
+
+  /// Between a name and the seams.
+  static const nameSide = 4.0;
   static const bottomGap = 5.0;
 
   /// How far a lit panel comes down.
@@ -136,7 +141,17 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
     super.didUpdateWidget(oldWidget);
     _syncPanels(animate: true);
     _syncPulse();
-    if (_litIn(widget) != _litIn(oldWidget)) _turn();
+    final before = oldWidget.people.indexWhere((p) => p.id == _middle);
+    final wereInDanger = _inDanger(oldWidget);
+    final areInDanger = _inDanger(widget);
+    final found = areInDanger.whereNot(wereInDanger.contains).firstOrNull;
+    if (found != null) {
+      _middle = found;
+    } else if (widget.selectedId != oldWidget.selectedId ||
+        wereInDanger.isNotEmpty && areInDanger.isEmpty) {
+      _middle = widget.selectedId;
+    }
+    if (_middleIndex != before) _turn();
   }
 
   @override
@@ -177,23 +192,29 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
     }
   }
 
-  static int _litIn(FbCanopy canopy) =>
-      canopy.people.indexWhere((p) => p.id == canopy.selectedId);
+  /// Who stands in the middle: the lit person, and whoever gets into danger until somebody
+  /// is chosen.
+  late String? _middle = _inDanger(widget).firstOrNull ?? widget.selectedId;
+
+  int get _middleIndex => widget.people.indexWhere((p) => p.id == _middle);
+
+  static Iterable<String> _inDanger(FbCanopy canopy) =>
+      canopy.people.where((p) => p.state == FbPersonState.sos).map((p) => p.id);
 
   /// How far the umbrella can be turned: every panel can come to the middle. With nobody
-  /// lit it ends at the first and the last person.
+  /// there it ends at the first and the last person.
   (double, double) _range() {
     final g = _geometry;
     final last = (g.count - 1) * g.panel;
-    if (_litIn(widget) >= 0) return (0, last);
+    if (_middleIndex >= 0) return (0, last);
     final more = g.count * g.panel - g.view;
     return more < 0 ? (last / 2, last / 2) : (g.lead, g.lead + more);
   }
 
   /// Where the umbrella belongs, starting from where it stands [now].
   double _place(double? now) {
-    final lit = _litIn(widget);
-    if (lit >= 0) return lit * _geometry.panel;
+    final middle = _middleIndex;
+    if (middle >= 0) return middle * _geometry.panel;
     final (from, to) = _range();
     return (now ?? from).clamp(from, to);
   }
@@ -248,7 +269,7 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
             rtl: rtl,
             clock: top,
           );
-          // Another person or another screen: the lit panel stays in the middle.
+          // Another person or another screen: whoever is in the middle stays there.
           if (_isDrawn && geometry != _geometry) {
             _turn(animate: geometry.view == _geometry.view);
           }
@@ -260,6 +281,12 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
             ?widget.opening,
             for (final panel in _panels.values) panel.listenable,
           ]);
+          final names = namesThatFit(
+            context,
+            [for (final person in widget.people) person.name],
+            width: width - 2 * _Metrics.nameSide,
+            style: context.type.caption,
+          );
           return SizedBox(
             height: height,
             child: CustomPaint(
@@ -296,7 +323,14 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           for (final (i, person) in widget.people.indexed)
-                            _panel(context, geometry, i, person, repaint),
+                            _panel(
+                              context,
+                              geometry,
+                              i,
+                              person,
+                              names[i],
+                              repaint,
+                            ),
                           if (widget.onInvite != null)
                             _invite(context, geometry, count - 1, repaint),
                         ],
@@ -327,6 +361,7 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
     CanopyGeometry geometry,
     int index,
     FbCanopyPerson person,
+    String name,
     Listenable repaint,
   ) {
     final c = context.colors;
@@ -362,7 +397,7 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
           opening: widget.opening,
           drop: () => motion.drop,
           avatar: avatar,
-          label: person.name,
+          label: name,
           labelColor: () => emergency
               ? c.onSos
               : Color.lerp(c.onCanopy, c.onSun, motion.glow)!,
@@ -472,7 +507,9 @@ class _PanelContent extends StatelessWidget {
                   SizedBox(
                     height: metrics.nameLine,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: _Metrics.nameSide,
+                      ),
                       child: Text(
                         label,
                         maxLines: 1,

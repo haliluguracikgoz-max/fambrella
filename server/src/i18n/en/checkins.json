@@ -33,6 +33,7 @@
   "helpAt": "They said “I need help” at {time}",
   "helpWider": "They said “I need help”, and we haven't been able to reach anyone yet.",
   "quote": "“{note}”",
+  "quoteAt": "“{note}”, at {time}",
   "okTitle": "{name} is OK",
   "okNow": "They said “I'm OK”",
   "okAt": "They said “I'm OK” at {time}",

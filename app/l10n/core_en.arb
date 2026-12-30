@@ -192,6 +192,10 @@
   "@coreAndOthers": {
     "description": "{names} is a list of names"
   },
+  "coreMorePeople": "{n, plural, one{{n} more person} other{{n} more people}}",
+  "@coreMorePeople": {
+    "description": "Spoken for the last circle of a row of faces, \"+3\""
+  },
   "coreChooseTime": "Choose a time",
   "coreChooseDate": "Choose a date",
   "coreHour": "Hour",

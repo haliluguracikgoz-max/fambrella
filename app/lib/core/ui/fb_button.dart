@@ -1,5 +1,7 @@
 import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_measure.dart';
 import 'package:fambrella/core/ui/fb_tap.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
 
 enum _Kind {
@@ -13,7 +15,8 @@ enum _Kind {
 
 /// One primary button per screen, everything else is outline or quiet.
 ///
-/// The label says what happens ("Siren çal"). Long words wrap to two lines.
+/// The label says what happens ("Siren çal"). A long one takes a second line, it is never
+/// cut.
 class FbButton extends StatelessWidget {
   const FbButton(
     this.label, {
@@ -93,6 +96,12 @@ class FbButton extends StatelessWidget {
   final bool tall;
   final _Kind _kind;
 
+  /// Between the edge and the words.
+  static const _side = 20.0;
+
+  /// A short word in a small filled button would look like a square.
+  static const _narrowest = 104.0;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -113,13 +122,15 @@ class FbButton extends StatelessWidget {
     final fill = enabled || !filled ? background : c.line;
     final color = enabled ? foreground : c.inkSoft;
 
-    final text = Text(
-      label,
-      textAlign: TextAlign.center,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: (tall ? context.type.heading : context.type.label).tinted(color),
+    final text = FbWholeWords(
+      balanced: true,
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: (tall ? context.type.heading : context.type.label).tinted(color),
+      ),
     );
+    final margin = _InPair.of(context) ? 10.0 : _side;
     final content = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -144,6 +155,7 @@ class FbButton extends StatelessWidget {
       pressedColor: filled ? c.onAction.withValues(alpha: 0.14) : null,
       child: ConstrainedBox(
         constraints: BoxConstraints(
+          minWidth: dense && filled ? _narrowest : 0,
           minHeight: dense
               ? 40
               : tall
@@ -152,7 +164,7 @@ class FbButton extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: dense ? 14 : 20,
+            horizontal: dense ? 14 : margin,
             vertical: dense ? 6 : 12,
           ),
           child: Stack(
@@ -178,6 +190,100 @@ class FbButton extends StatelessWidget {
           : button,
     );
   }
+}
+
+/// Two buttons side by side, equally wide and equally high: "Ara" and "Mesaj".
+class FbTwoButtons extends StatelessWidget {
+  const FbTwoButtons(this.first, this.second, {super.key});
+
+  final FbButton first;
+  final FbButton second;
+
+  @override
+  Widget build(BuildContext context) => _InPair(
+    child: IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: FbSpace.item,
+        children: [
+          Expanded(child: first),
+          Expanded(child: second),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Has less room at the sides of its words.
+class _InPair extends InheritedWidget {
+  const _InPair({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_InPair>() != null;
+
+  @override
+  bool updateShouldNotify(_InPair oldWidget) => false;
+}
+
+/// Yes and no of the same weight: side by side, the quiet "no" at the start. Where the
+/// words need more room they stand below each other, "yes" on top.
+class FbAnswers extends StatelessWidget {
+  const FbAnswers({
+    required this.no,
+    required this.onNo,
+    required this.yes,
+    required this.onYes,
+    this.busy = false,
+    super.key,
+  });
+
+  final String no;
+  final VoidCallback? onNo;
+  final String yes;
+  final VoidCallback? onYes;
+
+  /// Shows progress in place of [yes] and ignores both.
+  final bool busy;
+
+  /// 1 to 1.4.
+  static const _shares = (no: 5, yes: 7);
+
+  @override
+  Widget build(BuildContext context) {
+    final noButton = FbButton.quiet(
+      no,
+      expand: true,
+      onPressed: busy ? null : onNo,
+    );
+    final yesButton = FbButton(yes, busy: busy, onPressed: onYes);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final share =
+            (constraints.maxWidth - FbSpace.x2) / (_shares.no + _shares.yes);
+        final besideEachOther =
+            context.textScale <= 1.15 &&
+            _isOneLine(context, no, share * _shares.no) &&
+            _isOneLine(context, yes, share * _shares.yes);
+        return besideEachOther
+            ? Row(
+                spacing: FbSpace.x2,
+                children: [
+                  Expanded(flex: _shares.no, child: noButton),
+                  Expanded(flex: _shares.yes, child: yesButton),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: FbSpace.x2,
+                children: [yesButton, noButton],
+              );
+      },
+    );
+  }
+
+  static bool _isOneLine(BuildContext context, String words, double width) =>
+      widthOf(context, words, context.type.label) <= width - 2 * FbButton._side;
 }
 
 /// The small round progress sign, for buttons and short waits.
