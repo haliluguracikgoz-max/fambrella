@@ -5,13 +5,14 @@ body { margin: 0; font: 500 15px/20px system-ui, sans-serif; color: var(--ink); 
 #map { position: fixed; inset: 0; background: var(--card); }
 
 #controls {
-  position: fixed; inset-block-start: 20px; inset-inline-start: 20px; display: flex; flex-wrap: wrap;
+  position: fixed; inset-block-start: 20px; inset-inline-start: 20px; display: flex; max-inline-size: calc(100% - 40px);
   background: var(--card); border-radius: 16px; box-shadow: 0 6px 24px rgb(20 30 51 / 10%);
 }
+#controls label { min-inline-size: 0; }
 #controls label + label { border-inline-start: 1px solid var(--line); }
 #controls span { position: absolute; clip-path: inset(50%); }
 #controls select {
-  min-height: 48px; padding-inline: 14px; border: 0; border-radius: 16px; background: var(--card); color: var(--ink);
+  max-inline-size: 100%; min-height: 48px; padding-inline: 14px; border: 0; border-radius: 16px; background: var(--card); color: var(--ink);
   font: inherit; cursor: pointer;
 }
 #controls select:focus-visible { outline: 2px solid #2d5bd8; outline-offset: -2px; }
