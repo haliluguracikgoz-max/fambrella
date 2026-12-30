@@ -450,7 +450,11 @@ void main() {
 
     Future<void> openMe(WidgetTester tester, TestApp app) async {
       only(app);
-      await app.open(tester, path: Links.member('ayse'));
+      await app.open(
+        tester,
+        path: Links.member('ayse'),
+        leadsTo: Links.home,
+      );
       await tester.settle();
     }
 
@@ -505,7 +509,7 @@ void main() {
       await tester.settle();
       await tester.tap(find.text('İyiyim'));
       await tester.settle();
-      expect(app.path, Links.member('ayse'));
+      expect(app.path, Links.home);
       expect(find.text('Ailene haber verildi'), findsOneWidget);
     });
   });
