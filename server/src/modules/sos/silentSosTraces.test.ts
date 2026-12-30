@@ -187,8 +187,14 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
     await zeynep.phone.online();
   }
   await zeynep.phone.beat();
-  await zeynep.phone.at(north(metres + 100));
   await look('it is over');
+  // She rests, so her phone gives signs of life without a new position.
+  await kit.clock.advance('11m');
+  await zeynep.phone.beat();
+  await look('while she rests');
+  await kit.clock.advance('1m');
+  await zeynep.phone.at(north(metres + 100));
+  await look('when she goes on');
   await kit.clock.advance('1h');
   // A phone answers the server's pings at moments of its own, counted from when it connected.
   await zeynep.phone.beat();

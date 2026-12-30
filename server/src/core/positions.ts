@@ -128,11 +128,11 @@ export function createPositions(ctx: Ctx): Positions {
     return row ? toPoint(row) : null;
   };
 
-  /** `atRestSince`: the person is where they were at that time, so nobody has to think about it. */
+  /** `copied`: the person is still where that point was, so nobody has to think about it. */
   const take = async (
     device: { id: string; userId: string },
     points: LocPoint[],
-    atRestSince: Date | null,
+    copied: typeof table.$inferSelect | null,
   ) => {
     const now = ctx.clock.now();
     if (points.length === 0 || (await ctx.phones.locating(device.userId)) !== device.id) return;
@@ -142,7 +142,7 @@ export function createPositions(ctx: Ctx): Positions {
     // where it was before.
     const sightsNow = watchers.map(({ sightAt }) => sightAt(now));
     const wasSeenSince = (at: Date) => sightsNow.some(({ view, since }) => view !== 'none' && since <= at);
-    if (atRestSince && !wasSeenSince(atRestSince)) return;
+    if (copied && !wasSeenSince(copied.at)) return;
     const silences = await ctx.emergencies.silences(device.userId);
     // Neither what was recorded meanwhile nor what arrives meanwhile: their connection to the phone is gone.
     const isKept = (viewerId: string, at: Date) =>
@@ -178,7 +178,9 @@ export function createPositions(ctx: Ctx): Positions {
           visibleTo: watchers
             .filter(({ sightAt }) => sightAt(point.at).view === 'precise')
             .map(({ viewer }) => viewer.id)
-            .filter((id) => isKept(id, point.at)),
+            // A copy is for those who have seen the original. After a silent SOS the others would see their first
+            // point marked as one at which the phone had rested, and know that we had kept the way there from them.
+            .filter((id) => isKept(id, point.at) && (copied?.visibleTo.includes(id) ?? true)),
         })),
       )
       .onConflictDoNothing({ target: [table.deviceId, table.at] })
@@ -208,7 +210,7 @@ export function createPositions(ctx: Ctx): Positions {
         if (sighting) ctx.ws.toMembers([viewer.id], { type: 'location.updated', familyId, data: sighting });
       }
     }
-    if (atRestSince) return;
+    if (copied) return;
     const members = await ctx.access.memberships(device.userId);
     await ctx.bus.emit('location.received', {
       userId: device.userId,
@@ -236,7 +238,7 @@ export function createPositions(ctx: Ctx): Positions {
       if (isBlind || !last || last.motion === 'walking' || last.motion === 'vehicle') return;
       if (last.at > plus(now, `-${STILL_EVERY}`) || last.at < plus(now, `-${SILENT_AFTER}`)) return;
       const rest = { speed: null, heading: null, motion: 'still', source: 'still' } as const;
-      await take(device, [{ ...toPoint(last), at: now, ...rest }], last.at);
+      await take(device, [{ ...toPoint(last), at: now, ...rest }], last);
     },
 
     async current(viewer, subjects) {
