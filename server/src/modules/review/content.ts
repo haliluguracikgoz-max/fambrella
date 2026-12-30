@@ -8,7 +8,12 @@ import type { Duration } from '../../core/time.ts';
 
 export const FAMILY = 'Our family';
 export const PLACES = { home: 'Home', library: 'Library' };
-export const APPOINTMENT = { title: 'Dinner at Grandma’s', at: '18:30', lasts: '2h', remindMin: [60] } as const;
+export const APPOINTMENT = {
+  title: 'Dinner at Grandma’s',
+  at: '18:30',
+  lasts: '2h',
+  remindMin: [60],
+} as const;
 export const SHOPPING = ['Milk', 'Bread', 'Tomatoes'];
 
 /** The last one is news for whoever comes. */

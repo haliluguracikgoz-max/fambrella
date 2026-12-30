@@ -59,9 +59,14 @@ export async function setUp(ctx: Ctx, cast: Cast, kateUser: string, tom: Tom): P
   await ctx.db.transaction(async (tx) => {
     await takeAway(ctx, cast, both);
     const plan = ctx.env.REVIEW_ACCOUNTS.find(({ email }) => email === cast.address)?.plus ? 'plus' : 'free';
-    await tx
-      .insert(families)
-      .values({ id: cast.familyId, name: FAMILY, plan, review: true, createdBy: kateUser, createdAt: founded });
+    await tx.insert(families).values({
+      id: cast.familyId,
+      name: FAMILY,
+      plan,
+      review: true,
+      createdBy: kateUser,
+      createdAt: founded,
+    });
     const seat = { familyId: cast.familyId, status: 'invited', createdAt: founded } as const;
     await tx.insert(members).values([
       { ...seat, id: cast.kateId, displayName: 'Kate', role: 'owner', colorIndex: 0 },
@@ -78,7 +83,11 @@ export async function setUp(ctx: Ctx, cast: Cast, kateUser: string, tom: Tom): P
       preparedId: cast.tomId,
     });
     // They have known each other for a while, so what Tom did meanwhile and what they wrote is there to be seen.
-    await tx.update(members).set({ joinedAt: founded }).where(eq(members.familyId, cast.familyId));
+    await tx.update(members).set({ joinedAt: founded }).where(eq(members.id, cast.kateId));
+    await tx
+      .update(members)
+      .set({ joinedAt: plus(founded, '10m') })
+      .where(eq(members.id, cast.tomId));
     await tx.update(shares).set({ modeSince: founded }).where(eq(shares.familyId, cast.familyId));
 
     const place = {
@@ -113,10 +122,7 @@ export async function setUp(ctx: Ctx, cast: Cast, kateUser: string, tom: Tom): P
 
 /** Everything the two have, as when an account is deleted, except that they stay signed in. */
 async function takeAway(ctx: Ctx, cast: Cast, both: string[]): Promise<void> {
-  const theirs = ctx.db
-    .select({ id: members.familyId })
-    .from(members)
-    .where(inArray(members.userId, both));
+  const theirs = ctx.db.select({ id: members.familyId }).from(members).where(inArray(members.userId, both));
   const old = await ctx.db
     .select({ id: families.id })
     .from(families)
@@ -145,8 +151,14 @@ async function takeAway(ctx: Ctx, cast: Cast, both: string[]): Promise<void> {
   await ctx.db.delete(consents).where(and(inArray(consents.userId, both), eq(consents.kind, 'health')));
   const [kateUser = '', tomUser = ''] = both;
   const plain = { phone: null, photoId: null, suspendedAt: null };
-  await ctx.db.update(users).set({ ...plain, displayName: 'Kate' }).where(eq(users.id, kateUser));
-  await ctx.db.update(users).set({ ...plain, displayName: 'Tom' }).where(eq(users.id, tomUser));
+  await ctx.db
+    .update(users)
+    .set({ ...plain, displayName: 'Kate' })
+    .where(eq(users.id, kateUser));
+  await ctx.db
+    .update(users)
+    .set({ ...plain, displayName: 'Tom' })
+    .where(eq(users.id, tomUser));
 }
 
 async function writeTalk(ctx: Ctx, cast: Cast, now: Date): Promise<void> {

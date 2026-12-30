@@ -25,7 +25,8 @@ export async function rename(ctx: Ctx, me: Member, name: string): Promise<void> 
  * one of them enters would be rung and written to by all the others.
  */
 export async function requireMayHaveNumber(ctx: Ctx, userId: string): Promise<void> {
-  if (await ctx.accounts.isReview(userId)) throw new AppError('conflict', { text: { key: 'review.noNumbers' } });
+  if (await ctx.accounts.isReview(userId))
+    throw new AppError('conflict', { text: { key: 'review.noNumbers' } });
 }
 
 /** What is different now. The same again, because the answer was lost, needs no right and no message. */

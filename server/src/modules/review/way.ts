@@ -22,7 +22,11 @@ const WAY: Point[] = [
   { lat: 53.343428, lng: -6.245784 },
   { lat: 53.343348, lng: -6.245394 },
 ];
-const LEGS = WAY.slice(1).map((to, i) => ({ from: WAY[i] ?? to, to, metres: metresBetween(WAY[i] ?? to, to) }));
+const LEGS = WAY.slice(1).map((to, i) => ({
+  from: WAY[i] ?? to,
+  to,
+  metres: metresBetween(WAY[i] ?? to, to),
+}));
 const LENGTH = LEGS.reduce((sum, leg) => sum + leg.metres, 0);
 
 /** At this share of the way from home to the library. */

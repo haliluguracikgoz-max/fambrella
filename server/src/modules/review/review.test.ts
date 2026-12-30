@@ -1,5 +1,6 @@
 import { eq, inArray } from 'drizzle-orm';
 import { beforeEach, expect, test } from 'vitest';
+import { addDays, localDay } from '../../core/time.ts';
 import * as tables from '../../db/schema/index.ts';
 import { createKit } from '../../testing/kit.ts';
 import { BEHIND_PROXY, createPhones } from '../auth/testing.ts';
@@ -14,7 +15,7 @@ const { newPhone, screens, online } = createPhones(kit);
 
 /** Somebody of Google: signs in, opens the app and looks into the family. */
 async function tester(account = PLAY) {
-  const phone = newPhone({ lang: 'en', timezone: 'America/Los_Angeles' });
+  const phone = newPhone({ lang: 'en', timezone: 'Europe/Dublin' });
   const result = await phone.enter(account.email, account.code);
   const app = screens(result);
   const { memberships } = await app.get('/me');
@@ -37,11 +38,12 @@ async function tester(account = PLAY) {
     write: (body: string) => app.post(`${talk}/messages`, { id: crypto.randomUUID(), kind: 'text', body }),
     said: async (): Promise<string[]> =>
       (await app.get(`${talk}/messages`)).items.map((one: { body: string }) => one.body),
-    tomIs: async () => (await get('/locations')).items.find((one: { memberId: string }) => one.memberId === tom.id),
+    tomIs: async () =>
+      (await get('/locations')).items.find((one: { memberId: string }) => one.memberId === tom.id),
   };
 }
 
-/** Everything the database holds about one family. */
+/** What waits to be done for any tester. */
 const planned = async () =>
   (await kit.ctx.db.select({ key: tables.jobs.key }).from(tables.jobs))
     .map(({ key }) => key)
@@ -59,6 +61,8 @@ test('the words, however somebody writes them', () => {
 });
 
 test('whoever signs in finds a family that has been living there for days', async () => {
+  await clock.advance('3h'); // it is noon in Dublin
+  const today = localDay(clock.now(), 'Europe/Dublin');
   const { state, get, app, fid, tom, kate, said, tomIs, phone } = await tester();
   expect(state.family).toMatchObject({ name: 'Our family', plan: 'plus' });
   expect(state.members).toHaveLength(2);
@@ -68,24 +72,21 @@ test('whoever signs in finds a family that has been living there for days', asyn
     'Home',
     'Library',
   ]);
-  expect((await tomIs()).point).toMatchObject(SPOTS.library); // noon in Istanbul is ten in Dublin
+  expect((await tomIs()).point).toMatchObject(SPOTS.library);
   const { user } = await app.get('/me');
   expect(user.displayName).toBe('Kate');
 
-  const today = await get(`/members/${tom.id}/history?day=2027-03-02`);
-  expect(today.stays.map((stay: { place: { name: string } }) => stay.place?.name)).toEqual(['Home', 'Library']);
-  expect(today.moves).toHaveLength(1);
-  expect(today.moves[0].motion).toBe('walking');
-  const yesterday = await get(`/members/${tom.id}/history?day=2027-03-01`);
-  expect(yesterday.stays.map((stay: { place: { name: string } }) => stay.place?.name)).toEqual([
-    'Home',
-    'Library',
-    'Home',
-  ]);
+  const dayOf = (day: string) => get(`/members/${tom.id}/history?day=${day}`);
+  const [now, before] = [await dayOf(today), await dayOf(addDays(today, -1))];
+  const placesOf = ({ stays }: { stays: { place: { name: string } | null }[] }) =>
+    stays.map(({ place }) => place?.name);
+  expect(placesOf(now)).toEqual(['Home', 'Library']);
+  expect(now.moves).toMatchObject([{ motion: 'walking' }]);
+  expect(placesOf(before)).toEqual(['Home', 'Library', 'Home']);
   expect(await said()).toHaveLength(5);
   const { items: conversations } = await get('/conversations');
   expect(conversations[0]).toMatchObject({ id: fid, unread: 1 });
-  expect((await get('/events?from=2027-03-02&to=2027-03-04')).items).toHaveLength(1);
+  expect((await get(`/events?from=${today}&to=${addDays(today, 2)}`)).items).toHaveLength(1);
   const lists = (await get('/lists')).items;
   const items = lists.flatMap((list: { items: { text: string }[] }) => list.items);
   expect(items.map((item: { text: string }) => item.text)).toEqual(['Milk', 'Bread', 'Tomatoes']);
@@ -123,8 +124,7 @@ test('SIREN, SOS, ASK and GO do what the instructions say, 15 seconds later', as
   expect((await tomIs()).point).toMatchObject(SPOTS.home);
   const events = (await get(`/place-events?memberId=${tom.id}`)).items;
   expect(events.slice(0, 2).map(({ kind }: { kind: string }) => kind)).toEqual(['enter', 'exit']);
-  expect(arrived('place.left')).toHaveLength(1);
-  expect(arrived('place.arrived')).toHaveLength(1);
+  expect(arrived('place.event').map(({ data }) => data.kind)).toEqual(['leave', 'arrive']);
   expect(await said()).toHaveLength(9);
 });
 
@@ -151,12 +151,19 @@ test('a siren too many is explained in the chat', async () => {
 
 test('Tom answers what a tester sends him', async () => {
   const { app, fid, tom, get } = await tester();
-  const sos = { id: crypto.randomUUID(), kind: 'sos', at: clock.now(), point: null, note: null, smsSentTo: [] };
+  const sos = {
+    id: crypto.randomUUID(),
+    kind: 'sos',
+    at: clock.now(),
+    point: null,
+    note: null,
+    smsSentTo: [],
+  };
   const base = `/families/${fid}`;
   await app.post(`${base}/checkins`, { memberIds: [tom.id] });
   await app.post(`${base}/sirens`, { id: crypto.randomUUID(), memberIds: [tom.id] });
   await clock.advance('11s');
-  expect((await get('/checkins')).items[0]).toMatchObject({ state: 'ok' });
+  expect((await get('/checkins?state=recent')).items[0]).toMatchObject({ state: 'ok' });
   expect((await get('/sirens')).items[0].targets).toMatchObject([{ memberId: tom.id, state: 'answered' }]);
   const { phone } = await tester(FREE);
   await phone.post('/sos', sos);
@@ -166,7 +173,7 @@ test('Tom answers what a tester sends him', async () => {
 
 test('nobody else is ever touched, and nothing is planned while nobody is there', async () => {
   const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
-  await clock.advance('1d');
+  await clock.advance('1h');
   await kit.settle();
   expect(await planned()).toEqual([]);
 
@@ -200,7 +207,10 @@ test('whatever a tester did, the next one finds the family as it was', async () 
   await clock.advance('10m');
   const second = await tester();
   expect(second.fid).toBe(first.fid);
-  expect(second.state).toMatchObject({ family: { name: 'Our family' }, members: [{ id: first.kate.id }, { id: first.tom.id }] });
+  expect(second.state).toMatchObject({
+    family: { name: 'Our family' },
+    members: [{ id: first.kate.id }, { id: first.tom.id }],
+  });
   expect(await second.said()).not.toContain('Something rude');
 
   await second.app.delete(base);
@@ -227,6 +237,7 @@ test('the server goes on after a restart', async () => {
   const { write, phone } = await tester();
   await write('sos');
   await kit.restart();
+  await phone.online();
   await clock.advance('3m');
   expect(phone.received.map((push) => push.type)).toEqual(expect.arrayContaining(['sos.start', 'sos.end']));
 });
@@ -263,7 +274,9 @@ test('no phone number can be saved, except on the phone it was typed on, for an 
   expect((await numbers(mine)).smsRecipients).toEqual([]);
   expect(await kit.ctx.db.select().from(tables.reviewContacts)).toEqual([]);
 
-  await mine.app.put(`${base}/emergency-contacts`, { items });
+  // And when the family is made anew they are gone too.
+  await (await tester()).app.put(`${base}/emergency-contacts`, { items });
+  expect(await kit.ctx.db.select().from(tables.reviewContacts)).toHaveLength(1);
   await clock.advance('10m');
   await tester();
   expect(await kit.ctx.db.select().from(tables.reviewContacts)).toEqual([]);

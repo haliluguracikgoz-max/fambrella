@@ -84,7 +84,12 @@ export function createTom(ctx: Ctx, app: App, cast: Cast, hears: (envelope: Enve
     return session;
   };
 
-  const call = async (method: Method, url: string, authorization: string, body?: unknown): Promise<Answer> => {
+  const call = async (
+    method: Method,
+    url: string,
+    authorization: string,
+    body?: unknown,
+  ): Promise<Answer> => {
     const payload = body === undefined ? {} : { payload: body as object };
     const response = await app.inject({ method, url, headers: { authorization }, ...payload });
     const answer = response.body === '' ? null : JSON.parse(response.body);

@@ -33,6 +33,8 @@ export function eyesOf(viewer, other) {
   const began = { mail: null, envelopes: phone.envelopes.all().length, events: screen.events.all().length };
   const tidy = (key, value) => {
     if (MACHINERY.test(key)) return undefined;
+    // Everybody of one round is told at the same moment, and then they stand in the order of their ids, which is chance.
+    if (key === 'told') return value.toSorted((a, b) => known(a.memberId).localeCompare(known(b.memberId)));
     return typeof value === 'string' ? value.replace(UUID, known).replace(/[\w.]+@example\.com/g, 'address') : value;
   };
 

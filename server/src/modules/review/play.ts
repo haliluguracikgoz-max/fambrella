@@ -67,7 +67,10 @@ export function play(app: App, ctx: Ctx): void {
     return latest ? nearest(latest) : 'home';
   };
   const report = async (cast: Cast, stop: Stop): Promise<void> => {
-    await tomOf(cast).phone('/locations', { points: [resting(ctx.clock.now(), stop, 'live')], battery: null });
+    await tomOf(cast).phone('/locations', {
+      points: [resting(ctx.clock.now(), stop, 'live')],
+      battery: null,
+    });
   };
 
   /** What changes the whole family happens one after the other. */
@@ -95,7 +98,9 @@ export function play(app: App, ctx: Ctx): void {
     }
     await rest(cast);
     const now = ctx.clock.now();
-    const [tonight, tomorrow] = [0, 1].map((days) => momentOf(addDays(localDay(now, ZONE), days), NIGHT, ZONE));
+    const [tonight, tomorrow] = [0, 1].map((days) =>
+      momentOf(addDays(localDay(now, ZONE), days), NIGHT, ZONE),
+    );
     if (!tonight || !tomorrow) return;
     const runAt = tonight > now ? tonight : tomorrow;
     await ctx.jobs.ensure({
@@ -121,7 +126,8 @@ export function play(app: App, ctx: Ctx): void {
     if (!cast) return;
     await inTurn(cast, async () => {
       const tomUser = await tomOf(cast).userId();
-      if (isSomebodyThere(cast, userId) && (await isWhole(ctx, cast, userId, tomUser))) await repair(ctx, cast);
+      if (isSomebodyThere(cast, userId) && (await isWhole(ctx, cast, userId, tomUser)))
+        await repair(ctx, cast);
       else await renew(cast, userId);
       await arrive(cast);
     });
@@ -149,7 +155,12 @@ export function play(app: App, ctx: Ctx): void {
     ctx.background.add(inTurn(cast, () => arrive(cast)));
   });
 
-  const act = async (cast: Cast, tom: Tom, text: string | null, messageId: string): Promise<Answer | null> => {
+  const act = async (
+    cast: Cast,
+    tom: Tom,
+    text: string | null,
+    messageId: string,
+  ): Promise<Answer | null> => {
     const id = cast.id(`answer to ${messageId}`);
     const now = ctx.clock.now();
     switch (wordIn(text)) {
@@ -204,7 +215,11 @@ export function play(app: App, ctx: Ctx): void {
       const answer = await act(cast, tom, text, messageId);
       if (!answer?.message) return;
       const id = cast.id(`words for ${messageId}`);
-      await tom.app('POST', `/conversations/${conversationId}/messages`, { id, kind: 'text', body: answer.message });
+      await tom.app('POST', `/conversations/${conversationId}/messages`, {
+        id,
+        kind: 'text',
+        body: answer.message,
+      });
     },
     alone,
   );
