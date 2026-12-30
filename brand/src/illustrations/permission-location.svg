@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- The crosshair that means "my position", with a check mark: allowed. -->
+  <use href="_shelter.svg#shelter"/>
+  <path fill="var(--body,#FFFFFF)" d="M94 101H106V110.6A32.5 32.5 0 0 1 131.9 136.5H141V148.5H131.9A32.5 32.5 0 0 1 106 174.4V183.5H94V174.4A32.5 32.5 0 0 1 68.1 148.5H59V136.5H68.1A32.5 32.5 0 0 1 94 110.6Z"/>
+  <circle cx="100" cy="142.5" r="17" fill="none" stroke="var(--detail,#141E33)" stroke-width="5.6"/>
+  <circle cx="100" cy="142.5" r="7" fill="var(--detail,#141E33)"/>
+  <circle cx="133.5" cy="167" r="19.5" fill="var(--disc,#E3E7EF)"/>
+  <circle cx="133.5" cy="167" r="15" fill="var(--ink,#141E33)"/>
+  <path fill="none" stroke="var(--disc,#E3E7EF)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M127.1 167.1L131.7 171.7L140.3 162.7"/>
+</svg>

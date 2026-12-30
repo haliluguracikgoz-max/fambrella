@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- A house: home is where the family is. -->
+  <use href="_shelter.svg#shelter"/>
+  <path fill="var(--body,#FFFFFF)" d="M104.34 105.43L139.58 133.3A9 9 0 0 1 143 140.36L143 173A10 10 0 0 1 133 183L67 183A10 10 0 0 1 57 173L57 140.36A9 9 0 0 1 60.42 133.3L95.66 105.43A7 7 0 0 1 104.34 105.43Z"/>
+  <path fill="var(--detail,#141E33)" d="M89 183V164A11 11 0 0 1 111 164V183.4H89Z"/>
+  <circle cx="100" cy="136" r="6.5" fill="var(--tone,#A3ADC4)"/>
+</svg>
