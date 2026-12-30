@@ -233,12 +233,103 @@ describe('SOS', () => {
     await phone.rang.none('dose', { during: 0 });
     phone.network.back();
     await phone.link.diary.next('welcome');
-    await send('chat');
+    await phone.settled();
+    const { id } = await send('chat');
     await phone.envelopes.next('chat.message');
     assert.equal(phone.betrayals.length, 1, 'the phone notices what should never have been sent');
+    assert.equal(phone.shown.size, 0);
+    assert.equal((await states(id)).shown, undefined);
     await phone.safe();
+    assert.equal(phone.shown.size, 1);
     await phone.world.pass('1 min');
     await phone.rang.next('dose');
+  });
+});
+
+describe('ringing', () => {
+  it('says whether the sound really played', async () => {
+    const loud = await send('siren.start');
+    await phone.alarms.next('siren.start');
+    phone.ringer = 'total_silence';
+    const mute = await send('siren.start');
+    await phone.envelopes.next(({ id }) => id === mute.id);
+    await sleep(50);
+    assert.ok((await states(loud.id)).ringing);
+    assert.ok((await states(mute.id)).failed && !(await states(mute.id)).ringing);
+    await phone.alarms.none('siren.start', { during: 0 });
+  });
+
+  it('is heard in silent mode', async () => {
+    phone.ringer = 'silent';
+    await send('siren.start');
+    await phone.alarms.next('siren.start');
+  });
+
+  it('shows a quiet alarm without a sound', async () => {
+    const { id } = await send('sos.start', { 'data.quiet': true });
+    await phone.envelopes.next('sos.start');
+    await sleep(50);
+    assert.ok((await states(id)).shown && !(await states(id)).ringing);
+    await phone.alarms.none('sos.start', { during: 0 });
+  });
+});
+
+describe('a stopped protection', () => {
+  it('sends nothing, still rings its own reminders, and an SOS switches it on again', async () => {
+    await server.control('config', { 'tracking.enabled': true, reminder: 60 });
+    await phone.configured(({ reminders }) => reminders.length === 1);
+    await phone.pause().catch(() => {}); // the mock server does not know this call yet
+    await phone.goTo(HOME);
+    await phone.use();
+    await phone.world.pass('20 min');
+    const after = phone.calls.slice(phone.calls.findIndex(({ path }) => path === '/device/pause') + 1);
+    assert.deepEqual(after.map(({ path }) => path), []);
+    await phone.rang.next('dose');
+    await phone.sos();
+    assert.equal(phone.paused, false);
+    await phone.link.diary.next('welcome');
+  });
+});
+
+describe('an SMS', () => {
+  const start = async (options) => {
+    await server.control('config', { 'sos.serverTimeoutMs': 300 });
+    await phone.configured(({ sos }) => sos.serverTimeoutMs === 300);
+    phone.followUpMs = 400;
+    return phone.sos(options);
+  };
+  const reach = (reached, unreached) => send('sos.reach', { sosId: phone.emergency.id, 'data.reached': reached, 'data.unreached': unreached });
+  const NERMIN = { memberId: 'm-nermin', name: 'Nermin', phone: '+90 555 000 00 02' };
+
+  it('goes to everybody when nobody was reached in time', async () => {
+    await start();
+    await sleep(600);
+    assert.equal(phone.sms.length, 2);
+  });
+
+  it('goes only to those who were not reached when somebody was', async () => {
+    await start();
+    await reach(['m-mehmet'], [NERMIN]);
+    await sleep(600);
+    assert.deepEqual(phone.sms.map(({ to }) => to), [NERMIN.phone]);
+  });
+
+  it('is not sent for a silent SOS that reached somebody', async () => {
+    await start({ kind: 'silent' });
+    await reach(['m-mehmet'], [NERMIN]);
+    await sleep(600);
+    assert.equal(phone.sms.length, 0);
+  });
+
+  it('follows "Yardım lazım" when the server does not answer', async () => {
+    await server.control('config', { 'sos.serverTimeoutMs': 300 });
+    await phone.configured(({ sos }) => sos.serverTimeoutMs === 300);
+    await send('checkin.ask');
+    const question = await phone.envelopes.next('checkin.ask');
+    phone.network.lose();
+    const sos = await phone.press(question, 'Yardım lazım');
+    assert.equal(sos.kind, 'sos');
+    assert.equal(phone.sms.length, 2);
   });
 });
 

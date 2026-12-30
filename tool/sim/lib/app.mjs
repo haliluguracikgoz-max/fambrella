@@ -4,6 +4,9 @@ import { randomUUID } from 'node:crypto';
 import { NoAnswer } from './net.mjs';
 import { ms, sleep } from './time.mjs';
 
+/** The version of the terms that going on from the first screen accepts. */
+const TERMS = '1';
+
 /** The server said no. */
 export class Refused extends Error {
   name = 'Refused';
@@ -39,7 +42,7 @@ export class App {
   }
 
   async verify(email, code) {
-    const result = await this.post('/auth/verify', { email, code, device: this.device });
+    const result = await this.post('/auth/verify', { email, code, device: this.device, terms: TERMS });
     const { accessToken, accessExpiresAt, refreshToken, user } = result;
     this.session = { accessToken, accessExpiresAt, refreshToken };
     this.user = user;
@@ -76,6 +79,11 @@ export class App {
     const answer = await this.ask(method, path, body);
     if (answer.status >= 400) throw new Refused(`${method} ${path}`, answer);
     return answer.body;
+  }
+
+  /** Says yes or no to the storage of medicines, health card and mood. */
+  consent(kind, given = true) {
+    return this.put(`/me/consents/${kind}`, { version: TERMS, given });
   }
 
   /** `{ status, body }`, whatever the server says. `/v1` is added here. */

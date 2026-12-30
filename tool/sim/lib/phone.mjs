@@ -8,23 +8,35 @@ import { Link } from './link.mjs';
 import { NoAnswer } from './net.mjs';
 import { iso, ms, sleep } from './time.mjs';
 
-const GUARDS = ['notifications', 'location', 'backgroundLocation', 'exactAlarm', 'fullScreen', 'silentOverride', 'battery', 'motion', 'sms'];
+const GUARDS = [
+  'notifications', 'location', 'backgroundLocation', 'exactAlarm', 'fullScreen', 'silentOverride', 'battery', 'motion', 'sms', 'unused',
+];
+
+/** All that a stopped phone still says. */
+const EVEN_STOPPED = /^\/device\/(pause|sos)\b/;
+
+/** All that may arrive on a phone while somebody next to it must not notice the silent SOS. */
+const UNNOTICED = ['config.changed', 'live.start', 'live.end', 'sos.reach', 'cancel'];
+
+const button = (label, token, id) => token && { id, label, kind: 'server', token };
+const dial = (label, phone) => phone && { label, kind: 'dial', phone };
 
 /** The buttons a full-screen card draws by itself, next to those in `notify.actions`. */
 const CARD = {
-  'siren.start': ({ answerToken }) => [['Buradayım', answerToken]],
-  'sos.start': ({ comingToken, seenToken, phone }) => [['Geliyorum', comingToken], ['Gördüm', seenToken], ['Ara', null, phone]],
-  'checkin.ask': ({ okToken, helpToken }) => [['İyiyim', okToken], ['Yardım lazım', helpToken]],
-  'timer.due': ({ okToken }) => [['İyiyim', okToken]],
-  'timer.alert': ({ phone }) => [['Ara', null, phone]],
+  'siren.start': ({ answerToken }) => [button('Buradayım', answerToken)],
+  'sos.start': ({ comingToken, seenToken, phone }) => [button('Geliyorum', comingToken), button('Gördüm', seenToken), dial('Ara', phone)],
+  'checkin.ask': ({ okToken, helpToken }) => [button('İyiyim', okToken), button('Yardım lazım', helpToken, 'help')],
+  'timer.due': ({ okToken }) => [button('İyiyim', okToken)],
+  'timer.alert': ({ phone }) => [dial('Ara', phone)],
 };
 
 export class Phone {
   on = false;
+  paused = false; //              the person stopped the protection
   config = null;
   skew = 0; //                    how wrong its clock is, in ms
   battery = { pct: 80, charging: false };
-  ringer = 'normal';
+  ringer = 'normal'; //           'normal', 'vibrate', 'silent' or 'total_silence'
   guards = Object.fromEntries(GUARDS.map((guard) => [guard, 'ok']));
   place = null; //                where it really is: { lat, lng, accuracy, motion, speed, heading }
   live = null; //                 { until, intervalSec } while somebody watches
@@ -37,13 +49,15 @@ export class Phone {
   deliveries = []; //             every delivery, also repeated ones
   rang = new Inbox(); //          reminders, each time they ring
   shown = new Map(); //           tag → envelope: the notifications on the lock screen
-  betrayals = []; //              what would have shown itself during a silent SOS
+  alarms = new Inbox(); //        what sounded above silent mode and filled the screen
+  betrayals = []; //              what the server should not have sent during a silent SOS
   sms = []; //                    { at, name, to, text }
   dialled = [];
   opened = [];
   calls = []; //                  { at, method, path, body, status, answer }
   refusals = []; //               calls the phone made by itself that the server did not accept
   signedOut = false;
+  followUpMs = 20_000; //         after this time who was not reached gets the SOS as an SMS
 
   #ahead = 0; //                  what it learned about its own clock
   #known = new Set();
@@ -56,16 +70,20 @@ export class Phone {
   #lastActivity;
   #lastReport = null;
   #inside = new Set();
+  #held = []; //                  held back while a silent SOS runs
   #reminded = new Map();
   #pace = null;
   #gone = false;
 
   constructor({ world, api, network, deviceId, deviceToken, patience = 1 }) {
     Object.assign(this, { world, api, network, deviceId, token: deviceToken, patience });
+    this.timezone = world.zone;
     this.#lastActivity = world.now();
     this.link = new Link({
       api, network, token: deviceToken, patience,
-      greeting: () => ({ configVersion: this.config?.version ?? 0, battery: this.battery, protection: this.guards }),
+      greeting: () => ({
+        configVersion: this.config?.version ?? 0, timezone: this.timezone, battery: this.battery, protection: this.#protection(),
+      }),
       onWelcome: (frame) => {
         this.#setClock(frame.serverTime);
         this.#heard(frame);
@@ -96,11 +114,26 @@ export class Phone {
     else this.link.abandon();
   }
 
+  /** "Korumayı durdur": the last thing the server hears until the person switches it on again. */
+  async pause() {
+    this.paused = true;
+    this.#goLive(null);
+    this.link.close(); // so this one goes over HTTP
+    await this.deliver('POST', '/device/pause', { at: this.iso(), paused: true });
+  }
+
+  async resume() {
+    this.paused = false;
+    await this.deliver('POST', '/device/pause', { at: this.iso(), paused: false });
+    this.link.open();
+  }
+
   /** The end of the simulation for this phone. */
   dispose() {
     this.on = false;
     this.#gone = true;
-    clearTimeout(this.emergency?.follow);
+    this.#held = [];
+    this.#over();
     this.#goLive(null);
     this.link.close();
     this.world.phones.delete(this);
@@ -161,7 +194,7 @@ export class Phone {
 
   async #insist(method, path, body) {
     for (let tries = 0; ; tries++) {
-      while (!this.on || !this.network.online) {
+      while (!this.on || !this.network.online || (this.paused && !EVEN_STOPPED.test(path))) {
         if (this.#gone) throw new NoAnswer('this phone is gone');
         await sleep('50 ms');
       }
@@ -196,7 +229,7 @@ export class Phone {
       const { tracking, sos } = this.config;
       this.#goLive(tracking.live);
       if (this.emergency?.id === sos.activeId) this.emergency.known = true;
-      else if (this.emergency?.known) this.emergency = null; // somebody else has ended it
+      else if (this.emergency?.known) this.#over(); // somebody else has ended it
     })().finally(() => (this.#fetching = null));
     return this.#fetching;
   }
@@ -247,19 +280,34 @@ export class Phone {
     } else if (type === 'siren.stop') {
       if (this.siren?.data.sirenId === data.sirenId) this.siren = null;
     } else if (type === 'sos.reach') {
-      this.#reach(data);
+      if (this.emergency?.id === data.sosId) this.emergency.reach = data;
     } else if (type === 'sos.end' && this.emergency?.id === data.sosId) {
-      this.emergency = null;
+      this.#over();
     }
-    if (this.silent && (notify || type === 'siren.start')) this.betrayals.push(envelope);
-    if (notify) {
-      this.shown.set(notify.tag ?? envelope.id, envelope);
-      this.receipt(envelope, 'shown');
-    }
-    if (type === 'siren.start') {
-      this.siren = envelope;
-      this.receipt(envelope, 'ringing');
-    }
+    if (this.silent && this.emergency.told && (notify || !UNNOTICED.includes(type))) this.betrayals.push(envelope);
+    if (!notify && type !== 'siren.start' && type !== 'sos.start') return;
+    if (this.silent) this.#held.push(envelope);
+    else this.#show(envelope);
+  }
+
+  #show(envelope) {
+    const { type, data, notify } = envelope;
+    if (notify) this.shown.set(notify.tag ?? envelope.id, envelope);
+    if (envelope.priority !== 'critical' || data.quiet) return this.receipt(envelope, 'shown');
+    if (!this.#canRing()) return this.receipt(envelope, 'failed');
+    if (type === 'siren.start') this.siren = envelope;
+    this.alarms.add(envelope);
+    this.receipt(envelope, 'ringing');
+  }
+
+  /** Silent mode and "do not disturb" are no obstacle, "total silence" and a missing permission are. */
+  #canRing() {
+    const { notifications, silentOverride } = this.#protection();
+    return notifications === 'ok' && silentOverride === 'ok';
+  }
+
+  #protection() {
+    return this.ringer === 'total_silence' ? { ...this.guards, silentOverride: 'missing' } : this.guards;
   }
 
   receipt(envelope, state) {
@@ -285,25 +333,31 @@ export class Phone {
 
   /** What stands on the buttons of a notification, a reminder or a full-screen card. */
   buttons(on) {
-    const actions = (on.notify ?? on.reminder)?.actions ?? [];
-    const card = (CARD[on.type]?.(on.data) ?? []).filter(([, token, phone]) => token || phone);
-    return [
-      ...actions,
-      ...card.map(([label, token, phone]) => (token ? { label, kind: 'server', token } : { label, kind: 'dial', phone })),
-    ];
+    return [...((on.notify ?? on.reminder)?.actions ?? []), ...(CARD[on.type]?.(on.data) ?? []).filter(Boolean)];
   }
 
   /** Presses a button by the word on it. */
   async press(on, label, input) {
     const buttons = this.buttons(on);
-    const button = buttons.find((one) => one.label === label);
-    if (!button) throw new Error(`No "${label}" on ${on.type}, only ${buttons.map((one) => one.label).join(', ') || 'nothing'}`);
-    if (button.kind === 'dial') return void this.dialled.push(button.phone);
-    if (button.kind === 'link') return void this.opened.push(button.link);
-    if (button.kind === 'snooze') return void this.#reminded.set(on.reminder.id, this.now() + ms(`${button.minutes} min`));
+    const pressed = buttons.find((one) => one.label === label);
+    if (!pressed) throw new Error(`No "${label}" on ${on.type}, only ${buttons.map((one) => one.label).join(', ') || 'nothing'}`);
+    if (pressed.kind === 'dial') return void this.dialled.push(pressed.phone);
+    if (pressed.kind === 'link') return void this.opened.push(pressed.link);
+    if (pressed.kind === 'snooze') return void this.#reminded.set(on.reminder.id, this.now() + ms(`${pressed.minutes} min`));
     if (on.reminder) this.#reminded.set(on.reminder.id, Infinity);
     if (on === this.siren) this.siren = null;
-    return this.deliver('POST', '/device/actions', { token: button.token, at: this.iso(), ...(input !== undefined && { input }) });
+    const answer = this.deliver('POST', '/device/actions', {
+      token: pressed.token, at: this.iso(), ...(input !== undefined && { input }),
+    });
+    return pressed.id === 'help' ? this.#orSos(answer) : answer;
+  }
+
+  /** "Yardım lazım" never waits in silence: without an answer it becomes an SOS, which can also go out as an SMS. */
+  #orSos(answer) {
+    return new Promise((done, failed) => {
+      const late = setTimeout(() => done(this.sos()), this.config.sos.serverTimeoutMs);
+      answer.then(done, failed).finally(() => clearTimeout(late));
+    });
   }
 
   /** "Buradayım" on the siren card: a receipt and the button at once, which is one answer. */
@@ -316,6 +370,7 @@ export class Phone {
   /** Unlocks it, takes steps, uses the app. */
   async use(kind = 'unlock') {
     this.#lastActivity = this.now();
+    if (this.paused) return;
     await this.deliver('POST', '/device/activity', { at: this.iso(), kind });
   }
 
@@ -331,11 +386,11 @@ export class Phone {
 
   /** The past is of no interest here, so without a network there is nothing to send later. */
   async heartbeat() {
-    if (!this.network.online) return;
+    if (this.paused || !this.network.online) return;
     this.#lastSign = this.now();
     const answer = await this.deliver('POST', '/device/heartbeat', {
-      at: this.iso(), battery: this.battery, lastActivityAt: iso(this.#lastActivity), ringer: this.ringer,
-      protection: this.guards, configVersion: this.config?.version ?? 0,
+      at: this.iso(), timezone: this.timezone, battery: this.battery, lastActivityAt: iso(this.#lastActivity),
+      ringer: this.ringer, protection: this.#protection(), configVersion: this.config?.version ?? 0,
     });
     this.#heard(answer);
   }
@@ -358,7 +413,7 @@ export class Phone {
 
   /** One position to the server, if this phone reports at all. */
   async report({ source, at = this.iso(), anyway = false } = {}) {
-    const allowed = this.config?.tracking.enabled || this.live || this.emergency;
+    const allowed = !this.paused && (this.config?.tracking.enabled || this.live || this.emergency);
     if (!this.place || !(allowed || anyway)) return;
     const reason = this.emergency ? 'sos' : this.live ? 'live' : this.place.motion === 'still' ? 'still' : 'moving';
     this.#lastReport = { ...this.place, at: Date.parse(at) };
@@ -391,7 +446,7 @@ export class Phone {
   }
 
   async #fences() {
-    if (!this.geofencing) return;
+    if (!this.geofencing || this.paused) return;
     const events = [];
     for (const { placeId, lat, lng, radiusM } of this.config?.geofences ?? []) {
       const inside = distance(this.place, { lat, lng }) <= radiusM;
@@ -438,11 +493,16 @@ export class Phone {
 
   /** The button was held. Comes back when the server knows, or when the SMS have been sent instead. */
   async sos({ kind = 'sos', note = null } = {}) {
-    const sos = { id: randomUUID(), kind, note, at: this.iso(), told: null, texted: new Set() };
+    const sos = { id: randomUUID(), kind, note, at: this.iso(), told: null, reach: null, texted: new Set() };
     this.emergency = sos;
+    if (this.paused) {
+      this.paused = false; // an SOS switches the protection on again
+      this.link.open();
+    }
+    sos.followUp = setTimeout(() => this.#followUp(sos), this.followUpMs);
     await new Promise((done, failed) => {
       const late = setTimeout(() => this.#textSos(sos).then(done), this.config.sos.serverTimeoutMs);
-      this.#tellSos(sos).then(() => done(clearTimeout(late)), failed);
+      this.#tellSos(sos).then(() => done(clearTimeout(late)), (refused) => this.#textSos(sos).then(() => failed(refused)));
     });
     return sos;
   }
@@ -450,14 +510,25 @@ export class Phone {
   /** The silent one becomes loud. */
   async makeLoud() {
     this.emergency.kind = 'sos';
+    this.#release();
     await this.#tellSos(this.emergency);
   }
 
   async safe(reason = 'safe') {
-    const { id, follow } = this.emergency;
-    clearTimeout(follow);
-    this.emergency = null;
+    const { id } = this.emergency;
+    this.#over();
     await this.deliver('POST', `/device/sos/${id}/end`, { reason }, { key: '/device/sos' });
+  }
+
+  #over() {
+    clearTimeout(this.emergency?.followUp);
+    this.emergency = null;
+    this.#release();
+  }
+
+  /** Nobody needs to be careful any more: what was held back shows itself now. */
+  #release() {
+    for (const envelope of this.#held.splice(0)) this.#show(envelope);
   }
 
   async #tellSos(sos) {
@@ -465,6 +536,7 @@ export class Phone {
       id: sos.id, kind: sos.kind, at: sos.at, point: this.#point('sos'), note: sos.note, smsSentTo: [...sos.texted],
     });
     sos.told = items;
+    sos.id = items[0]?.id ?? sos.id; // one that was already running keeps its id
     if (items.every(({ responses }) => !responses.length)) await this.#textSos(sos);
   }
 
@@ -483,13 +555,9 @@ export class Phone {
     this.#quietly(this.#tellSos(sos));
   }
 
-  /** Who could not be reached gets an SMS, twenty seconds after the start. */
-  #reach({ sosId, unreached }) {
-    const sos = this.emergency;
-    if (sos?.id !== sosId) return;
-    sos.unreached = unreached.map(({ phone }) => phone);
-    sos.follow ??= setTimeout(() => {
-      if (this.emergency === sos) this.#textSos(sos, (phone) => sos.unreached.includes(phone));
-    }, 20_000 - Math.min(20_000, this.now() - Date.parse(sos.at)));
+  /** Twenty seconds after the start: everybody if nobody was reached, otherwise those who were not, unless it is silent. */
+  #followUp(sos) {
+    if (!sos.reach?.reached.length) this.#textSos(sos);
+    else if (sos.kind !== 'silent') this.#textSos(sos, (number) => sos.reach.unreached.some(({ phone }) => phone === number));
   }
 }
