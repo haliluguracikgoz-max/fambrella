@@ -371,7 +371,13 @@ void main() {
       expect(after.keys, containsAll(<String>['P8', 'P10', 'P2']));
       expect(after.keys, isNot(contains('P7')), reason: 'the last pale one');
       for (final name in ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P8']) {
-        expect(after[name], before[name], reason: '$name does not move');
+        final moved = (after[name]! - before[name]!).distance;
+        expect(moved, lessThan(20), reason: '$name keeps the seat');
+      }
+      // The larger face has room of its own, so the tick next to it stays whole.
+      for (final MapEntry(key: name, value: at) in after.entries) {
+        if (name == 'P10') continue;
+        expect((after['P10']! - at).distance, greaterThan(48), reason: name);
       }
       final layers = [
         for (final element in find.byType(FbAvatar).evaluate())
