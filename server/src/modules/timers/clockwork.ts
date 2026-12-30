@@ -43,7 +43,10 @@ export async function ring(ctx: Ctx, timerId: string): Promise<void> {
   }
   const person = await personOf(ctx, timer);
   if (!person) return giveUp(ctx, timer);
-  if (await isInLoudSos(ctx, person)) return void (await finish(ctx, person, timer, 'cancelled'));
+  if (await isInLoudSos(ctx, person)) {
+    await finish(ctx, person, timer, 'cancelled');
+    return;
+  }
 
   await ctx.db.update(timers).set({ status: 'due' }).where(eq(timers.id, timerId));
   await tellDue(ctx, timer);
@@ -69,7 +72,10 @@ export async function alert(ctx: Ctx, timerId: string, plannedAt: Date): Promise
   if (plus(plannedAt, '1m') < now) return planAlert(ctx, timerId, plus(now, '2m'));
   const person = await personOf(ctx, timer);
   if (!person) return giveUp(ctx, timer);
-  if (await isInLoudSos(ctx, person)) return void (await finish(ctx, person, timer, 'cancelled'));
+  if (await isInLoudSos(ctx, person)) {
+    await finish(ctx, person, timer, 'cancelled');
+    return;
+  }
 
   const values = { status: 'alerted', alertedAt: now, alerts: timer.alerts + 1 } as const;
   await ctx.db.update(timers).set(values).where(eq(timers.id, timerId));

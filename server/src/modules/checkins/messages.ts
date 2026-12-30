@@ -133,7 +133,7 @@ export function helpWanted(
   person: Member,
   { now, isWider }: { now: Date; isWider: boolean },
 ): Extract<AlarmText, { type: 'checkin.help' }> {
-  const { answerNote: note, endedAt: time = now } = question;
+  const { answerNote: note, endedAt: time } = question;
   const body = (): Text => {
     if (isWider) return { key: 'checkins.helpWider' };
     if (note) return { key: 'checkins.quote', params: { note } };

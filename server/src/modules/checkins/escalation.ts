@@ -47,7 +47,10 @@ export async function takeStep(ctx: Ctx, checkinId: string): Promise<void> {
   if (plus(question.nextStepAt, HELD_UP) < now) return moveStep(ctx, question, plus(now, TO_COME_BACK));
 
   const person = (await ctx.access.family(question.familyId)).find(({ id }) => id === question.toId);
-  if (!person) return void (await finish(ctx, question, { state: 'cancelled', endedBy: 'withdrawn' }));
+  if (!person) {
+    await finish(ctx, question, { state: 'cancelled', endedBy: 'withdrawn' });
+    return;
+  }
   const sos = await ctx.emergencies.running(person.userId);
   if (sos && sos.kind !== 'silent') return takeOver(ctx, person, { at: sos.startedAt, knownBy: null });
 

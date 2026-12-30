@@ -76,7 +76,7 @@ export function stories(kit: Kit) {
     last,
     close,
     /** The usual family on a new day. Kemal is the close contact of Nermin, Ayşe the owner. */
-    async home() {
+    home: async () => {
       await newDay();
       const people = await family({
         members: { ayse: 'owner', mehmet: 'adult', nermin: 'elder', kemal: 'elder', can: 'child' },
@@ -85,7 +85,7 @@ export function stories(kit: Kit) {
       return people;
     },
     /** A time of this day, or of one some days later: `at('09:10')`. */
-    at(time: string, daysLater = 0): string {
+    at: (time: string, daysLater = 0): string => {
       const moment = new Date(`${today}T${time}${time.length === 5 ? ':00' : ''}Z`);
       moment.setUTCDate(moment.getUTCDate() + daysLater);
       return moment.toISOString();
@@ -94,13 +94,13 @@ export function stories(kit: Kit) {
      * A long time, in steps. What is due on the way happens, but up to one step late, so the last stretch before an
      * exact moment needs `kit.clock.to`. Moving through every ping of a whole night takes too long.
      */
-    async pass(until: string, step: Duration = '30m'): Promise<void> {
+    pass: async (until: string, step: Duration = '30m'): Promise<void> => {
       const end = new Date(until);
       while (plus(kit.clock.now(), step) < end) await kit.clock.jump(step);
       await kit.clock.jump(`${(end.getTime() - kit.clock.now().getTime()) / 1000}s`);
     },
     /** One more device of somebody. */
-    async tablet(who: TestMember): Promise<TestUser> {
+    tablet: async (who: TestMember): Promise<TestUser> => {
       const device = await kit.user(who.name, { email: who.email, kind: 'tablet' });
       around.push(device);
       return device;
@@ -108,13 +108,13 @@ export function stories(kit: Kit) {
     /** Everything this phone has shown since the last `clear`. */
     reads: (who: TestMember, type?: string) => kit.pushes(who, type).map(read),
     /** What the button of a message carries, to press it at another time. */
-    token(push: Push, id: string): string {
+    token: (push: Push, id: string): string => {
       const button = push.notify?.actions.find((action) => action.id === id);
       if (button?.kind !== 'server') throw new Error(`There is no button ${id}`);
       return button.token;
     },
     /** "Nasılsın?" from one person to another. */
-    async ask(who: TestMember, whom: TestMember, note?: string): Promise<Json> {
+    ask: async (who: TestMember, whom: TestMember, note?: string): Promise<Json> => {
       const { items } = await who.post('/checkins', { id: randomUUID(), memberIds: [whom.id], note });
       return items[0];
     },
@@ -131,7 +131,7 @@ export function stories(kit: Kit) {
         ),
       ),
     /** So a position has a name: "Ev", or "Evden 380 m". */
-    async liveHere({ familyId }: TestMember): Promise<void> {
+    liveHere: async ({ familyId }: TestMember): Promise<void> => {
       const now = kit.clock.now();
       await kit.ctx.db.insert(places).values({
         familyId,
@@ -147,7 +147,7 @@ export function stories(kit: Kit) {
     meant: async (who: TestMember, to: TestMember[]): Promise<void> =>
       kit.ctx.emergencies.choose(await who.me(), { to: to.map((one) => one.id), contacts: 'all' }),
     /** As the module `sos` does it when a phone reports one. Returns its id. */
-    async sos(who: TestMember, kind: SosKind = 'sos', sosId: string = randomUUID()): Promise<string> {
+    sos: async (who: TestMember, kind: SosKind = 'sos', sosId: string = randomUUID()): Promise<string> => {
       const { emergencies, bus, db } = kit.ctx;
       const { userId } = who;
       const at = kit.clock.now();
@@ -168,7 +168,7 @@ export function stories(kit: Kit) {
       return sosId;
     },
     /** "Güvendeyim". */
-    async safe({ userId, familyId, id: memberId }: TestMember, sosId: string): Promise<void> {
+    safe: async ({ userId, familyId, id: memberId }: TestMember, sosId: string): Promise<void> => {
       const { emergencies, bus, db } = kit.ctx;
       await db.transaction(async () => {
         const knowers = await emergencies.knowers(userId);
@@ -185,11 +185,11 @@ export function stories(kit: Kit) {
       await kit.settle();
     },
     /** Switches off one kind of notification for somebody. */
-    async mute({ id: memberId }: TestMember, pref: NotificationPref): Promise<void> {
+    mute: async ({ id: memberId }: TestMember, pref: NotificationPref): Promise<void> => {
       await kit.ctx.db.insert(notificationPrefs).values({ memberId, [pref]: false });
     },
     /** Blocks somebody in the private conversation of the two. */
-    async block(who: TestMember, other: TestMember): Promise<void> {
+    block: async (who: TestMember, other: TestMember): Promise<void> => {
       const [memberA, memberB] = [who.id, other.id].sort();
       const id = randomUUID();
       const createdAt = kit.clock.now();
@@ -201,14 +201,14 @@ export function stories(kit: Kit) {
         .insert(conversationMembers)
         .values({ conversationId: id, memberId: who.id, blockedAt: createdAt });
     },
-    async leave({ id, familyId, userId }: TestMember): Promise<void> {
+    leave: async ({ id, familyId, userId }: TestMember): Promise<void> => {
       const leftAt = kit.clock.now();
       await kit.ctx.db.update(members).set({ status: 'left', leftAt }).where(eq(members.id, id));
       await kit.ctx.bus.emit('member.left', { familyId, memberId: id, userId });
       await kit.settle();
     },
     /** The lines of the feed whose type begins like this, as this person sees them. */
-    async feed(who: TestMember, type: string): Promise<Json[]> {
+    feed: async (who: TestMember, type: string): Promise<Json[]> => {
       const { items } = await who.get('/feed');
       return items.filter((entry: Json) => entry.type.startsWith(type));
     },
