@@ -106,6 +106,7 @@ async function remindersOf(
         tag: `event:${id}:${day}`,
         sound: 'soft',
         repeatEveryMin: null,
+        repeatUntil: null,
         expiresAt,
         actions: [],
       });
