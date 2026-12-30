@@ -1404,9 +1404,16 @@
           "notNull": true,
           "default": 0
         },
-        "missed_told_at": {
-          "name": "missed_told_at",
-          "type": "timestamp (3) with time zone",
+        "missed_told_to": {
+          "name": "missed_told_to",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'"
+        },
+        "held": {
+          "name": "held",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         }
@@ -8219,6 +8226,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "ffb96e27-2352-46e7-8692-af5383ad0b7d",
+  "id": "2186df9c-ae09-4a8d-8293-e30613bfb27a",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

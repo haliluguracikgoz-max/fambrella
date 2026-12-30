@@ -1,0 +1,44 @@
+The whole family under one umbrella: You share your location with each other, say “I’m OK” with one tap, and hear right away when someone needs help.
+
+Fambrella does not replace the emergency services and does not call them by itself. In an emergency, call 112, 911 or your local emergency number first.
+
+Your family on the map
+• Live location: Updates every few seconds while you’re looking at the map.
+• Arrivals and departures: Save places like home or work, and get notified when the people you choose arrive or leave.
+• Trips: Choose where you’re going and who can see your trip. It ends when you arrive.
+• Location history: Today’s and yesterday’s routes as lines on the map.
+
+Fambrella collects location data to enable live location, arrival and departure alerts, trips, the safety timer, SOS, crash detection and location history, even when the app is closed or not in use.
+
+If you can see them, they can see you
+Sharing goes both ways. For each person, you choose precise location, approximate location or off, and only you can change that. A notification shows how many people can see you. Nobody can join your family without an invite. Fambrella is not made for finding people without their knowledge.
+
+In an emergency
+• SOS: Hold the button for 2 seconds. Your family’s phones ring, even on silent. The whole family then sees where you are, including people you’ve turned location off for.
+• SOS by SMS: With no internet, family members and emergency contacts with a saved phone number get your location by text message.
+• Silent SOS: Your phone makes no sound, and the screen shows no sign of it. You choose in advance who gets the SOS.
+• Safety timer: Walking home alone? Set the timer. If you don’t tap “I’m OK” in time, the people you chose are alerted.
+• Crash detection: Turn it on if you like. If you don’t respond within 30 seconds of a hard impact in the car, your family gets an SOS. It can miss a crash or be wrong.
+• Siren: Makes a family member’s phone ring loudly, even on silent. Each person chooses who can do this to their phone.
+
+“How are you?” “I’m OK.”
+One tap to ask, one tap to answer. If there’s no answer, the person’s close contacts are told first, then the whole family. If you like, Fambrella also asks by itself when a phone hasn’t been used or moved for hours during the day.
+
+On ordinary days
+• Chat: For the whole family or just the two of you. Text, voice messages and quick replies.
+• Shared calendar: Appointments and birthdays, with reminders.
+• Lists: Shopping and to-dos. When one person marks something as done, everyone sees it.
+• Big-button mode: One screen with just a few buttons.
+• Widgets: “I’m OK” and SOS on your home screen.
+
+Fambrella Plus
+A paid subscription with 30 days of location history instead of two. One person subscribes, and the whole family can use it. Everything else works without it, including SOS, siren and live location.
+
+Good to know
+• For people 13 and older. An adult sets up the family.
+• Alerts depend on the network and the phone’s settings. “Protection status” in the app shows what’s missing.
+• The app stays connected so that alerts arrive right away. It shows this in a notification and uses some battery.
+• No ads. We never sell your data. Export or delete it whenever you like.
+
+Write to us: support@fambrella.online
+www.fambrella.online

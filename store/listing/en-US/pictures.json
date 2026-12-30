@@ -1,0 +1,41 @@
+{
+  "headline": {
+    "map": "The whole family on one map",
+    "sos": "Hold for 2 seconds to alert your family",
+    "coming": "Who needs help, and who’s on the way",
+    "sharing": "You choose who sees you",
+    "question": "“How are you?” One tap: “I’m OK”",
+    "timer": "Walking home alone? Set the timer",
+    "chat": "A chat just for your family",
+    "simple": "A few big buttons, if you prefer"
+  },
+  "alt": {
+    "map": "A map with six family members. Mia has been at the library for 40 minutes, battery at 64 percent.",
+    "sos": "Emergency screen: A large red SOS button in the middle, with “Silent SOS” and “Emergency call” below it.",
+    "coming": "A map showing Mia, who needs help, with the buttons “I’m coming” and “Call.” Kate is on her way and will be there in 4 minutes.",
+    "sharing": "Location sharing: A switch next to each family member, set to precise location, approximate location or off.",
+    "question": "Full-screen question: Kate asks how you are. Below it are the buttons “I’m OK” and “I need help.”",
+    "timer": "Safety timer: 24 minutes left to say “I’m OK” before the two chosen people are alerted.",
+    "chat": "Family chat with written messages, a voice message and quick replies such as “On my way.”",
+    "simple": "Big-button mode: “I’m OK,” “Call,” “Messages” and “Get help,” each button as wide as the screen."
+  },
+  "sample": {
+    "people": [
+      "Kate",
+      "Tom",
+      "Mia",
+      "Leo",
+      "Rose",
+      "Walter"
+    ],
+    "place": "Library",
+    "timer": "Walking home",
+    "chat": [
+      "I’m making lasagna tonight. You’re all coming, right?",
+      "Yes! Extra cheese, please",
+      "I’ll bring dessert",
+      "I’m on the 6:30 train",
+      "We’ll come right after work"
+    ]
+  }
+}

@@ -159,7 +159,8 @@ CREATE TABLE "doses" (
 	"at" timestamp (3) with time zone,
 	"by_id" uuid,
 	"stock_used" double precision DEFAULT 0 NOT NULL,
-	"missed_told_at" timestamp (3) with time zone,
+	"missed_told_to" uuid[] DEFAULT '{}' NOT NULL,
+	"held" jsonb,
 	CONSTRAINT "doses_state_check" CHECK ("doses"."state" in ('open', 'taken', 'late', 'skipped', 'missed'))
 );
 
