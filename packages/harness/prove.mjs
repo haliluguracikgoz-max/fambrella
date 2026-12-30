@@ -24,6 +24,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT ?? '8798';
 const OUT = process.env.PROOF_DIR ?? join(HERE, 'build', 'proof');
 const PIN = '2580';
+/** Starts our virtual phone again after it was off. For bash, so with slashes. */
+const PHONE = join(HERE, '../../tool/phone.sh').replaceAll('\\', '/');
 const SERVER = process.env.SERVER ?? `10.0.2.2:${PORT}`;
 const [apk, ...wanted] = process.argv.slice(2);
 
@@ -124,7 +126,7 @@ async function offUntil(moment) {
     await sh('reboot -p');
     await sleep(moment - Date.now());
     // Its last line says how long that took. The emulator goes on, so only the script itself is waited for.
-    await new Promise((done) => spawn('bash', [join(HERE, '../../tool/phone.sh'), 'start'], { stdio: 'inherit' }).on('exit', done));
+    await new Promise((done) => spawn('bash', [PHONE, 'start'], { stdio: 'inherit' }).on('exit', done));
   });
   await adb(['wait-for-device']);
   await until(async () => (await sh('getprop sys.boot_completed')) === '1', 240_000, 1000);
