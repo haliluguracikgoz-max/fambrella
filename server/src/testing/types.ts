@@ -7,6 +7,12 @@ declare module '../core/jobs.ts' {
   }
 }
 
+declare module '../core/alarms.ts' {
+  interface AlarmPayloads {
+    'test.alarm': { name: string };
+  }
+}
+
 declare module '../core/actions.ts' {
   interface ActionPayloads {
     'test.press': { value: string };
@@ -16,5 +22,11 @@ declare module '../core/actions.ts' {
 declare module '../core/notify.ts' {
   interface NotificationTypes {
     'test.note': Record<string, unknown>;
+  }
+}
+
+declare module '../core/feed.ts' {
+  interface FeedTypes {
+    'test.entry': { title: string };
   }
 }

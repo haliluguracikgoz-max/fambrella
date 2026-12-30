@@ -1,6 +1,7 @@
 import { and, eq, gt, min, max } from 'drizzle-orm';
 import { liveRequests } from '../db/schema/index.ts';
 import type { Ctx } from './ctx.ts';
+import { plus } from './time.ts';
 
 export interface LiveState {
   until: Date;
@@ -15,6 +16,10 @@ export interface Live {
   request(userId: string, request: { reason: string; until: Date; intervalSec: number }): Promise<void>;
   end(userId: string, reason: string): Promise<void>;
   current(userId: string): Promise<LiveState | null>;
+  /** The same for one device: only the one whose positions count has anything to do. */
+  forDevice(device: { id: string; userId: string }): Promise<LiveState | null>;
+  /** Another device may have to report from now on: says it again, and to the others that they need not. */
+  repeat(userId: string): Promise<void>;
 }
 
 export function createLive(ctx: Ctx): Live {
@@ -27,28 +32,54 @@ export function createLive(ctx: Ctx): Live {
     return state?.until && state.intervalSec ? { until: state.until, intervalSec: state.intervalSec } : null;
   };
 
+  const start = (userId: string, deviceId: string, { until, intervalSec }: LiveState) =>
+    ctx.link.send([userId], {
+      type: 'live.start',
+      priority: 'high',
+      onlyDevice: deviceId,
+      replaceKey: 'live',
+      expiresAt: until,
+      data: { until, intervalSec },
+    });
+  const stop = (userId: string, which: { onlyDevice: string } | { exceptDevice: string }) =>
+    ctx.link.send([userId], {
+      type: 'live.end',
+      priority: 'normal',
+      ...which,
+      replaceKey: 'live',
+      expiresAt: plus(ctx.clock.now(), '10m'),
+      data: {},
+    });
+
   const tell = async (userId: string, before: LiveState | null) => {
     const after = await current(userId);
     // A later end alone is not worth a message: the phone hears it with the answer to its next position.
     if (before?.intervalSec === after?.intervalSec) return;
-    const now = ctx.clock.now();
     if (!before !== !after) {
       // Without anybody to share with, this is what switches the location service on or off.
+      const now = ctx.clock.now();
       const watchers = await ctx.shares.audience(userId);
       const shared = watchers.some((watcher) => watcher.sightAt(now).view !== 'none');
       if (!shared) await ctx.deviceConfig.touch([userId]);
     }
-    await ctx.link.send([userId], {
-      type: after ? 'live.start' : 'live.end',
-      priority: after ? 'high' : 'normal',
-      replaceKey: 'live',
-      expiresAt: after?.until ?? new Date(now.getTime() + 10 * 60_000),
-      data: after ? { until: after.until, intervalSec: after.intervalSec } : {},
-    });
+    const deviceId = await ctx.phones.locating(userId);
+    if (!deviceId) return;
+    await (after ? start(userId, deviceId, after) : stop(userId, { onlyDevice: deviceId }));
   };
 
   return {
     current,
+    async forDevice({ id, userId }) {
+      const state = await current(userId);
+      return state && (await ctx.phones.locating(userId)) === id ? state : null;
+    },
+    async repeat(userId) {
+      const state = await current(userId);
+      const deviceId = await ctx.phones.locating(userId);
+      if (!state || !deviceId) return;
+      await start(userId, deviceId, state);
+      await stop(userId, { exceptDevice: deviceId });
+    },
     request: (userId, { reason, until, intervalSec }) =>
       ctx.db.transaction(async (tx) => {
         const before = await current(userId);

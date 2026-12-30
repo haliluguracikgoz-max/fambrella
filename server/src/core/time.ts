@@ -6,6 +6,22 @@ export interface Clock {
 
 export const systemClock: Clock = { now: () => new Date() };
 
+/** A clock that can be set, for trying things in development. */
+export interface MovableClock extends Clock {
+  set(at: Date): void;
+}
+
+/** Goes on from wherever it was set. */
+export function createMovableClock(): MovableClock {
+  let ahead = 0;
+  return {
+    now: () => new Date(Date.now() + ahead),
+    set(at) {
+      ahead = at.getTime() - Date.now();
+    },
+  };
+}
+
 const UNIT = { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 };
 export type Duration = `${number}${keyof typeof UNIT}`;
 
@@ -21,6 +37,9 @@ export function plus(at: Date, duration: Duration | `-${Duration}`): Date {
   const amount = ms((back ? duration.slice(1) : duration) as Duration);
   return new Date(at.getTime() + (back ? -amount : amount));
 }
+
+/** A time from a phone. One whose clock runs ahead must not pin its person to the future. */
+export const phoneTime = (at: Date, now: Date) => (at > plus(now, '2m') ? now : at);
 
 export const earlier = (a: Date, b: Date) => (a <= b ? a : b);
 export const later = (a: Date, b: Date) => (a >= b ? a : b);

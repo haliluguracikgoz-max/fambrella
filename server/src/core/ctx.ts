@@ -1,10 +1,13 @@
 import type { Access } from './access.ts';
 import type { Actions } from './actions.ts';
+import type { Alarms } from './alarms.ts';
 import type { Background } from './background.ts';
 import type { Bus } from './bus.ts';
 import type { Cleanup } from './cleanup.ts';
 import type { Database, Db } from './db.ts';
+import type { Dev } from './dev.ts';
 import type { DeviceConfigService } from './deviceConfig.ts';
+import type { Emergencies } from './emergencies.ts';
 import type { Env } from './env.ts';
 import type { Feed } from './feed.ts';
 import type { App } from './http.ts';
@@ -47,6 +50,8 @@ export interface Ctx {
   grants: Grants;
   positions: Positions;
   live: Live;
+  /** Who is in an SOS, and who may know. */
+  emergencies: Emergencies;
 
   phones: Phones;
   presence: PresenceService;
@@ -54,6 +59,8 @@ export interface Ctx {
   link: Link;
   actions: Actions;
   notify: Notify;
+  /** For what must not end with nobody: who was reached, and who is told next. */
+  alarms: Alarms;
 
   ws: Screens;
   feed: Feed;
@@ -63,6 +70,8 @@ export interface Ctx {
   plan: Plans;
   privacy: Privacy;
   cleanup: Cleanup;
+  /** Null everywhere but in development. */
+  dev: Dev | null;
 }
 
 export interface FbModule {
