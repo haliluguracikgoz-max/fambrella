@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:fambrella/core/media/media_store.dart';
 import 'package:fambrella/features/chat/ui/voice_player.dart';
+import 'package:fambrella/features/chat/ui/waveform.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/chat/chat_samples.dart';
@@ -435,6 +436,41 @@ void main() {
     await tester.tap(find.bySemanticsLabel(app.l10n.chatPause));
     await tester.settle();
     expect(speaker.calls.last, 'pause');
+  });
+
+  testApp('a tap on the wave goes to that place, playing or paused', (
+    tester,
+    app,
+  ) async {
+    usePhoneFolder();
+    final speaker = FakeLoudspeaker();
+    teachChat(app);
+    await tester.runAsync(() async {
+      final path = await app.read(recordingsProvider).place('f7');
+      File(path).writeAsBytesSync([1]);
+    });
+    await app.open(tester, path: Links.chat(familyId));
+    await tester.settle();
+    await tester.tap(find.bySemanticsLabel(app.l10n.chatPlay));
+    await tester.settle();
+    final wave = tester.getRect(
+      find.descendant(
+        of: find.byType(VoicePlayer),
+        matching: find.byType(Waveform),
+      ),
+    );
+    await tester.tapAt(wave.centerLeft + Offset(wave.width / 2, 0));
+    await tester.settle();
+    expect(speaker.calls.last, 'seek 9');
+    expect(find.text('0:09'), findsOne);
+
+    await tester.tap(find.bySemanticsLabel(app.l10n.chatPause));
+    await tester.settle();
+    await tester.tapAt(wave.centerLeft + Offset(wave.width / 3, 0));
+    await tester.settle();
+    expect(speaker.calls.last, 'seek 6');
+    expect(find.text('0:06'), findsOne);
+    expect(find.bySemanticsLabel(app.l10n.chatPlay), findsOne);
   });
 
   testApp('the voice of somebody else is fetched and played', (
