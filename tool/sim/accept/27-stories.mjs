@@ -45,6 +45,8 @@ export default feature(27, 'Stories', ({ also }) => {
     };
     await world.until('13:00');
     const start = world.now(); // the families moved in one after the other, perhaps with a pause between them
+    await both(({ zeynep }) => zeynep.phone.goTo(AT.park)); // where somebody is seen first they have not arrived
+    await world.pass('1 min');
     await both(async (people) => {
       const { ayse, mehmet, zeynep } = people;
       await zeynep.app.consent('health');

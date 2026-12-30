@@ -54,8 +54,15 @@ export function eyesOf(viewer, other) {
   };
 }
 
+/**
+ * Seconds. The phone of somebody who is told answers at once, but the clock of these tests jumps by minutes, so that
+ * the answer comes before one jump or after it.
+ */
+const ANSWER = 300;
+
 /** `apart`: how many seconds the two may be apart. Before `start` they may be apart as much as they like. */
 export function differences(one, two, { apart = 90, start = 0 } = {}, path = '') {
+  if (path.endsWith('reachedAt')) apart = Math.max(apart, ANSWER);
   if (typeof one === 'string' && typeof two === 'string') return sameText(one, two, apart, start) ? [] : [`${path}: ${show(one)} ≠ ${show(two)}`];
   if (typeof one === 'number' && typeof two === 'number') return Math.abs(one - two) <= tolerance(path, one, apart) ? [] : [`${path}: ${one} ≠ ${two}`];
   if (!one || !two || typeof one !== 'object' || typeof two !== 'object') return one === two ? [] : [`${path}: ${show(one)} ≠ ${show(two)}`];

@@ -45,7 +45,8 @@ export default feature(9, 'Location history', ({ proves }) => {
     const line = new Track(points.map(([, lat, lng]) => [lat, lng]));
     for (let metres = 0; metres <= way.length; metres += 20) {
       const off = Math.round(besides(way.at(metres), line));
-      const limit = metres < 150 ? 90 : 45; // a phone at rest notices the first steps late
+      // A phone at rest notices the first steps late, and at a place with a name the line rests in its middle.
+      const limit = metres < 150 || distance(way.at(metres), pier) < pier.radiusM + 50 ? 90 : 45;
       assert.ok(off < limit, `The line passes ${off} m beside the way she took, ${metres} m after home`);
     }
     assert.deepEqual([...points].sort((a, b) => a[0] - b[0]), points, 'the line is out of order');

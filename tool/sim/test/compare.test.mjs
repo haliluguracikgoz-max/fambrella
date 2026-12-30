@@ -19,6 +19,8 @@ test('what was before the story began may be further apart', () => {
 test('everything else is a difference, and says where it is', () => {
   assert.deepEqual(differences({ a: { b: 1 } }, { a: { b: 2 } }), ['a › b: 1 ≠ 2']);
   assert.equal(differences({ at: at(0) }, { at: at(91) }).length, 1);
+  assert.equal(differences({ reachedAt: at(0) }, { reachedAt: at(240) }).length, 0);
+  assert.equal(differences({ reachedAt: at(0) }, { reachedAt: null }).length, 1);
   assert.equal(differences({ text: '14:00' }, { text: '14:05' }).length, 1);
   assert.deepEqual(differences([{ type: 'a' }], [{ type: 'a' }, { type: 'b' }], {}, 'live'), ['live: [a] ≠ [a, b]']);
   assert.deepEqual(differences({ place: null }, { place: 'Okul' }), ['place: null ≠ "Okul"']);
