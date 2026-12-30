@@ -145,6 +145,9 @@ class CheckinActions {
   }
 
   static const _twice = Duration(minutes: 1);
+
+  /// Yesterday's "İyiyim" says nothing about today. The server sees it like that too.
+  static const _lasts = Duration(hours: 24);
   static const _moment = Duration(milliseconds: 1500);
 
   Future<bool> _send(String path, Json body) async {
@@ -168,6 +171,7 @@ class CheckinActions {
         path: path,
         body: body,
         id: id,
+        lasts: _lasts,
       );
       if (_ref.read(networkProvider).valueOrNull == false) return false;
       return await arrived.future.timeout(_moment, onTimeout: () => false);

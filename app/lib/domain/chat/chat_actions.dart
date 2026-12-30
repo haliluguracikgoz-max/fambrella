@@ -48,6 +48,8 @@ class ChatActions {
       path: '${conversationPath(_family, to)}/messages',
       body: body,
       file: file,
+      lasts: UnsentMessage.lasts,
+      asksWhenLate: true,
     );
     return item.id;
   }
