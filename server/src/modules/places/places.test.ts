@@ -4,8 +4,7 @@ import type { Point } from '../../core/shapes.ts';
 import { plus } from '../../core/time.ts';
 import { notificationPrefs } from '../../db/schema/index.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
-import { moved } from './geo.ts';
-import { record } from './testing/tracks.ts';
+import { moved, record } from './testing/tracks.ts';
 import { drive, HOME, leave, lie, SCHOOL, toSchool, travel, walk } from './testing/travel.ts';
 
 const kit = await createKit();
@@ -399,14 +398,20 @@ describe('sharing decides who may know', () => {
       expect(await placeOf(who, zeynep)).toBeNull();
     }
 
-    // Switched on again she is simply there. Nothing is caught up.
+    // Switched on again she is simply there. Nothing is caught up, also not since when she has been.
+    const again = kit.clock.now();
     await zeynep.share([ayse], { mode: 'precise' });
     await kit.clock.advance('1m');
     await zeynep.phone.at(SCHOOL);
     await kit.clock.advance('5m');
     expect(kit.pushes(ayse)).toEqual([]);
     expect(await eventsOf(ayse)).toEqual(['exit']);
-    expect(await placeOf(ayse, zeynep)).toMatchObject({ name: 'Okul' });
+    expect(await placeOf(ayse, zeynep)).toMatchObject({ name: 'Okul', since: again });
+    expect((await placeOf(mehmet, zeynep))?.since.getTime()).toBeLessThan(again.getTime() - 60_000);
+    await zeynep.phone.beat({ battery: { pct: 60, charging: false } });
+    const told = (who: TestMember) => kit.events(who, 'presence.changed').at(-1)?.data.presence.place;
+    expect(told(ayse)).toMatchObject({ name: 'Okul', since: again.toISOString() });
+    expect(new Date(told(mehmet).since).getTime()).toBeLessThan(again.getTime() - 60_000);
 
     // But that she leaves, Ayşe sees like everybody else.
     kit.clear();

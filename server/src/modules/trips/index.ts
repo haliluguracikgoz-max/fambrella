@@ -1,14 +1,16 @@
-import { and, eq, inArray, lt } from 'drizzle-orm';
+import { eq, inArray, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Ctx, FbModule } from '../../core/ctx.ts';
 import { plus } from '../../core/time.ts';
 import { members, trips as table } from '../../db/schema/index.ts';
-import { arrive, beLate, endTrip, expire, forget, listen, lookAtPositions, settleTrip } from './progress.ts';
+import { beLate, expire, listen, noteQuestion } from './clock.ts';
+import { catchUp, endTrip, forget } from './ending.ts';
+import { arrive, settleTrip } from './progress.ts';
 import { routes } from './routes.ts';
+import { tripsOf } from './seen.ts';
 import { Trip } from './shapes.ts';
-import { isRunning, tripsOf } from './trips.ts';
 
-/** Being followed on the way until arrival. How long it still takes is in `eta.ts`. */
+/** Being seen on the way until arrival. How long it still takes is in `eta.ts`, who sees what in `seen.ts`. */
 export const trips: FbModule = {
   name: 'trips',
   async register(app, ctx) {
@@ -18,21 +20,14 @@ export const trips: FbModule = {
 };
 
 function register(ctx: Ctx): void {
-  ctx.bus.on('location.received', async ({ members: them, points }) => {
-    const ids = them.map((member) => member.id);
-    if (ids.length === 0) return;
-    const running = await ctx.db
-      .select({ memberId: table.memberId })
-      .from(table)
-      .where(and(inArray(table.memberId, ids), isRunning));
-    for (const member of them) {
-      if (running.some(({ memberId }) => memberId === member.id)) await lookAtPositions(ctx, member, points);
-    }
-  });
-  // The phone's own system may notice an arrival without a position of ours, deep inside a building.
+  // Positions come from `places`, which asks here first. The phone's own system may notice an arrival without a position of ours, deep inside a building.
   ctx.bus.on('place.event', async ({ kind, memberId, placeId, at }) => {
     if (kind === 'arrive') await arrive(ctx, memberId, placeId, at);
   });
+  ctx.bus.on('checkin.asked', async ({ tripId, checkinId }) => {
+    if (tripId) await noteQuestion(ctx, tripId, checkinId);
+  });
+  ctx.bus.on('silence.over', (silence) => catchUp(ctx, silence));
   ctx.bus.on('member.left', (left) => forget(ctx, left));
 
   ctx.jobs.handle('trip.late', ({ tripId }) => beLate(ctx, tripId));
@@ -42,7 +37,7 @@ function register(ctx: Ctx): void {
 
   ctx.actions.handle('trip.end', async ({ me, payload }) => {
     await endTrip(ctx, me, payload.tripId);
-    return { message: { key: 'trips.ownEnded' } };
+    return { message: { key: 'trips.over' } };
   });
 
   ctx.today.contribute('trips', z.array(Trip), async (me) => {
@@ -50,7 +45,8 @@ function register(ctx: Ctx): void {
     return items;
   });
 
-  ctx.cleanup.add('trips', (now) => ctx.db.delete(table).where(lt(table.endedAt, plus(now, '-90d'))));
+  // Not longer than core remembers a silent SOS: after that everybody would read when a trip really ended.
+  ctx.cleanup.add('trips', (now) => ctx.db.delete(table).where(lt(table.endedAt, plus(now, '-30d'))));
 
   ctx.privacy.onExport('trips', async (userId) => {
     const mine = ctx.db.select({ id: members.id }).from(members).where(eq(members.userId, userId));

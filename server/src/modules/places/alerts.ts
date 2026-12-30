@@ -32,8 +32,9 @@ export async function alertsOf(ctx: Ctx, me: Member): Promise<Alerts> {
   const hearing = new Set<string>();
   for (const listener of await ctx.access.family(me.familyId)) {
     if (!about.some(({ fromMemberId }) => fromMemberId === listener.id)) continue;
-    const { view } = await ctx.shares.sight(listener, me);
-    if (view === 'precise') hearing.add(listener.id);
+    const { view, secret } = await ctx.shares.sight(listener, me);
+    // That somebody sees them only because of a silent SOS must not be read on this phone.
+    if (view === 'precise' && !secret) hearing.add(listener.id);
   }
   return { items, aboutMe: about.filter(({ fromMemberId }) => hearing.has(fromMemberId)) };
 }

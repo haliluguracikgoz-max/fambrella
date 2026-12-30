@@ -36,8 +36,8 @@ export const places = pgTable(
     createdBy: uuid('created_by').references(() => members.id, { onDelete: 'set null' }),
     createdAt: at('created_at').notNull(),
     updatedAt: at('updated_at').notNull(),
-    /** Since when the circle is where it is. What was recorded before says nothing about arriving or leaving. */
-    placedAt: at('placed_at').notNull(),
+    /** When the circle was moved or resized. What was recorded before says nothing about arriving or leaving. */
+    movedAt: at('moved_at'),
   },
   (t) => [
     index('places_family_idx').on(t.familyId),
@@ -128,7 +128,7 @@ export const placeEvents = pgTable(
       .references(() => members.id, { onDelete: 'cascade' }),
     kind: choice('kind', PLACE_EVENT_KINDS).notNull(),
     at: at('at').notNull(),
-    /** Members who could see the exact position then. */
+    /** The member, and whoever could see the exact position then. */
     visibleTo: uuid('visible_to').array().notNull(),
     createdAt: at('created_at').notNull(),
   },

@@ -1,9 +1,10 @@
 import type { Ctx } from '../../core/ctx.ts';
 import { familyRoutes, IdParam, type App } from '../../core/http.ts';
 import { pageOf } from '../../core/shapes.ts';
-import { endTrip } from './progress.ts';
-import { NewTrip, Trip, TripQuery } from './shapes.ts';
-import { startTrip, toTrip, tripOf, tripsOf } from './trips.ts';
+import { endTrip } from './ending.ts';
+import { tripOf, tripsOf, wayOf } from './seen.ts';
+import { Estimate, EstimateQuery, NewTrip, Trip, TripQuery, Way } from './shapes.ts';
+import { estimateTo, startTrip } from './start.ts';
 
 export async function routes(app: App, ctx: Ctx): Promise<void> {
   await familyRoutes(app, ctx, (routes) => {
@@ -13,10 +14,18 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
       ({ me, query }) => tripsOf(ctx, me, query),
     );
 
-    routes.get(
-      '/trips/:id',
-      { schema: { params: IdParam, response: { 200: Trip } } },
-      async ({ me, params }) => toTrip(await tripOf(ctx, me, params.id)),
+    routes.post(
+      '/trips/estimate',
+      { schema: { body: EstimateQuery, response: { 200: Estimate } } },
+      ({ me, body }) => estimateTo(ctx, me, body.dest),
+    );
+
+    routes.get('/trips/:id', { schema: { params: IdParam, response: { 200: Trip } } }, ({ me, params }) =>
+      tripOf(ctx, me, params.id),
+    );
+
+    routes.get('/trips/:id/way', { schema: { params: IdParam, response: { 200: Way } } }, ({ me, params }) =>
+      wayOf(ctx, me, params.id),
     );
 
     routes.post('/trips', { schema: { body: NewTrip, response: { 200: Trip } } }, ({ me, body }) =>

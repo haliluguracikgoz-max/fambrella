@@ -1,9 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import type { LocPoint } from '../../core/shapes.ts';
 import { plus } from '../../core/time.ts';
-import { moved } from './geo.ts';
 import { cross, follow, lookBack, settle, settlesAt, sideOf, type Circle, type Stay } from './stay.ts';
-import { lasts, record, type Leg, type Recorder } from './testing/tracks.ts';
+import { lasts, moved, record, type Leg, type Recorder } from './testing/tracks.ts';
 
 const SCHOOL: Circle = { lat: 40.9871, lng: 29.0286, radiusM: 150 };
 const AT = new Date('2027-03-01T05:00:00.000Z');

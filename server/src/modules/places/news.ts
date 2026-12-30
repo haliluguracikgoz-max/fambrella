@@ -1,7 +1,8 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
+import type { BusEvents } from '../../core/bus.ts';
 import type { Ctx } from '../../core/ctx.ts';
-import { placeAlerts, placeEvents, type PlaceRow } from '../../db/schema/index.ts';
+import { placeAlerts, placeEvents, places, type PlaceRow } from '../../db/schema/index.ts';
 import { followersTo } from '../trips/told.ts';
 import { turnWords } from './words.ts';
 
@@ -28,62 +29,126 @@ interface News extends Turn {
  * transaction in which it was found out, so that nothing is told twice or forgotten.
  */
 export async function tell(ctx: Ctx, member: Member, turns: Turn[]): Promise<void> {
-  if (turns.length === 0) return;
-  const { id: memberId, familyId } = member;
   const news: News[] = [];
   for (const turn of turns) {
-    const { place, kind, at } = turn;
     const seenBy = await whoSaw(ctx, member, turn);
-    const [event] = await ctx.db
-      .insert(placeEvents)
-      .values({
-        familyId,
-        placeId: place.id,
-        memberId,
-        kind,
-        at,
-        visibleTo: seenBy,
-        createdAt: ctx.clock.now(),
-      })
-      .onConflictDoNothing()
-      .returning({ id: placeEvents.id });
-    if (!event) continue;
-    // Whoever follows a trip to this place hears of the arrival from the trip.
-    const followers = kind === 'arrive' ? await followersTo(ctx, memberId, place.id) : new Set<string>();
-    news.push({ ...turn, eventId: event.id, seenBy, followers });
-
-    const readers = [memberId, ...seenBy];
-    await ctx.feed.add({
-      type: kind === 'arrive' ? 'place.arrived' : 'place.left',
-      familyId,
-      subjectId: memberId,
-      data: { placeId: place.id, name: place.name, kind: place.kind },
-      visibleTo: followers.size > 0 ? seenBy.filter((id) => !followers.has(id)) : readers,
-      once: `place:${event.id}`,
-    });
-    ctx.ws.toMembers(readers, { type: 'place.event', familyId, data: { id: event.id, memberId } });
+    const one = await write(ctx, member, turn, seenBy, [member.id, ...seenBy]);
+    if (!one) continue;
+    news.push(one);
     await ctx.bus.emit('place.event', {
-      eventId: event.id,
-      familyId,
-      memberId,
-      placeId: place.id,
-      placeName: place.name,
-      kind,
-      at,
+      eventId: one.eventId,
+      familyId: member.familyId,
+      memberId: member.id,
+      placeId: turn.place.id,
+      placeName: turn.place.name,
+      kind: turn.kind,
+      at: turn.at,
       visibleTo: seenBy,
     });
   }
   await notify(ctx, member, news);
 }
 
-/** Who could see this person exactly the whole time, from the last sign of the opposite until it was certain. */
-async function whoSaw(ctx: Ctx, member: Member, { from, knownAt }: Turn): Promise<string[]> {
+/**
+ * A silent SOS is over, and whoever was left out of it hears of this person again. For them the phone was as good as
+ * switched off: what is different from before has only just happened, and of the rest they learn nothing.
+ */
+export async function catchUp(
+  ctx: Ctx,
+  { userId, memberIds, from, at }: BusEvents['silence.over'],
+): Promise<void> {
+  for (const member of await ctx.access.memberships(userId)) {
+    const seers = await whoSaw(ctx, member, { at, from, knownAt: at });
+    const rows = await ctx.db
+      .select({ event: placeEvents, place: places })
+      .from(placeEvents)
+      .innerJoin(places, eq(places.id, placeEvents.placeId))
+      .where(and(eq(placeEvents.memberId, member.id), gte(placeEvents.createdAt, from)))
+      .orderBy(asc(placeEvents.at));
+    const missed = new Map<string, { turn: Turn; seenBy: string[] }>();
+    for (const id of seers.filter((seer) => memberIds.includes(seer))) {
+      const unknown = rows.filter(({ event }) => !event.visibleTo.includes(id));
+      for (const [placeId, theirs] of Map.groupBy(unknown, ({ place }) => place.id)) {
+        const [first, last] = [theirs[0], theirs.at(-1)];
+        // Whoever left and came back is where they were.
+        if (!first || !last || first.event.kind !== last.event.kind) continue;
+        const { kind } = last.event;
+        const same = missed.get(`${placeId}:${kind}`);
+        if (same) same.seenBy.push(id);
+        else {
+          const turn = { place: last.place, kind, at, from, knownAt: at };
+          missed.set(`${placeId}:${kind}`, { turn, seenBy: [id] });
+        }
+      }
+    }
+    await ctx.db.transaction(async () => {
+      const news: News[] = [];
+      for (const { turn, seenBy } of missed.values()) {
+        const one = await write(ctx, member, turn, seenBy, seenBy);
+        if (one) news.push(one);
+      }
+      await notify(ctx, member, news);
+    });
+  }
+}
+
+/** Null when it was written already. */
+async function write(
+  ctx: Ctx,
+  { id: memberId, familyId }: Member,
+  turn: Turn,
+  seenBy: string[],
+  readers: string[],
+): Promise<News | null> {
+  const { place, kind, at } = turn;
+  const [event] = await ctx.db
+    .insert(placeEvents)
+    .values({
+      familyId,
+      placeId: place.id,
+      memberId,
+      kind,
+      at,
+      visibleTo: readers,
+      createdAt: ctx.clock.now(),
+    })
+    .onConflictDoNothing()
+    .returning({ id: placeEvents.id });
+  if (!event) return null;
+  // Whoever follows a trip to this place hears of the arrival from the trip.
+  const followers = kind === 'arrive' ? await followersTo(ctx, memberId, place.id, at) : new Set<string>();
+  await ctx.feed.add({
+    type: kind === 'arrive' ? 'place.arrived' : 'place.left',
+    familyId,
+    subjectId: memberId,
+    at,
+    data: { placeId: place.id, name: place.name, kind: place.kind },
+    visibleTo: followers.size > 0 ? seenBy.filter((id) => !followers.has(id)) : readers,
+    once: `place:${event.id}`,
+  });
+  ctx.ws.toMembers(readers, { type: 'place.event', familyId, data: { id: event.id, memberId } });
+  return { ...turn, eventId: event.id, seenBy, followers };
+}
+
+/**
+ * Who could see this person exactly the whole time, from the last sign of the opposite until it was certain. What
+ * happened during a silent SOS is never told to somebody who was left out of it, also not afterwards.
+ */
+async function whoSaw(
+  ctx: Ctx,
+  member: Member,
+  { at, from, knownAt }: Pick<Turn, 'at' | 'from' | 'knownAt'>,
+): Promise<string[]> {
   const seers: string[] = [];
   for (const { subjectId, viewer, sightAt } of await ctx.shares.audience(member.userId)) {
     if (subjectId !== member.id) continue;
     const { view, since } = sightAt(knownAt);
     if (view !== 'precise' || since > from) continue;
-    if ((await ctx.access.locationView(viewer, member, knownAt)) === 'precise') seers.push(viewer.id);
+    const views = [
+      await ctx.access.locationView(viewer, member, at),
+      await ctx.access.locationView(viewer, member, knownAt),
+    ];
+    if (views.every((one) => one === 'precise')) seers.push(viewer.id);
   }
   return seers;
 }

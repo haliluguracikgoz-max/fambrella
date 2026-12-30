@@ -1,11 +1,16 @@
-import { and, eq, gt, inArray, isNotNull, or } from 'drizzle-orm';
+import { and, between, eq, inArray, isNotNull, or } from 'drizzle-orm';
 import type { Ctx } from '../../core/ctx.ts';
 import { plus } from '../../core/time.ts';
 import { tripFollowers, trips } from '../../db/schema/index.ts';
 
-/** Who hears of the arrival of this member at this place anyway, because they follow a trip there. */
-export async function followersTo(ctx: Ctx, memberId: string, placeId: string): Promise<Set<string>> {
-  const justArrived = and(eq(trips.status, 'arrived'), gt(trips.endedAt, plus(ctx.clock.now(), '-10m')));
+/** Who hears of this arrival anyway, because they see a trip that ends with it. */
+export async function followersTo(
+  ctx: Ctx,
+  memberId: string,
+  placeId: string,
+  at: Date,
+): Promise<Set<string>> {
+  const arrived = and(eq(trips.status, 'arrived'), between(trips.endedAt, plus(at, '-10m'), plus(at, '10m')));
   const rows = await ctx.db
     .select({ followerId: tripFollowers.memberId })
     .from(trips)
@@ -15,7 +20,7 @@ export async function followersTo(ctx: Ctx, memberId: string, placeId: string): 
         eq(trips.memberId, memberId),
         eq(trips.destPlaceId, placeId),
         isNotNull(trips.awayAt),
-        or(inArray(trips.status, ['active', 'late']), justArrived),
+        or(inArray(trips.status, ['active', 'late']), arrived),
       ),
     );
   return new Set(rows.map(({ followerId }) => followerId));

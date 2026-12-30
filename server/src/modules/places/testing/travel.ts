@@ -3,8 +3,7 @@ import type { Point } from '../../../core/shapes.ts';
 import { plus } from '../../../core/time.ts';
 import { members } from '../../../db/schema/index.ts';
 import type { Kit, TestMember } from '../../../testing/kit.ts';
-import { moved } from '../geo.ts';
-import { lasts, record, type Leg, type Recorder } from './tracks.ts';
+import { lasts, moved, record, type Leg, type Recorder } from './tracks.ts';
 
 /** People on their ways, for stories about places and trips. */
 

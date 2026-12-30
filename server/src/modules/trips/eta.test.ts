@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { moved } from '../places/geo.ts';
-import { lasts, record, type Leg, type Recorder } from '../places/testing/tracks.ts';
+import { lasts, moved, record, type Leg, type Recorder } from '../places/testing/tracks.ts';
 import { advance, estimate, roadMetres, type Course } from './eta.ts';
 
 const START = { lat: 40.98, lng: 29.02 };
 const AT = new Date('2027-03-01T09:00:00Z');
+const MINUTE = 60_000;
 type Spot = [east: number, north: number];
 type Way = {
   speed: number;
@@ -105,9 +105,9 @@ function follow({ legs, end }: Trip, phone: Partial<Recorder>, seed: number): Mo
     length ??= now.remainingM;
     course = advance(course, now, fix.at);
     return {
-      minute: (fix.at.getTime() - AT.getTime()) / 60_000,
-      shown: (course.etaAt.getTime() - fix.at.getTime()) / 60_000,
-      real: (arrival - fix.at.getTime()) / 60_000,
+      minute: (fix.at.getTime() - AT.getTime()) / MINUTE,
+      shown: (course.etaAt.getTime() - fix.at.getTime()) / MINUTE,
+      real: (arrival - fix.at.getTime()) / MINUTE,
       course,
     };
   });
@@ -119,23 +119,21 @@ describe('the expected time', () => {
       test(`${name}, a phone ${kind}`, () => {
         for (const seed of [1, 2, 3]) {
           const moments = follow(trip, phone, seed);
-          const stops = trip.legs.some((leg) => 'wait' in leg && leg.wait >= 600);
-          // After a few minutes on the way it is right to a third, or to five minutes.
-          for (const { minute, shown, real } of moments) {
-            if (minute < 8 || (stops && real > 14)) continue;
-            expect(Math.abs(shown - real)).toBeLessThan(Math.max(5, 0.35 * real));
+          for (const { minute, shown, real, course } of moments) {
+            expect(course.etaAt.getTime() % (5 * MINUTE)).toBe(0);
+            if (minute < 8 || real <= 0) continue;
+            // Nobody can foresee a fast ring road or a stop at the baker. But near the end it is right.
+            const allowed = real > 8 ? Math.max(8, 0.35 * real) : 5;
+            expect(Math.abs(shown - real)).toBeLessThan(allowed);
           }
-          // Nobody watches it tremble: it stays for a while, and a step is small.
+          // Nobody watches it tremble: it hardly ever changes, and then by little.
           const steps = moments.slice(1).flatMap(({ course, minute }, i) => {
             const before = moments[i]?.course ?? course;
-            const minutes = Math.abs(course.etaAt.getTime() - before.etaAt.getTime()) / 60_000;
+            const minutes = Math.abs(course.etaAt.getTime() - before.etaAt.getTime()) / MINUTE;
             return minutes > 0 ? { minute, minutes } : [];
           });
-          const length = moments.at(-1)?.minute ?? 0;
-          expect(steps.length).toBeLessThanOrEqual(4 + length / 4);
-          for (const { minute, minutes } of steps) {
-            if (minute > 8) expect(minutes).toBeLessThan(Math.max(8, 0.2 * length));
-          }
+          expect(steps.length).toBeLessThanOrEqual(3);
+          for (const { minute, minutes } of steps) if (minute > 8) expect(minutes).toBeLessThanOrEqual(10);
         }
       });
     }
@@ -145,7 +143,7 @@ describe('the expected time', () => {
     const here = record([{ wait: 60, motion: 'still' }], { start: START, at: AT, accuracy: 5 });
     const minutes = (metres: number) => {
       const found = estimate(moved(START, metres, 0), here, null);
-      return ((found?.etaAt.getTime() ?? 0) - AT.getTime()) / 60_000;
+      return ((found?.etaAt.getTime() ?? 0) - AT.getTime()) / MINUTE;
     };
     expect(minutes(500)).toBeGreaterThan(8);
     expect(minutes(500)).toBeLessThan(15);
@@ -155,15 +153,16 @@ describe('the expected time', () => {
     expect(minutes(300_000)).toBeLessThan(6 * 60);
   });
 
-  test('stands still while somebody takes a break, and moves on by as much', () => {
+  test('moves on with the clock while somebody takes a break', () => {
     const legs: Leg[] = [
       ...streets([0, 0], [3000, 1500], city),
       { wait: 1800, motion: 'still' },
       ...streets([3000, 1500], [6000, 3000], city),
     ];
     const moments = follow({ legs, end: [6000, 3000] }, { liveSec: 30 }, 1);
+    // A new time every now and then, always about as far away.
     const during = moments.filter(({ minute }) => minute > 18 && minute < 34).map(({ shown }) => shown);
-    expect(Math.max(...during) - Math.min(...during)).toBeLessThan(5);
+    expect(Math.max(...during) - Math.min(...during)).toBeLessThan(8);
   });
 
   test('positions that are made up or worth nothing do not count', () => {
@@ -197,7 +196,8 @@ describe('the expected time', () => {
     const after = estimate(dest, [...fixes, jump], null);
     if (!after) throw new Error('no estimate');
     const next = advance(course, after, jump.at);
-    expect(Math.abs(next.etaAt.getTime() - course.etaAt.getTime())).toBeLessThan(3 * 60_000);
+    expect(next.etaAt).toEqual(course.etaAt);
+    expect(Math.abs(next.expectedAt.getTime() - course.expectedAt.getTime())).toBeLessThan(3 * MINUTE);
   });
 });
 

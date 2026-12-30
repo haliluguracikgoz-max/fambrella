@@ -1,10 +1,10 @@
-import { and, asc, desc, eq, lt, or, sql } from 'drizzle-orm';
+import { and, arrayContains, asc, desc, eq, lt, or, sql } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
+import { metresBetween } from '../../core/geo.ts';
 import { page, readCursor } from '../../core/shapes.ts';
 import { placeEvents, places, placeVisits, type PlaceRow } from '../../db/schema/index.ts';
-import { metresBetween } from './geo.ts';
 import type { EventQuery, NewPlace, Place, PlaceChange, PlaceEvent } from './shapes.ts';
 import { peopleAt, survey } from './visits.ts';
 
@@ -39,7 +39,7 @@ export async function addPlace(ctx: Ctx, me: Member, { id, ...wanted }: NewPlace
     if (others.length >= MOST) {
       throw new AppError('conflict', { text: { key: 'places.tooMany', params: { count: MOST } } });
     }
-    const made = { familyId: me.familyId, createdBy: me.id, createdAt: now, updatedAt: now, placedAt: now };
+    const made = { familyId: me.familyId, createdBy: me.id, createdAt: now, updatedAt: now };
     const [place] = await tx
       .insert(places)
       .values({ ...(id && { id }), ...wanted, ...made })
@@ -69,7 +69,7 @@ export async function changePlace(ctx: Ctx, me: Member, id: string, change: Plac
     const moved = after.lat !== before.lat || after.lng !== before.lng || after.radiusM !== before.radiusM;
     const [place] = await tx
       .update(places)
-      .set({ ...given(change), updatedAt: now, ...(moved && { placedAt: now }) })
+      .set({ ...given(change), updatedAt: now, ...(moved && { movedAt: now }) })
       .where(eq(places.id, before.id))
       .returning();
     if (!place) throw new AppError('not_found');
@@ -130,7 +130,7 @@ export async function eventsOf(ctx: Ctx, me: Member, query: EventQuery) {
         eq(placeEvents.familyId, me.familyId),
         memberId === undefined ? undefined : eq(placeEvents.memberId, memberId),
         placeId === undefined ? undefined : eq(placeEvents.placeId, placeId),
-        or(eq(placeEvents.memberId, me.id), sql`${placeEvents.visibleTo} @> array[${me.id}]::uuid[]`),
+        arrayContains(placeEvents.visibleTo, [me.id]),
         cursor
           ? or(
               lt(placeEvents.at, cursor.at),

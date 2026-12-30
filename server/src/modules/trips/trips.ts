@@ -1,257 +1,75 @@
-import { and, desc, eq, exists, inArray, lt, or, sql } from 'drizzle-orm';
+import { inArray, type SQL } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
-import { AppError } from '../../core/errors.ts';
-import { page, readCursor } from '../../core/shapes.ts';
 import { plus } from '../../core/time.ts';
-import { places, tripFollowers, trips, type TripRow } from '../../db/schema/index.ts';
-import { sideOf } from '../places/stay.ts';
-import { estimate } from './eta.ts';
-import { showTraveller, tellFollowers } from './news.ts';
-import type { NewTrip, Trip, TripQuery } from './shapes.ts';
+import { tripFollowers, trips, type TripRow } from '../../db/schema/index.ts';
 
-/** A point on the map has no edge. This is how close counts as there. */
-const POINT_RADIUS_M = 100;
-/** Without anything to go by, a trip lasts no longer than this, and nobody plans further ahead either. */
-const LONGEST = '12h';
 /** After the time at which somebody is awaited. */
-const LATE = '15m';
+export const LATE = '15m';
 const FORGOTTEN = '3h';
+/** Without anything to go by, a trip lasts no longer than this, and nobody plans further ahead either. */
+export const LONGEST = '12h';
+/** After this long everybody reads that nothing was heard. */
+export const SILENT = '10m';
 /** So often the phone says where it is. A map that is open asks for more by itself. */
 const EVERY_SEC = 30;
-/** After this long the followers read that nothing was heard. */
-export const SILENT = '10m';
 
-export type Running = TripRow & { followerIds: string[] };
+type Follower = Omit<typeof tripFollowers.$inferSelect, 'tripId'>;
+export type Running = TripRow & { followers: Follower[] };
 
 export const isRunning = inArray(trips.status, ['active', 'late']);
-type Destination = Pick<TripRow, 'destLat' | 'destLng' | 'destRadiusM'>;
-export const circleOf = ({ destLat, destLng, destRadiusM }: Destination) => ({
+export const idsOf = (trip: Running): string[] => trip.followers.map(({ memberId }) => memberId);
+
+type Circle = Pick<TripRow, 'destLat' | 'destLng' | 'destRadiusM'>;
+export const circleOf = ({ destLat, destLng, destRadiusM }: Circle) => ({
   lat: destLat,
   lng: destLng,
   radiusM: destRadiusM,
 });
 
+export const justAfter = (at: Date) => new Date(at.getTime() + 1);
+
+/** When a trip that nobody ends is over: it must not show for ever where somebody is. */
+export const closesAt = ({ awaitedAt, startedAt }: Pick<TripRow, 'awaitedAt' | 'startedAt'>): Date =>
+  awaitedAt ? plus(awaitedAt, FORGOTTEN) : plus(startedAt, LONGEST);
+
 export async function withFollowers(ctx: Ctx, rows: TripRow[]): Promise<Running[]> {
   if (rows.length === 0) return [];
-  const followers = await ctx.db
-    .select()
-    .from(tripFollowers)
-    .where(
-      inArray(
-        tripFollowers.tripId,
-        rows.map((row) => row.id),
-      ),
-    );
-  return rows.map((row) => ({
-    ...row,
-    followerIds: followers.filter(({ tripId }) => tripId === row.id).map(({ memberId }) => memberId),
-  }));
+  const ids = rows.map((row) => row.id);
+  const all = await ctx.db.select().from(tripFollowers).where(inArray(tripFollowers.tripId, ids));
+  return rows.map((row) => ({ ...row, followers: all.filter(({ tripId }) => tripId === row.id) }));
 }
 
-export const toTrip = (row: Running): Trip => ({
-  id: row.id,
-  memberId: row.memberId,
-  dest: {
-    placeId: row.destPlaceId,
-    name: row.destName,
-    kind: row.destKind,
-    lat: row.destLat,
-    lng: row.destLng,
-    radiusM: row.destRadiusM,
-  },
-  followerIds: row.followerIds,
-  status: row.status,
-  startedAt: row.startedAt,
-  dueAt: row.dueAt,
-  etaAt: row.etaAt,
-  remainingM: row.remainingM,
-  endedAt: row.endedAt,
-});
-
-/** Only the traveller and the followers know of a trip. */
-const known = (ctx: Ctx, me: Member) =>
-  and(
-    eq(trips.familyId, me.familyId),
-    or(
-      eq(trips.memberId, me.id),
-      exists(
-        ctx.db
-          .select({ one: sql`1` })
-          .from(tripFollowers)
-          .where(and(eq(tripFollowers.tripId, trips.id), eq(tripFollowers.memberId, me.id))),
-      ),
-    ),
-  );
-
-export async function tripsOf(ctx: Ctx, me: Member, { status, limit, before }: TripQuery) {
-  const cursor = readCursor(before);
-  const rows = await ctx.db
-    .select()
-    .from(trips)
-    .where(
-      and(
-        known(ctx, me),
-        status === 'active' ? isRunning : undefined,
-        cursor
-          ? or(lt(trips.startedAt, cursor.at), and(eq(trips.startedAt, cursor.at), lt(trips.id, cursor.id)))
-          : undefined,
-      ),
-    )
-    .orderBy(desc(trips.startedAt), desc(trips.id))
-    .limit(limit + 1);
-  return page(await withFollowers(ctx, rows), limit, ({ startedAt, id }) => ({ at: startedAt, id }), toTrip);
-}
-
-export async function tripOf(ctx: Ctx, me: Member, id: string): Promise<Running> {
-  const rows = await ctx.db
-    .select()
-    .from(trips)
-    .where(and(eq(trips.id, id), known(ctx, me)));
-  const [trip] = await withFollowers(ctx, rows);
-  if (!trip) throw new AppError('not_found');
-  return trip;
-}
-
-export async function startTrip(ctx: Ctx, me: Member, wanted: NewTrip): Promise<Trip> {
-  const now = ctx.clock.now();
-  const { id, dueAt = null } = wanted;
-  const followers = (await ctx.access.members(me, [...new Set(wanted.followerIds)])).filter(
-    (follower) => follower.id !== me.id,
-  );
-  if (followers.length === 0) throw refused('trips.nobodyFollows');
-
-  return ctx.db.transaction(async (tx) => {
-    const same = await already(ctx, me, id);
-    if (same) return same;
-    if (dueAt && dueAt <= now) throw refused('trips.dueInPast');
-    if (dueAt && dueAt > plus(now, LONGEST)) throw refused('trips.dueTooFar');
-
-    const dest = await destination(ctx, me, wanted.dest);
-    const [last] = (await ctx.positions.trail(me, me, plus(now, '-1h'), new Date(now.getTime() + 1))).slice(
-      -1,
-    );
-    const isElsewhere = last && ['outside', 'far'].includes(sideOf(circleOf(dest), last) ?? '');
-    const first = isElsewhere ? estimate({ lat: dest.destLat, lng: dest.destLng }, [last], null) : null;
-    const wait = first && last ? first.etaAt.getTime() - last.at.getTime() : null;
-    const etaAt = wait === null ? null : new Date(now.getTime() + wait);
-    const [row] = await tx
-      .insert(trips)
-      .values({
-        ...(id && { id }),
-        ...dest,
-        familyId: me.familyId,
-        memberId: me.id,
-        status: 'active',
-        startedAt: now,
-        dueAt,
-        etaAt,
-        expectedAt: etaAt,
-        toldEtaAt: etaAt,
-        heardAt: last?.at ?? null,
-        remainingM: first && shownMetres(first.remainingM),
-        lengthM: first?.remainingM ?? null,
-        awaitedAt: dueAt ?? etaAt,
-        awayAt: isElsewhere ? now : null,
-      })
-      .onConflictDoNothing()
-      .returning();
-    if (!row) {
-      const other = await already(ctx, me, id);
-      if (other) return other;
-      throw new AppError('not_found');
+/** Something happens to these trips, while nobody else touches them. */
+export async function during(
+  ctx: Ctx,
+  which: SQL | undefined,
+  fn: (trip: Running, traveller: Member) => Promise<void>,
+): Promise<void> {
+  await ctx.db.transaction(async (tx) => {
+    const rows = await tx.select().from(trips).where(which).for('update');
+    for (const trip of await withFollowers(ctx, rows)) {
+      const traveller = await travellerOf(ctx, trip);
+      if (traveller) await fn(trip, traveller);
     }
-    const followerIds = followers.map((follower) => follower.id);
-    await tx.insert(tripFollowers).values(followerIds.map((memberId) => ({ tripId: row.id, memberId })));
-    const trip: Running = { ...row, followerIds };
-    await watch(ctx, me, trip);
-    await listenFrom(ctx, trip.id, now);
-    await ctx.feed.add({
-      type: 'trip.started',
-      familyId: me.familyId,
-      actorId: me.id,
-      subjectId: me.id,
-      data: { tripId: trip.id, name: trip.destName },
-      visibleTo: [me.id, ...followerIds],
-      once: `trip:${trip.id}:started`,
-    });
-    announce(ctx, trip);
-    await tellFollowers(ctx, me, trip, 'started');
-    await showTraveller(ctx, me, trip);
-    return toTrip(trip);
   });
 }
 
-/**
- * The app sends a trip again when the answer got lost, and gets the first result. Another one that is still running
- * has to be ended first.
- */
-async function already(ctx: Ctx, me: Member, id: string | undefined): Promise<Trip | null> {
-  const rows = await ctx.db
-    .select()
-    .from(trips)
-    .where(and(eq(trips.memberId, me.id), id === undefined ? isRunning : or(isRunning, eq(trips.id, id))));
-  const mine = await withFollowers(ctx, rows);
-  const same = mine.find((trip) => trip.id === id);
-  if (same) return toTrip(same);
-  const [other] = mine;
-  if (!other) return null;
-  throw new AppError('conflict', { text: { key: 'trips.alreadyRunning' }, details: { tripId: other.id } });
-}
+export const travellerOf = async (ctx: Ctx, trip: Running): Promise<Member | undefined> =>
+  (await ctx.access.family(trip.familyId)).find((member) => member.id === trip.memberId);
 
-const refused = (key: 'trips.nobodyFollows' | 'trips.dueInPast' | 'trips.dueTooFar') =>
-  new AppError('invalid_request', { text: { key } });
-
-async function destination(ctx: Ctx, me: Member, dest: NewTrip['dest']) {
-  if ('placeId' in dest) {
-    const [place] = await ctx.db
-      .select()
-      .from(places)
-      .where(and(eq(places.id, dest.placeId), eq(places.familyId, me.familyId)));
-    if (!place) throw new AppError('not_found');
-    const { id, name, kind, lat, lng, radiusM } = place;
-    return {
-      destPlaceId: id,
-      destName: name,
-      destKind: kind,
-      destLat: lat,
-      destLng: lng,
-      destRadiusM: radiusM,
-    };
-  }
-  return {
-    destPlaceId: null,
-    destName: dest.name,
-    destKind: 'other' as const,
-    destLat: dest.lat,
-    destLng: dest.lng,
-    destRadiusM: POINT_RADIUS_M,
-  };
-}
-
-/**
- * Opens the position to the followers, whatever they see otherwise, and lets the phone report often. Everything ends
- * by itself: a trip that was forgotten must not show for ever where somebody is.
- */
-export async function watch(ctx: Ctx, me: Member, trip: Running): Promise<void> {
-  const { id: tripId, awaitedAt, startedAt, followerIds } = trip;
+/** Opens the position to whoever sees the trip, whatever they see otherwise, and lets the phone report often. */
+export async function watch(ctx: Ctx, traveller: Member, trip: Running): Promise<void> {
+  const { id: tripId, awaitedAt } = trip;
   const reason = `trip:${tripId}`;
-  const until = awaitedAt ? plus(awaitedAt, FORGOTTEN) : plus(startedAt, LONGEST);
-  await ctx.grants.give({ subjectId: me.id, viewerIds: followerIds, reason, until });
-  await ctx.live.request(me.userId, { reason, until, intervalSec: EVERY_SEC });
-  await ctx.jobs.schedule({
-    key: `${reason}:expire`,
-    kind: 'trip.expire',
-    runAt: until,
-    payload: { tripId },
-  });
+  const until = closesAt(trip);
+  await ctx.grants.give({ subjectId: traveller.id, viewerIds: await knowing(ctx, trip), reason, until });
+  await ctx.live.request(traveller.userId, { reason, until, intervalSec: EVERY_SEC });
+  const payload = { tripId };
+  await ctx.jobs.schedule({ key: `${reason}:expire`, kind: 'trip.expire', runAt: until, payload });
   if (!awaitedAt || trip.status === 'late') return;
-  await ctx.jobs.schedule({
-    key: `${reason}:late`,
-    kind: 'trip.late',
-    runAt: plus(awaitedAt, LATE),
-    payload: { tripId },
-  });
+  const runAt = plus(awaitedAt, LATE);
+  await ctx.jobs.schedule({ key: `${reason}:late`, kind: 'trip.late', runAt, payload });
 }
 
 export const listenFrom = (ctx: Ctx, tripId: string, at: Date): Promise<void> =>
@@ -262,11 +80,25 @@ export const listenFrom = (ctx: Ctx, tripId: string, at: Date): Promise<void> =>
     payload: { tripId },
   });
 
-export const announce = (ctx: Ctx, { id, familyId, memberId, followerIds }: Running): void =>
-  ctx.ws.toMembers([memberId, ...followerIds], { type: 'trip.changed', familyId, data: { id, memberId } });
+/** Of the followers the ones who may hear what the phone says. The others are left out of a silent SOS. */
+export const hearing = (ctx: Ctx, trip: Running): Promise<string[]> =>
+  ctx.emergencies.mayHear(trip.memberId, idsOf(trip));
 
-/** "4,8 km", not "4.812 m": more would pretend to know the road. */
+/** Of the followers the ones who know that there is a trip: not if it began during a silent SOS they were left out of. */
+export async function knowing(ctx: Ctx, trip: Running): Promise<string[]> {
+  if (!trip.followers.some((follower) => follower.missedStart)) return idsOf(trip);
+  const hear = await hearing(ctx, trip);
+  return idsOf(trip).filter(
+    (id) => hear.includes(id) || !trip.followers.find(({ memberId }) => memberId === id)?.missedStart,
+  );
+}
+
+/** `to`: `hearing` for what the phone said, `knowing` for what the clock says. Nobody else learns that there is news. */
+export const announce = (ctx: Ctx, { id, familyId, memberId }: Running, to: string[]): void =>
+  ctx.ws.toMembers([memberId, ...to], { type: 'trip.changed', familyId, data: { id, memberId } });
+
+/** "900 m", "1,2 km", "6 km": more would pretend to know the road. */
 export function shownMetres(metres: number): number {
-  const step = metres < 1000 ? 50 : metres < 10_000 ? 100 : 1000;
-  return Math.round(metres / step) * step;
+  const step = metres < 3000 ? 100 : 1000;
+  return Math.max(100, Math.round(metres / step) * step);
 }

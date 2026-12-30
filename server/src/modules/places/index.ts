@@ -9,6 +9,8 @@ import {
   places as table,
   placeVisits,
 } from '../../db/schema/index.ts';
+import { lookAtPositions as lookAtTrip } from '../trips/progress.ts';
+import { catchUp } from './news.ts';
 import { geofences, whereabouts } from './places.ts';
 import { routes } from './routes.ts';
 import { lookAtCrossing, lookAtPositions, loseSight, settleVisit } from './visits.ts';
@@ -24,7 +26,11 @@ export const places: FbModule = {
 
 function register(ctx: Ctx): void {
   ctx.bus.on('location.received', async (event) => {
-    for (const member of event.members) await lookAtPositions(ctx, member);
+    for (const member of event.members) {
+      // An arrival ends the view of whoever may see somebody only on the way, so first of all the trip.
+      await lookAtTrip(ctx, member, event.points);
+      await lookAtPositions(ctx, member);
+    }
   });
   ctx.bus.on('device.geofence', (event) => lookAtCrossing(ctx, event));
   ctx.jobs.handle('place.settle', (payload) => settleVisit(ctx, payload));
@@ -34,6 +40,7 @@ function register(ctx: Ctx): void {
       if (memberIds.includes(member.id)) await loseSight(ctx, member);
     }
   });
+  ctx.bus.on('silence.over', (silence) => catchUp(ctx, silence));
   ctx.bus.on('member.left', ({ memberId }) => forgetMember(ctx, memberId));
 
   ctx.presence.contribute('places', (them) => whereabouts(ctx, them));

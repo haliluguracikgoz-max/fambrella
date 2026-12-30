@@ -1,7 +1,7 @@
+import { metresBetween } from '../../core/geo.ts';
 import type { LocPoint, Point } from '../../core/shapes.ts';
 import { earlier, later, ms, plus, type Duration } from '../../core/time.ts';
 import type { Pace } from '../../db/schema/places.ts';
-import { metresBetween } from './geo.ts';
 
 /**
  * Whether somebody is at a place. Without a database and a clock, so that every case can be tried with a track.

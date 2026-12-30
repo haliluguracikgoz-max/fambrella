@@ -33,6 +33,8 @@ interface Scene {
 }
 
 const justAfter = (at: Date) => new Date(at.getTime() + 1);
+/** Since when the circle is where it is. */
+const placedAt = ({ movedAt, createdAt }: PlaceRow) => movedAt ?? createdAt;
 const isUnsure = (stay: Stay) => stay.confirmedAt === null && stay.leftAt === null;
 
 /** The newest visit at each place, open or not: what a late message needs to know. */
@@ -111,7 +113,7 @@ async function observe(ctx: Ctx, member: Member, look: (scene: Scene) => Promise
         if (!confirmedAt) return;
         if (isNext || !before.stay.confirmedAt) {
           differs = true;
-          if (awayAt && awayAt >= place.placedAt) {
+          if (awayAt && awayAt >= placedAt(place)) {
             turns.push({ place, kind: 'arrive', at: enteredAt, from: awayAt, knownAt: confirmedAt });
           }
         }
@@ -139,7 +141,7 @@ export const lookAtPositions = (ctx: Ctx, member: Member): Promise<void> =>
     let before: LocPoint[] | undefined;
     for (const [i, fix] of fixes.entries()) {
       for (const place of here) {
-        if (fix.at < place.placedAt) continue;
+        if (fix.at < placedAt(place)) continue;
         const stay = stayAt(place);
         let known: LocPoint[] = [];
         if (isComing(place, stay, fix)) {
@@ -154,11 +156,10 @@ export const lookAtPositions = (ctx: Ctx, member: Member): Promise<void> =>
 
 /** The phone's own system saw the member cross the edge of a place, perhaps a while ago. */
 export async function lookAtCrossing(ctx: Ctx, crossing: BusEvents['device.geofence']): Promise<void> {
-  const { userId, deviceId, placeId, kind, at, point } = crossing;
-  if (!(await ctx.phones.isCarried({ id: deviceId, userId }))) return;
+  const { userId, placeId, kind, at, point } = crossing;
   const [place] = await ctx.db.select().from(places).where(eq(places.id, placeId));
   const member = (await ctx.access.memberships(userId)).find((one) => one.familyId === place?.familyId);
-  if (!place || !member || at < place.placedAt) return;
+  if (!place || !member || at < placedAt(place)) return;
   await observe(ctx, member, async ({ trail, stayAt, note }) => {
     const now = ctx.clock.now();
     // They have been seen elsewhere since: then it is too late to come in.

@@ -1,11 +1,19 @@
 import type { LocPoint, Point } from '../../../core/shapes.ts';
-import { moved } from '../geo.ts';
 
 /**
  * Tracks as a phone would have recorded them. Somebody moves along a line, second by second, and the phone reports
  * like `packages/fb_location`: every 45 s or 75 m while it moves, once more when it has come to rest, then every
  * quarter of an hour. The error of the positions wanders slowly, as it does between houses.
  */
+
+const EARTH_M = 6_371_000;
+const radians = (degrees: number) => (degrees * Math.PI) / 180;
+
+/** The point that lies this many metres to the east and north. For distances within a city. */
+export function moved({ lat, lng }: Point, east: number, north: number): Point {
+  const perDegree = radians(1) * EARTH_M;
+  return { lat: lat + north / perDegree, lng: lng + east / (perDegree * Math.cos(radians(lat))) };
+}
 
 type Motion = LocPoint['motion'];
 /** Metres to the east and to the north of the start of the track. */
