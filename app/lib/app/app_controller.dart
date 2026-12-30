@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 import 'package:fambrella/app/link_opener.dart';
+import 'package:fambrella/app/router.dart';
 import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/domain/session/device_info.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -24,13 +25,18 @@ class AppController {
     final links = _ref
         .read(websiteLinksProvider)
         .listen((uri) => _links.open('$uri'));
+    final pages = _router.routerDelegate..addListener(_tellPage);
     _ref
       ..onDispose(events.cancel)
-      ..onDispose(links.cancel);
+      ..onDispose(links.cancel)
+      ..onDispose(() => pages.removeListener(_tellPage));
   }
 
   final Ref _ref;
+  bool _isVisible = true;
+  String? _toldPage;
 
+  GoRouter get _router => _ref.read(routerProvider);
   FbCore get _core => _ref.read(fbCoreProvider);
   LinkOpener get _links => _ref.read(linkOpenerProvider);
   SessionController get _session => _ref.read(sessionProvider.notifier);
@@ -48,7 +54,10 @@ class AppController {
 
   /// The app is on screen again.
   void shown() {
+    _isVisible = true;
+    _tellPage();
     _ref.read(dayProvider.notifier).check();
+    _ref.read(lastTouchProvider).now();
     if (!_hasPerson(_ref.read(sessionProvider))) return;
     unawaited(quietly(_core.reportActivity));
     if (!_signedIn) return;
@@ -57,7 +66,22 @@ class AppController {
   }
 
   /// Another app is in front: the native side goes on alone.
-  void hidden() => _ref.read(liveProvider).stop();
+  void hidden() {
+    _isVisible = false;
+    _tellPage();
+    _ref.read(liveProvider).stop();
+  }
+
+  /// No notification appears for the page somebody is looking at right now.
+  void _tellPage() {
+    final path = _router.routerDelegate.currentConfiguration.isEmpty
+        ? ''
+        : _router.state.uri.path;
+    final page = _isVisible && Links.isKnown(path) ? path : null;
+    if (page == _toldPage) return;
+    _toldPage = page;
+    unawaited(quietly(() => _core.setOpenLink(page)));
+  }
 
   Future<void> _enter({required bool isNew}) async {
     _ref.read(liveProvider).start();

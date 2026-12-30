@@ -46,6 +46,8 @@ class LinkOpener {
       return;
     }
     if (!isIn && gate(stage, path) != null) return;
+    final isOut = stage == AppStage.signedOut || stage == AppStage.signInAgain;
+    if (isOut && !_worksSignedOut(path)) return;
     _waiting = null;
     _show(path);
   }
@@ -55,6 +57,14 @@ class LinkOpener {
   void _keep(String invite, AppStage stage) {
     _ref.read(keptInviteProvider.notifier).keep(invite);
     if (stage != AppStage.signedOut) _ref.read(routerProvider).go(Links.start);
+  }
+
+  /// The SOS of somebody else has to be fetched, for that somebody has to sign in. One's
+  /// own runs on this phone.
+  bool _worksSignedOut(String path) {
+    if (!path.startsWith('/sos/')) return true;
+    final own = _ref.read(ownSosProvider).valueOrNull;
+    return own != null && path == Links.sos(own.id);
   }
 
   void _show(String path) {

@@ -239,8 +239,12 @@
   "@coreRoleElder": {
     "description": "A grandparent or another older relative. Respectful."
   },
-  "coreRoleChild": "Child",
+  "coreRoleChild": "Age 13–17",
   "coreRoleCaregiver": "Caregiver",
+  "coreRoleHelper": "Helper",
+  "@coreRoleHelper": {
+    "description": "The role caregiver in a build without anything about health"
+  },
   "coreMap": "Map",
   "coreSignOut": "Sign out",
   "coreBadge": "{n, plural, other{{n} new}}",
@@ -274,5 +278,44 @@
   "coreOnTheMap": "On the map",
   "@coreOnTheMap": {
     "description": "Where somebody is when we know the position but no place nearby. Stands alone."
+  },
+  "coreHold": "Hold",
+  "@coreHold": {
+    "description": "On a button that has to be held. Very short"
+  },
+  "coreProtectionOff": "Protection off",
+  "@coreProtectionOff": {
+    "description": "Somebody has stopped Fambrella on their own phone. Where the person is, in a list"
+  },
+  "coreAnswerSending": "Sending",
+  "@coreAnswerSending": {
+    "description": "During an emergency, about one person: the message is on its way to their phone"
+  },
+  "coreAnswerReached": "Delivered",
+  "@coreAnswerReached": {
+    "description": "During an emergency, about one person: their phone has rung"
+  },
+  "coreAnswerSeen": "Seen",
+  "@coreAnswerSeen": {
+    "description": "During an emergency, about one person: they have seen it"
+  },
+  "coreAnswerComing": "Coming",
+  "@coreAnswerComing": {
+    "description": "During an emergency, about one person: they are on their way to you"
+  },
+  "coreAnswerText": "Text message sent",
+  "@coreAnswerText": {
+    "description": "During an emergency, about one person: a text message went out instead"
+  },
+  "coreAnswerNotReached": "Not reached",
+  "@coreAnswerNotReached": {
+    "description": "During an emergency, about one person: their phone could not be reached"
+  },
+  "coreAnswerRinging": "Ringing",
+  "@coreAnswerRinging": {
+    "description": "A siren sounds on this phone right now"
+  },
+  "@coreRoleChild": {
+    "description": "The role of somebody who is not yet an adult. Never \"child\": they read it themselves."
   }
 }

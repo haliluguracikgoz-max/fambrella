@@ -9,6 +9,7 @@ export 'package:fambrella/core/api/api_error.dart';
 export 'package:fambrella/core/api/cached_read.dart';
 export 'package:fambrella/core/api/json.dart';
 export 'package:fambrella/core/day.dart';
+export 'package:fambrella/core/last_touch.dart';
 export 'package:fambrella/core/services.dart';
 export 'package:fambrella/domain/family/emergency_contacts.dart';
 export 'package:fambrella/domain/family/family.dart';

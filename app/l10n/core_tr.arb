@@ -107,8 +107,9 @@
   "coreRoleAdmin": "Yönetici",
   "coreRoleAdult": "Yetişkin",
   "coreRoleElder": "Aile büyüğü",
-  "coreRoleChild": "Çocuk",
+  "coreRoleChild": "13–17 yaş",
   "coreRoleCaregiver": "Bakıcı",
+  "coreRoleHelper": "Yardımcı",
   "coreMap": "Harita",
   "coreSignOut": "Çıkış yap",
   "coreBadge": "{n, plural, other{{n} yeni}}",
@@ -124,5 +125,14 @@
   "coreFromHome": "Evden {distance}",
   "coreApproximate": "Yaklaşık konum",
   "coreLocationHiddenByMe": "Konumun ona kapalı",
-  "coreOnTheMap": "Haritada"
+  "coreOnTheMap": "Haritada",
+  "coreHold": "Basılı tut",
+  "coreProtectionOff": "Koruma kapalı",
+  "coreAnswerSending": "Gönderiliyor",
+  "coreAnswerReached": "Ulaştı",
+  "coreAnswerSeen": "Gördü",
+  "coreAnswerComing": "Geliyor",
+  "coreAnswerText": "SMS gönderildi",
+  "coreAnswerNotReached": "Ulaşılamadı",
+  "coreAnswerRinging": "Çalıyor"
 }
