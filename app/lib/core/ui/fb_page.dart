@@ -428,8 +428,10 @@ class _TitleWithEnd extends StatelessWidget {
   }
 }
 
-/// Back, or to the start page when this page was opened by a link.
+/// Back, or to the start page when this page was opened by a link. Nothing happens when
+/// something has opened above it while it waited for the server: that may be the own SOS.
 void fbGoBack(BuildContext context) {
+  if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
   final navigator = Navigator.of(context);
   if (navigator.canPop()) {
     navigator.maybePop();

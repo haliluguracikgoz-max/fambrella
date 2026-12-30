@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { createKit, type TestMember } from '../../testing/kit.ts';
-import { stories } from '../checkins/testing.ts';
+import { HOME, northOfHome, stories } from '../checkins/testing.ts';
 
 // Whole days pass in these stories.
 vi.setConfig({ testTimeout: 60_000 });
@@ -95,6 +95,39 @@ describe('nobody has seen anything of the person', () => {
     await other.phone.post('/activity', { at: at('12:00'), kind: 'app' });
     await kit.clock.to(at('13:00'));
     expect(questions(nermin)).toHaveLength(1);
+  });
+
+  test('nothing that the phone does by itself is an answer', async () => {
+    const { nermin, kemal, ayse } = await watched();
+    await kit.clock.to(at('13:00'));
+    const phone = nermin.phone;
+    // It shows the question, falls silent after ringing, is driven to the hospital, gets another network and says all
+    // the while that it is there.
+    await phone.confirm(last(nermin), 'ringing');
+    await phone.beat();
+    await phone.at(HOME);
+    await phone.at(northOfHome(900), { speed: 14 });
+    await phone.offline();
+    await phone.online();
+    await phone.get('/config');
+    await phone.say({ type: 'network', network: 'cellular', keepaliveSec: 480 });
+    await phone.beat({ battery: { pct: 78, charging: true } });
+    expect(await open(nermin)).toMatchObject([{ state: 'open', step: 1 }]);
+    await kit.clock.to(at('13:20'));
+    expect(reads(kemal)).toHaveLength(2);
+    expect(reads(ayse)).toHaveLength(1);
+  });
+
+  test('nor is a time that is still to come, from a phone whose clock was wrong', async () => {
+    const { nermin, kemal } = await watched();
+    const tomorrow = at('10:00', 1);
+    await nermin.phone.beat({ lastActivityAt: tomorrow });
+    await pass(at('13:00'));
+    expect(questions(nermin)).toHaveLength(1);
+    await nermin.phone.beat({ lastActivityAt: tomorrow });
+    expect(await open(nermin)).toHaveLength(1);
+    await kit.clock.to(at('13:10'));
+    expect(kit.pushes(kemal, 'checkin.unanswered')).toHaveLength(1);
   });
 
   test('somebody asks already: there is no second question', async () => {

@@ -4,6 +4,7 @@ import java.time.Duration
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import online.fambrella.core.LocPoint
 
@@ -30,6 +31,17 @@ class TrackBufferTest {
         val buffer = TrackBuffer()
         listOf(30L, 90, 60, 60, 10).forEach { buffer.add(point(it)) }
         assertEquals(listOf(10L, 30, 60, 90), buffer.seconds())
+    }
+
+    @Test
+    fun `what has just been sent is not sent once more`() {
+        val buffer = TrackBuffer()
+        assertTrue(buffer.add(point(30)))
+        buffer.remove(buffer.next(start))
+        buffer.remove(emptyList())
+        assertFalse(buffer.add(point(30, Motion.Unknown)))
+        assertTrue(buffer.add(point(31)))
+        assertEquals(listOf(31L), buffer.seconds())
     }
 
     @Test
