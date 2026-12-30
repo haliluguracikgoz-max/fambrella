@@ -472,7 +472,7 @@ describe('a silent SOS', () => {
         familyId,
         subjectId: can.id,
         data,
-        visibleTo: 'family',
+        visibleTo: to,
         ...more,
       });
     };

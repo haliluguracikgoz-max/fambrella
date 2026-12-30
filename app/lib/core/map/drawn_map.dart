@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:fambrella/core/map/far_away_faces.dart';
 import 'package:fambrella/core/map/fb_map.dart';
 import 'package:fambrella/core/map/map_colors.dart';
-import 'package:fambrella/core/map/marker_painter.dart';
+import 'package:fambrella/core/map/map_scene.dart';
+import 'package:fambrella/core/map/map_view.dart';
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:flutter/material.dart';
 
@@ -20,6 +22,7 @@ class DrawnMap extends StatefulWidget {
 class _DrawnMapState extends State<DrawnMap> implements MapSurface {
   late MapCamera _camera = widget.setup.camera;
   Offset _shift = Offset.zero;
+  MapScene? _scene;
 
   @override
   void initState() {
@@ -59,14 +62,22 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
         constraints.biggest,
         setup.padding,
       ).shifted(_shift);
+      final scene = _scene = MapScene(
+        setup.items,
+        colors: context.colors,
+        zoom: view.zoom,
+        before: _scene,
+      );
       return GestureDetector(
         onTapUp: (details) {
-          final hit = _hit(view, details.localPosition);
-          if (hit?.onTap != null) {
-            hit!.onTap!();
-          } else {
-            setup.onTap?.call(view.pointAt(details.localPosition));
-          }
+          final at = details.localPosition;
+          final isTaken = scene.tap(
+            at,
+            view: view,
+            padding: setup.padding,
+            onCloser: (camera) => move(camera, animate: true),
+          );
+          if (!isTaken) setup.onTap?.call(view.pointAt(at));
         },
         onLongPressStart: setup.onLongPress == null
             ? null
@@ -86,109 +97,24 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
         child: ClipRect(
           child: CustomPaint(
             size: constraints.biggest,
-            painter: _MapPainter(
-              view,
+            painter: _MapPainter(view, scene, context.colors, context.type),
+            child: FarAwayFaces(
               setup.items,
-              context.colors,
-              context.type,
+              view: view,
+              padding: setup.padding,
             ),
           ),
         ),
       );
     },
   );
-
-  /// The topmost item under the finger.
-  MapItem? _hit(MapView view, Offset position) {
-    for (final item in widget.setup.items.reversed) {
-      final (at, reach) = switch (item) {
-        MapPerson(:final at) => (view.offsetOf(at).translate(0, -30), 30.0),
-        MapPlace(:final at) || MapPin(:final at) => (view.offsetOf(at), 24.0),
-        MapLine() => (null, 0.0),
-      };
-      if (at != null && (at - position).distance <= reach) return item;
-    }
-    return null;
-  }
-}
-
-/// A camera applied to a size.
-@immutable
-class MapView {
-  const MapView({required this.size, required this.zoom, required this.origin});
-
-  factory MapView.of(MapCamera camera, Size size, EdgeInsets padding) {
-    final free = padding.deflateRect(Offset.zero & size);
-    final (point, zoom) = _target(camera, free);
-    final world = Mercator.worldSize(zoom);
-    return MapView(
-      size: size,
-      zoom: zoom,
-      origin:
-          Offset(Mercator.x(point.lng) * world, Mercator.y(point.lat) * world) -
-          free.center,
-    );
-  }
-
-  static (GeoPoint, double) _target(MapCamera camera, Rect free) {
-    switch (camera) {
-      case MapAt(:final point, :final zoom):
-        return (point, zoom);
-      case MapFit(:final points, :final maxZoom):
-        if (points.isEmpty) return (const GeoPoint(41.02, 29), 10);
-        final bounds = GeoBounds.of(points);
-        final zoom = Mercator.zoomFor(
-          bounds,
-          math.max(40, free.width - 96),
-          math.max(40, free.height - 128),
-        );
-        return (bounds.center, zoom.clamp(3.0, maxZoom));
-    }
-  }
-
-  final Size size;
-  final double zoom;
-
-  /// The upper left corner in world pixels.
-  final Offset origin;
-
-  MapView shifted(Offset by) =>
-      MapView(size: size, zoom: zoom, origin: origin - by);
-
-  Offset offsetOf(GeoPoint point) {
-    final world = Mercator.worldSize(zoom);
-    return Offset(
-          Mercator.x(point.lng) * world,
-          Mercator.y(point.lat) * world,
-        ) -
-        origin;
-  }
-
-  GeoPoint pointAt(Offset position) {
-    final world = Mercator.worldSize(zoom);
-    final at = position + origin;
-    return GeoPoint(Mercator.lat(at.dy / world), Mercator.lng(at.dx / world));
-  }
-
-  double pixels(double metres, double lat) =>
-      metres / Mercator.metresPerPixel(lat, zoom);
-
-  @override
-  bool operator ==(Object other) =>
-      other is MapView &&
-      other.size == size &&
-      other.zoom == zoom &&
-      other.origin == origin;
-
-  @override
-  int get hashCode => Object.hash(size, zoom, origin);
 }
 
 class _MapPainter extends CustomPainter {
-  _MapPainter(this.view, this.items, this.colors, this.type);
+  _MapPainter(this.view, this.scene, this.colors, this.type);
 
   final MapView view;
-  final List<MapItem> items;
+  final MapScene scene;
   final FbColors colors;
   final FbType type;
 
@@ -202,17 +128,19 @@ class _MapPainter extends CustomPainter {
     _water(canvas);
     _bridges(canvas);
     _labels(canvas, size);
-    for (final item in items) {
-      switch (item) {
-        case MapLine():
-          _line(canvas, item);
-        case MapPlace():
-          _place(canvas, item);
-        case MapPin():
-          _pin(canvas, item);
-        case MapPerson():
-          _person(canvas, item);
-      }
+    for (final area in scene.areas) {
+      _area(canvas, area);
+    }
+    for (final way in scene.ways) {
+      _way(canvas, way);
+    }
+    for (final marker in scene.markers) {
+      final corner = view.offsetOf(marker.at) - marker.painter.anchor;
+      canvas
+        ..save()
+        ..translate(corner.dx, corner.dy);
+      marker.painter.paint(canvas);
+      canvas.restore();
     }
   }
 
@@ -343,119 +271,38 @@ class _MapPainter extends CustomPainter {
     }
   }
 
-  void _line(Canvas canvas, MapLine line) {
-    if (line.points.length < 2) return;
+  void _area(Canvas canvas, MapArea area) {
+    final at = view.offsetOf(area.at);
+    final radius = view.pixels(area.radiusM, area.at.lat);
+    canvas
+      ..drawCircle(at, radius, Paint()..color = area.fill)
+      ..drawCircle(at, radius, _brush(area.line, area.lineWidth));
+  }
+
+  void _way(Canvas canvas, MapWay way) {
     final path = _path([
-      for (final p in line.points) (p.lat, p.lng),
+      for (final p in way.points) (p.lat, p.lng),
     ], close: false);
-    final color = mapTone(colors, line.tone);
-    if (!line.dashed) {
-      canvas.drawPath(path, _brush(color, 4));
+    if (!way.isDotted) {
+      canvas
+        ..drawPath(path, _brush(way.edge, way.edgeWidth))
+        ..drawPath(path, _brush(way.color, way.width));
       return;
     }
-    // Round dots, 9 apart.
     for (final metric in path.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 9) {
+      for (var d = 0.0; d < metric.length; d += MapWay.dotStep) {
         canvas.drawCircle(
           metric.getTangentForOffset(d)!.position,
-          2,
-          Paint()..color = color,
+          MapWay.dot / 2,
+          Paint()..color = way.color,
         );
       }
     }
   }
 
-  void _circle(Canvas canvas, Offset at, double radius, Color color) => canvas
-    ..drawCircle(at, radius, Paint()..color = color.withValues(alpha: 0.14))
-    ..drawCircle(at, radius, _brush(color.withValues(alpha: 0.5), 1.5));
-
-  void _sign(Canvas canvas, Offset at, SignMarkerPainter sign) {
-    canvas
-      ..save()
-      ..translate(at.dx - sign.size.width / 2, at.dy - sign.size.height / 2);
-    sign.paint(canvas);
-    canvas.restore();
-  }
-
-  void _place(Canvas canvas, MapPlace place) {
-    final at = view.offsetOf(place.at);
-    _circle(
-      canvas,
-      at,
-      math.max(16, view.pixels(place.radiusM, place.at.lat)),
-      place.isLit ? colors.rain : colors.inkSoft,
-    );
-    _sign(
-      canvas,
-      at,
-      SignMarkerPainter(
-        icon: place.icon,
-        fill: colors.card,
-        foreground: colors.ink,
-      ),
-    );
-  }
-
-  void _pin(Canvas canvas, MapPin pin) {
-    final fill = mapTone(colors, pin.tone);
-    final onDark =
-        ThemeData.estimateBrightnessForColor(fill) == Brightness.dark;
-    _sign(
-      canvas,
-      view.offsetOf(pin.at),
-      SignMarkerPainter(
-        icon: pin.icon,
-        fill: fill,
-        foreground: onDark ? Colors.white : FbColors.inkOnTint,
-        diameter: 32,
-      ),
-    );
-  }
-
-  void _person(Canvas canvas, MapPerson person) {
-    final at = view.offsetOf(person.at);
-    final tint = colors.tint(person.colorIndex);
-    final area = person.approximateRadiusM;
-    if (area != null) {
-      final radius = math.max(26, view.pixels(area, person.at.lat)).toDouble();
-      final text = TextPainter(
-        text: TextSpan(
-          text: person.name.split(' ').first,
-          style: type.caption.copyWith(
-            color: colors.ink,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      canvas
-        ..drawCircle(at, radius, Paint()..color = tint.withValues(alpha: 0.35))
-        ..drawCircle(at, radius, _brush(person.isLit ? colors.sun : tint, 2));
-      text.paint(canvas, at - Offset(text.width / 2, text.height / 2));
-      return;
-    }
-    final accuracy = person.accuracyM;
-    if (accuracy != null) {
-      final radius = view.pixels(accuracy, person.at.lat);
-      if (radius > 24) _circle(canvas, at, radius, tint);
-    }
-    final marker = PersonMarkerPainter(
-      name: person.name,
-      colorIndex: person.colorIndex,
-      state: person.state,
-      isLit: person.isLit,
-      colors: colors,
-    );
-    canvas
-      ..save()
-      ..translate(at.dx - marker.tip.dx, at.dy - marker.tip.dy);
-    marker.paint(canvas);
-    canvas.restore();
-  }
-
   @override
   bool shouldRepaint(_MapPainter old) =>
-      old.view != view || old.items != items || old.colors != colors;
+      old.view != view || old.scene != scene || old.colors != colors;
 
   // The coasts of the Bosphorus, roughly, as latitude and longitude.
   static const _europe = [

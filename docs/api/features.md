@@ -11,7 +11,7 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
 - `GET /shares` → `[{ memberId, mine: Share, theirs: { mode }, visible: boolean }]`, `Share = { mode: 'precise'|'approximate'|'off', temp: { mode, until } | null }`. `theirs.mode` is what counts right now
 - `PUT /shares/:memberId` `{ mode?, temp?: {mode, until} | null }` · `PUT /shares` the same for everyone, also for those who join later (not for a caregiver). When a *child* turns an admin's view off or to approximate, every admin gets an ordinary notification
 - `GET /members/:mid/history?day=` → `{ day, points: [[tSec, lat, lng, acc]], stays: [{ from, to, lat, lng, place: { id, name, kind } | null }], moves: [{ from, to, distanceM, motion }], availableFrom, limitedByPlan }`
-  - `tSec` are Unix seconds, `day` is a day in the time zone of the person located.
+  - `tSec` are Unix seconds, `day` is a day in the time zone of the caller, because the app shows every time on the clock of whoever reads it.
   - Only parts of the day that were shared exactly. An approximate part would betray the place through distances and stays, so it is a gap like any other.
   - A day the plan does not keep answers 200 with empty lists, `limitedByPlan: true` and `availableFrom`, the first day there is.
 
@@ -57,7 +57,7 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
   - **From the start until it is over the phone has lost its connection for all of them:** no newer position (also not through a trip), battery, `lastSeenAt` or `protection`; `state` becomes `unreachable` after 45 minutes and the close contacts among them are told as usual, or it stays `paused`; their history of that time stays empty for good. Otherwise our own map would lead them after somebody who is getting away, and a fresh position next to "ulaşılamıyor" would betray the SOS.
   - A siren or a question of theirs finds a phone that cannot be reached (`unreachable`, `reachable: false`). For those who know of the SOS a siren says `not_allowed`.
   - Their chat messages stay on "sent" (not in `deliveredTo` or `readBy`), and the person never seems to type.
-  - News about the person (battery, arrival, trip, dose, mood) does not reach them either and is not made up for later; only the answer to their own question does, "telefonuna ulaşılamıyor", because its absence would be a trace. What the person sends them on purpose, a message or an "İyiyim", arrives as always.
+  - News about the person (battery, arrival, trip, dose, mood) does not reach them either and is not made up for later; only the answer to their own question does, "telefonuna ulaşılamıyor", because its absence would be a trace. What the person sends them on purpose, a message or an "İyiyim", arrives as always. A mood or an entry in the feed that changes or is taken back meanwhile stays for them as it was.
 - A safety timer that runs out meanwhile alerts only those who are meant to get the silent SOS.
 - `silentSmsRecipients` and `sos.reach` in `device.md` hold only those who are meant to get it. Which contact is really the danger's own second number is decided when the choice is made, never at the time of the SOS: as soon as somebody is left out, the server stores the contacts (also for `all`) with name and number as they are at that moment, without those who have a phone number of somebody left out; the page shows these switched off, and the person can switch them on. Later only the person changes that list. What somebody else adds, changes or deletes among the contacts, or enters as their own number, has no effect on it; otherwise whoever was left out would only have to enter the sister's number as their own, and she would get nothing. For a chosen member the number of that moment counts until that member changes it themselves.
 - The person in danger gets no e-mail, and their own app shows it nowhere but on the screen from which they end it. That screen opens only inside the app, by starting "Sessiz SOS" there again, and ending asks for the phone's own lock, like the page of the choice; a second press on the tile, the shortcut or the watch shows nothing. Everything else looks as on any other day. `GET /me/export` tells everybody the same sentence about it, whether there was a choice or a silent SOS or not.
@@ -106,7 +106,10 @@ Nothing here is stored before the person agreed (`core.md` "Me").
   - An item is written with `{ id, text, … }` and changed with `{ done, position, … }`. A change after its removal brings it back, that is how "Geri al" works. The answer is `null` when the item is off the list.
   - `clear-done` takes `itemIds`, the ticked ones the person saw. Two people who write the same get one item.
   - `GET /lists/suggestions?kind=` → `[{ text }]`, what the family usually writes. Whoever is given something is told once, a minute later, one message for each list.
-- `PUT /mood` `{ day, level: 1..5, note }`, `GET /moods?from=&to=`, `GET/PUT /mood-reminder` `{ enabled, at: '20:00' }`
+- `PUT /mood` `{ day, level: 1..5, note, at? }`, `DELETE /moods/:day`, `GET /moods?from=&to=`, `GET/PUT /mood-reminder` `{ enabled, at: '20:00' }`
+  - `at` says when the face was chosen, for one that had to wait for the internet: an older choice never replaces a newer one. The last seven days are open for it.
+  - A low mood is told two minutes later, so that a slip of the finger worries nobody, and the message disappears when the day turns out better.
+  - Like the feed, `GET /moods` shows nothing from before the caller joined, and whoever leaves takes their moods along.
 
 ## Today
-- `GET /today` → `{ day, doses, events, tasks, trips, timers, myMood }`
+- `GET /today` → `{ day, doses, events, tasks, trips, timers, myMood }`, the day of the caller where they are: their own doses, trips, timers and mood, the tasks that are theirs or nobody's, and the events of the whole family
