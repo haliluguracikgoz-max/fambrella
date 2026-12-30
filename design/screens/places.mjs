@@ -144,6 +144,19 @@ const tripMine = (k) => {
       <div style="padding:24px 20px 0">${k.button(t('Yolculuğu bitir', 'End the trip'), { kind: 'outline' })}</div></section>${k.gesture()}`;
 };
 
+/** 15 minutes too late, and it asks me. The yellow carries only the question and ends in the arch of the big panel; the answers
+    stand below it on the sheet, because on yellow a red button glares and in the dark a white one disappears. */
+const tripMineLate = (k) => {
+  const { t } = k, up = 96, to = spot('p-mine', GRANNY).map((v, i) => v - (i ? up - 40 : 0)), me = [176, 236];
+  return `${k.map('p-mine', [], { shift: [0, 40 - up] })}${over(way([me, to], { rest: true }))}${goal(k, 'mapPin', to)}${k.marker('ayse', { x: me[0], y: me[1], lit: true })}${k.statusbar('19:10')}${k.mapBar()}
+    <section class="sheet on-map fixed" style="min-height:396px;padding:0 0 28px;overflow:hidden">
+      <header style="position:relative;background:var(--sun);color:var(--on-sun);padding:24px 20px 36px"><h1 class="title">${t('İyi misin?', 'Are you OK?')}</h1><p class="body num">${t('18:55 gibi bekleniyordun', 'You were expected around 18:55')}</p>
+        <svg style="position:absolute;inset-inline:0;bottom:-1px;display:block" width="360" height="17" viewBox="0 0 360 17" preserveAspectRatio="none"><path d="M0 17Q180 -15 360 17Z" fill="var(--card)"/></svg></header>
+      <div style="padding:12px 20px 0;display:grid;gap:12px">${k.button(t('İyiyim', 'I’m OK'))}${k.button(t('Yardım lazım', 'I need help'), { kind: 'emergency' })}</div>
+      <div class="seen" style="margin-top:20px"><span class="body">${t('Nermin ve Mehmet seni görüyor', 'Nermin and Mehmet see you')}</span>${k.stack(['nermin', 'mehmet'], { behind: 'var(--card)' })}</div>
+      <div style="padding:8px 20px 0">${k.button(t('Yolculuğu bitir', 'End the trip'), { kind: 'quiet' })}</div></section>${k.gesture()}`;
+};
+
 // From the gym over the bridge and through Bahariye, traced on the map.
 const WALK = [[338, 398], [302, 346], [287, 326], [285, 312], [288, 296], [284, 262], [284, 238], [263, 238], [268, 189], [240, 186], [226, 188], [216, 203], [213, 250], [210, 302], [194, 313], [184, 311]].map(([x, y]) => [x, y + 38.8]);
 const tripMap = (k, late) => {
@@ -186,6 +199,7 @@ export default {
   place: { looks: ['tr', 'big'], render: place },
   'trip-start': { render: tripStart },
   'trip-mine': { render: tripMine },
+  'trip-mine-late': { looks: ['tr', 'en', 'big'], render: tripMineLate },
   'trip-follow': { looks: ['tr', 'dark'], render: tripFollow },
   'trip-late': { render: tripLate },
   'trip-banner': { render: tripBanner },
