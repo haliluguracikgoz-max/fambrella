@@ -6,6 +6,7 @@ import 'package:fambrella/core/api/api_error.dart';
 import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/core/live/live_connection.dart';
+import 'package:fambrella/core/native/native.dart';
 import 'package:fambrella/core/network.dart';
 import 'package:fambrella/core/services.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
@@ -185,7 +186,11 @@ class LicenceController extends Notifier<Licence?> {
     await ref
         .read(settingsStoreProvider)
         .set(_key, jsonEncode(licence.toJson()));
-    if (wasClosed && licence.isOpen) _readEverythingAgain();
+    if (!wasClosed || !licence.isOpen) return;
+    // By itself the native side notices only when the app is opened or left, and until
+    // then nothing would protect the person.
+    unawaited(quietly(ref.read(fbCoreProvider).syncNow));
+    _readEverythingAgain();
   }
 
   /// Asks the server what counts. Never throws: without an answer everything stays.

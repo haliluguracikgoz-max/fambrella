@@ -54,6 +54,8 @@ Everybody has seven free days and then needs a licence of their own. `licencePro
 
 There are two ways to pay the same price, and the page shows only one of them. `Product.subscription` renews itself. `Product.year` is paid once, for somebody of 13 to 17 (`paysOnceProvider`), because a parent can approve that at Google and no subscription, and for a second person paid by the same Google account. Whoever pays once reads nothing about a subscription: words that differ are chosen in `licence_words.dart` and nowhere else. The server adds the year to what is left and says in `Licence.kind` which of the two runs.
 
+When it opens again, `LicenceController.take` is the one place that sees it: it connects anew, and it has the native side fetch what it may do (`syncNow`).
+
 `RevenueCatShop` is the only file that knows `purchases_flutter`. It needs `RC_KEY`, the public key of RevenueCat, as a `--dart-define`; without it the page says that there is no price at the moment. No key is in this repository. A key of the Test Store (`test_…`) works in debug builds only, `build.gradle.kts` refuses to build a release with it.
 
 ## Emergencies
