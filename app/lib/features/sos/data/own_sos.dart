@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
 import 'package:fambrella/features/sos/data/own_news.dart';
+import 'package:fambrella/features/sos/data/sos_providers.dart';
 import 'package:fambrella/modules/modules.dart';
 
 /// The SOS that runs from this phone, when everybody may know of it. A silent one is
@@ -52,6 +53,7 @@ OwnNews ownNews(WidgetRef ref, SosProgress progress, DateTime now) {
     family: ref.watch(familyNowProvider),
     locations:
         ref.watch(locationsProvider).valueOrNull?.value ?? const Locations(),
+    setOff: ref.watch(setOffProvider),
     isOffline: ref.watch(networkProvider).valueOrNull == false,
   );
 }

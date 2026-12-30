@@ -4,6 +4,7 @@ import 'package:fambrella/domain/health/health.dart';
 import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/features/meds/meds_links.dart';
 import 'package:fambrella/features/meds/ui/give_answer.dart';
+import 'package:fambrella/features/meds/ui/hearers_row.dart';
 import 'package:fambrella/features/meds/ui/med_row.dart';
 import 'package:fambrella/features/meds/ui/waiting_doses.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -44,13 +45,14 @@ class MedsScreen extends ConsumerWidget {
         if (person == null ||
             !person.isActive ||
             !family.canSee(person, Private.meds)) {
-          return FbPage(title: l10n.medsTitle, body: const FbGone());
+          return const FbPage(body: FbGone());
         }
         final isMe = family.isMe(person);
         final canEdit = family.canEdit(person, Editable.meds);
         final meds = all.of(person.id);
         final words = MedsWords.of(context);
         final isEmpty = meds.meds.isEmpty && meds.lastWeek.isEmpty;
+        final isOff = meds.isOff && meds.meds.isNotEmpty;
         void add() =>
             unawaited(context.push(MedsLinks.add(of: isMe ? null : person.id)));
         return FbPage(
@@ -59,7 +61,7 @@ class MedsScreen extends ConsumerWidget {
               : meds.meds.isEmpty
               ? l10n.medsTitle
               : words.mine(meds),
-          subtitle: isMe || isEmpty ? null : words.theirs(meds),
+          subtitle: isMe || isEmpty || isOff ? null : words.theirs(meds),
           actions: [
             if (canEdit && meds.meds.isNotEmpty)
               FbIconButton(FbIcons.plus, label: l10n.medsAdd, onPressed: add),
@@ -168,6 +170,10 @@ class _Content extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ?asked,
+        if (!isMe && meds.isOff && meds.meds.isNotEmpty) ...[
+          AppOffRow(person, title: l10n.medsStopped),
+          const SizedBox(height: 12),
+        ],
         if (!isMe && missed != null)
           _AfterMissed(person: person, slot: missed, canEdit: canEdit),
         if (waiting.isNotEmpty) ...[
@@ -192,9 +198,13 @@ class _Content extends ConsumerWidget {
             if (week != null)
               FbRow(
                 title: week,
+                arrow: true,
                 onTap: () =>
                     unawaited(context.push(MedsLinks.week(of: person.id))),
               ),
+            // Their page says it always, this one when nobody comes any more.
+            if (isMe && meds.meds.isNotEmpty && Hearers(family, person).isLost)
+              HearersRow(family, person),
           ],
         ),
         if (calm.isNotEmpty) ...[
@@ -271,10 +281,12 @@ class _People extends StatelessWidget {
         for (final meds in people)
           if (family.member(meds.memberId) case final member?)
             FbRow(
-              leading: MemberAvatar(member, showState: false),
+              leading: MemberAvatar(member, showState: meds.isOff),
               title: member.name,
               subtitle: words.theirs(meds),
-              subtitleColor: meds.missed == null ? null : context.colors.warn,
+              subtitleColor: meds.missed != null || meds.isOff
+                  ? context.colors.warn
+                  : null,
               onTap: () => unawaited(context.push(MedsLinks.of(member.id))),
             ),
       ],

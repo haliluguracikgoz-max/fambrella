@@ -27,3 +27,14 @@ Json safetyJson({
   'crash': {'enabled': crash, 'sensitivity': sensitivity},
   'siren': {'allow': siren},
 };
+
+/// [count] people outside the family who get an SOS by SMS when nobody answers.
+Json contactsJson(int count) => listToJson([
+  for (var i = 1; i <= count; i++)
+    {
+      'id': 'contact-$i',
+      'name': i == 1 ? 'Elif' : 'Elif $i',
+      'phone': '+90555000000$i',
+      'relation': null,
+    },
+]);

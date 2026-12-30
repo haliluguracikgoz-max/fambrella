@@ -46,6 +46,8 @@ declare module '../../core/notify.ts' {
     /** Taken after all: later, or on time by a phone that was offline. */
     'dose.taken': { memberId: string; doseIds: string[] };
     'med.low': { memberId: string; medIds: string[] };
+    /** For whoever may not see the medicines: somebody does not answer, or it is over. */
+    'member.silent': { memberId: string };
     /** Somebody else changed a medicine of this person. */
     'med.changed': { memberId: string; medId: string };
   }
@@ -62,7 +64,7 @@ declare module '../../core/jobs.ts' {
   interface JobPayload {
     /** What time does to somebody's medicines: missed, a new day, another time zone, an empty box. One per person. */
     'meds.clock': { memberId: string };
-    /** Tells the close contacts that it was taken after all, once for all medicines of that time. */
+    /** Tells whoever believes it was missed that it was taken after all, once for all medicines of that time. */
     'meds.taken': { memberId: string; dueAt: number };
     'meds.stock': { memberId: string };
     /** What the person answered during a silent SOS counts for everybody as soon as nobody is left out any more. */

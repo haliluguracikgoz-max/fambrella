@@ -197,8 +197,9 @@ void main() {
     TestApp app,
     List<Json> meds, {
     Map<String, Map<String, String>> went = const {},
+    Map<String, Json> change = const {},
   }) {
-    bigButtons(app);
+    bigButtons(app, change: change);
     MedsServer(app, meds, went: went);
   }
 
@@ -226,6 +227,20 @@ void main() {
       dueNow('drops', 'Göz damlası', '2 damla', note: 'iki göze de'),
       dueNow('heart', 'Kalp ilacı', '1 tablet'),
     ]),
+  );
+  shot(
+    'medicines nobody hears',
+    path: meds,
+    looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
+    prepare: (app) => teachMeds(
+      app,
+      [bloodPressure(), calcium()],
+      change: {
+        for (final id in everybody)
+          if (id != 'nermin')
+            id: {'presence': presenceJson('paused', off: true)},
+      },
+    ),
   );
   shot(
     'medicine missed',

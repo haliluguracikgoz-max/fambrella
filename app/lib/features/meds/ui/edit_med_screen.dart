@@ -7,6 +7,7 @@ import 'package:fambrella/features/meds/ui/amount_sheet.dart';
 import 'package:fambrella/features/meds/ui/amounts.dart';
 import 'package:fambrella/features/meds/ui/box_sheet.dart';
 import 'package:fambrella/features/meds/ui/days_sheet.dart';
+import 'package:fambrella/features/meds/ui/hearers_row.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -76,7 +77,7 @@ class _EditMedScreenState extends ConsumerState<EditMedScreen> {
       med: med,
       meds: all.of(person.id),
       person: person,
-      isMe: all.family.isMe(person),
+      family: all.family,
     );
   }
 }
@@ -86,7 +87,7 @@ class _Editor extends ConsumerStatefulWidget {
     required this.med,
     required this.meds,
     required this.person,
-    required this.isMe,
+    required this.family,
   });
 
   /// Null for a new one.
@@ -95,7 +96,7 @@ class _Editor extends ConsumerStatefulWidget {
   /// What the person takes already.
   final PersonMeds meds;
   final Member person;
-  final bool isMe;
+  final FamilyState family;
 
   @override
   ConsumerState<_Editor> createState() => _EditorState();
@@ -289,6 +290,9 @@ class _EditorState extends ConsumerState<_Editor> {
     final stock = _stock;
     final lasts = stock == null ? null : _lasts(words, stock);
     final dates = _dates;
+    final person = widget.person;
+    final isOff = person.hearsNothing;
+    final isWaiting = saved?.isWaiting ?? false;
     return FbPage(
       bottom: FbButton(
         saved == null ? l10n.medsAddThis : l10n.coreSave,
@@ -310,10 +314,10 @@ class _EditorState extends ConsumerState<_Editor> {
                   autofocus: saved == null,
                   onChanged: (_) => setState(() {}),
                 ),
-                if (!widget.isMe) ...[
+                if (!widget.family.isMe(widget.person)) ...[
                   const SizedBox(height: 4),
                   Text(
-                    l10n.medsFor(name: widget.person.name),
+                    l10n.medsFor(name: person.name),
                     style: context.type.body.tinted(c.inkSoft),
                   ),
                 ],
@@ -376,13 +380,19 @@ class _EditorState extends ConsumerState<_Editor> {
                 isEmpty: stock == null,
                 onTap: () => unawaited(_changeBox()),
               ),
+              // Until the person has agreed nobody hears anything.
+              if (!isWaiting && !isOff) HearersRow(widget.family, person),
             ],
           ),
+          if (isOff) ...[
+            const SizedBox(height: 12),
+            AppOffRow(person, title: l10n.medsStopped),
+          ],
           if (saved != null) ...[
             const SizedBox(height: 12),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: saved.isWaiting
+              child: isWaiting
                   ? FbButton.destructive(
                       l10n.medsDelete,
                       onPressed: _isBusy ? null : () => unawaited(_delete()),

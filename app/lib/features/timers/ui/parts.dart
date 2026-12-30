@@ -44,9 +44,14 @@ class ChangeableTitle extends StatelessWidget {
     return Semantics(
       header: true,
       liveRegion: true,
-      child: FbWholeWords(
-        balanced: true,
-        child: Text.rich(TextSpan(children: spans), style: style),
+      // The balanced lines are narrower than the page and begin where the language does.
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        heightFactor: 1,
+        child: FbWholeWords(
+          balanced: true,
+          child: Text.rich(TextSpan(children: spans), style: style),
+        ),
       ),
     );
   }

@@ -31,7 +31,7 @@ export default feature(6, 'Inactivity', ({ proves }) => {
     await ayse.hearsNothing('checkin');
   });
 
-  proves('No sign of activity (unlocking, movement of the phone, using the app) for **4 h** between **09:00 and 22:00** starts an escalation. Only the time between these hours counts, so the first question comes at 13:00 at the earliest:', async (stage) => {
+  proves('No sign of activity (unlocking, walking with the phone, a phone call made or answered, a touch in the app) for **4 h** between **09:00 and 22:00** starts an escalation. Only the time between these hours counts, so the first question comes at 13:00 at the earliest:', async (stage) => {
     const { world } = stage;
     const { ayse, nermin } = await quietMorning(stage);
     await world.until('12:59');

@@ -33,7 +33,7 @@ test('whoever is off neither calls nor is called, and everybody is told so', asy
     { body: expect.stringContaining('SOS çalışmıyor') },
   ]);
   expect(kit.pushes(ayse, 'member.off')).toMatchObject([
-    { body: expect.stringContaining('sorular ve SOS ona ulaşmaz') },
+    { body: expect.stringContaining('sorular ve SOS ulaşmaz') },
   ]);
   const { off, alarms, sos } = await configOf(mehmet);
   expect({ off, alarms, smsRecipients: sos.smsRecipients }).toEqual({

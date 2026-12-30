@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:collection/collection.dart';
-import 'package:fambrella/features/simple/ui/big_steady.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -155,8 +154,8 @@ class _ScrollState extends State<_Scroll> {
                       // The way to help never waits.
                       child
                     else
-                      BigSteady.after(_steps, key: child.key, child: child),
-                  BigSteady.after(
+                      FbSteady.after(_steps, key: child.key, child: child),
+                  FbSteady.after(
                     _steps,
                     child: _Way(
                       isAtEnd: _isAtEnd,

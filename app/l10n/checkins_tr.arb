@@ -34,9 +34,9 @@
   "checkinsYouStartedSos": "SOS başlattın",
   "checkinsOpenSos": "SOS sayfasını aç",
 
-  "checkinsClosedByItself": "Soru kendiliğinden kapandı",
-  "checkinsSawActivity": "Telefonunu kullandığını gördük",
-  "checkinsSawArrival": "Vardığını gördük",
+  "checkinsClosedByItself": "Yanıt vermene gerek kalmadı",
+  "checkinsSawActivity": "Telefonunu kullanınca soru kapandı.",
+  "checkinsSawArrival": "Varınca soru kapandı.",
   "checkinsTakenBack": "Soru geri alındı",
   "checkinsTakenBackBy": "{name} soruyu geri aldı",
   "checkinsSaysYouTalked": "{name} seninle konuştuğunu söyledi",
