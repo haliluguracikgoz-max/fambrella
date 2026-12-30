@@ -12,8 +12,9 @@ export class Dev {
     return (await fetch(`${this.api}/v1/dev/clock`)).ok;
   }
 
+  /** The mails to this address, or all of them, newest first. */
   async mail(to) {
-    return (await this.#call('GET', `mail?to=${encodeURIComponent(to)}`)).items;
+    return (await this.#call('GET', `mail${to ? `?to=${encodeURIComponent(to)}` : ''}`)).items;
   }
 
   /** The sign-in code in the newest mail that is not one of those seen before. */

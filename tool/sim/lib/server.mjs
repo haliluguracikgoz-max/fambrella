@@ -24,7 +24,7 @@ export async function freePort() {
 const answers = async (api) => (await fetch(`${api}/health`, { signal: AbortSignal.timeout(1000) }).catch(() => null))?.ok;
 
 /**
- * Starts it and comes back when it answers: `{ api, log, stop() }`. `log` holds what it wrote, line by line.
+ * Starts it and comes back when it answers: `{ api, log, stop(), database, pid }`. `log` holds what it wrote, line by line.
  * Every purpose has a database of its own in every checkout. With `fresh` it begins empty, otherwise it keeps what it had.
  */
 export async function startServer({ purpose, fresh = false, port, env = {} }) {
@@ -83,5 +83,5 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
     }
     await sleep(100);
   }
-  return { api, log, stop, pid: child.pid };
+  return { api, log, stop, database, pid: child.pid };
 }
