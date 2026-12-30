@@ -79,7 +79,7 @@
   "@licenceLeaveFamily": {
     "description": "Row in the settings while Fambrella is off"
   },
-  "licencePendingOther": "Pay another way",
+  "licencePendingOther": "Pay another way on Google Play",
   "@licencePendingOther": {
     "description": "Button below “Waiting for your payment”, for somebody who does not want to pay in the shop after all"
   },

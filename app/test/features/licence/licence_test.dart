@@ -263,7 +263,7 @@ void main() {
       expect(find.text('Ödemen bekleniyor'), findsOneWidget);
       expect(find.textContaining('₺'), findsNothing);
       expect(button('Abone ol'), findsNothing);
-      await tester.tap(button('Başka türlü öde'));
+      await tester.tap(button('Google Play’de başka türlü öde'));
       await tester.settle();
       expect(isOn(tester, 'Abone ol'), isTrue);
     });
