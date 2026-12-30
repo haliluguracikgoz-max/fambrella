@@ -219,8 +219,7 @@ class StoppedPage extends StatelessWidget {
       body: Semantics(
         liveRegion: true,
         child: FbMessage(
-          picture: isWell ? 'success' : null,
-          icon: FbIcons.timer,
+          picture: isWell ? 'success' : 'timer',
           title: l10n.timersStopped,
           body: hadTold && isWell ? l10n.timersToldOk : null,
         ),

@@ -265,10 +265,10 @@ class EndedPage extends ConsumerWidget {
       body: FbMessage(
         picture: switch (question.endedBy) {
           CheckinEnd.sos => 'sos',
-          CheckinEnd.answer || null => null,
+          // Twelve hours without an answer: nothing to be glad about.
+          CheckinEnd.answer || null => 'chat',
           _ => 'success',
         },
-        icon: FbIcons.clock,
         title: title,
         body: line,
       ),

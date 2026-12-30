@@ -195,6 +195,8 @@ void main() {
         await app.open(tester, path: '/member/$who/safety');
         await tester.settle();
         expect(find.byType(FbGone), findsOneWidget);
+        // One title on every page: the words that it is gone.
+        expect(find.text('Güvenlik'), findsNothing);
         expect(
           app.server.called('GET $familyPath/members/$who/safety'),
           isEmpty,
