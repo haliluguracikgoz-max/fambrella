@@ -11,6 +11,7 @@ import { BRAND } from './lib/deps.mjs';
 import { load, themed, inner, write, problems, tokens, num } from './lib/svg.mjs';
 import { render, png, ico, save, outputs } from './lib/raster.mjs';
 import { vectorDrawable } from './lib/vector-drawable.mjs';
+import { banner, languages } from './lib/banner.mjs';
 
 const { light, dark } = tokens.color;
 const WHITE = '#FFFFFF';
@@ -146,6 +147,23 @@ const steps = {
     const watch = doc(512, 512, `<circle cx="256" cy="256" r="256" fill="${INK}"/>${markAt(onInk, 256, 256, 350)}`);
     save('export/wear/icon-round-512.png', png(render(watch, 512)));
   },
+};
+
+steps.web = () => {
+  // In a browser tab the small cut is 13 to 14 pixels wide, so the plate keeps only a narrow margin.
+  const s = 48 * 0.15 / 16;
+  const tab = doc(48, 48, `<rect width="48" height="48" rx="10.8" fill="${INK}"/>${place(inner(themed(small, 'light', { ink: WHITE })), 24 - 48 * s, 24.4 - 49 * s, s)}`);
+  save('export/web/favicon.svg', `${tab}\n`);
+  save('export/web/favicon.ico', ico([16, 32, 48].map((size) => render(tab, size))));
+  // iOS rounds the corners itself. The two others fill the square, so they serve as "any" and "maskable".
+  const full = (size, part) => doc(size, size, `<rect width="${size}" height="${size}" fill="${INK}"/>${markAt(onInk, size / 2, size / 2, size * part)}`);
+  save('export/web/apple-touch-icon.png', png(render(full(180, 0.66), 180), { opaque: true }));
+  for (const size of [192, 512]) save(`export/web/icon-${size}.png`, png(render(full(size, 0.6), size), { opaque: true }));
+  for (const lang of languages) save(`export/web/og-${lang}.png`, png(render(banner(lang, { width: 1200, height: 630, scale: 15.2 }), 1200), { opaque: true }));
+};
+
+steps.store = () => {
+  for (const lang of languages) save(`export/store/feature-${lang}.png`, png(render(banner(lang, { width: 1024, height: 500, scale: 16.2, onInk: true }), 1024), { opaque: true }));
 };
 
 steps.illustrations = () => {
