@@ -12,6 +12,8 @@ import { load, themed, inner, write, problems, tokens, num } from './lib/svg.mjs
 import { render, png, ico, save, outputs } from './lib/raster.mjs';
 import { vectorDrawable } from './lib/vector-drawable.mjs';
 import { banner, languages } from './lib/banner.mjs';
+import { explorationSheet } from './explorations/sheet.mjs';
+import { finalMark, SMALL } from './explorations/marks.mjs';
 
 const { light, dark } = tokens.color;
 const WHITE = '#FFFFFF';
@@ -183,6 +185,17 @@ steps.mood = () => {
     saveSvg(`mood/mood-${i}-dark.svg`, face, 'dark');
     saveSvg(`mood/mood-${i}-lit.svg`, face, 'light', { disc: light.sun, ink: light.onSun }); // chosen, both themes
   }
+};
+
+steps.explorations = () => {
+  // The drawn sources and their construction must not drift apart.
+  for (const [file, changes] of [['mark.svg', {}], ['mark-small.svg', SMALL]]) {
+    const source = fs.readFileSync(path.join(BRAND, 'src', file), 'utf8');
+    for (const [name, d] of Object.entries(finalMark(changes).paths)) {
+      if (!source.includes(`d="${d}"`)) throw new Error(`src/${file}: "${name}" differs from its construction in explorations/marks.mjs`);
+    }
+  }
+  save('explorations/sheet.png', png(render(explorationSheet(), 2000), { opaque: true }));
 };
 
 const asked = process.argv.slice(2);
