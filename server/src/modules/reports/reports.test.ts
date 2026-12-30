@@ -216,10 +216,13 @@ describe('for whoever reads them', () => {
     expect(await closeReport(kit.ctx, harmless)).toBe(true);
     expect(await closeReport(kit.ctx, harmless)).toBe(false);
     expect((await kemal.me()).suspended).toBe(false);
+    kit.clear();
     await decide(kit.ctx, serious, 'suspend');
     await kit.settle();
 
     expect((await kemal.me()).suspended).toBe(true);
+    expect(kit.events(kemal, 'family.changed')).toHaveLength(1);
+    expect([...kit.events(ayse), ...kit.events(mehmet)]).toEqual([]);
     expect(await read(harmless)).toMatchObject({ outcome: 'nothing', others: 1 });
     expect(await read(serious)).toMatchObject({ outcome: 'suspended', closedAt: kit.clock.now() });
 

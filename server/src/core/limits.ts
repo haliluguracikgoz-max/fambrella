@@ -5,9 +5,16 @@ import { ms, type Clock, type Duration } from './time.ts';
 export interface Limits {
   /**
    * Counts one attempt and throws `rate_limited` when there were too many. The allowance fills up again evenly, so
-   * `{ max: 10, per: '10m' }` allows ten at once and then one a minute. Kept in memory: we are one process.
+   * `{ max: 10, per: '10m' }` allows ten at once and then one a minute. Kept in memory: we are one process. Returns
+   * how many are left at this moment.
    */
-  take(name: string, key: string, rule: { max: number; per: Duration }): void;
+  take(name: string, key: string, rule: Rule): number;
+  /** Throws as `take` would, and counts nothing: for attempts of which only those that go wrong count. */
+  check(name: string, key: string, rule: Rule): void;
+}
+interface Rule {
+  max: number;
+  per: Duration;
 }
 
 export function createLimits(clock: Clock): Limits {
@@ -20,20 +27,26 @@ export function createLimits(clock: Clock): Limits {
     for (const [id, bucket] of buckets) if (bucket.full <= now) buckets.delete(id);
   };
 
+  const available = (id: string, now: number, { max, per }: Rule): number => {
+    const perToken = ms(per) / max;
+    const bucket = buckets.get(id);
+    const left = bucket ? Math.min(max, bucket.left + (now - bucket.at) / perToken) : max;
+    if (left >= 1) return left;
+    const retryAfterSec = Math.ceil(((1 - left) * perToken) / 1000);
+    throw new AppError('rate_limited', { details: { retryAfterSec } });
+  };
+
   return {
     take(name, key, rule) {
       const now = clock.now().getTime();
       sweep(now);
-      const perToken = ms(rule.per) / rule.max;
       const id = `${name}:${key}`;
-      const bucket = buckets.get(id);
-      const left = bucket ? Math.min(rule.max, bucket.left + (now - bucket.at) / perToken) : rule.max;
-      if (left < 1) {
-        throw new AppError('rate_limited', {
-          details: { retryAfterSec: Math.ceil(((1 - left) * perToken) / 1000) },
-        });
-      }
-      buckets.set(id, { left: left - 1, at: now, full: now + (rule.max - left + 1) * perToken });
+      const left = available(id, now, rule) - 1;
+      buckets.set(id, { left, at: now, full: now + (rule.max - left) * (ms(rule.per) / rule.max) });
+      return Math.floor(left);
+    },
+    check(name, key, rule) {
+      available(`${name}:${key}`, clock.now().getTime(), rule);
     },
   };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { addDays, localDay, momentOf, plus } from '../../core/time.ts';
 import { closeContacts } from '../../db/schema/index.ts';
-import { createKit } from '../../testing/kit.ts';
+import { createKit, type TestMember } from '../../testing/kit.ts';
 import { joinLater, leave, silentSos } from '../../testing/later.ts';
 
 // One server with its own empty database for this file. It is Monday, 1 March 2027, noon in Istanbul, and the clock
@@ -11,9 +11,20 @@ const ZONE = 'Europe/Istanbul';
 const today = () => localDay(kit.clock.now(), ZONE);
 const noonTomorrow = () => kit.clock.to(momentOf(addDays(today(), 1), '12:00', ZONE));
 
+const answerConsent = ({ user }: TestMember, given: boolean) =>
+  user.put('/me/consents/health', { version: '1', given });
+
+/** Everybody in it has agreed that we keep how they feel. */
+const family: typeof kit.family = async (options) => {
+  const people = await kit.family(options);
+  for (const person of Object.values<TestMember>(people)) await answerConsent(person, true);
+  kit.clear();
+  return people;
+};
+
 describe('choosing a face', () => {
   test('the whole family sees it at once', async () => {
-    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    const { ayse, mehmet } = await family({ members: { ayse: 'owner', mehmet: 'adult' } });
     const day = today();
 
     const mood = await ayse.put('/mood', { day, level: 4, note: '  Güzel bir gün ' });
@@ -26,7 +37,7 @@ describe('choosing a face', () => {
   });
 
   test('changing it on the same day replaces it, and the feed mentions it once', async () => {
-    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    const { ayse } = await family({ members: { ayse: 'owner' } });
     const day = today();
 
     await ayse.put('/mood', { day, level: 4, note: 'İyi' });
@@ -42,7 +53,7 @@ describe('choosing a face', () => {
   });
 
   test('a face can be taken back, and nothing of it is left', async () => {
-    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    const { ayse, mehmet } = await family({ members: { ayse: 'owner', mehmet: 'adult' } });
     const day = today();
     await ayse.put('/mood', { day, level: 1 });
     kit.clear();
@@ -58,7 +69,7 @@ describe('choosing a face', () => {
   });
 
   test('what waited on a phone without internet never replaces a newer choice', async () => {
-    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    const { ayse } = await family({ members: { ayse: 'owner' } });
     const day = today();
     const morning = kit.clock.now();
     await kit.clock.advance('3h');
@@ -73,7 +84,7 @@ describe('choosing a face', () => {
   });
 
   test('only the last seven days are open, in the time zone of the person', async () => {
-    const { ayse, john } = await kit.family({
+    const { ayse, john } = await family({
       members: { ayse: 'owner', john: { role: 'adult', timezone: 'Pacific/Auckland' } },
     });
     await noonTomorrow();
@@ -90,8 +101,8 @@ describe('choosing a face', () => {
   });
 
   test('nobody outside the family learns that it exists', async () => {
-    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
-    const { kemal } = await kit.family({ name: 'Demir', members: { kemal: 'owner' } });
+    const { ayse } = await family({ members: { ayse: 'owner' } });
+    const { kemal } = await family({ name: 'Demir', members: { kemal: 'owner' } });
     const day = today();
 
     await kemal.user.get(`/families/${ayse.familyId}/moods`, { from: day, to: day }).fails('not_found');
@@ -100,7 +111,7 @@ describe('choosing a face', () => {
   });
 
   test('a period has an end', async () => {
-    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    const { ayse } = await family({ members: { ayse: 'owner' } });
     await ayse.get('/moods', { from: addDays(today(), -91), to: today() });
     await ayse.get('/moods', { from: addDays(today(), -92), to: today() }).fails('invalid_request');
   });
@@ -108,7 +119,7 @@ describe('choosing a face', () => {
 
 describe('a low mood', () => {
   test('is mentioned to the close contacts, once a day and in their language', async () => {
-    const { ayse, john, can } = await kit.family({
+    const { ayse, john, can } = await family({
       members: { ayse: 'owner', john: { role: 'adult', lang: 'en' }, can: 'child' },
     });
     const day = today();
@@ -146,7 +157,7 @@ describe('a low mood', () => {
   });
 
   test('waits two minutes: a slip of the finger worries nobody, and a note goes along', async () => {
-    const { ayse, zeynep, can } = await kit.family({
+    const { ayse, zeynep, can } = await family({
       members: { ayse: 'owner', zeynep: 'adult', can: 'child' },
     });
     const day = today();
@@ -165,7 +176,7 @@ describe('a low mood', () => {
   });
 
   test('disappears from their phones when the day turns out better', async () => {
-    const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
+    const { ayse, can } = await family({ members: { ayse: 'owner', can: 'child' } });
     await can.put('/mood', { day: today(), level: 2 });
     await kit.clock.advance('10m');
     const [push] = kit.pushes(ayse);
@@ -176,7 +187,7 @@ describe('a low mood', () => {
   });
 
   test('reaches a phone that was offline when it comes back', async () => {
-    const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
+    const { ayse, can } = await family({ members: { ayse: 'owner', can: 'child' } });
     await ayse.phone.offline();
 
     await can.put('/mood', { day: today(), level: 1 });
@@ -188,7 +199,7 @@ describe('a low mood', () => {
   });
 
   test('of another day is not mentioned any more', async () => {
-    const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
+    const { ayse, can } = await family({ members: { ayse: 'owner', can: 'child' } });
     await can.put('/mood', { day: addDays(today(), -1), level: 1 });
     await kit.clock.advance('10m');
     expect(kit.pushes(ayse)).toEqual([]);
@@ -197,7 +208,7 @@ describe('a low mood', () => {
 
 describe('the daily question', () => {
   test('is asked by the phone itself until there is an answer', async () => {
-    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    const { ayse } = await family({ members: { ayse: 'owner' } });
     await noonTomorrow();
     kit.clear();
     expect(await ayse.get('/mood-reminder')).toEqual({ enabled: false, at: '20:00' });
@@ -213,7 +224,7 @@ describe('the daily question', () => {
       at: momentOf(today(), '21:30', ZONE).toISOString(),
       expiresAt: momentOf(addDays(today(), 1), '00:00', ZONE).toISOString(),
       title: 'Bugün nasıl geçti?',
-      link: '/mood',
+      link: `/mood?family=${ayse.familyId}`,
     });
 
     await ayse.put('/mood', { day: today(), level: 5 });
@@ -225,7 +236,7 @@ describe('the daily question', () => {
 
 describe('during a silent SOS', () => {
   test('nobody who is left out notices that a face changes', async () => {
-    const { ayse, mehmet, can } = await kit.family({
+    const { ayse, mehmet, can } = await family({
       members: { ayse: 'owner', mehmet: 'admin', can: 'child' },
     });
     const both = [ayse, mehmet].map(({ id }, position) => ({ memberId: can.id, contactId: id, position }));
@@ -260,7 +271,7 @@ describe('during a silent SOS', () => {
   });
 
   test('a face from that time that arrives later is not for them either', async () => {
-    const { ayse, mehmet, can } = await kit.family({
+    const { ayse, mehmet, can } = await family({
       members: { ayse: 'owner', mehmet: 'admin', can: 'child' },
     });
     const day = today();
@@ -281,9 +292,59 @@ describe('during a silent SOS', () => {
   });
 });
 
+describe('only with a yes', () => {
+  test('nothing is stored, and nobody is asked every day, before the person has agreed', async () => {
+    const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
+    const day = today();
+
+    const problem = await can.put('/mood', { day, level: 4 }).fails('conflict');
+    expect(problem.details).toEqual({ consent: 'health' });
+    await can.put('/mood-reminder', { enabled: true, at: '20:00' }).fails('conflict');
+    expect((await ayse.get('/moods', { from: day, to: day })).items).toEqual([]);
+    // Off is off, whatever somebody has agreed to.
+    await can.put('/mood-reminder', { enabled: false, at: '20:00' });
+
+    await answerConsent(can, true);
+    await can.put('/mood', { day, level: 4 });
+    await can.put('/mood-reminder', { enabled: true, at: '20:00' });
+  });
+
+  test('a no takes everything back, everywhere', async () => {
+    const { ayse, can } = await family({ members: { ayse: 'owner', can: 'child' } });
+    await noonTomorrow();
+    const day = today();
+    await can.put('/mood-reminder', { enabled: true, at: '20:00' });
+    await can.put('/mood', { day: addDays(day, -1), level: 4, note: 'İyi' });
+    await can.put('/mood', { day, level: 1, note: 'Yorgunum' });
+    await ayse.put('/mood', { day, level: 3 });
+    await kit.clock.advance('10m');
+    const [push] = kit.pushes(ayse, 'mood.low');
+    kit.clear();
+
+    await answerConsent(can, false);
+
+    const { items } = await ayse.get('/moods', { from: addDays(day, -6), to: day });
+    expect(items).toMatchObject([{ memberId: ayse.id }]);
+    expect((await ayse.get('/feed')).items).toMatchObject([{ actorId: ayse.id }]);
+    expect(kit.events(ayse, 'mood.changed')).toMatchObject([{ data: { memberId: can.id } }]);
+    expect(ayse.phone.received).toMatchObject([{ type: 'cancel', data: { tag: push?.notify?.tag } }]);
+    expect((await can.get('/today')).myMood).toBeNull();
+    expect(await can.get('/mood-reminder')).toEqual({ enabled: false, at: '20:00' });
+    expect((await can.phone.get('/config')).reminders).toEqual([]);
+  });
+
+  test('a no that comes before the message to the close contacts stops it', async () => {
+    const { ayse, can } = await family({ members: { ayse: 'owner', can: 'child' } });
+    await can.put('/mood', { day: today(), level: 1 });
+    await answerConsent(can, false);
+    await kit.clock.advance('10m');
+    expect(kit.pushes(ayse)).toEqual([]);
+  });
+});
+
 describe('who comes and who goes', () => {
   test('somebody new sees no mood from before they joined', async () => {
-    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    const { ayse } = await family({ members: { ayse: 'owner' } });
     const day = today();
     await ayse.put('/mood', { day, level: 2, note: 'Yorgunum' });
     await kit.clock.advance('1h');
@@ -295,7 +356,7 @@ describe('who comes and who goes', () => {
   });
 
   test('whoever leaves takes their moods along', async () => {
-    const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
+    const { ayse, can } = await family({ members: { ayse: 'owner', can: 'child' } });
     const day = today();
     await can.put('/mood', { day, level: 1 });
 

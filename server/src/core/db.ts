@@ -46,6 +46,11 @@ export function openDatabase(url: string, log: Logger, options: { maxConnections
     connectionString: url,
     max: options.maxConnections ?? 20,
     idleTimeoutMillis: 30_000,
+    // Nothing keeps a connection or a lock for ever: neither a query, nor a server that vanished in the middle.
+    keepAlive: true,
+    connectionTimeoutMillis: 30_000,
+    statement_timeout: 60_000,
+    idle_in_transaction_session_timeout: 60_000,
   });
   pool.on('error', (error) => log.warn({ err: error }, 'an idle database connection was lost'));
   const root: Db = drizzle(pool, { schema });

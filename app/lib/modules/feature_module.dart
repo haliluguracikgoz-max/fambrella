@@ -25,6 +25,7 @@ class FeatureModule {
     this.today,
     this.personActions = const [],
     this.personHeadline,
+    this.personCard,
     this.homeBanners,
     this.mapLayer,
     this.personSettings = const [],
@@ -62,6 +63,12 @@ class FeatureModule {
     Member member,
   )?
   personHeadline;
+
+  /// What stands on the sheet of somebody instead of title, line and round buttons: my
+  /// own trip while it runs. It brings the page margin at the sides and leaves 52 free at
+  /// the end of its first line, where the sheet closes. Null when there is nothing.
+  final Widget? Function(BuildContext context, WidgetRef ref, Member member)?
+  personCard;
 
   /// What is urgent right now, above the map. Return only what is true at the moment.
   final List<HomeBanner> Function(WidgetRef ref)? homeBanners;
@@ -121,6 +128,7 @@ class MenuEntry {
     required this.label,
     required this.path,
     this.value,
+    this.warns,
     this.isVisible,
   });
 
@@ -134,8 +142,11 @@ class MenuEntry {
   /// Where it leads.
   final String path;
 
-  /// A short state at the end of the row: "2 yer".
+  /// Only when it answers something: "Seni 4 kişi görüyor", "2 ayar eksik".
   final String? Function(BuildContext context, WidgetRef ref)? value;
+
+  /// Whether [value] is something to put right.
+  final bool Function(WidgetRef ref)? warns;
   final bool Function(WidgetRef ref)? isVisible;
 }
 
