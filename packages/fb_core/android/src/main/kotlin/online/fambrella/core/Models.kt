@@ -48,7 +48,7 @@ class DeviceConfig private constructor(val raw: JsonObject) {
     val sos: SosRules = SosRules(raw.obj("sos") ?: empty)
 
     /** Only what the person allows on the lock screen. */
-    val healthCard: JsonObject? = raw.obj("healthCard")
+    val healthCard: HealthCard? = raw.obj("healthCard")?.let(::HealthCard)
     val reminders: List<Reminder> = raw.objects("reminders").mapNotNull(Reminder::parse)
 
     /** The family at a glance, for widget and watch. */
@@ -127,13 +127,45 @@ class SosRules internal constructor(json: JsonObject) {
 
     /** After this long without an answer from the server the SMS goes out. */
     val serverTimeoutMs: Int = (json.int("serverTimeoutMs") ?: 8000).coerceIn(2000, 60_000)
-    val smsRecipients: List<SmsRecipient> = json.objects("smsRecipients").mapNotNull { r ->
+    val smsRecipients: List<SmsRecipient> = recipients(json, "smsRecipients")
+
+    /** Who gets the SMS of a silent SOS. */
+    val silentSmsRecipients: List<SmsRecipient> = recipients(json, "silentSmsRecipients")
+
+    private fun recipients(json: JsonObject, key: String) = json.objects(key).mapNotNull { r ->
         r.text("phone")?.takeIf(String::isNotBlank)?.let { SmsRecipient(r.text("name").orEmpty(), it) }
     }
 }
 
 /** Somebody who gets the SOS as an SMS. */
 data class SmsRecipient(val name: String, val phone: String)
+
+/** What helpers may see on the lock screen. */
+class HealthCard internal constructor(json: JsonObject) {
+    val name: String? = json.text("name")
+
+    /** `1984-05-17`, or null. */
+    val birthDate: String? = json.text("birthDate")
+    val bloodType: String? = json.text("bloodType")
+    val allergies: List<String> = json.texts("allergies")
+    val conditions: List<String> = json.texts("conditions")
+    val notes: String? = json.text("notes")
+    val medicines: List<Medicine> = json.objects("medicines").mapNotNull { m ->
+        m.text("name")?.let { Medicine(it, m.text("dose")) }
+    }
+    val contacts: List<Contact> = json.objects("contacts").mapNotNull { c ->
+        c.text("phone")?.takeIf(String::isNotBlank)?.let { Contact(c.text("name").orEmpty(), it, c.text("relation")) }
+    }
+
+    /** A medicine the person takes. */
+    data class Medicine(val name: String, val dose: String?)
+
+    /** Somebody to call. */
+    data class Contact(val name: String, val phone: String, val relation: String?)
+
+    /** Leaves out everything, so that it cannot end up in a log. */
+    override fun toString() = "HealthCard"
+}
 
 /** A reminder that rings on this phone, with or without internet. */
 data class Reminder(
@@ -230,6 +262,7 @@ data class SummaryMember(
 /** An open "How are you?" for this person. The tokens go into [FbCoreApi.act]. */
 data class SummaryQuestion(
     val checkinId: String,
+    val fromMemberId: String?,
     val fromName: String,
     val askedAt: Instant?,
     val okToken: String?,
@@ -240,6 +273,7 @@ data class SummaryQuestion(
         fun parse(json: JsonObject): SummaryQuestion? {
             return SummaryQuestion(
                 checkinId = json.text("checkinId") ?: return null,
+                fromMemberId = json.text("fromMemberId"),
                 fromName = json.text("fromName").orEmpty(),
                 askedAt = json.time("askedAt"),
                 okToken = json.text("okToken"),
