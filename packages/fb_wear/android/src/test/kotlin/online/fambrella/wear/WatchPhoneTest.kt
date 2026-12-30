@@ -10,10 +10,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -59,8 +62,23 @@ class WatchPhoneTest {
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-        core = FakeCore(backgroundScope, context) { START.plusMillis(currentTime) }.also { it.ports.alert = alert }
+        core = FakeCore(process(), context) { START.plusMillis(currentTime) }.also { it.ports.alert = alert }
         block()
+    }
+
+    private lateinit var life: Job
+
+    private fun TestScope.process(): CoroutineScope {
+        life = Job(backgroundScope.coroutineContext.job)
+        return CoroutineScope(backgroundScope.coroutineContext + life)
+    }
+
+    /** Android has ended the process and starts it again. */
+    private fun TestScope.restart() {
+        life.cancel()
+        runCurrent()
+        core = core.restarted(process())
+        phone()
     }
 
     /** How far the clock of this phone is ahead. */
@@ -179,6 +197,100 @@ class WatchPhoneTest {
         settle()
         assertNotNull(summary)
         assertNull(summary?.mySos)
+    }
+
+    @Test
+    fun `when the licence ends the family goes from the watch, and it is back after paying`() = test {
+        core.faces = Album(mapOf("https://example.com/1" to Color.RED))
+        core.config.value = withPhoto("https://example.com/1")
+        phone()
+        val before = summary
+        core.config.value = FakeCore.off()
+        settle()
+        assertEquals(setOf("/summary"), watches.items.keys)
+        assertEquals(listOf(true, true, true), summary?.run { listOf(signedIn, off, alarms) })
+        assertEquals(emptyList(), summary?.members)
+        assertNull(summary?.question)
+        core.paused.value = true
+        core.config.value = FakeCore.off(alarms = false)
+        settle()
+        assertEquals(listOf(true, true, false), summary?.run { listOf(signedIn, off, alarms) })
+        core.paused.value = false
+        core.config.value = withPhoto("https://example.com/1")
+        settle()
+        assertEquals(before, summary)
+        assertEquals(setOf("/summary", "/avatar/m-ayse"), watches.items.keys)
+    }
+
+    @Test
+    fun `whoever signs out during their own SOS keeps that on the watch, and nothing else`() = test {
+        phone()
+        alert.startSos(SosKind.Sos, id = "s-1")
+        core.leave()
+        settle()
+        assertEquals(false, summary?.signedIn)
+        assertEquals(emptyList(), summary?.members)
+        assertEquals("s-1", summary?.mySos?.sosId)
+    }
+
+    @Test
+    fun `a stopped protection looks stopped and as old as before during an own silent SOS, after it, and after a restart`() = test {
+        core.paused.value = true
+        core.link.value = LinkState(connected = false, since = START, heardAt = START)
+        phone()
+        val before = assertNotNull(summary)
+        assertEquals(MemberState.PAUSED, before.members.last().state)
+        delay(Duration.ofHours(2).toMillis())
+        alert.startSos(SosKind.Silent, id = "s-1", at = core.now())
+        core.paused.value = false
+        core.link.value = LinkState(connected = true, since = core.now(), heardAt = core.now())
+        core.config.value = FakeCore.config(FakeCore.FAMILY.replace("\"Ev\"", "\"Park\"").replace("09:09:20", "11:11:50"))
+        settle()
+        assertEquals(WatchSosKind.SILENT, summary?.mySos?.kind)
+        assertEquals(before, summary?.copy(mySos = null))
+        restart()
+        assertEquals(before, summary?.copy(mySos = null))
+        alert.endSos("s-1", SosEnd.Safe)
+        settle()
+        core.paused.value = true
+        settle()
+        assertEquals(before, summary)
+    }
+
+    @Test
+    fun `of a silent SOS of somebody else the watch only learns whom it must not call`() = test {
+        core.config.value = FakeCore.config(FakeCore.FAMILY.replace("\"unreachable\"", "\"paused\""))
+        phone()
+        val before = assertNotNull(summary)
+        fun can(kind: String) = FakeCore.config(
+            FakeCore.FAMILY.replace("\"unreachable\"", "\"sos\"").replace("\"placeName\": null", "\"placeName\": \"Park\"").replace("08:20:00", "09:12:00")
+                .replace("\"sos\": []", """"sos": [{ "sosId": "s-9", "memberId": "m-can", "name": "Can", "kind": "$kind", "startedAt": "2026-12-30T09:12:00Z" }]"""),
+        )
+        core.config.value = can("silent")
+        settle()
+        assertEquals(before.members, summary?.members)
+        assertEquals(WatchSosKind.SILENT, summary?.sos?.single()?.kind)
+        restart()
+        assertEquals(before.members, summary?.members)
+        core.config.value = can("sos")
+        settle()
+        assertEquals(MemberState.SOS, summary?.members?.last()?.state)
+        assertEquals("Park", summary?.members?.last()?.placeName)
+    }
+
+    @Test
+    fun `a watch that comes back, an alert, a fetch and time that goes by are no sign of life`() = test {
+        core.fresh = core.config.value
+        val phone = phone()
+        core.envelopes.emit(envelope("e-1", "siren.start", "siren:1"))
+        phone.changed()
+        phone.received("w1", WatchLink.REFRESH, """{ "requestId": "r-1" }""".encodeToByteArray())
+        core.link.value = LinkState(connected = false, since = core.now(), heardAt = core.now())
+        settle()
+        core.link.value = LinkState(connected = true, since = core.now(), heardAt = core.now())
+        delay(Duration.ofHours(1).toMillis())
+        assertTrue("fetch" in core.done)
+        assertTrue(core.done.none { "activity" in it }, "${core.done}")
     }
 
     @Test

@@ -39,7 +39,7 @@ internal class WidgetViews(
         root.setInt(android.R.id.background, "setLayoutDirection", if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
         // Where only the buttons have room, whoever listens still hears who asks.
         val asker = scene.people.firstOrNull { it.calls && plan.canopy == null }
-        root.setContentDescription(android.R.id.background, asker?.spoken ?: scene.across?.words?.texts?.first() ?: words.text(R.string.fb_widget_family))
+        root.setContentDescription(android.R.id.background, asker?.spoken ?: scene.across?.let(::spoken) ?: words.text(R.string.fb_widget_family))
         taps.open(scene.across?.link ?: scene.home)?.let { root.setOnClickPendingIntent(android.R.id.background, it) }
         if (plan.canopy == null) root.setViewVisibility(R.id.fb_canopy, View.GONE) else {
             val picture = CanopyPicture(plan.canopy, type)
@@ -62,6 +62,10 @@ internal class WidgetViews(
         return root
     }
 
+    private fun spoken(across: Across): String = across.words.texts.first().let { said ->
+        across.more?.let { words.text(R.string.fb_widget_spoken_and, said, it.texts.first()) } ?: said
+    }
+
     /** The whole place can be tapped, not only the button in it. */
     private fun sos(scene: SosScene, width: Int, height: Int, sharpness: Float): RemoteViews {
         // The hold screen opens the dialler by itself when nobody is signed in, on a locked phone the one for emergencies.
@@ -73,10 +77,11 @@ internal class WidgetViews(
         val tap = when {
             scene.question != null -> taps.answer(scene.question.question, help = false)
             scene.face.mood == OkFace.Mood.SignIn -> taps.open(null)
+            scene.face.mood == OkFace.Mood.Off -> taps.open(Scenes.LICENCE)
             scene.face.mood == OkFace.Mood.Busy || scene.face.mood == OkFace.Mood.Done -> null
             else -> taps.ok()
         }
-        val spoken = if (scene.question == null) scene.face.text else words.text(R.string.fb_widget_spoken_and, scene.question.asks, scene.face.text)
+        val spoken = if (scene.question == null) scene.face.spoken else words.text(R.string.fb_widget_spoken_and, scene.question.asks, scene.face.spoken)
         return small(Disc(width, height, type), spoken, tap, sharpness) { canvas, palette -> ok(canvas, scene, palette) }
     }
 
@@ -97,7 +102,8 @@ internal class WidgetViews(
             val end = if (r == canopy.edges.lastIndex) until else edge.toInt()
             val row = views(R.layout.fb_widget_row)
             row.removeAllViews(R.id.fb_row)
-            if (canopy.places.isEmpty()) continue
+            // Empty rings are nobody, so there is nothing to say about them. The tap goes to what lies below.
+            if (canopy.places.none { it.person != null } && canopy.more == 0) continue
             for (column in 0 until canopy.columns) {
                 val place = canopy.places.firstOrNull { it.row == r && it.column == column }
                 row.addView(R.id.fb_row, views(R.layout.fb_widget_area).apply {
@@ -119,7 +125,7 @@ internal class WidgetViews(
         for ((i, button) in bar.buttons.withIndex()) {
             if (i > 0) all.addView(R.id.fb_row, views(R.layout.fb_widget_gap))
             val tap = when (button.does) {
-                Button.Does.SignIn -> taps.open(null)
+                Button.Does.LetIn -> taps.open((lower as Lower.Closed).link)
                 Button.Does.Ok -> taps.ok()
                 Button.Does.AnswerOk -> taps.answer((lower as Lower.Asked).question, help = false)
                 Button.Does.AnswerHelp -> taps.answer((lower as Lower.Asked).question, help = true)
@@ -153,6 +159,7 @@ internal class WidgetViews(
 internal val OkFace.Mood.icon: Int
     get() = when (this) {
         OkFace.Mood.SignIn -> R.drawable.fb_widget_ic_sign_in
+        OkFace.Mood.Off -> R.drawable.fb_widget_ic_umbrella
         OkFace.Mood.Idle, OkFace.Mood.Done -> R.drawable.fb_widget_ic_ok
         OkFace.Mood.Waiting -> R.drawable.fb_widget_ic_waiting
         OkFace.Mood.Failed -> R.drawable.fb_widget_ic_failed
