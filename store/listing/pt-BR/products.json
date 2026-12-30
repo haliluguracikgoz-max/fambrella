@@ -1,0 +1,15 @@
+{
+  "yearly": {
+    "name": "Assinatura anual",
+    "benefits": [
+      "Localização e 30 dias de histórico",
+      "Sirene, temporizador, “Tudo bem?”",
+      "Conversas, calendário e listas",
+      "Em todos os seus aparelhos"
+    ]
+  },
+  "year": {
+    "title": "1 ano, sem renovação",
+    "description": "Todos os recursos do Fambrella para uma conta, por 365 dias. Um único pagamento, que não renova automaticamente. Os dias que você ainda tem não se perdem."
+  }
+}

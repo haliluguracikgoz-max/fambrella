@@ -257,7 +257,13 @@ One Modern Standard Arabic for Casablanca, Cairo, Amman and Riyadh: short words 
 | emergency contacts, close contacts | جهات اتصال الطوارئ; المقرّبون منك | |
 | sharing switched off | بلا مشاركة; by the other person: المشاركة متوقفة من الطرف الآخر | |
 | text message | رسالة نصية | SMS in a sentence |
-| inactivity, in a sentence | إذا طال غياب الحركة | خمول |
+| inactivity, in a sentence | إذا طال غياب الحركة, إذا غابت الحركة 3 ساعات في النهار; to the reader إذا لم تتحرّك | خمول |
+| "How are you?" as a thing one sends | السؤال: سؤال من {name}, سؤال الجميع, سحب السؤال, أُغلق السؤال; while it goes out نطمئن الآن على {name} | طلب, استفسار |
+| "who hears first about {name}" | أخبار {name} تصلك أولًا, تصل أولًا إلى {names} | إن حدث شيء لـ {name} in a title: sounds like a death |
+| alerts about somebody have stopped | التنبيهات بشأن {name} متوقفة | |
+| safety timer: time that is left | أمامك {time} لقول «أنا بخير»، وإلا فسنخبر {names} | خلال {time}: the length arrives as ساعتان |
+| phone settings: missing, fine | إعداد ناقص; الإعدادات سليمة | |
+| the link to the server drops | انقطع الاتصال, ينقطع الاتصال بالعائلة; الهاتف متصل الآن | على اتصال الآن alone: she is on the phone |
 | a dose that nobody confirmed | ربما فاتت جرعة الساعة {time} | نسيت: a reproach |
 | pressed by mistake | ضغطت بالخطأ; the title إنذار خاطئ | |
 | without an end | دائمًا | |
@@ -266,6 +272,7 @@ One Modern Standard Arabic for Casablanca, Cairo, Amman and Riyadh: short words 
 - The reader: nouns first, otherwise the masculine singular, as in every Arabic phone; never slashes or brackets. What one family member sends to another fits both without vowels (أين أنت؟, أنتظر اتصالك).
 - A button is a verbal noun (إرسال, بدء الرحلة) or what the person says (أنا بأمان), an instruction the short imperative (اضغط مطوّلًا لمدة ثانيتين). The app is "نحن" (سنخبر عائلتك).
 - All six plural forms wherever a number stands: مكان واحد, مكانان, 3 أماكن, 11 مكانًا, 100 مكان. Where a number arrives as a text, the sentence is written around it (في الطريق الآن: {n}).
-- Western digits. The percent sign stands between two U+200E. A name, a code, a phone number or an address is isolated by the app (`FbFormat.isolate`) or the server; a code that leaves the app as plain text has a line of its own.
+- Western digits. The percent sign stands between two U+200E. What somebody has written stands between U+2068 and U+2069 inside its « », otherwise the question mark of a Latin sentence jumps to its beginning. A name, a code, a phone number or an address is isolated by the app (`FbFormat.isolate`) or the server; a code that leaves the app as plain text has a line of its own.
+- A list that begins with the reader ("you, Mehmet and Nermin") stands after a colon: من أخبرناهم: أنت وMehmet. All other lists of names stand after إلى, من or نخبر, so "and 2 others" is وشخصين آخرين, و3 آخرين.
 - « » for quotations and for the name of a family, ، ؛ ؟ from the Arabic keyboard, no exclamation mark in an alert. Lists are joined with ، and not with a Latin comma.
 - Android's own words: السماح طوال الوقت, أثناء استخدام التطبيق, استخدام الموقع الجغرافي الدقيق, عدم الإزعاج, الإعدادات السريعة.

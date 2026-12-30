@@ -199,35 +199,38 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 _contentHeight = height;
                 _fitMessage();
               },
-              child: FbData<HistoryDay>(
-                value: member == null && !read.hasError
-                    ? const AsyncLoading()
-                    : read,
-                onRetry: ref.read(historyProvider(of).notifier).refresh,
-                skeleton: const _Skeleton(),
-                isEmpty: (day) => day.known.isEmpty,
-                empty: FbEmpty(
-                  picture: 'history',
-                  title: day == today
-                      ? l10n.historyEmptyToday
-                      : l10n.historyEmpty,
-                  body: l10n.historyEmptyBody,
-                ),
-                builder: (context, day) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-                      child: FbTitle(
-                        context.format.dayTitle(
-                          day,
-                          member!,
-                          isMe: family!.isMe(member),
+              child: FbTitleAbove(
+                isThere: false,
+                child: FbData<HistoryDay>(
+                  value: member == null && !read.hasError
+                      ? const AsyncLoading()
+                      : read,
+                  onRetry: ref.read(historyProvider(of).notifier).refresh,
+                  skeleton: const _Skeleton(),
+                  isEmpty: (day) => day.known.isEmpty,
+                  empty: FbEmpty(
+                    picture: 'history',
+                    title: day == today
+                        ? l10n.historyEmptyToday
+                        : l10n.historyEmpty,
+                    body: l10n.historyEmptyBody,
+                  ),
+                  builder: (context, day) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                        child: FbTitle(
+                          context.format.dayTitle(
+                            day,
+                            member!,
+                            isMe: family!.isMe(member),
+                          ),
                         ),
                       ),
-                    ),
-                    DayRows(day, lit: lit, litKey: _litRow, onTap: _touch),
-                  ],
+                      DayRows(day, lit: lit, litKey: _litRow, onTap: _touch),
+                    ],
+                  ),
                 ),
               ),
             ),

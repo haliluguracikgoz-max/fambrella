@@ -48,8 +48,8 @@ log=$(docker logs fb-server 2>&1)
 echo "$log"
 code=$(docker inspect --format '{{.State.ExitCode}}' fb-server)
 echo "stopped with exit code $code"
-# Except that there is no bucket here.
-if grep '"level":"error"' <<<"$log" | grep --invert-match --quiet 'ECONNREFUSED 127.0.0.1:80'; then
+# Except that there is no bucket here: depending on the machine its name leads nowhere or to a closed door.
+if grep '"level":"error"' <<<"$log" | grep --invert-match --quiet 'ECONNREFUSED 127.0.0.1:80\|ENOTFOUND none.localhost'; then
   echo 'but the server has logged an error'
   exit 1
 fi

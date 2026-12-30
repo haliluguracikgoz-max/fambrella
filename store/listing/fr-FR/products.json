@@ -1,0 +1,15 @@
+{
+  "yearly": {
+    "name": "Abonnement annuel",
+    "benefits": [
+      "Position en direct, historique 30 jours",
+      "Sirène, minuteur, « Ça va ? »",
+      "Messages, calendrier et listes",
+      "Sur tous vos appareils"
+    ]
+  },
+  "year": {
+    "title": "1 an, sans renouvellement",
+    "description": "Toutes les fonctions de Fambrella pour un compte, pendant 365 jours. Un seul paiement, sans renouvellement automatique. Les jours qui vous restent ne sont pas perdus."
+  }
+}

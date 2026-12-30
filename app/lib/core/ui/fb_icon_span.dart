@@ -10,9 +10,12 @@ TextSpan fbIconSpan(
 }) {
   // Icons keep their size next to large text.
   final scaled = MediaQuery.textScalerOf(context).scale(size);
+  // As a letter it runs from left to right, and in Arabic it would jump in front of a
+  // Latin name. The mark keeps it behind.
+  final mark = Directionality.of(context) == TextDirection.rtl ? '\u200f' : '';
   return TextSpan(
     children: [
-      const TextSpan(text: '\u00a0', style: TextStyle(letterSpacing: 2)),
+      TextSpan(text: '$mark\u00a0', style: const TextStyle(letterSpacing: 2)),
       TextSpan(
         text: String.fromCharCode(icon.codePoint),
         semanticsLabel: '',

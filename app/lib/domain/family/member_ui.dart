@@ -63,46 +63,79 @@ class MemberAvatar extends StatelessWidget {
   );
 }
 
-/// The row that stands for a person in every list: avatar, name, where, battery.
+/// The row that stands for a person in every list: the face, "Zeynep okulda", and below it
+/// since when. The battery only when it is low, in words.
 class MemberRow extends ConsumerWidget {
-  const MemberRow(
-    this.member, {
-    this.onTap,
-    this.subtitle,
-    this.trailing,
-    this.isMe = false,
-    super.key,
-  });
+  const MemberRow(this.member, {required this.onTap, super.key});
 
   final Member member;
-  final VoidCallback? onTap;
-
-  /// Instead of where the person is.
-  final String? subtitle;
-
-  /// Instead of the battery.
-  final Widget? trailing;
-  final bool isMe;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final battery = member.presence?.battery;
-    final words = subtitle == null ? ref.watch(wordsProvider) : null;
-    return FbLiveBuilder(
-      builder: (context) => FbRow(
-        leading: MemberAvatar(member),
-        title: isMe
-            ? l10n.coreNameYou(name: context.format.isolate(member.name))
-            : member.name,
-        subtitle: subtitle ?? words!(member, context.format).status(l10n),
-        trailing:
-            trailing ??
-            (battery == null
-                ? null
-                : FbBattery(battery.percent, charging: battery.charging)),
-        onTap: onTap,
+    final words = ref.watch(wordsProvider);
+    final state = ref.watch(
+      locationsProvider.select(
+        (read) =>
+            (read.valueOrNull?.value ?? const Locations()).stateOf(member),
+      ),
+    );
+    return PeopleRow(
+      onTap: onTap,
+      leading: FbAvatar(
+        name: member.name,
+        colorIndex: member.colorIndex,
+        photoUrl: member.photoUrl,
+        // The line below the name says it.
+        state: state == FbPersonState.lowBattery ? FbPersonState.ok : state,
+      ),
+      child: FbLiveBuilder(
+        builder: (context) {
+          final now = words(member, context.format);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FbWholeWords(child: Text(now.title, style: context.type.body)),
+              PersonLine.small(now),
+            ],
+          );
+        },
       ),
     );
   }
+}
+
+/// The bare row of such a list, for what stands between the people, like "Herkese sor".
+class PeopleRow extends StatelessWidget {
+  const PeopleRow({
+    required this.leading,
+    required this.child,
+    required this.onTap,
+    super.key,
+  });
+
+  final Widget leading;
+  final Widget child;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => FbTap(
+    onTap: onTap,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 60),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: FbSpace.margin,
+          vertical: 8,
+        ),
+        child: Row(
+          spacing: FbSpace.item,
+          children: [
+            leading,
+            Expanded(child: child),
+          ],
+        ),
+      ),
+    ),
+  );
 }

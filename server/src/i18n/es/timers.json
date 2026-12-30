@@ -24,5 +24,5 @@
   "notYourself": "Elige a otra persona, no a ti.",
   "alreadyRunning": "Ya tienes un temporizador en marcha.",
   "over": "Este temporizador ya terminó.",
-  "off": "{name} tiene Fambrella desactivada en su teléfono. Elige a otra persona."
+  "off": "Fambrella está desactivada en el teléfono de {name}. Elige a otra persona."
 }

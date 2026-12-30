@@ -77,6 +77,8 @@
   "onboardingWorksAlarms": "SOS ve siren bu telefonda çalışıyor.",
   "onboardingWorksLocation": "Bu telefondan SOS gönderebilirsin, konumun da çalışıyor.",
   "onboardingWorksSos": "Bu telefondan her an SOS gönderebilirsin.",
+  "onboardingWorksAlone": "Aileden biri katılınca SOS’un ona ulaşır.",
+  "onboardingSeenWhileOpen": "Ailen yerini yalnızca uygulama açıkken görür.",
   "onboardingTrial": "Ücretsiz, son gün {date}. Kart gerekmez.",
   "onboardingEnter": "Aileme git",
   "onboardingAllow": "İzin ver",

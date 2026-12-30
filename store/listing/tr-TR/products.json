@@ -1,0 +1,15 @@
+{
+  "yearly": {
+    "name": "Yıllık abonelik",
+    "benefits": [
+      "Canlı konum ve 30 günlük geçmiş",
+      "Siren, güvenlik sayacı, “Nasılsın?”",
+      "Sohbet, takvim ve listeler",
+      "Bu e-postayla girdiğin her cihazda"
+    ]
+  },
+  "year": {
+    "title": "1 yıl, kendiliğinden yenilenmez",
+    "description": "Fambrella’nın bütün özellikleri, bir hesap için 365 gün. Bir kez ödenir, kendiliğinden yenilenmez. Kalan günlerin yanmaz, üstüne eklenir."
+  }
+}
