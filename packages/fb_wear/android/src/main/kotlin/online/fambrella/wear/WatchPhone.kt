@@ -22,8 +22,9 @@ import online.fambrella.watchlink.WatchLink
 /**
  * The phone side of the watch link: what the watch is told and what it asks for. See `wear/PROTOCOL.md`.
  *
- * [line] does one thing after the other, so that the watch hears things in the order in which they happened. [awake]
- * keeps the phone from falling asleep over something the watch waits for.
+ * [line] runs one thing at a time, so that everything takes its turn in the order in which it happened, and the watch
+ * hears it in this order. Whatever has to wait lets the next one go on. [awake] keeps the phone from falling asleep
+ * over something the watch waits for.
  */
 internal class WatchPhone(
     context: Context,

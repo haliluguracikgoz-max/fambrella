@@ -87,6 +87,13 @@ internal class ScenesTest {
     }
 
     @Test
+    fun `nobody counts as being with others when their phone has been silent for a while`() {
+        val scene = family(s.facts(s.summary(s.zeynep.with(seen = 45), s.can)))
+        assertEquals(listOf("Zeynep: Okul, 45 dk önce", "Can: Okul, 5 sa"), scene.seen())
+        assertTrue(scene.people.all { it.shared == null })
+    }
+
+    @Test
     fun `somebody without a named place is on the map, and a phone that has been silent does not say since when`() {
         val scene = family(s.facts(s.summary(s.mehmet.with(place = null, since = null, seen = 12), s.can.with(seen = 45))))
         assertEquals(listOf("Mehmet: Haritada, 10 dk önce", "Can: Okul, 45 dk önce"), scene.seen())
@@ -182,6 +189,7 @@ internal class ScenesTest {
         fun lower(press: Press? = null, answered: Set<String> = emptySet()) = family(s.facts(summary, press = press, answered = answered)).lower
         assertIs<Lower.Asked>(lower())
         for (state in listOf(Press.State.Sending, Press.State.Waiting, Press.State.Sent)) assertIs<Lower.Everyday>(lower(s.press(state)), "$state")
+        assertIs<Lower.Everyday>(lower(s.press(Press.State.Waiting, secondsAgo = 9_000)), "the answer is on its way, however long that takes")
         assertIs<Lower.Everyday>(lower(answered = setOf("c-1")))
         assertIs<Lower.Asked>(lower(answered = setOf("c-0")))
         assertIs<Lower.Everyday>(lower(s.press(Press.State.Failed, secondsAgo = 1)), "first it says that it failed")
