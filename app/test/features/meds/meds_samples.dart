@@ -1,5 +1,4 @@
-import 'package:fambrella/features/meds/data/dose.dart';
-import 'package:fambrella/features/meds/data/med.dart';
+import 'package:fambrella/domain/meds/meds.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
 
 import '../../support/app.dart';

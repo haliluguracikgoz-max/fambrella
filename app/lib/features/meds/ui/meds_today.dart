@@ -1,11 +1,8 @@
 import 'dart:async';
 
-import 'package:fambrella/features/meds/data/dose.dart';
-import 'package:fambrella/features/meds/data/meds_providers.dart';
-import 'package:fambrella/features/meds/data/person_meds.dart';
+import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/features/meds/ui/doses_sheet.dart';
 import 'package:fambrella/features/meds/ui/give_answer.dart';
-import 'package:fambrella/features/meds/ui/meds_words.dart';
 import 'package:fambrella/features/meds/ui/waiting_doses.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/widgets.dart';
