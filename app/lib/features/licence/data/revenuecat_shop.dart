@@ -53,6 +53,11 @@ class RevenueCatShop implements Shop {
             Product.subscription => _restore(),
             Product.year => Checkout.waits,
           };
+        case PurchasesErrorCode.storeProblemError ||
+            PurchasesErrorCode.purchaseInvalidError ||
+            PurchasesErrorCode.productNotAvailableForPurchaseError ||
+            PurchasesErrorCode.testStoreSimulatedPurchaseError:
+          return Checkout.failed;
         case final code when _isElsewhere(code):
           return Checkout.elsewhere;
         default:

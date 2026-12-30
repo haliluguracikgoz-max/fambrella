@@ -190,7 +190,13 @@ class BigClosedPage extends ConsumerWidget {
               else ...[
                 Padding(
                   padding: const EdgeInsets.only(bottom: FbSpace.x2),
-                  child: _Balanced(desk.product.needed(l10n), large),
+                  child: Semantics(
+                    liveRegion: desk.trouble != null,
+                    child: _Balanced(
+                      desk.trouble ?? desk.product.needed(l10n),
+                      large,
+                    ),
+                  ),
                 ),
                 _BuyTile(desk),
                 _Balanced(desk.product.bigNote(l10n), t.body.tinted(c.inkSoft)),

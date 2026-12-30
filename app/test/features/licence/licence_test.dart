@@ -249,10 +249,66 @@ void main() {
       await tester.pump(const Duration(seconds: 6));
       await tester.settle();
       expect(find.text('Ödemen alındı'), findsOneWidget);
+      // The page looks by itself, and nothing on it sounds like paying again.
+      expect(tester.widget<FbButton>(button('Yenile')).busy, isTrue);
+      expect(find.text('Tekrar dene'), findsNothing);
       app.server.answer(refresh, paidLicenceJson());
-      await tester.tap(button('Tekrar dene'));
+      await tester.pump(const Duration(seconds: 5));
       await tester.settle();
       expect(find.text('Aboneliğin açık'), findsOneWidget);
+    });
+
+    testApp('after a minute one can ask as well', (tester, app) async {
+      FakeShop(app);
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      await tester.tap(button('Abone ol'));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 6));
+      await tester.settle();
+      await tester.pump(const Duration(minutes: 1));
+      await tester.settle();
+      expect(tester.widget<FbButton>(button('Yenile')).busy, isFalse);
+      final asked = app.server.called(refresh).length;
+      await tester.pump(const Duration(minutes: 1));
+      expect(app.server.called(refresh), hasLength(asked));
+
+      app.server.answer(refresh, paidLicenceJson());
+      await tester.tap(button('Yenile'));
+      await tester.settle();
+      expect(find.text('Aboneliğin açık'), findsOneWidget);
+    });
+
+    testApp('says no: that stays on the page until the next try', (
+      tester,
+      app,
+    ) async {
+      const words = 'Satın alma tamamlanmadı. Tekrar deneyebilirsin.';
+      final shop = FakeShop(app)..bought = Checkout.failed;
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      await tester.tap(button('Abone ol'));
+      await tester.settle();
+      await tester.pump(const Duration(minutes: 1));
+      expect(find.text(words), findsOneWidget);
+      expect(isOn(tester, 'Abone ol'), isTrue);
+
+      shop.bought = Checkout.cancelled;
+      await tester.tap(button('Abone ol'));
+      await tester.settle();
+      expect(find.text(words), findsNothing);
+    });
+
+    testApp('does not answer: that stays as well', (tester, app) async {
+      const words = 'Google Play yanıt vermedi. Biraz sonra tekrar dene.';
+      final shop = FakeShop(app);
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      shop.problem = ShopProblem.silent;
+      await tester.tap(button('Abone ol'));
+      await tester.settle();
+      await tester.pump(const Duration(minutes: 1));
+      expect(find.text(words), findsOneWidget);
     });
 
     testApp('has nothing to restore', (tester, app) async {
@@ -401,6 +457,26 @@ void main() {
       await tester.settle();
       expect(shop.calls, contains(('buy subscription', licenceId)));
     });
+
+    testApp('a store that says no takes the place of the sentence', (
+      tester,
+      app,
+    ) async {
+      setLicence(app, endedJson, me: 'nermin');
+      useBigButtons(app);
+      FakeShop(app).bought = Checkout.failed;
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      final sentence = app.l10n.licenceNeeded;
+      expect(find.text(sentence), findsOneWidget);
+      await tester.tap(find.text('Abone ol'));
+      await tester.settle();
+      expect(
+        find.text('Satın alma tamamlanmadı. Tekrar deneyebilirsin.'),
+        findsOneWidget,
+      );
+      expect(find.text(sentence), findsNothing);
+    }, me: 'nermin');
   });
 
   group('paid', () {
