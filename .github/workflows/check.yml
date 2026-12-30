@@ -60,6 +60,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Migration for the tables of this branch
+        if: github.ref != 'refs/heads/main'
+        run: npm ci && node scripts/db.ts migration
+        working-directory: server
       - name: Migrates, starts, answers and stops
         run: bash server/scripts/image.sh
 

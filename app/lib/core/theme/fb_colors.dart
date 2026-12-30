@@ -79,6 +79,9 @@ class FbColors extends ThemeExtension<FbColors> {
   /// The one soft shadow, only for what floats above the map.
   final Color shadow;
 
+  /// The disc of whoever has no colour of their own: "+7", and people outside the family.
+  Color get plus => isDark ? const Color(0xFF33405C) : const Color(0xFFDEE3ED);
+
   /// The empty ring of a choice or a check. Stands out 3 to 1 on [card] and [ground].
   Color get ring => inkSoft.withValues(alpha: 0.75);
 

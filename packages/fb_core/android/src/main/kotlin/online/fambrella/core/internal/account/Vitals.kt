@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -29,6 +30,9 @@ internal class Vitals(
     interface Host : Notes {
         /** The configuration in force. */
         fun config(): DeviceConfig?
+
+        /** Sends what has to arrive before a sign of life. Usually that is nothing. */
+        suspend fun prepare()
 
         /** What a sign of life says. */
         fun facts(): JsonObject
@@ -114,15 +118,23 @@ internal class Vitals(
     private fun isDue(toleranceMs: Long) = sentAt.let { it == null || elapsed() - it >= PERIOD_MS - toleranceMs }
 
     private suspend fun send() {
-        val startedAt = elapsed()
-        if (!host.send(host.facts()).ok) return
-        sentAt = startedAt
-        host.onSent()
+        withTimeoutOrNull(PREPARE_MS) { host.prepare() }
+        // That may have lasted longer than the lock of whoever asked for this.
+        val held = locks?.take("vitals")
+        try {
+            val startedAt = elapsed()
+            if (!host.send(host.facts()).ok) return
+            sentAt = startedAt
+            host.onSent()
+        } finally {
+            held?.release()
+        }
     }
 
     companion object {
         /** The server worries when it hears nothing for longer. */
         const val PERIOD_MS = 15 * 60_000L
+        private const val PREPARE_MS = 20_000L
         private const val GAP_MS = 10 * 60_000L
         private const val WORRIED_GAP_MS = 20_000L
 

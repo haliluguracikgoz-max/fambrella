@@ -219,6 +219,7 @@ class _Reminder extends ConsumerWidget {
     if (reminder == null) return const SizedBox.shrink();
 
     Future<void> save({bool enabled = true, TimeOfDay? at}) async {
+      if (enabled && !await ensureHealthConsent(context)) return;
       try {
         await saveMoodReminder(
           ref,
@@ -229,7 +230,13 @@ class _Reminder extends ConsumerWidget {
           ),
         );
       } on ApiError catch (e) {
-        if (context.mounted) showFbToast(context, e.text(l10n));
+        if (!context.mounted) return;
+        if (e.details['consent'] == null) {
+          return showFbToast(context, e.text(l10n));
+        }
+        // Taken back on another phone since.
+        final agreed = await context.push<bool>(Links.healthConsent);
+        if (agreed ?? false) await save(enabled: enabled, at: at);
       }
     }
 
