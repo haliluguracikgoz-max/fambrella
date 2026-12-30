@@ -1,6 +1,7 @@
 /** Files in a bucket with the S3 interface. Only what the map needs of it. */
 import { createHash, createHmac } from "node:crypto";
 import { open } from "node:fs/promises";
+import { setTimeout as sleep } from "node:timers/promises";
 
 export interface BucketSettings {
   /** Address of the bucket itself, such as https://my-bucket.storage.example.com */
@@ -19,8 +20,10 @@ interface Request {
 
 const PIECE = 8 * 1024 * 1024;
 const PIECES_AT_ONCE = 4;
-/** Somebody is waiting for their map, so a read is given up soon, tried once more, and then goes without. */
-const READ_MS = 2000;
+/** Somebody is waiting for their map, so a read that takes longer is given up. */
+const READ_MS = 3000;
+/** Most reads take 0.2 seconds and a few ten times as long. A second one usually overtakes such a slow one. */
+const SLOW_MS = 400;
 /** After so many failures in a row nobody waits for the bucket for a while. */
 const FAILURES = 5;
 const REST_MS = 15_000;
@@ -38,14 +41,18 @@ export class Bucket {
     this.#stop = stop;
   }
 
-  /** Part of a file, or less if it ends before. */
-  async read(name: string, offset: number, length: number): Promise<ArrayBuffer> {
+  /** Part of a file, or less if it ends before. Asks twice if the first answer is slow or none. */
+  async read(name: string, offset: number, length: number, milliseconds = READ_MS): Promise<Uint8Array> {
     if (Date.now() < this.#restUntil) throw new Error(this.problem);
-    const request = { headers: { range: `bytes=${offset}-${offset + length - 1}` }, milliseconds: READ_MS };
-    const read = () => this.#send("GET", name, request, 206).then((response) => response.arrayBuffer());
+    const request = { headers: { range: `bytes=${offset}-${offset + length - 1}` }, milliseconds };
+    const read = async () => new Uint8Array(await (await this.#send("GET", name, request, 206)).arrayBuffer());
     try {
-      // A connection that was kept open may have been closed at the other end at this very moment.
-      const bytes = await read().catch(read);
+      const first = read();
+      const isThere = Promise.race([first.then(() => true, () => false), sleep(SLOW_MS, false, { ref: false })]);
+      const second = isThere.then((there) => (there ? first : read()));
+      const bytes = await Promise.any([first, second]).catch(({ errors }: AggregateError) => {
+        throw errors[0];
+      });
       this.#failures = 0;
       this.#restUntil = 0;
       this.problem = undefined;

@@ -1,5 +1,5 @@
 /** PMTiles archives, opened for reading: one file on disk, or many in a bucket that make up one map. */
-import { open } from "node:fs/promises";
+import { open, stat } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { Compression, type Entry, type Header, PMTiles, SharedPromiseCache, type Source } from "pmtiles";
 import type { Bucket } from "./bucket.ts";
@@ -7,6 +7,12 @@ import type { Bucket } from "./bucket.ts";
 /** A directory holds up to 4096 entries, about 300 KB in memory. */
 const DIRECTORIES_OF_FILE = 24;
 const DIRECTORIES_OF_BUCKET = 96;
+/**
+ * The bucket needs 0.2 seconds for any read, whether of 30 KB or of 1 MB. Tiles that are neighbours on the map are so
+ * in the file as well, so with one such piece most of what a phone shows is there. This many stay in memory.
+ */
+const PIECE = 1024 * 1024;
+const PIECES = 48;
 
 export interface Archive {
   minZoom: number;
@@ -44,15 +50,92 @@ export interface Blocks {
   zoom: number;
   minZoom: number;
   maxZoom: number;
-  /** By the address of the block, such as "16/10", the name of its file. */
-  files: Record<string, string>;
+  /** By the address of the block, such as "16/10". */
+  files: Record<string, BlockFile>;
 }
 
-/** Reads nothing yet, so this also works while the bucket does not answer. */
-export function openBlocks({ zoom, minZoom, maxZoom, files }: Blocks, bucket: Bucket): Archive {
+interface BlockFile {
+  /** In the bucket. */
+  name: string;
+  /** How many bytes come before the tiles, and where a copy of them begins in the file on the volume. */
+  index: number;
+  start: number;
+}
+
+/**
+ * Writes down which files in the bucket make up a map, after checking that all of them are whole. Their indexes come
+ * first and the list last, with its length in the last four bytes, so a tile never needs more than one read of the bucket.
+ */
+export async function writeBlocks(
+  path: string,
+  map: Omit<Blocks, "files">,
+  names: Record<string, string>,
+  bucket: Bucket,
+): Promise<void> {
+  const sizes = await bucket.list("");
+  const files: Record<string, BlockFile> = {};
+  const file = await open(path, "w");
+  try {
+    let start = 0;
+    for (const [place, name] of Object.entries(names)) {
+      const source: Source = {
+        getKey: () => name,
+        getBytes: async (offset, length) => ({ data: bufferOf(await bucket.read(name, offset, length, 60_000)) }),
+      };
+      const { tileDataOffset, tileDataLength } = await new PMTiles(source, new Directories(2), decompress).getHeader();
+      if (sizes.get(name) !== tileDataOffset + tileDataLength!) throw new NotWhole(name);
+      const index = await bucket.read(name, 0, tileDataOffset, 60_000);
+      await file.writeFile(index);
+      files[place] = { name, index: index.length, start };
+      start += index.length;
+    }
+    const list = Buffer.from(JSON.stringify({ ...map, files }));
+    const length = Buffer.alloc(4);
+    length.writeUInt32LE(list.length);
+    await file.writeFile(Buffer.concat([list, length]));
+    await file.sync();
+  } finally {
+    await file.close();
+  }
+}
+
+/** A file in the bucket that is shorter or longer than it says itself. */
+export class NotWhole extends Error {
+  readonly file: string;
+
+  constructor(file: string) {
+    super(`${file} is not whole`);
+    this.file = file;
+  }
+}
+
+export async function readBlocks(path: string): Promise<Blocks> {
+  const { size } = await stat(path);
+  const file = await open(path);
+  try {
+    const length = (await file.read(Buffer.alloc(4), 0, 4, size - 4)).buffer.readUInt32LE();
+    return JSON.parse((await file.read(Buffer.alloc(length), 0, length, size - 4 - length)).buffer.toString()) as Blocks;
+  } finally {
+    await file.close();
+  }
+}
+
+/** Reads nothing from the bucket yet, so this also works while it does not answer. */
+export async function openBlocks(path: string, bucket: Bucket): Promise<Archive> {
+  const { zoom, minZoom, maxZoom, files } = await readBlocks(path);
+  const file = await open(path);
+  const pieces = new Pieces(bucket);
   const directories = new Directories(DIRECTORIES_OF_BUCKET);
-  const archives = new Map(Object.entries(files).map(([place, name]) =>
-    [place, new PMTiles(sourceIn(bucket, name), directories, decompress)]));
+  const sourceOf = ({ name, index, start }: BlockFile): Source => ({
+    getKey: () => name,
+    async getBytes(offset, length) {
+      if (offset >= index) return { data: bufferOf(await pieces.read(name, offset, length)) };
+      const wanted = Math.min(length, index - offset);
+      return { data: bufferOf((await file.read(new Uint8Array(wanted), 0, wanted, start + offset)).buffer) };
+    },
+  });
+  const archives = new Map(Object.entries(files).map(([place, block]) =>
+    [place, new PMTiles(sourceOf(block), directories, decompress)]));
   return {
     minZoom,
     maxZoom,
@@ -62,18 +145,43 @@ export function openBlocks({ zoom, minZoom, maxZoom, files }: Blocks, bucket: Bu
       const archive = archives.get(`${x >> levels}/${y >> levels}`);
       return archive && tileOf(archive, z, x, y);
     },
-    close: async () => {},
+    close: () => file.close(),
   };
 }
 
-/** How many bytes this file in the bucket has when it is whole, as it says itself. */
-export async function statedSize(bucket: Bucket, name: string): Promise<number> {
-  const header = await new PMTiles(sourceIn(bucket, name), new Directories(2), decompress).getHeader();
-  return header.tileDataOffset + header.tileDataLength!;
+/** Reads files in the bucket in large pieces and keeps those that were used last. */
+class Pieces {
+  readonly #bucket: Bucket;
+  readonly #known = new Map<string, Promise<Uint8Array>>();
+
+  constructor(bucket: Bucket) {
+    this.#bucket = bucket;
+  }
+
+  async read(name: string, offset: number, length: number): Promise<Uint8Array> {
+    const first = Math.floor(offset / PIECE);
+    const last = Math.floor((offset + length - 1) / PIECE);
+    const pieces = await Promise.all(Array.from({ length: last - first + 1 }, (_, i) => this.#piece(name, first + i)));
+    const start = offset - first * PIECE;
+    const bytes = (pieces.length === 1 ? pieces[0]! : Buffer.concat(pieces)).subarray(start, start + length);
+    if (bytes.length < length) throw new Error(`${name} ends too early`);
+    return bytes;
+  }
+
+  #piece(name: string, number: number): Promise<Uint8Array> {
+    const key = `${name} ${number}`;
+    const piece = this.#known.get(key) ?? this.#bucket.read(name, number * PIECE, PIECE);
+    this.#known.delete(key);
+    this.#known.set(key, piece);
+    piece.catch(() => this.#known.delete(key));
+    if (this.#known.size > PIECES) this.#known.delete(this.#known.keys().next().value!);
+    return piece;
+  }
 }
 
-function sourceIn(bucket: Bucket, name: string): Source {
-  return { getKey: () => name, getBytes: async (offset, length) => ({ data: await bucket.read(name, offset, length) }) };
+/** The library wants a buffer with nothing else in it. */
+function bufferOf(bytes: Uint8Array): ArrayBuffer {
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 }
 
 async function tileOf(archive: PMTiles, z: number, x: number, y: number): Promise<Uint8Array | undefined> {

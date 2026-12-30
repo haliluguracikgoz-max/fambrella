@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { TestContext } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 import type { BucketSettings } from "../../src/bucket.ts";
 
 interface Answer {
@@ -22,6 +23,8 @@ export class FakeBucket {
   readonly did: string[] = [];
   /** Asked before a request is answered. Returns a status to answer with instead, or throws to hang up. */
   before: (request: string) => number | undefined = () => undefined;
+  /** So many milliseconds the next answer takes, and only that one. */
+  slowFirst = 0;
   settings!: BucketSettings;
   readonly #server: Server = createServer((request, response) => {
     void this.#answer(request).then(
@@ -49,6 +52,9 @@ export class FakeBucket {
     const body = Buffer.concat(await request.toArray());
     const what = `${request.method} ${name}`;
     this.did.push(what);
+    const delay = this.slowFirst;
+    this.slowFirst = 0;
+    if (delay) await sleep(delay, undefined, { ref: false });
     const status = this.before(what);
     if (status) return { status };
     if (!request.headers.authorization?.startsWith("AWS4-HMAC-SHA256 Credential=id/")) return { status: 403 };

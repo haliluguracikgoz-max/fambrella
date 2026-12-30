@@ -350,7 +350,7 @@ test("with a bucket the detail moves there in blocks, and the file on the volume
   assert.deepEqual(volume.tool.did, blocks.flatMap(() => [`copy block ${NEW}`, "verify block"]));
   assert.deepEqual(await served(data), [`world ${NEW}`, `block ${NEW}`]);
   assert.equal(await data.current!.detail!.tile(11, 0, 0), undefined, "outside of all blocks there is nothing");
-  assert.deepEqual(await volume.files(), [`detail-${NEW}-z11-15-<area>.json`, `world-${NEW}-z10.pmtiles`]);
+  assert.deepEqual(await volume.files(), [`detail-${NEW}-z11-15-<area>.blocks`, `world-${NEW}-z10.pmtiles`]);
   assert.ok(store.files.has("notes.txt"));
   assert.equal(data.status.detail, "z11-15 CY TR");
   assert.equal(data.status.problem, undefined);

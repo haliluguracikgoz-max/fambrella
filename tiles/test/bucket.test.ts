@@ -30,7 +30,7 @@ test("a file of several pieces arrives as it was, and can be read in parts", asy
   assert.ok(content.equals(store.files.get("detail/a")!));
   assert.equal(store.uploads.size, 0);
   const part = await bucket.read("detail/a", 9_000_000, 1000);
-  assert.ok(content.subarray(9_000_000, 9_001_000).equals(Buffer.from(part)));
+  assert.ok(content.subarray(9_000_000, 9_001_000).equals(part));
   assert.equal((await bucket.read("detail/a", content.length - 5, 1000)).byteLength, 5, "less where the file ends");
 });
 
@@ -72,6 +72,16 @@ test("a read is tried twice, whether the connection breaks or the bucket has a b
     assert.equal(Buffer.from(await bucket.read("a", 0, 3)).toString(), "map");
     assert.equal(bucket.problem, undefined);
   }
+});
+
+test("a slow answer is overtaken by a second request", async (t) => {
+  const { store, bucket } = await setUp(t);
+  store.files.set("a", Buffer.from("map"));
+  store.slowFirst = 5000;
+  const started = performance.now();
+  assert.equal(Buffer.from(await bucket.read("a", 0, 3)).toString(), "map");
+  assert.ok(performance.now() - started < 2000);
+  assert.equal(store.did.length, 2);
 });
 
 test("after five failures in a row nobody asks for a while, and one success ends the problem", async (t) => {

@@ -70,7 +70,7 @@ export async function emptyVolume(t: TestContext, offered: string[]): Promise<Vo
     wait: (minutes) => t.mock.timers.tick(minutes * 60_000),
     async files() {
       const names = await readdir(folder);
-      return names.map((name) => name.replace(/-[0-9a-f]{8}\.(pmtiles|json)$/, "-<area>.$1")).sort();
+      return names.map((name) => name.replace(/-[0-9a-f]{8}\.(pmtiles|blocks)$/, "-<area>.$1")).sort();
     },
     async put(name, content) {
       await mkdir(folder, { recursive: true });
