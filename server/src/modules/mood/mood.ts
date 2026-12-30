@@ -289,4 +289,11 @@ export function register(ctx: Ctx): void {
       .where(and(eq(members.userId, userId), sql`${moods.memberId} = any(${moods.visibleTo})`))
       .orderBy(asc(moods.day)),
   );
+  ctx.privacy.onExport('moodReminders', (userId) =>
+    ctx.db
+      .select({ enabled: moodReminders.enabled, at: moodReminders.at })
+      .from(moodReminders)
+      .innerJoin(members, eq(members.id, moodReminders.memberId))
+      .where(eq(members.userId, userId)),
+  );
 }

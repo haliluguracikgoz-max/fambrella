@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { Ctx, FbModule } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
-import { conversations, members, messages } from '../../db/schema/index.ts';
+import { conversations, members, messages, quickReplies } from '../../db/schema/index.ts';
 import { forgetNotifications, markRead } from './conversations.ts';
 import { advance, letGo } from './marks.ts';
 import { mayListen, send, writtenBy } from './messages.ts';
@@ -56,6 +56,13 @@ function register(ctx: Ctx): void {
       rows.map((row) => row.id),
     );
   });
+  ctx.privacy.onExport('quickReplies', (userId) =>
+    ctx.db
+      .select({ items: quickReplies.items })
+      .from(quickReplies)
+      .innerJoin(members, eq(members.id, quickReplies.memberId))
+      .where(eq(members.userId, userId)),
+  );
 }
 
 /** A phone of this member has the message, and with it everything before. */
