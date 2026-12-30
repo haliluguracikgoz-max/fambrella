@@ -31,6 +31,8 @@ internal data class Situation(
     val mayRoughly: Boolean = false,
     val mayAlways: Boolean = false,
     val isLocationOn: Boolean = true,
+    /** Google Play services can be asked. After a restart they cannot until the phone was unlocked once. */
+    val hasGoogle: Boolean = true,
     val isAppVisible: Boolean = false,
     /** Already at work. What has begun while the app was open may go on after it. */
     val isRunning: Boolean = false,
