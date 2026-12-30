@@ -47,7 +47,7 @@ void main() {
   );
   shotScreen(
     'lists',
-    'a task, app off',
+    'a task app off',
     Links.list('todo'),
     prepare: (app) {
       app.server.answer('GET $familyPath', familyWithAppOff(['kemal']));
