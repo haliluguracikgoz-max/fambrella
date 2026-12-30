@@ -74,7 +74,7 @@ class FbFormat {
     final format = _needsNoYear(time)
         ? DateFormat.MMMMEEEEd(_locale)
         : DateFormat.yMMMMEEEEd(_locale);
-    return glueDate(format.format(local));
+    return _dated(format, local);
   }
 
   /// "December 12", with the year if it is another one and not near.
@@ -83,7 +83,7 @@ class FbFormat {
     final format = _needsNoYear(time)
         ? DateFormat.MMMMd(_locale)
         : DateFormat.yMMMMd(_locale);
-    return glueDate(format.format(local));
+    return _dated(format, local);
   }
 
   /// "Dec 12", with the year if it is another one and not near.
@@ -92,12 +92,20 @@ class FbFormat {
     final format = _needsNoYear(time)
         ? DateFormat.MMMd(_locale)
         : DateFormat.yMMMd(_locale);
-    return glueDate(format.format(local));
+    return _dated(format, local);
   }
 
   /// "December 30, 2026"
   String fullDate(DateTime time) =>
-      glueDate(DateFormat.yMMMMd(_locale).format(time.toLocal()));
+      _dated(DateFormat.yMMMMd(_locale), time.toLocal());
+
+  /// The first of a month is "1er janvier" in French, every other day a plain number.
+  String _dated(DateFormat format, DateTime local) {
+    final date = glueDate(format.format(local));
+    return language == FbLanguage.fr && local.day == 1
+        ? date.replaceFirst(RegExp(r'\b1\b'), '1er')
+        : date;
+  }
 
   /// "December 2026"
   String month(DateTime time) => DateFormat.yMMMM(_locale).format(time);

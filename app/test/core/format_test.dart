@@ -67,6 +67,34 @@ void main() {
     },
   );
 
+  test('French counts the first of a month', () {
+    withClock(Clock.fixed(DateTime(2026, 12, 30, 9, 41)), () {
+      final format = FbFormat(FbLanguage.fr);
+      List<String> of(DateTime day) => [
+        plain(format.longDay(day)),
+        plain(format.date(day)),
+        plain(format.shortDate(day)),
+        plain(format.fullDate(day)),
+      ];
+      expect(of(DateTime(2027, 5)), [
+        'samedi 1er mai',
+        '1er mai',
+        '1er mai',
+        '1er mai 2027',
+      ]);
+      // Neither another day nor the month takes the ending.
+      expect(of(DateTime(2027, 1, 11)).first, 'lundi 11 janvier');
+      expect(
+        plain(format.fullDate(DateTime(2027, 11, 21))),
+        '21 novembre 2027',
+      );
+      expect(
+        plain(FbFormat(FbLanguage.es).fullDate(DateTime(2027, 5))),
+        '1 de mayo de 2027',
+      );
+    });
+  });
+
   test('Spanish counts to 12 where the phone does', () {
     String at(int hour, {bool use24h = false}) => plain(
       FbFormat(
