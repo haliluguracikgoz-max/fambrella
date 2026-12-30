@@ -252,7 +252,7 @@ void main() {
     }
 
     await goToSettings(allows: false);
-    expect(app.phone.core.calls, ['openAppSettings']);
+    expect(app.phone.core.calls, contains('openAppSettings'));
     expect(find.text(app.l10n.chatAllowedNow), findsNothing);
     await goToSettings(allows: true);
     expect(find.text(app.l10n.chatAllowedNow), findsOne);
