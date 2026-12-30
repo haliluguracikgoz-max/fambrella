@@ -47,5 +47,6 @@
   "tooOften": "Du hast {name} in der letzten Stunde schon dreimal gefragt. Warte etwas oder ruf an.",
   "needsHelp": "{name} braucht Hilfe. Öffne die SOS-Seite, statt zu fragen.",
   "hides": "{name} bittet still um Hilfe. Nicht anrufen, nicht schreiben, nicht nachfragen.",
-  "tooOld": "Diese Frage ist mehr als einen Tag alt."
+  "tooOld": "Diese Frage ist mehr als einen Tag alt.",
+  "off": "{name}: Fambrella ist auf diesem Handy aus, deine Frage kommt nicht an. Ruf an."
 }

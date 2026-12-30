@@ -70,6 +70,8 @@ export interface Alarms {
    * any device. Known only for notifications of priority `high` and `critical`, for 30 days.
    */
   reached(tag: string, memberIds: string[]): Promise<Set<string>>;
+  /** Whom the alarm with this tag was told to. */
+  told(tag: string): Promise<Set<string>>;
   /**
    * They answered, in whatever way. They count as reached, and the notification disappears from their devices, but not
    * from the one in `except`, where they are perhaps still looking at it.
@@ -87,7 +89,8 @@ export interface Alarms {
   /**
    * Tells the first of three circles that has anybody in it: the people in `first`, the close contacts, the family. 20
    * seconds later, if nobody was reached, the next one as well, and so on. Nobody is told twice, and the person never.
-   * The same kind and key again does nothing.
+   * The same kind and key again does nothing. Whose app is off because their licence has ended is told only with the
+   * family: nobody has to wait for them, and nobody is left alone because of them.
    *
    * `duringSilentSos`: while the person is in a silent SOS, `known` tells only those who know of it. With `leftOut`,
    * and for an alarm that was raised before the SOS, it goes on as if there were none for those who were left out;
@@ -159,7 +162,10 @@ export function createAlarms(ctx: Ctx): Alarms {
     const done = alarm.circle ? CIRCLES.indexOf(alarm.circle) + 1 : 0;
     for (const circle of CIRCLES.slice(done)) {
       const people = (await peopleOf(circle, person, alarm.firstIds)).filter(
-        ({ id }) => id !== person.id && !toldIds.includes(id),
+        (one) =>
+          one.id !== person.id &&
+          !toldIds.includes(one.id) &&
+          (!one.offSince || (circle === 'family' && ctx.licence.hearsAlarms(one))),
       );
       const receivers = people.filter(({ id }) => !knowers || knowers.has(id) !== asIfNothing);
       const isEnough = asIfNothing && receivers.length < people.length;
@@ -194,6 +200,11 @@ export function createAlarms(ctx: Ctx): Alarms {
         .from(reached)
         .where(and(eq(reached.tag, tag), inArray(reached.memberId, memberIds)));
       return new Set(rows.map((row) => row.id));
+    },
+
+    async told(tag) {
+      const rows = await ctx.db.select({ toldIds: table.toldIds }).from(table).where(eq(table.tag, tag));
+      return new Set(rows.flatMap((row) => row.toldIds));
     },
 
     answered: ({ id, familyId, userId }, tag, { except } = {}) =>

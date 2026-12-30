@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
-import { closeContacts, members, users, type Role } from '../db/schema/index.ts';
+import { closeContacts, licences, members, users, type Role } from '../db/schema/index.ts';
 import type { Ctx } from './ctx.ts';
 import { isCutOff } from './emergencies.ts';
 import { AppError } from './errors.ts';
@@ -23,6 +23,8 @@ export interface Member {
   hasLeft: boolean;
   /** We have limited their account, see `ctx.accounts.suspend`. */
   suspended: boolean;
+  /** Since when the app is off for them because their licence has ended, see `core/licence.ts`. */
+  offSince: Date | null;
   lang: Lang;
   timezone: string;
   photoId: string | null;
@@ -96,6 +98,7 @@ const columns = {
   joinedAt: members.joinedAt,
   hasLeft: sql<boolean>`${members.status} = 'left'`,
   suspended: sql<boolean>`${users.suspendedAt} is not null`,
+  offSince: licences.offSince,
   lang: users.lang,
   timezone: users.timezone,
   photoId: users.photoId,
@@ -136,10 +139,12 @@ export function pickCloseContacts(member: Member, family: Member[], chosenIds: s
   const others = family.filter((other) => other.id !== member.id);
   const chosen = chosenIds.flatMap((id) => others.filter((other) => other.id === id));
   if (chosen.length > 0) return chosen;
-  const first =
-    others.find((other) => other.role === 'owner') ??
-    others.find((other) => other.role === 'admin' || other.role === 'adult') ??
-    others.find(isGrownUp);
+  const firstOf = (some: Member[]) =>
+    some.find((other) => other.role === 'owner') ??
+    some.find((other) => other.role === 'admin' || other.role === 'adult') ??
+    some.find(isGrownUp);
+  // Somebody has to hear it. Whom the person has chosen we do not replace, but this is our own choice.
+  const first = firstOf(others.filter((other) => !other.offSince)) ?? firstOf(others);
   return first ? [first] : [];
 }
 
@@ -149,6 +154,7 @@ export function createAccess(ctx: Ctx): Access {
       .select(columns)
       .from(members)
       .innerJoin(users, eq(users.id, members.userId))
+      .innerJoin(licences, eq(licences.id, users.licenceId))
       .where(and(...where))
       .orderBy(asc(members.joinedAt), asc(members.id));
     return rows.map((row) => ({ ...row, joinedAt: row.joinedAt ?? new Date(0) }));

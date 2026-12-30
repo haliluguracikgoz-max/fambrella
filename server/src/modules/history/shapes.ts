@@ -17,6 +17,5 @@ export const HistoryDay = z.object({
   moves: z.array(z.object({ from: Time, to: Time, distanceM: z.number().int(), motion: z.enum(MOTIONS) })),
   /** The first day there is. */
   availableFrom: Day,
-  limitedByPlan: z.boolean(),
 });
 export type HistoryDay = z.output<typeof HistoryDay>;
