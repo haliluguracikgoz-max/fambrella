@@ -122,6 +122,11 @@ class FbCorePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
             awaitReady()
             paused.value
         }
+        "clockAhead" -> core.run {
+            awaitReady()
+            compareClocks()
+            clockAhead.value
+        }
         "linkState" -> json(core.link.value).toString()
         "linkDiary" -> buildJsonArray {
             for (entry in core.readDiary()) addJsonObject {
@@ -173,6 +178,7 @@ class FbCorePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
             on(core.envelopes) { tell("envelope") { put("envelope", it.raw) } }
             on(core.link) { tell("linkState") { put("state", json(it)) } }
             on(core.paused) { tell("paused") { put("paused", it) } }
+            on(core.clockAhead) { tell("clockAhead") { put("ms", it) } }
             on(core.config.filterNotNull()) { tell("config") { put("config", it.raw) } }
             on(core.guards.states) { tell("protection") { put("protection", json(it)) } }
             on(core.revoked) { tell("revoked") }

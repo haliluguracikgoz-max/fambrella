@@ -163,7 +163,7 @@ void main() {
       [
         '09:30 Sordun, telefonuna ulaştı - over',
         '09:35 Daha yüksek sesle soruldu - over',
-        '09:40 Mehmet henüz haber almadı | Telefonuna henüz ulaşmadı (Mehmet) - over',
+        '09:40 Mehmet henüz haber almadı (Mehmet) - over',
         '09:40 Bütün aile haber aldı (Zeynep, Can, Nermin) <- now',
       ],
     );
@@ -440,7 +440,7 @@ void main() {
       [
         ...before,
         '09:39 Yardım lazım (Kemal) <- help',
-        '09:39 Mehmet henüz haber almadı | Telefonuna henüz ulaşmadı (Mehmet)',
+        '09:39 Mehmet henüz haber almadı (Mehmet)',
       ],
     );
     says(
@@ -519,7 +519,7 @@ void main() {
     [
       '09:29 You and Mehmet asked | The phone received it (Mehmet) - over',
       '09:34 Asked again, louder - over',
-      '09:39 Nermin has not been told yet | Not on the phone yet (Nermin) <- now',
+      '09:39 Nermin has not been told yet (Nermin) <- now',
       '09:49 The whole family will be told (Zeynep, Can)',
     ],
     language: FbLanguage.en,
