@@ -1,4 +1,5 @@
 import '../../support/app.dart';
+import '../../support/below_arrow.dart';
 import 'days.dart';
 
 void main() {
@@ -119,6 +120,52 @@ void main() {
       reason: 'A way is no place, so the face stays where it is',
     );
   });
+
+  testApp('of two ways without a stay between only the one touched is shown', (
+    tester,
+    app,
+  ) async {
+    teachDays(app, 'mehmet', [mehmetToday().json, onFootAndByFerry().json]);
+    await app.open(tester, path: path);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dün'));
+    await tester.pumpAndSettle();
+    expect(map(tester).items.whereType<MapLine>(), hasLength(1));
+    expect(
+      map(tester).items.whereType<MapDot>(),
+      isEmpty,
+      reason: 'Nothing is unknown where one way becomes the other',
+    );
+
+    Future<void> shows(String row, List<GeoPoint> way) async {
+      await tester.ensureVisible(find.text(row));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(row));
+      await tester.pumpAndSettle();
+      final bounds = GeoBounds.of(way);
+      final center = GeoPoint(
+        (bounds.south + bounds.north) / 2,
+        (bounds.west + bounds.east) / 2,
+      );
+      expect(middle(tester).distanceTo(center), lessThan(60), reason: row);
+    }
+
+    await shows('Yürüyerek 1,4 km', toWork.sublist(0, 3));
+    await shows('Araçla 4,6 km', toWork.sublist(2, 7));
+    await shows('Yürüyerek 1 km', toWork.sublist(6));
+  });
+
+  for (final look in [Look.tr, Look.trHuge]) {
+    testApp('pulled up it ends 8 below the arrow, $look', look: look, (
+      tester,
+      app,
+    ) async {
+      await openYesterday(tester, app);
+      await tester.drag(find.byType(FbTitle), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      expectBelowArrow(tester);
+    });
+  }
 
   testApp('an address with a moment lights what happened then', (
     tester,

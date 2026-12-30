@@ -28,6 +28,58 @@ void main() {
     ]);
   });
 
+  at(thisMorning, 'tells one way after the other, as one line', () {
+    final day = onFootAndByFerry().decoded;
+    expect(words(day), [
+      '00:00 Ev',
+      '08:12 Yürüyerek 1,4 km',
+      '08:33 Araçla 4,6 km',
+      '08:55 Yürüyerek 1 km',
+      '09:10 İş',
+    ]);
+    expect(day.ways, hasLength(1));
+    // Both have the position at which one becomes the other, and nothing more.
+    expect(day.along(day.known[1]), toWork.sublist(0, 3));
+    expect(day.along(day.known[2]), toWork.sublist(2, 7));
+  });
+
+  at(thisMorning, 'somebody is on the way since the door, not the bus', () {
+    DateTime? since(void Function(Recorded day) record) {
+      final recorded = Recorded(todayDay);
+      record(recorded);
+      return recorded.decoded.onTheWaySince?.toLocal();
+    }
+
+    void onFootThenByBus(Recorded day) => day
+      ..move('09:05', '09:20', 1100, 'walking', toWork.sublist(0, 3))
+      ..move('09:20', '09:40', 4100, 'vehicle', toWork.sublist(2, 6));
+
+    expect(
+      since((day) {
+        day.stay('00:00', '09:05', at: homeAt, place: homePlace);
+        onFootThenByBus(day);
+      }),
+      DateTime(2026, 12, 30, 9, 5),
+    );
+    // Before a silence somebody may have been anywhere.
+    expect(
+      since((day) {
+        day.move('08:00', '08:10', 900, 'walking', toWork.sublist(0, 3));
+        onFootThenByBus(day);
+      }),
+      DateTime(2026, 12, 30, 9, 5),
+    );
+    expect(since(onFootThenByBus), DateTime(2026, 12, 30, 9, 5));
+    expect(
+      since(
+        (day) => day
+          ..move('08:10', '08:52', 900, 'walking', toWork.sublist(0, 3))
+          ..stay('08:52', '09:41', at: workAt),
+      ),
+      isNull,
+    );
+  });
+
   at(
     thisMorning,
     'counts every place once and lights the longest one outside',
