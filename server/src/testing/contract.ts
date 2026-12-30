@@ -9,7 +9,7 @@ import { useZod } from '../core/http.ts';
 import type { Today } from '../core/today.ts';
 import { ScreenFrame } from '../core/ws.ts';
 import { modules } from '../modules/index.ts';
-import { declared, type Fields } from './declared.ts';
+import { declared, type Fields, silent } from './declared.ts';
 
 type Schema = z.core.JSONSchema.BaseSchema;
 
@@ -34,6 +34,7 @@ interface Contract {
   events: Record<string, Fields | null>;
   feed: Record<string, Fields | null>;
   notifications: Record<string, Fields | null>;
+  silent: Record<string, string[]>;
 }
 
 const FILE = join(import.meta.dirname, '../../../docs/api/contract.json');
@@ -106,6 +107,7 @@ async function contract(): Promise<Contract> {
     events: declared('ScreenEvents'),
     feed: declared('FeedTypes'),
     notifications: declared('NotificationTypes'),
+    silent: silent(),
   };
 }
 

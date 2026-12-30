@@ -1,12 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fambrella/core/map/map_proof.dart';
 import 'package:fb_alert/fb_alert.dart';
 import 'package:fb_core/fb_core.dart';
 import 'package:fb_location/fb_location.dart';
 import 'package:fb_wear/fb_wear.dart';
 import 'package:fb_widget/fb_widget.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/contract.dart';
@@ -208,6 +210,50 @@ void main() {
     });
   });
 
+  test('the app itself asks for the colours of the map', () async {
+    final kotlin = File(
+      'android/app/src/main/kotlin/online/fambrella/app/MainActivity.kt',
+    ).readAsStringSync();
+    MethodCall? call;
+    const channel = MethodChannel('fambrella/map');
+    expect(kotlin, contains('"${channel.name}"'));
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          ..setMockMethodCallHandler(channel, (one) async {
+            call = one;
+            return [
+              Int32List.fromList([1, 2]),
+            ];
+          });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final colours = await container.read(readMapProvider)(
+      const Size(100, 200),
+      [const Offset(1, 2)],
+    );
+    expect(colours, [
+      [1, 2],
+    ]);
+    expect(kotlin, contains('call.method != "${call!.method}"'));
+    expect(
+      {
+        for (final MapEntry(:key, :value) in (call!.arguments as Map).entries)
+          key: switch (value) {
+            int() => 'Int',
+            Int32List() => 'IntArray',
+            _ => '${value.runtimeType}',
+          },
+      },
+      {
+        for (final match in RegExp(
+          r'argument<(\w+)>\("(\w+)"\)',
+        ).allMatches(kotlin))
+          match[2]: match[1],
+      },
+    );
+  });
+
   test('Kotlin answers with what Dart expects', () {
     String kotlin(String package) => [
       for (final file in Directory(
@@ -385,5 +431,44 @@ void main() {
           call,
     ];
     expect(unknown, isEmpty, reason: jsonEncode(unknown));
+  });
+
+  test('what Kotlin reads from an envelope is what the server puts in', () {
+    final kotlin = [
+      for (final file in Directory(
+        _packages,
+      ).listSync(recursive: true).whereType<File>())
+        if (file.path.endsWith('.kt') &&
+            file.uri.pathSegments.contains('main') &&
+            file.uri.pathSegments.contains('android'))
+          file.readAsStringSync(),
+    ].join('\n');
+    final sent = Contract.ours.envelopes;
+    // An alarm that this phone rings by itself.
+    bool isOwn(String type) => type.startsWith('reminder');
+    const own = {'id', 'expiresAt'};
+
+    final read = _found(r'\bdata\??\.\w+\("(\w+)"\)', kotlin);
+    expect(read, containsAll(['sosId', 'version', 'okToken']));
+    expect(
+      read.difference({for (final names in sent.values) ...names, ...own}),
+      isEmpty,
+      reason: 'nobody sends these',
+    );
+    final live = _block(kotlin, 'data class LiveRequest(');
+    expect(sent['live.start'], isNotEmpty);
+    for (final name in sent['live.start']!) {
+      expect(live, contains('"$name"'));
+    }
+
+    final types = _found(
+      r'const val \w+ = "(\w+\.\w+)"',
+      _block(kotlin, 'object AlertTypes'),
+    );
+    expect(types, contains('sos.start'));
+    expect(
+      types.where((type) => !isOwn(type) && !sent.containsKey(type)),
+      isEmpty,
+    );
   });
 }

@@ -21605,5 +21605,34 @@
   "trip.own": {
    "tripId": "string"
   }
+ },
+ "silent": {
+  "cancel": [
+   "tag"
+  ],
+  "config.changed": [
+   "version"
+  ],
+  "live.end": [],
+  "live.start": [
+   "intervalSec",
+   "until"
+  ],
+  "siren.stop": [
+   "sirenId"
+  ],
+  "sos.reach": [
+   "coming",
+   "comingAt",
+   "reached",
+   "seen",
+   "sosId",
+   "unreached"
+  ],
+  "sos.update": [
+   "place",
+   "point",
+   "sosId"
+  ]
  }
 }

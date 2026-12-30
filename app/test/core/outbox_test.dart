@@ -75,6 +75,38 @@ void main() {
     });
   });
 
+  test('notes for this app stay on this phone, also after a restart', () {
+    fakeAsync((async) {
+      server
+        ..isOffline = true
+        ..on('DELETE /mood', (_) => null);
+      final outbox = start();
+      for (final (method, body) in [
+        ('POST', {'id': 'one', '_of': 'ayse'}),
+        ('DELETE', {'_of': 'ayse'}),
+      ]) {
+        outbox.add(
+          queue: 'chat',
+          method: method,
+          path: method == 'POST' ? '/chat' : '/mood',
+          body: body,
+        );
+      }
+      async.flushMicrotasks();
+      outbox.dispose();
+
+      server.requests.clear();
+      server.isOffline = false;
+      final next = start()..load();
+      async.elapse(const Duration(seconds: 5));
+      expect(server.requests.map((request) => request.body), [
+        {'id': 'one'},
+        null,
+      ]);
+      next.dispose();
+    });
+  });
+
   test('one queue does not hold up another', () {
     fakeAsync((time) {
       server.on('POST /doses', (_) => throw const FakeError(500, 'internal'));

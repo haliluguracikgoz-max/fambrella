@@ -17,7 +17,20 @@ class Contract {
       _errors = (json['errors'] as Json).cast(),
       _frames = json['frames'] as Json,
       _events = json['events'] as Json,
-      _feed = json['feed'] as Json;
+      _feed = json['feed'] as Json,
+      envelopes = {
+        for (final part in ['notifications', 'silent'])
+          for (final MapEntry(:key, :value) in (json[part] as Json).entries)
+            key: {
+              ...switch (value) {
+                Map() => value.keys.cast<String>().map(
+                  (name) => name.replaceAll('?', ''),
+                ),
+                List() => value.cast<String>(),
+                _ => const <String>[],
+              },
+            },
+      };
 
   static final Contract ours = Contract._(
     jsonDecode(File('../docs/api/contract.json').readAsStringSync()) as Json,
@@ -28,6 +41,9 @@ class Contract {
   final Json _frames;
   final Json _events;
   final Json _feed;
+
+  /// By type, the names in the data of what a phone is told.
+  final Map<String, Set<String>> envelopes;
 
   /// Whether there is any call with this address.
   bool knows(String path) => _calls.any((call) => call.partsOf(path) != null);
