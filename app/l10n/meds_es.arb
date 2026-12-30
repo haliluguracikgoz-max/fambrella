@@ -46,7 +46,7 @@
   "medsEmptyBody": "Tu teléfono te los recuerda a su hora. Si se te olvida, avisamos a tus personas de confianza.",
   "medsEmptyTitleOther": "¿Qué medicamentos toma {name}?",
   "medsEmptyBodyOther": "Su teléfono se los recuerda a su hora. Si falta una dosis, sus personas de confianza reciben un aviso.",
-  "medsNameHint": "Nombre del medicamento",
+  "medsNameHint": "¿Cómo se llama?",
   "medsFor": "Para {name}",
   "medsMorning": "Por la mañana, {time}",
   "medsNoon": "Al mediodía, {time}",

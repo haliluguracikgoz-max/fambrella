@@ -24,7 +24,7 @@
   "familyHeirBody": "Te quedas en la familia como admin.",
   "familyHeirAccountBody": "Eres responsable de esta familia. Pásala a otra persona antes de eliminar tu cuenta.",
   "familyNoHeir": "No hay ninguna persona adulta que pueda encargarse",
-  "familyNoHeirBody": "{way, select, invite{Primero invita a una persona adulta o elimina también la familia de Fambrella.} other{Para eliminar tu cuenta, tienes que eliminar también la familia de Fambrella.}}",
+  "familyNoHeirBody": "{way, select, invite{Primero invita a una persona adulta, o elimina de Fambrella también la familia.} other{Para eliminar tu cuenta, tienes que eliminar de Fambrella también la familia.}}",
   "familyHandOver": "Pasar la familia",
   "familyHandedOver": "{name} es ahora responsable de la familia",
   "familyDeleteToo": "Eliminar la familia de Fambrella",
