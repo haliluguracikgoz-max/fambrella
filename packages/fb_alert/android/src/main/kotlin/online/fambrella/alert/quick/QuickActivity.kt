@@ -4,10 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import online.fambrella.alert.AlertPart
 import online.fambrella.alert.own.SosActivity
 
@@ -18,10 +15,7 @@ internal class QuickActivity : Activity() {
         val part = AlertPart.get(this)
         when (intent.action) {
             SILENT_SOS -> part.core.scope.launch { if (!part.startSilent()) SosActivity.start(part.app) }
-            OK -> part.core.scope.launch {
-                val said = part.sayOk() ?: return@launch
-                withContext(Dispatchers.Main) { Toast.makeText(part.app, said, Toast.LENGTH_LONG).show() }
-            }
+            OK -> part.core.scope.launch { part.sayOk()?.let { part.toast(it.words) } }
         }
         finish()
     }
