@@ -177,6 +177,10 @@ class Member {
       presence!.isOff &&
       presence!.state != PresenceState.sos;
 
+  /// Questions, timers and the first step of an alarm do not reach this person. Unlike
+  /// [isAppOff] an SOS of their own does not hide it.
+  bool get hearsNothing => presence?.isOff ?? false;
+
   String get firstName => name.trim().split(RegExp(r'\s+')).first;
 
   /// What the avatar shows.

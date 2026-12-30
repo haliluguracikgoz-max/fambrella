@@ -114,7 +114,8 @@ async function begin(ctx: Ctx, { id: myId, familyId }: Member, id: string): Prom
 
 /**
  * The conversation with this id, for somebody who is in it. For everybody else there is none. With `lock` others who
- * write or change something in it wait until this transaction is over.
+ * write or change something in it wait until this transaction is over. A mark does not wait: it only needs the
+ * conversation to exist, and a stronger lock would let the two wait for each other.
  */
 export async function enter(ctx: Ctx, me: Member, id: string, { lock = false } = {}): Promise<View> {
   const find = async () => {
@@ -122,7 +123,7 @@ export async function enter(ctx: Ctx, me: Member, id: string, { lock = false } =
       .select()
       .from(conversations)
       .where(and(eq(conversations.id, id), eq(conversations.familyId, me.familyId)));
-    return (lock ? await query.for('update') : await query)[0];
+    return (lock ? await query.for('no key update') : await query)[0];
   };
   let row = await find();
   if (!row && (await begin(ctx, me, id))) row = await find();

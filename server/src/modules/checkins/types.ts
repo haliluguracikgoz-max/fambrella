@@ -32,7 +32,6 @@ declare module '../../core/jobs.ts' {
     'checkin.expire': { checkinId: string };
     /** They got to where they were going, but during a silent SOS this must not be said yet. */
     'checkin.arrived': { tripId: string; at: string };
-    'checkin.spared': { checkinId: string; memberIds: string[] };
   }
 }
 

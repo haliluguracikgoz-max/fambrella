@@ -547,7 +547,7 @@ describe('a silent SOS', () => {
     expect(new Set((over[0] as { memberIds: string[] }).memberIds)).toContain(mehmet.id);
     expect((over[0] as { memberIds: string[] }).memberIds).not.toContain(ayse.id);
     // Until it speaks the map shows them the place from before, and what is told now would not fit to it.
-    expect(await ctx.live.current(can.userId)).toEqual({ until: plus(at, '60s'), intervalSec: 10 });
+    expect(await ctx.live.current(can.userId)).toEqual({ until: plus(at, '30s'), intervalSec: 20 });
 
     // Made loud it is news for them at that moment, and its end is not another one.
     await clock.advance('1m');
@@ -557,6 +557,19 @@ describe('a silent SOS', () => {
     expect(over).toHaveLength(2);
     await end(again.sosId);
     expect(over).toHaveLength(2);
+  });
+
+  test('leaves the pace alone in which the phone speaks on a trip', async () => {
+    const { ayse, can } = await home();
+    await meant(can, [ayse]);
+    const pace = { until: plus(clock.now(), '2h'), intervalSec: 30 };
+    await ctx.live.request(can.userId, { reason: 'trip:1', ...pace });
+    const { sosId } = await start(can, 'silent');
+    await clock.advance('5m');
+    await end(sosId);
+    // Whoever follows the trip and was left out would see six positions in the first minute instead of two.
+    expect(await ctx.live.current(can.userId)).toEqual(pace);
+    await ctx.live.end(can.userId, 'trip:1');
   });
 
   test('keeps the phones of the person quiet until it is over', async () => {
