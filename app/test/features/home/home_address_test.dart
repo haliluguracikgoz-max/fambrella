@@ -15,6 +15,17 @@ void main() {
     expect(find.text('Zeynep okulda'), findsOneWidget);
   });
 
+  testApp('whoever is lit stays so while the app learns the same again', (
+    tester,
+    app,
+  ) async {
+    await app.open(tester, path: Links.member('zeynep'), leadsTo: Links.home);
+    expect(app.read(litMemberProvider), 'zeynep');
+    await app.wait(tester, app.read(sessionProvider.notifier).reload());
+    await tester.settle();
+    expect(app.read(litMemberProvider), 'zeynep');
+  });
+
   testApp('it leads home from every page, and back does not return', (
     tester,
     app,

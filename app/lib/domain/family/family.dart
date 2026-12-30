@@ -126,6 +126,10 @@ class ActiveFamily extends Notifier<String?> {
     return ids.contains(chosen) ? chosen : ids.firstOrNull;
   }
 
+  /// The same id read once more is no other family.
+  @override
+  bool updateShouldNotify(String? previous, String? next) => previous != next;
+
   void choose(String familyId) {
     state = familyId;
     unawaited(ref.read(settingsStoreProvider).set(_key, familyId));

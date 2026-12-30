@@ -239,7 +239,13 @@ void main() {
     looks: few,
     prepare: (app) => app.server.on(
       'GET $familyPath',
-      (_) => throw const FakeError(500, 'internal'),
+      (_) => throw FakeError(
+        500,
+        'internal',
+        message: app.look.language == FbLanguage.tr
+            ? 'Bizde bir şey ters gitti.'
+            : 'Something went wrong on our side.',
+      ),
     ),
   );
   homeShot(
