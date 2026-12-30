@@ -19,14 +19,14 @@
         <item quantity="other">%1$d شخص يرون موقعك التقريبي</item>
     </plurals>
     <!-- While somebody looks at this moment, or the own SOS runs -->
-    <string name="fb_location_live">موقعك يُشاهَد الآن مباشرةً</string>
+    <string name="fb_location_live">هناك من يرى موقعك الآن مباشرةً</string>
     <!-- For example during a safety timer: only an alarm would show it -->
     <string name="fb_location_recorded">يُسجَّل موقعك، ولا أحد يراه الآن</string>
     <!-- Nobody may see the location, but driving has to be noticed -->
-    <string name="fb_location_crash_only">كشف الحوادث مفعّل، ولا تتم مشاركة موقعك</string>
+    <string name="fb_location_crash_only">كشف الحوادث مفعّل، ولا يظهر موقعك لأحد</string>
     <!-- Location is shared in the app, but Android does not give it to us -->
-    <string name="fb_location_no_permission">لا يوجد إذن للموقع، ولا أحد يستطيع أن يرى مكانك</string>
+    <string name="fb_location_no_permission">لم يُسمح بالوصول إلى الموقع، فلا أحد يرى مكانك</string>
     <!-- Android gives it to us only while a screen of the app is visible -->
-    <string name="fb_location_only_open">تتم مشاركة موقعك فقط عندما يكون التطبيق مفتوحًا</string>
+    <string name="fb_location_only_open">لا يظهر موقعك إلا والتطبيق مفتوح</string>
     <string name="fb_location_switched_off">خدمة الموقع متوقفة على هذا الهاتف</string>
 </resources>
