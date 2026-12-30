@@ -35,10 +35,10 @@ const wayOut = (k, w, waits) => `<div class="bottom" style="padding-bottom:20px"
 
 /** During the free days. It opens only when somebody asks for it. */
 const trial = (k, { minor = false, waits = false } = {}) => {
-  const w = words(k.lang), high = roomy(k) ? (k.scale > 1.15 ? 220 : 260) : 148;
+  const w = words(k.lang), fits = roomy(k, minor ? 1.2 : 1.6), high = roomy(k) ? (k.scale > 1.15 ? 220 : 260) : 148;
   return `${umbrella(k, { count: 3, lit: 1, edge: high, lean: 0.4, faces: ['', { who: 'ayse', bare: !roomy(k) }, ''], size: roomy(k) ? 72 : 48 })}${k.statusbar('14:05', { light: true })}
     <div class="on-cloth">${k.iconButton('x')}</div>
-    <div class="page"><div class="scroll" style="padding-top:${high + 8}px">${waits ? head(w('pendingTitle'), w('pendingTrial')) : `${head(w('trialTitle', { date: 'end' }), w('trialLine'))}${printed(k, w, { today: true, minor })}`}</div>${waits ? wayOut(k, w) : offer(k, w, { today: true, minor })}</div>${k.gesture()}`;
+    <div class="page"><div class="scroll" style="padding-top:${high + 8}px">${waits ? head(w('pendingTitle'), w('pendingTrial')) : `${head(w('trialTitle', { date: 'end' }), w('trialLine'))}${printed(k, w, { today: true, minor }, fits)}`}</div>${waits ? wayOut(k, w) : offer(k, w, { today: true, minor, fits })}</div>${k.gesture()}`;
 };
 
 /** Afterwards. No X: it is where the app begins. SOS and the way to my data, to help and out stay open. */
