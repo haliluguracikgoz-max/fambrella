@@ -175,8 +175,11 @@ const OLDEST_START = '24h';
 /** Longer than any position is kept. */
 const REMEMBERED = '31d';
 const CLOSE_BY_M = 200;
-/** So long the phone says where it is when a silence is over. */
-const FIRST_WORD = { for: '60s', intervalSec: 10 } as const;
+/**
+ * When a silence is over the phone says once where it is, like any phone that is switched on again. More words close
+ * together would tell whoever was left out that something else has happened.
+ */
+const FIRST_WORD = { for: '30s', intervalSec: 20 } as const;
 
 const reasonOf = (sosId: string) => `sos:${sosId}`;
 const silentJob = (sosId: string) => `sos:${sosId}:silent`;
@@ -401,6 +404,8 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     });
     // Whoever has left meanwhile is not on anybody's map any more.
     if ((await ctx.access.memberships(first.userId)).length === 0) return;
+    // Somebody waits for its words already, for example on a trip: it speaks in that pace, and in no other.
+    if (await ctx.live.current(first.userId)) return;
     // What was recorded meanwhile is not for them, and at rest a phone says nothing new for a long time.
     const { for: soLong, intervalSec } = FIRST_WORD;
     await ctx.live.request(first.userId, { reason: 'again', until: plus(now, soLong), intervalSec });
