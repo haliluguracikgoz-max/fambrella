@@ -5,7 +5,8 @@ import 'package:fambrella/domain/domain.dart';
 import 'package:flutter/material.dart';
 
 /// The family as faces, me last: whoever is chosen has a tick, the others are pale. A tap
-/// changes it. Six reach from margin to margin, more run off the edge.
+/// changes it. Six reach from margin to margin. When there are more, the edge of the
+/// screen goes through the middle of a face: one sees that it goes on.
 class PeoplePicker extends StatefulWidget {
   const PeoplePicker({
     required this.family,
@@ -54,6 +55,11 @@ class _PeoplePickerState extends State<PeoplePicker> {
     ];
   }
 
+  static double _stepWhenCut(double width) {
+    final rest = width - FbSpace.margin - _face / 2;
+    return rest / math.max(1, rest ~/ (_face + 8));
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, space) {
@@ -61,7 +67,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
       final runsOff = members.length > _fit;
       // The gaps belong to the faces: what one touches is larger than what one sees.
       final step = runsOff
-          ? _face + 12
+          ? _stepWhenCut(space.maxWidth)
           : math.min(
               72.0,
               (space.maxWidth - 2 * FbSpace.margin - _face) / (_fit - 1),
