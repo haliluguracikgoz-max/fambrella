@@ -45,7 +45,8 @@ test("a piece that got lost is sent once more", async (t) => {
 test("a file of which a piece cannot be sent does not appear, and its remains can be removed", async (t) => {
   const { store, bucket, fileOf } = await setUp(t);
   store.before = (request) => (request.startsWith("PUT") ? 503 : undefined);
-  await assert.rejects(bucket.write("detail/a", await fileOf(randomBytes(17 * 1024 * 1024))), /answered 503 to PUT/);
+  await assert.rejects(bucket.write("detail/a", await fileOf(randomBytes(33 * 1024 * 1024))), /answered 503 to PUT/);
+  assert.equal(store.did.filter((request) => request.startsWith("PUT")).length, 12, "four at once, three times each, and not the fifth");
   assert.equal(store.files.size, 0);
   assert.equal(store.uploads.size, 1);
   await bucket.removeUnfinished();
@@ -98,6 +99,13 @@ test("after five failures in a row nobody asks for a while, and one success ends
   now += 16_000;
   assert.equal((await bucket.read("a", 0, 3)).byteLength, 3);
   assert.equal(bucket.problem, undefined);
+});
+
+test("a file that is not there does not keep anybody from reading the others", async (t) => {
+  const { store, bucket } = await setUp(t);
+  store.files.set("a", Buffer.from("map"));
+  for (let i = 0; i < 8; i++) await assert.rejects(bucket.read("lost", 0, 3), /404/);
+  assert.equal(Buffer.from(await bucket.read("a", 0, 3)).toString(), "map");
 });
 
 test("a bucket that answers with the whole file instead of a part is refused", async (t) => {

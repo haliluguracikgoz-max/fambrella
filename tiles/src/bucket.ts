@@ -20,6 +20,8 @@ interface Request {
 
 const PIECE = 8 * 1024 * 1024;
 const PIECES_AT_ONCE = 4;
+/** An upload of gigabytes should not fail because of one bad moment. */
+const PAUSES_MS = [500, 3000];
 /** Somebody is waiting for their map, so a read that takes longer is given up. */
 const READ_MS = 3000;
 /** Most reads take 0.2 seconds and a few ten times as long. A second one usually overtakes such a slow one. */
@@ -59,6 +61,8 @@ export class Bucket {
       return bytes;
     } catch (error) {
       this.problem = `The detail cannot be read: ${error instanceof Error ? error.message : error}`;
+      // One file that is not there says nothing about the others.
+      if (error instanceof Refusal && error.status === 404) throw error;
       if (++this.#failures >= FAILURES) this.#restUntil = Date.now() + REST_MS;
       throw error;
     }
@@ -91,13 +95,16 @@ export class Bucket {
           const piece = next++;
           const { buffer, bytesRead } = await file.read(Buffer.allocUnsafeSlow(PIECE), 0, PIECE, piece * PIECE);
           const request = { query: { partNumber: piece + 1, uploadId }, body: buffer.subarray(0, bytesRead) };
-          const send = () => this.#send("PUT", name, request, 200);
-          const response = await send().catch(send);
+          const response = await this.#insist(() => this.#send("PUT", name, request, 200));
           await response.arrayBuffer();
           tags[piece] = response.headers.get("etag")!;
         }
       };
-      const ends = await Promise.allSettled(Array.from({ length: PIECES_AT_ONCE }, upload));
+      const orGiveUp = (error: unknown) => {
+        next = pieces;
+        throw error;
+      };
+      const ends = await Promise.allSettled(Array.from({ length: PIECES_AT_ONCE }, () => upload().catch(orGiveUp)));
       for (const end of ends) if (end.status === "rejected") throw end.reason;
       const list = tags.map((tag, piece) => `<Part><PartNumber>${piece + 1}</PartNumber><ETag>${tag}</ETag></Part>`);
       const body = `<CompleteMultipartUpload>${list.join("")}</CompleteMultipartUpload>`;
@@ -107,6 +114,17 @@ export class Bucket {
     } finally {
       await file.close();
     }
+  }
+
+  async #insist<T>(attempt: () => Promise<T>): Promise<T> {
+    for (const pause of PAUSES_MS) {
+      try {
+        return await attempt();
+      } catch {
+        await sleep(pause, undefined, { signal: this.#stop });
+      }
+    }
+    return attempt();
   }
 
   async remove(name: string): Promise<void> {
@@ -127,15 +145,29 @@ export class Bucket {
 
   async #send(method: string, name: string, request: Request, expected: number): Promise<Response> {
     const { query = {}, body, milliseconds = 60_000 } = request;
-    const search = Object.entries(query).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).sort().join("&");
+    const search = Object.entries(query).map(([key, value]) => `${key}=${encode(value)}`).sort().join("&");
     const url = new URL(`${this.#settings.url}/${name}${search && `?${search}`}`);
     const headers = sign(this.#settings, method, url, request.headers ?? {}, body ?? "");
     const signal = AbortSignal.any([this.#stop, AbortSignal.timeout(milliseconds)]);
     const response = await fetch(url, { method, headers, body: body ?? null, signal });
     if (response.status === expected) return response;
     await response.body?.cancel();
-    throw new Error(`The bucket answered ${response.status} to ${method}`);
+    throw new Refusal(response.status, method);
   }
+}
+
+class Refusal extends Error {
+  readonly status: number;
+
+  constructor(status: number, method: string) {
+    super(`The bucket answered ${status} to ${method}`);
+    this.status = status;
+  }
+}
+
+/** The signature needs a few more characters encoded than JavaScript does. */
+function encode(value: string | number): string {
+  return encodeURIComponent(value).replace(/[!'()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
 }
 
 /** The headers together with those of AWS Signature Version 4. The bucket refuses a body that does not fit them. */

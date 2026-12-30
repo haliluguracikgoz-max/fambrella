@@ -92,12 +92,15 @@ async function tile(services: Services, reader: TileReader, path: string[], vers
   if (z === undefined || z > deepest || x! >= 2 ** z || y! >= 2 ** z) return problem(404, "No such tile");
   if (!set) return { ...problem(503, "The map data is being prepared"), headers: { "Retry-After": "30" } };
   const { data, isMakeshift } = await reader.read(set, z, x!, y!);
+  const isCurrent = version === tileVersion(set);
+  // Without the detail that another version of the map had, or will have in a moment, this is makeshift as well.
+  const isCoarse = isMakeshift || (!isCurrent && !set.detail && z > set.world.maxZoom);
   return {
     status: 200,
     type: "application/vnd.mapbox-vector-tile",
     body: data,
     gzip: true,
-    cache: isMakeshift ? FOR_A_MINUTE : version === tileVersion(set) ? FOR_GOOD : FOR_A_DAY,
+    cache: isCoarse ? FOR_A_MINUTE : isCurrent ? FOR_GOOD : FOR_A_DAY,
   };
 }
 

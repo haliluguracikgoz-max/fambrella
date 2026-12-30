@@ -69,6 +69,13 @@ test("a tile that stands in for one that cannot be read may be kept for a minute
   assert.deepEqual([status, headers["cache-control"], lakesIn(body)], [200, "public, max-age=60", ["Türkiye"]]);
 });
 
+test("a coarse tile under the address of a map with detail may be kept for a minute only", async (t) => {
+  const old = sourceOf(await readStyle(await serve(t, COMPLETE), "/styles/dark.json")).tiles![0]!;
+  const ask = await serve(t, { ...WORLD_ONLY, id: "0000" });
+  const { status, headers, body } = await ask(old.slice(PUBLIC_URL.length).replace("{z}", "4").replace("{x}", "5").replace("{y}", "6"));
+  assert.deepEqual([status, headers["cache-control"], lakesIn(body)], [200, "public, max-age=60", ["Türkiye"]]);
+});
+
 test("every kind of file has its type", async (t) => {
   const ask = await serve(t, COMPLETE);
   const types = await Promise.all(PAGES.map(async (path) => (await ask(path)).headers["content-type"]));

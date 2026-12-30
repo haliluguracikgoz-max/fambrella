@@ -286,7 +286,7 @@ test("a day that is no longer offered changes nothing while there is a complete 
   volume.planet.offered = [NEW];
   const data = await volume.start({ DATA_BUILD: "20261210" });
   await until(() => data.status.problem !== undefined, "the problem is told");
-  assert.match(data.status.problem!, /20261210 is no longer offered, the newest is 20261229/);
+  assert.match(data.status.problem!, /20261210 is no longer offered, the map is of 20261201/);
   assert.deepEqual(await served(data), [`world ${OLD}`, `detail ${OLD}`]);
   assert.deepEqual(volume.tool.did, []);
 });
@@ -406,6 +406,59 @@ test("a block that got lost or is not whole is copied again", async (t) => {
   await until(() => data.status.problem === undefined && data.status.copying === undefined, "both are there");
   assert.equal(store.files.get(short)!.length, size);
   assert.ok(store.files.has(lost));
+  assert.deepEqual(await served(data), [`world ${NEW}`, `block ${NEW}`]);
+});
+
+test("while all blocks are there, a lost index is written again without the planet, however old the day is", async (t) => {
+  const { volume, store } = await filledBucket(t);
+  const blocks = [...store.files.keys()];
+  await volume.spoil("detail");
+  volume.planet.offered = ["20270115"];
+  const data = await volume.start({}, { bucket: store.settings });
+  await until(() => data.current?.detail !== undefined && data.status.copying === undefined, "the index is there again");
+  assert.deepEqual(await served(data), [`world ${NEW}`, `block ${NEW}`]);
+  assert.deepEqual([...store.files.keys()], blocks);
+  assert.deepEqual([volume.tool.did, volume.planet.requests], [[], []]);
+});
+
+test("a lost block of a day that is no longer offered brings the newest day, and the old one serves until then", async (t) => {
+  const { volume, store } = await filledBucket(t);
+  store.files.delete([...store.files.keys()][0]!);
+  volume.planet.offered = ["20270115"];
+  const last = volume.tool.pauseAt("copy block 20270115");
+  const data = await volume.start({ DATA_BUILD: NEW }, { bucket: store.settings });
+  await last.reached();
+  assert.equal(data.current!.build, NEW);
+  last.goOn();
+  await until(() => data.status.problem !== undefined, "the new day is there");
+  assert.deepEqual(await served(data), ["world 20270115", "block 20270115"]);
+  assert.match(data.status.problem!, /20261229 is no longer offered, the map is of 20270115/);
+  assert.ok([...store.files.keys()].every((name) => name.startsWith("detail/20270115/")), "the old blocks are gone");
+});
+
+test("a copy that stands in for a day that is gone goes on with its own day, also when there is a newer one", async (t) => {
+  const volume = await emptyVolume(t, [NEW]);
+  const store = await FakeBucket.start(t);
+  let copies = 0;
+  volume.tool.before = (command) => {
+    if (command.startsWith("copy block") && ++copies === 3) throw new Error("connection reset by peer");
+  };
+  const data = await volume.start({ DATA_BUILD: OLD }, { bucket: store.settings });
+  await until(() => data.status.problem !== undefined, "the third block has failed");
+  volume.planet.offered = [NEW, "20270115"];
+  volume.wait(1);
+  await until(() => data.current?.detail !== undefined, "the detail is there");
+  assert.equal(data.current!.build, NEW);
+  assert.equal(copies, store.files.size + 1);
+});
+
+test("a bucket that does not answer does not keep an empty volume from getting the world", async (t) => {
+  const volume = await emptyVolume(t, [NEW]);
+  const store = await FakeBucket.start(t);
+  store.before = () => 503;
+  const data = await volume.start({}, { bucket: store.settings });
+  await until(() => data.status.problem !== undefined, "the bucket was asked");
+  assert.deepEqual(await served(data), [`world ${NEW}`]);
 });
 
 test("for a larger area only the blocks that change are copied, and the old ones go afterwards", async (t) => {

@@ -13,6 +13,10 @@ const DIRECTORIES_OF_BUCKET = 96;
  */
 const PIECE = 1024 * 1024;
 const PIECES = 48;
+/** So many are read at once, each perhaps asked for twice. More would not fit into the memory. */
+const READS = 16;
+/** So many more may wait for their turn, a few seconds at most. */
+const WAITING = 100;
 
 export interface Archive {
   minZoom: number;
@@ -153,6 +157,8 @@ export async function openBlocks(path: string, bucket: Bucket): Promise<Archive>
 class Pieces {
   readonly #bucket: Bucket;
   readonly #known = new Map<string, Promise<Uint8Array>>();
+  readonly #waiting: (() => void)[] = [];
+  #reading = 0;
 
   constructor(bucket: Bucket) {
     this.#bucket = bucket;
@@ -170,12 +176,25 @@ class Pieces {
 
   #piece(name: string, number: number): Promise<Uint8Array> {
     const key = `${name} ${number}`;
-    const piece = this.#known.get(key) ?? this.#bucket.read(name, number * PIECE, PIECE);
+    const piece = this.#known.get(key) ?? this.#load(name, number);
     this.#known.delete(key);
     this.#known.set(key, piece);
     piece.catch(() => this.#known.delete(key));
     if (this.#known.size > PIECES) this.#known.delete(this.#known.keys().next().value!);
     return piece;
+  }
+
+  async #load(name: string, number: number): Promise<Uint8Array> {
+    if (this.#waiting.length >= WAITING) throw new Error("Too many places are asked for at once");
+    if (this.#reading >= READS) await new Promise<void>((go) => this.#waiting.push(go));
+    else this.#reading++;
+    try {
+      return await this.#bucket.read(name, number * PIECE, PIECE);
+    } finally {
+      const next = this.#waiting.shift();
+      if (next) next();
+      else this.#reading--;
+    }
   }
 }
 
@@ -189,10 +208,17 @@ async function tileOf(archive: PMTiles, z: number, x: number, y: number): Promis
   return tile && new Uint8Array(tile.data);
 }
 
-/** The headers and directories that were used last. The library's own cache would also keep a failed read for good. */
-class Directories extends SharedPromiseCache {
+/**
+ * The headers and directories that were used last. The library's own cache keeps a failed read for good, and
+ * outgrows its limit with every header that comes back, because it then adds two entries and removes one.
+ */
+export class Directories extends SharedPromiseCache {
   constructor(count: number) {
     super(count, true, decompress);
+  }
+
+  override prune(): void {
+    while (this.cache.size >= this.maxCacheEntries) super.prune();
   }
 
   override async getHeader(source: Source): Promise<Header> {

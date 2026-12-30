@@ -4,7 +4,7 @@ import { once } from "node:events";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { TestContext } from "node:test";
-import { setTimeout as sleep } from "node:timers/promises";
+import { setImmediate, setTimeout as sleep } from "node:timers/promises";
 import type { BucketSettings } from "../../src/bucket.ts";
 
 interface Answer {
@@ -25,6 +25,9 @@ export class FakeBucket {
   before: (request: string) => number | undefined = () => undefined;
   /** So many milliseconds the next answer takes, and only that one. */
   slowFirst = 0;
+  /** How many reads there were at the same time, at most. */
+  most = 0;
+  #reading = 0;
   settings!: BucketSettings;
   readonly #server: Server = createServer((request, response) => {
     void this.#answer(request).then(
@@ -55,6 +58,11 @@ export class FakeBucket {
     const delay = this.slowFirst;
     this.slowFirst = 0;
     if (delay) await sleep(delay, undefined, { ref: false });
+    if (request.method === "GET" && this.files.has(name)) {
+      this.most = Math.max(this.most, ++this.#reading);
+      await setImmediate();
+      this.#reading--;
+    }
     const status = this.before(what);
     if (status) return { status };
     if (!request.headers.authorization?.startsWith("AWS4-HMAC-SHA256 Credential=id/")) return { status: 403 };

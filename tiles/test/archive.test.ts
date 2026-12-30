@@ -4,7 +4,8 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
-import { NotWhole, openBlocks, writeBlocks } from "../src/archive.ts";
+import { SharedPromiseCache, type Source } from "pmtiles";
+import { Directories, NotWhole, openBlocks, writeBlocks } from "../src/archive.ts";
 import { Bucket } from "../src/bucket.ts";
 import { writeArchive } from "./support/archives.ts";
 import { FakeBucket } from "./support/bucket.ts";
@@ -60,6 +61,43 @@ test("a file that is not whole does not get into the index", async (t) => {
     assert.ok(error instanceof NotWhole);
     return error.file === "east";
   });
+});
+
+test("when everybody looks somewhere else, sixteen places are read at once, and only so many may wait", async (t) => {
+  const { store, bucket, path } = await setUp(t);
+  const map = { zoom: 4, minZoom: 4, maxZoom: 4 };
+  const names: Record<string, string> = {};
+  for (let x = 0; x < 16; x++) {
+    for (let y = 0; y < 8; y++) {
+      names[`${x}/${y}`] = `${x}-${y}`;
+      store.files.set(`${x}-${y}`, writeArchive({ minZoom: 4, maxZoom: 4, tiles: { [`4/${x}/${y}`]: Buffer.from(`${x} ${y}`) } }));
+    }
+  }
+  await writeBlocks(path, map, names, bucket);
+  const blocks = await openBlocks(path, bucket);
+  t.after(() => blocks.close());
+  const ends = await Promise.allSettled(Object.keys(names).map(async (place) => {
+    const [x, y] = place.split("/").map(Number) as [number, number];
+    assert.equal(text(await blocks.tile(4, x, y)), `${x} ${y}`);
+  }));
+  const refused = ends.filter((end) => end.status === "rejected");
+  assert.equal(refused.length, 128 - 16 - 100);
+  for (const { reason } of refused) assert.match(String(reason), /Too many places/);
+  assert.ok(store.most > 4 && store.most <= 32, `${store.most} at once`);
+});
+
+test("the directories in memory stay within their limit, however often the archives change", async () => {
+  const sources = Array.from({ length: 20 }, (_, i): Source => {
+    const bytes = writeArchive({ minZoom: 0, maxZoom: 0, tiles: { "0/0/0": Buffer.from(String(i)) } });
+    return { getKey: () => String(i), getBytes: async (offset, length) => ({ data: new Uint8Array(bytes.subarray(offset, offset + length)).buffer }) };
+  });
+  const sizes = [];
+  for (const cache of [new Directories(8), new SharedPromiseCache(8)]) {
+    for (let round = 0; round < 5; round++) for (const source of sources) await cache.getHeader(source);
+    sizes.push(cache.cache.size);
+  }
+  assert.ok(sizes[0]! <= 8, `${sizes[0]}`);
+  assert.ok(sizes[1]! > 8, "once the library does this itself, ours is not needed any more");
 });
 
 function text(tile: Uint8Array | undefined): string {

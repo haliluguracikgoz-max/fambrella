@@ -168,22 +168,24 @@ export class MapData {
       // At the very first start a map without detail is better than none.
       if (extract === plan.world && !this.#current) await this.#open({ ...plan, detail: undefined });
     }
-    if (this.#bucket && plan.detail) await this.#fill(this.#bucket, plan.build, plan.detail.name);
-    await this.#open(plan);
+    const isNew = this.#bucket && plan.detail && (await this.#fill(this.#bucket, plan.build, plan.detail.name));
+    await this.#open(plan, isNew);
     await this.#removeAllBut(plan);
     if (this.#bucket) await this.#sweep(this.#bucket, plan.detail?.name);
+    const asked = this.#config.build ?? plan.build;
+    if (asked !== plan.build) throw new Refused(`Build ${asked} is no longer offered, the map is of ${plan.build}`);
   }
 
-  /** Copies the blocks that the bucket does not have yet, checks all of them, and then writes their index. */
-  async #fill(bucket: Bucket, build: string, index: string): Promise<void> {
+  /**
+   * Copies the blocks that the bucket does not have yet, checks all of them, and then writes their index.
+   * Returns whether the index is a new one.
+   */
+  async #fill(bucket: Bucket, build: string, index: string): Promise<boolean> {
     const { worldMaxZoom, detailMaxZoom } = this.#config;
-    const files: Record<string, string> = {};
-    for (const [place, { hash }] of this.#blocks) {
-      files[place] = `${IN_BUCKET}${build}/z${worldMaxZoom + 1}-${detailMaxZoom}/${place.replace("/", "-")}-${hash}.pmtiles`;
-    }
+    const files = this.#blockNames(build);
     const before = await bucket.list(IN_BUCKET);
     const missing = Object.entries(files).filter(([, name]) => !before.has(name));
-    if (missing.length === 0 && (await exists(this.#path(index)))) return;
+    if (missing.length === 0 && (await exists(this.#path(index)))) return false;
 
     await bucket.removeUnfinished();
     for (const [i, [place, name]] of missing.entries()) {
@@ -210,9 +212,17 @@ export class MapData {
       if (error instanceof NotWhole) await bucket.remove(error.file);
       throw error;
     }
-    // An index that is there is also open. A block that was copied again is the same as before, so it still fits.
-    if (await exists(this.#path(index))) await rm(part);
-    else await rename(part, this.#path(index));
+    // Not every system replaces a file that is open. If a crash comes in between, the index is just written again.
+    await rm(this.#path(index), { force: true });
+    await rename(part, this.#path(index));
+    return true;
+  }
+
+  /** What the blocks are called in the bucket, by their address. */
+  #blockNames(build: string): Record<string, string> {
+    const folder = `${IN_BUCKET}${build}/z${this.#config.worldMaxZoom + 1}-${this.#config.detailMaxZoom}`;
+    const blocks = [...this.#blocks].map(([place, { hash }]) => [place, `${folder}/${place.replace("/", "-")}-${hash}.pmtiles`]);
+    return Object.fromEntries(blocks) as Record<string, string>;
   }
 
   /** Removes the blocks that this index does not name. */
@@ -238,25 +248,33 @@ export class MapData {
   }
 
   /**
-   * DATA_BUILD, or the newest day of which a file is already there, or the newest of all. Protomaps
-   * deletes most days after a week, so the one that was asked for may be gone when it is needed again.
+   * DATA_BUILD, or a day that is all there, or the newest that was begun, or the newest of all. Protomaps deletes
+   * most days after a week, so the one that was asked for may be gone when something of it is needed again.
    */
   async #chooseBuild(): Promise<string> {
-    if (this.#current && this.#isServed(this.#plan(this.#current.build))) return this.#current.build;
-    const names = await readdir(this.#config.dataDir);
+    const there = new Set([...(await readdir(this.#config.dataDir)), ...(await this.#namesInBucket())]);
+    const isThere = (day: string) => this.#namesOf(day).every((name) => there.has(name));
+    const begun = daysIn([...there]).filter((day) => this.#namesOf(day).some((name) => there.has(name)));
     const asked = this.#config.build;
-    const preferred = asked ?? daysIn(names).find((day) => {
-      const { world, detail } = this.#plan(day);
-      return names.includes(world.name) || (detail && names.includes(detail.name));
-    });
-    if (preferred && (await this.#isOffered(preferred))) return preferred;
-    const newest = await this.#newestBuild();
-    if (!asked) return newest;
-    if (this.#maps(names).some((map) => this.#isComplete(map))) {
-      throw new Refused(`Build ${asked} is no longer offered, the newest is ${newest}. The map stays as it is.`);
-    }
-    console.warn(`Build ${asked} is no longer offered, taking ${newest} instead`);
-    return newest;
+    if (asked && (isThere(asked) || (await this.#isOffered(asked)))) return asked;
+    const complete = begun.find(isThere);
+    if (complete) return complete;
+    for (const day of begun) if (await this.#isOffered(day)) return day;
+    return this.#newestBuild();
+  }
+
+  /** The files that the settings ask for, on the volume and in the bucket. */
+  #namesOf(build: string): string[] {
+    const { world, detail } = this.#plan(build);
+    if (!detail) return [world.name];
+    return [world.name, ...(this.#bucket ? Object.values(this.#blockNames(build)) : [detail.name])];
+  }
+
+  async #namesInBucket(): Promise<Iterable<string>> {
+    if (!this.#bucket) return [];
+    const files = this.#bucket.list(IN_BUCKET);
+    // Without any map the world comes first, whether the bucket answers or not. Else a guess could cost a needless copy.
+    return (this.#current ? await files : await files.catch(() => new Map<string, number>())).keys();
   }
 
   async #isOffered(build: string): Promise<boolean> {
@@ -332,13 +350,9 @@ export class MapData {
     return map.world.name === world.name && map.detail?.name === detail?.name;
   }
 
-  #isServed(plan: Plan): boolean {
-    return this.#current?.id === idOf(plan) && plan.build === (this.#config.build ?? plan.build);
-  }
-
-  async #open(plan: Plan): Promise<void> {
+  async #open(plan: Plan, isNew = false): Promise<void> {
     const id = idOf(plan);
-    if (this.#current?.id === id) return;
+    if (this.#current?.id === id && !isNew) return;
     const world = await this.#read(plan.world);
     const detail = plan.detail && (await this.#read(plan.detail).catch(async (error: unknown) => {
       await world.close();
@@ -391,9 +405,9 @@ export class MapData {
   }
 }
 
-/** Days that have files, newest first. */
+/** Days that have files on the volume or in the bucket, newest first. */
 function daysIn(names: string[]): string[] {
-  const days = names.flatMap((name) => /^(?:world|detail)-(\d{8})-.*\.(?:pmtiles|blocks)$/.exec(name)?.[1] ?? []);
+  const days = names.flatMap((name) => /^(?:world-|detail-|detail\/)(\d{8})[-/].*\.(?:pmtiles|blocks)$/.exec(name)?.[1] ?? []);
   return [...new Set(days)].sort().reverse();
 }
 
