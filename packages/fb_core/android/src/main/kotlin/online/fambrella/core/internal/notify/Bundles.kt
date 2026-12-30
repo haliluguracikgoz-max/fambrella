@@ -36,11 +36,6 @@ internal object Bundles {
     /** True for the tag of a heading, which is the name of its group. */
     fun isHeading(tag: String): Boolean = tag in shared || tag.startsWith(ONE)
 
-    /** After how many milliseconds Android has removed everything in [below]; 0 when something of it stays. */
-    fun endsIn(below: Collection<Item<*>>, now: Long): Long =
-        if (below.isEmpty() || below.any { it.place.timeoutMs <= 0 }) 0
-        else (below.maxOf { it.shownAt + it.place.timeoutMs } - now).coerceAtLeast(1)
-
     /**
      * What has to go before the next one comes: Android drops everything of an app beyond 50 notifications, even an
      * SOS. Long before that the oldest news goes, then the oldest of the rest, but never an emergency.

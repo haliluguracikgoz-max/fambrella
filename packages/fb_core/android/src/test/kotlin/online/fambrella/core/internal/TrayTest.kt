@@ -17,12 +17,26 @@ import online.fambrella.core.internal.notify.Tray
 import online.fambrella.core.internal.notify.Tray.Item
 import online.fambrella.core.internal.notify.Tray.Place
 
-/** Android with everything that makes it difficult: it is late, a heading takes away what lies below, and 50 are the most. */
-private class SlowAndroid(private val now: () -> Long, private val lateMs: () -> Long) : Tray.Android<Place> {
+private data class Note(val place: Place, val text: String = "")
+
+private fun Tray<Note>.put(tag: String, place: Place, text: String = "") = put(tag) { Note(place, text) }
+
+private const val DAY_MS = 24 * 60 * 60_000L
+
+/**
+ * Android with everything that makes it difficult: it is late, a heading takes away what lies below, 50 are the most,
+ * changes beyond five a second are dropped, and everything ends after three days.
+ */
+private class SlowAndroid(private val now: () -> Long, private val lateMs: () -> Long) : Tray.Android<Note> {
     private class Order(val at: Long, val tag: String, val carryOut: () -> Unit)
 
-    private val lying = LinkedHashMap<String, Item<Place>>()
+    private val lying = LinkedHashMap<String, Item<Note>>()
     private val orders = ArrayDeque<Order>()
+    private val endsAt = HashMap<String, Long>()
+    private val lately = ArrayDeque<Long>()
+
+    /** How often something was shown, headings included. */
+    var posts = 0
 
     /** What went although nobody wanted that. */
     val lost = mutableListOf<String>()
@@ -30,17 +44,32 @@ private class SlowAndroid(private val now: () -> Long, private val lateMs: () ->
     val tags get() = run { catchUp(); lying.keys.toSet() }
     val texts get() = tags.filterNot(Bundles::isHeading).toSet()
     val headings get() = tags.filter(Bundles::isHeading).toSet()
-    fun timeoutOf(tag: String) = run { catchUp(); lying[tag]?.place?.timeoutMs }
+    fun textOf(tag: String) = run { catchUp(); lying[tag]?.notification?.text }
 
-    override fun show(tag: String, notification: Place) = order(tag) { at ->
-        if (tag !in lying && lying.size >= 50) lost += "$tag, because the list is full" else lying[tag] = Item(tag, at, notification, notification)
+    override fun show(tag: String, notification: Note) {
+        posts++
+        lately.removeAll { it <= now() - 1_000 }
+        if (lately.size >= 5 && (tag in lying || orders.any { it.tag == tag })) return
+        lately += now()
+        val place = notification.place.run { if (timeoutMs == 0L) copy(timeoutMs = 3 * DAY_MS) else this }
+        // It bears the time of this call, but its end counts from when Android gets to it.
+        val item = Item(tag, wall(), place, notification)
+        order(tag) { at ->
+            if (tag !in lying && lying.size >= 50) {
+                lost += "$tag, because the list is full"
+            } else {
+                lying[tag] = item
+                endsAt[tag] = at + place.timeoutMs
+            }
+        }
     }
 
     override fun remove(tag: String) = order(tag) { at -> end(tag, at) }
     override fun removeAll() = order("") { lying.clear() }
-    override fun active(): List<Item<Place>>? = run { catchUp(); lying.values.toList() }
-    override fun place(notification: Place) = notification
-    override fun heading(group: String, newest: Place, timeoutMs: Long) = Place(group, timeoutMs)
+    override fun active(): List<Item<Note>>? = run { catchUp(); lying.values.toList() }
+    override fun place(notification: Note) = notification.place
+    override fun heading(group: String, newest: Note) = Note(Place(group))
+    override fun again(notification: Note) = notification
     override fun elapsed() = now()
     override fun wall() = 1_800_000_000_000 + now()
 
@@ -63,16 +92,15 @@ private class SlowAndroid(private val now: () -> Long, private val lateMs: () ->
         if (!Bundles.isHeading(tag)) return
         for (child in lying.values.filter { it.place.group == tag }) {
             lying.remove(child.tag)
-            if (child.place.timeoutMs == 0L || child.shownAt + child.place.timeoutMs > at + 100) lost += "${child.tag}, with its heading"
+            if (endsAt.getValue(child.tag) > at + 100) lost += "${child.tag}, with its heading"
         }
     }
 
     private fun catchUp() {
         while (true) {
             val order = orders.firstOrNull()?.takeIf { it.at <= now() }
-            val over = lying.values.filter { it.place.timeoutMs > 0 }.minByOrNull { it.shownAt + it.place.timeoutMs }
-                ?.takeIf { it.shownAt + it.place.timeoutMs <= wall() }
-            val overAt = over?.let { it.shownAt + it.place.timeoutMs }
+            val over = lying.values.minByOrNull { endsAt.getValue(it.tag) }?.takeIf { endsAt.getValue(it.tag) <= wall() }
+            val overAt = over?.let { endsAt.getValue(it.tag) }
             if (overAt != null && (order == null || overAt <= wall() - now() + order.at)) {
                 end(over.tag, overAt)
             } else if (order != null) {
@@ -83,8 +111,6 @@ private class SlowAndroid(private val now: () -> Long, private val lateMs: () ->
         }
     }
 }
-
-private fun Tray<Place>.put(tag: String, place: Place) = put(tag) { place }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrayTest {
@@ -111,7 +137,7 @@ class TrayTest {
         val tray = Tray(slow(lateMs = 400), backgroundScope, Lane(EmptyCoroutineContext))
         assertNull(tray["c"])
         tray.put("c", Place(chat, timeoutMs = 9_000))
-        assertEquals(Place(chat, timeoutMs = 9_000), tray["c"]?.notification)
+        assertEquals(Place(chat, timeoutMs = 9_000), tray["c"]?.notification?.place)
         assertEquals(listOf("c"), tray.items().map { it.tag })
         tray.take("c")
         assertNull(tray["c"])
@@ -123,13 +149,14 @@ class TrayTest {
         val tray = Tray(android, backgroundScope, Lane(EmptyCoroutineContext))
         tray.put("a", Place(news, timeoutMs = 4_000))
         delay(2_000)
-        assertTrue(android.timeoutOf(news)!! > 0)
         // Comes while the heading is about to go.
         tray.put("b", Place(news))
         delay(10_000)
         assertEquals(setOf("b", news), android.tags)
         tray.put("b", Place(news, timeoutMs = 4_000))
-        delay(10_000)
+        delay(3_900)
+        assertEquals(setOf("b", news), android.tags)
+        delay(600)
         assertEquals(emptySet(), android.tags)
         assertEquals(emptyList(), android.lost)
     }
@@ -143,6 +170,71 @@ class TrayTest {
         tray.put("checkin:1", Place(news))
         delay(3_000)
         assertEquals(setOf("checkin:1", news), android.tags)
+    }
+
+    @Test
+    fun `what Android drops because it came too fast is there a moment later`() = runTest {
+        val android = slow()
+        val tray = Tray(android, backgroundScope, Lane(EmptyCoroutineContext))
+        for (i in 1..12) {
+            val before = tray["c"]?.notification?.text.orEmpty()
+            tray.put("c", Place(chat), "$before$i ")
+            delay(50)
+        }
+        // Whoever adds something later must not build on what Android still shows.
+        delay(1_100)
+        assertEquals("1 2 3 4 5 6 7 8 9 10 11 12 ", tray["c"]?.notification?.text)
+        delay(3_000)
+        assertEquals("1 2 3 4 5 6 7 8 9 10 11 12 ", android.textOf("c"))
+    }
+
+    @Test
+    fun `gives up when Android never shows it`() = runTest {
+        val android = object : Tray.Android<Note> by slow() {
+            var posts = 0
+            override fun show(tag: String, notification: Note) {
+                posts++
+            }
+        }
+        Tray(android, backgroundScope, Lane(EmptyCoroutineContext)).put("a", Place(news))
+        delay(3_600_000)
+        assertTrue(android.posts <= 20, "${android.posts}")
+    }
+
+    @Test
+    fun `shows nothing more often than necessary`() = runTest {
+        val android = slow()
+        val tray = Tray(android, backgroundScope, Lane(EmptyCoroutineContext))
+        tray.put("a", Place(news))
+        tray.put("sos:1", alone("sos:1"))
+        delay(60_000)
+        // Two notifications and their two headings.
+        assertEquals(4, android.posts)
+    }
+
+    @Test
+    fun `a heading that the process before left behind goes`() = runTest {
+        val android = slow()
+        Tray(android, backgroundScope, Lane(EmptyCoroutineContext)).put("a", Place(news, timeoutMs = 4_000))
+        android.show("fambrella.one:b", Note(Place("fambrella.one:b")))
+        delay(20_000)
+        assertEquals(setOf("fambrella.one:b"), android.tags)
+        Tray(android, backgroundScope, Lane(EmptyCoroutineContext)).tidy()
+        delay(3_000)
+        assertEquals(emptySet(), android.tags)
+    }
+
+    @Test
+    fun `the end of an old heading takes nothing new along`() = runTest {
+        val android = slow()
+        val tray = Tray(android, backgroundScope, Lane(EmptyCoroutineContext))
+        for (day in 0..6) {
+            tray.put("day $day", Place(news))
+            delay(DAY_MS)
+        }
+        delay(DAY_MS / 2)
+        assertEquals(setOf("day 5", "day 6"), android.texts)
+        assertEquals(emptyList(), android.lost)
     }
 
     @Test
@@ -171,19 +263,24 @@ class TrayTest {
                 val android = SlowAndroid({ currentTime }) { random.nextLong(latest) }
                 val tray = Tray(android, backgroundScope, Lane(EmptyCoroutineContext))
                 val wanted = HashMap<String, Long>()
-                repeat(80) {
+                val texts = HashMap<String, String>()
+                val putAt = HashMap<String, Long>()
+                repeat(80) { step ->
                     val tag = tags.random(random)
                     when (random.nextInt(10)) {
                         in 0..5 -> {
                             val timeoutMs = if (random.nextInt(3) == 0) random.nextLong(4_000, 9_000) else 0
-                            tray.put(tag, Place(groupOf(tag), timeoutMs))
+                            tray.put(tag, Place(groupOf(tag), timeoutMs), "$step")
+                            texts[tag] = "$step"
+                            putAt[tag] = currentTime
                             wanted[tag] = if (timeoutMs == 0L) Long.MAX_VALUE else currentTime + timeoutMs
                         }
                         in 6..7 -> {
                             tray.take(tag)
                             wanted -= tag
                         }
-                        8 -> if (android.wipe(tag)) wanted -= tag
+                        // Nobody reads something and wipes it away within two seconds.
+                        8 -> if (currentTime - (putAt[tag] ?: 0) > 2_000 && android.wipe(tag)) wanted -= tag
                     }
                     delay(if (random.nextBoolean()) random.nextLong(30) else random.nextLong(5_000))
                     android.tags
@@ -192,6 +289,7 @@ class TrayTest {
                 delay(60_000)
                 wanted.values.removeAll { it <= currentTime }
                 assertEquals(wanted.keys.toSet(), android.texts, "seed $seed")
+                for (tag in wanted.keys) assertEquals(texts[tag], android.textOf(tag), "seed $seed")
                 // With an Android as slow as that a heading may stay behind, but nothing that somebody has to read is lost.
                 if (latest > 1_000) return@runTest
                 assertEquals(wanted.keys.map(::groupOf).toSet(), android.headings, "seed $seed")

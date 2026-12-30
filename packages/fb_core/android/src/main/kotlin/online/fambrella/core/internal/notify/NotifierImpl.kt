@@ -150,6 +150,7 @@ internal class NotifierImpl(
 
     /** Goes on with the alarms that rang when this process was killed. Without this nobody would ever end them. */
     suspend fun resume() {
+        lane.run(first = false) { tray.tidy() }
         for (item in lane.run(first = true) { tray.items() }) if (isAlarm(item.notification)) scope.launch { keepRinging(item.tag, envelopeOf(item.notification), known = false) }
     }
 
@@ -363,14 +364,18 @@ internal class NotifierImpl(
         override fun place(notification: Notification) =
             Place(notification.group.orEmpty(), notification.timeoutAfter, urgent = notification.channelId in urgent())
 
-        override fun heading(group: String, newest: Notification, timeoutMs: Long): Notification =
+        override fun heading(group: String, newest: Notification): Notification =
             NotificationCompat.Builder(context, newest.channelId).setSmallIcon(R.drawable.fb_core_umbrella).setColor(newest.color)
                 .setContentTitle(manager.getNotificationChannel(newest.channelId)?.name)
                 .setGroup(group).setGroupSummary(true).setSilent(true)
                 // It says nothing about anybody. Alone on a watch it would look like something of its own.
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setLocalOnly(group !in Bundles.shared)
                 .setWhen(newest.`when`).setContentIntent(newest.contentIntent).setAutoCancel(true)
-                .setOngoing(newest.flags and Notification.FLAG_ONGOING_EVENT != 0).setTimeoutAfter(timeoutMs).build()
+                .setOngoing(newest.flags and Notification.FLAG_ONGOING_EVENT != 0).build()
+
+        override fun again(notification: Notification): Notification =
+            if (isAlarm(notification)) notification
+            else Notification.Builder.recoverBuilder(context, notification).setOnlyAlertOnce(true).build()
 
         override fun elapsed() = SystemClock.elapsedRealtime()
         override fun wall() = System.currentTimeMillis()

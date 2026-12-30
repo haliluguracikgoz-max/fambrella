@@ -42,14 +42,6 @@ class BundlesTest {
         Item(tag, shownAt, Place(group, timeoutMs, urgent), Unit)
 
     @Test
-    fun `a heading goes with the last one below it`() {
-        assertEquals(0, Bundles.endsIn(emptyList(), 1_000))
-        assertEquals(0, Bundles.endsIn(listOf(item("a", 500, news, 4_000), item("b", 900, news)), 1_000))
-        assertEquals(3_900, Bundles.endsIn(listOf(item("a", 500, news, 4_000), item("b", 900, news, 4_000)), 1_000))
-        assertTrue(Bundles.endsIn(listOf(item("a", 0, news, 10)), 1_000) > 0)
-    }
-
-    @Test
     fun `old news makes room first, an emergency never`() {
         val sos = item("sos", 0, Bundles.alone("sos"), urgent = true)
         val question = item("question", 1, Bundles.alone("question"))
