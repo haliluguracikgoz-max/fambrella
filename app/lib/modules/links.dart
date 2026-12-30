@@ -19,6 +19,13 @@ abstract final class Links {
   /// Name, creating or joining a family, permissions.
   static const start = '/start';
 
+  /// These three belong to the first minutes, and to whoever comes into one more family.
+  static const newFamily = '/start/new';
+  static const joinFamily = '/start/code';
+
+  /// Who sees me in the family on screen, right after joining.
+  static const startSharing = '/start/sharing';
+
   /// The big-button interface.
   static const simple = '/simple';
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Screens that draw themselves up to the edges, see FullScreen.kt. They must be there at once. -->
+    <style name="fb_alert_full" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/fb_alert_ground</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="fb_alert_health" parent="fb_alert_full">
+        <item name="android:windowBackground">@color/fb_alert_night</item>
+    </style>
+</resources>

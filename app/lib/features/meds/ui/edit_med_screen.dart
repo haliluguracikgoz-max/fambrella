@@ -1,15 +1,12 @@
 import 'dart:async';
 
-import 'package:fambrella/features/meds/data/med.dart';
+import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/features/meds/data/med_edits.dart';
-import 'package:fambrella/features/meds/data/meds_providers.dart';
-import 'package:fambrella/features/meds/data/person_meds.dart';
 import 'package:fambrella/features/meds/data/suggested_times.dart';
 import 'package:fambrella/features/meds/ui/amount_sheet.dart';
 import 'package:fambrella/features/meds/ui/amounts.dart';
 import 'package:fambrella/features/meds/ui/box_sheet.dart';
 import 'package:fambrella/features/meds/ui/days_sheet.dart';
-import 'package:fambrella/features/meds/ui/meds_words.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
