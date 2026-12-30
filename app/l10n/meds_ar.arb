@@ -12,7 +12,7 @@
   "medsOtherMissed": "فاتت جرعة الساعة {time}",
   "medsOtherMissedYesterday": "فاتت جرعة الأمس، الساعة {time}",
   "medsOtherTakenNextAt": "أُخذت جرعة {time}، والتالية {next}",
-  "medsNone": "لم تُضَف أي أدوية",
+  "medsNone": "لا أدوية بعد",
   "medsWaitingForYes": "بانتظار الموافقة",
   "medsRowMissed": "{time} فاتت",
   "medsRowSkipped": "{time} تم تخطّيها",
