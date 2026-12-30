@@ -20,7 +20,7 @@ final onboardingModule = FeatureModule(
   name: 'onboarding',
   // Whoever is inside already and joins one more family may leave before answering.
   homeBanners: (ref) => [
-    if (ref.watch(openSharingProvider) case final open?)
+    if (ref.watch(openSharingProvider).valueOrNull ?? false)
       HomeBanner(
         id: 'onboarding.sharing',
         priority: HomeBannerPriority.protection,
@@ -30,7 +30,7 @@ final onboardingModule = FeatureModule(
           title: context.l10n.onboardingShareOpen,
           message: context.l10n.onboardingShareOpenBody,
           floating: true,
-          onTap: () => unawaited(context.push(OpenSharing.pathOf(open.code))),
+          onTap: () => unawaited(context.push(Links.startSharing)),
         ),
       ),
   ],
@@ -57,12 +57,12 @@ final onboardingModule = FeatureModule(
           fbStepPage(state, const FamilyPage(), hasUmbrella: true),
     ),
     GoRoute(
-      path: NewFamilyPage.path,
+      path: Links.newFamily,
       pageBuilder: (_, state) =>
           fbStepPage(state, const NewFamilyPage(), hasUmbrella: true),
     ),
     GoRoute(
-      path: JoinPage.path,
+      path: Links.joinFamily,
       pageBuilder: (_, state) => fbStepPage(state, const JoinPage()),
     ),
     GoRoute(
@@ -74,7 +74,7 @@ final onboardingModule = FeatureModule(
       ),
     ),
     GoRoute(
-      path: OpenSharing.pathOf(':code'),
+      path: StartStep.sharing.path,
       pageBuilder: (_, state) => fbStepPage(state, const SharingPage()),
     ),
     GoRoute(

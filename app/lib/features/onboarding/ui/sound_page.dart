@@ -51,7 +51,7 @@ class _SoundPageState extends ConsumerState<SoundPage> {
         (safety == null ? SirenAllowed.family : sirenAllowedIn(safety));
     void back() => context.go(StartStep.battery.path);
     Widget choice(SirenAllowed value, String title, [String? subtitle]) =>
-        FbRadioRow(
+        FbChoiceRow(
           title: title,
           subtitle: subtitle,
           selected: value == allowed,

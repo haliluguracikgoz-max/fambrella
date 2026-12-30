@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 /// Leads on to whatever is next.
 void goOn(BuildContext context) => context.go(Links.start);
 
+/// To the step before, or to where somebody came from who is inside already.
+void stepBack(BuildContext context, StartStep step) =>
+    context.canPop() ? context.pop() : context.go(step.path);
+
 /// The back gesture of the phone does the same as the arrow. The pages of the first
 /// minutes follow each other without lying on top of each other, so that it works also
 /// after the app was closed in between.

@@ -46,12 +46,9 @@ void main() {
     await tester.settle();
   }
 
-  Finder field(String label) => find.descendant(
-    of: find.ancestor(
-      of: find.text(label),
-      matching: find.byWidgetPredicate(
-        (widget) => widget is FbTextField && widget.label == label,
-      ),
+  Finder field(String name) => find.descendant(
+    of: find.byWidgetPredicate(
+      (widget) => widget is FbTextField && widget.spokenLabel == name,
     ),
     matching: find.byType(TextField),
   );
@@ -63,6 +60,7 @@ void main() {
     final kept = serve(app, [contactJson('doctor', name: 'Dr. Kaya')]);
     await app.open(tester);
     await show(tester, app);
+    expect(find.textContaining(app.l10n.contactTellThem), findsOneWidget);
 
     await tester.enterText(field(app.l10n.contactName), ' Hatice ');
     await tester.enterText(field(app.l10n.phoneLabel), '0555 000 00 08');
@@ -70,10 +68,15 @@ void main() {
     await tester.pump();
     // What will be dialled stands below the field before anything is sent.
     expect(find.textContaining('+90 555 000 00 08'), findsOneWidget);
+    // Nobody writes to her before an SOS does.
+    expect(
+      find.textContaining(app.l10n.contactTell(name: 'Hatice')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text(app.l10n.contactAdd));
     await tester.settle();
-    expect(find.text(app.l10n.contactTitle), findsNothing);
+    expect(find.text(app.l10n.contactNew), findsNothing);
     expect(kept.map((contact) => contact['name']), ['Dr. Kaya', 'Hatice']);
     expect(kept.last, containsPair('phone', '+905550000008'));
     expect(kept.last, containsPair('relation', 'Komşu'));
@@ -146,7 +149,7 @@ void main() {
     await tester.tap(find.text(app.l10n.contactAdd));
     await tester.settle();
     expect(kept, hasLength(1));
-    expect(find.text(app.l10n.contactTitle), findsNothing);
+    expect(find.text(app.l10n.contactNew), findsNothing);
   });
 
   testApp('somebody added on another phone meanwhile is not lost', (
@@ -173,6 +176,8 @@ void main() {
     final kept = serve(app, [doctor]);
     await app.open(tester);
     await show(tester, app, contact: EmergencyContact.fromJson(doctor));
+    // Dr. Kaya knows it by now.
+    expect(find.textContaining(app.l10n.contactTellThem), findsNothing);
 
     await tester.tap(find.text(app.l10n.contactRemove));
     await tester.settle();
@@ -189,7 +194,7 @@ void main() {
     await tester.tap(find.text(app.l10n.contactRemove).last);
     await tester.settle();
     expect(kept, isEmpty);
-    expect(find.text(app.l10n.contactTitle), findsNothing);
+    expect(find.byType(FbSheet), findsNothing);
   });
 
   /// The code in front of what somebody types for [member].

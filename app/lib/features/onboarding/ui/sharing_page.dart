@@ -15,26 +15,42 @@ class SharingPage extends ConsumerStatefulWidget {
 }
 
 class _SharingPageState extends ConsumerState<SharingPage> {
-  @override
-  void initState() {
-    super.initState();
-    // The question may have waited while the person was looking at another family.
-    final familyId = ref.read(openSharingProvider)?.familyId;
-    if (familyId == null) return;
-    Future(() {
-      if (mounted) ref.read(activeFamilyProvider.notifier).choose(familyId);
-    });
-  }
-
   /// What the person has changed on this page.
   final _chosen = <String, ShareMode>{};
   bool _busy = false;
   String? _problem;
 
+  @override
+  void initState() {
+    super.initState();
+    // Answered already, on the phone before this one.
+    ref.listenManual(openSharingProvider, fireImmediately: true, (_, isOpen) {
+      if (isOpen.valueOrNull != false || _busy) return;
+      Future(() {
+        if (mounted) _goOn();
+      });
+    });
+  }
+
+  void _goOn() {
+    ref.read(answeredProvider.notifier).add(StartStep.sharing);
+    goOn(context);
+  }
+
+  /// What the server knows already, by member id: some of it may have arrived before the
+  /// internet went away.
+  Map<String, ShareMode> get _given => {
+    for (final share
+        in ref.read(sharesProvider).valueOrNull?.value.items ??
+            const <MemberShare>[])
+      if (share.mine.isChosen) share.memberId: share.mine.mode,
+  };
+
   /// Exactly for the family, not at all towards somebody who is paid to care, and for
   /// such a person not at all towards the family.
   ShareMode _modeFor(FamilyState family, Member member) =>
       _chosen[member.id] ??
+      _given[member.id] ??
       (family.me.role == Role.caregiver || member.role == Role.caregiver
           ? ShareMode.off
           : ShareMode.precise);
@@ -51,7 +67,7 @@ class _SharingPageState extends ConsumerState<SharingPage> {
         title: context.l10n.onboardingShareWith(name: member.firstName),
         children: [
           for (final mode in ShareMode.values)
-            FbRadioRow(
+            FbChoiceRow(
               title: _words(context.l10n, mode),
               subtitle: switch (mode) {
                 ShareMode.precise => context.l10n.onboardingPreciseMeans,
@@ -73,28 +89,32 @@ class _SharingPageState extends ConsumerState<SharingPage> {
       _busy = true;
       _problem = null;
     });
+    final given = _given;
+    // Whoever sees the most comes first. If the internet goes away in between, what is
+    // missing is off without having been chosen, and the question comes back.
+    final answers = {
+      for (final mode in ShareMode.values)
+        for (final member in family.others)
+          if (_modeFor(family, member) == mode && given[member.id] != mode)
+            member.id: mode,
+    };
     final api = ref.read(apiProvider);
     try {
-      // Some may have been sent before the app was closed.
-      final answer = await api.get('/families/${family.id}/shares');
-      final before = {
-        for (final share in readList(answer, MemberShare.fromJson))
-          share.memberId: share.mine.mode,
-      };
-      for (final member in family.others) {
-        final mode = _modeFor(family, member);
-        // Joining began with off. What a child then says towards an admin is an answer
-        // also when it stays off: the admins are told.
-        final isAnswer =
-            family.me.role == Role.child && member.role.managesFamily;
-        if (mode == before[member.id] && !isAnswer) continue;
-        await api.put('/families/${family.id}/shares/${member.id}', {
-          'mode': mode.wire,
-        });
-      }
-      ref.invalidate(sharesProvider);
-      ref.read(openSharingProvider.notifier).answered();
-      if (mounted) goOn(context);
+      await ref.read(sharesProvider.notifier).change(
+        (shares) => answers.entries.fold(
+          shares,
+          (shares, answer) =>
+              shares.after(ShareChange(answer.value), memberId: answer.key),
+        ),
+        () async {
+          for (final MapEntry(key: id, value: mode) in answers.entries) {
+            await api.put('/families/${family.id}/shares/$id', {
+              'mode': mode.wire,
+            });
+          }
+        },
+      );
+      if (mounted) _goOn();
     } on ApiError catch (e) {
       if (mounted) {
         setState(() {
@@ -115,6 +135,13 @@ class _SharingPageState extends ConsumerState<SharingPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final family = ref.watch(familyNowProvider);
+    final isOpen = ref.watch(openSharingProvider);
+    final isKnown = isOpen.hasValue || isOpen.hasError;
+    if (!_busy && !(isKnown && (isOpen.valueOrNull ?? true))) {
+      return const FbPage(hasBack: false, body: Center(child: FbSpinner()));
+    }
+    ref.watch(sharesProvider);
+    final given = _given;
     final others = family?.others ?? const <Member>[];
     final count = [
       for (final member in others)
@@ -126,7 +153,10 @@ class _SharingPageState extends ConsumerState<SharingPage> {
     ];
     final tellsAdmins =
         family?.me.role == Role.child &&
-        admins.any((admin) => _modeFor(family!, admin) != ShareMode.precise);
+        admins.any((admin) {
+          final mode = _modeFor(family!, admin);
+          return mode != ShareMode.precise && mode != given[admin.id];
+        });
     return FbPage(
       // Joining cannot be undone from here, and whoever leaves shares with nobody. Only
       // somebody who was inside before comes from the map.
@@ -145,6 +175,15 @@ class _SharingPageState extends ConsumerState<SharingPage> {
                   busy: _busy,
                   onPressed: () => _save(family),
                 ),
+                // Nobody has to wait here for the internet: the map asks again.
+                if (_problem != null) ...[
+                  const SizedBox(height: FbSpace.x2),
+                  FbButton.quiet(
+                    l10n.coreNotNow,
+                    expand: true,
+                    onPressed: _busy ? null : _goOn,
+                  ),
+                ],
               ],
             ),
       body: Column(

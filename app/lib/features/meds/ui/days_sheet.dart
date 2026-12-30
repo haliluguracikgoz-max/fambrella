@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:fambrella/features/meds/data/med.dart';
+import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/features/meds/ui/count_field.dart';
-import 'package:fambrella/features/meds/ui/meds_words.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 

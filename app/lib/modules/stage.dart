@@ -68,11 +68,16 @@ String? gate(AppStage stage, String path) {
   // ended or the app has not finished opening.
   if (under(Links.emergency) || under('/sos')) return null;
   final isInvite = under('/i');
+  final isForOneMoreFamily = const {
+    Links.newFamily,
+    Links.joinFamily,
+    Links.startSharing,
+  }.contains(path);
   final isEntry =
       under(Links.welcome) ||
       under(Links.signIn) ||
       under(Links.opening) ||
-      under(Links.start);
+      under(Links.start) && !isForOneMoreFamily;
   switch (stage) {
     case AppStage.signedOut:
       final fits = under(Links.welcome) || under(Links.signIn);
@@ -82,13 +87,18 @@ String? gate(AppStage stage, String path) {
     case AppStage.opening:
       return path == Links.opening ? null : Links.opening;
     case AppStage.noFamily:
-      final fits = under(Links.start) || under(Links.settings) || isInvite;
+      final fits =
+          under(Links.start) ||
+          under(Links.settings) ||
+          under(Links.devices) ||
+          isInvite;
       return fits ? null : Links.start;
     case AppStage.setup:
       // Somebody else's emergency cannot wait for our permissions.
       final fits =
           under(Links.start) ||
           under(Links.settings) ||
+          under(Links.devices) ||
           under(Links.locationDisclosure) ||
           under(Links.smsDisclosure) ||
           under(Links.inviteSomebody) ||

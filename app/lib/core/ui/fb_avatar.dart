@@ -118,7 +118,9 @@ class FbAvatar extends StatelessWidget {
   });
 
   final String name;
-  final int colorIndex;
+
+  /// Null for somebody who is not in the family: they have no colour.
+  final int? colorIndex;
   final String? photoUrl;
   final double size;
   final FbPersonState state;
@@ -134,8 +136,12 @@ class FbAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final photo = FbPhotos.maybe(context, photoUrl);
-    final tint = context.colors.tint(colorIndex);
+    final (tint, onTint) = switch (colorIndex) {
+      final index? => (c.tint(index), FbColors.inkOnTint),
+      null => (c.plus, c.ink),
+    };
     final letter = Center(
       child: Text(
         initial(name),
@@ -147,7 +153,7 @@ class FbAvatar extends StatelessWidget {
           fontSize: size * 0.42,
           height: 1,
           leadingDistribution: TextLeadingDistribution.even,
-          color: FbColors.inkOnTint,
+          color: onTint,
         ),
       ),
     );
@@ -371,9 +377,7 @@ class FbMoreFaces extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: context.colors.isDark
-          ? const Color(0xFF33405C)
-          : const Color(0xFFDEE3ED),
+      color: context.colors.plus,
     ),
     // The plus stands before the number in Arabic as well.
     child: Text(
