@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:fb_core/fb_core.dart';
@@ -92,4 +93,22 @@ void main() {
     final unknown = LinkState.fromJson({'connected': false, 'reason': 'new'});
     expect(unknown.reason, isNull);
   });
+
+  test(
+    'paused starts with the present state and follows every change',
+    () async {
+      answer((call) => call.method == 'paused' ? true : null);
+      const events = EventChannel('online.fambrella/core/events');
+      messenger.setMockStreamHandler(
+        events,
+        MockStreamHandler.inline(
+          onListen: (_, sink) => Timer(const Duration(milliseconds: 50), () {
+            sink.success(jsonEncode({'kind': 'paused', 'paused': false}));
+          }),
+        ),
+      );
+      addTearDown(() => messenger.setMockStreamHandler(events, null));
+      expect(await FbCore.instance.paused.take(2).toList(), [true, false]);
+    },
+  );
 }
