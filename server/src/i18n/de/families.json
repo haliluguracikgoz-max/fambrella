@@ -14,7 +14,7 @@
   "yourPhone": "Die Familie sieht jetzt diese Nummer: {phone}",
   "noPhone": "Die Familie hat jetzt keine Nummer mehr von dir. Ohne Internet kann dich ein SOS nicht per SMS erreichen.",
   "simpleOn": "{name} hat bei dir die einfache Ansicht eingeschaltet",
-  "simpleOnBody": "Die App öffnet sich jetzt mit großen Tasten. In den Einstellungen kannst du das wieder ändern.",
+  "simpleOnBody": "Die App öffnet sich jetzt mit großen Knöpfen. In den Einstellungen kannst du das wieder ändern.",
   "simpleOff": "{name} hat bei dir die einfache Ansicht ausgeschaltet",
   "simpleOffBody": "Die App öffnet sich wieder mit allen Seiten. In den Einstellungen kannst du das ändern.",
   "changedProfile": "{name} hat geändert, wie dich die Familie sieht",

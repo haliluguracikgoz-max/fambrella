@@ -42,18 +42,18 @@ class UnsentMessage {
   final VoiceNote? voice;
   final DateTime writtenAt;
 
-  /// The server does not take it. It stays until the person decides.
+  /// The server does not take it, or it is too late. It stays until the person decides.
   final bool isRefused;
 
   /// Why, in the words of the server.
   final String? problem;
 
-  /// After this long nobody believes any more that it will go by itself.
-  static const _patience = Duration(hours: 24);
+  /// After this long it is not true any more ("Fetch me from the station"), so it does
+  /// not go by itself.
+  static const lasts = Duration(hours: 24);
 
   /// It needs the person now.
-  bool isStuck(DateTime now) =>
-      isRefused || now.difference(writtenAt) >= _patience;
+  bool isStuck(DateTime now) => isRefused || now.difference(writtenAt) >= lasts;
 }
 
 /// What waits in a conversation, oldest first.
