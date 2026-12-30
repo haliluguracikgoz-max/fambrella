@@ -57,6 +57,12 @@ declare module './bus.ts' {
     'device.unreachable': { userId: string; deviceId: string; lastSeenAt: Date; seenBy: string[] | null };
     /** Heard again after `device.unreachable` or `device.powerOff`. `seenBy` as there. */
     'device.back': { userId: string; deviceId: string; at: Date; seenBy: string[] | null };
+    /**
+     * A silent SOS is over or became loud, and these members, in all families of the person, hear of them again. What
+     * they missed since `from` may be told to them now, but as if it had happened at `at`: for them the phone has only
+     * just found its connection again.
+     */
+    'silence.over': { userId: string; memberIds: string[]; from: Date; at: Date };
     /** A phone confirmed something about an envelope. Each state is announced once. */
     'link.receipt': {
       envelopeId: string;
@@ -74,6 +80,8 @@ declare module './bus.ts' {
       /** The member who received it. */
       memberId: string | null;
     };
+    /** The person is in another time zone now: their day, their hours and their times of day have moved. */
+    'person.timezone': { userId: string; timezone: string };
     'member.joined': { familyId: string; memberId: string; userId: string };
     /**
      * Left or was removed. The row still exists with status `left`. `gone`: the account or the whole family is being

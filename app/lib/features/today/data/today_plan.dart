@@ -13,9 +13,15 @@ class TodayPlan {
     required this.timed,
     required this.tasks,
     required this.litId,
+    required this.mainId,
   });
 
-  factory TodayPlan.of(Iterable<TodayItem> items, DateTime now) {
+  /// What is in [fresh] was done just now and stays in its place for a moment.
+  factory TodayPlan.of(
+    Iterable<TodayItem> items,
+    DateTime now, {
+    Set<String> fresh = const {},
+  }) {
     final running = items
         .where(_isRunning)
         .sortedBy<num>((item) => item.status.index);
@@ -24,16 +30,22 @@ class TodayPlan {
         .where((item) => item.at != null)
         .sortedBy<DateTime>((item) => item.at!);
     final untimed = rest.where((item) => item.at == null);
+    final tasks = untimed.where((item) => item.onTick != null);
 
     final lit = running.firstOrNull ?? _next(timed, now);
 
     // Of what is done only one entry may stand above the lit one, otherwise what
-    // matters would slide down during the day.
+    // matters would slide down during the day. A task without a time has no place of its
+    // own any more.
+    bool isOver(TodayItem item) =>
+        item.status == TodayStatus.done && !fresh.contains(item.id);
     final before = lit != null && timed.contains(lit)
         ? timed.takeWhile((item) => item != lit)
         : timed.takeWhile((item) => !item.at!.isAfter(now));
-    final done = before.where((item) => item.status == TodayStatus.done);
-    final folded = done.length > 1 ? done.toList() : const <TodayItem>[];
+    final over = [...before.where(isOver), ...tasks.where(isOver)];
+    final folded = over.length > 1 || over.any((item) => item.at == null)
+        ? over
+        : const <TodayItem>[];
 
     return TodayPlan._(
       running: running,
@@ -41,8 +53,13 @@ class TodayPlan {
       folded: folded,
       timed: [...timed.whereNot(folded.contains)],
       // In the order they came: nothing moves away under the finger that ticks it.
-      tasks: [...untimed.where((item) => item.onTick != null)],
+      tasks: [...tasks.whereNot(folded.contains)],
       litId: lit?.id,
+      mainId:
+          lit?.id ??
+          timed
+              .firstWhereOrNull((item) => item.status == TodayStatus.missed)
+              ?.id,
     );
   }
 
@@ -52,7 +69,7 @@ class TodayPlan {
   /// A birthday, a holiday.
   final List<TodayItem> allDay;
 
-  /// Done earlier today and replaced by one line.
+  /// Done and replaced by one line.
   final List<TodayItem> folded;
 
   /// In the order of the day.
@@ -64,12 +81,9 @@ class TodayPlan {
   /// The one entry that is now, if any.
   final String? litId;
 
-  bool get isEmpty =>
-      running.isEmpty &&
-      allDay.isEmpty &&
-      folded.isEmpty &&
-      timed.isEmpty &&
-      tasks.isEmpty;
+  /// Whose button is the filled one. There is never more than one: that of the lit entry,
+  /// or as long as nothing is lit that of the first missed one.
+  final String? mainId;
 
   static bool _isRunning(TodayItem item) =>
       item.status == TodayStatus.running ||

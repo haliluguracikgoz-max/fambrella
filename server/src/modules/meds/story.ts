@@ -40,7 +40,7 @@ export async function createStories() {
     for (const person of Object.values<TestMember>(people)) {
       present.push(person);
       // All phones speak at the same time and seldom, so that a week passes quickly.
-      await person.phone.online({ keepaliveSec: 900 });
+      await person.phone.online({ keepaliveSec: 480 });
     }
     kit.clear();
     return people;

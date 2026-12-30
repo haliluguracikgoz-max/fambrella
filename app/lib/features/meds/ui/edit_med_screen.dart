@@ -351,7 +351,6 @@ class _EditorState extends ConsumerState<_Editor> {
               FbRow(
                 icon: FbIcons.pill,
                 title: words.amount(_dose, _note),
-                chevron: false,
                 onTap: () => unawaited(_changeAmount()),
               ),
               FbRow(
@@ -362,7 +361,6 @@ class _EditorState extends ConsumerState<_Editor> {
                   end: dates.end,
                   today: widget.meds.today,
                 ),
-                chevron: false,
                 onTap: () => unawaited(_changeDays()),
               ),
               _BoxRow(
@@ -443,7 +441,6 @@ class _BoxRow extends StatelessWidget {
     titleColor: isEmpty ? context.colors.inkSoft : null,
     subtitle: subtitle,
     subtitleColor: isLow ? context.colors.warn : null,
-    chevron: false,
     onTap: onTap,
   );
 }

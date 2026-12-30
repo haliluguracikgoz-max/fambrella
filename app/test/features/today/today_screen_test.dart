@@ -1,4 +1,5 @@
 import 'package:fambrella/features/mood/ui/mood_today.dart';
+import 'package:flutter/material.dart';
 
 import '../../support/app.dart';
 import '../mood/mood_samples.dart';
@@ -12,7 +13,7 @@ void main() {
     teachMoods(app, answered: false);
     teachToday(
       app,
-      (_, ref) => TodayItems([
+      items: (_, ref) => TodayItems([
         task('Kombi servisini ara'),
         event(15, 30, 'Diş hekimi', people: people(ref, ['can'])),
         birthday('Nermin 71 yaşında'),
@@ -42,12 +43,119 @@ void main() {
     expect(find.text('Aldım'), findsNothing);
   });
 
+  testApp('a missed dose keeps its answer, but only what is lit is filled', (
+    tester,
+    app,
+  ) async {
+    final isAsked = StateProvider((ref) => true);
+    teachMoods(app);
+    teachToday(
+      app,
+      items: (_, ref) => TodayItems([
+        dose(8, 30, TodayStatus.missed),
+        if (ref.watch(isAsked))
+          question('Nasılsın?', from: people(ref, ['nermin'])),
+      ]),
+    );
+    await app.open(tester, path: Links.today);
+    await tester.settle();
+    Color? fill(String label) => tester
+        .widget<FbTap>(
+          find
+              .ancestor(of: find.text(label), matching: find.byType(FbTap))
+              .first,
+        )
+        .color;
+    final action = fill('İyiyim');
+    expect(fill('Aldım'), isNot(action));
+    // It is too late for that.
+    expect(find.text('10 dk ertele'), findsNothing);
+
+    app.read(isAsked.notifier).state = false;
+    await tester.settle();
+    expect(fill('Aldım'), action);
+  });
+
+  testApp('what is ticked stays for a moment, and then it folds', (
+    tester,
+    app,
+  ) async {
+    final done = StateProvider((ref) => <String>{});
+    teachMoods(app);
+    teachToday(
+      app,
+      items: (_, ref) {
+        final ticked = ref.watch(done);
+        return TodayItems([
+          for (final title in const ['Fatura öde', 'Kombi servisini ara'])
+            task(
+              title,
+              isDone: ticked.contains(title),
+              onTick: (on) => ref
+                  .read(done.notifier)
+                  .update((d) => on ? {...d, title} : ({...d}..remove(title))),
+            ),
+        ]);
+      },
+    );
+    await app.open(tester, path: Links.today);
+    await tester.settle();
+    Future<void> tick(String title) => tester.tapAt(
+      tester.getTopLeft(find.text(title)) - const Offset(40, -12),
+    );
+
+    await tick('Fatura öde');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(app.read(done), {'Fatura öde'});
+    expect(find.text('Fatura öde'), findsOneWidget);
+    // The wrong one: it is still there and can be taken back.
+    await tick('Fatura öde');
+    await tester.pump(const Duration(seconds: 3));
+    await tester.settle();
+    expect(find.text('Fatura öde'), findsOneWidget);
+    expect(find.text('1 tamamlandı'), findsNothing);
+
+    await tick('Fatura öde');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('1 tamamlandı'), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.settle();
+    expect(find.text('Fatura öde'), findsNothing);
+
+    // Later it can be taken back too.
+    await tester.tap(find.text('1 tamamlandı'));
+    await tester.settle();
+    await tick('Fatura öde');
+    await tester.settle();
+    expect(app.read(done), isEmpty);
+    expect(find.text('Fatura öde'), findsOneWidget);
+  });
+
   testApp('with nothing it is a quiet day', (tester, app) async {
     teachMoods(app);
+    teachToday(app);
     await app.open(tester, path: Links.today);
     await tester.settle();
     expect(find.text('Bugün sakin'), findsOneWidget);
     expect(find.byIcon(FbIcons.plus), findsNothing);
+  });
+
+  // The only one with what the real features add. A new one teaches its empty answer.
+  testApp('with all features and nothing to do it is a quiet day too', (
+    tester,
+    app,
+  ) async {
+    teachMoods(app);
+    for (final none in const ['meds', 'doses']) {
+      app.server.answer('GET $familyPath/$none', listToJson([]));
+    }
+    await app.open(tester, path: Links.today);
+    await tester.settle();
+    expect(
+      find.text('Bugün sakin'),
+      findsOneWidget,
+      reason: 'Nobody has taught the server ${app.server.unanswered}',
+    );
   });
 
   testApp('a second tap out of habit does not take the next dose', (
@@ -56,19 +164,23 @@ void main() {
   ) async {
     final taken = StateProvider((ref) => <String>{});
     teachMoods(app);
-    teachToday(app, (_, ref) {
-      final done = ref.watch(taken);
-      return TodayItems([
-        for (final (minute, name) in const [(0, 'Vitamin'), (15, 'Demir')])
-          dose(
-            9,
-            minute,
-            done.contains(name) ? TodayStatus.done : TodayStatus.due,
-            name: name,
-            onTaken: () => ref.read(taken.notifier).update((d) => {...d, name}),
-          ),
-      ]);
-    });
+    teachToday(
+      app,
+      items: (_, ref) {
+        final done = ref.watch(taken);
+        return TodayItems([
+          for (final (minute, name) in const [(0, 'Vitamin'), (15, 'Demir')])
+            dose(
+              9,
+              minute,
+              done.contains(name) ? TodayStatus.done : TodayStatus.due,
+              name: name,
+              onTaken: () =>
+                  ref.read(taken.notifier).update((d) => {...d, name}),
+            ),
+        ]);
+      },
+    );
     await app.open(tester, path: Links.today);
     await tester.settle();
     await tester.tap(find.text('Aldım'));
@@ -88,7 +200,7 @@ void main() {
     teachMoods(app);
     teachToday(
       app,
-      (_, _) => TodayItems([
+      items: (_, _) => TodayItems([
         dose(6, 0, TodayStatus.done, name: 'Vitamin'),
         dose(8, 0, TodayStatus.done, name: 'Demir'),
         dose(9, 30, TodayStatus.due),
@@ -110,7 +222,7 @@ void main() {
     app,
   ) async {
     teachMoods(app);
-    teachToday(app, (_, _) => TodayItems([event(11, 0, 'Diş hekimi')]));
+    teachToday(app, items: (_, _) => TodayItems([event(11, 0, 'Diş hekimi')]));
     await app.open(tester, path: Links.today);
     await tester.settle();
     FbTimeState state() =>
@@ -129,7 +241,6 @@ void main() {
     final hasMeds = StateProvider((ref) => false);
     teachToday(
       app,
-      (_, _) => const TodayItems([]),
       adds: [
         TodayAdd(
           order: 20,
@@ -172,7 +283,7 @@ void main() {
     teachMoods(app);
     teachToday(
       app,
-      (_, ref) => TodayItems(
+      items: (_, ref) => TodayItems(
         ref.watch(others),
         problem: const ApiError(ApiErrorCode.unknown),
         refresh: () async => asked++,
@@ -187,8 +298,7 @@ void main() {
     app.read(others.notifier).state = [event(15, 30, 'Diş hekimi')];
     await tester.settle();
     expect(find.text('Diş hekimi'), findsOneWidget);
-    expect(find.text('Listenin bir kısmı eksik'), findsOneWidget);
-    await tester.tap(find.text('Tekrar dene'));
+    await tester.tap(find.textContaining('Listenin bir kısmı yüklenemedi.'));
     expect(asked, 2);
   });
 
@@ -197,7 +307,7 @@ void main() {
     teachMoods(app);
     teachToday(
       app,
-      (_, _) => TodayItems([
+      items: (_, _) => TodayItems([
         event(15, 30, 'Diş hekimi'),
       ], refresh: () async => asked++),
     );

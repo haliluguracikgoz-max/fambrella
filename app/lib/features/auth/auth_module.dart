@@ -8,8 +8,15 @@ import 'package:fambrella/modules/modules.dart';
 final authModule = FeatureModule(
   name: 'auth',
   routes: [
-    GoRoute(path: Links.welcome, builder: (_, _) => const WelcomeScreen()),
-    GoRoute(path: Links.signIn, builder: (_, _) => const AddressScreen()),
+    GoRoute(
+      path: Links.welcome,
+      pageBuilder: (_, state) =>
+          fbStepPage(state, const WelcomeScreen(), hasUmbrella: true),
+    ),
+    GoRoute(
+      path: Links.signIn,
+      pageBuilder: (_, state) => fbStepPage(state, const AddressScreen()),
+    ),
     GoRoute(
       path: CodeScreen.path,
       // Without a code underway there is nothing to enter.
@@ -17,7 +24,7 @@ final authModule = FeatureModule(
           ProviderScope.containerOf(context).read(sentCodeProvider) == null
           ? Links.signIn
           : null,
-      builder: (_, _) => const CodeScreen(),
+      pageBuilder: (_, state) => fbStepPage(state, const CodeScreen()),
     ),
   ],
 );

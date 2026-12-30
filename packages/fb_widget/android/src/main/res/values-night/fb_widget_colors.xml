@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dark colours of docs/DESIGN.md, as far as the widgets need them. Calm is a button that waits. -->
+<resources>
+    <color name="fb_widget_ink">#F2F4F9</color>
+    <color name="fb_widget_ink_soft">#A3ADC4</color>
+    <color name="fb_widget_calm">#1B2740</color>
+    <color name="fb_widget_edge">#1B2740</color>
+    <color name="fb_widget_action">#F2F4F9</color>
+    <color name="fb_widget_on_action">#141E33</color>
+    <color name="fb_widget_sun">#FFC42E</color>
+    <color name="fb_widget_on_sun">#141E33</color>
+    <color name="fb_widget_canopy">#1B2740</color>
+    <color name="fb_widget_on_canopy">#F2F4F9</color>
+    <color name="fb_widget_sos_red">#FF5D70</color>
+    <color name="fb_widget_on_sos">#141E33</color>
+    <color name="fb_widget_sos_text">#FF8A97</color>
+    <color name="fb_widget_safe">#4FCB9A</color>
+    <color name="fb_widget_on_safe">#141E33</color>
+    <color name="fb_widget_press">#33F2F4F9</color>
+</resources>

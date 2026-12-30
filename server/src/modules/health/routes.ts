@@ -18,7 +18,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
       ({ me, params, body }) => writeCard(ctx, me, params.mid, body),
     );
   });
-  // Stands in for `PUT /me/consents/:kind` of the module `me`.
+  // Until the module `me` answers `PUT /me/consents/:kind`.
   await userRoutes(app, ctx, (routes) => {
     routes.put(
       '/me/consents/health',

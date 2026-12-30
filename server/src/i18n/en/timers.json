@@ -1,1 +1,27 @@
-{}
+{
+  "ok": "I'm OK",
+  "moreTime": "{minutes} more minutes",
+  "call": "Call",
+  "one": "{name}",
+  "two": "{name} and {other}",
+  "more": "{name} and {count} others",
+  "family": "your family",
+  "both": "{first} · {second}",
+  "soonTitle": "Almost time",
+  "dueTitle": "Time's up",
+  "dueBody": "If you don't say “I'm OK”, {who} will be told.",
+  "stopped": "Timer stopped.",
+  "newEnd": "The new end is {time}.",
+  "alertTitle": "{name} isn't answering",
+  "ranOut": "Their safety timer ran out",
+  "ranOutFor": "Their safety timer for “{note}” ran out",
+  "nobodyReached": "Their safety timer ran out, and we couldn't reach the people they chose.",
+  "endTitle": "{name} is OK",
+  "endNow": "They said “I'm OK”, and the safety timer has stopped.",
+  "endAt": "They said “I'm OK” at {time}. The safety timer has stopped.",
+  "extended": "They gave the safety timer more time. The new end is {time}.",
+  "overBody": "The alert has ended by itself. If you haven't heard from them, call now.",
+  "notYourself": "Choose somebody other than yourself.",
+  "alreadyRunning": "You already have a timer running.",
+  "over": "This timer is over."
+}

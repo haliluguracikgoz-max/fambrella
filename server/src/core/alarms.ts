@@ -203,7 +203,7 @@ export function createAlarms(ctx: Ctx): Alarms {
           .from(envelopes)
           .innerJoin(devices, eq(devices.id, envelopes.deviceId))
           .where(and(eq(devices.userId, userId), eq(envelopes.memberId, id), eq(envelopes.replaceKey, tag)))
-          .orderBy(desc(envelopes.createdAt))
+          .orderBy(desc(envelopes.number))
           .limit(1);
         await countAsReached(ctx, {
           tag,

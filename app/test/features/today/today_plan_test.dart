@@ -25,25 +25,17 @@ void main() {
 
     expect(ids(plan.running), ['Nasılsın?', 'İşe yolculuk']);
     expect(ids(plan.allDay), ['Nermin']);
-    expect(plan.folded, isEmpty);
-    expect(ids(plan.timed), [
-      'Vitamin',
-      'Antibiyotik',
-      'Diş hekimi',
-      'Akşam yemeği',
-    ]);
-    expect(ids(plan.tasks), [
-      'Kombi servisini ara',
-      'Mandalina al',
-      'Fatura öde',
-    ]);
+    expect(ids(plan.folded), ['Vitamin', 'Mandalina al']);
+    expect(ids(plan.timed), ['Antibiyotik', 'Diş hekimi', 'Akşam yemeği']);
+    expect(ids(plan.tasks), ['Kombi servisini ara', 'Fatura öde']);
     expect(plan.litId, 'question');
   });
 
   test('with nothing', () {
     final plan = TodayPlan.of(const [], now);
-    expect(plan.isEmpty, isTrue);
+    expect(plan.timed, isEmpty);
     expect(plan.litId, isNull);
+    expect(plan.mainId, isNull);
   });
 
   group('exactly one thing is lit', () {
@@ -86,6 +78,21 @@ void main() {
     });
   });
 
+  test(
+    'one button is filled: of what is lit, otherwise of what was missed',
+    () {
+      final missed = [
+        dose(8, 0, TodayStatus.missed, name: 'A'),
+        dose(9, 0, TodayStatus.missed, name: 'B'),
+      ];
+      expect(TodayPlan.of(missed, now).mainId, 'dose-A-8:0');
+      expect(
+        TodayPlan.of([...missed, question('Nasılsın?')], now).mainId,
+        'question',
+      );
+    },
+  );
+
   group('what is done', () {
     test('stands above the lit one as long as it is one', () {
       final plan = TodayPlan.of([
@@ -107,6 +114,27 @@ void main() {
       expect(ids(plan.folded), ['A', 'B']);
       // A missed dose never folds.
       expect(ids(plan.timed), ['C', 'D', 'E']);
+    });
+
+    test('has no place of its own any more when it was a task', () {
+      final plan = TodayPlan.of([
+        task('Fatura öde', isDone: true),
+        task('Mandalina al'),
+      ], now);
+      expect(ids(plan.folded), ['Fatura öde']);
+      expect(ids(plan.tasks), ['Mandalina al']);
+    });
+
+    test('stays where it is for a moment', () {
+      final items = [
+        dose(6, 0, TodayStatus.done, name: 'A'),
+        dose(7, 0, TodayStatus.done, name: 'B'),
+        task('Fatura öde', isDone: true),
+      ];
+      final plan = TodayPlan.of(items, now, fresh: {items[1].id, items[2].id});
+      expect(plan.folded, isEmpty);
+      expect(ids(plan.timed), ['A', 'B']);
+      expect(ids(plan.tasks), ['Fatura öde']);
     });
 
     test('folds too when something runs or nothing is lit', () {

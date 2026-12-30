@@ -4,7 +4,7 @@ Flutter 3.41.9, Android first. Read `docs/DESIGN.md` and `docs/SCREENS.md` for h
 
 ```
 lib/core      machinery: ui, theme, l10n, api, outbox, live, map, native
-lib/domain    what everybody shares: session, family, members, presence, shares, places
+lib/domain    what everybody shares: session, family, members, presence, shares, places, check-ins
 lib/modules   how a feature plugs in: FeatureModule, Links, startSos, PersonQuickActions
 lib/features  one folder per feature, nobody edits another one's
 lib/app       start, router, tabs, menu
@@ -21,14 +21,17 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
    - Reading: `cachedRead` (`cachedReadBy` with an id). It answers from the cache first, works offline and reloads on the live messages in `refreshOn`; `patch` applies a message without asking again.
    - Writing what must not be lost (a message, a dose, "İyiyim", a mood): `ref.read(outboxProvider).add(…)`. With `unsent:` in the read the change is on screen at once, also after a restart without internet.
    - What has to happen **now**, or not at all ("Yardım lazım", a siren, a question, a timer, a trip): `ref.read(apiProvider).sendNow('POST', path, body: …)`. One try, an answer within eight seconds, never the outbox. When it throws, say at once that it did not work and what else helps. The outbox refuses such writes.
+   - "Nasılsın?" and "İyiyim" exist once, in `domain/checkins`: `questionToMeProvider`, `openQuestionProvider(memberId)`, `ref.read(checkinActionsProvider).sayOk(…)` and `.ask(…)`. "Yardım lazım" is `callForHelp(context, ref, checkinId)`, which turns into an SOS when the family cannot be told. In tests `app.server.checkins([checkinJson(…)])`.
    - Writing a setting: `notifier.change(next, send)`, which goes back by itself when the server refuses.
    - Today is `ref.watch(dayProvider)`, now is `clock.now()`, never `DateTime.now()`.
    - Native calls: `fbCoreProvider`, `fbAlertProvider`, `fbLocationProvider`, `fbWidgetProvider`. Wrap what may fail quietly in `quietly(…)`.
    - Rights: `family.canSee(member, Private.meds)`, `family.canEdit(member, Editable.safety)`, `family.rolesFor(member)`. Never compare roles yourself, and offer nothing the server would refuse.
    - What costs other phones battery goes on only while `ref.read(lastTouchProvider).isHere`.
 3. **`ui/`** uses `core/ui`: `FbPage`, `FbGroup` with `FbRow`, `FbTimeRow` for everything with a time, `FbData` for loading, error, offline and empty. Colours, type and distances only from `context.colors`, `context.type`, `FbSpace`. Only `start` and `end`, never `left` and `right`.
+   A row has no arrow. `arrow: true` only behind a line that reads as a mere statement ("Bugün"). One of several is an `FbChoiceRow` in a plain column, what something means is `FbPoints`, yes and no of the same weight are `FbAnswers`, a question on top of a page is `confirmFb` or an `FbSheet`.
+   **No word is cut or broken, something else gives way.** Every title is an `FbTitle` (pages, sheets and messages do it by themselves): it shrinks when a word is wider than the line. `value` and faces go below the words of a row. Two buttons side by side are `FbTwoButtons`, days and lengths of time an `FbChipRow`, a picture on a page is an `FbPictureAbove`, names below faces come from `namesThatFit`. Never use `maxLines` with dots, except for text somebody else wrote.
    **What is drawn outside the box of its parent never feels a finger**: no `Positioned` with a height of 0, no `Transform.translate` or negative offset around something that can be tapped. Give it a box of its own size.
-4. **Texts** go to `l10n/<name>_tr.arb` and `l10n/<name>_en.arb`, every key begins with the name of the feature. Then run `dart run tool/l10n.dart` and use `context.l10n.moodTitle`. Times, durations, distances, percentages and lists of names come from `context.format`. Never glue sentences together, never put a suffix on a name.
+4. **Texts** go to `l10n/<name>_tr.arb` and `l10n/<name>_en.arb`, every key begins with the name of the feature. Then run `dart run tool/l10n.dart` and use `context.l10n.moodWeekTitle`. Times, durations, distances, percentages and lists of names come from `context.format`. Never glue sentences together, never put a suffix on a name. A number and its short word get a no-break space (U+00A0) by themselves, in texts and in `context.format`; in tests that import `support/app.dart`, `find.text('5 dk önce')` and `expect(words, '5 dk önce')` know that. What is dialled, typed or read out goes through `context.format.isolate`, or it turns around in Arabic; `FbRow`, `FbTimeRow` and `FbTextField` do it for what they show.
 
 ## Two pages with a rule
 
@@ -75,7 +78,7 @@ From this folder, after `source ../tool/env.sh`:
 |---|---|
 | `dart run tool/l10n.dart` | merge the texts, once after a checkout and after every change |
 | `bash ../tool/heavy.sh flutter flutter test test/features/mood` | tests and pictures of one feature |
-| `bash ../tool/heavy.sh flutter flutter analyze` | must say nothing |
+| `bash ../tool/check.sh app shots` | analyzer, format and all tests on GitHub, brings the pictures to `build/shots` |
 | `dart format lib test tool` | |
 | `bash tool/check.sh` | all of it, also with every part left out; before every commit to `main` |
 | `bash ../tool/heavy.sh gradle flutter build apk --debug --dart-define-from-file=config/local.json` | |

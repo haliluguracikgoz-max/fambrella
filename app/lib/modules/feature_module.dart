@@ -24,6 +24,7 @@ class FeatureModule {
     this.menu = const [],
     this.today,
     this.personActions = const [],
+    this.personHeadline,
     this.homeBanners,
     this.mapLayer,
     this.personSettings = const [],
@@ -51,6 +52,15 @@ class FeatureModule {
 
   /// What one can do with a person, on the map sheet and on the person page.
   final List<PersonAction> personActions;
+
+  /// What it has to say about somebody that is worth more than where they are. Null when
+  /// there is nothing.
+  final PersonHeadline? Function(
+    BuildContext context,
+    WidgetRef ref,
+    Member member,
+  )?
+  personHeadline;
 
   /// What is urgent right now, above the map. Return only what is true at the moment.
   final List<HomeBanner> Function(WidgetRef ref)? homeBanners;
@@ -137,7 +147,8 @@ class TodaySource {
   /// Entries of the day, in any order.
   final TodayItems Function(BuildContext context, WidgetRef ref)? items;
 
-  /// Something below the list, for example "Bugün nasılsın?".
+  /// Something below the list, for example "Bugün nasılsın?". It keeps the distance of
+  /// [FbSpace.group] itself, because what one touches may reach into it.
   final Widget? Function(BuildContext context, WidgetRef ref)? footer;
 
   /// What the "+" at the top offers.
@@ -250,9 +261,10 @@ class TodayItem {
     this.at,
     this.status = TodayStatus.open,
     this.icon,
+    this.person,
     this.detail,
     this.people = const [],
-    this.actions,
+    this.actions = const [],
     this.onTick,
     this.onTap,
   });
@@ -268,19 +280,35 @@ class TodayItem {
   /// Only shown while it is running or lasts all day, where the others have their time.
   final IconData? icon;
 
+  /// Whose birthday it is. The face stands where the others have their time, [icon] at
+  /// the end.
+  final Member? person;
+
   /// One line below: "1 kapsül, tok karnına".
   final String? detail;
 
-  /// Who takes part, without the person who uses this phone.
+  /// Who takes part or who asks, without the person who uses this phone.
   final List<Member> people;
 
-  /// `FbButton`s with `dense: true` for the entry that is lit or missed. The first is
-  /// the filled one, the others are quiet.
-  final List<Widget> Function(BuildContext context)? actions;
+  /// What one can do, shown while the entry is lit. The first is the answer one expects;
+  /// a missed entry keeps only this one.
+  final List<TodayAction> actions;
 
   /// Makes it a task: its circle was touched.
   final ValueChanged<bool>? onTick;
   final VoidCallback? onTap;
+}
+
+/// A button of an entry: "Aldım", "10 dk ertele".
+@immutable
+class TodayAction {
+  const TodayAction(this.label, {required this.onPressed, this.isBusy = false});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  /// Still waiting for the server.
+  final bool isBusy;
 }
 
 /// Something one can do with a person.
@@ -325,6 +353,29 @@ class PersonAction {
   bool showsFor(FamilyState family, Member member) =>
       isVisible?.call(family, member) ??
       (member.isActive && !family.isMe(member));
+}
+
+/// Stands on the sheet of a person instead of "Zeynep yolda" and the line below it.
+@immutable
+class PersonHeadline {
+  const PersonHeadline({
+    required this.title,
+    required this.rank,
+    this.line,
+    this.link,
+  });
+
+  /// "Zeynep 18:25 gibi evde"
+  final String title;
+
+  /// "900 m kaldı · 1 dk önce"
+  final String? line;
+
+  /// Where it leads, for example to the trip.
+  final String? link;
+
+  /// Of several the highest is shown. Leave gaps: 10 for a trip, 20, 30.
+  final int rank;
 }
 
 /// The most urgent first.

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { devices, members } from '../../db/schema/index.ts';
 import type { Ctx } from '../ctx.ts';
 import type { DeviceCaller } from '../identity.ts';
+import { batteryNews } from '../phones.ts';
 import type { Peer, Socket } from '../socket.ts';
 import { plus, type Clock } from '../time.ts';
 import { createEnvelopes, type EnvelopeDraft, type Whose } from './envelopes.ts';
@@ -76,8 +77,9 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     await ctx.phones.heard(device, {
       protection: hello.protection,
       ...(hello.configVersion !== null && { configVersion: hello.configVersion }),
-      ...(hello.battery && { batteryPct: hello.battery.pct, batteryCharging: hello.battery.charging }),
+      ...batteryNews(hello.battery),
     });
+    await ctx.phones.inTimezone(device, hello.timezone);
     hub.welcome(connection, {
       type: 'welcome',
       serverTime: ctx.clock.now(),
@@ -178,7 +180,11 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     hush: (userId) =>
       ctx.afterCommit(async () => {
         for (const connection of hub.all()) {
-          if (connection.device.userId === userId && connection.helloBy === null) await refill(connection);
+          if (connection.device.userId !== userId || connection.helloBy !== null) continue;
+          await refill(connection);
+          // Whoever is left out of a silent SOS sees by its last word that the phone is there again. Afterwards it
+          // speaks in the pace of a phone that has just connected, and not in the one it had all the time.
+          hub.ask(connection);
         }
       }),
 

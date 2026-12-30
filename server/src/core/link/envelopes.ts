@@ -184,7 +184,7 @@ export function createEnvelopes(ctx: Ctx) {
         .returning({ id: table.id, deviceId: table.deviceId });
     },
 
-    /** Emergencies first, then by time. */
+    /** Emergencies first, then in the order they were made. */
     async waiting(deviceId: string, limit: number, discreetOnly: boolean): Promise<Row[]> {
       return ctx.db
         .select({
@@ -196,7 +196,7 @@ export function createEnvelopes(ctx: Ctx) {
         })
         .from(table)
         .where(and(waitingFor(deviceId), discreetOnly ? isDiscreet : undefined))
-        .orderBy(sql`(${table.priority} = 'critical') desc`, asc(table.createdAt), asc(table.id))
+        .orderBy(sql`(${table.priority} = 'critical') desc`, asc(table.number))
         .limit(limit);
     },
 

@@ -79,6 +79,9 @@ class FbColors extends ThemeExtension<FbColors> {
   /// The one soft shadow, only for what floats above the map.
   final Color shadow;
 
+  /// The empty ring of a choice or a check. Stands out 3 to 1 on [card] and [ground].
+  Color get ring => inkSoft.withValues(alpha: 0.75);
+
   /// The one accent. Once per screen: the lit panel or the current item.
   Color get sun => sunColor;
   Color get onSun => inkOnTint;

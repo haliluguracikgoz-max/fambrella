@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_avatar.dart';
 import 'package:fambrella/core/ui/fb_page.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -131,23 +132,25 @@ class _FbAlertPageState extends State<FbAlertPage>
                                       widget.top!,
                                       const SizedBox(height: 28),
                                     ],
-                                    Semantics(
-                                      header: true,
-                                      child: FbBalancedText(
-                                        widget.title,
-                                        style: t.display.tinted(ink),
-                                      ),
+                                    FbTitle(
+                                      widget.title,
+                                      style: t.display.tinted(ink),
+                                      centered: true,
                                     ),
                                     if (line != null) ...[
                                       const SizedBox(height: 8),
-                                      FbBalancedText(
-                                        line,
-                                        style: t.heading
-                                            .copyWith(
-                                              fontWeight: FontWeight.w500,
-                                            )
-                                            .tabular
-                                            .tinted(ink),
+                                      FbWholeWords(
+                                        balanced: true,
+                                        child: Text(
+                                          line,
+                                          textAlign: TextAlign.center,
+                                          style: t.heading
+                                              .copyWith(
+                                                fontWeight: FontWeight.w500,
+                                              )
+                                              .tabular
+                                              .tinted(ink),
+                                        ),
                                       ),
                                     ],
                                     if (widget.below != null) ...[
@@ -220,54 +223,6 @@ class FbAlertFace extends StatelessWidget {
         size: size,
       ),
     ),
-  );
-}
-
-/// Text in the middle whose lines are about equally long.
-class FbBalancedText extends StatelessWidget {
-  const FbBalancedText(this.text, {this.style, super.key});
-
-  final String text;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, space) {
-      final resolved = DefaultTextStyle.of(context).style.merge(style);
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: resolved),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        locale: Localizations.maybeLocaleOf(context),
-      )..layout(maxWidth: space.maxWidth);
-      final lines = painter.computeLineMetrics().length;
-      var width = space.maxWidth;
-      if (lines > 1) {
-        // The narrowest box in which the text still takes the same number of lines.
-        var (low, high) = (space.maxWidth / 2, space.maxWidth);
-        while (high - low > 4) {
-          final middle = (low + high) / 2;
-          painter.layout(maxWidth: middle);
-          final fits =
-              painter.computeLineMetrics().length <= lines &&
-              painter.minIntrinsicWidth <= middle;
-          if (fits) {
-            high = middle;
-          } else {
-            low = middle;
-          }
-        }
-        width = high;
-      }
-      painter.dispose();
-      return Center(
-        heightFactor: 1,
-        child: SizedBox(
-          width: width,
-          child: Text(text, textAlign: TextAlign.center, style: resolved),
-        ),
-      );
-    },
   );
 }
 
