@@ -101,6 +101,40 @@ void main() {
     expect(position.maxScrollExtent, 0);
   });
 
+  testWidgets('a button that appears does not disturb who is writing', (
+    tester,
+  ) async {
+    var isTouched = false;
+    await pumpFb(
+      tester,
+      (_) => StatefulBuilder(
+        builder: (context, setState) => FbPage(
+          title: 'Not',
+          bottom: isTouched ? FbButton('Kaydet', onPressed: () {}) : null,
+          body: Column(
+            children: [
+              const SizedBox(height: 900),
+              TextField(onChanged: (_) => setState(() => isTouched = true)),
+              const SizedBox(height: 900),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byType(TextField));
+    await tester.pump(const Duration(seconds: 1));
+    final before = tester.getTopLeft(find.byType(TextField));
+
+    await tester.enterText(find.byType(TextField), 'S');
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Kaydet'), findsOneWidget);
+    expect(tester.getTopLeft(find.byType(TextField)), before);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.focusNode.hasFocus, isTrue);
+  });
+
   testWidgets('a message that is larger than the screen can be scrolled', (
     tester,
   ) async {
