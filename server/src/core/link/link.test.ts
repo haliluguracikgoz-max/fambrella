@@ -28,6 +28,18 @@ describe('delivery', () => {
     expect(await ctx.link.waiting({ id: ayse.phone.deviceId, userId: ayse.userId }, 10)).toEqual([]);
   });
 
+  test('to several people at once, to each what is theirs', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    await ctx.link.send([ayse.userId, mehmet.userId], {
+      type: 'test.note',
+      priority: 'normal',
+      expiresAt: plus(clock.now(), '1h'),
+      data: (userId) => ({ name: userId === ayse.userId ? 'for Ayşe' : 'for Mehmet' }),
+    });
+    expect(names(ayse).at(-1)).toBe('for Ayşe');
+    expect(names(mehmet).at(-1)).toBe('for Mehmet');
+  });
+
   test('before everything else that follows the same transaction', async () => {
     const ayse = await alone();
     let goOn = () => {};
