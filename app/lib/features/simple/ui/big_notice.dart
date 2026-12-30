@@ -83,8 +83,8 @@ class BigTick extends StatelessWidget {
   );
 }
 
-/// Noted, but not what the green tick says: it goes later, or it was not taken. Whoever
-/// does not read sees the difference.
+/// Not what the green tick says: it goes later, was not taken, or is not allowed yet.
+/// Whoever does not read sees the difference.
 class BigNoted extends StatelessWidget {
   const BigNoted(this.icon, {super.key});
 

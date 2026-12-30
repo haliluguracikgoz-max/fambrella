@@ -359,6 +359,9 @@ class _BigChatState extends ConsumerState<BigChat> {
     });
     if (_problem case final problem?) {
       return BigNotice(
+        above: problem.needsSetting
+            ? const BigNoted(FbIcons.microphoneSlash)
+            : null,
         title: problem.title,
         line: problem.line,
         actions: [
