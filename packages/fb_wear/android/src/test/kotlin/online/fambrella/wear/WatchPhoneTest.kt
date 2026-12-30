@@ -230,6 +230,7 @@ class WatchPhoneTest {
     fun `whoever signs out during their own SOS keeps that on the watch, and nothing else`() = test {
         phone()
         alert.startSos(SosKind.Sos, id = "s-1")
+        settle()
         // The names of others go at once, whatever else changes later.
         core.leaving.value = true
         settle()

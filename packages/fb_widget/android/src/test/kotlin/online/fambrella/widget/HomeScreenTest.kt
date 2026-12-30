@@ -241,6 +241,9 @@ internal class HomeScreenTest {
         core.answer.complete(Delivery.Delivered(null))
         again.press(Answer("c-1", "ok-1", help = false))
         assertEquals(listOf(ActivityKind.Answer), core.used)
+        // Without a question it is no answer. The core counts that press itself.
+        again.press(null)
+        assertEquals(listOf(ActivityKind.Answer), core.used)
     }
 
     // ---------------------------------------------------------------- the licence is over
