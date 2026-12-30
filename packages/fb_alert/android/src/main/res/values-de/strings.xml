@@ -17,7 +17,7 @@
     <string name="fb_alert_siren_title">%1$s ruft nach dir</string>
     <string name="fb_alert_siren_missed">%1$s hat nach dir gerufen</string>
     <string name="fb_alert_siren_answered">%1$s weiß, dass du da bist</string>
-    <string name="fb_alert_waits_for_connection">Deine Antwort geht raus, sobald wieder Verbindung da ist</string>
+    <string name="fb_alert_waits_for_connection">Deine Antwort geht raus, sobald du wieder online bist</string>
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s braucht Hilfe</string>
@@ -29,14 +29,14 @@
 
     <!-- The safety timer of the person -->
     <string name="fb_alert_due_title">Die Zeit ist um</string>
-    <string name="fb_alert_due_names">dann benachrichtigen wir %1$s</string>
-    <string name="fb_alert_due_someone">dann benachrichtigen wir deine Vertrauenspersonen</string>
-    <string name="fb_alert_due_now">Sie werden jetzt benachrichtigt</string>
+    <string name="fb_alert_due_names">dann geben wir %1$s Bescheid</string>
+    <string name="fb_alert_due_someone">dann geben wir deinen Vertrauenspersonen Bescheid</string>
+    <string name="fb_alert_due_now">Wir geben gerade Bescheid</string>
 
     <!-- After a suspected crash -->
     <string name="fb_alert_crash_question">Hattest du einen Unfall?</string>
     <string name="fb_alert_crash_line">Ohne Antwort startet ein SOS</string>
-    <string name="fb_alert_crash_drill">Das ist eine Übung, niemand wird benachrichtigt</string>
+    <string name="fb_alert_crash_drill">Das ist eine Übung, niemand bekommt Bescheid</string>
 
     <!-- The SOS of this phone -->
     <plurals name="fb_alert_sos_hold">
@@ -63,11 +63,11 @@
     <string name="fb_alert_sos_texting">SMS werden gesendet</string>
     <string name="fb_alert_sos_texted">SMS gesendet</string>
     <string name="fb_alert_sos_offline">Kein Internet, wir versuchen es weiter</string>
-    <string name="fb_alert_sos_progress">%1$d\u00A0gesendet, %2$d\u00A0folgen</string>
+    <string name="fb_alert_sos_progress">%1$d gesendet, %2$d noch offen</string>
     <string name="fb_alert_sos_nobody">Noch niemand weiß Bescheid</string>
     <string name="fb_alert_sos_nobody_line">Ruf die Notrufnummer an</string>
     <string name="fb_alert_sos_airplane">Der Flugmodus ist an</string>
-    <string name="fb_alert_sos_airplane_line">Der SOS geht raus, sobald du ihn ausschaltest</string>
+    <string name="fb_alert_sos_airplane_line">Das SOS geht raus, sobald du ihn ausschaltest</string>
     <string name="fb_alert_sos_texted_person">%1$s: SMS gesendet</string>
     <string name="fb_alert_sos_unreached_person">%1$s: nicht erreicht</string>
     <string name="fb_alert_sos_text_person">SMS an %1$s senden</string>
@@ -76,11 +76,11 @@
     <string name="fb_alert_mistake">Aus Versehen gedrückt</string>
     <string name="fb_alert_sos_over_safe">Deine Familie weiß, dass du in Sicherheit bist</string>
     <string name="fb_alert_sos_over_mistake">Deine Familie weiß, dass es ein Versehen war</string>
-    <string name="fb_alert_sos_over">Der SOS ist beendet</string>
+    <string name="fb_alert_sos_over">Das SOS ist beendet</string>
     <string name="fb_alert_owner_title">Bestätige, dass du es bist</string>
     <string name="fb_alert_text_ready">SMS ist bereit</string>
     <string name="fb_alert_signed_out">Zuerst anmelden</string>
-    <string name="fb_alert_nobody_told">Niemand wurde benachrichtigt</string>
+    <string name="fb_alert_nobody_told">Niemand hat Bescheid bekommen</string>
     <string name="fb_alert_nobody_told_line">Auf diesem Handy ist niemand angemeldet</string>
 
     <!-- What a face says, for screen readers -->
@@ -92,7 +92,7 @@
     <string name="fb_alert_state_unreached">Nicht erreicht</string>
 
     <!-- Quick settings and app shortcuts -->
-    <string name="fb_alert_tile_silent">Stiller SOS</string>
+    <string name="fb_alert_tile_silent">Stilles SOS</string>
     <string name="fb_alert_told">Gesendet</string>
     <string name="fb_alert_not_told">Deine Antwort ist nicht angekommen</string>
     <string name="fb_alert_waiting">Wartet auf Verbindung</string>
@@ -110,7 +110,7 @@
 
     <!-- The SMS. The words in braces are filled in by the app; special letters are replaced by plain ones on the way -->
     <string name="fb_sms_sos">SOS, {time}</string>
-    <string name="fb_sms_silent">Stiller SOS, {time}</string>
+    <string name="fb_sms_silent">Stilles SOS, {time}</string>
     <string name="fb_sms_help">{name} braucht Hilfe.</string>
     <string name="fb_sms_crash">{name} hatte vielleicht einen Unfall.</string>
     <string name="fb_sms_call">Ruf sofort an.</string>
@@ -120,6 +120,6 @@
     <string name="fb_sms_no_place">Standort unbekannt.</string>
     <string name="fb_sms_note">Notiz: {note}</string>
     <string name="fb_sms_safe">{name} ist in Sicherheit. SOS beendet um {time}.</string>
-    <string name="fb_sms_mistake">{name} ist in Sicherheit. Der SOS war ein Versehen.</string>
-    <string name="fb_sms_unconfirmed">SOS beendet um {time}. {name} hat noch nicht gesagt, dass alles gut ist.</string>
+    <string name="fb_sms_mistake">{name} ist in Sicherheit. Das SOS war ein Versehen.</string>
+    <string name="fb_sms_unconfirmed">SOS beendet um {time}. {name} hat noch keine Entwarnung gegeben.</string>
 </resources>
