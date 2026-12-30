@@ -104,7 +104,9 @@ jobs:
       - run: npm ci
         working-directory: server
       - name: Many families at once
-        run: node tool/sim/load.mjs
+        run: |
+          node tool/sim/load.mjs
+          node server/scripts/connections.mjs
 
   app:
     if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/app') || endsWith(github.ref, '/all')
