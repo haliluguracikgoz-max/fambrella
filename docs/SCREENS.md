@@ -22,10 +22,11 @@ One umbrella leads through all of it (`FbUmbrella`: three panels of 120, arch 22
 ### `family/welcome`
 Umbrella down to 392, lit panel at the end as in the mark. Word mark (88 wide, a signature and not a headline), 20, the tagline as `display`, 28, "Başla", 12, one `caption` line with two links: "Başlayarak Kullanım Koşulları’nı kabul edersin. Verilerini nasıl koruduğumuzu Gizlilik Politikası anlatır." / "By starting you accept the Terms of Use. The Privacy Policy explains how we protect your data." Terms are accepted, a policy is read. Language at the start on the dark cloth, taken from the phone, opens a sheet with the seven names, each in its own language, applied at once. Nothing to swipe through, no feature list.
 
-### `family/address`, `family/address-again`, `family/signed-out`, `family/code`
+**Signed out from another device** (`family/signed-out`): the same page, with the reason as `title` in the place of the tagline, "Bu telefondaki oturum başka bir cihazdan kapatıldı" / "This phone was signed out from another device". Whoever starts here now may be somebody else, and only this page says what starting accepts. No SOS, because this phone no longer protects.
+
+### `family/address`, `family/address-again`, `family/code`
 - The keyboard is open from the start. A likely typing mistake is offered below the field as a link, 48 high, never corrected by itself.
 - Signed in before and signed out: "Tekrar hoş geldin", no arrow, and **SOS** as a ring of 48 (1.5 in `sos`) where the arrow is not. It opens the hold button and works without signing in.
-- Signed out from another device: "Fambrella bu telefonda kapalı" / "Fambrella is off on this phone", below it the reason "Bu telefondaki oturum başka bir cihazdan kapatıldı." No SOS here, because this phone no longer protects.
 - Code: six boxes of 60 as one field, always from left to right. The line below says one thing at a time: "Yeni kod 0:42 sonra", then "Gelmedi mi? Spam klasörüne de bak. **Yeniden gönder**". Wrong: the boxes get the error outline and empty themselves, "Bu kod doğru değil, 3 hakkın kaldı" (`triesLeft`); expired or after the fifth wrong try, which the server answers alike: "Bu kod artık geçerli değil. **Yeni kod gönder**". The sixth digit sends, there is no button.
 
 ### `family/name`
