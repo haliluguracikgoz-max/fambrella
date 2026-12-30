@@ -106,6 +106,28 @@ jobs:
       - name: Many families at once
         run: node tool/sim/load.mjs
 
+  # The website needs only Node, there is nothing to install.
+  site:
+    if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/site') || endsWith(github.ref, '/all')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Tests
+        run: npm test
+        working-directory: site
+      - name: Every page like a visitor
+        if: success() || failure()
+        run: npm run check
+        working-directory: site
+      - name: Every page with all switches off
+        if: success() || failure()
+        run: FB_HEALTH=false FB_BILLING=false FB_SEND_SMS=false npm run check
+        working-directory: site
+
   app:
     if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/app') || endsWith(github.ref, '/all')
     runs-on: ubuntu-latest

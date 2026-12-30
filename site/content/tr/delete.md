@@ -8,10 +8,10 @@ addressMissing: [Açık adres eklenecek]
 
 Hesabını bu sayfadan ya da uygulamadan kendin silebilirsin. Bu sayfa Google Play’deki **Fambrella** uygulaması içindir. Geliştirici: {{controller}}.
 
-{{#plus}}
-> Fambrella Plus’ın varsa aboneliğini önce [Google Play’deki abonelikler](https://play.google.com/store/account/subscriptions) sayfasından iptal et. Hesabını silmek aboneliği iptal etmez.
+{{#billing}}
+> Aboneliğin varsa onu önce [Google Play’deki abonelikler](https://play.google.com/store/account/subscriptions) sayfasından iptal et. Hesabını silmek aboneliği iptal etmez.
 
-{{/plus}}
+{{/billing}}
 ## Bu sayfadan {#web}
 
 Uygulamanın yüklü olması gerekmez. Hesabındaki e-posta adresini yaz, sana altı haneli bir kod gönderelim. Kodu girip onayladığında hesabın silinir.
@@ -49,14 +49,14 @@ Hesabın ve bilgilerin hemen (süren bir SOS’un varsa o bitince), fotoğraf ve
 
 | Kalan | Neden | Ne kadar süre |
 |---|---|---|
-| **Yedekler** | Bir arızadan sonra sistemi geri getirmek için | En çok 90 gün, sonra kendiliğinden silinir |
+| **Yedekler** | Bir arızadan sonra sistemi geri getirmek için | En çok bir ay, sonra kendiliğinden silinir |
 | **Teknik kayıtlar ve gönderilmiş e-postalar** | Güvenliği sağlamak ve hataları bulmak için | En çok 30 gün |
 | **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri | Ailen kullanmaya devam ettiği için | Ailen silene kadar, senin adın olmadan |
 | **Ailenin akışı:** adını, rolünü ve aileden ayrıldığını gösteren tek bir kayıt | Ailen kimin ayrıldığını görebilsin diye | En çok 90 gün |
 | **Bize bildirilen içerik:** birisi bir mesajını, fotoğrafını ya da seni bize bildirdiyse | Kötüye kullanımı incelemek için | İncelememiz bitince 90 gün daha, toplamda en çok 1 yıl |
-{{#plus}}
-| **Satın alma kaydı** | Yalnızca yasa gerektirirse | Yasadaki süre kadar |
-{{/plus}}
+{{#billing}}
+| **Abonelik kaydı:** e-posta adresinden ürettiğimiz, adresini göstermeyen lisans kodu ve abonelik tarihleri | Aynı adresle dönersen aboneliğin tanınsın, ücretsiz süre ikinci kez başlamasın diye | Ücretsiz süre ya da abonelik bittikten sonra 12 ay |
+{{/billing}}
 
 ## Hesabını silmeden {#part}
 

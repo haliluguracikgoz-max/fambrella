@@ -7,7 +7,7 @@ import { parse, shape } from './markdown.js';
 import { ALL_ON, pick, sift } from './switches.js';
 
 export const JSON_FILES = ['site', 'home', 'invite', 'form'];
-export const TEXT_FILES = ['privacy', 'terms', 'delete'];
+export const TEXT_FILES = ['help', 'privacy', 'terms', 'delete'];
 
 /** A number stays on the line of the word it counts: no "30" at the end of one line and "days" on the next. */
 const read = (path) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n').replace(/(\d) (?=\p{L})/gu, '$1\u00a0');

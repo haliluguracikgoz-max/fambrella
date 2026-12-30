@@ -1,5 +1,6 @@
 // Some parts of the texts depend on what the released build of the app contains. Google Play compares the app with this
-// site, so both have to say the same: names and variables are those of the app (docs/NATIVE.md, "Build switches").
+// site, so both have to say the same: names and variables are those of the app (docs/NATIVE.md, "Build switches") and,
+// for `alarms`, of the API: whether somebody without a licence can still send an SOS and hears those of the family.
 //
 //   {{#health}}…{{/health}}   stays only if the app has the health features
 //   {{^health}}…{{/health}}   stays only if it does not
@@ -7,7 +8,7 @@
 // Marks on lines of their own may stand around whole paragraphs, list items and table rows. In JSON, "only": "health"
 // keeps or drops a whole entry.
 
-export const SWITCHES = { health: 'FB_HEALTH', plus: 'FB_PLUS', sms: 'FB_SEND_SMS' };
+export const SWITCHES = { health: 'FB_HEALTH', billing: 'FB_BILLING', alarms: 'LICENCE_ALARMS', sms: 'FB_SEND_SMS' };
 
 export const ALL_ON = Object.fromEntries(Object.keys(SWITCHES).map((name) => [name, true]));
 

@@ -13,14 +13,14 @@ export const GONE = {
     pt: word('medicament|remédio|médic|comprimido|doses?(?!\\p{L})|saúde|sangu|alergi|doença|humor|farmac|cuidador|quem cuida'),
     ar: word('(?:[ولبفك]|ال|لل|وال|بال)*(?:دواء|دوائ|أدوي|رعاية|جرع|صحي(?:ة|ّة)?(?!\\p{L})|صحة|صحّة|صحت|فصيلة|حساسي[ةا]|أمراض|مرض|مزاج|طبي(?:ة|ّة)?(?!\\p{L})|طبيب|صيدل)'),
   },
-  plus: {
-    tr: /Fambrella\sPlus|(?<!\p{L})(?:abonelik|aboneliğ|satın al|[iİ]ade)/iu,
-    en: /Fambrella\sPlus|(?<!\p{L})(?:subscri|purchase|refund|paid)/iu,
-    fr: /Fambrella\sPlus|(?<!\p{L})(?:abonnement|achat|achet|rembours|résili|formules?(?!\p{L}))/iu,
-    de: /Fambrella\sPlus|(?<!\p{L})(?:abo(?:s|nnement)?(?!\p{L})|kauf|käuf|erstatt)/iu,
+  billing: {
+    tr: word('RevenueCat|abonelik|aboneliğ|satın al|[iİ]ade(?!\\p{L})|lisans|kart bilgi'),
+    en: word('RevenueCat|subscri|purchase|refund|paid|licence'),
+    fr: word('RevenueCat|abonnement|achat|achet|rembours|résili|licence'),
+    de: word('RevenueCat|abo(?:s|nnement)?(?!\\p{L})|kauf|käuf|erstatt|lizenz'),
     // Not "compra": the shopping list stays.
-    es: /Fambrella\sPlus|(?<!\p{L})(?:suscripci|suscriptor|reembols)/iu,
-    pt: /Fambrella\sPlus|(?<!\p{L})(?:assinatura|assinante|reembols)/iu,
-    ar: /Fambrella\sPlus|(?:اشتراك|شراء|استرداد)/iu,
+    es: word('RevenueCat|suscripci|suscriptor|reembols|licencia'),
+    pt: word('RevenueCat|assinatura|assinante|reembols|licença'),
+    ar: /RevenueCat|اشتراك|شراء|استرداد|ترخيص/iu,
   },
 };

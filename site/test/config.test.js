@@ -25,12 +25,12 @@ test('addresses come from the environment and lose their last slash', (t) => {
 });
 
 test('the site has every part unless a variable says false, like the app', () => {
-  assert.deepEqual(readConfig({}).has, { health: true, plus: true, sms: true });
-  assert.deepEqual(readConfig({ FB_HEALTH: 'false', FB_PLUS: 'true', FB_SEND_SMS: ' FALSE ' }).has, { health: false, plus: true, sms: false });
+  assert.deepEqual(readConfig({}).has, { health: true, billing: true, alarms: true, sms: true });
+  assert.deepEqual(readConfig({ FB_HEALTH: 'false', FB_BILLING: 'true', LICENCE_ALARMS: 'closed', FB_SEND_SMS: ' FALSE ' }).has, { health: false, billing: true, alarms: false, sms: false });
 });
 
 test('the support address can be changed in one place', () => {
-  assert.equal(readConfig({}).support, 'destek@fambrella.online');
+  assert.equal(readConfig({}).support, 'support@fambrella.online');
   assert.equal(readConfig({ SUPPORT_EMAIL: 'help@example.com' }).support, 'help@example.com');
 });
 

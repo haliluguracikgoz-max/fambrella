@@ -386,7 +386,7 @@ svg {
 .t6 { --tint: #89d4f1; }
 .t7 { --tint: #96d9b4; }
 
-/* Footer: three links, one address, the languages. */
+/* Footer: the other pages, one address, the languages. */
 
 .foot {
   margin-block-start: clamp(5rem, 10vw, 8rem);

@@ -8,10 +8,10 @@ addressMissing: [Postal address to be added]
 
 You can delete your account yourself, on this page or in the app. This page is for the **Fambrella** app on Google Play. Developer: {{controller}}.
 
-{{#plus}}
-> If you have Fambrella Plus, first cancel it on the [Google Play subscriptions page](https://play.google.com/store/account/subscriptions). Deleting your account does not cancel the subscription.
+{{#billing}}
+> If you have a subscription, first cancel it on the [Google Play subscriptions page](https://play.google.com/store/account/subscriptions). Deleting your account does not cancel the subscription.
 
-{{/plus}}
+{{/billing}}
 ## On this page {#web}
 
 You don’t need the app for this. Enter the email address of your account and we’ll send you a six-digit code. Once you’ve entered the code and confirmed, your account is deleted.
@@ -49,14 +49,14 @@ Your account and your data are deleted immediately (or, if you have an SOS runni
 
 | What | Why | How long |
 |---|---|---|
-| **Backups** | To restore the system after a failure | Up to 90 days, then deleted automatically |
+| **Backups** | To restore the system after a failure | Up to one month, then deleted automatically |
 | **Technical logs and emails already sent** | For security and finding errors | Up to 30 days |
 | **Shared entries:** places, calendar entries and list items you added for your family | Because your family still uses them | Until your family deletes them, without your name |
 | **Family activity:** one entry with your name and role, saying that you left the family | So your family can see who left | Up to 90 days |
 | **Content reported to us:** if someone has reported you or one of your messages or photos | To look into abuse | Until 90 days after our review ends, but no longer than one year |
-{{#plus}}
-| **Purchase record** | Only if the law requires it | For as long as the law requires |
-{{/plus}}
+{{#billing}}
+| **Subscription record:** the licence code that we generate from your email address and that doesn’t reveal it, and the dates of your subscription | So that your subscription is recognised if you come back with the same address, and the free days don’t start a second time | 12 months after the free days or the subscription end |
+{{/billing}}
 
 ## Deleting only some of your data {#part}
 

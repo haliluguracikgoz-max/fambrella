@@ -1,9 +1,9 @@
 import { escape, html, safe } from '../html.js';
 import { down } from '../icons.js';
-import { DEFAULT, language, pathOf } from '../languages.js';
+import { DEFAULT, language } from '../languages.js';
 import { toHtml } from '../markdown.js';
 import { addressForm } from './deletion.js';
-import { layout, mail } from './layout.js';
+import { layout, links, mail } from './layout.js';
 
 /** From this many sections on, a page gets a list of contents. */
 const LONG = 8;
@@ -14,10 +14,6 @@ export function legal({ site, code, name, style }) {
   const texts = site.content[code].site;
   const { meta, blocks } = site.content[code][name];
 
-  const link = (href) => {
-    const inside = /^page:(\w+)(#[a-z0-9-]+)?$/.exec(href);
-    return inside ? `${pathOf(inside[1], code)}${inside[2] ?? ''}` : href;
-  };
   // The controller is a person, so name and address come from the environment. Until they are set, the gap is easy to see.
   const open = (text) => `<mark class="open">${escape(text)}</mark>`;
   const values = {
@@ -56,7 +52,7 @@ ${long && html`<nav class="contents beside" aria-label="${texts.contents}">
 ${contents}
 </nav>`}
 <div class="text">
-${safe(toHtml(blocks, { link, value }))}</div>
+${safe(toHtml(blocks, { link: links(code), value }))}</div>
 </div>
 </article>`;
 

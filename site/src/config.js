@@ -44,9 +44,9 @@ export function readConfig(env = process.env) {
     playUrl: url(env.PLAY_URL, 'PLAY_URL'),
     fingerprints: fingerprints(env.ASSETLINKS_SHA256),
     appleTeamId: /^[A-Z0-9]{10}$/.test(team) ? team : null,
-    support: env.SUPPORT_EMAIL?.trim() || 'destek@fambrella.online',
-    /** What the released build of the app contains: everything, unless a variable says "false". The same default as in the app. */
-    has: Object.fromEntries(Object.entries(SWITCHES).map(([name, variable]) => [name, env[variable]?.trim().toLowerCase() !== 'false'])),
+    support: env.SUPPORT_EMAIL?.trim() || 'support@fambrella.online',
+    /** What the released build of the app contains: everything, unless a variable takes it away. The same defaults as in the app and the API. */
+    has: Object.fromEntries(Object.entries(SWITCHES).map(([name, variable]) => [name, !/^(false|closed)$/i.test(env[variable]?.trim() ?? '')])),
     controller: {
       name: env.CONTROLLER_NAME?.trim() || null,
       address: env.CONTROLLER_ADDRESS?.trim() || null,

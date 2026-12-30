@@ -1,6 +1,6 @@
 # Fambrella website
 
-Home page, privacy policy, terms, account deletion, the invite page `/i/<CODE>` and the files that let phones open our links in the app. Seven languages. No framework, no packages, no cookies except the chosen language, nothing loaded from other hosts.
+Home page, help, privacy policy, terms, account deletion, the invite page `/i/<CODE>` and the files that let phones open our links in the app. Seven languages. No framework, no packages, no cookies except the chosen language, nothing loaded from other hosts.
 
 > **The legal texts are drafts.** They were written with care from the sources, but no lawyer has read them. See [Legal texts](#legal-texts) for what has to be filled in, confirmed and kept.
 
@@ -25,14 +25,15 @@ Turkish lives at the root, the other languages under their code.
 | Page | Turkish | Others | Without a language |
 |---|---|---|---|
 | Home | `/` | `/en/` | |
-| Privacy | `/gizlilik` | `/en/privacy` | `/privacy` leads to the reader's language |
+| Help | `/yardim` | `/en/help` | `/help` leads to the reader's language; the app opens it |
+| Privacy | `/gizlilik` | `/en/privacy` | `/privacy` |
 | Terms | `/kosullar` | `/en/terms` | `/terms` |
 | Account deletion | `/hesap-sil` | `/en/delete-account` | `/delete-account`, `/delete` |
 | Invite | | | `/i/<CODE>`, in the reader's language |
 
 - The first visit to `/` goes to the browser's language, or to English if we do not have it. A choice from the list is remembered in the cookie `lang` for a year.
 - `?lang=de` picks a language on any page. Use it for links from the app, e-mails and the store.
-- The KVKK notice has its own anchor: `/gizlilik#kvkk`.
+- The KVKK notice has its own anchor: `/gizlilik#kvkk`. Every answer of the help has one too, the same in all languages: `/help#code` opens the answer about the sign-in code.
 - Account deletion works without the app and without a script: see [Deleting an account](#deleting-an-account).
 - `/.well-known/assetlinks.json`, `/.well-known/apple-app-site-association` (once a team id is set), `/robots.txt`, `/sitemap.xml`, `/healthz`.
 
@@ -46,8 +47,8 @@ Turkish lives at the root, the other languages under their code.
 | `ASSETLINKS_SHA256` | SHA-256 fingerprints of the signing certificates, separated by commas: all three signing keys of Google Play (`docs/PLAY.md`), and the upload key for builds of our own | An empty list; Android then opens our links in the browser |
 | `APPLE_TEAM_ID` | Ten characters, for iOS | The file for iOS is not served |
 | `CONTROLLER_NAME`, `CONTROLLER_ADDRESS` | The data controller in the privacy policy. Personal, so set them on the service and never in this repository | A marked gap in the text |
-| `SUPPORT_EMAIL` | The address on every page for questions, requests and reports | `destek@fambrella.online` |
-| `FB_HEALTH`, `FB_PLUS`, `FB_SEND_SMS` | `false` takes a part of the app off this site: see [What the released app contains](#what-the-released-app-contains) | The part is there |
+| `SUPPORT_EMAIL` | The address on every page for questions, requests and reports | `support@fambrella.online` |
+| `FB_HEALTH`, `FB_BILLING`, `FB_SEND_SMS`, `LICENCE_ALARMS` | `false` takes a part of the app off this site: see [What the released app contains](#what-the-released-app-contains) | The part is there |
 | `PORT` | Set by Railway | 4173 |
 
 Texts and pages are read once at the start, so a changed variable needs a restart, which Railway does by itself.
@@ -61,16 +62,20 @@ Google Play reads this site next to the app and refuses an app when the two do n
 | Variable | `false` means |
 |---|---|
 | `FB_HEALTH` | Nothing about medicines, the health card, mood or health data on any page. The caregiver is called "helper" |
-| `FB_PLUS` | No paid plan, no subscription, 48 hours of history for everybody |
+| `FB_BILLING` | Fambrella is free and nothing is sold: no price, no subscription, no RevenueCat |
 | `FB_SEND_SMS` | The app opens the finished SMS, and one tap sends it |
 
-In the texts, `{{#health}}…{{/health}}` stands around what goes with the switch, `{{^health}}…{{/health}}` around what stands there instead, and `"only": "health"` drops an entry in JSON. `plus` and `sms` work the same. The tests read every combination in every language and look for words that should be gone (`test/words.js`).
+`LICENCE_ALARMS` is a variable of the API and has to be the same here. With `closed` the texts say that SOS and siren do not work without a subscription either; otherwise that one can still send an SOS and hears those of the family.
 
-Two sentences are the same in the app, in the store text and here, word for word (`docs/PLAY.md`, 5.1 and 6.7): the location disclosure (`mutual.note` in `home.json` and the first paragraph of `#location` in `privacy.md`), and "In an emergency a member can choose who in the family is told." (`privacy.md` and `terms.md`).
+In the texts, `{{#health}}…{{/health}}` stands around what goes with the switch, `{{^health}}…{{/health}}` around what stands there instead, and `"only": "health"` drops an entry in JSON. `billing`, `alarms` and `sms` work the same. The tests read every combination in every language and look for words that should be gone (`test/words.js`).
+
+The price stands in two places, `price` in `home.json` and `{#price}` in `help.md`. The terms name no figure: Google Play shows the total before somebody buys.
+
+Two sentences are the same in the app, in the store text and here, word for word (`docs/PLAY.md`, 5.1 and 6.7): the location disclosure (`mutual.note` in `home.json` and the first paragraph of `#location` in `privacy.md`), and "In an emergency a member can choose who in the family is told." (`help.md`, `privacy.md` and `terms.md`).
 
 ## Deleting an account
 
-The page has a form, as Google Play wants a way without the app. The address for the Play Console is `https://www.fambrella.online/delete-account`; the shorter `/delete` leads there too.
+The page has a form, as Google Play wants a way without the app. The address for the Play Console is `https://www.fambrella.online/delete`; it leads to the reader's language, and `/delete-account` does the same.
 
 | Step | Asks the API | Next |
 |---|---|---|
@@ -94,13 +99,17 @@ If the service is connected to GitHub instead, set its root directory to `/site`
 
 | Folder | |
 |---|---|
-| `content/<code>/` | All texts of a language. `site.json`, `home.json`, `invite.json`, `form.json`, and the three legal texts in Markdown |
+| `content/<code>/` | All texts of a language. `site.json`, `home.json`, `invite.json`, `form.json`, and in Markdown the help and the three legal texts |
 | `src/pages/` | HTML of the pages |
 | `src/styles/` | CSS. Only logical properties (`inline-start`, never `left`), so Arabic mirrors by itself |
 | `src/canopy.js` | Geometry of the umbrella |
 | `public/` | Logo files, fonts and the one small script that copies the invite code |
 
 **Texts.** Turkish is the master. The server refuses to start if a language lacks a key, a placeholder, a section, a list item or a table row that Turkish has, so change all seven together. A new language needs an entry in `src/languages.js` and a folder in `content/`.
+
+**Help.** In `help.md` every `##` is a group and every `###` a question. The id of a question stands on its answer, so that a link to it opens it.
+
+**The date of the terms** (`updated` in `terms.md`) is the version that the app sends when somebody accepts them (`app/lib/domain/session/consent.dart`). A new text gets a new date in both places; a test compares them.
 
 **Logo.** The files in `public/brand/` have the names they have in `brand/`: `logo/` for the marks, `export/web/` for icons and link previews. For a new logo, copy the files over; nothing else changes.
 
@@ -113,17 +122,17 @@ The Turkish texts are binding; the translations say so at the top.
 ### To fill in
 
 - [ ] `CONTROLLER_NAME` and `CONTROLLER_ADDRESS` on the Railway service.
-- [ ] The mailbox `destek@fambrella.online` must exist and be read: every page names it, and we promise an answer within 30 days. `docs/PLAY.md` names `support@fambrella.online`; if that is the one, set `SUPPORT_EMAIL`.
+- [ ] Somebody reads `support@fambrella.online` every day: every page names it, and we promise an answer within 30 days.
 - [ ] A representative in the EU (GDPR article 27), if the app is offered there. Add them to the section `controller` of `privacy.md` in all languages.
-- [ ] Sign Railway's data processing agreement. Resend's applies automatically.
+- [ ] Sign Railway's data processing agreement. Those of Resend and RevenueCat apply automatically. RevenueCat works with the EU's standard contractual clauses and is not on the list of the EU-US Data Privacy Framework, so the policy names only Railway and Resend there.
 
 ### For a lawyer to confirm
 
-1. KVKK article 9: the basis for hosting with Railway and sending e-mail with Resend, both in the USA. The text names the transfer openly and claims no safeguard for Türkiye.
+1. KVKK article 9: the basis for hosting with Railway, sending e-mail with Resend and checking purchases with RevenueCat, all companies in the USA. The text names the transfer openly and claims no safeguard for Türkiye.
 2. The KVKK notice stands in a section of its own, `#kvkk`. The Board wants it apart from the privacy policy and from any consent: the app has to show it by itself, with "okudum ve anladım", and ask for the explicit consent for health data separately.
 3. Children: consent of a parent or guardian, the age limits of each country (in France somebody under 15 and a parent agree together, which matters for health data), and whether the Turkish rules for social network providers (Law 5651, under 15) can apply to a closed family app.
 4. GDPR: a data protection impact assessment is probably needed, a data protection officer probably not.
-5. Subscription: open-ended and paid monthly or yearly, since a fixed term may not renew by itself in Türkiye. The 14-day refund, the refund of unused time and the EU's withdrawal button for purchases made through Google Play. And that Fambrella Plus pauses when the buyer's phone has not confirmed the purchase for 40 days, although a year may be paid for.
+5. Subscription: open-ended and paid yearly, since a fixed term may not renew by itself in Türkiye. The 14-day refund, the refund of unused time and the EU's withdrawal button for purchases made through Google Play. That a code made from the e-mail address and the dates stay for 12 months after the account is deleted, on the ground of legitimate interest. And that most of a safety app stops when nobody pays.
 6. "The Turkish text is binding" towards consumers in the EU, and the courts and arbitration committees named in the terms.
 7. The wording on what we answer for. It excludes nothing; it says that the app is no emergency service and that alerts can fail.
 8. What a site or a seller has to show: an "Impressum" that is easy to find in Germany and Austria, the legal notice and a consumer mediator in France, the seller's details for the paid plan. The site names only `CONTROLLER_NAME`, `CONTROLLER_ADDRESS` and the support address.
@@ -131,18 +140,19 @@ The Turkish texts are binding; the translations say so at the top.
 
 ### What the app and the server must keep, because the texts promise it
 
-The texts follow `docs/` and the server as of commit 98afd3e. `git diff 98afd3e -- docs server/src` shows what may have to be changed here since.
+The texts follow `docs/` and the server as of commit f1dcda2 and, for the licence, the owner's decision of 30 December 2026, which the documents do not have yet. `git diff f1dcda2 -- docs server/src` shows what may have to be changed here since.
 
 - Someone who shares with nobody is not located, except during an SOS, a trip or a safety timer they started. A trip ends by itself 3 hours after the expected arrival, an SOS after 12 hours.
 - Whoever sets up a family is 18 or older; people from 13 to 17 join by invitation, with the permission of a parent or guardian.
 - The card on the lock screen shows the emergency contacts, and close contacts in the places left up to three.
 - Health details only after a separate explicit consent, which can be withdrawn in the app. Then all health records go, also the past doses of medicines deleted earlier. Whoever leaves a family leaves no health records there. Whoever adds a child confirms that they are the parent or guardian; who said so and when is kept as long as the child is in the family.
-- An account deleted in the app or on this website is gone at once, or as soon as an SOS that is still running is over, together with the messages it sent and with what the feed and the notifications of others say about the person. Only one entry of the feed stays, for 90 days: that they left, with name and role. Shared places, appointments and list entries stay, without the name. Backups are overwritten within 90 days.
-- Location history: 48 hours, with Fambrella Plus 30 days; 3 days after Plus has ended, whatever is older than 48 hours goes. The last known position: until a newer one arrives, 30 days at most. Voice messages, arrivals, feed and the list of notifications: 90 days. Past doses: 400 days. Invitations: until 30 days after they ran out. An SOS with its route: 90 days after it began. Sirens, trips, questions with their answers and safety timers: 30 days. What was removed from the calendar and the lists: hidden, 180 days at most. What was reported to us: 90 days after the report was closed, a year at most. Of a device only the last state, until it signs out.
+- An account deleted in the app or on this website is gone at once, or as soon as an SOS that is still running is over, together with the messages it sent and with what the feed and the notifications of others say about the person. Only one entry of the feed stays, for 90 days: that they left, with name and role. Shared places, appointments and list entries stay, without the name. Backups are gone after a month at the latest: Railway keeps the daily ones for 6 days and the weekly ones for a month, and there must be no monthly ones.
+- Location history: 30 days for everybody. The last known position: until a newer one arrives, 30 days at most. Voice messages, arrivals, feed and the list of notifications: 90 days. Past doses: 400 days. Invitations: until 30 days after they ran out. An SOS with its route: 90 days after it began. Sirens, trips, questions with their answers and safety timers: 30 days. What was removed from the calendar and the lists: hidden, 180 days at most. What was reported to us: 90 days after the report was closed, a year at most. Of a device only the last state, and for 90 days after it signed out.
 - That a member can choose who is told in an emergency is said to everybody; what somebody chose is shown to nobody else, not even that they chose. The file with one's own data says to everybody that it holds nothing about the silent SOS and about reports by others.
 - Somebody reads reports and support mails every day; what concerns the safety of a child comes first. The account of whoever asks for or shares sexual abuse of children, or approaches a child for it, is closed at once and reported to the authorities.
 - Whoever is alerted by an SOS also gets an e-mail, with a link that opens in Google Maps. So Resend sees the location of somebody in an SOS, and so does Google when the link is tapped; the policy says both.
-- Purchases as in `docs/api/core.md`: the buyer's phone brings Google's record of the purchase, and our server asks Google nothing. Google gets from us only a code for the family, without names. The family sees who bought the plan. Fambrella Plus counts for 40 days after the last confirmation and comes back with the next one.
+- Every account has its own licence, tied to its e-mail address: 7 days free once per address and without a card, then a yearly subscription from Google Play. We keep a code made from the address with a secret, and the dates; both stay for 12 months after the free days or the subscription ended, also when the account is deleted. RevenueCat gets that code and never a name or an address, Google a code made from it. After the 12 months the customer has to be deleted at RevenueCat too, which does not happen by itself.
+- What stays open without a licence is what the terms say in `#price`: signing in, export, leaving a family, deleting the account, help and, unless `LICENCE_ALARMS=closed`, sending an SOS and hearing the alarms of the family. The family sees that Fambrella is off on that phone; the app does not say why.
 - An account that is suspended after a report keeps its SOS, position, reminders and alerts.
 - When somebody signs in on a new device, their other devices are told at once.
 - Logs hold no positions, messages, health data or e-mail addresses.

@@ -15,6 +15,9 @@ binding: This is a translation. The Turkish text is binding.
 {{#health}}
 - Medicine reminders are not medical advice.
 {{/health}}
+{{#billing}}
+- The first 7 days are free. After that, each account needs a yearly subscription.
+{{/billing}}
 - You can delete your account at any time.
 
 ## Agreement {#agreement}
@@ -39,10 +42,10 @@ Fambrella is for people who know and trust each other. Everyone whose location c
 
 - Don’t install Fambrella on anyone’s phone, or sign in for anyone, without their knowledge.
 - Don’t try to hide the app or the notification showing that location is being shared.
-- Don’t use it to track your partner, your ex, an employee or any other adult. Everyone shares their location by choice and can stop whenever they want.
+- Don’t use it to check where your partner, your ex, an employee or any other adult is without their knowledge. Everyone shares their location by choice and can stop whenever they want.
 - Only add a child if you’re their parent or guardian. Explain to the child, in words they understand, that their location can be seen.
 
-> Tracking someone in secret can be a crime. If we learn that Fambrella is being used this way, we’ll close the account. If you think you’re being tracked without your consent, write to {{email}}. If you’re in danger, call 112 or your local emergency number.
+> Checking where someone is without their knowledge can be a crime. If we learn that Fambrella is being used this way, we’ll close the account. If you think someone can see where you are without your consent, write to {{email}}. If you’re in danger, call 112 or your local emergency number.
 
 ## Emergencies {#emergency}
 
@@ -71,28 +74,31 @@ Fambrella is not a medical device. It doesn’t make diagnoses or recommend trea
 - Child sexual abuse and exploitation are strictly forbidden. If someone asks for or shares material of this kind, or approaches a child for this purpose, we close their account immediately and report the case to the authorities.
 - Don’t try to get into someone else’s account, disrupt the service or get around its security.
 
-If a message, a photo or a person bothers you, or you see illegal content, you can report it to us in the app; nobody in your family will find out. You can also write to {{email}}. We can’t read reports right away; those about the safety of a child come first. If you’re in danger, call 112 or your local emergency number. We may suspend or close an account that breaks these rules. Unless someone’s safety is at risk, we’ll give a warning first. A suspended account can’t be used to write messages, ask “How are you?”, sound a siren or invite anyone. SOS, location sharing, reminders and incoming alerts keep working.
+If a message, a photo or a person bothers you, or you see illegal content, you can report it to us in the app; nobody in your family will find out. You can also write to {{email}}. We can’t read reports right away; those about the safety of a child come first. If you’re in danger, call 112 or your local emergency number. We may suspend or close an account that breaks these rules. Unless someone’s safety is at risk, we’ll give a warning first. A suspended account can’t be used to write messages, ask “How are you?”, sound a siren, invite anyone or change its name or photo. SOS, location sharing, reminders and incoming alerts keep working.
 
 ## Content and software {#content}
 
 What you write, your recordings and your photos belong to you. You give us only the permission we need to store them and pass them on to your family. Fambrella’s name, logo, design and software belong to us; we give you the right to use the app for personal purposes.
 
-## {{#plus}}Plans and payment{{/plus}}{{^plus}}Price{{/plus}} {#plans}
+## Price{{#billing}} and subscription{{/billing}} {#price}
 
-Fambrella is free. {{#plus}}Fambrella Plus is optional. It extends location history to 30 days and covers the whole family.{{/plus}}{{^plus}}There’s nothing to buy in the app.{{/plus}}
+{{#billing}}For the first 7 days you can use Fambrella with every feature free of charge, and no card is needed. This time starts when you sign in with an email address for the first time, and each address gets it once. After that you need a yearly subscription.{{/billing}}{{^billing}}Fambrella is free. There’s nothing to buy in the app.{{/billing}}
 
-{{#plus}}
-- You buy Fambrella Plus on Google Play. You see the total price and the billing period before you buy.
-- The subscription is open-ended: it runs until you cancel it, and you’re charged again for each billing period.
-- You can cancel at any time, without giving a reason, on the [Google Play subscriptions page](https://play.google.com/store/account/subscriptions). You can keep using Fambrella Plus until the period you’ve paid for ends.
+{{#billing}}
+- You buy the subscription on Google Play. You see the total price and the billing period before you buy.
+- A subscription is for one account and belongs to the account’s email address. It works on every device where you sign in with that address. Each account in a family needs its own subscription.
+- Anyone under 18 may buy a subscription only with the consent of a parent or guardian.
+- The subscription is open-ended: until you cancel it, it renews every year and you’re charged again.
+- You can cancel at any time, without giving a reason, on the [Google Play subscriptions page](https://play.google.com/store/account/subscriptions). You can keep using Fambrella until the period you’ve paid for ends.
 - If you change your mind within 14 days of buying, you can withdraw from the purchase and get your money back. Just write to us. Your other legal rights to a refund are not affected.
 - Uninstalling the app or deleting your account does not cancel the subscription.
-- The phone of the person who bought Fambrella Plus tells us automatically that the subscription is still active. If Fambrella doesn’t run on that phone, or can’t connect to the internet, for 40 days, Fambrella Plus stops. It comes back as soon as the app connects again.
 
-{{/plus}}
+When the free days or the subscription end, Fambrella turns off for that account: its location isn’t sent, and questions and reminders don’t come. {{#alarms}}You can still send an SOS, and you still get SOS alerts, sirens and calls for help from your family.{{/alarms}}{{^alarms}}SOS and siren don’t work either.{{/alarms}} An SOS, a trip or a safety timer that is running at that moment continues until it ends. Your family can see that Fambrella is off on your phone. You don’t need a subscription to download your data, leave a family or delete your account.
+
+{{/billing}}
 ## Changes to the service {#service}
 
-As we develop Fambrella, we may add, change or remove features. If we ever have to end the service, we’ll tell you at least 30 days in advance. During that time you can download your data.{{#plus}} You’ll get back what you paid for any period you can no longer use.{{/plus}}
+As we develop Fambrella, we may add, change or remove features. If we ever have to end the service, we’ll tell you at least 30 days in advance. During that time you can download your data.{{#billing}} You’ll get back what you paid for any period you can no longer use.{{/billing}}
 
 ## Liability {#liability}
 

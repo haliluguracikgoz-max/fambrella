@@ -585,7 +585,7 @@
   text-decoration: line-through;
 }
 
-/* The two plans in one line, and the way in. */
+/* The price in one line, and the way in. */
 
 .close {
   padding-block-start: clamp(3.5rem, 7vw, 6rem);

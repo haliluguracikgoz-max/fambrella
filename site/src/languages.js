@@ -22,6 +22,7 @@ export const isLanguage = (code) => BY_CODE.has(code);
 /** Turkish has its own words at the root; every other language uses the English words under its code. */
 export const PAGES = {
   home: { tr: '/', slug: '' },
+  help: { tr: '/yardim', slug: 'help' },
   privacy: { tr: '/gizlilik', slug: 'privacy' },
   terms: { tr: '/kosullar', slug: 'terms' },
   delete: { tr: '/hesap-sil', slug: 'delete-account', also: '/delete' },

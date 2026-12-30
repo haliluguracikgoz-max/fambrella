@@ -1,6 +1,7 @@
 // Rules every text follows, whoever writes it next.
 
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { differences, JSON_FILES, loadContent, TEXT_FILES } from '../src/content.js';
@@ -72,7 +73,7 @@ test('five people with five different letters, and the picture knows them', () =
   }
 });
 
-test('legal texts carry the same date, links and gaps in every language', () => {
+test('long texts carry the same date, links and gaps in every language', () => {
   const links = (blocks) => [...JSON.stringify(blocks).matchAll(/\]\(([^)]+)\)|\{\{(\w+)\}\}/g)].map((match) => match[1] ?? match[2]).sort();
   for (const name of TEXT_FILES) {
     const master = content.tr[name];
@@ -80,8 +81,26 @@ test('legal texts carry the same date, links and gaps in every language', () => 
       const { meta, blocks } = content[code][name];
       assert.equal(meta.updated, master.meta.updated, `${code}/${name}`);
       assert.deepEqual(links(blocks), links(master.blocks), `${code}/${name}`);
-      for (const key of ['title', 'description', 'controllerMissing', 'addressMissing']) assert.ok(meta[key], `${code}/${name}: ${key}`);
-      assert.equal(Boolean(meta.binding), code !== 'tr' && name !== 'delete', `${code}/${name}: only translations say that the Turkish text is binding`);
+      for (const key of ['title', 'description', ...(name === 'help' ? [] : ['controllerMissing', 'addressMissing'])]) assert.ok(meta[key], `${code}/${name}: ${key}`);
+      assert.equal(Boolean(meta.binding), code !== 'tr' && /privacy|terms/.test(name), `${code}/${name}: only translations say that the Turkish text is binding`);
     }
+  }
+});
+
+test('the terms have the date that the app sends when somebody accepts them', () => {
+  const app = join(import.meta.dirname, '../../app/lib/domain/session/consent.dart');
+  // The image and a copy of this folder alone have no app next to them.
+  if (!existsSync(app)) return;
+  assert.equal(/\bterms\('([\d-]+)'\)/.exec(readFileSync(app, 'utf8'))?.[1], content.tr.terms.meta.updated);
+});
+
+test('there is one licence for everything, no second plan', () => {
+  for (const code of codes) each(code, (text, where) => assert.doesNotMatch(text, /Fambrella\sPlus/i, where));
+});
+
+test('the rule of the silent SOS is public, in the same words everywhere', () => {
+  for (const name of ['help', 'privacy', 'terms']) {
+    assert.match(JSON.stringify(content.tr[name]), /Bir üye, acil durumda ailede kimin haber alacağını kendisi seçebilir\./, name);
+    assert.match(JSON.stringify(content.en[name]), /In an emergency a member can choose who in the family is told\./, name);
   }
 });

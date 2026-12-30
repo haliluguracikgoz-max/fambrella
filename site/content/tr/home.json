@@ -44,11 +44,11 @@
   },
   "sos": {
     "title": "Başına bir şey gelirse yalnız değilsin.",
-    "text": "SOS düğmesini 2 saniye basılı tut. Ailendeki herkesin telefonu sessizde bile çalar ve senin nerede olduğunu gösterir.",
+    "text": "SOS düğmesini 2 saniye basılı tut. Ailendeki herkesin telefonu sessizde bile çalar. SOS bitene kadar hepsi nerede olduğunu görür, konumunu kapattığın kişiler de.",
     "figure": { "title": "Zeynep yardım istiyor", "place": "Çınar Parkı yakınında, az önce", "coming": "Geliyorum", "call": "Ara" },
     "items": [
       { "title": "Sessiz SOS", "text": "Telefonundan ses çıkmaz, ekranda hiçbir şey belli olmaz. Haber alanlar önce şunu görür: “Arama, mesaj atma.”" },
-      { "title": "SMS ile SOS", "text": "{{#sms}}İnternet yoksa ailene ve acil durum kişilerine nerede olduğunu yazan bir SMS gider. Ailenden birinin telefonu çalmazsa SMS ona da gider.{{/sms}}{{^sms}}İnternet yoksa nerede olduğunu yazan bir SMS hazırlanır. Ailene ve acil durum kişilerine tek dokunuşla gönderirsin.{{/sms}}" },
+      { "title": "SMS ile SOS", "text": "{{#sms}}İnternet yoksa, numarası kayıtlı aile üyelerine ve acil durum kişilerine nerede olduğunu yazan bir SMS gider. Ailenden birinin telefonu çalmazsa SMS ona da gider.{{/sms}}{{^sms}}İnternet yoksa nerede olduğunu yazan bir SMS hazırlanır. Numarası kayıtlı aile üyelerine ve acil durum kişilerine tek dokunuşla gönderirsin.{{/sms}}" },
       { "title": "Güvenlik sayacı", "text": "Eve yalnız mı dönüyorsun? Sayacı kur. Süre dolunca “İyiyim” demezsen seçtiğin kişilere haber gider." },
       { "title": "Kaza algılama", "text": "İstersen aç. Telefonun araçta sert bir çarpma algılarsa 30 saniye geri sayar. Yanıt vermezsen ailene SOS gönderir." },
       { "title": "Siren", "text": "Ailenden birinin telefonunu sessizde bile çaldırır. Çalıp çalmadığını 10 saniye içinde görürsün. Telefonunda kimin siren çalabileceğini herkes kendi seçer." }
@@ -62,7 +62,7 @@
     "items": [
       { "title": "Yanıt gelmezse", "text": "Soru önce tekrarlanır. Sonra o kişinin yakınlarına, en son bütün aileye haber gider." },
       { "only": "health", "title": "İlaçlar", "text": "İnternet yokken bile saatinde hatırlatır. Doz kaçarsa ya da ilaç azalırsa yakınlarına haber gider." },
-      { "title": "Hareketsizlik", "text": "İstersen aç. Telefonda gün içinde saatlerce hiç hareket olmazsa önce sahibine sorar, yanıt gelmezse yakınlarına haber verir." },
+      { "title": "Hareketsizlik", "text": "İstersen aç. Telefon gün içinde saatlerce kullanılmaz ve yerinden oynamazsa önce sahibine sorar, yanıt gelmezse yakınlarına haber verir." },
       { "title": "{{#health}}Sağlık{{/health}}{{^health}}Acil durum{{/health}} kartı", "text": "{{#health}}Kan grubu, alerjiler{{/health}}{{^health}}Ad{{/health}} ve acil durum kişileri. Sahibi isterse kilit ekranında da görünür." },
       { "title": "Büyük butonlu mod", "text": "Telefonla arası iyi olmayanlar için tek ekran, birkaç büyük düğme. Menü yok, harita yok." }
     ]
@@ -83,10 +83,10 @@
       { "title": "Ortak takvim", "text": "Randevular ve doğum günleri bir arada. Zamanı gelince hatırlatır." }
     ]
   },
-  "plans": {
-    "only": "plus",
-    "title": "Ücretsiz ve Plus",
-    "text": "Tek fark konum geçmişi: ücretsiz planda bugün ve dün, Fambrella Plus’ta son 30 gün."
+  "price": {
+    "only": "billing",
+    "title": "İlk 7 gün ücretsiz.",
+    "text": "Bütün özelliklerle, kart bilgisi istemeden. Sonra hesap başına yılda 4,99 ABD doları. Aboneliğin, aynı e-posta adresiyle giriş yaptığın her telefonda geçerlidir."
   },
   "end": {
     "title": "Aileni şemsiyenin altında topla.",

@@ -12,6 +12,7 @@ import { accountDeleter } from './deletion.js';
 import { inviteReader } from './invites.js';
 import { choose, isLanguage, LANGUAGES, PAGES, pathOf } from './languages.js';
 import { deletion } from './pages/deletion.js';
+import { help } from './pages/help.js';
 import { home } from './pages/home.js';
 import { invitation, notFound, readCode } from './pages/invite.js';
 import { legal } from './pages/legal.js';
@@ -46,6 +47,7 @@ export function createApp(config, options = {}) {
   };
   const homeStyle = sheet(['canopy', 'home']);
   const legalStyle = sheet(['legal']);
+  const helpStyle = sheet(['legal', 'help']);
   const deleteStyle = sheet(['legal', 'form']);
   const inviteStyle = sheet(['canopy', 'invite']);
 
@@ -53,8 +55,8 @@ export function createApp(config, options = {}) {
   const pages = new Map();
   for (const code of codes) {
     for (const page of Object.keys(PAGES)) {
-      const style = { home: homeStyle, delete: deleteStyle }[page]?.(code) ?? legalStyle(code);
-      const body = page === 'home' ? home({ site, code, style }) : legal({ site, code, name: page, style });
+      const style = ({ home: homeStyle, help: helpStyle, delete: deleteStyle }[page] ?? legalStyle)(code);
+      const body = ({ home, help }[page] ?? legal)({ site, code, name: page, style });
       pages.set(pathOf(page, code), document(String(body), style.hash, { page, code, form: page === 'delete' }));
     }
   }

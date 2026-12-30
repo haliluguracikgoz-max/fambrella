@@ -37,9 +37,9 @@ ${part('care', t.care, ask(t))}
 ${part('daily', t.daily, list(t, code))}
 <section class="close">
 <div class="wrap">
-${t.plans && html`<div>
-<h2>${t.plans.title}</h2>
-<p>${t.plans.text}</p>
+${t.price && html`<div>
+<h2>${t.price.title}</h2>
+<p>${t.price.text}</p>
 </div>`}
 <div>
 <h2>${t.end.title}</h2>

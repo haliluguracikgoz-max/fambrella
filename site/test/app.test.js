@@ -65,6 +65,17 @@ test('all links and anchors inside the site lead somewhere', async () => {
   assert.ok(seen.size > 40);
 });
 
+test('help opens its answers without a script and is linked from every page', () => {
+  for (const code of codes) {
+    const { text } = pages.get(pathOf('help', code));
+    const answers = [...text.matchAll(/<details>\n<summary><h3>[^<]+<\/h3><svg[\s\S]*?<\/svg><\/summary>\n<div class="answer" id="([a-z-]+)">\n<p>/g)].map((match) => match[1]);
+    assert.ok(answers.length >= 10, `${code}: ${answers}`);
+    assert.equal(text.match(/<details>/g).length, answers.length, code);
+    assert.ok(text.includes('mailto:support@fambrella.online'), code);
+    for (const { page } of all) assert.ok(pages.get(pathOf(page, code)).text.includes(`<li><a href="${pathOf('help', code)}"`), `${code}: ${page}`);
+  }
+});
+
 test('nothing is loaded from another host, and other hosts are only linked where they must be', () => {
   for (const { path } of all) {
     const { text } = pages.get(path);
@@ -120,6 +131,8 @@ test('short addresses find the right page', async () => {
   assert.equal(await to('/privacy', { 'accept-language': 'tr' }), '302 /gizlilik');
   assert.equal(await to('/delete-account', { 'accept-language': 'ar' }), '302 /ar/delete-account');
   assert.equal(await to('/delete', { 'accept-language': 'tr' }), '302 /hesap-sil');
+  assert.equal(await to('/help?lang=fr'), '302 /fr/help');
+  assert.equal(await to('/help', { 'accept-language': 'tr' }), '302 /yardim');
   assert.equal(await to('/tr', { 'accept-language': 'de' }), '302 /?lang=tr');
   assert.equal(await to('/tr/privacy'), '301 /gizlilik');
   assert.equal(await to('/en'), '301 /en/');

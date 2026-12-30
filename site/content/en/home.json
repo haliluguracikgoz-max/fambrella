@@ -44,11 +44,11 @@
   },
   "sos": {
     "title": "If things go wrong, you’re not alone.",
-    "text": "Hold the SOS button for 2 seconds. Your family’s phones ring, even on silent, and show where you are.",
+    "text": "Hold the SOS button for 2 seconds. Your family’s phones ring, even on silent. Until the SOS ends, they all see where you are, even people you’ve turned location off for.",
     "figure": { "title": "Mia needs help", "place": "Near West Park, just now", "coming": "I’m coming", "call": "Call" },
     "items": [
       { "title": "Silent SOS", "text": "Your phone makes no sound and the screen shows no sign of it. Anyone who gets the alert sees this first: “Don’t call, don’t text.”" },
-      { "title": "SOS by text message", "text": "{{#sms}}With no internet, your family and emergency contacts get your location by text message. If a family member’s phone doesn’t ring, they get a text too.{{/sms}}{{^sms}}With no internet, the app writes a text message with your location. One tap sends it to your family and emergency contacts.{{/sms}}" },
+      { "title": "SOS by text message", "text": "{{#sms}}With no internet, your location goes by text message to family members and emergency contacts whose numbers are saved. If a family member’s phone doesn’t ring, they get a text too.{{/sms}}{{^sms}}With no internet, the app writes a text message with your location. One tap sends it to family members and emergency contacts whose numbers are saved.{{/sms}}" },
       { "title": "Safety timer", "text": "Walking home alone? Set the timer. If you don’t tap “I’m OK” in time, the people you chose are alerted." },
       { "title": "Crash detection", "text": "Turn it on if you like. If your phone senses a hard impact in the car, it counts down for 30 seconds. If you don’t respond, your family gets an SOS." },
       { "title": "Siren", "text": "Makes a family member’s phone ring loudly, even on silent. Within 10 seconds you see whether it’s ringing. Each person chooses who can do this to their phone." }
@@ -83,10 +83,10 @@
       { "title": "Shared calendar", "text": "Appointments and birthdays, with reminders ahead of time." }
     ]
   },
-  "plans": {
-    "only": "plus",
-    "title": "Free and Plus",
-    "text": "The only difference is location history: today and yesterday on the free plan, the last 30 days with Fambrella Plus."
+  "price": {
+    "only": "billing",
+    "title": "Free for the first 7 days.",
+    "text": "With every feature, and no card needed. After that, 4.99 US dollars a year for each account. Your subscription works on every phone where you sign in with the same email address."
   },
   "end": {
     "title": "Bring your family under the umbrella.",

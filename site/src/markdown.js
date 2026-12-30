@@ -2,7 +2,7 @@
 //
 //   ---            front matter: key: value
 //   ## Title {#id}  starts a section; the id is the same in every language
-//   ### Title
+//   ### Title {#id} the id may be missing
 //   - item / 1. item
 //   > important remark
 //   | a | b |      table with a header row
@@ -130,7 +130,7 @@ export function toHtml(list, { link, value }) {
 /** What must be the same in every translation: the order and size of all blocks. */
 export function shape(list) {
   return list.map((block) => {
-    if (block.type === 'h2') return `h2#${block.id}`;
+    if (block.id) return `${block.type}#${block.id}`;
     if (block.items) return `${block.type}(${block.items.length})`;
     if (block.type === 'table') return `table(${block.head.length}x${block.body.length})`;
     return block.type;

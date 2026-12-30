@@ -14,6 +14,9 @@ addressMissing: [Açık adres eklenecek]
 {{#health}}
 - İlaç hatırlatmaları tıbbi tavsiye değildir.
 {{/health}}
+{{#billing}}
+- İlk 7 gün ücretsizdir, sonra her hesap için yıllık abonelik gerekir.
+{{/billing}}
 - Hesabını istediğin an silebilirsin.
 
 ## Anlaşma {#agreement}
@@ -38,10 +41,10 @@ Fambrella, birbirini tanıyan ve birbirine güvenen insanlar içindir. Konumu g�
 
 - Fambrella’yı kimsenin telefonuna haberi olmadan kurma, kimsenin adına haberi olmadan giriş yapma.
 - Uygulamayı ya da konumun paylaşıldığını gösteren bildirimi gizlemeye çalışma.
-- Eşini, eski eşini, çalışanını ya da başka bir yetişkini izlemek için kullanma. Herkes konumunu kendi isteğiyle paylaşır ve istediği an durdurabilir.
+- Eşinin, eski eşinin, çalışanının ya da başka bir yetişkinin nerede olduğuna ondan habersiz bakmak için kullanma. Herkes konumunu kendi isteğiyle paylaşır ve istediği an durdurabilir.
 - Bir çocuğu ancak velisi ya da vasisi sensen ekle. Konumunun göründüğünü ona anlayacağı bir dille anlat.
 
-> Birini gizlice izlemek suç oluşturabilir. Fambrella’nın böyle kullanıldığını öğrenirsek hesabı kapatırız. Rızan olmadan izlendiğini düşünüyorsan {{email}} adresine yaz; tehlikedeysen 112’yi ara.
+> Birinin nerede olduğuna ondan habersiz bakmak suç oluşturabilir. Fambrella’nın böyle kullanıldığını öğrenirsek hesabı kapatırız. Birinin yerini senin rızan olmadan gördüğünü düşünüyorsan {{email}} adresine yaz; tehlikedeysen 112’yi ara.
 
 ## Acil durumlar {#emergency}
 
@@ -70,28 +73,31 @@ Fambrella tıbbi cihaz değildir; teşhis koymaz, tedavi önermez. İlaç hatır
 - Çocukların cinsel istismarı ve sömürüsü kesinlikle yasaktır. Bu tür içerik isteyen, paylaşan ya da bir çocuğa bu amaçla yaklaşan herkesin hesabını hemen kapatır, durumu yetkili makamlara bildiririz.
 - Başkasının hesabına girmeye, hizmeti aksatmaya ya da güvenliğini aşmaya çalışma.
 
-Seni rahatsız eden bir mesajı, fotoğrafı ya da kişiyi ve yasaya aykırı her içeriği uygulamadan bize bildirebilirsin; bunu ailenden kimse öğrenmez. {{email}} adresine de yazabilirsin. Bize bildirilenleri anında okuyamayız; bir çocuğun güvenliğiyle ilgili olanları öne alırız. Tehlikedeysen 112’yi ara. Bu kurallara uymayan bir hesabı durdurabilir ya da kapatabiliriz; kimsenin güvenliği tehlikede değilse önce uyarırız. Durdurulan bir hesapla mesaj yazılamaz, “Nasılsın?” diye sorulamaz, siren çalınamaz ve kimse davet edilemez. SOS, konum paylaşımı, hatırlatmalar ve o hesaba gelen uyarılar ise çalışmaya devam eder.
+Seni rahatsız eden bir mesajı, fotoğrafı ya da kişiyi ve yasaya aykırı her içeriği uygulamadan bize bildirebilirsin; bunu ailenden kimse öğrenmez. {{email}} adresine de yazabilirsin. Bize bildirilenleri anında okuyamayız; bir çocuğun güvenliğiyle ilgili olanları öne alırız. Tehlikedeysen 112’yi ara. Bu kurallara uymayan bir hesabı durdurabilir ya da kapatabiliriz; kimsenin güvenliği tehlikede değilse önce uyarırız. Durdurulan bir hesapla mesaj yazılamaz, “Nasılsın?” diye sorulamaz, siren çalınamaz, kimse davet edilemez, ad ve fotoğraf değiştirilemez. SOS, konum paylaşımı, hatırlatmalar ve o hesaba gelen uyarılar ise çalışmaya devam eder.
 
 ## İçerik ve yazılım {#content}
 
 Yazdıkların, sesli mesajların ve fotoğrafların senindir. Bize, onları saklamak ve ailene iletmek için gereken izni verirsin, daha fazlasını değil. Fambrella’nın adı, logosu, tasarımı ve yazılımı bize aittir; sana uygulamayı kişisel amaçlarla kullanma hakkı veririz.
 
-## {{#plus}}Planlar ve ödeme{{/plus}}{{^plus}}Ücret{{/plus}} {#plans}
+## Ücret{{#billing}} ve abonelik{{/billing}} {#price}
 
-Fambrella ücretsizdir. {{#plus}}İsteğe bağlı Fambrella Plus, konum geçmişini 30 güne çıkarır ve bütün aile için geçerlidir.{{/plus}}{{^plus}}Uygulamada hiçbir şey satılmaz.{{/plus}}
+{{#billing}}İlk 7 gün Fambrella’yı bütün özellikleriyle ücretsiz kullanırsın, kart bilgisi istenmez. Bu süre, bir e-posta adresiyle ilk kez giriş yaptığında başlar ve her adres için bir kez geçerlidir. Sonrası için yıllık abonelik gerekir.{{/billing}}{{^billing}}Fambrella ücretsizdir. Uygulamada hiçbir şey satılmaz.{{/billing}}
 
-{{#plus}}
-- Fambrella Plus’ı Google Play’den alırsın. Toplam fiyatı ve ödeme dönemini satın almadan önce görürsün.
-- Abonelik belirsiz sürelidir. Sen iptal edene kadar sürer, ücreti her dönem yeniden alınır.
+{{#billing}}
+- Aboneliği Google Play’den alırsın. Toplam fiyatı ve ödeme dönemini satın almadan önce görürsün.
+- Abonelik tek bir hesap içindir ve hesabın e-posta adresine bağlıdır. Aynı adresle giriş yaptığın her cihazda geçerlidir. Ailedeki her hesap için ayrı abonelik gerekir.
+- 18 yaşından küçükler aboneliği yalnızca velilerinin ya da vasilerinin onayıyla alabilir.
+- Abonelik belirsiz sürelidir. Sen iptal edene kadar her yıl yenilenir ve ücreti yeniden alınır.
 - İstediğin an, neden göstermeden [Google Play’deki abonelikler](https://play.google.com/store/account/subscriptions) sayfasından iptal edebilirsin. Ödediğin dönem bitene kadar kullanmaya devam edersin.
 - Satın aldıktan sonra 14 gün içinde cayma hakkını kullanırsan paranı geri alırsın; bize yazman yeterlidir. Yasadan doğan diğer iade hakların da saklıdır.
 - Uygulamayı kaldırmak ya da hesabını silmek aboneliği iptal etmez.
-- Aboneliğin sürdüğünü bize, aboneliği alan kişinin telefonu kendiliğinden bildirir. Fambrella o telefonda 40 gün boyunca çalışmaz ya da internete bağlanamazsa Plus durur; yeniden bağlanınca geri gelir.
 
-{{/plus}}
+Ücretsiz süre ya da abonelik biterse Fambrella o hesap için kapanır: konum gönderilmez, sorular ve hatırlatmalar gelmez. {{#alarms}}SOS vermeye ve ailenin SOS, siren ve yardım uyarılarını almaya devam edersin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz.{{/alarms}} O sırada süren bir SOS, yolculuk ya da güvenlik sayacı sonuna kadar çalışır. Ailen, Fambrella’nın telefonunda kapalı olduğunu görür. Verilerini indirmek, aileden ayrılmak ve hesabını silmek için aboneliğe gerek yoktur.
+
+{{/billing}}
 ## Hizmetteki değişiklikler {#service}
 
-Fambrella’yı geliştirirken özellik ekleyebilir, değiştirebilir ya da kaldırabiliriz. Hizmete son vermemiz gerekirse en az 30 gün önce haber veririz. Bu sürede bilgilerini indirebilirsin{{#plus}}; ödediğin ama kullanamadığın dönemin ücretini geri alırsın{{/plus}}.
+Fambrella’yı geliştirirken özellik ekleyebilir, değiştirebilir ya da kaldırabiliriz. Hizmete son vermemiz gerekirse en az 30 gün önce haber veririz. Bu sürede bilgilerini indirebilirsin{{#billing}}; ödediğin ama kullanamadığın dönemin ücretini geri alırsın{{/billing}}.
 
 ## Sorumluluk {#liability}
 

@@ -65,7 +65,7 @@ ${body}
 <footer class="foot">
 <div class="wrap">
 <ul class="links">
-${['privacy', 'terms', 'delete'].map((name) => html`<li><a href="${pathOf(name, code)}"${name === page && safe(' aria-current="page"')}>${texts[name]}</a></li>\n`)}<li>${mail(config)}</li>
+${['help', 'privacy', 'terms', 'delete'].map((name) => html`<li><a href="${pathOf(name, code)}"${name === page && safe(' aria-current="page"')}>${texts[name]}</a></li>\n`)}<li>${mail(config)}</li>
 </ul>
 <p>© ${site.year} Fambrella</p>
 <nav aria-label="${texts.language}">
@@ -79,6 +79,12 @@ ${script && html`<script src="${files.url(script)}" type="module"></script>`}
 </html>
 `;
 }
+
+/** Turns the addresses in our texts into real ones: `page:privacy#kvkk` is a place on this site, in the same language. */
+export const links = (code) => (href) => {
+  const inside = /^page:(\w+)(#[a-z0-9-]+)?$/.exec(href);
+  return inside ? `${pathOf(inside[1], code)}${inside[2] ?? ''}` : href;
+};
 
 /** The support address as a link. If it has to break, it breaks after the @. */
 export function mail({ support }) {

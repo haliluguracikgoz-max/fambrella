@@ -76,8 +76,8 @@ test('every mistake says what to do and leads on', async (t) => {
     [{ email: EMAIL }, () => refuse(429, 'rate_limited', { retryAfterSec: 40 }), 429, 'code', t9n.errors.wait],
     // The limit for a day: no code was sent, so nobody may be asked for one.
     [{ email: EMAIL }, () => refuse(429, 'rate_limited', { retryAfterSec: 8640 }), 429, 'address', often],
-    [{ email: EMAIL }, () => refuse(503, 'mail_unavailable'), 503, 'address', 'mailto:destek@fambrella.online'],
-    [{ email: EMAIL }, () => Promise.reject(new Error('down')), 503, 'address', 'mailto:destek@fambrella.online'],
+    [{ email: EMAIL }, () => refuse(503, 'mail_unavailable'), 503, 'address', 'mailto:support@fambrella.online'],
+    [{ email: EMAIL }, () => Promise.reject(new Error('down')), 503, 'address', 'mailto:support@fambrella.online'],
     // Railway's own answer while no server runs behind the address.
     [{ email: EMAIL }, () => json({ status: 'error', code: 404, message: 'Application not found' }, 404), 503, 'address', 'mailto:'],
     [{ email: EMAIL, code: '12' }, notAsked, 422, 'code', t9n.errors.code],

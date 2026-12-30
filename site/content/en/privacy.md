@@ -10,8 +10,8 @@ binding: This is a translation. The Turkish text is binding.
 ## In short {#short}
 
 - Only the family members you choose can see your location, and you can see theirs. If you send an SOS, your whole family can see where you are until the SOS ends. You can choose in advance who gets a silent SOS.
-- We don’t show ads, we don’t sell your data and we don’t use tools that track what you do.
-- Location history is kept for 48 hours{{#plus}} on the free plan and for 30 days with Fambrella Plus{{/plus}}. Voice messages are deleted after 90 days.
+- We don’t show ads, we don’t sell your data and we don’t use any analytics or advertising services.
+- Location history is kept for 30 days. The route you took during an SOS and voice messages are deleted after 90 days.
 {{#health}}
 - Adding health information is optional. If you add it, we use it only to remind you about your medicines, to show your health card and to keep your family informed.
 {{/health}}
@@ -33,7 +33,7 @@ This policy covers the Fambrella app and this website. It also contains the info
 |---|---|---|
 | **Account:** your email address, name, language, time zone and user ID; your phone number and photo if you add them; when you accepted the terms{{#health}} and when you gave consent for health information{{/health}} | Sending your sign-in code, showing your family who you are, letting them call you in an emergency, keeping a record of what you agreed to | Until you delete your account; sign-in codes for 10 minutes |
 | **Family:** the family’s name, its members, their roles and how they’re related, close contacts, invitations | Deciding who can see what and who gets alerted | Until you delete your account; invitations until 30 days after they expire |
-| **Location:** your precise location and how accurate it is, speed, direction, altitude, and how you’re moving, such as on foot or in a vehicle | The map, arrival and departure notifications, trips, location history, emergencies | 48 hours{{#plus}} on the free plan, 30 days with Fambrella Plus{{/plus}}; your last known location until there’s a newer one, but no longer than 30 days |
+| **Location:** your precise location and how accurate it is, speed, direction, altitude, and how you’re moving, such as on foot or in a vehicle | The map, arrival and departure notifications, trips, location history, emergencies | 30 days; your route during an SOS for 90 days; your last known location until there’s a newer one, but no longer than 30 days |
 | **Places, activity and notifications:** places such as home, school and work; arrivals, departures and alerts | Telling your family who arrived where, listing what happened in the family | Places until you or your family delete them, activity and notifications for 90 days |
 {{#health}}
 | **Health:** medicines, doses, how much is left in the box; blood group, allergies, medical conditions, date of birth, notes; mood | Reminding you to take your medicines, showing your health card in an emergency, letting your family know how your day went | Until you delete it or your account; past doses for up to 400 days, even if you delete the medicine |
@@ -43,14 +43,14 @@ This policy covers the Fambrella app and this website. It also contains the info
 | **Safety records:** SOS, your route while it was running, your note and the numbers that got a text message; siren, “How are you?” questions and answers, safety timers, trips and their destinations | Alerting your family, showing who responded | SOS 90 days, everything else 30 days |
 | **Emergency contacts:** the name, phone number and relationship you enter | Calling or texting them in an emergency | Until you delete them or your account |
 | **Calendar and lists:** appointments, birthdays, shopping, to-dos and notes | The shared calendar and lists, reminders and suggestions | Until you or your family delete them; after that they stay on our server, hidden, for up to 180 days |
-| **Motion sensors:** acceleration and movement | Detecting inactivity and crashes, saving battery | Raw readings never leave your phone and aren’t stored; we only receive results such as “in a vehicle” or “last movement 14:10” |
-| **Phone status:** model, Android and app version, an ID number for this installation, battery, sound mode, connection, when it was last used, permissions you’ve given, when it’s switched off | Knowing whether an alert got through, reporting a low battery or a phone that can’t be reached | Only the latest status, until you sign out on that phone |
-{{#plus}}
-| **Subscription:** plan, who bought it (your family can see this too), Google Play’s record of the purchase (order number, date, purchase code) and the status of the subscription; we never see your card details | Activating Fambrella Plus | Until you delete your account; if the law requires longer, for that period |
-{{/plus}}
+| **Motion sensors:** acceleration and movement | Detecting inactivity and crashes, saving battery | Raw readings never leave your phone and aren’t stored; we only receive results such as “in a vehicle” or “last movement 14:10” |
+| **Phone status:** model, Android and app version, an ID number for this installation, battery, sound mode, connection, when it was last used, permissions you’ve given, when it’s switched off | Knowing whether an alert got through, reporting a low battery or a phone that can’t be reached | Only the latest status; if you sign out on that phone, for another 90 days |
+{{#billing}}
+| **Subscription:** a licence code that we generate from your email address and that doesn’t reveal it; when your free days began, when your subscription ends, whether it renews and which store it was bought from; we never see your card details | Recognising your subscription on every device where you sign in with the same address, making sure the free days are used only once | 12 months after the free days or the subscription end, even if you delete your account |
+{{/billing}}
 | **Technical logs:** IP address, date and time, the web address requested, app or browser version, errors | Security, finding errors, preventing abuse | Up to 30 days |
 
-The app and the website collect some of this data automatically. Anything typed in comes from you, or from family members who are allowed to add it. Only your email address is required. If you leave anything else out, you lose only the features that need it.
+The app and the website collect some of this data automatically. Anything typed in comes from you, or from family members who are allowed to add it. Only your email address and a first name are required. If you leave anything else out, you lose only the features that need it.
 
 We don’t read your phone’s contacts, call history, text messages or photo gallery. If you add a photo, we receive only the one you choose. The microphone is on only while you’re recording a voice message.
 
@@ -64,7 +64,7 @@ Fambrella collects location data to enable live location, arrival and departure 
 
 As your phone switches off, it also reports its last location. You decide whether to give Android’s location permission, and you can take it back at any time. On the app’s **Protection status** screen, you can also stop protection completely: until you turn it back on, your phone sends nothing by itself, and your family sees “Protection off” next to your name. You can still send an SOS; when it ends, protection stops again. If the inactivity feature is on for you, your close contacts are also told that you’ve stopped protection. If you’re signed in on more than one device, your location comes only from your main device. During an SOS, it comes from the device that sent the SOS.
 
-- **How often:** every 5 to 10 seconds while someone is looking at you on the map, and about every 45 seconds or 75 metres while you’re moving. When you’re not moving, your phone reports only its own status every 15 minutes, such as its battery level and sound mode.
+- **How often:** every 5 to 10 seconds while someone is looking at you on the map, and about every 45 seconds or 75 metres while you’re moving. When you’re not moving, your phone reports only its own status every 15 minutes, such as its battery level and sound mode.
 - **Who sees it:** you choose precise location, approximate location or off for each person. Sharing is mutual. With approximate location, the other person isn’t sent your real location, only a circle with a radius of 1.5 kilometres. They can’t tell where in that circle you are.
 - **When someone new joins the family:** your sharing with them starts with the strictest setting you’ve chosen for any other member, not counting {{#health}}caregivers{{/health}}{{^health}}helpers{{/health}}. If you’ve never limited anything, it starts with precise location. With a new {{#health}}caregiver{{/health}}{{^health}}helper{{/health}}, sharing is off at first. You get a notification that says whether the new member can see you. Tap it to open the **Location sharing** screen, where you can change the setting right away.
 - **If you don’t share with anyone:** your location isn’t collected. If you send an SOS, start a trip or set a safety timer, it’s collected only for as long as that lasts.
@@ -72,7 +72,7 @@ As your phone switches off, it also reports its last location. You decide whethe
 - **In an emergency:** when you send an SOS, your whole family can see your precise location until the SOS ends (12 hours at most), whatever your sharing settings are. If you belong to more than one family, the SOS goes to all of them. Leaving a family or signing out doesn’t end an SOS: everyone who got it can see it until it’s over. Afterwards they can still look at the route you took during the SOS; we delete this record after 90 days. An SOS starts by itself if a crash is detected and you don’t respond to the countdown, or if your answer “I need help” doesn’t reach our server in time.
 - **With a silent SOS:** you can choose in advance who it goes to. If you haven’t chosen anyone, it goes to your whole family{{#sms}} and, if a text message is needed, to your emergency contacts too{{/sms}}. Nobody but you can see your choice, not even admins.
 - **On a trip or with a safety timer:** if you start a trip, the people you chose can see your precise location until the trip ends. It ends by itself when you arrive, or at the latest 3 hours after your expected arrival. If a safety timer runs out and you don’t tap “I’m OK”, the people you chose can see your precise location, starting from when you set the timer. This ends when you tap “I’m OK”, or after 12 hours at the latest. If none of them can be reached, the alert goes to your close contacts and, if they can’t be reached either, to your whole family. This alert doesn’t include your location or your note; it only says that your timer has run out and that the people you chose couldn’t be reached.
-- **For children:** they control their own sharing. Nobody else can turn it on or off for them, or lock it. If a child turns sharing off for an admin, switches to approximate location or stops protection, the admins are told. The child reads this on the screen before confirming.
+- **For children:** they decide for themselves what they share. Nobody else can turn it on or off for them, or lock it. If a child turns sharing off for an admin, switches to approximate location, joins the family with either of these settings or stops protection, the admins are told. The child reads this on the screen before confirming.
 
 In your location history, each person sees only the times when they could see your precise location. They can still see those times if you stop sharing later. They can’t see the times when sharing was off, even if you turn it back on. We don’t use your location for advertising, and we don’t sell it to anyone.
 
@@ -92,11 +92,11 @@ These are the legal bases we rely on under the GDPR. Those under the KVKK are in
 
 | Purpose | GDPR |
 |---|---|
-| Account, family, location sharing, chat, calendar, lists{{#plus}}, alerts and subscription{{/plus}}{{^plus}} and alerts{{/plus}} | Performance of a contract, Art. 6(1)(b) |
+| Account, family, location sharing, chat, calendar, lists{{#billing}}, alerts and subscription{{/billing}}{{^billing}} and alerts{{/billing}} | Performance of a contract, Art. 6(1)(b) |
 {{#health}}
 | Health information | Explicit consent, Art. 6(1)(a) and 9(2)(a) |
 {{/health}}
-| Security, finding errors, preventing abuse, looking into what’s reported to us; reaching emergency contacts and people who have been invited | Legitimate interests, Art. 6(1)(f) |
+| Security, finding errors, preventing abuse, looking into what’s reported to us;{{#billing}} making sure the free days are used only once;{{/billing}} reaching emergency contacts and people who have been invited | Legitimate interests, Art. 6(1)(f) |
 | Protecting the life of someone who is unable to give consent | Vital interests, Art. 6(1)(d){{#health}} and 9(2)(c){{/health}} |
 | Legal obligations and official requests | Legal obligation, Art. 6(1)(c) |
 
@@ -104,7 +104,7 @@ You can object to processing that is based on legitimate interests. We don’t m
 
 ## Who in your family sees what {#family}
 
-- **All members:** your name, photo, role and phone number; your phone’s battery, sound and connection status; {{#health}}your mood and {{/health}}your SOS alerts; the family chat, the shared calendar, the lists and the places.
+- **All members:** your name, photo, role and phone number; your phone’s battery, sound and connection status; {{#health}}your mood and {{/health}}your SOS alerts; the family chat, the shared calendar, the lists and the places.{{#billing}} If your subscription ends, they can see that Fambrella is off on your phone; the app doesn’t say why.{{/billing}}
 - **People you share your location with:** where you are. If you share your precise location, also your arrivals and departures, and your location history for that time. On the page of each place, you can see who is told when you arrive there or leave.
 - **Your close contacts:** the members chosen to hear first when something’s wrong: a low battery, {{#health}}a missed dose, {{/health}}an unanswered “How are you?” or inactivity. If nobody has been chosen, this is the owner of the family; for the owner, it’s the adult who joined first.{{#health}} Close contacts can also see your medicines.{{/health}}
 - **Admins:** also your {{#health}}medicines, health card and safety settings, and{{/health}}{{^health}}safety settings and{{/health}} the protection status of your phone. For children and older relatives, they see the emergency contacts too. If an admin changes any of your information, you’re told who did it.
@@ -122,36 +122,42 @@ We don’t sell your data. We use these services only to run Fambrella:
 
 | Service | What it does | What it receives |
 |---|---|---|
-| **Railway** (Railway Corporation, USA) | Hosts our servers and our database | All the data listed above |
-| **Resend** (Plus Five Five, Inc., USA) | Sends sign-in and deletion codes, invitations and SOS emails | Your email address and the content of the email, which for an SOS includes your location; kept for 30 days |
-| **Google Play** (Google) | Distributes the app{{#plus}} and takes the subscription payment{{/plus}} | {{#plus}}Your purchase details and a code, without any names, that shows which family the purchase is for; Google itself is responsible for processing them{{/plus}}{{^plus}}Nothing from us; Google itself is responsible for processing your download details{{/plus}} |
+| **Railway** (Railway Corporation, USA) | Hosts our servers, our database and the files in Amsterdam | All the data listed above |
+| **Resend** (Plus Five Five, Inc., USA) | Sends sign-in and deletion codes, invitations and SOS emails from Ireland, and keeps its records in the USA | Your email address, the content of the email (for an SOS, this includes your location) and whether it was delivered; kept for 30 days |
+{{#billing}}
+| **RevenueCat** (RevenueCat, Inc., USA) | Checks your purchase and tells us whether your subscription is still active; stores the data in the USA | Your licence code; your purchase record, meaning the product, price, dates and the number Google Play gave it; your phone’s model and language, Android and app version; the country your IP address points to. It doesn’t receive your name or email address |
+{{/billing}}
+| **Google Play** (Google) | Distributes the app{{#billing}} and takes the subscription payment{{/billing}} | {{#billing}}Your purchase details and a code that is generated from your licence code and doesn’t identify you; Google itself is responsible for processing them{{/billing}}{{^billing}}Nothing from us; Google itself is responsible for processing your download details{{/billing}} |
 
-Notifications come to your phone directly from our own server. They don’t pass through any other company’s notification service. The map is loaded from our own server too.
+Notifications come to your phone directly from our own server. They don’t pass through any other company’s notification service. The map is loaded from our own server too. We don’t measure whether you open our emails or tap the links in them.
 
 When an SOS starts, the family members who are alerted also get an email. It contains your name, the time the SOS started and where you are, and, unless the SOS is silent, your note and your phone number. Your location comes as a link that opens in Google Maps; if someone taps it, Google learns your location too. Emails and text messages that have been sent stay with the people who received them; we can’t delete them.
 
-Text messages (SMS) are sent only for an SOS. They go out from your phone, on your own mobile plan, and appear in your mobile provider’s records. If an SOS doesn’t reach our server, if no phone in your family rings, or if nobody looks at the alert within 3 minutes, {{#sms}}a text message goes to your family members and emergency contacts{{/sms}}{{^sms}}a finished message to your family members and emergency contacts opens on your phone, and one tap sends it{{/sms}}. It contains your name, the time and the same link to your location. If the SOS reaches only some of your family, only the others get a text message. {{#sms}}With a silent SOS, text messages go only to the people who are meant to get it.{{/sms}}{{^sms}}With a silent SOS, no text message is sent, because nothing may appear on the screen.{{/sms}}
+Text messages (SMS) are sent only for an SOS. They go out from your phone, on your own mobile plan, and appear in your mobile provider’s records. If an SOS doesn’t reach our server, if no phone in your family rings, or if nobody looks at the alert within 3 minutes, {{#sms}}a text message goes to the family members and emergency contacts whose phone numbers are saved{{/sms}}{{^sms}}a finished message to the family members and emergency contacts whose phone numbers are saved opens on your phone, and one tap sends it{{/sms}}. It contains your name, the time and the same link to your location. If the SOS reaches only some of your family, only the others get a text message. {{#sms}}With a silent SOS, text messages go only to the people who are meant to get it.{{/sms}}{{^sms}}With a silent SOS, no text message is sent, because nothing may appear on the screen.{{/sms}}
 
 If a public authority makes a lawful request for data, we hand over only what we’re obliged to.
 
 ## Transfers abroad {#transfer}
 
-Railway and Resend are companies based in the United States, so your data is also processed outside Türkiye and the European Union.
+We store your data in the European Union, on servers in Amsterdam. Railway{{#billing}}, Resend and RevenueCat{{/billing}}{{^billing}} and Resend{{/billing}}, however, are companies based in the United States. Resend sends the emails from Ireland and stores the recipient’s address, the content of the email and whether it was delivered in the United States.{{#billing}} RevenueCat stores what it receives there too.{{/billing}} This means that your data is processed outside Türkiye, and some of it outside the European Union too.
 
-- Transfers from the European Economic Area are based on the European Commission’s standard contractual clauses; you can ask us for a copy. Both companies have also joined the EU-US Data Privacy Framework.
+- Transfers from the European Economic Area are based on the European Commission’s standard contractual clauses; you can ask us for a copy. Railway and Resend have also joined the EU-US Data Privacy Framework.
 - Transfers from Türkiye are governed by Article 9 of the KVKK.
 
 ## Deletion and backups {#retention}
 
-Data that has reached its time limit is deleted automatically every day.{{#plus}} When a Fambrella Plus subscription ends, location history older than 48 hours is deleted 3 days later.{{/plus}}
+Data that has reached its time limit is deleted automatically every day.
 
 When you delete your account, your data is deleted from the live system immediately (or, if you have an SOS running, as soon as it ends), and your photo and voice files within a day. Only the following remains:
 
-- **Backups:** kept for up to 90 more days, then deleted automatically. During that time they’re used only to restore the system after a failure.
+- **Backups:** kept for up to one more month, then deleted automatically. During that time they’re used only to restore the system after a failure.
 - **Technical logs and emails already sent:** up to 30 days.
 - **Shared entries:** places, calendar entries and list items you added for your family stay with the family, without your name.
 - **Family activity:** one entry with your name and role, saying that you left the family, stays for up to 90 days.
 - **Content reported to us:** if someone has reported you or one of your messages or photos, we delete that report 90 days after our review ends, and in any case within one year.
+{{#billing}}
+- **Subscription record:** your licence code and the dates of your subscription stay for 12 months after the free days or the subscription end. If you create an account with the same address again, this is how we recognise your subscription; the free days don’t start a second time.
+{{/billing}}
 - **Legal records:** if the law requires us to keep a record, we keep only that record, and only for the period required.
 
 ## Children {#children}
@@ -228,23 +234,24 @@ This section was prepared in line with Article 10 of the Turkish Personal Data 
 {{/health}}
 | Location{{#health}} and health card{{/health}} of a person who is unable to give consent | Protecting that person’s life and physical integrity | Actual impossibility of obtaining consent, Art. 5/2-b{{#health}} and 6/3-c{{/health}} |
 | Name, phone number, email address and relationship of emergency contacts and people who have been invited | Reaching them in an emergency, delivering the invitation | Legitimate interests, Art. 5/2-f |
-{{#plus}}
-| Plan, who bought the subscription, purchase record, subscription status | Activating Fambrella Plus; keeping the records the law requires | Performance of a contract, Art. 5/2-c; legal obligation, Art. 5/2-ç |
-{{/plus}}
+{{#billing}}
+| Licence code, start of the free days, dates and status of the subscription, store | Recognising the subscription; making sure the free days are used only once | Performance of a contract, Art. 5/2-c; legitimate interests, Art. 5/2-f |
+{{/billing}}
 | IP address and technical logs; a message, photo or person reported to us, the reason for the report and its note | Keeping the service secure, finding errors, investigating and preventing abuse | Legitimate interests, Art. 5/2-f |
 
 ### 3. Who the data is transferred to, and why
 
-- **Railway Corporation (USA):** all the data above, for hosting our servers and database.
-- **Plus Five Five, Inc. (Resend, USA):** the email address and the content of the email, for sending emails; an SOS email also contains the name, phone number and location.
-{{#plus}}
-- **Google (Google Play):** a code without any names, so that it’s clear which family the subscription was bought for.
-{{/plus}}
+- **Railway Corporation (USA):** all the data above, for hosting our servers, database and files in Amsterdam.
+- **Plus Five Five, Inc. (Resend, USA):** the email address, the content of the email and whether it was delivered, for sending emails; an SOS email also contains the name, phone number and location.
+{{#billing}}
+- **RevenueCat, Inc. (USA):** licence code, purchase record, the phone’s model, language and versions, and the country, for checking the purchase and reporting the status of the subscription. Name and email address are not transferred.
+- **Google (Google Play):** a code that is generated from your licence code and doesn’t identify you, so that it’s clear which account the purchase belongs to.
+{{/billing}}
 - **Members of your family:** for sharing and alerts within the family, according to their roles in the app and your sharing settings.
 - **Your emergency contacts:** your name, the time and your location by text message, so that they can help you in an emergency.
 - **Competent public authorities:** only if there is a legal obligation, and only as far as it requires.
 
-Because Railway and Resend are based abroad, the data is transferred abroad under Article 9 of the Law.
+The data is stored on servers in the Netherlands. Emails are sent from Ireland, and the records of them are kept in the USA.{{#billing}} What RevenueCat receives is stored in the USA too.{{/billing}} The data is therefore transferred abroad under Article 9 of the Law.
 
 ### 4. How the data is collected
 

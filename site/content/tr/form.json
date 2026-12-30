@@ -17,7 +17,7 @@
   },
   "done": {
     "title": "Bu adrese kayıtlı bir hesap artık yok.",
-    "text": "{email} ile açılmış bir hesap varsa bilgileriyle birlikte silindi. Başka bir adresle de hesap açtıysan onu ayrıca sil.{{#plus}} Fambrella Plus kullanıyorsan aboneliğini Google Play’de iptal et.{{/plus}}",
+    "text": "{email} ile açılmış bir hesap varsa bilgileriyle birlikte silindi. Başka bir adresle de hesap açtıysan onu ayrıca sil.{{#billing}} Aboneliğin varsa onu Google Play’de ayrıca iptal et.{{/billing}}",
     "home": "Ana sayfaya dön"
   },
   "errors": {

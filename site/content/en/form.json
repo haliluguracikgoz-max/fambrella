@@ -17,7 +17,7 @@
   },
   "done": {
     "title": "This address has no account any more.",
-    "text": "Any account created with {email} has been deleted, along with its data. If you have an account with another address, delete it separately.{{#plus}} If you have Fambrella Plus, cancel your subscription on Google Play.{{/plus}}",
+    "text": "Any account created with {email} has been deleted, along with its data. If you have an account with another address, delete it separately.{{#billing}} If you have a subscription, cancel it on Google Play as well.{{/billing}}",
     "home": "Back to the home page"
   },
   "errors": {
