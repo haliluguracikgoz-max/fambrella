@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fambrella/app/app_controller.dart';
 import 'package:fambrella/app/link_opener.dart';
 import 'package:fambrella/features/sos/data/sos_providers.dart';
 
@@ -87,7 +88,7 @@ void main() {
   group('with the big buttons "Nasılsın?" waits', () {
     for (final (page, leave) in [
       (Links.emergency, true),
-      ('/emergency/silent', false),
+      (Links.silentSos, false),
       (Links.sosPractice, false),
       ('/sos/sos-1', false),
     ]) {
@@ -154,6 +155,138 @@ void main() {
       await tester.settle();
       expect(app.path, Links.simple);
     });
+  });
+
+  group('the phone opens no card of somebody else', () {
+    bool? isKeptAway(TestApp app) => app.phone.alert.isHelpInFront;
+
+    testApp('above the page with the button', (tester, app) async {
+      await app.open(tester);
+      await tester.settle();
+      // Said also without a change: an app that is gone may have said something else.
+      expect(isKeptAway(app), isFalse);
+      app.router.go(Links.emergency);
+      await tester.settle();
+      expect(isKeptAway(app), isTrue);
+      unawaited(app.router.push(Links.silentSos));
+      await tester.settle();
+      expect(isKeptAway(app), isTrue);
+      app.router.pop();
+      app.router.go(Links.home);
+      await tester.settle();
+      expect(isKeptAway(app), isFalse);
+    });
+
+    testApp('and a page that nobody sees keeps nothing away', (
+      tester,
+      app,
+    ) async {
+      await app.open(tester);
+      app.router.go(Links.emergency);
+      await tester.settle();
+      app.read(appControllerProvider).hidden();
+      await tester.settle();
+      expect(isKeptAway(app), isFalse);
+      app.read(appControllerProvider).shown();
+      await tester.settle();
+      expect(isKeptAway(app), isTrue);
+    });
+
+    testApp('under a finger that holds the button, wherever it is', (
+      tester,
+      app,
+    ) async {
+      await app.open(tester);
+      await tester.settle();
+      for (final (page, button) in [
+        (Links.home, find.byType(FbSosTab)),
+        (Links.sosPractice, find.byType(FbHoldButton)),
+      ]) {
+        app.router.go(page);
+        await tester.settle();
+        // Whoever only practises should see a real alarm at once.
+        expect(isKeptAway(app), isFalse, reason: page);
+        final finger = await tester.startGesture(tester.getCenter(button));
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(isKeptAway(app), isTrue, reason: page);
+        await finger.up();
+        await tester.settle();
+      }
+      expect(isKeptAway(app), isFalse);
+      expect(app.phone.alert.calls, isEmpty);
+    });
+
+    testApp('with the big buttons, while somebody is asked about help', (
+      tester,
+      app,
+    ) async {
+      bigButtons(app);
+      await app.open(tester, path: Links.simple);
+      await tester.settle();
+      expect(isKeptAway(app), isFalse);
+      await tester.tap(find.text(app.l10n.simpleHelp));
+      await tester.settle();
+      expect(isKeptAway(app), isTrue);
+      await tester.tap(find.text(app.l10n.coreCancel));
+      await tester.settle();
+      expect(isKeptAway(app), isFalse);
+      app.router.go(Links.emergency);
+      await tester.settle();
+      expect(isKeptAway(app), isTrue);
+    }, me: 'nermin');
+
+    testApp('but of an SOS that runs it knows by itself, unless it is silent', (
+      tester,
+      app,
+    ) async {
+      await app.open(tester);
+      app.router.go(Links.emergency);
+      app.runsSos();
+      await tester.settle();
+      expect(isKeptAway(app), isFalse);
+      app.runsSos(kind: SosKind.silent);
+      await tester.settle();
+      expect(isKeptAway(app), isTrue);
+      app.phone.alert.setSos(null);
+      await tester.settle();
+      expect(isKeptAway(app), isTrue);
+    });
+  });
+
+  group('the light for somebody else waits while the own SOS is in front', () {
+    for (final (kind, pages) in [
+      (SosKind.sos, [Links.sos('sos-1'), Links.emergency]),
+      (SosKind.silent, [Links.silentSos, '${Links.sos('sos-1')}/end']),
+    ]) {
+      testApp('${kind.name}, and is there again beside it', (
+        tester,
+        app,
+      ) async {
+        await app.open(tester);
+        app
+          ..runsSos(kind: kind)
+          ..knowsOf([sosJson()]);
+        app.server.emit('sos.changed', {'id': 'sos-zeynep'});
+        await tester.settle();
+        expect(find.byType(FbEmergencyEdge), findsOneWidget);
+        for (final page in pages) {
+          app.router.go(page);
+          await tester.settle();
+          expect(app.path, page);
+          expect(find.byType(FbEmergencyEdge), findsNothing, reason: page);
+          app.router.go(Links.home);
+          await tester.settle();
+          expect(find.byType(FbEmergencyEdge), findsOneWidget);
+        }
+        // Whoever looks at the one of the other person still sees it lit until they have
+        // seen it, and an own one that is over keeps nothing back.
+        app.router.go(Links.emergency);
+        await tester.settle();
+        app.phone.alert.setSos(null);
+        await tester.settle();
+        expect(find.byType(FbEmergencyEdge), findsOneWidget);
+      });
+    }
   });
 
   testApp('an answer from another phone closes no page of an emergency', (

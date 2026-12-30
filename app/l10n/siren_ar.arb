@@ -19,7 +19,7 @@
   "sirenAgain": "إذا لم يردّ أحد، تنطلق الصفّارة من جديد بعد قليل",
   "sirenStop": "إيقاف",
   "sirenStopsItself": "لا يوجد إنترنت، ستتوقف الصفّارة تلقائيًا",
-  "sirenAnswered": "وصل الردّ من {names}",
+  "sirenAnswered": "{n, plural, zero{وصل الردّ من {names}} one{وصل الردّ من {names}} two{وصل الردّ من {names}} few{وصل الردّ من {names}} many{وصل الردّ من {names}} other{وصل الردّ من {names}}}",
   "sirenAllAnswered": "ردّ الجميع",
   "sirenNoAnswer": "لا ردّ",
   "sirenDidNotRing": "لم تنطلق الصفّارة",

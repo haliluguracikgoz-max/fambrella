@@ -19,7 +19,7 @@
   "sirenAgain": "Si nadie responde, volverá a sonar enseguida",
   "sirenStop": "Detener",
   "sirenStopsItself": "Sin internet: la sirena se detendrá sola",
-  "sirenAnswered": "Respuesta de {names}",
+  "sirenAnswered": "{n, plural, other{Respuesta de {names}}}",
   "sirenAllAnswered": "Ya llegaron todas las respuestas",
   "sirenNoAnswer": "Sin respuesta",
   "sirenDidNotRing": "La sirena no sonó",

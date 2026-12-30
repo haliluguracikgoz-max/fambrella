@@ -6,6 +6,7 @@
   "silentBody": "{name} demande de l’aide en silence. Seules les personnes choisies le savent. À part les secours, n’en parlez à personne.",
   "silentLateBody": "{name} demande de l’aide en silence depuis {time}. Seules les personnes choisies le savent. À part les secours, n’en parlez à personne.",
   "noPosition": "Position encore inconnue",
+  "onTheMap": "Position sur la carte",
   "atPlace": "{place}",
   "fromHome": "À {distance} de la maison",
   "metres": "{n, number} m",

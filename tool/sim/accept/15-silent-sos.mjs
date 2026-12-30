@@ -60,7 +60,7 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
     assert.equal((await gets(mehmet)).data.quiet, true);
     await mehmet.phone.alarms.none();
     for (const { phone } of [ayse, nermin]) assert.equal((await phone.alarms.next('sos.start')).data.quiet, false);
-    const { data } = await zeynep.phone.envelopes.next('sos.reach', { within: '15 s' });
+    const { data } = await zeynep.phone.envelopes.next(({ type, data }) => type === 'sos.reach' && data.complete, { within: '15 s', what: 'who was reached' });
     same(data.reached, ids(ayse, nermin), 'a quiet phone does not count as reached');
   });
 

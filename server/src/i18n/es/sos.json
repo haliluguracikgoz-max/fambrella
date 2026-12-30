@@ -6,6 +6,7 @@
   "silentBody": "{name} pide ayuda en silencio. Solo lo saben las personas que ves en el SOS. No se lo digas a nadie, salvo a los servicios de emergencia.",
   "silentLateBody": "{name} pide ayuda en silencio. Inicio del SOS: {time}. Solo lo saben las personas que ves en el SOS. No se lo digas a nadie, salvo a los servicios de emergencia.",
   "noPosition": "Ubicación aún desconocida",
+  "onTheMap": "Ubicación en el mapa",
   "atPlace": "{place}",
   "fromHome": "A {distance} de casa",
   "metres": "{n, number} m",

@@ -4,7 +4,7 @@
   "protectionMissing": "{n, plural, other{{n} ayar eksik}}",
   "protectionMissingMeans": "Böyle kalırsa ailen sana her zaman ulaşamaz",
   "protectionReady": "Telefonun hazır",
-  "protectionReadyMeans": "Ailen sana her an ulaşabilir",
+  "protectionReadyMeans": "Ailen sana şu an ulaşabilir",
   "protectionNoLink": "Şu an bağlı değilsin",
   "protectionNoLinkMeans": "{why, select, network{İnternet gelince kendiliğinden bağlanır} other{Birazdan kendiliğinden tekrar dener}}",
   "protectionOff": "Koruma kapalı",

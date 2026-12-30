@@ -104,7 +104,7 @@ class _RestScreenState extends ConsumerState<RestScreen> {
           FbRow(
             icon: FbIcons.speakerSlash,
             title: l10n.sosSilent,
-            onTap: () => context.push(silentPath),
+            onTap: () => context.push(Links.silentSos),
           ),
           line,
           FbRow(
@@ -153,6 +153,3 @@ class SosWord extends StatelessWidget {
     ),
   );
 }
-
-/// The page that starts a silent SOS.
-const silentPath = '/emergency/silent';
