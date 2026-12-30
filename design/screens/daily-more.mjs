@@ -72,7 +72,7 @@ const feed = (k) => {
       { when: '08:24', what: t('Okul', 'School'), sub: t('15:10 ayrıldılar', 'Left at 15:10'), people: ['zeynep', 'can'] },
     ]],
     [t('Dün', 'Yesterday'), [
-      { when: '21:30', what: t('Tansiyon ilacı', 'Blood pressure tablet'), sub: t('21:00 dozu alınmadı', 'The 21:00 dose was missed'), warns: true, people: ['nermin'] },
+      { when: '21:30', what: t('Tansiyon ilacı', 'Blood pressure tablet'), sub: t('21:00 dozu alınmamış görünüyor', 'The 21:00 dose may have been missed'), warns: true, people: ['nermin'] },
       { when: '18:12', what: t('Ev', 'Home'), people: ['mehmet'] },
     ]],
   ];
