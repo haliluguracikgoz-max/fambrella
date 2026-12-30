@@ -1,7 +1,22 @@
 {
   "@@locale": "tr",
   "homeDirections": "Yol tarifi",
-  "homeOffline": "Bağlantı yok. Son bilinen konumlar gösteriliyor.",
-  "homeAlone": "Aileni şemsiyenin altına al",
-  "homeAloneBody": "İlk kişiyi davet et. Katılınca burada görünür."
+  "homeOffline": "İnternet yok, konumlar eski olabilir",
+  "homeCentre": "Haritayı ortala",
+  "homeGone": "Bu kişi artık ailede değil",
+  "homeMe": "{spot, select, home{Evdesin} school{Okuldasın} work{İştesin} moving{Yoldasın} other{Buradasın}}",
+  "homeMeUnknown": "Konumun bilinmiyor",
+  "homeInsideCircle": "Bu dairenin içinde",
+  "homeShareAgain": "Yeniden paylaş",
+  "homeShareAgainBody": "İkiniz de birbirinizi yeniden görürsünüz",
+  "homeShareAgainOneWay": "O da konumunu kapattı",
+  "homeTheirProtectionOff": "Siren ve “Nasılsın?” şu an ona ulaşmaz. SOS’u yine çalışır.",
+  "homeTheirAppOff": "Konum, “Nasılsın?” ve mesajlar durdu. Siren ve SOS yine çalışır.",
+  "homeSms": "SMS",
+  "homeProtectionOff": "Koruma kapalı",
+  "homeProtectionOffBody": "Ailen sana ulaşamaz, SOS yine çalışır",
+  "homeSwitchOn": "Korumayı aç",
+  "homeAlone": "Şemsiyenin altında yer var",
+  "homeAloneBody": "Aileden biri katılınca burada birbirinizi görürsünüz.",
+  "homeAloneInvite": "Aileden birini davet et"
 }

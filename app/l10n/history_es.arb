@@ -13,6 +13,6 @@
   "historyNoRecord": "Sin registro",
   "historyUnnamed": "Lugar sin nombre",
   "historyEmpty": "No hay registros de este día",
-  "historyEmptyToday": "Hoy aún no hay registros",
+  "historyEmptyToday": "Aún no hay registros",
   "historyEmptyBody": "El teléfono estaba apagado o la ubicación no se compartía."
 }

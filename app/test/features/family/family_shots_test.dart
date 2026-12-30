@@ -48,12 +48,12 @@ void main() {
     },
   );
   shotScreen('family', 'members', '/family');
-  shotScreen('family', 'person', Links.member('mehmet'));
+  shotScreen('family', 'person', Links.person('mehmet'));
   shotScreen('family', 'person settings', Links.memberSettings('mehmet'));
   shotScreen(
     'family',
     'person gone',
-    Links.member('nobody'),
+    Links.person('nobody'),
     looks: const [Look.tr],
   );
   shotScreen(

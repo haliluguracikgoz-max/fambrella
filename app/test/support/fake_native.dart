@@ -196,6 +196,9 @@ class FakeCore with _Unknown implements FbCore {
   }
 
   @override
+  Future<void> openAppSettings() async => calls.add('openAppSettings');
+
+  @override
   Future<void> reportActivity() async => calls.add('reportActivity');
 
   @override

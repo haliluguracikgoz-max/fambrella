@@ -15,7 +15,12 @@ import online.fambrella.core.FbCore
  * later otherwise. All times count from when the phone was switched on, so setting the clock changes nothing. [show]
  * is what opens when somebody taps on a reminder in Android's list of coming alarms.
  */
-internal class Alarms(private val context: Context, private val show: () -> PendingIntent) {
+internal class Alarms(
+    private val context: Context,
+    /** Whether the protection runs. When it does not, only reminders may wake the phone. */
+    private val isWanted: () -> Boolean,
+    private val show: () -> PendingIntent,
+) {
     /** What an alarm is for. Every purpose has one alarm; setting it again replaces the earlier one. */
     enum class Slot {
         /** No sign of life for 15 minutes: is everything still running? */
@@ -48,7 +53,10 @@ internal class Alarms(private val context: Context, private val show: () -> Pend
     fun canBeExact(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
 
     /** Rings at [at], in milliseconds since the phone was switched on. */
+    @Synchronized
     fun set(slot: Slot, at: Long) {
+        // Whoever began before the end of the protection may only get here after it, see [stop].
+        if (slot != Slot.Reminder && !isWanted()) return
         val intent = intent(slot, at)
         try {
             if (slot == Slot.Reminder && !power.isIgnoringBatteryOptimizations(context.packageName)) {
@@ -70,8 +78,15 @@ internal class Alarms(private val context: Context, private val show: () -> Pend
      */
     private fun onTheWall(at: Long): Long = System.currentTimeMillis() + at - SystemClock.elapsedRealtime()
 
+    @Synchronized
     fun cancel(slot: Slot) {
         manager.cancel(intent(slot))
+    }
+
+    /** The protection is not wanted any more. From here on nothing but a reminder wakes the phone. */
+    @Synchronized
+    fun stop() {
+        for (slot in Slot.entries) if (slot != Slot.Reminder) cancel(slot)
     }
 
     private fun intent(slot: Slot, at: Long? = null): PendingIntent = PendingIntent.getBroadcast(

@@ -1,7 +1,57 @@
 {
   "@@locale": "en",
   "homeDirections": "Directions",
-  "homeOffline": "No connection. Showing the last known positions.",
-  "homeAlone": "Bring your family under the umbrella",
-  "homeAloneBody": "Invite the first person. They’ll show up here once they join."
+  "homeOffline": "No internet, positions may be old",
+  "homeCentre": "Centre the map",
+  "@homeCentre": {
+    "description": "Button on the map after somebody has moved it: back to the person, or to the whole family."
+  },
+  "homeGone": "This person is no longer in the family",
+  "homeMe": "{spot, select, home{You are at home} school{You are at school} work{You are at work} moving{You are on the way} other{You are here}}",
+  "@homeMe": {
+    "description": "The title when somebody taps their own face. “You are here”: at a spot without a name, or at a place the family named itself; its name stands below.",
+    "placeholders": {
+      "spot": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMeUnknown": "Your location is unknown",
+  "homeInsideCircle": "Inside this circle",
+  "@homeInsideCircle": {
+    "description": "Where somebody is who shares only approximately. The circle is on the map above."
+  },
+  "homeShareAgain": "Share again",
+  "homeShareAgainBody": "You will both see each other again",
+  "homeShareAgainOneWay": "They have switched theirs off too",
+  "@homeShareAgainOneWay": {
+    "description": "Below “Share again”: we still will not see each other, because the other person has switched their location off as well."
+  },
+  "homeTheirProtectionOff": "Siren and “How are you?” do not get through now. Their SOS still works.",
+  "@homeTheirProtectionOff": {
+    "description": "About somebody else who has switched the protection off on their phone."
+  },
+  "homeTheirAppOff": "Location, “How are you?” and messages have stopped. Siren and SOS still work.",
+  "@homeTheirAppOff": {
+    "description": "About somebody else on whose phone Fambrella is off, because the subscription has ended. Never a word about money."
+  },
+  "homeSms": "SMS",
+  "@homeSms": {
+    "description": "Button: writes a text message with the phone's own app. As short as possible."
+  },
+  "homeProtectionOff": "Protection is off",
+  "@homeProtectionOff": {
+    "description": "The title at home while the protection is switched off on this phone."
+  },
+  "homeProtectionOffBody": "Your family cannot reach you, SOS still works",
+  "homeSwitchOn": "Switch it on",
+  "@homeSwitchOn": {
+    "description": "The button below “Protection is off”."
+  },
+  "homeAlone": "There is room under the umbrella",
+  "@homeAlone": {
+    "description": "Nobody else has joined the family yet."
+  },
+  "homeAloneBody": "Once somebody joins, you see each other here.",
+  "homeAloneInvite": "Invite somebody"
 }
