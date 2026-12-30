@@ -90,7 +90,9 @@ function plain(seen: Record<string, Json>, people: People): Json {
     text
       .replaceAll(people.kemal.familyId, 'family')
       .replaceAll(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, 'id')
-      .replaceAll(/"[\w-]{40,}(\.[\w-]+)*"/g, '"token"'),
+      .replaceAll(/"[\w-]{40,}(\.[\w-]+)*"/g, '"token"')
+      // Where his own circle lies hangs on a secret of his own.
+      .replaceAll(/"myCircle":\{[^}]*\}/g, '"myCircle":"his own"'),
   );
 }
 
