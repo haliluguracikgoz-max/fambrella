@@ -13,6 +13,7 @@
   "healthDisclaimer": "Fambrella n’est pas un dispositif médical ; pour toute décision de santé, consultez votre médecin.",
   "healthAgree": "J’accepte",
   "healthAsked": "En attente de votre réponse",
+  "healthWaits": "{what, select, medicine{Le médicament attend votre réponse} other{Votre fiche médicale attend votre réponse}}",
   "healthRefuse": "Supprimer ce qui a été saisi ?",
   "healthRefuseMeans": "{name} saura que vous n’avez pas donné votre accord.",
   "healthAgreedOn": "Accord donné le {date}.",
