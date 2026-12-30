@@ -273,7 +273,7 @@ void main() {
       await tester.tapAt(const Offset(180, 40));
       await tester.settle();
       await tap(tester, 'Mehmet');
-      expect(app.path, Links.member('mehmet'));
+      expect(app.path, Links.person('mehmet'));
     });
 
     testApp('three chosen ones are all there is room for', (tester, app) async {

@@ -50,7 +50,9 @@ A redirect of a route is written with `redirectWith((read, state) => …)`. go_r
 
 ## The licence
 
-Everybody has seven free days and then needs a subscription of their own. `licenceProvider` says what the server last said about whoever is signed in; `isClosedProvider` is true when nothing lasts any longer. Then `AppStage.closed` leaves only `/licence`, the settings with what stays, leaving a family, what is still running and everything around SOS (`gate`). A feature does nothing about it: a refusal of the server (402 `licence_required`) closes the app by itself, and a phone without internet never closes. What the subscription costs comes from the store alone, never from us.
+Everybody has seven free days and then needs a licence of their own. `licenceProvider` says what the server last said about whoever is signed in; `isClosedProvider` is true when nothing lasts any longer. Then `AppStage.closed` leaves only `/licence`, the settings with what stays, leaving a family, what is still running and everything around SOS (`gate`). A feature does nothing about it: a refusal of the server (402 `licence_required`) closes the app by itself, and a phone without internet never closes. What it costs comes from the store alone, never from us.
+
+There are two ways to pay the same price, and the page shows only one of them. `Product.subscription` renews itself. `Product.year` is paid once, for somebody of 13 to 17 (`paysOnceProvider`), because a parent can approve that at Google and no subscription, and for a second person paid by the same Google account. Whoever pays once reads nothing about a subscription: words that differ are chosen in `licence_words.dart` and nowhere else. The server adds the year to what is left and says in `Licence.kind` which of the two runs.
 
 `RevenueCatShop` is the only file that knows `purchases_flutter`. It needs `RC_KEY`, the public key of RevenueCat, as a `--dart-define`; without it the page says that there is no price at the moment. No key is in this repository. A key of the Test Store (`test_…`) works in debug builds only, `build.gradle.kts` refuses to build a release with it.
 
