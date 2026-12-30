@@ -1,6 +1,6 @@
 {
   "two": "{first} and {second}",
-  "@two": "The names of two medications",
+  "@two": "The names of two medicines",
   "three": "{first}, {second} and {third}",
   "many": "{first}, {second} and {count} more",
   "withNote": "{dose}, {note}",
@@ -14,7 +14,7 @@
   "tooEarly": "It's too early for this dose. We'll remind you when it's time.",
   "tooOld": "This dose is more than a week old and can't be changed anymore.",
   "notPlanned": "This dose is no longer in the plan.",
-  "notCounted": "You're not counting this medication yet. Enter how many are left first.",
+  "notCounted": "You're not counting this medicine yet. Enter how many are left first.",
   "endsBeforeStart": "The last day can't be before the first.",
   "missedTitle": "{name} may have missed {count, plural, =1 {a dose} other {# doses}}",
   "missedBody": "{med} at {time}. Maybe it just wasn't marked as taken.",
@@ -28,11 +28,11 @@
   "lowTitleOther": "{name}: {med} running low",
   "lowBody": "{days, plural, =0 {Not enough left for the next dose} =1 {Enough for 1 more day} other {Enough for # more days}}. Time for a new box.",
   "lowBodyOther": "{days, plural, =0 {Not enough left for the next dose} =1 {Enough for 1 more day} other {Enough for # more days}}. A new box is needed.",
-  "addedTitle": "{name} added a medication for you",
-  "changedTitle": "{name} changed one of your medications",
-  "stoppedTitle": "{name} paused one of your medications",
-  "resumedTitle": "{name} resumed one of your medications",
-  "removedTitle": "{name} deleted one of your medications",
+  "addedTitle": "{name} added a medicine for you",
+  "changedTitle": "{name} changed one of your medicines",
+  "stoppedTitle": "{name} paused one of your medicines",
+  "resumedTitle": "{name} resumed one of your medicines",
+  "removedTitle": "{name} deleted one of your medicines",
   "plan": "{med}, {times}",
   "@plan": "Blood pressure tablet, 09:00, 21:00"
 }

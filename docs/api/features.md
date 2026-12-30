@@ -64,7 +64,7 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
 - **Made loud** (`kind: 'sos'`, same id) it goes to everybody. For those who had been left out it begins at that moment: `startedAt`, `track`, `responses` (an earlier `seenAt` or `comingAt` is given as that moment) and feed know nothing of before.
 - When somebody joins, a choice stays as it is. When a chosen person leaves or is removed, their phone number stays in `silentSmsRecipients` until the person changes the choice, so that nobody can cut the help off by removing it. The choice never widens by itself. The person reads about it only on the page of the choice, never in a notification; if nobody is left, the page that starts a silent SOS says so.
 
-## Medication and health card
+## Medicines and health card
 
 Nothing here is stored before the person agreed (`core.md` "Me").
 
