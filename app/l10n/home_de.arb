@@ -6,6 +6,7 @@
   "homeGone": "Diese Person ist nicht mehr in der Familie",
   "homeMe": "{spot, select, home{Du bist zu Hause} school{Du bist in der Schule} work{Du bist bei der Arbeit} moving{Du bist unterwegs} other{Du bist hier}}",
   "homeMeUnknown": "Dein Standort ist unbekannt",
+  "homeAskEverybody": "Alle fragen: „Alles gut?“",
   "homeInsideCircle": "In diesem Kreis",
   "homeShareAgain": "Wieder teilen",
   "homeShareAgainBody": "Dann seht ihr euch beide wieder",
