@@ -43,9 +43,9 @@
   "checkinsYouStartedSos": "You started an SOS",
   "checkinsOpenSos": "Open the SOS page",
 
-  "checkinsClosedByItself": "The question closed by itself",
-  "checkinsSawActivity": "We saw that you used your phone",
-  "checkinsSawArrival": "We saw that you arrived",
+  "checkinsClosedByItself": "No need to answer any more",
+  "checkinsSawActivity": "The question closed when you used your phone.",
+  "checkinsSawArrival": "The question closed when you arrived.",
   "checkinsTakenBack": "The question was taken back",
   "checkinsTakenBackBy": "{name} took the question back",
   "checkinsSaysYouTalked": "{name} says you two talked",

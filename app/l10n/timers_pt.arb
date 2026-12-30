@@ -13,7 +13,7 @@
   "timersStart": "Iniciar",
   "timersNotStarted": "Sem conexão, o temporizador não começou",
   "timersUnsure": "Não sabemos se o temporizador começou. Se você tentar de novo, não vai haver dois ao mesmo tempo.",
-  "timersRunning": "{unit, select, hours{{n, plural, one{horas para dizer “Estou bem”. Senão, vamos avisar {names}} other{horas para dizer “Estou bem”. Senão, vamos avisar {names}}}} minute{{n, plural, one{minuto para dizer “Estou bem”. Senão, vamos avisar {names}} other{minuto para dizer “Estou bem”. Senão, vamos avisar {names}}}} other{{n, plural, one{minutos para dizer “Estou bem”. Senão, vamos avisar {names}} other{minutos para dizer “Estou bem”. Senão, vamos avisar {names}}}}}",
+  "timersRunning": "{unit, select, hours{{n, plural, one{horas para dizer “Estou bem”. Senão, vamos avisar {names}} other{horas para dizer “Estou bem”. Senão, vamos avisar {names}}}} other{{left, plural, one{{n, plural, one{minuto para dizer “Estou bem”. Senão, vamos avisar {names}} other{minuto para dizer “Estou bem”. Senão, vamos avisar {names}}}} other{{n, plural, one{minutos para dizer “Estou bem”. Senão, vamos avisar {names}} other{minutos para dizer “Estou bem”. Senão, vamos avisar {names}}}}}}}",
   "timersOk": "Estou bem",
   "timersMore": "Mais 15 minutos",
   "timersTimeIsUp": "O tempo acabou",

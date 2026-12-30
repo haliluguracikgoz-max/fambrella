@@ -145,4 +145,15 @@ void main() {
     looks: [Look.tr],
   );
   person('person-off', protectionJson(isOff: true), looks: [Look.tr, Look.ar]);
+  // The row that leads there says it in a word.
+  shotScreen(
+    'protection',
+    'person-row',
+    Links.person('kemal'),
+    looks: const [Look.tr, Look.ar],
+    prepare: (app) => app.server.answer(
+      'GET $familyPath/members/kemal/protection',
+      protectionJson(),
+    ),
+  );
 }

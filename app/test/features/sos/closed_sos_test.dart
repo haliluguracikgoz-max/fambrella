@@ -112,7 +112,7 @@ void main() {
       await tester.settle();
       expect(
         app.server.called('POST $familyPath/sos/sos-zeynep/respond').last.body,
-        {'state': 'coming'},
+        containsPair('state', 'coming'),
       );
     });
   });

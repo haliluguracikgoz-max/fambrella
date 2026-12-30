@@ -67,7 +67,7 @@ internal class WatchPhone(
                 }
             }
         }
-        for (flow in listOf(core.session, core.config, core.link, core.paused)) follow(flow) { news.trySend(Unit) }
+        for (flow in listOf(core.session, core.leaving, core.config, core.link, core.paused)) follow(flow) { news.trySend(Unit) }
         follow(core.config) { newFaces.trySend(Unit) }
         follow(core.link.map { it.connected }.distinctUntilChanged()) { connected -> if (connected) newFaces.trySend(Unit) }
         core.scope.launch(line) {
