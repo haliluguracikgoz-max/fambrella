@@ -1,3 +1,4 @@
+import 'package:fambrella/features/sos/data/own_sos.dart';
 import 'package:flutter/services.dart';
 
 import '../../support/app.dart';
@@ -242,16 +243,57 @@ void main() {
   });
 
   group('Practice', () {
-    testApp('comes first, alarms nobody, and shows how it goes on', (
-      tester,
-      app,
-    ) async {
+    final offer = find.text('Alıştırma yap');
+
+    /// Somebody who has never held the button, not even to try it.
+    Future<void> openFirstTime(WidgetTester tester, TestApp app) async {
       await app.settings.set('user.sosTried', 'no');
       await app.open(tester, path: Links.emergency);
       await tester.settle();
-      expect(find.text('Önce bir dene'), findsOneWidget);
+    }
+
+    testApp('the very first touch on the tab sends a real SOS', (
+      tester,
+      app,
+    ) async {
+      await openFirstTime(tester, app);
       await hold(tester, button);
+      expect(app.phone.alert.calls, ['startSos sos']);
+      expect(safe, findsOneWidget);
+    });
+
+    testApp('waits in a quiet row, and the button stands as it always does', (
+      tester,
+      app,
+    ) async {
+      await openFirstTime(tester, app);
+      expect(offer, findsOneWidget);
+      expect(find.text('Kimseye haber gitmez'), findsOneWidget);
+      final first = tester.getRect(button);
+
+      // Tried on another way: the row stays for as long as the tab is open.
+      app.read(hasTriedSosProvider.notifier).done();
+      await tester.settle();
+      expect(offer, findsOneWidget);
+
+      app.router.go(Links.home);
+      await tester.settle();
+      app.router.go(Links.emergency);
+      await tester.settle();
+      expect(offer, findsNothing);
+      expect(tester.getRect(button), first);
+    });
+
+    testApp('alarms nobody, shows how it goes on, and leads back', (
+      tester,
+      app,
+    ) async {
+      await openFirstTime(tester, app);
+      await tester.tap(offer);
+      await tester.settle();
+      expect(app.path, Links.sosPractice);
       expect(find.text('Alıştırma'), findsOneWidget);
+      await hold(tester, button.last);
       await tester.pump(const Duration(seconds: 12));
       await tester.settle();
       expect(find.text('Böyle çalışır'), findsOneWidget);
@@ -264,20 +306,24 @@ void main() {
 
       await tester.tap(find.text(app.l10n.coreDone));
       await tester.settle();
-      expect(find.text('Önce bir dene'), findsNothing);
+      expect(app.path, Links.emergency);
+      // Nothing has moved while the real button is about to be held.
+      expect(offer, findsOneWidget);
       await hold(tester, button);
       expect(app.phone.alert.calls, ['startSos sos']);
     });
 
-    testApp('whoever really needs help gets to the button with one tap', (
+    testApp('whoever needs help in the middle of it is at the button at once', (
       tester,
       app,
     ) async {
-      await app.settings.set('user.sosTried', 'no');
-      await app.open(tester, path: Links.emergency);
+      await openFirstTime(tester, app);
+      await tester.tap(offer);
       await tester.settle();
-      await tester.tap(find.text('Alıştırmayı atla'));
+      await hold(tester, button.last);
+      await tester.tap(find.text('Gerçekten yardım lazım'));
       await tester.settle();
+      expect(app.path, Links.emergency);
       await hold(tester, button);
       expect(app.phone.alert.calls, ['startSos sos']);
     });
@@ -286,15 +332,13 @@ void main() {
       tester,
       app,
     ) async {
-      await app.settings.set('user.sosTried', 'no');
       app.runsSos();
-      await app.open(tester, path: Links.emergency);
-      await tester.settle();
+      await openFirstTime(tester, app);
       expect(safe, findsOneWidget);
       app.phone.alert.setSos(null);
       await tester.settle();
-      expect(find.text('Önce bir dene'), findsNothing);
       expect(button, findsOneWidget);
+      expect(offer, findsNothing);
     });
   });
 }

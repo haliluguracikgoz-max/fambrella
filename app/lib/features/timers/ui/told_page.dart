@@ -1,0 +1,229 @@
+import 'dart:async';
+
+import 'package:fambrella/features/timers/data/timer.dart';
+import 'package:fambrella/features/timers/ui/parts.dart';
+import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/material.dart';
+
+/// My time ran out: who is being told, whose phone has it, and the way to say that all is
+/// well.
+class ToldPage extends ConsumerWidget {
+  const ToldPage({
+    required this.timer,
+    required this.family,
+    required this.onOk,
+    this.saysOk = false,
+    super.key,
+  });
+
+  final SafetyTimer timer;
+  final FamilyState family;
+  final VoidCallback onOk;
+  final bool saysOk;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final format = context.format;
+    final reached = {for (final one in timer.told) one.memberId: one.reachedAt};
+    // Later also those who were told because nobody of the chosen could be reached.
+    final people = [
+      ...peopleOf(timer, family),
+      for (final one in timer.told)
+        if (!timer.alertIds.contains(one.memberId))
+          ?family.member(one.memberId),
+    ];
+    return FbPage(
+      title: timer.saidOk ? l10n.timersOkWaits : l10n.timersWeTold,
+      subtitle: timer.saidOk ? l10n.checkinsSentLater : l10n.timersSayOk,
+      bottom: LowerButtons(
+        children: [
+          FbButton(l10n.timersOk, tall: true, busy: saysOk, onPressed: onOk),
+          FbButton.emergency(
+            l10n.timersSos,
+            tall: true,
+            onPressed: () => unawaited(startSos(context, ref)),
+          ),
+        ],
+      ),
+      body: FbGroup.people(
+        children: [
+          for (final member in people)
+            FbRow(
+              leading: MemberAvatar(member, showState: false),
+              title: member.name,
+              subtitle: switch (reached[member.id]) {
+                final at? => l10n.checkinsRangAt(time: format.clock(at)),
+                null => l10n.checkinsNotYet,
+              },
+              trailing: canCall(member) ? CallButton(member) : null,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The timer of somebody else ran out, and I am one of those they chose: what is known,
+/// step by step. Calling is always the better way, so it is the main action.
+class TheirPage extends StatelessWidget {
+  const TheirPage({
+    required this.timer,
+    required this.family,
+    this.savedAt,
+    this.onRefresh,
+    super.key,
+  });
+
+  final SafetyTimer timer;
+  final FamilyState family;
+
+  /// Without internet: how old this is.
+  final DateTime? savedAt;
+  final Future<void> Function()? onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final format = context.format;
+    final person = family.member(timer.memberId);
+    final name = format.isolate(person?.name ?? l10n.checkinsSomebody);
+    final isWell = timer.status == TimerStatus.done;
+    final told = _told(context);
+    return FbPage(
+      title: isWell
+          ? l10n.timersIsOk(name: name)
+          : timer.isOver
+          ? l10n.timersStopped
+          : l10n.timersNoAnswer(name: name),
+      onRefresh: onRefresh,
+      bottom: isWell || person == null
+          ? null
+          : LowerButtons(
+              children: [
+                if (canCall(person))
+                  FbButton(
+                    l10n.timersCall,
+                    icon: FbIcons.phone,
+                    onPressed: () => callPhone(context, person.phone!),
+                  ),
+                FbButton.outline(
+                  l10n.timersShowOnMap,
+                  icon: FbIcons.mapPin,
+                  onPressed: () =>
+                      unawaited(context.push(Links.member(person.id))),
+                ),
+              ],
+            ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (savedAt case final at?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: FbOfflineNote(since: at),
+            ),
+          FbTimeRow(
+            time: format.clock(timer.startedAt),
+            title: l10n.timersTheyStarted,
+            detail: timer.note == null
+                ? null
+                : l10n.timersQuote(note: timer.note!),
+            state: FbTimeState.past,
+          ),
+          FbTimeRow(
+            time: format.clock(timer.endsAt),
+            title: l10n.timersTimeIsUp,
+            state: FbTimeState.past,
+          ),
+          ?told,
+          if (timer.finishedAt case final at?)
+            FbTimeRow(
+              time: format.clock(at),
+              title: isWell
+                  ? l10n.timersOk
+                  : _isLapsed
+                  ? l10n.timersLapsed
+                  : l10n.timersStopped,
+              trailing: isWell && person != null ? facesOf([person]) : null,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The alert ends by itself after twelve hours, or because an SOS took over.
+  bool get _isLapsed =>
+      timer.finishedAt!.difference(timer.alertedAt ?? timer.finishedAt!) >=
+      const Duration(hours: 12);
+
+  Widget? _told(BuildContext context) {
+    final at = timer.alertedAt;
+    if (at == null || timer.told.isEmpty) return null;
+    final l10n = context.l10n;
+    final format = context.format;
+    final others = [
+      for (final one in timer.told)
+        if (one.memberId != family.myId)
+          if (family.member(one.memberId) case final member?)
+            (member: member, hasIt: one.reachedAt != null),
+    ];
+    final people = [for (final one in others) one.member];
+    final still = [
+      for (final one in others)
+        if (!one.hasIt) one.member,
+    ];
+    final isMe = timer.told.any((one) => one.memberId == family.myId);
+    return FbTimeRow(
+      time: format.clock(at),
+      title: people.isEmpty
+          ? l10n.checkinsYouWereTold
+          : isMe
+          ? l10n.checkinsYouAndWereTold(
+              names: format.names([
+                l10n.checkinsYou,
+                for (final member in people) member.name,
+              ]),
+            )
+          : l10n.checkinsWasTold(
+              n: people.length,
+              names: namesOf(people, format),
+            ),
+      detail: timer.isOver || still.isEmpty
+          ? null
+          : l10n.checkinsNotYetFor(
+              n: still.length,
+              names: namesOf(still, format),
+            ),
+      state: timer.isOver ? FbTimeState.past : FbTimeState.lit,
+      trailing: facesOf(people),
+    );
+  }
+}
+
+/// Mine is over.
+class StoppedPage extends StatelessWidget {
+  const StoppedPage({this.timer, super.key});
+
+  /// Null when only this is known: it does not run any more.
+  final SafetyTimer? timer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final hadTold = timer?.told.isNotEmpty ?? false;
+    final isWell = timer?.status != TimerStatus.alerted;
+    return FbPage(
+      bottom: FbButton(l10n.coreDone, onPressed: () => fbGoBack(context)),
+      body: Semantics(
+        liveRegion: true,
+        child: FbMessage(
+          picture: isWell ? 'success' : null,
+          icon: FbIcons.timer,
+          title: l10n.timersStopped,
+          body: hadTold && isWell ? l10n.timersToldOk : null,
+        ),
+      ),
+    );
+  }
+}

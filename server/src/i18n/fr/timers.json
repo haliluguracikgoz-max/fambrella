@@ -23,5 +23,6 @@
   "overBody": "L’alerte s’est arrêtée toute seule. Si vous n’avez pas de nouvelles, appelez maintenant.",
   "notYourself": "Choisissez quelqu’un d’autre que vous.",
   "alreadyRunning": "Vous avez déjà un minuteur en cours.",
-  "over": "Ce minuteur est terminé."
+  "over": "Ce minuteur est terminé.",
+  "off": "Fambrella est désactivée sur le téléphone de {name}. Choisissez une autre personne."
 }

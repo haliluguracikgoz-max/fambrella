@@ -23,5 +23,6 @@
   "overBody": "La alerta terminó sola. Si no tienes noticias, llama ahora.",
   "notYourself": "Elige a otra persona, no a ti.",
   "alreadyRunning": "Ya tienes un temporizador en marcha.",
-  "over": "Este temporizador ya terminó."
+  "over": "Este temporizador ya terminó.",
+  "off": "{name} tiene Fambrella desactivada en su teléfono. Elige a otra persona."
 }

@@ -13,6 +13,9 @@ enum FbTimeState {
   /// entry of a screen at most.
   lit,
 
+  /// The same in red: somebody needs help.
+  alarm,
+
   /// Over, taken, done: quiet.
   past,
 
@@ -104,7 +107,7 @@ class FbTimeRow extends StatelessWidget {
     final c = context.colors;
     final t = context.type;
     final format = context.format;
-    final isLit = state == FbTimeState.lit;
+    final isLit = state == FbTimeState.lit || state == FbTimeState.alarm;
     final isPast = state == FbTimeState.past;
     // Time, title and what is at the end share one line, whatever their size.
     final line = 28 * context.textScale.clamp(1.0, 2.0);
@@ -231,7 +234,10 @@ class FbTimeRow extends StatelessWidget {
     if (icon == null) return FbCheckMark(value: state == FbTimeState.past);
     final c = context.colors;
     return state == FbTimeState.lit
-        ? _LitPill(child: Icon(icon, size: 20, color: c.onSun))
+        ? _LitPill(
+            color: c.sun,
+            child: Icon(icon, size: 20, color: c.onSun),
+          )
         : Icon(icon, size: 20, color: c.inkSoft);
   }
 }
@@ -249,12 +255,16 @@ class FbTime extends StatelessWidget {
     final t = context.type;
     // "2:05 PM" and "Heute" do not fit in the size of the others.
     final isLong = text.length > 5;
-    if (state == FbTimeState.lit) {
+    final isAlarm = state == FbTimeState.alarm;
+    if (isAlarm || state == FbTimeState.lit) {
       return _LitPill(
+        color: isAlarm ? c.sos : c.sun,
         child: Text(
           text,
           softWrap: false,
-          style: (isLong ? t.caption : t.label).tinted(c.onSun).tabular,
+          style: (isLong ? t.caption : t.label)
+              .tinted(isAlarm ? c.onSos : c.onSun)
+              .tabular,
         ),
       );
     }
@@ -272,11 +282,12 @@ class FbTime extends StatelessWidget {
   }
 }
 
-/// The one yellow thing of a list. It reaches out to both sides, so that the digits or
+/// The one coloured thing of a list. It reaches out to both sides, so that the digits or
 /// the sign in it stand exactly below and above the others.
 class _LitPill extends StatelessWidget {
-  const _LitPill({required this.child});
+  const _LitPill({required this.color, required this.child});
 
+  final Color color;
   final Widget child;
 
   static const _side = 7.0;
@@ -292,7 +303,7 @@ class _LitPill extends StatelessWidget {
         offset: Offset(isRtl ? _side : -_side, 0),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: context.colors.sun,
+            color: color,
             borderRadius: FbRadius.fieldAll,
           ),
           child: Padding(
