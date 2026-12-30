@@ -1,0 +1,239 @@
+package online.fambrella.alert.own
+
+import android.content.Context
+import online.fambrella.alert.Moment
+import online.fambrella.alert.R
+import online.fambrella.alert.own.SosPage.Button
+import online.fambrella.alert.own.SosPage.Button.Style
+import online.fambrella.alert.own.SosPage.Disc
+import online.fambrella.alert.own.SosPage.Does
+import online.fambrella.alert.own.SosPage.Person
+import online.fambrella.alert.own.SosPage.Person.State
+import online.fambrella.alert.sms.Phones
+import online.fambrella.alert.sos.SosPlan
+import online.fambrella.alert.sos.SosRecord
+import online.fambrella.alert.sos.SosRecord.Sms
+import online.fambrella.alert.sos.SosSetup
+import online.fambrella.alert.sos.SosView
+import online.fambrella.core.Face
+import online.fambrella.core.Reach
+import online.fambrella.core.SosEnd
+import online.fambrella.core.SummaryMember
+
+/** What the screen of an own SOS shows. The view knows nothing else, so that it can be looked at without a phone. */
+internal data class SosPage(
+    val title: String,
+    val line: String? = null,
+    val disc: Disc,
+    /** The family above it like an umbrella. */
+    val people: List<Person> = emptyList(),
+    /** One sentence, only for what the faces do not make obvious. */
+    val note: String? = null,
+    val buttons: List<Button> = emptyList(),
+) {
+    sealed interface Disc {
+        /** The button that starts an SOS when it is held for [lengthMs]. */
+        data class Press(val lengthMs: Long) : Disc
+
+        /** How long the SOS has been running since [sinceMs] on the clock of `SystemClock.elapsedRealtime`. */
+        data class Runs(val sinceMs: Long) : Disc
+
+        /** The emergency number, where nobody else can help. */
+        data class Number(val number: String) : Disc
+
+        /** It is over. */
+        data object Done : Disc
+    }
+
+    data class Person(val key: String, val face: Face, val state: State, val phone: String?) {
+        enum class State {
+            /** Will be told. */
+            Meant,
+            Sending,
+            Reached,
+            Seen,
+            Coming,
+            Texted,
+            Unreached,
+        }
+    }
+
+    data class Button(val label: String, val style: Style, val does: Does) {
+        enum class Style { Filled, Outline, Red, Quiet }
+    }
+
+    sealed interface Does {
+        data object Start : Does
+
+        /** Has to be held. */
+        data object Safe : Does
+        data object Mistake : Does
+        data object Emergency : Does
+
+        /** Opens the finished message in the SMS app. */
+        data class Text(val key: String) : Does
+        data object Close : Does
+    }
+}
+
+/** Makes the pages. The title is always the best news there is; what does not work is said as what happens instead. */
+internal class SosPages(context: Context) {
+    private val res = context.resources
+
+    /** What a page needs to know besides the SOS. */
+    class Around(
+        val now: Moment,
+        val setup: SosSetup,
+        val members: List<SummaryMember>,
+        val emergency: String,
+        val online: Boolean,
+        /** Airplane mode, without any other network. */
+        val radioOff: Boolean = false,
+        /** Messages the person has to send from the SMS app. */
+        val byHand: List<Sms> = emptyList(),
+    )
+
+    private fun s(id: Int, vararg values: Any): String = res.getString(id, *values)
+
+    private fun many(id: Int, count: Int): String = res.getQuantityString(id, count, count)
+
+    /** Help is one press away. [early]: the person has let go too soon. */
+    fun rest(around: Around, holdMs: Long, early: Boolean = false): SosPage {
+        val people = meant(around)
+        return SosPage(
+            title = if (early) s(R.string.fb_alert_sos_longer) else many(R.plurals.fb_alert_sos_hold, ((holdMs + 500) / 1000).toInt()),
+            line = if (people.isEmpty()) s(R.string.fb_alert_sos_nobody_line) else s(R.string.fb_alert_sos_goes_to),
+            disc = Disc.Press(holdMs),
+            people = people,
+            buttons = listOf(Button(s(R.string.fb_alert_emergency_call, around.emergency), Style.Outline, Does.Emergency)),
+        )
+    }
+
+    /** Whoever cannot hold a button, for example with a screen reader, is asked once. */
+    fun ask(around: Around, holdMs: Long): SosPage = rest(around, holdMs).copy(
+        title = s(R.string.fb_alert_sos_ask),
+        buttons = listOf(
+            Button(s(R.string.fb_alert_sos_start), Style.Red, Does.Start),
+            Button(s(R.string.fb_alert_close), Style.Outline, Does.Close),
+        ),
+    )
+
+    /** Nobody is signed in, so nobody can be told. */
+    fun nobody(emergency: String) = SosPage(
+        s(R.string.fb_alert_nobody_told), s(R.string.fb_alert_nobody_told_line), Disc.Number(emergency),
+        buttons = listOf(Button(s(R.string.fb_alert_close), Style.Outline, Does.Close)),
+    )
+
+    /** Who knows by now. */
+    fun running(r: SosRecord, around: Around): SosPage {
+        val people = people(r, around)
+        val (title, line) = news(r, people, around)
+        val byHand = around.byHand.firstOrNull()
+        return SosPage(
+            title, line,
+            Disc.Runs(around.now.elapsedMs - (around.now.wallMs - r.askedAt.toEpochMilli()).coerceAtLeast(0)),
+            people, note(r, people),
+            listOfNotNull(
+                byHand?.let { Button(s(R.string.fb_alert_sos_text_person, it.name.ifBlank { it.phone }), Style.Filled, Does.Text(it.key)) },
+                Button(s(R.string.fb_alert_emergency_call, around.emergency), Style.Red, Does.Emergency),
+                Button(s(R.string.fb_alert_safe), Style.Outline, Does.Safe),
+            ),
+        )
+    }
+
+    /** The best news, and what is still worth knowing. */
+    private fun news(r: SosRecord, people: List<Person>, around: Around): Pair<String, String?> {
+        val coming = people.filter { it.state == State.Coming }
+        val seen = people.filter { it.state == State.Seen || it.state == State.Coming }
+        val seenLine = if (seen.size == 1) s(R.string.fb_alert_sos_seen_one, seen[0].face.name) else many(R.plurals.fb_alert_sos_seen_many, seen.size)
+        val offline = s(R.string.fb_alert_sos_offline).takeIf { !around.online }
+        val alarms = r.sms.filter { it.what != Sms.What.Clear }
+        return when {
+            coming.size == 1 -> s(R.string.fb_alert_sos_coming_one, coming[0].face.name) to seenLine.takeIf { seen.size > 1 }
+            coming.isNotEmpty() -> many(R.plurals.fb_alert_sos_coming_many, coming.size) to seenLine.takeIf { seen.size > coming.size }
+            seen.isNotEmpty() -> seenLine to null
+            SosPlan.someoneKnows(r) -> s(R.string.fb_alert_sos_reached) to null
+            around.byHand.isNotEmpty() -> s(R.string.fb_alert_text_ready) to offline
+            SosPlan.nobodyKnows(r, around.now) && !around.radioOff ->
+                s(R.string.fb_alert_sos_nobody) to s(R.string.fb_alert_sos_nobody_line)
+            around.radioOff && SosPlan.smsTo(r).isEmpty() -> s(R.string.fb_alert_sos_airplane) to s(R.string.fb_alert_sos_airplane_line)
+            alarms.any { it.state == Sms.State.Sending || it.state == Sms.State.Waiting } -> s(R.string.fb_alert_sos_texting) to offline
+            SosPlan.smsTo(r).isNotEmpty() -> s(R.string.fb_alert_sos_texted) to offline
+            else -> s(R.string.fb_alert_sos_sending) to offline
+        }
+    }
+
+    private fun note(r: SosRecord, people: List<Person>): String? {
+        val sent = SosPlan.smsTo(r).size
+        val left = r.sms.count { it.what != Sms.What.Clear && (it.state == Sms.State.Waiting || it.state == Sms.State.Sending) }
+        if (!SosPlan.someoneKnows(r)) return if (sent > 0 && left > 0) s(R.string.fb_alert_sos_progress, sent, left) else null
+        val texted = people.filter { it.state == State.Texted }
+        val unreached = people.filter { it.state == State.Unreached }
+        return when {
+            texted.size == 1 -> s(R.string.fb_alert_sos_texted_person, texted[0].face.name)
+            unreached.size == 1 -> s(R.string.fb_alert_sos_unreached_person, unreached[0].face.name)
+            else -> null
+        }
+    }
+
+    /** It is over. Whoever has pressed "I'm safe" may still say that it was a mistake. */
+    fun over(r: SosRecord, online: Boolean): SosPage {
+        val ending = r.ending
+        val anybody = r.accepted != null || SosPlan.smsTo(r).isNotEmpty()
+        val (title, line) = when {
+            !anybody -> s(R.string.fb_alert_sos_over) to s(R.string.fb_alert_nobody_told)
+            ending == null || !ending.confirmed -> s(R.string.fb_alert_sos_over) to null
+            !online -> s(R.string.fb_alert_sos_over) to s(R.string.fb_alert_waits_for_connection)
+            ending.reason == SosEnd.Mistake -> s(R.string.fb_alert_sos_over_mistake) to null
+            else -> s(R.string.fb_alert_sos_over_safe) to null
+        }
+        val undo = Button(s(R.string.fb_alert_mistake), Style.Outline, Does.Mistake)
+            .takeIf { anybody && ending?.confirmed == true && ending.reason == SosEnd.Safe }
+        return SosPage(title, line, Disc.Done, buttons = listOfNotNull(undo, Button(s(R.string.fb_alert_close), Style.Filled, Does.Close)))
+    }
+
+    /** The state of somebody in words, for whoever touches the face. */
+    fun told(person: Person): String {
+        val state = when (person.state) {
+            State.Meant -> return person.face.name
+            State.Sending -> R.string.fb_alert_state_sending
+            State.Reached -> R.string.fb_alert_state_reached
+            State.Seen -> R.string.fb_alert_state_seen
+            State.Coming -> R.string.fb_alert_state_coming
+            State.Texted -> R.string.fb_alert_state_texted
+            State.Unreached -> R.string.fb_alert_state_unreached
+        }
+        return "${person.face.name}: ${s(state)}"
+    }
+
+    /** The family; without one, those outside of it who get a message. */
+    private fun meant(around: Around): List<Person> {
+        val family = around.setup.members.map { Person(it.memberId, around.face(it.memberId, it.name), State.Meant, it.phone) }
+        return family.ifEmpty { around.setup.loudRecipients.map { Person(Phones.key(it.phone), around.face(null, it.name), State.Meant, it.phone) } }
+    }
+
+    private fun people(r: SosRecord, around: Around): List<Person> {
+        val texted = SosPlan.smsTo(r).map(Phones::key).toSet()
+        return SosView.people(r, around.setup).map { person ->
+            val known = r.people.firstOrNull { it.memberId == person.memberId }
+            val sms = r.sms.firstOrNull { sms ->
+                if (person.memberId == null) sms.name == person.name || sms.phone == person.name else sms.memberId == person.memberId
+            }
+            val phone = known?.phone ?: around.setup.members.firstOrNull { it.memberId == person.memberId }?.phone ?: sms?.phone
+            val state = when (person.reach) {
+                Reach.Coming -> State.Coming
+                Reach.Seen -> State.Seen
+                Reach.Reached -> State.Reached
+                Reach.Sms, Reach.Unreached -> when {
+                    phone != null && Phones.key(phone) in texted -> State.Texted
+                    known?.reach == Reach.Unreached -> State.Unreached
+                    else -> State.Sending
+                }
+            }
+            Person(person.memberId ?: person.name, around.face(person.memberId, person.name), state, phone)
+        }
+    }
+
+    private fun Around.face(memberId: String?, name: String): Face =
+        members.firstOrNull { it.memberId == memberId }?.face ?: Face(name, name.hashCode(), null)
+}

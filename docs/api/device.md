@@ -136,8 +136,8 @@ Texts arrive ready in the receiver's language. Native code shows `notify` as it 
 |---|---|---|
 | `siren.start` | `{sirenId, round: 1..3, fromName, message, ringSec, answerToken}` | siren at full volume, full-screen card, receipts `ringing` and `answered`. The server sends it again 2 and 4 minutes later to whoever has not answered. The receipt `answered` and the token count as the same answer |
 | `siren.stop` | `{sirenId}` | stop |
-| `sos.start` | `{sosId, name, phone, kind, quiet: boolean, point, place: string\|null, startedAt, comingToken, seenToken}` | SOS sound, full-screen card with map, call, "Geliyorum", emergency number. For `silent`: `phone` is null, no call button, first of all "arama, mesaj atma". With `quiet` the card comes without sound and vibration, receipt `shown` |
-| `sos.update`, `sos.end` | `{sosId, point}` / `{sosId, reason, endedBy: memberId\|null}` | update or close the card; `endedBy` is null when it ran out after 12 h |
+| `sos.start` | `{sosId, name, phone, kind, quiet: boolean, point, place: string\|null, startedAt, alertedAt, comingToken, seenToken}` | SOS sound, full-screen card with map, call, "Geliyorum", emergency number. For `silent`: `phone` is null, no call button, first of all "arama, mesaj atma". With `quiet` the card comes without sound and vibration, receipt `shown` |
+| `sos.update`, `sos.end` | `{sosId, point, place: string\|null}` / `{sosId, reason, endedBy: memberId\|null}` | update or close the card; `endedBy` is null when it ran out after 12 h |
 | `sos.reach` | `{sosId, reached: memberId[], seen: memberId[], coming: memberId[], unreached: [{memberId, name, phone}]}` | only to the phone in danger, first after 10 s, then on every change: show who knows; for the SMS see below. During a silent SOS it lists only the people who were meant to get it |
 | `checkin.ask` | `{checkinId, level: 1..2, okToken, helpToken}` | level 2 uses the alarm channel and full screen |
 | `timer.due` | `{timerId, okToken, graceSec, people: memberId[]}` | loud reminder until answered; `people` are told when nobody answers, the card shows their faces |
