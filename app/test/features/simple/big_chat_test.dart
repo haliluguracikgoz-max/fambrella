@@ -526,26 +526,30 @@ void main() {
       await _tap(tester, 'Vazgeç');
     });
 
-    testApp('forbidden: it says what to do', me: 'nermin', (tester, app) async {
-      await open(
-        tester,
-        app,
-        microphone: () =>
-            FakeMicrophone(isAllowedAlready: false, saysYes: false),
-      );
-      await _tap(tester, 'Konuş');
-      expect(find.text(app.l10n.chatNotAllowedTitle), findsOne);
-      expect(find.text(app.l10n.chatNotAllowedBody), findsOne);
-      await _tap(tester, 'Tamam');
-      expect(find.text('Konuş'), findsOne);
+    testApp(
+      'forbidden: it opens the setting, and writing always works',
+      me: 'nermin',
+      (tester, app) async {
+        await open(
+          tester,
+          app,
+          microphone: () =>
+              FakeMicrophone(isAllowedAlready: false, saysYes: false),
+        );
+        await _tap(tester, 'Konuş');
+        expect(find.text(app.l10n.chatNotAllowedTitle), findsOne);
+        await _tap(tester, 'Ayarı aç');
+        expect(app.phone.core.calls, contains('openAppSettings'));
+        expect(find.text('Konuş'), findsOne, reason: 'and now it may work');
 
-      // The other way to say it is one tap away too.
-      await _tap(tester, 'Konuş');
-      await _tap(tester, 'Yanıt seç');
-      expect(find.text('Yoldayım'), findsOne);
-      await _tap(tester, 'Geri');
-      expect(find.text('Konuş'), findsOne);
-    });
+        // The other way to say it is one tap away too.
+        await _tap(tester, 'Konuş');
+        await _tap(tester, 'Yanıt seç');
+        expect(find.text('Yoldayım'), findsOne);
+        await _tap(tester, 'Geri');
+        expect(find.text('Konuş'), findsOne);
+      },
+    );
 
     testApp('something comes on top: what was said is kept', me: 'nermin', (
       tester,

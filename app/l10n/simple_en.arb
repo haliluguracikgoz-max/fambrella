@@ -61,6 +61,10 @@
   },
   "simpleChatListening": "I’m listening",
   "simpleChatRecorded": "Shall we send this?",
+  "simpleChatAllow": "Open settings",
+  "@simpleChatAllow": {
+    "description": "Large button. Opens the page of Android where the microphone is allowed."
+  },
   "simpleChatNoVoice": "Your voice wasn’t recorded",
   "simpleChatNotHeard": "We can’t play this",
   "simpleChatEarlier": "Earlier messages",

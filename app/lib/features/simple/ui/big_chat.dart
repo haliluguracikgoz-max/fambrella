@@ -51,6 +51,14 @@ class _BigChatFinderState extends ConsumerState<BigChatFinder> {
   );
 }
 
+/// What stands in the way, on a page of its own.
+typedef _Problem = ({
+  String title,
+  String? line,
+  bool needsSetting,
+  bool mayWrite,
+});
+
 /// One conversation: what was said last in large letters, and two ways to answer.
 class BigChat extends ConsumerStatefulWidget {
   const BigChat(this.id, {super.key});
@@ -91,9 +99,7 @@ class _BigChatState extends ConsumerState<BigChat> {
   /// there as soon as the phone has kept the message.
   bool _isTelling = false;
   String? _toldId;
-  String? _problemTitle;
-  String? _problem;
-  bool _mayWrite = false;
+  _Problem? _problem;
 
   String get _id => widget.id;
 
@@ -290,11 +296,15 @@ class _BigChatState extends ConsumerState<BigChat> {
     final l10n = context.l10n;
     switch (problem) {
       case RecorderProblem.notAllowed:
-        _say(l10n.chatNotAllowedTitle, l10n.chatNotAllowedBody, mayWrite: true);
+        _say(l10n.chatNotAllowedTitle, needsSetting: true, mayWrite: true);
       case RecorderProblem.noRoom:
-        _say(l10n.simpleChatNoVoice, l10n.chatNoRoom, mayWrite: true);
+        _say(l10n.simpleChatNoVoice, line: l10n.chatNoRoom, mayWrite: true);
       case RecorderProblem.failed || RecorderProblem.allowedNow:
-        _say(l10n.simpleChatNoVoice, l10n.chatRecordFailed, mayWrite: true);
+        _say(
+          l10n.simpleChatNoVoice,
+          line: l10n.chatRecordFailed,
+          mayWrite: true,
+        );
     }
   }
 
@@ -305,15 +315,29 @@ class _BigChatState extends ConsumerState<BigChat> {
       return recording == null ? null : actions.speak(_id, recording);
     });
     if (!mounted || _isTelling) return;
-    _say(context.l10n.simpleChatNoVoice, context.l10n.chatRecordLost);
+    _say(context.l10n.simpleChatNoVoice, line: context.l10n.chatRecordLost);
   }
 
   /// With [mayWrite] there is another way to say it.
-  void _say(String title, String line, {bool mayWrite = false}) => setState(() {
-    _problemTitle = title;
-    _problem = line;
-    _mayWrite = mayWrite;
-  });
+  void _say(
+    String title, {
+    String? line,
+    bool needsSetting = false,
+    bool mayWrite = false,
+  }) => setState(
+    () => _problem = (
+      title: title,
+      line: line,
+      needsSetting: needsSetting,
+      mayWrite: mayWrite,
+    ),
+  );
+
+  /// Whoever comes back from there can speak at once.
+  Future<void> _openSetting() async {
+    await quietly(ref.read(fbCoreProvider).openAppSettings);
+    if (mounted) _goOn();
+  }
 
   /// Back to the conversation, to its end.
   void _goOn() => setState(() {
@@ -335,11 +359,18 @@ class _BigChatState extends ConsumerState<BigChat> {
     });
     if (_problem case final problem?) {
       return BigNotice(
-        title: _problemTitle!,
-        line: problem,
+        title: problem.title,
+        line: problem.line,
         actions: [
-          FbButton(l10n.simpleFine, tall: true, onPressed: _goOn),
-          if (_mayWrite)
+          if (problem.needsSetting)
+            FbButton(
+              l10n.simpleChatAllow,
+              tall: true,
+              onPressed: () => unawaited(_openSetting()),
+            )
+          else
+            FbButton(l10n.simpleFine, tall: true, onPressed: _goOn),
+          if (problem.mayWrite)
             FbButton.outline(
               l10n.simpleChatReply,
               tall: true,
@@ -489,7 +520,7 @@ class _BigChatState extends ConsumerState<BigChat> {
                 talk: talk,
                 isLit: line.id == id,
                 onVoiceProblem: (problem) =>
-                    _say(l10n.simpleChatNotHeard, problem),
+                    _say(l10n.simpleChatNotHeard, line: problem),
               ),
             ],
             if (closed != null) _Words(closed),
