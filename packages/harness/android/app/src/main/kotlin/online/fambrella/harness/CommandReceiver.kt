@@ -36,6 +36,7 @@ class CommandReceiver : BroadcastReceiver() {
                     "act" -> core.act(text, wait = Duration.ofSeconds(8))
                     "help" -> core.act(text, wait = Duration.ofSeconds(8), id = "help")
                     "activity" -> core.reportActivity(ActivityKind.App)
+                    "life" -> core.signOfLife("harness")
                     "pause" -> core.pause()
                     "resume" -> core.resume()
                     "link" -> core.link.value

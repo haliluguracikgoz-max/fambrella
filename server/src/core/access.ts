@@ -50,6 +50,9 @@ export type Capability =
   | 'calendar.edit'
   | 'siren.send';
 
+/** Also somebody who is prepared and has not joined yet. */
+type Target = Pick<Member, 'id' | 'role'>;
+
 export interface Access {
   /** The caller's membership. Throws `not_found` when there is none, also when the family does not exist. */
   membership(userId: string, familyId: string): Promise<Member>;
@@ -63,9 +66,9 @@ export interface Access {
   family(familyId: string): Promise<Member[]>;
   /** With those who left, who are still the author of a message or the person in a running SOS. */
   everybody(familyId: string): Promise<Member[]>;
-  can(me: Member, what: Capability, target?: Member): boolean;
+  can(me: Member, what: Capability, target?: Target): boolean;
   /** Throws `forbidden` when `can` says no. */
-  require(me: Member, what: Capability, target?: Member): void;
+  require(me: Member, what: Capability, target?: Target): void;
   /**
    * Before writing, asking, ringing and inviting. Throws `forbidden` with a sentence that says why. Never before an
    * SOS, an answer or an "İyiyim": a report must not take away anybody's protection.
@@ -103,7 +106,7 @@ export const isAdmin = (member: Pick<Member, 'role'>) => member.role === 'owner'
 export const needsCare = (member: Pick<Member, 'role'>) => member.role === 'child' || member.role === 'elder';
 const isGrownUp = (member: Member) => isAdmin(member) || member.role === 'adult' || member.role === 'elder';
 
-export function can(me: Member, what: Capability, target?: Member): boolean {
+export function can(me: Member, what: Capability, target?: Target): boolean {
   const own = target?.id === me.id;
   const inCare = target !== undefined && needsCare(target);
   switch (what) {

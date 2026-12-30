@@ -32,10 +32,14 @@ export const line = (max: number) =>
     .min(1)
     .max(max);
 
+/** An Arabic or Persian keyboard writes digits of its own. */
+export const westernDigits = (text: string) =>
+  text.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) % 16));
+
 /** International form, `+905550000001`. Spaces and punctuation are only for the eye and are dropped. */
 export const Phone = z
   .string()
-  .overwrite((text) => text.replace(/[\s().-]/g, ''))
+  .overwrite((text) => westernDigits(text).replace(/[\s().-]/g, ''))
   .regex(/^\+[1-9]\d{6,14}$/);
 
 export const Point = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fb_core_channel_meds">Medikamente</string>
+    <string name="fb_core_channel_meds_text">Einnahmezeiten und Packungen, die bald leer sind.</string>
+    <string name="fb_core_channel_mood">Stimmung</string>
+    <string name="fb_core_channel_mood_text">Die tägliche Frage und wie es deiner Familie geht.</string>
+    <string name="fb_core_channel_health">Notfallpass</string>
+    <string name="fb_core_channel_health_text">Dein Notfallpass auf dem Sperrbildschirm.</string>
+</resources>
