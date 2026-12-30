@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fambrella/core/map/map_copyright.dart';
 import 'package:fambrella/features/settings/data/app_version.dart';
 import 'package:fambrella/features/settings/data/settings_pages.dart';
 import 'package:fambrella/features/settings/ui/page_parts.dart';
@@ -9,8 +10,6 @@ import 'package:flutter/material.dart';
 /// Which version this is, and whose work is inside.
 class AboutPage extends ConsumerWidget {
   const AboutPage({super.key});
-
-  static final _mapCopyright = Uri.https('www.openstreetmap.org', '/copyright');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,7 +47,7 @@ class AboutPage extends ConsumerWidget {
                 title: l10n.settingsMapData,
                 subtitle: l10n.settingsMapDataBy,
                 onTap: () =>
-                    unawaited(ref.read(openOutsideProvider)(_mapCopyright)),
+                    unawaited(ref.read(openOutsideProvider)(MapCopyright.page)),
               ),
               FbRow(
                 icon: FbIcons.code,

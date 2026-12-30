@@ -104,12 +104,12 @@ class Newcomer {
     final path = '/families/$id';
     final family = {
       ...familyJson(me: me, who: who),
-      'family': {'id': id, 'name': 'Bizimkiler', 'plan': 'free'},
+      'family': {'id': id, 'name': 'Bizimkiler'},
     };
     _memberships = [
       {
         ...membershipJson(me: me),
-        'family': {'id': id, 'name': 'Bizimkiler', 'plan': 'free'},
+        'family': {'id': id, 'name': 'Bizimkiler'},
       },
     ];
     _app.server

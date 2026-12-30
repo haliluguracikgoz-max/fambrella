@@ -72,7 +72,10 @@ void main() {
     expect(find.text('Arama, mesaj atma'), findsOneWidget);
     expect(find.text('Ara'), findsNothing);
     expect(find.text('SOS bitti'), findsNothing);
-    expect(find.text('Başka kimseye söyleme, ailede bile.'), findsOneWidget);
+    expect(
+      find.textContaining('Acil yardım ekipleri dışında kimseye söyleme'),
+      findsOneWidget,
+    );
     // The faces show only those who may know of it.
     expect(find.text('Mehmet'), findsNothing);
   });

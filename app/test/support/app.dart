@@ -58,6 +58,7 @@ class TestApp {
       ..answer('GET /me', {
         'user': userJson(id: me),
         'memberships': [membershipJson(me: me)],
+        'licence': licenceJson(),
       })
       ..answer('GET $familyPath', familyJson(me: me))
       ..answer('GET $familyPath/shares', sharesJson(me: me));
