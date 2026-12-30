@@ -28,13 +28,21 @@ export async function routes(app: App, ctx: Ctx, dev: Dev): Promise<void> {
     routes.post(
       '/dev/licence',
       { schema: { body: Licensed, response: { 204: Nothing } } },
-      async ({ body: { email, state, until } }) => {
+      async ({ body: { email, state, until, kind } }) => {
         const now = ctx.clock.now();
-        const none = { paidUntil: null, renews: false, store: null, givesAccess: false, checkedAt: null };
+        const none = {
+          paidUntil: null,
+          renews: false,
+          givesAccess: false,
+          yearsUntil: null,
+          store: null,
+          checkedAt: null,
+        };
         if (state === 'active' && !until) await ctx.licence.grant(email);
         else if (state === 'active') {
-          const bought = { givesAccess: true, renews: true, store: 'play', checkedAt: now } as const;
-          await ctx.licence.set(email, { ...bought, paidUntil: until });
+          const bought =
+            kind === 'year' ? { yearsUntil: until } : { paidUntil: until, givesAccess: true, renews: true };
+          await ctx.licence.set(email, { ...none, ...bought, store: 'play', checkedAt: now });
         } else {
           const ends = state === 'ended' ? now : (until ?? plus(now, TRIAL));
           await ctx.licence.set(email, { ...none, trialStartedAt: plus(ends, `-${TRIAL}`) });

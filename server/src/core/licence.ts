@@ -1,7 +1,14 @@
 import { createHmac } from 'node:crypto';
 import { and, eq, isNull, lt, notExists, or } from 'drizzle-orm';
 import { z } from 'zod';
-import { licences as table, STORES, users, type LicenceRow } from '../db/schema/index.ts';
+import {
+  licences as table,
+  licenceYears,
+  STORES,
+  users,
+  type LicenceRow,
+  type Store,
+} from '../db/schema/index.ts';
 import type { Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
 import { AppError } from './errors.ts';
@@ -41,6 +48,8 @@ export const Licence = z.object({
    */
   until: Time.nullable(),
   renews: z.boolean(),
+  /** What it is that runs, or ran last. Null as long as nothing was bought, and for a licence without an end. */
+  kind: z.enum(['subscription', 'year']).nullable(),
   store: z.enum(STORES).nullable(),
   /** The name of the account at RevenueCat. */
   licenceId: z.guid(),
@@ -49,10 +58,21 @@ export const Licence = z.object({
 });
 export type Licence = z.output<typeof Licence>;
 
-/** What the store says about a subscription. */
-export type StoreWord = Pick<LicenceRow, 'paidUntil' | 'renews' | 'store' | 'givesAccess'>;
+/** A year bought once, which does not renew itself. The store does not say when it ends. */
+export interface Year {
+  /** The id of the purchase. */
+  id: string;
+  boughtAt: Date;
+  /** False once the money was given back. */
+  counts: boolean;
+  store: Store | null;
+}
+/** What the store says: the subscription, and every single year. */
+export type StoreWord = Pick<LicenceRow, 'paidUntil' | 'renews' | 'store' | 'givesAccess'> & {
+  years: Year[];
+};
 /** Asks the store what it says now, given what it said last. Null when it does not answer. */
-export type AskStore = (licenceId: string, last: StoreWord) => Promise<StoreWord | null>;
+export type AskStore = (licenceId: string, last: Omit<StoreWord, 'years'>) => Promise<StoreWord | null>;
 
 /**
  * Seven days with everything for every e-mail address, then a subscription. The licence belongs to the address: it is
@@ -79,10 +99,14 @@ export interface Licences {
   askWith(ask: AskStore): void;
   /** Asks the store. If it does not answer nothing changes, and we ask again by ourselves. */
   check(licenceId: string): Promise<void>;
+  /** The same within seconds and without waiting for it. */
+  checkSoon(licenceId: string): Promise<void>;
   /** Throws `licence_required` when the licence has ended and this route is not open any more, see `core/gate.ts`. */
   admit(userId: string, route: string): Promise<void>;
   /** Whether the app of this person is off. Where there is a `Member`, it is there as `offSince`. */
   isOff(userId: string): Promise<boolean>;
+  /** Whether something runs that others rely on, see `whileRunning`. */
+  isBusy(userId: string): Promise<boolean>;
   /** Whether alarms of others still reach this member. */
   hearsAlarms(member: Pick<Member, 'offSince'>): boolean;
   /**
@@ -100,30 +124,49 @@ const ASK_AFTER = '10m';
 /** While it tries to collect. */
 const ASK_AGAIN = '1h';
 const NO_ANSWER = '15m';
+const YEAR = '365d';
 const LOOK_AGAIN = '1m';
 /** After the end, if no account has it. Then nothing is known about the address any more. */
 const KEPT = '365d';
 
-const ENDLESS = { paidUntil: null, renews: false, store: null, givesAccess: true, checkedAt: null } as const;
+const ENDLESS = {
+  paidUntil: null,
+  renews: false,
+  givesAccess: true,
+  yearsUntil: null,
+  store: null,
+  checkedAt: null,
+} as const;
 
 type Dates = Omit<LicenceRow, 'id' | 'offSince'>;
 
 /** How a licence stands at a moment. `changesAt`: when that is no longer true if we hear nothing new. */
 export function licenceAt(
-  { trialStartedAt, paidUntil, renews, store, givesAccess, checkedAt }: Dates,
+  { trialStartedAt, paidUntil, renews, givesAccess, yearsUntil, store, checkedAt }: Dates,
   now: Date,
 ): Omit<Licence, 'licenceId' | 'alarms'> & { changesAt: Date | null } {
-  if (givesAccess && !paidUntil) return { state: 'active', until: null, renews, store, changesAt: null };
-  if (givesAccess && paidUntil) {
-    const lasts = plus(later(paidUntil, checkedAt ?? paidUntil), PATIENCE);
-    if (now < lasts) return { state: 'active', until: paidUntil, renews, store, changesAt: lasts };
+  if (givesAccess && !paidUntil) {
+    return { state: 'active', until: null, renews, kind: null, store, changesAt: null };
+  }
+  const paidLasts = givesAccess && paidUntil && plus(later(paidUntil, checkedAt ?? paidUntil), PATIENCE);
+  const hasYear = yearsUntil !== null && now < yearsUntil;
+  // Of the two the one that ends later, but whoever is going to pay again has to see that.
+  if (paidLasts && now < paidLasts && (renews || !hasYear || paidUntil >= yearsUntil)) {
+    return { state: 'active', until: paidUntil, renews, kind: 'subscription', store, changesAt: paidLasts };
+  }
+  if (hasYear) {
+    return { state: 'active', until: yearsUntil, renews: false, kind: 'year', store, changesAt: yearsUntil };
   }
   const trialEnds = plus(trialStartedAt, TRIAL);
   if (now < trialEnds) {
-    return { state: 'trial', until: trialEnds, renews: false, store: null, changesAt: trialEnds };
+    return { state: 'trial', until: trialEnds, renews: false, kind: null, store: null, changesAt: trialEnds };
   }
-  const until = paidUntil ? later(paidUntil, trialEnds) : trialEnds;
-  return { state: 'ended', until, renews: false, store, changesAt: null };
+  const [bought, kind] =
+    yearsUntil && (!paidUntil || yearsUntil > paidUntil)
+      ? [yearsUntil, 'year' as const]
+      : [paidUntil, paidUntil && ('subscription' as const)];
+  const until = bought ? later(bought, trialEnds) : trialEnds;
+  return { state: 'ended', until, renews: false, kind, store, changesAt: null };
 }
 
 /** Says nothing about the address, and is the same for ever. */
@@ -132,6 +175,14 @@ export function licenceIdOf(secret: string, email: string): string {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20, 32)].join(
     '-',
   );
+}
+
+/** Before anything that was bought is over, the store is asked whether it goes on. */
+function nextQuestion({ givesAccess, paidUntil, yearsUntil }: Dates, now: Date): Date | null {
+  const soonest = plus(now, ASK_AGAIN);
+  const ofYears = yearsUntil && plus(yearsUntil, `-${ASK_AGAIN}`);
+  if (givesAccess && paidUntil) return later(plus(paidUntil, ASK_AFTER), soonest);
+  return ofYears && ofYears > now ? ofYears : null;
 }
 
 const turnKey = (licenceId: string) => `licence:${licenceId}:turn`;
@@ -256,8 +307,9 @@ export function createLicences(ctx: Ctx): Licences {
         .where(and(eq(users.licenceId, licenceId), isNull(users.deletedAt)));
       if (changesAt) await lookAt(licenceId, changesAt);
       else await ctx.jobs.cancel(turnKey(licenceId));
-      if (!row.givesAccess || !row.paidUntil) await ctx.jobs.cancel(askKey(licenceId));
-      else await askAt(licenceId, later(plus(row.paidUntil, ASK_AFTER), plus(now, ASK_AGAIN)));
+      const askNext = nextQuestion(row, now);
+      if (askNext) await askAt(licenceId, askNext);
+      else await ctx.jobs.cancel(askKey(licenceId));
 
       const isOff = row.offSince !== null;
       const shallBeOff = state === 'ended';
@@ -283,11 +335,36 @@ export function createLicences(ctx: Ctx): Licences {
       await turn(licenceId, summary(before) !== summary({ ...before, ...values }));
     });
 
-  /** What the store says now. Told by us alone, so that nobody can say something else in its name. */
-  const learn = (licenceId: string, word: StoreWord): Promise<void> =>
+  /**
+   * Counts the single years that we have not counted, each from the end of what the person has by then, so that nothing
+   * paid is lost. Money that was given back takes its year with it.
+   */
+  const countYears = async (row: LicenceRow, years: Year[]): Promise<Date | null> => {
+    const known = await ctx.db.select().from(licenceYears).where(eq(licenceYears.licenceId, row.id));
+    const counted = new Set(known.filter(({ counts }) => counts).map(({ purchaseId }) => purchaseId));
+    const now = ctx.clock.now();
+    let until = row.yearsUntil;
+    for (const { id: purchaseId, boughtAt, counts } of years.toSorted((a, b) => +a.boughtAt - +b.boughtAt)) {
+      if (counted.has(purchaseId) === counts) continue;
+      if (counts) {
+        const others = [plus(row.trialStartedAt, TRIAL), row.givesAccess ? row.paidUntil : null, until];
+        const starts = others.filter((end) => end !== null).reduce(later, boughtAt);
+        until = plus(starts, YEAR);
+      } else if (until) until = later(plus(until, `-${YEAR}`), earlier(until, now));
+      await ctx.db
+        .insert(licenceYears)
+        .values({ licenceId: row.id, purchaseId, boughtAt, counts })
+        .onConflictDoUpdate({ target: [licenceYears.licenceId, licenceYears.purchaseId], set: { counts } });
+    }
+    return until;
+  };
+
+  /** What the store answered to a question. Told by us alone, so that nobody can say something else in its name. */
+  const learn = (licenceId: string, { years, ...word }: StoreWord, askedAt: Date): Promise<void> =>
     ctx.db.transaction(async () => {
       const before = await lock(licenceId);
-      if (!before) return;
+      // An answer that was long on its way knows nothing of what was bought meanwhile.
+      if (!before || (before.checkedAt && before.checkedAt > askedAt)) return;
       const now = ctx.clock.now();
       let { paidUntil } = word;
       if (!word.givesAccess) {
@@ -296,7 +373,9 @@ export function createLicences(ctx: Ctx): Licences {
         const paid = paidUntil ?? before.paidUntil;
         paidUntil = paid && earlier(paid, ends);
       }
-      await write(licenceId, { ...word, paidUntil, checkedAt: now });
+      const yearsUntil = await countYears({ ...before, ...word, paidUntil }, years);
+      const store = word.store ?? years.at(-1)?.store ?? before.store;
+      await write(licenceId, { ...word, paidUntil, yearsUntil, store, checkedAt: askedAt });
     });
 
   const check: Licences['check'] = async (licenceId) => {
@@ -304,8 +383,9 @@ export function createLicences(ctx: Ctx): Licences {
     // One that we have given without an end is none of the store's business.
     if (!last || (last.givesAccess && !last.checkedAt)) return;
     const { paidUntil, renews, store, givesAccess } = last;
+    const askedAt = ctx.clock.now();
     const word = await askStore(licenceId, { paidUntil, renews, store, givesAccess });
-    if (word) await learn(licenceId, word);
+    if (word) await learn(licenceId, word, askedAt);
     // Also for whoever has nothing yet: perhaps they have just paid.
     else await askAt(licenceId, plus(ctx.clock.now(), NO_ANSWER));
   };
@@ -324,10 +404,18 @@ export function createLicences(ctx: Ctx): Licences {
   ctx.cleanup.add('licences', async (now) => {
     const long = plus(now, `-${KEPT}`);
     const isUsed = ctx.db.select({ id: users.id }).from(users).where(eq(users.licenceId, table.id));
-    const isLongOver = or(isNull(table.paidUntil), lt(table.paidUntil, long));
+    const isLongOver = (end: typeof table.paidUntil | typeof table.yearsUntil) =>
+      or(isNull(end), lt(end, long));
     await ctx.db
       .delete(table)
-      .where(and(lt(table.trialStartedAt, plus(long, `-${TRIAL}`)), isLongOver, notExists(isUsed)));
+      .where(
+        and(
+          lt(table.trialStartedAt, plus(long, `-${TRIAL}`)),
+          isLongOver(table.paidUntil),
+          isLongOver(table.yearsUntil),
+          notExists(isUsed),
+        ),
+      );
     // A net below the jobs: nobody stays switched on, or loses what they have paid for, because one was lost.
     const paidIsOver = lt(table.paidUntil, plus(now, `-${ASK_AGAIN}`));
     const toAsk = await ctx.db
@@ -346,6 +434,7 @@ export function createLicences(ctx: Ctx): Licences {
           isNull(table.offSince),
           lt(table.trialStartedAt, plus(now, `-${TRIAL}`)),
           or(eq(table.givesAccess, false), lt(table.paidUntil, plus(now, `-${PATIENCE}`))),
+          or(isNull(table.yearsUntil), lt(table.yearsUntil, now)),
         ),
       );
     for (const { licenceId } of toLookAt) {
@@ -368,6 +457,7 @@ export function createLicences(ctx: Ctx): Licences {
       askStore = ask;
     },
     check,
+    checkSoon: (licenceId) => askAt(licenceId, ctx.clock.now()),
 
     async admit(userId, route) {
       const row = await rowOf(userId);
@@ -380,6 +470,7 @@ export function createLicences(ctx: Ctx): Licences {
     },
 
     isOff: async (userId) => Boolean((await find(userId))?.offSince),
+    isBusy: hasSomethingRunning,
     hearsAlarms: ({ offSince }) => offSince === null || isOpenForAlarms,
 
     whileRunning(name, isRunning) {

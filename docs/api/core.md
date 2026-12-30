@@ -46,7 +46,7 @@ Avatar      = { photoUrl: string|null }
 
 ## Licence
 
-Everybody who signs in has a licence of their own: seven times 24 hours with everything, counted from the first sign-in, then a subscription. It belongs to the e-mail address, so it is the same on every device and is still there when somebody deletes the account and comes back: there is no second trial. A family has no plan and nobody sees the licence of anybody else.
+Everybody who signs in has a licence of their own: seven times 24 hours with everything, counted from the first sign-in, then something they have bought. It belongs to the e-mail address, so it is the same on every device and is still there when somebody deletes the account and comes back: there is no second trial. A family has no plan and nobody sees the licence of anybody else.
 
 - `GET /me/licence` → `Licence`, the same object as in `GET /me`.
 - `POST /me/licence/refresh` → `Licence`, after asking the store. The app calls it after a purchase and after restoring one, and believes the answer and not itself. 20 a minute. When the store does not answer, the licence is returned as we know it, so the app asks again until it reads `active`.
@@ -57,14 +57,19 @@ Licence = {
   state: 'trial'|'active'|'ended',
   until: time|null,         // when the trial or the paid time ends or ended. null: never. In the past while 'active':
                             // the store still tries to collect the payment, or has not answered us
-  renews: boolean,          // false after the person has cancelled: then 'active' ends at `until`
+  renews: boolean,          // false after the person has cancelled, and for a single year: then 'active' ends at `until`
+  kind: 'subscription'|'year'|null, // what it is that runs, or ran last. null: nothing was bought, or a licence without an end
   store: 'play'|'app'|null,
   licenceId: uuid,          // the App User ID at RevenueCat. Made from the address and says nothing about it
   alarms: boolean           // this person can call for help and hears alarms, now. Only false where that is closed, see below
 }
 ```
 
-**Nobody is locked out by mistake.** Only the server decides, a phone without a connection never locks itself. Ten minutes after the paid time the server asks the store, and until it knows that nothing was paid the licence stays `active`: while the store tries to collect, and for three days at most when it does not answer.
+**Two ways to pay the same price.** A *subscription* renews itself every year. A *single year* is bought once, any number of times, and does not: with Google a teenager can ask a parent for that one only. The store does not know when it ends, we work it out: 365 days from the purchase, or from the end of what the person still has (the free days, a year, the paid time of a subscription), so nothing paid is lost. Money that is given back takes its year with it. Whoever has both sees the one that ends later, and the subscription as long as it renews, because they are going to pay for it again. A subscription bought during the free days begins at once, which the store decides.
+
+**Before the end** the person is told twice in the morning, on the second day before and on the last day (`licence.ending`, link `/licence`), after a trial, a single year and a subscription they have cancelled. Not between 20:00 and 10:00, and not while an SOS, a timer, a trip or a question runs, but after it.
+
+**Nobody is locked out by mistake.** Only the server decides, a phone without a connection never locks itself. Ten minutes after the paid time of a subscription the server asks the store, and until it knows that nothing was paid the licence stays `active`: while the store tries to collect, and for three days at most when it does not answer.
 
 **When it has ended**, everything answers 402 `licence_required` except:
 
@@ -84,7 +89,9 @@ The list is in `server/src/core/gate.ts`, and a test calls every route there is.
 
 **Emergencies cost nothing** (`LICENCE_ALARMS=open`). Whoever is off holds SOS and is seen until it is over, hears an SOS and where the person is, a siren rings on their phone, and an alarm reaches them in its last step, with the whole family; the first steps go to those whose app is on. With `LICENCE_ALARMS=closed` none of this is there for whoever is off, and only an SOS that was running already goes on to its end. `alarms` says which of the two it is.
 
-What stays when the account is deleted: this id and the dates, for a year after the end.
+What stays when the account is deleted: this id, the dates and the purchases counted, for a year after the end.
+
+**The shop is RevenueCat.** It knows the licence id and nothing else about anybody. The server believes no app and no call: it asks `GET /customers/<licenceId>/subscriptions` and `…/purchases` there, with a key that may read these two and nothing else, and counts only real purchases in production, except for the review accounts. `POST /v1/hooks/revenuecat` is where RevenueCat says that something has happened to somebody. It needs both the `Authorization` value we have chosen and a signature that is at most five minutes old, answers 200 at once and asks. Every purchase of a product bought once counts as one year: there may be no other such product. Without the settings `REVENUECAT_…` (`server/.env.example`) nobody can buy, and what was paid ends when it ends.
 
 ## Families and members
 
@@ -193,4 +200,4 @@ Registered only with `APP_ENV=development`; anywhere else they answer 404 like e
 | `GET /dev/mail?to=<address>` | `[{ at, to, kind, subject, text, code }]`, newest first, kept in memory; without `to` the mails to everybody. `kind` is `otp`, `invite`, `sos` or `report`; `code` is null unless it is a sign-in code |
 | `GET /dev/clock` | `{ now }` |
 | `POST /dev/clock` `{ advanceSec, away? }` or `{ to }` | `{ now }`. Moves the clock of the server and plays what lies between: the jobs that become due run one after the other, each with the clock standing at its own time, and the answer comes when all are done. With `away: true` it is as if the server had not been there meanwhile: they all run late, with the clock at the end. The link and its time limits stay on real time. `to` may lie in the past, for an empty database |
-| `POST /dev/licence` `{ email, state, until? }` | 204. The licence of this address, also before its first sign-in. `trial` ends at `until`, or seven days from now; `active` without `until` never ends, with it it ends then, because nothing is renewed here; `ended` is over now. Without the keys of RevenueCat a purchase changes nothing, so this is how one is tried out |
+| `POST /dev/licence` `{ email, state, until?, kind? }` | 204. The licence of this address, also before its first sign-in. `trial` ends at `until`, or seven days from now; `active` without `until` never ends, with it it ends then, because nothing is renewed here, as a subscription or with `kind: 'year'` as a single year; `ended` is over now. Without the keys of RevenueCat a purchase changes nothing, so this is how one is tried out |

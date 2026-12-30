@@ -392,11 +392,14 @@ internal object SosPlan {
 
     /**
      * This phone is signed out in the middle of it, perhaps by the very person it is about. Everybody on the list gets
-     * a message now, because the list goes with the account.
+     * a message now, because the list goes with the account. When it is over already, nobody is left to tell the server.
      */
-    fun cutOff(r: SosRecord, setup: SosSetup, now: Moment): SosRecord = if (r.over || r.cutOff) r else
-        r.copy(cutOff = true, accepted = null, people = emptyList())
+    fun cutOff(r: SosRecord, setup: SosSetup, now: Moment): SosRecord = when {
+        r.cutOff -> r
+        r.ending != null -> r.copy(cutOff = true, ending = r.ending.copy(told = true))
+        else -> r.copy(cutOff = true, accepted = null, people = emptyList())
             .with(setup.recipients(r.kind).map { sms(r, setup, it.phone, it.name, null, now) })
+    }
 
     /**
      * The server says that it is over; [said] holds `reason` and `endedBy`. Unless it was the person on another device,
