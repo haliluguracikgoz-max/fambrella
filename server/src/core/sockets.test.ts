@@ -187,6 +187,24 @@ test('what is too large, not text or not understood ends only this connection', 
   expect(await other.hears('result')).toMatchObject({ status: 200 });
 });
 
+test('a mistake of ours ends one connection and not the server', async () => {
+  const [ayse, can] = [await kit.user('Ayşe'), await kit.user('Can')];
+  const other = await asPhone(can);
+  const fails = () => {
+    throw new Error('a mistake of ours');
+  };
+  vi.spyOn(kit.server.link, 'accept').mockReturnValueOnce({ message: fails, closed: fails });
+  const phone = await connect('/device/ws', { authorization: `Device ${ayse.tokens.deviceToken}` });
+  phone.say(HELLO);
+  await phone.closed;
+  // Once for the message and once for the end of the connection.
+  await vi.waitFor(() => expect(kit.logged()).toMatch(/(a connection was ended because of an error[^]*){2}/));
+  kit.errors();
+
+  other.say({ type: 'call', id: 'here', method: 'GET', path: '/device/config' });
+  expect(await other.hears('result')).toMatchObject({ status: 200 });
+});
+
 test('whoever does not read is cut off before it fills the memory', async () => {
   const { ayse } = await kit.family({ members: { ayse: 'owner' } });
   const socket = await bareSocket('/ws');
