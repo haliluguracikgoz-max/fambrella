@@ -12,7 +12,7 @@
   "@authInviteGoneBody": {
     "description": "Below the title coreInviteGone, on the first page of the app."
   },
-  "authEmailTitle": "What’s your email?",
+  "authEmailTitle": "What’s your e-mail?",
   "authEmailBody": "We’ll send you a 6-digit code. There’s no password.",
   "authEmailHint": "name@example.com",
   "authEmailInvalid": "This address looks incomplete.",
@@ -21,7 +21,7 @@
     "description": "Below the address field after a likely typing mistake. The address is a link that puts it into the field."
   },
   "authSendCode": "Send code",
-  "authCodeTitle": "The code is in your email",
+  "authCodeTitle": "The code is in your e-mail",
   "authCodeTo": "{email} · <change>Change</change>",
   "@authCodeTo": {
     "description": "Below the title: where the code went, and a link to enter another address."

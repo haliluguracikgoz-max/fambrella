@@ -61,6 +61,7 @@
   "coreInHours": "{n, plural, other{en {n} h}}",
   "coreSinceMinutes": "{n, plural, other{desde hace {n} min}}",
   "coreSinceHours": "{n, plural, other{desde hace {n} h}}",
+  "coreSinceYesterday": "desde ayer",
   "coreSinceDays": "{n, plural, one{desde hace {n} día} other{desde hace {n} días}}",
   "coreTimeLeft": "quedan {duration}",
   "coreTimeLate": "{duration} de retraso",
