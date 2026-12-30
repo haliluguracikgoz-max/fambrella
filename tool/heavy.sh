@@ -39,12 +39,12 @@ keep_calm() {
     pause 1
   done
 }
-# Until the processor has been below 60 % for ten seconds, at most five minutes. Says what it saw, so that a phone that
+# Until the processor has been below 60 % for ten seconds, at most $1 seconds. Says what it saw, so that a phone that
 # stood still can be told from an app that did.
 await_quiet() {
   local u n s i u2 n2 s2 i2 all busy=100 calm=0 began=$SECONDS most=0
   read -r _ u n s i _ < /proc/stat || return 0
-  while [ $((SECONDS - began)) -lt 300 ]; do
+  while [ $((SECONDS - began)) -lt "$1" ]; do
     pause 2
     read -r _ u2 n2 s2 i2 _ < /proc/stat
     all=$((u2 + n2 + s2 + i2 - u - n - s - i)); [ $all -gt 0 ] && busy=$((100 - 100 * (i2 - i) / all))
@@ -52,7 +52,7 @@ await_quiet() {
     if [ $busy -lt 60 ]; then calm=$((calm + 1)); else calm=0; fi
     [ $calm -ge 5 ] && { echo "[heavy] the PC is quiet: $busy % after $((SECONDS - began)) s, at most $most % before" >&2; return 0; }
   done
-  echo "[heavy] the PC did not become quiet in 5 minutes: $busy % now, at most $most %" >&2
+  echo "[heavy] the PC did not become quiet in $1 s: $busy % now, at most $most %" >&2
 }
 trap release EXIT
 trap 'exit 130' INT
@@ -94,6 +94,8 @@ rm -f "$ticket"; ticket=""
 case "$slot" in emulator) need=5000;; gradle) need=2500;; flutter) need=900;; *) need=600;; esac
 free_mb() { awk '/^MemFree/ {print int($2 / 1024); found = 1} END {if (!found) print 999999}' /proc/meminfo 2>/dev/null || echo 999999; }
 waited=0
+# First of all: what still builds gives its memory back when it is done, and nothing new begins.
+if [ "$slot" = emulator ] && [ "${CALM:-}" = 1 ]; then keep_calm $$ & calmer=$!; fi
 while [ "$(free_mb)" -lt "$need" ] && [ "$waited" -lt 240 ]; do
   [ $((waited % 60)) -eq 0 ] && echo "[heavy] waiting for memory: $(free_mb) MB free, $need MB wanted" >&2
   pause 5; waited=$((waited+5))
@@ -103,7 +105,7 @@ if [ "$slot" != emulator ]; then
   export GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.priority=low"
   nice -n 10 "$@"; code=$?
 else
-  if [ "${CALM:-}" = 1 ]; then keep_calm $$ & calmer=$!; await_quiet; fi
+  if [ -n "$calmer" ]; then await_quiet $((300 - waited)); fi
   bash "$(dirname "$0")/clean-phone.sh" >&2 & cleaner=$!
   "$@"; code=$?
 fi
