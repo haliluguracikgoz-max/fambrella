@@ -190,17 +190,12 @@ Future<void> askRepetition(BuildContext context, EventDraft draft) =>
               FbButton(l10n.coreDone, onPressed: () => Navigator.pop(context)),
             ],
             children: [
-              FbGroup(
-                indent: FbSpace.margin,
-                children: [
-                  for (final every in Every.values)
-                    FbChoiceRow(
-                      title: context.rhythm(every),
-                      selected: draft.every == every,
-                      onTap: () => setState(() => draft.every = every),
-                    ),
-                ],
-              ),
+              for (final every in Every.values)
+                FbChoiceRow(
+                  title: context.rhythm(every),
+                  selected: draft.every == every,
+                  onTap: () => setState(() => draft.every = every),
+                ),
               if (draft.every != Every.none)
                 Padding(
                   padding: FbSpace.page.copyWith(top: FbSpace.x4),
@@ -264,7 +259,6 @@ Future<Scope?> askScope(
                   Scope.following => l10n.calendarFollowing,
                   Scope.all => l10n.calendarAll,
                 },
-                chevron: false,
                 onTap: () => Navigator.pop(context, scope),
               ),
           ],

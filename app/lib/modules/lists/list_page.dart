@@ -58,6 +58,9 @@ class ListPage extends ConsumerStatefulWidget {
 class _ListPageState extends ConsumerState<ListPage> {
   final _rows = GlobalKey<GlidingRowsState>();
 
+  /// Deleted by this person: the page keeps its face until it is closed.
+  AsyncValue<Cached<FamilyList>>? _deleted;
+
   /// The finished tasks are to be seen, not only how many there are.
   bool _showsDone = false;
 
@@ -77,8 +80,8 @@ class _ListPageState extends ConsumerState<ListPage> {
     super.dispose();
   }
 
-  FamilyList? get _list =>
-      widget.list.hasError ? null : widget.list.valueOrNull?.value;
+  AsyncValue<Cached<FamilyList>> get _answer => _deleted ?? widget.list;
+  FamilyList? get _list => _answer.hasError ? null : _answer.valueOrNull?.value;
 
   void _tick(FamilyList list, ListItem item, {required bool done}) {
     HapticFeedback.selectionClick();
@@ -204,7 +207,6 @@ class _ListPageState extends ConsumerState<ListPage> {
               FbRow(
                 icon: FbIcons.pencilSimple,
                 title: l10n.listsRename,
-                chevron: false,
                 onTap: () => close(() => _rename(list)),
               ),
               if (list.done.isNotEmpty)
@@ -213,14 +215,12 @@ class _ListPageState extends ConsumerState<ListPage> {
                   title: list.isShopping
                       ? l10n.listsEmptyBasket
                       : l10n.listsClearDone,
-                  chevron: false,
                   onTap: () => close(() => _clear(list)),
                 ),
               FbRow(
                 icon: FbIcons.trash,
                 title: l10n.listsDelete,
                 titleColor: sheet.colors.sosText,
-                chevron: false,
                 onTap: () => close(() => _delete(list)),
               ),
             ],
@@ -246,6 +246,7 @@ class _ListPageState extends ConsumerState<ListPage> {
       destructive: true,
     );
     if (!isSure || !mounted) return;
+    setState(() => _deleted = _answer);
     fbGoBack(context);
     await widget.writer.delete(list);
   }
@@ -264,9 +265,7 @@ class _ListPageState extends ConsumerState<ListPage> {
                 list.shopper(now: clock.now(), meId: family.myId) ?? '',
               );
         return FbPage(
-          title:
-              list?.title ??
-              (widget.list.hasError ? null : l10n.listsListTitle),
+          title: list?.title ?? (_answer.hasError ? null : l10n.listsListTitle),
           // Always there, so that the title also feels the same when nobody listens.
           onTitleHeld: () => widget.onTitleHeld?.call(),
           subtitle: shopper == null
@@ -292,7 +291,7 @@ class _ListPageState extends ConsumerState<ListPage> {
                   onAdd: _add,
                 ),
           body: FbData(
-            value: widget.list,
+            value: _answer,
             onRetry: widget.onRefresh,
             skeleton: const _Skeleton(),
             isEmpty: (list) => list.items.isEmpty,

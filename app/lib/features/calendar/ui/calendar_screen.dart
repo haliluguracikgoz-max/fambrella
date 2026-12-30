@@ -183,11 +183,7 @@ class _MonthTitle extends StatelessWidget {
             end + 2 * FbSize.touch,
             6,
           ),
-          child: Semantics(
-            header: true,
-            liveRegion: true,
-            child: Text(month, style: style),
-          ),
+          child: Semantics(liveRegion: true, child: FbTitle(month)),
         ),
         PositionedDirectional(
           top: above + (line - FbSize.touch) / 2,

@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, isNull, notExists, or, type SQL } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, ne, notExists, or, type SQL } from 'drizzle-orm';
 import {
   closeContacts,
   devices,
@@ -34,7 +34,7 @@ export interface Departure {
 }
 
 /**
- * Signing out, leaving and deleting. Everything runs in the caller's transaction, or in one of its own, and repeating
+ * Signing out, leaving, deleting and moving on. Everything runs in the caller's transaction, or in one of its own, and repeating
  * it does no harm.
  *
  * None of it may silence an SOS, because the danger can be a member of the family, or somebody who holds another device
@@ -64,6 +64,11 @@ export interface Accounts {
   /** After a report: no more writing, asking, ringing and inviting. Everything that protects goes on. */
   suspend(userId: string): Promise<void>;
   restore(userId: string): Promise<void>;
+  /**
+   * Where the clocks of this person are now. Announced as `person.timezone` when it is another zone than before. During
+   * a silent SOS nothing changes, because it would show that the phone is there; its next word brings it again.
+   */
+  setTimezone(userId: string, timezone: string): Promise<void>;
   /**
    * Runs in the same transaction for everybody who leaves, however it happens. For what must not work a moment longer,
    * for example their invitations; everything else listens to `member.left`.
@@ -272,6 +277,16 @@ export function createAccounts(ctx: Ctx): Accounts {
     async restore(userId) {
       await ctx.db.update(users).set({ suspendedAt: null }).where(eq(users.id, userId));
     },
+
+    setTimezone: (userId, timezone) =>
+      ctx.db.transaction(async (tx) => {
+        if (await ctx.emergencies.knowers(userId)) return;
+        const isElsewhere = and(eq(users.id, userId), ne(users.timezone, timezone));
+        const { rowCount } = await tx.update(users).set({ timezone }).where(isElsewhere);
+        if (!rowCount) return;
+        await ctx.deviceConfig.touch([userId]);
+        await ctx.bus.emit('person.timezone', { userId, timezone });
+      }),
 
     onLeave: (fn) => void leaving.push(fn),
 

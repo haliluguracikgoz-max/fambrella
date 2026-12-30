@@ -1,6 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
 import { createKit, type TestMember } from '../../testing/kit.ts';
-import { revokeDevices } from '../auth/accounts.ts';
 import { HOME, stories } from '../checkins/testing.ts';
 
 // Whole days pass in these stories.
@@ -232,6 +231,6 @@ describe('a phone that cannot be reached', () => {
 
 /** Signs somebody out of the phone they have. */
 async function signOut(who: TestMember): Promise<void> {
-  await revokeDevices(kit.ctx, [who.phone.deviceId]);
+  await kit.ctx.accounts.endDevices([who.phone.deviceId]);
   await kit.settle();
 }

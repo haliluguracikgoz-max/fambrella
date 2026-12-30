@@ -21,8 +21,8 @@ void main() {
       ),
     );
     final top = tester.getRect(above).bottom;
-    // A message stands a little higher than the exact middle, see its padding.
-    final middle = (top + 800 - 24 - 20) / 2;
+    // The optical middle is higher than the exact one, see the margins of a message.
+    final middle = (top + 24 + 800 - 24 - 20 - 96) / 2;
     expect(message.center.dy, moreOrLessEquals(middle, epsilon: 24));
     expect(message.center.dx, 180);
   }
@@ -61,7 +61,7 @@ void main() {
     );
     final message = tester.getCenter(find.text('Henüz ilaç yok')).dy;
     final button = tester.getRect(find.byType(FbButton)).top;
-    expect(message, moreOrLessEquals((56 + 28 + button) / 2, epsilon: 24));
+    expect(message, moreOrLessEquals((56 + 28 + button - 72) / 2, epsilon: 24));
   });
 
   testWidgets('also below the note about being offline', (tester) async {

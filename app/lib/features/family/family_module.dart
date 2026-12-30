@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fambrella/features/family/ui/family_screen.dart';
-import 'package:fambrella/features/family/ui/invitation_screen.dart';
 import 'package:fambrella/features/family/ui/invite_screen.dart';
 import 'package:fambrella/features/family/ui/member_screen.dart';
 import 'package:fambrella/features/family/ui/member_settings_screen.dart';
@@ -25,11 +24,6 @@ final familyModule = FeatureModule(
       path: '/member/:id/settings',
       builder: (_, state) =>
           MemberSettingsScreen(id: state.pathParameters['id']!),
-    ),
-    GoRoute(
-      path: '/i/:code',
-      builder: (_, state) =>
-          InvitationScreen(code: state.pathParameters['code']!),
     ),
   ],
   menu: [

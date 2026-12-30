@@ -3,7 +3,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { App } from './app.mjs';
 import { Dev } from './dev.mjs';
-import { Link } from './link.mjs';
 import { Network } from './net.mjs';
 import { Phone } from './phone.mjs';
 import { Screen } from './screen.mjs';
@@ -58,11 +57,15 @@ export class Person {
     Object.assign(this, { run, name, number, lang, email, patience });
   }
 
-  /** Signs in on another phone or tablet. */
-  async signIn(device = {}) {
+  /** Another phone or tablet, with the app at its first screen. */
+  pickUp(device = {}) {
     const handset = new Handset({ run: this.run, lang: this.lang, device, patience: this.patience });
     this.handsets.push(handset);
-    return handset.signIn(this.email);
+    return handset;
+  }
+
+  signIn(device) {
+    return this.pickUp(device).signIn(this.email);
   }
 
   // the phone in the hand
@@ -134,10 +137,17 @@ export class Person {
     return this.post('/invites', { role, ...(role === 'child' && { guardian: true }), ...more });
   }
 
-  /** `mode` is towards everybody. Whoever wants to choose joins with `off` and shares with some of them afterwards. */
+  /**
+   * Like the app: joins with everything off, because nobody knows the members before, and then answers for each of them.
+   * `mode` is the answer to everybody, or `(member) => mode`.
+   */
   async join(code, { mode = 'precise' } = {}) {
-    const state = await this.app.post(`/invites/${code}/accept`, { displayName: this.name, mode });
+    const state = await this.app.post(`/invites/${code}/accept`, { displayName: this.name, mode: 'off' });
     Object.assign(this, { fid: state.family.id, id: state.me });
+    for (const member of state.members) {
+      if (member.id === this.id || member.status !== 'active') continue;
+      await this.share(member, typeof mode === 'function' ? mode(member) : mode);
+    }
     return state;
   }
 
@@ -151,17 +161,42 @@ export class Person {
     return (await this.get('/locations')).items.find(({ memberId }) => memberId === other.id);
   }
 
+  share(other, mode) {
+    return this.put(`/shares/${other.id}`, { mode });
+  }
+
+  /** Changes some of the safety settings of somebody and leaves the others: `{ siren: { allow: 'close' } }`. */
+  async setSafety(other, changes) {
+    const path = `/members/${other.id}/safety`;
+    const now = await this.get(path);
+    return this.put(path, Object.fromEntries(Object.entries(now).map(([part, values]) => [part, { ...values, ...changes[part] }])));
+  }
+
+  /** The next notification on this channel in which all these words stand. */
+  hears(channel, ...words) {
+    return this.phone.envelopes.next(about(channel, words), { what: `${this.name}: ${[channel, ...words].join(', ')}` });
+  }
+
+  hearsNothing(channel, ...words) {
+    return this.phone.envelopes.none(about(channel, words), { what: `${this.name}: ${[channel ?? 'a notification', ...words].join(', ')}` });
+  }
+
   dispose() {
     for (const handset of this.handsets) handset.dispose();
   }
 }
 
+const about = (channel, words) => ({ notify }) =>
+  notify && (!channel || notify.channel === channel) && words.every((word) => `${notify.title}\n${notify.body}`.includes(word));
+
 /** One server, one clock and everybody who takes part. */
 export class Run {
   people = new Set();
 
-  constructor({ api }) {
+  /** `patience`: below 1 the phones try again sooner than real ones, so that nobody has to wait for them. */
+  constructor({ api, patience = 0.1 }) {
     this.api = api;
+    this.patience = patience;
     this.dev = new Dev(api);
     this.world = new World({ dev: this.dev });
   }
@@ -172,19 +207,30 @@ export class Run {
     return person;
   }
 
+  /** One of the cast with an address of their own, so that every test starts with new accounts. */
+  somebody(key) {
+    return this.person({ ...CAST[key], email: `${key}.${randomBytes(4).toString('hex')}@example.com`, patience: this.patience });
+  }
+
+  /** The same, signed in and with a name, but without a family. */
+  async newcomer(key) {
+    const person = this.somebody(key);
+    await person.signIn();
+    await person.app.patch('/me', { displayName: person.name, phone: person.number });
+    return person;
+  }
+
+  /** Everything the phones wanted to tell the server has arrived there. */
+  async settled() {
+    for (const { handsets } of this.people) for (const { phone } of handsets) await phone?.settled();
+  }
+
   /**
    * A family that nobody else shares: `household({ ayse: 'owner', can: 'child' })` gives `{ ayse, can }`, signed in, joined
    * through invites, with phones that are on and know everybody.
    */
   async household(roles, { name = 'Yılmaz ailesi' } = {}) {
-    const tail = randomBytes(4).toString('hex');
-    const people = Object.fromEntries(Object.keys(roles).map((key) => [
-      key, this.person({ ...CAST[key], email: `${key}.${tail}@example.com` }),
-    ]));
-    await Promise.all(Object.values(people).map(async (person) => {
-      await person.signIn();
-      await person.app.patch('/me', { displayName: person.name, phone: person.number });
-    }));
+    const people = Object.fromEntries(await Promise.all(Object.keys(roles).map(async (key) => [key, await this.newcomer(key)])));
     const [[first], ...others] = Object.entries(roles);
     const owner = people[first];
     await owner.found(name);
@@ -205,6 +251,5 @@ export class Run {
   end() {
     for (const person of this.people) person.dispose();
     this.people.clear();
-    Link.tidyUp();
   }
 }

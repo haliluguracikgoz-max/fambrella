@@ -19,6 +19,7 @@ export 'package:fambrella/modules/lists/list_page.dart';
 export 'package:fambrella/modules/lists/list_writer.dart';
 export 'package:fambrella/modules/lists/name_sheet.dart';
 export 'package:fambrella/modules/people_picker.dart';
+export 'package:fambrella/modules/my_photo.dart' show changeMyPhoto;
 export 'package:fambrella/modules/person_parts.dart';
 export 'package:fambrella/modules/stage.dart';
 export 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -9,7 +9,7 @@ import { createServer, type Server } from '../core/context.ts';
 import type { Ctx, FbModule } from '../core/ctx.ts';
 import { readEnv, type Env } from '../core/env.ts';
 import type { App } from '../core/http.ts';
-import { issueAccessToken } from '../core/identity.ts';
+import { identifyDevice, issueAccessToken } from '../core/identity.ts';
 import type { Lang } from '../core/i18n.ts';
 import { describeError, type Logger } from '../core/log.ts';
 import type { KeptMail } from '../core/mail/transport.ts';
@@ -197,12 +197,13 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
     const http = createClient(() => app, '/v1/device', byDevice, settle);
     const { deviceId, deviceToken: token } = session;
     const link = () => server.link;
+    const identify = async () => identifyDevice(server.ctx, (await byDevice()).authorization);
     const person: TestUser = {
       ...createClient(() => app, '/v1', bearer, settle),
       id: row.id,
       name,
       email,
-      phone: createPhone({ deviceId, userId: row.id, token, timezone, clock, link, http, settle }),
+      phone: createPhone({ deviceId, token, timezone, identify, clock, link, http, settle }),
       screen: createScreen(() => server.screens, accessToken, settle),
       bearer,
       tokens: session,

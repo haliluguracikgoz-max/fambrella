@@ -34,7 +34,7 @@ export function stories(kit: Kit) {
     const people = await kit.family(options);
     for (const person of Object.values<TestMember>(people)) {
       // As seldom as a phone may ask for it: some stories last for days.
-      await person.phone.say({ type: 'network', network: 'wifi', keepaliveSec: 900 });
+      await person.phone.say({ type: 'network', network: 'wifi', keepaliveSec: 480 });
       around.push(person);
     }
     return people;

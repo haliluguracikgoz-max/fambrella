@@ -46,6 +46,12 @@ void main() {
     FbButton.quiet('Şimdi değil', onPressed: () {}),
     FbButton.destructive('Aileden ayrıl', onPressed: () {}),
     FbButton.emergency('Yardım iste', onPressed: () {}),
+    FbAnswers(
+      no: 'Şimdi değil',
+      onNo: () {},
+      yes: 'Kabul ediyorum',
+      onYes: () {},
+    ),
     Row(
       children: [
         FbButton('Aldım', dense: true, expand: false, onPressed: () {}),
@@ -112,7 +118,6 @@ void main() {
               state: state,
             ),
             title: name,
-            strong: true,
             subtitle: line,
             trailing: FbBattery(battery),
             onTap: () {},
@@ -137,11 +142,63 @@ void main() {
           value: false,
           onChanged: (_) {},
         ),
-        FbChoiceRow(title: 'Tam konum', selected: true, onTap: () {}),
-        FbChoiceRow(title: 'Yaklaşık konum', selected: false, onTap: () {}),
+        FbRow(title: 'Son 7 günde hepsi alındı', arrow: true, onTap: () {}),
       ],
     ),
+    const FbPoints([
+      (FbIcons.mapPin, 'Konumların ve geçmişin silinir'),
+      (FbIcons.umbrella, 'Ailen SOS’unu artık alamaz, sen de onlarınkini'),
+    ]),
   ], margin: 0);
+
+  for (final (group, looks) in const [
+    ('gallery', [Look.tr, Look.trDark]),
+    ('gallery_more', [Look.ar, Look.trHuge]),
+  ]) {
+    shotWidget(
+      group,
+      'sheet',
+      (context) => _onSheet(
+        context,
+        FbSheet(
+          title: 'Nermin seni nasıl görsün?',
+          message: 'İstediğin zaman değiştirirsin.',
+          actions: [FbButton('Yaklaşık paylaş', onPressed: () {})],
+          children: [
+            for (final (i, (title, meaning)) in const [
+              ('Tam konum', 'Nerede olduğunu görür'),
+              ('Yaklaşık', 'Aşağı yukarı nerede olduğunu görür'),
+              ('Kapalı', 'İkiniz de birbirinizi görmezsiniz'),
+            ].indexed)
+              FbChoiceRow(
+                title: title,
+                subtitle: meaning,
+                selected: i == 1,
+                onTap: () {},
+              ),
+          ],
+        ),
+      ),
+      looks: looks,
+    );
+    shotWidget(
+      group,
+      'question',
+      (context) => _onSheet(
+        context,
+        FbSheet(
+          title: 'Kemal sana yazamasın mı?',
+          message: 'Özelden ikiniz de yazamazsınız. SOS, siren ve konum kalır.',
+          actions: [
+            FbButton('Engelle', onPressed: () {}),
+            FbButton.quiet('Vazgeç', expand: true, onPressed: () {}),
+          ],
+          children: const [],
+        ),
+      ),
+      looks: looks,
+    );
+  }
 
   board('fields', [
     const FbTextField(label: 'E-posta', hint: 'ornek@example.com'),
@@ -447,6 +504,11 @@ void main() {
 }
 
 void _nothing(int value) {}
+
+Widget _onSheet(BuildContext context, Widget sheet) => Scaffold(
+  backgroundColor: const Color(0xFF9296A0),
+  body: Align(alignment: Alignment.bottomCenter, child: sheet),
+);
 
 const _three = [
   (name: 'Nermin', colorIndex: 4, photoUrl: null),

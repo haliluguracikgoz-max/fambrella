@@ -1,8 +1,10 @@
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_hold_button.dart';
+import 'package:fambrella/core/ui/fb_measure.dart';
 import 'package:fambrella/core/ui/fb_row.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 @immutable
 class FbTabItem {
@@ -23,7 +25,8 @@ class FbTabItem {
   final int badge;
 }
 
-/// The bar at the bottom: two tabs, the SOS button, two tabs.
+/// The bar at the bottom: two tabs, the SOS button, two tabs. The four words have one
+/// size and are never cut.
 class FbTabBar extends StatelessWidget {
   const FbTabBar({
     required this.items,
@@ -40,43 +43,60 @@ class FbTabBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final Widget center;
 
+  /// As narrow as its circle, so that the words beside it have room.
+  static const _sosPlace = 56.0;
+
+  /// A word leaves this much of its place free.
+  static const _air = 2.0;
+
   @override
-  Widget build(BuildContext context) {
-    Widget tab(int index) => Expanded(
+  Widget build(BuildContext context) => Material(
+    color: context.colors.card,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const FbHairline(),
+        SafeArea(top: false, child: LayoutBuilder(builder: _tabs)),
+      ],
+    ),
+  );
+
+  Widget _tabs(BuildContext context, BoxConstraints space) {
+    final place = (space.maxWidth - _sosPlace) / items.length;
+    // They grow with the text of the phone until the longest fills its place. German is a
+    // little smaller than the others from the start.
+    final scale = scaleThatFits(
+      context,
+      [for (final item in items) item.label],
+      style: _Tab._styleOf(context, isCurrent: true),
+      width: place - _air,
+    );
+    Widget tab(int index) => SizedBox(
+      width: place,
       child: _Tab(
         item: items[index],
         isCurrent: index == current,
+        scale: scale,
         onTap: () => onSelected(index),
       ),
     );
-    return Material(
-      color: context.colors.card,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const FbHairline(),
-          SafeArea(
-            top: false,
-            // Five labels share the width of the phone, so they grow less than text.
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.3,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      tab(0),
-                      tab(1),
-                      Expanded(child: Center(child: center)),
-                      tab(2),
-                      tab(3),
-                    ],
-                  ),
-                ),
-              ),
+          tab(0),
+          tab(1),
+          SizedBox(
+            width: _sosPlace,
+            // The ring around the circle may reach over its neighbours.
+            child: OverflowBox(
+              fit: OverflowBoxFit.deferToChild,
+              maxWidth: double.infinity,
+              child: center,
             ),
           ),
+          tab(2),
+          tab(3),
         ],
       ),
     );
@@ -145,17 +165,41 @@ class _Tab extends StatelessWidget {
   const _Tab({
     required this.item,
     required this.isCurrent,
+    required this.scale,
     required this.onTap,
   });
 
   final FbTabItem item;
   final bool isCurrent;
+
+  /// Of the word, the same for all tabs.
+  final double scale;
   final VoidCallback onTap;
+
+  static TextStyle _styleOf(BuildContext context, {required bool isCurrent}) =>
+      context.type.caption.copyWith(
+        color: isCurrent ? context.colors.ink : context.colors.inkSoft,
+        fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w500,
+      );
 
   @override
   Widget build(BuildContext context) {
+    final tab = _tab(context);
+    if (context.textScale <= scale) return tab;
+    // The word is smaller here than the person wants to read: holding shows it large.
+    return Tooltip(
+      message: item.label,
+      excludeFromSemantics: true,
+      textStyle: context.type.heading.tinted(context.colors.onAction),
+      preferBelow: false,
+      verticalOffset: 44,
+      child: tab,
+    );
+  }
+
+  Widget _tab(BuildContext context) {
     final c = context.colors;
-    final color = isCurrent ? c.ink : c.inkSoft;
+    final style = _styleOf(context, isCurrent: isCurrent);
     return Semantics(
       button: true,
       selected: isCurrent,
@@ -178,7 +222,10 @@ class _Tab extends StatelessWidget {
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(isCurrent ? item.activeIcon : item.icon, color: color),
+                  Icon(
+                    isCurrent ? item.activeIcon : item.icon,
+                    color: style.color,
+                  ),
                   if (item.badge > 0)
                     PositionedDirectional(
                       top: -1,
@@ -196,15 +243,14 @@ class _Tab extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
+              OverflowBox(
+                fit: OverflowBoxFit.deferToChild,
+                maxWidth: double.infinity,
                 child: Text(
                   item.label,
                   maxLines: 1,
-                  style: context.type.caption.copyWith(
-                    color: color,
-                    fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w500,
-                  ),
+                  textScaler: TextScaler.linear(scale),
+                  style: style,
                 ),
               ),
             ],

@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 
 /// One event, or a new one. There is no page for changing things: whoever may change
 /// something touches it.
-class EventScreen extends ConsumerWidget {
+class EventScreen extends ConsumerStatefulWidget {
   const EventScreen(EventLink this.link, {super.key}) : day = null;
 
   /// A new one, on [day] if the person has chosen one. Answers with the day it is on.
@@ -23,8 +23,17 @@ class EventScreen extends ConsumerWidget {
   final DateTime? day;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final link = this.link;
+  ConsumerState<EventScreen> createState() => _EventScreenState();
+}
+
+class _EventScreenState extends ConsumerState<EventScreen> {
+  /// What this person has just changed or deleted. In a moment it may be another one, or
+  /// gone: the page keeps its face until it is closed.
+  FamilyEvent? _last;
+
+  @override
+  Widget build(BuildContext context) {
+    final EventScreen(:link, :day) = widget;
     final family = ref.watch(familyNowProvider);
     if (link == null) {
       return family == null
@@ -32,9 +41,13 @@ class EventScreen extends ConsumerWidget {
           : _EventPage(family: family, day: day);
     }
     final answer = ref.watch(eventProvider(link));
-    final event = answer.hasError ? null : answer.valueOrNull?.value;
+    final event = _last ?? (answer.hasError ? null : answer.valueOrNull?.value);
     if (event != null && family != null) {
-      return _EventPage(family: family, event: event);
+      return _EventPage(
+        family: family,
+        event: event,
+        onDecided: () => setState(() => _last = event),
+      );
     }
     return !answer.hasError
         ? const _Waiting()
@@ -71,11 +84,19 @@ class _Waiting extends StatelessWidget {
 }
 
 class _EventPage extends ConsumerStatefulWidget {
-  const _EventPage({required this.family, this.event, this.day});
+  const _EventPage({
+    required this.family,
+    this.event,
+    this.day,
+    this.onDecided,
+  });
 
   final FamilyState family;
   final FamilyEvent? event;
   final DateTime? day;
+
+  /// Right before [event] is changed or deleted, and the page closed.
+  final VoidCallback? onDecided;
 
   @override
   ConsumerState<_EventPage> createState() => _EventPageState();
@@ -178,7 +199,8 @@ class _EventPageState extends ConsumerState<_EventPage> {
                   : const {Scope.one, Scope.following, Scope.all},
             )
           : Scope.all;
-      if (scope == null) return;
+      if (scope == null || !mounted) return;
+      widget.onDecided?.call();
       await writer.change(event, changes, scope);
     }
     _leave(_draft.day);
@@ -204,9 +226,9 @@ class _EventPageState extends ConsumerState<_EventPage> {
       scope = isSure ? Scope.all : null;
     }
     if (scope == null || !mounted) return;
-    // First away from the page, otherwise it says that the event is gone.
-    _leave();
+    widget.onDecided?.call();
     await ref.read(calendarWriterProvider).remove(event, scope);
+    _leave();
   }
 
   Future<void> _askToLeave() async {
@@ -272,10 +294,7 @@ class _EventPageState extends ConsumerState<_EventPage> {
                       autofocus: event == null,
                       onChanged: (text) => setState(() => _draft.title = text),
                     )
-                  : Semantics(
-                      header: true,
-                      child: Text(_title.text, style: context.type.title),
-                    ),
+                  : FbTitle(_title.text),
             ),
             if (mayEdit) ..._changeable(context) else ..._readOnly(context),
           ],
@@ -350,7 +369,6 @@ class _EventPageState extends ConsumerState<_EventPage> {
             subtitle: reminders != null && draft.tellClose && close.isNotEmpty
                 ? l10n.calendarCloseKnow
                 : null,
-            chevron: false,
             onTap: () => _ask(
               (context, draft) => askReminders(context, draft, close: close),
             ),
@@ -359,7 +377,6 @@ class _EventPageState extends ConsumerState<_EventPage> {
             icon: FbIcons.repeat,
             title: repetition ?? l10n.calendarRepeat,
             titleColor: repetition == null ? soft : null,
-            chevron: false,
             onTap: () => _ask(askRepetition),
           ),
           _WordsRow(
