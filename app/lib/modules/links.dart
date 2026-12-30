@@ -35,7 +35,6 @@ abstract final class Links {
   /// The map with that person lit. What the family knows about them stands at [person].
   static String member(String id) => '/member/$id';
   static String memberHistory(String id) => '/member/$id/history';
-  static String memberSettings(String id) => '/member/$id/settings';
   static String sos(String id) => '/sos/$id';
   static String checkin(String id) => '/checkins/$id';
   static String chat(String conversationId) => '/chat/$conversationId';
