@@ -26,8 +26,6 @@ export const css = `
 :root { --inside: rgb(255 255 255 / .6); } [data-theme=dark] { --inside: rgb(242 244 249 / .09); }
 .over { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; }
 .marker { z-index: 2; }
-.veil { position: absolute; z-index: 3; inset: 0 0 auto; height: 48px; background: linear-gradient(var(--ground) 30%, transparent); opacity: .84; }
-.float { position: absolute; z-index: 20; }
 .sheet.on-map { position: absolute; z-index: 10; inset: auto 0 0; }
 .sheet.on-map.fixed { padding-top: 24px; }
 
@@ -42,8 +40,8 @@ export const css = `
 .placerow .words { flex: 1; min-width: 0; }
 .placerow .words > * { display: block; } .placerow > .chip { margin: -4px 0; }
 
-.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 20px; }
-.choice { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 8px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.rings { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 20px; }
+.firstring { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 8px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
 
 /* FbSlider */
 .slider { position: relative; height: 48px; }
@@ -63,7 +61,6 @@ export const css = `
 .entry { display: flex; gap: 12px; padding: 8px 20px; align-items: baseline; } .entry > .what { flex: 1; min-width: 0; }
 `;
 
-const back = (k) => `<div class="veil"></div><div class="float" style="top:36px;inset-inline-start:12px">${k.iconButton('arrowLeft', { floating: true })}</div>`;
 const ring = (k, glyph, { size = 44, on = false } = {}) => `<span class="ring${on ? ' on' : ''}" style="width:${size}px;height:${size}px">${k.icon(glyph, { size: size > 60 ? 32 : 24 })}</span>`;
 const over = (inner) => `<svg class="over" width="360" height="800" viewBox="0 0 360 800" fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 const area = ([x, y], r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--inside)" stroke="var(--ink)" stroke-width="1.5"/>`;
@@ -82,7 +79,7 @@ const PLACES = (k) => {
   const { t } = k;
   return [
     ['house', t('Ev', 'Home'), ['ayse']], ['graduationCap', t('Okul', 'School'), ['zeynep', 'can']], ['briefcase', t('İş', 'Work'), ['mehmet']],
-    ['mapPin', 'Anneannem', ['nermin', 'kemal']], ['mapPin', 'Spor salonu', []],
+    ['mapPin', 'Kuzguncuk', ['nermin', 'kemal']], ['mapPin', 'Spor salonu', []],
   ];
 };
 const placeRow = (k, glyph, name, { on, trail = '', sub } = {}) => `<div class="placerow" data-tap>${ring(k, glyph, { on })}<span class="words"><span class="body">${name}</span>${sub ? `<span class="caption soft num">${sub}</span>` : ''}</span>${trail}</div>`;
@@ -94,18 +91,18 @@ const list = (k) => k.page({
 
 const listEmpty = (k) => {
   const { t } = k;
-  const choice = (glyph, words) => `<a class="choice" data-tap>${k.icon(glyph, { size: 32 })}<span class="heading">${words}</span></a>`;
+  const choice = (glyph, words) => `<a class="firstring" data-tap>${k.icon(glyph, { size: 32 })}<span class="heading">${words}</span></a>`;
   return k.page({
     title: t('Nereyi ekleyelim?', 'Which place shall we add?'), sub: t('Biri gelince ya da ayrılınca haber alırsın.', 'You hear when somebody arrives or leaves.'),
-    body: `<div class="choices" style="padding-top:72px">${choice('house', t('Ev', 'Home'))}${choice('graduationCap', t('Okul', 'School'))}${choice('briefcase', t('İş', 'Work'))}${choice('mapPin', t('Başka', 'Other'))}</div>`,
+    body: `<div class="rings" style="padding-top:72px">${choice('house', t('Ev', 'Home'))}${choice('graduationCap', t('Okul', 'School'))}${choice('briefcase', t('İş', 'Work'))}${choice('mapPin', t('Başka', 'Other'))}</div>`,
   });
 };
 
 const pick = (k) => {
   const { t } = k, at = spot('p-pick', SCHOOL), r = metres('p-pick', 150);
   const [x, y] = spot('p-pick', HOME);
-  return `${k.map('p-pick')}${over(area(at, r))}${k.marker('ayse', { x, y })}${pin(k, 'graduationCap', at)}${k.statusbar('19:24')}${back(k)}
-    <a class="btn outline float" data-tap style="z-index:5;inset-inline-end:12px;bottom:280px;min-height:48px;padding-inline:14px 18px;box-shadow:0 6px 24px var(--shadow)">${k.icon('crosshairSimple', { size: 20 })}<span>${t('Buradayım', 'I’m here')}</span></a>
+  return `${k.map('p-pick')}${over(area(at, r))}${k.marker('ayse', { x, y })}${pin(k, 'graduationCap', at)}${k.statusbar('19:24')}${k.mapBar()}
+    <a class="btn outline float" data-tap style="z-index:5;top:auto;inset-inline-end:20px;bottom:284px;min-height:48px;padding-inline:14px 18px;box-shadow:0 6px 24px var(--shadow)">${k.icon('crosshairSimple', { size: 20 })}<span>${t('Buradayım', 'I’m here')}</span></a>
     <section class="sheet on-map fixed" style="height:268px"><div style="padding:0 20px"><h1 class="title">${t('Okul nerede?', 'Where is the school?')}</h1>
       <p class="body soft num" style="margin-top:4px">${t('150 m çevresi okul sayılır', 'Within 150 m counts as school')}</p>
       <div class="slider" style="--at:17.6%;margin-top:12px"><i></i><b></b><u></u></div>
@@ -116,8 +113,7 @@ const place = (k) => {
   const { t } = k, at = spot('p-place', SCHOOL), r = metres('p-place', 150);
   const line = (who, come, leave, why) => `<div class="tell"><span class="who">${k.avatar(who, { size: 44, state: why ? 'waiting' : undefined })}<span class="words"><span class="body${why ? ' soft' : ''}">${k.name(who)}</span></span></span>${
     why ? `<span class="caption soft" style="grid-column:2/4;text-align:end">${why}</span>` : `<span class="cell">${k.check(come)}</span><span class="cell">${k.check(leave)}</span>`}</div>`;
-  return `${k.map('p-place')}${over(area(at, r))}${k.marker('zeynep', { x: at[0] - 24, y: at[1] + 18 })}${k.marker('can', { x: at[0] + 24, y: at[1] + 18 })}${k.statusbar('11:20')}${back(k)}
-    <div class="float" style="top:36px;inset-inline-end:12px">${k.iconButton('pencilSimple', { floating: true })}</div>
+  return `${k.map('p-place')}${over(area(at, r))}${k.marker('zeynep', { x: at[0] - 24, y: at[1] + 18 })}${k.marker('can', { x: at[0] + 24, y: at[1] + 18 })}${k.statusbar('11:20')}${k.mapBar(k.iconButton('pencilSimple', { floating: true }))}
     <section class="sheet on-map" style="height:${k.scale > 1.15 ? 556 : 512}px"><div class="handle"></div>
       <header style="padding:4px 20px 0;display:flex;align-items:flex-start;gap:12px"><span style="flex:1;min-width:0"><h1 class="title">${t('Okul', 'School')}</h1><p class="body soft">${t('Zeynep ve Can burada', 'Zeynep and Can are here')}</p></span>${k.button(t('Yola çık', 'Set off'), { kind: 'outline', dense: true, style: 'margin-top:8px' })}</header>
       <div class="tell" style="margin-top:20px"><h2 class="heading">${t('Haber ver', 'Tell me')}</h2><span class="caption soft end">${t('Gelince', 'Arrives')}</span><span class="caption soft end">${t('Ayrılınca', 'Leaves')}</span></div>
@@ -133,10 +129,10 @@ const tripStart = (k) => {
   const follower = (who, on) => k.avatar(who, { size: 52, state: on ? 'seen' : 'waiting' });
   return k.page({
     time: '18:28', title: t('Nereye?', 'Where to?'),
-    body: `${[placeRow(k, 'mapPin', 'Anneannem', { on: true, trail: k.chip(t('18:55 gibi', 'around 18:55')) }), placeRow(k, 'mapPin', 'Spor salonu'), placeRow(k, 'briefcase', t('İş', 'Work')), placeRow(k, 'mapTrifold', t('Haritadan seç', 'Choose on the map'))].join(k.hair(76))}
-      <h2 class="heading" style="padding:28px 20px 12px">${t('Kim takip etsin?', 'Who follows?')}</h2>
+    body: `${[placeRow(k, 'mapPin', 'Kuzguncuk', { on: true, trail: k.chip(t('18:55 gibi', 'around 18:55')) }), placeRow(k, 'mapPin', 'Spor salonu'), placeRow(k, 'briefcase', t('İş', 'Work')), placeRow(k, 'mapTrifold', t('Haritadan seç', 'Choose on the map'))].join(k.hair(76))}
+      <h2 class="heading" style="padding:28px 20px 12px">${t('Seni kim görsün?', 'Who may see you?')}</h2>
       <div class="people">${follower('mehmet', true)}${follower('nermin', true)}${follower('kemal')}${follower('zeynep')}${follower('can')}</div>
-      <p class="caption soft" style="padding:12px 20px 0">${t('Varana kadar yerini görürler', 'They see where you are until you arrive')}</p>`,
+      <p class="caption soft" style="padding:12px 20px 0">${t('Varana kadar, sonra kendiliğinden biter', 'Until you arrive, then it ends by itself')}</p>`,
     bottom: k.button(t('Yola çık', 'Set off')),
   });
 };
@@ -144,8 +140,8 @@ const tripStart = (k) => {
 const tripMine = (k) => {
   const { t } = k, from = spot('p-mine', HOME), to = spot('p-mine', GRANNY), me = [171, 385];
   const gone = [from, [184, 490], [205, 484], [217, 470], [220, 442], [214, 431], [197, 425], [175, 415], [173, 398], me];
-  return `${k.map('p-mine')}${over(way([me, to], { rest: true }) + way(gone))}${goal(k, 'mapPin', to)}${k.marker('ayse', { x: me[0], y: me[1], lit: true })}${k.statusbar('18:35')}${back(k)}
-    <section class="sheet on-map fixed" style="height:264px"><header style="padding:0 20px"><h1 class="title">${t('Yaklaşık 20 dk', 'About 20 min')}</h1><p class="body soft num">${t('Anneannem, 18:55 gibi · 6 km kaldı', 'Anneannem, around 18:55 · 6 km to go')}</p></header>
+  return `${k.map('p-mine')}${over(way([me, to], { rest: true }) + way(gone))}${goal(k, 'mapPin', to)}${k.marker('ayse', { x: me[0], y: me[1], lit: true })}${k.statusbar('18:35')}${k.mapBar()}
+    <section class="sheet on-map fixed" style="height:264px"><header style="padding:0 20px"><h1 class="title">${t('Yaklaşık 20 dk', 'About 20 min')}</h1><p class="body soft num">${t('Kuzguncuk, 18:55 gibi · 6 km kaldı', 'Kuzguncuk, around 18:55 · 6 km to go')}</p></header>
       <div class="seen" style="margin-top:20px"><span class="body">${t('Nermin ve Mehmet seni görüyor', 'Nermin and Mehmet see you')}</span>${k.stack(['nermin', 'mehmet'], { behind: 'var(--card)' })}</div>
       <div style="padding:24px 20px 0">${k.button(t('Yolculuğu bitir', 'End the trip'), { kind: 'outline' })}</div></section>${k.gesture()}`;
 };
@@ -160,14 +156,14 @@ const tripMap = (k, late) => {
 
 const tripFollow = (k) => {
   const { t } = k;
-  return `${tripMap(k)}${k.statusbar('18:16')}${back(k)}
+  return `${tripMap(k)}${k.statusbar('18:16')}${k.mapBar()}
     <section class="sheet on-map fixed" style="height:232px"><header style="padding:0 20px"><h1 class="title">${t('Zeynep 18:25 gibi evde', 'Zeynep home around 18:25')}</h1><p class="body soft num">${t('900 m kaldı · 1 dk önce', '900 m to go · 1 min ago')}</p></header>
       <div class="two" style="padding:24px 20px 0">${k.button(t('Mesaj', 'Message'), { kind: 'outline', glyph: 'chatCircle' })}${k.button(t('Ara', 'Call'), { kind: 'outline', glyph: 'phone' })}</div></section>${k.gesture()}`;
 };
 
 const tripLate = (k) => {
   const { t } = k;
-  return `${tripMap(k, true)}${k.statusbar('18:52')}${back(k)}
+  return `${tripMap(k, true)}${k.statusbar('18:52')}${k.mapBar()}
     <section class="sheet on-map fixed" style="height:352px"><header style="padding:0 20px"><h1 class="title">${t('Zeynep yanıt vermiyor', 'Zeynep is not answering')}</h1><p class="body soft num">${t('25 dk gecikti · Konum 2 dk önce', '25 min late · Position 2 min ago')}</p></header>
       <div class="two" style="padding:24px 20px 0">${k.button(t('Ara', 'Call'), { glyph: 'phone' })}${k.button(t('Siren', 'Siren'), { kind: 'outline', glyph: 'siren' })}</div>
       <div style="padding-top:12px">${k.row({ glyph: 'navigationArrow', title: t('Yanına git', 'Go there'), value: '700 m' })}${k.hair(60)}${k.row({ glyph: 'check', title: t('Konuştum, iyi', 'We talked, all is well') })}</div>

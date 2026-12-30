@@ -37,15 +37,9 @@ export const css = `
 .time-row .lit-pill { margin: -4px -7px; padding: 4px 7px; }
 .group-marker { position: absolute; transform: translate(-50%, -100%); filter: drop-shadow(0 4px 8px var(--shadow)); }
 .group-marker > svg { display: block; }
-.choice { display: flex; gap: 16px; align-items: flex-start; padding: 12px 20px; }
-.choice .texts { flex: 1; } .choice .texts > * { display: block; }
-.radio { flex: none; width: 24px; height: 24px; margin-top: calc((24px*var(--s) - 24px)/2); border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink-soft) 60%, transparent); }
-.radio.on { box-shadow: inset 0 0 0 7px var(--rain); }
 .durations { display: flex; gap: 8px; padding: 0 20px; overflow: hidden; }
 .days { display: flex; gap: 8px; padding: 0 20px; overflow: hidden; align-items: center; }
 .days > .label { min-height: 48px; display: flex; align-items: center; padding: 0 8px; }
-/* A pale face on the yellow panel is mixed with white, not with the yellow: otherwise it turns to mud. */
-.canopy .panel.lit .avatar.dim > .face { opacity: 1; background: color-mix(in srgb, var(--tint) 36%, #fff); color: rgb(20 30 51 / .56); }
 .loose-end { position: absolute; transform: translate(-50%, -50%); width: 14px; height: 14px; border-radius: 50%; background: var(--card); border: 3px solid var(--ink); box-shadow: 0 0 0 2px var(--card); }
 .spot { position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: var(--card); color: var(--ink); display: grid; place-items: center; box-shadow: 0 2px 8px var(--shadow); }
 `;
@@ -116,8 +110,7 @@ const hidden = (k) => {
   return home(k, {
     map: wholeFamily(k, { without: ['zeynep'], shift: [0, 44] }), canopy: k.canopy(everyone({ zeynep: 'hidden' }), { lit: 'zeynep' }),
     sheetHtml: sheet(`${personHead(k, k.name('zeynep'), t('Konum kapalı', 'Location off'))}
-      <div style="padding:20px 20px 0">${k.rounds(a.ask, a.write, a.call, a.siren)}</div>
-      <p class="body soft" style="padding:20px 20px 24px">${t('SOS’a basarsa yerini yine görürsün.', 'In an SOS you still see the place.')}</p>`),
+      <div style="padding:20px 20px 24px">${k.rounds(a.ask, a.write, a.call, a.siren)}</div>`),
   });
 };
 
@@ -136,21 +129,18 @@ const approximate = (k) => {
   return home(k, {
     map: mapWith(k.map('circle'), around(k, 'nermin', spots('circle').nermin ?? [180, 300], Z.circle, 48)), canopy: k.canopy(everyone(), { lit: 'nermin' }),
     sheetHtml: sheet(`${personHead(k, k.name('nermin'), `${t('Bu dairenin içinde', 'Inside this circle')} · ${battery(k, 80)}`)}
-      <div style="padding:20px 20px 0">${k.rounds(a.ask, a.write, a.call, a.siren)}</div>
-      <p class="body soft" style="padding:20px 20px 24px">${t('SOS’a basarsa tam yerini görürsün.', 'In an SOS you see the exact place.')}</p>`),
+      <div style="padding:20px 20px 24px">${k.rounds(a.ask, a.write, a.call, a.siren)}</div>`),
   });
 };
 
 /* ---------------------------------------------------------------- protection switched off */
 
 const timeRow = ({ when, what, value, quiet, lit }) => `<div class="time-row${quiet ? ' soft' : ''}"><span class="body num when${lit ? '' : ' soft'}">${lit ? `<span class="lit-pill">${when}</span>` : when}</span><span class="${lit ? 'heading' : 'body'} what">${what}</span>${value ? `<span class="caption num soft">${value}</span>` : ''}</div>`;
-/** The canopy knows no sign for "protection off" yet: a pause, in the place of the switched-off phone. */
-const paused = (k, html) => html.replaceAll(k.icon('power', { size: 13.71 }), k.icon('pause', { fill: true, size: 13.71 }));
 
 const protectionOff = (k) => {
   const { t } = k;
   return home(k, {
-    map: mapWith(k.map('kemal'), pale(k, 'kemal', spots('kemal').kemal ?? [180, 260])), canopy: paused(k, k.canopy(everyone({ kemal: 'phoneOff' }), { lit: 'kemal' })),
+    map: mapWith(k.map('kemal'), pale(k, 'kemal', spots('kemal').kemal ?? [180, 260])), canopy: k.canopy(everyone({ kemal: 'paused' }), { lit: 'kemal' }),
     sheetHtml: sheet(`${personHead(k, k.name('kemal'), t('Koruma kapalı, 2 saattir', 'Protection off, for 2 hr'))}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px 20px 0">${k.button(t('Ara', 'Call'), { glyph: 'phone' })}${k.button(t('Mesaj', 'Message'), { kind: 'outline', glyph: 'chatCircle' })}</div>
       <p class="body soft" style="padding:16px 20px 0">${t('Siren ve “Nasılsın?” şu an ona ulaşmaz. SOS’u yine çalışır.', 'Siren and “How are you?” do not get through now. Kemal’s SOS still works.')}</p>
@@ -194,11 +184,9 @@ const modes = ({ t }) => [
   [t('Yaklaşık', 'Approximate'), t('Aşağı yukarı nerede olduğunu görür', 'Sees roughly where you are')],
   [t('Kapalı', 'Off'), t('İkiniz de birbirinizi görmezsiniz', 'Neither of you sees the other')],
 ];
-const choices = (k, on) => modes(k).map(([title, sub], i) => `<div class="choice" data-tap><span class="radio${i === on ? ' on' : ''}"></span><span class="texts"><span class="body">${title}</span><span class="caption soft">${sub}</span></span></div>`).join('');
+const choices = (k, on) => modes(k).map(([title, sub], i) => k.choice(title, { on: i === on, sub })).join('');
 const durations = (k, on) => `<div class="durations">${[k.t('Süresiz', 'Until changed'), k.t('1 saat', '1 hour'), k.t('Akşama kadar', 'Until tonight'), k.t('Saat seç', 'Pick a time')].map((w, i) => k.chip(w, { on: i === on })).join('')}</div>`;
-/** Without the canopy nothing covers the map under the clock: there it fades into the ground. */
-const underClock = '<div style="position:absolute;inset:0 0 auto;height:56px;background:linear-gradient(var(--ground) 12px, color-mix(in srgb, var(--ground) 0%, transparent))"></div>';
-const over = (k, map, inside, { time = '14:05' } = {}) => `${map}${underClock}${k.statusbar(time)}<div style="position:absolute;z-index:20;top:36px;inset-inline-start:20px">${k.iconButton('arrowLeft', { floating: true })}</div><div style="flex:1"></div>${sheet(inside)}${k.gesture()}`;
+const over = (k, map, inside, { time = '14:05' } = {}) => `${map}${k.statusbar(time)}${k.mapBar()}<div style="flex:1"></div>${sheet(inside)}${k.gesture()}`;
 
 const sharingPerson = (k) => {
   const { t } = k;
