@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "title": "Une famille vous invite sur Fambrella",
+    "description": "Ouvrez l’invitation et rejoignez votre famille. C’est vous qui décidez avec qui partager votre position."
+  },
+  "you": "Vous",
+  "title": "{inviter} vous invite.",
+  "titleNamed": "Bonjour {member},\n{inviter} vous invite.",
+  "titleUnknown": "Une famille vous invite.",
+  "text": "Votre place vous attend sous le parapluie. En rejoignant la famille, vous décidez avec qui partager votre position.",
+  "family": "Famille",
+  "role": "Votre rôle",
+  "roles": {
+    "owner": "Responsable",
+    "admin": "Admin",
+    "adult": "Adulte",
+    "elder": "Senior",
+    "child": "13–17 ans",
+    "caregiver": "{{#health}}Aide à domicile{{/health}}{{^health}}Aide{{/health}}"
+  },
+  "unknown": "Les détails de l’invitation ne s’affichent pas pour le moment. Si le code n’a pas expiré, il fonctionne quand même dans l’application.",
+  "open": "Ouvrir dans l’application",
+  "missing": "L’application n’est pas installée sur ce téléphone.",
+  "elsewhere": "Ouvrez ce lien sur votre téléphone Android, ou tapez le code dans l’application.",
+  "codeLabel": "Votre code d’invitation",
+  "codeHelp": "Si le lien ne s’ouvre pas, tapez ce code dans l’application.",
+  "copy": "Copier le code",
+  "copied": "Copié",
+  "valid": "L’invitation est valable 48 heures et ne sert qu’une fois.",
+  "invalid": {
+    "title": "Cette invitation n’est plus valable.",
+    "text": "Elle a peut-être expiré, déjà servi ou été annulée. Une invitation est valable 48 heures et ne sert qu’une fois. Demandez-en une nouvelle à la personne qui vous l’a envoyée.",
+    "action": "Découvrir Fambrella"
+  }
+}

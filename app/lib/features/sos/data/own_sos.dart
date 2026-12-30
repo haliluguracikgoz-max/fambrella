@@ -56,6 +56,42 @@ OwnNews ownNews(WidgetRef ref, SosProgress progress, DateTime now) {
   );
 }
 
+/// Who hears an SOS from this phone, as far as it can be promised before.
+sealed class Listeners {
+  const Listeners();
+}
+
+class FamilyListens extends Listeners {
+  const FamilyListens();
+}
+
+/// Nobody else is in the family. The phone writes to this many emergency contacts by
+/// itself, perhaps to none.
+class OnlyTexts extends Listeners {
+  const OnlyTexts(this.count);
+
+  final int count;
+}
+
+final listenersProvider = Provider.autoDispose<Listeners>((ref) {
+  final stage = ref.watch(stageProvider);
+  if (stage == AppStage.signedOut || stage == AppStage.noFamily) {
+    return const OnlyTexts(0);
+  }
+  final others = ref.watch(familyNowProvider.select((now) => now?.others));
+  final session = ref.watch(sessionProvider);
+  final families = session is SignedIn ? session.memberships?.length : null;
+  // The people of another family are not known here, but they get it too.
+  if (others == null || others.isNotEmpty || (families ?? 0) > 1) {
+    return const FamilyListens();
+  }
+  final canText =
+      FbBuild.sendSms &&
+      ref.watch(protectionProvider).valueOrNull?[Guard.sms] == GuardState.ok;
+  if (!canText) return const OnlyTexts(0);
+  return OnlyTexts(ref.watch(myEmergencyContactsProvider)?.length ?? 0);
+});
+
 /// Whether this person knows what an SOS is like: has practised, or has needed it.
 final hasTriedSosProvider = NotifierProvider<HasTriedSos, bool>(
   HasTriedSos.new,

@@ -165,7 +165,7 @@ class _Contact extends StatelessWidget {
             ),
           ),
           Text(
-            format.isolate('${PhoneNumber.parse(contact.phone)}'),
+            format.phone(PhoneNumber.parse(contact.phone)),
             style: t.heading.tabular,
           ),
         ],

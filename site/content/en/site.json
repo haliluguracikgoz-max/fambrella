@@ -1,0 +1,20 @@
+{
+  "skip": "Skip to content",
+  "homeLink": "Fambrella home page",
+  "language": "Language",
+  "help": "Help",
+  "privacy": "Privacy",
+  "terms": "Terms",
+  "delete": "Delete account",
+  "soon": "Coming soon to Google Play",
+  "soonNote": "Android first, iPhone next.",
+  "get": "Get it on Google Play",
+  "getNote": "For Android phones. The iPhone version comes next.",
+  "updated": "Last updated: {date}",
+  "contents": "Contents",
+  "notFound": {
+    "title": "We can’t find this page.",
+    "text": "There may be a mistake in the address, or the page may have moved. If the link came from the app, open it on the phone that has Fambrella installed.",
+    "action": "Go to the home page"
+  }
+}

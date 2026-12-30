@@ -1,0 +1,20 @@
+{
+  "skip": "İçeriğe geç",
+  "homeLink": "Fambrella ana sayfası",
+  "language": "Dil",
+  "help": "Yardım",
+  "privacy": "Gizlilik",
+  "terms": "Koşullar",
+  "delete": "Hesap silme",
+  "soon": "Yakında Google Play’de",
+  "soonNote": "Önce Android, sonra iPhone.",
+  "get": "Google Play’den indir",
+  "getNote": "Android telefonlar için. Sırada iPhone var.",
+  "updated": "Son güncelleme: {date}",
+  "contents": "İçindekiler",
+  "notFound": {
+    "title": "Aradığın sayfa burada yok.",
+    "text": "Adres yanlış yazılmış ya da sayfa taşınmış olabilir. Bağlantı uygulamadan geldiyse onu Fambrella’nın yüklü olduğu telefonda aç.",
+    "action": "Ana sayfaya dön"
+  }
+}

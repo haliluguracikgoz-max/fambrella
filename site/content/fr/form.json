@@ -1,0 +1,32 @@
+{
+  "email": "Adresse e-mail de votre compte",
+  "send": "Recevoir un code",
+  "back": "Annuler",
+  "code": {
+    "title": "Tapez le code.",
+    "text": "Nous avons envoyé un code à six chiffres à l’adresse {email}. Il est valable 10 minutes. Si vous ne le voyez pas, regardez aussi dans vos spams.",
+    "label": "Code reçu par e-mail",
+    "warning": "Votre compte et vos données seront supprimés. C’est définitif.",
+    "delete": "Supprimer mon compte",
+    "again": "Recevoir un nouveau code"
+  },
+  "families": {
+    "title": "La famille sera aussi supprimée de Fambrella.",
+    "text": "Si vous supprimez votre compte, chaque famille indiquée ci-dessous sera supprimée pour tous ses membres, avec tout ce qui y est partagé. Pour conserver une famille, ouvrez d’abord l’application et confiez-la à un autre membre adulte.",
+    "delete": "Tout supprimer"
+  },
+  "done": {
+    "title": "Plus aucun compte à cette adresse.",
+    "text": "Tout compte ouvert avec {email} a été supprimé, ainsi que ses données. Si vous avez un compte avec une autre adresse, supprimez-le séparément.{{#billing}} Et si vous avez un abonnement, résiliez-le aussi sur Google Play.{{/billing}}",
+    "home": "Retour à l’accueil"
+  },
+  "errors": {
+    "email": "Cette adresse semble incomplète ou incorrecte. Pouvez-vous la vérifier ?",
+    "code": "Ce code n’est pas le bon.",
+    "left": "Essais restants : {left}",
+    "expired": "Ce code n’est plus valable. Demandez-en un nouveau.",
+    "wait": "C’était un peu rapide. Attendez une minute, puis réessayez.",
+    "often": "Il y a eu trop de tentatives. Réessayez plus tard ou écrivez à {support}.",
+    "down": "Notre serveur ne répond pas pour le moment. Réessayez dans un instant ou écrivez à {support}."
+  }
+}

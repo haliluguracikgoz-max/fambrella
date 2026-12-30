@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "title": "You’re invited to join a family on Fambrella",
+    "description": "Open the invitation and join your family. You decide who you share your location with."
+  },
+  "you": "You",
+  "title": "{inviter} has invited you.",
+  "titleNamed": "Hello {member}.\n{inviter} has invited you.",
+  "titleUnknown": "You’re invited to join a family.",
+  "text": "There’s a place for you under the umbrella. When you join, you choose who can see where you are.",
+  "family": "Family",
+  "role": "Your role",
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "adult": "Adult",
+    "elder": "Older relative",
+    "child": "Age 13–17",
+    "caregiver": "{{#health}}Caregiver{{/health}}{{^health}}Helper{{/health}}"
+  },
+  "unknown": "We can’t show the details of this invitation right now. If the code hasn’t expired, it still works in the app.",
+  "open": "Open in the app",
+  "missing": "The app isn’t installed on this phone.",
+  "elsewhere": "Open this link on your Android phone, or type the code into the app.",
+  "codeLabel": "Your invite code",
+  "codeHelp": "If the link doesn’t open, type this code into the app.",
+  "copy": "Copy code",
+  "copied": "Copied",
+  "valid": "The invitation can be used once and expires after 48 hours.",
+  "invalid": {
+    "title": "This invitation is no longer valid.",
+    "text": "It may have expired, been used or been cancelled. Invitations can be used once and expire after 48 hours. Ask the person who invited you for a new one.",
+    "action": "What is Fambrella?"
+  }
+}

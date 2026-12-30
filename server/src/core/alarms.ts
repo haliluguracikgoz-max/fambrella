@@ -31,6 +31,11 @@ export interface AlarmRound {
   person: Member;
   /** Who is told now. */
   receivers: Member[];
+  /**
+   * Who is not told, because they know of the silent SOS from which others are left out. Those others must find them
+   * in every list of who was told. With them alone in a circle there are no `receivers`, and the text goes to nobody.
+   */
+  spared: Member[];
   circle: Circle;
 }
 /** What they are told. Only `high` and `critical` notifications can reach somebody. */
@@ -94,7 +99,8 @@ export interface Alarms {
    *
    * `duringSilentSos`: while the person is in a silent SOS, `known` tells only those who know of it. With `leftOut`,
    * and for an alarm that was raised before the SOS, it goes on as if there were none for those who were left out;
-   * whoever knows of the SOS gets nothing and counts as reached.
+   * whoever knows of the SOS gets nothing, and counts as reached when their phone answers: if it does not, others are
+   * looked for as usual.
    */
   raise<K extends AlarmKind>(alarm: {
     kind: K;
@@ -145,19 +151,28 @@ export function createAlarms(ctx: Ctx): Alarms {
     return circle === 'family' ? family : family.filter((member) => firstIds?.includes(member.id));
   };
 
+  /** Whether one of these phones would be heard now. For people who are not told, so that it can only be asked. */
+  const wouldHear = async (people: Member[]): Promise<boolean> => {
+    for (const { userId } of people) if ((await ctx.link.reachable(userId)).now) return true;
+    return false;
+  };
+
   /** Tells the next circle that has anybody, unless somebody was reached. Safe to run late and to run again. */
   const goOn = async (kind: string, key: string): Promise<void> => {
     const [alarm] = await ctx.db.select().from(table).where(isThis(kind, key)).for('update');
     if (!alarm || alarm.stoppedAt) return;
     const { familyId, memberId, toldIds, tag } = alarm;
-    const person = (await ctx.access.everybody(familyId)).find((member) => member.id === memberId);
+    const everybody = await ctx.access.everybody(familyId);
+    const person = everybody.find((member) => member.id === memberId);
     const tell = handlers.get(kind);
     if (!person || !tell) throw new Error(`An alarm of kind ${kind} cannot be told`);
 
     const knowers = await ctx.emergencies.knowers(person.userId);
     const asIfNothing = knowers !== null && alarm.duringSilentSos === 'leftOut';
+    const isSpared = ({ id }: Member) => asIfNothing && knowers.has(id);
     if (tag && (await alarms.reached(tag, toldIds)).size > 0) return;
-    if (asIfNothing && toldIds.some((id) => knowers.has(id))) return;
+    // What they had been told before the SOS was taken from their phones when it began.
+    if (await wouldHear(everybody.filter((one) => toldIds.includes(one.id) && isSpared(one)))) return;
 
     const done = alarm.circle ? CIRCLES.indexOf(alarm.circle) + 1 : 0;
     for (const circle of CIRCLES.slice(done)) {
@@ -168,27 +183,25 @@ export function createAlarms(ctx: Ctx): Alarms {
           (!one.offSince || (circle === 'family' && ctx.licence.hearsAlarms(one))),
       );
       const receivers = people.filter(({ id }) => !knowers || knowers.has(id) !== asIfNothing);
-      const isEnough = asIfNothing && receivers.length < people.length;
-      if (receivers.length > 0) {
-        const text = await tell(alarm.payload as never, { person, receivers, circle });
-        if (!text) return;
-        const ids = receivers.map((receiver) => receiver.id);
-        await ctx.db
-          .update(table)
-          .set({ circle, toldIds: [...toldIds, ...ids], tag: text.tag })
-          .where(isThis(kind, key));
-        await ctx.notify({ ...text, familyId, to: ids, about: person.id, evenFrozen: asIfNothing });
-        if (isEnough || circle === 'family') return;
-        const runAt = plus(ctx.clock.now(), NEXT_AFTER);
-        await ctx.jobs.schedule({
-          key: jobKey(kind, key),
-          kind: 'alarm.circle',
-          runAt,
-          payload: { kind, key },
-        });
-        return;
-      }
-      if (isEnough) return;
+      const spared = people.filter(isSpared);
+      if (receivers.length + spared.length === 0) continue;
+      const text = await tell(alarm.payload as never, { person, receivers, spared, circle });
+      if (!text) return;
+      const ids = receivers.map((receiver) => receiver.id);
+      await ctx.db
+        .update(table)
+        .set({ circle, toldIds: [...toldIds, ...ids], tag: text.tag })
+        .where(isThis(kind, key));
+      await ctx.notify({ ...text, familyId, to: ids, about: person.id, evenFrozen: asIfNothing });
+      if (circle === 'family' || (await wouldHear(spared))) return;
+      const runAt = plus(ctx.clock.now(), NEXT_AFTER);
+      await ctx.jobs.schedule({
+        key: jobKey(kind, key),
+        kind: 'alarm.circle',
+        runAt,
+        payload: { kind, key },
+      });
+      return;
     }
   };
 
