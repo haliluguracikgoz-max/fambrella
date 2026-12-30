@@ -94,6 +94,9 @@ async function tap(text) {
   return true;
 }
 
+/** A touch that Android treats like one of a real finger, also a screen reader. Those of `input` go past it. */
+const finger = (x, y) => adb(['emu', `event mouse ${x} ${y} 0 1\nevent mouse ${x} ${y} 0 0`]);
+
 /** Holds something for as long as it wants. */
 async function hold(text, ms) {
   const hit = await find(text);
@@ -305,9 +308,18 @@ async function takeBack() {
   await until(async () => !(await front()).includes('AlertActivity'), 4000, 400);
 }
 
+/** The server's own words. What the mock server says by itself are only samples. */
+const WORDS = {
+  'siren.start': { 'notify.title': 'Mehmet sana sesleniyor' },
+  silent: {
+    'notify.title': 'Arama, mesaj atma',
+    'notify.body': 'Zeynep sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, başka kimseye söyleme.',
+  },
+};
+
 /** Sends an alert and says after how many milliseconds the phone has said [state] about it. */
 async function alert(template, more = {}, state = 'ringing', ms = 15_000) {
-  const envelope = await mock('send', { template, ...more });
+  const envelope = await mock('send', { template, ...WORDS[more.kind ?? template], ...more });
   sentNow.push(envelope);
   const sent = await until(async () => (await mock('state'))?.sent.find((e) => e.id === envelope.id && state in e.ms), ms);
   const all = (await mock('state')).sent.find((e) => e.id === envelope.id)?.ms;
@@ -433,7 +445,7 @@ const steps = {
         result('total silence: the phone says that it cannot be heard, after', siren.ms, 3500);
         await sh('input keyevent WAKEUP');
         await sleep(1500);
-        result('… the alert is on the lock screen', await reads('Mehmet seni arıyor'));
+        result('… the alert is on the lock screen', await reads('Mehmet sana sesleniyor'));
         await picture(`siren-dnd-${mode}`);
       }
       await sleep(1500);
@@ -469,7 +481,7 @@ const steps = {
     await alert('siren.start', {}, 'delivered');
     await sleep(1200);
     await picture('two-at-once');
-    result('a siren meanwhile waits behind it', await reads('Mehmet seni arıyor'));
+    result('a siren meanwhile waits behind it', await reads('Mehmet sana sesleniyor'));
     await tap('Geliyorum');
     result('"Geliyorum": at the server', await answered(sos.envelope.data.comingToken));
     await sleep(1500);
@@ -484,7 +496,12 @@ const steps = {
     result('… without any sound', await isStill());
     await shade(true);
     await picture('sos-silent-of-others');
-    await shade(false);
+    result('… and says first what not to do', await reads('Arama, mesaj atma', 2000));
+    await tap('Arama, mesaj atma');
+    result('… its card fills the lit screen', await cardIsThere());
+    await sleep(1000);
+    await picture('sos-silent-of-others-card');
+    await sh('input keyevent BACK');
   },
 
   /** The other alerts that ring. */
@@ -586,10 +603,11 @@ const steps = {
     await picture('own-rest');
     await hold('SOS', 700);
     result('let go too soon: it says so', await reads('Biraz daha uzun bas', 3000));
-    const since = Date.now();
+    const since = await phoneTime();
     await hold('SOS', 2300);
-    const call = await sosCall();
-    result('held for two seconds: the server has it after', call ? Date.parse(call.at) - since - 2000 : null, 2500);
+    result('held for two seconds: the server has it', !!(await sosCall()));
+    const [[asked], [told]] = [await noted(since, /asked for/), await noted(since, /the server has it/)];
+    result('… after', asked && told ? told[0] - asked[0] : null, 1000);
     result('… the page says that it runs', await reads('SOS açık', 6000));
     await picture('own-running');
     await mock('send', { template: 'sos.reach' });
@@ -610,6 +628,8 @@ const steps = {
     result('… and the page says so', await reads('Ailen güvende olduğunu biliyor', 6000));
     await picture('own-over');
     await sh('input keyevent BACK');
+    await touchTile('SOS');
+    result('opened once more: the button is there again', await reads('basılı tut', 6000));
   },
 
   /** What the picture of the app in the launcher offers when it is held, and "İyiyim" as a tile on the locked phone. */
@@ -653,7 +673,7 @@ const steps = {
     result('… a siren meanwhile does not ring', siren.ms === null && (await isStill()));
     await tell('sos-end');
     result('… afterwards the ringer is as before', await until(async () => (await ringerMode()) === 'NORMAL', 5000));
-    const kept = await until(async () => (await notifications()).some((n) => n.title === 'Mehmet seni arıyor'), 6000);
+    const kept = await until(async () => (await notifications()).some((n) => n.title === 'Mehmet sana seslendi'), 6000);
     result('… and what was held back lies there, without a sound', kept && (await isStill()));
     await shade(true);
     await picture('silent-over');
@@ -842,14 +862,29 @@ const steps = {
     await sh(`settings put secure enabled_accessibility_services ${TALKBACK}/${TALKBACK}.TalkBackService; settings put secure accessibility_enabled 1`);
     // When it starts for the first time it wants to explain itself.
     await sleep(8000);
+    result('TalkBack runs', /touchExplorationEnabled=true/.test(await sh('dumpsys accessibility')));
+    const speaks = async () =>
+      (await sh('dumpsys audio')).split('\n').some((l) => ['AudioPlaybackConfiguration', 'USAGE_ASSISTANCE_ACCESSIBILITY', 'state:started'].every((word) => l.includes(word)));
     await lay();
     const sos = await alert('sos.start');
     result('with TalkBack: an SOS rings after', sos.ms, 1000);
     result('… the card fills the lit screen', await cardIsThere());
-    result('… and is read out', await until(async () => /usage=USAGE_ASSISTANCE_ACCESSIBILITY[^\n]*state:started/.test(await sh('dumpsys audio')), 10_000, 200));
+    result('… and is read out', await until(speaks, 10_000, 200));
     await picture('talkback-sos');
-    await sleep(4000);
-    await picture('talkback-sos-later');
+    // Whoever cannot see it feels for the button. Nothing here may look at the screen as uiautomator does: that ends TalkBack.
+    const [x, y] = [540, 1811];
+    await finger(x, y);
+    await sleep(1500);
+    result('… a finger on "Geliyorum" only reads it out', await speaks());
+    await picture('talkback-touched');
+    for (let i = 0; i < 4 && !(await calls('/device/actions')).length; i++) {
+      finger(x, y);
+      await sleep(180);
+      await finger(x, y);
+      await sleep(2000);
+    }
+    result('… and a double tap answers', await answered(sos.envelope.data.comingToken));
+    await picture('talkback-answered');
     await sh('settings put secure accessibility_enabled 0; settings delete secure enabled_accessibility_services');
     await takeBack();
     result('… taken back by the server: it is still', await until(isStill, 5000));

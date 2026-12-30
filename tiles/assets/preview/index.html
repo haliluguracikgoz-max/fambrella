@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Fambrella haritası</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/preview/maplibre-gl.css">
+<link rel="stylesheet" href="/preview/preview.css">
+<script type="module" src="/preview/preview.mjs"></script>
+</head>
+<body>
+<div id="map"></div>
+<form id="controls" aria-label="Harita ayarları">
+  <label><span>Tema</span>
+    <select name="theme"><option value="light">Açık</option><option value="dark">Koyu</option></select>
+  </label>
+  <label><span>Dil</span>
+    <select name="lang">
+      <option value="tr">Türkçe</option><option value="en">English</option><option value="fr">Français</option>
+      <option value="de">Deutsch</option><option value="es">Español</option><option value="pt">Português</option>
+      <option value="ar">العربية</option>
+    </select>
+  </label>
+  <label><span>Yer</span>
+    <select name="place"><option value="">Yer seç</option></select>
+  </label>
+</form>
+</body>
+</html>

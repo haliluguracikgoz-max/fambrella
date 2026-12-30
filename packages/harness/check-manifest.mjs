@@ -2,7 +2,8 @@
 // Checks a merged Android manifest against docs/NATIVE.md: what Google Play would refuse must not come in, neither
 // from us nor from a library.
 //
-//   node packages/harness/check-manifest.mjs [manifest or build folder] [FB_SEND_SMS=false] [FB_SPECIAL_USE=false]
+//   node packages/harness/check-manifest.mjs [manifest or build folder] [FB_HEALTH=false] [FB_PLUS=false]
+//        [FB_SEND_SMS=false] [FB_SPECIAL_USE=false]
 //
 // Without a path it looks at the release build of the app. The manifest alone is quick to make:
 //   ./gradlew :app:processReleaseMainManifest
@@ -14,7 +15,8 @@ import { fileURLToPath } from 'node:url';
 const args = process.argv.slice(2);
 const switches = Object.fromEntries(args.filter((a) => a.includes('=')).map((a) => a.split('=')));
 const off = (name) => switches[name] === 'false';
-const start = args.find((a) => !a.includes('=')) ?? join(dirname(fileURLToPath(import.meta.url)), '../../app/build/app');
+const here = dirname(fileURLToPath(import.meta.url));
+const start = args.find((a) => !a.includes('=')) ?? join(here, '../../app/build/app');
 
 const file = existsSync(start) && statSync(start).isDirectory() ? newest(start) : start;
 if (!file || !existsSync(file)) {
@@ -36,9 +38,17 @@ function newest(folder) {
   return found[0]?.path;
 }
 
+/** Every page of the path scheme in the contract, and two of the app's own. */
+function pages() {
+  const line = /share one path scheme:(.*)/.exec(readFileSync(join(here, '../../docs/api/device.md'), 'utf8'))?.[1] ?? '';
+  const listed = [...line.matchAll(/`(\/[^`]*)`/g)].map((m) => m[1].replace(/:\w+/g, 'x1'));
+  if (listed.length < 15) throw new Error('The path scheme in docs/api/device.md is not where it was.');
+  return new Set([...listed, '/family', '/plan']);
+}
+
 function check(xml) {
   const text = xml.replace(/<!--[\s\S]*?-->/g, '');
-  const tags = (name) => [...text.matchAll(new RegExp(`<${name}\\b([^>]*?)(/?)>`, 'g'))].map((m) => ({
+  const tags = (name) => [...text.matchAll(new RegExp(`<${name}(?![\\w-])([^>]*?)(/?)>`, 'g'))].map((m) => ({
     get: (key) => new RegExp(`android:${key}\\s*=\\s*"([^"]*)"`).exec(m[1])?.[1],
     inside: m[2] ? '' : text.slice(m.index, text.indexOf(`</${name}>`, m.index)),
   }));
@@ -48,7 +58,7 @@ function check(xml) {
   const wrong = (condition, what) => condition && problems.push(what);
 
   const never = [
-    'READ_SMS', 'RECEIVE_SMS', 'READ_CONTACTS', 'READ_MEDIA_\\w+', 'READ_CALL_LOG', 'QUERY_ALL_PACKAGES', 'AD_ID',
+    'CAMERA', 'READ_SMS', 'RECEIVE_SMS', 'READ_CONTACTS', 'READ_MEDIA_\\w+', 'READ_CALL_LOG', 'QUERY_ALL_PACKAGES', 'AD_ID',
     'USE_EXACT_ALARM', 'ACTIVITY_RECOGNITION', 'BODY_SENSORS\\w*', 'health\\.\\w+',
     ...(off('FB_SEND_SMS') ? ['SEND_SMS'] : []),
     ...(off('FB_SPECIAL_USE') ? ['FOREGROUND_SERVICE_SPECIAL_USE'] : []),
@@ -65,6 +75,20 @@ function check(xml) {
     const special = s.get('foregroundServiceType').includes('specialUse');
     wrong(special && off('FB_SPECIAL_USE'), `${s.get('name')} uses specialUse`);
     wrong(special && !s.inside.includes('PROPERTY_SPECIAL_USE_FGS_SUBTYPE'), `${s.get('name')} does not say what specialUse is for`);
+  }
+
+  // A link of ours opens the app and nothing else. Two activities that answer make Android ask which one.
+  const answering = [...tags('activity'), ...tags('activity-alias')].filter((a) => /action\.VIEW"/.test(a.inside));
+  const [one, ...more] = answering.filter((a) => /android:scheme="https"/.test(a.inside));
+  for (const a of more) wrong(true, `${a.get('name')} answers the same links as ${one.get('name')}`);
+  const own = answering.filter((a) => /android:scheme="fambrella"/.test(a.inside));
+  wrong(own.length !== 1, `${own.length} activities answer fambrella://`);
+  const claims = [...(one?.inside ?? '').matchAll(/android:path(Prefix)?\s*=\s*"([^"]*)"/g)].map((m) => ({ all: !!m[1], path: m[2] }));
+  const opens = (path) => claims.some((c) => (c.all ? path.startsWith(c.path) : path === c.path));
+  const gone = [...(off('FB_HEALTH') ? ['/meds/', '/mood', '/consent/health'] : []), ...(off('FB_PLUS') ? ['/plan'] : [])];
+  for (const path of pages()) {
+    const left = gone.some((g) => path.startsWith(g));
+    wrong(opens(path) === left, left ? `a link to ${path}, which this build does not have` : `a link to ${path} stays in the browser`);
   }
 
   // The harness has a door for commands that any other app could use.

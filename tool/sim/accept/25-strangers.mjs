@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { feature } from '../lib/accept.mjs';
 import { shift } from '../lib/geo.mjs';
 import { sleep } from '../lib/time.mjs';
-import { AT, PLACES, hides, ids, near, prescribe, soon, talkOf, write } from './stage.mjs';
+import { AT, PLACES, hides, ids, near, prescribe, running, soon, sosOf, talkOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child' };
 
@@ -42,7 +42,7 @@ async function furnished({ household, world }) {
   const message = await write(zeynep, 'Sürpriz parti');
   const invite = await ayse.invite('adult', { name: 'Teyze' });
   const { id: sos } = await zeynep.phone.sos();
-  await soon(async () => assert.ok((await mehmet.list('/sos?status=active')).length));
+  await soon(async () => assert.ok((await running(mehmet)).length));
   return { ...people, place, med, dose, trip, timer, question, siren, event, list, item, message, invite, sos };
 }
 
@@ -82,7 +82,7 @@ function callsOf(world, { ayse, zeynep, place, med, dose, trip, timer, question,
     'GET /timers': ['/timers?status=active'], 'GET /timers/:id': [`/timers/${timer.id}`], 'POST /timers': ['/timers', { id, minutes: 15, note: null, alertIds: [mid] }],
     'POST /timers/:id/extend': [`/timers/${timer.id}/extend`, { minutes: 15 }], 'POST /timers/:id/done': [`/timers/${timer.id}/done`],
     'POST /timers/:id/cancel': [`/timers/${timer.id}/cancel`],
-    'GET /sos': ['/sos?status=active'], 'GET /sos/:id': [`/sos/${sos}`], 'POST /sos/:id/respond': [`/sos/${sos}/respond`, { state: 'coming' }],
+    'POST /sos/:id/respond': [`/sos/${sos}/respond`, { state: 'coming' }],
     'POST /sos/:id/end': [`/sos/${sos}/end`, { reason: 'helped' }],
     'POST /sirens': ['/sirens', { id, memberIds: [mid], message: 'Bak' }], 'GET /sirens': ['/sirens'], 'POST /sirens/:id/stop': [`/sirens/${siren.id}/stop`],
     'GET /members/:mid/silent-sos': [`/members/${mid}/silent-sos`], 'PUT /members/:mid/silent-sos': [`/members/${mid}/silent-sos`, { to: 'family', contacts: 'all' }],
@@ -112,13 +112,13 @@ function callsOf(world, { ayse, zeynep, place, med, dose, trip, timer, question,
 /** What the family looks like for its owner, without what changes by itself. */
 async function photo({ ayse, zeynep }, world) {
   const paths = ['', '/places', '/invites', '/lists', `/events?from=${world.today()}&to=${world.today(7)}`, `/meds?memberId=${zeynep.id}`, `/moods?from=${world.today()}&to=${world.today()}`,
-    `/conversations/${ayse.fid}/messages`, '/checkins?state=open', '/sos?status=active', `/members/${zeynep.id}/safety`, '/feed'];
-  const answers = [];
+    `/conversations/${ayse.fid}/messages`, '/checkins?state=open', `/members/${zeynep.id}/safety`, '/feed'];
+  const answers = [await running(ayse)];
   for (const path of paths) answers.push(await ayse.get(path));
   return JSON.parse(JSON.stringify(answers), (key, value) => (['presence', 'point', 'track', 'lastSeenAt'].includes(key) ? undefined : value));
 }
 
-const WORDS = /Zeynep|Ayşe|Mehmet|Yılmaz|Okul|Ventolin|Kütüphane|Tiyatro|Kömür|Sürpriz|Güneşli|Teyze/;
+const WORDS = /Zeynep|Ayşe|Mehmet|Yılmaz|Okul|Ventolin|Kütüphane|Tiyatro|Kömür|Sürpriz|Güneşli|Teyze/i;
 
 export default feature(25, 'Strangers, people who left, and what a viewer may not find out', ({ also }) => {
   also('This list knows every call of a family that stands in docs/api', async (stage) => {
@@ -137,6 +137,8 @@ export default feature(25, 'Strangers, people who left, and what a viewer may no
       if (answer.status !== 404 || WORDS.test(JSON.stringify(answer.body))) wrong.push(`${call} → ${answer.status}`);
     }
     assert.deepEqual(wrong, []);
+    assert.equal(await sosOf(elif, things.sos), undefined);
+    assert.deepEqual(await running(elif), []);
     assert.deepEqual(await photo(things, stage.world), before);
   }, { within: '3 min' });
 
@@ -196,7 +198,7 @@ export default feature(25, 'Strangers, people who left, and what a viewer may no
     const asked = await elif.phone.ask('POST', '/device/checkins', { id: randomUUID(), memberIds: ids(ayse) });
     assert.ok(asked.status >= 400 || !asked.body.items.length);
     await sleep('500 ms');
-    const [sos] = await ayse.list('/sos?status=active');
+    const [sos] = await running(ayse);
     assert.equal(sos.id, id);
     assert.equal(sos.responses.find(({ memberId }) => memberId === mehmet.id).reached, true);
   });
@@ -235,7 +237,7 @@ export default feature(25, 'Strangers, people who left, and what a viewer may no
     }
     assert.deepEqual(wrong, []);
     if (button?.token) assert.ok((await mehmet.phone.ask('POST', '/device/actions', { token: button.token, at: mehmet.phone.iso() })).status >= 400);
-    assert.equal((await mehmet.get(`/sos/${sos}`)).id, sos);
+    assert.equal((await sosOf(mehmet, sos))?.id, sos);
 
     await write(zeynep, 'Artık yok');
     await zeynep.phone.safe();
@@ -301,7 +303,7 @@ export default feature(25, 'Strangers, people who left, and what a viewer may no
     near((await ayse.locates(zeynep)).point, shift(AT.park, 0, 320));
     for (const person of [mehmet, can]) {
       const answers = [person.phone.envelopes.all(), person.screen.events.all(), await person.phone.fetchConfig(), person.phone.config];
-      for (const path of ['', '/locations', '/shares', `/members/${zeynep.id}/history?day=${world.today()}`, `/place-events?memberId=${zeynep.id}`, '/feed', '/today', '/trips?status=active', '/sos?status=all']) {
+      for (const path of ['', '/locations', '/shares', `/members/${zeynep.id}/history?day=${world.today()}`, `/place-events?memberId=${zeynep.id}`, '/feed', '/today', '/trips?status=active']) {
         answers.push((await person.app.ask('GET', `/families/${person.fid}${path}`)).body);
       }
       const theirs = JSON.parse(JSON.stringify(answers), (key, value) => (key === 'geofences' || (value?.name === 'Okul' && 'radiusM' in value) ? undefined : value));

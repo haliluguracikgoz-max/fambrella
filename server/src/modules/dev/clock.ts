@@ -10,8 +10,13 @@ const PATIENCE_MS = 2000;
  * Moves the clock of a running server. What becomes due on the way happens one after the other, each with the clock at
  * its own time, and between two moments the phones get the time to answer. Otherwise a check "did anybody hear it
  * within 20 seconds?" would run before any phone had a chance.
+ *
+ * `away`: as if the server had not been there meanwhile. Whatever became due happens now, with the clock at its end.
  */
-export function clockMover(ctx: Ctx, dev: Dev): (where: (now: Date) => Date) => Promise<void> {
+export function clockMover(
+  ctx: Ctx,
+  dev: Dev,
+): (where: (now: Date) => Date, away?: boolean) => Promise<void> {
   let last: Promise<void> = Promise.resolve();
 
   const settle = async () => {
@@ -23,11 +28,12 @@ export function clockMover(ctx: Ctx, dev: Dev): (where: (now: Date) => Date) => 
     await ctx.background.idle();
   };
 
-  const move = async (target: Date) => {
+  const move = async (target: Date, away: boolean) => {
     await dev.jobs.stop();
     try {
       await settle();
       if (target < ctx.clock.now()) return dev.setTime(target);
+      if (away) dev.setTime(target);
       for (;;) {
         const next = await dev.jobs.nextAt();
         if (!next || next > target) break;
@@ -42,8 +48,8 @@ export function clockMover(ctx: Ctx, dev: Dev): (where: (now: Date) => Date) => 
     }
   };
 
-  return (where) => {
-    const mine = last.then(() => move(where(ctx.clock.now())));
+  return (where, away = false) => {
+    const mine = last.then(() => move(where(ctx.clock.now()), away));
     last = mine.catch(() => undefined);
     return mine;
   };

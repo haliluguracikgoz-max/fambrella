@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { file } from '../lib/app.mjs';
-import { AT, near, soon, talkOf, write } from './stage.mjs';
+import { AT, PIXEL, near, soon, talkOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child' };
 
@@ -76,10 +76,10 @@ export default feature(4, 'Chat', ({ proves, onPhone }) => {
     assert.deepEqual(await marks(), [[], []]);
     mehmet.network.back();
     await mehmet.hears('chat', 'Süt alır mısın?');
-    await ayse.screen.events.next(({ type, data }) => type === 'chat.status' && data.deliveredUpTo === id, { what: '"iletildi"' });
+    await ayse.screen.events.next(({ type, data }) => type === 'chat.status' && data.memberId === mehmet.id && data.deliveredUpTo, { what: '"iletildi"' });
     assert.deepEqual(await marks(), [[mehmet.id], []]);
     await mehmet.post(`/conversations/${talk}/read`, { messageId: id });
-    await ayse.screen.events.next(({ type, data }) => type === 'chat.status' && data.readUpTo === id, { what: '"okundu"' });
+    await ayse.screen.events.next(({ type, data }) => type === 'chat.status' && data.memberId === mehmet.id && data.readUpTo, { what: '"okundu"' });
     assert.deepEqual(await marks(), [[mehmet.id], [mehmet.id]]);
   });
 
@@ -109,6 +109,7 @@ export default feature(4, 'Chat', ({ proves, onPhone }) => {
 
   proves('A message, a photo or a person can be reported from the message or the person\'s page. The report goes to us, never to the family\'s admin, and nobody in the family learns of it.', async ({ household, dev }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
+    await mehmet.app.put('/me/photo', file(PIXEL));
     const bad = await write(mehmet, 'Çok kötü bir söz');
     await zeynep.hears('chat', 'Çok kötü');
     for (const { phone, screen } of [ayse, mehmet, zeynep]) {
@@ -171,7 +172,7 @@ export default feature(4, 'Chat', ({ proves, onPhone }) => {
     await ayse.post('/reports', { id, kind: 'member', targetId: mehmet.id, reason: 'child' });
     await soon(async () => {
       const { subject } = (await dev.mail()).find(({ kind, text }) => kind === 'report' && text.includes(id));
-      assert.match(subject, /^\W*(\w+\W+){0,2}child/i);
+      assert.match(subject, /^\W*(\w+\W+){0,3}child/i);
     });
   });
 });

@@ -92,6 +92,7 @@ class _HarnessPageState extends State<HarnessPage> with WidgetsBindingObserver {
       'lang' => () => _setLang(rest.first),
       'open' => () => _core.setOpenLink('/${rest.join('/')}'),
       'private' => () => _core.keepPrivate(rest.first == 'on'),
+      'bright' => () => _core.keepScreenOn(rest.first == 'on'),
       'fix' => () => _core.fix(Guard.values.byName(rest.first)),
       _ => null,
     };
