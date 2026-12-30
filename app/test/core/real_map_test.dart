@@ -279,7 +279,7 @@ void main() {
 
       // And they go along with the streets.
       final middle = _screen.center(Offset.zero);
-      Matcher beginsAt(double x) => paints
+      PaintPattern beginsAt(double x) => paints
         ..something(
           (method, arguments) =>
               method == #drawCircle &&
