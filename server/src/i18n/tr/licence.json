@@ -1,5 +1,5 @@
 {
-  "trialEnds": "Denemen bitiyor: {until}",
+  "trialEnds": "Ücretsiz günlerin bitiyor: {until}",
   "subscriptionEnds": "Aboneliğin bitiyor: {until}",
   "yearEnds": "Bir yılın doluyor: {until}",
   "endingBody": "Sonra Fambrella bu telefonda kapanır. Ailen nerede olduğunu görmez, hatırlatmalar gelmez. SOS yine çalışır.",

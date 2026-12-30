@@ -60,7 +60,7 @@
   "@healthPrivate": {
     "description": "While the switch is off."
   },
-  "healthNoHelp": "Whoever helps you can’t see whom to call",
+  "healthNoHelp": "Whoever helps you can’t see who to call",
   "@healthNoHelp": {
     "description": "While the switch is off and the card holds only the name and the emergency contacts."
   },
@@ -101,7 +101,7 @@
   "healthBloodSure": "Only choose what you’re sure of.",
   "healthBloodUnknown": "I don’t know",
   "@healthBloodUnknown": {
-    "description": "Leaves the blood group empty."
+    "description": "Leaves the blood type empty."
   },
   "healthBirth": "Date of birth",
   "healthDay": "Day",

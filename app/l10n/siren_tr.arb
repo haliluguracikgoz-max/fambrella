@@ -19,7 +19,7 @@
   "sirenAgain": "Yanıt gelmezse siren birazdan yeniden çalar",
   "sirenStop": "Durdur",
   "sirenStopsItself": "İnternet yok, siren kendiliğinden susacak",
-  "sirenAnswered": "{names} yanıtladı",
+  "sirenAnswered": "{n, plural, other{{names} yanıtladı}}",
   "sirenAllAnswered": "Herkes yanıtladı",
   "sirenNoAnswer": "Yanıt yok",
   "sirenDidNotRing": "Siren çalmadı",

@@ -126,7 +126,7 @@ void main() {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const FbTitle('Telefonun uyurken de açık'),
+              const FbTitle('Telefonu kullanmazken de'),
               const SizedBox(height: 8),
               Text(
                 'SOS ve siren saniyeler içinde gelsin diye Fambrella sunucumuza '

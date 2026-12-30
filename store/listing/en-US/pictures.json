@@ -10,7 +10,7 @@
     "simple": "A few big buttons, if you prefer"
   },
   "alt": {
-    "map": "A map with six family members. Below it, one line per person: Mia is at the library, Tom is on the way.",
+    "map": "A map with six family members. Below it, one line per person: Mia is at the library, Tom is on the move.",
     "sos": "Emergency screen: A large red SOS button in the middle, with “Silent SOS” and “Emergency call” below it.",
     "coming": "A map showing Mia, who needs help, with the buttons “I’m coming” and “Call.” Kate is on her way and will be there in 4 minutes.",
     "sharing": "Location sharing: A switch next to each family member, set to precise location, approximate location or off.",

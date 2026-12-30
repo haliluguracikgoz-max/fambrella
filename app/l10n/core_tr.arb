@@ -44,7 +44,7 @@
   "coreHoldConfirmYes": "Şimdi başlat",
   "coreCanopy": "Aile üyeleri",
   "coreInvite": "Davet et",
-  "coreInviteTitle": "{name} seni çağırıyor",
+  "coreInviteTitle": "{name} seni davet ediyor",
   "coreInviteLine": "{family} ailesine, {role, select, elder{aile büyüğü} child{13–17 yaş arası üye} caregiver{bakıcı} helper{yardımcı} other{yetişkin}} olarak",
   "coreInviteGone": "Bu davet artık geçerli değil",
   "coreNoSignal": "Sinyal yok",

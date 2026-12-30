@@ -1,6 +1,6 @@
 # Glossary
 
-One word per idea, everywhere: app, notifications, e-mails, watch, website, store.
+One word per idea, everywhere: app, notifications, emails, watch, website, store.
 
 | Idea | tr | en | fr | de | es | pt (BR) | ar |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -58,9 +58,39 @@ Of some things Turkish has two words. We write one:
 | button | buton, as in "büyük butonlu mod"; butonu basılı tut | düğme; butona basılı tut |
 | one thing to do | görev | iş: that is also the place of work |
 | an answer | yanıt | cevap |
-| once more | tekrar dene | yeniden dene |
+| the same act once more | tekrar: tekrar dene, sor, gönder, hatırlat, çal | yeniden dene |
+| back to an earlier state, or chosen anew | yeniden: yeniden aç, başlat, bağlan, giriş yap | tekrar aç |
+| invite somebody | davet et; "Kimi davet ediyorsun?" | çağır: that is what a siren does |
+| hand a family over | devret; "kime devredilsin?" | kime kalsın: an inheritance |
+| the one who answers for a child | anne, baba ya da vasi | veli: the word of a school |
+| a page of the app | sayfa | ekran: that is the glass, as in "kilit ekranı" |
+| what somebody said or pressed | in quotation marks: “Konuştum, iyi” dedi | konuştum dedi |
 | the page a family comes home to | Aileme git | Ana sayfa |
 | emergency number, on a button | Acil çağrı 112 | 112’yi ara |
+
+A name, a place, a time or a date never carries a suffix, because nobody can know which one: "{name}: telefonuna ulaşılamıyor", "saat {time}".
+
+## English (en)
+
+British spelling (licence, colour, Mum), words that a reader who learned English at school knows.
+
+| Idea | We write | Not |
+|---|---|---|
+| moving, nobody knows where to | on the move | on the way: only for a trip or somebody who comes to help |
+| a phone that is off or without a connection | can’t be reached; as a short state "Unreachable" | out of reach: said of a shelf |
+| a message without internet | text message | SMS, SMS message |
+| where somebody is | location | position |
+| the setting that stops an app | battery restrictions | battery limit: that stops charging at 80 % |
+| somebody does not hear of it | won’t be told, won’t be reminded | cannot be told: sounds like an office |
+| found a family | set up a family | start a family: have children |
+| the one who holds the family in the app | the owner of the family | "your family", "a family you own" |
+| the first 7 days | free days | trial |
+| a page of the app | page | screen: that is the glass, as in "lock screen" |
+| electronic mail | email | e-mail |
+| on the health card | blood type | blood group |
+| a question to the reader | Who should we call? | Who shall we, Whom |
+
+We promise only what we know: "It has reached your family" when a phone has it, never "Your family knows". "Your report goes only to us, and we never say who sent it", never "Nobody will find out": whoever is suspended learns that there was a report.
 
 ## French (fr)
 

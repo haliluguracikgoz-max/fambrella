@@ -97,8 +97,12 @@ class _FrameState extends ConsumerState<_Frame> {
                   StripFrame(child: widget.child),
                   if (isIn)
                     for (final module in ref.watch(featureModulesProvider))
-                      if (module.overlay?.call(context, ref)
-                          case final overlay?)
+                      if (module.overlay?.call(context, ref) case final overlay?
+                          when !(module.hidesOverlay?.call(
+                                ref,
+                                ref.watch(pathProvider),
+                              ) ??
+                              false))
                         Positioned.fill(child: overlay),
                 ],
               ),

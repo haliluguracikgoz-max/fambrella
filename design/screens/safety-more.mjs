@@ -44,15 +44,15 @@ const protection = (k) => {
   return k.page({
     time: '11:20',
     title: t('2 ayar eksik', '2 settings missing'),
-    sub: t('Böyle kalırsa ailen sana her zaman ulaşamaz', 'Until then your family cannot always reach you'),
-    body: `${wrong(k, t('Bağlantı sık sık kopuyor', 'The connection keeps dropping'), t('Pil kısıtlaması yüzünden, dün 3 kez', 'Because of the battery limit, 3 times yesterday'), true)}${k.hair(60)}
+    sub: t('Böyle kalırsa ailen sana her zaman ulaşamaz', 'Until then, your family cannot always reach you'),
+    body: `${wrong(k, t('Bağlantı sık sık kopuyor', 'The connection keeps dropping'), t('Pil kısıtlaması yüzünden, dün 3 kez', 'Because of battery restrictions, 3 times yesterday'), true)}${k.hair(60)}
       ${wrong(k, t('Siren çalmayabilir', 'The siren may stay silent'), t('“Rahatsız Etmeyin” açıkken', 'While “Do Not Disturb” is on'))}
       <div style="padding-top:24px">
         ${fine(k, t('Şu an ailene bağlı', 'Connected to your family now'), '', k.stack(['ayse', 'mehmet', 'zeynep', 'can', 'kemal']))}
         ${fine(k, t('Diğer 6 ayar tamam', 'The other 6 are fine'), k.icon('caretDown', { size: 16, cls: 'fold' }))}
         ${stop(k)}
       </div>`,
-    bottom: k.button(t('Pil kısıtlamasını kaldır', 'Remove the battery limit')),
+    bottom: k.button(t('Pil kısıtlamasını kaldır', 'Remove battery restrictions')),
   });
 };
 
@@ -61,7 +61,7 @@ const protectionOk = (own, arc, top) => (k) => {
   return k.page({
     time: '11:24',
     title: t('Telefonun hazır', 'Your phone is ready'),
-    sub: t('Ailen sana her an ulaşabilir', 'Your family can reach you at any time'),
+    sub: t('Ailen sana şu an ulaşabilir', 'Your family can reach you right now'),
     body: `<div style="display:grid;place-items:center;padding-top:${top}px">${shelter(k, ['mehmet', 'ayse', 'kemal', 'zeynep', 'can'], `<span style="display:grid;place-items:center;width:216px;height:216px">${k.avatar('nermin', { size: own })}</span>`, arc)}</div>
       <div style="padding-top:16px">
         ${fine(k, t('Şu an bağlı', 'Connected now'), `<span class="caption num">${t('3 gündür', 'for 3 days')}</span>`)}
@@ -120,7 +120,7 @@ const timerStart = (k) => {
     body: `<div style="padding:12px 20px 0">${k.segments([t('15 dk', '15 min'), t('30 dk', '30 min'), t('60 dk', '60 min'), t('Başka', 'Other')], 1)}</div>
       <div style="padding-top:28px">${k.people(people.map((who) => ({ who, state: told.includes(who) ? 'seen' : 'waiting' })), { size: 52 })}</div>
       <div style="padding:28px 20px 0"><div class="field"><span class="body grow">${t('Eve yürüyorum', 'Walking home')}</span></div>
-        <p class="caption soft" style="padding:10px 0 0">${t('Haber alırlarsa bunu, yerini ve geldiğin yolu görürler. Onlara ulaşılamazsa ailen haber alır, ama yerini görmez.', 'If they are told they see this, where you are and the way you came. If they cannot be reached your family is told, but does not see where you are.')}</p></div>`,
+        <p class="caption soft" style="padding:10px 0 0">${t('Haber alırlarsa bunu, yerini ve geldiğin yolu görürler. Onlara ulaşılamazsa ailen haber alır, ama yerini görmez.', 'If they’re told, they see this, where you are and the way you came. If they can’t be reached, your family is told, but doesn’t see where you are.')}</p></div>`,
     bottom: k.button(t('Başlat', 'Start')),
   });
 };
@@ -133,14 +133,14 @@ const person = (k) => {
     title: t('Kemal için önce sen ve Nermin haber alırsınız', 'You and Nermin hear about Kemal first'),
     body: `<div style="display:flex;gap:12px;padding:0 20px 20px">${k.avatar('ayse')}${k.avatar('nermin')}<span style="width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center">${k.icon('plus', { size: 20 })}</span></div>
       ${k.row({ title: t('Gündüz 4 saat hareketsiz kalırsa', 'No movement for 4 hours by day'), sub: t('Önce ona sorulur. 10 dakika yanıt yoksa siz, 20 dakikada bütün aile haber alır.', 'Kemal is asked first. After 10 minutes without an answer you are told, after 20 the whole family.'), go: true })}${k.hair(20)}
-      ${k.row({ title: t('Gece telefonuna ulaşılamazsa', 'Phone out of reach at night'), sub: t('Gündüz zaten 45 dakikada haber alırsınız', 'By day you are told after 45 minutes'), trail: k.toggle(false) })}${k.hair(20)}
+      ${k.row({ title: t('Gece telefonuna ulaşılamazsa', 'Phone can’t be reached at night'), sub: t('Gündüz zaten 45 dakikada haber alırsınız', 'By day you are told after 45 minutes'), trail: k.toggle(false) })}${k.hair(20)}
       ${k.row({ title: t('Pili %15 kalınca', 'Battery at 15%'), sub: t('Telefonu kapanınca da haber alırsınız', 'You are also told when the phone switches off'), go: true })}
       <p class="caption soft" style="padding:20px 20px 0">${t('Bir şey değiştirirsen Kemal haber alır', 'Kemal is told when you change something')}</p>`,
   });
 };
 
 /** Somebody was chosen to be told, and Fambrella is off on that phone. The same row as "told": who, why, a call. */
-const cannotHear = (k, who, name) => k.row({ lead: k.avatar(who, { size: 44, state: 'paused' }), title: k.t(`${name} haber alamaz`, `${name} cannot be told`), sub: k.t('Fambrella telefonunda kapalı', 'Fambrella is off on this phone'), trail: k.icon('phone') });
+const cannotHear = (k, who, name) => k.row({ lead: k.avatar(who, { size: 44, state: 'paused' }), title: k.t(`${name} haber alamaz`, `${name} won’t be told`), sub: k.t('Fambrella telefonunda kapalı', 'Fambrella is off on this phone'), trail: k.icon('phone') });
 
 const timerStartAppOff = (k) => {
   const { t } = k;
@@ -151,7 +151,7 @@ const timerStartAppOff = (k) => {
       <div style="padding-top:28px">${k.people(['nermin', 'zeynep', 'can', 'kemal'].map((who) => ({ who, state: who === 'nermin' ? 'seen' : 'waiting' })), { size: 52 })}</div>
       <div style="padding-top:12px">${cannotHear(k, 'mehmet', 'Mehmet')}</div>
       <div style="padding:20px 20px 0"><div class="field"><span class="body grow">${t('Eve yürüyorum', 'Walking home')}</span></div>
-        <p class="caption soft" style="padding:10px 0 0">${t('Haber alırlarsa bunu, yerini ve geldiğin yolu görürler. Onlara ulaşılamazsa ailen haber alır, ama yerini görmez.', 'If they are told they see this, where you are and the way you came. If they cannot be reached your family is told, but does not see where you are.')}</p></div>`,
+        <p class="caption soft" style="padding:10px 0 0">${t('Haber alırlarsa bunu, yerini ve geldiğin yolu görürler. Onlara ulaşılamazsa ailen haber alır, ama yerini görmez.', 'If they’re told, they see this, where you are and the way you came. If they can’t be reached, your family is told, but doesn’t see where you are.')}</p></div>`,
     bottom: k.button(t('Başlat', 'Start')),
   });
 };
@@ -159,7 +159,7 @@ const timerStartAppOff = (k) => {
 /** Kemal's Fambrella is off: nothing on this page happens, so the title says that and not who comes first. */
 const personAppOff = (k) => {
   const { t } = k;
-  const rest = [t('Gündüz 4 saat hareketsiz kalırsa', 'No movement for 4 hours by day'), t('Gece telefonuna ulaşılamazsa', 'Phone out of reach at night'), t('Pili %15 kalınca', 'Battery at 15%')];
+  const rest = [t('Gündüz 4 saat hareketsiz kalırsa', 'No movement for 4 hours by day'), t('Gece telefonuna ulaşılamazsa', 'Phone can’t be reached at night'), t('Pili %15 kalınca', 'Battery at 15%')];
   return k.page({
     title: t('Kemal için haberler durdu', 'Alerts about Kemal have stopped'), end: k.avatar('kemal', { size: 60, state: 'paused' }),
     sub: t('Fambrella telefonunda kapalı. SOS’a basarsa yine haber alırsınız.', 'Fambrella is off on this phone. You are still told about an SOS.'),
@@ -177,14 +177,14 @@ const mine = (k) => {
     body: `<div style="display:flex;gap:12px;padding:0 20px 20px">${k.avatar('mehmet')}${k.avatar('nermin')}<span style="width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center">${k.icon('plus', { size: 20 })}</span></div>
       ${[
         row(t('SOS’a basarsan', 'If you press SOS'), t('Bütün aile ve 2 acil durum kişin haber alır', 'Your whole family and 2 emergency contacts are told')),
-        row(t('Kaza yaparsan', 'If you have a crash'), t('30 saniye yanıt vermezsen SOS başlar', 'Without an answer for 30 seconds an SOS starts')),
+        row(t('Kaza yaparsan', 'If you have a crash'), t('30 saniye yanıt vermezsen SOS başlar', 'Without an answer for 30 seconds, an SOS starts')),
         row(t('Gündüz hareketsiz kalırsan', 'If you do not move by day'), t('Kapalı', 'Off')),
         row(t('Pilin %15 kalınca', 'When your battery is at 15%'), t('Telefonun kapanınca da haber alırlar', 'They are also told when your phone switches off')),
       ].join(k.hair(20))}<div style="height:24px"></div>${[
         row(t('Telefonunda siren', 'A siren on your phone'), t('Ailedeki herkes çalabilir', 'Everybody in the family can sound it')),
         row(t('Sessiz SOS', 'Silent SOS'), t('Kime gideceğini seç', 'Choose who gets it')),
         row(t('SOS’u dene', 'Try the SOS'), t('Kimseye haber gitmez', 'Nobody is told')),
-        row(t('Güvenlik sayacı', 'Safety timer'), t('Süre dolunca yanıt vermezsen haber alırlar', 'They are told when you don’t answer at the end')),
+        row(t('Güvenlik sayacı', 'Safety timer'), t('Süre dolunca yanıt vermezsen haber alırlar', 'They are told if you don’t answer when time is up')),
       ].join(k.hair(20))}`,
   });
 };

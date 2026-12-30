@@ -92,7 +92,7 @@ void main() {
     await app.open(tester);
     await open(tester, app);
     expect(app.path, Links.invite(code));
-    expect(find.text('Ayşe seni çağırıyor'), findsOne);
+    expect(find.text('Ayşe seni davet ediyor'), findsOne);
     await app.press(tester, app.l10n.onboardingDecline);
     expect(app.path, Links.home);
   });

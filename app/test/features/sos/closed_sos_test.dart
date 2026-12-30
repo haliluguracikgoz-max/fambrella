@@ -1,5 +1,3 @@
-import 'package:fambrella/features/sos/ui/rest_screen.dart' show silentPath;
-
 import '../../support/app.dart';
 import 'sos_samples.dart';
 
@@ -51,7 +49,7 @@ void main() {
       app
         ..losesLicence()
         ..choosesSilent();
-      await app.open(tester, path: silentPath);
+      await app.open(tester, path: Links.silentSos);
       await tester.settle();
       await hold(tester, button);
       expect(app.phone.alert.calls, ['startSos silent']);
@@ -120,7 +118,7 @@ void main() {
   group('With the alarms closed', () {
     for (final path in [
       Links.emergency,
-      silentPath,
+      Links.silentSos,
       Links.sosPractice,
       Links.silentSosPeople,
     ]) {

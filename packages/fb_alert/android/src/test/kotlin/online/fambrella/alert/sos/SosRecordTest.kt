@@ -20,7 +20,7 @@ class SosRecordTest {
         point = LocPoint(at = at, lat = 41.0422, lng = 29.0083, accuracy = 12f, source = "sos"),
         told = SosRecord.Told(SosKind.Crash, at, found = true, smsTo = listOf("0555 000 00 01"), at = began + 5),
         accepted = began + 300, refused = true, alone = true, cutOff = true,
-        people = listOf(SosRecord.Person("m1", "Mehmet", null, Reach.Coming)),
+        people = listOf(SosRecord.Person("m1", "Mehmet", null, Reach.Coming)), complete = true,
         sms = listOf(
             SosRecord.Sms("0555 000 00 01", "Zeynep", "m2", SosRecord.Sms.What.Loud, SosRecord.Sms.State.Delivered, began + 9000, tries = 2, parts = 3),
         ),

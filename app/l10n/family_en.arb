@@ -13,17 +13,17 @@
   "familyInviteMinutes": "{n, plural, =1{Invitation valid for 1 more minute} other{Invitation valid for {n} more minutes}}",
   "familyInviteOver": "The invitation is no longer valid",
   "familyRename": "Rename the family",
-  "familyRenameTitle": "What shall the family be called?",
+  "familyRenameTitle": "What should the family be called?",
   "familyJoinOther": "Join another family",
-  "familyNewOne": "Start a new family",
+  "familyNewOne": "Set up a new family",
   "familyLeave": "Leave the family",
   "familyLeaveTitle": "Leave the family?",
   "familyLeaveBody": "Your SOS no longer reaches anybody here, and you no longer see their location, messages or alerts.",
   "familyDelete": "Delete the family",
-  "familyDeleteTitle": "Delete {family}?",
+  "familyDeleteTitle": "Delete the family “{family}”?",
   "familyDeleteBody": "It is deleted for everybody, at once and for good. Everybody is told. An SOS no longer reaches anybody here.",
   "familyDeleteAloneBody": "It is deleted at once and for good.",
-  "familyHeirTitle": "Who shall take over {family}?",
+  "familyHeirTitle": "Who should take over {family}?",
   "familyHeirBody": "You stay in the family as an admin.",
   "familyHeirAccountBody": "You are the owner of this family. Hand it over before you delete your account.",
   "familyNoHeir": "There is no adult to take over",
@@ -35,7 +35,7 @@
     "description": "Below \"There is no adult to take over\", for the founder who wants to delete their account. other: Fambrella is off on this phone, so nobody can be invited."
   },
   "familyHandOver": "Hand over the family",
-  "familyHandedOver": "The family now belongs to {name}",
+  "familyHandedOver": "{name} is now the owner of the family",
   "familyDeleteToo": "Delete the family as well",
   "@familyDeleteToo": {
     "description": "Below the button for handing over, for somebody who is about to delete their account"
@@ -46,7 +46,7 @@
     "description": "Below \"Who are you inviting?\". It is true for everybody: adults have a yearly subscription, somebody aged 13–17 buys single years. So do not say subscription here."
   },
   "familyWhoHint": "Their name, if you like",
-  "familyRoleMeans": "{role, select, elder{Admins help with the safety settings} child{Sets the safety settings together with the admins} caregiver{Looks after medicines, locations start switched off} helper{Helps the family, locations start switched off} other{Decides about everything of their own}}",
+  "familyRoleMeans": "{role, select, elder{Admins help with the safety settings} child{Sets the safety settings together with the admins} caregiver{Looks after medicines. At first you don’t see each other’s location.} helper{Helps the family. At first you don’t see each other’s location.} other{Decides on their own settings}}",
   "@familyRoleMeans": {
     "description": "Below each kind of member while inviting: adult (other), older relative (elder), aged 13–17 (child), caregiver."
   },
@@ -105,7 +105,7 @@
   "familyContactsNobody": "Let somebody outside the family know too",
   "familyContactAdd": "Add somebody",
   "familySmsMissing": "Text messages are not allowed",
-  "familySmsMissingMeans": "Without internet your SOS won’t go to them by itself",
+  "familySmsMissingMeans": "Without internet, your SOS won’t go to them by itself",
   "familyIsTold": "{name} is told when you change something",
   "familyPersonGone": "This person is no longer in the family",
   "familyAppearHint": "change name, place in the family and colour",
@@ -118,7 +118,7 @@
   "familyColor": "{index, select, 0{Yellow} 1{Orange} 2{Red} 3{Pink} 4{Purple} 5{Blue} 6{Turquoise} other{Green}}",
   "familyRole": "{whose, select, mine{Your role} other{Role}}",
   "familyRoleTitle": "{whose, select, mine{What is your role in the family?} other{What may {name} do in the family?}}",
-  "familyRoleCan": "{role, select, admin{Invites, removes, helps with everybody’s settings} elder{Admins help with the safety settings} child{Sets the safety settings together with the admins} caregiver{Looks after everybody’s medicines} helper{Changes only their own settings} other{Decides about everything of their own}}",
+  "familyRoleCan": "{role, select, admin{Invites, removes, helps with everybody’s settings} elder{Admins help with the safety settings} child{Sets the safety settings together with the admins} caregiver{Looks after everybody’s medicines} helper{Changes only their own settings} other{Decides on their own settings}}",
   "@familyRoleCan": {
     "description": "Below each role when it is changed later: admin, adult (other), older relative (elder), aged 13–17 (child), caregiver."
   },

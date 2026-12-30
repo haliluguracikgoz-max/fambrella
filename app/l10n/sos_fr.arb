@@ -66,7 +66,6 @@
   "sosMayHaveCrashed": "{name} a peut-être eu un accident",
   "sosDontCall": "Ne l’appelez pas, ne lui écrivez pas",
   "sosComing": "J’arrive",
-  "sosComingNotThere": "Votre réponse n’est pas encore arrivée",
   "sosComingWaits": "Elle partira dès qu’Internet reviendra",
   "sosDirections": "Itinéraire",
   "sosLocationToRead": "Position : {at}",

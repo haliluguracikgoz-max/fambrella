@@ -73,7 +73,7 @@ Umbrella down to 392, lit panel at the end as in the mark. Word mark (88 wide, a
 ### `family/address`, `family/address-again`, `family/code`
 - The keyboard is open from the start. A likely typing mistake is offered below the field as a link, 48 high, never corrected by itself.
 - Signed in before and signed out: "Tekrar hoş geldin", no arrow, and **SOS** as a ring of 48 (1.5 in `sos`) where the arrow is not. It opens the hold button and works without signing in.
-- Code: six boxes of 60 as one field, always from left to right. The line below says one thing at a time: "Yeni kod 0:42 sonra", then "Gelmedi mi? Spam klasörüne de bak. **Yeniden gönder**". Wrong: the boxes get the error outline and empty themselves, "Bu kod doğru değil, 3 hakkın kaldı" (`triesLeft`); expired or after the fifth wrong try, which the server answers alike: "Bu kod artık geçerli değil. **Yeni kod gönder**". The sixth digit sends, there is no button.
+- Code: six boxes of 60 as one field, always from left to right. The line below says one thing at a time: "Yeni kod 0:42 sonra", then "Gelmedi mi? Spam klasörüne de bak. **Tekrar gönder**". Wrong: the boxes get the error outline and empty themselves, "Bu kod doğru değil, 3 hakkın kaldı" (`triesLeft`); expired or after the fifth wrong try, which the server answers alike: "Bu kod artık geçerli değil. **Yeni kod gönder**". The sixth digit sends, there is no button.
 
 ### `family/name`
 "Ailen sana ne diyor?" / "What does your family call you?" The panel above is what the family will see and changes with every letter; before the first letter the face is empty. Tapping the face or the camera (30, on its lower edge) takes or picks a photo, entirely optional. First name only.
@@ -84,7 +84,7 @@ Umbrella down to 392, lit panel at the end as in the mark. Word mark (88 wide, a
 - **Join**: six boxes for letters and digits, always from left to right, capitals by themselves; pasting the whole message is enough, the code is found in it. We read no QR code ourselves: "QR kodun varsa telefonunun kamerasıyla okut, davet kendiliğinden açılır." Not valid: "Bu davet artık geçerli değil. Yenisini iste.".
 
 ### `family/invited`, `family/invited-child`, `family/share`
-- Before joining the server tells only who invites, to which family, as what, and the name prepared for me. So the umbrella (196 deep, faces 72) shows two: the one who invites, lit in the middle, and next to them **my place**, an empty ring of 1.5 with my name below. "Kabul et" joins with sharing off, my face falls into the ring and the family fills the canopy; only then comes the next page. Title "Ayşe seni çağırıyor" / "Ayşe invites you", line "Bizimkiler ailesine, aile büyüğü olarak". Below, in whole sentences, what the others will see, for everybody: the location by own choice, battery and last connection. *Elder* and *13–17 yaş* read there too what admins may do, and that every change is told to them. It has to fit without scrolling in Turkish at normal size, because it is read before joining; with larger text everything above the two buttons scrolls, the umbrella too.
+- Before joining the server tells only who invites, to which family, as what, and the name prepared for me. So the umbrella (196 deep, faces 72) shows two: the one who invites, lit in the middle, and next to them **my place**, an empty ring of 1.5 with my name below. "Kabul et" joins with sharing off, my face falls into the ring and the family fills the canopy; only then comes the next page. Title "Ayşe seni davet ediyor" / "Ayşe invites you", line "Bizimkiler ailesine, aile büyüğü olarak". Below, in whole sentences, what the others will see, for everybody: the location by own choice, battery and last connection. *Elder* and *13–17 yaş* read there too what admins may do, and that every change is told to them. It has to fit without scrolling in Turkish at normal size, because it is read before joining; with larger text everything above the two buttons scrolls, the umbrella too.
 - Sharing is the next page and a decision of its own: one row and one switch per person, below the name "Tam konum", "Yaklaşık konum" or "Kapalı"; tapping the row opens the three choices. **The button says what will happen**: "3 kişiyle paylaş", with nobody "Paylaşmadan devam et". Everything starts exact, for a caregiver everything starts off. Whoever closes the app on this page shares with nobody, because joining came first; the page comes back at the next start.
 
 ### `family/location-1`, `family/location-2`: the disclosure
@@ -114,7 +114,7 @@ Two kinds of rows, everywhere in this part: things and people start at 76 behind
 
 ### `family/people`, `family/invite-who`, `family/invite-who-minor`, `family/invite`
 - **People**: role below the name, nothing for an ordinary adult. Somebody invited is a ring with the letter, "Davet 31 saat daha geçerli"; tapping opens the invitation again, where the three dots withdraw it. The dots of the page: name of the family, leave, for the founder hand over and delete.
-- **Who**: the question of the invited page seen from the other side, "Kimi çağırıyorsun?" The name is optional. Each role says in one line what it means; "owner" and "admin" are not among them. **13–17 yaş** adds, right above the button and not ticked, "Annesi, babası veya vasisiyim."; its circle stands at the end so that it cannot be taken for a fifth role, and the button waits for it. Below the question, once and nowhere else, what it costs: "Herkesin kendi hesabı olur, her hesap için yılda bir ödeme yapılır. İlk 7 gün ücretsiz." / "Everyone has their own account, and each one is paid for once a year. The first 7 days are free." It is true for the subscription and for the single year.
+- **Who**: the question of the invited page seen from the other side, "Kimi davet ediyorsun?" The name is optional. Each role says in one line what it means; "owner" and "admin" are not among them. **13–17 yaş** adds, right above the button and not ticked, "Annesi, babası veya vasisiyim."; its circle stands at the end so that it cannot be taken for a fifth role, and the button waits for it. Below the question, once and nowhere else, what it costs: "Herkesin kendi hesabı olur, her hesap için yılda bir ödeme yapılır. İlk 7 gün ücretsiz." / "Everyone has their own account, and each one is paid for once a year. The first 7 days are free." It is true for the subscription and for the single year.
 - **Invite**: "Selin için yer hazır" / "A place is ready for Selin". **In the first minutes** "Devam et" stands quiet below "Daveti gönder"; once the share sheet was open the two change their weight, not their places: the next step is the filled one. One way each for somebody next to me (code of 174 on a white card of 216, dark on white also in the dark theme), on the phone (six characters, `display`, in two groups of three) and far away (the button, Android's own share sheet with the link). An address by e-mail is one of the targets there, not a field here.
 - **Joined** (`family/invite-joined`): the page is often still open when the other phone reads the code. The umbrella comes down to 392 with the new face in the lit panel and two others beside it, "Selin aileye katıldı" / "Selin joined the family" as `display`, below it "Artık 7 kişisiniz." / "You are 7 now.", one button. It is the same page as "Şemsiyen açık": the moment for which somebody has installed the app does not look emptier than a permission.
 
@@ -179,7 +179,7 @@ Seven days free with everything, then one yearly subscription for one account (`
 - **Watch** (`outside/watch-off`, three pages: opened, scrolled down, tile): "Fambrella kapalı", first the SOS, then "Telefonda aç", below it "Ailen seni göremez". The tile has the outlined umbrella with "Kapalı" in place of the title, the complication the same two. No "İyiyim", no family, no battery. A long title takes two lines of 15/19 and moves the pills down by 4.
 
 ### `family/handover`, `family/delete`
-- **Handover**: the founder of a family with others comes here first (409 of `DELETE /me`), one page per family. The question is "Bizimkiler kime kalsın?" / "Who shall take over Bizimkiler?", the answer a face. Only adults with an account stand here, admins first and chosen beforehand: nobody of 13 to 17, no caregiver, nobody who is still invited. "Aileyi de sil" asks once more and says that everybody is told and an SOS no longer reaches anybody there. The dots on `family/people` open the same page without the sentence about the account and without the red words.
+- **Handover**: the founder of a family with others comes here first (409 of `DELETE /me`), one page per family. The question is "Bizimkiler kime devredilsin?" / "Who should take over Bizimkiler?", the answer a face. Only adults with an account stand here, admins first and chosen beforehand: nobody of 13 to 17, no caregiver, nobody who is still invited. "Aileyi de sil" asks once more and says that everybody is told and an SOS no longer reaches anybody there. The dots on `family/people` open the same page without the sentence about the account and without the red words.
 - **Nobody can take over**: then it is no question. "Aileyi devralacak yetişkin yok" / "There is no adult to take over", below it "Önce bir yetişkini davet et ya da aileyi de sil." / "Invite an adult first, or delete the family as well.", the button "Birini davet et" and red below it "Aileyi de sil".
 - **Delete**: what goes, in four short lines with the last one being what matters, and what stays. "SİL" has to be typed, small letters and "SIL" count too. With a subscription one line more (`family/delete-paid`): "Aboneliğini Google Play’den ayrıca iptal et" / "Cancel your subscription at Google Play yourself", with a link. Afterwards the welcome page.
 
@@ -423,8 +423,8 @@ Maps here have no canopy: the fade under the clock and the floating buttons are 
 | `trip.*` | the destination | Yola çıktı, then 18:55 vardı | On the way, then Arrived 18:55 |
 | `checkin.ok` | İyiyim | “…” | I’m OK |
 | `checkin.help` | Yardım lazım (`sos`) | “…” | I need help |
-| `checkin.unanswered` | Nasılsın? | Yanıt vermedi / Telefona ulaşılamadı (`warn`) | How are you? No answer / Phone out of reach |
-| `sos.started`, `sos.ended` | SOS | Sürüyor (`sos`), then 14:20 bitti | Still going on, then Over since 14:20 |
+| `checkin.unanswered` | Nasılsın? | Yanıt vermedi / Telefona ulaşılamadı (`warn`) | How are you? No answer / Phone can’t be reached |
+| `sos.started`, `sos.ended` | SOS | Sürüyor (`sos`), then 14:20 bitti | Still going on, then Ended 14:20 |
 | `timer.alerted`, `timer.done` | the note, or Süre doldu | Yanıt yok (`sos`), then 22:41 İyiyim | No answer, then “I’m OK”, 22:41 |
 | `siren.rung` | Siren | the message, or Duyulmadı (`warn`) | Not heard |
 | `phone.off`, `phone.on` | Telefon | Kapandı, pil %6, then 09:10 açıldı | Phone. Switched off, battery 6%, then On again since 09:10 |
@@ -472,6 +472,8 @@ A face changes with 200 ms, coming moves in with the soft spring. Tapping a face
 
 **One panel of the umbrella as wide as the phone** (full-screen alerts over the lock screen, built by `n-alert`): the panel hangs down to 55 % of the height, its arch 44 deep, tips at the edges of the screen; with a single button it hangs down to 65 %. In it, centred: the face of 112 with a ring of 4 in the text colour, the answer as `display` in at most two balanced lines, one line in `heading` 500. Under the arch the answers: 72 high, radius 20, `heading`, 12 apart, 36 from the lower edge, the likely one first. **Red panel: somebody is in danger. Yellow panel: somebody asks for you.** There is no third kind. The panel breathes slower than once a second, with reduced motion it stands still. Everything else on the screen is empty.
 
+**The way to one's own button, on two of these cards**: somebody else's SOS (loud and silent) and the siren have a small ring "SOS" at the top end, below the clock: 48, 1.5 wide, the text colour of the panel at 40 %, 12 from the edge. It opens one's own `sos/rest` to hold and starts nothing. On a locked phone the card covers everything, and whoever sits in the same car must not have to look for the button. "İyi misin?" and `sos/crash` do not have it, because "Yardım lazım" stands there already.
+
 ### `sos/rest-first`, `sos/practice`: the first visit
 
 - **The first visit shows the real button, at once.** Somebody may open this tab for the first time in a real emergency; nothing may stand between them and the button, no practice, no explanation, no question.
@@ -488,7 +490,7 @@ A face changes with 200 ms, coming moves in with the soft spring. Tapping a face
 ### `sos/running`, `sos/running-sms`: does somebody know?
 
 - The composition of `sos/rest` stays where it is; the disc is no longer a button, so it loses its fill: `sosSoft`, a ring of 4, the time since the start in 64 px tabular figures, "SOS açık" below. The ring breathes.
-- The title is always the best news so far: "Gönderiliyor", "Ailene ulaştı", "Nermin gördü" or "3 kişi gördü", "Ayşe geliyor" or "2 kişi geliyor". Its line: "4 dakika uzakta", from two minutes after the start on "13 dakika uzakta, 12 dk önce yola çıktı" / "13 minutes away, set off 12 min ago": the first number comes from where the helper is now, the second says that it is not a fresh promise. Without internet: "SMS gönderiliyor", then "SMS gitti". If nobody was reached after 20 s: "Henüz kimseye ulaşılamadı", and the line sends you to the red button.
+- The title is always the best news so far: "Gönderiliyor", "Nermin: telefonu çalıyor" / "Nermin’s phone is ringing" as long as it is only one of several (its line: whoever answers appears here), "Ailene ulaştı", "Nermin gördü" or "3 kişi gördü", "Ayşe geliyor" or "2 kişi geliyor". Its line: "4 dakika uzakta", from two minutes after the start on "13 dakika uzakta, 12 dk önce yola çıktı" / "13 minutes away, set off 12 min ago": the first number comes from where the helper is now, the second says that it is not a fresh promise. Without internet: "SMS gönderiliyor", then "SMS gitti". If nobody was reached after 20 s: "Henüz kimseye ulaşılamadı", and the line sends you to the red button.
 - "Acil çağrı 112" is the one filled button. "Güvendeyim" has to be **held** for 2 s, the button fills from the start side, then the phone asks for its own lock, if it has one; a short tap turns its label into "Basılı tut" for 3 s. Afterwards a toast says "Ailen güvende olduğunu biliyor" with "Yanlışlıkla bastım" as its action.
 - No tab bar. Android's back leaves the page, the SOS goes on: a red strip "SOS açık · 1:24" under the clock of every screen leads back.
 - Never an error message here. What does not work is said as what happens instead.
@@ -548,8 +550,8 @@ Red panel, a ring of 200 (10 wide) that empties in 30 s, the number in 88 px. "�
 
 | State | Title and line, tr | en |
 |---|---|---|
-| something is missing | 2 ayar eksik / Böyle kalırsa ailen sana her zaman ulaşamaz | 2 settings missing / Until then your family cannot always reach you |
-| all is well | Telefonun hazır / Ailen sana her an ulaşabilir | Your phone is ready / Your family can reach you at any time |
+| something is missing | 2 ayar eksik / Böyle kalırsa ailen sana her zaman ulaşamaz | 2 settings missing / Until then, your family cannot always reach you |
+| all is well | Telefonun hazır / Ailen sana şu an ulaşabilir | Your phone is ready / Your family can reach you right now |
 | no connection | Şu an bağlı değilsin / İnternet gelince kendiliğinden bağlanır | You are not connected right now / It connects by itself once there is internet |
 | stopped | Koruma kapalı / Ailen sana ulaşamaz, SOS yine çalışır | Protection is off / Your family cannot reach you, SOS still works |
 
@@ -557,14 +559,14 @@ Red panel, a ring of 200 (10 wide) that empties in 30 s, the number in 88 px. "�
 
 | Guard | Missing, tr / en | In order, tr / en | Button, tr / en |
 |---|---|---|---|
-| `battery` | Bağlantı sık sık kopuyor / The connection keeps dropping | Pil kısıtlaması yok / No battery limit | Pil kısıtlamasını kaldır / Remove the battery limit |
+| `battery` | Bağlantı sık sık kopuyor / The connection keeps dropping | Pil kısıtlaması yok / No battery restrictions | Pil kısıtlamasını kaldır / Remove battery restrictions |
 | `silentOverride` | Siren çalmayabilir / The siren may stay silent | Siren “Rahatsız Etmeyin” açıkken de çalar / The siren also rings in “Do Not Disturb” | Sirene izin ver / Allow the siren |
 | `fullScreen` | SOS kilit ekranında açılmaz / SOS does not open on the lock screen | SOS kilit ekranında açılır / SOS opens on the lock screen | Kilit ekranına izin ver / Allow the lock screen |
 | `notifications` | Bildirimler gelmez / Notifications do not arrive | Bildirimler gelir / Notifications arrive | Bildirimlere izin ver / Allow notifications |
 | `location` | Uygulama kapalıyken konumun gitmez / Your location is not sent while the app is closed | Uygulama kapalıyken de konumun gider / Your location is sent while the app is closed too | Konuma izin ver / Allow location |
 | `unused` | Aylarca açılmazsa telefon uygulamayı uyutur / If not opened for months, the phone puts the app to sleep | Telefon uygulamayı uyutmaz / The phone does not put the app to sleep | Uyutmayı kapat / Turn off sleeping |
 | `exactAlarm` | Hatırlatmalar gecikebilir / Reminders may come late | Hatırlatmalar zamanında çalar / Reminders ring on time | Alarma izin ver / Allow alarms |
-| `sms` | İnternet yoksa SOS SMS ile gitmez / Without internet no SOS goes out by SMS | İnternet yoksa SOS SMS ile gider / Without internet the SOS goes out by SMS | SMS iznini ver / Allow SMS |
+| `sms` | İnternet yoksa SOS SMS ile gitmez / Without internet, no SOS goes out by text message | İnternet yoksa SOS SMS ile gider / Without internet, the SOS goes out by text message | SMS iznini ver / Allow text messages |
 
 Total silence is worse than all of these and stands above them, icon in `sos`: "Siren çalmaz / Telefon tamamen sessizde" (The siren does not ring / The phone is in total silence).
 
@@ -588,7 +590,7 @@ Total silence is worse than all of these and stands above them, icon in `sos`: "
 - **Every row is an "if", its line is the "then".** Rows from 20, no icons.
 - An arrow where there is something to choose: hours and from when to when ("Gündüz" is 09:00 to 22:00), or 10, 15, 20 and 30 %. **A switch only where there is nothing but on and off**: the whole row switches, and whoever wants to change "4 saat" must not turn the alarm off by it.
 - **`safety/inactivity`**: the title is the question, the segments answer it, the two chips are the hours of the day, and the line below says when the first question can come at all, which moves with both. 8 below it a second `caption` says what counts, and what we cannot know: "Telefonunun kilidini açması ya da onunla yürümesi yeter. Başkası kullanırsa anlayamayız." / "Unlocking their phone or walking with it is enough. We can’t tell if someone else does it.", about oneself "Telefonunun kilidini açman ya da onunla yürümen yeter. Başkası kullanırsa anlayamayız." / "Unlocking your phone or walking with it is enough. We can’t tell if someone else does it." Not "telefonunu açması": answering a call would be meant too, and calls do not count. The line stays when the one above it is a warning. The battery has the same sheet with 10, 15, 20 and 30 %. Off for this person: the same sheet with "Aç" / "Switch on".
-- **`safety/inactivity-off`** asks until when: 1 gün, 1 hafta, Ben açana kadar (1 day, 1 week, Until I switch it on), each with the day on which it starts again. What it means stands right above the button, and the button repeats the answer. Then the line on the page says "6 Ocak gününe kadar kapalı" (Off until January 6) in `warn`, and the row below is about the whole day: "Telefonuna 45 dakika ulaşılamazsa" (Phone out of reach for 45 minutes).
+- **`safety/inactivity-off`** asks until when: 1 gün, 1 hafta, Ben açana kadar (1 day, 1 week, Until I switch it on), each with the day on which it starts again. What it means stands right above the button, and the button repeats the answer. Then the line on the page says "6 Ocak gününe kadar kapalı" (Off until January 6) in `warn`, and the row below is about the whole day: "Telefonuna 45 dakika ulaşılamazsa" (Phone can’t be reached for 45 minutes).
 - Only for children and elders. The person is told what was changed and by whom; the last line says so before.
 - **Left out**: the minutes between the steps, which are the same for everybody. Crash detection and who may sound a siren are in the person's own settings.
 
@@ -597,7 +599,7 @@ Total silence is worse than all of these and stands above them, icon in `sos`: "
 - **Fambrella is off on a phone.** Nobody may believe that this person is watched over or is told.
   - *The person the page is about* (`safety/person-app-off`): "Kemal için haberler durdu" / "Alerts about Kemal have stopped", "Fambrella telefonunda kapalı. SOS’a basarsa yine haber alırsınız." / "Fambrella is off on this phone. You are still told about an SOS." (the second sentence only while an SOS works without a subscription), the pale face with the pause sign, no faces of who hears first. "Yeniden açılınca" / "Once it is on again" stands above the rows, which are titles in `inkSoft`. One button: "Ara". The same page when the person has stopped the protection: "Koruması kapalı. …".
   - *Somebody who was to be told first*: left out of the title, the face pale with the pause sign, one row "Mehmet: Fambrella telefonunda kapalı. Başka birini seç."
-  - *Somebody chosen for the timer* (`safety/timer-start-app-off`): not among the faces and not in the title. Below the faces a row like on the page after the time is up: "Mehmet haber alamaz" / "Mehmet cannot be told", "Fambrella telefonunda kapalı", at the end the telephone.
+  - *Somebody chosen for the timer* (`safety/timer-start-app-off`): not among the faces and not in the title. Below the faces a row like on the page after the time is up: "Mehmet haber alamaz" / "Mehmet won’t be told", "Fambrella telefonunda kapalı", at the end the telephone.
 - "SOS’a basarsan" opens the emergency contacts, "Kaza yaparsan" the crash detection with its sensitivity and the honest sentence that it can miss a crash, "Telefonunda siren" the choice family, close contacts, nobody.
 - "Sessiz SOS" says the same to everybody, "Kime gideceğini seç", and never what was chosen. "SOS’u dene" is `sos/practice`.
 - All rows have the arrow here, also the last two, so that the column stays even.
@@ -622,14 +624,14 @@ Total silence is worse than all of these and stands above them, icon in `sos`: "
 | waiting | {name} henüz yanıt vermedi | {name} has not answered yet |
 | OK | {name} iyi | {name} is OK |
 | help | {name} yardım istiyor | {name} needs help |
-| out of reach | {name}: Telefona ulaşılamıyor | {name}: phone out of reach |
+| out of reach | {name}: telefonuna ulaşılamıyor | {name}: phone can’t be reached |
 
 | Step | Ahead or now, tr | Past, tr | en |
 |---|---|---|---|
 | asked | | Sordun, telefonuna ulaştı | You asked, the phone received it |
 | | Sordun, telefonuna henüz ulaşmadı | | You asked, the phone has not received it yet |
 | louder | Daha yüksek sesle soruluyor | Daha yüksek sesle soruldu | Asking again, louder / Asked again, louder |
-| again, if I may not sound a siren there | Yeniden soruluyor | Yeniden soruldu | Asking again / Asked again |
+| again, if I may not sound a siren there | Tekrar soruluyor | Tekrar soruldu | Asking again / Asked again |
 | close contacts | {name} haber alacak | {name} haber aldı | {name} will be told / was told |
 | family | Bütün aile haber alacak | Bütün aile haber aldı | The whole family will be told / was told |
 
@@ -736,7 +738,7 @@ The title is the first line that is true:
 - The title is typed as in `health/add`, hint "Ne var?" ("What is it?").
 - When: three chips with the chosen day, the next full hour, "1 saat". The day opens the month, the time its wheels, the length a sheet of chips ("1 saat 30 dakika" written out) with "Bütün gün" and the row "Bitiş" for everything else; for a whole day the chip of the time is gone and the last one says "Bütün gün" or "3 gün".
 - Who: 28 below, faces of 44 from margin to margin in the order of the family, me last. Chosen ones in full colour with a tick, the others pale, as in `sos/siren`. At the start only I am chosen. More than six run off, and the edge of the screen goes through the middle of a face, never past a sliver of it.
-- **Somebody whose Fambrella is off** can be chosen all the same, the appointment is theirs. Below the faces a row as in `safety/timer-start-app-off`: "Nermin hatırlatma alamaz" / "Nermin cannot be reminded", "Fambrella telefonunda kapalı", at the end the telephone. More than two are one quiet sentence: "Zeynep, Can ve 2 kişi daha hatırlatma alamaz: Fambrella telefonlarında kapalı." Nothing for a birthday of theirs and for what is over. "Yakınları da bilsin" names only those who hear of it.
+- **Somebody whose Fambrella is off** can be chosen all the same, the appointment is theirs. Below the faces a row as in `safety/timer-start-app-off`: "Nermin hatırlatma alamaz" / "Nermin won’t be reminded", "Fambrella telefonunda kapalı", at the end the telephone. More than two are one quiet sentence: "Zeynep, Can ve 2 kişi daha hatırlatma alamaz: Fambrella telefonlarında kapalı." Nothing for a birthday of theirs and for what is over. "Yakınları da bilsin" names only those who hear of it.
 - Whoever may only look sees the faces of those who take part; a tap on one opens the page of that person, because one letter says little.
 - Then place, reminder, repeat, note, as rows without arrows. What has a value is `ink`, what has none is its name in `inkSoft`. If an elder takes part, the sheet of the reminder also has "Yakınları da bilsin" (Tell close contacts too).
 - The kind is not asked: with a time it is an appointment, a whole day every year is a birthday.
@@ -760,14 +762,14 @@ The title is the first line that is true:
 - While typing, the days and the people are chips over the field ("Bugün", "Yarın", "Başka gün", then the faces with their names): one tap each, and both may stay unanswered.
 - Ticked tasks sink as in the shopping list into one closed line at the end: "3 görev bitti" (3 done).
 - What is due today also stands in Bugün; a tick counts in both.
-- **Written for somebody whose Fambrella is off**: the chip with the face stays as it is, because a pale face means "not chosen" everywhere. The toast after adding the line says it, "Kemal haber alamaz: Fambrella telefonunda kapalı" / "Kemal cannot be told: Fambrella is off on their phone", once per person as long as the list is open.
+- **Written for somebody whose Fambrella is off**: the chip with the face stays as it is, because a pale face means "not chosen" everywhere. The toast after adding the line says it, "Kemal haber alamaz: Fambrella telefonunda kapalı" / "Kemal won’t be told: Fambrella is off on their phone", once per person as long as the list is open.
 
 ### `plan/task`, `plan/item`: one line of a list, opened
 
 - Holding a row opens it, for a task also a tap on the face or on "Kim?". The words stand in the size of a title and are changed by tapping them, only then the keyboard comes. A thing to buy stands there with its amount as one writes it ("Kuruyemiş 500 g"), there is no second field.
 - A task has its days in one row: "Bugün", "Yarın", "Başka gün", "Bir ara". A thing to buy has no day.
 - Who: the faces of 44 from margin to margin, one at most; tapping the chosen one again means nobody.
-- Chosen, but Fambrella is off on their phone: the same row as in `plan/event`, "Kemal haber alamaz" / "Kemal cannot be told".
+- Chosen, but Fambrella is off on their phone: the same row as in `plan/event`, "Kemal haber alamaz" / "Kemal won’t be told".
 - "Kaydet", below it "Listeden çıkar" in `sosText`, with "Geri al" in the toast.
 - **Left out**: labels above the fields ("Ne?", "Kim?", "Ne zaman?"), chips with names, "Fark etmez".
 
@@ -807,7 +809,7 @@ The empty talk: picture `chat`, "Hepimiz buradayız" / "We are all here", the qu
 
 ### `chat/message`, `chat/report`, `chat/report-danger`, `chat/block`
 - Holding a message opens a sheet that repeats it, then "Kopyala" and "Bildir"; for an own one "Kopyala" and "Herkesten sil".
-- **Report**, the same sheet for a message, a photo ("Bu fotoğrafta ne var?") and a person ("Ne oldu?"): nothing is chosen beforehand, and the button is off until something is. The promise stands on top: "Bize gelir, ailede kimse öğrenmez." With "Başka bir şey" a field "Kısaca anlat" opens, and the button waits for it. Afterwards a short message, "Teşekkürler, bakacağız", and nothing else in the app shows that there was a report.
+- **Report**, the same sheet for a message, a photo ("Bu fotoğrafta ne var?") and a person ("Ne oldu?"): nothing is chosen beforehand, and the button is off until something is. The promise stands on top: "Yalnızca bize gelir. Kimin gönderdiğini söylemeyiz." With "Başka bir şey" a field "Kısaca anlat" opens, and the button waits for it. Afterwards a short message, "Teşekkürler, bakacağız", and nothing else in the app shows that there was a report.
 - **"Biri tehlikede"** first leads to a sheet that says "Bunu hemen kimse okumaz" / "Nobody reads this right away". The one red button calls the emergency number of the country, "Yine de bildir" goes on.
 - **Block** says what stays: "Özelden ikiniz de yazamazsınız. SOS, siren ve konum olduğu gibi kalır." No red, it can be undone at any time.
 - Every sheet that asks something has its question as `title` (26/32), not as `heading`: the same words, the same place as on a page.
@@ -841,7 +843,7 @@ Android draws the frame, shows the time and opens only the first one by itself. 
 | arrival | **Can okulda** | **Can is at school** | who arrived |
 | message, group | **Bizimkiler** / Zeynep: Anneanne, mantı var mı? / Yanıtla | **Bizimkiler** / Zeynep: Grandma, is there mantı? / Reply | who writes |
 | message, private | **Zeynep** / the text / Yanıtla | **Zeynep** / the text / Reply | who writes |
-| Android ended the app | **Koruma durduruldu** / Tekrar açılsın mı? / Aç | **Protection has stopped** / Switch it on again? / Switch on | |
+| Android ended the app | **Koruma durduruldu** / Yeniden açılsın mı? / Aç | **Protection has stopped** / Switch it on again? / Switch on | |
 | location shared | **Konumunu 5 kişi görebilir** | **5 people can see where you are** | |
 | health card | **Sağlık kartı** / Acil durumda dokun | **Health card** / Tap in an emergency | |
 
