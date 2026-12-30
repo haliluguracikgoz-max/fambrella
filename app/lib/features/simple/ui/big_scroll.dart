@@ -436,9 +436,8 @@ class _RenderBig extends RenderBox
       oldLayer: _clip.layer,
     );
     final window = _window.shift(offset);
-    final hasMore = _scrolled + _widget.height < size.height - 1;
-    if (_scrolled > 1) _paintFade(context, window.topLeft, isBelow: true);
-    if (hasMore) {
+    if (_isCut(_scrolled)) _paintFade(context, window.topLeft, isBelow: true);
+    if (_isCut(_end)) {
       final edge = window.bottomLeft - const Offset(0, _fade);
       _paintFade(context, edge, isBelow: false);
     }
@@ -448,6 +447,14 @@ class _RenderBig extends RenderBox
       }
     }
   }
+
+  /// Whether something goes on behind an edge at this height.
+  bool _isCut(double height) => getChildrenAsList().any((child) {
+    final top = _placeOf(child).offset.dy;
+    return !_stays(child) &&
+        top < height - 1 &&
+        top + child.size.height > height + 1;
+  });
 
   void _paintMoving(PaintingContext context, Offset offset) {
     for (final child in getChildrenAsList()) {
