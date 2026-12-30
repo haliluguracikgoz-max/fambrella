@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:clock/clock.dart';
+import 'package:fambrella/app/link_opener.dart';
 import 'package:fambrella/core/api/cache_store.dart';
 
 import '../../domain/chat/chat_samples.dart';
@@ -83,6 +84,19 @@ void main() {
             path: '$familyPath/moods',
             body: const {'mood': 'good'},
           );
+      // Somebody there is in danger, and that they are coming has to arrive all the same.
+      app.server.on(
+        'POST $familyPath/sos/1/respond',
+        (_) => throw const LostAnswer(),
+      );
+      await app
+          .read(outboxProvider)
+          .add(
+            queue: 'sos/1',
+            method: 'POST',
+            path: '$familyPath/sos/1/respond',
+            body: const {'state': 'coming'},
+          );
       await isRemoved(tester, app);
 
       expect(app.path, '/start/family');
@@ -91,7 +105,9 @@ void main() {
         expect(find.textContaining(name), findsNothing);
       }
       expect(await kept(app), isEmpty);
-      expect(app.read(outboxProvider).items, isEmpty);
+      expect(app.read(outboxProvider).items.map((item) => item.queue), [
+        'sos/1',
+      ]);
       expect(
         app.phone.core.calls,
         isNot(contains('clear')),
@@ -164,6 +180,30 @@ void main() {
       await isRemoved(tester, app, left: [second]);
       expect(app.path, Links.emergency);
       expect(app.read(familyIdProvider), parents);
+    },
+  );
+
+  testApp(
+    'a card of the old family opens nothing in the next one',
+    me: 'zeynep',
+    (tester, app) async {
+      await app.open(tester);
+      await tester.settle();
+      await isRemoved(tester, app);
+      app
+          .read(linkOpenerProvider)
+          .open(Links.of(Links.sharing, family: familyId));
+      await tester.settle();
+      expect(app.path, '/start/family');
+
+      app.server.answer('GET /families/$parents', {
+        ...familyJson(me: 'zeynep', who: ['zeynep', 'nermin']),
+        'family': {'id': parents, 'name': 'Annemler'},
+      });
+      isIn(app, [second]);
+      await app.wait(tester, app.read(sessionProvider.notifier).reload());
+      await tester.settle();
+      expect(app.path, isNot(Links.sharing));
     },
   );
 

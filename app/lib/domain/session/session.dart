@@ -165,11 +165,13 @@ class SessionController extends Notifier<Session> implements TokenSource {
 
   /// Somebody is no longer in these families, so nothing of them stays on this phone:
   /// no conversation, no place, no picture, and nothing that was still to be sent there.
-  /// What was saved of another family goes along and comes again from the server.
+  /// Only an answer to an SOS still goes, because whoever got one keeps it until it is
+  /// over. What was saved of another family goes along and comes again from the server.
   Future<void> _forgetFamilies(Set<String> ids) async {
     final outbox = ref.read(outboxProvider);
     for (final item in outbox.items) {
-      if (ids.any((id) => item.path.startsWith('/families/$id/'))) {
+      final isTheirs = ids.any((id) => item.path.startsWith('/families/$id/'));
+      if (isTheirs && !item.path.contains('/sos/')) {
         await quietly(() => outbox.discard(item.id));
       }
     }
