@@ -7,13 +7,13 @@ import {
   closeContacts,
   conversationMembers,
   conversations,
-  members,
   notificationPrefs,
   places,
   type SosKind,
 } from '../../db/schema/index.ts';
 import type { Json } from '../../testing/client.ts';
 import type { Kit, Push, TestMember, TestUser } from '../../testing/kit.ts';
+import { leave } from '../../testing/later.ts';
 import { DEFAULTS, type SafetySettings } from '../safety/settings.ts';
 
 /** Where the usual family lives. */
@@ -201,12 +201,7 @@ export function stories(kit: Kit) {
         .insert(conversationMembers)
         .values({ conversationId: id, memberId: who.id, blockedAt: createdAt });
     },
-    leave: async ({ id, familyId, userId }: TestMember): Promise<void> => {
-      const leftAt = kit.clock.now();
-      await kit.ctx.db.update(members).set({ status: 'left', leftAt }).where(eq(members.id, id));
-      await kit.ctx.bus.emit('member.left', { familyId, memberId: id, userId });
-      await kit.settle();
-    },
+    leave: (who: TestMember): Promise<void> => leave(kit, who),
     /** The lines of the feed whose type begins like this, as this person sees them. */
     feed: async (who: TestMember, type: string): Promise<Json[]> => {
       const { items } = await who.get('/feed');

@@ -35,6 +35,7 @@ export async function ask(
   me: Member,
   { id: requestId = randomUUID(), memberIds, note }: NewCheckin,
 ): Promise<Checkin[]> {
+  ctx.access.requireNotSuspended(me);
   if (memberIds.includes(me.id)) {
     throw new AppError('invalid_request', { text: { key: 'checkins.notYourself' } });
   }
