@@ -1,1 +1,22 @@
-{}
+{
+  "closed": "Bu sohbete artık mesaj yazılamıyor.",
+  "recordingGone": "Bu ses kaydı artık yok. Yeniden kaydedip gönderebilirsin.",
+  "notYours": "Yalnızca kendi mesajlarını silebilirsin.",
+
+  "voice": "Sesli mesaj, {length}",
+  "@voice": "{length} is minutes and seconds, for example 0:18.",
+  "from": "{name}: {text}",
+  "@from": "A message in the family conversation, in a notification: who wrote it and what.",
+  "withMore": "{text}\n{count, plural, one {# okunmamış mesaj daha} other {# okunmamış mesaj daha}}",
+  "@withMore": "The newest message, and below it how many earlier ones are not read yet.",
+  "reply": "Yanıtla",
+  "markRead": "Okundu olarak işaretle",
+
+  "quickOnMyWay": "Yoldayım",
+  "quickArrived": "Geldim",
+  "quickSoon": "5 dakikaya oradayım",
+  "quickCallYou": "Seni arayacağım",
+  "quickOk": "Tamam",
+  "quickBusy": "Şu an müsait değilim",
+  "@quickOnMyWay": "The six quick replies are what somebody sends with one tap, while walking or driving."
+}

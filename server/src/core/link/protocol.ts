@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { GUARD_STATES } from '../../db/schema/devices.ts';
 import { PRIORITIES } from '../../db/schema/link.ts';
-import { Battery, Id, Time } from '../shapes.ts';
+import { Battery, Id, Time, Timezone } from '../shapes.ts';
 
 /** The frames and envelopes of `docs/api/device.md`, "The link". */
 
@@ -84,7 +85,8 @@ const KeepaliveSec = z
   .number()
   .transform((sec) => Math.round(Math.min(KEEPALIVE_SEC.most, Math.max(KEEPALIVE_SEC.least, sec))));
 const Network = z.enum(['wifi', 'cellular', 'other']);
-export const Protection = z.record(z.string().max(40), z.boolean());
+/** What each guard says. Guards we do not know are kept, because the app may be newer than we are. */
+export const Protection = z.record(z.string().max(40), z.enum(GUARD_STATES));
 
 export const PhoneFrame = z.discriminatedUnion('type', [
   z.object({
@@ -93,6 +95,7 @@ export const PhoneFrame = z.discriminatedUnion('type', [
     network: Network,
     keepaliveSec: KeepaliveSec,
     configVersion: z.number().int().nullable(),
+    timezone: Timezone,
     battery: Battery.nullable(),
     protection: Protection,
   }),

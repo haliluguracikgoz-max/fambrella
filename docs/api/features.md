@@ -80,20 +80,32 @@ Nothing here is stored before the person agreed (`core.md` "Me").
 
 ## Chat
 - `GET /conversations`, `POST /conversations` `{ memberId }`, `PATCH /conversations/:id` `{ muted?, blocked? }`, `GET /conversations/:id/messages`, `POST /conversations/:id/messages` `{ id, kind: 'text'|'quick'|'voice', body?, voice?: { mediaId, ms, wave: number[] } }`, `POST /conversations/:id/read` `{ messageId }`, `DELETE /messages/:id`
-- `Conversation = { id, kind: 'family'|'direct', memberIds, last: Message | null, unread: number, muted: boolean, blocked: boolean, writable: boolean }`, `Message = { id, conversationId, fromId, kind, body, voice, at, deletedAt, deliveredTo: memberId[], readBy: memberId[] }`
-  - `deliveredTo` is set by the receipt `delivered` of the envelope or by the arrival over `/v1/ws`; every change goes out as `chat.status`.
+- `Conversation = { id, kind: 'family'|'direct', memberIds, former, last: Message | null, unread: number, muted: boolean, blocked: boolean, writable: boolean }`, `Message = { id, conversationId, fromId, kind, body, voice, at, deletedAt, deliveredTo: memberId[], readBy: memberId[] }`
+  - **The id of a conversation can be computed**, so that a phone without a network can open one and write in it: the family conversation has the id of the family, a private one is the UUIDv5 of `"<smaller>:<larger>"` (both member ids) in the namespace `5b0f6c0e-7d3a-4c1e-9a52-c8f1d6e4b793`. It exists from the moment one of the two uses it; `POST /conversations` only tells the id.
+  - `GET /conversations` lists a private conversation from its first message on (or once the caller has muted or blocked it), the family conversation always. `former = [{ id, displayName, colorIndex }]` are people who have left and still appear in it by name.
+  - `voice = { mediaId, ms, wave }`; `mediaId` is null once the recording is gone (90 days). Length and waveform stay, so that the note in its place is honest.
+  - `deliveredTo` is set by the receipt `delivered` of the envelope or by fetching the messages; every change goes out as `chat.status`. Marks are per person, not per phone, and only move forward: a mark up to one message covers everything before it. A deleted message carries none.
   - `blocked` exists only in private conversations and is seen only by the one who blocked. While it is set nobody can write there: `writable` is false for both, and the other one reads the same neutral sentence as in a conversation with somebody who left. Their words do not get around it either: the `note` of a question and the `message` of a siren from somebody who is blocked are not shown.
+    Whoever has blocked gives no sign any more either: no marks, no typing, no notification, and `unread` is 0 for them.
+  - While a silent SOS runs, whoever was left out of it sees the marks of the person in danger as they were when it began, and never sees them type; afterwards the marks come as they are then. What the person writes arrives as always.
   - A deleted message comes again as `chat.message` with `deletedAt` and without content.
   - Somebody who joins later gets only what was written afterwards. A conversation the caller is not in answers 404.
 - `GET/PUT /quick-replies` `[string]` · `POST /media` (multipart) → `{ mediaId, url }`, files are read through `GET /v1/media/:id`
 
 ## Calendar, lists, mood
-- `GET /events?from=&to=` (occurrences), `GET/PATCH/DELETE /events/:id`, `POST /events` `{ id, title, kind: 'appointment'|'birthday'|'other', allDay, startsAt, endsAt, timezone, place, notes, memberIds, remindMin: [], repeat: { every: 'none'|'day'|'week'|'month'|'year', until } }`
-  - `timezone` is the creator's unless given; repetitions keep the time on its clocks. With `allDay`, `startsAt` and `endsAt` are days (`YYYY-MM-DD`).
-  - An occurrence is the event with its own `startsAt` and `endsAt` and with `occurrence`, the start it originally had. `PATCH` and `DELETE` take `?scope=one|following&occurrence=<that>`; without, they mean all of them.
-  - Without `remindMin` an appointment gets `[1440, 60]`. Without `memberIds` the creator is reminded.
+- `GET /events?from=&to=` (occurrences, 400 days at most), `GET/PATCH/DELETE /events/:id`, `POST /events` `{ id, title, kind: 'appointment'|'birthday'|'other', allDay, startsAt, endsAt, timezone, place, notes, memberIds, remindMin: [], tellClose, repeat: { every: 'none'|'day'|'week'|'month'|'year', until } }`; answers also have `createdBy`
+  - `timezone` is the creator's unless given; repetitions keep the time on its clocks. With `allDay`, `startsAt` and `endsAt` are days (`YYYY-MM-DD`). A month without the day takes its last one.
+  - An occurrence is the event with its own `startsAt` and `endsAt` and with `occurrence`, the day on which it normally begins; that is its name, also when it was moved. The event as a whole has `occurrence: null` and the times of the first one. `GET /events/:id?occurrence=<day>|next` answers one, `next` the running or next one.
+  - `PATCH` and `DELETE` take `?scope=one|following|all&occurrence=<day>`; without, they mean all of them. Times in the body are those of the occurrence that is named, and with `all` the others move along. `following` makes a new event of the rest.
+  - The `id` in a `PATCH` belongs to the request, so that it can be sent twice; with `following` the new event gets it.
+  - Without `remindMin` an appointment gets `[1440, 60]`, all day `[1440, 0]`, counted from 09:00 where the reminded person is. Without `memberIds` the creator is reminded. Of a birthday `memberIds` says whose it is, and everybody else is reminded.
+  - `tellClose`: an appointment of an elder is also announced to the elder's close contacts.
   - Whoever made it, whoever is in `memberIds`, admins and caregivers may change it.
-- `GET/POST /lists`, `PATCH/DELETE /lists/:id`, `POST /lists/:id/items`, `PATCH/DELETE /lists/:id/items/:itemId`, `POST /lists/:id/clear-done` · `List = { id, kind: 'shopping'|'tasks', title, items: [{ id, text, amount, assigneeId, dueAt, doneAt, doneBy, position }] }`. Changes to an item carry `at`, the time they were made: for every field the latest one counts, however late it arrives
+- `GET/POST /lists`, `PATCH/DELETE /lists/:id`, `POST /lists/:id/items`, `PATCH/DELETE /lists/:id/items/:itemId`, `POST /lists/:id/clear-done` · `List = { id, kind: 'shopping'|'tasks', title, items: [{ id, text, amount, assigneeId, dueAt, doneAt, doneBy, position, changedAt }] }`, `dueAt` is a day. A new family has one of each kind
+  - Changes carry `at`, the time they were made (`DELETE` as a query): for every field the latest one counts, however late it arrives. Whoever changes what they see takes a time after its `changedAt`; without `at` it is the last word.
+  - An item is written with `{ id, text, … }` and changed with `{ done, position, … }`. A change after its removal brings it back, that is how "Geri al" works. The answer is `null` when the item is off the list.
+  - `clear-done` takes `itemIds`, the ticked ones the person saw. Two people who write the same get one item.
+  - `GET /lists/suggestions?kind=` → `[{ text }]`, what the family usually writes. Whoever is given something is told once, a minute later, one message for each list.
 - `PUT /mood` `{ day, level: 1..5, note }`, `GET /moods?from=&to=`, `GET/PUT /mood-reminder` `{ enabled, at: '20:00' }`
 
 ## Today
