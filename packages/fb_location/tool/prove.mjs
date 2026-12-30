@@ -793,7 +793,7 @@ const steps = {
     // The accelerometer says that the phone lies still in the car.
     const ride = Date.now();
     await sh('input keyevent HOME; input keyevent SLEEP');
-    await nobody('driven about by a car', 5000, () => leave([HOME[0] + 0.016, HOME[1]], 14));
+    await nobody('driven about by a car', 5000, () => leave([HOME[0] + 0.016, HOME[1]], 20));
     await showNotes(ride);
 
     await sh(`locksettings set-pin ${PIN}`);
@@ -828,7 +828,7 @@ const steps = {
     await sh('cmd audio set-ringer-mode NORMAL');
 
     await lock();
-    await nobody('our own question, loud and on the whole screen', 45_000, async () => {
+    await nobody('our own question, loud and on the whole screen', 30_000, async () => {
       await mock('send', { template: 'checkin.ask', level: 2 });
       await sleep(8000);
       say(`in front: ${(await sh('dumpsys activity activities | grep -m1 topResumedActivity')).trim()}`);
@@ -840,14 +840,16 @@ const steps = {
     await nobody('no lock at all, the screen goes on and dark again', 40_000, wake);
     await somebody('no lock at all, and somebody goes on touching it', 200, async () => {
       await wake();
-      for (let i = 0; i < 16; i++) await sh('input swipe 500 900 500 700 200').then(() => sleep(10_000));
+      for (const since = Date.now(); Date.now() - since < 185_000 && !(await signs(since)).length; await sleep(10_000)) {
+        await sh('input swipe 500 900 500 700 200');
+      }
     });
     await sh('locksettings set-disabled false');
     for (const [name, value] of Object.entries(before)) await sh(`settings put ${name} ${value}`);
 
     await screenOff();
     const walk = Date.now();
-    await somebody('a walk with steps', 170, () => Promise.all([leave([HOME[0] + 0.016 + 0.0018, HOME[1]], WALK), playSteps(150_000)]));
+    await somebody('a walk with steps', 170, () => Promise.all([leave([HOME[0] + 0.016 + 0.0024, HOME[1]], 2.2), playSteps(125_000)]));
     await showNotes(walk);
     await mock('config', { inactivity: { enabled: false }, question: false });
   },
