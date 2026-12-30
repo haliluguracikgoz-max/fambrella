@@ -293,6 +293,37 @@ void main() {
       expect(app.path, Links.simple, reason: 'back is always the large tiles');
     }, me: 'nermin');
 
+    for (final language in FbLanguage.values) {
+      testApp(
+        'news from elsewhere leave room while it loads, ${language.code} x2.0',
+        me: 'nermin',
+        look: Look(language: language, textScale: 2),
+        (tester, app) async {
+          NerminsChat(
+            app,
+            mehmet: [
+              messageJson('m1', to: _mehmet, from: 'mehmet', at: at(9, 0)),
+            ],
+          );
+          // The bars of the phone take their part too.
+          tester.view.padding = const FakeViewPadding(top: 30, bottom: 24);
+          final late = Completer<Object?>();
+          app.server.on(
+            'GET ${conversation(familyId)}/messages',
+            (_) => late.future,
+          );
+          await app.open(tester, path: bigChat(familyId));
+          await tester.settle();
+          expect(find.byType(BigNewsBanner), findsOne);
+          expect(find.byType(FbSkeletonRows), findsOne);
+          // Too little room would have failed the test by now.
+          late.complete(listToJson(const []));
+          await tester.settle();
+          expect(find.byType(FbSkeletonRows), findsNothing);
+        },
+      );
+    }
+
     testApp('another person is two taps away', me: 'nermin', (
       tester,
       app,
