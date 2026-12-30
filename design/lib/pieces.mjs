@@ -137,7 +137,7 @@ export function kit({ lang = 'tr', dark = false, scale = 1, names = {}, many = f
   const iconButton = (glyph, { floating = false, colour, size } = {}) =>
     `<a class="iconbtn${floating ? ' floating' : ''}" data-tap${colour ? ` style="color:${colour}"` : ''}>${icon(glyph, { size })}</a>`;
   const round = (glyph, label) => `<a class="round" data-tap><span class="disc">${icon(glyph)}</span><span class="caption">${words('round', label)}</span></a>`;
-  const rounds = (...items) => `<div class="rounds${scale > 1.15 ? ' three' : ''}">${items.map(([g, w]) => round(g, w)).join('')}</div>`;
+  const rounds = (...items) => `<div class="rounds${scale > 1.15 ? ' three' : items.length < 4 ? ' few' : ''}">${items.map(([g, w]) => round(g, w)).join('')}</div>`;
 
   const button = (label, { kind = '', glyph, dense = false, style = '' } = {}) =>
     `<a class="btn ${kind}${dense ? ' dense' : ''}" data-tap style="${style}">${glyph ? icon(glyph, { size: dense ? 20 : 24 }) : ''}<span>${words('button', label)}</span></a>`;

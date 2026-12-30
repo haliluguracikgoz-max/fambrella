@@ -6,7 +6,7 @@ One Node process with Fastify 5, zod 4 and Drizzle on PostgreSQL. Node runs the 
 bash ../tool/heavy.sh node npm ci
 npm run dev                                        # local PostgreSQL, tables, http://localhost:8787
 bash ../tool/heavy.sh node npm test                # or: npx vitest run src/modules/mood
-bash ../tool/heavy.sh node npm run check           # types, lint, formatting, tests: before every commit
+bash ../tool/check.sh server                       # types, lint, formatting, all tests on GitHub: before every merge
 npm run format                                     # repairs what can be repaired
 ```
 
@@ -52,14 +52,15 @@ The tests start PostgreSQL themselves. Settings are listed in `.env.example`; de
 | have a phone report every few seconds                                | `ctx.live.request(userId, { reason: 'trip:<id>', until, intervalSec })`, `ctx.live.end(userId, reason)`                                                                                                                                                                                                                        |
 | give phones something to keep: places, reminders, settings           | `ctx.deviceConfig.contribute(part, fn)`, and `ctx.deviceConfig.touch(userIds)` when it really changed                                                                                                                                                                                                                          |
 | handle a device call that may come twice                             | `ctx.phones.once(req.device, 'ok:<at>', async () => …)`                                                                                                                                                                                                                                                                        |
-| keep files, send mail, limit attempts                                | `ctx.media`, `ctx.mailer`, `ctx.limits`                                                                                                                                                                                                                                                                                        |
+| keep files, send mail                                                | `ctx.media`, `ctx.mailer`                                                                                                                                                                                                                                                                                                      |
+| limit attempts                                                       | `ctx.limits.take('auth.otp', key, { max: 5, per: '15m' })`. For whoever is not signed in the key is `callerOf(ctx, req)`                                                                                                                                                                                                       |
 | sign a device out, let somebody leave, delete a family or an account | `ctx.accounts`, nothing else, because an open SOS outlives all of it. `ctx.accounts.onLeave` runs in the same transaction, the event `member.left` after it                                                                                                                                                                    |
 | respect the plan                                                     | `(await ctx.plan.of(familyId)).limits`                                                                                                                                                                                                                                                                                         |
 | add to the export, delete with the account, clean up old rows        | `ctx.privacy.onExport`, `ctx.privacy.onDelete`, `ctx.cleanup.add`                                                                                                                                                                                                                                                              |
 
 Reasons **stack**: two trips and an SOS may ask for the same person at once. The shortest interval, the latest end and the widest view count, and ending one reason never ends what another still needs. So always name them `<module>:<id>`.
 
-Events other modules wait for are declared in the `types.ts` of whoever sends them: `place.event`, `trip.arrived`, `trip.late`, `checkin.help`, `checkin.answered`, `timer.expired`, `sos.started`, `sos.ended`, `med.missed`, `med.taken`, `mood.set`, `chat.sent`. What core sends (positions, signs of life, power off, paused, unreachable, back again, receipts, who was reached by an alarm, joining, leaving, sharing) is in `core/events.ts`.
+Events other modules wait for are declared in the `types.ts` of whoever sends them: `place.event`, `trip.arrived`, `trip.late`, `checkin.help`, `checkin.answered`, `timer.expired`, `sos.started`, `sos.ended`, `med.missed`, `med.taken`, `mood.set`, `chat.sent`. What core sends (positions, signs of life, power off, paused, unreachable, back again, another time zone, receipts, who was reached by an alarm, joining, leaving, sharing) is in `core/events.ts`.
 
 ## Rules
 
@@ -86,7 +87,7 @@ test('a low mood is mentioned to the close contacts', async () => {
 - Members are signed in, each with a phone on the link (`ayse.phone`) and an open app (`ayse.screen`). In a new family everybody sees everybody exactly; `ayse.share([can], { mode: 'off' })` changes that.
 - `ayse.get('/moods', { from, to })`, `post`, `put`, `patch`, `delete` go to the family, `ayse.user.get('/me')` to the person, `ayse.phone.post('/heartbeat', …)` to the device calls. A failing request fails the test unless you expect it: `.fails('not_found')`.
 - `kit.pushes(ayse)` is what her phone shows, `kit.events(ayse)` what her open app heard, `kit.mails(ayse.email)` her mail. `kit.clear()` forgets it all.
-- `ayse.phone.press(push, 'ok')` presses a button, `.offline()` and `.online()` are flight mode, `.vanish()` is a network that dies without a word, `.at({ lat, lng })` a position.
+- `ayse.phone.press(push, 'ok')` presses a button, `.offline()` and `.online()` are flight mode, `.vanish()` is a network that dies without a word, `.at({ lat, lng })` a position, `.travel('Europe/London')` a journey that the server hears of with the next `.beat()`.
 - `await kit.clock.advance('30m')` moves the time, and everything that is due on the way happens at its moment.
 - `joinLater`, `leave` and `silentSos` in `src/testing/later.ts` are somebody who joins or leaves in the middle of a test, and a silent SOS that some of them must not notice.
 - `kit.user('Can', { email: can.email, kind: 'tablet' })` is one more device of the same person. The phone signed in on last is the one that counts for positions, state and alarms.

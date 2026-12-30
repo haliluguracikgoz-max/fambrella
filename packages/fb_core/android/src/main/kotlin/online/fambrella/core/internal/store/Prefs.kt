@@ -34,6 +34,26 @@ internal class Prefs(context: Context) : ServiceNotice.Memory {
         get() = p.getBoolean("interrupted", false)
         set(value) = p.edit { putBoolean("interrupted", value) }
 
+    /** Whether the person has ended the app in Android's list of active apps and not started it again. */
+    var ended: Boolean
+        get() = p.getBoolean("ended", false)
+        set(value) = p.edit { putBoolean("ended", value) }
+
+    /** Which of these ends was the last we know about, by its time. Android tells the same one again and again. */
+    var endSeen: Long
+        get() = p.getLong("endSeen", 0)
+        set(value) = p.edit { putLong("endSeen", value) }
+
+    /** The server does not know this phone any more, but an SOS still runs on it. */
+    var leaving: Boolean
+        get() = p.getBoolean("leaving", false)
+        set(value) = p.edit { putBoolean("leaving", value) }
+
+    /** Whether this phone was signed out from elsewhere and nobody has signed in since. */
+    var signedOutElsewhere: Boolean
+        get() = p.getBoolean("signedOutElsewhere", false)
+        set(value) = p.edit { putBoolean("signedOutElsewhere", value) }
+
     /** Number of the channels that may pass Do Not Disturb. A new number makes new channels. */
     var urgentChannels: Int
         get() = p.getInt("urgentChannels", 1)
@@ -114,6 +134,8 @@ internal class Prefs(context: Context) : ServiceNotice.Memory {
         remove("signedIn")
         remove("paused")
         remove("interrupted")
+        remove("ended")
+        remove("leaving")
         remove("heardAt")
         remove("activityAt")
         remove("helped")

@@ -41,6 +41,11 @@ jobs:
         if: success() || failure()
         run: npm test
         working-directory: server
+      # Only where branches come together: until the first release the slices leave the migration alone.
+      - name: First migration matches the tables
+        if: (success() || failure()) && github.ref == 'refs/heads/main'
+        run: node scripts/db.ts migration && git diff --exit-code --stat drizzle/0000_first.sql
+        working-directory: server
       - name: Virtual phones
         if: success() || failure()
         run: node --test tool/sim/test/*.test.mjs
@@ -77,7 +82,7 @@ jobs:
         working-directory: app
       - name: Format
         if: success() || failure()
-        run: dart format --output=none --set-exit-if-changed lib test tool
+        run: git ls-files '*.dart' | xargs dart format --output=none --set-exit-if-changed
         working-directory: app
       - name: Tests
         if: success() || failure()

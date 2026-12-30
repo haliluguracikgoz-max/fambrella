@@ -39,8 +39,10 @@
     <string name="fb_core_service_offline_text">Siren ve SOS bu telefona şu an ulaşamaz.</string>
     <string name="fb_core_stopped">Bu telefon ailene bağlı değil</string>
     <string name="fb_core_stopped_text">Android bağlantıyı durdurdu. Yeniden bağlanmak için dokun.</string>
-    <string name="fb_core_revoked">Bu telefonda oturumun kapandı</string>
-    <string name="fb_core_revoked_text">Ailen sana buradan ulaşamaz. Uygulamayı aç ve yeniden giriş yap.</string>
+    <string name="fb_core_ended">Koruma durduruldu. Tekrar açılsın mı?</string>
+    <string name="fb_core_ended_start">Tekrar aç</string>
+    <string name="fb_core_revoked">Fambrella artık bu telefonu korumuyor</string>
+    <string name="fb_core_revoked_text">Oturumun başka bir yerden kapatıldı. Yeniden giriş yapmak için dokun.</string>
 
     <!-- After a button in a notification was pressed -->
     <string name="fb_core_action_sending">Gönderiliyor</string>

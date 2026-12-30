@@ -23,6 +23,8 @@ export const css = `
 .tile.sos { background: var(--sos); color: var(--on-sos); box-shadow: none; }
 .tile .words { flex: 1; min-width: 0; }
 .tile .words > * { display: block; }
+.tile.person { gap: 16px; padding: 12px 20px; }
+.back-in-words { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 20px; align-self: flex-start; }
 `;
 
 const entryOf = (k) => ({ when, sign, face, what, sub, trail = '', lit, done, missed, body = '', cls = '' }) => {
@@ -101,9 +103,20 @@ const simple = (k) => {
   </div></div>${k.gesture()}`;
 };
 
+/** "Ara": who is where, in words, and one tap calls. In this mode the arrow back carries its word. */
+const simpleCall = (k) => {
+  const { t } = k;
+  const place = { office: t('İşte', 'At work', 'في العمل'), school: t('Okulda', 'At school', 'في المدرسة'), home: t('Evde', 'At home', 'في البيت') };
+  const one = (who, at) => `<a class="tile person" data-tap>${k.avatar(who, { size: 64 })}<span class="words"><span class="title">${k.name(who)}</span><span class="heading soft" style="font-weight:400">${place[at]}</span></span>${k.icon('phone', { size: 32 })}</a>`;
+  return `${k.statusbar('14:05')}<div class="page"><a class="back-in-words heading" data-tap>${k.icon('arrowLeft')}${t('Geri', 'Back', 'رجوع')}</a>
+    <h1 class="title" style="padding:4px 20px 12px">${t('Kimi arayalım?', 'Who shall we call?', 'بمن نتصل؟')}</h1>
+    <div class="tiles" style="padding-top:0">${one('ayse', 'office')}${one('mehmet', 'office')}${one('zeynep', 'school')}${one('can', 'school')}${one('kemal', 'home')}</div></div>${k.gesture()}`;
+};
+
 export default {
   today: { looks: ALL, render: today },
   'today-busy': { looks: ['tr', 'dark', 'big'], render: busy },
   'today-answered': { looks: ['tr', 'dark', 'big'], render: answered },
   simple: { looks: ALL, render: simple },
+  'simple-call': { looks: ['tr', 'dark', 'big'], render: simpleCall },
 };

@@ -15,6 +15,21 @@ List<PersonAction> _actions(
       if (action.isQuick == quick && action.showsFor(family, member)) action,
 ]..sort((a, b) => a.order.compareTo(b.order));
 
+/// The most important thing a feature has to say about [member], or null.
+PersonHeadline? headlineOf(
+  BuildContext context,
+  WidgetRef ref,
+  Member member,
+) =>
+    [
+      for (final module in ref.watch(featureModulesProvider))
+        ?module.personHeadline?.call(context, ref, member),
+    ].fold(
+      null,
+      (first, other) =>
+          first == null || other.rank > first.rank ? other : first,
+    );
+
 /// The round buttons of a person, five at most: Nasılsın?, Mesaj, Ara, Yol tarifi,
 /// Siren.
 class PersonQuickActions extends ConsumerWidget {

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 import { devices } from '../db/schema/index.ts';
@@ -113,8 +114,56 @@ describe('a phone that says nothing', () => {
     // The phone did not hear the answer and says it again.
     await can.phone.post('/power-off', off);
     await clock.advance('2h');
-    expect(await stateSeenBy(ayse, can)).toMatchObject({ state: 'off' });
+    expect(await stateSeenBy(ayse, can)).toMatchObject({
+      state: 'off',
+      battery: { pct: 2, charging: false },
+    });
     expect(eventsOf(can)).toEqual(['device.powerOff']);
+  });
+});
+
+describe('a phone in another time zone', () => {
+  const moves: { userId: string; timezone: string }[] = [];
+  ctx.bus.on('person.timezone', (move) => void moves.push(move));
+  const movesOf = ({ userId }: TestMember) =>
+    moves.filter((move) => move.userId === userId).map(({ timezone }) => timezone);
+
+  test('takes its person along, with a sign of life or when it connects, and says so once', async () => {
+    const { can } = await home();
+    const before = (await can.phone.get('/config')).version;
+    can.phone.travel('Europe/London');
+    await can.phone.beat();
+    await can.phone.beat();
+    expect(movesOf(can)).toEqual(['Europe/London']);
+    expect((await can.me()).timezone).toBe('Europe/London');
+    expect((await can.phone.get('/config')).version).toBeGreaterThan(before);
+
+    await can.phone.offline();
+    can.phone.travel('America/New_York');
+    await can.phone.online();
+    await can.phone.beat();
+    expect(movesOf(can)).toEqual(['Europe/London', 'America/New_York']);
+  });
+
+  test('takes nobody along if it is not the one they carry', async () => {
+    const { can } = await home();
+    const tablet = await tabletOf(can);
+    tablet.phone.travel('Europe/London');
+    await tablet.phone.beat();
+    expect(movesOf(can)).toEqual([]);
+  });
+
+  test('says nothing during a silent SOS, because that would show that it is there', async () => {
+    const { can, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'admin', can: 'child' } });
+    await ctx.emergencies.choose(await can.me(), { to: [mehmet.id], contacts: 'all' });
+    const sos = { sosId: randomUUID(), userId: can.userId, deviceId: can.phone.deviceId };
+    await ctx.emergencies.start({ ...sos, kind: 'silent', at: clock.now(), point: null });
+    can.phone.travel('Europe/London');
+    await can.phone.beat();
+    expect(movesOf(can)).toEqual([]);
+    await ctx.emergencies.end(sos.sosId);
+    await can.phone.beat();
+    expect(movesOf(can)).toEqual(['Europe/London']);
   });
 });
 
