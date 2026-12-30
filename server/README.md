@@ -55,7 +55,7 @@ The tests start PostgreSQL themselves. Settings are listed in `.env.example`; de
 
 Reasons **stack**: two trips and an SOS may ask for the same person at once. The shortest interval, the latest end and the widest view count, and ending one reason never ends what another still needs. So always name them `<module>:<id>`.
 
-Events other modules wait for are declared in the `types.ts` of whoever sends them: `place.event`, `trip.arrived`, `trip.late`, `checkin.help`, `checkin.answered`, `timer.expired`, `sos.started`, `sos.ended`, `med.missed`, `med.taken`, `mood.set`. What core sends (positions, signs of life, power off, paused, unreachable, back again, receipts, who was reached by an alarm, joining, leaving, sharing) is in `core/events.ts`.
+Events other modules wait for are declared in the `types.ts` of whoever sends them: `place.event`, `trip.arrived`, `trip.late`, `checkin.help`, `checkin.answered`, `timer.expired`, `sos.started`, `sos.ended`, `med.missed`, `med.taken`, `mood.set`, `chat.sent`. What core sends (positions, signs of life, power off, paused, unreachable, back again, receipts, who was reached by an alarm, joining, leaving, sharing) is in `core/events.ts`.
 
 ## Rules
 
