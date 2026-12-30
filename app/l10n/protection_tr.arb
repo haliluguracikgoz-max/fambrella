@@ -41,7 +41,7 @@
   "protectionOfMeans": "Böyle kalırsa ona her zaman ulaşamazsınız",
   "protectionOfReady": "{name} ulaşılabilir",
   "protectionOfNoLink": "{name}: telefonuna ulaşılamıyor",
-  "protectionOfLastSeen": "Son bağlantı {ago}",
+  "protectionOfLastSeen": "Son sinyal {ago}",
   "protectionOfOff": "{name}: koruma kapalı",
   "protectionOfOffMeans": "Siren ve “Nasılsın?” şu an ona ulaşmaz. SOS’u yine çalışır.",
   "protectionOfUnknown": "{name}: telefonundan henüz haber yok",

@@ -410,7 +410,7 @@ void main() {
       );
       await open(tester, app, _kemal);
       expect(find.text('Kemal: telefonuna ulaşılamıyor'), findsWidgets);
-      expect(find.text('Son bağlantı 2 saat önce'), findsOneWidget);
+      expect(find.text('Son sinyal 2 saat önce'), findsOneWidget);
       expect(find.text('Şu an bağlı'), findsNothing);
     });
 

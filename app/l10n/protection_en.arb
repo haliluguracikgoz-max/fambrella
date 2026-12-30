@@ -158,7 +158,7 @@
       }
     }
   },
-  "protectionOfLastSeen": "Last connected {ago}",
+  "protectionOfLastSeen": "Last signal {ago}",
   "@protectionOfLastSeen": {
     "placeholders": {
       "ago": {

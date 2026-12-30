@@ -5,8 +5,8 @@ import 'package:fambrella/features/checkins/data/question_words.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-/// Whom I have asked and of whom I was told: one row per person with how it stands. The
-/// way to it is "Herkese sor".
+/// Whom I have asked and of whom I was told: one row per person with how it stands, and
+/// at the end those whom no question reaches. The way to it is "Herkese sor".
 class CheckinsScreen extends ConsumerWidget {
   const CheckinsScreen({this.known = const [], super.key});
 
@@ -32,7 +32,9 @@ class CheckinsScreen extends ConsumerWidget {
         if (one.isOpen) one,
     ];
     final mayAsk =
-        family != null && open.isEmpty && family.others.any((m) => m.isActive);
+        family != null &&
+        open.isEmpty &&
+        family.others.any((one) => !one.isAppOff);
     return FbPage(
       title: _title(context, family, newest, open),
       onRefresh: refresh,
@@ -183,6 +185,16 @@ class _Rows extends StatelessWidget {
                 value: format.moment(question.endedAt ?? question.askedAt),
                 onTap: () =>
                     unawaited(context.push(Links.checkin(question.id))),
+              ),
+          // Otherwise one would wait for an answer that cannot come.
+          for (final person in family.others)
+            if (person.isAppOff &&
+                questions.every((one) => one.toId != person.id))
+              FbRow(
+                leading: MemberAvatar(person),
+                title: person.name,
+                subtitle: context.l10n.coreAppOff,
+                trailing: canCall(person) ? CallButton(person) : null,
               ),
         ],
       );

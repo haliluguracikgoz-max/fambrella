@@ -222,6 +222,24 @@ void main() {
   }
   shotScreen(
     'checkins',
+    'everybody-app-off',
+    checkinsPath,
+    looks: const [Look.tr, Look.deLarge],
+    prepare: (app) => app.server
+      ..checkins(many(isOver: false).skip(1).toList())
+      ..answer(
+        'GET $familyPath',
+        familyJson(
+          change: {
+            'mehmet': {
+              'presence': {'state': 'paused', 'off': true},
+            },
+          },
+        ),
+      ),
+  );
+  shotScreen(
+    'checkins',
     'nobody',
     checkinsPath,
     looks: const [Look.tr, Look.trDark],

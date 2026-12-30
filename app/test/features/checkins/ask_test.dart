@@ -308,6 +308,37 @@ void main() {
       expect(find.text('Can iyi'), findsWidgets);
     });
 
+    testApp('nobody waits for an answer of somebody whose app is off', (
+      tester,
+      app,
+    ) async {
+      final asked = [
+        for (final one in all())
+          if (one['toId'] != 'mehmet') one,
+      ];
+      app.server
+        ..answer(
+          'GET $familyPath',
+          familyJson(
+            change: {
+              'mehmet': {
+                'presence': {'state': 'paused', 'off': true},
+              },
+            },
+          ),
+        )
+        ..on(_ask, (_) {
+          app.server.checkins(asked);
+          return listToJson(asked);
+        });
+      await app.open(tester);
+      app.router.push(Links.askEverybody).ignore();
+      await tester.settle();
+      expect(find.text('4 kişi henüz yanıt vermedi'), findsWidgets);
+      expect(find.text('Fambrella telefonunda kapalı'), findsOneWidget);
+      expect(find.bySemanticsLabel('Ara: Mehmet'), findsOneWidget);
+    });
+
     testApp('pressed by mistake: gone before anybody else hears of it', (
       tester,
       app,
