@@ -32,6 +32,19 @@ abstract final class Links {
   /// The SOS tab: the big button, silent SOS and the emergency number.
   static const emergency = '/emergency';
 
+  /// Trying the button without alarming anybody.
+  static const sosPractice = '/emergency/practice';
+
+  /// The countdown after a crash, tried without alarming anybody.
+  static const crashDrill = '/emergency/crash';
+
+  /// Who gets a silent SOS. Asks for the lock of the phone by itself. Whatever leads
+  /// there says the same to everybody, never what was chosen.
+  static const silentSosPeople = '/emergency/silent/people';
+
+  /// Calling somebody whose phone is on silent. Without an [id] the page asks for whom.
+  static String siren([String? id]) => id == null ? '/siren' : '/siren?to=$id';
+
   static String member(String id) => '/member/$id';
   static String memberHistory(String id) => '/member/$id/history';
   static String memberSettings(String id) => '/member/$id/settings';
