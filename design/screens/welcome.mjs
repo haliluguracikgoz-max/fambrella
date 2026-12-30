@@ -20,9 +20,9 @@ const welcome = (k) => {
   const { t } = k;
   return `${umbrella(k, { count: 3, lit: 2, edge: 392 })}${screen(k, `<div style="display:flex;padding:12px 20px 0"><a style="display:flex;align-items:center;gap:8px;min-height:48px;color:var(--on-canopy)" class="label" data-tap>${k.icon('globe', { size: 20 })}${t('Türkçe', 'English', 'العربية')}</a></div>
     <div style="flex:1"></div>
-    <div style="padding:0 20px 12px">${k.logo('wordmark', 112)}</div><h1 class="display" style="padding:0 20px">${t('Bütün aile tek şemsiyenin altında', 'The whole family under one umbrella', 'العائلة كلها تحت مظلّة واحدة')}</h1>
+    <div style="padding:0 20px 20px">${k.logo('wordmark', 88)}</div><h1 class="display" style="padding:0 20px">${t('Bütün aile tek şemsiyenin altında', 'The whole family under one umbrella', 'العائلة كلها تحت مظلّة واحدة')}</h1>
     <div class="foot" style="padding-top:28px;gap:12px">${k.button(t('Başla', 'Start', 'البدء'))}
-    <p class="caption soft">${t('Başlayarak <a class="link">Kullanım Koşulları</a> ve <a class="link">Gizlilik Politikası</a> metinlerini kabul edersin.', 'By starting you accept the <a class="link">Terms of Use</a> and the <a class="link">Privacy Policy</a>.', 'بالبدء تُقبل <a class="link">شروط الاستخدام</a> و<a class="link">سياسة الخصوصية</a>.')}</p></div>`, { light: true })}`;
+    <p class="caption soft">${t('Başlayarak <a class="link">Kullanım Koşulları</a> ve <a class="link">Gizlilik Politikası</a> metinlerini kabul edersin.', 'By starting you accept the <a class="link">Terms of Use</a> and the <a class="link">Privacy Policy</a>.', 'بالبدء أنت توافق على <a class="link">شروط الاستخدام</a> و<a class="link">سياسة الخصوصية</a>.')}</p></div>`, { light: true })}`;
 };
 
 const address = (k, { again = false } = {}) => {
@@ -58,18 +58,18 @@ const start = (k) => {
     <div class="foot" style="padding-top:40px;gap:12px">${k.button(t('Aile kur', 'Start a family'))}${k.button(t('Davetim var', 'I have an invitation'), { kind: 'outline' })}</div>`, { light: true })}`;
 };
 
+// Before joining the server tells the names of the inviter and of the family, the role and the name prepared for me, nothing else.
 const invited = (k, { child = false } = {}) => {
   const { t } = k;
-  const me = child ? 'can' : 'nermin';
   const line = (glyph, words) => `<div style="display:flex;gap:16px">${k.icon(glyph)}<span class="body">${words}</span></div>`;
-  return `${k.canopy([{ who: 'mehmet' }, { who: 'ayse' }, { who: 'zeynep' }, ...(child ? [] : [{ who: 'can' }])], { lit: 'ayse', invite: false })}${screen(k, `<div style="height:132px"></div>
-    ${head(t('Ayşe seni çağırıyor', 'Ayşe invites you'), t(`Bizimkiler ailesine, ${child ? '13–17 yaş' : 'aile büyüğü'} olarak`, `To the family Bizimkiler, as ${child ? 'aged 13–17' : 'an elder'}`))}
-    <p class="label" style="padding:28px 20px 12px">${t('Yönetici olarak Ayşe ve Mehmet', 'As admins, Ayşe and Mehmet')}</p>
+  return `${umbrella(k, { count: 3, lit: 1, edge: 196, lean: 0.3, faces: [null, 'ayse', { who: child ? 'can' : 'nermin', place: true }], size: 72 })}${screen(k, `<div class="scroll"><div style="height:188px"></div>
+    ${head(t('Ayşe seni çağırıyor', 'Ayşe invites you'), t(`Bizimkiler ailesine, ${child ? '13–17 yaş' : 'aile büyüğü'} olarak`, `To the family Bizimkiler, ${child ? 'aged 13–17' : 'as an elder'}`))}
+    <p class="label" style="padding:24px 20px 12px">${t('Ailenin yöneticileri', 'The admins of the family')}</p>
     <div class="say">${line('slidersHorizontal', t('Güvenlik ayarlarını, yakınlarını ve telefon numaranı değiştirebilir', 'can change your safety settings, contacts and phone number'))}
       ${line('siren', t('SOS’unu bitirebilir, sessiz SOS’u bitiremez', 'can end your SOS, but never a silent one'))}
       ${child ? line('gpsSlash', t('Konumunu onlara kapatırsan haber alır', 'are told when you switch off your location for them')) : ''}</div>
-    <p class="body soft" style="padding:20px 20px 0">${child ? t('Yaptıkları her değişikliği sana söyleriz.', 'We tell you about every change they make.') : t('Her değişikliği sana söyleriz. İstediğin zaman kendin “yetişkin” olabilirsin.', 'We tell you about every change. You can make yourself an adult at any time.')}</p>
-    <div style="flex:1"></div><div class="foot">${k.button(t('Kabul et', 'Accept'))}${k.button(t('Katılmak istemiyorum', 'I don’t want to join'), { kind: 'quiet' })}</div>`, { light: true, time: '19:20' })}`;
+    <p class="body soft" style="padding:16px 20px 0">${child ? t('Yaptıkları her değişikliği sana söyleriz.', 'We tell you about every change they make.') : t('Her değişikliği sana söyleriz. İstediğin zaman kendin “yetişkin” olabilirsin.', 'We tell you about every change. You can make yourself an adult at any time.')}</p></div>
+    <div class="foot">${k.button(t('Kabul et', 'Accept'))}${k.button(t('Katılmak istemiyorum', 'I don’t want to join'), { kind: 'quiet' })}</div>`, { light: true, time: '19:20' })}`;
 };
 
 const share = (k) => {
