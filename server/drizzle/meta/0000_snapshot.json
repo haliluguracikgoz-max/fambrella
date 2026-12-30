@@ -2168,6 +2168,23 @@
           "primaryKey": true,
           "notNull": true
         },
+        "number": {
+          "name": "number",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "envelopes_number_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
         "device_id": {
           "name": "device_id",
           "type": "uuid",
@@ -2276,7 +2293,7 @@
               "nulls": "last"
             },
             {
-              "expression": "created_at",
+              "expression": "number",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -8678,6 +8695,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "987c0ee4-22da-4bff-baae-503c1ab8f233",
+  "id": "f88e449b-a1a0-4363-aa93-57b8903c4007",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

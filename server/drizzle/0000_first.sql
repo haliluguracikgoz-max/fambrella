@@ -233,6 +233,7 @@ CREATE TABLE "emergency_viewers" (
 --> statement-breakpoint
 CREATE TABLE "envelopes" (
 	"id" uuid PRIMARY KEY NOT NULL,
+	"number" bigint GENERATED ALWAYS AS IDENTITY (sequence name "envelopes_number_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"device_id" uuid NOT NULL,
 	"user_id" uuid NOT NULL,
 	"family_id" uuid,
@@ -1230,7 +1231,7 @@ CREATE INDEX "emergency_contacts_member_idx" ON "emergency_contacts" USING btree
 --> statement-breakpoint
 CREATE INDEX "emergency_viewers_member_idx" ON "emergency_viewers" USING btree ("member_id");
 --> statement-breakpoint
-CREATE INDEX "envelopes_waiting_idx" ON "envelopes" USING btree ("device_id","created_at") WHERE "envelopes"."delivered_at" is null;
+CREATE INDEX "envelopes_waiting_idx" ON "envelopes" USING btree ("device_id","number") WHERE "envelopes"."delivered_at" is null;
 --> statement-breakpoint
 CREATE INDEX "envelopes_replace_idx" ON "envelopes" USING btree ("device_id","replace_key");
 --> statement-breakpoint
