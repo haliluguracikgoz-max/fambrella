@@ -279,7 +279,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     for (const person of [ayse, mehmet, nermin]) assert.deepEqual(await named(person), [['member.left'], ['member.left']], person.name);
     await world.pass('2 d', { step: '2 d' });
     for (const person of [ayse, mehmet, nermin]) assert.deepEqual(await named(person), [[], []], person.name);
-  }, { within: '2 min' });
+  }, { within: '2 min', alone: true });
 
   proves('What belongs to the family or to somebody else, without a word about who made it: places, lists, appointments with others, medicines entered for somebody else. Until the family deletes it.', async ({ household, world }) => {
     const { ayse, zeynep, nermin } = await household({ ayse: 'owner', zeynep: 'admin', nermin: 'elder' });
@@ -303,7 +303,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     for (const [what, thing] of Object.entries(left)) assert.ok(![zeynep.id, 'Zeynep', zeynep.email].some((word) => JSON.stringify(thing).includes(word)), `${what} still says who made it`);
     await ayse.delete(`/places/${place.id}`);
     assert.equal((await ayse.list('/places')).some(({ id }) => id === place.id), false);
-  }, { within: '2 min' });
+  }, { within: '2 min', alone: true });
 
   proves('What is about somebody else and names them: what others wrote themselves, whom the phone of somebody else sent an SMS in an SOS, who ended the SOS of a child, who removed somebody. As long as it is kept for that person: 90 days in notifications and for an SOS, a message in the chat until it is deleted.', async ({ household, world }) => {
     const { ayse, zeynep, can, kemal } = await household({ ayse: 'owner', zeynep: 'admin', can: 'child', kemal: 'adult' });
@@ -326,7 +326,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     assert.deepEqual([await told(), await isThere(), await sosOf(ayse, id)], [[], true, undefined]);
     await ayse.delete(`/messages/${question.id}`);
     assert.equal(JSON.stringify(await everythingOf(ayse, world)).includes('Zeynep'), false);
-  }, { within: '3 min' });
+  }, { within: '3 min', alone: true });
 
   proves('What is already on its way to the phone of somebody else, for example that an alarm is over: 5 days at most.', async ({ household, world }) => {
     const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
@@ -343,7 +343,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     nermin.phone.switchOn();
     await nermin.phone.link.diary.next('welcome');
     await nermin.phone.envelopes.none('sos.end');
-  }, { within: '2 min' });
+  }, { within: '2 min', alone: true });
 
   onPhone('A report to us, without the name of whoever deleted the account, but with the words, the photo or the recording that was reported: until 90 days after we have decided, a year at most. Otherwise whoever is reported could make it disappear.',
     'only we can read a report: "a report outlives the account, but not for ever" in server/src/modules/reports');
@@ -374,7 +374,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     await world.pass('300 d', { step: '300 d' });
     const later = await (await comesBack()).app.get('/me/licence');
     assert.deepEqual([later.state, later.licenceId], ['ended', before.licenceId]);
-  }, { within: '3 min' });
+  }, { within: '3 min', alone: true });
 
   onPhone('The store and RevenueCat keep the purchase by their own rules; a subscription has to be cancelled in the store.', 'it is about the store: the page before the deletion says so');
   onPhone('Backups of the whole database, which nobody reads and which exist only for an accident: 27 days at most. What has to happen before one is used stands in server/README.md.', 'it is about Railway, where the server runs');
