@@ -1,28 +1,24 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { createKit, type TestUser } from '../testing/kit.ts';
 import { stories } from '../modules/sos/testing.ts';
-import { plus } from './time.ts';
+import type { FbModule } from './ctx.ts';
 import { OPENINGS, type Opening } from './gate.ts';
+import { plus } from './time.ts';
 
-/** Every route the server has, as Fastify is told of them. */
-const { routes } = vi.hoisted(() => ({ routes: new Set<string>() }));
-vi.mock('fastify', async (original) => {
-  // oxlint-disable-next-line typescript/consistent-type-imports -- the only way to name what `original` gives
-  const real = await original<typeof import('fastify')>();
-  const fastify = (options: object) => {
-    const app = real.default(options);
+/** Every route below `/v1`, as the modules say it to Fastify. */
+const routes = new Set<string>();
+const listener: FbModule = {
+  name: 'listener',
+  async register(app) {
     app.addHook('onRoute', ({ method, url }) => {
       for (const one of [method].flat()) routes.add(`${one} ${url.replace(/\/$/, '')}`);
     });
-    return app;
-  };
-  return { ...real, default: fastify };
-});
+  },
+};
 
 /** Where nobody is signed in. A test must be told of every new one, so that none is open by mistake. */
 const PUBLIC = [
-  'GET /health',
   'POST /v1/auth/otp',
   'POST /v1/auth/verify',
   'POST /v1/auth/refresh',
@@ -34,13 +30,14 @@ const PUBLIC = [
   'POST /v1/dev/clock',
   'POST /v1/dev/licence',
 ];
-/** The links themselves. What goes over them is asked at the same gate, see below. */
-const LINKS = ['GET /v1/device/ws', 'GET /v1/ws'];
 
-const open = await createKit({ env: { APP_ENV: 'development' } });
-const closed = await createKit({ env: { APP_ENV: 'development', LICENCE_ALARMS: 'closed' } });
+const open = await createKit({ modules: [listener], env: { APP_ENV: 'development' } });
+const closed = await createKit({
+  modules: [listener],
+  env: { APP_ENV: 'development', LICENCE_ALARMS: 'closed' },
+});
 type Kit = typeof open;
-const signedInRoutes = () => [...routes].filter((route) => ![...PUBLIC, ...LINKS].includes(route));
+const signedInRoutes = () => [...routes].filter((route) => !PUBLIC.includes(route));
 
 /** Calls every route with ids that do not exist, and says which ones ask for a licence. */
 async function refused(kit: Kit, who: TestUser): Promise<string[]> {
@@ -67,7 +64,7 @@ const enter = (kit: Kit, name: string) => kit.user(name, { licence: 'trial' });
 test('the list of what stays open names routes that exist, and nothing that needs no sign-in', () => {
   expect(routes.size).toBeGreaterThan(100);
   expect([...OPENINGS.keys()].filter((route) => !signedInRoutes().includes(route))).toEqual([]);
-  expect([...PUBLIC, ...LINKS].filter((route) => !routes.has(route))).toEqual([]);
+  expect(PUBLIC.filter((route) => !routes.has(route))).toEqual([]);
 });
 
 test('during the trial everything is open', async () => {

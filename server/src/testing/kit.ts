@@ -112,7 +112,7 @@ const NAMES: Record<string, string> = { ayse: 'Ayşe' };
 export interface KitOptions {
   /** With `APP_ENV: 'development'` there is a `ctx.dev`. */
   env?: Partial<Env>;
-  /** Only for this test, in addition to all others. */
+  /** Only for this test, and before all others. */
   modules?: FbModule[];
 }
 
@@ -161,7 +161,7 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       maxConnections: 5,
       dev: isDevelopment ? { setTime: (at) => clock.set(at), mails: () => mails.toReversed() } : null,
     });
-    return { server: running, app: await buildApp(running, [...allModules, ...(options.modules ?? [])]) };
+    return { server: running, app: await buildApp(running, [...(options.modules ?? []), ...allModules]) };
   };
   let { server, app } = await start();
   const killed: { server: Server; app: App }[] = [];

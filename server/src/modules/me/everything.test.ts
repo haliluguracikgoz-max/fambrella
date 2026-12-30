@@ -142,6 +142,19 @@ async function oneOfEverything(who: TestMember, other: TestMember, third: TestMe
   await clock.advance('2m');
 }
 
+/** The last we hear of them: they leave a place, call for help in secret, and the battery runs low. */
+async function goSilent(who: TestMember): Promise<void> {
+  for (const metres of [600, 900, 1200]) {
+    await clock.advance('3m');
+    await who.phone.at(north(metres));
+  }
+  const { id } = await help(who, { kind: 'silent' });
+  await end(who, id);
+  await who.phone.beat({ battery: { pct: 3, charging: false } });
+  await who.phone.post('/pause', { at: clock.now(), paused: true });
+  await clock.advance('1m');
+}
+
 async function fullLives() {
   const people = await kit.family({
     members: { ayse: 'owner', mehmet: 'admin', zeynep: 'admin', nermin: 'elder' },
@@ -162,6 +175,8 @@ async function fullLives() {
     includeMeds: false,
     showOnLockScreen: false,
   });
+  await goSilent(mehmet);
+  await goSilent(zeynep);
   return { ...people, alone };
 }
 

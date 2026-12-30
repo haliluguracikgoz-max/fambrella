@@ -147,6 +147,7 @@ describe('"Koruma durumu"', () => {
     await nermin.phone.beat({ protection: guards });
 
     const state = {
+      off: false,
       reportedAt: at('09:00'),
       guards,
       link: { connected: true, lastSeenAt: at('09:00') },

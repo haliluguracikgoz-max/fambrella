@@ -84,7 +84,7 @@ describe('seven days', () => {
     const first = await signIn('kemal@example.com');
     const { licence } = await first.app.get('/me');
     await clock.jump('5d');
-    await first.app.delete('/me', { confirm: true });
+    await (await signIn('kemal@example.com')).app.delete('/me', { confirm: true });
     await clock.jump('1d');
     const again = await signIn('kemal@example.com');
     expect(again.user.id).not.toBe(first.user.id);
