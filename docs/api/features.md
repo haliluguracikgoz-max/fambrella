@@ -79,7 +79,10 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
   - Without `remindMin` an appointment gets `[1440, 60]`. Without `memberIds` the creator is reminded.
   - Whoever made it, whoever is in `memberIds`, admins and caregivers may change it.
 - `GET/POST /lists`, `PATCH/DELETE /lists/:id`, `POST /lists/:id/items`, `PATCH/DELETE /lists/:id/items/:itemId`, `POST /lists/:id/clear-done` · `List = { id, kind: 'shopping'|'tasks', title, items: [{ id, text, amount, assigneeId, dueAt, doneAt, doneBy, position }] }`. Changes to an item carry `at`, the time they were made: for every field the latest one counts, however late it arrives
-- `PUT /mood` `{ day, level: 1..5, note }`, `GET /moods?from=&to=`, `GET/PUT /mood-reminder` `{ enabled, at: '20:00' }`
+- `PUT /mood` `{ day, level: 1..5, note, at? }`, `DELETE /moods/:day`, `GET /moods?from=&to=`, `GET/PUT /mood-reminder` `{ enabled, at: '20:00' }`
+  - `at` says when the face was chosen, for one that had to wait for the internet: an older choice never replaces a newer one. The last seven days are open for it.
+  - A low mood is told two minutes later, so that a slip of the finger worries nobody, and the message disappears when the day turns out better.
+  - Like the feed, `GET /moods` shows nothing from before the caller joined, and whoever leaves takes their moods along.
 
 ## Today
 - `GET /today` → `{ day, doses, events, tasks, trips, timers, myMood }`

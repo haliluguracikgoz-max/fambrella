@@ -7,6 +7,12 @@ declare module '../../core/bus.ts' {
   }
 }
 
+declare module '../../core/jobs.ts' {
+  interface JobPayload {
+    'mood.low': { familyId: string; memberId: string; day: string };
+  }
+}
+
 declare module '../../core/ws.ts' {
   interface ScreenEvents {
     'mood.changed': { memberId: string; day: string };

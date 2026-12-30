@@ -1,10 +1,8 @@
-import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 import type { NewFeedEntry } from '../../core/feed.ts';
 import { plus } from '../../core/time.ts';
-import { members } from '../../db/schema/index.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
-import { join } from '../families/membership.ts';
+import { joinLater, leave } from '../../testing/later.ts';
 
 const kit = await createKit();
 
@@ -13,13 +11,6 @@ type AnyEntry = Omit<NewFeedEntry<'mood.set'>, 'type' | 'data'> & { type: string
 const write = (entry: AnyEntry) => kit.ctx.feed.add({ data: {}, ...entry } as NewFeedEntry<'mood.set'>);
 
 const types = (answer: { items: { type: string }[] }) => answer.items.map((entry) => entry.type);
-
-async function leave(member: TestMember) {
-  const { id: memberId, familyId, userId } = member;
-  const leftAt = kit.clock.now();
-  await kit.ctx.db.update(members).set({ status: 'left', leftAt }).where(eq(members.id, memberId));
-  await kit.ctx.bus.emit('member.left', { familyId, memberId, userId });
-}
 
 describe('who reads what', () => {
   test('every type is seen by exactly the people the contract names', async () => {
@@ -115,7 +106,7 @@ describe('who reads what', () => {
     await write({ type: 'phone.off', familyId, subjectId: can.id, visibleTo: 'family' });
     await kit.clock.advance('10m');
 
-    const zeynep = await joins('Zeynep', ayse);
+    const zeynep = await joinLater(kit, ayse, 'Zeynep', 'adult');
     await kit.clock.advance('10m');
     // The phone of Can could report this only now, but it is from before Zeynep was there.
     const at = plus(kit.clock.now(), '-15m');
@@ -133,7 +124,7 @@ describe('who reads what', () => {
     await write({ type: 'phone.off', familyId, subjectId: can.id, visibleTo: 'family' });
     expect((await ayse.get('/feed')).people).toEqual([]);
 
-    await leave(can);
+    await leave(kit, can);
 
     await can.get('/feed').fails('not_found');
     expect(await ayse.get('/feed')).toMatchObject({
@@ -214,7 +205,7 @@ describe('an entry', () => {
     await write({ ...question, data: { step: 3 }, visibleTo: [ayse.id, can.id] as never });
     const [first] = (await ayse.get('/feed')).items;
     await kit.clock.advance('10m');
-    const kemal = await joins('Kemal', ayse);
+    const kemal = await joinLater(kit, ayse, 'Kemal', 'adult');
     expect((await zeynep.get('/feed')).items).toEqual([]);
 
     await write({ ...question, data: { step: 4 }, visibleTo: 'family', update: true });
@@ -287,22 +278,6 @@ describe('the data of a person', () => {
     expect(feed).toEqual([{ at: kit.clock.now(), type: 'phone.off', data: { pct: 4 } }]);
   });
 });
-
-/** Somebody more, some time after the family was made. */
-async function joins(name: string, inviter: TestMember): Promise<TestMember> {
-  const user = await kit.user(name);
-  const { familyId } = inviter;
-  const seat = { familyId, userId: user.id, displayName: name, role: 'adult' as const };
-  const { id } = await join(kit.ctx, { ...seat, shareWith: 'all', mode: 'precise' });
-  await kit.settle();
-  const base = `/families/${familyId}`;
-  return {
-    ...user,
-    id,
-    familyId,
-    get: (path: string, query?: Record<string, string | number>) => user.get(base + path, query),
-  } as unknown as TestMember;
-}
 
 declare module '../../core/feed.ts' {
   interface FeedTypes {
