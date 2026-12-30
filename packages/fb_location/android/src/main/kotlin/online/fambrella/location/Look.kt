@@ -103,11 +103,14 @@ internal class Look(val since: Long, isStrict: Boolean, private val isShort: Boo
         until = now + STRICT_MS
     }
 
-    /** The motion goes on, so look a little longer. When nothing was seen yet, the satellites have to help. */
-    fun goOn(now: Long) {
+    /**
+     * The motion goes on, so look a little longer. When nothing was seen yet, the satellites have to help, if they
+     * [may be asked][maySearch] again.
+     */
+    fun goOn(now: Long, maySearch: Boolean) {
         if (isStrict) return
         if (stays == 0 && isCalm) {
-            if (now - since >= BLIND_MS) askSatellites(now)
+            if (now - since >= BLIND_MS && maySearch) askSatellites(now)
         } else if (!isShort) {
             until = maxOf(until, minOf(now + MORE_MS, since + MOST_MS))
         }

@@ -290,6 +290,18 @@ class MovementTest {
     }
 
     @Test
+    fun `whoever works below the ground all day keeps the battery`() {
+        for (before in listOf(0.0, 30.0)) {
+            val day = Day().rests(before).potters(480.0, Sky.None)
+            val phone = Phone(day).start().live()
+            val perHour = phone.satelliteSeconds / 8
+            assertTrue(perHour < 200, "after $before minutes above it: satellites $perHour s an hour")
+            assertTrue(phone.requests / 8 < 60, "after $before minutes above it: ${phone.requests / 8} requests an hour")
+            assertEquals(emptyList(), phone.notes("moves"))
+        }
+    }
+
+    @Test
     fun `a timer that comes late does no harm`() {
         val day = Day().rests(20.0).walks(500, 0.0).rests(30.0)
         val phone = Phone(day).start().live(until = 1400)

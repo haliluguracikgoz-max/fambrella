@@ -161,10 +161,12 @@ internal class Movement {
     fun onMotion(now: Long): List<Do> = act {
         add(Do.Carried)
         if (trip != null || !pace.precise) return@act
-        look?.let { return@act it.goOn(now) }
+        // Somebody who works below the ground walks about there all day.
+        val maySearch = silences == 0 || now - searchedAt >= SEARCH_AGAIN_MS
+        look?.let { return@act it.goOn(now, maySearch) }
         val isAtHome = rest.let { it?.wifi != null && it.wifi == wifi }
         if (now < calmUntil || isAtHome && now - lookedAt < WIFI_TRUST_MS) return@act
-        beginLook(now, isStrict = rest == null)
+        beginLook(now, isStrict = rest == null && maySearch)
     }
 
     /** The phone has left the geofence around its resting place, as far as Google Play services can tell. */
@@ -240,8 +242,8 @@ internal class Movement {
     }
 
     /**
-     * When the satellites have to help [look], because neither Wi-Fi nor masts say anything. Null when they do, or when
-     * the satellites were asked not long ago: below the ground they would be asked all day.
+     * When the satellites have to help [look] although nothing moves, because neither Wi-Fi nor masts say anything. Null
+     * when they do, or when the satellites were asked not long ago.
      */
     private fun searchDueAt(look: Look): Long? =
         look.blindFrom?.takeIf { it - searchedAt >= SEARCH_AGAIN_MS shl silences.coerceAtMost(3) }
@@ -279,7 +281,7 @@ internal class Movement {
                 add(Do.Note("still here"))
             }
             // Next time something moves it tries again.
-            Look.Answer.Open -> if (place == null) return
+            Look.Answer.Open -> Unit
         }
         // Somebody walks about at home: look less often, as long as it goes on like this.
         vain++
@@ -491,7 +493,10 @@ internal class Movement {
         const val WIFI_AGAIN_MS = 2 * 60_000L
         const val WIFI_SETTLED_MS = 90_000L
 
-        /** Twice as long after every time in which not even the satellites were heard, up to two hours. */
+        /**
+         * How long the satellites are left alone when not even they were heard. As long as nothing moves it is twice as
+         * long after every such time, up to two hours.
+         */
         const val SEARCH_AGAIN_MS = 15 * 60_000L
 
         /** How long it has to stay in one spot until it rests, and until it is told that it stands. */
