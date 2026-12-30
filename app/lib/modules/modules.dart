@@ -24,6 +24,7 @@ export 'package:fambrella/modules/lit_member.dart';
 export 'package:fambrella/modules/my_photo.dart' show changeMyPhoto;
 export 'package:fambrella/modules/people_picker.dart';
 export 'package:fambrella/modules/person_parts.dart';
+export 'package:fambrella/modules/redirect.dart';
 export 'package:fambrella/modules/share_again.dart';
 export 'package:fambrella/modules/shop.dart';
 export 'package:fambrella/modules/stage.dart';

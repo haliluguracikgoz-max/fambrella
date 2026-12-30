@@ -234,6 +234,11 @@ void main() {
       app.read(linkOpenerProvider).open('fambrella://sharing?family=other');
       await tester.pumpAndSettle();
       expect(app.read(activeFamilyProvider), 'other');
+      // The server knows nothing of it here. Whoever waits for it has to hear that.
+      await expectLater(
+        app.wait(tester, app.read(familyProvider.future)),
+        throwsA(isA<ApiError>()),
+      );
       expect(app.path, Links.sharing);
       app.router.pop();
       await tester.pumpAndSettle();
