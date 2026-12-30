@@ -1,8 +1,8 @@
 {
   "@@locale": "fr",
   "historyTitle": "Historique des positions",
-  "historyPlaces": "{day, select, other{{n, plural, one{{name} a été à {n} endroit} other{{name} a été à {n} endroits}}}}",
-  "historyMyPlaces": "{day, select, other{{n, plural, one{Vous avez été à {n} endroit} other{Vous avez été à {n} endroits}}}}",
+  "historyPlaces": "{day, select, other{{n, plural, one{{name} : {n} endroit} other{{name} : {n} endroits}}}}",
+  "historyMyPlaces": "{day, select, other{{n, plural, one{{n} endroit dans la journée} other{{n} endroits dans la journée}}}}",
   "historyAlways": "{day, select, today{{place, select, home{{name} n’a pas quitté la maison} school{{name} a passé la journée à l’école} other{{name} a passé la journée au travail}}} other{{place, select, home{{name} a passé la journée à la maison} school{{name} a passé la journée à l’école} other{{name} a passé la journée au travail}}}}",
   "historyMeAlways": "{day, select, today{{place, select, home{Vous n’avez pas quitté la maison} school{Vous avez passé la journée à l’école} other{Vous avez passé la journée au travail}}} other{{place, select, home{Vous avez passé la journée à la maison} school{Vous avez passé la journée à l’école} other{Vous avez passé la journée au travail}}}}",
   "historyMoving": "{day, select, other{{name} était en route}}",
@@ -10,6 +10,7 @@
   "historyNight": "Nuit",
   "historyOnFoot": "À pied, {distance}",
   "historyByVehicle": "En véhicule, {distance}",
+  "historySwitchedOff": "Protection désactivée",
   "historyNoRecord": "Rien d’enregistré",
   "historyUnnamed": "Lieu sans nom",
   "historyEmpty": "Rien d’enregistré ce jour-là",
