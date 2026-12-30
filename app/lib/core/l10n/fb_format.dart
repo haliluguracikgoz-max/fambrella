@@ -82,6 +82,12 @@ class FbFormat {
   /// "December 2026"
   String month(DateTime time) => DateFormat.yMMMM(_locale).format(time);
 
+  /// "Dec"
+  String shortMonth(DateTime time) => DateFormat.LLL(_locale).format(time);
+
+  /// Whether one says "December 30" and not "30 December".
+  bool get hasMonthFirst => DateFormat.yMMMMd(_locale).pattern!.startsWith('M');
+
   /// "Sat". Arabic has one letter here: its short names are whole words, which touch each
   /// other above a calendar.
   String shortWeekday(DateTime time) => language == FbLanguage.ar
