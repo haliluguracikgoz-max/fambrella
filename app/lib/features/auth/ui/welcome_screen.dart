@@ -5,12 +5,12 @@ import 'package:fambrella/domain/session/legal.dart';
 import 'package:fambrella/features/auth/data/sign_in.dart';
 import 'package:fambrella/features/auth/ui/language_sheet.dart';
 import 'package:fambrella/features/auth/ui/linked_text.dart';
-import 'package:fambrella/features/auth/ui/welcome_umbrella.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
-/// The first page anybody sees: the promise stands under the umbrella.
+/// The first page anybody sees: one promise under the umbrella, one button. When there is
+/// more to know, somebody was invited or signed out from elsewhere, it stands there
+/// instead of the promise.
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -31,146 +31,144 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: fbSystemBars(context, darkBehind: true),
-    child: Scaffold(
-      backgroundColor: context.colors.ground,
-      body: LayoutBuilder(
-        builder: (context, space) => SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: space.maxHeight),
-            child: const IntrinsicHeight(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: _Umbrella()),
-                  _Promise(),
-                ],
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final session = ref.watch(sessionProvider);
+    final code = ref.watch(keptInviteProvider);
+    final invitation = code == null
+        ? null
+        : ref.watch(invitationProvider(code));
+    final invited = invitation?.valueOrNull;
+    final open = ref.read(openLegalPageProvider);
+
+    // Good news is said large, a reason in the size of a title.
+    final (title, line, isLarge) = switch ((session, invited)) {
+      (_, final invited?) => (invited.title(l10n), invited.line(l10n), true),
+      (SignedOut(wasRemoved: true), _) => (
+        l10n.authOffTitle,
+        l10n.authOffBody,
+        false,
+      ),
+      _ when invitation?.hasValue ?? false => (
+        l10n.coreInviteGone,
+        l10n.authInviteGoneBody,
+        false,
+      ),
+      _ => (l10n.authTagline, null, true),
+    };
+    return FbUmbrellaPage.low(
+      umbrella: FbUmbrella(
+        places: [
+          null,
+          null,
+          if (invited == null)
+            null
+          else
+            FbUmbrellaPlace(
+              id: 'inviter',
+              name: invited.inviterFirstName,
+              face: (size) => FbAvatar(
+                name: invited.inviterName,
+                colorIndex: Invitation.inviterColor,
+                size: size,
               ),
             ),
+        ],
+        lit: 2,
+        edge: FbUmbrella.low(context),
+        opens: true,
+      ),
+      onCanopy: const FbCanopyBar(start: _Language()),
+      children: [
+        const Padding(
+          padding: FbSpace.page,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _WordMark(),
           ),
         ),
-      ),
-    ),
-  );
-}
-
-class _Umbrella extends ConsumerWidget {
-  const _Umbrella();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final type = context.type;
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: MediaQuery.paddingOf(context).top + 208,
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          const WelcomeUmbrella(),
-          SafeArea(
-            bottom: false,
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 6, 0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Fambrella',
-                        style: type.heading.tinted(c.onCanopy),
-                      ),
-                    ),
-                    FbTap(
-                      onTap: () => showLanguageSheet(context),
-                      borderRadius: FbRadius.fieldAll,
-                      child: Semantics(
-                        button: true,
-                        label: context.l10n.authLanguage,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                FbIcons.globe,
-                                size: 20,
-                                color: FbColors.inkOnTint,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                ref.watch(languageProvider).nativeName,
-                                style: type.label.tinted(FbColors.inkOnTint),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+        const SizedBox(height: 16),
+        AnimatedSwitcher(
+          duration: FbMotion.fast,
+          layoutBuilder: (now, before) => Stack(
+            alignment: AlignmentDirectional.bottomStart,
+            children: [...before, ?now],
           ),
-        ],
-      ),
+          child: SizedBox(
+            key: ValueKey(title),
+            width: double.infinity,
+            child: FbStepTitle(title, subtitle: line, isLarge: isLarge),
+          ),
+        ),
+        const SizedBox(height: 28),
+        Padding(
+          padding: FbSpace.page,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FbButton(
+                l10n.authStart,
+                onPressed: () => context.push(Links.signIn),
+              ),
+              const SizedBox(height: FbSpace.item),
+              LinkedText(
+                l10n.authTerms,
+                style: context.type.caption.tinted(context.colors.inkSoft),
+                links: {
+                  'terms': () => open(LegalPage.terms),
+                  'privacy': () => open(LegalPage.privacy),
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _Promise extends ConsumerWidget {
-  const _Promise();
+/// A signature and not a headline.
+class _WordMark extends StatelessWidget {
+  const _WordMark();
+
+  static const _width = 88.0;
+  static const _shape = 3897 / 729;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Fambrella',
+    child: const FbPicture('wordmark', height: _width / _shape),
+  );
+}
+
+/// The language of the app in its own name. Opens the seven there are.
+class _Language extends ConsumerWidget {
+  const _Language();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final type = context.type;
-    final c = context.colors;
-    final session = ref.watch(sessionProvider);
-    final wasRemoved = session is SignedOut && session.wasRemoved;
-    final open = ref.read(openLegalPageProvider);
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 28, 20, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(l10n.authWelcomeTitle, style: type.display),
+    final color = context.colors.onCanopy;
+    return Semantics(
+      button: true,
+      label: context.l10n.authLanguage,
+      child: FbTap(
+        onTap: () => showLanguageSheet(context),
+        borderRadius: FbRadius.fieldAll,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: FbSize.touch),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Icon(FbIcons.globe, size: 20, color: color),
+                const SizedBox(width: 8),
+                Text(
+                  ref.watch(languageProvider).nativeName,
+                  style: context.type.label.tinted(color),
+                ),
+              ],
             ),
-            const SizedBox(height: FbSpace.item),
-            Text(l10n.authWelcomeBody, style: type.body.tinted(c.inkSoft)),
-            if (wasRemoved) ...[
-              const SizedBox(height: FbSpace.x6),
-              FbBanner(
-                tone: FbTone.warn,
-                icon: FbIcons.signOut,
-                title: l10n.authRemovedTitle,
-                message: l10n.authRemovedBody,
-              ),
-            ],
-            const SizedBox(height: FbSpace.group),
-            FbButton(
-              l10n.authStart,
-              onPressed: () => context.push(Links.signIn),
-            ),
-            const SizedBox(height: FbSpace.item),
-            LinkedText(
-              l10n.authTerms,
-              style: type.caption.tinted(c.inkSoft),
-              links: {
-                'terms': () => open(LegalPage.terms),
-                'privacy': () => open(LegalPage.privacy),
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );

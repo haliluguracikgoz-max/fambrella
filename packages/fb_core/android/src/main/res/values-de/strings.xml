@@ -39,8 +39,10 @@
     <string name="fb_core_service_offline_text">Sirene und SOS erreichen dieses Telefon gerade nicht.</string>
     <string name="fb_core_stopped">Dieses Telefon ist nicht mit deiner Familie verbunden</string>
     <string name="fb_core_stopped_text">Android hat die Verbindung beendet. Tippe hier, um dich wieder zu verbinden.</string>
-    <string name="fb_core_revoked">Du bist auf diesem Telefon abgemeldet</string>
-    <string name="fb_core_revoked_text">Deine Familie erreicht dich hier nicht mehr. Öffne die App und melde dich wieder an.</string>
+    <string name="fb_core_ended">Der Schutz ist aus. Wieder einschalten?</string>
+    <string name="fb_core_ended_start">Einschalten</string>
+    <string name="fb_core_revoked">Fambrella schützt dieses Telefon nicht mehr</string>
+    <string name="fb_core_revoked_text">Es wurde von anderswo abgemeldet. Tippe hier, um dich wieder anzumelden.</string>
 
     <!-- After a button in a notification was pressed -->
     <string name="fb_core_action_sending">Wird gesendet</string>

@@ -92,6 +92,12 @@
     "description": "Spoken name of the row of people at the top"
   },
   "coreInvite": "Invite",
+  "coreInviteTitle": "{name} invites you",
+  "coreInviteLine": "To {family}, {role, select, elder{as an elder} child{aged 13–17} caregiver{as a caregiver} helper{as a helper} other{as an adult}}",
+  "@coreInviteLine": {
+    "description": "Below coreInviteTitle: into which family, and as what. {family} is the name the family chose, for example The Millers."
+  },
+  "coreInviteGone": "This invitation is no longer valid",
   "coreNoSignal": "No signal",
   "coreLowBattery": "Low battery",
   "corePhoneOff": "Phone off",
@@ -200,6 +206,20 @@
   "coreNextMonth": "Next month",
   "coreCodeField": "Code",
   "corePaste": "Paste",
+  "corePhotoTitle": "Your photo",
+  "@corePhotoTitle": {
+    "description": "Title of the sheet behind one's own face: take, choose or remove the photo."
+  },
+  "corePhotoTake": "Take a photo",
+  "corePhotoPick": "Choose from gallery",
+  "corePhotoRemove": "Remove photo",
+  "corePhotoPlace": "Position your photo",
+  "@corePhotoPlace": {
+    "description": "Title of the page where the person moves the photo below a ring."
+  },
+  "corePhotoPlaceHow": "What’s inside the ring will show. Drag to move, pinch to zoom.",
+  "corePhotoUse": "Use this photo",
+  "corePhotoBroken": "This photo can’t be opened. Try another one.",
   "coreNoCodeCopied": "There’s no code in what you copied",
   "@coreCodeField": {
     "description": "Spoken name of the field for a code"

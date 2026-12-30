@@ -39,8 +39,10 @@
     <string name="fb_core_service_offline_text">La sirène et les SOS ne peuvent pas arriver sur ce téléphone pour le moment.</string>
     <string name="fb_core_stopped">Ce téléphone n\'est plus relié à votre famille</string>
     <string name="fb_core_stopped_text">Android a coupé la connexion. Touchez pour la rétablir.</string>
-    <string name="fb_core_revoked">Votre session est fermée sur ce téléphone</string>
-    <string name="fb_core_revoked_text">Votre famille ne peut plus vous joindre ici. Ouvrez l\'application et reconnectez-vous.</string>
+    <string name="fb_core_ended">La protection est désactivée. La réactiver ?</string>
+    <string name="fb_core_ended_start">Réactiver</string>
+    <string name="fb_core_revoked">Fambrella ne protège plus ce téléphone</string>
+    <string name="fb_core_revoked_text">Il a été déconnecté depuis un autre endroit. Touchez pour vous reconnecter.</string>
 
     <!-- After a button in a notification was pressed -->
     <string name="fb_core_action_sending">Envoi en cours</string>
