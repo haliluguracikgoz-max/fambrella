@@ -52,7 +52,21 @@ BigLines linesFrom(
 
 /// Fambrella is off on the phone of the other one: what is said waits until they open it
 /// again.
-bool isWaitedFor(Talk talk) => talk.partner?.presence?.isOff ?? false;
+bool isWaitedFor(Talk talk) => talk.partner?.hearsNothing ?? false;
+
+/// The same for everybody who could read it, also in the conversation of the family.
+bool nobodySees(Talk talk) =>
+    talk.others.isNotEmpty && talk.others.every((one) => one.hearsNothing);
+
+/// The id of a message that came back because nobody can write there any more. It says so
+/// only once, so whoever sends has to listen before.
+final refusedForGoodProvider = StreamProvider.autoDispose<String>(
+  (ref) => ref
+      .watch(outboxProvider.notifier)
+      .results
+      .where((result) => result.error?.code == ApiErrorCode.forbidden)
+      .map((result) => result.item.id),
+);
 
 /// The one voice of a page that is lit, or none. First what [isNew] here, then what
 /// waits elsewhere, then the last one that nobody has listened to on this phone.
