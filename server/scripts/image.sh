@@ -39,7 +39,12 @@ health && echo " after $(docker inspect --format '{{.State.StartedAt}}' fb-serve
 echo "user $(docker exec fb-server id --user --name), $(docker image inspect --format '{{.Size}}' fambrella-server | numfmt --to=iec) image, $(docker stats --no-stream --format '{{.MemUsage}}' fb-server) in use"
 
 docker stop --time 12 fb-server >/dev/null
-docker logs fb-server
+log=$(docker logs fb-server 2>&1)
+echo "$log"
 code=$(docker inspect --format '{{.State.ExitCode}}' fb-server)
 echo "stopped with exit code $code"
+if [[ $log == *'"level":"error"'* ]]; then
+  echo 'but the server has logged an error'
+  exit 1
+fi
 [ "$code" = 0 ]
