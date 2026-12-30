@@ -103,7 +103,7 @@ function stayedAt(circle: Circle, stay: Stay): Date {
 }
 
 /** A phone that moves is never quiet for this long. */
-const SILENCE = '60s';
+export const SILENCE = '60s';
 
 /** When a stay that is not confirmed yet counts as an arrival, if nothing more is heard. */
 export const settlesAt = (circle: Circle, stay: Stay): Date =>
