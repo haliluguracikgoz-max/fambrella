@@ -37,14 +37,14 @@ export function kit({ lang = 'tr', dark = false, scale = 1, names = {}, many = f
   const words = (kind, w) => { if (lang === 'de') missing(kind, w); return w; };
 
   function avatar(who, { size = 44, state, canopy = false } = {}) {
-    const p = family[who] ?? { tint: 0 };
+    const p = family[who]; // somebody from outside the family has no colour
     const s = STATES[state];
     const letter = [...name(who)][0].toLocaleUpperCase('tr');
     const b = Math.min(28, Math.max(18, size * 0.42));
     const bx = size + b * 0.22 - b / 2, by = size + b * 0.12 - b / 2;
-    const cls = ['avatar', canopy && 'on-canopy', s?.dim && 'dim', s?.icon && 'has-badge'].filter(Boolean).join(' ');
+    const cls = ['avatar', !p && 'nobody', canopy && 'on-canopy', s?.dim && 'dim', s?.icon && 'has-badge'].filter(Boolean).join(' ');
     const badge = s?.icon ? `<span class="badge${s.warns ? ' warns' : ''}${s.sos ? ' sos' : ''}${s.safe ? ' safe' : ''}${s.plain ? ' plain' : ''}">${icon(s.icon, { fill: s.fill, size: n(b * 0.68) })}</span>` : '';
-    return `<span class="${cls}" style="--a:${size}px;--b:${n(b)}px;--bx:${n(rtl ? size - bx : bx)}px;--by:${n(by)}px;--tint:${tints[p.tint]}"><span class="face">${letter}</span>${badge}</span>`;
+    return `<span class="${cls}" style="--a:${size}px;--b:${n(b)}px;--bx:${n(rtl ? size - bx : bx)}px;--by:${n(by)}px;--tint:${p ? tints[p.tint] : 'var(--plus)'}"><span class="face">${letter}</span>${badge}</span>`;
   }
   /** In the look `many` a list that names the whole family gets six more people, before me. */
   const whole = (list, make = (who) => who) => {
@@ -177,7 +177,7 @@ export function kit({ lang = 'tr', dark = false, scale = 1, names = {}, many = f
     <div class="scroll">${title ? `<header style="padding:4px 20px 20px${end ? ';display:flex;gap:16px;align-items:center' : ''}"><div style="flex:1;min-width:0"><h1 class="title">${title}</h1>${sub ? `<p class="body soft" style="margin-top:4px">${sub}</p>` : ''}</div>${end}</header>` : ''}${body}</div>
     ${bottom ? `<div class="bottom${lined ? ' lined' : ''}">${bottom}</div>` : ''}</div>${gesture()}`;
   /** A sheet over the page it belongs to, like `FbSheet`: question, content, buttons. */
-  const over = (behind, { title, sub, body = '', actions = '' } = {}) => `${behind}<div class="scrim"></div><section class="sheet modal"><div class="handle"></div>${title ? `<header style="padding:4px 20px 0"><h1 class="title" style="text-wrap:balance">${title}</h1>${sub ? `<p class="body soft" style="margin-top:4px">${sub}</p>` : ''}</header>` : ''}${body}${actions ? `<div class="actions">${actions}</div>` : ''}${gesture()}</section>`;
+  const over = (behind, { title, sub, end = '', body = '', actions = '' } = {}) => `${behind}<div class="scrim"></div><section class="sheet modal"><div class="handle"></div>${title ? `<header style="padding:4px 20px 0${end ? ';display:flex;gap:16px;align-items:center' : ''}"><div style="flex:1;min-width:0"><h1 class="title" style="text-wrap:balance">${title}</h1>${sub ? `<p class="body soft" style="margin-top:4px">${sub}</p>` : ''}</div>${end}</header>` : ''}${body}${actions ? `<div class="actions">${actions}</div>` : ''}${gesture()}</section>`;
   /** The first page of a tab. */
   const root = ({ title, actions = '', body = '', tab, time, unread, toast }) => `${statusbar(time)}<div class="page">
     <div class="rootbar${actions ? ' has-actions' : ''}"><h1 class="title grow">${title}</h1>${actions}</div>

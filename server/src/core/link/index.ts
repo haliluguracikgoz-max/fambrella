@@ -180,7 +180,11 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     hush: (userId) =>
       ctx.afterCommit(async () => {
         for (const connection of hub.all()) {
-          if (connection.device.userId === userId && connection.helloBy === null) await refill(connection);
+          if (connection.device.userId !== userId || connection.helloBy !== null) continue;
+          await refill(connection);
+          // Whoever is left out of a silent SOS sees by its last word that the phone is there again. Afterwards it
+          // speaks in the pace of a phone that has just connected, and not in the one it had all the time.
+          hub.ask(connection);
         }
       }),
 

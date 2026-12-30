@@ -4,13 +4,21 @@ import 'package:flutter/material.dart';
 /// Something that scrolls above buttons that stay: its last bit fades while there is more
 /// behind them.
 class FbFadingEnd extends StatefulWidget {
-  const FbFadingEnd({required this.child, this.color, super.key});
+  const FbFadingEnd({
+    required this.child,
+    this.color,
+    this.isOn = true,
+    super.key,
+  });
 
   /// Scrolls from top to bottom.
   final Widget child;
 
   /// What lies behind it, `ground` unless given.
   final Color? color;
+
+  /// False while there are no buttons below it.
+  final bool isOn;
 
   @override
   State<FbFadingEnd> createState() => _FbFadingEndState();
@@ -54,7 +62,7 @@ class _FbFadingEndState extends State<FbFadingEnd> {
                 child: ValueListenableBuilder(
                   valueListenable: _more,
                   builder: (context, more, child) => AnimatedOpacity(
-                    opacity: more ? 1 : 0,
+                    opacity: more && widget.isOn ? 1 : 0,
                     duration: FbMotion.fast,
                     child: child,
                   ),

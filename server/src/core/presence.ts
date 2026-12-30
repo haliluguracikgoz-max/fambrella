@@ -3,10 +3,10 @@ import { GUARD_STATES, RINGERS } from '../db/schema/devices.ts';
 import { PLACE_KINDS } from '../db/schema/places.ts';
 import type { Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
-import { SILENT_AFTER, type Phone } from './phones.ts';
+import type { Phone } from './phones.ts';
 import { Battery, Id, Time } from './shapes.ts';
 import type { Sight } from './sight.ts';
-import { plus } from './time.ts';
+import { later } from './time.ts';
 
 export const PRESENCE_STATES = ['ok', 'low_battery', 'unreachable', 'off', 'paused', 'sos'] as const;
 
@@ -16,7 +16,7 @@ export const Presence = z.object({
   lastSeenAt: Time.nullable(),
   battery: Battery.nullable(),
   ringer: z.enum(RINGERS).nullable(),
-  /** Only for somebody who may see the exact position. */
+  /** Only for somebody who may see the exact position, and `since` not from a time in which they could not. */
   place: z.object({ id: Id, name: z.string(), kind: z.enum(PLACE_KINDS), since: Time }).nullable(),
 });
 export type Presence = z.output<typeof Presence>;
@@ -79,17 +79,11 @@ function combine(phone: Phone | undefined, parts: PresencePart[]): Presence {
 const asSeen = (presence: Presence, sight: Sight | undefined, sos: boolean): Presence => ({
   ...presence,
   state: sos ? 'sos' : presence.state,
-  place: sight?.view === 'precise' ? presence.place : null,
+  place:
+    presence.place && sight?.view === 'precise'
+      ? { ...presence.place, since: later(presence.place.since, sight.since) }
+      : null,
 });
-
-/** What becomes of a state when nothing more is heard from the phone. */
-export function asOutOfReach(presence: Presence, now: Date): Presence {
-  const { state, lastSeenAt } = presence;
-  const isSilent = lastSeenAt !== null && plus(lastSeenAt, SILENT_AFTER) <= now;
-  return isSilent && (state === 'ok' || state === 'low_battery')
-    ? { ...presence, state: 'unreachable' }
-    : presence;
-}
 
 export function createPresence(ctx: Ctx): PresenceService {
   const contributors = new Map<string, (members: Member[]) => Promise<Map<string, PresencePart>>>();
@@ -111,6 +105,13 @@ export function createPresence(ctx: Ctx): PresenceService {
     );
   };
 
+  /** Nor what a silent SOS kept from them. */
+  const withoutSecrets = async (seen: Presence, viewer: Member, subject: Member): Promise<Presence> => {
+    const { place } = seen;
+    if (!place) return seen;
+    return { ...seen, place: { ...place, since: await ctx.emergencies.thereSince(viewer, subject, place) } };
+  };
+
   const presence: PresenceService = {
     contribute(name, fn) {
       if (contributors.has(name)) throw new Error(`Presence already has a part ${name}`);
@@ -122,14 +123,15 @@ export function createPresence(ctx: Ctx): PresenceService {
       const snapshots = await ctx.emergencies.snapshots(viewer, subjects);
       const sights = await ctx.shares.sights(viewer, subjects);
       const known = await ctx.emergencies.known(viewer, subjects);
-      const now = ctx.clock.now();
-      return new Map(
-        [...(await compute(subjects))].map(([id, current]) => {
-          const snapshot = snapshots.get(id);
-          const presence = snapshot ? asOutOfReach(snapshot.presence, now) : current;
-          return [id, asSeen(presence, sights.get(id), known.has(id))];
-        }),
-      );
+      const current = await compute(subjects);
+      const seen = new Map<string, Presence>();
+      for (const subject of subjects) {
+        const { id } = subject;
+        const presence = snapshots.get(id)?.presence ?? current.get(id);
+        if (!presence) continue;
+        seen.set(id, await withoutSecrets(asSeen(presence, sights.get(id), known.has(id)), viewer, subject));
+      }
+      return seen;
     },
 
     async protection(viewer, subject) {
@@ -167,10 +169,14 @@ export function createPresence(ctx: Ctx): PresenceService {
           if (only ? !only.has(viewer.id) : cutOff.has(viewer.id)) continue;
           const seen = cutOff.has(viewer.id)
             ? (await presence.of(viewer, [subject])).get(subject.id)
-            : asSeen(
-                current,
-                sight,
-                hasSos && (await ctx.emergencies.known(viewer, [subject])).has(subject.id),
+            : await withoutSecrets(
+                asSeen(
+                  current,
+                  sight,
+                  hasSos && (await ctx.emergencies.known(viewer, [subject])).has(subject.id),
+                ),
+                viewer,
+                subject,
               );
           if (!seen) continue;
           const { lastSeenAt: _, ...rest } = seen;

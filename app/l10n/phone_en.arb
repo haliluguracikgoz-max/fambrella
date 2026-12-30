@@ -1,0 +1,22 @@
+{
+  "@@locale": "en",
+  "phoneLabel": "Phone",
+  "phoneShort": "This is a short service number, not a person’s number.",
+  "@phoneShort": {
+    "description": "Somebody typed 112, 155 or 911 as the number of a person."
+  },
+  "phoneNoCountry": "Put the country code in front, for example {example}.",
+  "@phoneNoCountry": {
+    "description": "We do not know the country of a number without a “+”."
+  },
+  "phoneTooFew": "This number is missing digits.",
+  "phoneTooMany": "This number has too many digits.",
+  "phoneCheck": "{number}: check the digits again",
+  "@phoneCheck": {
+    "description": "Below the field. We are not sure, the number can be saved all the same."
+  },
+  "phoneCallsOnly": "{number}: for calls only, it gets no texts",
+  "@phoneCallsOnly": {
+    "description": "Below the field: a land line."
+  }
+}

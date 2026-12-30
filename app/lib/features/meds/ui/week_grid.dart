@@ -1,7 +1,6 @@
 import 'package:collection/collection.dart';
-import 'package:fambrella/features/meds/data/dose.dart';
+import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/features/meds/ui/dose_sign.dart';
-import 'package:fambrella/features/meds/ui/meds_words.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -142,7 +141,7 @@ class _DayName extends StatelessWidget {
         children: [
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(context.format.shortWeekday(day), style: style),
+            child: Text(MedsWords.of(context).narrowWeekday(day), style: style),
           ),
           Text('${day.day}', style: style),
         ],

@@ -19,6 +19,13 @@ abstract final class Links {
   /// Name, creating or joining a family, permissions.
   static const start = '/start';
 
+  /// These three belong to the first minutes, and to whoever comes into one more family.
+  static const newFamily = '/start/new';
+  static const joinFamily = '/start/code';
+
+  /// Who sees me in the family on screen, right after joining.
+  static const startSharing = '/start/sharing';
+
   /// The big-button interface.
   static const simple = '/simple';
 
@@ -72,8 +79,15 @@ abstract final class Links {
   /// `fix(Guard.sms)`. Answers with a `bool`.
   static const smsDisclosure = '/sms-disclosure';
 
+  /// Everybody in the family on screen.
+  static const family = '/family';
+
   /// Adding somebody to the family, for example from the "+" of the canopy.
   static const inviteSomebody = '/family/invite';
+
+  /// Who takes over a family whose founder deletes the account. Answers with `true` when
+  /// it is in other hands or deleted: `await context.push<bool>(Links.handover(id))`.
+  static String handover(String familyId) => '/family/handover/$familyId';
 
   static bool isTab(String path) =>
       const {home, messages, emergency, today, menu}.contains(path);

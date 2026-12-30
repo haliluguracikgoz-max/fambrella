@@ -41,12 +41,15 @@ void main() {
       expect(gate(AppStage.noFamily, '${Links.start}/join'), isNull);
       expect(gate(AppStage.noFamily, Links.invite('K7M4QX')), isNull);
       expect(gate(AppStage.noFamily, Links.settings), isNull);
+      // A sign-in on another phone concerns them as well.
+      expect(gate(AppStage.noFamily, Links.devices), isNull);
     });
 
     test('lets the setup explain the position, and others be answered', () {
       expect(gate(AppStage.setup, Links.home), Links.start);
       expect(gate(AppStage.setup, Links.locationDisclosure), isNull);
       expect(gate(AppStage.setup, Links.smsDisclosure), isNull);
+      expect(gate(AppStage.setup, Links.devices), isNull);
       expect(gate(AppStage.setup, Links.checkin('1')), isNull);
       expect(gate(AppStage.setup, Links.timer('1')), isNull);
     });
@@ -63,6 +66,21 @@ void main() {
       expect(gate(AppStage.ready, Links.simple), Links.home);
       expect(gate(AppStage.ready, Links.home), isNull);
       expect(gate(AppStage.ready, Links.invite('K7M4QX')), isNull);
+      expect(gate(AppStage.ready, Links.start), Links.home);
+      expect(gate(AppStage.ready, '${Links.start}/location'), Links.home);
+    });
+
+    test('lets whoever is inside come into one more family', () {
+      for (final path in [
+        Links.newFamily,
+        Links.joinFamily,
+        Links.startSharing,
+      ]) {
+        expect(gate(AppStage.ready, path), isNull, reason: path);
+        expect(gate(AppStage.simple, path), isNull, reason: path);
+        expect(gate(AppStage.setup, path), isNull, reason: path);
+        expect(gate(AppStage.signedOut, path), Links.welcome, reason: path);
+      }
     });
 
     test('does not mistake one address for another', () {
@@ -162,7 +180,7 @@ void main() {
       expect(app.path, Links.member('mehmet'));
     });
 
-    testApp('that Android reports twice opens one page', (tester, app) async {
+    testApp('that is tapped twice opens one page', (tester, app) async {
       await app.open(tester);
       app.read(linkOpenerProvider)
         ..open('fambrella://sharing')

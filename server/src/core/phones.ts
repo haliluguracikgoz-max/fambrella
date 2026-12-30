@@ -3,7 +3,7 @@ import { deviceCalls, devices, deviceState, type Device, type DeviceState } from
 import type { Ctx } from './ctx.ts';
 import type { DeviceCaller } from './identity.ts';
 import type { Battery } from './shapes.ts';
-import { later, plus } from './time.ts';
+import { earlier, later, plus } from './time.ts';
 
 declare module './jobs.ts' {
   interface JobPayload {
@@ -64,6 +64,12 @@ export interface Phones {
   poweredOff(device: { id: string; userId: string }, at: Date, battery: Battery | null): Promise<void>;
   /** The person stopped the protection on this device, or started it again. An older call that comes late is ignored. */
   pause(device: { id: string; userId: string }, change: { at: Date; paused: boolean }): Promise<void>;
+  /**
+   * When somebody may be judged by the silence of their phone, or by what it has not told, if that would be due at
+   * this moment. After a start of the server the phones need a while to come back and to hand in what they kept, so
+   * for 20 minutes nobody is. Deadlines that people have set do not wait.
+   */
+  judgeAt(due: Date): Date;
   /** A new sign-in on this device: what it said before means nothing any more. */
   startAfresh(deviceId: string): Promise<void>;
   /**
@@ -76,19 +82,22 @@ export interface Phones {
 
 /** After so long without a word a phone counts as unreachable. */
 export const SILENT_AFTER = '45m';
+const PATIENCE = '20m';
 
 export function createPhones(ctx: Ctx): Phones {
+  let startedAt = ctx.clock.now();
+
   /** During a silent SOS only those who know of it may notice what the phone really does. Null: everybody. */
   const seenBy = async (userId: string): Promise<string[] | null> => {
     const knowers = await ctx.emergencies.knowers(userId);
     return knowers && [...knowers];
   };
 
-  const watch = (deviceId: string, lastSeenAt: Date) =>
+  const watch = (deviceId: string, runAt = plus(ctx.clock.now(), SILENT_AFTER)) =>
     ctx.jobs.schedule({
       key: `device:${deviceId}:silent`,
       kind: 'device.silent',
-      runAt: plus(lastSeenAt, SILENT_AFTER),
+      runAt,
       payload: { deviceId },
     });
 
@@ -102,7 +111,8 @@ export function createPhones(ctx: Ctx): Phones {
     if (!row || row.revokedAt || row.state.paused || row.state.unreachableSince || row.state.poweredOffAt)
       return;
     const { lastSeenAt } = row.state;
-    if (plus(lastSeenAt, SILENT_AFTER) > ctx.clock.now()) return watch(deviceId, lastSeenAt);
+    const judgeAt = phones.judgeAt(plus(lastSeenAt, SILENT_AFTER));
+    if (judgeAt > ctx.clock.now()) return watch(deviceId, judgeAt);
     await ctx.db
       .update(deviceState)
       .set({ unreachableSince: ctx.clock.now() })
@@ -237,7 +247,7 @@ export function createPhones(ctx: Ctx): Phones {
         unreachableSince: null,
       }));
       const wasAway = Boolean(old?.unreachableSince ?? old?.poweredOffAt);
-      if (!old || wasAway) await watch(device.id, now);
+      if (!old || wasAway) await watch(device.id);
       const looksDifferent = (['batteryPct', 'batteryCharging', 'ringer'] as const).some(
         (name) => news[name] !== undefined && news[name] !== old?.[name],
       );
@@ -268,11 +278,17 @@ export function createPhones(ctx: Ctx): Phones {
             : { paused, pauseChangedAt: at, poweredOffAt: null, unreachableSince: null },
         );
         if (!changed || (old?.paused ?? false) === paused) return;
-        if (!paused) await watch(device.id, ctx.clock.now());
+        if (!paused) await watch(device.id);
         if (!(await phones.isMain(device))) return;
         await ctx.bus.emit('device.paused', { userId: device.userId, deviceId: device.id, at, paused });
         await ctx.presence.changed(device.userId);
       }),
+
+    judgeAt(due) {
+      // In development the clock can be set back.
+      startedAt = earlier(startedAt, ctx.clock.now());
+      return later(due, plus(startedAt, PATIENCE));
+    },
 
     async startAfresh(deviceId) {
       await ctx.db.delete(deviceState).where(eq(deviceState.deviceId, deviceId));
