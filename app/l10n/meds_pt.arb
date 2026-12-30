@@ -78,7 +78,7 @@
   "medsEveryFewDays": "De tantos em tantos dias",
   "medsWeekdays": "De segunda a sexta",
   "medsWeekends": "Nos fins de semana",
-  "medsEveryNDays": "{n, plural, =2{Dia sim, dia não} other{A cada {n} dias}}",
+  "medsEveryNDays": "{n, plural, =2{Dia sim, dia não} one{Todos os dias} other{A cada {n} dias}}",
   "medsFirstDay": "Primeiro dia",
   "medsLastDay": "Último dia",
   "medsNoEnd": "Sem data para acabar",
