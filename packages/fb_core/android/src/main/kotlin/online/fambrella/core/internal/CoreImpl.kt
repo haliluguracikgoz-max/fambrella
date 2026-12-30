@@ -591,6 +591,10 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
             override fun quiet(): Boolean = ports.alert?.quiet?.value == true
             override fun canRing(): Boolean = !quiet() && phone.alarmAudible()
             override fun rings(): Boolean = phone.alarmSounds()
+            override fun onHeardLate(envelopeId: String) {
+                diary.note("heard late")
+                receipt(envelopeId, ReceiptState.Ringing)
+            }
             override fun onPhone(at: Instant): Long = System.currentTimeMillis() - (clock.now() - at.toEpochMilli())
             override fun open(link: String, tag: String?): PendingIntent = openings.intent(link, tag)
             override fun onCancelled(tag: String) {

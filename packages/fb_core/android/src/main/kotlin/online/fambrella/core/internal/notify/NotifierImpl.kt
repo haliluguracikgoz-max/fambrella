@@ -60,6 +60,9 @@ internal class NotifierImpl(
         /** Whether an alarm is heard at this moment. */
         fun rings(): Boolean
 
+        /** The alarm of this envelope is heard at last, after the server was told that it is not, or was told nothing. */
+        fun onHeardLate(envelopeId: String)
+
         /** A moment of the server's clock on the clock of this phone, in milliseconds since 1970. */
         fun onPhone(at: Instant): Long
 
@@ -102,26 +105,32 @@ internal class NotifierImpl(
     private suspend fun ring(tag: String, notification: Notification): Boolean {
         // Nobody else has taken over this alert, so it goes on ringing until somebody looks.
         notification.flags = notification.flags or Notification.FLAG_INSISTENT
+        var heard = false
         for (listenMs in ATTEMPTS) {
             if (!post(tag, notification)) return false
-            if (!host.canRing() || withTimeoutOrNull(listenMs) { while (!host.rings()) delay(LISTEN_MS) } != null) break
-            // Somebody has looked at it meanwhile.
-            if (tray[tag] == null) break
+            if (!host.canRing()) break
+            heard = withTimeoutOrNull(listenMs) { while (!host.rings()) delay(LISTEN_MS) } != null
+            // Or somebody has looked at it meanwhile.
+            if (heard || tray[tag] == null) break
         }
-        scope.launch { keepRinging(tag, envelopeOf(notification)) }
+        scope.launch { keepRinging(tag, envelopeOf(notification), heard) }
         return true
     }
 
     /**
      * Keeps an alarm ringing for a while and then lets it only lie there. Any other notification that makes a sound
-     * ends this one, also that of another app, and during a call it cannot even begin.
+     * ends this one, also that of another app, and during a call it cannot even begin. [known] says whether the server
+     * knows that it is heard.
      */
-    private suspend fun keepRinging(tag: String, envelopeId: String?) {
-        var heard = false
+    private suspend fun keepRinging(tag: String, envelopeId: String?, known: Boolean) {
+        var heard = known
         for (second in 1..RING_SECONDS) {
             delay(1_000)
             val now = ringing(tag, envelopeId) ?: return
-            if (host.rings()) heard = true
+            if (host.rings()) {
+                if (!heard) envelopeId?.let(host::onHeardLate)
+                heard = true
+            }
             // On a phone that does not say what it plays the sound must not stutter.
             else if (host.canRing() && (heard || second % 10 == 0)) post(tag, now)
         }
@@ -138,7 +147,7 @@ internal class NotifierImpl(
 
     /** Goes on with the alarms that rang when this process was killed. Without this nobody would ever end them. */
     fun resume() {
-        for (item in tray.items()) if (isAlarm(item.notification)) scope.launch { keepRinging(item.tag, envelopeOf(item.notification)) }
+        for (item in tray.items()) if (isAlarm(item.notification)) scope.launch { keepRinging(item.tag, envelopeOf(item.notification), known = false) }
     }
 
     private suspend fun addPhoto(envelope: Envelope, face: Face) {
