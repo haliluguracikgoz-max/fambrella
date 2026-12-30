@@ -140,8 +140,9 @@ void main() {
 
     app.router.pop();
     // Until the last message has gone.
-    await tester.pump(const Duration(seconds: 10));
-    await wait(tester);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
     push(
       app,
       _PageInMemory(

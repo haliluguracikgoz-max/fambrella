@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fambrella/modules/lists/list_row.dart';
 import 'package:flutter/material.dart';
 
@@ -377,9 +379,13 @@ void main() {
       await tester.tap(find.text(app.l10n.listsRemove));
       await sink(tester);
       expect(shown(tester), isEmpty);
+
+      // Meanwhile one can go on writing.
+      await tester.tap(find.byType(TextField));
+      await write(tester, 'Yoğurt');
       await tester.tap(find.text(app.l10n.listsUndo));
       await sink(tester);
-      expect(shown(tester), ['Süt 2']);
+      expect(shown(tester), unorderedEquals(['Süt 2', 'Yoğurt']));
     });
 
     testApp('a new list opens at once', (tester, app) async {
@@ -447,21 +453,21 @@ void main() {
         ],
       );
       await app.open(tester, path: Links.today);
-      app.router.push('/lists/tasks');
+      unawaited(app.router.push('/lists/tasks'));
       await tester.settle();
       expect(find.text('İşler'), findsWidgets);
       expect(tester.testTextInput.isVisible, isTrue);
       await write(tester, 'Faturayı öde');
       await sink(tester);
       expect(shown(tester), ['Faturayı öde']);
-      expect(sent(app, tasks, 'due'), ['2026-12-30']);
+      expect(sent(app, tasks, 'dueAt'), ['2026-12-30']);
       expect(app.server.called('POST $familyPath/lists'), isEmpty);
     });
 
     testApp('a family without a list for it gets one', (tester, app) async {
       final lists = teachLists(app, lists: []);
       await app.open(tester, path: Links.today);
-      app.router.push('/lists/tasks');
+      unawaited(app.router.push('/lists/tasks'));
       await tester.settle();
       await write(tester, 'Faturayı öde');
       await sink(tester);

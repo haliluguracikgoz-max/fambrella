@@ -101,6 +101,18 @@ void main() {
   );
   shotScreen(
     'lists',
+    'taken off',
+    Links.list('market'),
+    looks: twoLooks,
+    prepare: teachLists,
+    act: (tester, app) async {
+      await tester.longPress(findLine('item-7'));
+      await tester.settle();
+      await tester.tap(find.text(app.l10n.listsRemove));
+    },
+  );
+  shotScreen(
+    'lists',
     'late and long',
     Links.list('todo'),
     looks: const [Look.tr, Look.trHuge],

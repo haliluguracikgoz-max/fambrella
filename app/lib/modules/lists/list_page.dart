@@ -57,6 +57,7 @@ class ListPage extends ConsumerStatefulWidget {
 
 class _ListPageState extends ConsumerState<ListPage> {
   final _rows = GlobalKey<GlidingRowsState>();
+  final _field = GlobalKey();
 
   /// Deleted by this person: the page keeps its face until it is closed.
   AsyncValue<Cached<FamilyList>>? _deleted;
@@ -182,11 +183,13 @@ class _ListPageState extends ConsumerState<ListPage> {
     );
   }
 
+  /// Above the field: whoever has taken something off often writes the next thing at once.
   void _offerUndo(String text, Future<void> Function() undo) => showFbToast(
     context,
     text,
     actionLabel: context.l10n.listsUndo,
     onAction: () => unawaited(undo()),
+    above: 12 + (_field.currentContext?.size?.height ?? 0),
   );
 
   Future<void> _openMenu(FamilyList list) => showFbSheet<void>(
@@ -285,6 +288,7 @@ class _ListPageState extends ConsumerState<ListPage> {
           bottom: list == null
               ? null
               : ListField(
+                  key: _field,
                   list: list,
                   usual: widget.usual,
                   isWriting: widget.isWriting,
