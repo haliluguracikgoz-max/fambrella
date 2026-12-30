@@ -21,7 +21,7 @@
   "safeTitle": "{name} güvende",
   "safeBody": "SOS bitti, güvende olduğunu kendisi bildirdi.",
   "mistakeTitle": "Yanlış alarm",
-  "mistakeBody": "{name} SOS düğmesine yanlışlıkla bastığını bildirdi.",
+  "mistakeBody": "{name} SOS butonuna yanlışlıkla bastığını bildirdi.",
   "endedTitle": "SOS bitti: {name}",
   "endedBody": "{by} sonlandırdı. {name} güvende olduğunu henüz onaylamadı.",
   "helpedBody": "{by} yardımın ulaştığını bildirdi. {name} güvende olduğunu henüz onaylamadı.",
