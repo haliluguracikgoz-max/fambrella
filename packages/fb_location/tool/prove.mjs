@@ -595,25 +595,65 @@ const steps = {
     await putHome();
   },
 
-  /** The switch for location in the quick settings, and what Android's permission screen can do. */
+  /**
+   * The switch for location in the quick settings, and what Android's permission screen can do, while the phone lies in
+   * the dark. The family has to hear the truth: that the phone may not look, and never an old place as a new one.
+   */
   async access() {
+    /** After how many seconds the server knows that these two are [states], from a sign of life or from the greeting. */
+    const told = async (since, states) => {
+      const isIt = (all) => all && Object.entries(states).every(([guard, state]) => all[guard] === state);
+      const when = await until(async () => {
+        const link = (await mock('state'))?.links.find((l) => Date.parse(l.openedAt) >= since && isIt(l.protection));
+        const life = (await calls('/device/heartbeat', since)).find((c) => isIt(c.body.protection));
+        const times = [link?.openedAt, life?.at].filter(Boolean).map((t) => Date.parse(t));
+        return times.length ? Math.min(...times) : null;
+      }, 120_000, 1000);
+      return when && (when - since) / 1000;
+    };
+    /** Drives away with a phone that may not look, and is put back home. */
+    const goesUnseen = async () => {
+      const since = Date.now();
+      await leave([HOME[0] + 0.004, HOME[1]], CAR);
+      await sleep(20_000);
+      const seen = [...await arrived(since), ...await crossings(since)];
+      result('… somebody drives away, and no place is claimed', !seen.length);
+      if (seen.length) say(`it claims ${seen.map((p) => p.kind ?? `${p.source}, ${metres(p.spot, where(p.recorded).at).toFixed(0)} m off`).join('; ')}`);
+      await putHome();
+    };
+
+    await screenOff();
     let since = Date.now();
     await sh('cmd location set-location-enabled false');
-    result('location switched off: the server knows after', await heartbeat(since), 40, ' s');
+    result('location switched off: the server knows after', await told(since, { location: 'missing' }), 40, ' s');
     say(`the notification: ${await shown()}`);
+    await goesUnseen();
     await picture('location-off');
     since = Date.now();
     await sh('cmd location set-location-enabled true');
-    result('switched on again: the server knows after', await heartbeat(since), 40, ' s');
+    result('switched on again: the server knows after', await told(since, { location: 'ok' }), 40, ' s');
+    result('… a position after', await position(since, () => true, 90_000).then((p) => p && (p.came - since) / 1000), 90, ' s');
     result('… Google watches the places again', await until(async () => (await noted(since, /^watches/)).length, 60_000, 1000));
 
-    for (const [name, what] of [['ACCESS_BACKGROUND_LOCATION', 'only while the app is open'], ['ACCESS_FINE_LOCATION', 'only roughly'], ['ACCESS_COARSE_LOCATION', 'not at all']]) {
+    for (const [name, what, states] of [
+      ['ACCESS_BACKGROUND_LOCATION', 'only while the app is open', { location: 'ok', backgroundLocation: 'missing' }],
+      ['ACCESS_FINE_LOCATION', 'only roughly', { location: 'missing', backgroundLocation: 'ok' }],
+      ['ACCESS_COARSE_LOCATION', 'not at all', { location: 'missing', backgroundLocation: 'missing' }],
+    ]) {
+      if (name === 'ACCESS_FINE_LOCATION') await permission('ACCESS_BACKGROUND_LOCATION', true);
       since = Date.now();
       await permission(name, false);
-      if (name === 'ACCESS_FINE_LOCATION') await permission('ACCESS_BACKGROUND_LOCATION', true);
-      result(`allowed ${what}: Android ends the process, connected again`, await connected(since, 180_000));
+      // Android's own screen takes both away.
+      if (name === 'ACCESS_COARSE_LOCATION') await permission('ACCESS_BACKGROUND_LOCATION', false);
+      result(`allowed ${what}: Android ends the process, the server knows after`, await told(since, states), 60, ' s');
       await sleep(5000);
       say(`the notification: ${await shown()}`);
+      if (name === 'ACCESS_FINE_LOCATION') {
+        const rough = await position(since, () => true, 60_000);
+        say(rough ? `a rough position arrives, said to be ${rough.accuracy} m` : 'no rough position in a minute');
+        continue;
+      }
+      await goesUnseen();
       await picture(`permission-${name.split('_')[1].toLowerCase()}`);
       if (name === 'ACCESS_BACKGROUND_LOCATION') {
         const opened = Date.now();
@@ -621,16 +661,14 @@ const steps = {
         await sh(`am start -W -n ${APP}/.MainActivity`);
         result('… with the app open there are positions', await position(opened));
         await screenOff();
-      } else if (name === 'ACCESS_FINE_LOCATION') {
-        const rough = await position(since, () => true, 120_000);
-        result('… a rough position arrives, metres of error', rough?.accuracy);
       }
     }
     for (const name of ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'ACCESS_BACKGROUND_LOCATION']) await permission(name, true);
     since = Date.now();
     await open('harness/sync');
     await screenOff();
-    result('allowed again: a good position after', await position(since, (p) => p.accuracy < 50).then((p) => p && (p.recorded - since) / 1000), 60, ' s');
+    result('allowed again: a good position after', await position(since, (p) => p.accuracy < 50, 90_000).then((p) => p && (p.recorded - since) / 1000), 60, ' s');
+    result('… the server knows after', await told(since, { location: 'ok', backgroundLocation: 'ok' }), 60, ' s');
     say(`the notification: ${await shown()}`);
   },
 
