@@ -57,7 +57,9 @@ class TrialPage extends ConsumerWidget {
         purchase?.words(l10n, isOpen: true, isChild: desk.isForChild) ??
         (
           title: licence.stateIn(l10n, context.format) ?? l10n.licenceTitle,
-          line: desk.product.afterTrial(l10n),
+          line:
+              '${desk.product.afterTrial(l10n)} '
+              '${licence.withoutPaying(l10n)}',
         );
     Widget page({Widget? more, Widget? bottom}) => FbUmbrellaPage.high(
       umbrella: _mine(context, ref),
@@ -179,6 +181,8 @@ class ActivePage extends ConsumerWidget {
       title: _paidTitle(l10n, licence),
       subtitle: next == null
           ? null
+          : purchase == null && desk != null
+          ? '$next. ${licence.withoutPaying(l10n)}'
           : [next, if (price != null) format.isolate(price)].join(' · '),
       bottom: bottom,
       // The offer says itself for whom it is.

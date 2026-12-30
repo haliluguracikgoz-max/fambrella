@@ -39,8 +39,34 @@ void main() {
     'licence',
     'trial',
     Links.licence,
-    looks: const [...Look.all, Look.trLarge],
+    looks: const [...Look.all, Look.trLarge, Look.arDark, Look.arHuge],
     prepare: store(),
+  );
+  shotScreen(
+    'licence',
+    'trial-long',
+    Links.licence,
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
+    prepare: over(longTrialJson),
+  );
+  shotScreen(
+    'licence',
+    'opened-again',
+    Links.licence,
+    looks: const [Look.tr, Look.trHuge],
+    prepare: over(endedJson),
+    act: (tester, app) async {
+      setLicence(app, longTrialJson);
+      app.server.emit('licence.changed', longTrialJson);
+      await tester.settle();
+    },
   );
   shotScreen(
     'licence',
@@ -53,14 +79,28 @@ void main() {
     'licence',
     'no-store',
     Links.licence,
-    looks: const [Look.tr, Look.deLarge],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: store((shop) => shop.problem = ShopProblem.noStore),
   );
   shotScreen(
     'licence',
     'trial-pending',
     Links.licence,
-    looks: const [Look.tr],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: store((shop) => shop.bought = Checkout.waits),
     act: subscribe,
   );
@@ -68,28 +108,49 @@ void main() {
     'licence',
     'ended',
     Links.licence,
-    looks: const [...Look.all, Look.trLarge],
+    looks: const [...Look.all, Look.trLarge, Look.arDark, Look.arHuge],
     prepare: over(endedJson),
   );
   shotScreen(
     'licence',
     'ended-year',
     Links.licence,
-    looks: const [Look.tr],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: over(endedYearJson),
   );
   shotScreen(
     'licence',
     'ended-without-alarms',
     Links.licence,
-    looks: const [Look.tr, Look.ar],
-    prepare: over({...endedJson, 'alarms': false}),
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
+    prepare: over(endedWithoutAlarmsJson),
   );
   shotScreen(
     'licence',
     'pending',
     Links.licence,
-    looks: const [Look.tr],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: over(endedJson, (shop) => shop.bought = Checkout.waits),
     act: subscribe,
   );
@@ -97,7 +158,14 @@ void main() {
     'licence',
     'paid',
     Links.licence,
-    looks: const [Look.tr],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: over(endedJson),
     act: (tester, app) async {
       await subscribe(tester, app);
@@ -132,7 +200,7 @@ void main() {
     'simple-failed',
     Links.licence,
     me: 'nermin',
-    looks: const [Look.tr],
+    looks: const [...Look.all, Look.trLarge, Look.arDark, Look.arHuge],
     prepare: (app) {
       setLicence(app, endedJson, me: 'nermin');
       useBigButtons(app);
@@ -145,7 +213,14 @@ void main() {
     'simple-pending',
     Links.licence,
     me: 'nermin',
-    looks: const [Look.tr],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: (app) {
       setLicence(app, endedJson, me: 'nermin');
       useBigButtons(app);
@@ -157,7 +232,14 @@ void main() {
     'licence',
     'other-account',
     Links.licence,
-    looks: const [Look.tr, Look.deLarge, Look.ar],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: over(endedJson, (shop) => shop.bought = Checkout.elsewhere),
     act: subscribe,
   );
@@ -165,7 +247,14 @@ void main() {
     'licence',
     'opened',
     Links.licence,
-    looks: const [Look.tr, Look.trDark],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: over(endedJson),
     act: (tester, app) async {
       setLicence(app, paidLicenceJson());
@@ -177,7 +266,7 @@ void main() {
     'simple',
     Links.licence,
     me: 'nermin',
-    looks: const [...Look.all, Look.trLarge],
+    looks: const [...Look.all, Look.trLarge, Look.arDark, Look.arHuge],
     prepare: (app) {
       setLicence(app, endedJson, me: 'nermin');
       useBigButtons(app);
@@ -188,14 +277,21 @@ void main() {
     'licence',
     'active',
     Links.licence,
-    looks: const [Look.tr, Look.trDark, Look.deLarge, Look.ar],
+    looks: const [...Look.all, Look.trLarge, Look.arDark, Look.arHuge],
     prepare: over(paidLicenceJson()),
   );
   shotScreen(
     'licence',
     'settings-closed',
     Links.licence,
-    looks: const [Look.tr],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: over(endedJson),
     act: (tester, app) => tester.tap(find.byTooltip(app.l10n.settingsTitle)),
   );
@@ -204,7 +300,7 @@ void main() {
     'child',
     Links.licence,
     me: 'zeynep',
-    looks: const [...Look.all, Look.trLarge],
+    looks: const [...Look.all, Look.trLarge, Look.arDark, Look.arHuge],
     prepare: store(),
   );
   shotScreen(
@@ -212,7 +308,7 @@ void main() {
     'child-ended',
     Links.licence,
     me: 'zeynep',
-    looks: const [Look.tr, Look.trDark, Look.deLarge],
+    looks: const [...Look.all, Look.trLarge, Look.arDark, Look.arHuge],
     prepare: child(endedOnceJson),
   );
   shotScreen(
@@ -220,7 +316,7 @@ void main() {
     'child-simple',
     Links.licence,
     me: 'zeynep',
-    looks: const [Look.tr, Look.deLarge, Look.ar],
+    looks: const [...Look.all, Look.trLarge, Look.arDark, Look.arHuge],
     prepare: (app) {
       child(endedJson)(app);
       useBigButtons(app, me: 'zeynep');
@@ -231,7 +327,14 @@ void main() {
     'child-waits',
     Links.licence,
     me: 'zeynep',
-    looks: const [Look.tr, Look.deLarge],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: child(endedJson, (shop) => shop.bought = Checkout.waits),
     act: buy,
   );
@@ -240,7 +343,14 @@ void main() {
     'child-waits-trial',
     Links.licence,
     me: 'zeynep',
-    looks: const [Look.tr, Look.ar],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: store((shop) => shop.bought = Checkout.waits),
     act: buy,
   );
@@ -249,7 +359,14 @@ void main() {
     'child-active',
     Links.licence,
     me: 'zeynep',
-    looks: const [Look.tr, Look.trDark],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: child(paidYearJson()),
   );
   shotScreen(
@@ -257,7 +374,7 @@ void main() {
     'child-next-year',
     Links.licence,
     me: 'zeynep',
-    looks: const [Look.tr, Look.deLarge],
+    looks: const [...Look.all, Look.trLarge, Look.arDark, Look.arHuge],
     prepare: child(yearNearlyOverJson),
   );
   shotScreen(
@@ -265,7 +382,14 @@ void main() {
     'child-next-year-waits',
     Links.licence,
     me: 'zeynep',
-    looks: const [Look.tr],
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.trLarge,
+      Look.trHuge,
+      Look.ar,
+      Look.arHuge,
+    ],
     prepare: child(yearNearlyOverJson, (shop) => shop.bought = Checkout.waits),
     act: buy,
   );

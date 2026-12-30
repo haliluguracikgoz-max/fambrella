@@ -27,7 +27,7 @@ class _LicencePageState extends ConsumerState<LicencePage> {
   /// How the last try ended, until the next one: a [Checkout] or a [ShopError].
   Object? _ended;
 
-  /// The state from which it became a paid one before the eyes of the person.
+  /// The state from which it was paid or opened again before the eyes of the person.
   LicenceState? _openedFrom;
   ApiError? _problem;
 
@@ -37,9 +37,11 @@ class _LicencePageState extends ConsumerState<LicencePage> {
     // Whoever comes back from the store may have paid there.
     _lifecycle = AppLifecycleListener(onShow: _lookAgain);
     ref.listenManual(licenceProvider, (before, now) {
-      if (now?.state == LicenceState.active &&
-          before != null &&
-          before.state != LicenceState.active) {
+      if (before == null || now == null || !now.isOpen) return;
+      final isPaid =
+          now.state == LicenceState.active &&
+          before.state != LicenceState.active;
+      if (isPaid || !before.isOpen) {
         setState(() => _openedFrom = before.state);
       }
     });
@@ -205,9 +207,10 @@ class _LicencePageState extends ConsumerState<LicencePage> {
   );
 
   Widget _form(Licence licence) {
-    if (_openedFrom case final from?
-        when licence.state == LicenceState.active) {
-      return OpenedPage(licence, wasClosed: from == LicenceState.ended);
+    final wasClosed = _openedFrom == LicenceState.ended;
+    if (wasClosed && licence.isOpen ||
+        _openedFrom != null && licence.state == LicenceState.active) {
+      return OpenedPage(licence, wasClosed: wasClosed);
     }
     // Nothing is for sale, so the store need not be asked.
     if (licence.state == LicenceState.active && !licence.isYearNearlyOver) {

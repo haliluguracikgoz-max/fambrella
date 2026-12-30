@@ -114,7 +114,8 @@ class _Gear extends StatelessWidget {
 }
 
 /// The same for somebody with the big buttons: what is, what it needs, one button. Help
-/// stays where it always is.
+/// stays where it always is. In very large letters the button comes first, so that nobody
+/// has to scroll for the price.
 class BigClosedPage extends ConsumerWidget {
   const BigClosedPage(
     this.licence,
@@ -134,6 +135,12 @@ class BigClosedPage extends ConsumerWidget {
     final c = context.colors;
     final number = ref.watch(emergencyNumberProvider).valueOrNull ?? '112';
     final large = t.heading.copyWith(fontWeight: FontWeight.w500);
+    final sells = purchase == null && desk.hasStore;
+    final isHuge = context.textScale >= 1.6;
+    final needed = Semantics(
+      liveRegion: desk.trouble != null,
+      child: _Balanced(desk.trouble ?? desk.product.needed(l10n), large),
+    );
     return RolledPage(
       bar: Row(
         children: [
@@ -183,23 +190,24 @@ class BigClosedPage extends ConsumerWidget {
               else if (!desk.hasStore)
                 NoStore(desk, style: large)
               else ...[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: FbSpace.x2),
-                  child: Semantics(
-                    liveRegion: desk.trouble != null,
-                    child: _Balanced(
-                      desk.trouble ?? desk.product.needed(l10n),
-                      large,
-                    ),
+                if (!isHuge)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: FbSpace.x2),
+                    child: needed,
                   ),
-                ),
                 _BuyTile(desk),
-                _Balanced(desk.product.bigNote(l10n), t.body.tinted(c.inkSoft)),
+                if (isHuge) needed,
+                _Balanced(
+                  '${desk.product.bigNote(l10n)} '
+                  '${licence.withoutPaying(l10n)}',
+                  t.body.tinted(c.inkSoft),
+                ),
               ],
-              const SizedBox(height: FbSpace.item),
+              if (!sells) const SizedBox(height: FbSpace.item),
             ],
           ),
         ),
+        if (sells) const LegalLinks(isLarge: true),
       ],
     );
   }

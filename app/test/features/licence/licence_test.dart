@@ -37,13 +37,44 @@ void main() {
       expect(find.text('Yıllık abonelik'), findsOneWidget);
       expect(find.text('₺249,99'), findsOneWidget);
       expect(find.textContaining('ayse@example.com için'), findsOneWidget);
-      expect(find.textContaining('Yılın bugün başlar.'), findsOneWidget);
+      expect(
+        find.textContaining('Bugün ödersin ve yılın bugün başlar.'),
+        findsOneWidget,
+      );
       expect(find.textContaining('her yıl yenilenir'), findsOneWidget);
       expect(find.textContaining('kendi aboneliği'), findsOneWidget);
 
       await tester.tap(find.byTooltip(app.l10n.coreClose));
       await tester.settle();
       expect(app.path, Links.home);
+    });
+
+    testApp('while the app is tried out they last for weeks', (
+      tester,
+      app,
+    ) async {
+      setLicence(app, longTrialJson);
+      final shop = FakeShop(app);
+      app.server.answer(refresh, paidLicenceJson());
+      await app.open(tester, path: Links.settings);
+      await tester.settle();
+      expect(find.text('Ücretsiz, son gün 22 Şubat'), findsOneWidget);
+      await tester.tap(find.text('Abonelik'));
+      await tester.settle();
+      expect(find.text('Ücretsiz, son gün 22 Şubat'), findsOneWidget);
+      // Whoever is in no hurry learns what paying today means.
+      expect(find.textContaining('Bugün ödersin'), findsOneWidget);
+      await tester.tap(button('Abone ol'));
+      await tester.settle();
+      expect(shop.calls, contains(('buy subscription', licenceId)));
+      expect(find.text('Aboneliğin açık'), findsOneWidget);
+
+      // What was bought with a test card is over after half an hour.
+      setLicence(app, longTrialJson);
+      app.server.emit('licence.changed', longTrialJson);
+      await tester.settle();
+      expect(find.text('Ücretsiz, son gün 22 Şubat'), findsOneWidget);
+      expect(isOn(tester, 'Abone ol'), isTrue);
     });
 
     testApp('buys for the licence, and says it when the server knows', (
@@ -380,21 +411,51 @@ void main() {
       await app.open(tester, path: Links.home, leadsTo: Links.licence);
       expect(find.text('Fambrella bu telefonda kapalı'), findsOneWidget);
       expect(
-        find.text('Ücretsiz günlerin 29 Aralık günü bitti.'),
+        find.text(
+          'Ücretsiz günlerin 29 Aralık günü bitti. '
+          'Yeniden açmak için yıllık abonelik gerekir.',
+        ),
         findsOneWidget,
       );
       expect(find.textContaining('SOS yine çalışır'), findsOneWidget);
       expect(find.byTooltip(app.l10n.coreClose), findsNothing);
       // It is not the free days any more, so nothing is said about them.
-      expect(find.textContaining('Yılın bugün başlar'), findsNothing);
+      expect(find.textContaining('yılın bugün başlar'), findsNothing);
     });
 
     testApp('a year reads differently from the free days', (tester, app) async {
       setLicence(app, endedYearJson);
       FakeShop(app);
+      final opened = watchOutside(app);
       await app.open(tester, path: Links.home, leadsTo: Links.licence);
-      expect(find.text('Aboneliğin 29 Aralık günü bitti.'), findsOneWidget);
+      expect(
+        find.textContaining('Aboneliğin 29 Aralık günü bitti.'),
+        findsOneWidget,
+      );
+      // Google may still be trying to collect the money, so the way to end it stays.
+      await tester.tap(find.byTooltip(app.l10n.settingsTitle));
+      await tester.settle();
+      await tester.tap(find.text('Aboneliği yönet'));
+      expect(opened.single.path, '/store/account/subscriptions');
     });
+
+    testApp(
+      'it opens again without a payment, when the free days begin later',
+      (tester, app) async {
+        setLicence(app, endedJson);
+        FakeShop(app);
+        await app.open(tester, path: Links.home, leadsTo: Links.licence);
+        setLicence(app, longTrialJson);
+        app.server.emit('licence.changed', longTrialJson);
+        await tester.settle();
+        expect(find.text('Şemsiyen açık'), findsOneWidget);
+        expect(find.text('Ücretsiz, son gün 22 Şubat'), findsOneWidget);
+        expect(button('Abone ol'), findsNothing);
+        await tester.tap(button(app.l10n.coreContinue));
+        await tester.settle();
+        expect(app.path, Links.home);
+      },
+    );
 
     testApp('it closes at once, and without a word from the clock', (
       tester,
@@ -463,7 +524,7 @@ void main() {
       tester,
       app,
     ) async {
-      setLicence(app, {...endedJson, 'alarms': false});
+      setLicence(app, endedWithoutAlarmsJson);
       FakeShop(app);
       await app.open(tester, path: Links.home, leadsTo: Links.licence);
       expect(
@@ -586,7 +647,7 @@ void main() {
       expect(find.text('₺249,99'), findsOneWidget);
       expect(
         find.text(
-          'Kendiliğinden yenilenmez. Kalan günlerin bitince başlar. '
+          'Kendiliğinden yenilenmez. Elindeki günlerin üstüne eklenir. '
           'Annen, baban veya vasin onaylayabilir ya da ödeyebilir.',
         ),
         findsOneWidget,
@@ -635,9 +696,12 @@ void main() {
       setLicence(app, endedOnceJson, me: 'zeynep');
       FakeShop(app);
       await app.open(tester, path: Links.home, leadsTo: Links.licence);
-      expect(find.text('Ödediğin yıl 29 Aralık günü bitti.'), findsOneWidget);
-      // No days are left that it could wait for.
-      expect(find.textContaining('Kalan günlerin'), findsNothing);
+      expect(
+        find.textContaining('Ödediğin yıl 29 Aralık günü bitti.'),
+        findsOneWidget,
+      );
+      // No days are left to which it could be added.
+      expect(find.textContaining('Elindeki günlerin'), findsNothing);
       expect(words(tester), isNot(contains('abone')));
     });
 
@@ -693,7 +757,7 @@ void main() {
       await tester.settle();
       expect(find.text('Yılın ödendi'), findsWidgets);
       expect(
-        find.textContaining('Kalan günlerin bitince başlar.'),
+        find.textContaining('Elindeki günlerin üstüne eklenir.'),
         findsOneWidget,
       );
       app.server.answer(
@@ -733,6 +797,107 @@ void main() {
       expect(find.text('Ödendi, son gün 5 Ocak 2028'), findsOneWidget);
       expect(find.text('Abonelik'), findsNothing);
     });
+  });
+
+  // Google's rule for everything that is sold, see `store/console/subscription.md` 7.
+  group('whoever reads the page knows', () {
+    const large = [Look.tr, Look.trHuge, Look.arHuge, Look.deLarge];
+    final forms = <String, (String, Json)>{
+      'during the free days': ('ayse', licenceJson()),
+      'when they are over': ('ayse', endedJson),
+      'when a year is over': ('ayse', endedYearJson),
+      'from 13 to 17': ('zeynep', licenceJson()),
+      'from 13 to 17, when it is over': ('zeynep', endedOnceJson),
+      'before a single year ends': ('zeynep', yearNearlyOverJson),
+    };
+    for (final MapEntry(key: form, value: (me, licence)) in forms.entries) {
+      for (final isSimple in [false, if (licence['state'] == 'ended') true]) {
+        for (final look in large) {
+          testApp(
+            'what it costs, how long, and what works without it: '
+            '$form${isSimple ? ', big buttons' : ''}, $look',
+            me: me,
+            look: look,
+            (tester, app) async {
+              final l10n = app.l10n;
+              final isOnce = me == 'zeynep';
+              setLicence(app, licence, me: me);
+              if (isSimple) useBigButtons(app, me: me);
+              FakeShop(app);
+              await app.open(tester, path: Links.licence);
+              await tester.settle();
+              Matcher once() => findsOneWidget;
+              expect(find.textContaining('₺249,99'), once());
+              expect(
+                find.textContaining(
+                  isSimple
+                      ? isOnce
+                            ? l10n.licenceOncePrice(price: '₺249,99')
+                            : l10n.licencePerYear(price: '₺249,99')
+                      : isOnce
+                      ? l10n.licenceOnce
+                      : l10n.licenceYearly,
+                ),
+                findsWidgets,
+              );
+              expect(
+                find.textContaining(
+                  isOnce
+                      ? l10n.licenceOnceRenews
+                      : isSimple
+                      ? l10n.licenceBigNote
+                      : l10n.licenceRenews,
+                ),
+                once(),
+              );
+              if (licence['state'] == 'ended' && !isSimple) {
+                expect(find.text(l10n.licenceStopped), once());
+                expect(find.text(l10n.licenceSosWorks), once());
+              } else {
+                expect(find.textContaining(l10n.licenceWithout), once());
+              }
+              expect(find.text(l10n.licenceTerms), once());
+              expect(find.text(l10n.licencePrivacy), once());
+            },
+          );
+        }
+      }
+    }
+
+    testApp('where the alarms are closed too, that nothing works', (
+      tester,
+      app,
+    ) async {
+      setLicence(app, licenceJson(alarmsWhenOff: false));
+      FakeShop(app);
+      await app.open(tester, path: Links.licence);
+      await tester.settle();
+      expect(find.textContaining('SOS da çalışmaz'), findsOneWidget);
+      expect(find.textContaining('yalnızca SOS'), findsNothing);
+    });
+
+    for (final language in FbLanguage.values) {
+      testApp(
+        'the price without scrolling, however large the letters: '
+        '${language.code}',
+        me: 'nermin',
+        look: Look(language: language, textScale: 2),
+        (tester, app) async {
+          setLicence(app, endedJson, me: 'nermin');
+          useBigButtons(app);
+          FakeShop(app);
+          await app.open(tester, path: Links.licence);
+          await tester.settle();
+          final help = tester.getRect(find.byType(FbHold)).top;
+          for (final words in [
+            app.l10n.licenceSubscribe,
+            app.l10n.licencePerYear(price: '₺249,99'),
+          ]) {
+            expect(tester.getRect(find.text(words)).bottom, lessThan(help));
+          }
+        },
+      );
+    }
   });
 
   testApp('the settings say it in one row', (tester, app) async {
