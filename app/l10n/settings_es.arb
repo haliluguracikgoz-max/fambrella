@@ -1,0 +1,12 @@
+{
+  "@@locale": "es",
+  "settingsTitle": "Ajustes",
+  "settingsLanguage": "Idioma",
+  "settingsTheme": "Apariencia",
+  "settingsThemeSystem": "Igual que el teléfono",
+  "settingsThemeLight": "Claro",
+  "settingsThemeDark": "Oscuro",
+  "settingsAccount": "Cuenta",
+  "settingsSignOutTitle": "¿Cerrar sesión en este teléfono?",
+  "settingsSignOutBody": "Este teléfono dejará de compartir su ubicación y no recibirá avisos."
+}
