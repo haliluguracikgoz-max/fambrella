@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:fambrella/app/feature_modules.dart';
 import 'package:fambrella/features/settings/data/typed_word.dart';
+import 'package:flutter/material.dart';
 
 import '../../support/app.dart';
 import 'settings_samples.dart';

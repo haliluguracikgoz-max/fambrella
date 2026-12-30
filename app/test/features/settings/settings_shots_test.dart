@@ -20,7 +20,8 @@ void main() {
     'name',
     '/settings/me',
     looks: const [Look.tr, Look.trDark, Look.deLarge, Look.ar],
-    act: (tester, app) => tester.tap(find.text('Ayşe', findRichText: true)),
+    act: (tester, app) =>
+        tester.tap(find.textContaining('Ayşe', findRichText: true)),
   );
   shotScreen(
     'settings',

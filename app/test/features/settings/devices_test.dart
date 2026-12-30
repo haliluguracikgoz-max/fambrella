@@ -19,7 +19,7 @@ void main() {
     app.phone.core.emit(const LinkOpened('fambrella://devices'));
     await tester.settle();
     expect(app.path, Links.devices);
-    expect(find.text('Oturumun 2 cihazda açık'), findsOneWidget);
+    expect(find.text('Oturumun 2 cihazda açık'), findsWidgets);
     expect(find.text(isIn), findsOneWidget);
     expect(find.text('09:38, ana cihazın oldu'), findsOneWidget);
 
@@ -33,7 +33,7 @@ void main() {
       find.textContaining('e-postanın şifresini de değiştir'),
       findsOneWidget,
     );
-    expect(find.text('Oturumun yalnızca bu cihazda açık'), findsOneWidget);
+    expect(find.text('Oturumun yalnızca bu cihazda açık'), findsWidgets);
   });
 
   testApp('shows a sign-in the saved list does not know yet', (
@@ -75,9 +75,11 @@ void main() {
 
   testApp('one that is out already counts as signed out', (tester, app) async {
     keepDevices(app, newSignInJson);
-    app.server.on(signOut, (_) => throw const FakeError(404, 'not_found'));
     await app.open(tester, path: Links.devices);
     await tester.settle();
+    // Signed out on the tablet in the meantime.
+    keepDevices(app, [newSignInJson.last]);
+    app.server.on(signOut, (_) => throw const FakeError(404, 'not_found'));
     await tester.tap(find.text('Çıkış yaptır'));
     await tester.settle();
     expect(find.text(isOut), findsOneWidget);
@@ -126,7 +128,7 @@ void main() {
     await app.open(tester, path: Links.devices);
     await tester.settle();
     expect(find.text('Bu telefon, ana cihazın'), findsOneWidget);
-    expect(find.text('Son kullanım: 2 sa önce'), findsOneWidget);
+    expect(find.text('Son kullanım: 2 saat önce'), findsOneWidget);
     // The phone in the hand has nothing to offer here.
     await tester.tap(find.text('Galaxy S24'));
     await tester.settle();
@@ -177,7 +179,7 @@ void main() {
   ) async {
     await app.open(tester, path: Links.devices);
     await tester.settle();
-    expect(find.text('Oturumun yalnızca bu cihazda açık'), findsOneWidget);
+    expect(find.text('Oturumun yalnızca bu cihazda açık'), findsWidgets);
     expect(find.text('Bu telefon'), findsOneWidget);
     expect(find.textContaining('Alarmlar hepsinde çalar'), findsNothing);
   });

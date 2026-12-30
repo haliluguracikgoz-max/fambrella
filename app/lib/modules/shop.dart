@@ -1,6 +1,21 @@
+import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/core/open_outside.dart';
-import 'package:flutter/foundation.dart';
+import 'package:fambrella/core/ui/ui.dart';
+import 'package:fambrella/domain/domain.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Nobody of 13 to 17 is offered anything to buy, or reads about it.
+bool mayBuyPlus(FamilyState family) =>
+    FbBuild.plus && family.me.role != Role.child;
+
+/// Opens the page on which a subscription is changed and cancelled.
+Future<void> manageSubscription(BuildContext context, WidgetRef ref) async {
+  final isOpen = await ref.read(shopProvider).manage();
+  if (!isOpen && context.mounted) {
+    showFbToast(context, context.l10n.planShopSilent);
+  }
+}
 
 /// How long one payment for Fambrella Plus lasts.
 enum PlusPeriod { yearly, monthly }
@@ -12,7 +27,6 @@ class PlusOffer {
     required this.period,
     required this.price,
     required this.amount,
-    required this.currency,
   });
 
   final PlusPeriod period;
@@ -20,9 +34,8 @@ class PlusOffer {
   /// As the shop writes it: "₺399,99".
   final String price;
 
-  /// The same to count with: 399.99 and "TRY".
+  /// The same to count with: 399.99.
   final double amount;
-  final String currency;
 }
 
 /// What our server needs to ask Google whether something was paid.
@@ -68,8 +81,9 @@ abstract interface class Shop {
   /// Throws a [ShopError].
   Future<Checkout> buy(PlusOffer offer);
 
-  /// What this person has paid for already, perhaps on another phone.
-  Future<PlusPurchase?> restore();
+  /// What this person has bought already, perhaps on another phone or just before the
+  /// app was closed. Throws a [ShopError].
+  Future<Checkout> restore();
 
   /// Opens the page on which a subscription is changed and cancelled. False when the
   /// phone cannot.
@@ -95,7 +109,7 @@ class ClosedShop implements Shop {
   Future<Checkout> buy(PlusOffer offer) => throw const ShopError();
 
   @override
-  Future<PlusPurchase?> restore() async => null;
+  Future<Checkout> restore() async => const NotBought();
 
   @override
   Future<bool> manage() => _open(subscriptions);

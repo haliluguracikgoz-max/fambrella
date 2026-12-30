@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:collection/collection.dart';
+import 'package:fambrella/core/l10n/glue.dart';
 import 'package:fambrella/features/settings/data/sign_ins.dart';
 import 'package:fambrella/features/settings/ui/page_parts.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -129,7 +130,7 @@ class _NewSignIn extends StatelessWidget {
       disc: _Disc(device.icon, isLit: true),
       children: [
         Text(
-          l10n.settingsNewSignIn(device: format.isolate(device.model)),
+          l10n.settingsNewSignIn(device: device.name(context)),
           style: t.heading,
         ),
         Text(
@@ -183,9 +184,7 @@ class _SignedOut extends StatelessWidget {
         disc: const _Disc(FbIcons.check),
         children: [
           Text(
-            l10n.settingsSignedOut(
-              device: context.format.isolate(device.model),
-            ),
+            l10n.settingsSignedOut(device: device.name(context)),
             style: t.heading,
           ),
           Text(
@@ -259,7 +258,7 @@ class _DeviceRow extends StatelessWidget {
     final canDo = !device.isCurrent || !device.isMain;
     return FbRow(
       leading: _Disc(device.icon),
-      title: context.format.isolate(device.model),
+      title: device.name(context),
       subtitle: device.words(context, isOnly: isOnly),
       onTap: canDo
           ? () =>
@@ -313,7 +312,7 @@ class _DeviceSheetState extends ConsumerState<_DeviceSheet> {
     final device = widget.device;
     Widget? sign(_Step step) => _running == step ? const FbSpinner() : null;
     return FbSheet(
-      title: context.format.isolate(device.model),
+      title: device.name(context),
       message: device.words(context),
       children: [
         FbGroup(
@@ -355,7 +354,10 @@ extension on Device {
     DeviceKind.tablet => FbIcons.deviceTablet,
   };
 
-  /// "Bu telefon, ana cihazın", "Ana cihaz", "Son kullanım: 2 sa önce". With one device
+  /// "Pixel 9" stays in one piece.
+  String name(BuildContext context) => context.format.isolate(glueDate(model));
+
+  /// "Bu telefon, ana cihazın", "Ana cihaz", "Son kullanım: 2 saat önce". With one device
   /// there is no main one to speak of.
   String words(BuildContext context, {bool isOnly = false}) {
     final l10n = context.l10n;

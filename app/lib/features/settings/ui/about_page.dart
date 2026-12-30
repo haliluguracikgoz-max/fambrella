@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:fambrella/features/settings/data/app_version.dart';
 import 'package:fambrella/features/settings/data/settings_pages.dart';
-import 'package:fambrella/features/settings/data/support.dart';
 import 'package:fambrella/features/settings/ui/page_parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';

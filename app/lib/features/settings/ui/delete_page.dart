@@ -75,7 +75,8 @@ class _DeletePageState extends ConsumerState<DeletePage> {
     final l10n = context.l10n;
     final t = context.type;
     final hasFamily = ref.watch(activeFamilyProvider) != null;
-    final hasPlus = ref.watch(familyNowProvider)?.plan == FamilyPlan.plus;
+    final hasPlus =
+        FbBuild.plus && ref.watch(familyNowProvider)?.plan == FamilyPlan.plus;
     final typeWord = l10n.settingsDeleteType(word: l10n.settingsDeleteWord);
     return FbPage(
       title: l10n.settingsDeleteTitle,
@@ -105,32 +106,39 @@ class _DeletePageState extends ConsumerState<DeletePage> {
               (FbIcons.umbrella, l10n.settingsDeleteSos),
             ]),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+              // A row brings 12 of its own.
+              padding: EdgeInsets.fromLTRB(20, 16, 20, hasPlus ? 12 : 32),
               child: Text(
                 l10n.settingsDeleteStays,
                 style: t.body.tinted(context.colors.inkSoft),
               ),
             ),
           ],
-          if (FbBuild.plus && hasPlus)
+          if (hasPlus) ...[
             FbRow(
               icon: FbIcons.sparkle,
               title: l10n.settingsDeletePlus,
-              onTap: () => unawaited(ref.read(shopProvider).manage()),
+              onTap: () => unawaited(manageSubscription(context, ref)),
             ),
+            const SizedBox(height: 20),
+          ],
           Padding(
             padding: FbSpace.page.copyWith(bottom: FbSpace.x2),
             child: ExcludeSemantics(child: Text(typeWord, style: t.body)),
           ),
+          // The keyboard stays down until somebody touches the field. It would cover what
+          // there is to read above.
           Padding(
             padding: FbSpace.page,
-            child: FbTextField(
-              controller: _typed,
-              spokenLabel: typeWord,
-              error: _problem,
-              autofocus: true,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.done,
+            child: FbReveal(
+              news: _problem,
+              child: FbTextField(
+                controller: _typed,
+                spokenLabel: typeWord,
+                error: _problem,
+                textCapitalization: TextCapitalization.characters,
+                textInputAction: TextInputAction.done,
+              ),
             ),
           ),
         ],

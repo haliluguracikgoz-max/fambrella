@@ -13,9 +13,7 @@ final licencesProvider =
         }
       }
       return {
-        for (final name in byPackage.keys.sorted(
-          (a, b) => compareAsciiLowerCaseNatural(a, b),
-        ))
+        for (final name in byPackage.keys.sorted(compareAsciiLowerCaseNatural))
           name: byPackage[name]!,
       };
     });

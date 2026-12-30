@@ -1,4 +1,25 @@
 {
   "@@locale": "tr",
-  "planTitle": "Fambrella Plus"
+  "planTitle": "Fambrella Plus",
+  "planLookBack": "Bir ay geriye bak",
+  "planLookBackBody": "Bugün ve dün ücretsiz. Fambrella Plus ile bütün aile son 30 günü görür.",
+  "planYearly": "Yıllık",
+  "planMonthly": "Aylık",
+  "planPerMonth": "Ayda {price}",
+  "planGet": "Plus’a geç",
+  "planTerms": "Google Play’de kendiliğinden yenilenir, orada iptal edilir. SOS, siren, konum ve “Nasılsın?” hep ücretsizdir.",
+  "planSoon": "Yakında",
+  "planFree": "SOS, siren, konum ve “Nasılsın?” hep ücretsizdir.",
+  "planShopSilent": "Google Play yanıt vermedi. Biraz sonra tekrar dene.",
+
+  "planWaits": "Ödemen bekleniyor",
+  "planWaitsBody": "Google Play onaylayınca Fambrella Plus kendiliğinden açılır.",
+  "planPaid": "Ödemen alındı",
+  "planPaidBody": "Fambrella Plus birazdan kendiliğinden açılır. İnternetin yoksa bağlanınca.",
+
+  "planOn": "Fambrella Plus açık",
+  "planOnBody": "Bütün aile son 30 günü görür.",
+  "planOnUntil": "Bütün aile son 30 günü görür.\n{date} tarihine kadar ödendi.",
+  "planManage": "Aboneliği yönet",
+  "planManagedBy": "Aboneliği, satın alan kişi Google Play’de yönetir."
 }

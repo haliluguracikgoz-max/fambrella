@@ -138,7 +138,14 @@ class _FamilyHead extends ConsumerWidget {
                 else
                   Padding(
                     padding: const EdgeInsets.only(top: FbSpace.item),
-                    child: FbTitle(name),
+                    // Only as wide as its words, so that the faces find room beside it.
+                    child: Semantics(
+                      header: true,
+                      child: FbWholeWords(
+                        balanced: true,
+                        child: Text(name, style: context.type.title),
+                      ),
+                    ),
                   ),
                 Text(
                   people,

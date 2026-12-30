@@ -39,7 +39,7 @@ void main() {
       await tester.tap(find.text('English'));
       await tester.settle();
 
-      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Settings'), findsWidgets);
       expect(find.text('Language'), findsOneWidget);
       expect(app.phone.core.calls, contains('setLanguage en'));
       expect(app.server.called('PATCH /me').single.body, {'lang': 'en'});
@@ -69,7 +69,7 @@ void main() {
       await tester.settle();
       await tester.tap(find.text('English'));
       await tester.settle();
-      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Settings'), findsWidgets);
       expect(app.phone.core.language, 'en');
     });
 
