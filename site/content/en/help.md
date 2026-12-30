@@ -10,7 +10,7 @@ updated: 2026-12-30
 
 ### Why is someone’s location missing or out of date? {#old-location}
 
-Their phone may be off or have no internet, or they may have turned off location sharing. If you’ve turned yours off for them, you can’t see theirs either. If a location is more than 5 minutes old, you can see next to it how long ago it was received.
+Their phone may be off or have no internet, or they may have turned off location sharing. If you’ve turned yours off for them, you can’t see theirs either. If a location is more than 5 minutes old, you can see next to it how long ago it was received. If we don’t hear from their phone for 45 minutes, it says “Unreachable”: the battery may be empty, or there may be no reception. That alone doesn’t mean something has happened to them.
 
 If their phone is on, ask them to open **Protection status** in the **Menu** tab. If something isn’t set up right, it’s listed there and they can fix it with one tap.
 
@@ -30,7 +30,13 @@ If your phone is off or has no internet, alerts from your family can only reach 
 
 It tells you that your phone is connected to your family and how many people can see your location. It’s always there so that your location is never shared without you knowing. If you swipe it away, sharing continues.
 
-If you want to stop location and alerts altogether, you can stop protection at the bottom of the **Protection status** screen. Your family will see that it’s off. You can still send an SOS.
+If you want to stop location and alerts altogether, you can stop protection at the bottom of the **Protection status** page. Your family will see that it’s off. You can still send an SOS.
+
+### Why does my phone ask “Are you OK?” {#are-you-ok}
+
+If inactivity is turned on and your phone hasn’t been used for hours during the day, we ask whether you’re OK. We also ask when you’re late on a trip. Tap “I’m OK” and the question is closed. If there’s no answer, we ask again, louder. Then we tell your close contacts, or the people following your trip, and finally your whole family.
+
+Unlocking the phone, walking with it or touching Fambrella is enough. Riding in a car and talking on the phone don’t count. If someone else uses the phone, we can’t tell. You choose the number of hours on the **Safety** page in the **Menu** tab. If someone in your family walks slowly or with a frame, unlocking the phone once before the hours you chose are over is enough.
 
 ## SOS and siren {#sos}
 
@@ -42,13 +48,13 @@ When the danger is over, hold “I’m safe” for 2 seconds. If you don’t end
 
 ### Does SOS work without internet, and do the texts cost anything? {#sos-sms}
 
-{{#sms}}Yes, it does. If your phone can’t reach our server within 8 seconds, it sends a text message to the family members and emergency contacts whose numbers are saved in Fambrella. It contains your name, the time and a link that shows where you are.{{/sms}}{{^sms}}Yes, by text message. If your phone can’t reach our server, a ready-to-send message opens. One tap sends it to the family members and emergency contacts whose numbers are saved in Fambrella. It contains your name, the time and a link that shows where you are.{{/sms}} So add your emergency contacts in advance, and ask everyone in the family to add their own phone number.
+{{#sms}}Yes, it does. If your phone can’t reach our server within 8 seconds, it sends a text message to the family members and emergency contacts whose numbers are saved in Fambrella. It contains your name, the time and a link that shows where you are. If a family member’s phone doesn’t ring, they get a text message too, and if nobody answers, so do your emergency contacts.{{/sms}}{{^sms}}Yes, by text message. If your phone can’t reach our server, a ready-to-send message opens. One tap sends it to the family members and emergency contacts whose numbers are saved in Fambrella. It contains your name, the time and a link that shows where you are.{{/sms}} So add your emergency contacts in advance, and ask everyone in the family to add their own phone number.
 
 Text messages are sent on your own mobile plan, and your provider may charge you for them. Fambrella never sends text messages for anything but an SOS.
 
 ### When should I use a silent SOS? {#silent-sos}
 
-When making a sound would put you in danger. You start it from the SOS screen. Your phone makes no sound and the screen shows no sign of it. Anyone who gets the alert sees “Don’t call, don’t text” first, and then where you are.{{^sms}} With a silent SOS, no text message is sent, because the screen must not show anything.{{/sms}}
+When making a sound would put you in danger. You start it from the SOS page. Your phone makes no sound and the screen shows no sign of it. Anyone who gets the alert sees “Don’t call, don’t text” first, and then where you are.{{^sms}} With a silent SOS, no text message is sent, because the screen must not show anything.{{/sms}}
 
 In an emergency a member can choose who in the family is told. Nobody else can see that choice, not even admins.
 
@@ -78,9 +84,21 @@ If you no longer have the old phone, open **Devices** in **Settings** and sign i
 
 ### How do I add or remove a family member? {#members}
 
-Only the owner of the family and the admins can do this. In the list of family members, tap **Invite somebody**, then send the link, show the QR code or read out the six-character code. The invitation can be used once and expires after 48 hours.
+Someone aged 18 or over sets up the family; people aged 13 to 17 join by invitation. Only the owner of the family and the admins can add or remove members. In the list of family members, tap **Invite somebody**, then send the link, show the QR code or read out the six-character code. The invitation can be used once and expires after 48 hours.
 
 To remove someone, tap their name in the list, then the three dots and **Remove from the family**. They’ll be told. Anyone can also leave the family themselves; the owner has to hand it over to someone else first.
+
+### How do I delete or report a message? {#messages}
+
+Touch and hold the message. If it’s your own, choose **Delete for everyone**: it’s deleted on every phone, and a note says “This message was deleted”. If someone else’s message upsets you, choose **Report**. Your report goes only to us, and we never say who sent it.
+
+We may remove a message, a recording or a photo that breaks the rules; a note then says “This message was removed”. If you don’t want someone to write to you privately, choose **Block** in the conversation options. SOS, siren and location stay as they are.
+
+### How do I turn the big buttons on or off? {#big-buttons}
+
+In the **Menu** tab, tap the name of your family, then your own name in the list, and turn on **Big-button mode**. The app then has just a few big buttons: for saying “I’m OK”, for calls, for messages{{#health}}, for medicines{{/health}} and for getting help. Admins can also turn it on from their own phone for children and older relatives.
+
+To go back to the usual look, tap the gear on the page with the big buttons. Fambrella asks first, and nothing is deleted.
 
 {{#billing}}
 ### Does Fambrella cost anything? {#price}

@@ -25,6 +25,8 @@ class BigHome extends ConsumerStatefulWidget {
 }
 
 class _BigHomeState extends ConsumerState<BigHome> {
+  VoidCallback? _callOff;
+
   @override
   void initState() {
     super.initState();
@@ -35,17 +37,23 @@ class _BigHomeState extends ConsumerState<BigHome> {
     );
   }
 
+  @override
+  void dispose() {
+    _callOff?.call();
+    super.dispose();
+  }
+
   /// "Nasılsın?" comes to the front by itself, whatever page is open, and once more with
-  /// each of its steps.
+  /// each of its steps. Whoever is calling for help themselves comes first.
   void _openQuestion(Checkin? before, Checkin? now) {
+    if (now != null && now.id == before?.id && now.step == before?.step) return;
+    _callOff?.call();
+    _callOff = null;
     if (now == null) return;
-    if (now.id == before?.id && now.step == before?.step) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final front = GoRouter.of(context).state.uri.path;
-      final page = Links.checkin(now.id);
-      if (front == page || front.startsWith('/sos/')) return;
-      unawaited(context.push(page));
+    final router = GoRouter.of(context);
+    final page = Links.checkin(now.id);
+    _callOff = openByItself(router, () {
+      if (router.state.uri.path != page) unawaited(router.push(page));
     });
   }
 

@@ -73,7 +73,7 @@ class SharingScreen extends ConsumerWidget {
       if (context.mounted) showFbToast(context, e.text(context.l10n));
       return;
     }
-    if (!context.mounted) return;
+    if (!context.mounted || !context.isInFront) return;
     await context.push<void>(
       Links.sharingWith(null, mode: on ? ShareMode.precise : ShareMode.off),
     );

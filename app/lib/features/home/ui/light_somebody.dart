@@ -30,7 +30,7 @@ class _LightSomebodyState extends ConsumerState<LightSomebody> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(litMemberProvider.notifier).light(widget.id);
-      context.go(Links.home);
+      whenInFront(context, () => context.go(Links.home));
     });
   }
 

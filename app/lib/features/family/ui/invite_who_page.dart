@@ -4,7 +4,7 @@ import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
-/// "Kimi çağırıyorsun?": a name, which may stay empty, and what they will be here.
+/// "Kimi davet ediyorsun?": a name, which may stay empty, and what they will be here.
 class InviteWhoPage extends ConsumerStatefulWidget {
   const InviteWhoPage({super.key});
 
@@ -38,9 +38,12 @@ class _InviteWhoPageState extends ConsumerState<InviteWhoPage> with FbSending {
           .invite(id: _id, role: _role, name: _name.text.trim());
     });
     if (isPrepared && mounted) {
-      context.pushReplacement(
-        Links.invitation(invite.memberId ?? invite.id),
-        extra: invite,
+      whenInFront(
+        context,
+        () => context.pushReplacement(
+          Links.invitation(invite.memberId ?? invite.id),
+          extra: invite,
+        ),
       );
     }
   }

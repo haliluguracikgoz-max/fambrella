@@ -6,10 +6,10 @@
   "not_found": "We couldn't find this. It may have been deleted.",
   "conflict": "Something has just changed here. Refresh and try again.",
   "gone": "This has expired.",
-  "code_invalid": "That code isn't right. Check the one in your e-mail.",
+  "code_invalid": "That code isn't right. Check the one in your email.",
   "code_expired": "This code has expired. Ask for a new one.",
   "invite_invalid": "This invitation is no longer valid. Ask for a new one.",
   "rate_limited": "That was too many tries. Wait a moment and try again.",
   "internal": "Something went wrong on our side. Try again in a moment.",
-  "mail_unavailable": "We can't send e-mail right now. Try again in a little while."
+  "mail_unavailable": "We can't send email right now. Try again in a little while."
 }

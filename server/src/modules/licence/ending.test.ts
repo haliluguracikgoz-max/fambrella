@@ -36,7 +36,7 @@ test('two days before the end of the trial and on the last day, in the morning, 
   await until(at('2027-04-10', '09:59'));
   expect(await told(selin)).toEqual([]);
   await until(at('2027-04-10', '11:01'));
-  expect(await told(selin)).toMatchObject([{ title: 'Denemen bitiyor: 12 Nisan Pazartesi 18:30' }]);
+  expect(await told(selin)).toMatchObject([{ title: 'Ücretsiz günlerin bitiyor: 12 Nisan Pazartesi 18:30' }]);
   await until(at('2027-04-12', '09:59'));
   expect(await told(selin)).toHaveLength(1);
   await until(at('2027-04-12', '18:29'));

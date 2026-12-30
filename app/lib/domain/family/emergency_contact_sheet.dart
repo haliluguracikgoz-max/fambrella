@@ -160,7 +160,7 @@ class _ContactSheetState extends ConsumerState<_ContactSheet> {
       final next = change(now);
       await api.put(path, listToJson(next.map((contact) => contact.toJson())));
       unawaited(shown.refresh());
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) closeFbSheet(context);
     } on ApiError catch (error) {
       if (!mounted) return;
       setState(() {

@@ -14,7 +14,7 @@
   "@simpleOkTelling": {
     "description": "On the same button while it is being sent."
   },
-  "simpleOkTold": "Your family knows",
+  "simpleOkTold": "We’ve told your family",
   "@simpleOkTold": {
     "description": "On the same button for three seconds after it has arrived."
   },
@@ -30,7 +30,7 @@
     "description": "Below “I’m OK” while somebody has asked “How are you?”. {names} is a list like “Ayşe and Zeynep”."
   },
   "simpleCall": "Call",
-  "simpleCallTitle": "Who shall we call?",
+  "simpleCallTitle": "Who should we call?",
   "simpleCallNobody": "When somebody in your family adds their phone number, you see them here.",
   "simpleCallNotHere": "This device cannot make calls",
   "simpleAtHome": "At home",

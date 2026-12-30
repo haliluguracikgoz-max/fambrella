@@ -96,7 +96,7 @@ void main() {
     await app.open(tester, path: Links.welcome);
     await tester.pumpAndSettle();
     // The welcome page says who is calling, and nothing has to be typed later.
-    expect(find.text('Ayşe seni çağırıyor'), findsOne);
+    expect(find.text('Ayşe seni davet ediyor'), findsOne);
     expect(
       find.textContaining('Bizimkiler ailesine, aile büyüğü olarak'),
       findsOne,

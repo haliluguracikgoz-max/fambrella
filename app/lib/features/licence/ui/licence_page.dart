@@ -127,7 +127,7 @@ class _LicencePageState extends ConsumerState<LicencePage> {
     final l10n = context.l10n;
     final mail = context.format.isolate(ref.read(userProvider)?.email ?? '');
     final year = await _priceOfYear();
-    if (!mounted) return;
+    if (!mounted || !context.isInFront) return;
     final signsIn = await showFbSheet<bool>(
       context,
       builder: (context) => FbSheet(

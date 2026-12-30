@@ -88,7 +88,7 @@ export async function tellAdmins(ctx: Ctx, child: Member, before: Settings, afte
     others,
     [...limits.keys()],
     { key: 'sharing.limited', params: { name } },
-    { key: body, params: { name, names: names.join(', ') } },
+    { key: body, params: { name, names: { row: names } } },
     first,
   );
 }

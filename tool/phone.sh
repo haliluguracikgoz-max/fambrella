@@ -6,6 +6,8 @@
 #   bash tool/phone.sh start     starts it and waits until it answers; what follows goes to the emulator as it is
 #   bash tool/phone.sh stop      ends it and waits until Windows has really taken it away
 #   bash tool/phone.sh create    makes it, empty, if there is none of this name
+#   bash tool/phone.sh tell <folder>   when the screen stands still: writes down what the phone says about it, and the
+#                                load of the PC. Before the turn ends, because a slow real phone could show the same.
 #
 # Only inside a turn: bash tool/heavy.sh emulator <script>. Never the owner's own virtual phones.
 export PHONE_AVD="${PHONE_AVD:-fambrella2}" PHONE_PORT="${PHONE_PORT:-5582}"
@@ -79,9 +81,10 @@ start() {
   timeout 30 adb start-server >/dev/null 2>&1
   local began=$SECONDS
   # No snapshot at all: one that is being written while the phone is ended locks it for everybody.
+  # The sample family lives in Istanbul, and the server goes by the time zone of the phone.
   # With `-gpu host` the map draws everything, the software renderers leave out faces and names.
   emulator -avd "$PHONE_AVD" -port "$PHONE_PORT" -no-window -no-audio -no-boot-anim -no-snapshot -no-snapstorage \
-    -no-metrics -gpu host "$@" > "$log" 2>&1 < /dev/null &
+    -no-metrics -gpu host -timezone Europe/Istanbul "$@" > "$log" 2>&1 < /dev/null &
   disown
   while [ $((SECONDS - began)) -lt "${PHONE_BOOT:-300}" ]; do
     sleep 3
@@ -109,9 +112,33 @@ create() {
   say "$PHONE_AVD is made"
 }
 
+tell() {
+  local to="${1:?a folder}/$(date +%H%M%S)" app="${PHONE_APP:-online.fambrella.app}"
+  mkdir -p "$to" || return 1
+  note() { local name=$1; shift; PHONE_LIMIT=30 phone "$@" 2>&1 | tr -d '\r' > "$to/$name.txt"; }
+  timeout 40 powershell.exe -NoProfile -NonInteractive -Command "$(cat <<'PS'
+$o = Get-CimInstance Win32_OperatingSystem
+'processor {0} %, free memory {1} MB' -f (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average, [int]($o.FreePhysicalMemory / 1KB)
+$before = @{}; Get-Process | ForEach-Object { $before[$_.Id] = $_.CPU }; Start-Sleep 4
+Get-Process | Where-Object { $before[$_.Id] -and $_.CPU } |
+  ForEach-Object { [pscustomobject]@{ Cores = [math]::Round(($_.CPU - $before[$_.Id]) / 4, 1); Name = $_.Name; Id = $_.Id; Priority = $_.PriorityClass } } |
+  Sort-Object Cores -Descending | Select-Object -First 10 | Format-Table -AutoSize
+PS
+)" 2>/dev/null | tr -d '\r' > "$to/pc.txt"
+  note top shell 'uptime; top -b -n 1 -m 12; cat /proc/pressure/cpu /proc/pressure/memory /proc/pressure/io'
+  note front shell 'dumpsys window | grep -E "mCurrentFocus|mFocusedApp"; dumpsys activity processes | grep -E "notResponding|ANR" | head -n 20'
+  note frames shell dumpsys gfxinfo "$app"
+  note memory shell dumpsys meminfo "$app"
+  # Where every thread of an app stood when Android called it "not responding". The files themselves are closed to us.
+  note anr shell 'dumpsys dropbox --print data_app_anr; dumpsys dropbox --print system_server_watchdog | head -n 400'
+  note log logcat -d -t 6000
+  say "written down in $to: $(head -n 1 "$to/pc.txt"); not responding: $(grep -c '^Subject:\|^ANR in' "$to/anr.txt")"
+}
+
 case "${1:-}" in
   start) shift; start "$@" ;;
   stop) stop ;;
   create) create ;;
-  *) echo "start, stop or create" >&2; exit 64 ;;
+  tell) shift; tell "$@" ;;
+  *) echo "start, stop, create or tell <folder>" >&2; exit 64 ;;
 esac

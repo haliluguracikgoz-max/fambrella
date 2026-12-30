@@ -11,6 +11,7 @@ export 'package:fambrella/core/open_outside.dart';
 export 'package:fambrella/core/ui/ui.dart';
 export 'package:fambrella/domain/domain.dart';
 export 'package:fambrella/modules/app_off_row.dart';
+export 'package:fambrella/modules/by_itself.dart';
 export 'package:fambrella/modules/calling.dart';
 export 'package:fambrella/modules/close_contacts_sheet.dart';
 export 'package:fambrella/modules/emergency.dart';
