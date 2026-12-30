@@ -126,6 +126,10 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     assert.doesNotMatch(wordsOf(await mehmet.hears(null, 'Nermin')), HEALTH);
     await nermin.put('/mood', { day: world.today(), level: 1, note: null });
     await mehmet.phone.envelopes.none('mood.low');
+    // The faces themselves are for the whole family (20): he opens what the child opens too, and nothing beyond it.
+    const [his, hers] = await Promise.all([mehmet, zeynep].map((person) => person.list(`/moods?from=${world.today()}&to=${world.today()}`)));
+    assert.deepEqual(his.map(({ memberId, level }) => [memberId, level]), [[nermin.id, 1]]);
+    assert.deepEqual(his, hers);
 
     await nermin.phone.batteryAt(12);
     await mehmet.hears('battery', 'Nermin');
