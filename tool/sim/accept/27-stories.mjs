@@ -110,11 +110,12 @@ export default feature(27, 'Stories', ({ also }) => {
     await compare('when the trip is late');
 
     // Both are at the library when they are heard again: Ayşe is still looking, so each phone says at once where it is.
+    // News about her battery is not made up for later (features.md), so both phones hang on their chargers by then.
     await both(({ zeynep }) => zeynep.phone.put(AT.library));
+    for (const { zeynep } of [marked, control]) zeynep.phone.battery = { pct: 9, charging: true };
+    await marked.zeynep.phone.heartbeat();
     await marked.zeynep.phone.safe();
     await marked.mehmet.phone.envelopes.next('sos.end');
-    // News about her battery is not made up for later (features.md), so both phones hang on their chargers now.
-    for (const { zeynep } of [marked, control]) zeynep.phone.battery = { pct: 9, charging: true };
     control.zeynep.phone.switchOn();
     await control.zeynep.phone.link.diary.next('welcome');
     await reads(control);
