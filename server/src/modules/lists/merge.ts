@@ -1,3 +1,5 @@
+import type { Stamp, Stamps } from '../../db/schema/index.ts';
+
 /**
  * Several people change the same list, some of them without internet. Every change says when it was made, and for every
  * field the last word counts, however late it arrives. The outcome is the same in whatever order the changes come, and
@@ -16,14 +18,6 @@ type Field = keyof Fields;
 const FIELDS = ['text', 'amount', 'assigneeId', 'dueAt', 'done', 'position'] as const satisfies Field[];
 /** To change one of these is to say that the item is needed. To drag it past another one is not. */
 const WISHES = FIELDS.filter((field) => field !== 'position');
-
-/** When something was said and by whom. ISO texts of moments compare like the moments. */
-export interface Stamp {
-  at: string;
-  by: string;
-}
-/** A field nobody spoke about has no stamp and gives way to any change. */
-export type Stamps = Partial<Record<Field | 'removed' | 'cleared', Stamp>>;
 
 export interface Item extends Fields {
   stamps: Stamps;
@@ -68,5 +62,5 @@ export function isOff({ done, stamps }: Item): boolean {
 }
 
 /** The last word about anything. A phone whose clock is behind makes its next change a little later than this. */
-export const changedAt = ({ stamps }: Item): string =>
-  Object.values(stamps).reduce((latest, { at }) => (at > latest ? at : latest), '');
+export const changedAt = ({ stamps }: Item): Date =>
+  new Date(Math.max(0, ...Object.values(stamps).map(({ at }) => Date.parse(at))));

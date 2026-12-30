@@ -140,5 +140,5 @@ describe('clearing what is ticked', () => {
 
 test('the last word about anything tells a slow clock how late it is', () => {
   const item = settle([ayse(5, { set: { amount: '2 lt' } }), mehmet(8, { off: 'removed' })]);
-  expect(changedAt(item)).toBe(minute(8).toISOString());
+  expect(changedAt(item)).toEqual(minute(8));
 });
