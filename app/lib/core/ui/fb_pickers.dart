@@ -99,7 +99,7 @@ class _TimeSheetState extends State<_TimeSheet> {
                 count: 2,
                 initial: _hour ~/ 12,
                 loops: false,
-                text: (value) => value == 0 ? 'AM' : 'PM',
+                text: (value) => context.format.halvesOfTheDay[value],
                 onChanged: (value) => _hour = _hour % 12 + value * 12,
               ),
           ],

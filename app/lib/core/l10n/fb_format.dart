@@ -42,10 +42,20 @@ class FbFormat {
   /// 14:30, or 2:30 PM.
   String clock(DateTime time) {
     final local = time.toLocal();
-    return _twelveHours
-        ? glue(DateFormat.jm(_locale).format(local))
-        : DateFormat('HH:mm', 'en').format(local);
+    if (!_twelveHours) return DateFormat('HH:mm', 'en').format(local);
+    if (language != FbLanguage.es) {
+      return glue(DateFormat.jm(_locale).format(local));
+    }
+    // DateFormat.jm counts to 24 in Spanish, whatever the phone is set to.
+    final half = halvesOfTheDay[local.hour ~/ 12];
+    return '${DateFormat('h:mm', 'en').format(local)}$noBreakSpace$half';
   }
+
+  /// AM and PM: "a. m.", "p. m." in Spanish.
+  List<String> get halvesOfTheDay => [
+    for (final half in DateFormat.E(_locale).dateSymbols.AMPMS)
+      half.replaceAll('\u202F', noBreakSpace),
+  ];
 
   /// 09:00–22:00
   String clockRange(DateTime from, DateTime to) =>
@@ -233,11 +243,20 @@ class FbFormat {
         n: names.length - (max - 1),
       );
     }
-    return l10n.coreTwoNames(
-      a: names.take(names.length - 1).join(comma),
-      b: names.last,
-    );
+    final first = names.take(names.length - 1).join(comma);
+    final all = l10n.coreTwoNames(a: first, b: names.last);
+    return language == FbLanguage.es && _soundI.hasMatch(people.last)
+        ? all.replaceFirst(' y ', ' e ', first.length)
+        : all;
   }
+
+  /// Spanish says "e" instead of "y" before this sound: "Ana e Isabel", but "agua y
+  /// hielo". The server does the same.
+  static final _soundI = RegExp(
+    r'^[^\p{L}\p{N}]*h?[iíİ](?![aeoáéó])',
+    caseSensitive: false,
+    unicode: true,
+  );
 
   /// Something in the other writing direction keeps its own order and does not disturb
   /// the rest: a Latin name in Arabic, an Arabic one in English.
