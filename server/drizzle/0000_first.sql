@@ -390,13 +390,23 @@ CREATE TABLE "jobs" (
 );
 
 --> statement-breakpoint
+CREATE TABLE "licence_years" (
+	"licence_id" uuid NOT NULL,
+	"purchase_id" text NOT NULL,
+	"bought_at" timestamp (3) with time zone NOT NULL,
+	"counts" boolean NOT NULL,
+	CONSTRAINT "licence_years_licence_id_purchase_id_pk" PRIMARY KEY("licence_id","purchase_id")
+);
+
+--> statement-breakpoint
 CREATE TABLE "licences" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"trial_started_at" timestamp (3) with time zone NOT NULL,
 	"paid_until" timestamp (3) with time zone,
 	"renews" boolean DEFAULT false NOT NULL,
-	"store" text,
 	"gives_access" boolean DEFAULT false NOT NULL,
+	"years_until" timestamp (3) with time zone,
+	"store" text,
 	"checked_at" timestamp (3) with time zone,
 	"off_since" timestamp (3) with time zone,
 	CONSTRAINT "licences_store_check" CHECK ("licences"."store" in ('play', 'app'))
@@ -883,6 +893,12 @@ CREATE TABLE "sos_track" (
 );
 
 --> statement-breakpoint
+CREATE TABLE "store_events" (
+	"id" text PRIMARY KEY NOT NULL,
+	"at" timestamp (3) with time zone NOT NULL
+);
+
+--> statement-breakpoint
 CREATE TABLE "timer_alerts" (
 	"timer_id" uuid NOT NULL,
 	"member_id" uuid NOT NULL,
@@ -1086,6 +1102,8 @@ ALTER TABLE "invites" ADD CONSTRAINT "invites_member_id_members_id_fk" FOREIGN K
 ALTER TABLE "invites" ADD CONSTRAINT "invites_created_by_members_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "invites" ADD CONSTRAINT "invites_used_by_members_id_fk" FOREIGN KEY ("used_by") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "licence_years" ADD CONSTRAINT "licence_years_licence_id_licences_id_fk" FOREIGN KEY ("licence_id") REFERENCES "public"."licences"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "list_items" ADD CONSTRAINT "list_items_list_id_lists_id_fk" FOREIGN KEY ("list_id") REFERENCES "public"."lists"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
@@ -1474,6 +1492,8 @@ CREATE INDEX "sos_families_family_idx" ON "sos_families" USING btree ("family_id
 CREATE INDEX "sos_families_member_idx" ON "sos_families" USING btree ("member_id");
 --> statement-breakpoint
 CREATE INDEX "sos_responses_member_idx" ON "sos_responses" USING btree ("member_id");
+--> statement-breakpoint
+CREATE INDEX "store_events_at_idx" ON "store_events" USING btree ("at");
 --> statement-breakpoint
 CREATE INDEX "timer_alerts_member_idx" ON "timer_alerts" USING btree ("member_id");
 --> statement-breakpoint

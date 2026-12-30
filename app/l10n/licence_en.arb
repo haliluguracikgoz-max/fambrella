@@ -107,5 +107,93 @@
     "description": "In the place of price and button, on a phone without Google Play. The subscription belongs to the account, so it counts here too"
   },
   "licenceSilent": "Google Play didn’t answer. Try again in a moment.",
-  "licenceNothing": "There is no Fambrella subscription on this Google account."
+  "licenceNothing": "There is no Fambrella subscription on this Google account.",
+  "licenceOnce": "1 year",
+  "@licenceOnce": {
+    "description": "What is sold to somebody of 13 to 17: bought once, no subscription. The price stands behind it"
+  },
+  "licenceBuy": "Buy",
+  "@licenceBuy": {
+    "description": "The button for the single year. Not \"subscribe\""
+  },
+  "licenceOnceTrial": "Everything is included. After that, one payment covers a whole year.",
+  "@licenceOnceTrial": {
+    "description": "Below \"Free until …\", for somebody of 13 to 17"
+  },
+  "licenceOnceRenews": "It does not renew by itself.",
+  "@licenceOnceRenews": {
+    "description": "Small print of the single year"
+  },
+  "licenceOnceStarts": "It starts when your remaining days are over.",
+  "@licenceOnceStarts": {
+    "description": "Small print of the single year while there are still free or paid days: they are not lost"
+  },
+  "licenceParent": "A parent or guardian can approve it or pay for it.",
+  "@licenceParent": {
+    "description": "Small print of the single year. Asks for nothing, says only that it is possible"
+  },
+  "licenceOnceBig": "One payment switches it on again for a year.",
+  "@licenceOnceBig": {
+    "description": "With the big buttons, and where no date is known: what it takes to switch it on again"
+  },
+  "licenceOncePrice": "{price} for 1 year",
+  "@licenceOncePrice": {
+    "description": "Second line of the big button"
+  },
+  "licenceOnceNoStore": "This phone has no Google Play. Pay on another phone with the same e-mail and it works here too.",
+  "@licenceOnceNoStore": {
+    "description": "In the place of price and button, on a phone without Google Play"
+  },
+  "licenceOnceOver": "The year you paid for ended on {date}.",
+  "@licenceOnceOver": {
+    "description": "Why Fambrella is off: the single year is over"
+  },
+  "licenceApproveTitle": "Waiting for approval",
+  "@licenceApproveTitle": {
+    "description": "Google Play has the purchase, but it is not final yet. For somebody of 13 to 17"
+  },
+  "licenceApproveLine": "Fambrella switches on by itself once this is approved in Google Play. A parent or guardian can do that.",
+  "@licenceApproveLine": {
+    "description": "Fambrella is off until then"
+  },
+  "licenceApproveTrial": "Your year is added by itself once this is approved in Google Play. A parent or guardian can do that.",
+  "@licenceApproveTrial": {
+    "description": "Fambrella is still on"
+  },
+  "licenceApproveAgain": "Ask again",
+  "@licenceApproveAgain": {
+    "description": "Quiet button, leads back to the offer"
+  },
+  "licenceOnceActive": "Your year is paid",
+  "@licenceOnceActive": {
+    "description": "Title: the single year is paid"
+  },
+  "licenceOnceEnds": "Ends on {date} and does not renew",
+  "@licenceOnceEnds": {
+    "description": "Below \"Your year is paid\""
+  },
+  "licenceOnceTitle": "Payment",
+  "@licenceOnceTitle": {
+    "description": "The row in the settings, instead of \"Subscription\""
+  },
+  "licenceOncePaid": "Paid until {date}",
+  "@licenceOncePaid": {
+    "description": "Value of the row \"Payment\" in the settings. Short"
+  },
+  "licenceOtherOnce": "Sign in with that e-mail and Fambrella works here too. For {mail}, 1 year costs {price} and does not renew by itself.",
+  "@licenceOtherOnce": {
+    "description": "Below \"This Google account pays for another e-mail\""
+  },
+  "licenceOtherPay": "Pay once for 1 year",
+  "@licenceOtherPay": {
+    "description": "Quiet button: the single year for this e-mail, paid by the same Google account"
+  },
+  "licenceOncePendingTrial": "Your year is added by itself once Google Play confirms it.",
+  "@licenceOncePendingTrial": {
+    "description": "Below \"Waiting for your payment\", for a single year. Fambrella is still on"
+  },
+  "licenceOncePaidTrial": "Your year will show up here in a moment.",
+  "@licenceOncePaidTrial": {
+    "description": "Below \"Payment received\", for a single year. Fambrella is still on"
+  }
 }

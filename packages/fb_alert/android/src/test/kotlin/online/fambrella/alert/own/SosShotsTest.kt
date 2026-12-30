@@ -114,6 +114,7 @@ class SosShotsTest {
         page("early") { rest(around(), 2000, early = true) }
         page("ask") { ask(around(), 2000) }
         page("nobody-signed-in") { nobody("112") }
+        val rest = page("rest") { rest(around(), 2000) }
         page("alone") { rest(SosPages.Around(now, SosSetup("Zeynep"), emptyList(), "112", true), 2000) }
         val running = listOf(
             page("sending") { running(record(2), around()) },
@@ -126,8 +127,8 @@ class SosShotsTest {
             page("touched", touch = "Mehmet") { running(onTheWay, around()) },
             page("running") { running(onTheWay, around()) },
         )
-        // Whatever there is to say, the eye stays on the faces and the time.
-        assertEquals(1, running.map { view -> children(view).first { it is DiscView }.top }.toSet().size)
+        // Whatever there is to say, the eye stays on the faces and the time, and nothing slips away under the finger.
+        assertEquals(1, (running + rest).map { view -> children(view).first { it is DiscView }.top }.toSet().size)
         page("by-hand") { running(record(11, sms = listOf(sms("ayse", Sms.State.Waiting))), around(online = false, byHand = listOf(sms("ayse", Sms.State.Waiting)))) }
         page("over-mistake") { over(ended(SosEnd.Mistake), online = true) }
         page("over-offline") { over(ended(SosEnd.Safe), online = false) }

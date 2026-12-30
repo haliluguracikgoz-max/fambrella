@@ -1,10 +1,17 @@
 package online.fambrella.core.internal
 
 import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
@@ -19,6 +26,7 @@ import online.fambrella.core.Envelope
 import online.fambrella.core.EnvelopeHandler
 import online.fambrella.core.ReceiptState
 import online.fambrella.core.internal.inbox.Inbox
+import online.fambrella.core.internal.inbox.InboxRules
 import online.fambrella.core.internal.inbox.InboxStore
 import online.fambrella.core.parseJsonObject
 
@@ -28,10 +36,12 @@ class InboxTest {
     private class Disk : InboxStore {
         val bodies = LinkedHashMap<String, JsonObject?>()
         val tries = HashMap<String, Int>()
+        val first = HashMap<String, Boolean>()
         var broken = false
 
-        override suspend fun remember(id: String, body: JsonObject, nowMs: Long): Boolean {
+        override suspend fun remember(id: String, body: JsonObject, nowMs: Long, first: Boolean): Boolean {
             if (broken) error("disk full")
+            this.first[id] = first
             if (id in bodies) return false
             bodies[id] = body
             return true
@@ -54,8 +64,8 @@ class InboxTest {
     private val notes = mutableListOf<String>()
     private var showing: suspend (Envelope) -> ReceiptState = { ReceiptState.Shown }
 
-    private fun TestScope.inbox(disk: Disk = Disk()) = Inbox(
-        disk, backgroundScope, null, { START + currentTime },
+    private fun TestScope.inbox(disk: Disk = Disk(), scope: CoroutineScope = backgroundScope, ordinary: CoroutineContext = EmptyCoroutineContext) = Inbox(
+        disk, scope, null, { START + currentTime },
         object : Inbox.Host {
             override fun confirm(ids: List<String>) {
                 confirmed += ids
@@ -71,11 +81,12 @@ class InboxTest {
                 notes += "$event: $detail"
             }
         },
+        ordinary,
     ).also { it.onPluginsReady() }
 
-    private fun envelope(id: String, type: String = "chat.message", more: String = "", data: String = "{}", notify: Boolean = true) =
+    private fun envelope(id: String, type: String = "chat.message", more: String = "", data: String = "{}", notify: Boolean = true, sound: String = "default") =
         parseJsonObject(
-            """{"id":"$id","type":"$type","data":$data${if (notify) ""","notify":{"title":"Can","body":"Merhaba"}""" else ""}${if (more.isEmpty()) "" else ",$more"}}""",
+            """{"id":"$id","type":"$type","data":$data${if (notify) ""","notify":{"title":"Can","body":"Merhaba","sound":"$sound"}""" else ""}${if (more.isEmpty()) "" else ",$more"}}""",
         )!!
 
     @Test
@@ -91,6 +102,47 @@ class InboxTest {
         assertEquals(listOf("a"), shown)
         assertEquals(listOf("a" to ReceiptState.Shown), reports)
         assertEquals(mapOf<String, JsonObject?>("a" to null), disk.bodies)
+    }
+
+    @Test
+    fun `an emergency gets through while everything else holds its threads`() = runTest {
+        val hold = CountDownLatch(1)
+        val rang = CountDownLatch(1)
+        showing = {
+            if (it.type == "sos.start") rang.countDown() else hold.await(20, TimeUnit.SECONDS)
+            ReceiptState.Shown
+        }
+        val inbox = inbox(scope = CoroutineScope(backgroundScope.coroutineContext + Dispatchers.IO.limitedParallelism(1)), ordinary = Dispatchers.Default)
+        inbox.resume()
+        inbox.receive((1..200).map { envelope("m$it", data = """{"checkinId":"$it"}""") })
+        inbox.receive(listOf(envelope("sos", type = "sos.start", more = """"priority":"critical"""")))
+        assertTrue(rang.await(10, TimeUnit.SECONDS))
+        hold.countDown()
+    }
+
+    @Test
+    fun `what is quiet stays on the phone, because a watch without our app would vibrate and light up`() {
+        fun stays(more: String = "", data: String = "{}", sound: String = "default") = InboxRules.staysOnPhone(
+            Envelope.parse(envelope("a", data = data, more = more, sound = sound))!!,
+        )
+        val critical = """"priority":"critical""""
+        assertTrue(stays(critical, data = """{"quiet":true}"""))
+        assertTrue(stays(critical, data = """{"quiet":true}""", sound = "urgent"))
+        assertTrue(stays(sound = "none"))
+        assertFalse(stays())
+        assertFalse(stays(critical, data = """{"quiet":false}"""))
+        // It rings, whatever the server says about the sound: then the wrist may do so too.
+        assertFalse(stays(critical, sound = "none"))
+    }
+
+    @Test
+    fun `an emergency is written down first`() = runTest {
+        val disk = Disk()
+        val inbox = inbox(disk)
+        inbox.resume()
+        inbox.receive(listOf(envelope("m"), envelope("sos", type = "sos.start", more = """"priority":"critical"""")))
+        runCurrent()
+        assertEquals(mapOf("m" to false, "sos" to true), disk.first)
     }
 
     @Test

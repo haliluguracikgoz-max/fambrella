@@ -23,6 +23,17 @@ test('production does not start while something is missing, and development need
   expect(() => readEnv({ ...production, SECRET: 'short' })).toThrow('SECRET');
 });
 
+test('half of what the shop needs is a mistake, and without it the server starts', () => {
+  const half = { REVENUECAT_PROJECT_ID: 'project' };
+  expect(() => readEnv({ ...production, ...half })).toThrow(
+    'Only together: REVENUECAT_PROJECT_ID, REVENUECAT_KEY',
+  );
+  expect(() => readEnv({ ...half, REVENUECAT_KEY: 'key', REVENUECAT_HOOK_SECRET: 'secret' })).toThrow(
+    'Only together: REVENUECAT_HOOK_AUTHORIZATION, REVENUECAT_HOOK_SECRET',
+  );
+  expect(readEnv({ ...half, REVENUECAT_KEY: 'key' })).toMatchObject({ ...half, REVENUECAT_KEY: 'key' });
+});
+
 test('the accounts for the testers of the shops are read strictly, and an error does not repeat them', () => {
   const read = (text: string) => readEnv({ REVIEW_ACCOUNTS: text }).REVIEW_ACCOUNTS;
   expect(
