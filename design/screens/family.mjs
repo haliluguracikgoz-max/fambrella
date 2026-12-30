@@ -67,11 +67,11 @@ const person = (k) => {
   const { t } = k;
   const r = (glyph, title, value, faces) => k.row({ glyph, title, value, faces });
   return k.page({
-    title: k.name('nermin'), sub: t('Aile büyüğü, annen', 'Elder, your mother'), end: `<span data-tap>${k.avatar('nermin', { size: 60 })}</span>`, actions: k.iconButton('dotsThree'),
-    body: `${rows(k, [r('phone', '<span class="ltr num">+90 555 000 00 05</span>'), r('usersThree', t('Yakınları', 'Close contacts'), '', k.stack(['ayse', 'mehmet'], { size: 32 })), r('addressBook', t('Acil durum kişileri', 'Emergency contacts'), '2')])}${gap}
-      ${rows(k, [r('shieldCheck', t('Koruma durumu', 'Protection status'), t('Tamam', 'All set')), r('lifebuoy', t('Güvenlik', 'Safety')), r('pill', t('İlaçlar', 'Medicines')), r('identificationCard', t('Sağlık kartı', 'Health card'))])}${gap}
-      ${k.row({ glyph: 'squaresFour', title: t('Büyük butonlu mod', 'Big-button mode'), sub: t('Uygulama altı büyük buton olur', 'The app becomes six large buttons'), trail: k.toggle(true) })}
-      <p class="caption soft" style="padding:20px 20px 0">${t('Değiştirdiklerini Nermin de öğrenir', 'Nermin is told what you change')}</p>`,
+    title: k.name('nermin'), sub: t('Aile büyüğü, annen', 'Elder, your mother', 'من كبار العائلة، والدتك'), end: `<span data-tap>${k.avatar('nermin', { size: 60 })}</span>`, actions: k.iconButton('dotsThree'),
+    body: `${rows(k, [r('phone', '<span class="ltr num">+90 555 000 00 05</span>'), r('usersThree', t('Yakınları', 'Close contacts', 'الأشخاص المقرّبون'), '', k.stack(['ayse', 'mehmet'], { size: 32 })), r('addressBook', t('Acil durum kişileri', 'Emergency contacts', 'جهات اتصال الطوارئ'), '2')])}${gap}
+      ${rows(k, [r('shieldCheck', t('Koruma durumu', 'Protection status', 'حالة الحماية'), t('Tamam', 'All set', 'كل شيء جاهز')), r('lifebuoy', t('Güvenlik', 'Safety', 'السلامة')), r('pill', t('İlaçlar', 'Medicines', 'الأدوية')), r('identificationCard', t('Sağlık kartı', 'Health card', 'البطاقة الصحية'))])}${gap}
+      ${k.row({ glyph: 'squaresFour', title: t('Büyük butonlu mod', 'Big-button mode', 'وضع الأزرار الكبيرة'), sub: t('Uygulama birkaç büyük butona iner', 'The app becomes a few large buttons', 'يصبح التطبيق بضعة أزرار كبيرة'), trail: k.toggle(true) })}
+      <p class="caption soft" style="padding:20px 20px 0">${t('Değiştirdiklerini Nermin de öğrenir', 'Nermin is told what you change', 'نرمين على علم بكل تغيير تجريه')}</p>`,
   });
 };
 
@@ -79,10 +79,10 @@ const settings = (k) => {
   const { t } = k;
   const r = (glyph, title, value) => k.row({ glyph, title, value });
   return k.page({
-    title: t('Ayarlar', 'Settings'),
-    body: `${k.row({ lead: k.avatar('ayse', { size: 44 }), title: 'Ayşe', sub: '<span class="ltr">ayse@example.com</span>' })}${gap}
-      ${rows(k, [r('bell', t('Bildirimler', 'Notifications')), r('globe', t('Dil', 'Language'), 'Türkçe'), r('moon', t('Görünüm', 'Appearance'), t('Telefonla aynı', 'Same as the phone')), r('deviceMobile', t('Cihazlar', 'Devices'), '2')])}${gap}
-      ${rows(k, [r('lock', t('Gizlilik ve verilerim', 'Privacy and my data')), r('info', t('Hakkında', 'About'), '1.0.0')])}`,
+    title: t('Ayarlar', 'Settings', 'الإعدادات'),
+    body: `${k.row({ lead: k.avatar('ayse', { size: 44 }), title: k.name('ayse'), sub: '<span class="ltr">ayse@example.com</span>' })}${gap}
+      ${rows(k, [r('bell', t('Bildirimler', 'Notifications', 'الإشعارات')), r('globe', t('Dil', 'Language', 'اللغة'), t('Türkçe', 'English', 'العربية')), r('moon', t('Görünüm', 'Appearance', 'المظهر'), t('Telefonla aynı', 'Same as the phone', 'مثل الهاتف')), r('deviceMobile', t('Cihazlar', 'Devices', 'الأجهزة'), '2')])}${gap}
+      ${rows(k, [r('lock', t('Gizlilik ve verilerim', 'Privacy and my data', 'الخصوصية وبياناتي')), r('info', t('Hakkında', 'About', 'حول التطبيق'), '1.0.0')])}`,
   });
 };
 

@@ -1,3 +1,4 @@
+import { metresBetween } from '../../core/geo.ts';
 import type { LocPoint, Point } from '../../core/shapes.ts';
 
 /**
@@ -114,13 +115,6 @@ const DEGREE = 111_195;
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 /** Degrees to go east, the short way around, also across the date line. */
 const eastward = (a: Point, b: Point) => ((((b.lng - a.lng + 180) % 360) + 360) % 360) - 180;
-
-/** Straight over the ground. */
-export function metresBetween(a: Point, b: Point): number {
-  const half = (from: number, to: number) => Math.sin(radians(to - from) / 2) ** 2;
-  const chord = half(a.lat, b.lat) + Math.cos(radians(a.lat)) * Math.cos(radians(b.lat)) * half(a.lng, b.lng);
-  return 2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(chord)));
-}
 
 /** From `a` a share of the way to `b`. */
 const onTheWay = (a: Point, b: Point, share: number): Point => ({

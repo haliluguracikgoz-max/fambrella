@@ -8,7 +8,7 @@ export const css = `${emergency}
 .wide { position: absolute; left: 16px; width: 328px; }
 .wide > svg { position: absolute; left: 0; top: 0; overflow: visible; }
 .wide .at { position: absolute; transform: translateX(-50%); text-align: center; }
-.pill { display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 28px; font: 600 15px/20px Figtree; }
+.pill { display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 28px; font: 600 15px/20px Figtree, Plex; }
 .calm { background: var(--calm); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); }
 .app { width: 56px; height: 56px; border-radius: 50%; background: var(--glass); color: var(--glyph); display: grid; place-items: center; }
 .apps { position: absolute; left: 26px; right: 26px; display: flex; justify-content: space-between; }
@@ -16,14 +16,14 @@ export const css = `${emergency}
 .notice { background: var(--card); border-radius: 6px; padding: 14px 16px 14px 12px; display: flex; gap: 12px; align-items: flex-start; }
 .notice:first-child { border-start-start-radius: 28px; border-start-end-radius: 28px; } .notice:last-child { border-end-start-radius: 28px; border-end-end-radius: 28px; }
 .notice .say { flex: 1; min-width: 0; padding-top: 1px; } .notice .say > * { display: block; }
-.notice .head { display: flex !important; gap: 8px; align-items: baseline; } .notice .head b { font: 600 15px/20px Figtree; } .notice .head i { font: 500 13px/18px Figtree; color: var(--ink-soft); white-space: nowrap; }
-.notice .text { font: 400 15px/20px Figtree; }
-.notice .acts { display: flex !important; gap: 28px; padding-top: 14px; font: 600 15px/20px Figtree; }
+.notice .head { display: flex !important; gap: 8px; align-items: baseline; } .notice .head b { font: 600 15px/20px Figtree, Plex; } .notice .head i { font: 500 13px/18px Figtree, Plex; color: var(--ink-soft); white-space: nowrap; }
+.notice .text { font: 400 15px/20px Figtree, Plex; }
+.notice .acts { display: flex !important; gap: 28px; padding-top: 14px; font: 600 15px/20px Figtree, Plex; }
 .notice.single { align-items: center; } .notice.single .say { padding-top: 0; } .notice.silent { padding-block: 10px; } .notice.silent b { font-weight: 500 !important; font-size: 13px !important; color: var(--ink-soft); }
 
 .card-night { position: absolute; inset: 0; background: #0B1220; color: #fff; display: flex; flex-direction: column; }
-.fact { padding-top: 20px; } .fact .lab { font: 500 16px/22px Figtree; color: #A3ADC4; } .fact .big { font: 600 34px/40px Figtree; letter-spacing: -.8px; } .fact .val { font: 600 19px/26px Figtree; }
-.note { font: 500 22px/28px Figtree; padding-bottom: 12px; }
+.fact { padding-top: 20px; } .fact .lab { font: 500 16px/22px Figtree, Plex; color: #A3ADC4; } .fact .big { font: 600 34px/40px Figtree, Plex; letter-spacing: -.8px; } .fact .val { font: 600 19px/26px Figtree, Plex; }
+.note { font: 500 22px/28px Figtree, Plex; padding-bottom: 12px; }
 .callrow { padding-inline: 20px; gap: 14px; background: none; color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .3); }
 .discw { position: absolute; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 4px; text-align: center; }
 `;
@@ -121,12 +121,12 @@ const healthCard = (k) => {
   const call = (name, relation) => `<a class="btn tall callrow">${k.icon('phone', { size: 28 })}<span style="flex:1;text-align:start">${name}</span><span class="body">${relation}</span></a>`;
   return `<div class="card-night">${k.statusbar('18:20', { colour: '#fff' })}
     <div style="padding:52px 20px 0">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><h1 class="display">Ayşe, 41</h1><p class="display">A Rh+</p></div>
-      ${fact(t('Alerji', 'Allergy'), t('Arı sokması', 'Bee stings'), 'big')}
-      ${fact(t('Hastalık', 'Condition'), t('Astım', 'Asthma'), 'big')}
-      ${fact(t('İlaçlar', 'Medicines'), t('Antibiyotik, Magnezyum', 'Antibiotic, Magnesium'), 'val')}
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h1 class="display">${t('Ayşe, 41', 'Ayşe, 41', 'عائشة، 41')}</h1><p class="display ltr">A Rh+</p></div>
+      ${fact(t('Alerji', 'Allergy', 'الحساسية'), t('Arı sokması', 'Bee stings', 'لسع النحل'), 'big')}
+      ${fact(t('Hastalık', 'Condition', 'المرض'), t('Astım', 'Asthma', 'الربو'), 'big')}
+      ${fact(t('İlaçlar', 'Medicines', 'الأدوية'), t('Antibiyotik, Magnezyum', 'Antibiotic, Magnesium', 'مضاد حيوي، مغنيسيوم'), 'val')}
     </div>
-    <div class="answers"><p class="note">${t('Spreyim çantamın ön cebinde', 'My inhaler is in my bag, front pocket')}</p>${call('Mehmet', t('Eşi', 'Husband'))}${call('Selin', t('Kardeşi', 'Sister'))}<a class="btn emergency tall">${k.icon('phone', { size: 28 })}${t('Acil çağrı 112', 'Emergency call 112')}</a></div>${k.gesture({ colour: '#fff' })}</div>`;
+    <div class="answers"><p class="note">${t('Spreyim çantamın ön cebinde', 'My inhaler is in my bag, front pocket', 'بخّاخي في الجيب الأمامي لحقيبتي')}</p>${call(k.name('mehmet'), t('Eşi', 'Husband', 'الزوج'))}${call(k.name('selin'), t('Kardeşi', 'Sister', 'الأخت'))}<a class="btn emergency tall">${k.icon('phone', { size: 28 })}${t('Acil çağrı 112', 'Emergency call 112', 'مكالمة طوارئ 112')}</a></div>${k.gesture({ colour: '#fff' })}</div>`;
 };
 
 /* The same umbrella in its difficult hours, in the narrowest width: a flat battery, a question, an SOS, old data. */
