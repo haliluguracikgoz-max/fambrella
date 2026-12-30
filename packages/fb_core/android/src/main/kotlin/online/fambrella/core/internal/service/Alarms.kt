@@ -6,13 +6,16 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.PowerManager
+import android.os.SystemClock
 import online.fambrella.core.FbCore
 
 /**
  * The alarms of the core. They wake the phone from its deepest sleep, exactly when Android allows it and a little
- * later otherwise. All times count from when the phone was switched on, so setting the clock changes nothing.
+ * later otherwise. All times count from when the phone was switched on, so setting the clock changes nothing. [show]
+ * is what opens when somebody taps on a reminder in Android's list of coming alarms.
  */
-internal class Alarms(private val context: Context) {
+internal class Alarms(private val context: Context, private val show: () -> PendingIntent) {
     /** What an alarm is for. Every purpose has one alarm; setting it again replaces the earlier one. */
     enum class Slot {
         /** Every 15 minutes: is everything still running? */
@@ -39,42 +42,67 @@ internal class Alarms(private val context: Context) {
     }
 
     private val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    private val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
 
     /** True when Android lets this app ring on the minute. */
     fun canBeExact(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
 
     /** Rings at [at], in milliseconds since the phone was switched on. */
     fun set(slot: Slot, at: Long) {
-        val intent = intent(slot)
+        val intent = intent(slot, at)
         try {
-            if (canBeExact()) {
-                manager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent)
+            if (slot == Slot.Reminder && !power.isIgnoringBatteryOptimizations(context.packageName)) {
+                manager.setAlarmClock(AlarmManager.AlarmClockInfo(onTheWall(at), show()), intent)
             } else {
-                manager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent)
+                manager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent)
             }
         } catch (_: SecurityException) {
-            // The permission was taken away between the question and the call.
-            runCatching { manager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent) }
+            // The person has not allowed exact alarms, and those include alarm clocks.
+            val from = if (slot == Slot.Reminder) aimEarly(SystemClock.elapsedRealtime(), at) else at
+            runCatching { manager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, from, intent) }
         }
     }
+
+    /**
+     * With battery limits an app may wake a sleeping phone only once in nine minutes, whatever for. An alarm clock is
+     * always on time, but Android shows its sign for it, so only what the person waits for is one. It goes by the
+     * clock on the wall: when somebody sets that, [FbSystemReceiver] hears it and the alarm is set again.
+     */
+    private fun onTheWall(at: Long): Long = System.currentTimeMillis() + at - SystemClock.elapsedRealtime()
 
     fun cancel(slot: Slot) {
         manager.cancel(intent(slot))
     }
 
-    private fun intent(slot: Slot): PendingIntent = PendingIntent.getBroadcast(
+    private fun intent(slot: Slot, at: Long? = null): PendingIntent = PendingIntent.getBroadcast(
         context,
         0,
-        Intent(context, FbAlarmReceiver::class.java).setAction(slot.action),
+        Intent(context, FbAlarmReceiver::class.java).setAction(slot.action).apply { if (at != null) putExtra(AT, at) },
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
+
+    companion object {
+        private const val AT = "at"
+
+        /** How many milliseconds after its time this alarm rings. */
+        fun lateBy(intent: Intent): Long {
+            val now = SystemClock.elapsedRealtime()
+            return now - intent.getLongExtra(AT, now)
+        }
+    }
 }
+
+/**
+ * When an alarm that must not be exact has to begin so that it has rung by [at]. Android may hold it back for another
+ * three quarters of the time it was ahead. When it rings too early, it is simply set again for the rest.
+ */
+internal fun aimEarly(now: Long, at: Long): Long = if (at <= now) at else now + (at - now) * 4 / 7
 
 /** Receives the alarms of the core. */
 class FbAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val slot = Alarms.Slot.of(intent.action) ?: return
-        FbCore.impl(context).onAlarm(slot, goAsync())
+        FbCore.impl(context).onAlarm(slot, Alarms.lateBy(intent), goAsync())
     }
 }
 

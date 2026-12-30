@@ -74,6 +74,16 @@ ThemeData fbTheme({required Brightness brightness, required bool arabic}) {
       selectionHandleColor: c.rain,
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: c.ink),
+    // What a button is called, while it is held.
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: c.action,
+        borderRadius: FbRadius.fieldAll,
+      ),
+      textStyle: t.caption.tinted(c.onAction),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      margin: FbSpace.page,
+    ),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
         TargetPlatform.android: FbPageTransitions(),

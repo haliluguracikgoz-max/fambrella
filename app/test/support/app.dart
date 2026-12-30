@@ -6,7 +6,6 @@ import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:fambrella/app/app.dart';
-import 'package:fambrella/app/app_controller.dart';
 import 'package:fambrella/app/router.dart';
 import 'package:fambrella/app/start.dart';
 import 'package:fambrella/core/api/api_client.dart';
@@ -20,19 +19,22 @@ import 'package:fambrella/domain/session/device_info.dart';
 import 'package:fambrella/domain/session/session_store.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide find;
 
 import 'fake_native.dart';
 import 'fake_server.dart';
 import 'family.dart';
+import 'fonts.dart';
 import 'shots.dart';
 
 export 'package:fambrella/modules/modules.dart';
-export 'package:flutter_test/flutter_test.dart';
+export 'package:flutter_test/flutter_test.dart' hide expect, find;
 
+export 'checkins.dart';
 export 'fake_native.dart';
 export 'fake_server.dart';
 export 'family.dart';
+export 'plain_words.dart' show expect, find, plain;
 export 'shots.dart';
 
 /// The whole app with a server and a phone that do as they are told. Change them before
@@ -72,7 +74,7 @@ class TestApp {
 
   GoRouter get router => container.read(routerProvider);
 
-  /// The texts on screen: `find.text(app.l10n.moodTitle)`.
+  /// The texts on screen: `find.text(app.l10n.moodWeekTitle)`.
   L10n get l10n => FbFormat(look.language).l10n;
 
   /// Where the app is right now.
@@ -89,10 +91,11 @@ class TestApp {
   }
 
   /// Starts the app and goes to [path]. Fails when the app shows something else, for
-  /// example because the person may not go there.
+  /// example because the person may not go there, unless the test says where it [leadsTo].
   Future<void> open(
     WidgetTester tester, {
     String path = Links.home,
+    String? leadsTo,
     Widget Function(Widget app)? wrap,
   }) async {
     final platform = tester.platformDispatcher
@@ -105,6 +108,8 @@ class TestApp {
         disableAnimations: look.reduceMotion,
       );
     addTearDown(platform.clearAllTestValues);
+    // Words of the test font are twice as wide as ours.
+    await tester.runAsync(loadAppFonts);
     const app = FambrellaApp();
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -122,7 +127,12 @@ class TestApp {
       }
       await tester.pump();
     }
-    expect(this.path, Uri.parse(path).path, reason: 'The app went elsewhere');
+    if (leadsTo != null) await tester.pumpAndSettle();
+    expect(
+      this.path,
+      leadsTo ?? Uri.parse(path).path,
+      reason: 'The app went elsewhere',
+    );
   }
 
   /// Waits for a call to the server. The time of a test stands still unless somebody
@@ -178,7 +188,6 @@ class TestApp {
     settingsStoreProvider.overrideWithValue(settings),
     savedSessionProvider.overrideWithValue(_saved),
     sessionStoreProvider.overrideWithValue(MemorySessionStore()),
-    websiteLinksProvider.overrideWithValue(const Stream.empty()),
     mediaProvider.overrideWithValue(FakeMedia()),
     networkProvider.overrideWith((ref) async* {
       yield _hasNetwork;

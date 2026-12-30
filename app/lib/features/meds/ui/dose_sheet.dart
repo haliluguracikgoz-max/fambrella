@@ -1,10 +1,8 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
-import 'package:fambrella/features/meds/data/dose.dart';
-import 'package:fambrella/features/meds/data/meds_providers.dart';
+import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/features/meds/ui/dose_sign.dart';
-import 'package:fambrella/features/meds/ui/meds_words.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -53,7 +51,7 @@ class _DoseSheet extends ConsumerWidget {
     }
 
     Widget choice(DoseState state, String title, VoidCallback onTap) =>
-        FbChoiceRow(title: title, selected: dose.state == state, onTap: onTap);
+        FbRadioRow(title: title, selected: dose.state == state, onTap: onTap);
 
     return FbSheet(
       title: words.own(dose.name),

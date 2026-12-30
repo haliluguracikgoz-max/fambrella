@@ -121,6 +121,12 @@ class FbCore {
   Future<void> setOpenLink(String? link) =>
       _methods.invokeMethod<void>('setOpenLink', link);
 
+  /// Whether the open page stays unreadable in the list of recent apps, for
+  /// example who gets a silent SOS. Say false when it is left; the last word
+  /// counts. Before Android 13 this also stops screenshots of the page.
+  Future<void> keepPrivate(bool on) =>
+      _methods.invokeMethod<void>('keepPrivate', on);
+
   /// What Android allows us to do right now.
   Future<Map<Guard, GuardState>> protection() async => parseProtection(
     _object(await _methods.invokeMethod<String>('protection')),

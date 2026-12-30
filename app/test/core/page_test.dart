@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/shots.dart';
+import '../support/spoken.dart';
 
 void main() {
   const empty = FbEmpty(title: 'Henüz ilaç yok', icon: FbIcons.pill);
@@ -20,8 +21,8 @@ void main() {
       ),
     );
     final top = tester.getRect(above).bottom;
-    // A message stands a little higher than the exact middle, see its padding.
-    final middle = (top + 800 - 24 - 20) / 2;
+    // The optical middle is higher than the exact one, see the margins of a message.
+    final middle = (top + 24 + 800 - 24 - 20 - 96) / 2;
     expect(message.center.dy, moreOrLessEquals(middle, epsilon: 24));
     expect(message.center.dx, 180);
   }
@@ -60,7 +61,7 @@ void main() {
     );
     final message = tester.getCenter(find.text('Henüz ilaç yok')).dy;
     final button = tester.getRect(find.byType(FbButton)).top;
-    expect(message, moreOrLessEquals((56 + 28 + button) / 2, epsilon: 24));
+    expect(message, moreOrLessEquals((56 + 28 + button - 72) / 2, epsilon: 24));
   });
 
   testWidgets('also below the note about being offline', (tester) async {
@@ -99,6 +100,71 @@ void main() {
         .state<ScrollableState>(find.byType(Scrollable).first)
         .position;
     expect(position.maxScrollExtent, 0);
+  });
+
+  testWidgets('its title can be held, and nothing tells that', (tester) async {
+    var held = 0;
+    Future<String> show({VoidCallback? onTitleHeld}) async {
+      await pumpFb(
+        tester,
+        (_) => FbPage(
+          title: 'Market',
+          onTitleHeld: onTitleHeld,
+          body: const SizedBox(height: 2000),
+        ),
+      );
+      return spokenBy(tester);
+    }
+
+    final plain = await show();
+    await tester.longPress(find.text('Market').last);
+    expect(await show(onTitleHeld: () => held++), plain);
+
+    await tester.tap(find.text('Market').last);
+    await tester.pump(const Duration(seconds: 1));
+    expect(held, 0);
+    await tester.longPress(find.text('Market').last);
+    expect(held, 1);
+
+    // Scrolled away, it stands in the bar.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.longPress(find.text('Market').first);
+    expect(held, 2);
+  });
+
+  testWidgets('a button that appears does not disturb who is writing', (
+    tester,
+  ) async {
+    var isTouched = false;
+    await pumpFb(
+      tester,
+      (_) => StatefulBuilder(
+        builder: (context, setState) => FbPage(
+          title: 'Not',
+          bottom: isTouched ? FbButton('Kaydet', onPressed: () {}) : null,
+          body: Column(
+            children: [
+              const SizedBox(height: 900),
+              TextField(onChanged: (_) => setState(() => isTouched = true)),
+              const SizedBox(height: 900),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byType(TextField));
+    await tester.pump(const Duration(seconds: 1));
+    final before = tester.getTopLeft(find.byType(TextField));
+
+    await tester.enterText(find.byType(TextField), 'S');
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Kaydet'), findsOneWidget);
+    expect(tester.getTopLeft(find.byType(TextField)), before);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.focusNode.hasFocus, isTrue);
   });
 
   testWidgets('a message that is larger than the screen can be scrolled', (

@@ -1,0 +1,41 @@
+{
+  "headline": {
+    "map": "Toute la famille sur la carte",
+    "sos": "Appuyez 2 secondes pour alerter la famille",
+    "coming": "Qui a besoin d’aide, qui est en route",
+    "sharing": "Vous choisissez qui vous voit",
+    "question": "« Ça va ? »\nRépondez d’un geste",
+    "timer": "Vous rentrez à pied ?\nRéglez le minuteur",
+    "chat": "Une discussion rien que pour la famille",
+    "simple": "De grands boutons, si vous préférez"
+  },
+  "alt": {
+    "map": "Une carte avec six membres de la famille. Emma est à la bibliothèque depuis 40 minutes, batterie à 64 %.",
+    "sos": "Écran d’urgence : au centre, un grand bouton SOS rouge. En dessous, « SOS silencieux » et « Appel d’urgence ».",
+    "coming": "Une carte : Emma a besoin d’aide. Deux boutons, « J’arrive » et « Appeler ». Claire est en route, à 4 minutes de là.",
+    "sharing": "Partage de position : un interrupteur par membre de la famille, réglé sur position exacte, position approximative ou désactivé.",
+    "question": "Question en plein écran : Claire demande « Ça va ? ». En dessous, les boutons « Je vais bien » et « J’ai besoin d’aide ».",
+    "timer": "Minuteur de sécurité : encore 24 minutes pour dire « Je vais bien ». Sinon, les deux personnes choisies seront alertées.",
+    "chat": "Discussion de famille : des messages écrits, un message vocal et des réponses toutes prêtes comme « Je suis en route ».",
+    "simple": "Mode simplifié : quatre boutons aussi larges que l’écran, « Je vais bien », « Appeler », « Messages » et « Demander de l’aide »."
+  },
+  "sample": {
+    "people": [
+      "Claire",
+      "Olivier",
+      "Emma",
+      "Hugo",
+      "Nicole",
+      "Bernard"
+    ],
+    "place": "Bibliothèque",
+    "timer": "Je rentre à pied",
+    "chat": [
+      "Raclette ce soir à la maison, je vous attends tous",
+      "Trop bien, n’oublie pas les cornichons",
+      "Je m’occupe du dessert",
+      "Je suis dans le train de 18h30",
+      "On arrive après le boulot, on prend le pain"
+    ]
+  }
+}

@@ -2,10 +2,15 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:fambrella/core/native/native.dart';
+import 'package:fambrella/modules/my_photo.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The phone of a test or picture. Everything works until somebody says otherwise.
 class FakePhone {
+  /// What the person takes or picks when the app asks for a photo.
+  Uint8List? photo;
+
   final core = FakeCore();
   final location = FakeLocation();
   final alert = FakeAlert();
@@ -18,6 +23,7 @@ class FakePhone {
     fbAlertProvider.overrideWithValue(alert),
     fbWidgetProvider.overrideWithValue(widget),
     fbWearProvider.overrideWithValue(wear),
+    photoSourceProvider.overrideWithValue(({required camera}) async => photo),
   ];
 }
 
@@ -77,6 +83,17 @@ class FakeCore with _Unknown implements FbCore {
 
   void setLink(LinkState state) => _link.set(state);
   void emit(FbEvent event) => _events.add(event);
+
+  /// A phone on which nobody has allowed [missing] so far.
+  void lacks(Iterable<Guard> missing) {
+    for (final guard in missing) {
+      guards[guard] = GuardState.missing;
+    }
+  }
+
+  /// The person says no to Android's question.
+  Set<Guard> refuses = {};
+
   void setGuard(Guard guard, GuardState state) {
     guards[guard] = state;
     emit(ProtectionChanged({...guards}));
@@ -140,6 +157,12 @@ class FakeCore with _Unknown implements FbCore {
   @override
   Future<void> setOpenLink(String? link) async => openLink = link;
 
+  /// The open page stays out of the list of recent apps.
+  bool isPrivate = false;
+
+  @override
+  Future<void> keepPrivate(bool on) async => isPrivate = on;
+
   @override
   Future<void> snoozeReminder(String id, {int minutes = 10}) async =>
       calls.add('snoozeReminder $id $minutes');
@@ -158,7 +181,7 @@ class FakeCore with _Unknown implements FbCore {
   @override
   Future<void> fix(Guard guard) async {
     calls.add('fix ${guard.name}');
-    setGuard(guard, GuardState.ok);
+    if (!refuses.contains(guard)) setGuard(guard, GuardState.ok);
   }
 
   @override
@@ -212,20 +235,39 @@ class FakeAlert with _Unknown implements FbAlert {
   final calls = <String>[];
   int _count = 0;
 
+  /// What becomes of the question for the phone's own lock.
+  OwnerCheck owner = OwnerCheck.ok;
+
   void setSos(SosProgress? progress) => _sos.set(progress);
 
   @override
   Future<String> startSos({required SosKind kind, String? note}) async {
     calls.add('startSos ${kind.name}');
     final id = 'sos-${++_count}';
-    _sos.set(SosProgress(id: id, kind: kind, stage: SosStage.sending));
+    _sos.set(
+      SosProgress(
+        id: id,
+        kind: kind,
+        stage: SosStage.sending,
+        startedAt: clock.now(),
+      ),
+    );
     return id;
   }
 
   @override
   Future<void> endSos(String id, {required bool mistake}) async {
     calls.add('endSos $id ${mistake ? 'mistake' : 'safe'}');
-    _sos.set(null);
+    // The phone shows for a moment that it is over, and then nothing.
+    if (_sos.value case final now? when now.id == id) {
+      _sos.set(SosProgress(id: id, kind: now.kind, stage: SosStage.ended));
+    }
+  }
+
+  @override
+  Future<OwnerCheck> confirmOwner() async {
+    calls.add('confirmOwner');
+    return owner;
   }
 
   @override

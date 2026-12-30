@@ -1,11 +1,18 @@
+import 'dart:math' as math;
+
+import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_avatar.dart';
+import 'package:fambrella/core/ui/fb_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
 import 'package:fambrella/core/ui/fb_switch.dart';
 import 'package:fambrella/core/ui/fb_tap.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
 
-/// One line of a list: something in front, a title, details below, a value or a
-/// control at the end. The height grows with the text.
+/// One line of a list: something in front, a title, details below, a value, faces or a
+/// control at the end. The height grows with the text; a value and faces go below the
+/// words as soon as one line is too short for both.
 class FbRow extends StatelessWidget {
   const FbRow({
     required this.title,
@@ -14,11 +21,11 @@ class FbRow extends StatelessWidget {
     this.subtitle,
     this.subtitleColor,
     this.value,
+    this.valueColor,
     this.trailing,
     this.onTap,
     this.onLongPress,
-    this.chevron,
-    this.strong = false,
+    this.arrow = false,
     this.titleColor,
     this.padding = FbSpace.page,
     super.key,
@@ -34,18 +41,20 @@ class FbRow extends StatelessWidget {
 
   /// Short text at the end: "%64", "Açık".
   final String? value;
+  final Color? valueColor;
 
-  /// A control or sign at the end, after [value].
+  /// At the end, after [value]. A switch, a tick or another sign always stays on the
+  /// line. An [FbAvatarStack] goes below the words like a value, and so does an
+  /// [FbButton] in large text.
   final Widget? trailing;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
-  /// The small arrow. By default shown when the row leads somewhere and has no
-  /// other control.
-  final bool? chevron;
+  /// The small arrow. Only behind a line that reads as a mere statement: "Bugün", "Son 7
+  /// günde hepsi alındı". People, things and settings do without, a row is something to
+  /// tap anyway.
+  final bool arrow;
 
-  /// The title as a name: semibold. For people and objects, not for settings.
-  final bool strong;
   final Color? titleColor;
   final EdgeInsetsGeometry padding;
 
@@ -53,36 +62,28 @@ class FbRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.type;
-    final large = context.textScale > 1.4;
+    final format = context.format;
     final hasLead = icon != null || leading != null;
-    final showChevron = chevron ?? (onTap != null && trailing == null);
+    final wraps =
+        trailing is FbAvatarStack ||
+        trailing is FbButton && context.textScale > 1.15;
 
-    final valueText = value == null
-        ? null
-        : Text(
-            value!,
-            style: t.caption.tabular.tinted(c.inkSoft),
-            textAlign: large ? TextAlign.start : TextAlign.end,
-          );
-
-    final texts = Column(
+    final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          title,
-          style: (strong ? t.label : t.body).tinted(titleColor ?? c.ink),
+        FbWholeWords(
+          child: Text(
+            format.standing(title),
+            style: t.body.tinted(titleColor ?? c.ink),
+          ),
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 2),
           Text(
-            subtitle!,
+            format.standing(subtitle!),
             style: t.caption.tabular.tinted(subtitleColor ?? c.inkSoft),
           ),
-        ],
-        if (large && valueText != null) ...[
-          const SizedBox(height: 2),
-          valueText,
         ],
       ],
     );
@@ -101,25 +102,63 @@ class FbRow extends StatelessWidget {
               else
                 ?leading,
               if (hasLead) SizedBox(width: icon != null ? 16 : 12),
-              Expanded(child: texts),
-              if (!large && valueText != null) ...[
+              Expanded(
+                child: value == null && !wraps
+                    ? words
+                    : Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 2,
+                        children: [
+                          words,
+                          if (value != null)
+                            Text(
+                              format.standing(value!),
+                              style: t.caption.tabular.tinted(
+                                valueColor ?? c.inkSoft,
+                              ),
+                            ),
+                          if (wraps) trailing!,
+                        ],
+                      ),
+              ),
+              if (trailing != null && !wraps) ...[
                 const SizedBox(width: 12),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 160),
-                  child: valueText,
-                ),
+                trailing!,
               ],
-              if (trailing != null) ...[const SizedBox(width: 12), trailing!],
-              if (showChevron) ...[
-                const SizedBox(width: 6),
-                Icon(FbIcons.caretRight, size: 16, color: c.inkSoft),
-              ],
+              if (arrow) const _Arrow(),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Its ink ends at the margin, as everything at the end of a line does.
+class _Arrow extends StatelessWidget {
+  const _Arrow();
+
+  static const _size = 16.0;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: 6),
+    child: SizedBox(
+      width: _size - 4,
+      height: _size,
+      child: OverflowBox(
+        maxWidth: _size,
+        alignment: AlignmentDirectional.centerStart,
+        child: Icon(
+          FbIcons.caretRight,
+          size: _size,
+          color: context.colors.inkSoft,
+        ),
+      ),
+    ),
+  );
 }
 
 /// A row with a switch. The whole row can be tapped.
@@ -131,7 +170,6 @@ class FbSwitchRow extends StatelessWidget {
     this.icon,
     this.leading,
     this.subtitle,
-    this.strong = false,
     this.padding = FbSpace.page,
     super.key,
   });
@@ -144,7 +182,6 @@ class FbSwitchRow extends StatelessWidget {
   final IconData? icon;
   final Widget? leading;
   final String? subtitle;
-  final bool strong;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -157,8 +194,6 @@ class FbSwitchRow extends StatelessWidget {
         subtitle: subtitle,
         icon: icon,
         leading: leading,
-        strong: strong,
-        chevron: false,
         padding: padding,
         onTap: onChanged == null ? null : () => onChanged!(!value),
         trailing: ExcludeSemantics(
@@ -169,13 +204,16 @@ class FbSwitchRow extends StatelessWidget {
   );
 }
 
-/// One of several choices, with a check mark on the current one.
+/// Its old name. It goes when no branch says it any more.
+typedef FbRadioRow = FbChoiceRow;
+
+/// One of several choices, exactly one of them is on. They stand below each other
+/// without lines, in a plain column.
 class FbChoiceRow extends StatelessWidget {
   const FbChoiceRow({
     required this.title,
     required this.selected,
     required this.onTap,
-    this.icon,
     this.leading,
     this.subtitle,
     this.padding = FbSpace.page,
@@ -185,8 +223,11 @@ class FbChoiceRow extends StatelessWidget {
   final String title;
   final bool selected;
   final VoidCallback? onTap;
-  final IconData? icon;
+
+  /// A face, when people are to choose from. The mark then stands at the end.
   final Widget? leading;
+
+  /// What the choice means.
   final String? subtitle;
   final EdgeInsetsGeometry padding;
 
@@ -195,25 +236,106 @@ class FbChoiceRow extends StatelessWidget {
     child: Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
-      child: FbRow(
-        title: title,
-        subtitle: subtitle,
-        icon: icon,
-        leading: leading,
-        chevron: false,
-        padding: padding,
-        onTap: onTap,
-        trailing: SizedBox.square(
-          dimension: FbSize.icon,
-          child: AnimatedOpacity(
-            opacity: selected ? 1 : 0,
-            duration: FbMotion.fast,
-            child: Icon(FbIcons.check, color: context.colors.rain),
-          ),
-        ),
-      ),
+      child: leading == null ? _withRing(context) : _withFace(context),
     ),
   );
+
+  Widget _withRing(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    return FbTap(
+      onTap: onTap,
+      child: Padding(
+        padding: padding.add(const EdgeInsets.symmetric(vertical: 12)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: FbSpace.x4,
+          children: [
+            _OnFirstLine(
+              style: t.body,
+              child: FbRadioMark(value: selected),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  FbWholeWords(child: Text(title, style: t.body)),
+                  if (subtitle != null)
+                    Text(subtitle!, style: t.caption.tinted(c.inkSoft)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _withFace(BuildContext context) => FbRow(
+    title: title,
+    subtitle: subtitle,
+    leading: leading,
+    padding: padding,
+    onTap: onTap,
+    trailing: AnimatedOpacity(
+      opacity: selected ? 1 : 0,
+      duration: FbMotion.fast,
+      child: Icon(FbIcons.check, color: context.colors.rain),
+    ),
+  );
+}
+
+/// What something means, point by point: a sign and a sentence each, nothing to tap.
+class FbPoints extends StatelessWidget {
+  const FbPoints(this.points, {this.padding = FbSpace.page, super.key});
+
+  final List<(IconData, String)> points;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.type.body;
+    return Padding(
+      padding: padding,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: FbSpace.item,
+        children: [
+          for (final (icon, words) in points)
+            MergeSemantics(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: FbSpace.x4,
+                children: [
+                  _OnFirstLine(style: style, child: Icon(icon)),
+                  Expanded(child: Text(words, style: style)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A sign in front of words that may take several lines: it stays with the first.
+class _OnFirstLine extends StatelessWidget {
+  const _OnFirstLine({required this.style, required this.child});
+
+  final TextStyle style;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    return SizedBox(
+      width: FbSize.icon,
+      height: math.max(line, FbSize.icon),
+      child: Center(child: child),
+    );
+  }
 }
 
 /// Rows that belong together: a quiet title, hairlines between the rows, and
@@ -291,6 +413,7 @@ class FbHairline extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsetsDirectional.only(start: indent),
     child: SizedBox(
+      width: double.infinity,
       height: FbSize.hairline,
       child: ColoredBox(color: context.colors.line),
     ),

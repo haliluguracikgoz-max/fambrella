@@ -1,0 +1,44 @@
+Bütün aile tek şemsiyenin altında: Konumunuzu birbirinizle paylaşırsınız, tek dokunuşla “İyiyim” dersiniz, biri yardım isteyince hemen haberiniz olur.
+
+Fambrella acil yardım hizmetlerinin yerini tutmaz ve 112’yi kendiliğinden aramaz. Acil durumda önce 112’yi ara.
+
+Ailen haritada
+• Canlı konum: Sen haritaya bakarken birkaç saniyede bir yenilenir.
+• Varış ve ayrılış: Evi, okulu, iş yerini kaydet. Kim varınca ya da ayrılınca haber gelsin, sen seç.
+• Yolculuk: Gideceğin yeri ve yol boyunca seni görecek kişileri seç. Varınca bu paylaşım kendiliğinden biter.
+• Konum geçmişi: Bugün ve dün gidilen yollar, haritada birer çizgi.
+
+Fambrella, uygulama kapalıyken veya kullanılmıyorken de konum verilerini toplar. Bunu şu özellikler için yapar: canlı konum, varış ve ayrılış bildirimleri, yolculuk, güvenlik sayacı, SOS, kaza algılama ve konum geçmişi.
+
+Sen onu görüyorsan o da seni görür
+Konum karşılıklı paylaşılır. Her üye için ayrı seçersin: tam konum, yaklaşık konum ya da kapalı. Bu ayarı senden başkası değiştiremez. Telefonunda duran bir bildirim, konumunu kaç kişiyle paylaştığını gösterir. Aileye yalnızca davet edilenler katılabilir. Fambrella, birinin nerede olduğuna ondan habersiz bakmak için yapılmadı.
+
+Acil durumda
+• SOS: Düğmeyi 2 saniye basılı tut. Ailendeki herkesin telefonu sessizde bile çalar. SOS boyunca hepsi nerede olduğunu görür, konumunu kapattığın kişiler de.
+• SMS ile SOS: İnternet yoksa, numarası kayıtlı aile üyelerine ve acil durum kişilerine nerede olduğunu yazan bir SMS gider.
+• Sessiz SOS: Telefonundan ses çıkmaz, ekranda hiçbir şey belli olmaz. Kime gideceğini önceden sen seçersin.
+• Güvenlik sayacı: Eve yalnız mı dönüyorsun? Sayacı kur, süre dolunca “İyiyim” demezsen seçtiğin kişilere haber gider.
+• Kaza algılama: İstersen aç. Araçta sert bir çarpmadan sonra 30 saniye içinde yanıt vermezsen ailene SOS gider. Kazayı kaçırabilir, yanlış alarm da verebilir.
+• Siren: Ailenden birinin telefonunu sessizde bile çaldırır. Kimin çaldırabileceğini herkes kendi seçer.
+
+“Nasılsın?” “İyiyim.”
+Sormak da yanıtlamak da tek dokunuş. Yanıt gelmezse önce o kişinin yakınlarına, sonra bütün aileye haber gider. İstersen Fambrella, telefon gün içinde saatlerce kullanılmaz ve yerinden oynamazsa kendiliğinden sorar.
+
+Günlük hayatta
+• Sohbet: Bütün aileyle ya da baş başa. Yazı, sesli mesaj, hazır yanıtlar.
+• Ortak takvim: Randevular ve doğum günleri. Zamanı gelince hatırlatır.
+• Listeler: Alışveriş ve görevler. Biri işaretleyince herkeste işaretlenir.
+• Büyük butonlu mod: Tek ekran, birkaç büyük düğme.
+• Widget: “İyiyim” ve SOS, telefonunun ana ekranında.
+
+Fambrella Plus
+Ücretli abonelikle konum geçmişinde 2 gün yerine 30 gün geriye bakabilirsin. Ailede bir kişi alır, herkes kullanır. SOS, siren, canlı konum ve geri kalan her şey abonelik olmadan çalışır.
+
+Aklında bulunsun
+• Fambrella 13 yaş ve üzeri içindir. Uygulamada aileyi bir yetişkin kurar.
+• Uyarılar şebekeye ve telefonun ayarlarına bağlıdır. Neyin eksik olduğunu “Koruma durumu” sayfasında görürsün.
+• Uygulama, uyarılar hemen gelsin diye bağlantıyı hep açık tutar. Bunu bir bildirimle gösterir, biraz da pil harcar.
+• Reklam yok. Bilgilerini kimseye satmayız. İstediğin an dışa aktarabilir ya da silebilirsin.
+
+Bize yaz: support@fambrella.online
+www.fambrella.online

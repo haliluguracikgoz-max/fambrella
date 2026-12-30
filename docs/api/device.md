@@ -74,7 +74,7 @@ Summary = {
 
 **Activity is what the person does.** An `unlock` counts only when the lock screen was really showing before and none of our own alerts had just turned the screen on. With the lock screen set to "none" Android reports an unlock at every wake-up, also for a ringing phone nobody picks up.
 
-**Changing the configuration.** The version goes up only when something in it really changed. Changes that matter now (tracking, live, geofences, SOS, reminders, a question, a person's `state`) are announced with `config.changed`. When only place, battery or age in `summary` changed, the version goes up at most every 10 minutes and is not announced; the phone sees it with its next sign of life. Otherwise every step of one person would make every phone of the family fetch everything.
+**Changing the configuration.** The version goes up only when something in it really changed, and once a day, because `reminders` reach only 7 days ahead. Changes that matter now (tracking, live, geofences, SOS, reminders, a question, a person's `state`) are announced with `config.changed`. When only place, battery or age in `summary` changed, the version goes up at most every 10 minutes and is not announced; the phone sees it with its next sign of life. Otherwise every step of one person would make every phone of the family fetch everything.
 
 **Reminders.** A safety timer has two of them, for the warning 2 minutes before the end and for the end itself (`urgent`, with the tag of `timer.due`), so that both ring without internet. One stays in `reminders` until it is answered or expired. One that disappears is cancelled on the phone, with its repetitions. An answer to one ends every planned one with the same `tag`, also without internet.
 
@@ -100,7 +100,7 @@ One WebSocket per signed-in phone, open day and night. There is no other push pa
 { type: 'bye', reason: 'replaced'|'revoked'|'restart' }   // revoked: sign out; restart: come back after a random 0 to 20 s
 ```
 
-- **Keep-alive.** Only the server pings, with a text frame and not with a protocol ping (HTTP libraries hide those from the app), every `keepaliveSec` (60 to 900, the phone asks, 240 to start). No pong within 20 s: the connection is dead and the phone is not reachable now. The phone checks by an alarm that a ping arrived within `keepaliveSec` + 60 s and otherwise connects again. It raises the interval step by step up to 480 while a network allows it and remembers the result per kind of network. A due sign of life travels right after a ping.
+- **Keep-alive.** Only the server pings, with a text frame and not with a protocol ping (HTTP libraries hide those from the app), every `keepaliveSec` (60 to 480, the phone asks, 240 to start). No pong within 20 s: the connection is dead and the phone is not reachable now. The phone checks by an alarm that a ping arrived within `keepaliveSec` + 60 s and otherwise connects again. It raises the interval step by step up to 480 while a network allows it and remembers the result per kind of network. A due sign of life travels right after a ping.
 - **Confirming.** The phone writes an envelope to disk, sends the receipt `delivered` within 2 s and then shows it; after a restart of the app it shows what it had stored and not shown. Without it the server sends once more after 5 s; after 10 s it closes the connection and counts the phone as not reachable. An envelope waits on the server until it is confirmed or expired. A repeated id is confirmed again and otherwise ignored.
 - **Reached.** `delivered` only says that a phone has it. For every `critical` envelope the phone also sends, within 3 s, `ringing` when the sound really plays or `failed` when it cannot (total silence, a Do Not Disturb without alarms, no permission). A person counts as reached when their main device reports `ringing` (`shown` for an envelope that is not critical) or when they answered on any device. An alert that came `quiet` counts only with an answer.
 - **One connection per device.** A new one replaces the old one (`bye: replaced`). A device token that is no longer valid gets 401 when connecting and `bye: revoked` with close code 4401 on an open connection.
@@ -136,8 +136,8 @@ Texts arrive ready in the receiver's language. Native code shows `notify` as it 
 |---|---|---|
 | `siren.start` | `{sirenId, round: 1..3, fromName, message, ringSec, answerToken}` | siren at full volume, full-screen card, receipts `ringing` and `answered`. The server sends it again 2 and 4 minutes later to whoever has not answered. The receipt `answered` and the token count as the same answer |
 | `siren.stop` | `{sirenId}` | stop |
-| `sos.start` | `{sosId, name, phone, kind, quiet: boolean, point, place: string\|null, startedAt, comingToken, seenToken}` | SOS sound, full-screen card with map, call, "Geliyorum", emergency number. For `silent`: `phone` is null, no call button, first of all "arama, mesaj atma". With `quiet` the card comes without sound and vibration, receipt `shown` |
-| `sos.update`, `sos.end` | `{sosId, point}` / `{sosId, reason, endedBy: memberId\|null}` | update or close the card; `endedBy` is null when it ran out after 12 h |
+| `sos.start` | `{sosId, name, phone, kind, quiet: boolean, point, place: string\|null, startedAt, alertedAt, comingToken, seenToken}` | SOS sound, full-screen card with map, call, "Geliyorum", emergency number. For `silent`: `phone` is null, no call button, first of all "arama, mesaj atma". With `quiet` the card comes without sound and vibration, receipt `shown` |
+| `sos.update`, `sos.end` | `{sosId, point, place: string\|null}` / `{sosId, reason, endedBy: memberId\|null}` | update or close the card; `endedBy` is null when it ran out after 12 h |
 | `sos.reach` | `{sosId, reached: memberId[], seen: memberId[], coming: memberId[], unreached: [{memberId, name, phone}]}` | only to the phone in danger, first after 10 s, then on every change: show who knows; for the SMS see below. During a silent SOS it lists only the people who were meant to get it |
 | `checkin.ask` | `{checkinId, level: 1..2, okToken, helpToken}` | level 2 uses the alarm channel and full screen |
 | `timer.due` | `{timerId, okToken, graceSec, people: memberId[]}` | loud reminder until answered; `people` are told when nobody answers, the card shows their faces |
@@ -158,7 +158,7 @@ Notification channels: `sos`, `siren`, `checkin`, `safety`, `arrivals`, `meds`, 
 
 ## Links
 
-`fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id`, `/member/:id/history`, `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/health` (the own health card), `/consent/health`, `/i/:code`. In `/calendar/:id` the id is an event, one occurrence of it (`<event>_<day>`) or a day.
+`fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id` (the map with that person lit), `/member/:id/history`, `/family/person/:id` (number, close contacts and settings of a person), `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/health` (the own health card), `/consent/health`, `/i/:code`. In `/calendar/:id` the id is an event, one occurrence of it (`<event>_<day>`) or a day.
 
 ## Watch link
 

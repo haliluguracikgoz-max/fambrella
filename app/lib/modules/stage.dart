@@ -24,7 +24,10 @@ enum AppStage {
 
   /// The big-button interface.
   simple,
-  ready,
+  ready;
+
+  /// Not inside yet, and nothing of their own is on this phone so far.
+  static const firstMinutes = {signedOut, noFamily, setup};
 }
 
 final stageProvider = Provider<AppStage>((ref) {
@@ -65,17 +68,22 @@ String? gate(AppStage stage, String path) {
   // ended or the app has not finished opening.
   if (under(Links.emergency) || under('/sos')) return null;
   final isInvite = under('/i');
+  final isForOneMoreFamily = const {
+    Links.newFamily,
+    Links.joinFamily,
+    Links.startSharing,
+  }.contains(path);
   final isEntry =
       under(Links.welcome) ||
       under(Links.signIn) ||
       under(Links.opening) ||
-      under(Links.start);
+      under(Links.start) && !isForOneMoreFamily;
   switch (stage) {
     case AppStage.signedOut:
-      final fits = under(Links.welcome) || under(Links.signIn) || isInvite;
+      final fits = under(Links.welcome) || under(Links.signIn);
       return fits ? null : Links.welcome;
     case AppStage.signInAgain:
-      return under(Links.signIn) || isInvite ? null : Links.signIn;
+      return under(Links.signIn) ? null : Links.signIn;
     case AppStage.opening:
       return path == Links.opening ? null : Links.opening;
     case AppStage.noFamily:
@@ -87,6 +95,9 @@ String? gate(AppStage stage, String path) {
           under(Links.start) ||
           under(Links.settings) ||
           under(Links.locationDisclosure) ||
+          under(Links.smsDisclosure) ||
+          under(Links.inviteSomebody) ||
+          isInvite ||
           under('/checkins') ||
           under('/timers');
       return fits ? null : Links.start;

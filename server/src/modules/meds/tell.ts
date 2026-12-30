@@ -5,7 +5,6 @@ import type { Text } from '../../core/i18n.ts';
 import type { Words } from '../../core/notify.ts';
 import { later } from '../../core/time.ts';
 import { doses, type MedRow } from '../../db/schema/index.ts';
-import { removeFeed } from './feedRemove.ts';
 import { viewersOf } from './people.ts';
 import { byTime, type MedDose } from './rows.ts';
 
@@ -135,18 +134,18 @@ export async function writeFeed(ctx: Ctx, person: Member, { dose, med }: MedDose
     data: { doseId: dose.id, medId: med.id, name: med.name, dueAt: dose.dueAt.toISOString() },
   };
   const once = { missed: `dose.missed:${dose.id}`, late: `dose.late:${dose.id}` };
+  const remove = (key: string) => ctx.feed.remove(person.familyId, key, { evenFrozen: true });
   if (dose.state === 'missed') {
     const viewers = await viewersOf(ctx, person);
     const cutOff = dose.held && (await ctx.emergencies.cutOff(person.userId));
     const visibleTo = cutOff ? viewers.filter((id) => cutOff.has(id)) : viewers;
     await ctx.feed.add({ ...entry, type: 'dose.missed', visibleTo, once: once.missed });
-  } else if (dose.state === 'taken' || dose.state === 'open')
-    await removeFeed(ctx, person.familyId, once.missed);
+  } else if (dose.state === 'taken' || dose.state === 'open') await remove(once.missed);
   if (dose.state === 'late') {
     const visibleTo = await viewersOf(ctx, person);
     const actor = dose.byId ? { actorId: dose.byId } : {};
     await ctx.feed.add({ ...entry, ...actor, type: 'dose.late', visibleTo, once: once.late });
-  } else await removeFeed(ctx, person.familyId, once.late);
+  } else await remove(once.late);
 }
 
 /** To the person, and to the close contacts with the person's name. */

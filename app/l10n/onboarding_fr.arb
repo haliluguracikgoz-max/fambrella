@@ -1,0 +1,4 @@
+{
+  "@@locale": "fr",
+  "onboardingLocationMain": "Fambrella collecte des données de localisation même quand l’application est fermée ou n’est pas utilisée. Elles servent aux fonctions suivantes : position en direct, alertes d’arrivée et de départ, trajets, minuteur de sécurité, SOS, détection d’accident et historique des positions."
+}

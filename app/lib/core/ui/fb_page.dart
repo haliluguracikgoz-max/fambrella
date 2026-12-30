@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_fading_end.dart';
 import 'package:fambrella/core/ui/fb_icon_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,6 +26,8 @@ class FbPage extends StatefulWidget {
     this.bottom,
     this.onRefresh,
     this.onBack,
+    this.hasBack = true,
+    this.onTitleHeld,
     this.controller,
     this.background,
     super.key,
@@ -44,6 +48,8 @@ class FbPage extends StatefulWidget {
     super.key,
   }) : root = true,
        onBack = null,
+       hasBack = false,
+       onTitleHeld = null,
        assert((body == null) != (slivers == null), 'Give a body or slivers');
 
   final String? title;
@@ -64,6 +70,13 @@ class FbPage extends StatefulWidget {
 
   /// Instead of simply going back.
   final VoidCallback? onBack;
+
+  /// False for the first page there is.
+  final bool hasBack;
+
+  /// The title was held down, also the small one in the bar. Only for the page behind
+  /// which a silent SOS hides: nothing shows, sounds or says that this is possible.
+  final VoidCallback? onTitleHeld;
   final ScrollController? controller;
   final Color? background;
   final bool root;
@@ -76,20 +89,17 @@ class _FbPageState extends State<FbPage> {
   final _titleKey = GlobalKey();
   final _scrolled = ValueNotifier(false);
   final _titleGone = ValueNotifier(false);
-  final _more = ValueNotifier(false);
 
   @override
   void dispose() {
     _scrolled.dispose();
     _titleGone.dispose();
-    _more.dispose();
     super.dispose();
   }
 
   bool _onScroll(ScrollMetrics metrics) {
     if (metrics.axis != Axis.vertical) return false;
     _scrolled.value = metrics.pixels > 1;
-    _more.value = metrics.extentAfter > 1;
     final box = _titleKey.currentContext?.findRenderObject() as RenderBox?;
     _titleGone.value = metrics.pixels > (box?.size.height ?? 48) - 12;
     return false;
@@ -107,10 +117,13 @@ class _FbPageState extends State<FbPage> {
     final slivers = [
       if (!widget.root && widget.title != null)
         SliverToBoxAdapter(
-          child: Padding(
-            key: _titleKey,
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: _Title(title: widget.title!, subtitle: widget.subtitle),
+          child: _held(
+            Padding(
+              key: _titleKey,
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: _Title(title: widget.title!, subtitle: widget.subtitle),
+            ),
+            widget.onTitleHeld,
           ),
         ),
       if (widget.body != null)
@@ -160,6 +173,14 @@ class _FbPageState extends State<FbPage> {
       );
     }
 
+    // Also without a button: when one appears while somebody is writing, the page must not
+    // be built anew. That would close the keyboard and scroll back to the top.
+    scroll = FbFadingEnd(
+      color: background,
+      isOn: widget.bottom != null,
+      child: scroll,
+    );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: fbSystemBars(context),
       child: Scaffold(
@@ -180,8 +201,7 @@ class _FbPageState extends State<FbPage> {
                 child: scroll,
               ),
             ),
-            if (widget.bottom != null) ...[
-              _line(_more),
+            if (widget.bottom != null)
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   20,
@@ -194,12 +214,18 @@ class _FbPageState extends State<FbPage> {
                 ),
                 child: widget.bottom,
               ),
-            ],
           ],
         ),
       ),
     );
   }
+
+  static Widget _held(Widget title, VoidCallback? onHeld) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    excludeFromSemantics: true,
+    onLongPress: onHeld,
+    child: title,
+  );
 
   Widget _line(ValueListenable<bool> visible) => ValueListenableBuilder(
     valueListenable: visible,
@@ -212,13 +238,16 @@ class _FbPageState extends State<FbPage> {
     ),
   );
 
+  /// The box of an icon is larger than its ink, which ends on the margin.
+  static const _side = 4.0;
+
   Widget _rootBar(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(minHeight: 64),
     child: Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         20,
         8,
-        widget.actions.isEmpty ? 20 : 8,
+        widget.actions.isEmpty ? 20 : _side,
         8,
       ),
       child: Row(
@@ -237,27 +266,33 @@ class _FbPageState extends State<FbPage> {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 4),
+        padding: const EdgeInsets.all(_side),
         child: Row(
           children: [
-            // The arrow itself lines up with the screen margin.
-            FbIconButton(
-              FbIcons.arrowLeft,
-              label: context.l10n.coreBack,
-              onPressed: widget.onBack ?? () => fbGoBack(context),
-            ),
+            // The arrow itself stands on the margin, above the title.
+            if (widget.hasBack)
+              FbIconButton(
+                FbIcons.arrowLeft,
+                label: context.l10n.coreBack,
+                onPressed: widget.onBack ?? () => fbGoBack(context),
+              ),
             Expanded(
               child: widget.title == null
                   ? const SizedBox()
                   : ValueListenableBuilder(
                       valueListenable: _titleGone,
-                      builder: (context, gone, child) => AnimatedOpacity(
-                        opacity: gone ? 1 : 0,
-                        duration: FbMotion.fast,
-                        child: child,
+                      builder: (context, gone, child) => _held(
+                        AnimatedOpacity(
+                          opacity: gone ? 1 : 0,
+                          duration: FbMotion.fast,
+                          child: child,
+                        ),
+                        gone ? widget.onTitleHeld : null,
                       ),
                       child: ExcludeSemantics(
-                        child: Padding(
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          alignment: AlignmentDirectional.centerStart,
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Text(
                             widget.title!,
@@ -288,7 +323,7 @@ class _Title extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      Semantics(header: true, child: Text(title, style: context.type.title)),
+      FbTitle(title),
       if (subtitle != null) ...[
         const SizedBox(height: 4),
         Text(

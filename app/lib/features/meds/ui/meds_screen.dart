@@ -1,12 +1,9 @@
 import 'dart:async';
 
-import 'package:fambrella/features/meds/data/dose.dart';
-import 'package:fambrella/features/meds/data/meds_providers.dart';
-import 'package:fambrella/features/meds/data/person_meds.dart';
+import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/features/meds/meds_links.dart';
 import 'package:fambrella/features/meds/ui/give_answer.dart';
 import 'package:fambrella/features/meds/ui/med_row.dart';
-import 'package:fambrella/features/meds/ui/meds_words.dart';
 import 'package:fambrella/features/meds/ui/waiting_doses.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -259,7 +256,6 @@ class _People extends StatelessWidget {
               title: member.name,
               subtitle: words.theirs(meds),
               subtitleColor: meds.missed == null ? null : context.colors.warn,
-              chevron: false,
               onTap: () => unawaited(context.push(MedsLinks.of(member.id))),
             ),
       ],

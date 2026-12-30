@@ -1,0 +1,74 @@
+import 'dart:math' as math;
+
+import 'package:collection/collection.dart';
+import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:flutter/widgets.dart';
+
+/// How wide [words] are on one line, in the text size of the phone unless [scaler] says
+/// otherwise.
+double widthOf(
+  BuildContext context,
+  String words,
+  TextStyle style, {
+  TextScaler? scaler,
+}) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: words,
+      style: MediaQuery.boldTextOf(context)
+          ? style.copyWith(fontWeight: FontWeight.bold)
+          : style,
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: scaler ?? MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
+/// One text size for [words] that share a row, as a factor: that of the phone, or the
+/// largest at which the longest of them fits into [width]. Never below 11.
+double scaleThatFits(
+  BuildContext context,
+  Iterable<String> words, {
+  required TextStyle style,
+  required double width,
+}) {
+  final longest = [
+    1.0,
+    for (final word in words)
+      widthOf(context, word, style, scaler: TextScaler.noScaling),
+  ].max;
+  return math.max(
+    11 / style.fontSize!,
+    math.min(context.textScale, width / longest),
+  );
+}
+
+/// The names of people for narrow places on one line, below faces for example: the whole
+/// name where it fits into [width], otherwise its first word, so that it still begins with
+/// the letter in the face. A name stays whole, and gets dots there, when its first word is
+/// too long as well or when somebody else has the same one.
+List<String> namesThatFit(
+  BuildContext context,
+  List<String> names, {
+  required double width,
+  required TextStyle style,
+}) {
+  bool fits(String words) => widthOf(context, words, style) <= width;
+  final firsts = [
+    for (final name in names) name.trim().split(RegExp('[ -]')).first,
+  ];
+  return [
+    for (final (i, name) in names.indexed)
+      if (!fits(name) &&
+          firsts[i].characters.length > 2 &&
+          firsts.where((first) => first == firsts[i]).length == 1 &&
+          fits(firsts[i]))
+        firsts[i]
+      else
+        name,
+  ];
+}

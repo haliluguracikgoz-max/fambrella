@@ -23,7 +23,7 @@ class LinkOpener {
       siteHost: _ref.read(appConfigProvider).siteBase.host,
     );
     if (path == null) return;
-    // Android and our own native code may both report the same tap.
+    // Two quick taps on a notification are meant as one.
     final now = clock.now();
     final again =
         path == _last && now.difference(_lastAt!) < const Duration(seconds: 2);
@@ -39,12 +39,24 @@ class LinkOpener {
     if (path == null) return;
     final stage = _ref.read(stageProvider);
     final isIn = stage == AppStage.ready || stage == AppStage.simple;
+    final invite = Links.inviteIn(path);
+    if (invite != null && AppStage.firstMinutes.contains(stage)) {
+      _waiting = null;
+      _keep(invite, stage);
+      return;
+    }
     if (!isIn && gate(stage, path) != null) return;
     final isOut = stage == AppStage.signedOut || stage == AppStage.signInAgain;
     if (isOut && !_worksSignedOut(path)) return;
-    // An invitation is looked at first and accepted after signing in: keep it.
-    if (!isOut) _waiting = null;
+    _waiting = null;
     _show(path);
+  }
+
+  /// Whoever is still in the first minutes sees who invites them, and joins when it is
+  /// time for that, even if the app is closed meanwhile.
+  void _keep(String invite, AppStage stage) {
+    _ref.read(keptInviteProvider.notifier).keep(invite);
+    if (stage != AppStage.signedOut) _ref.read(routerProvider).go(Links.start);
   }
 
   /// The SOS of somebody else has to be fetched, for that somebody has to sign in. One's

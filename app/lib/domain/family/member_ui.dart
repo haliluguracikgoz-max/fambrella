@@ -88,7 +88,6 @@ class MemberRow extends ConsumerWidget {
         title: isMe
             ? l10n.coreNameYou(name: context.format.isolate(member.name))
             : member.name,
-        strong: true,
         subtitle: subtitle ?? words!(member, context.format).status(l10n),
         trailing:
             trailing ??

@@ -20,8 +20,8 @@ const Temporary = z.object({ mode: Mode, until: Time });
 
 export const MemberShare = z.object({
   memberId: Id,
-  /** What I set: for good, and for a while. */
-  mine: z.object({ mode: Mode, temp: Temporary.nullable() }),
+  /** What I set: for good, and for a while. `chosen` is false as long as `mode` is only what I joined with. */
+  mine: z.object({ mode: Mode, chosen: z.boolean(), temp: Temporary.nullable() }),
   /** What counts right now. */
   theirs: z.object({ mode: Mode }),
   /** Both sides are on, exactly or approximately. */

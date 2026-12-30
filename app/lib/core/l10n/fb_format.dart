@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart' as time_source;
 import 'package:fambrella/core/l10n/fb_language.dart';
+import 'package:fambrella/core/l10n/glue.dart';
 import 'package:fambrella/generated_l10n/l10n.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
@@ -42,7 +43,7 @@ class FbFormat {
   String clock(DateTime time) {
     final local = time.toLocal();
     return _twelveHours
-        ? DateFormat.jm(_locale).format(local)
+        ? glue(DateFormat.jm(_locale).format(local))
         : DateFormat('HH:mm', 'en').format(local);
   }
 
@@ -56,30 +57,34 @@ class FbFormat {
     return named ?? longDay(time);
   }
 
-  /// "Saturday, December 12", with the year if it is another one.
+  /// "Saturday, December 12", with the year if it is another one and not near.
   String longDay(DateTime time) {
     final local = time.toLocal();
-    final format = local.year == now.year
+    final format = _needsNoYear(time)
         ? DateFormat.MMMMEEEEd(_locale)
         : DateFormat.yMMMMEEEEd(_locale);
-    return format.format(local);
+    return glueDate(format.format(local));
   }
 
-  /// "Dec 12", with the year if it is another one.
+  /// "Dec 12", with the year if it is another one and not near.
   String shortDate(DateTime time) {
     final local = time.toLocal();
-    final format = local.year == now.year
+    final format = _needsNoYear(time)
         ? DateFormat.MMMd(_locale)
         : DateFormat.yMMMd(_locale);
-    return format.format(local);
+    return glueDate(format.format(local));
   }
 
   /// "December 2026"
   String month(DateTime time) => DateFormat.yMMMM(_locale).format(time);
 
-  /// "Sat"
-  String shortWeekday(DateTime time) =>
-      DateFormat.E(_locale).format(time.toLocal());
+  /// "Sat". Arabic has one letter here: its short names are whole words, which touch each
+  /// other above a calendar.
+  String shortWeekday(DateTime time) => language == FbLanguage.ar
+      ? DateFormat.E(
+          _locale,
+        ).dateSymbols.NARROWWEEKDAYS[time.toLocal().weekday % 7]
+      : DateFormat.E(_locale).format(time.toLocal());
 
   /// "yesterday 14:30", "Dec 12, 14:30", and only the clock for today.
   String moment(DateTime time) {
@@ -202,8 +207,10 @@ class FbFormat {
   // People
 
   /// "Ayşe, Mehmet and Can", "Ayşe, Mehmet and 3 more".
-  String names(List<String> names, {int max = 3}) {
-    if (names.isEmpty) return '';
+  String names(List<String> people, {int max = 3}) {
+    if (people.isEmpty) return '';
+    // Two Latin names side by side would swap in an Arabic sentence.
+    final names = [for (final name in people) isolate(name)];
     if (names.length == 1) return names.single;
     final comma = language.isRtl ? '، ' : ', ';
     if (names.length > max) {
@@ -218,10 +225,19 @@ class FbFormat {
     );
   }
 
-  /// A name inside a sentence of the other writing direction keeps its own order and
-  /// does not disturb the rest: a Latin name in Arabic, an Arabic one in English.
+  /// Something in the other writing direction keeps its own order and does not disturb
+  /// the rest: a Latin name in Arabic, an Arabic one in English.
+  ///
+  /// Whatever is dialled, typed or read out to somebody goes through here as well: phone
+  /// numbers, codes, addresses, coordinates and the blood group. Without it "A Rh+"
+  /// turns into "+A Rh" in Arabic.
   String isolate(String text) =>
       Bidi.hasAnyRtl(text) == language.isRtl ? text : '\u2068$text\u2069';
+
+  /// [isolate] for a text with a line or a place of its own. The shared widgets do this
+  /// by themselves. A range ("09:00–22:00") runs from right to left like the language.
+  String standing(String text) =>
+      text.isEmpty || text.contains('\u2013') ? text : isolate(text);
 
   // Helpers
 
@@ -234,6 +250,10 @@ class FbFormat {
     1 => l10n.coreTomorrow,
     _ => null,
   };
+
+  /// Around New Year nobody says the year of next week.
+  bool _needsNoYear(DateTime time) =>
+      time.toLocal().year == now.year || _daysFromToday(time).abs() <= 180;
 
   int _daysFromToday(DateTime time) {
     final a = time.toLocal();

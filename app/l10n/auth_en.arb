@@ -1,39 +1,47 @@
 {
   "@@locale": "en",
-  "authWelcomeTitle": "The whole family under one umbrella",
-  "authWelcomeBody": "Where is everyone, are they well, do they need anything? One look tells you.",
-  "authStart": "Continue with email",
-  "authTerms": "By continuing you accept the <terms>terms of use</terms>. The <privacy>privacy policy</privacy> explains how we protect your data.",
+  "authTagline": "The whole family under one umbrella",
+  "authStart": "Start",
+  "authTerms": "By starting you accept the <terms>Terms of Use</terms>. The <privacy>Privacy Policy</privacy> explains how we protect your data.",
   "@authTerms": {
-    "description": "Below the first button. The words between <terms> and <privacy> are links; keep both pairs of marks."
+    "description": "Below the first button. The words between <terms> and <privacy> are links; keep both pairs of marks. Terms are accepted, a policy is only read: keep that difference."
   },
   "authLanguage": "Language",
-  "authEmailTitle": "Your email address",
-  "authEmailBody": "We’ll send you a six-digit code to sign in. No password.",
+  "authOffTitle": "This phone was signed out from another device",
+  "authOffBody": "SOS, siren and location no longer work here.",
+  "authInviteGoneBody": "Ask your family for a new one. You can start now and enter the code later.",
+  "@authInviteGoneBody": {
+    "description": "Below the title coreInviteGone, on the first page of the app."
+  },
+  "authEmailTitle": "What’s your email?",
+  "authEmailBody": "We’ll send you a 6-digit code. There’s no password.",
   "authEmailHint": "name@example.com",
   "authEmailInvalid": "This address looks incomplete.",
-  "authWhichTitle": "Which address is right?",
-  "authWhichBetter": "Did you mean this one?",
-  "authWhichTyped": "The one you typed",
-  "authSendCode": "Send code",
-  "authCodeTitle": "Enter the code",
-  "authCodeBody": "We sent it to {email}. It’s valid for 10 minutes.",
-  "authCodeSoon": "It can take a minute to arrive.",
-  "authCodeLate": "Nothing yet? Have a look in your spam folder.",
-  "authCodeWrong": "{n, plural, =1{That code is wrong. You have one try left.} other{That code is wrong. You have {n} tries left.}}",
-  "authCodeDead": "This code no longer works. Please ask for a new one.",
-  "authResend": "Send a new code",
-  "authResent": "A new code is on its way",
-  "authOtherEmail": "Change the address",
-  "authAgainTitle": "Sign in again",
-  "authAgainBody": "To continue, let us send a new code to your email.",
-  "authAgainProtected": "To continue, let us send a new code to your email. SOS, siren and reminders keep working in the meantime.",
-  "@authAgainProtected": {
-    "description": "The server wants a new code. What protects the person goes on without the screens."
+  "authDidYouMean": "Did you mean <better>{address}</better>?",
+  "@authDidYouMean": {
+    "description": "Below the address field after a likely typing mistake. The address is a link that puts it into the field."
   },
-  "authLeave": "Sign out on this phone",
+  "authSendCode": "Send code",
+  "authCodeTitle": "The code is in your email",
+  "authCodeTo": "{email} · <change>Change</change>",
+  "@authCodeTo": {
+    "description": "Below the title: where the code went, and a link to enter another address."
+  },
+  "authCodeNext": "New code in {time}",
+  "@authCodeNext": {
+    "description": "Below the code. {time} counts down, 0:42. After that authCodeLate stands here."
+  },
+  "authCodeLate": "Nothing yet? Check your spam folder too. <again>Send again</again>",
+  "authCodeWrong": "{n, plural, =1{That’s not the code. You have one try left} other{That’s not the code. You have {n} tries left}}",
+  "authCodeWrongOnly": "That’s not the code",
+  "authCodeDead": "This code is no longer valid. <again>Send a new code</again>",
+  "authCodeProblem": "{problem} <retry>Try again</retry>",
+  "@authCodeProblem": {
+    "description": "{problem} is a whole sentence such as: No internet connection."
+  },
+  "authResent": "A new code is on its way",
+  "authAgainTitle": "Welcome back",
+  "authLeave": "<leave>Sign out on this phone</leave>",
   "authLeaveTitle": "Sign out on this phone?",
-  "authLeaveBody": "SOS, siren, location and reminders stop on this phone.",
-  "authRemovedTitle": "This phone was signed out from another device",
-  "authRemovedBody": "SOS, siren and location no longer work here."
+  "authLeaveBody": "SOS, siren, location and reminders stop on this phone."
 }

@@ -78,6 +78,7 @@ Future<void> pumpFb(
 }) async {
   _prepare(tester, look, statusBar: statusBar);
   addTearDown(() => debugDisableShadows = true);
+  await tester.runAsync(loadAppFonts);
   await tester.pumpWidget(_frame(look, builder));
   debugDisableShadows = true;
 }
