@@ -89,8 +89,8 @@ class FbMeasured extends SingleChildRenderObjectWidget {
       _RenderMeasured(onHeight);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderMeasured renderObject) =>
-      renderObject.onHeight = onHeight;
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderMeasured).onHeight = onHeight;
 }
 
 class _RenderMeasured extends RenderProxyBox {
