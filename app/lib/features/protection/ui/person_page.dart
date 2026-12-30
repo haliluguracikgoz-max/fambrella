@@ -72,7 +72,6 @@ class _News {
   factory _News.of(TheirProtection theirs, Member member, FbFormat format) {
     final l10n = format.l10n;
     final name = format.isolate(member.firstName);
-    final presence = member.presence;
     if (theirs.isAppOff) {
       return _News(
         l10n.protectionOfAppOff(name: name),
@@ -80,7 +79,7 @@ class _News {
         face: FbPersonState.paused,
       );
     }
-    if (presence?.state == PresenceState.paused) {
+    if (theirs.isOffFor(member)) {
       return _News(
         l10n.protectionOfOff(name: name),
         l10n.protectionOfOffMeans,
@@ -94,9 +93,7 @@ class _News {
         face: theirs.isConnected ? FbPersonState.ok : FbPersonState.noSignal,
       );
     }
-    final settings = presence?.ringer == Ringer.totalSilence
-        ? theirs.settings.asMute()
-        : theirs.settings;
+    final settings = theirs.settingsOf(member);
     if (!theirs.isConnected) {
       final last = theirs.lastSeenAt;
       return _News(

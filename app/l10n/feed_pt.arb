@@ -37,7 +37,7 @@
   "feedPhoneOffAt": "Desligado, com {level} de bateria",
   "feedPhoneOn": "Ligado de novo",
   "feedPhoneOnAt": "Ligado de novo às {time}",
-  "feedDoseMissed": "A dose das {time} não foi tomada",
+  "feedDoseMissed": "Dose das {time} sem confirmação",
   "feedDoseLate": "A dose das {time} foi tomada com atraso",
   "feedMedLow": "{n, plural, =0{Acabou} one{Dá para {n} dia} other{Dá para {n} dias}}",
   "feedMedsLow": "Quase acabando",

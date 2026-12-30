@@ -1,7 +1,7 @@
 {
   "mailTitle": "{name} convidou você para a família",
   "mailPreview": "O convite vale por 48 horas.",
-  "mailBody": "Com o Fambrella, a família sabe se está todo mundo bem e se fala na hora quando mais precisa. Abra o convite, instale o app e entre. Você decide quem vê o quê.",
+  "mailBody": "Com o Fambrella, a família sabe se está todo mundo bem e se fala na hora quando mais precisa. Abra o convite, instale o app e entre. Você decide quem vê sua localização.",
   "mailCode": "Se o app pedir, o código do convite é {code}",
   "mailButton": "Abrir o convite",
   "mailNote": "O convite só pode ser usado uma vez. Se você não conhece essa pessoa, pode apagar este e-mail: enquanto você não entrar, ninguém vê nada sobre você.",

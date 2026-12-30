@@ -57,11 +57,15 @@
   "timersStart": "Start",
   "timersNotStarted": "The timer did not start, no connection",
   "timersUnsure": "It is not clear whether it started. Trying again never starts a second one.",
-  "timersRunning": "{unit, select, hours{{n, plural, one{hours to say “I’m OK”, then {names} is told} other{hours to say “I’m OK”, then {names} are told}}} minute{{n, plural, one{minute to say “I’m OK”, then {names} is told} other{minute to say “I’m OK”, then {names} are told}}} other{{n, plural, one{minutes to say “I’m OK”, then {names} is told} other{minutes to say “I’m OK”, then {names} are told}}}}",
+  "timersRunning": "{unit, select, hours{{n, plural, one{hours to say “I’m OK”, then {names} is told} other{hours to say “I’m OK”, then {names} are told}}} other{{left, plural, one{{n, plural, one{minute to say “I’m OK”, then {names} is told} other{minute to say “I’m OK”, then {names} are told}}} other{{n, plural, one{minutes to say “I’m OK”, then {names} is told} other{minutes to say “I’m OK”, then {names} are told}}}}}}",
   "@timersRunning": {
+    "description": "Goes on after the large number above it: {left} minutes, from 100 on as hours (\"1:45\").",
     "placeholders": {
       "unit": {
         "type": "String"
+      },
+      "left": {
+        "type": "int"
       },
       "n": {
         "type": "int"

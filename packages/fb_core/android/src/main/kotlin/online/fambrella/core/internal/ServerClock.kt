@@ -48,6 +48,9 @@ internal class ServerClock(
         return if (automatic() || abs(difference) < SMALL_MS) wall() else wall() + difference
     }
 
+    /** By how many milliseconds the server's clock is ahead of the one on the phone, negative when it is behind. */
+    fun ahead(): Long = now() - wall()
+
     /** The moment on the clock that counts since the phone was switched on, for alarms. */
     fun toElapsed(server: Instant): Long = elapsed() + (server.toEpochMilli() - now())
 

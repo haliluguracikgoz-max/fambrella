@@ -181,6 +181,17 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     override fun now(): Instant = Instant.ofEpochMilli(clock.now())
 
+    private val _clockAhead = MutableStateFlow(0L)
+
+    /** [ServerClock.ahead], so that a page of the app counts down to the same moment at which a reminder rings here. */
+    val clockAhead: StateFlow<Long> = _clockAhead.asStateFlow()
+
+    /** Two clocks never run quite alike, so the app hears only of what somebody could notice. */
+    fun compareClocks() {
+        val ahead = clock.ahead()
+        if (abs(ahead - _clockAhead.value) >= CLOCK_SEEN_MS) _clockAhead.value = ahead
+    }
+
     private fun failed(e: Throwable) {
         diary.note("error", e.javaClass.simpleName)
         if (BuildConfig.DEBUG) Log.w("fb_core", e)
@@ -293,6 +304,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private fun onServerTime(at: Instant) {
         val moved = clock.set(at)
         prefs.clock = clock.known?.run { listOf(serverMs, wallMs, elapsedMs, bootId.toLong()) }
+        compareClocks()
         if (abs(moved) < CLOCK_MOVED_MS) return
         diary.note("clock", "moved by ${moved / 1000} s")
         awake {
@@ -1100,6 +1112,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         // As early as possible: Android allows it only for a few seconds after an alarm or a restart.
         step { serviceHost.ensure("process") }
         prefs.clock?.let { (server, wall, elapsed, boot) -> clock.restore(ServerClock.Sync(server, wall, elapsed, boot.toInt())) }
+        compareClocks()
         diary.start(scope)
         diary.note("process", listOfNotNull(BuildConfig.BUILD_TYPE, phone.lastExit()?.let { "before: $it" }).joinToString())
         step { lookForHoles() }
@@ -1329,6 +1342,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     /** Android tells everybody something: switched on, updated, another time. */
     fun onSystem(event: String, pending: PendingResult?) = during(pending) {
         ready.await()
+        compareClocks()
         diary.note("system", event)
         if (prefs.lang == null) channels.create(texts())
         lookAfterEverything(event)
@@ -1410,6 +1424,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         const val STAY_AWAKE_MS = 8_000L
         const val AWAKE_NOTE_MS = 6 * 3600_000L
         const val CLOCK_MOVED_MS = 5_000L
+        const val CLOCK_SEEN_MS = 1_000L
         const val ALIVE_MS = 4 * 60_000L
         const val HOLE_MS = 30 * 60_000L
 

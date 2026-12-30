@@ -18,14 +18,22 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import online.fambrella.core.Discretion
 import online.fambrella.core.Face
 import online.fambrella.core.FbCoreApi
 import online.fambrella.core.SosKind
 import online.fambrella.core.SosStage
+import online.fambrella.core.isSignedIn
 
 /** Draws the widgets that lie on the home screen, each in all the sizes it can have there. */
-internal class Widgets(private val context: Context, private val core: FbCoreApi, private val presses: Presses) {
+internal class Widgets(
+    private val context: Context,
+    private val core: FbCoreApi,
+    private val presses: Presses,
+    private val calls: Calls,
+) {
     private val manager: AppWidgetManager? = context.getSystemService(AppWidgetManager::class.java)
+    private val discretion = Discretion.of(core)
     private val turn = Mutex()
 
     /** What each widget shows. The same again is not drawn again. */
@@ -61,8 +69,8 @@ internal class Widgets(private val context: Context, private val core: FbCoreApi
         val texts = core.localized(context)
         val words = Words(texts, ZoneId.systemDefault())
         val scenes = Scenes(words)
-        val facts = facts()
-        val clock = Clockwork(facts.now)
+        val clock = Clockwork(core.now())
+        val facts = facts(clock)
         val config = texts.resources.configuration
         val drawing = Drawing(WidgetViews(texts, words, WidgetTaps(context, core), core.faces::cached), listOf(config.locales[0], config.fontScale, config.densityDpi))
         placed[FamilyScene::class]?.let { ids ->
@@ -97,22 +105,27 @@ internal class Widgets(private val context: Context, private val core: FbCoreApi
         return !core.faces.load(face, 48, LOADING).sameAs(before)
     }
 
-    private suspend fun facts(): Facts {
+    private suspend fun facts(clock: Clockwork): Facts {
+        val sight = discretion.look(clock.now)
         val alert = core.ports.alert
-        val signedIn = core.session.value != null
-        val link = core.link.value
+        val signedIn = core.isSignedIn
+        val off = core.config.value?.off == true
         return Facts(
             signedIn = signedIn,
-            paused = core.paused.value,
-            summary = core.config.value?.summary,
-            connected = link.connected,
-            heardAt = link.heardAt,
+            off = off,
+            canCall = sight.canCall,
+            paused = sight.paused,
+            summary = sight.summary,
+            // A stopped phone does not hear when one is over. It hears it for as long as an own silent SOS has woken it.
+            calls = if (sight.paused && sight.since == null && !off) emptyList() else calls.running(clock),
+            connected = core.link.value.connected,
+            heardAt = sight.heardAt,
             ownSos = alert?.sos?.value?.takeIf { it.kind != SosKind.Silent && !alert.quiet.value }?.let { OwnAlarm(it.id, it.stage == SosStage.Sending) },
             press = presses.last.value,
             answered = presses.answered.value,
-            // Only shown while nobody is signed in.
-            emergencyNumber = (if (signedIn) null else alert?.emergencyNumber()) ?: EMERGENCY,
-            now = core.now(),
+            // Only shown while nobody would hear of an SOS.
+            emergencyNumber = (if (signedIn && sight.canCall) null else alert?.emergencyNumber()) ?: EMERGENCY,
+            now = clock.now,
         )
     }
 
