@@ -49,15 +49,8 @@ void main() {
     'feed',
     'one person',
     '/feed?member=zeynep',
-    looks: const [Look.tr, Look.ar, Look.trHuge],
-    prepare: (app) => teachFeed(app, evening),
-  );
-  shotScreen(
-    'feed',
-    'nothing about one',
-    '/feed?member=kemal',
-    looks: const [Look.tr, Look.deLarge],
-    prepare: (app) => teachFeed(app, evening),
+    looks: const [Look.tr, Look.trDark, Look.ar, Look.trHuge],
+    prepare: (app) => teachFeed(app, [...evening, ...zeynepYesterday]),
   );
   shotScreen(
     'feed',

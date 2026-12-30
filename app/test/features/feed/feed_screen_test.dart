@@ -133,7 +133,7 @@ void main() {
     final actions = line.getSemanticsData().customSemanticsActionIds!;
     expect(
       [for (final id in actions) CustomSemanticsAction.getAction(id)!.label],
-      ['Yalnızca bu kişiyi göster'],
+      ['Zeynep, yalnızca onu göster'],
     );
     tester.binding.performSemanticsAction(
       SemanticsActionEvent(
@@ -152,7 +152,7 @@ void main() {
     teachFeed(app, evening);
     await open(tester, app, '?member=kemal');
     expect(find.text('Kemal'), findsWidgets);
-    expect(find.text('Kemal için burada bir şey yok.'), findsOneWidget);
+    expect(find.text('Henüz bir şey olmadı'), findsOneWidget);
     expect(find.text('Evi haritaya ekle'), findsNothing);
   });
 

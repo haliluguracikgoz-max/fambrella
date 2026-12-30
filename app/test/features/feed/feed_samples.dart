@@ -113,6 +113,20 @@ final evening = [
   ...visits('Ev', ['mehmet'], (18, 12), kind: 'home', day: 29),
 ];
 
+/// The day before, as `design/png/daily/feed-one.png` has it.
+final zeynepYesterday = [
+  entryJson(
+    'mood.set',
+    19,
+    20,
+    person: 'zeynep',
+    data: {'day': '2026-12-29', 'level': 4, 'note': 'Yazılıya hazırım'},
+    day: 29,
+  ),
+  ...visits('Ev', ['zeynep'], (17, 58), kind: 'home', day: 29),
+  ...visits('Spor salonu', ['zeynep'], (16, 35), until: (17, 40), day: 29),
+];
+
 /// One of every type, in the order of the table in `docs/api/core.md`.
 final oneOfEach = () {
   (int, int) at(int i) => (21 - i ~/ 4, 45 - (i % 4) * 15);

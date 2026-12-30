@@ -27,19 +27,25 @@ class FeedScreen extends ConsumerWidget {
         : _days(context, ref, family);
     // What only a newer app understands may be all there is so far.
     final hasMore = !newest.hasError && feed.next != null;
-    final isEmpty = newest.hasValue && !newest.hasError && days.isEmpty;
+    final isEmpty =
+        newest.hasValue && !newest.hasError && days.isEmpty && !hasMore;
+
+    final hasList = days.isNotEmpty || hasMore;
 
     return FbPage(
-      title: isEmpty && !hasMore && person == null
-          ? null
-          : person?.name ?? _titleOf(context, ref, days.firstOrNull?.day),
+      title: switch (person) {
+        null when isEmpty => null,
+        null => _titleOf(context, ref, days.firstOrNull?.day),
+        // The name stands above the list, beside the face.
+        _ when hasList => null,
+        Member(:final name) => name,
+      },
       onRefresh: refresh,
-      bottom: isEmpty && !hasMore && person == null
-          ? _addHome(context, ref)
-          : null,
-      slivers: days.isEmpty && !hasMore
+      bottom: isEmpty && person == null ? _addHome(context, ref) : null,
+      slivers: !hasList
           ? null
           : [
+              if (person != null) SliverToBoxAdapter(child: _Person(person)),
               if (newest.valueOrNull case final saved? when saved.isOffline)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -49,25 +55,17 @@ class FeedScreen extends ConsumerWidget {
                 ),
               _list(context, ref, days, feed.next),
             ],
-      body: days.isNotEmpty || hasMore
+      body: hasList
           ? null
           : FbData(
               value: newest,
               onRetry: refresh,
               isEmpty: (_) => true,
-              empty: person == null
-                  ? FbEmpty(
-                      picture: 'places',
-                      title: l10n.feedEmptyTitle,
-                      body: l10n.feedEmptyBody,
-                    )
-                  : FbEmpty(
-                      icon: FbIcons.clockCounterClockwise,
-                      title: l10n.feedNobodyTitle,
-                      body: l10n.feedNobodyBody(
-                        name: context.format.isolate(person.name),
-                      ),
-                    ),
+              empty: FbEmpty(
+                picture: 'places',
+                title: l10n.feedEmptyTitle,
+                body: l10n.feedEmptyBody,
+              ),
               builder: (_, _) => const SizedBox.shrink(),
             ),
     );
@@ -123,6 +121,11 @@ class FeedScreen extends ConsumerWidget {
         onPeople: members.isEmpty
             ? null
             : () => unawaited(_show(context, members)),
+        peopleLabel: members.length == 1
+            ? context.l10n.feedOnlyOne(
+                name: context.format.isolate(members.single.name),
+              )
+            : context.l10n.feedChoose,
       );
     }
 
@@ -199,6 +202,30 @@ class FeedScreen extends ConsumerWidget {
     if (member == null || !context.mounted) return;
     unawaited(context.push('/feed?member=${member.id}'));
   }
+}
+
+/// Whose list it is, as on the person's own page.
+class _Person extends StatelessWidget {
+  const _Person(this.member);
+
+  final Member member;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: FbSpace.page.copyWith(top: FbSpace.x1, bottom: FbSpace.x6),
+    child: Row(
+      spacing: FbSpace.item,
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(member.name, style: context.type.title),
+          ),
+        ),
+        MemberAvatar(member, size: 60, showState: false),
+      ],
+    ),
+  );
 }
 
 typedef _Day = ({DateTime day, List<Widget> rows});

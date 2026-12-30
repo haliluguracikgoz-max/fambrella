@@ -72,7 +72,7 @@ class TestApp {
 
   GoRouter get router => container.read(routerProvider);
 
-  /// The texts on screen: `find.text(app.l10n.moodTitle)`.
+  /// The texts on screen: `find.text(app.l10n.moodWeekTitle)`.
   L10n get l10n => FbFormat(look.language).l10n;
 
   /// Where the app is right now.

@@ -17,20 +17,30 @@ class FeedRow extends StatelessWidget {
     required this.words,
     required this.people,
     this.onPeople,
+    this.peopleLabel,
     super.key,
-  });
+  }) : assert(onPeople == null || peopleLabel != null, 'Say what it does');
 
   final String time;
   final FeedWords words;
   final List<FeedPerson> people;
+
+  /// The faces were touched, and what that does in words.
   final VoidCallback? onPeople;
+  final String? peopleLabel;
 
   /// Above and below, and around the faces: 28 and twice 10 are 48 for the finger.
   static const _air = 10.0;
 
   @override
   Widget build(BuildContext context) {
-    final FeedWords(:title, :detail, :moodLevel, :link) = words;
+    final FeedWords(:moodLevel, :link) = words;
+    // What people have written keeps its own direction.
+    final title = context.format.isolate(words.title);
+    final detail = switch (words.detail) {
+      null => null,
+      final detail => context.format.isolate(detail),
+    };
     final c = context.colors;
     final t = context.type;
     // Time, title and faces share one line, whatever their size.
@@ -61,15 +71,14 @@ class FeedRow extends StatelessWidget {
         (_longestWord(context, title, titleStyle) > room ||
             _longestWord(context, detail ?? '', detailStyle) > room);
 
+    final choosePerson = switch (peopleLabel) {
+      null => null,
+      final label => CustomSemanticsAction(label: label),
+    };
+
     return MergeSemantics(
       child: Semantics(
-        customSemanticsActions: {
-          CustomSemanticsAction(
-            label: people.length == 1
-                ? context.l10n.feedOnlyOne
-                : context.l10n.feedChoose,
-          ): ?onPeople,
-        },
+        customSemanticsActions: {?choosePerson: ?onPeople},
         child: FbTap(
           onTap: link == null ? null : () => unawaited(context.push(link)),
           child: Column(

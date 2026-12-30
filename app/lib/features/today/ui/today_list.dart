@@ -1,14 +1,15 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:fambrella/features/today/data/today_plan.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
 /// The list of the day. All entries look alike, whatever feature they come from.
 class TodayList extends StatefulWidget {
-  const TodayList(this.plan, {super.key});
+  const TodayList(this.items, {super.key});
 
-  final TodayPlan plan;
+  final List<TodayItem> items;
 
   @override
   State<TodayList> createState() => _TodayListState();
@@ -16,8 +17,14 @@ class TodayList extends StatefulWidget {
 
 class _TodayListState extends State<TodayList> {
   static const _settleTime = Duration(milliseconds: 600);
+  static const _freshTime = Duration(seconds: 2);
 
+  late TodayPlan _plan = _planNow();
   bool _isUnfolded = false;
+
+  /// Ticked or taken a moment ago. It keeps its place, so that one sees what has happened
+  /// and can take it back.
+  final _fresh = <String, Timer>{};
 
   /// After "Aldım" the light moves on, and the next "Aldım" may come to lie under the
   /// same finger. A second tap out of habit must not take that dose too.
@@ -26,61 +33,96 @@ class _TodayListState extends State<TodayList> {
   @override
   void didUpdateWidget(TodayList old) {
     super.didUpdateWidget(old);
-    if (old.plan.litId == widget.plan.litId) return;
+    final before = {for (final item in old.items) item.id: item.status};
+    for (final TodayItem(:id, :status) in widget.items) {
+      final wasOpen = switch (before[id]) {
+        null || TodayStatus.done => false,
+        _ => true,
+      };
+      if (status == TodayStatus.done && wasOpen) _keepForAMoment(id);
+    }
+    final litBefore = _plan.litId;
+    _plan = _planNow();
+    if (_plan.litId != litBefore) _settle();
+  }
+
+  @override
+  void dispose() {
+    for (final timer in _fresh.values) {
+      timer.cancel();
+    }
+    _settling?.cancel();
+    super.dispose();
+  }
+
+  TodayPlan _planNow() =>
+      TodayPlan.of(widget.items, clock.now(), fresh: {..._fresh.keys});
+
+  void _keepForAMoment(String id) {
+    _fresh[id]?.cancel();
+    _fresh[id] = Timer(_freshTime, () {
+      _fresh.remove(id);
+      setState(() => _plan = _planNow());
+      _settle();
+    });
+  }
+
+  void _settle() {
     _settling?.cancel();
     _settling = Timer(_settleTime, () => setState(() => _settling = null));
   }
 
   @override
-  void dispose() {
-    _settling?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final plan = widget.plan;
-    return IgnorePointer(
-      ignoring: _settling != null,
-      child: AnimatedSize(
-        duration: context.reduceMotion ? Duration.zero : FbMotion.fast,
-        curve: FbMotion.ease,
-        alignment: Alignment.topCenter,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final item in plan.running) _untimed(item, FbIcons.play),
-            for (final item in plan.allDay)
-              _untimed(item, FbIcons.calendarBlank),
-            if (plan.folded.isNotEmpty) ...[
-              _FoldRow(
-                count: plan.folded.length,
-                isOpen: _isUnfolded,
-                onTap: () => setState(() => _isUnfolded = !_isUnfolded),
-              ),
-              if (_isUnfolded) ...plan.folded.map(_timed),
-            ],
-            ...plan.timed.map(_timed),
-            if (plan.tasks.isNotEmpty) ...[
-              const SizedBox(height: FbSpace.item),
-              ...plan.tasks.map(_task),
-            ],
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: _settling != null,
+    child: AnimatedSize(
+      duration: context.reduceMotion ? Duration.zero : FbMotion.fast,
+      curve: FbMotion.ease,
+      alignment: Alignment.topCenter,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final item in _plan.running) _untimed(item, FbIcons.play),
+          for (final item in _plan.allDay)
+            _untimed(item, FbIcons.calendarBlank),
+          if (_plan.folded.isNotEmpty) ...[
+            _FoldRow(
+              count: _plan.folded.length,
+              isOpen: _isUnfolded,
+              onTap: () => setState(() => _isUnfolded = !_isUnfolded),
+            ),
+            if (_isUnfolded)
+              for (final item in _plan.folded)
+                item.at == null ? _task(item) : _timed(item),
           ],
-        ),
+          ..._plan.timed.map(_timed),
+          if (_plan.tasks.isNotEmpty) ...[
+            const SizedBox(height: FbSpace.item),
+            ..._plan.tasks.map(_task),
+          ],
+        ],
       ),
+    ),
+  );
+
+  Widget _untimed(TodayItem item, IconData icon) {
+    final person = item.person;
+    return FbTimeRow.running(
+      key: ValueKey(item.id),
+      icon: person == null ? item.icon ?? icon : null,
+      leading: person == null
+          ? null
+          : MemberAvatar(person, size: 28, showState: false),
+      title: item.title,
+      detail: item.detail,
+      isLit: item.id == _plan.litId,
+      trailing: person == null
+          ? _faces(item)
+          : Icon(item.icon ?? icon, size: 20, color: context.colors.inkSoft),
+      actions: _buttons(item),
+      onTap: item.onTap,
     );
   }
-
-  Widget _untimed(TodayItem item, IconData icon) => FbTimeRow.running(
-    key: ValueKey(item.id),
-    icon: item.icon ?? icon,
-    title: item.title,
-    detail: item.detail,
-    isLit: item.id == widget.plan.litId,
-    trailing: _faces(item),
-    actions: item.actions?.call(context) ?? const [],
-    onTap: item.onTap,
-  );
 
   Widget _timed(TodayItem item) => FbTimeRow(
     key: ValueKey(item.id),
@@ -89,7 +131,7 @@ class _TodayListState extends State<TodayList> {
     // Nobody has to know any more how it is taken.
     detail: item.status == TodayStatus.done ? null : item.detail,
     state: switch (item.status) {
-      _ when item.id == widget.plan.litId => FbTimeState.lit,
+      _ when item.id == _plan.litId => FbTimeState.lit,
       TodayStatus.done => FbTimeState.past,
       TodayStatus.missed => FbTimeState.missed,
       _ => FbTimeState.open,
@@ -103,7 +145,7 @@ class _TodayListState extends State<TodayList> {
       ),
       _ => _faces(item),
     },
-    actions: item.actions?.call(context) ?? const [],
+    actions: _buttons(item),
     onTap: item.onTap,
   );
 
@@ -116,6 +158,37 @@ class _TodayListState extends State<TodayList> {
     onTick: item.onTick!,
     onTap: item.onTap,
   );
+
+  /// Only one of all buttons is filled.
+  List<Widget> _buttons(TodayItem item) => [
+    for (final (i, TodayAction(:label, :onPressed, :isBusy))
+        in item.actions.indexed)
+      if (i > 0) ...[
+        // To put off what was missed comes too late.
+        if (item.status != TodayStatus.missed)
+          FbButton.quiet(
+            label,
+            dense: true,
+            onPressed: onPressed,
+            busy: isBusy,
+          ),
+      ] else if (item.id == _plan.mainId)
+        FbButton(
+          label,
+          dense: true,
+          expand: false,
+          onPressed: onPressed,
+          busy: isBusy,
+        )
+      else
+        FbButton.outline(
+          label,
+          dense: true,
+          expand: false,
+          onPressed: onPressed,
+          busy: isBusy,
+        ),
+  ];
 
   Widget? _faces(TodayItem item) => item.people.isEmpty
       ? null

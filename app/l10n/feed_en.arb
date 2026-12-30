@@ -4,13 +4,14 @@
   "feedToday": "What happened today",
   "feedYesterday": "What happened yesterday",
   "feedEarlier": "What happened",
-  "feedOnlyOne": "Show only this person",
+  "feedOnlyOne": "Show only {name}",
+  "@feedOnlyOne": {
+    "description": "Read by a screen reader: the face at the end of a line leads to everything this person did."
+  },
   "feedChoose": "Whom would you like to see?",
   "feedEmptyTitle": "Nothing has happened yet",
   "feedEmptyBody": "When somebody comes home, finishes a list or says “I’m OK”, you see it here.",
   "feedAddHome": "Add your home to the map",
-  "feedNobodyTitle": "Nothing here",
-  "feedNobodyBody": "There is nothing about {name} here.",
   "feedQuote": "“{note}”",
   "feedLeftAt": "{who, select, me{You left at {time}} us{You left at {time}} other{Left at {time}}}",
   "feedLeft": "{who, select, me{You left} us{You left} other{Left}}",

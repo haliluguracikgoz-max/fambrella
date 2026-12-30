@@ -81,15 +81,28 @@ void main() {
   );
   shotScreen(
     'today',
+    'just answered',
+    Links.today,
+    looks: const [Look.tr, Look.de],
+    prepare: (app) => teach(app, day),
+    act: (tester, app) async {
+      final face = find.bySemanticsLabel(app.l10n.moodLevel(level: '4'));
+      await tester.ensureVisible(face);
+      await tester.pump();
+      await tester.tap(face);
+    },
+  );
+  shotScreen(
+    'today',
     'busy',
     Links.today,
-    looks: const [Look.tr, Look.deLarge],
+    looks: const [Look.tr, Look.trDark, Look.ar, Look.deLarge],
     prepare: (app) => teach(
       app,
       (ref) => [
-        question('Nasılsın?'),
-        trip('İşe yolculuk'),
-        birthday('Nermin 71 yaşında'),
+        question('Nasılsın?', from: people(ref, ['nermin'])),
+        trip('Eve yolculuk'),
+        birthday('Nermin 71 yaşında', person: people(ref, ['nermin']).firstOrNull),
         dose(6, 0, TodayStatus.done, name: 'Vitamin'),
         dose(7, 0, TodayStatus.done, name: 'Demir'),
         dose(8, 30, TodayStatus.missed),

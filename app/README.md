@@ -28,7 +28,7 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
    - What costs other phones battery goes on only while `ref.read(lastTouchProvider).isHere`.
 3. **`ui/`** uses `core/ui`: `FbPage`, `FbGroup` with `FbRow`, `FbTimeRow` for everything with a time, `FbData` for loading, error, offline and empty. Colours, type and distances only from `context.colors`, `context.type`, `FbSpace`. Only `start` and `end`, never `left` and `right`.
    **What is drawn outside the box of its parent never feels a finger**: no `Positioned` with a height of 0, no `Transform.translate` or negative offset around something that can be tapped. Give it a box of its own size.
-4. **Texts** go to `l10n/<name>_tr.arb` and `l10n/<name>_en.arb`, every key begins with the name of the feature. Then run `dart run tool/l10n.dart` and use `context.l10n.moodTitle`. Times, durations, distances, percentages and lists of names come from `context.format`. Never glue sentences together, never put a suffix on a name.
+4. **Texts** go to `l10n/<name>_tr.arb` and `l10n/<name>_en.arb`, every key begins with the name of the feature. Then run `dart run tool/l10n.dart` and use `context.l10n.moodWeekTitle`. Times, durations, distances, percentages and lists of names come from `context.format`. Never glue sentences together, never put a suffix on a name.
 
 ## Two pages with a rule
 
