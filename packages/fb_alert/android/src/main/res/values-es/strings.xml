@@ -115,7 +115,7 @@
     <string name="fb_sms_sos">SOS, {time}</string>
     <string name="fb_sms_silent">SOS silencioso, {time}</string>
     <string name="fb_sms_help">{name} necesita ayuda.</string>
-    <string name="fb_sms_crash">{name} puede haber tenido un accidente.</string>
+    <string name="fb_sms_crash">Posible accidente de {name}.</string>
     <string name="fb_sms_call">Llama ahora.</string>
     <string name="fb_sms_no_call">No llames ni escribas.</string>
     <string name="fb_sms_place">Ubicación: {link}</string>
@@ -124,5 +124,5 @@
     <string name="fb_sms_note">Nota: {note}</string>
     <string name="fb_sms_safe">{name} está a salvo. SOS terminado ({time}).</string>
     <string name="fb_sms_mistake">{name} está a salvo. Fue una falsa alarma.</string>
-    <string name="fb_sms_unconfirmed">SOS terminado ({time}). {name} aún no confirma que está bien.</string>
+    <string name="fb_sms_unconfirmed">SOS terminado ({time}). Falta que {name} confirme que está a salvo.</string>
 </resources>
