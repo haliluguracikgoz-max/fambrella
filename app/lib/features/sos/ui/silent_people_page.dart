@@ -119,7 +119,8 @@ class _Choice extends ConsumerWidget {
               ),
           ],
         ),
-        if (contacts.isNotEmpty || choice.gone.isNotEmpty)
+        if (contacts.isNotEmpty || choice.gone.isNotEmpty) ...[
+          const SizedBox(height: FbSpace.x6),
           FbGroup.people(
             title: l10n.sosPeopleContacts,
             children: [
@@ -146,6 +147,7 @@ class _Choice extends ConsumerWidget {
                 ),
             ],
           ),
+        ],
         for (final text in [
           l10n.sosPeopleLeftOut,
           if (contacts.isNotEmpty) l10n.sosPeopleOutside,
