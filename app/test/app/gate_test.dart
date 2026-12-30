@@ -1,0 +1,225 @@
+import 'dart:async';
+
+import 'package:fambrella/app/app_controller.dart';
+import 'package:fambrella/app/link_opener.dart';
+
+import '../support/app.dart';
+
+void main() {
+  group('gate', () {
+    test('lets everybody call for help, however far they have come', () {
+      for (final stage in AppStage.values) {
+        expect(gate(stage, Links.emergency), isNull, reason: '$stage');
+        expect(gate(stage, Links.sos('1')), isNull, reason: '$stage');
+      }
+    });
+
+    test('shows nothing of the family to somebody who is not signed in', () {
+      for (final path in [
+        Links.home,
+        Links.today,
+        Links.member('mehmet'),
+        Links.sharing,
+        Links.settings,
+        Links.start,
+        Links.opening,
+      ]) {
+        expect(gate(AppStage.signedOut, path), Links.welcome, reason: path);
+      }
+      expect(gate(AppStage.signedOut, Links.signIn), isNull);
+      expect(gate(AppStage.signedOut, Links.invite('K7M4QX')), isNull);
+    });
+
+    test('waits while the families are not known', () {
+      expect(gate(AppStage.opening, Links.home), Links.opening);
+      expect(gate(AppStage.opening, Links.opening), isNull);
+    });
+
+    test('asks for a family first', () {
+      expect(gate(AppStage.noFamily, Links.home), Links.start);
+      expect(gate(AppStage.noFamily, '${Links.start}/join'), isNull);
+      expect(gate(AppStage.noFamily, Links.invite('K7M4QX')), isNull);
+      expect(gate(AppStage.noFamily, Links.settings), isNull);
+    });
+
+    test('lets the setup explain the position, and others be answered', () {
+      expect(gate(AppStage.setup, Links.home), Links.start);
+      expect(gate(AppStage.setup, Links.locationDisclosure), isNull);
+      expect(gate(AppStage.setup, Links.checkin('1')), isNull);
+      expect(gate(AppStage.setup, Links.timer('1')), isNull);
+    });
+
+    test('keeps the big-button interface to its own page', () {
+      expect(gate(AppStage.simple, Links.home), Links.simple);
+      expect(gate(AppStage.simple, Links.menu), Links.simple);
+      expect(gate(AppStage.simple, Links.simple), isNull);
+      expect(gate(AppStage.simple, Links.member('zeynep')), isNull);
+    });
+
+    test('leads whoever is inside past the entrance', () {
+      expect(gate(AppStage.ready, Links.welcome), Links.home);
+      expect(gate(AppStage.ready, Links.simple), Links.home);
+      expect(gate(AppStage.ready, Links.home), isNull);
+      expect(gate(AppStage.ready, Links.invite('K7M4QX')), isNull);
+    });
+
+    test('does not mistake one address for another', () {
+      expect(gate(AppStage.signedOut, '/invitations'), Links.welcome);
+      expect(gate(AppStage.signedOut, '/sosyal'), Links.welcome);
+      expect(gate(AppStage.signedOut, '/emergency-contacts'), Links.welcome);
+    });
+  });
+
+  group('Links.parse', () {
+    String? parse(String text) =>
+        Links.parse(text, siteHost: 'www.fambrella.online');
+
+    test('reads the three shapes of a link', () {
+      expect(parse('fambrella://sos/1'), '/sos/1');
+      expect(parse('fambrella:///today'), '/today');
+      expect(parse('fambrella://consent/health'), '/consent/health');
+      expect(parse('https://www.fambrella.online/i/K7M4QX'), '/i/K7M4QX');
+      expect(parse('https://www.fambrella.online/i/K7M4QX/'), '/i/K7M4QX');
+      expect(parse('/member/mehmet/history'), '/member/mehmet/history');
+    });
+
+    test('knows every address of the contract', () {
+      for (final path in [
+        Links.home,
+        Links.member('1'),
+        Links.memberHistory('1'),
+        Links.sos('1'),
+        Links.checkin('1'),
+        Links.chat('1'),
+        Links.med('1'),
+        Links.event('1'),
+        Links.list('1'),
+        Links.place('1'),
+        Links.trip('1'),
+        Links.timer('1'),
+        Links.today,
+        Links.mood,
+        Links.protection,
+        Links.sharing,
+        Links.devices,
+        Links.healthConsent,
+        Links.invite('K7M4QX'),
+      ]) {
+        expect(parse('fambrella:/$path'), path);
+      }
+    });
+
+    test('refuses what is not ours', () {
+      for (final text in [
+        'https://elsewhere.example.com/sos/1',
+        'http://www.fambrella.online/sos/1',
+        'https://www.fambrella.online.example.com/i/K7M4QX',
+        'https://www.fambrella.online@elsewhere.example.com/i/K7M4QX',
+        '//elsewhere.example.com/sos/1',
+        'fambrella://settings',
+        'fambrella://sign-in',
+        'fambrella://sos/1/2',
+        'fambrella://sos/1%2F2',
+        'fambrella://member/mehmet/settings',
+        'javascript:alert(1)',
+        '',
+        '::',
+      ]) {
+        expect(parse(text), isNull, reason: text);
+      }
+    });
+
+    test('drops everything behind the address', () {
+      expect(parse('fambrella://i/K7M4QX?next=/settings'), '/i/K7M4QX');
+      expect(parse('fambrella://sos/1#/settings'), '/sos/1');
+    });
+  });
+
+  group('a link from outside', () {
+    testApp('opens its page', (tester, app) async {
+      await app.open(tester);
+      app.read(linkOpenerProvider).open('fambrella://sharing');
+      await tester.pumpAndSettle();
+      expect(app.path, Links.sharing);
+    });
+
+    testApp('waits until somebody has signed in', me: null, (
+      tester,
+      app,
+    ) async {
+      await app.open(tester, path: Links.welcome);
+      app.read(linkOpenerProvider).open('fambrella://member/mehmet');
+      await tester.pumpAndSettle();
+      expect(app.path, Links.welcome);
+      await app.settings.set('user.setup', 'done');
+      final signedIn = app
+          .read(sessionProvider.notifier)
+          .signIn(email: 'ayse@example.com', code: '123456');
+      await tester.pumpAndSettle();
+      await signedIn;
+      expect(app.path, Links.member('mehmet'));
+    });
+
+    testApp('that Android reports twice opens one page', (tester, app) async {
+      await app.open(tester);
+      app.read(linkOpenerProvider)
+        ..open('fambrella://sharing')
+        ..open('fambrella://sharing');
+      await tester.pumpAndSettle();
+      app.router.pop();
+      await tester.pumpAndSettle();
+      expect(app.path, Links.home);
+    });
+  });
+
+  testApp('the phone knows which page is open', (tester, app) async {
+    await app.open(tester);
+    await tester.pump();
+    expect(app.phone.core.openLink, Links.home);
+    app.router.go(Links.messages);
+    await tester.pumpAndSettle();
+    expect(app.phone.core.openLink, isNull, reason: 'not a link of a card');
+    unawaited(app.router.push(Links.sharing));
+    await tester.pumpAndSettle();
+    expect(app.phone.core.openLink, Links.sharing);
+
+    // Another app is in front, then this one again.
+    app.read(appControllerProvider).hidden();
+    await tester.pump();
+    expect(app.phone.core.openLink, isNull);
+    app.read(appControllerProvider).shown();
+    await tester.pump();
+    expect(app.phone.core.openLink, Links.sharing);
+
+    app.router.pop();
+    await tester.pumpAndSettle();
+    app.router.go(Links.home);
+    await tester.pumpAndSettle();
+    expect(app.phone.core.openLink, Links.home);
+  });
+
+  testApp('SOS works on the sign-in page', me: null, (tester, app) async {
+    await app.open(tester, path: Links.welcome);
+    app.router.go(Links.emergency);
+    await tester.pumpAndSettle();
+    expect(app.path, Links.emergency);
+    expect(find.byType(FbTabBar), findsNothing);
+
+    // Closing leads back to where this person has got to.
+    await tester.tap(find.byTooltip(app.l10n.coreClose));
+    await tester.pumpAndSettle();
+    expect(app.path, Links.welcome);
+
+    app.router.go(Links.emergency);
+    await tester.pumpAndSettle();
+    final finger = await holdDown(
+      tester,
+      find.byType(FbHoldButton),
+      const Duration(milliseconds: 2100),
+    );
+    await finger.up();
+    await tester.pump(const Duration(seconds: 1));
+    expect(app.phone.alert.calls, contains(startsWith('startSos')));
+    expect(app.path, startsWith('/sos/'));
+  });
+}

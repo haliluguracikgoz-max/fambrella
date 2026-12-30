@@ -23,7 +23,7 @@
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
-            <!-- Links go through app_links and fb_core, see lib/core/router/link_opener.dart. -->
+            <!-- Links go through app_links and fb_core, see lib/app/link_opener.dart. -->
             <meta-data
                 android:name="flutter_deeplinking_enabled"
                 android:value="false" />
@@ -50,7 +50,6 @@
                 <data android:pathPrefix="/sos/" />
                 <data android:pathPrefix="/checkins/" />
                 <data android:pathPrefix="/chat/" />
-                <data android:pathPrefix="/meds/" />
                 <data android:pathPrefix="/calendar/" />
                 <data android:pathPrefix="/lists/" />
                 <data android:pathPrefix="/places/" />
@@ -58,8 +57,9 @@
                 <data android:pathPrefix="/timers/" />
                 <data android:path="/home" />
                 <data android:path="/today" />
-                <data android:path="/mood" />
                 <data android:path="/protection" />
+                <data android:path="/sharing" />
+                <data android:path="/devices" />
             </intent-filter>
         </activity>
         <meta-data

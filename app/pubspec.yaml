@@ -39,7 +39,6 @@ dependencies:
   intl: ^0.20.2
   just_audio: ^0.10.6
   maplibre_gl: ^0.27.1
-  mobile_scanner: ^7.5.1
   package_info_plus: ^10.2.2
   path: ^1.9.1
   path_provider: ^2.1.6

@@ -54,9 +54,13 @@ class ApiError implements Exception {
     this.details = const {},
   });
 
+  /// No answer of our server: no network, but also the page of a hotel Wi-Fi, a
+  /// certificate that is not ours, or the host's own 404 while the server restarts.
   const ApiError.offline() : this(ApiErrorCode.offline);
 
   final ApiErrorCode code;
+
+  /// Only set when our server itself said no.
   final int? status;
 
   /// Written by the server in the person's language and fit to show.

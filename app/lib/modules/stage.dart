@@ -55,6 +55,9 @@ class SetupDone extends Notifier<bool> {
 /// Where somebody has to go instead of [path], or null when [path] is fine.
 String? gate(AppStage stage, String path) {
   bool under(String root) => path == root || path.startsWith('$root/');
+  // An SOS works as long as the native side knows this phone, also when the sign-in has
+  // ended or the app has not finished opening.
+  if (under(Links.emergency) || under('/sos')) return null;
   final isInvite = under('/i');
   final isEntry =
       under(Links.welcome) ||
@@ -75,14 +78,12 @@ String? gate(AppStage stage, String path) {
       final fits =
           under(Links.start) ||
           under(Links.settings) ||
-          under('/sos') ||
+          under(Links.locationDisclosure) ||
           under('/checkins') ||
           under('/timers');
       return fits ? null : Links.start;
     case AppStage.simple:
-      // There are no tabs, but the page for emergencies is always there.
-      final isTab = Links.isTab(path) && path != Links.emergency;
-      return isEntry || isTab ? Links.simple : null;
+      return isEntry || Links.isTab(path) ? Links.simple : null;
     case AppStage.ready:
       return isEntry || path == Links.simple ? Links.home : null;
   }

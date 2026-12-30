@@ -102,8 +102,9 @@
   "coreRoleAdmin": "Administrador",
   "coreRoleAdult": "Adulto",
   "coreRoleElder": "Pessoa idosa",
-  "coreRoleChild": "Criança",
+  "coreRoleChild": "13–17 anos",
   "coreRoleCaregiver": "Cuidador",
+  "coreRoleHelper": "Ajudante",
   "coreMap": "Mapa",
   "coreSignOut": "Sair",
   "coreBadge": "{n, plural, one{{n} novo} other{{n} novos}}",
@@ -119,5 +120,14 @@
   "coreFromHome": "A {distance} de casa",
   "coreApproximate": "Localização aproximada",
   "coreLocationHiddenByMe": "Sua localização está desativada para essa pessoa",
-  "coreOnTheMap": "No mapa"
+  "coreOnTheMap": "No mapa",
+  "coreHold": "Segure",
+  "coreProtectionOff": "Proteção desativada",
+  "coreAnswerSending": "Enviando",
+  "coreAnswerReached": "Recebido",
+  "coreAnswerSeen": "Visto",
+  "coreAnswerComing": "A caminho",
+  "coreAnswerText": "SMS enviado",
+  "coreAnswerNotReached": "Sem contato",
+  "coreAnswerRinging": "Tocando"
 }

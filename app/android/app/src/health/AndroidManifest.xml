@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Merged only into a build with FB_HEALTH: links that a build without it must not know. -->
+    <application>
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="${siteHost}" />
+                <data android:pathPrefix="/meds/" />
+                <data android:path="/health" />
+                <data android:path="/consent/health" />
+                <data android:path="/mood" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

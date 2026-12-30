@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:collection/collection.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_tap.dart';
 import 'package:flutter/material.dart';
@@ -124,8 +127,8 @@ class FbRoundAction extends StatelessWidget {
   }
 }
 
-/// Up to five round actions. The first and the last circle stand on the margins of the
-/// page; large text gets rows of three.
+/// Up to five round actions. Of five, the first and the last circle stand on the margins
+/// of the page; fewer share the width evenly. Large text gets rows of three.
 class FbRoundActions extends StatelessWidget {
   const FbRoundActions({required this.actions, super.key})
     : assert(actions.length <= 5, 'Five at most');
@@ -134,53 +137,46 @@ class FbRoundActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.textScale > 1.15) {
-      return Padding(
-        padding: FbSpace.page,
-        child: Column(
-          spacing: FbSpace.x4,
-          children: [
-            for (var i = 0; i < actions.length; i += 3)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var j = i; j < i + 3; j++)
-                    Expanded(
-                      child: j < actions.length
-                          ? actions[j]
-                          : const SizedBox.shrink(),
-                    ),
-                ],
-              ),
-          ],
-        ),
-      );
-    }
-    return LayoutBuilder(
-      builder: (context, space) {
-        // Words may be a little wider than their circle.
-        const circle = FbRoundAction.size;
-        const inset = FbSpace.margin;
-        final count = actions.length;
-        final gap = count < 2
-            ? 0.0
-            : (space.maxWidth - 2 * inset - count * circle) / (count - 1);
-        final cell = circle + (count < 5 ? 40.0 : gap);
-        final side = inset - (cell - circle) / 2;
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: side < 0 ? 0 : side),
-          child: Row(
-            mainAxisAlignment: count < 5
-                ? MainAxisAlignment.spaceEvenly
-                : MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final action in actions)
-                SizedBox(width: cell, child: action),
-            ],
-          ),
-        );
-      },
+    final isLarge = context.textScale > 1.15;
+    final perRow = switch (actions.length) {
+      5 when isLarge => 3,
+      4 when isLarge => 2,
+      final count => count,
+    };
+    if (perRow == 5) return LayoutBuilder(builder: _marginToMargin);
+    return Padding(
+      padding: FbSpace.page,
+      child: Column(
+        spacing: FbSpace.x4,
+        children: [
+          for (final row in actions.slices(math.max(1, perRow)))
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < perRow; i++)
+                  Expanded(child: i < row.length ? row[i] : const SizedBox()),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _marginToMargin(BuildContext context, BoxConstraints space) {
+    // Words may be a little wider than their circle.
+    const circle = FbRoundAction.size;
+    const inset = FbSpace.margin;
+    final gap = (space.maxWidth - 2 * inset - 5 * circle) / 4;
+    final cell = circle + gap;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: math.max(0, inset - gap / 2)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final action in actions) SizedBox(width: cell, child: action),
+        ],
+      ),
     );
   }
 }

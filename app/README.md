@@ -20,11 +20,27 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
 2. **`data/`** holds models with `fromJson` and providers.
    - Reading: `cachedRead` (`cachedReadBy` with an id). It answers from the cache first, works offline and reloads on the live messages in `refreshOn`; `patch` applies a message without asking again.
    - Writing what must not be lost (a message, a dose, "İyiyim", a mood): `ref.read(outboxProvider).add(…)`. With `unsent:` in the read the change is on screen at once, also after a restart without internet.
+   - What has to happen **now**, or not at all ("Yardım lazım", a siren, a question, a timer, a trip): `ref.read(apiProvider).sendNow('POST', path, body: …)`. One try, an answer within eight seconds, never the outbox. When it throws, say at once that it did not work and what else helps. The outbox refuses such writes.
    - Writing a setting: `notifier.change(next, send)`, which goes back by itself when the server refuses.
    - Today is `ref.watch(dayProvider)`, now is `clock.now()`, never `DateTime.now()`.
    - Native calls: `fbCoreProvider`, `fbAlertProvider`, `fbLocationProvider`, `fbWidgetProvider`. Wrap what may fail quietly in `quietly(…)`.
+   - Rights: `family.canSee(member, Private.meds)`, `family.canEdit(member, Editable.safety)`, `family.rolesFor(member)`. Never compare roles yourself, and offer nothing the server would refuse.
+   - What costs other phones battery goes on only while `ref.read(lastTouchProvider).isHere`.
 3. **`ui/`** uses `core/ui`: `FbPage`, `FbGroup` with `FbRow`, `FbTimeRow` for everything with a time, `FbData` for loading, error, offline and empty. Colours, type and distances only from `context.colors`, `context.type`, `FbSpace`. Only `start` and `end`, never `left` and `right`.
 4. **Texts** go to `l10n/<name>_tr.arb` and `l10n/<name>_en.arb`, every key begins with the name of the feature. Then run `dart run tool/l10n.dart` and use `context.l10n.moodTitle`. Times, durations, distances, percentages and lists of names come from `context.format`. Never glue sentences together, never put a suffix on a name.
+
+## Two pages with a rule
+
+- `/consent/health` (`Links.healthConsent`) comes before the first medicine, health card or mood of a person.
+- `/location-disclosure` (`Links.locationDisclosure`) is the only place that calls `fix(Guard.location)` and `fix(Guard.backgroundLocation)`, because Google wants our own words directly before Android's question. Everybody else opens it: `await context.push<bool>(Links.locationDisclosure)`.
+
+## Parts of the app that a build can leave out
+
+`FbBuild.health`, `sendSms`, `specialUse`, `plus` are constants, for example `--dart-define=FB_HEALTH=false`; Gradle reads the same definitions. A feature behind a switch that is off registers nothing in `lib/app/feature_modules.dart`. Whoever mentions such a feature elsewhere asks the constant first: no word about medicines without `health`, none about Fambrella Plus without `plus`.
+
+## Emergencies
+
+`FbAlertPage` (red: somebody is in danger, yellow: somebody asks for you) with `FbAlertFace` and `tall` buttons, `FbShelter` for the faces around a round button, `FbHoldButton` and `FbHoldBar` for what must not happen by accident. The state of a person is always an `FbPersonState`, on every face in the app. Nothing red anywhere else.
 
 ## A picture and a test
 
@@ -43,6 +59,8 @@ void main() {
 ```
 
 - `app.server.answer('GET $familyPath/meds', listToJson([…]))` teaches the server, `on(…)` computes an answer, `throw FakeError(409, 'conflict')` refuses, `emit('med.changed')` is a live message, `called(…)` lists what the app sent. `app.setOnline(false)` cuts the internet. `app.phone` is the native side.
+- What goes wrong outside: `throw FakePage(404)` is a page that is not ours (the host while the server restarts, a hotel Wi-Fi), `throw LostAnswer()` an answer that never arrives.
+- `testData('…', (time, app) { … })` tests providers without a screen, `pumpFb(tester, (context) => …)` one component. `app.l10n` has the texts.
 - It is always Wednesday, 30 December 2026, 09:41. The family (Ayşe, who holds the phone, Mehmet, Zeynep, Can, Nermin, Kemal) is in `test/support/family.dart`.
 - Pictures are written to `build/shots/<group>/`, all of them side by side in `_sheet.png`. Look at them; a test that passes says nothing about beauty.
 
@@ -56,4 +74,5 @@ From this folder, after `source ../tool/env.sh`:
 | `bash ../tool/heavy.sh flutter flutter test test/features/mood` | tests and pictures of one feature |
 | `bash ../tool/heavy.sh flutter flutter analyze` | must say nothing |
 | `dart format lib test tool` | |
+| `bash tool/check.sh` | all of it, also with every part left out; before every commit to `main` |
 | `bash ../tool/heavy.sh gradle flutter build apk --debug --dart-define-from-file=config/local.json` | |

@@ -1,3 +1,4 @@
+import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:fambrella/domain/family/member.dart';
 import 'package:fambrella/domain/family/person_words.dart';
@@ -13,7 +14,9 @@ extension RoleText on Role {
     Role.adult => l10n.coreRoleAdult,
     Role.elder => l10n.coreRoleElder,
     Role.child => l10n.coreRoleChild,
-    Role.caregiver => l10n.coreRoleCaregiver,
+    // Without health there is nobody to care for, only somebody who helps.
+    Role.caregiver =>
+      FbBuild.health ? l10n.coreRoleCaregiver : l10n.coreRoleHelper,
   };
 }
 
