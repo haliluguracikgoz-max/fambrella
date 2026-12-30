@@ -164,6 +164,39 @@ void main() {
     });
   });
 
+  testApp('says once that somebody is not told whose Fambrella is off', (
+    tester,
+    app,
+  ) async {
+    app.server.answer('GET $familyPath', familyWithAppOff(['zeynep']));
+    teachLists(app, lists: [listJson('todo', 'tasks', 'İşler', const [])]);
+    await openList(tester, app, 'todo');
+    await tester.tap(find.byType(TextField));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.dragUntilVisible(
+      find.text('Zeynep'),
+      find.byType(FbChip).first,
+      const Offset(-60, 0),
+    );
+    await tester.tap(find.text('Zeynep'));
+    await tester.pump(const Duration(milliseconds: 500));
+    final toast = find.text(
+      'Zeynep haber alamaz: Fambrella telefonunda kapalı',
+    );
+    // Only when there is something to hear of.
+    expect(toast, findsNothing);
+    await write(tester, 'Çöpü çıkar');
+    await tester.pump(const Duration(seconds: 1));
+    expect(toast, findsOneWidget);
+
+    await sink(tester);
+    await sink(tester);
+    expect(toast, findsNothing);
+    await write(tester, 'Odanı topla');
+    await tester.pump(const Duration(seconds: 1));
+    expect(toast, findsNothing);
+  });
+
   group('ticking', () {
     testApp('rests for a moment, sinks, and comes back', (tester, app) async {
       market(app, [

@@ -25,6 +25,7 @@
   "listsWhat": "Was?",
   "listsWho": "Wer?",
   "listsNotTold": "{name} erfährt nichts davon",
+  "listsNotToldWhy": "{name} erfährt nichts davon: Fambrella ist auf dem Handy aus",
   "listsWhen": "Wann?",
   "listsOtherDay": "Anderer Tag",
   "listsRemove": "Von der Liste nehmen",

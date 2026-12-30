@@ -25,6 +25,7 @@
   "listsWhat": "Ne?",
   "listsWho": "Kim?",
   "listsNotTold": "{name} haber alamaz",
+  "listsNotToldWhy": "{name} haber alamaz: Fambrella telefonunda kapalı",
   "listsWhen": "Ne zaman?",
   "listsOtherDay": "Başka gün",
   "listsRemove": "Listeden çıkar",

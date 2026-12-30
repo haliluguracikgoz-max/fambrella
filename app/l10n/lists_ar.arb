@@ -25,6 +25,7 @@
   "listsWhat": "ماذا؟",
   "listsWho": "من؟",
   "listsNotTold": "لا يمكن إبلاغ {name}",
+  "listsNotToldWhy": "لا يمكن إبلاغ {name}: Fambrella متوقّف على هاتفه",
   "listsWhen": "متى؟",
   "listsOtherDay": "يوم آخر",
   "listsRemove": "إزالة من القائمة",

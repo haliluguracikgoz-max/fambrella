@@ -107,6 +107,26 @@ void main() {
   );
   shotScreen(
     'lists',
+    'written app off',
+    Links.list('todo'),
+    prepare: (app) {
+      final family = familyWithAppOff(['ayse'], me: 'mehmet');
+      app.server.answer('GET $familyPath', family);
+      teachLists(app);
+    },
+    me: 'mehmet',
+    act: (tester, app) async {
+      await write(tester, app, 'Pasta siparişini al');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.ensureVisible(find.text('Ayşe'));
+      await tester.tap(find.text('Ayşe'));
+      await tester.pump();
+      await tester.tap(find.byIcon(FbIcons.plus));
+      await tester.pump(const Duration(seconds: 1));
+    },
+  );
+  shotScreen(
+    'lists',
     'menu',
     Links.list('market'),
     looks: twoLooks,

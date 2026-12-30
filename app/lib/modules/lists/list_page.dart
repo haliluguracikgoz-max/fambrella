@@ -71,6 +71,9 @@ class _ListPageState extends ConsumerState<ListPage> {
   final _resting = <String, ListItem>{};
   Timer? _settling;
 
+  /// Of whom this page has said that they are not told.
+  final _notTold = <String>{};
+
   /// Was written again although it is there already.
   String? _lit;
   Timer? _lighting;
@@ -117,12 +120,30 @@ class _ListPageState extends ConsumerState<ListPage> {
       for (final item in list.open) item.id,
     });
     if (fresh.isEmpty) _light(ids.last);
-    if (fresh.length < 2) return;
-    _offerUndo(context.l10n.listsAdded(n: fresh.length), () async {
+    final notTold = _sayNotTold(assigneeId);
+    if (fresh.length < 2) {
+      if (notTold != null) showFbToast(context, notTold, above: _aboveField);
+      return;
+    }
+    final text = notTold ?? context.l10n.listsAdded(n: fresh.length);
+    _offerUndo(text, () async {
       for (final item in _list?.items ?? <ListItem>[]) {
         if (fresh.contains(item.id)) await widget.writer.remove(list.id, item);
       }
     });
+  }
+
+  /// Once for each person: whoever has Fambrella off does not hear of what they get.
+  String? _sayNotTold(String? memberId) {
+    final member = memberId == null
+        ? null
+        : ref.read(familyNowProvider)?.member(memberId);
+    if (member == null || !member.hearsNothing || !_notTold.add(member.id)) {
+      return null;
+    }
+    return context.l10n.listsNotToldWhy(
+      name: context.format.isolate(member.name),
+    );
   }
 
   void _light(String id) {
@@ -184,13 +205,15 @@ class _ListPageState extends ConsumerState<ListPage> {
     );
   }
 
+  double get _aboveField => 12 + (_field.currentContext?.size?.height ?? 0);
+
   /// Above the field: whoever has taken something off often writes the next thing at once.
   void _offerUndo(String text, Future<void> Function() undo) => showFbToast(
     context,
     text,
     actionLabel: context.l10n.listsUndo,
     onAction: () => unawaited(undo()),
-    above: 12 + (_field.currentContext?.size?.height ?? 0),
+    above: _aboveField,
   );
 
   Future<void> _openMenu(FamilyList list) => showFbSheet<void>(
