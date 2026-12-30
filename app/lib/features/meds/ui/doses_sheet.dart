@@ -137,7 +137,12 @@ class _DoseLine extends StatelessWidget {
             Wrap(
               spacing: 4,
               children: [
-                TookButton(took, onPressed: () => onAnswer(DoseAnswer.taken)),
+                // None of them is more important than the others.
+                TookButton(
+                  took,
+                  isFirst: false,
+                  onPressed: () => onAnswer(DoseAnswer.taken),
+                ),
                 FbButton.quiet(
                   l10n.medsSkip,
                   dense: true,
