@@ -6,7 +6,6 @@
   "@authTerms": {
     "description": "Below the first button. The words between <terms> and <privacy> are links; keep both pairs of marks. Terms are accepted, a policy is only read: keep that difference."
   },
-  "authLanguage": "Language",
   "authOffTitle": "This phone was signed out from another device",
   "authOffBody": "SOS, siren and location no longer work here.",
   "authInviteGoneBody": "Ask your family for a new one. You can start now and enter the code later.",
