@@ -31,7 +31,7 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | protection stopped | koruma kapalı | protection off | protection désactivée | Schutz aus | protección desactivada | proteção desativada | الحماية متوقفة |
 | report (a message, a person) | bildir | report | signaler | melden | denunciar | denunciar | إبلاغ |
 | block | engelle | block | bloquer | blockieren | bloquear | bloquear | حظر |
-| main device | ana cihaz | main device | appareil principal | Hauptgerät | dispositivo principal | aparelho principal | الجهاز الرئيسي |
+| main device | ana cihaz | main device | appareil principal | Hauptgerät | dispositivo principal | aparelho principal | الجهاز الأساسي |
 | "remind me later" | Ertele | Later | Plus tard | Später | Más tarde | Mais tarde | لاحقًا |
 | activity feed | akış | activity | activité | Aktivität | actividad | atividade | أخبار العائلة |
 | invitation, its code | davet, davet kodu | invitation, invite code | invitation, code d'invitation | Einladung, Einladungscode | invitación, código de invitación | convite, código de convite | دعوة، رمز الدعوة |
@@ -220,3 +220,41 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 - A button is an infinitive (Enviar, Tocar a sirene), an instruction an imperative (Segure por 2 segundos). The app is an unspoken "nós" (Avisamos sua família), never "a gente". "Avisamos", "apagamos" and "enviamos" are present and past at once: what is still to come, and a frightened reader could take for done, is "vamos avisar". "Te" only in what people say to each other (Já te ligo).
 - A short date brings its own full stop (30 de dez.), so no sentence ends with a date.
 - "guarda-chuva" in a title is written `guarda-\u2060chuva` in the file: the invisible joiner keeps the word on one line, and the hyphen stays the one of our font.
+
+## Arabic (ar)
+
+One Modern Standard Arabic for Casablanca, Cairo, Amman and Riyadh: short words that people also say, no dialect, nothing that sounds like an official letter.
+
+| Idea | We write | Not |
+|---|---|---|
+| SOS | SOS on the button; نداء الاستغاثة, then النداء, only for this; النداء مستمر, انتهى النداء | نداء for a siren or a phone call |
+| silent SOS | استغاثة صامتة | نداء صامت |
+| siren | صفّارة من {name}, صفّارة إلى {names}; تنطلق, تُسمع | ترنّ: that is a phone |
+| both of them, "alert" | التنبيه | |
+| "Don't call, don't text" | لا تتصل ولا ترسل رسالة | لا تراسل |
+| call; connection to our server | اتصال, مكالمة طوارئ; على اتصال بعائلتك | الاتصال alone for the server |
+| tell somebody, was told | سنخبر {names}; وصل الخبر إلى {names} | أخبرنا {name}: also "tell us, {name}" |
+| told when I come or go | يصل إلى {names} خبر وصولك | يصل خبر وصولك إلى {names}: an arrival at their place |
+| no answer; unreachable; phone off | لا ردّ; الهاتف لا يستجيب; الهاتف مغلق | غير متصل: has a gender |
+| off, stopped | متوقف | متوقّف, مغلق: only the phone is مغلق |
+| on the way, late, arrived | في الطريق; تأخّر وصول {name}; {name}: تم الوصول | وصل {name}: has a gender |
+| to set off, a trip | بدء الرحلة | انطلاق: that is the siren |
+| place: its size | نطاق المكان | |
+| roles, the same for women and men | إدارة العائلة, من المشرفين, شخص بالغ, من كبار العائلة, من 13 إلى 17 سنة, من مقدّمي الرعاية, من المساعدين | مالك, مدير, مسنّ, طفل |
+| leave, delete, be removed from the family | الخروج من مجموعة العائلة, حذف مجموعة العائلة, الإزالة من مجموعة العائلة | حذف العائلة, ترك العائلة: a drama at home |
+| withdraw an invitation, or a consent | سحب الدعوة, سحب الموافقة | إلغاء beside the button إلغاء |
+| emergency contacts, close contacts | جهات اتصال الطوارئ; المقرّبون منك | |
+| sharing switched off | بلا مشاركة; by the other person: المشاركة متوقفة من الطرف الآخر | |
+| text message | رسالة نصية | SMS in a sentence |
+| inactivity, in a sentence | إذا طال غياب الحركة | خمول |
+| a dose that nobody confirmed | ربما فاتت جرعة الساعة {time} | نسيت: a reproach |
+| pressed by mistake | ضغطت بالخطأ; the title إنذار خاطئ | |
+| without an end | دائمًا | |
+
+- Nobody knows whether Can is he or she. About other people we write nouns (وصول {name}, لا ردّ من {name}, تعديل من {name}), words with one form (في البيت, بأمان, بخير, بحاجة إلى) or what they said in « »: {name}: «ضغطت بالخطأ». A verb never stands beside a name. "This person" is الشخص, masculine as a word.
+- The reader: nouns first, otherwise the masculine singular, as in every Arabic phone; never slashes or brackets. What one family member sends to another fits both without vowels (أين أنت؟, أنتظر اتصالك).
+- A button is a verbal noun (إرسال, بدء الرحلة) or what the person says (أنا بأمان), an instruction the short imperative (اضغط مطوّلًا لمدة ثانيتين). The app is "نحن" (سنخبر عائلتك).
+- All six plural forms wherever a number stands: مكان واحد, مكانان, 3 أماكن, 11 مكانًا, 100 مكان. Where a number arrives as a text, the sentence is written around it (في الطريق الآن: {n}).
+- Western digits. The percent sign stands between two U+200E. A name, a code, a phone number or an address is isolated by the app (`FbFormat.isolate`) or the server; a code that leaves the app as plain text has a line of its own.
+- « » for quotations and for the name of a family, ، ؛ ؟ from the Arabic keyboard, no exclamation mark in an alert. Lists are joined with ، and not with a Latin comma.
+- Android's own words: السماح طوال الوقت, أثناء استخدام التطبيق, استخدام الموقع الجغرافي الدقيق, عدم الإزعاج, الإعدادات السريعة.
