@@ -52,6 +52,8 @@ internal data class SosRecord(
     /** This phone was signed out meanwhile. The server is nothing it can talk to any more, only messages are left. */
     val cutOff: Boolean = false,
     val people: List<Person> = emptyList(),
+    /** The server has spoken of everybody. Until then somebody who is missing in [people] may not know either. */
+    val complete: Boolean = false,
     val sms: List<Sms> = emptyList(),
     val ending: Ending? = null,
 ) {
@@ -161,6 +163,7 @@ internal data class SosRecord(
                 })
             }
         }
+        put("complete", complete)
         putJsonArray("sms") {
             sms.forEach { m ->
                 add(buildJsonObject {
@@ -213,6 +216,7 @@ internal data class SosRecord(
                         one(p.text("reach"), Reach.Unreached), p.time("comingAt"),
                     )
                 },
+                complete = json.bool("complete") ?: false,
                 sms = json.objects("sms").mapNotNull { m ->
                     Sms(
                         phone = m.text("phone") ?: return@mapNotNull null,

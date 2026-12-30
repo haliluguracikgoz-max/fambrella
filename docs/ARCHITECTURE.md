@@ -39,7 +39,7 @@ We use no outside push service. Every signed-in phone keeps **one permanent conn
 
 **What rings.** Every envelope with `priority: 'critical'` sounds and fills the screen, whatever its type. Everything else obeys the phone.
 
-**Being honest about it.** The server always knows whether a phone answers right now. A person counts as reached when their main device rings or when they answer on any device. A confirmation alone is not enough: a phone in a drawer confirms too. A siren or an SOS that does not ring within 10 seconds is shown as "ulaşılamıyor" to the person who needs to know, and the phone in danger sends an SMS to family members who could not be reached.
+**Being honest about it.** The server always knows whether a phone answers right now. A person counts as reached when their main device rings or when they answer on any device. A confirmation alone is not enough: a phone in a drawer confirms too. Whoever calls for help knows within 2 s of the server having it that the first phone rings. A siren or an SOS that does not ring within 10 seconds is shown as "ulaşılamıyor" to the person who needs to know, and the phone in danger sends an SMS to family members who could not be reached.
 
 **No alarm ends with nobody.** When "Yardım lazım", step 3 of a question or the alert of a safety timer has reached none of its people after 20 seconds, or none of them is in the family any more, it goes one circle further: chosen people, close contacts, whole family.
 

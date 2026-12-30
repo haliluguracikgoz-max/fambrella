@@ -1,4 +1,3 @@
-import 'package:fambrella/features/sos/ui/rest_screen.dart' show silentPath;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
@@ -38,7 +37,7 @@ void main() {
     app,
   ) async {
     app.choosesSilent();
-    await app.open(tester, path: silentPath);
+    await app.open(tester, path: Links.silentSos);
     await tester.settle();
     final finger = await holdDown(
       tester,
@@ -228,11 +227,11 @@ void main() {
     ) async {
       app.phone.alert.owner = OwnerCheck.cancelled;
       app.choosesSilent();
-      await app.open(tester, path: silentPath);
+      await app.open(tester, path: Links.silentSos);
       await tester.settle();
       await tester.tap(find.text('Kime gider'));
       await tester.settle();
-      expect(app.path, silentPath);
+      expect(app.path, Links.silentSos);
       expect(app.phone.alert.calls, ['confirmOwner']);
       expect(find.text('Sessiz SOS kime gider?'), findsNothing);
     });
@@ -287,7 +286,7 @@ void main() {
       app,
     ) async {
       app.choosesSilent(to: ['nermin'], contacts: ['selin']);
-      await app.open(tester, path: silentPath);
+      await app.open(tester, path: Links.silentSos);
       await tester.settle();
       final row = tester.widget<FbRow>(
         find.widgetWithText(FbRow, 'Kime gider'),
