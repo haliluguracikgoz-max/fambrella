@@ -138,15 +138,15 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
             ),
           ),
         for (final reason in ReportReason.values)
-          _ReasonRow(
-            text: switch (reason) {
+          FbChoiceRow(
+            title: switch (reason) {
               ReportReason.harassment => l10n.chatReasonHarassment,
               ReportReason.sexual => l10n.chatReasonSexual,
               ReportReason.child => l10n.chatReasonChild,
               ReportReason.danger => l10n.chatReasonDanger,
               ReportReason.other => l10n.chatReasonOther,
             },
-            isChosen: _reason == reason,
+            selected: _reason == reason,
             onTap: _isBusy ? null : () => _choose(reason),
           ),
         if (isOther)
@@ -182,12 +182,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
           icon: FbIcons.phone,
           onPressed: () => ref.read(fbAlertProvider).dialEmergency(),
         ),
-        FbButton.outline(
-          l10n.chatDangerGoOn,
-          expand: true,
-          busy: _isBusy,
-          onPressed: _send,
-        ),
+        FbButton.outline(l10n.chatDangerGoOn, busy: _isBusy, onPressed: _send),
       ],
       children: const [],
     );
@@ -203,56 +198,4 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
       ),
     ),
   };
-}
-
-class _ReasonRow extends StatelessWidget {
-  const _ReasonRow({
-    required this.text,
-    required this.isChosen,
-    required this.onTap,
-  });
-
-  final String text;
-  final bool isChosen;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return MergeSemantics(
-      child: Semantics(
-        inMutuallyExclusiveGroup: true,
-        checked: isChosen,
-        child: FbTap(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              child: Row(
-                children: [
-                  AnimatedContainer(
-                    duration: FbMotion.fast,
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        width: isChosen ? 7 : 1.5,
-                        color: isChosen
-                            ? c.rain
-                            : c.inkSoft.withValues(alpha: 0.6),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: FbSpace.x4),
-                  Expanded(child: Text(text, style: context.type.body)),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

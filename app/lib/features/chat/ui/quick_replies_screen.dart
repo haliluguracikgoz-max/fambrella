@@ -66,7 +66,6 @@ class QuickRepliesScreen extends ConsumerWidget {
                   ? l10n.chatQuickFull(n: mostQuickReplies)
                   : l10n.chatQuickAdd,
               icon: isFull ? null : FbIcons.plus,
-              expand: true,
               onPressed: isFull ? null : () => _edit(context, ref, replies),
             ),
       slivers: [
@@ -109,7 +108,6 @@ class QuickRepliesScreen extends ConsumerWidget {
                   if (i > 0) const FbHairline(indent: FbSpace.margin),
                   FbRow(
                     title: replies[i],
-                    chevron: false,
                     onTap: () => _edit(context, ref, replies, place: i),
                     trailing: ReorderableDragStartListener(
                       index: i,

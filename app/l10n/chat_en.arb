@@ -45,6 +45,11 @@
   "@chatFirst": {
     "description": "The family conversation before the first message."
   },
+  "chatAlone": "Your family will talk here",
+  "@chatAlone": {
+    "description": "The family conversation while nobody else has joined the family yet."
+  },
+  "chatAloneHint": "Whoever joins later can’t see earlier messages.",
   "chatSafety": "Never send your address or photos to anyone outside the family. Hold a message that upsets you to report it to us.",
   "@chatSafety": {
     "description": "For somebody of 13 to 17, before their first message."
@@ -119,6 +124,10 @@
   "chatSpeed": "{speed}x",
   "@chatSpeed": {
     "description": "How fast a voice message plays, for example 1.5x."
+  },
+  "chatSpeedNow": "Speed {speed}x",
+  "@chatSpeedNow": {
+    "description": "Spoken for the button that changes how fast a voice message plays, for example Speed 1.5x."
   },
   "chatVoiceGone": "Recording deleted after 90 days",
   "chatVoiceOffline": "You need internet to listen to this",

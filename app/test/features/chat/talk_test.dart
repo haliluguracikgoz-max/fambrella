@@ -49,7 +49,8 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Seni kapıdan alırım');
     await tester.pump();
     await tester.tap(find.bySemanticsLabel(app.l10n.chatSend));
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('Seni kapıdan alırım', findRichText: true), findsOne);
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:clock/clock.dart';
 import 'package:fambrella/core/api/cache_store.dart';
 import 'package:fambrella/features/chat/data/drafts.dart';
@@ -47,7 +49,7 @@ Future<void> _writeOffline(WidgetTester tester, TestApp app) async {
   );
   await tester.pump();
   await tester.tap(find.bySemanticsLabel(app.l10n.chatSend));
-  await tester.pump(const Duration(milliseconds: 400));
+  await tester.settle();
 }
 
 /// The time of a picture stands still, but a recording gets longer.
@@ -69,7 +71,7 @@ Future<void> _hold(WidgetTester tester, TestApp app, int message) async {
   await tester.ensureVisible(words);
   await tester.pump();
   await tester.longPress(words);
-  await tester.pump(const Duration(milliseconds: 400));
+  await tester.settle();
 }
 
 void main() {
@@ -124,6 +126,17 @@ void main() {
           messagesJson(const []),
         )
         ..answer('GET $familyPath/conversations', listToJson(const []));
+    },
+  );
+
+  shotScreen(
+    'chat',
+    'alone',
+    Links.chat(familyId),
+    looks: const [Look.tr, Look.trDark, Look.ar, Look.trHuge],
+    prepare: (app) {
+      teachChat(app, conversations: const [], messages: const {familyId: []});
+      app.server.answer('GET $familyPath', familyJson(who: ['ayse']));
     },
   );
 
@@ -215,6 +228,29 @@ void main() {
     }),
   );
 
+  // Listening, one and a half times as fast.
+  shotScreen(
+    'chat',
+    'playing',
+    Links.chat(familyId),
+    prepare: (app) {
+      _prepareFamily(app);
+      usePhoneFolder();
+    },
+    act: (tester, app) async {
+      final speaker = FakeLoudspeaker();
+      await tester.runAsync(() async {
+        final path = await app.read(recordingsProvider).place('f7');
+        File(path).writeAsBytesSync([1]);
+      });
+      await tester.tap(find.bySemanticsLabel(app.l10n.chatPlay));
+      await tester.settle();
+      speaker.at(const Duration(seconds: 7));
+      await tester.pump();
+      await tester.tap(find.text('0:07'));
+    },
+  );
+
   // A message in the hand.
   shotScreen(
     'chat',
@@ -239,7 +275,7 @@ void main() {
     act: (tester, app) async {
       await _hold(tester, app, 3);
       await tester.tap(find.text(app.l10n.chatReport));
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.settle();
     },
   );
   shotScreen(
@@ -250,9 +286,9 @@ void main() {
     act: (tester, app) async {
       await _hold(tester, app, 3);
       await tester.tap(find.text(app.l10n.chatReport));
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.settle();
       await tester.tap(find.text(app.l10n.chatReasonDanger));
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.settle();
     },
   );
 
@@ -264,7 +300,7 @@ void main() {
     prepare: _prepare,
     act: (tester, app) async {
       await tester.tap(find.text('Kemal').first);
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.settle();
     },
   );
   shotScreen(
@@ -274,9 +310,9 @@ void main() {
     prepare: _prepare,
     act: (tester, app) async {
       await tester.tap(find.text('Kemal').first);
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.settle();
       await tester.tap(find.text(app.l10n.chatBlock));
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.settle();
     },
   );
   shotScreen(

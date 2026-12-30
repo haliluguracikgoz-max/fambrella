@@ -73,7 +73,6 @@ class TalkBar extends ConsumerWidget {
                                         talk.others.isNotEmpty) ...[
                                       const SizedBox(width: 12),
                                       FbAvatarStack(
-                                        max: 5,
                                         people: [
                                           for (final person in talk.others)
                                             (
@@ -104,7 +103,7 @@ class TalkBar extends ConsumerWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsetsDirectional.only(start: 8),
+                padding: const EdgeInsetsDirectional.only(start: 4),
                 child: FbIconButton(
                   FbIcons.arrowLeft,
                   label: l10n.coreBack,

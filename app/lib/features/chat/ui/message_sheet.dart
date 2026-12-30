@@ -78,7 +78,6 @@ class _MessageSheet extends StatelessWidget {
               FbRow(
                 icon: FbIcons.copy,
                 title: l10n.coreCopy,
-                chevron: false,
                 onTap: () => choose(_Choice.copy),
               ),
             if (unsent != null) ...[
@@ -86,27 +85,23 @@ class _MessageSheet extends StatelessWidget {
                 FbRow(
                   icon: FbIcons.arrowClockwise,
                   title: l10n.coreRetry,
-                  chevron: false,
                   onTap: () => choose(_Choice.retry),
                 ),
               FbRow(
                 icon: FbIcons.trash,
                 title: l10n.coreDelete,
-                chevron: false,
                 onTap: () => choose(_Choice.discard),
               ),
             ] else if (line.isMine)
               FbRow(
                 icon: FbIcons.trash,
                 title: l10n.chatDeleteForAll,
-                chevron: false,
                 onTap: () => choose(_Choice.deleteForAll),
               )
             else
               FbRow(
                 icon: FbIcons.flag,
                 title: l10n.chatReport,
-                chevron: false,
                 onTap: () => choose(_Choice.report),
               ),
           ],
@@ -189,7 +184,7 @@ class _Reached extends StatelessWidget {
           : sent.deliveredTo.contains(person.id)
           ? holders
           : waiting;
-      list.add(context.format.isolate(person.name));
+      list.add(person.name);
     }
     String names(List<String> of) =>
         context.format.names(of, max: math.max(2, of.length));

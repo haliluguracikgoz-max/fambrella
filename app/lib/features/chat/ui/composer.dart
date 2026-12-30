@@ -367,8 +367,8 @@ class _Recorded extends StatelessWidget {
         borderRadius: FbRadius.fieldAll,
         border: Border.all(color: c.line),
       ),
-      child: SizedBox(
-        height: 52,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
         child: LayoutBuilder(
           builder: (context, space) => VoicePlayer(
             conversationId: conversationId,
@@ -377,8 +377,7 @@ class _Recorded extends StatelessWidget {
             voice: VoiceNote(length: recording.length, wave: recording.wave),
             color: c.ink,
             softColor: c.inkSoft,
-            // The button, the time and the speed need the rest.
-            bars: math.min(28, ((space.maxWidth - 150) / 5).floor()),
+            bars: math.min(28, VoicePlayer.barsIn(context, space.maxWidth)),
           ),
         ),
       ),

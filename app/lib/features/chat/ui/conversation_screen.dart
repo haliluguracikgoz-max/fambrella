@@ -281,20 +281,24 @@ class _Beginning extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final t = context.type;
-    final isChild = ref.watch(meProvider)?.role == Role.child;
-    final safety = isChild
-        ? ConstrainedBox(
+    final isAlone = talk.isFamily && talk.others.isEmpty;
+    final words = isAlone
+        ? l10n.chatAloneHint
+        : ref.watch(meProvider)?.role == Role.child
+        ? l10n.chatSafety
+        : null;
+    final below = words == null
+        ? null
+        : ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: MediaQuery.textScalerOf(context).scale(280),
             ),
             child: Text(
-              l10n.chatSafety,
+              words,
               textAlign: TextAlign.center,
-              style: t.body.tinted(context.colors.inkSoft),
+              style: context.type.body.tinted(context.colors.inkSoft),
             ),
-          )
-        : null;
+          );
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       child: talk.isFamily
@@ -303,18 +307,14 @@ class _Beginning extends ConsumerWidget {
               children: [
                 const FbPicture('chat', height: 176),
                 const SizedBox(height: 20),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.chatFirst,
-                    textAlign: TextAlign.center,
-                    style: t.title,
-                  ),
+                FbTitle(
+                  isAlone ? l10n.chatAlone : l10n.chatFirst,
+                  centered: true,
                 ),
-                if (safety != null) ...[const SizedBox(height: 8), safety],
+                if (below != null) ...[const SizedBox(height: 8), below],
               ],
             )
-          : safety,
+          : below,
     );
   }
 }
@@ -339,24 +339,32 @@ class _Closed extends ConsumerWidget {
           maxHeight: math.max(52, media.size.height * 0.4),
         ),
         child: talk.conversation.blocked
-            ? Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.chatBlocked(
-                        name: context.format.isolate(talk.title),
+            ? Align(
+                heightFactor: 1,
+                child: SizedBox(
+                  width: double.infinity,
+                  // A long name gets a line of its own.
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: FbSpace.item,
+                    children: [
+                      Text(
+                        l10n.chatBlocked(
+                          name: context.format.isolate(talk.title),
+                        ),
+                        style: style,
                       ),
-                      style: style,
-                    ),
+                      FbButton.outline(
+                        l10n.chatUnblock,
+                        dense: true,
+                        expand: false,
+                        onPressed: () =>
+                            setBlocked(context, ref, talk, blocked: false),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: FbSpace.item),
-                  FbButton.outline(
-                    l10n.chatUnblock,
-                    dense: true,
-                    onPressed: () =>
-                        setBlocked(context, ref, talk, blocked: false),
-                  ),
-                ],
+                ),
               )
             : notice == null
             ? Center(

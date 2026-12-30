@@ -133,7 +133,15 @@ class VoicePlayer extends ConsumerWidget {
       ),
     );
 
-    final time = Text(
+    final style = context.type.caption.tabular.copyWith(height: 1.2);
+    Widget figure(String text, Color color) => Text(
+      text,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.visible,
+      style: style.tinted(color),
+    );
+    final time = figure(
       format.countdown(
         Duration(
           seconds: isActive
@@ -141,38 +149,33 @@ class VoicePlayer extends ConsumerWidget {
               : (total / 1000).round().clamp(1, 1 << 20),
         ),
       ),
-      style: context.type.caption.tabular.tinted(softColor),
+      softColor,
     );
-    final end = isActive
-        ? Semantics(
-            button: true,
-            label: l10n.chatSpeed(speed: _speed(format, playback.speed)),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _player(ref).changeSpeed,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 12, right: 8),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ExcludeSemantics(child: time),
-                      const SizedBox(width: 6),
-                      _SpeedMark(
-                        l10n.chatSpeed(speed: _speed(format, playback.speed)),
-                        color: color,
-                      ),
-                    ],
+    // One place for both, so that nothing moves aside when it begins to play.
+    final end = SizedBox(
+      width: _endWidth(context),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 2,
+            children: [
+              ExcludeSemantics(child: time),
+              if (isActive)
+                _SpeedMark(
+                  color: color,
+                  child: figure(
+                    l10n.chatSpeed(speed: _speed(format, playback.speed)),
+                    color,
                   ),
                 ),
-              ),
-            ),
-          )
-        : Padding(
-            padding: const EdgeInsets.only(left: 12, right: 8),
-            child: ExcludeSemantics(child: time),
-          );
+            ],
+          ),
+        ),
+      ),
+    );
 
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -182,21 +185,45 @@ class VoicePlayer extends ConsumerWidget {
           button,
           const SizedBox(width: 4),
           wave,
-          Flexible(child: end),
+          Flexible(
+            child: isActive
+                ? Semantics(
+                    button: true,
+                    label: l10n.chatSpeedNow(
+                      speed: _speed(format, playback.speed),
+                    ),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _player(ref).changeSpeed,
+                      child: end,
+                    ),
+                  )
+                : end,
+          ),
         ],
       ),
     );
   }
+
+  static const _toWave = 56.0;
+
+  /// "0:18" is 28 wide at the usual size of text.
+  static double _endWidth(BuildContext context) =>
+      20 + MediaQuery.textScalerOf(context).scale(28);
+
+  /// How many bars there is room for in [width].
+  static int barsIn(BuildContext context, double width) =>
+      Waveform.barsIn(width - _toWave - _endWidth(context));
 
   static String _speed(FbFormat format, double speed) =>
       format.number(speed == speed.roundToDouble() ? speed.round() : speed);
 }
 
 class _SpeedMark extends StatelessWidget {
-  const _SpeedMark(this.text, {required this.color});
+  const _SpeedMark({required this.color, required this.child});
 
-  final String text;
   final Color color;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -205,10 +232,8 @@ class _SpeedMark extends StatelessWidget {
       borderRadius: const BorderRadius.all(Radius.circular(8)),
     ),
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      child: ExcludeSemantics(
-        child: Text(text, style: context.type.caption.tabular.tinted(color)),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      child: ExcludeSemantics(child: child),
     ),
   );
 }

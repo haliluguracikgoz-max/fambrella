@@ -67,7 +67,7 @@ void main() {
     expect([for (final line in lines) line.showsState], [false, true, false]);
   });
 
-  test('what waits comes last, and a refused message says so for itself', () {
+  test('what waits comes last, and what arrived keeps saying how far', () {
     final lines = linesOf(
       myId: 'ayse',
       messages: [said('ayse', 29)],
@@ -75,7 +75,7 @@ void main() {
     );
     expect(
       [for (final line in lines) (line.id, line.isLast, line.showsState)],
-      [('ayse29', false, false), ('no', true, true), ('wait', true, true)],
+      [('ayse29', false, true), ('no', true, true), ('wait', true, true)],
     );
   });
 

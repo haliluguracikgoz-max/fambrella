@@ -96,8 +96,7 @@ class _TalkSheet extends ConsumerWidget {
       title: partner == null ? talk.title : null,
       message: talk.isFamily && talk.others.isNotEmpty
           ? context.format.names([
-              for (final person in talk.others)
-                context.format.isolate(person.firstName),
+              for (final person in talk.others) person.firstName,
             ], max: math.max(2, talk.others.length))
           : null,
       children: [
@@ -118,7 +117,6 @@ class _TalkSheet extends ConsumerWidget {
               FbRow(
                 icon: FbIcons.chatText,
                 title: l10n.chatQuickReplies,
-                chevron: false,
                 onTap: () => choose(_Choice.quickReplies),
               ),
             ],
@@ -126,13 +124,11 @@ class _TalkSheet extends ConsumerWidget {
               FbRow(
                 icon: FbIcons.flag,
                 title: l10n.chatReport,
-                chevron: false,
                 onTap: () => choose(_Choice.report),
               ),
               FbRow(
                 icon: FbIcons.prohibit,
                 title: isBlocked ? l10n.chatUnblock : l10n.chatBlock,
-                chevron: false,
                 onTap: () =>
                     choose(isBlocked ? _Choice.unblock : _Choice.block),
               ),

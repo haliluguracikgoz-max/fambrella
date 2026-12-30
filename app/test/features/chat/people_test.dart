@@ -89,6 +89,22 @@ void main() {
     expect(find.byType(TextField), findsOne);
   });
 
+  testApp('whoever is alone so far learns that others will not see it', (
+    tester,
+    app,
+  ) async {
+    teachChat(app, conversations: const [], messages: const {familyId: []});
+    app.server.answer('GET $familyPath', familyJson(who: ['ayse']));
+    await app.open(tester, path: Links.messages);
+    await tester.settle();
+    expect(_names(tester), ['Yılmaz ailesi']);
+    await tester.tap(find.text('Yılmaz ailesi'));
+    await tester.settle();
+    expect(find.text(app.l10n.chatAlone), findsOne);
+    expect(find.text(app.l10n.chatAloneHint), findsOne);
+    expect(find.text(app.l10n.chatFirst), findsNothing);
+  });
+
   testApp('the number of the tab goes with what was read', (tester, app) async {
     teachChat(
       app,
