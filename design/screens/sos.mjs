@@ -3,7 +3,7 @@ import { ALL } from '../lib/looks.mjs';
 import { css as emergency, panel, shelter } from '../lib/emergency.mjs';
 
 export const views = {
-  danger: { center: [29.0384, 40.9813], zoom: 14.9, padding: { top: 138, bottom: 440, left: 0, right: 0 }, themes: ['light', 'dark'], spots: { zeynep: [29.03796, 40.98107] } },
+  danger: { center: [29.03817, 40.9813], zoom: 14.9, padding: { top: 138, bottom: 440, left: 0, right: 0 }, themes: ['light', 'dark'], spots: { zeynep: [29.03796, 40.98107] } },
 };
 
 export const css = `${emergency}
@@ -65,7 +65,7 @@ const alarm = (k) => `${k.statusbar('21:41', { colour: 'var(--on-sos)' })}${pane
 
 const received = (k) => {
   const { t } = k;
-  return `${k.map('danger', [{ who: 'zeynep', lit: true, state: 'sos', at: [170, 261] }], { track: [[262, 410], [255, 392], [240, 364], [224, 338], [205, 310], [192, 291], [180, 274], [170, 261]] })}
+  return `${k.map('danger', [{ who: 'zeynep', lit: true, state: 'sos', at: [180, 261] }], { track: [[272, 410], [265, 392], [250, 364], [234, 338], [215, 310], [202, 291], [190, 274], [180, 261]] })}
   ${k.canopy(['ayse', 'zeynep', 'can', 'nermin', 'kemal', 'mehmet'].map((who) => ({ who, state: { ayse: 'coming', zeynep: 'sos', nermin: 'seen' }[who] })), { lit: 'zeynep' })}${k.statusbar('21:42', { light: true })}<div style="flex:1"></div>
   <section class="sheet on-map" style="height:358px;position:relative;z-index:10;overflow:hidden"><div class="handle"></div>
     <header style="padding:4px 20px 0"><h1 class="title">${t('Zeynep yardım istiyor', 'Zeynep needs help')}</h1><p class="body soft num">${t('Evden 1,2 km, 1 dakikadır · Pil %41', '1.2 km from home, for 1 min · Battery 41%')}</p></header>

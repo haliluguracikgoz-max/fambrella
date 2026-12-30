@@ -45,10 +45,12 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
     `<span class="stack" style="--a:${size}px;${behind ? `--behind:${behind}` : ''}">${who.map((w) => `<span>${avatar(w, { size: size - 3 })}</span>`).join('')}</span>`;
 
   /** The umbrella over the map, with the geometry of `FbCanopy`. */
-  function canopy(people, { lit, scroll = 0, invite = true, shape = 'arch', view = 360, clock = 28 } = {}) {
+  function canopy(people, { lit, scroll: turned, invite = true, shape = 'arch', view = 360, clock = 28 } = {}) {
     const count = people.length + (invite ? 1 : 0);
     const least = 76;
     const panel = count * least <= view ? view / count : view / Math.max(1.5, Math.floor(view / least - 0.5) + 0.5);
+    // The umbrella turns until the lit panel hangs in the middle: above its person on the map, never under the clock.
+    const scroll = turned ?? (lit ? (people.findIndex((p) => p.who === lit) + 0.5) * panel - view / 2 : 0);
     const arch = shape === 'arch';
     const depth = Math.min(18, Math.max(12, panel * 0.17));
     const text = 20 * scale;
