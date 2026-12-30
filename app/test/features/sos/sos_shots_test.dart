@@ -91,6 +91,26 @@ void main() {
   );
   shotScreen(
     'sos',
+    'running-late',
+    Links.emergency,
+    looks: const [Look.tr, Look.en, Look.trHuge],
+    prepare: (app) => app
+      ..runsSos(
+        since: const Duration(minutes: 20),
+        knows: {'mehmet': 'coming', 'zeynep': 'reached'},
+      )
+      ..knowsOf([
+        sosJson(
+          id: 'sos-1',
+          who: 'ayse',
+          since: const Duration(minutes: 20),
+          knows: {'mehmet': 'coming', 'zeynep': 'reached'},
+          comingAgo: const Duration(minutes: 12),
+        ),
+      ]),
+  );
+  shotScreen(
+    'sos',
     'running-start',
     Links.emergency,
     looks: one,
@@ -158,6 +178,17 @@ void main() {
         knows: {'ayse': 'seen', 'mehmet': 'coming', 'nermin': 'seen'},
       ),
     ]),
+  );
+  shotScreen(
+    'sos',
+    'received-waiting',
+    Links.sos('sos-zeynep'),
+    looks: const [Look.tr, Look.trDark, Look.en, Look.trHuge],
+    prepare: (app) => app.knowsOf([sosJson()]),
+    act: (tester, app) async {
+      app.setOnline(false);
+      await tester.tap(find.byType(FbButton).first);
+    },
   );
   shotScreen(
     'sos',

@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:fambrella/features/simple/ui/big_steady.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -123,7 +122,7 @@ class BigActions extends StatelessWidget {
   final Object? about;
 
   @override
-  Widget build(BuildContext context) => BigSteady(
+  Widget build(BuildContext context) => FbSteady(
     about: about,
     child: Padding(
       padding: FbSpace.page.copyWith(bottom: bigLowerEdge(context)),

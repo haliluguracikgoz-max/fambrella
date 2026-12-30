@@ -13,6 +13,7 @@
   "healthDisclaimer": "Fambrella tıbbi bir cihaz değildir; sağlığınla ilgili kararlar için doktoruna danış.",
   "healthAgree": "Kabul ediyorum",
   "healthAsked": "Yanıtını bekliyor",
+  "healthWaits": "{what, select, medicine{İlaç yanıtını bekliyor} other{Sağlık kartın yanıtını bekliyor}}",
   "healthRefuse": "Girilenler silinsin mi?",
   "healthRefuseMeans": "{name} kabul etmediğini öğrenir.",
   "healthAgreedOn": "{date} tarihinde izin verdin.",

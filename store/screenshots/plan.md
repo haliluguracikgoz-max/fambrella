@@ -22,11 +22,11 @@ In search results people see the first three, so these three must tell the story
 | | tr | en | fr | de | es | pt | ar |
 |---|---|---|---|---|---|---|---|
 | 1 | Bütün aile tek haritada | The whole family on one map | Toute la famille sur la carte | Die ganze Familie auf einer Karte | Toda la familia<br>en un mismo mapa | A família toda no mesmo mapa | العائلة كلها على خريطة واحدة |
-| 2 | 2 saniye basılı tut, bütün ailen duysun | Hold for 2 seconds to alert your family | Appuyez 2 secondes pour alerter la famille | 2 Sekunden drücken: SOS an die Familie | Pulsa 2 segundos y avisa a tu familia | Segure por 2 segundos e avise a família | ضغطة لثانيتين تنبّه عائلتك |
+| 2 | 2 saniye basılı tut, bütün ailen duysun | Hold for 2 seconds to alert your family | Appuyez 2 secondes pour alerter la famille | 2 Sekunden drücken: SOS an die Familie | Mantén el dedo<br>y tu familia lo sabe | Segure por 2 segundos e avise a família | ضغطة لثانيتين تنبّه عائلتك |
 | 3 | Kim yardım istiyor,<br>kim yolda | Who needs help,<br>and who’s on the way | Qui a besoin d’aide, qui est en route | Wer Hilfe braucht<br>und wer schon kommt | Quién pide ayuda<br>y quién va en camino | Quem pede ajuda, quem está a caminho | من يطلب المساعدة، ومن في الطريق |
 | 4 | Konumunu kim görsün,<br>sen seç | You choose who sees you | Vous choisissez qui vous voit | Du bestimmst, wer dich sieht | Tú eliges quién te ve | Você escolhe quem vê você | من يرى موقعك؟ القرار لك |
 | 5 | “Nasılsın?” “İyiyim.”<br>Tek dokunuş yeter | “How are you?”<br>One tap: “I’m OK” | « Ça va ? »<br>Répondez d’un geste | „Alles gut?“<br>Ein Fingertipp genügt | “Estoy bien”<br>con un solo toque | “Tudo bem?”<br>Um toque: “Estou bem” | «كيف حالك؟» بلمسة، و«أنا بخير» بلمسة |
-| 6 | “Vardım” yazmana<br>gerek kalmaz | “I’m here” without<br>having to write it | « J’y suis »<br>sans rien écrire | „Bin da“,<br>ganz ohne Tippen | “Ya llegué”,<br>sin tener que escribirlo | “Cheguei”,<br>sem precisar escrever | «وصلتُ»<br>بلا رسالة ولا اتصال |
+| 6 | “Vardım” yazmana<br>gerek kalmaz | “I’m here” without<br>having to write it | « J’y suis »<br>sans rien écrire | „Bin da“,<br>ganz ohne Tippen | “Ya estoy aquí”,<br>sin tener que escribirlo | “Cheguei”,<br>sem precisar escrever | «وصلتُ»<br>بلا رسالة ولا اتصال |
 | 7 | Ailenin kendi sohbeti | A chat just for your family | Une discussion<br>rien que pour la famille | Ein Chat<br>nur für deine Familie | Un chat solo para tu familia | Uma conversa só da família | محادثة لعائلتك وحدها |
 | 8 | İsteyene<br>birkaç büyük düğme | A few big buttons, if you prefer | De grands boutons, si vous préférez | Auf Wunsch<br>nur ein paar große Knöpfe | Pocos botones<br>y bien grandes, si quieres | Botões grandes, para quem preferir | بضعة أزرار كبيرة لمن يريد |
 

@@ -136,6 +136,7 @@
   "coreProtectionOff": "Proteção desativada",
   "coreAppOff": "Fambrella desativado no celular",
   "coreAppOffMeans": "Localização, “Tudo bem?” e mensagens estão parados. A sirene e o SOS continuam funcionando.",
+  "coreAppOffMeansAll": "Localização, “Tudo bem?”, mensagens, sirene e SOS estão parados.",
   "coreAnswerSending": "Enviando",
   "coreAnswerReached": "Entregue",
   "coreAnswerSeen": "Visto",

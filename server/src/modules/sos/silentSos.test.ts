@@ -101,7 +101,14 @@ describe('Ayşe is meant to hear of it', () => {
     const { ayse, zeynep } = await family();
     const { id } = await silently(zeynep);
     await kit.clock.advance('10s');
-    expect(reach(zeynep)).toEqual({ sosId: id, reached: [ayse.id], seen: [], coming: [], unreached: [] });
+    expect(reach(zeynep)).toEqual({
+      sosId: id,
+      reached: [ayse.id],
+      seen: [],
+      coming: [],
+      comingAt: {},
+      unreached: [],
+    });
     await ayse.post(`/sos/${id}/respond`, { state: 'coming' });
     expect(reach(zeynep)).toMatchObject({ coming: [ayse.id] });
 

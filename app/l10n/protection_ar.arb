@@ -24,6 +24,7 @@
   "protectionConnected": "على اتصال بعائلتك الآن",
   "protectionConnectedNow": "الهاتف متصل الآن",
   "protectionOthersFine": "{n, plural, zero{كل الإعدادات سليمة} one{الإعداد الآخر سليم} two{الإعدادان الآخران سليمان} few{{n} إعدادات أخرى سليمة} many{بقية الإعدادات سليمة ({n})} other{بقية الإعدادات سليمة ({n})}}",
+  "protectionInOrder": "سليمة",
   "protectionAllFine": "كل الإعدادات سليمة",
   "protectionLacks": "{what, select, battery{قد ينقطع الاتصال بالعائلة} batteryOften{ينقطع الاتصال بالعائلة كثيرًا} silentOverride{قد لا تُسمع الصفّارة} fullScreen{لا يظهر نداء الاستغاثة على شاشة القفل} notifications{لا تصل الإشعارات} location{لا يُرسل موقعك} locationClosed{لا يُرسل موقعك والتطبيق مغلق} theirLocation{لا يصل الموقع} theirLocationClosed{لا يصل الموقع والتطبيق مغلق} unused{إذا لم يُفتح التطبيق لأشهر، يضعه الهاتف في وضع السكون} exactAlarm{قد تتأخّر التذكيرات} other{بلا إنترنت، لا يُرسل نداء الاستغاثة برسالة نصية}}",
   "protectionBecause": "{what, select, battery{قد يوقف الهاتف التطبيق لتوفير البطارية} other{في وضع «عدم الإزعاج»}}",

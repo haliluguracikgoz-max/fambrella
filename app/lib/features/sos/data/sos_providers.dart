@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:fambrella/features/sos/data/sos.dart';
 import 'package:fambrella/modules/modules.dart';
 
@@ -48,7 +49,23 @@ final othersInDangerProvider = Provider.autoDispose<List<Sos>>((ref) {
 });
 
 /// What we tell about somebody else's emergency.
-final sosAnswersProvider = Provider<SosAnswers>(SosAnswers.new);
+final sosAnswersProvider = Provider<SosAnswers>((ref) {
+  final outbox = ref.read(outboxProvider);
+  // Refused because it came too late, or because we are no longer asked. There is nothing
+  // to try again: whoever still wants to come presses the button.
+  void drop(OutboxItem item) {
+    if (item.queue.startsWith(SosAnswers._queue(''))) {
+      unawaited(outbox.discard(item.id));
+    }
+  }
+
+  final results = outbox.results.listen((result) {
+    if (!result.sent) drop(result.item);
+  });
+  ref.onDispose(results.cancel);
+  outbox.items.where((item) => !item.isWaiting).toList().forEach(drop);
+  return SosAnswers(ref);
+});
 
 class SosAnswers {
   const SosAnswers(this._ref);
@@ -72,7 +89,7 @@ class SosAnswers {
         queue: _queue(sos.id),
         method: 'POST',
         path: '/families/${sos.familyId}/sos/${sos.id}/respond',
-        body: {'state': state},
+        body: {'state': state, 'at': timeToJson(clock.now())},
         lasts: lasts,
       );
 
@@ -87,15 +104,65 @@ class SosAnswers {
       );
 }
 
-/// We have said that we are coming, but nobody knows yet, because there is no internet.
-final comingUnsentProvider = Provider.autoDispose.family<bool, String>(
-  (ref, id) => ref
-      .watch(outboxProvider)
-      .items
-      .any(
-        (item) =>
-            item.queue == SosAnswers._queue(id) &&
-            item.isWaiting &&
-            item.body?['state'] == 'coming',
-      ),
-);
+/// How far our "Geliyorum" has got.
+enum ComingNews {
+  sending,
+
+  /// There is no way to the server, so the person in danger does not know.
+  waiting,
+
+  /// The server has it. Soon the emergency itself says so.
+  arrived,
+}
+
+/// Null when we have not said it, or when it was not taken.
+final comingNewsProvider = NotifierProvider.autoDispose
+    .family<OwnComing, ComingNews?, String>(OwnComing.new);
+
+class OwnComing extends AutoDisposeFamilyNotifier<ComingNews?, String> {
+  bool _hasArrived = false;
+
+  @override
+  ComingNews? build(String id) {
+    final results = ref.read(outboxProvider).results.listen((result) {
+      if (result.sent && _isOurs(result.item)) _hasArrived = true;
+    });
+    ref
+      ..onDispose(results.cancel)
+      ..listen(outboxProvider, (_, _) => state = _now())
+      ..listen(networkProvider, (_, _) => state = _now());
+    return _now();
+  }
+
+  bool _isOurs(OutboxItem item) =>
+      item.queue == SosAnswers._queue(arg) && item.body?['state'] == 'coming';
+
+  ComingNews? _now() {
+    final item = ref
+        .read(outboxProvider)
+        .items
+        .where((item) => item.isWaiting && _isOurs(item))
+        .firstOrNull;
+    if (item == null) return _hasArrived ? ComingNews.arrived : null;
+    final isOffline = ref.read(networkProvider).valueOrNull == false;
+    return isOffline || item.attempts > 0
+        ? ComingNews.waiting
+        : ComingNews.sending;
+  }
+}
+
+/// How long after our call for help each of them said that they are coming, on the clock
+/// of the server. By member id, for the family that this phone knows best.
+final setOffProvider = Provider.autoDispose<Map<String, Duration>>((ref) {
+  final me = ref.watch(myMembershipsProvider).values.toSet();
+  final open = ref.watch(openSosProvider).valueOrNull?.value ?? const <Sos>[];
+  final own = open
+      .where((sos) => sos.isRunning && me.contains(sos.memberId))
+      .firstOrNull;
+  return {
+    if (own != null)
+      for (final one in own.responses)
+        if (one.comingAt case final at?)
+          one.memberId: at.difference(own.startedAt),
+  };
+});

@@ -24,6 +24,10 @@ import online.fambrella.watchlink.Summary
 internal data class Facts(
     val lang: String,
     val emergencyNumber: String,
+    /** The licence is over. There is no [family] then. */
+    val off: Boolean,
+    /** Whether an SOS would reach anybody. */
+    val canCall: Boolean,
     /** Null when nobody is signed in, or in no family. */
     val family: online.fambrella.core.Summary?,
     /** When the server was last heard. */
@@ -43,7 +47,9 @@ internal fun Facts.forTheWatch(health: Boolean): Summary {
         updatedAt = heardAt.toIso(),
         lang = lang,
         emergencyNumber = emergencyNumber,
-        signedIn = family != null,
+        signedIn = family != null || off,
+        off = off,
+        alarms = canCall,
         // It goes on by text message after signing out, and the watch goes on showing it.
         mySos = own?.forTheWatch(),
     )

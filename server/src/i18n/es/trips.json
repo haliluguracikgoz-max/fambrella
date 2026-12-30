@@ -28,7 +28,7 @@
   "stillToGo": "{place} · a {way} del destino",
   "metres": "{n, number} m",
   "kilometres": "{n, number} km",
-  "closed": "Trayecto cerrado: {time}. No vimos su llegada.",
+  "closed": "Trayecto cerrado: {time}. Llegada sin confirmar.",
   "seenBy": "Visible para {names}",
   "people": "{count, plural, one {# persona} other {# personas}}",
   "untilHome": "Hasta que llegues a casa",
@@ -41,6 +41,6 @@
   "youArrived": "Ya llegaste",
   "theyKnow": "{count, plural, one {{names} ya lo sabe} other {{names} ya lo saben}}",
   "youClosed": "Trayecto cerrado",
-  "theyKnowNoArrival": "{count, plural, one {{names} ya sabe que no vimos tu llegada} other {{names} ya saben que no vimos tu llegada}}",
+  "theyKnowNoArrival": "{count, plural, one {{names} ya sabe que tu llegada quedó sin confirmar} other {{names} ya saben que tu llegada quedó sin confirmar}}",
   "followerOff": "Fambrella está desactivada en el teléfono de {name}. Elige a otra persona."
 }
