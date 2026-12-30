@@ -7,7 +7,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
-import android.view.accessibility.AccessibilityManager
 import androidx.core.view.ViewCompat
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
@@ -17,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 import online.fambrella.alert.board.Alert
 import online.fambrella.alert.board.AlertBoard
+import online.fambrella.alert.own.OwnWay
 import online.fambrella.alert.ring.Tune
 import online.fambrella.alert.ui.CardView
 import online.fambrella.alert.ui.FullScreen
@@ -37,6 +37,7 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (isInTheWay(intent)) return finishAndRemoveTask()
         cards = Cards(texts)
         view = CardView(texts, look)
         fill(view) { top, bottom ->
@@ -56,8 +57,15 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (isInTheWay(intent)) return finishAndRemoveTask()
         scope.launch(start = CoroutineStart.UNDISPATCHED) { take(intent) }
     }
+
+    /**
+     * Android has opened it by itself, in the same moment in which the person went to their own SOS. Whoever touches the
+     * notification gets it all the same.
+     */
+    private fun isInTheWay(intent: Intent) = intent.data == null && part.way.now != OwnWay.State.Free
 
     /** Opened from a notification, perhaps with one of its buttons. */
     private suspend fun take(intent: Intent) {
@@ -70,6 +78,7 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
 
     private fun render(board: AlertBoard) {
         val card = cards.top(board, part.around()) ?: return finishAndRemoveTask()
+        if (part.front === this) part.cardSeen()
         shine(board.sounding != null)
         if (card == shown) return
         val another = card.key != shown?.key || card.title != shown?.title
@@ -79,6 +88,11 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
         // A screen reader reads the title of what has just appeared.
         if (another) ViewCompat.setAccessibilityPaneTitle(view, card.title)
         bars(darkSigns = !card.danger || look.colors.onSos == Palette.INK, darkSignsBelow = !look.colors.dark)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        part.cardSeen()
     }
 
     private fun photo(face: Face, sizePx: Int, use: (android.graphics.Bitmap) -> Unit) {
@@ -125,17 +139,6 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
         person?.onKey(event)
         if (event.action == KeyEvent.ACTION_DOWN && !Tune.of(sounding.kind).insists) alerts.silenced(sounding.key)
         return true
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // Whoever cannot see the card has to be able to hear what it says.
-        part.ringer.softer = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
-    }
-
-    override fun onPause() {
-        part.ringer.softer = false
-        super.onPause()
     }
 
     companion object {
