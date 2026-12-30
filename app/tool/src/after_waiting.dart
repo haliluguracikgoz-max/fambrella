@@ -216,7 +216,7 @@ class _Reader {
   late final List<String> _lines = source.split('\n');
 
   static final _step = RegExp(
-    r'=>|[(\[{,;)\]}]|\b(?:await|isInFront|case|default)\b',
+    r'=>|[(\[{,;)\]}]|(?:\b(?:await|case|default)|(?<=\.)isInFront)\b',
   );
   static final _awaited = RegExp(
     r'\s*((?:[\w.\s!?]|\([^()]*\))*?\w)(?:<[^()]*>)?\(',
