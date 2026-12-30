@@ -171,11 +171,14 @@ void main() {
       _PageInMemory(FamilyList.fromJson(market()), onTitleHeld: () => held++),
     );
     await wait(tester);
-    await tester.tap(find.text('Market').last);
+    final title = find.text('Market').last;
+    await tester.tap(title);
+    await tester.longPress(title);
     await wait(tester);
     expect(held, 0);
 
-    await tester.longPress(find.text('Market').last);
+    final finger = await holdDown(tester, title, const Duration(seconds: 3));
     expect(held, 1);
+    await finger.up();
   });
 }
