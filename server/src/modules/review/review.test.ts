@@ -1,5 +1,6 @@
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { beforeEach, expect, test } from 'vitest';
+import { issueAccessToken } from '../../core/identity.ts';
 import { addDays, localDay } from '../../core/time.ts';
 import * as tables from '../../db/schema/index.ts';
 import { createKit } from '../../testing/kit.ts';
@@ -9,7 +10,9 @@ import { wordIn } from './word.ts';
 
 const PLAY = { email: 'play@review.fambrella.online', code: '482913', plus: true };
 const FREE = { email: 'play-free@review.fambrella.online', code: '570246', plus: false };
-const kit = await createKit({ env: { ...BEHIND_PROXY, REVIEW_ACCOUNTS: [PLAY, FREE] } });
+const US = 'us@example.com';
+const env = { ...BEHIND_PROXY, MAIL_REPLY_TO: US, REVIEW_ACCOUNTS: [PLAY, FREE] };
+const kit = await createKit({ env });
 const { clock } = kit;
 const { newPhone, screens, online } = createPhones(kit);
 
@@ -282,16 +285,22 @@ test('no phone number can be saved, except on the phone it was typed on, for an 
   expect(await kit.ctx.db.select().from(tables.reviewContacts)).toEqual([]);
 });
 
-test('a report of a tester says that it is one', async () => {
+test('a report of a tester says that it is one, and that of a family does not', async () => {
   const { app, fid, tom } = await tester();
-  await app.post(`/families/${fid}/reports`, {
+  const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'adult' } });
+  const about = (targetId: string) => ({
     id: crypto.randomUUID(),
     kind: 'member',
-    targetId: tom.id,
+    targetId,
     reason: 'danger',
   });
-  const [report] = await kit.ctx.db.select().from(tables.reports);
-  expect(report).toMatchObject({ kind: 'member', reason: 'danger' });
+  await app.post(`/families/${fid}/reports`, about(tom.id));
+  await ayse.post('/reports', about(can.id));
+  await clock.advance('1m');
+  expect(kit.mails(US).map(({ subject }) => subject)).toEqual([
+    'Test for a shop, nothing to do: DANGER: a person was reported',
+    'DANGER: a person was reported',
+  ]);
 });
 
 test('Tom belongs to nobody but this family, and his tokens open nothing else', async () => {
@@ -302,8 +311,40 @@ test('Tom belongs to nobody but this family, and his tokens open nothing else', 
     .from(tables.users)
     .where(inArray(tables.users.email, [`tom.${PLAY.email}`, `tom.${FREE.email}`]));
   expect(people.map(({ review }) => review)).toEqual([true, true]);
-  // Nobody can sign in as him: there is no mail and no code.
+  // Nobody can sign in as him: there is no mail, and the code of the testers is not his.
+  const address = `tom.${PLAY.email}`;
   const stranger = newPhone();
-  await stranger.app.post('/auth/otp', { email: `tom.${PLAY.email}`, lang: 'en' });
-  expect(kit.mails(`tom.${PLAY.email}`)).toEqual([]);
+  await stranger.app.post('/auth/otp', { email: address, lang: 'en' });
+  expect(kit.mails(address)).toEqual([]);
+  expect((await stranger.enter(address, PLAY.code).raw()).statusCode).toBe(422);
+
+  // His session is one like any other: for a family he is not in there is nothing.
+  const { ayse } = await kit.family({ members: { ayse: 'owner', can: 'adult' } });
+  const [session] = await kit.ctx.db
+    .select({ id: tables.sessions.id, userId: tables.sessions.userId })
+    .from(tables.sessions)
+    .innerJoin(tables.users, eq(tables.users.id, tables.sessions.userId))
+    .where(and(eq(tables.users.email, address), isNull(tables.sessions.revokedAt)));
+  if (!session) throw new Error('Tom is not signed in');
+  const his = screens(await issueAccessToken(kit.ctx, session));
+  expect((await his.get(`/families/${one.fid}`)).me).toBe(one.tom.id);
+  for (const fid of [ayse.familyId, two.fid]) await his.get(`/families/${fid}`).fails('not_found');
+
+  // And whatever id he is given to answer in, he writes nowhere else.
+  const messageId = crypto.randomUUID();
+  await kit.ctx.jobs.schedule({
+    key: 'a job with the wrong conversation',
+    kind: 'review.word',
+    runAt: clock.now(),
+    payload: { address: PLAY.email, conversationId: ayse.familyId, messageId, text: 'hello' },
+  });
+  await kit.ctx.jobs.schedule({
+    key: 'a job for somebody who is no tester',
+    kind: 'review.word',
+    runAt: clock.now(),
+    payload: { address: ayse.email, conversationId: ayse.familyId, messageId, text: 'siren' },
+  });
+  await clock.advance('1m');
+  expect((await ayse.get(`/conversations/${ayse.familyId}/messages`)).items).toEqual([]);
+  expect(ayse.phone.received.filter(({ type }) => type === 'siren.start')).toEqual([]);
 });

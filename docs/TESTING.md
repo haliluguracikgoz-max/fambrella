@@ -1,6 +1,58 @@
 # Testing from the outside
 
-`tool/sim/` proves the 23 features the way a family would notice them: virtual phones that speak `docs/api/`, nothing else. They were written from the documents alone, without looking at the server's code. When the server behaves differently, that is reported and the test stays as it is.
+`tool/sim/` proves the features the way a family would notice them: virtual phones that speak `docs/api/`, nothing else. The tests were written from the documents alone, without looking at the server's code. When the server behaves differently, that is reported and the test stays as it is. A test is changed only when it judged something the documents do not promise, and the commit says so.
+
+## What there is
+
+| | On GitHub | Here |
+|---|---|---|
+| Every feature | `bash tool/check.sh family` | `bash tool/heavy.sh node node tool/sim/accept.mjs 5 9` (only these chapters) |
+| Many families at once | `bash tool/check.sh load` | not here, it needs the whole PC |
+| The virtual phones themselves | part of `server` | `node --test tool/sim/test/` |
+| A family that lives | | `node tool/sim/family.mjs` |
+
+Only what is committed is checked on GitHub. Whole counts belong there: on a busy PC a test runs out of time for no reason of ours.
+
+## The features
+
+Each test in `tool/sim/accept/` quotes the sentence of [FEATURES.md](FEATURES.md) that it proves, word for word. So whoever changes a sentence there finds out which test spoke of it, and `node tool/sim/accept.mjs --open` lists in a second, without a server, the sentences nobody tests and the quotes that no longer stand there. A chapter without any file is an error.
+
+The table at the end counts:
+
+- **proven**: seen from the outside.
+- **on a phone**: a promise that only a real phone can keep, for example that a siren is audible. The reason stands beside it. Nobody has proven these here.
+- **not built**: the server does not know the call yet.
+- **failed**: with the difference and the last things the phones did. `tool/check.sh` names the file with the whole log.
+- **untested**: nobody has written a test.
+
+Chapters 1 to 23 are the features, 0 is signing in, 24 what concerns all of them. 25 is about strangers and people who left, 26 about calls that come twice, 27 tells stories across several features, 28 walks the ways of Google's reviewers in `store/console/reviewer.md`, 29 is the subscription.
+
+Every test has people and a family of its own, and moves the clock of its server: hours pass in seconds. Whatever a test is about, it also fails when a phone was refused something it did by itself, got a notification with a hole in its text, was woken by something that is no emergency, or when a name, a position, a text or a token stands in the server's log.
+
+Two comparisons are worth knowing, because they find what nobody thought of. `accept/compare.mjs` lets two families live through the same and lists every difference one member could see: so somebody who is left out of a silent SOS cannot tell it from a phone that is switched off. And 26 sends every call twice.
+
+## The family that lives
+
+`node tool/sim/family.mjs` starts a server on port 8787 with a family in Istanbul that has seven days behind it, and prints an invitation for a real phone. It goes on with its day and takes commands such as `sos nermin`, `battery can 9` or `trip ayse ev`; `help` lists them. The homes and schools are public places, and the numbers belong to nobody.
+
+## Load
+
+200 families with five members, all on their way at once, as often as real phones report. One GitHub machine carries the database, the server and all phones on 4 processors, so these numbers compare one version with another and do not promise anything about Railway.
+
+| 30 December 2026, b86648b | half under | 95 % under |
+|---|---|---|
+| a position | 274 ms | 1201 ms |
+| the configuration of a phone | 692 ms | 1174 ms |
+| opening the app | 36 ms | 901 ms |
+| a message on the other phone | 37 ms | 345 ms |
+| a siren on the other phone | 52 ms | 372 ms |
+| an SOS on the other phone | 299 ms | 2528 ms |
+
+83 calls a second, 0.76 processors, 432 MB, 2 of 20 database connections, no deadlock. After a restart of 3 seconds all 1000 phones were back within 17.
+
+**The one processor that Node can use gives way first**, far before the database: at four times as many calls (2d88256, 127 a second) half of the positions waited 5 seconds. On the same version the figures were better than above at the usual pace, 31 ms for half of the positions. Between the two lie one run each, on different machines, and even a call that does nothing took twice as long in the later one. So nobody should read a trend into it before both have run several times.
+
+Look at the row "a call that does nothing" first when two runs differ: it shows how fast the machine was.
 
 ## Contract questions
 

@@ -11,10 +11,15 @@ const TESTS = new URL('../accept/', import.meta.url);
 /** Without the marks of Markdown, so that a quote is found however it is written there. */
 const plain = (text) => text.replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
 
-/** The chapters of FEATURES.md: 0 is what stands before the first feature, 24 "Across all features". */
-const chapters = readFileSync(new URL('FEATURES.md', DOCS), 'utf8').split(/^## /m).map((text) => text.split('\n').slice(1)
-  .map((line) => plain(line.replace(/^\s*(-|\d+\.|\|)\s+/, '')))
-  .filter((line) => line && !/^\|?-{3}/.test(line)));
+/** The chapters of FEATURES.md by their headings. What stands before the first one is '0'. */
+const chapters = new Map(readFileSync(new URL('FEATURES.md', DOCS), 'utf8').split(/^## /m).map((text, i) => {
+  const [heading, ...lines] = text.split('\n');
+  return [i ? heading.trim() : '0', lines
+    .map((line) => plain(line.replace(/^\s*(-|\d+\.|\|)\s+/, '')))
+    .filter((line) => line && !/^\|?-{3}/.test(line))];
+}));
+/** The features have a number there, the subjects after them only a title. */
+const headingOf = (number, title) => [...chapters.keys()].find((heading) => heading === title || heading.split('. ')[0] === String(number));
 const others = readdirSync(new URL('api/', DOCS)).map((name) => plain(readFileSync(new URL(`api/${name}`, DOCS), 'utf8')))
   .concat(plain(readFileSync(new URL('ARCHITECTURE.md', DOCS), 'utf8')));
 
@@ -25,11 +30,11 @@ function sentences(line) {
 }
 
 /** Whether these words stand in the documents. */
-const isWritten = (quote) => [...chapters.flat(), ...others].some((text) => text.includes(quote));
+const isWritten = (quote) => [...chapters.values(), others].flat().some((text) => text.includes(quote));
 
 /** The sentences of a chapter that none of these quotes touches. */
-function open(number, quotes) {
-  return (chapters[number] ?? []).flatMap((line) => {
+function open(heading, quotes) {
+  return (chapters.get(heading) ?? []).flatMap((line) => {
     const touched = quotes.map((quote) => [line.indexOf(quote), quote.length]).filter(([at]) => at >= 0);
     return sentences(line)
       .filter(([start, end]) => !touched.some(([at, length]) => at < end - 2 && at + length > start + 2))
@@ -51,13 +56,17 @@ export function feature(number, title, write) {
   const add = (kind) => (words, work, { within = '90 s' } = {}) => tests.push({ kind, words, work, within });
   const explained = [];
   write({ proves: add('proves'), onPhone: add('onPhone'), always: add('always'), also: add('also'), explains: (words) => explained.push(words) });
+  const heading = headingOf(number, title);
   const quotes = tests.filter(({ kind }) => kind !== 'also').map(({ words }) => words).concat(explained).map(plain);
-  return { number, title, tests, open: open(number, quotes), gone: quotes.filter((words) => !isWritten(words)) };
+  return { number, title, tests, heading, open: open(heading, quotes), gone: quotes.filter((words) => !isWritten(words)) };
 }
 
 export async function allFeatures() {
   const names = readdirSync(TESTS).filter((name) => /^\d\d-.*\.mjs$/.test(name)).sort();
-  return Promise.all(names.map(async (name) => (await import(new URL(name, TESTS).href)).default));
+  const features = await Promise.all(names.map(async (name) => (await import(new URL(name, TESTS).href)).default));
+  const forgotten = [...chapters.keys()].filter((heading) => !features.some((one) => one.heading === heading));
+  if (forgotten.length) throw new Error(`Nobody tests ${forgotten.join(', ')} of FEATURES.md`);
+  return features;
 }
 
 const EMERGENCIES = ['sos', 'siren', 'checkin', 'safety'];
