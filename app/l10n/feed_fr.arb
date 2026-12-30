@@ -1,7 +1,7 @@
 {
   "@@locale": "fr",
   "feedTitle": "Activité",
-  "feedToday": "Ce qui s’est passé aujourd’hui",
+  "feedToday": "Ce qui s’est passé aujourd’hui",
   "feedYesterday": "Ce qui s’est passé hier",
   "feedEarlier": "Ce qui s’est passé",
   "feedOnlyOne": "Voir seulement {name}",
@@ -47,7 +47,7 @@
   "feedEventsAdded": "{n, plural, one{{n} ajout au calendrier} other{{n} ajouts au calendrier}}",
   "feedEventNewTime": "Nouvel horaire : {time}",
   "feedEventNewDay": "Nouvelle date : {day}",
-  "feedEventRemoved": "Annulé",
+  "feedEventRemoved": "C’est annulé",
   "feedJoined": "{n, plural, one{A rejoint la famille} other{Ont rejoint la famille}}",
   "feedMemberLeft": "A quitté la famille",
   "feedMemberRemoved": "N’est plus dans la famille",

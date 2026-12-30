@@ -10,7 +10,7 @@
   "healthAskWhy": "Nous enregistrons vos médicaments, votre groupe sanguin, vos allergies, vos maladies, vos notes et votre humeur seulement si vous le voulez : pour vous rappeler vos prises, pour afficher votre fiche sur l’écran verrouillé et pour prévenir vos proches de confiance quand une prise est manquée.",
   "healthAskQuestion": "Êtes-vous d’accord ?",
   "healthAskBack": "Si vous changez d’avis, nous supprimons tout.",
-  "healthDisclaimer": "Fambrella n’est pas un dispositif médical ; pour toute décision sur votre santé, demandez conseil à votre médecin.",
+  "healthDisclaimer": "Fambrella n’est pas un dispositif médical ; pour toute décision de santé, consultez votre médecin.",
   "healthAgree": "J’accepte",
   "healthReadable": "Lisible sur l’écran verrouillé",
   "healthReadableWhy": "Toute personne qui vous aide la voit sans code",
