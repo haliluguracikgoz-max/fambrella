@@ -495,7 +495,8 @@ void main() {
     prepare: (app) {
       _prepare(app);
       final family = familyJson();
-      (family['members'] as List).addAll([
+      family['members'] = [
+        ...family['members'] as List,
         for (final (i, name) in [
           'Elif',
           'Deniz',
@@ -511,7 +512,7 @@ void main() {
             'displayName': name,
             'colorIndex': (i + 6) % 8,
           },
-      ]);
+      ];
       app.server.answer('GET $familyPath', family);
     },
   );

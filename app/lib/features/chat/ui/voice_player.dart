@@ -5,7 +5,8 @@ import 'package:fambrella/features/chat/ui/waveform.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-/// A recording that can be heard: the button, how it sounds, how long it is. 48 high.
+/// A recording that can be heard: the button, how it sounds, how long it is. 48 high,
+/// more in large text.
 ///
 /// While it plays the time counts, a touch on it changes the speed, and a finger on the
 /// waveform goes somewhere else. Sound runs the same way in every language, so all of
@@ -133,7 +134,7 @@ class VoicePlayer extends ConsumerWidget {
       ),
     );
 
-    final style = context.type.caption.tabular.copyWith(height: 1.2);
+    final style = context.type.caption.tabular.copyWith(height: _lineHeight);
     Widget figure(String text, Color color) => Text(
       text,
       maxLines: 1,
@@ -151,11 +152,12 @@ class VoicePlayer extends ConsumerWidget {
       ),
       softColor,
     );
-    // One place for both, so that nothing moves aside when it begins to play.
+    // Has room for both from the beginning, so that nothing moves aside when it begins
+    // to play.
     final end = SizedBox(
       width: _endWidth(context),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
+        constraints: BoxConstraints(minHeight: _height(context, style)),
         child: Padding(
           padding: const EdgeInsets.only(left: 4),
           child: Column(
@@ -206,6 +208,14 @@ class VoicePlayer extends ConsumerWidget {
   }
 
   static const _toWave = 56.0;
+  static const _lineHeight = 1.2;
+
+  /// The time, the speed below it and a little air: more than 48 only in large text.
+  static double _height(BuildContext context, TextStyle style) {
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * _lineHeight;
+    return math.max(48, 2 * line + 14);
+  }
 
   /// "0:18" is 28 wide at the usual size of text.
   static double _endWidth(BuildContext context) =>
