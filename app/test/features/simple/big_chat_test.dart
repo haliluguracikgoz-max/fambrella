@@ -321,7 +321,7 @@ void main() {
       // The answer says the same word as the button below it.
       await tester.tap(find.widgetWithText(FbButton, 'Tamam'));
       await tester.settle();
-      expect(find.byType(BigMessage), findsNWidgets(3));
+      expect(find.byType(BigMessage), findsNWidgets(4));
       expect(find.text('Tamam').hitTestable(), findsOne);
     });
 
@@ -425,7 +425,7 @@ void main() {
       await _open(tester, app, bigChat(_ayse));
       await _tap(tester, 'Yanıt seç');
       await _tap(tester, 'Yoldayım');
-      expect(find.text('Gitmedi'), findsOne);
+      expect(find.text(app.l10n.chatFailed), findsOne);
       expect(find.text('Bu konuşmaya artık yazılamıyor.'), findsOne);
       expect(chat.phone.sounds, isEmpty);
       await _tap(tester, 'Tekrar dene');
@@ -644,7 +644,18 @@ void main() {
       const news = 'Yeni mesaj: Mehmet';
       List<String> lit() => [
         for (final words in ['0:05', '0:03', '0:04', news])
-          if (_behind(tester, words) == sun) words,
+          if (tester
+                  .widget<FbTap>(
+                    find
+                        .ancestor(
+                          of: find.text(words),
+                          matching: find.byType(FbTap),
+                        )
+                        .first,
+                  )
+                  .color ==
+              sun)
+            words,
       ];
       expect(lit(), ['0:03'], reason: 'the first one nobody has heard');
       await app.read(heardProvider.notifier).add('new');

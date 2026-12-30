@@ -35,16 +35,11 @@ class MoodToday extends ConsumerWidget {
             _Answered(mine),
           if (hasWeek)
             Align(
+              // The words begin at the margin, the button around them at the edge.
               alignment: AlignmentDirectional.centerStart,
-              child: Padding(
-                // The words begin at the margin, the button around them earlier.
-                padding: const EdgeInsets.symmetric(
-                  horizontal: FbSpace.margin - 20,
-                ),
-                child: FbButton.quiet(
-                  context.l10n.moodWeekTitle,
-                  onPressed: () => unawaited(context.push(Links.mood)),
-                ),
+              child: FbButton.quiet(
+                context.l10n.moodWeekTitle,
+                onPressed: () => unawaited(context.push(Links.mood)),
               ),
             ),
         ],
