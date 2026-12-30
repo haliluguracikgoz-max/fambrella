@@ -798,6 +798,10 @@ const steps = {
 
     await sh(`locksettings set-pin ${PIN}`);
     await lock();
+    await nobody('another app claims that the phone was unlocked', 3000, async () => {
+      const answer = await sh('am broadcast -a android.intent.action.USER_PRESENT 2>&1');
+      say(answer.split('\n').find((line) => /denial/i.test(line))?.trim() ?? 'Android lets it');
+    });
     await nobody('the screen goes on', 6000, wake);
     await somebody('the code opens the lock', 20, () => sh(`wm dismiss-keyguard; sleep 1; input text ${PIN}; input keyevent ENTER`));
     await sh(`locksettings clear --old ${PIN}`);
@@ -876,7 +880,7 @@ const steps = {
   /** Puts the phone back in order for the next one. */
   async tidy() {
     // In case the step with the lock was ended in the middle.
-    await sh(`locksettings clear --old ${PIN}`);
+    await sh(`locksettings clear --old ${PIN}; locksettings set-disabled false`);
     await screenOn();
     await airplane(false);
     await sh('svc wifi enable; svc data enable; settings put global low_power 0; cmd location set-location-enabled true');
