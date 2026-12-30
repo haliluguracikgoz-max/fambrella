@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fambrella/app/feature_modules.dart';
 import 'package:flutter/widgets.dart';
 
@@ -44,10 +46,89 @@ void keepNotify(TestApp app, {Set<String> off = const {}}) {
 
 /// Somebody who has an account and no family.
 TestApp withoutFamily(TestApp app) {
-  app.settings.set('user.memberships', '[]');
+  app.settings.set('user.memberships', jsonEncode(listToJson(const [])));
   app.server.answer('GET /me', {'user': userJson(), 'memberships': <Json>[]});
   return app;
 }
+
+/// Somebody has just signed in on another phone, as in `family/devices`.
+final newSignInJson = [
+  deviceJson(
+    'new',
+    model: 'Pixel 9',
+    signedIn: const Duration(minutes: 3),
+    main: true,
+  ),
+  deviceJson('mine', model: 'Galaxy S24', current: true),
+];
+
+/// One device of `GET /me/devices`.
+Json deviceJson(
+  String id, {
+  String model = 'Pixel 9',
+  String kind = 'phone',
+  Duration signedIn = const Duration(days: 200),
+  Duration seen = const Duration(minutes: 1),
+  bool current = false,
+  bool main = false,
+}) => {
+  'id': id,
+  'kind': kind,
+  'platform': 'android',
+  'model': model,
+  'appVersion': '1.0.0',
+  'signedInAt': ago(signedIn),
+  'lastSeenAt': ago(seen),
+  'current': current,
+  'main': main,
+};
+
+/// A server that signs [devices] out and changes the main one when it is asked to.
+void keepDevices(TestApp app, List<Json> devices) {
+  var all = devices;
+  app.server.on('GET /me/devices', (_) => listToJson(all));
+  for (final id in [for (final device in devices) device['id'] as String]) {
+    app.server
+      ..on('DELETE /me/devices/$id', (_) {
+        all = [
+          for (final device in all)
+            if (device['id'] != id) device,
+        ];
+        return null;
+      })
+      ..on('PATCH /me/devices/$id', (_) {
+        all = [
+          for (final device in all) {...device, 'main': device['id'] == id},
+        ];
+        return all.firstWhere((device) => device['id'] == id);
+      });
+  }
+}
+
+/// The family of the pictures with Fambrella Plus.
+Json familyWithPlusJson() => {
+  ...familyJson(),
+  'family': {
+    'id': familyId,
+    'name': familyName,
+    'plan': 'plus',
+    'planUntil': '2027-03-14T09:00:00.000Z',
+  },
+};
+
+/// Stands in for the page of `f-family` on which a family gets a new owner.
+FeatureModule handoverStandIn({required bool answer}) => FeatureModule(
+  name: 'handover',
+  routes: [
+    GoRoute(
+      path: Links.handover(':id'),
+      builder: (context, state) => FbPage(
+        title: 'Kime kalsın: ${state.pathParameters['id']}',
+        body: FbButton('Seç', onPressed: () => context.pop(answer)),
+      ),
+    ),
+  ],
+);
 
 /// All features, but with the rows of the menu as they are drawn. Every owner moves the
 /// own row to its place; until then the page is measured against the drawing with these.

@@ -592,7 +592,14 @@ CREATE TABLE "place_events" (
 	"kind" text NOT NULL,
 	"at" timestamp (3) with time zone NOT NULL,
 	"visible_to" uuid[] NOT NULL,
+	"created_at" timestamp (3) with time zone NOT NULL,
 	CONSTRAINT "place_events_kind_check" CHECK ("place_events"."kind" in ('arrive', 'leave'))
+);
+
+--> statement-breakpoint
+CREATE TABLE "place_progress" (
+	"member_id" uuid PRIMARY KEY NOT NULL,
+	"seen_at" timestamp (3) with time zone NOT NULL
 );
 
 --> statement-breakpoint
@@ -601,8 +608,15 @@ CREATE TABLE "place_visits" (
 	"place_id" uuid NOT NULL,
 	"member_id" uuid NOT NULL,
 	"entered_at" timestamp (3) with time zone NOT NULL,
+	"confirmed_at" timestamp (3) with time zone,
 	"left_at" timestamp (3) with time zone,
-	"outside_count" integer DEFAULT 0 NOT NULL
+	"away_at" timestamp (3) with time zone,
+	"inside_at" timestamp (3) with time zone NOT NULL,
+	"pace" text NOT NULL,
+	"rest_at" timestamp (3) with time zone NOT NULL,
+	"outside_at" timestamp (3) with time zone,
+	"outside_weight" integer NOT NULL,
+	CONSTRAINT "place_visits_pace_check" CHECK ("place_visits"."pace" in ('still', 'on_foot', 'unknown', 'parked', 'driving'))
 );
 
 --> statement-breakpoint
@@ -617,6 +631,7 @@ CREATE TABLE "places" (
 	"created_by" uuid,
 	"created_at" timestamp (3) with time zone NOT NULL,
 	"updated_at" timestamp (3) with time zone NOT NULL,
+	"moved_at" timestamp (3) with time zone,
 	CONSTRAINT "places_kind_check" CHECK ("places"."kind" in ('home', 'school', 'work', 'other')),
 	CONSTRAINT "places_radius_check" CHECK ("places"."radius_m" between 100 and 1000),
 	CONSTRAINT "places_point_check" CHECK ("places"."lat" between -90 and 90 and "places"."lng" between -180 and 180)
@@ -868,6 +883,8 @@ CREATE TABLE "timers" (
 CREATE TABLE "trip_followers" (
 	"trip_id" uuid NOT NULL,
 	"member_id" uuid NOT NULL,
+	"missed_start" boolean DEFAULT false NOT NULL,
+	"missed_end" boolean DEFAULT false NOT NULL,
 	CONSTRAINT "trip_followers_trip_id_member_id_pk" PRIMARY KEY("trip_id","member_id")
 );
 
@@ -877,7 +894,8 @@ CREATE TABLE "trips" (
 	"family_id" uuid NOT NULL,
 	"member_id" uuid NOT NULL,
 	"dest_place_id" uuid,
-	"dest_name" text NOT NULL,
+	"dest_name" text,
+	"dest_kind" text NOT NULL,
 	"dest_lat" double precision NOT NULL,
 	"dest_lng" double precision NOT NULL,
 	"dest_radius_m" integer NOT NULL,
@@ -886,8 +904,20 @@ CREATE TABLE "trips" (
 	"due_at" timestamp (3) with time zone,
 	"eta_at" timestamp (3) with time zone,
 	"remaining_m" integer,
+	"expected_at" timestamp (3) with time zone,
+	"length_m" integer,
+	"told_eta_at" timestamp (3) with time zone,
+	"heard_at" timestamp (3) with time zone,
+	"awaited_at" timestamp (3) with time zone,
+	"away_at" timestamp (3) with time zone,
+	"is_silent" boolean DEFAULT false NOT NULL,
+	"checkin_id" uuid,
+	"answered_at" timestamp (3) with time zone,
 	"ended_at" timestamp (3) with time zone,
-	CONSTRAINT "trips_status_check" CHECK ("trips"."status" in ('active', 'late', 'arrived', 'ended'))
+	"ended_by" text,
+	CONSTRAINT "trips_status_check" CHECK ("trips"."status" in ('active', 'late', 'arrived', 'ended')),
+	CONSTRAINT "trips_kind_check" CHECK ("trips"."dest_kind" in ('home', 'school', 'work', 'other')),
+	CONSTRAINT "trips_ended_by_check" CHECK ("trips"."ended_by" in ('traveller', 'nobody', 'time'))
 );
 
 --> statement-breakpoint
@@ -1084,6 +1114,8 @@ ALTER TABLE "place_events" ADD CONSTRAINT "place_events_family_id_families_id_fk
 ALTER TABLE "place_events" ADD CONSTRAINT "place_events_place_id_places_id_fk" FOREIGN KEY ("place_id") REFERENCES "public"."places"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "place_events" ADD CONSTRAINT "place_events_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "place_progress" ADD CONSTRAINT "place_progress_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "place_visits" ADD CONSTRAINT "place_visits_place_id_places_id_fk" FOREIGN KEY ("place_id") REFERENCES "public"."places"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
@@ -1341,6 +1373,8 @@ CREATE INDEX "place_visits_member_idx" ON "place_visits" USING btree ("member_id
 --> statement-breakpoint
 CREATE INDEX "place_visits_place_idx" ON "place_visits" USING btree ("place_id");
 --> statement-breakpoint
+CREATE INDEX "place_visits_left_idx" ON "place_visits" USING btree ("left_at");
+--> statement-breakpoint
 CREATE INDEX "places_family_idx" ON "places" USING btree ("family_id");
 --> statement-breakpoint
 CREATE UNIQUE INDEX "positions_device_at_key" ON "positions" USING btree ("device_id","at");
@@ -1406,6 +1440,8 @@ CREATE UNIQUE INDEX "trips_running_key" ON "trips" USING btree ("member_id") WHE
 CREATE INDEX "trips_family_idx" ON "trips" USING btree ("family_id","started_at" DESC NULLS LAST);
 --> statement-breakpoint
 CREATE INDEX "trips_place_idx" ON "trips" USING btree ("dest_place_id");
+--> statement-breakpoint
+CREATE INDEX "trips_ended_idx" ON "trips" USING btree ("ended_at");
 --> statement-breakpoint
 CREATE UNIQUE INDEX "users_email_key" ON "users" USING btree ("email");
 --> statement-breakpoint

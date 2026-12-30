@@ -38,9 +38,8 @@ class HelpPage extends ConsumerWidget {
               FbRow(
                 icon: FbIcons.bookOpen,
                 title: l10n.settingsHelpAnswers,
-                onTap: () => unawaited(
-                  ref.read(openLegalPageProvider)(LegalPage.help),
-                ),
+                onTap: () =>
+                    unawaited(ref.read(openLegalPageProvider)(LegalPage.help)),
               ),
               FbRow(
                 icon: FbIcons.envelopeSimple,

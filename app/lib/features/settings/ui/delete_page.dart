@@ -29,6 +29,8 @@ class _DeletePageState extends ConsumerState<DeletePage> {
   Future<void> _delete() async {
     final l10n = context.l10n;
     final session = ref.read(sessionProvider.notifier);
+    // This page may be gone when the answer is there.
+    final app = Navigator.of(context, rootNavigator: true).context;
     setState(() {
       _isBusy = true;
       _problem = null;
@@ -39,14 +41,15 @@ class _DeletePageState extends ConsumerState<DeletePage> {
       final isGone = _isUnsure && e.code == ApiErrorCode.unauthorized;
       if (!isGone) return _explain(e);
     }
-    if (mounted) showFbToast(context, l10n.settingsDeleted);
     await session.end();
+    if (app.mounted) showFbToast(app, l10n.settingsDeleted);
   }
 
   Future<void> _explain(ApiError e) async {
     if (!mounted) return;
-    if (e.code == ApiErrorCode.conflict && e.details['families'] is List) {
-      return _handOver(readList(e.details['families'], (json) => json.str('id')));
+    if (e.code == ApiErrorCode.conflict) {
+      final families = e.details.list('families', (family) => family.str('id'));
+      if (families.isNotEmpty) return _handOver(families);
     }
     setState(() {
       _isBusy = false;
@@ -73,18 +76,22 @@ class _DeletePageState extends ConsumerState<DeletePage> {
     final t = context.type;
     final hasFamily = ref.watch(activeFamilyProvider) != null;
     final hasPlus = ref.watch(familyNowProvider)?.plan == FamilyPlan.plus;
+    final typeWord = l10n.settingsDeleteType(word: l10n.settingsDeleteWord);
     return FbPage(
       title: l10n.settingsDeleteTitle,
       subtitle: l10n.settingsDeleteBody,
       bottom: ValueListenableBuilder(
         valueListenable: _typed,
-        builder: (context, typed, _) => FbButton(
-          l10n.settingsDelete,
-          busy: _isBusy,
-          onPressed: isTheWord(typed.text, l10n.settingsDeleteWord)
-              ? _delete
-              : null,
-        ),
+        builder: (context, typed, _) =>
+            isTheWord(typed.text, l10n.settingsDeleteWord)
+            ? FbButton.destructive(
+                l10n.settingsDelete,
+                outlined: true,
+                expand: true,
+                busy: _isBusy,
+                onPressed: _delete,
+              )
+            : FbButton(l10n.settingsDelete, onPressed: null),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,10 +119,14 @@ class _DeletePageState extends ConsumerState<DeletePage> {
               onTap: () => unawaited(ref.read(shopProvider).manage()),
             ),
           Padding(
+            padding: FbSpace.page.copyWith(bottom: FbSpace.x2),
+            child: ExcludeSemantics(child: Text(typeWord, style: t.body)),
+          ),
+          Padding(
             padding: FbSpace.page,
             child: FbTextField(
               controller: _typed,
-              label: l10n.settingsDeleteType(word: l10n.settingsDeleteWord),
+              spokenLabel: typeWord,
               error: _problem,
               autofocus: true,
               textCapitalization: TextCapitalization.characters,

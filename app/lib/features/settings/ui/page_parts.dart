@@ -48,9 +48,12 @@ class PageHead extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: FbSpace.x1,
                     children: [
-                      FbBalanced(child: Text.rich(title, style: t.title)),
+                      FbWholeWords(
+                        balanced: true,
+                        child: Text.rich(title, style: t.title),
+                      ),
                       if (subtitle != null)
-                        FbBalanced(
+                        FbWholeWords(
                           child: Text(
                             subtitle!,
                             style: t.body.tinted(context.colors.inkSoft),

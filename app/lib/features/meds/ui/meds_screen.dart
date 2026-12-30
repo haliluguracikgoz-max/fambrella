@@ -259,7 +259,6 @@ class _People extends StatelessWidget {
               title: member.name,
               subtitle: words.theirs(meds),
               subtitleColor: meds.missed == null ? null : context.colors.warn,
-              chevron: false,
               onTap: () => unawaited(context.push(MedsLinks.of(member.id))),
             ),
       ],

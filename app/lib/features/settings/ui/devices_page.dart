@@ -239,9 +239,7 @@ class _Disc extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: isLit ? c.sun : null,
-          border: isLit
-              ? null
-              : Border.all(color: c.inkSoft.withValues(alpha: 0.5), width: 1.5),
+          border: isLit ? null : Border.all(color: c.ring, width: 1.5),
         ),
         child: Icon(icon, size: 24, color: isLit ? c.onSun : c.ink),
       ),

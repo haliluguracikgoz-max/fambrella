@@ -154,7 +154,7 @@ export class Phone {
     this.stopped = false;
     this.#over();
     this.#goLive(null);
-    this.link.close();
+    this.link.dispose();
     this.world.phones.delete(this);
   }
 

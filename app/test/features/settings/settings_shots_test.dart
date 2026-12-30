@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import '../../support/app.dart';
 import 'settings_samples.dart';
 
@@ -59,4 +61,67 @@ void main() {
   shotScreen('settings', 'help', '/settings/help');
   shotScreen('settings', 'about', '/settings/about');
   shotScreen('settings', 'privacy', '/settings/privacy');
+  shotScreen(
+    'settings',
+    'devices',
+    Links.devices,
+    prepare: (app) => keepDevices(app, newSignInJson),
+  );
+  shotScreen(
+    'settings',
+    'devices-out',
+    Links.devices,
+    looks: const [Look.tr, Look.trDark, Look.deLarge],
+    prepare: (app) => keepDevices(app, newSignInJson),
+    act: (tester, app) => tester.tap(find.text(app.l10n.settingsSignItOut)),
+  );
+  shotScreen(
+    'settings',
+    'devices-one',
+    Links.devices,
+    looks: const [Look.tr, Look.trHuge],
+  );
+  shotScreen(
+    'settings',
+    'device',
+    Links.devices,
+    looks: const [Look.tr, Look.trDark, Look.ar],
+    prepare: (app) => keepDevices(app, [
+      deviceJson('mine', model: 'Galaxy S24', current: true, main: true),
+      deviceJson(
+        'tablet',
+        kind: 'tablet',
+        model: 'Galaxy Tab S9',
+        seen: const Duration(hours: 2),
+      ),
+    ]),
+    act: (tester, app) => tester.tap(find.textContaining('Galaxy Tab S9')),
+  );
+  shotScreen('settings', 'delete', '/settings/delete');
+  shotScreen(
+    'settings',
+    'delete-ready',
+    '/settings/delete',
+    looks: const [Look.tr, Look.trDark, Look.ar],
+    prepare: (app) =>
+        app.server.answer('GET $familyPath', familyWithPlusJson()),
+    act: (tester, app) =>
+        tester.enterText(find.byType(TextField), app.l10n.settingsDeleteWord),
+  );
+  shotScreen(
+    'settings',
+    'delete-unsure',
+    '/settings/delete',
+    looks: const [Look.tr, Look.deLarge],
+    prepare: (app) =>
+        app.server.on('DELETE /me', (_) => throw const LostAnswer()),
+    act: (tester, app) async {
+      await tester.enterText(
+        find.byType(TextField),
+        app.l10n.settingsDeleteWord,
+      );
+      await tester.pump();
+      await tester.tap(find.text(app.l10n.settingsDelete));
+    },
+  );
 }

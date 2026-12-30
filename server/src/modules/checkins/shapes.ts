@@ -55,7 +55,9 @@ export const NewCheckin = z.object({
 });
 export type NewCheckin = z.output<typeof NewCheckin>;
 
-export const Answer = z.object({ answer: z.enum(['ok', 'help']), note: Note });
+/** `at`: when it was said, if it had to wait for the internet. */
+export const Answer = z.object({ answer: z.enum(['ok', 'help']), note: Note, at: Time.optional() });
+export type Answer = z.output<typeof Answer>;
 
 /** "İyiyim" to the whole family. `at`: when it was said, if it had to wait for the internet. */
 export const Ok = z.object({ id: Id.optional(), note: Note, at: Time.optional() });

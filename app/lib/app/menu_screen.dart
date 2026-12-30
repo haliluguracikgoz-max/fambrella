@@ -70,6 +70,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                               icon: entry.icon,
                               title: entry.label(l10n),
                               value: entry.value?.call(context, ref),
+                              valueColor: entry.warns?.call(ref) ?? false
+                                  ? c.warn
+                                  : null,
                               onTap: () => context.push(entry.path),
                             ),
                         ],
@@ -135,12 +138,7 @@ class _FamilyHead extends ConsumerWidget {
                 else
                   Padding(
                     padding: const EdgeInsets.only(top: FbSpace.item),
-                    child: Semantics(
-                      header: true,
-                      child: FbBalanced(
-                        child: Text(name, style: context.type.title),
-                      ),
-                    ),
+                    child: FbTitle(name),
                   ),
                 Text(
                   people,
@@ -183,7 +181,8 @@ class _NameWithArrow extends StatelessWidget {
       borderRadius: FbRadius.fieldAll,
       child: Padding(
         padding: const EdgeInsets.only(top: FbSpace.item, bottom: 4),
-        child: FbBalanced(
+        child: FbWholeWords(
+          balanced: true,
           child: Text.rich(
             TextSpan(
               text: name,
@@ -206,7 +205,7 @@ Future<void> _chooseFamily(BuildContext context) => showFbSheet<void>(
         title: context.l10n.menuWhichFamily,
         children: [
           for (final family in ref.watch(_membershipsProvider))
-            FbRadioRow(
+            FbChoiceRow(
               title: family.familyName,
               selected: family.familyId == now,
               onTap: () {

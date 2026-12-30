@@ -11,11 +11,11 @@ TextSpan fbIconSpan(
   // Icons keep their size next to large text.
   final scaled = MediaQuery.textScalerOf(context).scale(size);
   return TextSpan(
-    semanticsLabel: '',
     children: [
       const TextSpan(text: '\u00a0', style: TextStyle(letterSpacing: 2)),
       TextSpan(
         text: String.fromCharCode(icon.codePoint),
+        semanticsLabel: '',
         style: TextStyle(
           fontFamily: icon.fontFamily,
           fontSize: size * size / scaled,

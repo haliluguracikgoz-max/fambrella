@@ -2,7 +2,6 @@ import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
 import 'package:fambrella/core/theme/theme_controller.dart';
 import 'package:fambrella/domain/session/legal.dart';
-import 'package:fambrella/features/settings/data/support.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -103,7 +102,7 @@ void main() {
       expect(app.path, Links.settings);
       expect(find.text('Dil'), findsOneWidget);
       expect(find.text('Bildirimler'), findsNothing);
-      expect(find.text('ayse@example.com'), findsOneWidget);
+      expect(find.textContaining('example.com'), findsOneWidget);
       // There is no menu either.
       await tester.tap(find.text('Yardım'));
       await tester.settle();
@@ -168,6 +167,15 @@ void main() {
       expect(app.read(userProvider)?.displayName, 'Ayşegül');
     });
 
+    testApp('the face opens the ways to a photo', (tester, app) async {
+      await app.open(tester, path: '/settings/me');
+      await tester.settle();
+      await tester.tap(find.byType(FbAvatar));
+      await tester.settle();
+      expect(find.text('Fotoğraf çek'), findsOneWidget);
+      expect(find.text('Galeriden seç'), findsOneWidget);
+    });
+
     testApp('an empty name cannot be saved', (tester, app) async {
       keepMe(app);
       await app.open(tester, path: '/settings/me');
@@ -187,6 +195,7 @@ void main() {
       app,
     ) async {
       await app.settings.set('user.sample', 'x');
+      await app.sharing.share(Uint8List(1), name: 'x', mimeType: 'x');
       await app.open(tester, path: '/settings/me');
       await tester.settle();
       app.setOnline(false);
@@ -201,6 +210,7 @@ void main() {
       expect(app.path, Links.welcome);
       expect(app.phone.core.calls, contains('clear'));
       expect(app.settings['user.sample'], isNull);
+      expect(app.sharing.shared, isEmpty);
       expect(app.read(sessionProvider), isA<SignedOut>());
     });
 

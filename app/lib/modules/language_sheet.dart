@@ -17,7 +17,7 @@ Future<void> chooseLanguage(BuildContext context) => showFbSheet<void>(
         title: context.l10n.settingsLanguage,
         children: [
           for (final language in FbLanguage.values)
-            FbRadioRow(
+            FbChoiceRow(
               title: language.nativeName,
               selected: language == now,
               onTap: () {

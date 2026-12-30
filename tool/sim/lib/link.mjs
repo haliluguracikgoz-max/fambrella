@@ -5,7 +5,6 @@ import { Inbox } from './inbox.mjs';
 import { NoAnswer } from './net.mjs';
 
 const BACK_OFF = [1, 2, 5, 10, 30, 60, 120]; // seconds
-const abandoned = new Set(); //                  sockets of phones without network; the server still believes in them
 
 export class Link {
   diary = new Inbox(); //   what happened to the connection: open, welcome, ping, bye, closed
@@ -13,6 +12,7 @@ export class Link {
   keepaliveSec = 240;
   patience = 1; //          below 1 it comes back sooner than a real phone, for tests
   #socket = null;
+  #abandoned = new Set(); // the server still believes in these
   #wanted = false;
   #failures = 0;
   #calls = new Map();
@@ -43,13 +43,14 @@ export class Link {
   abandon() {
     const socket = this.#leave();
     if (!socket) return;
-    abandoned.add(socket);
-    socket.addEventListener('close', () => abandoned.delete(socket));
+    this.#abandoned.add(socket);
+    socket.addEventListener('close', () => this.#abandoned.delete(socket));
   }
 
-  /** Closes what phones without network left behind, so that the process can end. */
-  static tidyUp() {
-    for (const socket of abandoned) socket.close();
+  /** The end, also of what it left behind without network, so that the process can end. */
+  dispose() {
+    this.close();
+    for (const socket of this.#abandoned) socket.close();
   }
 
   /** `{ status, body }`; `NoAnswer` when the connection ends first or nothing comes within the time. */

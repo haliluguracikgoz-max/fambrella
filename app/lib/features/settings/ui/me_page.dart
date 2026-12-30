@@ -23,9 +23,8 @@ class _MePageState extends ConsumerState<MePage> {
       answer: user.displayName ?? '',
       maxLength: 40,
       autofillHints: const [AutofillHints.givenName],
-      onSave: (name) => ref.read(sessionProvider.notifier).updateMe({
-        'displayName': name,
-      }),
+      onSave: (name) =>
+          ref.read(sessionProvider.notifier).updateMe({'displayName': name}),
     ),
   );
 
