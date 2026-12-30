@@ -3,17 +3,22 @@ import 'package:fambrella/features/licence/data/shop.dart';
 import 'package:fambrella/modules/modules.dart';
 
 extension LicenceWords on Licence {
-  /// Why Fambrella is off.
-  String overIn(L10n l10n, FbFormat format, Product next) => switch (until) {
-    null => next.needed(l10n),
-    final end when store == null => l10n.licenceTrialOver(
-      date: format.date(end),
-    ),
-    final end when kind == LicenceKind.year => l10n.licenceOnceOver(
-      date: format.date(end),
-    ),
-    final end => l10n.licenceYearOver(date: format.date(end)),
-  };
+  /// Why Fambrella is off, and what it takes to use it again.
+  String overIn(L10n l10n, FbFormat format, Product next) => [
+    if (until case final end?)
+      if (store == null)
+        l10n.licenceTrialOver(date: format.date(end))
+      else if (kind == LicenceKind.year)
+        l10n.licenceOnceOver(date: format.date(end))
+      else
+        l10n.licenceYearOver(date: format.date(end)),
+    next.needed(l10n),
+  ].join(' ');
+
+  /// What is left for somebody who does not pay. Google wants it said wherever something
+  /// is sold, before anybody has to tap.
+  String withoutPaying(L10n l10n) =>
+      hasAlarmsWhenOff ? l10n.licenceWithout : l10n.licenceWithoutAll;
 }
 
 /// Somebody of 13 to 17 reads nothing about a subscription: they are not offered one.
@@ -27,7 +32,7 @@ extension ProductWords on Product {
   String afterTrial(L10n l10n) =>
       _isOnce ? l10n.licenceOnceTrial : l10n.licenceTrialLine;
 
-  /// What it takes to switch Fambrella on again.
+  /// What it takes to use Fambrella again.
   String needed(L10n l10n) =>
       _isOnce ? l10n.licenceOnceBig : l10n.licenceNeeded;
   String priceLine(L10n l10n, String price) => _isOnce
