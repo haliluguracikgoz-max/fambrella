@@ -33,7 +33,7 @@
   "feedUnreachable": "الهاتف لا يستجيب",
   "feedOngoing": "ما زال مستمرًا",
   "feedSos": "{kind, select, silent{استغاثة صامتة} crash{رُصد حادث} other{نداء استغاثة}}",
-  "feedSosEnded": "{reason, select, safe{«أنا بأمان»، الساعة {time}} mistake{«كان ذلك بالخطأ»، الساعة {time}} helped{وصلت المساعدة الساعة {time}} other{انتهى تلقائيًا الساعة {time}}}",
+  "feedSosEnded": "{reason, select, safe{«أنا بأمان»، الساعة {time}} mistake{«ضغطت بالخطأ»، الساعة {time}} helped{وصلت المساعدة الساعة {time}} other{انتهى تلقائيًا الساعة {time}}}",
   "feedEndedBy": "أُنهي من هاتف {name}",
   "feedSirenByMe": "شغّلت الصفّارة",
   "feedSirenForMe": "صفّارة على هاتفك",
