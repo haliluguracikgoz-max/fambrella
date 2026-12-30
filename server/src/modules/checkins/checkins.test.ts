@@ -324,6 +324,25 @@ describe('an answer', () => {
     expect(await answered(at('23:00'))).toMatchObject({ answeredAt: at('09:10') });
   });
 
+  test('is heard by whoever asked, although their licence has ended meanwhile', async () => {
+    await newDay();
+    const { ayse, mehmet, nermin } = await family({
+      members: { ayse: 'owner', mehmet: { role: 'adult', licence: 'trial' }, nermin: 'elder' },
+    });
+    await kit.clock.jump('6d');
+    await kit.clock.jump('23h');
+    for (const { phone } of [ayse, mehmet, nermin]) await phone.beat();
+    await ask(mehmet, nermin);
+    kit.clear();
+    await kit.clock.jump('2h');
+    for (const { phone } of [ayse, mehmet, nermin]) await phone.beat();
+    expect(await kit.ctx.licence.of(mehmet.userId)).toMatchObject({ state: 'ended' });
+
+    await nermin.post('/ok', {});
+
+    expect(reads(mehmet, 'checkin.over')).toEqual(['Nermin iyi | “İyiyim” dedi']);
+  });
+
   test('belongs to the person who was asked alone', async () => {
     const { ayse, nermin, mehmet } = await home();
     const { id } = await ask(ayse, nermin);

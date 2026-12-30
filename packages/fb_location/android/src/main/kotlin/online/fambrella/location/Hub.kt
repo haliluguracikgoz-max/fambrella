@@ -29,7 +29,6 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -38,6 +37,7 @@ import online.fambrella.core.AlertPort
 import online.fambrella.core.FbCoreApi
 import online.fambrella.core.LocPoint
 import online.fambrella.core.LocationPort
+import online.fambrella.core.isSignedIn
 import online.fambrella.core.toIso
 import online.fambrella.location.crash.Sensitivity
 
@@ -61,6 +61,10 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     private val _outlook = MutableStateFlow(Outlook())
     private val _rest = MutableStateFlow<Rest?>(null)
     private val newest = MutableStateFlow<LocPoint?>(null)
+
+    /** From when on it is worth listening for steps again. */
+    @Volatile
+    private var listenAt = 0L
     private val isMoving = MutableStateFlow(false)
     private val alert = MutableStateFlow<AlertPort?>(null)
     private val lookAgain = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -92,6 +96,10 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     /** Whether the worker should. */
     val isWanted: StateFlow<Boolean> = situation.map { it.isWanted }.stateIn(core.scope, SharingStarted.Eagerly, false)
 
+    /** Whether it matters what happens to the phone, see [Situation.isAttended]. */
+    val isAttended: StateFlow<Boolean> =
+        situation.map { it.isAttended }.stateIn(core.scope, SharingStarted.Eagerly, false)
+
     /** How easily an impact is taken for a crash. */
     val sensitivity: Sensitivity get() = Sensitivity.of(core.config.value?.crash?.sensitivity.orEmpty())
 
@@ -104,6 +112,8 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     /** Starts to work. Call it once. */
     fun start() {
         core.onClear(::clear)
+        // The server takes the last place it knows for the place at that moment.
+        core.beforeSignOfLife(courier::flush)
         core.scope.launch {
             core.awaitReady()
             // The parts of the app start one after the other on the main thread. Behind this line all of them are there.
@@ -139,8 +149,8 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
 
     /** Everything that may change the [situation]. */
     private fun signs(): Flow<Any?> = merge(
-        lookAgain, core.session, core.config, core.live, core.paused, core.appVisible, core.guards.states,
-        core.service.running, isRunning, isMoving, fences.isWatching, pings(),
+        lookAgain, core.session, core.leaving, core.config, core.live, core.paused, core.appVisible,
+        core.guards.states, core.service.running, isRunning, isMoving, fences.isWatching, pings(),
         alert.flatMapLatest { it?.sos ?: flowOf(null) },
         alert.flatMapLatest { it?.quiet ?: flowOf(false) },
         context.broadcasts(
@@ -157,6 +167,8 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         val now = Situation(
             isSignedIn = core.session.value != null,
             isPaused = core.paused.value,
+            isOff = config?.off == true,
+            isLeaving = core.leaving.value,
             isTracked = config?.tracking?.enabled == true,
             viewers = config?.tracking?.viewerCount ?: 0,
             isLive = core.live.value != null,
@@ -172,27 +184,16 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         // The worker reads the pace when it starts, so that comes first.
         _pace.value = paceIn(now, access)
         _situation.value = now
-        if (before.isSignedIn && before.isLocationOn != now.isLocationOn) {
+        if (before.isAttended && before.isLocationOn != now.isLocationOn) {
             core.guards.refresh()
-            signOfLife(if (now.isLocationOn) "location is on" else "location is off")
+            core.signOfLife(if (now.isLocationOn) "location is on" else "location is off")
         }
         tell(now)
     }
 
-    /**
-     * Tells the server how this phone is, now. What was recorded before goes first: the server takes the last place it
-     * knows for the place at that moment.
-     */
-    fun signOfLife(why: String) {
-        core.scope.launch {
-            withTimeoutOrNull(FLUSH_MS) { courier.flush() }
-            core.signOfLife(why)
-        }
-    }
-
     /** Puts it into words for the notification and for the app. */
     private suspend fun tell(now: Situation) {
-        if (alert.value?.quiet?.value == true) {
+        if (alert.value?.quiet?.value == true && !now.isLeaving) {
             // Nothing on this phone may look different from before the silent SOS, also not after a restart.
             _line.value = keptLine
             return
@@ -252,8 +253,22 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         this.isMoving.value = isMoving
     }
 
-    /** Somebody carries the phone about. */
-    fun onCarried() = core.reportActivity(ActivityKind.Motion)
+    /**
+     * The phone is carried or driven about. It counts as a sign of life only when somebody walks with it, and only a
+     * family that wants to know when somebody is quiet needs an answer.
+     */
+    fun onStirred() {
+        val now = SystemClock.elapsedRealtime()
+        if (core.config.value?.inactivityEnabled != true || now < listenAt) return
+        listenAt = now + LISTEN_AGAIN_MS
+        core.scope.launch {
+            val walks = sensor.feelsSteps()
+            note(if (walks) "somebody walks with it" else "moved, but nobody walks with it")
+            if (!walks) return@launch
+            listenAt = SystemClock.elapsedRealtime() + WALKED_MS
+            core.reportActivity(ActivityKind.Motion)
+        }
+    }
 
     /** Nobody looks for positions any more. */
     fun onStopped() {
@@ -326,10 +341,10 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         combine(situation, core.config, rest, lookAgain.onStart { emit(Unit) }) { now, config, rest, _ ->
             when {
                 !now.mayExactly || !now.mayAlways || !now.isLocationOn || !source.hasGoogle -> null
-                !now.isSignedIn || now.isPaused -> emptyList()
                 else -> {
                     val here = rest?.fix?.spot ?: newest.value?.let { Spot(it.lat, it.lng) }
-                    Fence.of(config?.geofences.orEmpty(), rest.takeIf { now.isWanted }, here, sensor.exists)
+                    val places = config?.geofences.orEmpty().takeIf { now.isInUse }.orEmpty()
+                    Fence.of(places, rest.takeIf { now.isWanted }, here, sensor.exists)
                 }
             }
         }.distinctUntilChanged()
@@ -340,8 +355,11 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     /** The circles [ids] were crossed. [seen] is where the phone was when Google noticed. */
     suspend fun onCrossed(ids: List<String>, isArrival: Boolean, seen: Fix?) {
         if (!isArrival) leftFence.trySend(Unit)
-        val places = ids - Fence.REST_ID
-        if (places.isEmpty() || core.session.value == null || core.paused.value) return
+        // Google may tell of a circle that nobody has wanted for a while, because the family has removed the place, the
+        // licence has ended or the person has signed out.
+        val config = core.config.value?.takeIf { !it.off && core.isSignedIn && !core.paused.value } ?: return
+        val places = ids.filter { id -> config.geofences.any { it.placeId == id } }
+        if (places.isEmpty()) return
         val point = fresh(seen, FENCE_FIX_MS)?.toPoint(Motion.Unknown, Source.Geofence)?.also(::know)
         note("${if (isArrival) "entered" else "left"} ${places.size} places")
         if (point != null) courier.take(point, urgent = true)
@@ -363,11 +381,13 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         const val PING_PAUSE_MS = 60_000L
         const val REMEMBER_MS = 2 * 60_000L
 
+        /** After steps the core has news for ten minutes. Without any it is tried again sooner. */
+        const val WALKED_MS = 10 * 60_000L
+        const val LISTEN_AGAIN_MS = 4 * 60_000L
+
         /** A position that needs no better one. */
         const val GOOD_M = 30f
         const val FRESH_MS = 15_000L
-
-        const val FLUSH_MS = 20_000L
 
         const val FENCE_FIX_MS = 6_000L
     }

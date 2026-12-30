@@ -22,46 +22,118 @@ internal class BatteryWatch {
 }
 
 /**
- * Tells whether a person has unlocked the phone.
+ * Tells whether a person uses the phone, from what Android lets every app know. Whoever lies on the floor must not look
+ * active, and whoever holds the phone answers a question too many with one touch. So a doubt never counts. There are
+ * two proofs:
  *
- * Whoever lies on the floor must not look active, so this errs on the other side. Without a lock screen Android reports
- * an unlock whenever the screen comes on, and an alert of ours may switch it on and push a simple lock screen aside.
+ * - **The lock screen was there and is gone**, while nothing rang and no alert of ours had just pushed it aside. Android
+ *   tells that, and a look at the lock shows it as well.
+ * - **The screen stays lit for longer than it does by itself**, without a lock screen. Somebody who has none at all is
+ *   seen only like this. It says nothing while there is any sound, during a call, while a screen of ours is in front, or
+ *   on a phone that stays awake while it is charging.
+ *
+ * A phone call is none. Some phones answer by themselves, and those belong to people who cannot reach them. Android tells
+ * nobody without a permission who began a call, and with the sound off not even that it rang. Whoever makes one has
+ * opened the phone before.
+ *
+ * Each proof counts once, for the moment it is seen. A screen that then stays lit all afternoon proves nothing more: that
+ * may be a film, or a map on the way.
  */
-internal class UnlockWatch {
-    private var wasLocked = false
-    private var isOn = true
+internal class UseWatch {
+    /** What a look at the phone shows. */
+    data class Look(
+        val isLocked: Boolean = false,
+        /** The phone has a code, a finger or a face, and [needsCode] when it wants one now. In a trusted place it does not. */
+        val isSecure: Boolean = false,
+        val needsCode: Boolean = false,
+        /** A screen of ours is in front. An alert opens one by itself, and keeps the phone lit. */
+        val isOurs: Boolean = false,
+        /** An alarm clock or a caller. Both light the screen and may push the lock screen aside. */
+        val isRinging: Boolean = false,
+        /** Any sound at all: a film, a call, or an alarm clock that plays a song. */
+        val isPlaying: Boolean = false,
+        /** After how long without a touch the screen goes dark. */
+        val darkAfterMs: Long = 60_000,
+        /** It does not go dark while it is charging. */
+        val staysLit: Boolean = false,
+    )
+
+    private var isLit = false
+    private var isProven = false
+
+    /** While it is, somebody should [look][isUsed] again after [nextLookIn]. */
+    val isOpen: Boolean get() = isLit && !isProven
+
+    /** Since when nothing else explains that the screen is lit. */
+    private var litAt = NEVER
     private var onAt = NEVER
+
+    /** The lock screen was there a second after the light. Before that it may only be on its way out. */
+    private var wasLocked = false
+    private var isTrusting = false
     private var alertAt = NEVER
 
-    /** The screen went dark. */
+    /** The screen went dark, or shows the screen saver. */
     fun onScreenOff() {
-        isOn = false
+        isLit = false
+        isProven = false
+        wasLocked = false
     }
 
-    /** The screen came on. [isLocked] when the lock screen shows. */
-    fun onScreenOn(now: Long, isLocked: Boolean) {
-        isOn = true
+    /** The screen came on. */
+    fun onScreenOn(now: Long) {
+        onScreenOff()
+        isLit = true
+        litAt = now
         onAt = now
-        wasLocked = isLocked
     }
 
-    /** Something of ours rings, or fills the screen. We hear of it a moment later. */
+    /** The first look comes a second after the light, and then one every minute. */
+    fun nextLookIn(now: Long): Long = (onAt + HAND_MS - now).takeIf { it > 0 } ?: LOOK_MS
+
+    /** Something of ours rings, or fills the screen. We may hear of it a moment after the screen came on. */
     fun onAlert(now: Long) {
-        if (!isOn || now - onAt < LATE_MS) alertAt = now
+        if (!isLit || now - litAt < LATE_MS) alertAt = now
+        litAt = now
     }
 
     /**
-     * Android says that the lock screen is gone. Returns whether a person did it. When it takes a code or a finger
-     * ([isSecure]) there was always one. That matters because a finger may open the phone before the screen is on.
+     * Android says that the lock screen is gone. Returns whether a person did it, once. On a phone without a lock screen
+     * Android says it whenever the screen lights up, and even a moment before.
      */
-    fun isPerson(now: Long, isSecure: Boolean): Boolean {
-        val isOurs = now - alertAt < OURS_MS
-        return ((wasLocked || isSecure) && !isOurs).also { wasLocked = false }
+    fun isOpened(now: Long, look: Look): Boolean {
+        if (isProven) return false
+        // A finger may open the phone before the screen is on. Without a code any app may push the lock screen aside, as
+        // some do that remind of a medicine: at once, and with a sound of their own.
+        val isByHand = look.isSecure && !isTrusting || wasLocked && !look.isPlaying
+        val isPerson = isByHand && !look.isRinging && now - alertAt >= OURS_MS
+        wasLocked = false
+        isProven = isPerson
+        return isPerson
+    }
+
+    /** Whether the [look] shows for the first time that a person uses the phone. */
+    fun isUsed(now: Long, look: Look): Boolean {
+        if (look.isLocked) isTrusting = look.isSecure && !look.needsCode
+        if (!isOpen) return false
+        if (look.isOurs) alertAt = now
+        if (look.isLocked) wasLocked = now - onAt >= HAND_MS else if (wasLocked && isOpened(now, look)) return true
+        val isExplained = look.isLocked || look.isOurs || look.isRinging || look.isPlaying || look.staysLit
+        if (isExplained) litAt = now
+        isProven = now - litAt > look.darkAfterMs + MARGIN_MS
+        return isProven
     }
 
     private companion object {
         const val NEVER = Long.MIN_VALUE / 2
         const val OURS_MS = 60_000L
         const val LATE_MS = 10_000L
+
+        /** Nobody is quicker from the first light to the end of the lock screen. */
+        const val HAND_MS = 1_000L
+        const val LOOK_MS = 60_000L
+
+        /** Longer than from one look to the next, because whatever rang may have ended in between. */
+        const val MARGIN_MS = 90_000L
     }
 }
