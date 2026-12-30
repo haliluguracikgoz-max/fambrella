@@ -32,6 +32,9 @@ class FbUmbrellaPlace {
   final bool falls;
 
   static Widget _ring(double _) => const _Ring();
+
+  /// Says only that there is room for more.
+  bool get _isOrnament => name.isEmpty && face == _ring;
 }
 
 /// The umbrella of the first minutes: the cloth of `FbCanopy`, as wide as the phone and
@@ -43,7 +46,6 @@ class FbUmbrella extends StatefulWidget {
     required this.places,
     required this.lit,
     required this.edge,
-    this.leastEdge,
     this.face = 72,
     this.opens = false,
     super.key,
@@ -55,7 +57,6 @@ class FbUmbrella extends StatefulWidget {
     : places = const [null, null, null],
       lit = 1,
       edge = 0,
-      leastEdge = null,
       face = 72,
       opens = false;
 
@@ -65,11 +66,9 @@ class FbUmbrella extends StatefulWidget {
   /// The yellow panel.
   final int lit;
 
-  /// How far down the tips hang, from the upper edge of the phone.
+  /// How far down the tips hang, from the upper edge of the phone. Where large text needs
+  /// the room, the umbrella gives way until only the clock and the people are left.
   final double edge;
-
-  /// The umbrella gives way up to here when large text needs the room.
-  final double? leastEdge;
 
   /// Diameter of the faces.
   final double face;
@@ -185,6 +184,52 @@ class _FbUmbrellaState extends State<FbUmbrella>
     return _Pose.lerp(_pageFrom, here, t);
   }
 
+  /// One size for all names. They grow with the text of the phone until the longest one
+  /// fills its panel, because side by side a whole name helps more than a large one.
+  TextScaler _names(BuildContext context) {
+    final style = context.type.label;
+    final panel = MediaQuery.sizeOf(context).width / widget.places.length;
+    var longest = 1.0;
+    for (final place in widget.places) {
+      if (place == null || place.name.isEmpty) continue;
+      final name = TextPainter(
+        text: TextSpan(text: place.name, style: style),
+        textDirection: Directionality.of(context),
+        maxLines: 1,
+      )..layout();
+      longest = math.max(longest, name.width);
+      name.dispose();
+    }
+    return MediaQuery.textScalerOf(context).clamp(
+      maxScaleFactor: math.max(
+        _smallestName / style.fontSize!,
+        (panel - _Places.beside) / longest,
+      ),
+    );
+  }
+
+  static const _smallestName = 11.0;
+
+  /// A face with its name.
+  double _personHeight(TextScaler names) =>
+      widget.face + _Person.gap + names.scale(20);
+
+  /// With this much of it the faces still hang below the clock.
+  double _leastEdge(BuildContext context, TextScaler names) {
+    final clock = MediaQuery.paddingOf(context).top;
+    if (widget.places.every((place) => place == null)) return clock + 144;
+    return clock + 4 + _personHeight(names) + _Places.gap + 24;
+  }
+
+  /// Whether faces hang low enough for the arrow above them, once the umbrella has
+  /// arrived.
+  bool _hangsBelowArrow(BuildContext context, TextScaler names, Size size) {
+    final arrow = MediaQuery.paddingOf(context).top + 4 + 36;
+    final pose = _to.fitting(size.height);
+    final low = pose.edge - pose.depth(size.width) - _Places.gap;
+    return low - _personHeight(names) > arrow + 4;
+  }
+
   /// Until it has arrived, a face has the size of the page before.
   double _faceScale() => _now(double.infinity).face / widget.face;
 
@@ -193,36 +238,47 @@ class _FbUmbrellaState extends State<FbUmbrella>
     final c = context.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final moving = Listenable.merge([_change, ?_page]);
+    final names = _names(context);
     final around = _to.edge == 0
         ? null
-        : CustomMultiChildLayout(
-            delegate: _Places(
-              pose: _now,
-              ids: [
-                for (final (i, place) in widget.places.indexed)
-                  if (place != null) (place.id, i - widget.lit),
-              ],
-              height: _to.edge,
-              least: widget.leastEdge ?? _to.edge,
-              rtl: rtl,
-              relayout: moving,
-            ),
-            children: [
-              for (final (i, place) in widget.places.indexed)
-                if (place != null)
-                  LayoutId(
-                    id: place.id,
-                    child: _Person(
-                      key: ValueKey(place.id),
-                      place: place,
-                      size: widget.face,
-                      isHere: _alreadyHere.contains(place.id),
-                      scale: _faceScale,
-                      moving: moving,
-                      color: i == widget.lit ? c.onSun : c.onCanopy,
-                    ),
-                  ),
-            ],
+        : LayoutBuilder(
+            builder: (context, room) {
+              final hasRings = _hangsBelowArrow(context, names, room.biggest);
+              return CustomMultiChildLayout(
+                delegate: _Places(
+                  pose: _now,
+                  ids: [
+                    for (final (i, place) in widget.places.indexed)
+                      if (place != null) (place.id, i - widget.lit),
+                  ],
+                  height: _to.edge,
+                  least: math.min(_leastEdge(context, names), _to.edge),
+                  rtl: rtl,
+                  relayout: moving,
+                ),
+                children: [
+                  for (final (i, place) in widget.places.indexed)
+                    if (place != null)
+                      LayoutId(
+                        id: place.id,
+                        child: AnimatedOpacity(
+                          key: ValueKey(place.id),
+                          duration: FbMotion.fast,
+                          opacity: hasRings || !place._isOrnament ? 1 : 0,
+                          child: _Person(
+                            place: place,
+                            size: widget.face,
+                            isHere: _alreadyHere.contains(place.id),
+                            scale: _faceScale,
+                            moving: moving,
+                            color: i == widget.lit ? c.onSun : c.onCanopy,
+                            textScaler: names,
+                          ),
+                        ),
+                      ),
+                ],
+              );
+            },
           );
     return IgnorePointer(
       ignoring: _to.edge == 0,
@@ -481,6 +537,12 @@ class _Places extends MultiChildLayoutDelegate {
     required super.relayout,
   });
 
+  /// Between the names and the arch.
+  static const gap = 16.0;
+
+  /// What a name leaves free of its panel.
+  static const beside = 8.0;
+
   final _Pose Function(double height) pose;
 
   /// Everybody, and how many panels they hang away from the yellow one.
@@ -504,9 +566,9 @@ class _Places extends MultiChildLayoutDelegate {
     final p = pose(size.height);
     final panel = size.width * p.panel;
     for (final (id, away) in ids) {
-      final box = layoutChild(id, BoxConstraints(maxWidth: panel - 8));
+      final box = layoutChild(id, BoxConstraints(maxWidth: panel - beside));
       final x = size.width * p.middle + away * panel;
-      final low = p.edge - p.depth(size.width) - 16;
+      final low = p.edge - p.depth(size.width) - gap;
       positionChild(
         id,
         Offset(
@@ -530,8 +592,11 @@ class _Person extends StatefulWidget {
     required this.scale,
     required this.moving,
     required this.color,
-    super.key,
+    required this.textScaler,
   });
+
+  /// Between a face and its name.
+  static const gap = 8.0;
 
   final FbUmbrellaPlace place;
   final double size;
@@ -539,6 +604,7 @@ class _Person extends StatefulWidget {
   final double Function() scale;
   final Listenable moving;
   final Color color;
+  final TextScaler textScaler;
 
   @override
   State<_Person> createState() => _PersonState();
@@ -590,12 +656,13 @@ class _PersonState extends State<_Person> with SingleTickerProviderStateMixin {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (place.falls) _fallen(face) else face,
-          const SizedBox(height: 8),
+          const SizedBox(height: _Person.gap),
           Text(
             place.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
+            textScaler: widget.textScaler,
             style: context.type.label.tinted(widget.color),
           ),
         ],

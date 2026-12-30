@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fambrella/features/onboarding/data/steps.dart';
 import 'package:fambrella/features/onboarding/ui/family_page.dart';
 import 'package:fambrella/features/onboarding/ui/invitation_page.dart';
@@ -16,6 +18,22 @@ import 'package:fambrella/modules/modules.dart';
 /// has to allow. `/start` always leads to what is still open.
 final onboardingModule = FeatureModule(
   name: 'onboarding',
+  // Whoever is inside already and joins one more family may leave before answering.
+  homeBanners: (ref) => [
+    if (ref.watch(openSharingProvider) case final open?)
+      HomeBanner(
+        id: 'onboarding.sharing',
+        priority: HomeBannerPriority.protection,
+        builder: (context) => FbBanner(
+          tone: FbTone.info,
+          icon: FbIcons.eyeSlash,
+          title: context.l10n.onboardingShareOpen,
+          message: context.l10n.onboardingShareOpenBody,
+          floating: true,
+          onTap: () => unawaited(context.push(OpenSharing.pathOf(open.code))),
+        ),
+      ),
+  ],
   routes: [
     GoRoute(
       path: Links.start,

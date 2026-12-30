@@ -24,6 +24,13 @@ class _InvitationPageState extends ConsumerState<InvitationPage> {
   bool _isGone = false;
   String? _problem;
   FamilyState? _joined;
+  Timer? _moment;
+
+  @override
+  void dispose() {
+    _moment?.cancel();
+    super.dispose();
+  }
 
   Future<void> _accept() async {
     setState(() {
@@ -35,14 +42,17 @@ class _InvitationPageState extends ConsumerState<InvitationPage> {
         '/invites/${widget.code}/accept',
         {'mode': ShareMode.off.wire},
       );
-      ref.read(openSharingProvider.notifier).ask(widget.code);
+      final family = FamilyState.fromJson(answer! as Json);
+      ref
+          .read(openSharingProvider.notifier)
+          .ask(code: widget.code, familyId: family.id);
       ref.read(keptInviteProvider.notifier).forget();
       if (!mounted) return;
-      setState(() => _joined = FamilyState.fromJson(answer! as Json));
-      await Future.wait([
-        Future<void>.delayed(_welcome),
-        ref.read(sessionProvider.notifier).reload(),
-      ]);
+      final welcomed = Completer<void>();
+      _moment = Timer(_welcome, welcomed.complete);
+      setState(() => _joined = family);
+      await ref.read(sessionProvider.notifier).reload();
+      await welcomed.future;
       _enter();
     } on ApiError catch (e) {
       await _onRefused(e);

@@ -90,6 +90,7 @@ String? gate(AppStage stage, String path) {
           under(Links.start) ||
           under(Links.settings) ||
           under(Links.locationDisclosure) ||
+          under(Links.smsDisclosure) ||
           under(Links.inviteSomebody) ||
           isInvite ||
           under('/checkins') ||

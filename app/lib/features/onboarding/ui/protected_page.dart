@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -79,7 +78,6 @@ class _ProtectedPageState extends ConsumerState<ProtectedPage> {
           edge: _isLeaving
               ? FbCanopy.heightOf(context) - FbUmbrella.drop
               : FbUmbrella.low(context),
-          leastEdge: MediaQuery.paddingOf(context).top + 160,
           face: switch (panels.length) {
             3 => 72,
             4 => 60,
@@ -146,17 +144,33 @@ class _ProtectedPageState extends ConsumerState<ProtectedPage> {
       String title,
       String means,
       VoidCallback onAllow,
-    ) => FbRow(
-      icon: icon,
-      title: title,
-      subtitle: means,
-      trailing: FbButton.outline(
+    ) {
+      final allow = FbButton.outline(
         l10n.onboardingAllow,
         dense: true,
         expand: false,
         onPressed: onAllow,
-      ),
-    );
+      );
+      if (context.textScale <= 1.15) {
+        return FbRow(
+          icon: icon,
+          title: title,
+          subtitle: means,
+          trailing: allow,
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FbRow(icon: icon, title: title, subtitle: means),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 60, bottom: 10),
+            child: allow,
+          ),
+        ],
+      );
+    }
+
     void Function() fix(Guard guard) =>
         () => unawaited(quietly(() => ref.read(fbCoreProvider).fix(guard)));
     return [

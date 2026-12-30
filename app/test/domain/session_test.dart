@@ -174,7 +174,7 @@ void main() {
       expect(app.read(stageProvider), AppStage.signInAgain);
     });
 
-    testApp('the emergency page is open to them', (tester, app) async {
+    testApp('they can still call for help', (tester, app) async {
       await app.open(tester);
       app.refuseSession();
       await app.renew(tester);
@@ -185,6 +185,18 @@ void main() {
       app.router.go(Links.home);
       await tester.pumpAndSettle();
       expect(app.path, Links.signIn);
+
+      app.router.go(Links.emergency);
+      await tester.pumpAndSettle();
+      final finger = await holdDown(
+        tester,
+        find.byType(FbHoldButton),
+        const Duration(milliseconds: 2100),
+      );
+      await finger.up();
+      await tester.pump(const Duration(seconds: 1));
+      expect(app.phone.alert.calls, contains(startsWith('startSos')));
+      expect(app.path, startsWith('/sos/'));
     });
 
     testApp('signed out from another phone, nothing stays here', (

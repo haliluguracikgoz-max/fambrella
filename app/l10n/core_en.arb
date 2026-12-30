@@ -206,6 +206,20 @@
   "coreNextMonth": "Next month",
   "coreCodeField": "Code",
   "corePaste": "Paste",
+  "corePhotoTitle": "Your photo",
+  "@corePhotoTitle": {
+    "description": "Title of the sheet behind one's own face: take, choose or remove the photo."
+  },
+  "corePhotoTake": "Take a photo",
+  "corePhotoPick": "Choose from gallery",
+  "corePhotoRemove": "Remove photo",
+  "corePhotoPlace": "Position your photo",
+  "@corePhotoPlace": {
+    "description": "Title of the page where the person moves the photo below a ring."
+  },
+  "corePhotoPlaceHow": "What’s inside the ring will show. Drag to move, pinch to zoom.",
+  "corePhotoUse": "Use this photo",
+  "corePhotoBroken": "This photo can’t be opened. Try another one.",
   "coreNoCodeCopied": "There’s no code in what you copied",
   "@coreCodeField": {
     "description": "Spoken name of the field for a code"

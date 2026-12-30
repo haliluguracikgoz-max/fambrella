@@ -13,6 +13,7 @@ export 'package:fambrella/modules/feature_module.dart';
 export 'package:fambrella/modules/health_consent.dart';
 export 'package:fambrella/modules/home_banners.dart';
 export 'package:fambrella/modules/links.dart';
+export 'package:fambrella/modules/my_photo.dart' show changeMyPhoto;
 export 'package:fambrella/modules/person_parts.dart';
 export 'package:fambrella/modules/stage.dart';
 export 'package:flutter_riverpod/flutter_riverpod.dart';

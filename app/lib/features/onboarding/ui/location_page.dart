@@ -1,4 +1,3 @@
-import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/features/onboarding/ui/step_parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -96,7 +95,10 @@ class _LocationPageState extends ConsumerState<LocationPage> {
                   Stack(children: [...before, ?now]),
               child: choice == null
                   ? const _Answers()
-                  : _LastStep(choice: choice),
+                  : FbReveal(
+                      news: choice,
+                      child: _LastStep(choice: choice),
+                    ),
             ),
           ],
         ),

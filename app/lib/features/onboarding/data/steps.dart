@@ -56,30 +56,41 @@ class AnsweredSteps extends Notifier<Set<StartStep>> {
   }
 }
 
-/// The code somebody has joined with and not yet said who may see them. Joining comes
-/// first and shares with nobody, so the question comes back until it is answered.
-final openSharingProvider = NotifierProvider<OpenSharing, String?>(
+/// The family somebody has joined without having said yet who may see them there. Joining
+/// comes first and shares with nobody, so the question comes back until it is answered.
+final openSharingProvider = NotifierProvider<OpenSharing, OpenQuestion?>(
   OpenSharing.new,
 );
 
-class OpenSharing extends Notifier<String?> {
+/// [code] is the invitation they came with.
+typedef OpenQuestion = ({String code, String familyId});
+
+class OpenSharing extends Notifier<OpenQuestion?> {
   static const _key = 'user.openSharing';
 
   static String pathOf(String code) => '${Links.invite(code)}/sharing';
 
   @override
-  String? build() {
+  OpenQuestion? build() {
     ref.watch(accountKeyProvider);
-    return ref.read(settingsStoreProvider)[_key];
+    return switch (ref.read(settingsStoreProvider)[_key]?.split(' ')) {
+      [final code, final familyId] => (code: code, familyId: familyId),
+      _ => null,
+    };
   }
 
-  void ask(String code) => _set(code);
-  void answered() => _set(null);
-
-  void _set(String? code) {
-    state = code;
-    unawaited(ref.read(settingsStoreProvider).set(_key, code));
+  void ask({required String code, required String familyId}) {
+    state = (code: code, familyId: familyId);
+    _keep('$code $familyId');
   }
+
+  void answered() {
+    state = null;
+    _keep(null);
+  }
+
+  void _keep(String? text) =>
+      unawaited(ref.read(settingsStoreProvider).set(_key, text));
 }
 
 /// Where the first minutes go on. `/start` always leads there.
@@ -90,7 +101,7 @@ String nextStep(
   final answered = read(answeredProvider);
   final name = read(userProvider)?.displayName ?? '';
   if (name.isEmpty) return StartStep.name.path;
-  if (read(openSharingProvider) case final code?) {
+  if (read(openSharingProvider) case (:final code, familyId: _)?) {
     return OpenSharing.pathOf(code);
   }
   if (read(keptInviteProvider) case final code?) return Links.invite(code);

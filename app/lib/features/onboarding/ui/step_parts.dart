@@ -84,16 +84,19 @@ class StepProblem extends StatelessWidget {
   final String? text;
 
   @override
-  Widget build(BuildContext context) => text == null
-      ? const SizedBox.shrink()
-      : Padding(
-          padding: FbSpace.page.copyWith(top: FbSpace.item),
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              text!,
-              style: context.type.body.tinted(context.colors.sosText),
+  Widget build(BuildContext context) => FbReveal(
+    news: text,
+    child: text == null
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: FbSpace.page.copyWith(top: FbSpace.item),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                text!,
+                style: context.type.body.tinted(context.colors.sosText),
+              ),
             ),
           ),
-        );
+  );
 }

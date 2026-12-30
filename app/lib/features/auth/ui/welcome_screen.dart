@@ -76,7 +76,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         ],
         lit: 2,
         edge: FbUmbrella.low(context),
-        leastEdge: MediaQuery.paddingOf(context).top + 144,
         opens: true,
       ),
       onCanopy: const FbCanopyBar(start: _Language()),

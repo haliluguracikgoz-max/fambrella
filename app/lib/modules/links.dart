@@ -72,9 +72,6 @@ abstract final class Links {
   /// Adding somebody to the family, for example from the "+" of the canopy.
   static const inviteSomebody = '/family/invite';
 
-  /// Takes, picks or removes one's own photo.
-  static const photo = '/settings/photo';
-
   static bool isTab(String path) =>
       const {home, messages, emergency, today, menu}.contains(path);
 

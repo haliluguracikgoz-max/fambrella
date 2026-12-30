@@ -131,23 +131,26 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            Padding(
-              padding: FbSpace.page,
-              child: _busy
-                  ? const Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: SizedBox.square(
-                        dimension: FbSize.touch,
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: FbSpinner(),
+            FbReveal(
+              news: _busy ? _busy : _refusal ?? _problem,
+              child: Padding(
+                padding: FbSpace.page,
+                child: _busy
+                    ? const Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: SizedBox.square(
+                          dimension: FbSize.touch,
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: FbSpinner(),
+                          ),
                         ),
+                      )
+                    : FbLiveBuilder(
+                        every: const Duration(seconds: 1),
+                        builder: (context) => _line(context, sent),
                       ),
-                    )
-                  : FbLiveBuilder(
-                      every: const Duration(seconds: 1),
-                      builder: (context) => _line(context, sent),
-                    ),
+              ),
             ),
           ],
         ),

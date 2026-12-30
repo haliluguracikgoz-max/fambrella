@@ -15,6 +15,17 @@ class SharingPage extends ConsumerStatefulWidget {
 }
 
 class _SharingPageState extends ConsumerState<SharingPage> {
+  @override
+  void initState() {
+    super.initState();
+    // The question may have waited while the person was looking at another family.
+    final familyId = ref.read(openSharingProvider)?.familyId;
+    if (familyId == null) return;
+    Future(() {
+      if (mounted) ref.read(activeFamilyProvider.notifier).choose(familyId);
+    });
+  }
+
   /// What the person has changed on this page.
   final _chosen = <String, ShareMode>{};
   bool _busy = false;
@@ -72,7 +83,11 @@ class _SharingPageState extends ConsumerState<SharingPage> {
       };
       for (final member in family.others) {
         final mode = _modeFor(family, member);
-        if (mode == before[member.id]) continue;
+        // Joining began with off. What a child then says towards an admin is an answer
+        // also when it stays off: the admins are told.
+        final isAnswer =
+            family.me.role == Role.child && member.role.managesFamily;
+        if (mode == before[member.id] && !isAnswer) continue;
         await api.put('/families/${family.id}/shares/${member.id}', {
           'mode': mode.wire,
         });
@@ -100,21 +115,37 @@ class _SharingPageState extends ConsumerState<SharingPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final family = ref.watch(familyNowProvider);
+    final others = family?.others ?? const <Member>[];
     final count = [
-      for (final member in family?.others ?? const <Member>[])
+      for (final member in others)
         if (_modeFor(family!, member) != ShareMode.off) member,
     ].length;
+    final admins = [
+      for (final member in others)
+        if (member.role.managesFamily) member,
+    ];
+    final tellsAdmins =
+        family?.me.role == Role.child &&
+        admins.any((admin) => _modeFor(family!, admin) != ShareMode.precise);
     return FbPage(
-      // Joining cannot be undone from here. Whoever leaves shares with nobody.
-      hasBack: false,
+      // Joining cannot be undone from here, and whoever leaves shares with nobody. Only
+      // somebody who was inside before comes from the map.
+      hasBack: context.canPop(),
       bottom: family == null
           ? null
-          : FbButton(
-              count == 0
-                  ? l10n.onboardingShareNone
-                  : l10n.onboardingShareSome(n: count),
-              busy: _busy,
-              onPressed: () => _save(family),
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (tellsAdmins) _AdminsTold(admins),
+                FbButton(
+                  count == 0
+                      ? l10n.onboardingShareNone
+                      : l10n.onboardingShareSome(n: count),
+                  busy: _busy,
+                  onPressed: () => _save(family),
+                ),
+              ],
             ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,9 +159,6 @@ class _SharingPageState extends ConsumerState<SharingPage> {
             value: ref.watch(familyProvider),
             onRetry: () => ref.invalidate(familyProvider),
             builder: (context, family) => FbGroup.people(
-              footer: family.me.role == Role.child
-                  ? l10n.onboardingShareChild
-                  : null,
               children: [
                 for (final member in family.others)
                   _PersonRow(
@@ -149,6 +177,44 @@ class _SharingPageState extends ConsumerState<SharingPage> {
       ),
     );
   }
+}
+
+/// What somebody of 13 to 17 has to know before pressing the button. No warning, and no
+/// question why.
+class _AdminsTold extends StatelessWidget {
+  const _AdminsTold(this.admins);
+
+  final List<Member> admins;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: FbSpace.item),
+    child: Row(
+      children: [
+        FbAvatarStack(
+          size: 32,
+          people: [
+            for (final admin in admins)
+              (
+                name: admin.name,
+                colorIndex: admin.colorIndex,
+                photoUrl: admin.photoUrl,
+              ),
+          ],
+        ),
+        const SizedBox(width: FbSpace.item),
+        Expanded(
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              context.l10n.onboardingAdminsTold,
+              style: context.type.caption.tinted(context.colors.inkSoft),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// The switch for on and off, the row for everything in between.
@@ -174,7 +240,6 @@ class _PersonRow extends StatelessWidget {
     return FbRow(
       leading: MemberAvatar(member, showState: false),
       title: member.name,
-      strong: true,
       subtitle: words,
       onTap: onTap,
       trailing: GestureDetector(

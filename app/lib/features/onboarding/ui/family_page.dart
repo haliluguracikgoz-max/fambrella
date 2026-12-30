@@ -39,7 +39,6 @@ class FamilyPage extends ConsumerWidget {
           ],
           lit: 1,
           edge: FbUmbrella.low(context),
-          leastEdge: MediaQuery.paddingOf(context).top + 216,
           face: 96,
         ),
         // Without a family there is no menu, but there must be a way to sign out or to

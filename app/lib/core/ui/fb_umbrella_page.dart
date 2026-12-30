@@ -45,7 +45,7 @@ Page<T> fbStepPage<T>(
 /// A page of the first minutes: the umbrella, and the words below it.
 class FbUmbrellaPage extends StatefulWidget {
   /// The umbrella hangs low (`FbUmbrella.low`) and the words stand where the thumb is.
-  /// When there are many, the umbrella makes room down to its `leastEdge`.
+  /// When there are many, the umbrella makes room.
   const FbUmbrellaPage.low({
     required this.umbrella,
     required this.children,
@@ -253,13 +253,17 @@ class FbCanopyBar extends StatelessWidget {
   const FbCanopyBar({this.start, this.end, super.key});
 
   /// The arrow back, for most pages.
-  FbCanopyBar.back(BuildContext context, {VoidCallback? onBack, this.end})
-    : start = FbIconButton(
-        FbIcons.arrowLeft,
-        label: context.l10n.coreBack,
-        color: context.colors.onCanopy,
-        onPressed: onBack ?? () => fbGoBack(context),
-      );
+  FbCanopyBar.back(
+    BuildContext context, {
+    VoidCallback? onBack,
+    this.end,
+    super.key,
+  }) : start = FbIconButton(
+         FbIcons.arrowLeft,
+         label: context.l10n.coreBack,
+         color: context.colors.onCanopy,
+         onPressed: onBack ?? () => fbGoBack(context),
+       );
 
   final Widget? start;
   final Widget? end;

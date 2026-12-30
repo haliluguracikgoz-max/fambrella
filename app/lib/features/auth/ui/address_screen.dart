@@ -131,53 +131,61 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
             subtitle: l10n.authEmailBody,
           ),
           const SizedBox(height: FbSpace.x6),
-          Padding(
-            padding: FbSpace.page,
-            child: AutofillGroup(
-              child: FbTextField(
-                controller: _email,
-                spokenLabel: l10n.authEmailTitle,
-                hint: l10n.authEmailHint,
-                error: _error,
-                autofocus: true,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.send,
-                textCapitalization: TextCapitalization.none,
-                textDirection: TextDirection.ltr,
-                autofillHints: const [AutofillHints.email],
-                inputFormatters: [
-                  FilteringTextInputFormatter.deny(RegExp(r'\s')),
-                ],
-                onChanged: _onTyped,
-                onSubmitted: (_) => _submit(),
-              ),
+          // Whoever sees nothing would not know why nothing was sent.
+          FbReveal(
+            news: _better ?? _error ?? _problem,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _field(context),
+                _belowField(context, isAgain: isAgain),
+              ],
             ),
-          ),
-          Padding(
-            padding: FbSpace.page.copyWith(top: 8),
-            child: _belowField(context, isAgain: isAgain),
           ),
         ],
       ),
     );
   }
 
+  Widget _field(BuildContext context) => Padding(
+    padding: FbSpace.page,
+    child: AutofillGroup(
+      child: FbTextField(
+        controller: _email,
+        spokenLabel: context.l10n.authEmailTitle,
+        hint: context.l10n.authEmailHint,
+        error: _error,
+        autofocus: true,
+        keyboardType: TextInputType.emailAddress,
+        textInputAction: TextInputAction.send,
+        textCapitalization: TextCapitalization.none,
+        textDirection: TextDirection.ltr,
+        autofillHints: const [AutofillHints.email],
+        inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
+        onChanged: _onTyped,
+        onSubmitted: (_) => _submit(),
+      ),
+    ),
+  );
+
   /// One thing at a time.
   Widget _belowField(BuildContext context, {required bool isAgain}) {
     final l10n = context.l10n;
-    if (_better case final better?) {
-      return LinkedLine(
-        l10n.authDidYouMean(address: context.format.isolate(better)),
-        links: {'better': () => _use(better)},
-      );
-    }
-    if (_problem case final problem?) {
-      return LinkedLine(problem.text(l10n));
-    }
-    if (isAgain) {
-      return LinkedLine(l10n.authLeave, links: {'leave': _leavePhone});
-    }
-    return const SizedBox.shrink();
+    final better = _better;
+    final problem = _problem;
+    return Padding(
+      padding: FbSpace.page.copyWith(top: 8),
+      child: better != null
+          ? LinkedLine(
+              l10n.authDidYouMean(address: context.format.isolate(better)),
+              links: {'better': () => _use(better)},
+            )
+          : problem != null
+          ? LinkedLine(problem.text(l10n))
+          : isAgain
+          ? LinkedLine(l10n.authLeave, links: {'leave': _leavePhone})
+          : const SizedBox.shrink(),
+    );
   }
 }
 

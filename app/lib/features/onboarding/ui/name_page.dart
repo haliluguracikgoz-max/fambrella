@@ -5,6 +5,13 @@ import 'package:fambrella/features/onboarding/ui/step_parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
+/// How the inviter calls this person, once that is known.
+final _suggestedName = Provider.autoDispose<String?>((ref) {
+  final code = ref.watch(keptInviteProvider);
+  if (code == null) return null;
+  return ref.watch(invitationProvider(code)).valueOrNull?.memberName;
+});
+
 /// "Ailen sana ne diyor?" The panel above is what the family will see, and changes with
 /// every letter. The photo is entirely optional.
 class NamePage extends ConsumerStatefulWidget {
@@ -23,14 +30,22 @@ class _NamePageState extends ConsumerState<NamePage> {
   String? _problem;
 
   @override
+  void initState() {
+    super.initState();
+    ref.listenManual(
+      _suggestedName,
+      (_, name) => _prefill(name),
+      fireImmediately: true,
+    );
+  }
+
+  @override
   void dispose() {
     _name.dispose();
     super.dispose();
   }
 
-  /// The inviter may have written down how the family calls this person.
-  void _prefill(Invitation? invitation) {
-    final name = invitation?.memberName;
+  void _prefill(String? name) {
     if (name == null || _hasTyped || _name.text.isNotEmpty) return;
     _name.value = TextEditingValue(
       text: name,
@@ -76,12 +91,6 @@ class _NamePageState extends ConsumerState<NamePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (ref.watch(keptInviteProvider) case final code?) {
-      ref.listen(
-        invitationProvider(code),
-        (_, now) => _prefill(now.valueOrNull),
-      );
-    }
     final photo = ref.watch(userProvider)?.photoUrl;
     return StepBack(
       onBack: _otherAddress,
@@ -155,7 +164,7 @@ class _Face extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    void open() => unawaited(context.push(Links.photo));
+    void open() => unawaited(changeMyPhoto(context));
     return Semantics(
       button: true,
       label: photoUrl == null
