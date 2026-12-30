@@ -18,9 +18,13 @@ import android.widget.Button
 import android.widget.TextView
 import online.fambrella.alert.R
 
-/** A wide button as the emergency screens use it. */
-internal class WideButton(context: Context, private val look: Look, private val style: Style) : TextView(context) {
+/** A wide button as the emergency screens use it. The cards take the tall one, the pages the [slim] one. */
+internal open class WideButton(context: Context, protected val look: Look, private val style: Style, private val slim: Boolean = false) :
+    TextView(context) {
     enum class Style { Filled, Outline, Red, Quiet }
+
+    /** How round its corners are. */
+    protected val corner = look.dp(if (slim) 16f else 20f)
 
     init {
         val c = look.colors
@@ -31,11 +35,11 @@ internal class WideButton(context: Context, private val look: Look, private val 
             Style.Quiet -> 0 to c.ink
         }
         val shape = GradientDrawable().apply {
-            cornerRadius = look.dp(20f)
+            cornerRadius = corner
             setColor(fill)
             if (style == Style.Outline) setStroke(look.px(1f), c.line)
         }
-        val mask = GradientDrawable().apply { cornerRadius = look.dp(20f); setColor(-1) }
+        val mask = GradientDrawable().apply { cornerRadius = corner; setColor(-1) }
         background = RippleDrawable(ColorStateList.valueOf(text.alpha(0.16f)), shape, mask)
         gravity = Gravity.CENTER
         includeFontPadding = false
@@ -43,14 +47,14 @@ internal class WideButton(context: Context, private val look: Look, private val 
         isFocusable = true
         setTextColor(text)
         val side = look.px(20f)
-        val edge = look.px(if (style == Style.Quiet) 8f else 14f)
+        val edge = look.px(if (style == Style.Quiet || slim) 8f else 14f)
         setPadding(side, edge, side, edge)
-        fit(72f)
+        fit(if (slim) 56f else 72f)
     }
 
     /** Smaller where there is little room, but never too small for a thumb. */
     fun fit(height: Float) {
-        look.dress(this, if (style == Style.Quiet) Role.Label else Role.Heading)
+        look.dress(this, if (style == Style.Quiet || slim) Role.Label else Role.Heading)
         minHeight = look.px(if (style == Style.Quiet) 56f else height)
     }
 
