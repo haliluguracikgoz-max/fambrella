@@ -97,7 +97,7 @@ class _Umbrella extends ConsumerWidget {
                           ),
                           child: Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 FbIcons.globe,
                                 size: 20,
                                 color: FbColors.inkOnTint,

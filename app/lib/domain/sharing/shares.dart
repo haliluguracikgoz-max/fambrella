@@ -40,8 +40,6 @@ class MemberShare {
     required this.mine,
     required this.theirs,
     required this.visible,
-    required this.locked,
-    this.lockedBy,
   });
 
   factory MemberShare.fromJson(Json json) => MemberShare(
@@ -52,8 +50,6 @@ class MemberShare {
       (theirs) => theirs.choice('mode', ShareMode.values, or: ShareMode.off),
     ),
     visible: json.flag('visible'),
-    locked: json.flag('locked'),
-    lockedBy: json.strOrNull('lockedBy'),
   );
 
   final String memberId;
@@ -62,12 +58,6 @@ class MemberShare {
 
   /// We see each other.
   final bool visible;
-
-  /// An admin decides, the person cannot switch it off.
-  final bool locked;
-
-  /// Member id of that admin.
-  final String? lockedBy;
 }
 
 final sharesProvider = cachedRead<List<MemberShare>>(

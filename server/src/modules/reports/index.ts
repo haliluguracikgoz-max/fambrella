@@ -3,13 +3,14 @@ import type { Ctx, FbModule } from '../../core/ctx.ts';
 import { familyRoutes } from '../../core/http.ts';
 import { Nothing } from '../../core/shapes.ts';
 import { plus } from '../../core/time.ts';
-import { reports as table, users } from '../../db/schema/index.ts';
+import { reports as table, users, type ReportOutcome } from '../../db/schema/index.ts';
 import { hoursFor } from './desk.ts';
 import { NewReport, report } from './report.ts';
 
 /** `ctx.accounts` comes with the next commit of core. */
 interface Accounts {
   suspend(userId: string): Promise<void>;
+  restore(userId: string): Promise<void>;
 }
 
 /** What people tell us about a message, a photo or a person. We read it with `scripts/reports.ts`. */
@@ -17,7 +18,8 @@ export const reports: FbModule = {
   name: 'reports',
   async register(app, ctx) {
     ctx.jobs.handle('reports.mail', ({ reportId }) => tellUs(ctx, reportId), { transaction: false });
-    ctx.jobs.handle('reports.suspend', ({ reportId }) => suspend(ctx, reportId));
+    ctx.jobs.handle('reports.suspend', ({ reportId }) => decide(ctx, reportId, 'suspended'));
+    ctx.jobs.handle('reports.restore', ({ reportId }) => decide(ctx, reportId, 'nothing'));
 
     // The same sentence for everybody, whether there is a report or not.
     ctx.privacy.onExport('reports', async (userId) => {
@@ -70,11 +72,13 @@ async function tellUs(ctx: Ctx, reportId: string): Promise<void> {
   });
 }
 
-async function suspend(ctx: Ctx, reportId: string): Promise<void> {
+async function decide(ctx: Ctx, reportId: string, outcome: ReportOutcome): Promise<void> {
   const [row] = await ctx.db
     .update(table)
-    .set({ closedAt: ctx.clock.now(), outcome: 'suspended' })
+    .set({ closedAt: ctx.clock.now(), outcome })
     .where(eq(table.id, reportId))
     .returning({ userId: table.userId });
-  if (row?.userId) await (ctx as Ctx & { accounts: Accounts }).accounts.suspend(row.userId);
+  if (!row?.userId) return;
+  const { accounts } = ctx as Ctx & { accounts: Accounts };
+  await (outcome === 'suspended' ? accounts.suspend(row.userId) : accounts.restore(row.userId));
 }

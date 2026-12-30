@@ -59,6 +59,7 @@ class FakeCore with _Unknown implements FbCore {
 
   final Map<Guard, GuardState> guards;
   final _Current<LinkState> _link;
+  final _paused = _Current(false);
   final _events = StreamController<FbEvent>.broadcast();
   final _configs = StreamController<Map<String, dynamic>>.broadcast();
 
@@ -133,6 +134,20 @@ class FakeCore with _Unknown implements FbCore {
   Future<void> cancelNotification(String tag) async =>
       calls.add('cancelNotification $tag');
 
+  /// The page the app shows, as far as the phone knows.
+  String? openLink;
+
+  @override
+  Future<void> setOpenLink(String? link) async => openLink = link;
+
+  @override
+  Future<void> snoozeReminder(String id, {int minutes = 10}) async =>
+      calls.add('snoozeReminder $id $minutes');
+
+  @override
+  Future<void> reminderDone(String idOrTag) async =>
+      calls.add('reminderDone $idOrTag');
+
   @override
   Future<void> snoozeReminder(String id, {int minutes = 10}) async =>
       calls.add('snoozeReminder $id $minutes');
@@ -156,6 +171,25 @@ class FakeCore with _Unknown implements FbCore {
 
   @override
   Future<void> reportActivity() async => calls.add('reportActivity');
+
+  @override
+  Future<void> pause() async {
+    calls.add('pause');
+    _paused.set(true);
+  }
+
+  @override
+  Future<void> resume() async {
+    calls.add('resume');
+    _paused.set(false);
+  }
+
+  @override
+  Stream<bool> get paused => _paused.stream;
+
+  @override
+  Future<String?> backgroundLocationLabel() async =>
+      language == 'en' ? 'Allow all the time' : 'Her zaman izin ver';
 }
 
 class FakeLocation with _Unknown implements FbLocation {

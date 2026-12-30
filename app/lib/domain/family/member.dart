@@ -13,16 +13,35 @@ enum Role {
   child,
   caregiver;
 
-  /// May invite, remove, change roles and settings of others.
+  /// May invite, remove and change roles.
   bool get managesFamily => this == owner || this == admin;
   bool get isAdult => managesFamily || this == adult;
+
+  /// These roles give admins a say in the person's safety settings and contacts.
+  bool get isLookedAfter => this == child || this == elder;
 }
 
 enum MemberStatus { active, invited }
 
-enum PresenceState { ok, lowBattery, unreachable, off, sos }
+enum PresenceState {
+  ok,
+  lowBattery,
+  unreachable,
+  off,
 
-enum Ringer { normal, vibrate, silent }
+  /// The person has stopped the protection on their own phone. Nobody is alarmed.
+  paused,
+  sos,
+}
+
+enum Ringer {
+  normal,
+  vibrate,
+  silent,
+
+  /// Android's strictest mode: even alarms are mute, ours too.
+  totalSilence,
+}
 
 @immutable
 class BatteryLevel {
@@ -100,8 +119,6 @@ class Member {
     this.phone,
     this.photoUrl,
     this.simpleMode = false,
-    this.sharingLocked = false,
-    this.sharingLockedBy,
     this.closeContactIds = const [],
     this.joinedAt,
     this.presence,
@@ -120,8 +137,6 @@ class Member {
         .objectOrNull('avatar', (avatar) => avatar)
         ?.strOrNull('photoUrl'),
     simpleMode: json.flag('simpleMode'),
-    sharingLocked: json.flag('sharingLocked'),
-    sharingLockedBy: json.strOrNull('sharingLockedBy'),
     closeContactIds: json.strings('closeContactIds'),
     joinedAt: json.timeOrNull('joinedAt'),
     presence: json.objectOrNull('presence', Presence.fromJson),
@@ -142,11 +157,6 @@ class Member {
   final String? photoUrl;
   final bool simpleMode;
 
-  /// An admin decides that this child always shares.
-  final bool sharingLocked;
-
-  /// Member id of that admin.
-  final String? sharingLockedBy;
   final List<String> closeContactIds;
   final DateTime? joinedAt;
   final Presence? presence;
@@ -159,6 +169,7 @@ class Member {
   FbPersonState get avatarState => switch (presence?.state) {
     PresenceState.sos => FbPersonState.sos,
     PresenceState.off => FbPersonState.phoneOff,
+    PresenceState.paused => FbPersonState.paused,
     PresenceState.unreachable => FbPersonState.noSignal,
     PresenceState.lowBattery => FbPersonState.lowBattery,
     PresenceState.ok || null => FbPersonState.ok,
@@ -175,8 +186,6 @@ class Member {
     phone: phone,
     photoUrl: photoUrl,
     simpleMode: simpleMode,
-    sharingLocked: sharingLocked,
-    sharingLockedBy: sharingLockedBy,
     closeContactIds: closeContactIds,
     joinedAt: joinedAt,
     presence: presence,

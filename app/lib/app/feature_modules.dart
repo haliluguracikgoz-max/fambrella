@@ -1,3 +1,4 @@
+import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/features/auth/auth_module.dart';
 import 'package:fambrella/features/calendar/calendar_module.dart';
 import 'package:fambrella/features/chat/chat_module.dart';
@@ -41,15 +42,15 @@ final featureModules = <FeatureModule>[
   timersModule,
   safetyModule,
   protectionModule,
-  medsModule,
+  // Without health it still has the emergency card, see its module.
   healthModule,
+  if (FbBuild.health) ...[medsModule, moodModule],
   chatModule,
   calendarModule,
   listsModule,
-  moodModule,
   todayModule,
   feedModule,
   simpleModule,
-  planModule,
+  if (FbBuild.plus) planModule,
   settingsModule,
 ];

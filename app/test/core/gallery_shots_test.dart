@@ -65,18 +65,6 @@ void main() {
         ),
       ],
     ),
-    FbRoundActions(
-      actions: [
-        for (final (icon, label) in const [
-          (FbIcons.handWaving, 'Nasılsın?'),
-          (FbIcons.chatCircle, 'Mesaj'),
-          (FbIcons.phone, 'Ara'),
-          (FbIcons.navigationArrow, 'Yol tarifi'),
-          (FbIcons.siren, 'Siren'),
-        ])
-          FbRoundAction(icon: icon, label: label, onPressed: () {}),
-      ],
-    ),
     Center(
       child: FbHoldButton(
         label: 'SOS',
@@ -91,6 +79,22 @@ void main() {
       ),
     ),
   ]);
+
+  board('round actions', [
+    for (final count in [5, 4, 3, 2])
+      FbRoundActions(
+        actions: [
+          for (final (icon, label) in const [
+            (FbIcons.handWaving, 'Nasılsın?'),
+            (FbIcons.chatCircle, 'Mesaj'),
+            (FbIcons.phone, 'Ara'),
+            (FbIcons.navigationArrow, 'Yol tarifi'),
+            (FbIcons.siren, 'Siren'),
+          ].take(count))
+            FbRoundAction(icon: icon, label: label, onPressed: () {}),
+        ],
+      ),
+  ], margin: 0);
 
   board('rows', [
     FbGroup.people(
@@ -325,43 +329,6 @@ void main() {
       ],
     ),
   ], margin: 0);
-
-  board('shelter', [
-    for (final states in const [
-      [FbShelterState.none, FbShelterState.none, FbShelterState.none],
-      [
-        FbShelterState.seen,
-        FbShelterState.coming,
-        FbShelterState.reached,
-        FbShelterState.notReached,
-        FbShelterState.none,
-      ],
-    ])
-      FbShelter(
-        people: [
-          for (final (i, state) in states.indexed)
-            FbShelterPerson(
-              id: '$i',
-              name: 'MZCNK'[i],
-              colorIndex: i + 1,
-              state: state,
-            ),
-        ],
-        child: Builder(
-          builder: (context) => FbHoldButton(
-            label: 'SOS',
-            size: FbShelter.size,
-            onHeld: () {},
-            child: Text(
-              'SOS',
-              style: context.type.display
-                  .copyWith(fontSize: 60, height: 1)
-                  .tinted(context.colors.onSos),
-            ),
-          ),
-        ),
-      ),
-  ]);
 
   for (final (name, current) in const [('tabs', 0), ('tabs sos', null)]) {
     shotWidget(
