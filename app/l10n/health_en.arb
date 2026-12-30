@@ -12,7 +12,7 @@
   "healthAskTitle": "Your health, only if you want us to",
   "healthAskMedicine": "{name} added a medicine for you",
   "healthAskCard": "{name} filled in your health card",
-  "healthAskNobody": "We show it to nobody until you agree.",
+  "healthAskNobody": "Until you agree, only the person who entered it can see it.",
   "healthAskWhy": "We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts about a missed dose.",
   "@healthAskWhy": {
     "description": "docs/PLAY.md 5.5, word for word."
@@ -21,7 +21,7 @@
   "@healthAskQuestion": {
     "description": "docs/PLAY.md 5.5, word for word."
   },
-  "healthAskBack": "If you change your mind, we delete all of it.",
+  "healthAskBack": "If you withdraw your consent, we delete all of it.",
   "@healthAskBack": {
     "description": "docs/PLAY.md 5.5, word for word."
   },

@@ -21,7 +21,7 @@
   },
   "medsDoneToday": "Done for today",
   "medsOtherDue": "The {time} dose is due",
-  "medsOtherMissed": "The {time} dose was missed",
+  "medsOtherMissed": "The {time} dose may have been missed",
   "@medsOtherMissed": {
     "description": "A fact, never a reproach."
   },
