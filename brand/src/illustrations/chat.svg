@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- A speech bubble. -->
+  <use href="_shelter.svg#shelter"/>
+  <path fill="var(--body,#FFFFFF)" d="M72 109H128A17 17 0 0 1 145 126V149A17 17 0 0 1 128 166H102L83.5 182.2A3 3 0 0 1 78.5 180V166H72A17 17 0 0 1 55 149V126A17 17 0 0 1 72 109Z"/>
+  <circle cx="80" cy="137.5" r="5.6" fill="var(--detail,#141E33)"/>
+  <circle cx="100" cy="137.5" r="5.6" fill="var(--detail,#141E33)"/>
+  <circle cx="120" cy="137.5" r="5.6" fill="var(--detail,#141E33)"/>
+</svg>

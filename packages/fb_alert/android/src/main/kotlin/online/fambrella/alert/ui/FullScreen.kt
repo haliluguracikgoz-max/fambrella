@@ -6,8 +6,10 @@ import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.TextUtils
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.window.OnBackInvokedDispatcher
 import androidx.core.view.ViewCompat
@@ -23,6 +25,9 @@ internal abstract class FullScreen : Activity() {
     protected lateinit var part: AlertPart
     protected lateinit var texts: Context
     protected lateinit var look: Look
+
+    /** Whether there is something to see. Before that the screen stays as it was, see [fill]. */
+    protected var isFilled = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +60,15 @@ internal abstract class FullScreen : Activity() {
             WindowInsetsCompat.CONSUMED
         }
         setContentView(view)
+        // An empty sheet above the lock screen would be the first thing one sees of an alarm. But nobody waits for long.
+        val untilMs = SystemClock.uptimeMillis() + FILLED_MS
+        view.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (!isFilled && SystemClock.uptimeMillis() < untilMs) return false
+                view.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
     }
 
     /** Dark or light signs in the status bar, and in the navigation bar. */
@@ -99,5 +113,9 @@ internal abstract class FullScreen : Activity() {
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
+    }
+
+    private companion object {
+        const val FILLED_MS = 500L
     }
 }

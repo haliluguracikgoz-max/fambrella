@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
 import { sosOfHelp } from '../lib/phone.mjs';
 import { sleep } from '../lib/time.mjs';
-import { AT, PLACES, hides, ids, near, prescribe, soon, write } from './stage.mjs';
+import { AT, PLACES, hides, ids, near, prescribe, running, soon, sosOf, write } from './stage.mjs';
 import { differences, eyesOf } from './compare.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' }; // Ayşe is everybody's close contact
@@ -29,7 +29,7 @@ export default feature(27, 'Stories', ({ also }) => {
     for (const person of [ayse, mehmet, zeynep]) {
       await person.phone.alarms.next('sos.start');
       await soon(() => assert.deepEqual(critical(person), ['sos.start'], `${person.name} has two alarms on the screen`));
-      const open = await person.list('/sos?status=active');
+      const open = await running(person);
       assert.deepEqual(open.map(({ id }) => id), [sosOfHelp(question.data.helpToken)]);
     }
     // the button comes once more, late, and raises nothing
@@ -139,13 +139,13 @@ export default feature(27, 'Stories', ({ also }) => {
       }
       await nermin.phone.envelopes.next('sos.reach', { within: '15 s' });
       nermin.phone.put(AT.grove);
-      await soon(async () => near((await ayse.list('/sos?status=active'))[0].point, AT.grove), { within: '11 s' });
+      await soon(async () => near((await running(ayse))[0]?.point, AT.grove), { within: '11 s' });
       await nermin.phone.safe();
       await ayse.phone.envelopes.next('sos.end');
       await nermin.phone.goTo(AT.bazaar);
       await world.pass('1 h');
       await soon(async () => assert.equal(await stateOf(ayse, nermin), 'paused'));
-      for (const person of [ayse, mehmet]) near((await person.locates(nermin)).point, AT.kuzguncuk);
+      for (const person of [ayse, mehmet]) near((await person.locates(nermin)).point, AT.grove); // the last they saw during the SOS
       hides(await ayse.get(`/members/${nermin.id}/history?day=${world.today()}`), AT.bazaar);
     });
   }
@@ -181,8 +181,8 @@ export default feature(27, 'Stories', ({ also }) => {
     ]) {
       await happens();
       zeynep.phone.put(spot);
-      await soon(async () => near((await nermin.get(`/sos/${id}`)).point, spot), { within: '11 s' });
-      for (const person of [ayse, mehmet]) assert.equal(await person.tries('GET', `/sos/${id}`), 404);
+      await soon(async () => near((await sosOf(nermin, id))?.point, spot), { within: '11 s' });
+      for (const person of [ayse, mehmet]) assert.equal(await sosOf(person, id), undefined);
     }
     await nermin.phone.press(alert, 'Geliyorum');
     await zeynep.phone.envelopes.next(({ type, data }) => type === 'sos.reach' && data.coming.includes(nermin.id), { within: '15 s', what: 'that somebody is coming' });

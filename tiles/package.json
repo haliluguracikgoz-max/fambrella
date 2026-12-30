@@ -1,0 +1,25 @@
+{
+  "name": "fambrella-tiles",
+  "private": true,
+  "description": "Fambrella's own map: vector tiles, styles, fonts and icons",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "check": "tsc",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "pbf": "5.2.1",
+    "pmtiles": "4.5.0"
+  },
+  "devDependencies": {
+    "@maplibre/maplibre-gl-style-spec": "27.7.0",
+    "@types/node": "24.10.1",
+    "maplibre-gl": "6.23.1",
+    "opentype.js": "2.0.2",
+    "typescript": "7.1.2"
+  }
+}

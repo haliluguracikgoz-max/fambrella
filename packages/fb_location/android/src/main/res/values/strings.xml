@@ -5,5 +5,20 @@
         <item quantity="one">Your location is shared with %1$d person</item>
         <item quantity="other">Your location is shared with %1$d people</item>
     </plurals>
+    <!-- The same while the person allows only the approximate location -->
+    <plurals name="fb_location_shared_roughly">
+        <item quantity="one">Your approximate location is shared with %1$d person</item>
+        <item quantity="other">Your approximate location is shared with %1$d people</item>
+    </plurals>
+    <!-- While somebody looks at this moment, or the own SOS runs -->
+    <string name="fb_location_live">Somebody is watching your location live</string>
+    <!-- For example during a safety timer: only an alarm would show it -->
+    <string name="fb_location_recorded">Your location is recorded, nobody sees it now</string>
+    <!-- Nobody may see the location, but driving has to be noticed -->
+    <string name="fb_location_crash_only">Crash detection is on, your location is not shared</string>
+    <!-- Location is shared in the app, but Android does not give it to us -->
+    <string name="fb_location_no_permission">No location permission: nobody can see where you are</string>
+    <!-- Android gives it to us only while a screen of the app is visible -->
+    <string name="fb_location_only_open">Your location is shared only while the app is open</string>
     <string name="fb_location_switched_off">Location is switched off on this phone</string>
 </resources>

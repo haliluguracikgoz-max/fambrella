@@ -1,7 +1,5 @@
-import { z } from 'zod';
 import type { Ctx } from '../../core/ctx.ts';
-import { familyRoutes, MemberParam, userRoutes, type App } from '../../core/http.ts';
-import { Nothing } from '../../core/shapes.ts';
+import { familyRoutes, MemberParam, type App } from '../../core/http.ts';
 import { readCard, writeCard } from './card.ts';
 import { HealthCard, NewHealthCard } from './shapes.ts';
 
@@ -16,19 +14,6 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
       '/members/:mid/health-card',
       { schema: { params: MemberParam, body: NewHealthCard, response: { 200: HealthCard } } },
       ({ me, params, body }) => writeCard(ctx, me, params.mid, body),
-    );
-  });
-  // Until the module `me` answers `PUT /me/consents/:kind`.
-  await userRoutes(app, ctx, (routes) => {
-    routes.put(
-      '/me/consents/health',
-      {
-        schema: {
-          body: z.object({ version: z.string(), given: z.boolean() }),
-          response: { 204: Nothing },
-        },
-      },
-      ({ user, body }) => ctx.consents.set(user.id, 'health', body),
     );
   });
 }
