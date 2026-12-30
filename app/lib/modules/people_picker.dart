@@ -16,6 +16,8 @@ class PeoplePicker extends StatefulWidget {
     required this.chosen,
     required ValueChanged<Set<String>> this.onChanged,
     this.oneAtMost = false,
+    this.withMe = true,
+    this.withAppOff = true,
     super.key,
   });
 
@@ -25,7 +27,9 @@ class PeoplePicker extends StatefulWidget {
     required this.chosen,
     super.key,
   }) : onChanged = null,
-       oneAtMost = false;
+       oneAtMost = false,
+       withMe = true,
+       withAppOff = true;
 
   final FamilyState family;
   final Set<String> chosen;
@@ -33,6 +37,12 @@ class PeoplePicker extends StatefulWidget {
 
   /// Choosing somebody takes the place of the one before.
   final bool oneAtMost;
+
+  /// False where only others can be meant: whom to tell about me.
+  final bool withMe;
+
+  /// False where whoever is chosen has to hear of it.
+  final bool withAppOff;
 
   @override
   State<PeoplePicker> createState() => _PeoplePickerState();
@@ -48,7 +58,9 @@ class _PeoplePickerState extends State<PeoplePicker> {
   List<Member> get _members {
     bool isThere(Member member) => widget.onChanged == null
         ? widget.chosen.contains(member.id)
-        : member.isActive;
+        : member.isActive &&
+              (widget.withMe || !widget.family.isMe(member)) &&
+              (widget.withAppOff || !member.hearsNothing);
     final members = [...widget.family.meLast.where(isThere)];
     if (members.length <= _fit) return members;
     bool isFirst(Member member) => _first.contains(member.id);

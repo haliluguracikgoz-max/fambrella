@@ -37,7 +37,7 @@
   "feedPhoneOffAt": "أُغلق، والبطارية {level}",
   "feedPhoneOn": "أُعيد تشغيله",
   "feedPhoneOnAt": "إعادة التشغيل: {time}",
-  "feedDoseMissed": "فاتت جرعة الساعة {time}",
+  "feedDoseMissed": "ربما فاتت جرعة الساعة {time}",
   "feedDoseLate": "أُخذت جرعة الساعة {time} متأخرة",
   "feedMedLow": "{n, plural, zero{نفد الدواء} one{يكفي يومًا واحدًا} two{يكفي يومين} few{يكفي {n} أيام} many{يكفي {n} يومًا} other{يكفي {n} يوم}}",
   "feedMedsLow": "على وشك النفاد",

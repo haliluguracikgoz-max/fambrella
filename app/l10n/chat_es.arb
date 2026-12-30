@@ -50,7 +50,7 @@
   "chatUndo": "Deshacer",
   "chatAllowedNow": "Ahora mantén el dedo en el botón y habla",
   "chatNotAllowedTitle": "Los mensajes de voz necesitan el micrófono",
-  "chatNotAllowedBody": "Puedes permitirlo en los ajustes del teléfono: Aplicaciones, Fambrella, Permisos. Escribir siempre es posible.",
+  "chatNotAllowedOpen": "Abrir ajustes",
   "chatNoRoom": "No queda espacio en el teléfono. Libera un poco e inténtalo de nuevo.",
   "chatRecordFailed": "La grabación no empezó. Puede que otra aplicación esté usando el micrófono.",
   "chatRecordLost": "No pudimos guardar esta grabación. Puede que no quede espacio en el teléfono.",

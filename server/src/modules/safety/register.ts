@@ -16,6 +16,7 @@ export function register(ctx: Ctx): void {
   ctx.bus.on('device.back', lookAgain);
   ctx.bus.on('device.paused', lookAgain);
   ctx.bus.on('person.off', lookAgain);
+  ctx.bus.on('person.timezone', lookAgain);
   ctx.bus.on('sos.ended', lookAgain);
   ctx.bus.on('device.heartbeat', async ({ userId, battery }) => {
     if (battery) await onBattery(ctx, userId, battery);
