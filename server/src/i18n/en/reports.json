@@ -1,0 +1,10 @@
+{
+  "mailSubject": "{reason, select, child {HARM TO A CHILD} danger {DANGER} harassment {Insult or harassment} sexual {Sexual content} other {Something else}}: {kind, select, message {a message} photo {a photo} other {a person}} was reported",
+  "@mailSubject": "To our own support address. Harm to a child and danger stand out in the inbox.",
+  "mailTitle": "{kind, select, message {A message} photo {A photo} other {A person}} was reported",
+  "mailReason": "Reason: {reason, select, child {harm to a child} danger {danger} harassment {insult or harassment} sexual {sexual content} other {something else}}. Act within {hours} hours.",
+  "mailHow": "What was reported is left out of this mail on purpose. Read it on the server: node scripts/reports.ts show {id}",
+  "@mailHow": "The last part is a command and stays as it is.",
+  "export": "Reports are not part of this file. To protect whoever reports something, we show reports to nobody. If you have a question about a report of your own, write to us.",
+  "@export": "In the file with their data that a person can download. Everybody gets this sentence, whether there is a report or not."
+}

@@ -8,9 +8,10 @@ import type { MailTransport } from './transport.ts';
 
 /**
  * The part of the daily and monthly quota a kind leaves untouched for the more important ones. Without a code nobody
- * gets in, so codes may use everything; an emergency also reaches the phones; an invitation can be sent as a link.
+ * gets in, so codes may use everything; an emergency also reaches the phones; a report also waits on the server; an
+ * invitation can be sent as a link.
  */
-const LEAVES = { code: 0, sos: 0.15, invite: 0.4 } as const;
+const LEAVES = { code: 0, sos: 0.15, report: 0.3, invite: 0.4 } as const;
 export type MailKind = keyof typeof LEAVES;
 
 export interface Mail extends MailContent {
