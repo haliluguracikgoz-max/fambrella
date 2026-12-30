@@ -38,14 +38,14 @@ class LocationRulesTest {
     fun `when the licence has ended nothing works but an own SOS`() {
         // Nobody should send this configuration, but the phone has to be right on its own.
         val off = shared.copy(isOff = true, isLive = true, detectsCrashes = true)
-        assertFalse(off.isWanted || off.isShared || off.isAttended)
+        assertFalse(off.isWanted || off.isShared || off.isAttended || off.isInUse)
         assertEquals(null, off.line)
         assertEquals(Outlook(), Outlook.of(off, isMoving = true, isServiceRunning = true))
         val calling = off.copy(hasSos = true)
-        assertTrue(calling.isWanted && calling.isShared && calling.isAttended)
+        assertTrue(calling.isWanted && calling.isShared && calling.isAttended && !calling.isInUse)
         assertEquals(Line.Live, calling.line)
         assertFalse(calling.copy(isPaused = true).isWanted, "where even alarms are closed, the core says when it pauses")
-        assertTrue(shared.isWanted && shared.isAttended, "and after paying everything is as before")
+        assertTrue(shared.isWanted && shared.isAttended && shared.isInUse, "and after paying everything is as before")
     }
 
     @Test
@@ -53,7 +53,7 @@ class LocationRulesTest {
         // The configuration still says that somebody may look.
         val leaving = shared.copy(isLeaving = true, isLive = true, detectsCrashes = true)
         val calling = leaving.copy(hasSos = true)
-        assertTrue(calling.isWanted && calling.isShared)
+        assertTrue(calling.isWanted && calling.isShared && !calling.isInUse)
         assertEquals(null, calling.line)
         assertEquals(Outlook(), Outlook.of(calling, isMoving = true, isServiceRunning = true))
         assertFalse(leaving.isWanted || leaving.isShared || leaving.isAttended)

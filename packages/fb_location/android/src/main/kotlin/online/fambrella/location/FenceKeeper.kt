@@ -78,6 +78,7 @@ internal class FenceKeeper(
             note("watches ${fences.count { it.isPlace }} places" + if (Fence.REST_ID in wanted) " and the resting place" else "")
         }
         watched = wanted
+        if (gone.isNotEmpty() && wanted.isEmpty()) note("watches no places any more")
         return true
     }
 

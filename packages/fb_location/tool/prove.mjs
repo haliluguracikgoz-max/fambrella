@@ -18,7 +18,8 @@ import { fileURLToPath } from 'node:url';
 const APP = 'online.fambrella.harness';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HARNESS = join(HERE, '..', '..', 'harness');
-const PORT = process.env.PORT ?? '8788';
+/** One of our own: a phone that others use as well may still have an app on it that calls the usual one. */
+const PORT = process.env.PORT ?? '8793';
 const OUT = process.env.PROOF_DIR ?? join(HERE, '..', 'build', 'proof');
 const GAP_MIN = Number(process.env.GAP_MIN ?? 8);
 const PIN = '2580';
@@ -30,6 +31,7 @@ const BAKERY = [41.0455, 29.0101];
 const BRIDGE = [41.052, 29.0128];
 const SCHOOL = [41.0605, 29.0235];
 const RADIUS_M = 150;
+const PLACES = [['p-home', HOME], ['p-school', SCHOOL]].map(([placeId, [lat, lng]]) => ({ placeId, lat, lng, radiusM: RADIUS_M }));
 const WIFI_M = 60;
 const WALK = 1.4;
 const CAR = 11;
@@ -49,6 +51,8 @@ const tell = (what, text) => sh(`am broadcast -n ${APP}/.CommandReceiver --es do
 const pid = () => sh(`pidof ${APP}`);
 const wifi = (on) => sh(`svc wifi ${on ? 'enable' : 'disable'}`);
 const airplane = (on) => sh(`cmd connectivity airplane-mode ${on ? 'enable' : 'disable'}`);
+/** The virtual phone reaches this computer under an address of its own. */
+const signIn = () => open(`harness/configure/10.0.2.2:${PORT}`);
 const permission = (name, on) => sh(`pm ${on ? 'grant' : 'revoke'} ${APP} android.permission.${name}`);
 const screenOff = () => sh('input keyevent HOME; input keyevent SLEEP');
 const screenOn = () => sh('input keyevent WAKEUP; wm dismiss-keyguard');
@@ -63,8 +67,9 @@ async function picture(name) {
   await until(async () => {
     await sh('cmd statusbar expand-notifications');
     await sleep(2500);
-    return /NotificationShade/.test(await sh('dumpsys window | grep mCurrentFocus'));
-  }, 20_000);
+    const seen = await sh('uiautomator dump --compressed /data/local/tmp/ui.xml >/dev/null && cat /data/local/tmp/ui.xml');
+    return /text="(Clear all|Manage|History|Silent)"/.test(seen);
+  }, 30_000);
   const file = join(OUT, `${name}.png`);
   writeFileSync(file, await adb(['exec-out', 'screencap', '-p'], { encoding: 'buffer' }));
   await sh('cmd statusbar collapse');
@@ -104,6 +109,19 @@ const showNotes = async (since) => {
 async function keepLog() {
   const log = await adb(['logcat', '-d', '-v', 'monotonic', '-s', 'fb_location:V', 'fb_core:V', 'AndroidRuntime:E']);
   writeFileSync(join(OUT, `phone-${wanted.filter((step) => step !== 'setup').join('-')}.log`), `${await sh('cat /proc/uptime')} at ${clock(Date.now())}\n${log}`);
+}
+
+/** What the harness keeps running in Android at this moment: requests for positions, sensors, and geofences or not. */
+async function asks() {
+  const [location, sensors, log] = await Promise.all([sh('dumpsys location'), sh('dumpsys sensorservice'), noted(0, /^watches/)]);
+  // What runs now stands above the list of what has happened.
+  const now = location.split(/Historical|Event Log/)[0];
+  const connections = sensors.split(/Previous Registrations/)[0];
+  return {
+    positions: now.split('\n').filter((l) => /Request\[/.test(l) && l.includes(APP) && !l.includes('ProviderRequest')).length,
+    sensors: connections.split('\n').filter((l) => l.includes(APP)).length,
+    geofences: /[1-9]\d* places|resting place/.test(log.at(-1)?.[1] ?? ''),
+  };
 }
 
 /** What Android has counted for the harness until now: wake-ups, wake locks, sensors, location requests. */
@@ -293,12 +311,9 @@ const steps = {
     await sh(`dumpsys deviceidle whitelist +${APP}; cmd location set-location-enabled true; dumpsys battery unplug`);
     await adb(['logcat', '-c']);
     await wifi(true);
-    await mock('config', {
-      quiet: true, tracking: { enabled: true },
-      geofences: [['p-home', HOME], ['p-school', SCHOOL]].map(([placeId, [lat, lng]]) => ({ placeId, lat, lng, radiusM: RADIUS_M })),
-    });
+    await mock('config', { quiet: true, tracking: { enabled: true }, geofences: PLACES });
     const since = Date.now();
-    await open('harness/configure');
+    await signIn();
     result('signed in and connected', await connected(since));
     const first = await position(since, () => true, 90_000);
     result('the first position is at the server after', first && (first.came - since) / 1000, 90, ' s');
@@ -334,6 +349,7 @@ const steps = {
 
   /** A whole day in half an hour. The internet goes during the stop at the bakery and comes back at school. */
   async day() {
+    await sh('dumpsys batterystats --reset');
     const begun = Date.now();
     const lines = [];
     const line = async (when) => lines.push(`${when}: ${await shown()}`);
@@ -413,7 +429,9 @@ const steps = {
     say(`calls in ${((Date.now() - begun) / 60_000).toFixed(0)} minutes: ${Object.entries(Object.groupBy(everything, (c) => c.path)).map(([p, c]) => `${p} ${c.length}`).join(', ')}`);
     await Promise.all([count('3-end'), picture('day-3-home-again')]);
     say(`the notification\n          ${lines.join('\n          ')}`);
-    writeFileSync(join(OUT, 'day.json'), JSON.stringify({ begun, gone, online, legs, points: await arrived(begun), events, notes: await noted(begun) }, null, 1));
+    writeFileSync(join(OUT, 'day.json'), JSON.stringify({
+      begun, gone, online, legs, points: await arrived(begun), events, notes: await noted(begun), calls: await calls('/device', begun),
+    }, null, 1));
     await showNotes(begun);
   },
 
@@ -602,6 +620,86 @@ const steps = {
     await sleep(30_000);
     result('the SOS is over: no more positions', (await arrived(ended + 15_000)).length === 0);
     await mock('config', { tracking: { enabled: true } });
+  },
+
+  /** The licence has ended: nothing looks for the phone any more, but whoever calls for help is found. Then they pay. */
+  async off() {
+    // The server sends all of this; the plugin has to be right also when it does not.
+    const everyday = { tracking: { enabled: true }, crash: { enabled: true, sensitivity: 'normal', countdownSec: 30 } };
+    await mock('config', everyday);
+    await until(async () => (await asks()).geofences, 60_000, 2000);
+    say(`while the licence lasts: ${JSON.stringify(await asks())}`);
+    for (const [what, config, how] of [
+      ['off', { off: true, tracking: { enabled: false, viewerCount: 0 }, crash: { enabled: false }, geofences: [] }, 'as the server sends it'],
+      ['off', { off: true }, 'with everything else as before'],
+      ['closed', { off: true, alarms: false }, 'and even alarms are closed'],
+    ]) {
+      let since = Date.now();
+      await mock('config', { ...(what === 'off' ? everyday : {}), ...config });
+      const rests = await until(async () => {
+        const now = await asks();
+        return now.positions + now.sensors === 0 && (await noted(since, /^watches no places/)).length > 0;
+      }, 60_000, 1000);
+      result(`${how}: positions, sensors and geofences are let go after`, rests && (Date.now() - since) / 1000, 30, ' s');
+      say(`now: ${JSON.stringify(await asks())}, the notification: ${await shown()}`);
+      result('… the notification says nothing about the location', !/konum/i.test(await shown()));
+      since = Date.now();
+      await leave([HOME[0] + 0.004, HOME[1]], CAR);
+      await sleep(30_000);
+      result('… somebody drives away with it, and nothing arrives', (await arrived(since)).length + (await crossings(since)).length === 0);
+      if (what === 'off') {
+        since = Date.now();
+        await tell('sos');
+        result('… an SOS: the first position after', await position(since, () => true, 40_000).then((p) => p && (p.came - since) / 1000), 15, ' s');
+        await sleep(20_000);
+        await tell('sos-end');
+        const ended = Date.now();
+        await sleep(20_000);
+        result('… it is over: no more positions', (await arrived(ended + 10_000)).length === 0);
+        say(`now: ${JSON.stringify(await asks())}`);
+      }
+      since = Date.now();
+      await mock('config', { off: false, alarms: true, ...everyday, tracking: { enabled: true, viewerCount: 3 }, geofences: PLACES });
+      await open('harness/sync');
+      await screenOff();
+      result('they have paid: a position after', await position(since).then((p) => p && (p.came - since) / 1000), 60, ' s');
+      result('… Google watches the places again', await until(async () => (await noted(since, /^watches 2 places/)).length, 60_000, 1000));
+      await putHome();
+      await position(Date.now(), (p) => metres(p.spot, HOME) < 60, 120_000);
+    }
+    await mock('config', { crash: { enabled: false } });
+  },
+
+  /** Somebody signs out in the middle of their own SOS, maybe because they are forced to. */
+  async signout() {
+    for (const kind of ['sos', 'silent']) {
+      let since = Date.now();
+      await tell('sos', kind);
+      result(`${kind}: the first position after`, await position(since, () => true, 40_000).then((p) => p && (p.came - since) / 1000), 15, ' s');
+      await open('harness/clear');
+      await screenOff();
+      since = Date.now();
+      await sleep(45_000);
+      const points = (await arrived(since)).map((p) => p.recorded);
+      result('… signed out: still a position at least every', longest([since, ...points, Date.now()]), 15, ' s');
+      const words = await shown(true);
+      say(`everything it shows: ${words}`);
+      result('… and nothing the app shows tells of it', !/konum|canlı/i.test(words));
+      await picture(`signed-out-${kind}`);
+      await tell('sos-end');
+      const ended = Date.now();
+      await sleep(25_000);
+      result('… the SOS is over: no more positions', (await arrived(ended + 10_000)).length === 0);
+      result('… and the phone rests', await until(async () => (await asks()).positions === 0, 20_000, 1000));
+      // The server says good-bye a minute after the end.
+      await sleep(40_000);
+      await mock('bye', { reason: 'revoked' });
+      await sleep(5000);
+      since = Date.now();
+      await signIn();
+      await screenOff();
+      result('signed in again: a position after', await position(since, () => true, 90_000).then((p) => p && (p.came - since) / 1000), 90, ' s');
+    }
   },
 
   /** A drive that ends against a wall, as far as the virtual accelerometer can play that. */

@@ -36,20 +36,19 @@ internal data class Situation(
     val isRunning: Boolean = false,
 ) {
     /**
-     * The app does its everyday work. When it does not, only an own SOS counts, whatever else the configuration says:
-     * after signing out it is the one from before.
+     * The app does its everyday work: the family may see something, and hears of arrivals and departures. When it does
+     * not, only an own SOS counts, whatever else the configuration says; after signing out it is the one from before.
      */
-    private val isInUse: Boolean get() = !isOff && !isLeaving
-
-    /** Positions may leave the phone. */
-    val isShared: Boolean get() = hasSos || isInUse && (isTracked || isLive)
-
-    /** Somebody or something needs positions. A crash can only be told from the exact speed. */
-    val isNeeded: Boolean
-        get() = isSignedIn && !isPaused && (isShared || isInUse && detectsCrashes && mayExactly)
+    val isInUse: Boolean get() = isSignedIn && !isPaused && !isOff && !isLeaving
 
     /** Whether it matters that the person uses the phone, that its battery runs down or that it is switched off. */
-    val isAttended: Boolean get() = isSignedIn && !isPaused && (isInUse || hasSos)
+    val isAttended: Boolean get() = isInUse || isSignedIn && !isPaused && hasSos
+
+    /** Positions may leave the phone. */
+    val isShared: Boolean get() = isAttended && (hasSos || isTracked || isLive)
+
+    /** Somebody or something needs positions. A crash can only be told from the exact speed. */
+    val isNeeded: Boolean get() = isShared || isInUse && detectsCrashes && mayExactly
 
     /** What stands in the way, or null. */
     val obstacle: Obstacle? get() = when {

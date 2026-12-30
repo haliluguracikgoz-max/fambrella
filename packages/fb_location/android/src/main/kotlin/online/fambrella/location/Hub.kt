@@ -323,10 +323,10 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         combine(situation, core.config, rest, lookAgain.onStart { emit(Unit) }) { now, config, rest, _ ->
             when {
                 !now.mayExactly || !now.mayAlways || !now.isLocationOn || !source.hasGoogle -> null
-                !now.isSignedIn || now.isPaused -> emptyList()
                 else -> {
                     val here = rest?.fix?.spot ?: newest.value?.let { Spot(it.lat, it.lng) }
-                    Fence.of(config?.geofences.orEmpty(), rest.takeIf { now.isWanted }, here, sensor.exists)
+                    val places = config?.geofences.orEmpty().takeIf { now.isInUse }.orEmpty()
+                    Fence.of(places, rest.takeIf { now.isWanted }, here, sensor.exists)
                 }
             }
         }.distinctUntilChanged()
@@ -339,9 +339,9 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         if (!isArrival) leftFence.trySend(Unit)
         // Google may tell of a circle that nobody has wanted for a while, because the family has removed the place, the
         // licence has ended or the person has signed out.
-        val wanted = core.config.value?.geofences.orEmpty().map { it.placeId }
-        val places = ids.filter { it in wanted }
-        if (places.isEmpty() || !core.isSignedIn || core.paused.value) return
+        val config = core.config.value?.takeIf { !it.off && core.isSignedIn && !core.paused.value } ?: return
+        val places = ids.filter { id -> config.geofences.any { it.placeId == id } }
+        if (places.isEmpty()) return
         val point = fresh(seen, FENCE_FIX_MS)?.toPoint(Motion.Unknown, Source.Geofence)?.also(::know)
         note("${if (isArrival) "entered" else "left"} ${places.size} places")
         if (point != null) courier.take(point, urgent = true)
