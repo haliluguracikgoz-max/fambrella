@@ -72,6 +72,8 @@ async function everything(kit: Kit, people: People, ids: string[]): Promise<Reco
   return seen;
 }
 
+const isDated = (one: unknown) => typeof one === 'object' && one !== null && 'at' in one;
+
 /** With names in the place of ids, which are different in every world. */
 function plain(seen: Record<string, Json>, people: People): Json {
   let text = JSON.stringify(seen, (_, value) => {
@@ -93,6 +95,7 @@ function plain(seen: Record<string, Json>, people: People): Json {
       .replaceAll(/"[\w-]{40,}(\.[\w-]+)*"/g, '"token"')
       // Where his own circle lies hangs on a secret of his own.
       .replaceAll(/"myCircle":\{[^}]*\}/g, '"myCircle":"his own"'),
+    (_, value: Json) => (Array.isArray(value) && value.every(isDated) ? inOrder(value) : value),
   );
 }
 
@@ -121,8 +124,7 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
   const sosId = randomUUID();
   const moments: Moment[] = [];
   const look = async (what: string) => {
-    const seen = plain(await everything(kit, people, [sosId, together, alone]), people);
-    moments.push({ what, seen: { ...seen, app: inOrder(seen.app) } });
+    moments.push({ what, seen: plain(await everything(kit, people, [sosId, together, alone]), people) });
   };
   /** Only in the world in which her phone is really there. */
   const inSilence = async (what: () => PromiseLike<unknown>) => {
@@ -187,6 +189,8 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
     await zeynep.phone.online();
   }
   await zeynep.phone.beat();
+  // A phone that is switched on again finds out where it is, and after a silent SOS the server asks it.
+  await zeynep.phone.at(north(metres));
   await look('it is over');
   // She rests, so her phone gives signs of life without a new position.
   await kit.clock.advance('11m');
