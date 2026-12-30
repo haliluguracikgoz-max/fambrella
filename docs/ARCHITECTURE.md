@@ -73,7 +73,7 @@ export interface FbModule {
 | `access` | Who is a member, what a role may do, who hears first |
 | `shares`, `grants`, `positions`, `live` | Who sees whom, exactly or as a circle; for a while because of an SOS or a trip; where somebody is and was; how often a phone reports |
 | `emergencies`, `alarms` | Who is in an SOS and who may know of it; who was reached, and who is told next |
-| `accounts`, `consents`, `privacy`, `plan` | Signing out, leaving, deleting; what may be stored about health; export; what a family has paid for |
+| `accounts`, `consents`, `privacy`, `licence` | Signing out, leaving, deleting; what may be stored about health; export; who may use the app, and what happens when they no longer may |
 | `phones`, `presence`, `deviceConfig` | What a phone last said, how a person is, what a phone has to know |
 | `notify`, `tellPerson`, `actions`, `link`, `mailer` | A message to members or to one person, its buttons, the connection to the phones, e-mail |
 | `ws`, `feed`, `today`, `media` | Open screens, Akış, Bugün, pictures and voice |
@@ -105,8 +105,20 @@ app/lib/
 - Codes and tokens are stored hashed. Sign-in codes: 10 minutes, 5 tries, per-address and per-IP limits, same answer whether or not the address is known.
 - Positions carry the list of members allowed to see them at the time they were recorded, so neither history nor the current position ever shows a time when sharing was off. Feed entries carry such a list too.
 - Signing out, removing a device and deleting the account end the access token and all connections at once. Leaving a family does the same for everything of that family.
-- Retention: positions 48 h (free) or 30 days (paid, and 3 days of grace afterwards), the last known position until there is a newer one and 30 days at most, voice messages 90 days, feed 90 days, an SOS with its way 90 days after it began, sirens 30 days, notifications 90 days. What only the server needs: messages to phones two days after they expired, what a phone may repeat (calls, pressed buttons) 30 days, signed-out devices 90 days, expired codes within the hour (`core/retention.ts`; a module cleans up what it stores itself).
+- Retention: positions 30 days, also the last known one, voice messages 90 days, feed 90 days, an SOS with its way 90 days after it began, sirens 30 days, notifications 90 days. What only the server needs: messages to phones two days after they expired, what a phone may repeat (calls, pressed buttons) 30 days, signed-out devices 90 days, expired codes within the hour (`core/retention.ts`; a module cleans up what it stores itself).
+  A licence stays when the account is deleted, under an id that says nothing about the address, until a year after it ended.
 - The log never contains positions, messages, health data, tokens or e-mail addresses.
+
+### Secrets
+
+- `SECRET` signs links, buttons and codes. When it has leaked it is changed: open links and buttons end, nobody is signed out.
+- `LICENCE_SECRET` turns an e-mail address into the id of its licence. **It never changes**, and **a copy is kept outside Railway**. Every account keeps its id as well, so without the secret the licences of all accounts go on. But whoever deletes the account and comes back would not find what they have paid for, and would begin a second trial.
+
+## The licence
+
+Everybody who signs in has a licence of their own: seven days with everything, then a subscription or a single year. `core/licence.ts` says how it stands, `modules/licence` asks RevenueCat, `core/gate.ts` lists what can still be called when it has ended. That list is asked in one place for HTTP and for calls over the link, so a new route is closed by itself; `core/gate.test.ts` calls them all.
+
+"Ended" and "off" are two things. **Ended** comes from dates and closes routes to the second. **Off** is written down (`offSince`, on every `Member`) and is what the family and the phone see: no position, no reminders, no questions. It waits until nothing that others rely on runs any more, see `ctx.licence.whileRunning`. A module that starts something by itself for or about a person looks at `member.offSince`; core does it for messages, alarms, sharing, positions, presence and the configuration of the phone.
 
 ## Environments
 
@@ -116,4 +128,4 @@ app/lib/
 | tests | in process | a fresh database per test file on the same local server |
 | production | Railway `api` | Railway PostgreSQL |
 
-With `APP_ENV=development` mails are kept in memory instead of being sent when no Resend key is set, and `/v1/dev/*` offers what tests need: read these mails, move the clock, switch the plan (`docs/api/core.md` "Development only"). Codes and addresses are not logged in any environment. Production refuses to start in that mode.
+With `APP_ENV=development` mails are kept in memory instead of being sent when no Resend key is set, and `/v1/dev/*` offers what tests need: read these mails, move the clock, set a licence (`docs/api/core.md` "Development only"). Codes and addresses are not logged in any environment. Production refuses to start in that mode.

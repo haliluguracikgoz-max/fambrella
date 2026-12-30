@@ -53,6 +53,10 @@ internal class FakeWorld(private val time: TestCoroutineScheduler, val scope: Co
     val diary = mutableListOf<String>()
     val told = mutableListOf<JsonObject>()
     private var waiting: Pair<String, JsonObject>? = null
+    private var ending: String? = null
+
+    /** How long the end of an SOS takes to the server. */
+    var endMs = 300L
 
     fun seconds(): Long = time.currentTime / 1000
     fun log(kind: String) = diary.filter { it.contains(kind) }
@@ -92,9 +96,15 @@ internal class FakeWorld(private val time: TestCoroutineScheduler, val scope: Co
     override suspend fun tellEnd(id: String, knownAs: String, reason: SosEnd) {
         waiting = null
         note("end ${reason.id}" + if (knownAs == id) "" else " of $knownAs")
+        ending = id
+        scope.launch {
+            delay(endMs)
+            if (ending == id && online) note("over at the server")
+            if (online) ending = null
+        }
     }
 
-    override suspend fun isTelling(id: String) = waiting?.first == id
+    override suspend fun isTelling(id: String) = waiting?.first == id || ending == id
     override fun place() = known
     override suspend fun findPlace(): LocPoint? {
         delay(findMs)

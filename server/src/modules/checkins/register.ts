@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, lt } from 'drizzle-orm';
+import { and, asc, eq, isNull, lt, or } from 'drizzle-orm';
 import type { Ctx } from '../../core/ctx.ts';
 import type { DeviceOwner } from '../../core/deviceConfig.ts';
 import { AppError } from '../../core/errors.ts';
@@ -53,6 +53,17 @@ function buttons(ctx: Ctx): void {
 }
 
 function listen(ctx: Ctx): void {
+  // For whoever was asked and for whoever waits for the answer.
+  ctx.licence.whileRunning('checkins', async (userId) => {
+    const found = await ctx.db
+      .select({ id: checkins.id })
+      .from(checkins)
+      .leftJoin(checkinAsks, eq(checkinAsks.checkinId, checkins.id))
+      .innerJoin(members, or(eq(members.id, checkins.toId), eq(members.id, checkinAsks.askerId)))
+      .where(and(eq(members.userId, userId), eq(checkins.state, 'open')))
+      .limit(1);
+    return found.length > 0;
+  });
   ctx.bus.on('person.reached', (event) => noteReached(ctx, event));
   ctx.bus.on('link.receipt', (event) => noteShown(ctx, event));
 

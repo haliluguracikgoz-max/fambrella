@@ -4,7 +4,7 @@ import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { LANGS } from '../../core/i18n.ts';
 import { Avatar, Id, Time } from '../../core/shapes.ts';
-import { families, PLANS, ROLES, users } from '../../db/schema/index.ts';
+import { families, ROLES, users } from '../../db/schema/index.ts';
 
 const Consent = z.object({ version: z.string(), at: Time });
 
@@ -33,7 +33,7 @@ export async function profileOf(ctx: Ctx, userId: string): Promise<Profile> {
 }
 
 export const Membership = z.object({
-  family: z.object({ id: Id, name: z.string(), plan: z.enum(PLANS) }),
+  family: z.object({ id: Id, name: z.string() }),
   memberId: Id,
   role: z.enum(ROLES),
 });
@@ -51,9 +51,7 @@ export async function membershipsOf(ctx: Ctx, userId: string): Promise<Membershi
   const found: Membership[] = [];
   for (const { id: memberId, familyId, role } of mine) {
     const family = rows.find((row) => row.id === familyId);
-    if (!family) continue;
-    const { plan } = await ctx.plan.of(familyId);
-    found.push({ family: { ...family, plan }, memberId, role });
+    if (family) found.push({ family, memberId, role });
   }
   return found;
 }

@@ -20,7 +20,8 @@ export interface Sighting {
 export interface Positions {
   /**
    * Stores what a phone recorded, each point with the members who were allowed to see it then, and shows the newest
-   * to them. Repeating the same points is harmless, and those of a device whose positions do not count are dropped.
+   * to them. Repeating the same points is harmless, and those of a device whose positions do not count are dropped, and
+   * those of a person whose app is off, except in an SOS of theirs.
    */
   record(
     device: { id: string; userId: string },
@@ -187,6 +188,7 @@ export function createPositions(ctx: Ctx): Positions {
   ) => {
     const now = ctx.clock.now();
     if (points.length === 0 || (await ctx.phones.locating(device.userId)) !== device.id) return;
+    if ((await ctx.licence.isOff(device.userId)) && !(await ctx.emergencies.running(device.userId))) return;
 
     const watchers = await ctx.shares.audience(device.userId);
     // While nobody could see it the phone was silent and may have moved. And whoever sees it only now must not learn

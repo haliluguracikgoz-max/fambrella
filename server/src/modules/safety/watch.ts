@@ -24,7 +24,8 @@ const jobKey = (memberId: string) => `safety:${memberId}`;
 /**
  * Looks after one member. A single job does it and moves itself forward as long as inactivity is watched, so a lost
  * event or a restart can delay it by minutes but never end it. Events only make it look earlier, and every look
- * decides anew from what is known at that moment.
+ * decides anew from what is known at that moment. While the app of the person is off there is nothing to look after,
+ * and nobody hears anything about their phone except that.
  */
 export const lookSoon = (ctx: Ctx, { id: memberId, familyId }: Member, runAt = ctx.clock.now()) =>
   ctx.jobs.schedule({ key: jobKey(memberId), kind: 'safety.look', runAt, payload: { memberId, familyId } });
@@ -47,6 +48,10 @@ export async function look(
 ): Promise<void> {
   const person = (await ctx.access.family(familyId)).find(({ id }) => id === memberId);
   if (!person) return;
+  if (person.offSince) {
+    await startAnew(ctx, person);
+    return lookSoon(ctx, person, plus(ctx.clock.now(), MEANWHILE));
+  }
   const settings = await settingsOf(ctx, memberId);
   const phone = (await ctx.phones.main([person.userId])).get(person.userId);
   const moments = [
@@ -72,7 +77,7 @@ async function tellAboutPhone(ctx: Ctx, person: Member, settings: SafetySettings
     const told = rows.find((row) => row.receiverId === reader.id) ?? null;
     const isClose = close.includes(reader.id);
     const looksAfterChild = person.role === 'child' && ctx.access.can(reader, 'family.manage');
-    if (reader.id === person.id || !(told || isClose || looksAfterChild)) continue;
+    if (reader.id === person.id || reader.offSince || !(told || isClose || looksAfterChild)) continue;
     // Not how the phone is, but how it looks to them: during a silent SOS some do not know everything.
     const seen = (await ctx.presence.of(reader, [person])).get(person.id);
     if (!seen) continue;
@@ -184,6 +189,12 @@ const UNTIL_CONNECTED = '5m';
  */
 const A_MOMENT = '20s';
 
+/** What is quiet meanwhile does not count afterwards. */
+async function startAnew(ctx: Ctx, { id }: Member): Promise<void> {
+  const values = { inactivitySince: ctx.clock.now() };
+  await ctx.db.update(safetySettings).set(values).where(eq(safetySettings.memberId, id));
+}
+
 /** Asks "İyi misin?" when nothing was seen of the person for too long. Returns when to look again. */
 async function askIfQuiet(
   ctx: Ctx,
@@ -197,11 +208,7 @@ async function askIfQuiet(
     return nextHours(now, inactivity, timezone, inactivity.pausedUntil);
   }
   if ((await ctx.emergencies.running(userId)) || phone?.state?.paused) {
-    // What is quiet meanwhile does not count afterwards.
-    await ctx.db
-      .update(safetySettings)
-      .set({ inactivitySince: now })
-      .where(eq(safetySettings.memberId, person.id));
+    await startAnew(ctx, person);
     return plus(now, MEANWHILE);
   }
   // A phone that says nothing cannot say either whether somebody is quiet.
@@ -257,6 +264,7 @@ export async function onBattery(
   { pct, charging }: { pct: number; charging: boolean },
 ): Promise<void> {
   for (const person of await ctx.access.memberships(userId)) {
+    if (person.offSince) return;
     const { alertPct } = (await settingsOf(ctx, person.id)).battery;
     const isLow = !charging && pct <= alertPct;
     if (!isLow && pct < alertPct + CHARGED_BY) continue;

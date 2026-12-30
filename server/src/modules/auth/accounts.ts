@@ -13,7 +13,9 @@ export async function personBehind(
   device: Pick<DeviceInfo, 'lang' | 'timezone'>,
 ): Promise<{ user: User; isNew: boolean }> {
   const { lang, timezone } = device;
-  const values = { email, lang, timezone, gridSecret: randomToken(), createdAt: ctx.clock.now() };
+  const licenceId = await ctx.licence.begin(email);
+  const createdAt = ctx.clock.now();
+  const values = { email, licenceId, lang, timezone, gridSecret: randomToken(), createdAt };
   const [made] = await ctx.db
     .insert(users)
     .values(values)

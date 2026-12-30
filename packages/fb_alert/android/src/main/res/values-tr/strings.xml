@@ -36,7 +36,7 @@
     <!-- After a suspected crash -->
     <string name="fb_alert_crash_question">Kaza mı oldu?</string>
     <string name="fb_alert_crash_line">Yanıt vermezsen SOS başlar</string>
-    <string name="fb_alert_crash_drill">Bu bir deneme, kimseye haber gitmez</string>
+    <string name="fb_alert_crash_drill">Bu bir alıştırma, kimseye haber gitmez</string>
 
     <!-- The SOS of this phone -->
     <plurals name="fb_alert_sos_hold">

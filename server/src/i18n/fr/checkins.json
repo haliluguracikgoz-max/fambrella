@@ -47,5 +47,6 @@
   "tooOften": "Vous avez posé la question trois fois à {name} en une heure. Attendez un peu, ou appelez.",
   "needsHelp": "{name} a besoin d’aide. Ne posez pas la question, ouvrez la page SOS.",
   "hides": "{name} demande de l’aide en silence. N’appelez pas, n’écrivez pas, ne posez pas de question.",
-  "tooOld": "Cette question date de plus d’un jour."
+  "tooOld": "Cette question date de plus d’un jour.",
+  "off": "{name} : Fambrella est désactivée sur ce téléphone, votre question n’arrivera pas. Appelez."
 }
