@@ -255,7 +255,7 @@ export async function tellEdited(
   med: MedRow,
   what: Edit,
 ): Promise<void> {
-  const plan: Text = { key: 'meds.plan', params: { med: med.name, times: med.times.join(', ') } };
+  const plan: Text = { key: 'meds.plan', params: { med: med.name, times: { row: med.times } } };
   const ended: Text = { key: 'meds.stoppedBody', params: { med: med.name } };
   await ctx.notify({
     type: 'med.changed',

@@ -42,7 +42,7 @@ class _ShareSheetState extends ConsumerState<ShareSheet> {
         name: 'health-card.png',
         mimeType: 'image/png',
       );
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) closeFbSheet(context);
     } on Object {
       if (!mounted) return;
       setState(() {

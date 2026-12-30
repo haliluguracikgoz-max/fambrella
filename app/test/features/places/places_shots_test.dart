@@ -151,6 +151,15 @@ void main() {
   shotScreen('places', 'place', Links.place('school'), prepare: school);
   shotScreen(
     'places',
+    'place-pulled',
+    Links.place('school'),
+    looks: const [Look.trLarge, Look.trHuge],
+    prepare: school,
+    act: (tester, app) =>
+        tester.drag(find.byType(FbHandle), const Offset(0, -500)),
+  );
+  shotScreen(
+    'places',
     'place-nobody',
     Links.place('home'),
     looks: const [Look.tr],

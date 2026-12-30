@@ -116,12 +116,14 @@ describe('on the way', () => {
     const arrived = morning.now;
     const track = read(morning.rest(180));
 
-    expect(told(track)).toBe('home, vehicle, school');
-    const [move] = track.moves;
-    expect(move?.distanceM).toBeGreaterThan(2350);
-    expect(move?.distanceM).toBeLessThan(3000);
-    expect(between(move?.from, left)).toBeLessThan(9);
-    expect(between(move?.to, arrived)).toBeLessThan(5);
+    expect(told(track)).toBe('home, walking, vehicle, walking, school');
+    const [toTheStop, ride, acrossTheYard] = track.moves;
+    const distance = track.moves.reduce((sum, move) => sum + move.distanceM, 0);
+    expect(distance).toBeGreaterThan(2350);
+    expect(distance).toBeLessThan(3000);
+    expect(between(toTheStop?.to, left)).toBeLessThan(6);
+    expect(between(ride?.from, toTheStop?.to)).toBe(0);
+    expect(between(acrossTheYard?.to, arrived)).toBeLessThan(5);
   });
 
   it.each(phones)('the same without speed and without any idea how the phone moves (phone %i)', (phone) => {
@@ -212,7 +214,7 @@ describe('on the way', () => {
       .go(home, walk)
       .rest(180);
     expect(told(read(day))).toBe(
-      'home, vehicle, school, walking, somewhere, vehicle, home, walking, somewhere, walking, home',
+      'home, vehicle, walking, school, walking, somewhere, walking, vehicle, home, walking, somewhere, walking, home',
     );
   });
 
@@ -235,8 +237,9 @@ describe('on the way', () => {
       .go(beside(sirkeci, -500, 200), walk)
       .rest(60);
     const track = read(ride);
-    expect(told(track)).toMatch(/^somewhere, \w+, somewhere$/);
-    expect(track.moves[0]?.distanceM).toBeLessThan(5500);
+    // The phone only knows that somebody walked before and after it.
+    expect(told(track)).toBe('somewhere, vehicle, walking, somewhere');
+    expect(track.moves[0]?.distanceM).toBeLessThan(5000);
   });
 
   it.each(phones)(
@@ -288,6 +291,71 @@ describe('on the way', () => {
       expect(track.moves[0]?.distanceM).toBeLessThan(2000);
     },
   );
+});
+
+describe('on foot and in a vehicle on the same way', () => {
+  const far = beside(home, 9000, 4000);
+  /** Walks so long in this direction. */
+  const onFoot = (from: Point, minutes: number) => beside(from, minutes * 80, 0);
+
+  it.each(phones)('a walk with a stop at the baker, then the car (phone %i)', (phone) => {
+    const baker = beside(home, 380, 130);
+    const errand = on(phone).rest(60).go(baker, walk).rest(3, { every: 45, error: 5 });
+    const left = errand.now;
+    const { moves, line, ...track } = read(errand.go(beside(baker, 1900, 600), car).rest(60));
+    expect(told({ ...track, line, moves })).toBe('home, walking, vehicle, somewhere');
+    const [walked, drove] = moves;
+    expect(walked?.distanceM).toBeGreaterThan(330);
+    expect(walked?.distanceM).toBeLessThan(520);
+    expect(drove?.distanceM).toBeGreaterThan(1800);
+    expect(drove?.distanceM).toBeLessThan(2150);
+    // Both have the moment and the position at which he drove off, so the line goes on.
+    expect(between(drove?.from, left)).toBeLessThan(1.2);
+    expect(walked?.to).toEqual(drove?.from);
+    expect(line.map(({ at }) => at)).toContainEqual(drove?.from);
+  });
+
+  it.each(phones)('some steps to the bus and from it belong to the ride (phone %i)', (phone) => {
+    const stopHere = onFoot(home, 2);
+    const ride = on(phone).rest(60).go(stopHere, walk).go(far, bus);
+    const track = read(ride.go(onFoot(far, 3), walk).rest(60));
+    expect(told(track)).toBe('home, vehicle, somewhere');
+  });
+
+  it.each(phones)('longer walks before and after it do not (phone %i)', (phone) => {
+    const ride = on(phone).rest(60).go(onFoot(home, 8), walk).go(far, bus);
+    const track = read(ride.go(onFoot(far, 6.5), walk).rest(60));
+    expect(told(track)).toBe('home, walking, vehicle, walking, somewhere');
+  });
+
+  it.each(phones)('changing from the bus to the metro is one ride (phone %i)', (phone) => {
+    const change = onFoot(beside(home, 4000, 0), 1);
+    const ride = on(phone)
+      .rest(60)
+      .go(beside(home, 4000, 0), bus)
+      .go(change, walk);
+    expect(told(read(ride.go(far, { kmh: 45 }).rest(60)))).toBe('home, vehicle, somewhere');
+  });
+
+  it.each(phones)('in a jam the phone now and then believes that somebody walks (phone %i)', (phone) => {
+    const jam = on(phone)
+      .rest(60)
+      .go(beside(home, 2500, 1500), car);
+    for (let i = 1; i <= 5; i += 1) {
+      const at = beside(home, 2500 + i * 60, 1500);
+      jam.rest(4, { every: 45, error: 10, says: 'vehicle' }).go(at, { kmh: 5, says: 'walking' });
+    }
+    expect(told(read(jam.go(far, car).rest(60)))).toBe('home, vehicle, somewhere');
+  });
+
+  it.each(phones)('on a walk it now and then believes that somebody rides (phone %i)', (phone) => {
+    const track = on(phone).rest(60);
+    for (let i = 1; i <= 6; i += 1) {
+      const from = onFoot(home, i * 5);
+      track.go(from, walk).go(onFoot(from, 1), { ...walk, says: 'vehicle' });
+    }
+    expect(told(read(track.rest(60)))).toBe('home, walking, somewhere');
+  });
 });
 
 describe('what nobody knows', () => {

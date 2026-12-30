@@ -39,6 +39,7 @@ class _EditMedScreenState extends ConsumerState<EditMedScreen> {
     if (!_needsYes) return;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+      // check:ignore this page has opened just now
       final agreed = await ensureHealthConsent(context);
       if (mounted && !agreed) fbGoBack(context);
     });
@@ -269,7 +270,7 @@ class _EditorState extends ConsumerState<_Editor> {
       await work();
     } on ApiError catch (error) {
       if (!mounted) return;
-      if (error.details['consent'] == 'health') {
+      if (error.details['consent'] == 'health' && context.isInFront) {
         // Taken back on another phone since.
         final agreed = await context.push<bool>(Links.healthConsent);
         if (mounted && (agreed ?? false)) await _send(work);

@@ -18,7 +18,8 @@ class ListsScreen extends ConsumerWidget {
       final id = await ref
           .read(listWriterProvider)
           .create(answer.kind, answer.title);
-      if (context.mounted) unawaited(context.push(Links.list(id)));
+      if (!context.mounted) return;
+      whenInFront(context, () => unawaited(context.push(Links.list(id))));
     }
 
     final answer = ref.watch(listsProvider);

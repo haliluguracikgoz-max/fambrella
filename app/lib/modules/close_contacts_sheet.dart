@@ -90,7 +90,7 @@ class _CloseContactsSheetState extends ConsumerState<_CloseContactsSheet>
           );
       await ref.read(familyProvider.notifier).refresh();
     });
-    if (isSaved && mounted) Navigator.of(context).pop();
+    if (isSaved && mounted) closeFbSheet(context);
   }
 
   @override
