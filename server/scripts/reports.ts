@@ -147,7 +147,9 @@ async function remove(id: string, yes: boolean): Promise<void> {
   const { about } = report.content;
   const what = thing(report);
   if (!what)
-    return say('This report is about a person. There is nothing to remove, only an account to suspend.');
+    return say(
+      'This report is about a person. There is nothing to remove, only an account to suspend or to close.',
+    );
   if (!(await isStillThere(desk, report))) {
     return say(`The ${what} is gone already. Nothing is to be removed.`);
   }
