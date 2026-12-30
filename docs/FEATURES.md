@@ -45,10 +45,11 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 - Afterwards the position and track of that time stay readable for those who could see them, like history. Nothing new is added.
 
 ## 6. Inactivity
-- Off until switched on for a member. No sign of activity (unlocking, movement of the phone, using the app) for **4 h** between **09:00 and 22:00** starts an escalation. Only the time between these hours counts, so the first question comes at 13:00 at the earliest:
+- Off until switched on for a member. No sign of activity (unlocking, walking with the phone, a phone call made or answered, a touch in the app) for **4 h** between **09:00 and 22:00** starts an escalation. Only the time between these hours counts, so the first question comes at 13:00 at the earliest:
   1. the person is asked "İyi misin?", again after 5 min with a louder sound;
   2. **10 min** after the first question without an answer: the close contacts;
   3. **20 min** after it: the whole family, and the close contacts once more, now critically.
+- Only what a person does counts, never what appears on the screen by itself (`NATIVE.md`, "What counts as 'used the phone'"). Nobody can tell **who** does it: a phone that somebody else takes along or uses looks used, and the page where it is switched on says so.
 - Any activity or answer ends it and tells whoever was already alerted. A phone without connection is reported as "telefonuna ulaşılamıyor", never as "hareketsiz": while it cannot be reached no question starts (10 applies), and when it is lost during a question the others are told exactly that.
 
 ## 7. "Nasılsın?" and "İyiyim"
