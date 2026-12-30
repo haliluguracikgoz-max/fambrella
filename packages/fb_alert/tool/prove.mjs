@@ -6,7 +6,8 @@
 //   node packages/fb_alert/tool/prove.mjs <harness.apk, or - when it is installed> <step> [step …]
 //   node packages/fb_alert/tool/prove.mjs steps                                    what there is
 //
-// ADB_SERIAL chooses the phone, PROOF_DIR where the pictures go. "tidy" at the end puts the phone back in order.
+// ADB_SERIAL chooses the phone, PROOF_DIR where the pictures go. EMULATOR is the whole command that starts a virtual
+// phone, for the steps that restart it. "tidy" at the end puts the phone back in order.
 
 import { execFile, spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -265,7 +266,16 @@ const cardIsThere = (ms = 8000) => until(async () => (await front()).includes('A
 
 /** Restarts the phone and waits until Android says that it has started. */
 async function restart() {
-  await adb(['reboot']);
+  if (process.env.EMULATOR) {
+    // The graphics of a virtual phone do not always survive a restart from within. So it is switched off and on again.
+    const [program, ...options] = process.env.EMULATOR.split(' ');
+    await sh('reboot -p');
+    await until(async () => (await adb(['get-state'])) !== 'device', 60_000, 1000);
+    await sleep(5000);
+    spawn(program, options, { detached: true, stdio: 'ignore' }).unref();
+  } else {
+    await adb(['reboot']);
+  }
   await sleep(5000);
   await adb(['wait-for-device']);
   await until(async () => (await sh('getprop sys.boot_completed')) === '1', 240_000, 1000);
