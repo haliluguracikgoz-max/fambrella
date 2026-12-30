@@ -154,11 +154,11 @@ Quando você apaga a conta, seus dados são apagados imediatamente do sistema em
 - **Registros técnicos e e-mails já enviados:** no máximo 30 dias.
 - **Itens em comum:** os lugares, os compromissos do calendário e os itens de lista que você adicionou para a família{{#health}}, e os remédios que você cadastrou para outra pessoa,{{/health}} continuam na família, sem o seu nome.
 - **Sua saída da família:** aparece com seu nome por 7 dias na atividade e nas notificações da família; depois é apagada.
-- **Seu nome nos dados de outras pessoas:** as mensagens que outras pessoas escreveram e as notificações e os registros de SOS sobre elas podem citar você, por exemplo, se você encerrou o SOS de uma criança. Ficam enquanto estiverem guardados para essas pessoas: notificações e registros de SOS por 90 dias, mensagens até serem apagadas.
-- **Notificações a caminho:** as que foram enviadas ao celular de outra pessoa e ainda não chegaram, por exemplo, que um SOS terminou, ficam por no máximo 5 dias.
-- **Denúncias:** as que você nos enviou e as que recebemos sobre você, suas mensagens ou suas fotos ficam sem o seu nome, mas com o texto, a foto ou a gravação que foi denunciada. Nós as apagamos 90 dias depois do fim da análise ou, no máximo, um ano depois de recebidas.
+- **Seu nome ou seu telefone nos dados de outras pessoas:** as mensagens e outros dados que outras pessoas escreveram, assim como as notificações e os registros de SOS delas, podem citar você, por exemplo, se você encerrou o SOS de um adolescente ou recebeu um SMS durante um SOS. Ficam enquanto estiverem guardados para essas pessoas: notificações e registros de SOS por 90 dias, o restante até ser apagado.
+- **Notificações a caminho:** as que foram enviadas ao celular de outra pessoa e ainda não chegaram, por exemplo, o aviso de que um SOS terminou, ficam por no máximo 5 dias.
+- **Denúncias:** as que você nos enviou e as que recebemos sobre você, suas mensagens ou suas fotos ficam guardadas sem o seu nome, mas com o texto, a foto ou a gravação que foi denunciada. Nós as apagamos 90 dias depois do fim da análise ou, no máximo, um ano depois de recebidas.
 {{#billing}}
-- **Registro da assinatura:** seu código de licença, as datas da assinatura e o número da compra ficam por 12 meses depois do fim dos dias grátis ou do período pago. Se, nesse período, você criar uma conta de novo com o mesmo e-mail, é assim que reconhecemos sua assinatura, e os dias grátis não começam outra vez.
+- **Registro da assinatura:** seu código de licença, as datas da assinatura e o número da compra ficam por 12 meses depois do fim dos dias grátis ou do período pago. Se, nesse período, você criar uma conta de novo com o mesmo e-mail, é assim que reconhecemos sua assinatura, e os dias grátis não começam outra vez. O Google Play e a RevenueCat guardam os dados da compra segundo as próprias regras.
 {{/billing}}
 - **Registros exigidos por lei:** se a lei nos obrigar a guardar um registro, guardamos só esse registro e só pelo tempo exigido.
 

@@ -53,11 +53,11 @@ Sua conta e os dados abaixo são apagados na hora ou, se você tiver um SOS em a
 | **Registros técnicos e e-mails já enviados** | Para manter a segurança e encontrar falhas | No máximo 30 dias |
 | **Itens em comum:** lugares, compromissos do calendário e itens de lista que você adicionou para a família{{#health}}, e os remédios que você cadastrou para outra pessoa{{/health}} | Porque sua família continua usando | Até sua família apagar, sem o seu nome |
 | **Sua saída da família**, com seu nome | Para sua família saber com quem não pode mais contar | 7 dias |
-| **Seu nome nos dados de outras pessoas:** nas mensagens que elas escreveram e nas notificações e nos registros de SOS sobre elas | Porque esses dados são de outras pessoas | Notificações e registros de SOS por 90 dias, mensagens até serem apagadas |
-| **Notificações a caminho do celular de outra pessoa**, por exemplo, que um SOS terminou | Para ninguém ir atrás de uma emergência que já acabou | No máximo 5 dias |
+| **Seu nome ou seu telefone nos dados de outras pessoas:** nas mensagens e em outros dados que elas escreveram e nas notificações e nos registros de SOS sobre elas | Porque esses dados são de outras pessoas | Notificações e registros de SOS por 90 dias, o restante até ser apagado |
+| **Notificações a caminho do celular de outra pessoa**, por exemplo, o aviso de que um SOS terminou | Para que ninguém reaja a uma emergência que já terminou | No máximo 5 dias |
 | **Denúncias:** as que você nos enviou e as que recebemos sobre você, suas mensagens ou suas fotos, sem o seu nome, mas com o texto, a foto ou a gravação que foi denunciada | Para investigar abusos | Até 90 dias depois do fim da análise; ao todo, no máximo um ano |
 {{#billing}}
-| **Registro da assinatura:** o código de licença que geramos a partir do seu e-mail, sem revelar o endereço, as datas da assinatura e o número da compra | Para reconhecer sua assinatura se você voltar com o mesmo e-mail e para que os dias grátis não comecem outra vez | Até 12 meses depois do fim dos dias grátis ou do período pago |
+| **Registro da assinatura:** o código de licença que geramos a partir do seu e-mail, sem revelar o endereço, as datas da assinatura e o número da compra | Para reconhecer sua assinatura se você voltar com o mesmo e-mail e para que os dias grátis não comecem outra vez | Até 12 meses depois do fim dos dias grátis ou do período pago; o Google Play e a RevenueCat guardam os dados da compra segundo as próprias regras |
 {{/billing}}
 
 ## Apagar só alguns dados {#part}

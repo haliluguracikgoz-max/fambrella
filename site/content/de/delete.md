@@ -53,11 +53,11 @@ Dein Konto und die unten genannten Daten werden sofort gelöscht, deine Fotos un
 | **Technische Protokolle und schon verschickte E-Mails** | Für die Sicherheit und um Fehler zu finden | Höchstens 30 Tage |
 | **Gemeinsame Einträge:** Orte, Termine und Listeneinträge, die du für deine Familie angelegt hast{{#health}}, und Medikamente, die du für jemand anderen eingetragen hast{{/health}} | Weil deine Familie sie weiter nutzt | Bis deine Familie sie löscht, ohne deinen Namen |
 | **Deine Abmeldung aus der Familie**, mit deinem Namen | Damit deine Familie weiß, auf wen sie nicht mehr zählen kann | 7 Tage |
-| **Dein Name in den Daten anderer:** in Nachrichten, die sie geschrieben haben, und in Benachrichtigungen und SOS-Einträgen über sie | Weil diese Daten anderen gehören | Benachrichtigungen und SOS-Einträge 90 Tage, Nachrichten, bis sie gelöscht werden |
+| **Dein Name oder deine Telefonnummer in den Daten anderer:** in Nachrichten und Einträgen, die sie geschrieben haben, und in Benachrichtigungen und SOS-Einträgen über sie | Weil diese Daten anderen gehören | Benachrichtigungen und SOS-Einträge 90 Tage, alles andere, bis es gelöscht wird |
 | **Benachrichtigungen, die noch zum Handy einer anderen Person unterwegs sind**, zum Beispiel dass ein SOS vorbei ist | Damit niemand auf einen Notfall reagiert, der schon vorbei ist | Höchstens 5 Tage |
 | **Was uns gemeldet wurde:** was du uns gemeldet hast und was andere über dich, deine Nachrichten oder deine Fotos gemeldet haben, ohne deinen Namen, aber mit dem Text, dem Foto oder der Aufnahme, um die es geht | Um zu prüfen, ob Fambrella missbraucht wird | Nach der Prüfung noch 90 Tage, insgesamt höchstens ein Jahr |
 {{#billing}}
-| **Angaben zum Abo:** der Zeitraum deines Abos, die Nummer des Kaufs und der Lizenzcode, den wir aus deiner E-Mail-Adresse erzeugen und der sie nicht verrät | Damit wir dein Abo erkennen, wenn du mit derselben Adresse zurückkommst, und die kostenlosen Tage nicht noch einmal beginnen | Bis 12 Monate nach dem Ende der kostenlosen Tage oder der bezahlten Zeit |
+| **Angaben zum Abo:** der Zeitraum deines Abos, die Nummer des Kaufs und der Lizenzcode, den wir aus deiner E-Mail-Adresse erzeugen und der sie nicht verrät | Damit wir dein Abo erkennen, wenn du mit derselben Adresse zurückkommst, und die kostenlosen Tage nicht noch einmal beginnen | Bis 12 Monate nach dem Ende der kostenlosen Tage oder der bezahlten Zeit; Google Play und RevenueCat speichern die Daten zum Kauf nach ihren eigenen Regeln |
 {{/billing}}
 
 ## Nur einzelne Daten löschen {#part}

@@ -53,11 +53,11 @@ Your account and the data below are deleted immediately (or, if you have an SOS 
 | **Technical logs and emails already sent** | To keep the service secure and find errors | Up to 30 days |
 | **Shared entries:** places, calendar entries and list items you added for your family{{#health}}, and medicines you entered for someone else{{/health}} | Because your family still uses them | Until your family deletes them, without your name |
 | **That you left the family**, with your name | So your family knows who they can no longer rely on | 7 days |
-| **Your name in other people’s records:** in messages they wrote, and in notifications and SOS records about them | Because these records belong to others | Notifications and SOS records for 90 days, messages until they’re deleted |
+| **Your name or phone number in other people’s records:** in messages and entries they wrote, and in notifications and SOS records about them | Because these records belong to others | Notifications and SOS records for 90 days, everything else until it’s deleted |
 | **Notifications on their way to someone else’s phone**, for example that an SOS has ended | So nobody responds to an emergency that’s already over | Up to 5 days |
 | **Reports to us:** reports you sent us, and reports about you, your messages or your photos, without your name, but with the text, photo or recording that was reported | To look into abuse | Until 90 days after our review ends, but no longer than one year |
 {{#billing}}
-| **Subscription record:** the licence code that we generate from your email address and that doesn’t reveal it, the dates of your subscription and the purchase number | So that your subscription is recognised if you come back with the same address, and the free period doesn’t start a second time | Until 12 months after the end of your free period or of the time you’ve paid for |
+| **Subscription record:** the licence code that we generate from your email address and that doesn’t reveal it, the dates of your subscription and the purchase number | So that your subscription is recognised if you come back with the same address, and the free period doesn’t start a second time | Until 12 months after the end of your free period or of the time you’ve paid for; Google Play and RevenueCat keep their record of the purchase under their own rules |
 {{/billing}}
 
 ## Deleting only some of your data {#part}

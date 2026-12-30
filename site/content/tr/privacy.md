@@ -153,11 +153,11 @@ Hesabını sildiğinde bilgilerin kullandığımız sistemden hemen (süren bir 
 - **Teknik kayıtlar ve gönderilmiş e-postalar:** en çok 30 gün.
 - **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri{{#health}} ile başkası için girdiğin ilaçlar{{/health}} ailede kalır, ama adın silinir.
 - **Aileden ayrıldığın bilgisi:** ailenin akışında ve bildirimlerinde adınla birlikte 7 gün durur, sonra silinir.
-- **Başkalarının kayıtlarında geçen adın:** başkalarının yazdığı mesajlarda, onlarla ilgili bildirimlerde ve SOS kayıtlarında adın geçebilir, örneğin bir çocuğun SOS’unu sen bitirdiysen. Bunlar o kişiler için saklandığı sürece durur: bildirimler ve SOS kayıtları 90 gün, mesajlar silinene kadar.
+- **Başkalarının kayıtlarında geçen adın ve telefon numaran:** başkalarının yazdığı mesajlarda ve girdiği kayıtlarda, başkalarıyla ilgili bildirimlerde ve SOS kayıtlarında adın ya da numaran geçebilir, örneğin bir çocuğun SOS’unu sen bitirdiysen ya da bir SOS sırasında sana SMS geldiyse. Bu kayıtlar o kişiler için saklandığı sürece durur: bildirimler ve SOS kayıtları 90 gün, diğerleri silinene kadar.
 - **Henüz ulaşmamış bildirimler:** başka birinin telefonuna gönderilmiş olanlar, örneğin bir SOS’un bittiği bilgisi, en çok 5 gün durur.
-- **Bize bildirilenler:** senin bize bildirdiklerin ve seninle, mesajlarınla ya da fotoğraflarınla ilgili bildirilenler adın olmadan kalır; bildirilen yazı, fotoğraf ya da ses kaydı ise içinde durur. Bunları incelememiz bittikten 90 gün sonra, en geç de bize ulaştıktan 1 yıl sonra sileriz.
+- **Bize bildirilenler:** senin bize bildirdiklerin ve başkalarının seninle, mesajlarınla ya da fotoğraflarınla ilgili bildirdikleri, adın olmadan, ama bildirilen yazı, fotoğraf ya da ses kaydıyla birlikte kalır. Bunları incelememiz bittikten 90 gün sonra, en geç de bize ulaştıktan 1 yıl sonra sileriz.
 {{#billing}}
-- **Abonelik kaydı:** lisans kodun, abonelik tarihlerin ve satın almanın numarası, ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay durur. Bu süre içinde aynı adresle yeniden hesap açarsan aboneliğin böyle tanınır, ücretsiz süre de ikinci kez başlamaz.
+- **Abonelik kaydı:** lisans kodun, abonelik tarihlerin ve satın almanın numarası, ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay durur. Bu süre içinde aynı adresle yeniden hesap açarsan aboneliğin böyle tanınır, ücretsiz süre de ikinci kez başlamaz. Google Play ve RevenueCat satın alma kaydını kendi kurallarına göre saklar.
 {{/billing}}
 - **Yasal kayıtlar:** yasa bir kaydı saklamamızı gerektirirse yalnızca o kaydı ve yalnızca yasadaki süre kadar tutarız.
 

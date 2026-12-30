@@ -53,11 +53,11 @@ Hesabın ve aşağıdaki bilgilerin hemen (süren bir SOS’un varsa o bitince),
 | **Teknik kayıtlar ve gönderilmiş e-postalar** | Güvenliği sağlamak ve hataları bulmak için | En çok 30 gün |
 | **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri{{#health}} ile başkası için girdiğin ilaçlar{{/health}} | Ailen kullanmaya devam ettiği için | Ailen silene kadar, senin adın olmadan |
 | **Aileden ayrıldığın bilgisi**, adınla birlikte | Ailen artık kimden yardım bekleyemeyeceğini bilsin diye | 7 gün |
-| **Başkalarının kayıtlarında geçen adın:** yazdıkları mesajlarda, onlarla ilgili bildirimlerde ve SOS kayıtlarında | Bu kayıtlar başkalarına ait olduğu için | Bildirimler ve SOS kayıtları 90 gün, mesajlar silinene kadar |
-| **Başka birinin telefonuna henüz ulaşmamış bildirimler**, örneğin bir SOS’un bittiği bilgisi | Kimse bitmiş bir alarmın peşinden gitmesin diye | En çok 5 gün |
-| **Bize bildirilenler:** senin bize bildirdiklerin ve seninle, mesajlarınla ya da fotoğraflarınla ilgili bildirilenler; adın olmadan, ama bildirilen yazı, fotoğraf ya da ses kaydıyla birlikte | Kötüye kullanımı incelemek için | İncelememiz bitince 90 gün daha, toplamda en çok 1 yıl |
+| **Başkalarının kayıtlarında geçen adın ve telefon numaran:** yazdıkları mesajlarda ve girdikleri kayıtlarda, kendileriyle ilgili bildirimlerde ve SOS kayıtlarında | Bu kayıtlar başkalarına ait olduğu için | Bildirimler ve SOS kayıtları 90 gün, diğerleri silinene kadar |
+| **Başka birinin telefonuna henüz ulaşmamış bildirimler**, örneğin bir SOS’un bittiği bilgisi | Kimse bitmiş bir SOS için yola çıkmasın diye | En çok 5 gün |
+| **Bize bildirilenler:** senin bize bildirdiklerin ve başkalarının seninle, mesajlarınla ya da fotoğraflarınla ilgili bildirdikleri; adın olmadan, ama bildirilen yazı, fotoğraf ya da ses kaydıyla birlikte | Kötüye kullanımı incelemek için | İncelememiz bitince 90 gün daha, toplamda en çok 1 yıl |
 {{#billing}}
-| **Abonelik kaydı:** e-posta adresinden ürettiğimiz, adresini göstermeyen lisans kodu, abonelik tarihleri ve satın almanın numarası | Aynı adresle dönersen aboneliğin tanınsın, ücretsiz süre ikinci kez başlamasın diye | Ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay |
+| **Abonelik kaydı:** e-posta adresinden ürettiğimiz, adresini göstermeyen lisans kodu, abonelik tarihleri ve satın almanın numarası | Aynı adresle dönersen aboneliğin tanınsın, ücretsiz süre ikinci kez başlamasın diye | Ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay; Google Play ve RevenueCat satın alma kaydını kendi kurallarına göre saklar |
 {{/billing}}
 
 ## Hesabını silmeden {#part}

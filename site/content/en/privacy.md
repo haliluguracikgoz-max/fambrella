@@ -154,11 +154,11 @@ When you delete your account, your data is deleted from the live system immediat
 - **Technical logs and emails already sent:** up to 30 days.
 - **Shared entries:** places, calendar entries and list items you added for your family{{#health}}, and medicines you entered for someone else,{{/health}} stay with the family, without your name.
 - **That you left the family:** this stays in the family’s activity and notifications for 7 days, with your name, and is then deleted.
-- **Your name in other people’s records:** messages that others wrote, and notifications and SOS records about them, may mention you, for example if you ended a child’s SOS. They stay for as long as they’re kept for those people: notifications and SOS records for 90 days, messages until they’re deleted.
+- **Your name or phone number in other people’s records:** messages and entries that others wrote, and notifications and SOS records about them, may mention you, for example if you ended a child’s SOS or got a text message during an SOS. They stay for as long as they’re kept for those people: notifications and SOS records for 90 days, everything else until it’s deleted.
 - **Notifications on their way:** anything already sent to someone else’s phone that hasn’t arrived yet, for example that an SOS has ended, stays for up to 5 days.
 - **Reports to us:** reports you sent us, and reports about you, your messages or your photos, stay without your name, but with the text, photo or recording that was reported. We delete them 90 days after our review ends, and in any case no later than one year after we received them.
 {{#billing}}
-- **Subscription record:** your licence code, the dates of your subscription and the purchase number stay for 12 months after the end of your free period or of the time you’ve paid for. If you create an account with the same address again during this time, this is how we recognise your subscription; the free period doesn’t start a second time.
+- **Subscription record:** your licence code, the dates of your subscription and the purchase number stay for 12 months after the end of your free period or of the time you’ve paid for. If you create an account with the same address again during this time, this is how we recognise your subscription; the free period doesn’t start a second time. Google Play and RevenueCat keep their record of the purchase under their own rules.
 {{/billing}}
 - **Legal records:** if the law requires us to keep a record, we keep only that record, and only for the period required.
 
