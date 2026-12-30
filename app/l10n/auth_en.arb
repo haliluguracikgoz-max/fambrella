@@ -1,0 +1,24 @@
+{
+  "@@locale": "en",
+  "authWelcomeTitle": "Your family, under one umbrella",
+  "authWelcomeBody": "See where your loved ones are, know that they’re well, and reach each other when it matters.",
+  "authStart": "Continue with email",
+  "authLanguage": "Language",
+  "authEmailTitle": "Your email address",
+  "authEmailBody": "We’ll send you a six-digit code to sign in. No password.",
+  "authEmailField": "Email",
+  "authEmailInvalid": "This address looks incomplete. Please check it.",
+  "authSendCode": "Send code",
+  "authCodeTitle": "Enter the code",
+  "authCodeBody": "We sent a code to {email}. It’s valid for 10 minutes.",
+  "authResend": "Send a new code",
+  "authResendIn": "New code in {time}",
+  "@authResendIn": {
+    "description": "Counts down until a new code may be asked for: 0:42."
+  },
+  "authResent": "A new code is on its way",
+  "authOtherEmail": "Use another email",
+  "authNoMail": "If it doesn’t arrive, check your spam folder.",
+  "authRemovedTitle": "This phone was signed out",
+  "authRemovedBody": "The session was ended from another phone or by a family admin."
+}

@@ -1,0 +1,5 @@
+{
+  "@@locale": "tr",
+  "todayEmpty": "Bugün sakin",
+  "todayDone": "{n, plural, other{{n} tamamlandı}}"
+}

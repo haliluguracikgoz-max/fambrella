@@ -1,0 +1,121 @@
+import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_icons.dart';
+import 'package:flutter/material.dart';
+
+/// On and off. Blue when on, so that it never competes with the yellow accent.
+class FbSwitch extends StatelessWidget {
+  const FbSwitch({required this.value, required this.onChanged, super.key});
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final off = c.isDark ? const Color(0xFF3A4763) : const Color(0xFFC3CAD8);
+    final track = value ? c.rain : off;
+    return Semantics(
+      toggled: value,
+      enabled: onChanged != null,
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+      child: GestureDetector(
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: AnimatedOpacity(
+          opacity: onChanged == null ? 0.5 : 1,
+          duration: FbMotion.fast,
+          child: AnimatedContainer(
+            duration: FbMotion.fast,
+            curve: FbMotion.ease,
+            width: 50,
+            height: 30,
+            padding: const EdgeInsets.all(3),
+            decoration: ShapeDecoration(
+              color: track,
+              shape: const StadiumBorder(),
+            ),
+            alignment: value
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: value && c.isDark ? FbColors.inkOnTint : Colors.white,
+              ),
+              child: const SizedBox.square(dimension: 24),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A round check for things that get done: tasks, shopping, doses.
+class FbCheck extends StatelessWidget {
+  const FbCheck({
+    required this.value,
+    required this.onChanged,
+    required this.label,
+    super.key,
+  });
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  /// Spoken: what is checked.
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      checked: value,
+      label: label,
+      enabled: onChanged != null,
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: SizedBox.square(
+          dimension: FbSize.touch,
+          child: Center(child: FbCheckMark(value: value)),
+        ),
+      ),
+    );
+  }
+}
+
+/// Only the circle, for a row that is itself what one touches.
+class FbCheckMark extends StatelessWidget {
+  const FbCheckMark({required this.value, super.key});
+
+  final bool value;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AnimatedContainer(
+      duration: FbMotion.fast,
+      width: 26,
+      height: 26,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: value ? c.safe : c.card,
+        border: Border.all(
+          color: value
+              ? c.safe
+              : c.inkSoft.withValues(alpha: c.isDark ? 0.7 : 0.5),
+          width: 1.5,
+        ),
+      ),
+      child: AnimatedOpacity(
+        opacity: value ? 1 : 0,
+        duration: FbMotion.fast,
+        child: Icon(
+          FbIcons.check,
+          size: 16,
+          color: c.isDark ? FbColors.inkOnTint : Colors.white,
+        ),
+      ),
+    );
+  }
+}

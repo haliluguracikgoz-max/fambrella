@@ -1,0 +1,112 @@
+import 'dart:async';
+
+import 'package:app_links/app_links.dart';
+import 'package:fambrella/app/link_opener.dart';
+import 'package:fambrella/core/l10n/language_controller.dart';
+import 'package:fambrella/domain/session/device_info.dart';
+import 'package:fambrella/modules/modules.dart';
+
+/// Links to our website that Android hands to the app. The first one may have opened it.
+final websiteLinksProvider = Provider<Stream<Uri>>(
+  (ref) => AppLinks().uriLinkStream,
+);
+
+/// What happens besides the screens: connecting while the app is visible, following
+/// sign-in and sign-out, passing on links and the language.
+class AppController {
+  AppController(this._ref) {
+    _ref
+      ..listen(sessionProvider, _onSession)
+      ..listen(languageProvider, (_, language) {
+        unawaited(_tellServer({'lang': language.code}));
+      });
+    final events = _core.events.listen(_onNative);
+    final links = _ref
+        .read(websiteLinksProvider)
+        .listen((uri) => _links.open('$uri'));
+    _ref
+      ..onDispose(events.cancel)
+      ..onDispose(links.cancel);
+  }
+
+  final Ref _ref;
+
+  FbCore get _core => _ref.read(fbCoreProvider);
+  LinkOpener get _links => _ref.read(linkOpenerProvider);
+  SessionController get _session => _ref.read(sessionProvider.notifier);
+  bool get _signedIn => _ref.read(sessionProvider) is SignedIn;
+
+  /// After the first frame.
+  Future<void> begin() async {
+    await quietly(() async {
+      final link = await _core.takeLaunchLink();
+      if (link != null) _links.open(link);
+    });
+    if (_signedIn) await _enter(isNew: false);
+  }
+
+  /// The app is on screen again.
+  void shown() {
+    _ref.read(dayProvider.notifier).check();
+    if (!_signedIn) return;
+    _ref.read(liveProvider).start();
+    _ref.read(outboxProvider).kick();
+    unawaited(quietly(_core.reportActivity));
+  }
+
+  /// Another app is in front: the native side goes on alone.
+  void hidden() => _ref.read(liveProvider).stop();
+
+  Future<void> _enter({required bool isNew}) async {
+    _ref.read(liveProvider).start();
+    unawaited(_ref.read(outboxProvider).load());
+    if (!isNew) {
+      unawaited(quietly(_session.configureNative));
+      unawaited(quietly(_session.reload));
+    }
+    unawaited(quietly(_core.reportActivity));
+    unawaited(quietly(_followTimezone));
+    for (final module in _ref.read(featureModulesProvider)) {
+      if (isNew) await quietly(() async => module.onSignedIn?.call(_ref));
+      await quietly(() async => module.onStart?.call(_ref));
+    }
+  }
+
+  void _onSession(Session? before, Session now) {
+    if (before is! SignedIn && now is SignedIn) {
+      unawaited(_enter(isNew: true));
+    } else if (before is SignedIn && now is! SignedIn) {
+      _ref.read(liveProvider).stop();
+      for (final module in _ref.read(featureModulesProvider)) {
+        unawaited(quietly(() async => module.onSignedOut?.call(_ref)));
+      }
+    }
+  }
+
+  void _onNative(FbEvent event) {
+    switch (event) {
+      case LinkOpened(:final link):
+        _links.open(link);
+      case SessionRevoked():
+        unawaited(_session.end(wasRemoved: true));
+      case EnvelopeReceived() || ProtectionChanged():
+        break;
+    }
+  }
+
+  /// Reminders are planned in the time zone of the person.
+  Future<void> _followTimezone() async {
+    final device = await _ref.read(deviceInfoProvider.future);
+    final timezone = device['timezone'];
+    final known = _ref.read(userProvider)?.timezone;
+    if (known != null && timezone is String && timezone != known) {
+      await _tellServer({'timezone': timezone});
+    }
+  }
+
+  Future<void> _tellServer(Json changes) async {
+    if (_signedIn) await quietly(() => _session.updateMe(changes));
+  }
+}
+
+final appControllerProvider = Provider<AppController>(AppController.new);
