@@ -4,12 +4,13 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import online.fambrella.core.internal.PhoneState
+import online.fambrella.core.internal.notify.ServiceNotice
 
 /**
  * The few plain values that are needed at once when the process starts, before the encrypted storage is open, or
  * that are written often. Nothing personal: language, times, counters.
  */
-internal class Prefs(context: Context) {
+internal class Prefs(context: Context) : ServiceNotice.Memory {
     /** [context] has to be the one whose storage can be read before the first unlock. */
     private val p: SharedPreferences = context.getSharedPreferences("fb_core", Context.MODE_PRIVATE)
 
@@ -81,6 +82,11 @@ internal class Prefs(context: Context) {
     var generation: String?
         get() = p.getString("generation", null)
         set(value) = p.edit { putString("generation", value) }
+
+    /** What the permanent notification showed last. It names nobody. */
+    override var look: String?
+        get() = p.getString("look", null)
+        set(value) = p.edit { putString("look", value) }
 
     /** When the app was last ended for a long time although it should have run. */
     var endedAt: Long

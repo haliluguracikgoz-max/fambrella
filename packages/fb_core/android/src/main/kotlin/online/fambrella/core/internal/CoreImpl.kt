@@ -585,7 +585,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     )
 
     private val notice: ServiceNotice = ServiceNotice(
-        app, notifier, channels, ::texts, { openings.intent(it, null) }, { FbButtonReceiver.noticeGone(app) },
+        app, notifier, channels, ::texts, { openings.intent(it, null) }, { FbButtonReceiver.noticeGone(app) }, prefs,
     )
 
     /** The person has wiped the permanent notification away. */
@@ -895,6 +895,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         vitals.clear()
         line.forget()
         notifier.removeAll()
+        notice.forget()
         step { faces.clear() }
         step { db.wipe() }
         step { storage.wipe() }
@@ -1000,14 +1001,14 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         }
         val quiet: Flow<Boolean> = ports.alerts.flatMapLatest { it?.quiet ?: flowOf(false) }.distinctUntilChanged()
         // A change of network takes a moment. That is no reason to make anybody look.
-        val mood = link.map { it.connected }.distinctUntilChanged().transformLatest { connected ->
-            if (!connected) {
+        val mood = combine(link.map { it.connected }, serviceHost.running, ::Pair).distinctUntilChanged().transformLatest { (connected, running) ->
+            if (connected) {
+                emit(ServiceNotice.Mood.Connected)
+            } else if (running) {
                 delay(NOTICE_CALM_MS)
                 emit(ServiceNotice.Mood.Connecting)
                 delay(NOTICE_OFFLINE_MS)
                 emit(ServiceNotice.Mood.Offline)
-            } else {
-                emit(ServiceNotice.Mood.Connected)
             }
         }
         val lines = serviceHost.workers.flatMapLatest { workers ->
