@@ -170,7 +170,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
             isRunning = isRunning.value,
         )
         // The worker reads the pace when it starts, so that comes first.
-        _pace.value = paceIn(now)
+        _pace.value = paceIn(now, access)
         _situation.value = now
         if (before.isSignedIn && before.isLocationOn != now.isLocationOn) {
             core.guards.refresh()
@@ -206,7 +206,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         }
     }
 
-    private fun paceIn(now: Situation): Pace {
+    private fun paceIn(now: Situation, access: Access): Pace {
         val usual = Pace()
         val tracking = core.config.value?.tracking
         val battery = core.device.battery()
@@ -220,7 +220,8 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
             shared = now.isShared,
             precise = now.mayExactly,
             thrifty = !battery.charging && battery.pct <= THRIFTY_PCT,
-            blind = !sensor.exists && !fences.isWatching.value,
+            hasSensor = sensor.exists,
+            hasFences = fences.isWatching.value && access.hasNetwork,
         )
     }
 

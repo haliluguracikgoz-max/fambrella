@@ -26,6 +26,8 @@ internal data class Access(
     val always: Boolean,
     /** The switch for location in the quick settings. */
     val isOn: Boolean,
+    /** Wi-Fi and masts may say where the phone is. Without that Google takes geofences but never hears of them again. */
+    val hasNetwork: Boolean,
 ) {
     companion object {
         /** Looks now. */
@@ -34,12 +36,14 @@ internal data class Access(
                 ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
             val exactly = may(ACCESS_FINE_LOCATION)
             val roughly = may(ACCESS_COARSE_LOCATION)
+            val manager = context.getSystemService(LocationManager::class.java)
             return Access(
                 exactly = exactly,
                 roughly = roughly,
                 // Before Android 10 there was only one permission for both.
                 always = if (Build.VERSION.SDK_INT < 29) roughly else may(ACCESS_BACKGROUND_LOCATION),
-                isOn = LocationManagerCompat.isLocationEnabled(context.getSystemService(LocationManager::class.java)),
+                isOn = LocationManagerCompat.isLocationEnabled(manager),
+                hasNetwork = manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER),
             )
         }
     }

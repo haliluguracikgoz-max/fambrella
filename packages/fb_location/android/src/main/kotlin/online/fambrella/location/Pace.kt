@@ -37,9 +37,13 @@ internal data class Pace(
     val precise: Boolean = true,
     /** The battery is nearly empty: being reachable matters more than a detailed track. */
     val thrifty: Boolean = false,
-    /** This phone has neither a sensor for motion nor geofences, so nothing tells when it leaves. */
-    val blind: Boolean = false,
+    /** What tells when the phone leaves: its sensor for significant motion, and the geofences of Google Play services. */
+    val hasSensor: Boolean = true,
+    val hasFences: Boolean = true,
 ) {
+    /** Nothing tells when it leaves. */
+    val isBlind: Boolean get() = !hasSensor && !hasFences
+
     /** True while somebody waits for every position. */
     val isWatched: Boolean get() = sos || liveSec != null
 }

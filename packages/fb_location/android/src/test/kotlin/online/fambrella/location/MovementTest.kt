@@ -267,7 +267,7 @@ class MovementTest {
         val left = day.now + 100
         day.waits(100, Sky.House).drives(12_000, 90.0).rests(20.0)
         val phone = Phone(day, hasSensor = false, hasFence = false).start()
-        phone.want(0, Pace(blind = true))
+        phone.want(0, Pace(hasSensor = false, hasFences = false))
         phone.live()
         assertTrue(phone.leavesAt(left) - left < Phone.PING_S + 45, "${phone.leavesAt(left) - left} s")
         assertTrue(phone.movement.rest?.isSure == true)
@@ -280,13 +280,31 @@ class MovementTest {
             val left = day.now
             day.drives(20_000, 90.0).rests(20.0)
             val phone = Phone(day, hasSensor = hasSensor, hasFence = false, hasNetwork = false).start()
-            phone.want(0, Pace(blind = !hasSensor))
+            phone.want(0, Pace(hasSensor = hasSensor, hasFences = false))
             phone.live(until = left)
             assertTrue(phone.satelliteSeconds < 240, "sensor $hasSensor: ${phone.satelliteSeconds} s in three hours")
             phone.live(from = left)
             val late = phone.leavesAt(left) - left
             assertTrue(late < if (hasSensor) 90 else 20 * 60, "sensor $hasSensor: noticed after $late s")
         }
+    }
+
+    @Test
+    fun `a lost Wi-Fi is a sign, also right after the arrival`() {
+        // Here it is the only one: no sensor, and nobody knows where Wi-Fi networks and masts are.
+        val day = Day().rests(10.0, wifi = 4)
+        val left = day.now
+        day.walks(700, 60.0).rests(3.0, wifi = 5)
+        val leftAgain = day.now
+        day.walks(900, 60.0).rests(5.0)
+        val phone = Phone(day, hasSensor = false, hasFence = false, hasNetwork = false).start()
+        phone.want(0, Pace(hasSensor = false, hasFences = false))
+        phone.live()
+        assertTrue(phone.leavesAt(left) - left <= 40, "${phone.leavesAt(left) - left} s")
+        val settled = phone.notes("rests").last { it < leftAgain }
+        assertTrue(leftAgain - settled < 120, "it has just settled, ${leftAgain - settled} s before")
+        // With the next ping, at the latest.
+        assertTrue(phone.leavesAt(leftAgain) - leftAgain <= Phone.PING_S + 40, "${phone.leavesAt(leftAgain) - leftAgain} s")
     }
 
     @Test
@@ -329,6 +347,23 @@ class MovementTest {
         phone.want(2400, Pace())
         phone.live(2400)
         assertTrue(phone.pointsBetween(2401, 3600).size in 1..2)
+    }
+
+    @Test
+    fun `whoever looks sees the first steps`() {
+        for (hasSensor in listOf(true, false)) for (hasNetwork in listOf(true, false)) for (seed in 1L..20) {
+            val day = Day().rests(30.0).walks(300, 0.0)
+            val left = 1800
+            val phone = Phone(day, Receiver(seed), hasSensor, hasFence = false, hasNetwork).start().live(until = 1200)
+            phone.want(1200, Pace(liveSec = 5, hasSensor = hasSensor, hasFences = false))
+            phone.live(1200)
+            val first = phone.pointsBetween(left, day.now).first { it.motion != Motion.Still }
+            val late = (first.fix.at - phone.at(left)) / 1000
+            assertTrue(late <= 45, "sensor $hasSensor, network $hasNetwork, phone $seed: $late s")
+            val steps = phone.pointsBetween(left + 40, day.now)
+            assertTrue(steps.zipWithNext().all { (a, b) -> b.fix.at - a.fix.at <= 12_000 }, "sensor $hasSensor: gaps")
+            assertTrue(phone.points.none { it.fix.at in phone.at(1200)..<phone.at(left) && it.motion != Motion.Still })
+        }
     }
 
     @Test
