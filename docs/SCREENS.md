@@ -107,8 +107,8 @@ The same picture with an empty disc. The ring closes, the faces answer one after
 ### `sos/running`, `sos/running-sms`: does somebody know?
 
 - The composition of `sos/rest` stays where it is; the disc is no longer a button, so it loses its fill: `sosSoft`, a ring of 4, the time since the start in 64 px tabular figures, "SOS açık" below. The ring breathes.
-- The title is always the best news so far: "Gönderiliyor", "Ailene ulaştı", "Nermin gördü" or "3 kişi gördü", "Ayşe geliyor" or "2 kişi geliyor". Its line: "4 dakika uzakta". Without internet: "SMS gönderiliyor", then "SMS gitti". If nobody was reached after 30 s: "Henüz kimseye ulaşılamadı", and the line sends you to the red button.
-- "Acil çağrı 112" is the one filled button. "Güvendeyim" has to be **held** for 2 s, the button fills from the start side; a short tap turns its label into "Basılı tut" for 3 s. Afterwards a toast says "Ailen güvende olduğunu biliyor" with "Yanlışlıkla bastım" as its action.
+- The title is always the best news so far: "Gönderiliyor", "Ailene ulaştı", "Nermin gördü" or "3 kişi gördü", "Ayşe geliyor" or "2 kişi geliyor". Its line: "4 dakika uzakta". Without internet: "SMS gönderiliyor", then "SMS gitti". If nobody was reached after 20 s: "Henüz kimseye ulaşılamadı", and the line sends you to the red button.
+- "Acil çağrı 112" is the one filled button. "Güvendeyim" has to be **held** for 2 s, the button fills from the start side, then the phone asks for its own lock, if it has one; a short tap turns its label into "Basılı tut" for 3 s. Afterwards a toast says "Ailen güvende olduğunu biliyor" with "Yanlışlıkla bastım" as its action.
 - No tab bar. Android's back leaves the page, the SOS goes on: a red strip "SOS açık · 1:24" under the clock of every screen leads back.
 - Never an error message here. What does not work is said as what happens instead.
 
@@ -116,13 +116,13 @@ The same picture with an empty disc. The ring closes, the faces answer one after
 
 - The alert first, over everything, then the page. "Geliyorum" answers and opens the page, "Ara" calls, "Acil çağrı 112" stays quiet.
 - The page is **home itself**: Zeynep's panel is red and hangs down, the map shows where she is and how she got there (line of 4 in `sos` with a white edge of 2), the canopy shows with the same small signs who has seen it and who is coming. Several emergencies are several red panels.
-- Sheet: title, the usual line, "Geliyorum" and "Ara" next to each other (56), then who is coming with minutes, then the emergency number with the coordinates to read out in tabular figures. After "Geliyorum" that button becomes "Yol tarifi". Pulled up: the track with times, and for admins "SOS bitti".
+- Sheet: title, the usual line, "Geliyorum" and "Ara" next to each other (56), then who is coming with minutes, then the emergency number with the coordinates to read out in tabular figures. After "Geliyorum" that button becomes "Yol tarifi". Pulled up: the track with times, and "SOS bitti" for admins, only when Zeynep is a child or an elder and never for a silent SOS.
 
 ### `sos/silent-start`, `sos/silent`, `sos/silent-people`, `sos/silent-alarm`
 
 - **Start**: nothing red, nothing that can be read from a distance: a disc of 168 in ink. It explains the ticks before they are needed; they can be tried here without telling anybody.
 - **Running** (`sos/silent`) looks exactly like the page of a shopping list, with the real components, in the person's language. The first three circles speak: one tick sent, two seen, three someone is coming. Nothing else on the page reacts, except that holding the title for 2 s ends the SOS after the phone's screen lock. Back leads to home, which shows nothing. Started from the tile, the widget or the watch, no page opens at all.
-- **Who gets it** (`sos/silent-people`): the row "Kime gider" is the same for everybody and shows **no value**, so that nobody can see from outside whether a choice was made. The phone asks for its screen lock before it opens; the page is black in the list of recent apps and closes when the app is left. At least one person stays chosen. No other screen, no notification, no export for others, no "Koruma durumu" mentions it.
+- **Who gets it** (`sos/silent-people`): the row "Kime gider" is the same for everybody and shows **no value**, so that nobody can see from outside whether a choice was made. The phone asks for its screen lock before it opens; the page is black in the list of recent apps and closes when the app is left. At least one person or contact stays chosen. No other screen, no notification, no export for others, no "Koruma durumu" mentions it.
 - **The others** (`sos/silent-alarm`) read the instruction before the name: "Arama, mesaj atma". Only "Konumu göster" leads on. The page behind it is `sos/received` without "Ara", with the same instruction as its line, and with the faces of those who were told.
 
 ### `sos/siren`, `sos/siren-running`, `sos/siren-alarm`
