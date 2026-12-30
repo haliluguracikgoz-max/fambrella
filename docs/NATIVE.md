@@ -147,6 +147,54 @@ It also shows every other envelope with `priority: 'critical'`, for example "Yar
 
 While a silent SOS runs on this phone, everything that makes a sound or shows itself is held back, also reminders, and the ringer is set to silent (to vibrate or volume 0 where Android does not allow more) and put back afterwards. Its SMS go to `sos.silentSmsRecipients`, never to `sos.smsRecipients`.
 
+What nobody would expect:
+
+- In total silence, or in a Do Not Disturb that lets no alarm through, Android neither plays the sound nor fills the screen, and no app can change that. The phone then says `failed` to the server within three seconds, and the alert lies on the lock screen as a notification.
+- The sound comes out of the loudspeaker at full volume also when headphones are connected, and quietly out of the headphones. During a call it is only a quiet tone in the call, with vibration: a siren next to the ear can do harm. When the call is over it rings as an alarm.
+- Neither the volume keys nor the power key end a siren or the countdown after a crash, only an answer does. Every other alert is silenced by the volume keys, and that is no answer.
+- Where `SEND_SMS` is missing or not granted, the finished message opens in the SMS app, for one person after the other: one message to several people becomes an MMS there, and that needs internet.
+- The emergency number is that of the network the phone is in, then of the SIM, then of the region of the phone, otherwise 112. The health card speaks the language of that country, because it is for whoever helps.
+
+### Not proven yet: what only a real phone can show
+
+`node packages/fb_alert/tool/prove.mjs` proves on the virtual phone (Android 16) that alerts ring as alarms at full volume above silent mode and Do Not Disturb, fill the locked screen, give the volume back, and that an SOS without internet sends its text messages. That phone has no loudspeaker, no real SIM and no maker who has changed Android. Until somebody has done the following with real phones, nobody says that a siren wakes somebody up or that a text message arrives.
+
+You need a phone with a SIM that may send text messages, a second phone in the same family, and a third with any app that measures loudness. Write down maker, model and version of Android for every line that is not as it should be.
+
+**1. Loud enough, 10 minutes**
+
+1. Put the first phone on silent, its volume of alarms on the lowest step, switch the screen off and lay it face down on a table. Send a siren from the second phone.
+2. One metre away the meter shows at least 70 dB, and the siren can be heard in the next room with the door closed. The phone also vibrates.
+3. The same with headphones connected by cable, then by Bluetooth: the loudspeaker is as loud as before, in the headphones it is quiet.
+4. The same while music plays: the music pauses and goes on after the answer.
+5. After "Buradayım" the volume of alarms in the settings of the phone stands where it stood.
+
+**2. In the middle of a call, 5 minutes**
+
+1. Call the first phone from the third, answer, hold it to the ear and send a siren: a quiet tone and vibration, nothing that hurts, and the other side does not hear it. Hang up: now it rings loudly.
+2. The same with a call over WhatsApp or another app.
+
+**3. Text messages from a real SIM, 20 minutes**
+
+1. In the app, enter two numbers that get text messages in an SOS. Switch Wi-Fi and mobile data off, not airplane mode. Hold the SOS button and take the time: both messages are there within 20 seconds, in one piece, with name, time, and a link that opens the map at the right place.
+2. The page says "SMS gitti". Where the network reports deliveries, `adb logcat -s FbAlert` shows `message Delivered` a moment later. The page makes no difference between the two, because many networks never say it.
+3. "Güvendeyim": both get the message that all is well.
+4. With two SIMs, set messages to "ask every time" in the settings of the phone and repeat step 1: nothing asks, the messages go out.
+5. With a SIM that has no credit or no network, the page does not say "SMS gitti". It keeps the names there with a button to call.
+6. Airplane mode on: the page says so. Off: the messages go out within half a minute.
+7. Restart the phone in the middle of an SOS and do not unlock it: the messages and the SOS go out all the same. With a SIM that asks for its PIN they can only go out after that.
+
+**4. Every maker, 10 minutes for each phone** (first Samsung, Xiaomi, Oppo, Huawei or Honor, Vivo)
+
+1. A siren on the locked phone fills the screen. Xiaomi, Oppo and Vivo have permissions of their own for that ("show on lock screen", "open windows from the background"). Without them only the notification comes; its buttons must work.
+2. "Acil çağrı" on the locked phone opens the dialler for emergencies with the number in it. The virtual phone knows `com.android.phone.EmergencyDialer.DIAL`. If a phone does not, it asks for unlocking and opens the ordinary dialler; write that down.
+3. The notification of the health card can be seen on the lock screen without unlocking. Some makers hide quiet notifications there or show only their icon.
+4. The three tiles can be added, and "SOS" and "İyiyim" work on the locked phone.
+
+**5. Older versions of Android, 15 minutes for each phone** (8, 10, 12)
+
+Vibration, position, SIM cards, full screen and the search for the emergency dialler go other ways there than on Android 16. With the phone connected by cable: `node packages/fb_alert/tool/prove.mjs <apk of the harness> setup silent dnd sos killed tile offline tidy`. Every line should say ok.
+
 ## fb_widget
 
 `Future<void> refresh()`. Widgets built from `DeviceConfig.summary`: a small SOS and a wide family widget with İyiyim and SOS, light and dark, resizable, with the age of the data.
@@ -158,3 +206,44 @@ While a silent SOS runs on this phone, everything that makes a sound or shows it
 ## Trying things on the emulator
 
 `adb emu geo fix`, `adb emu sensor set acceleration`, `adb shell dumpsys battery set level 12`, `adb shell cmd connectivity airplane-mode enable`, `adb shell cmd notification set_dnd priority`, `adb shell am force-stop`, `adb reboot`. The app on the emulator reaches the local server at `http://10.0.2.2:8787`.
+
+## Not proven yet: a phone whose processor sleeps
+
+The processor of the virtual phone never sleeps, not even in forced Doze: `adb shell dumpsys batterystats` counts as much uptime as real time. What `packages/harness/prove.mjs` proves there is what Android's rules allow. Only a real phone can show the following. Until somebody has done it, nobody says that a siren reaches a phone that has been lying still for hours.
+
+1. A packet from the server, a ping or a siren, wakes a sleeping processor. If not, a siren waits for the alarm that looks after the connection, at most the ping interval and 60 seconds.
+2. That alarm and the reminders ring on time on such a phone.
+3. A connection on which nothing but the pings happens lives through a night on a mobile network.
+4. The battery saver of the maker leaves the app alone.
+
+### Points 1 and 2: two and a quarter hours, one phone, one computer
+
+You need a phone that nobody needs meanwhile and that has no other apps running, a cable, and a computer in the same Wi-Fi with this repository, Flutter and `adb`. The script does the measuring; you only move the phone.
+
+1. On the phone: *Settings, About phone*, tap *Build number* seven times. Then *Developer options, USB debugging* on. Connect the cable and allow the computer. `adb devices` shows one phone.
+2. On the computer, switch its own sleep off for three hours and find its address in the Wi-Fi with `ipconfig` (macOS: `ipconfig getifaddr en0`, Linux: `ip addr`), for example 192.168.1.20. When the firewall asks whether Node may be reached, allow it for the private network. The phone's browser must open `http://192.168.1.20:8788` once the script runs.
+3. Build and start, with your own address (on Windows in Git Bash):
+   ```bash
+   (cd packages/harness && flutter build apk --debug)
+   APK=packages/harness/build/app/outputs/flutter-apk/app-debug.apk
+   SERVER=192.168.1.20:8788 node packages/harness/prove.mjs $APK setup field
+   ```
+4. When the script asks for it: pull out the cable, switch the screen off, lay the phone on a table and press Enter. Do not touch the table either, movement ends the deep sleep. After 81 minutes the phone rings for a timer, after 90, 99 and 108 for an envelope and two sirens. Leave it alone every time.
+5. When it asks again, after about two hours: plug the cable in, unlock the phone and press Enter.
+6. Look first at *the processor really slept*. If that line says FAIL, none of the others counts: something kept the phone awake. Try again with the phone further away from everything, or longer: `SLEEP_MIN=180`.
+7. Every other line should say ok: envelope and sirens within 5 seconds, the dead line replaced within the ping interval and 90 seconds, the timer at most 5 seconds late.
+8. `node packages/harness/prove.mjs $APK tidy` removes the harness. Switch USB debugging off again.
+
+### Points 3 and 4: one night with the app itself
+
+Do this once for each maker, above all Xiaomi, Samsung, Oppo and Huawei, with the app signed in to the test server and a second phone in the same family.
+
+1. *Koruma durumu* shows everything in green. Switch Wi-Fi off, so that only the mobile network is left. Note the battery, do not charge, and leave the phone from evening to morning.
+2. In the morning, before anybody touches it, send a siren from the second phone and stop the time until it rings.
+3. Note the battery again and open the diary in *Koruma durumu* (`linkDiary()`). Every `dropped` has to be followed by `connected` within two minutes, there is no `gap` and no `alarm`, and the last `connected` names the ping interval that this network allows.
+
+### What was measured
+
+| Phone, Android, date | Processor awake | Envelope, sirens | Dead line after | Timer late by | Night: longest gap, interval, battery |
+|---|---|---|---|---|---|
+| none yet | | | | | |

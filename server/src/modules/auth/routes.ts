@@ -1,7 +1,7 @@
 import type { Ctx } from '../../core/ctx.ts';
 import { callerOf, publicRoutes, type App } from '../../core/http.ts';
 import { Nothing } from '../../core/shapes.ts';
-import { sendCode } from './codes.ts';
+import { reviewAccount, sendCode } from './codes.ts';
 import { AuthResult, CodeRequest, RefreshToken, SignIn, Tokens } from './shapes.ts';
 import { signIn } from './signIn.ts';
 import { renew, signOut } from './tokens.ts';
@@ -13,13 +13,16 @@ const TRIES = { max: 30, per: '10m' } as const;
 export async function routes(app: App, ctx: Ctx): Promise<void> {
   await publicRoutes(app, (routes) => {
     routes.post('/auth/otp', { schema: { body: CodeRequest, response: { 204: Nothing } } }, async (req) => {
+      // Nothing is sent to these, so there is nothing to limit, and all of them may sit behind one address.
+      if (reviewAccount(ctx, req.body.email)) return;
       ctx.limits.take('auth.otp', callerOf(ctx, req), CODES);
       await sendCode(ctx, req.body);
     });
 
     routes.post('/auth/verify', { schema: { body: SignIn, response: { 200: AuthResult } } }, async (req) => {
-      ctx.limits.take('auth.code', callerOf(ctx, req), TRIES);
-      return signIn(ctx, req.body);
+      const caller = callerOf(ctx, req);
+      ctx.limits.take('auth.code', caller, TRIES);
+      return signIn(ctx, req.body, caller);
     });
 
     // No limit by address for these two: whoever has no token of ours gets nowhere.

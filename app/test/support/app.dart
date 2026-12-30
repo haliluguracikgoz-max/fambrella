@@ -1,18 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:fambrella/app/app.dart';
-import 'package:fambrella/app/app_controller.dart';
 import 'package:fambrella/app/router.dart';
 import 'package:fambrella/app/start.dart';
 import 'package:fambrella/core/api/api_client.dart';
 import 'package:fambrella/core/config.dart';
 import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/core/live/live_connection.dart';
+import 'package:fambrella/core/media/file_sharing.dart';
 import 'package:fambrella/core/media/media_store.dart';
 import 'package:fambrella/core/network.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
@@ -62,6 +63,7 @@ class TestApp {
   final Look look;
   final server = FakeServer();
   final phone = FakePhone();
+  final sharing = FakeSharing();
   final SettingsStore settings;
 
   /// Replaces parts of the app, for example what other features bring along:
@@ -189,8 +191,8 @@ class TestApp {
     settingsStoreProvider.overrideWithValue(settings),
     savedSessionProvider.overrideWithValue(_saved),
     sessionStoreProvider.overrideWithValue(MemorySessionStore()),
-    websiteLinksProvider.overrideWithValue(const Stream.empty()),
     mediaProvider.overrideWithValue(FakeMedia()),
+    fileSharingProvider.overrideWithValue(sharing),
     networkProvider.overrideWith((ref) async* {
       yield _hasNetwork;
       yield* _network.stream;
@@ -245,6 +247,21 @@ class FakeMedia implements MediaStore {
 
   @override
   Future<void> clear() async {}
+}
+
+/// What the app handed to other apps.
+class FakeSharing implements FileSharing {
+  final shared = <({String name, String mimeType, Uint8List bytes})>[];
+
+  @override
+  Future<void> share(
+    Uint8List bytes, {
+    required String name,
+    required String mimeType,
+  }) async => shared.add((name: name, mimeType: mimeType, bytes: bytes));
+
+  @override
+  Future<void> clear() async => shared.clear();
 }
 
 /// A test of the whole app: `testApp('takes a dose', (tester, app) async { … })`.

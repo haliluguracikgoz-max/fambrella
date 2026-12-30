@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fambrella/app/gone_page.dart';
 import 'package:fambrella/app/menu_screen.dart';
 import 'package:fambrella/app/opening_screen.dart';
@@ -34,6 +36,32 @@ final routerProvider = Provider<GoRouter>((ref) {
     ..onDispose(stage.dispose);
   return router;
 });
+
+/// The page on top, for what lies above all pages. Empty before the first one is there.
+final pathProvider = NotifierProvider<CurrentPath, String>(CurrentPath.new);
+
+class CurrentPath extends Notifier<String> {
+  @override
+  String build() {
+    final router = ref.watch(routerProvider);
+    var isOver = false;
+    // The first page is found while the app is being drawn, when nothing may change.
+    void look() => scheduleMicrotask(() {
+      if (!isOver) state = _pathOf(router);
+    });
+    router.routerDelegate.addListener(look);
+    ref.onDispose(() {
+      isOver = true;
+      router.routerDelegate.removeListener(look);
+    });
+    return _pathOf(router);
+  }
+
+  static String _pathOf(GoRouter router) =>
+      router.routerDelegate.currentConfiguration.isEmpty
+      ? ''
+      : router.state.uri.path;
+}
 
 GoRoute _rootOf(FbTab tab, List<FeatureModule> modules) {
   if (tab == FbTab.menu) {

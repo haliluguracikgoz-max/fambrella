@@ -59,7 +59,7 @@ export interface SilentChoices {
 }
 
 /** By the last nine digits, because people type `+90 0555…` too. When in doubt it is the same phone. */
-function samePhone(a: string, b: string): boolean {
+export function samePhone(a: string, b: string): boolean {
   const [x, y] = [a, b].map((phone) => phone.replace(/\D/g, '').slice(-9));
   return x === y;
 }

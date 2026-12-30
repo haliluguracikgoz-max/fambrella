@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fb_core_channel_meds">Medicamentos</string>
+    <string name="fb_core_channel_meds_text">La hora de cada dosis y las cajas que se están acabando.</string>
+    <string name="fb_core_channel_mood">Estado de ánimo</string>
+    <string name="fb_core_channel_mood_text">La pregunta de cada día y cómo está tu familia.</string>
+    <string name="fb_core_channel_health">Ficha médica</string>
+    <string name="fb_core_channel_health_text">Tu ficha médica en la pantalla de bloqueo.</string>
+</resources>

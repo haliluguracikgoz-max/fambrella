@@ -14,22 +14,16 @@
     <string name="fb_core_channel_safety_text">Temporizador de segurança, inatividade, bateria fraca, celulares fora de alcance e novidades sobre um SOS.</string>
     <string name="fb_core_channel_arrivals">Chegadas e saídas</string>
     <string name="fb_core_channel_arrivals_text">Quando as pessoas que você escolheu chegam a um lugar ou saem dele.</string>
-    <string name="fb_core_channel_meds">Medicamentos</string>
-    <string name="fb_core_channel_meds_text">Horários das doses e caixas que estão acabando.</string>
     <string name="fb_core_channel_chat">Mensagens</string>
     <string name="fb_core_channel_chat_text">Conversa da família e mensagens privadas.</string>
     <string name="fb_core_channel_calendar">Calendário</string>
     <string name="fb_core_channel_calendar_text">Lembretes de compromissos e eventos.</string>
     <string name="fb_core_channel_lists">Listas</string>
     <string name="fb_core_channel_lists_text">Tarefas para você e mudanças nas listas.</string>
-    <string name="fb_core_channel_mood">Humor</string>
-    <string name="fb_core_channel_mood_text">A pergunta do dia e como sua família se sente.</string>
     <string name="fb_core_channel_family">Família</string>
     <string name="fb_core_channel_family_text">Quem entra ou sai e outras novidades.</string>
     <string name="fb_core_channel_service">Conexão</string>
     <string name="fb_core_channel_service_text">A notificação permanente que mostra se este celular está conectado à sua família.</string>
-    <string name="fb_core_channel_health">Ficha médica</string>
-    <string name="fb_core_channel_health_text">Sua ficha médica na tela de bloqueio.</string>
 
     <!-- The one permanent notification -->
     <string name="fb_core_service_connected">Conectado à sua família</string>
