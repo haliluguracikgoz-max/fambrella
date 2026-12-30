@@ -149,7 +149,7 @@ export default feature(13, 'Safety timer', ({ proves, onPhone }) => {
   });
 
   const TIMER = /saya[cç]/i;
-  const hearsOfTimer = (person, ...words) => person.phone.envelopes.next(({ notify }) => TIMER.test(wordsOf({ notify })) && words.every((word) => wordsOf({ notify }).includes(word)), {
+  const hearsOfTimer = (person, ...words) => person.phone.envelopes.next(({ notify }) => notify && TIMER.test(wordsOf({ notify })) && words.every((word) => wordsOf({ notify }).includes(word)), {
     what: `${person.name}: what becomes of the timer, with ${words.join(', ') || 'no name'}`,
   });
   const runsOutFor = async (world) => {
