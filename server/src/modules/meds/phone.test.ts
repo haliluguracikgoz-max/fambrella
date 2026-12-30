@@ -32,7 +32,8 @@ describe('the phone', () => {
       ['snooze', '10 dk ertele'],
       ['server', 'Atla'],
     ]);
-    expect(summary.nextDose).toMatchObject({ title: 'Tansiyon ilacı', at: reminder.at });
+    // Pressed on the widget or the watch, it ends this reminder.
+    expect(summary.nextDose).toMatchObject({ title: 'Tansiyon ilacı', at: reminder.at, tag: reminder.tag });
 
     await kit.clock.to(at('13:04'));
     kit.clear();
@@ -74,7 +75,11 @@ describe('the phone', () => {
     ]);
     // What is left of that time goes on ringing in its place.
     const rest = await ringing(nermin, '13:00');
-    expect(rest.reminder).toMatchObject({ id: reminder.id, title: 'Kolesterol ilacı ve Tansiyon ilacı' });
+    expect(rest.reminder).toMatchObject({
+      tag: reminder.tag,
+      id: `${reminder.id}:2`,
+      title: 'Kolesterol ilacı ve Tansiyon ilacı',
+    });
   });
 
   test('stops asking when the next dose of the same medicine is due', async () => {
@@ -102,6 +107,37 @@ describe('the phone', () => {
     expect(beat.configVersion).toBeGreaterThan(before.version);
     const { reminders } = await nermin.phone.get('/config');
     expect(reminders.map((one: Json) => one.at)).toEqual([at('13:00', 10).toISOString()]);
+  });
+
+  test('and the tablet both ask, but one answer is enough for both', async () => {
+    const { nermin } = await home();
+    await add(nermin, nermin, { name: 'Antibiyotik' });
+    await add(nermin, nermin);
+    const tablet = await kit.user('Nermin', { email: nermin.email, kind: 'tablet' });
+    const asks = async (phone: typeof nermin.phone) => {
+      const { reminders } = await phone.get('/config');
+      return reminders
+        .filter((one: Json) => one.at === at('13:00').toISOString())
+        .map((one: Json) => one.title);
+    };
+    await kit.clock.to(at('13:01'));
+    expect(await asks(nermin.phone)).toEqual(['Antibiyotik ve Tansiyon ilacı']);
+    expect(await asks(tablet.phone)).toEqual(await asks(nermin.phone));
+
+    // One of the two in the app: both ask for the other one alone.
+    const [first] = await doses(nermin);
+    kit.clear();
+    await answer(nermin, first, 'taken');
+    for (const phone of [nermin.phone, tablet.phone]) {
+      expect(phone.received).toMatchObject([{ type: 'config.changed' }]);
+      expect(await asks(phone)).toEqual(['Tansiyon ilacı']);
+    }
+
+    // The other one on the tablet: neither asks again.
+    const { reminders } = await tablet.phone.get('/config');
+    await tablet.phone.post('/actions', { token: reminders[0].actions[0].token, at: at('13:01') });
+    for (const phone of [nermin.phone, tablet.phone]) expect(await asks(phone)).toEqual([]);
+    await tablet.phone.offline();
   });
 
   test('does not swallow the evening when somebody taps the widget twice', async () => {

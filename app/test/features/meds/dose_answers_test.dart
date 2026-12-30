@@ -19,7 +19,7 @@ void main() {
     app.read(doseAnswersProvider).give(slot, DoseAnswer.taken);
     time.elapse(second);
     expect(ayse(app).waiting, isEmpty);
-    expect(app.phone.core.calls, contains('reminderDone ${slot.reminderId}'));
+    expect(app.phone.core.calls, contains('reminderDone ${slot.reminderTag}'));
     final sent = app.server.called('POST $familyPath/doses/$due').single;
     expect(sent.body, {
       'state': 'taken',
@@ -62,7 +62,53 @@ void main() {
     answers.give(slot, DoseAnswer.due, only: slot.doses);
     time.elapse(second);
     expect(ayse(app).due!.doses.single.id, due);
+    // The phone has forgotten about it, and without internet nobody tells it again.
+    expect(app.phone.core.calls.last, 'snoozeReminder ${slot.reminderTag} 10');
   });
+
+  testData('taken too early and taken back, the phone rings at its time', (
+    time,
+    app,
+  ) {
+    MedsServer(app, [
+      medJson('pressure', times: ['11:00']),
+    ]);
+    app.container.listen(familyMedsProvider, (_, _) {});
+    time.elapse(second);
+    final next = ayse(app).next!;
+    app.read(doseAnswersProvider)
+      ..give(DoseSlot([next]), DoseAnswer.taken)
+      ..give(DoseSlot([next]), DoseAnswer.due, only: [next]);
+    time.elapse(second);
+    final minutes = next.dueAt.difference(clock.now()).inMinutes + 1;
+    expect(minutes, inInclusiveRange(75, 85));
+    expect(
+      app.phone.core.calls.last,
+      'snoozeReminder ${next.reminderTag} $minutes',
+    );
+  });
+
+  testData(
+    'one dose put right in the week: the other one of its time still rings',
+    (time, app) {
+      MedsServer(app, [
+        medJson('iron', name: 'Demir'),
+        medJson('zinc', name: 'Çinko'),
+      ]);
+      app.container.listen(familyMedsProvider, (_, _) {});
+      time.elapse(second);
+      final [iron, zinc] = ayse(app).due!.doses;
+      app.read(doseAnswersProvider).correct(iron, DoseAnswer.taken);
+      time.elapse(second);
+      expect(app.phone.core.calls, isNot(contains(startsWith('reminderDone'))));
+      app.read(doseAnswersProvider).correct(zinc, DoseAnswer.skipped);
+      time.elapse(second);
+      expect(
+        app.phone.core.calls,
+        contains('reminderDone ${zinc.reminderTag}'),
+      );
+    },
+  );
 
   testData('one of two medicines: the phone goes on ringing for the other', (
     time,
@@ -83,7 +129,7 @@ void main() {
 
     answers.give(ayse(app).due!, DoseAnswer.taken);
     time.elapse(second);
-    expect(app.phone.core.calls, contains('reminderDone ${slot.reminderId}'));
+    expect(app.phone.core.calls, contains('reminderDone ${slot.reminderTag}'));
   });
 
   testData('what the server refuses is taken back and told', (time, app) {
@@ -102,6 +148,8 @@ void main() {
     expect(refused, ['Çok geç']);
     expect(ayse(app).due, isNotNull);
     expect(app.read(outboxProvider).items, isEmpty);
+    // It rang no more as soon as somebody had pressed. Now it has to ring again.
+    expect(app.phone.core.calls.last, startsWith('snoozeReminder dose:ayse:'));
 
     answers.putOff(ayse(app).due!);
     expect(app.phone.core.calls.last, startsWith('snoozeReminder dose:ayse:'));

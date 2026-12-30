@@ -642,7 +642,7 @@ Total silence is worse than all of these and stands above them, icon in `sos`: "
 ### `health/meds`, `health/meds-missed`: what do I take now, and is there enough
 
 - Bugün answers *when*, this page answers *what*. Above stands the dose that is due, exactly the lit entry of `daily/today`. 20 below it stands every medicine **once**, with its day in one line and how long it lasts at the end, sorted by the next dose.
-- **A medicine**: 12 above and below, hairline from 20. Name `body`; its times `body` in `inkSoft`, 20 apart, wrapping. Taken: a tick of 16, 4 behind the time. Due now: the time in `ink`. What went wrong is a word and not a sign, because a ring behind "21:00" reads like one more zero: "21:00 alınmadı" in `warn`, "21:00 atlandı".
+- **A medicine**: 12 above and below, hairline from 20. Name `body`; its times `body` in `inkSoft`, 20 apart, wrapping. Taken: a tick of 16, 4 behind the time. Due now: the time in `ink`. What went wrong is a word and not a sign, because a ring behind "21:00" reads like one more zero: "21:00 alınmamış görünüyor" in `warn`, "21:00 atlandı". Nobody knows whether somebody took it without telling us, so no page says that it was not taken.
 - **Who hears of a missed dose** is the last row of a medicine: "Alınmazsa Mehmet haber alır". `warningCircle` in `warn` instead of the icon only when the close contacts do not hear it, with the reason below. In the list it stands only when nobody at all would hear it.
 - **The app of the person is off**: "Hatırlatmalar durdu", with their pale face and the pause sign, on their page and in every list where they have a row.
 - **How long it lasts** is all we say about stock: the last day if the box reaches that far ("Son gün 3 Ocak"), otherwise the days ("12 gün yeter"), in `warn` at 5 days or less. If nobody counted the box, nothing stands there.
@@ -696,14 +696,14 @@ The title is the first line that is true:
 | taken | tick 18, `inkSoft` | Alındı | Taken |
 | more than 30 min late | clock 18, `inkSoft` | Geç alındı | Taken late |
 | skipped on purpose | dash 12 x 2, `inkSoft` | Atlandı | Skipped |
-| missed | ring 16, 2 wide, `warn` | Alınmadı | Missed |
+| missed | ring 16, 2 wide, `warn` | İşaretlenmedi | Not marked |
 | still ahead | dot 5, `inkSoft` 45 % | | |
 | not planned | nothing | | |
 
 - Every sign has its own shape. Only the missed dose has a colour, and it is also the only empty ring, so nobody has to tell red from green.
 - **There is no key.** What stands out is listed 22 below the grid, newest first: the sign on the margin, the word on the second line, then day, time and medicine; for a late dose the time it was really taken. Whoever has read it knows the signs. If all went well there is only the grid.
 - Tapping a sign opens the dose; whoever may edit can correct it there. Swiping goes back week by week.
-- Line: "Son 7 günde hepsi alındı", "Son 7 günde 1 doz alınmadı" (All taken, 1 dose missed in the last 7 days). Never a percentage.
+- Line: "Son 7 günde hepsi alındı", "Son 7 günde 1 doz alınmamış görünüyor" (All taken, 1 dose may have been missed in the last 7 days). Never a percentage.
 - Large text: the names of the days grow to 15 at most, the signs stay, the list below grows as usual.
 
 ### `health/card`: exactly what a stranger reads

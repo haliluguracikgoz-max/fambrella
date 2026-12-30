@@ -30,6 +30,9 @@ internal interface ReminderStore {
 /** One ringing. */
 internal data class Ringing(val reminder: Reminder, val count: Int)
 
+/** Doses that were due before [since] do not ring before [until]. */
+internal data class Patience(val since: Instant, val until: Instant)
+
 /**
  * Decides which reminder rings when. Knows no Android and no clock; one owner calls it.
  *
@@ -43,6 +46,12 @@ internal class ReminderPlan {
     private val changed = HashSet<String>()
     private val gone = HashSet<String>()
 
+    /**
+     * Set when the phone has been off: a dose of that time may have been answered on another phone, and whoever is asked
+     * once more may take it twice. So it waits a moment for what the server knows.
+     */
+    var patience: Patience? = null
+
     /** What is planned, soonest first. */
     fun upcoming(now: Instant): List<Reminder> =
         reminders.values.filter { next(it) != null && now < end(it) }.sortedBy { next(it) }
@@ -55,7 +64,13 @@ internal class ReminderPlan {
     /** Takes over the reminders of a new configuration. Returns the tags whose notification has to go. */
     fun replace(list: List<Reminder>): List<String> {
         val fresh = list.associateBy(Reminder::id)
-        val obsolete = reminders.values.filter { it.id !in fresh && isShowing(it) }.map(Reminder::tag)
+        val left = reminders.values.filter { it.id !in fresh }
+        for (old in left) {
+            // What this phone took as answered altogether is asked for from the beginning: something is left of it.
+            val heir = list.heirOf(old)?.takeIf { it.id !in reminders && !state(old).done } ?: continue
+            put(state(old).copy(id = heir.id))
+        }
+        val obsolete = left.filter { isShowing(it) && list.heirOf(it) == null }.map(Reminder::tag)
         reminders = fresh
         for (id in states.keys.filter { it !in fresh }) {
             states.remove(id)
@@ -64,6 +79,18 @@ internal class ReminderPlan {
         }
         return obsolete
     }
+
+    /** What lies there and says something else in [list], for example because one of two medicines was taken. */
+    fun reworded(list: List<Reminder>, now: Instant): List<Ringing> {
+        val fresh = list.associateBy(Reminder::id)
+        return lying(now).mapNotNull { (old, count) ->
+            val same = fresh[old.id]?.takeIf { it.at == old.at } ?: list.heirOf(old)
+            same?.takeIf { it.title != old.title || it.body != old.body || it.expiresAt != old.expiresAt }?.let { Ringing(it, count) }
+        }
+    }
+
+    /** The same under a new id: some of the doses of that time were answered, and it goes on for the others. */
+    private fun List<Reminder>.heirOf(old: Reminder): Reminder? = find { it.tag == old.tag && it.at == old.at && it.id != old.id }
 
     /** The reminders that ring now. They count as rung from here on. */
     fun due(now: Instant): List<Ringing> = reminders.values
@@ -78,9 +105,9 @@ internal class ReminderPlan {
     /** When something rings next, or null. */
     fun nextAt(now: Instant): Instant? = reminders.values.filter { now < end(it) }.mapNotNull(::next).minOrNull()
 
-    /** Rings again at [until]. */
-    fun snooze(id: String, until: Instant): Reminder? =
-        reminders[id]?.also { put(state(it).copy(snoozedUntil = until, done = false)) }
+    /** Rings again at [until]. Takes the id or, of a dose, the tag. */
+    fun snooze(idOrTag: String, until: Instant): Reminder? = (reminders[idOrTag] ?: reminders.values.find { it.kind == DOSE && it.tag == idOrTag })
+        ?.also { put(state(it).copy(snoozedUntil = until, done = false)) }
 
     /** Never rings again, nor does any other with the same tag. Takes the id or the tag. Returns those that end now. */
     fun done(idOrTag: String): List<Reminder> {
@@ -121,6 +148,12 @@ internal class ReminderPlan {
     private fun isShowing(r: Reminder): Boolean = state(r).let { it.rung > 0 && !it.done }
 
     private fun next(r: Reminder): Instant? {
+        val at = nextOf(r) ?: return null
+        val wait = patience?.takeIf { r.kind == DOSE && r.at < it.since } ?: return at
+        return maxOf(at, wait.until)
+    }
+
+    private fun nextOf(r: Reminder): Instant? {
         val s = state(r)
         return when {
             s.done -> null
@@ -139,12 +172,16 @@ internal class ReminderPlan {
         return r.at.plusMillis(Math.floorDiv(earliest + everyMs - 1, everyMs).coerceAtLeast(1) * everyMs)
     }
 
-    /** From here on it does not ring any more. Whoever asked to be reminded later is reminded, even past the end. */
+    /**
+     * From here on it does not ring any more. Whoever asked to be reminded later is reminded, even past the end, but not
+     * of a dose: by then the next one is due, and two reminders of the same medicine would be two tablets.
+     */
     private fun end(r: Reminder): Instant =
-        state(r).snoozedUntil?.plus(SNOOZE_GRACE)?.let { maxOf(it, r.expiresAt) } ?: r.expiresAt
+        state(r).snoozedUntil?.takeIf { r.kind != DOSE }?.plus(SNOOZE_GRACE)?.let { maxOf(it, r.expiresAt) } ?: r.expiresAt
 
     companion object {
         private val SNOOZE_GRACE: Duration = Duration.ofHours(1)
+        private const val DOSE = "dose"
 
         /** The envelope this phone sends to itself when a reminder is due. */
         fun envelope(ring: Ringing, now: Instant): Envelope? {
@@ -170,8 +207,12 @@ internal class ReminderPlan {
         /** The id of the reminder an envelope came from, or null when the server sent it. */
         fun idOf(envelope: Envelope): String? = envelope.data.text("id").takeIf { envelope.type.startsWith("reminder.") }
 
-        /** A reminder that shows the notification of an envelope once more, or null when there was none. */
+        /**
+         * A reminder that shows the notification of an envelope once more, or null when there was none. Null for a dose
+         * as well: one that the plan does not know any more was answered elsewhere, or its time is over.
+         */
         fun later(envelope: Envelope, at: Instant): Reminder? {
+            if (envelope.type == "reminder.$DOSE") return null
             val notify = envelope.raw.obj("notify") ?: return null
             return Reminder.parse(
                 buildJsonObject {

@@ -6,7 +6,7 @@ import { AppError } from '../../core/errors.ts';
 import type { Words } from '../../core/notify.ts';
 import { earlier, plus, type Duration } from '../../core/time.ts';
 import { doses } from '../../db/schema/index.ts';
-import { heard, ON_TIME } from './answers.ts';
+import { hasFallenAway, heard, isTaken, ON_TIME } from './answers.ts';
 import { answerDoses } from './doses.ts';
 import { byTime, dosesWhere, type MedDose } from './rows.ts';
 import { namesOf } from './tell.ts';
@@ -36,6 +36,9 @@ function token(ctx: Ctx, group: MedDose[], state: 'taken' | 'skipped', until: Da
   );
 }
 
+/** The app makes it itself, see "In the app" in `docs/api/features.md`. */
+const tagOf = (memberId: string, at: Date) => `dose:${memberId}:${at.getTime()}`;
+
 /** One text for one medicine, otherwise a line for each. */
 function details(ctx: Ctx, owner: DeviceOwner, group: MedDose[]): string {
   const lines = group.map(({ med }) => {
@@ -57,8 +60,10 @@ async function ownDoses(ctx: Ctx, owner: DeviceOwner, ...where: Parameters<typeo
 export async function remindersFor(ctx: Ctx, owner: DeviceOwner): Promise<Reminder[]> {
   const now = ctx.clock.now();
   const rows = await ownDoses(ctx, owner, gt(doses.dueAt, plus(now, `-${SHOWN_FOR}`)));
+  // What a journey has taken out of the day ends nothing: it is never asked for.
   const nextOf = ({ dose, med }: MedDose) =>
-    rows.find((row) => row.med.id === med.id && row.dose.dueAt > dose.dueAt)?.dose.dueAt;
+    rows.find((row) => row.med.id === med.id && row.dose.dueAt > dose.dueAt && !hasFallenAway(row.dose))?.dose
+      .dueAt;
   const reminders: Reminder[] = [];
   for (const { id: memberId } of owner.members) {
     const open = rows.filter(
@@ -73,7 +78,16 @@ export async function remindersFor(ctx: Ctx, owner: DeviceOwner): Promise<Remind
         .map((row) => nextOf(row) ?? plus(at, SHOWN_FOR))
         .reduce(earlier, plus(at, SHOWN_FOR));
       if (expiresAt <= now) continue;
-      const id = `dose:${memberId}:${at.getTime()}`;
+      const tag = tagOf(memberId, at);
+      // Every answer to a part of them makes it another reminder. Otherwise a phone that took "Aldım" for all of them
+      // would never ring for the one it had not heard of.
+      const answered = rows.filter(
+        ({ dose }) =>
+          dose.memberId === memberId &&
+          dose.dueAt.getTime() === at.getTime() &&
+          (isTaken(dose.state) || dose.state === 'skipped'),
+      ).length;
+      const id = answered > 0 ? `${tag}:${answered}` : tag;
       reminders.push({
         memberId,
         id,
@@ -83,7 +97,7 @@ export async function remindersFor(ctx: Ctx, owner: DeviceOwner): Promise<Remind
         body: details(ctx, owner, group),
         channel: 'meds',
         link: '/today',
-        tag: id,
+        tag,
         sound: 'soft',
         repeatEveryMin: AGAIN_EVERY_MIN,
         repeatUntil: plus(at, ON_TIME),
@@ -134,6 +148,7 @@ export async function nextDoseFor(
     title: write(ctx, owner, namesOf(group.map(({ med }) => med))),
     at: dueAt,
     takenToken: token(ctx, group, 'taken', plus(dueAt, SHOWN_FOR)),
+    tag: tagOf(memberId, dueAt),
   };
 }
 

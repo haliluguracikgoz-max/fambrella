@@ -101,7 +101,7 @@ void main() {
       );
       final slot = mine.due!;
       expect(names(slot.doses), ['Demir 09:30', 'B12 09:30']);
-      expect(slot.reminderId, 'dose:ayse:${at(9, 30).millisecondsSinceEpoch}');
+      expect(slot.reminderTag, 'dose:ayse:${at(9, 30).millisecondsSinceEpoch}');
     });
   });
 

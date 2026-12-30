@@ -64,6 +64,10 @@ class Dose {
   /// Who said so.
   final String? by;
 
+  /// The tag of the reminder on the phone of the person, see `docs/api/features.md`. All
+  /// doses of one time share it.
+  String get reminderTag => 'dose:$memberId:${dueAt.millisecondsSinceEpoch}';
+
   bool get isTaken => state == DoseState.taken || state == DoseState.late;
   bool get isAnswered => isTaken || state == DoseState.skipped;
   bool get isMissed => state == DoseState.missed;
@@ -171,8 +175,7 @@ class DoseSlot {
   bool get isDue => doses.any((dose) => dose.state == DoseState.due);
   bool get isMissed => doses.any((dose) => dose.isMissed);
 
-  /// The name of the reminder on the phone of the person, see `docs/api/features.md`.
-  String get reminderId => 'dose:$memberId:${dueAt.millisecondsSinceEpoch}';
+  String get reminderTag => _first.reminderTag;
 }
 
 /// Medicines of the same person and time belong together. Oldest first.

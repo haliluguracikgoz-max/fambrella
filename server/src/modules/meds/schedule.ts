@@ -111,24 +111,54 @@ export function replan<D extends Slot & { state: DoseState }>(
   return { moved, dropped, added };
 }
 
+/** What came before the doses that are still to come. */
+export interface Earlier {
+  /** The place in the plan of the dose before them. */
+  slot: Slot;
+  /** When the medicine was taken last, as far as anybody can know. */
+  takenAt: Date | null;
+}
+
 /**
  * The doses of one medicine that were still to come when the person's clock changed with a journey. Every dose moves
  * to its time on the new clock. One that this jumps over is not lost, it is due now. If it jumps over several, only
  * the last is due and the others fall away: the day really was shorter, and nobody should take two at once.
+ *
+ * Nor two within a short time: nine o'clock at home may come two hours after the evening dose on the plane. A dose
+ * that would come sooner than half its usual distance after the one before it, or before the next one, falls away.
  */
 export function afterJourney<D extends Slot>(
   coming: D[],
+  before: Earlier | null,
   timezone: string,
   now: Date,
-): { moved: { dose: D; dueAt: Date }[]; dropped: D[] } {
+): { moved: { dose: D; dueAt: Date }[]; dropped: { dose: D; dueAt: Date }[] } {
+  const moment = ({ day, time }: Slot) => momentOf(day, time, timezone).getTime();
   const all = coming
-    .map((dose) => ({ dose, dueAt: momentOf(dose.day, dose.time, timezone) }))
-    .sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime());
-  const jumped = all.filter(({ dueAt }) => dueAt <= now);
-  const last = jumped.pop();
+    .map((dose) => ({ dose, planned: moment(dose) }))
+    .sort((a, b) => a.planned - b.planned)
+    .map((one, i, sorted) => {
+      const previous = sorted[i - 1]?.planned ?? (before && moment(before.slot));
+      return {
+        ...one,
+        at: Math.max(one.planned, now.getTime()),
+        // Half of what usually lies between this one and the one before it.
+        half: previous === null ? 0 : (one.planned - previous) / 2,
+      };
+    });
+  const jumped = all.filter(({ planned }) => planned <= now.getTime());
+  const ahead = all.slice(jumped.length);
+  const next = ahead[0];
+  const last = jumped.at(-1);
+  const isTooLate = last !== undefined && next !== undefined && next.at - last.at < next.half;
+  const kept = last && !isTooLate ? [last, ...ahead] : ahead;
+  const takenAt = before?.takenAt?.getTime() ?? null;
+  while (takenAt !== null && kept[0] && kept[0].at - takenAt < kept[0].half) kept.shift();
   return {
-    moved: [...(last ? [{ dose: last.dose, dueAt: now }] : []), ...all.filter(({ dueAt }) => dueAt > now)],
-    dropped: jumped.map(({ dose }) => dose),
+    moved: kept.map(({ dose, at }) => ({ dose, dueAt: new Date(at) })),
+    dropped: all
+      .filter((one) => !kept.includes(one))
+      .map(({ dose, planned }) => ({ dose, dueAt: new Date(planned) })),
   };
 }
 

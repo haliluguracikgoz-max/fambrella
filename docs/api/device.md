@@ -65,7 +65,7 @@ Summary = {
   question: { checkinId, fromMemberId: string|null, fromName, askedAt, okToken, helpToken } | null,
               // from: who asked first; fromMemberId is null for an automatic question
   sos: [{ sosId, memberId, name, kind, startedAt }],
-  nextDose: { doseId, title, at, takenToken } | null
+  nextDose: { doseId, title, at, takenToken, tag } | null   // tag: of its reminder, which ends on the phone when the token is pressed
 }
 ```
 

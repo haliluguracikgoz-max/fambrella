@@ -5,10 +5,10 @@ import { AppError } from '../../core/errors.ts';
 import { addDays, daysBetween, earlier, later, localDay, momentOf, plus } from '../../core/time.ts';
 import { doses, meds, type DoseRow, type MedRow } from '../../db/schema/index.ts';
 import { hasAgreed } from '../health/consent.ts';
-import { afterAnswer, heard, isTaken, ON_TIME } from './answers.ts';
+import { afterAnswer, hasFallenAway, heard, isTaken, ON_TIME } from './answers.ts';
 import { activeMember, alone, maySee, peopleFor, viewersOf } from './people.ts';
 import { activeMeds, dosesWhere, tidy, type MedDose } from './rows.ts';
-import { afterJourney, dosesBetween, replan, type PlannedDose } from './schedule.ts';
+import { afterJourney, dosesBetween, replan, type Earlier, type PlannedDose } from './schedule.ts';
 import type { Answer, Dose, DoseQuery } from './shapes.ts';
 import { checkStock } from './stock.ts';
 import { tellMissed, tellTaken, writeFeed } from './tell.ts';
@@ -182,26 +182,50 @@ export async function onClock(ctx: Ctx, memberId: string, startedAt: Date): Prom
   });
 }
 
+/** What a journey has taken out of the day. Nobody has answered it, so it has no `at`. */
+const FELL_AWAY = { state: 'skipped', at: null, byId: null } as const;
+
 /** Nine o'clock is where the person is. */
 async function followTimezone(ctx: Ctx, person: Member): Promise<boolean> {
   const now = ctx.clock.now();
-  const coming = await ctx.db
+  const written = await ctx.db
     .select()
     .from(doses)
-    .where(and(eq(doses.memberId, person.id), eq(doses.state, 'open'), gt(doses.dueAt, now)))
+    .where(and(eq(doses.memberId, person.id), gt(doses.dueAt, plus(now, '-8d'))))
     .orderBy(asc(doses.dueAt));
-  const isRight = (dose: DoseRow) =>
-    momentOf(dose.day, dose.time, person.timezone).getTime() === dose.dueAt.getTime();
-  if (coming.every(isRight)) return false;
-  for (const medId of new Set(coming.map((dose) => dose.medId))) {
+  const planned = (dose: DoseRow) => momentOf(dose.day, dose.time, person.timezone);
+  // Whoever flies back, or a phone that was wrong about the clock for a minute, gets back what had fallen away.
+  const isComing = (dose: DoseRow) =>
+    dose.state === 'open'
+      ? later(dose.dueAt, planned(dose)) > now
+      : hasFallenAway(dose) && planned(dose) > now;
+  const coming = written.filter(isComing);
+  const isWrong = (dose: DoseRow) => planned(dose).getTime() !== dose.dueAt.getTime();
+  const medIds = new Set(coming.filter(isWrong).map((dose) => dose.medId));
+  if (medIds.size === 0) return false;
+  for (const medId of medIds) {
     const ofMed = coming.filter((dose) => dose.medId === medId);
-    const { moved, dropped } = afterJourney(ofMed, person.timezone, now);
-    for (const { dose, dueAt } of moved)
-      await ctx.db.update(doses).set({ dueAt }).where(eq(doses.id, dose.id));
-    for (const dose of dropped) await ctx.db.delete(doses).where(eq(doses.id, dose.id));
+    const before = written.filter((dose) => dose.medId === medId && !ofMed.includes(dose));
+    const { moved, dropped } = afterJourney(ofMed, earlierOf(before), person.timezone, now);
+    const changes = [
+      ...moved.map(({ dose, dueAt }) => ({ id: dose.id, to: { dueAt, state: 'open' as const } })),
+      ...dropped.map(({ dose, dueAt }) => ({ id: dose.id, to: { dueAt, ...FELL_AWAY } })),
+    ];
+    for (const { id, to } of changes) await ctx.db.update(doses).set(to).where(eq(doses.id, id));
   }
-  await tellScreens(ctx, person, new Set(coming.map((dose) => dose.medId)));
+  await tellScreens(ctx, person, medIds);
   return true;
+}
+
+/**
+ * The dose before a journey went on. One without an answer may have been taken all the same: its answer is often still
+ * on its way from a phone that was on the plane, and the phone goes on asking for it.
+ */
+function earlierOf(before: DoseRow[]): Earlier | null {
+  const slot = before.at(-1);
+  if (!slot) return null;
+  const taken = before.filter((dose) => dose.state !== 'skipped').map((dose) => dose.at ?? dose.dueAt);
+  return { slot, takenAt: taken.length > 0 ? taken.reduce(later) : null };
 }
 
 async function markMissed(ctx: Ctx, person: Member): Promise<void> {

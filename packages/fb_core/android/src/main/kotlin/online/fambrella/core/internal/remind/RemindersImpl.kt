@@ -42,6 +42,9 @@ internal class RemindersImpl(
         /** A notification that was there before the phone restarted: shows it again without a sound. */
         suspend fun lay(envelope: Envelope)
 
+        /** The same reminder says something else now: changes its notification without a sound, if it still lies there. */
+        suspend fun reword(envelope: Envelope)
+
         /** Takes a notification away. */
         suspend fun remove(tag: String)
     }
@@ -67,6 +70,7 @@ internal class RemindersImpl(
         own = saved?.objects("items").orEmpty().mapNotNull(Reminder::parse)
         fromServer = list
         replace(fromServer + own)
+        patience = now().let { Patience(since = it.minus(ON_TIME), until = it.plus(HEAR_FIRST)) }
         if (layAgain) for (ring in lying(now())) {
             guarded(::failed) { if (!ring.reminder.urgent) ReminderPlan.envelope(ring, now())?.let { host.lay(it) } }
         }
@@ -74,16 +78,19 @@ internal class RemindersImpl(
 
     /** Takes over the reminders of a new configuration. */
     suspend fun update(list: List<Reminder>): Unit = change {
+        val reworded = reworded(list + own, now())
         fromServer = list
+        patience = null
         replace(fromServer + own).forEach { host.remove(it) }
+        for (ring in reworded) if (!ring.reminder.urgent) ReminderPlan.envelope(ring, now())?.let { host.reword(it) }
     }
 
     /** Rings whatever is due and plans the next alarm. Harmless at any time. */
     suspend fun look(): Unit = change { }
 
-    override fun snooze(id: String, minutes: Int) {
+    override fun snooze(idOrTag: String, minutes: Int) {
         scope.launch {
-            change { snooze(id, now().plus(Duration.ofMinutes(minutes.toLong())))?.let { host.remove(it.tag) } }
+            change { snooze(idOrTag, now().plus(Duration.ofMinutes(minutes.toLong())))?.let { host.remove(it.tag) } }
         }
     }
 
@@ -97,7 +104,7 @@ internal class RemindersImpl(
     /** Shows a notification once more after some minutes, no matter whether a reminder or the server made it. */
     suspend fun later(envelope: Envelope, minutes: Int): Unit = change {
         val until = now().plus(Duration.ofMinutes(minutes.toLong()))
-        val known = ReminderPlan.idOf(envelope)?.let { snooze(it, until) }
+        val known = ReminderPlan.idOf(envelope)?.let { snooze(it, until) ?: snooze(envelope.tag, until) }
         // A reminder may be over and gone by the time somebody asks for it again.
         val again = (if (known == null) ReminderPlan.later(envelope, until) else null) ?: return@change
         own = own.filter { it.id != again.id } + again
@@ -156,5 +163,11 @@ internal class RemindersImpl(
 
     private companion object {
         const val FILE = "later"
+
+        /** An alarm that starts the process may come this late and still means now. */
+        val ON_TIME: Duration = Duration.ofMinutes(2)
+
+        /** Long enough for the network after a restart, and nobody misses a minute of what is late anyway. */
+        val HEAR_FIRST: Duration = Duration.ofMinutes(1)
     }
 }

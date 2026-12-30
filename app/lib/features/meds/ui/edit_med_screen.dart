@@ -9,8 +9,8 @@ import 'package:fambrella/features/meds/ui/box_sheet.dart';
 import 'package:fambrella/features/meds/ui/days_sheet.dart';
 import 'package:fambrella/features/meds/ui/hearers_row.dart';
 import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/modules/title_field.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 
 /// A new medicine, or one that is changed: a name and a time are enough.
@@ -453,50 +453,4 @@ class _BoxRow extends StatelessWidget {
     subtitleColor: isLow ? context.colors.warn : null,
     onTap: onTap,
   );
-}
-
-/// The title of the page, typed where the title stands and in its size.
-class TitleField extends StatelessWidget {
-  const TitleField({
-    required this.controller,
-    required this.hint,
-    required this.maxLength,
-    required this.onChanged,
-    this.autofocus = false,
-    super.key,
-  });
-
-  final TextEditingController controller;
-  final String hint;
-  final int maxLength;
-  final ValueChanged<String> onChanged;
-  final bool autofocus;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final style = context.type.title;
-    return TextField(
-      controller: controller,
-      onChanged: onChanged,
-      autofocus: autofocus,
-      // Long names go on in the next line, but nobody types one.
-      maxLines: null,
-      keyboardType: TextInputType.text,
-      textInputAction: TextInputAction.done,
-      textCapitalization: TextCapitalization.sentences,
-      inputFormatters: [
-        FilteringTextInputFormatter.singleLineFormatter,
-        LengthLimitingTextInputFormatter(maxLength),
-      ],
-      style: style,
-      cursorColor: c.rain,
-      cursorWidth: 2,
-      cursorHeight: 28 * context.textScale,
-      decoration: InputDecoration.collapsed(
-        hintText: hint,
-        hintStyle: style.tinted(c.inkSoft),
-      ),
-    );
-  }
 }

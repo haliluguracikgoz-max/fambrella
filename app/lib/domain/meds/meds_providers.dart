@@ -151,6 +151,7 @@ class DoseAnswers {
       // It will not count later either, so it does not have to wait there.
       unawaited(outbox.discard(result.item.id));
       _refused.add(error);
+      unawaited(_waitsAgain(result.item));
     });
   }
 
@@ -174,6 +175,35 @@ class DoseAnswers {
     DateTime? at,
   }) async {
     final doses = only ?? slot.open;
+    await _send(doses, answer, at);
+    if (answer == DoseAnswer.due) return _remindAgain(slot.doses.first);
+    // Also of what the page did not show: whoever puts one dose of the week right has said
+    // nothing about the other medicine of that time.
+    final isLeft = (await _known()).any(
+      (dose) =>
+          dose.reminderTag == slot.reminderTag &&
+          !dose.isAnswered &&
+          !doses.any((one) => one.id == dose.id),
+    );
+    if (isLeft) return;
+    // Without internet no new plan can come, and the phone would go on ringing. Whoever
+    // answers for somebody else has no such reminder, and then nothing happens.
+    await quietly(
+      () => _ref.read(fbCoreProvider).reminderDone(slot.reminderTag),
+    );
+  }
+
+  /// Puts right what stands there, also an answer that somebody gave before. Of two
+  /// answers the server keeps the one that is more likely true, so the old one is taken
+  /// back first.
+  Future<void> correct(Dose dose, DoseAnswer answer, {DateTime? at}) async {
+    if (dose.isAnswered && answer != DoseAnswer.due) {
+      await _send([dose], DoseAnswer.due, null);
+    }
+    await give(DoseSlot([dose]), answer, only: [dose], at: at);
+  }
+
+  Future<void> _send(List<Dose> doses, DoseAnswer answer, DateTime? at) async {
     final path = _ref.read(familyPathProvider);
     final body = {'state': answer.name, 'at': timeToJson(at ?? clock.now())};
     for (final dose in doses) {
@@ -187,30 +217,48 @@ class DoseAnswers {
             lasts: _lasts,
           );
     }
-    final rest = slot.open.where((dose) => !doses.contains(dose));
-    if (answer == DoseAnswer.due || rest.isNotEmpty) return;
-    // Without internet no new plan can come, and the phone would go on ringing. Whoever
-    // answers for somebody else has no such reminder, and then nothing happens.
-    await quietly(
-      () => _ref.read(fbCoreProvider).reminderDone(slot.reminderId),
-    );
   }
 
-  /// Puts right what stands there, also an answer that somebody gave before. Of two
-  /// answers the server keeps the one that is more likely true, so the old one is taken
-  /// back first.
-  Future<void> correct(Dose dose, DoseAnswer answer, {DateTime? at}) async {
-    final slot = DoseSlot([dose]);
-    if (dose.isAnswered) await give(slot, DoseAnswer.due, only: [dose]);
-    if (answer != DoseAnswer.due) {
-      await give(slot, answer, only: [dose], at: at);
+  /// With the answers that are still on their way. The page may be closed by now.
+  Future<List<Dose>> _known() async {
+    final doses = _ref.listen(dosesProvider.future, (_, _) {});
+    try {
+      return (await doses.read()).value;
+    } on ApiError {
+      return const [];
+    } finally {
+      doses.close();
     }
+  }
+
+  /// The server did not take this answer, and the phone has already stopped asking.
+  Future<void> _waitsAgain(OutboxItem item) async {
+    for (final dose in await _known()) {
+      if (item.path.endsWith('/${dose.id}')) return _remindAgain(dose);
+    }
+  }
+
+  /// An answer has ended the reminder on this phone, and now the dose waits again: at its
+  /// time, or in ten minutes when that is over. Without this the phone would stay silent
+  /// until a new plan comes.
+  Future<void> _remindAgain(Dose dose) {
+    final ahead = dose.dueAt.difference(clock.now());
+    return quietly(
+      () => _ref
+          .read(fbCoreProvider)
+          .snoozeReminder(
+            dose.reminderTag,
+            minutes: ahead > Duration.zero
+                ? ahead.inMinutes + 1
+                : putOffMinutes,
+          ),
+    );
   }
 
   /// The phone reminds again after [putOffMinutes]. Nobody else hears of it.
   Future<void> putOff(DoseSlot slot) => _ref
       .read(fbCoreProvider)
-      .snoozeReminder(slot.reminderId, minutes: putOffMinutes);
+      .snoozeReminder(slot.reminderTag, minutes: putOffMinutes);
 
   void dispose() {
     unawaited(_results.cancel());

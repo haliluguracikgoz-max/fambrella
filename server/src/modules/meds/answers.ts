@@ -10,6 +10,10 @@ const OPEN_FOR: Duration = '8d';
 
 export const isTaken = (state: DoseState) => state === 'taken' || state === 'late';
 
+/** A journey has taken it out of the day, see `afterJourney`. Whoever skips a dose does it at a time. */
+export const hasFallenAway = ({ state, at }: Pick<Answered, 'state' | 'at'>) =>
+  state === 'skipped' && at === null;
+
 interface Answered {
   dueAt: Date;
   state: DoseState;
