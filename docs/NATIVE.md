@@ -173,10 +173,11 @@ The alarm for somebody who is quiet for long rests on this, so the rule is stric
 
 - An unlocked screen that stays lit for hours counts once. It may be a film or a map.
 - The charger, a message, the screen coming on and the position never count.
-- **Phone calls do not count**, because a phone may answer by itself: a setting, a hearing aid or a car does that, and it is made for people who cannot reach the phone. Android tells no app without a permission who began a call. The sound mode shows that it rang, but not when the sound is off, so a call that was made cannot be told apart either. Whoever makes one has unlocked the phone before, and that counts.
+- **Phone calls do not count**, because a phone may answer by itself: a setting, a hearing aid or a car does that, and it is made for people who cannot reach the phone. Android tells no app without a permission who began a call. The sound mode shows that it rang, but with the sound off it goes straight from "normal" to "in call" (measured), so a call that was made cannot be told apart either. Whoever makes one has unlocked the phone before, and that counts.
 - **Somebody who shuffles, limps or walks with a frame may never be seen walking.** In the invented walks of `GaitTest` an even step is seen nearly always and a limping one in two of three tries, and there is a try at most every four minutes. The help text should tell such a person to unlock the phone once a morning and once in the afternoon, and not to walk with it.
 - Nobody can tell **who** does it. A phone that somebody else took along or uses looks used.
-- `USER_PRESENT` comes from the lock screen, which is an app of its own. A receiver with `RECEIVER_NOT_EXPORTED` never hears it, without any error. The same goes for whatever the telephone or Bluetooth sends. Such a receiver must be exported, and that is safe only for broadcasts that Android protects.
+- `USER_PRESENT` comes from the lock screen, which is an app of its own. A receiver with `RECEIVER_NOT_EXPORTED` never hears it, without any error. The same goes for whatever the telephone or Bluetooth sends. Such a receiver must be exported, and that is safe only for broadcasts that Android protects, as it does this one.
+- **On a phone without a lock screen Android sends `USER_PRESENT` every time the screen lights up**, also for a message or for our own alert. So it means a person only when a lock screen was there before.
 
 ### What was measured about location
 
