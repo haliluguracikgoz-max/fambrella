@@ -24,6 +24,7 @@
   "protectionConnected": "Şu an ailene bağlı",
   "protectionConnectedNow": "Şu an bağlı",
   "protectionOthersFine": "{n, plural, other{Diğer {n} ayar tamam}}",
+  "protectionInOrder": "Tamam",
   "protectionAllFine": "Bütün ayarlar tamam",
   "protectionLacks": "{what, select, battery{Bağlantı kopabilir} batteryOften{Bağlantı sık sık kopuyor} silentOverride{Siren çalmayabilir} fullScreen{SOS kilit ekranında açılmaz} notifications{Bildirimler gelmez} location{Konumun gitmez} locationClosed{Uygulama kapalıyken konumun gitmez} theirLocation{Konumu gelmez} theirLocationClosed{Uygulama kapalıyken konumu gelmez} unused{Aylarca açılmazsa telefon uygulamayı uyutur} exactAlarm{Hatırlatmalar gecikebilir} other{İnternet yoksa SOS SMS ile gitmez}}",
   "protectionBecause": "{what, select, battery{Telefon pil için uygulamayı durdurabilir} other{“Rahatsız Etmeyin” açıkken}}",

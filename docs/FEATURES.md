@@ -20,6 +20,8 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 - The phone reminds on time even without internet, with **Aldım / Ertele (10 dk) / Atla** in the notification. "Ertele" happens on the phone alone and does not move the 30 minutes below.
 - A dose not answered **30 min** after its time is *missed*: the person's close contacts are told once, with the medicine's name and time. If it is taken later, it counts as *late* and they are told that too.
 - Taking a dose lowers the stock. When the stock covers **5 days** or less, the person and the close contacts are reminded once per box, and again when it covers 1 day. "Kutu yenilendi" adds units.
+- **When Fambrella is off on the phones of all close contacts** ("The subscription"), the admins and caregivers whose app is on are told in their place, about a missed dose and about a low box. When there is none of them either, the rest of the family hears of a missed dose that the person does not answer and that a call would be good, and afterwards that it is no longer needed. Not a word says what about, because only those named below may know that somebody takes medicine; a low box is then told to the person alone. The page of a medicine says who is told now, and also when it is nobody.
+- When the app of the person themselves is off, nothing reminds them, so nobody is told that a dose was missed, and no page says that it looks forgotten. Whoever may see the medicines reads that in the one notice that Fambrella is off, if the person has a medicine that would still ring, and on the pages of the medicines. Everybody else reads the notice without it.
 - The person, admins and caregivers can edit, the close contacts can look. History shows taken, late, skipped and missed per day.
 
 ## 3. Siren
@@ -43,10 +45,11 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 - Afterwards the position and track of that time stay readable for those who could see them, like history. Nothing new is added.
 
 ## 6. Inactivity
-- Off until switched on for a member. No sign of activity (unlocking, movement of the phone, using the app) for **4 h** between **09:00 and 22:00** starts an escalation. Only the time between these hours counts, so the first question comes at 13:00 at the earliest:
+- Off until switched on for a member. No sign of activity (unlocking, walking with the phone, a phone call made or answered, a touch in the app) for **4 h** between **09:00 and 22:00** starts an escalation. Only the time between these hours counts, so the first question comes at 13:00 at the earliest:
   1. the person is asked "İyi misin?", again after 5 min with a louder sound;
   2. **10 min** after the first question without an answer: the close contacts;
   3. **20 min** after it: the whole family, and the close contacts once more, now critically.
+- Only what a person does counts, never what appears on the screen by itself (`NATIVE.md`, "What counts as 'used the phone'"). Nobody can tell **who** does it: a phone that somebody else takes along or uses looks used, and the page where it is switched on says so.
 - Any activity or answer ends it and tells whoever was already alerted. A phone without connection is reported as "telefonuna ulaşılamıyor", never as "hareketsiz": while it cannot be reached no question starts (10 applies), and when it is lost during a question the others are told exactly that.
 
 ## 7. "Nasılsın?" and "İyiyim"

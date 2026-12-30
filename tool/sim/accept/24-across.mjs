@@ -387,6 +387,6 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
   }, { within: '3 min', alone: true });
 
   onPhone('The store and RevenueCat keep the purchase by their own rules; a subscription has to be cancelled in the store.', 'it is about the store: the page before the deletion says so');
-  onPhone('Backups of the whole database, which nobody reads and which exist only for an accident: 27 days at most. What has to happen before one is used stands in server/README.md.', 'it is about Railway, where the server runs');
+  onPhone('Backups of the whole database, which nobody reads and which exist only for an accident: up to 30 days.', 'it is about Railway, where the server runs');
   onPhone('The mails we have sent, with the address, at Resend, which sends them for us: 30 days.', 'it is about Resend, which sends our mails');
 });

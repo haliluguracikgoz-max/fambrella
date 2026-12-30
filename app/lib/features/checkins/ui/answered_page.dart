@@ -81,7 +81,7 @@ class _AnsweredPageState extends ConsumerState<AnsweredPage> {
             if (said != null) ...[
               const SizedBox(height: FbSpace.x4),
               Text(
-                l10n.checkinsQuote(note: said),
+                l10n.checkinsQuote(note: context.format.isolate(said)),
                 textAlign: TextAlign.center,
                 style: t.body,
               ),
@@ -265,10 +265,10 @@ class EndedPage extends ConsumerWidget {
       body: FbMessage(
         picture: switch (question.endedBy) {
           CheckinEnd.sos => 'sos',
-          CheckinEnd.answer || null => null,
+          // Twelve hours without an answer: nothing to be glad about.
+          CheckinEnd.answer || null => 'chat',
           _ => 'success',
         },
-        icon: FbIcons.clock,
         title: title,
         body: line,
       ),

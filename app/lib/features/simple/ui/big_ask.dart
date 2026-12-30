@@ -1,4 +1,3 @@
-import 'package:fambrella/features/simple/ui/big_steady.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -19,7 +18,7 @@ class _HelpQuestion extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final number = ref.watch(emergencyNumberProvider).valueOrNull ?? '112';
-    return BigSteady(
+    return FbSteady(
       child: FbAlertPage(
         tone: FbAlertTone.question,
         top: const Icon(FbIcons.siren, size: 72),

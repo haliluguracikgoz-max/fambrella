@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { Ctx } from '../../core/ctx.ts';
 import type { Alerted } from '../../core/emergencies.ts';
 import type { Button } from '../../core/notify.ts';
@@ -63,6 +63,16 @@ export async function reactions(ctx: Ctx, { id, alertedAt }: SosRow): Promise<Ma
       isNew(comingAt) ? 'coming' : isNew(seenAt) ? 'seen' : isNew(reachedAt) ? 'reached' : 'told',
     ]),
   );
+}
+
+/** When each of them said "Geliyorum". It may have waited for the internet, and is not new then. */
+async function pressedAt(ctx: Ctx, { id }: SosRow, memberIds: string[]): Promise<Record<string, Date>> {
+  const { sosId, memberId, comingAt } = sosResponses;
+  const rows = await ctx.db
+    .select({ memberId, comingAt })
+    .from(sosResponses)
+    .where(and(eq(sosId, id), inArray(memberId, memberIds)));
+  return Object.fromEntries(rows.flatMap((row) => (row.comingAt ? [[row.memberId, row.comingAt]] : [])));
 }
 
 /** By user id: what they did in any of the families they share with the person. */
@@ -153,6 +163,7 @@ export async function report(ctx: Ctx, emergency: Emergency): Promise<void> {
     .map((member) => ({ member, state: states.get(member.userId) }));
   const idsOf = (wanted: Reaction) =>
     people.filter(({ state }) => state === wanted).map(({ member }) => member.id);
+  const coming = idsOf('coming');
   await ctx.link.send([sos.userId], {
     type: 'sos.reach',
     priority: 'high',
@@ -163,7 +174,8 @@ export async function report(ctx: Ctx, emergency: Emergency): Promise<void> {
       sosId: sos.id,
       reached: idsOf('reached'),
       seen: idsOf('seen'),
-      coming: idsOf('coming'),
+      coming,
+      comingAt: await pressedAt(ctx, sos, coming),
       unreached: people
         .filter(({ state }) => state === 'told')
         .map(({ member }) => ({ memberId: member.id, name: member.displayName, phone: member.phone })),

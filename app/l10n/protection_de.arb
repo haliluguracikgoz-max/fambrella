@@ -24,6 +24,7 @@
   "protectionConnected": "Mit deiner Familie verbunden",
   "protectionConnectedNow": "Verbunden",
   "protectionOthersFine": "{n, plural, one{Die andere ist in Ordnung} other{Die anderen {n} sind in Ordnung}}",
+  "protectionInOrder": "In Ordnung",
   "protectionAllFine": "Alle Einstellungen sind in Ordnung",
   "protectionLacks": "{what, select, battery{Die Verbindung kann abbrechen} batteryOften{Die Verbindung bricht immer wieder ab} silentOverride{Die Sirene bleibt vielleicht stumm} fullScreen{SOS öffnet sich nicht auf dem Sperrbildschirm} notifications{Es kommen keine Benachrichtigungen an} location{Dein Standort wird nicht gesendet} locationClosed{Bei geschlossener App wird dein Standort nicht gesendet} theirLocation{Es kommt kein Standort an} theirLocationClosed{Bei geschlossener App kommt kein Standort an} unused{Bleibt die App monatelang zu, legt das Handy sie schlafen} exactAlarm{Erinnerungen kommen vielleicht zu spät} other{Ohne Internet geht kein SOS per SMS raus}}",
   "protectionBecause": "{what, select, battery{Das Handy stoppt die App vielleicht, um Akku zu sparen} other{Solange „Bitte nicht stören“ an ist}}",

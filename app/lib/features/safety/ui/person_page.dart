@@ -24,7 +24,7 @@ class PersonSafetyPage extends ConsumerWidget {
     final member = family.member(memberId);
     if (member != null && family.isMe(member)) return const MySafetyPage();
     if (member == null || !family.canEdit(member, Editable.safety)) {
-      return FbPage(title: l10n.safetyTitle, body: const FbGone());
+      return const FbPage(body: FbGone());
     }
     final first = FirstPeople(family, member);
     final settings = ref.watch(safetyProvider(memberId));

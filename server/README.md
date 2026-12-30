@@ -102,7 +102,9 @@ Always try what must _not_ happen: another family, a role without the right, sha
 
 ## Tables
 
-Edit `src/db/schema/<name>.ts`. Tests build their database from the code, `npm run dev` and `npm run db:push` change the one for development and keep its data (`db:reset` starts over). **Leave `drizzle/` alone**: until the first release there is one migration, and it is written again with `npm run db:migration` when branches are merged. `scripts/migrate.ts` applies it before a new version starts.
+Edit `src/db/schema/<name>.ts`. Tests build their database from the code, `npm run dev` and `npm run db:push` change the one for development and keep its data (`db:reset` starts over). **Leave `drizzle/` alone**: it is written with `npm run db:migration` when branches are merged. `scripts/migrate.ts` applies it before a new version starts.
+
+There is a live database since 30 December 2026, so tables only grow. The migrations it has are never touched again (`LIVE` in `scripts/db.ts`); everything after them stands in one file, `000N_next.sql`, which is written anew until it is live as well. A new column is empty (`null`) or has a default, because there are rows already. Nothing is dropped, renamed or given another type in one step: the old version still runs beside the new one for a moment. First a version that no longer uses it, with the next one it goes. `db:migration` refuses such statements.
 
 ## Deployment
 

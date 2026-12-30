@@ -1,5 +1,6 @@
 {
   "@@locale": "es",
+  "phoneTitle": "{whose, select, mine{¿A qué número debe llamarte tu familia?} other{¿A qué número debe llamar la familia para hablar con {name}?}}",
   "phoneLabel": "Número de teléfono",
   "phoneShort": "Este es un número corto de servicio, no el de una persona.",
   "phoneNoCountry": "Escribe primero el código del país, por ejemplo {example}.",

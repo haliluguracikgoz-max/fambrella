@@ -2,6 +2,8 @@
 <resources>
     <string name="fb_wear_waiting">Seu celular está sem conexão. Vamos enviar assim que ela voltar.</string>
     <string name="fb_wear_signed_out">Entre primeiro na sua conta no celular</string>
+    <string name="fb_wear_off">O Fambrella está desativado</string>
+    <string name="fb_wear_no_sos">O SOS não funciona. Em uma emergência, ligue para o %1$s</string>
     <string name="fb_wear_on_phone">Toque na notificação no seu celular</string>
     <string name="fb_wear_call">Toque para ligar</string>
     <string name="fb_wear_open">Toque para abrir</string>
