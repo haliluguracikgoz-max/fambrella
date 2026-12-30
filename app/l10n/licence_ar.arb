@@ -45,6 +45,8 @@
   "licenceNoStore": "لا يتوفر Google Play على هذا الهاتف. اشترك من هاتف آخر بالبريد نفسه وسيعمل هنا أيضًا.",
   "licenceSilent": "لم يستجب Google Play. حاول مرة أخرى بعد قليل.",
   "licenceNothing": "لا يوجد اشتراك Fambrella على حساب Google هذا.",
+  "licenceFailed": "لم تكتمل عملية الشراء. يمكنك المحاولة مرة أخرى.",
+  "licenceRefresh": "تحديث",
   "licenceOnce": "سنة واحدة",
   "licenceBuy": "شراء",
   "licenceOnceTrial": "كل شيء متاح. بعد ذلك تكفي دفعة واحدة لسنة كاملة.",
