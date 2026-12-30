@@ -1,0 +1,44 @@
+Toda la familia bajo un mismo paraguas: compartes tu ubicación y ves la suya, dices “Estoy bien” con un toque y sabes enseguida si alguien necesita ayuda.
+
+Fambrella no sustituye a los servicios de emergencia ni los llama por ti. En una emergencia, llama tú primero al 112, al 911 o al número de emergencias de tu país.
+
+Tu familia en el mapa
+• Ubicación en tiempo real: Se actualiza cada pocos segundos mientras miras el mapa.
+• Llegadas y salidas: Te avisa cuando alguien llega a casa o sale del trabajo. Tú eliges quién y dónde.
+• Trayectos: Elige adónde vas y quién te acompaña en el mapa hasta que llegues.
+• Historial de ubicaciones: Los recorridos de hoy y ayer, en el mapa.
+
+Fambrella recopila datos de ubicación incluso cuando la aplicación está cerrada o no se está usando. Lo hace para estas funciones: ubicación en tiempo real, avisos de llegada y salida, trayectos, temporizador de seguridad, SOS, detección de accidentes e historial de ubicaciones.
+
+Si ves a alguien, también te ve a ti
+Solo tú decides qué ve cada persona: tu ubicación exacta, una aproximada o ninguna. Si no ve la tuya, tú tampoco ves la suya. Una notificación dice cuántas personas pueden verte. Nadie entra sin invitación. Fambrella no es para ver dónde está alguien sin que lo sepa.
+
+En una emergencia
+• SOS: Mantén el dedo sobre el botón 2 segundos. Los teléfonos de toda la familia suenan, aunque estén en silencio. Cada persona ve dónde estás, incluso si no compartes tu ubicación con ella.
+• SOS por SMS: Sin internet, tu familia y tus contactos de emergencia reciben tu ubicación por SMS si su número está guardado en la app.
+• SOS silencioso: Tu teléfono no suena y la pantalla no te delata. Eliges de antemano quién lo recibe.
+• Temporizador de seguridad: ¿Vuelves tarde a casa? Ponlo y, si no tocas “Estoy bien” a tiempo, se avisa a quien elijas.
+• Detección de accidentes: Es opcional. Si el vehículo sufre un golpe fuerte y no tocas “Estoy bien” en 30 segundos, tu familia recibe un SOS. Puede fallar o dar una falsa alarma.
+• Sirena: Hace sonar a todo volumen otro teléfono de la familia, aunque esté en silencio. Tú eliges quién puede usarla en el tuyo.
+
+“¿Cómo estás?” “Estoy bien”
+Un toque para preguntar y otro para responder. Si alguien no contesta, se avisa a sus personas de confianza y luego a toda la familia. Si quieres, Fambrella también pregunta cuando un teléfono pasa horas sin usarse ni moverse durante el día.
+
+En el día a día
+• Chat: En familia o entre dos. Texto, mensajes de voz y respuestas rápidas.
+• Calendario compartido: Citas y cumpleaños, con recordatorios.
+• Listas compartidas: Compras y tareas.
+• Modo sencillo: Solo unos pocos botones grandes.
+• Widgets: “Estoy bien” y SOS en la pantalla de inicio.
+
+Fambrella Plus
+Una sola suscripción de pago para toda la familia: el historial de ubicaciones pasa de 2 a 30 días. SOS, sirena, mapa y todo lo demás funcionan sin ella.
+
+Antes de empezar
+• Desde los 13 años. Empieza una persona adulta e invita al resto.
+• Las alertas dependen de la red y la configuración del teléfono. En “Estado de la protección” ves si falta algo.
+• La app sigue conectada para avisarte enseguida. Muestra una notificación fija y gasta algo de batería.
+• Sin anuncios. No vendemos tus datos. Expórtalos o elimínalos cuando quieras.
+
+Escríbenos: support@fambrella.online
+www.fambrella.online
