@@ -1,0 +1,15 @@
+{
+  "name": "fambrella-brand",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Builds every logo, icon, picture and store graphic of Fambrella from the sources in src/",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs check"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "harfbuzzjs": "1.6.4"
+  }
+}

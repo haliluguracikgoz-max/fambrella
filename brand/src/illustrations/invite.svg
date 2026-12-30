@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- An envelope with a plus: someone new is asked in. -->
+  <use href="_shelter.svg#shelter"/>
+  <rect x="55" y="111" width="90" height="62" rx="11" fill="var(--body,#FFFFFF)"/>
+  <path fill="none" stroke="var(--tone,#A3ADC4)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M66 122.5L95.3 144.4A8 8 0 0 0 104.7 144.4L134 122.5"/>
+  <circle cx="135" cy="166" r="19.5" fill="var(--disc,#E3E7EF)"/>
+  <circle cx="135" cy="166" r="15" fill="var(--ink,#141E33)"/>
+  <path fill="none" stroke="var(--disc,#E3E7EF)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M135 159.6V172.4M128.6 166H141.4"/>
+</svg>
