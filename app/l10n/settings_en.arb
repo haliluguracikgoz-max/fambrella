@@ -1,0 +1,142 @@
+{
+  "@@locale": "en",
+  "settingsTitle": "Settings",
+  "settingsNotify": "Notifications",
+  "settingsLanguage": "Language",
+  "settingsTheme": "Appearance",
+  "settingsThemeSystem": "Same as the phone",
+  "@settingsThemeSystem": {
+    "description": "Light or dark, whatever the phone is set to"
+  },
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsDevices": "Devices",
+  "@settingsDevices": {
+    "description": "Phones and tablets this person is signed in on"
+  },
+  "settingsPrivacy": "Privacy and my data",
+  "settingsAbout": "About",
+  "settingsHelp": "Help",
+
+  "settingsNameTitle": "What does your family call you?",
+  "settingsNameAdd": "Add your name",
+  "settingsNameChange": "Change your name",
+  "settingsPhoneTitle": "Which number should your family call?",
+  "settingsPhoneDetail": "Your family calls you here",
+  "@settingsPhoneDetail": {
+    "description": "Below my own telephone number"
+  },
+  "settingsPhoneAdd": "Add your phone number",
+  "settingsPhoneAddDetail": "So your family can call you",
+  "settingsSignOut": "Sign out on this phone",
+  "settingsSignOutTitle": "Sign out on this phone?",
+  "settingsSignOutBody": "SOS, sirens, location and reminders stop on this phone.",
+  "settingsSignOutUnsent": "{n, plural, one{{n} change that hasn’t been sent yet will be lost.} other{{n} changes that haven’t been sent yet will be lost.}}",
+
+  "settingsNotifyTitle": "What do you want to hear about?",
+  "settingsNotifyAlways": "SOS, sirens, “How are you?”, timers and new sign-ins always come.",
+  "settingsNotifyArrivals": "Arrivals, departures, trips",
+  "settingsNotifyBattery": "Battery and connection",
+  "settingsNotifyChat": "Messages",
+  "settingsNotifyMeds": "Medicines",
+  "settingsNotifyMedsDetail": "Your own reminders always come",
+  "settingsNotifyCalendar": "Calendar",
+  "settingsNotifyLists": "Lists",
+  "settingsNotifyMoods": "Mood",
+  "settingsNotifyFamily": "Family news",
+  "settingsNotifyFamilyDetail": "Joining, leaving, “I’m OK”",
+  "settingsNotifyBlocked": "This phone isn’t showing notifications",
+  "settingsNotifyAllow": "Allow notifications",
+  "settingsNotifyOnly": "For this family only: {family}",
+  "@settingsNotifyOnly": {
+    "description": "Below the switches, for somebody in several families. {family} is its name"
+  },
+
+  "settingsHelpTitle": "How can we help?",
+  "settingsHelpAnswers": "Common questions",
+  "settingsHelpWrite": "Write to us",
+  "settingsHelpSubject": "About Fambrella",
+  "@settingsHelpSubject": {
+    "description": "Subject of the e-mail to our support"
+  },
+  "settingsHelpNoMail": "There’s no e-mail app on this phone. We’ve copied the address.",
+  "settingsHelpUrgent": "In an emergency call {number}, don’t write to us.",
+  "@settingsHelpUrgent": {
+    "description": "{number} is the emergency number of the country, 112 or 911"
+  },
+
+  "settingsPrivacyTitle": "Your data is yours",
+  "settingsPrivacyBody": "We don’t sell it or use it for ads.",
+  "settingsPolicy": "Privacy Policy",
+  "settingsTerms": "Terms of Use",
+  "settingsAcceptedOn": "Accepted on {date}",
+  "@settingsAcceptedOn": {
+    "description": "Below “Terms of Use”. {date} is written out: December 30, 2026"
+  },
+  "settingsHealth": "Your health data",
+  "@settingsHealth": {
+    "description": "Medicines, health card and mood"
+  },
+  "settingsAllowedOn": "Allowed on {date}",
+  "settingsHealthNotAllowed": "You haven’t allowed it",
+  "settingsExport": "Download my data",
+  "settingsExportDetail": "Everything in one file that other apps can read",
+  "settingsDelete": "Delete my account",
+
+  "settingsDeleteTitle": "Delete your account?",
+  "settingsDeleteBody": "At once, and for good.",
+  "settingsDeleteLocations": "Your locations and history go",
+  "settingsDeleteMessages": "Your messages go, for everybody",
+  "settingsDeleteHealth": "Your medicines and health card go",
+  "settingsDeleteSos": "Your family no longer gets your SOS",
+  "settingsDeleteStays": "Places and lists you added stay, without your name.",
+  "settingsDeletePlus": "Cancel your subscription at Google Play yourself",
+  "@settingsDeletePlus": {
+    "description": "A row that opens Google Play. Deleting the account does not end the subscription"
+  },
+  "settingsDeleteType": "Type {word} to be sure",
+  "@settingsDeleteType": {
+    "description": "Above an empty field. {word} is settingsDeleteWord"
+  },
+  "settingsDeleteWord": "DELETE",
+  "@settingsDeleteWord": {
+    "description": "One short word in capital letters that the person has to type. Small letters count too"
+  },
+  "settingsDeleteUnsure": "No answer came, so your account may not be deleted. Check your internet and try again.",
+  "settingsDeleted": "Your account is deleted",
+
+  "settingsDevicesTitle": "{n, plural, =1{You’re signed in on this device only} other{Signed in on {n} devices}}",
+  "settingsDevicesNote": "Location and battery come from the main device.\nAlerts ring on all of them.",
+  "settingsNewSignIn": "New sign-in: {device}",
+  "@settingsNewSignIn": {
+    "description": "{device} is the model of a phone or tablet: Pixel 9"
+  },
+  "settingsNewMain": "{when}, now your main device",
+  "@settingsNewMain": {
+    "description": "Below settingsNewSignIn. {when} is a time or a day: 14:02, yesterday 14:02"
+  },
+  "settingsSignItOut": "Sign it out",
+  "@settingsSignItOut": {
+    "description": "Ends the sign-in of another device"
+  },
+  "settingsWasMe": "It was me",
+  "settingsSignedOut": "Signed out: {device}",
+  "settingsSignedOutHint": "Sign-in codes come to your e-mail. If that wasn’t you, change your e-mail password too.",
+  "settingsStillSignedIn": "No internet, so it’s still signed in. Try again when you’re online.",
+  "settingsThisPhone": "This phone",
+  "settingsThisPhoneMain": "This phone, your main device",
+  "settingsThisTablet": "This tablet",
+  "settingsThisTabletMain": "This tablet, your main device",
+  "settingsMainDevice": "Main device",
+  "settingsLastUsed": "Last used {when}",
+  "@settingsLastUsed": {
+    "description": "{when} is a distance in time: 2 hr ago"
+  },
+  "settingsMakeMain": "Make it the main device",
+  "settingsMakeMainDetail": "Location and battery then come from it",
+
+  "settingsVersion": "Version {version}",
+  "settingsMapData": "Map data",
+  "settingsMapDataBy": "© OpenStreetMap contributors",
+  "settingsLicences": "Open source licences"
+}

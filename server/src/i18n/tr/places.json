@@ -1,0 +1,16 @@
+{
+  "home": "Ev",
+  "school": "Okul",
+  "work": "İş",
+  "arrivedHome": "{name} eve vardı",
+  "arrivedSchool": "{name} okula vardı",
+  "arrivedWork": "{name} işe vardı",
+  "arrived": "{name} vardı",
+  "leftHome": "{name} evden çıktı",
+  "leftSchool": "{name} okuldan çıktı",
+  "leftWork": "{name} işten çıktı",
+  "left": "{name} çıktı",
+  "at": "Saat {time}",
+  "placeAt": "{place}, saat {time}",
+  "tooMany": "Bir ailenin en fazla {count} yeri olabilir. Önce artık gitmediğiniz bir yeri sil."
+}

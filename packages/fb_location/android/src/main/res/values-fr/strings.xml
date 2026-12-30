@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Line in the permanent notification; the number is how many people see the location -->
+    <plurals name="fb_location_shared">
+        <item quantity="one">Votre position est partagée avec %1$d personne</item>
+        <item quantity="many">Votre position est partagée avec %1$d de personnes</item>
+        <item quantity="other">Votre position est partagée avec %1$d personnes</item>
+    </plurals>
+    <!-- The same while the person allows only the approximate location -->
+    <plurals name="fb_location_shared_roughly">
+        <item quantity="one">Votre position approximative est partagée avec %1$d personne</item>
+        <item quantity="many">Votre position approximative est partagée avec %1$d de personnes</item>
+        <item quantity="other">Votre position approximative est partagée avec %1$d personnes</item>
+    </plurals>
+    <!-- While somebody looks at this moment, or the own SOS runs -->
+    <string name="fb_location_live">Votre position est suivie en direct</string>
+    <!-- For example during a safety timer: only an alarm would show it -->
+    <string name="fb_location_recorded">Votre position est enregistrée, personne ne la voit en ce moment</string>
+    <!-- Nobody may see the location, but driving has to be noticed -->
+    <string name="fb_location_crash_only">La détection d\'accident est activée, votre position n\'est pas partagée</string>
+    <!-- Location is shared in the app, but Android does not give it to us -->
+    <string name="fb_location_no_permission">Pas d\'autorisation de localisation : personne ne voit où vous êtes</string>
+    <!-- Android gives it to us only while a screen of the app is visible -->
+    <string name="fb_location_only_open">Votre position n\'est partagée que lorsque l\'application est ouverte</string>
+    <string name="fb_location_switched_off">La localisation est désactivée sur ce téléphone</string>
+</resources>

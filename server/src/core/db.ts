@@ -1,0 +1,132 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { drizzle, type NodePgQueryResultHKT } from 'drizzle-orm/node-postgres';
+import type { PgDatabase } from 'drizzle-orm/pg-core';
+import pg from 'pg';
+import * as schema from '../db/schema/index.ts';
+import type { Logger } from './log.ts';
+
+export type Db = PgDatabase<NodePgQueryResultHKT, typeof schema>;
+type Transaction = Parameters<Parameters<Db['transaction']>[0]>[0];
+
+/** What a transaction still has to do once it is safely stored: tell phones, screens and other modules. */
+type Effect = () => unknown;
+
+interface Scope {
+  db: Db;
+  effects: Effect[];
+  open: boolean;
+}
+
+export interface Database {
+  /**
+   * Drizzle, with two additions. Inside `db.transaction(...)` every use of `ctx.db`, also in functions that are
+   * called from there and in `ctx.jobs`, `ctx.notify`, `ctx.feed` and so on, belongs to that transaction. And when it
+   * collides with another one, the work of the outermost transaction runs again from the start: it must not change
+   * anything outside the database, except through `afterCommit`.
+   */
+  db: Db;
+  /** Runs now, or right after the surrounding transaction is stored. Dropped if it is rolled back. */
+  afterCommit: (effect: Effect) => Promise<void>;
+  close(): Promise<void>;
+}
+
+const TRIES = 3;
+/** PostgreSQL ended one of two transactions that waited for each other, or that changed the same thing. */
+const COLLISIONS = ['40P01', '40001'];
+
+function isCollision(error: unknown): boolean {
+  for (let cause = error; cause instanceof Error; cause = cause.cause) {
+    if ('code' in cause && COLLISIONS.includes(cause.code as string)) return true;
+  }
+  return false;
+}
+
+export function openDatabase(url: string, log: Logger, options: { maxConnections?: number } = {}): Database {
+  const pool = new pg.Pool({
+    connectionString: url,
+    max: options.maxConnections ?? 20,
+    idleTimeoutMillis: 30_000,
+    // Nothing keeps a connection or a lock for ever: neither a query, nor a server that vanished in the middle.
+    keepAlive: true,
+    connectionTimeoutMillis: 30_000,
+    statement_timeout: 60_000,
+    idle_in_transaction_session_timeout: 60_000,
+  });
+  pool.on('error', (error) => log.warn({ err: error }, 'an idle database connection was lost'));
+  const root: Db = drizzle(pool, { schema });
+  const scopes = new AsyncLocalStorage<Scope>();
+
+  const current = (): Scope | undefined => {
+    const scope = scopes.getStore();
+    return scope?.open ? scope : undefined;
+  };
+
+  const run = async (effect: Effect) => {
+    try {
+      await effect();
+    } catch (error) {
+      log.error({ err: error }, 'an effect after a transaction failed');
+    }
+  };
+
+  /** One try. What it leaves to do is handed over only when everything is stored. */
+  const attempt = async <T>(
+    begin: (inside: (tx: Transaction) => Promise<T>) => Promise<T>,
+    work: (tx: Transaction) => Promise<T>,
+  ): Promise<{ result: T; effects: Effect[] }> => {
+    const scope: Scope = { db: root, effects: [], open: true };
+    try {
+      const result = await begin((tx) => {
+        scope.db = tx;
+        return scopes.run(scope, () => work(tx));
+      });
+      return { result, effects: scope.effects };
+    } finally {
+      scope.open = false;
+    }
+  };
+
+  const insist = async <T>(work: () => Promise<T>): Promise<T> => {
+    for (let tried = 1; ; tried += 1) {
+      try {
+        return await work();
+      } catch (error) {
+        if (tried === TRIES || !isCollision(error)) throw error;
+        log.warn({ err: error, tried }, 'two transactions collided');
+      }
+    }
+  };
+
+  const transaction: Db['transaction'] = async (work, config) => {
+    const outer = current();
+    if (outer) {
+      const { result, effects } = await attempt((inside) => outer.db.transaction(inside), work);
+      outer.effects.push(...effects);
+      return result;
+    }
+    const { result, effects } = await insist(() =>
+      attempt((inside) => root.transaction(inside, config), work),
+    );
+    for (const effect of effects) await run(effect);
+    return result;
+  };
+
+  const db = new Proxy(root, {
+    get(_, name) {
+      if (name === 'transaction') return transaction;
+      const target = current()?.db ?? root;
+      const value: unknown = Reflect.get(target, name, target);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+
+  return {
+    db,
+    async afterCommit(effect) {
+      const scope = current();
+      if (scope) scope.effects.push(effect);
+      else await run(effect);
+    },
+    close: () => pool.end(),
+  };
+}

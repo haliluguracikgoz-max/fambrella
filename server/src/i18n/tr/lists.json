@@ -1,0 +1,13 @@
+{
+  "shopping": "Market",
+  "tasks": "Yapılacaklar",
+  "taskFor": "{name} sana {n, plural, =1 {bir iş} other {# iş}} verdi",
+  "tasksFor": "Sana {n} iş verildi",
+  "errandFor": "{name} senden {n, plural, =1 {bir şey} other {# şey}} istiyor",
+  "errandsFor": "Senden {n} şey isteniyor",
+  "andMore": "{items} ve {n} tane daha",
+  "today": "Bugün",
+  "tomorrow": "Yarın",
+  "day": "{day}",
+  "gone": "Bu liste silinmiş."
+}

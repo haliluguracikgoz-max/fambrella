@@ -1,0 +1,111 @@
+package online.fambrella.location
+
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** Why there are no positions although somebody waits for them. [id] is what Dart calls it. */
+internal enum class Obstacle(val id: String) {
+    Permission("permission"),
+    BackgroundPermission("backgroundPermission"),
+    LocationOff("locationOff"),
+}
+
+/** Everything that decides whether this phone looks for positions, and what it says about it. */
+internal data class Situation(
+    val isSignedIn: Boolean = false,
+    val isPaused: Boolean = false,
+    /** Somebody may see this person, or a trip, a safety timer or an SOS needs the position. */
+    val isTracked: Boolean = false,
+    /** How many people can see the position now. */
+    val viewers: Int = 0,
+    val isLive: Boolean = false,
+    /** An SOS was started on this phone. It needs the position whatever else is set. */
+    val hasSos: Boolean = false,
+    val detectsCrashes: Boolean = false,
+    /** Android's permissions: exact, approximate, and also while the app is closed. */
+    val mayExactly: Boolean = false,
+    val mayRoughly: Boolean = false,
+    val mayAlways: Boolean = false,
+    val isLocationOn: Boolean = true,
+    val isAppVisible: Boolean = false,
+    /** Already at work. What has begun while the app was open may go on after it. */
+    val isRunning: Boolean = false,
+) {
+    /** Positions may leave the phone. */
+    val isShared: Boolean get() = isTracked || isLive || hasSos
+
+    /** Somebody or something needs positions. A crash can only be told from the exact speed. */
+    val isNeeded: Boolean get() = isSignedIn && !isPaused && (isShared || detectsCrashes && mayExactly)
+
+    /** What stands in the way, or null. */
+    val obstacle: Obstacle? get() = when {
+        !mayExactly && !mayRoughly -> Obstacle.Permission
+        !isLocationOn -> Obstacle.LocationOff
+        !mayAlways && !isAppVisible && !isRunning -> Obstacle.BackgroundPermission
+        else -> null
+    }
+
+    /** Whether the worker should run. */
+    val isWanted: Boolean get() = isNeeded && obstacle == null
+
+    /** What the ongoing notification says, or null when there is nothing to say. */
+    val line: Line? get() = when {
+        !isNeeded -> null
+        obstacle == Obstacle.LocationOff -> Line.SwitchedOff
+        !isShared -> if (obstacle == null) Line.CrashOnly else null
+        obstacle == Obstacle.Permission -> Line.NoPermission
+        obstacle == Obstacle.BackgroundPermission -> Line.OnlyOpen
+        hasSos || isLive && viewers > 0 -> Line.Live
+        viewers == 0 -> Line.Recorded
+        mayExactly -> Line.Shared(viewers)
+        else -> Line.SharedRoughly(viewers)
+    }
+}
+
+/** What the app shows about it. The names are those in Dart. */
+internal data class Outlook(
+    val mode: String = OFF,
+    /** Why it is paused. */
+    val reason: String? = null,
+    /** The person allows only the approximate position. */
+    val isApproximate: Boolean = false,
+) {
+    /** For the bridge to Dart. */
+    fun toJson(): String = buildJsonObject {
+        put("mode", mode)
+        put("reason", reason)
+        put("approximate", isApproximate)
+    }.toString()
+
+    companion object {
+        const val OFF = "off"
+        const val PAUSED = "paused"
+
+        /** What follows from the [situation]. */
+        fun of(situation: Situation, isMoving: Boolean, isServiceRunning: Boolean): Outlook {
+            val obstacle = situation.obstacle?.id ?: "service".takeIf { !isServiceRunning }
+            return when {
+                !situation.isNeeded || !situation.isShared -> Outlook()
+                obstacle != null -> Outlook(PAUSED, obstacle)
+                situation.hasSos || situation.isLive -> Outlook("live", isApproximate = !situation.mayExactly)
+                else -> Outlook(if (isMoving) "moving" else "still", isApproximate = !situation.mayExactly)
+            }
+        }
+    }
+}
+
+/** The one sentence about location in the ongoing notification. */
+internal sealed interface Line {
+    data class Shared(val people: Int) : Line
+    data class SharedRoughly(val people: Int) : Line
+
+    /** Somebody looks at this moment. */
+    data object Live : Line
+
+    /** For a safety timer, for example: nobody sees it as long as all is well. */
+    data object Recorded : Line
+    data object CrashOnly : Line
+    data object SwitchedOff : Line
+    data object NoPermission : Line
+    data object OnlyOpen : Line
+}

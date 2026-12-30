@@ -1,0 +1,95 @@
+{
+  "@@locale": "en",
+  "sharingTitle": "Location sharing",
+  "sharingAction": "Sharing",
+  "@sharingAction": {
+    "description": "Below a small round button. One short word for location sharing."
+  },
+  "sharingSeen": "{n, plural, =0{Nobody sees you} =1{1 person sees you} other{{n} people see you}}",
+  "@sharingSeen": {
+    "description": "Large title of the page, and the value of its row in the menu. The people with whom I share my location."
+  },
+  "sharingSeenNow": "Nobody sees you right now",
+  "sharingSeeing": "{n, plural, =0{And you see nobody} =1{And you see them} other{And you see them}}",
+  "@sharingSeeing": {
+    "description": "Below sharingSeen, with the same number: sharing always goes both ways. With 1 it means that one person, whatever their gender."
+  },
+  "sharingSeeingOnly": "{n, plural, other{You see them}}",
+  "sharingPrecise": "Precise location",
+  "@sharingPrecise": {
+    "description": "One of the three ways to share, in the word that Android uses for it."
+  },
+  "sharingApproximate": "Approximate",
+  "@sharingApproximate": {
+    "description": "One of the three ways to share: only a circle of about 1.5 km."
+  },
+  "sharingOff": "Off",
+  "sharingUntilEvening": "{what}, until tonight",
+  "@sharingUntilEvening": {
+    "description": "Below a name. {what} is for example sharingPrecise, sharingApproximate or sharingOff. It ends at 20:00."
+  },
+  "sharingUntilMorning": "{what}, until morning",
+  "@sharingUntilMorning": {
+    "description": "The same, it ends at 8:00."
+  },
+  "sharingUntil": "{what}, until {time}",
+  "@sharingUntil": {
+    "description": "{time} is a time, or a day with a time. Choose words that need no case or article before it."
+  },
+  "sharingOffByThem": "Switched off their location",
+  "@sharingOffByThem": {
+    "description": "Below the name of somebody whom I would let see me, but who does not share. Must fit every gender."
+  },
+  "sharingSos": "In an SOS they all see you, even those switched off",
+  "sharingSwitchAll": "Share my location with everybody",
+  "@sharingSwitchAll": {
+    "description": "Only read aloud: the switch beside the title."
+  },
+  "sharingSwitchOne": "Share my location: {name}",
+  "@sharingSwitchOne": {
+    "description": "Only read aloud: the switch in the row of a person."
+  },
+  "sharingAlone": "Who should see you?",
+  "sharingAloneBody": "Once somebody joins, you decide it here. Whoever sees you is also seen by you.",
+  "sharingNotSent": "{why, select, permission{Location permission is off} background{Your location is not sent while the app is closed} phone{Location is off on this phone} other{Protection is off}}",
+  "@sharingNotSent": {
+    "description": "A banner below the title, because the phone sends no position although I share it. {why} is permission (it was never allowed), background (only allowed while the app is open), phone (switched off in Android) or other (I have stopped the protection of the app)."
+  },
+  "sharingAllow": "Allow location",
+  "sharingSwitchOn": "Switch on",
+  "sharingAskOne": "How should {name} see you?",
+  "sharingAskAll": "How should your family see you?",
+  "sharingPreciseMeans": "{who, select, one{Sees where you are} other{Everybody sees where you are}}",
+  "@sharingPreciseMeans": {
+    "description": "What the choice means. {who} is one for a single person and other for the whole family."
+  },
+  "sharingApproximateMeans": "{who, select, one{Sees roughly where you are} other{Everybody sees roughly where you are}}",
+  "sharingOffMeans": "{who, select, one{Neither of you sees the other} other{Nobody sees you, and you see nobody}}",
+  "sharingTheirsIsOff": "{name} switched off their location. Your choice counts once it is back on.",
+  "sharingForGood": "Until changed",
+  "@sharingForGood": {
+    "description": "A choice of how long. It has no end."
+  },
+  "sharingHours": "{n, plural, =1{1 hour} other{{n} hours}}",
+  "sharingEvening": "Until tonight",
+  "sharingMorning": "Until morning",
+  "sharingPickTime": "Pick a time",
+  "sharingEndsAt": "Until {time}",
+  "sharingUntilWhen": "Until when?",
+  "sharingDo": "{mode, select, precise{Share precise location} approximate{Share approximate location} offForAll{Hide from everybody} other{Switch off}}",
+  "@sharingDo": {
+    "description": "The button says the whole decision. {mode}: precise, approximate, offForAll (towards the whole family) or other (off towards one person)."
+  },
+  "sharingDoHours": "{mode, select, precise{Share precisely} approximate{Share approximately} offForAll{Hide from everybody} other{Switch off}} for {n, plural, =1{1 hour} other{{n} hours}}",
+  "sharingDoEvening": "{mode, select, precise{Share precisely} approximate{Share approximately} offForAll{Hide from everybody} other{Switch off}} until tonight",
+  "sharingDoMorning": "{mode, select, precise{Share precisely} approximate{Share approximately} offForAll{Hide from everybody} other{Switch off}} until morning",
+  "sharingDoUntil": "{mode, select, precise{Share precisely} approximate{Share approximately} offForAll{Hide from everybody} other{Switch off}} until {time}",
+  "sharingAdminsHear": "The admins will be told",
+  "@sharingAdminsHear": {
+    "description": "Above the button, next to the faces of all admins, when a child shows one of them less than before."
+  },
+  "sharingNotSaved": "Nothing changed. {why}",
+  "@sharingNotSaved": {
+    "description": "Above the button, when the server could not be reached. {why} is a whole sentence such as coreErrorSlow, or coreOfflineTitle."
+  }
+}

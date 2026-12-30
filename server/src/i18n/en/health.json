@@ -1,0 +1,13 @@
+{
+  "askTitle": "{name} entered health information for you",
+  "askBody": "May we keep it? Nobody sees it and nothing reminds you until you say yes.",
+  "yesTitle": "{name} agreed",
+  "yesBody": "The health information you entered is saved.",
+  "yesBodyMeds": "The health information you entered is saved. The reminders for the medicines have started.",
+  "noTitle": "{name} doesn't want health information to be kept",
+  "noBody": "What you entered was deleted.",
+  "noBodyMeds": "What you entered was deleted. There will be no reminders.",
+  "changedTitle": "{name} updated your health card",
+  "@changedTitle": "The card belongs to the person who receives this notification",
+  "changedBody": "Take a look and check that everything is right."
+}

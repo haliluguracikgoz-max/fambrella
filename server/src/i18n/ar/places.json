@@ -1,0 +1,16 @@
+{
+  "home": "البيت",
+  "school": "المدرسة",
+  "work": "العمل",
+  "arrivedHome": "\u2068{name}\u2069 في البيت",
+  "arrivedSchool": "\u2068{name}\u2069 في المدرسة",
+  "arrivedWork": "\u2068{name}\u2069 في العمل",
+  "arrived": "وصول \u2068{name}\u2069",
+  "leftHome": "خروج \u2068{name}\u2069 من البيت",
+  "leftSchool": "خروج \u2068{name}\u2069 من المدرسة",
+  "leftWork": "خروج \u2068{name}\u2069 من العمل",
+  "left": "مغادرة \u2068{name}\u2069",
+  "at": "الساعة {time}",
+  "placeAt": "\u2068{place}\u2069، الساعة {time}",
+  "tooMany": "يمكن للعائلة إضافة {count, plural, zero{# مكان} one{مكان واحد} two{مكانين} few{# أماكن} many{# مكانًا} other{# مكان}} على الأكثر. احذف أولًا مكانًا لم تعودوا تذهبون إليه."
+}

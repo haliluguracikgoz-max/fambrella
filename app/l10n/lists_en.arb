@@ -1,0 +1,57 @@
+{
+  "@@locale": "en",
+  "listsTitle": "Lists",
+  "listsListTitle": "List",
+  "listsTask": "To-do",
+  "@listsTask": {
+    "description": "One thing to do. What the plus of Today can add."
+  },
+  "@listsListTitle": {
+    "description": "Title of the page while the list is still loading."
+  },
+  "listsNew": "New list",
+  "listsCreate": "Create list",
+  "listsName": "Name of the list",
+  "listsNameShopping": "For example Pharmacy",
+  "listsNameTasks": "For example Moving house",
+  "listsKindShopping": "Shopping",
+  "listsKindTasks": "To do",
+  "listsNothingNeeded": "Nothing needed right now",
+  "listsNothingToDo": "Nothing to do right now",
+  "listsNoneTitle": "No lists yet",
+  "listsNoneBody": "Groceries, pharmacy, moving house: one of you writes it down, everyone sees it.",
+  "listsNeedTitle": "What do we need?",
+  "listsTodoTitle": "What needs doing?",
+  "listsEverybodySees": "The whole family sees this list.",
+  "listsFirstItems": "Bread|Milk|Eggs|Cheese",
+  "@listsFirstItems": {
+    "description": "Four everyday things to buy, offered to a family that has not written anything yet. Separated by |."
+  },
+  "listsOutShopping": "{name} is out shopping",
+  "listsBasket": "In the basket",
+  "listsDone": "{n, plural, other{{n} done}}",
+  "@listsDone": {
+    "description": "The line that stands for all finished tasks. A tap shows them."
+  },
+  "listsSomeTime": "Some time",
+  "@listsSomeTime": {
+    "description": "Tasks without a date. Heading and choice."
+  },
+  "listsWhat": "What?",
+  "listsWho": "Who?",
+  "listsWhen": "When?",
+  "listsOtherDay": "Another day",
+  "listsRemove": "Take off the list",
+  "listsRemoved": "Taken off the list",
+  "listsEmptyBasket": "Empty the basket",
+  "listsBasketEmptied": "Basket emptied",
+  "listsClearDone": "Clear what’s done",
+  "listsDoneCleared": "Cleared",
+  "listsUndo": "Undo",
+  "listsAdded": "{n, plural, one{{n} line added} other{{n} lines added}}",
+  "listsRename": "Rename",
+  "listsDelete": "Delete list",
+  "listsDeleteTitle": "Delete this list?",
+  "listsDeleteBody": "Everything on it will be gone for the whole family.",
+  "listsHoldHint": "To change or move a line, touch and hold it."
+}

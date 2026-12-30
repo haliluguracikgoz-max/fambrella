@@ -1,0 +1,47 @@
+import { eq } from 'drizzle-orm';
+import type { Member } from '../../core/access.ts';
+import type { Ctx } from '../../core/ctx.ts';
+import { AppError } from '../../core/errors.ts';
+import type { TextKey } from '../../core/i18n.ts';
+import { members, type Role } from '../../db/schema/index.ts';
+import { lockFamily } from './membership.ts';
+import { tellNewOwner, tellRole } from './messages.ts';
+import { personIn, refreshPhones, refreshScreens, type Person } from './people.ts';
+
+const conflict = (key: TextKey) => new AppError('conflict', { text: { key } });
+
+/**
+ * *Child* and *elder* give others power over a person. So nobody is turned into one: the person chooses it, as an
+ * adult, or reads what it means before they join. The owner changes only by handing over.
+ */
+export function requireMayTurnInto(ctx: Ctx, me: Member, person: Person, role: Role): void {
+  const isSelf = me.id === person.id;
+  const intoCare = role === 'child' || role === 'elder';
+  const backToAdult = isSelf && person.role === 'elder' && role === 'adult';
+  if (!isSelf || (!intoCare && !backToAdult)) ctx.access.require(me, 'family.manage');
+  if (person.role === 'owner' || role === 'owner') throw conflict('families.onlyHandOver');
+  if (person.status === 'invited') throw conflict('families.roleOfInvite');
+  if (intoCare && (!isSelf || person.role !== 'adult')) throw conflict('families.onlyThemselves');
+}
+
+const MAY_OWN: Role[] = ['admin', 'adult', 'elder'];
+
+/** The family gets another owner, and the one who had it stays as an admin. */
+export async function handOver(ctx: Ctx, { userId, familyId }: Member, memberId: string): Promise<void> {
+  await ctx.db.transaction(async (tx) => {
+    await lockFamily(ctx, familyId);
+    const me = await ctx.access.membership(userId, familyId);
+    const heir = await personIn(ctx, me, memberId);
+    // The answer was lost, and they ask again as the admin they are now.
+    if (heir.role === 'owner' && ctx.access.can(me, 'family.manage')) return;
+    if (me.role !== 'owner') throw new AppError('forbidden');
+    if (heir.status !== 'active' || !MAY_OWN.includes(heir.role)) throw conflict('families.cannotOwn');
+    // In this order, because there is never more than one owner.
+    await tx.update(members).set({ role: 'admin' }).where(eq(members.id, me.id));
+    await tx.update(members).set({ role: 'owner' }).where(eq(members.id, heir.id));
+    await tellRole(ctx, me, heir.id, 'owner');
+    await tellNewOwner(ctx, me, heir.id);
+    await refreshScreens(ctx, familyId);
+    await refreshPhones(ctx, familyId);
+  });
+}

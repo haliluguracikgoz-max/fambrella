@@ -13,30 +13,39 @@ Five local Flutter plugins under `packages/`. Each has the same Dart interface o
 ```dart
 class FbCore {
   static final FbCore instance;
-  Future<void> configure(DeviceSession session); // {apiBase, deviceId, deviceToken, lang, firebase: {projectId, appId, apiKey, senderId}?}
+  Future<void> configure(DeviceSession session); // {apiBase, deviceId, deviceToken, lang}
+  Stream<LinkState> get link;                    // connected since, or not and why; for "Koruma durumu" and the offline banner
   Future<void> setLanguage(String lang);
-  Future<void> clear();                          // sign-out: stop everything, delete credentials and cached data
+  Future<void> clear();                          // sign-out by the person: stop everything, delete credentials and cached data
   Future<Map<String, dynamic>?> config();        // last DeviceConfig
   Stream<Map<String, dynamic>> get configs;
   Future<void> syncNow();                        // sign of life, then fetch the configuration if it changed
-  Stream<FbEvent> get events;                    // envelope received, notification tapped, protection changed
+  Stream<FbEvent> get events;                    // envelope received, notification tapped, protection changed, signed out from elsewhere
+  Future<bool> signedOutElsewhere();             // the server ended this device while the app was closed; asked at the start, true until configure()
   Future<String?> takeLaunchLink();              // the link that opened the app, once
   Future<void> cancelNotification(String tag);
   Future<Map<Guard, GuardState>> protection();   // GuardState: ok, missing, unavailable
   Future<void> fix(Guard guard);                 // permission dialog, or the exact settings screen
   Future<void> reportActivity();                 // the person is using the app
 }
-enum Guard { notifications, location, backgroundLocation, exactAlarm, fullScreen, silentOverride, battery, motion, sms }
+enum Guard { notifications, location, backgroundLocation, exactAlarm, fullScreen, silentOverride, battery, sms, unused }
 ```
 
-For the other plugins, in Kotlin:
+When our own server ends the device token (`device.md`, "Signed out from elsewhere"), the core clears itself. The app hears it as an event or asks `signedOutElsewhere()` at its start, and then deletes its own local data too and shows sign-in with the reason. A missing session alone is no such sign: when the user session is still good, the app registers the phone again.
+
+`unused`: Android puts an app to sleep that is not opened for months and takes its permissions away, which would silence the phone of somebody who never opens it. Checked with `PackageManagerCompat.getUnusedAppRestrictionsStatus`, fixed with `IntentCompat.createManageUnusedAppRestrictionsIntent`. Required, like `battery`. `fullScreen` is checked with `canUseFullScreenIntent()`; without it every button of the card is in the heads-up notification as well. `silentOverride` is missing also while the phone is in total silence or in a Do Not Disturb that mutes alarms; `ringer` says `total_silence` for both.
+
+For the other plugins, in Kotlin. This is the idea; the binding interface with its documentation is `FbCoreApi.kt` in `packages/fb_core`, which offers more (`live`, `awaitReady()`, `now()`, `act()`, `sendOk()`, `receipt()`, `faces`, `guards`, `device`, `ports`, `onClear`):
 
 ```kotlin
 interface FbCoreApi {
     val session: StateFlow<DeviceSession?>
     val config: StateFlow<DeviceConfig?>
     val http: DeviceHttp                      // suspend get/post, JSON, 10 s timeout, never throws raw
-    val queue: OutboundQueue                  // survives restarts; enqueue(path, body, key, expiresAt), retries with back-off, order kept per key
+    val queue: OutboundQueue                  // survives restarts; enqueue(path, body, key, expiresAt), retries with back-off, order kept per key; uses the link when it is open, HTTP otherwise
+    val link: StateFlow<LinkState>            // the permanent connection
+    val service: ServiceHost                  // the one foreground service; other plugins attach their work to it
+    val storage: DeviceStorage                // small encrypted files, readable before the first unlock
     val envelopes: SharedFlow<Envelope>
     fun handle(types: Set<String>, handler: EnvelopeHandler)   // replaces the default notification for these types
     val notifier: Notifier                    // channels, show(notify), cancel(tag), service notification
@@ -44,12 +53,63 @@ interface FbCoreApi {
     fun openIntent(link: String): PendingIntent
     fun localized(context: Context): Context
     suspend fun fetchConfig(): DeviceConfig?
-    fun keepLive(reason: String, on: Boolean) // holds the device WebSocket open
+}
+interface ServiceHost {
+    fun attach(worker: ServiceWorker)         // from the plugin's Initializer
+}
+interface ServiceWorker {
+    val id: String
+    val wanted: StateFlow<Boolean>            // should it run now, usually derived from the configuration
+    val serviceTypes: Int                     // for example FOREGROUND_SERVICE_TYPE_LOCATION, added while it runs
+    val status: StateFlow<String?>            // its line in the ongoing notification
+    suspend fun run()                         // runs until cancelled
 }
 val fbCore: FbCoreApi                         // FbCore.get(context)
 ```
 
-It owns: encrypted credentials (Keystore), the FCM service started from the given options without a `google-services.json`, the device WebSocket, duplicate protection by envelope id, notification channels and buttons (`server`, `link`, `dial`), exact alarms for `reminders` (again after boot, clock and time-zone changes), receipts, guards, a 15-minute sign of life through WorkManager when the location service is not running.
+The three guard states go to the server as they are (`ok`, `missing`, `unavailable`): a tablet without SMS is not a fault. A button of kind `snooze` is `reminders.snooze` and never leaves the phone.
+
+It owns: encrypted credentials (Keystore), **the one foreground service of the app and the link to the server** (below), duplicate protection by envelope id, notification channels and buttons (`server`, `link`, `dial`), exact alarms for `reminders` (again after boot, clock and time-zone changes), receipts, guards.
+
+### The service and the link
+
+There is no push service of anybody else: if the link is down, a siren does not ring. Keeping it up is the most important job of this plugin. The protocol is in `docs/api/device.md` "The link".
+
+- One foreground service, `START_STICKY`, for as long as somebody is signed in. Its own type is `specialUse` with a plain explanation (`PROPERTY_SPECIAL_USE_FGS_SUBTYPE`); while `fb_location` runs it adds `location`. It always starts as `specialUse` alone and adds `location` only when the background permission is granted or a screen of the app is visible, otherwise Android throws, also after a restart. Google may refuse `specialUse`, so the build switch `FB_SPECIAL_USE=false` must give a phone that still works: the service under `location` alone while the position is shared, otherwise a fetch over HTTP every 15 minutes. One quiet ongoing notification for everything, made of the workers' status lines.
+- It needs the exemption from battery optimization: with it, the network and wake locks work in Doze and the service may be started from the background. Android names safety apps for families as an accepted reason. `Guard.battery` is therefore *required*, not a recommendation.
+- It is started again by: sign-in, boot, update, time and time-zone changes, an exact alarm every 15 minutes that also works in Doze, a periodic WorkManager job as a second net, and every event that wakes any plugin (geofence, reminder, widget, tile). When Android refuses to start it, the envelopes are fetched once over HTTP instead.
+- It reconnects on network changes (`NetworkCallback`), screen on, unlock, charger, movement, and when the watchdog alarm finds the server silent.
+- A wake lock is taken when a frame arrives and released as soon as it is handled; after a ping that is the pong, well under 2 seconds, and never longer than 10. Google lowers the visibility of apps that hold partial wake locks for 2 hours a day, and 30 seconds after each ping would already be more. The diary counts the seconds.
+- Exact alarms use `SCHEDULE_EXACT_ALARM`, never `USE_EXACT_ALARM`. Measure on the emulator how late the watchdog alarm comes in Doze with the battery exemption, and choose the limits after that. Without the exemption Android lets such an alarm fire at most once in 9 minutes for the whole app; then a dose, the end of a safety timer and a question use `setAlarmClock()`, never the watchdog, because it shows Android's alarm sign.
+- **Ended in Android's list of active apps:** the whole app goes without a word, alarms and jobs still fire. When `ApplicationExitInfo` says `REASON_USER_REQUESTED`, nothing starts again silently: the envelopes are fetched once over HTTP, and one quiet notification asks "Koruma durduruldu. Tekrar açılsın mı?". A siren or an SOS that comes with such a fetch still rings.
+- Since Android 14 the ongoing notification can be swiped away while the phone is unlocked. It is posted again when what it says changes, not at once.
+- A channel can pass Do Not Disturb only if the access was granted before the channel was created. After the person grants it, the card and the alarm channel are created again under a new id.
+- **Stopping.** `pause()` stops the service, the link, location and the watchdogs until `resume()`, survives restarts and is told to the server (`POST /device/pause`, over HTTP before the service ends). Local reminders keep ringing. The app asks `confirmOwner()` before it calls `pause()`. An SOS interrupts the pause without telling the server, and when it is over the phone is paused again. A paused phone is never woken by our own alarms, jobs or receivers, except for its reminders and once a day to fetch the next ones.
+- Everything the native side needs is kept in device-protected storage (`fbCore.storage`), sealed with a Keystore key, so that a phone that restarted at night can be reached by a siren or an SOS and reminds of medicine before it is unlocked for the first time. Before the first unlock the core starts our plugins itself, because Android does not; every service, receiver, tile and activity that has to work then is marked `directBootAware` in its plugin's own manifest, and nothing there touches WorkManager or ordinary preferences.
+- Phones of makers that close apps on their own (Xiaomi, Huawei, Honor, Oppo, Vivo, Samsung) get their exact settings page and a check afterwards.
+- It keeps a small diary of connections, drops and restarts (times and reasons only) that "Koruma durumu" can show and a tester can read.
+
+### Build switches
+
+Google Play forbids code that is only switched off by a server, so what may have to go is left out when building. Each is one `--dart-define`, read by Dart as a constant and by Gradle from the same definition (`dart-defines` project property), so that manifest, resources and screens always agree. All are `true` by default.
+
+- `FB_HEALTH`: medicines, health card, mood with their screens, tiles, channels and texts. Without it the lock-screen card shows only name and emergency contacts.
+- `FB_SEND_SMS`: the `SEND_SMS` permission. Without it the finished message opens in the SMS app.
+- `FB_SPECIAL_USE`: see above.
+- `FB_PLUS`: the paid plan. Without it there is no purchase screen, no billing permission and no word about "Fambrella Plus" anywhere, also not in the location disclosure, and everybody has the free history.
+
+Without `FB_HEALTH` the role *caregiver* is called "Yardımcı" (helper).
+
+Never in any manifest: `CAMERA`, `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, `READ_MEDIA_*`, `QUERY_ALL_PACKAGES`, `AD_ID`, `USE_EXACT_ALARM`, `ACTIVITY_RECOGNITION`, and no `isMonitoringTool`. Contacts and photos come from the system's pickers. `android.hardware.telephony` is `required="false"`. The merged release manifest is checked by a test.
+
+### Rules for the other plugins
+
+- Nothing is read from disk when the process starts: call `awaitReady()` before treating a missing session as "signed out", and never block in an initializer.
+- No service of your own. Attach a `ServiceWorker`; in every receiver of your own call `core.service.wake("why")` first.
+- An envelope handler returns true only when the person has been told. False, an exception or more than 10 seconds make the core show the plain notification, so that a bug never swallows an emergency.
+- Plugins do not depend on each other. They meet in `core.ports.location` and `core.ports.alert`.
+- Use `core.now()` for every time that is sent or compared, and `core.storage.context` for a database or preferences of your own.
+- Signs of life are sent by the core. Report what the person does with `reportActivity(kind)`.
 
 ## fb_location
 
@@ -62,7 +122,7 @@ class FbLocation {
 }
 ```
 
-Foreground service of type `location`, started only when `tracking.enabled`. Modes *still*, *moving*, *live* follow `DeviceConfig`, activity recognition and significant motion. Registers `geofences`. Collects battery, ringer, unlocks, steps and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its notification says that location is shared and with how many people.
+A worker of the service in `fb_core` with type `location`, wanted only while `tracking.enabled`; it never starts a service of its own. Modes *still*, *moving*, *live* follow `DeviceConfig`, the sensor for significant motion, the speed of the positions and one geofence around the resting place. No step counter and no `ACTIVITY_RECOGNITION`: Google counts both as health data, and they would cost one more question. Registers `geofences`. Collects battery, ringer, unlocks and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its status line says that location is shared and with how many people, and opens `/sharing`. While a silent SOS runs it stays exactly as it was, whatever pace the server asks for. On a device that is not the main one the server switches `tracking` off, except for an SOS that was started there.
 
 ## fb_alert
 
@@ -77,10 +137,63 @@ class FbAlert {
   Future<String> emergencyNumber();             // by the country the phone is in, 112 by default
   Future<void> dialEmergency();
   Future<void> startCrashCountdown({bool drill});
+  Future<OwnerCheck> confirmOwner();            // asks for the phone's own lock: ok, cancelled, noLock; before an SOS is ended, before the page of the silent SOS and before the protection is stopped
 }
 ```
 
-Siren and SOS sound on the alarm stream at full volume with the earlier volume restored afterwards, above silent mode and Do Not Disturb, with vibration; full-screen activity over the lock screen; quick-settings tiles for SOS and İyiyim; app shortcuts; SMS fallback after `sos.serverTimeoutMs`; the crash countdown; the health card on the lock screen from `healthCard`.
+Siren and SOS sound on the alarm stream at full volume with the earlier volume restored afterwards, above silent mode and Do Not Disturb, with vibration; full-screen activity over the lock screen; quick-settings tiles for SOS, silent SOS and İyiyim; app shortcuts; SMS after `sos.serverTimeoutMs` without an answer from the server, and as `docs/api/device.md` "When the phone sends SMS" says; the crash countdown; the health card on the lock screen from `healthCard`.
+
+It also shows every other envelope with `priority: 'critical'`, for example "Yardım lazım" or the alert of a safety timer: same sound, a full-screen card made of `notify` with its title, text, face and buttons. A `silent` SOS from somebody else has no phone number and no call button.
+
+While a silent SOS runs on this phone, everything that makes a sound or shows itself is held back, also reminders, and the ringer is set to silent (to vibrate or volume 0 where Android does not allow more) and put back afterwards. Its SMS go to `sos.silentSmsRecipients`, never to `sos.smsRecipients`.
+
+What nobody would expect:
+
+- In total silence, or in a Do Not Disturb that lets no alarm through, Android neither plays the sound nor fills the screen, and no app can change that. The phone then says `failed` to the server within three seconds, and the alert lies on the lock screen as a notification.
+- The sound comes out of the loudspeaker at full volume also when headphones are connected, and quietly out of the headphones. During a call it is only a quiet tone in the call, with vibration: a siren next to the ear can do harm. When the call is over it rings as an alarm.
+- Neither the volume keys nor the power key end a siren or the countdown after a crash, only an answer does. Every other alert is silenced by the volume keys, and that is no answer.
+- Where `SEND_SMS` is missing or not granted, the finished message opens in the SMS app, for one person after the other: one message to several people becomes an MMS there, and that needs internet.
+- The emergency number is that of the network the phone is in, then of the SIM, then of the region of the phone, otherwise 112. The health card speaks the language of that country, because it is for whoever helps.
+
+### Not proven yet: what only a real phone can show
+
+`node packages/fb_alert/tool/prove.mjs` proves on the virtual phone (Android 16) that alerts ring as alarms at full volume above silent mode and Do Not Disturb, fill the locked screen, give the volume back, and that an SOS without internet sends its text messages. That phone has no loudspeaker, no real SIM and no maker who has changed Android. Until somebody has done the following with real phones, nobody says that a siren wakes somebody up or that a text message arrives.
+
+You need a phone with a SIM that may send text messages, a second phone in the same family, and a third with any app that measures loudness. Write down maker, model and version of Android for every line that is not as it should be.
+
+**1. Loud enough, 10 minutes**
+
+1. Put the first phone on silent, its volume of alarms on the lowest step, switch the screen off and lay it face down on a table. Send a siren from the second phone.
+2. One metre away the meter shows at least 70 dB, and the siren can be heard in the next room with the door closed. The phone also vibrates.
+3. The same with headphones connected by cable, then by Bluetooth: the loudspeaker is as loud as before, in the headphones it is quiet.
+4. The same while music plays: the music pauses and goes on after the answer.
+5. After "Buradayım" the volume of alarms in the settings of the phone stands where it stood.
+
+**2. In the middle of a call, 5 minutes**
+
+1. Call the first phone from the third, answer, hold it to the ear and send a siren: a quiet tone and vibration, nothing that hurts, and the other side does not hear it. Hang up: now it rings loudly.
+2. The same with a call over WhatsApp or another app.
+
+**3. Text messages from a real SIM, 20 minutes**
+
+1. In the app, enter two numbers that get text messages in an SOS. Switch Wi-Fi and mobile data off, not airplane mode. Hold the SOS button and take the time: both messages are there within 20 seconds, in one piece, with name, time, and a link that opens the map at the right place.
+2. The page says "SMS gitti". Where the network reports deliveries, `adb logcat -s FbAlert` shows `message Delivered` a moment later. The page makes no difference between the two, because many networks never say it.
+3. "Güvendeyim": both get the message that all is well.
+4. With two SIMs, set messages to "ask every time" in the settings of the phone and repeat step 1: nothing asks, the messages go out.
+5. With a SIM that has no credit or no network, the page does not say "SMS gitti". It keeps the names there with a button to call.
+6. Airplane mode on: the page says so. Off: the messages go out within half a minute.
+7. Restart the phone in the middle of an SOS and do not unlock it: the messages and the SOS go out all the same. With a SIM that asks for its PIN they can only go out after that.
+
+**4. Every maker, 10 minutes for each phone** (first Samsung, Xiaomi, Oppo, Huawei or Honor, Vivo)
+
+1. A siren on the locked phone fills the screen. Xiaomi, Oppo and Vivo have permissions of their own for that ("show on lock screen", "open windows from the background"). Without them only the notification comes; its buttons must work.
+2. "Acil çağrı" on the locked phone opens the dialler for emergencies with the number in it. The virtual phone knows `com.android.phone.EmergencyDialer.DIAL`. If a phone does not, it asks for unlocking and opens the ordinary dialler; write that down.
+3. The notification of the health card can be seen on the lock screen without unlocking. Some makers hide quiet notifications there or show only their icon.
+4. The three tiles can be added, and "SOS" and "İyiyim" work on the locked phone.
+
+**5. Older versions of Android, 15 minutes for each phone** (8, 10, 12)
+
+Vibration, position, SIM cards, full screen and the search for the emergency dialler go other ways there than on Android 16. With the phone connected by cable: `node packages/fb_alert/tool/prove.mjs <apk of the harness> setup silent dnd sos killed tile offline tidy`. Every line should say ok.
 
 ## fb_widget
 
@@ -88,8 +201,49 @@ Siren and SOS sound on the alarm stream at full volume with the earlier volume r
 
 ## fb_wear
 
-`Future<WatchState> state()` (no watch, app missing on the watch, connected). A `WearableListenerService` answers the watch as described in `docs/api/device.md` and forwards alerts.
+`Future<WatchState> state()` (no watch, app missing on the watch, connected). A `WearableListenerService` answers the watch as described in `docs/api/device.md` and forwards alerts. `/ask` becomes `POST /device/checkins`.
 
 ## Trying things on the emulator
 
 `adb emu geo fix`, `adb emu sensor set acceleration`, `adb shell dumpsys battery set level 12`, `adb shell cmd connectivity airplane-mode enable`, `adb shell cmd notification set_dnd priority`, `adb shell am force-stop`, `adb reboot`. The app on the emulator reaches the local server at `http://10.0.2.2:8787`.
+
+## Not proven yet: a phone whose processor sleeps
+
+The processor of the virtual phone never sleeps, not even in forced Doze: `adb shell dumpsys batterystats` counts as much uptime as real time. What `packages/harness/prove.mjs` proves there is what Android's rules allow. Only a real phone can show the following. Until somebody has done it, nobody says that a siren reaches a phone that has been lying still for hours.
+
+1. A packet from the server, a ping or a siren, wakes a sleeping processor. If not, a siren waits for the alarm that looks after the connection, at most the ping interval and 60 seconds.
+2. That alarm and the reminders ring on time on such a phone.
+3. A connection on which nothing but the pings happens lives through a night on a mobile network.
+4. The battery saver of the maker leaves the app alone.
+
+### Points 1 and 2: two and a quarter hours, one phone, one computer
+
+You need a phone that nobody needs meanwhile and that has no other apps running, a cable, and a computer in the same Wi-Fi with this repository, Flutter and `adb`. The script does the measuring; you only move the phone.
+
+1. On the phone: *Settings, About phone*, tap *Build number* seven times. Then *Developer options, USB debugging* on. Connect the cable and allow the computer. `adb devices` shows one phone.
+2. On the computer, switch its own sleep off for three hours and find its address in the Wi-Fi with `ipconfig` (macOS: `ipconfig getifaddr en0`, Linux: `ip addr`), for example 192.168.1.20. When the firewall asks whether Node may be reached, allow it for the private network. The phone's browser must open `http://192.168.1.20:8788` once the script runs.
+3. Build and start, with your own address (on Windows in Git Bash):
+   ```bash
+   (cd packages/harness && flutter build apk --debug)
+   APK=packages/harness/build/app/outputs/flutter-apk/app-debug.apk
+   SERVER=192.168.1.20:8788 node packages/harness/prove.mjs $APK setup field
+   ```
+4. When the script asks for it: pull out the cable, switch the screen off, lay the phone on a table and press Enter. Do not touch the table either, movement ends the deep sleep. After 81 minutes the phone rings for a timer, after 90, 99 and 108 for an envelope and two sirens. Leave it alone every time.
+5. When it asks again, after about two hours: plug the cable in, unlock the phone and press Enter.
+6. Look first at *the processor really slept*. If that line says FAIL, none of the others counts: something kept the phone awake. Try again with the phone further away from everything, or longer: `SLEEP_MIN=180`.
+7. Every other line should say ok: envelope and sirens within 5 seconds, the dead line replaced within the ping interval and 90 seconds, the timer at most 5 seconds late.
+8. `node packages/harness/prove.mjs $APK tidy` removes the harness. Switch USB debugging off again.
+
+### Points 3 and 4: one night with the app itself
+
+Do this once for each maker, above all Xiaomi, Samsung, Oppo and Huawei, with the app signed in to the test server and a second phone in the same family.
+
+1. *Koruma durumu* shows everything in green. Switch Wi-Fi off, so that only the mobile network is left. Note the battery, do not charge, and leave the phone from evening to morning.
+2. In the morning, before anybody touches it, send a siren from the second phone and stop the time until it rings.
+3. Note the battery again and open the diary in *Koruma durumu* (`linkDiary()`). Every `dropped` has to be followed by `connected` within two minutes, there is no `gap` and no `alarm`, and the last `connected` names the ping interval that this network allows.
+
+### What was measured
+
+| Phone, Android, date | Processor awake | Envelope, sirens | Dead line after | Timer late by | Night: longest gap, interval, battery |
+|---|---|---|---|---|---|
+| none yet | | | | | |

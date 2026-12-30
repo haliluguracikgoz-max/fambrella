@@ -1,0 +1,107 @@
+{
+  "@@locale": "en",
+  "healthTitle": "Health card",
+  "healthMine": "Your health card",
+  "@healthMine": {
+    "description": "Title of one’s own page."
+  },
+  "healthEmergencyCard": "Emergency card",
+  "@healthEmergencyCard": {
+    "description": "The same page in a build without health data: only name and emergency contacts."
+  },
+  "healthAskTitle": "Your health data, only if you want",
+  "healthAskMedicine": "{name} added a medicine for you",
+  "healthAskCard": "{name} filled in your health card",
+  "healthAskNobody": "We show it to nobody until you agree.",
+  "healthAskWhy": "We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts about a missed dose.",
+  "@healthAskWhy": {
+    "description": "docs/PLAY.md 5.5, word for word."
+  },
+  "healthAskQuestion": "Do you agree?",
+  "@healthAskQuestion": {
+    "description": "docs/PLAY.md 5.5, word for word."
+  },
+  "healthAskBack": "If you change your mind, we delete all of it.",
+  "@healthAskBack": {
+    "description": "docs/PLAY.md 5.5, word for word."
+  },
+  "healthDisclaimer": "Fambrella is not a medical device; ask your doctor about decisions on your health.",
+  "@healthDisclaimer": {
+    "description": "docs/PLAY.md 5.5, word for word. Also below the medicines and on the page of the card."
+  },
+  "healthAgree": "I agree",
+  "healthReadable": "Readable on the lock screen",
+  "healthReadableWhy": "Whoever helps you sees it without a code",
+  "@healthReadableWhy": {
+    "description": "While the switch is on."
+  },
+  "healthPrivate": "Only you, admins and caregivers see it",
+  "@healthPrivate": {
+    "description": "While the switch is off."
+  },
+  "healthNobodySees": "Nobody can see it",
+  "@healthNobodySees": {
+    "description": "While the switch is off and the card holds only the name and the emergency contacts."
+  },
+  "healthOnlyThey": "Only {name} can change this",
+  "healthYears": "{n, plural, one{{n} year old} other{{n} years old}}",
+  "healthAllergy": "{n, plural, one{Allergy} other{Allergies}}",
+  "@healthAllergy": {
+    "description": "What stands in the line below: one or several."
+  },
+  "healthCondition": "{n, plural, one{Condition} other{Conditions}}",
+  "@healthCondition": {
+    "description": "A disease, what stands in the line below: one or several."
+  },
+  "healthNote": "Note",
+  "healthMedicines": "Medicines",
+  "healthMedicinesHidden": "Medicines are not on the card",
+  "healthAddBlood": "Add blood group",
+  "healthAddBirth": "Add date of birth",
+  "healthAddAllergy": "Add an allergy",
+  "healthAddCondition": "Add a condition",
+  "healthAddNote": "Add a note",
+  "healthAddPerson": "Add a person",
+  "@healthAddPerson": {
+    "description": "Somebody to call in an emergency."
+  },
+  "healthBlood": "Blood group",
+  "healthBloodUnsure": "Leave it empty if you’re not sure.",
+  "healthBloodUnknown": "I don’t know",
+  "@healthBloodUnknown": {
+    "description": "Leaves the blood group empty."
+  },
+  "healthBirth": "Date of birth",
+  "healthOnePerLine": "One per line.",
+  "healthAllergyHint": "Penicillin",
+  "@healthAllergyHint": {
+    "description": "An example inside the empty field."
+  },
+  "healthConditionHint": "Asthma",
+  "@healthConditionHint": {
+    "description": "An example inside the empty field."
+  },
+  "healthNoteHint": "My inhaler is in my bag, front pocket",
+  "@healthNoteHint": {
+    "description": "An example inside the empty field."
+  },
+  "healthMedicinesShow": "Show medicines on the card",
+  "healthMedicinesFrom": "The names come from the list of medicines.",
+  "healthRemove": "Remove this",
+  "@healthRemove": {
+    "description": "Clears one line of the card."
+  },
+  "healthShare": "Share the card",
+  "healthBornOn": "Born {date}",
+  "@healthBornOn": {
+    "description": "On the shared picture."
+  },
+  "healthEnteredBy": "Entered by the person or their family. {date}",
+  "@healthEnteredBy": {
+    "description": "At the foot of the shared picture, with the day it was made."
+  },
+  "healthWaiting": "Only you see this until {name} agrees",
+  "@healthWaiting": {
+    "description": "On the card that somebody filled in for another."
+  }
+}

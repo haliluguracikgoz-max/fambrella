@@ -1,0 +1,252 @@
+/* The tokens of docs/DESIGN.md and the measures of app/lib/core/ui, nothing invented here. */
+@font-face { font-family: Figtree; font-weight: 400; src: url(/brand/fonts/Figtree-Regular.ttf); }
+@font-face { font-family: Figtree; font-weight: 500; src: url(/brand/fonts/Figtree-Medium.ttf); }
+@font-face { font-family: Figtree; font-weight: 600; src: url(/brand/fonts/Figtree-SemiBold.ttf); }
+@font-face { font-family: Figtree; font-weight: 700; src: url(/brand/fonts/Figtree-Bold.ttf); }
+@font-face { font-family: Plex; font-weight: 400; src: url(/brand/fonts/IBMPlexSansArabic-Regular.ttf); }
+@font-face { font-family: Plex; font-weight: 500; src: url(/brand/fonts/IBMPlexSansArabic-Medium.ttf); }
+@font-face { font-family: Plex; font-weight: 600; src: url(/brand/fonts/IBMPlexSansArabic-SemiBold.ttf); }
+@font-face { font-family: Plex; font-weight: 700; src: url(/brand/fonts/IBMPlexSansArabic-Bold.ttf); }
+@font-face { font-family: Phosphor; src: url(/app/assets/fonts/Phosphor.ttf); }
+@font-face { font-family: PhosphorFill; src: url(/app/assets/fonts/Phosphor-Fill.ttf); }
+
+:root {
+  --ink: #141E33; --ink-soft: #5B6680; --ground: #F6F7FA; --card: #FFFFFF; --line: #E3E7EF;
+  --action: #141E33; --on-action: #FFFFFF; --sun: #FFC42E; --on-sun: #141E33; --sun-soft: #FFF4D6;
+  --canopy: #141E33; --on-canopy: #FFFFFF; --rain: #2D5BD8; --rain-soft: #EAF0FE;
+  --sos: #D4213A; --on-sos: #FFFFFF; --sos-soft: #FDE8EB; --sos-text: #B81A31;
+  --safe: #0F7B55; --safe-soft: #E0F4EC; --warn: #9A5300; --warn-soft: #FFEFD9;
+  --shadow: rgb(20 30 51 / .10); --handle: #D2D8E3; --plus: #DEE3ED; --track: #C3CAD8; --well: #E9ECF2; --on-tint: #141E33; --float: #FFFFFF;
+  --s: 1; --al: 0px;
+}
+[data-theme=dark] {
+  --ink: #F2F4F9; --ink-soft: #A3ADC4; --ground: #0B1220; --card: #141D30; --line: #243049;
+  --action: #F2F4F9; --on-action: #141E33; --sun-soft: #332A12;
+  --canopy: #1B2740; --on-canopy: #F2F4F9; --rain: #8FB0FF; --rain-soft: #1A284A;
+  --sos: #FF5D70; --on-sos: #141E33; --sos-soft: #3B141C; --sos-text: #FF8A97;
+  --safe: #4FCB9A; --safe-soft: #10342A; --warn: #FFB964; --warn-soft: #38270F;
+  --shadow: rgb(0 0 0 / .35); --handle: #3A4763; --plus: #33405C; --track: #3A4763; --well: #141D30; --float: #243049;
+}
+[lang=ar] { --al: 4px; }
+
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 360px; height: 800px; overflow: hidden; }
+body { font-family: Figtree, Plex, sans-serif; color: var(--ink); background: var(--ground); -webkit-font-smoothing: antialiased; font-synthesis: none; }
+[lang=ar] body { font-family: Figtree, Plex, sans-serif; }
+ol, ul { list-style: none; }
+p, h1, h2, h3, span, b { font: inherit; letter-spacing: inherit; }
+button, a { all: unset; box-sizing: border-box; }
+
+/* Type: six roles. */
+.display { font-weight: 600; font-size: calc(34px*var(--s)); line-height: calc((40px + var(--al))*var(--s)); letter-spacing: -.8px; }
+.title   { font-weight: 600; font-size: calc(26px*var(--s)); line-height: calc((32px + var(--al))*var(--s)); letter-spacing: -.5px; }
+.heading { font-weight: 600; font-size: calc(19px*var(--s)); line-height: calc((26px + var(--al))*var(--s)); letter-spacing: -.2px; }
+.body    { font-weight: 400; font-size: calc(16px*var(--s)); line-height: calc((24px + var(--al))*var(--s)); }
+.label   { font-weight: 600; font-size: calc(15px*var(--s)); line-height: calc((20px + var(--al))*var(--s)); }
+.caption { font-weight: 500; font-size: calc(13px*var(--s)); line-height: calc((18px + var(--al))*var(--s)); }
+[lang=ar] :is(.display, .title, .heading) { letter-spacing: 0; }
+.soft { color: var(--ink-soft); }
+.num { font-variant-numeric: tabular-nums; }
+.center { text-align: center; }
+.end { text-align: end; }
+.one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* Icons: the app's own icon fonts. */
+.ph { display: inline-block; flex: none; width: var(--i, 24px); height: var(--i, 24px); font: 400 var(--i, 24px)/1 Phosphor; text-align: center; letter-spacing: 0; }
+.ph-fill { font-family: PhosphorFill; }
+[dir=rtl] .ph-mirror { transform: scaleX(-1); }
+
+/* The phone: 28 px clock above, 20 px gesture line below. */
+.phone { position: relative; width: 360px; height: 800px; overflow: hidden; background: var(--ground); display: flex; flex-direction: column; isolation: isolate; }
+.statusbar { position: absolute; z-index: 40; inset: 0 0 auto; height: 28px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font: 600 13px/18px Figtree, Plex; pointer-events: none; }
+.statusbar > span { display: flex; gap: 4px; align-items: center; }
+.gesture { position: absolute; z-index: 40; bottom: 7px; left: 126px; width: 108px; height: 4px; border-radius: 2px; background: currentColor; opacity: .5; pointer-events: none; }
+
+/* FbPage */
+.page { flex: 1; min-height: 0; padding-top: 28px; display: flex; flex-direction: column; }
+.rootbar { min-height: 64px; padding: 8px 20px; display: flex; align-items: center; }
+.rootbar > .grow { flex: 1; min-width: 0; }
+/* Icons end on the margin with their ink, not with their box: 4 px further out. */
+.rootbar.has-actions { padding-inline-end: 4px; }
+.bar { min-height: 56px; padding: 4px; display: flex; align-items: center; }
+.scroll { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+.scroll.more { -webkit-mask: linear-gradient(#000 calc(100% - 24px), transparent); }
+/* A picture gives way to the words: at most 200, and none below 112. */
+.gives-way { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.gives-way > img { width: min(200px, 100cqh); height: min(200px, 100cqh); }
+@container (max-height: 112px) { .gives-way > img { display: none; } }
+.bottom { padding: 12px 20px 32px; }
+.bottom.lined { border-top: 1px solid var(--line); }
+
+/* Tab bar */
+/* The SOS place is as narrow as its button, so that the words beside it have room. */
+.tabs { position: relative; z-index: 20; height: calc(64px + 20px); padding: 0 0 20px; background: var(--card); border-top: 1px solid var(--line); display: flex; align-items: stretch; }
+.tab { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--ink-soft); }
+.tab.sos { flex: 0 0 56px; }
+.tab.on { color: var(--ink); } .tab.on > .caption { font-weight: 600; }
+.tab .new { position: relative; } .tab .new::after { content: ''; position: absolute; top: -1px; inset-inline-end: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--rain); border: 2px solid var(--card); }
+.tab .sosdot.on { background: none; color: var(--sos-text); box-shadow: inset 0 0 0 1.5px var(--line); }
+.tab .sosdot { width: 48px; height: 48px; border-radius: 50%; background: var(--sos); color: var(--on-sos); display: grid; place-items: center; font: 700 14px/1 Figtree, Plex; letter-spacing: .2px; }
+
+/* FbIconButton, FbRoundAction */
+.iconbtn { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; flex: none; }
+.iconbtn.floating { background: var(--float); box-shadow: 0 6px 24px var(--shadow); }
+/* The first disc starts on the margin, the last one ends on it. Larger text: three to a row. */
+.rounds { display: flex; justify-content: space-between; align-items: flex-start; }
+.round { flex: none; width: 52px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.round > .caption { width: 66px; }
+.rounds.few { justify-content: flex-start; gap: calc((320px - 4*52px)/3); }
+.rounds.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 0; }
+.rounds.three .round { width: auto; } .rounds.three .round > .caption { width: auto; }
+.rounds.two { grid-template-columns: repeat(2, 1fr); } /* four: two by two, no leftover */
+.round > .disc { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; }
+
+/* FbButton */
+.btn { min-height: 56px; padding: 12px 20px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 600; font-size: calc(15px*var(--s)); line-height: calc((20px + var(--al))*var(--s)); background: var(--action); color: var(--on-action); }
+.btn.outline { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.btn.quiet { background: none; color: var(--ink); }
+.btn.off { background: var(--line); color: var(--ink-soft); }
+.btn.destructive { background: none; color: var(--sos-text); }
+.btn.emergency { background: var(--sos); color: var(--on-sos); }
+/* Two side by side are equally wide, so they have less room at their sides. */
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .two > .btn { padding-inline: 10px; }
+.btn.dense { min-height: 40px; padding: 6px 14px; border-radius: 12px; margin: 4px 0; }
+
+/* FbChip, FbSegments */
+.chip { flex: none; min-height: 40px; min-width: 48px; padding: 6px 14px; margin: 4px 0; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; font-size: calc(15px*var(--s)); line-height: calc((20px + var(--al))*var(--s)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip.on { background: var(--action); color: var(--on-action); box-shadow: none; }
+.chip.person { padding-inline-start: 8px; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.segments { display: flex; padding: 4px; border-radius: 16px; background: var(--well); }
+[data-theme=dark] .segments { box-shadow: inset 0 0 0 1px var(--line); }
+.segments > * { flex: 1 1 0; min-height: 44px; padding: 6px; border-radius: 12px; display: grid; place-items: center; text-align: center; color: var(--ink-soft); font-weight: 600; font-size: calc(15px*var(--s)); line-height: calc((20px + var(--al))*var(--s)); }
+.segments > .on { background: var(--card); color: var(--ink); }
+[data-theme=dark] .segments > .on { background: var(--line); }
+
+/* The lit pill: the one thing that is now. Same yellow, same idea as the lit panel. */
+.lit-pill { display: inline-block; white-space: nowrap; background: var(--sun); color: var(--on-sun); border-radius: 12px; font-weight: 600; padding: 4px 8px; }
+
+/* Times and names share one second line at 76 px: 20 margin, 44 for a time or an avatar, 12 between. */
+.when { flex: none; width: calc(44px*var(--s)); }
+
+/* FbRow, FbGroup */
+.row { min-height: 56px; padding: 10px 20px; display: flex; align-items: center; gap: 12px; }
+.row.icon-row { gap: 16px; }
+.veil { position: absolute; z-index: 3; inset: 0 0 auto; height: 48px; background: linear-gradient(var(--ground) 30%, transparent); opacity: .84; }
+.float { position: absolute; z-index: 20; top: 36px; }
+.choice { display: flex; gap: 16px; align-items: flex-start; padding: 12px 20px; }
+.choice .texts { flex: 1; } .choice .texts > * { display: block; }
+.radio { flex: none; width: 24px; height: 24px; margin-top: calc((24px*var(--s) - 24px)/2); border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink-soft) 60%, transparent); }
+.radio.on { box-shadow: inset 0 0 0 7px var(--rain); }
+.row .texts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+/* A value stands at the end of the line. When both do not fit into one line it goes below the word. */
+.fits { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; }
+.fits > .texts, .fits > .grow { flex: 0 1 auto; max-width: 100%; }
+.row .value { color: var(--ink-soft); }
+.row .go { color: var(--ink-soft); margin-inline: -6px -4px; }
+.group { padding-top: 32px; }
+.group:first-child { padding-top: 0; }
+.group > .group-title { padding: 0 20px 4px; color: var(--ink-soft); }
+.group > .footer { padding: 8px 20px 0; color: var(--ink-soft); }
+.hair { height: 1px; background: var(--line); margin-inline-start: var(--from, 0px); flex: none; }
+
+/* FbCard, FbBanner */
+.card { background: var(--card); border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line); padding: 16px; }
+.banner { border-radius: 20px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; background: var(--rain-soft); }
+.banner > .ph { color: var(--rain); }
+.banner.safe { background: var(--safe-soft); } .banner.safe > .ph { color: var(--safe); }
+.banner.warn { background: var(--warn-soft); } .banner.warn > .ph { color: var(--warn); }
+.banner.sos { background: var(--sos-soft); } .banner.sos > .ph { color: var(--sos-text); }
+.banner.floating { box-shadow: 0 6px 24px var(--shadow); }
+
+/* FbSwitch, FbCheck */
+.switch { width: 50px; height: 30px; border-radius: 15px; padding: 3px; background: var(--track); display: flex; flex: none; }
+.switch::after { content: ''; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+.switch.on { background: var(--rain); justify-content: flex-end; }
+[data-theme=dark] .switch.on::after { background: var(--on-tint); }
+.switch.locked { opacity: .5; }
+.check { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--ink-soft) 50%, transparent); background: var(--card); display: grid; place-items: center; flex: none; }
+[data-theme=dark] .check { border-color: color-mix(in srgb, var(--ink-soft) 70%, transparent); }
+.check.on { background: var(--safe); border-color: var(--safe); color: #fff; }
+[data-theme=dark] .check.on { color: var(--on-tint); }
+
+/* FbTextField, FbCodeField */
+.field { min-height: 52px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+.field.focus { box-shadow: inset 0 0 0 2px var(--rain); }
+.field.error { box-shadow: inset 0 0 0 2px var(--sos-text); }
+.field .grow { flex: 1; min-width: 0; }
+.caret { display: inline-block; width: 1.5px; height: 1.3em; background: var(--rain); vertical-align: -.25em; border-radius: 1px; margin-inline-start: 1px; }
+.codebox { height: 60px; flex: 1; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; }
+.codebox.on { box-shadow: inset 0 0 0 2px var(--rain); }
+
+/* FbPeople */
+.people { display: flex; justify-content: space-between; padding: 0 20px; } .people.run { justify-content: flex-start; gap: 12px; overflow: hidden; padding-block: 0 4px; margin-bottom: -4px; }
+
+/* FbSheet */
+.points { display: flex; flex-direction: column; gap: 12px; padding: 0 20px; } .points > div { display: flex; gap: 16px; }
+/* A line of a list that is done: it has sunk below the others. */
+.row.in-basket { min-height: 48px; padding-block: 6px; color: var(--ink-soft); }
+.sunk { display: grid; place-items: center; width: 26px; height: 26px; color: var(--ink-soft); }
+.answers-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; padding: 12px 20px 32px; }
+.answers-row.stacked { grid-template-columns: 1fr; } .answers-row.stacked > :last-child { order: -1; }
+.sheet { background: var(--card); border-radius: 28px 28px 0 0; }
+.sheet > .handle { height: 20px; display: grid; place-items: center; }
+.sheet > .handle::after { content: ''; width: 36px; height: 4px; border-radius: 2px; background: var(--handle); }
+.sheet.on-map { box-shadow: 0 -2px 24px var(--shadow); }
+/* The licence of the map: said on every map, at the start edge above the sheet, on the veil so that it may cover a street name. */
+.sheet.on-map::before { content: '© OpenStreetMap'; position: absolute; bottom: calc(100% + 8px); inset-inline-start: 12px; padding: 2px 8px; border-radius: 11px; background: color-mix(in srgb, var(--ground) 84%, transparent); color: var(--ink-soft); font: 400 12px/18px Figtree, Plex; white-space: nowrap; direction: ltr; }
+.scrim { position: absolute; z-index: 30; inset: 0; background: rgb(20 30 51 / .44); }
+.sheet.modal { position: absolute; z-index: 31; inset: auto 0 0; padding-bottom: 32px; }
+.sheet.modal > .actions { display: flex; flex-direction: column; gap: 8px; padding: 24px 20px 0; }
+.scrim { position: absolute; inset: 0; background: rgb(20 30 51 / .44); }
+
+/* FbAvatar */
+.avatar { position: relative; display: block; flex: none; width: var(--a); height: var(--a); }
+.avatar > .face { width: 100%; height: 100%; border-radius: 50%; background: var(--tint); display: grid; place-items: center; color: var(--on-tint); font: 600 calc(var(--a)*.42)/1 Figtree, Plex; }
+[lang=ar] .avatar > .face { padding-bottom: calc(var(--a)*.06); }
+.avatar > .plus-more { background: var(--plus); color: var(--ink); font-size: calc(var(--a)*.36); letter-spacing: -.02em; }
+.avatar.nobody > .face { color: var(--ink); }
+.avatar.dim > .face { opacity: .5; }
+.avatar.on-canopy.dim > .face { opacity: .45; }
+.avatar.has-badge > .face { -webkit-mask: radial-gradient(circle at var(--bx) var(--by), transparent calc(var(--b)/2 + 2px), #000 calc(var(--b)/2 + 2.5px)); }
+.avatar > .badge { position: absolute; inset-inline-end: calc(var(--b)*-.22); bottom: calc(var(--b)*-.12); width: var(--b); height: var(--b); border-radius: 50%; display: grid; place-items: center; background: var(--ink-soft); color: var(--card); }
+.avatar > .badge.warns { background: var(--warn); color: #fff; }
+[data-theme=dark] .avatar > .badge.warns { color: var(--on-tint); }
+.avatar > .badge.sos { background: var(--sos); color: var(--on-sos); }
+.avatar > .badge.safe { background: var(--safe); color: var(--ground); }
+.avatar > .badge.plain { background: var(--ink); color: var(--ground); }
+.avatar.on-canopy > .badge { background: color-mix(in srgb, var(--on-canopy) 24%, var(--canopy)); color: var(--on-canopy); }
+.avatar.on-canopy > .badge.warns { background: #FFB964; color: var(--on-tint); }
+.avatar.on-canopy > .badge.safe { background: #4FCB9A; color: var(--on-tint); }
+.avatar.on-canopy > .badge.sos { background: var(--on-sos); color: var(--sos); }
+.stack { display: flex; }
+/* Faces of the size `--a`, the ring of 1.5 is drawn around them, so the last one ends on the margin. Each is its own layer,
+   or all faces would lie above all rings. */
+.stack > * { width: var(--a); height: var(--a); margin-inline-start: round(var(--a)*-.24, 1px); border-radius: 50%; box-shadow: 0 0 0 1.5px var(--behind, var(--ground)); isolation: isolate; }
+.stack > *:first-child { margin-inline-start: 0; }
+.toast-spot { position: relative; }
+.toast { position: absolute; bottom: 12px; inset-inline: 20px; min-height: 48px; border-radius: 16px; background: var(--action); color: var(--on-action); display: flex; align-items: center; gap: 16px; padding: 12px 16px; }
+.toast .grow { flex: 1; min-width: 0; }
+.toast a { flex: none; padding: 14px 16px; margin: -14px -16px; }
+
+/* The canopy */
+.canopy { position: absolute; z-index: 30; inset: 0 0 auto; }
+.canopy > svg { position: absolute; left: 0; top: 0; overflow: visible; filter: drop-shadow(0 6px 12px var(--shadow)); }
+.canopy .panel { position: absolute; top: 0; text-align: center; color: var(--on-canopy); display: flex; flex-direction: column; align-items: center; }
+.canopy .panel .name { height: calc(20px*var(--s)); font-weight: 500; font-size: calc(13px*var(--s)); line-height: calc(20px*var(--s)); padding: 0 4px; max-width: 100%; margin-top: 6px; }
+.canopy .panel.lit { color: var(--on-sun); }
+.canopy .panel.sos { color: var(--on-sos); }
+.canopy .panel.invite { color: color-mix(in srgb, var(--on-canopy) 72%, transparent); }
+.canopy .panel.invite .plus { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--on-canopy) 40%, transparent); display: grid; place-items: center; }
+
+/* The map and who is on it */
+.map { position: absolute; inset: 0; background: #F1F3F7 center/360px 800px no-repeat; }
+[data-theme=dark] .map { background-color: #0F1626; }
+.marker { position: absolute; width: var(--m); transform: translate(-50%, -100%); filter: drop-shadow(0 4px 8px var(--shadow)); }
+.marker > svg { display: block; width: 100%; height: auto; }
+
+/* Skeleton for a hidden overflow check */
+[data-cut] { outline: none; }
+/* A pale face on the yellow panel is mixed with white, not with the yellow: otherwise it turns to mud. */
+.canopy .panel.lit .avatar.dim > .face { opacity: 1; background: color-mix(in srgb, var(--tint) 36%, #fff); color: rgb(20 30 51 / .56); }

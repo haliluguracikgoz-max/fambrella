@@ -1,0 +1,23 @@
+{
+  "today": "Bugün",
+  "tomorrow": "Yarın",
+  "day": "{day}",
+  "todayAt": "Bugün {time}",
+  "tomorrowAt": "Yarın {time}",
+  "dayAt": "{at}",
+  "everyDay": "her gün",
+  "everyWeek": "her hafta",
+  "everyMonth": "her ay",
+  "everyYear": "her yıl",
+  "forElder": "{names}: {title}",
+  "movedTitle": "{title}: yeni zaman",
+  "newPlaceTitle": "{title}: yeni yer",
+  "removedTitle": "{title}: iptal",
+  "notYours": "Artık sende değil",
+  "addedBy": "{name} ekledi",
+  "changedBy": "{name} değiştirdi",
+  "removedBy": "{name} sildi",
+  "mayNotEdit": "Bunu yalnızca ekleyen, katılanlar, yöneticiler ve bakıcılar değiştirebilir.",
+  "endBeforeStart": "Bitiş, başlangıçtan önce olamaz.",
+  "nothingLeft": "Tekrar, ilk günden önce bitiyor."
+}

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Groups and channels in the notification settings of Android -->
+    <string name="fb_core_group_urgent">Urgent</string>
+    <string name="fb_core_group_daily">Everyday</string>
+    <string name="fb_core_group_app">App</string>
+    <string name="fb_core_channel_card">Emergency alerts</string>
+    <string name="fb_core_channel_card_text">SOS, siren and every other alert that fills the screen. The app plays the sound itself, even on silent.</string>
+    <string name="fb_core_channel_alarm">Emergency alerts (backup)</string>
+    <string name="fb_core_channel_alarm_text">Rings by itself if the full-screen alert can\'t open.</string>
+    <string name="fb_core_channel_checkin">How are you?</string>
+    <string name="fb_core_channel_checkin_text">When someone asks if you\'re OK.</string>
+    <string name="fb_core_channel_safety">Safety</string>
+    <string name="fb_core_channel_safety_text">Safety timer, inactivity, low battery, phones that can\'t be reached, and news about an SOS.</string>
+    <string name="fb_core_channel_arrivals">Arrivals and departures</string>
+    <string name="fb_core_channel_arrivals_text">When people you chose arrive at a place or leave it.</string>
+    <string name="fb_core_channel_chat">Messages</string>
+    <string name="fb_core_channel_chat_text">Family chat and private messages.</string>
+    <string name="fb_core_channel_calendar">Calendar</string>
+    <string name="fb_core_channel_calendar_text">Reminders for appointments and events.</string>
+    <string name="fb_core_channel_lists">Lists</string>
+    <string name="fb_core_channel_lists_text">Tasks given to you and changes in lists.</string>
+    <string name="fb_core_channel_family">Family</string>
+    <string name="fb_core_channel_family_text">People joining or leaving, and other news.</string>
+    <string name="fb_core_channel_service">Connection</string>
+    <string name="fb_core_channel_service_text">The permanent notification that shows whether this phone is connected to your family.</string>
+
+    <!-- The one permanent notification -->
+    <string name="fb_core_service_connected">Connected to your family</string>
+    <string name="fb_core_service_connected_text">The siren and SOS calls reach this phone.</string>
+    <string name="fb_core_service_connecting">Connecting</string>
+    <string name="fb_core_service_offline">No connection</string>
+    <string name="fb_core_service_offline_text">The siren and SOS calls can\'t reach this phone right now.</string>
+    <string name="fb_core_stopped">This phone isn\'t connected to your family</string>
+    <string name="fb_core_stopped_text">Android stopped the connection. Tap to connect again.</string>
+    <string name="fb_core_ended">Protection is off. Turn it back on?</string>
+    <string name="fb_core_ended_start">Turn back on</string>
+    <string name="fb_core_revoked">Fambrella no longer protects this phone</string>
+    <string name="fb_core_revoked_text">It was signed out from elsewhere. Tap to sign in again.</string>
+
+    <!-- After a button in a notification was pressed -->
+    <string name="fb_core_action_sending">Sending</string>
+    <string name="fb_core_action_sent">Sent</string>
+    <string name="fb_core_action_waiting">Not sent yet</string>
+    <string name="fb_core_action_waiting_text">There\'s no internet. It\'ll be sent as soon as you\'re back online.</string>
+    <string name="fb_core_action_failed">Couldn\'t be sent</string>
+    <string name="fb_core_action_failed_text">Open the app and try again.</string>
+    <string name="fb_core_reply_hint">Write a reply</string>
+    <string name="fb_core_me">You</string>
+    <string name="fb_core_locked_text">Unlock your phone to see it.</string>
+</resources>

@@ -1,0 +1,17 @@
+{
+  "@home": "Exactly the names the app offers for a new place (corePlaceHome, corePlaceSchool, corePlaceWork): only they make a sentence.",
+  "home": "Home",
+  "school": "School",
+  "work": "Work",
+  "arrivedHome": "{name} arrived home",
+  "arrivedSchool": "{name} arrived at school",
+  "arrivedWork": "{name} arrived at work",
+  "arrived": "{name} arrived",
+  "leftHome": "{name} left home",
+  "leftSchool": "{name} left school",
+  "leftWork": "{name} left work",
+  "left": "{name} left",
+  "at": "At {time}",
+  "placeAt": "{place}, at {time}",
+  "tooMany": "A family can have up to {count} places. Delete one you no longer go to first."
+}

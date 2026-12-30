@@ -1,0 +1,5 @@
+{
+  "API_BASE": "http://10.0.2.2:8787",
+  "MAP_BASE": "https://tiles.fambrella.online",
+  "SITE_BASE": "https://www.fambrella.online"
+}

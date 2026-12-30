@@ -1,0 +1,13 @@
+{
+  "shopping": "المشتريات",
+  "tasks": "المهام",
+  "taskFor": "{n, plural, one{مهمة لك} two{مهمتان لك} few{# مهام لك} many{# مهمة لك} other{# مهمة لك}} من \u2068{name}\u2069",
+  "tasksFor": "لديك {n, plural, one{مهمة جديدة} two{مهمتان جديدتان} few{# مهام جديدة} many{# مهمة جديدة} other{# مهمة جديدة}}",
+  "errandFor": "طلب من \u2068{name}\u2069: {n, plural, one{شراء غرض واحد} two{شراء غرضين} few{شراء # أغراض} many{شراء # غرضًا} other{شراء # غرض}}",
+  "errandsFor": "مطلوب منك {n, plural, one{شراء غرض واحد} two{شراء غرضين} few{شراء # أغراض} many{شراء # غرضًا} other{شراء # غرض}}",
+  "andMore": "\u2068{items}\u2069 {n, plural, one{وشيء آخر} two{وشيئان آخران} few{و# أشياء أخرى} many{و# شيئًا آخر} other{و# شيء آخر}}",
+  "today": "اليوم",
+  "tomorrow": "غدًا",
+  "day": "{day}",
+  "gone": "حُذفت هذه القائمة."
+}

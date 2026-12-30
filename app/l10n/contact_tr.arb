@@ -1,0 +1,13 @@
+{
+  "@@locale": "tr",
+  "contactNew": "Kimi ekleyelim?",
+  "contactName": "Ad",
+  "contactRelation": "Yakınlığı, istersen",
+  "contactWhat": "SOS’a yanıt yoksa SMS alır, uygulama gerekmez.",
+  "contactTell": "{name} bunu bizden duymaz, ona sen söyle.",
+  "contactTellThem": "Bunu bizden duymaz, ona sen söyle.",
+  "contactAdd": "Ekle",
+  "contactRemove": "Listeden çıkar",
+  "contactRemoveAsk": "{name} listeden çıkarılsın mı?",
+  "contactRemoveMeans": "SOS’ta artık SMS almaz, kilit ekranındaki kartta da görünmez."
+}

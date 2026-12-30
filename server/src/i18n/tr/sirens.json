@@ -1,0 +1,9 @@
+{
+  "title": "{name} sana sesleniyor",
+  "noMessage": "Senden haber bekliyor",
+  "here": "Buradayım",
+  "answerDone": "Duyduğunu bildirdik",
+  "answeredTitle": "{name}: Buradayım",
+  "answeredBody": "Sirenini duydu ve yanıtladı.",
+  "limited": "Aynı kişiye saatte en fazla 5 kez siren çalabilirsin. Şimdi aramayı dene."
+}

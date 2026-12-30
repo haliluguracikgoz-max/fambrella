@@ -1,0 +1,13 @@
+{
+  "shopping": "Courses",
+  "tasks": "À faire",
+  "taskFor": "{name} vous confie {n, plural, =1 {une tâche} one {# tâche} other {# tâches}}",
+  "tasksFor": "{n, plural, one {Une tâche vous est confiée} other {# tâches vous sont confiées}}",
+  "errandFor": "{name} vous confie {n, plural, =1 {un achat} one {# achat} other {# achats}}",
+  "errandsFor": "{n, plural, one {Un achat vous est confié} other {# achats vous sont confiés}}",
+  "andMore": "{items} et {n, plural, one {# autre} other {# autres}}",
+  "today": "aujourd’hui",
+  "tomorrow": "demain",
+  "day": "{day}",
+  "gone": "Cette liste a été supprimée."
+}

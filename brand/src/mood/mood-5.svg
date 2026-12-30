@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Very good: laughing, eyes closed. -->
+  <circle cx="24" cy="24" r="22" fill="var(--disc,#E3E7EF)"/>
+  <path fill="none" stroke="var(--ink,#141E33)" stroke-width="3.2" stroke-linecap="round" d="M13.1 21.3A3.25 3.25 0 0 1 19.5 21.3M28.5 21.3A3.25 3.25 0 0 1 34.9 21.3"/>
+  <path fill="var(--ink,#141E33)" d="M16.2 27H31.8A2 2 0 0 1 33.8 29A9.8 7.6 0 0 1 14.2 29A2 2 0 0 1 16.2 27Z"/>
+</svg>

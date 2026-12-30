@@ -1,0 +1,237 @@
+package online.fambrella.alert.ring
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
+import android.media.AudioFocusRequest
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioTrack
+import android.os.Build
+import android.os.PowerManager
+import android.os.SystemClock
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.util.Log
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * The one voice of this plugin: alarm sound at full volume out of the loudspeaker, and vibration. Everything is put
+ * back when it stops: volume, music, vibration, wake lock.
+ */
+internal class Ringer(
+    private val context: Context,
+    private val keeper: Keeper,
+    scope: CoroutineScope,
+    /** Waits until the foreground service runs. Without it Android 17 lets us play, but nobody hears it. */
+    private val ready: suspend () -> Unit,
+    /** Total silence, or a Do Not Disturb that lets no alarm through. No app can change that. */
+    private val muted: () -> Boolean,
+    /** The person has turned the volume down. */
+    private val turnedDown: () -> Unit,
+) {
+    private class Wish(val tune: Tune, val id: String, val sinceMs: Long, val askedMs: Long, val untilMs: Long)
+
+    private enum class Heard { Nothing, Starting, Yes, No }
+
+    private val audio = context.getSystemService(AudioManager::class.java)
+    private val vibrator = context.getSystemService(Vibrator::class.java)
+    private val power = context.getSystemService(PowerManager::class.java)
+    private val wish = MutableStateFlow<Wish?>(null)
+    private val heard = MutableStateFlow(Heard.Nothing)
+    private val alarm = attributes(AudioAttributes.USAGE_ALARM)
+
+    /** Quieter, so that the voice of a screen reader can be heard above it. */
+    @Volatile var softer = false
+
+    init {
+        scope.launch(Dispatchers.Default.limitedParallelism(1)) {
+            // Left over from a process that died while it was ringing.
+            if (wish.value == null) keeper.putBack(Volume.ALARM)
+            wish.collectLatest { if (it != null) play(it) }
+        }
+    }
+
+    /** Rings for [lengthMs]. The same [id] again goes on as it is. */
+    fun ring(tune: Tune, id: String, sinceMs: Long, lengthMs: Long) {
+        val now = wish.value
+        if (now?.id == id && now.tune == tune) return
+        heard.value = Heard.Starting
+        val askedMs = SystemClock.elapsedRealtime()
+        wish.value = Wish(tune, id, sinceMs, askedMs, askedMs + lengthMs)
+    }
+
+    fun stop() {
+        wish.value = null
+        heard.value = Heard.Nothing
+    }
+
+    /** Waits until the sound can be heard, or it is clear that it cannot. */
+    suspend fun isHeard(): Boolean = withTimeoutOrNull(HEARD_MS) { heard.first { it != Heard.Starting } } == Heard.Yes
+
+    private suspend fun play(wish: Wish) {
+        val awake = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "fambrella:alert")
+        awake.setReferenceCounted(false)
+        awake.acquire(wish.leftMs() + 2000)
+        val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE).setAudioAttributes(alarm).build()
+        try {
+            vibrate(wish.tune)
+            withTimeoutOrNull(SERVICE_MS) { ready() }
+            audio.requestAudioFocus(focus)
+            while (wish.leftMs() > 0) {
+                try {
+                    sing(wish)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: RuntimeException) {
+                    // The audio service has just restarted, or there is no loudspeaker. It still vibrates.
+                    Log.w(TAG, "No sound: ${e.javaClass.simpleName}")
+                    heard.value = Heard.No
+                    delay(1000)
+                }
+            }
+        } finally {
+            runCatching { audio.abandonAudioFocusRequest(focus) }
+            runCatching { vibrator.cancel() }
+            keeper.putBack(Volume.ALARM)
+            if (awake.isHeld) awake.release()
+        }
+    }
+
+    private suspend fun sing(wish: Wish) {
+        val sound = context.resources.openRawResource(wish.tune.sound).use { Pcm.parse(it.readBytes()) }.padded(wish.tune.pauseMs)
+        var voices = emptyList<Voice>()
+        var talking: Boolean? = null
+        var volume = -1
+        try {
+            while (wish.leftMs() > 0) {
+                val call = isTalking()
+                if (call != talking) {
+                    talking = call
+                    voices.forEach(Voice::stop)
+                    voices = voices(sound, call)
+                    // Nothing may get loud next to an ear.
+                    if (call) keeper.putBack(Volume.ALARM)
+                    volume = -1
+                }
+                val share = if (wish.tune.rises) Tune.rise(SystemClock.elapsedRealtime() - wish.sinceMs) else 1f
+                voices.forEach { it.volume(if (softer) share * SOFTER else share) }
+
+                if (!call) {
+                    val full = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+                    val now = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+                    when {
+                        now >= full -> Unit
+                        volume < 0 || wish.tune.insists -> keeper.turn(Volume.ALARM, full)
+                        now < volume -> turnedDown()
+                    }
+                    volume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+                }
+
+                delay(if (heard.value == Heard.Yes) 500 else 60)
+                val before = heard.value
+                heard.value = when {
+                    !call && muted() -> Heard.No
+                    (call || volume > 0) && voices.any(Voice::moves) -> Heard.Yes
+                    else -> before
+                }
+                if (heard.value != before) Log.i(TAG, "${wish.tune}: heard ${heard.value} after ${SystemClock.elapsedRealtime() - wish.askedMs} ms")
+            }
+        } finally {
+            voices.forEach(Voice::stop)
+        }
+    }
+
+    private fun Wish.leftMs() = untilMs - SystemClock.elapsedRealtime()
+
+    /** Whether somebody holds this phone to an ear. An app that has merely forgotten to end its call does not count. */
+    private fun isTalking(): Boolean = when (audio.mode) {
+        AudioManager.MODE_IN_CALL -> true
+        AudioManager.MODE_IN_COMMUNICATION ->
+            audio.activePlaybackConfigurations.any { it.audioAttributes.usage == AudioAttributes.USAGE_VOICE_COMMUNICATION }
+        else -> false
+    }
+
+    /**
+     * The loudspeaker at full volume, and quietly whatever is in the ears. During a call only a quiet tone in the call:
+     * a siren next to the ear can do harm.
+     */
+    private fun voices(sound: Pcm, talking: Boolean): List<Voice> {
+        if (talking) return listOf(Voice(sound, attributes(AudioAttributes.USAGE_VOICE_COMMUNICATION_SIGNALLING), null, 0.25f))
+        val devices = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        val speaker = devices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+        val ears = devices.firstOrNull { it.type in EARS }
+        return listOfNotNull(Voice(sound, alarm, speaker, 1f), ears?.let { Voice(sound, alarm, it, 0.08f) })
+    }
+
+    private fun attributes(usage: Int) =
+        AudioAttributes.Builder().setUsage(usage).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+
+    private fun vibrate(tune: Tune) {
+        if (!vibrator.hasVibrator()) return
+        val effect = VibrationEffect.createWaveform(tune.rhythm, 0)
+        if (Build.VERSION.SDK_INT >= 33) vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
+        else @Suppress("DEPRECATION") vibrator.vibrate(effect, alarm)
+    }
+
+    /** One sound on one device, over and over. */
+    private class Voice(sound: Pcm, attributes: AudioAttributes, device: AudioDeviceInfo?, private val level: Float) {
+        private val track = AudioTrack.Builder()
+            .setAudioAttributes(attributes)
+            .setAudioFormat(
+                AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(sound.rate)
+                    .setChannelMask(if (sound.channels == 1) AudioFormat.CHANNEL_OUT_MONO else AudioFormat.CHANNEL_OUT_STEREO).build(),
+            )
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .setBufferSizeInBytes(sound.bytes.size)
+            .build()
+        private var head = 0
+
+        init {
+            track.write(sound.bytes, 0, sound.bytes.size)
+            track.setLoopPoints(0, sound.frames, -1)
+            device?.let(track::setPreferredDevice)
+            track.setVolume(level)
+            track.play()
+        }
+
+        fun volume(share: Float) {
+            track.setVolume(level * share)
+        }
+
+        /** Whether the phone really plays it. */
+        fun moves(): Boolean {
+            val now = track.playbackHeadPosition
+            val moves = now != head && track.playState == AudioTrack.PLAYSTATE_PLAYING
+            head = now
+            return moves
+        }
+
+        fun stop() {
+            runCatching { track.stop() }
+            track.release()
+        }
+    }
+
+    private companion object {
+        const val TAG = "FbAlert"
+
+        /** The server wants to know within three seconds. */
+        const val HEARD_MS = 2500L
+        const val SERVICE_MS = 700L
+        const val SOFTER = 0.12f
+        val EARS = setOf(
+            AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_HEARING_AID,
+        )
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "closed": "Vous ne pouvez plus écrire dans cette conversation.",
+  "recordingGone": "Cet enregistrement n’existe plus. Vous pouvez le refaire.",
+  "notYours": "Vous ne pouvez supprimer que vos propres messages.",
+  "voice": "Message vocal, {length}",
+  "from": "{name} : {text}",
+  "withMore": "{text}\n{count, plural, one {# autre message non lu} other {# autres messages non lus}}",
+  "reply": "Répondre",
+  "markRead": "Marquer comme lu",
+  "quickOnMyWay": "Je suis en route",
+  "quickArrived": "Je suis là",
+  "quickSoon": "J’arrive dans 5 minutes",
+  "quickCallYou": "Je t’appelle",
+  "quickOk": "D’accord",
+  "quickBusy": "Je ne peux pas parler là"
+}

@@ -1,0 +1,135 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Only to call somebody from the family with one touch. Without it the dialler opens. Emergency numbers always go
+         through the dialler. -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
+    <!-- Everything here also works before the phone is unlocked for the first time after a restart. -->
+    <application android:supportsRtl="true">
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="online.fambrella.alert.FbAlertInitializer"
+                android:value="androidx.startup" />
+        </provider>
+
+        <receiver
+            android:name="online.fambrella.alert.AlertReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+
+        <!-- The card of a siren, an SOS, a question or a countdown, above the lock screen. -->
+        <activity
+            android:name="online.fambrella.alert.card.AlertActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/fb_alert_full"
+            android:turnScreenOn="true"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity"
+            tools:targetApi="27" />
+
+        <!-- The SOS of this phone: the button to hold, then who knows about it. Not singleInstance, because the question
+             for the phone's own lock has to come back to it. -->
+        <activity
+            android:name="online.fambrella.alert.own.SosActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/fb_alert_full"
+            android:turnScreenOn="true"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity"
+            tools:targetApi="27">
+            <intent-filter>
+                <action android:name="online.fambrella.action.SOS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- The card for whoever finds this phone. -->
+        <activity
+            android:name="online.fambrella.alert.health.HealthActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/fb_alert_health"
+            android:turnScreenOn="true"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity"
+            tools:targetApi="27" />
+
+        <!-- Silent SOS and "I'm OK" from a shortcut or the widget. Nobody ever sees it. -->
+        <activity
+            android:name="online.fambrella.alert.quick.QuickActivity"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay"
+            tools:targetApi="27">
+            <intent-filter>
+                <action android:name="online.fambrella.action.SILENT_SOS" />
+                <action android:name="online.fambrella.action.OK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name="online.fambrella.alert.quick.SosTile"
+            android:directBootAware="true"
+            android:exported="true"
+            android:icon="@drawable/fb_alert_tile_sos"
+            android:label="@string/fb_alert_sos_word"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name="online.fambrella.alert.quick.SilentSosTile"
+            android:directBootAware="true"
+            android:exported="true"
+            android:icon="@drawable/fb_alert_tile_silent"
+            android:label="@string/fb_alert_tile_silent"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name="online.fambrella.alert.quick.OkTile"
+            android:directBootAware="true"
+            android:exported="true"
+            android:icon="@drawable/fb_alert_tile_ok"
+            android:label="@string/fb_alert_ok"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
