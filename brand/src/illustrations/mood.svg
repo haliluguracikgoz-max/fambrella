@@ -2,7 +2,7 @@
   <!-- The good face of the mood row. -->
   <use href="_shelter.svg#shelter"/>
   <circle cx="100" cy="145" r="39" fill="var(--body,#FFFFFF)"/>
-  <circle cx="87" cy="138" r="4.8" fill="var(--detail,#141E33)"/>
-  <circle cx="113" cy="138" r="4.8" fill="var(--detail,#141E33)"/>
-  <path fill="none" stroke="var(--detail,#141E33)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M82.5 154A20.5 20.5 0 0 0 117.5 154"/>
+  <circle cx="86.9" cy="137.9" r="4.8" fill="var(--detail,#141E33)"/>
+  <circle cx="113.1" cy="137.9" r="4.8" fill="var(--detail,#141E33)"/>
+  <path fill="none" stroke="var(--detail,#141E33)" stroke-width="5.7" stroke-linecap="round" stroke-linejoin="round" d="M84 153.5A18.8 18.8 0 0 0 116 153.5"/>
 </svg>

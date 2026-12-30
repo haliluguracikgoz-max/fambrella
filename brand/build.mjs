@@ -158,6 +158,15 @@ steps.illustrations = () => {
   }
 };
 
+steps.mood = () => {
+  for (let i = 1; i <= 5; i += 1) {
+    const face = load(`mood/mood-${i}.svg`);
+    saveSvg(`mood/mood-${i}.svg`, face, 'light');
+    saveSvg(`mood/mood-${i}-dark.svg`, face, 'dark');
+    saveSvg(`mood/mood-${i}-lit.svg`, face, 'light', { disc: light.sun, ink: light.onSun }); // chosen, both themes
+  }
+};
+
 const asked = process.argv.slice(2);
 const check = asked[0] === 'check';
 const names = check || !asked.length ? Object.keys(steps) : asked;

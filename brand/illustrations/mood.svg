@@ -9,7 +9,7 @@
     <path fill="#141E33" d="M94 98.6A2 2 0 0 1 95.8 96.6A48.1 48.1 0 0 1 104.2 96.6A2 2 0 0 1 106 98.6V136H94Z"/>
   </g>
   <circle cx="100" cy="145" r="39" fill="#FFFFFF"/>
-  <circle cx="87" cy="138" r="4.8" fill="#141E33"/>
-  <circle cx="113" cy="138" r="4.8" fill="#141E33"/>
-  <path fill="none" stroke="#141E33" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M82.5 154A20.5 20.5 0 0 0 117.5 154"/>
+  <circle cx="86.9" cy="137.9" r="4.8" fill="#141E33"/>
+  <circle cx="113.1" cy="137.9" r="4.8" fill="#141E33"/>
+  <path fill="none" stroke="#141E33" stroke-width="5.7" stroke-linecap="round" stroke-linejoin="round" d="M84 153.5A18.8 18.8 0 0 0 116 153.5"/>
 </svg>

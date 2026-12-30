@@ -20,7 +20,7 @@
         android:strokeColor="#FFFFFF"
         android:strokeWidth="1.75"
         android:strokeLineCap="round"
-        android:pathData="M6.47 13.46A1.82 1.89 0 0 0 5.25 12.97H5.25A1.82 1.89 0 0 0 5.25 16.75H5.25A1.82 1.89 0 0 1 5.25 20.52H5.25A1.82 1.89 0 0 1 4.03 20.04" />
+        android:pathData="M6.47 13.46A1.82 1.89 0 0 0 5.25 12.97A1.82 1.89 0 0 0 5.25 16.75A1.82 1.89 0 0 1 5.25 20.52A1.82 1.89 0 0 1 4.03 20.04" />
     <path
         android:strokeColor="#FFFFFF"
         android:strokeWidth="1.75"
@@ -30,5 +30,5 @@
         android:strokeColor="#FFFFFF"
         android:strokeWidth="1.75"
         android:strokeLineCap="round"
-        android:pathData="M19.97 13.46A1.82 1.89 0 0 0 18.75 12.97H18.75A1.82 1.89 0 0 0 18.75 16.75H18.75A1.82 1.89 0 0 1 18.75 20.52H18.75A1.82 1.89 0 0 1 17.53 20.04" />
+        android:pathData="M19.97 13.46A1.82 1.89 0 0 0 18.75 12.97A1.82 1.89 0 0 0 18.75 16.75A1.82 1.89 0 0 1 18.75 20.52A1.82 1.89 0 0 1 17.53 20.04" />
 </vector>

@@ -2,8 +2,8 @@
   <!-- Quick settings tile: "SOS" under the small canopy, letters exactly as wide as the canopy. -->
   <use href="mark-small.svg#canopy" transform="translate(1.68 0.2) scale(0.215)"/>
   <g fill="none" stroke="var(--ink,#141E33)" stroke-width="1.75" stroke-linecap="round">
-    <path d="M6.47 13.46A1.82 1.89 0 0 0 5.25 12.97H5.25A1.82 1.89 0 0 0 5.25 16.75H5.25A1.82 1.89 0 0 1 5.25 20.52H5.25A1.82 1.89 0 0 1 4.03 20.04"/>
+    <path d="M6.47 13.46A1.82 1.89 0 0 0 5.25 12.97A1.82 1.89 0 0 0 5.25 16.75A1.82 1.89 0 0 1 5.25 20.52A1.82 1.89 0 0 1 4.03 20.04"/>
     <rect x="10.18" y="12.97" width="3.65" height="7.55" rx="1.82"/>
-    <path d="M19.97 13.46A1.82 1.89 0 0 0 18.75 12.97H18.75A1.82 1.89 0 0 0 18.75 16.75H18.75A1.82 1.89 0 0 1 18.75 20.52H18.75A1.82 1.89 0 0 1 17.53 20.04"/>
+    <path d="M19.97 13.46A1.82 1.89 0 0 0 18.75 12.97A1.82 1.89 0 0 0 18.75 16.75A1.82 1.89 0 0 1 18.75 20.52A1.82 1.89 0 0 1 17.53 20.04"/>
   </g>
 </svg>
