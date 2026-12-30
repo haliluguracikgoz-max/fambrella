@@ -69,8 +69,16 @@ class RoundStage extends StatelessWidget {
       duration: FbMotion.fast,
       child: KeyedSubtree(key: ValueKey(text), child: child),
     );
-    Widget words(String text, TextStyle style) =>
-        fading(text, Text(text, textAlign: TextAlign.center, style: style));
+    Widget words(String text, TextStyle style) => fading(
+      text,
+      Align(
+        heightFactor: 1,
+        child: FbWholeWords(
+          balanced: true,
+          child: Text(text, textAlign: TextAlign.center, style: style),
+        ),
+      ),
+    );
 
     final hasBar = this.hasBar || onBack != null || action != null;
     final screen = MediaQuery.sizeOf(context).height;

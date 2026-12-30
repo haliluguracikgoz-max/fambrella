@@ -65,11 +65,16 @@ async function call({ zeynep, ayse }: Family): Promise<() => Promise<void>> {
   };
 }
 
-/** Lists of people stand in the order of their ids, which are random. */
+/**
+ * Lists of people stand in the order of their ids, which are random. So are the seconds until a phone is heard that
+ * was spared, and `checkins/silence.test.ts` looks at those.
+ */
 const byName = (key: string, value: unknown) =>
-  ['followerIds', 'firstIds', 'told'].includes(key) && Array.isArray(value)
-    ? value.map((person) => JSON.stringify(person)).toSorted()
-    : value;
+  key === 'reachedAt'
+    ? undefined
+    : ['followerIds', 'firstIds', 'told'].includes(key) && Array.isArray(value)
+      ? value.map((person) => JSON.stringify(person)).toSorted()
+      : value;
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 
 /** Everything Mehmet can find out about Zeynep, with names instead of ids. */

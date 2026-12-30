@@ -180,9 +180,14 @@ class FakeCore with _Unknown implements FbCore {
   @override
   Future<Map<Guard, GuardState>> protection() async => {...guards};
 
+  /// Where [fix] leads, when it is not a dialog.
+  final steps = <Guard, GuardStep>{};
+
   @override
   Future<GuardStep> nextStep(Guard guard) async =>
-      guards[guard] == GuardState.missing ? GuardStep.dialog : GuardStep.none;
+      guards[guard] == GuardState.missing
+      ? steps[guard] ?? GuardStep.dialog
+      : GuardStep.none;
 
   @override
   Future<void> fix(Guard guard) async {
