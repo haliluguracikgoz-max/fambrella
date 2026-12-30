@@ -119,10 +119,28 @@ const todo = (k) => {
   });
 };
 
+/** What stands in a list, opened: its words in the size of a title, a day for a task, and who does it. */
+const opened = (k, behind, { words, days }) => {
+  const { t } = k;
+  return k.over(behind, {
+    body: `<div class="titlefield"><h1 class="title">${words}</h1></div>
+      ${days ? `<div class="suggest" style="margin:0;padding:0 20px 24px">${days.map(([w, on]) => k.chip(w, { on })).join('')}</div>` : ''}
+      ${k.people([...OTHERS, 'ayse'].map((who) => ({ who, state: who === 'mehmet' ? 'seen' : 'waiting' })))}`,
+    actions: `${k.button(t('Kaydet', 'Save'))}${k.button(t('Listeden çıkar', 'Remove from the list'), { kind: 'quiet', style: 'color:var(--sos-text)' })}`,
+  });
+};
+const task = (k) => opened(k, todo(k), {
+  words: k.t('Eczaneden tansiyon ilacını al', 'Pick up the blood pressure tablets'),
+  days: [[k.t('Bugün', 'Today')], [k.t('Yarın', 'Tomorrow'), true], [k.t('Başka gün', 'Another day')], [k.t('Bir ara', 'Some time')]],
+});
+const thing = (k) => opened(k, shopping(k), { words: k.t('Kuruyemiş 500 g', 'Mixed nuts 500 g') });
+
 export default {
   month: { render: calendar },
   event: { render: event },
   shopping: { render: shopping },
   'shopping-empty': { render: shoppingEmpty },
   todo: { render: todo },
+  task: { looks: ['tr', 'dark', 'big', 'long-big'], render: task },
+  item: { looks: ['tr', 'dark', 'big'], render: thing },
 };

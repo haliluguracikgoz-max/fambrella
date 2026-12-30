@@ -636,6 +636,18 @@ The title is the first line that is true:
 - Ticked tasks sink as in the shopping list into one closed line at the end: "3 iş bitti" (3 done).
 - What is due today also stands in Bugün; a tick counts in both.
 
+### `plan/task`, `plan/item`: one line of a list, opened
+
+- Holding a row opens it, for a task also a tap on the face or on "Kim?". The words stand in the size of a title and are changed by tapping them, only then the keyboard comes. A thing to buy stands there with its amount as one writes it ("Kuruyemiş 500 g"), there is no second field.
+- A task has its days in one row: "Bugün", "Yarın", "Başka gün", "Bir ara". A thing to buy has no day.
+- Who: the faces of 44 from margin to margin, one at most; tapping the chosen one again means nobody.
+- "Kaydet", below it "Listeden çıkar" in `sosText`, with "Geri al" in the toast.
+- **Left out**: labels above the fields ("Ne?", "Kim?", "Ne zaman?"), chips with names, "Fark etmez".
+
+### All lists
+
+One row per list: icon, name, the first three things that are open, how many at the end. Empty: `FbEmpty` with the picture `lists` and "Yeni liste" at the lower edge as on every empty page; then there is no "+" above. The button of an empty page always stands there, only "Tekrar dene" stands in the middle, because it belongs to the message.
+
 ## f-chat
 
 ### `chat/family`: one talk that everybody is in
