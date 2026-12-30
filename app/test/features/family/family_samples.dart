@@ -31,6 +31,18 @@ Json appOffJson({String state = 'paused'}) => {
   },
 };
 
+/// [chosen] hear first about Nermin, and Fambrella is off on the phones of [off].
+void closeContactsOff(TestApp app, List<String> chosen, List<String> off) =>
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        change: {
+          for (final id in off) id: appOffJson(),
+          'nermin': {'closeContactIds': chosen},
+        },
+      ),
+    );
+
 /// Neither the trial nor the subscription of [me] lasts any longer.
 void closeApp(TestApp app, {String me = 'ayse'}) {
   final ended = licenceJson(
@@ -75,6 +87,25 @@ void inviteSelin(
     'GET $invitesPath',
     listToJson([inviteJson(member: selin, left: left)]),
   );
+
+/// The other phone has read the code: Selin is here.
+void selinJoins(
+  TestApp app, {
+  String name = 'Selin',
+  Iterable<String> who = everybody,
+}) {
+  final json = familyJson(
+    who: who,
+    invited: [
+      {...invitedJson('Selin'), 'displayName': name},
+    ],
+  );
+  (json['members']! as List<Json>).last['status'] = 'active';
+  app.server
+    ..answer('GET $familyPath', json)
+    ..answer('GET $invitesPath', listToJson(const []))
+    ..emit('member.changed', {'memberId': selin});
+}
 
 Json contactJson(String id, String name, {String? relation, int end = 8}) => {
   'id': id,
