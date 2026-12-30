@@ -29,7 +29,7 @@ const actions = ({ t }) => [
 ];
 
 /** The person sheet at its middle height: one title, one line, five actions, the day. */
-const personSheet = (k, { title, line, day, does = actions(k), height = 358 }) => `<section class="sheet on-map" style="height:${height}px;position:relative;z-index:10;overflow:hidden">
+const personSheet = (k, { title, line, day, does = actions(k), height = 358 }) => `<section class="sheet on-map" style="height:${height}px;position:relative;z-index:10;clip-path:inset(-40px 0 0)">
     <div class="handle"></div>
     <header class="person-head"><div class="words"><h1 class="title">${title}</h1><p class="body soft num">${line}</p></div>${k.iconButton('x')}</header>
     <div style="padding:20px 20px 0">${k.rounds(...does)}</div>

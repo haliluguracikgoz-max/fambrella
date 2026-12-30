@@ -219,6 +219,7 @@ The sheet is as high as what it has to say. "Yol tarifi" is missing; the other f
 
 - **The title is the answer and the master switch at once**: "Seni 4 kişi görüyor", the switch at its end, below it "Sen de onları görüyorsun". Whoever sees me stands right below. After 24 come those who do not, with the reason in their own row.
 - The row opens `map/sharing-person`. The switch turns on at once; turning off opens the same page with "Kapalı" chosen, because it hides the other one too. The master switch does the same for everybody ("Konumunu herkese kapat").
+- **The title never says more than is true.** If the location does not go out (no permission, location off on the phone, protection off), it says "Şu an seni kimse görmüyor"; the switches stay as they were chosen, and the note below the title has only the reason and the way out: "Konum izni kapalı", "Konuma izin ver".
 - The last line belongs here, not in a manual: "SOS’ta hepsi yerini görür, kapalı olanlar da".
 - **Left out**: a second column for "they see you", section titles, a map.
 
@@ -227,6 +228,7 @@ The sheet is as high as what it has to say. "Yol tarifi" is missing; the other f
 | nobody | Seni kimse görmüyor / Sen de kimseyi görmüyorsun | Nobody sees you / And you see nobody |
 | one | Seni 1 kişi görüyor / Sen de onu görüyorsun | 1 person sees you / And you see them |
 | several | Seni 4 kişi görüyor / Sen de onları görüyorsun | 4 people see you / And you see them |
+| the phone gives no location | Şu an seni kimse görmüyor / Sen onları görüyorsun | Nobody sees you right now / You see them |
 | row, exact | Tam konum | Precise location |
 | row, approximate, for a while | Yaklaşık, akşama kadar · Yaklaşık, bitiş 17:40 | Approximate, until tonight · Approximate, until 17:40 |
 | row, off by me | Kapalı · Kapalı, bitiş 17:40 | Off · Off, until 17:40 |
@@ -247,7 +249,8 @@ The sheet is as high as what it has to say. "Yol tarifi" is missing; the other f
 - The phone can tell walking from riding, but not a bus from a ferry: "Yürüyerek 1,2 km", "Araçla 6,9 km", and if it does not know, only "2,1 km".
 - **Days**: free plan "Bugün", "Dün" and then in quiet words "Plus ile 30 gün", which opens the plan; a build without the plan ends after "Dün". With Plus the days follow as "Pzt 28".
 - Nothing kept: the picture `history` (176), "Bu günden kayıt yok", "Telefon kapalıydı ya da konum paylaşılmıyordu." Both reasons, always both. Days and map stay where they are.
-- **Maps without a canopy**, here and for places and trips: the arrow is a white disc of 48, 20 from the edge and 36 from the top, and the map fades into `ground` under the clock (84 %, full for the first 14, gone at 48), because a street name may stand there. It is the only gradient in the app.
+- **Maps without a canopy**, here and for places and trips: the arrow is a white disc of 48, 20 from the edge and 36 from the top, and the map fades into `ground` under the clock (84 %, full for the first 14, gone at 48), because a street name may stand there. It is the only gradient in the app. In the dark theme everything that floats on a map (arrow, pencil, "centre again", "Buradayım") is `line` instead of `card`, one step lighter than the land; the sheet stays `card`.
+- **© OpenStreetMap** stands on every map, as the licence asks: 12 / 18 `inkSoft` on a pill of `ground` 84 %, the words at 20, the pill 8 above the sheet and moving with it, above the streets and below every face. The same letters in every language, always at the start edge, because "centre again" has the other one. A tap opens the copyright page.
 
 ### `map/alone`: the first evening
 

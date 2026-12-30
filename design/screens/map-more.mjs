@@ -69,7 +69,7 @@ const together = (k, who, [x, y], { most = 3 } = {}) => {
 const battery = (k, p) => `${k.t('Pil', 'Battery', 'البطارية')} ${k.lang === 'tr' ? `%${p}` : `${p}%`}`;
 const low = (k, p) => `<span style="color:var(--warn)">${battery(k, p)}</span>`;
 
-const sheet = (inside, height) => `<section class="sheet on-map" style="${height ? `height:${height}px;` : ''}position:relative;z-index:10;overflow:hidden"><div class="handle"></div>${inside}</section>`;
+const sheet = (inside, height) => `<section class="sheet on-map" style="${height ? `height:${height}px;` : ''}position:relative;z-index:10;clip-path:inset(-40px 0 0)"><div class="handle"></div>${inside}</section>`;
 const personHead = (k, title, line, { close = true } = {}) => `<header class="person-head"${close ? '' : ' style="padding-inline-end:20px"'}><div class="words"><h1 class="title">${title}</h1>${line ? `<p class="body soft num">${line}</p>` : ''}</div>${close ? k.iconButton('x') : ''}</header>`;
 const act = ({ t }) => ({
   ask: ['handWaving', t('Nasılsın?', 'How are you?', 'كيف حالك؟')], write: ['chatCircle', t('Mesaj', 'Message', 'رسالة')], call: ['phone', t('Ara', 'Call', 'اتصال')],
