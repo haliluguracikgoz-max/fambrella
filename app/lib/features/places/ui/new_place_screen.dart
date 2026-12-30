@@ -88,11 +88,12 @@ class _NewPlaceScreenState extends ConsumerState<NewPlaceScreen>
     final place = Place.fromJson(answer! as Json);
     if (mounted) {
       final page = Links.place(place.id);
-      if (widget.isFirst) {
-        unawaited(context.push(page));
-      } else {
-        context.pushReplacement(page);
-      }
+      whenInFront(
+        context,
+        () => widget.isFirst
+            ? unawaited(context.push(page))
+            : context.pushReplacement(page),
+      );
     }
     // The list may know it already from the live connection.
     unawaited(places.change((all) => all.withPlace(place), () async {}));

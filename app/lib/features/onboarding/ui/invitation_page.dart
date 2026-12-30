@@ -95,7 +95,7 @@ class _InvitationPageState extends ConsumerState<InvitationPage> {
   void _enter() {
     if (!mounted) return;
     ref.read(activeFamilyProvider.notifier).choose(_joined!.id);
-    context.go(Links.startSharing);
+    whenInFront(context, () => context.go(Links.startSharing));
   }
 
   void _decline() {

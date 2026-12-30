@@ -50,7 +50,7 @@
     "description": "Only read aloud: the switch in the row of a person."
   },
   "sharingAlone": "Who should see you?",
-  "sharingAloneBody": "Once somebody joins, you decide it here. Whoever sees you is also seen by you.",
+  "sharingAloneBody": "Once somebody joins, you decide it here. You also see the people you share with.",
   "sharingNotSent": "{why, select, permission{Location permission is off} background{Your location is not sent while the app is closed} phone{Location is off on this phone} other{Protection is off}}",
   "@sharingNotSent": {
     "description": "A banner below the title, because the phone sends no position although I share it. {why} is permission (it was never allowed), background (only allowed while the app is open), phone (switched off in Android) or other (I have stopped the protection of the app)."
@@ -66,7 +66,7 @@
   "sharingApproximateMeans": "{who, select, one{Sees roughly where you are} other{Everybody sees roughly where you are}}",
   "sharingOffMeans": "{who, select, one{Neither of you sees the other} other{Nobody sees you, and you see nobody}}",
   "sharingTheirsIsOff": "{name} switched off their location. Your choice counts once it is back on.",
-  "sharingForGood": "Until changed",
+  "sharingForGood": "Until I change it",
   "@sharingForGood": {
     "description": "A choice of how long. It has no end."
   },

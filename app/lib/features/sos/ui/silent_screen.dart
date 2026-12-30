@@ -17,10 +17,12 @@ class SilentScreen extends ConsumerWidget {
     try {
       final id = await ref.read(fbAlertProvider).startSos(kind: SosKind.silent);
       // From a list, back leads home and not to a page that says what it is.
+      // check:ignore the own help comes first
       router.go(Links.home);
+      // check:ignore the same
       unawaited(router.push(Links.sos(id)));
     } on Exception {
-      // Never with nothing: the page with the emergency number.
+      // check:ignore never with nothing: the page with the emergency number
       router.go(Links.emergency);
     }
   }

@@ -1,0 +1,203 @@
+import 'dart:async';
+
+import 'package:fambrella/app/link_opener.dart';
+import 'package:fambrella/features/sos/data/sos_providers.dart';
+
+import '../features/health/health_samples.dart';
+import '../features/simple/simple_samples.dart';
+import '../features/sos/sos_samples.dart';
+import '../support/app.dart';
+
+/// The way to one's own help is free, whatever else happens in the family.
+void main() {
+  final question = checkinJson(to: 'nermin');
+  final asking = Links.checkin('question');
+
+  /// All that can come at the same moment: Zeynep needs help, and Ayşe asks Nermin how
+  /// she is.
+  void everythingComes(TestApp app) {
+    app.knowsOf([sosJson()]);
+    app.server
+      ..checkins([question])
+      ..emit('sos.changed', {'id': 'sos-zeynep'})
+      ..emit('checkin.changed', {'id': 'question'});
+  }
+
+  group('a finger that holds the button stays on it', () {
+    final buttons = <String, (String, bool, bool, Finder Function(TestApp))>{
+      'in the middle of the tabs': (
+        Links.home,
+        false,
+        false,
+        (_) => find.byType(FbSosTab),
+      ),
+      'on the page for emergencies': (
+        Links.emergency,
+        false,
+        false,
+        (_) => find.byType(FbHoldButton).last,
+      ),
+      'on the page for emergencies, with the big buttons': (
+        Links.emergency,
+        true,
+        false,
+        (_) => find.byType(FbHoldButton),
+      ),
+      'on the last of the big buttons': (
+        Links.simple,
+        true,
+        false,
+        (app) => find.text(app.l10n.simpleHelp),
+      ),
+      'when the licence has ended, with the big buttons': (
+        Links.licence,
+        true,
+        true,
+        (app) => find.text(app.l10n.simpleHelp),
+      ),
+    };
+    for (final MapEntry(key: where, value: (path, isBig, isClosed, button))
+        in buttons.entries) {
+      testApp(where, me: 'nermin', (tester, app) async {
+        if (isBig) bigButtons(app);
+        if (isClosed) app.losesLicence();
+        await app.open(tester, path: path);
+        await tester.settle();
+
+        final finger = await tester.startGesture(tester.getCenter(button(app)));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        everythingComes(app);
+        await tester.settle();
+        expect(app.read(othersInDangerProvider), hasLength(1));
+        expect(app.path, path, reason: 'nothing opens under the finger');
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(app.phone.alert.calls, ['startSos sos']);
+        await finger.up();
+        await tester.settle();
+
+        // The own one is in front.
+        final own = path == Links.emergency ? path : Links.sos('sos-1');
+        expect(app.path, own);
+        expect(find.text(app.l10n.sosRunning), findsOneWidget);
+      });
+    }
+  });
+
+  group('with the big buttons "Nasılsın?" waits', () {
+    for (final (page, leave) in [
+      (Links.emergency, true),
+      ('/emergency/silent', false),
+      (Links.sosPractice, false),
+      ('/sos/sos-1', false),
+    ]) {
+      testApp('as long as $page is open', me: 'nermin', (tester, app) async {
+        bigButtons(app);
+        if (page.startsWith('/sos/')) app.runsSos();
+        await app.open(tester, path: Links.simple);
+        if (leave) {
+          app.router.go(page);
+        } else {
+          unawaited(app.router.push(page));
+        }
+        await tester.settle();
+        app.server
+          ..checkins([question])
+          ..emit('checkin.changed', {'id': 'question'});
+        await tester.settle();
+        await tester.pump(const Duration(seconds: 5));
+        expect(app.path, page);
+
+        leave ? app.router.go(Links.simple) : app.router.pop();
+        await tester.settle();
+        expect(app.path, asking);
+      });
+    }
+
+    testApp('while somebody is asked whether they need help', me: 'nermin', (
+      tester,
+      app,
+    ) async {
+      bigButtons(app);
+      await app.open(tester, path: Links.simple);
+      await tester.settle();
+      await tester.tap(find.text(app.l10n.simpleHelp));
+      await tester.settle();
+      app.server
+        ..checkins([question])
+        ..emit('checkin.changed', {'id': 'question'});
+      await tester.settle();
+      expect(find.text(app.l10n.simpleHelpAsk).hitTestable(), findsOneWidget);
+
+      await tester.tap(find.text(app.l10n.coreCancel));
+      await tester.settle();
+      expect(app.path, asking);
+    });
+
+    testApp('and is gone when it was answered meanwhile', me: 'nermin', (
+      tester,
+      app,
+    ) async {
+      bigButtons(app);
+      await app.open(tester, path: Links.simple);
+      app.router.go(Links.emergency);
+      await tester.settle();
+      app.server
+        ..checkins([question])
+        ..emit('checkin.changed', {'id': 'question'});
+      await tester.settle();
+      app.server
+        ..checkins(const [])
+        ..emit('checkin.changed', {'id': 'question'});
+      await tester.settle();
+      app.router.go(Links.simple);
+      await tester.settle();
+      expect(app.path, Links.simple);
+    });
+  });
+
+  testApp('an answer from another phone closes no page of an emergency', (
+    tester,
+    app,
+  ) async {
+    CardServer(app, hasAgreed: false);
+    app.runsSos();
+    await app.open(tester, path: Links.healthConsent);
+    await tester.settle();
+    unawaited(app.router.push(Links.sos('sos-1')));
+    await tester.settle();
+    app.server.answer('GET /me', {
+      'user': userJson(),
+      'memberships': [membershipJson()],
+    });
+    await app.wait(tester, app.read(sessionProvider.notifier).reload());
+    await tester.settle();
+    expect(app.path, Links.sos('sos-1'));
+
+    await tester.binding.handlePopRoute();
+    await tester.settle();
+    expect(app.path, Links.home);
+  });
+
+  testApp('a link that had to wait never covers the own SOS', (
+    tester,
+    app,
+  ) async {
+    await app.settings.set('user.memberships', null);
+    app.setOnline(false);
+    await app.open(tester, leadsTo: Links.opening);
+    app.read(linkOpenerProvider).open('fambrella://sharing');
+    app.runsSos();
+    unawaited(app.router.push(Links.sos('sos-1')));
+    await tester.settle();
+    app.setOnline(true);
+    await app.wait(tester, app.read(sessionProvider.notifier).reload());
+    await tester.settle();
+    expect(app.read(stageProvider), AppStage.ready);
+    expect(app.path, Links.sos('sos-1'));
+
+    await tester.binding.handlePopRoute();
+    await tester.settle();
+    expect(app.path, Links.sharing);
+  });
+}
