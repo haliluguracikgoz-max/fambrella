@@ -18,7 +18,7 @@
   "onboardingCodeBody": "Six caractères, indiqués dans l’invitation.",
   "onboardingCodeQr": "Vous avez un QR code ? Visez-le avec l’appareil photo du téléphone, et l’invitation s’ouvre toute seule.",
   "onboardingCodeGone": "Cette invitation n’est plus valable. Demandez-en une nouvelle.",
-  "onboardingGoneBody": "Une invitation est valable 48 heures et ne sert qu’une fois. Demandez-en une nouvelle.",
+  "onboardingGoneBody": "Une invitation est valable 48 heures et ne sert qu’une fois. Demandez⁠-⁠en une nouvelle.",
   "onboardingAccept": "Accepter",
   "onboardingDecline": "Refuser l’invitation",
   "onboardingAlreadyIn": "Vous êtes déjà dans cette famille",
