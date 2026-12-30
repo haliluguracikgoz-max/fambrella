@@ -43,9 +43,9 @@
         <item quantity="zero">ضغط مطوّل</item>
         <item quantity="one">ضغط مطوّل لثانية</item>
         <item quantity="two">ضغط مطوّل لثانيتين</item>
-        <item quantity="few">ضغط مطوّل لمدة %1$d ثوانٍ</item>
-        <item quantity="many">ضغط مطوّل لمدة %1$d ثانية</item>
-        <item quantity="other">ضغط مطوّل لمدة %1$d ثانية</item>
+        <item quantity="few">ضغط مطوّل لمدة %1$d\u00A0ثوانٍ</item>
+        <item quantity="many">ضغط مطوّل لمدة %1$d\u00A0ثانية</item>
+        <item quantity="other">ضغط مطوّل لمدة %1$d\u00A0ثانية</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">يصل موقعك إلى عائلتك</string>
     <string name="fb_alert_sos_longer">الضغط أطول قليلًا</string>
@@ -59,18 +59,18 @@
         <item quantity="zero">لم يشاهده أحد</item>
         <item quantity="one">شاهده شخص واحد</item>
         <item quantity="two">شاهده شخصان</item>
-        <item quantity="few">شاهده %1$d أشخاص</item>
-        <item quantity="many">شاهده %1$d شخصًا</item>
-        <item quantity="other">شاهده %1$d شخص</item>
+        <item quantity="few">شاهده %1$d\u00A0أشخاص</item>
+        <item quantity="many">شاهده %1$d\u00A0شخصًا</item>
+        <item quantity="other">شاهده %1$d\u00A0شخص</item>
     </plurals>
     <string name="fb_alert_sos_coming_one">\u200f%1$s في الطريق إليك</string>
     <plurals name="fb_alert_sos_coming_many">
         <item quantity="zero">لا أحد في الطريق</item>
         <item quantity="one">شخص واحد في الطريق إليك</item>
         <item quantity="two">شخصان في الطريق إليك</item>
-        <item quantity="few">%1$d أشخاص في الطريق إليك</item>
-        <item quantity="many">%1$d شخصًا في الطريق إليك</item>
-        <item quantity="other">%1$d شخص في الطريق إليك</item>
+        <item quantity="few">%1$d\u00A0أشخاص في الطريق إليك</item>
+        <item quantity="many">%1$d\u00A0شخصًا في الطريق إليك</item>
+        <item quantity="other">%1$d\u00A0شخص في الطريق إليك</item>
     </plurals>
     <string name="fb_alert_sos_texting">جارٍ إرسال الرسائل النصية</string>
     <string name="fb_alert_sos_texted">أُرسلت الرسائل النصية</string>
@@ -123,7 +123,7 @@
     <!-- The SMS. The words in braces are filled in by the app; special letters are replaced by plain ones on the way -->
     <string name="fb_sms_sos">نداء استغاثة، {time}</string>
     <string name="fb_sms_silent">نداء صامت، {time}</string>
-    <string name="fb_sms_help">{name} بحاجة إلى مساعدة.</string>
+    <string name="fb_sms_help">\u200f{name} بحاجة إلى مساعدة.</string>
     <string name="fb_sms_crash">حادث محتمل: {name}.</string>
     <string name="fb_sms_call">يُرجى الاتصال فورًا.</string>
     <string name="fb_sms_no_call">لا اتصال ولا رسائل.</string>
@@ -131,7 +131,7 @@
     <string name="fb_sms_old_place">آخر موقع ({time}): {link}</string>
     <string name="fb_sms_no_place">الموقع غير معروف.</string>
     <string name="fb_sms_note">ملاحظة: {note}</string>
-    <string name="fb_sms_safe">{name} بأمان. انتهى النداء ({time}).</string>
-    <string name="fb_sms_mistake">{name} بأمان. أُرسل النداء بالخطأ.</string>
+    <string name="fb_sms_safe">\u200f{name} بأمان. انتهى النداء ({time}).</string>
+    <string name="fb_sms_mistake">\u200f{name} بأمان. أُرسل النداء بالخطأ.</string>
     <string name="fb_sms_unconfirmed">انتهى النداء ({time}). لا تأكيد بعد من {name}.</string>
 </resources>

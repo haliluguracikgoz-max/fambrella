@@ -15,6 +15,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.TextView
 import androidx.core.widget.TextViewCompat
+import java.text.BreakIterator
 import java.util.Locale
 import kotlin.math.roundToInt
 import online.fambrella.core.R as CoreR
@@ -26,6 +27,9 @@ internal class Palette(val dark: Boolean) {
     val ground = of(0xFFF6F7FA, 0xFF0B1220)
     val card = of(0xFFFFFFFF, 0xFF141D30)
     val line = of(0xFFE3E7EF, 0xFF243049)
+
+    /** Behind "+3", the people there is no room for. */
+    val others = of(0xFFDEE3ED, 0xFF33405C)
     val action = of(0xFF141E33, 0xFFF2F4F9)
     val onAction = of(0xFFFFFFFF, 0xFF141E33)
     val sos = of(0xFFD4213A, 0xFFFF5D70)
@@ -112,6 +116,35 @@ internal class Look(val context: Context) {
         TextViewCompat.setLineHeight(view, (sp(role.line * scale) + if (arabic) dp(4f) else 0f).roundToInt())
     }
 
+    /** Words are never broken: when the longest one is wider than [width], all letters get smaller until it fits. */
+    fun fitWords(view: TextView, width: Int) {
+        // Android does not end a line after a hyphen. It would rather break "Maximilian-Alexander" in the middle.
+        val open = view.text.replace(HYPHEN, "-\u200B")
+        if (!view.text.contentEquals(open)) view.text = open
+        val room = width - view.compoundPaddingLeft - view.compoundPaddingRight
+        val widest = widestWord(open, view.paint)
+        if (room <= 0 || widest <= room) return
+        val share = 0.98f * room / widest
+        val line = view.lineHeight * share
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, view.textSize * share)
+        TextViewCompat.setLineHeight(view, line.roundToInt())
+    }
+
+    private fun widestWord(text: CharSequence, paint: TextPaint): Float {
+        val places = BreakIterator.getLineInstance(locale).apply { setText(text.toString()) }
+        var widest = 0f
+        var start = places.first()
+        var next = places.next()
+        while (next != BreakIterator.DONE) {
+            var end = next
+            while (end > start && text[end - 1].isWhitespace()) end--
+            widest = maxOf(widest, Layout.getDesiredWidth(text, start, end, paint))
+            start = next
+            next = places.next()
+        }
+        return widest
+    }
+
     /** For a text that is part of a drawing and does not grow with the text size of the phone. */
     fun paint(weight: Int, size: Float, color: Int): TextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
         typeface = font(weight)
@@ -132,6 +165,11 @@ internal class Look(val context: Context) {
         } else {
             context.resources.getFont(if (arabic) plex else latin)
         }
+    }
+
+    private companion object {
+        /** Between two parts of a name or a word. */
+        val HYPHEN = Regex("(?<=\\p{L})-(?=\\p{L})")
     }
 }
 

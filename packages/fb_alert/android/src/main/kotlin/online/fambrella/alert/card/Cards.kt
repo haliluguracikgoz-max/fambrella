@@ -17,6 +17,8 @@ import online.fambrella.alert.board.AlertBoard
 import online.fambrella.alert.card.Card.Button
 import online.fambrella.alert.card.Card.Button.Style
 import online.fambrella.alert.card.Card.Head
+import online.fambrella.alert.ui.isolated
+import online.fambrella.alert.ui.words
 import online.fambrella.core.Action
 import online.fambrella.core.Face
 import online.fambrella.core.LocPoint
@@ -40,7 +42,7 @@ internal class Cards(context: Context) {
     private val res = context.resources
     private val locale = context.resources.configuration.locales[0]
 
-    private fun s(id: Int, vararg values: Any): String = res.getString(id, *values)
+    private fun s(id: Int, vararg values: Any): String = res.words(id, *values)
 
     /** The card at the front of the board. */
     fun top(board: AlertBoard, around: Around): Card? {
@@ -237,7 +239,7 @@ internal class Cards(context: Context) {
     /** "Okul · 2 dakika önce", or how far away it is when the place has no name. */
     private fun whereAndWhen(alert: Alert, around: Around): String {
         val point = LocPoint.parse(alert.data.obj("point"))
-        val where = alert.data.text("place") ?: distance(point, around)
+        val where = alert.data.text("place")?.let(res::isolated) ?: distance(point, around)
         return listOfNotNull(where, alert.data.time("startedAt")?.let { ago(it, around.now) }).joinToString(" · ")
     }
 
@@ -259,7 +261,7 @@ internal class Cards(context: Context) {
     }
 
     private fun names(names: List<String>): String =
-        android.icu.text.ListFormatter.getInstance(locale).format(names)
+        android.icu.text.ListFormatter.getInstance(locale).format(names.map(res::isolated))
 
     private companion object {
         /** A position of this phone older than this says nothing about the distance. */
