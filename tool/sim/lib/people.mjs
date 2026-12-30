@@ -186,6 +186,9 @@ export class Person {
   }
 }
 
+/** How many see somebody who joined as number `i`. Towards a caregiver who joins, everybody begins with off. */
+const viewers = (roles, i) => roles.filter((_, j) => j !== i && roles[Math.max(i, j)] !== 'caregiver').length;
+
 const about = (channel, words) => ({ notify }) =>
   notify && (!channel || notify.channel === channel) && words.every((word) => `${notify.title}\n${notify.body}`.includes(word));
 
@@ -227,9 +230,10 @@ export class Run {
 
   /**
    * A family that nobody else shares: `household({ ayse: 'owner', can: 'child' })` gives `{ ayse, can }`, signed in, joined
-   * through invites, with phones that are on and know everybody.
+   * through invites, with phones that are on and know everybody. Unless it is `fresh`, the first minute is over, in which
+   * all phones say where they are because somebody sees them for the first time.
    */
-  async household(roles, { name = 'Yılmaz ailesi' } = {}) {
+  async household(roles, { name = 'Yılmaz ailesi', fresh = false } = {}) {
     const people = Object.fromEntries(await Promise.all(Object.keys(roles).map(async (key) => [key, await this.newcomer(key)])));
     const [[first], ...others] = Object.entries(roles);
     const owner = people[first];
@@ -239,11 +243,18 @@ export class Run {
       await people[key].join(code);
       if (role === 'admin') await owner.patch(`/members/${people[key].id}`, { role });
     }
-    await Promise.all(Object.values(people).map(({ phone, fid }) => phone.configured(
-      ({ summary }) => summary?.familyId === fid && summary.members.length >= others.length,
+    const phones = Object.values(people).map(({ phone }) => phone);
+    await Promise.all(phones.map((phone, i) => phone.configured(
+      ({ summary, tracking }) => summary?.familyId === owner.fid && summary.members.length >= others.length
+        && tracking.viewerCount === viewers(Object.values(roles), i),
       { what: 'the family' },
     )));
-    for (const { phone } of Object.values(people)) phone.envelopes.clear();
+    if (!fresh) {
+      await this.world.wait('61 s');
+      await Promise.all(phones.map((phone) => phone.fetchConfig()));
+      await this.settled();
+    }
+    for (const phone of phones) phone.envelopes.clear();
     return people;
   }
 

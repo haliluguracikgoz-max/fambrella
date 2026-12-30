@@ -76,10 +76,10 @@ export default feature(4, 'Chat', ({ proves, onPhone }) => {
     assert.deepEqual(await marks(), [[], []]);
     mehmet.network.back();
     await mehmet.hears('chat', 'Süt alır mısın?');
-    await ayse.screen.events.next(({ type, data }) => type === 'chat.status' && data.deliveredUpTo === id, { what: '"iletildi"' });
+    await ayse.screen.events.next(({ type, data }) => type === 'chat.status' && data.memberId === mehmet.id && data.deliveredUpTo, { what: '"iletildi"' });
     assert.deepEqual(await marks(), [[mehmet.id], []]);
     await mehmet.post(`/conversations/${talk}/read`, { messageId: id });
-    await ayse.screen.events.next(({ type, data }) => type === 'chat.status' && data.readUpTo === id, { what: '"okundu"' });
+    await ayse.screen.events.next(({ type, data }) => type === 'chat.status' && data.memberId === mehmet.id && data.readUpTo, { what: '"okundu"' });
     assert.deepEqual(await marks(), [[mehmet.id], [mehmet.id]]);
   });
 

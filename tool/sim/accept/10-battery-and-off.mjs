@@ -34,6 +34,8 @@ export default feature(10, 'Low battery and phone off', ({ proves }) => {
     await zeynep.phone.batteryAt(41);
     await world.pass('3 min');
     await zeynep.phone.switchOff();
+    await ayse.hearsNothing(null, 'Zeynep'); // it may be a restart
+    await world.pass('5.5 min');
     await ayse.hears(null, 'Zeynep', '41', 'Okul');
     const told = wordsOf(await mehmet.hears(null, 'Zeynep', '41'));
     assert.doesNotMatch(told, /Okul/);

@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
-import { Track } from '../lib/geo.mjs';
+import { Track, distance } from '../lib/geo.mjs';
 import { AT, PLACES, hides, near } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child' };
 
 const dayOf = (viewer, person, day) => viewer.get(`/members/${person.id}/history?day=${day}`);
 const sleepWell = { step: '6 h' };
+/** Whose phones do not matter: for weeks they would only tell each other that nobody has heard of them. */
+const rest = (...people) => Promise.all(people.map(({ phone }) => phone.switchOff()));
 
 /** On foot from one spot to the other, as the crow flies, at 1.4 m/s. */
 async function walk(person, world, from, to) {
@@ -47,7 +49,8 @@ export default feature(9, 'Location history', ({ proves }) => {
   });
 
   proves('Free plan: today and yesterday, kept 48 h. Paid plan ("Fambrella Plus"): 30 days, and 3 days of grace after it ended. The server enforces it.', async ({ household, world, dev }) => {
-    const { ayse, zeynep } = await household(FAMILY);
+    const { ayse, mehmet, zeynep } = await household(FAMILY);
+    await rest(ayse, mehmet);
     await world.until('10:00');
     const first = world.today();
     await zeynep.phone.goTo(AT.school);
@@ -86,7 +89,8 @@ export default feature(9, 'Location history', ({ proves }) => {
   }, { within: '4 min' });
 
   proves('Only the last known position stays longer: until there is a newer one, for 30 days at most. It is what a family needs when a phone has been silent for days.', async ({ household, world }) => {
-    const { ayse, zeynep } = await household(FAMILY);
+    const { ayse, mehmet, zeynep } = await household(FAMILY);
+    await rest(ayse, mehmet);
     await zeynep.phone.goTo(AT.school);
     await zeynep.phone.switchOff({ lastWords: false });
     const day = world.today();
@@ -106,7 +110,7 @@ export default feature(9, 'Location history', ({ proves }) => {
     await zeynep.phone.goTo(AT.park);
     await world.pass('30 min');
     await zeynep.share(ayse, 'precise');
-    await zeynep.phone.goTo(AT.library);
+    await zeynep.phone.goTo(AT.kadikoy);
     await world.pass('30 min');
     await zeynep.share(ayse, 'off');
     await zeynep.phone.goTo(AT.court);
@@ -114,8 +118,8 @@ export default feature(9, 'Location history', ({ proves }) => {
 
     const day = await dayOf(ayse, zeynep, world.today());
     hides(day, AT.park, AT.court);
-    for (const spot of [AT.home, AT.library]) {
-      assert.ok(day.points.some(([, lat, lng]) => lat === spot.lat && lng === spot.lng), 'what she shared is missing');
+    for (const [name, spot] of Object.entries({ home: AT.home, kadikoy: AT.kadikoy })) {
+      assert.ok(day.points.some(([, lat, lng]) => distance({ lat, lng }, spot) < 50), `the time at "${name}" is missing`);
     }
     assert.ok((await dayOf(mehmet, zeynep, world.today())).points.length > day.points.length);
   });

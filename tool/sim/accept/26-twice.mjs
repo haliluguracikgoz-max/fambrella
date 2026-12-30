@@ -26,6 +26,7 @@ export default feature(26, 'Everything twice, and a quiet configuration', ({ als
     };
 
     also(`"İyiyim", a question, battery, off and on have one effect when the phone sends them ${how}`, async (stage) => {
+      const { world } = stage;
       const { ayse, mehmet, zeynep } = await twice(stage);
       await zeynep.phone.ok();
       for (const person of [ayse, mehmet]) await once(person, says('Zeynep'), 'her "İyiyim"');
@@ -39,6 +40,7 @@ export default feature(26, 'Everything twice, and a quiet configuration', ({ als
       await zeynep.phone.batteryAt(14);
       await once(ayse, says('Zeynep', '14'), 'the low battery');
       await zeynep.phone.switchOff();
+      await world.pass('5.5 min'); // before that it may be a restart
       await once(ayse, says('Zeynep', '14'), 'the phone that was switched off');
       assert.equal((await ayse.list('/feed')).filter(({ type }) => type === 'phone.off').length, 1);
     });

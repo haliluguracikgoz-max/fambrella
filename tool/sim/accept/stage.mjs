@@ -34,11 +34,10 @@ export function near(point, spot, metres = 30) {
 /** None of these positions stands in the answer, not even roughly (100 m). */
 export function hides(answer, ...spots) {
   const text = JSON.stringify(answer);
-  for (const { lat, lng } of spots) {
-    for (const value of [lat, lng]) {
-      const start = (Math.trunc(value * 1000) / 1000).toFixed(3);
-      assert.ok(!text.includes(start), `${start}… stands in ${text.slice(0, 300)}`);
-    }
+  const numbers = (text.match(/\d+\.\d{2,}/g) ?? []).map(Number);
+  const pairs = numbers.slice(1).map((lng, i) => ({ lat: numbers[i], lng }));
+  for (const spot of spots) {
+    assert.ok(!pairs.some((pair) => distance(pair, spot) < 100), `${spot.lat}, ${spot.lng} stands in ${text.slice(0, 300)}`);
   }
 }
 

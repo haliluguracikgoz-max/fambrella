@@ -67,7 +67,7 @@ export default feature(21, 'Roles and big-button mode', ({ proves, onPhone, expl
     await nermin.app.consent('health');
     await zeynep.app.consent('health');
     const med = { name: 'Tansiyon ilacı', dose: '1 tablet', times: ['09:00'], days: { kind: 'daily' } };
-    const card = { bloodType: 'A+', allergies: [], conditions: [], notes: '', birthDate: '1954-05-12', includeMeds: false, showOnLockScreen: false };
+    const card = { bloodType: 'A+', allergies: [], conditions: [], notes: null, birthDate: '1954-05-12', includeMeds: false, showOnLockScreen: false };
     const writesFor = (target) => (person) => person.tries('POST', '/meds', { id: randomUUID(), memberId: target.id, ...med });
     assert.deepEqual(await whoMay(people, writesFor(nermin)), ['ayse', 'mehmet', 'nermin', 'kemal']);
     assert.deepEqual(await whoMay(people, writesFor(zeynep)), ['ayse', 'mehmet', 'zeynep', 'kemal']);

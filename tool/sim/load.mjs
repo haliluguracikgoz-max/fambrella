@@ -97,7 +97,7 @@ async function moveIn() {
   const began = performance.now();
   const families = [];
   await forAll(Array.from({ length: FAMILIES }), 8, async () => {
-    const family = await run.household(ROLES);
+    const family = await run.household(ROLES, { fresh: true });
     for (const person of Object.values(family)) measure(person);
     const corner = shift(one(Object.values(SPOTS).map(([lat, lng]) => ({ lat, lng }))), random(-6000, 6000), random(-6000, 6000));
     for (const [i, name] of ['Ev', 'Okul', 'İş'].entries()) {
