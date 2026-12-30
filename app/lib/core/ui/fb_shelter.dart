@@ -108,17 +108,15 @@ class FbShelter extends StatefulWidget {
     if (isComing.isEmpty) return const [];
     final count = isComing.length;
     final step = count < 2 ? 0.0 : math.min(30.0, 132 / (count - 1));
-    double halfOf(bool isComing) =>
-        isComing ? _nearFace / 2 + 4 : _face / 2 + 2;
+    final halves = [
+      for (final isNear in isComing) isNear ? _nearFace / 2 + 4 : _face / 2 + 2,
+    ];
     final gaps = [
       for (var i = 1; i < count; i++)
         if (isComing[i - 1] || isComing[i])
           math.max(
             step,
-            (halfOf(isComing[i - 1]) + halfOf(isComing[i])) /
-                _nearRadius *
-                180 /
-                math.pi,
+            (halves[i - 1] + halves[i]) / _nearRadius * 180 / math.pi,
           )
         else
           step,
