@@ -66,6 +66,7 @@
   "medsInjection": "{n, plural, other{{amount} iğne}}",
   "medsBeforeFood": "aç karnına",
   "medsAfterFood": "tok karnına",
+  "medsEach": "Her birinden {amount}",
   "medsAmountAndNote": "{amount}, {note}",
   "medsWhichDays": "Hangi günler?",
   "medsEveryDay": "Her gün",

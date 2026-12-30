@@ -114,6 +114,10 @@
   "@medsAfterFood": {
     "description": "Inside a line: \"1 tablet, after food\"."
   },
+  "medsEach": "{amount} each",
+  "@medsEach": {
+    "description": "Two medicines at the same time with the same dose: \"1 tablet each\"."
+  },
   "medsAmountAndNote": "{amount}, {note}",
   "@medsAmountAndNote": {
     "description": "\"1 capsule, after food\""

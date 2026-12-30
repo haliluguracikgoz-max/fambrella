@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:fambrella/features/meds/data/dose.dart';
 import 'package:fambrella/features/meds/data/med.dart';
+import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
 /// The medicines and doses of one person as they stand at one moment. Everything the
@@ -84,8 +85,8 @@ class PersonMeds {
     ),
   );
 
-  /// The one that is due now, or null.
-  DoseSlot? get due => waiting.lastWhereOrNull((slot) => slot.isDue);
+  /// The one that is due now. If there are two, the earlier one, as in "Bugün".
+  DoseSlot? get due => waiting.firstWhereOrNull((slot) => slot.isDue);
 
   /// The last one that was missed and is still open.
   DoseSlot? get missed => waiting.lastWhereOrNull((slot) => slot.isMissed);
@@ -105,10 +106,23 @@ class PersonMeds {
       if (dose.day == day) dose,
   ];
 
-  List<Dose> of(Med med) => [
-    for (final dose in doses)
-      if (dose.medId == med.id) dose,
-  ];
+  /// How the last seven days went. What is still ahead or due does not count.
+  DoseCount get lastWeek {
+    final first = daysUntil(today, count: 7).first;
+    return DoseCount.of(doses.where((dose) => !dose.day.isBefore(first)));
+  }
+
+  /// The next day on which [med] is taken, when that is not today.
+  DateTime? nextDay(Med med) {
+    // Entered at noon for the morning, it begins tomorrow. While it waits for a yes no
+    // dose exists, and the plan is all we know.
+    final from = med.isWaiting ? 0 : 1;
+    for (var ahead = from; ahead <= 366; ahead++) {
+      final day = DateTime(today.year, today.month, today.day + ahead);
+      if (med.isTakenOn(day)) return day;
+    }
+    return null;
+  }
 
   /// Null when nobody counts the box, or when it lasts until the medicine ends.
   int? daysLeft(Med med) => switch (med.stock) {
