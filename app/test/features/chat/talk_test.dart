@@ -19,19 +19,12 @@ Future<void> _write(WidgetTester tester, TestApp app, String text) async {
   await tester.enterText(find.byType(TextField), text);
   await tester.pump();
   await tester.tap(find.bySemanticsLabel(app.l10n.chatSend));
-  await _settle(tester);
-}
-
-/// Lets answers arrive and movements finish.
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
+  await tester.settle();
 }
 
 Future<void> _open(WidgetTester tester, TestApp app, String id) async {
   await app.open(tester, path: Links.chat(id));
-  await _settle(tester);
+  await tester.settle();
 }
 
 /// A long evening: [count] messages of Can, one a minute, already read.
@@ -63,7 +56,7 @@ void main() {
       '',
     );
 
-    await _settle(tester);
+    await tester.settle();
     expect(_foot(app.l10n.chatSent), findsOne);
     final sent = app.server.called('POST $_toZeynep').single;
     expect((sent.body! as Json)['body'], 'Seni kapıdan alırım');
@@ -75,7 +68,7 @@ void main() {
       'deliveredUpTo': now,
       'readUpTo': null,
     });
-    await _settle(tester);
+    await tester.settle();
     expect(_foot(app.l10n.chatDelivered), findsOne);
 
     app.server.emit('chat.status', {
@@ -84,7 +77,7 @@ void main() {
       'deliveredUpTo': now,
       'readUpTo': now,
     });
-    await _settle(tester);
+    await tester.settle();
     expect(_foot(app.l10n.chatRead), findsOne, reason: 'only the last one');
   });
 
@@ -103,7 +96,7 @@ void main() {
 
     app.setOnline(true);
     await tester.pump(const Duration(seconds: 3));
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatWaiting), findsNothing);
     expect(_foot(app.l10n.chatSent), findsOne);
     expect(app.server.called('POST $_toZeynep'), hasLength(1));
@@ -128,7 +121,7 @@ void main() {
     await _open(tester, app, _zeynep);
     await _write(tester, app, 'Bir kere');
     await tester.pump(const Duration(seconds: 5));
-    await _settle(tester);
+    await tester.settle();
     final calls = app.server.called('POST $_toZeynep');
     expect(calls, hasLength(2));
     expect({
@@ -157,7 +150,7 @@ void main() {
 
     teachChat(app);
     await tester.tap(_foot(app.l10n.chatFailed));
-    await _settle(tester);
+    await tester.settle();
     expect(_foot(app.l10n.chatFailed), findsNothing);
     expect(_foot(app.l10n.chatSent), findsOne);
   });
@@ -172,7 +165,7 @@ void main() {
     await tester.pump();
     await _write(tester, app, 'Bekliyorum');
     await tester.pump(const Duration(hours: 24, minutes: 1));
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatWaiting), findsNothing);
     expect(_foot(app.l10n.chatFailed), findsOne);
   });
@@ -193,7 +186,7 @@ void main() {
         body: 'Tabletten yazdım',
       ),
     );
-    await _settle(tester);
+    await tester.settle();
     expect(tester.widget<LineView>(_line('other')).line.isMine, isTrue);
   });
 
@@ -220,13 +213,13 @@ void main() {
     await _open(tester, app, familyId);
     expect(find.text(app.l10n.chatNew(n: 2)), findsOne);
     await tester.pump(const Duration(seconds: 1));
-    await _settle(tester);
+    await tester.settle();
     final read = 'POST ${conversation(familyId)}/read';
     expect(app.server.called(read).single.body, {'messageId': 'new2'});
     // It stays for as long as the person is here, and what comes now is not in it.
     arrive(app, messageJson('now', from: 'can', at: at(9, 41), body: 'd'));
     await tester.pump(const Duration(seconds: 1));
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatNew(n: 2)), findsOne);
     expect(app.server.called(read).last.body, {'messageId': 'now'});
     expect(app.server.called(read), hasLength(2));
@@ -238,14 +231,14 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     app.server.requests.clear();
     app.router.push(Links.chat(_zeynep)).ignore();
-    await _settle(tester);
+    await tester.settle();
     arrive(app, messageJson('now', from: 'can', at: at(9, 41), body: 'd'));
     await tester.pump(const Duration(seconds: 2));
     final read = 'POST ${conversation(familyId)}/read';
     expect(app.server.called(read), isEmpty);
 
     app.router.pop();
-    await _settle(tester);
+    await tester.settle();
     await tester.pump(const Duration(seconds: 1));
     expect(app.server.called(read), hasLength(1));
   });
@@ -254,12 +247,12 @@ void main() {
     teachChat(app, messages: {familyId: _evening(60)});
     await _open(tester, app, familyId);
     await tester.drag(find.byType(MessageList), const Offset(0, 900));
-    await _settle(tester);
+    await tester.settle();
     final place = tester.getTopLeft(find.text('Satır 40', findRichText: true));
 
     arrive(app, messageJson('n1', from: 'can', at: at(9, 41), body: 'Yeni'));
     arrive(app, messageJson('n2', from: 'can', at: at(9, 41), body: 'Yeni 2'));
-    await _settle(tester);
+    await tester.settle();
     expect(
       tester.getTopLeft(find.text('Satır 40', findRichText: true)),
       place,
@@ -269,7 +262,7 @@ void main() {
     expect(find.descendant(of: button, matching: find.text('2')), findsOne);
 
     await tester.tap(button);
-    await _settle(tester);
+    await tester.settle();
     expect(find.text('Yeni 2', findRichText: true), findsOne);
     expect(find.bySemanticsLabel(RegExp(app.l10n.chatToNewest)), findsNothing);
   });
@@ -282,7 +275,7 @@ void main() {
     await _open(tester, app, familyId);
     final before = tester.getBottomLeft(_line('e39')).dy;
     arrive(app, messageJson('n', from: 'can', at: at(9, 41), body: 'Yeni'));
-    await _settle(tester);
+    await tester.settle();
     expect(tester.getBottomLeft(_line('n')).dy, closeTo(before, 1));
     expect(tester.getBottomLeft(_line('e39')).dy, lessThan(before));
   });
@@ -305,7 +298,7 @@ void main() {
       await tester.drag(find.byType(MessageList), const Offset(0, 500));
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await _settle(tester);
+    await tester.settle();
     expect(find.text('Satır 0', findRichText: true), findsOne);
     expect(
       app.server.called('GET ${conversation(familyId)}/messages'),
@@ -332,11 +325,11 @@ void main() {
       await tester.drag(find.byType(MessageList), const Offset(0, 500));
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatEarlierFailed), findsOne);
     isBroken = false;
     await tester.tap(find.text(app.l10n.coreRetry));
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatEarlierFailed), findsNothing);
   });
 
@@ -374,10 +367,10 @@ void main() {
       'memberId': who,
     });
     types('zeynep');
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatTypingName(name: 'Zeynep')), findsOne);
     types('can');
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatTypingMany(n: 2)), findsOne);
     await tester.pump(const Duration(seconds: 8));
     expect(find.text(app.l10n.chatTypingMany(n: 2)), findsNothing);
@@ -398,20 +391,20 @@ void main() {
   ) async {
     teachChat(app);
     await app.open(tester, path: Links.messages);
-    await _settle(tester);
+    await tester.settle();
     app.router.push(Links.chat(withAyse('can'))).ignore();
-    await _settle(tester);
+    await tester.settle();
     await tester.enterText(find.byType(TextField), 'Yarın saat');
     await tester.pump(const Duration(seconds: 1));
     app.router.pop();
-    await _settle(tester);
+    await tester.settle();
     expect(
       find.text(app.l10n.chatDraft(text: 'Yarın saat')),
       findsOne,
       reason: 'the list says so',
     );
     app.router.push(Links.chat(withAyse('can'))).ignore();
-    await _settle(tester);
+    await tester.settle();
     expect(find.widgetWithText(TextField, 'Yarın saat'), findsOne);
   });
 
@@ -419,12 +412,12 @@ void main() {
     teachChat(app);
     await _open(tester, app, _zeynep);
     await tester.tap(find.text('Yoldayım'));
-    await _settle(tester);
+    await tester.settle();
     final body = app.server.called('POST $_toZeynep').single.body! as Json;
     expect((body['kind'], body['body']), ('quick', 'Yoldayım'));
 
     await tester.enterText(find.byType(TextField), 'A');
-    await _settle(tester);
+    await tester.settle();
     expect(find.text('Geldim').hitTestable(), findsNothing);
   });
 
@@ -458,11 +451,11 @@ void main() {
     );
     await _open(tester, app, familyId);
     await tester.longPress(find.text('Tatlı benden', findRichText: true));
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatReport), findsOne);
     expect(find.text(app.l10n.chatDeleteForAll), findsNothing);
     await tester.tap(find.text(app.l10n.coreCopy));
-    await _settle(tester);
+    await tester.settle();
     expect(copied, 'Tatlı benden');
 
     final mine = find.text(
@@ -470,7 +463,7 @@ void main() {
       findRichText: true,
     );
     await tester.longPress(mine);
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatReport), findsNothing);
     expect(
       find.text(app.l10n.chatWhoWaits(names: 'Kemal')),
@@ -478,10 +471,10 @@ void main() {
       reason: 'his phone is off',
     );
     await tester.tap(find.text(app.l10n.chatDeleteForAll));
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatDeleteBody), findsOne);
     await tester.tap(find.text(app.l10n.chatDeleteForAll));
-    await _settle(tester);
+    await tester.settle();
     expect(mine, findsNothing);
     expect(find.text(app.l10n.chatDeletedByMe), findsOne);
     expect(app.server.called('DELETE $familyPath/messages/f6'), hasLength(1));
@@ -497,14 +490,14 @@ void main() {
       app,
       messageJson('f4', from: 'mehmet', at: at(8, 31), deletedAt: at(9, 41)),
     );
-    await _settle(tester);
+    await tester.settle();
     expect(find.text('Tatlı benden', findRichText: true), findsNothing);
     expect(find.text(app.l10n.chatDeleted), findsOne);
     await tester.longPress(
       find.text(app.l10n.chatDeleted),
       warnIfMissed: false,
     );
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.coreCopy), findsNothing);
   });
 
@@ -515,12 +508,12 @@ void main() {
     teachChat(app);
     await _open(tester, app, _zeynep);
     await tester.tap(find.text('Zeynep').first);
-    await _settle(tester);
+    await tester.settle();
     await tester.tap(find.text(app.l10n.chatBlock));
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatBlockBody), findsOne);
     await tester.tap(find.text(app.l10n.chatBlock));
-    await _settle(tester);
+    await tester.settle();
     expect(app.server.called('PATCH ${conversation(_zeynep)}').single.body, {
       'blocked': true,
     });
@@ -535,11 +528,11 @@ void main() {
     app.setOnline(false);
     await tester.pump();
     await tester.tap(find.text('Zeynep').first);
-    await _settle(tester);
+    await tester.settle();
     await tester.tap(find.text(app.l10n.chatBlock));
-    await _settle(tester);
+    await tester.settle();
     await tester.tap(find.text(app.l10n.chatBlock));
-    await _settle(tester);
+    await tester.settle();
     expect(find.byType(TextField), findsOne);
     expect(find.text(app.l10n.coreOfflineTitle), findsOne);
   });
@@ -614,7 +607,7 @@ void main() {
         app,
         messageJson('a', from: 'ayse', at: at(9, 41), body: 'Hoş geldin'),
       );
-      await _settle(tester);
+      await tester.settle();
       expect(find.text(app.l10n.chatSafety), findsNothing);
     },
   );

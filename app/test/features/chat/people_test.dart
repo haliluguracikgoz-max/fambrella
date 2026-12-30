@@ -4,12 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'chat_samples.dart';
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
-
 /// The names in the list, from the top to the bottom.
 List<String> _names(WidgetTester tester) {
   final places = [
@@ -31,16 +25,16 @@ List<String> _names(WidgetTester tester) {
 Future<void> _report(WidgetTester tester, TestApp app) async {
   teachChat(app);
   await app.open(tester, path: Links.chat(familyId));
-  await _settle(tester);
+  await tester.settle();
   await tester.longPress(find.text('Tatlı benden', findRichText: true));
-  await _settle(tester);
+  await tester.settle();
   await tester.tap(find.text(app.l10n.chatReport));
-  await _settle(tester);
+  await tester.settle();
 }
 
 Future<void> _choose(WidgetTester tester, String reason) async {
   await tester.tap(find.text(reason));
-  await _settle(tester);
+  await tester.settle();
 }
 
 /// The button at the bottom of the sheet, not the title or the reason.
@@ -53,7 +47,7 @@ void main() {
   ) async {
     teachChat(app);
     await app.open(tester, path: Links.messages);
-    await _settle(tester);
+    await tester.settle();
     expect(_names(tester), [
       'Yılmaz ailesi',
       'Zeynep',
@@ -76,7 +70,7 @@ void main() {
         body: 'Ekmek al',
       ),
     );
-    await _settle(tester);
+    await tester.settle();
     expect(_names(tester).take(3), ['Yılmaz ailesi', 'Nermin', 'Zeynep']);
     expect(find.text('Ekmek al'), findsOne);
   });
@@ -87,10 +81,10 @@ void main() {
   ) async {
     teachChat(app, conversations: const []);
     await app.open(tester, path: Links.messages);
-    await _settle(tester);
+    await tester.settle();
     expect(_names(tester), hasLength(6));
     await tester.tap(find.text('Kemal'));
-    await _settle(tester);
+    await tester.settle();
     expect(app.path, Links.chat(withAyse('kemal')));
     expect(find.byType(TextField), findsOne);
   });
@@ -98,11 +92,11 @@ void main() {
   testApp('the number of the tab goes with what was read', (tester, app) async {
     teachChat(app);
     await app.open(tester, path: Links.messages);
-    await _settle(tester);
+    await tester.settle();
     app.container.listen(unreadProvider, (_, _) {});
     expect(app.read(unreadProvider), 3);
     await tester.tap(find.text('Zeynep'));
-    await _settle(tester);
+    await tester.settle();
     await tester.pump(const Duration(seconds: 1));
     expect(app.read(unreadProvider), 1);
 
@@ -113,7 +107,7 @@ void main() {
       'deliveredUpTo': at(9, 41),
       'readUpTo': at(9, 41),
     });
-    await _settle(tester);
+    await tester.settle();
     expect(app.read(unreadProvider), 0);
   });
 
@@ -123,13 +117,13 @@ void main() {
   ) async {
     teachChat(app);
     await app.open(tester, path: Links.messages);
-    await _settle(tester);
+    await tester.settle();
     app.router.push(Links.chat(familyId)).ignore();
-    await _settle(tester);
+    await tester.settle();
     await tester.tap(find.text('Yılmaz ailesi').first);
-    await _settle(tester);
+    await tester.settle();
     await tester.tap(find.text(app.l10n.chatNotifications));
-    await _settle(tester);
+    await tester.settle();
     expect(app.server.called('PATCH ${conversation(familyId)}').single.body, {
       'muted': true,
     });
@@ -141,11 +135,11 @@ void main() {
   ) async {
     teachChat(app);
     await app.open(tester, path: Links.messages);
-    await _settle(tester);
+    await tester.settle();
     app.setOnline(false);
     await tester.pump(const Duration(minutes: 5));
     app.container.invalidate(conversationsProvider);
-    await _settle(tester);
+    await tester.settle();
     expect(find.text('Sen: Kestaneyi unutma'), findsOne);
     expect(find.byType(FbOfflineNote), findsOne);
   });
@@ -163,7 +157,7 @@ void main() {
     );
     await _choose(tester, app.l10n.chatReasonHarassment);
     await tester.tap(_button(app.l10n.chatReport));
-    await _settle(tester);
+    await tester.settle();
     final report =
         app.server.called('POST $familyPath/reports').single.body! as Json;
     expect(report..remove('id'), {
@@ -184,7 +178,7 @@ void main() {
     await tester.pump();
     expect(button().onPressed, isNotNull);
     await tester.tap(_button(app.l10n.chatReport));
-    await _settle(tester);
+    await tester.settle();
     final report =
         app.server.called('POST $familyPath/reports').single.body! as Json;
     expect((report['reason'], report['note']), ('other', 'Bana ait değil'));
@@ -204,11 +198,11 @@ void main() {
 
     // Back leads to the question again, not out of it.
     await tester.binding.handlePopRoute();
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatReportMessage), findsOne);
     await _choose(tester, app.l10n.chatReasonDanger);
     await tester.tap(_button(app.l10n.chatDangerGoOn));
-    await _settle(tester);
+    await tester.settle();
     final report =
         app.server.called('POST $familyPath/reports').single.body! as Json;
     expect(report['reason'], 'danger');
@@ -222,12 +216,12 @@ void main() {
     app.setOnline(false);
     await _choose(tester, app.l10n.chatReasonSexual);
     await tester.tap(_button(app.l10n.chatReport));
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatReportThanks), findsNothing);
     expect(find.text(app.l10n.chatReportMessage), findsOne);
     app.setOnline(true);
     await tester.tap(_button(app.l10n.chatReport));
-    await _settle(tester);
+    await tester.settle();
     final ids = {
       for (final call in app.server.called('POST $familyPath/reports'))
         (call.body! as Json)['id'],
@@ -239,7 +233,7 @@ void main() {
   testApp('the page of a person: message, report, block', (tester, app) async {
     teachChat(app);
     await app.open(tester, path: Links.messages);
-    await _settle(tester);
+    await tester.settle();
     final screen =
         tester.element(find.byType(ChatScreen)) as ConsumerStatefulElement;
     final kemal = app.read(memberProvider('kemal'))!;
@@ -248,27 +242,27 @@ void main() {
     expect(block.value?.call(screen, screen, kemal), isNull);
 
     report.onPressed(screen, screen, kemal);
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatReportPerson), findsOne);
     await _choose(tester, app.l10n.chatReasonChild);
     await tester.tap(_button(app.l10n.chatReport));
-    await _settle(tester);
+    await tester.settle();
     final sent =
         app.server.called('POST $familyPath/reports').single.body! as Json;
     expect((sent['kind'], sent['targetId']), ('member', 'kemal'));
 
     block.onPressed(screen, screen, kemal);
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatBlockBody), findsOne);
     await tester.tap(_button(app.l10n.chatBlock));
-    await _settle(tester);
+    await tester.settle();
     expect(
       app.server.called('PATCH ${conversation(withAyse('kemal'))}').single.body,
       {'blocked': true},
     );
 
     message.onPressed(screen, screen, kemal);
-    await _settle(tester);
+    await tester.settle();
     expect(app.path, Links.chat(withAyse('kemal')));
   });
 
@@ -278,24 +272,24 @@ void main() {
   ) async {
     teachChat(app);
     await app.open(tester, path: '/quick-replies');
-    await _settle(tester);
+    await tester.settle();
     List<Object?> saved() =>
         (app.server.called('PUT $familyPath/quick-replies').last.body!
                 as Json)['items']
             as List;
 
     await tester.tap(find.text(app.l10n.chatQuickAdd));
-    await _settle(tester);
+    await tester.settle();
     await tester.enterText(find.byType(TextField), 'Eve vardım');
     await tester.pump();
     await tester.tap(_button(app.l10n.coreSave));
-    await _settle(tester);
+    await tester.settle();
     expect(saved().last, 'Eve vardım');
 
     await tester.tap(find.text('Tamam'));
-    await _settle(tester);
+    await tester.settle();
     await tester.tap(_button(app.l10n.coreDelete));
-    await _settle(tester);
+    await tester.settle();
     expect(saved(), isNot(contains('Tamam')));
 
     // The last one goes to the top.
@@ -309,7 +303,7 @@ void main() {
     await finger.moveBy(const Offset(0, -40));
     await tester.pump(const Duration(milliseconds: 100));
     await finger.up();
-    await _settle(tester);
+    await tester.settle();
     expect(saved().take(2), ['Geldim', 'Yoldayım']);
   });
 }

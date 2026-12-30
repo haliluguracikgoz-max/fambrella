@@ -304,7 +304,7 @@ describe('private conversations', () => {
     expect(kit.events(mehmet)).toEqual([]);
 
     const problem = await mehmet.post(`/conversations/${id}/messages`, text('Alo')).fails('forbidden');
-    expect(problem.message).toBe('Bu sohbete artık mesaj yazılamıyor.');
+    expect(problem.message).toBe('Bu konuşmaya artık yazılamıyor.');
     await ayse.post(`/conversations/${id}/messages`, text('Alo')).fails('forbidden');
     await mehmet.screen.say({ type: 'typing', conversationId: id });
     expect(kit.events(ayse, 'chat.typing')).toEqual([]);
@@ -393,7 +393,7 @@ describe('coming and going', () => {
     expect(direct).toMatchObject({ memberIds: [ayse.id, mehmet.id], former, writable: false });
     expect(await read(ayse, id)).toEqual(['Kendine iyi bak']);
     const problem = await ayse.post(`/conversations/${id}/messages`, text('Alo')).fails('forbidden');
-    expect(problem.message).toBe('Bu sohbete artık mesaj yazılamıyor.');
+    expect(problem.message).toBe('Bu konuşmaya artık yazılamıyor.');
   });
 
   test('who comes back starts again', async () => {

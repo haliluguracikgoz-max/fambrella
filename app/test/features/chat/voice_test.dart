@@ -21,15 +21,9 @@ void _testVoice(
   final mic = FakeMicrophone();
   teachChat(app);
   await app.open(tester, path: Links.chat(_zeynep));
-  await _settle(tester);
+  await tester.settle();
   await body(tester, app, mic);
 });
-
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
 Finder _microphone(TestApp app) => find.bySemanticsLabel(app.l10n.chatRecord);
 
@@ -42,7 +36,7 @@ Future<void> _upload(WidgetTester tester) async {
   await tester.runAsync(
     () => Future<void>.delayed(const Duration(milliseconds: 200)),
   );
-  await _settle(tester);
+  await tester.settle();
 }
 
 void main() {
@@ -90,7 +84,7 @@ void main() {
       const Duration(seconds: 2),
     );
     await finger.up();
-    await _settle(tester);
+    await tester.settle();
     expect(find.byType(VoicePlayer), findsOne);
     expect(find.text(app.l10n.chatWaiting), findsOne);
     expect(app.server.called('POST $_toZeynep'), isEmpty);
@@ -107,7 +101,7 @@ void main() {
     mic,
   ) async {
     await tester.tap(_microphone(app));
-    await _settle(tester);
+    await tester.settle();
     expect(_stage(app), RecorderStage.idle);
     expect(find.text(app.l10n.chatHoldToTalk), findsOne);
     expect(app.server.called('POST $familyPath/media'), isEmpty);
@@ -128,14 +122,14 @@ void main() {
     await tester.pump();
     expect(_stage(app), RecorderStage.held, reason: 'not far enough yet');
     await finger.moveBy(const Offset(-70, 0));
-    await _settle(tester);
+    await tester.settle();
     expect(_stage(app), RecorderStage.idle);
     await finger.up();
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatDiscarded), findsOne);
 
     await tester.tap(find.text(app.l10n.chatUndo));
-    await _settle(tester);
+    await tester.settle();
     expect(_stage(app), RecorderStage.ready);
     await tester.tap(find.bySemanticsLabel(app.l10n.chatSend));
     await _upload(tester);
@@ -154,17 +148,17 @@ void main() {
     );
     await finger.moveBy(const Offset(0, -80));
     await finger.up();
-    await _settle(tester);
+    await tester.settle();
     expect(_stage(app), RecorderStage.handsFree);
     await tester.pump(const Duration(seconds: 5));
     expect(find.text('0:06'), findsOne);
 
     await tester.tap(find.bySemanticsLabel(app.l10n.chatStop));
-    await _settle(tester);
+    await tester.settle();
     expect(_stage(app), RecorderStage.ready);
     expect(find.byType(VoicePlayer), findsOne, reason: 'to be heard first');
     await tester.tap(find.text(app.l10n.coreDelete));
-    await _settle(tester);
+    await tester.settle();
     expect(_stage(app), RecorderStage.idle);
     expect(find.byType(TextField), findsOne);
     expect(app.server.called('POST $familyPath/media'), isEmpty);
@@ -187,7 +181,7 @@ void main() {
     final body = app.server.called('POST $_toZeynep').single.body! as Json;
     expect(_voiceIn(body)['ms'], 120000);
     await finger.up();
-    await _settle(tester);
+    await tester.settle();
     expect(app.server.called('POST $_toZeynep'), hasLength(1));
   });
 
@@ -202,10 +196,10 @@ void main() {
       const Duration(seconds: 4),
     );
     mic.interrupt();
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatInterrupted), findsOne);
     await finger.up();
-    await _settle(tester);
+    await tester.settle();
     expect(_stage(app), RecorderStage.ready, reason: 'nothing goes by itself');
     expect(app.server.called('POST $familyPath/media'), isEmpty);
     await tester.tap(find.bySemanticsLabel(app.l10n.chatSend));
@@ -227,10 +221,10 @@ void main() {
       const Duration(milliseconds: 500),
     );
     await finger.up();
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatNotAllowedTitle), findsOne);
     await tester.tap(find.text(app.l10n.coreClose));
-    await _settle(tester);
+    await tester.settle();
     expect(find.byType(TextField), findsOne);
   });
 
@@ -246,7 +240,7 @@ void main() {
       const Duration(milliseconds: 500),
     );
     await finger.up();
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatAllowedNow), findsOne);
     expect(_stage(app), RecorderStage.idle);
   });
@@ -259,7 +253,7 @@ void main() {
       const Duration(milliseconds: 500),
     );
     await finger.up();
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatNoRoom), findsOne);
   });
 
@@ -275,7 +269,7 @@ void main() {
       const Duration(seconds: 3),
     );
     await finger.up();
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatRecordLost), findsOne);
     expect(find.byType(VoicePlayer), findsNothing);
   });
@@ -286,9 +280,9 @@ void main() {
     mic,
   ) async {
     app.router.go(Links.messages);
-    await _settle(tester);
+    await tester.settle();
     app.router.push(Links.chat(_zeynep)).ignore();
-    await _settle(tester);
+    await tester.settle();
     final finger = await holdDown(
       tester,
       _microphone(app),
@@ -298,11 +292,11 @@ void main() {
     await finger.up();
     await tester.pump(const Duration(seconds: 4));
     app.router.pop();
-    await _settle(tester);
+    await tester.settle();
     expect(mic.calls, contains('stop'), reason: 'nobody is heard in secret');
 
     app.router.push(Links.chat(_zeynep)).ignore();
-    await _settle(tester);
+    await tester.settle();
     expect(find.byType(VoicePlayer), findsOne);
     expect(find.text(app.l10n.chatInterrupted), findsOne);
   });
@@ -316,17 +310,17 @@ void main() {
     tester.binding
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
       ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-    await _settle(tester);
+    await tester.settle();
     expect(_stage(app), RecorderStage.ready);
     tester.binding
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
       ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await _settle(tester);
+    await tester.settle();
   });
 
   _testVoice('a screen reader records with one tap', (tester, app, mic) async {
     tester.semantics.tap(find.semantics.byLabel(app.l10n.chatRecord));
-    await _settle(tester);
+    await tester.settle();
     expect(_stage(app), RecorderStage.handsFree);
     await tester.pump(const Duration(seconds: 2));
     await tester.tap(find.bySemanticsLabel(app.l10n.chatSend).last);
@@ -346,20 +340,20 @@ void main() {
       File(path).writeAsBytesSync([1]);
     });
     await app.open(tester, path: Links.chat(familyId));
-    await _settle(tester);
+    await tester.settle();
     expect(find.text('0:18'), findsOne);
     await tester.tap(find.bySemanticsLabel(app.l10n.chatPlay));
-    await _settle(tester);
+    await tester.settle();
     expect(speaker.calls, contains('play'));
     speaker.at(const Duration(seconds: 6));
     await tester.pump();
     expect(find.text('0:06'), findsOne);
 
     await tester.tap(find.text('0:06'));
-    await _settle(tester);
+    await tester.settle();
     expect(speaker.calls.last, 'speed 1.5');
     await tester.tap(find.bySemanticsLabel(app.l10n.chatPause));
-    await _settle(tester);
+    await tester.settle();
     expect(speaker.calls.last, 'pause');
   });
 
@@ -379,7 +373,7 @@ void main() {
       },
     );
     await app.open(tester, path: Links.chat(familyId));
-    await _settle(tester);
+    await tester.settle();
     expect(find.text(app.l10n.chatVoiceGone), findsOne);
     expect(find.byType(VoicePlayer), findsNothing);
   });
