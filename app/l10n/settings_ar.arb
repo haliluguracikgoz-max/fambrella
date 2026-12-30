@@ -60,7 +60,7 @@
   "settingsDeleteHealth": "تُحذف أدويتك وبطاقتك الصحية",
   "settingsDeleteSos": "لن يصل نداء استغاثتك إلى عائلتك بعد الآن",
   "settingsDeleteStays": "تبقى الأماكن والقوائم التي أضفتها، من دون اسمك.",
-  "settingsDeletePlus": "ألغِ اشتراكك بنفسك على Google Play",
+  "settingsDeleteSubscription": "<cancel>ألغِ</cancel> اشتراكك بنفسك على Google Play",
   "settingsDeleteType": "للتأكيد، اكتب كلمة «{word}»",
   "settingsDeleteWord": "حذف",
   "settingsDeleteUnsure": "لم يصل ردّ، وربما لم يُحذف حسابك. تحقّق من الإنترنت وأعد المحاولة.",

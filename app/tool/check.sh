@@ -13,5 +13,5 @@ heavy test --no-pub \
   --dart-define=FB_HEALTH=false \
   --dart-define=FB_SEND_SMS=false \
   --dart-define=FB_SPECIAL_USE=false \
-  --dart-define=FB_PLUS=false \
+  --dart-define=FB_BILLING=false \
   test/app/switches_test.dart

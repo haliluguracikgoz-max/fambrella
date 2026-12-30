@@ -15,7 +15,9 @@ enum ApiErrorCode {
   codeInvalid('code_invalid'),
   codeExpired('code_expired'),
   inviteInvalid('invite_invalid'),
-  planRequired('plan_required'),
+
+  /// Neither the trial nor the subscription lasts any longer.
+  licenceRequired('licence_required'),
   rateLimited('rate_limited'),
   mailUnavailable('mail_unavailable'),
   internal('internal'),
@@ -32,7 +34,7 @@ enum ApiErrorCode {
     return switch (status) {
       400 => invalidRequest,
       401 => unauthorized,
-      402 => planRequired,
+      402 => licenceRequired,
       403 => forbidden,
       404 => notFound,
       409 => conflict,

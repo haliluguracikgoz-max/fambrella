@@ -114,7 +114,7 @@ class FbAvatar extends StatelessWidget {
     this.size = 44,
     this.state = FbPersonState.ok,
     this.onCanopy = false,
-    this.isLit = false,
+    this.onSun = false,
     super.key,
   });
 
@@ -129,9 +129,10 @@ class FbAvatar extends StatelessWidget {
   /// The canopy is dark in both themes, so its badges use the bright tones.
   final bool onCanopy;
 
-  /// Stands on the yellow panel. A pale face is mixed with white there; mixed with the
-  /// yellow it would turn to mud.
-  final bool isLit;
+  /// On the lit panel. Yellow must not shine through a pale face, it would look ill.
+  final bool onSun;
+
+  static final _arabic = RegExp(r'\p{Script=Arabic}', unicode: true);
 
   static String initial(String name) {
     final trimmed = name.trim();
@@ -139,48 +140,54 @@ class FbAvatar extends StatelessWidget {
     return FbLanguage.tr.upper(trimmed.characters.first);
   }
 
-  static Widget _letter(String name, double size, Color color) => Center(
-    child: Text(
-      initial(name),
-      textScaler: TextScaler.noScaling,
-      style: TextStyle(
-        fontFamily: FbType.family,
-        fontFamilyFallback: FbType.fallback,
-        fontWeight: FontWeight.w600,
-        fontSize: size * 0.42,
-        height: 1,
-        leadingDistribution: TextLeadingDistribution.even,
-        color: color,
+  static Widget _letter(String name, double size, Color color) {
+    final sign = initial(name);
+    return Container(
+      alignment: Alignment.center,
+      // Most Arabic letters reach below the line, so the middle of the line is too low.
+      padding: EdgeInsets.only(
+        bottom: _arabic.hasMatch(sign) ? size * 0.06 : 0,
       ),
-    ),
-  );
+      child: Text(
+        sign,
+        textScaler: TextScaler.noScaling,
+        style: TextStyle(
+          fontFamily: FbType.family,
+          fontFamilyFallback: FbType.fallback,
+          fontWeight: FontWeight.w600,
+          fontSize: size * 0.42,
+          height: 1,
+          leadingDistribution: TextLeadingDistribution.even,
+          color: color,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final photo = FbPhotos.maybe(context, photoUrl);
-    final (tint, onTint) = switch (colorIndex) {
+    var (tint, onTint) = switch (colorIndex) {
       final index? => (c.tint(index), FbColors.inkOnTint),
       null => (c.plus, c.ink),
     };
-    final isMixed = state.dimmed && isLit;
-    final letter = _letter(
-      name,
-      size,
-      isMixed ? onTint.withValues(alpha: 0.56) : onTint,
-    );
+    final isPaleOnSun = onSun && state.dimmed;
+    if (isPaleOnSun) {
+      tint = Color.alphaBlend(tint.withValues(alpha: 0.36), Colors.white);
+      onTint = FbColors.inkOnTint.withValues(alpha: 0.56);
+    }
+    final letter = _letter(name, size, onTint);
     Widget face = SizedBox.square(
       dimension: size,
       child: ColoredBox(
-        color: isMixed
-            ? Color.alphaBlend(tint.withValues(alpha: 0.36), Colors.white)
-            : tint,
+        color: tint,
         child: photo == null
             ? letter
             : Image(
                 image: photo,
                 fit: BoxFit.cover,
-                opacity: isMixed ? const AlwaysStoppedAnimation(0.5) : null,
+                opacity: isPaleOnSun ? const AlwaysStoppedAnimation(0.5) : null,
                 gaplessPlayback: true,
                 errorBuilder: (_, _, _) => letter,
                 frameBuilder: (_, child, frame, sync) =>
@@ -188,7 +195,7 @@ class FbAvatar extends StatelessWidget {
               ),
       ),
     );
-    if (state.dimmed && !isMixed) {
+    if (state.dimmed && !isPaleOnSun) {
       face = Opacity(opacity: onCanopy ? 0.45 : 0.5, child: face);
     }
 

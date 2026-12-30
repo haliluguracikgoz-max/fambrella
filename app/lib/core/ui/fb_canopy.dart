@@ -392,7 +392,7 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
             size: _Metrics.avatar,
             state: person.state,
             onCanopy: true,
-            isLit: lit,
+            onSun: lit && !emergency,
           );
     return Semantics(
       button: true,

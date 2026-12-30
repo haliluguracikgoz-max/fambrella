@@ -58,8 +58,35 @@ Json userJson({String id = 'ayse'}) => {
   },
 };
 
+/// What `GET /me` says about the licence: in every picture and most tests the first
+/// seven days, which end on Tuesday, 5 January.
+Json licenceJson({
+  String state = 'trial',
+  String? until = '2027-01-05T12:00:00.000Z',
+  bool renews = false,
+  String? store,
+  bool alarms = true,
+}) => {
+  'licenceId': licenceId,
+  'state': state,
+  'until': until,
+  'renews': renews,
+  'store': store,
+  'alarms': alarms,
+};
+
+/// Paid until the end of next year.
+Json paidLicenceJson({bool renews = true}) => licenceJson(
+  state: 'active',
+  until: '2027-12-30T12:00:00.000Z',
+  renews: renews,
+  store: 'play',
+);
+
+const licenceId = '7b0f3f6e-8d0e-4c55-9d39-2f6f0a9c1e11';
+
 Json membershipJson({String me = 'ayse'}) => {
-  'family': {'id': familyId, 'name': familyName, 'plan': 'free'},
+  'family': {'id': familyId, 'name': familyName},
   'memberId': me,
   'role': _people[me]!.$3.wire,
 };
@@ -72,12 +99,7 @@ Json familyJson({
   Map<String, Json> change = const {},
   List<Json> invited = const [],
 }) => {
-  'family': {
-    'id': familyId,
-    'name': familyName,
-    'plan': 'free',
-    'planUntil': null,
-  },
+  'family': {'id': familyId, 'name': familyName},
   'me': me,
   'members': [
     for (final id in who) {...memberJson(id), ...?change[id]},
