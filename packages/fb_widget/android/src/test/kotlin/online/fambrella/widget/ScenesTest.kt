@@ -169,7 +169,7 @@ internal class ScenesTest {
         assertEquals(emptyList(), scene.people)
         assertEquals("Fambrella kapalı", scene.across.said())
         assertEquals("Ailen seni göremez", scene.across?.more?.texts?.single())
-        assertEquals(Lower.Closed("Yeniden aç", "/licence", call = null), scene.lower)
+        assertEquals(Lower.Closed("Yeniden aç", "Kapalı", "/licence", call = null), scene.lower)
         assertEquals(setOf("/licence"), setOf(scene.home, scene.across?.link))
         assertEquals(OkScene(OkFace("Kapalı", OkFace.Mood.Off, "Fambrella kapalı"), null), ok(s.facts(off = true, press = s.press(Press.State.Waiting))))
         assertIs<SosScene.Ready>(scenes.sos(s.facts(off = true)))
@@ -180,7 +180,7 @@ internal class ScenesTest {
         val facts = s.facts(off = true, canCall = false, paused = true)
         val call = assertIs<SosScene.Call>(scenes.sos(facts))
         assertEquals("112 aranır. Ailene haber gitmez.", call.spoken)
-        assertEquals(Lower.Closed("Yeniden aç", "/licence", call), family(facts).lower)
+        assertEquals(Lower.Closed("Yeniden aç", "Kapalı", "/licence", call), family(facts).lower)
         assertEquals("Fambrella kapalı", family(facts).across.said())
     }
 

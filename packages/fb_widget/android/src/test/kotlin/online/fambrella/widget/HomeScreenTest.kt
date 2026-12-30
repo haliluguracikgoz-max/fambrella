@@ -32,6 +32,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import online.fambrella.core.ActivityKind
 import online.fambrella.core.Delivery
 import online.fambrella.core.DeviceSession
 import online.fambrella.core.LinkState
@@ -223,6 +224,23 @@ internal class HomeScreenTest {
         core.results.emit(QueueResult("/device/ok", "ok", Delivery.Delivered(null)))
         settle()
         assertEquals("Gönderildi", said(OK).single())
+    }
+
+    @Test
+    fun `only a press is a sign of life, never that something was drawn, came or was asked`() = test {
+        val home = home()
+        core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(since = 45)) { question(Samples.mehmet) }
+        core.envelopes.emit(Samples.call(Samples.can))
+        home.refresh()
+        screen(on = false)
+        screen(on = true)
+        settle(Duration.ofHours(2).toMillis())
+        assertEquals(emptyList(), core.used)
+        val again = restart()
+        assertEquals(emptyList(), core.used)
+        core.answer.complete(Delivery.Delivered(null))
+        again.press(Answer("c-1", "ok-1", help = false))
+        assertEquals(listOf(ActivityKind.Answer), core.used)
     }
 
     // ---------------------------------------------------------------- the licence is over

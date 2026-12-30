@@ -112,9 +112,10 @@ internal sealed interface Lower {
 
     /**
      * Nobody is signed in, or Fambrella is off: the way in, which opens [link] or the first screen of the app. [call]
-     * takes the place of an SOS that would reach nobody.
+     * takes the place of an SOS that would reach nobody. [state] stands on a button too narrow for [text] when nothing
+     * else says how things are.
      */
-    data class Closed(val text: String, val link: String?, val call: SosScene.Call?) : Lower
+    data class Closed(val text: String, val state: String, val link: String?, val call: SosScene.Call?) : Lower
 }
 
 /** The button "I'm OK": its words, for the eye and for the ear, and what they mean. */
@@ -155,7 +156,7 @@ internal class Scenes(private val words: Words) {
     fun family(facts: Facts, clock: Clockwork): FamilyScene {
         if (!facts.signedIn) {
             // Whoever has signed out during their own SOS still finds the way to it.
-            return FamilyScene(emptyList(), said(R.string.fb_widget_soon, HOME), ownSos(facts) ?: Lower.Closed(words.text(R.string.fb_widget_sign_in), null, call(facts)), HOME)
+            return FamilyScene(emptyList(), said(R.string.fb_widget_soon, HOME), ownSos(facts) ?: words.text(R.string.fb_widget_sign_in).let { Lower.Closed(it, it, null, call(facts)) }, HOME)
         }
         if (facts.off) return closed(facts, clock)
         val summary = facts.summary
@@ -196,7 +197,7 @@ internal class Scenes(private val words: Words) {
             own != null -> Across(Line(BRAND, Line.Tone.Strong), LICENCE, sign = true)
             else -> Across(Line(words.text(R.string.fb_widget_closed), Line.Tone.Strong), LICENCE, Line(words.text(R.string.fb_widget_unseen), Line.Tone.Soft), sign = true)
         }
-        return FamilyScene(calls, across, own ?: Lower.Closed(words.text(R.string.fb_widget_open_again), LICENCE, call(facts).takeUnless { facts.canCall }), LICENCE)
+        return FamilyScene(calls, across, own ?: Lower.Closed(words.text(R.string.fb_widget_open_again), words.text(R.string.fb_widget_closed_short), LICENCE, call(facts).takeUnless { facts.canCall }), LICENCE)
     }
 
     private fun called(facts: Facts, clock: Clockwork): List<Person> = facts.calls.map { call ->

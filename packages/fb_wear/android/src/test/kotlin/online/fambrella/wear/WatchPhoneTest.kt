@@ -279,6 +279,21 @@ class WatchPhoneTest {
     }
 
     @Test
+    fun `a watch that comes back, an alert, a fetch and time that goes by are no sign of life`() = test {
+        core.fresh = core.config.value
+        val phone = phone()
+        core.envelopes.emit(envelope("e-1", "siren.start", "siren:1"))
+        phone.changed()
+        phone.received("w1", WatchLink.REFRESH, """{ "requestId": "r-1" }""".encodeToByteArray())
+        core.link.value = LinkState(connected = false, since = core.now(), heardAt = core.now())
+        settle()
+        core.link.value = LinkState(connected = true, since = core.now(), heardAt = core.now())
+        delay(Duration.ofHours(1).toMillis())
+        assertTrue("fetch" in core.done)
+        assertTrue(core.done.none { "activity" in it }, "${core.done}")
+    }
+
+    @Test
     fun `a part that starts after us is heard as well`() = test {
         core.ports.alert = null
         val phone = WatchPhone(context, core, watches, core.clock(), health = true, line = StandardTestDispatcher(testScheduler)) { it() }

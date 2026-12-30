@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import online.fambrella.core.ActivityKind
 import online.fambrella.core.AlertPort
 import online.fambrella.core.FbCoreApi
 import online.fambrella.core.isSignedIn
@@ -77,7 +78,11 @@ internal class HomeScreen(private val context: Context, private val core: FbCore
     suspend fun press(answer: Answer?) {
         core.awaitReady()
         // The button may still stand there for a moment after Fambrella has been switched off.
-        if (core.isSignedIn && (answer != null || core.config.value?.off != true)) presses.press(answer)
+        if (core.isSignedIn && (answer != null || core.config.value?.off != true)) {
+            // Only a press is a sign of life, never that something was drawn. The core counts "I'm OK" itself.
+            if (answer != null) core.reportActivity(ActivityKind.Answer)
+            presses.press(answer)
+        }
         attempt()
         if (presses.last.value?.state == Press.State.Sent) {
             // A phone whose protection is off lets the process sleep right after this.

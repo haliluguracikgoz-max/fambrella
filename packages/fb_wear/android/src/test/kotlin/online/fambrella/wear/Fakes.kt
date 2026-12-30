@@ -73,6 +73,9 @@ internal class FakeCore(
     val done = mutableListOf<String>()
     private val clearing = mutableListOf<suspend () -> Unit>()
 
+    /** When somebody was last active, as far as we said so. */
+    var activeAt: Instant? = null
+
     /** What the server says. It says nothing while this is [Delivery.Waiting]. */
     var server: Delivery = Delivery.Delivered(null)
 
@@ -105,6 +108,7 @@ internal class FakeCore(
 
     override fun reportActivity(kind: ActivityKind, at: Instant) {
         done += "activity ${kind.id}"
+        activeAt = at
     }
 
     override fun openIntent(link: String): PendingIntent =

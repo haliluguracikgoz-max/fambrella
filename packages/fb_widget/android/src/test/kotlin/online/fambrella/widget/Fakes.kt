@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import online.fambrella.core.ActivityKind
 import online.fambrella.core.AlertPort
 import online.fambrella.core.Delivery
 import online.fambrella.core.DeviceConfig
@@ -65,6 +66,9 @@ internal class FakeCore(
     val sent = mutableListOf<String>()
     var answer = CompletableDeferred<Delivery>()
 
+    /** What we have reported as a sign of life. */
+    val used = mutableListOf<ActivityKind>()
+
     /** An "I'm OK" from before a restart. */
     var pending = false
     val results = MutableSharedFlow<QueueResult>()
@@ -88,6 +92,10 @@ internal class FakeCore(
     override suspend fun act(token: String, input: String?, wait: Duration, id: String?): Delivery {
         sent += "$token as $id"
         return answer.await()
+    }
+
+    override fun reportActivity(kind: ActivityKind, at: Instant) {
+        used += kind
     }
 
     override fun onClear(block: suspend () -> Unit) {

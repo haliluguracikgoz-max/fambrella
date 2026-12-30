@@ -1,6 +1,7 @@
 package online.fambrella.widget
 
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -206,8 +207,23 @@ internal class CanopyTest {
                 val said = assertNotNull(glass.plan(families.getValue("off"), w, h).second.canopy?.across, "$lang x$scale, ${w.toInt()}x${h.toInt()} dp").across
                 assertTrue(said.sign && said.more != null, "$lang x$scale, ${w.toInt()}x${h.toInt()} dp")
             }
-            for (w in listOf(130f, 203f)) assertNotNull(glass.plan(families.getValue("off"), w, 220f).second.canopy?.across, "$lang x$scale, ${w.toInt()}x220 dp")
+            for (w in listOf(130f, 203f)) {
+                val canopy = assertNotNull(glass.plan(families.getValue("off"), w, 220f).second.canopy, "$lang x$scale, ${w.toInt()}x220 dp")
+                assertNotNull(canopy.across)
+                assertEquals(1, canopy.columns % 2, "Our umbrella hangs on a seam: $lang x$scale, ${w.toInt()}x220 dp")
+            }
         }
+    }
+
+    @Test
+    fun `a button too narrow for its words shows our umbrella, or says how things are where nothing else does, and never half a word`() {
+        fun inner(glass: Glass, width: Float, height: Float) = glass.plan(families.getValue("off"), width, height).second.bar.buttons.first().also { assertEquals(Button.Does.LetIn, it.does) }.inner
+        fun long(glass: Glass, text: String) = ceil(ButtonLabel.of(text, null, glass.px(200f).toFloat(), glass.px(56f).toFloat(), Type(glass.context, glass.lang == "ar")).width).toInt()
+        val turkish = Glass("tr")
+        assertEquals(long(turkish, "Yeniden aç"), inner(turkish, 203f, 220f))
+        assertEquals(turkish.px(20f), inner(turkish, 130f, 220f))
+        assertEquals(long(turkish, "Kapalı"), inner(turkish, 130f, 102f))
+        assertEquals(Glass("fr").px(20f), inner(Glass("fr", textScale = 1.3f), 130f, 102f))
     }
 
     @Test

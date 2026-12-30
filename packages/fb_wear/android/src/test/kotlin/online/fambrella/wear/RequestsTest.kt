@@ -127,7 +127,7 @@ class RequestsTest {
     fun `how are you asks one person, and a message that comes twice asks once`() = test {
         assertEquals(yes, ask(WatchLink.ASK, """, "memberId": "m-ayse""""))
         assertEquals(
-            listOf("activity app", """send /device/checkins {"id":"r-1","memberIds":["m-ayse"]} urgent until 2026-12-30T09:42:00Z"""),
+            listOf("""send /device/checkins {"id":"r-1","memberIds":["m-ayse"]} urgent until 2026-12-30T09:42:00Z"""),
             core.done,
         )
         core.server = Delivery.Waiting
@@ -139,10 +139,42 @@ class RequestsTest {
     fun `an answer goes to the server and ends the question on the phone`() = test {
         arrive("checkin.ask", "checkin:c-41", """{ "okToken": "tok-ok-41", "helpToken": "tok-help-41" }""")
         assertEquals(yes, ask(WatchLink.ANSWER, """, "token": "tok-ok-41""""))
-        assertEquals(listOf("activity answer", "act tok-ok-41"), core.done)
+        assertEquals(listOf("act tok-ok-41"), core.done)
         assertEquals(listOf("checkin:c-41"), core.notifier.cancelled)
         // Another alert may be ringing for somebody else.
         assertEquals(emptyList(), alert.done)
+    }
+
+    @Test
+    fun `only a touch is a sign of life, and nothing the watch does by itself`() = test {
+        val touch = """, "touchedAt": "2026-12-30T09:11:30Z""""
+        val messages = mapOf(
+            WatchLink.ASK to """, "memberId": "m-ayse"""", WatchLink.ANSWER to """, "token": "tok-ok-41"""", WatchLink.SIREN_ANSWER to """, "token": "tok-siren"""",
+            WatchLink.OPEN to """, "link": "fambrella://home"""",
+        )
+        for ((path, message) in messages) {
+            core.done.clear()
+            assertEquals(true, ask(path, message)?.ok, path)
+            assertTrue(core.done.none { "activity" in it }, "$path without a touch: ${core.done}")
+            assertEquals(true, ask(path, message + touch)?.ok, path)
+            assertEquals(if (path in setOf(WatchLink.ASK, WatchLink.OPEN)) 1 else 0, core.done.count { it == "activity app" }, path)
+            assertEquals(1, core.done.count { "activity" in it }, path)
+            assertEquals("2026-12-30T09:11:30Z", core.activeAt.toString())
+        }
+        core.done.clear()
+        core.fresh = core.config.value
+        ask(WatchLink.REFRESH, touch)
+        // That an alert was on the glass says nothing about the wearer, also when this phone has forgotten the alert.
+        ask(WatchLink.ANSWER, """, "token": "tok-seen-of-an-old-alert"""")
+        ask(WatchLink.SOS_START, """, "id": "w-1", "kind": "sos"""")
+        ask(WatchLink.SOS_END, """, "id": "w-1", "reason": "safe"""")
+        assertTrue(core.done.none { "activity" in it }, "${core.done}")
+    }
+
+    @Test
+    fun `a watch whose clock is ahead hides nobody who does not move`() = test {
+        ask(WatchLink.OPEN, """, "link": "fambrella://home", "touchedAt": "2026-12-31T09:00:00Z"""")
+        assertEquals(START, core.activeAt)
     }
 
     @Test

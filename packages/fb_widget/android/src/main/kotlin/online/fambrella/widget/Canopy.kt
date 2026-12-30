@@ -63,7 +63,8 @@ internal class Canopy(
         /** A sentence in the place of the family, or one that finds no room beside faces. */
         private fun alone(across: Across, drop: Float, width: Int, height: Int, corner: Float, type: Type): Canopy? {
             val high = min(height.toFloat(), type.dp(134f))
-            val panels = if (width < type.dp(180f)) 2 else 3
+            // Our umbrella never hangs on a seam.
+            val panels = if (width < type.dp(180f) && !across.sign) 2 else 3
             val depth = Umbrella.depth(width / panels.toFloat(), high, type.density)
             val edge = high - drop - type.dp(Umbrella.SOFT)
             val room = width - 2 * type.dp(10f)

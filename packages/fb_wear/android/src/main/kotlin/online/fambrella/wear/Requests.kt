@@ -63,6 +63,7 @@ internal class Requests(
     private suspend fun does(path: String, message: JsonObject, token: String?, alert: Envelope?): End? {
         if (path == WatchLink.SOS_START) return startSos(message)
         core.awaitReady()
+        touched(path, message)
         return when (path) {
             WatchLink.REFRESH -> yesIf(summary.refresh())
             WatchLink.OK -> notOff { came(core.sendOk(ANSWER)) }
@@ -77,6 +78,22 @@ internal class Requests(
             WatchLink.OPEN -> open(message.text("link"))
             else -> null
         }
+    }
+
+    /**
+     * Whoever touches their watch is well enough to do that. But a watch also asks and answers by itself, and somebody who
+     * lies on the floor must not count as active because of that. So the watch has to say that it was a touch.
+     */
+    private fun touched(path: String, message: JsonObject) {
+        val kind = when (path) {
+            WatchLink.ASK, WatchLink.OPEN -> ActivityKind.App
+            WatchLink.ANSWER, WatchLink.SIREN_ANSWER -> ActivityKind.Answer
+            // The core counts "I'm OK" itself.
+            else -> return
+        }
+        val at = message.time("touchedAt")?.let(clock::fromWatch) ?: return
+        // A time that lies ahead would hide that nothing moves until then.
+        core.reportActivity(kind, minOf(at, core.now()))
     }
 
     private suspend fun startSos(message: JsonObject): End {
@@ -109,7 +126,6 @@ internal class Requests(
     /** "How are you?" to one person. The id makes the same question of a message that comes twice. */
     private suspend fun ask(id: String?, memberId: String?): End {
         if (id == null || memberId == null) return NO
-        core.reportActivity(ActivityKind.App)
         val body = buildJsonObject {
             put("id", id)
             putJsonArray("memberIds") { add(memberId) }
@@ -124,7 +140,6 @@ internal class Requests(
         token ?: return NO
         // A sleeve that brushes the glass is enough for "seen". The phone goes on ringing.
         if (token == alert?.data?.text("seenToken")) return came(core.act(token, wait = ANSWER))
-        core.reportActivity(ActivityKind.Answer)
         // The phone stops ringing at once, whatever becomes of the answer. Whoever is on the way still needs the card of an SOS.
         if (alert?.type == "sos.start") core.ports.alert?.stopSound() else alert?.let { core.notifier.cancel(it.tag) }
         if (isHelp(token, alert)) return help(token)
@@ -147,7 +162,6 @@ internal class Requests(
 
     private fun open(link: String?): End {
         link ?: return NO
-        core.reportActivity(ActivityKind.App)
         return when (opener.open(link)) {
             Opener.Opened.Now -> YES
             Opener.Opened.OnTap -> End(true, text(R.string.fb_wear_on_phone))

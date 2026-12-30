@@ -121,8 +121,8 @@ internal class Bar(val buttons: List<Button>, val stacked: Boolean, gap: Int) {
     class Maker(private val lower: Lower, private val type: Type, private val words: Words) {
         private val gap = type.dp(GAP).toInt()
 
-        /** For the place below the umbrella, the better ones first. */
-        fun below(width: Int, high: Int): List<Bar> = when (lower) {
+        /** For the place below the umbrella, the better ones first, or [alone] where there is no room for an umbrella. */
+        fun below(width: Int, high: Int, alone: Boolean = false): List<Bar> = when (lower) {
             is Lower.Everyday -> listOf(Bar(listOf(ok(lower.ok, width - gap - high, high), sos(high)), stacked = false, gap))
             is Lower.Asked -> {
                 val part = (width - gap) / 2
@@ -131,7 +131,7 @@ internal class Bar(val buttons: List<Button>, val stacked: Boolean, gap: Int) {
                 if (row.whole) listOf(row) else listOf(answers(lower.question, width, min(high, low), stacked = true), row)
             }
             is Lower.OwnSos -> listOf(Bar(listOf(running(lower, width, high)), stacked = false, gap))
-            is Lower.Closed -> listOf(Bar(listOf(letIn(lower, width - gap - high, high), red(lower, high)), stacked = false, gap))
+            is Lower.Closed -> listOf(Bar(listOf(letIn(lower, width - gap - high, high, alone), red(lower, high)), stacked = false, gap))
         }
 
         /** For the place beside the umbrella, in a widget of this size. */
@@ -213,8 +213,12 @@ internal class Bar(val buttons: List<Button>, val stacked: Boolean, gap: Int) {
 
         private fun red(lower: Lower.Closed, size: Int) = lower.call?.let { call(it, size) } ?: sos(size)
 
-        private fun letIn(lower: Lower.Closed, width: Int, high: Int) =
-            button(Button.Look.Calm, Button.Does.LetIn, lower.text, width, high, ButtonLabel.of(lower.text, null, width - type.dp(2 * SIDE), high.toFloat(), type))
+        private fun letIn(lower: Lower.Closed, width: Int, high: Int, alone: Boolean = false): Button {
+            fun label(text: String, icon: Int?) = ButtonLabel.of(text, icon, width - type.dp(2 * SIDE), high.toFloat(), type)
+            val icon = if (lower.link == null) R.drawable.fb_widget_ic_sign_in else R.drawable.fb_widget_ic_umbrella
+            val label = label(lower.text, null).takeIf { it.whole } ?: label(if (alone) lower.state else lower.text, icon)
+            return button(Button.Look.Calm, Button.Does.LetIn, lower.text, width, high, label)
+        }
 
         private fun running(own: Lower.OwnSos, width: Int, high: Int) =
             button(Button.Look.Sos, Button.Does.OpenSos, own.text, width, high, ButtonLabel.of(own.text, null, width - type.dp(2 * SIDE), high.toFloat(), type))
@@ -265,7 +269,7 @@ internal class FamilyPlan private constructor(
             val canopy = canopy(steady = false, width - bar.width - gap, height)
             // Where only the buttons have room, they take all of it and have words.
             val wide = canopy == null && !bar.stacked && (scene.lower is Lower.Everyday || scene.lower is Lower.Closed)
-            return if (wide) FamilyPlan(null, maker.below(width, min(height, type.dp(Bar.ROUND).toInt())).first(), below = false, 0) else FamilyPlan(canopy, bar, below = false, gap)
+            return if (wide) FamilyPlan(null, maker.below(width, min(height, type.dp(Bar.ROUND).toInt()), alone = true).first(), below = false, 0) else FamilyPlan(canopy, bar, below = false, gap)
         }
 
         /** Below this height the buttons stand beside the umbrella, in dp. */
