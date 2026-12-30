@@ -55,7 +55,7 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | Idea | We write | Not |
 |---|---|---|
 | close contact | Vertrauensperson, always in full | Nahestehende, Kontakt: a consent has to say exactly who is told |
-| "How are you?"; "Are you OK?", when there is reason to worry; the daily mood | Alles gut?; Geht’s dir gut?; Wie geht’s dir heute? | one sentence for all three |
+| "How are you?"; "Are you OK?", when there is reason to worry; the daily mood | Alles gut?; Geht’s dir gut?; Wie ist deine Stimmung? | Wie geht’s dir heute? for the mood: sounds like the question about safety; Laune: makes a sad day small |
 | somebody is told | bekommt Bescheid; wir geben deiner Familie Bescheid | wird benachrichtigt, informieren |
 | phone, phone number | Handy, Telefonnummer | Telefon, Smartphone |
 | messages page, conversation, one message | Chats, Chat, Nachricht | Nachrichten for all three |

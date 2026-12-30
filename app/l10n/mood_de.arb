@@ -1,6 +1,6 @@
 {
   "@@locale": "de",
-  "moodQuestion": "Wie geht’s dir heute?",
+  "moodQuestion": "Wie ist deine Stimmung?",
   "moodLevel": "{level, select, 1{Sehr schlecht} 2{Nicht so gut} 3{Geht so} 4{Gut} other{Sehr gut}}",
   "moodIntro": "Ein Gesicht am Tag, gern mit einem Satz dazu. Deine Familie sieht es, und an schlechten Tagen bekommen deine Vertrauenspersonen Bescheid.",
   "moodVisible": "Deine Familie sieht es. An schlechten Tagen bekommen deine Vertrauenspersonen Bescheid.",
