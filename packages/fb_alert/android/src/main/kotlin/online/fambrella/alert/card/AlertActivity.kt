@@ -23,12 +23,13 @@ import online.fambrella.alert.ui.FullScreen
 import online.fambrella.alert.ui.Palette
 import online.fambrella.core.ActivityKind
 import online.fambrella.core.Face
+import online.fambrella.core.WithoutPerson
 
 /**
  * The card of the most urgent alert, above the lock screen and everything else. It only shows what the board says:
  * whatever is pressed goes there, and the screen follows. When there is no card left, it ends.
  */
-internal class AlertActivity : FullScreen() {
+internal class AlertActivity : FullScreen(), WithoutPerson {
     private lateinit var view: CardView
     private lateinit var cards: Cards
     private var shown: Card? = null
@@ -121,6 +122,7 @@ internal class AlertActivity : FullScreen() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val sounding = alerts.board.value.sounding
         if (sounding == null || event.keyCode !in VOLUME) return super.dispatchKeyEvent(event)
+        person?.onKey(event)
         if (event.action == KeyEvent.ACTION_DOWN && !Tune.of(sounding.kind).insists) alerts.silenced(sounding.key)
         return true
     }

@@ -27,7 +27,7 @@ class FbCore {
   Future<Map<Guard, GuardState>> protection();   // GuardState: ok, missing, unavailable
   Future<void> fix(Guard guard);                 // permission dialog, or the exact settings screen
   Future<void> openAppSettings();                // the page with everything the app may do, for what is not a guard
-  Future<void> reportActivity();                 // the person is using the app
+  Future<void> reportActivity();                 // the person has done something through a screen reader; touches and keys are noticed natively
 }
 enum Guard { notifications, location, backgroundLocation, exactAlarm, fullScreen, silentOverride, battery, sms, unused }
 ```
@@ -126,6 +126,8 @@ Never in any manifest: `CAMERA`, `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, `RE
 - Plugins do not depend on each other. They meet in `core.ports.location` and `core.ports.alert`.
 - Use `core.now()` for every time that is sent or compared, and `core.storage.context` for a database or preferences of your own.
 - Signs of life are sent by the core. Report what the person does with `reportActivity(kind)`.
+- **Only what a person did counts as use, never what appeared on the screen.** "İyi misin?" goes out as critical after five minutes, its card opens by itself above the lock screen, and until 30 December the core took that for somebody using the app: the server ended the question with "ok", and nobody was told about a person who may have been lying on the floor. What counts is a touch, a key, a click or an exploring finger of a screen reader, a button, unlocking and movement. What does not count is a screen that opens, a phone that lights up, and the app that lies open below. Every screen that a person uses passes on what arrives there to an `FbPerson`, as `MainActivity` does. Not from `onUserInteraction()`: Android calls that too when another app opens a screen on top (`Activity.performUserLeaving`). Touches on the health card do not count, because that is somebody who has found the phone.
+- A screen that comes without the person of the phone, like the card of an alert and the health card, is marked with `WithoutPerson`. Then it neither starts a protection again that the person has ended, nor brings the line back to the lock screen after a silent SOS. Both need a person who opens the app.
 
 ## fb_location
 
