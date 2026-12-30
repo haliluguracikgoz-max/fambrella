@@ -140,6 +140,12 @@ class Outbox extends ChangeNotifier {
     kick();
   }
 
+  /// What must never wait for the internet, see `ApiClient.sendNow`.
+  static bool isForNow(String method, String path, Json? body) =>
+      method == 'POST' &&
+      (RegExp(r'/(checkins|sirens|timers|trips)$').hasMatch(path) ||
+          body?['answer'] == 'help');
+
   /// Saves the write and sends it as soon as possible. Returns when it is safe on
   /// this phone, not when it was sent.
   Future<OutboxItem> add({
@@ -150,6 +156,7 @@ class Outbox extends ChangeNotifier {
     OutboxFile? file,
     String? id,
   }) async {
+    assert(!isForNow(method, path, body), 'Use ApiClient.sendNow for $path');
     final itemId = id ?? body?['id'] as String? ?? const Uuid().v4();
     final item = OutboxItem(
       id: itemId,

@@ -3,31 +3,71 @@ import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
 import 'package:flutter/material.dart';
 
-/// What a person's avatar has to tell. Colour never stands alone: every state has
-/// an icon and words.
+/// What a person's avatar has to tell, the same sign in a list, in the canopy and on the
+/// arc of an emergency. Colour never stands alone: every state has words, and all but the
+/// pale and the plain ones an icon.
 enum FbPersonState {
+  /// Nothing to say.
   ok,
+
+  // How the phone is doing.
   lowBattery,
   late,
   noSignal,
   phoneOff,
   locationHidden,
-  sos;
 
-  /// The avatar is dimmed: what we show about this person is not current.
-  bool get dimmed =>
-      this == noSignal || this == phoneOff || this == locationHidden;
+  /// The person has stopped the protection.
+  paused,
+  sos,
+
+  // While an emergency, a siren or a question runs: does this person know?
+
+  /// Not reached yet.
+  waiting,
+
+  /// The phone has rung.
+  reached,
+  seen,
+  coming,
+
+  /// No internet on one of the two sides: it went out as a text message.
+  textMessage,
+  notReached,
+
+  /// A siren sounds there right now.
+  ringing;
+
+  /// The avatar is pale: what we show about this person is not current, or they do not
+  /// know yet.
+  bool get dimmed => switch (this) {
+    noSignal ||
+    phoneOff ||
+    locationHidden ||
+    paused ||
+    waiting ||
+    textMessage ||
+    notReached => true,
+    _ => false,
+  };
 
   bool get warns => this == lowBattery || this == late;
 
+  /// Good news.
+  bool get isSafe => this == seen || this == coming;
+
   IconData? get icon => switch (this) {
-    ok => null,
+    ok || waiting || reached => null,
     lowBattery => FbIconsFill.batteryLow,
     late => FbIconsFill.clock,
-    noSignal => FbIcons.cellSignalSlash,
+    noSignal || notReached => FbIcons.cellSignalSlash,
     phoneOff => FbIcons.power,
     locationHidden => FbIcons.gpsSlash,
-    sos => FbIconsFill.siren,
+    paused => FbIconsFill.shieldSlash,
+    sos || ringing => FbIconsFill.siren,
+    seen => FbIcons.check,
+    coming => FbIconsFill.personSimpleRun,
+    textMessage => FbIconsFill.chatText,
   };
 
   String? words(L10n l10n) => switch (this) {
@@ -37,7 +77,15 @@ enum FbPersonState {
     noSignal => l10n.coreNoSignal,
     phoneOff => l10n.corePhoneOff,
     locationHidden => l10n.coreLocationHidden,
+    paused => l10n.coreProtectionOff,
     sos => l10n.coreEmergency,
+    waiting => l10n.coreAnswerSending,
+    reached => l10n.coreAnswerReached,
+    seen => l10n.coreAnswerSeen,
+    coming => l10n.coreAnswerComing,
+    textMessage => l10n.coreAnswerText,
+    notReached => l10n.coreAnswerNotReached,
+    ringing => l10n.coreAnswerRinging,
   };
 }
 
@@ -119,8 +167,9 @@ class FbAvatar extends StatelessWidget {
               ),
       ),
     );
-    if (state.dimmed)
+    if (state.dimmed) {
       face = Opacity(opacity: onCanopy ? 0.45 : 0.5, child: face);
+    }
 
     final icon = state.icon;
     if (icon == null) return ExcludeSemantics(child: ClipOval(child: face));
@@ -167,6 +216,11 @@ class _Badge extends StatelessWidget {
     final c = context.colors;
     final (background, foreground) = switch (state) {
       FbPersonState.sos => onCanopy ? (c.onSos, c.sos) : (c.sos, c.onSos),
+      FbPersonState.ringing when !onCanopy => (c.ink, c.ground),
+      _ when state.isSafe => (
+        onCanopy ? FbColors.safeOnCanopy : c.safe,
+        onCanopy ? FbColors.inkOnTint : c.ground,
+      ),
       _ when state.warns => (
         onCanopy ? FbColors.warnOnCanopy : c.warn,
         onCanopy || c.isDark ? FbColors.inkOnTint : Colors.white,
