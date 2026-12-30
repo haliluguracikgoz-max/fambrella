@@ -26,10 +26,10 @@ interface Scene {
   /** Up to here everything was looked at already. */
   seenAt: Date;
   /** What the phone recorded from `from` to before `to`. */
-  trail(from: Date, to: Date): Promise<LocPoint[]>;
-  stayAt(place: PlaceRow): Stay | null;
+  trail: (from: Date, to: Date) => Promise<LocPoint[]>;
+  stayAt: (place: PlaceRow) => Stay | null;
   /** Notes what became of the stay at this place, and when we knew. */
-  note(place: PlaceRow, stay: Stay | null, knownAt: Date): void;
+  note: (place: PlaceRow, stay: Stay | null, knownAt: Date) => void;
 }
 
 const justAfter = (at: Date) => new Date(at.getTime() + 1);
