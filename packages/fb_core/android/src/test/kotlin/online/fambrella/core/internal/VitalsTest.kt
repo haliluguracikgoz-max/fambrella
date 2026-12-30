@@ -47,6 +47,7 @@ class VitalsTest {
     private var config: DeviceConfig? = DeviceConfig.parse(parseJsonObject("""{"version":1,"inactivity":{"enabled":true}}""")!!)
     private var answer: HttpResult = HttpResult.Ok(200, null)
     private var sent = 0
+    private var arrived = 0
     private var newest = Instant.EPOCH
 
     private fun TestScope.vitals() = Vitals(
@@ -57,6 +58,10 @@ class VitalsTest {
             override suspend fun send(facts: JsonObject): HttpResult {
                 sent++
                 return answer
+            }
+
+            override fun onSent() {
+                arrived++
             }
 
             override fun remember(at: Instant) = (at > newest).also { if (it) newest = at }
@@ -84,9 +89,28 @@ class VitalsTest {
         val vitals = vitals()
         answer = HttpResult.Unreachable("no network")
         vitals.ifDue()
+        assertEquals(0, arrived)
         answer = HttpResult.Ok(200, null)
         vitals.ifDue()
         assertEquals(2, sent)
+        assertEquals(1, arrived)
+    }
+
+    @Test
+    fun `an alarm is only needed when nothing else has sent one`() = runTest {
+        val vitals = vitals()
+        val quarter = 15 * 60_000L
+        assertEquals(quarter, vitals.restMs())
+        // The server pings every four minutes.
+        repeat(20) {
+            vitals.ifDue(toleranceMs = 240_000)
+            assertTrue(vitals.restMs() > 240_000 || vitals.restMs() == quarter, "${vitals.restMs()}")
+            advanceTimeBy(240_000)
+        }
+        assertEquals(7, sent)
+        // Now nothing is heard any more. When the alarm rings, the next one is planned before this one is sent.
+        advanceTimeBy(quarter)
+        assertEquals(quarter, vitals.restMs())
     }
 
     @Test
