@@ -6,6 +6,9 @@ import online.fambrella.core.SummaryDose
 import online.fambrella.core.SummaryMember
 import online.fambrella.core.SummaryQuestion
 import online.fambrella.core.SummarySos
+import online.fambrella.core.bool
+import online.fambrella.core.objects
+import online.fambrella.core.text
 import online.fambrella.core.toIso
 import online.fambrella.watchlink.Battery
 import online.fambrella.watchlink.Member
@@ -56,11 +59,12 @@ internal fun Facts.forTheWatch(health: Boolean): Summary {
     val family = family ?: return all
     // A call would give away whoever asks for help in secret.
     val secret = family.sos.filter { SosKind.entries.called(it.kind) == SosKind.SILENT }.map { it.memberId }
+    val off = family.raw.objects("members").filter { it.bool("off") == true }.map { it.text("memberId") }
     return all.copy(
         familyId = family.familyId,
         familyName = family.familyName,
         meId = family.meId,
-        members = family.members.map { it.forTheWatch(isSecret = it.memberId in secret) } + listOfNotNull(family.meId?.takeIf { paused }?.let(::me)),
+        members = family.members.map { it.forTheWatch(isSecret = it.memberId in secret, isOff = it.memberId in off) } + listOfNotNull(family.meId?.takeIf { paused }?.let(::me)),
         // Nobody asks somebody whose protection is off, and the server cannot take back what is left from before.
         question = family.question?.takeIf { !paused }?.forTheWatch(heardAt),
         sos = family.sos.map { it.forTheWatch(heardAt) },
@@ -71,7 +75,7 @@ internal fun Facts.forTheWatch(health: Boolean): Summary {
 /** The server never names the wearer among the members. With the protection off the phone does, and the watch says so. */
 private fun me(id: String) = Member(memberId = id, name = "", state = MemberState.PAUSED)
 
-private fun SummaryMember.forTheWatch(isSecret: Boolean) = Member(
+private fun SummaryMember.forTheWatch(isSecret: Boolean, isOff: Boolean) = Member(
     memberId = memberId,
     name = name,
     colorIndex = colorIndex,
@@ -82,6 +86,7 @@ private fun SummaryMember.forTheWatch(isSecret: Boolean) = Member(
     lastSeenAt = lastSeenAt?.toIso(),
     battery = battery?.let { Battery(it.pct, it.charging) },
     phone = phone.takeUnless { isSecret },
+    off = isOff,
 )
 
 /** Without its tokens nobody could answer it. */

@@ -230,6 +230,7 @@ class WatchPhoneTest {
     fun `whoever signs out during their own SOS keeps that on the watch, and nothing else`() = test {
         phone()
         alert.startSos(SosKind.Sos, id = "s-1")
+        settle()
         // The names of others go at once, whatever else changes later.
         core.leaving.value = true
         settle()
@@ -239,6 +240,21 @@ class WatchPhoneTest {
         assertEquals(false, summary?.signedIn)
         assertEquals(emptyList(), summary?.members)
         assertEquals("s-1", summary?.mySos?.sosId)
+    }
+
+    @Test
+    fun `whoever signs out during their own SOS leaves no alert of others behind, not even for a watch that was away`() = test {
+        phone()
+        alert.startSos(SosKind.Silent, id = "s-1")
+        core.envelopes.emit(envelope("e-1", "siren.start", "siren:12"))
+        settle()
+        assertTrue("wear-alerts" in core.storage.files.keys)
+        core.leave()
+        settle()
+        assertFalse("wear-alerts" in core.storage.files.keys)
+        alert.endSos("s-1", SosEnd.Safe)
+        settle()
+        assertEquals(emptyList(), watches.heard())
     }
 
     @Test

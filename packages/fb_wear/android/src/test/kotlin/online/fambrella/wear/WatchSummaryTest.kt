@@ -60,6 +60,13 @@ class WatchSummaryTest {
     }
 
     @Test
+    fun `the watch learns whose Fambrella is off and who has only stopped the protection`() {
+        val members = """[{ "memberId": "a", "name": "A", "state": "paused", "off": true }, { "memberId": "b", "name": "B", "state": "paused", "off": false }, { "memberId": "c", "name": "C", "state": "paused" }]"""
+        val summary = facts(family(""""members": $members"""), paused = true).forTheWatch(health = true)
+        assertEquals(listOf("a" to true, "b" to false, "c" to false, "m-zeynep" to false), summary.members.map { it.memberId to it.off })
+    }
+
+    @Test
     fun `nobody is offered a call to somebody who asks for help in secret`() {
         val members = listOf("a", "b", "c").joinToString { """{ "memberId": "$it", "name": "A", "state": "sos", "phone": "+905550000001" }""" }
         val sos = """[{ "sosId": "s-1", "memberId": "a", "name": "A", "kind": "silent" }, { "sosId": "s-2", "memberId": "b", "name": "A", "kind": "sos" }]"""
