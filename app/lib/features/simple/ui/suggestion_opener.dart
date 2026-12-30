@@ -41,6 +41,7 @@ class _SuggestionOpenerState extends ConsumerState<SuggestionOpener> {
     });
     final isHome = GoRouter.of(context).state.uri.path == Links.home;
     if (_isNeeded || !isHome || !(front?.isFirst ?? false)) return;
+    if (!FbUndisturbed.isOver) return;
     _timer.cancel();
     unawaited(
       root.push(

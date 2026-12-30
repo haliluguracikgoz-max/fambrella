@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_sheet.dart';
+import 'package:fambrella/core/ui/fb_undisturbed.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -335,6 +336,7 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    if (_down) FbUndisturbed.end();
     _progress.dispose();
     super.dispose();
   }
@@ -363,6 +365,7 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
       _start = event.position;
       _startedAt = event.timeStamp;
     });
+    FbUndisturbed.begin();
     if (widget.haptics) HapticFeedback.mediumImpact();
     _progress.forward(from: 0);
   }
@@ -386,21 +389,24 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
 
   void _release() {
     setState(() => _down = false);
+    FbUndisturbed.end();
     if (_progress.isAnimating || _held) {
       _progress.animateBack(0, duration: FbMotion.fast, curve: FbMotion.ease);
     }
   }
 
   Future<void> _ask() async {
-    final yes = await confirmFb(
-      context,
-      title:
-          widget.confirm?.call(context.l10n) ??
-          context.l10n.coreHoldConfirm(action: widget.label),
-      action:
-          widget.confirmAction?.call(context.l10n) ??
-          context.l10n.coreHoldConfirmYes,
-      emergency: widget.isEmergency,
+    final yes = await FbUndisturbed.during(
+      () => confirmFb(
+        context,
+        title:
+            widget.confirm?.call(context.l10n) ??
+            context.l10n.coreHoldConfirm(action: widget.label),
+        action:
+            widget.confirmAction?.call(context.l10n) ??
+            context.l10n.coreHoldConfirmYes,
+        emergency: widget.isEmergency,
+      ),
     );
     if (yes && mounted) widget.onHeld();
   }
