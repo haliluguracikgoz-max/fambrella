@@ -1,6 +1,6 @@
 # API: device, push, watch
 
-Used by native code with the device token. Everything here works while the app is closed.
+Used by native code with the device token. Everything here works while the app is closed. The shared rules of `core.md` hold here too: an answer with several things is `{ "items": [] }`, never a bare array.
 
 ## Calls
 
@@ -12,10 +12,10 @@ Used by native code with the device token. Everything here works while the app i
 | `POST /device/geofence` | `{events: [{placeId, kind: 'enter'\|'exit', at, point}]}` | 204 |
 | `POST /device/power-off` | `{at, battery}` | 204 |
 | `POST /device/activity` | `{at, kind: 'unlock'\|'steps'\|'motion'\|'app'\|'answer'}` | 204 |
-| `POST /device/sos` | `{id, kind: 'sos'\|'silent'\|'crash', at, point: LocPoint\|null, note: string\|null, smsSentTo: string[]}` | `[Sos]`, one for every family of the user, all with this id; sent again with the same id it only adds what is new. `kind: 'sos'` after `silent` makes it loud: everybody is alerted anew. Loud never becomes silent. When `responses` is empty everywhere there is nobody the server could tell: the phone sends the SMS at once |
+| `POST /device/sos` | `{id, kind: 'sos'\|'silent'\|'crash', at, point: LocPoint\|null, note: string\|null, smsSentTo: string[]}` | `{items: Sos[]}`, one for every family of the user, all with this id; sent again with the same id it only adds what is new. `kind: 'sos'` after `silent` makes it loud: everybody is alerted anew. Loud never becomes silent. When `responses` is empty everywhere there is nobody the server could tell: the phone sends the SMS at once |
 | `POST /device/sos/:id/end` | `{reason: 'safe'\|'mistake'}` | 204 |
 | `POST /device/ok` | `{at}` | sends "İyiyim" to every family of the user, answers open questions |
-| `POST /device/checkins` | `{id, memberIds}` | asks "Nasılsın?", for the watch; `[Checkin]` |
+| `POST /device/checkins` | `{id, memberIds}` | asks "Nasılsın?", for the watch; `{items: Checkin[]}` |
 | `POST /device/actions` | `{token, at, input?}` | `{ok: true, message?}`; repeating is harmless; 410 `gone` when it is too late. A token only works from a device of the person it was made for |
 | `POST /device/receipts` | `{items: [{id, state: 'delivered'\|'shown'\|'ringing'\|'answered'\|'failed', at}]}` | 204 |
 | `GET /device/ws` | WebSocket, same header | the link, see below |

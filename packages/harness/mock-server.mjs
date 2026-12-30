@@ -104,7 +104,7 @@ function start() {
       if (!body?.id) return bad('id');
       const again = state.sos?.id === body.id;
       state.sos = { ...(again ? state.sos : {}), ...body, startedAt: again ? state.sos.startedAt : iso(), endedAt: null };
-      return [200, [{ ...state.sos, responses: [{ memberId: 'm-mehmet', state: 'sent' }] }]];
+      return [200, { items: [{ ...state.sos, familyId: 'f-1', memberId: 'm-ayse', responses: [{ memberId: 'm-mehmet', delivered: false, seenAt: null, comingAt: null }] }] }];
     }
     if (method === 'POST' && /^\/device\/sos\/[^/]+\/end$/.test(p)) {
       if (state.sos) state.sos.endedAt = iso();
@@ -112,7 +112,7 @@ function start() {
     }
     if (key === 'POST /device/checkins') {
       if (!body?.id || !Array.isArray(body.memberIds)) return bad('id or memberIds');
-      return [200, body.memberIds.map((memberId) => ({ id: body.id, memberId, askedAt: iso(serverNow()), state: 'open' }))];
+      return [200, { items: body.memberIds.map((toId) => ({ id: randomUUID(), kind: 'ask', fromIds: ['m-ayse'], toId, askedAt: iso(serverNow()), step: 1, state: 'open' })) }];
     }
     if (method === 'POST' && ['/device/geofence', '/device/power-off', '/device/activity', '/device/ok'].includes(p)) {
       return [204];
