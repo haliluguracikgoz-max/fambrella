@@ -18,8 +18,10 @@ import kotlinx.coroutines.yield
 import online.fambrella.alert.R
 import online.fambrella.alert.Standing
 import online.fambrella.alert.sos.SosRecord
+import online.fambrella.alert.sos.trace
 import online.fambrella.alert.ui.FullScreen
 import online.fambrella.core.Face
+import online.fambrella.core.Reach
 import online.fambrella.core.SosEnd
 
 /**
@@ -42,8 +44,12 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
     private val isReady = MutableStateFlow(false)
     private val driver get() = part.driver
 
+    /** The person has gone from here to a call or to the SMS app. */
+    private var calls = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        part.way.enter(this)
         pages = SosPages(texts)
         view = SosPageView(texts, look, pages::told, this)
         fill(view) { top, bottom ->
@@ -73,7 +79,10 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
             // Some news is that nothing has happened for a while.
             val time = flow { while (true) { emit(Unit); delay(REFRESH_MS) } }
             val config = part.core.config
-            combine(listOf(isReady, driver.current, driver.byHand, step, config, time)) { page() }.collect(view::show)
+            combine(listOf(isReady, driver.current, driver.byHand, step, config, time)) { page() }.collect {
+                view.show(it)
+                traceNews()
+            }
         }
     }
 
@@ -88,7 +97,7 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
         val text = intent.getStringExtra(TEXT)
         when {
             text != null -> onButton(SosPage.Does.Text(text))
-            intent.getBooleanExtra(EMERGENCY, false) || isHelpless() -> part.dialler.emergency(this)
+            intent.getBooleanExtra(EMERGENCY, false) || isHelpless() -> emergency()
         }
     }
 
@@ -96,6 +105,16 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
     private fun isHelpless() = isReady.value && running() == null && part.standing() != Standing.On
 
     private fun running(): SosRecord? = story.running(driver.current.value)
+
+    private var traced: String? = null
+
+    private fun traceNews() {
+        val people = running()?.people ?: return
+        fun count(vararg of: Reach) = people.count { it.reach in of }
+        val news = "reached ${count(Reach.Reached, Reach.Seen, Reach.Coming)}, seen ${count(Reach.Seen, Reach.Coming)}, coming ${count(Reach.Coming)}"
+        if (news != traced) trace("page shows $news")
+        traced = news
+    }
 
     private fun page(): SosPage {
         val running = running()
@@ -115,6 +134,7 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
     // What the person does
 
     override fun onHeld() {
+        trace("held")
         step.value = Step.Rest
         story.forget()
         part.startSos()
@@ -128,13 +148,13 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
 
     /** The disc was touched by somebody who cannot hold it, or it shows the emergency number. */
     override fun onTap() {
-        if (isHelpless()) part.dialler.emergency(this) else step.value = Step.Ask
+        if (isHelpless()) emergency() else step.value = Step.Ask
     }
 
     override fun onButton(does: SosPage.Does) {
         when (does) {
             SosPage.Does.Start -> onHeld()
-            SosPage.Does.Emergency -> part.dialler.emergency(this)
+            SosPage.Does.Emergency -> emergency()
             SosPage.Does.Safe -> safe()
             SosPage.Does.Mistake -> {
                 story.end?.let {
@@ -143,10 +163,18 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
                 }
                 view.show(page())
             }
-            is SosPage.Does.Text -> part.textByHand(this, does.key)
+            is SosPage.Does.Text -> {
+                calls = true
+                part.textByHand(this, does.key)
+            }
             SosPage.Does.Licence -> part.dialler.unlocked(this) { runCatching { part.core.openIntent(LICENCE).send() } }
             SosPage.Does.Close -> if (step.value == Step.Ask) step.value = Step.Rest else back()
         }
+    }
+
+    private fun emergency() {
+        calls = true
+        part.dialler.emergency(this)
     }
 
     /** Nobody else may say that all is well. */
@@ -157,7 +185,10 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
         }
     }
 
-    override fun onCall(phone: String) = part.dialler.call(this, phone)
+    override fun onCall(phone: String) {
+        calls = true
+        part.dialler.call(this, phone)
+    }
 
     override fun photo(face: Face, sizePx: Int, use: (Bitmap) -> Unit) {
         if (face.photoUrl != null) scope.launch { use(part.core.faces.load(face, sizePx)) }
@@ -168,14 +199,23 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
         lock.onResult(requestCode, resultCode)
     }
 
+    override fun onStart() {
+        // Before Android says that a screen of ours is visible.
+        part.way.enter(this)
+        calls = false
+        super.onStart()
+    }
+
     /** When the phone is put away, the page goes too, or it would lie above the lock screen for ever. A running SOS stays. */
     override fun onStop() {
         super.onStop()
+        part.way.leave(this, toCall = calls && !isFinishing)
         if (running() == null && !getSystemService(PowerManager::class.java).isInteractive) finishAndRemoveTask()
     }
 
     override fun onDestroy() {
         lock.cancel()
+        part.way.leave(this)
         super.onDestroy()
     }
 

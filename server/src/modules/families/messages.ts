@@ -139,6 +139,10 @@ const tellPerson = (
 export const tellNewOwner = (ctx: Ctx, by: Member, ownerId: string) =>
   tellPerson(ctx, by, { id: ownerId }, 'role', 'families.handedOver', { key: 'families.youOwn' });
 
+/** The one before is gone and has chosen nobody. So it names nobody, neither in words nor with a face. */
+export const tellHeir = (ctx: Ctx, heir: Member) =>
+  tellPerson(ctx, heir, heir, 'role', 'families.ownerNow', { key: 'families.ownerMay' });
+
 /** `person` as they are now, `change` what is new about them. */
 export async function tellChange(ctx: Ctx, by: Member, person: Person, change: MemberEdit): Promise<void> {
   const { role, phone, simpleMode } = change;

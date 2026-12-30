@@ -18,6 +18,7 @@ import online.fambrella.core.Envelope
 import online.fambrella.core.FbCoreApi
 import online.fambrella.core.SosEnd
 import online.fambrella.core.SosKind
+import online.fambrella.core.bool
 import online.fambrella.core.isSignedIn
 import online.fambrella.core.parseJsonObject
 import online.fambrella.core.text
@@ -171,9 +172,12 @@ internal class Requests(
         }
     }
 
-    /** What became of something that was sent. Without a message the watch uses its own words. */
+    /**
+     * What became of something that was sent. Without a message the watch uses its own words. `counted: false` stands
+     * beside a sentence that is not good news: it is too early for this medicine, or it has been taken already.
+     */
     private fun came(delivery: Delivery): End = when (delivery) {
-        is Delivery.Delivered -> YES
+        is Delivery.Delivered -> End(delivery.json?.bool("counted") != false, delivery.json?.text("message"))
         is Delivery.Refused -> End(false, delivery.message)
         Delivery.Expired -> NO
         Delivery.Waiting -> End(true, text(R.string.fb_wear_waiting))

@@ -52,6 +52,12 @@ class FamilyState {
       if (member.isActive) member,
   ];
 
+  /// For whom a place is kept, but who has not come yet.
+  List<Member> get invited => [
+    for (final member in members)
+      if (!member.isActive) member,
+  ];
+
   /// Everybody who has joined, without the person who uses this phone.
   List<Member> get others => [
     for (final member in active)

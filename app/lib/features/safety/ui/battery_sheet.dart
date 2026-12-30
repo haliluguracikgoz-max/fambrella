@@ -63,6 +63,6 @@ class _BatterySheetState extends ConsumerState<_BatterySheet> with FbSending {
 
   Future<void> _save(SafetySettings next) async {
     final isSaved = await send(() => changeSafety(ref, widget.member.id, next));
-    if (isSaved && mounted) Navigator.of(context).pop();
+    if (isSaved && mounted) closeFbSheet(context);
   }
 }

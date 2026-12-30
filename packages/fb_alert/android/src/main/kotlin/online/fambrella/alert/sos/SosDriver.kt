@@ -254,6 +254,7 @@ internal class SosDriver(
                 next.tell -> {
                     locate(id)
                     val r = record.value?.takeIf { it.id == id } ?: continue
+                    trace("the call leaves")
                     val handed = attempt { world.tell(id, SosPlan.body(r)) } != null
                     // A call that could not even be kept for later is as good as a server that says no.
                     change(id) { (if (handed) it else SosPlan.refused(it)).copy(told = SosPlan.told(r, world.now())) }

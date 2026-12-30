@@ -96,6 +96,9 @@ jobs:
       - name: The licence in the app
         if: success() || failure()
         run: node tool/sim/licence.mjs
+      - name: A new version starts
+        if: success() || failure()
+        run: node tool/sim/handover.mjs
 
   # 200 families that are all on their way, and then more until something gives way. Only when somebody asks for it.
   load:

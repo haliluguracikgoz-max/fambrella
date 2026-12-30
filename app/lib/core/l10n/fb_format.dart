@@ -62,6 +62,22 @@ class FbFormat {
   String clockRange(DateTime from, DateTime to) =>
       '${clock(from)}\u2013${clock(to)}';
 
+  /// [time] in the form of [format]. The first of a month is the only day that is not a
+  /// plain number: "1er mars" in French, "1º de março" in Brazilian Portuguese. The
+  /// server does the same.
+  String written(DateFormat format, DateTime time) {
+    final first = switch (language) {
+      FbLanguage.fr => "d'er'",
+      FbLanguage.pt => "d'º'",
+      _ => null,
+    };
+    if (first == null || time.day != 1) return format.format(time);
+    return DateFormat(
+      format.pattern!.replaceFirst('d', first),
+      format.locale,
+    ).format(time);
+  }
+
   /// Today, yesterday, tomorrow, otherwise "Saturday, December 12".
   String day(DateTime time) {
     final named = _namedDay(time);
@@ -74,7 +90,7 @@ class FbFormat {
     final format = _needsNoYear(time)
         ? DateFormat.MMMMEEEEd(_locale)
         : DateFormat.yMMMMEEEEd(_locale);
-    return glueDate(format.format(local));
+    return glueDate(written(format, local));
   }
 
   /// "December 12", with the year if it is another one and not near.
@@ -83,7 +99,7 @@ class FbFormat {
     final format = _needsNoYear(time)
         ? DateFormat.MMMMd(_locale)
         : DateFormat.yMMMMd(_locale);
-    return glueDate(format.format(local));
+    return glueDate(written(format, local));
   }
 
   /// "Dec 12", with the year if it is another one and not near.
@@ -92,12 +108,12 @@ class FbFormat {
     final format = _needsNoYear(time)
         ? DateFormat.MMMd(_locale)
         : DateFormat.yMMMd(_locale);
-    return glueDate(format.format(local));
+    return glueDate(written(format, local));
   }
 
   /// "December 30, 2026"
   String fullDate(DateTime time) =>
-      glueDate(DateFormat.yMMMMd(_locale).format(time.toLocal()));
+      glueDate(written(DateFormat.yMMMMd(_locale), time.toLocal()));
 
   /// "December 2026"
   String month(DateTime time) => DateFormat.yMMMM(_locale).format(time);

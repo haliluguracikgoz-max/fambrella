@@ -24,6 +24,7 @@ import { createMailer } from './mail/index.ts';
 import type { MailTransport } from './mail/transport.ts';
 import type { FileStore } from './media/files.ts';
 import { createMedia } from './media/index.ts';
+import { createNeighbour, type NeighbourServer } from './neighbour.ts';
 import { createNotify } from './notify.ts';
 import { createPhones } from './phones.ts';
 import { createPositions } from './positions.ts';
@@ -57,6 +58,7 @@ export interface Server {
   jobs: JobRunner;
   link: LinkServer;
   screens: ScreenServer;
+  neighbour: NeighbourServer;
   age: Age;
 }
 
@@ -68,7 +70,8 @@ export function createServer(parts: Parts): Server {
   const { env, log, clock, steady, mail, files, maxConnections = 20, dev = null } = parts;
   const database = openDatabase(env.DATABASE_URL, log, { maxConnections });
   const { db, afterCommit, reading } = database;
-  const jobs = createJobs({ database, clock, log });
+  const neighbour = createNeighbour({ db, url: env.DATABASE_URL, log });
+  const jobs = createJobs({ database, clock, log, neighbour });
   const ctx = {
     env,
     log,
@@ -76,6 +79,7 @@ export function createServer(parts: Parts): Server {
     db,
     afterCommit,
     reading,
+    neighbour,
     jobs,
     background: createBackground((error) => log.error({ err: error }, 'work in the background failed')),
     bus: createBus(database, log),
@@ -114,5 +118,5 @@ export function createServer(parts: Parts): Server {
   ctx.mailer = createMailer(ctx, mail);
   addRetention(ctx);
   ctx.dev = dev && { ...dev, jobs, unconfirmed: () => link.unconfirmed() };
-  return { ctx, database, jobs, link, screens, age };
+  return { ctx, database, jobs, link, screens, neighbour, age };
 }

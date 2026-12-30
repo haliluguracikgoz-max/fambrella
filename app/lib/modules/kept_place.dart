@@ -7,10 +7,7 @@ typedef KeptPlace = ({Member? invited, FbUmbrellaPlace place});
 /// The two places beside me as long as nobody else has joined: the ring with the letter
 /// and the name of whoever is invited, or an empty one.
 (KeptPlace, KeptPlace) keptBesideMe(FamilyState family) {
-  final invited = [
-    for (final member in family.members)
-      if (!member.isActive) member,
-  ];
+  final invited = family.invited;
   KeptPlace keptFor(Member? member, String id) => (
     invited: member,
     place: member == null

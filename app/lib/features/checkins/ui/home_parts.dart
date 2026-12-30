@@ -144,12 +144,16 @@ Future<void> tellFamily(BuildContext context, WidgetRef ref) async {
   }
   final hasIt = await sayOk(context, ref);
   if (hasIt == null || !context.mounted) return;
-  showFbToast(
+  final l10n = context.l10n;
+  final isHeard = ref.read(familyNowProvider)?.hearsOk ?? true;
+  sayWhoHeard(
     context,
-    hasIt
-        ? context.l10n.checkinsFamilyTold
-        : context.l10n.checkinsFamilyToldLater,
-    icon: hasIt ? FbIcons.check : FbIcons.clock,
+    !hasIt
+        ? l10n.checkinsFamilyToldLater
+        : isHeard
+        ? l10n.checkinsFamilyTold
+        : l10n.checkinsFamilyUnseen,
+    isThere: hasIt && isHeard,
   );
 }
 
@@ -189,7 +193,7 @@ class _MyBanner extends ConsumerWidget {
     final hasIt = await sayOk(page, ref, question: question);
     if (hasIt == null || !page.mounted) return;
     final l10n = page.l10n;
-    showFbToast(
+    sayWhoHeard(
       page,
       !hasIt
           ? l10n.checkinsSentLater
@@ -201,7 +205,7 @@ class _MyBanner extends ConsumerWidget {
                 for (final member in askers) member.name,
               ]),
             ),
-      icon: hasIt ? FbIcons.check : FbIcons.clock,
+      isThere: hasIt,
     );
   }
 }

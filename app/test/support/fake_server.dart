@@ -113,6 +113,13 @@ class FakeServer implements HttpClientAdapter {
 
   void on(String call, FakeAnswer answer) => _answers[call] = answer;
 
+  /// From now on it knows nothing below [path] any more, like a family for whoever was
+  /// removed from it.
+  void forget(String path) => _answers.removeWhere((call, _) {
+    final known = call.split(' ').last;
+    return known == path || known.startsWith('$path/');
+  });
+
   /// All calls of one kind, for checks.
   List<FakeRequest> called(String call) => [
     for (final request in requests)
