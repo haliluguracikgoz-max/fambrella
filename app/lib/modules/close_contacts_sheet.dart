@@ -63,7 +63,7 @@ class _CloseContactsSheetState extends ConsumerState<_CloseContactsSheet>
     return FbSheet(
       title: l10n.closeTitle(
         whose: family.isMe(member) ? 'mine' : 'theirs',
-        name: member.name,
+        name: context.format.isolate(member.name),
       ),
       actions: [
         if (problem case final problem?) FbProblem(problem),

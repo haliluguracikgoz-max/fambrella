@@ -51,7 +51,8 @@ class LinkOpener {
     final isOut = stage == AppStage.signedOut || stage == AppStage.signInAgain;
     if (isOut && !_worksSignedOut(path)) return;
     _waiting = null;
-    _show(waiting);
+    // With the big buttons another page stands for it.
+    _show((path: gate(stage, path) ?? path, family: waiting.family));
   }
 
   /// Whoever is still in the first minutes sees who invites them, and joins when it is
@@ -74,7 +75,7 @@ class LinkOpener {
     final isOther = _enter(link.family);
     // The pages below still belong to the family one comes from.
     if (isOther) router.go(Links.home);
-    if (Links.isTab(link.path)) {
+    if (Links.isTab(link.path) || link.path == Links.simple) {
       router.go(link.path);
     } else if (isOther || router.state.uri.path != link.path) {
       unawaited(router.push(link.path));

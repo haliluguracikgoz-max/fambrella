@@ -135,6 +135,7 @@
   "coreHold": "Gedrückt halten",
   "coreProtectionOff": "Schutz aus",
   "coreAppOff": "Fambrella ist auf dem Handy aus",
+  "coreAppOffMeans": "Standort, „Alles gut?“ und Nachrichten sind aus. Sirene und SOS gehen weiter.",
   "coreAnswerSending": "Wird gesendet",
   "coreAnswerReached": "Zugestellt",
   "coreAnswerSeen": "Gesehen",
