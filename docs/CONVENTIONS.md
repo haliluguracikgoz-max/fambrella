@@ -91,5 +91,5 @@ The repository is public while the app is being built.
 
 1. The behaviour in `docs/FEATURES.md` for your feature works, including the failure cases.
 2. Tests exist and pass; analyzer, formatter and type checker are clean.
-3. Every new screen was rendered to an image with the screenshot harness and looked at: Turkish and English, light and dark, 360x800, and text scale 1.3. Fix what looks wrong before reporting.
+3. Every new screen was rendered to an image with the screenshot harness and looked at: Turkish and English, light and dark, 360x800, and text scale 1.3. The owner asked for very high visual quality that is elegant, simple and clear, so judge each picture against `docs/DESIGN.md` and refine it at least twice before reporting.
 4. The report says what works and how it was checked, what was not checked, what is missing, and any change needed in someone else's area. Do not claim something works unless you saw it work.
