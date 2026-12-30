@@ -790,11 +790,9 @@ const steps = {
     for (const name of ['system screen_off_timeout', 'global stay_on_while_plugged_in']) before[name] = await sh(`settings get ${name}`);
     await sh('settings put system screen_off_timeout 30000; settings put global stay_on_while_plugged_in 0');
 
-    // The accelerometer says that the phone lies still in the car.
-    const ride = Date.now();
-    await sh('input keyevent HOME; input keyevent SLEEP');
-    await nobody('driven about by a car', 5000, () => leave([HOME[0] + 0.016, HOME[1]], 20));
-    await showNotes(ride);
+    // Our virtual phone has no lock screen of its own. Without one Android calls every light an unlocking.
+    const hadNone = (await sh('locksettings get-disabled')).trim() === 'true';
+    await sh('locksettings set-disabled false');
 
     await sh(`locksettings set-pin ${PIN}`);
     await lock();
@@ -803,8 +801,8 @@ const steps = {
       say(answer.split('\n').find((line) => /denial/i.test(line))?.trim() ?? 'Android lets it');
     });
     await nobody('the screen goes on', 6000, wake);
-    await somebody('the code opens the lock', 20, () => sh(`wm dismiss-keyguard; sleep 1; input text ${PIN}; input keyevent ENTER`));
-    await sh(`locksettings clear --old ${PIN}`);
+    await somebody('the code opens the lock', 20, () => sh(`wm dismiss-keyguard; sleep 3; input text ${PIN}; sleep 1; input keyevent ENTER`));
+    await sh(`locksettings clear --old ${PIN}; locksettings set-disabled false`);
 
     await lock();
     await nobody('the screen goes on, with a lock that takes no code', 6000, wake);
@@ -827,14 +825,6 @@ const steps = {
     }
     await sh('cmd audio set-ringer-mode NORMAL');
 
-    await lock();
-    await nobody('our own question, loud and on the whole screen', 30_000, async () => {
-      await mock('send', { template: 'checkin.ask', level: 2 });
-      await sleep(8000);
-      say(`in front: ${(await sh('dumpsys activity activities | grep -m1 topResumedActivity')).trim()}`);
-    });
-    await sh('input keyevent HOME');
-
     await sh('locksettings set-disabled true');
     await lock();
     await nobody('no lock at all, the screen goes on and dark again', 40_000, wake);
@@ -844,13 +834,37 @@ const steps = {
         await sh('input swipe 500 900 500 700 200');
       }
     });
-    await sh('locksettings set-disabled false');
     for (const [name, value] of Object.entries(before)) await sh(`settings put ${name} ${value}`);
 
-    await screenOff();
-    const walk = Date.now();
-    await somebody('a walk with steps', 170, () => Promise.all([leave([HOME[0] + 0.016 + 0.0024, HOME[1]], 2.2), playSteps(125_000)]));
-    await showNotes(walk);
+    await sh('locksettings set-disabled false');
+    await lock();
+    await nobody('our own question, loud and on the whole screen', 30_000, async () => {
+      await mock('send', { template: 'checkin.ask', level: 2 });
+      await sleep(8000);
+      say(`in front: ${(await sh('dumpsys activity activities | grep -m1 topResumedActivity')).trim()}`);
+    });
+    await sh(`input keyevent HOME; locksettings set-disabled ${hadNone}`);
+    await mock('config', { inactivity: { enabled: false }, question: false });
+  },
+
+  /** A phone that moves counts only when somebody walks with it: first in a car, and then on foot from there. */
+  async carried() {
+    await mock('config', { inactivity: { enabled: true }, question: true });
+    await settle();
+    let since = Date.now();
+    const signs = async () => (await calls('/device/activity', since)).map((c) => c.body.kind);
+    const said = (words) => until(async () => (await noted(since, words)).length > 0, 60_000, 1000);
+    const there = [HOME[0] + 0.018, HOME[1]];
+    await leave(there, 20);
+    result('driven about by a car: the phone has listened for steps', await said(/nobody walks with it/));
+    result('… and calls it nobody', !(await signs()).length);
+    since = Date.now();
+    // It listens again after four minutes.
+    const walk = go([there[0] + 0.0065, there[1]], 2.4);
+    await Promise.all([walk, playSteps(300_000)]);
+    result('on foot from there: somebody walks with it', await said(/somebody walks with it/));
+    result('… and that is a sign of the person', (await signs()).includes('motion'));
+    await showNotes(since);
     await mock('config', { inactivity: { enabled: false }, question: false });
   },
 
@@ -884,7 +898,7 @@ const steps = {
   /** Puts the phone back in order for the next one. */
   async tidy() {
     // In case the step with the lock was ended in the middle.
-    await sh(`locksettings clear --old ${PIN}; locksettings set-disabled false`);
+    await sh(`locksettings clear --old ${PIN}`);
     await screenOn();
     await airplane(false);
     await sh('svc wifi enable; svc data enable; settings put global low_power 0; cmd location set-location-enabled true');
