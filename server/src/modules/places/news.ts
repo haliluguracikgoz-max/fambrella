@@ -1,8 +1,8 @@
-import { and, asc, eq, gte, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
-import type { BusEvents } from '../../core/bus.ts';
 import type { Ctx } from '../../core/ctx.ts';
-import { placeAlerts, placeEvents, places, type PlaceRow } from '../../db/schema/index.ts';
+import { isCutOff } from '../../core/emergencies.ts';
+import { placeAlerts, placeEvents, type PlaceRow } from '../../db/schema/index.ts';
 import { followersTo } from '../trips/told.ts';
 import { turnWords } from './words.ts';
 
@@ -24,83 +24,35 @@ interface News extends Turn {
   followers: Set<string>;
 }
 
+/** Whose picture shows it, see `pictures.ts`. */
+interface Audience {
+  /** Null: the truth, for everybody but those who believe something else. */
+  believer: Member | null;
+  isMeant: (viewerId: string) => boolean;
+}
+
 /**
  * Writes down who came and went, for everybody who could see it, and tells those who asked for it. Belongs into the
  * transaction in which it was found out, so that nothing is told twice or forgotten.
  */
-export async function tell(ctx: Ctx, member: Member, turns: Turn[]): Promise<void> {
+export async function tell(ctx: Ctx, member: Member, turns: Turn[], audience: Audience): Promise<void> {
   const news: News[] = [];
   for (const turn of turns) {
-    const seenBy = await whoSaw(ctx, member, turn);
-    const one = await write(ctx, member, turn, seenBy, [member.id, ...seenBy]);
-    if (!one) continue;
-    news.push(one);
-    await ctx.bus.emit('place.event', {
-      eventId: one.eventId,
-      familyId: member.familyId,
-      memberId: member.id,
-      placeId: turn.place.id,
-      placeName: turn.place.name,
-      kind: turn.kind,
-      at: turn.at,
-      visibleTo: seenBy,
-    });
+    const one = await write(ctx, member, turn, audience);
+    if (one) news.push(one);
   }
-  await notify(ctx, member, news);
-}
-
-/**
- * A silent SOS is over, and whoever was left out of it hears of this person again. For them the phone was as good as
- * switched off: what is different from before has only just happened, and of the rest they learn nothing.
- */
-export async function catchUp(
-  ctx: Ctx,
-  { userId, memberIds, from, at }: BusEvents['silence.over'],
-): Promise<void> {
-  for (const member of await ctx.access.memberships(userId)) {
-    const seers = await whoSaw(ctx, member, { at, from, knownAt: at });
-    const rows = await ctx.db
-      .select({ event: placeEvents, place: places })
-      .from(placeEvents)
-      .innerJoin(places, eq(places.id, placeEvents.placeId))
-      .where(and(eq(placeEvents.memberId, member.id), gte(placeEvents.createdAt, from)))
-      .orderBy(asc(placeEvents.at));
-    const missed = new Map<string, { turn: Turn; seenBy: string[] }>();
-    for (const id of seers.filter((seer) => memberIds.includes(seer))) {
-      const unknown = rows.filter(({ event }) => !event.visibleTo.includes(id));
-      for (const [placeId, theirs] of Map.groupBy(unknown, ({ place }) => place.id)) {
-        const [first, last] = [theirs[0], theirs.at(-1)];
-        // Whoever left and came back is where they were.
-        if (!first || !last || first.event.kind !== last.event.kind) continue;
-        const { kind } = last.event;
-        const same = missed.get(`${placeId}:${kind}`);
-        if (same) same.seenBy.push(id);
-        else {
-          const turn = { place: last.place, kind, at, from, knownAt: at };
-          missed.set(`${placeId}:${kind}`, { turn, seenBy: [id] });
-        }
-      }
-    }
-    await ctx.db.transaction(async () => {
-      const news: News[] = [];
-      for (const { turn, seenBy } of missed.values()) {
-        const one = await write(ctx, member, turn, seenBy, seenBy);
-        if (one) news.push(one);
-      }
-      await notify(ctx, member, news);
-    });
-  }
+  await notify(ctx, member, news, audience);
 }
 
 /** Null when it was written already. */
-async function write(
-  ctx: Ctx,
-  { id: memberId, familyId }: Member,
-  turn: Turn,
-  seenBy: string[],
-  readers: string[],
-): Promise<News | null> {
+async function write(ctx: Ctx, member: Member, turn: Turn, audience: Audience): Promise<News | null> {
+  const { id: memberId, familyId } = member;
+  const { believer } = audience;
   const { place, kind, at } = turn;
+  const seenBy = await whoSaw(ctx, member, turn, audience);
+  // What somebody only believes is nothing for the person: they know better.
+  const readers = believer ? seenBy : [memberId, ...seenBy];
+  if (readers.length === 0) return null;
   const [event] = await ctx.db
     .insert(placeEvents)
     .values({
@@ -112,7 +64,11 @@ async function write(
       visibleTo: readers,
       createdAt: ctx.clock.now(),
     })
-    .onConflictDoNothing()
+    .onConflictDoUpdate({
+      target: [placeEvents.memberId, placeEvents.placeId, placeEvents.kind, placeEvents.at],
+      set: { visibleTo: sql`${placeEvents.visibleTo} || excluded.visible_to` },
+      setWhere: sql`not ${placeEvents.visibleTo} && excluded.visible_to`,
+    })
     .returning({ id: placeEvents.id });
   if (!event) return null;
   // Whoever follows a trip to this place hears of the arrival from the trip.
@@ -124,9 +80,22 @@ async function write(
     at,
     data: { placeId: place.id, name: place.name, kind: place.kind },
     visibleTo: followers.size > 0 ? seenBy.filter((id) => !followers.has(id)) : readers,
-    once: `place:${event.id}`,
+    evenFrozen: believer !== null,
+    once: ['place', event.id, ...(believer ? [believer.id] : [])].join(':'),
   });
   ctx.ws.toMembers(readers, { type: 'place.event', familyId, data: { id: event.id, memberId } });
+  if (!believer) {
+    await ctx.bus.emit('place.event', {
+      eventId: event.id,
+      familyId,
+      memberId,
+      placeId: place.id,
+      placeName: place.name,
+      kind,
+      at,
+      visibleTo: seenBy,
+    });
+  }
   return { ...turn, eventId: event.id, seenBy, followers };
 }
 
@@ -137,23 +106,23 @@ async function write(
 async function whoSaw(
   ctx: Ctx,
   member: Member,
-  { at, from, knownAt }: Pick<Turn, 'at' | 'from' | 'knownAt'>,
+  { at, from, knownAt }: Turn,
+  { believer, isMeant }: Audience,
 ): Promise<string[]> {
-  const seers: string[] = [];
-  for (const { subjectId, viewer, sightAt } of await ctx.shares.audience(member.userId)) {
-    if (subjectId !== member.id) continue;
-    const { view, since } = sightAt(knownAt);
-    if (view !== 'precise' || since > from) continue;
-    const views = [
-      await ctx.access.locationView(viewer, member, at),
-      await ctx.access.locationView(viewer, member, knownAt),
-    ];
-    if (views.every((one) => one === 'precise')) seers.push(viewer.id);
-  }
-  return seers;
+  // A picture of their own holds only what they may know.
+  const silences = believer ? [] : await ctx.emergencies.silences(member.userId);
+  const watchers = await ctx.shares.audience(member.userId);
+  return watchers
+    .filter(({ subjectId, viewer, sightAt }) => {
+      if (subjectId !== member.id || !isMeant(viewer.id)) return false;
+      const { view, since } = sightAt(knownAt);
+      if (view !== 'precise' || since > from) return false;
+      return !isCutOff(silences, viewer.id, at) && !isCutOff(silences, viewer.id, knownAt);
+    })
+    .map(({ viewer }) => viewer.id);
 }
 
-async function notify(ctx: Ctx, member: Member, news: News[]): Promise<void> {
+async function notify(ctx: Ctx, member: Member, news: News[], { believer }: Audience): Promise<void> {
   // A phone that was offline may tell of a whole day. Only what is still true is worth a sound: the last word about
   // each place, and for each receiver the newest of those they asked for. The rest is in the list and in the feed.
   const lastWords = new Map(news.map((one) => [one.place.id, one]));
@@ -175,7 +144,7 @@ async function notify(ctx: Ctx, member: Member, news: News[]): Promise<void> {
     const to: string[] = [];
     for (const receiver of family) {
       if (newest.get(receiver.id) !== one || one.followers.has(receiver.id)) continue;
-      if ((await ctx.access.locationView(receiver, member)) === 'precise') to.push(receiver.id);
+      if ((await ctx.shares.sight(receiver, member)).view === 'precise') to.push(receiver.id);
     }
     if (to.length === 0) continue;
     const { place, kind, eventId } = one;
@@ -184,6 +153,7 @@ async function notify(ctx: Ctx, member: Member, news: News[]): Promise<void> {
       familyId: member.familyId,
       to,
       about: member.id,
+      evenFrozen: believer !== null,
       channel: 'arrivals',
       ...turnWords(ctx, member, one.place, one),
       tag: `place:${member.id}`,
@@ -192,7 +162,7 @@ async function notify(ctx: Ctx, member: Member, news: News[]): Promise<void> {
       data: { placeId: place.id, memberId: member.id, kind },
       ttl: '12h',
       pref: 'arrivals',
-      once: `place:${eventId}`,
+      once: ['place', eventId, ...(believer ? [believer.id] : [])].join(':'),
     });
   }
 }

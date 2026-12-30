@@ -25,12 +25,20 @@ function connect(ws: WebSocket, accept: (socket: Socket) => Peer): void {
     else peer.message(data.toString());
   });
   ws.on('close', () => peer.closed());
-  ws.on('error', () => ws.terminate());
 }
 
 /** `/v1/device/ws` is the link to the phones, `/v1/ws` tells open screens what changed. */
 export async function registerSockets(app: App, { ctx, link, screens }: Server): Promise<void> {
-  await app.register(websocket, { options: { maxPayload: MAX_FRAME, perMessageDeflate: false } });
+  await app.register(websocket, {
+    options: { maxPayload: MAX_FRAME, perMessageDeflate: false },
+    // After a frame that is too large or broken the other end is told so by the close code. The rest is closed already.
+    errorHandler: () => {},
+  });
+  // Whoever is refused gets an answer instead of a connection, and after it nothing more comes. Without this word an app
+  // keeps the dead connection for its next request, which then fails: on a phone that would be every second one.
+  app.addHook('onSend', async (req, reply) => {
+    if (req.ws) reply.header('connection', 'close');
+  });
 
   await app.register(async (scope: App) => {
     scope.get(
