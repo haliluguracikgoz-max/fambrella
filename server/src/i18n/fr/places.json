@@ -1,5 +1,16 @@
 {
   "home": "Maison",
   "school": "École",
-  "work": "Travail"
+  "work": "Travail",
+  "arrivedHome": "{name} est à la maison",
+  "arrivedSchool": "{name} est à l’école",
+  "arrivedWork": "{name} est au travail",
+  "arrived": "{name} vient d’arriver",
+  "leftHome": "{name} a quitté la maison",
+  "leftSchool": "{name} a quitté l’école",
+  "leftWork": "{name} a quitté le travail",
+  "left": "{name} vient de partir",
+  "at": "{time}",
+  "placeAt": "{place} · {time}",
+  "tooMany": "Une famille peut avoir {count, plural, one {# lieu} other {# lieux}} au maximum. Supprimez d’abord un lieu où vous n’allez plus."
 }

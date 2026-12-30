@@ -1,0 +1,19 @@
+{
+  "@@locale": "fr",
+  "historyTitle": "Historique des positions",
+  "historyPlaces": "{day, select, other{{n, plural, one{{name} a été dans {n} lieu} other{{name} a été dans {n} lieux}}}}",
+  "historyMyPlaces": "{day, select, other{{n, plural, one{Vous avez été dans {n} lieu} other{Vous avez été dans {n} lieux}}}}",
+  "historyAlways": "{day, select, today{{place, select, home{{name} n’a pas quitté la maison} school{{name} n’a pas quitté l’école} other{{name} n’a pas quitté son travail}}} other{{place, select, home{{name} a passé la journée à la maison} school{{name} a passé la journée à l’école} other{{name} a passé la journée au travail}}}}",
+  "historyMeAlways": "{day, select, today{{place, select, home{Vous n’avez pas quitté la maison} school{Vous n’avez pas quitté l’école} other{Vous n’avez pas quitté votre travail}}} other{{place, select, home{Vous avez passé la journée à la maison} school{Vous avez passé la journée à l’école} other{Vous avez passé la journée au travail}}}}",
+  "historyMoving": "{day, select, other{{name} était en déplacement}}",
+  "historyMeMoving": "{day, select, other{Vous étiez en déplacement}}",
+  "historyNight": "Nuit",
+  "historyOnFoot": "À pied, {distance}",
+  "historyByVehicle": "En véhicule, {distance}",
+  "historyNoRecord": "Rien d’enregistré",
+  "historyUnnamed": "Lieu sans nom",
+  "historyPlus": "30 jours avec Plus",
+  "historyEmpty": "Rien d’enregistré ce jour-là",
+  "historyEmptyToday": "Encore rien aujourd’hui",
+  "historyEmptyBody": "Le téléphone était éteint, ou la position n’était pas partagée."
+}
