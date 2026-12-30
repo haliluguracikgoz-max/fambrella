@@ -1,19 +1,19 @@
 // A phone without its screens: what the native plugins do with the device token, also while the app is closed.
 
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { Refused } from './app.mjs';
 import { distance } from './geo.mjs';
-import { Inbox } from './inbox.mjs';
+import { Inbox, keep } from './inbox.mjs';
 import { Link } from './link.mjs';
 import { NoAnswer } from './net.mjs';
 import { iso, ms, sleep } from './time.mjs';
 
 const GUARDS = [
-  'notifications', 'location', 'backgroundLocation', 'exactAlarm', 'fullScreen', 'silentOverride', 'battery', 'motion', 'sms', 'unused',
+  'notifications', 'location', 'backgroundLocation', 'exactAlarm', 'fullScreen', 'silentOverride', 'battery', 'sms', 'unused',
 ];
 
-/** All that a stopped phone still says. */
-const EVEN_STOPPED = /^\/device\/(pause|sos)\b/;
+/** What the person presses goes out even while the protection is stopped, and once a day the configuration comes in. */
+const EVEN_STOPPED = /^\/device\/(pause|sos|actions|ok|checkins|config)\b/;
 
 /** All that may arrive on a phone while somebody next to it must not notice the silent SOS. */
 const UNNOTICED = ['config.changed', 'live.start', 'live.end', 'sos.reach', 'cancel'];
@@ -30,9 +30,20 @@ const CARD = {
   'timer.alert': ({ phone }) => [dial('Ara', phone)],
 };
 
+/**
+ * The id of the SOS that takes over from a "Yardım lazım" nobody answered. It is made from the button's token, so that the
+ * server knows the pair when it had taken the button and only the answer was lost.
+ */
+export function sosOfHelp(token) {
+  const id = createHash('sha256').update(`help:${token}`).digest().subarray(0, 16);
+  id[6] = (id[6] & 0x0f) | 0x80; // a UUID of version 8
+  id[8] = (id[8] & 0x3f) | 0x80;
+  return id.toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+}
+
 export class Phone {
   on = false;
-  paused = false; //              the person stopped the protection
+  stopped = false; //             the person stopped the protection
   config = null;
   skew = 0; //                    how wrong its clock is, in ms
   battery = { pct: 80, charging: false };
@@ -57,7 +68,7 @@ export class Phone {
   calls = []; //                  { at, method, path, body, status, answer }
   refusals = []; //               calls the phone made by itself that the server did not accept
   signedOut = false;
-  followUpMs = 20_000; //         after this time who was not reached gets the SOS as an SMS
+  smsAfter = { notRinging: '20 s', noReaction: '3 min' }; // of an SOS, see "When the phone sends SMS"
 
   #ahead = 0; //                  what it learned about its own clock
   #known = new Set();
@@ -73,6 +84,8 @@ export class Phone {
   #held = []; //                  held back while a silent SOS runs
   #reminded = new Map();
   #pace = null;
+  #lastFetch = 0;
+  #lastSos = null;
   #gone = false;
 
   constructor({ world, api, network, deviceId, deviceToken, patience = 1 }) {
@@ -114,18 +127,23 @@ export class Phone {
     else this.link.abandon();
   }
 
-  /** "Korumayı durdur": the last thing the server hears until the person switches it on again. */
+  /** "Korumayı durdur": from here on it says nothing by itself until the person switches it on again. */
   async pause() {
-    this.paused = true;
+    this.stopped = true;
     this.#goLive(null);
     this.link.close(); // so this one goes over HTTP
     await this.deliver('POST', '/device/pause', { at: this.iso(), paused: true });
   }
 
   async resume() {
-    this.paused = false;
+    this.stopped = false;
     await this.deliver('POST', '/device/pause', { at: this.iso(), paused: false });
     this.link.open();
+  }
+
+  /** An SOS only interrupts it. */
+  get paused() {
+    return this.stopped && !this.emergency;
   }
 
   /** The end of the simulation for this phone. */
@@ -133,6 +151,7 @@ export class Phone {
     this.on = false;
     this.#gone = true;
     this.#held = [];
+    this.stopped = false;
     this.#over();
     this.#goLive(null);
     this.link.close();
@@ -152,12 +171,15 @@ export class Phone {
     this.#ahead = Date.parse(serverTime) - this.world.now() - this.skew;
   }
 
-  /** What happens by itself as time goes by: reminders, a sign of life every 15 minutes. */
+  /** What happens by itself as time goes by: reminders, SMS, a sign of life every 15 minutes. */
   async tick() {
     if (!this.on || this.signedOut) return;
     this.#remind();
+    this.#sendDueSms();
     if (this.live && this.now() >= Date.parse(this.live.until)) this.#goLive(null);
-    if (this.now() - this.#lastSign >= ms('14.5 min')) await this.#quietly(this.heartbeat());
+    if (this.paused) {
+      if (this.now() - this.#lastFetch >= ms('1 d')) await this.#quietly(this.fetchConfig());
+    } else if (this.now() - this.#lastSign >= ms('14.5 min')) await this.#quietly(this.heartbeat());
   }
 
   // ------------------------------------------------------------------------------------------------ calls
@@ -175,14 +197,14 @@ export class Phone {
     };
     const link = () => this.link.call(method, path, body);
     const answer = this.link.ready ? await this.network.carry(link, http) : await this.network.carry(http);
-    this.calls.push({ at: this.iso(), method, path, body, status: answer.status, answer: answer.body });
-    if (answer.status === 401) this.#revoked();
+    keep(this.calls, { at: this.iso(), method, path, body, status: answer.status, answer: answer.body });
+    if (answer.status === 401 && answer.body?.error) this.#revoked(); // the sign-in page of a hotel is no refusal
     return answer;
   }
 
-  /** What must not be lost: tried again until there is an answer, in the order in which it happened. */
-  deliver(method, path, body, { key = path } = {}) {
-    const done = (this.#queues.get(key) ?? Promise.resolve()).then(() => this.#insist(method, path, body));
+  /** What must not be lost: tried again until there is an answer or the phone gives it up, in the order in which it happened. */
+  deliver(method, path, body, { key = path, giveUp } = {}) {
+    const done = (this.#queues.get(key) ?? Promise.resolve()).then(() => this.#insist(method, path, body, giveUp));
     this.#queues.set(key, done.catch(() => {}));
     return done;
   }
@@ -192,12 +214,14 @@ export class Phone {
     await Promise.all([...this.#queues.values(), this.#sending, this.#fetching]);
   }
 
-  async #insist(method, path, body) {
+  async #insist(method, path, body, giveUp) {
     for (let tries = 0; ; tries++) {
       while (!this.on || !this.network.online || (this.paused && !EVEN_STOPPED.test(path))) {
         if (this.#gone) throw new NoAnswer('this phone is gone');
+        if (giveUp?.aborted) break;
         await sleep('50 ms');
       }
+      if (giveUp?.aborted) throw new NoAnswer('given up');
       try {
         const answer = await this.ask(method, path, body);
         if (answer.status < 400) return answer.body;
@@ -221,11 +245,15 @@ export class Phone {
 
   fetchConfig() {
     this.#fetching ??= (async () => {
-      for (let tries = 0; tries === 0 || this.config.version < this.#newest; tries++) {
-        if (tries > 5) throw new Error(`Version ${this.#newest} was announced, but the configuration stays at ${this.config.version}`);
+      let stuck = 0;
+      do {
+        const before = this.config?.version;
         this.config = await this.deliver('GET', '/device/config');
         this.#setClock(this.config.serverTime);
-      }
+        this.#lastFetch = this.now();
+        stuck = this.config.version === before ? stuck + 1 : 0;
+        if (stuck > 5) throw new Error(`Version ${this.#newest} was announced, but the configuration stays at ${before}`);
+      } while (this.config.version < this.#newest);
       const { tracking, sos } = this.config;
       this.#goLive(tracking.live);
       if (this.emergency?.id === sos.activeId) this.emergency.known = true;
@@ -257,7 +285,7 @@ export class Phone {
 
   #receive(envelope, via) {
     if (!this.on) return;
-    this.deliveries.push({ at: this.now(), via, id: envelope.id, type: envelope.type });
+    keep(this.deliveries, { at: this.now(), via, id: envelope.id, type: envelope.type });
     if (this.deaf) return;
     this.receipt(envelope, 'delivered');
     if (this.#known.has(envelope.id)) return;
@@ -327,6 +355,7 @@ export class Phone {
     this.signedOut = true;
     this.#goLive(null);
     this.link.close();
+    if (this.emergency) this.#textSos(this.emergency); // it goes on without the internet
   }
 
   // ------------------------------------------------------------------------------------------------ the person's hands
@@ -344,20 +373,30 @@ export class Phone {
     if (pressed.kind === 'dial') return void this.dialled.push(pressed.phone);
     if (pressed.kind === 'link') return void this.opened.push(pressed.link);
     if (pressed.kind === 'snooze') return void this.#reminded.set(on.reminder.id, this.now() + ms(`${pressed.minutes} min`));
-    if (on.reminder) this.#reminded.set(on.reminder.id, Infinity);
+    if (on.reminder) {
+      this.#reminded.set(on.reminder.id, Infinity);
+      if (on.reminder.tag) this.reminderDone(on.reminder.tag);
+    }
     if (on === this.siren) this.siren = null;
-    const answer = this.deliver('POST', '/device/actions', {
-      token: pressed.token, at: this.iso(), ...(input !== undefined && { input }),
-    });
-    return pressed.id === 'help' ? this.#orSos(answer) : answer;
+    const call = { token: pressed.token, at: this.iso(), ...(input !== undefined && { input }) };
+    return pressed.id === 'help' ? this.#helpOrSos(call) : this.deliver('POST', '/device/actions', call);
   }
 
-  /** "Yardım lazım" never waits in silence: without an answer it becomes an SOS, which can also go out as an SMS. */
-  #orSos(answer) {
-    return new Promise((done, failed) => {
-      const late = setTimeout(() => done(this.sos()), this.config.sos.serverTimeoutMs);
-      answer.then(done, failed).finally(() => clearTimeout(late));
-    });
+  /**
+   * "Yardım lazım" never waits in silence: without an answer, or when the question is over, it becomes an SOS, which can
+   * also go out as an SMS.
+   */
+  async #helpOrSos(call) {
+    const button = new AbortController();
+    const late = setTimeout(() => button.abort(), this.config.sos.serverTimeoutMs);
+    const lost = new Promise((_, failed) => button.signal.addEventListener('abort', () => failed(new NoAnswer('too late'))));
+    try {
+      return await Promise.race([this.deliver('POST', '/device/actions', call, { giveUp: button.signal }), lost]);
+    } catch {
+      return await this.sos({ id: sosOfHelp(call.token) });
+    } finally {
+      clearTimeout(late);
+    }
   }
 
   /** "Buradayım" on the siren card: a receipt and the button at once, which is one answer. */
@@ -421,12 +460,13 @@ export class Phone {
     await this.#flush();
   }
 
-  /** While it is carried around: reports every 45 seconds or 75 metres, as the configuration says. */
+  /** While it is carried around: reports every 45 seconds or 75 metres, as the configuration says. At rest it is quiet. */
   async carry(spot, how) {
     this.put(spot, how);
     const { movingIntervalSec, movingDistanceM } = this.config.tracking;
     const last = this.#lastReport;
-    const due = !last || this.now() - last.at >= movingIntervalSec * 1000 || distance(last, spot) >= movingDistanceM;
+    const rests = last?.motion === 'still' && this.place.motion === 'still';
+    const due = !last || distance(last, spot) >= movingDistanceM || (!rests && this.now() - last.at >= movingIntervalSec * 1000);
     if (due) await Promise.all([this.report(), this.#fences()]);
   }
 
@@ -480,9 +520,15 @@ export class Phone {
     for (const reminder of this.config?.reminders ?? []) {
       const due = this.#reminded.get(reminder.id) ?? Date.parse(reminder.at);
       if (this.now() < due || this.now() >= Date.parse(reminder.expiresAt) || this.silent) continue;
-      this.#reminded.set(reminder.id, reminder.repeatEveryMin ? this.now() + ms(`${reminder.repeatEveryMin} min`) : Infinity);
+      const again = reminder.repeatEveryMin ? this.now() + ms(`${reminder.repeatEveryMin} min`) : Infinity;
+      this.#reminded.set(reminder.id, reminder.repeatUntil && again > Date.parse(reminder.repeatUntil) ? Infinity : again);
       this.rang.add({ type: reminder.kind, at: this.now(), reminder });
     }
+  }
+
+  /** Answered here or in the app: whatever has the same tag is quiet from now on, also without internet. */
+  reminderDone(tag) {
+    for (const reminder of this.config?.reminders ?? []) if (reminder.tag === tag) this.#reminded.set(reminder.id, Infinity);
   }
 
   // ------------------------------------------------------------------------------------------------ SOS
@@ -492,14 +538,12 @@ export class Phone {
   }
 
   /** The button was held. Comes back when the server knows, or when the SMS have been sent instead. */
-  async sos({ kind = 'sos', note = null } = {}) {
-    const sos = { id: randomUUID(), kind, note, at: this.iso(), told: null, reach: null, texted: new Set() };
+  async sos({ id = randomUUID(), kind = 'sos', note = null } = {}) {
+    const sos = { id, kind, note, at: this.iso(), told: null, reach: null, texted: new Set() };
+    sos.watch = setInterval(() => this.#sendDueSms(), 200);
+    clearInterval(this.emergency?.watch);
     this.emergency = sos;
-    if (this.paused) {
-      this.paused = false; // an SOS switches the protection on again
-      this.link.open();
-    }
-    sos.followUp = setTimeout(() => this.#followUp(sos), this.followUpMs);
+    if (this.stopped) this.link.open(); // for as long as it lasts
     await new Promise((done, failed) => {
       const late = setTimeout(() => this.#textSos(sos).then(done), this.config.sos.serverTimeoutMs);
       this.#tellSos(sos).then(() => done(clearTimeout(late)), (refused) => this.#textSos(sos).then(() => failed(refused)));
@@ -520,10 +564,20 @@ export class Phone {
     await this.deliver('POST', `/device/sos/${id}/end`, { reason }, { key: '/device/sos' });
   }
 
+  /** "Yanlışlıkla bastım" up to ten minutes after "Güvendeyim". */
+  async mistake() {
+    await this.deliver('POST', `/device/sos/${this.#lastSos}/end`, { reason: 'mistake' }, { key: '/device/sos' });
+  }
+
   #over() {
-    clearTimeout(this.emergency?.followUp);
+    if (!this.emergency) return;
+    clearInterval(this.emergency.watch);
+    this.#lastSos = this.emergency.id;
     this.emergency = null;
     this.#release();
+    if (!this.stopped) return;
+    this.#goLive(null);
+    this.link.close();
   }
 
   /** Nobody needs to be careful any more: what was held back shows itself now. */
@@ -555,9 +609,18 @@ export class Phone {
     this.#quietly(this.#tellSos(sos));
   }
 
-  /** Twenty seconds after the start: everybody if nobody was reached, otherwise those who were not, unless it is silent. */
-  #followUp(sos) {
-    if (!sos.reach?.reached.length) this.#textSos(sos);
-    else if (sos.kind !== 'silent') this.#textSos(sos, (number) => sos.reach.unreached.some(({ phone }) => phone === number));
+  /**
+   * Twenty seconds after the start: everybody if nobody was reached, otherwise those who were not, unless it is silent.
+   * Three minutes after the start: everybody if nobody has reacted, because a phone that rings unheard is no help.
+   */
+  #sendDueSms() {
+    const sos = this.emergency;
+    if (!sos) return;
+    const { reached = [], unreached = [], seen = [], coming = [] } = sos.reach ?? {};
+    const goneBy = this.now() - Date.parse(sos.at);
+    if (goneBy >= ms(this.smsAfter.noReaction) && !seen.length && !coming.length) this.#textSos(sos);
+    if (goneBy < ms(this.smsAfter.notRinging)) return;
+    if (!reached.length) this.#textSos(sos);
+    else if (sos.kind !== 'silent') this.#textSos(sos, (number) => unreached.some(({ phone }) => phone === number));
   }
 }

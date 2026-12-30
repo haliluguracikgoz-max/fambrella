@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, before, beforeEach, describe, it } from 'node:test';
 import { Link } from '../lib/link.mjs';
 import { shift } from '../lib/geo.mjs';
+import { sosOfHelp } from '../lib/phone.mjs';
 import { ms, sleep } from '../lib/time.mjs';
 import { mockServer, newPhone, world } from './mock.mjs';
 
@@ -197,6 +198,21 @@ describe('hands', () => {
     await phone.world.pass('2 min');
     await phone.rang.next('dose');
   });
+
+  it('stops ringing after a while, although nobody has answered', async () => {
+    await server.control('config', { reminder: 60, every: 10, until: 25 });
+    await phone.configured(({ reminders }) => reminders.length === 1);
+    await phone.world.pass('60 min', { step: '1 min' });
+    assert.equal(phone.rang.all('dose').length, 3);
+  });
+
+  it('is quiet when it was answered in the app before', async () => {
+    await server.control('config', { reminder: 60 });
+    await phone.configured(({ reminders }) => reminders.length === 1);
+    phone.reminderDone(phone.config.reminders[0].tag);
+    await phone.world.pass('20 min');
+    await phone.rang.none('dose', { during: 0 });
+  });
 });
 
 describe('SOS', () => {
@@ -275,19 +291,36 @@ describe('ringing', () => {
 });
 
 describe('a stopped protection', () => {
-  it('sends nothing, still rings its own reminders, and an SOS switches it on again', async () => {
+  const after = (path) => phone.calls.slice(phone.calls.findIndex((call) => call.path === path) + 1).map((call) => call.path);
+
+  it('says nothing by itself and rings its own reminders, and what the person presses still goes out', async () => {
     await server.control('config', { 'tracking.enabled': true, reminder: 60 });
     await phone.configured(({ reminders }) => reminders.length === 1);
-    await phone.pause().catch(() => {}); // the mock server does not know this call yet
+    await phone.pause();
     await phone.goTo(HOME);
     await phone.use();
     await phone.world.pass('20 min');
-    const after = phone.calls.slice(phone.calls.findIndex(({ path }) => path === '/device/pause') + 1);
-    assert.deepEqual(after.map(({ path }) => path), []);
-    await phone.rang.next('dose');
+    assert.deepEqual(after('/device/pause'), []);
+    await phone.press(await phone.rang.next('dose'), 'Aldım');
+    assert.deepEqual(after('/device/pause'), ['/device/actions']);
+  });
+
+  it('fetches the configuration once a day, because the reminders reach only a week', async () => {
+    await phone.pause();
+    await phone.world.pass('3 d', { step: '6 h' });
+    assert.deepEqual(after('/device/pause'), ['/device/config', '/device/config', '/device/config']);
+  });
+
+  it('is only interrupted by an SOS', async () => {
+    await phone.pause();
+    phone.link.diary.clear();
     await phone.sos();
-    assert.equal(phone.paused, false);
     await phone.link.diary.next('welcome');
+    await phone.goTo(HOME);
+    assert.equal((await server.calls('locations')).length > 0, true);
+    await phone.safe();
+    assert.equal(phone.paused, true);
+    assert.equal(phone.link.ready, false);
   });
 });
 
@@ -295,10 +328,11 @@ describe('an SMS', () => {
   const start = async (options) => {
     await server.control('config', { 'sos.serverTimeoutMs': 300 });
     await phone.configured(({ sos }) => sos.serverTimeoutMs === 300);
-    phone.followUpMs = 400;
+    phone.smsAfter = { notRinging: 400, noReaction: 900 };
     return phone.sos(options);
   };
-  const reach = (reached, unreached) => send('sos.reach', { sosId: phone.emergency.id, 'data.reached': reached, 'data.unreached': unreached });
+  const reach = (reached, unreached, seen = reached) =>
+    send('sos.reach', { sosId: phone.emergency.id, 'data.reached': reached, 'data.unreached': unreached, 'data.seen': seen, 'data.coming': [] });
   const NERMIN = { memberId: 'm-nermin', name: 'Nermin', phone: '+90 555 000 00 02' };
 
   it('goes to everybody when nobody was reached in time', async () => {
@@ -321,15 +355,45 @@ describe('an SMS', () => {
     assert.equal(phone.sms.length, 0);
   });
 
-  it('follows "Yardım lazım" when the server does not answer', async () => {
+  it('goes to everybody when all phones ring and nobody reacts', async () => {
+    await start();
+    await reach(['m-mehmet', 'm-nermin'], [], []);
+    await sleep(600);
+    assert.equal(phone.sms.length, 0);
+    await sleep(600);
+    assert.equal(phone.sms.length, 2);
+  });
+});
+
+describe('"Yardım lazım"', () => {
+  const ask = async (more) => {
     await server.control('config', { 'sos.serverTimeoutMs': 300 });
     await phone.configured(({ sos }) => sos.serverTimeoutMs === 300);
-    await send('checkin.ask');
-    const question = await phone.envelopes.next('checkin.ask');
+    await send('checkin.ask', more);
+    return phone.envelopes.next('checkin.ask');
+  };
+
+  it('becomes an SOS when the server does not answer, and then goes out as an SMS too', async () => {
+    const question = await ask();
     phone.network.lose();
     const sos = await phone.press(question, 'Yardım lazım');
-    assert.equal(sos.kind, 'sos');
+    assert.equal(sos.id, sosOfHelp(question.data.helpToken));
     assert.equal(phone.sms.length, 2);
+    phone.network.back();
+    await phone.settled();
+    assert.equal(phone.calls.filter(({ path }) => path === '/device/actions').length, 0, 'the button was given up');
+  });
+
+  it('becomes an SOS when the question is over', async () => {
+    const question = await ask();
+    question.notify.actions.find(({ id }) => id === 'help').token = 'expired';
+    const sos = await phone.press(question, 'Yardım lazım');
+    assert.equal(sos.id, sosOfHelp('expired'));
+    assert.equal((await server.control('state')).sos.id, sos.id);
+  });
+
+  it('gives that SOS the id both sides can work out', () => {
+    assert.equal(sosOfHelp('help-checkin-1'), '708c72d2-29aa-8f73-bd5a-0bb46451b1d9');
   });
 });
 

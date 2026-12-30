@@ -1,6 +1,7 @@
 // The app with its user session: signs in with an e-mail code, refreshes its token, calls the API.
 
 import { randomUUID } from 'node:crypto';
+import { keep } from './inbox.mjs';
 import { NoAnswer } from './net.mjs';
 import { ms, sleep } from './time.mjs';
 
@@ -37,8 +38,15 @@ export class App {
   /** The whole way in: the address, the code from the mail, done. Returns `AuthResult`. */
   async signIn(email) {
     const seen = (await this.dev.mail(email)).map(({ at }) => at);
-    await this.post('/auth/otp', { email, lang: this.lang });
+    await this.askForCode(email);
     return this.verify(email, await this.dev.code(email, seen));
+  }
+
+  /** Whoever asks again within a minute has to wait for the rest of it. */
+  async askForCode(email) {
+    const { status, body } = await this.ask('POST', '/auth/otp', { email, lang: this.lang });
+    if (status === 429) await this.world.wait(`${body.error.details.retryAfterSec} s`);
+    if (status >= 400) await this.post('/auth/otp', { email, lang: this.lang });
   }
 
   async verify(email, code) {
@@ -127,7 +135,7 @@ export class App {
         ...(this.session && { authorization: `Bearer ${this.session.accessToken}` }),
       },
     });
-    this.seen.push({ what: `${method} ${path}`, status: answer.status, body: answer.body });
+    keep(this.seen, { at: this.world.now(), what: `${method} ${path}`, status: answer.status, body: answer.body });
     return answer;
   }
 

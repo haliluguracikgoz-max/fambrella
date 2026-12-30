@@ -59,9 +59,11 @@ export class World {
   #ahead = 0;
   #dev;
 
-  constructor({ dev = null, zone = 'Europe/Istanbul' } = {}) {
+  /** `movable`: whether the clock of this server may be moved, or time has to go by. */
+  constructor({ dev = null, zone = 'Europe/Istanbul', movable = dev !== null } = {}) {
     this.#dev = dev;
     this.zone = zone;
+    this.movable = movable;
   }
 
   now() {
@@ -95,6 +97,11 @@ export class World {
       left -= part;
       await Promise.all([...this.phones].map((phone) => phone.tick()));
     }
+  }
+
+  /** Something takes this long, and nobody minds how it goes by. */
+  wait(duration) {
+    return this.movable ? this.pass(duration) : sleep(duration);
   }
 
   /** On to the next moment at which the clocks on the wall show this time. */

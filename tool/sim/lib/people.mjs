@@ -11,13 +11,13 @@ import { World } from './time.mjs';
 
 /** The fictional people. Their numbers belong to nobody. */
 export const CAST = {
-  ayse: { name: 'Ayşe', number: '+90 555 000 00 01' },
-  mehmet: { name: 'Mehmet', number: '+90 555 000 00 02' },
-  zeynep: { name: 'Zeynep', number: '+90 555 000 00 03' },
-  can: { name: 'Can', number: '+90 555 000 00 04' },
-  nermin: { name: 'Nermin', number: '+90 555 000 00 05' },
-  kemal: { name: 'Kemal', number: '+90 555 000 00 06' },
-  elif: { name: 'Elif', number: '+90 555 000 00 07' },
+  ayse: { name: 'Ayşe', number: '+905550000001' },
+  mehmet: { name: 'Mehmet', number: '+905550000002' },
+  zeynep: { name: 'Zeynep', number: '+905550000003' },
+  can: { name: 'Can', number: '+905550000004' },
+  nermin: { name: 'Nermin', number: '+905550000005' },
+  kemal: { name: 'Kemal', number: '+905550000006' },
+  elif: { name: 'Elif', number: '+905550000007' },
 };
 
 /** A phone or tablet with the app on it. The screens and the native part share its network. */
@@ -133,8 +133,9 @@ export class Person {
     return this.post('/invites', { role, ...more });
   }
 
-  async join(code, { shareWith = 'all', mode = 'precise' } = {}) {
-    const state = await this.app.post(`/invites/${code}/accept`, { displayName: this.name, shareWith, mode });
+  /** `mode` is towards everybody. Whoever wants to choose joins with `off` and shares with some of them afterwards. */
+  async join(code, { mode = 'precise' } = {}) {
+    const state = await this.app.post(`/invites/${code}/accept`, { displayName: this.name, mode });
     Object.assign(this, { fid: state.family.id, id: state.me });
     return state;
   }

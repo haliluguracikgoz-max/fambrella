@@ -32,6 +32,7 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
   const database = `sim_${CHECKOUT}_${purpose}`.toLowerCase().replace(/\W/g, '_');
   port ??= await freePort();
   const api = `http://127.0.0.1:${port}`;
+  if (await answers(api)) throw new Error(`Another server is running on port ${port} already`);
   const settings = {
     ...process.env,
     APP_ENV: 'development',
