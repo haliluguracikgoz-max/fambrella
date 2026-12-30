@@ -28,6 +28,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.BufferOverflow
@@ -42,6 +43,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -1055,16 +1057,17 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         }
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
+    @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
     private fun watch() {
         // Without a delay, because the outbox tells the end of old calls as soon as it has started.
         scope.launch(start = CoroutineStart.UNDISPATCHED) { outbox.ends.collect { onEnd(it.call, it.delivery) } }
+        scope.launch { screens.visible.collect { if (it) onAppVisible() } }
         scope.launch {
+            // While the protection is stopped nobody tells this phone what the person has changed in the app. It asks
+            // once the app is there or gone, not for every screen that comes and goes.
             var before = false
-            screens.visible.collect { visible ->
-                if (visible) onAppVisible()
-                // The person may have changed a reminder in the app, and nobody else tells this phone.
-                if (_paused.value && (visible || before)) launch { keeper.fetch() }
+            screens.visible.debounce(FLICKER_MS).collect { visible ->
+                if (_paused.value && (visible || before)) keeper.fetch()
                 before = visible
             }
         }
@@ -1269,6 +1272,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         const val ALIVE_MS = 4 * 60_000L
         const val HOLE_MS = 30 * 60_000L
         const val SETTLE_MS = 20_000L
+
+        /** One screen has gone and the next one comes. Short, because Android soon freezes an app that nobody sees. */
+        const val FLICKER_MS = 2_000L
         const val TELL_AGAIN_MS = 6 * 3600_000L
         const val LOOK_TOLERANCE_MS = 60_000L
         const val NOTICE_CALM_MS = 10_000L
