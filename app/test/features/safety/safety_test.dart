@@ -80,11 +80,12 @@ void main() {
     tester,
     app,
   ) async {
+    var saved = safetyJson();
     app.server
-      ..answer('GET $_kemal', safetyJson())
+      ..on('GET $_kemal', (_) => saved)
       ..on('PUT $_kemal', (request) async {
         await Future<void>.delayed(const Duration(seconds: 1));
-        return request.body;
+        return saved = request.body! as Json;
       });
     await app.open(tester, path: '/member/kemal/safety');
     await tester.settle();
@@ -94,12 +95,16 @@ void main() {
     await tester.settle();
     await tester.tap(find.text('Kaydet'));
     await tester.pump(const Duration(milliseconds: 200));
-    app.router.push(Links.emergency).ignore();
+    // It was held on the widget, and the app opens its page.
+    app.phone.alert.setSos(
+      const SosProgress(id: 'mine', kind: SosKind.sos, stage: SosStage.sending),
+    );
+    app.phone.core.emit(LinkOpened(Links.sos('mine')));
     await tester.settle();
     await tester.pump(const Duration(seconds: 1));
     await tester.settle();
     expect(app.server.called('PUT $_kemal'), hasLength(1));
-    expect(app.path, Links.emergency);
+    expect(app.path, Links.sos('mine'));
 
     app.router.pop();
     await tester.settle();

@@ -5,7 +5,6 @@ import 'package:fambrella/core/l10n/language_controller.dart';
 
 import '../domain/chat/chat_samples.dart';
 import '../features/simple/simple_samples.dart';
-import '../support/app.dart';
 
 /// "Used the phone" ends the alarm about somebody who does not move. So only what a
 /// person did may count, never what appeared on the screen by itself.

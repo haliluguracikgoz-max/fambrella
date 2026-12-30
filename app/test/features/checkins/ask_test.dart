@@ -61,12 +61,16 @@ void main() {
     await tester.settle();
     app.router.push(askPath('kemal')).ignore();
     await tester.pump(const Duration(milliseconds: 300));
-    app.router.push(Links.emergency).ignore();
+    // It was held on the widget, and the app opens its page.
+    app.phone.alert.setSos(
+      const SosProgress(id: 'mine', kind: SosKind.sos, stage: SosStage.sending),
+    );
+    app.phone.core.emit(LinkOpened(Links.sos('mine')));
     await tester.settle();
     await tester.pump(const Duration(seconds: 1));
     await tester.settle();
     expect(app.server.called(_ask), hasLength(1));
-    expect(app.path, Links.emergency);
+    expect(app.path, Links.sos('mine'));
   });
 
   testApp('a second tap shows the question that is open', (tester, app) async {
@@ -515,12 +519,20 @@ void main() {
       await openMe(tester, app);
       await tester.tap(find.text('İyiyim'));
       await tester.pump(const Duration(milliseconds: 200));
-      app.router.push(Links.emergency).ignore();
+      // It was held on the widget, and the app opens its page.
+      app.phone.alert.setSos(
+        const SosProgress(
+          id: 'mine',
+          kind: SosKind.sos,
+          stage: SosStage.sending,
+        ),
+      );
+      app.phone.core.emit(LinkOpened(Links.sos('mine')));
       await tester.settle();
       await tester.pump(const Duration(seconds: 1));
       await tester.settle();
       expect(app.server.called('POST $familyPath/ok'), hasLength(1));
-      expect(app.path, Links.emergency);
+      expect(app.path, Links.sos('mine'));
       expect(find.text('Ailene haber verildi'), findsNothing);
     });
 
