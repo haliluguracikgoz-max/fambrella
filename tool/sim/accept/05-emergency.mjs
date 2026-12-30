@@ -131,7 +131,7 @@ export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
     }
   });
 
-  proves('signing out', async ({ household }) => {
+  proves('signing out', async ({ household, world }) => {
     const { ayse, mehmet } = await household(FAMILY);
     await mehmet.phone.goTo(AT.work);
     const { id } = await mehmet.phone.sos();
@@ -140,6 +140,7 @@ export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
     await soon(async () => near((await sosOf(ayse, id))?.point, AT.karakoy), { within: '11 s' });
     await mehmet.phone.safe();
     await ends(ayse, id);
+    await world.pass('2 min'); // the phone still hears the answer to its last call
     await soon(() => assert.equal(mehmet.phone.signedOut, true));
   });
 
