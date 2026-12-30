@@ -133,6 +133,9 @@ class AlertsTest {
         """{"v":1,"id":"$id","type":"$type","priority":"critical","memberId":"$from","notify":{"channel":"sos","title":"Başlık","body":"","tag":"$tag"},"data":$data}""",
     )!!
 
+    private fun call(id: String, from: String) =
+        envelope("siren.start", """{"sirenId":"$id","ringSec":60,"answerToken":"a"}""", id, "siren:$id", from)
+
     private val siren = envelope("siren.start", """{"sirenId":"s","ringSec":60,"answerToken":"a"}""")
     private val sos = envelope("sos.start", """{"sosId":"o","kind":"sos","comingToken":"c","seenToken":"n"}""")
 
@@ -231,13 +234,24 @@ class AlertsTest {
     }
 
     @Test fun `a new call of the same person takes the place of the old one`() = story { w ->
-        fun call(id: String, from: String) = envelope("siren.start", """{"sirenId":"$id","ringSec":60,"answerToken":"a"}""", id, "siren:$id", from)
         arrives(w, call("s1", "m-ayse"))
         arrives(w, call("s2", "m-mehmet"))
         pass(90)
         arrives(w, call("s3", "m-ayse"))
         assertEquals(setOf("siren:s2", "siren:s3"), w.notifications.keys)
         assertEquals("siren:s3", w.alerts.board.value.top?.key)
+        // One that is taken back before it arrives takes nobody's place.
+        w.alerts.over("siren:s4")
+        arrives(w, call("s4", "m-ayse"))
+        assertEquals(setOf("siren:s2", "siren:s3"), w.notifications.keys)
+    }
+
+    @Test fun `a new call while the old one still rings neither stops the sound nor closes the card`() = story { w ->
+        arrives(w, call("s1", "m-ayse"))
+        pass(9)
+        arrives(w, call("s2", "m-ayse"))
+        assertEquals(listOf("0s rings siren:s1", "10s rings siren:s2"), w.diary)
+        assertEquals(setOf("siren:s2"), w.notifications.keys)
     }
 
     @Test fun `answered on another device it is quiet here, but not a card that was answered here`() = story { w ->

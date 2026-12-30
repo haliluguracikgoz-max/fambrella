@@ -26,8 +26,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     duration: FbMotion.open,
     value: _hasOpened ? 1 : 0,
   );
-  String? _selectedId;
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -51,17 +49,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ref.read(locationsProvider).valueOrNull?.value ?? const Locations();
 
   void _select(String? id) {
-    setState(() => _selectedId = id == _selectedId ? null : id);
-    final at = _locations[_selectedId ?? '']?.at;
+    final lit = id == ref.read(litMemberProvider) ? null : id;
+    ref.read(litMemberProvider.notifier).light(lit);
+    final at = _locations[lit ?? '']?.at;
     if (at != null) {
       _map.move(MapAt(at));
-    } else if (_selectedId == null) {
+    } else if (lit == null) {
       _showEveryone();
     }
     if (!_sheet.isAttached) return;
     unawaited(
       _sheet.animateTo(
-        _selectedId == null ? _sheetSizes.first : _sheetSizes[1],
+        lit == null ? _sheetSizes.first : _sheetSizes[1],
         duration: context.reduceMotion
             ? const Duration(milliseconds: 1)
             : FbMotion.fast,
@@ -79,11 +78,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final family = ref.watch(familyNowProvider);
+    final lit = ref.watch(litMemberProvider);
     final locations =
         ref.watch(locationsProvider).valueOrNull?.value ?? const Locations();
     // The first positions decide where the map looks, later ones do not move it.
     ref.listen(locationsProvider, (before, now) {
-      if (before?.valueOrNull == null && _selectedId == null) _showEveryone();
+      if (before?.valueOrNull == null && lit == null) _showEveryone();
     });
     final words = ref.watch(wordsProvider);
     final height = MediaQuery.sizeOf(context).height;
@@ -106,7 +106,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 items: [
                   for (final module in ref.watch(featureModulesProvider))
                     ...?module.mapLayer?.call(context, ref),
-                  if (family != null) ..._people(family, locations),
+                  if (family != null) ..._people(family, locations, lit),
                 ],
               ),
             ),
@@ -121,7 +121,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: HomeSheet(
                 controller: _sheet,
                 sizes: _sheetSizes,
-                selectedId: _selectedId,
+                selectedId: lit,
                 onSelected: _select,
               ),
             ),
@@ -129,7 +129,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               alignment: Alignment.topCenter,
               child: FbCanopy(
                 opening: _opening,
-                selectedId: _selectedId,
+                selectedId: lit,
                 onSelected: _select,
                 onInvite: family?.canManage ?? false
                     ? () => context.push(Links.inviteSomebody)
@@ -158,7 +158,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ? const MapAt(GeoPoint(41, 29), zoom: 4)
       : MapFit([for (final place in locations.items.values) place.at]);
 
-  List<MapPerson> _people(FamilyState family, Locations locations) => [
+  List<MapPerson> _people(
+    FamilyState family,
+    Locations locations,
+    String? lit,
+  ) => [
     for (final member in family.active)
       if (locations[member.id] case final place?)
         MapPerson(
@@ -168,7 +172,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           colorIndex: member.colorIndex,
           photoUrl: member.photoUrl,
           state: member.avatarState,
-          isLit: member.id == _selectedId,
+          isLit: member.id == lit,
           approximateRadiusM: place.approximate ? place.radiusM : null,
           accuracyM: place.point.accuracy,
           onTap: () => _select(member.id),
