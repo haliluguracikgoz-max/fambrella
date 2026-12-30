@@ -15,6 +15,7 @@ const STATES = {
   noSignal: { icon: 'cellSignalSlash', dim: true },
   phoneOff: { icon: 'power', dim: true },
   hidden: { icon: 'gpsSlash', dim: true },
+  paused: { icon: 'pause', fill: true, dim: true },
   sos: { icon: 'siren', fill: true, sos: true },
   // While an emergency or a siren runs: has it reached this person?
   waiting: { dim: true },
@@ -137,6 +138,12 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
   const toggle = (on, { locked } = {}) => `<span class="switch${on ? ' on' : ''}${locked ? ' locked' : ''}"></span>`;
   const check = (on) => `<span class="check${on ? ' on' : ''}">${on ? icon('check', { size: 16 }) : ''}</span>`;
 
+  /** One of several, exactly one is on. */
+  const choice = (title, { on = false, sub = '' } = {}) => `<div class="choice" data-tap><span class="radio${on ? ' on' : ''}"></span><span class="texts"><span class="body">${title}</span>${sub ? `<span class="caption soft">${sub}</span>` : ''}</span></div>`;
+
+  /** On a map without the canopy: it fades into the ground under the clock, round buttons float on the line at 20. */
+  const mapBar = (trail = '') => `<div class="veil"></div><div class="float" style="inset-inline-start:20px">${iconButton('arrowLeft', { floating: true })}</div>${trail ? `<div class="float" style="inset-inline-end:20px">${trail}</div>` : ''}`;
+
   /** A page with a back arrow and a large title below it. */
   const page = ({ title, sub, actions = '', body = '', bottom = '', time, lined }) => `${statusbar(time)}<div class="page">
     <div class="bar">${iconButton('arrowLeft')}<span style="flex:1"></span>${actions}</div>
@@ -163,5 +170,5 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
     }).join('')}</div>`;
   }
 
-  return { lang, dark, scale, rtl, t, name, icon, avatar, stack, canopy, marker, map, statusbar, gesture, tabs, iconButton, round, rounds, button, chip, segments, row, hair, group, toggle, check, page, root, picture, mood, logo, BRAND };
+  return { lang, dark, scale, rtl, t, name, icon, avatar, stack, canopy, marker, map, statusbar, gesture, tabs, iconButton, round, rounds, button, chip, segments, row, hair, group, toggle, check, choice, mapBar, page, root, picture, mood, logo, BRAND };
 }

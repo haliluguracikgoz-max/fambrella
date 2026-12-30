@@ -16,12 +16,16 @@ Future<List<Override>> prepareApp(AppConfig config) async {
   final database = await AppDatabase.open();
   final settings = await SettingsStore.load(database);
   const sessions = SecureSessionStore();
-  final saved = await sessions.read();
+  final (saved, isEnded) = await (
+    sessions.read(),
+    isEndedElsewhere(FbCore.instance),
+  ).wait;
   return [
     ...appOverrides,
     appConfigProvider.overrideWithValue(config),
     settingsStoreProvider.overrideWithValue(settings),
-    savedSessionProvider.overrideWithValue(saved),
+    savedSessionProvider.overrideWithValue(isEnded ? null : saved),
+    endedElsewhereProvider.overrideWithValue(isEnded),
     sessionStoreProvider.overrideWithValue(sessions),
     cacheStoreProvider.overrideWithValue(DatabaseCacheStore(database)),
     outboxStoreProvider.overrideWithValue(DatabaseOutboxStore(database)),

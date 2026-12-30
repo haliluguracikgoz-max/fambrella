@@ -1,24 +1,39 @@
 {
   "@@locale": "en",
-  "authWelcomeTitle": "Your family, under one umbrella",
-  "authWelcomeBody": "See where your loved ones are, know that they’re well, and reach each other when it matters.",
+  "authWelcomeTitle": "The whole family under one umbrella",
+  "authWelcomeBody": "Where is everyone, are they well, do they need anything? One look tells you.",
   "authStart": "Continue with email",
+  "authTerms": "By continuing you accept the <terms>terms of use</terms>. The <privacy>privacy policy</privacy> explains how we protect your data.",
+  "@authTerms": {
+    "description": "Below the first button. The words between <terms> and <privacy> are links; keep both pairs of marks."
+  },
   "authLanguage": "Language",
   "authEmailTitle": "Your email address",
   "authEmailBody": "We’ll send you a six-digit code to sign in. No password.",
-  "authEmailField": "Email",
-  "authEmailInvalid": "This address looks incomplete. Please check it.",
+  "authEmailHint": "name@example.com",
+  "authEmailInvalid": "This address looks incomplete.",
+  "authWhichTitle": "Which address is right?",
+  "authWhichBetter": "Did you mean this one?",
+  "authWhichTyped": "The one you typed",
   "authSendCode": "Send code",
   "authCodeTitle": "Enter the code",
-  "authCodeBody": "We sent a code to {email}. It’s valid for 10 minutes.",
+  "authCodeBody": "We sent it to {email}. It’s valid for 10 minutes.",
+  "authCodeSoon": "It can take a minute to arrive.",
+  "authCodeLate": "Nothing yet? Have a look in your spam folder.",
+  "authCodeWrong": "{n, plural, =1{That code is wrong. You have one try left.} other{That code is wrong. You have {n} tries left.}}",
+  "authCodeDead": "This code no longer works. Please ask for a new one.",
   "authResend": "Send a new code",
-  "authResendIn": "New code in {time}",
-  "@authResendIn": {
-    "description": "Counts down until a new code may be asked for: 0:42."
-  },
   "authResent": "A new code is on its way",
-  "authOtherEmail": "Use another email",
-  "authNoMail": "If it doesn’t arrive, check your spam folder.",
-  "authRemovedTitle": "This phone was signed out",
-  "authRemovedBody": "The session was ended from another phone or by a family admin."
+  "authOtherEmail": "Change the address",
+  "authAgainTitle": "Sign in again",
+  "authAgainBody": "To continue, let us send a new code to your email.",
+  "authAgainProtected": "To continue, let us send a new code to your email. SOS, siren and reminders keep working in the meantime.",
+  "@authAgainProtected": {
+    "description": "The server wants a new code. What protects the person goes on without the screens."
+  },
+  "authLeave": "Sign out on this phone",
+  "authLeaveTitle": "Sign out on this phone?",
+  "authLeaveBody": "SOS, siren, location and reminders stop on this phone.",
+  "authRemovedTitle": "This phone was signed out from another device",
+  "authRemovedBody": "SOS, siren and location no longer work here."
 }
