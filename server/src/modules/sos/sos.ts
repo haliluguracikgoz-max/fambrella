@@ -47,9 +47,12 @@ const KEPT = '90d';
  * Somebody needs help. The call may come twice at the same moment, hours late, from another device of theirs, or
  * when it is all over. In the end everybody who may know has heard of it as often as they should.
  */
-export function help(ctx: Ctx, { id: deviceId, userId }: DeviceCaller, call: HelpCall): Promise<Sos[]> {
+export function help(ctx: Ctx, { id: deviceId, userId }: DeviceCaller, heard: HelpCall): Promise<Sos[]> {
   return ctx.db.transaction(async () => {
     await inTurn(ctx, userId);
+    // Whoever tests the app for a shop shares the account with others, and the numbers are nobody else's business.
+    const isShared = heard.smsSentTo.length > 0 && (await ctx.accounts.isReview(userId));
+    const call = isShared ? { ...heard, smsSentTo: [] } : heard;
     const known = await find(ctx, userId, call.id);
     if (known && known.sos.userId !== userId) throw new AppError('conflict');
     if (known && !isOpen(known)) return ownView(ctx, known);
@@ -376,7 +379,7 @@ export function end(
 /** From the phone, which has asked for its own lock. */
 export function endFromPhone(
   ctx: Ctx,
-  { userId }: DeviceCaller,
+  { userId }: Pick<DeviceCaller, 'userId'>,
   id: string,
   reason: 'safe' | 'mistake',
 ): Promise<void> {

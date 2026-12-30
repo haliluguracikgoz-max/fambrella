@@ -1,0 +1,6 @@
+{
+  "words": "Write one of these words and I do it 15 seconds later: SIREN sounds a siren on your phone, SOS starts an SOS that ends after 2 minutes, ASK asks how you are, GO makes me walk from one place to the other.",
+  "@words": "Only for people who test the app for Google or Apple. The simulated family member answers with this in the chat. The four words in capitals stay as they are.",
+  "noNumbers": "Phone numbers can't be saved in this test account, because many testers share it. To try the text messages of an SOS, add your number as an emergency contact: it stays on this phone and is deleted after an hour.",
+  "@noNumbers": "Shown to somebody who tests the app for Google or Apple and enters a phone number for themselves or a family member."
+}

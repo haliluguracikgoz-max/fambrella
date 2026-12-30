@@ -29,6 +29,9 @@ const MODES = {
   approximate: ['approximate', 'approx', 'yaklasik'],
 };
 
+const LICENCES = { active: ['active', 'etkin'], trial: ['trial', 'deneme'], ended: ['ended', 'bitti'] };
+const oneOf = (words, meant) => Object.keys(meant).find((one) => meant[one].includes(fold(words[0] ?? '')));
+
 /** What a word of a line may be: how to read it from the words that are left, and what to say when it is not there. */
 const PARTS = {
   actor: { read: (words) => whoIs(words.shift() ?? ''), ask: `Who? One of ${NAMES.join(', ')}.` },
@@ -40,9 +43,11 @@ const PARTS = {
   percent: { read: (words) => whole(words.shift(), 0, 100), ask: 'How much? A number from 0 to 100.' },
   level: { read: (words) => whole(words.shift(), 1, 5), ask: 'How? A number from 1 (very bad) to 5 (very good).' },
   minutes: { read: (words) => whole(words.shift(), 1, 1440), ask: 'How many minutes?' },
-  mode: {
-    read: (words) => Object.keys(MODES).find((mode) => MODES[mode].includes(fold(words[0] ?? ''))),
-    one: true, ask: 'How? off, precise or approximate.',
+  mode: { read: (words) => oneOf(words, MODES), one: true, ask: 'How? off, precise or approximate.' },
+  licence: { read: (words) => oneOf(words, LICENCES), one: true, ask: 'Which? active, trial or ended.' },
+  whose: {
+    read: (words) => (words[0]?.includes('@') ? words[0] : whoIs(words[0] ?? '')),
+    one: true, ask: `Whose? One of ${NAMES.join(', ')}, or an address.`,
   },
   time: {
     read(words) {
@@ -350,6 +355,18 @@ const COMMANDS = {
       if (!actor.phone.paused) return `${actor.name} is protected.`;
       await actor.phone.resume();
       return `${actor.name} is protected again.`;
+    },
+  },
+
+  licence: {
+    like: 'licence mehmet ended', takes: 'whose licence time?',
+    does: 'active, trial or ended, if you like only for a while; also for any address, and also when a real phone plays this one',
+    async run({ life, guests }, { whose, licence, time }) {
+      const until = time === undefined ? undefined : moment(life, time);
+      await guests.licence(whose, licence, until);
+      const name = life.family.people[whose]?.name ?? whose;
+      if (licence !== 'ended') return `The licence of ${name} is ${licence}.`;
+      return `Fambrella is off for ${name}. "licence ${whose} active" switches it on again.`;
     },
   },
 
