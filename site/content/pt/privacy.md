@@ -148,13 +148,15 @@ Guardamos seus dados na União Europeia, em servidores em Amsterdã. Já a Railw
 
 Os dados cujo prazo terminou são apagados automaticamente todos os dias.
 
-Quando você apaga a conta, seus dados são apagados imediatamente do sistema em uso ou, se você tiver um SOS em andamento, assim que ele terminar. Os arquivos de foto e de voz são apagados em no máximo um dia. Fica guardado o seguinte:
+Quando você apaga a conta, seus dados são apagados imediatamente do sistema em uso ou, se você tiver um SOS em andamento, assim que ele terminar. Os arquivos de foto e de voz são apagados em no máximo um dia. Só fica guardado o seguinte:
 
 - **Backups:** ficam guardados por até um mês a mais e depois são apagados automaticamente. Nesse período, servem só para recuperar o sistema depois de uma falha.
 - **Registros técnicos e e-mails já enviados:** no máximo 30 dias.
-- **Itens em comum:** os lugares, os compromissos do calendário e os itens de lista que você adicionou para a família continuam com ela, sem o seu nome.
-- **Atividade e notificações da família:** o que já foi informado à sua família, por exemplo, que você saiu dela ou que um SOS terminou, fica guardado por no máximo 90 dias. Pode incluir seu nome.
-- **Denúncias:** as que você nos enviou e as que recebemos sobre você, suas mensagens ou suas fotos são apagadas, com os nomes que contêm, 90 dias depois do fim da análise ou, no máximo, um ano depois de recebidas.
+- **Itens em comum:** os lugares, os compromissos do calendário e os itens de lista que você adicionou para a família{{#health}}, e os remédios que você cadastrou para outra pessoa,{{/health}} continuam na família, sem o seu nome.
+- **Sua saída da família:** aparece com seu nome por 7 dias na atividade e nas notificações da família; depois é apagada.
+- **Seu nome nos dados de outras pessoas:** as mensagens que outras pessoas escreveram e as notificações e os registros de SOS sobre elas podem citar você, por exemplo, se você encerrou o SOS de uma criança. Ficam enquanto estiverem guardados para essas pessoas: notificações e registros de SOS por 90 dias, mensagens até serem apagadas.
+- **Notificações a caminho:** as que foram enviadas ao celular de outra pessoa e ainda não chegaram, por exemplo, que um SOS terminou, ficam por no máximo 5 dias.
+- **Denúncias:** as que você nos enviou e as que recebemos sobre você, suas mensagens ou suas fotos ficam sem o seu nome, mas com o texto, a foto ou a gravação que foi denunciada. Nós as apagamos 90 dias depois do fim da análise ou, no máximo, um ano depois de recebidas.
 {{#billing}}
 - **Registro da assinatura:** seu código de licença, as datas da assinatura e o número da compra ficam por 12 meses depois do fim dos dias grátis ou do período pago. Se, nesse período, você criar uma conta de novo com o mesmo e-mail, é assim que reconhecemos sua assinatura, e os dias grátis não começam outra vez.
 {{/billing}}

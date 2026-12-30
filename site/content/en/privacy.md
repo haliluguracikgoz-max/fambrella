@@ -148,13 +148,15 @@ We store your data in the European Union, on servers in Amsterdam. However, Rail
 
 Data that has reached its time limit is deleted automatically every day.
 
-When you delete your account, your data is deleted from the live system immediately (or, if you have an SOS running, as soon as it ends), and your photo and voice files within a day. The following remains:
+When you delete your account, your data is deleted from the live system immediately (or, if you have an SOS running, as soon as it ends), and your photo and voice files within a day. Only the following remains:
 
 - **Backups:** kept for up to one more month, then deleted automatically. During that time they’re used only to restore the system after a failure.
 - **Technical logs and emails already sent:** up to 30 days.
-- **Shared entries:** places, calendar entries and list items you added for your family stay with the family, without your name.
-- **Family activity and notifications:** what your family has already been told, for example that you left the family or that an SOS ended, stays for up to 90 days. It may include your name.
-- **Reports to us:** reports you sent us, and reports about you, your messages or your photos, are deleted together with the names in them 90 days after our review ends, and in any case no later than one year after we received them.
+- **Shared entries:** places, calendar entries and list items you added for your family{{#health}}, and medicines you entered for someone else,{{/health}} stay with the family, without your name.
+- **That you left the family:** this stays in the family’s activity and notifications for 7 days, with your name, and is then deleted.
+- **Your name in other people’s records:** messages that others wrote, and notifications and SOS records about them, may mention you, for example if you ended a child’s SOS. They stay for as long as they’re kept for those people: notifications and SOS records for 90 days, messages until they’re deleted.
+- **Notifications on their way:** anything already sent to someone else’s phone that hasn’t arrived yet, for example that an SOS has ended, stays for up to 5 days.
+- **Reports to us:** reports you sent us, and reports about you, your messages or your photos, stay without your name, but with the text, photo or recording that was reported. We delete them 90 days after our review ends, and in any case no later than one year after we received them.
 {{#billing}}
 - **Subscription record:** your licence code, the dates of your subscription and the purchase number stay for 12 months after the end of your free period or of the time you’ve paid for. If you create an account with the same address again during this time, this is how we recognise your subscription; the free period doesn’t start a second time.
 {{/billing}}

@@ -51,9 +51,11 @@ Sua conta e os dados abaixo são apagados na hora ou, se você tiver um SOS em a
 |---|---|---|
 | **Backups** | Para recuperar o sistema depois de uma falha | No máximo um mês, depois são apagados automaticamente |
 | **Registros técnicos e e-mails já enviados** | Para manter a segurança e encontrar falhas | No máximo 30 dias |
-| **Itens em comum:** lugares, compromissos do calendário e itens de lista que você adicionou para a família | Porque sua família continua usando | Até sua família apagar, sem o seu nome |
-| **Atividade e notificações da família:** o que já foi informado à sua família, por exemplo, que você saiu dela ou que um SOS terminou; pode incluir seu nome | Para sua família saber o que aconteceu | No máximo 90 dias |
-| **Denúncias:** as que você nos enviou e as que recebemos sobre você, suas mensagens ou suas fotos, com os nomes que contêm | Para investigar abusos | Até 90 dias depois do fim da análise; ao todo, no máximo um ano |
+| **Itens em comum:** lugares, compromissos do calendário e itens de lista que você adicionou para a família{{#health}}, e os remédios que você cadastrou para outra pessoa{{/health}} | Porque sua família continua usando | Até sua família apagar, sem o seu nome |
+| **Sua saída da família**, com seu nome | Para sua família saber com quem não pode mais contar | 7 dias |
+| **Seu nome nos dados de outras pessoas:** nas mensagens que elas escreveram e nas notificações e nos registros de SOS sobre elas | Porque esses dados são de outras pessoas | Notificações e registros de SOS por 90 dias, mensagens até serem apagadas |
+| **Notificações a caminho do celular de outra pessoa**, por exemplo, que um SOS terminou | Para ninguém ir atrás de uma emergência que já acabou | No máximo 5 dias |
+| **Denúncias:** as que você nos enviou e as que recebemos sobre você, suas mensagens ou suas fotos, sem o seu nome, mas com o texto, a foto ou a gravação que foi denunciada | Para investigar abusos | Até 90 dias depois do fim da análise; ao todo, no máximo um ano |
 {{#billing}}
 | **Registro da assinatura:** o código de licença que geramos a partir do seu e-mail, sem revelar o endereço, as datas da assinatura e o número da compra | Para reconhecer sua assinatura se você voltar com o mesmo e-mail e para que os dias grátis não comecem outra vez | Até 12 meses depois do fim dos dias grátis ou do período pago |
 {{/billing}}

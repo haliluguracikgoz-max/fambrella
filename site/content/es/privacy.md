@@ -148,13 +148,15 @@ Guardamos tus datos en la Unión Europea, en servidores de Ámsterdam. Sin embar
 
 Cada día se eliminan automáticamente los datos que ya cumplieron su plazo.
 
-Cuando eliminas tu cuenta, tus datos se eliminan de inmediato de nuestro sistema activo (si tienes un SOS en curso, cuando termine); los archivos de tus fotos y mensajes de voz, en un día como máximo. Se conserva lo siguiente:
+Cuando eliminas tu cuenta, tus datos se eliminan de inmediato de nuestro sistema activo (si tienes un SOS en curso, cuando termine); los archivos de tus fotos y mensajes de voz, en un día como máximo. Solo se conserva lo siguiente:
 
 - **Copias de seguridad:** se conservan un mes más como máximo y después se eliminan solas. Durante ese tiempo solo se usan para restaurar el sistema si algo falla.
 - **Registros técnicos y correos ya enviados:** 30 días como máximo.
-- **Contenido compartido:** los lugares y lo que añadiste al calendario y a las listas para tu familia se quedan en ella, sin tu nombre.
-- **Actividad y notificaciones de la familia:** lo que ya se le comunicó a tu familia, por ejemplo, que saliste de ella o que terminó un SOS, se conserva 90 días como máximo. Puede incluir tu nombre.
-- **Denuncias:** las que nos enviaste y las que recibimos sobre ti, tus mensajes o tus fotos se eliminan, con los nombres que contienen, 90 días después de terminar la revisión y, a más tardar, un año después de recibirlas.
+- **Contenido compartido:** los lugares y lo que añadiste al calendario y a las listas para tu familia{{#health}}, y los medicamentos que registraste para otra persona,{{/health}} se quedan en la familia, sin tu nombre.
+- **Tu salida de la familia:** aparece con tu nombre durante 7 días en la actividad y las notificaciones de la familia; después se elimina.
+- **Tu nombre en los datos de otras personas:** los mensajes que escribieron otras personas y las notificaciones y los registros de SOS sobre ellas pueden mencionarte, por ejemplo, si terminaste el SOS de un niño. Se conservan mientras se guarden para esas personas: las notificaciones y los registros de SOS, 90 días; los mensajes, hasta que se eliminen.
+- **Notificaciones en camino:** las que se enviaron al teléfono de otra persona y aún no llegaron, por ejemplo, que terminó un SOS, se conservan 5 días como máximo.
+- **Denuncias:** las que nos enviaste y las que recibimos sobre ti, tus mensajes o tus fotos se conservan sin tu nombre, pero con el texto, la foto o la grabación que se denunció. Las eliminamos 90 días después de terminar la revisión y, a más tardar, un año después de recibirlas.
 {{#billing}}
 - **Registro de la suscripción:** tu código de licencia, las fechas de tu suscripción y el número de la compra se conservan 12 meses después de que terminen los días gratis o el periodo pagado. Si en ese tiempo vuelves a crear una cuenta con la misma dirección, así reconocemos tu suscripción y los días gratis no empiezan otra vez.
 {{/billing}}

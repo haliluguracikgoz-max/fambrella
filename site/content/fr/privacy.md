@@ -148,13 +148,15 @@ Nous conservons vos données dans l’Union européenne, sur des serveurs situé
 
 Chaque jour, les données arrivées au bout de leur durée de conservation sont supprimées automatiquement.
 
-Quand vous supprimez votre compte, vos données sont aussitôt effacées du système que nous utilisons ou, si vous avez un SOS en cours, dès qu’il est arrêté ; pour votre photo et vos messages vocaux, cela prend un jour au plus. Les données suivantes sont conservées :
+Quand vous supprimez votre compte, vos données sont aussitôt effacées du système que nous utilisons ou, si vous avez un SOS en cours, dès qu’il est arrêté ; pour votre photo et vos messages vocaux, cela prend un jour au plus. Seules les données suivantes sont conservées :
 
 - **Sauvegardes :** elles restent encore un mois au maximum, puis sont supprimées automatiquement. Pendant ce temps, elles servent uniquement à rétablir le système après une panne.
 - **Journaux techniques et e-mails déjà envoyés :** 30 jours au maximum.
-- **Données partagées :** les lieux, les événements du calendrier et les éléments des listes que vous avez ajoutés pour votre famille restent dans la famille, sans votre nom.
-- **Activité et notifications de la famille :** les informations que votre famille a déjà reçues, par exemple que vous l’avez quittée ou qu’un SOS est terminé, restent 90 jours au maximum. Votre nom peut y figurer.
-- **Signalements :** ceux que vous nous avez envoyés et ceux qui portent sur vous, vos messages ou vos photos sont supprimés, avec les noms qu’ils contiennent, 90 jours après leur traitement, et au plus tard un an après leur réception.
+- **Données partagées :** les lieux, les événements du calendrier et les éléments des listes que vous avez ajoutés pour votre famille{{#health}}, ainsi que les médicaments que vous avez saisis pour quelqu’un d’autre,{{/health}} restent dans la famille, sans votre nom.
+- **Votre départ de la famille :** il reste visible avec votre nom pendant 7 jours dans l’activité et les notifications de la famille, puis il est supprimé.
+- **Votre nom dans les données des autres :** les messages écrits par d’autres, ainsi que les notifications et les SOS qui les concernent, peuvent vous mentionner, par exemple si vous avez mis fin au SOS d’un enfant. Ces données restent aussi longtemps qu’elles sont conservées pour ces personnes : 90 jours pour les notifications et les SOS, jusqu’à leur suppression pour les messages.
+- **Notifications en cours d’envoi :** ce qui a été envoyé au téléphone de quelqu’un d’autre et n’est pas encore arrivé, par exemple la fin d’un SOS, reste 5 jours au maximum.
+- **Signalements :** ceux que vous nous avez envoyés et ceux qui portent sur vous, vos messages ou vos photos restent sans votre nom, mais avec le texte, la photo ou l’enregistrement signalé. Nous les supprimons 90 jours après leur traitement, et au plus tard un an après leur réception.
 {{#billing}}
 - **Données d’abonnement :** votre code de licence, les dates de votre abonnement et le numéro de l’achat restent 12 mois après la fin des jours gratuits ou de la période payée. Si vous recréez un compte avec la même adresse pendant ces 12 mois, c’est ainsi que nous reconnaissons votre abonnement ; les jours gratuits, eux, ne recommencent pas.
 {{/billing}}

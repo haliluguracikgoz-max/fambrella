@@ -147,13 +147,15 @@ Bilgilerini Avrupa Birliği’nde, Amsterdam’daki sunucularda saklarız. Railw
 
 Süresi dolan bilgiler her gün kendiliğinden silinir.
 
-Hesabını sildiğinde bilgilerin kullandığımız sistemden hemen (süren bir SOS’un varsa o bitince), fotoğraf ve ses dosyaların en geç bir gün içinde silinir. Geriye şunlar kalır:
+Hesabını sildiğinde bilgilerin kullandığımız sistemden hemen (süren bir SOS’un varsa o bitince), fotoğraf ve ses dosyaların en geç bir gün içinde silinir. Geriye yalnızca şunlar kalır:
 
 - **Yedekler:** en çok bir ay daha durur, sonra kendiliğinden silinir. Bu sürede yalnızca bir arızadan sonra sistemi geri getirmek için kullanılır.
 - **Teknik kayıtlar ve gönderilmiş e-postalar:** en çok 30 gün.
-- **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri ailede kalır, ama adın silinir.
-- **Ailenin akışı ve bildirimleri:** ailene daha önce iletilenler, örneğin aileden ayrıldığın ya da bir SOS’un bittiği bilgisi, en çok 90 gün durur. İçlerinde adın geçebilir.
-- **Bize bildirilenler:** senin bize bildirdiklerini ve seninle, mesajlarınla ya da fotoğraflarınla ilgili bildirilenleri, içlerindeki adlarla birlikte, incelememiz bittikten 90 gün sonra, en geç de bize ulaştıktan 1 yıl sonra sileriz.
+- **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri{{#health}} ile başkası için girdiğin ilaçlar{{/health}} ailede kalır, ama adın silinir.
+- **Aileden ayrıldığın bilgisi:** ailenin akışında ve bildirimlerinde adınla birlikte 7 gün durur, sonra silinir.
+- **Başkalarının kayıtlarında geçen adın:** başkalarının yazdığı mesajlarda, onlarla ilgili bildirimlerde ve SOS kayıtlarında adın geçebilir, örneğin bir çocuğun SOS’unu sen bitirdiysen. Bunlar o kişiler için saklandığı sürece durur: bildirimler ve SOS kayıtları 90 gün, mesajlar silinene kadar.
+- **Henüz ulaşmamış bildirimler:** başka birinin telefonuna gönderilmiş olanlar, örneğin bir SOS’un bittiği bilgisi, en çok 5 gün durur.
+- **Bize bildirilenler:** senin bize bildirdiklerin ve seninle, mesajlarınla ya da fotoğraflarınla ilgili bildirilenler adın olmadan kalır; bildirilen yazı, fotoğraf ya da ses kaydı ise içinde durur. Bunları incelememiz bittikten 90 gün sonra, en geç de bize ulaştıktan 1 yıl sonra sileriz.
 {{#billing}}
 - **Abonelik kaydı:** lisans kodun, abonelik tarihlerin ve satın almanın numarası, ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay durur. Bu süre içinde aynı adresle yeniden hesap açarsan aboneliğin böyle tanınır, ücretsiz süre de ikinci kez başlamaz.
 {{/billing}}
