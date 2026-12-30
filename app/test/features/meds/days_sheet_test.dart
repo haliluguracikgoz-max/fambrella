@@ -21,7 +21,7 @@ void main() {
       final context = tester.element(find.byType(Scaffold).first);
       showDaysSheet(
         context,
-        dates: MedDates(const EveryDay()),
+        dates: const MedDates(EveryDay()),
         today: DateTime(2026, 12, 30),
       ).then((dates) => chosen = dates).ignore();
       await tester.settle();
