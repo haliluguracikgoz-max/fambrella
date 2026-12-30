@@ -108,6 +108,14 @@
   },
   "licenceSilent": "Google Play didn’t answer. Try again in a moment.",
   "licenceNothing": "There is no Fambrella subscription on this Google account.",
+  "licenceFailed": "The purchase didn’t go through. You can try again.",
+  "@licenceFailed": {
+    "description": "Stays on the page after the store has said no, for example to the card. Nobody knows more, so it claims nothing about money."
+  },
+  "licenceRefresh": "Refresh",
+  "@licenceRefresh": {
+    "description": "Button, a minute after paying, when the subscription is still not there. Asks again, never pays again."
+  },
   "licenceOnce": "1 year",
   "@licenceOnce": {
     "description": "What is sold to somebody of 13 to 17: bought once, no subscription. The price stands behind it"

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -66,6 +67,7 @@ import online.fambrella.core.QueueResult
 import online.fambrella.core.Ringer as Loudness
 import online.fambrella.core.SosEnd
 import online.fambrella.core.SosKind
+import online.fambrella.core.isSignedIn
 import online.fambrella.core.text
 
 /**
@@ -119,10 +121,20 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     /** The person calls for help on a screen of this plugin. */
     fun startSos(kind: SosKind = SosKind.Sos): String = startSos(kind, null, UUID.randomUUID().toString(), null)
 
-    /** Starts a silent SOS from a tile or a shortcut. False when nobody is signed in: then nobody can be told. */
+    fun standing(): Standing = Standing.of(core.isSignedIn, core.config.value)
+
+    fun canSayOk(): Boolean = Standing.canSayOk(core.isSignedIn, core.config.value)
+
+    /** Somebody whose phone is off may have paid on another one a minute ago, and this one hears of it only now and then. */
+    suspend fun askAgain() {
+        withTimeoutOrNull(ASK_MS) { core.fetchConfig() }
+    }
+
+    /** Starts a silent SOS from a tile or a shortcut. False when nobody would hear it. */
     suspend fun startSilent(): Boolean {
         if (core.session.value == null) withTimeoutOrNull(READY_MS) { core.awaitReady() }
-        if (core.session.value == null) return false
+        if (standing() == Standing.Off) askAgain()
+        if (standing() != Standing.On) return false
         startSos(SosKind.Silent)
         return true
     }
@@ -130,11 +142,12 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     /** Tells the family that all is well and returns what there is to say about it. Null: nothing may be shown now. */
     suspend fun sayOk(): String? {
         if (core.session.value == null) withTimeoutOrNull(READY_MS) { core.awaitReady() }
-        val delivery = if (core.session.value == null) null else core.sendOk()
+        if (core.isSignedIn && !canSayOk()) askAgain()
+        val delivery = if (canSayOk()) core.sendOk() else null
         if (driver.quiet.value) return null
         val texts = core.localized(app)
         return when (delivery) {
-            null -> texts.getString(R.string.fb_alert_signed_out)
+            null -> texts.getString(if (core.isSignedIn) R.string.fb_alert_off_title else R.string.fb_alert_signed_out)
             is Delivery.Delivered -> texts.getString(R.string.fb_alert_told)
             is Delivery.Refused -> delivery.message ?: texts.getString(R.string.fb_alert_not_told)
             Delivery.Waiting, Delivery.Expired -> texts.getString(R.string.fb_alert_waiting)
@@ -269,6 +282,12 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
             // During a silent SOS nothing on the phone may change.
             combine(core.config, driver.quiet, ::Pair).collect { (config, quiet) -> if (!quiet) guarded { health.follow(config) } }
         }
+        core.scope.launch {
+            core.awaitReady()
+            // What was there at the start is there still: Android keeps the shortcuts.
+            combine(core.session, core.leaving, core.config) { _, _, _ -> standing() to canSayOk() }.distinctUntilChanged().drop(1)
+                .collect { (standing, canSayOk) -> guarded { shortcuts.refresh(standing, canSayOk) } }
+        }
         core.session.each { if (it == null && driver.current.value != null) signedOut() }
         core.scope.launch {
             combine(driver.current, driver.byHand, core.device.network) { record, _, _ -> record }.collectLatest { record ->
@@ -288,7 +307,8 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
         // Whoever opens the app while it rings, for example because Android shows no notification of ours, sees why.
         if (alerts.board.value.sounding != null) AlertActivity.start(app)
         core.awaitReady()
-        shortcuts.refresh()
+        // In the language of the app, which may just have been changed.
+        shortcuts.refresh(standing(), canSayOk())
     }
 
     // The SOS of this phone
@@ -433,6 +453,7 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
 
     companion object {
         private const val READY_MS = 3000L
+        private const val ASK_MS = 2500L
         private const val AGAIN_MS = 5000L
 
         private const val REHEARSE_MS = 1500L
