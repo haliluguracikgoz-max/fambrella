@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../support/app.dart';
+import '../family/family_samples.dart';
 import '../history/days.dart';
 import '../sharing/shares.dart';
 import 'family_days.dart';
@@ -35,6 +36,9 @@ void main() {
   );
 
   const few = [Look.tr, Look.trDark, Look.en];
+
+  /// The longest words in very large text, for the buttons that have to stay in sight.
+  const deHuge = Look(language: FbLanguage.de, textScale: 2);
 
   // Everybody
 
@@ -158,6 +162,7 @@ void main() {
   homeShot(
     'hidden_by_me',
     lit: 'zeynep',
+    looks: const [...Look.all, Look.arHuge, deHuge],
     prepare: (app) {
       teachShares(
         app,
@@ -224,20 +229,37 @@ void main() {
   homeShot('me', lit: 'ayse');
   homeShot('protection_off', prepare: (app) => app.phone.core.pause());
 
-  void onlyMe(TestApp app, {List<Json> invited = const []}) {
+  void onlyMe(
+    TestApp app, {
+    List<Json> invited = const [],
+    List<Json> invites = const [],
+  }) {
     teachPhones(app, const {}, who: ['ayse'], invited: invited);
-    app.server.answer(
-      'GET $familyPath/locations',
-      locationsJson(who: ['ayse']),
-    );
+    app.server
+      ..answer('GET $familyPath/locations', locationsJson(who: ['ayse']))
+      ..answer('GET $invitesPath', listToJson(invites));
   }
 
-  homeShot('alone', prepare: onlyMe);
+  homeShot(
+    'alone',
+    looks: const [...Look.all, Look.arHuge, deHuge],
+    prepare: onlyMe,
+  );
   homeShot(
     'alone_invited',
-    looks: few,
+    looks: const [...Look.all, deHuge],
+    prepare: (app) => onlyMe(app, invited: [invitedJson('Mehmet')]),
+  );
+  homeShot(
+    'alone_invited_two',
+    looks: const [Look.tr, Look.en, Look.trHuge],
     prepare: (app) =>
         onlyMe(app, invited: [invitedJson('Mehmet'), invitedJson('Nermin')]),
+  );
+  homeShot(
+    'alone_invited_nameless',
+    looks: const [Look.tr, Look.en],
+    prepare: (app) => onlyMe(app, invites: [inviteJson()]),
   );
 
   // When something is missing

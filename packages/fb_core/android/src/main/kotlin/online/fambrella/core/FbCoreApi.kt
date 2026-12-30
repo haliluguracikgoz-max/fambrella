@@ -142,7 +142,7 @@ interface FbCoreApi {
     suspend fun sendOk(wait: Duration = Duration.ofSeconds(8)): Delivery
 
     /**
-     * Something the person did just now. Kept for the next sign of life. While inactivity is watched it is also
+     * Something the person did just now, never what has only appeared on the screen, see [FbPerson]. Kept for the next sign of life. While inactivity is watched it is also
      * reported every ten minutes, and at once while somebody waits for an answer. Calling it once a minute is enough.
      */
     fun reportActivity(kind: ActivityKind, at: Instant = now())

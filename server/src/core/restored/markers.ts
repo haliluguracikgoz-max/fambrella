@@ -20,6 +20,8 @@ interface Details {
   role: Role;
   /** We have suspended this user, or let them write again. */
   suspended: 'on' | 'off';
+  /** We have taken this message or this photo away. */
+  removed: undefined;
   /** This user keeps no health data with us any more. */
   noHealth: undefined;
   /** This user has left somebody out of their silent SOS: another user, or one of their emergency contacts. */

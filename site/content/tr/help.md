@@ -78,9 +78,9 @@ Eski telefon artık sende değilse **Ayarlar** içindeki **Cihazlar** ekranını
 
 ### Birini aileye nasıl eklerim, aileden nasıl çıkarırım? {#members}
 
-Bunu yalnızca aileyi kuran kişi ve yöneticiler yapabilir. Aile listesinde **Birini davet et** satırına dokun, sonra bağlantıyı gönder, QR kodunu göster ya da altı karakterli kodu söyle. Davet 48 saat geçerlidir ve bir kez kullanılır.
+Bunu yalnızca ana yönetici ve yöneticiler yapabilir. Aile listesinde **Birini davet et** satırına dokun, sonra bağlantıyı gönder, QR kodunu göster ya da altı karakterli kodu söyle. Davet 48 saat geçerlidir ve bir kez kullanılır.
 
-Birini çıkarmak için listede adına, sonra üç noktaya dokun ve **Aileden çıkar** satırını seç. Çıkardığın kişiye haber verilir. Herkes aileden kendisi de ayrılabilir; aileyi kuran kişi önce onu bir başkasına devreder.
+Birini çıkarmak için listede adına, sonra üç noktaya dokun ve **Aileden çıkar** satırını seç. Çıkardığın kişiye haber verilir. Herkes aileden kendisi de ayrılabilir; ana yönetici önce aileyi bir başkasına devreder.
 
 {{#billing}}
 ### Fambrella ücretli mi? {#price}

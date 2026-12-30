@@ -35,6 +35,9 @@ export interface View {
   people: Person[];
 }
 
+/** All that a message needs of it. */
+export type People = Pick<View, 'row' | 'people'>;
+
 /** The namespace of `directId`. It never changes, the app has the same one. */
 const PAIRS = '5b0f6c0e-7d3a-4c1e-9a52-c8f1d6e4b793';
 
@@ -176,7 +179,7 @@ export async function unread(
 }
 
 /** Who has got, or read, this message. Without its author, who has it anyway. Of a deleted one nobody has anything. */
-const passed = (view: View, row: MessageRow, mark: 'deliveredUpTo' | 'readUpTo'): string[] =>
+const passed = (view: People, row: MessageRow, mark: 'deliveredUpTo' | 'readUpTo'): string[] =>
   (row.deletedAt === null ? view.people : [])
     .filter((person) => {
       const upTo = person[mark];
@@ -184,7 +187,7 @@ const passed = (view: View, row: MessageRow, mark: 'deliveredUpTo' | 'readUpTo')
     })
     .map((person) => person.id);
 
-export const toMessage = (view: View, row: MessageRow): Message => ({
+export const toMessage = (view: People, row: MessageRow): Message => ({
   id: row.id,
   conversationId: row.conversationId,
   fromId: row.fromId,
@@ -193,6 +196,7 @@ export const toMessage = (view: View, row: MessageRow): Message => ({
   voice: row.voiceMs === null ? null : { mediaId: row.mediaId, ms: row.voiceMs, wave: row.voiceWave ?? [] },
   at: row.sentAt,
   deletedAt: row.deletedAt,
+  removed: row.removed,
   deliveredTo: passed(view, row, 'deliveredUpTo'),
   readBy: passed(view, row, 'readUpTo'),
 });

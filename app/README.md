@@ -93,6 +93,7 @@ void main() {
 - It is always Wednesday, 30 December 2026, 09:41. The family (Ayşe, who holds the phone, Mehmet, Zeynep, Can, Nermin, Kemal) is in `test/support/family.dart`.
 - Pictures are written to `build/shots/<group>/`, all of them side by side in `_sheet.png`. Look at them; a test that passes says nothing about beauty.
 - After every picture `expectTouchable` touches whatever says it can be tapped or held, in the middle and around it, and fails when the finger reaches something else. It names the element and what got the touch instead. Repair the box, there is no way to switch it off.
+- `expectAnswersInSight` does the same for a panel over a map (`FbMapSheet`): it fails when a filled button of the panel is out of sight. The sheet of home opens as far as its filled buttons by itself; another one chooses its `sizes` accordingly.
 - `holdDown(tester, finder, duration)` holds a button. An animation counts from the first frame after the touch, so `startGesture` and one long `pump` do not hold it at all.
 
 ## Commands
