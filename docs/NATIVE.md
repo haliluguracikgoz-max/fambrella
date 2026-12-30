@@ -40,6 +40,7 @@ interface FbCoreApi {
     val queue: OutboundQueue                  // survives restarts; enqueue(path, body, key, expiresAt), retries with back-off, order kept per key; uses the link when it is open, HTTP otherwise
     val link: StateFlow<LinkState>            // the permanent connection
     val service: ServiceHost                  // the one foreground service; other plugins attach their work to it
+    val storage: DeviceStorage                // small encrypted files, readable before the first unlock
     val envelopes: SharedFlow<Envelope>
     fun handle(types: Set<String>, handler: EnvelopeHandler)   // replaces the default notification for these types
     val notifier: Notifier                    // channels, show(notify), cancel(tag), service notification
@@ -72,6 +73,7 @@ There is no push service of anybody else: if the link is down, a siren does not 
 - It is started again by: sign-in, boot, update, time and time-zone changes, an exact alarm every 15 minutes that also works in Doze, a periodic WorkManager job as a second net, and every event that wakes any plugin (geofence, activity transition, reminder, widget, tile). When Android refuses to start it, the envelopes are fetched once over HTTP instead.
 - It reconnects on network changes (`NetworkCallback`), screen on, unlock, charger, movement, and when the watchdog alarm finds the server silent.
 - A wake lock is taken when a frame arrives and released when it is handled, never longer than 30 seconds.
+- Everything the native side needs is kept in device-protected storage (`fbCore.storage`), sealed with a Keystore key, so that a phone that restarted at night can be reached by a siren or an SOS and reminds of medicine before it is unlocked for the first time. The receivers are `directBootAware`.
 - Phones of makers that close apps on their own (Xiaomi, Huawei, Honor, Oppo, Vivo, Samsung) get their exact settings page and a check afterwards.
 - It keeps a small diary of connections, drops and restarts (times and reasons only) that "Koruma durumu" can show and a tester can read.
 
