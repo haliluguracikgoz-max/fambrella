@@ -203,6 +203,28 @@ void main() {
     });
   });
 
+  test(
+    'whoever lives only with an elder hears it from them, or from nobody',
+    () {
+      Hearers ayse({bool isOff = false}) {
+        final people = FamilyState.fromJson(
+          familyJson(
+            who: ['ayse', 'nermin', 'can'],
+            change: {
+              if (isOff) ...{'nermin': off, 'can': off},
+            },
+          ),
+        );
+        return Hearers(people, people.me);
+      }
+
+      expect(ayse().people.map((person) => person.id), ['nermin']);
+      expect(ayse().isLost, isFalse);
+      expect(ayse(isOff: true).missing.map((person) => person.id), ['nermin']);
+      expect(ayse(isOff: true).isNobody, isTrue);
+    },
+  );
+
   test('the close contact whose app is on is enough', () {
     final people = FamilyState.fromJson(
       familyJson(
