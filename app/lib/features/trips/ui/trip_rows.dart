@@ -5,42 +5,6 @@ import 'package:fambrella/features/trips/data/trip_words.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-/// Everybody who is on the way and lets me see it.
-class TripsScreen extends ConsumerWidget {
-  const TripsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final trips = ref.watch(runningTripsProvider);
-    final family = ref.watch(familyNowProvider);
-    final isUnderway = ref.watch(myTripProvider) != null;
-    return FbPage(
-      title: l10n.tripsTitle,
-      onRefresh: ref.read(runningTripsProvider.notifier).refresh,
-      bottom: isUnderway
-          ? null
-          : FbButton(
-              l10n.tripsSetOff,
-              onPressed: () => unawaited(context.push(Links.setOff())),
-            ),
-      body: FbData(
-        value: trips,
-        onRetry: ref.read(runningTripsProvider.notifier).refresh,
-        isEmpty: (trips) => trips.isEmpty,
-        empty: FbEmpty(
-          icon: FbIcons.path,
-          title: l10n.tripsNone,
-          body: l10n.tripsNoneBody,
-        ),
-        builder: (context, trips) => family == null
-            ? const SizedBox.shrink()
-            : TripRows(trips: trips, family: family),
-      ),
-    );
-  }
-}
-
 /// One row per trip.
 class TripRows extends ConsumerWidget {
   const TripRows({required this.trips, required this.family, super.key});
@@ -84,6 +48,7 @@ class TripRows extends ConsumerWidget {
       leading: MemberAvatar(traveller),
       title: words.title,
       subtitle: words.line,
+      arrow: true,
       onTap: () => unawaited(context.push(Links.trip(trip.id))),
     );
   }

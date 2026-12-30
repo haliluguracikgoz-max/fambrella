@@ -236,6 +236,30 @@ void main() {
     expect(find.text('Zaten yoldasın'), findsOneWidget);
   });
 
+  testApp('says whose app is off, and goes on without them', (
+    tester,
+    app,
+  ) async {
+    usual(app);
+    const words = 'Zeynep: Fambrella bu telefonda kapalı. Başka birini seç.';
+    app.server.on(
+      post,
+      (_) => throw const FakeError(409, 'conflict', message: words),
+    );
+    await app.open(tester, path: Links.setOff());
+    await tester.settle();
+    await tester.tap(face('Zeynep'));
+    await tester.settle();
+    await tester.tap(find.text('Yola çık'));
+    await tester.settle();
+    expect(find.text(words), findsOneWidget);
+    expect(app.path, startsWith('/trips/new'));
+    await tester.tap(face('Zeynep'));
+    await tester.settle();
+    expect(find.text(words), findsNothing);
+    expect(button(tester).onPressed, isNotNull);
+  });
+
   testApp('shows my trip instead while I am on one', (tester, app) async {
     app.server.trips([mine]);
     await app.open(tester, path: Links.setOff());

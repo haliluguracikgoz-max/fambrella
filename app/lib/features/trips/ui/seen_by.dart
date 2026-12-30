@@ -46,7 +46,12 @@ class SeenByPicker extends StatelessWidget {
         ),
       );
       return needed > width
-          ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: row)
+          ? SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              // The ticks reach a little beyond the faces.
+              clipBehavior: Clip.none,
+              child: row,
+            )
           : row;
     },
   );

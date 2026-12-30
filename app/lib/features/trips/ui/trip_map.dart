@@ -10,40 +10,45 @@ List<WayPoint> withNewer(List<WayPoint> way, List<WayPoint> since) => [
 ];
 
 /// The way so far as a line. What remains is dotted and straight: we know the direction
-/// and not the route, and do not pretend otherwise.
+/// and not the route, and do not pretend otherwise. The map says the same as the words:
+/// whoever has arrived stands at the goal, also when no position said so.
 List<MapItem> tripOnMap(
   BuildContext context, {
   required Trip trip,
   required List<GeoPoint> way,
   required GeoPoint? at,
   Member? traveller,
-}) => [
-  if (way.length > 1 || (way.isNotEmpty && at != null))
-    MapLine(
-      id: 'trip-way-${trip.id}',
-      points: [...way, if (at != null && at != way.last) at],
-      width: 3,
-    ),
-  if (trip.isRunning && at != null)
-    MapLine(
-      id: 'trip-rest-${trip.id}',
-      points: [at, trip.goal.at],
-      width: 3,
-      dashed: true,
-    ),
-  MapPin(
-    id: 'trip-goal-${trip.id}',
-    at: trip.goal.at,
-    icon: trip.goal.kind.icon,
-  ),
-  if (at != null && traveller != null && trip.isRunning)
-    MapPerson(
-      id: traveller.id,
-      at: at,
-      name: traveller.name,
-      colorIndex: traveller.colorIndex,
-      photoUrl: traveller.photoUrl,
-      state: traveller.avatarState,
-      isLit: true,
-    ),
-];
+}) {
+  final goal = trip.goal;
+  final isThere = trip.status == TripStatus.arrived;
+  final spot = isThere ? goal.at : at;
+  final line = [...way, if (spot != null && spot != way.lastOrNull) spot];
+  return [
+    if (line.length > 1)
+      MapLine(id: 'trip-way-${trip.id}', points: line, width: 3),
+    if (trip.isRunning && spot != null)
+      MapLine(
+        id: 'trip-rest-${trip.id}',
+        points: [spot, goal.at],
+        width: 3,
+        dashed: true,
+      ),
+    if (!isThere || traveller == null)
+      MapPin(id: 'trip-goal-${trip.id}', at: goal.at, icon: goal.kind.icon),
+    if (spot != null && traveller != null)
+      MapPerson(
+        id: traveller.id,
+        at: spot,
+        name: traveller.name,
+        colorIndex: traveller.colorIndex,
+        photoUrl: traveller.photoUrl,
+        // Afterwards it is about where the trip ended and not about the phone now.
+        state: !trip.isRunning
+            ? FbPersonState.ok
+            : trip.silentSince != null
+            ? FbPersonState.noSignal
+            : traveller.avatarState,
+        isLit: trip.isRunning || isThere,
+      ),
+  ];
+}

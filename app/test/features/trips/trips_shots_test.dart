@@ -84,15 +84,28 @@ void main() {
     looks: few,
     prepare: myTrip({'status': 'arrived', 'endedAt': ago(minute)}),
   );
+  void lateMine(TestApp app) {
+    myTrip(late('ayse'))(app);
+    app.server.checkins([question('ayse', minute * 2)]);
+  }
+
+  shotScreen(
+    'trips',
+    'mine-ended',
+    Links.trip('trip'),
+    looks: const [Look.tr],
+    prepare: myTrip({
+      'status': 'ended',
+      'endedBy': 'traveller',
+      'endedAt': ago(minute),
+    }),
+  );
   shotScreen(
     'trips',
     'mine-late',
     Links.trip('trip'),
     looks: few,
-    prepare: (app) {
-      myTrip(late('ayse'))(app);
-      app.server.checkins([question('ayse', minute * 2)]);
-    },
+    prepare: lateMine,
   );
 
   shotScreen('trips', 'follow', Links.trip('trip'), prepare: his());
@@ -121,16 +134,11 @@ void main() {
   );
 
   shotScreen('trips', 'banner', Links.home, looks: few, prepare: his());
-  shotScreen(
-    'trips',
-    'banner-two',
-    Links.home,
-    looks: few,
-    prepare: (app) => app.server.trips([
-      tripJson(),
-      tripJson(id: 'other', who: 'zeynep', followers: ['ayse']),
-    ]),
-  );
+  void two(TestApp app) => app.server.trips([
+    tripJson(),
+    tripJson(id: 'other', who: 'zeynep', followers: ['ayse']),
+  ]);
+  shotScreen('trips', 'banner-two', Links.home, looks: few, prepare: two);
   shotScreen(
     'trips',
     'home-lit',
@@ -149,6 +157,21 @@ void main() {
     act: (tester, app) async =>
         app.read(litMemberProvider.notifier).light('ayse'),
   );
-  shotScreen('trips', 'list', '/trips', looks: few, prepare: his());
-  shotScreen('trips', 'list-empty', '/trips', looks: few);
+  shotScreen(
+    'trips',
+    'home-mine-late',
+    Links.home,
+    looks: few,
+    prepare: lateMine,
+    act: (tester, app) async =>
+        app.read(litMemberProvider.notifier).light('ayse'),
+  );
+  shotScreen(
+    'trips',
+    'banner-list',
+    Links.home,
+    looks: few,
+    prepare: two,
+    act: (tester, app) => tester.tap(find.text('2 kişi yolda')),
+  );
 }

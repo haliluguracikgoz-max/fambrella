@@ -122,6 +122,19 @@ class _TripPageState extends ConsumerState<_TripPage> {
       });
     }
 
+    final panel = FbMapPanel(
+      children: [
+        if (_isMe)
+          MyTripCard(_trip)
+        else
+          FollowSheet(
+            trip: _trip,
+            traveller: traveller,
+            family: widget.family,
+            seenAt: seenAt,
+          ),
+      ],
+    );
     return FbMapPage.panel(
       map: (padding) => FbMap(
         controller: _map,
@@ -136,19 +149,9 @@ class _TripPageState extends ConsumerState<_TripPage> {
           traveller: traveller,
         ),
       ),
-      panel: FbMapPanel(
-        children: [
-          if (_isMe)
-            MyTripCard(_trip)
-          else
-            FollowSheet(
-              trip: _trip,
-              traveller: traveller,
-              family: widget.family,
-              seenAt: seenAt,
-            ),
-        ],
-      ),
+      panel: _isMe && askedOfMe(ref, _trip) != null
+          ? SunTop(child: panel)
+          : panel,
     );
   }
 }

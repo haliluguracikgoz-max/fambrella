@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:fambrella/features/trips/data/trip.dart';
 import 'package:fambrella/features/trips/data/trip_words.dart';
-import 'package:fambrella/features/trips/ui/trips_screen.dart';
+import 'package:fambrella/features/trips/ui/trip_rows.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 

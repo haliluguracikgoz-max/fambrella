@@ -1,8 +1,5 @@
 {
   "@@locale": "en",
-  "tripsTitle": "Trips",
-  "tripsNone": "Nobody is on the way",
-  "tripsNoneBody": "When you set off, the people you choose see you until you arrive.",
   "tripsWhereTo": "Where to?",
   "tripsSetOff": "Set off",
   "tripsOnMap": "Choose on the map",

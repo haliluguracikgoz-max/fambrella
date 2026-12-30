@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fambrella/features/trips/data/trip.dart';
 import 'package:fambrella/features/trips/data/trip_words.dart';
+import 'package:fambrella/features/trips/ui/trip_banner.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -72,19 +73,17 @@ class _MyTripCardState extends ConsumerState<MyTripCard> with FbSending {
   Widget build(BuildContext context) {
     final trip = widget.trip;
     final l10n = context.l10n;
+    void end() => unawaited(_end());
     final family = ref.watch(familyNowProvider);
     final followers = [for (final id in trip.followerIds) ?family?.member(id)];
-    final checkinId = trip.checkinId;
-    final question = checkinId == null
-        ? null
-        : ref.watch(checkinProvider(checkinId)).valueOrNull?.value;
+    final question = askedOfMe(ref, trip);
     return FbLiveBuilder(
       builder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (trip.isRunning && (question?.isOpen ?? false))
-            AreYouOk(trip: trip, question: question!, end: widget.end)
+          if (question != null)
+            AreYouOk(trip: trip, question: question, end: widget.end)
           else
             TripHead(context.format.myTrip(trip, followers), end: widget.end),
           if (trip.isRunning) ...[
@@ -92,7 +91,7 @@ class _MyTripCardState extends ConsumerState<MyTripCard> with FbSending {
               const SizedBox(height: FbSpace.margin),
               _SeenBy(followers),
             ],
-            const SizedBox(height: FbSpace.x6),
+            SizedBox(height: question == null ? FbSpace.x6 : FbSpace.x2),
             Padding(
               padding: FbSpace.page,
               child: Column(
@@ -100,11 +99,20 @@ class _MyTripCardState extends ConsumerState<MyTripCard> with FbSending {
                 spacing: FbSpace.x2,
                 children: [
                   if (problem case final problem?) FbProblem(problem),
-                  FbButton.outline(
-                    l10n.tripsEnd,
-                    busy: isSending,
-                    onPressed: () => unawaited(_end()),
-                  ),
+                  if (question == null)
+                    FbButton.outline(
+                      l10n.tripsEnd,
+                      busy: isSending,
+                      onPressed: end,
+                    )
+                  else
+                    // Two answers matter more now.
+                    FbButton.quiet(
+                      l10n.tripsEnd,
+                      expand: true,
+                      busy: isSending,
+                      onPressed: end,
+                    ),
                 ],
               ),
             ),
@@ -191,59 +199,144 @@ class _AreYouOkState extends ConsumerState<AreYouOk> {
     final t = context.type;
     final question = widget.question;
     final awaitedAt = widget.trip.awaitedAt;
-    return Padding(
-      // As far from the edges as the buttons below.
-      padding: EdgeInsetsDirectional.only(
-        start: FbSpace.margin,
-        top: 4,
-        end: widget.end,
-      ),
-      child: Semantics(
-        liveRegion: true,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: c.sun,
-            borderRadius: FbRadius.cardAll,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(FbSpace.x4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FbTitle(l10n.tripsAreYouOk, style: t.title.tinted(c.onSun)),
-                if (awaitedAt != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.tripsExpected(time: context.format.clock(awaitedAt)),
-                    style: t.body.tabular.tinted(c.onSun),
-                  ),
-                ],
-                const SizedBox(height: FbSpace.x4),
-                FbButton(
-                  l10n.tripsOk,
-                  busy: _isBusy,
-                  onPressed: () => unawaited(
-                    _answer(
-                      () => ref
-                          .read(checkinActionsProvider)
-                          .sayOk(question: question),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: CustomPaint(
+            painter: _SunArch(c.sun),
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: FbSpace.margin,
+                top: 4,
+                end: widget.end,
+                bottom: _SunArch.depth + 20,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FbTitle(l10n.tripsAreYouOk, style: t.title.tinted(c.onSun)),
+                  if (awaitedAt != null)
+                    Text(
+                      l10n.tripsExpected(time: context.format.clock(awaitedAt)),
+                      style: t.body.tabular.tinted(c.onSun),
                     ),
-                  ),
-                ),
-                const SizedBox(height: FbSpace.x2),
-                FbButton.emergency(
-                  l10n.tripsHelp,
-                  onPressed: _isBusy
-                      ? null
-                      : () => unawaited(
-                          _answer(() => callForHelp(context, ref, question.id)),
-                        ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      ),
+        // On the sheet and not on the yellow, where red would glare.
+        Padding(
+          padding: FbSpace.page.copyWith(top: FbSpace.item),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: FbSpace.item,
+            children: [
+              FbButton(
+                l10n.tripsOk,
+                busy: _isBusy,
+                onPressed: () => unawaited(
+                  _answer(
+                    () => ref
+                        .read(checkinActionsProvider)
+                        .sayOk(question: question),
+                  ),
+                ),
+              ),
+              FbButton.emergency(
+                l10n.tripsHelp,
+                onPressed: _isBusy
+                    ? null
+                    : () => unawaited(
+                        _answer(() => callForHelp(context, ref, question.id)),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
+}
+
+/// The open question whether I am fine, while I am late on this [trip] of mine.
+Checkin? askedOfMe(WidgetRef ref, Trip trip) {
+  final question = trip.isRunning ? questionOf(ref, trip) : null;
+  return question != null && question.isOpen ? question : null;
+}
+
+/// Yellow from edge to edge that ends in an arch, like a panel of the umbrella.
+class _SunArch extends CustomPainter {
+  const _SunArch(this.color);
+
+  final Color color;
+
+  static const depth = 16.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final half = size.width / 2;
+    canvas.drawPath(
+      Path()
+        ..lineTo(size.width, 0)
+        ..lineTo(size.width, size.height)
+        ..arcToPoint(
+          Offset(0, size.height),
+          radius: Radius.circular((half * half + depth * depth) / (2 * depth)),
+          clockwise: false,
+        )
+        ..close(),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SunArch old) => color != old.color;
+}
+
+/// The yellow of [AreYouOk] goes on to the rounded edge of the sheet it lies on.
+class SunTop extends StatelessWidget {
+  const SunTop({required this.child, super.key});
+
+  /// The sheet.
+  final Widget child;
+
+  /// The room a sheet leaves for its handle, and a little of the yellow below it, so
+  /// that no line shows between them.
+  static const _height = 21.0;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      child,
+      PositionedDirectional(
+        top: 0,
+        start: 0,
+        end: 0,
+        height: _height,
+        child: IgnorePointer(
+          child: CustomPaint(painter: _SunEdge(context.colors.sun)),
+        ),
+      ),
+    ],
+  );
+}
+
+class _SunEdge extends CustomPainter {
+  const _SunEdge(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas
+    ..clipRect(Offset.zero & size)
+    ..drawRRect(
+      FbRadius.sheetTop.toRRect(Offset.zero & Size(size.width, 200)),
+      Paint()..color = color,
+    );
+
+  @override
+  bool shouldRepaint(_SunEdge old) => color != old.color;
 }

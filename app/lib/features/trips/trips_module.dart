@@ -8,14 +8,12 @@ import 'package:fambrella/features/trips/ui/trip_banner.dart';
 import 'package:fambrella/features/trips/ui/trip_card.dart';
 import 'package:fambrella/features/trips/ui/trip_map.dart';
 import 'package:fambrella/features/trips/ui/trip_screen.dart';
-import 'package:fambrella/features/trips/ui/trips_screen.dart';
 import 'package:fambrella/modules/modules.dart';
 
 /// "I am on my way": who may see it, and when somebody should arrive.
 final tripsModule = FeatureModule(
   name: 'trips',
   routes: [
-    GoRoute(path: '/trips', builder: (_, _) => const TripsScreen()),
     GoRoute(
       // Before the page with an id.
       path: Links.setOff(),
@@ -25,15 +23,6 @@ final tripsModule = FeatureModule(
     GoRoute(
       path: '/trips/:id',
       builder: (_, state) => TripScreen(id: state.pathParameters['id']!),
-    ),
-  ],
-  menu: [
-    MenuEntry(
-      group: MenuGroup.family,
-      order: 35,
-      icon: FbIcons.path,
-      label: (l) => l.tripsTitle,
-      path: '/trips',
     ),
   ],
   personActions: [
@@ -69,9 +58,9 @@ final tripsModule = FeatureModule(
   },
   personCard: (context, ref, member) {
     final trip = ref.watch(myTripProvider);
-    return trip == null || trip.memberId != member.id
-        ? null
-        : MyTripCard(trip, end: 52);
+    if (trip == null || trip.memberId != member.id) return null;
+    final card = MyTripCard(trip, end: 52);
+    return askedOfMe(ref, trip) == null ? card : SunCard(child: card);
   },
   homeBanners: (ref) {
     final lit = ref.watch(litMemberProvider);

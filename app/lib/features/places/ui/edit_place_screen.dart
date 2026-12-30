@@ -120,17 +120,69 @@ class _EditState extends ConsumerState<_Edit> {
   }
 }
 
-/// The title itself can be changed. A long name takes a second line.
-class _NameField extends StatelessWidget {
+/// The title itself can be changed, and the pencil behind it says so until somebody
+/// writes. A long name takes a second line.
+class _NameField extends StatefulWidget {
   const _NameField(this.name);
 
   final TextEditingController name;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  State<_NameField> createState() => _NameFieldState();
+}
+
+class _NameFieldState extends State<_NameField> {
+  final _focus = FocusNode();
+
+  static const _pencil = 20.0;
+  static const _gap = 8.0;
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, space) => ListenableBuilder(
+      listenable: _focus,
+      builder: (context, _) {
+        final width = space.maxWidth;
+        final writes = _focus.hasFocus;
+        return Row(
+          spacing: _gap,
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: writes ? width : 0,
+                maxWidth: writes ? width : width - _gap - _pencil,
+              ),
+              child: IntrinsicWidth(child: _field(context)),
+            ),
+            if (!writes)
+              ExcludeSemantics(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _focus.requestFocus,
+                  child: Icon(
+                    FbIcons.pencilSimple,
+                    size: _pencil,
+                    color: context.colors.inkSoft,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    ),
+  );
+
+  Widget _field(BuildContext context) => Semantics(
     label: context.l10n.placesName,
     child: TextField(
-      controller: name,
+      controller: widget.name,
+      focusNode: _focus,
       style: context.type.title,
       maxLength: 40,
       maxLines: null,

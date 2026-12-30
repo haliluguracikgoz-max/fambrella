@@ -1,8 +1,5 @@
 {
   "@@locale": "tr",
-  "tripsTitle": "Yolculuklar",
-  "tripsNone": "Şu an yolda olan yok",
-  "tripsNoneBody": "Yola çıkarken ailenden seçtiklerin seni varana kadar görür.",
   "tripsWhereTo": "Nereye?",
   "tripsSetOff": "Yola çık",
   "tripsOnMap": "Haritadan seç",

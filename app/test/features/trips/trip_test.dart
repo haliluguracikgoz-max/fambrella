@@ -1,3 +1,5 @@
+import 'package:fambrella/features/trips/ui/trip_card.dart';
+
 import '../../support/app.dart';
 import 'trips.dart';
 
@@ -61,7 +63,11 @@ void main() {
       await tester.settle();
       expect(find.text('Yolculuğu bitirdin'), findsOneWidget);
       expect(find.text('Yolculuğu bitir'), findsNothing);
-      expect(onMap<MapPerson>(tester), isEmpty);
+      // On the way, so the goal keeps its ring and nobody is lit.
+      final me = onMap<MapPerson>(tester).single;
+      expect(me.at, onMap<MapLine>(tester).single.points.last);
+      expect(me.isLit, isFalse);
+      expect(onMap<MapPin>(tester), hasLength(1));
     });
 
     testApp('stays when ending it did not work', (tester, app) async {
@@ -87,6 +93,14 @@ void main() {
       await tester.settle();
       expect(find.text('Vardın'), findsOneWidget);
       expect(find.text('Nermin ve Mehmet haber aldı'), findsOneWidget);
+      const goal = GeoPoint(41.0357, 29.0301);
+      final me = onMap<MapPerson>(tester).single;
+      expect(me.at, goal);
+      expect(me.isLit, isTrue);
+      expect(onMap<MapPin>(tester), isEmpty, reason: 'I stand in its place');
+      final line = onMap<MapLine>(tester).single;
+      expect(line.points.last, goal);
+      expect(line.dashed, isFalse);
     });
 
     testApp('asks whether I am well when I am late', (tester, app) async {
@@ -115,6 +129,9 @@ void main() {
       await tester.settle();
       expect(find.text('İyi misin?'), findsOneWidget);
       expect(find.text('09:24 gibi bekleniyordun'), findsOneWidget);
+      // The yellow reaches the edge of the sheet, and the answers stand below it.
+      expect(find.byType(SunTop), findsOneWidget);
+      expectTouchable(tester);
       await tester.tap(find.text('İyiyim'));
       await tester.settle();
       expect(
@@ -125,6 +142,33 @@ void main() {
         containsPair('answer', 'ok'),
       );
       expect(find.text('İyi misin?'), findsNothing);
+      expect(find.byType(SunTop), findsNothing);
+    });
+
+    testApp('tells the sheet at home when it asks something', (
+      tester,
+      app,
+    ) async {
+      app.server.trips([mine]);
+      await app.open(tester);
+      await tester.settle();
+      app.read(litMemberProvider.notifier).light('ayse');
+      await tester.settle();
+      expect(find.byType(MyTripCard), findsOneWidget);
+      expect(find.byType(SunCard), findsNothing);
+      app.server
+        ..checkins([question(to: 'ayse', asked: minute * 2)])
+        ..trips([
+          {
+            ...mine,
+            'status': 'late',
+            'awaitedAt': ago(minute * 17),
+            'checkinId': 'question',
+          },
+        ])
+        ..emit('trip.changed', {'id': 'trip', 'memberId': 'ayse'});
+      await tester.settle();
+      expect(find.byType(SunCard), findsOneWidget);
     });
 
     testApp('stands on my own sheet at home while it runs', (
@@ -200,23 +244,56 @@ void main() {
       expect(onMap<MapLine>(tester).first.points, hasLength(length));
     });
 
-    testApp('shows nothing of where they are once it is over', (
+    for (final (status, end, isThere) in [
+      ('arrived', const GeoPoint(40.9836, 29.0268), true),
+      ('ended', mehmetsWay.last, false),
+    ]) {
+      testApp('shows nothing of where they are now once it has $status', (
+        tester,
+        app,
+      ) async {
+        final all = locationsJson();
+        final his = all
+            .list('items', (item) => item)
+            .firstWhere((item) => item['memberId'] == 'mehmet');
+        final elsewhere = {
+          ...his,
+          'point': {
+            ...his.object('point', (point) => point),
+            'at': ago(Duration.zero),
+            'lat': 41.1,
+            'lng': 29.1,
+          },
+        };
+        app.server
+          ..answer('GET $familyPath/locations', {
+            ...all,
+            'items': [elsewhere],
+          })
+          ..trips([tripJson(status: status, ended: const Duration(hours: 2))]);
+        await app.open(tester, path: Links.trip('trip'));
+        await tester.settle();
+        app.server.emit('location.updated', elsewhere);
+        await tester.settle();
+        final face = onMap<MapPerson>(tester).single;
+        expect(face.at, end, reason: 'Where the trip was over');
+        expect(face.isLit, isThere);
+        expect(onMap<MapPin>(tester), hasLength(isThere ? 0 : 1));
+        expect(onMap<MapLine>(tester).single.points, [
+          ...mehmetsWay,
+          if (isThere) end,
+        ]);
+      });
+    }
+
+    testApp('is pale on the map while the phone is out of reach', (
       tester,
       app,
     ) async {
-      app.server.trips([
-        tripJson(status: 'arrived', ended: const Duration(hours: 2)),
-      ]);
+      app.server.trips([tripJson(silent: minute * 12)]);
       await app.open(tester, path: Links.trip('trip'));
       await tester.settle();
-      expect(find.text('Mehmet vardı'), findsOneWidget);
-      expect(onMap<MapPerson>(tester), isEmpty);
-      final line = onMap<MapLine>(tester).single;
-      expect(
-        line.points,
-        mehmetsWay,
-        reason: 'The way, and not where he is now',
-      );
+      expect(onMap<MapPerson>(tester).single.state, FbPersonState.noSignal);
     });
 
     testApp('calls for me when nobody answers', (tester, app) async {
@@ -339,15 +416,5 @@ void main() {
       await tester.settle();
       expect(find.textContaining('gibi evde'), findsNothing);
     });
-  });
-
-  testApp('the list has everybody who lets me see them', (tester, app) async {
-    app.server.trips([tripJson()]);
-    await app.open(tester, path: '/trips');
-    await tester.settle();
-    expect(find.text('Mehmet 10:00 gibi evde'), findsOneWidget);
-    await tester.tap(find.text('Yola çık'));
-    await tester.settle();
-    expect(app.path, '/trips/new');
   });
 }
