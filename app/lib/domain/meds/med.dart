@@ -1,4 +1,4 @@
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/domain/domain.dart';
 import 'package:flutter/material.dart';
 
 /// A medicine and its plan.
