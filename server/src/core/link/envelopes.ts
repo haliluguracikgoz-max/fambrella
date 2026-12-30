@@ -57,9 +57,14 @@ export interface Outgoing {
 type Row = Pick<EnvelopeRow, 'id' | 'deviceId' | 'type' | 'priority' | 'body'>;
 const bodyOf = (row: Pick<EnvelopeRow, 'body'>) => row.body as z.input<typeof Envelope>;
 
+/** What takes back a notification waits with this key, so of several only one does. */
+export const cancelKey = (tag: string) => `cancel:${tag}`;
+
 /** `docs/api/device.md`, "During a silent SOS". */
 const DISCREET = ['config.changed', 'live.start', 'live.end', 'sos.reach', 'cancel'];
 const isDiscreet = and(inArray(table.type, DISCREET), sql`${table.body} -> 'notify' = 'null'::jsonb`);
+/** They end something on the phone of somebody else, or are the last word about a person. */
+const OUTLIVE = ['sos.end', 'siren.stop', 'cancel', 'live.end', 'member.left'];
 /** All that still goes to a phone which was signed out while an SOS reports from it. */
 const isForSos = (type: string) => DISCREET.includes(type) || type.startsWith('sos.');
 
@@ -115,7 +120,8 @@ export function createEnvelopes(ctx: Ctx) {
           ? []
           : await this.drop(
               phones.map((phone) => phone.id),
-              replaceKey,
+              // An emergency overtakes what waits. A "take it back" that came before it would then remove it.
+              draft.priority === 'critical' ? [replaceKey, cancelKey(replaceKey)] : [replaceKey],
               or(ne(table.priority, 'critical'), sameSubject),
             );
 
@@ -152,24 +158,27 @@ export function createEnvelopes(ctx: Ctx) {
       const size = Buffer.byteLength(JSON.stringify(rows[0]?.body));
       if (size > MAX_BYTES) throw new Error(`An envelope of type ${draft.type} is too large: ${size} bytes`);
       await ctx.db.insert(table).values(rows);
-      return { added: rows.map(outgoing), replaced };
+      return { added: rows.map(outgoing), replaced: replaced.map(({ id }) => id) };
     },
 
-    /** Forgets what still waits with this key. */
-    async drop(deviceIds: string[], replaceKey: string, only?: SQL): Promise<string[]> {
+    /** Forgets what is not confirmed yet and has one of these keys. Returns whose it was. */
+    async drop(
+      deviceIds: string[],
+      replaceKeys: string[],
+      only?: SQL,
+    ): Promise<{ id: string; userId: string }[]> {
       if (deviceIds.length === 0) return [];
-      const rows = await ctx.db
+      return ctx.db
         .delete(table)
         .where(
           and(
             inArray(table.deviceId, deviceIds),
-            eq(table.replaceKey, replaceKey),
+            inArray(table.replaceKey, replaceKeys),
             isNull(table.deliveredAt),
             only,
           ),
         )
-        .returning({ id: table.id });
-      return rows.map((row) => row.id);
+        .returning({ id: table.id, userId: table.userId });
     },
 
     /** Drops what still waits, except what an SOS needs. */
@@ -183,6 +192,13 @@ export function createEnvelopes(ctx: Ctx) {
         .where(and(theirs, isNull(table.deliveredAt), isOther))
         .returning({ id: table.id, deviceId: table.deviceId });
     },
+
+    /** What was said about these members goes with their account, also when it has arrived. */
+    erase: (memberIds: string[]): Promise<{ id: string; deviceId: string }[]> =>
+      ctx.db
+        .delete(table)
+        .where(and(inArray(table.subjectId, memberIds), notInArray(table.type, OUTLIVE)))
+        .returning({ id: table.id, deviceId: table.deviceId }),
 
     /** Emergencies first, then in the order they were made. */
     async waiting(deviceId: string, limit: number, discreetOnly: boolean): Promise<Row[]> {

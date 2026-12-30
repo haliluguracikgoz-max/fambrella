@@ -55,7 +55,10 @@
     "description": "A link leads to something that was deleted"
   },
   "coreGoneBody": "It may have been deleted, or it’s no longer shared with you.",
-  "coreGoHome": "Go to the start page",
+  "coreGoHome": "Go to my family",
+  "@coreGoHome": {
+    "description": "The same words as onboardingEnter: the tab Family is where everybody comes in"
+  },
   "coreWaitingToSend": "Waiting to be sent",
   "@coreWaitingToSend": {
     "description": "Something written offline"
