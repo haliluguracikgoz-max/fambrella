@@ -1,9 +1,9 @@
 {
   "@@locale": "de",
-  "contactNew": "Wen tragen wir ein?",
+  "contactNew": "Wer wird Notfallkontakt?",
   "contactName": "Name",
-  "contactRelation": "Beziehung, wenn du magst",
-  "contactWhat": "Bekommt eine SMS, wenn auf ein SOS niemand antwortet, auch ohne App.",
+  "contactRelation": "Wer ist das für dich?",
+  "contactWhat": "Bekommt auch ohne die App eine SMS, wenn auf ein SOS niemand antwortet.",
   "contactTell": "{name} erfährt das nicht von uns. Sag bitte selbst Bescheid.",
   "contactTellThem": "Die Person erfährt das nicht von uns. Sag bitte selbst Bescheid.",
   "contactAdd": "Hinzufügen",

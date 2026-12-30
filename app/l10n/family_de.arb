@@ -4,7 +4,7 @@
   "familyInviteTitle": "In die Familie einladen",
   "familyInviteRow": "Jemanden einladen",
   "familyCall": "Anrufen",
-  "familySettingsTitle": "{name}: Einstellungen",
+  "familySettingsTitle": "Einstellungen für {name}",
   "familySettings": "Einstellungen",
   "familyInvitationTitle": "Du bist in die Familie eingeladen",
   "familyInvitationBody": "{name} hat dich in die Familie „{family}“ eingeladen.",

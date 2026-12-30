@@ -26,8 +26,8 @@
   "lowBodyOther": "{days, plural, =0 {Reicht nicht mehr für die nächste Einnahme} =1 {Reicht noch 1 Tag} other {Reicht noch # Tage}}. Es wird eine neue Packung gebraucht.",
   "addedTitle": "{name} hat für dich ein Medikament eingetragen",
   "changedTitle": "{name} hat eins deiner Medikamente geändert",
-  "stoppedTitle": "{name} hat eins deiner Medikamente abgesetzt",
-  "resumedTitle": "{name} hat eins deiner Medikamente wieder angesetzt",
+  "stoppedTitle": "{name} hat eins deiner Medikamente aus dem Plan genommen",
+  "resumedTitle": "{name} hat eins deiner Medikamente wieder in den Plan genommen",
   "removedTitle": "{name} hat eins deiner Medikamente gelöscht",
   "plan": "{med}, {times}"
 }

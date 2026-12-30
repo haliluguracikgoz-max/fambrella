@@ -10,7 +10,7 @@
   "calendarNothingMonth": "Diesen Monat nichts eingetragen",
   "calendarDayWith": "{day}, {n, plural, one{{n} Termin} other{{n} Termine}}",
   "calendarBirthdayWords": "geburtstag|burzeltag",
-  "calendarWhoseBirthday": "Wähl aus, wer Geburtstag hat, dann erinnern wir alle anderen.",
+  "calendarWhoseBirthday": "Wähle aus, wer Geburtstag hat, dann erinnern wir alle anderen.",
   "calendarPlace": "Ort",
   "calendarNote": "Notiz",
   "calendarLength": "Dauer",

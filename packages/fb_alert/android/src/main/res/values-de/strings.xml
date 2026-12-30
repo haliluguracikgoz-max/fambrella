@@ -4,7 +4,7 @@
     <string name="fb_alert_here">Ich bin da</string>
     <string name="fb_alert_coming">Ich komme</string>
     <string name="fb_alert_call">Anrufen</string>
-    <string name="fb_alert_ok">Mir geht\'s gut</string>
+    <string name="fb_alert_ok">Mir geht’s gut</string>
     <string name="fb_alert_help">Ich brauche Hilfe</string>
     <string name="fb_alert_get_help">Hilfe rufen</string>
     <string name="fb_alert_show_place">Standort zeigen</string>
@@ -28,7 +28,7 @@
     <string name="fb_alert_km_away">%1$s km entfernt</string>
 
     <!-- The safety timer of the person -->
-    <string name="fb_alert_due_title">Die Zeit ist um</string>
+    <string name="fb_alert_due_title">Dein Timer ist abgelaufen</string>
     <string name="fb_alert_due_names">dann geben wir %1$s Bescheid</string>
     <string name="fb_alert_due_someone">dann geben wir deinen Vertrauenspersonen Bescheid</string>
     <string name="fb_alert_due_now">Wir geben gerade Bescheid</string>
@@ -40,16 +40,16 @@
 
     <!-- The SOS of this phone -->
     <plurals name="fb_alert_sos_hold">
-        <item quantity="one">%1$d\u00A0Sekunde halten</item>
-        <item quantity="other">%1$d\u00A0Sekunden halten</item>
+        <item quantity="one">%1$d\u00A0Sekunde drücken</item>
+        <item quantity="other">%1$d\u00A0Sekunden drücken</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">Dein Standort geht an deine Familie</string>
-    <string name="fb_alert_sos_longer">Noch etwas länger halten</string>
+    <string name="fb_alert_sos_longer">Noch etwas länger drücken</string>
     <string name="fb_alert_sos_ask">SOS starten?</string>
     <string name="fb_alert_sos_start">SOS starten</string>
     <string name="fb_alert_sos_on">SOS läuft</string>
     <string name="fb_alert_sos_sending">Wird gesendet</string>
-    <string name="fb_alert_sos_reached">Deine Familie weiß Bescheid</string>
+    <string name="fb_alert_sos_reached">Dein SOS ist angekommen</string>
     <string name="fb_alert_sos_seen_one">%1$s hat es gesehen</string>
     <plurals name="fb_alert_sos_seen_many">
         <item quantity="one">%1$d\u00A0Person hat es gesehen</item>
@@ -65,7 +65,7 @@
     <string name="fb_alert_sos_offline">Kein Internet, wir versuchen es weiter</string>
     <string name="fb_alert_sos_progress">%1$d gesendet, %2$d noch offen</string>
     <string name="fb_alert_sos_nobody">Noch niemand weiß Bescheid</string>
-    <string name="fb_alert_sos_nobody_line">Ruf die Notrufnummer an</string>
+    <string name="fb_alert_sos_nobody_line">Wähle den Notruf</string>
     <string name="fb_alert_sos_airplane">Der Flugmodus ist an</string>
     <string name="fb_alert_sos_airplane_line">Das SOS geht raus, sobald du ihn ausschaltest</string>
     <string name="fb_alert_sos_texted_person">%1$s: SMS gesendet</string>
@@ -85,7 +85,7 @@
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Wird gesendet</string>
-    <string name="fb_alert_state_reached">Angekommen</string>
+    <string name="fb_alert_state_reached">Zugestellt</string>
     <string name="fb_alert_state_seen">Gesehen</string>
     <string name="fb_alert_state_coming">Kommt</string>
     <string name="fb_alert_state_texted">SMS gesendet</string>

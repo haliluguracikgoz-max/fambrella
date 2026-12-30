@@ -37,9 +37,9 @@
   "untilThere": "{place}, bis du da bist",
   "end": "Weg beenden",
   "over": "Weg beendet",
-  "nobodyLeft": "Niemand kann dich mehr sehen",
+  "nobodyLeft": "Niemand sieht mehr, wo du bist",
   "youArrived": "Du bist da",
   "theyKnow": "{count, plural, one {{names} hat Bescheid bekommen} other {{names} haben Bescheid bekommen}}",
-  "youClosed": "Weg von selbst beendet",
+  "youClosed": "Dein Weg hat sich von selbst beendet",
   "theyKnowNoArrival": "{count, plural, one {Keine Ankunft erkannt, {names} hat Bescheid bekommen} other {Keine Ankunft erkannt, {names} haben Bescheid bekommen}}"
 }

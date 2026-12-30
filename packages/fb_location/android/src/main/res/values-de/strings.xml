@@ -11,9 +11,9 @@
         <item quantity="other">Du teilst deinen ungefähren Standort mit %1$d Personen</item>
     </plurals>
     <!-- While somebody looks at this moment, or the own SOS runs -->
-    <string name="fb_location_live">Jemand sieht gerade live, wo du bist</string>
+    <string name="fb_location_live">Dein Standort ist gerade live zu sehen</string>
     <!-- For example during a safety timer: only an alarm would show it -->
-    <string name="fb_location_recorded">Dein Standort wird aufgezeichnet, gerade sieht ihn niemand</string>
+    <string name="fb_location_recorded">Dein Standort wird gespeichert, gerade sieht ihn niemand</string>
     <!-- Nobody may see the location, but driving has to be noticed -->
     <string name="fb_location_crash_only">Die Unfallerkennung ist an, dein Standort wird nicht geteilt</string>
     <!-- Location is shared in the app, but Android does not give it to us -->

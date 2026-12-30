@@ -2,7 +2,7 @@
   "@@locale": "de",
   "planTitle": "Fambrella Plus",
   "planLookBack": "Einen Monat zurückblicken",
-  "planLookBackBody": "Heute und gestern sind kostenlos. Mit Fambrella Plus sieht die ganze Familie die letzten 30 Tage.",
+  "planLookBackBody": "Heute und gestern sind kostenlos. Mit Fambrella Plus sieht die ganze Familie den Verlauf der letzten 30 Tage.",
   "planYearly": "Jährlich",
   "planMonthly": "Monatlich",
   "planPerMonth": "{price} im Monat",
@@ -16,8 +16,8 @@
   "planPaid": "Deine Zahlung ist da",
   "planPaidBody": "Fambrella Plus startet gleich von selbst, oder sobald du online bist.",
   "planOn": "Fambrella Plus ist aktiv",
-  "planOnBody": "Die ganze Familie sieht die letzten 30 Tage.",
-  "planOnUntil": "Die ganze Familie sieht die letzten 30 Tage.\nBis {date} bezahlt.",
+  "planOnBody": "Die ganze Familie sieht den Verlauf der letzten 30 Tage.",
+  "planOnUntil": "Die ganze Familie sieht den Verlauf der letzten 30 Tage.\nBis {date} bezahlt.",
   "planManage": "Abo verwalten",
   "planManagedBy": "Wer das Abo gekauft hat, verwaltet es bei Google Play."
 }

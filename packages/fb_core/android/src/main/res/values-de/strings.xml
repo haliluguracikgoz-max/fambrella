@@ -11,7 +11,7 @@
     <string name="fb_core_channel_checkin">Alles gut?</string>
     <string name="fb_core_channel_checkin_text">Wenn jemand fragt, ob es dir gut geht.</string>
     <string name="fb_core_channel_safety">Sicherheit</string>
-    <string name="fb_core_channel_safety_text">Sicherheits-Timer, Inaktivität, schwacher Akku, nicht erreichbare Handys und Neues zu einem SOS.</string>
+    <string name="fb_core_channel_safety_text">Sicherheits-Timer, lange keine Bewegung, schwacher Akku, nicht erreichbare Handys und Neues zu einem SOS.</string>
     <string name="fb_core_channel_arrivals">Ankunft und Aufbruch</string>
     <string name="fb_core_channel_arrivals_text">Wenn Personen, die du ausgewählt hast, an einem Ort ankommen oder dort aufbrechen.</string>
     <string name="fb_core_channel_chat">Chats</string>
@@ -35,8 +35,8 @@
     <string name="fb_core_stopped_text">Android hat die Verbindung beendet. Tippe hier, um dich wieder zu verbinden.</string>
     <string name="fb_core_ended">Der Schutz ist aus. Wieder einschalten?</string>
     <string name="fb_core_ended_start">Einschalten</string>
-    <string name="fb_core_revoked">Fambrella schützt dieses Handy nicht mehr</string>
-    <string name="fb_core_revoked_text">Du wurdest von einem anderen Gerät aus abgemeldet. Tippe hier, um dich wieder anzumelden.</string>
+    <string name="fb_core_revoked">Dieses Handy wurde abgemeldet</string>
+    <string name="fb_core_revoked_text">Das ging von einem anderen Gerät aus. Tippe hier zum Anmelden, sonst erreichen dich hier weder SOS noch Sirene.</string>
 
     <!-- After a button in a notification was pressed -->
     <string name="fb_core_action_sending">Wird gesendet</string>
@@ -47,5 +47,5 @@
     <string name="fb_core_action_failed_text">Öffne die App und versuch es noch einmal.</string>
     <string name="fb_core_reply_hint">Antwort schreiben</string>
     <string name="fb_core_me">Du</string>
-    <string name="fb_core_locked_text">Entsperre dein Handy, um es zu sehen.</string>
+    <string name="fb_core_locked_text">Entsperre dein Handy, um mehr zu sehen.</string>
 </resources>
