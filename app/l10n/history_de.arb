@@ -10,6 +10,7 @@
   "historyNight": "Nacht",
   "historyOnFoot": "{distance} zu Fuß",
   "historyByVehicle": "{distance} gefahren",
+  "historySwitchedOff": "Schutz ausgeschaltet",
   "historyNoRecord": "Keine Daten",
   "historyUnnamed": "Ort ohne Namen",
   "historyEmpty": "Keine Daten von diesem Tag",

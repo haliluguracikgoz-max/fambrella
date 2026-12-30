@@ -1,4 +1,4 @@
-Die ganze Familie unter einem Schirm: Ihr teilt euren Standort, sagt per Fingertipp „Mir geht’s gut“ und erfahrt sofort, wenn jemand Hilfe braucht.
+Die ganze Familie unter einem Schirm: Ihr teilt euren Standort, sagt per Fingertipp „Mir geht’s gut“ und erfahrt sofort, wenn jemand Hilfe braucht. 7 Tage kostenlos, danach ein Jahresabo pro Person.
 
 Fambrella ersetzt den Notruf nicht und wählt ihn auch nicht von selbst. Ruf im Notfall zuerst die 112 oder deine örtliche Notrufnummer an.
 
@@ -6,7 +6,7 @@ Deine Familie auf der Karte
 • Live-Standort: Aktualisiert sich alle paar Sekunden, solange du hinschaust.
 • Ankunft und Aufbruch: Kommt jemand nach Hause oder bricht auf, erfährst du es. Orte und Personen wählst du.
 • Begleitete Wege: Wähle, wohin es geht und wer dich dabei sieht. Am Ziel endet das von selbst.
-• Standortverlauf: Zeigt, wo ihr heute und gestern wart.
+• Standortverlauf: Zeigt, wo ihr in den letzten 30 Tagen wart.
 
 Fambrella erhebt Standortdaten auch dann, wenn die App geschlossen ist oder nicht benutzt wird. Das ist für diese Funktionen nötig: Live-Standort, Meldungen bei Ankunft und Aufbruch, begleitete Wege, Sicherheits-Timer, SOS, Unfallerkennung und Standortverlauf.
 
@@ -31,8 +31,8 @@ Im Alltag
 • Einfacher Modus: Ein Bildschirm, ein paar große Knöpfe.
 • Widget: „Mir geht’s gut“ und SOS auf dem Startbildschirm.
 
-Fambrella Plus
-Ein kostenpflichtiges Abo für die ganze Familie: 30 statt 2 Tage Standortverlauf. Alles andere geht ohne, auch SOS, Sirene und Live-Standort.
+7 Tage kostenlos, danach ein Jahresabo
+Die ersten 7 Tage ist alles dabei, ganz ohne Karte. Danach braucht in der Familie jeder ein eigenes Abo, auch Jugendliche. Es verlängert sich jedes Jahr bei Google Play, bis du dort kündigst. Mit 13 bis 17 zahlst du stattdessen einmal für ein Jahr. Den Preis siehst du vor dem Kauf in deiner Währung. Ohne Abo geht SOS weiter, und auch SOS und Sirenen deiner Familie erreichen dich. Alles andere hört auf.
 
 Gut zu wissen
 • Ab 13 Jahren. Erwachsene legen die Familie an.

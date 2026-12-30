@@ -1,4 +1,4 @@
-The whole family under one umbrella: You share your location with each other, say “I’m OK” with one tap, and hear right away when someone needs help.
+The whole family under one umbrella: You share your location with each other, say “I’m OK” with one tap, and hear right away when someone needs help. 7 days free, then a yearly subscription for each person.
 
 Fambrella does not replace the emergency services and does not call them by itself. In an emergency, call 112, 911 or your local emergency number first.
 
@@ -6,7 +6,7 @@ Your family on the map
 • Live location: Updates every few seconds while you’re looking at the map.
 • Arrivals and departures: Save places like home or work, and get notified when the people you choose arrive or leave.
 • Trips: Choose where you’re going and who can see your trip. It ends when you arrive.
-• Location history: Today’s and yesterday’s routes as lines on the map.
+• Location history: The routes of the last 30 days as lines on the map.
 
 Fambrella collects location data to enable live location, arrival and departure alerts, trips, the safety timer, SOS, crash detection and location history, even when the app is closed or not in use.
 
@@ -31,8 +31,8 @@ On ordinary days
 • Big-button mode: One screen with just a few buttons.
 • Widgets: “I’m OK” and SOS on your home screen.
 
-Fambrella Plus
-A paid subscription with 30 days of location history instead of two. One person subscribes, and the whole family can use it. Everything else works without it, including SOS, siren and live location.
+7 days free, then a yearly subscription
+For the first 7 days you get every feature, and you don’t need a card. After that, each person in the family needs their own subscription, teenagers too. It renews every year on Google Play until you cancel it there. If you’re 13 to 17, you pay once for one year instead. You see the price in your currency before you pay. Without a subscription, SOS still works and your family’s SOS and sirens still reach you. Everything else stops.
 
 Good to know
 • For people 13 and older. An adult sets up the family.

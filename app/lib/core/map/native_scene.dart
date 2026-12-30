@@ -201,7 +201,13 @@ class NativeScene {
       'type': 'FeatureCollection',
       'features': features,
     };
-    if (before == null) {
+    if (before == null && source == _areas) {
+      // The map leaves out points that seem to change nothing. On a circle one sees it.
+      await _map.addSource(
+        source,
+        ml.GeojsonSourceProperties(data: next, tolerance: 0),
+      );
+    } else if (before == null) {
       await _map.addGeoJsonSource(source, next);
     } else if (!const DeepCollectionEquality().equals(before, next)) {
       await _map.setGeoJsonSource(source, next);

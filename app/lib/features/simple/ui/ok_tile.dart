@@ -40,18 +40,14 @@ class _OkTileState extends ConsumerState<OkTile> {
     if (mounted && ref.read(okStateProvider) == OkState.arrived) _hasArrived();
   }
 
-  void _hasArrived() => _show(context.l10n.simpleOkTold, BigSound.done);
+  void _hasArrived() {
+    final told = context.l10n.simpleOkTold;
+    if (_answer != told) _show(told, BigSound.done);
+  }
 
   void _follow(OkState? before, OkState now) {
-    if (before == null || before == now) return;
-    switch (now) {
-      case OkState.arrived when before != OkState.refused:
-        _hasArrived();
-      case OkState.waiting:
-        unawaited(ref.read(bigSoundProvider)(BigSound.noted));
-      case _:
-        break;
-    }
+    if (before == null || before == now || now != OkState.waiting) return;
+    unawaited(ref.read(bigSoundProvider)(BigSound.noted));
   }
 
   void _show(String answer, [BigSound? sound]) {
@@ -63,7 +59,9 @@ class _OkTileState extends ConsumerState<OkTile> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(okStateProvider, _follow);
+    ref
+      ..listen(okStateProvider, _follow)
+      ..listen(okArrivedProvider, (_, _) => _hasArrived());
     final l10n = context.l10n;
     final state = ref.watch(okStateProvider);
     return Semantics(

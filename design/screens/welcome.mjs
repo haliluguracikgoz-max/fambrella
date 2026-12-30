@@ -147,6 +147,15 @@ const protectedNow = (k) => {
     <div class="foot" style="padding-top:20px">${k.button(t('Aileme git', 'Go to my family'))}</div>`, { light: true, time: '19:26' })}`;
 };
 
+// The founder, with one invitation on its way. The places beside me are those of home a second later, and the line claims nobody who is not there.
+const protectedAlone = (k) => {
+  const { t } = k;
+  return `${umbrella(k, { count: 3, lit: 1, edge: 392, faces: [{ who: 'mehmet', place: true, kept: true }, 'ayse', { who: '', place: true }], size: 72 })}${screen(k, `<div style="flex:1"></div>
+    <h1 class="display" style="padding:0 20px">${t('Şemsiyen açık', 'Your umbrella is open')}</h1><p class="body soft" style="padding:4px 20px 0">${t('Aileden biri katılınca SOS’un ona ulaşır.', 'As soon as somebody joins, your SOS reaches them.')}</p>
+    <p class="caption soft" style="padding:20px 20px 0">${t('Ücretsiz, son gün 5 Ocak. Kart gerekmez.', 'Free until 5 January. No card needed.')}</p>
+    <div class="foot" style="padding-top:20px">${k.button(t('Aileme git', 'Go to my family'))}</div>`, { light: true, time: '19:26' })}`;
+};
+
 // The page with the code is often still open when the other phone reads it: the new face takes the ring next to me.
 const joined = (k) => {
   const { t } = k;
@@ -176,4 +185,5 @@ export default {
   'permission-sms': { render: (k) => permission(k, 'no-signal', k.t('İnternet yoksa SMS gitsin', 'A text message without internet'), k.t(...SMS), k.t('SMS’e izin ver', 'Allow text messages')) },
   'invite-joined': { looks: ['tr', 'dark'], render: joined },
   protected: { render: protectedNow },
+  'protected-alone': { looks: ['tr', 'dark'], render: protectedAlone },
 };

@@ -1,4 +1,4 @@
-Bütün aile tek şemsiyenin altında: Konumunuzu birbirinizle paylaşırsınız, tek dokunuşla “İyiyim” dersiniz, biri yardım isteyince hemen haberiniz olur.
+Bütün aile tek şemsiyenin altında: Konumunuzu birbirinizle paylaşırsınız, tek dokunuşla “İyiyim” dersiniz, biri yardım isteyince hemen haberiniz olur. İlk 7 gün ücretsiz, sonra kişi başına yıllık abonelik.
 
 Fambrella acil yardım hizmetlerinin yerini tutmaz ve 112’yi kendiliğinden aramaz. Acil durumda önce 112’yi ara.
 
@@ -6,7 +6,7 @@ Ailen haritada
 • Canlı konum: Sen haritaya bakarken birkaç saniyede bir yenilenir.
 • Varış ve ayrılış: Evi, okulu, iş yerini kaydet. Kim varınca ya da ayrılınca haber gelsin, sen seç.
 • Yolculuk: Gideceğin yeri ve yol boyunca seni görecek kişileri seç. Varınca bu paylaşım kendiliğinden biter.
-• Konum geçmişi: Bugün ve dün gidilen yollar, haritada birer çizgi.
+• Konum geçmişi: Son 30 günde gidilen yollar, haritada birer çizgi.
 
 Fambrella, uygulama kapalıyken veya kullanılmıyorken de konum verilerini toplar. Bunu şu özellikler için yapar: canlı konum, varış ve ayrılış bildirimleri, yolculuk, güvenlik sayacı, SOS, kaza algılama ve konum geçmişi.
 
@@ -31,8 +31,8 @@ Günlük hayatta
 • Büyük butonlu mod: Tek ekran, birkaç büyük düğme.
 • Widget: “İyiyim” ve SOS, telefonunun ana ekranında.
 
-Fambrella Plus
-Ücretli abonelikle konum geçmişinde 2 gün yerine 30 gün geriye bakabilirsin. Ailede bir kişi alır, herkes kullanır. SOS, siren, canlı konum ve geri kalan her şey abonelik olmadan çalışır.
+7 gün ücretsiz, sonra yıllık abonelik
+İlk 7 gün bütün özellikler açık, kart gerekmez. Sonra ailede herkesin kendi aboneliği olmalı, gençlerin de. Abonelik Google Play’de her yıl yenilenir, orada istediğin zaman iptal edersin. 13–17 yaşındaysan abonelik yerine bir yıl için bir kez ödersin. Fiyatı ödemeden önce kendi para biriminde görürsün. Aboneliğin yoksa SOS yine çalışır, ailenin SOS’u ve sireni de sana gelir. Geri kalan her şey durur.
 
 Aklında bulunsun
 • Fambrella 13 yaş ve üzeri içindir. Uygulamada aileyi bir yetişkin kurar.

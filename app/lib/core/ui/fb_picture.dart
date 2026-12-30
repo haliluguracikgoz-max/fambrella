@@ -48,13 +48,15 @@ class FbPictureAbove
     required this.child,
     this.size = 200,
     super.key,
-  }) : _isMessage = false;
+  }) : gap = 12,
+       _isMessage = false;
 
   /// Picture and words together in the optical middle.
   const FbPictureAbove.message(
     this.name, {
     required this.child,
     this.size = 148,
+    this.gap = 24,
     super.key,
   }) : _isMessage = true;
 
@@ -62,6 +64,9 @@ class FbPictureAbove
   final String? name;
   final Widget child;
   final double size;
+
+  /// Between the picture and the words.
+  final double gap;
   final bool _isMessage;
 
   @override
@@ -77,7 +82,7 @@ class FbPictureAbove
   @override
   SlottedContainerRenderObjectMixin<FbPicturePart, RenderBox>
   createRenderObject(BuildContext context) =>
-      _RenderPictureAbove(size: size, isMessage: _isMessage);
+      _RenderPictureAbove(size: size, gap: gap, isMessage: _isMessage);
 
   @override
   void updateRenderObject(
@@ -85,19 +90,31 @@ class FbPictureAbove
     SlottedContainerRenderObjectMixin<FbPicturePart, RenderBox> renderObject,
   ) => (renderObject as _RenderPictureAbove)
     ..most = size
+    ..gap = gap
     ..isMessage = _isMessage;
 }
 
 class _RenderPictureAbove extends RenderBox
     with SlottedContainerRenderObjectMixin<FbPicturePart, RenderBox> {
-  _RenderPictureAbove({required double size, required bool isMessage})
-    : _most = size,
-      _isMessage = isMessage;
+  _RenderPictureAbove({
+    required double size,
+    required double gap,
+    required bool isMessage,
+  }) : _most = size,
+       _gap = gap,
+       _isMessage = isMessage;
 
   double _most;
   set most(double value) {
     if (value == _most) return;
     _most = value;
+    markNeedsLayout();
+  }
+
+  double _gap;
+  set gap(double value) {
+    if (value == _gap) return;
+    _gap = value;
     markNeedsLayout();
   }
 
@@ -117,7 +134,6 @@ class _RenderPictureAbove extends RenderBox
   /// Around the words, and around the picture above them.
   EdgeInsets get _margin =>
       _isMessage ? const EdgeInsets.fromLTRB(32, 24, 32, 96) : EdgeInsets.zero;
-  double get _gap => _isMessage ? 24 : 12;
 
   bool _isShown = false;
 

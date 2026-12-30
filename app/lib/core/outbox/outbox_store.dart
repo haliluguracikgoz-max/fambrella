@@ -37,6 +37,11 @@ class DatabaseOutboxStore implements OutboxStore {
         createdAt: DateTime.fromMillisecondsSinceEpoch(row['created']! as int),
         attempts: row['attempts']! as int,
         failed: row['failed'] as String?,
+        lasts: switch (row['lasts']) {
+          final int ms => Duration(milliseconds: ms),
+          _ => null,
+        },
+        asksWhenLate: row['asks'] == 1,
       ),
   ];
 
@@ -52,6 +57,8 @@ class DatabaseOutboxStore implements OutboxStore {
       'created': item.createdAt.millisecondsSinceEpoch,
       'attempts': item.attempts,
       'failed': item.failed,
+      'lasts': item.lasts?.inMilliseconds,
+      'asks': item.asksWhenLate ? 1 : 0,
     };
     final changed = await _database.db.update(
       'outbox',
