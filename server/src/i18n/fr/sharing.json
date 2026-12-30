@@ -1,1 +1,11 @@
-{}
+{
+  "off": "{name} a désactivé le partage de position",
+  "offForYou": "Vous ne voyez pas où est {name}.",
+  "approximate": "{name} partage une position approximative",
+  "approximateForYou": "Vous voyez seulement la zone, pas l’endroit exact.",
+  "limited": "{name} a limité le partage de position",
+  "offForOthers": "Pour {names}, la position est masquée.",
+  "approximateForOthers": "Pour {names}, seule la zone est visible.",
+  "forNow": "{what} Tout reviendra à la normale après {end}.",
+  "endIsOver": "Cette heure est déjà passée. Choisissez une heure plus tardive."
+}
