@@ -111,6 +111,7 @@ describe('a single year', () => {
       boughtAt: clock.now(),
       counts: true,
       store: 'play',
+      isTest: false,
     };
     bought.push(year);
     return year;

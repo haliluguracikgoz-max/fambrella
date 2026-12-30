@@ -154,8 +154,6 @@ Changing back to `true` is an update with a new health declaration, a new Data s
 |---|---|---|---|
 | a | The build for the store sets `FB_HEALTH=false`. All switches are `true` when nothing is said | The store texts and every answer in `store/console/` are written for the version without health features (2.5) | release |
 | b | `res/raw/keep.xml` for the watch capabilities in phone **and** watch; no full-screen permission and no `connectedDevice` service on the watch; ask for notifications there | Release builds would not find each other; the watch supports no full-screen alerts (6.21) | wear, fb_wear |
-| c | The closed test: everybody has everything for its whole length, and purchases with test cards count | The seven free days end in the middle of the 14 days, a year bought with a test card lasts 30 minutes, and our server in production does not count it (6.23) | server |
-| d | Reports: remove a message or a photo and close an account | The answers about child safety and the terms promise it; `server/scripts/reports.ts` can only show, close, suspend and restore (6.17) | server |
 | e | Signing in without typing on a new phone (Restore Credentials, 6.24): the first thing after the release | Demanded from April 2027 ([H 17492799]) | app, server |
 
 ## 4. Permissions
@@ -421,7 +419,7 @@ Applies only to a build with `FB_HEALTH=true`, on an account that may have it (s
 
 **Rule.** What people write for others in the app is user-generated content, also in a closed group. Needed are accepted terms that forbid objectionable content, reporting of content and people inside the app, blocking where two people write to each other, and somebody who acts ([H 9876937]). Terms must forbid sexual abuse and exploitation of children **expressly**; for an app without that ban the page speaks of immediate removal ([H 9878809]). The extra form on child safety standards is for the categories Social and Dating ([H 14747720]); we choose **Lifestyle**.
 
-**Fits.** Report, block and accepted terms are in the contract. An account we suspend can no longer write, ask, ring or invite, but keeps its SOS, position and alerts: Google wants action against content and people who break the rules, not that somebody loses their protection (*ours*, say it openly if asked). A report with the reason "danger" says first that nobody reads it at once and shows the emergency number. The reasons and the ban are in the contract and in the new terms. What remains is people who read reports: harm to a child within 24 hours, everything else within 72 (*our own numbers, Google names none*).
+**Fits.** Report, block and accepted terms are in the contract. An account we suspend can no longer write, ask, ring or invite, but keeps its SOS, position and alerts: Google wants action against content and people who break the rules, not that somebody loses their protection (*ours*, say it openly if asked). A report with the reason "danger" says first that nobody reads it at once and shows the emergency number. The reasons and the ban are in the contract and in the new terms. `server/scripts/reports.ts` shows a report, removes the message, the recording or the photo, suspends the account or closes it, each time with what it means before it happens. What remains is people who read reports: harm to a child within 24 hours, everything else within 72 (*our own numbers, Google names none*).
 
 **Reviewers look for the buttons.** Hold a message, or open a person's page. The reviewer notes describe both. **Rejected if** they are hard to find or lead only to an e-mail. **Fallback:** ready-made phrases only, no free text. That loses little time but a lot of the app.
 
@@ -542,7 +540,7 @@ The texts for the form are in `store/console/reviewer.md`. **Rejected if** a cod
 - **Link-out programs** exist in the EEA, UK, USA, Türkiye and other places. We join none: Google keeps most of its share and we would have to handle cards, tax and refunds.
 - **In Europe a buyer can withdraw.** Classed as *Service*, both products can be given back within 14 days; Google advises that class when in doubt ([H 10463498]).
 
-**The closed test** lasts longer than the free days, so the server needs the setting of 3 c for it.
+**The closed test** lasts longer than the free days. Two settings of the server make up for it and go on the day of publication ([`store/console/closed-test.md`](../store/console/closed-test.md) 1).
 
 **Rejected if** the page hides that the app needs the subscription, the renewal or the way to cancel is missing, a purchase answers "item not found" in the reviewer's country, the reviewer meets the paywall with the first account, or a help page names a price elsewhere.
 

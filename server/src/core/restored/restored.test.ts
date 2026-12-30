@@ -14,6 +14,7 @@ import {
 import { createPhones } from '../../modules/auth/testing.ts';
 import { join } from '../../modules/families/membership.ts';
 import { picture, sendPhoto } from '../../modules/me/testing.ts';
+import { decide } from '../../modules/reports/desk.ts';
 import { HOME, north, stories } from '../../modules/sos/testing.ts';
 import type { Json } from '../../testing/client.ts';
 import { createKit, type TestMember, type TestUser } from '../../testing/kit.ts';
@@ -459,6 +460,33 @@ describe('after yesterday’s backup was put back', SLOW, () => {
     });
     const [hers, his] = [await ayse.me(), await mehmet.me()];
     expect([hers.suspended, his.suspended]).toEqual([true, false]);
+  });
+
+  test('what we have taken away after a report does not come back with it', async () => {
+    const { ayse, kemal } = await kit.family({ members: { ayse: 'owner', kemal: 'adult' } });
+    await sendPhoto(kit, kemal.user, picture(1));
+    const path = `/conversations/${ayse.familyId}/messages`;
+    const send = (body: string) => kemal.post(path, { id: randomUUID(), kind: 'text', body });
+    const [bad, good] = [await send('Kötü söz'), await send('İyi söz')];
+    await loseTheDay(async () => {
+      for (const [kind, targetId] of [
+        ['message', bad.id],
+        ['photo', kemal.id],
+      ]) {
+        const id = randomUUID();
+        await ayse.post('/reports', { id, kind, targetId, reason: 'child' });
+        await decide(kit.ctx, id, 'remove');
+        await kit.settle();
+      }
+    });
+    const again = await comeBack(ayse.user);
+    const { items } = await again.in(ayse.familyId, path);
+    expect(items).toMatchObject([
+      { id: good.id, body: 'İyi söz', removed: false },
+      { id: bad.id, body: null, removed: true },
+    ]);
+    const { members: people } = await again.in(ayse.familyId);
+    expect(people.find(({ id }: Json) => id === kemal.id).avatar.photoUrl).toBeNull();
   });
 
   test('when the script is cut off in the middle nobody gets in, and it can run again', async () => {
