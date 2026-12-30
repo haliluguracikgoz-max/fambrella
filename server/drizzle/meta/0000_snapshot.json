@@ -3704,6 +3704,65 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.licence_years": {
+      "name": "licence_years",
+      "schema": "",
+      "columns": {
+        "licence_id": {
+          "name": "licence_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "purchase_id": {
+          "name": "purchase_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bought_at": {
+          "name": "bought_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "counts": {
+          "name": "counts",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "licence_years_licence_id_licences_id_fk": {
+          "name": "licence_years_licence_id_licences_id_fk",
+          "tableFrom": "licence_years",
+          "tableTo": "licences",
+          "columnsFrom": [
+            "licence_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "licence_years_licence_id_purchase_id_pk": {
+          "name": "licence_years_licence_id_purchase_id_pk",
+          "columns": [
+            "licence_id",
+            "purchase_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.licences": {
       "name": "licences",
       "schema": "",
@@ -3733,18 +3792,24 @@
           "notNull": true,
           "default": false
         },
-        "store": {
-          "name": "store",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "gives_access": {
           "name": "gives_access",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "years_until": {
+          "name": "years_until",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "store": {
+          "name": "store",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "checked_at": {
           "name": "checked_at",
@@ -8329,6 +8394,47 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.store_events": {
+      "name": "store_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "store_events_at_idx": {
+          "name": "store_events_at_idx",
+          "columns": [
+            {
+              "expression": "at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.timer_alerts": {
       "name": "timer_alerts",
       "schema": "",
@@ -9190,6 +9296,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "d9597a4f-7f03-4b73-8c9b-680aea423fc9",
+  "id": "b64ece01-e364-4719-ba7c-22e99f6c2826",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
