@@ -124,7 +124,14 @@ async function writeFeed(ctx: Ctx, me: Member, before: Glimpse | null, after: Gl
   const startsAt = when.allDay ? when.startDay : when.startsAt.toISOString();
   const data: FeedTypes['event.added'] = { eventId: event.id, title, kind, allDay: when.allDay, startsAt };
   const now = ctx.clock.now();
-  const entry = { familyId: me.familyId, actorId: me.id, data, visibleTo: 'family' as const };
+  // Also the subject: during a silent SOS whoever is left out reads nothing that a dead phone could not have sent.
+  const entry = {
+    familyId: me.familyId,
+    actorId: me.id,
+    subjectId: me.id,
+    data,
+    visibleTo: 'family' as const,
+  };
   const added = `event.added:${event.id}`;
 
   if (!after) return ctx.feed.add({ type: 'event.removed', ...entry });

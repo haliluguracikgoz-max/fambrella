@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- For packages/fb_alert/tool/prove.mjs. The permission is one that only a terminal has. -->
+        <receiver
+            android:name="online.fambrella.alert.CrashReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

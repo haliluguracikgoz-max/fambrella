@@ -1,6 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:fambrella/features/meds/data/med.dart';
-import 'package:fambrella/features/meds/data/meds_providers.dart';
+import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:uuid/uuid.dart';
 

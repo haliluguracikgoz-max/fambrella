@@ -27,6 +27,7 @@ class FbPage extends StatefulWidget {
     this.onRefresh,
     this.onBack,
     this.hasBack = true,
+    this.onTitleHeld,
     this.controller,
     this.background,
     super.key,
@@ -48,6 +49,7 @@ class FbPage extends StatefulWidget {
   }) : root = true,
        onBack = null,
        hasBack = false,
+       onTitleHeld = null,
        assert((body == null) != (slivers == null), 'Give a body or slivers');
 
   final String? title;
@@ -71,6 +73,10 @@ class FbPage extends StatefulWidget {
 
   /// False for the first page there is.
   final bool hasBack;
+
+  /// The title was held down, also the small one in the bar. Only for the page behind
+  /// which a silent SOS hides: nothing shows, sounds or says that this is possible.
+  final VoidCallback? onTitleHeld;
   final ScrollController? controller;
   final Color? background;
   final bool root;
@@ -111,10 +117,13 @@ class _FbPageState extends State<FbPage> {
     final slivers = [
       if (!widget.root && widget.title != null)
         SliverToBoxAdapter(
-          child: Padding(
-            key: _titleKey,
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: _Title(title: widget.title!, subtitle: widget.subtitle),
+          child: _held(
+            Padding(
+              key: _titleKey,
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: _Title(title: widget.title!, subtitle: widget.subtitle),
+            ),
+            widget.onTitleHeld,
           ),
         ),
       if (widget.body != null)
@@ -164,9 +173,13 @@ class _FbPageState extends State<FbPage> {
       );
     }
 
-    if (widget.bottom != null) {
-      scroll = FbFadingEnd(color: background, child: scroll);
-    }
+    // Also without a button: when one appears while somebody is writing, the page must not
+    // be built anew. That would close the keyboard and scroll back to the top.
+    scroll = FbFadingEnd(
+      color: background,
+      isOn: widget.bottom != null,
+      child: scroll,
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: fbSystemBars(context),
@@ -206,6 +219,13 @@ class _FbPageState extends State<FbPage> {
       ),
     );
   }
+
+  static Widget _held(Widget title, VoidCallback? onHeld) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    excludeFromSemantics: true,
+    onLongPress: onHeld,
+    child: title,
+  );
 
   Widget _line(ValueListenable<bool> visible) => ValueListenableBuilder(
     valueListenable: visible,
@@ -261,13 +281,18 @@ class _FbPageState extends State<FbPage> {
                   ? const SizedBox()
                   : ValueListenableBuilder(
                       valueListenable: _titleGone,
-                      builder: (context, gone, child) => AnimatedOpacity(
-                        opacity: gone ? 1 : 0,
-                        duration: FbMotion.fast,
-                        child: child,
+                      builder: (context, gone, child) => _held(
+                        AnimatedOpacity(
+                          opacity: gone ? 1 : 0,
+                          duration: FbMotion.fast,
+                          child: child,
+                        ),
+                        gone ? widget.onTitleHeld : null,
                       ),
                       child: ExcludeSemantics(
-                        child: Padding(
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          alignment: AlignmentDirectional.centerStart,
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Text(
                             widget.title!,

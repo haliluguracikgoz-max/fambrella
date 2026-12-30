@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phosphor Icons (MIT, see app/assets/fonts/LICENSE-Phosphor.txt): a text message. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20.25 3.75H3.75Q3.12 3.75 2.68 4.18Q2.25 4.62 2.25 5.25V17.25Q2.25 17.88 2.68 18.32Q3.12 18.75 3.75 18.75H9.42L10.69 21Q10.9 21.33 11.24 21.54Q11.58 21.75 12 21.75Q12.42 21.75 12.76 21.54Q13.1 21.33 13.29 21H13.31L14.58 18.75H20.25Q20.88 18.75 21.32 18.32Q21.75 17.88 21.75 17.25V5.25Q21.75 4.62 21.32 4.18Q20.88 3.75 20.25 3.75ZM15 13.5H9Q8.7 13.5 8.47 13.28Q8.25 13.05 8.25 12.75Q8.25 12.45 8.47 12.22Q8.7 12 9 12H15Q15.3 12 15.53 12.22Q15.75 12.45 15.75 12.75Q15.75 13.05 15.53 13.28Q15.3 13.5 15 13.5ZM15 10.5H9Q8.7 10.5 8.47 10.28Q8.25 10.05 8.25 9.75Q8.25 9.45 8.47 9.22Q8.7 9 9 9H15Q15.3 9 15.53 9.22Q15.75 9.45 15.75 9.75Q15.75 10.05 15.53 10.28Q15.3 10.5 15 10.5Z" />
+</vector>
