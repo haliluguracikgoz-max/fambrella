@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:fb_core/fb_core.dart';
 import 'package:flutter/services.dart';
@@ -55,7 +57,7 @@ void main() {
         'sms': 'unavailable',
         'notifications': 'ok',
         'somethingNew': 'ok',
-        'motion': 'whoKnows',
+        'unused': 'whoKnows',
       }),
     );
     expect(await FbCore.instance.protection(), {
@@ -63,6 +65,45 @@ void main() {
       Guard.battery: GuardState.missing,
       Guard.sms: GuardState.unavailable,
     });
+  });
+
+  test('guards and link reasons have the same names in Kotlin', () {
+    final kotlin = File(
+      'android/src/main/kotlin/online/fambrella/core/FbCoreApi.kt',
+    ).readAsStringSync();
+    Set<String> ids(String name) {
+      final body = kotlin.split('enum class $name(').last.split('\n}').first;
+      return {
+        for (final m in RegExp(
+          r'^\s+\w+\("(\w+)"\)',
+          multiLine: true,
+        ).allMatches(body))
+          m.group(1)!,
+      };
+    }
+
+    expect(ids('Guard'), Guard.values.map((g) => g.name).toSet());
+    expect(ids('LinkReason'), LinkReason.values.map((r) => r.name).toSet());
+  });
+
+  test('the open page goes over as it is, also when there is none', () async {
+    answer((_) => null);
+    await FbCore.instance.setOpenLink('/chat/1');
+    await FbCore.instance.setOpenLink(null);
+    expect(calls.map((c) => c.method).toSet(), {'setOpenLink'});
+    expect(calls.map((c) => c.arguments), ['/chat/1', null]);
+  });
+
+  test('reminders are answered and put off by id', () async {
+    answer((_) => null);
+    await FbCore.instance.snoozeReminder('dose:m-1:1798617600000');
+    await FbCore.instance.snoozeReminder('r-1', minutes: 5);
+    await FbCore.instance.reminderDone('dose:m-1:1798617600000');
+    expect(calls.map((c) => '${c.method} ${c.arguments}'), [
+      'snoozeReminder {id: dose:m-1:1798617600000, minutes: 10}',
+      'snoozeReminder {id: r-1, minutes: 5}',
+      'reminderDone dose:m-1:1798617600000',
+    ]);
   });
 
   test('events are read by kind and unknown ones are ignored', () {
@@ -92,4 +133,22 @@ void main() {
     final unknown = LinkState.fromJson({'connected': false, 'reason': 'new'});
     expect(unknown.reason, isNull);
   });
+
+  test(
+    'paused starts with the present state and follows every change',
+    () async {
+      answer((call) => call.method == 'paused' ? true : null);
+      const events = EventChannel('online.fambrella/core/events');
+      messenger.setMockStreamHandler(
+        events,
+        MockStreamHandler.inline(
+          onListen: (_, sink) => Timer(const Duration(milliseconds: 50), () {
+            sink.success(jsonEncode({'kind': 'paused', 'paused': false}));
+          }),
+        ),
+      );
+      addTearDown(() => messenger.setMockStreamHandler(events, null));
+      expect(await FbCore.instance.paused.take(2).toList(), [true, false]);
+    },
+  );
 }

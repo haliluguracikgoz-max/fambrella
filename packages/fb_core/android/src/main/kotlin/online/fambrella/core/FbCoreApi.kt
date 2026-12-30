@@ -9,6 +9,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.JsonElement
@@ -33,6 +34,15 @@ interface FbCoreApi {
      * `live.start` and `live.end` envelopes and every server answer; becomes null by itself when its time is up.
      */
     val live: StateFlow<LiveRequest?>
+
+    /**
+     * True while the person has stopped the protection: no service, no link, and nothing wakes the phone except local
+     * reminders. Stop everything of yours that Android or Google keep running for you, too. What the person does
+     * themselves ([act], [sendOk]) is still sent at once. Correct as soon as [awaitReady] has returned.
+     *
+     * An SOS interrupts it: false from the moment [AlertPort.sos] shows one, and true again when it is over.
+     */
+    val paused: StateFlow<Boolean>
 
     /** Direct calls to `/v1/device/…` for things that are worthless later. Everything else belongs into [queue]. */
     val http: DeviceHttp
@@ -97,14 +107,29 @@ interface FbCoreApi {
     /** Asks the server for the configuration now. Null when it cannot be reached; [config] keeps the old one. */
     suspend fun fetchConfig(): DeviceConfig?
 
-    /** Tells the server what became of an envelope. `delivered` and `shown` are reported by the core itself. */
+    /**
+     * Tells the server what became of an envelope. The core itself reports `delivered`, `shown` and `failed`.
+     *
+     * With every critical envelope somebody waits to hear that it rings. Whoever plays the sound reports
+     * [ReceiptState.Ringing], and only once it can really be heard. When nobody has done so 3 seconds after it came,
+     * the core reports [ReceiptState.Failed]; report that yourself as soon as you know it. With `quiet: true` in the
+     * data nothing is played and nothing has to be reported.
+     */
     fun receipt(envelopeId: String, state: ReceiptState)
 
     /**
      * Presses a server button: sends the token at once and waits up to [wait] for the answer. [Delivery.Waiting]
      * means there is no connection right now; it is still sent as soon as there is one.
+     *
+     * [id] is the id of the button. With `help` ("I need help") it must not lie in a queue: when the server has not
+     * taken it within `sos.serverTimeoutMs`, the core calls [AlertPort.startSos], also when the caller is gone.
      */
-    suspend fun act(token: String, input: String? = null, wait: Duration = Duration.ofSeconds(8)): Delivery
+    suspend fun act(
+        token: String,
+        input: String? = null,
+        wait: Duration = Duration.ofSeconds(8),
+        id: String? = null,
+    ): Delivery
 
     /** Sends "I'm OK" to the family and answers every open question. Same waiting as [act]. */
     suspend fun sendOk(wait: Duration = Duration.ofSeconds(8)): Delivery
@@ -120,6 +145,12 @@ interface FbCoreApi {
      * switched on or off. [why] is for the diary.
      */
     fun signOfLife(why: String)
+
+    /** Stops the protection, see [paused]. Tells the server first, for a few seconds at most. */
+    suspend fun pause()
+
+    /** Starts the protection again. Not needed for an SOS, see [paused]. */
+    fun resume()
 
     /** Runs on sign-out before the credentials are deleted. Delete here whatever your plugin has stored. */
     fun onClear(block: suspend () -> Unit)
@@ -209,7 +240,10 @@ data class QueueResult(val path: String, val key: String, val delivery: Delivery
 /** What became of a queued call. */
 sealed interface Delivery {
     /** The server has it. */
-    data class Delivered(val body: JsonObject?) : Delivery {
+    data class Delivered(val body: JsonElement?) : Delivery {
+        /** The answer when it is a JSON object, which it is whenever there is one. */
+        val json: JsonObject? get() = body as? JsonObject
+
         override fun toString() = "Delivered"
     }
 
@@ -244,6 +278,7 @@ enum class LinkReason(val id: String) {
     Restarting("restarting"),
     Replaced("replaced"),
     Refused("refused"),
+    Paused("paused"),
 }
 
 /** The one foreground service of the app. It runs for as long as somebody is signed in. */
@@ -417,8 +452,10 @@ enum class Guard(val id: String) {
     FullScreen("fullScreen"),
     SilentOverride("silentOverride"),
     Battery("battery"),
-    Motion("motion"),
-    Sms("sms");
+    Sms("sms"),
+
+    /** Android leaves the app alone when nobody opens it for months, instead of taking its permissions away. */
+    Unused("unused");
 
     companion object {
         /** The guard with this id, or null. */
@@ -453,7 +490,7 @@ interface DeviceInfo {
     /** Charge and whether it is charging. */
     fun battery(): Battery
 
-    /** Normal, vibrate or silent. */
+    /** How loud the phone is. */
     fun ringer(): Ringer
 
     /** The network in use, or null without one. */
@@ -464,7 +501,14 @@ interface DeviceInfo {
 data class Battery(val pct: Int, val charging: Boolean)
 
 /** Ringer mode, with the name the server uses. */
-enum class Ringer(val id: String) { Normal("normal"), Vibrate("vibrate"), Silent("silent") }
+enum class Ringer(val id: String) {
+    Normal("normal"),
+    Vibrate("vibrate"),
+    Silent("silent"),
+
+    /** Do Not Disturb in which not even an alarm can be heard. */
+    TotalSilence("total_silence"),
+}
 
 /** Kind of network, with the name the server uses. */
 enum class NetworkKind(val id: String) { Wifi("wifi"), Cellular("cellular"), Other("other") }
@@ -472,7 +516,6 @@ enum class NetworkKind(val id: String) { Wifi("wifi"), Cellular("cellular"), Oth
 /** What somebody did, with the name the server uses. */
 enum class ActivityKind(val id: String) {
     Unlock("unlock"),
-    Steps("steps"),
     Motion("motion"),
     App("app"),
     Answer("answer"),
@@ -489,11 +532,17 @@ enum class ReceiptState(val id: String) {
 
 /** The small contracts between the plugins. Each is null until the plugin has started, or when it is not installed. */
 class Ports {
+    internal val alerts = MutableStateFlow<AlertPort?>(null)
+
     /** Set by `fb_location`. */
     @Volatile var location: LocationPort? = null
 
     /** Set by `fb_alert`. */
-    @Volatile var alert: AlertPort? = null
+    var alert: AlertPort?
+        get() = alerts.value
+        set(value) {
+            alerts.value = value
+        }
 }
 
 /** What `fb_location` offers to the others. */
@@ -513,7 +562,7 @@ interface AlertPort {
      */
     val quiet: StateFlow<Boolean>
 
-    /** The SOS that is running from this phone, or null. */
+    /** The SOS that is running from this phone, or null. Right as early as [quiet], or a pause comes back too soon. */
     val sos: StateFlow<OwnSos?>
 
     /**
