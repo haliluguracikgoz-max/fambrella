@@ -1,5 +1,5 @@
 {
-  "closed": "You can't write in this chat any more.",
+  "closed": "You can’t write here any more.",
   "recordingGone": "This recording is no longer here. You can record it again.",
   "notYours": "You can only delete your own messages.",
 
@@ -13,10 +13,10 @@
   "markRead": "Mark as read",
 
   "quickOnMyWay": "On my way",
-  "quickArrived": "I'm here",
+  "quickArrived": "I’m here",
   "quickSoon": "There in 5 minutes",
-  "quickCallYou": "I'll call you",
+  "quickCallYou": "I’ll call you",
   "quickOk": "OK",
-  "quickBusy": "Can't talk right now",
+  "quickBusy": "Can’t talk right now",
   "@quickOnMyWay": "The six quick replies are what somebody sends with one tap, while walking or driving."
 }

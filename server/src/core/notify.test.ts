@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import type { FbModule } from './ctx.ts';
-import { createKit } from '../testing/kit.ts';
+import { createKit, type TestMember } from '../testing/kit.ts';
 
 let undone: { userId: string; value: string; deviceId: string }[] = [];
 const undo: FbModule = {
@@ -71,5 +71,53 @@ describe('what concerns a person and no family', () => {
     const [can, elif] = [await kit.user('Can'), await kit.user('Elif')];
     for (const { id } of [can, can, elif]) await tell(id, { once: 'welcome' });
     expect([can, elif].map((who) => kit.pushes(who).length)).toEqual([1, 1]);
+  });
+});
+
+describe('a tap on it', () => {
+  const tellIn = async (familyId: string, to: string[]) => {
+    await ctx.notify({
+      type: 'sos.test',
+      familyId,
+      to,
+      channel: 'sos',
+      title: 'x',
+      body: 'x',
+      tag: 'x',
+      link: '/sos/1',
+      buttons: [{ id: 'show', label: { key: 'common.buttonExpired' }, link: '/calendar/1?day=2' }],
+      data: {},
+    });
+    await kit.settle();
+  };
+  /** As they were sent: `received` has them without the family. */
+  const linksOf = ({ phone }: TestMember) =>
+    phone.frames
+      .filter((frame) => frame.type === 'envelope' && frame.envelope.type === 'sos.test')
+      .map(({ envelope: { notify } }) => [notify.link, notify.actions[0].link]);
+
+  test('leads into the family it is about, for whoever is in two', async () => {
+    const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
+    const { mehmet, can: there } = await kit.family({
+      name: 'Kaya',
+      members: { mehmet: 'owner', can: { role: 'child', user: can.user } },
+    });
+    await tellIn(ayse.familyId, [can.id]);
+    await tellIn(mehmet.familyId, [there.id]);
+    expect(linksOf(can)).toEqual([
+      [`/sos/1?family=${ayse.familyId}`, `/calendar/1?day=2&family=${ayse.familyId}`],
+      [`/sos/1?family=${mehmet.familyId}`, `/calendar/1?day=2&family=${mehmet.familyId}`],
+    ]);
+    expect(kit.pushes(can)).toMatchObject([ayse, mehmet].map(() => ({ notify: { link: '/sos/1' } })));
+  });
+
+  test('names no family that somebody has left, who is still told about an SOS', async () => {
+    const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'adult' } });
+    await ctx.accounts.leave(await can.me(), { removed: true });
+    await tellIn(ayse.familyId, [ayse.id, can.id]);
+    expect(linksOf(ayse)).toEqual([
+      [`/sos/1?family=${ayse.familyId}`, `/calendar/1?day=2&family=${ayse.familyId}`],
+    ]);
+    expect(linksOf(can)).toEqual([['/sos/1', '/calendar/1?day=2']]);
   });
 });

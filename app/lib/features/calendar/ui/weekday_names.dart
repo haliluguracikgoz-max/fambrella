@@ -1,11 +1,8 @@
-import 'dart:math' as math;
-
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-/// The names above a month: "Pzt", or all seven as one letter as soon as two of them
-/// would run into each other in the text size of the phone. The days say theirs
-/// themselves.
+/// The names above a month: "Pzt", or all seven as one letter as soon as one of them does
+/// not fit in the text size of the phone. The days say theirs themselves.
 class WeekdayNames extends StatelessWidget {
   const WeekdayNames(this.days, {super.key});
 
@@ -19,11 +16,11 @@ class WeekdayNames extends StatelessWidget {
     final style = context.type.caption.tinted(context.colors.inkSoft);
     final names = days.map(context.format.shortWeekday).toList();
     final letters = MaterialLocalizations.of(context).narrowWeekdays;
+    final widest = _widestOf(context, names, style);
     return ExcludeSemantics(
       child: LayoutBuilder(
         builder: (context, space) {
-          final column = space.maxWidth / days.length;
-          final fits = _roomFor(context, names, style) <= column;
+          final fits = widest + _gap <= space.maxWidth / days.length;
           return Row(
             children: [
               for (final (i, day) in days.indexed)
@@ -44,8 +41,7 @@ class WeekdayNames extends StatelessWidget {
     );
   }
 
-  /// How wide a column has to be, so that there is a gap between any two neighbours.
-  static double _roomFor(
+  static double _widestOf(
     BuildContext context,
     List<String> names,
     TextStyle style,
@@ -53,18 +49,11 @@ class WeekdayNames extends StatelessWidget {
     final painter = TextPainter(
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
-    );
-    var room = 0.0;
-    double? before;
-    for (final name in names) {
-      painter
-        ..text = TextSpan(text: name, style: style)
-        ..layout();
-      final width = painter.width;
-      room = math.max(room, ((before ?? 0) + width) / 2 + _gap);
-      before = width;
-    }
+      // The widest line of a text with one name in each is the widest name.
+      text: TextSpan(text: names.join('\n'), style: style),
+    )..layout();
+    final width = painter.width;
     painter.dispose();
-    return room;
+    return width;
   }
 }
