@@ -1,11 +1,11 @@
 // The finished app on a phone, with the real server: a reminder is answered in the notification, another one without
-// internet, and Ayşe is told that Nermin has not marked hers.
+// internet, a third one that was marked elsewhere before, and Ayşe is told that Nermin has not marked hers.
 //
 //   bash tool/heavy.sh emulator bash -c 'source tool/phone.sh; bash tool/phone.sh start -timezone Europe/Istanbul &&
 //     node tool/sim/on-phone/medicine.mjs <app-debug.apk>; bash tool/phone.sh stop'
 //
 // The app is a debug build with app/config/local.json: its server is port 8787 of this PC. PROOF_DIR says where the
-// pictures go. Takes eight minutes, because the first two reminders come at their real time. Only the half hour after
+// pictures go. Takes twelve minutes, because the first three reminders come at their real time. Only the half hour after
 // which Ayşe hears about Nermin is skipped.
 
 import { fileURLToPath } from 'node:url';
@@ -124,10 +124,11 @@ try {
   result('back on the internet the answer arrives, with the time of the press', late && Math.abs(Date.parse(late.at) - pressedAt) < 30_000, late?.at);
   result('… and then it goes away by itself, and does not ring again', await until(async () => !(await lies(alone)), 20_000));
 
-  // Nermin has two phones, so to speak: somebody marks a dose of Ayşe on another one while hers rings.
+  // She has marked it on her tablet, and the phone, which cannot know that, asks her as well.
   const third = inMinutes(3);
   const vitamin = await prescribe(ayse, ayse, { name: 'Vitamin', times: [third] });
   const twice = await doseOf(ayse, vitamin);
+  await sleep(15_000); // The phone needs a moment to hear of it.
   await phone.internet(false);
   result('a third one rings without internet', await until(() => lies(twice), ms('4 min')), now());
   await ayse.post(`/doses/${twice.id}`, { state: 'taken', at: new Date(world.now()).toISOString() });
