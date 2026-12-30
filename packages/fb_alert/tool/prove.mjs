@@ -39,7 +39,8 @@ const home = () => sh('input keyevent HOME');
 const airplane = (on) => sh(`cmd connectivity airplane-mode ${on ? 'enable' : 'disable'}`);
 /** Internet alone; text messages still work. */
 const internet = (on) => sh(`svc wifi ${on ? 'enable' : 'disable'}; svc data ${on ? 'enable' : 'disable'}`);
-const kill = async () => sh(`run-as ${APP} kill -9 ${await pid()}`);
+/** Ends the app without a word, as Android does when it needs the memory. A release build can only be made to crash. */
+const kill = async () => /not debuggable/.test(await sh(`run-as ${APP} kill -9 ${await pid()}`)) && sh(`am crash ${APP}`);
 const tile = (name) => sh(`cmd statusbar click-tile ${APP}/${ALERT}.quick.${name}`);
 
 async function picture(name) {
@@ -49,14 +50,17 @@ async function picture(name) {
   say(`picture ${file}`);
 }
 
-const logs = async (pattern) =>
-  (await adb(['logcat', '-d', '-v', 'time', '-s', 'fb_core:V', 'FbAlert:V', 'HARNESS:I'])).split('\n').filter((l) => pattern.test(l));
-const forget = () => adb(['logcat', '-c']);
+/** What this part of the app has written down since [since], as pairs of the phone's time and words. */
+async function noted(since, pattern = /./) {
+  const all = (await adb(['logcat', '-d', '-v', 'epoch', '-s', 'FbAlert:V'])).split('\n');
+  return all.map((l) => l.match(/^\s*(\d+\.\d+) .*? FbAlert\s*: (.*)$/)).filter(Boolean)
+    .map(([, at, words]) => [Math.round(Number(at) * 1000), words]).filter(([at, words]) => at >= since && pattern.test(words));
+}
 
-/** Everything readable on the screen, with the middle of each thing. */
-async function screen() {
+/** Everything readable on the screen, with the middle of each thing. [all]: also in windows above the one in use. */
+async function screen(all = false) {
   for (let i = 0; i < 4; i++) {
-    const xml = await sh('uiautomator dump --compressed /sdcard/ui.xml >/dev/null && cat /sdcard/ui.xml');
+    const xml = await sh(`uiautomator dump --compressed ${all ? '--windows ' : ''}/sdcard/ui.xml >/dev/null && cat /sdcard/ui.xml`);
     if (xml.includes('<hierarchy')) {
       return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
         const of = (name) => node.match(new RegExp(` ${name}="([^"]*)"`))?.[1] ?? '';
@@ -72,7 +76,8 @@ async function screen() {
 /** Where something with this text is, or null after a while. */
 const find = (text, ms = 6000) =>
   until(async () => {
-    const all = await screen();
+    const here = await screen();
+    const all = here.some((n) => n.text.includes(text)) ? here : await screen(true);
     return all.find((n) => n.text === text) ?? all.find((n) => n.text.includes(text));
   }, ms, 300);
 
@@ -194,6 +199,19 @@ async function happened(since) {
   return found.sort((a, b) => a[0] - b[0]);
 }
 
+/** Opens the button from the tile on the locked phone and holds it. Returns when the phone took it, on its own clock. */
+async function askForHelp() {
+  await sh(`cmd statusbar add-tile ${APP}/${ALERT}.quick.SosTile`);
+  await lay();
+  await sh('input keyevent WAKEUP');
+  await sleep(1000);
+  const since = await phoneTime();
+  await tile('SosTile');
+  await reads('SOS', 8000);
+  await hold('SOS', 2300);
+  return (await until(async () => (await noted(since, /asked for/))[0], 5000))?.[0];
+}
+
 const plays = (ms = 3000) => until(async () => (await players()).some((p) => p.usage === 'USAGE_ALARM'), ms, 200).then(Boolean);
 const isStill = async () => (await players()).length === 0;
 
@@ -261,9 +279,23 @@ async function connected(since, ms = 90_000) {
   return link ? Date.parse(link.openedAt) - since : null;
 }
 
+/** The alerts of this step. Whatever nobody has answered would lie on top of the next one. */
+let sentNow = [];
+
+async function takeBack() {
+  for (const { type, data, notify } of sentNow) {
+    if (type === 'siren.start') await mock('send', { template: 'siren.stop', sirenId: data.sirenId });
+    else if (type === 'sos.start') await mock('send', { template: 'sos.end', sosId: data.sosId });
+    else await mock('send', { template: 'cancel', tag: notify.tag });
+  }
+  sentNow = [];
+  await until(async () => !(await front()).includes('AlertActivity'), 4000, 400);
+}
+
 /** Sends an alert and says after how many milliseconds the phone has said [state] about it. */
 async function alert(template, more = {}, state = 'ringing', ms = 15_000) {
   const envelope = await mock('send', { template, ...more });
+  sentNow.push(envelope);
   const sent = await until(async () => (await mock('state'))?.sent.find((e) => e.id === envelope.id && state in e.ms), ms);
   const all = (await mock('state')).sent.find((e) => e.id === envelope.id)?.ms;
   if (!sent) say(`receipts: ${JSON.stringify(all)}`);
@@ -300,7 +332,6 @@ const steps = {
   async setup() {
     if (apk !== '-') say((await adb(['install', '-r', '-g', apk], { timeout: 180_000 })).split('\n').at(-1));
     await sh(`dumpsys deviceidle whitelist +${APP}`);
-    await forget();
     const since = Date.now();
     await open('harness/configure');
     result('signed in and connected', await connected(since, 120_000), 90_000);
@@ -374,12 +405,27 @@ const steps = {
         await sleep(1500);
         result('… the alert is on the lock screen', await reads('Mehmet seni arıyor'));
         await picture(`siren-dnd-${mode}`);
-        await mock('send', { template: 'siren.stop', sirenId: siren.envelope.data.sirenId });
       }
       await sleep(1500);
-      await sh('input keyevent BACK');
+      await takeBack();
     }
     await sh('cmd notification set_dnd off');
+  },
+
+  /** Somebody is using the phone. Then Android shows the alert above what they are doing, with its buttons. */
+  async awake() {
+    await unlock();
+    await sh('am start -a android.settings.SETTINGS');
+    await sleep(2500);
+    const siren = await alert('siren.start');
+    result('phone in use: the siren rings after', siren.ms, 1000);
+    await sleep(700);
+    await picture('siren-in-use');
+    result('… without taking the screen away', !(await front()).includes('fambrella'));
+    await tap('Buradayım');
+    result('… "Buradayım" above the other app: at the server', await answered(siren.envelope.data.answerToken));
+    result('… and it is still', await until(isStill, 4000));
+    await home();
   },
 
   /** Somebody else needs help. */
@@ -390,7 +436,7 @@ const steps = {
     result('… with the card in front', (await front()).includes('AlertActivity'));
     await sleep(600);
     await picture('sos-locked');
-    const siren = await alert('siren.start', {}, 'delivered');
+    await alert('siren.start', {}, 'delivered');
     await sleep(1200);
     await picture('two-at-once');
     result('a siren meanwhile waits behind it', await reads('Mehmet seni arıyor'));
@@ -399,9 +445,8 @@ const steps = {
     await sleep(1500);
     await picture('sos-coming');
     result('… and now the siren is heard', await plays());
-    await mock('send', { template: 'siren.stop', sirenId: siren.envelope.data.sirenId });
+    await takeBack();
     result('taken back by the server: it is still', await until(isStill, 5000));
-    await mock('send', { template: 'sos.end', sosId: sos.envelope.data.sosId });
     result('… and no card is left', await until(async () => !(await front()).includes('AlertActivity'), 5000));
     const silent = await alert('sos.start', { kind: 'silent', quiet: true }, 'shown');
     await sleep(1500);
@@ -410,7 +455,6 @@ const steps = {
     await shade(true);
     await picture('sos-silent-of-others');
     await shade(false);
-    await mock('send', { template: 'sos.end', sosId: silent.envelope.data.sosId });
   },
 
   /** The other alerts that ring. */
@@ -427,10 +471,10 @@ const steps = {
       await sleep(900);
       await picture(`card-${name}`);
       if (answer) await tap(answer);
-      else await sh('input keyevent BACK');
+      else await takeBack();
       result('… and is still afterwards', await until(isStill, 5000));
       await sleep(800);
-      await sh('input keyevent BACK');
+      await takeBack();
     }
   },
 
@@ -446,11 +490,13 @@ const steps = {
     say(`volume right after the app was ended in the middle: ${(await alarmVolume()).now}`);
     const again = await until(async () => (await players()).length > 0, 60_000, 500);
     result('ended while it rings: rings again by itself after', again ? Date.now() - since : null, 30_000);
-    result('… with its card', await reads('Mehmet', 8000));
+    result('… and fills the screen again', await until(async () => (await front()).includes('AlertActivity'), 8000));
+    await sleep(1500);
+    await picture('siren-after-kill');
     await tap('Buradayım');
     await sleep(1500);
     result(`… after the answer the volume is back (${(await alarmVolume()).now})`, (await alarmVolume()).now === 3);
-    await sh('input keyevent BACK');
+    await takeBack();
     // A siren that is over before the app has come back: nothing rings any more, only the volume is left to be put back.
     await alert('siren.start', { 'data.ringSec': 5 });
     await sh(`am crash ${APP}`);
@@ -461,15 +507,16 @@ const steps = {
     await sh('input keyevent BACK');
   },
 
-  /** The same siren once more after somebody has made the phone quiet without an answer. */
+  /** The server lets a siren that nobody has answered ring again. */
   async again() {
     await lay();
-    const siren = await alert('siren.start');
-    await sh('input keyevent POWER');
-    result('the power button makes it quiet', await until(isStill, 4000));
+    const siren = await alert('siren.start', { 'data.ringSec': 5 });
+    result('nobody answers: it is still when its time is over', await until(isStill, 9000));
+    await lay();
     const sirenId = siren.envelope.data.sirenId;
     const second = await alert('siren.start', { sirenId, 'data.round': 2 });
-    result('the next round of the same siren rings again after', second.ms, 1500);
+    result('the next round of the same siren rings again after', second.ms, 1000);
+    result('… and fills the screen again', await until(async () => (await front()).includes('AlertActivity'), 4000));
     await tap('Buradayım');
     await sleep(1000);
     const third = await alert('siren.start', { sirenId, 'data.round': 3 }, 'ringing', 4000);
@@ -549,34 +596,30 @@ const steps = {
   async offline() {
     await mock('reset', {});
     await sh('cmd location set-location-enabled true');
+    await pin(true);
     await internet(false);
     await sleep(4000);
-    await lay();
-    await sh('input keyevent WAKEUP');
-    await forget();
     const before = (await texts()).length;
-    await tell('sos');
+    const began = await askForHelp();
     // Galata Tower. The virtual phone says where it is only when it is told so.
-    for (let i = 0; i < 5; i++) await adb(['emu', 'geo', 'fix', '28.9741', '41.0256']);
-    const began = await until(async () => {
-      const line = (await adb(['logcat', '-d', '-v', 'epoch', '-s', 'HARNESS:I'])).split('\n').find((l) => l.includes('sos: '));
-      return line && Math.round(Number(line.trim().split(/\s+/)[0]) * 1000);
-    }, 5000);
-    await sleep(3000);
+    for (let i = 0; i < 3; i++) await adb(['emu', 'geo', 'fix', '28.9741', '41.0256']);
+    await sleep(1500);
     await picture('own-sending');
     const sent = await until(async () => {
       const all = await textsSince(before);
       return all.length > 1 && all;
     }, 40_000, 500);
-    result('no internet: the first text message is out after', sent && Math.min(...sent.map((t) => t.at)) - began, 9500);
+    result('no internet: the first text message is with the network after', sent && (await noted(began, /given to the network/))[0]?.[0] - began, 9500);
+    result('… Android has sent it after', sent && Math.min(...sent.map((t) => t.at)) - began, 9500);
     read(sent ?? []);
-    await sleep(2000);
-    result('… the page says so', await reads('SMS gitti', 5000));
+    result('… with the place', !!sent?.every((t) => t.body.includes('41.02')));
+    result('… the page says so', await reads('SMS gitti', 8000));
     await picture('own-texted');
     await internet(true);
     result('internet back: the server has it', !!(await sosCall(undefined, 60_000)));
     await sleep(3000);
     say(`… and knows who got a message: ${JSON.stringify((await calls('/device/sos')).at(-1)?.body.smsSentTo)}`);
+    await picture('own-online-again');
     await tell('sos-end');
     await sleep(6000);
     const over = (await textsSince(before)).filter((t) => t.body.includes('SOS bitti'));
@@ -587,12 +630,11 @@ const steps = {
   /** Airplane mode: nothing can go out, and as soon as it is off everything does. */
   async airplane() {
     await mock('reset', {});
+    await pin(true);
     await airplane(true);
     await sleep(3000);
-    await lay();
-    await sh('input keyevent WAKEUP');
     const before = (await texts()).length;
-    await tell('sos');
+    await askForHelp();
     result('airplane mode: the page says what helps', await reads('Uçak modu açık', 8000));
     await picture('own-airplane');
     const since = Date.now();
@@ -603,10 +645,12 @@ const steps = {
     await tell('sos-end');
   },
 
-  /** The phone restarts in the middle of an SOS, and nobody unlocks it. */
+  /** The phone restarts in the middle of an SOS and of a siren, and nobody unlocks it. */
   async reboot() {
     await mock('reset', {});
     await pin(true);
+    await setAlarmVolume(3);
+    await alert('siren.start');
     await internet(false);
     await sleep(3000);
     const before = (await texts()).length;
@@ -614,6 +658,7 @@ const steps = {
     await sleep(3000);
     const started = await restart();
     result('restarted in the middle of an SOS, still locked', /RUNNING_LOCKED/.test(await sh('dumpsys user')));
+    result('… the volume that the siren had changed is back', await until(async () => (await alarmVolume()).now === 3, 60_000, 1000));
     await internet(true);
     const call = await sosCall(undefined, 120_000);
     result('… the server has it after', call ? Date.parse(call.at) - started : null, 90_000);
@@ -629,6 +674,73 @@ const steps = {
     await tell('sos-end');
     await unlock();
     await pin(false);
+  },
+
+  /** What a stranger finds on the locked phone, without internet. The country is the one of the SIM. */
+  async health() {
+    await pin(true);
+    await airplane(true);
+    await lay();
+    await sh('input keyevent WAKEUP');
+    await sleep(2500);
+    const card = (await notifications()).find((n) => n.tag === 'health');
+    say(`the notification: ${JSON.stringify(card)}`);
+    result('the health card is a notification', !!card);
+    result('… that can be read on the lock screen', await reads(card?.title ?? '?', 4000));
+    await picture('health-notification');
+    await tap(card?.title);
+    result('it opens above the lock screen, without internet', await reads('A Rh+', 6000));
+    result('… still locked', await isLocked());
+    await sleep(700);
+    await picture('health-card');
+    await tap('Mehmet');
+    await sleep(700);
+    await picture('health-asks');
+    result('a touch on somebody does not call at once', !/IN_CALL|OFFHOOK/.test(await sh('dumpsys telecom | head -40')) && (await front()).includes('HealthActivity'));
+    await sh('input keyevent BACK');
+    await sleep(800);
+    result('back: the lock screen is there', !(await front()).includes('fambrella') && (await isLocked()));
+    await airplane(false);
+    await connected(began - 600_000);
+    await mock('config', { healthCard: null });
+    result('switched off in the app: it is gone', await until(async () => !(await notifications()).some((n) => n.tag === 'health'), 8000));
+  },
+
+  /** A siren while somebody is on the phone: a siren next to the ear can do harm. */
+  async call() {
+    await setAlarmVolume(3);
+    await adb(['emu', 'gsm', 'call', '5550000007']);
+    await sleep(4000);
+    await sh('input keyevent CALL');
+    const talking = await until(async () => /mode \(internal\) = MODE_IN_CALL|mMode=MODE_IN_CALL|\bMODE_IN_CALL\b/.test((await sh('dumpsys audio')).slice(0, 200_000)), 6000, 500);
+    result('a call is on', talking);
+    const siren = await alert('siren.start');
+    result('during a call the siren is noticed after', siren.ms, 1500);
+    await sleep(500);
+    const now = await players();
+    say(`players: ${now.map((p) => p.usage).join(', ')}`);
+    result('… as a tone of the call, not as an alarm', now.length > 0 && now.every((p) => p.usage !== 'USAGE_ALARM'));
+    result(`… the volume of alarms stays (${(await alarmVolume()).now})`, (await alarmVolume()).now === 3);
+    await picture('siren-in-call');
+    await adb(['emu', 'gsm', 'cancel', '5550000007']);
+    result('the call is over: now it rings as an alarm', await plays(6000));
+    result(`… as loud as the phone can (${(await alarmVolume()).now})`, (await alarmVolume()).now === (await alarmVolume()).most);
+    await tap('Buradayım');
+    await sleep(1500);
+    result('… and the volume is back', (await alarmVolume()).now === 3);
+  },
+
+  /** Android 17 makes apps in the background mute unless a foreground service of theirs runs. This phone can do that already. */
+  async strict() {
+    await setAlarmVolume(3);
+    say(`strict about sound from the background: ${(await sh('cmd audio set-enable-hardening enable')) || 'on'}`);
+    await lay();
+    const siren = await alert('siren.start');
+    result('strict like Android 17: the siren rings after', siren.ms, 1000);
+    result('… as an alarm that is not muted', (await players()).some((p) => p.usage === 'USAGE_ALARM' && !/muted|MUTED/.test(p.line.replace(/mutedState:none|muted:false/g, ''))));
+    for (const p of await players()) say(p.line);
+    await tap('Buradayım');
+    await sh('cmd audio set-enable-hardening disable');
   },
 
   /** After a suspected crash. */
@@ -660,7 +772,7 @@ const steps = {
     await airplane(false);
     await internet(true);
     await sh(`locksettings clear --old ${PIN}`);
-    await sh('cmd notification set_dnd off');
+    await sh('cmd notification set_dnd off; cmd audio set-enable-hardening disable');
     await setRinger('NORMAL');
     await setAlarmVolume(6);
     await sh(`dumpsys deviceidle whitelist -${APP}`);
@@ -687,6 +799,8 @@ if (apk === 'steps' || wanted.length === 0) {
         result(`${name} went wrong`, null);
         say(e.stack);
       }
+      if (name !== 'tidy') await takeBack();
+      for (const [at, words] of await noted(began)) say(`  ${new Date(at).toISOString().slice(11, 23)} the phone: ${words}`);
       const crash = await adb(['logcat', '-b', 'crash', '-d']);
       if (crash.includes(APP) && !/shell-induced crash/.test(crash)) {
         result('no crash', null);
