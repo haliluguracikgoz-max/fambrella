@@ -9,7 +9,7 @@ export const views = {
 
 export const css = `${emergency}
 .faces { display: flex; gap: 8px; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px; }
+.two { padding: 0 20px; }
 .quickrow { display: flex; gap: 8px; padding: 0 20px; overflow: hidden; align-self: stretch; }
 .legend { display: grid; grid-template-columns: 76px 1fr; gap: 6px 12px; padding: 10px 20px 0; align-items: center; }
 .legend > span { display: flex; gap: 4px; justify-content: flex-end; color: var(--ink-soft); }
@@ -24,7 +24,7 @@ const rest = (k) => {
       <p class="body soft" style="margin-top:4px">${t('Konumun ailene gider', 'Your family gets your location', 'يصل موقعك إلى عائلتك')}</p>
       <div style="flex:5"></div>${shelter(k, others, '<div class="disc216 red"><span class="sosword">SOS</span></div>')}<div style="flex:3"></div>
     </div><div style="padding-bottom:8px">
-      ${k.row({ glyph: 'speakerSimpleSlash', title: t('Sessiz SOS', 'Silent SOS', 'نداء صامت') })}${k.hair(60)}
+      ${k.row({ glyph: 'speakerSimpleSlash', title: t('Sessiz SOS', 'Silent SOS', 'استغاثة صامتة') })}${k.hair(60)}
       ${k.row({ glyph: 'phone', title: t('Acil çağrı', 'Emergency call', 'مكالمة طوارئ'), trail: '<span class="label num">112</span>' })}
     </div>${k.tabs('sos')}</div>${k.gesture()}`;
 };

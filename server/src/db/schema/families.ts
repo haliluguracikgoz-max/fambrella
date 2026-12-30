@@ -34,8 +34,15 @@ export const families = pgTable(
     review: boolean('review').notNull().default(false),
     createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: at('created_at').notNull(),
+    /** Deleted while an SOS was open in it. Everybody has left, and the rows go when it is over. */
+    deletedAt: at('deleted_at'),
   },
-  (t) => [oneOf('families_plan_check', t.plan, PLANS)],
+  (t) => [
+    index('families_deleted_idx')
+      .on(t.id)
+      .where(sql`${t.deletedAt} is not null`),
+    oneOf('families_plan_check', t.plan, PLANS),
+  ],
 );
 export type Family = typeof families.$inferSelect;
 

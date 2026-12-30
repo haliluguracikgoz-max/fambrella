@@ -1,4 +1,5 @@
 import 'package:fambrella/core/api/api_error.dart';
+import 'package:fambrella/core/api/cached_read.dart';
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/map/map_items.dart';
 import 'package:fambrella/domain/family/family.dart';
@@ -23,6 +24,7 @@ class FeatureModule {
     this.menu = const [],
     this.today,
     this.personActions = const [],
+    this.personHeadline,
     this.homeBanners,
     this.mapLayer,
     this.personSettings = const [],
@@ -50,6 +52,15 @@ class FeatureModule {
 
   /// What one can do with a person, on the map sheet and on the person page.
   final List<PersonAction> personActions;
+
+  /// What it has to say about somebody that is worth more than where they are. Null when
+  /// there is nothing.
+  final PersonHeadline? Function(
+    BuildContext context,
+    WidgetRef ref,
+    Member member,
+  )?
+  personHeadline;
 
   /// What is urgent right now, above the map. Return only what is true at the moment.
   final List<HomeBanner> Function(WidgetRef ref)? homeBanners;
@@ -126,7 +137,12 @@ class MenuEntry {
 /// What a feature adds to "Bugün".
 @immutable
 class TodaySource {
-  const TodaySource({this.items, this.footer, this.order = 50});
+  const TodaySource({
+    this.items,
+    this.footer,
+    this.adds = const [],
+    this.order = 50,
+  });
 
   /// Entries of the day, in any order.
   final TodayItems Function(BuildContext context, WidgetRef ref)? items;
@@ -134,19 +150,87 @@ class TodaySource {
   /// Something below the list, for example "Bugün nasılsın?".
   final Widget? Function(BuildContext context, WidgetRef ref)? footer;
 
+  /// What the "+" at the top offers.
+  final List<TodayAdd> adds;
+
   /// Of several footers the lowest comes first.
   final int order;
 }
 
+/// One thing the "+" of "Bugün" can add: an appointment, a task, a medicine.
+@immutable
+class TodayAdd {
+  const TodayAdd({
+    required this.order,
+    required this.icon,
+    required this.label,
+    required this.path,
+    this.isVisible,
+  });
+
+  /// Lower comes first. Leave gaps: 10, 20, 30.
+  final int order;
+  final IconData icon;
+
+  /// The thing, not the action: "Randevu".
+  final FbText label;
+
+  /// Where it is added.
+  final String path;
+  final bool Function(WidgetRef ref)? isVisible;
+}
+
+/// The entries of one feature. Usually `TodayItems.from(ref.watch(…), …)`.
 @immutable
 class TodayItems {
-  const TodayItems(this.items, {this.isLoading = false, this.problem});
+  const TodayItems(
+    this.items, {
+    this.isLoading = false,
+    this.problem,
+    this.savedAt,
+    this.refresh,
+  });
 
-  const TodayItems.loading() : this(const [], isLoading: true);
+  /// From a [cachedRead], with everything it knows about being old or missing.
+  static TodayItems from<T>(
+    AsyncValue<Cached<T>> read,
+    List<TodayItem> Function(T data) build, {
+    Future<void> Function()? refresh,
+  }) {
+    final cached = read.hasError ? null : read.valueOrNull;
+    if (cached != null) {
+      return TodayItems(
+        build(cached.value),
+        savedAt: cached.isOffline ? cached.at : null,
+        refresh: refresh,
+      );
+    }
+    return TodayItems(
+      const [],
+      isLoading: !read.hasError || read.isLoading,
+      problem: read.hasError && !read.isLoading
+          ? switch (read.error) {
+              final ApiError error => error,
+              _ => const ApiError(ApiErrorCode.unknown),
+            }
+          : null,
+      refresh: refresh,
+    );
+  }
 
   final List<TodayItem> items;
+
+  /// There is nothing to show yet, not even from the last time.
   final bool isLoading;
+
+  /// Why nothing can be shown. "Bugün" says so instead of claiming a quiet day.
   final ApiError? problem;
+
+  /// Without internet: how old [items] are.
+  final DateTime? savedAt;
+
+  /// Asks the server again.
+  final Future<void> Function()? refresh;
 }
 
 enum TodayStatus {
@@ -186,12 +270,12 @@ class TodayItem {
   /// Unique in the whole list: `dose-<id>`.
   final String id;
 
-  /// Null for a task without a time and for what is running.
+  /// Null for a task without a time, for what lasts all day and for what is running.
   final DateTime? at;
   final TodayStatus status;
   final String title;
 
-  /// Only shown while it is running, where the others have their time.
+  /// Only shown while it is running or lasts all day, where the others have their time.
   final IconData? icon;
 
   /// One line below: "1 kapsül, tok karnına".
@@ -204,7 +288,7 @@ class TodayItem {
   /// the filled one, the others are quiet.
   final List<Widget> Function(BuildContext context)? actions;
 
-  /// For a task without a time: its circle was touched.
+  /// Makes it a task: its circle was touched.
   final ValueChanged<bool>? onTick;
   final VoidCallback? onTap;
 }
@@ -251,6 +335,29 @@ class PersonAction {
   bool showsFor(FamilyState family, Member member) =>
       isVisible?.call(family, member) ??
       (member.isActive && !family.isMe(member));
+}
+
+/// Stands on the sheet of a person instead of "Zeynep yolda" and the line below it.
+@immutable
+class PersonHeadline {
+  const PersonHeadline({
+    required this.title,
+    required this.rank,
+    this.line,
+    this.link,
+  });
+
+  /// "Zeynep 18:25 gibi evde"
+  final String title;
+
+  /// "900 m kaldı · 1 dk önce"
+  final String? line;
+
+  /// Where it leads, for example to the trip.
+  final String? link;
+
+  /// Of several the highest is shown. Leave gaps: 10 for a trip, 20, 30.
+  final int rank;
 }
 
 /// The most urgent first.

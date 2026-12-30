@@ -1,0 +1,5 @@
+Salud
+• Medicamentos: Te recuerda cada toma, incluso sin internet. Si olvidas una o quedan pocas pastillas, se avisa a tus personas de confianza.
+• Ficha médica: Grupo sanguíneo, alergias y contactos de emergencia, en la pantalla de bloqueo si quieres.
+• Estado de ánimo: Una carita al día y tu familia sabe cómo estás.
+Esto solo se guarda con tu permiso. Fambrella no es un dispositivo médico: no diagnostica ni trata ni cura ni previene enfermedades. En temas de salud, pide consejo médico.

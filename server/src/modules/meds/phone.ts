@@ -1,4 +1,4 @@
-import { eq, gt, inArray, lt } from 'drizzle-orm';
+import { and, gt, inArray, lt } from 'drizzle-orm';
 import type { ActionAnswer, ActionCall } from '../../core/actions.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { DeviceConfigParts, DeviceOwner, Reminder } from '../../core/deviceConfig.ts';
@@ -6,7 +6,7 @@ import { AppError } from '../../core/errors.ts';
 import type { Words } from '../../core/notify.ts';
 import { earlier, plus, type Duration } from '../../core/time.ts';
 import { doses } from '../../db/schema/index.ts';
-import { ON_TIME } from './answers.ts';
+import { heard, ON_TIME } from './answers.ts';
 import { answerDoses } from './doses.ts';
 import { byTime, dosesWhere, type MedDose } from './rows.ts';
 import { namesOf } from './tell.ts';
@@ -46,19 +46,21 @@ function details(ctx: Ctx, owner: DeviceOwner, group: MedDose[]): string {
   return lines.join('\n');
 }
 
-export async function remindersFor(ctx: Ctx, owner: DeviceOwner): Promise<Reminder[]> {
-  const now = ctx.clock.now();
+/** As the person knows them, also what they said during a silent SOS. */
+async function ownDoses(ctx: Ctx, owner: DeviceOwner, ...where: Parameters<typeof and>): Promise<MedDose[]> {
   const ids = owner.members.map((member) => member.id);
   if (ids.length === 0) return [];
-  const rows = await dosesWhere(
-    ctx,
-    inArray(doses.memberId, ids),
-    gt(doses.dueAt, plus(now, `-${SHOWN_FOR}`)),
-  );
+  const rows = await dosesWhere(ctx, inArray(doses.memberId, ids), ...where);
+  return rows.map(({ dose, med }) => ({ dose: heard(dose, ctx.clock.now()), med }));
+}
+
+export async function remindersFor(ctx: Ctx, owner: DeviceOwner): Promise<Reminder[]> {
+  const now = ctx.clock.now();
+  const rows = await ownDoses(ctx, owner, gt(doses.dueAt, plus(now, `-${SHOWN_FOR}`)));
   const nextOf = ({ dose, med }: MedDose) =>
     rows.find((row) => row.med.id === med.id && row.dose.dueAt > dose.dueAt)?.dose.dueAt;
   const reminders: Reminder[] = [];
-  for (const memberId of ids) {
+  for (const { id: memberId } of owner.members) {
     const open = rows.filter(
       ({ dose }) =>
         dose.memberId === memberId &&
@@ -117,14 +119,9 @@ export async function nextDoseFor(
   owner: DeviceOwner,
 ): Promise<DeviceConfigParts['summaryNextDose']> {
   const now = ctx.clock.now();
-  const ids = owner.members.map((member) => member.id);
-  if (ids.length === 0) return null;
-  const open = await dosesWhere(
-    ctx,
-    inArray(doses.memberId, ids),
-    eq(doses.state, 'open'),
-    lt(doses.dueAt, plus(now, '1d')),
-  );
+  // Those that wait for an answer, and what comes until tomorrow.
+  const near = and(gt(doses.dueAt, plus(now, `-${ON_TIME}`)), lt(doses.dueAt, plus(now, '1d')));
+  const open = (await ownDoses(ctx, owner, near)).filter(({ dose }) => dose.state === 'open');
   const [first] = open;
   if (!first) return null;
   const { id, memberId, dueAt } = first.dose;

@@ -5,7 +5,8 @@ import type { Json } from './client.ts';
 export interface ScreenMessage {
   id: string;
   type: string;
-  familyId: string;
+  /** Null for what concerns the person and not one of their families. */
+  familyId: string | null;
   at: string;
   data: Json;
 }
@@ -40,7 +41,7 @@ export function createScreen(
       peer = server().accept({
         send(text) {
           const frame = JSON.parse(text) as ScreenMessage;
-          if (mine === life && frame.familyId) events.push(frame);
+          if (mine === life && frame.id) events.push(frame);
         },
         close() {
           if (mine === life) peer = null;

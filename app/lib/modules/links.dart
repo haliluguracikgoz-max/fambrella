@@ -60,6 +60,9 @@ abstract final class Links {
   /// `ensureHealthConsent`.
   static const healthConsent = '/consent/health';
 
+  /// What costs money. Only when `FbBuild.plus` is on.
+  static const plan = '/plan';
+
   /// Our own words about the position, directly before Android asks. The only page that
   /// may call `fix(Guard.location)` and `fix(Guard.backgroundLocation)`. Answers with a
   /// `bool`: `await context.push<bool>(Links.locationDisclosure)`.
