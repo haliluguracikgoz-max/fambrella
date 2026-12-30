@@ -18,9 +18,9 @@ final listsModule = FeatureModule(
   ],
   menu: [
     MenuEntry(
-      group: MenuGroup.daily,
-      order: 40,
-      icon: FbIcons.checkSquare,
+      group: MenuGroup.family,
+      order: 50,
+      icon: FbIcons.listChecks,
       label: (l) => l.listsTitle,
       path: '/lists',
     ),

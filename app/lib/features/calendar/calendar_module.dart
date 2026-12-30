@@ -31,8 +31,8 @@ final calendarModule = FeatureModule(
   ],
   menu: [
     MenuEntry(
-      group: MenuGroup.daily,
-      order: 30,
+      group: MenuGroup.family,
+      order: 40,
       icon: FbIcons.calendarBlank,
       label: (l) => l.calendarTitle,
       path: '/calendar',
