@@ -87,7 +87,7 @@ const block = (k) => {
 const first = (k) => {
   const { t } = k;
   return `${k.statusbar('19:31')}<div class="page">${talkBar(k, '', 'Bizimkiler', '', k.stack(['ayse', 'mehmet', 'zeynep', 'nermin', 'kemal'], { size: 28 }))}
-    <div class="talk" style="justify-content:center;align-items:center;text-align:center;gap:0">${k.picture('chat', 176)}<h2 class="title" style="padding-top:20px">${t('Hepimiz buradayız', 'We are all here')}</h2>
+    <div class="talk" style="justify-content:center;align-items:center;text-align:center;gap:0">${k.picture('chat', 148)}<h2 class="title" style="padding-top:20px">${t('Hepimiz buradayız', 'We are all here')}</h2>
       <p class="body soft" style="padding-top:8px;text-wrap:balance">${t('Aile dışından kimseye adresini ya da fotoğrafını gönderme. Rahatsız eden mesaja basılı tut, bize bildir.', 'Never send your address or photos to anyone outside the family. Hold a message that upsets you to report it to us.')}</p></div>
     ${composer(k, { quick: true })}</div>${k.gesture()}`;
 };

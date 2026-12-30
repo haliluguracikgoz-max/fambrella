@@ -108,6 +108,89 @@ class AwakeTimeTest {
     }
 }
 
+class WakeLocksTest {
+    private var now = 1_000_000L
+    private val asked = ArrayList<String>()
+    private val aside = ArrayList<() -> Unit>()
+    private var fails = false
+    private val locks = WakeLocks({ now }, object : WakeLocks.Phone {
+        override fun hold(ms: Long) {
+            asked += "hold $ms"
+            if (fails) throw SecurityException()
+        }
+        override fun letGo() { asked += "let go" }
+    }, aside::add)
+
+    private fun later() = aside.toList().also { aside.clear() }.forEach { it() }
+
+    @Test
+    fun `sixty envelopes in one moment ask Android once, and once more when the last is done`() {
+        val held = List(60) { locks.take().also { now += 5 } }
+        assertEquals(listOf("hold 12000"), asked)
+        held.drop(1).forEach { it.release() }
+        later()
+        assertEquals(listOf("hold 12000"), asked)
+        held.first().release()
+        held.first().release()
+        assertEquals(1, aside.size, "nobody waits until Android has let go")
+        later()
+        assertEquals(listOf("hold 12000", "let go"), asked)
+    }
+
+    @Test
+    fun `holding on for longer keeps nobody waiting while there is time`() {
+        locks.take()
+        now += 5_000
+        locks.take()
+        locks.take()
+        assertEquals(listOf("hold 12000"), asked)
+        assertEquals(1, aside.size)
+        later()
+        assertEquals(listOf("hold 12000", "hold 12000"), asked)
+    }
+
+    @Test
+    fun `when it ends soon, whoever comes waits for Android`() {
+        locks.take()
+        now += 9_000
+        locks.take()
+        assertEquals(listOf("hold 12000", "hold 12000"), asked)
+        assertEquals(0, aside.size)
+    }
+
+    @Test
+    fun `somebody comes before Android has let go`() {
+        locks.take().release()
+        val next = locks.take()
+        later()
+        assertEquals(listOf("hold 12000"), asked, "it is still held, and still needed")
+        next.release()
+        later()
+        locks.take()
+        assertEquals(listOf("hold 12000", "let go", "hold 12000"), asked)
+    }
+
+    @Test
+    fun `a forgotten lock keeps nobody awake and does not spare the next one the question`() {
+        locks.take()
+        now += 60_000
+        val next = locks.take()
+        assertEquals(listOf("hold 12000", "hold 12000"), asked)
+        next.release()
+        later()
+        assertEquals("let go", asked.last())
+    }
+
+    @Test
+    fun `when Android fails, the next one asks again`() {
+        fails = true
+        locks.take().release()
+        fails = false
+        locks.take()
+        assertEquals(listOf("hold 12000", "hold 12000"), asked)
+    }
+}
+
 class LinksTest {
     private fun path(link: String?) = Links.normalize(link, "www.fambrella.online")
 
