@@ -1,5 +1,6 @@
+import { metresBetween } from '../../core/geo.ts';
 import type { Point } from '../../core/shapes.ts';
-import { metresBetween, type Fix, type Motion } from './track.ts';
+import type { Fix, Motion } from './track.ts';
 
 /**
  * What a phone would have recorded on a made-up day, for tests. The same seed always gives the same phone.
