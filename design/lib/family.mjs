@@ -7,4 +7,14 @@ export const family = {
   nermin: { tint: 1, age: 72, tr: 'Nermin', ar: 'نرمين' },
   kemal:  { tint: 6, age: 74, tr: 'Kemal',  ar: 'كمال' },
 };
+/** Six more for a family of twelve, only in the look `many`. */
+export const more = {
+  selin:  { tint: 3, age: 38, tr: 'Selin',  ar: 'سيلين' },
+  burak:  { tint: 0, age: 40, tr: 'Burak',  ar: 'بوراك' },
+  elif:   { tint: 7, age: 16, tr: 'Elif',   ar: 'إليف' },
+  hasan:  { tint: 6, age: 77, tr: 'Hasan',  ar: 'حسن' },
+  max:    { tint: 2, age: 17, tr: 'Maximilian-Alexander', ar: 'ماكسيميليان ألكسندر' },
+  uroma:  { tint: 5, age: 94, tr: 'Büyükanneannem Nermin', ar: 'جدتي الكبرى نرمين' },
+};
+Object.assign(family, more);
 export const tints = ['#E1C487', '#F4B894', '#FAB1B2', '#EBB3DD', '#CBBDF9', '#ACC7FF', '#89D4F1', '#96D9B4'];

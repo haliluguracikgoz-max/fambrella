@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fambrella/features/mood/data/mood.dart';
 import 'package:fambrella/modules/modules.dart';
 
@@ -17,7 +18,13 @@ final weekMoodsProvider = cachedRead<List<Mood>>(
   refreshOn: const {'mood.changed'},
   unsent: Unsent(
     _queue,
-    (moods, item) => moods.withMood(Mood.fromJson(item.body!)),
+    (moods, item) => switch (item.method) {
+      'DELETE' => moods.without(
+        item.body!.str('memberId'),
+        item.body!.day('day'),
+      ),
+      _ => moods.withMood(Mood.fromJson(item.body!)),
+    },
   ),
 );
 
@@ -34,24 +41,39 @@ final myMoodProvider = Provider.autoDispose<Mood?>((ref) {
   return me == null ? null : moods?.of(me.id, ref.watch(dayProvider));
 });
 
+/// `ref.read`, or the one of the app's container for what can still happen when the
+/// widget is gone, like "Geri al" in a message.
+typedef Read = T Function<T>(ProviderListenable<T> provider);
+
 /// Saves my mood of today. It goes through the outbox, so it also works without
-/// internet. A note stays when only the face changes.
-Future<void> saveMood(WidgetRef ref, int level, {String? note}) async {
-  final me = ref.read(meProvider);
+/// internet. `at` tells the server which of two phones was the last one.
+Future<void> saveMood(Read read, int level, {String? note}) => _send(
+  read,
+  method: 'PUT',
+  path: (_) => '/mood',
+  more: {'level': level, 'note': note, 'at': timeToJson(clock.now())},
+);
+
+/// As if I had not said anything today.
+Future<void> removeMood(Read read) =>
+    _send(read, method: 'DELETE', path: (day) => '/moods/$day');
+
+Future<void> _send(
+  Read read, {
+  required String method,
+  required String Function(String day) path,
+  Json more = const {},
+}) async {
+  final me = read(meProvider);
   if (me == null) return;
-  await ref
-      .read(outboxProvider)
-      .add(
-        queue: _queue,
-        method: 'PUT',
-        path: '${ref.read(familyPathProvider)}/mood',
-        body: {
-          'memberId': me.id,
-          'day': dayToJson(ref.read(dayProvider)),
-          'level': level,
-          'note': note ?? ref.read(myMoodProvider)?.note,
-        },
-      );
+  final day = dayToJson(read(dayProvider));
+  await read(outboxProvider).add(
+    queue: _queue,
+    method: method,
+    path: '${read(familyPathProvider)}${path(day)}',
+    // Whose and which day is for `unsent` above, the server knows it already.
+    body: {'memberId': me.id, 'day': day, ...more},
+  );
 }
 
 /// The server answers at once here, so the switch waits for it and goes back when the

@@ -81,10 +81,10 @@ Presence = {
 
 | Call | Who | |
 |---|---|---|
-| `POST /families/:fid/invites` `{role, name?, relation?, email?}` | admin | `Invite`; every role except *owner* and *admin*; with `name` a member with status `invited` is prepared; with `email` the invitation is mailed |
+| `POST /families/:fid/invites` `{role, name?, relation?, email?, guardian?}` | admin | `Invite`; every role except *owner* and *admin*; for *child* `guardian: true` is required (400 without): the caller says that they are the parent or guardian, and who said so and when is kept as long as the member; with `name` a member with status `invited` is prepared; with `email` the invitation is mailed |
 | `GET /families/:fid/invites`, `DELETE /families/:fid/invites/:id` | admin | withdrawing also removes the prepared member |
 | `GET /invites/:code` | public, strictly rate limited | `{valid: true, familyName, inviterName, role, memberName}`; used, expired, withdrawn and unknown ones all answer `{valid: false}` and nothing else |
-| `POST /invites/:code/accept` `{displayName?, mode: 'precise'\|'approximate'\|'off'}` (towards everybody; for only some of them the app joins with `off` and then sends `PUT /shares/:memberId` for each one, because nobody knows a member id before joining) | signed in | `FamilyState`; 422 `invite_invalid`; 409 for somebody who is already a member, the invite stays unused |
+| `POST /invites/:code/accept` `{displayName?, mode: 'precise'\|'approximate'\|'off'}` (towards everybody; for only some of them the app joins with `off` and then sends `PUT /shares/:memberId` for each one, because nobody knows a member id before joining). The message about joining says nothing about it. What a *child* answers first towards an admin counts as a change from `precise`, so the admins hear of approximate or off as they do of any later change; the app therefore sends the answer for each admin, also when it is `off` | signed in | `FamilyState`; 422 `invite_invalid`; 409 for somebody who is already a member, the invite stays unused |
 
 `Invite = { id, code, url, role, memberId, email, expiresAt, usedAt, createdBy }`. Codes are six characters from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`. The code alone is the key: it works with any e-mail address. An invite ends when the person who made it leaves, is removed or is no longer an admin.
 
@@ -98,11 +98,11 @@ Towards the new member everybody starts with the most careful mode they have tow
 WsEvent = { id, type, familyId, at, data }
 ```
 
-Types: `family.changed`, `member.changed`, `presence.changed {memberId, presence}`, `location.updated` (one item of `GET /locations`: `{memberId, point, approximate, radiusM}`), `share.changed`, `place.changed`, `place.event`, `trip.changed`, `timer.changed`, `checkin.changed`, `sos.changed`, `siren.changed`, `chat.message {message}`, `chat.status {conversationId, memberId, deliveredUpTo, readUpTo}`, `chat.typing {conversationId, memberId}`, `med.changed`, `calendar.changed`, `list.changed {listId}`, `mood.changed`, `feed.added {entry}`, `notification.added`, `plan.changed`. Unless data is shown it is `{ id, memberId }`: what changed and, if it belongs to a person, whose; the client fetches it. Every message goes only to those who may see the thing itself.
+Types: `family.changed`, `member.changed`, `presence.changed {memberId, presence}`, `location.updated` (one item of `GET /locations`: `{memberId, point, approximate, radiusM}`), `share.changed`, `place.changed`, `place.event`, `trip.changed`, `timer.changed`, `checkin.changed`, `sos.changed`, `siren.changed`, `chat.message {message}`, `chat.status {conversationId, memberId, deliveredUpTo, readUpTo}`, `chat.typing {conversationId, memberId}`, `med.changed`, `calendar.changed`, `list.changed {listId}`, `mood.changed`, `feed.added {entry}`, `feed.changed` (an entry was taken back), `notification.added`, `plan.changed`. Unless data is shown it is `{ id, memberId }`: what changed and, if it belongs to a person, whose; the client fetches it. Every message goes only to those who may see the thing itself.
 
 ## Feed, notifications, plan
 
-- `GET /families/:fid/feed?memberId=` → `FeedEntry = { id, at, type, actorId, subjectId, data }`, already filtered for the caller. The types are listed below.
+- `GET /families/:fid/feed?memberId=` → `FeedEntry = { id, at, type, actorId, subjectId, data }`, already filtered for the caller, newest first by the time it happened, also when a phone could report it only later. The types are listed below. The answer also has `people: [{ id, name, colorIndex }]`: who is mentioned in these entries but has left the family.
 - `GET /notifications`, `POST /notifications/read {upTo}`; `GET/PUT /families/:fid/notification-prefs` `{ arrivals, battery, moods, chat, calendar, lists, meds, family: boolean }`. `arrivals` also covers trips, `battery` also phone-off and unreachable, `family` also joining, leaving and an "İyiyim" nobody asked for. SOS, sirens, questions and their answers, safety timers and a new sign-in have no choice. Reminders of one's own (`reminders`) are not affected.
 - `GET /families/:fid/plan` → `{ plan, until, limits: { historyDays }, canManage }`; `POST /billing/google/verify` `{familyId, productId, purchaseToken}`.
 
@@ -140,7 +140,7 @@ Registered only with `APP_ENV=development`; anywhere else they answer 404 like e
 
 | Call | |
 |---|---|
-| `GET /dev/mail?to=<address>` | `[{ at, to, kind, subject, text, code }]`, newest first, kept in memory. `kind` is `otp`, `invite` or `sos`; `code` is null unless it is a sign-in code |
+| `GET /dev/mail?to=<address>` | `[{ at, to, kind, subject, text, code }]`, newest first, kept in memory; without `to` the mails to everybody. `kind` is `otp`, `invite`, `sos` or `report`; `code` is null unless it is a sign-in code |
 | `GET /dev/clock` | `{ now }` |
 | `POST /dev/clock` `{ advanceSec }` or `{ to }` | `{ now }`. Moves the clock of the server and plays what lies between: the jobs that become due run one after the other, each with the clock standing at its own time, and the answer comes when all are done. The link and its time limits stay on real time. `to` may lie in the past, for an empty database |
 | `POST /dev/plan` `{ familyId, plan, until }` | 204 |

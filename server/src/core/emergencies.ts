@@ -135,8 +135,11 @@ export interface Emergencies {
   cutOffSince(viewer: Member, person: Member): Promise<Date | null>;
   /** Everybody, in all families, whom nothing new of this person may reach right now. */
   cutOff(userId: string): Promise<Set<string>>;
-  /** Of these members those who may hear news about somebody. `ctx.notify` and `ctx.feed` ask this by themselves. */
-  mayHear(subjectId: string, memberIds: string[]): Promise<string[]>;
+  /**
+   * Of these members those who may hear news about somebody. `ctx.notify` and `ctx.feed` ask this by themselves.
+   * `at`: when it happened, if a phone could tell only later. What they were left out of then is not made up for.
+   */
+  mayHear(subjectId: string, memberIds: string[], at?: Date): Promise<string[]>;
   /** By member id: how the viewer sees those they are cut off from. */
   snapshots(viewer: Member, subjects: Member[]): Promise<Map<string, Snapshot>>;
   /** Every silent SOS of a person whose positions may still be stored or arrive. */
@@ -484,14 +487,17 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       return cutOff;
     },
 
-    async mayHear(subjectId, memberIds) {
+    async mayHear(subjectId, memberIds, at) {
       const [subject] = await ctx.db
         .select({ userId: members.userId })
         .from(members)
         .where(eq(members.id, subjectId));
       if (!subject?.userId) return memberIds;
       const cutOff = await emergencies.cutOff(subject.userId);
-      return memberIds.filter((id) => !cutOff.has(id));
+      const silences = at ? await emergencies.silences(subject.userId) : [];
+      return memberIds.filter(
+        (id) => id === subjectId || !(cutOff.has(id) || (at && isCutOff(silences, id, at))),
+      );
     },
 
     async snapshots(viewer, subjects) {

@@ -23,7 +23,6 @@ export const css = `${health}
 
 /* The first group stands right below the title. */
 header + .group { padding-top: 4px; }
-.people { display: flex; justify-content: space-between; padding: 0 20px; }
 .suggest { display: flex; gap: 8px; margin: 0 -20px 8px; padding: 0 20px; overflow: hidden; }
 `;
 
@@ -65,7 +64,7 @@ const event = (k) => {
   return k.page({
     body: `<div class="titlefield"><h1 class="title">${t('Diş kontrolü', 'Dental check-up')}<span class="caret"></span></h1></div>
       <div class="chips" style="padding:0 20px">${k.chip(t('6 Ocak Çarşamba', 'Wed, January 6'))}${k.chip('15:30')}${k.chip(t('1 saat', '1 hour'))}</div>
-      <div class="people" style="padding-top:28px">${[...OTHERS, 'ayse'].map((w) => k.avatar(w, { size: 44, state: ['can', 'ayse'].includes(w) ? 'seen' : 'waiting' })).join('')}</div>
+      <div style="padding-top:28px">${k.people([...OTHERS, 'ayse'].map((who) => ({ who, state: ['can', 'ayse'].includes(who) ? 'seen' : 'waiting' })))}</div>
       <div style="padding-top:20px">
         ${k.row({ glyph: 'mapPin', title: t('Bahariye', 'Bahariye') })}${k.hair(60)}
         ${k.row({ glyph: 'bell', title: t('1 gün ve 1 saat önce', '1 day and 1 hour before') })}${k.hair(60)}
