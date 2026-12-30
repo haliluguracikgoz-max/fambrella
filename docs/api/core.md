@@ -147,5 +147,5 @@ Registered only with `APP_ENV=development`; anywhere else they answer 404 like e
 |---|---|
 | `GET /dev/mail?to=<address>` | `[{ at, to, kind, subject, text, code }]`, newest first, kept in memory; without `to` the mails to everybody. `kind` is `otp`, `invite`, `sos` or `report`; `code` is null unless it is a sign-in code |
 | `GET /dev/clock` | `{ now }` |
-| `POST /dev/clock` `{ advanceSec }` or `{ to }` | `{ now }`. Moves the clock of the server and plays what lies between: the jobs that become due run one after the other, each with the clock standing at its own time, and the answer comes when all are done. The link and its time limits stay on real time. `to` may lie in the past, for an empty database |
+| `POST /dev/clock` `{ advanceSec, away? }` or `{ to }` | `{ now }`. Moves the clock of the server and plays what lies between: the jobs that become due run one after the other, each with the clock standing at its own time, and the answer comes when all are done. With `away: true` it is as if the server had not been there meanwhile: they all run late, with the clock at the end. The link and its time limits stay on real time. `to` may lie in the past, for an empty database |
 | `POST /dev/plan` `{ familyId, plan, until }` | 204 |

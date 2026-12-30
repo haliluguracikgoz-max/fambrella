@@ -1,17 +1,15 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { sleep } from '../lib/time.mjs';
-import { AT, ids, same, soon } from './stage.mjs';
+import { AT, SELIN, ids, knows, same, soon, sosOf } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child' };
-const SELIN = { id: randomUUID(), name: 'Selin', phone: '+905550000008', relation: 'Teyze' };
 
 /** Zeynep's aunt Selin is her emergency contact from outside the family. */
 async function withSelin({ household }) {
   const people = await household(FAMILY);
   const { zeynep } = people;
-  await zeynep.put(`/members/${zeynep.id}/emergency-contacts`, { items: [SELIN] });
+  await knows(zeynep, SELIN);
   await zeynep.phone.configured(({ sos }) => sos.smsRecipients.some(({ phone }) => phone === SELIN.phone), { what: 'the number of her aunt' });
   await zeynep.phone.goTo(AT.school);
   return people;
@@ -34,14 +32,14 @@ export default feature(17, 'SOS by SMS', ({ proves, onPhone }) => {
     const { data } = await mehmet.phone.alarms.next('sos.start', { within: '15 s' });
     assert.equal(data.name, 'Zeynep');
     await soon(async () => {
-      const { responses } = await zeynep.get(`/sos/${data.sosId}`);
+      const { responses } = await sosOf(zeynep, data.sosId);
       assert.deepEqual(responses.map(({ sms }) => sms), [true, true]);
     });
   });
 
   proves('When there is nobody in the family the server could tell, the SMS goes out at once.', async ({ household }) => {
     const { ayse } = await household({ ayse: 'owner' });
-    await ayse.put(`/members/${ayse.id}/emergency-contacts`, { items: [SELIN] });
+    await knows(ayse, SELIN);
     await ayse.phone.configured(({ sos }) => sos.smsRecipients.length === 1, { what: 'the number' });
     const began = Date.now();
     await ayse.phone.sos();
