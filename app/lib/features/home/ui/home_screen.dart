@@ -254,6 +254,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ? HomeUmbrella.alone
         : HomeUmbrella.family;
     final roof = umbrella.heightOf(context);
+    final strips = _banners == 0 ? 0.0 : 8 + _banners;
 
     return PopScope(
       canPop: lit == null,
@@ -272,10 +273,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 child: FbMap(
                   controller: _map,
                   camera: _atFirst,
-                  padding: EdgeInsets.only(
-                    top: _banners == 0 ? roof : roof + 8 + _banners,
-                    bottom: _cover,
-                  ),
+                  padding: EdgeInsets.only(top: roof + strips, bottom: _cover),
                   onMovedByHand: () {
                     if (!_isByHand) setState(() => _isByHand = true);
                   },
@@ -305,6 +303,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               HomeSheet(
                 panel: panel,
                 roof: roof,
+                strips: strips,
                 onCover: _onCover,
                 // Without a map, and for whoever hears the screen instead of seeing it,
                 // the list says everything.

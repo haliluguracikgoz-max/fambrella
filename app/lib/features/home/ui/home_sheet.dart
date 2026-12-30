@@ -52,6 +52,7 @@ class HomeSheet extends StatefulWidget {
     required this.panel,
     required this.roof,
     required this.onCover,
+    this.strips = 0,
     this.isTall = false,
     this.above,
     super.key,
@@ -61,6 +62,10 @@ class HomeSheet extends StatefulWidget {
 
   /// How far the umbrella hangs down. The sheet stays below it.
   final double roof;
+
+  /// How much of the map the strips below the umbrella cover. A list opens less far for
+  /// them.
+  final double strips;
 
   /// How much of the map the sheet is going to cover, said when it sets out. With
   /// `hidesMap` it was pulled up so far that nothing useful is left of the map. Then it
@@ -156,6 +161,7 @@ class _HomeSheetState extends State<HomeSheet>
     if (widget.isTall != oldWidget.isTall) _level = _start;
     if (widget.isTall != oldWidget.isTall ||
         widget.roof != oldWidget.roof ||
+        widget.strips != oldWidget.strips ||
         widget.panel.part != oldWidget.panel.part) {
       _gather();
     }
@@ -200,11 +206,17 @@ class _HomeSheetState extends State<HomeSheet>
     final end = MediaQuery.paddingOf(context).bottom;
     final needed = _headerAt + title + actions + body;
     final answers = _endOfAnswers(title: title, actions: actions);
+    final besideStrips = panel.title == null && widget.strips > 0
+        ? math.max(
+            SheetSteps.listAtLeast,
+            _screen - widget.roof - widget.strips - _glimpse,
+          )
+        : double.infinity;
     final steps = SheetSteps.of(
       screen: _screen,
       room: _room,
       content: math.max(needed + more + end, widget.isTall ? _room : 0),
-      rest: needed + math.min(more, _peep) + end,
+      rest: math.min(needed + math.min(more, _peep) + end, besideStrips),
       answers: answers == 0
           ? 0
           : math.min(

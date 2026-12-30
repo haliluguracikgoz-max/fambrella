@@ -220,6 +220,29 @@ void main() {
       expect(map(tester).padding.top, before);
     });
 
+    testApp(
+      'keeps its room from the list when there are two strips in large letters',
+      look: Look.trHuge,
+      (tester, app) async {
+        double free() {
+          final FbMap(:padding) = map(tester);
+          return tester.getSize(find.byType(FbMap)).height - padding.vertical;
+        }
+
+        app.server.checkins([
+          checkinJson(from: ['mehmet'], to: 'ayse'),
+        ]);
+        await open(tester, app);
+        final before = map(tester).padding.bottom;
+        app.setOnline(false);
+        await tester.settle();
+        expect(find.byType(PeopleBanner), findsOneWidget);
+        expect(find.byType(FbBanner), findsOneWidget);
+        expect(free(), greaterThan(119));
+        expect(map(tester).padding.bottom, lessThan(before));
+      },
+    );
+
     testApp('looks above the list when that is pulled up a little', (
       tester,
       app,

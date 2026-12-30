@@ -300,6 +300,6 @@ void main() {
       checkinJson(id: 'can', to: 'can'),
       checkinJson(id: 'kemal', reachable: false),
     ]),
-    looks: const [Look.tr, Look.trDark],
+    looks: const [Look.tr, Look.trDark, Look.trHuge],
   );
 }

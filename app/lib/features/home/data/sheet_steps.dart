@@ -37,11 +37,14 @@ class SheetSteps {
     // Nobody pulls for a few pixels more.
     final middle = high - half < 48 ? high : half;
     return SheetSteps(
-      low: math.min(title ?? 112, middle),
+      low: math.min(title ?? listAtLeast, middle),
       middle: middle,
       high: high,
     );
   }
+
+  /// A row and a half of a list.
+  static const listAtLeast = 112.0;
 
   final double low;
   final double middle;
