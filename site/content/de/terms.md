@@ -16,7 +16,7 @@ binding: Dies ist eine Übersetzung. Verbindlich ist der türkische Text.
 - Erinnerungen an Medikamente sind kein medizinischer Rat.
 {{/health}}
 {{#billing}}
-- Die ersten 7 Tage sind kostenlos, danach braucht jedes Konto ein Jahresabo.
+- Die ersten 7 Tage sind kostenlos, danach wird jedes Konto jährlich bezahlt.
 {{/billing}}
 - Du kannst dein Konto jederzeit löschen.
 
@@ -82,19 +82,19 @@ Was du schreibst, aufnimmst und fotografierst, gehört dir. Du gibst uns nur die
 
 ## Kosten{{#billing}} und Abo{{/billing}} {#price}
 
-{{#billing}}Die ersten 7 Tage nutzt du Fambrella kostenlos und mit allen Funktionen, ohne Kartendaten anzugeben. Diese Zeit beginnt, wenn du dich zum ersten Mal mit einer E-Mail-Adresse anmeldest, und jede Adresse bekommt sie nur einmal. Danach brauchst du ein Jahresabo.{{/billing}}{{^billing}}Fambrella ist kostenlos. In der App wird nichts verkauft.{{/billing}}
+{{#billing}}Die ersten 7 Tage nutzt du Fambrella kostenlos und mit allen Funktionen, ohne Kartendaten anzugeben. Diese Zeit beginnt, wenn du dich zum ersten Mal mit einer E-Mail-Adresse anmeldest, und jede Adresse bekommt sie nur einmal. Danach brauchst du normalerweise ein Jahresabo.{{/billing}}{{^billing}}Fambrella ist kostenlos. In der App wird nichts verkauft.{{/billing}}
 
 {{#billing}}
 - Das Abo kaufst du bei Google Play. Den Gesamtpreis und den Abrechnungszeitraum siehst du dort vor dem Kauf. Es gilt der Preis, der dort steht.
-- Ein Abo gilt für ein einziges Konto und gehört zu dessen E-Mail-Adresse. Es funktioniert auf jedem Gerät, auf dem du dich mit dieser Adresse anmeldest. In einer Familie wird jedes Konto einzeln bezahlt, auch das von Kindern.
+- Ein Abo gilt für ein einziges Konto und gehört zu dessen E-Mail-Adresse. Es funktioniert auf jedem Gerät, auf dem du dich mit dieser Adresse anmeldest. In einer Familie wird jedes Konto einzeln bezahlt, auch das eines Kindes.
 - Das Abo läuft auf unbestimmte Zeit. Bis du es kündigst, verlängert es sich jedes Jahr, und der Preis wird neu abgebucht. Dein Jahr beginnt am Tag des Kaufs; kostenlose Tage, die noch übrig sind, kommen nicht dazu.
 - Du kannst jederzeit und ohne Angabe von Gründen kündigen, und zwar unter [Abos bei Google Play](https://play.google.com/store/account/subscriptions). Bis zum Ende des bezahlten Zeitraums kannst du Fambrella weiter nutzen.
-- **Ein einzelnes Jahr:** Wer 13 bis 17 Jahre alt ist, kauft statt des Abos ein einzelnes Jahr zum selben Preis. Mit einem Google-Play-Konto ist nur ein einziges Fambrella-Abo möglich. Bezahlst du damit auch für jemand anderen, kaufst du für dessen Konto ein einzelnes Jahr. Es wird einmal bezahlt und verlängert sich nicht von selbst. Es beginnt, wenn die übrigen kostenlosen oder bezahlten Tage vorbei sind.
-- Wer unter 18 ist, darf nur mit Zustimmung der Eltern oder anderer Sorgeberechtigter kaufen.
-- Innerhalb von 14 Tagen nach dem Kauf kannst du es dir ohne Angabe von Gründen anders überlegen und bekommst dein Geld zurück. Dafür genügt eine Nachricht an uns. Du kannst die Erstattung auch bei Google Play beantragen. In der Europäischen Union ist das dein gesetzliches Widerrufsrecht. Andere gesetzliche Rechte auf Erstattung bleiben davon unberührt.
+- **Ein einzelnes Jahr:** Wer 13 bis 17 Jahre alt ist, kauft statt des Abos ein einzelnes Jahr zum selben Preis. Mit einem Google-Play-Konto ist nur ein einziges Fambrella-Abo möglich. Bezahlst du mit demselben Google-Play-Konto auch für jemand anderen, kaufst du für das Fambrella-Konto dieser Person ein einzelnes Jahr. Das einzelne Jahr wird nur einmal bezahlt und verlängert sich nicht von selbst. Es beginnt erst, wenn die übrigen kostenlosen oder bezahlten Tage vorbei sind.
+- Wer unter 18 ist, braucht für den Kauf die Zustimmung der Eltern oder anderer Sorgeberechtigter.
+- Für Erstattungen gelten die Regeln von Google Play und deine gesetzlichen Rechte. In der Europäischen Union gibt dir das Gesetz nach dem Kauf 14 Tage Zeit, ihn ohne Angabe von Gründen zu widerrufen. Beantrage die Erstattung bei Google Play oder schreib uns. Wird eine Zahlung erstattet, endet auch das Jahr, das damit bezahlt wurde.
 - Das Abo endet nicht, wenn du die App deinstallierst oder dein Konto löschst.
 
-Wenn du nach den kostenlosen Tagen nicht bezahlst oder die bezahlte Zeit endet, schaltet sich Fambrella für dein Konto aus: Standort, Fragen wie „Alles gut?“, Nachrichten und Erinnerungen funktionieren dann nicht mehr. {{#alarms}}Ein SOS kannst du trotzdem starten, und auch SOS, Sirenen und Hilferufe deiner Familie erreichen dich weiterhin.{{/alarms}}{{^alarms}}Auch SOS und Sirene funktionieren dann nicht.{{/alarms}} Was in diesem Moment noch läuft, ob SOS, begleiteter Weg oder Sicherheits-Timer, läuft bis zum Ende weiter. Deine Familie sieht, dass Fambrella auf deinem Handy aus ist. Um deine Daten herunterzuladen, dich aus einer Familie abzumelden oder dein Konto zu löschen, brauchst du kein Abo.
+Wenn du nach den kostenlosen Tagen nicht bezahlst oder wenn die bezahlte Zeit endet, schaltet sich Fambrella für dein Konto aus: Standort, Fragen wie „Alles gut?“, Nachrichten und Erinnerungen funktionieren dann nicht mehr. {{#alarms}}Ein SOS kannst du trotzdem starten, und auch SOS, Sirenen und Hilferufe deiner Familie erreichen dich weiterhin.{{/alarms}}{{^alarms}}Auch SOS und Sirene funktionieren dann nicht.{{/alarms}} Was in diesem Moment noch läuft, ob SOS, begleiteter Weg oder Sicherheits-Timer, läuft bis zum Ende weiter. Deine Familie sieht, dass Fambrella auf deinem Handy aus ist. Um deine Daten herunterzuladen, dich aus einer Familie abzumelden oder dein Konto zu löschen, musst du nichts bezahlen.
 
 {{/billing}}
 ## Änderungen am Dienst {#service}

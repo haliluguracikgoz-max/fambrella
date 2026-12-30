@@ -55,7 +55,7 @@ Dein Konto und deine Daten werden sofort gelöscht, deine Fotos und Sprachnachri
 | **Aktivität der Familie:** der Eintrag, dass du dich aus der Familie abgemeldet hast, mit deinem Namen und deiner Rolle | Damit deine Familie sieht, wer sich abgemeldet hat | Höchstens 90 Tage |
 | **Was uns gemeldet wurde:** wenn jemand eine deiner Nachrichten, eines deiner Fotos oder dich selbst gemeldet hat | Um zu prüfen, ob Fambrella missbraucht wird | Nach der Prüfung noch 90 Tage, insgesamt höchstens ein Jahr |
 {{#billing}}
-| **Angaben zum Abo:** der Lizenzcode, den wir aus deiner E-Mail-Adresse erzeugen und der sie nicht verrät, und der Zeitraum deines Abos | Damit wir dein Abo erkennen, wenn du mit derselben Adresse zurückkommst, und die kostenlosen Tage nicht noch einmal beginnen | Bis 12 Monate nach dem Ende der kostenlosen Tage oder der bezahlten Zeit |
+| **Angaben zum Abo:** der Zeitraum deines Abos, die Nummer des Kaufs und der Lizenzcode, den wir aus deiner E-Mail-Adresse erzeugen und der sie nicht verrät | Damit wir dein Abo erkennen, wenn du mit derselben Adresse zurückkommst, und die kostenlosen Tage nicht noch einmal beginnen | Bis 12 Monate nach dem Ende der kostenlosen Tage oder der bezahlten Zeit |
 {{/billing}}
 
 ## Nur einzelne Daten löschen {#part}

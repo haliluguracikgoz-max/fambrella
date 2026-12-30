@@ -55,7 +55,7 @@ Votre compte et vos données sont supprimés aussitôt ou, si vous avez un SOS e
 | **Activité de la famille :** une seule ligne avec votre nom, votre rôle et votre départ de la famille | Pour que votre famille sache qui n’en fait plus partie | 90 jours au maximum |
 | **Contenus signalés :** si quelqu’un nous a signalé un de vos messages, votre photo ou vous-même | Pour vérifier s’il y a eu abus | 90 jours une fois le signalement traité, un an au maximum |
 {{#billing}}
-| **Données d’abonnement :** le code de licence que nous créons à partir de votre adresse e-mail et qui ne la révèle pas, et les dates de votre abonnement | Pour reconnaître votre abonnement si vous revenez avec la même adresse, sans que les jours gratuits recommencent | 12 mois à partir de la fin des jours gratuits ou de la période payée |
+| **Données d’abonnement :** le code de licence que nous créons à partir de votre adresse e-mail et qui ne la révèle pas, les dates de votre abonnement et le numéro de l’achat | Pour reconnaître votre abonnement si vous revenez avec la même adresse, sans que les jours gratuits recommencent | 12 mois à partir de la fin des jours gratuits ou de la période payée |
 {{/billing}}
 
 ## Supprimer seulement certaines données {#part}

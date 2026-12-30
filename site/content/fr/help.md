@@ -85,17 +85,17 @@ Pour retirer quelqu’un, touchez son nom dans la liste, puis les trois points e
 {{#billing}}
 ### Combien coûte Fambrella ? {#price}
 
-Pendant les 7 premiers jours, tout est gratuit, sans carte bancaire. Nous vous prévenons avant la fin de ces 7 jours, et rien n’est débité automatiquement quand ils se terminent. Pour continuer, il vous faut un abonnement annuel : 4,99 dollars américains par an et par compte. Il se renouvelle tout seul chaque année, tant que vous ne le résiliez pas. Le prix qui compte est celui que Google Play affiche dans votre monnaie avant le paiement.
+Pendant les 7 premiers jours, tout est gratuit, sans carte bancaire. Nous vous prévenons avant la fin de ces 7 jours, et rien n’est débité automatiquement quand ils se terminent. Pour continuer, il vous faut normalement un abonnement annuel : 4,99 dollars américains par an et par compte. Il se renouvelle tout seul chaque année, tant que vous ne le résiliez pas. Le prix qui compte est celui que Google Play affiche dans votre monnaie avant le paiement.
 
-L’abonnement est lié à votre adresse e-mail. Il est valable sur tous les téléphones où vous vous connectez avec cette adresse. Dans la famille, chaque compte se paie séparément, ceux des enfants aussi. Vous pouvez résilier à tout moment [sur Google Play](https://play.google.com/store/account/subscriptions) et continuer à utiliser Fambrella jusqu’à la fin de la période payée.
+L’abonnement est lié à votre adresse e-mail. Il est valable sur tous les téléphones où vous vous connectez avec cette adresse. Dans la famille, chaque compte se paie séparément, y compris ceux des enfants. Vous pouvez résilier votre abonnement à tout moment [sur Google Play](https://play.google.com/store/account/subscriptions) et continuer à utiliser Fambrella jusqu’à la fin de la période payée.
 
-De 13 à 17 ans, on achète un an d’utilisation au même prix, à la place de l’abonnement : cela se paie une fois et ne se renouvelle pas automatiquement. Un parent ou un tuteur peut valider l’achat ou payer sur Google Play. Si vous avez déjà un abonnement et payez avec le même compte Google Play pour un autre membre de la famille, vous lui achetez aussi un an d’utilisation.
+Les jeunes de 13 à 17 ans achètent un an d’utilisation au même prix, à la place de l’abonnement : un seul paiement, sans renouvellement automatique. Un parent ou un tuteur peut valider l’achat ou payer sur Google Play. Si vous avez déjà un abonnement et que vous payez avec le même compte Google Play pour un autre membre de la famille, vous lui achetez un an d’utilisation, et non un abonnement.
 
 ### Que se passe-t-il à la fin de mon abonnement ? {#subscription-end}
 
 Fambrella se désactive pour vous : le partage de votre position, les questions « Ça va ? », les messages et les rappels s’arrêtent. Votre famille voit que Fambrella est désactivé sur votre téléphone. {{#alarms}}Vous pouvez toujours lancer un SOS, et vous recevez toujours les SOS et les sirènes de votre famille.{{/alarms}}{{^alarms}}Le SOS et la sirène ne fonctionnent pas non plus. Si vous êtes en danger, appelez le 112 ou le numéro d’urgence local.{{/alarms}}
 
-Votre compte et votre famille ne sont pas supprimés. Dès que vous reprenez un abonnement, Fambrella se réactive. S’il reste désactivé alors que vous avez un abonnement, vérifiez que vous utilisez bien l’adresse e-mail de cet abonnement, puis touchez **Restaurer**.
+Votre compte et votre famille ne sont pas supprimés. Après un nouveau paiement, Fambrella se réactive. S’il reste désactivé alors que vous avez un abonnement, vérifiez que vous utilisez bien l’adresse e-mail de cet abonnement, puis touchez **Restaurer**.
 
 {{/billing}}
 ### Comment supprimer mon compte ? {#delete}

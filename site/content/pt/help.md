@@ -85,17 +85,17 @@ Para remover alguém, toque no nome da pessoa na lista, depois nos três pontos 
 {{#billing}}
 ### O Fambrella é pago? {#price}
 
-Nos primeiros 7 dias, tudo é grátis, e não pedimos cartão. Vamos avisar você antes do fim desse prazo, e nada é cobrado automaticamente quando ele termina. Depois, é preciso ter uma assinatura anual: 4,99 dólares americanos por ano para cada conta. A assinatura se renova automaticamente todo ano, até você cancelar. O preço que vale é o que o Google Play mostra na sua moeda antes de você pagar.
+Nos primeiros 7 dias, tudo é grátis, e não pedimos cartão. Vamos avisar você antes do fim desse prazo, e nada é cobrado automaticamente quando ele termina. Depois, normalmente é preciso ter uma assinatura anual: 4,99 dólares americanos por ano para cada conta. A assinatura se renova automaticamente todo ano, até você cancelar. O preço que vale é o que o Google Play mostra na sua moeda antes de você pagar.
 
-A assinatura fica ligada ao seu e-mail e vale em todo celular em que você entrar com ele. Cada conta da família é paga separadamente, inclusive as de menores de idade. Você pode cancelar quando quiser [no Google Play](https://play.google.com/store/account/subscriptions) e continuar usando o Fambrella até o fim do período que já pagou.
+A assinatura fica ligada ao seu e-mail e vale em todo celular em que você entrar com ele. Cada conta da família é paga separadamente, inclusive as de menores de idade. Você pode cancelar a assinatura quando quiser [no Google Play](https://play.google.com/store/account/subscriptions) e continuar usando o Fambrella até o fim do período que já pagou.
 
-Dos 13 aos 17 anos, em vez da assinatura, compra-se um ano de uso pelo mesmo preço: ele é pago uma só vez e não se renova automaticamente. A mãe, o pai ou o responsável pode aprovar a compra ou pagar no Google Play. Se você já tem uma assinatura e paga com a mesma conta do Google Play para outra pessoa da família, também compra um ano de uso para ela.
+Quem tem de 13 a 17 anos compra um ano de uso, pelo mesmo preço, em vez da assinatura. O pagamento é único, e não há renovação automática. A mãe, o pai ou o responsável pode aprovar a compra ou pagar no Google Play. Se você já tem uma assinatura e usa a mesma conta do Google Play para pagar o Fambrella de outra pessoa da família, compra para ela um ano de uso, e não uma assinatura.
 
 ### O que acontece quando minha assinatura termina? {#subscription-end}
 
 O Fambrella fica desativado para você: sua localização, as perguntas “Tudo bem?”, as mensagens e os lembretes param. Sua família vê que o Fambrella está desativado no seu celular. {{#alarms}}Você ainda pode enviar um SOS e continua recebendo os alertas de SOS e de sirene da sua família.{{/alarms}}{{^alarms}}O SOS e a sirene também não funcionam. Se você estiver em perigo, ligue para o número de emergência local ou para o 112.{{/alarms}}
 
-Nem sua conta nem o grupo da sua família são apagados. Quando você assinar de novo, o Fambrella volta a funcionar. Se ele continuar desativado mesmo com a assinatura, confira se você entrou com o mesmo e-mail e toque em **Restaurar**.
+Nem sua conta nem o grupo da sua família são apagados. Depois de um novo pagamento, o Fambrella volta a funcionar. Se ele continuar desativado mesmo com a assinatura, confira se você entrou com o mesmo e-mail e toque em **Restaurar**.
 
 {{/billing}}
 ### Como apago minha conta? {#delete}

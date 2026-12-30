@@ -85,17 +85,17 @@ Para quitar a alguien, toca su nombre en la lista, después los tres puntos y **
 {{#billing}}
 ### ¿Cuánto cuesta Fambrella? {#price}
 
-Durante los primeros 7 días, todo es gratis y no hace falta tarjeta. Te avisamos antes de que terminen y, al terminar, no se cobra nada automáticamente. Después necesitas una suscripción anual: 4,99 dólares estadounidenses al año por cuenta. Se renueva sola cada año hasta que la canceles. Se aplica el precio que Google Play te muestra en tu moneda antes de pagar.
+Durante los primeros 7 días, todo es gratis y no hace falta tarjeta. Te avisamos antes de que terminen y, al terminar, no se cobra nada automáticamente. Después, normalmente necesitas una suscripción anual: 4,99 dólares estadounidenses al año por cuenta. Se renueva sola cada año hasta que la canceles. Se aplica el precio que Google Play te muestra en tu moneda antes de pagar.
 
-La suscripción está vinculada a tu correo y funciona en todos los teléfonos donde inicies sesión con él. Cada cuenta de la familia se paga por separado, también las de los menores. Puedes cancelarla en cualquier momento [en Google Play](https://play.google.com/store/account/subscriptions); Fambrella sigue funcionando hasta que termine el periodo que pagaste.
+La suscripción está vinculada a tu correo y funciona en todos los teléfonos donde inicies sesión con él. Cada cuenta de la familia se paga por separado, también las de los menores. Puedes cancelar la suscripción en cualquier momento [en Google Play](https://play.google.com/store/account/subscriptions); Fambrella sigue funcionando hasta que termine el periodo que pagaste.
 
-Entre los 13 y los 17 años se compra un año de uso al mismo precio, en lugar de la suscripción: se paga una sola vez y no se renueva automáticamente. La madre, el padre o quien tenga la tutela puede aprobar la compra o pagarla en Google Play. Si ya tienes una suscripción y pagas con la misma cuenta de Google Play la de otra persona de tu familia, también le compras un año de uso.
+Quienes tienen entre 13 y 17 años compran un año de Fambrella al mismo precio, en lugar de la suscripción: se paga una sola vez y no se renueva automáticamente. La madre, el padre o quien tenga la tutela puede aprobar la compra o pagarla en Google Play. Si ya tienes una suscripción y pagas también por otra persona de tu familia con la misma cuenta de Google Play, para esa persona compras un año de Fambrella en lugar de una segunda suscripción.
 
 ### ¿Qué pasa cuando termina mi suscripción? {#subscription-end}
 
 Fambrella se desactiva para ti: se detienen tu ubicación, las preguntas «¿Cómo estás?», los mensajes y los recordatorios. Tu familia ve que Fambrella está desactivado en tu teléfono. {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS y las sirenas de tu familia.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena. Si estás en peligro, llama al número de emergencias de tu país.{{/alarms}}
 
-Tu cuenta y tu familia no se eliminan. Cuando te suscribes de nuevo, Fambrella se activa otra vez. Si sigue desactivado aunque tengas una suscripción, comprueba que iniciaste sesión con el mismo correo y después toca **Restaurar**.
+Tu cuenta y tu familia no se eliminan. Con un nuevo pago, Fambrella se activa otra vez. Si sigue desactivado aunque tengas una suscripción, comprueba que iniciaste sesión con el mismo correo y después toca **Restaurar**.
 
 {{/billing}}
 ### ¿Cómo elimino mi cuenta? {#delete}

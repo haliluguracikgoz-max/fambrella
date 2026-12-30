@@ -55,7 +55,7 @@ Your account and your data are deleted immediately (or, if you have an SOS runni
 | **Family activity:** one entry with your name and role, saying that you left the family | So your family can see who left | Up to 90 days |
 | **Content reported to us:** if someone has reported you or one of your messages or photos | To look into abuse | Until 90 days after our review ends, but no longer than one year |
 {{#billing}}
-| **Subscription record:** the licence code that we generate from your email address and that doesn’t reveal it, and the dates of your subscription | So that your subscription is recognised if you come back with the same address, and the free period doesn’t start a second time | Until 12 months after the end of your free period or of the time you’ve paid for |
+| **Subscription record:** the licence code that we generate from your email address and that doesn’t reveal it, the dates of your subscription and the purchase number | So that your subscription is recognised if you come back with the same address, and the free period doesn’t start a second time | Until 12 months after the end of your free period or of the time you’ve paid for |
 {{/billing}}
 
 ## Deleting only some of your data {#part}

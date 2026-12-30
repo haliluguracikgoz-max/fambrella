@@ -15,7 +15,7 @@ addressMissing: [Açık adres eklenecek]
 - İlaç hatırlatmaları tıbbi tavsiye değildir.
 {{/health}}
 {{#billing}}
-- İlk 7 gün ücretsizdir, sonra her hesap için yıllık abonelik gerekir.
+- İlk 7 gün ücretsizdir, sonra her hesap için yıllık ücret ödenir.
 {{/billing}}
 - Hesabını istediğin an silebilirsin.
 
@@ -25,7 +25,7 @@ Bu koşullar Fambrella uygulamasını ve bu web sitesini kapsar. Anlaşmanın bi
 
 ## Kimler kullanabilir {#who}
 
-Fambrella 13 yaş ve üzeri içindir. 18 yaşını dolduran herkes hesap açıp aile kurabilir. 13-17 yaşındakiler aile kuramaz, bir aileye davetle katılır. Fambrella’yı yalnızca velilerinin ya da vasilerinin izniyle kullanabilirler; koşulları onlar adına veli ya da vasi kabul eder.
+Fambrella 13 yaş ve üzeri içindir. 18 yaşını dolduran herkes hesap açıp aile kurabilir. 13–17 yaşındakiler aile kuramaz, bir aileye davetle katılır. Fambrella’yı yalnızca velilerinin ya da vasilerinin izniyle kullanabilirler; koşulları onlar adına veli ya da vasi kabul eder.
 
 Kendi e-posta adresinle kaydol ve e-posta hesabını güvende tut. Giriş kodu oraya gelir; oraya girebilen herkes Fambrella hesabına da girebilir.
 
@@ -81,19 +81,19 @@ Yazdıkların, sesli mesajların ve fotoğrafların senindir. Bize, onları sakl
 
 ## Ücret{{#billing}} ve abonelik{{/billing}} {#price}
 
-{{#billing}}İlk 7 gün Fambrella’yı bütün özellikleriyle ücretsiz kullanırsın, kart bilgisi istenmez. Bu süre, bir e-posta adresiyle ilk kez giriş yaptığında başlar ve her adres için bir kez geçerlidir. Sonrası için yıllık abonelik gerekir.{{/billing}}{{^billing}}Fambrella ücretsizdir. Uygulamada hiçbir şey satılmaz.{{/billing}}
+{{#billing}}İlk 7 gün Fambrella’yı bütün özellikleriyle ücretsiz kullanırsın, kart bilgisi istenmez. Bu süre, bir e-posta adresiyle ilk kez giriş yaptığında başlar ve her adres için bir kez geçerlidir. Sonrası için normalde yıllık abonelik gerekir.{{/billing}}{{^billing}}Fambrella ücretsizdir. Uygulamada hiçbir şey satılmaz.{{/billing}}
 
 {{#billing}}
 - Aboneliği Google Play’den alırsın. Toplam fiyatı ve ödeme dönemini satın almadan önce orada görürsün; geçerli olan bu fiyattır.
 - Abonelik tek bir hesap içindir ve hesabın e-posta adresine bağlıdır. Aynı adresle giriş yaptığın her cihazda geçerlidir. Ailedeki her hesap için, çocuklarınki dâhil, ayrı ödeme gerekir.
 - Abonelik belirsiz sürelidir. Sen iptal edene kadar her yıl yenilenir ve ücreti yeniden alınır. Abonelik yılı, satın aldığın gün başlar; kalan ücretsiz günler üzerine eklenmez.
 - İstediğin an, neden göstermeden [Google Play’deki abonelikler](https://play.google.com/store/account/subscriptions) sayfasından iptal edebilirsin. Ödediğin dönem bitene kadar kullanmaya devam edersin.
-- **Yenilenmeyen 1 yıl:** 13–17 yaşındakiler abonelik yerine aynı fiyata 1 yıllık kullanım satın alır. Bir Google Play hesabıyla yalnızca bir Fambrella aboneliği alınabilir; aynı hesapla başka biri için de ödeyeceksen onun hesabına 1 yıllık kullanım alırsın. Bu, bir kez ödenir ve kendiliğinden yenilenmez. Kalan ücretsiz ya da ödenmiş günler bitince başlar.
-- 18 yaşından küçükler yalnızca velilerinin ya da vasilerinin onayıyla satın alabilir.
-- Satın aldıktan sonra 14 gün içinde neden göstermeden vazgeçebilir ve paranı geri alabilirsin; bize yazman yeterlidir. İadeyi Google Play’den de isteyebilirsin. Avrupa Birliği’nde bu, yasal cayma hakkındır. Yasadan doğan diğer iade hakların da saklıdır.
+- **Yenilenmeyen 1 yıl:** 13–17 yaşındakiler abonelik yerine aynı fiyata 1 yıllık kullanım hakkı satın alır. Bir Google Play hesabıyla yalnızca bir Fambrella aboneliği alınabilir; aynı hesapla başka biri için de ödeme yaparsan onun Fambrella hesabına 1 yıllık kullanım hakkı alırsın. Bu 1 yıl için bir kez ödeme yapılır, süre kendiliğinden yenilenmez. Hesapta kalan ücretsiz ya da ödenmiş günler bitince başlar.
+- 18 yaşından küçükler yalnızca velilerinin ya da vasilerinin onayıyla satın alma yapabilir.
+- İadelerde Google Play’in kuralları ve yasadan doğan hakların geçerlidir. Avrupa Birliği’nde yasa, satın aldıktan sonra 14 gün içinde neden göstermeden cayma hakkı tanır. İadeyi Google Play’den iste ya da bize yaz. Ücreti iade edilen yıl, iadeyle birlikte sona erer.
 - Uygulamayı kaldırmak ya da hesabını silmek aboneliği iptal etmez.
 
-Ücretsiz süreden sonra ödeme yapmazsan ya da ödediğin süre biterse Fambrella hesabın için kapanır: konumun, “Nasılsın?” gibi sorular, mesajlar ve hatırlatmalar durur. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS, siren ve yardım uyarılarını alabilirsin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz.{{/alarms}} Fambrella kapanırken süren bir SOS, yolculuk ya da güvenlik sayacı sonuna kadar çalışır. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. Verilerini indirmek, aileden ayrılmak ve hesabını silmek için aboneliğe gerek yoktur.
+Ücretsiz süreden sonra ödeme yapmazsan ya da ödediğin süre biterse Fambrella hesabın için kapanır: konumun, “Nasılsın?” gibi sorular, mesajlar ve hatırlatmalar durur. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS, siren ve yardım uyarılarını alabilirsin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz.{{/alarms}} Fambrella kapanırken süren bir SOS, yolculuk ya da güvenlik sayacı sonuna kadar çalışır. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. Verilerini indirmek, aileden ayrılmak ve hesabını silmek için ödeme yapman gerekmez.
 
 {{/billing}}
 ## Hizmetteki değişiklikler {#service}

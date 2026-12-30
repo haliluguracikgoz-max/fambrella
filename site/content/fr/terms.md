@@ -16,7 +16,7 @@ binding: Ceci est une traduction. Seul le texte turc fait foi.
 - Les rappels de médicaments ne sont pas un avis médical.
 {{/health}}
 {{#billing}}
-- Les 7 premiers jours sont gratuits. Ensuite, chaque compte a besoin d’un abonnement annuel.
+- Les 7 premiers jours sont gratuits. Ensuite, chaque compte se paie à l’année.
 {{/billing}}
 - Vous pouvez supprimer votre compte à tout moment.
 
@@ -82,19 +82,19 @@ Vos textes, vos enregistrements et vos photos sont à vous. Vous nous donnez seu
 
 ## Prix{{#billing}} et abonnement{{/billing}} {#price}
 
-{{#billing}}Pendant les 7 premiers jours, vous utilisez Fambrella gratuitement, avec toutes ses fonctions et sans carte bancaire. Cette période commence quand vous vous connectez pour la première fois avec une adresse e-mail ; chaque adresse n’y a droit qu’une fois. Ensuite, il vous faut un abonnement annuel.{{/billing}}{{^billing}}L’application est gratuite. Rien n’y est vendu.{{/billing}}
+{{#billing}}Pendant les 7 premiers jours, vous utilisez Fambrella gratuitement, avec toutes ses fonctions et sans carte bancaire. Cette période commence quand vous vous connectez pour la première fois avec une adresse e-mail ; chaque adresse n’y a droit qu’une fois. Ensuite, il vous faut normalement un abonnement annuel.{{/billing}}{{^billing}}L’application est gratuite. Rien n’y est vendu.{{/billing}}
 
 {{#billing}}
 - L’abonnement se prend sur Google Play. Avant l’achat, vous y voyez le prix total et la période de facturation ; c’est ce prix qui s’applique.
-- L’abonnement vaut pour un seul compte et reste lié à l’adresse e-mail de ce compte. Il est valable sur tous les appareils où vous vous connectez avec cette adresse. Dans une famille, chaque compte se paie séparément, ceux des enfants aussi.
+- L’abonnement vaut pour un seul compte et reste lié à l’adresse e-mail de ce compte. Il est valable sur tous les appareils où vous vous connectez avec cette adresse. Dans une famille, chaque compte se paie séparément, y compris ceux des enfants.
 - L’abonnement est à durée indéterminée : tant que vous ne le résiliez pas, il se renouvelle chaque année et vous est de nouveau facturé. L’année commence le jour de l’achat ; les jours gratuits restants ne s’y ajoutent pas.
 - Vous pouvez résilier à tout moment, sans donner de raison, sur la page [Abonnements de Google Play](https://play.google.com/store/account/subscriptions). Vous gardez l’accès à Fambrella jusqu’à la fin de la période payée.
-- **Un an sans renouvellement :** de 13 à 17 ans, on achète un an d’utilisation au même prix, à la place de l’abonnement. Un compte Google Play ne peut avoir qu’un seul abonnement Fambrella ; si vous payez avec le même compte pour quelqu’un d’autre, vous achetez un an d’utilisation pour son compte. Cette année se paie une fois et ne se renouvelle pas automatiquement. Elle commence à la fin des jours gratuits ou payés qui restent.
+- **Un an sans renouvellement :** les jeunes de 13 à 17 ans achètent un an d’utilisation au même prix, à la place de l’abonnement. Un compte Google Play ne peut avoir qu’un seul abonnement Fambrella ; si vous payez aussi pour quelqu’un d’autre avec le même compte, vous achetez un an d’utilisation pour son compte Fambrella. Dans les deux cas, l’achat se paie une seule fois et ne se renouvelle pas automatiquement. L’année commence à la fin des jours gratuits ou payés qui restent sur ce compte Fambrella.
 - Les moins de 18 ans ne peuvent acheter qu’avec l’accord d’un parent ou d’un tuteur.
-- Dans les 14 jours qui suivent l’achat, vous pouvez changer d’avis sans donner de raison et récupérer votre argent. Il suffit de nous écrire ; vous pouvez aussi demander le remboursement à Google Play. Dans l’Union européenne, c’est votre droit de rétractation, prévu par la loi. Vos autres droits au remboursement prévus par la loi ne changent pas.
+- Les remboursements se font selon les règles de Google Play et les droits que la loi vous donne. Dans l’Union européenne, la loi vous laisse 14 jours après l’achat pour exercer votre droit de rétractation, sans donner de raison. Demandez le remboursement à Google Play ou écrivez-nous. Quand un paiement est remboursé, l’année qu’il couvrait prend fin.
 - Désinstaller l’application ou supprimer votre compte ne résilie pas l’abonnement.
 
-Si vous ne payez pas après les jours gratuits, ou si la période payée prend fin, Fambrella se désactive pour votre compte : le partage de votre position, les questions comme « Ça va ? », les messages et les rappels s’arrêtent. {{#alarms}}Vous pouvez toujours lancer un SOS, et vous recevez toujours les SOS, les sirènes et les appels à l’aide de votre famille.{{/alarms}}{{^alarms}}Le SOS et la sirène ne fonctionnent pas non plus.{{/alarms}} Un SOS, un trajet ou un minuteur de sécurité en cours à ce moment-là continue jusqu’au bout. Votre famille voit que Fambrella est désactivé sur votre téléphone. Vous n’avez pas besoin d’abonnement pour télécharger vos données, quitter une famille ou supprimer votre compte.
+Si vous ne payez pas après les jours gratuits, ou si la période payée prend fin, Fambrella se désactive pour votre compte : le partage de votre position, les questions comme « Ça va ? », les messages et les rappels s’arrêtent. {{#alarms}}Vous pouvez toujours lancer un SOS, et vous recevez toujours les SOS, les sirènes et les appels à l’aide de votre famille.{{/alarms}}{{^alarms}}Le SOS et la sirène ne fonctionnent pas non plus.{{/alarms}} Un SOS, un trajet ou un minuteur de sécurité en cours à ce moment-là continue jusqu’au bout. Votre famille voit que Fambrella est désactivé sur votre téléphone. Vous n’avez pas besoin de payer pour télécharger vos données, quitter une famille ou supprimer votre compte.
 
 {{/billing}}
 ## Évolution du service {#service}

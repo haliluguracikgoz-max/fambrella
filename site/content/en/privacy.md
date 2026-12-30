@@ -46,7 +46,7 @@ This policy covers the Fambrella app and this website. It also contains the info
 | **Motion sensors:** acceleration and movement | Detecting inactivity and crashes, saving battery | Raw readings never leave your phone and aren’t stored; we only receive results such as “in a vehicle” or “last movement 14:10” |
 | **Phone status:** model, Android and app version, an ID number for this installation, battery, sound mode, connection, when it was last used, permissions you’ve given, when it’s switched off | Knowing whether an alert got through, reporting a low battery or a phone that can’t be reached | Only the latest status; if you sign out on that phone, for another 90 days |
 {{#billing}}
-| **Subscription:** a licence code that we generate from your email address and that doesn’t reveal it; when your free period began, when the time you’ve paid for ends, whether it renews, the number of the purchase and which store it was made in; we never see your card details | Recognising your subscription on every device where you sign in with the same address, making sure the free period is used only once | Until 12 months after the end of your free period or of the time you’ve paid for, even if you delete your account |
+| **Subscription:** a licence code that we generate from your email address and that doesn’t reveal it; when your free period began, when the time you’ve paid for ends, whether it renews, the purchase number and the store you bought from; we never see your card details | Recognising your subscription on every device where you sign in with the same address, making sure the free period is used only once | Until 12 months after the end of your free period or of the time you’ve paid for, even if you delete your account |
 {{/billing}}
 | **Technical logs:** IP address, date and time, the web address requested, app or browser version, errors | Security, finding errors, preventing abuse | Up to 30 days |
 
@@ -104,7 +104,7 @@ You can object to processing that is based on legitimate interests. We don’t m
 
 ## Who in your family sees what {#family}
 
-- **All members:** your name, photo, role and phone number; your phone’s battery, sound and connection status; {{#health}}your mood and {{/health}}your SOS alerts; the family chat, the shared calendar, the lists and the places.{{#billing}} If your subscription ends, they can see that Fambrella is off on your phone; the app doesn’t say why.{{/billing}}
+- **All members:** your name, photo, role and phone number; your phone’s battery, sound and connection status; {{#health}}your mood and {{/health}}your SOS alerts; the family chat, the shared calendar, the lists and the places.{{#billing}} When you have no free or paid days left, they can see that Fambrella is off on your phone; the app doesn’t say why.{{/billing}}
 - **People you share your location with:** where you are. If you share your precise location, also your arrivals and departures, and your location history for that time. On the page of each place, you can see who is told when you arrive there or leave.
 - **Your close contacts:** the members chosen to hear first when something’s wrong: a low battery, {{#health}}a missed dose, {{/health}}an unanswered “How are you?” or inactivity. If nobody has been chosen, this is the owner of the family; for the owner, it’s the adult who joined first.{{#health}} Close contacts can also see your medicines.{{/health}}
 - **Admins:** also your {{#health}}medicines, health card and safety settings, and{{/health}}{{^health}}safety settings and{{/health}} the protection status of your phone. For children and older relatives, they see the emergency contacts too. If an admin changes any of your information, you’re told who did it.
@@ -125,9 +125,9 @@ We don’t sell your data. We use these services only to run Fambrella:
 | **Railway** (Railway Corporation, USA) | Hosts our servers, database and files in Amsterdam | All the data listed above |
 | **Resend** (Plus Five Five, Inc., USA) | Sends sign-in and deletion codes, invitations and SOS emails from Ireland, and keeps its records in the USA | Your email address, the content of the email (for an SOS, this includes your location) and whether it was delivered; kept for 30 days |
 {{#billing}}
-| **RevenueCat** (RevenueCat, Inc., USA) | Checks your purchase and tells us whether your subscription is still active; stores the data in the USA | Your licence code; your purchase record, meaning the product, price, dates and the number assigned by Google Play; your phone’s model and language, Android and app version; your IP address and the country it points to. It doesn’t receive your name, your email address or your location on the map |
+| **RevenueCat** (RevenueCat, Inc., USA) | Checks your purchase and tells us whether it’s still valid; stores the data in the USA | Your licence code; your purchase record, meaning the product, price, dates and the number assigned by Google Play; your phone’s model and language, Android and app version; your IP address and the country it points to. It doesn’t receive your name, your email address or your location on the map |
 {{/billing}}
-| **Google Play** (Google) | Distributes the app{{#billing}} and takes the subscription payment{{/billing}} | {{#billing}}Your purchase details and a code that is generated from your licence code and doesn’t identify you; Google itself is responsible for processing them{{/billing}}{{^billing}}Nothing from us; Google itself is responsible for processing your download details{{/billing}} |
+| **Google Play** (Google) | Distributes the app{{#billing}} and takes the payment{{/billing}} | {{#billing}}Your purchase details and a code that is generated from your licence code and doesn’t identify you; Google itself is responsible for processing them{{/billing}}{{^billing}}Nothing from us; Google itself is responsible for processing your download details{{/billing}} |
 
 Notifications come to your phone directly from our own server. They don’t pass through any other company’s notification service. The map comes from our own server too, or from a Railway server closer to you; no map company is involved. For up to 30 days, the technical logs show which part of the map was requested, together with your IP address but without your name. We don’t record whether you open our emails or tap the links in them.
 
@@ -156,7 +156,7 @@ When you delete your account, your data is deleted from the live system immediat
 - **Family activity:** one entry with your name and role, saying that you left the family, stays for up to 90 days.
 - **Content reported to us:** if someone has reported you or one of your messages or photos, we delete that report 90 days after our review ends, and in any case no later than one year after we received it.
 {{#billing}}
-- **Subscription record:** your licence code and the dates of your subscription stay for 12 months after the end of your free period or of the time you’ve paid for. If you create an account with the same address again during this time, this is how we recognise your subscription; the free period doesn’t start a second time.
+- **Subscription record:** your licence code, the dates of your subscription and the purchase number stay for 12 months after the end of your free period or of the time you’ve paid for. If you create an account with the same address again during this time, this is how we recognise your subscription; the free period doesn’t start a second time.
 {{/billing}}
 - **Legal records:** if the law requires us to keep a record, we keep only that record, and only for the period required.
 

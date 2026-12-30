@@ -103,7 +103,7 @@ Meşru menfaate dayanan işlemeye itiraz edebilirsin. Hakkında yalnızca otomat
 
 ## Ailende kim neyi görür {#family}
 
-- **Bütün üyeler:** adını, fotoğrafını, rolünü, telefon numaranı; telefonunun pil, ses ve bağlantı durumunu; {{#health}}ruh halini, {{/health}}SOS uyarılarını, aile sohbetini, ortak takvimi, listeleri ve yerleri.{{#billing}} Aboneliğin biterse senin telefonunda Fambrella’nın kapalı olduğunu da görürler; uygulama nedenini söylemez.{{/billing}}
+- **Bütün üyeler:** adını, fotoğrafını, rolünü, telefon numaranı; telefonunun pil, ses ve bağlantı durumunu; {{#health}}ruh halini, {{/health}}SOS uyarılarını, aile sohbetini, ortak takvimi, listeleri ve yerleri.{{#billing}} Ücretsiz ya da ödenmiş günün kalmazsa senin telefonunda Fambrella’nın kapalı olduğunu da görürler; uygulama nedenini söylemez.{{/billing}}
 - **Konumunu paylaştıkların:** nerede olduğunu. Tam konumunu paylaşıyorsan varış ve ayrılışlarını, o zamana ait konum geçmişini de görürler. Bir yerin sayfasında, senin oraya varışının ve oradan ayrılışının kimlere bildirildiği yazar.
 - **Yakınların:** bir sorun olunca önce haber alsın diye seçilen üyeler. Kimse seçilmediyse ailenin kurucusu yakının sayılır; kurucunun yakını ise aileye ilk katılan yetişkindir. Azalan pil, {{#health}}kaçırılan doz, {{/health}}yanıtsız kalan “Nasılsın?” ve hareketsizlik uyarıları önce onlara gider.{{#health}} İlaçlarını da görürler.{{/health}}
 - **Yöneticiler:** ayrıca {{#health}}ilaçlarını, sağlık kartını, {{/health}}güvenlik ayarlarını ve telefonunun koruma durumunu. Çocukların ve aile büyüklerinin acil durum kişilerini de görürler. Senin bir bilgini değiştirirlerse bunu kimin yaptığı sana bildirilir.
@@ -124,9 +124,9 @@ Bilgilerini satmayız. Şu hizmetleri yalnızca Fambrella’yı çalıştırmak 
 | **Railway** (Railway Corporation, ABD) | Sunucularımızı, veri tabanımızı ve dosyaları Amsterdam’da barındırır | Yukarıdaki bilgilerin tümü |
 | **Resend** (Plus Five Five, Inc., ABD) | Giriş ve silme kodlarını, davetleri ve SOS e-postalarını İrlanda’dan gönderir, kayıtlarını ABD’de tutar | E-posta adresin, e-postanın içeriği (SOS’ta konumun da) ve ulaşıp ulaşmadığı; 30 gün saklar |
 {{#billing}}
-| **RevenueCat** (RevenueCat, Inc., ABD) | Satın almanı doğrular, aboneliğinin sürüp sürmediğini bize bildirir; verileri ABD’de saklar | Lisans kodun; satın alma kaydın, yani ürün, fiyat, tarihler ve Google Play’in verdiği numara; telefonunun modeli, dili, Android ve uygulama sürümü; IP adresin ve ondan anlaşılan ülke. Adını, e-posta adresini ve haritadaki konumunu almaz |
+| **RevenueCat** (RevenueCat, Inc., ABD) | Satın almanı doğrular, hâlâ geçerli olup olmadığını bize bildirir; verileri ABD’de saklar | Lisans kodun; satın alma kaydın, yani ürün, fiyat, tarihler ve Google Play’in verdiği numara; telefonunun modeli, dili, Android ve uygulama sürümü; IP adresin ve ondan anlaşılan ülke. Adını, e-posta adresini ve haritadaki konumunu almaz |
 {{/billing}}
-| **Google Play** (Google) | Uygulamayı dağıtır{{#billing}}, aboneliğin ödemesini alır{{/billing}} | {{#billing}}Satın alma bilgilerin ve lisans kodundan üretilmiş, kim olduğunu göstermeyen bir kod; Google bunları kendi sorumluluğunda işler{{/billing}}{{^billing}}Bizden bilgi almaz; indirme bilgilerini Google kendi sorumluluğunda işler{{/billing}} |
+| **Google Play** (Google) | Uygulamayı dağıtır{{#billing}}, ödemeyi alır{{/billing}} | {{#billing}}Satın alma bilgilerin ve lisans kodundan üretilmiş, kim olduğunu göstermeyen bir kod; Google bunları kendi sorumluluğunda işler{{/billing}}{{^billing}}Bizden bilgi almaz; indirme bilgilerini Google kendi sorumluluğunda işler{{/billing}} |
 
 Bildirimler telefonuna doğrudan bizim sunucumuzdan gelir; başka bir şirketin bildirim hizmetinden geçmez. Harita da bizim sunucumuzdan ya da Railway’in sana daha yakın bir sunucusundan yüklenir; araya bir harita şirketi girmez. Haritanın hangi bölümünün istendiği, IP adresinle birlikte teknik kayıtlarda en çok 30 gün durur; adın orada yazmaz. E-postalarımızı açıp açmadığını ya da içlerindeki bağlantılara dokunup dokunmadığını ölçmeyiz.
 
@@ -155,7 +155,7 @@ Hesabını sildiğinde bilgilerin kullandığımız sistemden hemen (süren bir 
 - **Ailenin akışı:** adını, rolünü ve aileden ayrıldığını gösteren tek bir kayıt en çok 90 gün durur.
 - **Bize bildirilen içerik:** birisi bir mesajını, fotoğrafını ya da seni bize bildirdiyse o bildirimi incelememiz bittikten 90 gün sonra, en geç de bize ulaştıktan 1 yıl sonra sileriz.
 {{#billing}}
-- **Abonelik kaydı:** lisans kodun ve abonelik tarihlerin, ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay durur. Bu süre içinde aynı adresle yeniden hesap açarsan aboneliğin böyle tanınır, ücretsiz süre de ikinci kez başlamaz.
+- **Abonelik kaydı:** lisans kodun, abonelik tarihlerin ve satın almanın numarası, ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay durur. Bu süre içinde aynı adresle yeniden hesap açarsan aboneliğin böyle tanınır, ücretsiz süre de ikinci kez başlamaz.
 {{/billing}}
 - **Yasal kayıtlar:** yasa bir kaydı saklamamızı gerektirirse yalnızca o kaydı ve yalnızca yasadaki süre kadar tutarız.
 

@@ -55,7 +55,7 @@ Hesabın ve bilgilerin hemen (süren bir SOS’un varsa o bitince), fotoğraf ve
 | **Ailenin akışı:** adını, rolünü ve aileden ayrıldığını gösteren tek bir kayıt | Ailen kimin ayrıldığını görebilsin diye | En çok 90 gün |
 | **Bize bildirilen içerik:** birisi bir mesajını, fotoğrafını ya da seni bize bildirdiyse | Kötüye kullanımı incelemek için | İncelememiz bitince 90 gün daha, toplamda en çok 1 yıl |
 {{#billing}}
-| **Abonelik kaydı:** e-posta adresinden ürettiğimiz, adresini göstermeyen lisans kodu ve abonelik tarihleri | Aynı adresle dönersen aboneliğin tanınsın, ücretsiz süre ikinci kez başlamasın diye | Ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay |
+| **Abonelik kaydı:** e-posta adresinden ürettiğimiz, adresini göstermeyen lisans kodu, abonelik tarihleri ve satın almanın numarası | Aynı adresle dönersen aboneliğin tanınsın, ücretsiz süre ikinci kez başlamasın diye | Ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay |
 {{/billing}}
 
 ## Hesabını silmeden {#part}

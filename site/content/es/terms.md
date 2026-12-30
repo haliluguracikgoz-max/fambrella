@@ -16,7 +16,7 @@ binding: Esta es una traducción. El texto vinculante es el turco.
 - Los recordatorios de medicamentos no son un consejo médico.
 {{/health}}
 {{#billing}}
-- Los primeros 7 días son gratis. Después, cada cuenta necesita una suscripción anual.
+- Los primeros 7 días son gratis. Después, cada cuenta se paga una vez al año.
 {{/billing}}
 - Puedes eliminar tu cuenta en cualquier momento.
 
@@ -82,19 +82,19 @@ Lo que escribes, lo que grabas y las fotos que añades te pertenecen. Solo nos d
 
 ## Precio{{#billing}} y suscripción{{/billing}} {#price}
 
-{{#billing}}Durante los primeros 7 días puedes usar Fambrella gratis, con todas las funciones y sin tarjeta. Ese plazo empieza cuando inicias sesión por primera vez con una dirección de correo; cada dirección lo tiene una sola vez. Después necesitas una suscripción anual.{{/billing}}{{^billing}}Fambrella es gratis. En la aplicación no se vende nada.{{/billing}}
+{{#billing}}Durante los primeros 7 días puedes usar Fambrella gratis, con todas las funciones y sin tarjeta. Ese plazo empieza cuando inicias sesión por primera vez con una dirección de correo; cada dirección lo tiene una sola vez. Después, normalmente necesitas una suscripción anual.{{/billing}}{{^billing}}Fambrella es gratis. En la aplicación no se vende nada.{{/billing}}
 
 {{#billing}}
 - La suscripción se compra en Google Play. Antes de comprar, ves ahí el precio total y cada cuánto se paga; ese es el precio que se aplica.
 - Cada suscripción es para una sola cuenta y está vinculada a su dirección de correo. Funciona en todos los dispositivos donde inicies sesión con esa dirección. En una familia, cada cuenta se paga por separado, también las de los menores.
 - La suscripción es de duración indefinida: hasta que la canceles, se renueva cada año y se cobra de nuevo. Tu año empieza el día de la compra; los días gratis que te queden no se suman.
 - Puedes cancelarla en cualquier momento, sin dar motivos, en la página de [suscripciones de Google Play](https://play.google.com/store/account/subscriptions). Fambrella sigue funcionando hasta que termine el periodo que pagaste.
-- **Un año sin renovación:** entre los 13 y los 17 años se compra un año de uso al mismo precio, en lugar de la suscripción. Una cuenta de Google Play solo puede tener una suscripción a Fambrella; si con ella pagas también la cuenta de otra persona, para esa cuenta compras un año de uso. Se paga una sola vez y no se renueva automáticamente. Empieza cuando terminan los días gratis o pagados que queden.
+- **Un año sin renovación:** quienes tienen entre 13 y 17 años compran un año de Fambrella al mismo precio, en lugar de la suscripción. Una cuenta de Google Play puede tener una sola suscripción a Fambrella; si con esa misma cuenta pagas también por otra persona, compras un año de Fambrella para la cuenta de esa persona. Ese año se paga una sola vez y no se renueva automáticamente. Empieza cuando terminen los días gratis o pagados que le queden a la cuenta.
 - Si tienes menos de 18 años, solo puedes comprar con el consentimiento de tu madre, de tu padre o de quien tenga tu tutela.
-- En los 14 días siguientes a la compra, puedes cambiar de opinión sin dar motivos y recuperar tu dinero; basta con que nos escribas. También puedes pedir el reembolso a Google Play. En la Unión Europea, este es el derecho de desistimiento que te reconoce la ley. Conservas también los demás derechos de reembolso que te da la ley.
+- Para los reembolsos se aplican las normas de Google Play y los derechos que te da la ley. En la Unión Europea, la ley te da 14 días desde la compra para desistir de ella sin dar motivos. Pide el reembolso a Google Play o escríbenos. Cuando se reembolsa un pago, termina el año que cubría.
 - Desinstalar la aplicación o eliminar tu cuenta no cancela la suscripción.
 
-Si no pagas al terminar los días gratis o si termina el periodo que pagaste, Fambrella se desactiva para tu cuenta: se detienen tu ubicación, las preguntas como «¿Cómo estás?», los mensajes y los recordatorios. {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS, las sirenas y las peticiones de ayuda de tu familia.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena.{{/alarms}} Si en ese momento hay un SOS, un trayecto o un temporizador de seguridad en curso, continúa hasta que termine. Tu familia ve que Fambrella está desactivado en tu teléfono. Para descargar tus datos, salir de una familia o eliminar tu cuenta no necesitas una suscripción.
+Si no pagas al terminar los días gratis o si termina el periodo que pagaste, Fambrella se desactiva para tu cuenta: se detienen tu ubicación, las preguntas como «¿Cómo estás?», los mensajes y los recordatorios. {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS, las sirenas y las peticiones de ayuda de tu familia.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena.{{/alarms}} Si en ese momento hay un SOS, un trayecto o un temporizador de seguridad en curso, continúa hasta que termine. Tu familia ve que Fambrella está desactivado en tu teléfono. Puedes descargar tus datos, salir de una familia o eliminar tu cuenta sin pagar.
 
 {{/billing}}
 ## Cambios en el servicio {#service}

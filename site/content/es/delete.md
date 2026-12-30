@@ -55,7 +55,7 @@ Tu cuenta y tus datos se eliminan de inmediato (si tienes un SOS en curso, cuand
 | **Actividad de la familia:** el aviso de que saliste de la familia, con tu nombre y tu rol | Para que tu familia sepa quién salió | 90 días como máximo |
 | **Denuncias recibidas:** las que alguien nos envió sobre ti, tus mensajes o tus fotos | Para investigar abusos | Hasta 90 días después de terminar la revisión; en total, un año como máximo |
 {{#billing}}
-| **Registro de la suscripción:** el código de licencia que generamos a partir de tu dirección de correo y que no la revela, y las fechas de tu suscripción | Para reconocer tu suscripción si vuelves con la misma dirección y para que los días gratis no empiecen otra vez | 12 meses después de que terminen los días gratis o el periodo que pagaste |
+| **Registro de la suscripción:** el código de licencia que generamos a partir de tu dirección de correo y que no la revela, las fechas de tu suscripción y el número de la compra | Para reconocer tu suscripción si vuelves con la misma dirección y para que los días gratis no empiecen otra vez | 12 meses después de que terminen los días gratis o el periodo pagado |
 {{/billing}}
 
 ## Eliminar solo algunos datos {#part}

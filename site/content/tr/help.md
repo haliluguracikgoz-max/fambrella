@@ -85,17 +85,17 @@ Birini çıkarmak için listede adına, sonra üç noktaya dokun ve **Aileden ç
 {{#billing}}
 ### Fambrella ücretli mi? {#price}
 
-İlk 7 gün bütün özellikler ücretsizdir. Kart bilgisi istenmez. Süre bitmeden sana haber veririz, bitince de kendiliğinden ücret alınmaz. Sonrası için yıllık abonelik gerekir: hesap başına yılda 4,99 ABD doları. Abonelik, sen iptal edene kadar her yıl kendiliğinden yenilenir. Geçerli olan, ödemeden önce Google Play’de kendi para biriminde gördüğün fiyattır.
+İlk 7 gün bütün özellikler ücretsizdir. Kart bilgisi istenmez. Süre bitmeden sana haber veririz, bitince de kendiliğinden ücret alınmaz. Sonrası için normalde yıllık abonelik gerekir: hesap başına yılda 4,99 ABD doları. Abonelik, sen iptal edene kadar her yıl kendiliğinden yenilenir. Geçerli olan, ödemeden önce Google Play’de kendi para biriminde gördüğün fiyattır.
 
-Abonelik e-posta adresine bağlıdır ve aynı adresle giriş yaptığın her telefonda geçerlidir. Ailedeki her hesap için, çocuklarınki dâhil, ayrı ödeme gerekir. İstediğin an [Google Play’den](https://play.google.com/store/account/subscriptions) iptal edebilirsin; ödediğin süre bitene kadar kullanmaya devam edersin.
+Abonelik e-posta adresine bağlıdır ve aynı adresle giriş yaptığın her telefonda geçerlidir. Ailedeki her hesap için, çocuklarınki dâhil, ayrı ödeme gerekir. Aboneliğini istediğin an [Google Play’den](https://play.google.com/store/account/subscriptions) iptal edebilirsin; ödediğin süre bitene kadar kullanmaya devam edersin.
 
-13–17 yaşındakiler abonelik yerine aynı fiyata 1 yıllık kullanım satın alır: bir kez ödenir, kendiliğinden yenilenmez. Anne, baba ya da vasi bunu Google Play’de onaylayabilir ya da ödeyebilir. Kendi aboneliğin varken aynı Google Play hesabıyla ailenden başka biri için ödersen ona da 1 yıllık kullanım alırsın.
+13–17 yaşındakiler abonelik yerine aynı fiyata 1 yıllık kullanım hakkı satın alır: bir kez ödenir, kendiliğinden yenilenmez. Anne, baba ya da vasi bunu Google Play’de onaylayabilir ya da ödeyebilir. Kendi aboneliğini aldığın Google Play hesabıyla ailendeki başka biri için de ödeme yaparsan ona abonelik değil, 1 yıllık kullanım hakkı alırsın.
 
 ### Aboneliğim biterse ne olur? {#subscription-end}
 
 Fambrella senin için kapanır: konumun, “Nasılsın?” soruları, mesajlar ve hatırlatmalar durur. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS ve siren uyarılarını alabilirsin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz. Tehlikedeysen 112’yi ara.{{/alarms}}
 
-Hesabın ve ailen silinmez. Yeniden abone olunca Fambrella da yeniden açılır. Abone olduğun halde kapalı kalırsa aynı e-posta adresiyle giriş yaptığından emin ol, sonra **Geri yükle** butonuna dokun.
+Hesabın ve ailen silinmez. Yeniden ödeme yapılınca Fambrella da yeniden açılır. Abone olduğun halde kapalı kalırsa aynı e-posta adresiyle giriş yaptığından emin ol, sonra **Geri yükle** butonuna dokun.
 
 {{/billing}}
 ### Hesabımı nasıl silerim? {#delete}

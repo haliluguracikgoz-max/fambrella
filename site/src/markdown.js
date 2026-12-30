@@ -81,7 +81,7 @@ export function toHtml(list, { link, value }) {
       .replace(/\{\{(\w+)\}\}/g, (_, name) => value(name))
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       // "e-posta", "États-Unis", "13-17", "6/1-c" and "6(1)(a)" must not break in the middle.
-      .replace(/(?<![\p{L}\d/@.-])(?:\p{L}-\p{L}+|\p{Lu}\p{L}{1,5}(?:-\p{Lu}\p{L}{1,5})+(?!\p{L})|\d+-\d+(?![\d-])|\d+\/\d+-\p{L}(?!\p{L})|\d+(?:\([\p{L}\d]{1,2}\))+)/gu, '<span class="keep">$&</span>')
+      .replace(/(?<![\p{L}\d/@.-])(?:\p{L}-\p{L}+|\p{Lu}\p{L}{1,5}-\p{Lu}\p{L}{1,5}(?![\p{L}-])|\d+-\d+(?![\d-])|\d+\/\d+-\p{L}(?!\p{L})|\d+(?:\([\p{L}\d]{1,2}\))+)/gu, '<span class="keep">$&</span>')
       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => {
         const to = link(href.replaceAll('&amp;', '&'));
         const outside = /^https?:/.test(to);

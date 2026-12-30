@@ -46,7 +46,7 @@ Esta política vale para o app Fambrella e para este site. Ela também traz as i
 | **Sensores de movimento:** aceleração e movimento | Detectar inatividade e acidentes, poupar bateria | As medições brutas não saem do seu celular nem ficam guardadas; só recebemos resultados como “em um veículo” ou “último movimento às 14h10” |
 | **Estado do celular:** modelo, versão do Android e do app, número atribuído a esta instalação, bateria, modo de som, conexão, hora do último uso, permissões concedidas e quando ele é desligado | Saber se um alerta chegou, avisar sobre bateria fraca e celular sem contato | Só o estado mais recente; se você sair da conta nesse celular, mais 90 dias |
 {{#billing}}
-| **Assinatura:** um código de licença que geramos a partir do seu e-mail, sem revelar o endereço; quando seus dias grátis começaram, quando termina o período pago, se ele vai ser renovado, o número da compra e em qual loja ela foi feita; nunca vemos os dados do seu cartão | Reconhecer sua assinatura em todo aparelho em que você entrar com o mesmo e-mail, fazer com que os dias grátis sejam usados uma só vez | Até 12 meses depois do fim dos dias grátis ou do período pago, mesmo que você apague a conta |
+| **Assinatura:** um código de licença que geramos a partir do seu e-mail, sem revelar o endereço; quando seus dias grátis começaram, quando termina o período pago, se ele vai ser renovado, o número da compra e a loja em que ela foi feita; nunca vemos os dados do seu cartão | Reconhecer sua assinatura em todo aparelho em que você entrar com o mesmo e-mail, fazer com que os dias grátis sejam usados uma só vez | Até 12 meses depois do fim dos dias grátis ou do período pago, mesmo que você apague a conta |
 {{/billing}}
 | **Registros técnicos:** endereço IP, data e hora, endereço web solicitado, versão do app ou do navegador, erros | Manter a segurança, encontrar falhas, impedir abusos | No máximo 30 dias |
 
@@ -104,7 +104,7 @@ Você pode se opor ao tratamento baseado em interesses legítimos. Não tomamos 
 
 ## Quem vê o quê na sua família {#family}
 
-- **Todos os membros:** seu nome, foto, função{{#health}}, telefone e humor{{/health}}{{^health}} e telefone{{/health}}; a bateria, o modo de som e a conexão do seu celular; seus alertas de SOS; a conversa da família, o calendário, as listas e os lugares em comum.{{#billing}} Se sua assinatura terminar, eles veem que o Fambrella está desativado no seu celular; o app não diz o motivo.{{/billing}}
+- **Todos os membros:** seu nome, foto, função{{#health}}, telefone e humor{{/health}}{{^health}} e telefone{{/health}}; a bateria, o modo de som e a conexão do seu celular; seus alertas de SOS; a conversa da família, o calendário, as listas e os lugares em comum.{{#billing}} Quando você não tem mais dias grátis nem pagos, eles veem que o Fambrella está desativado no seu celular; o app não diz o motivo.{{/billing}}
 - **Quem recebe sua localização:** onde você está; se você compartilha a localização exata, também suas chegadas e saídas e o histórico de localização desse período. Na tela de cada lugar, você vê quem é avisado quando você chega lá ou sai de lá.
 - **Suas pessoas de confiança:** membros escolhidos para saber primeiro quando há um problema. Recebem antes dos outros os avisos de bateria fraca, {{#health}}dose não tomada, {{/health}}“Tudo bem?” sem resposta e inatividade.{{#health}} Também veem seus remédios.{{/health}} Se ninguém foi escolhido, quem ocupa esse lugar é o admin principal da família; no caso do próprio admin principal, é a primeira pessoa adulta que entrou na família.
 - **Admins:** também {{#health}}seus remédios, sua ficha médica, {{/health}}seus ajustes de segurança e o status da proteção do seu celular. Contatos de emergência, só os de adolescentes e familiares de mais idade. Se mudarem algum dado seu, você fica sabendo quem foi.
@@ -125,9 +125,9 @@ Não vendemos seus dados. Usamos estes serviços só para fazer o Fambrella func
 | **Railway** (Railway Corporation, EUA) | Hospeda em Amsterdã nossos servidores, nosso banco de dados e os arquivos | Todos os dados listados acima |
 | **Resend** (Plus Five Five, Inc., EUA) | Envia da Irlanda os códigos para entrar e para apagar a conta, os convites e os e-mails de SOS; guarda os registros nos EUA | Seu endereço de e-mail, o conteúdo do e-mail, que no SOS inclui sua localização, e se ele foi entregue; guarda por 30 dias |
 {{#billing}}
-| **RevenueCat** (RevenueCat, Inc., EUA) | Confere sua compra e nos informa se a assinatura continua ativa; guarda os dados nos EUA | Seu código de licença; o registro da compra, ou seja, produto, preço, datas e o número que o Google Play deu a ela; modelo e idioma do seu celular, versão do Android e do app; seu endereço IP e o país que ele indica. Não recebe seu nome, seu e-mail nem sua localização no mapa |
+| **RevenueCat** (RevenueCat, Inc., EUA) | Confere sua compra e nos informa se ela continua válida; guarda os dados nos EUA | Seu código de licença; o registro da compra, ou seja, produto, preço, datas e o número que o Google Play deu a ela; modelo e idioma do seu celular, versão do Android e do app; seu endereço IP e o país que ele indica. Não recebe seu nome, seu e-mail nem sua localização no mapa |
 {{/billing}}
-| **Google Play** (Google) | Distribui o app{{#billing}} e recebe o pagamento da assinatura{{/billing}} | {{#billing}}Os dados da sua compra e um código gerado a partir do código de licença, que não revela quem você é; o Google responde pelo tratamento que faz deles{{/billing}}{{^billing}}Nenhum dado enviado por nós; o Google responde pelo tratamento dos dados de download{{/billing}} |
+| **Google Play** (Google) | Distribui o app{{#billing}} e recebe o pagamento{{/billing}} | {{#billing}}Os dados da sua compra e um código gerado a partir do código de licença, que não revela quem você é; o Google responde pelo tratamento que faz deles{{/billing}}{{^billing}}Nenhum dado enviado por nós; o Google responde pelo tratamento dos dados de download{{/billing}} |
 
 As notificações chegam ao seu celular direto do nosso servidor, sem passar pelo serviço de notificações de outra empresa. O mapa também vem do nosso servidor ou de um servidor da Railway mais perto de você; nenhuma empresa de mapas participa disso. Por no máximo 30 dias, os registros técnicos guardam qual parte do mapa foi pedida, junto com seu endereço IP, mas sem o seu nome. Não medimos se você abre nossos e-mails nem se toca nos links deles.
 
@@ -156,7 +156,7 @@ Quando você apaga a conta, seus dados são apagados imediatamente do sistema em
 - **Atividade da família:** o registro de que você saiu da família, com seu nome e sua função, fica por no máximo 90 dias.
 - **Denúncias que recebemos:** se alguém denunciou uma mensagem sua, uma foto sua ou você, apagamos a denúncia 90 dias depois do fim da análise ou, no máximo, um ano depois de recebê-la.
 {{#billing}}
-- **Registro da assinatura:** seu código de licença e as datas da assinatura ficam por 12 meses depois do fim dos dias grátis ou do período pago. Se, nesse período, você criar uma conta de novo com o mesmo e-mail, é assim que reconhecemos sua assinatura, e os dias grátis não começam outra vez.
+- **Registro da assinatura:** seu código de licença, as datas da assinatura e o número da compra ficam por 12 meses depois do fim dos dias grátis ou do período pago. Se, nesse período, você criar uma conta de novo com o mesmo e-mail, é assim que reconhecemos sua assinatura, e os dias grátis não começam outra vez.
 {{/billing}}
 - **Registros exigidos por lei:** se a lei nos obrigar a guardar um registro, guardamos só esse registro e só pelo tempo exigido.
 
