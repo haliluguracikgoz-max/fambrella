@@ -5,7 +5,7 @@ import type { Text } from '../../core/i18n.ts';
 import type { Words } from '../../core/notify.ts';
 import { later } from '../../core/time.ts';
 import { doses, type MedRow } from '../../db/schema/index.ts';
-import { viewersOf } from './people.ts';
+import { viewersOf, whoHears } from './people.ts';
 import { byTime, type MedDose } from './rows.ts';
 
 /**
@@ -31,26 +31,44 @@ export function namesOf(meds: { name: string }[]): Words {
   }
 }
 
+/**
+ * For people who may not see the medicines. That somebody takes some is health data, so nothing in here gives it away:
+ * no word, no type, no channel, no time of a dose, and the tap leads to the person.
+ */
+const silent = (person: Member) => ({
+  type: 'member.silent' as const,
+  channel: 'safety' as const,
+  tag: `silent:${person.id}`,
+  link: `/member/${person.id}`,
+  data: { memberId: person.id },
+});
+
 const missedTag = (person: Member, dueAt: Date) => `dose:${person.id}:${dueAt.getTime()}`;
 /** One medicine opens its own page, several the page of the person. */
 const linkTo = (person: Member, [first, ...others]: MedRow[]) =>
   first && others.length === 0 ? `/meds/${first.id}` : `/member/${person.id}`;
 
-/** Once to the close contacts, half an hour after the time. */
+/** Half an hour after the time, once to the close contacts or to whoever hears it in their place. */
 export async function tellMissed(ctx: Ctx, person: Member, rows: MedDose[]): Promise<void> {
-  const contacts = (await ctx.access.closeContacts(person)).map((contact) => contact.id);
+  const { ids, mayKnow } = await whoHears(ctx, person);
   const cutOff = await ctx.emergencies.cutOff(person.userId);
+  // Whoever knows of a silent SOS must not call now: a phone that rings can give the person away.
+  const mayCall = (await ctx.emergencies.knowers(person.userId)) === null;
   const phone = await ctx.link.reachable(person.userId);
   for (const group of byTime(rows)) {
     await tellMissedTo(ctx, person, {
-      to: contacts.filter((id) => !cutOff.has(id)),
+      to: ids.filter((id) => !cutOff.has(id)),
       rows: group.filter(({ dose }) => !dose.held),
       isReachable: phone.now,
+      mayKnow,
+      mayCall,
     });
     await tellMissedTo(ctx, person, {
-      to: contacts.filter((id) => cutOff.has(id)),
+      to: ids.filter((id) => cutOff.has(id)),
       rows: group,
       isReachable: false,
+      mayKnow,
+      mayCall: true,
     });
   }
 }
@@ -58,33 +76,56 @@ export async function tellMissed(ctx: Ctx, person: Member, rows: MedDose[]): Pro
 async function tellMissedTo(
   ctx: Ctx,
   person: Member,
-  { to, rows, isReachable }: { to: string[]; rows: MedDose[]; isReachable: boolean },
+  {
+    to,
+    rows,
+    isReachable,
+    mayKnow,
+    mayCall,
+  }: { to: string[]; rows: MedDose[]; isReachable: boolean; mayKnow: boolean; mayCall: boolean },
 ): Promise<void> {
   // Those that they already believe to be missed are not told again.
   const fresh = rows.filter(({ dose }) => to.some((id) => !dose.missedToldTo.includes(id)));
   const [first] = fresh;
-  if (!first) return;
-  const meds = fresh.map(({ med }) => med);
-  const { dueAt } = first.dose;
-  await ctx.notify({
-    type: 'dose.missed',
+  // Without the medicine all it says is "please call".
+  if (!first || (!mayKnow && !mayCall)) return;
+  const phone = mayCall ? person.phone : null;
+  const message = {
     familyId: person.familyId,
     to,
     about: person.id,
     evenFrozen: true,
-    priority: 'high',
-    channel: 'meds',
-    title: { key: 'meds.missedTitle', params: { name: person.displayName, count: meds.length } },
-    body: {
-      key: isReachable ? 'meds.missedBody' : 'meds.missedOfflineBody',
-      params: { med: namesOf(meds), time: { time: dueAt } },
-    },
-    tag: missedTag(person, dueAt),
-    link: linkTo(person, meds),
-    buttons: person.phone ? [{ id: 'call', label: { key: 'meds.call' }, call: person.phone }] : [],
-    data: { memberId: person.id, doseIds: fresh.map(({ dose }) => dose.id) },
-    pref: 'meds',
-  });
+    priority: 'high' as const,
+    buttons: phone ? [{ id: 'call', label: { key: 'meds.call' as const }, call: phone }] : [],
+  };
+  if (mayKnow) {
+    const meds = fresh.map(({ med }) => med);
+    const { dueAt } = first.dose;
+    await ctx.notify({
+      ...message,
+      type: 'dose.missed',
+      channel: 'meds',
+      title: { key: 'meds.missedTitle', params: { name: person.displayName, count: meds.length } },
+      body: {
+        key: isReachable ? 'meds.missedBody' : 'meds.missedOfflineBody',
+        params: { med: namesOf(meds), time: { time: dueAt } },
+      },
+      tag: missedTag(person, dueAt),
+      link: linkTo(person, meds),
+      data: { memberId: person.id, doseIds: fresh.map(({ dose }) => dose.id) },
+      pref: 'meds',
+    });
+  } else {
+    await ctx.notify({
+      ...message,
+      ...silent(person),
+      title: {
+        key: isReachable ? 'checkins.silent' : 'checkins.unreachable',
+        params: { name: person.displayName },
+      },
+      body: { key: isReachable ? 'meds.silentBody' : 'meds.silentOfflineBody' },
+    });
+  }
   for (const { dose } of fresh) {
     // Also here, because the next group of contacts adds itself to the same dose.
     dose.missedToldTo = [...new Set([...dose.missedToldTo, ...to])];
@@ -96,18 +137,27 @@ async function tellMissedTo(
 export async function tellTaken(ctx: Ctx, person: Member, rows: MedDose[]): Promise<void> {
   const [first] = rows;
   if (!first) return;
+  // Only those who believe that it was missed, and not somebody who gave the answer themselves.
+  const told = (await ctx.access.family(person.familyId))
+    .map(({ id }) => id)
+    .filter((id) => rows.some(({ dose }) => dose.missedToldTo.includes(id) && dose.byId !== id));
+  const viewers = await viewersOf(ctx, person);
+  const message = { familyId: person.familyId, about: person.id, evenFrozen: true, sound: 'soft' as const };
+  await ctx.notify({
+    ...message,
+    ...silent(person),
+    to: told.filter((id) => !viewers.includes(id)),
+    title: { key: 'meds.silentOverTitle', params: { name: person.displayName } },
+    body: { key: 'meds.silentOverBody' },
+  });
   const { dueAt } = first.dose;
   const meds = rows.map(({ med }) => med);
   const takenAt = rows.map(({ dose }) => dose.at ?? dueAt).reduce(later);
   const wasOnTime = rows.every(({ dose }) => dose.state === 'taken');
-  const contacts = (await ctx.access.closeContacts(person)).map((contact) => contact.id);
   await ctx.notify({
+    ...message,
     type: 'dose.taken',
-    familyId: person.familyId,
-    // Only to those who believe that it was missed, and not to somebody who gave the answer themselves.
-    to: contacts.filter((id) => rows.some(({ dose }) => dose.missedToldTo.includes(id) && dose.byId !== id)),
-    about: person.id,
-    evenFrozen: true,
+    to: told.filter((id) => viewers.includes(id)),
     channel: 'meds',
     title: {
       key: wasOnTime ? 'meds.onTimeTitle' : 'meds.lateTitle',
@@ -119,7 +169,6 @@ export async function tellTaken(ctx: Ctx, person: Member, rows: MedDose[]): Prom
     },
     tag: missedTag(person, dueAt),
     link: linkTo(person, meds),
-    sound: 'soft',
     data: { memberId: person.id, doseIds: rows.map(({ dose }) => dose.id) },
     pref: 'meds',
   });
@@ -148,7 +197,7 @@ export async function writeFeed(ctx: Ctx, person: Member, { dose, med }: MedDose
   } else await remove(once.late);
 }
 
-/** To the person, and to the close contacts with the person's name. */
+/** To the person, and with the person's name to the close contacts or to whoever looks after the medicines then. */
 export async function tellLow(
   ctx: Ctx,
   person: Member,
@@ -156,7 +205,7 @@ export async function tellLow(
 ): Promise<void> {
   const [first] = low;
   if (!first) return;
-  const contacts = (await ctx.access.closeContacts(person)).map((contact) => contact.id);
+  const { ids, mayKnow } = await whoHears(ctx, person);
   const viewers = await viewersOf(ctx, person);
   const meds = low.map(({ med }) => med);
   const params = { count: low.length, days: Math.min(...low.map(({ daysLeft }) => daysLeft)) };
@@ -180,7 +229,7 @@ export async function tellLow(
   });
   await ctx.notify({
     ...message,
-    to: contacts,
+    to: mayKnow ? ids : [],
     title: { key: 'meds.lowTitleOther', params: { name: person.displayName, med } },
     body: { key: 'meds.lowBodyOther', params },
   });
@@ -206,8 +255,8 @@ export async function tellEdited(
   med: MedRow,
   what: Edit,
 ): Promise<void> {
-  const isGone = what === 'removed' || what === 'stopped';
-  const body: Text = { key: 'meds.plan', params: { med: med.name, times: med.times.join(', ') } };
+  const plan: Text = { key: 'meds.plan', params: { med: med.name, times: med.times.join(', ') } };
+  const ended: Text = { key: 'meds.stoppedBody', params: { med: med.name } };
   await ctx.notify({
     type: 'med.changed',
     familyId: person.familyId,
@@ -215,7 +264,7 @@ export async function tellEdited(
     about: me.id,
     channel: 'meds',
     title: { key: `meds.${what}Title`, params: { name: me.displayName } },
-    body: isGone ? med.name : body,
+    body: what === 'removed' ? med.name : what === 'stopped' ? ended : plan,
     tag: `med:${med.id}`,
     ...(what !== 'removed' && { link: `/meds/${med.id}` }),
     data: { memberId: person.id, medId: med.id },

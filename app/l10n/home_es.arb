@@ -1,4 +1,22 @@
 {
   "@@locale": "es",
-  "homeDirections": "Cómo llegar"
+  "homeDirections": "Cómo llegar",
+  "homeOffline": "Sin internet, ubicaciones sin actualizar",
+  "homeCentre": "Centrar el mapa",
+  "homeGone": "Esta persona ya no está en la familia",
+  "homeMe": "{spot, select, home{Estás en casa} school{Estás en la escuela} work{Estás en el trabajo} moving{Estás en movimiento} other{Estás aquí}}",
+  "homeMeUnknown": "No sabemos dónde estás",
+  "homeAskEverybody": "Preguntar «¿Cómo estás?» a la familia",
+  "homeInsideCircle": "Dentro de este círculo",
+  "homeShareAgain": "Compartir de nuevo",
+  "homeShareAgainBody": "Volverás a ver su ubicación y esta persona verá la tuya",
+  "homeShareAgainOneWay": "También desactivó su ubicación",
+  "homeTheirProtectionOff": "La sirena y «¿Cómo estás?» no le llegan ahora. Su SOS sigue funcionando.",
+  "homeSms": "SMS",
+  "homeProtectionOff": "La protección está desactivada",
+  "homeProtectionOffBody": "Tu familia no puede contactarte, pero el SOS sigue funcionando",
+  "homeSwitchOn": "Activar la protección",
+  "homeAlone": "Aún hay lugar bajo el paraguas",
+  "homeAloneBody": "Cuando alguien se una, verás aquí su ubicación y esa persona verá la tuya.",
+  "homeAloneInvite": "Invitar a alguien"
 }

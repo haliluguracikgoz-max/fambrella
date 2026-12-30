@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 /// Takes no touch for a moment after it has appeared, and after [about] has changed. A
 /// trembling finger taps twice, and the second tap must not answer what has just come
 /// under it.
-class BigSteady extends StatefulWidget {
-  const BigSteady({required this.child, this.about, super.key})
+class FbSteady extends StatefulWidget {
+  const FbSteady({required this.child, this.about, super.key})
     : waitsAtFirst = true;
 
   /// Only after [about] has changed.
-  const BigSteady.after(this.about, {required this.child, super.key})
+  const FbSteady.after(this.about, {required this.child, super.key})
     : waitsAtFirst = false;
 
   final Object? about;
@@ -18,10 +18,10 @@ class BigSteady extends StatefulWidget {
   final Widget child;
 
   @override
-  State<BigSteady> createState() => _BigSteadyState();
+  State<FbSteady> createState() => _FbSteadyState();
 }
 
-class _BigSteadyState extends State<BigSteady> {
+class _FbSteadyState extends State<FbSteady> {
   static const _moment = Duration(milliseconds: 600);
   Timer? _timer;
 
@@ -32,7 +32,7 @@ class _BigSteadyState extends State<BigSteady> {
   }
 
   @override
-  void didUpdateWidget(BigSteady old) {
+  void didUpdateWidget(FbSteady old) {
     super.didUpdateWidget(old);
     if (old.about != widget.about) _wait();
   }

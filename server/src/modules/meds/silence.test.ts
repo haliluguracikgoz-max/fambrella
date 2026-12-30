@@ -16,6 +16,7 @@ async function hiding(medicine = {}) {
   });
   const { ayse, mehmet, nermin } = people;
   await agree(nermin);
+  await nermin.user.patch('/me', { phone: '+905550000004' });
   await kit.ctx.db.insert(closeContacts).values([
     { memberId: nermin.id, contactId: ayse.id, position: 0 },
     { memberId: nermin.id, contactId: mehmet.id, position: 1 },
@@ -35,12 +36,21 @@ describe('during a silent SOS', () => {
     const { ayse, mehmet, elif, nermin } = await hiding();
     await kit.clock.to(at('13:31'));
     const message = { type: 'dose.missed', title: 'Nermin ilacını almamış görünüyor' };
+    // Ayşe knows that nobody must call now.
     expect(kit.pushes(ayse, 'dose.missed')).toMatchObject([
-      { ...message, body: 'Tansiyon ilacı, saat 13:00. Belki yalnızca işaretlemeyi unuttu.' },
+      {
+        ...message,
+        body: 'Tansiyon ilacı, saat 13:00. Belki yalnızca işaretlemeyi unuttu.',
+        notify: { actions: [] },
+      },
     ]);
     // Without this message he would know that something else is going on, and her phone must not seem to be there.
     expect(kit.pushes(mehmet, 'dose.missed')).toMatchObject([
-      { ...message, body: 'Tansiyon ilacı, saat 13:00. Telefonuna ulaşılamıyordu, almış olabilir.' },
+      {
+        ...message,
+        body: 'Tansiyon ilacı, saat 13:00. Telefonuna ulaşılamıyordu, almış olabilir.',
+        notify: { actions: [{ kind: 'dial' }] },
+      },
     ]);
     for (const person of [mehmet, elif]) {
       expect(await feedOf(person)).toContain('dose.missed');
