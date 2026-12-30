@@ -44,7 +44,7 @@
   "@onlyHandOver": "Somebody tried to remove the owner or to give the owner another role.",
   "onlyHandOver": "The owner only changes by handing the family over.",
   "@roleOfInvite": "An admin tried to change the role of somebody who has not joined yet.",
-  "roleOfInvite": "This person's role is part of the invite. To change it, withdraw the invite and make a new one.",
+  "roleOfInvite": "This person's role is part of the invitation. To change it, withdraw the invitation and make a new one.",
   "@onlyThemselves": "An admin tried to turn somebody into an elder or a child, or a child wants to become an elder.",
   "onlyThemselves": "Only the person themselves can choose “Older relative” or “Age 13–17”, and only as an adult.",
   "@cannotOwn": "Handing over to a child, a caregiver or somebody who has not joined yet.",
