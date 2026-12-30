@@ -151,7 +151,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
           ),
         if (isOther)
           Padding(
-            padding: const EdgeInsets.fromLTRB(60, 4, 20, 0),
+            padding: const EdgeInsetsDirectional.fromSTEB(60, 4, 20, 0),
             child: FbTextField(
               controller: _note,
               hint: l10n.chatReportNote,

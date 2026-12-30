@@ -50,7 +50,7 @@ class _RestScreenState extends ConsumerState<RestScreen> {
             ),
       // What to do stands above the button, where no hand covers it.
       title: _tooShort == null ? l10n.coreHoldHint(n: 2) : l10n.sosHoldLonger,
-      line: l10n.sosHoldBody,
+      line: l10n.sosHoldWho(number: number),
       people: [
         for (final member in family?.others ?? const <Member>[])
           FbShelterPerson(
