@@ -83,6 +83,28 @@ export function openDatabase(url: string, log: Logger, options: { maxConnections
   );
   // The same news a second time, of those that nobody was using.
   pool.on('error', () => {});
+  const take = pool.connect.bind(pool);
+  /**
+   * Drizzle gives the connection of a transaction back at its end, but not when the very `begin` finds it broken. Each
+   * of those would be gone for good, and after 20 of them nobody would reach the database any more.
+   */
+  const takeOne = async (): Promise<pg.PoolClient> => {
+    const client = await take();
+    const release = client.release.bind(client);
+    let isBack = false;
+    const giveBack = (reason?: Error | boolean) => {
+      if (isBack) return;
+      isBack = true;
+      client.off('error', giveBack);
+      release(reason);
+    };
+    client.on('error', giveBack);
+    client.release = giveBack;
+    return client;
+  };
+  // `pool.query` calls it with a function, and gives back what it took by itself.
+  pool.connect = ((done?: Parameters<typeof take>[0]) =>
+    done ? take(done) : takeOne()) as typeof pool.connect;
   const readers = new AsyncLocalStorage<{ answers: Map<string, Answer> | null }>();
   const ask = pool.query.bind(pool) as Ask;
   const askOnce: Ask = async (question, values) => {
