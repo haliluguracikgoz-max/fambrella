@@ -45,6 +45,12 @@ async function addPlace(by: TestMember, name: string, kind: 'home' | 'school', a
   return { id: place?.id, name, kind };
 }
 
+/** What the server has about a person, as they get it when they ask for their data. */
+const positionsOf = async ({ userId }: TestMember) => {
+  const { positions } = await kit.ctx.privacy.export(userId);
+  return positions as { at: Date }[];
+};
+
 const historyOf = (viewer: TestMember, person: TestMember, day = today) =>
   viewer.get(`/members/${person.id}/history`, { day });
 const nothing = { points: [], stays: [], moves: [] };
@@ -75,19 +81,22 @@ describe('a day', () => {
     );
   });
 
-  test('is a day where the person is, not where the reader is', async () => {
+  test('is a day of the reader, like every time on their screen', async () => {
     const { ayse, john } = await kit.family({
       members: { ayse: 'owner', john: { role: 'adult', timezone: 'Asia/Tokyo' } },
     });
-    // Noon in Istanbul is six in the evening in Tokyo. The next day begins there while it is six in the evening here.
+    // The next day begins in Tokyo while it is six in the evening in Istanbul.
     await send(john, begin().rest(10 * 60));
     const tomorrow = addDays(today, 1);
 
-    const evening = await historyOf(ayse, john);
-    const morning = await historyOf(ayse, john, tomorrow);
-
-    expect(evening.stays).toMatchObject([{ from: time('12:00'), to: time('18:00') }]);
-    expect(morning.stays).toMatchObject([{ from: time('18:00'), to: around('22:00') }]);
+    expect(await historyOf(ayse, john)).toMatchObject({
+      availableFrom: today,
+      stays: [{ from: time('12:00'), to: around('22:00') }],
+    });
+    expect((await historyOf(john, john)).stays).toMatchObject([{ from: time('12:00'), to: time('18:00') }]);
+    expect((await historyOf(john, john, tomorrow)).stays).toMatchObject([
+      { from: time('18:00'), to: around('22:00') },
+    ]);
   });
 
   test('without anything is empty and says so', async () => {
@@ -219,7 +228,9 @@ describe('the plan', () => {
       stays: [{ from: time('00:00', second), to: time('00:00', addDays(second, 1)) }],
     });
     expect(await historyOf(ayse, can, first)).toEqual({
-      ...{ day: first, limitedByPlan: true, availableFrom: second },
+      day: first,
+      limitedByPlan: true,
+      availableFrom: second,
       ...nothing,
     });
 
@@ -235,5 +246,43 @@ describe('the plan', () => {
       stays: [],
     });
     expect(await historyOf(ayse, can, addDays(first, -28))).toMatchObject({ limitedByPlan: true, stays: [] });
+  });
+
+  test('older positions are deleted, but the last known one stays', async () => {
+    const { can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
+    const other = await kit.family({ members: { ayse: 'owner', can: 'child' } });
+    await kit.ctx.db.update(families).set({ plan: 'plus' }).where(eq(families.id, other.ayse.familyId));
+    const [free, paid] = [begin(), begin()];
+    await send(can, free.rest(120).go(school, bus));
+    await send(other.can, paid.rest(120).go(school, bus));
+    const [last, kept] = [await positionsOf(can), await positionsOf(other.can)];
+    await kit.ctx.cleanup.start();
+
+    // Both phones are switched off from now on.
+    await goTo(plus(kit.clock.now(), '3d'));
+    expect(await positionsOf(can)).toEqual([last.at(-1)]);
+    expect(await positionsOf(other.can)).toEqual(kept);
+    expect((await historyOf(other.ayse, other.can)).stays).toHaveLength(1);
+
+    // Plus has run out. Two days later there is still time to renew it.
+    const ended = { planUntil: kit.clock.now() };
+    await kit.ctx.db.update(families).set(ended).where(eq(families.id, other.ayse.familyId));
+    await goTo(plus(kit.clock.now(), '2d'));
+    expect(await positionsOf(other.can)).toEqual(kept);
+    await goTo(plus(kit.clock.now(), '2d'));
+    expect(await positionsOf(other.can)).toHaveLength(1);
+
+    // After thirty days even the last one says nothing any more.
+    await goTo(plus(kit.clock.now(), '24d'));
+    expect(await positionsOf(can)).toEqual([]);
+  });
+
+  test('the export says where somebody was, and not who could see it', async () => {
+    const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
+    await send(can, begin().rest(30));
+    const { positions } = await kit.ctx.privacy.export(can.userId);
+    expect(positions).toHaveLength((await positionsOf(can)).length);
+    expect(Object.keys((positions as object[])[0] ?? {})).toEqual(['at', 'lat', 'lng', 'accuracy', 'motion']);
+    expect((await kit.ctx.privacy.export(ayse.userId)).positions).toEqual([]);
   });
 });

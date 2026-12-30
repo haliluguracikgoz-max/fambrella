@@ -9,9 +9,9 @@ import { readTrack } from './track.ts';
 /** So much of the days around it is read too, to understand the first and the last hour. It is not shown. */
 const AROUND = '3h';
 
-/** Where a person was on a day of their own time zone, as far as `me` could see it at the time. */
+/** Where a person was on a day of the reader's time zone, as far as the reader could see it at the time. */
 export async function dayOf(ctx: Ctx, me: Member, person: Member, day: string): Promise<HistoryDay> {
-  const zone = person.timezone;
+  const zone = me.timezone;
   const today = localDay(ctx.clock.now(), zone);
   const { limits } = await ctx.plan.of(me.familyId);
   const keptFrom = addDays(today, 1 - limits.historyDays);
