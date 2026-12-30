@@ -7,6 +7,7 @@ import 'package:fambrella/core/api/api_error.dart';
 import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/config.dart';
 import 'package:fambrella/core/l10n/language_controller.dart';
+import 'package:fambrella/core/map/map_cache.dart';
 import 'package:fambrella/core/native/native.dart';
 import 'package:fambrella/core/services.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
@@ -256,6 +257,7 @@ class SessionController extends Notifier<Session> implements TokenSource {
     if (_saved == null && _knownPerson() == null) return;
     // First, so that no position is sent any more whatever happens next.
     await quietly(ref.read(fbCoreProvider).clear);
+    await forgetMaps();
     await _forget();
   }
 
