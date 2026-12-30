@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:fambrella/core/media/media_store.dart';
 import 'package:fambrella/features/chat/ui/voice_player.dart';
 import 'package:flutter/material.dart';
 
@@ -433,6 +435,31 @@ void main() {
     await tester.tap(find.bySemanticsLabel(app.l10n.chatPause));
     await tester.settle();
     expect(speaker.calls.last, 'pause');
+  });
+
+  testApp('the voice of somebody else is fetched and played', (
+    tester,
+    app,
+  ) async {
+    final folder = usePhoneFolder();
+    final speaker = FakeLoudspeaker();
+    teachChat(app);
+    app.replace.add(
+      mediaProvider.overrideWith(
+        (ref) => MediaStore(
+          download: ref.read(apiProvider).bytes,
+          folder: () async => folder,
+        ),
+      ),
+    );
+    app.server.answer('GET /media/sound-f7', Uint8List.fromList([1, 2, 3]));
+    await app.open(tester, path: Links.chat(familyId));
+    await tester.settle();
+    await tester.tap(find.bySemanticsLabel(app.l10n.chatPlay));
+    await tester.settle();
+    expect(app.server.called('GET /media/sound-f7'), hasLength(1));
+    expect(speaker.calls.last, 'play');
+    expect(find.bySemanticsLabel(app.l10n.chatPause), findsOne);
   });
 
   testApp('a voice that is gone after 90 days says so', (tester, app) async {
