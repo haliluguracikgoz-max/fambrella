@@ -24,6 +24,8 @@ const Purchase = z.object({
   purchased_at: z.number().transform((ms) => new Date(ms)),
   status: z.enum(['owned', 'refunded']),
   store: z.string(),
+  /** `sandbox`: paid with a test card. */
+  environment: z.string().optional(),
 });
 type Purchase = z.output<typeof Purchase>;
 const listOf = <T extends z.ZodType>(item: T) => z.object({ items: z.array(item) });
@@ -54,11 +56,12 @@ export function newest(subscriptions: Subscription[]): Omit<StoreWord, 'years'> 
   };
 }
 
-const yearOf = ({ id, purchased_at: boughtAt, status, store }: Purchase): Year => ({
+const yearOf = ({ id, purchased_at: boughtAt, status, store, environment }: Purchase): Year => ({
   id,
   boughtAt,
   counts: status === 'owned',
   store: STORES[store] ?? null,
+  isTest: environment === 'sandbox',
 });
 
 /** They did not answer. That is not the same as "nothing was bought". */
@@ -66,14 +69,14 @@ class NoAnswer extends Error {}
 
 /**
  * Reads at RevenueCat what somebody has bought. They know nothing of the person but the licence id. In production only
- * real purchases count; the testers of the shops pay with play money, and nobody else can.
+ * real purchases count; the testers of the shops pay with play money, and others only with `LICENCE_TEST_PURCHASES`.
  */
 export function revenueCat(
   ctx: Ctx,
   { project, key }: { project: string; key: string },
   get: typeof fetch = fetch,
 ): AskStore {
-  const { APP_ENV, LICENCE_SECRET, REVIEW_ACCOUNTS } = ctx.env;
+  const { APP_ENV, LICENCE_SECRET, LICENCE_TEST_PURCHASES, REVIEW_ACCOUNTS } = ctx.env;
   const testers = new Set(REVIEW_ACCOUNTS.map(({ email }) => licenceIdOf(LICENCE_SECRET, email)));
 
   /** At most a hundred: nobody has bought so often. */
@@ -82,7 +85,7 @@ export function revenueCat(
     what: string,
     item: T,
   ): Promise<z.output<T>[]> => {
-    const onlyReal = APP_ENV === 'production' && !testers.has(licenceId);
+    const onlyReal = APP_ENV === 'production' && !LICENCE_TEST_PURCHASES && !testers.has(licenceId);
     const query = `limit=100${onlyReal ? '&environment=production' : ''}`;
     const customer = `https://api.revenuecat.com/v2/projects/${project}/customers/${licenceId}`;
     const response = await get(`${customer}/${what}?${query}`, {

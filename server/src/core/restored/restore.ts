@@ -7,6 +7,7 @@ import {
   jobs as jobTable,
   media,
   members,
+  messages,
   notifications,
   otpCodes,
   users,
@@ -72,7 +73,9 @@ const JOBS: Record<Exclude<JobKind, `test.${string}`>, 'ends' | 'goes' | 'stays'
   'meds.held': 'stays',
   'meds.stock': 'stays',
   'meds.taken': 'stays',
+  'reports.closeAccount': 'stays',
   'reports.mail': 'stays',
+  'reports.remove': 'stays',
   'reports.restore': 'stays',
   'reports.suspend': 'stays',
   'review.forget': 'stays',
@@ -142,6 +145,7 @@ async function takeBackAgain(ctx: Ctx, markers: Marker[]): Promise<void> {
     if (those.length === family.length) await ctx.accounts.deleteFamily(familyId);
     else for (const member of those) await ctx.accounts.leave(member, { removed: false });
   }
+  await removeAgain(ctx, [...idsOf('removed')]);
   for (const userId of idsOf('deleted')) await ctx.accounts.delete(userId);
   await findOwners(ctx);
 
@@ -157,6 +161,23 @@ async function takeBackAgain(ctx: Ctx, markers: Marker[]): Promise<void> {
   for (const userId of idsOf('noHealth')) {
     await ctx.consents.set(userId, 'health', { version: '', given: false });
   }
+}
+
+/** Messages, recordings and photos that we have taken away after a report. */
+async function removeAgain(ctx: Ctx, ids: string[]): Promise<void> {
+  const now = ctx.clock.now();
+  const files = [...ids];
+  const isIt = inArray(messages.id, ids);
+  for (const { mediaId } of await ctx.db.select({ mediaId: messages.mediaId }).from(messages).where(isIt)) {
+    if (mediaId) files.push(mediaId);
+  }
+  const nothing = { body: null, mediaId: null, voiceMs: null, voiceWave: null };
+  await ctx.db
+    .update(messages)
+    .set({ ...nothing, deletedAt: now, removed: true })
+    .where(isIt);
+  await ctx.db.update(users).set({ photoId: null }).where(inArray(users.photoId, ids));
+  await ctx.db.update(media).set({ expiresAt: now }).where(inArray(media.id, files));
 }
 
 /** The families in which one of these members is active. */

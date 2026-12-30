@@ -6,7 +6,7 @@
 |---|---|
 | Address of the published standards | `https://www.fambrella.online/en/terms#rules` |
 | A way to report inside the app | **Yes**: hold a message, or open a person's page, then *Report* |
-| Acting on abuse material | **Yes**: such a report is looked at within 24 hours, the material is taken away, the account suspended or closed and the case reported to the authorities. **Not before our server can do it**, see below |
+| Acting on abuse material | **Yes**: such a report is looked at within 24 hours, the material is taken away, the account suspended or closed and the case reported to the authorities. |
 | Keeping the laws on child safety | **Yes** |
 | Contact | name and address of the person who reads the reports: only in the console, **never here** |
 
@@ -26,6 +26,6 @@ The section of our terms is enough by Google's own words: a page that opens ever
 >
 > **What we do.** A person reads every report, those about a child first and within 24 hours. We take the material away, suspend or close the account and report the case to the authorities.
 
-**Before anybody ticks the form:** the tool for reports (`server/scripts/reports.ts`) can show and close a report and suspend an account. It cannot remove a message or a photo, nor close an account. Both have to be possible first, with a copy kept for the authorities.
+**How it is done:** `server/scripts/reports.ts` shows a report, removes the message, the recording or the photo (`remove`), suspends an account (`suspend`) or closes it (`close-account`). The first call says what would happen, `--yes` does it. A copy stays in the report for the authorities: until 90 days after our decision, a year at most, as the privacy policy says. When an account is closed the report loses the name of the person, so **what the authorities need is written down before**. Reporting to them is done by a person; no program does it.
 
 Two sentences are missing on purpose, because they would not be true: that we search messages by ourselves, and that we report to one certain authority in the USA.

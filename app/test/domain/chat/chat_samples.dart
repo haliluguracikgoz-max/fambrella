@@ -39,6 +39,7 @@ Json messageJson(
   bool hasSound = true,
   String kind = 'text',
   String? deletedAt,
+  bool isRemoved = false,
   List<String> has = const [],
   List<String> read = const [],
 }) => {
@@ -56,6 +57,7 @@ Json messageJson(
         },
   'at': at,
   'deletedAt': deletedAt,
+  'removed': isRemoved,
   'deliveredTo': {...has, ...read}.toList(),
   'readBy': read,
 };
