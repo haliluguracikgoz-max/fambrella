@@ -4,16 +4,16 @@
   "dueInPast": "Esa hora ya pasó. Elige una hora de llegada posterior.",
   "dueTooFar": "Elige una hora de llegada dentro de las próximas 12 horas.",
   "onTheMap": "Un punto en el mapa",
-  "started": "{name} se pone en camino",
+  "started": "{name} ya está en camino",
   "onTheWay": "{name} está en camino",
   "underway": "En camino",
   "around": "{place} · Llegada prevista: {time}",
   "aroundHome": "Llegada prevista a casa: {time}",
   "aroundSchool": "Llegada prevista a la escuela: {time}",
   "aroundWork": "Llegada prevista al trabajo: {time}",
-  "homeAround": "{name} llega a casa (aprox. {time})",
-  "schoolAround": "{name} llega a la escuela (aprox. {time})",
-  "workAround": "{name} llega al trabajo (aprox. {time})",
+  "homeAround": "{name} llegará a casa (aprox. {time})",
+  "schoolAround": "{name} llegará a la escuela (aprox. {time})",
+  "workAround": "{name} llegará al trabajo (aprox. {time})",
   "due": "{place} · Hora límite: {time}",
   "later": "{minutes, number} min de retraso",
   "both": "{first} · {second}",
@@ -42,5 +42,5 @@
   "theyKnow": "{count, plural, one {{names} ya lo sabe} other {{names} ya lo saben}}",
   "youClosed": "Trayecto cerrado",
   "theyKnowNoArrival": "{count, plural, one {{names} ya sabe que no vimos tu llegada} other {{names} ya saben que no vimos tu llegada}}",
-  "followerOff": "{name}: Fambrella está desactivada en este teléfono. Elige a otra persona."
+  "followerOff": "Fambrella está desactivada en el teléfono de {name}. Elige a otra persona."
 }

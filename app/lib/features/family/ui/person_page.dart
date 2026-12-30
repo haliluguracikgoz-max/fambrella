@@ -158,12 +158,17 @@ class _CloseContactsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (:hearing, :trouble) = closeContactsNow(context, family, member);
+    final (:hearing, :trouble, :instead) = closeContactsNow(
+      context,
+      family,
+      member,
+    );
     return FbRow(
       icon: FbIcons.usersThree,
       title: context.l10n.familyClose(whose: family.whose(member)),
       subtitle: trouble,
       subtitleColor: context.colors.warn,
+      note: instead,
       trailing: hearing.isEmpty
           ? null
           : FbAvatarStack(

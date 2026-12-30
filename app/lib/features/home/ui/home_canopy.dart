@@ -151,19 +151,7 @@ class _Alone extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final me = family.me;
-    final invited = [
-      for (final member in family.members)
-        if (!member.isActive) member,
-    ];
-    final (first, second) = (invited.firstOrNull, invited.elementAtOrNull(1));
-    FbUmbrellaPlace keptFor(Member? member, String id) => member == null
-        ? FbUmbrellaPlace.free(id: id)
-        : FbUmbrellaPlace(
-            id: member.id,
-            name: member.firstName,
-            face: (size) =>
-                FbKeptPlace(name: member.name, size: size, onCanopy: true),
-          );
+    final (first, second) = keptBesideMe(family);
     void open(String path) => unawaited(context.push<void>(path));
     Widget panel(String label, VoidCallback? onTap) => Expanded(
       child: Semantics(
@@ -197,14 +185,14 @@ class _Alone extends StatelessWidget {
             ExcludeSemantics(
               child: FbUmbrella(
                 places: [
-                  keptFor(first, 'first'),
+                  first.place,
                   FbUmbrellaPlace(
                     id: me.id,
                     name: me.firstName,
                     face: (size) =>
                         MemberAvatar(me, size: size, showState: false),
                   ),
-                  keptFor(second, 'second'),
+                  second.place,
                 ],
                 lit: 1,
                 edge: edge,
@@ -217,7 +205,11 @@ class _Alone extends StatelessWidget {
               padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [side(first), panel(me.name, onMe), side(second)],
+                children: [
+                  side(first.invited),
+                  panel(me.name, onMe),
+                  side(second.invited),
+                ],
               ),
             ),
           ],

@@ -38,6 +38,9 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
   Set<String>? _before;
   bool _isGuardian = false;
 
+  /// Android's share sheet was open for this invitation.
+  bool _wasShared = false;
+
   /// Pressed again after a lost answer it is the same invitation.
   String _nextId = const Uuid().v4();
 
@@ -52,6 +55,7 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
         _freshSince = clock.now();
         _nextId = const Uuid().v4();
         _isGuardian = false;
+        _wasShared = false;
       });
     }
   }
@@ -122,6 +126,9 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
       child: FbLiveBuilder(
         builder: (context) {
           final open = invite != null && invite.isOpen ? invite : null;
+          // The next step is the filled button then. Both stay where they are.
+          final isNext = isNew && _wasShared && open != null;
+          void share() => unawaited(_share(open!));
           return FbPage(
             title: open == null
                 ? l10n.familyInviteOver
@@ -159,11 +166,17 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
                     padding: const EdgeInsets.only(bottom: FbSpace.item),
                     child: FbProblem(problem),
                   ),
-                if (open != null)
+                if (isNext)
+                  FbButton.outline(
+                    l10n.familySend,
+                    icon: FbIcons.shareNetwork,
+                    onPressed: share,
+                  )
+                else if (open != null)
                   FbButton(
                     l10n.familySend,
                     icon: FbIcons.shareNetwork,
-                    onPressed: () => unawaited(_share(open)),
+                    onPressed: share,
                   )
                 else
                   FbButton(
@@ -177,11 +190,14 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
                   ),
                 if (isNew) ...[
                   const SizedBox(height: FbSpace.x2),
-                  FbButton.quiet(
-                    l10n.coreContinue,
-                    expand: true,
-                    onPressed: goOn,
-                  ),
+                  if (isNext)
+                    FbButton(l10n.coreContinue, onPressed: goOn)
+                  else
+                    FbButton.quiet(
+                      l10n.coreContinue,
+                      expand: true,
+                      onPressed: goOn,
+                    ),
                 ],
               ],
             ),
@@ -192,11 +208,11 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
     );
   }
 
-  Future<void> _share(Invite invite) {
+  Future<void> _share(Invite invite) async {
     final l10n = context.l10n;
     final family = ref.read(familyNowProvider)?.name ?? '';
-    return quietly(
-      () => SharePlus.instance.share(
+    await quietly(() async {
+      await SharePlus.instance.share(
         ShareParams(
           text: l10n.familyShareText(
             family: Invitation.inSentence(family, l10n),
@@ -204,8 +220,9 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
             code: spelledCode(invite.code),
           ),
         ),
-      ),
-    );
+      );
+      if (mounted) setState(() => _wasShared = true);
+    });
   }
 
   Future<void> _more(Member? member, Invite? invite) {

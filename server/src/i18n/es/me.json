@@ -1,4 +1,5 @@
 {
   "mainTitle": "Tu dispositivo principal cambió",
-  "main": "Ahora tu ubicación se comparte desde otro dispositivo: {model}. Si no fuiste tú, revisa tus dispositivos."
+  "main": "Ahora tu ubicación se comparte desde otro dispositivo: {model}. Si no fuiste tú, revisa tus dispositivos.",
+  "ownsFamilies": "Eres responsable de una familia con más miembros. Primero elimínala o pásala a otra persona."
 }
