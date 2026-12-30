@@ -147,7 +147,7 @@ Texts arrive ready in the receiver's language. Native code shows `notify` as it 
 | `timer.alert` | `{timerId, memberId, name, phone, point, place, startedAt}` | to the chosen people when nobody answered: critical, with map and call. In a wider circle `point` and `place` are null |
 | `config.changed` | `{version}` | fetch the configuration (a `call` over the link) |
 | `live.start`, `live.end` | `{until, intervalSec}` | change the reporting pace |
-| `cancel` | `{tag}` | remove a notification |
+| `cancel` | `{tag}` | remove a notification. The server cannot know whether an unconfirmed one was seen, so this also comes for one that the phone never had: then there is nothing to do |
 
 **The end of something.** When `siren.stop` or `sos.end` carries `notify`, the core shows it like any other notification, and the plugin only takes its card and sound away.
 
