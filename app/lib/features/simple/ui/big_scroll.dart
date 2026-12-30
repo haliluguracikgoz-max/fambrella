@@ -98,7 +98,7 @@ class _ScrollState extends State<_Scroll> {
     super.didUpdateWidget(old);
     if (old.lit == widget.lit) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _look(_scroll.position);
+      if (mounted && _scroll.hasClients) _look(_scroll.position);
     });
   }
 
@@ -488,6 +488,11 @@ class _RenderBig extends RenderBox
   Rect? describeApproximatePaintClip(RenderObject child) =>
       _isLong && !_stays(child) ? _window : null;
 
+  /// A screen reader goes on to what is behind the edge, and [showOnScreen] brings it.
+  @override
+  Rect? describeSemanticsClip(RenderObject? child) =>
+      child == null || _stays(child) ? null : Offset.zero & size;
+
   @override
   void visitChildrenForSemantics(RenderObjectVisitor visitor) {
     for (final child in getChildrenAsList()) {
@@ -495,7 +500,7 @@ class _RenderBig extends RenderBox
     }
   }
 
-  /// A screen reader brings something onto the page: not behind what stays there.
+  /// Not behind what stays at the lower edge.
   @override
   void showOnScreen({
     RenderObject? descendant,

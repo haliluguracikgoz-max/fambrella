@@ -418,6 +418,30 @@ void main() {
     });
 
     testApp(
+      'a screen reader goes on to what is below the edge',
+      me: 'nermin',
+      look: Look.trHuge.copyWith(size: const Size(360, 640)),
+      (tester, app) async {
+        bigButtons(app);
+        await open(tester, app);
+        final chat = find.semantics.byLabel('Mesajlar');
+        expect(find.text('Mesajlar').hitTestable(), findsNothing);
+        expect(chat, findsOne);
+        tester.semantics.showOnScreen(chat);
+        await tester.settle();
+        final help = tester.getRect(tile('Yardım iste'));
+        expect(find.text('Mesajlar').hitTestable(), findsOneWidget);
+        expect(
+          tester.getRect(find.text('Mesajlar')).bottom,
+          lessThan(help.top - FbSize.button),
+        );
+        tester.semantics.tap(chat);
+        await tester.settle();
+        expect(app.path, startsWith('/simple/chat'));
+      },
+    );
+
+    testApp(
       'a dose that waits below the edge lights the way to it',
       me: 'nermin',
       look: Look.trHuge,
