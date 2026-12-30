@@ -216,9 +216,10 @@ button, a { all: unset; box-sizing: border-box; }
 .avatar.on-canopy > .badge.warns { background: #FFB964; color: var(--on-tint); }
 .avatar.on-canopy > .badge.safe { background: #4FCB9A; color: var(--on-tint); }
 .avatar.on-canopy > .badge.sos { background: var(--on-sos); color: var(--sos); }
-.stack { display: flex; margin: -1.5px; }
-/* Faces of the size `--a`, the ring of 1.5 is drawn around them, so the last one ends on the margin. */
-.stack > * { margin-inline-start: calc(var(--a)*-.24 - 3px); padding: 1.5px; border-radius: 50%; background: var(--behind, var(--ground)); width: calc(var(--a) + 3px); height: calc(var(--a) + 3px); }
+.stack { display: flex; }
+/* Faces of the size `--a`, the ring of 1.5 is drawn around them, so the last one ends on the margin. Each is its own layer,
+   or all faces would lie above all rings. */
+.stack > * { width: var(--a); height: var(--a); margin-inline-start: round(var(--a)*-.24, 1px); border-radius: 50%; box-shadow: 0 0 0 1.5px var(--behind, var(--ground)); isolation: isolate; }
 .stack > *:first-child { margin-inline-start: 0; }
 .toast-spot { position: relative; }
 .toast { position: absolute; bottom: 12px; inset-inline: 20px; min-height: 48px; border-radius: 16px; background: var(--action); color: var(--on-action); display: flex; align-items: center; gap: 16px; padding: 12px 16px; }
