@@ -1,25 +1,34 @@
 import 'dart:math' as math;
 
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/core/ui/ui.dart';
+import 'package:fambrella/domain/domain.dart';
 import 'package:flutter/material.dart';
 
-/// The family as faces: whoever takes part has a tick, the others are pale. A tap changes
-/// it. Six reach from margin to margin, more run off the edge.
+/// The family as faces, me last: whoever is chosen has a tick, the others are pale. A tap
+/// changes it. Six reach from margin to margin, more run off the edge.
 class PeoplePicker extends StatefulWidget {
   const PeoplePicker({
     required this.family,
-    required this.members,
     required this.chosen,
-    required this.onChanged,
+    required ValueChanged<Set<String>> this.onChanged,
+    this.oneAtMost = false,
     super.key,
   });
 
-  final FamilyState family;
-  final List<Member> members;
-  final Set<String> chosen;
+  /// Only the [chosen] ones, to look at.
+  const PeoplePicker.shown({
+    required this.family,
+    required this.chosen,
+    super.key,
+  }) : onChanged = null,
+       oneAtMost = false;
 
-  /// Null when they are only to be looked at: then all of them take part.
+  final FamilyState family;
+  final Set<String> chosen;
   final ValueChanged<Set<String>>? onChanged;
+
+  /// Choosing somebody takes the place of the one before.
+  final bool oneAtMost;
 
   @override
   State<PeoplePicker> createState() => _PeoplePickerState();
@@ -32,10 +41,23 @@ class _PeoplePickerState extends State<PeoplePicker> {
   /// Who stands in front when there are many. Nobody moves while one is choosing.
   late final Set<String> _first = widget.chosen;
 
+  List<Member> get _members {
+    bool isThere(Member member) => widget.onChanged == null
+        ? widget.chosen.contains(member.id)
+        : member.isActive;
+    final members = [...widget.family.meLast.where(isThere)];
+    if (members.length <= _fit) return members;
+    bool isFirst(Member member) => _first.contains(member.id);
+    return [
+      ...members.where(isFirst),
+      ...members.where((member) => !isFirst(member)),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, space) {
-      final members = widget.members;
+      final members = _members;
       final runsOff = members.length > _fit;
       // The gaps belong to the faces: what one touches is larger than what one sees.
       final step = runsOff
@@ -50,14 +72,8 @@ class _PeoplePickerState extends State<PeoplePicker> {
         ),
         child: Row(
           children: [
-            for (final member
-                in runsOff
-                    ? [
-                        ...members.where((one) => _first.contains(one.id)),
-                        ...members.where((one) => !_first.contains(one.id)),
-                      ]
-                    : members)
-              SizedBox(width: step, height: _face + 12, child: _person(member)),
+            for (final member in members)
+              SizedBox(width: step, height: _face + 8, child: _person(member)),
           ],
         ),
       );
@@ -96,7 +112,9 @@ class _PeoplePickerState extends State<PeoplePicker> {
       child: FbTap(
         shape: const CircleBorder(),
         onTap: () => onChanged(
-          isChosen ? chosen.difference({member.id}) : {...chosen, member.id},
+          isChosen
+              ? chosen.difference({member.id})
+              : {if (!widget.oneAtMost) ...chosen, member.id},
         ),
         child: face,
       ),

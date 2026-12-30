@@ -7,8 +7,9 @@ import 'package:fambrella/features/calendar/data/event_writes.dart';
 import 'package:fambrella/features/calendar/data/family_event.dart';
 import 'package:fambrella/features/calendar/ui/event_sheets.dart';
 import 'package:fambrella/features/calendar/ui/event_words.dart';
-import 'package:fambrella/features/calendar/ui/people_picker.dart';
 import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/modules/people_picker.dart';
+import 'package:fambrella/modules/title_field.dart';
 import 'package:flutter/material.dart';
 
 /// One event, or a new one. There is no page for changing things: whoever may change
@@ -262,12 +263,20 @@ class _EventPageState extends ConsumerState<_EventPage> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _TitleField(
-              controller: _title,
-              isNew: event == null,
-              onChanged: mayEdit
-                  ? (text) => setState(() => _draft.title = text)
-                  : null,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: mayEdit
+                  ? TitleField(
+                      controller: _title,
+                      hint: l10n.calendarNew,
+                      maxLength: 120,
+                      autofocus: event == null,
+                      onChanged: (text) => setState(() => _draft.title = text),
+                    )
+                  : Semantics(
+                      header: true,
+                      child: Text(_title.text, style: context.type.title),
+                    ),
             ),
             if (mayEdit) ..._changeable(context) else ..._readOnly(context),
           ],
@@ -311,25 +320,21 @@ class _EventPageState extends ConsumerState<_EventPage> {
           ],
         ),
       ),
-      const SizedBox(height: 18),
+      const SizedBox(height: 24),
       PeoplePicker(
         family: _family,
-        members: [
-          for (final member in _family.meLast)
-            if (member.isActive) member,
-        ],
         chosen: draft.memberIds,
         onChanged: (chosen) => setState(() => draft.memberIds = chosen),
       ),
       if (draft.kind == EventKind.birthday)
         Padding(
-          padding: FbSpace.page.copyWith(top: 6),
+          padding: FbSpace.page.copyWith(top: 8),
           child: Text(
             l10n.calendarWhoseBirthday,
             style: context.type.caption.tinted(soft),
           ),
         ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 16),
       FbGroup(
         children: [
           _WordsRow(
@@ -405,10 +410,6 @@ class _EventPageState extends ConsumerState<_EventPage> {
               end == null ? format.clock(start) : format.clockRange(start, end),
           ].join(', ');
     final repetition = context.repetition(_draft.every, _draft.until);
-    final people = [
-      for (final member in _family.meLast)
-        if (_draft.memberIds.contains(member.id)) member,
-    ];
     return [
       Padding(
         padding: FbSpace.page,
@@ -417,16 +418,11 @@ class _EventPageState extends ConsumerState<_EventPage> {
           style: context.type.body.tinted(context.colors.inkSoft),
         ),
       ),
-      if (people.isNotEmpty) ...[
-        const SizedBox(height: 18),
-        PeoplePicker(
-          family: _family,
-          members: people,
-          chosen: _draft.memberIds,
-          onChanged: null,
-        ),
+      if (_draft.memberIds.isNotEmpty) ...[
+        const SizedBox(height: 24),
+        PeoplePicker.shown(family: _family, chosen: _draft.memberIds),
       ],
-      const SizedBox(height: 14),
+      const SizedBox(height: 16),
       FbGroup(
         children: [
           if (_draft.place.isNotEmpty)
@@ -438,52 +434,6 @@ class _EventPageState extends ConsumerState<_EventPage> {
         ],
       ),
     ];
-  }
-}
-
-/// The title of the page, typed in its place.
-class _TitleField extends StatelessWidget {
-  const _TitleField({
-    required this.controller,
-    required this.isNew,
-    required this.onChanged,
-  });
-
-  final TextEditingController controller;
-  final bool isNew;
-  final ValueChanged<String>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = context.type.title;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-      child: onChanged == null
-          ? Semantics(header: true, child: Text(controller.text, style: style))
-          : TextField(
-              controller: controller,
-              onChanged: onChanged,
-              autofocus: isNew,
-              style: style,
-              cursorColor: context.colors.rain,
-              maxLines: null,
-              maxLength: 120,
-              buildCounter:
-                  (
-                    _, {
-                    required currentLength,
-                    required isFocused,
-                    maxLength,
-                  }) => null,
-              keyboardType: TextInputType.text,
-              textInputAction: TextInputAction.done,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration.collapsed(
-                hintText: context.l10n.calendarNew,
-                hintStyle: style.tinted(context.colors.inkSoft),
-              ),
-            ),
-    );
   }
 }
 

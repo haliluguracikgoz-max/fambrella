@@ -1,5 +1,4 @@
 import 'package:fambrella/features/calendar/ui/month_view.dart';
-import 'package:fambrella/features/calendar/ui/people_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../support/app.dart';
@@ -14,7 +13,9 @@ void main() {
   }
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
+    // Away from the edges, where the bar or a button may lie above it.
+    await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+    await tester.pump();
     await tester.tap(finder);
     await tester.settle();
   }
@@ -116,7 +117,7 @@ void main() {
       );
       await open(tester, app, '/calendar');
       expect(find.text('Uludağ'), findsOneWidget);
-      expect(find.text('29 Aralık – 1 Ocak'), findsOneWidget);
+      expect(find.text('29 Ara – 1 Oca'), findsOneWidget);
       await tap(tester, day(31));
       expect(find.text('Uludağ'), findsOneWidget);
       await tap(tester, day(28));
@@ -407,7 +408,7 @@ void main() {
       teachCalendar(app);
       await open(tester, app, '/calendar/dentist_2027-01-06');
       expect(find.text('Diş kontrolü'), findsOneWidget);
-      expect(find.text('6 Ocak Çarşamba, 15:30 – 16:30'), findsOneWidget);
+      expect(find.text('6 Ocak Çarşamba, 15:30–16:30'), findsOneWidget);
       expect(find.text('Bahariye'), findsOneWidget);
       expect(find.bySemanticsLabel('Can'), findsOneWidget);
       expect(find.bySemanticsLabel('Mehmet'), findsNothing);

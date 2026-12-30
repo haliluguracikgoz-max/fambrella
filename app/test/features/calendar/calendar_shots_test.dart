@@ -16,7 +16,7 @@ void main() {
   );
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.tap(finder);
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.settle();
   }
 
   /// As much as a keyboard takes.
