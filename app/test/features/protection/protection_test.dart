@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fambrella/app/feature_modules.dart';
 import 'package:fambrella/features/protection/protection_module.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -215,7 +216,7 @@ void main() {
       await tester.tap(find.text('Bildirimi dene'));
       await tester.settle();
       expect(find.text('Birazdan bir deneme bildirimi gelir'), findsNothing);
-      expect(find.text(app.l10n.coreErrorOffline), findsOneWidget);
+      expect(find.text(app.l10n.coreOfflineTitle), findsOneWidget);
     });
 
     testApp('no connection: it says so and nobody claims the opposite', (

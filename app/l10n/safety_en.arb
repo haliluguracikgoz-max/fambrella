@@ -233,5 +233,7 @@
   "safetyCrashDriving": "On only while driving",
   "safetyTry": "Try it",
   "safetySirenWho": "Who may sound a siren on your phone?",
-  "safetyTrySiren": "Try the siren"
+  "safetyTrySiren": "Try the siren",
+  "safetyPausedMe": "Protection is off. Until you switch it on, none of this works except SOS.",
+  "safetyPausedThem": "Their protection is off. Until they switch it on, none of this works."
 }

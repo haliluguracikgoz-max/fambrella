@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:fambrella/features/protection/data/own_protection.dart';
 import 'package:fambrella/features/protection/data/settings.dart';
 import 'package:fambrella/features/protection/ui/days_sheet.dart';
@@ -31,7 +32,11 @@ class _ProtectionScreenState extends ConsumerState<ProtectionScreen> {
   @override
   void initState() {
     super.initState();
-    ref.listenManual(ownSettingsProvider, _onChange, fireImmediately: true);
+    ref.listenManual<PhoneSettings?>(
+      ownSettingsProvider,
+      _onChange,
+      fireImmediately: true,
+    );
   }
 
   void _onChange(PhoneSettings? before, PhoneSettings? now) {

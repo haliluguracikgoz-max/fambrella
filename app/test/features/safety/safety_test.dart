@@ -296,6 +296,36 @@ void main() {
     });
   });
 
+  testApp('while the protection is off nobody believes that this works', (
+    tester,
+    app,
+  ) async {
+    keep(app, _mine, safetyJson());
+    await app.phone.core.pause();
+    await app.open(tester, path: '/safety');
+    await tester.settle();
+    await tester.tap(find.textContaining('Koruma kapalı.'));
+    await tester.settle();
+    expect(app.path, Links.protection);
+  });
+
+  testApp('nor for somebody who has switched it off', (tester, app) async {
+    keep(app, _kemal, safetyJson());
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        change: {
+          'kemal': {
+            'presence': {'state': 'paused'},
+          },
+        },
+      ),
+    );
+    await app.open(tester, path: '/member/kemal/safety');
+    await tester.settle();
+    expect(find.textContaining('Koruması kapalı.'), findsOneWidget);
+  });
+
   testApp('the menu leads there', (tester, app) async {
     app.replace.add(
       featureModulesProvider.overrideWithValue([

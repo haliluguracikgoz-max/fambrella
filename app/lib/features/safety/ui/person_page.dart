@@ -4,6 +4,7 @@ import 'package:fambrella/features/safety/ui/battery_sheet.dart';
 import 'package:fambrella/features/safety/ui/first_people.dart';
 import 'package:fambrella/features/safety/ui/inactivity_sheets.dart';
 import 'package:fambrella/features/safety/ui/mine_page.dart';
+import 'package:fambrella/features/safety/ui/not_watched.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -41,6 +42,8 @@ class PersonSafetyPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FirstFaces(first),
+          if (member.presence?.state == PresenceState.paused)
+            NotWatched(l10n.safetyPausedThem),
           FbData(
             value: settings,
             onRetry: refresh,

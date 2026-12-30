@@ -4,6 +4,7 @@ import 'package:fambrella/features/safety/ui/battery_sheet.dart';
 import 'package:fambrella/features/safety/ui/crash_sheet.dart';
 import 'package:fambrella/features/safety/ui/first_people.dart';
 import 'package:fambrella/features/safety/ui/inactivity_sheets.dart';
+import 'package:fambrella/features/safety/ui/not_watched.dart';
 import 'package:fambrella/features/safety/ui/siren_sheet.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -42,6 +43,11 @@ class MySafetyPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!isAlone) FirstFaces(first),
+          if (ref.watch(protectionPausedProvider).valueOrNull ?? false)
+            NotWatched(
+              l10n.safetyPausedMe,
+              onTap: () => unawaited(context.push(Links.protection)),
+            ),
           FbData(
             value: settings,
             onRetry: refresh,

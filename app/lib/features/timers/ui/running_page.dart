@@ -86,16 +86,20 @@ class _TimeLeft extends StatelessWidget {
               ),
             ),
           ),
-          FbWholeWords(
-            balanced: true,
-            child: Text(
-              context.l10n.timersRunning(
-                unit: inHours ? 'hours' : (left == 1 ? 'minute' : 'minutes'),
-                n: people.length,
-                names: namesOf(people, format),
+          // The number is what one has to read from afar, so the words leave it its size.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: FbWholeWords(
+              balanced: true,
+              child: Text(
+                context.l10n.timersRunning(
+                  unit: inHours ? 'hours' : (left == 1 ? 'minute' : 'minutes'),
+                  n: people.length,
+                  names: namesOf(people, format),
+                ),
+                textAlign: TextAlign.center,
+                style: t.heading.tinted(ink),
               ),
-              textAlign: TextAlign.center,
-              style: t.heading.tinted(ink),
             ),
           ),
         ],
@@ -289,16 +293,14 @@ class DuePage extends StatelessWidget {
                             names: namesOf(people, format),
                           ),
                           textAlign: TextAlign.center,
-                          style: t.heading
-                              .copyWith(fontWeight: FontWeight.w500)
-                              .tinted(c.onSun),
+                          style: t.heading.tinted(c.onSun),
                         ),
                       ),
                     ],
                   ),
                 ),
               ],
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               ToldFaces(people),
             ],
           ),

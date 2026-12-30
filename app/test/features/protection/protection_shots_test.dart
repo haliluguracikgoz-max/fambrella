@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fambrella/modules/modules.dart';
 
 import '../../support/app.dart';
@@ -69,7 +70,8 @@ void main() {
   shot(
     'ok-many',
     looks: [Look.tr],
-    prepare: (app) => app.server.answer('GET $familyPath', largeFamily()),
+    prepare: (app) =>
+        app.server.answer('GET $familyPath', familyJson(who: largeFamily)),
   );
   shot(
     'missing',

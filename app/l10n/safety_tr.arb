@@ -69,5 +69,7 @@
   "safetyCrashDriving": "Yalnızca araç giderken açıktır",
   "safetyTry": "Dene",
   "safetySirenWho": "Telefonunda kim siren çalabilsin?",
-  "safetyTrySiren": "Sireni dene"
+  "safetyTrySiren": "Sireni dene",
+  "safetyPausedMe": "Koruma kapalı. Açana kadar SOS dışında bunların hiçbiri çalışmaz.",
+  "safetyPausedThem": "Koruması kapalı. Açana kadar bunların hiçbiri çalışmaz."
 }

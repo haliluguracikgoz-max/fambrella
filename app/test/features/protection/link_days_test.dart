@@ -1,4 +1,3 @@
-import 'package:fambrella/core/native/native.dart';
 import 'package:fambrella/features/protection/data/link_days.dart';
 
 import '../../support/app.dart';

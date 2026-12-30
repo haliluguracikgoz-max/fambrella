@@ -58,21 +58,32 @@ class ToldFaces extends StatelessWidget {
 
   final List<Member> people;
 
+  static const _max = 5;
+
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: 8,
-      children: [
-        // The sentence above has named the others.
-        for (final member in people.take(4))
-          FbAlertFace(
-            name: member.name,
-            colorIndex: member.colorIndex,
-            photoUrl: member.photoUrl,
-            size: 56,
-          ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final shown = people.take(people.length > _max ? _max - 1 : _max);
+    final more = people.length - shown.length;
+    final size = people.length < _max ? 56.0 : 44.0;
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 8,
+        children: [
+          for (final member in shown)
+            FbAlertFace(
+              name: member.name,
+              colorIndex: member.colorIndex,
+              photoUrl: member.photoUrl,
+              size: size,
+            ),
+          if (more > 0)
+            Padding(
+              padding: const EdgeInsets.all(4),
+              child: FbMoreFaces(more, size: size),
+            ),
+        ],
+      ),
+    );
+  }
 }

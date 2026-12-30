@@ -158,6 +158,10 @@ class _FbPanelPageState extends State<FbPanelPage>
   Widget build(BuildContext context) {
     final FbPanelPage(:fill, :ink, :bar) = widget;
     final safe = MediaQuery.paddingOf(context);
+    // Longer when there is only one answer below it, and where the words are large.
+    final share = widget.actions.length > 1 && context.textScale <= 1.3
+        ? 0.55
+        : 0.65;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: fbSystemBars(context, darkBehind: ink.computeLuminance() > 0.5),
       // Not only for its colour: a line at the bottom looks for the page in front.
@@ -171,10 +175,8 @@ class _FbPanelPageState extends State<FbPanelPage>
                 child: Align(
                   alignment: Alignment.topCenter,
                   child: SizedBox(
-                    // Longer when there is only one answer below it.
                     height:
-                        space.maxHeight *
-                            (widget.actions.length > 1 ? 0.55 : 0.65) +
+                        space.maxHeight * share +
                         _Arch.depthFor(space.maxWidth),
                     width: double.infinity,
                     child: CustomPaint(

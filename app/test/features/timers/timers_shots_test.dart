@@ -1,5 +1,6 @@
 import '../../support/app.dart';
 import '../../support/timers.dart';
+import '../mood/mood_samples.dart';
 
 /// The timer as in `docs/SCREENS.md`, "f-safety": Ayşe walks home, Mehmet and Nermin are
 /// told when she does not say that she is well.
@@ -16,6 +17,7 @@ void main() {
     String me = 'ayse',
     List<Look> looks = few,
     Object? family,
+    void Function(TestApp app)? prepare,
     Future<void> Function(WidgetTester tester, TestApp app)? act,
   }) => shotScreen(
     'timers',
@@ -38,6 +40,7 @@ void main() {
               ),
         )
         ..timers(timers);
+      prepare?.call(app);
     },
     act: act,
   );
@@ -130,5 +133,15 @@ void main() {
   shot('home-due', [
     timerJson(started: const Duration(minutes: 31)),
   ], path: Links.home);
-  shot('today', [timerJson()], path: Links.today);
+  shot(
+    'today',
+    [timerJson()],
+    path: Links.today,
+    prepare: (app) {
+      teachMoods(app);
+      for (final none in const ['meds', 'doses', 'events', 'lists']) {
+        app.server.answer('GET $familyPath/$none', listToJson([]));
+      }
+    },
+  );
 }
