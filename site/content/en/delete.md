@@ -50,6 +50,7 @@ Your account and the data below are deleted immediately (or, if you have an SOS 
 | What | Why | How long |
 |---|---|---|
 | **Backups of the database**; there are no backups of photos or voice messages | To restore the system after a failure | Up to 30 days, then deleted automatically |
+| **Record of the deletion:** only the time and random ID numbers, without your name | So that restoring a backup doesn’t bring your account back | 35 days |
 | **Technical logs:** your IP address, the web address requested and the kind of device | To keep the service secure and find errors | Up to 30 days |
 | **Emails we’ve sent**, with your email address | So we can see whether they arrived | 30 days |
 | **Shared entries:** places, calendar entries and list items you added for your family{{#health}}, and medicines you entered for someone else{{/health}} | Because your family still uses them | Until your family deletes them, without your name |

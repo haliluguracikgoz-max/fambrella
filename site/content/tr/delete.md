@@ -50,6 +50,7 @@ Hesabın ve aşağıdaki bilgilerin hemen silinir (süren bir SOS’un varsa o b
 | Kalan | Neden | Ne kadar süre |
 |---|---|---|
 | **Veri tabanı yedekleri**; fotoğrafların ve sesli mesajların yedeği yoktur | Bir arızadan sonra sistemi geri getirmek için | En çok 30 gün, sonra kendiliğinden silinir |
+| **Silme kaydı:** yalnızca zamanı ve rastgele numaralar, adın olmadan | Geri yüklenen bir yedek hesabını geri getirmesin diye | 35 gün |
 | **Teknik kayıtlar:** IP adresi, istenen web adresi ve cihazın türü | Güvenliği sağlamak ve hataları bulmak için | En çok 30 gün |
 | **Gönderdiğimiz e-postalar**, e-posta adresinle birlikte | Ulaşıp ulaşmadıklarını görebilmek için | 30 gün |
 | **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri{{#health}} ile başkası için girdiğin ilaçlar{{/health}} | Ailen kullanmaya devam ettiği için | Ailen silene kadar, senin adın olmadan |

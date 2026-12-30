@@ -10,7 +10,7 @@ binding: This is a translation. The Turkish text is binding.
 ## In short {#short}
 
 - Only the family members you choose can see your location, and you can see theirs. If you send an SOS, your whole family can see where you are until the SOS ends. You can choose in advance who gets a silent SOS.
-- We don’t show ads, we don’t sell your data and we don’t use any analytics or advertising services.
+- We don’t show ads, we don’t sell your data and we don’t use any analytics or advertising services.{{#billing}} Only Google’s payment component in the app tells Google how it’s working.{{/billing}}
 - Location history is kept for 30 days. Voice messages and the route you took during an SOS are deleted after 90 days.
 {{#health}}
 - Adding health information is optional. If you add it, we use it only to remind you about your medicines, to show your health card and to keep your family informed.
@@ -49,6 +49,7 @@ This policy covers the Fambrella app and this website. It also contains the info
 | **Subscription:** a licence code that we generate from your email address and that doesn’t reveal it; when your free period began, when the time you’ve paid for ends, whether it renews, the purchase number and the store you bought from; we never see your card details | Recognising your subscription on every device where you sign in with the same address, making sure the free period is used only once | Until 12 months after the end of your free period or of the time you’ve paid for, even if you delete your account |
 {{/billing}}
 | **Technical logs:** IP address, date and time, the web address requested, kind of device, app or browser version, errors | Security, finding errors, preventing abuse | Up to 30 days |
+| **Record of changes:** that you deleted your account, left a family or were removed from one, got a different role, left someone out of your silent SOS{{#health}}, withdrew your consent for health data{{/health}} or had your account suspended by us; only the time and random ID numbers, without your name | So that restoring a backup doesn’t undo any of this | 35 days |
 
 The app and the website collect some of this data automatically. Anything typed in comes from you, or from family members who are allowed to add it. Only your email address and a first name are required. If you leave anything else out, you lose only the features that need it.
 
@@ -127,7 +128,7 @@ We don’t sell your data. We use these services only to run Fambrella:
 {{#billing}}
 | **RevenueCat** (RevenueCat, Inc., USA) | Checks your purchase and tells us whether it’s still valid; stores the data in the USA | Your licence code; your purchase record, meaning the product, price, dates and the number assigned by Google Play; your phone’s model and language, Android and app version; your IP address and the country it points to. It doesn’t receive your name, your email address or your location on the map |
 {{/billing}}
-| **Google Play** (Google) | Distributes the app{{#billing}} and takes the payment{{/billing}} | {{#billing}}Your purchase details and a code that is generated from your licence code and doesn’t identify you; Google itself is responsible for processing them{{/billing}}{{^billing}}Nothing from us; Google itself is responsible for processing your download details{{/billing}} |
+| **Google Play** (Google) | Distributes the app{{#billing}} and takes the payment{{/billing}} | {{#billing}}Your purchase details and a code that is generated from your licence code and doesn’t identify you. Google’s payment component in the app also tells Google how it’s working, along with technical details such as your phone’s model, Android version, language, country and type of connection, but no advertising ID. Google itself is responsible for processing all this{{/billing}}{{^billing}}Nothing from us; Google itself is responsible for processing your download details{{/billing}} |
 
 Notifications come to your phone directly from our own server. They don’t pass through any other company’s notification service. The map comes from our own server too, or from a Railway server closer to you; no map company is involved. For up to 30 days, the technical logs show which part of the map was requested, together with your IP address but without your name. We don’t record whether you open our emails or tap the links in them.
 
@@ -151,6 +152,7 @@ Data that has reached its time limit is deleted automatically every day.
 When you delete your account, your data, your photo and your voice messages are deleted from the live system immediately (or, if you have an SOS running, as soon as it ends). Only the following remains:
 
 - **Backups:** copies of the database are kept for up to 30 more days, then deleted automatically. During that time they’re used only to restore the system after a failure. There are no backups of photos or voice messages.
+- **Record of the deletion:** we keep the time you deleted your account, with random ID numbers but without your name, for 35 days, which is longer than any backup. If we ever have to restore a backup, this lets us delete your account again before anyone can use the app.
 - **Technical logs:** for each request to our server, Railway keeps the IP address, the web address requested and the kind of device for up to 30 days.
 - **Emails we’ve sent:** Resend keeps them, with your email address, for 30 days.
 - **Shared entries:** places, calendar entries and list items you added for your family{{#health}}, and medicines you entered for someone else,{{/health}} stay with the family, without your name.
@@ -240,7 +242,7 @@ This section was prepared in line with Article 10 of the Turkish Personal Data 
 {{#billing}}
 | Licence code, start of the free period, dates and status of the subscription, store; when you buy: purchase record, IP address and country | Checking the purchase and recognising the subscription; making sure the free period is used only once | Performance of a contract, Art. 5/2-c; legitimate interests, Art. 5/2-f |
 {{/billing}}
-| IP address and technical logs; a message, photo or person reported to us, the reason for the report and its note | Keeping the service secure, finding errors, investigating and preventing abuse | Legitimate interests, Art. 5/2-f |
+| IP address and technical logs; the record of deletions and changes; a message, photo or person reported to us, the reason for the report and its note | Keeping the service secure, finding errors, investigating and preventing abuse | Legitimate interests, Art. 5/2-f |
 
 ### 3. Who the data is transferred to, and why
 
@@ -248,7 +250,7 @@ This section was prepared in line with Article 10 of the Turkish Personal Data 
 - **Plus Five Five, Inc. (Resend, USA):** the email address, the content of the email and whether it was delivered, for sending emails; an SOS email also contains the name, phone number and location.
 {{#billing}}
 - **RevenueCat, Inc. (USA):** licence code, purchase record, the phone’s model, language and versions, IP address and country, for checking the purchase and reporting the status of the subscription. Name, email address and location on the map are not transferred.
-- **Google (Google Play):** a code that is generated from your licence code and doesn’t identify you, so that it’s clear which account the purchase belongs to.
+- **Google (Google Play):** a code that is generated from your licence code and doesn’t identify you, so that it’s clear which account the purchase belongs to; also how the payment component is working, with your phone’s model, Android version, language, country and type of connection.
 {{/billing}}
 - **Members of your family:** for sharing and alerts within the family, according to their roles in the app and your sharing settings.
 - **Your emergency contacts:** your name, the time and your location by text message, so that they can help you in an emergency.

@@ -50,6 +50,7 @@ Dein Konto und die folgenden Daten werden sofort gelöscht (falls noch ein SOS v
 | Was | Warum | Wie lange |
 |---|---|---|
 | **Sicherungskopien der Datenbank**; von Fotos und Sprachnachrichten gibt es keine | Um das System nach einer Störung wiederherzustellen | Höchstens 30 Tage, dann werden sie automatisch gelöscht |
+| **Vermerk über die Löschung:** nur Zeitpunkt und zufällige Nummern, ohne deinen Namen | Damit eine wiederhergestellte Sicherungskopie dein Konto nicht zurückbringt | 35 Tage |
 | **Technische Protokolle:** IP-Adresse, aufgerufene Webadresse und Art des Geräts | Für die Sicherheit und um Fehler zu finden | Höchstens 30 Tage |
 | **E-Mails, die wir verschickt haben**, zusammen mit deiner E-Mail-Adresse | Damit wir sehen können, ob sie angekommen sind | 30 Tage |
 | **Gemeinsame Einträge:** Orte, Termine und Listeneinträge, die du für deine Familie angelegt hast{{#health}}, und Medikamente, die du für jemand anderen eingetragen hast{{/health}} | Weil deine Familie sie weiter nutzt | Bis deine Familie sie löscht, ohne deinen Namen |

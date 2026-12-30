@@ -50,6 +50,7 @@ Sua conta e os dados abaixo são apagados na hora ou, se você tiver um SOS em a
 | O quê | Por quê | Por quanto tempo |
 |---|---|---|
 | **Backups do banco de dados**; não existe backup das fotos nem das mensagens de voz | Para recuperar o sistema depois de uma falha | No máximo 30 dias, depois são apagados automaticamente |
+| **Registro da exclusão:** só o momento e números aleatórios, sem seu nome | Para que um backup restaurado não traga sua conta de volta | 35 dias |
 | **Registros técnicos:** endereço IP, endereço web solicitado e tipo de aparelho | Para manter a segurança e encontrar falhas | No máximo 30 dias |
 | **E-mails que já enviamos**, junto com seu endereço de e-mail | Para podermos ver se chegaram | 30 dias |
 | **Itens em comum:** lugares, compromissos do calendário e itens de lista que você adicionou para a família{{#health}}, e os remédios que você cadastrou para outra pessoa{{/health}} | Porque sua família continua usando | Até sua família apagar, sem o seu nome |

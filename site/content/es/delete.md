@@ -50,6 +50,7 @@ Tu cuenta y los datos de esta lista se eliminan de inmediato (si tienes un SOS e
 | Qué | Por qué | Cuánto tiempo |
 |---|---|---|
 | **Copias de seguridad de la base de datos**; de las fotos y los mensajes de voz no hay copias | Para restaurar el sistema si algo falla | 30 días como máximo; después se eliminan solas |
+| **Registro de la eliminación:** solo el momento y números aleatorios, sin tu nombre | Para que tu cuenta no reaparezca al restaurar una copia de seguridad | 35 días |
 | **Registros técnicos:** dirección IP, dirección web solicitada y tipo de dispositivo | Por seguridad y para encontrar errores | 30 días como máximo |
 | **Correos que ya enviamos**, junto con tu dirección de correo | Para poder ver si se entregaron | 30 días |
 | **Contenido compartido:** los lugares, los eventos del calendario y los elementos de las listas que añadiste para tu familia{{#health}}, y los medicamentos que registraste para otra persona{{/health}} | Porque tu familia lo sigue usando | Hasta que tu familia lo elimine, sin tu nombre |

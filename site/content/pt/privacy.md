@@ -10,7 +10,7 @@ binding: Esta é uma tradução. O texto com valor legal é o turco.
 ## Em resumo {#short}
 
 - Só as pessoas da família que você escolher veem sua localização, e você vê a delas. Se você enviar um SOS, a família inteira vê onde você está até o SOS terminar. Você pode escolher com antecedência quem recebe um SOS silencioso.
-- Não mostramos anúncios, não vendemos seus dados e não usamos serviços de análise nem de publicidade.
+- Não mostramos anúncios, não vendemos seus dados e não usamos serviços de análise nem de publicidade.{{#billing}} Só o componente de pagamento do Google, que faz parte do app, informa ao Google como está funcionando.{{/billing}}
 - O histórico de localização fica guardado por 30 dias. O caminho que você fez durante um SOS e as mensagens de voz são apagados depois de 90 dias.
 {{#health}}
 - Informar dados de saúde é opcional. Se você informar, usamos esses dados só para lembrar a hora dos remédios, mostrar a ficha médica e avisar sua família.
@@ -49,6 +49,7 @@ Esta política vale para o app Fambrella e para este site. Ela também traz as i
 | **Assinatura:** um código de licença que geramos a partir do seu e-mail, sem revelar o endereço; quando seus dias grátis começaram, quando termina o período pago, se ele vai ser renovado, o número da compra e a loja em que ela foi feita; nunca vemos os dados do seu cartão | Reconhecer sua assinatura em todo aparelho em que você entrar com o mesmo e-mail, fazer com que os dias grátis sejam usados uma só vez | Até 12 meses depois do fim dos dias grátis ou do período pago, mesmo que você apague a conta |
 {{/billing}}
 | **Registros técnicos:** endereço IP, data e hora, endereço web solicitado, tipo de aparelho, versão do app ou do navegador, erros | Manter a segurança, encontrar falhas, impedir abusos | No máximo 30 dias |
+| **Registro de mudanças:** conta apagada, saída ou remoção de uma família, troca de função, pessoas que você deixou de fora do seu SOS silencioso{{#health}}, retirada do seu consentimento para dados de saúde{{/health}} ou conta suspensa por nós; só o momento e números aleatórios, sem seu nome | Para que um backup restaurado não desfaça nada disso | 35 dias |
 
 O app e o site coletam uma parte desses dados automaticamente. O resto é digitado por você ou por membros autorizados da sua família. Só seu e-mail e seu primeiro nome são obrigatórios. Se você não informar os outros dados, só deixam de funcionar os recursos que dependem deles.
 
@@ -127,7 +128,7 @@ Não vendemos seus dados. Usamos estes serviços só para fazer o Fambrella func
 {{#billing}}
 | **RevenueCat** (RevenueCat, Inc., EUA) | Confere sua compra e nos informa se ela continua válida; guarda os dados nos EUA | Seu código de licença; o registro da compra, ou seja, produto, preço, datas e o número que o Google Play deu a ela; modelo e idioma do seu celular, versão do Android e do app; seu endereço IP e o país que ele indica. Não recebe seu nome, seu e-mail nem sua localização no mapa |
 {{/billing}}
-| **Google Play** (Google) | Distribui o app{{#billing}} e recebe o pagamento{{/billing}} | {{#billing}}Os dados da sua compra e um código gerado a partir do código de licença, que não revela quem você é; o Google responde pelo tratamento que faz deles{{/billing}}{{^billing}}Nenhum dado enviado por nós; o Google responde pelo tratamento dos dados de download{{/billing}} |
+| **Google Play** (Google) | Distribui o app{{#billing}} e recebe o pagamento{{/billing}} | {{#billing}}Os dados da sua compra e um código gerado a partir do código de licença, que não revela quem você é. O componente de pagamento do Google, que faz parte do app, também informa ao Google como está funcionando, com dados técnicos como modelo, versão do Android, idioma, país e tipo de conexão do seu celular, mas sem ID de publicidade. O Google responde pelo tratamento que faz de tudo isso{{/billing}}{{^billing}}Nenhum dado enviado por nós; o Google responde pelo tratamento dos dados de download{{/billing}} |
 
 As notificações chegam ao seu celular direto do nosso servidor, sem passar pelo serviço de notificações de outra empresa. O mapa também vem do nosso servidor ou de um servidor da Railway mais perto de você; nenhuma empresa de mapas participa disso. Por no máximo 30 dias, os registros técnicos guardam qual parte do mapa foi pedida, junto com seu endereço IP, mas sem o seu nome. Não medimos se você abre nossos e-mails nem se toca nos links deles.
 
@@ -151,6 +152,7 @@ Os dados cujo prazo terminou são apagados automaticamente todos os dias.
 Quando você apaga a conta, seus dados, sua foto e suas mensagens de voz são apagados imediatamente do sistema em uso ou, se você tiver um SOS em andamento, assim que ele terminar. Só fica guardado o seguinte:
 
 - **Backups:** os do banco de dados ficam guardados por até mais 30 dias e depois são apagados automaticamente. Nesse período, servem só para recuperar o sistema depois de uma falha. Não existe backup das fotos nem das mensagens de voz.
+- **Registro da exclusão:** guardamos o momento em que você apagou a conta, com números aleatórios, mas sem seu nome, por 35 dias, mais tempo do que qualquer backup. Se um dia precisarmos restaurar um backup, isso nos permite apagar sua conta de novo antes que alguém possa usar o app.
 - **Registros técnicos:** de cada solicitação ao nosso servidor, a Railway guarda por no máximo 30 dias o endereço IP, o endereço web solicitado e o tipo de aparelho.
 - **E-mails que já enviamos:** a Resend os guarda por 30 dias, junto com seu endereço de e-mail.
 - **Itens em comum:** os lugares, os compromissos do calendário e os itens de lista que você adicionou para a família{{#health}}, e os remédios que você cadastrou para outra pessoa,{{/health}} continuam na família, sem o seu nome.
@@ -240,7 +242,7 @@ Esta seção foi preparada de acordo com o art. 10 da lei turca nº 6698 de pr
 {{#billing}}
 | Código de licença, início dos dias grátis, datas e situação da assinatura, loja; na compra: registro da compra, endereço IP e país | Conferir a compra e reconhecer a assinatura; fazer com que os dias grátis sejam usados uma só vez | Execução de um contrato, art. 5/2-c; interesses legítimos, art. 5/2-f |
 {{/billing}}
-| Endereço IP e registros técnicos; mensagens, fotos ou pessoas denunciadas, com o motivo e a observação | Manter a segurança, encontrar falhas, investigar e impedir abusos | Interesses legítimos, art. 5/2-f |
+| Endereço IP e registros técnicos; registro de exclusões e mudanças; mensagens, fotos ou pessoas denunciadas, com o motivo e a observação | Manter a segurança, encontrar falhas, investigar e impedir abusos | Interesses legítimos, art. 5/2-f |
 
 ### 3. Quem recebe os dados pessoais e para quê
 
@@ -248,7 +250,7 @@ Esta seção foi preparada de acordo com o art. 10 da lei turca nº 6698 de pr
 - **Plus Five Five, Inc. (Resend, EUA):** o endereço de e-mail, o conteúdo do e-mail e se ele foi entregue, para o envio; o e-mail de SOS inclui também o nome, o telefone e a localização.
 {{#billing}}
 - **RevenueCat, Inc. (EUA):** o código de licença, o registro da compra, o modelo e o idioma do celular, a versão do Android e do app, o endereço IP e o país, para conferir a compra e informar a situação da assinatura. O nome, o e-mail e a localização no mapa não são transferidos.
-- **Google (Google Play):** um código gerado a partir do código de licença, que não revela quem você é, para saber a qual conta a compra pertence.
+- **Google (Google Play):** um código gerado a partir do código de licença, que não revela quem você é, para saber a qual conta a compra pertence; e também como o componente de pagamento está funcionando, com modelo, versão do Android, idioma, país e tipo de conexão do seu celular.
 {{/billing}}
 - **Membros da sua família:** para o compartilhamento e os alertas dentro da família, conforme a função de cada um no app e os ajustes de compartilhamento que você escolheu.
 - **Seus contatos de emergência:** por SMS, seu nome, a hora e sua localização, para que possam ajudar você em uma emergência.

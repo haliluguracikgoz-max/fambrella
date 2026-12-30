@@ -10,7 +10,7 @@ binding: Dies ist eine Übersetzung. Verbindlich ist der türkische Text.
 ## Kurz gesagt {#short}
 
 - Deinen Standort sehen nur die Menschen aus deiner Familie, die du auswählst, und du siehst auch ihren. Wenn du ein SOS startest, sieht die ganze Familie deinen Standort, bis das SOS endet. Wer ein stilles SOS bekommt, kannst du vorher festlegen.
-- Wir zeigen keine Werbung, verkaufen deine Daten nicht und nutzen keine Analyse- oder Werbedienste.
+- Wir zeigen keine Werbung, verkaufen deine Daten nicht und nutzen keine Analyse- oder Werbedienste.{{#billing}} Nur der Zahlungsbaustein von Google in der App meldet Google, wie er funktioniert.{{/billing}}
 - Den Standortverlauf speichern wir 30 Tage. Dein Weg während eines SOS und deine Sprachnachrichten werden nach 90 Tagen gelöscht.
 {{#health}}
 - Angaben zur Gesundheit sind freiwillig. Wenn du etwas einträgst, nutzen wir es nur, um dich an Medikamente zu erinnern, deinen Notfallpass zu zeigen und deiner Familie Bescheid zu geben.
@@ -49,6 +49,7 @@ Diese Erklärung gilt für die App Fambrella und für diese Website. Darin stehe
 | **Abo:** ein Lizenzcode, den wir aus deiner E-Mail-Adresse erzeugen und der sie nicht verrät; wann deine kostenlosen Tage begonnen haben, wann die bezahlte Zeit endet und ob sie sich verlängert; die Nummer des Kaufs und der Store, in dem du gekauft hast; deine Kartendaten sehen wir nicht | Dein Abo auf jedem Gerät erkennen, auf dem du dich mit derselben Adresse anmeldest; die kostenlosen Tage nur einmal gewähren | Bis 12 Monate nach dem Ende der kostenlosen Tage oder der bezahlten Zeit, auch wenn du dein Konto löschst |
 {{/billing}}
 | **Technische Protokolle:** IP-Adresse, Datum und Uhrzeit, aufgerufene Webadresse, Art des Geräts, Version von App oder Browser, Fehler | Für Sicherheit sorgen, Fehler finden, Missbrauch verhindern | Höchstens 30 Tage |
+| **Vermerk über Änderungen:** dass du dein Konto gelöscht hast, eine Familie verlassen hast oder aus ihr entfernt wurdest, eine andere Rolle bekommen hast, jemanden von deinem stillen SOS ausgenommen hast{{#health}}, deine Einwilligung für Gesundheitsdaten widerrufen hast{{/health}} oder dass wir dein Konto gesperrt haben; nur Zeitpunkt und zufällige Nummern, ohne deinen Namen | Damit eine wiederhergestellte Sicherungskopie nichts davon rückgängig macht | 35 Tage |
 
 Einen Teil dieser Daten erheben App und Website automatisch. Was von Hand eingetragen wird, kommt von dir oder von Mitgliedern deiner Familie, die das dürfen. Notwendig sind nur deine E-Mail-Adresse und ein Vorname. Alles andere kannst du weglassen; dann fehlen dir nur die Funktionen, die es brauchen.
 
@@ -127,7 +128,7 @@ Wir verkaufen deine Daten nicht. Diese Dienste nutzen wir nur, um Fambrella zu b
 {{#billing}}
 | **RevenueCat** (RevenueCat, Inc., USA) | Prüft deinen Kauf und sagt uns, ob er noch gültig ist; speichert die Daten in den USA | Deinen Lizenzcode; die Angaben zu deinem Kauf, also Produkt, Preis, Zeitpunkte und die Nummer, die er bei Google Play hat; Modell und Sprache deines Handys, Version von Android und App; deine IP-Adresse und das Land, auf das sie hinweist. Deinen Namen, deine E-Mail-Adresse und deinen Standort auf der Karte bekommt RevenueCat nicht |
 {{/billing}}
-| **Google Play** (Google) | Stellt die App bereit{{#billing}} und nimmt die Zahlung entgegen{{/billing}} | {{#billing}}Deine Kaufdaten und einen Code, der aus deinem Lizenzcode entsteht und nicht zeigt, wer du bist; Google verarbeitet beides in eigener Verantwortung{{/billing}}{{^billing}}Von uns keine; Daten zum Download verarbeitet Google in eigener Verantwortung{{/billing}} |
+| **Google Play** (Google) | Stellt die App bereit{{#billing}} und nimmt die Zahlung entgegen{{/billing}} | {{#billing}}Deine Kaufdaten und einen Code, der aus deinem Lizenzcode entsteht und nicht zeigt, wer du bist. Der Zahlungsbaustein von Google in der App meldet Google außerdem, wie er funktioniert, zusammen mit technischen Angaben wie Modell, Android-Version, Sprache, Land und Verbindungsart deines Handys, aber ohne Werbe-ID. Google verarbeitet das alles in eigener Verantwortung{{/billing}}{{^billing}}Von uns keine; Daten zum Download verarbeitet Google in eigener Verantwortung{{/billing}} |
 
 Benachrichtigungen kommen direkt von unserem Server auf dein Handy, nicht über den Benachrichtigungsdienst einer anderen Firma. Auch die Karte kommt von unserem Server oder von einem Server von Railway, der näher bei dir steht; ein Kartendienst ist nicht beteiligt. Welcher Teil der Karte abgerufen wurde, steht zusammen mit deiner IP-Adresse höchstens 30 Tage in den technischen Protokollen, aber ohne deinen Namen. Ob du unsere E-Mails öffnest oder auf Links darin tippst, messen wir nicht.
 
@@ -151,6 +152,7 @@ Daten, deren Frist abgelaufen ist, werden täglich automatisch gelöscht.
 Wenn du dein Konto löschst, werden deine Daten, dein Foto und deine Sprachnachrichten sofort aus dem laufenden System gelöscht. Läuft noch ein SOS von dir, geschieht das erst, wenn es vorbei ist. Übrig bleibt nur:
 
 - **Sicherungskopien:** Kopien der Datenbank bleiben noch höchstens 30 Tage und werden dann automatisch gelöscht. In dieser Zeit dienen sie nur dazu, das System nach einer Störung wiederherzustellen. Von Fotos und Sprachnachrichten gibt es keine Sicherungskopien.
+- **Vermerk über die Löschung:** Wann du dein Konto gelöscht hast, speichern wir mit zufälligen Nummern und ohne deinen Namen 35 Tage lang, also länger als jede Sicherungskopie. Müssen wir einmal eine Sicherungskopie wiederherstellen, können wir dein Konto damit erneut löschen, bevor jemand die App benutzen kann.
 - **Technische Protokolle:** Zu jeder Anfrage an unseren Server speichert Railway höchstens 30 Tage lang die IP-Adresse, die aufgerufene Webadresse und die Art des Geräts.
 - **E-Mails, die wir verschickt haben:** Resend speichert sie 30 Tage, zusammen mit deiner E-Mail-Adresse.
 - **Gemeinsame Einträge:** Orte, Termine und Listeneinträge, die du für deine Familie angelegt hast,{{#health}} und Medikamente, die du für jemand anderen eingetragen hast,{{/health}} bleiben ohne deinen Namen in der Familie.
@@ -240,7 +242,7 @@ Dieser Abschnitt beruht auf Artikel 10 des türkischen Gesetzes Nr. 6698 zum S
 {{#billing}}
 | Lizenzcode, Beginn der kostenlosen Tage, Zeitraum und Status des Abos, Store; beim Kauf: Angaben zum Kauf, IP-Adresse und Land | Den Kauf prüfen und das Abo erkennen; die kostenlosen Tage nur einmal gewähren | Erfüllung eines Vertrags, Art. 5/2-c; berechtigte Interessen, Art. 5/2-f |
 {{/billing}}
-| IP-Adresse und technische Protokolle; gemeldete Nachrichten, Fotos und Personen, dazu Grund und Notiz | Für Sicherheit sorgen, Fehler finden, Missbrauch aufklären und verhindern | Berechtigte Interessen, Art. 5/2-f |
+| IP-Adresse und technische Protokolle; Vermerke über Löschungen und Änderungen; gemeldete Nachrichten, Fotos und Personen, dazu Grund und Notiz | Für Sicherheit sorgen, Fehler finden, Missbrauch aufklären und verhindern | Berechtigte Interessen, Art. 5/2-f |
 
 ### 3. An wen die Daten gehen und wozu
 
@@ -248,7 +250,7 @@ Dieser Abschnitt beruht auf Artikel 10 des türkischen Gesetzes Nr. 6698 zum S
 - **Plus Five Five, Inc. (Resend, USA):** die E-Mail-Adresse, den Inhalt der E-Mail und ob sie angekommen ist, um E-Mails zu verschicken; bei einem SOS gehören dazu auch Name, Telefonnummer und Standort.
 {{#billing}}
 - **RevenueCat, Inc. (USA):** den Lizenzcode, die Angaben zum Kauf, Modell und Sprache des Handys, die Version von Android und App, die IP-Adresse und das Land, um den Kauf zu prüfen und uns den Status des Abos zu melden. Name, E-Mail-Adresse und Standort auf der Karte werden nicht übermittelt.
-- **Google (Google Play):** einen Code, der aus deinem Lizenzcode entsteht und nicht zeigt, wer du bist, damit klar ist, zu welchem Konto der Kauf gehört.
+- **Google (Google Play):** einen Code, der aus deinem Lizenzcode entsteht und nicht zeigt, wer du bist, damit klar ist, zu welchem Konto der Kauf gehört; außerdem Angaben dazu, wie der Zahlungsbaustein funktioniert, mit Modell, Android-Version, Sprache, Land und Verbindungsart deines Handys.
 {{/billing}}
 - **Mitglieder deiner Familie:** für das Teilen und die Meldungen in der Familie, je nach ihrer Rolle in der App und deinen Einstellungen zum Teilen.
 - **Deine Notfallkontakte:** per SMS deinen Namen, die Uhrzeit und deinen Standort, damit sie dir im Notfall helfen können.

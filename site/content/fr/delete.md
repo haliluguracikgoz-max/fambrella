@@ -50,6 +50,7 @@ Votre compte et les données ci-dessous sont supprimés aussitôt ou, si vous av
 | Ce qui reste | Pourquoi | Combien de temps |
 |---|---|---|
 | **Sauvegardes de la base de données** ; il n’y a pas de sauvegarde des photos ni des messages vocaux | Pour rétablir le système après une panne | 30 jours au maximum, puis suppression automatique |
+| **Trace de la suppression :** seulement la date, l’heure et des numéros aléatoires, sans votre nom | Pour qu’une sauvegarde rétablie ne fasse pas réapparaître votre compte | 35 jours |
 | **Journaux techniques :** adresse IP, adresse web demandée et type d’appareil | Pour la sécurité et la recherche d’erreurs | 30 jours au maximum |
 | **E-mails que nous avons envoyés**, avec votre adresse e-mail | Pour savoir s’ils sont bien arrivés | 30 jours |
 | **Données partagées :** les lieux, les événements du calendrier et les éléments des listes que vous avez ajoutés pour votre famille{{#health}}, ainsi que les médicaments que vous avez saisis pour quelqu’un d’autre{{/health}} | Parce que votre famille continue à s’en servir | Jusqu’à ce que votre famille les supprime, sans votre nom |

@@ -10,7 +10,7 @@ binding: Ceci est une traduction. Seul le texte turc fait foi.
 ## En bref {#short}
 
 - Seules les personnes que vous choisissez dans votre famille voient votre position, et vous voyez la leur. Si vous lancez un SOS, toute votre famille voit où vous êtes jusqu’à la fin du SOS. Vous pouvez choisir à l’avance qui reçoit un SOS silencieux.
-- Nous n’affichons pas de publicité, nous ne vendons pas vos données et nous n’utilisons aucun service d’analyse ou de publicité.
+- Nous n’affichons pas de publicité, nous ne vendons pas vos données et nous n’utilisons aucun service d’analyse ou de publicité.{{#billing}} Seul le module de paiement de Google, intégré à l’application, indique à Google comment il fonctionne.{{/billing}}
 - L’historique des positions est conservé 30 jours. Le chemin parcouru pendant un SOS et les messages vocaux sont supprimés au bout de 90 jours.
 {{#health}}
 - Rien ne vous oblige à indiquer des données de santé. Si vous le faites, elles servent uniquement à vous rappeler vos médicaments, à montrer votre fiche médicale et à informer votre famille.
@@ -49,6 +49,7 @@ Cette politique concerne l’application Fambrella et ce site web. Elle contient
 | **Abonnement :** un code de licence que nous créons à partir de votre adresse e-mail et qui ne la révèle pas ; le début de vos jours gratuits, la date de fin de la période payée, son renouvellement ou non, le numéro de l’achat et la boutique où il a été fait ; nous ne voyons pas les données de votre carte bancaire | Reconnaître votre abonnement sur chaque appareil où vous vous connectez avec la même adresse, veiller à ce que les jours gratuits ne servent qu’une fois | 12 mois à partir de la fin des jours gratuits ou de la période payée, même si vous supprimez votre compte |
 {{/billing}}
 | **Journaux techniques :** adresse IP, date et heure, adresse web demandée, type d’appareil, version de l’application ou du navigateur, erreurs | Assurer la sécurité, trouver les erreurs, empêcher les abus | 30 jours au maximum |
+| **Trace des changements :** suppression de votre compte, départ ou retrait d’une famille, changement de rôle, personne laissée à l’écart de votre SOS silencieux{{#health}}, retrait de votre consentement pour les données de santé{{/health}}, suspension de votre compte par nos soins ; seulement la date, l’heure et des numéros aléatoires, sans votre nom | Éviter qu’une sauvegarde rétablie n’annule ces changements | 35 jours |
 
 L’application et le site collectent une partie de ces données automatiquement. Ce qui est saisi à la main vient de vous ou des membres de votre famille qui en ont le droit. Seuls votre adresse e-mail et votre prénom sont obligatoires. Si vous ne donnez pas le reste, vous perdez seulement les fonctions qui en ont besoin.
 
@@ -127,7 +128,7 @@ Nous ne vendons pas vos données. Nous faisons appel à ces services uniquement 
 {{#billing}}
 | **RevenueCat** (RevenueCat, Inc., États-Unis) | Vérifie votre achat et nous indique s’il est toujours valable ; conserve les données aux États-Unis | Votre code de licence ; les données de votre achat (produit, prix, dates et numéro attribué par Google Play) ; le modèle et la langue de votre téléphone, les versions d’Android et de l’application ; votre adresse IP et le pays qu’elle indique. RevenueCat ne reçoit ni votre nom, ni votre adresse e-mail, ni votre position sur la carte |
 {{/billing}}
-| **Google Play** (Google) | Distribue l’application{{#billing}} et encaisse le paiement{{/billing}} | {{#billing}}Les données de votre achat et un code, créé à partir de votre code de licence, qui n’indique pas qui vous êtes ; Google les traite sous sa propre responsabilité{{/billing}}{{^billing}}Rien de notre part ; Google traite les données de téléchargement sous sa propre responsabilité{{/billing}} |
+| **Google Play** (Google) | Distribue l’application{{#billing}} et encaisse le paiement{{/billing}} | {{#billing}}Les données de votre achat et un code, créé à partir de votre code de licence, qui n’indique pas qui vous êtes. Le module de paiement de Google, intégré à l’application, indique aussi à Google comment il fonctionne, avec des données techniques comme le modèle de votre téléphone, sa version d’Android, sa langue, son pays et son type de connexion, mais sans identifiant publicitaire. Google traite tout cela sous sa propre responsabilité{{/billing}}{{^billing}}Rien de notre part ; Google traite les données de téléchargement sous sa propre responsabilité{{/billing}} |
 
 Les notifications vont directement de notre serveur à votre téléphone, sans passer par le service de notification d’une autre entreprise. La carte vient elle aussi de notre serveur, ou d’un serveur de Railway plus proche de vous ; aucun fournisseur de cartes n’intervient. Pendant 30 jours au maximum, les journaux techniques indiquent quelle partie de la carte a été demandée, avec votre adresse IP mais sans votre nom. Nous ne mesurons pas si vous ouvrez nos e-mails, ni si vous touchez les liens qu’ils contiennent.
 
@@ -151,6 +152,7 @@ Chaque jour, les données arrivées au bout de leur durée de conservation sont 
 Quand vous supprimez votre compte, vos données, votre photo et vos messages vocaux sont aussitôt effacés du système que nous utilisons ou, si vous avez un SOS en cours, dès qu’il est arrêté. Seules les données suivantes sont conservées :
 
 - **Sauvegardes :** celles de la base de données restent encore 30 jours au maximum, puis sont supprimées automatiquement. Pendant ce temps, elles servent uniquement à rétablir le système après une panne. Il n’y a pas de sauvegarde des photos ni des messages vocaux.
+- **Trace de la suppression :** nous gardons la date et l’heure de la suppression de votre compte, avec des numéros aléatoires mais sans votre nom, pendant 35 jours, donc plus longtemps que toute sauvegarde. Si nous devons un jour rétablir une sauvegarde, cela nous permet de supprimer de nouveau votre compte avant que quelqu’un puisse utiliser l’application.
 - **Journaux techniques :** pour chaque demande reçue par notre serveur, Railway garde l’adresse IP, l’adresse web demandée et le type d’appareil pendant 30 jours au maximum.
 - **E-mails que nous avons envoyés :** Resend les garde 30 jours, avec votre adresse e-mail.
 - **Données partagées :** les lieux, les événements du calendrier et les éléments des listes que vous avez ajoutés pour votre famille{{#health}}, ainsi que les médicaments que vous avez saisis pour quelqu’un d’autre,{{/health}} restent dans la famille, sans votre nom.
@@ -240,7 +242,7 @@ Cette partie a été rédigée selon l’article 10 de la loi turque n° 6698 
 {{#billing}}
 | Code de licence, début des jours gratuits, dates et état de l’abonnement, boutique ; lors de l’achat : données de l’achat, adresse IP et pays | Vérifier l’achat et reconnaître l’abonnement ; veiller à ce que les jours gratuits ne servent qu’une fois | Exécution du contrat, art. 5/2-c ; intérêt légitime, art. 5/2-f |
 {{/billing}}
-| Adresse IP et journaux techniques ; messages, photos et personnes que l’on nous signale, avec la raison et le commentaire | Assurer la sécurité, trouver les erreurs, examiner et empêcher les abus | Intérêt légitime, art. 5/2-f |
+| Adresse IP et journaux techniques ; trace des suppressions et des changements ; messages, photos et personnes que l’on nous signale, avec la raison et le commentaire | Assurer la sécurité, trouver les erreurs, examiner et empêcher les abus | Intérêt légitime, art. 5/2-f |
 
 ### 3. Finalités du transfert et catégories de destinataires
 
@@ -248,7 +250,7 @@ Cette partie a été rédigée selon l’article 10 de la loi turque n° 6698 
 - **Plus Five Five, Inc. (Resend, États-Unis) :** l’adresse e-mail, le contenu de l’e-mail et le résultat de l’envoi (arrivé ou non), pour envoyer les e-mails ; un e-mail de SOS contient aussi le nom, le numéro de téléphone et la position.
 {{#billing}}
 - **RevenueCat, Inc. (États-Unis) :** le code de licence, les données de l’achat, le modèle et la langue du téléphone, les versions d’Android et de l’application, l’adresse IP et le pays, pour vérifier l’achat et nous indiquer l’état de l’abonnement. Le nom, l’adresse e-mail et la position sur la carte ne sont pas transmis.
-- **Google (Google Play) :** un code créé à partir de votre code de licence, qui n’indique pas qui vous êtes, pour savoir à quel compte l’achat appartient.
+- **Google (Google Play) :** un code créé à partir de votre code de licence, qui n’indique pas qui vous êtes, pour savoir à quel compte l’achat appartient ; et aussi le fonctionnement du module de paiement, avec le modèle de votre téléphone, sa version d’Android, sa langue, son pays et son type de connexion.
 {{/billing}}
 - **Les membres de votre famille :** pour le partage et les alertes dans la famille, selon leur rôle dans l’application et vos réglages de partage.
 - **Vos contacts d’urgence :** votre nom, l’heure et votre position, par SMS, pour qu’ils puissent vous aider en cas d’urgence.

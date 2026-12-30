@@ -9,7 +9,7 @@ addressMissing: [Açık adres eklenecek]
 ## Kısaca {#short}
 
 - Konumunu ailende kimlerin göreceğini tek tek sen seçersin. Seni görenleri sen de görürsün. SOS verirsen bütün ailen, SOS bitene kadar senin nerede olduğunu görür. Sessiz SOS’un kimlere gideceğini önceden seçebilirsin.
-- Reklam göstermeyiz, bilgilerini satmayız, analiz ya da reklam hizmeti kullanmayız.
+- Reklam göstermeyiz, bilgilerini satmayız, analiz ya da reklam hizmeti kullanmayız.{{#billing}} Yalnız Google’ın uygulamadaki ödeme bileşeni, nasıl çalıştığını Google’a bildirir.{{/billing}}
 - Konum geçmişini 30 gün saklarız. SOS sırasında gittiğin yolu ve sesli mesajlarını 90 gün sonra sileriz.
 {{#health}}
 - Sağlık bilgisi girmek isteğe bağlıdır. Girersen bu bilgileri yalnızca ilacını hatırlatmak, sağlık kartını göstermek ve ailene haber vermek için kullanırız.
@@ -48,6 +48,7 @@ Bu politika Fambrella uygulamasını ve bu web sitesini kapsar. Avrupa Birliği 
 | **Abonelik:** e-posta adresinden ürettiğimiz, adresini göstermeyen bir lisans kodu; ücretsiz sürenin başlangıcı, ödediğin sürenin bitiş tarihi, yenilenip yenilenmeyeceği, satın almanın numarası ve hangi mağazadan yapıldığı; kart bilgini görmeyiz | Aynı adresle giriş yaptığın her cihazda aboneliğini tanımak, ücretsiz sürenin bir kez kullanılmasını sağlamak | Ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay, hesabını silsen de |
 {{/billing}}
 | **Teknik kayıtlar:** IP adresi, tarih ve saat, istenen web adresi, cihazın türü, uygulama ya da tarayıcı sürümü, hatalar | Güvenliği sağlamak, hataları bulmak, kötüye kullanımı önlemek | En çok 30 gün |
+| **Değişikliklerin kaydı:** hesabını sildiğin, bir aileden ayrıldığın ya da çıkarıldığın, rolünün değiştiği, birini sessiz SOS’unun dışında bıraktığın{{#health}}, sağlık bilgilerine verdiğin rızayı geri aldığın{{/health}} ya da hesabını askıya aldığımız bilgisi; yalnızca zamanı ve rastgele numaralar, adın olmadan | Geri yüklenen bir yedek bunları geri almasın diye | 35 gün |
 
 Bu bilgilerin bir kısmını uygulama ve site kendiliğinden toplar. Elle girilenleri ise sen ya da ailendeki yetkili üyeler yazar. Yalnızca e-posta adresin ve adın zorunludur. Diğerlerini vermezsen yalnızca onlara dayanan özellikler çalışmaz.
 
@@ -126,7 +127,7 @@ Bilgilerini satmayız. Şu hizmetleri yalnızca Fambrella’yı çalıştırmak 
 {{#billing}}
 | **RevenueCat** (RevenueCat, Inc., ABD) | Satın almanı doğrular, hâlâ geçerli olup olmadığını bize bildirir; verileri ABD’de saklar | Lisans kodun; satın alma kaydın, yani ürün, fiyat, tarihler ve Google Play’in verdiği numara; telefonunun modeli, dili, Android ve uygulama sürümü; IP adresin ve ondan anlaşılan ülke. Adını, e-posta adresini ve haritadaki konumunu almaz |
 {{/billing}}
-| **Google Play** (Google) | Uygulamayı dağıtır{{#billing}}, ödemeyi alır{{/billing}} | {{#billing}}Satın alma bilgilerin ve lisans kodundan üretilmiş, kim olduğunu göstermeyen bir kod; Google bunları kendi sorumluluğunda işler{{/billing}}{{^billing}}Bizden bilgi almaz; indirme bilgilerini Google kendi sorumluluğunda işler{{/billing}} |
+| **Google Play** (Google) | Uygulamayı dağıtır{{#billing}}, ödemeyi alır{{/billing}} | {{#billing}}Satın alma bilgilerin ve lisans kodundan üretilmiş, kim olduğunu göstermeyen bir kod. Google’ın uygulamadaki ödeme bileşeni, nasıl çalıştığını da Google’a bildirir; yanında telefonunun modeli, Android sürümü, dili, ülkesi ve bağlantı türü gibi teknik bilgiler gider, reklam kimliği gitmez. Google bunları kendi sorumluluğunda işler{{/billing}}{{^billing}}Bizden bilgi almaz; indirme bilgilerini Google kendi sorumluluğunda işler{{/billing}} |
 
 Bildirimler telefonuna doğrudan bizim sunucumuzdan gelir; başka bir şirketin bildirim hizmetinden geçmez. Harita da bizim sunucumuzdan ya da Railway’in sana daha yakın bir sunucusundan yüklenir; araya bir harita şirketi girmez. Haritanın hangi bölümünün istendiği, IP adresinle birlikte teknik kayıtlarda en çok 30 gün durur; adın orada yazmaz. E-postalarımızı açıp açmadığını ya da içlerindeki bağlantılara dokunup dokunmadığını ölçmeyiz.
 
@@ -150,6 +151,7 @@ Süresi dolan bilgiler her gün kendiliğinden silinir.
 Hesabını sildiğinde bilgilerin, fotoğrafın ve sesli mesajların kullandığımız sistemden hemen silinir (süren bir SOS’un varsa o bitince). Geriye yalnızca şunlar kalır:
 
 - **Yedekler:** veri tabanı yedekleri en çok 30 gün daha durur, sonra kendiliğinden silinir. Bu sürede yalnızca bir arızadan sonra sistemi geri getirmek için kullanılır. Fotoğrafların ve sesli mesajların yedeği yoktur.
+- **Silme kaydı:** hesabını ne zaman sildiğini, adın olmadan ve rastgele numaralarla 35 gün, yani her yedekten daha uzun süre saklarız. Bir gün bir yedeği geri yüklememiz gerekirse bu kayıt sayesinde hesabını, kimse uygulamaya girmeden yeniden sileriz.
 - **Teknik kayıtlar:** Railway, sunucumuza gelen her istek için IP adresini, istenen web adresini ve cihazın türünü en çok 30 gün saklar.
 - **Gönderdiğimiz e-postalar:** Resend bunları e-posta adresinle birlikte 30 gün saklar.
 - **Ortak kayıtlar:** ailen için eklediğin yerler, takvim kayıtları ve liste maddeleri{{#health}} ile başkası için girdiğin ilaçlar{{/health}} ailede kalır, ama adın silinir.
@@ -239,7 +241,7 @@ Bu bölüm, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (Kanun) 10
 {{#billing}}
 | Lisans kodu, ücretsiz sürenin başlangıcı, abonelik tarihleri ve durumu, mağaza; satın alırken satın alma kaydı, IP adresi ve ülke | Satın almayı doğrulamak, aboneliği tanımak; ücretsiz sürenin bir kez kullanılmasını sağlamak | Sözleşmenin ifası, m. 5/2-c; meşru menfaat, m. 5/2-f |
 {{/billing}}
-| IP adresi ve teknik kayıtlar; bize bildirilen mesaj, fotoğraf ya da kişi, bildirimin nedeni ve notu | Güvenliği sağlamak, hataları bulmak, kötüye kullanımı incelemek ve önlemek | Meşru menfaat, m. 5/2-f |
+| IP adresi ve teknik kayıtlar; silmelerin ve değişikliklerin kaydı; bize bildirilen mesaj, fotoğraf ya da kişi, bildirimin nedeni ve notu | Güvenliği sağlamak, hataları bulmak, kötüye kullanımı incelemek ve önlemek | Meşru menfaat, m. 5/2-f |
 
 ### 3. Kişisel verilerin aktarılma amacı ve alıcı grupları
 
@@ -247,7 +249,7 @@ Bu bölüm, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (Kanun) 10
 - **Plus Five Five, Inc. (Resend, ABD):** e-posta gönderimi için e-posta adresi, e-postanın içeriği ve ulaşıp ulaşmadığı; SOS e-postasında ad, telefon numarası ve konum da vardır.
 {{#billing}}
 - **RevenueCat, Inc. (ABD):** satın almayı doğrulamak ve aboneliğin durumunu bildirmek için lisans kodu, satın alma kaydı, telefonun modeli ve dili, Android ve uygulama sürümü, IP adresi ve ülke. Ad, e-posta adresi ve haritadaki konum aktarılmaz.
-- **Google (Google Play):** satın almanın hangi hesaba ait olduğu belli olsun diye, lisans kodundan üretilmiş, kim olduğunu göstermeyen bir kod.
+- **Google (Google Play):** satın almanın hangi hesaba ait olduğu belli olsun diye, lisans kodundan üretilmiş, kim olduğunu göstermeyen bir kod; ayrıca ödeme bileşeninin nasıl çalıştığı ile telefonunun modeli, Android sürümü, dili, ülkesi ve bağlantı türü.
 {{/billing}}
 - **Ailendeki üyeler:** aile içi paylaşım ve uyarılar için, onların uygulamadaki rollerine ve senin paylaşım ayarlarına göre.
 - **Acil durum kişilerin:** acil durumda sana yardım edebilmeleri için SMS ile adın, saat ve konumun.
