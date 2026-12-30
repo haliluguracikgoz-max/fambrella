@@ -245,7 +245,7 @@ void main() {
       await tap(tester, find.text('1 gün önce'));
       await tap(tester, find.text('30 dakika önce'));
       await tap(tester, find.text(app.l10n.coreDone));
-      expect(find.text('1 saat ve 30 dakika önce'), findsOneWidget);
+      expect(find.text('1 saat önce ve 30 dakika önce'), findsOneWidget);
 
       await tap(tester, find.text(app.l10n.calendarRepeat));
       await tap(tester, find.text(app.l10n.calendarWeekly));
