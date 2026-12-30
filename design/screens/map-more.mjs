@@ -186,7 +186,7 @@ const sharing = (k) => {
     ${[row('mehmet', t('Tam konum', 'Exact location')), row('zeynep', t('Tam konum', 'Exact location')), row('can', t('Tam konum', 'Exact location')),
       row('nermin', t('Yaklaşık, akşama kadar', 'Approximate, until tonight')), ...(k.many ? ['selin', 'burak', 'elif', 'hasan', 'max', 'uroma'].map((who) => row(who, t('Tam konum', 'Exact location'))) : [])].join(k.hair(76))}
     <div style="padding-top:24px">${row('kemal', t('Konumunu kapattı', 'Switched off their location'), true, 'hidden')}</div>
-    <p class="caption soft" style="padding:20px">${t('SOS’ta hepsi yerini görür, kapalı olanlar da', 'In an SOS they all see you, even those switched off')}</p>
+    <p class="caption soft" style="padding:20px">${t('SOS’ta hepsi yerini görür, kapalı olanlar da; sessiz SOS’ta yalnızca onun için seçtiklerin', 'In an SOS they all see you, even those switched off; in a silent SOS, only the people you choose for it')}</p>
   </div></div>${k.gesture()}`;
 };
 

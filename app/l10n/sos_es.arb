@@ -2,7 +2,6 @@
   "@@locale": "es",
   "sosTitle": "Emergencia",
   "sosSilent": "SOS silencioso",
-  "sosHoldBody": "Tu familia recibirá tu ubicación",
   "sosHoldLonger": "Mantén el dedo un poco más",
   "sosCall": "Llamada de emergencia"
 }
