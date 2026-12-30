@@ -32,6 +32,7 @@ class FeatureModule {
     this.personSettings = const [],
     this.strip,
     this.overlay,
+    this.hidesOverlay,
     this.onStart,
     this.onSignedIn,
     this.onSignedOut,
@@ -88,10 +89,11 @@ class FeatureModule {
   final RunningStrip? Function(WidgetRef ref)? strip;
 
   /// Lies above every page while somebody is signed in, for example the light at the
-  /// edge of the screen during an SOS. `path` is the page in front. Return null when there
-  /// is nothing.
-  final Widget? Function(BuildContext context, WidgetRef ref, String path)?
-  overlay;
+  /// edge of the screen during an SOS. Return null when there is nothing.
+  final Widget? Function(BuildContext context, WidgetRef ref)? overlay;
+
+  /// Whether [overlay] is hidden as long as the page `path` is in front.
+  final bool Function(WidgetRef ref, String path)? hidesOverlay;
 
   /// When the app opens and somebody is signed in, and right after signing in.
   final Future<void> Function(Ref ref)? onStart;

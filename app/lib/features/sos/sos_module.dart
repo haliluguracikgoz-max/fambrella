@@ -55,6 +55,7 @@ final sosModule = FeatureModule(
   homeBanners: _othersInDanger,
   strip: (ref) => _ownStrip(ref) ?? _othersStrip(ref),
   overlay: _edgeLight,
+  hidesOverlay: _isOwnInFront,
 );
 
 /// Somebody else needs help. Stays above the map until it is over.
@@ -113,16 +114,7 @@ RunningStrip? _othersStrip(WidgetRef ref) {
 
 /// The edge of the screen is lit until this person has seen that somebody needs help. A
 /// silent one lights nothing: whoever is the reason for it may look at this phone too.
-/// While their own SOS is in front it waits, as the sound does: there it would look like
-/// something about their own.
-Widget? _edgeLight(BuildContext context, WidgetRef ref, String path) {
-  final own = ref.watch(ownSosProvider).valueOrNull;
-  if (own != null && own.stage != SosStage.ended) {
-    final start = own.kind == SosKind.silent
-        ? Links.silentSos
-        : Links.emergency;
-    if (path == start || path.startsWith(Links.sos(own.id))) return null;
-  }
+Widget? _edgeLight(BuildContext context, WidgetRef ref) {
   final me = ref.watch(myMembershipsProvider);
   final isUnseen = ref
       .watch(othersInDangerProvider)
@@ -132,4 +124,13 @@ Widget? _edgeLight(BuildContext context, WidgetRef ref, String path) {
             sos.responseOf(me[sos.familyId] ?? '')?.seenAt == null,
       );
   return isUnseen ? const FbEmergencyEdge() : null;
+}
+
+/// On the page of the own SOS the light waits, as the sound does. There it would look
+/// like something about their own.
+bool _isOwnInFront(WidgetRef ref, String path) {
+  final own = ref.watch(ownSosProvider).valueOrNull;
+  if (own == null || own.stage == SosStage.ended) return false;
+  final start = own.kind == SosKind.silent ? Links.silentSos : Links.emergency;
+  return path == start || path.startsWith(Links.sos(own.id));
 }
