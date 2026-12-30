@@ -68,7 +68,7 @@
   "healthNote": "Note",
   "healthMedicines": "Medicines",
   "healthMedicinesHidden": "Medicines are not on the card",
-  "healthAddBlood": "Add your blood group",
+  "healthAddBlood": "Add your blood type",
   "@healthAddBlood": {
     "description": "Only for oneself and for people one fills it in for, so without “your” where the language allows it."
   },
@@ -88,7 +88,7 @@
   "@healthWaiting": {
     "description": "On the card that somebody filled in for another."
   },
-  "healthBlood": "Blood group",
+  "healthBlood": "Blood type",
   "healthBloodSure": "Only choose what you’re sure of.",
   "healthBloodUnknown": "I don’t know",
   "@healthBloodUnknown": {
