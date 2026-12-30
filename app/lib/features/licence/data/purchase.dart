@@ -18,23 +18,34 @@ enum PurchaseStep {
   paid,
 }
 
-/// What the subscription costs here. Asks the store again when it is invalidated.
-final offerProvider = FutureProvider.autoDispose<Offer>((ref) {
+/// What this phone knows of a purchase before our server does.
+typedef Purchase = ({PurchaseStep step, Product product});
+
+/// What it costs here. Asks the store again when it is invalidated.
+final offerProvider = FutureProvider.autoDispose.family<Offer, Product>((
+  ref,
+  product,
+) {
   final id = ref.watch(licenceProvider.select((licence) => licence?.id));
   if (id == null || id.isEmpty) throw const ShopError(ShopProblem.offline);
-  return ref.watch(shopProvider).offer(id);
+  return ref.watch(shopProvider).offer(id, product);
 });
 
-/// Buys the subscription and sees to it that our server hears of it, also when the
+/// What this person is offered. Never both, so that nobody has to choose.
+final productProvider = Provider<Product>(
+  (ref) => ref.watch(paysOnceProvider) ? Product.year : Product.subscription,
+);
+
+/// Buys and sees to it that our server hears of it, also when the
 /// internet or the app ends in between.
 ///
 /// The app never opens itself because the store says "paid". It asks the server, and
 /// `licenceProvider` changes when that says so.
-final purchaseProvider = NotifierProvider<PurchaseController, PurchaseStep?>(
+final purchaseProvider = NotifierProvider<PurchaseController, Purchase?>(
   PurchaseController.new,
 );
 
-class PurchaseController extends Notifier<PurchaseStep?> {
+class PurchaseController extends Notifier<Purchase?> {
   static const _key = 'user.purchase';
 
   /// Paying in cash takes up to three days. Whatever has not arrived by then was given up.
@@ -52,7 +63,7 @@ class PurchaseController extends Notifier<PurchaseStep?> {
   LicenceController get _licence => ref.read(licenceProvider.notifier);
 
   @override
-  PurchaseStep? build() {
+  Purchase? build() {
     ref
       ..onDispose(() => _pause?.cancel())
       ..watch(accountKeyProvider)
@@ -64,12 +75,12 @@ class PurchaseController extends Notifier<PurchaseStep?> {
   }
 
   /// Opens the window of the store. Throws a [ShopError].
-  Future<Checkout> buy() async {
+  Future<Checkout> buy(Product product) async {
     final id = _id;
     _isInStore = true;
-    await _set(PurchaseStep.begun);
+    await _set((step: PurchaseStep.begun, product: product));
     try {
-      return await _keep(await _shop.buy(id));
+      return await _keep(await _shop.buy(id, product), product);
     } on ShopError {
       await _set(null);
       rethrow;
@@ -80,9 +91,10 @@ class PurchaseController extends Notifier<PurchaseStep?> {
 
   /// Looks for what was bought before with the store account of this phone. Throws a
   /// [ShopError].
-  Future<Checkout> restore() async => _keep(await _shop.restore(_id));
+  Future<Checkout> restore() async =>
+      _keep(await _shop.restore(_id), Product.subscription);
 
-  /// The person wants to pay in another way than the one that is still on its way.
+  /// The person wants to begin again instead of waiting.
   Future<void> forget() => _set(null);
 
   /// Goes on with what was begun: at every start, with every return to the page and when
@@ -96,7 +108,7 @@ class PurchaseController extends Notifier<PurchaseStep?> {
       await _shop.report(id);
       await _licence.refresh();
       // The store has nothing either: the window was closed without buying.
-      if (state == PurchaseStep.begun) await _set(null);
+      if (state?.step == PurchaseStep.begun) await _set(null);
     } on ShopError {
       // Tried again the next time.
     } on ApiError {
@@ -109,13 +121,13 @@ class PurchaseController extends Notifier<PurchaseStep?> {
     return id.isEmpty ? throw const ShopError(ShopProblem.offline) : id;
   }
 
-  Future<Checkout> _keep(Checkout checkout) async {
+  Future<Checkout> _keep(Checkout checkout, Product product) async {
     switch (checkout) {
       case Checkout.paid:
-        await _set(PurchaseStep.paid);
+        await _set((step: PurchaseStep.paid, product: product));
         await _confirm();
       case Checkout.waits:
-        await _set(PurchaseStep.waits);
+        await _set((step: PurchaseStep.waits, product: product));
       case Checkout.cancelled || Checkout.elsewhere || Checkout.nothing:
         await _set(null);
     }
@@ -139,22 +151,26 @@ class PurchaseController extends Notifier<PurchaseStep?> {
     }
   }
 
-  Future<void> _set(PurchaseStep? step) async {
-    state = step;
-    await ref
-        .read(settingsStoreProvider)
-        .set(
-          _key,
-          step == null ? null : '${step.name} ${timeToJson(clock.now())}',
-        );
+  Future<void> _set(Purchase? purchase) async {
+    state = purchase;
+    final words = switch (purchase) {
+      null => null,
+      (:final step, :final product) =>
+        '${step.name} ${product.name} ${timeToJson(clock.now())}',
+    };
+    await ref.read(settingsStoreProvider).set(_key, words);
   }
 
-  PurchaseStep? _known() {
-    final [name, ...rest] = (ref.read(settingsStoreProvider)[_key] ?? '').split(
-      ' ',
-    );
-    final at = DateTime.tryParse(rest.firstOrNull ?? '');
-    if (at == null || clock.now().difference(at) > _keeps) return null;
-    return PurchaseStep.values.asNameMap()[name];
+  Purchase? _known() {
+    final words = (ref.read(settingsStoreProvider)[_key] ?? '').split(' ');
+    if (words case [final name, final what, final time]) {
+      final step = PurchaseStep.values.asNameMap()[name];
+      final product = Product.values.asNameMap()[what];
+      final at = DateTime.tryParse(time);
+      if (step == null || product == null || at == null) return null;
+      if (clock.now().difference(at) > _keeps) return null;
+      return (step: step, product: product);
+    }
+    return null;
   }
 }

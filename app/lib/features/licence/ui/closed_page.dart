@@ -11,32 +11,39 @@ import 'package:flutter/services.dart';
 /// There is nothing to close, but the way to one's data, to help and out stays open, and
 /// so does SOS.
 class ClosedPage extends StatelessWidget {
-  const ClosedPage(this.licence, this.desk, {required this.step, super.key});
+  const ClosedPage(
+    this.licence,
+    this.desk, {
+    required this.purchase,
+    super.key,
+  });
 
   final Licence licence;
   final Desk desk;
 
-  /// Of a payment that is on its way.
-  final PurchaseStep? step;
+  /// A payment that is on its way.
+  final Purchase? purchase;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final (title, line) = switch (step) {
-      PurchaseStep.waits => (l10n.licencePendingTitle, l10n.licencePendingLine),
-      PurchaseStep.paid => (l10n.licencePaidTitle, l10n.licencePaidLine),
-      _ => (l10n.licenceOffTitle, licence.overIn(l10n, context.format)),
-    };
-    if (step case final step?) {
+    if (purchase case final purchase?) {
+      final words = purchase.words(
+        l10n,
+        isOpen: false,
+        isChild: desk.isForChild,
+      );
       return _page(
         context,
-        title: title,
-        line: line,
-        bottom: WaitingCounter(desk, step),
+        title: words.title,
+        line: words.line,
+        bottom: WaitingCounter(desk, purchase),
       );
     }
+    final title = l10n.licenceOffTitle;
+    final line = licence.overIn(l10n, context.format, desk.product);
     if (!desk.hasStore) {
-      return _page(context, title: title, line: line, bottom: const NoStore());
+      return _page(context, title: title, line: line, bottom: NoStore(desk));
     }
     return PrintPlace(
       print: SmallPrint(desk),
@@ -114,11 +121,16 @@ class _Gear extends StatelessWidget {
 /// The same for somebody with the big buttons: what is, what it needs, one button. Help
 /// stays where it always is.
 class BigClosedPage extends ConsumerWidget {
-  const BigClosedPage(this.licence, this.desk, {required this.step, super.key});
+  const BigClosedPage(
+    this.licence,
+    this.desk, {
+    required this.purchase,
+    super.key,
+  });
 
   final Licence licence;
   final Desk desk;
-  final PurchaseStep? step;
+  final Purchase? purchase;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -126,11 +138,6 @@ class BigClosedPage extends ConsumerWidget {
     final t = context.type;
     final c = context.colors;
     final number = ref.watch(emergencyNumberProvider).valueOrNull ?? '112';
-    final arrived = switch (step) {
-      PurchaseStep.waits => (l10n.licencePendingTitle, l10n.licencePendingLine),
-      PurchaseStep.paid => (l10n.licencePaidTitle, l10n.licencePaidLine),
-      _ => null,
-    };
     final large = t.heading.copyWith(fontWeight: FontWeight.w500);
     return RolledPage(
       bar: Row(
@@ -176,19 +183,17 @@ class BigClosedPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: FbSpace.item,
             children: [
-              if (arrived case (final title, final line)) ...[
-                Text(title, style: t.heading),
-                Text(line, style: large),
-                if (step case final step?) WaitingCounter(desk, step),
-              ] else if (!desk.hasStore)
-                NoStore(style: large)
+              if (purchase case final purchase?)
+                WaitingWords(desk, purchase, isOpen: false)
+              else if (!desk.hasStore)
+                NoStore(desk, style: large)
               else ...[
                 Padding(
                   padding: const EdgeInsets.only(bottom: FbSpace.x2),
-                  child: _Balanced(l10n.licenceNeeded, large),
+                  child: _Balanced(desk.product.needed(l10n), large),
                 ),
                 _BuyTile(desk),
-                _Balanced(l10n.licenceBigNote, t.body.tinted(c.inkSoft)),
+                _Balanced(desk.product.bigNote(l10n), t.body.tinted(c.inkSoft)),
               ],
               const SizedBox(height: FbSpace.item),
             ],
@@ -239,12 +244,12 @@ class _BuyTile extends StatelessWidget {
         borderRadius: FbRadius.cardAll,
         child: _Tile(
           icon: FbIcons.umbrella,
-          title: asksAgain ? l10n.coreRetry : l10n.licenceSubscribe,
+          title: asksAgain ? l10n.coreRetry : desk.product.buy(l10n),
           line: price == null
               ? asksAgain
                     ? l10n.licenceNoPrice
                     : null
-              : l10n.licencePerYear(price: context.format.isolate(price)),
+              : desk.product.priceLine(l10n, context.format.isolate(price)),
           fill: c.action,
           ink: c.onAction,
           isBusy: desk.isAsking || desk.isBuying,

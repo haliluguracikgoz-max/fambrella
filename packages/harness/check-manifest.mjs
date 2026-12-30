@@ -66,6 +66,7 @@ function check(xml) {
   for (const p of permissions) wrong(new RegExp(`(^|\\.)(${never.join('|')})$`).test(p), `permission ${p}`);
 
   wrong(/isMonitoringTool/.test(text), 'isMonitoringTool');
+  wrong(/com\.amazon\./.test(text), 'the store of Amazon');
   const telephony = tags('uses-feature').filter((f) => f.get('name') === 'android.hardware.telephony');
   wrong(telephony.some((f) => f.get('required') !== 'false'), 'android.hardware.telephony is required');
   wrong(permissions.includes('android.permission.SEND_SMS') && !telephony.length, 'SEND_SMS without telephony required="false"');

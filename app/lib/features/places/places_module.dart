@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fambrella/features/places/ui/place_screen.dart';
 import 'package:fambrella/features/places/ui/places_screen.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -15,13 +17,12 @@ final placesModule = FeatureModule(
   mapLayer: (context, ref) => [
     for (final place
         in ref.watch(placesProvider).valueOrNull?.value ?? const <Place>[])
-      MapPlace(
+      MapPlace.quiet(
         id: 'place-${place.id}',
         at: place.at,
-        radiusM: place.radiusM,
-        name: place.name,
+        name: context.format.place(place.name, place.kind),
         icon: place.kind.icon,
-        onTap: () => context.push(Links.place(place.id)),
+        onTap: () => unawaited(context.push(Links.place(place.id))),
       ),
   ],
   menu: [
