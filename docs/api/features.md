@@ -14,6 +14,7 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
 - `GET /members/:mid/history?day=` → `{ day, points: [[tSec, lat, lng, acc]], stays: [{ from, to, lat, lng, place: { id, name, kind } | null }], moves: [{ from, to, distanceM, motion }], availableFrom }`
   - `tSec` are Unix seconds, `day` is a day in the time zone of the caller, because the app shows every time on the clock of whoever reads it.
   - Only parts of the day that were shared exactly. An approximate part would betray the place through distances and stays, so it is a gap like any other.
+  - Moves may follow each other without a stay between them: a way falls apart where somebody changes between walking and riding, and both parts have the position and the time of the change. A walk has a line of its own from 5 minutes and 200 m on, waiting for the ride included; a shorter one belongs to the ride.
   - Kept are 30 days, for everybody. A day before `availableFrom`, the first day there is, answers 200 with empty lists.
 
 ## Places

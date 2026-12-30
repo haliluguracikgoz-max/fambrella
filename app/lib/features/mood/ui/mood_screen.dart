@@ -231,7 +231,7 @@ class _Reminder extends ConsumerWidget {
         );
       } on ApiError catch (e) {
         if (!context.mounted) return;
-        if (e.details['consent'] == null) {
+        if (e.details['consent'] == null || !context.isInFront) {
           return showFbToast(context, e.text(l10n));
         }
         // Taken back on another phone since.

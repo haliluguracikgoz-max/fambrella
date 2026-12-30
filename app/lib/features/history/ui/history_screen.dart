@@ -25,7 +25,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   static const _air = 48;
 
   /// Where the sheet can rest. The one in the middle is higher for a long message.
-  List<double> _sizes = const [0.28, _middle, 0.92];
+  late List<double> _sizes = _sizesWith(_middle);
+
+  List<double> _sizesWith(double middle) => [
+    0.28,
+    middle,
+    FbMapPage.highestSheet(context),
+  ];
 
   double _headerHeight = 0;
   double _contentHeight = 0;
@@ -45,6 +51,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _showAskedFor());
+  }
+
+  /// The window may be another one now, and with it what fits into the sheet.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fitMessage());
   }
 
   /// The moment somebody came for may stand further down in the list.
@@ -78,11 +91,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         MediaQuery.sizeOf(context).height;
     final middle = isMessage ? needed.clamp(_middle, 0.75) : _middle;
     final before = _sizes[1];
-    if ((middle - before).abs() < 0.002) return;
+    final highest = FbMapPage.highestSheet(context);
+    if ((middle - before).abs() < 0.002 && highest == _sizes.last) return;
     final rested = (_sheet.size - before).abs() < 0.01;
     final old = _cover;
     setState(() {
-      _sizes = [_sizes.first, middle, _sizes.last];
+      _sizes = _sizesWith(middle);
       _cover = _newCover();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {

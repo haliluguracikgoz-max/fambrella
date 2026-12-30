@@ -88,8 +88,10 @@ class FeatureModule {
   final RunningStrip? Function(WidgetRef ref)? strip;
 
   /// Lies above every page while somebody is signed in, for example the light at the
-  /// edge of the screen during an SOS. Return null when there is nothing.
-  final Widget? Function(BuildContext context, WidgetRef ref)? overlay;
+  /// edge of the screen during an SOS. `path` is the page in front. Return null when there
+  /// is nothing.
+  final Widget? Function(BuildContext context, WidgetRef ref, String path)?
+  overlay;
 
   /// When the app opens and somebody is signed in, and right after signing in.
   final Future<void> Function(Ref ref)? onStart;

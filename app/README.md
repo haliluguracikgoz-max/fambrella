@@ -51,6 +51,8 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
 
 `dart run tool/check.dart` reads `lib/features` and `lib/modules` for what the analyser cannot know, and the same runs with the tests: `left` and `right` that do not turn in Arabic, texts, colours and addresses written into the code, `Icons.`, `DateTime.now()`, a feature that imports another one, and a question for the location outside its page. Where it is meant, say why on the line or the one above: `// check:ignore a voice runs from left to right in every language`.
 
+It also follows every way through the source and finds what moves blindly once it has waited, for example for the server: `Navigator.of(context).pop()`, `context.go(…)`, a question or a page that opens. Meanwhile somebody may have called for help, and then it would close or cover the page of their own SOS. A sheet closes itself with `closeFbSheet(context)`, a page goes back with `fbGoBack(context)`, everything else goes through `whenInFront(context, () => …)`, which waits for its turn, or asks `context.isInFront` and gives up. What nobody has tapped on goes through `openByItself`. `showFbToast` looks by itself: above a page of an emergency only that page speaks, or whoever says `isAboutHelp`. A strip (`RunningStrip`) never lies above the running own SOS.
+
 A redirect of a route is written with `redirectWith((read, state) => …)`. go_router asks redirects in an error zone of its own, and a provider that is read there first and fails is never heard of again.
 
 ## Parts of the app that a build can leave out

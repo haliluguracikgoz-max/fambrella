@@ -33,7 +33,7 @@ class _NameSheetState extends ConsumerState<NameSheet> {
     });
     try {
       await ref.read(sessionProvider.notifier).updateMe({'displayName': name});
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) closeFbSheet(context);
     } on ApiError catch (e) {
       if (!mounted) return;
       setState(() {

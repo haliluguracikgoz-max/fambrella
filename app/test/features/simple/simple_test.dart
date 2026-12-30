@@ -123,6 +123,21 @@ void main() {
       expect(find.text('Haber verilemedi, tekrar dene'), findsNothing);
     });
 
+    testApp('nor while it is stopped on all phones', (tester, app) async {
+      bigButtons(
+        app,
+        change: {
+          for (final id in everybody)
+            if (id != 'nermin') id: {'presence': presenceJson('paused')},
+        },
+      );
+      await open(tester, app);
+      await tester.tap(find.text('İyiyim'));
+      await tester.settle();
+      expect(find.text('Ailene haber verildi'), findsNothing);
+      expect(find.text('Ailen sonra görecek'), findsOneWidget);
+    });
+
     testApp('while everybody has the app off nobody is told now', (
       tester,
       app,

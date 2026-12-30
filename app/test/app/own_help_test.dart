@@ -253,6 +253,42 @@ void main() {
     });
   });
 
+  group('the light for somebody else waits while the own SOS is in front', () {
+    for (final (kind, pages) in [
+      (SosKind.sos, [Links.sos('sos-1'), Links.emergency]),
+      (SosKind.silent, [Links.silentSos, '${Links.sos('sos-1')}/end']),
+    ]) {
+      testApp('${kind.name}, and is there again beside it', (
+        tester,
+        app,
+      ) async {
+        await app.open(tester);
+        app
+          ..runsSos(kind: kind)
+          ..knowsOf([sosJson()]);
+        app.server.emit('sos.changed', {'id': 'sos-zeynep'});
+        await tester.settle();
+        expect(find.byType(FbEmergencyEdge), findsOneWidget);
+        for (final page in pages) {
+          app.router.go(page);
+          await tester.settle();
+          expect(app.path, page);
+          expect(find.byType(FbEmergencyEdge), findsNothing, reason: page);
+          app.router.go(Links.home);
+          await tester.settle();
+          expect(find.byType(FbEmergencyEdge), findsOneWidget);
+        }
+        // Whoever looks at the one of the other person still sees it lit until they have
+        // seen it, and an own one that is over keeps nothing back.
+        app.router.go(Links.emergency);
+        await tester.settle();
+        app.phone.alert.setSos(null);
+        await tester.settle();
+        expect(find.byType(FbEmergencyEdge), findsOneWidget);
+      });
+    }
+  });
+
   testApp('an answer from another phone closes no page of an emergency', (
     tester,
     app,

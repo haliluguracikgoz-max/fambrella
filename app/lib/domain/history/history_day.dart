@@ -162,6 +162,18 @@ class HistoryDay {
       ? known.last
       : null;
 
+  /// When whoever is still on the way set off: first on foot, then by bus.
+  DateTime? get onTheWaySince {
+    if (latest is! Move) return null;
+    var first = known.length - 1;
+    while (first > 0 &&
+        known[first - 1] is Move &&
+        !known[first].from.isAfter(known[first - 1].to)) {
+      first--;
+    }
+    return known[first].from;
+  }
+
   /// Where somebody was from the first to the last minute, with nothing unknown.
   Stay? get wholeDay => switch (known) {
     [final Stay stay] when beganBefore(stay) && goesOn(stay) => stay,
