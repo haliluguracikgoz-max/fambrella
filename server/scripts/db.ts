@@ -66,7 +66,7 @@ interface Entry {
  * How many migrations the live server has: they are never touched again. What changes the tables after them stands in
  * one more file, which is written anew each time until it is live as well. Whoever deploys raises this number.
  */
-const LIVE = 1;
+const LIVE = 2;
 const A_DAY = 86_400_000;
 
 /** The format `drizzle-orm` reads: files of statements and a journal that lists them. */

@@ -18,5 +18,9 @@
   "homeSwitchOn": "Korumayı aç",
   "homeAlone": "Şemsiyenin altında yer var",
   "homeAloneBody": "Aileden biri katılınca burada birbirinizi görürsünüz.",
-  "homeAloneInvite": "Aileden birini davet et"
+  "homeAloneInvite": "Aileden birini davet et",
+  "homeKept": "{n, plural, other{{names} için yer hazır}}",
+  "homeKeptNameless": "{n, plural, one{Davet hazır} other{Davetler hazır}}",
+  "homeKeptBody": "Katılınca burada birbirinizi görürsünüz.",
+  "homeKeptOpen": "{n, plural, one{Daveti aç} other{Davetleri aç}}"
 }

@@ -34,6 +34,27 @@ test('half of what the shop needs is a mistake, and without it the server starts
   expect(readEnv({ ...half, REVENUECAT_KEY: 'key' })).toMatchObject({ ...half, REVENUECAT_KEY: 'key' });
 });
 
+test('the two settings for a test are off, and nobody can forget them', () => {
+  const now = new Date('2026-12-30T12:00:00.000Z');
+  const read = (source: Record<string, string>) => readEnv({ ...production, ...source }, now);
+  expect(read({ LICENCE_OPEN_UNTIL: '', LICENCE_TEST_PURCHASES: '' })).toMatchObject({
+    LICENCE_OPEN_UNTIL: undefined,
+    LICENCE_TEST_PURCHASES: false,
+  });
+  expect(read({ LICENCE_OPEN_UNTIL: '2027-02-15', LICENCE_TEST_PURCHASES: 'true' })).toMatchObject({
+    LICENCE_OPEN_UNTIL: new Date('2027-02-15T00:00:00.000Z'),
+    LICENCE_TEST_PURCHASES: true,
+  });
+  // One that is over does no harm, and the server has to start.
+  expect(() => read({ LICENCE_OPEN_UNTIL: '2026-12-01' })).not.toThrow();
+  expect(() => read({ LICENCE_OPEN_UNTIL: '2027-02-28' })).not.toThrow();
+  expect(() => read({ LICENCE_OPEN_UNTIL: '2027-03-01' })).toThrow('more than 60 days');
+  for (const wrong of ['2027-02-30', '15.02.2027', 'true']) {
+    expect(() => read({ LICENCE_OPEN_UNTIL: wrong }), wrong).toThrow('LICENCE_OPEN_UNTIL');
+  }
+  expect(() => read({ LICENCE_TEST_PURCHASES: 'yes' })).toThrow('LICENCE_TEST_PURCHASES');
+});
+
 test('the accounts for the testers of the shops are read strictly, and an error does not repeat them', () => {
   const read = (text: string) => readEnv({ REVIEW_ACCOUNTS: text }).REVIEW_ACCOUNTS;
   expect(

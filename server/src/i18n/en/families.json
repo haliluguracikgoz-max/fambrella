@@ -50,5 +50,7 @@
   "@cannotOwn": "Handing over to a child, a caregiver or somebody who has not joined yet.",
   "cannotOwn": "You can hand the family over only to an admin, an adult or an older relative who has joined.",
   "@nameFirst": "Somebody without a name wants to found or join a family.",
-  "nameFirst": "Enter your name first. It's how your family will see you."
+  "nameFirst": "Enter your name first. It's how your family will see you.",
+  "@adultsFound": "Somebody of 13 to 17 wants to found a family. What they can do instead.",
+  "adultsFound": "Only someone aged 18 or over can set up a family. Ask an adult to set it up and invite you."
 }

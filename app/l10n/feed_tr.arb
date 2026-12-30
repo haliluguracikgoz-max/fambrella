@@ -51,6 +51,6 @@
   "feedJoined": "{n, plural, =1{Aileye katıldı} other{Aileye katıldılar}}",
   "feedMemberLeft": "Aileden ayrıldı",
   "feedMemberRemoved": "Aileden çıkarıldı",
-  "feedNewRole": "{role, select, owner{Artık aile kurucusu} admin{Artık yönetici} adult{Artık yetişkin} elder{Artık aile büyüğü} child{Yeni rolü: 13–17 yaş} caregiver{Artık bakıcı} other{Yeni bir rolü var}}",
+  "feedNewRole": "{role, select, owner{Artık ana yönetici} admin{Artık yönetici} adult{Artık yetişkin} elder{Artık aile büyüğü} child{Yeni rolü: 13–17 yaş} caregiver{Artık bakıcı} other{Yeni bir rolü var}}",
   "feedPlaceAdded": "{n, plural, =1{Yeni yer} other{{n} yeni yer}}"
 }
