@@ -31,7 +31,7 @@ const list = (k) => {
 
 const zeynep = (k, foot, { quiet = false } = {}) => {
   const { t } = k;
-  return `${k.statusbar('14:05')}<div class="page">${talkBar(k, k.avatar('zeynep', { size: 36 }), 'Zeynep', t('Okulda, 5 saattir', 'At school for 5 hr'), k.iconButton('phone'))}
+  return `${k.statusbar('14:05')}<div class="page">${talkBar(k, k.avatar('zeynep', { size: 36 }), 'Zeynep', t('Okul, 5 saattir', 'School, for 5 hr'), k.iconButton('phone'))}
     <div class="talk"${quiet ? ' style="opacity:.32"' : ''}>
       <p class="caption soft center">${t('Bugün', 'Today')}</p>
       ${said(k, null, '08:26', t('Geldim', 'I’m here'))}

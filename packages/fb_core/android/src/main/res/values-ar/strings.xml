@@ -39,8 +39,10 @@
     <string name="fb_core_service_offline_text">لا يمكن أن تصل صفّارة الإنذار ونداءات الاستغاثة إلى هذا الهاتف الآن.</string>
     <string name="fb_core_stopped">هذا الهاتف غير متصل بعائلتك</string>
     <string name="fb_core_stopped_text">أوقف نظام Android الاتصال. اضغط لإعادة الاتصال.</string>
-    <string name="fb_core_revoked">انتهت جلستك على هذا الهاتف</string>
-    <string name="fb_core_revoked_text">لم تعد عائلتك قادرة على الوصول إليك هنا. افتح التطبيق وسجّل الدخول من جديد.</string>
+    <string name="fb_core_ended">الحماية متوقفة. هل نعيد تشغيلها؟</string>
+    <string name="fb_core_ended_start">إعادة التشغيل</string>
+    <string name="fb_core_revoked">لم يعد Fambrella يحمي هذا الهاتف</string>
+    <string name="fb_core_revoked_text">أُنهيت جلستك من مكان آخر. اضغط لتسجيل الدخول من جديد.</string>
 
     <!-- After a button in a notification was pressed -->
     <string name="fb_core_action_sending">جارٍ الإرسال</string>

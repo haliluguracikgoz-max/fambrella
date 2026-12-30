@@ -1,6 +1,8 @@
 import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { deviceCalls, devices, deviceState, type Device, type DeviceState } from '../db/schema/index.ts';
 import type { Ctx } from './ctx.ts';
+import type { DeviceCaller } from './identity.ts';
+import type { Battery } from './shapes.ts';
 import { later, plus } from './time.ts';
 
 declare module './jobs.ts' {
@@ -28,6 +30,10 @@ export type News = Partial<
   >
 >;
 
+/** What a phone says about its battery, as it is stored. Null: it does not know. */
+export const batteryNews = (battery: Battery | null): News =>
+  battery ? { batteryPct: battery.pct, batteryCharging: battery.charging } : {};
+
 /** The devices of a person and what they last said about themselves. */
 export interface Phones {
   /**
@@ -52,7 +58,10 @@ export interface Phones {
   state(device: { id: string }): Promise<DeviceState | null>;
   /** Any sign of life, with what the phone said. */
   heard(device: { id: string; userId: string }, news?: News): Promise<void>;
-  poweredOff(device: { id: string; userId: string }, at: Date): Promise<void>;
+  /** The time zone the phone is in. The person is where their main device is. */
+  inTimezone(device: DeviceCaller, timezone: string): Promise<void>;
+  /** Its last words. `battery` is often what explains them. */
+  poweredOff(device: { id: string; userId: string }, at: Date, battery: Battery | null): Promise<void>;
   /** The person stopped the protection on this device, or started it again. An older call that comes late is ignored. */
   pause(device: { id: string; userId: string }, change: { at: Date; paused: boolean }): Promise<void>;
   /** A new sign-in on this device: what it said before means nothing any more. */
@@ -241,8 +250,13 @@ export function createPhones(ctx: Ctx): Phones {
       await ctx.presence.changed(userId);
     },
 
-    async poweredOff(device, at) {
-      await change(device.id, () => ({ poweredOffAt: at }));
+    async inTimezone(device, timezone) {
+      if (timezone === device.timezone || !(await phones.isMain(device))) return;
+      await ctx.accounts.setTimezone(device.userId, timezone);
+    },
+
+    async poweredOff(device, at, battery) {
+      await change(device.id, () => ({ ...batteryNews(battery), poweredOffAt: at }));
       if (await phones.isMain(device)) await ctx.presence.changed(device.userId);
     },
 

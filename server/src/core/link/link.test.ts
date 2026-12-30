@@ -61,14 +61,11 @@ describe('delivery', () => {
     expect(names(ayse)).toEqual(['can', 'elif', 'new']);
   });
 
-  test('a long queue arrives completely and in order', async () => {
+  test('a long queue arrives completely and in order, even if all of it was made in the same moment', async () => {
     const ayse = await alone();
     await ayse.phone.offline();
     const all = Array.from({ length: 250 }, (_, i) => i);
-    for (const i of all) {
-      await send(ayse, String(i));
-      await clock.jump('1s');
-    }
+    for (const i of all) await send(ayse, String(i));
     await ayse.phone.online();
     expect(names(ayse)).toEqual(all.map(String));
   });
@@ -147,7 +144,7 @@ describe('the protocol', () => {
       live: null,
     });
     await ayse.phone.say({ type: 'network', network: 'cellular', keepaliveSec: 100_000 });
-    await clock.advance('14m');
+    await clock.advance('7m');
     expect(ayse.phone.frames.filter((frame) => frame.type === 'ping')).toHaveLength(0);
     await clock.advance('1m');
     expect(ayse.phone.frames.filter((frame) => frame.type === 'ping')).toHaveLength(1);

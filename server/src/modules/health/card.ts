@@ -12,7 +12,7 @@ import {
   type HealthFacts,
 } from '../../db/schema/index.ts';
 import { medicinesOf } from '../meds/meds.ts';
-import { askConsent, consents, hasAgreed } from './consent.ts';
+import { askConsent, hasAgreed } from './consent.ts';
 import { eachOnce, type HealthCard, type NewHealthCard } from './shapes.ts';
 import { authorsFor } from './waiting.ts';
 
@@ -102,7 +102,7 @@ export async function writeCard(
   ctx.access.require(me, 'health.edit', person);
   const isMine = me.id === person.id;
   const facts = factsOf(card);
-  if (isMine && !isEmpty(facts)) await consents(ctx).require(person.userId, 'health');
+  if (isMine && !isEmpty(facts)) await ctx.consents.require(person.userId, 'health');
   const agreed = await hasAgreed(ctx, person.userId);
 
   await ctx.db.transaction(async (tx) => {

@@ -106,6 +106,25 @@ void main() {
     ]);
   });
 
+  test('the app can ask whether the server signed this phone out', () async {
+    answer((_) => true);
+    expect(await FbCore.instance.signedOutElsewhere(), isTrue);
+    // An older native part has no answer. That must not send anybody to sign-in.
+    answer((_) => null);
+    expect(await FbCore.instance.signedOutElsewhere(), isFalse);
+    expect(calls.map((c) => c.method).toSet(), {'signedOutElsewhere'});
+  });
+
+  test('a page can stay unreadable in the list of recent apps', () async {
+    answer((_) => null);
+    await FbCore.instance.keepPrivate(true);
+    await FbCore.instance.keepPrivate(false);
+    expect(calls.map((c) => '${c.method} ${c.arguments}'), [
+      'keepPrivate true',
+      'keepPrivate false',
+    ]);
+  });
+
   test('events are read by kind and unknown ones are ignored', () {
     expect(
       FbCore.parseEvent({'kind': 'link', 'link': '/sos/1'}),
