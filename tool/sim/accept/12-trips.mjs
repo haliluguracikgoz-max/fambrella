@@ -101,7 +101,8 @@ export default feature(12, 'Trips', ({ proves }) => {
     assert.equal((await tripOf(mehmet, trip)).status, 'late');
     for (const { phone } of [mehmet, zeynep]) phone.envelopes.clear();
     await world.pass('6 min');
-    for (const person of [mehmet, zeynep]) await person.hears(null, 'Kütüphane');
+    await mehmet.hears(null, 'Zeynep', 'kapandı');
+    await zeynep.hears(null, 'kapandı');
     assert.equal((await tripOf(mehmet, trip)).status, 'ended');
     assert.deepEqual(await mehmet.list('/trips?status=active'), []);
   });

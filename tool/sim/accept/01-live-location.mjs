@@ -43,9 +43,11 @@ export default feature(1, 'Live location, mutual and per person', ({ proves, onP
       await ayse.phone.goTo(spot, { motion: 'walking' });
       await world.pass('10 min');
     }
-    await ayse.share(mehmet, 'precise');
     near((await zeynep.locates(ayse)).point, AT.kadikoy);
-    near((await mehmet.locates(ayse)).point, AT.home);
+    ayse.phone.put(AT.shore, { motion: 'walking' });
+    await ayse.share(mehmet, 'precise');
+    hides(await mehmet.get('/locations'), AT.market, AT.kadikoy);
+    await soon(async () => near((await mehmet.locates(ayse)).point, AT.shore));
     hides(await mehmet.get(`/members/${ayse.id}/history?day=${world.today()}`), AT.market, AT.kadikoy);
   });
 

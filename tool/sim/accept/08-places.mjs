@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
 import { Track, shift } from '../lib/geo.mjs';
-import { AT, PLACES, wordsOf } from './stage.mjs';
+import { AT, PLACES } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child' };
 const SCHOOL = { ...PLACES.school, radiusM: 150 };
@@ -54,12 +54,12 @@ export default feature(8, 'Arrivals and departures', ({ proves }) => {
     await wants(mehmet, school, zeynep, { arrive: false });
     await zeynep.phone.goTo(AT.school);
     await world.pass('2 min', { step: '30 s' });
-    assert.match(wordsOf(await ayse.hears('arrivals', 'Zeynep')), /Okul/);
+    await ayse.hears('arrivals', 'Zeynep', 'Okul');
     await mehmet.hearsNothing('arrivals');
     await world.pass('1 h');
     await zeynep.phone.goTo(AT.home);
     await world.pass('2 min', { step: '30 s' });
-    assert.match(wordsOf(await mehmet.hears('arrivals', 'Zeynep')), /Okul/);
+    await mehmet.hears('arrivals', 'Zeynep', 'Okul');
     await ayse.hearsNothing('arrivals');
   });
 

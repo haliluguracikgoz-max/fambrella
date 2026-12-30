@@ -158,6 +158,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private val signing = Mutex()
     private val checking = Mutex()
     private val clearing = CopyOnWriteArrayList<suspend () -> Unit>()
+    private val preparing = CopyOnWriteArrayList<suspend () -> Unit>()
 
     override val session: StateFlow<DeviceSession?> = _session.asStateFlow()
     override val paused: StateFlow<Boolean> = _paused.asStateFlow()
@@ -223,9 +224,10 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                 awake("ping") {
                     // Without the right to exact alarms a reminder is aimed at anew with every look.
                     if (!alarms.canBeExact()) reminders.look()
-                    vitals.ifDue(tolerance)
-                    keeper.catchUp()
                     outbox.look()
+                    keeper.catchUp()
+                    // Comes last, because it may have to wait for older news.
+                    vitals.ifDue(tolerance)
                 }
             }
 
@@ -423,6 +425,10 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         object : Vitals.Host, Notes by diary {
             override fun config(): DeviceConfig? = keeper.config.value
 
+            override suspend fun prepare() {
+                for (block in preparing) step { block() }
+            }
+
             override fun facts(): JsonObject {
                 // Somebody may have changed something in the settings of Android.
                 guards.look()
@@ -458,6 +464,10 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     override fun signOfLife(why: String) {
         if (active) vitals.now(why)
+    }
+
+    override fun beforeSignOfLife(block: suspend () -> Unit) {
+        preparing += block
     }
 
     /** The app wants to be sure that everything is up to date. */
@@ -1229,7 +1239,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
             diary.note("awake", locks.time.text())
             locks.time.restart()
         }
-        vitals.ifDue(LOOK_TOLERANCE_MS)
+        // On its own, because it may take longer than Android gives an alarm. The service keeps the process alive.
+        scope.launch { vitals.ifDue(LOOK_TOLERANCE_MS) }.join()
     }
 
     /**

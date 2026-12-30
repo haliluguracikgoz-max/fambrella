@@ -1,1 +1,12 @@
-{}
+{
+  "askTitle": "{name} a saisi des informations de santé pour vous",
+  "askBody": "Pouvons-nous les garder ? Tant que vous n’avez pas dit oui, personne ne les voit et aucun rappel n’arrive.",
+  "yesTitle": "{name} a donné son accord",
+  "yesBody": "Les informations de santé que vous avez saisies sont enregistrées.",
+  "yesBodyMeds": "Les informations de santé que vous avez saisies sont enregistrées. Les rappels de médicaments ont commencé.",
+  "noTitle": "{name} ne veut pas que ses informations de santé soient gardées",
+  "noBody": "Ce que vous aviez saisi est supprimé.",
+  "noBodyMeds": "Ce que vous aviez saisi est supprimé. Il n’y aura pas de rappels.",
+  "changedTitle": "{name} a mis à jour votre fiche médicale",
+  "changedBody": "Jetez un œil pour vérifier que tout est juste."
+}
