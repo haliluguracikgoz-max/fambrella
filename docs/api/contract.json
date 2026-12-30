@@ -21624,6 +21624,7 @@
   "sos.reach": [
    "coming",
    "comingAt",
+   "complete",
    "reached",
    "seen",
    "sosId",
