@@ -41,7 +41,8 @@ class _SharingPageState extends ConsumerState<SharingPage> {
   /// internet went away.
   Map<String, ShareMode> get _given => {
     for (final share
-        in ref.read(sharesProvider).valueOrNull?.value ?? const <MemberShare>[])
+        in ref.read(sharesProvider).valueOrNull?.value.items ??
+            const <MemberShare>[])
       if (share.mine.isChosen) share.memberId: share.mine.mode,
   };
 
@@ -100,13 +101,11 @@ class _SharingPageState extends ConsumerState<SharingPage> {
     final api = ref.read(apiProvider);
     try {
       await ref.read(sharesProvider.notifier).change(
-        (shares) => [
-          for (final share in shares)
-            switch (answers[share.memberId]) {
-              final mode? => share.withMine(mode),
-              null => share,
-            },
-        ],
+        (shares) => answers.entries.fold(
+          shares,
+          (shares, answer) =>
+              shares.after(ShareChange(answer.value), memberId: answer.key),
+        ),
         () async {
           for (final MapEntry(key: id, value: mode) in answers.entries) {
             await api.put('/families/${family.id}/shares/$id', {
