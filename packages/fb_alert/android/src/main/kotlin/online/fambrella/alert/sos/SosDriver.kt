@@ -1,0 +1,286 @@
+package online.fambrella.alert.sos
+
+import android.util.Log
+import java.time.Instant
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import online.fambrella.alert.Moment
+import online.fambrella.alert.sos.SosRecord.Sms
+import online.fambrella.core.LocPoint
+import online.fambrella.core.OwnSos
+import online.fambrella.core.SosEnd
+import online.fambrella.core.SosKind
+
+/** What an SOS needs from the phone. [PhoneWorld] is the real one, the tests play it. */
+internal interface SosWorld {
+    /** The clock that waiting is measured with. */
+    fun now(): Moment
+
+    /** The time on the server's clock. */
+    fun time(): Instant
+
+    fun setup(): SosSetup
+
+    suspend fun load(): JsonObject?
+
+    /** Returns when it is safely on disk. Null deletes it. */
+    suspend fun save(record: JsonObject?)
+
+    /** Hands the call to the queue; it takes the place of an earlier one that was not sent yet. */
+    suspend fun tell(id: String, body: JsonObject)
+
+    /** Withdraws a start that was not sent yet and says that it is over. */
+    suspend fun tellEnd(id: String, reason: SosEnd)
+
+    /** Whether the queue still has a call for this SOS. */
+    suspend fun isTelling(id: String): Boolean
+
+    /** The newest position there is, without waiting. */
+    fun place(): LocPoint?
+
+    /** Looks for a fresh position for some seconds. */
+    suspend fun findPlace(): LocPoint?
+
+    /** Whether the phone can send SMS by itself. */
+    val direct: Boolean
+
+    /** Airplane mode. */
+    val radioOff: Boolean
+
+    /** Hands a message to the phone network and returns the number of its parts. The result comes back as an event. */
+    fun send(record: SosRecord, sms: Sms): Int
+
+    /** Keeps the phone awake for a while and wakes it up again at that time. Null: nothing to wait for. */
+    fun awake(record: SosRecord?, againMs: Long?)
+}
+
+/**
+ * Carries out what [SosPlan] says, one step after the other and always in this order: remember, then do. Everything
+ * that happens comes in from any thread, changes the record at once and wakes the loop.
+ */
+internal class SosDriver(private val world: SosWorld, private val scope: CoroutineScope) {
+    private val record = MutableStateFlow<SosRecord?>(null)
+    private val kick = Channel<Unit>(Channel.CONFLATED)
+    private val restored = CompletableDeferred<Unit>()
+    private var saved: SosRecord? = null
+    private var search: Job? = null
+
+    /** The SOS as the native screens show it, also for a while after its end. */
+    val current: StateFlow<SosRecord?> = record
+
+    /** For the other plugins: null as soon as it is over. */
+    val sos = MutableStateFlow<OwnSos?>(null)
+
+    /** True while nothing on this phone may give the person away. */
+    val quiet = MutableStateFlow(false)
+
+    /** Messages that the person has to send from the SMS app. */
+    val byHand = MutableStateFlow<List<Sms>>(emptyList())
+
+    /** Reads what was left over, then works for as long as the process lives. */
+    suspend fun run() {
+        SosRecord.parse(attempt { world.load() })?.let { stored ->
+            saved = stored
+            // A call that got lost with the process is made again.
+            val lost = !stored.over && stored.accepted == null && attempt { world.isTelling(stored.id) } != true
+            synchronized(this) { set(if (lost) stored.copy(told = null) else stored) }
+            if (!stored.over && !SosPlan.isFresh(stored)) look()
+        }
+        restored.complete(Unit)
+        while (true) {
+            val againMs = step()
+            withTimeoutOrNull(againMs ?: Long.MAX_VALUE) { kick.receive() }
+        }
+    }
+
+    /** Waits until an SOS from before a restart is known again. */
+    suspend fun awaitRestored() = restored.await()
+
+    /** Starts an SOS, or makes the running one louder, and returns its id. */
+    fun start(kind: SosKind, note: String?, id: String?, at: Instant?): String {
+        // Nobody may be asked to wait for help, but a second SOS next to a forgotten one helps nobody either.
+        if (!restored.isCompleted) runBlocking { withTimeoutOrNull(1500) { restored.await() } }
+        val asked = at ?: world.time()
+        val started = synchronized(this) {
+            val before = record.value
+            val running = before?.takeIf { !it.over }
+            // The next one starts before the server has heard that the last one is over.
+            before?.ending?.takeIf { !it.told }?.let { scope.launch { attempt { world.tellEnd(before.id, it.reason) } } }
+            val next = when {
+                running == null -> SosRecord(
+                    id = id ?: UUID.randomUUID().toString(), kind = kind, askedAt = asked, began = world.now(),
+                    note = note?.trim()?.take(NOTE)?.takeIf(String::isNotEmpty), point = world.place(),
+                )
+                kind == SosKind.Silent -> running
+                else -> SosPlan.louder(running, asked, world.now()).let { if (it.note == null && note != null) it.copy(note = note.take(NOTE)) else it }
+            }
+            set(next)
+            next
+        }
+        kick.trySend(Unit)
+        look()
+        return started.id
+    }
+
+    /** Ends the SOS with this id. One that is not from this phone is ended on the server alone. */
+    fun end(id: String, reason: SosEnd) {
+        if (record.value?.id == id) {
+            change { SosPlan.ended(it, reason, world.time(), world.now()) }
+        } else {
+            scope.launch { attempt { world.tellEnd(id, reason) } }
+        }
+    }
+
+    /** The server has taken the call. */
+    fun answered(id: String, answer: JsonElement?) =
+        change(id) { SosPlan.answered(it, answer, world.setup(), world.time(), world.now()) }
+
+    /** The server does not want the call. */
+    fun refused(id: String) = change(id) { SosPlan.refused(it) }
+
+    /** `sos.reach`. */
+    fun reached(data: JsonObject) = change { SosPlan.reached(it, data, world.setup(), world.now()) }
+
+    /** The server says that it is over. */
+    fun endedRemotely(id: String) = change(id) { SosPlan.ended(it, SosEnd.Safe, world.time(), world.now(), remote = true) }
+
+    /** The configuration names another SOS than ours, or none. Whether ours is over, only the server can say. */
+    fun doubted() = change { if (it.accepted != null && !it.over) it.copy(told = null) else it }
+
+    /** What became of a message. */
+    fun smsResult(id: String, key: String, state: Sms.State) = change(id) { SosPlan.result(it, key, state, world.now()) }
+
+    /** The person has sent a message from the SMS app, or at least opened it there. */
+    fun sentByHand(key: String) = change { SosPlan.result(it, key, Sms.State.Handed, world.now()) }
+
+    /** Airplane mode is off, or a SIM is ready again. */
+    fun radioBack() = change { SosPlan.radioBack(it) }
+
+    /** Something in the surroundings has changed: look whether there is something to do. */
+    fun wake() {
+        kick.trySend(Unit)
+    }
+
+    /** Forgets everything, on sign-out. */
+    suspend fun clear() {
+        synchronized(this) { set(null) }
+        saved = null
+        search?.cancel()
+        attempt { world.save(null) }
+        world.awake(null, null)
+    }
+
+    private suspend fun step(): Long? {
+        while (true) {
+            val around = SosPlan.Around(search?.isActive == true, world.direct, world.radioOff)
+            val next = synchronized(this) {
+                record.value?.let { r -> SosPlan.next(r, world.setup(), around, world.now()).also { set(it.record) } }
+            }
+            byHand.value = next?.byHand.orEmpty()
+            if (next == null) {
+                remember(null)
+                world.awake(null, null)
+                return null
+            }
+            remember(next.record)
+            val id = next.record.id
+            when {
+                next.done -> synchronized(this) { if (record.value == next.record) set(null) }
+                next.tellEnd -> {
+                    val reason = next.record.ending?.reason ?: SosEnd.Safe
+                    if (attempt { world.tellEnd(id, reason) } == null) delay(5000)
+                    else change(id) { it.copy(ending = it.ending?.copy(told = true)) }
+                }
+                next.tell -> {
+                    locate(id)
+                    val r = record.value?.takeIf { it.id == id } ?: continue
+                    val handed = attempt { world.tell(id, SosPlan.body(r)) } != null
+                    // A call that could not even be kept for later is as good as a server that says no.
+                    change(id) { (if (handed) it else SosPlan.refused(it)).copy(told = SosPlan.told(r, world.now())) }
+                }
+                next.send.isNotEmpty() -> next.send.forEach { send(id, it) }
+                else -> {
+                    world.awake(next.record, next.againMs)
+                    return next.againMs
+                }
+            }
+        }
+    }
+
+    private suspend fun send(id: String, sms: Sms) {
+        locate(id)
+        change(id) { SosPlan.sending(it, sms, world.now()) }
+        val r = record.value?.takeIf { it.id == id } ?: return
+        // On disk first: after a crash right here the message is tried again instead of being forgotten.
+        remember(r)
+        val parts = attempt { world.send(r, sms) }
+        change(id) { if (parts == null) SosPlan.result(it, sms.key, Sms.State.Waiting, world.now()) else SosPlan.cut(it, sms.key, parts) }
+    }
+
+    /** Takes the newest position, not the one from the beginning. */
+    private fun locate(id: String) {
+        world.place()?.let { point -> change(id) { SosPlan.located(it, point) } }
+    }
+
+    /** Looks for a fresh position until there is one, for about a minute. */
+    private fun look() {
+        if (search?.isActive == true) return
+        search = scope.launch {
+            repeat(6) {
+                val point = attempt { world.findPlace() }
+                val r = record.value?.takeIf { !it.over } ?: return@launch
+                if (point != null) change(r.id) { SosPlan.located(it, point) }
+                if (record.value?.let(SosPlan::isFresh) != false) return@launch
+            }
+        }.also { job -> job.invokeOnCompletion { wake() } }
+    }
+
+    private suspend fun remember(now: SosRecord?) {
+        if (now == saved) return
+        attempt { world.save(now?.toJson()) }
+        saved = now
+    }
+
+    /** A full disk or a broken service must never keep the next step from happening. */
+    private suspend fun <T> attempt(what: suspend () -> T): T? = try {
+        what()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w("FbAlert", "A step of the SOS failed: ${e.javaClass.simpleName}")
+        null
+    }
+
+    private fun change(id: String? = null, how: (SosRecord) -> SosRecord) {
+        synchronized(this) {
+            val r = record.value ?: return
+            if (id != null && r.id != id) return
+            val changed = how(r)
+            if (changed == r) return
+            set(changed)
+        }
+        kick.trySend(Unit)
+    }
+
+    private fun set(new: SosRecord?) {
+        record.value = new
+        quiet.value = new != null && !new.over && !new.loud
+        sos.value = new?.takeIf { !it.over }?.let { SosView.own(it, world.setup()) }
+    }
+
+    private companion object {
+        const val NOTE = 500
+    }
+}
