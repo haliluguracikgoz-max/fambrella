@@ -146,6 +146,8 @@ What nobody would expect:
 - A phone at rest sends one position in 15 minutes, on foot one in 45 seconds or 75 metres, in a car one in about 14 seconds. What waits is sent within two minutes, at once at a departure, an arrival and while somebody looks.
 - Positions leave the phone in the order in which they were recorded, geofence events and signs of life behind them, because the server reads a way only forwards. The one exception is an SOS of this phone: then the newest goes first.
 - The crash detector measures 100 times a second, but only while the phone drives: 500 metres after the first position faster than 10 km/h until the car has stood for some minutes.
+- Without a licence (`off`) the plugin lets go of everything by itself, whatever else the configuration says: no positions, no sensors, no geofences, no crash detector, and what was still waiting to be sent is thrown away. An own SOS is the one exception, as long as it runs. After paying, `syncNow()` brings the new configuration and everything starts again without the app being opened a second time.
+- After signing out during an own SOS the position goes on until that is over. The family's places, the crash detector and every line about location end at once.
 - Android shows its own sign for location while somebody watches live or an SOS runs. No app can hide it, also not during a silent SOS.
 
 ### Not proven yet: what only a real phone can show about location
@@ -168,7 +170,21 @@ You need two phones in the same family, with the app signed in to the test serve
 1. Charge to 100 %, `adb shell dumpsys batterystats --reset`, pull out the cable. Use the phone as always, once with location sharing and once paused.
 2. In the evening `adb shell dumpsys batterystats online.fambrella.app > day.txt` and the percentage in the settings of the battery. At rest less than 3 % may be ours, and there are fewer than 10 wake-ups an hour. A phone with a power monitor (Pixel 6 or later, Android Studio, *Power Profiler*) shows more in an hour than that in two days.
 
-**3. Crash detection, before anybody is promised anything**
+**3. Makers that end services, one night and one morning, each phone** (first Xiaomi, Oppo, Huawei or Honor, Vivo, Samsung)
+
+1. Put the phone on a table in the evening, not on the charger, with nothing changed in its settings but what *Koruma durumu* has asked for. Wipe the app off the list of recent apps.
+2. In the morning do not unlock it. Put it in a pocket and leave the house. The second phone sees it on its way within two minutes. If it only does after the phone was unlocked, the maker has ended the service.
+3. `adb shell dumpsys activity exit-info online.fambrella.app` says when and why, and the diary in *Koruma durumu* has a `gap` at that time. Note the version of the maker's system: the next one may do it differently.
+4. Do it again with "autostart" or "no restrictions" switched on. Whatever helps belongs into the help page for that maker.
+
+**4. Where satellites do not reach, one hour, each phone**
+
+1. Ride through a tunnel that takes more than a minute (in Istanbul the Eurasia Tunnel or Marmaray). The way may have a gap there, but no point beside the road, no stay in the tunnel, and no second departure behind it.
+2. Leave the car in an underground car park for twenty minutes and drive out again. The arrival is announced from outside the car park at the latest, and the departure within two minutes of the street.
+3. Spend an hour in a shopping centre. The map shows one stay. `adb shell dumpsys location` afterwards: satellites were asked for at most three minutes in that hour.
+4. Take a ferry. It is a ride, and the crash detector stays quiet at the pier.
+
+**5. Crash detection, before anybody is promised anything**
 
 1. Two weeks of ordinary rides by at least five people, with the phone in a holder, a pocket, a bag, on the seat: bus, car, ferry, bicycle, cobbles, speed bumps. Any alarm is a false one. Note the place of the phone and what happened.
 2. Drop the phone in a standing and, as a passenger, in a driving car: on the floor, on the seat, against the door. No alarm.
