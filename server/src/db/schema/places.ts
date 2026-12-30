@@ -16,6 +16,9 @@ import { families, members } from './families.ts';
 
 export const PLACE_KINDS = ['home', 'school', 'work', 'other'] as const;
 export const PLACE_EVENT_KINDS = ['arrive', 'leave'] as const;
+/** How somebody moves, as far as it matters for the question whether they stay. */
+export const PACES = ['still', 'on_foot', 'unknown', 'parked', 'driving'] as const;
+export type Pace = (typeof PACES)[number];
 
 export const places = pgTable(
   'places',

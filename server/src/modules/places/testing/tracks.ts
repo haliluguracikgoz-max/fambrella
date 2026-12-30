@@ -1,5 +1,5 @@
 import type { LocPoint, Point } from '../../../core/shapes.ts';
-import { metresBetween, moved } from '../geo.ts';
+import { moved } from '../geo.ts';
 
 /**
  * Tracks as a phone would have recorded them. Somebody moves along a line, second by second, and the phone reports
@@ -113,6 +113,16 @@ export function record(legs: Leg[], recorder: Recorder): LocPoint[] {
   return fixes;
 }
 
-/** Where the person really was, for comparing: the first moment within this distance of a spot. */
-export const firstWithin = (fixes: LocPoint[], point: Point, metres: number) =>
-  fixes.find((fix) => metresBetween(fix, point) <= metres)?.at;
+/** Seconds until somebody has come to the end of these legs. */
+export function lasts(legs: Leg[]): number {
+  let here: Spot = [0, 0];
+  let sec = 0;
+  for (const leg of legs) {
+    if ('wait' in leg) sec += leg.wait;
+    else {
+      sec += Math.hypot(leg.to[0] - here[0], leg.to[1] - here[1]) / leg.speed;
+      here = leg.to;
+    }
+  }
+  return Math.round(sec);
+}
