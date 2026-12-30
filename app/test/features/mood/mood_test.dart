@@ -14,6 +14,7 @@ void main() {
   void withoutConsent(TestApp app) => app.server.answer('GET /me', {
     'user': {...userJson(), 'consents': <String, Object?>{}},
     'memberships': [membershipJson()],
+    'licence': licenceJson(),
   });
 
   /// The page belongs to another feature. Here it is two buttons.

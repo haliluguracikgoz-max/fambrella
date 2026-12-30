@@ -14,6 +14,7 @@
     "lint": "oxlint --type-aware && prettier --check .",
     "format": "oxlint --type-aware --fix && prettier --write .",
     "check": "npm run typecheck && npm run lint && npm test",
+    "contract": "node scripts/contract.ts",
     "db:push": "node scripts/db.ts push",
     "db:reset": "node scripts/db.ts reset",
     "db:migration": "node scripts/db.ts migration",

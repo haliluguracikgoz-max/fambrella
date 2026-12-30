@@ -190,6 +190,7 @@ void main() {
     app.server.answer('GET /me', {
       'user': userJson(id: 'mehmet'),
       'memberships': <Json>[],
+      'licence': licenceJson(),
     });
     await more(tester, app);
     await press(tester, 'Aileden ayrıl');

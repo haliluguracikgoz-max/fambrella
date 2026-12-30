@@ -25,13 +25,7 @@ Json notifyJson({Set<String> off = const {}}) => {
 void keepMe(TestApp app, {String me = 'ayse'}) {
   final user = userJson(id: me);
   app.server
-    ..on(
-      'GET /me',
-      (_) => {
-        'user': user,
-        'memberships': [membershipJson(me: me)],
-      },
-    )
+    ..on('GET /me', (_) => meJson(me: me, user: user))
     ..on('PATCH /me', (request) {
       final changes = request.body! as Json;
       // What I say about my number counts in all my families.
@@ -46,7 +40,8 @@ void keepMe(TestApp app, {String me = 'ayse'}) {
           ),
         );
       }
-      return user..addAll(changes);
+      user.addAll(changes);
+      return meJson(me: me, user: user);
     });
 }
 

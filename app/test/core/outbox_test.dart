@@ -39,7 +39,7 @@ void main() {
   );
 
   setUp(() {
-    server = FakeServer();
+    server = FakeServer(contract: false);
     store = MemoryOutboxStore();
     arrived = [];
     server.on('POST /chat', (request) {

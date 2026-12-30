@@ -21,6 +21,7 @@ void main() {
     app.server.answer('GET /me', {
       'user': {...userJson(), 'consents': <String, Object?>{}},
       'memberships': [membershipJson()],
+      'licence': licenceJson(),
     });
     await app.open(tester, path: Links.settings);
     await tester.pumpAndSettle();

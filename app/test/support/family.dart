@@ -58,6 +58,24 @@ Json userJson({String id = 'ayse'}) => {
   },
 };
 
+/// A part of a long list. [before] leads to the next one.
+Json pageJson(List<Json> items, {String? before}) => {
+  ...listToJson(items),
+  'nextBefore': before,
+};
+
+/// The answer to `GET /me` and to everything that changes it.
+Json meJson({
+  String me = 'ayse',
+  Json? user,
+  List<Json>? memberships,
+  Json? licence,
+}) => {
+  'user': user ?? userJson(id: me),
+  'memberships': memberships ?? [membershipJson(me: me)],
+  'licence': licence ?? licenceJson(),
+};
+
 /// What `GET /me` says about the licence: in every picture and most tests the first
 /// seven days, which end on Tuesday, 5 January.
 Json licenceJson({
@@ -260,6 +278,7 @@ Json sharesJson({
                 chosen: answers?.containsKey(id) ?? true,
               ),
           'theirs': {'mode': theirs[id] ?? 'precise'},
+          'visible': (theirs[id] ?? 'precise') != 'off',
         },
   ],
   'myCircle': {'lat': 41.0725, 'lng': 29.0195, 'radiusM': 1500},

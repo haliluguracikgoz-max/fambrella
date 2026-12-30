@@ -72,10 +72,7 @@ class CardServer {
       });
     if (this.of != me) return;
     if (!hasAgreed) {
-      _app.server.answer('GET /me', {
-        'user': _user(null),
-        'memberships': [membershipJson(me: me)],
-      });
+      _app.server.answer('GET /me', meJson(me: me, user: _user(null)));
       _app.replace.add(
         savedSessionProvider.overrideWithValue(
           SavedSession.fromJson({...sessionJson(me: me), 'user': _user(null)}),
@@ -87,11 +84,9 @@ class CardServer {
       answers.add(given);
       this.card = {...this.card, 'asked': null, if (given) ...?onceAgreed};
       final user = _user(given ? '2026-12-30T06:41:00.000Z' : null);
-      _app.server.answer('GET /me', {
-        'user': user,
-        'memberships': [membershipJson(me: me)],
-      });
-      return user;
+      final now = meJson(me: me, user: user);
+      _app.server.answer('GET /me', now);
+      return now;
     });
   }
 
