@@ -161,7 +161,7 @@ class BigClosedPage extends ConsumerWidget {
               builder: (context, progress, {required isDown}) => _Tile(
                 icon: FbIcons.siren,
                 title: l10n.simpleHelp,
-                line: isDown ? l10n.coreHoldMore : l10n.coreHoldHint(n: 2),
+                line: isDown ? l10n.coreHoldMore : l10n.coreHold,
                 fill: c.sos,
                 ink: c.onSos,
                 progress: progress,

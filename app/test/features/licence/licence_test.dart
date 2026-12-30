@@ -895,6 +895,9 @@ void main() {
           ]) {
             expect(tester.getRect(find.text(words)).bottom, lessThan(help));
           }
+          // Something below the tile shows that the page goes on.
+          final next = tester.getRect(find.text(app.l10n.licenceNeeded)).top;
+          expect(next, lessThan(help - 40));
         },
       );
     }

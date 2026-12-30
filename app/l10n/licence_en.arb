@@ -9,7 +9,7 @@
     "description": "{date} is the last free day: January 5"
   },
   "licenceTrialLine": "Everything is included. After that, Fambrella works with a yearly subscription.",
-  "licenceWithout": "Without payment, only SOS and your family’s alarms still work.",
+  "licenceWithout": "Without payment, only SOS and your family’s alarms still work.",
   "licenceWithoutAll": "Without payment, Fambrella stops working, SOS included.",
   "licenceOffTitle": "Fambrella is off on this phone",
   "@licenceOffTitle": {
