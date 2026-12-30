@@ -279,11 +279,7 @@ class FbChoiceRow extends StatelessWidget {
     leading: leading,
     padding: padding,
     onTap: onTap,
-    trailing: AnimatedOpacity(
-      opacity: selected ? 1 : 0,
-      duration: FbMotion.fast,
-      child: Icon(FbIcons.check, color: context.colors.rain),
-    ),
+    trailing: FbRadioMark(value: selected),
   );
 }
 
