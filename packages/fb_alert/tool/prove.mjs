@@ -10,7 +10,7 @@
 // phone, for the steps that restart it. "tidy" at the end puts the phone back in order.
 
 import { execFile, spawn } from 'node:child_process';
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { cpus, freemem } from 'node:os';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -28,6 +28,13 @@ const PIN = '2580';
 const [apk, ...wanted] = process.argv.slice(2);
 
 // ------------------------------------------------------------------------------------------------ the phone
+
+// Looked at before anything is done: a phone that is switched off and not on again keeps the PIN of the proof.
+const EMULATOR = process.env.EMULATOR?.split(' ');
+if (EMULATOR && !existsSync(EMULATOR[0]) && !existsSync(`${EMULATOR[0]}.exe`)) {
+  console.error(`EMULATOR does not name a program: ${EMULATOR[0]}`);
+  process.exit(2);
+}
 
 const adb = (args, options = {}) =>
   new Promise((done) => {
@@ -266,9 +273,9 @@ const cardIsThere = (ms = 8000) => until(async () => (await front()).includes('A
 
 /** Restarts the phone and waits until Android says that it has started. */
 async function restart() {
-  if (process.env.EMULATOR) {
+  if (EMULATOR) {
     // The graphics of a virtual phone do not always survive a restart from within. So it is switched off and on again.
-    const [program, ...options] = process.env.EMULATOR.split(' ');
+    const [program, ...options] = EMULATOR;
     await sh('reboot -p');
     await until(async () => (await adb(['get-state'])) !== 'device', 60_000, 1000);
     await sleep(5000);
