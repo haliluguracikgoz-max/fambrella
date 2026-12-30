@@ -114,6 +114,35 @@ void main() {
   });
 
   group('What the page says', () {
+    testApp('who is coming, and since when if that is not new', (
+      tester,
+      app,
+    ) async {
+      const since = Duration(minutes: 20);
+      void hears(Duration comingAgo) => app
+        ..runsSos(since: since, knows: {'mehmet': 'coming'})
+        ..knowsOf([
+          sosJson(
+            id: 'sos-1',
+            who: 'ayse',
+            since: since,
+            knows: {'mehmet': 'coming'},
+            comingAgo: comingAgo,
+          ),
+        ]);
+      hears(const Duration(minutes: 12));
+      await app.open(tester, path: Links.emergency);
+      await tester.settle();
+      expect(find.text('Mehmet geliyor'), findsOneWidget);
+      expect(find.textContaining('12 dk önce yola çıktı'), findsOneWidget);
+
+      hears(const Duration(seconds: 20));
+      app.server.emit('sos.changed', {'id': 'sos-1'});
+      await tester.settle();
+      expect(find.text('Mehmet geliyor'), findsOneWidget);
+      expect(find.textContaining('yola çıktı'), findsNothing);
+    });
+
     testApp('never more than what is certain', (tester, app) async {
       app.runsSos(
         stage: SosStage.sending,
