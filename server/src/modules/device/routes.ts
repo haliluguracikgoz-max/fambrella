@@ -55,7 +55,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
 
   await deviceRoutes(app, ctx, (routes) => {
     routes.get('/config', { schema: { response: { 200: DeviceConfig } } }, async ({ device }) => {
-      const config = await ctx.deviceConfig.build(device);
+      const config = await ctx.reading(() => ctx.deviceConfig.build(device));
       await ctx.phones.heard(device, { configVersion: config.version, configFetchedAt: ctx.clock.now() });
       return config;
     });
