@@ -13,8 +13,9 @@ export interface PhoneOptions {
   deviceId: string;
   userId: string;
   token: string;
+  timezone: string;
   clock: Clock;
-  link: LinkServer;
+  link: () => LinkServer;
   http: Client;
   settle: () => Promise<void>;
 }
@@ -28,15 +29,19 @@ export interface TestPhone extends Client {
   readonly connected: boolean;
   /** Why the server closed the last connection. */
   readonly closeCode: number | null;
+  /** False: in total silence. It says `failed` instead of `ringing` when something critical comes. */
+  canRing: boolean;
   /** Opens the link and says hello. New phones already are online. */
   online(hello?: { keepaliveSec?: number }): Promise<void>;
   /** Closes the link properly, for example flight mode. */
   offline(): Promise<void>;
   /** The network is gone without a word: the server still believes in the connection, but nothing gets through. */
   vanish(): void;
+  /** The server is gone, and with it the connection. */
+  cut(): void;
   /** Presses a button of a notification, by the id of the button. */
   press(push: Push, button: string, input?: string): Promise<string | undefined>;
-  /** Confirms something more about a message, for example `ringing`. `delivered` is sent by itself. */
+  /** Confirms something more about a message, for example `answered`. The others are sent by themselves. */
   confirm(push: Push, state: ReceiptState): Promise<void>;
   /** Reports being somewhere now. */
   at(point: Point, more?: Partial<LocPoint>): Promise<void>;
@@ -50,12 +55,15 @@ export interface TestPhone extends Client {
 
 let calls = 0;
 
-export function createPhone({ deviceId, userId, token, clock, link, http, settle }: PhoneOptions): TestPhone {
+export function createPhone(options: PhoneOptions): TestPhone {
+  const { deviceId, userId, token, timezone, clock, link, http, settle } = options;
   const received: Push[] = [];
   const frames: Json[] = [];
   let peer: Peer | null = null;
   let hears = false;
   let closeCode: number | null = null;
+  /** Goes up when the server dies, so that nothing of the old one gets through any more. */
+  let life = 0;
 
   const say = (frame: unknown) => {
     if (hears) peer?.message(JSON.stringify(frame));
@@ -74,10 +82,14 @@ export function createPhone({ deviceId, userId, token, clock, link, http, settle
     if (received.some((one) => one.id === envelope.id)) return;
     received.push({ ...envelope, title: envelope.notify?.title ?? '', body: envelope.notify?.body ?? '' });
     if (envelope.notify) receipt(envelope.id, 'shown');
+    if (envelope.priority === 'critical' && envelope.data.quiet !== true) {
+      receipt(envelope.id, phone.canRing ? 'ringing' : 'failed');
+    }
   };
 
-  return {
+  const phone: TestPhone = {
     ...http,
+    canRing: true,
     deviceId,
     received,
     frames,
@@ -91,15 +103,19 @@ export function createPhone({ deviceId, userId, token, clock, link, http, settle
     async online({ keepaliveSec = 240 } = {}) {
       hears = true;
       closeCode = null;
-      const caller = { id: deviceId, userId, lang: 'tr', timezone: 'Europe/Istanbul' } as const;
-      peer = link.accept(caller, `Device ${token}`, {
-        send: hear,
+      const caller = { id: deviceId, userId, lang: 'tr', timezone } as const;
+      const mine = life;
+      peer = link().accept(caller, `Device ${token}`, {
+        send(text) {
+          if (mine === life) hear(text);
+        },
         close(code) {
+          if (mine !== life) return;
           peer = null;
           closeCode = code;
         },
       });
-      const state = { battery: { pct: 80, charging: false }, protection: {}, configVersion: null };
+      const state = { battery: { pct: 80, charging: false }, protection: {}, configVersion: null, timezone };
       say({ type: 'hello', v: 1, network: 'wifi', keepaliveSec, ...state });
       await settle();
     },
@@ -112,6 +128,11 @@ export function createPhone({ deviceId, userId, token, clock, link, http, settle
 
     vanish() {
       hears = false;
+    },
+
+    cut() {
+      life += 1;
+      peer = null;
     },
 
     async press(push, id, input) {
@@ -147,6 +168,7 @@ export function createPhone({ deviceId, userId, token, clock, link, http, settle
     beat: async (more = {}) =>
       http.post('/heartbeat', {
         at: clock.now(),
+        timezone,
         battery: { pct: 80, charging: false },
         lastActivityAt: null,
         ringer: 'normal',
@@ -169,4 +191,5 @@ export function createPhone({ deviceId, userId, token, clock, link, http, settle
       await settle();
     },
   };
+  return phone;
 }
