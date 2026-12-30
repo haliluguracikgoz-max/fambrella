@@ -44,8 +44,26 @@ test("an enlarged tile shows its own part of the parent", async () => {
 test("where there is nothing, the tile is empty", async () => {
   const world = await openInMemory({ minZoom: 0, maxZoom: 2, tiles: { "0/0/0": lake("somewhere") } });
   const from = { world, detail: undefined };
-  assert.equal((await new TileReader().read(from, 2, 1, 1)).length, 0);
-  assert.equal((await new TileReader().read(from, 5, 9, 9)).length, 0);
+  assert.equal((await new TileReader().read(from, 2, 1, 1)).data.length, 0);
+  assert.equal((await new TileReader().read(from, 5, 9, 9)).data.length, 0);
+});
+
+test("while the detail cannot be read the enlarged world stands in for it, and says so", async (t) => {
+  const complaints = t.mock.method(console, "error", () => {});
+  const detail = await openInMemory({ minZoom: 3, maxZoom: 4, tiles: { "4/5/6": lake("detail 4/5/6") } });
+  let fail = true;
+  const shaky: Archive = { ...detail, tile: (z, x, y) => (fail ? Promise.reject(new Error("timeout")) : detail.tile(z, x, y)) };
+  const from = { world: await worldOf("world"), detail: shaky };
+  const reader = new TileReader();
+  for (let i = 0; i < 3; i++) {
+    const { data, isMakeshift } = await reader.read(from, 4, 5, 6);
+    assert.deepEqual([lakesIn(data), isMakeshift], [["world 2/1/1"], true]);
+  }
+  assert.equal(complaints.mock.callCount(), 1, "not one line for every tile");
+  assert.equal((await reader.read(from, 2, 1, 1)).isMakeshift, false, "the world does not need the detail");
+  fail = false;
+  const { data, isMakeshift } = await reader.read(from, 4, 5, 6);
+  assert.deepEqual([lakesIn(data), isMakeshift], [["detail 4/5/6"], false]);
 });
 
 test("the last six parents are remembered, and the others read again", async () => {
@@ -138,7 +156,7 @@ async function filesBehind(name: string, found = new Set<string>()): Promise<Set
 
 /** What one can see on a tile. */
 async function show(from: Archives, z: number, x: number, y: number, reader = new TileReader()): Promise<unknown[]> {
-  return lakesIn(await reader.read(from, z, x, y));
+  return lakesIn((await reader.read(from, z, x, y)).data);
 }
 
 /** A world down to zoom 2 in which each tile shows its own address. */

@@ -52,7 +52,8 @@ export class Extractor {
 export function pmtilesTool(path: string, signal: AbortSignal): Run {
   return (args) =>
     new Promise((resolve, reject) => {
-      const child = spawn(path, args, { signal, stdio: ["ignore", "pipe", "pipe"] });
+      const env = { GOMEMLIMIT: "200MiB", ...process.env };
+      const child = spawn(path, args, { signal, env, stdio: ["ignore", "pipe", "pipe"] });
       let output = "";
       const collect = (chunk: Buffer) => (output = (output + chunk.toString()).slice(-8000));
       child.stdout.on("data", collect);

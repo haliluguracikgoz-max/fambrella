@@ -25,6 +25,7 @@ export interface Volume {
   put(name: string, content: string | Uint8Array): Promise<void>;
   /** Replaces the content of this file, so that it cannot be opened any more. */
   spoil(kind: "world" | "detail"): Promise<void>;
+  remove(kind: "world" | "detail"): Promise<void>;
   /** What was written to the error output. */
   errors(): string[];
 }
@@ -69,7 +70,7 @@ export async function emptyVolume(t: TestContext, offered: string[]): Promise<Vo
     wait: (minutes) => t.mock.timers.tick(minutes * 60_000),
     async files() {
       const names = await readdir(folder);
-      return names.map((name) => name.replace(/-[0-9a-f]{8}\.pmtiles/, "-<area>.pmtiles")).sort();
+      return names.map((name) => name.replace(/-[0-9a-f]{8}\.(pmtiles|json)$/, "-<area>.$1")).sort();
     },
     async put(name, content) {
       await mkdir(folder, { recursive: true });
@@ -78,6 +79,10 @@ export async function emptyVolume(t: TestContext, offered: string[]): Promise<Vo
     async spoil(kind) {
       const name = (await readdir(folder)).find((name) => name.startsWith(kind))!;
       await writeFile(join(folder, name), "This is not a map.");
+    },
+    async remove(kind) {
+      const name = (await readdir(folder)).find((name) => name.startsWith(kind))!;
+      await rm(join(folder, name));
     },
     errors: () => error!.mock.calls.map((call) => String(call.arguments[0])),
   };
@@ -104,18 +109,22 @@ export async function filledVolume(t: TestContext, day: string, environment = {}
   return volume;
 }
 
+/** Ankara, for the tools and tests that need a place within the detail. */
+const ANKARA = [11, 1210, 775] as const;
+
 /** The names of the archives that are being served, the world first. */
 export async function served({ current }: MapData): Promise<unknown[]> {
   const names = [];
   for (const archive of [current?.world, current?.detail]) {
-    if (archive) names.push(...lakesIn((await archive.tile(archive.minZoom, 0, 0))!));
+    if (archive) names.push(...lakesIn((await archive.tile(archive.minZoom, 0, 0) ?? await archive.tile(...ANKARA))!));
   }
   return names;
 }
 
 /** A small archive that can be recognised by `served`. */
 export function archiveNamed(name: string, minZoom: number, maxZoom: number): Uint8Array {
-  return writeArchive({ minZoom, maxZoom, tiles: { [`${minZoom}/0/0`]: lake(name) } });
+  const place = name.startsWith("block") ? ANKARA.join("/") : `${minZoom}/0/0`;
+  return writeArchive({ minZoom, maxZoom, tiles: { [place]: lake(name) } });
 }
 
 /** Answers like Protomaps: which days there are, and whether one of them can still be copied. */
@@ -148,7 +157,10 @@ class Planet {
 
 /** Stands in for the `pmtiles` tool. What it copies is a small archive that is named after its origin. */
 class FakeTool {
-  /** Every command so far, such as "measure world 20261229", "copy detail 20261229" or "verify detail 20261229". */
+  /**
+   * Every command so far, such as "measure world 20261229", "copy detail 20261229" or "verify detail 20261229".
+   * What goes to the bucket is a "block", and to verify one the tool is not told of which day it is.
+   */
   readonly did: string[] = [];
   /** Asked before a command ends. Throw to make it fail, wait to make it slow. */
   before: (command: string) => unknown = () => {};
@@ -159,8 +171,9 @@ class FakeTool {
     const [action, from, to] = args as [string, string, string];
     const options = Object.fromEntries(args.filter((arg) => arg.startsWith("--")).map((arg) => arg.slice(2).split("=")));
     const verb = "dry-run" in options ? "measure" : action === "extract" ? "copy" : action;
-    const kind = verb === "verify" ? basename(from).split("-")[0]! : options.region ? "detail" : "world";
-    const name = `${kind} ${/\d{8}/.exec(basename(from))![0]}`;
+    const isBlock = [from, to].some((path) => basename(path ?? "").startsWith("block."));
+    const kind = isBlock ? "block" : verb === "verify" ? basename(from).split("-")[0]! : options.region ? "detail" : "world";
+    const name = `${kind} ${/\d{8}/.exec(basename(from))?.[0] ?? ""}`.trim();
     this.did.push(`${verb} ${name}`);
     if (options.region) JSON.parse(await readFile(options.region, "utf8"));
     if (verb === "copy") await writeFile(to, "PMTiles, but only the first h");

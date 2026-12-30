@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { Extractor, pmtilesTool } from "../src/extract.ts";
+import { FakeBucket } from "./support/bucket.ts";
 import { aMoment, until } from "./support/until.ts";
 import { archiveNamed, emptyVolume, filledVolume, served, type Volume } from "./support/volume.ts";
 
@@ -329,6 +330,96 @@ test("a copy that is finished during closing is not opened any more", async (t) 
   assert.equal(data.current, undefined);
 });
 
+test("with a bucket the detail moves there in blocks, and the file on the volume serves until all are there", async (t) => {
+  const volume = await filledVolume(t, NEW);
+  const store = await FakeBucket.start(t);
+  store.files.set("notes.txt", Buffer.from("not ours"));
+  let atTheEnd: unknown;
+  store.before = (request) => {
+    if (request.startsWith("GET detail/")) atTheEnd ??= [data.status.detail, store.files.size];
+    return undefined;
+  };
+  const data = await volume.start({}, { bucket: store.settings });
+  assert.deepEqual(await served(data), [`world ${NEW}`, `detail ${NEW}`]);
+  const before = data.current!;
+
+  await until(() => data.current !== before && data.status.copying === undefined, "the detail has moved");
+  const blocks = [...store.files.keys()].filter((name) => name !== "notes.txt");
+  assert.deepEqual(atTheEnd, ["z11-15 of earlier settings", blocks.length + 1], "only the check comes after the last block");
+  assert.ok(blocks.every((name) => /^detail\/20261229\/z11-15\/\d+-\d+-[0-9a-f]{8}\.pmtiles$/.test(name)), blocks.join());
+  assert.deepEqual(volume.tool.did, blocks.flatMap(() => [`copy block ${NEW}`, "verify block"]));
+  assert.deepEqual(await served(data), [`world ${NEW}`, `block ${NEW}`]);
+  assert.equal(await data.current!.detail!.tile(11, 0, 0), undefined, "outside of all blocks there is nothing");
+  assert.deepEqual(await volume.files(), [`detail-${NEW}-z11-15-<area>.json`, `world-${NEW}-z10.pmtiles`]);
+  assert.ok(store.files.has("notes.txt"));
+  assert.equal(data.status.detail, "z11-15 CY TR");
+  assert.equal(data.status.problem, undefined);
+});
+
+test("a restart with everything in the bucket needs one look at its list, and serves without waiting for it", async (t) => {
+  const { volume, store } = await filledBucket(t);
+  const blocks = store.files.size;
+  store.before = () => 503;
+  const data = await volume.start({}, { bucket: store.settings });
+  await until(() => data.status.problem !== undefined, "the bucket was asked");
+  await assert.rejects(data.current!.detail!.tile(11, 1210, 775), /503/);
+
+  store.before = () => undefined;
+  assert.deepEqual(await served(data), [`world ${NEW}`, `block ${NEW}`], "as soon as it answers again");
+  volume.wait(1);
+  await until(() => data.status.problem === undefined, "the list was read");
+  assert.deepEqual(volume.tool.did, []);
+  assert.deepEqual(volume.planet.requests, []);
+  assert.equal(store.files.size, blocks);
+});
+
+test("after a failure or a restart only the blocks that are still missing are copied", async (t) => {
+  const { volume, store } = await filledBucket(t);
+  const names = [...store.files.keys()];
+  await volume.remove("detail");
+  for (const name of names.slice(0, 2)) store.files.delete(name);
+  store.uploads.set("lost", { name: names[0]!, pieces: new Map() });
+  let copies = 0;
+  volume.tool.before = (command) => {
+    if (command.startsWith("copy") && ++copies === 2) throw new Error("connection reset by peer");
+  };
+  const data = await volume.start({}, { bucket: store.settings });
+  await until(() => data.status.problem !== undefined, "the second block has failed");
+  assert.equal(data.current!.detail, undefined, "half of the detail is not shown");
+  assert.equal(store.uploads.size, 0, "the remains of the lost upload are gone");
+  volume.wait(1);
+  await until(() => data.current?.detail !== undefined, "the second block is there");
+  assert.equal(copies, 3);
+  assert.deepEqual([...store.files.keys()].sort(), names.sort());
+});
+
+test("a block that got lost or is not whole is copied again", async (t) => {
+  const { volume, store } = await filledBucket(t);
+  const [lost, short] = [...store.files.keys()] as [string, string];
+  const size = store.files.get(short)!.length;
+  store.files.delete(lost);
+  store.files.set(short, store.files.get(short)!.subarray(0, -1));
+  const data = await volume.start({}, { bucket: store.settings });
+  await until(() => data.status.problem !== undefined, "the short one is found");
+  assert.match(data.status.problem!, /is not whole/);
+  volume.wait(1);
+  await until(() => data.status.problem === undefined && data.status.copying === undefined, "both are there");
+  assert.equal(store.files.get(short)!.length, size);
+  assert.ok(store.files.has(lost));
+});
+
+test("for a larger area only the blocks that change are copied, and the old ones go afterwards", async (t) => {
+  const { volume, store } = await filledBucket(t);
+  const before = [...store.files.keys()];
+  const data = await volume.start({ DETAIL_COUNTRIES: "TR,CY,GE" }, { bucket: store.settings });
+  assert.equal(data.status.detail, "z11-15 of earlier settings");
+  await until(() => data.status.detail === "z11-15 CY GE TR" && data.status.copying === undefined, "the new area is there");
+  const after = [...store.files.keys()];
+  const kept = after.filter((name) => before.includes(name));
+  assert.ok(kept.length > 0 && kept.length < before.length);
+  assert.equal(volume.tool.did.filter((command) => command.startsWith("copy")).length, after.length - kept.length);
+});
+
 test("the size of an extract is read from the report of the tool", async () => {
   const measure = (report: string) => new Extractor(async () => report).measure("planet", { name: "world", args: [] });
   const sizes = { "45 B": 45, "834 kB": 834e3, "82 MB": 82e6, "1.5 GB": 1.5e9, "2 TB": 2e12 };
@@ -353,6 +444,18 @@ test("closing stops the tool", async () => {
   closing.abort();
   await assert.rejects(running, { name: "AbortError" });
 });
+
+/** The map of this day with its detail in the bucket, copied by an earlier start. */
+async function filledBucket(t: TestContext): Promise<{ volume: Volume; store: FakeBucket }> {
+  const volume = await filledVolume(t, NEW);
+  const store = await FakeBucket.start(t);
+  const data = await volume.start({}, { bucket: store.settings });
+  await until(() => data.current?.detail !== undefined && data.status.detail === "z11-15 CY TR" && !data.status.copying, "the bucket is filled");
+  await data.close();
+  volume.tool.did.length = 0;
+  volume.planet.requests.length = 0;
+  return { volume, store };
+}
 
 function commands(day: string, ...steps: string[]): string[] {
   return steps.map((step) => `${step} ${day}`);

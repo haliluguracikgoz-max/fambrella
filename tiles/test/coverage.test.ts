@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  boxShape, type Cells, countCells, countryShapes, coveringCells, describeCells, hasCell, toRegion,
+  boxShape, type Cells, countCells, countryShapes, coveringCells, describeCells, hasCell, splitCells, toRegion,
 } from "../src/coverage.ts";
 
 const TURKIYE_AND_CYPRUS = countryShapes(["TR", "CY"]);
@@ -100,6 +100,17 @@ test("the region for the copying tool touches the covered cells and nothing next
       }
     }
     assert.deepEqual(touched.sort(), listOf(cells));
+  }
+});
+
+test("in blocks every cell is there once, within the tile that the block is named after", () => {
+  const cells = coveringCells(TURKIYE_AND_CYPRUS, 10, 1);
+  const blocks = splitCells(cells, 5);
+  assert.equal([...blocks.values()].reduce((sum, block) => sum + countCells(block), 0), countCells(cells));
+  for (const [name, block] of blocks) {
+    for (const [y, row] of block.rows) {
+      for (const x of row) assert.ok(name === `${x >> 5}/${y >> 5}` && hasCell(cells, x, y), `${name} has ${x}/${y}`);
+    }
   }
 });
 

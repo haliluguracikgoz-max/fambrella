@@ -61,6 +61,14 @@ test("a tile or font under an old address may be kept for a day only", async (t)
   }
 });
 
+test("a tile that stands in for one that cannot be read may be kept for a minute only", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const ask = await serve(t, { ...COMPLETE, detail: { ...detail, tile: () => Promise.reject(new Error("timeout")) } });
+  const address = sourceOf(await readStyle(ask, "/styles/dark.json")).tiles![0]!.slice(PUBLIC_URL.length);
+  const { status, headers, body } = await ask(address.replace("{z}", "4").replace("{x}", "5").replace("{y}", "6"));
+  assert.deepEqual([status, headers["cache-control"], lakesIn(body)], [200, "public, max-age=60", ["Türkiye"]]);
+});
+
 test("every kind of file has its type", async (t) => {
   const ask = await serve(t, COMPLETE);
   const types = await Promise.all(PAGES.map(async (path) => (await ask(path)).headers["content-type"]));

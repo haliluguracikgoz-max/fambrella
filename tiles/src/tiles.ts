@@ -12,6 +12,16 @@ export interface Archives {
   detail: Archive | undefined;
 }
 
+export interface Tile {
+  /** Not yet compressed. Empty when there is nothing at that place. */
+  data: Uint8Array;
+  /** The detail could not be read, so this is the enlarged world instead. Soon there may be a better one. */
+  isMakeshift: boolean;
+}
+
+/** During an outage every request fails. One line a minute tells enough. */
+const COMPLAIN_EVERY_MS = 60_000;
+
 /** Enlarging needs the parent again for every neighbour, so the last few stay decoded. */
 const REMEMBERED_PARENTS = 6;
 
@@ -24,18 +34,29 @@ export const TILE_CODE_VERSION = createHash("sha256")
 export class TileReader {
   readonly #parents = new Map<string, Promise<Layer[]>>();
   #parentsOf: Archive | undefined;
+  #complained = -Infinity;
 
-  /** The finished tile, not yet compressed. Empty when there is nothing at that place. */
-  async read(from: Archives, z: number, x: number, y: number): Promise<Uint8Array> {
+  async read(from: Archives, z: number, x: number, y: number): Promise<Tile> {
     const shown = { from: z, to: z < (from.detail ?? from.world).maxZoom ? z + 1 : Infinity };
     const deepest = from.world.maxZoom;
-    if (z <= deepest) return encodeTile(await load(from.world, z, x, y, shown));
-    const detailed = await from.detail?.tile(z, x, y);
-    if (detailed) return encodeTile(prepare(detailed, z, x, y, shown));
+    if (z <= deepest) return { data: encodeTile(await load(from.world, z, x, y, shown)), isMakeshift: false };
+    let isMakeshift = false;
+    const detailed = await from.detail?.tile(z, x, y).catch((error: unknown) => {
+      isMakeshift = true;
+      this.#complain(error);
+      return undefined;
+    });
+    if (detailed) return { data: encodeTile(prepare(detailed, z, x, y, shown)), isMakeshift };
     const levels = z - deepest;
     const parent = await this.#parent(from.world, x >> levels, y >> levels);
     const mask = 2 ** levels - 1;
-    return encodeTile(enlarge(parent, levels, x & mask, y & mask));
+    return { data: encodeTile(enlarge(parent, levels, x & mask, y & mask)), isMakeshift };
+  }
+
+  #complain(error: unknown): void {
+    if (performance.now() - this.#complained < COMPLAIN_EVERY_MS) return;
+    this.#complained = performance.now();
+    console.error("Without detail for now:", error);
   }
 
   #parent(world: Archive, x: number, y: number): Promise<Layer[]> {

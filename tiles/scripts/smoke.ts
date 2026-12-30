@@ -25,10 +25,13 @@ const PLACES: [name: string, zoom: number, lat: number, lng: number, layers: str
   ["a village", 14, 39.625, 34.963, ["roads", "places"]],
   ["the line through Nicosia", 12, 35.178, 33.36, ["roads", "boundaries"]],
   ["a street in Nicosia", 15, 35.188, 33.363, ["buildings", "roads", "pois"]],
-  ["Berlin, enlarged", 14, 52.515, 13.4, ["roads", "water"]],
+  ["a street in Berlin", 15, 52.5195, 13.4025, ["buildings", "roads", "pois"]],
+  ["a street in Dublin", 15, 53.345, -6.262, ["buildings", "roads", "pois"]],
+  ["Lapland", 14, 66.503, 25.729, ["roads", "water"]],
+  ["London, enlarged", 14, 51.507, -0.12, ["roads", "water"]],
   ["Riyadh, enlarged", 12, 24.69, 46.7, ["roads"]],
-  ["just outside the detail", 13, 41.93, 25.6, ["landuse", "roads"]],
-  ["just inside the detail", 13, 41.93, 25.7, ["landuse", "roads"]],
+  ["just outside the detail", 13, 35.28, 36.7, ["roads"]],
+  ["just inside the detail", 13, 35.56, 36.7, ["roads"]],
 ];
 
 /** Latin, Turkish and other extended Latin, Cyrillic, Arabic, and the joined forms of Arabic. */

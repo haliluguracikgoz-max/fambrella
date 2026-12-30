@@ -1,4 +1,5 @@
 /** Every setting comes from the environment. README.md lists them. */
+import type { BucketSettings } from "./bucket.ts";
 import { type Box, boxShape, type Cells, countryShapes, coveringCells } from "./coverage.ts";
 
 export interface Config {
@@ -19,8 +20,10 @@ export interface Config {
   countries: string[];
   boxes: Box[];
   margin: number;
-  /** An extraction that would need more than this is refused. */
+  /** Copying more than this to the volume is refused. */
   maxGigabytes: number;
+  /** Where the detail is kept. Unset: on the volume, next to the world. */
+  bucket: BucketSettings | undefined;
   pmtiles: string;
 }
 
@@ -43,6 +46,7 @@ export function readConfig(env: Environment): Config {
     boxes: list(env.DETAIL_BOXES ?? "", ";").map(readBox),
     margin: integer(env, "DETAIL_MARGIN", 1, 0, 10),
     maxGigabytes: integer(env, "MAX_GIGABYTES", 10, 1, 1000),
+    bucket: readBucket(env),
     pmtiles: text(env, "PMTILES_BIN") ?? "pmtiles",
   };
   if (config.build !== undefined && !/^\d{8}$/.test(config.build)) {
@@ -78,6 +82,18 @@ function integer(env: Environment, name: string, fallback: number, low: number, 
     throw new Error(`${name} must be a whole number from ${low} to ${high}, not "${written}"`);
   }
   return value;
+}
+
+/** The names of the bucket's settings are those of the main server. */
+function readBucket(env: Environment): BucketSettings | undefined {
+  const names = ["S3_ENDPOINT", "S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"];
+  const [endpoint, name, keyId, secret] = names.map((name) => text(env, name));
+  if (!endpoint && !name && !keyId && !secret) return undefined;
+  const missing = names.filter((name) => !text(env, name));
+  if (missing.length > 0) throw new Error(`The bucket also needs ${missing.join(", ")}`);
+  const host = URL.parse(endpoint!);
+  if (!host) throw new Error("S3_ENDPOINT is not an address");
+  return { url: `${host.protocol}//${name}.${host.host}`, region: text(env, "S3_REGION") ?? "auto", keyId: keyId!, secret: secret! };
 }
 
 function readBox(text: string): Box {

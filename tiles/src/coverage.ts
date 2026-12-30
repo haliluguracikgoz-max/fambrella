@@ -21,14 +21,20 @@ export interface Cells {
 
 const countriesFile = new URL("../assets/countries.json", import.meta.url);
 
+/** The 27 countries of the European Union. Åland has a shape of its own, Cyprus is the whole island. */
+const EU = "AT AX BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".split(" ");
+const WORLD = boxShape([-180, -85.05, 180, 85.05]);
+
+/** Takes two-letter country codes, and also `EU` and `WORLD`. */
 export function countryShapes(codes: readonly string[]): Polygon[] {
   if (codes.length === 0) return [];
+  if (codes.includes("WORLD")) return [WORLD];
   const all = JSON.parse(readFileSync(countriesFile, "utf8")) as Record<string, Polygon[]>;
-  return codes.flatMap((code) => {
+  return codes.flatMap((code) => (code === "EU" ? EU : code)).map((code) => {
     const shape = all[code];
     if (!shape) throw new Error(`No shape for country code "${code}" in assets/countries.json`);
     return shape;
-  });
+  }).flat();
 }
 
 export function boxShape([west, south, east, north]: Box): Polygon {
@@ -65,6 +71,21 @@ export function countCells(cells: Cells): number {
 
 export function hasCell(cells: Cells, x: number, y: number): boolean {
   return cells.rows.get(y)?.has(x) ?? false;
+}
+
+/** Splits an area along the tiles of a lower zoom. The names are the addresses of those tiles, such as "16/10". */
+export function splitCells(cells: Cells, zoom: number): Map<string, Cells> {
+  const blocks = new Map<string, Cells>();
+  const levels = cells.zoom - zoom;
+  for (const [y, row] of cells.rows) {
+    for (const x of row) {
+      const name = `${x >> levels}/${y >> levels}`;
+      let block = blocks.get(name);
+      if (!block) blocks.set(name, (block = { zoom: cells.zoom, rows: new Map() }));
+      add(block, x, y);
+    }
+  }
+  return blocks;
 }
 
 /** The same text for the same cells. Unlike coordinates it does not depend on how a computer rounds. */

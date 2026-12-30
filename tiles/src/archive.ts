@@ -1,10 +1,12 @@
-/** One PMTiles file on disk, opened for reading. */
+/** PMTiles archives, opened for reading: one file on disk, or many in a bucket that make up one map. */
 import { open } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { Compression, type Header, PMTiles, SharedPromiseCache, type Source } from "pmtiles";
+import { Compression, type Entry, type Header, PMTiles, SharedPromiseCache, type Source } from "pmtiles";
+import type { Bucket } from "./bucket.ts";
 
 /** A directory holds up to 4096 entries, about 300 KB in memory. */
-const CACHED_DIRECTORIES = 24;
+const DIRECTORIES_OF_FILE = 24;
+const DIRECTORIES_OF_BUCKET = 96;
 
 export interface Archive {
   minZoom: number;
@@ -32,25 +34,78 @@ export async function openArchive(path: string): Promise<Archive> {
 }
 
 export async function readArchive(source: Source, close: () => Promise<void> = async () => {}): Promise<Archive> {
-  const read = () => new PMTiles(source, new SharedPromiseCache(CACHED_DIRECTORIES, true, decompress), decompress);
-  let archive = read();
-  const header: Header = await archive.getHeader();
+  const archive = new PMTiles(source, new Directories(DIRECTORIES_OF_FILE), decompress);
+  const { minZoom, maxZoom } = await archive.getHeader();
+  return { minZoom, maxZoom, tile: (z, x, y) => tileOf(archive, z, x, y), close };
+}
+
+/** A map in a bucket, cut along the tiles of a low zoom into one archive each. */
+export interface Blocks {
+  zoom: number;
+  minZoom: number;
+  maxZoom: number;
+  /** By the address of the block, such as "16/10", the name of its file. */
+  files: Record<string, string>;
+}
+
+/** Reads nothing yet, so this also works while the bucket does not answer. */
+export function openBlocks({ zoom, minZoom, maxZoom, files }: Blocks, bucket: Bucket): Archive {
+  const directories = new Directories(DIRECTORIES_OF_BUCKET);
+  const archives = new Map(Object.entries(files).map(([place, name]) =>
+    [place, new PMTiles(sourceIn(bucket, name), directories, decompress)]));
   return {
-    minZoom: header.minZoom,
-    maxZoom: header.maxZoom,
+    minZoom,
+    maxZoom,
     async tile(z, x, y) {
-      if (z < header.minZoom || z > header.maxZoom) return undefined;
-      try {
-        const tile = await archive.getZxy(z, x, y);
-        return tile && new Uint8Array(tile.data);
-      } catch (error) {
-        // The library also remembers a directory that it failed to read. So start afresh.
-        archive = read();
-        throw error;
-      }
+      if (z < minZoom || z > maxZoom) return undefined;
+      const levels = z - zoom;
+      const archive = archives.get(`${x >> levels}/${y >> levels}`);
+      return archive && tileOf(archive, z, x, y);
     },
-    close,
+    close: async () => {},
   };
+}
+
+/** How many bytes this file in the bucket has when it is whole, as it says itself. */
+export async function statedSize(bucket: Bucket, name: string): Promise<number> {
+  const header = await new PMTiles(sourceIn(bucket, name), new Directories(2), decompress).getHeader();
+  return header.tileDataOffset + header.tileDataLength!;
+}
+
+function sourceIn(bucket: Bucket, name: string): Source {
+  return { getKey: () => name, getBytes: async (offset, length) => ({ data: await bucket.read(name, offset, length) }) };
+}
+
+async function tileOf(archive: PMTiles, z: number, x: number, y: number): Promise<Uint8Array | undefined> {
+  const tile = await archive.getZxy(z, x, y);
+  return tile && new Uint8Array(tile.data);
+}
+
+/** The headers and directories that were used last. The library's own cache would also keep a failed read for good. */
+class Directories extends SharedPromiseCache {
+  constructor(count: number) {
+    super(count, true, decompress);
+  }
+
+  override async getHeader(source: Source): Promise<Header> {
+    try {
+      return await super.getHeader(source);
+    } catch (error) {
+      this.cache.delete(source.getKey());
+      throw error;
+    }
+  }
+
+  override async getDirectory(source: Source, offset: number, length: number, header: Header): Promise<Entry[]> {
+    try {
+      return await super.getDirectory(source, offset, length, header);
+    } catch (error) {
+      const name = `${source.getKey()}|${header.etag ?? ""}|${offset}|${length}`;
+      this.cache.delete(name);
+      this.pendingFetches.delete(name);
+      throw error;
+    }
+  }
 }
 
 async function decompress(data: ArrayBuffer, compression: Compression): Promise<ArrayBuffer> {

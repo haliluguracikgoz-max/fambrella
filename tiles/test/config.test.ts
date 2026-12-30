@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { detailCells, readConfig } from "../src/config.ts";
+import { countCells } from "../src/coverage.ts";
 
 test("without any setting it is the map of Türkiye and Cyprus on this computer", () => {
   assert.deepEqual(readConfig({}), {
@@ -17,6 +18,7 @@ test("without any setting it is the map of Türkiye and Cyprus on this computer"
     boxes: [],
     margin: 1,
     maxGigabytes: 10,
+    bucket: undefined,
     pmtiles: "pmtiles",
   });
 });
@@ -90,6 +92,21 @@ test("countries can be written in any order and case", () => {
   assert.deepEqual(readConfig({ DETAIL_COUNTRIES: " tr , Cy,," }).countries, ["CY", "TR"]);
   const cells = (DETAIL_COUNTRIES: string) => detailCells(readConfig({ DETAIL_COUNTRIES }));
   assert.deepEqual(cells("CY,TR"), cells("TR,CY"));
+});
+
+test("one word stands for the European Union, and one for everything", () => {
+  const cells = (DETAIL_COUNTRIES: string) => detailCells(readConfig({ DETAIL_COUNTRIES }))!;
+  const europe = "AT,AX,BE,BG,CH,CY,CZ,DE,DK,EE,ES,FI,FR,GR,HR,HU,IE,IT,LT,LU,LV,MT,NL,PL,PT,RO,SE,SI,SK,TR";
+  assert.deepEqual(cells("eu,CH,TR"), cells(europe));
+  assert.equal(countCells(cells("WORLD")), 1024 * 1024);
+});
+
+test("the bucket is described by the same settings as that of the main server", () => {
+  const S3 = { S3_ENDPOINT: "https://storage.example.com", S3_BUCKET: "map-1", S3_ACCESS_KEY_ID: "id", S3_SECRET_ACCESS_KEY: "key" };
+  assert.deepEqual(readConfig(S3).bucket, { url: "https://map-1.storage.example.com", region: "auto", keyId: "id", secret: "key" });
+  assert.equal(readConfig({ ...S3, S3_REGION: "eu-1" }).bucket!.region, "eu-1");
+  assert.throws(() => readConfig({ ...S3, S3_BUCKET: " ", S3_SECRET_ACCESS_KEY: "" }), /needs S3_BUCKET, S3_SECRET_ACCESS_KEY$/);
+  assert.throws(() => readConfig({ ...S3, S3_ENDPOINT: "storage" }), /S3_ENDPOINT is not an address/);
 });
 
 test("an unknown country is refused before anything is copied", () => {

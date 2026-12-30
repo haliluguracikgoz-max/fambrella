@@ -1,22 +1,27 @@
 /**
- * The map data on the volume: which files there should be, getting them there, and reading them.
+ * The map data: which files there should be, getting them there, and reading them.
  *
- * Two files make up the map. `world-...` holds the whole planet down to WORLD_MAXZOOM, `detail-...`
- * the chosen countries from there on. A file that exists is complete and is never copied again.
- * While newer files are being copied the older pair keeps serving.
+ * Two files on the volume make up the map. `world-...` holds the whole planet down to WORLD_MAXZOOM,
+ * `detail-...` the chosen countries from there on. With a bucket, `detail-....json` only lists the
+ * blocks that are kept there, and is written when all of them are. A file that exists is complete and is
+ * never copied again. While newer files are being copied the older pair keeps serving.
  */
 import { createHash } from "node:crypto";
-import { mkdir, readdir, rm, statfs, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, rm, statfs, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { type Archive, openArchive } from "./archive.ts";
+import { type Archive, type Blocks, openArchive, openBlocks, statedSize } from "./archive.ts";
+import { Bucket } from "./bucket.ts";
 import { type Config, detailCells } from "./config.ts";
-import { describeCells, toRegion } from "./coverage.ts";
+import { type Cells, describeCells, splitCells, toRegion } from "./coverage.ts";
 import { exists, type Extract, Extractor, pmtilesTool, Refused, type Run } from "./extract.ts";
 
 const RETRY_MINUTES = [1, 5, 15, 60];
 const CLOSE_AFTER_MS = 30_000;
+/** A block is one tile of this zoom: at most 6 GB, and little enough for the copy tool to need 0.2 GB of memory. */
+const BLOCK_ZOOM = 5;
+const IN_BUCKET = "detail/";
 
 export interface Dataset {
   build: string;
@@ -24,6 +29,12 @@ export interface Dataset {
   id: string;
   world: Archive;
   detail: Archive | undefined;
+}
+
+/** An area to copy: its outline in a file, and a name for it. */
+interface Region {
+  file: string;
+  hash: string;
 }
 
 interface Plan {
@@ -51,11 +62,17 @@ export class MapData {
   #area = "";
   #copying: string | undefined;
   #problem: string | undefined;
-  #region: { file: string; hash: string } | undefined;
+  readonly #bucket: Bucket | undefined;
+  #region: Region | undefined;
+  /** The same area in blocks, by their address. */
+  readonly #blocks = new Map<string, Region>();
+  /** How many blocks have been copied since the start. */
+  #copied = 0;
 
   constructor(config: Config, run?: Run) {
     this.#config = config;
     this.#extractor = new Extractor(run ?? pmtilesTool(config.pmtiles, this.#stop.signal));
+    this.#bucket = config.bucket && new Bucket(config.bucket, this.#stop.signal);
   }
 
   get current(): Dataset | undefined {
@@ -70,7 +87,7 @@ export class MapData {
       world: set && `z0-${set.world.maxZoom}`,
       detail: set?.detail && `z${set.detail.minZoom}-${set.detail.maxZoom} ${this.#area}`,
       copying: this.#copying,
-      problem: this.#problem,
+      problem: this.#problem ?? this.#bucket?.problem,
     };
   }
 
@@ -83,7 +100,7 @@ export class MapData {
 
     const best = await this.#openBest(names);
     if (best && this.#isWanted(best)) await this.#removeAllBut(best);
-    else void this.#keepTrying();
+    if (!best || !this.#isWanted(best) || this.#bucket) void this.#keepTrying();
   }
 
   /** A file that cannot be read is gone after the first attempt. Then the next best map gets its turn. */
@@ -109,6 +126,7 @@ export class MapData {
 
   async #keepTrying(): Promise<void> {
     for (let attempt = 0; !this.#stop.signal.aborted; attempt++) {
+      const copied = this.#copied;
       try {
         await this.#update();
         this.#problem = undefined;
@@ -118,6 +136,7 @@ export class MapData {
         this.#problem = error instanceof Error ? error.message : String(error);
         console.error(`Copying map data failed: ${this.#problem}`);
         if (error instanceof Refused) return;
+        if (this.#copied > copied) attempt = 0;
       } finally {
         this.#copying = undefined;
       }
@@ -129,7 +148,7 @@ export class MapData {
   async #update(): Promise<void> {
     const plan = this.#plan(await this.#chooseBuild());
     const planet = this.#planet(plan.build);
-    const extracts = [plan.world, ...(plan.detail ? [plan.detail] : [])];
+    const extracts = [plan.world, ...(plan.detail && !this.#bucket ? [plan.detail] : [])];
 
     this.#copying = "measuring";
     const missing: Extract[] = [];
@@ -149,8 +168,61 @@ export class MapData {
       // At the very first start a map without detail is better than none.
       if (extract === plan.world && !this.#current) await this.#open({ ...plan, detail: undefined });
     }
+    if (this.#bucket && plan.detail) await this.#fill(this.#bucket, plan.build, plan.detail.name);
     await this.#open(plan);
     await this.#removeAllBut(plan);
+    if (this.#bucket) await this.#sweep(this.#bucket, plan.detail?.name);
+  }
+
+  /** Copies the blocks that the bucket does not have yet, checks all of them, and then writes the list. */
+  async #fill(bucket: Bucket, build: string, list: string): Promise<void> {
+    const { worldMaxZoom, detailMaxZoom } = this.#config;
+    const files: Record<string, string> = {};
+    for (const [place, { hash }] of this.#blocks) {
+      files[place] = `${IN_BUCKET}${build}/z${worldMaxZoom + 1}-${detailMaxZoom}/${place.replace("/", "-")}-${hash}.pmtiles`;
+    }
+    const before = await bucket.list(IN_BUCKET);
+    const missing = Object.entries(files).filter(([, name]) => !before.has(name));
+    if (missing.length === 0 && (await exists(this.#path(list)))) return;
+
+    await bucket.removeUnfinished();
+    for (const [index, [place, name]] of missing.entries()) {
+      this.#copying = `detail, block ${index + 1} of ${missing.length}`;
+      const started = Date.now();
+      // The container's own disk: it is free, and nothing on it outlives a restart.
+      const file = join(tmpdir(), "block.pmtiles");
+      await this.#extractor.copy(this.#planet(build), this.#detailExtract(name, this.#blocks.get(place)!), file);
+      try {
+        await bucket.write(name, file);
+      } finally {
+        await rm(file, { force: true });
+      }
+      this.#copied++;
+      console.log(`Copied ${name}, ${index + 1} of ${missing.length}, in ${Math.round((Date.now() - started) / 1000)} s`);
+    }
+
+    this.#copying = "checking";
+    const after = await bucket.list(IN_BUCKET);
+    for (const name of Object.values(files)) {
+      const size = after.get(name);
+      if (size === undefined) throw new Error(`${name} is not in the bucket`);
+      if (size === (await statedSize(bucket, name))) continue;
+      await bucket.remove(name);
+      throw new Error(`${name} is not whole`);
+    }
+    const blocks: Blocks = { zoom: this.#blockZoom, minZoom: worldMaxZoom + 1, maxZoom: detailMaxZoom, files };
+    await writeFile(`${this.#path(list)}.part`, JSON.stringify(blocks), { flush: true });
+    await rename(`${this.#path(list)}.part`, this.#path(list));
+  }
+
+  /** Removes the blocks that this list does not name. */
+  async #sweep(bucket: Bucket, list: string | undefined): Promise<void> {
+    const needed = new Set(list && Object.values((await this.#readBlocks(list)).files));
+    for (const name of (await bucket.list(IN_BUCKET)).keys()) {
+      if (needed.has(name)) continue;
+      console.log(`Removing ${name}`);
+      await bucket.remove(name);
+    }
   }
 
   async #checkRoom(needed: number): Promise<void> {
@@ -169,6 +241,7 @@ export class MapData {
    * deletes most days after a week, so the one that was asked for may be gone when it is needed again.
    */
   async #chooseBuild(): Promise<string> {
+    if (this.#current && this.#isServed(this.#plan(this.#current.build))) return this.#current.build;
     const names = await readdir(this.#config.dataDir);
     const asked = this.#config.build;
     const preferred = asked ?? daysIn(names).find((day) => {
@@ -203,22 +276,29 @@ export class MapData {
   async #prepareRegion(): Promise<void> {
     const cells = detailCells(this.#config);
     if (!cells) return;
-    const hash = shortHash(describeCells(cells));
-    const file = join(tmpdir(), `region-${hash}.geojson`);
-    await writeFile(file, JSON.stringify(toRegion(cells)));
-    this.#region = { file, hash };
+    this.#region = await writeRegion(cells);
+    if (!this.#bucket) return;
+    for (const [place, part] of splitCells(cells, this.#blockZoom)) this.#blocks.set(place, await writeRegion(part));
+  }
+
+  get #blockZoom(): number {
+    return Math.min(BLOCK_ZOOM, this.#config.worldMaxZoom);
   }
 
   #plan(build: string): Plan {
     const { worldMaxZoom, detailMaxZoom } = this.#config;
+    const end = this.#bucket ? "json" : "pmtiles";
     return {
       build,
       world: { name: `world-${build}-z${worldMaxZoom}.pmtiles`, args: [`--maxzoom=${worldMaxZoom}`] },
-      detail: this.#region && {
-        name: `detail-${build}-z${worldMaxZoom + 1}-${detailMaxZoom}-${this.#region.hash}.pmtiles`,
-        args: [`--region=${this.#region.file}`, `--minzoom=${worldMaxZoom + 1}`, `--maxzoom=${detailMaxZoom}`],
-      },
+      detail: this.#region &&
+        this.#detailExtract(`detail-${build}-z${worldMaxZoom + 1}-${detailMaxZoom}-${this.#region.hash}.${end}`, this.#region),
     };
+  }
+
+  #detailExtract(name: string, { file }: Region): Extract {
+    const { worldMaxZoom, detailMaxZoom } = this.#config;
+    return { name, args: [`--region=${file}`, `--minzoom=${worldMaxZoom + 1}`, `--maxzoom=${detailMaxZoom}`] };
   }
 
   /** The maps that these files make up. What the settings ask for comes first, then detail, then the newest. */
@@ -227,7 +307,7 @@ export class MapData {
       const [, build, zoom] = /^world-(\d{8})-z(\d+)\.pmtiles$/.exec(world) ?? [];
       if (build === undefined) return [];
       const start = `detail-${build}-z${Number(zoom) + 1}-`;
-      const details = names.filter((name) => name.startsWith(start) && name.endsWith(".pmtiles"));
+      const details = names.filter((name) => name.startsWith(start) && (this.#bucket ? /\.(pmtiles|json)$/ : /\.pmtiles$/).test(name));
       return [...details, undefined].map((detail) => ({
         build,
         world: { name: world, args: [] },
@@ -251,8 +331,12 @@ export class MapData {
     return map.world.name === world.name && map.detail?.name === detail?.name;
   }
 
+  #isServed(plan: Plan): boolean {
+    return this.#current?.id === idOf(plan) && plan.build === (this.#config.build ?? plan.build);
+  }
+
   async #open(plan: Plan): Promise<void> {
-    const id = shortHash(`${plan.world.name} ${plan.detail?.name}`);
+    const id = idOf(plan);
     if (this.#current?.id === id) return;
     const world = await this.#read(plan.world);
     const detail = plan.detail && (await this.#read(plan.detail).catch(async (error: unknown) => {
@@ -277,6 +361,7 @@ export class MapData {
   /** A file that cannot be read is worth nothing. Without it, it is copied again. */
   async #read(extract: Extract): Promise<Archive> {
     try {
+      if (extract.name.endsWith(".json")) return openBlocks(await this.#readBlocks(extract.name), this.#bucket!);
       return await openArchive(this.#path(extract.name));
     } catch (error) {
       await this.#remove(extract.name);
@@ -284,10 +369,14 @@ export class MapData {
     }
   }
 
+  async #readBlocks(list: string): Promise<Blocks> {
+    return JSON.parse(await readFile(this.#path(list), "utf8")) as Blocks;
+  }
+
   async #removeAllBut(plan: Plan): Promise<void> {
     const keep = [plan.world.name, plan.detail?.name];
     const names = await readdir(this.#config.dataDir);
-    const old = names.filter((name) => /^(world|detail)-.*\.pmtiles$/.test(name) && !keep.includes(name));
+    const old = names.filter((name) => /^(world|detail)-.*\.(pmtiles|json)$/.test(name) && !keep.includes(name));
     await Promise.all(old.map((name) => this.#remove(name)));
   }
 
@@ -307,8 +396,20 @@ export class MapData {
 
 /** Days that have files, newest first. */
 function daysIn(names: string[]): string[] {
-  const days = names.flatMap((name) => /^(?:world|detail)-(\d{8})-.*\.pmtiles$/.exec(name)?.[1] ?? []);
+  const days = names.flatMap((name) => /^(?:world|detail)-(\d{8})-.*\.(?:pmtiles|json)$/.exec(name)?.[1] ?? []);
   return [...new Set(days)].sort().reverse();
+}
+
+/** Different for every combination of files. */
+function idOf(plan: Plan): string {
+  return shortHash(`${plan.world.name} ${plan.detail?.name}`);
+}
+
+async function writeRegion(cells: Cells): Promise<Region> {
+  const hash = shortHash(describeCells(cells));
+  const file = join(tmpdir(), `region-${hash}.geojson`);
+  await writeFile(file, JSON.stringify(toRegion(cells)));
+  return { file, hash };
 }
 
 function gigabytes(bytes: number): string {

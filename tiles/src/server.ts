@@ -37,6 +37,8 @@ const FOR_GOOD = "public, max-age=31536000, immutable";
 /** The address stays, so ask again now and then; an old copy is fine meanwhile and during restarts. */
 const FOR_A_DAY = "public, max-age=86400, stale-while-revalidate=604800, stale-if-error=2592000";
 const FOR_MINUTES = "public, max-age=300, stale-while-revalidate=86400, stale-if-error=2592000";
+/** Phones keep a tile without `max-age` for good, so `no-store` would not do. With this they soon ask again by themselves. */
+const FOR_A_MINUTE = "public, max-age=60";
 const NEVER = "no-store";
 
 const METHODS = "GET, HEAD, OPTIONS";
@@ -89,12 +91,13 @@ async function tile(services: Services, reader: TileReader, path: string[], vers
   const deepest = Math.max(services.detailMaxZoom, set ? maxZoomOf(set) : 0);
   if (z === undefined || z > deepest || x! >= 2 ** z || y! >= 2 ** z) return problem(404, "No such tile");
   if (!set) return { ...problem(503, "The map data is being prepared"), headers: { "Retry-After": "30" } };
+  const { data, isMakeshift } = await reader.read(set, z, x!, y!);
   return {
     status: 200,
     type: "application/vnd.mapbox-vector-tile",
-    body: await reader.read(set, z, x!, y!),
+    body: data,
     gzip: true,
-    cache: version === tileVersion(set) ? FOR_GOOD : FOR_A_DAY,
+    cache: isMakeshift ? FOR_A_MINUTE : version === tileVersion(set) ? FOR_GOOD : FOR_A_DAY,
   };
 }
 
