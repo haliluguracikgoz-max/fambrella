@@ -1,6 +1,10 @@
 {
   "@@locale": "en",
   "medsTitle": "Medicines",
+  "medsOne": "Medicine",
+  "@medsOne": {
+    "description": "One of the things that \"+\" offers in \"Bugün\"."
+  },
   "medsDue": "Time for your medicine",
   "@medsDue": {
     "description": "Title of the page while a dose of one’s own is due."
@@ -24,7 +28,7 @@
   "medsOtherMissedYesterday": "Yesterday’s {time} dose was missed",
   "medsOtherTakenNextAt": "{time} taken, next at {next}",
   "medsNone": "No medicines added",
-  "medsWaitingForYes": "Waiting for their OK",
+  "medsWaitingForYes": "Has not agreed yet",
   "@medsWaitingForYes": {
     "description": "The person has not agreed yet that health data may be stored."
   },
@@ -106,6 +110,11 @@
     "description": "Insulin units."
   },
   "medsInjection": "{n, plural, one{{amount} injection} other{{amount} injections}}",
+  "medsOtherKind": "Other",
+  "@medsOtherKind": {
+    "description": "Something else than tablets, capsules, drops …"
+  },
+  "medsOtherKindHint": "Sachet, ampoule, patch",
   "medsBeforeFood": "before food",
   "@medsBeforeFood": {
     "description": "Inside a line: \"1 tablet, before food\"."
