@@ -46,6 +46,8 @@ const OPEN: Record<Opening, string[]> = {
     `POST ${FAMILY}/sos/:id/end`,
     `GET ${FAMILY}/members/:mid/silent-sos`,
     `PUT ${FAMILY}/members/:mid/silent-sos`,
+    // The names of those outside the family who can get it. To change them is not open.
+    `GET ${FAMILY}/members/:mid/emergency-contacts`,
     `GET ${FAMILY}/sirens`,
     `POST ${FAMILY}/sirens/:id/stop`,
     // The last step of an alarm leads here.
