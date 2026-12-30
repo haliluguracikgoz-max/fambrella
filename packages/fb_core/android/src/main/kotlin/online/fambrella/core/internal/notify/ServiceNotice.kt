@@ -73,7 +73,7 @@ internal class ServiceNotice(
 
     private val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-    private var look = Look.read(memory.look) ?: Look(Mood.Connecting)
+    private var look = first(memory)
     private var shown: Look? = null
     private var isFrozen = false
     private var isHidden = false
@@ -142,6 +142,9 @@ internal class ServiceNotice(
     companion object {
         private const val TRIES = 4
         private const val STAMP = "online.fambrella.stamp"
+
+        /** What a new process shows before it knows anything itself: what the one before it has shown. */
+        fun first(memory: Memory): Look = Look.read(memory.look) ?: Look(Mood.Connecting)
 
         /** Who may read it on the lock screen. It names nobody, see also [LockScreen]. */
         fun visibility(look: Look, keepsAway: Boolean): Int =
