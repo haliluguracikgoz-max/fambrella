@@ -1,11 +1,11 @@
 {
-  "buttonExpired": "Este botão expirou. Abra o aplicativo para continuar.",
+  "buttonExpired": "Este botão não vale mais. Abra o app para continuar.",
   "fileTooLarge": "Este arquivo é grande demais. Escolha um menor.",
   "fileNotSupported": "Não conseguimos abrir este tipo de arquivo.",
-  "nobodyChosen": "Escolha pelo menos uma pessoa ou um contato. Caso contrário, um SOS silencioso não avisaria ninguém.",
-  "consentNeeded": "Para isso, precisamos primeiro do seu consentimento.",
-  "suspended": "Limitamos a sua conta após uma denúncia: sem mensagens, perguntas, sirenes nem convites. O SOS e toda a sua proteção continuam funcionando. Se for um engano, escreva para support@fambrella.online.",
-  "removedTitle": "Você não faz mais parte da família {family}",
-  "deletedTitle": "A família {family} foi excluída",
-  "sosReachesNobody": "{alone, select, yes {Um SOS não avisa mais ninguém. Entre em uma família ou crie a sua para voltar a ter proteção.} other {Um SOS não avisa mais ninguém nesta família.}}"
+  "nobodyChosen": "Escolha pelo menos uma pessoa ou um contato. Sem isso, um SOS silencioso não chega a ninguém.",
+  "consentNeeded": "Para isso, precisamos antes do seu consentimento.",
+  "suspended": "Limitamos sua conta depois de uma denúncia: sem mensagens, perguntas, sirenes nem convites. O SOS e toda a sua proteção continuam funcionando. Se for um engano, escreva para support@fambrella.online.",
+  "removedTitle": "Você não faz mais parte de {family}",
+  "deletedTitle": "O grupo {family} foi apagado",
+  "sosReachesNobody": "{alone, select, yes {Seu SOS não chega mais a ninguém. Entre em uma família ou crie a sua para voltar a ter proteção.} other {Seu SOS não chega mais a ninguém nesta família.}}"
 }

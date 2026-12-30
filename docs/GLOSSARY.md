@@ -64,6 +64,7 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 | on the move; on the way to you | Em movimento; A caminho | "A caminho" for both: in an emergency only who really comes is "a caminho" |
 | unreachable | Sem contato | Inacessível |
 | end (an SOS, a trip, a timer) | Encerrar | Finalizar, Cancelar |
+| settings | Ajustes for those of the app, Configurações for those of the phone | one word for both |
 | sound the siren | Tocar a sirene; a sirene toca | Acionar, Disparar |
 
 - Roles, on every phone the same for women and men: Admin principal, Admin, Pessoa adulta, Familiar de mais idade, 13–17 anos, Quem cuida, Ajudante. Several admins: os admins.

@@ -1,0 +1,8 @@
+{
+  "@@locale": "pt",
+  "sosTitle": "Emergência",
+  "sosSilent": "SOS silencioso",
+  "sosHoldBody": "Sua família recebe sua localização",
+  "sosHoldLonger": "Segure um pouco mais",
+  "sosCall": "Chamada de emergência"
+}

@@ -1,1 +1,27 @@
-{}
+{
+  "ok": "Estou bem",
+  "moreTime": "Mais {minutes} minutos",
+  "call": "Ligar",
+  "one": "{name}",
+  "two": "{name} e {other}",
+  "more": "{name} e mais {count} pessoas",
+  "family": "sua família",
+  "both": "{first} · {second}",
+  "soonTitle": "O tempo está acabando",
+  "dueTitle": "O tempo acabou",
+  "dueBody": "Se você não disser “Estou bem”, vamos avisar {who}.",
+  "stopped": "Temporizador encerrado.",
+  "newEnd": "Agora termina às {time}.",
+  "alertTitle": "{name} não responde",
+  "ranOut": "O temporizador de segurança chegou ao fim",
+  "ranOutFor": "O temporizador de segurança para “{note}” chegou ao fim",
+  "nobodyReached": "O temporizador de segurança chegou ao fim, e não conseguimos avisar as pessoas escolhidas.",
+  "endTitle": "{name} está bem",
+  "endNow": "Disse “Estou bem”, e o temporizador de segurança foi encerrado.",
+  "endAt": "Disse “Estou bem” às {time}. O temporizador de segurança foi encerrado.",
+  "extended": "Deu mais tempo ao temporizador de segurança. Agora termina às {time}.",
+  "overBody": "O alerta se encerrou sozinho. Se você ainda não teve notícias, ligue agora.",
+  "notYourself": "Escolha alguém que não seja você.",
+  "alreadyRunning": "Você já tem um temporizador em andamento.",
+  "over": "Este temporizador já terminou."
+}
