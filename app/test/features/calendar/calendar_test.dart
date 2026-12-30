@@ -126,6 +126,25 @@ void main() {
       expect(find.text('29 Aralık Salı'), findsOneWidget);
     });
 
+    testApp('has one letter for each weekday when the text is very large', (
+      tester,
+      app,
+    ) async {
+      teachCalendar(app, times: []);
+      await open(tester, app, '/calendar');
+      expect(find.text('Cum'), findsOneWidget);
+      expect(find.text('Cmt'), findsOneWidget);
+
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.settle();
+      expect(find.text('Cum'), findsNothing);
+      expect(find.text('Paz'), findsNothing);
+      // Pazartesi, Perşembe, Pazar and Cuma, Cumartesi.
+      expect(find.text('P'), findsNWidgets(3));
+      expect(find.text('C'), findsNWidgets(2));
+    });
+
     testApp('opens on the day of a link', (tester, app) async {
       teachCalendar(app);
       await open(tester, app, '/calendar/2027-01-06');
@@ -188,6 +207,7 @@ void main() {
       await tap(tester, find.text('Bugün'));
       await tap(tester, find.bySemanticsLabel(app.l10n.coreNextMonth));
       await tap(tester, find.text('16'));
+      await tap(tester, find.text(app.l10n.coreDone));
       expect(find.text('16 Ocak Cumartesi'), findsOneWidget);
 
       await tap(tester, find.text('1 saat'));
@@ -386,7 +406,12 @@ void main() {
       expect(app.server.called('DELETE $events/dentist'), isEmpty);
 
       await tap(tester, find.bySemanticsLabel(app.l10n.coreDelete));
-      await tap(tester, find.widgetWithText(FbButton, app.l10n.coreDelete));
+      await tester.tap(find.widgetWithText(FbButton, app.l10n.coreDelete));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      // The page keeps its face on its way out.
+      expect(find.text('Diş kontrolü').hitTestable(), findsWidgets);
+      await tester.settle();
       expect(app.path, '/calendar/2027-01-06');
       expect(find.text('Diş kontrolü'), findsNothing);
       expect(app.server.called('DELETE $events/dentist'), hasLength(1));

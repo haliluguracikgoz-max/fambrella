@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fambrella/features/calendar/data/rhythm.dart';
+import 'package:fambrella/features/calendar/ui/weekday_names.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -40,14 +41,10 @@ class MonthView extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Column(
         children: [
-          ExcludeSemantics(
-            child: Row(
-              children: [
-                for (var column = 0; column < 7; column++)
-                  Expanded(child: _WeekdayName(addDays(month, column - lead))),
-              ],
-            ),
-          ),
+          WeekdayNames([
+            for (var column = 0; column < 7; column++)
+              addDays(month, column - lead),
+          ]),
           for (var week = 0; week < weeks; week++)
             Row(
               children: [
@@ -73,24 +70,6 @@ class MonthView extends StatelessWidget {
       onTap: () => onSelected(day),
     );
   }
-}
-
-class _WeekdayName extends StatelessWidget {
-  const _WeekdayName(this.day);
-
-  final DateTime day;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
-    child: FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        context.format.shortWeekday(day),
-        style: context.type.caption.tinted(context.colors.inkSoft),
-      ),
-    ),
-  );
 }
 
 class _Day extends StatelessWidget {
