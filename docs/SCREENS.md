@@ -681,7 +681,7 @@ The title is the first line that is true:
 - The day is the title of a group and not a word in every row: "Bugün", "Yarın", "4 Ocak Pazartesi", "Bir ara" (Some time) for what has no date. What is overdue stands first in "Bugün" with its day in `warn` below. A list without any date has no titles. The first title stands 4 below the title of the page, the others 32.
 - The face says who does it. Nobody yet: "Kim?" (Who?) in `caption`, 48 to touch, opens the faces.
 - While typing, the days and the people are chips over the field ("Bugün", "Yarın", "Başka gün", then the faces with their names): one tap each, and both may stay unanswered.
-- Ticked tasks sink as in the shopping list into one closed line at the end: "3 iş bitti" (3 done).
+- Ticked tasks sink as in the shopping list into one closed line at the end: "3 görev bitti" (3 done).
 - What is due today also stands in Bugün; a tick counts in both.
 
 ### `plan/task`, `plan/item`: one line of a list, opened

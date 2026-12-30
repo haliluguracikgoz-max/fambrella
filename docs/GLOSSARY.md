@@ -25,7 +25,7 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | health card | sağlık kartı | health card | fiche médicale | Notfallpass | ficha médica | ficha médica | البطاقة الصحية |
 | mood | ruh hali | mood | humeur | Stimmung | estado de ánimo | humor | المزاج |
 | appointment, calendar | randevu, takvim | appointment, calendar | rendez-vous, calendrier | Termin, Kalender | cita, calendario | compromisso, calendário | موعد، التقويم |
-| shopping list, to-do list | alışveriş listesi, görev listesi | shopping list, to-do list | liste de courses, liste de tâches | Einkaufsliste, Aufgabenliste | lista de compras, lista de tareas | lista de compras, lista de tarefas | قائمة التسوّق، قائمة المهام |
+| shopping list, to-do list, one thing to do | alışveriş listesi, yapılacaklar, görev | shopping list, to-do list, task | liste de courses, liste de tâches | Einkaufsliste, Aufgabenliste | lista de compras, lista de tareas | lista de compras, lista de tarefas | قائمة التسوّق، قائمة المهام |
 | big-button mode | büyük butonlu mod | big-button mode | mode simplifié | einfacher Modus | modo sencillo | modo simples | وضع الأزرار الكبيرة |
 | protection status | koruma durumu | protection status | état de la protection | Schutzstatus | estado de la protección | status da proteção | حالة الحماية |
 | protection stopped | koruma kapalı | protection off | protection désactivée | Schutz aus | protección desactivada | proteção desativada | الحماية متوقفة |

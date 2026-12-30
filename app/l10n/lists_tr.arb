@@ -20,7 +20,7 @@
   "listsFirstItems": "Ekmek|Süt|Yumurta|Peynir",
   "listsOutShopping": "{name} alışverişte",
   "listsBasket": "Sepette",
-  "listsDone": "{n, plural, other{{n} iş bitti}}",
+  "listsDone": "{n, plural, other{{n} görev bitti}}",
   "listsSomeTime": "Bir ara",
   "listsWhat": "Ne?",
   "listsWho": "Kim?",
