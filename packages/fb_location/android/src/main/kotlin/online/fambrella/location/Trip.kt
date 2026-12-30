@@ -62,8 +62,10 @@ internal class Trip(before: List<Fix>) {
         return (((before to fix) - before.accuracy - fix.accuracy) / seconds).toFloat().takeIf { it > 0 }
     }
 
-    /** Since when it has been standing where it is at [fix]. */
-    fun standsSince(fix: Fix): Long {
+    /** Whether it has been standing for a while where it is at [fix], for example at a stop or in a shop. */
+    fun stands(fix: Fix): Boolean = !fix.isMoving && fix.at - standsSince(fix) >= STAND_MS
+
+    private fun standsSince(fix: Fix): Long {
         var since = fix.at
         for (other in seen.asReversed()) {
             if (other to fix > (other.accuracy + fix.accuracy).coerceIn(SPOT_M, REST_VAGUE_M)) break
@@ -74,14 +76,19 @@ internal class Trip(before: List<Fix>) {
 
     /** The place where it has been for [patienceMs], and since when. Null while it is still on its way. */
     fun restsAt(fix: Fix, patienceMs: Long): Rest? {
-        val from = fix.at - patienceMs
-        if (seen.first().at > from + SPACING_MS) return null
-        val lately = seen.filter { it.at >= from }
+        // Positions may be a minute apart, so the first one has to be from before that time, or nearly.
+        val first = seen.indexOfLast { it.at <= fix.at - patienceMs + SPACING_MS }
+        if (first < 0) return null
+        val lately = seen.drop(first)
         if (lately.size < 3) return null
         val middle = Geo.middle(lately)
         val isNear = { one: Fix -> Geo.metres(middle, one.spot) <= (one.accuracy * 1.2f).coerceIn(REST_M, REST_VAGUE_M) }
         // One in between may be wrong.
         if (!isNear(lately.first()) || !isNear(lately.last()) || lately.count(isNear) < lately.size * 0.8) return null
+        // The last steps before a stop and the first ones after it are close by, but no part of it. Whoever walks up and
+        // down all the time does rest here.
+        val hasStepsAround = lately.first().isMoving || fix.isMoving
+        if (hasStepsAround && lately.count { it.isMoving } * 2 <= lately.size) return null
         // They share most of their error, so the middle is hardly better than the best of them.
         val place = fix.atRest().copy(spot = middle, accuracy = lately.minOf { it.accuracy }.coerceAtLeast(10f))
         return Rest(place, lately.first().at, isSure = true)
@@ -96,6 +103,7 @@ internal class Trip(before: List<Fix>) {
         const val PARKED_MS = 2 * 60_000L
         const val WALK_MS = 75_000L
 
+        const val STAND_MS = 75_000L
         const val SPACING_MS = 10_000L
         const val MEMORY_MS = 7 * 60_000L
 

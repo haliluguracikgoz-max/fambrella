@@ -48,6 +48,6 @@ class _SirenSheetState extends ConsumerState<_SirenSheet> with FbSending {
     final isSaved = await send(
       () => changeSafety(ref, widget.me.id, settings.withSiren(allowed.wire)),
     );
-    if (isSaved && mounted) Navigator.of(context).pop();
+    if (isSaved && mounted) closeFbSheet(context);
   }
 }

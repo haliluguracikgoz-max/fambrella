@@ -24,11 +24,11 @@
     <string name="fb_widget_unreachable">Nicht erreichbar</string>
     <string name="fb_widget_unreachable_short">Kein Signal</string>
     <string name="fb_widget_off">Handy aus</string>
-    <string name="fb_widget_off_short">Handy aus</string>
+    <string name="fb_widget_off_short">Aus</string>
     <string name="fb_widget_hidden">Standort aus</string>
     <string name="fb_widget_hidden_short">Kein Ort</string>
     <string name="fb_widget_paused">Schutz aus</string>
-    <string name="fb_widget_paused_short">Schutz aus</string>
+    <string name="fb_widget_paused_short">Aus</string>
     <string name="fb_widget_how_are_you">Alles gut?</string>
     <string name="fb_widget_battery">Akku\u00A0%1$s\u00A0%%</string>
     <string name="fb_widget_battery_short">%1$s\u00A0%%</string>
