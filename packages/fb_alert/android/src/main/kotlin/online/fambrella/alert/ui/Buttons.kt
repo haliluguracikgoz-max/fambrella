@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -77,6 +78,14 @@ internal open class WideButton(context: Context, protected val look: Look, priva
         super.onInitializeAccessibilityNodeInfo(info)
         info.text = text.toString().trim('\u00A0')
     }
+}
+
+/** Behind something small that can be touched. The finger has a little more room than the eye sees. */
+internal fun Look.pill(radius: Float): Drawable {
+    val c = colors
+    fun shape(color: Int) = GradientDrawable().apply { cornerRadius = dp(radius); setColor(color) }
+    val card = shape(c.card).apply { setStroke(px(1f), c.line) }
+    return InsetDrawable(RippleDrawable(ColorStateList.valueOf(c.ink.alpha(0.16f)), card, shape(-1)), 0, px(4f), 0, px(4f))
 }
 
 /** An icon in a line of text, in the middle of the capitals. */

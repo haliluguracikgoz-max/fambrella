@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- A clipboard with one thing done. -->
+  <use href="_shelter.svg#shelter"/>
+  <rect x="65" y="109" width="70" height="76" rx="11" fill="var(--body,#FFFFFF)"/>
+  <rect x="82" y="103" width="36" height="14" rx="6" fill="var(--tone,#A3ADC4)"/>
+  <path fill="none" stroke="var(--detail,#141E33)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" d="M85.5 140L96 150.5L115.5 131"/>
+  <rect x="80" y="163" width="40" height="6" rx="3" fill="var(--tone,#A3ADC4)"/>
+  <rect x="88" y="174" width="24" height="5" rx="2.5" fill="var(--tone,#A3ADC4)"/>
+</svg>

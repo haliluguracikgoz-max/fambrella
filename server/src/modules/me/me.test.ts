@@ -93,3 +93,33 @@ describe('what a person says about themselves', () => {
     expect((await elif.patch('/me', { phone: null })).user.phone).toBeNull();
   });
 });
+
+describe('what somebody has agreed to', () => {
+  const answer = (who: TestUser, kind: string, version: string, given: boolean) =>
+    who.put(`/me/consents/${kind}`, { version, given });
+
+  test('stands there with the version and the time, and only a newer version changes it', async () => {
+    const elif = await kit.user('Elif');
+    const { health } = (await answer(elif, 'health', '1', true)).user.consents;
+    expect(health).toEqual({ version: '1', at: kit.clock.now().toISOString() });
+    await kit.clock.advance('1m');
+    expect((await answer(elif, 'health', '1', true)).user.consents.health).toEqual(health);
+    const newer = (await answer(elif, 'health', '2', true)).user.consents.health;
+    expect(newer).toEqual({ version: '2', at: kit.clock.now().toISOString() });
+  });
+
+  test('can be taken back, except the terms without which there is no account', async () => {
+    const elif = await kit.user('Elif');
+    await answer(elif, 'health', '1', true);
+    await answer(elif, 'terms', '2027-01', true);
+    for (const _ of [1, 2]) {
+      expect((await answer(elif, 'health', '1', false)).user.consents.health).toBeNull();
+    }
+    await answer(elif, 'terms', '2027-01', false).fails('invalid_request');
+    expect((await elif.get('/me')).user.consents).toMatchObject({
+      terms: { version: '2027-01' },
+      health: null,
+    });
+    await answer(elif, 'newsletter', '1', true).fails('not_found');
+  });
+});

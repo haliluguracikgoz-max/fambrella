@@ -126,7 +126,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     await ayse.phone.envelopes.next('sos.end');
     await mehmet.phone.goTo(AT.kadikoy);
     await soon(async () => assert.equal(await stateOf(ayse, mehmet), 'paused'));
-    near((await ayse.locates(mehmet)).point, AT.work);
+    near((await ayse.locates(mehmet)).point, AT.karakoy); // where he was during the SOS stays readable, and nothing new comes
   });
 
   proves('When a *child* stops it, the admins are told, as with sharing.', async ({ household }) => {
@@ -141,7 +141,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
   proves('**Health data** (medicines, health card, mood) is stored only after the person said yes to exactly that, once, on a screen of its own. When somebody else enters it for them, their own phone asks, and a no deletes it.', async ({ household, world }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
     const med = { memberId: zeynep.id, name: 'Ventolin', dose: '1 puf', times: ['09:00'], days: { kind: 'daily' } };
-    const card = { bloodType: 'A+', allergies: [], conditions: [], notes: '', birthDate: null, includeMeds: false, showOnLockScreen: false };
+    const card = { bloodType: 'A+', allergies: [], conditions: [], notes: null, birthDate: null, includeMeds: false, showOnLockScreen: false };
     const refused = { status: 409, details: { consent: 'health' } };
     await assert.rejects(zeynep.make('/meds', med), refused);
     await assert.rejects(zeynep.put(`/members/${zeynep.id}/health-card`, card), refused);
