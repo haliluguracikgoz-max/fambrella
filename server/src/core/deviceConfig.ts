@@ -75,6 +75,8 @@ export const DeviceConfig = z.object({
    * never that all is well. It switches nothing by itself, everything below says for itself whether it runs.
    */
   off: z.boolean(),
+  /** SOS and sirens work here, so the phone keeps its link. False only where they are closed to whoever is off. */
+  alarms: z.boolean(),
   lang: z.string(),
   owner: z.object({
     userId: Id,
@@ -359,6 +361,7 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
         version: user?.version ?? 0,
         serverTime: now,
         off: isOff,
+        alarms: canCall,
         lang: device.lang,
         owner: {
           userId: device.userId,

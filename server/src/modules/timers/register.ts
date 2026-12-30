@@ -31,12 +31,12 @@ export function register(ctx: Ctx): void {
     return { message: { key: 'timers.newEnd', params: { time: { time: endsAt } } } };
   });
 
-  ctx.licence.whileRunning('timers', async (userId, endedAt) => {
+  ctx.licence.whileRunning('timers', async (userId) => {
     const found = await ctx.db
       .select({ id: timers.id })
       .from(timers)
       .innerJoin(members, eq(members.id, timers.memberId))
-      .where(and(eq(members.userId, userId), isNull(timers.finishedAt), lt(timers.startedAt, endedAt)));
+      .where(and(eq(members.userId, userId), isNull(timers.finishedAt)));
     return found.length > 0;
   });
 

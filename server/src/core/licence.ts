@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { and, eq, isNotNull, isNull, lt, notExists, or } from 'drizzle-orm';
+import { and, eq, isNull, lt, notExists, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { licences as table, STORES, users, type LicenceRow } from '../db/schema/index.ts';
 import type { Member } from './access.ts';
@@ -77,7 +77,7 @@ export interface Licences {
   of(userId: string): Promise<Licence>;
   /** Of the module `licence`: where to ask. */
   askWith(ask: AskStore): void;
-  /** Asks the store, and changes nothing if it does not answer. */
+  /** Asks the store. If it does not answer nothing changes, and we ask again by ourselves. */
   check(licenceId: string): Promise<void>;
   /** Throws `licence_required` when the licence has ended and this route is not open any more, see `core/gate.ts`. */
   admit(userId: string, route: string): Promise<void>;
@@ -86,10 +86,10 @@ export interface Licences {
   /** Whether alarms of others still reach this member. */
   hearsAlarms(member: Pick<Member, 'offSince'>): boolean;
   /**
-   * Something that others may rely on: the app is not switched off in the middle of it. What began after `endedAt` does
-   * not count, otherwise one question after the other would keep the app on for ever.
+   * Something that others rely on: the app is not switched off in the middle of it. When the licence has ended a person
+   * can begin nothing of this any more, so it comes to an end.
    */
-  whileRunning(name: string, isRunning: (userId: string, endedAt: Date) => Promise<boolean>): void;
+  whileRunning(name: string, isRunning: (userId: string) => Promise<boolean>): void;
 }
 
 export const TRIAL = '7d';
@@ -97,7 +97,9 @@ export const TRIAL = '7d';
 const PATIENCE = '3d';
 /** A renewal may reach us a little late. */
 const ASK_AFTER = '10m';
+/** While it tries to collect. */
 const ASK_AGAIN = '1h';
+const NO_ANSWER = '15m';
 const LOOK_AGAIN = '1m';
 /** After the end, if no account has it. Then nothing is known about the address any more. */
 const KEPT = '365d';
@@ -137,13 +139,21 @@ const offTag = (memberId: string) => `off:${memberId}`;
 export function createLicences(ctx: Ctx): Licences {
   const isOpenForAlarms = ctx.env.LICENCE_ALARMS === 'open';
   let askStore: AskStore = async () => null;
-  const running = new Map<string, (userId: string, endedAt: Date) => Promise<boolean>>();
+  const running = new Map<string, (userId: string) => Promise<boolean>>();
 
   const viewOf = (row: LicenceRow, now: Date): Licence => {
     const { changesAt: _, ...licence } = licenceAt(row, now);
     return { ...licence, licenceId: row.id, alarms: row.offSince === null || isOpenForAlarms };
   };
 
+  /** The account keeps its id. So the secret is needed only for whoever is new, or comes back after deleting it. */
+  const idOf = async (email: string): Promise<string> => {
+    const [known] = await ctx.db
+      .select({ id: users.licenceId })
+      .from(users)
+      .where(eq(users.email, email.toLowerCase()));
+    return known?.id ?? licenceIdOf(ctx.env.LICENCE_SECRET, email);
+  };
   const find = async (userId: string): Promise<LicenceRow | undefined> => {
     const [found] = await ctx.db
       .select({ licence: table })
@@ -161,8 +171,8 @@ export function createLicences(ctx: Ctx): Licences {
   const lock = async (id: string): Promise<LicenceRow | undefined> =>
     (await ctx.db.select().from(table).where(eq(table.id, id)).for('no key update'))[0];
 
-  const hasSomethingRunning = async (userId: string, endedAt: Date): Promise<boolean> => {
-    for (const isRunning of running.values()) if (await isRunning(userId, endedAt)) return true;
+  const hasSomethingRunning = async (userId: string): Promise<boolean> => {
+    for (const isRunning of running.values()) if (await isRunning(userId)) return true;
     return false;
   };
 
@@ -237,7 +247,7 @@ export function createLicences(ctx: Ctx): Licences {
       const row = await lock(licenceId);
       if (!row) return;
       const now = ctx.clock.now();
-      const { state, until, changesAt } = licenceAt(row, now);
+      const { state, changesAt } = licenceAt(row, now);
       const [person] = await tx
         .select({ id: users.id })
         .from(users)
@@ -249,7 +259,7 @@ export function createLicences(ctx: Ctx): Licences {
 
       const isOff = row.offSince !== null;
       const shallBeOff = state === 'ended';
-      const waits = shallBeOff && !isOff && person && (await hasSomethingRunning(person.id, until ?? now));
+      const waits = shallBeOff && !isOff && person && (await hasSomethingRunning(person.id));
       if (waits) await lookAt(licenceId, plus(now, LOOK_AGAIN), true);
       const offSince = isOff === shallBeOff || waits ? row.offSince : shallBeOff ? now : null;
       const changes = offSince !== row.offSince;
@@ -294,11 +304,12 @@ export function createLicences(ctx: Ctx): Licences {
     const { paidUntil, renews, store, givesAccess } = last;
     const word = await askStore(licenceId, { paidUntil, renews, store, givesAccess });
     if (word) await learn(licenceId, word);
-    else if (givesAccess) await askAt(licenceId, plus(ctx.clock.now(), ASK_AGAIN));
+    // Also for whoever has nothing yet: perhaps they have just paid.
+    else await askAt(licenceId, plus(ctx.clock.now(), NO_ANSWER));
   };
 
   const begin: Licences['begin'] = async (email, { used = false } = {}) => {
-    const id = licenceIdOf(ctx.env.LICENCE_SECRET, email);
+    const id = await idOf(email);
     const now = ctx.clock.now();
     const row = { id, trialStartedAt: used ? plus(now, `-${TRIAL}`) : now };
     const { rowCount } = await ctx.db.insert(table).values(row).onConflictDoNothing();
@@ -315,27 +326,29 @@ export function createLicences(ctx: Ctx): Licences {
     await ctx.db
       .delete(table)
       .where(and(lt(table.trialStartedAt, plus(long, `-${TRIAL}`)), isLongOver, notExists(isUsed)));
-    // A net below the jobs: nobody stays switched on, or off, because one was lost.
-    const late = await ctx.db
-      .select({ id: table.id })
+    // A net below the jobs: nobody stays switched on, or loses what they have paid for, because one was lost.
+    const paidIsOver = lt(table.paidUntil, plus(now, `-${ASK_AGAIN}`));
+    const toAsk = await ctx.db
+      .select({ licenceId: table.id })
+      .from(table)
+      .where(and(eq(table.givesAccess, true), paidIsOver));
+    for (const payload of toAsk) {
+      const key = askKey(payload.licenceId);
+      await ctx.jobs.ensure({ key, kind: 'licence.ask', runAt: now, payload });
+    }
+    const toLookAt = await ctx.db
+      .select({ licenceId: table.id })
       .from(table)
       .where(
         and(
           isNull(table.offSince),
           lt(table.trialStartedAt, plus(now, `-${TRIAL}`)),
-          or(
-            eq(table.givesAccess, false),
-            and(isNotNull(table.paidUntil), lt(table.paidUntil, plus(now, `-${PATIENCE}`))),
-          ),
+          or(eq(table.givesAccess, false), lt(table.paidUntil, plus(now, `-${PATIENCE}`))),
         ),
       );
-    for (const { id: licenceId } of late) {
-      await ctx.jobs.ensure({
-        key: turnKey(licenceId),
-        kind: 'licence.turn',
-        runAt: now,
-        payload: { licenceId, again: true },
-      });
+    for (const { licenceId } of toLookAt) {
+      const payload = { licenceId, again: true };
+      await ctx.jobs.ensure({ key: turnKey(licenceId), kind: 'licence.turn', runAt: now, payload });
     }
   });
 

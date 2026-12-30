@@ -41,7 +41,7 @@ const Schema = z.object({
   /** Everything that must be signed or hidden is derived from this. Changing it signs nobody out but ends open links. */
   SECRET: z.string().min(32).default('development only, never used in production'),
 
-  /** Every licence is found by it, see `core/licence.ts`. It never changes, also not when `SECRET` has to. */
+  /** Finds the licence of an e-mail address again. It never changes, see "Secrets" in `docs/ARCHITECTURE.md`. */
   LICENCE_SECRET: z.string().min(32).default('development only, never used in production'),
   /** What somebody whose licence has ended still gets of an emergency: `open` everything, `closed` nothing. */
   LICENCE_ALARMS: z.enum(['open', 'closed']).default('open'),

@@ -59,7 +59,7 @@ export default feature(9, 'Location history', ({ proves }) => {
     assert.ok(minutes > 2 && minutes < 8, `${minutes} min on the way`);
   });
 
-  proves('Free plan: today and yesterday, kept 48 h. Paid plan ("Fambrella Plus"): 30 days, and 3 days of grace after it ended. The server enforces it.', async ({ household, world, dev }) => {
+  proves('30 days, for everybody. The server enforces it.', async ({ household, world }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
     await rest(ayse, mehmet);
     await world.until('10:00');
@@ -67,47 +67,24 @@ export default feature(9, 'Location history', ({ proves }) => {
     await zeynep.phone.goTo(AT.school);
     await world.pass('30 min');
     await zeynep.phone.goTo(AT.library);
-    const has = async (day) => {
-      const { points, limitedByPlan } = await dayOf(ayse, zeynep, day);
-      assert.equal(limitedByPlan, !points.length);
-      return points.length > 0;
-    };
-    await world.until('10:00', sleepWell);
-    assert.equal(await has(first), true, 'yesterday');
-    await world.until('10:00', sleepWell);
-    assert.equal(await has(first), false, 'the day before yesterday');
-
-    const { fid } = ayse;
-    const until = world.now() + 40 * 86_400_000;
-    await dev.plan(fid, 'plus', until);
-    const { plan, limits } = await ayse.get('/plan');
-    assert.deepEqual([plan, limits.historyDays], ['plus', 30]);
+    const has = async (day) => (await dayOf(ayse, zeynep, day)).points.length > 0;
+    await world.pass('29 d', { step: '1 d' });
+    assert.equal(await has(first), true, 'after 29 days');
     const second = world.today();
     await zeynep.phone.goTo(AT.park);
-    await world.pass('29 d', { step: '1 d' });
-    assert.equal(await has(second), true, 'after 29 days');
     await world.pass('2 d', { step: '1 d' });
-    assert.equal(await has(second), false, 'after 31 days');
-
-    const third = world.today();
-    await zeynep.phone.goTo(AT.school);
-    await world.pass(until - world.now() + 2 * 86_400_000, { step: '1 d' }); // two days after the plan has ended
-    await dev.plan(fid, 'plus', world.now() + 86_400_000);
-    assert.equal(await has(third), true, 'paid again within the three days, nothing is lost');
-    await world.pass('5 d', { step: '1 d' });
-    await dev.plan(fid, 'plus', world.now() + 86_400_000);
-    assert.equal(await has(third), false, 'after the days of grace');
+    assert.equal(await has(first), false, 'after 31 days');
+    const { availableFrom } = await dayOf(ayse, zeynep, first);
+    assert.ok(availableFrom > first && availableFrom <= second, `${availableFrom} is the first day there is`);
   }, { within: '4 min' });
 
-  proves('Only the last known position stays longer: until there is a newer one, for 30 days at most. It is what a family needs when a phone has been silent for days.', async ({ household, world }) => {
+  proves('The last known position stays as long: it is what a family needs when a phone has been silent for days.', async ({ household, world }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
     await rest(ayse, mehmet);
     await zeynep.phone.goTo(AT.school);
     await zeynep.phone.switchOff({ lastWords: false });
-    const day = world.today();
     await world.pass('10 d', { step: '1 d' });
     near((await ayse.locates(zeynep)).point, AT.school);
-    hides(await dayOf(ayse, zeynep, day), AT.school);
     await world.pass('21 d', { step: '1 d' });
     assert.equal(await ayse.locates(zeynep), undefined);
   }, { within: '3 min' });

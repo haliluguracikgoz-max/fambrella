@@ -62,8 +62,8 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 
 ## 9. Location history
 - A day as a line on the map plus a list: stays (place, from, to) and moves (distance, duration, way of moving).
-- Free plan: today and yesterday, kept 48 h. Paid plan ("Fambrella Plus"): 30 days, and 3 days of grace after it ended. The server enforces it.
-- Only the last known position stays longer: until there is a newer one, for 30 days at most. It is what a family needs when a phone has been silent for days.
+- 30 days, for everybody. The server enforces it.
+- The last known position stays as long: it is what a family needs when a phone has been silent for days.
 - You only see the parts of the day during which the person was sharing the exact position with you. These stay visible when they switch it off later.
 
 ## 10. Low battery and phone off

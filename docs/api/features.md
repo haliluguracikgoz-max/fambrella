@@ -11,10 +11,10 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
 - `GET /shares` → `{ items: [{ memberId, mine: Share, theirs: { mode }, visible: boolean }], myCircle: { lat, lng, radiusM } | null }`, `Share = { mode: 'precise'|'approximate'|'off', chosen: boolean, temp: { mode, until } | null }`. `chosen` is false as long as `mode` is only what one joined with: a *child* then reads that the admins hear of its answer, also of "off". `theirs.mode` is what counts right now
   - `myCircle` is the circle that everybody with approximate access sees of me, or would see. The app shows it before I choose "Yaklaşık". `null` as long as no position of mine is known.
 - `PUT /shares/:memberId` `{ mode?, temp?: {mode, until} | null }` answers with that item; `mode` alone also ends `temp`, so that "off" is off · `PUT /shares` the same for everyone, also for those who join later (not for a caregiver), answers like `GET /shares`. When a *child* turns an admin's view off or to approximate, every admin gets an ordinary notification, also when that is its first answer after joining with `off` (`core.md`)
-- `GET /members/:mid/history?day=` → `{ day, points: [[tSec, lat, lng, acc]], stays: [{ from, to, lat, lng, place: { id, name, kind } | null }], moves: [{ from, to, distanceM, motion }], availableFrom, limitedByPlan }`
+- `GET /members/:mid/history?day=` → `{ day, points: [[tSec, lat, lng, acc]], stays: [{ from, to, lat, lng, place: { id, name, kind } | null }], moves: [{ from, to, distanceM, motion }], availableFrom }`
   - `tSec` are Unix seconds, `day` is a day in the time zone of the caller, because the app shows every time on the clock of whoever reads it.
   - Only parts of the day that were shared exactly. An approximate part would betray the place through distances and stays, so it is a gap like any other.
-  - A day the plan does not keep answers 200 with empty lists, `limitedByPlan: true` and `availableFrom`, the first day there is.
+  - Kept are 30 days, for everybody. A day before `availableFrom`, the first day there is, answers 200 with empty lists.
 
 ## Places
 - `GET/POST /places`, `PATCH/DELETE /places/:id` `Place = { id, name, kind: 'home'|'school'|'work'|'other', lat, lng, radiusM, createdBy }`, `radiusM` from 100 to 1000, at most 50 in a family (409 `conflict`)

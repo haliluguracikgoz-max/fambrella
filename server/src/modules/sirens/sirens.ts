@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray, lt, notInArray, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNull, lt, notInArray, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Member } from '../../core/access.ts';
 import type { BusEvents } from '../../core/bus.ts';
@@ -281,6 +281,25 @@ export async function settle(ctx: Ctx, sirenId: string): Promise<void> {
 
 const waiting = ({ targets }: Call) =>
   targets.filter(({ state }) => state !== 'answered' && !wasRefused(state));
+
+/** Whether a siren still waits for an answer, on their phone or from others. */
+export async function isRinging(ctx: Ctx, userId: string): Promise<boolean> {
+  const found = await ctx.db
+    .select({ id: sirens.id })
+    .from(sirens)
+    .innerJoin(sirenTargets, eq(sirenTargets.sirenId, sirens.id))
+    .innerJoin(members, or(eq(members.id, sirens.fromId), eq(members.id, sirenTargets.memberId)))
+    .where(
+      and(
+        eq(members.userId, userId),
+        isNull(sirens.stoppedAt),
+        gt(sirens.at, plus(ctx.clock.now(), `-${LASTS}`)),
+        notInArray(sirenTargets.state, ['answered', 'not_allowed', 'limited']),
+      ),
+    )
+    .limit(1);
+  return found.length > 0;
+}
 
 /** They have stopped the protection. Where only the app is off, because the licence has ended, a siren still rings. */
 const cannotHear = (ctx: Ctx, other: Member, seen: Presence | undefined) =>

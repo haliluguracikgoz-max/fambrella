@@ -21,13 +21,13 @@ export const trips: FbModule = {
 
 function register(ctx: Ctx): void {
   // For whoever is on the way and for whoever sees them on it.
-  ctx.licence.whileRunning('trips', async (userId, endedAt) => {
+  ctx.licence.whileRunning('trips', async (userId) => {
     const found = await ctx.db
       .select({ id: table.id })
       .from(table)
       .leftJoin(tripFollowers, eq(tripFollowers.tripId, table.id))
       .innerJoin(members, or(eq(members.id, table.memberId), eq(members.id, tripFollowers.memberId)))
-      .where(and(eq(members.userId, userId), isNull(table.endedAt), lt(table.startedAt, endedAt)))
+      .where(and(eq(members.userId, userId), isNull(table.endedAt)))
       .limit(1);
     return found.length > 0;
   });

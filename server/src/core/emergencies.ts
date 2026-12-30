@@ -411,20 +411,27 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     await ctx.live.request(first.userId, { reason: 'again', until: plus(now, soLong), intervalSec });
   };
 
-  // Nobody loses the app in the middle of an SOS that they see. Their own silent one shows nowhere, so it does not
-  // change what they and the others were to see at this moment. With alarms open none of it is lost anyway.
+  // Nobody loses the app in the middle of an SOS, their own or one they were called to. Only their own silent one does
+  // not count: it shows nowhere, so this must not show either. It goes on all the same.
   ctx.licence.whileRunning('sos', async (userId) => {
-    const theirs = await ctx.db
-      .select({ kind: table.kind, isOwn: sql<boolean>`${table.userId} = ${userId}` })
+    const isLoudOrOfOthers = or(ne(table.kind, 'silent'), ne(table.userId, userId));
+    const found = await ctx.db
+      .select({ sosId: table.sosId })
       .from(table)
       .innerJoin(members, eq(members.userId, userId))
       .leftJoin(
         emergencyViewers,
         and(eq(emergencyViewers.sosId, table.sosId), eq(emergencyViewers.memberId, members.id)),
       )
-      .where(and(isRunning, or(eq(table.userId, userId), isNotNull(emergencyViewers.memberId))));
-    const isClosed = ctx.env.LICENCE_ALARMS === 'closed';
-    return theirs.some(({ kind, isOwn }) => kind !== 'silent' || (isClosed && !isOwn));
+      .where(
+        and(
+          isRunning,
+          isLoudOrOfOthers,
+          or(eq(table.userId, userId), isNotNull(emergencyViewers.memberId)),
+        ),
+      )
+      .limit(1);
+    return found.length > 0;
   });
 
   const emergencies: Emergencies = {

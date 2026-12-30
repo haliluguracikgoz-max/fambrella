@@ -53,13 +53,13 @@ function buttons(ctx: Ctx): void {
 
 function listen(ctx: Ctx): void {
   // For whoever was asked and for whoever waits for the answer.
-  ctx.licence.whileRunning('checkins', async (userId, endedAt) => {
+  ctx.licence.whileRunning('checkins', async (userId) => {
     const found = await ctx.db
       .select({ id: checkins.id })
       .from(checkins)
       .leftJoin(checkinAsks, eq(checkinAsks.checkinId, checkins.id))
       .innerJoin(members, or(eq(members.id, checkins.toId), eq(members.id, checkinAsks.askerId)))
-      .where(and(eq(members.userId, userId), eq(checkins.state, 'open'), lt(checkins.askedAt, endedAt)))
+      .where(and(eq(members.userId, userId), eq(checkins.state, 'open')))
       .limit(1);
     return found.length > 0;
   });

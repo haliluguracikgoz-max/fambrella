@@ -25,6 +25,10 @@ const OPEN: Record<Opening, string[]> = {
     `DELETE ${FAMILY}`,
     `POST ${FAMILY}/leave`,
     `POST ${FAMILY}/owner`,
+    // Whoever no longer wants to be seen can say so at any time.
+    `GET ${FAMILY}/shares`,
+    `PUT ${FAMILY}/shares`,
+    `PUT ${FAMILY}/shares/:memberId`,
     'GET /v1/device/config',
     'POST /v1/device/heartbeat',
     'POST /v1/device/receipts',
@@ -38,8 +42,10 @@ const OPEN: Record<Opening, string[]> = {
     'POST /v1/device/locations',
     'GET /v1/me/sos',
     'GET /v1/me/sos/:id',
-    'POST /v1/sos/:id/respond',
+    `POST ${FAMILY}/sos/:id/respond`,
     `POST ${FAMILY}/sos/:id/end`,
+    `GET ${FAMILY}/members/:mid/silent-sos`,
+    `PUT ${FAMILY}/members/:mid/silent-sos`,
     `GET ${FAMILY}/sirens`,
     `POST ${FAMILY}/sirens/:id/stop`,
     // The last step of an alarm leads here.
