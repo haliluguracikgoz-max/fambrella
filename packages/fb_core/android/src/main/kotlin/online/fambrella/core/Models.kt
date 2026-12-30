@@ -1,6 +1,7 @@
 package online.fambrella.core
 
 import java.time.Instant
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -127,13 +128,16 @@ class SosRules internal constructor(json: JsonObject) {
 
     /** After this long without an answer from the server the SMS goes out. */
     val serverTimeoutMs: Int = (json.int("serverTimeoutMs") ?: 8000).coerceIn(2000, 60_000)
-    val smsRecipients: List<SmsRecipient> = recipients(json, "smsRecipients")
+    val smsRecipients: List<SmsRecipient> = recipients(json, "smsRecipients").orEmpty()
 
-    /** Who gets the SMS of a silent SOS. */
-    val silentSmsRecipients: List<SmsRecipient> = recipients(json, "silentSmsRecipients")
+    /** Who gets the SMS of a silent SOS. Null when a configuration from before does not say it: then nobody may. */
+    val silentSmsRecipients: List<SmsRecipient>? = recipients(json, "silentSmsRecipients")
 
-    private fun recipients(json: JsonObject, key: String) = json.objects(key).mapNotNull { r ->
-        r.text("phone")?.takeIf(String::isNotBlank)?.let { SmsRecipient(r.text("name").orEmpty(), it) }
+    private fun recipients(json: JsonObject, key: String): List<SmsRecipient>? {
+        if (json[key] !is JsonArray) return null
+        return json.objects(key).mapNotNull { r ->
+            r.text("phone")?.takeIf(String::isNotBlank)?.let { SmsRecipient(r.text("name").orEmpty(), it) }
+        }
     }
 }
 
@@ -229,7 +233,7 @@ data class SummaryMember(
     val name: String,
     val colorIndex: Int,
     val photoUrl: String?,
-    /** `ok`, `low_battery`, `unreachable`, `off`, `sos` or `hidden`. */
+    /** `ok`, `low_battery`, `unreachable`, `off`, `paused`, `sos` or `hidden`. */
     val state: String,
     val placeName: String?,
     val since: Instant?,

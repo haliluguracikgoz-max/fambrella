@@ -1,7 +1,12 @@
 /// What the app needs from the phone to do its job.
 enum Guard {
   notifications,
+
+  /// The position while the app is used, exact and not approximate.
   location,
+
+  /// The position while the app is closed. Asks for nothing but that, so
+  /// [location] has to come first, and our own explanation in between.
   backgroundLocation,
   exactAlarm,
   fullScreen,
@@ -12,6 +17,10 @@ enum Guard {
   battery,
   motion,
   sms,
+
+  /// Android leaves the app alone when nobody opens it for months. Otherwise it
+  /// takes the permissions away, and the phone falls silent. Required too.
+  unused,
 }
 
 /// Whether a [Guard] is in order.
