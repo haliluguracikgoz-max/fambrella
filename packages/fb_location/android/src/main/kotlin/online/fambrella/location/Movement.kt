@@ -24,8 +24,8 @@ internal class Movement {
         /** Whatever waits to be sent should go now. */
         data object Send : Do
 
-        /** Somebody carries the phone about. That is a sign of life of the person. */
-        data object Carried : Do
+        /** The phone is carried or driven about. Whether somebody walks with it is another question, see [Gait]. */
+        data object Stirred : Do
 
         /** A line for the diary. */
         data class Note(val text: String) : Do
@@ -43,7 +43,7 @@ internal class Movement {
 
     private var isWatched = false
     private var sosSince = 0L
-    private var carriedAt: Fix? = null
+    private var stirredAt: Fix? = null
 
     private var wifi: Long? = null
     private var wifiSince = 0L
@@ -66,8 +66,6 @@ internal class Movement {
 
     /** How it moves at the moment. */
     val motion: Motion get() = trip?.motion ?: if (rest?.isSure == true) Motion.Still else Motion.Unknown
-
-    private val motionOnTheWay: Motion get() = trip?.motion ?: Motion.Unknown
 
     /** True while the phone is on its way. */
     val isMoving: Boolean get() = trip != null
@@ -92,6 +90,16 @@ internal class Movement {
             else -> Ask(Effort.Free, PASSIVE_MS)
         }
     }
+
+    /**
+     * From when on the sensor for significant motion may say something new. Whoever walks about at home within the same
+     * Wi-Fi would only wake the phone with every step, and losing that Wi-Fi tells more.
+     */
+    val heedsMotionFrom: Long get() =
+        if (look == null && !pace.isWatched && isInItsWifi) lookedAt + WIFI_TRUST_MS else NEVER
+
+    private val isInItsWifi: Boolean get() = rest.let { it?.wifi != null && it.wifi == wifi }
+    private val hasLostWifi: Boolean get() = rest.let { it?.wifi != null && it.wifi != wifi }
 
     /** When [onTime] should be called, or null when nothing is waited for. */
     val wake: Long? get() = listOfNotNull(
@@ -151,7 +159,8 @@ internal class Movement {
             goOn(trip, fix)
         } else {
             val rest = rest
-            if (look == null && (rest == null || rest.sideOf(fix).let { it != null && it != Side.Here })) {
+            val isHere = rest != null && !fix.isMoving && rest.sideOf(fix).let { it == null || it == Side.Here }
+            if (look == null && !isHere) {
                 beginLook(fix.at, isStrict = true)
             }
             val look = look
@@ -162,15 +171,14 @@ internal class Movement {
 
     /** The sensor for significant motion has fired: somebody walks or drives with the phone. */
     fun onMotion(now: Long): List<Do> = act {
-        add(Do.Carried)
+        add(Do.Stirred)
         if (trip != null || !pace.precise) return@act
         // Whoever looks wants to see the first steps.
         if (pace.isWatched) return@act beginLook(now, isStrict = true)
         // Somebody who works below the ground walks about there all day.
         val maySearch = silences == 0 || now - searchedAt >= SEARCH_AGAIN_MS
         look?.let { return@act it.goOn(now, maySearch) }
-        val isAtHome = rest.let { it?.wifi != null && it.wifi == wifi }
-        if (now < calmUntil || isAtHome && now - lookedAt < WIFI_TRUST_MS) return@act
+        if (now < calmUntil || now < heedsMotionFrom) return@act
         beginLook(now, isStrict = rest == null && maySearch)
     }
 
@@ -243,8 +251,9 @@ internal class Movement {
         }
         val isBusy = vain > 0 && now - calmUntil < BUSY_MS
         if (!isBusy) vain = 0
-        val isAtHome = rest.let { it?.wifi != null && it.wifi == wifi }
-        look = Look(now, isStrict, isShort = isBusy || isAtHome || pace.isBlind)
+        val isShort = isBusy || isInItsWifi || pace.isBlind
+        // Whoever has walked about at home until now and loses its Wi-Fi may be on the way out.
+        look = Look(now, isStrict, isShort, goesOn = !isShort || hasLostWifi && wifiSince >= lookedAt)
     }
 
     /**
@@ -252,7 +261,6 @@ internal class Movement {
      * when they do, or when the satellites were asked not long ago.
      */
     private fun searchDueAt(look: Look): Long? = look.blindFrom?.takeIf {
-        val hasLostWifi = rest.let { place -> place?.wifi != null && place.wifi != wifi }
         val pauseMs = if (hasLostWifi && silences == 0) WIFI_AGAIN_MS else SEARCH_AGAIN_MS shl silences.coerceAtMost(3)
         it - searchedAt >= pauseMs
     }
@@ -270,15 +278,16 @@ internal class Movement {
         }
         val side = place.sideOf(fix)
         val answer = look.hear(fix, side)
-        if (side == Side.Here && answer != Look.Answer.Left) stay(place, fix)
+        // Whoever walks past does not show where the phone lies.
+        if (side == Side.Here && answer != Look.Answer.Left && !fix.isMoving) stay(place, fix)
         if (answer != Look.Answer.Open) conclude(look, answer, fix.at)
     }
 
     private fun Steps.conclude(ended: Look, answer: Look.Answer, now: Long) {
         val place = rest
         look = null
-        // One that has heard nothing at all has not seen whether it is still here.
-        if (ended.isStrict || ended.seen.isNotEmpty()) lookedAt = now
+        // One that has heard nothing, or only at its beginning, has not seen whether it is still here.
+        if (ended.isInformed) lookedAt = now
         ended.strictSince?.let {
             searchedAt = it
             silences = if (ended.seen.isEmpty()) silences + 1 else 0
@@ -351,15 +360,14 @@ internal class Movement {
 
     private fun Steps.goOn(trip: Trip, fix: Fix) {
         trip.follow(fix)
-        noticeCarried(fix)
+        noticeStirred(fix)
         noticeTravellingWifi(trip, fix)
         val place = trip.restsAt(fix, patience(trip, fix.at))
-        val stands = fix.at - trip.standsSince(fix) >= STAND_MS
         when {
             place != null -> settle(place, fix.at)
             pace.isWatched -> Unit
             // It rests only after some minutes, but whoever waits for an arrival should not have to wait that long.
-            stands -> if (keptAs != Motion.Still) keep(fix.atRest(), Motion.Still, Source.Moving, send = true)
+            trip.stands(fix) -> if (keptAs != Motion.Still) keep(fix.atRest(), Motion.Still, Source.Moving, send = true)
             isDue(fix) -> keep(fix, trip.motion, Source.Moving)
         }
     }
@@ -391,15 +399,15 @@ internal class Movement {
         return hasTurned && ms >= TURN_MS && away >= 25
     }
 
-    /** The satellites have seen the person walk or drive a good way. Trembling around one spot never counts. */
-    private fun Steps.noticeCarried(fix: Fix) {
+    /** The satellites have seen the phone go a good way. Trembling around one spot never counts. */
+    private fun Steps.noticeStirred(fix: Fix) {
         if (fix.mock || !fix.isMoving) return
-        val from = carriedAt
+        val from = stirredAt
         if (from == null || fix.at - from.at > Trip.MEMORY_MS) {
-            carriedAt = fix
-        } else if (fix.at - from.at >= 60_000 && (from to fix) - from.accuracy - fix.accuracy >= CARRIED_M) {
-            carriedAt = fix
-            add(Do.Carried)
+            stirredAt = fix
+        } else if (fix.at - from.at >= 60_000 && (from to fix) - from.accuracy - fix.accuracy >= STIRRED_M) {
+            stirredAt = fix
+            add(Do.Stirred)
         }
     }
 
@@ -445,12 +453,16 @@ internal class Movement {
     private fun Steps.showLive(fix: Fix) {
         val everyMs = pace.liveSec?.let { it * 1000L } ?: return
         val place = rest
+        val trip = trip
         // It takes some seconds until it is clear that somebody has left, but the satellites already see the first steps.
         val isOnTheWay = trip != null || place == null || fix.isMoving && place.fix to fix > maxOf(STEPS_M, fix.accuracy)
         when {
             // The resting place does not tremble like the measurements around it.
             !isOnTheWay -> confirm(fix.at)
-            kept.let { it == null || fix.at - it.at >= everyMs * 9 / 10 } -> keep(fix, motionOnTheWay, Source.Live, send = true)
+            kept.let { it == null || fix.at - it.at >= everyMs * 9 / 10 } -> {
+                if (trip?.stands(fix) == true) keep(fix.atRest(), Motion.Still, Source.Live, send = true)
+                else keep(fix, trip?.motion ?: Motion.Unknown, Source.Live, send = true)
+            }
         }
     }
 
@@ -488,7 +500,7 @@ internal class Movement {
 
         // Metres.
         const val GOOD_M = 50f
-        const val CARRIED_M = 100
+        const val STIRRED_M = 100
         const val TRAVELLED_M = 300
         const val STEPS_M = 25f
 
@@ -513,11 +525,10 @@ internal class Movement {
          */
         const val SEARCH_AGAIN_MS = 15 * 60_000L
 
-        /** How long it has to stay in one spot until it rests, and until it is told that it stands. */
+        /** How long it has to stay in one spot until it rests. */
         const val REST_MS = 4 * 60_000L
         const val REST_WIFI_MS = 2 * 60_000L
         const val REST_CAR_MS = 6 * 60_000L
-        const val STAND_MS = 75_000L
 
         /** So long without any position means that there is none to be had. */
         const val SILENCE_MS = 5 * 60_000L

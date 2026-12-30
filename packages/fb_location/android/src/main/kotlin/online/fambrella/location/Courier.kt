@@ -57,14 +57,13 @@ internal class Courier(
                 if (isConnected) inbox.put { dispatch.onChance() }
             }
         }
-        // Somebody watches, or stops: then the next word is due at another time.
-        core.scope.launch { merge(isWatched, core.paused, core.session).collect { inbox.put {} } }
+        // Somebody watches, or stops: then the next word is due at another time. Or nothing may leave the phone any more.
+        core.scope.launch { merge(isWatched, core.paused, core.session, core.config).collect { inbox.put {} } }
     }
 
     /** Takes a position to the server; when somebody waits for it, at once. */
     fun take(point: LocPoint, urgent: Boolean) = inbox.put { now ->
-        points.add(point)
-        dispatch.onKept(now, urgent)
+        if (points.add(point)) dispatch.onKept(now, urgent) else if (urgent) dispatch.onHurry()
     }
 
     /**
@@ -89,9 +88,12 @@ internal class Courier(
     suspend fun store() = done(untilDone) { savedAt = NEVER }
 
     /** Forgets everything, because somebody else may sign in. */
-    suspend fun clear() = done(untilDone) {
+    suspend fun clear() = done(untilDone) { forget() }
+
+    private fun forget() {
         points.clear()
         crossings.clear()
+        dispatch.onForgotten()
     }
 
     private suspend fun done(waiting: MutableList<CompletableDeferred<Unit>>, event: (Long) -> Unit) {
@@ -108,6 +110,7 @@ internal class Courier(
         while (true) {
             val event = inbox.next(if (isSilent()) null else dispatch.dueAt(isWatched.value))
             if (event == null) send() else event(elapsed())
+            if (isOver()) forget()
             if (points.size == 0) passOn()
             save()
             untilDone.finish()
@@ -120,7 +123,10 @@ internal class Courier(
         clear()
     }
 
-    private fun isSilent() = core.paused.value || core.session.value == null
+    private fun isSilent() = core.paused.value || core.session.value == null || isOver()
+
+    /** The licence has ended. From then on no position leaves the phone, except for an own SOS. */
+    private fun isOver() = core.config.value?.off == true && core.ports.alert?.sos?.value == null
 
     private suspend fun send() {
         val batch = points.next(core.now(), newestFirst = core.ports.alert?.sos?.value != null)

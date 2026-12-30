@@ -14,6 +14,10 @@ internal enum class Obstacle(val id: String) {
 internal data class Situation(
     val isSignedIn: Boolean = false,
     val isPaused: Boolean = false,
+    /** The licence of the person has ended. Then nobody watches over them, and nothing here may cost battery. */
+    val isOff: Boolean = false,
+    /** The person has signed out during their own SOS. */
+    val isLeaving: Boolean = false,
     /** Somebody may see this person, or a trip, a safety timer or an SOS needs the position. */
     val isTracked: Boolean = false,
     /** How many people can see the position now. */
@@ -31,11 +35,20 @@ internal data class Situation(
     /** Already at work. What has begun while the app was open may go on after it. */
     val isRunning: Boolean = false,
 ) {
+    /**
+     * The app does its everyday work: the family may see something, and hears of arrivals and departures. When it does
+     * not, only an own SOS counts, whatever else the configuration says; after signing out it is the one from before.
+     */
+    val isInUse: Boolean get() = isSignedIn && !isPaused && !isOff && !isLeaving
+
+    /** Whether it matters that the person uses the phone, that its battery runs down or that it is switched off. */
+    val isAttended: Boolean get() = isInUse || isSignedIn && !isPaused && hasSos
+
     /** Positions may leave the phone. */
-    val isShared: Boolean get() = isTracked || isLive || hasSos
+    val isShared: Boolean get() = isAttended && (hasSos || isTracked || isLive)
 
     /** Somebody or something needs positions. A crash can only be told from the exact speed. */
-    val isNeeded: Boolean get() = isSignedIn && !isPaused && (isShared || detectsCrashes && mayExactly)
+    val isNeeded: Boolean get() = isShared || isInUse && detectsCrashes && mayExactly
 
     /** What stands in the way, or null. */
     val obstacle: Obstacle? get() = when {
@@ -50,7 +63,8 @@ internal data class Situation(
 
     /** What the ongoing notification says, or null when there is nothing to say. */
     val line: Line? get() = when {
-        !isNeeded -> null
+        // Whoever has signed out sees nothing of us any more, except that.
+        !isNeeded || isLeaving -> null
         obstacle == Obstacle.LocationOff -> Line.SwitchedOff
         !isShared -> if (obstacle == null) Line.CrashOnly else null
         obstacle == Obstacle.Permission -> Line.NoPermission
@@ -85,7 +99,7 @@ internal data class Outlook(
         fun of(situation: Situation, isMoving: Boolean, isServiceRunning: Boolean): Outlook {
             val obstacle = situation.obstacle?.id ?: "service".takeIf { !isServiceRunning }
             return when {
-                !situation.isNeeded || !situation.isShared -> Outlook()
+                !situation.isNeeded || !situation.isShared || situation.isLeaving -> Outlook()
                 obstacle != null -> Outlook(PAUSED, obstacle)
                 situation.hasSos || situation.isLive -> Outlook("live", isApproximate = !situation.mayExactly)
                 else -> Outlook(if (isMoving) "moving" else "still", isApproximate = !situation.mayExactly)

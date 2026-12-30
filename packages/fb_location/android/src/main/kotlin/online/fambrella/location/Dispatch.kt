@@ -42,6 +42,13 @@ internal class Dispatch {
         isUrgent = left
     }
 
+    /** Nothing waits any more, because it was thrown away. */
+    fun onForgotten() {
+        waitsSince = null
+        isUrgent = false
+        failures = 0
+    }
+
     /** Nobody has answered. */
     fun onFailed(now: Long) {
         failures++
