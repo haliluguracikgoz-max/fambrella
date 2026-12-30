@@ -63,7 +63,6 @@ class Recorded {
     'stays': _stays,
     'moves': _moves,
     'availableFrom': dayToJson(_availableFrom),
-    'limitedByPlan': false,
   };
 
   HistoryDay get decoded => HistoryDay.fromJson(json);

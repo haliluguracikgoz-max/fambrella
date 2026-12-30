@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../support/app.dart';
 
 /// Runs for both positions of every switch, see `tool/check.sh`:
-/// `flutter test --dart-define=FB_HEALTH=false --dart-define=FB_PLUS=false test/app/switches_test.dart`
+/// `flutter test --dart-define=FB_HEALTH=false --dart-define=FB_BILLING=false test/app/switches_test.dart`
 void main() {
   Set<String> names(TestApp app) => {
     for (final module in app.read(featureModulesProvider)) module.name,
@@ -15,11 +15,11 @@ void main() {
     expect(names(app).contains('meds'), FbBuild.health);
     expect(names(app).contains('mood'), FbBuild.health);
     expect(names(app), contains('health'), reason: 'the emergency card stays');
-    expect(names(app).contains('plan'), FbBuild.plus);
+    expect(names(app).contains('licence'), FbBuild.billing);
 
     for (final (path, isThere) in [
       (Links.mood, FbBuild.health),
-      ('/plan', FbBuild.plus),
+      (Links.licence, FbBuild.billing),
     ]) {
       app.router.go(path);
       // The first frame still shows the page before.
@@ -36,8 +36,30 @@ void main() {
     final words = [
       for (final text in tester.widgetList<Text>(find.byType(Text))) ?text.data,
     ];
-    expect(words.contains(app.l10n.planTitle), FbBuild.plus);
     expect(words.contains(app.l10n.medsTitle), FbBuild.health);
+  });
+
+  testApp('nor do the settings say anything about money', (tester, app) async {
+    await app.open(tester, path: Links.settings);
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      find.text(app.l10n.licenceTitle),
+      FbBuild.billing ? findsOneWidget : findsNothing,
+    );
+  });
+
+  testApp('where nothing is sold nothing is ever closed', (tester, app) async {
+    final ended = licenceJson(state: 'ended');
+    app.server
+      ..answer('GET /me', {
+        'user': userJson(),
+        'memberships': [membershipJson()],
+        'licence': ended,
+      })
+      ..answer('GET /me/licence', ended);
+    await app.open(tester);
+    await tester.pump(const Duration(seconds: 1));
+    expect(app.path, FbBuild.billing ? Links.licence : Links.home);
   });
 
   test('links to what is left out lead nowhere', () {
@@ -45,6 +67,7 @@ void main() {
       expect(Links.isKnown(link), FbBuild.health, reason: link);
     }
     expect(Links.isKnown(Links.health), isTrue);
+    expect(Links.isKnown(Links.licence), FbBuild.billing);
   });
 
   test('without health there are helpers, not caregivers', () {

@@ -251,6 +251,10 @@ class FbFormat {
   String isolate(String text) =>
       Bidi.hasAnyRtl(text) == language.isRtl ? text : '\u2068$text\u2069';
 
+  /// An e-mail address keeps its direction in Arabic and may wrap after the "@", but
+  /// nowhere else.
+  String address(String email) => isolate(email.replaceFirst('@', '@\u200b'));
+
   /// [isolate] for a text with a line or a place of its own. The shared widgets do this
   /// by themselves. A range ("09:00–22:00") runs from right to left like the language.
   String standing(String text) =>

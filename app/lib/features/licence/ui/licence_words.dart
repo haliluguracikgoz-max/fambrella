@@ -2,13 +2,6 @@ import 'package:fambrella/features/licence/data/shop.dart';
 import 'package:fambrella/modules/modules.dart';
 
 extension LicenceWords on Licence {
-  /// "30 Aralık 2027 günü yenilenir". Null while there is no date to name.
-  String? nextIn(L10n l10n, FbFormat format) => switch (comingEnd) {
-    null => null,
-    final end when renews => l10n.licenceActiveLine(date: format.fullDate(end)),
-    final end => l10n.licenceEndsLine(date: format.fullDate(end)),
-  };
-
   /// Why Fambrella is off.
   String overIn(L10n l10n, FbFormat format) => switch (until) {
     null => l10n.licenceNeeded,

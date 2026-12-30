@@ -5,6 +5,13 @@ import 'package:fambrella/features/licence/data/shop.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
+/// Whether the person is 13 to 17. Then a parent approves what they buy.
+final isMinorProvider = Provider<bool>((ref) {
+  final session = ref.watch(sessionProvider);
+  final memberships = session is SignedIn ? session.memberships : null;
+  return memberships?.any((family) => family.role == Role.child) ?? false;
+});
+
 /// What the page knows about the store at this moment, and what one can do there.
 @immutable
 class Desk {
@@ -50,16 +57,65 @@ class Desk {
             });
 }
 
-/// With letters larger than this the small print scrolls with the page, and only thing,
-/// price and button stay at the lower edge.
-bool hasRoomForPrint(BuildContext context) => context.textScale < 1.6;
+/// Where the small print stands: below the button as long as the page need not scroll
+/// for it, otherwise at the end of what scrolls. What is sold, the price and the button
+/// always stay at the lower edge.
+class PrintPlace extends StatefulWidget {
+  const PrintPlace({required this.print, required this.builder, super.key});
+
+  final SmallPrint print;
+
+  /// Gets the small print in the one place or in the other.
+  final Widget Function(BuildContext context, {Widget? inPage, Widget? below})
+  builder;
+
+  @override
+  State<PrintPlace> createState() => _PrintPlaceState();
+}
+
+class _PrintPlaceState extends State<PrintPlace> {
+  /// Null until the page was laid out for the first time.
+  bool? _fits;
+
+  bool _measure(ScrollMetricsNotification notification) {
+    final fits = notification.metrics.maxScrollExtent < 1;
+    if (notification.depth == 0 && fits != _fits) setState(() => _fits = fits);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: _measure,
+        child: (_fits ?? false)
+            ? widget.builder(context, below: widget.print)
+            : widget.builder(
+                context,
+                inPage: Visibility.maintain(
+                  visible: _fits != null,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: FbSpace.x6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Padding(padding: FbSpace.page, child: ForWhom()),
+                        SmallPrint._inPage(widget.print),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+      );
+}
 
 /// What is sold, what it costs and the one button. The same in every form of the page.
 class DeskCounter extends StatelessWidget {
-  const DeskCounter(this.desk, {required this.print, super.key});
+  const DeskCounter(this.desk, {this.print, super.key});
 
   final Desk desk;
-  final Widget print;
+
+  /// Null when it stands elsewhere.
+  final Widget? print;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +123,7 @@ class DeskCounter extends StatelessWidget {
     final t = context.type;
     final soft = t.caption.tinted(context.colors.inkSoft);
     final news = desk.newsIn(l10n);
-    final hasRoom = hasRoomForPrint(context);
+    final print = this.print;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -88,7 +144,7 @@ class DeskCounter extends StatelessWidget {
             ],
           ),
         ),
-        if (hasRoom) const ForWhom(),
+        if (print != null) const ForWhom(),
         if (news != null)
           Padding(
             padding: const EdgeInsets.only(top: FbSpace.x2),
@@ -106,7 +162,7 @@ class DeskCounter extends StatelessWidget {
             busy: desk.isBuying,
             onPressed: desk.price == null || desk.isBusy ? null : desk.onBuy,
           ),
-        if (hasRoom) print,
+        ?print,
       ],
     );
   }
@@ -134,13 +190,22 @@ class SmallPrint extends ConsumerWidget {
     this.startsToday = false,
     this.isMinor = false,
     super.key,
-  });
+  }) : _isInPage = false;
+
+  SmallPrint._inPage(SmallPrint other)
+    : desk = other.desk,
+      startsToday = other.startsToday,
+      isMinor = other.isMinor,
+      _isInPage = true;
 
   final Desk desk;
 
   /// During the free days: they are not added to the year.
   final bool startsToday;
   final bool isMinor;
+
+  /// Reads like the rest of the page there, from the start of the line.
+  final bool _isInPage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -154,34 +219,44 @@ class SmallPrint extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: FbSpace.item),
-        FbWholeWords(
-          balanced: true,
-          child: Text(
-            words,
-            textAlign: TextAlign.center,
-            style: context.type.caption.tinted(context.colors.inkSoft),
+        Padding(
+          padding: _isInPage
+              ? FbSpace.page.copyWith(top: FbSpace.x2)
+              : const EdgeInsets.only(top: FbSpace.item),
+          child: FbWholeWords(
+            balanced: !_isInPage,
+            child: Text(
+              words,
+              textAlign: _isInPage ? TextAlign.start : TextAlign.center,
+              style: context.type.caption.tinted(context.colors.inkSoft),
+            ),
           ),
         ),
-        Wrap(
-          alignment: WrapAlignment.center,
-          children: [
-            _Link(
-              l10n.licenceRestore,
-              onTap: desk.isBusy ? null : desk.onRestore,
-              isBusy: desk.isRestoring,
-            ),
-            _Link(
-              l10n.licenceTerms,
-              onTap: () => unawaited(open(LegalPage.terms)),
-              isLink: true,
-            ),
-            _Link(
-              l10n.licencePrivacy,
-              onTap: () => unawaited(open(LegalPage.privacy)),
-              isLink: true,
-            ),
-          ],
+        Padding(
+          // There their words begin where the sentence does.
+          padding: EdgeInsets.symmetric(
+            horizontal: _isInPage ? FbSpace.margin - _Link.inset : 0,
+          ),
+          child: Wrap(
+            alignment: _isInPage ? WrapAlignment.start : WrapAlignment.center,
+            children: [
+              _Link(
+                l10n.licenceRestore,
+                onTap: desk.isBusy ? null : desk.onRestore,
+                isBusy: desk.isRestoring,
+              ),
+              _Link(
+                l10n.licenceTerms,
+                onTap: () => unawaited(open(LegalPage.terms)),
+                isLink: true,
+              ),
+              _Link(
+                l10n.licencePrivacy,
+                onTap: () => unawaited(open(LegalPage.privacy)),
+                isLink: true,
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -203,6 +278,8 @@ class _Link extends StatelessWidget {
   /// Leads out of the app.
   final bool isLink;
 
+  static const inset = 14.0;
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: !isLink,
@@ -211,7 +288,7 @@ class _Link extends StatelessWidget {
       onTap: onTap,
       borderRadius: FbRadius.fieldAll,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: const EdgeInsets.symmetric(horizontal: inset),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: FbSize.touch,

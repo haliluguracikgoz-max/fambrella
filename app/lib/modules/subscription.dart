@@ -4,6 +4,20 @@ import 'package:fambrella/core/open_outside.dart';
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:fambrella/domain/domain.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+extension SubscriptionWords on Licence {
+  /// "Ücretsiz, son gün 5 Ocak", "30 Aralık 2027 günü yenilenir". Null while there is no
+  /// date to name.
+  String? stateIn(L10n l10n, FbFormat format) => switch (comingEnd) {
+    null => null,
+    final end when state == LicenceState.trial => l10n.licenceTrialTitle(
+      date: format.date(end),
+    ),
+    final end when renews => l10n.licenceActiveLine(date: format.fullDate(end)),
+    final end => l10n.licenceEndsLine(date: format.fullDate(end)),
+  };
+}
 
 /// Opens the page of the store on which the person changes and cancels the subscription.
 /// We cannot do either for anybody.

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fambrella/features/auth/data/address.dart';
 import 'package:fambrella/features/auth/data/sign_in.dart';
 import 'package:fambrella/features/auth/ui/code_screen.dart';
-import 'package:fambrella/features/auth/ui/linked_text.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

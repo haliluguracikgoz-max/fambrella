@@ -6,6 +6,17 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// The SOS that runs from this phone. No page may have asked for it before.
+Future<SosProgress?> _ownSos(WidgetRef ref) async {
+  try {
+    return await ref
+        .read(ownSosProvider.future)
+        .timeout(const Duration(seconds: 1));
+  } on Object {
+    return null;
+  }
+}
+
 /// Asks whether to sign out on this phone, and says what ends with it. True when the
 /// person means it; `SessionController.signOut` then does it.
 ///
@@ -15,8 +26,11 @@ Future<bool> askToSignOut(BuildContext context, WidgetRef ref) async {
   final l10n = context.l10n;
   final waiting = ref.read(outboxProvider).items.length;
   final unsent = waiting == 0 ? null : l10n.settingsSignOutUnsent(n: waiting);
-  final sos = ref.read(ownSosProvider).valueOrNull;
-  if (sos == null || sos.kind == SosKind.silent) {
+  final sos = await _ownSos(ref);
+  if (!context.mounted) return false;
+  if (sos == null ||
+      sos.stage == SosStage.ended ||
+      sos.kind == SosKind.silent) {
     return confirmFb(
       context,
       title: l10n.settingsSignOutTitle,

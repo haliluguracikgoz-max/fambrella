@@ -99,9 +99,9 @@
   "settingsDeleteHealth": "Your medicines and health card go",
   "settingsDeleteSos": "Your family no longer gets your SOS",
   "settingsDeleteStays": "Places and lists you added stay, without your name.",
-  "settingsDeleteSubscription": "Cancel your subscription at Google Play yourself",
+  "settingsDeleteSubscription": "<cancel>Cancel</cancel> your subscription at Google Play yourself",
   "@settingsDeleteSubscription": {
-    "description": "A row that opens Google Play. Deleting the account does not end the subscription"
+    "description": "One of the points on the page that deletes the account, with a link to Google Play. Deleting the account does not end the subscription"
   },
   "settingsDeleteType": "Type {word} to be sure",
   "@settingsDeleteType": {

@@ -36,14 +36,19 @@ class RevenueCatShop implements Shop {
       await Purchases.purchase(PurchaseParams.package(package));
       return Checkout.paid;
     } on PlatformException catch (e) {
-      return switch (PurchasesErrorHelper.getErrorCode(e)) {
-        PurchasesErrorCode.purchaseCancelledError => Checkout.cancelled,
-        PurchasesErrorCode.paymentPendingError => Checkout.waits,
-        // Bought on another phone, or for another e-mail.
-        PurchasesErrorCode.productAlreadyPurchasedError => await _restore(),
-        final code when _isElsewhere(code) => Checkout.elsewhere,
-        _ => rethrow,
-      };
+      switch (PurchasesErrorHelper.getErrorCode(e)) {
+        case PurchasesErrorCode.purchaseCancelledError:
+          return Checkout.cancelled;
+        case PurchasesErrorCode.paymentPendingError:
+          return Checkout.waits;
+        case PurchasesErrorCode.productAlreadyPurchasedError:
+          // On another phone, or for another e-mail.
+          return _restore();
+        case final code when _isElsewhere(code):
+          return Checkout.elsewhere;
+        default:
+          rethrow;
+      }
     }
   });
 
@@ -51,8 +56,10 @@ class RevenueCatShop implements Shop {
   Future<Checkout> restore(String licenceId) => _ask(licenceId, _restore);
 
   @override
-  Future<void> report(String licenceId) =>
-      _ask(licenceId, () => Purchases.syncPurchases().timeout(_patience));
+  Future<void> report(String licenceId) => _ask(
+    licenceId,
+    () => Purchases.syncPurchasesForResult().timeout(_patience),
+  );
 
   Future<Checkout> _restore() async {
     try {

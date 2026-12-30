@@ -26,42 +26,44 @@ class ClosedPage extends StatelessWidget {
       _ => (l10n.licenceOffTitle, licence.overIn(l10n, context.format)),
     };
     final hasDesk = step == null || step == PurchaseStep.begun;
-    final print = _Print(desk);
-    return RolledPage(
-      bar: Row(
-        children: [
-          const _Gear(),
-          const Spacer(),
-          SosRing(callsOnly: !licence.hasAlarms),
-          const SizedBox(width: 10),
-        ],
+    if (!hasDesk) return _page(context, title: title, line: line);
+    return Consumer(
+      builder: (context, ref, _) => PrintPlace(
+        print: SmallPrint(desk, isMinor: ref.watch(isMinorProvider)),
+        builder: (context, {inPage, below}) => _page(
+          context,
+          title: title,
+          line: line,
+          more: inPage,
+          bottom: DeskCounter(desk, print: below),
+        ),
       ),
-      bottom: hasDesk ? DeskCounter(desk, print: print) : null,
-      children: [
-        FbStepTitle(title, subtitle: line),
-        const SizedBox(height: FbSpace.x6),
-        _WhatWorks(licence),
-        if (hasDesk && !hasRoomForPrint(context))
-          Padding(
-            padding: FbSpace.page.copyWith(top: FbSpace.x6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [const ForWhom(), print],
-            ),
-          ),
-      ],
     );
   }
-}
 
-class _Print extends ConsumerWidget {
-  const _Print(this.desk);
-
-  final Desk desk;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      SmallPrint(desk, isMinor: ref.watch(isMinorProvider));
+  Widget _page(
+    BuildContext context, {
+    required String title,
+    required String line,
+    Widget? more,
+    Widget? bottom,
+  }) => RolledPage(
+    bar: Row(
+      children: [
+        const _Gear(),
+        const Spacer(),
+        SosRing(callsOnly: !licence.hasAlarms),
+        const SizedBox(width: 10),
+      ],
+    ),
+    bottom: bottom,
+    children: [
+      FbStepTitle(title, subtitle: line),
+      const SizedBox(height: FbSpace.x6),
+      _WhatWorks(licence),
+      ?more,
+    ],
+  );
 }
 
 class _WhatWorks extends ConsumerWidget {
@@ -130,7 +132,35 @@ class BigClosedPage extends ConsumerWidget {
           _Gear(color: c.inkSoft),
         ],
       ),
-      keepsLast: true,
+      bottom: licence.hasAlarms
+          ? FbHold(
+              label: l10n.simpleHelp,
+              isEmergency: true,
+              onHeld: () => unawaited(startSos(context, ref)),
+              // Whoever cannot hold it finds the large button and the number there.
+              onTap: () => context.go(Links.emergency),
+              tapLabel: l10n.coreSosSpoken,
+              onReleasedEarly: () => context.go(Links.emergency),
+              builder: (context, progress, {required isDown}) => _Tile(
+                icon: FbIcons.siren,
+                title: l10n.simpleHelp,
+                line: isDown ? l10n.coreHoldMore : l10n.coreHoldHint(n: 2),
+                fill: c.sos,
+                ink: c.onSos,
+                progress: progress,
+              ),
+            )
+          : FbTap(
+              onTap: () => unawaited(ref.read(fbAlertProvider).dialEmergency()),
+              borderRadius: FbRadius.cardAll,
+              child: _Tile(
+                icon: FbIcons.phone,
+                title: l10n.sosCall,
+                line: context.format.isolate(number),
+                fill: c.sos,
+                ink: c.onSos,
+              ),
+            ),
       children: [
         Padding(
           padding: FbSpace.page.copyWith(top: FbSpace.x2),
@@ -151,10 +181,7 @@ class BigClosedPage extends ConsumerWidget {
                 ),
                 _BuyTile(desk),
                 if (news != null)
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(news, style: t.body),
-                  ),
+                  Semantics(liveRegion: true, child: Text(news, style: t.body)),
                 FbWholeWords(
                   balanced: true,
                   child: Text(
@@ -166,39 +193,6 @@ class BigClosedPage extends ConsumerWidget {
               const SizedBox(height: FbSpace.item),
             ],
           ),
-        ),
-        Padding(
-          padding: FbSpace.page.copyWith(bottom: FbSpace.item),
-          child: licence.hasAlarms
-              ? FbHold(
-                  label: l10n.simpleHelp,
-                  isEmergency: true,
-                  onHeld: () => unawaited(startSos(context, ref)),
-                  // Whoever cannot hold it finds the large button and the number there.
-                  onTap: () => context.go(Links.emergency),
-                  tapLabel: l10n.coreSosSpoken,
-                  onReleasedEarly: () => context.go(Links.emergency),
-                  builder: (context, progress, {required isDown}) => _Tile(
-                    icon: FbIcons.siren,
-                    title: l10n.simpleHelp,
-                    line: isDown ? l10n.coreHoldMore : l10n.coreHoldHint(n: 2),
-                    fill: c.sos,
-                    ink: c.onSos,
-                    progress: progress,
-                  ),
-                )
-              : FbTap(
-                  onTap: () =>
-                      unawaited(ref.read(fbAlertProvider).dialEmergency()),
-                  borderRadius: FbRadius.cardAll,
-                  child: _Tile(
-                    icon: FbIcons.phone,
-                    title: l10n.sosCall,
-                    line: context.format.isolate(number),
-                    fill: c.sos,
-                    ink: c.onSos,
-                  ),
-                ),
         ),
       ],
     );
@@ -290,7 +284,10 @@ class _Tile extends StatelessWidget {
                 ),
               ),
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 132),
+              constraints: BoxConstraints(
+                // What it says needs the height then, not the air around it.
+                minHeight: context.textScale < 1.6 ? 132 : 96,
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
@@ -334,16 +331,12 @@ class RolledPage extends StatelessWidget {
     required this.bar,
     required this.children,
     this.bottom,
-    this.keepsLast = false,
     super.key,
   });
 
   final Widget bar;
   final List<Widget> children;
   final Widget? bottom;
-
-  /// The last of [children] stands at the lower edge as long as there is room.
-  final bool keepsLast;
 
   @override
   Widget build(BuildContext context) {
@@ -369,24 +362,13 @@ class RolledPage extends StatelessWidget {
                 Expanded(
                   child: FbFadingEnd(
                     isOn: bottom != null,
-                    child: LayoutBuilder(
-                      builder: (context, space) => SingleChildScrollView(
-                        padding: EdgeInsets.only(
-                          bottom: bottom == null ? inset : 0,
-                        ),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight:
-                                space.maxHeight - (bottom == null ? inset : 0),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            mainAxisAlignment: keepsLast
-                                ? MainAxisAlignment.spaceBetween
-                                : MainAxisAlignment.start,
-                            children: children,
-                          ),
-                        ),
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.only(
+                        bottom: bottom == null ? inset : 0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: children,
                       ),
                     ),
                   ),

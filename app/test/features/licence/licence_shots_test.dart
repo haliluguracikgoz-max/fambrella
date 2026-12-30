@@ -1,0 +1,136 @@
+import 'dart:async';
+
+import 'package:fambrella/features/licence/data/shop.dart';
+
+import '../../support/app.dart';
+import 'licence_samples.dart';
+
+void main() {
+  shotGroup('licence', columns: 6);
+
+  void Function(TestApp) store([void Function(FakeShop shop)? change]) =>
+      (app) => change == null ? FakeShop(app) : change(FakeShop(app));
+  void Function(TestApp) over(
+    Json licence, [
+    void Function(FakeShop shop)? change,
+  ]) => (app) {
+    setLicence(app, licence);
+    store(change)(app);
+  };
+  Future<void> subscribe(WidgetTester tester, TestApp app) async {
+    await tester.tap(find.text(app.l10n.licenceSubscribe));
+    await tester.settle();
+  }
+
+  shotScreen(
+    'licence',
+    'trial',
+    Links.licence,
+    looks: const [...Look.all, Look.trLarge],
+    prepare: store(),
+  );
+  shotScreen(
+    'licence',
+    'trial-minor',
+    Links.licence,
+    me: 'zeynep',
+    looks: const [Look.tr],
+    prepare: store(),
+  );
+  shotScreen(
+    'licence',
+    'loading',
+    Links.licence,
+    looks: const [Look.tr],
+    prepare: store((shop) => shop.holds = Completer()),
+  );
+  shotScreen(
+    'licence',
+    'no-store',
+    Links.licence,
+    looks: const [Look.tr, Look.deLarge],
+    prepare: store((shop) => shop.problem = ShopProblem.noStore),
+  );
+  shotScreen(
+    'licence',
+    'trial-pending',
+    Links.licence,
+    looks: const [Look.tr],
+    prepare: store((shop) => shop.bought = Checkout.waits),
+    act: subscribe,
+  );
+  shotScreen(
+    'licence',
+    'ended',
+    Links.licence,
+    looks: const [...Look.all, Look.trLarge],
+    prepare: over(endedJson),
+  );
+  shotScreen(
+    'licence',
+    'ended-year',
+    Links.licence,
+    looks: const [Look.tr],
+    prepare: over(endedYearJson),
+  );
+  shotScreen(
+    'licence',
+    'ended-without-alarms',
+    Links.licence,
+    looks: const [Look.tr, Look.ar],
+    prepare: over({...endedJson, 'alarms': false}),
+  );
+  shotScreen(
+    'licence',
+    'pending',
+    Links.licence,
+    looks: const [Look.tr],
+    prepare: over(endedJson, (shop) => shop.bought = Checkout.waits),
+    act: subscribe,
+  );
+  shotScreen(
+    'licence',
+    'other-account',
+    Links.licence,
+    looks: const [Look.tr, Look.deLarge],
+    prepare: over(endedJson, (shop) => shop.bought = Checkout.elsewhere),
+    act: subscribe,
+  );
+  shotScreen(
+    'licence',
+    'opened',
+    Links.licence,
+    looks: const [Look.tr, Look.trDark],
+    prepare: over(endedJson),
+    act: (tester, app) async {
+      setLicence(app, paidLicenceJson());
+      await subscribe(tester, app);
+    },
+  );
+  shotScreen(
+    'licence',
+    'simple',
+    Links.licence,
+    me: 'nermin',
+    looks: const [...Look.all, Look.trLarge],
+    prepare: (app) {
+      setLicence(app, endedJson, me: 'nermin');
+      useBigButtons(app);
+      FakeShop(app);
+    },
+  );
+  shotScreen(
+    'licence',
+    'active',
+    Links.licence,
+    looks: const [Look.tr, Look.trDark, Look.deLarge, Look.ar],
+    prepare: over(paidLicenceJson()),
+  );
+  shotScreen(
+    'licence',
+    'settings-closed',
+    Links.settings,
+    looks: const [Look.tr],
+    prepare: over(endedJson),
+  );
+}

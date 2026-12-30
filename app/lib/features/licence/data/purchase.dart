@@ -37,8 +37,8 @@ final purchaseProvider = NotifierProvider<PurchaseController, PurchaseStep?>(
 class PurchaseController extends Notifier<PurchaseStep?> {
   static const _key = 'user.purchase';
 
-  /// Whatever has not arrived after this time was given up, or needs a look at the page.
-  static const _keeps = Duration(days: 1);
+  /// Paying in cash takes up to three days. Whatever has not arrived by then was given up.
+  static const _keeps = Duration(days: 3);
 
   /// How long the server gets to hear of it from the store.
   static const _pauses = [Duration.zero, _aMoment, _aWhile];

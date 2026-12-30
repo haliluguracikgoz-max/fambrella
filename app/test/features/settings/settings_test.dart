@@ -1,4 +1,6 @@
+import 'package:clock/clock.dart';
 import 'package:fambrella/core/l10n/language_controller.dart';
+import 'package:fambrella/core/native/native.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
 import 'package:fambrella/core/theme/theme_controller.dart';
 import 'package:fambrella/domain/session/legal.dart';
@@ -308,6 +310,64 @@ void main() {
       expect(app.settings['user.sample'], isNull);
       expect(app.sharing.shared, isEmpty);
       expect(app.read(sessionProvider), isA<SignedOut>());
+    });
+
+    SosProgress running(SosKind kind) => SosProgress(
+      id: 'sos-1',
+      kind: kind,
+      stage: SosStage.sent,
+      startedAt: clock.now(),
+    );
+
+    testApp('an SOS of my own goes on, and is ended first', (
+      tester,
+      app,
+    ) async {
+      app.phone.alert.setSos(running(SosKind.sos));
+      await app.open(tester, path: '/settings/me');
+      await tester.settle();
+      await tester.tap(find.text('Bu telefondan çıkış yap'));
+      await tester.settle();
+      expect(find.text('SOS’un hâlâ açık'), findsOneWidget);
+      await tester.tap(find.text('SOS’a git'));
+      await tester.settle();
+      expect(app.path, Links.sos('sos-1'));
+      expect(app.read(sessionProvider), isA<SignedIn>());
+    });
+
+    testApp('signing out during my own SOS stays possible', (
+      tester,
+      app,
+    ) async {
+      app.phone.alert.setSos(running(SosKind.sos));
+      await app.open(tester, path: '/settings/me');
+      await tester.settle();
+      await tester.tap(find.text('Bu telefondan çıkış yap'));
+      await tester.settle();
+      await tester.tap(find.widgetWithText(FbButton, 'Çıkış yap'));
+      await tester.settle();
+      expect(app.read(sessionProvider), isA<SignedOut>());
+    });
+
+    testApp('nothing tells that a silent SOS is running', (tester, app) async {
+      List<String> words() => [
+        for (final text in tester.widgetList<Text>(find.byType(Text)))
+          text.data ?? text.textSpan!.toPlainText(),
+      ];
+      await app.open(tester, path: '/settings/me');
+      await tester.settle();
+      await tester.tap(find.text('Bu telefondan çıkış yap'));
+      await tester.settle();
+      final onAnyOtherDay = words();
+      await tester.tap(find.text('Vazgeç'));
+      await tester.settle();
+
+      app.phone.alert.setSos(running(SosKind.silent));
+      await tester.settle();
+      await tester.tap(find.text('Bu telefondan çıkış yap'));
+      await tester.settle();
+      expect(words(), onAnyOtherDay);
+      expect(find.textContaining('SOS’un'), findsNothing);
     });
 
     testApp('says what would be lost', (tester, app) async {

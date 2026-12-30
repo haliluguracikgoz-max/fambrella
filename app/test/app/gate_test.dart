@@ -36,6 +36,50 @@ void main() {
       expect(gate(AppStage.opening, Links.opening), isNull);
     });
 
+    test(
+      'without a licence only the way back in, the data and the way out',
+      () {
+        for (final path in [
+          Links.home,
+          Links.today,
+          Links.menu,
+          Links.simple,
+          Links.opening,
+          Links.member('mehmet'),
+          Links.inviteSomebody,
+          Links.invite('K7M4QX'),
+          Links.newFamily,
+          Links.sharing,
+        ]) {
+          expect(gate(AppStage.closed, path), Links.licence, reason: path);
+        }
+        for (final path in [
+          Links.licence,
+          Links.settings,
+          '${Links.settings}/delete',
+          Links.devices,
+          Links.family,
+          Links.handover('yilmaz'),
+          // What was running when it ended runs to its end.
+          Links.checkin('1'),
+          Links.timer('1'),
+        ]) {
+          expect(gate(AppStage.closed, path), isNull, reason: path);
+        }
+      },
+    );
+
+    test('whoever has not finished yet may look at the subscription', () {
+      for (final stage in [
+        AppStage.noFamily,
+        AppStage.setup,
+        AppStage.simple,
+        AppStage.ready,
+      ]) {
+        expect(gate(stage, Links.licence), isNull, reason: '$stage');
+      }
+    });
+
     test('asks for a family first', () {
       expect(gate(AppStage.noFamily, Links.home), Links.start);
       expect(gate(AppStage.noFamily, '${Links.start}/join'), isNull);

@@ -74,7 +74,7 @@ void _twoFamilies(TestApp app) {
   final memberships = [
     membershipJson(),
     {
-      'family': {'id': 'parents', 'name': 'Annemler', 'plan': 'free'},
+      'family': {'id': 'parents', 'name': 'Annemler'},
       'memberId': 'ayse-2',
       'role': 'admin',
     },

@@ -69,7 +69,7 @@
   "settingsDeleteHealth": "İlaçların ve sağlık kartın silinir",
   "settingsDeleteSos": "Ailen SOS’unu artık alamaz",
   "settingsDeleteStays": "Eklediğin yerler ve listeler adın olmadan kalır.",
-  "settingsDeleteSubscription": "Aboneliğini Google Play’den ayrıca iptal et",
+  "settingsDeleteSubscription": "Aboneliğini Google Play’den ayrıca <cancel>iptal et</cancel>",
   "settingsDeleteType": "Emin olmak için {word} yaz",
   "settingsDeleteWord": "SİL",
   "settingsDeleteUnsure": "Yanıt gelmedi, hesabın silinmemiş olabilir. İnternetini kontrol edip tekrar dene.",

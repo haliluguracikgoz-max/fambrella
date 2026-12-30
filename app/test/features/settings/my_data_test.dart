@@ -225,9 +225,7 @@ void main() {
       expect(tester.widget<FbButton>(button()).onPressed, isNotNull);
     });
 
-    final subscription = find.text(
-      'Aboneliğini Google Play’den ayrıca iptal et',
-    );
+    Finder subscription() => find.textContaining('Google Play’den ayrıca');
 
     testApp('whoever pays cancels at Google Play', (tester, app) async {
       final opened = <Uri>[];
@@ -237,24 +235,27 @@ void main() {
           return true;
         }),
       );
-      app.server.answer('GET $familyPath/plan', planJson());
+      setLicence(app, paidLicenceJson());
       await openPage(tester, app);
-      if (!FbBuild.plus) return expect(subscription, findsNothing);
-      await tester.tap(subscription);
+      expect(subscription(), findsOneWidget);
+      await tester.tapOnText(find.textRange.ofSubstring('iptal et'));
       expect(opened.single.host, 'play.google.com');
       expect(opened.single.queryParameters['package'], 'online.fambrella.app');
+      expect(opened.single.queryParameters['sku'], 'fambrella_yearly');
     });
 
-    testApp('nobody reads about a subscription of others', (tester, app) async {
-      app.server.answer('GET $familyPath/plan', planJson(buyerId: 'mehmet'));
+    testApp('nobody reads about a subscription who has none', (
+      tester,
+      app,
+    ) async {
       await openPage(tester, app);
-      expect(subscription, findsNothing);
+      expect(subscription(), findsNothing);
     });
 
-    testApp('nor about one that has ended already', (tester, app) async {
-      app.server.answer('GET $familyPath/plan', planJson(renews: false));
+    testApp('nor about one that is cancelled already', (tester, app) async {
+      setLicence(app, paidLicenceJson(renews: false));
       await openPage(tester, app);
-      expect(subscription, findsNothing);
+      expect(subscription(), findsNothing);
     });
 
     testApp('without a family there is less to lose', (tester, app) async {

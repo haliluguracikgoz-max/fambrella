@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:fambrella/features/licence/data/purchase.dart';
 import 'package:fambrella/features/licence/ui/desk.dart';
-import 'package:fambrella/features/licence/ui/licence_words.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -11,6 +10,7 @@ FbUmbrella _mine(BuildContext context, WidgetRef ref, {bool opens = false}) {
   final user = ref.watch(userProvider);
   final name = user?.displayName ?? '';
   final scale = context.textScale;
+  final isHuge = scale >= 1.6;
   return FbUmbrella(
     places: [
       null,
@@ -27,12 +27,12 @@ FbUmbrella _mine(BuildContext context, WidgetRef ref, {bool opens = false}) {
       null,
     ],
     lit: 1,
-    edge: !hasRoomForPrint(context)
+    edge: isHuge
         ? 148
         : scale > 1.15
         ? 220
         : 260,
-    face: hasRoomForPrint(context) ? 72 : 48,
+    face: isHuge ? 48 : 72,
     opens: opens,
   );
 }
@@ -48,7 +48,6 @@ class TrialPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final end = licence.until;
     final (title, line) = switch (step) {
       PurchaseStep.waits => (
         l10n.licencePendingTitle,
@@ -56,19 +55,11 @@ class TrialPage extends ConsumerWidget {
       ),
       PurchaseStep.paid => (l10n.licencePaidTitle, l10n.licencePaidTrial),
       _ => (
-        end == null
-            ? l10n.licenceTitle
-            : l10n.licenceTrialTitle(date: context.format.date(end)),
+        licence.stateIn(l10n, context.format) ?? l10n.licenceTitle,
         l10n.licenceTrialLine,
       ),
     };
-    final hasDesk = step == null || step == PurchaseStep.begun;
-    final print = SmallPrint(
-      desk,
-      startsToday: true,
-      isMinor: ref.watch(isMinorProvider),
-    );
-    return FbUmbrellaPage.high(
+    Widget page({Widget? more, Widget? bottom}) => FbUmbrellaPage.high(
       umbrella: _mine(context, ref),
       onCanopy: FbCanopyBar(
         end: FbIconButton(
@@ -78,18 +69,23 @@ class TrialPage extends ConsumerWidget {
           onPressed: () => fbGoBack(context),
         ),
       ),
-      bottom: hasDesk ? DeskCounter(desk, print: print) : null,
+      bottom: bottom,
       children: [
         FbStepTitle(title, subtitle: line),
-        if (hasDesk && !hasRoomForPrint(context))
-          Padding(
-            padding: FbSpace.page.copyWith(top: FbSpace.x6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [const ForWhom(), print],
-            ),
-          ),
+        ?more,
       ],
+    );
+    if (step == PurchaseStep.waits || step == PurchaseStep.paid) return page();
+    return PrintPlace(
+      print: SmallPrint(
+        desk,
+        startsToday: true,
+        isMinor: ref.watch(isMinorProvider),
+      ),
+      builder: (context, {inPage, below}) => page(
+        more: inPage,
+        bottom: DeskCounter(desk, print: below),
+      ),
     );
   }
 }
@@ -109,15 +105,14 @@ class OpenedPage extends ConsumerWidget {
       bottom: FbButton(
         wasClosed ? l10n.coreContinue : l10n.coreDone,
         tall: ref.watch(simpleModeProvider),
-        onPressed: () =>
-            wasClosed ? context.go(Links.home) : fbGoBack(context),
+        onPressed: () => wasClosed ? context.go(Links.home) : fbGoBack(context),
       ),
       children: [
         Semantics(
           liveRegion: true,
           child: FbStepTitle(
             wasClosed ? l10n.licenceOpened : l10n.licenceActiveTitle,
-            subtitle: licence.nextIn(l10n, context.format),
+            subtitle: licence.stateIn(l10n, context.format),
           ),
         ),
       ],
@@ -135,7 +130,7 @@ class ActivePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final format = context.format;
-    final next = licence.nextIn(l10n, format);
+    final next = licence.stateIn(l10n, format);
     // Another store has its own prices.
     final price = licence.renews && licence.store == LicenceStore.play
         ? ref.watch(offerProvider).valueOrNull?.price

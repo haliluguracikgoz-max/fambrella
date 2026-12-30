@@ -126,9 +126,10 @@ class LicenceController extends Notifier<Licence?> {
   Licence? build() {
     final account = ref.watch(accountKeyProvider);
     if (!FbBuild.billing) return null;
-    final refusals = ref.watch(apiProvider).refusals.listen(
-      (_) => unawaited(_refused()),
-    );
+    final refusals = ref
+        .watch(apiProvider)
+        .refusals
+        .listen((_) => unawaited(_refused()));
     final live = ref.watch(liveProvider);
     final events = live.events
         .where((event) => event.type == 'licence.changed')

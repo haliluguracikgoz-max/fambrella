@@ -75,7 +75,8 @@ class _DeletePageState extends ConsumerState<DeletePage> {
     final l10n = context.l10n;
     final t = context.type;
     final hasFamily = ref.watch(activeFamilyProvider) != null;
-    final paysOn = ref.watch(_paysOnProvider).valueOrNull ?? false;
+    // Only the person can end what they pay. It goes on without the account.
+    final paysOn = ref.watch(licenceProvider)?.renews ?? false;
     final typeWord = l10n.settingsDeleteType(word: l10n.settingsDeleteWord);
     return FbPage(
       title: l10n.settingsDeleteTitle,
@@ -96,31 +97,34 @@ class _DeletePageState extends ConsumerState<DeletePage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (hasFamily) ...[
+          if (hasFamily || paysOn) ...[
             const SizedBox(height: FbSpace.x2),
-            FbPoints([
-              (FbIcons.mapPin, l10n.settingsDeleteLocations),
-              (FbIcons.chatCircle, l10n.settingsDeleteMessages),
-              if (FbBuild.health) (FbIcons.pill, l10n.settingsDeleteHealth),
-              (FbIcons.siren, l10n.settingsDeleteSos),
-            ]),
+            FbPoints(
+              [
+                if (hasFamily) ...[
+                  (FbIcons.mapPin, l10n.settingsDeleteLocations),
+                  (FbIcons.chatCircle, l10n.settingsDeleteMessages),
+                  if (FbBuild.health) (FbIcons.pill, l10n.settingsDeleteHealth),
+                  (FbIcons.siren, l10n.settingsDeleteSos),
+                ],
+                if (paysOn)
+                  (FbIcons.creditCard, l10n.settingsDeleteSubscription),
+              ],
+              links: {
+                'cancel': () => unawaited(manageSubscription(context, ref)),
+              },
+            ),
+          ],
+          if (hasFamily)
             Padding(
-              // A row brings 12 of its own.
-              padding: EdgeInsets.fromLTRB(20, 16, 20, paysOn ? 12 : 32),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               child: Text(
                 l10n.settingsDeleteStays,
                 style: t.body.tinted(context.colors.inkSoft),
               ),
-            ),
-          ],
-          if (paysOn) ...[
-            FbRow(
-              icon: FbIcons.creditCard,
-              title: l10n.settingsDeleteSubscription,
-              onTap: () => unawaited(manageSubscription(context, ref)),
-            ),
-            const SizedBox(height: 20),
-          ],
+            )
+          else if (paysOn)
+            const SizedBox(height: 32),
           Padding(
             padding: FbSpace.page.copyWith(bottom: FbSpace.x2),
             child: ExcludeSemantics(child: Text(typeWord, style: t.body)),

@@ -101,10 +101,10 @@ String? gate(AppStage stage, String path) {
           under('/family/handover') ||
           // Whoever has said yes may take it back at any time.
           under(Links.healthConsent) ||
-          // What was running when it ended runs to its end.
-          under('/checkins') ||
-          under('/timers') ||
-          under('/trips');
+          // What was running when it ended runs to its end. Nothing new begins.
+          path.startsWith('/checkins/') ||
+          path.startsWith('/timers/') ||
+          path.startsWith('/trips/');
       return fits ? null : Links.licence;
     case AppStage.noFamily:
       final fits =

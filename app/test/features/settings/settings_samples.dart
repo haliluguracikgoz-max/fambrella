@@ -105,14 +105,14 @@ void keepDevices(TestApp app, List<Json> devices) {
   }
 }
 
-/// The answer to `GET /families/yilmaz/plan` when [buyerId] pays for Fambrella Plus.
-Json planJson({String buyerId = 'ayse', bool renews = true}) => {
-  'plan': 'plus',
-  'renews': renews,
-  'buyerId': buyerId,
-  'limits': {'historyDays': 30},
-  'canManage': true,
-};
+/// A server that says [licence] about whoever is signed in.
+void setLicence(TestApp app, Json licence, {String me = 'ayse'}) => app.server
+  ..answer('GET /me', {
+    'user': userJson(id: me),
+    'memberships': [membershipJson(me: me)],
+    'licence': licence,
+  })
+  ..answer('GET /me/licence', licence);
 
 /// Stands in for the page of `f-family` on which a family gets a new owner.
 FeatureModule handoverStandIn({required bool answer}) => FeatureModule(
