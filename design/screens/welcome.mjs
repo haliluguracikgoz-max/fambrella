@@ -43,7 +43,7 @@ const address = (k, state) => {
 
 const code = (k) => {
   const { t } = k;
-  return screen(k, `${back(k)}${head(t('Kod e-postanda', 'The code is in your e-mail'), `<span class="ltr">ayse@example.com</span> · <a class="link">${t('Değiştir', 'Change')}</a>`)}
+  return screen(k, `${back(k)}${head(t('Kod e-postanda', 'The code is in your email'), `<span class="ltr">ayse@example.com</span> · <a class="link">${t('Değiştir', 'Change')}</a>`)}
     <div class="codes" style="margin-top:28px">${['4', '8', '1', null, '', ''].map((d) => `<span class="codebox title${d === null ? ' on' : ''}">${d ?? '<span class="caret" style="height:28px"></span>'}</span>`).join('')}</div>
     <p class="body soft num" style="padding:20px 20px 0">${t('Yeni kod 0:42 sonra', 'New code in 0:42')}</p>
     <div style="flex:1"></div>${keyboard(k, { numbers: true })}`);
@@ -62,7 +62,7 @@ const start = (k) => {
   const { t } = k;
   return `${umbrella(k, { count: 3, lit: 1, edge: 392, faces: [null, 'ayse', null], size: 96 })}${screen(k, `<div style="flex:1"></div>
     <h1 class="display" style="padding:0 20px">${t('Merhaba Ayşe', 'Hello Ayşe')}</h1><p class="body soft" style="padding:4px 20px 0">${t('Şimdi yanına aileni al.', 'Now bring your family in.')}</p>
-    <div class="foot" style="padding-top:40px;gap:12px">${k.button(t('Aile kur', 'Start a family'))}${k.button(t('Davetim var', 'I have an invitation'), { kind: 'outline' })}</div>`, { light: true })}`;
+    <div class="foot" style="padding-top:40px;gap:12px">${k.button(t('Aile kur', 'Set up a family'))}${k.button(t('Davetim var', 'I have an invitation'), { kind: 'outline' })}</div>`, { light: true })}`;
 };
 
 const join = (k) => {
@@ -81,7 +81,7 @@ const fresh = (k, { refused = false } = {}) => {
   return `${umbrella(k, { count: 3, lit: 1, edge: 220, lean: 0.3, faces: [{ who: 'ayse', place: true, bare: true }, 'ayse', { who: 'ayse', place: true, bare: true }], size: 72 })}${screen(k, `<div style="height:212px;position:relative;flex:none"><div style="position:absolute;top:4px;inset-inline-start:4px;color:var(--on-canopy)">${k.iconButton('arrowLeft')}</div></div>
     <h1 class="title" style="padding:0 20px">${t('Ailenizin adı ne olsun?', 'What do you call your family?')}</h1>
     <div style="padding:16px 20px 0"><div class="field focus"><span class="body grow">Bizimkiler<span class="caret"></span></span></div><p class="caption" style="padding-top:8px;color:var(${refused ? '--sos-text' : '--ink-soft'})">${line}</p></div>
-    <div style="flex:1"></div><div class="above-keys">${k.button(refused ? t('Davetim var', 'I have an invitation') : t('Aileyi kur', 'Start the family'))}</div>${keyboard(k)}`, { light: true })}`;
+    <div style="flex:1"></div><div class="above-keys">${k.button(refused ? t('Davetim var', 'I have an invitation') : t('Aileyi kur', 'Set up the family'))}</div>${keyboard(k)}`, { light: true })}`;
 };
 
 // Before joining the server tells the names of the inviter and of the family, the role and the name prepared for me, nothing else.
@@ -89,7 +89,7 @@ const invited = (k, { child = false } = {}) => {
   const { t } = k;
   const line = (glyph, words) => `<div style="display:flex;gap:16px">${k.icon(glyph)}<span class="body">${words}</span></div>`;
   return `${umbrella(k, { count: 3, lit: 1, edge: 196, lean: 0.3, faces: [null, 'ayse', { who: child ? 'can' : 'nermin', place: true }], size: 72 })}${screen(k, `<div class="scroll"><div style="height:188px"></div>
-    ${head(t('Ayşe seni çağırıyor', 'Ayşe invites you'), t(`Bizimkiler ailesine, ${child ? '13–17 yaş' : 'aile büyüğü'} olarak`, `To the family Bizimkiler, ${child ? 'aged 13–17' : 'as an elder'}`))}
+    ${head(t('Ayşe seni davet ediyor', 'Ayşe invites you'), t(`Bizimkiler ailesine, ${child ? '13–17 yaş' : 'aile büyüğü'} olarak`, `To the family Bizimkiler, ${child ? 'aged 13–17' : 'as an elder'}`))}
     <div class="say" style="padding-top:24px">${line('mapPin', `${t('Konumunu kimin göreceğini birazdan sen seçersin.', 'You choose in a moment who sees your location.')}${child ? t(' Yöneticilere kapatırsan haber alırlar.', ' The admins are told if you switch it off for them.') : ''}`)}
       ${line('batteryHigh', t('Aile pilini ve son bağlantını görür.', 'The family sees your battery and when you were last online.'))}
       ${line('slidersHorizontal', t('Yöneticiler güvenlik ayarlarını, yakınlarını ve telefon numaranı değiştirebilir.', 'Admins can change your safety settings, contacts and phone number.'))}
@@ -184,7 +184,7 @@ export default {
   'location-1': { looks: ['tr', 'en', 'big'], render: (k) => disclosure(k, 1) },
   'location-2': { render: (k) => disclosure(k, 2) },
   'permission-notifications': { render: (k) => permission(k, 'permission-notification', k.t('Ailen sana ulaşabilsin', 'So that your family can reach you'), k.t('Bildirimler kapalıyken SOS, siren ve “Nasılsın?” bu telefona gelmez.', 'With notifications off, SOS, siren and “How are you?” cannot reach this phone.'), k.t('Bildirimlere izin ver', 'Allow notifications'), '1 / 3') },
-  'permission-battery': { looks: ['tr', 'en'], render: (k) => permission(k, 'permission-battery', k.t('Telefonun uyurken de açık kalsın', 'Open, even while your phone sleeps'), k.t(...CONNECTED), k.t('Pil kısıtlamasını kaldır', 'Remove battery restrictions'), '2 / 3') },
+  'permission-battery': { looks: ['tr', 'en'], render: (k) => permission(k, 'permission-battery', k.t('Telefonu kullanmazken de çalışsın', 'Works even while you’re not using your phone'), k.t(...CONNECTED), k.t('Pil kısıtlamasını kaldır', 'Remove battery restrictions'), '2 / 3') },
   'permission-sound': { looks: ['tr', 'en', 'dark'], render: sound },
   'permission-sms': { render: (k) => permission(k, 'no-signal', k.t('İnternet yoksa SMS gitsin', 'A text message without internet'), k.t(...SMS), k.t('SMS’e izin ver', 'Allow text messages')) },
   'invite-joined': { looks: ['tr', 'dark'], render: joined },

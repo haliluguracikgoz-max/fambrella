@@ -49,9 +49,9 @@
   "mailStarted": "Started: {at}",
   "mailPhone": "Phone: {phone}",
   "mailAct": "Call right away, or say in Fambrella that you're coming.",
-  "mailSilentAct": "Don't show this e-mail to anybody. Fambrella shows you where they are.",
+  "mailSilentAct": "Don't show this email to anybody. Fambrella shows you where they are.",
   "mailMap": "See on a map",
   "mailOpen": "Open in Fambrella",
-  "mailWhy": "You got this e-mail because you're in the same Fambrella family as {name}.",
+  "mailWhy": "You got this email because you're in the same Fambrella family as {name}.",
   "exportSilent": "For safety, silent SOS records and the choice of who gets a silent SOS are never part of anybody's export. This sentence is the same for everybody, whether there are any or not."
 }

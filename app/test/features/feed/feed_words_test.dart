@@ -90,7 +90,7 @@ void main() {
       'Telefon | Dün 14:30 açıldı',
     ]);
     expect(read(entries, language: FbLanguage.en), [
-      'SOS | Over since today, 00:20',
+      'SOS | Ended today, 00:20',
       'Time’s up | “I’m OK”, yesterday, 00:10',
       'Kadıköy | Arrived yesterday, 00:05',
       'Phone | On again since yesterday, 14:30',

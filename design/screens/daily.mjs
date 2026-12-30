@@ -112,7 +112,7 @@ const simpleCall = (k) => {
   const place = { office: t('İşte', 'At work', 'في العمل'), school: t('Okulda', 'At school', 'في المدرسة'), home: t('Evde', 'At home', 'في البيت') };
   const one = (who, at) => `<a class="tile person" data-tap>${k.avatar(who, { size: 64 })}<span class="words"><span class="title">${k.name(who)}</span><span class="heading soft" style="font-weight:400">${place[at]}</span></span>${k.icon('phone', { size: 32 })}</a>`;
   return `${k.statusbar('14:05')}<div class="page"><a class="back-in-words heading" data-tap>${k.icon('arrowLeft')}${t('Geri', 'Back', 'رجوع')}</a>
-    <h1 class="title" style="padding:4px 20px 12px">${t('Kimi arayalım?', 'Who shall we call?', 'بمن نتصل؟')}</h1>
+    <h1 class="title" style="padding:4px 20px 12px">${t('Kimi arayalım?', 'Who should we call?', 'بمن نتصل؟')}</h1>
     <div class="tiles" style="padding-top:0">${one('ayse', 'office')}${one('mehmet', 'office')}${one('zeynep', 'school')}${one('can', 'school')}${one('kemal', 'home')}</div></div>${k.gesture()}`;
 };
 

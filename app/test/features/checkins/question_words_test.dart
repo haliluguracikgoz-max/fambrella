@@ -116,7 +116,7 @@ void main() {
       'Kemal henüz yanıt vermedi',
       [
         '09:35 Sordun, telefonuna ulaştı - over',
-        '09:40 Yeniden soruluyor <- now',
+        '09:40 Tekrar soruluyor <- now',
         '09:45 Mehmet haber alacak (Mehmet)',
         '09:55 Bütün aile haber alacak (Zeynep, Can, Nermin)',
       ],
@@ -481,7 +481,7 @@ void main() {
         '21:37 Sordun - over',
         '21:42 Daha yüksek sesle soruldu - over',
         '21:47 Mehmet haber almadı (Mehmet) - over',
-        '09:37 12 saat geçti, soru kapandı',
+        '09:37 12 saat sonra kendiliğinden kapandı',
       ],
     );
   });
