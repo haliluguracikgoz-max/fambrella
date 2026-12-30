@@ -13,6 +13,7 @@
   "onboardingHaveInvite": "Davetim var",
   "onboardingNewTitle": "Ailenizin adı ne olsun?",
   "onboardingNewHint": "Bizimkiler",
+  "onboardingNewMinor": "18 yaşından küçüksen bir yetişkinden davet iste.",
   "onboardingNewDone": "Aileyi kur",
   "onboardingCodeTitle": "Davet kodun ne?",
   "onboardingCodeBody": "Davet mesajında altı karakter olarak yazar.",

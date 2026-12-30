@@ -59,7 +59,6 @@
   "familyInviteOverBody": "Invitations are valid for 48 hours. The place you kept for {name} is still there.",
   "familyInviteOverNameless": "Invitations are valid for 48 hours and work once.",
   "familyInviteAgain": "Prepare a new invitation",
-  "familyInviteGone": "This invitation is no longer there",
   "familyQr": "Invite code to scan with a phone camera",
   "familyCodeSpoken": "Code: {code}",
   "@familyCodeSpoken": {
@@ -109,7 +108,7 @@
   "familySmsMissingMeans": "Without internet your SOS won’t go to them by itself",
   "familyIsTold": "{name} is told when you change something",
   "familyPersonGone": "This person is no longer in the family",
-  "familyAppearHint": "change name, place and colour",
+  "familyAppearHint": "change name, place in the family and colour",
   "@familyAppearHint": {
     "description": "A screen reader adds it to \"double-tap to\"."
   },
