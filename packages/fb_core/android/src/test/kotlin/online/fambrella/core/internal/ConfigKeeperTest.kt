@@ -117,6 +117,27 @@ class ConfigKeeperTest {
     }
 
     @Test
+    fun `sign-out in the middle of an SOS leaves nobody else`() = runTest {
+        val keeper = keeper()
+        answer = version(
+            5,
+            ""","owner":{"userId":"u","displayName":"Elif","families":[{"familyId":"f","familyName":"Aile"}]},"tracking":{"enabled":true},
+            "geofences":[{"id":"p","lat":1,"lng":1,"radiusM":100}],"sos":{"smsRecipients":[{"name":"Can","phone":"+90 555 000 00 03"}]},
+            "healthCard":{"bloodType":"A"},"reminders":[{"id":"r"}],"summary":{"members":[]}""",
+        )
+        keeper.fetch()
+        keeper.forgetFamily()
+        val left = keeper().apply { load() }.config.value!!.raw
+        assertEquals(setOf("version", "owner", "tracking", "sos"), left.keys)
+        assertEquals("""{"userId":"u","displayName":"Elif"}""", left["owner"].toString())
+        // The next word of the server brings its own version.
+        answer = version(5)
+        keeper.hint(5)
+        runCurrent()
+        assertEquals(setOf("version"), keeper.config.value!!.raw.keys)
+    }
+
+    @Test
     fun `sign-out leaves nothing`() = runTest {
         val keeper = keeper()
         answer = version(5, ""","tracking":{"live":{"until":"2100-01-01T00:00:00Z","intervalSec":10}}""")

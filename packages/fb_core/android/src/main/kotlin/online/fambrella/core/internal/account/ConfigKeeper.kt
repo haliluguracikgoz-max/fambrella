@@ -11,12 +11,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import online.fambrella.core.DeviceConfig
 import online.fambrella.core.DeviceStorage
 import online.fambrella.core.HttpResult
 import online.fambrella.core.LiveRequest
 import online.fambrella.core.internal.guarded
 import online.fambrella.core.internal.store.Notes
+import online.fambrella.core.obj
 import online.fambrella.core.parseJsonObject
 
 /** Keeps the configuration: on disk, up to date, and the request for frequent positions that belongs to it. */
@@ -101,6 +105,20 @@ internal class ConfigKeeper(
         }
     }
 
+    /**
+     * Keeps only what an SOS of this phone needs: nobody's names, places and medicines. The number makes the server
+     * send its own version of that as soon as it can be reached.
+     */
+    suspend fun forgetFamily() = turn.withLock {
+        val raw = _config.value?.raw ?: return@withLock
+        val left = buildJsonObject {
+            put("version", 0)
+            for (key in OWN) raw[key]?.let { put(key, it) }
+            putJsonObject("owner") { for (key in listOf("userId", "displayName")) raw.obj("owner")?.get(key)?.let { put(key, it) } }
+        }
+        DeviceConfig.parse(left)?.let { take(it) }
+    }
+
     /** Forgets everything, for sign-out. */
     suspend fun clear() = turn.withLock {
         chase?.cancel()
@@ -110,8 +128,9 @@ internal class ConfigKeeper(
         guarded(::failed) { files.delete(FILE) }
     }
 
-    private suspend fun take(answer: HttpResult): DeviceConfig? {
-        val fresh = DeviceConfig.parse(answer.json) ?: return null
+    private suspend fun take(answer: HttpResult): DeviceConfig? = DeviceConfig.parse(answer.json)?.let { take(it) }
+
+    private suspend fun take(fresh: DeviceConfig): DeviceConfig {
         // Another one may have been announced while this one was on its way.
         if ((announced ?: 0) <= fresh.version) announced = null
         val known = _config.value?.version == fresh.version
@@ -127,6 +146,9 @@ internal class ConfigKeeper(
 
     private companion object {
         const val FILE = "config"
+
+        /** What has nothing to do with anybody else. */
+        val OWN = listOf("serverTime", "lang", "tracking", "sos")
         val PAUSES_MS = longArrayOf(0, 5_000, 30_000, 120_000)
     }
 }

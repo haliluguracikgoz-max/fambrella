@@ -44,6 +44,13 @@ interface FbCoreApi {
      */
     val paused: StateFlow<Boolean>
 
+    /**
+     * True when the person has signed out here while their own SOS was running. Then [session] stays until that is over,
+     * so that they are still found and can say that all is well. Everything that is not about this SOS looks as if
+     * nobody were signed in, and during a silent one that is all: see [isSignedIn].
+     */
+    val leaving: StateFlow<Boolean>
+
     /** Direct calls to `/v1/device/…` for things that are worthless later. Everything else belongs into [queue]. */
     val http: DeviceHttp
 
@@ -163,6 +170,9 @@ interface FbCoreApi {
     /** Runs on sign-out before the credentials are deleted. Delete here whatever your plugin has stored. */
     fun onClear(block: suspend () -> Unit)
 }
+
+/** Whether the phone shows that somebody is signed in, see [FbCoreApi.leaving]. */
+val FbCoreApi.isSignedIn: Boolean get() = session.value != null && !leaving.value
 
 /** Takes over an envelope type, for example the siren. Called with a wake lock held, never twice for the same id. */
 fun interface EnvelopeHandler {

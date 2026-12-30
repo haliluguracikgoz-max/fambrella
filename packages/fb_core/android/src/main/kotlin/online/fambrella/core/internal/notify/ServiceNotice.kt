@@ -29,8 +29,8 @@ internal class ServiceNotice(
     private val open: (link: String) -> PendingIntent,
     private val memory: Memory,
 ) {
-    /** How the connection looks. */
-    enum class Mood { Connected, Connecting, Offline }
+    /** How the connection looks. [Leaving]: the person has signed out, and nothing else is to be seen. */
+    enum class Mood { Connected, Connecting, Offline, Leaving }
 
     /** Everything that can be seen. [link] is the screen behind it. */
     data class Look(val mood: Mood, val lines: List<String> = emptyList(), val link: String? = null) {
@@ -100,6 +100,7 @@ internal class ServiceNotice(
             Mood.Connected -> R.string.fb_core_service_connected
             Mood.Connecting -> R.string.fb_core_service_connecting
             Mood.Offline -> R.string.fb_core_service_offline
+            Mood.Leaving -> R.string.fb_core_service_leaving
         }
         val text = when {
             now.mood == Mood.Offline -> t.getString(R.string.fb_core_service_offline_text)
@@ -111,7 +112,7 @@ internal class ServiceNotice(
             .setContentTitle(t.getString(title))
             .setContentText(text?.substringBefore('\n'))
             .setStyle(text?.let { NotificationCompat.BigTextStyle().bigText(it) })
-            .setContentIntent(open(now.link?.takeIf { now.mood == Mood.Connected } ?: "/protection"))
+            .setContentIntent(open(now.link?.takeIf { now.mood == Mood.Connected } ?: if (now.mood == Mood.Leaving) "/home" else "/protection"))
             .setOngoing(true)
             .setSilent(true)
             .setLocalOnly(true)

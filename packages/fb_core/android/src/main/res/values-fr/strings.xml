@@ -29,6 +29,7 @@
     <string name="fb_core_service_connected">Relié à votre famille</string>
     <string name="fb_core_service_connected_text">La sirène et les SOS arrivent sur ce téléphone.</string>
     <string name="fb_core_service_connecting">Connexion en cours</string>
+    <string name="fb_core_service_leaving">Déconnecté</string>
     <string name="fb_core_service_offline">Pas de connexion</string>
     <string name="fb_core_service_offline_text">La sirène et les SOS ne peuvent pas arriver sur ce téléphone pour le moment.</string>
     <string name="fb_core_stopped">Ce téléphone n’est plus relié à votre famille</string>

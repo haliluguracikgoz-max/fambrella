@@ -580,6 +580,47 @@ const steps = {
     await home();
   },
 
+  /** The person signs out in the middle of their own silent SOS. It goes on, and nothing on the phone says so. */
+  async leave() {
+    const seen = async () => (await notifications()).map((n) => n.title).join(', ');
+    await mock('config', { reminders: [], reminder: 3600 });
+    for (const template of ['arrival', 'chat', 'checkin.ask']) await deliver(template);
+    await tell('sos', 'silent');
+    await sleep(2000);
+    const before = (await mock('state')).links.at(-1).openedAt;
+    await open('harness/clear');
+    await sleep(5000);
+    await home();
+    const { connected: stands, links } = await mock('state');
+    result('signed out in the middle of an SOS: the phone stays connected', stands && links.at(-1).openedAt === before);
+    const look = await seen();
+    result(`… all there is to see: ${look}`, look === 'Çıkış yapıldı');
+    result('… and no medicine rings', !/core\.alarm\.Reminder/.test(await sh('dumpsys alarm | grep -A3 "core.alarm"')));
+    await shade(true);
+    await picture('leave');
+    await shade(false);
+    await tell('sos-end');
+    await sleep(5000);
+    result('… the SOS is over: it waits until the server has heard that', (await mock('state')).connected && (await files()).length > 0);
+    const since = Date.now();
+    await kill();
+    result('… also after the end of its process', await connected(since, 120_000), 120_000);
+    await sleep(8000);
+    const bye = Date.now();
+    await mock('bye', { reason: 'revoked' });
+    result('… the server says good-bye: nothing is left on the disk after', await gone(async () => (await files()).length, bye, 60_000), 60_000);
+    await sleep(3000);
+    result(`… nothing to see, no service, no alarm ${await seen()}`, !(await seen()) && !(await service()) && !(await alarms()).length);
+    await forget();
+    await open('harness/elsewhere');
+    result('… and nobody is told that it was signed out elsewhere', await until(async () => (await flutter(/elsewhere: false/))[0], 20_000, 500).then(Boolean));
+    await faults({ revoked: false });
+    const again = Date.now();
+    await signIn();
+    result('signed in again: connected after', await connected(again), 30_000);
+    await home();
+  },
+
   /** The service has the type "location" only while Android allows that, and goes on without it otherwise. */
   async location() {
     await shared(true);

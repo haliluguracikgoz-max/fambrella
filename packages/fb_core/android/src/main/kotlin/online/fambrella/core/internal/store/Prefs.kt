@@ -45,9 +45,19 @@ internal class Prefs(context: Context) : ServiceNotice.Memory {
         set(value) = p.edit { putLong("endSeen", value) }
 
     /** The server does not know this phone any more, but an SOS still runs on it. */
+    var unwanted: Boolean
+        get() = p.getBoolean("unwanted", false)
+        set(value) = p.edit { putBoolean("unwanted", value) }
+
+    /** The person has signed out here while their SOS was running. */
     var leaving: Boolean
         get() = p.getBoolean("leaving", false)
         set(value) = p.edit { putBoolean("leaving", value) }
+
+    /** When that SOS was over, in milliseconds since 1970; 0 while it runs. */
+    var overAt: Long
+        get() = p.getLong("overAt", 0)
+        set(value) = p.edit { putLong("overAt", value) }
 
     /** Whether this phone was signed out from elsewhere and nobody has signed in since. */
     var signedOutElsewhere: Boolean
@@ -135,7 +145,9 @@ internal class Prefs(context: Context) : ServiceNotice.Memory {
         remove("paused")
         remove("interrupted")
         remove("ended")
+        remove("unwanted")
         remove("leaving")
+        remove("overAt")
         remove("heardAt")
         remove("activityAt")
         remove("helped")

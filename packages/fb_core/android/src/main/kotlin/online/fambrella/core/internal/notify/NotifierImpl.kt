@@ -294,6 +294,11 @@ internal class NotifierImpl(
     /** Takes everything away, except the permanent notification. */
     fun removeAll() = tray.clear()
 
+    /** Takes everything away that is not about an SOS of this phone, for a sign-out in the middle of one. */
+    fun removeOthers() {
+        for (item in tray.items()) if (!item.place.urgent || envelopeOf(item.notification) != null) remove(item.tag)
+    }
+
     /** The person has dealt with an alert on this phone. */
     fun ended(tag: String) {
         _over.tryEmit(tag)
