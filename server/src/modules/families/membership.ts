@@ -1,4 +1,4 @@
-import { and, eq, isNull, ne } from 'drizzle-orm';
+import { and, desc, eq, isNull, ne } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
@@ -124,6 +124,22 @@ export async function join(ctx: Ctx, joining: Joining): Promise<Member> {
   });
 }
 
+/**
+ * All we know of somebody's age is the role with which they have joined. Whoever has left a family as a child stays one
+ * for us until they join another as an adult. An invitation that waits says nothing: otherwise anybody could keep an
+ * adult from founding a family by inviting them as a child.
+ */
+async function isMinor(ctx: Ctx, userId: string): Promise<boolean> {
+  const joined = await ctx.db
+    .select({ role: members.role, status: members.status })
+    .from(members)
+    .where(eq(members.userId, userId))
+    .orderBy(desc(members.joinedAt));
+  const now = joined.filter(({ status }) => status === 'active');
+  return (now.length > 0 ? now : joined.slice(0, 1)).some(({ role }) => role === 'child');
+}
+
+/** Adults found families, as the terms say. */
 export async function createFamily(
   ctx: Ctx,
   family: { id?: string | undefined; name: string },
@@ -147,6 +163,9 @@ export async function createFamily(
     if (!made) {
       // The same request again returns the first result. Somebody else's family does not exist for the caller.
       return ctx.access.membership(owner.userId, id ?? '');
+    }
+    if (await isMinor(ctx, owner.userId)) {
+      throw new AppError('forbidden', { text: { key: 'families.adultsFound' } });
     }
     return join(ctx, { familyId: made.id, ...owner, role: 'owner', mode: 'precise' });
   });

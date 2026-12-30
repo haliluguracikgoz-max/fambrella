@@ -11,6 +11,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fonts.dart';
+import 'in_sight.dart';
 import 'look.dart';
 import 'touch.dart';
 
@@ -177,6 +178,7 @@ class ShotView {
     });
     debugDisableShadows = true;
     expectTouchable(tester);
+    expectAnswersInSight(tester);
   }
 
   /// The clock and the bars of the phone, so that the top can be judged.

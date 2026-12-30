@@ -120,7 +120,7 @@ class _ReceivedPageState extends ConsumerState<ReceivedPage> {
     final wanted = 342 * (0.4 + 0.6 * context.textScale) + 16 + bottom;
     return (wanted / (size.height - FbCanopy.heightOf(context))).clamp(
       0.3,
-      0.84,
+      0.87,
     );
   }
 

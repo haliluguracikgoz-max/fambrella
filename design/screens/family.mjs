@@ -32,7 +32,7 @@ const people = (k) => {
   return k.page({
     title: 'Bizimkiler', sub: t('6 kişi, 1 davet bekliyor', '6 people, 1 invitation waiting'), actions: k.iconButton('dotsThree'),
     body: rows(k, [
-      one('ayse', t('Sen, aile kurucusu', 'You, owner of the family')), one('mehmet', t('Yönetici', 'Admin')), one('zeynep', t('13–17 yaş', 'Aged 13–17')), one('can', t('13–17 yaş', 'Aged 13–17')),
+      one('ayse', t('Sen, ana yönetici', 'You, owner of the family')), one('mehmet', t('Yönetici', 'Admin')), one('zeynep', t('13–17 yaş', 'Aged 13–17')), one('can', t('13–17 yaş', 'Aged 13–17')),
       one('nermin', t('Aile büyüğü', 'Elder')), one('kemal', t('Aile büyüğü', 'Elder')),
       k.row({ lead: `<span class="ring44 heading soft">S</span>`, title: 'Selin', sub: t('Davet 31 saat daha geçerli', 'Invitation valid for 31 more hours') }),
     ], 76),
@@ -112,7 +112,7 @@ const handover = (k) => {
   const { t } = k;
   const one = (who, sub, on) => k.row({ lead: k.avatar(who, { size: 44 }), title: k.name(who), sub, trail: `<span class="radio${on ? ' on' : ''}"></span>` });
   return k.page({
-    title: t('Bizimkiler kime kalsın?', 'Who shall take over Bizimkiler?'), sub: t('Ailenin kurucusu sensin. Hesabını silmeden önce birine devret.', 'You founded the family. Hand it over before you delete your account.'),
+    title: t('Bizimkiler kime kalsın?', 'Who shall take over Bizimkiler?'), sub: t('Bu ailenin ana yöneticisi sensin. Hesabını silmeden önce aileyi birine devret.', 'You founded the family. Hand it over before you delete your account.'),
     body: rows(k, [one('mehmet', t('Yönetici', 'Admin'), true), one('nermin', t('Aile büyüğü', 'Elder')), one('kemal', t('Aile büyüğü', 'Elder'))], 76),
     bottom: `${k.button(t('Mehmet’e devret', 'Hand over to Mehmet'))}${k.button(t('Aileyi de sil', 'Delete the family too'), { kind: 'destructive', style: 'margin-top:4px;margin-bottom:-12px' })}`,
   });

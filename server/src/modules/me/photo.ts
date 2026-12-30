@@ -1,7 +1,17 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { Ctx } from '../../core/ctx.ts';
 import { users } from '../../db/schema/index.ts';
 import { refreshEverywhere, requireMayShow } from '../families/people.ts';
+
+/** By us, after a report: that photo, and not one the person has chosen since then. */
+export async function removePhoto(ctx: Ctx, userId: string, photoId: string): Promise<void> {
+  await ctx.db.transaction(async (tx) => {
+    const isStillIt = and(eq(users.id, userId), eq(users.photoId, photoId));
+    const [found] = await tx.select({ id: users.id }).from(users).where(isStillIt).for('no key update');
+    if (found) await changePhoto(ctx, userId, null);
+    await ctx.markers.set('removed', photoId);
+  });
+}
 
 /** The face of a person in all their families. Null takes it away. */
 export async function changePhoto(ctx: Ctx, userId: string, bytes: Buffer | null): Promise<void> {

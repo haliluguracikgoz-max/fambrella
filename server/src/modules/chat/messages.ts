@@ -8,14 +8,14 @@ import { conversations, media, messages, type MessageRow } from '../../db/schema
 import { fetched } from './marks.ts';
 import { tagOf, tellPhones } from './phones.ts';
 import type { Message, NewMessage } from './shapes.ts';
-import { enter, isWritable, toMessage, visible, type View } from './view.ts';
+import { enter, isWritable, peopleIn, toMessage, visible, type People } from './view.ts';
 
 /** Enough for a lively evening and for a phone that comes back with everything written on the way. */
 const WRITING = { max: 60, per: '1m' } as const;
 const KEEP_VOICE: Duration = '90d';
 
 /** Tells every open screen of the conversation, those of the author too. */
-function show(ctx: Ctx, view: View, row: MessageRow): void {
+function show(ctx: Ctx, view: People, row: MessageRow): void {
   const concerned = view.people.filter((person) => person.active && person.joinedAt <= row.sentAt);
   ctx.ws.toMembers(
     concerned.map((person) => person.id),
@@ -129,16 +129,43 @@ export async function findMessage(ctx: Ctx, me: Member, messageId: string) {
   return { view, row: found };
 }
 
-/** For everyone, by the author only. What is left says that there was a message. */
+/** For everyone, by the author only. */
 export async function deleteMessage(ctx: Ctx, me: Member, messageId: string): Promise<void> {
+  const { view, row } = await findMessage(ctx, me, messageId);
+  if (row.fromId !== me.id) throw new AppError('forbidden', { text: { key: 'chat.notYours' } });
+  await takeAway(ctx, view, row, { removed: false });
+}
+
+/** By us, after a report. Nobody is told why, and what the author has deleted meanwhile stays as it is. */
+export async function removeMessage(ctx: Ctx, messageId: string): Promise<void> {
   await ctx.db.transaction(async (tx) => {
-    const { view, row: found } = await findMessage(ctx, me, messageId);
-    if (found.fromId !== me.id) throw new AppError('forbidden', { text: { key: 'chat.notYours' } });
+    const [found] = await tx
+      .select({ row: messages, conversation: conversations })
+      .from(messages)
+      .innerJoin(conversations, eq(conversations.id, messages.conversationId))
+      .where(eq(messages.id, messageId));
+    if (!found) return;
+    const { row, conversation } = found;
+    const people = await peopleIn(ctx, conversation, row.fromId);
+    await takeAway(ctx, { row: conversation, people }, row, { removed: true });
+    await ctx.markers.set('removed', messageId);
+  });
+}
+
+/** What is left says that there was a message. */
+async function takeAway(
+  ctx: Ctx,
+  view: People,
+  found: MessageRow,
+  { removed }: Pick<MessageRow, 'removed'>,
+): Promise<void> {
+  await ctx.db.transaction(async (tx) => {
     if (found.mediaId) await ctx.media.keep(found.mediaId, '0s');
+    const nothing = { body: null, mediaId: null, voiceMs: null, voiceWave: null };
     const [row] = await tx
       .update(messages)
-      .set({ body: null, mediaId: null, voiceMs: null, voiceWave: null, deletedAt: ctx.clock.now() })
-      .where(and(eq(messages.id, messageId), isNull(messages.deletedAt)))
+      .set({ ...nothing, deletedAt: ctx.clock.now(), removed })
+      .where(and(eq(messages.id, found.id), isNull(messages.deletedAt)))
       .returning();
     // Already gone, for example because the request came twice.
     if (!row) return;
@@ -158,7 +185,7 @@ export async function deleteMessage(ctx: Ctx, me: Member, messageId: string): Pr
     const showing = view.people.filter(
       (person) =>
         person.active &&
-        person.id !== me.id &&
+        person.id !== row.fromId &&
         !(person.readUpTo && person.readUpTo >= row.sentAt) &&
         later.every(({ fromId }) => fromId === person.id),
     );

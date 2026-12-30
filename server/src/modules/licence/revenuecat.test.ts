@@ -50,13 +50,14 @@ interface Laid {
 async function ask(
   { subscriptions = () => list(), purchases = () => list() }: Laid,
   licenceId = licenceIdOf('x', 'ayse@example.com'),
+  LICENCE_TEST_PURCHASES = false,
 ) {
   const calls: { url: string; key: string | null }[] = [];
   const get = async (url: string, init: RequestInit) => {
     calls.push({ url, key: new Headers(init.headers).get('authorization') });
     return url.includes('/purchases') ? purchases() : subscriptions();
   };
-  const production = { ...ctx, env: { ...ctx.env, APP_ENV: 'production' as const } };
+  const production = { ...ctx, env: { ...ctx.env, APP_ENV: 'production' as const, LICENCE_TEST_PURCHASES } };
   const askThem = revenueCat(production, { project: 'proj1', key: 'sk_test' }, get as typeof fetch);
   return { word: await askThem(licenceId, NOTHING), calls, licenceId };
 }
@@ -66,7 +67,11 @@ test('two questions about an id that says nothing, and the answer in our words',
   const bought = subscription({ current_period_ends_at: until.getTime(), ends_at: until.getTime() });
   const { word, calls, licenceId } = await ask({
     subscriptions: () => list(bought),
-    purchases: () => list(purchase(), purchase({ id: 'purch2', status: 'refunded', store: 'app_store' })),
+    purchases: () =>
+      list(
+        purchase(),
+        purchase({ id: 'purch2', status: 'refunded', store: 'app_store', environment: 'sandbox' }),
+      ),
   });
   const boughtAt = clock.now();
   expect(word).toEqual({
@@ -75,8 +80,8 @@ test('two questions about an id that says nothing, and the answer in our words',
     store: 'play',
     givesAccess: true,
     years: [
-      { id: 'purch1ab2c3d4e5', boughtAt, counts: true, store: 'play' },
-      { id: 'purch2', boughtAt, counts: false, store: 'app' },
+      { id: 'purch1ab2c3d4e5', boughtAt, counts: true, store: 'play', isTest: false },
+      { id: 'purch2', boughtAt, counts: false, store: 'app', isTest: true },
     ],
   });
   const customer = `https://api.revenuecat.com/v2/projects/proj1/customers/${licenceId}`;
@@ -87,10 +92,11 @@ test('two questions about an id that says nothing, and the answer in our words',
   ]);
 });
 
-test('play money counts for the testers of the shops only', async () => {
+test('play money counts for the testers of the shops only, and for everybody as long as we test', async () => {
   const tester = licenceIdOf(ctx.env.LICENCE_SECRET, 'play@review.fambrella.online');
-  const { calls } = await ask({}, tester);
-  expect(calls.map(({ url }) => url).join()).not.toContain('environment');
+  for (const { calls } of [await ask({}, tester), await ask({}, undefined, true)]) {
+    expect(calls.map(({ url }) => url).join()).not.toContain('environment');
+  }
 });
 
 test('whom they do not know has bought nothing', async () => {

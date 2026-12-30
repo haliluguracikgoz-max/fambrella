@@ -1,6 +1,6 @@
 import { and, between, eq, isNull, or } from 'drizzle-orm';
 import type { Ctx } from '../../core/ctx.ts';
-import { licenceAt, TRIAL } from '../../core/licence.ts';
+import { freeDaysEnd, licenceAt, TRIAL } from '../../core/licence.ts';
 import { addDays, localDay, localTime, momentOf, plus } from '../../core/time.ts';
 import { licences, users } from '../../db/schema/index.ts';
 
@@ -32,16 +32,19 @@ function dueAt(now: Date, until: Date, timezone: string): 'soon' | 'last' | null
 export async function tellWhoseEndIsNear(ctx: Ctx, now: Date): Promise<void> {
   const near = plus(now, '3d');
   const trialEnds = between(licences.trialStartedAt, plus(now, `-${TRIAL}`), plus(near, `-${TRIAL}`));
+  const freeEnds = between(licences.freeUntil, now, near);
   const paidEnds = and(eq(licences.givesAccess, true), between(licences.paidUntil, now, near));
   const yearEnds = between(licences.yearsUntil, now, near);
   const people = await ctx.db
     .select({ userId: users.id, timezone: users.timezone, licence: licences })
     .from(users)
     .innerJoin(licences, eq(licences.id, users.licenceId))
-    .where(and(isNull(users.deletedAt), or(trialEnds, paidEnds, yearEnds)));
+    .where(and(isNull(users.deletedAt), or(trialEnds, freeEnds, paidEnds, yearEnds)));
   for (const { userId, timezone, licence } of people) {
     const { until, renews, kind } = licenceAt(licence, now);
-    const due = !renews && until && until > now && dueAt(now, until, timezone);
+    // Free days that last longer than what was paid: nothing is switched off yet.
+    const goesOn = until && until < freeDaysEnd(licence);
+    const due = !renews && !goesOn && until && until > now && dueAt(now, until, timezone);
     if (!due || (await ctx.licence.isBusy(userId)) || (await ctx.emergencies.running(userId))) continue;
     await ctx.tellPerson(userId, {
       type: 'licence.ending',

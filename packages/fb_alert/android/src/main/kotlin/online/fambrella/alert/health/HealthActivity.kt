@@ -15,9 +15,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import online.fambrella.alert.ui.FullScreen
 import online.fambrella.alert.ui.Look
+import online.fambrella.core.FbPerson
+import online.fambrella.core.WithoutPerson
 
 /** The card on the locked phone. It needs no internet and no unlocking, also right after a restart. */
-internal class HealthActivity : FullScreen(), HealthView.Listener {
+internal class HealthActivity : FullScreen(), HealthView.Listener, WithoutPerson {
+    /** Whoever reads this card has found the phone. Its owner may be unwell. */
+    override val person: FbPerson? = null
+
     private lateinit var view: HealthView
 
     override fun onCreate(savedInstanceState: Bundle?) {
