@@ -4,6 +4,7 @@ import 'package:fambrella/features/meds/data/med.dart';
 import 'package:fambrella/features/meds/data/med_edits.dart';
 import 'package:fambrella/features/meds/data/meds_providers.dart';
 import 'package:fambrella/features/meds/data/person_meds.dart';
+import 'package:fambrella/features/meds/data/suggested_times.dart';
 import 'package:fambrella/features/meds/ui/amount_sheet.dart';
 import 'package:fambrella/features/meds/ui/amounts.dart';
 import 'package:fambrella/features/meds/ui/box_sheet.dart';
@@ -111,7 +112,11 @@ class _EditorState extends ConsumerState<_Editor> {
   late Med? _saved = widget.med;
   late final _name = TextEditingController(text: _saved?.name);
   late List<TimeOfDay> _times = [...?_saved?.times];
-  late final List<TimeOfDay> _offered = _timesToOffer();
+
+  /// Stays as it is while somebody chooses. A time from the wheels is added.
+  late final List<TimeOfDay> _offered = offeredTimes([
+    for (final med in widget.meds.meds) ...med.times,
+  ], own: _times);
   Amount? _newAmount;
   late String? _note = _saved?.note;
   late MedDates _dates = MedDates(
@@ -128,19 +133,6 @@ class _EditorState extends ConsumerState<_Editor> {
     super.dispose();
   }
 
-  /// First the times at which the person takes something anyway, then the usual ones.
-  List<TimeOfDay> _timesToOffer() {
-    final known = {
-      ..._times,
-      for (final med in widget.meds.meds) ...med.times,
-    }.toList()..sort((a, b) => a.compareTo(b));
-    return {...known, ..._usual}.toList();
-  }
-
-  static const _morning = TimeOfDay(hour: 9, minute: 0);
-  static const _noon = TimeOfDay(hour: 13, minute: 0);
-  static const _evening = TimeOfDay(hour: 21, minute: 0);
-  static const _usual = [_morning, _noon, _evening];
   static const _mostTimes = 12;
 
   /// Until somebody changes it, what was written stays as it is.
@@ -411,16 +403,21 @@ class _EditorState extends ConsumerState<_Editor> {
     );
   }
 
-  /// Without a time nobody knows how long a box lasts.
+  /// Without a time nobody knows how long a box lasts. The last day stands in the line
+  /// above.
   (String, {bool isLow})? _lasts(MedsWords words, MedStock stock) =>
-      _times.isEmpty ? null : words.lasts(widget.meds, _draft);
+      _times.isEmpty
+      ? null
+      : widget.meds.daysLeft(_draft) == null
+      ? (context.l10n.medsLastsToTheEnd, isLow: false)
+      : words.lasts(widget.meds, _draft);
 
   static String _timeName(L10n l10n, MedsWords words, TimeOfDay time) {
     final clock = words.clock(time);
     return switch (time) {
-      _morning => l10n.medsMorning(time: clock),
-      _noon => l10n.medsNoon(time: clock),
-      _evening => l10n.medsEvening(time: clock),
+      UsualTimes.morning => l10n.medsMorning(time: clock),
+      UsualTimes.noon => l10n.medsNoon(time: clock),
+      UsualTimes.evening => l10n.medsEvening(time: clock),
       _ => clock,
     };
   }
