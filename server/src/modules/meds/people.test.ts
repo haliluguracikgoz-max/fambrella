@@ -89,7 +89,7 @@ describe('who may', () => {
     expect(kit.pushes(nermin).map(({ title, body }) => `${title}: ${body}`)).toEqual([
       'Ayşe senin için bir ilaç ekledi: Tansiyon ilacı, 09:00, 21:00',
       'Ayşe bir ilacını değiştirdi: Tansiyon ilacı, 10:00, 21:00',
-      'Ayşe bir ilacını durdurdu: Tansiyon ilacı',
+      'Ayşe bir ilacını bitirdi: Tansiyon ilacı. Artık hatırlatmayacağız.',
       'Ayşe bir ilacını yeniden başlattı: Tansiyon ilacı, 10:00, 21:00',
       'Ayşe bir ilacını sildi: Tansiyon ilacı',
     ]);

@@ -93,6 +93,18 @@ export async function writeAhead(ctx: Ctx, person: Member): Promise<void> {
   }
 }
 
+/** Whether anything would still ring for this person, today or later. */
+export async function isReminded(ctx: Ctx, person: Member): Promise<boolean> {
+  if (!(await hasAgreed(ctx, person.userId))) return false;
+  const now = ctx.clock.now();
+  const today = localDay(now, person.timezone);
+  return (await activeMeds(ctx, person.id)).some(
+    (med) =>
+      med.endDate === null ||
+      dosesBetween(med, today, med.endDate, person.timezone).some(({ dueAt }) => dueAt > now),
+  );
+}
+
 export const dropOpen = (ctx: Ctx, medId: string) =>
   ctx.db.delete(doses).where(and(eq(doses.medId, medId), eq(doses.state, 'open')));
 
@@ -359,7 +371,7 @@ async function takeFromBox(ctx: Ctx, dose: DoseRow, med: MedRow): Promise<void> 
   dose.stockUsed = used;
 }
 
-/** The close contacts were told that something was missed, and now it was taken after all. */
+/** Somebody was told that it was missed, and now it was taken after all. */
 export async function onTaken(ctx: Ctx, memberId: string, dueAt: Date): Promise<void> {
   const person = await activeMember(ctx, memberId);
   if (!person) return;

@@ -34,6 +34,15 @@
   "@healthAsked": {
     "description": "Below “Ayşe added a medicine for you”."
   },
+  "healthWaits": "{what, select, medicine{The medicine is waiting for your answer} other{Your health card is waiting for your answer}}",
+  "@healthWaits": {
+    "description": "Short message after “Not now”, with the button “Delete”. what: medicine or card, whatever somebody else has entered.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
   "healthRefuse": "Delete what was entered?",
   "healthRefuseMeans": "{name} is told that you did not agree.",
   "healthAgreedOn": "You agreed on {date}.",

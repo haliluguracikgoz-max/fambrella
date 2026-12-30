@@ -68,6 +68,39 @@ void main() {
     expect(find.text('21:00'), findsOneWidget);
   });
 
+  testApp('it says when nobody hears of a missed dose any more', me: 'nermin', (
+    tester,
+    app,
+  ) async {
+    bigButtons(
+      app,
+      change: {
+        for (final id in everybody)
+          if (id != 'nermin')
+            id: {'presence': presenceJson('paused', off: true)},
+      },
+    );
+    MedsServer(app, [bloodPressure()]);
+    await app.open(tester, path: page);
+    await tester.settle();
+    expect(
+      find.text(app.l10n.medsHearers(who: 'nobody', names: '')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(app.l10n.safetyAllOff(n: 1, names: 'Ayşe')),
+      findsOneWidget,
+    );
+  });
+
+  testApp('nothing about it as long as somebody does', me: 'nermin', (
+    tester,
+    app,
+  ) async {
+    await open(tester, app, [bloodPressure()], path: page);
+    expect(find.byIcon(FbIcons.warningCircle), findsNothing);
+  });
+
   testApp('several at one time are one question', me: 'nermin', (
     tester,
     app,
