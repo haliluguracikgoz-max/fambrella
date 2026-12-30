@@ -1,1 +1,21 @@
-{}
+{
+  "@mailTitle": "Subject and title of the mail with an invitation. {name} is the one who invites, typed by themselves.",
+  "mailTitle": "{name} seni ailesine çağırıyor",
+  "@mailPreview": "What the inbox shows after the subject.",
+  "mailPreview": "Davet 48 saat geçerli.",
+  "@mailBody": "The reader does not know Fambrella yet.",
+  "mailBody": "Fambrella ile aileler birbirinin iyi olduğunu bilir, zor anda birbirine hemen ulaşır. Daveti aç, uygulamayı indir ve katıl. Kimin neyi göreceğine sen karar verirsin.",
+  "@mailCode": "{code} has six letters and digits.",
+  "mailCode": "Uygulama sorarsa davet kodun: {code}",
+  "mailButton": "Daveti aç",
+  "@mailNote": "Small, below a line.",
+  "mailNote": "Davet bir kez kullanılır. Bu kişiyi tanımıyorsan e-postayı silebilirsin; sen katılmadıkça kimse seni göremez.",
+  "@hasJoined": "An admin wants to withdraw or renew an invitation that was used a moment ago.",
+  "hasJoined": "Bu davet kullanıldı, kişi artık ailede. İstersen onu üyeler sayfasından çıkarabilirsin.",
+  "@alreadyIn": "Somebody who is in the family opens an invitation to it.",
+  "alreadyIn": "Bu ailedesin zaten. Davet başkası için geçerli kalıyor.",
+  "@guardian": "Only a parent or guardian may invite somebody of 13 to 17 years.",
+  "guardian": "13–17 yaş arası birini yalnızca annesi, babası ya da velisi davet edebilir. Öyleysen bunu işaretle.",
+  "@notInReview": "The accounts with which app shops test the app stay among themselves. Shown when one of them invites somebody or wants to join a real family.",
+  "notInReview": "Deneme hesabı başka kimseyle aynı ailede olamaz."
+}

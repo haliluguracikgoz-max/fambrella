@@ -7,7 +7,9 @@ import 'package:fambrella/core/config.dart';
 import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/core/last_touch.dart';
 import 'package:fambrella/core/live/live_connection.dart';
+import 'package:fambrella/core/media/file_sharing.dart';
 import 'package:fambrella/core/media/media_store.dart';
+import 'package:fambrella/core/native/native.dart';
 import 'package:fambrella/core/network.dart';
 import 'package:fambrella/core/outbox/outbox.dart';
 import 'package:fambrella/core/outbox/outbox_store.dart';
@@ -95,4 +97,5 @@ Future<void> clearPersonalData(Ref ref) async {
   await ref.read(outboxProvider).clear();
   await ref.read(cacheStoreProvider).clear();
   await ref.read(mediaProvider).clear();
+  await quietly(ref.read(fileSharingProvider).clear);
 }

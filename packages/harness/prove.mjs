@@ -7,10 +7,12 @@
 //   node packages/harness/prove.mjs steps                                     what there is
 //
 // ADB_SERIAL chooses the phone, PROOF_DIR where the pictures go. "tidy" at the end puts the phone back in order.
+// A real phone needs SERVER=<address of this computer>:8788. "field" is only for one, see docs/NATIVE.md "Not proven yet".
 
 import { execFile, spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { createInterface } from 'node:readline/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -19,6 +21,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT ?? '8788';
 const OUT = process.env.PROOF_DIR ?? join(HERE, 'build', 'proof');
 const PIN = '2580';
+const SERVER = process.env.SERVER;
 const [apk, ...wanted] = process.argv.slice(2);
 
 // ------------------------------------------------------------------------------------------------ the phone
@@ -33,6 +36,7 @@ const adb = (args, options = {}) =>
 const sh = (command) => adb(['shell', command]);
 const open = (path) => sh(`am start -W -a android.intent.action.VIEW -d 'fambrella://${path}' ${APP}`);
 const tell = (what, text) => sh(`am broadcast -n ${APP}/.CommandReceiver --es do ${what}${text ? ` --es text '${text}'` : ''}`);
+const signIn = () => open(`harness/configure${SERVER ? `/${SERVER}` : ''}`);
 const pid = () => sh(`pidof ${APP}`);
 const home = () => sh('input keyevent HOME');
 const exempt = (on) => sh(`dumpsys deviceidle whitelist ${on ? '+' : '-'}${APP}`);
@@ -55,7 +59,7 @@ const forget = () => adb(['logcat', '-c']);
 /** Everything readable on the screen, with the middle of each thing. */
 async function screen() {
   for (let i = 0; i < 4; i++) {
-    const xml = await sh('uiautomator dump --compressed /sdcard/ui.xml >/dev/null && cat /sdcard/ui.xml');
+    const xml = await sh('uiautomator dump --compressed /data/local/tmp/ui.xml >/dev/null && cat /data/local/tmp/ui.xml');
     if (xml.includes('<hierarchy')) {
       return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
         const of = (name) => node.match(new RegExp(` ${name}="([^"]*)"`))?.[1] ?? '';
@@ -85,8 +89,10 @@ async function tap(text) {
   return false;
 }
 
+/** Opens or closes the list of notifications. On a busy computer that takes a moment. */
 async function shade(shown) {
   await sh(`cmd statusbar ${shown ? 'expand-notifications' : 'collapse'}`);
+  if (shown) await until(async () => (await screen()).some((n) => /^(Clear all|Manage|History|No notifications)$/.test(n.text)), 15_000, 500);
   await sleep(1500);
 }
 
@@ -99,13 +105,20 @@ async function notifications() {
   });
 }
 
-/** Restarts the phone and waits until Android says that it has started. */
+/** What Android itself writes down about its start, and when it got to our process. */
+const start = async () => (await adb(['logcat', '-b', 'events', '-d', '-v', 'time'])).split('\n')
+  .filter((l) => l.includes('am_proc_start') ? l.includes(APP) : /boot_progress_(ams_ready|enable_screen)|uc_finish_user_unlocked|am_unfreeze_user/.test(l)).slice(0, 12).join('\n          ');
+
+/** Restarts the phone and says when that began and when Android called it finished. */
 async function restart() {
+  const off = Date.now();
   await adb(['reboot']);
   await sleep(5000);
   await adb(['wait-for-device']);
   await until(async () => (await sh('getprop sys.boot_completed')) === '1', 240_000, 1000);
-  return Date.now();
+  const started = Date.now();
+  say(`started ${Math.round((started - off) / 1000)} s after the restart began`);
+  return { off, started };
 }
 
 // ------------------------------------------------------------------------------------------------ the server
@@ -165,6 +178,11 @@ async function until(check, ms, every = 150) {
   }
 }
 
+/** How many milliseconds after [since] something was not there any more, or null. */
+async function gone(there, since, ms = 30_000) {
+  return (await until(async () => !(await there()), ms)) ? Date.now() - since : null;
+}
+
 /** Writes a measured value down. [limit] is the most milliseconds it may be; without one the value has to be true. */
 function result(what, value, limit) {
   const good = limit === undefined ? !!value : value !== null && value <= limit;
@@ -183,11 +201,19 @@ const steps = {
     await exempt(true);
     await forget();
     const since = Date.now();
-    await open('harness/configure');
+    await signIn();
     result('signed in and connected, first start of the app included', await connected(since, 120_000), 90_000);
     await sleep(4000);
-    await home();
+    // Without "specialUse" this phone is only connected while somebody looks at the app, see the step "lean".
+    const isLean = await lean();
+    if (!isLean) await home();
+    await tell('guards');
     result('an ordinary envelope arrives', (await deliver('arrival')).ms, 5000);
+    say((await logs(/guards:/)).join('').replace(/.*guards: /, ''));
+    // Later steps say "no service", "no alarm", "no file". That means nothing unless this script sees them now.
+    const there = { alarms: (await alarms()).length, files: (await files()).length, notifications: (await notifications()).length };
+    if (!isLean) there.service = await service();
+    result(`the script sees ${JSON.stringify(there)}`, Object.values(there).every(Boolean));
   },
 
   /** The process is ended, three times in a row, and once by a crash. */
@@ -215,19 +241,38 @@ const steps = {
     const task = (await sh('dumpsys activity recents')).match(new RegExp(`Task\\{\\S+ #(\\d+)[^\\n]*${APP}`))?.[1];
     say(`task ${task}: ${await sh(`am stack remove ${task}`)}`);
     await sleep(4000);
-    result('wiped off the list of recent apps: the same process goes on', (await pid()) === before);
+    result('wiped off the list of recent apps', !!task && !(await sh('dumpsys activity recents')).includes(`#${task} `));
+    result('… the same process goes on', (await pid()) === before);
     result('… and an envelope arrives after', (await deliver('arrival')).ms, 5000);
+  },
+
+  /** Since Android 14 the permanent notification can be swiped away while the phone is unlocked. */
+  async swiped() {
+    const there = async () => (await notifications()).some((n) => n.channel?.startsWith('service'));
+    await shade(true);
+    const found = (await screen()).find((n) => n.text.includes('Ailene bağlı'));
+    if (found) await sh(`input swipe ${found.x} ${found.y} ${found.x + 900} ${found.y} 150`);
+    result('the permanent notification can be swiped away', !!found && !!(await until(async () => !(await there()), 5000)));
+    await shade(false);
+    await sleep(8000);
+    result('… the service goes on and does not insist', (await service()) && !(await there()));
+    await airplane(true);
+    result('… it is back when it has something new to say', !!(await until(there, 40_000, 500)));
+    await airplane(false);
+    result('… connected', !!(await until(async () => (await mock('state')).connected, 60_000)));
   },
 
   /** Another network, none at all, and a call that waits meanwhile. */
   async network() {
     let since = Date.now();
     await sh('svc wifi disable');
-    result('Wi-Fi gone: connected over the mobile network after', await connected(since), 30_000);
+    result('Wi-Fi gone: connected again after', await connected(since), 30_000);
+    result('… over', (await over()) === 'cellular' && 'the mobile network');
     result('… and an envelope arrives after', (await deliver('arrival')).ms, 5000);
     since = Date.now();
     await sh('svc wifi enable');
-    result('Wi-Fi back: moved over to it after', await connected(since, 60_000), 60_000);
+    result('Wi-Fi back: connected again after', await connected(since, 60_000), 60_000);
+    result('… over', (await over()) === 'wifi' && 'Wi-Fi');
     await airplane(true);
     await sleep(5000);
     await tell('ok');
@@ -301,14 +346,20 @@ const steps = {
     await shade(false);
   },
 
-  /** Deep sleep for longer than one keep-alive interval, and a line that goes dead meanwhile. */
+  /** Deep sleep for longer than one keep-alive interval. */
   async doze() {
-    await sleeping(true);
+    await sleeping('free');
   },
 
   /** The same without freedom from battery limits. */
   async 'doze-limited'() {
-    await sleeping(false);
+    await sleeping('none');
+  },
+
+  /** A line that goes dead in deep sleep without a word, found by the alarm alone. */
+  async watchdog() {
+    for (const right of Object.keys(RIGHTS)) await deadLine(right);
+    await allow('free');
   },
 
   /** A medicine without a network, one after the app was ended, one in deep sleep. */
@@ -328,30 +379,46 @@ const steps = {
     await mock('config', { reminders: [], reminder: 60 });
     await sleep(3000);
     await kill();
-    await rings('60 s after the app was killed');
-    for (const free of [true, false]) {
-      await exempt(free);
+    await rings('60 s after the app was killed', 10_000);
+  },
+
+  /** A medicine and the end of a safety timer in deep sleep, rung by the alarm alone. */
+  async alarms() {
+    for (const right of Object.keys(RIGHTS)) {
+      say(`-- ${RIGHTS[right]}`);
+      await allow(right);
       await forget();
-      await mock('config', { reminders: [], reminder: 100 });
-      await sleep(3000);
+      await mock('config', { reminders: [], reminder: 75, kind: 'dose' });
+      await mock('config', { reminder: 135, kind: 'timer' });
+      await sleep(4000);
       await sleepDeeply();
-      say(await planned());
-      await rings(`in deep sleep, ${free ? 'free from' : 'with'} battery limits`);
+      for (const [kind, what] of [['dose', 'a medicine'], ['timer', 'the end of a safety timer']]) {
+        await freeze();
+        say(await planned('Reminder'));
+        // Without exact alarms it comes early on purpose, more than once. Each time it has to be an alarm that wakes it.
+        const line = await stillUntil(async () => (await logs(new RegExp(`reminder: ${kind}, -?\\d+ ms late`))).at(-1), 300_000);
+        // Whichever is first, the alarm or the clock in the process that it has just woken.
+        const alarm = (await logs(/alarm: Reminder/)).some((l) => line && Math.abs(moment(l) - moment(line)) < 1000);
+        result(`${what}: late by`, line ? late(line) : null, right === 'none' ? 60_000 : 5000);
+        result('… and it was an alarm that woke the process', alarm);
+        say(`its alarms so far were late by ${(await logs(/alarm: Reminder/)).map(late).join(', ')} ms`);
+      }
       await wakeUp();
     }
-    await exempt(true);
+    await allow('free');
   },
 
   /** The phone restarts, with a medicine to come. */
   async reboot() {
-    await mock('config', { reminders: [], reminder: 150 });
+    await mock('config', { reminders: [], reminder: 300 });
     await sleep(3000);
-    const started = await restart();
-    const link = (await mock('state')).links.findLast((l) => !l.closedAt);
-    result('restarted: connected after', link ? Date.parse(link.openedAt) - started : await connected(started), 60_000);
+    const { off, started } = await restart();
+    const ms = await connected(off, 180_000);
+    result('restarted: connected after', ms === null ? null : off + ms - started, 60_000);
     result('… and an envelope arrives after', (await deliver('arrival')).ms, 5000);
+    say(await start());
     await rings('after a restart');
-    say((await logs(/system:|process:|service:/)).join('\n          '));
+    say((await logs(/system:|process:|service:|connected:/)).join('\n          '));
   },
 
   /** The phone restarts at night with a PIN: nobody has unlocked it yet. */
@@ -359,16 +426,23 @@ const steps = {
     say(await sh(`locksettings set-pin ${PIN}`));
     await mock('config', { reminders: [], reminder: 150 });
     await sleep(3000);
-    const started = await restart();
+    const { off, started } = await restart();
     result('restarted and still locked', /RUNNING_LOCKED/.test(await sh('dumpsys user')));
-    result('… connected after', await connected(started - 60_000).then((ms) => ms === null ? null : ms - 60_000), 90_000);
+    const ms = await connected(off, 180_000);
+    result('… connected after', ms === null ? null : off + ms - started, 90_000);
     result('… an envelope arrives after', (await deliver('chat')).ms, 5000);
     result('… an emergency arrives after', (await deliver('siren.start')).ms, 5000);
-    await sleep(3000);
-    await sh('input keyevent WAKEUP');
-    await sleep(2000);
-    await picture('locked');
+    const loud = !!(await until(async () => (await playing()).includes('USAGE_ALARM'), 10_000, 300));
+    result('… it sounds as an alarm', loud);
+    say(`Android says: ${JSON.stringify(await alerts())}, plays now: ${(await playing()).join(', ') || 'nothing'}`);
+    if (!loud) await whySilent();
     say(JSON.stringify(await notifications()));
+    // What Android has been given and what a person sees are two things.
+    await sh('input keyevent WAKEUP');
+    const read = await until(async () => (await screen()).some((n) => n.text.includes('Mehmet seni arıyor')), 60_000, 1000);
+    await picture('locked');
+    result('… and can be read on the lock screen', !!read);
+    if (!read) say(`the screen says: ${(await screen()).map((n) => n.text).join(' | ')}`);
     await rings('on a locked phone');
     result('… still locked', /RUNNING_LOCKED/.test(await sh('dumpsys user')));
     await sh('input keyevent WAKEUP; wm dismiss-keyguard');
@@ -395,20 +469,22 @@ const steps = {
     result('… the siren rings', (await notifications()).some((n) => n.channel?.startsWith('alarm')));
     await sleep(25_000);
     result('… no connection', !(await mock('state')).connected);
-    result('… no service', !(await sh(`dumpsys activity services ${APP}`)).includes('FbCoreService'));
-    result('… no alarm', !(await alarms()).length);
+    result('… no service', !(await service()));
+    result(`… no alarm ${await alarms()}`, !(await alarms()).length);
     result('… one question', (await notifications()).filter((n) => n.title === 'Koruma durduruldu. Tekrar açılsın mı?').length === 1);
     await kill();
-    await sleep(3000);
+    await sleep(30_000);
+    result('… killed: no process comes back', (await pid()) === '');
     await tell('link');
-    await sleep(8000);
-    result('… the next process also stays quiet', !(await mock('state')).connected);
+    await sleep(15_000);
+    result('… the next process also stays quiet', !!(await pid()) && !(await mock('state')).connected && !(await service()));
     await shade(true);
     await picture('ended');
     const since = Date.now();
     await tap('Tekrar aç');
     result('… its button: connected again after', await connected(since), 15_000);
     await shade(false);
+    result('… and the question is gone', !(await notifications()).some((n) => n.title === 'Koruma durduruldu. Tekrar açılsın mı?'));
     await sh(`am stop-app ${APP}`);
     await sleep(3000);
     const opened = Date.now();
@@ -419,24 +495,30 @@ const steps = {
 
   /** The protection is stopped in the app, and an SOS interrupts that. */
   async pause() {
+    let since = Date.now();
     await open('harness/pause');
-    await until(async () => (await calls('/device/pause'))[0], 20_000);
+    result('protection stopped: the server knows', (await until(async () => (await calls('/device/pause'))[0], 20_000))?.body.paused);
     await home();
+    result('… no connection after', await gone(async () => (await mock('state')).connected, since), 15_000);
+    result('… no service after', await gone(service, since), 15_000);
+    result('… no alarm after', await gone(async () => (await alarms()).length, since), 15_000);
     await sleep(3000);
-    result('protection stopped: the server knows', (await calls('/device/pause')).at(-1)?.body.paused);
-    result('… no connection', !(await mock('state')).connected);
-    result('… no service', !(await sh(`dumpsys activity services ${APP}`)).includes('FbCoreService'));
-    result('… no alarm', !(await alarms()).length);
+    result(`… and it stays so ${await alarms()}`, !(await service()) && !(await alarms()).length && !(await mock('state')).connected);
     await tell('ok');
     result('… "I am OK" still goes out', await until(async () => (await calls('/device/ok'))[0], 20_000).then(Boolean));
     await forget();
-    await mock('config', { reminders: [], reminder: 60 });
+    await mock('config', { reminders: [], reminder: 75 });
     await open('harness/sync');
     await home();
-    await rings('while the protection is stopped');
+    await sleep(3000);
+    await kill();
+    // A service that somebody has ended is back after 8 to 13 seconds.
+    await sleep(30_000);
+    result('… killed: no process comes back', (await pid()) === '');
+    await rings('while the protection is stopped and no process runs', 10_000);
     await kill();
     await sleep(3000);
-    let since = Date.now();
+    since = Date.now();
     await tell('sos', 'silent');
     result('… an SOS: connected after', await connected(since), 30_000);
     result('… the server hears nothing of the pause', (await calls('/device/pause')).length === 1);
@@ -452,6 +534,7 @@ const steps = {
     result('started again: connected after', await connected(since), 30_000);
     result('… and the server knows', (await until(async () => (await calls('/device/pause'))[1], 20_000))?.body.paused === false);
     await home();
+    say((await adb(['logcat', '-d', '-v', 'time', '-s', 'fb_core:V', 'HARNESS:I', 'WM-WorkerWrapper:I'])).split('\n').map((l) => l.slice(6, 170)).join('\n          '));
   },
 
   /** "I need help" does not get through: it becomes an SOS, with the id the server would have given it. */
@@ -482,11 +565,12 @@ const steps = {
     await sleep(1000);
     await mock('bye', { reason: 'revoked' });
     await sleep(35_000);
-    result('refused in the middle of an SOS: the service goes on', (await sh(`dumpsys activity services ${APP}`)).includes('FbCoreService'));
+    result('refused in the middle of an SOS: the service goes on', await service());
     await tell('sos-end');
     await until(async () => !(await files()).length, 20_000);
-    result('… the SOS is over: nothing is left on the disk', (await files()).join(' ') || true);
-    result('… no service', !(await sh(`dumpsys activity services ${APP}`)).includes('FbCoreService'));
+    const rest = await files();
+    result(`… the SOS is over: nothing is left on the disk ${rest.join(' ')}`, !rest.length);
+    result('… no service', !(await service()));
     result('… no alarm', !(await alarms()).length);
     const left = await notifications();
     result('… one notification that says so', left.length === 1 && left[0].title === 'Fambrella artık bu telefonu korumuyor');
@@ -498,7 +582,7 @@ const steps = {
     result('… the app hears it', await until(async () => (await flutter(/elsewhere: true/))[0], 60_000, 500).then(Boolean));
     await faults({ revoked: false });
     const since = Date.now();
-    await open('harness/configure');
+    await signIn();
     result('signed in again: connected after', await connected(since), 30_000);
     await forget();
     await open('harness/elsewhere');
@@ -506,8 +590,109 @@ const steps = {
     await open('harness/clear');
     await sleep(6000);
     result('signed out by the person: nothing is left', !(await files()).length && !(await alarms()).length && !(await notifications()).length);
-    await open('harness/configure');
+    await signIn();
     await home();
+  },
+
+  /** The service has the type "location" only while Android allows that, and goes on without it otherwise. */
+  async location() {
+    await shared(true);
+    await sleep(4000);
+    await becomes('positions are shared, nobody has allowed them', 'specialUse');
+    await locate('grant', 'FINE', 'COARSE');
+    await sh(`am start -W -n ${APP}/.MainActivity`);
+    await becomes('allowed while the app is in use, and it is open', 'specialUse + location');
+    await home();
+    await sleep(3000);
+    await becomes('… and closed again', 'specialUse + location');
+    let since = Date.now();
+    await kill();
+    result('… killed: connected again after', await connected(since, 60_000), 60_000);
+    await sleep(3000);
+    await becomes('… and Android would refuse the position now', 'specialUse');
+    result('… and an envelope arrives after', (await deliver('arrival')).ms, 5000);
+    await locate('grant', 'BACKGROUND');
+    since = Date.now();
+    await kill();
+    result('allowed all the time, killed: connected again after', await connected(since, 60_000), 60_000);
+    await becomes('… and with the position', 'specialUse + location');
+    await shared(false);
+    await becomes('nobody shares any more', 'specialUse');
+    say((await logs(/worker:|service:/)).join('\n          '));
+  },
+
+  /** A build with FB_SPECIAL_USE=false, in case Google does not accept that type: the service runs only while positions are shared. */
+  async lean() {
+    if (!(await lean())) return say('this APK was built with "specialUse", so there is nothing to see here');
+    let since = Date.now();
+    await home();
+    result('nothing is shared and the app is closed: no connection after', await gone(async () => (await mock('state')).connected, since), 15_000);
+    await becomes('…', 'nothing');
+    const waiting = await mock('send', { template: 'siren.start' });
+    await sleep(8000);
+    const there = async () => (await mock('state')).sent.find((e) => e.id === waiting.id)?.ms.delivered;
+    result('… a siren has to wait', !(await there()));
+    await tell('life');
+    result('… and comes with the next sign of life', await until(there, 15_000).then(Boolean));
+    await locate('grant', 'FINE', 'COARSE', 'BACKGROUND');
+    since = Date.now();
+    await sh(`am start -W -n ${APP}/.MainActivity`);
+    result('the app is open: connected after', await connected(since, 30_000), 15_000);
+    await shared(true);
+    await becomes('positions are shared', 'location');
+    await home();
+    await sleep(8000);
+    result('… the app is closed: a siren arrives after', (await deliver('siren.start')).ms, 5000);
+    since = Date.now();
+    await kill();
+    result('… killed: connected again after', await connected(since, 60_000), 60_000);
+    await becomes('…', 'location');
+    await shared(false);
+    await becomes('nobody shares any more', 'nothing');
+    result('… no connection', await until(async () => !(await mock('state')).connected, 15_000));
+    say((await logs(/worker:|service:|process:/)).join('\n          '));
+  },
+
+  /** Every kind of notification once, unfolded, for the eye. */
+  async look() {
+    for (const [i, some] of [['chat', 'checkin.ask', 'arrival'], ['battery', 'timer.due', 'unknown'], ['siren.start', 'sos.start']].entries()) {
+      await shade(true);
+      const clear = (await screen()).find((n) => n.text === 'Clear all');
+      if (clear) await sh(`input tap ${clear.x} ${clear.y}`);
+      await sleep(1500);
+      await shade(false);
+      for (const template of some) {
+        await adb(['logcat', '-b', 'events', '-c']);
+        await deliver(template);
+        const heard = await until(async () => (await playing())[0], 4000, 200);
+        say(`${template}: ${JSON.stringify(await alerts())}, plays: ${heard ?? 'nothing'}`);
+        if (template === 'siren.start' && heard !== 'USAGE_ALARM') await whySilent();
+      }
+      await sleep(3000);
+      await shade(true);
+      for (let more = 0; more < 4; more++) {
+        const folded = (await screen()).find((n) => n.text === 'Expand');
+        if (!folded) break;
+        await sh(`input tap ${folded.x} ${folded.y}`);
+        await sleep(800);
+      }
+      await picture(`look-${i + 1}`);
+      await shade(false);
+    }
+  },
+
+  /** A page that must not be readable in the list of recent apps. For the eye: `recents-private` is empty. */
+  async private() {
+    for (const on of [true, false]) {
+      await open(`harness/private/${on ? 'on' : 'off'}`);
+      await sleep(1500);
+      await home();
+      await sleep(1500);
+      await sh('input keyevent APP_SWITCH');
+      await sleep(3000);
+      await picture(on ? 'recents-private' : 'recents-open');
+      await home();
+    }
   },
 
   /** Every language once, with a question and the permanent notification. */
@@ -529,16 +714,60 @@ const steps = {
     await mock('drop');
     await connected(since);
     await sleepDeeply();
+    await forget();
     await sleep(minutes * 60_000);
     const { links, link } = await mock('state');
     result(`${minutes} minutes in deep sleep: connections`, links.filter((l) => Date.parse(l.openedAt) >= since).length === 1);
     say(`${link.pings} pings, now every ${link.keepaliveSec} s`);
+    const lives = (await calls('/device/heartbeat')).map((c) => Date.parse(c.at)).filter((at) => at >= since).sort((a, b) => a - b);
+    const times = [since, ...lives, Date.now()];
+    result(`… ${lives.length} signs of life, the longest time without one`, Math.max(...times.slice(1).map((at, i) => at - times[i])), 16.5 * 60_000);
+    // Everything went with the pings. An alarm of our own would have woken the phone once more.
+    const rang = await logs(/alarm: /);
+    result(`… no alarm had to wake it${rang.map((l) => l.slice(5)).join(', ')}`, !rang.length);
     result('… an envelope arrives after', (await deliver('arrival')).ms, 5000);
     await wakeUp();
     await forget();
     await open('harness/diary');
     await sleep(5000);
     say((await flutter(/HARNESS {3}/)).map((l) => l.replace(/.*HARNESS {3}/, '')).join('\n          '));
+  },
+
+  /**
+   * For a real phone: does a sleeping processor wake for a packet and for an alarm? Nothing is asked of the phone while
+   * it sleeps, because a cable would keep it awake. Everything is measured at the server or read afterwards.
+   */
+  async field() {
+    const minutes = Number(process.env.SLEEP_MIN ?? 90);
+    await allow('free');
+    await mock('config', { reminders: [], reminder: minutes * 54, kind: 'timer' });
+    await sleep(5000);
+    await sh('dumpsys batterystats --reset');
+    await hands('Pull out the cable, switch the screen off and lay the phone down.', sleepDeeply);
+    say(`nobody touches it for ${minutes} minutes`);
+    await sleep(minutes * 60_000);
+    for (const template of ['arrival', 'siren.start', 'siren.start']) {
+      result(`${template} arrives after`, (await deliver(template, {}, 120_000)).ms, 5000);
+      // Time enough to fall asleep again.
+      await sleep(minutes * 6000);
+    }
+    const { link } = await mock('state');
+    await mock('dead');
+    const dead = Date.now();
+    const next = await until(async () => (await mock('state')).links.find((l) => Date.parse(l.openedAt) > dead), 20 * 60_000, 500);
+    result(`with a ping every ${link?.keepaliveSec} s a dead line is replaced after`, next ? Date.parse(next.openedAt) - dead : null, ((link?.keepaliveSec ?? 0) + 90) * 1000);
+    await hands('Plug the cable in again and unlock the phone.', wakeUp);
+    const slept = await processor();
+    say(slept);
+    const [all, awake] = (slept ?? '').split(' realtime').map(length);
+    result('the processor really slept, otherwise nothing above counts', all > 0 && awake / all < 0.5);
+    await forget();
+    await open('harness/diary');
+    await sleep(5000);
+    const diary = (await flutter(/HARNESS {3}/)).map((l) => l.replace(/.*HARNESS {3}/, ''));
+    const rang = diary.find((l) => /reminder.* ms late/.test(l));
+    result('the end of a timer meanwhile rang late by', rang ? late(rang) : null, 5000);
+    say(diary.join('\n          '));
   },
 
   /** Puts everything back that a step may have changed, and removes the harness. */
@@ -555,31 +784,86 @@ const steps = {
   },
 };
 
+/** When a line of the log was written. */
+const moment = (line) => Date.parse(`2000-${line.slice(0, 18).replace(' ', 'T')}Z`);
+
 /** What the harness itself has written into the log. */
 const flutter = async (pattern) => (await adb(['logcat', '-d', '-v', 'time', '-s', 'flutter:I'])).split('\n').filter((l) => pattern.test(l));
 
-/** The alarms of the core, without the one for reminders. */
-const alarms = async () => [...new Set([...(await sh('dumpsys alarm')).split('Alarm Stats')[0].matchAll(/tag=\*walarm\*:online\.fambrella\.core\.alarm\.(\w+)/g)].map((m) => m[1]))].filter((n) => n !== 'Reminder');
+/** The alarms of the core that will ring, without the one for reminders. Further down Android lists the cancelled ones. */
+const alarms = async () => [...new Set([...(await sh('dumpsys alarm')).split('Removal history')[0].matchAll(/tag=\*walarm\*:online\.fambrella\.core\.alarm\.(\w+)/g)].map((m) => m[1]))].filter((n) => n !== 'Reminder');
+
+const service = async () => (await sh(`dumpsys activity services ${APP}`)).includes('FbCoreService');
+
+/** What the service is for Android. */
+async function types() {
+  const found = (await sh(`dumpsys activity services ${APP}`)).match(/isForeground=true.*?types=(?:0x)?([0-9a-f]+)/i);
+  const bits = parseInt(found?.[1] ?? '0', 16);
+  return [bits & 0x40000000 && 'specialUse', bits & 8 && 'location'].filter(Boolean).join(' + ') || 'nothing';
+}
+
+async function becomes(when, wanted) {
+  await until(async () => (await types()) === wanted, 15_000, 500);
+  const now = await types();
+  result(`${when}: the service is "${now}"`, now === wanted);
+}
+
+/** Whether the APK was built with FB_SPECIAL_USE=false. */
+const lean = async () => !(await sh(`dumpsys package ${APP}`)).includes('FOREGROUND_SERVICE_SPECIAL_USE');
+
+const shared = (enabled) => mock('config', { tracking: { enabled } });
+const locate = async (what, ...names) => {
+  for (const name of names) await sh(`pm ${what} ${APP} android.permission.ACCESS_${name}_LOCATION`);
+};
+
+/** The kind of network of the newest connection. */
+const over = async () => (await mock('state')).links.at(-1).network;
 
 /** The encrypted files of the core: the session, the configuration, faces. */
 const files = async () => (await sh(`run-as ${APP} find /data/user_de/0/${APP}/no_backup/fb/files -type f`)).split('\n').filter((l) => l.startsWith('/'));
 
-/** What Android plans for the core. */
-async function planned() {
-  const dump = await sh('dumpsys alarm');
-  const at = dump.indexOf('core.alarm.Reminder');
-  return at < 0 ? 'no alarm for a reminder' : dump.slice(at - 200, at + 700).split('\n').filter((l) => /Reminder|origWhen|whenElapsed|Alarm clock|flags/.test(l)).join(' ').replace(/\s+/g, ' ');
+/** What Android has done for the notifications of this app since the log was emptied, by its own event log. */
+async function alerts() {
+  const lines = (await adb(['logcat', '-b', 'events', '-d', '-s', 'notification_alert'])).split('\n').filter((l) => l.includes(APP));
+  return lines.map((l) => {
+    const [key, buzz, beep, , , muted] = l.slice(l.lastIndexOf('[') + 1, l.lastIndexOf(']')).split(/,(?=-?\d+(?:,|$))/);
+    return { tag: key.split('|').slice(3, -1).join('|'), sound: beep === '1', vibration: buzz === '1', muted: Number(muted ?? 0) };
+  });
 }
 
-/** Waits for a reminder and says how late it was by the core's own clock. */
-async function rings(where) {
+/** Everything that plays at this moment, with what it plays for. */
+const playing = async () => (await sh('dumpsys audio')).split('\n').filter((l) => /state:started/.test(l)).map((l) => l.match(/usage=(\w+)/)?.[1] ?? l.trim());
+
+/** Everything that can say why an alarm makes no sound. */
+async function whySilent() {
+  const lines = (text, pattern, most) => text.split('\n').filter((l) => pattern.test(l)).slice(-most).map((l) => l.trim().slice(0, 260));
+  const [audio, dump, log] = [await sh('dumpsys audio'), await sh('dumpsys notification --noredact'), await adb(['logcat', '-d', '-v', 'time'])];
+  const record = dump.split('NotificationRecord(').slice(1).find((r) => r.includes(`pkg=${APP}`) && r.includes('channel=alarm')) ?? '';
+  say(`why it is silent:
+          ${[
+    `players: ${lines(audio, /AudioPlaybackConfiguration|state:started/, 12).join(' | ') || 'none'}`,
+    `volume: ${(audio.match(/- STREAM_ALARM:[\s\S]*?(?=\n- STREAM_)/)?.[0] ?? '?').replace(/\s+/g, ' ')}`,
+    ...lines(record.split('\n  NotificationRecord')[0], /ound|importance|Importance|flags=|ntercept|uppress|vibrat/, 20),
+    ...lines(dump, /mDisableNotificationEffects|mSystemReady|mSoundNotificationKey|mInCall|mZenMode|DisableNotif|Effects/, 12),
+    ...lines(log, /Ringtone|NotificationPlayer|NotificationAttention|NotificationService|MediaPlayer|AudioService|NotifyFlow/i, 30),
+  ].join('\n          ')}`);
+}
+
+/** What Android plans for the core. */
+async function planned(slot = 'Reminder') {
+  const found = (await sh('dumpsys alarm')).split(/\n(?=\s+\w+ #\d+: Alarm\{)/).find((a) => a.includes(`core.alarm.${slot}\n`));
+  return found?.split('\n').filter((l) => /origWhen=|policyWhenElapsed|whenElapsed=|triggerTime/.test(l)).join(' ').replace(/\s+/g, ' ').trim() ?? `no alarm "${slot}"`;
+}
+
+/** Waits for a reminder and says how late it was by the core's own clock. A process that has to start first needs longer. */
+async function rings(where, limit = 5000) {
   const line = await until(async () => (await logs(/reminder: \w+, -?\d+ ms late/)).at(-1), 240_000, 1000);
-  result(`a medicine ${where}: late by`, line ? Number(line.match(/(-?\d+) ms late/)[1]) : null, 5000);
+  result(`a medicine ${where}: late by`, line ? late(line) : null, limit);
   result('… and it is on the screen', await until(async () => (await notifications()).some((n) => n.title === 'İlaç zamanı'), 10_000));
 }
 
 async function sleepDeeply() {
-  await sh('dumpsys battery unplug');
+  await sh('dumpsys battery unplug; dumpsys batterystats --reset');
   await sh('input keyevent SLEEP');
   await sleep(2000);
   await sh('dumpsys deviceidle enable all');
@@ -591,9 +875,110 @@ async function wakeUp() {
   await sh('wm dismiss-keyguard');
 }
 
-async function sleeping(free) {
+/** Asks for something that only a hand can do. Without a terminal, on a virtual phone, [instead] does it. */
+async function hands(what, instead) {
+  if (!process.stdin.isTTY) return instead();
+  const terminal = createInterface({ input: process.stdin, output: process.stdout });
+  await terminal.question(`\n>>> ${what} Then press Enter here. `);
+  terminal.close();
+}
+
+/** "1h 2m 3s 4ms" in milliseconds. */
+const length = (text) => [...text.replace(/\(.*?\)/g, '').matchAll(/(\d+)(ms|[dhms])\b/g)].reduce((sum, [, n, unit]) => sum + n * { d: 864e5, h: 36e5, m: 6e4, s: 1e3, ms: 1 }[unit], 0);
+
+/** How much of the time without a cable the processor was awake. On a virtual phone that is all of it. */
+const processor = async () => (await sh('dumpsys batterystats')).match(/Time on battery screen off:.*/)?.[0];
+
+/** What an app may do to wake a sleeping phone, from most to least. */
+const RIGHTS = {
+  free: 'free from battery limits',
+  exact: 'with battery limits, exact alarms allowed',
+  none: 'with battery limits, exact alarms not allowed',
+};
+
+async function allow(right) {
+  await exempt(right === 'free');
+  await sh(`cmd appops set ${APP} SCHEDULE_EXACT_ALARM ${{ free: 'default', exact: 'allow', none: 'deny' }[right]}`);
+  // Android ends an app when it loses this right.
+  await sleep(4000);
+  await connected(0);
+}
+
+/**
+ * Lets the process stand still, as if the processor slept. That of a virtual phone never does, so a timer inside the
+ * process would hide an alarm that comes late. Android wakes the process again for an alarm.
+ */
+const freeze = () => sh(`am freeze ${APP}`);
+const frozen = async () => (await sh(`dumpsys activity processes ${APP}`)).match(new RegExp(`:${APP}/[\\s\\S]*?isFrozen=(\\w+)`))?.[1] === 'true';
+
+/** After how many milliseconds the phone has confirmed an envelope, or null. */
+const confirmed = async (id) => (await mock('state'))?.sent.find((e) => e.id === id)?.ms.delivered ?? null;
+const late = (line) => Number(line.match(/(-?\d+) ms late/)[1]);
+
+/**
+ * Keeps the process standing still until [check] is true. Android sometimes wakes it for something else. That is said,
+ * and it has to stand still again at once.
+ */
+async function stillUntil(check, ms) {
+  const others = [];
+  const found = await until(async () => {
+    const value = await check();
+    if (value) return value;
+    if (await frozen()) return null;
+    const why = (await adb(['logcat', '-b', 'events', '-d', '-v', 'time'])).split('\n').findLast((l) => l.includes('am_unfreeze') && l.includes(APP));
+    // It may be what we wait for. Then it needs a moment.
+    await sleep(2000);
+    const now = await check();
+    if (now) return now;
+    others.push(why?.slice(6) ?? 'nobody knows why');
+    await freeze();
+    return null;
+  }, ms, 300);
+  if (others.length) say(`also woken ${others.length} times: ${others.join('; ')}`);
+  return found;
+}
+
+/** The control: a frozen process does nothing at all, not even confirm an envelope, and does so when it runs again. */
+async function standsStill() {
+  await freeze();
+  const { id } = await mock('send', { template: 'arrival' });
+  // After ten seconds the server would give up this connection.
+  await sleep(6500);
+  result('frozen: an envelope is not confirmed', (await confirmed(id)) === null && (await frozen()));
+  await sh(`am unfreeze ${APP}`);
+  result('… running again: it is, after', await until(() => confirmed(id), 5000), 12_000);
+}
+
+async function deadLine(right) {
   const KEEPALIVE = 60;
-  await exempt(free);
+  say(`-- ${RIGHTS[right]}`);
+  await allow(right);
+  await faults({ keepaliveSec: KEEPALIVE });
+  const again = Date.now();
+  await mock('drop');
+  await connected(again);
+  await sleepDeeply();
+  await standsStill();
+  await sleep(3000);
+  await forget();
+  await mock('dead');
+  const dead = Date.now();
+  await freeze();
+  const siren = await mock('send', { template: 'siren.start' });
+  say(await planned('Link'));
+  const rang = await stillUntil(async () => (await logs(/alarm: Link/))[0], 10 * 60_000);
+  result('the alarm that looks after the connection is late by', rang ? late(rang) : null, right === 'none' ? 10 * 60_000 : 5000);
+  const link = await until(async () => (await mock('state')).links.find((l) => Date.parse(l.openedAt) > dead), 5 * 60_000, 500);
+  result('the dead line was replaced after', link ? Date.parse(link.openedAt) - dead : null, right === 'none' ? 10 * 60_000 : (KEEPALIVE + 75) * 1000);
+  result('… and a siren that waited came after', await until(() => confirmed(siren.id), 30_000), right === 'none' ? 10 * 60_000 : (KEEPALIVE + 80) * 1000);
+  say((await logs(/./)).map((l) => l.slice(6)).join('\n          '));
+  await wakeUp();
+  await faults({ keepaliveSec: null });
+}
+
+async function sleeping(right) {
+  const KEEPALIVE = 60;
+  await allow(right);
   await faults({ keepaliveSec: KEEPALIVE });
   const again = Date.now();
   await mock('drop');
@@ -602,7 +987,7 @@ async function sleeping(free) {
   const since = Date.now();
   const before = (await mock('state')).links.at(-1).openedAt;
   const minutes = 3.5;
-  say(`asleep for ${minutes} minutes with a ping every ${KEEPALIVE} s, ${free ? 'free from' : 'with'} battery limits`);
+  say(`asleep for ${minutes} minutes with a ping every ${KEEPALIVE} s, ${RIGHTS[right]}`);
   await sleep(minutes * 60_000);
   const pongs = ((await mock('log?n=300')) ?? []).filter((l) => l.text.startsWith('pong') && Date.parse(l.at) > since);
   result('pings answered in deep sleep', pongs.length >= 3 ? pongs.map((l) => l.text.match(/\d+/)[0]).join(', ') + ' ms' : null);
@@ -610,18 +995,10 @@ async function sleeping(free) {
   result('… the phone is really in deep sleep', (await sh('dumpsys deviceidle get deep')) === 'IDLE');
   result('… an envelope arrives after', (await deliver('arrival')).ms, 5000);
   result('… an emergency arrives after', (await deliver('siren.start')).ms, 5000);
-  // From now on the line is dead without anybody saying so. Only the alarm of the phone can find out.
-  const lastPing = Date.parse(((await mock('log?n=300')) ?? []).findLast((l) => l.text.startsWith('pong')).at);
-  await faults({ silence: true });
-  const dead = Date.now();
-  const next = await until(async () => (await mock('state')).links.find((l) => Date.parse(l.openedAt) > dead), 11 * 60_000, 1000);
-  await faults({ silence: false });
-  const due = Math.max(lastPing, dead) + (KEEPALIVE + 60) * 1000;
-  result('dead line: the alarm that finds out was late by', next ? Date.parse(next.openedAt) - due : null, 30_000);
-  result('… connected again after', next ? await connected(Date.parse(next.openedAt)) : null, 60_000);
+  say(await processor());
   await wakeUp();
   await faults({ keepaliveSec: null });
-  await exempt(true);
+  await allow('free');
 }
 
 // ------------------------------------------------------------------------------------------------ start

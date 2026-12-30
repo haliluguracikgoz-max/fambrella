@@ -1,0 +1,7 @@
+{
+  "@@locale": "tr",
+  "menuPeople": "{n, plural, other{{n} kişi}}",
+  "menuOnlyYou": "Şimdilik yalnızca sen",
+  "menuWhichFamily": "Hangi aile?",
+  "menuOtherFamily": "Başka bir aileye geç"
+}

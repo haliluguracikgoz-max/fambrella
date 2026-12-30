@@ -7,6 +7,7 @@ import 'package:fambrella/core/ui/fb_icon_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
 import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -74,8 +75,9 @@ class FbPage extends StatefulWidget {
   /// False for the first page there is.
   final bool hasBack;
 
-  /// The title was held down, also the small one in the bar. Only for the page behind
-  /// which a silent SOS hides: nothing shows, sounds or says that this is possible.
+  /// The title was held down for two seconds, also the small one in the bar. Only for the
+  /// page behind which a silent SOS hides: nothing shows, sounds or says that this is
+  /// possible, and nobody finds it by accident.
   final VoidCallback? onTitleHeld;
   final ScrollController? controller;
   final Color? background;
@@ -220,10 +222,19 @@ class _FbPageState extends State<FbPage> {
     );
   }
 
-  static Widget _held(Widget title, VoidCallback? onHeld) => GestureDetector(
+  static Widget _held(Widget title, VoidCallback? onHeld) => RawGestureDetector(
     behavior: HitTestBehavior.opaque,
     excludeFromSemantics: true,
-    onLongPress: onHeld,
+    gestures: {
+      if (onHeld != null)
+        LongPressGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+              () => LongPressGestureRecognizer(
+                duration: const Duration(seconds: 2),
+              ),
+              (recognizer) => recognizer.onLongPress = onHeld,
+            ),
+    },
     child: title,
   );
 

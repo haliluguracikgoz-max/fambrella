@@ -42,12 +42,15 @@ void main() {
       expect(gate(AppStage.noFamily, '${Links.start}/join'), isNull);
       expect(gate(AppStage.noFamily, Links.invite('K7M4QX')), isNull);
       expect(gate(AppStage.noFamily, Links.settings), isNull);
+      // A sign-in on another phone concerns them as well.
+      expect(gate(AppStage.noFamily, Links.devices), isNull);
     });
 
     test('lets the setup explain the position, and others be answered', () {
       expect(gate(AppStage.setup, Links.home), Links.start);
       expect(gate(AppStage.setup, Links.locationDisclosure), isNull);
       expect(gate(AppStage.setup, Links.smsDisclosure), isNull);
+      expect(gate(AppStage.setup, Links.devices), isNull);
       expect(gate(AppStage.setup, Links.checkin('1')), isNull);
       expect(gate(AppStage.setup, Links.timer('1')), isNull);
     });
