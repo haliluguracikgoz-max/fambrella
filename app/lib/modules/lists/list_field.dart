@@ -140,7 +140,8 @@ class _ListFieldState extends ConsumerState<ListField> {
               focusNode: _focus,
               autofocus: widget.isWriting,
               hint: submit,
-              spokenLabel: submit,
+              // While it is empty, the hint says the same.
+              spokenLabel: _text.text.isEmpty ? null : submit,
               keyboardType: TextInputType.text,
               textInputAction: TextInputAction.next,
               minLines: 1,

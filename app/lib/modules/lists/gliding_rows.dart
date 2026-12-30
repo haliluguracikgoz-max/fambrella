@@ -258,20 +258,19 @@ class GlidingRowsState extends State<GlidingRows>
     final id = row.id;
     final canMove = row.group != null && index >= 0;
     final words = WidgetsLocalizations.of(context);
+    final steps = {
+      if (canMove && _isInGroup(rows, index - 1, index))
+        CustomSemanticsAction(label: words.reorderItemUp): () => _step(id, -1),
+      if (canMove && _isInGroup(rows, index + 1, index))
+        CustomSemanticsAction(label: words.reorderItemDown): () => _step(id, 1),
+    };
     return IgnorePointer(
       ignoring: index < 0,
       child: ExcludeSemantics(
         excluding: index < 0,
         child: Semantics(
           onLongPress: canMove ? () => widget.onHold(id) : null,
-          customSemanticsActions: {
-            if (canMove && _isInGroup(rows, index - 1, index))
-              CustomSemanticsAction(label: words.reorderItemUp): () =>
-                  _step(id, -1),
-            if (canMove && _isInGroup(rows, index + 1, index))
-              CustomSemanticsAction(label: words.reorderItemDown): () =>
-                  _step(id, 1),
-          },
+          customSemanticsActions: steps.isEmpty ? null : steps,
           child: GestureDetector(
             onLongPressStart: canMove ? (details) => _lift(id, details) : null,
             onLongPressMoveUpdate: _drag,

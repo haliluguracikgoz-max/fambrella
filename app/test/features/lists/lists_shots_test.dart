@@ -104,9 +104,18 @@ void main() {
     'taken off',
     Links.list('market'),
     looks: twoLooks,
-    prepare: teachLists,
+    prepare: (app) => teachLists(
+      app,
+      lists: [
+        listJson('market', 'shopping', 'Market', [
+          itemJson('milk', 'Süt', position: 1, amount: '2'),
+          itemJson('bread', 'Ekmek', position: 2),
+          itemJson('eggs', 'Yumurta', position: 3, who: 'mehmet'),
+        ]),
+      ],
+    ),
     act: (tester, app) async {
-      await tester.longPress(findLine('item-7'));
+      await tester.longPress(findLine('bread'));
       await tester.settle();
       await tester.tap(find.text(app.l10n.listsRemove));
     },
