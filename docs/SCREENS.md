@@ -52,6 +52,38 @@ Wording from `location-disclosure.md`. Title, then the main sentence as `heading
 ### `family/protected`
 "Şemsiyen açık" / "Your umbrella is open". Everybody who is there hangs in the umbrella. What is missing stands as one row with its button, at most two, never as a warning; the rest is under "Koruma durumu". Then the umbrella goes up and home appears below it.
 
+## f-family, people and settings
+
+Two kinds of rows, everywhere in this part: things and people start at 76 behind a disc of 44, settings at 60 behind an icon of 24. No arrows, a row is something to tap anyway. No section titles, 24 of air between groups. A value stands at the end only when it answers something ("Seni 4 kişi görüyor", "2 ayar eksik").
+
+### `family/menu`, `family/menu-without-health`
+- The title is the family, "Bizimkiler", with the faces at the end; the whole head opens `family/people`. The word "Menü" already stands in the tab.
+- Three groups: what we share (Konum paylaşımı, Yerler, Takvim, Listeler, Akış), what protects me (Koruma durumu, Güvenlik, İlaçlar, Sağlık kartı), the rest (Ayarlar, Fambrella Plus, Yardım). In a build without health or without the plan the rows are missing and nothing takes their place.
+- Güvenlik holds hareketsizlik, kaza algılama, who may sound a siren here, whom the silent SOS reaches, and "SOS’u dene".
+- In several families: a small arrow behind the name opens the list of families.
+- **Left out**: search, a grid of icons, a card about the plan, an own profile on top (it is the first row of Ayarlar).
+
+### `family/people`, `family/invite-who`, `family/invite-who-minor`, `family/invite`
+- **People**: role below the name, nothing for an ordinary adult. Somebody invited is a ring with the letter, "Davet 31 saat daha geçerli"; tapping opens the invitation again, where the three dots withdraw it. The dots of the page: name of the family, leave, for the founder hand over and delete.
+- **Who**: the question of the invited page seen from the other side, "Kimi çağırıyorsun?" The name is optional. Each role says in one line what it means; "owner" and "admin" are not among them. **13–17 yaş** adds, right above the button and not ticked, "Annesi, babası veya vasisiyim."; its circle stands at the end so that it cannot be taken for a fifth role, and the button waits for it.
+- **Invite**: "Selin için yer hazır" / "A place is ready for Selin". One way each for somebody next to me (code of 174 on a white card of 216, dark on white also in the dark theme), on the phone (six characters, `display`, in two groups of three) and far away (the button, Android's own share sheet with the link). An address by e-mail is one of the targets there, not a field here.
+
+### `family/person`: Nermin, seen by an admin
+- Line below the name: role and relation in one, "Aile büyüğü, annen". Photo, name, relation and colour are changed by tapping the head.
+- What is shown follows the table in FEATURES 21. For an adult only the number and what lies behind the dots remains. At the end stands the sentence that makes it fair: "Değiştirdiklerini Nermin de öğrenir".
+- Behind the dots: Yetkisi, Bildir, Özel mesajları engelle, Aileden çıkar.
+
+### `family/settings`, `family/devices`, `family/notifications`
+- **Settings**: myself first (name, photo, number, address, signing out and deleting are on that page), then four rows, then two. Language and appearance open a sheet with choices and apply at once.
+- **Devices**: the new sign-in stands on top as the one lit thing until somebody says "Bendim". "Çıkış yaptır" acts at once, without a second question: whoever did not sign in is in a hurry. Tapping any other device: "Ana cihaz yap", "Çıkış yaptır".
+- **Notifications**: the question is the title, and the line below says what never can be switched off, so that nobody looks for it.
+
+### `family/plan`
+One thing is sold, so the page shows one thing: a month instead of two days. Closed with an X, never opened by itself, never shown to anybody of 13 to 17 and never next to an alert. The two prices come from Google Play with its own currency; those in the picture are made up. Below the button what the store demands, renewal and how to cancel, and what stays free. As long as nothing can be bought the button is off and reads "Yakında", and the prices are missing. With Plus: "Fambrella Plus açık, 14 Mart’ta yenilenir" and "Aboneliği yönet".
+
+### `family/delete`
+What goes, in five short lines with the last one being what matters, and what stays. "SİL" has to be typed. The founder of a family with others first chooses what happens to it, on the same page: "Ailenin kurucusu sensin" with "Birine devret" and "Aileyi de sil". With Plus one line more: the subscription has to be cancelled at Google Play.
+
 ## f-map
 
 ### `map/home`: where is this person, since when, and what can I do
