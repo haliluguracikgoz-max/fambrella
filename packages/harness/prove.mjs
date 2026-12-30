@@ -736,6 +736,8 @@ const steps = {
     result('the server closes the alarms too: no connection after', await gone(async () => (await mock('state')).connected, since), 20_000);
     result('… no service after', await gone(service, since), 20_000);
     result('… no alarm after', await gone(async () => (await alarms()).length, since), 20_000);
+    await sleep(5000);
+    result(`… and none comes later ${await alarms()}`, !(await alarms()).length);
     await kill();
     await sleep(30_000);
     result('… killed: no process comes back', (await pid()) === '');
@@ -863,6 +865,22 @@ const steps = {
     await alone(true);
     await crowded('the core alone');
     await alone(false);
+  },
+
+  /** Android's page with everything the app may do, and that the app hears when the person is back. */
+  async settings() {
+    const onTop = async (what) => (await sh('dumpsys activity activities | grep -m1 topResumedActivity')).includes(what);
+    const done = async () => (await flutter(/app-settings: /)).length > 0;
+    await forget();
+    await open('harness/app-settings');
+    result('the page of the app opens', await until(() => onTop('com.android.settings/'), 20_000, 500));
+    await sleep(3000);
+    await picture('settings');
+    result('… the app waits meanwhile', !(await done()));
+    await sh('input keyevent BACK');
+    result('… and hears that the person is back', await until(done, 20_000, 500));
+    result('… on its own screen', await onTop(`${APP}/`));
+    await home();
   },
 
   /** A link keeps what stands behind its question mark, wherever it comes from. */
