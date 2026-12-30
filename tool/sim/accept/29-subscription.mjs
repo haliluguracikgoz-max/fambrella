@@ -172,6 +172,31 @@ export default feature(29, 'The subscription', ({ proves, onPhone }) => {
     await nermin.phone.envelopes.none('chat.message');
   }, { within: '2 min' });
 
+  proves('It is said in time: a quiet line in the settings during the trial, a message two days before the end and on the last day, never beside or during an alarm.', async (stage) => {
+    const { dev, household, world } = stage;
+    const { ayse, mehmet } = await household(FAMILY);
+    const { envelopes } = ayse.phone;
+    await world.until('12:00');
+    await dev.licence(ayse.email, 'trial', world.later('3 d'));
+    await world.until('09:50', { step: '1 h' });
+    await envelopes.none('licence.ending');
+    await world.pass('20 min', { step: '5 min' });
+    const first = await envelopes.next('licence.ending');
+    assert.equal(first.notify.link.split('?')[0], '/licence');
+    assert.notEqual(first.priority, 'critical');
+    await world.until('09:50', { step: '1 h' });
+    await world.until('09:50', { step: '1 h' });
+    await envelopes.none('licence.ending');
+    // the last day begins with an SOS
+    await ayse.phone.sos();
+    await world.pass('30 min', { step: '5 min' });
+    await envelopes.none('licence.ending');
+    await ayse.phone.safe();
+    await world.pass('30 min', { step: '5 min' });
+    await envelopes.next('licence.ending');
+    await mehmet.phone.envelopes.none('licence.ending');
+  }, { within: '3 min' });
+
   onPhone('Payments run through Google Play (later the App Store) and RevenueCat, which only gets a number that tells nothing about the person: never a name, an e-mail or a position.', 'what the app sends to RevenueCat');
 
   proves('Their own phone, widgets and watch say plainly that they are off.', async (stage) => {
