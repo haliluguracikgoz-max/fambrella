@@ -63,7 +63,7 @@ enum FbPersonState {
     noSignal || notReached => FbIcons.cellSignalSlash,
     phoneOff => FbIcons.power,
     locationHidden => FbIcons.gpsSlash,
-    paused => FbIconsFill.shieldSlash,
+    paused => FbIconsFill.pause,
     sos || ringing => FbIconsFill.siren,
     seen => FbIcons.check,
     coming => FbIconsFill.personSimpleRun,
@@ -140,21 +140,9 @@ class FbAvatar extends StatelessWidget {
     return FbLanguage.tr.upper(trimmed.characters.first);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final photo = FbPhotos.maybe(context, photoUrl);
-    var (tint, onTint) = switch (colorIndex) {
-      final index? => (c.tint(index), FbColors.inkOnTint),
-      null => (c.plus, c.ink),
-    };
-    final isPaleOnSun = onSun && state.dimmed;
-    if (isPaleOnSun) {
-      tint = Color.alphaBlend(tint.withValues(alpha: 0.36), Colors.white);
-      onTint = FbColors.inkOnTint.withValues(alpha: 0.56);
-    }
+  static Widget _letter(String name, double size, Color color) {
     final sign = initial(name);
-    final letter = Container(
+    return Container(
       alignment: Alignment.center,
       // Most Arabic letters reach below the line, so the middle of the line is too low.
       padding: EdgeInsets.only(
@@ -170,10 +158,26 @@ class FbAvatar extends StatelessWidget {
           fontSize: size * 0.42,
           height: 1,
           leadingDistribution: TextLeadingDistribution.even,
-          color: onTint,
+          color: color,
         ),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final photo = FbPhotos.maybe(context, photoUrl);
+    var (tint, onTint) = switch (colorIndex) {
+      final index? => (c.tint(index), FbColors.inkOnTint),
+      null => (c.plus, c.ink),
+    };
+    final isPaleOnSun = onSun && state.dimmed;
+    if (isPaleOnSun) {
+      tint = Color.alphaBlend(tint.withValues(alpha: 0.36), Colors.white);
+      onTint = FbColors.inkOnTint.withValues(alpha: 0.56);
+    }
+    final letter = _letter(name, size, onTint);
     Widget face = SizedBox.square(
       dimension: size,
       child: ColoredBox(
@@ -218,6 +222,38 @@ class FbAvatar extends StatelessWidget {
               child: _Badge(state: state, size: badge, onCanopy: onCanopy),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The place of somebody who is invited and has not come yet: a ring with their letter.
+class FbKeptPlace extends StatelessWidget {
+  const FbKeptPlace({
+    required this.name,
+    this.size = 44,
+    this.onCanopy = false,
+    super.key,
+  });
+
+  final String name;
+  final double size;
+  final bool onCanopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final color = (onCanopy ? c.onCanopy : c.ink).withValues(alpha: 0.56);
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: color, width: 1.5),
+          ),
+          child: FbAvatar._letter(name, size, color),
         ),
       ),
     );
