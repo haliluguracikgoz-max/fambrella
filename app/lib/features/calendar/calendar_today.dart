@@ -25,6 +25,7 @@ TodayItems calendarToday(BuildContext context, WidgetRef ref) {
           icon: event.kind == EventKind.birthday
               ? FbIcons.cake
               : FbIcons.calendarBlank,
+          person: birthdayOf(event, family),
           detail: context.details(event),
           people: [
             for (final member in peopleOf(event, family))

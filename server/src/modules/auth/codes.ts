@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, inArray, lt, sql } from 'drizzle-orm';
 import { deriveKey, hmac, randomCode, safeEqual } from '../../core/crypto.ts';
 import type { Ctx } from '../../core/ctx.ts';
+import type { ReviewAccount } from '../../core/env.ts';
 import { AppError } from '../../core/errors.ts';
 import { plus } from '../../core/time.ts';
 import { otpCodes, type OtpCode } from '../../db/schema/index.ts';
@@ -13,9 +14,15 @@ const PAUSE = '60s';
 const TRIES = 5;
 /** Otherwise anybody could fill somebody else's mailbox, and use up what we may send in a day. */
 const PER_ADDRESS = { max: 10, per: '24h' } as const;
+/** For the fixed codes, whose addresses anybody can know: a stranger who guesses must not shut out the testers. */
+const PER_CALLER = { max: TRIES, per: LIFE } as const;
 
 const hash = (ctx: Ctx, ...parts: string[]) =>
   hmac(deriveKey(ctx.env.SECRET, 'sign-in code'), parts.join(' '));
+
+/** Somebody who cannot read our mails. Their code never changes, and any number of phones may use it at once. */
+export const reviewAccount = (ctx: Ctx, email: string): ReviewAccount | undefined =>
+  ctx.env.REVIEW_ACCOUNTS.find((account) => account.email === email);
 
 /** Everything is the same for an address nobody has an account with, so no answer tells which one that is. */
 export async function sendCode(ctx: Ctx, { email, lang }: CodeRequest): Promise<void> {
@@ -70,9 +77,19 @@ export async function sendCode(ctx: Ctx, { email, lang }: CodeRequest): Promise<
  */
 export async function withCode<T>(
   ctx: Ctx,
-  { email, code }: { email: string; code: string },
-  work: (found: OtpCode) => Promise<T>,
+  { email, code, caller }: { email: string; code: string; caller: string },
+  work: (found: Pick<OtpCode, 'createdAt' | 'usedAt'>) => Promise<T>,
 ): Promise<T> {
+  const review = reviewAccount(ctx, email);
+  if (review) {
+    const key = `${email} ${caller}`;
+    ctx.limits.check('auth.review', key, PER_CALLER);
+    if (!safeEqual(review.code, code)) {
+      const triesLeft = ctx.limits.take('auth.review', key, PER_CALLER);
+      throw new AppError('code_invalid', { details: { triesLeft } });
+    }
+    return ctx.db.transaction(() => work({ createdAt: ctx.clock.now(), usedAt: null }));
+  }
   const typed = hash(ctx, email, code);
   // The error is thrown outside, because the try has to be stored.
   const outcome = await ctx.db.transaction(async (tx): Promise<{ result: T } | { triesLeft: number }> => {

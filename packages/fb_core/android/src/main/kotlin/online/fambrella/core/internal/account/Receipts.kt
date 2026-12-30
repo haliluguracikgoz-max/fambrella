@@ -18,6 +18,8 @@ internal class Receipts(
     private val scope: CoroutineScope,
     private val queue: OutboundQueue,
     private val now: () -> Instant,
+    /** The protection is stopped, and only what is urgent goes out. Then an envelope is only here because it was asked for. */
+    private val stopped: () -> Boolean,
     /** Says "delivered" over the link. False when it does not stand. */
     private val overLink: (ids: List<String>) -> Boolean,
 ) {
@@ -57,7 +59,7 @@ internal class Receipts(
             }
         }
         // Urgent and ordinary ones do not wait for each other.
-        val urgent = items.any { it.state in soughtAfter }
+        val urgent = stopped() || items.any { it.state in soughtAfter }
         queue.enqueue("/device/receipts", body, key = if (urgent) "receipts!" else "receipts", urgent = urgent)
     }
 

@@ -28,6 +28,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.BufferOverflow
@@ -42,6 +43,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -216,9 +218,11 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
             override fun onPing() {
                 alive()
-                // The radio is awake now and will not be at the exact minute.
-                val tolerance = (line.keepaliveSec ?: 0) * 500L
+                // With the next ping it would be too late, and then an alarm would have to wake the phone.
+                val tolerance = (line.keepaliveSec ?: 0) * 1000L
                 awake("ping") {
+                    // Without the right to exact alarms a reminder is aimed at anew with every look.
+                    if (!alarms.canBeExact()) reminders.look()
                     vitals.ifDue(tolerance)
                     keeper.catchUp()
                     outbox.look()
@@ -419,17 +423,25 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         object : Vitals.Host, Notes by diary {
             override fun config(): DeviceConfig? = keeper.config.value
 
-            override fun facts(): JsonObject = buildJsonObject {
-                put("at", now().toIso())
-                put("timezone", ZoneId.systemDefault().id)
-                put("battery", phone.battery().toJson())
-                put("lastActivityAt", prefs.activityAt.takeIf { it > 0 }?.let(Instant::ofEpochMilli).toJson())
-                put("ringer", phone.ringer().id)
-                put("protection", protection())
-                put("configVersion", version())
+            override fun facts(): JsonObject {
+                // Somebody may have changed something in the settings of Android.
+                guards.look()
+                return buildJsonObject {
+                    put("at", now().toIso())
+                    put("timezone", ZoneId.systemDefault().id)
+                    put("battery", phone.battery().toJson())
+                    put("lastActivityAt", prefs.activityAt.takeIf { it > 0 }?.let(Instant::ofEpochMilli).toJson())
+                    put("ringer", phone.ringer().id)
+                    put("protection", protection())
+                    put("configVersion", version())
+                }
             }
 
             override suspend fun send(facts: JsonObject): HttpResult = transport.post("/device/heartbeat", facts)
+
+            override fun onSent() {
+                if (active) plan()
+            }
 
             override fun remember(at: Instant): Boolean {
                 val ms = at.toEpochMilli()
@@ -483,7 +495,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     // ================================================================== envelopes
 
-    private val receipts: Receipts = Receipts(scope, outbox, ::now) { ids -> line.confirm(ids, ReceiptState.Delivered.id) }
+    private val receipts: Receipts = Receipts(scope, outbox, ::now, { _paused.value }) { line.confirm(it, ReceiptState.Delivered.id) }
 
     private val inbox: Inbox = Inbox(
         db, scope, locks, clock::now,
@@ -1017,15 +1029,28 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     /** Everything that goes on for as long as somebody is signed in. */
     private fun run(why: String) {
         if (!active) return
-        line.setWanted(!prefs.leaving)
         serviceHost.ensure(why)
+        connect()
         plan()
         alive()
         secondNet.keepLooking()
     }
 
-    /** The next look at whether everything is all right. */
-    private fun plan() = alarms.set(Alarms.Slot.Tick, elapsed() + Vitals.PERIOD_MS)
+    /**
+     * Opens the connection while somebody is signed in. In a build without `FB_SPECIAL_USE` it only stands while the
+     * service runs or somebody looks at the app: Android freezes everything else after a moment, and the family would
+     * believe that this phone can be reached. In between every sign of life fetches what waits, see [plan].
+     */
+    private fun connect() {
+        val alive = BuildConfig.SPECIAL_USE || serviceHost.running.value || appVisible.value
+        if (prefs.leaving) line.setWanted(false, LinkReason.SignedOut) else line.setWanted(alive, LinkReason.Starting)
+    }
+
+    /**
+     * The next look at whether everything is all right: when the next sign of life is due. As long as they go out with
+     * the pings of the server, this alarm moves ahead of itself and never has to wake the phone.
+     */
+    private fun plan() = alarms.set(Alarms.Slot.Tick, elapsed() + vitals.restMs(LOOK_TOLERANCE_MS))
 
     /**
      * Before the phone was unlocked for the first time, Android does not run `androidx.startup`. What our plugins have
@@ -1045,16 +1070,17 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         }
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
+    @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
     private fun watch() {
         // Without a delay, because the outbox tells the end of old calls as soon as it has started.
         scope.launch(start = CoroutineStart.UNDISPATCHED) { outbox.ends.collect { onEnd(it.call, it.delivery) } }
+        scope.launch { screens.visible.collect { if (it) onAppVisible() } }
         scope.launch {
+            // While the protection is stopped nobody tells this phone what the person has changed in the app. It asks
+            // once the app is there or gone, not for every screen that comes and goes.
             var before = false
-            screens.visible.collect { visible ->
-                if (visible) onAppVisible()
-                // The person may have changed a reminder in the app, and nobody else tells this phone.
-                if (_paused.value && (visible || before)) launch { keeper.fetch() }
+            screens.visible.debounce(FLICKER_MS).collect { visible ->
+                if (_paused.value && (visible || before)) keeper.fetch()
                 before = visible
             }
         }
@@ -1066,6 +1092,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                 first = false
                 onSos(runs)
             }
+        }
+        if (!BuildConfig.SPECIAL_USE) scope.launch {
+            combine(serviceHost.running, screens.visible, Boolean::or).distinctUntilChanged().collect { if (active) connect() }
         }
         val quiet: Flow<Boolean> = ports.alerts.flatMapLatest { it?.quiet ?: flowOf(false) }.distinctUntilChanged()
         // A change of network takes a moment. That is no reason to make anybody look.
@@ -1169,12 +1198,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         if (!active) return@during if (slot == Alarms.Slot.Reminder) reminders.look() else Unit
         // An exact alarm is one of the few moments when Android lets the service start.
         serviceHost.ensure("alarm")
-        when (slot) {
-            Alarms.Slot.Tick, Alarms.Slot.Restart -> lookAfterEverything("alarm")
-            Alarms.Slot.Link -> line.onAlarm()
-            Alarms.Slot.Reminder -> reminders.look()
-            Alarms.Slot.Queue -> outbox.look()
-        }
+        // Without a right to them Android lets only seven an hour ring while the phone sleeps. So each one sees to
+        // everything, and none is spent on a single thing.
+        lookAfterEverything("alarm")
     }
 
     /** Android tells everybody something: switched on, updated, another time. */
@@ -1183,6 +1209,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         diary.note("system", event)
         if (prefs.lang == null) channels.create(texts())
         lookAfterEverything(event)
+        if (!link.value.connected) line.nudge(event)
     }
 
     /** Checks that everything runs that has to run, and brings it back. Harmless at any time. */
@@ -1194,7 +1221,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         plan()
         alive()
         serviceHost.ensure(reason)
-        if (!link.value.connected) line.nudge(reason)
+        line.look()
         keeper.catchUp()
         guards.refresh()
         step { db.prune(clock.now()) }
@@ -1255,7 +1282,12 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         const val CLOCK_MOVED_MS = 5_000L
         const val ALIVE_MS = 4 * 60_000L
         const val HOLE_MS = 30 * 60_000L
-        const val SETTLE_MS = 20_000L
+
+        /** Long enough for the app to come to the screen. Android freezes a process that nobody needs after ten seconds. */
+        const val SETTLE_MS = 5_000L
+
+        /** One screen has gone and the next one comes. Short, because Android soon freezes an app that nobody sees. */
+        const val FLICKER_MS = 2_000L
         const val TELL_AGAIN_MS = 6 * 3600_000L
         const val LOOK_TOLERANCE_MS = 60_000L
         const val NOTICE_CALM_MS = 10_000L

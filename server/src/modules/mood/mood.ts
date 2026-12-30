@@ -215,6 +215,7 @@ async function phoneReminders(ctx: Ctx, owner: DeviceOwner): Promise<PhoneRemind
       if (expiresAt <= now) continue;
       const id = keyOf(memberId, day);
       reminders.push({
+        memberId,
         id,
         at: moment,
         kind: 'mood',
