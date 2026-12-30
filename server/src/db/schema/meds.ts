@@ -95,8 +95,13 @@ export const doses = pgTable(
     byId: uuid('by_id').references(() => members.id, { onDelete: 'set null' }),
     /** What it took out of the box, to put back when the answer was wrong. */
     stockUsed: doublePrecision('stock_used').notNull().default(0),
-    /** The close contacts believe that it was missed. */
-    missedToldAt: at('missed_told_at'),
+    /** The close contacts who believe that it was missed. */
+    missedToldTo: uuid('missed_told_to').array().notNull().default([]),
+    /**
+     * The person's own answer during a silent SOS that leaves somebody out. For them the phone has lost its connection,
+     * so it counts only when that is over. Until then it is shown to those who may know.
+     */
+    held: jsonb('held').$type<{ state: 'taken' | 'skipped' | 'due'; at: string }>(),
   },
   (t) => [
     uniqueIndex('doses_plan_key').on(t.medId, t.day, t.time),

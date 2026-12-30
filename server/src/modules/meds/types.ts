@@ -65,5 +65,7 @@ declare module '../../core/jobs.ts' {
     /** Tells the close contacts that it was taken after all, once for all medicines of that time. */
     'meds.taken': { memberId: string; dueAt: number };
     'meds.stock': { memberId: string };
+    /** What the person answered during a silent SOS counts for everybody as soon as nobody is left out any more. */
+    'meds.held': { memberId: string };
   }
 }

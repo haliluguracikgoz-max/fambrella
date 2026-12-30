@@ -61,6 +61,7 @@ export async function send(
       return toMessage(view, known);
     }
     if (!isWritable(view)) throw new AppError('forbidden', { text: { key: 'chat.closed' } });
+    ctx.access.requireNotSuspended(me);
 
     const now = ctx.clock.now().getTime();
     const last = view.row.lastMessageAt?.getTime() ?? 0;

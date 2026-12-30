@@ -78,12 +78,13 @@ export async function closeReport({ db, clock }: Desk, id: string): Promise<bool
 
 /**
  * The account can no longer write, ask, ring or invite. SOS, position, reminders and all alerts go on: a report must
- * never take away somebody's protection. The running server does it, because it also tells the open apps.
+ * never take away somebody's protection. `restore` takes it back. The running server does it, because it also tells
+ * the open apps.
  */
-export const suspendReported = ({ jobs, clock }: Desk, id: string): Promise<void> =>
+export const decide = ({ jobs, clock }: Desk, id: string, what: 'suspend' | 'restore'): Promise<void> =>
   jobs.schedule({
-    key: `report:${id}:suspend`,
-    kind: 'reports.suspend',
+    key: `report:${id}:decide`,
+    kind: `reports.${what}`,
     runAt: clock.now(),
     payload: { reportId: id },
   });

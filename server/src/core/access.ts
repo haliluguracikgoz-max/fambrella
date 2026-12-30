@@ -21,6 +21,8 @@ export interface Member {
   joinedAt: Date;
   /** Left or was removed. Only `everybody` returns such members, and an SOS that is still running. */
   hasLeft: boolean;
+  /** We have limited their account, see `ctx.accounts.suspend`. */
+  suspended: boolean;
   lang: Lang;
   timezone: string;
   photoId: string | null;
@@ -64,6 +66,11 @@ export interface Access {
   can(me: Member, what: Capability, target?: Member): boolean;
   /** Throws `forbidden` when `can` says no. */
   require(me: Member, what: Capability, target?: Member): void;
+  /**
+   * Before writing, asking, ringing and inviting. Throws `forbidden` with a sentence that says why. Never before an
+   * SOS, an answer or an "İyiyim": a report must not take away anybody's protection.
+   */
+  requireNotSuspended(me: Pick<Member, 'suspended'>): void;
   /** Who hears first when something is wrong: the chosen people, or the owner, or for the owner the first adult. */
   closeContacts(member: Member): Promise<Member[]>;
   /**
@@ -85,6 +92,7 @@ const columns = {
   simpleMode: members.simpleMode,
   joinedAt: members.joinedAt,
   hasLeft: sql<boolean>`${members.status} = 'left'`,
+  suspended: sql<boolean>`${users.suspendedAt} is not null`,
   lang: users.lang,
   timezone: users.timezone,
   photoId: users.photoId,
@@ -167,6 +175,9 @@ export function createAccess(ctx: Ctx): Access {
     can,
     require(me, what, target) {
       if (!can(me, what, target)) throw new AppError('forbidden');
+    },
+    requireNotSuspended({ suspended }) {
+      if (suspended) throw new AppError('forbidden', { text: { key: 'common.suspended' } });
     },
     async closeContacts(member) {
       const chosen = await ctx.db

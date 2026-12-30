@@ -4,7 +4,6 @@ import type { Ctx, FbModule } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { conversations, members, messages } from '../../db/schema/index.ts';
 import { forgetNotifications, markRead } from './conversations.ts';
-import { cutOff } from './cutOff.ts';
 import { advance, letGo } from './marks.ts';
 import { mayListen, send, writtenBy } from './messages.ts';
 import { routes } from './routes.ts';
@@ -82,9 +81,11 @@ async function typing(ctx: Ctx, userId: string, conversationId: string): Promise
       .from(conversations)
       .where(eq(conversations.id, conversationId));
     if (!row) return;
-    const view = await enter(ctx, await ctx.access.membership(userId, row.familyId), conversationId);
+    const me = await ctx.access.membership(userId, row.familyId);
+    const view = await enter(ctx, me, conversationId);
     if (!isWritable(view)) return;
-    const leftOut = await cutOff(ctx, userId);
+    ctx.access.requireNotSuspended(me);
+    const leftOut = await ctx.emergencies.cutOff(userId);
     const others = view.people.filter(
       (person) => person.active && person !== view.mine && !leftOut.has(person.id),
     );

@@ -320,6 +320,25 @@ describe('private conversations', () => {
   });
 });
 
+test('whoever we have suspended reads everything, but cannot write', async () => {
+  const { ayse, kemal } = await kit.family({ members: { ayse: 'owner', kemal: 'adult' } });
+  const family = ayse.familyId;
+  const path = `/conversations/${family}/messages`;
+  const written = text('Selam');
+  await kemal.post(path, written);
+  await kit.ctx.accounts.suspend(kemal.userId);
+  kit.clear();
+
+  await kemal.post(path, text('Yine ben')).fails('forbidden');
+  await kemal.screen.say({ type: 'typing', conversationId: family });
+  await say(ayse, family, 'Merhaba');
+
+  expect(kit.events(ayse, 'chat.typing')).toEqual([]);
+  expect(await read(kemal, family)).toEqual(['Selam', 'Merhaba']);
+  // The answer to an earlier message got lost, so the phone sends it again.
+  expect(await kemal.post(path, written)).toMatchObject({ body: 'Selam' });
+});
+
 describe('coming and going', () => {
   test('somebody who joins later sees only what was written since', async () => {
     const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });

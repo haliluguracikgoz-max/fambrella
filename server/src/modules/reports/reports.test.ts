@@ -5,15 +5,10 @@ import { reports, users } from '../../db/schema/index.ts';
 import type { Client } from '../../testing/client.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 import { joinLater, leave, openWith, say } from '../chat/testing.ts';
-import { closeReport, dueAt, openReports, readFile, readReport, suspendReported } from './desk.ts';
+import { closeReport, decide, dueAt, openReports, readFile, readReport } from './desk.ts';
 
 const SUPPORT = 'support@example.com';
 const kit = await createKit({ env: { MAIL_REPLY_TO: SUPPORT } });
-
-const suspended: string[] = [];
-Object.assign(kit.ctx, {
-  accounts: { suspend: async (userId: string) => void suspended.push(userId) },
-});
 
 const about = (kind: 'message' | 'photo' | 'member', targetId: string, more: object = {}) => ({
   id: randomUUID(),
@@ -208,7 +203,7 @@ describe('for whoever reads them', () => {
     expect(kit.mails(SUPPORT).at(-1)?.subject).toBe('HARM TO A CHILD: a person was reported');
   });
 
-  test('one is closed without anything, another suspends the account', async () => {
+  test('one is closed without anything, another suspends the account until that is taken back', async () => {
     const { ayse, kemal, mehmet } = await kit.family({
       name: 'Bizimkiler',
       members: { ayse: 'owner', kemal: 'adult', mehmet: 'adult' },
@@ -220,13 +215,18 @@ describe('for whoever reads them', () => {
 
     expect(await closeReport(kit.ctx, harmless)).toBe(true);
     expect(await closeReport(kit.ctx, harmless)).toBe(false);
-    expect(suspended).toEqual([]);
-    await suspendReported(kit.ctx, serious);
+    expect((await kemal.me()).suspended).toBe(false);
+    await decide(kit.ctx, serious, 'suspend');
     await kit.settle();
 
-    expect(suspended).toEqual([kemal.userId]);
+    expect((await kemal.me()).suspended).toBe(true);
     expect(await read(harmless)).toMatchObject({ outcome: 'nothing', others: 1 });
     expect(await read(serious)).toMatchObject({ outcome: 'suspended', closedAt: kit.clock.now() });
+
+    await decide(kit.ctx, serious, 'restore');
+    await kit.settle();
+    expect((await kemal.me()).suspended).toBe(false);
+    expect(await read(serious)).toMatchObject({ outcome: 'nothing' });
   });
 
   test('a report outlives the account, but not for ever', async () => {

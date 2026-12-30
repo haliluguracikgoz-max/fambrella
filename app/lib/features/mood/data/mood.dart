@@ -24,7 +24,12 @@ class Mood {
 
   /// From 1, very bad, to 5, very good.
   final int level;
+
+  /// A sentence of their own, never an empty one.
   final String? note;
+
+  /// The close contacts are told about it.
+  bool get isLow => level <= 2;
 }
 
 extension Moods on List<Mood> {
@@ -32,10 +37,11 @@ extension Moods on List<Mood> {
       firstWhereOrNull((m) => m.memberId == memberId && m.day == day);
 
   /// There is one mood per person and day: a new one replaces the old one.
-  List<Mood> withMood(Mood mood) => [
-    for (final other in this)
-      if (other.memberId != mood.memberId || other.day != mood.day) other,
-    mood,
+  List<Mood> withMood(Mood mood) => [...without(mood.memberId, mood.day), mood];
+
+  List<Mood> without(String memberId, DateTime day) => [
+    for (final mood in this)
+      if (mood.memberId != memberId || mood.day != day) mood,
   ];
 }
 

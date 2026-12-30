@@ -96,6 +96,9 @@ class FbColors extends ThemeExtension<FbColors> {
   /// Low battery and late on the dark canopy, where [warn] would be too dim.
   static const warnOnCanopy = Color(0xFFFFB964);
 
+  /// Seen and coming on the canopy, for the same reason.
+  static const safeOnCanopy = Color(0xFF4FCB9A);
+
   static const tints = <Color>[
     Color(0xFFE1C487),
     Color(0xFFF4B894),

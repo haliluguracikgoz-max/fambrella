@@ -1,7 +1,9 @@
+import { and, eq, like, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { feedEntries } from '../db/schema/index.ts';
 import type { Ctx } from './ctx.ts';
 import { Id, Time } from './shapes.ts';
+import { earlier } from './time.ts';
 
 /**
  * What "Akış" lists, by type, with the `data` the app needs to write the line. A module adds its own in its folder:
@@ -13,6 +15,28 @@ import { Id, Time } from './shapes.ts';
 // oxlint-disable-next-line typescript/no-empty-object-type -- filled by declaration merging
 export interface FeedTypes {}
 export type FeedType = keyof FeedTypes;
+
+/**
+ * What concerns everybody in the family. All other types have to name their readers one by one, see "What is in the
+ * feed" in `docs/api/core.md`, so nobody can open a dose or a trip to everybody by mistake.
+ */
+type ForEverybody =
+  | `member.${string}`
+  | `place.added`
+  | `checkin.${'ok' | 'unanswered'}`
+  | `sos.${string}`
+  | `phone.${string}`
+  | `mood.set`
+  | `event.${string}`
+  | `list.done`
+  | `task.done`;
+
+declare module './ws.ts' {
+  interface ScreenEvents {
+    /** An entry was taken back. */
+    'feed.changed': { id: string };
+  }
+}
 
 export const FeedEntry = z.object({
   id: Id,
@@ -31,11 +55,13 @@ export interface NewFeedEntry<T extends FeedType> {
   actorId?: string;
   subjectId?: string;
   data: FeedTypes[T];
+  /** When it happened, if a phone could tell us only later. Now when left out. */
+  at?: Date;
   /**
    * Who may see it at this moment, and later as long as they are in the family. Whoever joins afterwards does not.
    * `docs/api/core.md` "What is in the feed" says it for every type.
    */
-  visibleTo: 'family' | string[];
+  visibleTo: string[] | (T extends ForEverybody ? 'family' : never);
   /**
    * Also for those who are left out of a silent SOS of the subject, who hear nothing new about them otherwise. Only for
    * what must look to them as if the phone had lost its connection, together with `evenFrozen` of the notification.
@@ -43,46 +69,148 @@ export interface NewFeedEntry<T extends FeedType> {
   evenFrozen?: boolean;
   /** The same key is added once, however often this is called. */
   once?: string;
-  /** With `once`: an entry that is already there keeps its place and gets the new `data`. */
+  /**
+   * With `once`: an entry that is already there keeps its place and gets the new `data`. Whoever is named only now
+   * sees it from now on, for example the whole family when a question goes one step further.
+   */
   update?: boolean;
 }
 
 export interface Feed {
   add<T extends FeedType>(entry: NewFeedEntry<T>): Promise<void>;
+  /**
+   * Takes entries back, for example because a task was opened again: the one with this key and everything below it,
+   * so `mood:<member>` also removes `mood:<member>:2027-03-01`. Whoever is left out of a silent SOS of the subject
+   * keeps them, unless `evenFrozen`.
+   */
+  remove(familyId: string, onceOrPrefix: string, options?: { evenFrozen?: boolean }): Promise<void>;
 }
 
+type Row = typeof feedEntries.$inferSelect;
+const without = (ids: string[], others: string[]) => ids.filter((id) => !others.includes(id));
+
+/**
+ * Whoever is left out of a silent SOS must not notice that an entry changes or goes: a phone that has lost its
+ * connection takes nothing back. They keep the row as it was (`keptOf`) until they hear of it again.
+ */
 export function createFeed(ctx: Ctx): Feed {
+  /** These readers lose the entry. The others keep it as it is, and it no longer goes by its key. */
+  const takeFrom = async (row: Row, memberIds: string[]) => {
+    const left = without(row.visibleTo, memberIds);
+    const isRow = eq(feedEntries.id, row.id);
+    const kept = { visibleTo: left, onceKey: null, keptOf: row.onceKey ?? row.keptOf };
+    await (left.length === 0
+      ? ctx.db.delete(feedEntries).where(isRow)
+      : ctx.db.update(feedEntries).set(kept).where(isRow));
+    ctx.ws.toMembers(without(row.visibleTo, left), {
+      type: 'feed.changed',
+      familyId: row.familyId,
+      data: { id: row.id },
+    });
+  };
+
+  /** What readers of the new version had kept until now. */
+  const forgetOlder = async ({ familyId, onceKey, visibleTo }: Row) => {
+    if (onceKey === null) return;
+    const older = await ctx.db
+      .select()
+      .from(feedEntries)
+      .where(and(eq(feedEntries.familyId, familyId), eq(feedEntries.keptOf, onceKey)))
+      .for('update');
+    for (const row of older) {
+      if (row.visibleTo.some((id) => visibleTo.includes(id))) await takeFrom(row, visibleTo);
+    }
+  };
+
   return {
-    async add({ type, familyId, actorId, subjectId, data, visibleTo, evenFrozen, once, update = false }) {
-      const meant =
-        visibleTo === 'family' ? (await ctx.access.family(familyId)).map((member) => member.id) : visibleTo;
-      const readers = subjectId && !evenFrozen ? await ctx.emergencies.mayHear(subjectId, meant) : meant;
-      const insert = ctx.db.insert(feedEntries).values({
-        familyId,
-        type,
-        at: ctx.clock.now(),
-        actorId: actorId ?? null,
-        subjectId: subjectId ?? null,
-        data,
-        visibleTo: readers,
-        onceKey: once ?? null,
-      });
-      const target = [feedEntries.familyId, feedEntries.onceKey];
-      const [row] = await (
-        update && once !== undefined
-          ? insert.onConflictDoUpdate({ target, set: { data } })
-          : insert.onConflictDoNothing()
-      ).returning();
-      if (!row) return;
-      const entry: FeedEntry = {
-        id: row.id,
-        at: row.at,
-        type,
-        actorId: row.actorId,
-        subjectId: row.subjectId,
-        data,
+    async add({ type, familyId, actorId, subjectId, data, at, visibleTo, evenFrozen, once, update = false }) {
+      const now = ctx.clock.now();
+      const happenedAt = at ? earlier(at, now) : now;
+      const family = await ctx.access.family(familyId);
+      const mayHear = async (memberIds: string[]) =>
+        subjectId && !evenFrozen ? ctx.emergencies.mayHear(subjectId, memberIds, happenedAt) : memberIds;
+      /** Nobody sees what happened before they joined. */
+      const readersAt = (moment: Date) =>
+        mayHear(
+          family
+            .filter((member) => visibleTo === 'family' || visibleTo.includes(member.id))
+            .filter((member) => member.joinedAt <= moment)
+            .map((member) => member.id),
+        );
+
+      /** The entry that is already there keeps its place and gets the new data, for everybody who hears of it. */
+      const change = async (key: string): Promise<Row | undefined> => {
+        const isIt = and(eq(feedEntries.familyId, familyId), eq(feedEntries.onceKey, key));
+        const [old] = await ctx.db.select().from(feedEntries).where(isIt).for('update');
+        if (!old) return undefined;
+        const hear = await mayHear(old.visibleTo);
+        const newer = { data, visibleTo: [...hear, ...without(await readersAt(old.at), hear)] };
+        const { id, ...rest } = old;
+        if (hear.length === old.visibleTo.length) {
+          const isRow = eq(feedEntries.id, id);
+          const [changed] = await ctx.db.update(feedEntries).set(newer).where(isRow).returning();
+          return changed;
+        }
+        await takeFrom(old, hear);
+        const [another] = await ctx.db
+          .insert(feedEntries)
+          .values({ ...rest, ...newer })
+          .returning();
+        return another;
       };
-      ctx.ws.toMembers(row.visibleTo, { type: 'feed.added', familyId, data: { entry } });
+
+      const readers = await readersAt(happenedAt);
+      if (readers.length === 0) return;
+      await ctx.db.transaction(async (tx) => {
+        const [added] = await tx
+          .insert(feedEntries)
+          .values({
+            familyId,
+            type,
+            at: happenedAt,
+            actorId: actorId ?? null,
+            subjectId: subjectId ?? null,
+            data,
+            visibleTo: readers,
+            onceKey: once ?? null,
+          })
+          .onConflictDoNothing()
+          .returning();
+        const row = added ?? (update && once !== undefined ? await change(once) : undefined);
+        if (!row) return;
+        await forgetOlder(row);
+        const entry: FeedEntry = {
+          id: row.id,
+          at: row.at,
+          type,
+          actorId: row.actorId,
+          subjectId: row.subjectId,
+          data,
+        };
+        ctx.ws.toMembers(row.visibleTo, { type: 'feed.added', familyId, data: { entry } });
+      });
     },
+
+    remove: (familyId, onceOrPrefix, { evenFrozen = false } = {}) =>
+      ctx.db.transaction(async (tx) => {
+        const below = `${onceOrPrefix.replace(/[\\%_]/g, '\\$&')}:%`;
+        const keys = [feedEntries.onceKey, feedEntries.keptOf];
+        const rows = await tx
+          .select()
+          .from(feedEntries)
+          .where(
+            and(
+              eq(feedEntries.familyId, familyId),
+              or(...keys.flatMap((key) => [eq(key, onceOrPrefix), like(key, below)])),
+            ),
+          )
+          .for('update');
+        for (const row of rows) {
+          const { subjectId, visibleTo } = row;
+          const hear =
+            subjectId && !evenFrozen ? await ctx.emergencies.mayHear(subjectId, visibleTo) : visibleTo;
+          await takeFrom(row, hear);
+        }
+      }),
   };
 }

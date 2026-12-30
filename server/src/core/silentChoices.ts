@@ -46,7 +46,9 @@ export function createSilentChoices(ctx: Ctx): SilentChoices {
    * either, and no emergency contact with their phone number does.
    */
   const choicesOf = async (userId: string) => {
-    const mine = await ctx.access.memberships(userId);
+    // Whoever was removed during an SOS, or whose family was deleted, still needs the help that was there.
+    const departed = await ctx.emergencies.departed(userId);
+    const mine = [...(await ctx.access.memberships(userId)), ...departed.subjects];
     const ids = mine.map((member) => member.id);
     const choices =
       ids.length === 0
@@ -63,7 +65,10 @@ export function createSilentChoices(ctx: Ctx): SilentChoices {
     const families = [];
     for (const person of mine) {
       const { memberIds = null, contactIds = null } = choices.find((row) => row.memberId === person.id) ?? {};
-      const others = (await ctx.access.family(person.familyId)).filter((other) => other.id !== person.id);
+      const others = [
+        ...(await ctx.access.family(person.familyId)).filter((other) => other.id !== person.id),
+        ...departed.viewers.filter((other) => other.familyId === person.familyId),
+      ];
       families.push({
         others,
         leftOut: memberIds ? others.filter((other) => !memberIds.includes(other.id)) : [],

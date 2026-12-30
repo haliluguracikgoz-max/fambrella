@@ -75,14 +75,18 @@ class _FrameState extends ConsumerState<_Frame> {
         maxScaleFactor: 2,
         child: FbPhotos(
           resolve: _photo,
-          child: Stack(
-            children: [
-              widget.child,
-              if (isIn)
-                for (final module in ref.watch(featureModulesProvider))
-                  if (module.overlay?.call(context, ref) case final overlay?)
-                    Positioned.fill(child: overlay),
-            ],
+          child: Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (_) => ref.read(lastTouchProvider).now(),
+            child: Stack(
+              children: [
+                widget.child,
+                if (isIn)
+                  for (final module in ref.watch(featureModulesProvider))
+                    if (module.overlay?.call(context, ref) case final overlay?)
+                      Positioned.fill(child: overlay),
+              ],
+            ),
           ),
         ),
       ),

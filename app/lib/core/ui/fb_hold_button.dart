@@ -14,7 +14,7 @@ import 'package:flutter/services.dart';
 ///
 /// The finger may move a little, scrolling never steals it. A screen reader cannot
 /// hold, so there a double tap asks once and then starts.
-class FbHoldButton extends StatefulWidget {
+class FbHoldButton extends StatelessWidget {
   const FbHoldButton({
     required this.label,
     required this.onHeld,
@@ -60,15 +60,265 @@ class FbHoldButton extends StatefulWidget {
   static const ringSpace = 10.0;
 
   @override
-  State<FbHoldButton> createState() => _FbHoldButtonState();
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final color = this.color ?? c.sos;
+    return FbHold(
+      label: label,
+      isEmergency: this.color == null,
+      onHeld: onHeld,
+      onTap: onTap,
+      tapLabel: tapLabel,
+      onReleasedEarly: onReleasedEarly,
+      hold: hold,
+      slack: size,
+      haptics: haptics,
+      builder: (context, progress, {required isDown}) => ClipOval(
+        // Only for the touch: the corners do not belong to the button.
+        clipBehavior: Clip.none,
+        child: SizedBox.square(
+          dimension: size + ringSpace * 2,
+          child: AnimatedBuilder(
+            animation: progress,
+            builder: (context, child) => CustomPaint(
+              painter: _RingPainter(
+                progress: progress.value,
+                color: color,
+                width: 4,
+              ),
+              child: child,
+            ),
+            child: Center(
+              child: AnimatedScale(
+                scale: isDown && !context.reduceMotion ? 0.94 : 1,
+                duration: FbMotion.fast,
+                curve: FbMotion.ease,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
+                  child: SizedBox.square(
+                    dimension: size,
+                    child: Center(
+                      child:
+                          child ??
+                          Text(
+                            label,
+                            textScaler: MediaQuery.textScalerOf(
+                              context,
+                            ).clamp(maxScaleFactor: 1.2),
+                            textAlign: TextAlign.center,
+                            style: context.type.label.tinted(
+                              onColor ?? c.onSos,
+                            ),
+                          ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _FbHoldButtonState extends State<FbHoldButton>
-    with SingleTickerProviderStateMixin {
+/// A wide button that has to be held and fills from the start side meanwhile. It ends
+/// something serious, like "Güvendeyim". A short tap does nothing but say so.
+class FbHoldBar extends StatefulWidget {
+  const FbHoldBar(
+    this.label, {
+    required this.onHeld,
+    this.icon,
+    this.hold = const Duration(seconds: 2),
+    super.key,
+  });
+
+  final String label;
+
+  /// It is full.
+  final VoidCallback onHeld;
+  final IconData? icon;
+  final Duration hold;
+
+  @override
+  State<FbHoldBar> createState() => _FbHoldBarState();
+}
+
+class _FbHoldBarState extends State<FbHoldBar> {
+  static const _hintTime = Duration(seconds: 3);
+
+  /// Runs while the button says "Basılı tut".
+  Timer? _hint;
+
+  @override
+  void dispose() {
+    _hint?.cancel();
+    super.dispose();
+  }
+
+  void _explain() {
+    _hint?.cancel();
+    setState(() {
+      _hint = Timer(_hintTime, () {
+        if (mounted) setState(() => _hint = null);
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+
+    Widget face(Color background, Color foreground, {Color? line}) =>
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: FbRadius.buttonAll,
+            border: line == null ? null : Border.all(color: line),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: FbSize.button),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 8,
+                children: [
+                  if (widget.icon != null && _hint == null)
+                    Icon(widget.icon, color: foreground),
+                  Flexible(
+                    child: Text(
+                      _hint == null ? widget.label : context.l10n.coreHold,
+                      textAlign: TextAlign.center,
+                      style: context.type.label.tinted(foreground),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+    return FbHold(
+      label: widget.label,
+      confirm: (_) => widget.label,
+      confirmAction: (l10n) => l10n.coreContinue,
+      onHeld: widget.onHeld,
+      onReleasedEarly: _explain,
+      hold: widget.hold,
+      slack: 72,
+      builder: (context, progress, {required isDown}) => Stack(
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: face(c.card, c.ink, line: c.line),
+          ),
+          Positioned.fill(
+            child: ClipRect(
+              clipper: _FromStart(progress, Directionality.of(context)),
+              child: face(c.action, c.onAction),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The part of a wide button that is full by now.
+class _FromStart extends CustomClipper<Rect> {
+  const _FromStart(this.progress, this.direction) : super(reclip: progress);
+
+  final Animation<double> progress;
+  final TextDirection direction;
+
+  @override
+  Rect getClip(Size size) {
+    final width = size.width * progress.value.clamp(0.0, 1.0);
+    return Rect.fromLTWH(
+      direction == TextDirection.ltr ? 0 : size.width - width,
+      0,
+      width,
+      size.height,
+    );
+  }
+
+  @override
+  bool shouldReclip(_FromStart old) =>
+      progress != old.progress || direction != old.direction;
+}
+
+/// The press of [FbHoldButton] and [FbHoldBar] for another shape, for example a large
+/// tile: the time, the ticks, a finger that may slip, and the way of a screen reader.
+///
+/// ```dart
+/// FbHold(
+///   label: l10n.simpleHelp,
+///   onHeld: _callForHelp,
+///   builder: (context, progress, {required isDown}) => _Tile(progress),
+/// )
+/// ```
+class FbHold extends StatefulWidget {
+  const FbHold({
+    required this.label,
+    required this.onHeld,
+    required this.builder,
+    this.onTap,
+    this.tapLabel,
+    this.onReleasedEarly,
+    this.hold = const Duration(seconds: 2),
+    this.slack = 72,
+    this.confirm,
+    this.confirmAction,
+    this.isEmergency = false,
+    this.haptics = true,
+    super.key,
+  }) : assert(onTap == null || tapLabel != null, 'Describe the short tap');
+
+  /// Spoken name.
+  final String label;
+
+  /// Held long enough.
+  final VoidCallback onHeld;
+
+  /// A short tap, and what it does in words.
+  final VoidCallback? onTap;
+  final String? tapLabel;
+
+  /// Let go too early. A good moment to explain.
+  final VoidCallback? onReleasedEarly;
+  final Duration hold;
+
+  /// How far the finger may move.
+  final double slack;
+
+  /// A screen reader cannot hold: a double tap asks this instead. Without own words:
+  /// "<label>: start now?" and "Start now".
+  final String Function(L10n l10n)? confirm;
+  final String Function(L10n l10n)? confirmAction;
+
+  /// The question is about an emergency, so its button is red.
+  final bool isEmergency;
+  final bool haptics;
+  final Widget Function(
+    BuildContext context,
+    Animation<double> progress, {
+    required bool isDown,
+  })
+  builder;
+
+  @override
+  State<FbHold> createState() => _FbHoldState();
+}
+
+class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
   static const _ticks = [0.25, 0.45, 0.6, 0.72, 0.82, 0.9, 0.96];
   static const _tapLimit = Duration(milliseconds: 300);
 
-  late final _ring = AnimationController(vsync: this, duration: widget.hold)
+  late final _progress = AnimationController(vsync: this, duration: widget.hold)
     ..addListener(_tick)
     ..addStatusListener(_onStatus);
   Offset? _start;
@@ -78,20 +328,20 @@ class _FbHoldButtonState extends State<FbHoldButton>
   int _nextTick = 0;
 
   @override
-  void didUpdateWidget(FbHoldButton oldWidget) {
+  void didUpdateWidget(FbHold oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _ring.duration = widget.hold;
+    _progress.duration = widget.hold;
   }
 
   @override
   void dispose() {
-    _ring.dispose();
+    _progress.dispose();
     super.dispose();
   }
 
   void _tick() {
     if (!_down || !widget.haptics || _nextTick >= _ticks.length) return;
-    if (_ring.value >= _ticks[_nextTick]) {
+    if (_progress.value >= _ticks[_nextTick]) {
       _nextTick++;
       HapticFeedback.selectionClick();
     }
@@ -114,11 +364,11 @@ class _FbHoldButtonState extends State<FbHoldButton>
       _startedAt = event.timeStamp;
     });
     if (widget.haptics) HapticFeedback.mediumImpact();
-    _ring.forward(from: 0);
+    _progress.forward(from: 0);
   }
 
   void _move(PointerMoveEvent event) {
-    if (_down && (event.position - _start!).distance > widget.size) _release();
+    if (_down && (event.position - _start!).distance > widget.slack) _release();
   }
 
   void _lift(PointerEvent event) {
@@ -136,96 +386,51 @@ class _FbHoldButtonState extends State<FbHoldButton>
 
   void _release() {
     setState(() => _down = false);
-    if (_ring.isAnimating || _held) {
-      _ring.animateBack(0, duration: FbMotion.fast, curve: FbMotion.ease);
+    if (_progress.isAnimating || _held) {
+      _progress.animateBack(0, duration: FbMotion.fast, curve: FbMotion.ease);
     }
   }
 
   Future<void> _ask() async {
     final yes = await confirmFb(
       context,
-      title: context.l10n.coreHoldConfirm(action: widget.label),
-      action: context.l10n.coreHoldConfirmYes,
-      emergency: widget.color == null,
+      title:
+          widget.confirm?.call(context.l10n) ??
+          context.l10n.coreHoldConfirm(action: widget.label),
+      action:
+          widget.confirmAction?.call(context.l10n) ??
+          context.l10n.coreHoldConfirmYes,
+      emergency: widget.isEmergency,
     );
     if (yes && mounted) widget.onHeld();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final color = widget.color ?? c.sos;
-    final onColor = widget.onColor ?? c.onSos;
-    final outer = widget.size + FbHoldButton.ringSpace * 2;
-
-    return Semantics(
-      container: true,
-      button: true,
-      label: widget.label,
-      hint: context.l10n.coreHoldHint(n: widget.hold.inSeconds),
-      onTap: () => unawaited(_ask()),
-      customSemanticsActions: {
-        if (widget.onTap != null)
-          CustomSemanticsAction(label: widget.tapLabel!): widget.onTap!,
-      },
-      excludeSemantics: true,
-      child: RawGestureDetector(
-        behavior: HitTestBehavior.opaque,
-        gestures: {
-          _HoldRecognizer:
-              GestureRecognizerFactoryWithHandlers<_HoldRecognizer>(
-                _HoldRecognizer.new,
-                (r) => r
-                  ..onPress = _press
-                  ..onMove = _move
-                  ..onLift = _lift,
-              ),
-        },
-        child: SizedBox.square(
-          dimension: outer,
-          child: AnimatedBuilder(
-            animation: _ring,
-            builder: (context, child) => CustomPaint(
-              painter: _RingPainter(
-                progress: _ring.value,
-                color: color,
-                width: 4,
-              ),
-              child: child,
-            ),
-            child: Center(
-              child: AnimatedScale(
-                scale: _down && !context.reduceMotion ? 0.94 : 1,
-                duration: FbMotion.fast,
-                curve: FbMotion.ease,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: color,
-                    shape: BoxShape.circle,
-                  ),
-                  child: SizedBox.square(
-                    dimension: widget.size,
-                    child: Center(
-                      child:
-                          widget.child ??
-                          Text(
-                            widget.label,
-                            textScaler: MediaQuery.textScalerOf(
-                              context,
-                            ).clamp(maxScaleFactor: 1.2),
-                            textAlign: TextAlign.center,
-                            style: context.type.label.tinted(onColor),
-                          ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    label: widget.label,
+    hint: context.l10n.coreHoldHint(n: widget.hold.inSeconds),
+    onTap: () => unawaited(_ask()),
+    customSemanticsActions: {
+      if (widget.onTap != null)
+        CustomSemanticsAction(label: widget.tapLabel!): widget.onTap!,
+    },
+    excludeSemantics: true,
+    child: RawGestureDetector(
+      behavior: HitTestBehavior.deferToChild,
+      gestures: {
+        _HoldRecognizer: GestureRecognizerFactoryWithHandlers<_HoldRecognizer>(
+          _HoldRecognizer.new,
+          (r) => r
+            ..onPress = _press
+            ..onMove = _move
+            ..onLift = _lift,
         ),
-      ),
-    );
-  }
+      },
+      child: widget.builder(context, _progress, isDown: _down),
+    ),
+  );
 }
 
 class _RingPainter extends CustomPainter {
@@ -238,6 +443,10 @@ class _RingPainter extends CustomPainter {
   final double progress;
   final Color color;
   final double width;
+
+  /// The ring belongs to the button, also where nothing is drawn yet.
+  @override
+  bool? hitTest(Offset position) => true;
 
   @override
   void paint(Canvas canvas, Size size) {
