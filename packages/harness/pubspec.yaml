@@ -1,0 +1,29 @@
+name: harness
+description: Plain buttons for every function of the native plugins. For developers only.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  fb_core:
+    path: ../fb_core
+  fb_location:
+    path: ../fb_location
+  fb_alert:
+    path: ../fb_alert
+  fb_widget:
+    path: ../fb_widget
+  fb_wear:
+    path: ../fb_wear
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Buttons on the full-screen cards -->
+    <string name="fb_alert_here">Buradayım</string>
+    <string name="fb_alert_coming">Geliyorum</string>
+    <string name="fb_alert_call">Ara</string>
+    <string name="fb_alert_safe">Güvendeyim</string>
+    <string name="fb_alert_mistake">Yanlışlıkla bastım</string>
+</resources>

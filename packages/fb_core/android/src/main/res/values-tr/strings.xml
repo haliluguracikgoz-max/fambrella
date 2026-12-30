@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Groups and channels in the notification settings of Android -->
+    <string name="fb_core_group_urgent">Acil</string>
+    <string name="fb_core_group_daily">Gündelik</string>
+    <string name="fb_core_group_app">Uygulama</string>
+    <string name="fb_core_channel_loud">%1$s (yüksek sesli)</string>
+    <string name="fb_core_channel_sos">SOS</string>
+    <string name="fb_core_channel_sos_text">Ailenden biri acil yardım istediğinde çalar. Sessizde de duyulur.</string>
+    <string name="fb_core_channel_siren">Siren</string>
+    <string name="fb_core_channel_siren_text">Ailenden biri bu telefonu yüksek sesle çaldırdığında.</string>
+    <string name="fb_core_channel_checkin">Nasılsın?</string>
+    <string name="fb_core_channel_checkin_text">Biri iyi olup olmadığını sorduğunda.</string>
+    <string name="fb_core_channel_safety">Güvenlik</string>
+    <string name="fb_core_channel_safety_text">Güvenlik sayacı, hareketsizlik, düşük pil ve ulaşılamayan telefonlar.</string>
+    <string name="fb_core_channel_arrivals">Varış ve ayrılış</string>
+    <string name="fb_core_channel_arrivals_text">Seçtiğin kişiler bir yere vardığında ya da oradan ayrıldığında.</string>
+    <string name="fb_core_channel_meds">İlaçlar</string>
+    <string name="fb_core_channel_meds_text">İlaç saatleri ve bitmek üzere olan kutular.</string>
+    <string name="fb_core_channel_chat">Mesajlar</string>
+    <string name="fb_core_channel_chat_text">Aile sohbeti ve özel mesajlar.</string>
+    <string name="fb_core_channel_calendar">Takvim</string>
+    <string name="fb_core_channel_calendar_text">Randevu ve etkinlik hatırlatmaları.</string>
+    <string name="fb_core_channel_lists">Listeler</string>
+    <string name="fb_core_channel_lists_text">Sana verilen görevler ve listelerdeki değişiklikler.</string>
+    <string name="fb_core_channel_mood">Ruh hali</string>
+    <string name="fb_core_channel_mood_text">Günlük soru ve ailenin kendini nasıl hissettiği.</string>
+    <string name="fb_core_channel_family">Aile</string>
+    <string name="fb_core_channel_family_text">Katılanlar, ayrılanlar ve diğer haberler.</string>
+    <string name="fb_core_channel_service">Bağlantı</string>
+    <string name="fb_core_channel_service_text">Telefonunun ailene bağlı olup olmadığını gösteren kalıcı bildirim.</string>
+    <string name="fb_core_channel_health">Sağlık kartı</string>
+    <string name="fb_core_channel_health_text">Kilit ekranındaki sağlık kartın.</string>
+
+    <!-- The one permanent notification -->
+    <string name="fb_core_service_connected">Ailene bağlı</string>
+    <string name="fb_core_service_connected_text">Siren ve SOS bu telefona ulaşır.</string>
+    <string name="fb_core_service_connecting">Bağlanıyor</string>
+    <string name="fb_core_service_offline">Bağlantı yok</string>
+    <string name="fb_core_service_offline_text">Siren ve SOS bu telefona şu an ulaşamaz.</string>
+    <string name="fb_core_stopped">Bu telefon ailene bağlı değil</string>
+    <string name="fb_core_stopped_text">Android bağlantıyı durdurdu. Yeniden bağlanmak için dokun.</string>
+    <string name="fb_core_revoked">Bu telefonda oturumun kapandı</string>
+    <string name="fb_core_revoked_text">Ailen sana buradan ulaşamaz. Uygulamayı aç ve yeniden giriş yap.</string>
+
+    <!-- After a button in a notification was pressed -->
+    <string name="fb_core_action_sending">Gönderiliyor</string>
+    <string name="fb_core_action_sent">Gönderildi</string>
+    <string name="fb_core_action_waiting">Henüz gönderilmedi</string>
+    <string name="fb_core_action_waiting_text">İnternet yok. Bağlantı gelince kendiliğinden gönderilir.</string>
+    <string name="fb_core_action_failed">Gönderilemedi</string>
+    <string name="fb_core_action_failed_text">Uygulamayı aç ve tekrar dene.</string>
+    <string name="fb_core_reply_hint">Yanıtını yaz</string>
+    <string name="fb_core_locked_text">Görmek için telefonunun kilidini aç.</string>
+</resources>

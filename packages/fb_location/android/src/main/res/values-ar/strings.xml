@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Line in the permanent notification; the number is how many people see the location -->
+    <plurals name="fb_location_shared">
+        <item quantity="zero">لا أحد يرى موقعك</item>
+        <item quantity="one">شخص واحد يرى موقعك</item>
+        <item quantity="two">شخصان يريان موقعك</item>
+        <item quantity="few">%1$d أشخاص يرون موقعك</item>
+        <item quantity="many">%1$d شخصًا يرون موقعك</item>
+        <item quantity="other">%1$d شخص يرون موقعك</item>
+    </plurals>
+    <string name="fb_location_switched_off">خدمة الموقع متوقفة على هذا الهاتف</string>
+</resources>
