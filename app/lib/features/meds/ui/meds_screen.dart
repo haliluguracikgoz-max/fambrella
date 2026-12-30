@@ -281,7 +281,7 @@ class _People extends StatelessWidget {
         for (final meds in people)
           if (family.member(meds.memberId) case final member?)
             FbRow(
-              leading: MemberAvatar(member, showState: false),
+              leading: MemberAvatar(member, showState: meds.isOff),
               title: member.name,
               subtitle: words.theirs(meds),
               subtitleColor: meds.missed != null || meds.isOff

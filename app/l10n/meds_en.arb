@@ -25,7 +25,7 @@
   "@medsOtherMissed": {
     "description": "A fact, never a reproach."
   },
-  "medsOtherMissedYesterday": "Yesterday’s {time} dose was missed",
+  "medsOtherMissedYesterday": "Yesterday’s {time} dose may have been missed",
   "medsOtherTakenNextAt": "{time} taken, next at {next}",
   "medsNone": "No medicines added",
   "medsWaitingForYes": "Has not agreed yet",

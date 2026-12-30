@@ -150,6 +150,8 @@ void main() {
           );
           await app.open(tester, path: Links.healthConsent);
           await tester.settle();
+          // It takes no touch for a moment after it has appeared.
+          await tester.settle();
           await tap(tester, app.l10n.healthAgree);
           expect(server.answers, [true]);
           expect(app.path, leadsTo);
@@ -162,6 +164,62 @@ void main() {
         },
       );
     }
+
+    testApp(
+      'with the big buttons nobody agrees to what they have not seen',
+      (tester, app) async {
+        bigButtons(app);
+        MedsServer(app, []);
+        final server = CardServer(
+          app,
+          me: 'nermin',
+          hasAgreed: false,
+          card: {...emptyCardJson(), 'asked': askedJson()},
+        );
+        await app.open(tester, path: Links.healthConsent);
+        await tester.settle();
+        final more = find.text(app.l10n.simpleMore);
+        final yes = find.text(app.l10n.healthAgree);
+        final last = find.text(app.l10n.healthDisclaimer);
+        final page = tester.getSize(find.byType(ConsentScreen)).height;
+
+        // The no is there the whole time.
+        var pages = 0;
+        while (more.evaluate().isNotEmpty) {
+          expect(yes, findsNothing);
+          expect(find.text(app.l10n.coreNotNow), findsOneWidget);
+          expect(tester.getBottomLeft(last).dy, greaterThan(page / 2));
+          expect(++pages, lessThan(10));
+          await tester.tap(more);
+          await tester.pump();
+          // Until it has come to rest, one more touch would rush past the words.
+          await tester.pump(FbMotion.turn);
+          await tester.pump(const Duration(milliseconds: 20));
+          if (more.evaluate().isNotEmpty) await tester.settle();
+        }
+        expect(pages, greaterThan(1));
+        expect(yes, findsOneWidget);
+        expect(
+          tester.getBottomLeft(last).dy,
+          lessThan(tester.getTopLeft(yes).dy),
+        );
+
+        // The second touch of a trembling finger, where "Devamı" stood a moment ago.
+        await tester.tap(yes, warnIfMissed: false);
+        await tester.settle();
+        expect(server.answers, isEmpty);
+
+        // It stays when the words are read again.
+        await tester.drag(last, const Offset(0, 400));
+        await tester.settle();
+        expect(yes, findsOneWidget);
+        await tester.tap(yes);
+        await tester.settle();
+        expect(server.answers, [true]);
+      },
+      me: 'nermin',
+      look: Look.trHuge,
+    );
 
     testApp('"not now" lets it wait', (tester, app) async {
       final server = await openAsked(tester, app);

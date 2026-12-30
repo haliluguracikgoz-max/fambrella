@@ -53,24 +53,41 @@ void main() {
     Links.healthConsent,
     prepare: _asked('medicine'),
   );
+  void bigQuestion(TestApp app) {
+    bigButtons(app);
+    MedsServer(app, []);
+    CardServer(
+      app,
+      me: 'nermin',
+      hasAgreed: false,
+      card: {
+        ...emptyCardJson(),
+        'asked': askedJson(by: 'ayse', what: 'medicine'),
+      },
+    );
+  }
+
   shotScreen(
     'health',
     'consent big buttons',
     Links.healthConsent,
     me: 'nermin',
     looks: const [Look.tr, Look.trDark, Look.ar, Look.trHuge],
-    prepare: (app) {
-      bigButtons(app);
-      MedsServer(app, []);
-      CardServer(
-        app,
-        me: 'nermin',
-        hasAgreed: false,
-        card: {
-          ...emptyCardJson(),
-          'asked': askedJson(by: 'ayse', what: 'medicine'),
-        },
-      );
+    prepare: bigQuestion,
+  );
+  shotScreen(
+    'health',
+    'consent big buttons read',
+    Links.healthConsent,
+    me: 'nermin',
+    looks: const [Look.trHuge],
+    prepare: bigQuestion,
+    act: (tester, app) async {
+      final more = find.text(app.l10n.simpleMore);
+      while (more.evaluate().isNotEmpty) {
+        await tester.tap(more);
+        await tester.settle();
+      }
     },
   );
   shotScreen('health', 'consent given', Links.healthConsent, prepare: _mine);

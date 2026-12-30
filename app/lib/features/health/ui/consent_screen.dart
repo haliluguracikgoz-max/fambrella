@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:fambrella/domain/health/health.dart';
@@ -42,6 +43,13 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
   bool _isBusy = false;
   ApiError? _error;
 
+  /// With the big buttons nobody agrees to what they have not seen: the yes comes once
+  /// the last word was in sight.
+  final _scroll = ScrollController();
+  bool _isShown = false;
+  bool _hasSeenAll = false;
+  int _steps = 0;
+
   @override
   void initState() {
     super.initState();
@@ -56,7 +64,33 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
   @override
   void dispose() {
     _patience?.cancel();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  bool _look() {
+    if (mounted &&
+        _isShown &&
+        !_hasSeenAll &&
+        _scroll.hasClients &&
+        _scroll.position.extentAfter <= 1) {
+      setState(() => _hasSeenAll = true);
+    }
+    return false;
+  }
+
+  /// The last lines seen stay on the page.
+  void _goOn() {
+    final position = _scroll.position;
+    final to = math.min(
+      position.pixels + position.viewportDimension * 0.75,
+      position.maxScrollExtent,
+    );
+    setState(() => _steps++);
+    if (context.reduceMotion) return position.jumpTo(to);
+    unawaited(
+      position.animateTo(to, duration: FbMotion.turn, curve: Curves.easeInOut),
+    );
   }
 
   bool _isKnown(AsyncValue<Cached<HealthCard>>? card) =>
@@ -203,7 +237,13 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     final by = asked == null ? null : family?.member(asked.by);
     final isKnown = _isKnown(card);
     final hasBigButtons = ref.watch(simpleModeProvider);
-    return FbPage(
+    if (isKnown && !_isShown) {
+      _isShown = true;
+      // Everything may stand on the page already.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _look());
+    }
+    final page = FbPage(
+      controller: _scroll,
       hasBack: false,
       body: _Appearing(
         isThere: isKnown,
@@ -220,12 +260,27 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
               ? Column(
                   spacing: 12,
                   children: [
-                    FbButton(
-                      l10n.healthAgree,
-                      tall: true,
-                      busy: _isBusy,
-                      onPressed: () => unawaited(_answer(given: true)),
-                    ),
+                    if (_hasSeenAll)
+                      FbSteady(
+                        key: const ValueKey('yes'),
+                        child: FbButton(
+                          l10n.healthAgree,
+                          tall: true,
+                          busy: _isBusy,
+                          onPressed: () => unawaited(_answer(given: true)),
+                        ),
+                      )
+                    else
+                      FbSteady.after(
+                        _steps,
+                        key: const ValueKey('more'),
+                        child: FbButton(
+                          l10n.simpleMore,
+                          icon: FbIcons.arrowDown,
+                          tall: true,
+                          onPressed: _goOn,
+                        ),
+                      ),
                     FbButton.outline(
                       l10n.coreNotNow,
                       tall: true,
@@ -241,6 +296,13 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
                   busy: _isBusy,
                 ),
         ),
+      ),
+    );
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) => n.depth == 0 && _look(),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (n) => n.depth == 0 && _look(),
+        child: page,
       ),
     );
   }

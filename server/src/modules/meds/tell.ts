@@ -255,8 +255,8 @@ export async function tellEdited(
   med: MedRow,
   what: Edit,
 ): Promise<void> {
-  const isGone = what === 'removed' || what === 'stopped';
-  const body: Text = { key: 'meds.plan', params: { med: med.name, times: med.times.join(', ') } };
+  const plan: Text = { key: 'meds.plan', params: { med: med.name, times: med.times.join(', ') } };
+  const ended: Text = { key: 'meds.stoppedBody', params: { med: med.name } };
   await ctx.notify({
     type: 'med.changed',
     familyId: person.familyId,
@@ -264,7 +264,7 @@ export async function tellEdited(
     about: me.id,
     channel: 'meds',
     title: { key: `meds.${what}Title`, params: { name: me.displayName } },
-    body: isGone ? med.name : body,
+    body: what === 'removed' ? med.name : what === 'stopped' ? ended : plan,
     tag: `med:${med.id}`,
     ...(what !== 'removed' && { link: `/meds/${med.id}` }),
     data: { memberId: person.id, medId: med.id },

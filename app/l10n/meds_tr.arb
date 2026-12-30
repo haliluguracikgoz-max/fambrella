@@ -10,7 +10,7 @@
   "medsDoneToday": "Bugünlük tamam",
   "medsOtherDue": "{time} ilacının zamanı",
   "medsOtherMissed": "{time} ilacı alınmamış görünüyor",
-  "medsOtherMissedYesterday": "Dünkü {time} ilacı alınmadı",
+  "medsOtherMissedYesterday": "Dünkü {time} ilacı alınmamış görünüyor",
   "medsOtherTakenNextAt": "{time} alındı, sıradaki {next}",
   "medsNone": "İlaç eklenmedi",
   "medsWaitingForYes": "Henüz kabul etmedi",

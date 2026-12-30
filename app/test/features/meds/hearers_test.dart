@@ -193,6 +193,14 @@ void main() {
       await app.open(tester, path: '/meds');
       await tester.settle();
       expect(find.text(app.l10n.medsStopped), findsOneWidget);
+      // Her face is as pale here as everywhere else.
+      final face = tester.widget<FbAvatar>(
+        find.descendant(
+          of: find.widgetWithText(FbRow, 'Nermin'),
+          matching: find.byType(FbAvatar),
+        ),
+      );
+      expect(face.state, FbPersonState.paused);
       await tester.tap(find.text('Nermin'));
       await tester.settle();
       await tester.tap(find.text('Tansiyon ilacı'));

@@ -34,6 +34,7 @@ export 'package:fambrella/core/ui/fb_sending.dart';
 export 'package:fambrella/core/ui/fb_sheet.dart';
 export 'package:fambrella/core/ui/fb_shelter.dart';
 export 'package:fambrella/core/ui/fb_states.dart';
+export 'package:fambrella/core/ui/fb_steady.dart';
 export 'package:fambrella/core/ui/fb_switch.dart';
 export 'package:fambrella/core/ui/fb_tab_bar.dart';
 export 'package:fambrella/core/ui/fb_tap.dart';
