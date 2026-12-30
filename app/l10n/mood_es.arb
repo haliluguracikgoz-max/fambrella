@@ -1,6 +1,6 @@
 {
   "@@locale": "es",
-  "moodQuestion": "¿Cómo estás hoy?",
+  "moodQuestion": "¿Qué tal tu ánimo?",
   "moodLevel": "{level, select, 1{Muy mal} 2{Mal} 3{Regular} 4{Bien} other{Muy bien}}",
   "moodIntro": "Una carita al día y, si quieres, una frase. Tu familia la ve y, en un mal día, avisamos a tus personas de confianza.",
   "moodVisible": "Tu familia lo ve. En un mal día, avisamos a tus personas de confianza.",
