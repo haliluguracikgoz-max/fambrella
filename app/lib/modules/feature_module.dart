@@ -25,6 +25,7 @@ class FeatureModule {
     this.today,
     this.personActions = const [],
     this.personHeadline,
+    this.personCard,
     this.homeBanners,
     this.mapLayer,
     this.personSettings = const [],
@@ -62,6 +63,12 @@ class FeatureModule {
     Member member,
   )?
   personHeadline;
+
+  /// What stands on the sheet of somebody instead of title, line and round buttons: my
+  /// own trip while it runs. It brings the page margin at the sides and leaves 52 free at
+  /// the end of its first line, where the sheet closes. Null when there is nothing.
+  final Widget? Function(BuildContext context, WidgetRef ref, Member member)?
+  personCard;
 
   /// What is urgent right now, above the map. Return only what is true at the moment.
   final List<HomeBanner> Function(WidgetRef ref)? homeBanners;

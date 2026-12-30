@@ -28,6 +28,9 @@ export 'package:fambrella/domain/places/places.dart';
 export 'package:fambrella/domain/session/devices.dart';
 export 'package:fambrella/domain/session/session.dart';
 export 'package:fambrella/domain/sharing/locations.dart';
+export 'package:fambrella/domain/sharing/sending.dart';
+export 'package:fambrella/domain/sharing/share_switch.dart';
+export 'package:fambrella/domain/sharing/share_words.dart';
 export 'package:fambrella/domain/sharing/shares.dart';
 
 /// Connects the shared machinery with the session.

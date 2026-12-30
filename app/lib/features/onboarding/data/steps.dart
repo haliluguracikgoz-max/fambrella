@@ -73,7 +73,7 @@ final openSharingProvider = FutureProvider.autoDispose<bool>((ref) async {
   ).wait;
   bool isPaid(String id) => family.value.member(id)?.role == Role.caregiver;
   final mine = [
-    for (final share in shares.value)
+    for (final share in shares.value.items)
       if (!isPaid(share.memberId)) share.mine,
   ];
   final open = [

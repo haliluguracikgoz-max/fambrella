@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Day, Id, line, words } from '../../core/shapes.ts';
+import { Day, Id, line } from '../../core/shapes.ts';
 import { BLOOD_TYPES } from '../../db/schema/index.ts';
 
 /** Each thing once, whatever its capitals. The first spelling stays. */
@@ -20,7 +20,8 @@ export const NewHealthCard = z.object({
   bloodType: z.enum(BLOOD_TYPES).nullable(),
   allergies: Things,
   conditions: Things,
-  notes: words(500).nullable(),
+  /** An emptied field is no note. */
+  notes: z.string().trim().max(500).nullable(),
   birthDate: Day.nullable(),
   ...Switches,
 });

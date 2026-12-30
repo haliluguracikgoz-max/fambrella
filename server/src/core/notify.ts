@@ -5,6 +5,7 @@ import type { Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
 import type { Reader, Text } from './i18n.ts';
 import type { Action, Channel, Sound } from './link/protocol.ts';
+import { linkInFamily } from './links.ts';
 import { plus, type Duration } from './time.ts';
 
 /**
@@ -51,7 +52,7 @@ interface Message<T extends NotificationType> {
   body: Words;
   /** The same tag replaces the earlier notification on the phone, for example `checkin:<id>`. */
   tag: string;
-  /** Where a tap leads, see "Links" in `docs/api/device.md`. */
+  /** Where a tap leads, see "Links" in `docs/api/device.md`. The family is added here. */
   link?: string;
   sound?: Sound;
   /** Cannot be swiped away. */
@@ -122,12 +123,16 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
   /** False when they have had it before. */
   const list = async (
     { userId, member }: Address,
-    entry: { type: string; subjectId: string | null; title: string; body: string } & Pick<
-      Message<NotificationType>,
-      'link' | 'once'
-    >,
+    entry: {
+      type: string;
+      subjectId: string | null;
+      title: string;
+      body: string;
+      link: string | null;
+      once?: string;
+    },
   ): Promise<boolean> => {
-    const { once, link, ...rest } = entry;
+    const { once, ...rest } = entry;
     const [row] = await ctx.db
       .insert(notifications)
       .values({
@@ -135,7 +140,6 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
         userId,
         memberId: member?.id ?? null,
         familyId: member?.familyId ?? null,
-        link: link ?? null,
         onceKey: once ?? null,
         createdAt: ctx.clock.now(),
       })
@@ -148,15 +152,16 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
     return true;
   };
 
-  const actionsOf = (
-    { member, userId, ...reader }: Address,
-    buttons: (Button | PersonalButton)[],
-    ttl: Duration,
-  ): Action[] =>
-    buttons.map((button): Action => {
+  /** Whoever has left gets an SOS all the same, and has no such family any more. */
+  const linkFor = ({ member }: Address, link: string): string =>
+    member && !member.hasLeft ? linkInFamily(link, member.familyId) : link;
+
+  const actionsOf = (address: Address, buttons: (Button | PersonalButton)[], ttl: Duration): Action[] => {
+    const { member, userId } = address;
+    return buttons.map((button): Action => {
       const { id } = button;
-      const label = ctx.t(reader, button.label.key, button.label.params);
-      if ('link' in button) return { id, label, kind: 'link', link: button.link };
+      const label = ctx.t(address, button.label.key, button.label.params);
+      if ('link' in button) return { id, label, kind: 'link', link: linkFor(address, button.link) };
       if ('call' in button) return { id, label, kind: 'dial', phone: button.call };
       const { action, payload, input, validFor = ttl } = button;
       // `Notification` and `PersonalNotification` see to it that each has its own kind of button.
@@ -165,6 +170,7 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
         : ctx.actions.personToken(userId, action as never, payload as never, validFor);
       return { id, label, kind: 'server', token, ...(input && { input }) };
     });
+  };
 
   const deliver = async (
     address: Address,
@@ -176,20 +182,11 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
       exceptDevice?: string | undefined;
     },
   ): Promise<void> => {
-    const {
-      type,
-      channel,
-      tag,
-      link,
-      once,
-      ongoing,
-      priority = 'normal',
-      ttl = '24h',
-      listed = true,
-    } = message;
+    const { type, channel, tag, once, ongoing, priority = 'normal', ttl = '24h', listed = true } = message;
     if (once !== undefined && !listed)
       throw new Error(`${type}: only a listed notification can be sent once`);
     const { userId, member } = address;
+    const link = message.link === undefined ? null : linkFor(address, message.link);
     const { about, buttons = [], data, exceptDevice } = more;
     const write = (words: Words) =>
       typeof words === 'string' ? words : ctx.t(address, words.key, words.params);
@@ -200,7 +197,7 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
       subjectId: about?.id ?? null,
       title,
       body,
-      ...(link && { link }),
+      link,
       ...(once && { once }),
     };
     if (listed && !(await list(address, entry))) return;
@@ -216,7 +213,7 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
         title,
         body,
         tag,
-        link: link ?? null,
+        link,
         sound: message.sound ?? SOUND[priority],
         face: about
           ? {

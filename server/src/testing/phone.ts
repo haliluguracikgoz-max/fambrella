@@ -7,8 +7,25 @@ import type { Peer } from '../core/socket.ts';
 import type { Clock } from '../core/time.ts';
 import type { Client, Json } from './client.ts';
 
-/** A message as the phone got it. `title` and `body` are there when it shows a notification. */
+/**
+ * A message as the phone got it. `title` and `body` are there when it shows a notification. Its links are without the
+ * family, which core adds to every one of them; `frames` has them as they came.
+ */
 export type Push = Envelope & { title: string; body: string };
+
+function toPush(envelope: Envelope): Push {
+  const { notify, familyId } = envelope;
+  if (!notify) return { ...envelope, title: '', body: '' };
+  const page = (link: string) => link.replace(new RegExp(`[?&]family=${familyId}$`), '');
+  const actions = notify.actions.map((one) => (one.kind === 'link' ? { ...one, link: page(one.link) } : one));
+  const { title, body, link } = notify;
+  return {
+    ...envelope,
+    title,
+    body,
+    notify: { ...notify, actions, link: link === null ? null : page(link) },
+  };
+}
 
 export interface PhoneOptions {
   deviceId: string;
@@ -85,7 +102,7 @@ export function createPhone(options: PhoneOptions): TestPhone {
     const envelope = z.decode(Envelope, frame.envelope);
     receipt(envelope.id, 'delivered');
     if (received.some((one) => one.id === envelope.id)) return;
-    received.push({ ...envelope, title: envelope.notify?.title ?? '', body: envelope.notify?.body ?? '' });
+    received.push(toPush(envelope));
     if (envelope.notify) receipt(envelope.id, 'shown');
     if (envelope.priority === 'critical' && envelope.data.quiet !== true) {
       receipt(envelope.id, phone.canRing ? 'ringing' : 'failed');
