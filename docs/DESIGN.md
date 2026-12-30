@@ -64,13 +64,13 @@ Times, counters, distances and battery use tabular figures (`tnum`). Nothing is 
 ## Shape and depth
 
 - Radii: 12 fields and chips, 16 buttons, 20 cards, 28 sheet tops, full circle for avatars.
-- The **scallop**, the lower edge of an umbrella, belongs to the canopy, the splash and the welcome screen. Nowhere else.
+- The **arch**, the lower edge of an umbrella panel (concave, tips down, exactly as in the mark), belongs to the canopy, the splash and the welcome screen. Nowhere else.
 - Depth comes from tone and hairlines. One soft shadow exists (`0 6 24, ink at 10 %`) and only for what floats above the map.
 - Screen margin 20. Between related items 12, between groups 32.
 
 ## Signature: the canopy
 
-On the home screen the umbrella hangs over the map: an ink band with a scalloped lower edge, split by hairline seams into one panel per member. Each member's avatar sits in their scallop with the first name under it.
+On the home screen the umbrella hangs over the map: an ink band split by hairline seams into one panel per member, each ending in an arch with its tips down. Each member's avatar sits in their panel with the first name under it.
 
 - Tapping a panel lights it: it turns `sun`, lowers by 8 px, and the map moves to that person. Only one panel is lit.
 - State is part of the panel: no signal dims the avatar and adds a small slash; low battery or late adds a small `warn` dot with an icon; an emergency turns the whole panel `sos` with a slow pulse. An icon and words always go with the colour.
@@ -78,10 +78,12 @@ On the home screen the umbrella hangs over the map: an ink band with a scalloped
 
 ## Screens
 
-- **Tabs**: Aile (map and canopy), Mesajlar, **SOS** (centre), Bugün, Menü. The tab bar is `card` with a hairline; the SOS button is the only filled shape in it.
+`docs/SCREENS.md` shows how each one looks and why, with the eight rules all of them share ("The hand"). Where the two documents differ, `SCREENS.md` is newer.
+
+- **Tabs**: Aile (map and canopy), Mesajlar, **SOS** (centre), Bugün, Menü. The tab bar is `card` with a hairline; the SOS button is the only filled shape in it. While the SOS tab is open it is an outline, because the button has moved up into the screen and there are never two.
 - **Aile**: full-bleed map, canopy on top, a sheet at the bottom. A row: avatar, name, "Evde, 2 saattir", battery. Tapping opens the person: one line of status, then a row of five round quiet actions (Nasılsın?, Mesaj, Ara, Yol tarifi, Siren), then today's movements.
 - **SOS**: hold 2 seconds while a ring closes and the phone vibrates. A short tap opens the emergency sheet: SOS, sessiz SOS, 112'yi ara, siren çal.
-- **Bugün**: the date as the title, then one time-ordered list (doses, appointments, tasks). The mood row is a single line of five faces above it.
+- **Bugün**: the date as the title, then one time-ordered list (doses, appointments, tasks). The mood row is a single line of five faces below it.
 - **Menü**: plain grouped rows. No icon grid.
 - **Büyük butonlu mod**: one screen, no tabs, no map. Four to six full-width tiles at least 96 px high, icon and words at 26 sp: İyiyim, Ara, Mesaj, İlacım, Yardım iste (hold). A question that needs an answer takes the whole top half.
 
