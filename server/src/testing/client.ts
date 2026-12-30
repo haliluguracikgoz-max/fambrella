@@ -36,7 +36,7 @@ const read = (response: Response): Json => {
 };
 
 export function createClient(
-  app: App,
+  app: () => App,
   base: string,
   headers: () => Promise<Record<string, string>>,
   settle: () => Promise<void>,
@@ -48,7 +48,7 @@ export function createClient(
   ): Call => {
     const url = path === '/' ? base : base + path;
     const send = async () => {
-      const response = await app.inject({ method, url, headers: await headers(), ...rest });
+      const response = await app().inject({ method, url, headers: await headers(), ...rest });
       await settle();
       return response;
     };

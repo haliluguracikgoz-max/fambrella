@@ -5,11 +5,19 @@ import type { Ctx } from '../../core/ctx.ts';
 import { LANGS } from '../../core/i18n.ts';
 import { issueAccessToken } from '../../core/identity.ts';
 import { Id, line, Timezone } from '../../core/shapes.ts';
-import { plus, type Duration } from '../../core/time.ts';
-import { devices, PLATFORMS, refreshTokens, sessions, users, type User } from '../../db/schema/index.ts';
+import {
+  DEVICE_KINDS,
+  devices,
+  PLATFORMS,
+  refreshTokens,
+  sessions,
+  users,
+  type User,
+} from '../../db/schema/index.ts';
 
 export const DeviceInfo = z.object({
   installId: Id,
+  kind: z.enum(DEVICE_KINDS),
   platform: z.enum(PLATFORMS),
   model: line(100),
   osVersion: line(50),
@@ -18,8 +26,6 @@ export const DeviceInfo = z.object({
   timezone: Timezone,
 });
 export type DeviceInfo = z.output<typeof DeviceInfo>;
-
-export const REFRESH_TTL: Duration = '180d';
 
 /** The person with this address, made now if there was none. */
 export async function personBehind(
@@ -45,7 +51,7 @@ export async function openSession(ctx: Ctx, user: User, info: DeviceInfo) {
   return ctx.db.transaction(async (tx) => {
     const now = ctx.clock.now();
     const deviceToken = randomToken();
-    const { installId, platform, model, osVersion, appVersion } = info;
+    const { installId, kind, platform, model, osVersion, appVersion } = info;
     const others = await tx
       .select({ id: devices.id })
       .from(devices)
@@ -56,19 +62,30 @@ export async function openSession(ctx: Ctx, user: User, info: DeviceInfo) {
     );
 
     const facts = {
+      kind,
       platform,
       model,
       osVersion,
       appVersion,
       tokenHash: sha256(deviceToken),
-      carriedSince: now,
+      signedInAt: now,
     };
-    const [device] = await tx
-      .insert(devices)
-      .values({ userId: user.id, installId, createdAt: now, ...facts })
-      .onConflictDoUpdate({ target: [devices.userId, devices.installId], set: { ...facts, revokedAt: null } })
-      .returning();
-    if (!device) throw new Error('No device was stored');
+    const signIn = async () => {
+      // Whichever device was chosen before, the one somebody signs in on is the one they carry.
+      await tx.update(devices).set({ chosenAt: null }).where(eq(devices.userId, user.id));
+      const [device] = await tx
+        .insert(devices)
+        .values({ userId: user.id, installId, createdAt: now, ...facts })
+        .onConflictDoUpdate({
+          target: [devices.userId, devices.installId],
+          set: { ...facts, revokedAt: null },
+        })
+        .returning();
+      if (!device) throw new Error('No device was stored');
+      await ctx.phones.startAfresh(device.id);
+      return device;
+    };
+    const { result: device } = await ctx.phones.reassign(user.id, signIn);
     await endSessions(ctx, [device.id]);
     const [session] = await tx
       .insert(sessions)
@@ -88,7 +105,7 @@ export async function openSession(ctx: Ctx, user: User, info: DeviceInfo) {
 export async function issueRefreshToken(ctx: Ctx, sessionId: string): Promise<{ id: string; token: string }> {
   const now = ctx.clock.now();
   const token = randomToken();
-  const values = { sessionId, tokenHash: sha256(token), createdAt: now, expiresAt: plus(now, REFRESH_TTL) };
+  const values = { sessionId, tokenHash: sha256(token), createdAt: now };
   const [row] = await ctx.db.insert(refreshTokens).values(values).returning({ id: refreshTokens.id });
   if (!row) throw new Error('No refresh token was stored');
   return { id: row.id, token };
@@ -99,7 +116,16 @@ export async function revokeDevices(ctx: Ctx, deviceIds: string[]): Promise<void
   if (deviceIds.length === 0) return;
   await ctx.db.transaction(async (tx) => {
     const now = ctx.clock.now();
-    await tx.update(devices).set({ revokedAt: now }).where(inArray(devices.id, deviceIds));
+    const these = inArray(devices.id, deviceIds);
+    const owners = await tx.selectDistinct({ userId: devices.userId }).from(devices).where(these);
+    for (const { userId } of owners) {
+      await ctx.phones.reassign(userId, () =>
+        tx
+          .update(devices)
+          .set({ revokedAt: now, chosenAt: null })
+          .where(and(these, eq(devices.userId, userId))),
+      );
+    }
     await endSessions(ctx, deviceIds);
     await ctx.link.revoke(deviceIds);
   });

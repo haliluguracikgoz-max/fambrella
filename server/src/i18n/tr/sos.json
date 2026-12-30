@@ -1,1 +1,6 @@
-{}
+{
+  "atPlace": "{place}",
+  "fromHome": "Evden {distance}",
+  "metres": "{n, number} m",
+  "kilometres": "{n, number} km"
+}

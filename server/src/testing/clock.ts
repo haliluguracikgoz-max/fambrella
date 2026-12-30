@@ -9,6 +9,8 @@ export interface TestClock extends Clock {
   to(moment: Date | string): Promise<void>;
   /** Moves on without anything happening on the way. For long times, such as the clean-up after 30 days. */
   jump(duration: Duration): Promise<void>;
+  /** Only the hands, also back, and nothing happens. For `ctx.dev`. */
+  set(at: Date): void;
 }
 
 export interface Machinery {
@@ -40,6 +42,9 @@ export function createTestClock(start: Date, machinery: Machinery): TestClock {
     async jump(duration) {
       now = plus(now, duration);
       await machinery.settle();
+    },
+    set(at) {
+      now = at;
     },
   };
 }
