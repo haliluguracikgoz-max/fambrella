@@ -17,7 +17,5 @@
   "planPaidBody": "سيبدأ Fambrella Plus تلقائيًا بعد لحظات، أو فور عودة الاتصال بالإنترنت.",
   "planOn": "اشتراك Fambrella Plus مفعّل",
   "planOnBody": "ترى العائلة كلها آخر 30 يومًا.",
-  "planOnUntil": "ترى العائلة كلها آخر 30 يومًا.\nالاشتراك مدفوع حتى {date}.",
-  "planManage": "إدارة الاشتراك",
-  "planManagedBy": "من اشترى الاشتراك يديره على Google Play."
+  "planManage": "إدارة الاشتراك"
 }
