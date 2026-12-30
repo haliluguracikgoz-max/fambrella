@@ -353,6 +353,11 @@ void main() {
         find.text('İlaçlar'),
         FbBuild.health ? findsOneWidget : findsNothing,
       );
+      // Medicines and calendar: these ring on the phone itself.
+      expect(
+        find.text('Kendi hatırlatmaların her zaman gelir'),
+        findsNWidgets(FbBuild.health ? 2 : 1),
+      );
     });
 
     testApp('without internet a switch moves at once and is sent later', (

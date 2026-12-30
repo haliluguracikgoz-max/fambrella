@@ -108,7 +108,7 @@ class _DeletePageState extends ConsumerState<DeletePage> {
               (FbIcons.mapPin, l10n.settingsDeleteLocations),
               (FbIcons.chatCircle, l10n.settingsDeleteMessages),
               if (FbBuild.health) (FbIcons.pill, l10n.settingsDeleteHealth),
-              (FbIcons.umbrella, l10n.settingsDeleteSos),
+              (FbIcons.siren, l10n.settingsDeleteSos),
             ]),
             Padding(
               // A row brings 12 of its own.

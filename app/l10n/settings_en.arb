@@ -40,6 +40,9 @@
   "settingsNotifyChat": "Messages",
   "settingsNotifyMeds": "Medicines",
   "settingsNotifyMedsDetail": "Your own reminders always come",
+  "@settingsNotifyMedsDetail": {
+    "description": "Below “Medicines” and “Calendar”: the switch is only for what others do"
+  },
   "settingsNotifyCalendar": "Calendar",
   "settingsNotifyLists": "Lists",
   "settingsNotifyMoods": "Mood",
