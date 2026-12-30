@@ -33,6 +33,11 @@ const LOCALE: Record<Lang, string> = {
 
 export const isRightToLeft = (lang: Lang) => lang === 'ar';
 
+/** Spanish says "e" instead of "y" before this sound: "Ana e Isabel", but "agua y hielo". */
+const SOUND_I = /^\P{L}*h?[iíİ](?![aeoáéó])/iu;
+/** Which of the two it is depends on the name that stands there, so it becomes a value of its own. */
+const withAnd = (text: string) => text.replace(/ y (\{(\w+)\})/g, ' {$2_and} $1');
+
 type Catalog = Map<string, string>;
 
 /** Reads `src/i18n/<lang>/<module>.json`. Keys that start with `@` are descriptions for translators. */
@@ -65,7 +70,8 @@ export function createTranslate(onMissing: (lang: Lang, key: string) => void = (
       if (own === undefined) onMissing(lang, key);
       const text = own ?? catalogs.get('en')?.get(key);
       if (text === undefined) throw new Error(`No text for ${key}`);
-      found = new IntlMessageFormat(text, own === undefined ? LOCALE.en : LOCALE[lang], undefined, {
+      const locale = own === undefined ? LOCALE.en : LOCALE[lang];
+      found = new IntlMessageFormat(lang === 'es' ? withAnd(text) : text, locale, undefined, {
         ignoreTag: true,
       });
       messages.set(id, found);
@@ -93,9 +99,12 @@ export function createTranslate(onMissing: (lang: Lang, key: string) => void = (
 
   const translate: Translate = (to, key, params = {}) => {
     const reader = typeof to === 'string' ? { lang: to, timezone: 'UTC' } : to;
-    const values = Object.fromEntries(
-      Object.entries(params).map(([name, param]) => [name, value(param, reader)]),
-    );
+    const values: Record<string, string | number> = {};
+    for (const [name, param] of Object.entries(params)) {
+      const written = value(param, reader);
+      values[name] = written;
+      if (reader.lang === 'es') values[`${name}_and`] = SOUND_I.test(String(written)) ? 'e' : 'y';
+    }
     return String(message(reader.lang, key).format(values));
   };
   return translate;
