@@ -41,7 +41,6 @@
   "familyInviteOverBody": "الدعوات صالحة لمدة 48 ساعة. ما زال مكان {name} محفوظًا.",
   "familyInviteOverNameless": "الدعوات صالحة لمدة 48 ساعة، ولمرة واحدة.",
   "familyInviteAgain": "تجهيز دعوة جديدة",
-  "familyInviteGone": "لم تعد هذه الدعوة موجودة",
   "familyQr": "رمز الدعوة، يُقرأ بكاميرا الهاتف",
   "familyCodeSpoken": "الرمز: {code}",
   "familySend": "إرسال الدعوة",

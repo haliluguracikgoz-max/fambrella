@@ -32,6 +32,8 @@ const LOCALE: Record<Lang, string> = {
 };
 
 export const isRightToLeft = (lang: Lang) => lang === 'ar';
+/** Between names and things in a row. Arabic has its own. */
+export const comma = (lang: Lang) => (isRightToLeft(lang) ? '، ' : ', ');
 
 /** Spanish says "e" instead of "y" before this sound: "Ana e Isabel", but "agua y hielo". */
 const SOUND_I = /^[^\p{L}\p{N}]*h?[iíİ](?![aeoáéó])/iu;
@@ -55,6 +57,8 @@ export function loadCatalog(lang: Lang): Catalog {
 }
 
 const DAY: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' };
+/** The first of a month is the only day that is not a plain number: "1er mars", "1º de março". The app does the same. */
+const FIRST: Partial<Record<Lang, string>> = { fr: '1er', pt: '1º' };
 const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
 
 export function createTranslate(onMissing: (lang: Lang, key: string) => void = () => {}): Translate {
@@ -86,7 +90,11 @@ export function createTranslate(onMissing: (lang: Lang, key: string) => void = (
       format = new Intl.DateTimeFormat(LOCALE[reader.lang], { ...options, timeZone: reader.timezone });
       dates.set(id, format);
     }
-    return format.format(at);
+    const first = FIRST[reader.lang] ?? '1';
+    return format
+      .formatToParts(at)
+      .map(({ type, value }) => (type === 'day' && value === '1' ? first : value))
+      .join('');
   };
 
   const value = (param: TextParam, reader: Reader): string | number => {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fambrella/features/family/data/gone_family.dart';
 import 'package:fambrella/features/family/ui/contacts_page.dart';
 import 'package:fambrella/features/family/ui/handover_page.dart';
 import 'package:fambrella/features/family/ui/invite_page.dart';
@@ -57,6 +58,7 @@ final familyModule = FeatureModule(
       onPressed: (_, _, member) => callNumber(member.phone!),
     ),
   ],
+  onStart: (ref) async => ref.read(goneFamilyProvider),
 );
 
 String contactsPath(String memberId) => '${Links.person(memberId)}/contacts';

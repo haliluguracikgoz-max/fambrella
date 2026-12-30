@@ -1,6 +1,7 @@
 package online.fambrella.alert.own
 
 import android.content.Context
+import java.time.Instant
 import online.fambrella.alert.Moment
 import online.fambrella.alert.R
 import online.fambrella.alert.own.SosPage.Button
@@ -15,6 +16,7 @@ import online.fambrella.alert.sos.SosRecord
 import online.fambrella.alert.sos.SosRecord.Sms
 import online.fambrella.alert.sos.SosSetup
 import online.fambrella.alert.sos.SosView
+import online.fambrella.alert.ui.ago
 import online.fambrella.alert.ui.isolated
 import online.fambrella.alert.ui.words
 import online.fambrella.core.Face
@@ -47,7 +49,14 @@ internal data class SosPage(
         data object Done : Disc
     }
 
-    data class Person(val key: String, val face: Face, val state: State, val phone: String?) {
+    data class Person(
+        val key: String,
+        val face: Face,
+        val state: State,
+        val phone: String?,
+        /** "Set off 12 minutes ago", where that is no longer new. */
+        val setOff: String? = null,
+    ) {
         enum class State {
             /** Will be told. */
             Meant,
@@ -208,7 +217,7 @@ internal class SosPages(context: Context) {
         val offline = s(R.string.fb_alert_sos_offline).takeIf { !around.online }
         val alarms = r.sms.filter { it.what != Sms.What.Clear }
         return when {
-            coming.size == 1 -> s(R.string.fb_alert_sos_coming_one, coming[0].face.name) to seenLine.takeIf { seen.size > 1 }
+            coming.size == 1 -> s(R.string.fb_alert_sos_coming_one, coming[0].face.name) to (coming[0].setOff ?: seenLine.takeIf { seen.size > 1 })
             coming.isNotEmpty() -> many(R.plurals.fb_alert_sos_coming_many, coming.size) to seenLine.takeIf { seen.size > coming.size }
             seen.isNotEmpty() -> seenLine to null
             SosPlan.someoneKnows(r) -> s(R.string.fb_alert_sos_reached) to null
@@ -262,7 +271,7 @@ internal class SosPages(context: Context) {
             State.Texted -> R.string.fb_alert_state_texted
             State.Unreached -> R.string.fb_alert_state_unreached
         }
-        return "${res.isolated(person.face.name)}: ${s(state)}"
+        return listOfNotNull("${res.isolated(person.face.name)}: ${s(state)}", person.setOff).joinToString(" · ")
     }
 
     /** The family; without one, those outside of it who get a message. */
@@ -289,10 +298,21 @@ internal class SosPages(context: Context) {
                     else -> State.Sending
                 }
             }
-            Person(person.memberId ?: person.name, around.face(person.memberId, person.name), state, phone)
+            Person(person.memberId ?: person.name, around.face(person.memberId, person.name), state, phone, setOff(known?.comingAt, around.now))
         }
+    }
+
+    /** Whoever is in danger must not take an old "coming" for a new one. */
+    private fun setOff(at: Instant?, now: Moment): String? {
+        at ?: return null
+        return if (now.wallMs - at.toEpochMilli() < NEWS_MS) null else s(R.string.fb_alert_sos_set_off, res.ago(at, now))
     }
 
     private fun Around.face(memberId: String?, name: String): Face =
         members.firstOrNull { it.memberId == memberId }?.face ?: Face(name, name.hashCode(), null)
+
+    private companion object {
+        /** So long it is as if it had been said just now. */
+        const val NEWS_MS = 120_000L
+    }
 }

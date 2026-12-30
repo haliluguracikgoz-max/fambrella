@@ -34,6 +34,17 @@ export type PersonalEvent = {
 }[keyof ScreenEvents];
 export type ScreenEvent = PersonalEvent & { familyId: string };
 
+declare module './neighbour.ts' {
+  interface NeighbourNews {
+    'screens.members': { memberIds: string[]; event: ScreenEvent; at: string };
+    'screens.person': { userId: string; event: PersonalEvent; at: string };
+    /** Something happened that was too long to be told: they connect anew and look at everything. */
+    'screens.again': { memberIds: string[] } | { userId: string };
+    'screens.follow': { userIds: string[] };
+    'screens.close': { sessionIds: string[] };
+  }
+}
+
 export interface Screens {
   /**
    * After the surrounding transaction is stored. Members without an open screen are skipped. Whoever has left hears
@@ -137,7 +148,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
   };
   const tell = (
     receivers: Set<Screen>,
-    { type, familyId, at, data }: PersonalEvent & { familyId: string | null; at: Date },
+    { type, familyId, at, data }: PersonalEvent & { familyId: string | null; at: Date | string },
   ) => {
     if (receivers.size === 0) return;
     const text = JSON.stringify({ id: crypto.randomUUID(), type, familyId, at, data });
@@ -201,36 +212,70 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
     }
   };
 
-  ctx.bus.on('member.joined', ({ userId }) => follow(userId));
-  ctx.bus.on('member.left', ({ userId }) => follow(userId));
+  const followAll = async (userIds: string[]) => {
+    for (const userId of new Set(userIds)) await follow(userId);
+  };
+  const followEverywhere = async (userIds: string[]) => {
+    await followAll(userIds);
+    await ctx.neighbour.tell('screens.follow', { userIds });
+  };
+  const closeAll = (some: Iterable<Screen>, code: number, reason: string) => {
+    for (const screen of some) close(screen, code, reason);
+  };
+  const closeSessions = (sessionIds: string[]) =>
+    closeAll(
+      [...screens].filter((screen) => sessionIds.includes(screen.sessionId)),
+      CLOSE.unauthorized,
+      'signed out',
+    );
+
+  ctx.bus.on('member.joined', ({ userId }) => followEverywhere([userId]));
+  ctx.bus.on('member.left', ({ userId }) => followEverywhere([userId]));
+
+  ctx.neighbour.on('screens.members', ({ memberIds, event, at }) =>
+    tell(new Set(listening(memberIds, event.type)), { ...event, at }),
+  );
+  ctx.neighbour.on('screens.person', ({ userId, event, at }) =>
+    tell(new Set(ofUser(userId)), { ...event, familyId: null, at }),
+  );
+  ctx.neighbour.on('screens.again', (whose) => {
+    const some = 'userId' in whose ? ofUser(whose.userId) : listening(whose.memberIds, 'sos.changed');
+    closeAll(new Set(some), CLOSE.restart, 'look again');
+  });
+  ctx.neighbour.on('screens.follow', ({ userIds }) => followAll(userIds));
+  ctx.neighbour.on('screens.close', ({ sessionIds }) => closeSessions(sessionIds));
 
   return {
     toMembers(memberIds, event) {
       const at = ctx.clock.now();
       // Also whoever listens now and no longer afterwards: that an SOS is over is the last thing they hear.
       const before = listening(memberIds, event.type);
-      void ctx.afterCommit(() =>
-        tell(new Set([...before, ...listening(memberIds, event.type)]), { ...event, at }),
-      );
+      void ctx.afterCommit(async () => {
+        tell(new Set([...before, ...listening(memberIds, event.type)]), { ...event, at });
+        const news = { memberIds, event, at: at.toISOString() };
+        if (!(await ctx.neighbour.tell('screens.members', news)))
+          await ctx.neighbour.tell('screens.again', { memberIds });
+      });
     },
 
     toPerson(userId, event) {
       const at = ctx.clock.now();
-      void ctx.afterCommit(() => tell(new Set(ofUser(userId)), { ...event, familyId: null, at }));
+      void ctx.afterCommit(async () => {
+        tell(new Set(ofUser(userId)), { ...event, familyId: null, at });
+        const news = { userId, event, at: at.toISOString() };
+        if (!(await ctx.neighbour.tell('screens.person', news)))
+          await ctx.neighbour.tell('screens.again', { userId });
+      });
     },
 
     follow(userIds) {
-      const all = async () => {
-        for (const userId of new Set(userIds)) await follow(userId);
-      };
-      ctx.background.add(ctx.afterCommit(all));
+      ctx.background.add(ctx.afterCommit(() => followEverywhere(userIds)));
     },
 
     close(sessionIds) {
-      void ctx.afterCommit(() => {
-        for (const screen of screens) {
-          if (sessionIds.includes(screen.sessionId)) close(screen, CLOSE.unauthorized, 'signed out');
-        }
+      void ctx.afterCommit(async () => {
+        closeSessions(sessionIds);
+        await ctx.neighbour.tell('screens.close', { sessionIds });
       });
     },
 
@@ -283,7 +328,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
     },
     connected: () => screens.size,
     shutdown() {
-      for (const screen of screens) close(screen, CLOSE.restart, 'restart');
+      closeAll([...screens], CLOSE.restart, 'restart');
     },
   };
 }
