@@ -44,6 +44,18 @@ Tried with German at 130 %, with "Maximilian-Alexander" and "Büyükanneannem Ne
 - **Faces to choose from**: up to six from margin to margin, more run off the edge, 12 apart, the chosen ones first.
 - **The canopy** does not get smaller panels. It turns, the order never changes, and whoever is in an emergency is turned to the middle.
 
+## Arabic
+
+One page of every kind is drawn (`-ar`, sheet `group-9`): home, a person, the family chat, a day, SOS, the big buttons, the settings, the health card on the locked phone.
+
+- **Everything turns around**: the order in the canopy, bars, rows, tabs, chips, bubbles, sliders, the arrow back and the swipe to the day before. Which icons turn with it is written in `FbIcons`.
+- **What does not**: the map and all that lies on it; the ring around SOS and every clock, they run clockwise everywhere; the word SOS and the word mark; and **the voice bar**, with play at the left, the wave running to the right and the length at the right, because sound runs the same way in every language.
+- **Digits are western**: 112, times, telephone numbers and codes look the same on every phone of a family.
+- **What is dialled, typed or read out to somebody stands from left to right in itself** (`FbFormat.isolate`): numbers, codes, e-mail addresses, coordinates and the **blood group**. Without it "A Rh+" turns into "+A Rh" on the health card.
+- **Sentences without a verb** fit everybody: "محمد في مكانين أمس", "نرمين على علم بكل تغيير تجريه", "من كبار العائلة" instead of "أحد كبار العائلة".
+- **Short units in lists** as CLDR has them, "29 د", "8 س 34 د". The words written out are for screen readers.
+- **IBM Plex Sans Arabic also stands outside the app**, on the health card, the full-screen alerts and the widgets. Otherwise Android takes its own Arabic, which looks like another product.
+
 ## f-family, the first minutes
 
 One umbrella leads through all of it (`FbUmbrella`: three panels of 120, arch 22 deep, ribs that lean in by 0.55; the same drawing as the canopy, hanging lower). It opens on the welcome screen, holds your own panel as soon as you have a name, fills with the family, and in the end goes up and is the canopy of home. Between two steps it moves with 350 ms, faces come in with the soft spring, with reduced motion it fades. Titles sit where the thumb is, the button is always in the same place, 32 from the lower edge. Every page has a way back except the first and the last.

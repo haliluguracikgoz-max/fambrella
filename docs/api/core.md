@@ -81,7 +81,7 @@ Presence = {
 
 | Call | Who | |
 |---|---|---|
-| `POST /families/:fid/invites` `{role, name?, relation?, email?}` | admin | `Invite`; every role except *owner* and *admin*; with `name` a member with status `invited` is prepared; with `email` the invitation is mailed |
+| `POST /families/:fid/invites` `{role, name?, relation?, email?, guardian?}` | admin | `Invite`; every role except *owner* and *admin*; for *child* `guardian: true` is required (400 without): the caller says that they are the parent or guardian, and who said so and when is kept as long as the member; with `name` a member with status `invited` is prepared; with `email` the invitation is mailed |
 | `GET /families/:fid/invites`, `DELETE /families/:fid/invites/:id` | admin | withdrawing also removes the prepared member |
 | `GET /invites/:code` | public, strictly rate limited | `{valid: true, familyName, inviterName, role, memberName}`; used, expired, withdrawn and unknown ones all answer `{valid: false}` and nothing else |
 | `POST /invites/:code/accept` `{displayName?, mode: 'precise'\|'approximate'\|'off'}` (towards everybody; for only some of them the app joins with `off` and then sends `PUT /shares/:memberId` for each one, because nobody knows a member id before joining) | signed in | `FamilyState`; 422 `invite_invalid`; 409 for somebody who is already a member, the invite stays unused |

@@ -22,7 +22,7 @@ export const views = {
   circle: { center: [29.0318, 41.0352], zoom: Z.circle, padding: { top: 138, bottom: 270, left: 0, right: 0 }, spots: { nermin: [29.0318, 41.0352] } },
   kemal: { center: places.grove, zoom: 14.2, padding: { top: 170, bottom: 440, left: 0, right: 0 }, spots: { kemal: places.grove } },
   mine: { center: [29.0330, 40.9905], zoom: Z.mine, padding: { top: 60, bottom: 440, left: 0, right: 0 }, spots: { ayse: [29.0330, 40.9905] } },
-  day: { center: [28.9945, 41.0030], zoom: 11.5, padding: { top: 100, bottom: 420, left: 0, right: 0 }, spots: way },
+  day: { center: [28.9945, 41.0030], zoom: 11.5, padding: { top: 100, bottom: 420, left: 0, right: 0 }, langs: ['tr', 'ar'], spots: way },
   alone: { center: places.home, zoom: 14.35, padding: { top: 200, bottom: 330, left: 0, right: 0 }, spots: { ayse: places.home } },
 };
 
@@ -206,7 +206,7 @@ const sharingChild = (k) => {
 
 /* ---------------------------------------------------------------- a day */
 
-const days = (k, on, { plus = false } = {}) => `<div class="days">${[k.t('Bugün', 'Today'), k.t('Dün', 'Yesterday'), ...(plus ? [k.t('Pzt 28', 'Mon 28'), k.t('Paz 27', 'Sun 27'), k.t('Cmt 26', 'Sat 26')] : [])].map((w, i) => k.chip(w, { on: i === on })).join('')}${plus ? '' : `<a class="label soft">${k.t('Plus ile 30 gün', '30 days with Plus')}</a>`}</div>`;
+const days = (k, on, { plus = false } = {}) => `<div class="days">${[k.t('Bugün', 'Today', 'اليوم'), k.t('Dün', 'Yesterday', 'أمس'), ...(plus ? [k.t('Pzt 28', 'Mon 28'), k.t('Paz 27', 'Sun 27'), k.t('Cmt 26', 'Sat 26')] : [])].map((w, i) => k.chip(w, { on: i === on })).join('')}${plus ? '' : `<a class="label soft">${k.t('Plus ile 30 gün', '30 days with Plus', '30 يومًا مع Plus')}</a>`}</div>`;
 const track = (view, ids, { width = 4 } = {}) => { const s = spots(view), points = ids.map((id) => (s[id] ?? [0, 0]).join(',')).join(' '); return [['var(--card)', width + 4], ['var(--ink)', width]].map(([c, w]) => `<polyline points="${points}" stroke="${c}" stroke-width="${w}"/>`).join(''); };
 
 const history = (k) => {
@@ -215,15 +215,15 @@ const history = (k) => {
     ${[at('c3'), at('d0')].map(([x, y]) => `<span class="loose-end" style="left:${x}px;top:${y}px"></span>`).join('')}<span class="spot" style="left:${at('a0')[0]}px;top:${at('a0')[1]}px">${k.icon('house', { size: 16 })}</span>${k.marker('mehmet', { x: at('b1')[0], y: at('b1')[1], lit: true })}`;
   return over(k, mapWith(k.map('day'), lines), `
     <div style="padding-top:4px">${days(k, 1)}</div>
-    <h1 class="title" style="padding:16px 20px 8px">${t('Mehmet dün 2 yerdeydi', 'Mehmet was at 2 places')}</h1>
-    <div style="height:240px;margin-bottom:24px;overflow:hidden">${[
-      { when: '18:41', what: t('Ev', 'Home') },
-      { when: '18:12', what: t('Araçla 3,4 km', 'By vehicle, 3.4 km'), value: t('29 dk', '29 min'), quiet: true },
-      { when: '17:56', what: t('Kayıt yok', 'No record'), value: t('16 dk', '16 min'), quiet: true },
-      { when: '17:38', what: t('Yürüyerek 1,2 km', 'On foot, 1.2 km'), value: t('18 dk', '18 min'), quiet: true },
-      { when: '09:04', what: t('İş', 'Work'), value: t('8 sa 34 dk', '8 hr 34 min'), lit: true },
-      { when: '08:12', what: t('Araçla 6,9 km', 'By vehicle, 6.9 km'), value: t('52 dk', '52 min'), quiet: true },
-      { when: t('Gece', 'Night'), what: t('Ev', 'Home') },
+    <h1 class="title" style="padding:16px 20px 8px">${t('Mehmet dün 2 yerdeydi', 'Mehmet was at 2 places', 'محمد في مكانين أمس')}</h1>
+    <div style="height:264px;overflow:hidden">${[
+      { when: '18:41', what: t('Ev', 'Home', 'البيت') },
+      { when: '18:12', what: t('Araçla 3,4 km', 'By vehicle, 3.4 km', 'بالمركبة، 3.4 كم'), value: t('29 dk', '29 min', '29 د'), quiet: true },
+      { when: '17:56', what: t('Kayıt yok', 'No record', 'لا يوجد سجل'), value: t('16 dk', '16 min', '16 د'), quiet: true },
+      { when: '17:38', what: t('Yürüyerek 1,2 km', 'On foot, 1.2 km', 'مشيًا، 1.2 كم'), value: t('18 dk', '18 min', '18 د'), quiet: true },
+      { when: '09:04', what: t('İş', 'Work', 'العمل'), value: t('8 sa 34 dk', '8 hr 34 min', '8 س 34 د'), lit: true },
+      { when: '08:12', what: t('Araçla 6,9 km', 'By vehicle, 6.9 km', 'بالمركبة، 6.9 كم'), value: t('52 dk', '52 min', '52 د'), quiet: true },
+      { when: t('Gece', 'Night', 'الليل'), what: t('Ev', 'Home', 'البيت') },
     ].map(timeRow).join('')}</div>`);
 };
 
