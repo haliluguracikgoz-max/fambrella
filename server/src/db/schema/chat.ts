@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   index,
   integer,
@@ -14,14 +15,18 @@ import { at, choice, id, oneOf } from '../columns.ts';
 import { families, members } from './families.ts';
 import { media } from './media.ts';
 
-export const CONVERSATION_KINDS = ['family', 'private'] as const;
+export const CONVERSATION_KINDS = ['family', 'direct'] as const;
 export const MESSAGE_KINDS = ['text', 'quick', 'voice'] as const;
 
-/** One for the whole family and one per pair. For a pair `memberA` is the smaller id, so there is only one. */
+/**
+ * One for the whole family, with the id of the family, and one per pair, with an id made from the two members (see
+ * `directId`). For a pair `memberA` is the smaller id. So there is only one of each, and a phone knows the id before it
+ * has reached us.
+ */
 export const conversations = pgTable(
   'conversations',
   {
-    id: id(),
+    id: uuid('id').primaryKey(),
     familyId: uuid('family_id')
       .notNull()
       .references(() => families.id, { onDelete: 'cascade' }),
@@ -32,17 +37,13 @@ export const conversations = pgTable(
     lastMessageAt: at('last_message_at'),
   },
   (t) => [
-    uniqueIndex('conversations_family_key')
-      .on(t.familyId)
-      .where(sql`${t.kind} = 'family'`),
-    uniqueIndex('conversations_pair_key')
-      .on(t.memberA, t.memberB)
-      .where(sql`${t.kind} = 'private'`),
+    index('conversations_family_idx').on(t.familyId),
+    index('conversations_member_a_idx').on(t.memberA),
     index('conversations_member_b_idx').on(t.memberB),
     oneOf('conversations_kind_check', t.kind, CONVERSATION_KINDS),
     check(
       'conversations_pair_check',
-      sql`(${t.kind} = 'family' and num_nonnulls(${t.memberA}, ${t.memberB}) = 0) or (${t.kind} = 'private' and ${t.memberA} < ${t.memberB})`,
+      sql`(${t.kind} = 'family' and ${t.id} = ${t.familyId} and num_nonnulls(${t.memberA}, ${t.memberB}) = 0) or (${t.kind} = 'direct' and ${t.memberA} < ${t.memberB})`,
     ),
   ],
 );
@@ -61,25 +62,27 @@ export const messages = pgTable(
     kind: choice('kind', MESSAGE_KINDS).notNull(),
     /** Null for voice, and for a message deleted for everyone. */
     body: text('body'),
+    /** Null once the recording is gone. */
     mediaId: uuid('media_id').references(() => media.id, { onDelete: 'set null' }),
     voiceMs: integer('voice_ms'),
     /** Loudness from 0 to 100, for the waveform. */
     voiceWave: smallint('voice_wave').array(),
+    /** Never twice the same in a conversation, so "read up to this moment" is exact. */
     sentAt: at('sent_at').notNull(),
     deletedAt: at('deleted_at'),
   },
   (t) => [
-    index('messages_conversation_idx').on(t.conversationId, t.sentAt.desc(), t.id.desc()),
+    uniqueIndex('messages_order_key').on(t.conversationId, t.sentAt.desc()),
     index('messages_from_idx').on(t.fromId),
-    index('messages_media_idx').on(t.mediaId),
+    uniqueIndex('messages_media_key').on(t.mediaId),
     oneOf('messages_kind_check', t.kind, MESSAGE_KINDS),
   ],
 );
 export type MessageRow = typeof messages.$inferSelect;
 
-/** Everything up to these moments has reached, or was read by, the member. */
-export const conversationMarks = pgTable(
-  'conversation_marks',
+/** How one member has a conversation. No row: nothing has reached them yet, and nothing is set. */
+export const conversationMembers = pgTable(
+  'conversation_members',
   {
     conversationId: uuid('conversation_id')
       .notNull()
@@ -87,12 +90,16 @@ export const conversationMarks = pgTable(
     memberId: uuid('member_id')
       .notNull()
       .references(() => members.id, { onDelete: 'cascade' }),
+    /** Everything up to this moment is on one of their phones. */
     deliveredUpTo: at('delivered_up_to'),
     readUpTo: at('read_up_to'),
+    muted: boolean('muted').notNull().default(false),
+    /** Since when they have blocked the other one. */
+    blockedAt: at('blocked_at'),
   },
   (t) => [
     primaryKey({ columns: [t.conversationId, t.memberId] }),
-    index('conversation_marks_member_idx').on(t.memberId),
+    index('conversation_members_member_idx').on(t.memberId),
   ],
 );
 
