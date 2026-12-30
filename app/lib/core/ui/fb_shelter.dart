@@ -62,7 +62,9 @@ class FbShelter extends StatelessWidget {
   /// Room below the middle, with the ring of a hold button.
   static const _below = size / 2 + 14;
   static const _width = 2 * (_radius + _face / 2);
-  static const _above = _radius + _face / 2;
+
+  /// Room above the middle: also for the finger on the topmost face.
+  static const _above = _radius + _touch / 2;
 
   @override
   Widget build(BuildContext context) {

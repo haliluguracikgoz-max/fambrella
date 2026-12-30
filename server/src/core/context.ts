@@ -1,11 +1,14 @@
 import { createAccess } from './access.ts';
 import { createActions } from './actions.ts';
+import { createAlarms } from './alarms.ts';
 import { createBackground } from './background.ts';
 import { createBus } from './bus.ts';
 import { createCleanup } from './cleanup.ts';
 import type { Ctx } from './ctx.ts';
 import { openDatabase, type Database } from './db.ts';
+import type { Dev } from './dev.ts';
 import { createDeviceConfig } from './deviceConfig.ts';
+import { createEmergencies } from './emergencies.ts';
 import type { Env } from './env.ts';
 import { createFeed } from './feed.ts';
 import { createTranslate } from './i18n.ts';
@@ -33,9 +36,13 @@ export interface Parts {
   env: Env;
   log: Logger;
   clock: Clock;
+  /** For what is counted in real seconds at the other end of a connection. Never moved by hand. */
+  steady: Clock;
   mail: MailTransport;
   files: FileStore;
   maxConnections?: number;
+  /** Only in development. */
+  dev?: Pick<Dev, 'setTime' | 'mails'> | null;
 }
 
 /** The context for the modules, and the handles that only whoever runs the server needs. */
@@ -51,7 +58,8 @@ export interface Server {
  * Services are made one after the other and keep `ctx`, not each other. They may only register something while they
  * are made; the others are there when the first request comes.
  */
-export function createServer({ env, log, clock, mail, files, maxConnections = 20 }: Parts): Server {
+export function createServer(parts: Parts): Server {
+  const { env, log, clock, steady, mail, files, maxConnections = 20, dev = null } = parts;
   const database = openDatabase(env.DATABASE_URL, log, { maxConnections });
   const { db, afterCommit } = database;
   const jobs = createJobs({ database, clock, log });
@@ -76,18 +84,21 @@ export function createServer({ env, log, clock, mail, files, maxConnections = 20
   ctx.grants = createGrants(ctx);
   ctx.positions = createPositions(ctx);
   ctx.live = createLive(ctx);
+  ctx.emergencies = createEmergencies(ctx);
   ctx.phones = createPhones(ctx);
   ctx.presence = createPresence(ctx);
   ctx.deviceConfig = createDeviceConfig(ctx);
-  const link = createLink(ctx);
+  const link = createLink(ctx, steady);
   ctx.link = link;
   ctx.actions = createActions(ctx);
   ctx.notify = createNotify(ctx);
-  const screens = createScreens(ctx);
+  ctx.alarms = createAlarms(ctx);
+  const screens = createScreens(ctx, steady);
   ctx.ws = screens;
   ctx.feed = createFeed(ctx);
   ctx.media = createMedia(ctx, files);
   ctx.mailer = createMailer(ctx, mail);
   ctx.plan = createPlans(ctx);
+  ctx.dev = dev && { ...dev, jobs, unconfirmed: () => link.unconfirmed() };
   return { ctx, database, jobs, link, screens };
 }

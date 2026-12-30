@@ -91,6 +91,8 @@
   "corePreviousMonth": "Mês anterior",
   "coreNextMonth": "Próximo mês",
   "coreCodeField": "Código",
+  "corePaste": "Colar",
+  "coreNoCodeCopied": "Não há nenhum código no texto copiado",
   "coreMenuFamily": "Família",
   "coreMenuSafety": "Segurança",
   "coreMenuDaily": "Dia a dia",

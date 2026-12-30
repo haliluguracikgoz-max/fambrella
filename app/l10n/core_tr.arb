@@ -91,6 +91,8 @@
   "corePreviousMonth": "Önceki ay",
   "coreNextMonth": "Sonraki ay",
   "coreCodeField": "Kod",
+  "corePaste": "Yapıştır",
+  "coreNoCodeCopied": "Kopyaladığın metinde kod yok",
   "coreMenuFamily": "Aile",
   "coreMenuSafety": "Güvenlik",
   "coreMenuDaily": "Her gün",

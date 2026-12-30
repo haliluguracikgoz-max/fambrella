@@ -57,6 +57,7 @@
                 <data android:pathPrefix="/timers/" />
                 <data android:path="/home" />
                 <data android:path="/today" />
+                <data android:path="/health" />
                 <data android:path="/protection" />
                 <data android:path="/sharing" />
                 <data android:path="/devices" />

@@ -70,7 +70,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 - When nothing has been heard for **45 min** the person shows as unreachable; the close contacts are told if that is switched on for this person (**off**). While inactivity (6) is on for the person they are always told, during its hours: a phone that says nothing cannot notice a fall either. Somebody whose last device was signed out is unreachable from that moment.
 
 ## 11. Approximate or timed sharing
-- Per person: exact, approximate or off. Approximate shows a circle of about 1.5 km that does not move with small changes and is the same for everybody who sees it, so the true point cannot be worked out, not even by comparing.
+- Per person: exact, approximate or off. Approximate shows a circle with a radius of about 1.5 km that does not move with small changes and is the same for everybody who sees it, so the true point cannot be worked out, not even by comparing.
 - Any of the three can be set for a while: 1 hour, 4 hours, until tonight, or a chosen time, and returns by itself to the earlier setting.
 
 ## 12. Trips

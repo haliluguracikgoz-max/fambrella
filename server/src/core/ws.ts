@@ -6,7 +6,7 @@ import type { Sighting } from './positions.ts';
 import type { Presence } from './presence.ts';
 import { Id } from './shapes.ts';
 import type { Peer, Socket } from './socket.ts';
-import { plus } from './time.ts';
+import { plus, type Clock } from './time.ts';
 
 /**
  * What open screens are told, by type. Most events only say what changed and the screen fetches it. A module adds its
@@ -70,7 +70,8 @@ interface Screen {
   watching: Set<string>;
 }
 
-export function createScreens(ctx: Ctx): Screens & ScreenServer {
+/** `steady` is never moved by hand, because whoever has to say `auth` counts real seconds. */
+export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
   const screens = new Set<Screen>();
   const byMember = new Map<string, Set<Screen>>();
 
@@ -177,7 +178,7 @@ export function createScreens(ctx: Ctx): Screens & ScreenServer {
       const screen: Screen = {
         socket,
         open: true,
-        authBy: plus(ctx.clock.now(), '10s').getTime(),
+        authBy: plus(steady.now(), '10s').getTime(),
         userId: '',
         sessionId: '',
         memberIds: new Set(),
@@ -207,7 +208,7 @@ export function createScreens(ctx: Ctx): Screens & ScreenServer {
     },
 
     tick() {
-      const now = ctx.clock.now().getTime();
+      const now = steady.now().getTime();
       for (const screen of screens) {
         if (screen.authBy !== null && screen.authBy <= now)
           close(screen, CLOSE.unauthorized, 'auth expected');

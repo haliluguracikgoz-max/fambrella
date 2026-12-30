@@ -42,7 +42,9 @@ final featureModules = <FeatureModule>[
   timersModule,
   safetyModule,
   protectionModule,
-  if (FbBuild.health) ...[medsModule, healthModule, moodModule],
+  // Without health it still has the emergency card, see its module.
+  healthModule,
+  if (FbBuild.health) ...[medsModule, moodModule],
   chatModule,
   calendarModule,
   listsModule,

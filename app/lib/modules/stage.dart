@@ -11,6 +11,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 enum AppStage {
   signedOut,
 
+  /// The server wants a new code from the person of this phone. Nothing is forgotten,
+  /// and SOS works all the while.
+  signInAgain,
+
   /// Signed in, but we do not know the families yet.
   opening,
   noFamily,
@@ -25,8 +29,10 @@ enum AppStage {
 
 final stageProvider = Provider<AppStage>((ref) {
   final session = ref.watch(sessionProvider);
-  if (session is! SignedIn) return AppStage.signedOut;
-  final memberships = session.memberships;
+  if (session is SignedOut) {
+    return session.before == null ? AppStage.signedOut : AppStage.signInAgain;
+  }
+  final memberships = (session as SignedIn).memberships;
   if (memberships == null) return AppStage.opening;
   if (memberships.isEmpty) return AppStage.noFamily;
   if (!ref.watch(setupDoneProvider)) return AppStage.setup;
@@ -68,6 +74,8 @@ String? gate(AppStage stage, String path) {
     case AppStage.signedOut:
       final fits = under(Links.welcome) || under(Links.signIn) || isInvite;
       return fits ? null : Links.welcome;
+    case AppStage.signInAgain:
+      return under(Links.signIn) || isInvite ? null : Links.signIn;
     case AppStage.opening:
       return path == Links.opening ? null : Links.opening;
     case AppStage.noFamily:

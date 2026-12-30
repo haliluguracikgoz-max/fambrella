@@ -91,6 +91,8 @@
   "corePreviousMonth": "الشهر السابق",
   "coreNextMonth": "الشهر التالي",
   "coreCodeField": "الرمز",
+  "corePaste": "لصق",
+  "coreNoCodeCopied": "لا يوجد رمز في النص المنسوخ",
   "coreMenuFamily": "العائلة",
   "coreMenuSafety": "السلامة",
   "coreMenuDaily": "الحياة اليومية",

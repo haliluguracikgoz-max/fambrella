@@ -1,3 +1,4 @@
+import 'package:fambrella/app/gone_page.dart';
 import 'package:flutter/material.dart';
 
 import '../support/app.dart';
@@ -11,7 +12,9 @@ void main() {
 
   testApp('a feature that is left out registers nothing', (tester, app) async {
     await app.open(tester);
-    expect(names(app).containsAll({'meds', 'health', 'mood'}), FbBuild.health);
+    expect(names(app).contains('meds'), FbBuild.health);
+    expect(names(app).contains('mood'), FbBuild.health);
+    expect(names(app), contains('health'), reason: 'the emergency card stays');
     expect(names(app).contains('plan'), FbBuild.plus);
 
     for (final (path, isThere) in [
@@ -20,7 +23,8 @@ void main() {
     ]) {
       app.router.go(path);
       await tester.pump(const Duration(seconds: 1));
-      expect(find.byType(FbGone), isThere ? findsNothing : findsOneWidget);
+      final page = find.byType(GonePage);
+      expect(page, isThere ? findsNothing : findsOneWidget, reason: path);
     }
   });
 
@@ -36,14 +40,10 @@ void main() {
   });
 
   test('links to what is left out lead nowhere', () {
-    for (final link in [
-      Links.health,
-      Links.healthConsent,
-      Links.mood,
-      Links.med('a1'),
-    ]) {
+    for (final link in [Links.healthConsent, Links.mood, Links.med('a1')]) {
       expect(Links.isKnown(link), FbBuild.health, reason: link);
     }
+    expect(Links.isKnown(Links.health), isTrue);
   });
 
   test('without health there are helpers, not caregivers', () {

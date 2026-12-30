@@ -11,7 +11,6 @@
                 <data android:scheme="https" />
                 <data android:host="${siteHost}" />
                 <data android:pathPrefix="/meds/" />
-                <data android:path="/health" />
                 <data android:path="/consent/health" />
                 <data android:path="/mood" />
             </intent-filter>

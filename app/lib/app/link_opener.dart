@@ -40,9 +40,10 @@ class LinkOpener {
     final stage = _ref.read(stageProvider);
     final isIn = stage == AppStage.ready || stage == AppStage.simple;
     if (!isIn && gate(stage, path) != null) return;
-    if (stage == AppStage.signedOut && !_worksSignedOut(path)) return;
+    final isOut = stage == AppStage.signedOut || stage == AppStage.signInAgain;
+    if (isOut && !_worksSignedOut(path)) return;
     // An invitation is looked at first and accepted after signing in: keep it.
-    if (stage != AppStage.signedOut) _waiting = null;
+    if (!isOut) _waiting = null;
     _show(path);
   }
 

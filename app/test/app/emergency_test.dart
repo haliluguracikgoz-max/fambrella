@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 import '../support/app.dart';
 
 /// The one button of this app that has to work, on the real page and in the real app.

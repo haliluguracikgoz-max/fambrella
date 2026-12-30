@@ -66,6 +66,9 @@ class FakeCore with _Unknown implements FbCore {
   DeviceSession? session;
   String? language;
   String? launchLink;
+
+  /// The server has ended this phone, and the native side has cleared itself.
+  bool isEndedElsewhere = false;
   Map<String, dynamic>? lastConfig;
   List<LinkDiaryEntry> diary = [];
 
@@ -83,6 +86,7 @@ class FakeCore with _Unknown implements FbCore {
   Future<void> configure(DeviceSession session) async {
     calls.add('configure');
     this.session = session;
+    isEndedElsewhere = false;
     language = session.lang;
   }
 
@@ -103,6 +107,9 @@ class FakeCore with _Unknown implements FbCore {
     calls.add('clear');
     session = null;
   }
+
+  @override
+  Future<bool> signedOutElsewhere() async => isEndedElsewhere;
 
   @override
   Future<Map<String, dynamic>?> config() async => lastConfig;

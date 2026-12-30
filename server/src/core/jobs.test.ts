@@ -16,6 +16,15 @@ ctx.jobs.handle('test.step', async ({ name }) => {
 const plan = (key: string, wait: Parameters<typeof plus>[1], name = key) =>
   ctx.jobs.schedule({ key, kind: 'test.step', runAt: plus(clock.now(), wait), payload: { name } });
 
+/** Holds a handler until the test lets it go on. */
+function gate() {
+  let release = () => {};
+  const stuck = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { stuck, release: () => release() };
+}
+
 afterEach(() => {
   done.length = 0;
   work = async () => {};
@@ -125,5 +134,78 @@ describe('jobs', () => {
 
     await Promise.all([kit.server.jobs.runDue(), other.runDue()]);
     expect(seen.sort()).toEqual(Array.from({ length: 20 }, (_, i) => `shared:${i}`).sort());
+  });
+
+  test('what a dead server had begun is taken over at once, and what it does after that counts no more', async () => {
+    const { id } = await kit.user('Can');
+    const rename = async (name: string) => {
+      await ctx.db.update(users).set({ displayName: name }).where(eq(users.id, id));
+    };
+    const dying = createJobs({ database: kit.server.database, clock, log: ctx.log });
+    const { stuck, release } = gate();
+    let began = 0;
+    dying.handle('test.step', async () => {
+      began += 1;
+      await stuck;
+      await rename('by the dead one');
+    });
+    await plan('orphan', '0s');
+    const last = dying.runDue();
+    await expect.poll(() => began).toBe(1);
+    work = async () => rename('by the new one');
+    await kit.server.jobs.runDue();
+    expect(done).toEqual([]);
+
+    await kit.server.jobs.takeOver();
+    await kit.server.jobs.runDue();
+    expect(done).toEqual(['orphan']);
+    release();
+    await last;
+    const [person] = await ctx.db.select().from(users).where(eq(users.id, id));
+    expect(person?.displayName).toBe('by the new one');
+  });
+
+  test('one that is cancelled or planned anew while it runs leaves nothing behind', async () => {
+    const { id } = await kit.user('Can');
+    const changes = [() => ctx.jobs.cancel('trip'), () => plan('trip:late', '1h', 'anew')];
+    for (const change of changes) {
+      const { stuck, release } = gate();
+      let hasBegun = false;
+      work = async (name) => {
+        if (name === 'anew') return;
+        hasBegun = true;
+        await stuck;
+        await ctx.db.update(users).set({ displayName: 'too late' }).where(eq(users.id, id));
+      };
+      await plan('trip:late', '0s');
+      const running = kit.server.jobs.runDue();
+      await expect.poll(() => hasBegun).toBe(true);
+      await change();
+      release();
+      await running;
+      const [person] = await ctx.db.select().from(users).where(eq(users.id, id));
+      expect(person?.displayName).not.toBe('too late');
+    }
+    done.length = 0;
+    await clock.advance('1h');
+    expect(done).toEqual(['anew']);
+  });
+
+  test('one that takes longer than its lease is not started a second time by the same server', async () => {
+    const { stuck, release } = gate();
+    let began = 0;
+    work = async () => {
+      began += 1;
+      await stuck;
+    };
+    await plan('slow', '0s');
+    const first = kit.server.jobs.runDue();
+    await expect.poll(() => began).toBe(1);
+    clock.set(plus(clock.now(), '10m'));
+    await kit.server.jobs.runDue();
+    release();
+    await first;
+    expect(began).toBe(1);
+    expect(done).toEqual(['slow']);
   });
 });

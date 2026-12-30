@@ -28,6 +28,10 @@ export interface ActionCall<A extends ActionName> {
   input: string | null;
   /** When it was pressed; the phone may have been offline since. */
   at: Date;
+  /** The device it was pressed on. */
+  deviceId: string;
+  /** Of this button. What grew out of a press can take its id from it, see `help` in `docs/api/device.md`. */
+  token: string;
 }
 /** A sentence to show after the press, for example "Kaydedildi". */
 export type ActionAnswer = { message: Text } | void;
@@ -92,14 +96,15 @@ export function createActions(ctx: Ctx): Actions {
       return ctx.db.transaction(async (tx) => {
         const [first] = await tx
           .insert(actionUses)
-          .values({ key: useKey, memberId, usedAt: now })
+          .values({ key: useKey, userId: device.userId, usedAt: now })
           .onConflictDoNothing()
           .returning({ key: actionUses.key });
         if (!first) {
           const [earlierUse] = await tx.select().from(actionUses).where(eq(actionUses.key, useKey));
           return earlierUse?.message ?? null;
         }
-        const answer = await handler({ me, payload: payload as never, input, at: pressedAt });
+        const press = { input, at: pressedAt, deviceId: device.id, token };
+        const answer = await handler({ me, payload: payload as never, ...press });
         if (!answer) return null;
         const message = ctx.t(device, answer.message.key, answer.message.params);
         await tx.update(actionUses).set({ message }).where(eq(actionUses.key, useKey));

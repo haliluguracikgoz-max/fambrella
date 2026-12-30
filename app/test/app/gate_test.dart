@@ -198,6 +198,12 @@ void main() {
     expect(app.phone.core.openLink, Links.home);
   });
 
+  test('SOS works while the server wants a new code', () {
+    expect(gate(AppStage.signInAgain, Links.emergency), isNull);
+    expect(gate(AppStage.signInAgain, Links.sos('1')), isNull);
+    expect(gate(AppStage.signInAgain, Links.home), Links.signIn);
+  });
+
   testApp('SOS works on the sign-in page', me: null, (tester, app) async {
     await app.open(tester, path: Links.welcome);
     app.router.go(Links.emergency);

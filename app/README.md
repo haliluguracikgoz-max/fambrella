@@ -27,11 +27,12 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
    - Rights: `family.canSee(member, Private.meds)`, `family.canEdit(member, Editable.safety)`, `family.rolesFor(member)`. Never compare roles yourself, and offer nothing the server would refuse.
    - What costs other phones battery goes on only while `ref.read(lastTouchProvider).isHere`.
 3. **`ui/`** uses `core/ui`: `FbPage`, `FbGroup` with `FbRow`, `FbTimeRow` for everything with a time, `FbData` for loading, error, offline and empty. Colours, type and distances only from `context.colors`, `context.type`, `FbSpace`. Only `start` and `end`, never `left` and `right`.
+   **What is drawn outside the box of its parent never feels a finger**: no `Positioned` with a height of 0, no `Transform.translate` or negative offset around something that can be tapped. Give it a box of its own size.
 4. **Texts** go to `l10n/<name>_tr.arb` and `l10n/<name>_en.arb`, every key begins with the name of the feature. Then run `dart run tool/l10n.dart` and use `context.l10n.moodTitle`. Times, durations, distances, percentages and lists of names come from `context.format`. Never glue sentences together, never put a suffix on a name.
 
 ## Two pages with a rule
 
-- `/consent/health` (`Links.healthConsent`) comes before the first medicine, health card or mood of a person.
+- `/consent/health` comes before the first medicine, health card or mood of a person: `if (!await ensureHealthConsent(context)) return;` opens it only when it is needed.
 - `/location-disclosure` (`Links.locationDisclosure`) is the only place that calls `fix(Guard.location)` and `fix(Guard.backgroundLocation)`, because Google wants our own words directly before Android's question. Everybody else opens it: `await context.push<bool>(Links.locationDisclosure)`.
 
 ## Parts of the app that a build can leave out
@@ -40,7 +41,7 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
 
 ## Emergencies
 
-`FbAlertPage` (red: somebody is in danger, yellow: somebody asks for you) with `FbAlertFace` and `tall` buttons, `FbShelter` for the faces around a round button, `FbHoldButton` and `FbHoldBar` for what must not happen by accident. The state of a person is always an `FbPersonState`, on every face in the app. Nothing red anywhere else.
+`FbAlertPage` (red: somebody is in danger, yellow: somebody asks for you) with `FbAlertFace` and `tall` buttons, `FbShelter` for the faces around a round button, `FbHoldButton` and `FbHoldBar` for what must not happen by accident, `FbHold` for the same press in another shape. The state of a person is always an `FbPersonState`, on every face in the app. Nothing red anywhere else.
 
 ## A picture and a test
 
@@ -63,6 +64,8 @@ void main() {
 - `testData('…', (time, app) { … })` tests providers without a screen, `pumpFb(tester, (context) => …)` one component. `app.l10n` has the texts.
 - It is always Wednesday, 30 December 2026, 09:41. The family (Ayşe, who holds the phone, Mehmet, Zeynep, Can, Nermin, Kemal) is in `test/support/family.dart`.
 - Pictures are written to `build/shots/<group>/`, all of them side by side in `_sheet.png`. Look at them; a test that passes says nothing about beauty.
+- After every picture `expectTouchable` touches whatever says it can be tapped or held, in the middle and around it, and fails when the finger reaches something else. It names the element and what got the touch instead. Repair the box, there is no way to switch it off.
+- `holdDown(tester, finder, duration)` holds a button. An animation counts from the first frame after the touch, so `startGesture` and one long `pump` do not hold it at all.
 
 ## Commands
 
