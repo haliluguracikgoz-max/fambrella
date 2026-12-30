@@ -7,9 +7,14 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
+import android.widget.Button
+import android.widget.LinearLayout
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.max
@@ -93,7 +98,7 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
         return listOfNotNull(
             head,
             Item(title, 24f) { look.dress(title, Role.Display, it.letters) },
-            line?.let { view -> Item(view, 8f) { look.dress(view, Role.Sentence, max(it.letters, 0.85f)) } },
+            line?.let { view -> Item(view, if (card.head is Card.Head.Ring) 4f else 8f) { look.dress(view, Role.Sentence, max(it.letters, 0.85f)) } },
         )
     }
 
@@ -105,8 +110,8 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
         val people = card.people.takeIf { it.isNotEmpty() }?.map { face(it, on, photos) }
         return listOfNotNull(
             Item(title, 0f),
-            Item(clock, 2f) { look.dress(clock, Role.Clock, max(it.letters, 0.7f)) },
-            line?.let { Item(it, 6f) },
+            Item(clock, 0f) { look.dress(clock, Role.Clock, max(it.letters, 0.7f)) },
+            line?.let { Item(it, 4f) },
             people?.let { faces -> Item(FaceRow(context, look, faces), 20f) { fit -> faces.forEach { it.fit(fit.head * 56) } } },
         )
     }
@@ -142,15 +147,17 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
         val room = min(width - look.px(40f), look.px(440f))
         val any = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         answers.forEach { it.fit(fit.button); it.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.EXACTLY), any) }
-        items.forEach { it.fit(fit); it.view.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST), any) }
+        items.forEach { it.fit(fit); it.view.measure(MeasureSpec.makeMeasureSpec(room - look.px(16f), MeasureSpec.AT_MOST), any) }
         behind?.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST), any)
 
         val foot = answers.sumOf { it.measuredHeight + look.px(12f) } - look.px(12f) + bottom()
-        val wanted = insetTop + look.dp(16f) + content() + look.dp(20f)
+        val wanted = top() + content() + look.dp(20f)
         val most = height - foot - look.dp(TIPS + 8f)
         crown = (height * if (answers.size > 1) 0.55f else 0.65f).coerceAtLeast(wanted).coerceAtMost(max(most, 0f))
         return wanted <= crown
     }
+
+    private fun top(): Int = max(look.px(40f), insetTop + look.px(12f))
 
     private fun bottom(): Int = max(look.px(36f), insetBottom + look.px(12f))
 
@@ -166,7 +173,7 @@ internal class CardView(context: Context, private val look: Look) : ViewGroup(co
             view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
         }
 
-        var y = insetTop + (crown.toInt() - insetTop - content()) / 2
+        var y = top() + (crown.toInt() - top() - content()) / 2
         shown().forEachIndexed { i, item ->
             if (i > 0) y += look.px(item.gap)
             put(item.view, y)
@@ -247,19 +254,19 @@ private class FaceRow(context: Context, private val look: Look, faces: List<Face
 }
 
 /** Another alert that waits, small under the arch. */
-private class BehindView(context: Context, look: Look, waiting: Card.Behind) : android.widget.LinearLayout(context) {
+private class BehindView(context: Context, look: Look, waiting: Card.Behind) : LinearLayout(context) {
     private val face = waiting.face?.let { FaceView(context, look).apply { size = look.dp(24f); face = it } }
 
     init {
         val c = look.colors
-        gravity = android.view.Gravity.CENTER_VERTICAL
+        gravity = Gravity.CENTER_VERTICAL
         minimumHeight = look.px(48f)
-        val side = look.px(12f)
-        setPadding(side, 0, side + look.px(4f), 0)
-        background = android.graphics.drawable.InsetDrawable(
-            android.graphics.drawable.GradientDrawable().apply { cornerRadius = look.dp(20f); setColor(c.card); setStroke(look.px(1f), c.line) },
+        background = InsetDrawable(
+            GradientDrawable().apply { cornerRadius = look.dp(20f); setColor(c.card); setStroke(look.px(1f), c.line) },
             0, look.px(4f), 0, look.px(4f),
         )
+        // After the background, which brings a padding of its own.
+        setPaddingRelative(look.px(12f), 0, look.px(16f), 0)
         face?.let { addView(it) }
         val text = look.text(Role.Label, c.ink, if (waiting.more > 0) "${waiting.text} +${waiting.more}" else waiting.text)
         text.maxLines = 2
@@ -273,5 +280,5 @@ private class BehindView(context: Context, look: Look, waiting: Card.Behind) : a
         face?.photo = photo
     }
 
-    override fun getAccessibilityClassName(): CharSequence = android.widget.Button::class.java.name
+    override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
 }

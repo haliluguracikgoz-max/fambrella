@@ -47,9 +47,9 @@ internal class Cards(context: Context) {
         val next = board.behind.firstOrNull() ?: return card
         val behind = of(next, around)
         val face = (behind.head as? Head.Person)?.face
-        // The instruction of a silent SOS says nothing about who it is.
-        val text = if (isSilent(next)) behind.line else behind.title
-        return card.copy(behind = Card.Behind(next.key, face, text ?: behind.title, board.behind.size - 1))
+        // The title of a silent SOS says what not to do, not who it is.
+        val text = if (isSilent(next)) s(R.string.fb_alert_silent_line, next.data.text("name").orEmpty()) else behind.title
+        return card.copy(behind = Card.Behind(next.key, face, text, board.behind.size - 1))
     }
 
     fun of(alert: Alert, around: Around): Card = when (alert.kind) {
@@ -94,9 +94,10 @@ internal class Cards(context: Context) {
     /** What not to do comes before who it is: a ringing phone can betray somebody who hides. */
     private fun silent(alert: Alert, around: Around): Card {
         val name = alert.data.text("name").orEmpty()
+        val notify = alert.message?.notify
         return Card(
-            alert.key, danger = true, Head.Person(face(alert, name)), s(R.string.fb_alert_silent_title),
-            alert.message?.notify?.title ?: s(R.string.fb_alert_silent_line, name),
+            alert.key, danger = true, Head.Person(face(alert, name)), notify?.title ?: s(R.string.fb_alert_silent_title),
+            notify?.body?.ifBlank { null } ?: s(R.string.fb_alert_silent_line, name),
             buttons = listOfNotNull(
                 alert.link?.let { Button(s(R.string.fb_alert_show_place), Style.Filled, Press.Open(it)) },
                 emergency(around),
@@ -177,11 +178,7 @@ internal class Cards(context: Context) {
         val title = when (reply) {
             Reply.Sending -> s(R.string.fb_alert_state_sending)
             Reply.Waiting -> s(R.string.fb_alert_waiting)
-            Reply.Delivered -> when {
-                press.id == "here" -> s(R.string.fb_alert_siren_answered, name)
-                press.id == "help" -> s(R.string.fb_alert_sos_ask)
-                else -> s(R.string.fb_alert_told)
-            }
+            Reply.Delivered -> if (press.id == "here") s(R.string.fb_alert_siren_answered, name) else s(R.string.fb_alert_told)
             is Reply.Refused -> reply.message ?: s(R.string.fb_alert_told)
         }
         val done = reply == Reply.Delivered
@@ -190,7 +187,7 @@ internal class Cards(context: Context) {
             title = title,
             line = when {
                 reply == Reply.Waiting -> s(R.string.fb_alert_waits_for_connection)
-                done && press.id == "help" -> s(R.string.fb_alert_told)
+                done && press.id == "help" -> s(R.string.fb_alert_sos_ask)
                 else -> null
             },
             people = emptyList(),

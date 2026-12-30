@@ -1,3 +1,5 @@
+import java.util.Base64
+
 group = "online.fambrella.alert"
 version = "1.0"
 
@@ -27,7 +29,7 @@ plugins {
 
 // The build switches of docs/NATIVE.md, from the same --dart-define that Dart reads. Everything is on unless it says false.
 val switches = (findProperty("dart-defines") as String?).orEmpty().split(',')
-    .map { String(java.util.Base64.getDecoder().decode(it)) }
+    .map { String(Base64.getDecoder().decode(it)) }
 fun isOn(switch: String) = "$switch=false" !in switches
 
 android {

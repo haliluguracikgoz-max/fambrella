@@ -109,7 +109,10 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
     /** Waits until an SOS from before a restart is known again. */
     suspend fun awaitRestored() = restored.await()
 
-    /** Starts an SOS, or makes the running one louder, and returns its id. */
+    /**
+     * Starts an SOS, or makes the running one louder, and returns its id. Only the person's own cry for help makes a
+     * silent one loud; a crash that the phone suspects meanwhile does not.
+     */
     fun start(kind: SosKind, note: String?, id: String?, at: Instant?): String {
         // Nobody may be asked to wait for help, but a second SOS next to a forgotten one helps nobody either.
         if (!restored.isCompleted) runBlocking { withTimeoutOrNull(1500) { restored.await() } }
@@ -124,7 +127,7 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
                     id = id ?: UUID.randomUUID().toString(), kind = kind, askedAt = asked, began = world.now(),
                     note = note?.trim()?.take(NOTE)?.takeIf(String::isNotEmpty), point = world.place(),
                 )
-                kind == SosKind.Silent -> running
+                kind != SosKind.Sos -> running
                 else -> SosPlan.louder(running, asked, world.now()).let { if (it.note == null && note != null) it.copy(note = note.take(NOTE)) else it }
             }
             set(next)

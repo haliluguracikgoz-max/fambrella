@@ -11,7 +11,6 @@
     <string name="fb_alert_open_map">فتح الخريطة</string>
     <string name="fb_alert_open">فتح</string>
     <string name="fb_alert_close">إغلاق</string>
-    <string name="fb_alert_cancel">إلغاء</string>
     <string name="fb_alert_emergency_call">مكالمة طوارئ %1$s</string>
 
     <!-- Siren -->
@@ -51,7 +50,7 @@
     <string name="fb_alert_sos_goes_to">يصل موقعك إلى عائلتك</string>
     <string name="fb_alert_sos_longer">الضغط أطول قليلًا</string>
     <string name="fb_alert_sos_ask">بدء نداء استغاثة؟</string>
-    <string name="fb_alert_sos_start">بدء</string>
+    <string name="fb_alert_sos_start">بدء النداء</string>
     <string name="fb_alert_sos_on">النداء مفعّل</string>
     <string name="fb_alert_sos_sending">جارٍ الإرسال</string>
     <string name="fb_alert_sos_reached">وصل النداء إلى عائلتك</string>
@@ -93,6 +92,8 @@
     <string name="fb_alert_owner_title">تأكيد هويتك</string>
     <string name="fb_alert_text_ready">الرسالة النصية جاهزة</string>
     <string name="fb_alert_signed_out">تسجيل الدخول أولًا</string>
+    <string name="fb_alert_nobody_told">لم يُبلَّغ أحد</string>
+    <string name="fb_alert_nobody_told_line">لم يسجّل أحد الدخول على هذا الهاتف</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">جارٍ الإرسال</string>
@@ -109,13 +110,11 @@
 
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">البطاقة الصحية</string>
-    <string name="fb_alert_health_contacts">جهات اتصال الطوارئ</string>
     <string name="fb_alert_health_hint">لمن يقدّم المساعدة</string>
-    <string name="fb_alert_health_blood">فصيلة الدم</string>
-    <string name="fb_alert_health_allergies">الحساسية</string>
-    <string name="fb_alert_health_conditions">الأمراض</string>
+    <string name="fb_alert_health_blood">فصيلة الدم %1$s</string>
+    <string name="fb_alert_health_allergy">الحساسية</string>
+    <string name="fb_alert_health_condition">المرض</string>
     <string name="fb_alert_health_medicines">الأدوية</string>
-    <string name="fb_alert_health_notes">ملاحظات</string>
     <string name="fb_alert_health_age">العمر: %1$d</string>
     <string name="fb_alert_health_ask_call">الاتصال بـ %1$s؟</string>
 

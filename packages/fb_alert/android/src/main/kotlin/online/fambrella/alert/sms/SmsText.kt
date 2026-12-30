@@ -1,10 +1,13 @@
 package online.fambrella.alert.sms
 
+import android.content.Context
+import android.text.format.DateFormat
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import online.fambrella.alert.R
 import online.fambrella.core.LocPoint
 import online.fambrella.core.SosEnd
 import online.fambrella.core.SosKind
@@ -36,7 +39,29 @@ internal data class SmsWords(
     val unconfirmed: String,
     /** `HH:mm`, or `h:mm a` where the phone is set to twelve hours. */
     val clock: DateTimeFormatter,
-)
+) {
+    companion object {
+        /** In the language of [context]. */
+        fun of(context: Context): SmsWords = with(context.resources) {
+            SmsWords(
+                sos = getString(R.string.fb_sms_sos),
+                silentSos = getString(R.string.fb_sms_silent),
+                needsHelp = getString(R.string.fb_sms_help),
+                crash = getString(R.string.fb_sms_crash),
+                callNow = getString(R.string.fb_sms_call),
+                doNotCall = getString(R.string.fb_sms_no_call),
+                place = getString(R.string.fb_sms_place),
+                oldPlace = getString(R.string.fb_sms_old_place),
+                noPlace = getString(R.string.fb_sms_no_place),
+                note = getString(R.string.fb_sms_note),
+                safe = getString(R.string.fb_sms_safe),
+                mistake = getString(R.string.fb_sms_mistake),
+                unconfirmed = getString(R.string.fb_sms_unconfirmed),
+                clock = DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a", configuration.locales[0]),
+            )
+        }
+    }
+}
 
 /**
  * The SMS of an SOS. Whoever gets it may not have the app, may be asleep and may read only the preview: the first line

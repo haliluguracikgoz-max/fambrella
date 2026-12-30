@@ -64,6 +64,13 @@ internal data class Alert(
 
     fun ringLeftMs(now: Moment): Long = if (phase == Phase.Ringing) ringMs - (now - since) else 0
 
+    /** Takes over the new position. A place without a name takes the old name away, or "School" stays while somebody is driven off. */
+    fun moved(new: JsonObject): Alert {
+        val old = envelope ?: return this
+        val place = JsonObject(mapOf("point" to (new["point"] ?: JsonNull), "place" to (new["place"] ?: JsonNull)))
+        return copy(envelope = JsonObject(old + ("data" to JsonObject(data + place))))
+    }
+
     /** Leaves out the content, so that it cannot end up in a log. */
     override fun toString() = "Alert($kind, $phase)"
 

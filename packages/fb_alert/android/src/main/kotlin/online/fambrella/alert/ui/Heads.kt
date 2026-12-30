@@ -5,10 +5,14 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import android.os.SystemClock
 import android.view.View
 import android.widget.TextView
 import androidx.core.view.ViewCompat
+import java.util.Locale
 
 /** Seconds that are left, rounded up: it says 1 until the time is really over. */
 internal fun secondsLeft(endMs: Long, now: Long = SystemClock.elapsedRealtime()): Int = ((endMs - now + 999) / 1000).toInt().coerceAtLeast(0)
@@ -45,7 +49,7 @@ internal class CountRing(context: Context, private val look: Look, color: Int) :
         this.color = color
     }
     private val rest = Paint(ring).apply { this.color = color.alpha(0.28f) }
-    private val number = look.paint(700, look.dp(Role.Count.size), color).apply { letterSpacing = Role.Count.tracking / Role.Count.size }
+    private val number = look.paint(600, look.dp(Role.Count.size), color).apply { letterSpacing = Role.Count.tracking / Role.Count.size }
     private val area = RectF()
     private var endMs = 0L
     private var lengthMs = 1L
@@ -66,7 +70,7 @@ internal class CountRing(context: Context, private val look: Look, color: Int) :
             val seconds = secondsLeft(endMs)
             if (seconds != shown) {
                 shown = seconds
-                if (contentDescription == null || isSpoken(seconds)) contentDescription = seconds.toString()
+                if (contentDescription == null || isSpoken(seconds)) contentDescription = look.spoken(seconds)
             }
             // Without motion the ring still says how much is left, only in steps.
             if (ValueAnimator.areAnimatorsEnabled()) postInvalidateOnAnimation() else invalidate()
@@ -100,14 +104,26 @@ internal class CountRing(context: Context, private val look: Look, color: Int) :
 internal fun Look.clock(color: Int, endMs: Long): TextView = text(Role.Clock, color).also { view ->
     ViewCompat.setAccessibilityLiveRegion(view, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
     view.textDirection = View.TEXT_DIRECTION_LTR
-    Ticker(view) {
+    fun tick() {
         val seconds = secondsLeft(endMs)
-        val text = "%d:%02d".format(java.util.Locale.ROOT, seconds / 60, seconds % 60)
+        val text = minutes(seconds)
         if (view.text.toString() != text) {
             view.text = text
-            if (view.contentDescription == null || isSpoken(seconds)) view.contentDescription = text
+            if (view.contentDescription == null || isSpoken(seconds)) view.contentDescription = spoken(seconds)
         }
     }
+    tick()
+    Ticker(view, ::tick)
+}
+
+/** `1:42` */
+internal fun minutes(seconds: Int): String = "%d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60)
+
+/** "1 minute, 42 seconds", for a screen reader. */
+internal fun Look.spoken(seconds: Int): String {
+    val parts = listOf(Measure(seconds / 60, MeasureUnit.MINUTE), Measure(seconds % 60, MeasureUnit.SECOND))
+    val told = parts.filter { it.number.toInt() > 0 }.ifEmpty { parts.takeLast(1) }
+    return MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE).formatMeasures(*told.toTypedArray())
 }
 
 /** The mark of the brand, for a question that nobody in particular asks. */

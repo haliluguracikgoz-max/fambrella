@@ -58,7 +58,7 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
     suspend fun run() {
         val before = AlertBoard.parse(attempt { world.load() })
         saved = before
-        change { now -> before.alerts.filter { now[it.key] == null }.fold(now) { board, alert -> board.arrived(alert, world.hushed && alert.kind != Alert.Kind.Crash) } }
+        change { it.joined(before, world.hushed) }
         // What still rings is put up again: the notification may have gone with the process.
         state.value.alerts.filter { it.phase == Phase.Ringing }.forEach { world.show(it, call = true) }
         restored.complete(Unit)
@@ -75,7 +75,8 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
         val alert = Alert.of(envelope, world.now()) ?: return false
         val hushed = world.hushed
         change { it.arrived(alert, hushed) }
-        val now = state.value[alert.key] ?: return false
+        // Not on the board: it is over already.
+        val now = state.value[alert.key] ?: return true
         return when {
             hushed -> {
                 world.receipt(envelope.id, ReceiptState.Failed)
@@ -96,12 +97,13 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
         }
     }
 
-    /** More about something that is on the board already, for example a new position. */
-    fun updated(key: String, envelope: (JsonObject) -> JsonObject) = change { it.updated(key, envelope) }
+    /** `sos.update`: whoever is in danger is somewhere else now. */
+    fun moved(key: String, data: JsonObject) = change { it.moved(key, data) }
 
-    fun answered(key: String) {
+    /** The person has answered. With [stays] the card is not finished yet. */
+    fun answered(key: String, stays: Boolean = false) {
         val alert = state.value[key] ?: return
-        change { it.answered(key) }
+        change { it.answered(key, stays) }
         alert.message?.let { world.receipt(it.id, ReceiptState.Answered) }
         val now = state.value[key]
         if (now?.open == true) scope.launch { attempt { world.show(now, call = false) } } else world.hide(alert)
@@ -117,20 +119,24 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
 
     fun silenceAll() = state.value.alerts.filter { it.phase == Phase.Ringing }.forEach { silenced(it.key) }
 
-    /** It is over, here or for everybody. */
+    /** It is over for everybody. That may be known here before the alert itself. */
     fun over(key: String) {
-        val alert = state.value[key] ?: return
-        change { it.over(key) }
-        world.hide(alert)
+        val alert = state.value[key]
+        change { it.over(key, world.now()) }
+        alert?.let(world::hide)
     }
 
-    /** The notification with this tag is gone: answered on it, on another device, or taken back. */
-    fun tagOver(tag: String) = state.value.alerts.filter { it.tag == tag }.forEach { alert -> change { it.over(alert.key) } }
+    /**
+     * The notification with this tag is gone: answered on it, on another device, or taken back. A card that was
+     * answered here stays until it is over: the map and the call are still needed.
+     */
+    fun tagOver(tag: String) = state.value.alerts.filter { it.tag == tag && it.waits }.forEach { alert -> change { it.answered(alert.key) } }
 
     /** A silent SOS has begun on this phone, or is over. */
     fun hush(on: Boolean) {
         val waiting = state.value.alerts.filter { it.waits }
         if (on) {
+            // Also a countdown after a crash: help is called already.
             change { it.hushed() }
             waiting.forEach(world::hide)
         } else {
@@ -141,8 +147,15 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
     /** The countdown after a suspected crash. A drill tells nobody. */
     fun startCrash(seconds: Int, drill: Boolean) {
         val alert = Alert.crash(seconds, drill, world.now())
-        change { it.over(alert.key).arrived(alert) }
+        change { it.without(alert.key).arrived(alert) }
         scope.launch { attempt { world.show(alert, call = true) } }
+    }
+
+    /** The countdown was answered, one way or the other. */
+    fun endCrash() {
+        val crash = state.value[Alert.CRASH] ?: return
+        change { it.without(crash.key) }
+        world.hide(crash)
     }
 
     suspend fun clear() {
@@ -161,7 +174,7 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
         val now = world.now()
         val before = state.value
         before[Alert.CRASH]?.takeIf { it.phase == Phase.Ringing && it.ringLeftMs(now) <= 0 }?.let { crash ->
-            over(crash.key)
+            endCrash()
             // After a restart much later nobody waits for this answer any more.
             if (!crash.drill && now - crash.since < crash.ringMs + LATE_MS) world.crashed()
         }

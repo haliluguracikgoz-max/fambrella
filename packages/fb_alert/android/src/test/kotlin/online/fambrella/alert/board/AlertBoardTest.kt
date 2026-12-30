@@ -10,6 +10,10 @@ import online.fambrella.alert.Moment
 import online.fambrella.alert.board.Alert.Kind
 import online.fambrella.alert.board.Alert.Phase
 import online.fambrella.core.Envelope
+import online.fambrella.core.LocPoint
+import online.fambrella.core.obj
+import online.fambrella.core.parseJsonObject
+import online.fambrella.core.text
 
 class AlertBoardTest {
     private var now = Moment(1, 0, 0)
@@ -60,7 +64,7 @@ class AlertBoardTest {
     }
 
     @Test fun `an answered emergency keeps its card for the call and the way, an answered siren goes`() {
-        val board = AlertBoard().arrived(siren()).arrived(sos()).answered("sos:o1")
+        val board = AlertBoard().arrived(siren()).arrived(sos()).answered("sos:o1", stays = true)
         assertEquals("siren:s1", board.top?.key)
         assertEquals("sos:o1", board.answered("siren:s1").top?.key)
         assertNull(AlertBoard().arrived(siren()).answered("siren:s1").top)
@@ -71,9 +75,20 @@ class AlertBoardTest {
         assertNull(board.sounding)
         board = pass(board, 59).arrived(siren())
         assertNotNull(board.sounding)
-        board = board.answered("siren:s1").arrived(siren())
+        board = pass(board.answered("siren:s1"), 120).arrived(siren())
         assertNull(board.sounding)
         assertNull(board.top)
+    }
+
+    @Test fun `what is over does not ring, even if the end arrives before the beginning`() {
+        val siren = siren()
+        var board = pass(AlertBoard().over("siren:s1", now), 5).arrived(siren)
+        assertNull(board.sounding)
+        board = AlertBoard().arrived(sos()).over("sos:o1", now).arrived(sos())
+        assertNull(board.sounding)
+        assertNull(board.top)
+        assertNull(AlertBoard.parse(board.toJson()).arrived(sos()).sounding)
+        assertNotNull(board.arrived(sos("o2")).sounding)
     }
 
     @Test fun `the same envelope twice is one`() {
@@ -87,6 +102,36 @@ class AlertBoardTest {
         var board = AlertBoard().arrived(alert("sos.start", """{"sosId":"o1","kind":"silent"}""")).answered("sos:o1")
         board = board.arrived(sos("o1"))
         assertEquals("sos:o1", board.sounding?.key)
+    }
+
+    @Test fun `whoever is on the way hears it when the person in danger calls again`() {
+        val board = AlertBoard().arrived(sos()).answered("sos:o1", stays = true).arrived(sos())
+        assertEquals("sos:o1", board.sounding?.key)
+        assertEquals(true, board.top?.waits)
+    }
+
+    @Test fun `a place without a name takes the old name away`() {
+        val point = """{"at":"2026-12-30T18:42:00.000Z","lat":41.05,"lng":29.01,"accuracy":20}"""
+        var board = AlertBoard().arrived(sos(more = ""","place":"Okul"""")).answered("sos:o1", stays = true)
+        assertEquals("Okul", board["sos:o1"]?.data?.text("place"))
+        board = board.moved("sos:o1", parseJsonObject("""{"sosId":"o1","point":$point,"place":null}""")!!)
+        assertNull(board["sos:o1"]?.data?.text("place"))
+        assertEquals("sos", board["sos:o1"]?.data?.text("kind"))
+        assertEquals(41.05, LocPoint.parse(board["sos:o1"]?.data?.obj("point"))?.lat)
+        // It rings no louder for that, and an unknown one is ignored.
+        assertNull(board.sounding)
+        assertEquals(board, board.moved("sos:o9", parseJsonObject("{}")!!))
+    }
+
+    @Test fun `after a restart nothing is lost of what was there and of what is over`() {
+        val before = AlertBoard().arrived(siren()).over("sos:o1", now).arrived(Alert.crash(30, drill = false, now))
+        val board = AlertBoard().arrived(sos("o2")).joined(AlertBoard.parse(before.toJson()), hushed = false)
+        assertEquals(setOf("sos:o2", "siren:s1", Alert.CRASH), board.alerts.map { it.key }.toSet())
+        assertNull(board.arrived(sos("o1"))["sos:o1"])
+        // During a silent SOS help is on its way already, and nothing may ring.
+        val quiet = AlertBoard().joined(before, hushed = true)
+        assertEquals(listOf("siren:s1"), quiet.alerts.map { it.key })
+        assertNull(quiet.sounding)
     }
 
     @Test fun `next to the danger it comes without a sound`() {
@@ -103,6 +148,17 @@ class AlertBoardTest {
         assertEquals("timer.due", board.top?.message?.type)
     }
 
+    @Test fun `the clock of the safety timer starts when the time was up, not when the message came`() {
+        now = Moment(1, 0, java.time.Instant.parse("2026-12-30T20:00:40Z").toEpochMilli())
+        val late = Envelope.parse(
+            """{"v":1,"id":"d","type":"timer.due","priority":"critical","at":"2026-12-30T20:00:00.000Z",
+               "notify":{"title":"Süre doldu","tag":"timer:t"},"data":{"timerId":"t","graceSec":120}}""",
+        )!!
+        assertEquals(80_000L, Alert.of(late, now)?.ringLeftMs(now))
+        now += 600_000
+        assertEquals(10_000L, Alert.of(late, now)?.ringLeftMs(now))
+    }
+
     @Test fun `what is not urgent stays an ordinary notification`() {
         assertNull(Alert.of(envelope("checkin.ask", """{"checkinId":"c","level":1}""", "high"), now))
         assertNull(Alert.of(envelope("reminder.timer", """{"id":"r"}""", "high"), now))
@@ -114,8 +170,9 @@ class AlertBoardTest {
     }
 
     @Test fun `during a silent SOS nothing rings and nothing shows, and nothing comes up afterwards`() {
-        var board = AlertBoard().arrived(siren()).hushed()
+        var board = AlertBoard().arrived(siren()).arrived(Alert.crash(30, drill = false, now)).hushed()
         assertNull(board.sounding)
+        assertNull(board[Alert.CRASH])
         assertNull(board.top)
         board = board.arrived(alert("timer.due", """{"timerId":"t"}"""), hushed = true)
         assertNull(board.sounding)
@@ -143,7 +200,7 @@ class AlertBoardTest {
         val board = AlertBoard().arrived(Alert.crash(30, drill = true, now))
         assertEquals(30_000L, board.sounding?.ringLeftMs(now))
         assertNull(board.answered(Alert.CRASH).top)
-        assertFalse(board.over(Alert.CRASH).alerts.any())
+        assertFalse(board.without(Alert.CRASH).alerts.any())
     }
 
     @Test fun `ringing has an end even if the server asks for hours`() {

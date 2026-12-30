@@ -11,7 +11,6 @@
     <string name="fb_alert_open_map">Ouvrir la carte</string>
     <string name="fb_alert_open">Ouvrir</string>
     <string name="fb_alert_close">Fermer</string>
-    <string name="fb_alert_cancel">Annuler</string>
     <string name="fb_alert_emergency_call">Appel d\'urgence %1$s</string>
 
     <!-- Siren -->
@@ -48,7 +47,7 @@
     <string name="fb_alert_sos_goes_to">Votre position part vers votre famille</string>
     <string name="fb_alert_sos_longer">Encore un peu plus longtemps</string>
     <string name="fb_alert_sos_ask">Lancer un SOS ?</string>
-    <string name="fb_alert_sos_start">Lancer</string>
+    <string name="fb_alert_sos_start">Lancer un SOS</string>
     <string name="fb_alert_sos_on">SOS en cours</string>
     <string name="fb_alert_sos_sending">Envoi en cours</string>
     <string name="fb_alert_sos_reached">Votre famille est prévenue</string>
@@ -84,6 +83,8 @@
     <string name="fb_alert_owner_title">Confirmez votre identité</string>
     <string name="fb_alert_text_ready">SMS prêt</string>
     <string name="fb_alert_signed_out">Connectez-vous d\'abord</string>
+    <string name="fb_alert_nobody_told">Personne n\'a été prévenu</string>
+    <string name="fb_alert_nobody_told_line">Personne n\'est connecté sur ce téléphone</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Envoi en cours</string>
@@ -100,13 +101,11 @@
 
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">Fiche médicale</string>
-    <string name="fb_alert_health_contacts">Contacts d\'urgence</string>
     <string name="fb_alert_health_hint">Pour les personnes qui aident</string>
-    <string name="fb_alert_health_blood">Groupe sanguin</string>
-    <string name="fb_alert_health_allergies">Allergies</string>
-    <string name="fb_alert_health_conditions">Maladies</string>
+    <string name="fb_alert_health_blood">Groupe sanguin %1$s</string>
+    <string name="fb_alert_health_allergy">Allergie</string>
+    <string name="fb_alert_health_condition">Maladie</string>
     <string name="fb_alert_health_medicines">Médicaments</string>
-    <string name="fb_alert_health_notes">Remarques</string>
     <string name="fb_alert_health_age">%1$d ans</string>
     <string name="fb_alert_health_ask_call">Appeler %1$s ?</string>
 

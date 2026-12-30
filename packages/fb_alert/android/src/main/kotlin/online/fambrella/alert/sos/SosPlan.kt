@@ -35,6 +35,9 @@ internal object SosPlan {
     /** So long the server has to make somebody's phone ring. Then this phone writes to whoever does not know yet. */
     const val UNREACHED_MS = 20_000L
 
+    /** So long somebody has to react. A phone that rings unheard is no help, so then everybody gets a message. */
+    const val UNHEARD_MS = 180_000L
+
     /** Without a usable position the SMS waits this much longer for one, if the phone is just looking for it. */
     const val POINT_GRACE_MS = 7_000L
 
@@ -94,7 +97,7 @@ internal object SosPlan {
         var r = record.copy(sms = record.sms.map { settle(it, now, times) })
         r = if (r.over) farewell(r, now) else alarm(r, setup, around, now, times)
 
-        val waiting = r.sms.filter { it.state == State.Waiting && wanted(it, r, setup) }
+        val waiting = r.sms.filter { it.state == State.Waiting && wanted(it, r, setup, now) }
         val (send, byHand) = when {
             // The SMS app on the screen would give a silent SOS away.
             !around.direct -> emptyList<Sms>() to waiting.filter { r.loud }
@@ -123,8 +126,9 @@ internal object SosPlan {
 
     /**
      * The rules of `docs/api/device.md` "When the phone sends SMS". To everybody on the list when the server does not
-     * answer, refuses, has nobody to tell, or has made nobody's phone ring after 20 s. If somebody's phone rang, only to
-     * those it could not reach, and for a silent SOS to nobody: a message stays in the list of the phone.
+     * answer, refuses, has nobody to tell, or has made nobody's phone ring after 20 s, and when nobody has reacted
+     * after 3 minutes. If somebody's phone rang, until then only to those it could not reach, and for a silent SOS to
+     * nobody: a message stays in the list of the phone.
      */
     private fun alarm(r: SosRecord, setup: SosSetup, around: Around, now: Moment, times: MutableList<Long>): SosRecord {
         val age = now - r.began
@@ -144,10 +148,12 @@ internal object SosPlan {
             val old = r.point == null || Duration.between(r.point.at, r.askedAt) > STALE
             val left = wait + (if (old && around.locating) POINT_GRACE_MS else 0L) - age
             if (left > 0) times += left else setup.recipients(r.kind).forEach { add(it.phone, it.name, null) }
-        } else if (r.loud) {
-            val unreached = r.people.filter { it.reach == Reach.Unreached && Phones.usable(it.phone) }
+        } else {
+            val unreached = r.people.filter { r.loud && it.reach == Reach.Unreached && Phones.usable(it.phone) }
             if (age >= UNREACHED_MS) unreached.forEach { add(it.phone.orEmpty(), it.name, it.memberId) }
             else if (unreached.isNotEmpty()) times += UNREACHED_MS - age
+            if (unheard(r, now)) setup.recipients(r.kind).forEach { add(it.phone, it.name, null) }
+            else if (!someoneReacts(r)) times += UNHEARD_MS - age
         }
 
         val known = r.sms.mapTo(mutableSetOf()) { it.key }
@@ -156,6 +162,11 @@ internal object SosPlan {
 
     /** Whether the phone of anybody in the family rang for it. */
     fun someoneKnows(r: SosRecord): Boolean = r.people.any { it.reach >= Reach.Reached }
+
+    private fun someoneReacts(r: SosRecord): Boolean = r.people.any { it.reach >= Reach.Seen }
+
+    /** Phones rang, but for too long nobody has looked. */
+    private fun unheard(r: SosRecord, now: Moment): Boolean = now - r.began >= UNHEARD_MS && !someoneReacts(r)
 
     /**
      * The bad news that has to be said plainly: the server has reached nobody, and no message has gone out either.
@@ -175,8 +186,8 @@ internal object SosPlan {
     }
 
     /** Whether a waiting message is still needed. The server may have made the person's phone ring in the meantime. */
-    private fun wanted(sms: Sms, r: SosRecord, setup: SosSetup): Boolean {
-        if (sms.what == What.Clear || !someoneKnows(r)) return true
+    private fun wanted(sms: Sms, r: SosRecord, setup: SosSetup, now: Moment): Boolean {
+        if (sms.what == What.Clear || !someoneKnows(r) || unheard(r, now)) return true
         if (!r.loud) return false
         // Nobody else can tell somebody from outside the family.
         val memberId = sms.memberId ?: setup.member(sms.phone)?.memberId ?: return true
@@ -305,7 +316,8 @@ internal object SosPlan {
             serverId = families.firstNotNullOfOrNull { it.text("id") }?.takeIf { it != r.id } ?: r.serverId,
             accepted = r.accepted ?: now,
             refused = false,
-            alone = families.isNotEmpty() && responses.isEmpty(),
+            // Also without any family: whoever was removed from the last one still has their emergency contacts.
+            alone = (answer as? JsonObject)?.get("items") != null && responses.isEmpty(),
             people = merge(r.people, people),
         )
     }

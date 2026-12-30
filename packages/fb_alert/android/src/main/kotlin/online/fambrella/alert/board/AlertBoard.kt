@@ -10,6 +10,7 @@ import online.fambrella.alert.Moment
 import online.fambrella.alert.board.Alert.Kind
 import online.fambrella.alert.board.Alert.Phase
 import online.fambrella.core.int
+import online.fambrella.core.obj
 import online.fambrella.core.objects
 import online.fambrella.core.text
 
@@ -17,7 +18,12 @@ import online.fambrella.core.text
  * All alerts on this phone at one moment, and which of them has the screen and the speaker. Only one at a time has
  * either: two sirens at once are noise, and two cards at once are none.
  */
-internal data class AlertBoard(val alerts: List<Alert> = emptyList(), private val topKey: String? = null) {
+internal data class AlertBoard(
+    val alerts: List<Alert> = emptyList(),
+    private val topKey: String? = null,
+    /** What is over for everybody, and since when. The end can arrive before the alert it takes back. */
+    private val ended: Map<String, Moment> = emptyMap(),
+) {
     /** The one that is heard: the most urgent one that still rings. */
     val sounding: Alert? = alerts.filter { it.phase == Phase.Ringing }.minByOrNull { it.kind.rank }
 
@@ -37,19 +43,23 @@ internal data class AlertBoard(val alerts: List<Alert> = emptyList(), private va
         val old = this[new.key]
         val alert = if (hushed) new.copy(phase = Phase.Quiet, open = false) else new
         return when {
+            new.key in ended -> this
             old == null -> with(alerts + alert)
             !ringsAgain(old, new) -> with(replace(old.copy(envelope = new.envelope)))
             else -> with(replace(alert))
         }
     }
 
-    /** Something about it has changed, but nobody has to look up for that. */
-    fun updated(key: String, envelope: (JsonObject) -> JsonObject): AlertBoard = change(key) { it.copy(envelope = it.envelope?.let(envelope)) }
+    /** What was there before a restart, joined with what has arrived since. */
+    fun joined(before: AlertBoard, hushed: Boolean): AlertBoard = before.alerts
+        .filter { this[it.key] == null && !(hushed && it.kind == Kind.Crash) }
+        .fold(copy(ended = before.ended + ended)) { board, alert -> board.arrived(alert, hushed) }
 
-    /** The person has answered. It keeps its card if there is something left to do on it. */
-    fun answered(key: String): AlertBoard = change(key) {
-        it.copy(phase = Phase.Answered, open = it.open && it.kind.danger && it.kind != Kind.Crash)
-    }
+    /** Whoever is in danger is somewhere else now. Nobody has to look up for that. */
+    fun moved(key: String, data: JsonObject): AlertBoard = change(key) { it.moved(data) }
+
+    /** The person has answered. With [stays] it keeps its card, because there is something left to do on it. */
+    fun answered(key: String, stays: Boolean = false): AlertBoard = change(key) { it.copy(phase = Phase.Answered, open = it.open && stays) }
 
     /** The person has turned the sound off, but not answered. */
     fun silenced(key: String): AlertBoard = change(key) { if (it.phase == Phase.Ringing) it.copy(phase = Phase.Quiet) else it }
@@ -60,18 +70,23 @@ internal data class AlertBoard(val alerts: List<Alert> = emptyList(), private va
     /** The person wants to see this one. */
     fun picked(key: String): AlertBoard = if (this[key] == null) this else change(key) { it.copy(open = true) }.copy(topKey = key)
 
-    /** It is over: stopped by the sender, answered on another device, or done. */
-    fun over(key: String): AlertBoard = with(alerts.filter { it.key != key })
+    /** It is over for everybody and never rings again. */
+    fun over(key: String, now: Moment): AlertBoard = copy(ended = ended + (key to now)).with(alerts.filter { it.key != key })
 
-    /** A silent SOS begins on this phone: nothing rings and nothing shows any more. */
-    fun hushed(): AlertBoard = with(alerts.map { if (it.waits) it.copy(phase = Phase.Quiet, open = false) else it.copy(open = false) })
+    /** As if it had never been there. */
+    fun without(key: String): AlertBoard = with(alerts.filter { it.key != key })
+
+    /** A silent SOS begins on this phone: nothing rings and nothing shows any more. Help is already on its way, so no countdown either. */
+    fun hushed(): AlertBoard = with(
+        alerts.filter { it.kind != Kind.Crash }.map { if (it.waits) it.copy(phase = Phase.Quiet, open = false) else it.copy(open = false) },
+    )
 
     /** Time has passed. */
     fun at(now: Moment): AlertBoard = with(
         alerts.map { if (it.phase == Phase.Ringing && it.ringLeftMs(now) <= 0) it.copy(phase = Phase.Quiet) else it }
             .map { if (it.phase != Phase.Ringing && now - it.since >= it.ringMs + CARD_MS) it.copy(open = false) else it }
-            .filter { it.open || it.phase == Phase.Ringing || it.waits && now - it.since < KEEP_MS },
-    )
+            .filter { it.open || it.phase == Phase.Ringing || now - it.since < KEEP_MS },
+    ).copy(ended = ended.filterValues { now - it < ENDED_MS })
 
     /** When [at] will change something again, or null. */
     fun nextMs(now: Moment): Long? = alerts.flatMap { alert ->
@@ -100,31 +115,40 @@ internal data class AlertBoard(val alerts: List<Alert> = emptyList(), private va
             !now.waits || next.kind.rank < now.kind.rank -> next
             else -> now
         }
-        return AlertBoard(new, top?.key)
+        return copy(alerts = new, topKey = top?.key)
     }
 
-    /** A siren the person has answered does not ring again; an SOS that has become loud does, and so does a new one. */
+    /**
+     * The next round of a siren can cross the answer on its way. An SOS is repeated only for people who have not
+     * reacted: when it comes again after an answer, the person in danger has called again.
+     */
     private fun ringsAgain(old: Alert, new: Alert): Boolean = when {
         old.message?.id == new.message?.id -> false
         old.kind == Kind.Due -> false
-        old.kind == Kind.Sos && old.data.text("kind") != new.data.text("kind") -> true
-        else -> old.waits
+        else -> old.waits || old.kind.danger
     }
 
     fun toJson(): JsonObject = buildJsonObject {
         put("v", 1)
         put("top", topKey?.let(::JsonPrimitive) ?: JsonNull)
         putJsonArray("alerts") { alerts.forEach { add(it.toJson()) } }
+        put("ended", JsonObject(ended.mapValues { it.value.toJson() }))
     }
 
     companion object {
         /** So long a card stays after it has stopped ringing. */
         const val CARD_MS = 600_000L
 
-        /** So long an unanswered alert is remembered, so that its next round is known as such. */
+        /** So long an alert is remembered, so that its next round is known as such. */
         const val KEEP_MS = 1_800_000L
 
-        fun parse(json: JsonObject?): AlertBoard =
-            if (json?.int("v") != 1) AlertBoard() else AlertBoard(json.objects("alerts").mapNotNull(Alert::parse), json.text("top"))
+        /** So long the end of one is remembered; the server gives up an alert earlier. */
+        const val ENDED_MS = 3_600_000L
+
+        fun parse(json: JsonObject?): AlertBoard = if (json?.int("v") != 1) AlertBoard() else AlertBoard(
+            json.objects("alerts").mapNotNull(Alert::parse),
+            json.text("top"),
+            json.obj("ended").orEmpty().mapNotNull { (key, since) -> Moment.parse(since as? JsonObject)?.let { key to it } }.toMap(),
+        )
     }
 }

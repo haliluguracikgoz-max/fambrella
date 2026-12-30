@@ -71,7 +71,7 @@ class SosDriverTest {
         assertTrue(w.told.first()["point"] is JsonObject)
         assertEquals(SosStage.Sent, w.driver.sos.value?.stage)
         pass(10)
-        w.driver.reached(reach(id, reached = """["m1","m2"]"""))
+        w.driver.reached(reach(id, reached = """["m1"]""", seen = """["m2"]"""))
         pass(600)
         assertEquals(emptyList(), w.log("SMS Loud"))
     }
@@ -91,7 +91,7 @@ class SosDriverTest {
         w.online = true
         w.deliver()
         pass(1)
-        assertEquals(listOf("Kemal", "Mehmet", "Zeynep"), w.told.last().texts("smsSentTo"))
+        assertEquals(listOf("+90 555 000 00 06", "+90 555 000 00 01", "0555 000 00 02"), w.told.last().texts("smsSentTo"))
         pass(600)
         assertEquals(3, w.log("SMS Loud").size)
     }
@@ -108,7 +108,7 @@ class SosDriverTest {
         w.driver.reached(reach(id, reached = """["m1"]""", unreached = zeynepUnreached))
         pass(60)
         assertEquals(1, w.log("SMS Loud").size)
-        assertEquals(listOf("Zeynep"), w.told.last().texts("smsSentTo"))
+        assertEquals(listOf("+90 555 000 00 02"), w.told.last().texts("smsSentTo"))
     }
 
     @Test fun `an SMS that waits for a signal is dropped when the server has reached the person meanwhile`() = story { w ->
@@ -139,6 +139,14 @@ class SosDriverTest {
         assertEquals(SosStage.Sms, w.driver.sos.value?.stage)
     }
 
+    @Test fun `whoever was removed from the last family still has their emergency contacts, at once`() = story { w ->
+        w.known = w.point()
+        w.answer = { parseJsonObject("""{"items":[]}""") }
+        w.driver.start(SosKind.Sos, null, null, null)
+        pass(1)
+        assertEquals(3, w.log("SMS Loud").size)
+    }
+
     @Test fun `a server that refuses is like no server, and is tried again every minute`() = story { w ->
         w.known = w.point()
         w.refuses = true
@@ -159,7 +167,7 @@ class SosDriverTest {
         pass(5)
         w.driver.reached(reach(id, reached = """["m1","m2"]"""))
         assertEquals(listOf("2026-12-30T10:50:00.000Z", "2026-12-30T11:05:03.000Z"), w.told.map { (it["point"] as JsonObject).text("at") })
-        pass(600)
+        pass(170)
         assertEquals(2, w.told.size)
     }
 
@@ -251,6 +259,31 @@ class SosDriverTest {
         assertEquals(listOf("20s SMS Loud to Kemal", "20s SMS Loud to Mehmet", "20s SMS Loud to Zeynep"), w.log("SMS Loud"))
     }
 
+    @Test fun `when nobody reacts for three minutes everybody gets the SMS, although phones rang`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(11)
+        w.driver.reached(reach(id, reached = """["m1"]""", unreached = zeynepUnreached))
+        pass(168)
+        assertEquals(listOf("20s SMS Loud to Zeynep"), w.texts())
+        pass(1)
+        assertEquals(listOf("20s SMS Loud to Zeynep", "180s SMS Loud to Kemal", "180s SMS Loud to Mehmet"), w.texts())
+        pass(600)
+        assertEquals(3, w.texts().size)
+        assertEquals(listOf("+90 555 000 00 02", "+90 555 000 00 06", "+90 555 000 00 01"), w.told.last().texts("smsSentTo"))
+    }
+
+    @Test fun `when somebody has looked in time the others are spared the SMS`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(11)
+        w.driver.reached(reach(id, reached = """["m1","m2"]"""))
+        pass(160)
+        w.driver.reached(reach(id, reached = """["m2"]""", seen = """["m1"]"""))
+        pass(3600)
+        assertEquals(emptyList(), w.texts())
+    }
+
     @Test fun `a silent SOS goes to its own list only, and only when nobody's phone rang`() = story { w ->
         w.known = w.point()
         w.online = false
@@ -276,6 +309,17 @@ class SosDriverTest {
         pass(120)
         assertEquals(emptyList(), w.texts())
         assertEquals(listOf("Mehmet" to Reach.Reached, "Zeynep" to Reach.Unreached), w.driver.sos.value?.people?.map { it.name to it.reach })
+    }
+
+    @Test fun `when nobody reacts to a silent SOS for three minutes its own list gets the SMS`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Silent, null, null, null)
+        pass(11)
+        w.driver.reached(reach(id, reached = """["m1"]"""))
+        pass(168)
+        assertEquals(emptyList(), w.texts())
+        pass(600)
+        assertEquals(listOf("180s SMS Silent to Zeynep"), w.texts())
     }
 
     @Test fun `a silent SOS never opens the SMS app`() = story { w ->
@@ -319,6 +363,16 @@ class SosDriverTest {
         w.driver.start(SosKind.Sos, null, null, null)
         pass(9)
         assertEquals(3, w.log("SMS Loud").size)
+    }
+
+    @Test fun `a crash that the phone suspects during a silent SOS changes nothing`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Silent, null, null, null)
+        pass(5)
+        val before = w.driver.current.value
+        assertEquals(id, w.driver.start(SosKind.Crash, null, null, null))
+        assertEquals(before, w.driver.current.value)
+        assertTrue(w.driver.quiet.value)
     }
 
     @Test fun `a second start joins the running SOS`() = story { w ->
@@ -381,7 +435,7 @@ class SosDriverTest {
         // The link is down, but the answer tells the same: only Zeynep needs a message.
         pass(6)
         assertEquals(listOf("20s SMS Loud to Zeynep"), w.log("SMS Loud"))
-        pass(600)
+        pass(150)
         assertEquals(1, w.log("SMS Loud").size)
     }
 

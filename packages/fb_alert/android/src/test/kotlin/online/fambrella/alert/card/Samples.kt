@@ -39,8 +39,11 @@ internal object Samples {
             "point":{"at":"2026-12-30T18:41:00.000Z","lat":41.0422,"lng":29.0083,"accuracy":12},"comingToken":"c","seenToken":"s",$more}""",
     )
 
-    fun silent(title: String = "Zeynep sessizce yardım istiyor") = envelope(
-        "sos.start", title, "Arama, mesaj atma", face("Zeynep", 4),
+    fun silent(
+        title: String = "Arama, mesaj atma",
+        body: String = "Zeynep sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, başka kimseye söyleme.",
+    ) = envelope(
+        "sos.start", title, body, face("Zeynep", 4),
         """{"sosId":"s-2","name":"Zeynep","phone":null,"kind":"silent","quiet":false,"startedAt":"2026-12-30T18:41:00.000Z","comingToken":"c","seenToken":"s"}""",
     )
 

@@ -2,8 +2,16 @@ package online.fambrella.alert.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextDirectionHeuristics
+import android.text.style.ReplacementSpan
 import android.view.Gravity
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
@@ -53,9 +61,9 @@ internal class WideButton(context: Context, private val look: Look, private val 
         // Icon and word are centred together, so the icon is part of the text.
         val size = look.px(24f)
         icon.setBounds(0, 0, size, size)
-        val gap = look.px(10f)
-        text = android.text.SpannableStringBuilder("\u00A0").append(text).apply {
-            setSpan(IconSpan(icon, gap), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val gap = look.px(8f)
+        text = SpannableStringBuilder("\u00A0").append(text).apply {
+            setSpan(IconSpan(icon, gap), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
 
@@ -68,16 +76,13 @@ internal class WideButton(context: Context, private val look: Look, private val 
 }
 
 /** An icon in a line of text, in the middle of the capitals. */
-private class IconSpan(private val icon: android.graphics.drawable.Drawable, private val gap: Int) : android.text.style.ReplacementSpan() {
-    override fun getSize(paint: android.graphics.Paint, text: CharSequence?, start: Int, end: Int, fm: android.graphics.Paint.FontMetricsInt?): Int =
+private class IconSpan(private val icon: Drawable, private val gap: Int) : ReplacementSpan() {
+    override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int =
         icon.bounds.width() + gap
 
-    override fun draw(
-        canvas: android.graphics.Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int,
-        paint: android.graphics.Paint,
-    ) {
-        val capitals = android.graphics.Rect().also { paint.getTextBounds("H", 0, 1, it) }
-        val rtl = text is android.text.Spanned && android.text.TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(text, 0, text.length)
+    override fun draw(canvas: Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) {
+        val capitals = Rect().also { paint.getTextBounds("H", 0, 1, it) }
+        val rtl = text is Spanned && TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(text, 0, text.length)
         canvas.save()
         canvas.translate(x + if (rtl) gap else 0, y + capitals.exactCenterY() - icon.bounds.height() / 2f)
         icon.draw(canvas)

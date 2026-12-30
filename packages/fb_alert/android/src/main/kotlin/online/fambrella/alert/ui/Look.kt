@@ -54,11 +54,11 @@ internal fun Int.alpha(share: Float): Int = Color.argb((Color.alpha(this) * shar
 /** Weight, size, line height and tracking of a text. */
 internal enum class Role(val weight: Int, val size: Float, val line: Float, val tracking: Float) {
     /** The minutes that are left: the largest thing on any screen. */
-    Clock(700, 96f, 100f, -2f),
+    Clock(600, 96f, 104f, -3f),
     /** The seconds in the ring. */
-    Count(700, 88f, 92f, -2f),
+    Count(600, 88f, 88f, -1.5f),
     /** How long the SOS has been running. */
-    Time(700, 64f, 68f, -1.5f),
+    Time(600, 64f, 68f, -1.5f),
     Display(600, 34f, 40f, -0.8f),
     Title(600, 26f, 32f, -0.5f),
     Heading(600, 19f, 26f, -0.2f),
@@ -97,7 +97,8 @@ internal class Look(val context: Context) {
     /** Gives a text its role; [scale] makes it smaller where there is little room. */
     fun dress(view: TextView, role: Role, scale: Float = 1f) {
         view.typeface = font(role.weight)
-        view.fontFeatureSettings = "tnum"
+        // Digits that change must not make their neighbours jump.
+        view.fontFeatureSettings = if (role == Role.Clock || role == Role.Time) "tnum" else null
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(role.size * scale))
         view.letterSpacing = if (arabic) 0f else role.tracking / role.size
         TextViewCompat.setLineHeight(view, (sp(role.line * scale) + if (arabic) dp(4f) else 0f).roundToInt())

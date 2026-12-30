@@ -11,7 +11,6 @@
     <string name="fb_alert_open_map">Haritayı aç</string>
     <string name="fb_alert_open">Aç</string>
     <string name="fb_alert_close">Kapat</string>
-    <string name="fb_alert_cancel">Vazgeç</string>
     <string name="fb_alert_emergency_call">Acil çağrı %1$s</string>
 
     <!-- Siren -->
@@ -46,7 +45,7 @@
     <string name="fb_alert_sos_goes_to">Konumun ailene gider</string>
     <string name="fb_alert_sos_longer">Biraz daha uzun bas</string>
     <string name="fb_alert_sos_ask">SOS başlatılsın mı?</string>
-    <string name="fb_alert_sos_start">Başlat</string>
+    <string name="fb_alert_sos_start">SOS başlat</string>
     <string name="fb_alert_sos_on">SOS açık</string>
     <string name="fb_alert_sos_sending">Gönderiliyor</string>
     <string name="fb_alert_sos_reached">Ailene ulaştı</string>
@@ -78,6 +77,8 @@
     <string name="fb_alert_owner_title">Sen olduğunu doğrula</string>
     <string name="fb_alert_text_ready">SMS hazır</string>
     <string name="fb_alert_signed_out">Önce giriş yap</string>
+    <string name="fb_alert_nobody_told">Kimseye haber gitmedi</string>
+    <string name="fb_alert_nobody_told_line">Bu telefonda giriş yapılmamış</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Gönderiliyor</string>
@@ -94,13 +95,11 @@
 
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">Sağlık kartı</string>
-    <string name="fb_alert_health_contacts">Acil durum kişileri</string>
     <string name="fb_alert_health_hint">Yardım edenler için</string>
-    <string name="fb_alert_health_blood">Kan grubu</string>
-    <string name="fb_alert_health_allergies">Alerjiler</string>
-    <string name="fb_alert_health_conditions">Hastalıklar</string>
+    <string name="fb_alert_health_blood">Kan grubu %1$s</string>
+    <string name="fb_alert_health_allergy">Alerji</string>
+    <string name="fb_alert_health_condition">Hastalık</string>
     <string name="fb_alert_health_medicines">İlaçlar</string>
-    <string name="fb_alert_health_notes">Notlar</string>
     <string name="fb_alert_health_age">%1$d yaşında</string>
     <string name="fb_alert_health_ask_call">%1$s aransın mı?</string>
 
