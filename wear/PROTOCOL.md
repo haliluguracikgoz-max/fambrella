@@ -31,6 +31,7 @@ Kept as small as possible. The phone side must do these; the watch works without
 | `/sos/start` with `kind: "sos"` while a silent SOS is running makes that one loud | a person who can speak again must not have to end one call for help to start another |
 | `ended` in `/sos/start` | whoever calls for help again must not be taken for somebody who has already said "Güvendeyim" |
 | Bridge tag `fambrella_alert` on the phone's own notifications for everything that is also sent as `/alert` | otherwise the wrist shows each alert twice |
+| `setLocalOnly(true)` on the phone's own notification for an alert with `quiet: true` | Android must not bring it to the wrist with light or a shake |
 | `/avatar/<memberId>` (*optional*) | photos; without it the watch shows the first letter on the member's colour |
 
 ## Data items, phone to watch
@@ -209,7 +210,7 @@ The envelope exactly as it came from the server: everything `critical`, and besi
 
 An envelope `id` that was dealt with is ignored, so forwarding one twice does no harm. A siren that nobody answered may ring again with the same envelope.
 
-The phone forwards nothing that is already over. What could not be delivered because the watch was out of reach goes out as soon as it is back, if it is still open then. The phone's own notification, with the bridge tag, is posted in any case: when somebody has switched off the notifications of the watch app, the watch lets that one through instead.
+The phone forwards nothing that is already over. What could not be delivered because the watch was out of reach goes out as soon as it is back, if it is still open then. The phone's own notification, with the bridge tag, is posted in any case: when somebody has switched off the notifications of the watch app, the watch lets that one through instead. With `quiet: true` it is also `setLocalOnly(true)`: nothing may light up or shake the watch then, not even Android itself.
 
 Nobody may be offered a call to somebody whose SOS is silent. The watch takes the number and every `dial` button out of all alerts about that person, whatever they are about. The phone has to do the same.
 

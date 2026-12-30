@@ -69,12 +69,12 @@ class AlertNotice(private val context: Context) {
             context, 0, AlertActivity.intent(context, alert.key), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val text = alert.problem?.let { words.resources.text(it) } ?: words.resources.body(alert)
-        val notice = NotificationCompat.Builder(context, channel(words, alert.quiet || alert.kind == AlertKind.SOS_OVER))
+        val notice = NotificationCompat.Builder(context, channel(words, alert))
             .setSmallIcon(R.drawable.ic_stat_fambrella)
             .setContentTitle(words.resources.title(alert))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setCategory(if (alert.quiet) NotificationCompat.CATEGORY_STATUS else NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setWhen(alert.at)
             .setTimeoutAfter((alert.until - System.currentTimeMillis()).coerceAtLeast(1))
@@ -107,16 +107,21 @@ class AlertNotice(private val context: Context) {
     }
 
     /**
-     * [Buzzer] shakes the wrist in the rhythm of the alert. The channel does it too, should the app be held back. Nothing
-     * shakes for a [quiet] alert, and not like an alarm for good news.
+     * [Buzzer] shakes the wrist in the rhythm of the alert. The channel does it too, should the app be held back, but not
+     * like an alarm for good news. A quiet alert only lies in the list: danger may stand next to the wearer, and with more
+     * importance than this the system itself may light up the glass for it.
      */
-    private fun channel(words: Context, quiet: Boolean): String {
-        val id = if (quiet) QUIET else LOUD
-        val name = words.getString(if (quiet) R.string.channel_quiet else R.string.channel_alerts)
+    private fun channel(words: Context, alert: Alert): String {
+        val (id, name) = when {
+            alert.quiet -> QUIET to R.string.channel_quiet
+            alert.kind == AlertKind.SOS_OVER -> OVER to R.string.done_sos_over
+            else -> LOUD to R.string.channel_alerts
+        }
+        val importance = if (alert.quiet) NotificationManager.IMPORTANCE_LOW else NotificationManager.IMPORTANCE_HIGH
         manager.createNotificationChannel(
-            NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH).apply {
-                enableVibration(!quiet)
-                if (!quiet) vibrationPattern = longArrayOf(0, 400, 150, 400)
+            NotificationChannel(id, words.getString(name), importance).apply {
+                enableVibration(id == LOUD)
+                if (id == LOUD) vibrationPattern = longArrayOf(0, 400, 150, 400)
                 // Not as an alarm: that would cut short the one of the [Buzzer].
                 setSound(null, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
             },
@@ -127,6 +132,7 @@ class AlertNotice(private val context: Context) {
     private companion object {
         const val LOUD = "alerts"
         const val QUIET = "quiet"
+        const val OVER = "over"
         const val ID = 1
     }
 }

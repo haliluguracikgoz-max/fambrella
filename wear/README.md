@@ -27,6 +27,8 @@ cd wear && bash ../tool/heavy.sh gradle ./gradlew assembleDebug testDebugUnitTes
 
 `WatchCore` runs the reducer and carries out what it asks for. Screens never talk to the phone themselves.
 
+There is no Firebase in here. The three class names with `com.google.firebase` in a debug build are exceptions out of Google Play services, which the Data Layer needs; release builds drop them.
+
 ## Rules that are easy to break
 
 - **An SOS is on disk before it is sent** and is repeated until the phone answers `ok: true`, for 24 hours. The app never says "sent" before that.
@@ -36,6 +38,7 @@ cd wear && bash ../tool/heavy.sh gradle ./gradlew assembleDebug testDebugUnitTes
 - **"Güvende" is said by the person, never by the watch.** An SOS that is merely gone from the family's data becomes "SOS bitti", with a button to call.
 - **Only a watch with a screen lock ends an SOS.** On any other the button leads to the phone.
 - **Alerts are notifications of the highest importance.** Google Play allows no full-screen ones on watches, and from Android 14 on no app may light the screen of a sleeping watch. So the wrist shakes until somebody looks, and the raised arm shows the notification. While the app is open it shows the alert itself, but never under a finger that is already on the glass.
+- **An alert with `quiet: true` neither shakes nor lights the watch**, because the danger may stand next to the wearer. It has a channel of low importance and only lies in the list.
 - **Vibration is played round by round** (`Buzzer`). One long pattern would end with the system's own shake for the notification.
 - The service that holds an SOS until the phone has it is a `shortService`: the system ends it after about three minutes. From then on alarms carry on.
 - `res/raw/keep.xml` keeps the capabilities in release builds. Without it phone and watch never meet.

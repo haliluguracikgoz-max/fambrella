@@ -6,6 +6,7 @@ import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
+import android.os.Build
 import android.os.Looper
 import android.os.SystemClock
 import android.os.VibratorManager
@@ -61,6 +62,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.util.ReflectionHelpers
 
 /** The app in the hand of its wearer, with the pretended phone at the other end. */
 @RunWith(RobolectricTestRunner::class)
@@ -490,6 +492,37 @@ class AppTest {
         assertEquals(listOf(WatchLink.SIREN_ANSWER), sent)
         val failed = app.inLanguage("tr").getString(R.string.tile_failed)
         assertEquals(failed, notices.single().extras.getCharSequence(Notification.EXTRA_TEXT).toString())
+    }
+
+    /** The last Android on which an app may light the glass of a sleeping watch. */
+    private fun onAndroid13(test: () -> Unit) {
+        val real = Build.VERSION.SDK_INT
+        ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", 33)
+        try {
+            test()
+        } finally {
+            ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", real)
+        }
+    }
+
+    private val importance: Int
+        get() = app.getSystemService(NotificationManager::class.java).getNotificationChannel(notices.single().channelId).importance
+
+    @Test
+    fun `an older watch lights up for an SOS`() = onAndroid13 {
+        play(Scene.SILENT_SOS)
+        assertTrue(app.light.isHeld)
+        assertTrue(shaken)
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, importance)
+    }
+
+    @Test
+    fun `it stays dark and still when the danger may stand next to the wearer`() = onAndroid13 {
+        play(Scene.SILENT_NEAR)
+        assertFalse(app.light.isHeld)
+        assertFalse(shaken)
+        assertEquals(NotificationManager.IMPORTANCE_LOW, importance)
+        assertEquals(emptyList<String>(), opened())
     }
 
     @Test

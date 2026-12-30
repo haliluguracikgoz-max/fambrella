@@ -34,15 +34,15 @@
             </intent-filter>
         </activity>
 
-        <!-- Alerts, over everything else and also while the watch is locked -->
+        <!-- Alerts, over everything else and also while the watch is locked. It does not turn the screen on: `WatchApp` does
+             that where it is allowed, and never for an alert that has to stay quiet. -->
         <activity
             android:name=".ui.AlertActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
             android:showWhenLocked="true"
-            android:taskAffinity="online.fambrella.app.alert"
-            android:turnScreenOn="true" />
+            android:taskAffinity="online.fambrella.app.alert" />
 
         <service android:name=".phone.PhoneListener" android:exported="true">
             <intent-filter>

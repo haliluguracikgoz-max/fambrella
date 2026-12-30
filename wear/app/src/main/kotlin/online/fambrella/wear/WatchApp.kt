@@ -45,7 +45,7 @@ open class WatchApp : Application() {
     private val power by lazy { getSystemService(PowerManager::class.java) }
     private val awake by lazy { power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "fambrella:waiting").apply { setReferenceCounted(false) } }
     @Suppress("DEPRECATION")
-    private val light by lazy {
+    internal val light by lazy {
         power.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "fambrella:light")
             .apply { setReferenceCounted(false) }
     }
@@ -160,7 +160,8 @@ open class WatchApp : Application() {
         val rings = after.ringing(time())
         if (was?.envelopeId == rings?.envelopeId) return
         if (rings == null) return buzzer.stop()
-        // From Android 14 on no app may light the screen. There it is the raised arm that does it.
+        // From Android 14 on no app may light the screen. There it is the raised arm that does it. A quiet alert never rings,
+        // so it never comes to this line.
         if (Build.VERSION.SDK_INT < 34) light.acquire(LIGHT)
         buzzer.ring { core.state.value.ringing(time())?.kind }
     }
