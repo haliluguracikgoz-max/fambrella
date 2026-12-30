@@ -134,6 +134,7 @@ Nothing here is stored before the person agreed (`core.md` "Me").
   - A low mood is told two minutes later, so that a slip of the finger worries nobody, and the message disappears when the day turns out better.
   - Like the feed, `GET /moods` shows nothing from before the caller joined, and whoever leaves takes their moods along.
   - A mood is health data: without the consent, `PUT /mood` and turning the reminder on answer 409 with `details.consent: 'health'`. Taking the consent back deletes the moods, their entries in the feed and the reminder.
+  - An account limited after a report (`common.suspended`) still chooses a face, but not with a new `note` (403).
 
 ## Today
 - `GET /today` → `{ day, doses, events, tasks, trips, timers, myMood }`, the day of the caller where they are: their own doses, trips, timers and mood, the tasks that are theirs or nobody's, and the events of the whole family
