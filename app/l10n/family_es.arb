@@ -1,0 +1,15 @@
+{
+  "@@locale": "es",
+  "familyTitle": "Miembros de la familia",
+  "familyInviteTitle": "Invitar a alguien a la familia",
+  "familyInviteRow": "Invitar a alguien",
+  "familyCall": "Llamar",
+  "familySettingsTitle": "Ajustes de {name}",
+  "familySettings": "Ajustes",
+  "familyInvitationTitle": "Tienes una invitación",
+  "familyInvitationBody": "{name} te invita a «{family}».",
+  "familyAccept": "Unirme a la familia",
+  "familySignInFirst": "Inicia sesión para unirte",
+  "familyInvitationGone": "Esta invitación ya no es válida",
+  "familyInvitationGoneBody": "Las invitaciones valen 48 horas y se usan una sola vez. Pide una nueva."
+}

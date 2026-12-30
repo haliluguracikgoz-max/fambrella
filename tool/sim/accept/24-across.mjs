@@ -33,6 +33,8 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     await ayse.make('/places', PLACES.school);
     await zeynep.share(nermin, 'approximate');
     await zeynep.phone.configured(({ geofences }) => geofences.length > 0, { what: 'the fence around the school' });
+    await zeynep.phone.goTo(AT.home); // from somewhere else, otherwise it is no arrival
+    await world.pass('1 min');
     await zeynep.phone.goTo(AT.school);
     await world.pass('3 min', { step: '30 s' });
     await zeynep.phone.sos();
@@ -148,7 +150,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     await assert.rejects(zeynep.put('/mood', { day: world.today(), level: 3, note: null }), refused);
 
     await ayse.make('/meds', med);
-    const asked = await zeynep.phone.envelopes.next(({ notify }) => notify?.link === '/consent/health', { what: 'the question whether we may store it' });
+    const asked = await zeynep.phone.envelopes.next(({ notify }) => notify?.link?.startsWith('/consent/health'), { what: 'the question whether we may store it' });
     assert.match(`${asked.notify.title} ${asked.notify.body}`, /Ayşe/);
     assert.equal((await ayse.list(`/meds?memberId=${zeynep.id}`))[0].waiting, true);
     assert.deepEqual(await mehmet.list(`/meds?memberId=${zeynep.id}`), [], 'only the one who entered it sees it');

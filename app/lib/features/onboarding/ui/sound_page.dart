@@ -1,4 +1,3 @@
-import 'package:fambrella/features/onboarding/data/siren_choice.dart';
 import 'package:fambrella/features/onboarding/data/steps.dart';
 import 'package:fambrella/features/onboarding/ui/step_parts.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -50,13 +49,6 @@ class _SoundPageState extends ConsumerState<SoundPage> {
         _chosen ??
         (safety == null ? SirenAllowed.family : sirenAllowedIn(safety));
     void back() => context.go(StartStep.battery.path);
-    Widget choice(SirenAllowed value, String title, [String? subtitle]) =>
-        FbChoiceRow(
-          title: title,
-          subtitle: subtitle,
-          selected: value == allowed,
-          onTap: _busy ? null : () => setState(() => _chosen = value),
-        );
     return StepBack(
       onBack: back,
       child: FbPage(
@@ -80,12 +72,11 @@ class _SoundPageState extends ConsumerState<SoundPage> {
                 style: context.type.body.tinted(context.colors.inkSoft),
               ),
             ),
-            choice(SirenAllowed.family, l10n.onboardingSirenFamily),
-            choice(SirenAllowed.close, l10n.onboardingSirenClose),
-            choice(
-              SirenAllowed.nobody,
-              l10n.onboardingSirenNobody,
-              l10n.onboardingSirenNobodyMeans,
+            SirenAllowChoice(
+              value: allowed,
+              onChanged: _busy
+                  ? null
+                  : (chosen) => setState(() => _chosen = chosen),
             ),
             StepProblem(_problem),
           ],

@@ -3,9 +3,10 @@ import 'dart:math' as math;
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_fading_end.dart';
+import 'package:fambrella/core/ui/fb_head.dart';
 import 'package:fambrella/core/ui/fb_icon_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
-import 'package:fambrella/core/ui/fb_whole_words.dart';
+import 'package:fambrella/core/ui/fb_tap.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +23,9 @@ class FbPage extends StatefulWidget {
     this.title,
     this.subtitle,
     this.titleEnd,
+    this.face,
+    this.onTitle,
+    this.titleHint,
     this.body,
     this.slivers,
     this.actions = const [],
@@ -50,6 +54,9 @@ class FbPage extends StatefulWidget {
     super.key,
   }) : root = true,
        titleEnd = null,
+       face = null,
+       onTitle = null,
+       titleHint = null,
        onBack = null,
        hasBack = false,
        onTitleHeld = null,
@@ -63,6 +70,13 @@ class FbPage extends StatefulWidget {
   /// At the end of the title, on its first line: the `FbSwitch.alone` for everything on
   /// the page.
   final Widget? titleEnd;
+
+  /// Beside the title of a page about a person: the avatar, [FbHead.faceSize].
+  final Widget? face;
+
+  /// The whole head can be pressed. [titleHint] tells a screen reader what for.
+  final VoidCallback? onTitle;
+  final String? titleHint;
   final Widget? body;
   final List<Widget>? slivers;
 
@@ -124,30 +138,7 @@ class _FbPageState extends State<FbPage> {
 
     final slivers = [
       if (!widget.root && widget.title != null)
-        SliverToBoxAdapter(
-          child: _held(
-            Padding(
-              key: _titleKey,
-              padding: EdgeInsets.fromLTRB(
-                20,
-                widget.titleEnd == null ? 4 : 0,
-                20,
-                20,
-              ),
-              child: switch (widget.titleEnd) {
-                null => _Title(title: widget.title!, subtitle: widget.subtitle),
-                final end => _TitleWithEnd(
-                  title: _Title(
-                    title: widget.title!,
-                    subtitle: widget.subtitle,
-                  ),
-                  end: end,
-                ),
-              },
-            ),
-            widget.onTitleHeld,
-          ),
-        ),
+        SliverToBoxAdapter(child: _held(_head(), widget.onTitleHeld)),
       if (widget.body != null)
         SliverLayoutBuilder(
           builder: (context, constraints) => SliverToBoxAdapter(
@@ -242,6 +233,28 @@ class _FbPageState extends State<FbPage> {
     );
   }
 
+  Widget _head() {
+    final words = FbHead(
+      title: widget.title,
+      subtitle: widget.subtitle,
+      face: widget.face,
+    );
+    final end = widget.titleEnd;
+    final head = Padding(
+      key: _titleKey,
+      padding: EdgeInsets.fromLTRB(20, end == null ? 4 : 0, 20, 20),
+      child: end == null ? words : _TitleWithEnd(title: words, end: end),
+    );
+    if (widget.onTitle == null) return head;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        onTapHint: widget.titleHint,
+        child: FbTap(onTap: widget.onTitle, child: head),
+      ),
+    );
+  }
+
   static Widget _held(Widget title, VoidCallback? onHeld) => RawGestureDetector(
     behavior: HitTestBehavior.opaque,
     excludeFromSemantics: true,
@@ -284,7 +297,7 @@ class _FbPageState extends State<FbPage> {
       child: Row(
         children: [
           Expanded(
-            child: _Title(title: widget.title!, subtitle: widget.subtitle),
+            child: FbHead(title: widget.title, subtitle: widget.subtitle),
           ),
           ...widget.actions,
         ],
@@ -343,29 +356,6 @@ class _FbPageState extends State<FbPage> {
       ),
     );
   }
-}
-
-class _Title extends StatelessWidget {
-  const _Title({required this.title, this.subtitle});
-
-  final String title;
-  final String? subtitle;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      FbTitle(title),
-      if (subtitle != null) ...[
-        const SizedBox(height: 4),
-        Text(
-          subtitle!,
-          style: context.type.body.tinted(context.colors.inkSoft),
-        ),
-      ],
-    ],
-  );
 }
 
 /// The end is as high as a finger needs, which is more than the line of a title: its box

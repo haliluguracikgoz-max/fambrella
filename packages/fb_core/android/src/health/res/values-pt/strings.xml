@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="fb_core_channel_meds">Medicamentos</string>
+    <string name="fb_core_channel_meds">Remédios</string>
     <string name="fb_core_channel_meds_text">Horários das doses e caixas que estão acabando.</string>
-    <string name="fb_core_channel_mood">Humor</string>
+    <string name="fb_core_channel_mood">Humor do dia</string>
     <string name="fb_core_channel_mood_text">A pergunta do dia e como sua família se sente.</string>
     <string name="fb_core_channel_health">Ficha médica</string>
     <string name="fb_core_channel_health_text">Sua ficha médica na tela de bloqueio.</string>

@@ -41,7 +41,7 @@ internal class ScenesTest {
         assertEquals(zeynep.shared, can.shared)
         assertEquals("Okul", assertNotNull(can.shared).place)
         assertNull(scene.across)
-        assertEquals("/member/m-zeynep", zeynep.link)
+        assertEquals("/member/m-zeynep?family=f-1", zeynep.link)
     }
 
     @Test
@@ -84,6 +84,13 @@ internal class ScenesTest {
         val scene = family(s.facts(s.summary(s.zeynep, s.can.with(since = 3), s.kemal.with(place = "Okul"))))
         assertEquals(listOf("Zeynep: Okul, 5 sa", "Kemal: Okul, 14 sa", "Can: Okul, az önce"), scene.seen())
         assertNull(scene.people.last().shared)
+    }
+
+    @Test
+    fun `nobody counts as being with others when their phone has been silent for a while`() {
+        val scene = family(s.facts(s.summary(s.zeynep.with(seen = 45), s.can)))
+        assertEquals(listOf("Zeynep: Okul, 45 dk önce", "Can: Okul, 5 sa"), scene.seen())
+        assertTrue(scene.people.all { it.shared == null })
     }
 
     @Test
@@ -141,7 +148,7 @@ internal class ScenesTest {
         assertEquals("Aileni davet et", family(s.facts(s.summary())).across.said())
         val hidden = family(s.facts(s.summary(s.mehmet.with(state = "hidden", place = null), s.can.with(state = "hidden", place = null))))
         assertEquals("Konum paylaşımı kapalı", hidden.across.said())
-        assertEquals("/sharing", hidden.across?.link)
+        assertEquals("/sharing?family=f-1", hidden.across?.link)
         assertTrue(hidden.people.all { it.sign == null && it.first == null && !it.dim }, "one sentence says it for all")
     }
 
@@ -172,7 +179,7 @@ internal class ScenesTest {
         val scene = family(s.facts(s.summary(s.mehmet, s.zeynep) { question(null) }))
         assertTrue(scene.people.none { it.panel == Person.Panel.Lit })
         assertEquals("Nasılsın?", scene.across.said())
-        assertEquals("/checkins/c-1", scene.across?.link)
+        assertEquals("/checkins/c-1?family=f-1", scene.across?.link)
         assertEquals("Nasılsın?", ok(s.facts(s.summary(s.mehmet) { question(null) })).question?.asks)
     }
 
@@ -182,6 +189,7 @@ internal class ScenesTest {
         fun lower(press: Press? = null, answered: Set<String> = emptySet()) = family(s.facts(summary, press = press, answered = answered)).lower
         assertIs<Lower.Asked>(lower())
         for (state in listOf(Press.State.Sending, Press.State.Waiting, Press.State.Sent)) assertIs<Lower.Everyday>(lower(s.press(state)), "$state")
+        assertIs<Lower.Everyday>(lower(s.press(Press.State.Waiting, secondsAgo = 9_000)), "the answer is on its way, however long that takes")
         assertIs<Lower.Everyday>(lower(answered = setOf("c-1")))
         assertIs<Lower.Asked>(lower(answered = setOf("c-0")))
         assertIs<Lower.Everyday>(lower(s.press(Press.State.Failed, secondsAgo = 1)), "first it says that it failed")
@@ -210,7 +218,7 @@ internal class ScenesTest {
         val zeynep = scene.people.first()
         assertEquals("Zeynep: SOS, 14:02", zeynep.seen())
         assertEquals(Person.Panel.Alarm, zeynep.panel)
-        assertEquals("/sos/s-m-zeynep", zeynep.link)
+        assertEquals("/sos/s-m-zeynep?family=f-1", zeynep.link)
         assertIs<Lower.Everyday>(scene.lower)
     }
 
@@ -224,11 +232,11 @@ internal class ScenesTest {
     @Test
     fun `the own SOS takes the place of the buttons, also when it runs on the watch`() {
         val here = family(s.facts(ownSos = OwnAlarm("s-1", sending = true)))
-        assertEquals(Lower.OwnSos("SOS gönderiliyor", "/sos/s-1"), here.lower)
+        assertEquals(Lower.OwnSos("SOS gönderiliyor", link = null), here.lower, "the page above the lock screen")
         val elsewhere = s.facts(s.summary(s.mehmet) { sos(s.ayse, 2) })
-        assertEquals(Lower.OwnSos("SOS açık", "/sos/s-m-ayse"), family(elsewhere).lower)
+        assertEquals(Lower.OwnSos("SOS açık", "/sos/s-m-ayse?family=f-1"), family(elsewhere).lower, "this phone only knows it from the server")
         assertEquals(listOf("Mehmet"), family(elsewhere).people.map { it.name })
-        assertEquals("/sos/s-m-ayse", assertIs<SosScene.Running>(scenes.sos(elsewhere)).link)
+        assertEquals("/sos/s-m-ayse?family=f-1", assertIs<SosScene.Running>(scenes.sos(elsewhere)).link)
     }
 
     @Test
