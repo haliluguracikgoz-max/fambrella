@@ -4,7 +4,7 @@
   "tripsSetOff": "Weg starten",
   "tripsOnMap": "Auf der Karte wählen",
   "tripsPoint": "Punkt auf der Karte",
-  "tripsAround": "Gegen {time} Uhr",
+  "tripsAround": "ca. {time}",
   "tripsSetTime": "Uhrzeit wählen",
   "tripsWhenThere": "Wann kommst du an?",
   "tripsTooLong": "Wähle eine Ankunftszeit in den nächsten {hours} Stunden",
