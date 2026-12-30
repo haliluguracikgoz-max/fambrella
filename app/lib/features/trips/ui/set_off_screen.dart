@@ -56,8 +56,7 @@ class _SetOffScreenState extends ConsumerState<SetOffScreen> with FbSending {
     final now = clock.now();
     final at = nextTime(time, now);
     if (at.difference(now) > longestTrip) {
-      final hours = longestTrip.inHours;
-      showFbToast(context, l10n.tripsTooLong(hours: '$hours'));
+      showFbToast(context, l10n.tripsTooLong(hours: longestTrip.inHours));
       return;
     }
     setState(() {
@@ -276,6 +275,7 @@ class _Goals extends StatelessWidget {
       children: [
         for (final place in offered)
           _row(
+            context,
             icon: place.kind.icon,
             name: format.place(place.name, place.kind),
             isLit: chosen == ToPlace(place.id),
@@ -284,6 +284,7 @@ class _Goals extends StatelessWidget {
           ),
         switch (chosen) {
           final ToPoint to => _row(
+            context,
             icon: PlaceKind.other.icon,
             name: format.fromHome(to.at, all) ?? context.l10n.tripsPoint,
             isLit: true,
@@ -291,6 +292,7 @@ class _Goals extends StatelessWidget {
             onTap: onMap,
           ),
           _ => _row(
+            context,
             icon: FbIcons.mapTrifold,
             name: context.l10n.tripsOnMap,
             isLit: false,
@@ -301,22 +303,42 @@ class _Goals extends StatelessWidget {
     );
   }
 
-  Widget _row({
+  Widget _row(
+    BuildContext context, {
     required IconData icon,
     required String name,
     required bool isLit,
     required VoidCallback onTap,
     Widget? time,
-  }) => Semantics(
-    selected: isLit,
-    child: PlaceRow(
-      icon: icon,
-      name: name,
-      isLit: isLit,
-      trailing: time,
-      onTap: onTap,
-    ),
-  );
+  }) {
+    // Beside a time in large letters there is no room left for the name.
+    final isBelow = context.textScale > 1.15;
+    final row = Semantics(
+      selected: isLit,
+      child: PlaceRow(
+        icon: icon,
+        name: name,
+        isLit: isLit,
+        trailing: isBelow ? null : time,
+        onTap: onTap,
+      ),
+    );
+    if (time == null || !isBelow) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        row,
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: 76,
+            end: FbSpace.margin,
+            bottom: FbSpace.item,
+          ),
+          child: time,
+        ),
+      ],
+    );
+  }
 }
 
 /// "18:55 gibi": when I would be there. A tap sets another time.

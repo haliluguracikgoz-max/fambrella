@@ -25,7 +25,8 @@ class TripBanner extends ConsumerWidget {
         boxShadow: [fbShadow(context)],
       ),
       child: FbTap(
-        color: c.card,
+        // On the dark map `card` is hardly to be seen.
+        color: c.isDark ? c.line : c.card,
         borderRadius: FbRadius.cardAll,
         onTap: () => people.length > 1
             ? unawaited(_showAll(context, family))
@@ -78,7 +79,7 @@ class TripBanner extends ConsumerWidget {
     List<Member> people,
   ) {
     if (people.length > 1) {
-      return context.l10n.tripsManyOnTheWay(n: '${people.length}');
+      return context.l10n.tripsManyOnTheWay(n: people.length);
     }
     final trip = trips.first;
     return family.isMe(people.single)
@@ -94,7 +95,7 @@ class TripBanner extends ConsumerWidget {
       showFbSheet<void>(
         context,
         builder: (context) => FbSheet(
-          title: context.l10n.tripsManyOnTheWay(n: '${trips.length}'),
+          title: context.l10n.tripsManyOnTheWay(n: trips.length),
           children: [TripRows(trips: trips, family: family)],
         ),
       );
