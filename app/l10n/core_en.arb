@@ -232,22 +232,6 @@
   "@coreCodeField": {
     "description": "Spoken name of the field for a code"
   },
-  "coreMenuFamily": "Family",
-  "@coreMenuFamily": {
-    "description": "Group in the menu"
-  },
-  "coreMenuSafety": "Safety",
-  "@coreMenuSafety": {
-    "description": "Group in the menu"
-  },
-  "coreMenuDaily": "Every day",
-  "@coreMenuDaily": {
-    "description": "Group in the menu: medicines, calendar, lists"
-  },
-  "coreMenuApp": "App",
-  "@coreMenuApp": {
-    "description": "Group in the menu: account, language, plan"
-  },
   "coreNameYou": "{name} (you)",
   "@coreNameYou": {
     "description": "The person who uses this phone, in a list of family members."
