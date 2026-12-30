@@ -1,5 +1,5 @@
 {
-  "title": "{name} is trying to reach you",
+  "title": "{name} is calling for you",
   "@title": "On a full-screen card while the phone sounds a siren. {name} is the family member who sounded it.",
   "noMessage": "Waiting to hear from you",
   "@noMessage": "Stands below the title when the person wrote no message.",

@@ -136,15 +136,19 @@ class FbFormat {
     return moment(time);
   }
 
-  /// How long something has lasted: "for 2 hr".
+  /// How long something has lasted: "for 2 hr", "since yesterday", "for 3 days".
   String since(DateTime time) {
     final passed = now.difference(time);
     if (passed.inMinutes < 1) return l10n.coreJustNow;
     if (passed.inMinutes < 60) {
       return l10n.coreSinceMinutes(n: passed.inMinutes);
     }
-    if (passed.inHours < 24) return l10n.coreSinceHours(n: passed.inHours);
-    return l10n.coreSinceDays(n: passed.inDays);
+    final days = -_daysFromToday(time);
+    // Right after midnight the evening is still a matter of hours.
+    if (days < 1 || passed.inHours < 4) {
+      return l10n.coreSinceHours(n: passed.inHours);
+    }
+    return days == 1 ? l10n.coreSinceYesterday : l10n.coreSinceDays(n: days);
   }
 
   /// "45 sec", "15 min", "2 hr 15 min", "3 days".

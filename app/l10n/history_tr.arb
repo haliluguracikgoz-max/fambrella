@@ -11,6 +11,7 @@
   "historyOnFoot": "Yürüyerek {distance}",
   "historyByVehicle": "Araçla {distance}",
   "historyNoRecord": "Kayıt yok",
+  "historySwitchedOff": "Koruma kapatıldı",
   "historyUnnamed": "Adsız yer",
   "historyEmpty": "Bu günden kayıt yok",
   "historyEmptyToday": "Bugün henüz kayıt yok",

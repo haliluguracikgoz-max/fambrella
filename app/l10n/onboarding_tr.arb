@@ -17,7 +17,7 @@
   "onboardingCodeTitle": "Davet kodun ne?",
   "onboardingCodeBody": "Davet mesajında altı karakter olarak yazar.",
   "onboardingCodeQr": "QR kodun varsa telefonunun kamerasıyla okut, davet kendiliğinden açılır.",
-  "onboardingCodeGone": "Bu davet artık geçerli değil. Yenisini iste.",
+  "onboardingCodeGone": "Bu davet artık geçerli değil. Yeni bir davet iste.",
   "onboardingGoneBody": "Davet bir kişi içindir ve 48 saat geçerlidir. Seni çağırandan yenisini iste.",
   "onboardingAccept": "Kabul et",
   "onboardingDecline": "Katılmak istemiyorum",

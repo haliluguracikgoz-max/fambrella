@@ -27,7 +27,7 @@
   "onboardingSeesLocation": "You choose in a moment who sees your location.",
   "onboardingSeesLocationChild": "You choose in a moment who sees your location. The admins are told if you switch it off for them.",
   "onboardingSeesBattery": "The family sees your battery and when you were last online.",
-  "onboardingAdminsChange": "Admins can change your safety settings, contacts and phone number.",
+  "onboardingAdminsChange": "Admins can change your safety settings, close contacts and phone number.",
   "onboardingAdminsEndSos": "Admins can end your SOS, but never a silent one.",
   "onboardingToldElder": "We tell you about every change. You can make yourself an adult at any time.",
   "onboardingToldChild": "We tell you about every change they make.",
