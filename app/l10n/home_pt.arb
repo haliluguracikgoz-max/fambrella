@@ -18,5 +18,9 @@
   "homeSwitchOn": "Ativar a proteção",
   "homeAlone": "Há lugar debaixo do guarda-\u2060chuva",
   "homeAloneBody": "Quando alguém entrar na família, vocês se veem aqui.",
-  "homeAloneInvite": "Convidar alguém"
+  "homeAloneInvite": "Convidar alguém",
+  "homeKept": "{n, plural, one{O lugar de {names} já está pronto} other{Os lugares de {names} já estão prontos}}",
+  "homeKeptNameless": "{n, plural, one{O convite está pronto} other{Os convites estão prontos}}",
+  "homeKeptBody": "Quando alguém entrar na família, vocês se veem aqui.",
+  "homeKeptOpen": "{n, plural, one{Abrir o convite} other{Abrir os convites}}"
 }
