@@ -1,7 +1,8 @@
 // The shared pieces, one for each widget in app/lib/core/ui. Every screen is made of these.
 import fs from 'node:fs';
 import path from 'node:path';
-import { family, tints } from './family.mjs';
+import { family, more, tints } from './family.mjs';
+import { GERMAN, missing } from './german.mjs';
 import { icon } from './icons.mjs';
 import { BRAND, OUT } from './paths.mjs';
 
@@ -26,11 +27,14 @@ const STATES = {
 };
 
 /** Everything a screen needs, for one look: { lang, dark, scale }. */
-export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
+export function kit({ lang = 'tr', dark = false, scale = 1, names = {}, many = false } = {}) {
   const rtl = lang === 'ar';
   /** A text in Turkish, English and Arabic. A missing Arabic one falls back to English, as in the app. */
-  const t = (tr, en, ar) => (lang === 'ar' ? ar ?? en : lang === 'en' ? en ?? tr : tr);
-  const name = (who) => (family[who] ? family[who][lang === 'ar' ? 'ar' : 'tr'] : who);
+  const t = (tr, en, ar) => (lang === 'ar' ? ar ?? en : lang === 'de' ? GERMAN[en] ?? en ?? tr : lang === 'en' ? en ?? tr : tr);
+  const name = (who) => { const own = family[who] ? family[who][lang === 'ar' ? 'ar' : 'tr'] : who; return names[own] ?? own; };
+  /** A name for a narrow place: all of it, or its first word if that fits, or dots. So it always begins with the letter in the face. */
+  const shortName = (who, width) => { const all = name(who), first = all.split(/[ -]/)[0], fits = (s) => [...s].length * 6.9 * scale <= width; return !fits(all) && first.length > 2 && fits(first) ? first : all; };
+  const words = (kind, w) => { if (lang === 'de') missing(kind, w); return w; };
 
   function avatar(who, { size = 44, state, canopy = false } = {}) {
     const p = family[who] ?? { tint: 0 };
@@ -42,11 +46,24 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
     const badge = s?.icon ? `<span class="badge${s.warns ? ' warns' : ''}${s.sos ? ' sos' : ''}${s.safe ? ' safe' : ''}${s.plain ? ' plain' : ''}">${icon(s.icon, { fill: s.fill, size: n(b * 0.68) })}</span>` : '';
     return `<span class="${cls}" style="--a:${size}px;--b:${n(b)}px;--bx:${n(rtl ? size - bx : bx)}px;--by:${n(by)}px;--tint:${tints[p.tint]}"><span class="face">${letter}</span>${badge}</span>`;
   }
-  const stack = (who, { size = 28, behind } = {}) =>
-    `<span class="stack" style="--a:${size}px;${behind ? `--behind:${behind}` : ''}">${who.map((w) => `<span>${avatar(w, { size: size - 3 })}</span>`).join('')}</span>`;
+  /** In the look `many` a list that names the whole family gets six more people, before me. */
+  const whole = (list, make = (who) => who) => {
+    const has = (who) => list.some((p) => (p.who ?? p) === who);
+    if (!many || !['mehmet', 'zeynep', 'can', 'nermin', 'kemal'].every(has)) return list;
+    const at = list.findIndex((p) => (p.who ?? p) === 'ayse'), end = at > 0 ? at : list.length;
+    return [...list.slice(0, end), ...Object.keys(more).map(make), ...list.slice(end)];
+  };
+  /** The last circle when there are more people than room: it counts everybody who is not shown. */
+  const plus = (count, size) => `<span class="avatar" style="--a:${size}px"><span class="face plus-more num">+${count}</span></span>`;
+  const atMost = (list, most) => (list.length > most ? [list.slice(0, most - 1), list.length - most + 1] : [list, 0]);
+  const stack = (who, { size = 28, behind, most = 5 } = {}) => {
+    const [shown, rest] = atMost(whole(who), most);
+    return `<span class="stack" style="--a:${size}px;${behind ? `--behind:${behind}` : ''}">${shown.map((w) => `<span>${avatar(w, { size: size - 3 })}</span>`).join('')}${rest ? `<span>${plus(rest, size - 3)}</span>` : ''}</span>`;
+  };
 
   /** The umbrella over the map, with the geometry of `FbCanopy`. */
-  function canopy(people, { lit, scroll: turned, invite = true, shape = 'arch', view = 360, clock = 28 } = {}) {
+  function canopy(those, { lit, scroll: turned, invite = true, shape = 'arch', view = 360, clock = 28 } = {}) {
+    const people = whole(those, (who) => ({ who }));
     const count = people.length + (invite ? 1 : 0);
     const least = 76;
     const panel = count * least <= view ? view / count : view / Math.max(1.5, Math.floor(view / least - 0.5) + 0.5);
@@ -87,7 +104,7 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
       const cls = `panel${p.who && p.who === lit ? ' lit' : ''}${p.state === 'sos' ? ' sos' : ''}${p.invite ? ' invite' : ''}`;
       return `<div class="${cls}" style="left:${n(x)}px;width:${n(panel)}px;top:${clock + 8 + lowOf(i)}px">${
         p.invite ? `<span class="plus">${icon('plus', { size: 20 })}</span>` : avatar(p.who, { size: 48, state: p.state, canopy: true })
-      }<span class="name one">${p.invite ? t('Davet et', 'Invite', 'دعوة') : p.label ?? name(p.who)}</span></div>`;
+      }<span class="name one">${p.invite ? t('Davet et', 'Invite', 'دعوة') : p.label ?? shortName(p.who, panel - 8)}</span></div>`;
     }).join('');
     const height = edge + depth + drop;
     return `<div class="canopy" style="height:${n(height)}px"><svg width="${view}" height="${n(height)}" viewBox="0 0 ${view} ${n(height)}" stroke-width="2.5" stroke-linejoin="round">
@@ -114,23 +131,24 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
     ['sos'], ['today', 'sun', t('Bugün', 'Today', 'اليوم')], ['menu', 'list', t('Menü', 'Menu', 'القائمة')],
   ];
   const tabs = (on, { unread } = {}) => `<nav class="tabs">${TABS.map(([id, glyph, words]) => id === 'sos'
-    ? `<a class="tab" data-tap><span class="sosdot${on === 'sos' ? ' on' : ''}">SOS</span></a>`
+    ? `<a class="tab sos" data-tap><span class="sosdot${on === 'sos' ? ' on' : ''}">SOS</span></a>`
     : `<a class="tab${on === id ? ' on' : ''}" data-tap><span class="${unread === id ? 'new' : ''}" style="display:grid">${icon(glyph, { fill: on === id })}</span><span class="caption one">${words}</span></a>`).join('')}</nav>`;
 
   const iconButton = (glyph, { floating = false, colour, size } = {}) =>
     `<a class="iconbtn${floating ? ' floating' : ''}" data-tap${colour ? ` style="color:${colour}"` : ''}>${icon(glyph, { size })}</a>`;
-  const round = (glyph, words) => `<a class="round" data-tap><span class="disc">${icon(glyph)}</span><span class="caption">${words}</span></a>`;
+  const round = (glyph, label) => `<a class="round" data-tap><span class="disc">${icon(glyph)}</span><span class="caption">${words('round', label)}</span></a>`;
   const rounds = (...items) => `<div class="rounds${scale > 1.15 ? ' three' : ''}">${items.map(([g, w]) => round(g, w)).join('')}</div>`;
 
-  const button = (words, { kind = '', glyph, dense = false, style = '' } = {}) =>
-    `<a class="btn ${kind}${dense ? ' dense' : ''}" data-tap style="${style}">${glyph ? icon(glyph, { size: dense ? 20 : 24 }) : ''}<span>${words}</span></a>`;
-  const chip = (words, { on = false, glyph, who } = {}) =>
-    `<a class="chip${on ? ' on' : ''}${who ? ' person' : ''}">${who ? avatar(who, { size: 24 }) : ''}${glyph ? icon(glyph, { size: 20 }) : ''}${words}</a>`;
-  const segments = (items, on) => `<div class="segments">${items.map((w, i) => `<a class="${i === on ? 'on' : ''}">${w}</a>`).join('')}</div>`;
+  const button = (label, { kind = '', glyph, dense = false, style = '' } = {}) =>
+    `<a class="btn ${kind}${dense ? ' dense' : ''}" data-tap style="${style}">${glyph ? icon(glyph, { size: dense ? 20 : 24 }) : ''}<span>${words('button', label)}</span></a>`;
+  const chip = (label, { on = false, glyph, who } = {}) =>
+    `<a class="chip${on ? ' on' : ''}${who ? ' person' : ''}">${who ? avatar(who, { size: 24 }) : ''}${glyph ? icon(glyph, { size: 20 }) : ''}${words('chip', label)}</a>`;
+  const segments = (items, on) => `<div class="segments">${items.map((w, i) => `<a class="${i === on ? 'on' : ''}">${words('segment', w)}</a>`).join('')}</div>`;
 
-  function row({ title, sub, lead, glyph, value, trail, go, strong = false, colour, subColour, style = '' }) {
-    return `<div class="row${glyph ? ' icon-row' : ''}" style="${style}" data-tap>${glyph ? icon(glyph, { style: colour ? `color:${colour}` : '' }) : lead ?? ''}<span class="texts"><span class="${strong ? 'label' : 'body'}"${colour ? ` style="color:${colour}"` : ''}>${title}</span>${
-      sub ? `<span class="caption num" style="color:${subColour ?? 'var(--ink-soft)'}">${sub}</span>` : ''}</span>${value ? `<span class="caption num value">${value}</span>` : ''}${trail ?? ''}${go ? icon('caretRight', { size: 16, cls: 'go' }) : ''}</div>`;
+  /** `value` and `faces` go below the words when one line is too short, `trail` (a switch, a tick) never does. */
+  function row({ title, sub, lead, glyph, value, faces, trail, go, strong = false, colour, subColour, style = '' }) {
+    return `<div class="row${glyph ? ' icon-row' : ''}" style="${style}" data-tap>${glyph ? icon(glyph, { style: colour ? `color:${colour}` : '' }) : lead ?? ''}<span class="fits"><span class="texts"><span class="${strong ? 'label' : 'body'}"${colour ? ` style="color:${colour}"` : ''}>${title}</span>${
+      sub ? `<span class="caption num" style="color:${subColour ?? 'var(--ink-soft)'}">${sub}</span>` : ''}</span>${value ? `<span class="caption num value">${value}</span>` : ''}${faces ?? ''}</span>${trail ?? ''}${go ? icon('caretRight', { size: 16, cls: 'go' }) : ''}</div>`;
   }
   const hair = (from = 0) => `<div class="hair" style="--from:${from}px"></div>`;
   const group = (rows, { title, footer, from = 60 } = {}) =>
@@ -143,6 +161,9 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
 
   /** Two answers of the same weight side by side, "no" first. With large text below each other, then "yes" first. */
   const answers = (no, yes) => `<div class="answers-row${scale > 1.15 ? ' stacked' : ''}">${button(no, { kind: 'quiet' })}${button(yes)}</div>`;
+
+  /** Faces to choose from: up to six from margin to margin, more run off the edge, 12 apart, the chosen ones first. */
+  const people = (list, { size = 44 } = {}) => { const all = whole(list, (who) => ({ who, state: 'waiting' })); return `<div class="people${all.length > 6 ? ' run' : ''}">${all.map(({ who, state }) => avatar(who, { size, state })).join('')}</div>`; };
 
   /** One of several, exactly one is on. */
   const choice = (title, { on = false, sub = '' } = {}) => `<div class="choice" data-tap><span class="radio${on ? ' on' : ''}"></span><span class="texts"><span class="body">${title}</span>${sub ? `<span class="caption soft">${sub}</span>` : ''}</span></div>`;
@@ -178,5 +199,5 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
     }).join('')}</div>`;
   }
 
-  return { lang, dark, scale, rtl, t, name, icon, avatar, stack, canopy, marker, map, statusbar, gesture, tabs, iconButton, round, rounds, button, chip, segments, row, hair, group, toggle, check, choice, points, answers, mapBar, page, over, root, picture, mood, logo, BRAND };
+  return { lang, dark, scale, rtl, many, t, name, whole, plus, atMost, icon, avatar, stack, canopy, marker, map, statusbar, gesture, tabs, iconButton, round, rounds, button, chip, segments, row, hair, group, toggle, check, choice, people, points, answers, mapBar, page, over, root, picture, mood, logo, BRAND };
 }

@@ -12,7 +12,7 @@ export const css = `
 .entry.first-task { margin-top: 12px; }
 .moods { display: flex; justify-content: space-between; padding: 12px 18px 0; }
 .tiles { flex: 1; padding: 8px 20px 36px; display: flex; flex-direction: column; gap: 12px; }
-.tile { flex: 1; min-height: 96px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; gap: 20px; padding: 0 24px; }
+.tile { flex: 1 1 0; min-height: min-content; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; gap: 20px; padding: 14px 24px; }
 .tile.first { background: var(--action); color: var(--on-action); box-shadow: none; }
 .tile.sos { background: var(--sos); color: var(--on-sos); box-shadow: none; }
 .tile .words { flex: 1; min-width: 0; }
