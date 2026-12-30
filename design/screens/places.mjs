@@ -178,7 +178,7 @@ const tripLate = (k) => {
     <section class="sheet on-map fixed" style="min-height:352px;padding-bottom:36px"><header style="padding:0 20px"><h1 class="title">${t('Zeynep yanıt vermiyor', 'Zeynep is not answering')}</h1><p class="body soft num">${t('25 dk gecikti · Konum 2 dk önce', '25 min late · Position 2 min ago')}</p></header>
       <div class="two" style="padding:24px 20px 0">${k.button(t('Ara', 'Call'), { glyph: 'phone' })}${k.button(t('Siren', 'Siren'), { kind: 'outline', glyph: 'siren' })}</div>
       <div style="padding-top:12px">${k.row({ glyph: 'navigationArrow', title: t('Yanına git', 'Go there'), value: '700 m' })}${k.hair(60)}${k.row({ glyph: 'check', title: t('Konuştum, iyi', 'We talked, all is well') })}</div>
-      <p class="caption soft num" style="padding:12px 20px 0">${t('Yanıt gelmezse 19:00 olunca bütün aile haber alır', 'Without an answer the whole family is told at 19:00')}</p></section>${k.gesture()}`;
+      <p class="caption soft num" style="padding:12px 20px 0">${t('Yanıt gelmezse 19:00 olunca bütün aile haber alır', 'Without an answer, the whole family is told at 19:00')}</p></section>${k.gesture()}`;
 };
 
 const tripBanner = (k) => {

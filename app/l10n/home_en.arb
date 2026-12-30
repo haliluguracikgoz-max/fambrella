@@ -35,7 +35,7 @@
   "@homeTheirProtectionOff": {
     "description": "About somebody else who has switched the protection off on their phone."
   },
-  "homeSms": "SMS",
+  "homeSms": "Text",
   "@homeSms": {
     "description": "Button: writes a text message with the phone's own app. As short as possible."
   },
