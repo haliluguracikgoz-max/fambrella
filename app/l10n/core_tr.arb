@@ -36,7 +36,7 @@
   "coreTabToday": "Bugün",
   "coreTabMenu": "Menü",
   "coreSos": "SOS",
-  "coreSosSpoken": "SOS, acil durum düğmesi",
+  "coreSosSpoken": "SOS, acil durum butonu",
   "coreSosOptions": "Acil durum seçeneklerini aç",
   "coreHoldHint": "{n, plural, other{{n} saniye basılı tut}}",
   "coreHoldMore": "Bırakma, basılı tut",

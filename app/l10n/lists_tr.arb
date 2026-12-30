@@ -38,5 +38,5 @@
   "listsDelete": "Listeyi sil",
   "listsDeleteTitle": "Bu liste silinsin mi?",
   "listsDeleteBody": "Üzerindeki her şey bütün aile için silinir.",
-  "listsHoldHint": "Bir satırı değiştirmek ya da taşımak için ona basılı tut."
+  "listsHoldHint": "Bir satırı değiştirmek ya da taşımak için basılı tut."
 }

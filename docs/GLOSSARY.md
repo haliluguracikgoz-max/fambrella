@@ -34,7 +34,18 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | main device | ana cihaz | main device | appareil principal | Hauptgerät | dispositivo principal | dispositivo principal | الجهاز الرئيسي |
 | "remind me later" | Ertele | Later | Plus tard | Später | Más tarde | Mais tarde | لاحقًا |
 | activity feed | akış | activity | activité | Aktivität | actividad | atividade | النشاط |
-| invite, join code | davet, katılma kodu | invite, join code | invitation, code d'invitation | Einladung, Einladungscode | invitación, código de invitación | convite, código de convite | دعوة، رمز الدعوة |
+| invitation, its code | davet, davet kodu | invitation, invite code | invitation, code d'invitation | Einladung, Einladungscode | invitación, código de invitación | convite, código de convite | دعوة، رمز الدعوة |
+
+Turkish has two words for some of these. We write one:
+
+| Idea | We write | Not |
+|---|---|---|
+| button | buton, as in "büyük butonlu mod"; butonu basılı tut | düğme; butona basılı tut |
+| one thing to do | görev | iş: that is also the place of work |
+| an answer | yanıt | cevap |
+| once more | tekrar dene | yeniden dene |
+| the page a family comes home to | Aileme git | Ana sayfa |
+| emergency number, on a button | Acil çağrı 112 | 112’yi ara |
 
 | Language | How to address the reader |
 |---|---|
