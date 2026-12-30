@@ -3,9 +3,10 @@ import 'dart:math' as math;
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_fading_end.dart';
+import 'package:fambrella/core/ui/fb_head.dart';
 import 'package:fambrella/core/ui/fb_icon_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
-import 'package:fambrella/core/ui/fb_whole_words.dart';
+import 'package:fambrella/core/ui/fb_tap.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,6 +21,9 @@ class FbPage extends StatefulWidget {
   const FbPage({
     this.title,
     this.subtitle,
+    this.titleEnd,
+    this.onTitle,
+    this.titleHint,
     this.body,
     this.slivers,
     this.actions = const [],
@@ -46,6 +50,9 @@ class FbPage extends StatefulWidget {
     this.background,
     super.key,
   }) : root = true,
+       titleEnd = null,
+       onTitle = null,
+       titleHint = null,
        onBack = null,
        hasBack = false,
        assert((body == null) != (slivers == null), 'Give a body or slivers');
@@ -54,6 +61,13 @@ class FbPage extends StatefulWidget {
 
   /// One short line under the title.
   final String? subtitle;
+
+  /// Beside the title of a page about a person: the avatar, [FbHead.endSize].
+  final Widget? titleEnd;
+
+  /// The whole head can be pressed. [titleHint] tells a screen reader what for.
+  final VoidCallback? onTitle;
+  final String? titleHint;
   final Widget? body;
   final List<Widget>? slivers;
 
@@ -110,13 +124,7 @@ class _FbPageState extends State<FbPage> {
 
     final slivers = [
       if (!widget.root && widget.title != null)
-        SliverToBoxAdapter(
-          child: Padding(
-            key: _titleKey,
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: _Title(title: widget.title!, subtitle: widget.subtitle),
-          ),
-        ),
+        SliverToBoxAdapter(child: _head()),
       if (widget.body != null)
         SliverLayoutBuilder(
           builder: (context, constraints) => SliverToBoxAdapter(
@@ -207,6 +215,26 @@ class _FbPageState extends State<FbPage> {
     );
   }
 
+  Widget _head() {
+    final head = Padding(
+      key: _titleKey,
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+      child: FbHead(
+        title: widget.title,
+        subtitle: widget.subtitle,
+        end: widget.titleEnd,
+      ),
+    );
+    if (widget.onTitle == null) return head;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        onTapHint: widget.titleHint,
+        child: FbTap(onTap: widget.onTitle, child: head),
+      ),
+    );
+  }
+
   Widget _line(ValueListenable<bool> visible) => ValueListenableBuilder(
     valueListenable: visible,
     builder: (context, on, _) => AnimatedContainer(
@@ -233,7 +261,7 @@ class _FbPageState extends State<FbPage> {
       child: Row(
         children: [
           Expanded(
-            child: _Title(title: widget.title!, subtitle: widget.subtitle),
+            child: FbHead(title: widget.title, subtitle: widget.subtitle),
           ),
           ...widget.actions,
         ],
@@ -285,29 +313,6 @@ class _FbPageState extends State<FbPage> {
       ),
     );
   }
-}
-
-class _Title extends StatelessWidget {
-  const _Title({required this.title, this.subtitle});
-
-  final String title;
-  final String? subtitle;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      FbTitle(title),
-      if (subtitle != null) ...[
-        const SizedBox(height: 4),
-        Text(
-          subtitle!,
-          style: context.type.body.tinted(context.colors.inkSoft),
-        ),
-      ],
-    ],
-  );
 }
 
 /// Back, or to the start page when this page was opened by a link.

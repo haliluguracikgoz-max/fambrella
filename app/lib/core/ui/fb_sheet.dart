@@ -2,7 +2,7 @@ import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_button.dart';
 import 'package:fambrella/core/ui/fb_fading_end.dart';
-import 'package:fambrella/core/ui/fb_whole_words.dart';
+import 'package:fambrella/core/ui/fb_head.dart';
 import 'package:flutter/material.dart';
 
 /// Opens a sheet from the bottom. Put an [FbSheet] inside.
@@ -56,6 +56,7 @@ class FbSheet extends StatelessWidget {
     required this.children,
     this.title,
     this.message,
+    this.titleEnd,
     this.actions = const [],
     this.handle = true,
     super.key,
@@ -63,6 +64,9 @@ class FbSheet extends StatelessWidget {
 
   final String? title;
   final String? message;
+
+  /// Beside the title: the avatar of the person it is about, [FbHead.endSize].
+  final Widget? titleEnd;
 
   /// Rows and other content. Give them their own [FbSpace.page] margin.
   final List<Widget> children;
@@ -73,8 +77,8 @@ class FbSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.type;
     final c = context.colors;
+    final hasHead = title != null || message != null;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final bottom = keyboard > 0
         ? keyboard
@@ -95,21 +99,16 @@ class FbSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (title != null)
+                      if (hasHead)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                          child: FbTitle(title!),
-                        ),
-                      if (message != null)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                          child: Text(
-                            message!,
-                            style: t.body.tinted(c.inkSoft),
+                          child: FbHead(
+                            title: title,
+                            subtitle: message,
+                            end: titleEnd,
                           ),
                         ),
-                      if ((title != null || message != null) &&
-                          children.isNotEmpty)
+                      if (hasHead && children.isNotEmpty)
                         const SizedBox(height: 12),
                       ...children,
                     ],
