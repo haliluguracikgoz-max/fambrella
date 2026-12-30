@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Line in the permanent notification; the number is how many people see the location -->
+    <plurals name="fb_location_shared">
+        <item quantity="one">Sua localização é compartilhada com %1$d pessoa</item>
+        <item quantity="many">Sua localização é compartilhada com %1$d de pessoas</item>
+        <item quantity="other">Sua localização é compartilhada com %1$d pessoas</item>
+    </plurals>
+    <string name="fb_location_switched_off">A localização está desativada neste celular</string>
+</resources>

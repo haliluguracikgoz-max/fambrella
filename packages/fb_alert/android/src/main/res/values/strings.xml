@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Buttons on the full-screen cards -->
+    <string name="fb_alert_here">I\'m here</string>
+    <string name="fb_alert_coming">I\'m coming</string>
+    <string name="fb_alert_call">Call</string>
+    <string name="fb_alert_safe">I\'m safe</string>
+    <string name="fb_alert_mistake">I pressed it by mistake</string>
+</resources>

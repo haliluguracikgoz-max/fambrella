@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Groups and channels in the notification settings of Android -->
+    <string name="fb_core_group_urgent">Urgente</string>
+    <string name="fb_core_group_daily">Día a día</string>
+    <string name="fb_core_group_app">Aplicación</string>
+    <string name="fb_core_channel_loud">%1$s (sonido fuerte)</string>
+    <string name="fb_core_channel_sos">SOS</string>
+    <string name="fb_core_channel_sos_text">Suena cuando alguien de tu familia necesita ayuda urgente, incluso en silencio.</string>
+    <string name="fb_core_channel_siren">Sirena</string>
+    <string name="fb_core_channel_siren_text">Cuando alguien de la familia hace sonar este teléfono muy fuerte.</string>
+    <string name="fb_core_channel_checkin">¿Cómo estás?</string>
+    <string name="fb_core_channel_checkin_text">Cuando alguien te pregunta si estás bien.</string>
+    <string name="fb_core_channel_safety">Seguridad</string>
+    <string name="fb_core_channel_safety_text">Temporizador de seguridad, inactividad, batería baja y teléfonos sin conexión.</string>
+    <string name="fb_core_channel_arrivals">Llegadas y salidas</string>
+    <string name="fb_core_channel_arrivals_text">Cuando las personas que elegiste llegan a un lugar o se van.</string>
+    <string name="fb_core_channel_meds">Medicamentos</string>
+    <string name="fb_core_channel_meds_text">Horas de las tomas y cajas que se están acabando.</string>
+    <string name="fb_core_channel_chat">Mensajes</string>
+    <string name="fb_core_channel_chat_text">Chat familiar y mensajes privados.</string>
+    <string name="fb_core_channel_calendar">Calendario</string>
+    <string name="fb_core_channel_calendar_text">Recordatorios de citas y eventos.</string>
+    <string name="fb_core_channel_lists">Listas</string>
+    <string name="fb_core_channel_lists_text">Tareas asignadas a ti y cambios en las listas.</string>
+    <string name="fb_core_channel_mood">Estado de ánimo</string>
+    <string name="fb_core_channel_mood_text">La pregunta diaria y cómo se siente tu familia.</string>
+    <string name="fb_core_channel_family">Familia</string>
+    <string name="fb_core_channel_family_text">Quién se une o se va, y otras novedades.</string>
+    <string name="fb_core_channel_service">Conexión</string>
+    <string name="fb_core_channel_service_text">La notificación permanente que muestra si este teléfono está conectado con tu familia.</string>
+    <string name="fb_core_channel_health">Ficha médica</string>
+    <string name="fb_core_channel_health_text">Tu ficha médica en la pantalla de bloqueo.</string>
+
+    <!-- The one permanent notification -->
+    <string name="fb_core_service_connected">Conectado con tu familia</string>
+    <string name="fb_core_service_connected_text">La sirena y los SOS llegan a este teléfono.</string>
+    <string name="fb_core_service_connecting">Conectando</string>
+    <string name="fb_core_service_offline">Sin conexión</string>
+    <string name="fb_core_service_offline_text">Ahora mismo la sirena y los SOS no llegan a este teléfono.</string>
+    <string name="fb_core_stopped">Este teléfono no está conectado con tu familia</string>
+    <string name="fb_core_stopped_text">Android detuvo la conexión. Toca para volver a conectar.</string>
+    <string name="fb_core_revoked">Tu sesión se cerró en este teléfono</string>
+    <string name="fb_core_revoked_text">Tu familia ya no puede avisarte aquí. Abre la aplicación y vuelve a entrar.</string>
+
+    <!-- After a button in a notification was pressed -->
+    <string name="fb_core_action_sending">Enviando</string>
+    <string name="fb_core_action_sent">Enviado</string>
+    <string name="fb_core_action_waiting">Aún no se ha enviado</string>
+    <string name="fb_core_action_waiting_text">No hay internet. Se enviará en cuanto vuelva la conexión.</string>
+    <string name="fb_core_action_failed">No se pudo enviar</string>
+    <string name="fb_core_action_failed_text">Abre la aplicación e inténtalo de nuevo.</string>
+    <string name="fb_core_reply_hint">Escribe una respuesta</string>
+    <string name="fb_core_locked_text">Desbloquea el teléfono para verlo.</string>
+</resources>

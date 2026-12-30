@@ -1,0 +1,95 @@
+import 'dart:convert';
+
+import 'package:fb_core/fb_core.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const methods = MethodChannel('online.fambrella/core');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final calls = <MethodCall>[];
+
+  void answer(Object? Function(MethodCall) handler) {
+    messenger.setMockMethodCallHandler(methods, (call) async {
+      calls.add(call);
+      return handler(call);
+    });
+  }
+
+  setUp(calls.clear);
+  tearDown(() => messenger.setMockMethodCallHandler(methods, null));
+
+  test('configure hands over the session', () async {
+    answer((_) => null);
+    await FbCore.instance.configure(
+      const DeviceSession(
+        apiBase: 'http://10.0.2.2:8788',
+        deviceId: 'd1',
+        deviceToken: 'secret',
+        lang: 'tr',
+      ),
+    );
+    expect(calls.single.method, 'configure');
+    expect(
+      (calls.single.arguments as Map<Object?, Object?>)['deviceToken'],
+      'secret',
+    );
+  });
+
+  test('a session never prints its token', () {
+    const session = DeviceSession(
+      apiBase: 'http://x',
+      deviceId: 'd1',
+      deviceToken: 'secret',
+      lang: 'tr',
+    );
+    expect('$session', isNot(contains('secret')));
+  });
+
+  test('protection skips names it does not know', () async {
+    answer(
+      (_) => jsonEncode({
+        'battery': 'missing',
+        'sms': 'unavailable',
+        'notifications': 'ok',
+        'somethingNew': 'ok',
+        'motion': 'whoKnows',
+      }),
+    );
+    expect(await FbCore.instance.protection(), {
+      Guard.notifications: GuardState.ok,
+      Guard.battery: GuardState.missing,
+      Guard.sms: GuardState.unavailable,
+    });
+  });
+
+  test('events are read by kind and unknown ones are ignored', () {
+    expect(
+      FbCore.parseEvent({'kind': 'link', 'link': '/sos/1'}),
+      isA<LinkOpened>().having((e) => e.link, 'link', '/sos/1'),
+    );
+    expect(
+      FbCore.parseEvent({
+        'kind': 'envelope',
+        'envelope': {'id': '1', 'type': 'siren.start'},
+      }),
+      isA<EnvelopeReceived>().having((e) => e.type, 'type', 'siren.start'),
+    );
+    expect(FbCore.parseEvent({'kind': 'revoked'}), isA<SessionRevoked>());
+    expect(FbCore.parseEvent({'kind': 'somethingNew'}), isNull);
+  });
+
+  test('link state keeps the reason and survives unknown ones', () {
+    final down = LinkState.fromJson({
+      'connected': false,
+      'since': '2026-12-30T09:00:00.000Z',
+      'reason': 'noNetwork',
+    });
+    expect(down.reason, LinkReason.noNetwork);
+    expect(down.since.toUtc(), DateTime.utc(2026, 12, 30, 9));
+    final unknown = LinkState.fromJson({'connected': false, 'reason': 'new'});
+    expect(unknown.reason, isNull);
+  });
+}
