@@ -139,6 +139,6 @@ class _SilentEndPageState extends ConsumerState<SilentEndPage> {
         l10n.sosNamesComing(n: coming.length, names: format.names(coming)),
       if (seen.isNotEmpty)
         l10n.sosNamesSaw(n: seen.length, names: format.names(seen)),
-    ].join(', ');
+    ].join(format.comma);
   }
 }

@@ -1,0 +1,23 @@
+/* Arabic pages only. Latin letters and digits stay in Figtree, so the name and the numbers look the same everywhere. */
+
+@font-face {
+  font-family: "Fambrella Arabic";
+  src: url(/fonts/arabic-400.woff2) format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+  unicode-range: U+20-22, U+25, U+28-2F, U+3A-3B, U+3F, U+5B, U+5D, U+A0, U+AB, U+B7, U+BB, U+600-6FF, U+200C-200F, U+2010-2011, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Fambrella Arabic";
+  src: url(/fonts/arabic-600.woff2) format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+  unicode-range: U+20-22, U+25, U+28-2F, U+3A-3B, U+3F, U+5B, U+5D, U+A0, U+AB, U+B7, U+BB, U+600-6FF, U+200C-200F, U+2010-2011, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+:root {
+  --font: "Fambrella Arabic", Figtree, "Figtree fallback", system-ui, sans-serif;
+  --tight: 0em;
+  --lead: 0.25rem;
+}

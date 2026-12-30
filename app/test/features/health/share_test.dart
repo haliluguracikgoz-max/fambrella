@@ -100,7 +100,11 @@ void main() {
         fail('"$part" does not stand on the card');
       }
 
-      for (final part in ['A\u00A0Rh+', '1 kapsül', '+90 555 000 00 08']) {
+      for (final part in [
+        'A\u00A0Rh+',
+        '1 kapsül',
+        '+90 555 000 00 08'.replaceAll(' ', '\u00A0'),
+      ]) {
         final found = lefts(part);
         expect(found, [...found]..sort(), reason: part);
       }

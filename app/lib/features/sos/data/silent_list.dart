@@ -34,11 +34,11 @@ class SilentList extends FamilyNotifier<FamilyList, String> {
     final l10n = FbFormat(ref.read(languageProvider)).l10n;
     final now = clock.now();
     final things = [
-      ('milk', l10n.sosListMilk, '2 L'),
+      ('milk', l10n.sosListMilk, l10n.sosListTwoLitres),
       ('bread', l10n.sosListBread, '2'),
       ('eggs', l10n.sosListEggs, '10'),
-      ('tomatoes', l10n.sosListTomatoes, '1 kg'),
-      ('cheese', l10n.sosListCheese, '500 g'),
+      ('tomatoes', l10n.sosListTomatoes, l10n.sosListOneKilo),
+      ('cheese', l10n.sosListCheese, l10n.sosListHalfKilo),
       ('tea', l10n.sosListTea, null),
       ('soap', l10n.sosListSoap, null),
     ];

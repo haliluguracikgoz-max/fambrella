@@ -60,17 +60,20 @@ class SosAnswers {
   /// "I have opened it." Nothing on screen depends on it.
   Future<void> seen(Sos sos) => _respond(sos, 'seen');
 
-  /// "Geliyorum". Kept until it has arrived: it is still true a minute later, and when
-  /// everything is over the server says no.
-  Future<void> coming(Sos sos) => _respond(sos, 'coming');
+  /// "Geliyorum". It is still true a minute later, but not after an hour: somebody in
+  /// danger would wait for a person who has long been held up. Then it is not sent any
+  /// more, and the button is back.
+  Future<void> coming(Sos sos) =>
+      _respond(sos, 'coming', lasts: const Duration(hours: 1));
 
-  Future<void> _respond(Sos sos, String state) => _ref
+  Future<void> _respond(Sos sos, String state, {Duration? lasts}) => _ref
       .read(outboxProvider)
       .add(
         queue: _queue(sos.id),
         method: 'POST',
         path: '/families/${sos.familyId}/sos/${sos.id}/respond',
         body: {'state': state},
+        lasts: lasts,
       );
 
   /// An admin ends it for somebody they look after. Everybody is told at once, so this

@@ -1,0 +1,620 @@
+/* Home page. */
+
+/* One family member at a time: the radio buttons light a panel, and the line below says how that person is. */
+
+.family {
+  position: relative;
+}
+
+.family .seat {
+  cursor: pointer;
+}
+
+.family .seat::before {
+  content: "";
+  position: absolute;
+  inset-block: -2rem;
+  inset-inline: -0.5rem;
+}
+
+.family .seat:hover .face {
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 45%);
+}
+
+.says {
+  display: none;
+  padding-block-start: 0.75rem;
+  padding-inline: var(--margin);
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.says b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+#who-0:checked ~ .sky .lit-0,
+#who-1:checked ~ .sky .lit-1,
+#who-2:checked ~ .sky .lit-2,
+#who-3:checked ~ .sky .lit-3,
+#who-4:checked ~ .sky .lit-4 {
+  opacity: 1;
+  transform: scaleY(1.05);
+}
+
+#who-0:checked ~ .sky .seat-0,
+#who-1:checked ~ .sky .seat-1,
+#who-2:checked ~ .sky .seat-2,
+#who-3:checked ~ .sky .seat-3,
+#who-4:checked ~ .sky .seat-4 {
+  color: var(--on-sun);
+  transform: translateY(0.5rem);
+}
+
+#who-0:checked ~ .sky .seat-0 .face,
+#who-1:checked ~ .sky .seat-1 .face,
+#who-2:checked ~ .sky .seat-2 .face,
+#who-3:checked ~ .sky .seat-3 .face,
+#who-4:checked ~ .sky .seat-4 .face {
+  box-shadow: 0 0 0 3px #fff;
+}
+
+#who-0:checked ~ .sky .seat-0 .name,
+#who-1:checked ~ .sky .seat-1 .name,
+#who-2:checked ~ .sky .seat-2 .name,
+#who-3:checked ~ .sky .seat-3 .name,
+#who-4:checked ~ .sky .seat-4 .name {
+  font-weight: 600;
+}
+
+#who-0:focus-visible ~ .sky .seat-0 .face,
+#who-1:focus-visible ~ .sky .seat-1 .face,
+#who-2:focus-visible ~ .sky .seat-2 .face,
+#who-3:focus-visible ~ .sky .seat-3 .face,
+#who-4:focus-visible ~ .sky .seat-4 .face {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px #2d5bd8;
+}
+
+#who-0:checked ~ .says-0,
+#who-1:checked ~ .says-1,
+#who-2:checked ~ .says-2,
+#who-3:checked ~ .says-3,
+#who-4:checked ~ .says-4 {
+  display: block;
+}
+
+/* The promise. */
+
+.promise {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding-block: clamp(2.25rem, 3.75vw, 3rem) clamp(0rem, 4vw - 1rem, 2rem);
+  text-align: center;
+}
+
+/* On phones the size follows the width, so that the promise fills two lines. */
+.promise h1 {
+  max-inline-size: 16.5ch;
+  font-size: min(12vw, clamp(2rem, min(10.15vw, 1.55rem + 3.7vw), 4.25rem));
+  line-height: calc(1.06em + var(--lead));
+  letter-spacing: calc(var(--tight) * 1.3);
+}
+
+.promise .lead {
+  max-inline-size: 34rem;
+  margin-block: 1.25rem 2.25rem;
+}
+
+/* Centred lines look best when they are about equally long. */
+.promise p {
+  text-wrap: balance;
+}
+
+.lead {
+  font-size: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
+  line-height: calc(1.5em + var(--lead));
+  color: var(--ink-soft);
+}
+
+/* A part of the page: what it is about, one picture of it, and what belongs to it. */
+
+.part {
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+
+.part > .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+
+/* One comfortable column in the middle, until there is room for the picture beside the text. */
+.part,
+.close {
+  --wide: 36rem;
+}
+
+.part h2 {
+  max-inline-size: 18ch;
+  font-size: min(11vw, clamp(1.875rem, 1.45rem + 1.9vw, 2.875rem));
+  line-height: calc(1.12em + var(--lead));
+  letter-spacing: var(--tight);
+}
+
+.part .lead {
+  margin-block-start: 1rem;
+}
+
+.things {
+  display: grid;
+}
+
+.things li {
+  padding-block: 1.25rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.things li:last-child {
+  border-block-end: 1px solid var(--line);
+}
+
+.things h3 {
+  font-size: 1.1875rem;
+  line-height: calc(1.625rem + var(--lead));
+  letter-spacing: calc(var(--tight) / 2);
+}
+
+.things p {
+  margin-block-start: 0.25rem;
+  color: var(--ink-soft);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 3rem;
+  margin-block-start: 1rem;
+  font-weight: 600;
+}
+
+.picture {
+  align-self: start;
+  min-inline-size: 0;
+}
+
+@media (min-width: 60em) {
+  .part,
+  .close {
+    --wide: 70rem;
+  }
+
+  .part > .wrap {
+    grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(3rem, 8vw, 7rem);
+  }
+
+  .part .about,
+  .part .things {
+    grid-column: 1;
+  }
+
+  .part .picture {
+    position: sticky;
+    inset-block-start: 3rem;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* Picture: the map. A quiet drawing with people on it. */
+
+.map {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: var(--land);
+  --land: #eceff4;
+  --road: #fff;
+  --water: #dbe5f1;
+  --park: #e2ebe6;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  .map {
+    --land: #18223a;
+    --road: #2b3753;
+    --water: #11203f;
+    --park: #17302f;
+  }
+}
+
+@media (min-width: 30em) {
+  .map {
+    aspect-ratio: 600 / 520;
+  }
+}
+
+.map svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.map .water { fill: var(--water); }
+.map .park { fill: var(--park); }
+.map .roads { fill: none; stroke: var(--road); stroke-linecap: round; }
+.map .place { fill: var(--ink); fill-opacity: 0.06; stroke: var(--ink); stroke-opacity: 0.22; }
+.map .way { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.map .ring { fill: #fff; }
+.map .ring.sun { fill: var(--sun); }
+.map .dot { fill: var(--tint); }
+.map text { fill: #141e33; font-size: 22px; font-weight: 600; text-anchor: middle; }
+
+@media screen and (prefers-color-scheme: dark) {
+  .note { outline: 1px solid var(--line); }
+}
+
+.note {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.875rem;
+  padding: 0.875rem 1rem;
+  border-radius: 1.25rem;
+  background: var(--card);
+  box-shadow: 0 6px 24px var(--shade);
+}
+
+.note b {
+  flex: 1;
+  font-weight: 600;
+}
+
+.note .when {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  font-feature-settings: "tnum";
+}
+
+/* Picture: sharing goes both ways, or not at all. A real switch. */
+
+.pair {
+  padding: 2.25rem min(1.5rem, 6.7vw) 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--card);
+}
+
+.pair-view {
+  display: grid;
+  grid-template-columns: auto minmax(1rem, 9rem) auto;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.75rem;
+  --face: min(4.5rem, 20vw);
+}
+
+.pair-view .person {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: opacity 0.2s ease-out;
+}
+
+.pair-view .face {
+  transition: filter 0.2s ease-out;
+}
+
+.wire {
+  position: relative;
+  block-size: 2px;
+  margin-block-end: 2rem;
+  background: var(--ink);
+  transition: opacity 0.2s ease-out, scale 0.2s ease-out;
+}
+
+.wire::before,
+.wire::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 0.5625rem;
+  block-size: 0.5625rem;
+  border-block-start: 2px solid var(--ink);
+  border-inline-start: 2px solid var(--ink);
+}
+
+.wire::before {
+  inset-inline-start: 0;
+  transform: translateY(-50%) rotate(calc(-45deg * var(--dir)));
+}
+
+.wire::after {
+  inset-inline-end: 0;
+  transform: translateY(-50%) rotate(calc(135deg * var(--dir)));
+}
+
+.pair label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: 3.5rem;
+  margin-block-start: 1.75rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pair label :first-child {
+  flex: 1;
+}
+
+.knob {
+  flex: none;
+  position: relative;
+  inline-size: 3.25rem;
+  block-size: 2rem;
+  border-radius: 1rem;
+  background: var(--ink-soft);
+  transition: background-color 0.2s ease-out;
+}
+
+.knob::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-start: 0.25rem;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  background: var(--card);
+  transition: translate 0.2s ease-out;
+}
+
+.pair p {
+  margin-block-start: 0.25rem;
+  color: var(--ink-soft);
+}
+
+.pair .is-on {
+  display: none;
+}
+
+#share:checked ~ .is-on {
+  display: block;
+}
+
+#share:checked ~ .is-off {
+  display: none;
+}
+
+#share:checked ~ label .knob {
+  background: var(--rain);
+}
+
+#share:checked ~ label .knob::after {
+  translate: calc(1.25rem * var(--dir)) 0;
+}
+
+#share:focus-visible ~ label .knob {
+  outline: 3px solid var(--rain);
+  outline-offset: 3px;
+}
+
+#share:not(:checked) ~ .pair-view .wire {
+  opacity: 0;
+  scale: 0.4 1;
+}
+
+#share:not(:checked) ~ .pair-view .face {
+  filter: grayscale(1);
+}
+
+#share:not(:checked) ~ .pair-view .person {
+  opacity: 0.45;
+}
+
+/* Picture: what the family sees in an emergency. The only red on the site. */
+
+.alert {
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-radius: 1.75rem;
+  background: var(--sos);
+  color: var(--on-sos);
+}
+
+.alert .title {
+  margin-block-start: 1.25rem;
+  font-size: clamp(1.625rem, 1.4rem + 1vw, 2.125rem);
+  font-weight: 600;
+  line-height: calc(1.2em + var(--lead));
+  letter-spacing: var(--tight);
+}
+
+.alert .where {
+  margin-block-start: 0.375rem;
+}
+
+.alert .acts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  gap: 0.75rem;
+  margin-block-start: 2.5rem;
+}
+
+.alert .acts span {
+  display: grid;
+  place-items: center;
+  min-block-size: 3.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1rem;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.alert .acts span:first-child {
+  background: var(--on-sos);
+  color: var(--sos);
+  box-shadow: none;
+}
+
+.things .honest {
+  margin-block-start: 2rem;
+  padding-inline-start: 1.25rem;
+  border-inline-start: 3px solid var(--sos);
+  color: var(--ink);
+}
+
+.things .disclosure {
+  margin-block-start: 1.5rem;
+}
+
+/* Picture: a question and two large answers. */
+
+.ask {
+  padding: 1.75rem 1.5rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  background: var(--card);
+}
+
+.ask .from {
+  color: var(--ink-soft);
+}
+
+.ask .question {
+  margin-block: 0.25rem 1.75rem;
+  font-size: clamp(1.625rem, 1.4rem + 1vw, 2.125rem);
+  font-weight: 600;
+  line-height: calc(1.15em + var(--lead));
+  letter-spacing: var(--tight);
+}
+
+.ask .answer {
+  display: grid;
+  place-items: center;
+  min-block-size: 4.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1.25rem;
+  font-size: min(8.2vw, 1.625rem);
+  font-weight: 600;
+  line-height: calc(2rem + var(--lead));
+  letter-spacing: calc(var(--tight) / 2);
+  text-align: center;
+}
+
+.ask .answer + .answer {
+  margin-block-start: 0.75rem;
+}
+
+.ask .ok {
+  background: var(--safe);
+  color: var(--on-safe);
+}
+
+.ask .help {
+  color: var(--sos-text);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* Picture: a list everyone shares. */
+
+.list {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--card);
+  --face: 2rem;
+}
+
+.list .title {
+  margin-block-end: 0.75rem;
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: calc(2rem + var(--lead));
+  letter-spacing: var(--tight);
+}
+
+.list .row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-block-size: 3.75rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.list .row span:nth-child(2) {
+  flex: 1;
+}
+
+.list .tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+
+.list .done .tick {
+  background: var(--safe);
+  color: var(--on-safe);
+  box-shadow: none;
+}
+
+.list .tick svg {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.list .done span:nth-child(2) {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+/* The price in one line, and the way in. */
+
+.close {
+  padding-block-start: clamp(3.5rem, 7vw, 6rem);
+}
+
+.close > .wrap {
+  display: grid;
+  gap: 3.5rem;
+}
+
+.close h2 {
+  font-size: min(8.2vw, 1.625rem);
+  line-height: calc(2rem + var(--lead));
+  letter-spacing: var(--tight);
+}
+
+.close h2 + p {
+  max-inline-size: 32rem;
+  margin-block-start: 0.5rem;
+  color: var(--ink-soft);
+}
+
+.close .store {
+  margin-block-start: 1.5rem;
+}
+
+@media (min-width: 60em) {
+  .close > .wrap {
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(3rem, 8vw, 7rem);
+  }
+}
