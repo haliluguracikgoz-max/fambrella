@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fambrella/core/api/json.dart';
@@ -11,7 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 
 /// The native half of MapLibre for tests: it looks where it is told to at once, keeps
-/// what was put on it, and remembers how the camera went there.
+/// what was put on it, and remembers how the camera went there. As on a phone, a finger
+/// that lifts ends every move that has begun before the map hears of it.
 class FakeNativeMap extends ml.MapLibrePlatform {
   /// From now on every map of this test is one of these, the newest last.
   static List<FakeNativeMap> install() {
@@ -97,10 +99,26 @@ class FakeNativeMap extends ml.MapLibrePlatform {
     'latLng': ml.LatLng(at.lat, at.lng),
   });
 
+  /// Where a move that has just begun set out from.
+  ml.CameraPosition? _from;
+
+  /// Android's `onSingleTapUp`, which calls `cancelTransitions`.
+  void _onLifted() {
+    final from = _from;
+    if (from == null) return;
+    _from = null;
+    moves.add('stopped');
+    go(from);
+  }
+
   Future<bool> _take(String how, ml.CameraUpdate update) async {
     moves.add(how);
     final [kind, position] = update.toJson() as List;
     if (kind != 'newCameraPosition') throw StateError('$kind');
+    if (how != 'jump') {
+      _from = camera;
+      scheduleMicrotask(() => _from = null);
+    }
     go(ml.CameraPosition.fromMap(position)!);
     return true;
   }
@@ -116,7 +134,7 @@ class FakeNativeMap extends ml.MapLibrePlatform {
       creationParams['initialCameraPosition'],
     )!;
     onPlatformViewCreated(0);
-  });
+  }, onLifted: _onLifted);
 
   @override
   Future<void> initPlatform(int id) async {}
@@ -227,9 +245,10 @@ class FakeNativeMap extends ml.MapLibrePlatform {
 }
 
 class _NativeView extends StatefulWidget {
-  const _NativeView(this.onCreated);
+  const _NativeView(this.onCreated, {required this.onLifted});
 
   final VoidCallback onCreated;
+  final VoidCallback onLifted;
 
   @override
   State<_NativeView> createState() => _NativeViewState();
@@ -242,10 +261,23 @@ class _NativeViewState extends State<_NativeView> {
     WidgetsBinding.instance.addPostFrameCallback((_) => widget.onCreated());
   }
 
+  /// Flutter hands a finger on to Android after every widget has heard of it.
+  void _onDown(PointerDownEvent down) {
+    final router = GestureBinding.instance.pointerRouter;
+    void hear(PointerEvent event) {
+      if (event is! PointerUpEvent && event is! PointerCancelEvent) return;
+      router.removeRoute(down.pointer, hear);
+      if (event is PointerUpEvent) widget.onLifted();
+    }
+
+    router.addRoute(down.pointer, hear);
+  }
+
   // A view of Android feels every finger.
   @override
-  Widget build(BuildContext context) => const Listener(
+  Widget build(BuildContext context) => Listener(
     behavior: HitTestBehavior.opaque,
-    child: SizedBox.expand(),
+    onPointerDown: _onDown,
+    child: const SizedBox.expand(),
   );
 }
