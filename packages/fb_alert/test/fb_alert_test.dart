@@ -21,19 +21,22 @@ void main() {
     expect(seen!.arguments, {'kind': 'silent', 'note': null});
   });
 
-  test('the page with the button says when it opens and when it closes', () async {
-    final seen = <MethodCall>[];
-    messenger.setMockMethodCallHandler(methods, (call) async {
-      seen.add(call);
-      return null;
-    });
-    await FbAlert.instance.sosPage(isOpen: true);
-    await FbAlert.instance.sosPage(isOpen: false);
-    expect([for (final call in seen) (call.method, call.arguments)], [
-      ('sosPage', true),
-      ('sosPage', false),
-    ]);
-  });
+  test(
+    'the page with the button says when it opens and when it closes',
+    () async {
+      final seen = <MethodCall>[];
+      messenger.setMockMethodCallHandler(methods, (call) async {
+        seen.add(call);
+        return null;
+      });
+      await FbAlert.instance.sosPage(isOpen: true);
+      await FbAlert.instance.sosPage(isOpen: false);
+      expect(
+        [for (final call in seen) (call.method, call.arguments)],
+        [('sosPage', true), ('sosPage', false)],
+      );
+    },
+  );
 
   test('progress is read with missing parts', () {
     final p = SosProgress.fromJson({
