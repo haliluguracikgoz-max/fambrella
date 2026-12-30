@@ -283,6 +283,22 @@ class RequestsTest {
     }
 
     @Test
+    fun `a medicine is only taken when the server counts it, and otherwise the wrist says what the phone would say`() = test {
+        val take = """, "token": "tok-dose-3""""
+        val early = "Bu dozun saatine daha çok var. Zamanı gelince hatırlatacağız."
+        fun says(message: String, more: String = "") = Delivery.Delivered(parseJsonObject("""{ "ok": true, "message": "$message"$more }"""))
+        core.server = says(early, """, "counted": false""")
+        assertEquals(Result("r-1", false, early), tap(WatchLink.ANSWER, take))
+        // A server that does not know the field yet. Then the sentence stands there alone, without a word of ours.
+        core.server = says(early)
+        assertEquals(Result("r-1", true, early), tap(WatchLink.ANSWER, take))
+        core.server = Delivery.Delivered(parseJsonObject("""{ "ok": true }"""))
+        assertEquals(Result("r-1", true), tap(WatchLink.ANSWER, take))
+        core.server = Delivery.Waiting
+        assertEquals(Result("r-1", true, offline), tap(WatchLink.ANSWER, take))
+    }
+
+    @Test
     fun `the watch hears no when nobody here knows what could not be sent, because it may have been a call for help`() = test {
         core.server = Delivery.Waiting
         assertEquals(no, ask(WatchLink.ANSWER, """, "token": "tok-of-an-older-question""""))
