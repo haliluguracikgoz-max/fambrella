@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Machine-wide semaphore so parallel work does not exhaust memory.
 # usage: bash tool/heavy.sh <gradle|flutter|node|emulator> <command> [args...]
+#   CALM=1 bash tool/heavy.sh emulator ...   for a turn with the real app: no new build and no new app test starts
+#                                            meanwhile, and the turn begins when the PC has become quieter
+# Builds and tests run below the normal priority, so that the phone gets the processor when it needs it.
 set -u
 slot="${1:?slot}"; shift
 case "$slot" in gradle) n=1;; flutter) n=2;; node) n=3;; emulator) n=1;; *) echo "unknown slot $slot" >&2; exit 64;; esac
@@ -11,13 +14,45 @@ root="/c/src/fb-locks"; mkdir -p "$root/queue"
 quiet="$root/.quiet.$$"
 if mkfifo "$quiet" 2>/dev/null && exec 8<>"$quiet"; then rm -f "$quiet"; pause() { read -rt "$1" -u 8 _ || true; }; else pause() { sleep "$1"; }; fi
 printf -v came '%(%s)T' -1
-held=""; ticket="$root/queue/$slot.$came.$$"; cleaner=""
+# The coordinator may let somebody go ahead: AHEAD_OF=<the number in the ticket of who comes after>.
+[ -n "${AHEAD_OF:-}" ] && came=$((AHEAD_OF - 1))
+held=""; ticket="$root/queue/$slot.$came.$$"; cleaner=""; calmer=""
 release() {
   [ -n "$cleaner" ] && kill "$cleaner" 2>/dev/null
+  [ -n "$calmer" ] && kill "$calmer" 2>/dev/null
   # The turn is over only when the phone is gone: one that is still ending keeps the next one from starting.
   [ "$slot" = emulator ] && [ -n "$held" ] && bash "$(dirname "$0")/phone.sh" stop >&2
   [ -n "$held" ] && rm -rf "$held"; [ -n "$ticket" ] && rm -f "$ticket"
   held=""; ticket=""
+}
+# Takes every slot for builds and app tests that becomes free and gives them back at the end of the turn, at the latest
+# after 20 minutes. So it also counts for those who wait with an older copy of this file.
+keep_calm() {
+  local turn=$1 d end=$((SECONDS + 1200))
+  mine=""
+  trap 'for d in $mine; do rm -rf "$root/$d"; done' EXIT
+  trap 'exit 0' TERM INT
+  while [ $SECONDS -lt $end ] && kill -0 "$turn" 2>/dev/null; do
+    for d in gradle-1 flutter-1 flutter-2; do
+      [ -d "$root/$d" ] || { mkdir "$root/$d" 2>/dev/null && echo "$BASHPID" > "$root/$d/pid" && mine="$mine $d"; }
+    done
+    pause 1
+  done
+}
+# Until the processor has been below 60 % for ten seconds, at most five minutes. Says what it saw, so that a phone that
+# stood still can be told from an app that did.
+await_quiet() {
+  local u n s i u2 n2 s2 i2 all busy=100 calm=0 began=$SECONDS most=0
+  read -r _ u n s i _ < /proc/stat || return 0
+  while [ $((SECONDS - began)) -lt 300 ]; do
+    pause 2
+    read -r _ u2 n2 s2 i2 _ < /proc/stat
+    all=$((u2 + n2 + s2 + i2 - u - n - s - i)); [ $all -gt 0 ] && busy=$((100 - 100 * (i2 - i) / all))
+    u=$u2 n=$n2 s=$s2 i=$i2; [ $busy -gt $most ] && most=$busy
+    if [ $busy -lt 60 ]; then calm=$((calm + 1)); else calm=0; fi
+    [ $calm -ge 5 ] && { echo "[heavy] the PC is quiet: $busy % after $((SECONDS - began)) s, at most $most % before" >&2; return 0; }
+  done
+  echo "[heavy] the PC did not become quiet in 5 minutes: $busy % now, at most $most %" >&2
 }
 trap release EXIT
 trap 'exit 130' INT
@@ -63,6 +98,13 @@ while [ "$(free_mb)" -lt "$need" ] && [ "$waited" -lt 240 ]; do
   [ $((waited % 60)) -eq 0 ] && echo "[heavy] waiting for memory: $(free_mb) MB free, $need MB wanted" >&2
   pause 5; waited=$((waited+5))
 done
-if [ "$slot" = emulator ]; then bash "$(dirname "$0")/clean-phone.sh" >&2 & cleaner=$!; fi
-"$@"; code=$?
+if [ "$slot" != emulator ]; then
+  # Gradle's daemon sets its own priority, everything else inherits this one.
+  export GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.priority=low"
+  nice -n 10 "$@"; code=$?
+else
+  if [ "${CALM:-}" = 1 ]; then keep_calm $$ & calmer=$!; await_quiet; fi
+  bash "$(dirname "$0")/clean-phone.sh" >&2 & cleaner=$!
+  "$@"; code=$?
+fi
 exit $code
