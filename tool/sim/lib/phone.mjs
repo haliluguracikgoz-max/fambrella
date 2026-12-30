@@ -643,7 +643,9 @@ export class Phone {
     if (goneBy < ms(this.smsAfter.notRinging)) return;
     if (!knowing.length) return void this.#textSos(sos);
     if (sos.kind === 'silent') return;
-    const unspoken = complete ? [] : this.config.summary.members.filter(({ memberId }) => !knowing.includes(memberId));
-    this.#textSos(sos, (number) => [...unreached, ...unspoken].some(({ phone }) => phone === number));
+    const known = this.config.summary.members.filter(({ memberId }) => knowing.includes(memberId));
+    this.#textSos(sos, (number) => complete
+      ? unreached.some(({ phone }) => phone === number)
+      : !known.some(({ phone }) => phone === number)); // of the others nothing was said
   }
 }

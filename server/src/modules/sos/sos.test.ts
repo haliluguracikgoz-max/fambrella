@@ -182,6 +182,43 @@ describe('Zeynep holds the button', () => {
     expect(alarms(mehmet)).toMatchObject([{ title: 'Zeynep kaza geçirmiş olabilir' }]);
     expect(alarms(zeynep)).toMatchObject([{ title: 'Mehmet kaza geçirmiş olabilir' }]);
   });
+
+  test('two in danger at once: each knows of the other, and neither SOS ends the other', async () => {
+    const { ayse, mehmet, zeynep, nermin } = await kit.family({ members: FAMILY });
+    const his = await help(mehmet, { point: fix(HOME) });
+    await kit.clock.advance('5s');
+    const hers = await help(zeynep, { point: fix(SCHOOL) });
+    const running = async (one: TestMember) =>
+      (await one.user.get('/me/sos')).items.map((sos: Json) => sos.id).toSorted();
+    const both = [his.id, hers.id].toSorted();
+    for (const one of [ayse, mehmet, zeynep, nermin]) expect(await running(one)).toEqual(both);
+    // The phone of whoever calls rings for the other one too, and counts as a phone that was reached.
+    await kit.clock.advance('10s');
+    expect(reach(mehmet)).toMatchObject({ sosId: his.id, complete: true, unreached: [] });
+    expect(reach(mehmet).reached).toContain(zeynep.id);
+    expect(reach(zeynep)).toMatchObject({ sosId: hers.id, complete: true, unreached: [] });
+    expect(reach(zeynep).reached).toContain(mehmet.id);
+
+    // Whoever is in danger can look at the other one, and answers only there.
+    await zeynep.post(`/sos/${his.id}/respond`, { state: 'seen' });
+    await ayse.post(`/sos/${his.id}/respond`, { state: 'coming' });
+    expect(reach(mehmet)).toMatchObject({ seen: [zeynep.id], coming: [ayse.id] });
+    expect(reach(zeynep)).toMatchObject({ sosId: hers.id, seen: [], coming: [] });
+
+    kit.clear();
+    await end(zeynep, hers.id);
+    expect(kit.pushes(mehmet, 'sos.end')).toMatchObject([{ data: { sosId: hers.id } }]);
+    for (const one of [ayse, mehmet, zeynep, nermin]) expect(await running(one)).toEqual([his.id]);
+    expect((await mehmet.phone.get('/config')).sos.activeId).toBe(his.id);
+    expect((await zeynep.phone.get('/config')).sos.activeId).toBeNull();
+
+    // His goes on: where he is still reaches everybody, also her.
+    await kit.clock.advance('1m');
+    await mehmet.phone.at(north(600));
+    expect((await zeynep.user.get(`/me/sos/${his.id}`)).point).toMatchObject(north(600));
+    await end(mehmet, his.id);
+    expect(await running(ayse)).toEqual([]);
+  });
 });
 
 describe('who has heard it', () => {

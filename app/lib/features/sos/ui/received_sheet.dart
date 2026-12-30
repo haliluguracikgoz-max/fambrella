@@ -311,7 +311,9 @@ class _NotThereYet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
             children: [
-              Icon(FbIcons.clock, size: 22, color: c.ink),
+              // Large words need the whole width, so that the buttons below stay in sight.
+              if (context.textScale <= 1.15)
+                Icon(FbIcons.clock, size: 22, color: c.ink),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

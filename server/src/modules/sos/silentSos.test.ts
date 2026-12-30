@@ -56,7 +56,7 @@ describe('Ayşe is meant to hear of it', () => {
     expect(alarms(ayse)).toMatchObject([
       {
         title: 'Arama, mesaj atma',
-        body: 'Zeynep sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, acil yardım ekipleri dışında kimseye söyleme.',
+        body: 'Zeynep sessiz SOS gönderdi. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.',
         priority: 'critical',
         notify: { actions: [{ id: 'show', label: 'Konumu göster', kind: 'link', link: `/sos/${id}` }] },
         data: { kind: 'silent', name: 'Zeynep', phone: null, quiet: false, point: HOME, place: 'Ev' },
@@ -78,7 +78,7 @@ describe('Ayşe is meant to hear of it', () => {
     expect(alarms(ayse)).toMatchObject([
       {
         title: 'Arama, mesaj atma',
-        body: `Zeynep sessizce yardım istiyor, SOS ${at.local()} saatinde başladı. Bunu yalnızca listedekiler biliyor, acil yardım ekipleri dışında kimseye söyleme.`,
+        body: `Zeynep sessiz SOS gönderdi, SOS ${at.local()} saatinde başladı. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.`,
       },
     ]);
   });
@@ -231,7 +231,7 @@ describe('Kemal finds nothing, see also `silentSosTraces.test.ts`', () => {
     for (const member of [ayse, can]) {
       const { responses } = await member.user.get(`/me/sos/${id}`);
       expect(responses.map((one: Json) => one.memberId)).toEqual([ayse.id, can.id]);
-      expect(alarms(member)[0]?.body).toContain('yalnızca listedekiler');
+      expect(alarms(member)[0]?.body).toContain('yalnızca bu bildirimi alanlar');
     }
     expect(JSON.stringify(await kemal.get('/'))).not.toContain('"sos"');
   });

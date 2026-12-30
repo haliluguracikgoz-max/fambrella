@@ -7,7 +7,6 @@ import 'package:fambrella/features/sos/ui/call_screen.dart';
 import 'package:fambrella/features/sos/ui/crash_drill_sheet.dart';
 import 'package:fambrella/features/sos/ui/emergency_screen.dart';
 import 'package:fambrella/features/sos/ui/practice_page.dart';
-import 'package:fambrella/features/sos/ui/rest_screen.dart';
 import 'package:fambrella/features/sos/ui/silent_end_page.dart';
 import 'package:fambrella/features/sos/ui/silent_people_page.dart';
 import 'package:fambrella/features/sos/ui/silent_screen.dart';
@@ -45,7 +44,7 @@ final sosModule = FeatureModule(
       pageBuilder: (_, _) => const FbSheetPage<void>(child: CrashDrillSheet()),
     ),
     GoRoute(
-      path: silentPath,
+      path: Links.silentSos,
       builder: (_, _) => const IfHelpComes(SilentScreen()),
     ),
     GoRoute(

@@ -23,14 +23,28 @@ class AppController {
         if (!_isOver) _tellPage();
       }),
     );
+    // Of a silent one nothing may show, so its page stays what it is without one.
+    _ref.listen(
+      ownSosProvider.select((own) => own.valueOrNull),
+      (_, own) => scheduleMicrotask(() {
+        _callsForHelp =
+            own != null &&
+            own.kind != SosKind.silent &&
+            own.stage != SosStage.ended;
+        if (!_isOver) _tellHelp();
+      }),
+      fireImmediately: true,
+    );
     final events = _core.events.listen(_onNative);
     final pages = _router.routerDelegate..addListener(_tellPage);
+    FbUndisturbed.changes.addListener(_tellHelp);
     final semantics = SemanticsBinding.instance
       ..addSemanticsActionListener(_onAssisted);
     _ref
       ..onDispose(() => _isOver = true)
       ..onDispose(events.cancel)
       ..onDispose(() => pages.removeListener(_tellPage))
+      ..onDispose(() => FbUndisturbed.changes.removeListener(_tellHelp))
       ..onDispose(() => semantics.removeSemanticsActionListener(_onAssisted));
   }
 
@@ -55,6 +69,10 @@ class AppController {
   bool _isVisible = true;
   bool _isOver = false;
   String? _toldPage;
+  bool _callsForHelp = false;
+
+  /// Null: nothing yet. The phone may still believe what an app said that is gone.
+  bool? _toldHelp;
 
   GoRouter get _router => _ref.read(routerProvider);
   FbCore get _core => _ref.read(fbCoreProvider);
@@ -103,9 +121,8 @@ class AppController {
   /// No notification appears for the page somebody is looking at right now. The same
   /// page of another family is another page.
   void _tellPage() {
-    final path = _router.routerDelegate.currentConfiguration.isEmpty
-        ? ''
-        : Links.standsFor(_router.state.uri.path);
+    _tellHelp();
+    final path = Links.standsFor(_path);
     final page = _isVisible && Links.isKnown(path)
         ? Links.of(path, family: _ref.read(activeFamilyProvider))
         : null;
@@ -113,6 +130,26 @@ class AppController {
     _toldPage = page;
     unawaited(quietly(() => _core.setOpenLink(page)));
   }
+
+  /// No card of somebody else opens above the button for help, under a finger that holds
+  /// one anywhere, and while somebody is asked whether they need help. Not so while
+  /// practising: whoever only practises should see a real alarm at once. Of an SOS that
+  /// runs the native side knows by itself.
+  void _tellHelp() {
+    final showsButton =
+        !_callsForHelp &&
+        const {Links.emergency, Links.silentSos}.contains(_path);
+    final isOpen = _isVisible && (showsButton || !FbUndisturbed.isOver);
+    if (isOpen == _toldHelp) return;
+    _toldHelp = isOpen;
+    unawaited(
+      quietly(() => _ref.read(fbAlertProvider).sosPage(isOpen: isOpen)),
+    );
+  }
+
+  String get _path => _router.routerDelegate.currentConfiguration.isEmpty
+      ? ''
+      : _router.state.uri.path;
 
   Future<void> _enter({required bool isNew}) async {
     _ref.read(liveProvider).start();

@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:fambrella/features/sos/ui/rest_screen.dart' show silentPath;
-
 import '../../support/app.dart';
 import 'sos_samples.dart';
 
@@ -240,7 +238,7 @@ void main() {
   shotScreen(
     'sos',
     'silent-start',
-    silentPath,
+    Links.silentSos,
     prepare: (app) => app.choosesSilent(),
   );
   shotScreen(

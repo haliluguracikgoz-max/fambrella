@@ -362,7 +362,7 @@ describe('an SMS', () => {
     assert.deepEqual(phone.sms.map(({ to }) => to), [NERMIN.phone]);
   });
 
-  it('goes to whoever nobody has spoken of when only the first good news arrived', async () => {
+  it('goes to everybody but those named as reached when only the first good news arrived', async () => {
     await start();
     await reach(['m-mehmet'], [], [], false);
     await sleep(600);
