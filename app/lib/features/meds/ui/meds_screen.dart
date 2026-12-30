@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fambrella/domain/health/health.dart';
 import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/features/meds/meds_links.dart';
 import 'package:fambrella/features/meds/ui/give_answer.dart';
@@ -27,7 +28,6 @@ class MedsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final value = ref.watch(familyMedsProvider);
-    final isSimple = ref.watch(simpleModeProvider);
     return FbLiveBuilder(
       builder: (context) {
         final l10n = context.l10n;
@@ -61,7 +61,7 @@ class MedsScreen extends ConsumerWidget {
               : words.mine(meds),
           subtitle: isMe || isEmpty ? null : words.theirs(meds),
           actions: [
-            if (canEdit && !isSimple && meds.meds.isNotEmpty)
+            if (canEdit && meds.meds.isNotEmpty)
               FbIconButton(FbIcons.plus, label: l10n.medsAdd, onPressed: add),
           ],
           bottom: canEdit && meds.meds.isEmpty
@@ -73,7 +73,7 @@ class MedsScreen extends ConsumerWidget {
             builder: (_) => _Content(
               person: person,
               meds: meds,
-              others: isMe && !isSimple ? all.others : const [],
+              others: isMe ? all.others : const [],
               isMe: isMe,
               canEdit: canEdit,
               family: family,
@@ -100,7 +100,7 @@ class _Data extends ConsumerWidget {
   );
 }
 
-class _Content extends StatelessWidget {
+class _Content extends ConsumerWidget {
   const _Content({
     required this.person,
     required this.meds,
@@ -117,17 +117,35 @@ class _Content extends StatelessWidget {
   final bool canEdit;
   final FamilyState family;
 
+  Future<void> _agree(BuildContext context, WidgetRef ref) async {
+    final hasAgreed = await ensureHealthConsent(context);
+    if (hasAgreed && context.mounted) await refreshMeds(ref);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final week = MedsWords.of(context).week(meds.lastWeek);
+    final asked = isMe && ref.watch(healthAskedProvider) != null
+        ? HealthAskedRow(onTap: () => unawaited(_agree(context, ref)))
+        : null;
     if (meds.meds.isEmpty && week == null && others.isEmpty) {
-      return FbEmpty(
+      final empty = FbEmpty(
         picture: 'meds',
         title: isMe
             ? l10n.medsEmptyTitle
             : l10n.medsEmptyTitleOther(name: person.name),
         body: isMe ? l10n.medsEmptyBody : l10n.medsEmptyBodyOther,
+      );
+      if (asked == null) return empty;
+      return IntrinsicHeight(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            asked,
+            Expanded(child: empty),
+          ],
+        ),
       );
     }
     final worrying = [
@@ -149,6 +167,7 @@ class _Content extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ?asked,
         if (!isMe && missed != null)
           _AfterMissed(person: person, slot: missed, canEdit: canEdit),
         if (waiting.isNotEmpty) ...[

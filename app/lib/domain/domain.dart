@@ -23,6 +23,8 @@ export 'package:fambrella/domain/family/phone_code.dart';
 export 'package:fambrella/domain/family/visibility.dart';
 export 'package:fambrella/domain/history/day_words.dart';
 export 'package:fambrella/domain/history/history.dart';
+export 'package:fambrella/domain/licence/licence.dart';
+export 'package:fambrella/domain/places/place_ui.dart';
 export 'package:fambrella/domain/places/place_words.dart';
 export 'package:fambrella/domain/places/places.dart';
 export 'package:fambrella/domain/session/devices.dart';

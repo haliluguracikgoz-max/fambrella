@@ -1,0 +1,13 @@
+{
+  "@@locale": "pt",
+  "contactNew": "Quem vamos adicionar?",
+  "contactName": "Nome",
+  "contactRelation": "Quem é (opcional)",
+  "contactWhat": "Recebe um SMS se ninguém responder a um SOS ou se faltar internet. Não precisa do app.",
+  "contactTell": "Não se esqueça de avisar {name}: nós não enviamos nenhum aviso.",
+  "contactTellThem": "Não se esqueça de avisar essa pessoa: nós não enviamos nenhum aviso.",
+  "contactAdd": "Adicionar",
+  "contactRemove": "Remover da lista",
+  "contactRemoveAsk": "Remover {name} da lista?",
+  "contactRemoveMeans": "Essa pessoa não vai mais receber SMS em um SOS nem aparecer na ficha da tela de bloqueio."
+}

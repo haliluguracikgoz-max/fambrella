@@ -109,7 +109,7 @@
                 <data android:scheme="fambrella" />
             </intent-filter>
             <!-- Every page of the path scheme in docs/api/device.md, so that Android asks nobody which app to use. The rest
-                 of the website stays in the browser. More stands in src/health and src/plus. No other activity of the app
+                 of the website stays in the browser. More stands in src/health and src/billing. No other activity of the app
                  may answer the same links, otherwise the person has to choose between Fambrella and Fambrella. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />

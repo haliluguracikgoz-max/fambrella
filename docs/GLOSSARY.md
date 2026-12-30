@@ -3,7 +3,7 @@
 One word per idea, everywhere: app, notifications, e-mails, watch, website, store.
 
 | Idea | tr | en | fr | de | es | pt (BR) | ar |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | family | aile | family | famille | Familie | familia | família | العائلة |
 | member | üye | member | membre | Mitglied | miembro | membro | فرد |
 | close contact | yakın | close contact | proche de confiance | Vertrauensperson | persona de confianza | pessoa de confiança | المقرّبون منك |
@@ -21,20 +21,20 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | crash detection | kaza algılama | crash detection | détection d'accident | Unfallerkennung | detección de accidentes | detecção de acidente | كشف الحوادث |
 | precise location | tam konum | precise location | position exacte | genauer Standort | ubicación exacta | localização exata | الموقع الدقيق |
 | approximate location | yaklaşık konum | approximate location | position approximative | ungefährer Standort | ubicación aproximada | localização aproximada | الموقع التقريبي |
-| medicine, dose | ilaç, doz | medicine, dose | médicament, prise | Medikament, Einnahme | medicamento, toma | medicamento, dose | دواء، جرعة |
+| medicine, dose | ilaç, doz | medicine, dose | médicament, prise | Medikament, Einnahme | medicamento, dosis | remédio, dose | دواء، جرعة |
 | health card | sağlık kartı | health card | fiche médicale | Notfallpass | ficha médica | ficha médica | البطاقة الصحية |
 | mood | ruh hali | mood | humeur | Stimmung | estado de ánimo | humor | المزاج |
-| appointment, calendar | randevu, takvim | appointment, calendar | rendez-vous, calendrier | Termin, Kalender | cita, calendario | compromisso, calendário | موعد، التقويم |
-| shopping list, to-do list | alışveriş listesi, görev listesi | shopping list, to-do list | liste de courses, liste de tâches | Einkaufsliste, Aufgabenliste | lista de compras, lista de tareas | lista de compras, lista de tarefas | قائمة التسوّق، قائمة المهام |
-| big-button mode | büyük butonlu mod | big-button mode | mode simplifié | einfacher Modus | modo sencillo | modo simples | وضع الأزرار الكبيرة |
-| protection status | koruma durumu | protection status | état de la protection | Schutzstatus | estado de la protección | status da proteção | حالة الحماية |
+| appointment, calendar | randevu, takvim | appointment, calendar | rendez-vous, calendrier | Termin, Kalender | evento, calendario | compromisso, calendário | موعد، التقويم |
+| shopping list, to-do list, one thing to do | alışveriş listesi, yapılacaklar, görev | shopping list, to-do list, task | liste de courses, liste de tâches | Einkaufsliste, Aufgabenliste | lista de compras, lista de tareas | lista de compras, lista de tarefas | قائمة التسوّق، قائمة المهام |
+| big-button mode | büyük butonlu mod | big-button mode | mode simplifié | einfache Ansicht | modo sencillo | modo simples | وضع الأزرار الكبيرة |
+| protection status | koruma durumu | protection status | état de la protection | Dein Schutz | estado de la protección | status da proteção | حالة الحماية |
 | protection stopped | koruma kapalı | protection off | protection désactivée | Schutz aus | protección desactivada | proteção desativada | الحماية متوقفة |
 | report (a message, a person) | bildir | report | signaler | melden | denunciar | denunciar | إبلاغ |
 | block | engelle | block | bloquer | blockieren | bloquear | bloquear | حظر |
-| main device | ana cihaz | main device | appareil principal | Hauptgerät | dispositivo principal | dispositivo principal | الجهاز الرئيسي |
+| main device | ana cihaz | main device | appareil principal | Hauptgerät | dispositivo principal | aparelho principal | الجهاز الرئيسي |
 | "remind me later" | Ertele | Later | Plus tard | Später | Más tarde | Mais tarde | لاحقًا |
 | activity feed | akış | activity | activité | Aktivität | actividad | atividade | أخبار العائلة |
-| invite, join code | davet, katılma kodu | invite, join code | invitation, code d'invitation | Einladung, Einladungscode | invitación, código de invitación | convite, código de convite | دعوة، رمز الدعوة |
+| invitation, its code | davet, davet kodu | invitation, invite code | invitation, code d'invitation | Einladung, Einladungscode | invitación, código de invitación | convite, código de convite | دعوة، رمز الدعوة |
 
 | Language | How to address the reader |
 |---|---|
@@ -47,6 +47,19 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | ar | Modern Standard Arabic, short; buttons as verbal nouns (إرسال، تشغيل) so they fit every gender; Western digits |
 
 A native-level writer may change a term when it reads better, but must change it here first.
+
+## Turkish (tr)
+
+Of some things Turkish has two words. We write one:
+
+| Idea | We write | Not |
+|---|---|---|
+| button | buton, as in "büyük butonlu mod"; butonu basılı tut | düğme; butona basılı tut |
+| one thing to do | görev | iş: that is also the place of work |
+| an answer | yanıt | cevap |
+| once more | tekrar dene | yeniden dene |
+| the page a family comes home to | Aileme git | Ana sayfa |
+| emergency number, on a button | Acil çağrı 112 | 112’yi ara |
 
 ## French (fr)
 
@@ -74,9 +87,126 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | hand a family over | confier la famille à quelqu’un | transférer, céder |
 | withdraw an invitation | annuler l’invitation | retirer |
 | no date, "some time" | Un de ces jours | Sans date |
+| a message on its way | Envoi en cours, Envoyé, Reçu, Lu; "Lu par Can et Nermin" | Distribué, Délivré: words of the post |
+| block somebody | bloquer; vous avez bloqué {name} | {name} est bloqué: it has a gender |
+| report something to us | signaler, un signalement | dénoncer |
+| hold a message or a line with the finger | gardez le doigt dessus | maintenez, appui long |
+| called off | c’est annulé: fits every event | annulé, annulée |
 
 - Nobody knows whether Can is he or she, or who holds the phone. Verbs with "avoir" (a rejoint la famille), "sort de l’école", "vient de", nouns and words with one form (injoignable, en retard) fit everybody; "arrivé", "connecté", "seul" about a person do not. No brackets, slashes or middle dots.
 - A name never stands after "de", "que" or an article, because nobody can know whether it needs "d’": "{name} : téléphone éteint", not "le téléphone de {name}". After such a word the name of a family stands in « ».
 - A button is an infinitive (Envoyer, Arrêter le trajet), an instruction an imperative (Appuyez 2 secondes), a consent speaks itself (J’accepte). The app is "nous".
-- U+00A0 before ? ! : ; % and inside « », in the app, on the server and in Android; not U+202F, which our font does not have. ’ and not '.
+- U+00A0 before ? ! : ; % and inside « », in the app, on the server and in Android; not U+202F, which our font does not have. ’ and not '. In a title a hyphen stands between two U+2060 (voulez-vous), so that large text does not break there.
 - Android's own words: Toujours autoriser, Position exacte, Position approximative, Sans restriction, Ne pas déranger, Écran de verrouillage only where its settings are quoted.
+
+## German (de)
+
+For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for everybody, in mails as well.
+
+| Idea | We write | Not |
+|---|---|---|
+| close contact | Vertrauensperson, always in full | Nahestehende, Kontakt: a consent has to say exactly who is told |
+| "How are you?"; "Are you OK?", when there is reason to worry; the daily mood | Alles gut?; Geht’s dir gut?; Wie geht’s dir heute? | one sentence for all three |
+| somebody is told | bekommt Bescheid; wir geben deiner Familie Bescheid | wird benachrichtigt, informieren |
+| phone, phone number | Handy, Telefonnummer | Telefon, Smartphone |
+| messages page, conversation, one message | Chats, Chat, Nachricht | Nachrichten for all three |
+| what fills the screen and rings | Alarm | Warnung; Meldung: that is a report |
+| sound a siren | die Sirene auslösen; das Handy klingelt | abspielen |
+| SOS | das SOS; es läuft, es ist beendet | der SOS |
+| "I'm safe", and what the others read about it | Ich bin in Sicherheit; hat noch keine Entwarnung gegeben | sicher sein |
+| get help | Hilfe rufen | Hilfe holen |
+| trip | Begleiteter Weg; macht sich auf den Weg, ist unterwegs, ist spät dran, ist angekommen | Reise, Fahrt |
+| somebody leaves a place | ist aufgebrochen | hat verlassen |
+| somebody leaves the family | hat sich aus der Familie abgemeldet | hat die Familie verlassen: a drama at home; ist nicht mehr dabei: sounds like a death |
+| roles, the same for women and men | Hauptadmin, Admin, Erwachsen, Älteres Familienmitglied, 13–17 Jahre, Betreuungsperson, Unterstützung | Familienleitung: says who is in charge of the real family; Inhaber, Senior, Kind, Pfleger, Helfer |
+| missed, skipped, taken late | nicht genommen, ausgelassen, später genommen | vergessen, versäumt: a reproach |
+| stop a medicine, start it again | absetzen, wieder ansetzen; when somebody else did it, "aus dem Plan genommen" | beenden, fortsetzen; "Can hat dein Medikament abgesetzt": sounds like a doctor's order |
+| the page of the protection status | Dein Schutz | Schutzstatus: a word of asylum law |
+| inactivity | wenn sich lange nichts rührt | Inaktivität, inaktiv |
+| an entry removed from the calendar | nicht mehr im Kalender | abgesagt: only the entry is gone, and somebody might not go to the doctor |
+| the time of a timer is up | Dein Timer ist abgelaufen | Die Zeit ist um: gloomy on a lock screen |
+| report (to us, in the chat) | Melden; "an das Team von Fambrella" | an uns: in a family chat "uns" is the family |
+| condition, on the health card and in the consent | Erkrankung | Krankheit |
+| "Help" in the settings | Hilfe und Kontakt | Hilfe: somebody in danger would open it |
+| no end (sharing, a medicine, a repetition) | Unbegrenzt | |
+
+- Nobody knows whether Can is he or she. "Hat den Standort ausgeschaltet", not "seinen"; "die Person", "das neue Mitglied"; never brackets, stars or colons inside a word. A name has no ending: "der Standort von {name}".
+- A button is an infinitive (Weg beenden) or what the person says (Ich komme), an instruction the short imperative people use (Versuch es noch einmal, Ruf an).
+- The page of the safety settings is called "Sicherheit" (the long word shrinks in a title); in a sentence they are "deine Sicherheitseinstellungen". "Daten und Datenschutz" as in a Google account.
+- Units and short dates bring their own full stop (5 Min., 30. Dez.), so no sentence ends with a time or a date. A day can stand before a time ("heute, 14:20"): "{time} Uhr angekommen", not "Um {time} Uhr".
+- „…“ and ’. U+00A0 between a number and its unit on the server and in Android; the app does it by itself.
+- Android's own words: Standort, Genauer Standort, Benachrichtigungen, Bitte nicht stören, Sperrbildschirm, Akku.
+
+## Spanish (es)
+
+One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them, we write around it: a word that only one side uses is wrong for the other half.
+
+| Idea | We write | Not |
+|---|---|---|
+| phone, app, e-mail | teléfono, aplicación, correo | móvil, celular |
+| add, take away, delete | Añadir, Quitar, Eliminar | Agregar; "borrar" is only for the data we delete |
+| press, hold | Toca; Mantén el dedo | pulsar, presionar |
+| type a code | Escribe el código | introducir, ingresar |
+| a code or a link that is too old | ya no es válido | caducar, vencer, expirar |
+| roles, the same for women and men | Titular, Admin, Persona adulta, Persona mayor, 13–17 años, Persona cuidadora, Ayudante; "quienes administran la familia" in a sentence | administrador/a, cuidador/a |
+| hand a family over | pasar la familia a otra persona | transferir, ceder |
+| "Are you OK?", when there is reason to worry | ¿Estás bien? | ¿Cómo estás?, which is the daily question |
+| I'm safe | Estoy a salvo | Estoy bien, which answers the daily question |
+| pressed by mistake | Falsa alarma | Fue un error: could mean the button "I'm safe" |
+| sound a siren | hacer sonar la sirena; "{name} te está buscando" | "{name} te llama": that is a phone call |
+| I'm coming | Voy para allá | Ya voy |
+| cannot be reached | Sin señal | desconectado: it has a gender |
+| time runs out | Se acabó el tiempo; hora límite | expiró, venció |
+| crash | Posible accidente de {name} | {name} tuvo un accidente: we do not know |
+| dose | dosis; as a status or a button Tomado, Omitido (el medicamento) | toma |
+| how long a medicine lasts | Alcanza para {n} días; Queda poco | stock, existencias |
+| calendar entry | evento | cita: a birthday or a dinner is none |
+| school | Escuela | colegio, instituto |
+| shopping cart | carrito | cesta, canasta |
+| no date, "some time" | Sin prisa | Sin fecha |
+| for everybody | en todos los teléfonos, toda la familia | todos, where it means people |
+| location | ubicación; compartir, ver | localización; seguir, rastrear, vigilar, controlar |
+
+- Nobody knows whether Can is he or she, or who holds the phone. Nouns, verbs and words with one form fit everybody ("en casa", "sin señal", "a salvo"); "conectado", "solo", "listo" about a person do not. No brackets, slashes, "@" or "x".
+- Present tense, nouns and participles first ("Llegada a casa"). Where a past is needed it is "añadió", never "ha añadido", which half of our readers would not say of today.
+- A time never has an article, because "a las" is wrong for one o'clock: "Llegada prevista: {time}", "Hoy, {time}", "({time})".
+- "y" becomes "e" before the sound i: Ana e Isabel, but agua y hielo. `FbFormat.names` and the server's `i18n.ts` do it for names; a new text with "y {name}" gets it on the server by itself.
+- The name of a family stands in « » inside a sentence. Quotation marks are « », and ¿ ¡ open what ? ! close.
+- The emergency number is never written out: it is another one in every country.
+- Android's own words differ between Spain ("Permitir siempre") and America ("Permitir todo el tiempo"): where a setting is quoted, its name comes from the phone, never from us. "No molestar" is the same everywhere.
+
+## Portuguese (pt)
+
+Written for Recife and Porto Alegre, and every sentence is understood at once in Lisbon.
+
+| Idea | We write | Not |
+|---|---|---|
+| medicine | remédio, also in the consent and on the card: it is the word families say | medicamento |
+| delete | Apagar (a list, a message, the account); Remover (a photo, a person from the family) | Excluir: "leave out" in Lisbon |
+| app, phone, device | app, celular, aparelho | aplicativo, smartphone, dispositivo. The one sentence of `docs/PLAY.md` 5.1 stays as it is |
+| "Are you OK?", when there is reason to worry | Você está bem? | Tudo bem?, which is only a hello |
+| "I'm safe" | Estou em segurança | Estou seguro: has a gender |
+| emergency services | Chamada de emergência | the number itself |
+| for 5 hours, 12 minutes ago | há 5 h; 12 min atrás | "há" for both: "Escola, há 45 min" has to mean that somebody is still there |
+| on the move; on the way | Em movimento, when nobody knows where to; A caminho, when there is a destination: a trip, or somebody coming to help | "A caminho" for both: in an emergency only who really comes is "a caminho" |
+| unreachable | Sem contato | Inacessível |
+| end (an SOS, a trip, a timer) | Encerrar, when somebody does it (Ayşe encerrou o SOS); Terminou, when it is over (O SOS terminou) | Finalizar, Cancelar, Acabou |
+| "Don't call, don't text" | Não ligue nem mande mensagem, the same in the app, on the lock screen, by SMS and by e-mail | Não ligue nem escreva: "write what?" |
+| the note to an SOS | Recado | Nota |
+| sign-in, signed in, sign out another device | Acesso (Novo acesso), a conta está conectada, Desconectar | Login, sessão; conta aberta: that is one in a bank |
+| basket of a shopping list | No carrinho | Na cesta |
+| settings | Ajustes for those of the app, Configurações for those of the phone | one word for both |
+| sound the siren | Tocar a sirene; a sirene toca | Acionar, Disparar |
+| the role of somebody | função | papel: "mudou seu papel na família" is a family drama |
+| delete the family, hand it over, removed from it | apagar o grupo da família, passar a administração, não está mais no grupo | apagar a família: slang for killing; não faz mais parte da família: what one says when disowning somebody |
+| X sees you | vê onde você está, vê sua localização | vê você: a question of eyesight |
+| we remind you | avisamos você, vamos avisar você | lembramos você: also "we remember you" |
+| a phone that cannot be reached | Sem contato com o celular de Ayşe | Ayşe: celular sem contato: a label, not a sentence |
+| it ended by itself | foi encerrado automaticamente | se encerrou sozinho |
+| a page of the app | tela | página: that is in a browser |
+
+- Roles, on every phone the same for women and men: Admin principal, Admin, Pessoa adulta, Familiar de mais idade, 13–17 anos, Ajuda a cuidar, Ajudante. Several admins: os admins.
+- Nobody knows whether Can is he or she. A person is the subject of a verb ("Can chegou", "Can está sem contato"), never of a word with a gender ("atrasado", "convidado"), and the others are "essa pessoa", "quem você escolheu", "sua família". Names stand where no article is needed: "o celular de Can" and "a localização de Can" are fine, "do Can" is not.
+- A button is an infinitive (Enviar, Tocar a sirene), an instruction an imperative (Segure por 2 segundos). The app is an unspoken "nós" (Avisamos sua família), never "a gente". "Avisamos", "apagamos" and "enviamos" are present and past at once: what is still to come, and a frightened reader could take for done, is "vamos avisar". "Te" only in what people say to each other (Já te ligo).
+- A short date brings its own full stop (30 de dez.), so no sentence ends with a date.
+- "guarda-chuva" in a title is written `guarda-\u2060chuva` in the file: the invisible joiner keeps the word on one line, and the hyphen stays the one of our font.

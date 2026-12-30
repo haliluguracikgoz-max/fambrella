@@ -1,7 +1,4 @@
 {
   "@@locale": "fr",
-  "homeDirections": "Itinéraire",
-  "homeOffline": "Pas de connexion. Voici les dernières positions connues.",
-  "homeAlone": "Prenez votre famille sous votre parapluie",
-  "homeAloneBody": "Invitez une première personne. Elle apparaîtra ici dès son arrivée dans la famille."
+  "homeDirections": "Itinéraire"
 }

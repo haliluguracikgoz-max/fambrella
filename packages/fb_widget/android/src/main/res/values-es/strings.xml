@@ -5,12 +5,12 @@
     <string name="fb_widget_sos">SOS</string>
     <string name="fb_widget_ok">Estoy bien</string>
     <string name="fb_widget_family_about">Mira dónde está tu familia, di que estás bien o pide ayuda</string>
-    <string name="fb_widget_sos_about">Abre la pantalla SOS. Mantén pulsado allí para pedir ayuda.</string>
-    <string name="fb_widget_ok_about">Dile a tu familia que estás bien con un toque</string>
+    <string name="fb_widget_sos_about">Abre la pantalla SOS. Allí, mantén el dedo para pedir ayuda.</string>
+    <string name="fb_widget_ok_about">Con un toque, tu familia sabe que estás bien</string>
 
     <!-- One sentence instead of the family -->
     <string name="fb_widget_alone">Invita a tu familia</string>
-    <string name="fb_widget_soon">Aquí aparece tu familia</string>
+    <string name="fb_widget_soon">Aquí verás a tu familia</string>
     <string name="fb_widget_nobody_shares">Ubicación sin compartir</string>
 
     <!-- Under a person: where, or what is wrong. The short one is used when the panel is narrow. -->
@@ -22,28 +22,28 @@
     <string name="fb_widget_hidden">Ubicación desactivada</string>
     <string name="fb_widget_hidden_short">Oculta</string>
     <string name="fb_widget_paused">Protección desactivada</string>
-    <string name="fb_widget_paused_short">Inactiva</string>
+    <string name="fb_widget_paused_short">En pausa</string>
     <string name="fb_widget_how_are_you">¿Cómo estás?</string>
     <string name="fb_widget_battery">Batería\u00A0%1$s\u00A0%%</string>
     <string name="fb_widget_battery_short">%1$s\u00A0%%</string>
-    <string name="fb_widget_together">Todos juntos</string>
+    <string name="fb_widget_together">Familia reunida</string>
 
     <!-- Since when, as it is read out -->
-    <string name="fb_widget_now">ahora mismo</string>
+    <string name="fb_widget_now">hace un momento</string>
     <plurals name="fb_widget_since_minutes">
-        <item quantity="one">desde hace %1$s\u00A0min</item>
-        <item quantity="many">desde hace %1$s\u00A0min</item>
-        <item quantity="other">desde hace %1$s\u00A0min</item>
+        <item quantity="one">desde\u00A0hace\u00A0%1$s\u00A0min</item>
+        <item quantity="many">desde\u00A0hace\u00A0%1$s\u00A0min</item>
+        <item quantity="other">desde\u00A0hace\u00A0%1$s\u00A0min</item>
     </plurals>
     <plurals name="fb_widget_since_hours">
-        <item quantity="one">desde hace %1$s\u00A0h</item>
-        <item quantity="many">desde hace %1$s\u00A0h</item>
-        <item quantity="other">desde hace %1$s\u00A0h</item>
+        <item quantity="one">desde\u00A0hace\u00A0%1$s\u00A0h</item>
+        <item quantity="many">desde\u00A0hace\u00A0%1$s\u00A0h</item>
+        <item quantity="other">desde\u00A0hace\u00A0%1$s\u00A0h</item>
     </plurals>
     <plurals name="fb_widget_since_days">
-        <item quantity="one">desde hace %1$s\u00A0día</item>
-        <item quantity="many">desde hace %1$s\u00A0días</item>
-        <item quantity="other">desde hace %1$s\u00A0días</item>
+        <item quantity="one">desde\u00A0hace\u00A0%1$s\u00A0día</item>
+        <item quantity="many">desde\u00A0hace\u00A0%1$s\u00A0días</item>
+        <item quantity="other">desde\u00A0hace\u00A0%1$s\u00A0días</item>
     </plurals>
 
     <!-- The same for the eye, in as few letters as possible -->
@@ -82,8 +82,8 @@
     </plurals>
 
     <!-- Under the family when the phone has had no connection for a while: 14:05, yesterday 14:05, 28 Dec 14:05 -->
-    <string name="fb_widget_as_of">Actualizado %1$s</string>
-    <string name="fb_widget_yesterday">ayer %1$s</string>
+    <string name="fb_widget_as_of">Actualizado: %1$s</string>
+    <string name="fb_widget_yesterday">ayer, %1$s</string>
 
     <!-- Buttons, and what became of a press -->
     <string name="fb_widget_sign_in">Iniciar sesión</string>
@@ -91,7 +91,7 @@
     <string name="fb_widget_sending">Enviando</string>
     <string name="fb_widget_sent">Enviado</string>
     <string name="fb_widget_waiting">Esperando conexión</string>
-    <string name="fb_widget_failed">No se envió</string>
+    <string name="fb_widget_failed">No enviado</string>
     <string name="fb_widget_sos_sending">Enviando SOS</string>
     <string name="fb_widget_sos_running">SOS activo</string>
 

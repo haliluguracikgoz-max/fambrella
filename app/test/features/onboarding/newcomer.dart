@@ -22,7 +22,14 @@ class Newcomer {
         user = {...user, 'email': body['email']};
         return {...sessionJson(), 'user': user, 'isNewUser': true};
       })
-      ..on('GET /me', (_) => {'user': user, 'memberships': _memberships})
+      ..on(
+        'GET /me',
+        (_) => {
+          'user': user,
+          'memberships': _memberships,
+          'licence': licenceJson(),
+        },
+      )
       ..on('PATCH /me', (request) {
         return user = {...user, ...request.body! as Json};
       })
@@ -104,12 +111,12 @@ class Newcomer {
     final path = '/families/$id';
     final family = {
       ...familyJson(me: me, who: who),
-      'family': {'id': id, 'name': 'Bizimkiler', 'plan': 'free'},
+      'family': {'id': id, 'name': 'Bizimkiler'},
     };
     _memberships = [
       {
         ...membershipJson(me: me),
-        'family': {'id': id, 'name': 'Bizimkiler', 'plan': 'free'},
+        'family': {'id': id, 'name': 'Bizimkiler'},
       },
     ];
     _app.server

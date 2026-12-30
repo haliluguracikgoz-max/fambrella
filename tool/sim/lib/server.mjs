@@ -23,6 +23,12 @@ export async function freePort() {
 
 const answers = async (api) => (await fetch(`${api}/health`, { signal: AbortSignal.timeout(1000) }).catch(() => null))?.ok;
 
+/** For testers of the shops (core.md, "Review accounts"). The real codes stand only in the server's own settings. */
+export const REVIEWERS = {
+  play: { email: 'play@review.fambrella.online', code: '204816' },
+  buy: { email: 'play-buy@review.fambrella.online', code: '316408' },
+};
+
 /**
  * Starts it and comes back when it answers: `{ api, log, stop(), database, pid }`. `log` holds what it wrote, line by line.
  * Every purpose has a database of its own in every checkout. With `fresh` it begins empty, otherwise it keeps what it had.
@@ -45,6 +51,7 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
     MAIL_REPLY_TO: 'fambrella@example.com', // that is us: reports come here
     MAIL_DAILY_LIMIT: '1000000',
     MAIL_MONTHLY_LIMIT: '1000000',
+    REVIEW_ACCOUNTS: `${REVIEWERS.play.email}:${REVIEWERS.play.code},${REVIEWERS.buy.email}:${REVIEWERS.buy.code}:ended`,
     LOG_LEVEL: 'info',
     ...env,
   };
@@ -75,12 +82,12 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
   };
   process.once('exit', () => child.kill());
 
-  const end = Date.now() + ms('30 s');
+  const end = Date.now() + ms('90 s'); // on a PC where others test too it takes a while
   while (!(await answers(api))) {
     if (child.exitCode !== null) throw new Error(`The server did not start:\n${log.slice(-15).join('\n')}`);
     if (Date.now() > end) {
       await stop();
-      throw new Error(`The server did not answer within 30 s:\n${log.slice(-15).join('\n')}`);
+      throw new Error(`The server did not answer within 90 s:\n${log.slice(-15).join('\n')}`);
     }
     await sleep(100);
   }

@@ -1,5 +1,5 @@
 {
-  "closed": "Vous ne pouvez plus écrire dans cette conversation.",
+  "closed": "Vous ne pouvez plus écrire ici.",
   "recordingGone": "Cet enregistrement n’existe plus. Vous pouvez le refaire.",
   "notYours": "Vous ne pouvez supprimer que vos propres messages.",
   "voice": "Message vocal, {length}",

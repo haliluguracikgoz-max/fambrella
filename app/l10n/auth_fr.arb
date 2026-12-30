@@ -1,9 +1,9 @@
 {
   "@@locale": "fr",
   "authTagline": "Toute la famille sous le même parapluie",
+  "authTrial": "7 jours gratuits, puis un abonnement annuel",
   "authStart": "Commencer",
   "authTerms": "En commençant, vous acceptez les <terms>conditions d’utilisation</terms>. La <privacy>politique de confidentialité</privacy> explique comment nous protégeons vos données.",
-  "authLanguage": "Langue",
   "authOffTitle": "Ce téléphone a été déconnecté depuis un autre appareil",
   "authOffBody": "Le SOS, la sirène et la position ne fonctionnent plus ici.",
   "authInviteGoneBody": "Demandez-en une nouvelle à votre famille. Vous pouvez commencer maintenant et saisir le code plus tard.",

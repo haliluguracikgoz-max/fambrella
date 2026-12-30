@@ -115,7 +115,7 @@
     "description": "The person has just allowed the microphone."
   },
   "chatNotAllowedTitle": "Voice messages need the microphone",
-  "chatNotAllowedBody": "You can allow it in your phone’s settings under Apps, Fambrella, Permissions. You can always write instead.",
+  "chatNotAllowedOpen": "Open settings",
   "chatNoRoom": "Your phone is full. Make some room and try again.",
   "chatRecordFailed": "The recording didn’t start. Another app may be using the microphone.",
   "chatRecordLost": "This recording couldn’t be kept. Your phone may be full.",
@@ -186,7 +186,7 @@
   "chatReportAboutPhoto": "The photo",
   "chatDangerTitle": "Nobody reads this right away",
   "chatDangerBody": "If somebody is in danger right now, call for help first.",
-  "chatDangerCall": "{number, select, other{Call {number}}}",
+  "chatDangerCall": "Emergency call {number}",
   "@chatDangerCall": {
     "description": "{number} is the emergency number of the country."
   },

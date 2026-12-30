@@ -34,6 +34,7 @@ export async function stubServer() {
       const to = url.searchParams.get('to');
       return [200, { items: codes.has(to) ? [{ at: codes.get(to).at, to, kind: 'otp', code: codes.get(to).code }] : [] }];
     },
+    'POST /v1/dev/licence': () => [204],
     'POST /v1/auth/otp': ({ email }) => {
       codes.set(email, { at: new Date().toISOString(), code: '123456' });
       return [204];

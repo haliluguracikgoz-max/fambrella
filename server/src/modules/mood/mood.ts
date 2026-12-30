@@ -45,6 +45,8 @@ export async function setMood(ctx: Ctx, me: Member, wish: NewMood): Promise<Mood
     const old = await ownMood(ctx, me.id, day);
     // Another device was faster: what waited on this one is older.
     if (old && old.at > chosenAt) return old;
+    // Everybody may say how they are, but the family reads the sentence.
+    if (wish.note && wish.note !== old?.note) ctx.access.requireNotSuspended(me);
 
     const readers = await readersOf(ctx, me, chosenAt);
     const { wasLow } = await takeFrom(ctx, me, day, readers);
@@ -288,5 +290,12 @@ export function register(ctx: Ctx): void {
       .innerJoin(members, eq(members.id, moods.memberId))
       .where(and(eq(members.userId, userId), sql`${moods.memberId} = any(${moods.visibleTo})`))
       .orderBy(asc(moods.day)),
+  );
+  ctx.privacy.onExport('moodReminders', (userId) =>
+    ctx.db
+      .select({ enabled: moodReminders.enabled, at: moodReminders.at })
+      .from(moodReminders)
+      .innerJoin(members, eq(members.id, moodReminders.memberId))
+      .where(eq(members.userId, userId)),
   );
 }

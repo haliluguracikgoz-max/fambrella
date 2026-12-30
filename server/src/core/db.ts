@@ -8,12 +8,15 @@ import type { Logger } from './log.ts';
 export type Db = PgDatabase<NodePgQueryResultHKT, typeof schema>;
 type Transaction = Parameters<Parameters<Db['transaction']>[0]>[0];
 
+type Answer = Promise<pg.QueryArrayResult>;
+type Ask = (question: pg.QueryArrayConfig, values?: unknown[]) => Answer;
+
 /** What a transaction still has to do once it is safely stored: tell phones, screens and other modules. */
 type Effect = () => unknown;
 
 interface Scope {
   db: Db;
-  effects: Effect[];
+  effects: { effect: Effect; first: boolean }[];
   open: boolean;
 }
 
@@ -25,8 +28,16 @@ export interface Database {
    * anything outside the database, except through `afterCommit`.
    */
   db: Db;
-  /** Runs now, or right after the surrounding transaction is stored. Dropped if it is rolled back. */
-  afterCommit: (effect: Effect) => Promise<void>;
+  /**
+   * Runs now, or right after the surrounding transaction is stored. Dropped if it is rolled back. One waits for the
+   * other. `first`: before all that are not, because an alarm must not wait until everything else has heard of it.
+   */
+  afterCommit: (effect: Effect, options?: { first?: boolean }) => Promise<void>;
+  /**
+   * For work that puts something together from many places and only reads: what several of them ask is asked once, and
+   * all see the same answer. If something is written in there after all, everything is asked again.
+   */
+  reading: <T>(work: () => Promise<T>) => Promise<T>;
   close(): Promise<void>;
 }
 
@@ -53,6 +64,21 @@ export function openDatabase(url: string, log: Logger, options: { maxConnections
     idle_in_transaction_session_timeout: 60_000,
   });
   pool.on('error', (error) => log.warn({ err: error }, 'an idle database connection was lost'));
+  const readers = new AsyncLocalStorage<{ answers: Map<string, Answer> | null }>();
+  const ask = pool.query.bind(pool) as Ask;
+  const askOnce: Ask = async (question, values) => {
+    const answers = readers.getStore()?.answers;
+    if (!answers) return ask(question, values);
+    // Drizzle makes new objects from every answer in this form, so nobody can change what somebody else gets.
+    if (question.rowMode !== 'array' || !question.text.startsWith('select')) {
+      return ask(question, values).finally(() => answers.clear());
+    }
+    const key = `${question.text} ${JSON.stringify(values)}`;
+    const answer = answers.get(key) ?? ask(question, values);
+    answers.set(key, answer);
+    return answer;
+  };
+  pool.query = askOnce as typeof pool.query;
   const root: Db = drizzle(pool, { schema });
   const scopes = new AsyncLocalStorage<Scope>();
 
@@ -73,7 +99,7 @@ export function openDatabase(url: string, log: Logger, options: { maxConnections
   const attempt = async <T>(
     begin: (inside: (tx: Transaction) => Promise<T>) => Promise<T>,
     work: (tx: Transaction) => Promise<T>,
-  ): Promise<{ result: T; effects: Effect[] }> => {
+  ): Promise<{ result: T; effects: Scope['effects'] }> => {
     const scope: Scope = { db: root, effects: [], open: true };
     try {
       const result = await begin((tx) => {
@@ -107,7 +133,8 @@ export function openDatabase(url: string, log: Logger, options: { maxConnections
     const { result, effects } = await insist(() =>
       attempt((inside) => root.transaction(inside, config), work),
     );
-    for (const effect of effects) await run(effect);
+    readers.getStore()?.answers?.clear();
+    for (const { effect } of effects.toSorted((a, b) => Number(b.first) - Number(a.first))) await run(effect);
     return result;
   };
 
@@ -122,10 +149,20 @@ export function openDatabase(url: string, log: Logger, options: { maxConnections
 
   return {
     db,
-    async afterCommit(effect) {
+    async afterCommit(effect, { first = false } = {}) {
       const scope = current();
-      if (scope) scope.effects.push(effect);
+      if (scope) scope.effects.push({ effect, first });
       else await run(effect);
+    },
+    async reading(work) {
+      if (readers.getStore()?.answers) return work();
+      const reader = { answers: new Map<string, Answer>() as Map<string, Answer> | null };
+      try {
+        return await readers.run(reader, work);
+      } finally {
+        // What was only started in there and goes on must not live with old answers.
+        reader.answers = null;
+      }
     },
     close: () => pool.end(),
   };

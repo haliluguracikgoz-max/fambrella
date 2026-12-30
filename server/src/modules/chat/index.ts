@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { Ctx, FbModule } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
-import { conversations, members, messages } from '../../db/schema/index.ts';
+import { conversations, members, messages, quickReplies } from '../../db/schema/index.ts';
 import { forgetNotifications, markRead } from './conversations.ts';
 import { advance, letGo } from './marks.ts';
 import { mayListen, send, writtenBy } from './messages.ts';
@@ -56,6 +56,13 @@ function register(ctx: Ctx): void {
       rows.map((row) => row.id),
     );
   });
+  ctx.privacy.onExport('quickReplies', (userId) =>
+    ctx.db
+      .select({ items: quickReplies.items })
+      .from(quickReplies)
+      .innerJoin(members, eq(members.id, quickReplies.memberId))
+      .where(eq(members.userId, userId)),
+  );
 }
 
 /** A phone of this member has the message, and with it everything before. */
@@ -66,11 +73,16 @@ async function arrived(ctx: Ctx, memberId: string, messageId: string): Promise<v
     .innerJoin(conversations, eq(conversations.id, messages.conversationId))
     .where(eq(messages.id, messageId));
   if (!found) return;
-  await quietly(async () => {
-    const me = await ctx.access.member(found, memberId);
-    const view = await enter(ctx, me, found.message.conversationId);
-    await advance(ctx, view, found.message.sentAt, 'delivered');
-  });
+  // Nobody asks a second time for this mark. In a transaction it is tried again when it meets another change.
+  const mark = () =>
+    ctx.db.transaction(async () => {
+      const me = await ctx.access.member(found, memberId);
+      // Written before their licence ended, but it came afterwards: they cannot open it.
+      if (me.offSince) return;
+      const view = await enter(ctx, me, found.message.conversationId);
+      await advance(ctx, view, found.message.sentAt, 'delivered');
+    });
+  await quietly(mark);
 }
 
 async function typing(ctx: Ctx, userId: string, conversationId: string): Promise<void> {

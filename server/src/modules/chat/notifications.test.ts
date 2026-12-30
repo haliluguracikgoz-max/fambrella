@@ -191,6 +191,37 @@ describe('quiet', () => {
   });
 });
 
+describe('somebody whose app is off', () => {
+  test('gets nothing, and nothing looks as if they had it, until they have a licence again', async () => {
+    const { ayse, mehmet } = await kit.family({
+      members: { ayse: 'owner', mehmet: { role: 'adult', licence: 'trial' } },
+    });
+    const id = await openWith(ayse, mehmet);
+    await kit.clock.jump('6d');
+    // Who has muted a conversation gets its messages in another way than the others.
+    await mehmet.patch(`/conversations/${ayse.familyId}`, { muted: true });
+    await mehmet.phone.offline();
+    await say(ayse, id, 'Yarın geliyor musun?');
+    await kit.clock.jump('2d');
+    expect(await mehmet.user.get('/me/licence')).toMatchObject({ state: 'ended' });
+    await mehmet.phone.online();
+    kit.clear();
+
+    await say(ayse, id, 'Orada mısın?');
+    await say(ayse, ayse.familyId, 'Yemek hazır');
+
+    expect(mehmet.phone.received.filter(({ type }) => type === 'chat.message')).toEqual([]);
+    const reached = async () =>
+      Promise.all([id, ayse.familyId].map(async (one) => (await conversation(ayse, one)).last.deliveredTo));
+    expect(await reached()).toEqual([[], []]);
+    expect(kit.events(ayse, 'chat.status').filter(({ data }) => data.memberId === mehmet.id)).toEqual([]);
+
+    await kit.ctx.licence.grant(mehmet.user.email);
+    expect(await read(mehmet, id)).toEqual(['Yarın geliyor musun?', 'Orada mısın?']);
+    expect(await reached()).toEqual([[mehmet.id], []]);
+  });
+});
+
 describe('a deleted message', () => {
   test('is taken out of the notification, also on a phone that is off', async () => {
     const { ayse, mehmet, can } = await kit.family({
@@ -205,7 +236,8 @@ describe('a deleted message', () => {
 
     const cancel = { type: 'cancel', data: { tag: `chat:${ayse.familyId}` } };
     expect(mehmet.phone.received).toMatchObject([cancel]);
-    expect(can.phone.received).toEqual([]);
+    // His never showed it. That there is nothing to take away, only the phone knows.
+    expect(can.phone.received).toMatchObject([cancel]);
   });
 
   test('an older one leaves the notification alone, because it shows a newer one', async () => {

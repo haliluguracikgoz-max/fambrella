@@ -1,4 +1,3 @@
-import type { Plan } from '../db/schema/index.ts';
 import type { Member } from './access.ts';
 import type { ReceiptState } from './link/protocol.ts';
 import type { LocPoint } from './shapes.ts';
@@ -16,6 +15,8 @@ declare module './bus.ts' {
       points: (LocPoint & { visibleTo: string[] })[];
       /** False when newer ones were already known: right for history, wrong for "where are they now". */
       current: boolean;
+      /** The position of an edge that was crossed: `device.geofence` follows at once. */
+      ofCrossing: boolean;
     };
     /** The phone's system saw somebody cross the edge of a place. Only from the device whose positions count. */
     'device.geofence': {
@@ -27,7 +28,7 @@ declare module './bus.ts' {
       point: LocPoint | null;
     };
     /** One of `REVIEW_ACCOUNTS` has just signed in. The answer waits until everybody who listens is done. */
-    'review.signedIn': { userId: string; plus: boolean };
+    'review.signedIn': { userId: string };
     /** A sign of life of the main device, like the events below unless they say otherwise. */
     'device.heartbeat': {
       userId: string;
@@ -97,7 +98,8 @@ declare module './bus.ts' {
     'member.left': { familyId: string; memberId: string; userId: string; gone: boolean };
     /** These members see more or less of each other than before. */
     'share.changed': { familyId: string; memberIds: string[] };
-    'family.planChanged': { familyId: string; plan: Plan };
+    /** Somebody has the app in front of them on this device. */
+    'screen.opened': { userId: string; deviceId: string };
     /** Somebody is typing. Whether they are in this conversation is for the chat to check. */
     'screen.typing': { userId: string; conversationId: string };
   }

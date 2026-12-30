@@ -2,7 +2,8 @@ import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_button.dart';
 import 'package:fambrella/core/ui/fb_fading_end.dart';
-import 'package:fambrella/core/ui/fb_whole_words.dart';
+import 'package:fambrella/core/ui/fb_head.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Opens a sheet from the bottom. Put an [FbSheet] inside.
@@ -56,6 +57,7 @@ class FbSheet extends StatelessWidget {
     required this.children,
     this.title,
     this.message,
+    this.face,
     this.actions = const [],
     this.handle = true,
     super.key,
@@ -63,6 +65,9 @@ class FbSheet extends StatelessWidget {
 
   final String? title;
   final String? message;
+
+  /// Beside the title: the avatar of the person it is about, [FbHead.faceSize].
+  final Widget? face;
 
   /// Rows and other content. Give them their own [FbSpace.page] margin.
   final List<Widget> children;
@@ -73,8 +78,8 @@ class FbSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.type;
     final c = context.colors;
+    final hasHead = title != null || message != null;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final bottom = keyboard > 0
         ? keyboard
@@ -95,21 +100,16 @@ class FbSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (title != null)
+                      if (hasHead)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                          child: FbTitle(title!),
-                        ),
-                      if (message != null)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                          child: Text(
-                            message!,
-                            style: t.body.tinted(c.inkSoft),
+                          child: FbHead(
+                            title: title,
+                            subtitle: message,
+                            face: face,
                           ),
                         ),
-                      if ((title != null || message != null) &&
-                          children.isNotEmpty)
+                      if (hasHead && children.isNotEmpty)
                         const SizedBox(height: 12),
                       ...children,
                     ],
@@ -220,13 +220,16 @@ Future<bool> confirmFb(
 
 /// A sheet that lies on the map and can be pulled up. Sizes are parts of the screen
 /// height, smallest first.
-class FbMapSheet extends StatelessWidget {
+class FbMapSheet extends StatefulWidget {
   const FbMapSheet({
     required this.slivers,
     this.sizes = const [0.2, 0.5, 0.92],
     this.initial,
     this.controller,
     this.header,
+    this.headerAt = 20,
+    this.about,
+    this.end = 16,
     super.key,
   });
 
@@ -238,14 +241,43 @@ class FbMapSheet extends StatelessWidget {
   /// Stays at the top while the rest scrolls.
   final Widget? header;
 
+  /// How far below the edge of the sheet [header] begins. A button at the end of its
+  /// first line is higher than the words and needs some of the room of the handle: 16.
+  final double headerAt;
+
+  /// What the sheet speaks of. With something else it begins at the top again.
+  final Object? about;
+
+  /// Below the last of the [slivers].
+  final double end;
+
+  @override
+  State<FbMapSheet> createState() => _FbMapSheetState();
+}
+
+class _FbMapSheetState extends State<FbMapSheet> {
+  /// Where it can rest on its way. It has to stay the same list as long as it says the
+  /// same: with a new one the sheet slips away from the finger that holds it.
+  late List<double> _between = _betweenOf(widget.sizes);
+
+  static List<double> _betweenOf(List<double> sizes) =>
+      sizes.length > 2 ? sizes.sublist(1, sizes.length - 1) : const [];
+
+  @override
+  void didUpdateWidget(FbMapSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final between = _betweenOf(widget.sizes);
+    if (!listEquals(between, _between)) _between = between;
+  }
+
   @override
   Widget build(BuildContext context) => DraggableScrollableSheet(
-    controller: controller,
-    minChildSize: sizes.first,
-    maxChildSize: sizes.last,
-    initialChildSize: initial ?? sizes.first,
+    controller: widget.controller,
+    minChildSize: widget.sizes.first,
+    maxChildSize: widget.sizes.last,
+    initialChildSize: widget.initial ?? widget.sizes.first,
     snap: true,
-    snapSizes: sizes.length > 2 ? sizes.sublist(1, sizes.length - 1) : null,
+    snapSizes: _between,
     snapAnimationDuration: FbMotion.fast,
     builder: (context, scroll) => DecoratedBox(
       decoration: BoxDecoration(
@@ -262,6 +294,7 @@ class FbMapSheet extends StatelessWidget {
       child: ClipRRect(
         borderRadius: FbRadius.sheetTop,
         child: CustomScrollView(
+          key: ValueKey(widget.about),
           controller: scroll,
           slivers: [
             PinnedHeaderSliver(
@@ -271,16 +304,22 @@ class FbMapSheet extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 20, child: FbHandle()),
-                    ?header,
+                    SizedBox(
+                      height: widget.headerAt,
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 20 - widget.headerAt),
+                        child: const FbHandle(),
+                      ),
+                    ),
+                    ?widget.header,
                   ],
                 ),
               ),
             ),
-            ...slivers,
+            ...widget.slivers,
             SliverPadding(
               padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom + 16,
+                bottom: MediaQuery.paddingOf(context).bottom + widget.end,
               ),
             ),
           ],
