@@ -85,7 +85,7 @@ export function recording(start: string, home: Point, seed = 1): Recording {
       for (const goal of [to].flat()) {
         const from = here;
         const length = metresBetween(from, goal);
-        for (let done = 0; done < length; ) {
+        for (let done = 0; done < length;) {
           const pace = standing > 0 ? 0 : (kmh / 3.6) * (0.7 + 0.6 * random());
           standing = Math.max(0, standing - 1);
           done += pace;

@@ -21,10 +21,10 @@ const walk = { kmh: 4.8, says: 'walking' } as const;
 const stop = beside(home, 260, 120);
 const mainRoad = beside(school, -650, -250);
 
-const read = (phone: Recording, more: { spots?: Spot[]; breaks?: Date[] } = {}) => {
+const read = (phone: Recording, known = spots) => {
   const [first, last] = [phone.fixes[0], phone.fixes.at(-1)];
   if (!first || !last) throw new Error('This phone recorded nothing');
-  return readTrack(phone.fixes, { from: first.at, to: new Date(last.at.getTime() + 1), spots, ...more });
+  return readTrack(phone.fixes, { from: first.at, to: new Date(last.at.getTime() + 1), spots: known });
 };
 
 /** The day in one line: `home, vehicle, school`, with a gap as `...`. */
@@ -68,7 +68,7 @@ describe('at rest', () => {
   it.each(phones)('neither is going down to the baker 150 m away (phone %i)', (phone) => {
     const baker = beside(home, 140, 60);
     const morning = on(phone).rest(60).go(baker, walk).rest(4, { every: 45 }).go(home, walk).rest(60);
-    expect(told(read(morning, { spots: [] }))).toBe('somewhere');
+    expect(told(read(morning, []))).toBe('somewhere');
   });
 
   it.each(phones)('a phone that jumps two kilometres away and back went nowhere (phone %i)', (phone) => {
@@ -99,7 +99,9 @@ describe('at rest', () => {
       [-90, -20],
       [30, 60],
     ] as const) {
-      mall.go(beside(middle, east, north), { ...walk, kmh: 3, error: 35 }).rest(14, { every: 200, error: 35 });
+      mall
+        .go(beside(middle, east, north), { ...walk, kmh: 3, error: 35 })
+        .rest(14, { every: 200, error: 35 });
     }
     expect(told(read(mall))).toBe('somewhere');
   });
@@ -144,11 +146,29 @@ describe('on the way', () => {
     expect(told(read(morning))).toBe('home, vehicle, school, vehicle, office');
   });
 
+  it.each(phones)(
+    'fetching bread by car takes ten minutes, there and back on the same road (phone %i)',
+    (phone) => {
+      const bakery = beside(home, 1500, 800);
+      const errand = on(phone)
+        .rest(70)
+        .go(bakery, car)
+        .rest(3, { every: 45, error: 15 })
+        .go(home, car)
+        .rest(70);
+      expect(told(read(errand))).toBe('home, vehicle, home');
+    },
+  );
+
   it.each(phones)('driving and walking past the school are no visits (phone %i)', (phone) => {
     const past = [beside(school, -60, -90), beside(school, 700, 900)];
     const byBus = on(phone).rest(40).go(past, bus).go(office, bus).rest(60);
     expect(told(read(byBus))).toBe('home, vehicle, office');
-    const onFoot = on(phone).rest(40).go(past, walk).go(beside(school, 2000, 2000), walk).rest(60);
+    const onFoot = on(phone)
+      .rest(40)
+      .go(past, walk)
+      .go(beside(school, 2000, 2000), walk)
+      .rest(60);
     expect(told(read(onFoot))).toBe('home, walking, somewhere');
   });
 
@@ -158,6 +178,35 @@ describe('on the way', () => {
     expect(told(track)).toBe('home, walking, home');
     expect(track.moves[0]?.distanceM).toBeGreaterThan(1500);
     expect(track.moves[0]?.distanceM).toBeLessThan(2100);
+  });
+
+  it.each(phones)('a whole day keeps its order (phone %i)', (phone) => {
+    const friend = beside(school, 500, 300);
+    const training = beside(home, -900, 400);
+    const day = on(phone)
+      .rest(60)
+      .go(stop, walk)
+      .go(mainRoad, bus)
+      .go(school, walk)
+      .rest(400, { error: 25 })
+      .go(friend, walk)
+      .rest(35, { every: 300, error: 30 })
+      .go(mainRoad, walk)
+      .go(stop, bus)
+      .go(home, walk)
+      .rest(120)
+      .go(training, walk)
+      .rest(25, { every: 200, error: 25 })
+      .go(home, walk)
+      .rest(180);
+    expect(told(read(day))).toBe(
+      'home, vehicle, school, walking, somewhere, vehicle, home, walking, somewhere, walking, home',
+    );
+  });
+
+  it.each(phones)('a phone that slept through the way still knows where somebody was (phone %i)', (phone) => {
+    const lazy = on(phone).rest(60).silent(31, office).rest(240).silent(35, home).rest(60);
+    expect(read(lazy).stays).toMatchObject([{ placeId: 'home' }, { placeId: 'office' }, { placeId: 'home' }]);
   });
 
   it.each(phones)('a tunnel under the sea is no flight (phone %i)', (phone) => {
@@ -178,21 +227,26 @@ describe('on the way', () => {
     expect(track.moves[0]?.distanceM).toBeLessThan(5500);
   });
 
-  it.each(phones)('on a ferry the phone believes to lie still, and the way is there anyway (phone %i)', (phone) => {
-    const [kadikoy, besiktas] = [
-      { lat: 40.9925, lng: 29.0217 },
-      { lat: 41.0404, lng: 29.0056 },
-    ];
-    const bend = { lat: 41.013, lng: 29.0 };
-    const ferry = { kmh: 22, says: 'still', knowsSpeed: false } as const;
-    const track = read(on(phone, kadikoy).rest(20).go([bend, besiktas], ferry).rest(45));
-    expect(told(track)).toBe('somewhere, vehicle, somewhere');
-    expect(track.moves[0]?.distanceM).toBeGreaterThan(5000);
-    expect(track.moves[0]?.distanceM).toBeLessThan(6200);
-  });
+  it.each(phones)(
+    'on a ferry the phone believes to lie still, and the way is there anyway (phone %i)',
+    (phone) => {
+      const [kadikoy, besiktas] = [
+        { lat: 40.9925, lng: 29.0217 },
+        { lat: 41.0404, lng: 29.0056 },
+      ];
+      const bend = { lat: 41.013, lng: 29.0 };
+      const ferry = { kmh: 22, says: 'still', knowsSpeed: false } as const;
+      const track = read(on(phone, kadikoy).rest(20).go([bend, besiktas], ferry).rest(45));
+      expect(told(track)).toBe('somewhere, vehicle, somewhere');
+      expect(track.moves[0]?.distanceM).toBeGreaterThan(5000);
+      expect(track.moves[0]?.distanceM).toBeLessThan(6200);
+    },
+  );
 
   it.each(phones)('a fast train is believed (phone %i)', (phone) => {
-    const train = on(phone, beside(home, 9000, 0)).rest(30).go(beside(home, 170_000, 30_000), { kmh: 240 });
+    const train = on(phone, beside(home, 9000, 0))
+      .rest(30)
+      .go(beside(home, 170_000, 30_000), { kmh: 240 });
     expect(told(read(train.rest(30)))).toBe('somewhere, vehicle, somewhere');
   });
 
@@ -207,13 +261,21 @@ describe('on the way', () => {
     expect(told(read(jam))).toBe('home, vehicle, somewhere');
   });
 
-  it.each(phones)('somebody who is watched all the way does not walk further than they do (phone %i)', (phone) => {
-    const goal = beside(home, 1500, 900);
-    const track = read(on(phone).rest(30, { every: 8 }).go(goal, { ...walk, every: 6, error: 14 }).rest(30));
-    expect(told(track)).toBe('home, walking, somewhere');
-    expect(track.moves[0]?.distanceM).toBeGreaterThan(1600);
-    expect(track.moves[0]?.distanceM).toBeLessThan(2000);
-  });
+  it.each(phones)(
+    'somebody who is watched all the way does not walk further than they do (phone %i)',
+    (phone) => {
+      const goal = beside(home, 1500, 900);
+      const track = read(
+        on(phone)
+          .rest(30, { every: 8 })
+          .go(goal, { ...walk, every: 6, error: 14 })
+          .rest(30),
+      );
+      expect(told(track)).toBe('home, walking, somewhere');
+      expect(track.moves[0]?.distanceM).toBeGreaterThan(1600);
+      expect(track.moves[0]?.distanceM).toBeLessThan(2000);
+    },
+  );
 });
 
 describe('what nobody knows', () => {
@@ -229,22 +291,57 @@ describe('what nobody knows', () => {
   it.each(phones)('a phone that was off leaves a gap, at home and on the road (phone %i)', (phone) => {
     const atHome = on(phone).rest(100).silent(150).rest(100);
     expect(told(read(atHome))).toBe('home, ... home');
-    const onTheRoad = on(phone).rest(60).go(beside(home, 2600, 900), car).silent(100, office).rest(60);
+    const onTheRoad = on(phone)
+      .rest(60)
+      .go(beside(home, 2600, 900), car)
+      .silent(100, office)
+      .rest(60);
     expect(told(read(onTheRoad))).toBe('home, vehicle, ... office');
   });
 
-  it.each(phones)('nothing reaches across a moment when nobody was allowed to look (phone %i)', (phone) => {
-    const day = on(phone).rest(100);
-    const off = day.now;
-    day.silent(20).rest(100);
-    const track = read(day, { breaks: [off] });
-    expect(told(track)).toBe('home, ... home');
-    expect(track.stays[0]?.to.getTime()).toBeLessThanOrEqual(off.getTime());
+  it.each(phones)('a short silence is bridged, so that nobody can ask what it was (phone %i)', (phone) => {
+    // Sharing was off for twenty minutes, a silent SOS left somebody out, or the phone was only in a cellar.
+    expect(told(read(on(phone).rest(100).silent(20).rest(100)))).toBe('home');
   });
 
   it('knows from a single position that somebody was there, and nothing else', () => {
     const track = read(on(1).rest(1));
     expect(told(track)).toBe('home');
     expect(minutes(track.stays[0])).toBe(0);
+  });
+});
+
+describe('one day out of many', () => {
+  const midnight = new Date('2027-03-03T00:00:00+03:00');
+  const day = (from: Date, hours = 24) => ({ from, to: new Date(from.getTime() + hours * 3_600_000), spots });
+
+  it('begins at midnight for somebody who was asleep, and ends there', () => {
+    const { fixes } = on(3, home, '2027-03-02T20:00:00+03:00').rest(36 * 60);
+    const { stays, moves, line } = readTrack(fixes, day(midnight));
+    expect(moves).toEqual([]);
+    expect(stays).toMatchObject([
+      { placeId: 'home', from: midnight, to: new Date('2027-03-04T00:00:00+03:00') },
+    ]);
+    expect(line).toHaveLength(2);
+  });
+
+  it('shares a night train fairly between both days', () => {
+    const { fixes } = on(4, home, '2027-03-02T21:00:00+03:00')
+      .rest(60)
+      .go(beside(home, 300_000, 0), { kmh: 80 })
+      .rest(60);
+    const before = readTrack(fixes, day(new Date('2027-03-02T00:00:00+03:00')));
+    const after = readTrack(fixes, day(midnight));
+    expect(before.moves[0]?.to).toEqual(midnight);
+    expect(after.moves[0]?.from).toEqual(midnight);
+    const distance = (before.moves[0]?.distanceM ?? 0) + (after.moves[0]?.distanceM ?? 0);
+    expect(distance).toBeGreaterThan(299_000);
+    expect(distance).toBeLessThan(305_000);
+  });
+
+  it('says nothing about a day on which the last stay ended with the first second', () => {
+    const { fixes, now } = on(5, home, '2027-03-02T20:00:00+03:00').rest(4 * 60);
+    fixes.push({ ...home, at: now, accuracy: 10, speed: null, motion: 'still' });
+    expect(readTrack(fixes, day(midnight))).toEqual({ line: [], stays: [], moves: [] });
   });
 });

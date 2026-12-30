@@ -10,7 +10,9 @@ import type { LocPoint, Point } from '../../core/shapes.ts';
  *   (`isTrip`).
  * - They tremble and drift while they lie on a table. Everything around one spot is one stay (`gather`).
  * - They hear no satellites in a tunnel. The two ends are joined by a straight line, for as long as `PAUSE`.
- * - They are off, or nobody was allowed to look. Then the day has a gap: nobody is said to have been anywhere.
+ * - They are off, or not everybody may look. Then the day has a gap: nobody is said to have been anywhere. A gap looks
+ *   the same whatever its reason, and a silence too short for one is bridged whatever its reason. Otherwise somebody
+ *   could read from it that sharing was off for ten minutes, or that there was an SOS they were not told of.
  */
 
 export type Fix = Pick<LocPoint, 'at' | 'lat' | 'lng' | 'accuracy' | 'speed' | 'motion'>;
@@ -40,15 +42,6 @@ export interface Track {
   moves: Move[];
 }
 
-export interface Reading {
-  /** What to show. Positions from a little before and after help to understand the edges and are not shown. */
-  from: Date;
-  to: Date;
-  spots?: Spot[];
-  /** When looking was interrupted. No stay and no move reaches across one of these moments. */
-  breaks?: Date[];
-}
-
 /** Seconds, like every length of time in this file. */
 const MINUTE = 60;
 /** After so long without a word nothing is known any more. A phone counts as unreachable after the same time. */
@@ -58,7 +51,7 @@ const STAY = 10 * MINUTE;
 const VISIT = 5 * MINUTE;
 /** Whoever stands in traffic is not staying there, unless it takes very long. */
 const JAM = 25 * MINUTE;
-/** So long somebody has to be away before we believe it although the phone noticed nothing of the way. */
+/** How long somebody has to be elsewhere so that we believe it although the phone noticed nothing of the way. */
 const UNNOTICED = 60 * MINUTE;
 
 /** Metres. Positions this close to each other are one spot. */
@@ -72,17 +65,11 @@ const REST = 80;
 /** What a line may lose when it is thinned out. */
 const THIN = 12;
 
-/** Metres per second: the most a phone covers that says it moves like this, and what is usual. */
-const PACE: Record<Motion, { most: number; usual: number }> = {
-  still: { most: 3, usual: 1.3 },
-  unknown: { most: 3, usual: 1.3 },
-  walking: { most: 3, usual: 1.3 },
-  running: { most: 7, usual: 2.7 },
-  cycling: { most: 15, usual: 4.5 },
-  vehicle: { most: 95, usual: 8 },
-};
-/** Faster than any train, and faster than anybody gets within minutes without a sign of a vehicle. */
-const FASTEST = { ever: 95, suddenly: 40 };
+/** Metres per second: the most somebody covers, and what is usual from door to door. */
+const ON_FOOT = { most: 3, usual: 1.3 };
+const BY_VEHICLE = { most: 95, usual: 8 };
+/** Faster than anybody gets within a few minutes when the phone noticed no vehicle. */
+const SUDDEN = { most: 40, within: 3 * MINUTE };
 /** At rest a phone looks up only now and then. This is how much of a way it can miss: a fast ride, door to door. */
 const MISSED = { after: 8 * MINUTE, pace: 20 };
 
@@ -93,9 +80,13 @@ const LEAP = 10;
 /** How far to look back for a step that is possible, and for a spot somebody comes back to. */
 const LOOK_BACK = { fixes: 150, clusters: 60 };
 
-export function readTrack(fixes: Fix[], { from, to, spots = [], breaks = [] }: Reading): Track {
+/**
+ * Reads the time between `from` and `to`. Positions from a little before and after help to understand the edges; they
+ * are not shown.
+ */
+export function readTrack(fixes: Fix[], { from, to, spots }: { from: Date; to: Date; spots: Spot[] }): Track {
   const track: Track = { line: [], stays: [], moves: [] };
-  for (const stretch of stretches(believable(clear(inOrder(fixes))), breaks)) {
+  for (const stretch of stretches(believable(withoutVague(inOrder(fixes))))) {
     for (const { stay, motion, path } of partsOf(settle(gather(stretch, spots), spots))) {
       const shown = cut(path, from, to);
       const [first, last] = [shown[0], shown.at(-1)];
@@ -127,8 +118,7 @@ const eastward = (a: Point, b: Point) => ((((b.lng - a.lng + 180) % 360) + 360) 
 /** Straight over the ground. */
 export function metresBetween(a: Point, b: Point): number {
   const half = (from: number, to: number) => Math.sin(radians(to - from) / 2) ** 2;
-  const chord =
-    half(a.lat, b.lat) + Math.cos(radians(a.lat)) * Math.cos(radians(b.lat)) * half(a.lng, b.lng);
+  const chord = half(a.lat, b.lat) + Math.cos(radians(a.lat)) * Math.cos(radians(b.lat)) * half(a.lng, b.lng);
   return 2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(chord)));
 }
 
@@ -147,8 +137,7 @@ const steps = (path: Fix[]) =>
     return from ? [{ from, to }] : [];
   });
 
-const lengthOf = (path: Fix[]) =>
-  steps(path).reduce((sum, { from, to }) => sum + metresBetween(from, to), 0);
+const lengthOf = (path: Fix[]) => steps(path).reduce((sum, { from, to }) => sum + metresBetween(from, to), 0);
 
 // ---- What can be believed
 
@@ -160,8 +149,8 @@ function inOrder(fixes: Fix[]): Fix[] {
   return sorted.filter((fix, i) => fix.at.getTime() !== sorted[i - 1]?.at.getTime());
 }
 
-/** Without vague positions, unless there is nothing better. */
-function clear(fixes: Fix[]): Fix[] {
+/** The vague ones stay only where there is nothing better. */
+function withoutVague(fixes: Fix[]): Fix[] {
   const good = fixes.filter((fix) => fix.accuracy <= VAGUE.accuracy);
   let next = 0;
   return fixes.filter((fix) => {
@@ -185,8 +174,8 @@ function weighed(fixes: Fix[]): Seen[] {
 function isPossible(a: Fix, b: Fix): boolean {
   const took = seconds(a, b);
   if (took >= PAUSE) return true;
-  const rides = [a, b].some(({ motion, speed }) => motion === 'vehicle' || (speed ?? 0) > 8);
-  return surely(a, b) <= took * (rides || took > 3 * MINUTE ? FASTEST.ever : FASTEST.suddenly);
+  const rides = [a, b].some(({ motion, speed }) => motion === 'vehicle' || (speed ?? 0) > BY_VEHICLE.usual);
+  return surely(a, b) <= took * (rides || took > SUDDEN.within ? BY_VEHICLE.most : SUDDEN.most);
 }
 
 /**
@@ -215,20 +204,16 @@ function believable(all: Fix[]): Seen[] {
     const fix = fixes[i];
     if (fix) kept.push(fix);
   }
-  return weighed(kept.reverse());
+  return weighed(kept.toReversed());
 }
 
-/** Pieces of time about which something is known without interruption. */
-function stretches(fixes: Seen[], breaks: Date[]): Seen[][] {
+/** Pieces of time about which something is known without a longer silence. */
+function stretches(fixes: Seen[]): Seen[][] {
   const result: Seen[][] = [];
-  let before: Seen | undefined;
-  for (const fix of fixes) {
-    const last = before;
-    const goesOn =
-      last && seconds(last, fix) < PAUSE && !breaks.some((at) => last.at < at && at <= fix.at);
-    if (goesOn) result.at(-1)?.push(fix);
+  for (const [i, fix] of fixes.entries()) {
+    const before = fixes[i - 1];
+    if (before && seconds(before, fix) < PAUSE) result.at(-1)?.push(fix);
     else result.push([fix]);
-    before = fix;
   }
   return result;
 }
@@ -243,6 +228,8 @@ interface Cluster {
   first: Seen;
   last: Seen;
   fixes: Seen[];
+  /** How many of them say that they are in a vehicle. */
+  riding: number;
 }
 
 function spotAt(point: Point, spots: Spot[]): Spot | null {
@@ -253,15 +240,13 @@ function spotAt(point: Point, spots: Spot[]): Spot | null {
   return near[0]?.spot ?? null;
 }
 
-const clusterOf = (first: Seen, others: Seen[], spots: Spot[]): Cluster =>
-  [first, ...others].reduce((cluster, fix) => grow(cluster, fix, spots), {
-    centre: first,
-    weight: 0,
-    spot: null,
-    first,
-    last: first,
-    fixes: [],
-  } as Cluster);
+/** One cluster of all these positions, or none if there are none. */
+function clusterOf(fixes: Seen[], spots: Spot[]): Cluster[] {
+  const [first] = fixes;
+  if (!first) return [];
+  const cluster: Cluster = { centre: first, weight: 0, spot: null, first, last: first, fixes: [], riding: 0 };
+  return [fixes.reduce((all, fix) => grow(all, fix, spots), cluster)];
+}
 
 /** A position pulls the centre by how long it holds and how good it is. */
 function grow(cluster: Cluster, fix: Seen, spots: Spot[]): Cluster {
@@ -271,6 +256,7 @@ function grow(cluster: Cluster, fix: Seen, spots: Spot[]): Cluster {
   cluster.spot = spotAt(cluster.centre, spots);
   cluster.last = fix;
   cluster.fixes.push(fix);
+  if (fix.motion === 'vehicle') cluster.riding += 1;
   return cluster;
 }
 
@@ -285,7 +271,11 @@ const isAwayFrom = ({ centre, spot }: Cluster, fix: Fix) =>
     : metresBetween(centre, fix) - fix.accuracy > AWAY;
 
 const isSameSpot = (a: Cluster, b: Cluster) =>
-  a.spot || b.spot ? a.spot === b.spot : metresBetween(a.centre, b.centre) <= AROUND;
+  a.spot || b.spot ? a.spot === b.spot : metresBetween(a.centre, b.centre) <= AWAY;
+
+/** For long enough to come back to. On the way home everybody passes the same corners again. */
+const wasThere = (base: Cluster, back: Fix) =>
+  isStay(base) || seconds(base.first, base.last) > seconds(base.last, back);
 
 /** Puts together what lies around one spot, also when only the phone was elsewhere in between. */
 function gather(fixes: Seen[], spots: Spot[]): Cluster[] {
@@ -295,37 +285,37 @@ function gather(fixes: Seen[], spots: Spot[]): Cluster[] {
   for (const fix of fixes) {
     for (let i = clusters.length - 2; i >= Math.max(since, clusters.length - LOOK_BACK.clusters); i -= 1) {
       const base = clusters[i];
-      if (!base || !belongsTo(base, fix)) continue;
+      if (!base || !belongsTo(base, fix) || !wasThere(base, fix)) continue;
       const between = clusters.slice(i + 1).flatMap((cluster) => cluster.fixes);
       if (isTrip(base, between, fix)) since = i + 1;
       else clusters.length = i + 1;
       break;
     }
     const last = clusters.at(-1);
-    if (last && belongsTo(last, fix)) grow(last, fix, spots);
-    else {
-      // Whoever arrives walks out of the spot before, so the latest positions may already belong to the new one.
-      const before = last?.fixes ?? [];
-      const arrival = before.findLastIndex((other) => metresBetween(other, fix) > AROUND / 2) + 1;
-      if (arrival < before.length) clusters.pop();
-      for (const [first, ...others] of [before.slice(0, arrival), [...before.slice(arrival), fix]]) {
-        if (first) clusters.push(clusterOf(first, others, spots));
-      }
+    if (last && belongsTo(last, fix)) {
+      grow(last, fix, spots);
+      continue;
     }
+    // Whoever arrives walks out of the spot before, so the latest positions may already belong to the new one.
+    const before = last?.fixes ?? [];
+    const arrived = before.splice(before.findLastIndex((one) => metresBetween(one, fix) > AROUND / 2) + 1);
+    if (arrived.length > 0) clusters.splice(-1, 1, ...clusterOf(before, spots));
+    clusters.push(...clusterOf([...arrived, fix], spots));
   }
   return clusters;
 }
 
 /** The phone itself says that it moves, and not only that its position changes. */
-const isMoving = ({ motion, speed }: Fix) => !['still', 'unknown'].includes(motion) || (speed ?? 0) >= 1;
+const isMoving = ({ motion, speed }: Fix) =>
+  motion === 'walking' || motion === 'vehicle' || (speed ?? 0) >= 1;
 
 /** Whether somebody can have gone this way, judging by what the phone noticed of it. */
 const couldGo = (path: Fix[]) =>
   steps(path).every(({ from, to }) => {
     const took = seconds(from, to);
+    const rides = [from, to].some((fix) => fix.motion === 'vehicle');
     const pace = Math.max(
-      PACE[from.motion].most,
-      PACE[to.motion].most,
+      rides ? BY_VEHICLE.most : ON_FOOT.most,
       2 * Math.max(from.speed ?? 0, to.speed ?? 0),
       took >= MISSED.after ? MISSED.pace : 0,
     );
@@ -359,11 +349,8 @@ function isTrip(base: Cluster, between: Fix[], back: Fix): boolean {
   return lasted >= UNNOTICED;
 }
 
-function isStay({ spot, first, last, fixes }: Cluster): boolean {
-  if (spot) return rests(fixes);
-  const isRiding = fixes.filter((fix) => fix.motion === 'vehicle').length > fixes.length / 2;
-  return seconds(first, last) >= (isRiding ? JAM : STAY);
-}
+const isStay = ({ spot, first, last, fixes, riding }: Cluster): boolean =>
+  seconds(first, last) >= (riding > fixes.length / 2 ? JAM : STAY) || (spot !== null && rests(fixes));
 
 /** Whether there is a visit in it. Somebody who only passes by is elsewhere in the second half of these minutes. */
 function rests(fixes: Seen[]): boolean {
@@ -404,9 +391,9 @@ function settle(clusters: Cluster[], spots: Spot[]): Settled {
   const [lead, start, end, tail] = [ways[0], stays[0], stays.at(-1), ways.at(-1)];
   if (!start || !end) {
     // Seen only for a moment, but somewhere.
-    const [first, ...others] = way;
-    if (!first || others.some((fix) => isAwayFrom(clusterOf(first, [], spots), fix))) return { stays, ways };
-    return { stays: [clusterOf(first, others, spots)], ways: [[], []] };
+    const [moment] = clusterOf(way, spots);
+    if (!moment || way.some((fix) => isAwayFrom(moment, fix))) return { stays, ways };
+    return { stays: [moment], ways: [[], []] };
   }
   // Trembling before the first stay or after the last one is no way either.
   if (lead?.[0] && !leaves(start, lead.toReversed())) {
@@ -464,7 +451,7 @@ function partsOf({ stays, ways }: Settled): Part[] {
 function leftAt({ centre, last }: Cluster, next: Fix | undefined): Date {
   const way = next ? metresBetween(centre, next) : Infinity;
   if (!next || way > 1500) return last.at;
-  const pace = Math.max(PACE[next.motion].usual, next.speed ?? 0);
+  const pace = Math.max((next.motion === 'vehicle' ? BY_VEHICLE : ON_FOOT).usual, next.speed ?? 0);
   return new Date(Math.max(last.at.getTime(), next.at.getTime() - (way / pace) * 1000));
 }
 
@@ -498,7 +485,7 @@ function pieces(path: Fix[]): Fix[][] {
   return result;
 }
 
-/** What the phone said for most of the way, unless the pace says otherwise. */
+/** What the phone said for most of the way. When it said nothing, the pace tells. */
 function motionOf(path: Fix[]): Motion {
   const covered = new Map<Motion, number>();
   for (const { from, to } of steps(path)) {
@@ -506,10 +493,10 @@ function motionOf(path: Fix[]): Motion {
     covered.set(motion, (covered.get(motion) ?? 0) + metresBetween(from, to));
   }
   const said = [...covered].toSorted((a, b) => b[1] - a[1])[0]?.[0] ?? 'unknown';
+  if (said !== 'unknown') return said;
   const [first, last] = [path[0], path.at(-1)];
   const pace = first && last ? lengthOf(thin(path)) / Math.max(1, seconds(first, last)) : 0;
-  if (said === 'unknown') return pace > 5 ? 'vehicle' : pace < 2 ? 'walking' : 'unknown';
-  return pace > PACE[said].most ? 'vehicle' : said;
+  return pace > 5 ? 'vehicle' : pace < 2 ? 'walking' : 'unknown';
 }
 
 /** Leaves out what a line does not need (Douglas and Peucker). A corner smaller than the error of the phone is none. */
@@ -547,7 +534,7 @@ function offLine(point: Point, a: Point, b: Point): number {
 /** What lies between two moments. Where the way is cut, the point is worked out. */
 function cut(path: Fix[], from: Date, to: Date): Fix[] {
   const [first, last] = [path[0], path.at(-1)];
-  if (!first || !last || first.at >= to || last.at < from) return [];
+  if (!first || !last || first.at >= to || (first.at < from && last.at <= from)) return [];
   const at = (moment: Date): Fix[] => {
     const next = path.findIndex((fix) => fix.at > moment);
     const [a, b] = [path[next - 1], path[next]];

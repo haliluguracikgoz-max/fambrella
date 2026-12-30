@@ -17,7 +17,7 @@ import { at, choice, oneOf } from '../columns.ts';
 import { devices } from './devices.ts';
 import { users } from './users.ts';
 
-export const MOTIONS = ['still', 'walking', 'running', 'cycling', 'vehicle', 'unknown'] as const;
+export const MOTIONS = ['still', 'walking', 'vehicle', 'unknown'] as const;
 export const SOURCES = ['live', 'moving', 'still', 'geofence', 'sos', 'manual'] as const;
 
 /**
