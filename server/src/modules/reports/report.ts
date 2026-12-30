@@ -47,8 +47,9 @@ async function findPerson(ctx: Ctx, me: Member, memberId: string) {
 async function look(ctx: Ctx, me: Member, { kind, targetId }: NewReport) {
   if (kind !== 'message') {
     const { userId, name, photoId } = await findPerson(ctx, me, targetId);
-    if (kind === 'photo' && !photoId) throw new AppError('not_found');
-    return { userId, about: name, fileId: kind === 'photo' ? photoId : null };
+    if (kind !== 'photo') return { userId, about: name, fileId: null, content: {} };
+    if (!photoId) throw new AppError('not_found');
+    return { userId, about: name, fileId: photoId, content: { photoId } };
   }
   const { view, row } = await findMessage(ctx, me, targetId);
   const author = await findPerson(ctx, me, row.fromId);
@@ -60,7 +61,7 @@ async function look(ctx: Ctx, me: Member, { kind, targetId }: NewReport) {
     voiceMs: row.voiceMs,
     deletedAt: row.deletedAt?.toISOString() ?? null,
   };
-  return { userId: author.userId, about: author.name, fileId: row.mediaId, message };
+  return { userId: author.userId, about: author.name, fileId: row.mediaId, content: { message } };
 }
 
 /**
@@ -72,7 +73,7 @@ export async function report(ctx: Ctx, me: Member, draft: NewReport): Promise<vo
   const [known] = await ctx.db.select({ id: reports.id }).from(reports).where(eq(reports.id, id));
   if (known) return;
   ctx.limits.take('reports', me.userId, LIMIT);
-  const { userId, about, fileId, message } = await look(ctx, me, draft);
+  const { userId, about, fileId, content } = await look(ctx, me, draft);
   if (userId === me.userId) throw new AppError('invalid_request');
   const file = fileId ? await ctx.media.read(fileId, me.userId) : null;
   await ctx.db.transaction(async (tx) => {
@@ -85,7 +86,7 @@ export async function report(ctx: Ctx, me: Member, draft: NewReport): Promise<vo
         note: note || null,
         reporterId: me.userId,
         userId,
-        content: { by: me.displayName, about, ...(message && { message }) },
+        content: { by: me.displayName, about, ...content },
         file: file?.bytes ?? null,
         fileType: file?.mime ?? null,
         createdAt: ctx.clock.now(),

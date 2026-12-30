@@ -77,9 +77,10 @@ export interface Kit {
   clock: TestClock;
   /**
    * The server was killed, whatever it was doing, and a new one runs on the same database. Phones and open apps come
-   * back. What a test registered in the old one is gone, unless it came with `modules`.
+   * back. What a test registered in the old one is gone, unless it came with `modules`. With `env` some settings were
+   * changed in between.
    */
-  restart(): Promise<void>;
+  restart(env?: Partial<Env>): Promise<void>;
   /** The database as it is now. */
   backup(): Promise<Backup>;
   /** The database is lost. A new server runs on this old one, with the files as they are now, and no phone comes back. */
@@ -271,7 +272,8 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
     },
     clock,
     settle,
-    async restart() {
+    async restart(changes) {
+      Object.assign(env, changes);
       const online = people.filter((person) => person.phone.connected);
       const open = people.filter((person) => person.screen.connected);
       hangUp();

@@ -126,11 +126,8 @@ class _Said extends StatelessWidget {
     final gone = context.type.heading
         .copyWith(fontWeight: FontWeight.w400)
         .tinted(context.colors.inkSoft);
-    if (line.isDeleted) {
-      return Text(
-        line.isMine ? l10n.chatDeletedByMe : l10n.chatDeleted,
-        style: gone,
-      );
+    if (line.sent case final sent? when sent.isDeleted) {
+      return Text(sent.goneIn(l10n, isMine: line.isMine), style: gone);
     }
     final voice = line.voice;
     if (voice == null) {

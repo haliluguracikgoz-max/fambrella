@@ -15,6 +15,8 @@ export const licences = pgTable(
     id: uuid('id').primaryKey(),
     /** The first sign-in with this address. */
     trialStartedAt: at('trial_started_at').notNull(),
+    /** The end of the free days where it is later than seven days after that, see `LICENCE_OPEN_UNTIL`. */
+    freeUntil: at('free_until'),
     /** Of a subscription. Null: there is none, or with `givesAccess` a licence without an end. */
     paidUntil: at('paid_until'),
     renews: boolean('renews').notNull().default(false),
@@ -45,6 +47,8 @@ export const licenceYears = pgTable(
     boughtAt: at('bought_at').notNull(),
     /** Not any more once the money was given back. */
     counts: boolean('counts').notNull(),
+    /** Paid with a test card, see `LICENCE_TEST_PURCHASES`. */
+    isTest: boolean('is_test').notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.licenceId, t.purchaseId] })],
 );
