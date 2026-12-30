@@ -456,8 +456,9 @@ A face changes with 200 ms, coming moves in with the soft spring. Tapping a face
 ### `sos/rest-first`, `sos/practice`: the first visit
 
 - **The first visit shows the real button, at once.** Somebody may open this tab for the first time in a real emergency; nothing may stand between them and the button, no practice, no explanation, no question.
-- Until somebody has practised once or has sent a real SOS, a quiet row stands above "Sessiz SOS": "Alıştırma yap" with "Kimseye haber gitmez" at its end. It vanishes for good afterwards, but only when the tab is opened the next time, so that the button never moves under a finger.
-- `sos/practice` opens only on that tap (or from Menü, "SOS’u dene"): a page of its own with a back arrow and without the tab bar, the title "Alıştırma", the line "Kimseye haber gitmez". The disc is empty instead of red, so nobody takes one for the other. The ring closes, the faces answer one after the other as they would in earnest, then "Böyle çalışır." and back to the real page.
+- Until somebody has practised once or has sent a real SOS, a quiet row stands above "Sessiz SOS": "Alıştırma yap" with "Kimseye haber gitmez" at its end. It vanishes for good afterwards. The disc stands at the same place with and without this row and in the practice, so the button never moves under a finger.
+- `sos/practice` opens only on that tap (or from Menü, "SOS’u dene"): a page of its own with a back arrow and without the tab bar, the title "Alıştırma", the line "Kimseye haber gitmez". The disc is empty instead of red, so nobody takes one for the other. The ring closes, the faces answer one after the other as they would in earnest, then "Böyle çalışır" / "Kimseye haber gitmedi" with "Tamam" and, for whoever came here in earnest, "Gerçekten yardım lazım".
+- The line of `sos/rest` is "Konumun ailene gider, 112 aranmaz" / "Alerts your family, not 112", with the number of the country: most people believe the opposite.
 
 ### `sos/running`, `sos/running-sms`: does somebody know?
 
