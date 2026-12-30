@@ -217,7 +217,7 @@ describe('when it has ended', () => {
 
   test('they hear nothing of the family, and see nobody', async () => {
     const { ayse, mehmet, zeynep } = await family();
-    const chat = await openWith(ayse, mehmet, zeynep);
+    const chat = await openWith(ayse, mehmet);
     await pass('7d', ayse, mehmet, zeynep);
     kit.clear();
     await say(ayse, chat, 'Akşam yemeği 7’de');

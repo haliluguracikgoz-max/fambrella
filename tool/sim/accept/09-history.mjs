@@ -66,7 +66,7 @@ export default feature(9, 'Location history', ({ proves }) => {
     assert.ok(minutes > 15 && minutes < 25, `${minutes} min on the way, she walked for 22`);
   });
 
-  proves('30 days, for everybody. The server enforces it.', async ({ household, world }) => {
+  proves('30 days for everybody, then deleted. The server enforces it.', async ({ household, world }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
     await rest(ayse, mehmet);
     await world.until('10:00');
@@ -85,7 +85,7 @@ export default feature(9, 'Location history', ({ proves }) => {
     assert.ok(availableFrom > first && availableFrom <= second, `${availableFrom} is the first day there is`);
   }, { within: '4 min' });
 
-  proves('The last known position stays as long: it is what a family needs when a phone has been silent for days.', async ({ household, world }) => {
+  proves('Only the last known position stays longer: until there is a newer one, for 30 days at most. It is what a family needs when a phone has been silent for days.', async ({ household, world }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
     await rest(ayse, mehmet);
     await zeynep.phone.goTo(AT.school);
