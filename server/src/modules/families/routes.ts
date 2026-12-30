@@ -73,15 +73,17 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     routes.get(
       '/members/:mid/emergency-contacts',
       { schema: { params: MemberParam, response: { 200: EmergencyContacts } } },
-      async ({ me, params }) => ({ items: await emergencyContactsOf(ctx, me, params.mid) }),
+      async ({ me, user, params }) => ({
+        items: await emergencyContactsOf(ctx, me, params.mid, user.deviceId),
+      }),
     );
 
     routes.put(
       '/members/:mid/emergency-contacts',
       { schema: { params: MemberParam, body: EmergencyContacts, response: { 200: EmergencyContacts } } },
-      async ({ me, params, body }) => {
-        await setEmergencyContacts(ctx, me, params.mid, body.items);
-        return { items: await emergencyContactsOf(ctx, me, params.mid) };
+      async ({ me, user, params, body }) => {
+        await setEmergencyContacts(ctx, me, params.mid, user.deviceId, body.items);
+        return { items: await emergencyContactsOf(ctx, me, params.mid, user.deviceId) };
       },
     );
   });

@@ -35,12 +35,15 @@ export class App {
     };
   }
 
-  /** The whole way in: the address, the code from the mail, done. Returns `AuthResult`. */
-  async signIn(email) {
-    await this.dev.letIn(email);
-    const seen = (await this.dev.mail(email)).map(({ at }) => at);
+  /**
+   * The whole way in: the address, the code from the mail, done. Returns `AuthResult`. `code`: of an account that always
+   * has the same one, and a licence that comes with it.
+   */
+  async signIn(email, code) {
+    if (!code) await this.dev.letIn(email);
+    const seen = code ? [] : (await this.dev.mail(email)).map(({ at }) => at);
     await this.askForCode(email);
-    return this.verify(email, await this.dev.code(email, seen));
+    return this.verify(email, code ?? (await this.dev.code(email, seen)));
   }
 
   /** Whoever asks again within a minute has to wait for the rest of it. */
