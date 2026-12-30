@@ -8,74 +8,38 @@ import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
 /// "Akış": what happened in the family, the newest first.
-class FeedScreen extends ConsumerStatefulWidget {
+class FeedScreen extends ConsumerWidget {
   const FeedScreen({this.memberId, super.key});
 
-  /// Starts with what one person did, for example from their page.
+  /// Only what this person did. The faces at the end of the lines lead here.
   final String? memberId;
 
   @override
-  ConsumerState<FeedScreen> createState() => _FeedScreenState();
-}
-
-class _FeedScreenState extends ConsumerState<FeedScreen> {
-  late String? _memberId = widget.memberId;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final family = ref.watch(familyNowProvider);
-    final newest = ref.watch(newestFeedProvider(_memberId));
-    final refresh = ref.read(newestFeedProvider(_memberId).notifier).refresh;
-    final days = newest.hasError
-        ? const <FeedDay>[]
-        : ref.watch(feedDaysProvider(_memberId));
-    final person = _memberId == null ? null : family?.member(_memberId!);
-    final isToday = days.isNotEmpty && days.first.day == ref.watch(dayProvider);
-    final isEmpty = !newest.hasError && newest.hasValue && days.isEmpty;
+    final newest = ref.watch(newestFeedProvider(memberId));
+    final feed = ref.watch(feedProvider(memberId));
+    final refresh = ref.read(newestFeedProvider(memberId).notifier).refresh;
+    final person = family?.member(memberId ?? '');
+    final days = family == null || newest.hasError
+        ? const <_Day>[]
+        : _days(context, ref, family);
+    // What only a newer app understands may be all there is so far.
+    final hasMore = !newest.hasError && feed.next != null;
+    final isEmpty = newest.hasValue && !newest.hasError && days.isEmpty;
 
-    final header = person == null
-        ? null
-        : _Person(person, onEverybody: () => _show(null));
-    final data = FbData(
-      value: newest,
-      onRetry: refresh,
-      isEmpty: (_) => true,
-      empty: person == null
-          ? FbEmpty(
-              picture: 'places',
-              title: l10n.feedEmptyTitle,
-              body: l10n.feedEmptyBody,
-            )
-          : FbEmpty(
-              icon: FbIcons.clockCounterClockwise,
-              title: l10n.feedNobodyTitle,
-              body: l10n.feedNobodyBody(
-                name: context.format.isolate(person.name),
-              ),
-            ),
-      builder: (_, _) => const SizedBox.shrink(),
-    );
     return FbPage(
-      title: isEmpty && person == null
+      title: isEmpty && !hasMore && person == null
           ? null
-          : isToday
-          ? l10n.feedToday
-          : l10n.feedEarlier,
-      actions: [
-        if ((family?.active.length ?? 0) > 1 && (!isEmpty || person != null))
-          FbIconButton(
-            FbIcons.funnel,
-            label: l10n.feedFilter,
-            onPressed: () => unawaited(_choose(family!)),
-          ),
-      ],
+          : person?.name ?? _titleOf(context, ref, days.firstOrNull?.day),
       onRefresh: refresh,
-      bottom: isEmpty && person == null ? _addHome(context) : null,
-      slivers: days.isEmpty || family == null
+      bottom: isEmpty && !hasMore && person == null
+          ? _addHome(context, ref)
+          : null,
+      slivers: days.isEmpty && !hasMore
           ? null
           : [
-              if (header != null) SliverToBoxAdapter(child: header),
               if (newest.valueOrNull case final saved? when saved.isOffline)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -83,92 +47,123 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                     child: FbOfflineNote(since: saved.at),
                   ),
                 ),
-              _list(context, days, family),
+              _list(context, ref, days, feed.next),
             ],
-      body: days.isNotEmpty && family != null
+      body: days.isNotEmpty || hasMore
           ? null
-          : header == null
-          ? data
-          : Column(children: [header, data]),
+          : FbData(
+              value: newest,
+              onRetry: refresh,
+              isEmpty: (_) => true,
+              empty: person == null
+                  ? FbEmpty(
+                      picture: 'places',
+                      title: l10n.feedEmptyTitle,
+                      body: l10n.feedEmptyBody,
+                    )
+                  : FbEmpty(
+                      icon: FbIcons.clockCounterClockwise,
+                      title: l10n.feedNobodyTitle,
+                      body: l10n.feedNobodyBody(
+                        name: context.format.isolate(person.name),
+                      ),
+                    ),
+              builder: (_, _) => const SizedBox.shrink(),
+            ),
     );
   }
 
-  Widget _list(BuildContext context, List<FeedDay> days, FamilyState family) {
-    final format = context.format;
-    final writer = FeedWriter(format, family);
-    final feed = ref.watch(feedProvider(_memberId));
-
-    FeedPerson? personOf(String id) {
-      if (family.member(id) case final member?) {
-        return (
-          name: member.name,
-          colorIndex: member.colorIndex,
-          photoUrl: member.photoUrl,
-        );
-      }
-      final former = feed.people[id];
-      return former == null
-          ? null
-          : (name: former.name, colorIndex: former.colorIndex, photoUrl: null);
+  /// The first day is the title, the others are headings.
+  String _titleOf(BuildContext context, WidgetRef ref, DateTime? first) {
+    final today = ref.watch(dayProvider);
+    if (first == null) return context.l10n.feedEarlier;
+    if (first == today) return context.l10n.feedToday;
+    if (first == DateTime(today.year, today.month, today.day - 1)) {
+      return context.l10n.feedYesterday;
     }
+    return context.format.sentence(context.format.day(first));
+  }
+
+  /// The lines as they are shown, without what nobody can read here.
+  List<_Day> _days(BuildContext context, WidgetRef ref, FamilyState family) {
+    final former = ref.watch(feedProvider(memberId)).people;
+    final writer = FeedWriter(context.format, family, former: former);
+
+    FeedPerson? personOf(String id) =>
+        switch ((family.member(id), former[id])) {
+          (final member?, _) => (
+            name: member.name,
+            colorIndex: member.colorIndex,
+            photoUrl: member.photoUrl,
+          ),
+          (_, final former?) => (
+            name: former.name,
+            colorIndex: former.colorIndex,
+            photoUrl: null,
+          ),
+          _ => null,
+        };
 
     // Always in the same order, so that the same people look the same.
     final order = {
       for (final (i, member) in family.members.indexed) member.id: i,
     };
-    List<FeedPerson> peopleOf(FeedLine line) {
+    Widget row(FeedLine line, FeedWords words) {
       final ids = [
         for (final id in writer.peopleOf(line))
-          // Whose list this is stands above it.
-          if (id != _memberId) id,
-      ];
-      if (line.entries.length > 1) {
-        ids.sort((a, b) => (order[a] ?? 99).compareTo(order[b] ?? 99));
-      }
-      return [for (final id in ids) ?personOf(id)];
+          // The title already says whose list this is.
+          if (id != memberId) id,
+      ]..sort((a, b) => (order[a] ?? 99).compareTo(order[b] ?? 99));
+      final members = [for (final id in ids) ?family.member(id)];
+      return FeedRow(
+        key: ValueKey(line.id),
+        time: context.format.clock(line.at),
+        words: words,
+        people: [for (final id in ids) ?personOf(id)],
+        onPeople: members.isEmpty
+            ? null
+            : () => unawaited(_show(context, members)),
+      );
     }
 
-    // The title of the page already says "today".
-    final today = ref.watch(dayProvider);
-    final items = <Object>[
-      for (final (i, (:day, :lines)) in days.indexed) ...[
-        if (i > 0 || day != today) day,
-        ...lines,
+    return [
+      for (final (:day, :lines) in ref.watch(feedDaysProvider(memberId)))
+        if ([
+              for (final line in lines)
+                if (writer.write(line) case final words?) row(line, words),
+            ]
+            case final rows when rows.isNotEmpty)
+          (day: day, rows: rows),
+    ];
+  }
+
+  Widget _list(
+    BuildContext context,
+    WidgetRef ref,
+    List<_Day> days,
+    String? next,
+  ) {
+    final items = [
+      for (final (i, (:day, :rows)) in days.indexed) ...[
+        if (i > 0 || memberId != null) _Heading(day, isFirst: i == 0),
+        ...rows,
       ],
-      if (feed.next case final next?)
+      if (next != null)
         _Older(
           key: ValueKey(next),
-          load: ref.read(feedProvider(_memberId).notifier).loadOlder,
+          load: ref.read(feedProvider(memberId).notifier).loadOlder,
         ),
     ];
     // One list for everything: its end is built when it comes near the screen, and that
     // is when it loads what was before.
     return SliverList.builder(
       itemCount: items.length,
-      itemBuilder: (context, i) => switch (items[i]) {
-        final DateTime day => Padding(
-          padding: FbSpace.page.copyWith(top: i == 0 ? 0 : 24, bottom: 6),
-          child: Semantics(
-            header: true,
-            child: Text(
-              format.sentence(format.day(day)),
-              style: context.type.heading,
-            ),
-          ),
-        ),
-        final FeedLine line => FeedRow(
-          key: ValueKey(line.id),
-          time: format.clock(line.at),
-          words: writer.write(line),
-          people: peopleOf(line),
-        ),
-        final other => other as Widget,
-      },
+      itemBuilder: (_, i) => items[i],
     );
   }
 
   /// Without a home on the map nobody can arrive there.
-  Widget? _addHome(BuildContext context) {
+  Widget? _addHome(BuildContext context, WidgetRef ref) {
     final places = ref.watch(placesProvider).valueOrNull?.value;
     final canAdd =
         ref.watch(familyNowProvider)?.canEditPlaces == true &&
@@ -182,83 +177,47 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
         : null;
   }
 
-  void _show(String? memberId) => setState(() => _memberId = memberId);
-
-  Future<void> _choose(FamilyState family) async {
-    final choice = await showFbSheet<({String? id})>(
-      context,
-      builder: (context) => FbSheet(
-        title: context.l10n.feedFilterTitle,
-        children: [
-          FbChoiceRow(
-            leading: const _Everybody(),
-            title: context.l10n.feedEverybody,
-            selected: _memberId == null,
-            onTap: () => Navigator.of(context).pop((id: null)),
-          ),
-          for (final member in family.meLast)
-            if (member.isActive)
-              FbChoiceRow(
-                leading: MemberAvatar(member, showState: false),
-                title: family.isMe(member)
-                    ? context.l10n.coreNameYou(name: member.name)
-                    : member.name,
-                selected: _memberId == member.id,
-                onTap: () => Navigator.of(context).pop((id: member.id)),
-              ),
-        ],
-      ),
-    );
-    if (choice != null && mounted) _show(choice.id);
+  /// One page further, so that "back" shows everybody again.
+  static Future<void> _show(BuildContext context, List<Member> members) async {
+    final member = members.length == 1
+        ? members.single
+        : await showFbSheet<Member>(
+            context,
+            builder: (context) => FbSheet(
+              title: context.l10n.feedChoose,
+              children: [
+                for (final member in members)
+                  FbRow(
+                    leading: MemberAvatar(member, showState: false),
+                    title: member.name,
+                    chevron: false,
+                    onTap: () => Navigator.of(context).pop(member),
+                  ),
+              ],
+            ),
+          );
+    if (member == null || !context.mounted) return;
+    unawaited(context.push('/feed?member=${member.id}'));
   }
 }
 
-/// Stands where the others have their face.
-class _Everybody extends StatelessWidget {
-  const _Everybody();
+typedef _Day = ({DateTime day, List<Widget> rows});
 
-  @override
-  Widget build(BuildContext context) => CircleAvatar(
-    radius: 22,
-    backgroundColor: context.colors.line,
-    child: Icon(FbIcons.users, size: 24, color: context.colors.ink),
-  );
-}
+class _Heading extends StatelessWidget {
+  const _Heading(this.day, {required this.isFirst});
 
-/// Whose list this is, and the way back to everybody.
-class _Person extends StatelessWidget {
-  const _Person(this.member, {required this.onEverybody});
-
-  final Member member;
-  final VoidCallback onEverybody;
+  final DateTime day;
+  final bool isFirst;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 8, 8),
-    // In large text the way back moves below the name.
-    child: OverflowBar(
-      alignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // The name stands where the words of the lines stand.
-            SizedBox(
-              width: FbTimeRow.columnOf(context) + FbSpace.item,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: MemberAvatar(member, size: 28, showState: false),
-              ),
-            ),
-            Flexible(child: Text(member.name, style: context.type.label)),
-          ],
-        ),
-        FbButton.quiet(
-          context.l10n.feedShowEverybody,
-          dense: true,
-          onPressed: onEverybody,
-        ),
-      ],
+    padding: FbSpace.page.copyWith(top: isFirst ? 0 : 24, bottom: 6),
+    child: Semantics(
+      header: true,
+      child: Text(
+        context.format.sentence(context.format.day(day)),
+        style: context.type.heading,
+      ),
     ),
   );
 }

@@ -31,7 +31,7 @@ typedef FeedDay = ({DateTime day, List<FeedLine> lines});
 ///
 /// - an end stands below its beginning: "Kuzguncuk", "22:05 ayrıldınız";
 /// - an answer takes the place of the news that nobody had answered;
-/// - who comes and goes together is one line;
+/// - who comes to the same place within two hours is one line;
 /// - several things of the same kind in a row are one line.
 ///
 /// In an app without [health] nothing is said about it, whatever other phones report.
@@ -63,8 +63,6 @@ const _outdates = {
   'checkin.help': 'checkin.unanswered',
   'checkin.settled': 'checkin.unanswered',
   'dose.late': 'dose.missed',
-  'trip.arrived': 'trip.started',
-  'trip.ended': 'trip.started',
 };
 
 List<FeedEntry> _current(List<FeedEntry> newestFirst) {
@@ -83,6 +81,9 @@ List<FeedEntry> _current(List<FeedEntry> newestFirst) {
 /// What ends something, and what it ends.
 const _ends = {
   'place.left': 'place.arrived',
+  'trip.arrived': 'trip.started',
+  'trip.ended': 'trip.started',
+  'checkin.ok': 'checkin.help',
   'phone.on': 'phone.off',
   'sos.ended': 'sos.started',
   'timer.done': 'timer.alerted',
@@ -91,16 +92,14 @@ const _ends = {
 List<FeedLine> _paired(Iterable<FeedEntry> asItHappened) {
   final lines = <FeedLine>[];
   for (final entry in asItHappened) {
-    // Yesterday's arrival is closed: who leaves home in the morning is news of today.
-    // An alarm is not, it must never look as if it was still going on.
-    final isAlarm = entry.type == 'sos.ended' || entry.type == 'timer.done';
     final i = lines.lastIndexWhere(
       (line) =>
           line.type == _ends[entry.type] &&
           line.end == null &&
           line.first.personId == entry.personId &&
           line.first.thingId == entry.thingId &&
-          (isAlarm || line.day == _dayOf(entry.at)),
+          // Yesterday is closed: who leaves home in the morning is news of today.
+          (entry.type != 'place.left' || line.day == _dayOf(entry.at)),
     );
     if (i < 0) {
       lines.add(FeedLine([entry]));
@@ -111,17 +110,11 @@ List<FeedLine> _paired(Iterable<FeedEntry> asItHappened) {
   return lines;
 }
 
-/// How far apart people come and go who do it together.
-bool _isClose(FeedEntry a, FeedEntry b) =>
-    a.at.difference(b.at).abs() <= const Duration(minutes: 10);
-
 List<FeedLine> _together(List<FeedLine> asItHappened) {
   final lines = <FeedLine>[];
   for (final line in asItHappened) {
-    if (_isDoubleArrival(line, asItHappened)) continue;
-    final i = line.type != 'place.arrived' && line.type != 'place.left'
-        ? -1
-        : lines.lastIndexWhere((other) => _areTogether(other, line));
+    if (_hasArrivedSince(line, asItHappened)) continue;
+    final i = lines.lastIndexWhere((other) => _areTogether(other, line));
     if (i < 0) {
       lines.add(line);
     } else {
@@ -136,26 +129,52 @@ List<FeedLine> _together(List<FeedLine> asItHappened) {
   return lines;
 }
 
+/// Whether two lines tell of people who came to the same place, or left it. Who is still
+/// there never stands in one line with somebody who has left.
 bool _areTogether(FeedLine a, FeedLine b) {
+  final near = switch (a.type) {
+    'place.arrived' => const Duration(hours: 2),
+    'place.left' => _sameTime,
+    _ => null,
+  };
   final (endA, endB) = (a.end, b.end);
-  return a.type == b.type &&
+  return near != null &&
+      a.type == b.type &&
       a.day == b.day &&
       a.first.thingId == b.first.thingId &&
-      _isClose(a.first, b.first) &&
-      (endA == null || endB == null ? endA == endB : _isClose(endA, endB)) &&
+      _isWithin(near, a.first, b.first) &&
+      (endA == null || endB == null
+          ? endA == endB
+          : _isWithin(_sameTime, endA, endB)) &&
       a.people.intersection(b.people).isEmpty;
 }
 
-/// Who arrives at the place they were travelling to arrives once, not twice.
-bool _isDoubleArrival(FeedLine line, List<FeedLine> all) =>
-    line.type == 'trip.arrived' &&
-    all.any(
+/// Who leaves within half an hour leaves together.
+const _sameTime = Duration(minutes: 30);
+
+bool _isWithin(Duration limit, FeedEntry a, FeedEntry b) =>
+    a.at.difference(b.at).abs() <= limit;
+
+/// Leaving is news of its own only until the person arrives somewhere, and who arrives
+/// at the end of a trip arrives once, not twice.
+bool _hasArrivedSince(FeedLine line, List<FeedLine> all) {
+  final last = line.end ?? line.first;
+  final arrivals = all.where(
+    (other) =>
+        other.type == 'place.arrived' && other.first.personId == last.personId,
+  );
+  return switch (last.type) {
+    'place.left' when line.end == null => arrivals.any(
+      (other) => last.isOlderThan(other.first),
+    ),
+    'trip.arrived' => arrivals.any(
       (other) =>
-          other.type == 'place.arrived' &&
-          other.first.personId == line.first.personId &&
-          other.first.data['name'] == line.first.data['name'] &&
-          _isClose(other.first, line.first),
-    );
+          other.first.data['name'] == last.data['name'] &&
+          _isWithin(const Duration(minutes: 10), other.first, last),
+    ),
+    _ => false,
+  };
+}
 
 /// Lines with the same kind that follow each other within an hour are one.
 Object? _kindOf(FeedLine line) {
