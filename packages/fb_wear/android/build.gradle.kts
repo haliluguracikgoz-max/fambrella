@@ -24,8 +24,10 @@ allprojects {
 plugins {
     id("com.android.library")
     id("kotlin-android")
-    id("org.jetbrains.kotlin.plugin.serialization")
 }
+
+// Not among the plugins above: there Gradle only knows what the app has loaded, and the app does not need this one.
+apply(plugin = "org.jetbrains.kotlin.plugin.serialization")
 
 android {
     namespace = "online.fambrella.wear"
