@@ -267,6 +267,16 @@ Do this once for each maker, above all Xiaomi, Samsung, Oppo and Huawei, with th
 2. In the morning, before anybody touches it, send a siren from the second phone and stop the time until it rings.
 3. Note the battery again and open the diary in *Koruma durumu* (`linkDiary()`). Every `dropped` has to be followed by `connected` within two minutes, there is no `gap` and no `alarm`, and the last `connected` names the ping interval that this network allows.
 
+### Twenty minutes with every phone at hand
+
+The virtual phone has shown that these work with plain Android 16. Makers change exactly these places. Cable, computer and address as above, with `SERVER=… node packages/harness/prove.mjs $APK setup <steps>`.
+
+1. `crowd`: an SOS among sixty other envelopes is confirmed within a second, also right after the start of the app. The virtual phone ran on a computer that was busy all the time, so a real one should be faster, and an old one with 2 GB of memory is the one that counts.
+2. `lockscreen`, and look at the four pictures: everybody can read the ongoing notification on the locked phone, a silent SOS changes nothing on it, and with the protection stopped a silent SOS shows nothing. Samsung and Xiaomi have a lock screen of their own.
+3. A watch without our app, paired with the phone: during a silent SOS nothing at all appears on it, neither messages nor arrivals. On the virtual phone only the mark for it (`LOCAL_ONLY`) was seen, no watch.
+4. `settings`: the page with everything the app may do opens. Some makers have replaced it.
+5. The slider for alarms at the top and the phone on silent: a siren is really heard, with the ears. The virtual phone only says that a sound is playing.
+
 ### What was measured
 
 | Phone, Android, date | Processor awake | Envelope, sirens | Dead line after | Timer late by | Night: longest gap, interval, battery |
