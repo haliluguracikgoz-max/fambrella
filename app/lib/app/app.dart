@@ -51,9 +51,13 @@ class _Frame extends ConsumerStatefulWidget {
 class _FrameState extends ConsumerState<_Frame> {
   late final AppLifecycleListener _lifecycle;
 
+  /// Whether the page in front is one of an emergency.
+  late bool _isEmergency;
+
   @override
   void initState() {
     super.initState();
+    _isEmergency = isEmergencyPage(ref.read(pathProvider));
     final app = ref.read(appControllerProvider);
     _lifecycle = AppLifecycleListener(onShow: app.shown, onHide: app.hidden);
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(app.begin()));
@@ -69,9 +73,12 @@ class _FrameState extends ConsumerState<_Frame> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(pathProvider, (before, now) {
-      if (!isEmergencyPage(now) || isEmergencyPage(before ?? '')) return;
-      ScaffoldMessenger.of(context).clearSnackBars();
+    ref.listen(pathProvider, (_, path) {
+      final isEmergency = isEmergencyPage(path);
+      if (isEmergency && !_isEmergency) {
+        ScaffoldMessenger.of(context).clearSnackBars();
+      }
+      _isEmergency = isEmergency;
     });
     final isIn = ref.watch(sessionProvider) is SignedIn;
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -81,7 +88,7 @@ class _FrameState extends ConsumerState<_Frame> {
         child: FbPhotos(
           resolve: _photo,
           child: FbToasts(
-            isEmergency: () => isEmergencyPage(ref.read(pathProvider)),
+            isEmergency: () => _isEmergency,
             child: Listener(
               behavior: HitTestBehavior.translucent,
               onPointerDown: (_) => ref.read(lastTouchProvider).now(),
