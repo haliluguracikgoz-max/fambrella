@@ -65,7 +65,7 @@
     <string name="fb_alert_sos_texted">SMS gesendet</string>
     <string name="fb_alert_sos_offline">Kein Internet, wir versuchen es weiter</string>
     <string name="fb_alert_sos_progress">%1$d gesendet, %2$d noch offen</string>
-    <string name="fb_alert_sos_nobody">Noch niemand weiß Bescheid</string>
+    <string name="fb_alert_sos_nobody">Noch niemand erreicht</string>
     <string name="fb_alert_sos_nobody_line">Wähle den Notruf</string>
     <string name="fb_alert_sos_airplane">Der Flugmodus ist an</string>
     <string name="fb_alert_sos_airplane_line">Das SOS geht raus, sobald du ihn ausschaltest</string>

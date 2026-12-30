@@ -90,7 +90,7 @@ Um jemanden zu entfernen, tippe in der Liste auf den Namen, dann auf die drei Pu
 
 ### Wie lösche oder melde ich eine Nachricht? {#messages}
 
-Halte die Nachricht gedrückt. Ist es deine eigene, wähle **Für alle löschen**. Dann verschwindet sie auf allen Handys, und an ihrer Stelle steht „Diese Nachricht wurde gelöscht“. Stört dich die Nachricht von jemand anderem, wähle **Melden**. Deine Meldung geht nur an uns, und wir sagen nie, von wem sie kommt.
+Halte die Nachricht gedrückt. Ist es deine eigene, wähle **Für alle löschen**. Dann verschwindet sie auf allen Handys, und an ihrer Stelle steht „Diese Nachricht wurde gelöscht“. Stört dich die Nachricht von jemand anderem, wähle **Melden**. Deine Meldung geht nur an das Team von Fambrella, und wir sagen nie, von wem sie kommt.
 
 Nachrichten, Aufnahmen und Fotos, die gegen die Regeln verstoßen, können wir entfernen. An ihrer Stelle steht dann „Diese Nachricht wurde entfernt“. Wenn dir jemand nicht mehr privat schreiben soll, wähle in den Optionen des Chats **Blockieren**. SOS, Sirene und Standort bleiben, wie sie sind.
 

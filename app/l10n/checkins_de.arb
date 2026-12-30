@@ -16,7 +16,7 @@
   "checkinsFamilyTold": "Deine Familie hat Bescheid bekommen",
   "checkinsFamilyToldLater": "Deine Familie bekommt Bescheid, sobald du wieder online bist",
   "checkinsFamilyUnseen": "Deine Familie sieht es später",
-  "checkinsHasHeard": "{n, plural, one{{names} weiß Bescheid} other{{names} wissen Bescheid}}",
+  "checkinsHasHeard": "{n, plural, one{{names} hat Bescheid bekommen} other{{names} haben Bescheid bekommen}}",
   "checkinsHasNotHeard": "{n, plural, one{{names} weiß noch nicht Bescheid} other{{names} wissen noch nicht Bescheid}}",
   "checkinsSentLater": "Deine Antwort geht von selbst raus, sobald du wieder online bist",
   "checkinsGlad": "Schön, dass es dir gut geht",
