@@ -219,6 +219,52 @@ void main() {
     });
   });
 
+  // Emergency contacts get an SMS only when no phone rings or nobody reacts for three
+  // minutes. Nobody may count on more.
+  group('who comes when I start an SOS', () {
+    for (final (look, count, who, words) in [
+      (Look.tr, 0, everybody, 'Bütün aile haber alır'),
+      (
+        Look.tr,
+        2,
+        everybody,
+        'Bütün aile haber alır, yanıt gelmezse 2 acil durum kişin de',
+      ),
+      (
+        Look.en,
+        1,
+        everybody,
+        'Your whole family is told, and 1 emergency contact if nobody answers',
+      ),
+      (
+        Look.en,
+        3,
+        everybody,
+        'Your whole family is told, and 3 emergency contacts if nobody answers',
+      ),
+      // Alone in the family they get it at once.
+      (Look.tr, 2, ['ayse'], '2 acil durum kişin haber alır'),
+    ]) {
+      testApp(
+        '${look.language.code}, $count contacts, ${who.length} in the '
+        'family',
+        look: look,
+        (tester, app) async {
+          app.server
+            ..answer('GET $familyPath', familyJson(who: who))
+            ..answer(
+              'GET $familyPath/members/ayse/emergency-contacts',
+              contactsJson(count),
+            );
+          keep(app, _mine, safetyJson(watches: false));
+          await app.open(tester, path: '/safety');
+          await tester.settle();
+          expect(find.text(words), findsOneWidget);
+        },
+      );
+    }
+  });
+
   group('about myself', () {
     testApp('every row says what happens', (tester, app) async {
       keep(app, _mine, safetyJson(watches: false));
