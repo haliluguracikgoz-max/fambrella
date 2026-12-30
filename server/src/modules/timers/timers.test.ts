@@ -519,6 +519,27 @@ describe('an SOS', () => {
     expect(kit.events(kemal)).toMatchObject([{ type: 'timer.changed', data: { id } }]);
   });
 
+  test('whoever knows stands in the list, and does not end the search while they cannot be reached', async () => {
+    const { ayse, mehmet, nermin, kemal, can } = await home();
+    await meant(nermin, [kemal]);
+    const { id } = await start(nermin, [mehmet]);
+    for (const { phone } of [mehmet, kemal]) await phone.offline();
+    await kit.clock.advance('32m');
+    await sos(nermin, 'silent');
+    kit.clear();
+    const told = async () => (await mehmet.get(`/timers/${id}`)).told.map((one: Json) => one.memberId);
+
+    await kit.clock.advance('20s');
+    expect(await told()).toEqual([mehmet.id, kemal.id]);
+    expect([ayse, can].flatMap((one) => kit.pushes(one))).toEqual([]);
+
+    await kit.clock.advance('20s');
+    expect((await told()).toSorted()).toEqual([mehmet.id, kemal.id, ayse.id, can.id].toSorted());
+    for (const one of [ayse, can]) expect(kit.pushes(one, 'timer.alert')).toHaveLength(1);
+    await kemal.phone.online();
+    expect(kit.pushes(kemal, 'timer.alert')).toEqual([]);
+  });
+
   test('a timer that runs out during a silent one is only for those who know of it', async () => {
     const { ayse, mehmet, nermin, kemal, can } = await home();
     await meant(nermin, [mehmet]);

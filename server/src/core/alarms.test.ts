@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { createKit, type TestMember } from '../testing/kit.ts';
+import type { Member } from './access.ts';
 import type { AlarmRound } from './alarms.ts';
 import type { FbModule } from './ctx.ts';
 
 /** What the handler was asked for, by the name of the alarm. */
-let rounds: { name: string; circle: string; to: string[] }[] = [];
+let rounds: { name: string; circle: string; to: string[]; spared: string[] }[] = [];
 /** Runs inside the handler, to disturb it. */
 let disturb: (round: AlarmRound) => Promise<void> | void = () => {};
 let isOver = false;
@@ -15,8 +16,9 @@ const alarmTest: FbModule = {
   name: 'alarm-test',
   register(_app, ctx) {
     ctx.alarms.handle('test.alarm', async ({ name }, round) => {
-      const { person, receivers, circle } = round;
-      rounds.push({ name, circle, to: receivers.map((receiver) => receiver.displayName).toSorted() });
+      const { person, receivers, spared, circle } = round;
+      const names = (people: Member[]) => people.map((one) => one.displayName).toSorted();
+      rounds.push({ name, circle, to: names(receivers), spared: names(spared) });
       await disturb(round);
       if (isOver) return null;
       return {
@@ -73,8 +75,8 @@ describe('circles', () => {
     expect(alarms(zeynep)).toEqual(['help']);
     expect(alarms(can)).toEqual([]);
     expect(rounds).toEqual([
-      { name: 'help', circle: 'close', to: ['Ayşe'] },
-      { name: 'help', circle: 'family', to: ['Mehmet', 'Zeynep'] },
+      { name: 'help', circle: 'close', to: ['Ayşe'], spared: [] },
+      { name: 'help', circle: 'family', to: ['Mehmet', 'Zeynep'], spared: [] },
     ]);
 
     // The first one gets it all the same when the phone is back, and nobody gets it twice.
@@ -344,6 +346,31 @@ describe('during a silent SOS', () => {
     await clock.advance('20s');
     expect(alarms(mehmet)).toEqual(['question 2']);
     expect(alarms(zeynep)).toEqual([]);
+  });
+
+  test('whoever knows of the SOS but cannot be reached does not end the search', async () => {
+    const { ayse, mehmet, zeynep, can } = await home();
+    await silent(can, [ayse]);
+    await ayse.phone.offline();
+    await raiseFor(can, 'question', 'leftOut');
+    // The circle of Ayşe had its turn, as if she had been told.
+    expect(rounds).toMatchObject([{ circle: 'close', to: [], spared: ['Ayşe'] }]);
+    await clock.advance('15s');
+    expect(rounds).toHaveLength(1);
+    await clock.advance('5s');
+    for (const one of [mehmet, zeynep]) expect(alarms(one)).toEqual(['question']);
+    await ayse.phone.online();
+    await clock.advance('10m');
+    expect(alarms(ayse)).toEqual([]);
+  });
+
+  test('nor does it when they were told before it began', async () => {
+    const { ayse, mehmet, zeynep, can } = await home();
+    await ayse.phone.offline();
+    await raise(can, 'before');
+    await silent(can, [ayse]);
+    await clock.advance('20s');
+    for (const one of [mehmet, zeynep]) expect(alarms(one)).toEqual(['before']);
   });
 
   test('an alarm that had begun before goes on for whoever was left out', async () => {

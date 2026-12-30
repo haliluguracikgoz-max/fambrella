@@ -233,3 +233,35 @@ test('for Kemal her phone has lost its connection, and nothing else', async () =
     ]),
   );
 }, 120_000);
+
+/** How often the server lets her phone speak in the two minutes after it is back, in seconds. Kemal follows her trip. */
+async function pacesAfterwards(kit: Kit, isSilent: boolean): Promise<(number | null)[]> {
+  const { end, help } = stories(kit);
+  const { kemal, ayse, zeynep } = await kit.family({
+    members: { kemal: 'owner', ayse: 'admin', zeynep: 'adult' },
+  });
+  await zeynep.phone.at(HOME);
+  await zeynep.put(`/members/${zeynep.id}/silent-sos`, { to: [ayse.id], contacts: 'all' });
+  await zeynep.post('/trips', { id: randomUUID(), dest: { name: 'Okul', ...FAR }, followerIds: [kemal.id] });
+  const sosId = randomUUID();
+  if (isSilent) await help(zeynep, { id: sosId, kind: 'silent', point: fix(HOME) });
+  else await zeynep.phone.offline();
+  await kit.clock.advance('12m');
+  if (isSilent) await end(zeynep, sosId);
+  else await zeynep.phone.online();
+  const paces: (number | null)[] = [];
+  for (let seconds = 0; seconds < 120; seconds += 10) {
+    const { tracking } = await zeynep.phone.get('/config');
+    paces.push(tracking.live?.intervalSec ?? null);
+    await kit.clock.advance('10s');
+  }
+  return paces;
+}
+
+test('on a trip her phone is asked afterwards for as many positions as one that was lost', async () => {
+  // Another pace shows in the number of her positions. When it ends her phone says once more where she is, and then
+  // her last position and the time at which she arrives are newer than those of a phone that was lost.
+  const lost = await pacesAfterwards(lostWorld, false);
+  expect(lost).not.toContain(null);
+  expect(await pacesAfterwards(silentWorld, true)).toEqual(lost);
+});
