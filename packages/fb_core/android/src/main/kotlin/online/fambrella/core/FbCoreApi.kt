@@ -326,7 +326,7 @@ interface ServiceWorker {
     /** Foreground service types it needs, for example `FOREGROUND_SERVICE_TYPE_LOCATION`, or 0. */
     val serviceTypes: Int
 
-    /** Its line in the ongoing notification, already in the person's language, or null. */
+    /** Its line in the ongoing notification, already in the person's language, or null. The lock screen shows it: no names. */
     val status: StateFlow<String?>
 
     /** The screen the ongoing notification opens while this worker shows a line, for example `/sharing`. */
@@ -503,6 +503,9 @@ interface Guards {
 
     /** Shows the permission dialog or the right settings screen. Returns when the person is back. */
     suspend fun fix(guard: Guard)
+
+    /** Shows Android's page with everything this app may do. Returns when the person is back. */
+    suspend fun openAppSettings()
 }
 
 /** What this phone knows about itself. */

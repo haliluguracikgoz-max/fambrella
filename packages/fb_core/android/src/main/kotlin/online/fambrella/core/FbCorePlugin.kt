@@ -147,6 +147,7 @@ class FbCorePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
         "backgroundLocationLabel" -> core.guards.backgroundLocationLabel()
         "nextStep" -> core.guards.nextStep(call.guard())
         "fix" -> core.guards.fix(call.guard())
+        "openAppSettings" -> core.guards.openAppSettings()
         "snoozeReminder" -> core.reminders.snooze(call.need("id"), call.argument<Int>("minutes") ?: 10)
         "reminderDone" -> core.reminders.done(call.arguments as String)
         "reportActivity" -> core.reportActivity(ActivityKind.App, core.now())
