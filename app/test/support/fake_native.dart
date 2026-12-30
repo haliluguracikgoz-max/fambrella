@@ -140,6 +140,12 @@ class FakeCore with _Unknown implements FbCore {
   @override
   Future<void> setOpenLink(String? link) async => openLink = link;
 
+  /// The open page stays out of the list of recent apps.
+  bool isPrivate = false;
+
+  @override
+  Future<void> keepPrivate(bool on) async => isPrivate = on;
+
   @override
   Future<void> snoozeReminder(String id, {int minutes = 10}) async =>
       calls.add('snoozeReminder $id $minutes');

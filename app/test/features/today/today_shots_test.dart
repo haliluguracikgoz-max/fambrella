@@ -16,7 +16,7 @@ void main() {
     teachMoods(app, answered: answered);
     teachToday(
       app,
-      (_, ref) => TodayItems(
+      items: (_, ref) => TodayItems(
         items(ref),
         savedAt: savedAt,
         problem: problem,

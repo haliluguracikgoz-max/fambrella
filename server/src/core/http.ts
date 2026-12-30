@@ -12,6 +12,7 @@ import type { Ctx } from './ctx.ts';
 import { AppError } from './errors.ts';
 import type { Reader } from './i18n.ts';
 import { identifyDevice, identifyUser, type DeviceCaller, type SignedIn } from './identity.ts';
+import { networkOf } from './limits.ts';
 import { Id } from './shapes.ts';
 
 /** Request parts are decoded and responses encoded with zod, so handlers are typed by their schemas. */
@@ -104,6 +105,16 @@ export async function deviceRoutes(app: App, ctx: Ctx, routes: Routes): Promise<
     },
     { prefix: '/v1/device' },
   );
+}
+
+/**
+ * Whom a limit counts when nobody is signed in: the network the call comes from, so a household counts as one, and so
+ * do all phones behind the same address of a mobile network. The website names its visitor in the same header.
+ */
+export function callerOf(ctx: Ctx, req: FastifyRequest): string {
+  const header = ctx.env.CLIENT_IP_HEADER;
+  const named = header === undefined ? undefined : req.headers[header];
+  return networkOf(typeof named === 'string' ? named.trim() : req.ip);
 }
 
 async function signIn(ctx: Ctx, req: FastifyRequest): Promise<void> {
