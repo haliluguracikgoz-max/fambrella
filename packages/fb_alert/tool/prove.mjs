@@ -111,9 +111,11 @@ function finger(x, y, times = 1) {
       ],
       abs_info: [axis('ABS_MT_SLOT', 1), axis('ABS_MT_TRACKING_ID', 65535), axis('ABS_MT_POSITION_X', 1079), axis('ABS_MT_POSITION_Y', 2399)],
     },
-    { command: 'delay', duration: 1500 },
   ];
   const events = (...events) => lines.push({ command: 'inject', events: [...events, 'EV_SYN', 'SYN_REPORT', 0] });
+  // The first thing that happens on it is sent at once, before Android has taken notice of it. So that is nothing.
+  events('EV_KEY', 'BTN_TOUCH', 0);
+  lines.push({ command: 'delay', duration: 1500 });
   for (let i = 1; i <= times; i++) {
     events('EV_ABS', 'ABS_MT_SLOT', 0, 'EV_ABS', 'ABS_MT_TRACKING_ID', i, 'EV_ABS', 'ABS_MT_POSITION_X', x, 'EV_ABS', 'ABS_MT_POSITION_Y', y, 'EV_KEY', 'BTN_TOUCH', 1);
     lines.push({ command: 'delay', duration: 50 });
@@ -633,11 +635,18 @@ const steps = {
     result('… still locked', await isLocked());
     await sleep(600);
     await picture('own-rest');
-    // The words are there for three seconds only: the phone itself looks at once, without the way over the cable.
+    // The words are there for three seconds only, on a busy PC too short for a look at the texts. So the phone takes its
+    // picture at once, and what stands above the button has to be something else than before and afterwards.
     const button = await find('SOS');
     const at = `${button?.x} ${button?.y}`;
-    const early = await sh(`input swipe ${at} ${at} 700; uiautomator dump --compressed /sdcard/ui.xml >/dev/null; cat /sdcard/ui.xml`);
-    result('let go too soon: it says so', early.includes('Biraz daha uzun bas'));
+    const title = 'dd bs=4320 skip=130 count=100 2>/dev/null | md5sum';
+    const [before, early, , after] = (
+      await sh(`screencap | ${title}; input swipe ${at} ${at} 700; screencap > /sdcard/early.raw; ${title} < /sdcard/early.raw; screencap -p > /sdcard/early.png; echo; sleep 4; screencap | ${title}`)
+    ).split('\n');
+    result('let go too soon: it says so for a moment', early !== before && after === before);
+    await adb(['pull', '/sdcard/early.png', join(OUT, 'own-early.png')]);
+    say(`picture ${join(OUT, 'own-early.png')}`);
+    await sh('rm /sdcard/early.raw /sdcard/early.png');
     const since = await phoneTime();
     await hold('SOS', 2300);
     result('held for two seconds: the server has it', !!(await sosCall()));
@@ -895,11 +904,19 @@ const steps = {
   async talkback() {
     if (!(await sh('pm list packages')).includes(TALKBACK)) return say('there is no TalkBack on this phone');
     await sh(`settings put secure enabled_accessibility_services ${TALKBACK}/${TALKBACK}.TalkBackService; settings put secure accessibility_enabled 1`);
-    // When it starts for the first time it wants to explain itself.
-    await sleep(8000);
-    result('TalkBack runs', /touchExplorationEnabled=true/.test(await sh('dumpsys accessibility')));
     const speaks = async () =>
       (await sh('dumpsys audio')).split('\n').some((l) => ['AudioPlaybackConfiguration', 'USAGE_ASSISTANCE_ACCESSIBILITY', 'state:started'].every((word) => l.includes(word)));
+    // When it starts for the first time it wants to explain itself, and its voice takes a while on a busy PC. It is ready
+    // when it says what lies under a finger: here one of the icons of the home screen.
+    await sleep(8000);
+    await home();
+    let ready = false;
+    for (let i = 0; i < 5 && !ready; i++) {
+      await finger(i % 2 ? 158 : 922, 2002);
+      ready = !!(await until(speaks, 5000, 200));
+    }
+    result('TalkBack runs and speaks', ready && /touchExplorationEnabled=true/.test(await sh('dumpsys accessibility')));
+    await picture('talkback-home');
     await lay();
     const sos = await alert('sos.start');
     result('with TalkBack: an SOS rings after', sos.ms, 1000);

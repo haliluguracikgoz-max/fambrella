@@ -598,7 +598,7 @@ class SosDriverTest {
     @Test fun `an SOS of another device is ended on the server`() = story { w ->
         w.driver.end("from-the-tablet", SosEnd.Safe)
         pass(1)
-        assertEquals(listOf("0s end safe"), w.diary)
+        assertEquals(listOf("0s end safe", "0s over at the server"), w.diary)
     }
 
     @Test fun `what dart gets`() = story { w ->
