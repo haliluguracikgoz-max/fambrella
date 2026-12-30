@@ -1,10 +1,9 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
-import { LANGS, type Text } from '../../core/i18n.ts';
-import type { Words } from '../../core/notify.ts';
-import { plus } from '../../core/time.ts';
 import { placeAlerts, placeEvents, type PlaceRow } from '../../db/schema/index.ts';
+import { followersTo } from '../trips/told.ts';
+import { turnWords } from './words.ts';
 
 /** Somebody came or went. */
 export interface Turn {
@@ -20,6 +19,8 @@ export interface Turn {
 interface News extends Turn {
   eventId: string;
   seenBy: string[];
+  /** They follow a trip that ends here. */
+  followers: Set<string>;
 }
 
 /**
@@ -47,7 +48,9 @@ export async function tell(ctx: Ctx, member: Member, turns: Turn[]): Promise<voi
       .onConflictDoNothing()
       .returning({ id: placeEvents.id });
     if (!event) continue;
-    news.push({ ...turn, eventId: event.id, seenBy });
+    // Whoever follows a trip to this place hears of the arrival from the trip.
+    const followers = kind === 'arrive' ? await followersTo(ctx, memberId, place.id) : new Set<string>();
+    news.push({ ...turn, eventId: event.id, seenBy, followers });
 
     const readers = [memberId, ...seenBy];
     await ctx.feed.add({
@@ -55,7 +58,7 @@ export async function tell(ctx: Ctx, member: Member, turns: Turn[]): Promise<voi
       familyId,
       subjectId: memberId,
       data: { placeId: place.id, name: place.name, kind: place.kind },
-      visibleTo: readers,
+      visibleTo: followers.size > 0 ? seenBy.filter((id) => !followers.has(id)) : readers,
       once: `place:${event.id}`,
     });
     ctx.ws.toMembers(readers, { type: 'place.event', familyId, data: { id: event.id, memberId } });
@@ -106,7 +109,7 @@ async function notify(ctx: Ctx, member: Member, news: News[]): Promise<void> {
   for (const one of new Set(newest.values())) {
     const to: string[] = [];
     for (const receiver of family) {
-      if (newest.get(receiver.id) !== one) continue;
+      if (newest.get(receiver.id) !== one || one.followers.has(receiver.id)) continue;
       if ((await ctx.access.locationView(receiver, member)) === 'precise') to.push(receiver.id);
     }
     if (to.length === 0) continue;
@@ -117,7 +120,7 @@ async function notify(ctx: Ctx, member: Member, news: News[]): Promise<void> {
       to,
       about: member.id,
       channel: 'arrivals',
-      ...words(ctx, member, one),
+      ...turnWords(ctx, member, one.place, one),
       tag: `place:${member.id}`,
       link: `/member/${member.id}`,
       sound: 'arrive',
@@ -127,26 +130,4 @@ async function notify(ctx: Ctx, member: Member, news: News[]): Promise<void> {
       once: `place:${eventId}`,
     });
   }
-}
-
-const SENTENCES = {
-  home: { arrive: 'places.arrivedHome', leave: 'places.leftHome', standard: 'places.home' },
-  school: { arrive: 'places.arrivedSchool', leave: 'places.leftSchool', standard: 'places.school' },
-  work: { arrive: 'places.arrivedWork', leave: 'places.leftWork', standard: 'places.work' },
-} as const;
-
-/** "Zeynep okula vardı". A name the family gave never meets a suffix: "Zeynep vardı", and below "Spor salonu". */
-function words(ctx: Ctx, member: Member, { place, kind, at }: News): { title: Words; body: Words } {
-  const time: Text['params'] = {
-    time: at < plus(ctx.clock.now(), '-12h') ? { dateTime: at } : { time: at },
-  };
-  const params = { name: member.displayName };
-  const sentence = place.kind === 'other' ? null : SENTENCES[place.kind];
-  if (sentence && LANGS.some((lang) => ctx.t(lang, sentence.standard) === place.name)) {
-    return { title: { key: sentence[kind], params }, body: { key: 'places.at', params: time } };
-  }
-  return {
-    title: { key: kind === 'arrive' ? 'places.arrived' : 'places.left', params },
-    body: { key: 'places.placeAt', params: { place: place.name, ...time } },
-  };
 }

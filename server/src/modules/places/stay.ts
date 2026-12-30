@@ -227,6 +227,9 @@ export function cross(circle: Circle, stay: Stay | null, crossing: Crossing, bef
   return { ...stay, outsideAt, outsideWeight, leftAt: left ? outsideAt : null };
 }
 
+/** The earlier positions that `follow` needs when only a few new ones are looked at. */
+const RECENT = 10;
+
 /**
  * Whether somebody is at a place that did not exist when these positions came in. Their stay is not an arrival, because
  * nobody could have asked to hear of it.
@@ -234,6 +237,16 @@ export function cross(circle: Circle, stay: Stay | null, crossing: Crossing, bef
 export function lookBack(circle: Circle, fixes: Fix[]): Stay | null {
   let stay: Stay | null = null;
   for (const [i, fix] of fixes.entries())
-    stay = follow(circle, stay, fix, fixes.slice(Math.max(0, i - 10), i));
+    stay = follow(circle, stay, fix, fixes.slice(Math.max(0, i - RECENT), i));
   return stay && !stay.leftAt ? { ...stay, awayAt: null } : null;
+}
+
+/** The first stay that was more than passing by, or else one that may still become it. */
+export function firstStay(circle: Circle, fixes: Fix[]): Stay | null {
+  let stay: Stay | null = null;
+  for (const [i, fix] of fixes.entries()) {
+    stay = follow(circle, stay, fix, fixes.slice(Math.max(0, i - RECENT), i));
+    if (stay?.confirmedAt) return stay;
+  }
+  return stay && !stay.leftAt ? stay : null;
 }

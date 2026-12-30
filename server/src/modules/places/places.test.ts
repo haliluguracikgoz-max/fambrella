@@ -1,44 +1,21 @@
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 import type { Point } from '../../core/shapes.ts';
 import { plus } from '../../core/time.ts';
-import { members, notificationPrefs } from '../../db/schema/index.ts';
+import { notificationPrefs } from '../../db/schema/index.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 import { moved } from './geo.ts';
-import { lasts, record, type Leg, type Recorder } from './testing/tracks.ts';
+import { record } from './testing/tracks.ts';
+import { drive, HOME, leave, lie, SCHOOL, toSchool, travel, walk } from './testing/travel.ts';
 
 const kit = await createKit();
-
-const HOME: Point = { lat: 40.9821, lng: 29.0258 };
-const SCHOOL: Point = moved(HOME, 1800, 0);
 
 const home = { name: 'Ev', kind: 'home', ...HOME, radiusM: 150 };
 const school = { name: 'Okul', kind: 'school', ...SCHOOL, radiusM: 150 };
 
-const walk = (east: number, north: number): Leg => ({ to: [east, north], speed: 1.35, motion: 'walking' });
-const drive = (east: number, north: number, speed = 9): Leg => ({
-  to: [east, north],
-  speed,
-  motion: 'vehicle',
-});
-const lie = (wait: number): Leg => ({ wait, motion: 'still' });
-/** By bus from home to the school gate, and in. */
-const toSchool: Leg[] = [walk(60, 0), drive(1760, 0), walk(1800, 0)];
-
 /** As a reader in Istanbul sees it. */
 const clock = (at: Date | string, timeZone = 'Europe/Istanbul') =>
   new Date(at).toLocaleTimeString('tr', { timeZone, hour: '2-digit', minute: '2-digit' });
-
-/** The person moves, and their phone reports as it goes. Track positions are metres from home. */
-async function travel(who: TestMember, legs: Leg[], more: Partial<Recorder> = {}): Promise<void> {
-  const start = kit.clock.now();
-  for (const fix of record(legs, { start: HOME, at: start, ...more })) {
-    await kit.clock.to(fix.at);
-    await who.phone.post('/locations', { points: [fix], battery: null });
-  }
-  await kit.clock.to(plus(start, `${lasts(legs)}s`));
-}
 
 /** A family with a home and a school, in which Ayşe and Mehmet want to hear of Zeynep. */
 async function yilmaz() {
@@ -53,15 +30,6 @@ async function yilmaz() {
   }
   kit.clear();
   return { ayse, mehmet, zeynep, can, places };
-}
-
-/** What the family slice does when somebody leaves or is removed. */
-async function leave({ id, familyId, userId }: TestMember): Promise<void> {
-  await kit.ctx.db.transaction(async (tx) => {
-    await tx.update(members).set({ status: 'left' }).where(eq(members.id, id));
-    await kit.ctx.bus.emit('member.left', { familyId, memberId: id, userId });
-  });
-  await kit.settle();
 }
 
 const titles = (who: TestMember) => kit.pushes(who, 'place.event').map((push) => push.title);
@@ -188,13 +156,13 @@ describe('who wants to hear what', () => {
 describe('a school day', () => {
   test('is told once to those who asked, with the time it happened', async () => {
     const { ayse, mehmet, zeynep, can, places } = await yilmaz();
-    await travel(zeynep, [lie(1200)]);
+    await travel(kit, zeynep, [lie(1200)]);
     // She was at home already when the place was made or looked at first: that is no arrival.
     expect(titles(ayse)).toEqual([]);
     expect(await placeOf(ayse, zeynep)).toMatchObject({ id: places.home.id });
 
     const start = kit.clock.now();
-    await travel(zeynep, [...toSchool, lie(3600)]);
+    await travel(kit, zeynep, [...toSchool, lie(3600)]);
 
     for (const who of [ayse, mehmet]) {
       expect(titles(who)).toEqual(['Zeynep evden çıktı', 'Zeynep okula vardı']);
@@ -262,7 +230,7 @@ describe('a school day', () => {
         });
       }
     }
-    await travel(zeynep, [lie(60), ...toSchool, lie(300)]);
+    await travel(kit, zeynep, [lie(60), ...toSchool, lie(300)]);
     expect(titles(ayse)).toEqual(['Zeynep çıktı', 'Zeynep işe vardı']);
     expect(titles(john)).toEqual(['Zeynep left', 'Zeynep arrived at work']);
     const [came, left] = (await ayse.get('/place-events')).items;
@@ -276,7 +244,7 @@ describe('a school day', () => {
   test('whoever switched arrivals off hears nothing, but can read it', async () => {
     const { ayse, mehmet, zeynep } = await yilmaz();
     await kit.ctx.db.insert(notificationPrefs).values({ memberId: ayse.id, arrivals: false });
-    await travel(zeynep, [lie(60), ...toSchool, lie(300)]);
+    await travel(kit, zeynep, [lie(60), ...toSchool, lie(300)]);
     expect(titles(mehmet)).toHaveLength(2);
     expect(await eventsOf(ayse)).toEqual(['enter', 'exit']);
   });
@@ -285,7 +253,7 @@ describe('a school day', () => {
 describe('what is not an arrival', () => {
   test('the bus past the school', async () => {
     const { ayse, zeynep, can } = await yilmaz();
-    await travel(zeynep, [
+    await travel(kit, zeynep, [
       lie(60),
       drive(1700, 60),
       { wait: 60, motion: 'vehicle' },
@@ -299,7 +267,7 @@ describe('what is not an arrival', () => {
 
   test('a night at the edge of the circle, with positions that jump', async () => {
     const { ayse, zeynep } = await yilmaz();
-    await travel(zeynep, [walk(135, 0), lie(8 * 3600)], { accuracy: 20 });
+    await travel(kit, zeynep, [walk(135, 0), lie(8 * 3600)], { accuracy: 20 });
     await zeynep.phone.at(moved(HOME, 1900, 700), { accuracy: 1200 });
     await kit.clock.advance('15m');
     await zeynep.phone.at(moved(HOME, 500, 200), { accuracy: 70 });
@@ -311,7 +279,7 @@ describe('what is not an arrival', () => {
 
   test('a position somebody made up', async () => {
     const { ayse, zeynep } = await yilmaz();
-    await travel(zeynep, [lie(60)]);
+    await travel(kit, zeynep, [lie(60)]);
     await zeynep.phone.at(SCHOOL, { mock: true });
     await kit.clock.advance('10m');
     await zeynep.phone.at(SCHOOL, { mock: true });
@@ -414,13 +382,13 @@ describe('messages of the phone about a circle', () => {
 describe('sharing decides who may know', () => {
   test('switched off halfway for one, she arrives for the other only', async () => {
     const { ayse, mehmet, zeynep, can } = await yilmaz();
-    await travel(zeynep, [lie(60), walk(60, 0), drive(900, 0)]);
+    await travel(kit, zeynep, [lie(60), walk(60, 0), drive(900, 0)]);
     expect(titles(ayse)).toEqual(['Zeynep evden çıktı']);
     await zeynep.share([ayse], { mode: 'off' });
     await zeynep.share([can], { mode: 'approximate' });
     kit.clear();
 
-    await travel(zeynep, [drive(860, 0), walk(900, 0), lie(1200)], { start: moved(HOME, 900, 0) });
+    await travel(kit, zeynep, [drive(860, 0), walk(900, 0), lie(1200)], { start: moved(HOME, 900, 0) });
     expect(titles(mehmet)).toEqual(['Zeynep okula vardı']);
     for (const who of [ayse, can]) {
       expect(kit.pushes(who)).toEqual([]);
@@ -442,17 +410,17 @@ describe('sharing decides who may know', () => {
 
     // But that she leaves, Ayşe sees like everybody else.
     kit.clear();
-    await travel(zeynep, [walk(600, 0), lie(300)], { start: SCHOOL });
+    await travel(kit, zeynep, [walk(600, 0), lie(300)], { start: SCHOOL });
     expect(titles(ayse)).toEqual(['Zeynep okuldan çıktı']);
   });
 
   test('switched off for everybody, nobody knows afterwards where she was meanwhile', async () => {
     const { ayse, mehmet, zeynep, can } = await yilmaz();
-    await travel(zeynep, [lie(600)]);
+    await travel(kit, zeynep, [lie(600)]);
     expect(await placeOf(ayse, zeynep)).toMatchObject({ name: 'Ev' });
     await zeynep.share([ayse, mehmet, can], { mode: 'off' });
     kit.clear();
-    await travel(zeynep, [...toSchool, lie(3600)]);
+    await travel(kit, zeynep, [...toSchool, lie(3600)]);
     await zeynep.share([ayse, mehmet, can], { mode: 'precise' });
     const since = kit.clock.now();
     expect(await placeOf(ayse, zeynep)).toBeNull();
@@ -470,7 +438,7 @@ describe('sharing decides who may know', () => {
     const { ayse, mehmet, zeynep } = await yilmaz();
     await zeynep.share([mehmet], { mode: 'off' });
     kit.clear();
-    await travel(zeynep, [lie(60), ...toSchool, lie(300)]);
+    await travel(kit, zeynep, [lie(60), ...toSchool, lie(300)]);
     expect(titles(ayse)).toHaveLength(2);
     expect(kit.pushes(mehmet)).toEqual([]);
     await zeynep.share([mehmet], { mode: 'precise' });
@@ -478,7 +446,7 @@ describe('sharing decides who may know', () => {
     await zeynep.phone.at(SCHOOL);
     await kit.clock.advance('10m');
     expect(kit.pushes(mehmet)).toEqual([]);
-    await travel(zeynep, [walk(600, 0), lie(300)], { start: SCHOOL });
+    await travel(kit, zeynep, [walk(600, 0), lie(300)], { start: SCHOOL });
     expect(titles(mehmet)).toEqual(['Zeynep okuldan çıktı']);
   });
 
@@ -491,7 +459,7 @@ describe('sharing decides who may know', () => {
     const [me] = (await kit.ctx.access.family(john.familyId)).filter((one) => one.userId === zeynep.userId);
     await john.put(`/places/${id}/alerts`, { items: [{ memberId: me?.id, onArrive: true, onLeave: true }] });
     kit.clear();
-    await travel(zeynep, [lie(60), ...toSchool, lie(300)]);
+    await travel(kit, zeynep, [lie(60), ...toSchool, lie(300)]);
     expect(titles(ayse)).toEqual(['Zeynep evden çıktı', 'Zeynep okula vardı']);
     expect(kit.pushes(john).map((push) => push.body)).toEqual([expect.stringMatching(/^Tennis, saat/)]);
     expect(await eventsOf(john)).toEqual(['enter']);
@@ -501,7 +469,7 @@ describe('sharing decides who may know', () => {
 describe('a phone without internet', () => {
   test('tells everything later: the list knows all of it, the notification only what is still true', async () => {
     const { ayse, zeynep, places } = await yilmaz();
-    await travel(zeynep, [lie(60)]);
+    await travel(kit, zeynep, [lie(60)]);
     const track = record([...toSchool, lie(3 * 3600), walk(1200, 0), lie(1200)], {
       start: HOME,
       at: kit.clock.now(),
@@ -527,7 +495,7 @@ describe('a phone without internet', () => {
 describe('places that change', () => {
   test('a new place knows who is there, and since when, without telling anybody', async () => {
     const { ayse, zeynep } = await kit.family({ members: { ayse: 'owner', zeynep: 'child' } });
-    await travel(zeynep, [walk(1800, 0), lie(3600)]);
+    await travel(kit, zeynep, [walk(1800, 0), lie(3600)]);
     kit.clear();
     const { id } = await ayse.post('/places', school);
     const place = await placeOf(ayse, zeynep);
@@ -560,7 +528,7 @@ describe('places that change', () => {
 
   test('moved away, she is no longer there; moved back, she is again; deleted, it is as if it had never been', async () => {
     const { ayse, zeynep, places } = await yilmaz();
-    await travel(zeynep, [lie(3600)]);
+    await travel(kit, zeynep, [lie(3600)]);
     kit.clear();
     await ayse.patch(`/places/${places.home.id}`, moved(HOME, 3000, 0));
     expect(await placeOf(ayse, zeynep)).toBeNull();
@@ -580,7 +548,7 @@ describe('places that change', () => {
   test('of two circles inside each other the smaller one says where she is', async () => {
     const { ayse, zeynep } = await yilmaz();
     await ayse.post('/places', { ...home, name: 'Mahalle', kind: 'other', radiusM: 900 });
-    await travel(zeynep, [lie(3600)]);
+    await travel(kit, zeynep, [lie(3600)]);
     expect(await placeOf(ayse, zeynep)).toMatchObject({ name: 'Ev' });
   });
 });
@@ -588,16 +556,16 @@ describe('places that change', () => {
 describe('whoever leaves the family', () => {
   test('is not followed any more and hears nothing', async () => {
     const { ayse, mehmet, zeynep, can } = await yilmaz();
-    await travel(zeynep, [lie(60), walk(60, 0), drive(900, 0)]);
-    await leave(mehmet);
+    await travel(kit, zeynep, [lie(60), walk(60, 0), drive(900, 0)]);
+    await leave(kit, mehmet);
     kit.clear();
-    await travel(zeynep, [drive(860, 0), walk(900, 0), lie(600)], { start: moved(HOME, 900, 0) });
+    await travel(kit, zeynep, [drive(860, 0), walk(900, 0), lie(600)], { start: moved(HOME, 900, 0) });
     expect(titles(ayse)).toEqual(['Zeynep okula vardı']);
     expect(kit.pushes(mehmet, 'place.event')).toEqual([]);
     expect(kit.events(mehmet, 'place.event')).toEqual([]);
     expect((await zeynep.get('/places/alerts')).aboutMe).toHaveLength(2);
 
-    await leave(zeynep);
+    await leave(kit, zeynep);
     expect(await eventsOf(can)).toEqual([]);
     expect((await ayse.get('/places/alerts')).items).toEqual([]);
     await ayse.get('/place-events', { memberId: zeynep.id }).fails('not_found');
@@ -606,7 +574,7 @@ describe('whoever leaves the family', () => {
 
 test('arrivals are kept for 90 days', async () => {
   const { ayse, zeynep } = await yilmaz();
-  await travel(zeynep, [lie(60), ...toSchool, lie(300)]);
+  await travel(kit, zeynep, [lie(60), ...toSchool, lie(300)]);
   await kit.clock.jump('89d');
   await kit.ctx.cleanup.start();
   await kit.clock.advance('1h');
@@ -618,7 +586,7 @@ test('arrivals are kept for 90 days', async () => {
 
 test('the export holds the places somebody made and where they were', async () => {
   const { ayse, zeynep } = await yilmaz();
-  await travel(zeynep, [lie(60), ...toSchool, lie(300)]);
+  await travel(kit, zeynep, [lie(60), ...toSchool, lie(300)]);
   expect((await kit.ctx.privacy.export(ayse.userId)).places).toMatchObject({
     created: [{ name: 'Ev' }, { name: 'Okul' }],
     visits: [],
