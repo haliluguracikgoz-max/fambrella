@@ -1,10 +1,12 @@
-import { and, arrayContains, asc, desc, eq, lt, or, sql } from 'drizzle-orm';
+import { and, arrayContains, asc, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { metresBetween } from '../../core/geo.ts';
+import type { PresencePart } from '../../core/presence.ts';
 import { page, readCursor } from '../../core/shapes.ts';
 import { placeEvents, places, placeVisits, type PlaceRow } from '../../db/schema/index.ts';
+import { beliefsOf, isThere, showPresence } from './pictures.ts';
 import type { EventQuery, NewPlace, Place, PlaceChange, PlaceEvent } from './shapes.ts';
 import { peopleAt, survey } from './visits.ts';
 
@@ -51,7 +53,12 @@ export async function addPlace(ctx: Ctx, me: Member, { id, ...wanted }: NewPlace
       .values({ ...(id && { id }), ...wanted, ...made })
       .onConflictDoNothing()
       .returning();
-    if (!place) throw new AppError('not_found');
+    if (!place) {
+      // Perhaps the same one came twice at the same moment. Otherwise the id belongs to another family.
+      const twin = (await placesOf(ctx, me.familyId)).find((other) => other.id === id);
+      if (twin) return twin;
+      throw new AppError('not_found');
+    }
     await survey(ctx, place);
     await ctx.feed.add({
       type: 'place.added',
@@ -120,7 +127,7 @@ async function announce(
   const everybody = family.map((member) => member.id);
   ctx.ws.toMembers(everybody, { type: 'place.changed', familyId, data: { id } });
   if (moved) await ctx.deviceConfig.touch(family.map((member) => member.userId));
-  for (const { userId } of people) await ctx.presence.changed(userId);
+  await showPresence(ctx, people);
 }
 
 export async function eventsOf(ctx: Ctx, me: Member, query: EventQuery) {
@@ -162,8 +169,9 @@ export async function eventsOf(ctx: Ctx, me: Member, query: EventQuery) {
 }
 
 /** Where each of these members is now. Of places inside each other the smallest: "Okul", not "Mahalle". */
-export async function whereabouts(ctx: Ctx, members: Member[]) {
-  const ids = sql.param(members.map((member) => member.id));
+export async function whereabouts(ctx: Ctx, members: Member[]): Promise<Map<string, PresencePart>> {
+  const memberIds = members.map((member) => member.id);
+  const ids = sql.param(memberIds);
   const rows = await ctx.db
     .select({
       memberId: placeVisits.memberId,
@@ -177,7 +185,37 @@ export async function whereabouts(ctx: Ctx, members: Member[]) {
       sql`${placeVisits.memberId} = any(${ids}::uuid[]) and ${placeVisits.leftAt} is null and ${placeVisits.confirmedAt} is not null`,
     )
     .orderBy(desc(places.radiusM), asc(placeVisits.enteredAt));
-  return new Map(rows.map(({ memberId, place, since }) => [memberId, { place: { ...place, since } }]));
+  const found = new Map<string, PresencePart>(
+    rows.map(({ memberId, place, since }) => [memberId, { place: { ...place, since } }]),
+  );
+  for (const [memberId, believed] of await believedPlaces(ctx, memberIds)) {
+    found.set(memberId, { ...found.get(memberId), believed });
+  }
+  return found;
+}
+
+/** The same for whoever still believes something else, by member and viewer. */
+async function believedPlaces(ctx: Ctx, memberIds: string[]) {
+  const found = new Map<string, Map<string, NonNullable<PresencePart['place']> | null>>();
+  const beliefs = await beliefsOf(ctx, memberIds);
+  if (beliefs.length === 0) return found;
+  const placeIds = beliefs.flatMap(({ stays }) => [...stays.keys()]);
+  const rows = await ctx.db
+    .select()
+    .from(places)
+    .where(inArray(places.id, placeIds))
+    .orderBy(asc(places.radiusM));
+  for (const { memberId, viewerId, stays } of beliefs) {
+    const place = rows.find(({ id }) => isThere(stays.get(id)));
+    const since = place && stays.get(place.id)?.enteredAt;
+    const byViewer = found.get(memberId) ?? new Map();
+    byViewer.set(
+      viewerId,
+      place && since ? { id: place.id, name: place.name, kind: place.kind, since } : null,
+    );
+    found.set(memberId, byViewer);
+  }
+  return found;
 }
 
 /** The circles a phone watches by itself, the nearest first, because a phone may not have room for all. */

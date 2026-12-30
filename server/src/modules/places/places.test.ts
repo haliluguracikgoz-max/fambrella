@@ -82,6 +82,13 @@ describe('the list of places', () => {
     expect(await ayse.post('/places', { ...home, id, name: 'Yuva' })).toEqual(first);
     expect(kit.events(can, 'feed.added')).toHaveLength(1);
     await john.post('/places', { ...home, id }).fails('not_found');
+
+    // Also at the same moment, when the first answer is not there yet.
+    const twin = { ...school, id: randomUUID() };
+    const [one, other] = await Promise.all([ayse.post('/places', twin), ayse.post('/places', twin)]);
+    expect(one).toMatchObject(twin);
+    expect(other).toEqual(one);
+    expect(kit.events(can, 'feed.added')).toHaveLength(2);
   });
 
   test('a circle that would miss arrivals, a place without a name and a fifty-first are refused', async () => {
@@ -277,6 +284,18 @@ describe('what is not an arrival', () => {
     expect(await eventsOf(can)).toEqual(['exit']);
     expect(await placeOf(ayse, zeynep)).toBeNull();
   });
+
+  test.each([250, 90_000, -90_000])(
+    'a walk past the school with a clock that is %i ms ahead',
+    async (aheadMs) => {
+      const { ayse, zeynep } = await yilmaz();
+      await travel(kit, zeynep, [lie(1200), walk(2300, 0)], { aheadMs });
+      expect(titles(ayse)).toEqual(['Zeynep evden çıktı']);
+      // The same phone, when she stays there.
+      await travel(kit, zeynep, [walk(-500, 0), lie(300)], { start: moved(HOME, 2300, 0), aheadMs });
+      expect(titles(ayse)).toEqual(['Zeynep evden çıktı', 'Zeynep okula vardı']);
+    },
+  );
 
   test('a night at the edge of the circle, with positions that jump', async () => {
     const { ayse, zeynep } = await yilmaz();

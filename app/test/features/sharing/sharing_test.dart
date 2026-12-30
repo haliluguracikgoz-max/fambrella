@@ -64,7 +64,7 @@ void main() {
       expect(find.text('Seni 5 kişi görüyor'), findsWidgets);
       expect(app.path, Links.sharing);
       await tester.settle();
-      expect(find.text('Yaklaşık'), findsOneWidget);
+      expect(find.text('Yaklaşık konum'), findsOneWidget);
       expect(changesOf(app), [
         [
           'nermin',
@@ -164,7 +164,10 @@ void main() {
       app,
     ) async {
       app.phone.location.setState(
-        const TrackingState(TrackingMode.paused, PauseReason.permission),
+        const TrackingState(
+          TrackingMode.paused,
+          reason: PauseReason.permission,
+        ),
       );
       await app.open(tester, path: Links.sharing);
       await tester.settle();
@@ -178,7 +181,7 @@ void main() {
       app.phone.location.setState(
         const TrackingState(
           TrackingMode.still,
-          PauseReason.backgroundPermission,
+          reason: PauseReason.backgroundPermission,
         ),
       );
       await tester.settle();
@@ -193,7 +196,10 @@ void main() {
 
       await app.phone.core.resume();
       app.phone.location.setState(
-        const TrackingState(TrackingMode.paused, PauseReason.permission),
+        const TrackingState(
+          TrackingMode.paused,
+          reason: PauseReason.permission,
+        ),
       );
       await tester.settle();
       await tester.tap(find.text('Konuma izin ver'));
@@ -225,7 +231,7 @@ void main() {
       await tester.pump();
       expect(isActive(tester, 'Tam konum paylaş'), isFalse);
 
-      await tester.tap(find.text('Yaklaşık'));
+      await tester.tap(find.text('Yaklaşık konum'));
       await tester.settle();
       expect(isActive(tester, 'Yaklaşık konum paylaş'), isTrue);
       await tester.tap(find.text('1 saat'));
@@ -233,7 +239,7 @@ void main() {
       await tester.tap(find.text('Kapalı'));
       await tester.settle();
       expect(isActive(tester, '1 saat kapat'), isTrue);
-      await tester.tap(find.text('Yaklaşık'));
+      await tester.tap(find.text('Yaklaşık konum'));
       await tester.settle();
       await tester.tap(find.text('Akşama kadar'));
       await tester.settle();
@@ -357,7 +363,7 @@ void main() {
       await app.open(tester, path: '/sharing/ayse');
       await tester.settle();
       expect(find.text(hear), findsNothing);
-      await tester.tap(find.text('Yaklaşık'));
+      await tester.tap(find.text('Yaklaşık konum'));
       await tester.settle();
       expect(find.text(hear), findsOneWidget);
       await tester.tap(find.text('Tam konum'));

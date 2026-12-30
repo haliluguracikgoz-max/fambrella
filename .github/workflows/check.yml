@@ -105,6 +105,9 @@ jobs:
         working-directory: server
       - name: Many families at once
         run: node tool/sim/load.mjs
+      - name: Phones that only hold their connection
+        if: always()
+        run: node server/scripts/connections.mjs
 
   # The website needs only Node, there is nothing to install.
   site:

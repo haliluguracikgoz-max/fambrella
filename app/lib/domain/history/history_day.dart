@@ -153,10 +153,14 @@ class HistoryDay {
       part.from.difference(day) <= _silence;
 
   /// Whether somebody was still there when the day ended, or is there now.
-  bool goesOn(DayPart part) =>
-      part is Stay &&
-      part == known.last &&
-      _end.difference(part.to) <= _silence;
+  bool goesOn(DayPart part) => part is Stay && part == latest;
+
+  /// What went on until the end of the day, or goes on now. Null when nothing has been
+  /// heard for too long.
+  DayPart? get latest =>
+      known.isNotEmpty && _end.difference(known.last.to) <= _silence
+      ? known.last
+      : null;
 
   /// Where somebody was from the first to the last minute, with nothing unknown.
   Stay? get wholeDay => switch (known) {

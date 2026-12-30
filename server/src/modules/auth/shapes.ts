@@ -37,6 +37,14 @@ export const SignIn = z.object({
 });
 export type SignIn = z.output<typeof SignIn>;
 
+/** From the website. `families`: those the person owns with others go along. */
+export const Deletion = z.object({
+  email: EmailAddress,
+  code: Code,
+  families: z.literal('delete').optional(),
+});
+export type Deletion = z.output<typeof Deletion>;
+
 export const RefreshToken = z.object({ refreshToken: z.string().max(200) });
 
 export const Tokens = z.object({ accessToken: z.string(), accessExpiresAt: Time, refreshToken: z.string() });
