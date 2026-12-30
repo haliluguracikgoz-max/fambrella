@@ -78,7 +78,7 @@ If you no longer have the old phone, open **Devices** in **Settings** and sign i
 
 ### How do I add or remove a family member? {#members}
 
-Only the owner of the family and the admins can do this. In the list of family members, tap **Invite someone**, then send the link, show the QR code or read out the six-character code. The invitation can be used once and expires after 48 hours.
+Only the owner of the family and the admins can do this. In the list of family members, tap **Invite somebody**, then send the link, show the QR code or read out the six-character code. The invitation can be used once and expires after 48 hours.
 
 To remove someone, tap their name in the list, then the three dots and **Remove from the family**. They’ll be told. Anyone can also leave the family themselves; the owner has to hand it over to someone else first.
 
