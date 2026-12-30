@@ -64,7 +64,7 @@ export interface Server {
 export function createServer(parts: Parts): Server {
   const { env, log, clock, steady, mail, files, maxConnections = 20, dev = null } = parts;
   const database = openDatabase(env.DATABASE_URL, log, { maxConnections });
-  const { db, afterCommit } = database;
+  const { db, afterCommit, reading } = database;
   const jobs = createJobs({ database, clock, log });
   const ctx = {
     env,
@@ -72,6 +72,7 @@ export function createServer(parts: Parts): Server {
     clock,
     db,
     afterCommit,
+    reading,
     jobs,
     background: createBackground((error) => log.error({ err: error }, 'work in the background failed')),
     bus: createBus(database, log),

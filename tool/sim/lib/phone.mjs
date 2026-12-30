@@ -234,10 +234,13 @@ export class Phone {
     }
   }
 
-  /** For what the phone does by itself: nobody waits for it, so a refusal is only noted. */
+  /**
+   * For what the phone does by itself: nobody waits for it, so a refusal is only noted. That it is signed out is news and
+   * no refusal, and this is one way to learn it.
+   */
   #quietly(call) {
     return call.catch((error) => {
-      if (!(error instanceof NoAnswer)) this.refusals.push(error.message);
+      if (!(error instanceof NoAnswer || this.signedOut)) this.refusals.push(error.message);
     });
   }
 
@@ -451,10 +454,12 @@ export class Phone {
   }
 
   /** One position to the server, if this phone reports at all. */
-  async report({ source, at = this.iso(), anyway = false } = {}) {
+  async report({ source, at, anyway = false } = {}) {
     const allowed = !this.paused && (this.config?.tracking.enabled || this.live || this.emergency);
     if (!this.place || !(allowed || anyway)) return;
     const reason = this.emergency ? 'sos' : this.live ? 'live' : this.place.motion === 'still' ? 'still' : 'moving';
+    // The server sets the clock of the phone by some milliseconds now and then, but a later position is never older.
+    at ??= iso(Math.max(this.now(), (this.#lastReport?.at ?? 0) + 1));
     this.#lastReport = { ...this.place, at: Date.parse(at) };
     this.#points.push({ at, ...this.place, source: source ?? reason, mock: false });
     await this.#flush();

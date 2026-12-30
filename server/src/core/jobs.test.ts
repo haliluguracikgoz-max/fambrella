@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { afterEach, describe, expect, test } from 'vitest';
 import { jobs as table, users } from '../db/schema/index.ts';
 import { createKit } from '../testing/kit.ts';
@@ -134,6 +134,18 @@ describe('jobs', () => {
 
     await Promise.all([kit.server.jobs.runDue(), other.runDue()]);
     expect(seen.sort()).toEqual(Array.from({ length: 20 }, (_, i) => `shared:${i}`).sort());
+  });
+
+  test('no more are taken than asked for, however small PostgreSQL believes the table to be', async () => {
+    const more = ['one', 'two', 'three', 'four', 'five', 'six'];
+    await ctx.db.delete(table);
+    await plan('zero', '0s');
+    await ctx.db.execute(sql`analyze ${table}`);
+    for (const key of more) await plan(key, '0s');
+
+    // What is taken and not run stays away for a minute, and the test clock would creep towards it.
+    expect(await kit.server.jobs.runDue()).toBe(1 + more.length);
+    expect(done.toSorted()).toEqual(['zero', ...more].toSorted());
   });
 
   test('what a dead server had begun is taken over at once, and what it does after that counts no more', async () => {

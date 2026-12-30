@@ -1,5 +1,5 @@
 {
   "@@locale": "tr",
   "closeTitle": "{whose, select, mine{Senin için önce kim haber alsın?} other{{name} için önce kim haber alsın?}}",
-  "closeNobody": "Kimse seçili değilse bütün aile haber alır"
+  "closeNobody": "Kimse seçili değilse önce ailenin bir yetişkini haber alır"
 }
