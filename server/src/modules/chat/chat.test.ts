@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import type { Json } from '../../testing/client.ts';
 import { createKit } from '../../testing/kit.ts';
 import { conversation, joinLater, leave, openWith, read, say, text } from './testing.ts';
+import { directId } from './view.ts';
 
 const kit = await createKit();
 
@@ -212,7 +213,6 @@ describe('private conversations', () => {
     const { ayse, mehmet, can } = await kit.family({
       members: { ayse: 'owner', mehmet: 'adult', can: 'child' },
     });
-    // The app makes this id by itself, so it can open the page without internet.
     const id = await openWith(ayse, mehmet);
     expect(await openWith(mehmet, ayse)).toBe(id);
     expect(id).toMatch(/^.{8}-.{4}-5.{3}-[89ab].{3}-.{12}$/);
@@ -239,6 +239,38 @@ describe('private conversations', () => {
     ]) {
       await attempt.fails('not_found');
     }
+  });
+
+  test('whoever has no internet can write to somebody for the first time', async () => {
+    const { ayse, mehmet, can } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'adult', can: 'child' },
+    });
+    // The phone makes the id by itself, and we see whom it means.
+    const id = directId(mehmet.id, ayse.id);
+    expect(await read(ayse, id)).toEqual([]);
+    await say(ayse, id, 'Anahtarı unuttum');
+
+    expect(await read(mehmet, id)).toEqual(['Anahtarı unuttum']);
+    expect(await openWith(mehmet, ayse)).toBe(id);
+    await can.get(`/conversations/${id}/messages`).fails('not_found');
+    // Somebody can be blocked before the first word.
+    expect(await can.patch(`/conversations/${directId(can.id, mehmet.id)}`, { blocked: true })).toMatchObject(
+      {
+        kind: 'direct',
+        blocked: true,
+      },
+    );
+
+    const neverMet = directId(ayse.id, can.id);
+    await leave(kit, can);
+    await ayse.get(`/conversations/${neverMet}/messages`).fails('not_found');
+    await ayse.get(`/conversations/${directId(ayse.id, ayse.id)}/messages`).fails('not_found');
+  });
+
+  test('the id of a pair never changes, because the app makes it too', () => {
+    const [one, other] = ['0b0e7a52-31c4-4d0a-8d8e-5a3f1c2b4d6f', 'f2c1d3e4-5a6b-4c7d-9e8f-102938475665'];
+    expect(directId(one, other)).toBe('8d1e9e2f-fc22-57dd-9a0b-2e88c89d0c32');
+    expect(directId(other, one)).toBe(directId(one, other));
   });
 
   test('not with oneself and not with somebody from another family', async () => {

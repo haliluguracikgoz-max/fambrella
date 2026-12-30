@@ -36,14 +36,16 @@ export interface View {
   people: Person[];
 }
 
-/** The id of the conversation of two members, as in RFC 9562, version 5. The app makes the same one. */
-export function directId(familyId: string, one: string, other: string): string {
+/** The namespace of `directId`. It never changes, the app has the same one. */
+const PAIRS = Buffer.from('5b0f6c0e7d3a4c1e9a52c8f1d6e4b793', 'hex');
+
+/**
+ * The id of the conversation of two members: a UUID of version 5 (RFC 9562) over "smaller:larger". The app makes it as
+ * well, so that somebody without internet can already write to a person for the first time.
+ */
+export function directId(one: string, other: string): string {
   const [a = '', b = ''] = [one, other].sort();
-  const hash = createHash('sha1')
-    .update(Buffer.from(familyId.replaceAll('-', ''), 'hex'))
-    .update(`${a}:${b}`)
-    .digest()
-    .subarray(0, 16);
+  const hash = createHash('sha1').update(PAIRS).update(`${a}:${b}`).digest().subarray(0, 16);
   hash.writeUInt8((hash.readUInt8(6) & 0x0f) | 0x50, 6);
   hash.writeUInt8((hash.readUInt8(8) & 0x3f) | 0x80, 8);
   return hash.toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
@@ -97,6 +99,20 @@ export async function look(ctx: Ctx, me: Member, row: ConversationRow): Promise<
   return { row, mine, people };
 }
 
+/** The one of the family and that of every two members exist from the moment somebody asks for them. */
+async function begin(ctx: Ctx, { id: myId, familyId }: Member, id: string): Promise<boolean> {
+  const row = { id, familyId, createdAt: ctx.clock.now() };
+  const add = async (values: typeof conversations.$inferInsert) => {
+    await ctx.db.insert(conversations).values(values).onConflictDoNothing();
+    return true;
+  };
+  if (id === familyId) return add({ ...row, kind: 'family' });
+  const other = (await ctx.access.family(familyId)).find((one) => directId(one.id, myId) === id);
+  if (!other || other.id === myId) return false;
+  const [memberA, memberB] = [myId, other.id].sort();
+  return add({ ...row, kind: 'direct', memberA, memberB });
+}
+
 /**
  * The conversation with this id, for somebody who is in it. For everybody else there is none. With `lock` others who
  * write or change something in it wait until this transaction is over.
@@ -110,12 +126,7 @@ export async function enter(ctx: Ctx, me: Member, id: string, { lock = false } =
     return (lock ? await query.for('update') : await query)[0];
   };
   let row = await find();
-  // The one of the family exists from the moment somebody asks for it.
-  if (!row && id === me.familyId) {
-    const family = { id, familyId: id, kind: 'family' as const, createdAt: ctx.clock.now() };
-    await ctx.db.insert(conversations).values(family).onConflictDoNothing();
-    row = await find();
-  }
+  if (!row && (await begin(ctx, me, id))) row = await find();
   if (!row) throw new AppError('not_found');
   return look(ctx, me, row);
 }

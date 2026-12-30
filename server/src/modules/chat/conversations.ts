@@ -76,14 +76,7 @@ export async function conversationsOf(ctx: Ctx, me: Member): Promise<Conversatio
 export async function openDirect(ctx: Ctx, me: Member, memberId: string): Promise<Conversation> {
   if (memberId === me.id) throw new AppError('invalid_request');
   const other = await ctx.access.member(me, memberId);
-  const [memberA = '', memberB = ''] = [me.id, other.id].sort();
-  const id = directId(me.familyId, memberA, memberB);
-  const { familyId } = me;
-  await ctx.db
-    .insert(conversations)
-    .values({ id, familyId, kind: 'direct', memberA, memberB, createdAt: ctx.clock.now() })
-    .onConflictDoNothing();
-  const view = await enter(ctx, me, id);
+  const view = await enter(ctx, me, directId(me.id, other.id));
   return toConversation(ctx, view, await newest(ctx, view));
 }
 
