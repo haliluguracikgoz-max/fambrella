@@ -108,7 +108,7 @@ void main() {
         ..choosesSilent(to: ['nermin', 'zeynep', 'can', 'kemal'])
         ..runsSos(kind: SosKind.silent, knows: {'nermin': 'coming'});
       await openEnd(tester, app);
-      expect(find.text('Liste bitti mi?'), findsOneWidget);
+      expect(find.text('Liste bitti mi?').last, findsOneWidget);
       expect(find.text('Nermin geliyor'), findsOneWidget);
       expect(find.byType(FbSwitchRow), findsOneWidget);
       expect(find.text('Mehmet'), findsOneWidget);

@@ -57,6 +57,7 @@ void main() {
     expect(isCalled(app), isFalse);
     expect(find.text(app.l10n.sosHoldLonger), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
     expect(find.text(app.l10n.sosHoldLonger), findsNothing);
   });
 

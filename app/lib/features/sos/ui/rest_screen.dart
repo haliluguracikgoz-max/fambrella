@@ -65,11 +65,7 @@ class _RestScreenState extends ConsumerState<RestScreen> {
         size: FbShelter.size,
         onHeld: () => unawaited(startSos(context, ref)),
         onReleasedEarly: _explain,
-        child: Text(
-          l10n.coreSos,
-          textScaler: TextScaler.noScaling,
-          style: t.display.copyWith(fontSize: 60, height: 1).tinted(c.onSos),
-        ),
+        child: SosWord(color: c.onSos),
       ),
       foot: Column(
         children: [
@@ -90,6 +86,26 @@ class _RestScreenState extends ConsumerState<RestScreen> {
       ),
     );
   }
+}
+
+/// The three letters on the large button.
+class SosWord extends StatelessWidget {
+  const SosWord({required this.color, super.key});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    context.l10n.coreSos,
+    textScaler: TextScaler.noScaling,
+    style: context.type.display.copyWith(
+      fontSize: 64,
+      height: 1,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.5,
+      color: color,
+    ),
+  );
 }
 
 /// The page that starts a silent SOS.

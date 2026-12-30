@@ -56,7 +56,7 @@ OwnNews ownNews(WidgetRef ref, SosProgress progress, DateTime now) {
   );
 }
 
-/// Whether this person has already tried what an SOS is like, or did not want to.
+/// Whether this person knows what an SOS is like: tried it, did not want to, or needed it.
 final hasTriedSosProvider = NotifierProvider<HasTriedSos, bool>(
   HasTriedSos.new,
 );
@@ -67,15 +67,18 @@ class HasTriedSos extends Notifier<bool> {
   @override
   bool build() {
     ref.watch(accountKeyProvider);
-    // Whoever has needed it needs no practice.
-    ref.listen(ownSosProvider, (_, now) {
-      if (now.valueOrNull != null && !state) done();
-    });
-    return ref.watch(settingsStoreProvider)[_key] == 'yes';
+    final isRunning = ref.watch(
+      ownLoudSosProvider.select((running) => running != null),
+    );
+    if (isRunning) _remember();
+    return isRunning || ref.watch(settingsStoreProvider)[_key] == 'yes';
   }
 
   void done() {
     state = true;
-    unawaited(ref.read(settingsStoreProvider).set(_key, 'yes'));
+    _remember();
   }
+
+  void _remember() =>
+      unawaited(ref.read(settingsStoreProvider).set(_key, 'yes'));
 }

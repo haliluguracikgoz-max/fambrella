@@ -18,6 +18,8 @@ class RunningPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final number = ref.watch(emergencyNumberProvider).valueOrNull ?? '112';
+    // From now on nobody has to practise.
+    ref.watch(hasTriedSosProvider);
     return ScreenOn(
       child: FbLiveBuilder(
         every: const Duration(seconds: 1),

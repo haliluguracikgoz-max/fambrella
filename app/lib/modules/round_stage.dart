@@ -130,7 +130,7 @@ class RoundStage extends StatelessWidget {
       note: foot != null && note == null
           ? null
           : Padding(
-              padding: const EdgeInsets.fromLTRB(40, 16, 40, 12),
+              padding: const EdgeInsets.fromLTRB(40, 4, 40, 12),
               // The place of two lines is always free, so that nothing jumps when there
               // is something to say.
               child: ConstrainedBox(

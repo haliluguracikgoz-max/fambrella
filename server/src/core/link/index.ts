@@ -163,7 +163,10 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
           ({ id, deviceId, priority }) => priority === 'critical' || hub.isOut(deviceId, id),
         );
         await ctx.afterCommit(() => dropped.forEach(({ id, deviceId }) => hub.settle(deviceId, [id])));
-        const have = [...(await envelopes.delivered(memberIds, tag)), ...mayHaveIt.map(({ userId }) => userId)];
+        const have = [
+          ...(await envelopes.delivered(memberIds, tag)),
+          ...mayHaveIt.map(({ userId }) => userId),
+        ];
         await link.send(have, {
           type: 'cancel',
           priority: 'high',

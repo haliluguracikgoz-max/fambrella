@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fambrella/features/sos/data/own_news.dart';
 import 'package:fambrella/features/sos/data/own_sos.dart';
+import 'package:fambrella/features/sos/ui/rest_screen.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -128,13 +129,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
             color: c.card,
             border: Border.all(color: c.line, width: 2),
           ),
-          child: Text(
-            l10n.coreSos,
-            textScaler: TextScaler.noScaling,
-            style: context.type.display
-                .copyWith(fontSize: 60, height: 1)
-                .tinted(c.sosText),
-          ),
+          child: SosWord(color: c.sosText),
         ),
       ),
       buttons: [

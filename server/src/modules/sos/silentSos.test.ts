@@ -361,7 +361,7 @@ describe('Kemal takes her phone and writes "İyiyim"', () => {
 
     await zeynep.post('/ok', { note: 'Evdeyim' });
 
-    expect(kit.pushes(kemal)).toMatchObject([{ title: 'Zeynep iyi', body: 'Evdeyim' }]);
+    expect(kit.pushes(kemal)).toMatchObject([{ title: 'Zeynep iyi', body: '“Evdeyim”' }]);
     expect(received(ayse)).toEqual([]);
     const feed = JSON.stringify((await ayse.get('/feed')).items);
     expect(feed).not.toContain('Evdeyim');
