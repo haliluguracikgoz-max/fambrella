@@ -106,6 +106,9 @@ void main() {
     () async {
       var app = await start();
       expect(app.read(userProvider)!.id, 'user-ayse');
+      // What the opening screen does as long as nobody knows the families.
+      expect((app.read(sessionProvider) as SignedIn).memberships, isNull);
+      await app.read(sessionProvider.notifier).reload();
       var family = await _read(app, familyProvider);
       expect(family.value.members, hasLength(everybody.length));
       expect(server.called('GET $familyPath').single.token, 'access');
@@ -199,7 +202,8 @@ void main() {
     server.answer('GET /media/photo', photo);
     var app = await start();
     // As the server writes the address of a photo.
-    final address = '${wire.address}/v1/media/photo';
+    final address =
+        '${wire.address}/v1/media/photo?until=1800000000000&key=signed';
     final first = await _soon(app.read(mediaProvider).file(address));
     expect(first.readAsBytesSync(), photo);
 
@@ -306,6 +310,7 @@ void main() {
       ..answer('GET /media/photo', Uint8List.fromList([1, 2, 3]))
       ..answer('POST $familyPath/lists/shopping/items', null);
     var app = await start();
+    await app.read(sessionProvider.notifier).reload();
     await _read(app, familyProvider);
     await app.read(settingsStoreProvider).set('user.note', 'mine');
     await app.read(settingsStoreProvider).set('app.language', 'tr');

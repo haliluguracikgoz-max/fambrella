@@ -206,7 +206,7 @@ class _Call {
         for (final name in names)
           name: known[name] ?? {'type': 'string', 'format': 'uuid'},
       },
-      if (described?[r'$defs'] case final defs?) r'$defs': defs,
+      r'$defs': ?described?[r'$defs'],
     };
   }
 

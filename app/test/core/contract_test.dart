@@ -139,8 +139,7 @@ void main() {
 
   test('every error of the server has a name here', () {
     expect({
-      for (final code in ApiErrorCode.values)
-        if (code.wire case final wire?) wire,
+      for (final code in ApiErrorCode.values) ?code.wire,
     }, Contract.ours.errors.toSet());
   });
 }

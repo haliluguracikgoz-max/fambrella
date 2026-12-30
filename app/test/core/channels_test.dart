@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:fambrella/core/map/map_proof.dart';
 import 'package:fb_alert/fb_alert.dart';
@@ -51,7 +52,9 @@ typedef _Channel = ({String name, Map<String, String> branches});
 
 _Channel _channel(String package, String plugin, String name) {
   final kotlin = _source(package, plugin);
-  expect(kotlin, contains('"online.fambrella/$name"'));
+  if (!kotlin.contains('"online.fambrella/$name"')) {
+    throw StateError('$plugin does not listen to online.fambrella/$name');
+  }
   final handler = kotlin.substring(kotlin.indexOf('onMethodCall'));
   return (
     name: 'online.fambrella/$name',
