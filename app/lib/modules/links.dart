@@ -33,6 +33,20 @@ abstract final class Links {
   /// The SOS tab: the big button, silent SOS and the emergency number.
   static const emergency = '/emergency';
 
+  /// Trying the button without alarming anybody.
+  static const sosPractice = '/emergency/practice';
+
+  /// The countdown after a crash, tried without alarming anybody.
+  static const crashDrill = '/emergency/crash';
+
+  /// Who gets a silent SOS. Asks for the lock of the phone by itself. Whatever leads
+  /// there says the same to everybody, never what was chosen.
+  static const silentSosPeople = '/emergency/silent/people';
+
+  /// Calling somebody whose phone is on silent. Without an [id] the page asks for whom.
+  static String siren([String? id]) => id == null ? '/siren' : '/siren?to=$id';
+
+  /// The map with that person lit. What the family knows about them stands at [person].
   static String member(String id) => '/member/$id';
   static String memberHistory(String id) => '/member/$id/history';
   static String memberSettings(String id) => '/member/$id/settings';
@@ -73,8 +87,9 @@ abstract final class Links {
   /// `ensureHealthConsent`.
   static const healthConsent = '/consent/health';
 
-  /// What costs money. Only when `FbBuild.plus` is on.
-  static const plan = '/plan';
+  /// The yearly subscription: what it costs, buying it, how long it lasts. Whoever has
+  /// none any more finds the whole app here. Only when `FbBuild.billing` is on.
+  static const licence = '/licence';
 
   /// Our own words about the position, directly before Android asks. The only page that
   /// may call `fix(Guard.location)` and `fix(Guard.backgroundLocation)`. Answers with a
@@ -95,16 +110,21 @@ abstract final class Links {
   /// it is in other hands or deleted: `await context.push<bool>(Links.handover(id))`.
   static String handover(String familyId) => '/family/handover/$familyId';
 
+  /// Number, close contacts and settings of a person. Where they are says [member].
+  static String person(String id) => '/family/person/$id';
+
   static bool isTab(String path) =>
       const {home, messages, emergency, today, menu}.contains(path);
 
   static final _known = [
-    RegExp(r'^/(home|today|health|protection|sharing|devices)$'),
+    RegExp(r'^/(home|today|health|protection|sharing|devices|family)$'),
     RegExp(r'^/member/[\w-]{1,64}(/history)?$'),
+    RegExp(r'^/family/person/[\w-]{1,64}$'),
     RegExp(
       r'^/(sos|checkins|chat|calendar|lists|places|trips|timers)/[\w-]{1,64}$',
     ),
     if (FbBuild.health) RegExp(r'^/(consent/health|mood|meds/[\w-]{1,64})$'),
+    if (FbBuild.billing) RegExp(r'^/licence$'),
     RegExp(r'^/i/[0-9A-Za-z]{4,12}$'),
   ];
 
@@ -132,4 +152,14 @@ abstract final class Links {
         : path;
     return isKnown(clean) ? clean : null;
   }
+
+  /// The family a notification comes from: `fambrella://checkins/1?family=2`. Null when
+  /// the link does not say.
+  static String? familyIn(String text) =>
+      _family.firstMatch(Uri.tryParse(text.trim())?.query ?? '')?.group(1);
+  static final _family = RegExp(r'(?:^|&)family=([\w-]{1,64})(?:&|$)');
+
+  /// The same the other way round.
+  static String of(String path, {required String? family}) =>
+      family == null ? path : '$path?family=$family';
 }

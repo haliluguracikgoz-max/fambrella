@@ -1,4 +1,5 @@
 import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_tap.dart';
 import 'package:flutter/material.dart';
 
 /// A short message at the bottom that goes away by itself: "Kopyalandı". Not for
@@ -12,47 +13,109 @@ void showFbToast(
   VoidCallback? onAction,
   double above = 0,
 }) {
-  final c = context.colors;
-  final t = context.type;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: c.action,
+        backgroundColor: context.colors.action,
         elevation: 0,
         margin: EdgeInsets.fromLTRB(20, 0, 20, 12 + above),
-        padding: EdgeInsetsDirectional.only(
-          start: 16,
-          end: actionLabel == null ? 16 : 8,
-          top: 4,
-          bottom: 4,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         shape: const RoundedRectangleBorder(borderRadius: FbRadius.buttonAll),
         duration: Duration(seconds: actionLabel == null ? 3 : 6),
         // Flutter would keep every message with a button until somebody touches it. Only
         // with a screen reader one may need that long to get there.
         persist:
             actionLabel != null && MediaQuery.accessibleNavigationOf(context),
-        action: actionLabel == null
-            ? null
-            : SnackBarAction(
-                label: actionLabel,
-                textColor: c.onAction,
-                onPressed: onAction ?? () {},
-              ),
-        content: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
-          child: Row(
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 20, color: c.onAction),
-                const SizedBox(width: 10),
-              ],
-              Expanded(child: Text(text, style: t.label.tinted(c.onAction))),
-            ],
-          ),
+        content: _Toast(
+          text,
+          icon: icon,
+          actionLabel: actionLabel,
+          onAction: onAction,
         ),
       ),
     );
+}
+
+/// The words at the start and the action at the end of one line. When both do not fit
+/// beside each other, the action goes below the words, at their start.
+class _Toast extends StatefulWidget {
+  const _Toast(
+    this.text, {
+    required this.icon,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final String text;
+  final IconData? icon;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  State<_Toast> createState() => _ToastState();
+}
+
+class _ToastState extends State<_Toast> {
+  /// It takes a moment to go away, in which a second tap would do the same again.
+  bool _isDone = false;
+
+  void _act() {
+    if (_isDone) return;
+    _isDone = true;
+    ScaffoldMessenger.of(
+      context,
+    ).hideCurrentSnackBar(reason: SnackBarClosedReason.action);
+    widget.onAction?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.colors.onAction;
+    final t = context.type;
+    final words = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.icon != null) ...[
+            Icon(widget.icon, size: 20, color: color),
+            const SizedBox(width: 10),
+          ],
+          Flexible(child: Text(widget.text, style: t.body.tinted(color))),
+        ],
+      ),
+    );
+    final label = widget.actionLabel;
+    if (label == null) return words;
+    return OverflowBar(
+      alignment: MainAxisAlignment.spaceBetween,
+      spacing: 16,
+      children: [
+        words,
+        Semantics(
+          button: true,
+          child: FbTap(
+            onTap: _act,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: FbSize.touch,
+                minHeight: FbSize.touch,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(label, style: t.label.tinted(color)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

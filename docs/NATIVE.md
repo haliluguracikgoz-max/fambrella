@@ -96,7 +96,7 @@ Google Play forbids code that is only switched off by a server, so what may have
 - `FB_HEALTH`: medicines, health card, mood with their screens, tiles, channels and texts. Without it the lock-screen card shows only name and emergency contacts.
 - `FB_SEND_SMS`: the `SEND_SMS` permission. Without it the finished message opens in the SMS app.
 - `FB_SPECIAL_USE`: see above.
-- `FB_PLUS`: the paid plan. Without it there is no purchase screen, no billing permission and no word about "Fambrella Plus" anywhere, also not in the location disclosure, and everybody has the free history.
+- `FB_BILLING`: the subscription. Without it there is no purchase screen, no billing permission and no word about money anywhere, and the app never closes, whatever the server says about the licence. For tests; the build for the store has it. `RC_KEY`, the public key of RevenueCat, comes the same way and is never in the repository; a release does not build with a key of the Test Store (`test_…`).
 
 Without `FB_HEALTH` the role *caregiver* is called "Yardımcı" (helper).
 

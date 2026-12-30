@@ -108,16 +108,25 @@ enum FbTab { family, messages, sos, today, menu }
 
 @immutable
 class FeatureTab {
-  const FeatureTab({required this.tab, required this.route, this.badge});
+  const FeatureTab({
+    required this.tab,
+    required this.route,
+    this.badge,
+    this.isAlone,
+  });
 
   final FbTab tab;
   final GoRoute route;
 
   /// How many things wait there. Shown as a dot.
   final int Function(WidgetRef ref)? badge;
+
+  /// While this is true the page has the whole screen, without the five places below it.
+  /// Back still leads to the map.
+  final bool Function(WidgetRef ref)? isAlone;
 }
 
-enum MenuGroup { family, safety, daily, app }
+enum MenuGroup { family, safety, app }
 
 @immutable
 class MenuEntry {

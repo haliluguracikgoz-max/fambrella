@@ -35,7 +35,7 @@ const practice = (k) => {
   return `${k.statusbar('10:12')}<div class="page"><div class="stage">
       <h1 class="title">${t('Önce bir dene', 'Try it first')}</h1><p class="body soft" style="margin-top:4px">${t('Alıştırmada kimseye haber gitmez', 'Nobody is told while you practise')}</p>
       <div style="flex:5"></div>${shelter(k, others, `<div class="disc216 empty"><span class="sosword">SOS</span></div>`)}
-      <p class="body" style="margin-top:28px;max-width:280px">${t('Butona 2 saniye basılı tut', 'Hold the button for 2 seconds')}</p><div style="flex:3"></div>
+      <p class="body" style="margin-top:28px;max-width:280px">${t('Butonu 2 saniye basılı tut', 'Hold the button for 2 seconds')}</p><div style="flex:3"></div>
     </div><div style="padding:0 20px 20px">${k.button(t('Alıştırmayı atla', 'Skip practice'), { kind: 'quiet' })}</div>${k.tabs('sos')}</div>${k.gesture()}`;
 };
 

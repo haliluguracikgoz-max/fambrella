@@ -76,6 +76,15 @@ class FbFormat {
     return glueDate(format.format(local));
   }
 
+  /// "December 12", with the year if it is another one and not near.
+  String date(DateTime time) {
+    final local = time.toLocal();
+    final format = _needsNoYear(time)
+        ? DateFormat.MMMMd(_locale)
+        : DateFormat.yMMMMd(_locale);
+    return glueDate(format.format(local));
+  }
+
   /// "Dec 12", with the year if it is another one and not near.
   String shortDate(DateTime time) {
     final local = time.toLocal();
@@ -266,6 +275,10 @@ class FbFormat {
   /// turns into "+A Rh" in Arabic.
   String isolate(String text) =>
       Bidi.hasAnyRtl(text) == language.isRtl ? text : '\u2068$text\u2069';
+
+  /// An e-mail address keeps its direction in Arabic and may wrap after the "@", but
+  /// nowhere else.
+  String address(String email) => isolate(email.replaceFirst('@', '@\u200b'));
 
   /// [isolate] for a text with a line or a place of its own. The shared widgets do this
   /// by themselves. A range ("09:00–22:00") runs from right to left like the language.

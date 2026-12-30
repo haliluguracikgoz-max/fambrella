@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/domain/session/legal.dart';
 import 'package:fambrella/features/auth/data/sign_in.dart';
-import 'package:fambrella/features/auth/ui/language_sheet.dart';
-import 'package:fambrella/features/auth/ui/linked_text.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -136,6 +134,7 @@ class _WordMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    // check:ignore the name is the same in every language
     label: 'Fambrella',
     child: const FbPicture('wordmark', height: _width / _shape),
   );
@@ -150,9 +149,9 @@ class _Language extends ConsumerWidget {
     final color = context.colors.onCanopy;
     return Semantics(
       button: true,
-      label: context.l10n.authLanguage,
+      label: context.l10n.settingsLanguage,
       child: FbTap(
-        onTap: () => showLanguageSheet(context),
+        onTap: () => unawaited(chooseLanguage(context)),
         borderRadius: FbRadius.fieldAll,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: FbSize.touch),

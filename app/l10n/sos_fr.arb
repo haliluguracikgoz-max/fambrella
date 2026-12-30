@@ -2,7 +2,6 @@
   "@@locale": "fr",
   "sosTitle": "Urgence",
   "sosSilent": "SOS silencieux",
-  "sosHoldBody": "Votre famille reçoit votre position",
   "sosHoldLonger": "Appuyez un peu plus longtemps",
   "sosCall": "Appel d’urgence"
 }
