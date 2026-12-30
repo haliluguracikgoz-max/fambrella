@@ -28,6 +28,8 @@ LocPoint = { at, lat, lng, accuracy, speed: number|null, heading: number|null, a
 
 DeviceConfig = {
   version: number, serverTime, lang,
+  off: boolean,                           // the licence of the person has ended: this phone says that Fambrella is off
+  alarms: boolean,                        // SOS and sirens work here, so the phone keeps the link; see "The licence has ended"
   owner: { userId, displayName, families: [{ familyId, familyName, memberId, role, simpleMode }] },
   tracking: { enabled: boolean,           // also while a trip, a safety timer or an SOS runs, even if nobody can see the person
               movingIntervalSec: 45, movingDistanceM: 75, stillHeartbeatMin: 15,
@@ -55,6 +57,7 @@ Reminder = { id, at, kind: 'dose'|'event'|'mood'|'timer', title, body, channel, 
 Summary = {
   updatedAt, familyId, familyName, meId,
   members: [{ memberId, name, colorIndex, photoUrl, state: 'ok'|'low_battery'|'unreachable'|'off'|'paused'|'sos'|'hidden',
+              off: boolean,               // Fambrella is off on their phone; then `state` is 'paused' or 'sos'
               placeName, since, lastSeenAt, battery: { pct, charging } | null, phone }],
               // placeName and since only if exactly visible; 'sos' only for those who may know of it
   question: { checkinId, fromMemberId: string|null, fromName, askedAt, okToken, helpToken } | null,
@@ -65,6 +68,8 @@ Summary = {
 ```
 
 **Which device.** On a device that is not the main one (`docs/api/core.md` "Me"), `tracking`, `inactivity` and `crash` are off and `geofences` is empty; everything else is the same. An SOS is the exception: while it runs, the device it was started on sends the positions and gets `live` and `sos.reach`. What the person answers on one device ends it on the others: `siren.stop`, or `cancel` with the tag.
+
+**The licence has ended** (`docs/api/core.md` "Licence"). `off: true` is what the phone, the widgets and the watch show, and never that all is well. It switches nothing by itself, the rest of the configuration does: `tracking.enabled`, `inactivity` and `crash` are off, `geofences` and `reminders` empty, `healthCard` and `summary` null. An SOS of this phone is the exception as always. The configuration changes when the licence ends, or within a minute after the last SOS, safety timer, trip or question of the person is over, and again when there is a licence. While `alarms` is true the link stays, and the phone calls for help and rings as always. It is false only where the server closes emergencies to whoever is off (`LICENCE_ALARMS=closed`) and no SOS of the person is running: then the phone gives up the link and fetches the configuration once a day and whenever the app is opened, and the lists of numbers for an SOS are empty. Any other call may answer 402 `licence_required`. The phone then fetches the configuration and drops the call; it decides nothing by the 402 itself. `config`, `heartbeat`, `receipts`, `envelopes` and `actions` never answer 402, except for a button that belongs to no alarm, for example the answer to a message.
 
 **Which family.** The settings hang on the member, a device has only one of each. The more careful one wins: on if it is on in any family, the higher `alertPct`, the higher `sensitivity`. `healthCard` is the one with `showOnLockScreen` that was changed last, `summary` the family joined first.
 
@@ -109,7 +114,7 @@ One WebSocket per signed-in phone, open day and night. There is no other push pa
 - **Signed out from elsewhere.** Only `bye: revoked`, or a 401 with our own error body, means that the device token is over. The phone then signs itself out without the app, because on a lost phone nobody opens it: service, alarms, credentials, cached data and cards go, and one quiet notification says that Fambrella no longer protects this phone and leads to sign-in. Any other answer, such as the sign-in page of a hotel or an error of the host, is no refusal: the phone keeps everything and tries again. An SOS of this phone that is still running goes on by SMS until it is over. While the server still needs the phone for an SOS it says nothing: the token keeps working, but the configuration names no family any more (`owner.families` is empty, `summary` null, no places and reminders) and only the messages of SOSes arrive.
 - **Signed out on the phone itself during its own SOS.** For the app it is done: it forgets everything and shows sign-in. The native side keeps token, link, position and the page of a loud SOS with "Güvendeyim" until the server lets it go (`bye: revoked` or 401), so that the end cannot get lost on the way, and only then clears itself, without a notification. Android demands that the permanent notification stays; it says only that the person is signed out, for every kind of SOS. Nothing else shows that a silent one goes on. Whoever signs in there again as the same person finds the SOS and can end it; when somebody else signs in, it goes on by SMS.
 - **Clock.** The phone compares `serverTime` with its own clock and corrects `at` and `expiresAt` by the difference, so that a wrong clock never makes an emergency look expired.
-- **Coming back.** After 1, 2, 5, 10, 30, 60 s, then every 2 minutes while the phone is awake, each with some chance added; at once when the network, the screen, the charger or the movement state changes.
+- **Coming back.** After 1, 2, 5, 10, 30, 60 s, then every 2 minutes while the phone is awake, each with some chance added; at once when the network, the screen, the charger or the movement state changes. A sleeping phone goes on up to 15 minutes. After a connection that stood, but for less than a minute, it is never more than 10 s, the first 20 times in a row.
 
 ## Envelope
 
@@ -161,7 +166,7 @@ Notification channels: `sos`, `siren`, `checkin`, `safety`, `arrivals`, `meds`, 
 
 ## Links
 
-`fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id` (the map with that person lit), `/member/:id/history`, `/family/person/:id` (number, close contacts and settings of a person), `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/health` (the own health card), `/consent/health`, `/i/:code`. In `/calendar/:id` the id is an event, one occurrence of it (`<event>_<day>`) or a day.
+`fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id` (the map with that person lit), `/member/:id/history`, `/family` (the people of the family and their protection), `/family/person/:id` (number, close contacts and settings of a person), `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/health` (the own health card), `/consent/health`, `/licence` (the subscription), `/i/:code`. In `/calendar/:id` the id is an event, one occurrence of it (`<event>_<day>`) or a day.
 
 Every link that the server sends ends in `?family=<familyId>` when it is about a family: of a notification, of its buttons (`kind: 'link'`), in the list of notifications and in `reminders`. The app shows that family first, then the page, because somebody may be in two and be looking at the other one. Without a family, or with one the person is not in, the family on the screen stays. `/sos/:id` works without it too: whoever has left the family is still told about an SOS they had got.
 

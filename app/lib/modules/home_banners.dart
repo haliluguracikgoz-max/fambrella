@@ -20,7 +20,10 @@ List<HomeBanner> mostUrgent(List<HomeBanner> all, {int max = 2}) {
 
 /// The banners above the map.
 class HomeBanners extends ConsumerWidget {
-  const HomeBanners({super.key});
+  const HomeBanners({required this.onHeight, super.key});
+
+  /// How high they are together, 0 without any. Said at once, before they have grown.
+  final ValueChanged<double> onHeight;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,17 +35,20 @@ class HomeBanners extends ConsumerWidget {
       duration: context.reduceMotion ? Duration.zero : FbMotion.fast,
       curve: FbMotion.ease,
       alignment: Alignment.topCenter,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        spacing: FbSpace.x2,
-        children: [
-          for (final banner in banners)
-            KeyedSubtree(
-              key: ValueKey(banner.id),
-              child: Builder(builder: banner.builder),
-            ),
-        ],
+      child: FbMeasured(
+        onHeight: onHeight,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: FbSpace.x2,
+          children: [
+            for (final banner in banners)
+              KeyedSubtree(
+                key: ValueKey(banner.id),
+                child: Builder(builder: banner.builder),
+              ),
+          ],
+        ),
       ),
     );
   }

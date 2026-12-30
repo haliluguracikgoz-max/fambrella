@@ -24,12 +24,15 @@ void main() {
       throwsA(isA<ShopError>().having((e) => e.problem, 'problem', problem));
 
   test('sells the year at the price of the store', () async {
-    expect(await shop.offer(_mine), const Offer(price: '₺249,99'));
+    expect(
+      await shop.offer(_mine, Product.subscription),
+      const Offer(price: '₺249,99'),
+    );
   });
 
   test('tells RevenueCat the licence and nothing else', () async {
-    await shop.offer(_mine);
-    await shop.buy(_mine);
+    await shop.offer(_mine, Product.subscription);
+    await shop.buy(_mine, Product.subscription);
     await shop.restore(_mine);
     await shop.report(_mine);
     final setup = plugin.arguments('setupPurchases').single as Map;
@@ -55,9 +58,9 @@ void main() {
   });
 
   test('another licence signs in instead, and nobody ever signs out', () async {
-    await shop.offer(_mine);
-    await shop.offer(_theirs);
-    await shop.offer(_theirs);
+    await shop.offer(_mine, Product.subscription);
+    await shop.offer(_theirs, Product.subscription);
+    await shop.offer(_theirs, Product.subscription);
     expect(plugin.arguments('logIn'), [
       {'appUserID': _theirs},
     ]);
@@ -67,19 +70,59 @@ void main() {
 
   test('whatever does not last a year is not sold as one', () async {
     plugin.period = 'P1M';
-    await expectLater(shop.offer(_mine), fails(ShopProblem.silent));
-    await expectLater(shop.buy(_mine), fails(ShopProblem.silent));
+    await expectLater(
+      shop.offer(_mine, Product.subscription),
+      fails(ShopProblem.silent),
+    );
+    await expectLater(
+      shop.buy(_mine, Product.subscription),
+      fails(ShopProblem.silent),
+    );
     expect(plugin.arguments('purchasePackage'), isEmpty);
   });
 
   test('nothing is for sale before it is set up', () async {
     plugin.sells = false;
-    await expectLater(shop.offer(_mine), fails(ShopProblem.silent));
+    await expectLater(
+      shop.offer(_mine, Product.subscription),
+      fails(ShopProblem.silent),
+    );
+  });
+
+  group('the single year', () {
+    test('is the package that does not renew itself', () async {
+      expect(
+        await shop.offer(_mine, Product.year),
+        const Offer(price: '₺259,99'),
+      );
+      expect(await shop.buy(_mine, Product.year), Checkout.paid);
+      expect(
+        (plugin.arguments('purchasePackage').single
+            as Map)['packageIdentifier'],
+        'year',
+      );
+    });
+
+    test('is not sold when the store would renew it', () async {
+      plugin.yearPeriod = 'P1Y';
+      await expectLater(
+        shop.buy(_mine, Product.year),
+        fails(ShopProblem.silent),
+      );
+      expect(plugin.arguments('purchasePackage'), isEmpty);
+    });
+
+    test('waits while the last one is not final yet', () async {
+      plugin.refusals['purchasePackage'] =
+          PurchasesErrorCode.productAlreadyPurchasedError;
+      expect(await shop.buy(_mine, Product.year), Checkout.waits);
+      expect(plugin.arguments('restorePurchases'), isEmpty);
+    });
   });
 
   group('buying', () {
     test('goes through', () async {
-      expect(await shop.buy(_mine), Checkout.paid);
+      expect(await shop.buy(_mine, Product.subscription), Checkout.paid);
       expect(
         (plugin.arguments('purchasePackage').single
             as Map)['packageIdentifier'],
@@ -99,7 +142,7 @@ void main() {
     ]) {
       test('${code.name} means ${checkout.name}', () async {
         plugin.refusals['purchasePackage'] = code;
-        expect(await shop.buy(_mine), checkout);
+        expect(await shop.buy(_mine, Product.subscription), checkout);
       });
     }
 
@@ -107,10 +150,10 @@ void main() {
       plugin.refusals['purchasePackage'] =
           PurchasesErrorCode.productAlreadyPurchasedError;
       plugin.hasBought = true;
-      expect(await shop.buy(_mine), Checkout.paid);
+      expect(await shop.buy(_mine, Product.subscription), Checkout.paid);
       plugin.refusals['restorePurchases'] =
           PurchasesErrorCode.receiptAlreadyInUseError;
-      expect(await shop.buy(_mine), Checkout.elsewhere);
+      expect(await shop.buy(_mine, Product.subscription), Checkout.elsewhere);
     });
 
     for (final (code, problem) in [
@@ -122,7 +165,10 @@ void main() {
     ]) {
       test('${code.name} is a problem of the kind ${problem.name}', () async {
         plugin.refusals['purchasePackage'] = code;
-        await expectLater(shop.buy(_mine), fails(problem));
+        await expectLater(
+          shop.buy(_mine, Product.subscription),
+          fails(problem),
+        );
       });
     }
 
@@ -130,7 +176,10 @@ void main() {
       plugin
         ..hasStore = false
         ..refusals['getOfferings'] = PurchasesErrorCode.storeProblemError;
-      await expectLater(shop.offer(_mine), fails(ShopProblem.noStore));
+      await expectLater(
+        shop.offer(_mine, Product.subscription),
+        fails(ShopProblem.noStore),
+      );
     });
   });
 
@@ -146,7 +195,9 @@ void main() {
       final shop = RevenueCatShop('goog_example');
       Object? error;
       unawaited(
-        shop.offer(_mine).then((_) {}, onError: (Object e) => error = e),
+        shop
+            .offer(_mine, Product.subscription)
+            .then((_) {}, onError: (Object e) => error = e),
       );
       time.elapse(const Duration(seconds: 31));
       expect(error, isA<ShopError>());
@@ -154,7 +205,10 @@ void main() {
   });
 
   test('one question after the other', () async {
-    await Future.wait([shop.offer(_mine), shop.offer(_theirs)]);
+    await Future.wait([
+      shop.offer(_mine, Product.subscription),
+      shop.offer(_theirs, Product.subscription),
+    ]);
     expect(plugin.calls.map((call) => call.method), [
       'isConfigured',
       'setLogLevel',
@@ -191,6 +245,7 @@ class _Plugin {
   bool hasBought = false;
   bool isStuck = false;
   String period = 'P1Y';
+  String? yearPeriod;
   bool _isConfigured = false;
 
   List<Object?> arguments(String method) => [
@@ -251,11 +306,27 @@ class _Plugin {
     },
   };
 
+  Map<String, Object?> get _year => {
+    'identifier': 'year',
+    'packageType': 'CUSTOM',
+    'presentedOfferingContext': {'offeringIdentifier': 'default'},
+    'product': {
+      'identifier': 'fambrella_year',
+      'description': '',
+      'title': 'Fambrella',
+      'price': 259.99,
+      'priceString': '₺259,99',
+      'currencyCode': 'TRY',
+      'productCategory': 'NON_SUBSCRIPTION',
+      'subscriptionPeriod': yearPeriod,
+    },
+  };
+
   Map<String, Object?> get _offering => {
     'identifier': 'default',
     'serverDescription': '',
     'metadata': <String, Object>{},
-    'availablePackages': [_package],
+    'availablePackages': [_package, _year],
     'annual': _package,
   };
 

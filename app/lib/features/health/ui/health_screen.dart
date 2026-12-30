@@ -319,7 +319,7 @@ class _Card extends ConsumerWidget {
     } else {
       onTap = member == null || family.isMe(member)
           ? null
-          : () => unawaited(context.push(Links.member(member.id)));
+          : () => unawaited(context.push(Links.person(member.id)));
     }
     return FbRow(
       leading: member == null

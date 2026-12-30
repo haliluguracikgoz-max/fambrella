@@ -40,6 +40,7 @@ function start() {
     refuseLink: false, //    the link cannot be opened (503)
     http: null, //           every HTTP call answers with this status, or hangs with "hang"
     revoked: false, //       the device token is not valid any more (401)
+    licence: false, //       "I am OK" is refused, because the licence of the person has ended (402)
     delayMs: 0, //           every answer takes this much longer
     keepaliveSec: null, //   overrules what the phone asks for; may be shorter than 60 to test faster
     clockSkewSec: 0, //      the server's clock is this much ahead
@@ -81,6 +82,7 @@ function start() {
       ...(via === 'http' ? { envelopes: waitingInOrder().slice(0, 20).map((w) => w.envelope) } : {}),
     });
     const key = `${method} ${p}`;
+    if (state.faults.licence && key === 'POST /device/ok') return [402, error('licence_required', 'Fambrella bu telefonda kapalı')];
     if (key === 'GET /device/config') {
       return [200, { ...state.config, serverTime: iso(serverNow()) }];
     }
@@ -506,6 +508,8 @@ function start() {
     return {
       version: 1,
       serverTime: iso(),
+      off: false, //         the licence of the person has ended
+      alarms: true, //       SOS and sirens work, also then
       lang: 'tr',
       owner: {
         userId: 'u-ayse',

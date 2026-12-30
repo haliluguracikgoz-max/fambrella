@@ -4,6 +4,16 @@ import 'package:fambrella/features/licence/data/revenuecat_shop.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/foundation.dart';
 
+/// The two ways to pay for a year. They cost the same.
+enum Product {
+  /// Renews itself every year.
+  subscription,
+
+  /// Paid once. A parent can approve it, which no store offers for a subscription, and
+  /// one store account can pay it for several people.
+  year,
+}
+
 /// Fambrella for a year, as the store of the phone sells it.
 @immutable
 class Offer {
@@ -24,7 +34,8 @@ enum Checkout {
   /// The store has the money. Our server may not know yet.
   paid,
 
-  /// The money is still on its way, for example because somebody pays in cash.
+  /// Not final yet: somebody pays in cash, or a parent has to approve it. The store does
+  /// not say which.
   waits,
 
   /// The person has closed the window of the store.
@@ -56,14 +67,14 @@ class ShopError implements Exception {
   String toString() => 'ShopError(${problem.name})';
 }
 
-/// Where the subscription is sold. It only ever learns the `Licence.id` of whoever is
+/// Where Fambrella is sold. It only ever learns the `Licence.id` of whoever is
 /// signed in, so every question names it. Whatever it cannot say for sure is a
 /// [ShopError]; whether the app is open is up to our server alone.
 abstract interface class Shop {
-  Future<Offer> offer(String licenceId);
+  Future<Offer> offer(String licenceId, Product product);
 
   /// Opens the window of the store.
-  Future<Checkout> buy(String licenceId);
+  Future<Checkout> buy(String licenceId, Product product);
 
   /// Looks for what the store account has bought before. The store may ask the person to
   /// sign in.
@@ -80,10 +91,10 @@ class ClosedShop implements Shop {
   static const _error = ShopError(ShopProblem.silent);
 
   @override
-  Future<Offer> offer(String licenceId) async => throw _error;
+  Future<Offer> offer(String licenceId, Product product) async => throw _error;
 
   @override
-  Future<Checkout> buy(String licenceId) async => throw _error;
+  Future<Checkout> buy(String licenceId, Product product) async => throw _error;
 
   @override
   Future<Checkout> restore(String licenceId) async => throw _error;

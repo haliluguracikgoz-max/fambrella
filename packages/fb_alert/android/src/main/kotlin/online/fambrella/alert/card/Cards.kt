@@ -51,7 +51,7 @@ internal class Cards(context: Context) {
         val behind = of(next, around)
         val face = (behind.head as? Head.Person)?.face
         // The title of a silent SOS says what not to do, not who it is.
-        val text = if (isSilent(next)) s(R.string.fb_alert_silent_line, next.data.text("name").orEmpty()) else behind.title
+        val text = if (next.isSilentSos) s(R.string.fb_alert_silent_line, next.data.text("name").orEmpty()) else behind.title
         return card.copy(behind = Card.Behind(next.key, face, text, board.behind.size - 1))
     }
 
@@ -62,15 +62,13 @@ internal class Cards(context: Context) {
 
     private fun asked(alert: Alert, around: Around): Card = when (alert.kind) {
         Kind.Crash -> crash(alert, around)
-        Kind.Sos -> if (isSilent(alert)) silent(alert, around) else sos(alert, around)
+        Kind.Sos -> if (alert.isSilentSos) silent(alert, around) else sos(alert, around)
         Kind.Timer -> timer(alert, around)
         Kind.Help -> help(alert, around)
         Kind.Due -> due(alert, around)
         Kind.Siren -> siren(alert, around)
         Kind.Question -> question(alert)
     }
-
-    private fun isSilent(alert: Alert) = alert.kind == Kind.Sos && alert.data.text("kind") == "silent"
 
     private fun crash(alert: Alert, around: Around) = Card(
         alert.key, danger = true, Head.Ring(alert.endMs(around.now), alert.ringMs), s(R.string.fb_alert_crash_question),

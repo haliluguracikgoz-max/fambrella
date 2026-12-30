@@ -461,6 +461,38 @@ class SosDriverTest {
         assertNull(w.driver.current.value)
     }
 
+    @Test fun `whoever signs out during an SOS and is safe is not forgotten before the server has heard it`() = story { w ->
+        w.endMs = 2500
+        w.driver.start(SosKind.Sos, null, null, null)
+        pass(2)
+        // The core waits with signing out until the SOS is over, and then does it at once.
+        w.driver.end(w.driver.sos.value!!.id, SosEnd.Safe)
+        var done = false
+        w.scope.launch { w.driver.clear(); w.note("signed out"); done = true }
+        pass(2)
+        assertFalse(done)
+        pass(2)
+        assertEquals(listOf("2s end safe", "4s over at the server", "4s signed out"), w.diary.takeLast(3))
+        assertNull(w.driver.current.value)
+    }
+
+    @Test fun `signing out right after an SOS, whoever has got a message still hears that all is well`() = story { w ->
+        w.online = false
+        w.driver.start(SosKind.Sos, null, null, null)
+        pass(20)
+        val told = w.texts().size
+        assertTrue(told > 0)
+        w.driver.end(w.driver.sos.value!!.id, SosEnd.Safe)
+        w.scope.launch { w.driver.clear() }
+        pass(10)
+        // Everybody who read that Ayşe needs help, and nobody else.
+        assertEquals(told, w.texts().count { "SMS Clear" in it })
+        assertNull(w.driver.sos.value)
+        pass(3600)
+        assertNull(w.driver.current.value)
+        assertNull(w.disk)
+    }
+
     @Test fun `a phone that hears nothing ends it by itself after twelve hours, and does not say that all is well`() = story { w ->
         w.online = false
         w.driver.start(SosKind.Silent, null, null, null)
@@ -566,7 +598,7 @@ class SosDriverTest {
     @Test fun `an SOS of another device is ended on the server`() = story { w ->
         w.driver.end("from-the-tablet", SosEnd.Safe)
         pass(1)
-        assertEquals(listOf("0s end safe"), w.diary)
+        assertEquals(listOf("0s end safe", "0s over at the server"), w.diary)
     }
 
     @Test fun `what dart gets`() = story { w ->
