@@ -910,22 +910,32 @@ const steps = {
   async crowd() {
     const [confirmed, heard] = [[], []];
     for (let round = 1; round <= 6; round++) {
+      // Otherwise the sound of the round before would count for this one.
+      if (!(await until(async () => !(await loud()), 30_000, 300))) say(`still to be heard before round ${round}: ${await playing()}`);
+      await forget();
       const busy = load();
       const more = flood();
       await sleep(500);
       const sos = await mock('send', { template: 'sos.start' });
-      const told = (await verdict(sos, !!(await until(loud, 15_000, 100)))) || {};
+      const rang = !!(await until(loud, 20_000, 100));
+      await verdict(sos, rang);
+      const told = (await mock('state')).sent.find((s) => s.id === sos.id)?.ms ?? {};
       result(`round ${round}: the SOS is confirmed after`, told.delivered ?? null, 1000);
       result('… it is heard, and the server knows it, after', told.ringing ?? null, 3000);
+      if (told.ringing == null) {
+        say(`the server knows ${JSON.stringify(told)}, and the sound was ${rang ? 'there' : 'not there'}`);
+        await whySilent();
+      }
       say(`the computer was ${busy()} % busy, ${Math.round(freemem() / 1e6)} MB free`);
       confirmed.push(told.delivered ?? Infinity);
       heard.push(told.ringing ?? Infinity);
       await more;
       await through();
-      const since = Date.now();
+      let since = Date.now();
       say(`the last of the others is shown ${(await allShown()) ? Date.now() - since : 'more than 180,000'} ms later`);
+      since = Date.now();
       await mock('send', { template: 'sos.end', sosId: sos.data.sosId });
-      await until(async () => !(await loud()), 10_000, 300);
+      result('… it has ended: quiet after', await gone(loud, since, 30_000), 5000);
       await takeBack();
       await through();
       await sleep(3000);
