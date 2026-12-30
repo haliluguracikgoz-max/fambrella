@@ -1,0 +1,9 @@
+import { z } from 'zod';
+
+/** Addresses are compared and stored in lower case. Both sides of the "Turkish i" stay apart, as mail servers see them. */
+export const EmailAddress = z
+  .string()
+  .trim()
+  .max(254)
+  .transform((text) => text.normalize('NFC').toLowerCase())
+  .pipe(z.email());

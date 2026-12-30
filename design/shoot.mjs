@@ -21,8 +21,8 @@ const PNG = path.join(OUT, 'png');
 
 const screens = [];
 for (const file of fs.readdirSync(path.join(DESIGN, 'screens')).filter((f) => f.endsWith('.mjs')).sort()) {
-  const slice = file.slice(0, -4);
   const module = await import(pathToFileURL(path.join(DESIGN, 'screens', file)));
+  const slice = module.slice ?? file.slice(0, -4); // several files may add to one slice
   Object.assign(views, module.views ?? {});
   for (const [name, screen] of Object.entries(module.default)) screens.push({ slice, name, id: `${slice}/${name}`, css: module.css, ...screen });
 }

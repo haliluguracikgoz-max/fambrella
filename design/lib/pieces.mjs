@@ -16,6 +16,12 @@ const STATES = {
   phoneOff: { icon: 'power', dim: true },
   hidden: { icon: 'gpsSlash', dim: true },
   sos: { icon: 'siren', fill: true, sos: true },
+  // While an emergency or a siren runs: has it reached this person?
+  waiting: { dim: true },
+  seen: { icon: 'check', safe: true },
+  coming: { icon: 'personSimpleRun', fill: true, safe: true },
+  sms: { icon: 'chatText', fill: true, dim: true },
+  ringing: { icon: 'siren', fill: true, plain: true },
 };
 
 /** Everything a screen needs, for one look: { lang, dark, scale }. */
@@ -31,8 +37,8 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
     const letter = [...name(who)][0].toLocaleUpperCase('tr');
     const b = Math.min(28, Math.max(18, size * 0.42));
     const bx = size + b * 0.22 - b / 2, by = size + b * 0.12 - b / 2;
-    const cls = ['avatar', canopy && 'on-canopy', s?.dim && 'dim', s && 'has-badge'].filter(Boolean).join(' ');
-    const badge = s ? `<span class="badge${s.warns ? ' warns' : ''}${s.sos ? ' sos' : ''}">${icon(s.icon, { fill: s.fill, size: n(b * 0.68) })}</span>` : '';
+    const cls = ['avatar', canopy && 'on-canopy', s?.dim && 'dim', s?.icon && 'has-badge'].filter(Boolean).join(' ');
+    const badge = s?.icon ? `<span class="badge${s.warns ? ' warns' : ''}${s.sos ? ' sos' : ''}${s.safe ? ' safe' : ''}${s.plain ? ' plain' : ''}">${icon(s.icon, { fill: s.fill, size: n(b * 0.68) })}</span>` : '';
     return `<span class="${cls}" style="--a:${size}px;--b:${n(b)}px;--bx:${n(rtl ? size - bx : bx)}px;--by:${n(by)}px;--tint:${tints[p.tint]}"><span class="face">${letter}</span>${badge}</span>`;
   }
   const stack = (who, { size = 28, behind } = {}) =>
@@ -144,12 +150,12 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
   const logo = (file, width) => `<img src="/brand/logo/${file}${dark ? '-dark' : ''}.svg" width="${width}" alt="">`;
 
   /** A saved view of the map, with people at their real places. See lib/maps.mjs. */
-  function map(view, people = [], { shift = [0, 0] } = {}) {
+  function map(view, people = [], { shift = [0, 0], track, line = 'var(--sos)' } = {}) {
     const key = `${view}-${dark ? 'dark' : 'light'}-${lang === 'ar' ? 'ar' : 'tr'}`;
     const file = path.join(OUT, 'maps', `${view}.json`);
     const spots = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
     const [dx, dy] = shift;
-    return `<div class="map" style="background-image:url(/out/maps/${key}.png);background-position:${dx}px ${dy}px">${people.map((p) => {
+    return `<div class="map" style="background-image:url(/out/maps/${key}.png);background-position:${dx}px ${dy}px">${track ? `<svg width="360" height="800" style="position:absolute" fill="none" stroke-linejoin="round" stroke-linecap="round">${[['var(--card)', 8], [line, 4]].map(([c, w]) => `<polyline points="${track.map((id) => (Array.isArray(id) ? id : spots[id] ?? [0, 0]).join(',')).join(' ')}" stroke="${c}" stroke-width="${w}"/>`).join('')}</svg>` : ''}${people.map((p) => {
       const [x, y] = p.at ?? spots[p.spot ?? p.who] ?? [180, 300];
       return marker(p.who, { ...p, x: x + dx, y: y + dy });
     }).join('')}</div>`;

@@ -1,0 +1,88 @@
+import type { GrantRow, ShareMode, ShareRow } from '../db/schema/index.ts';
+import { earlier, later } from './time.ts';
+
+/** The rules of who sees whom, without a database, so that every case can be tested. */
+
+export type View = 'precise' | 'approximate' | 'none';
+
+export interface Sight {
+  view: View;
+  /** Since when without interruption. Nothing recorded before may be shown because of this view. */
+  since: Date;
+  /** With `none`: whose switch is off, seen from the viewer. */
+  blockedBy: 'me' | 'them' | null;
+}
+
+export type Setting = Pick<ShareRow, 'mode' | 'modeSince' | 'tempMode' | 'tempFrom' | 'tempUntil'>;
+
+export interface ShareChange {
+  mode?: ShareMode | undefined;
+  /** For a while, then back to `mode`. Null ends it now. */
+  temp?: { mode: ShareMode; until: Date } | null | undefined;
+}
+
+interface InForce {
+  mode: ShareMode;
+  since: Date;
+}
+
+/**
+ * What one direction said at a moment. Null when we do not know, which counts as off: the row remembers only the
+ * latest change, and guessing would show positions from a time when sharing was off.
+ */
+export function settingAt(setting: Setting | undefined, lockedAt: Date | null, at: Date): InForce | null {
+  if (lockedAt && at >= lockedAt) return { mode: 'precise', since: lockedAt };
+  if (!setting) return null;
+  const { mode, modeSince, tempMode, tempFrom, tempUntil } = setting;
+  if (tempMode && tempFrom && tempUntil && at >= tempFrom) {
+    return at < tempUntil
+      ? { mode: tempMode, since: tempFrom }
+      : { mode, since: later(modeSince, tempUntil) };
+  }
+  return at >= modeSince ? { mode, since: modeSince } : null;
+}
+
+/** `mode` alone also ends a temporary setting: somebody who presses "off" must be off. */
+export function changeSetting(old: Setting | undefined, change: ShareChange, now: Date): Setting {
+  if (old && change.mode === undefined && change.temp === undefined) return old;
+  const inForce = settingAt(old, null, now);
+  const since = (mode: ShareMode) => (inForce?.mode === mode ? inForce.since : now);
+  const mode = change.mode ?? old?.mode ?? 'off';
+  const temp = change.temp && change.temp.mode !== mode && change.temp.until > now ? change.temp : null;
+  return {
+    mode,
+    modeSince: since(mode),
+    tempMode: temp?.mode ?? null,
+    tempFrom: temp && since(temp.mode),
+    tempUntil: temp?.until ?? null,
+  };
+}
+
+export interface Pair {
+  /** How the subject lets the viewer see them. */
+  toViewer: Setting | undefined;
+  /** How the viewer lets the subject see them: both directions must be on. */
+  toSubject: Setting | undefined;
+  subjectLockedAt: Date | null;
+  viewerLockedAt: Date | null;
+  grants: Pick<GrantRow, 'fromAt' | 'untilAt'>[];
+}
+
+export function sightAt(pair: Pair, at: Date): Sight {
+  const theirs = settingAt(pair.toViewer, pair.subjectLockedAt, at);
+  const mine = settingAt(pair.toSubject, pair.viewerLockedAt, at);
+  const iShare = mine !== null && mine.mode !== 'off';
+  const theyShare = theirs !== null && theirs.mode !== 'off';
+  const both = iShare && theyShare;
+
+  if (both && theirs.mode === 'precise') {
+    return { view: 'precise', since: later(theirs.since, mine.since), blockedBy: null };
+  }
+  const granted = pair.grants
+    .filter((grant) => grant.fromAt <= at && at < grant.untilAt)
+    .map((grant) => grant.fromAt);
+  if (granted.length > 0) return { view: 'precise', since: granted.reduce(earlier), blockedBy: null };
+
+  if (both) return { view: 'approximate', since: later(theirs.since, mine.since), blockedBy: null };
+  return { view: 'none', since: at, blockedBy: iShare ? 'them' : 'me' };
+}
