@@ -72,14 +72,7 @@ void main() {
     tester,
     app,
   ) async {
-    bigButtons(
-      app,
-      change: {
-        for (final id in everybody)
-          if (id != 'nermin')
-            id: {'presence': presenceJson('paused', off: true)},
-      },
-    );
+    bigButtons(app, change: allOff);
     MedsServer(app, [bloodPressure()]);
     await app.open(tester, path: page);
     await tester.settle();
