@@ -55,11 +55,11 @@ Avatar      = { photoUrl: string|null }
 | `POST /families/:fid/owner` `{memberId}` | owner | hands over ownership |
 | `PUT /families/:fid/members/:mid/close-contacts` `{memberIds}` | self; admin for a child or an elder | ordered |
 | `GET/PUT …/members/:mid/emergency-contacts` `[{id, name, phone, relation}]` | self; admin and caregiver for a child or an elder | also used for SMS |
-| `POST /families/:fid/reports` `{id, kind: 'message'\|'photo'\|'member', targetId, reason: 'harassment'\|'sexual'\|'child'\|'danger'\|'other', note?}` | member | 204. Goes to us with the message as it was, never to an admin; nobody in the family learns of it. `child` (harm to a child) and `danger` stand first in the subject of the mail to us |
+| `POST /families/:fid/reports` `{id, kind: 'message'\|'photo'\|'member', targetId, reason: 'harassment'\|'sexual'\|'child'\|'danger'\|'other', note?}` | member | 204. For `photo` and `member`, `targetId` is the id of the member. Goes to us with the message, the recording or the photo as it was, never to an admin; nobody in the family learns of it. The mail to us holds only id, kind and reason; we read the rest with `server/scripts/reports.ts`. `child` (harm to a child) and `danger` stand first in the subject of the mail to us |
 
 The owner cannot be removed or get another role, and nobody becomes owner by `PATCH`: 409. Phone numbers are sent and stored in international form (`+90…`), the phone helps to write them; anything else answers 400. What an admin changes for somebody else is told to that person with the admin's name.
 
-An account we suspend after a report can no longer write, ask, ring or invite. It stays signed in, and its SOS, position, reminders and every alert meant for it go on, because a report must never take away somebody's protection. After sending, the reporter's app shows nothing of the report, and no export of the person reported mentions it.
+An account we suspend after a report can no longer write, ask, ring or invite. It stays signed in, and its SOS, position, reminders and every alert meant for it go on, because a report must never take away somebody's protection. After sending, the reporter's app shows nothing of the report, and no export of the person reported mentions it: every export carries the same sentence about where to ask, whether there is a report or not. Reports are deleted 90 days after we closed them, or a year after they came.
 
 ```ts
 FamilyState = { family: { id, name, plan: 'free'|'plus', planUntil }, me: memberId, members: Member[] }
