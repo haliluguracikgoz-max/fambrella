@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fambrella/app/link_opener.dart';
-import 'package:flutter/material.dart';
 
 import '../../support/app.dart';
 

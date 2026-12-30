@@ -1,5 +1,6 @@
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:fambrella/domain/family/family.dart';
+import 'package:fambrella/domain/sharing/locations.dart';
 import 'package:fambrella/modules/feature_module.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
