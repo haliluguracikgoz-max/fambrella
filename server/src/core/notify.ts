@@ -29,7 +29,13 @@ interface AnyButton {
   label: Text;
 }
 type ServerButton = {
-  [A in ActionName]: AnyButton & { action: A; payload: ActionPayloads[A]; input?: 'text' };
+  [A in ActionName]: AnyButton & {
+    action: A;
+    payload: ActionPayloads[A];
+    input?: 'text';
+    /** How long a press counts, by the time it was made. As long as the notification when left out. */
+    validFor?: Duration;
+  };
 }[ActionName];
 /** `action` is handled by `ctx.actions` without opening the app, `link` opens a screen, `call` dials a number. */
 export type Button = ServerButton | (AnyButton & { link: string }) | (AnyButton & { call: string });
@@ -39,8 +45,10 @@ export interface Notification<T extends NotificationType = NotificationType> {
   familyId: string;
   /** The members who receive it. Those who left or were only invited are skipped. */
   to: string[];
-  /** The member it is about; their face is shown. */
+  /** The member it is about; their face is shown. Whoever a silent SOS of theirs cuts off does not get it. */
   about?: string;
+  /** Also for them, because it says nothing new or its absence would tell them something. */
+  evenFrozen?: boolean;
   /** `critical` sounds on a silent phone and ignores the person's switches. Emergencies only. */
   priority?: Priority;
   channel: Channel;
@@ -117,9 +125,10 @@ export function createNotify(ctx: Ctx): Notify {
       const { priority = 'normal', ttl = '24h', listed = true } = n;
       if (n.once !== undefined && !listed)
         throw new Error(`${n.type}: only a listed notification can be sent once`);
-      const family = await ctx.access.family(n.familyId);
-      const subject = family.find((member) => member.id === n.about);
-      let receivers = family.filter((member) => n.to.includes(member.id));
+      const everybody = await ctx.access.everybody(n.familyId);
+      const subject = everybody.find((member) => member.id === n.about);
+      const to = subject && !n.evenFrozen ? await ctx.emergencies.mayHear(subject.id, n.to) : n.to;
+      let receivers = everybody.filter((member) => !member.hasLeft && to.includes(member.id));
       if (n.pref && priority !== 'critical' && receivers.length > 0)
         receivers = await wants(receivers, n.pref);
 
@@ -134,8 +143,8 @@ export function createNotify(ctx: Ctx): Notify {
           const label = write(button.label);
           if ('link' in button) return { id, label, kind: 'link', link: button.link };
           if ('call' in button) return { id, label, kind: 'dial', phone: button.call };
-          const { action, payload, input } = button;
-          const token = ctx.actions.token(receiver.id, action, payload, ttl);
+          const { action, payload, input, validFor = ttl } = button;
+          const token = ctx.actions.token(receiver.id, action, payload, validFor);
           return { id, label, kind: 'server', token, ...(input && { input }) };
         });
         await ctx.link.send([receiver.userId], {

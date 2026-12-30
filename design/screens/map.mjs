@@ -45,7 +45,7 @@ const home = (k) => {
     line: t('5 saattir · Pil %64', 'For 5 hr · Battery 64%', 'منذ 5 ساعات · البطارية 64%'),
     day: [
       { when: '08:24', what: t('Okul', 'School', 'المدرسة') },
-      { when: '07:48', what: t('Otobüsle 3,2 km', 'By bus, 3.2 km', 'بالحافلة، 3.2 كم'), value: t('36 dk', '36 min', '36 د'), quiet: true },
+      { when: '07:48', what: t('Araçla 3,2 km', 'By vehicle, 3.2 km', 'بالمركبة، 3.2 كم'), value: t('36 dk', '36 min', '36 د'), quiet: true },
       { when: t('Gece', 'Night', 'الليل'), what: t('Ev', 'Home', 'البيت') },
     ],
   })}${k.tabs('family', { unread: 'messages' })}${k.gesture()}`;

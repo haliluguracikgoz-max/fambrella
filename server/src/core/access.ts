@@ -1,11 +1,12 @@
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { closeContacts, members, users, type Role } from '../db/schema/index.ts';
 import type { Ctx } from './ctx.ts';
+import { isCutOff } from './emergencies.ts';
 import { AppError } from './errors.ts';
 import type { Lang } from './i18n.ts';
 import type { View } from './sight.ts';
 
-/** An active member, with what we need of the person behind it. */
+/** A member with what we need of the person behind it. */
 export interface Member {
   id: string;
   familyId: string;
@@ -14,23 +15,36 @@ export interface Member {
   relation: string | null;
   role: Role;
   colorIndex: number;
+  /** The number set in this family, otherwise the person's own. */
   phone: string | null;
   simpleMode: boolean;
-  sharingLockedAt: Date | null;
   joinedAt: Date;
+  /** Left or was removed. Only `everybody` returns such members, and an SOS that is still running. */
+  hasLeft: boolean;
   lang: Lang;
   timezone: string;
   photoId: string | null;
 }
 
-/** What a role may do. `*.edit` also asks whose thing it is: everybody may edit their own. */
+/**
+ * What a role may do, see `docs/FEATURES.md` 21. The second member says whose thing it is: everybody may see and
+ * edit their own. Power over somebody else's safety exists only for a child or an elder.
+ */
 export type Capability =
+  /** Invite, remove, change roles, rename the family. */
   | 'family.manage'
   | 'places.edit'
-  | 'contacts.edit'
   | 'meds.edit'
+  | 'health.see'
   | 'health.edit'
+  /** Safety settings and "Koruma durumu". */
+  | 'safety.see'
   | 'safety.edit'
+  /** Who hears first, and the phone number of the member. */
+  | 'contacts.edit'
+  /** People outside the family. Whoever may not edit them may not see them either. */
+  | 'emergencyContacts.edit'
+  /** An event that `target` made. Whoever is involved in it may change it too; the calendar checks that. */
   | 'calendar.edit'
   | 'siren.send';
 
@@ -45,12 +59,17 @@ export interface Access {
   members(me: Pick<Member, 'familyId'>, memberIds: string[]): Promise<Member[]>;
   /** Everybody who is active in the family, in the order they joined. */
   family(familyId: string): Promise<Member[]>;
+  /** With those who left, who are still the author of a message or the person in a running SOS. */
+  everybody(familyId: string): Promise<Member[]>;
   can(me: Member, what: Capability, target?: Member): boolean;
   /** Throws `forbidden` when `can` says no. */
   require(me: Member, what: Capability, target?: Member): void;
   /** Who hears first when something is wrong: the chosen people, or the owner, or for the owner the first adult. */
   closeContacts(member: Member): Promise<Member[]>;
-  /** What the viewer may see of the other's position. The answer for every feature that says where somebody is. */
+  /**
+   * What the viewer may see of the other's position, now or of an earlier moment. The answer for every feature that
+   * says where somebody is or was. For whoever is left out of a silent SOS it is `none` for that time, also later.
+   */
   locationView(viewer: Member, subject: Member, at?: Date): Promise<View>;
 }
 
@@ -62,35 +81,42 @@ const columns = {
   relation: members.relation,
   role: members.role,
   colorIndex: members.colorIndex,
-  phone: members.phone,
+  phone: sql<string | null>`coalesce(${members.phone}, ${users.phone})`,
   simpleMode: members.simpleMode,
-  sharingLockedAt: members.sharingLockedAt,
   joinedAt: members.joinedAt,
+  hasLeft: sql<boolean>`${members.status} = 'left'`,
   lang: users.lang,
   timezone: users.timezone,
   photoId: users.photoId,
 };
 
-const isAdmin = (member: Member) => member.role === 'owner' || member.role === 'admin';
+export const isAdmin = (member: Pick<Member, 'role'>) => member.role === 'owner' || member.role === 'admin';
+/** Others have some power over the safety of a child or an elder, and of nobody else. */
+export const needsCare = (member: Pick<Member, 'role'>) => member.role === 'child' || member.role === 'elder';
 const isGrownUp = (member: Member) => isAdmin(member) || member.role === 'adult' || member.role === 'elder';
 
 export function can(me: Member, what: Capability, target?: Member): boolean {
   const own = target?.id === me.id;
+  const inCare = target !== undefined && needsCare(target);
   switch (what) {
     case 'family.manage':
       return isAdmin(me);
     case 'places.edit':
       return isAdmin(me) || me.role === 'adult';
-    case 'contacts.edit':
     case 'meds.edit':
+    case 'health.see':
+    case 'calendar.edit':
       return own || isAdmin(me) || me.role === 'caregiver';
     case 'health.edit':
-    case 'safety.edit':
+    case 'safety.see':
       return own || isAdmin(me);
-    case 'calendar.edit':
-      return true;
+    case 'safety.edit':
+    case 'contacts.edit':
+      return own || (isAdmin(me) && inCare);
+    case 'emergencyContacts.edit':
+      return own || ((isAdmin(me) || me.role === 'caregiver') && inCare);
     case 'siren.send':
-      return !own && (me.role !== 'child' || (target !== undefined && isGrownUp(target)));
+      return !own && !(me.role === 'child' && target?.role === 'child');
   }
 }
 
@@ -107,15 +133,16 @@ export function pickCloseContacts(member: Member, family: Member[], chosenIds: s
 }
 
 export function createAccess(ctx: Ctx): Access {
-  const load = async (...where: Parameters<typeof and>): Promise<Member[]> => {
+  const select = async (...where: Parameters<typeof and>): Promise<Member[]> => {
     const rows = await ctx.db
       .select(columns)
       .from(members)
       .innerJoin(users, eq(users.id, members.userId))
-      .where(and(eq(members.status, 'active'), ...where))
+      .where(and(...where))
       .orderBy(asc(members.joinedAt), asc(members.id));
     return rows.map((row) => ({ ...row, joinedAt: row.joinedAt ?? new Date(0) }));
   };
+  const load = (...where: Parameters<typeof and>) => select(eq(members.status, 'active'), ...where);
 
   const only = (member: Member | undefined): Member => {
     if (!member) throw new AppError('not_found');
@@ -136,6 +163,7 @@ export function createAccess(ctx: Ctx): Access {
       return wanted.map((id) => only(byId.get(id)));
     },
     family: (familyId) => load(eq(members.familyId, familyId)),
+    everybody: (familyId) => select(eq(members.familyId, familyId), ne(members.status, 'invited')),
     can,
     require(me, what, target) {
       if (!can(me, what, target)) throw new AppError('forbidden');
@@ -152,8 +180,10 @@ export function createAccess(ctx: Ctx): Access {
         chosen.map(({ id }) => id),
       );
     },
-    async locationView(viewer, subject, at) {
-      return (await ctx.shares.sight(viewer, subject, at)).view;
+    async locationView(viewer, subject, at = ctx.clock.now()) {
+      const { view } = await ctx.shares.sight(viewer, subject, at);
+      if (view === 'none' || viewer.userId === subject.userId) return view;
+      return isCutOff(await ctx.emergencies.silences(subject.userId), viewer.id, at) ? 'none' : view;
     },
   };
   return access;

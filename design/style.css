@@ -97,6 +97,7 @@ button, a { all: unset; box-sizing: border-box; }
 .btn { min-height: 56px; padding: 12px 20px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-weight: 600; font-size: calc(15px*var(--s)); line-height: calc((20px + var(--al))*var(--s)); background: var(--action); color: var(--on-action); }
 .btn.outline { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .btn.quiet { background: none; color: var(--ink); }
+.btn.off { background: var(--line); color: var(--ink-soft); }
 .btn.destructive { background: none; color: var(--sos-text); }
 .btn.emergency { background: var(--sos); color: var(--on-sos); }
 .btn.dense { min-height: 40px; padding: 6px 14px; border-radius: 12px; margin: 4px 0; }
@@ -121,6 +122,12 @@ button, a { all: unset; box-sizing: border-box; }
 /* FbRow, FbGroup */
 .row { min-height: 56px; padding: 10px 20px; display: flex; align-items: center; gap: 12px; }
 .row.icon-row { gap: 16px; }
+.veil { position: absolute; z-index: 3; inset: 0 0 auto; height: 48px; background: linear-gradient(var(--ground) 30%, transparent); opacity: .84; }
+.float { position: absolute; z-index: 20; top: 36px; }
+.choice { display: flex; gap: 16px; align-items: flex-start; padding: 12px 20px; }
+.choice .texts { flex: 1; } .choice .texts > * { display: block; }
+.radio { flex: none; width: 24px; height: 24px; margin-top: calc((24px*var(--s) - 24px)/2); border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink-soft) 60%, transparent); }
+.radio.on { box-shadow: inset 0 0 0 7px var(--rain); }
 .row .texts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .row .value { color: var(--ink-soft); text-align: end; max-width: 160px; }
 .row .go { color: var(--ink-soft); margin-inline: -6px -4px; }
@@ -160,10 +167,19 @@ button, a { all: unset; box-sizing: border-box; }
 .codebox.on { box-shadow: inset 0 0 0 2px var(--rain); }
 
 /* FbSheet */
+.points { display: flex; flex-direction: column; gap: 12px; padding: 0 20px; } .points > div { display: flex; gap: 16px; }
+/* A line of a list that is done: it has sunk below the others. */
+.row.in-basket { min-height: 48px; padding-block: 6px; color: var(--ink-soft); }
+.sunk { display: grid; place-items: center; width: 26px; height: 26px; color: var(--ink-soft); }
+.answers-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; padding: 12px 20px 32px; }
+.answers-row.stacked { grid-template-columns: 1fr; } .answers-row.stacked > :last-child { order: -1; }
 .sheet { background: var(--card); border-radius: 28px 28px 0 0; }
 .sheet > .handle { height: 20px; display: grid; place-items: center; }
 .sheet > .handle::after { content: ''; width: 36px; height: 4px; border-radius: 2px; background: var(--handle); }
 .sheet.on-map { box-shadow: 0 -2px 24px var(--shadow); }
+.scrim { position: absolute; z-index: 30; inset: 0; background: rgb(20 30 51 / .44); }
+.sheet.modal { position: absolute; z-index: 31; inset: auto 0 0; padding-bottom: 32px; }
+.sheet.modal > .actions { display: flex; flex-direction: column; gap: 8px; padding: 24px 20px 0; }
 .scrim { position: absolute; inset: 0; background: rgb(20 30 51 / .44); }
 
 /* FbAvatar */
@@ -205,3 +221,5 @@ button, a { all: unset; box-sizing: border-box; }
 
 /* Skeleton for a hidden overflow check */
 [data-cut] { outline: none; }
+/* A pale face on the yellow panel is mixed with white, not with the yellow: otherwise it turns to mud. */
+.canopy .panel.lit .avatar.dim > .face { opacity: 1; background: color-mix(in srgb, var(--tint) 36%, #fff); color: rgb(20 30 51 / .56); }

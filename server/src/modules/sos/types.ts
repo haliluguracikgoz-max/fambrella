@@ -4,20 +4,28 @@ import type { LocPoint } from '../../core/shapes.ts';
 
 declare module '../../core/bus.ts' {
   interface BusEvents {
-    /** One SOS is live in every family of the person. */
+    /**
+     * Somebody is in danger. One SOS runs in every family of the person. It comes once more, with the same id and
+     * `kind: 'sos'`, when a silent one is made loud.
+     */
     'sos.started': {
       sosId: string;
       userId: string;
+      /** The person in each of their families. */
       members: { familyId: string; memberId: string }[];
       kind: 'sos' | 'silent' | 'crash';
       at: Date;
+      /** Member ids. The others who know of a silent one: nobody else may notice anything. Null: everybody knows. */
+      knownBy: string[] | null;
     };
+    /** It is over in these families; an admin can end it in one of them alone. `expired`: nobody did for 12 hours. */
     'sos.ended': {
       sosId: string;
       userId: string;
       members: { familyId: string; memberId: string }[];
-      reason: 'safe' | 'mistake' | 'helped';
+      reason: 'safe' | 'mistake' | 'helped' | 'expired';
       at: Date;
+      knownBy: string[] | null;
     };
   }
 }

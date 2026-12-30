@@ -40,6 +40,10 @@ Json userJson({String id = 'ayse'}) => {
   'timezone': 'Europe/Istanbul',
   'avatar': {'photoUrl': null},
   'createdAt': '2026-03-01T09:00:00.000Z',
+  'consents': {
+    'terms': {'version': '2026-12-30', 'at': '2026-03-01T09:00:00.000Z'},
+    'health': {'version': '2026-12-30', 'at': '2026-03-01T09:05:00.000Z'},
+  },
 };
 
 Json membershipJson({String me = 'ayse'}) => {

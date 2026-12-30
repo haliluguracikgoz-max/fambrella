@@ -2,5 +2,5 @@
   "buttonExpired": "Diese Taste ist abgelaufen. Öffne die App, um weiterzumachen.",
   "fileTooLarge": "Diese Datei ist zu groß. Wähle eine kleinere.",
   "fileNotSupported": "Diese Art von Datei können wir nicht öffnen.",
-  "sharingLocked": "Jemand aus der Familienverwaltung hält deine Standortfreigabe eingeschaltet. Sprich mit ihm oder ihr, wenn du das ändern möchtest."
+  "nobodyChosen": "Wähle mindestens eine Person oder einen Kontakt aus. Sonst erreicht ein stiller SOS niemanden."
 }
