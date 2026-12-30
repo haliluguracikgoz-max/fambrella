@@ -247,11 +247,13 @@ const historyEmpty = (k) => {
 
 /* ---------------------------------------------------------------- the first evening */
 
-const alone = (k) => {
+// With somebody invited the panel no longer asks for what was done a minute ago: it says for whom the place is kept, and the way on is their invitation.
+const alone = (k, { invited } = {}) => {
   const { t } = k;
-  return `${k.map('alone', [{ who: 'ayse', lit: true }])}${umbrella(k, { count: 3, lit: 1, edge: 160, lean: 0.3, faces: [{ who: '', place: true }, 'ayse', { who: '', place: true }], size: 56 })}${k.statusbar('19:40', { light: true })}<div style="flex:1"></div>
-  ${sheet(`${personHead(k, t('Şemsiyenin altında yer var', 'There is room under the umbrella'), t('Aileden biri katılınca burada birbirinizi görürsünüz.', 'Once somebody joins, you see each other here.'), { close: false })}
-    <div style="padding:20px">${k.button(t('Aileden birini davet et', 'Invite somebody'))}</div>`)}${k.tabs('family')}${k.gesture()}`;
+  const kept = { who: invited ?? '', place: true, kept: Boolean(invited) };
+  return `${k.map('alone', [{ who: 'ayse', lit: true }])}${umbrella(k, { count: 3, lit: 1, edge: 160, lean: 0.3, faces: [kept, 'ayse', { who: '', place: true }], size: 56 })}${k.statusbar('19:40', { light: true })}<div style="flex:1"></div>
+  ${sheet(`${personHead(k, invited ? t('Mehmet için yer hazır', 'A place is ready for Mehmet') : t('Şemsiyenin altında yer var', 'There is room under the umbrella'), invited ? t('Katılınca burada birbirinizi görürsünüz.', 'Once they join, you see each other here.') : t('Aileden biri katılınca burada birbirinizi görürsünüz.', 'Once somebody joins, you see each other here.'), { close: false })}
+    <div style="padding:20px">${k.button(invited ? t('Daveti aç', 'Open the invitation') : t('Aileden birini davet et', 'Invite somebody'))}</div>`)}${k.tabs('family')}${k.gesture()}`;
 };
 
 export default {
@@ -268,5 +270,6 @@ export default {
   'sharing-child': { render: sharingChild },
   history: { render: history },
   'history-empty': { render: historyEmpty },
-  alone: { render: alone },
+  alone: { render: (k) => alone(k) },
+  'alone-invited': { render: (k) => alone(k, { invited: 'mehmet' }) },
 };
