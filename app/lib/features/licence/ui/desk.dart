@@ -327,7 +327,6 @@ class SmallPrint extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final open = ref.read(openLegalPageProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -350,35 +349,65 @@ class SmallPrint extends ConsumerWidget {
             ),
           ),
         ),
-        Padding(
-          // There their words begin where the sentence does.
-          padding: EdgeInsets.symmetric(
-            horizontal: _isInPage ? FbSpace.margin - _Link.inset : 0,
-          ),
-          child: Wrap(
-            alignment: _isInPage ? WrapAlignment.start : WrapAlignment.center,
-            children: [
-              // A single year belongs to the account, there is nothing to restore.
-              if (desk.product == Product.subscription)
-                _Link(
+        LegalLinks(
+          isInPage: _isInPage,
+          // A single year belongs to the account, there is nothing to restore.
+          first: desk.product == Product.subscription
+              ? _Link(
                   l10n.licenceRestore,
                   onTap: desk.isBusy ? null : desk.onRestore,
                   isBusy: desk.isRestoring,
-                ),
-              _Link(
-                l10n.licenceTerms,
-                onTap: () => unawaited(open(LegalPage.terms)),
-                isLink: true,
-              ),
-              _Link(
-                l10n.licencePrivacy,
-                onTap: () => unawaited(open(LegalPage.privacy)),
-                isLink: true,
-              ),
-            ],
-          ),
+                )
+              : null,
         ),
       ],
+    );
+  }
+}
+
+/// The terms and the privacy policy, wherever something is sold.
+class LegalLinks extends ConsumerWidget {
+  const LegalLinks({
+    this.isInPage = true,
+    this.isLarge = false,
+    this.first,
+    super.key,
+  });
+
+  /// Their words begin where the sentences of the page do. Otherwise they stand in the
+  /// middle, below the button.
+  final bool isInPage;
+
+  /// As large as what somebody with the big buttons reads.
+  final bool isLarge;
+  final Widget? first;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final open = ref.read(openLegalPageProvider);
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: isInPage ? FbSpace.margin - _Link.inset : 0,
+      ),
+      child: Wrap(
+        alignment: isInPage ? WrapAlignment.start : WrapAlignment.center,
+        children: [
+          ?first,
+          _Link(
+            l10n.licenceTerms,
+            onTap: () => unawaited(open(LegalPage.terms)),
+            isLink: true,
+            isLarge: isLarge,
+          ),
+          _Link(
+            l10n.licencePrivacy,
+            onTap: () => unawaited(open(LegalPage.privacy)),
+            isLink: true,
+            isLarge: isLarge,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -389,6 +418,7 @@ class _Link extends StatelessWidget {
     required this.onTap,
     this.isBusy = false,
     this.isLink = false,
+    this.isLarge = false,
   });
 
   final String label;
@@ -397,6 +427,7 @@ class _Link extends StatelessWidget {
 
   /// Leads out of the app.
   final bool isLink;
+  final bool isLarge;
 
   static const inset = 14.0;
 
@@ -420,7 +451,7 @@ class _Link extends StatelessWidget {
                 ? const FbSpinner()
                 : Text(
                     label,
-                    style: context.type.caption
+                    style: (isLarge ? context.type.body : context.type.caption)
                         .tinted(context.colors.inkSoft)
                         .copyWith(fontWeight: FontWeight.w600),
                   ),

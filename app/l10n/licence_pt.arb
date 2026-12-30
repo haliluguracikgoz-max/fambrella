@@ -59,7 +59,7 @@
   "licenceOnceOver": "O ano que você pagou terminou em {date}.",
   "licenceApproveTitle": "Aguardando aprovação",
   "licenceApproveLine": "O Fambrella será ativado sozinho quando isso for aprovado no Google Play. Sua mãe, seu pai ou responsável pode aprovar.",
-  "licenceApproveTrial": "Seu ano será adicionado sozinho quando isso for aprovado no Google Play. Sua mãe, seu pai ou responsável pode aprovar.",
+  "licenceApproveTrial": "Seu ano será adicionado automaticamente quando isso for aprovado no Google Play. Sua mãe, seu pai ou responsável pode aprovar.",
   "licenceApproveAgain": "Pedir de novo",
   "licenceOnceActive": "Seu ano está pago",
   "licenceOnceEnds": "Termina em {date} e não renova",
@@ -67,6 +67,6 @@
   "licenceOncePaid": "Pago até {date}",
   "licenceOtherOnce": "Entre com aquele e-mail e o Fambrella funcionará aqui também. Para {mail}, 1 ano custa {price} e não renova automaticamente.",
   "licenceOtherPay": "Pagar uma vez por 1 ano",
-  "licenceOncePendingTrial": "Seu ano é adicionado sozinho assim que o Google Play confirmar.",
+  "licenceOncePendingTrial": "Seu ano será adicionado automaticamente assim que o Google Play confirmar.",
   "licenceOncePaidTrial": "Seu ano aparece aqui em instantes."
 }
