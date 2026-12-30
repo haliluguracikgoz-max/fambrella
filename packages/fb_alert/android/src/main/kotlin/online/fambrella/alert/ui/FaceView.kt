@@ -60,6 +60,10 @@ internal class FaceView(context: Context, private val look: Look) : View(context
 
     val signed: Boolean get() = sign != null
 
+    init {
+        defaultFocusHighlightEnabled = false
+    }
+
     fun sign(@DrawableRes icon: Int?, color: Int = 0, on: Int = 0) {
         sign = icon?.let { context.getDrawable(it)?.mutate()?.apply { setTint(on) } }
         signColor = color
@@ -97,6 +101,7 @@ internal class FaceView(context: Context, private val look: Look) : View(context
             val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = ringWidth + 1; color = ringColor }
             canvas.drawCircle(x, y, r + (ringWidth - 1) / 2, ring)
         }
+        if (isFocused) look.chosen(canvas, x, y, r - look.dp(1.5f))
         sign?.let { drawSign(canvas, it, x, y, r) }
     }
 
