@@ -12,6 +12,7 @@
 import { execFile, spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { cpus, freemem } from 'node:os';
 import { createInterface } from 'node:readline/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
@@ -101,7 +102,7 @@ async function records() {
   const dump = await sh('dumpsys notification --noredact');
   return dump.split('NotificationRecord(').slice(1).filter((r) => r.includes(`pkg=${APP}`)).map((r) => {
     const of = (name) => r.match(new RegExp(`android\\.${name}=\\S+ \\((.*?)\\)\\n`, 's'))?.[1] ?? '';
-    return { tag: r.match(/tag=(\S+)/)?.[1], channel: r.match(/channel=(\S+)/)?.[1], title: of('title'), text: of('text'), group: r.match(/groupKey=(\S+)/)?.[1] };
+    return { tag: r.match(/tag=(\S+)/)?.[1], channel: r.match(/channel=(\S+)/)?.[1], title: of('title'), text: of('text'), all: of('bigText'), group: r.match(/groupKey=(\S+)/)?.[1] };
   });
 }
 
@@ -490,6 +491,8 @@ const steps = {
     result('… no alarm after', await gone(async () => (await alarms()).length, since), 15_000);
     await sleep(3000);
     result(`… and it stays so ${await alarms()}`, !(await service()) && !(await alarms()).length && !(await mock('state')).connected);
+    // Android takes it away with the service. A change in that moment must not put it back.
+    result('… the permanent notification is gone', !(await records()).some((n) => n.channel?.startsWith('service.')));
     await tell('ok');
     result('… "I am OK" still goes out', await until(async () => (await calls('/device/ok'))[0], 20_000).then(Boolean));
     await forget();
@@ -626,7 +629,7 @@ const steps = {
     const notice = async () => {
       const r = (await sh('dumpsys notification --noredact')).split('NotificationRecord(').slice(1).find((r) => r.includes(`pkg=${APP}`) && /channel=service\./.test(r));
       const of = (pattern) => r?.match(pattern)?.[1] ?? '';
-      return r ? { vis: of(/\bvis=(\w+)/), updated: of(/mUpdateTimeMs=(\d+)/), title: of(/android\.title=\S+ \((.*?)\)\n/), text: of(/android\.text=\S+ \((.*?)\)\n/) } : null;
+      return r ? { vis: of(/\bvis=(\w+)/), updated: of(/mUpdateTimeMs=(\d+)/), title: of(/android\.title=\S+ \((.*?)\)\n/), text: of(/android\.bigText=\S+ \((.*?)\)\n/s) } : null;
     };
     const locked = async () => {
       await sh('input keyevent SLEEP');
@@ -640,6 +643,8 @@ const steps = {
       await sh(`input text ${PIN}; input keyevent ENTER`);
       await sleep(3000);
     };
+    // Not the title: the app itself may be on the same phone and say the same.
+    const ours = 'runs since';
     const readable = async (text, ms = 20_000) => !!(await until(async () => (await screen()).some((n) => n.text.includes(text)), ms, 1000));
     await locate('grant', 'COARSE', 'FINE', 'BACKGROUND');
     await shared(true);
@@ -651,13 +656,13 @@ const steps = {
     const before = await notice();
     result(`the permanent notification: ${JSON.stringify(before)}`, before?.vis === 'PUBLIC');
     result('… it says that the location is shared', /paylaşılıyor/.test(before?.text ?? ''));
-    result('… and can be read on the locked phone', await readable(before?.text || before?.title || '?'));
+    result('… and can be read on the locked phone', await readable(ours));
     await picture('lockscreen-1');
     await tell('sos', 'silent');
     await sleep(6000);
     await locked();
     result('a silent SOS: it has not changed, nor been shown again', JSON.stringify(await notice()) === JSON.stringify(before));
-    result('… and can still be read', await readable(before?.text || before?.title || '?'));
+    result('… and can still be read', await readable(ours));
     await picture('lockscreen-2-silent-sos');
     const locals = async () => (await sh('dumpsys notification --noredact')).split('NotificationRecord(').slice(1).filter((r) => r.includes(`pkg=${APP}`))
       .map((r) => ({ tag: r.match(/tag=(\S+)/)?.[1], local: /\bflags=(\S+)/.exec(r)?.[1].includes('LOCAL_ONLY') }));
@@ -669,7 +674,7 @@ const steps = {
     await tell('sos-end');
     await sleep(4000);
     result('… nor after its end', JSON.stringify(await notice()) === JSON.stringify(before));
-    for (const n of await notifications()) if (n.tag !== 'null') await mock('send', { template: 'cancel', tag: n.tag });
+    await takeBack();
     await sleep(3000);
     await deliver('arrival');
     await sleep(3000);
@@ -685,7 +690,7 @@ const steps = {
     await tell('sos', 'silent');
     result('… a silent SOS now: connected after', await connected(since), 30_000);
     await sleep(3000);
-    const hidden = async () => (await service()) && (await notice())?.vis === 'SECRET' && !(await readable('Fambrella', 3000)) && !(await readable('paylaşılıyor', 3000));
+    const hidden = async () => (await service()) && (await notice())?.vis === 'SECRET' && !(await readable(ours, 3000)) && !(await readable('paylaşılıyor', 3000));
     result('… the service runs, and the lock screen does not show it', await hidden());
     await picture('lockscreen-4-stopped-silent-sos');
     since = Date.now();
@@ -749,7 +754,9 @@ const steps = {
     since = Date.now();
     await sh(`am start -W -n ${APP}/.MainActivity`);
     result('paid on another phone, and the app is opened: connected after', await connected(since), 30_000);
-    result('… and nothing says "off" any more', await until(async () => !(await notice()), 20_000).then(Boolean));
+    const gladly = Date.now();
+    result('… and nothing says "off" any more after', await gone(notice, gladly, 20_000), 5_000);
+    say(`Android has dropped changes ${await dropped()} times`);
     await home();
   },
 
@@ -867,6 +874,19 @@ const steps = {
     await alone(false);
   },
 
+  /** The permanent notification changes faster than Android takes it, and has to say the last word all the same. */
+  async lines() {
+    const text = async () => (await records()).find((n) => n.channel?.startsWith('service.'))?.all ?? '';
+    await forget();
+    await tell('lines');
+    await until(async () => (await logs(/lines: /)).length, 20_000, 300);
+    const since = Date.now();
+    const shown = await until(async () => (await text()).includes('line 30 of 30'), 15_000, 300);
+    result('the permanent notification says the last of thirty lines after', shown ? Date.now() - since : null, 10_000);
+    if (!shown) say(`it says: ${await text()}`);
+    say(`Android has dropped changes ${await dropped()} times`);
+  },
+
   /** Android's page with everything the app may do, and that the app hears when the person is back. */
   async settings() {
     const onTop = async (what) => (await sh('dumpsys activity activities | grep -m1 topResumedActivity')).includes(what);
@@ -881,6 +901,37 @@ const steps = {
     result('… and hears that the person is back', await until(done, 20_000, 500));
     result('… on its own screen', await onTop(`${APP}/`));
     await home();
+  },
+
+  /**
+   * An SOS in the middle of sixty other envelopes, several times: a phone is not always equally busy, and neither is the
+   * computer it runs on. Measured by the server, so the way to the phone and back is included.
+   */
+  async crowd() {
+    const [confirmed, heard] = [[], []];
+    for (let round = 1; round <= 6; round++) {
+      const busy = load();
+      const more = flood();
+      await sleep(500);
+      const sos = await mock('send', { template: 'sos.start' });
+      const told = (await verdict(sos, !!(await until(loud, 15_000, 100)))) || {};
+      result(`round ${round}: the SOS is confirmed after`, told.delivered ?? null, 1000);
+      result('… it is heard, and the server knows it, after', told.ringing ?? null, 3000);
+      say(`the computer was ${busy()} % busy, ${Math.round(freemem() / 1e6)} MB free`);
+      confirmed.push(told.delivered ?? Infinity);
+      heard.push(told.ringing ?? Infinity);
+      await more;
+      await through();
+      const since = Date.now();
+      say(`the last of the others is shown ${(await allShown()) ? Date.now() - since : 'more than 180,000'} ms later`);
+      await mock('send', { template: 'sos.end', sosId: sos.data.sosId });
+      await until(async () => !(await loud()), 10_000, 300);
+      await takeBack();
+      await through();
+      await sleep(3000);
+    }
+    const sorted = (list) => list.sort((a, b) => a - b).join(', ');
+    say(`confirmed: ${sorted(confirmed)} ms; heard: ${sorted(heard)} ms`);
   },
 
   /** A link keeps what stands behind its question mark, wherever it comes from. */
@@ -1105,6 +1156,9 @@ async function alone(on) {
   result(`${on ? 'alerts are left to the core' : 'fb_alert is back'}: connected again after`, await connected(since, 120_000), 120_000);
 }
 
+/** How often Android has thrown a change away since the log was emptied, because they came too fast. */
+const dropped = async () => (await adb(['logcat', '-d'])).split('\n').filter((l) => /enqueue rate/i.test(l)).length;
+
 const loud = async () => (await playing()).includes('USAGE_ALARM');
 
 /**
@@ -1181,14 +1235,34 @@ async function besides() {
   await stop(siren);
 }
 
+/** Sixty envelopes in one go, every sixth a question. */
+const flood = async () => {
+  for (let i = 0; i < 60; i++) await mock('send', { template: i % 6 ? 'arrival' : 'checkin.ask' });
+};
+const through = () => until(async () => !(await mock('state')).waiting.length, 120_000, 500);
+
+/** Arrived is not shown: Android needs its time for each of them. */
+const allShown = () => until(async () => (await mock('state')).sent.every((s) => ['shown', 'ringing', 'failed'].some((k) => k in s.ms)), 180_000, 500);
+
+const takeBack = async () => {
+  for (const n of await notifications()) if (n.tag !== 'null') await mock('send', { template: 'cancel', tag: n.tag });
+};
+
+/** Begins to measure how busy this computer is. The answer gives the percentage since then. */
+function load() {
+  const sum = () => cpus().reduce(([busy, all], { times }) => {
+    const total = Object.values(times).reduce((a, b) => a + b);
+    return [busy + total - times.idle, all + total];
+  }, [0, 0]);
+  const before = sum();
+  return () => {
+    const now = sum();
+    return Math.round((100 * (now[0] - before[0])) / Math.max(1, now[1] - before[1]));
+  };
+}
+
 /** Many more notifications than Android allows, and then a siren and an SOS. */
 async function crowded(who) {
-  const flood = async () => {
-    for (let i = 0; i < 60; i++) await mock('send', { template: i % 6 ? 'arrival' : 'checkin.ask' });
-  };
-  const through = () => until(async () => !(await mock('state')).waiting.length, 120_000, 500);
-  // Arrived is not shown: Android needs its time for each of them.
-  const allShown = () => until(async () => (await mock('state')).sent.every((s) => ['shown', 'ringing', 'failed'].some((k) => k in s.ms)), 120_000, 500);
   const heard = async (e, what) => {
     const rang = !!(await until(loud, 10_000, 100));
     const told = await verdict(e, rang);
@@ -1225,7 +1299,7 @@ async function crowded(who) {
   result(`… and Android has refused nothing (${refused.length})`, !refused.length);
   await mock('send', { template: 'sos.end', sosId: sos.data.sosId });
   await until(async () => !(await loud()), 10_000, 300);
-  for (const n of await notifications()) if (n.tag !== 'null') await mock('send', { template: 'cancel', tag: n.tag });
+  await takeBack();
   since = Date.now();
   const left = async () => (await records()).filter((n) => n.tag !== 'null').map((n) => n.tag);
   result('… and everything can be taken back, headings included, after', await gone(async () => (await left()).length, since, 90_000), 60_000);
@@ -1277,7 +1351,7 @@ async function whySilent() {
 
 /** What Android plans for the core. */
 async function planned(slot = 'Reminder') {
-  const found = (await sh('dumpsys alarm')).split(/\n(?=\s+\w+ #\d+: Alarm\{)/).find((a) => a.includes(`core.alarm.${slot}\n`));
+  const found = (await sh('dumpsys alarm')).split(/\n(?=\s+\w+ #\d+: Alarm\{)/).find((a) => a.includes(` ${APP}}`) && a.includes(`core.alarm.${slot}\n`));
   return found?.split('\n').filter((l) => /origWhen=|policyWhenElapsed|whenElapsed=|triggerTime/.test(l)).join(' ').replace(/\s+/g, ' ').trim() ?? `no alarm "${slot}"`;
 }
 
