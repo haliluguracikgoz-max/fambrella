@@ -164,11 +164,14 @@ While a silent SOS runs on this phone, everything that makes a sound or shows it
 
 What nobody would expect:
 
-- In total silence, or in a Do Not Disturb that lets no alarm through, Android neither plays the sound nor fills the screen, and no app can change that. The phone then says `failed` to the server within three seconds, and the alert lies on the lock screen as a notification.
+- In total silence, or in a Do Not Disturb that lets no alarm through, Android neither plays the sound nor fills the screen, and no app can change that. The phone then says `failed` to the server within three seconds, and the alert lies on the lock screen as a notification. If it is heard after all while it still rings, `ringing` follows.
+- Whatever is quiet never leaves the phone: a silent SOS on the phones of those who are told, every envelope with `quiet: true`, and what was held back during a silent SOS on this phone. A watch with our app gets it from us. A watch without it would show the notification of Android, and buzz and light up next to whoever is the danger.
+- When the part of Android that shows notifications starts anew at that very moment, it forgets our alert and the screen stays dark. While it rings and nothing has come, we show it again, at most five times.
 - The sound comes out of the loudspeaker at full volume also when headphones are connected, and quietly out of the headphones. During a call it is only a quiet tone in the call, with vibration: a siren next to the ear can do harm. When the call is over it rings as an alarm.
 - Neither the volume keys nor the power key end a siren or the countdown after a crash, only an answer does. Every other alert is silenced by the volume keys, and that is no answer.
 - Where `SEND_SMS` is missing or not granted, the finished message opens in the SMS app, for one person after the other: one message to several people becomes an MMS there, and that needs internet.
 - Somebody who has pressed "Force stop" in the settings of Android gets no siren until they open the app again. Android then starts nothing of an app, and no app can change that.
+- Whoever is off (see "Off") keeps SOS and silent SOS, but not "İyiyim". Where an SOS would reach nobody, the tiles can still be touched: the phone then asks the server first, for at most 2.5 seconds, because somebody may have paid on another phone. If it stays so, the dialler with the emergency number opens, and the page behind it says why.
 - The emergency number is that of the network the phone is in, then of the SIM, then of the region of the phone, otherwise 112. The health card speaks the language of that country, because it is for whoever helps.
 
 ### Not proven yet: what only a real phone can show
@@ -204,12 +207,18 @@ You need a phone with a SIM that may send text messages, a second phone in the s
 
 1. A siren on the locked phone fills the screen. Xiaomi, Oppo and Vivo have permissions of their own for that ("show on lock screen", "open windows from the background"). Without them only the notification comes; its buttons must work.
 2. "Acil çağrı" on the locked phone opens the dialler for emergencies with the number in it. The virtual phone knows `com.android.phone.EmergencyDialer.DIAL`. If a phone does not, it asks for unlocking and opens the ordinary dialler; write that down.
-3. The notification of the health card can be seen on the lock screen without unlocking. Some makers hide quiet notifications there or show only their icon.
+3. The notification of the health card can be read on the lock screen without unlocking, and it came without a sound and without lighting the screen. Some makers show only its icon there, or nothing before the lock screen is pulled down.
 4. The three tiles can be added, and "SOS" and "İyiyim" work on the locked phone.
 
 **5. Older versions of Android, 15 minutes for each phone** (8, 10, 12)
 
 Vibration, position, SIM cards, full screen and the search for the emergency dialler go other ways there than on Android 16. With the phone connected by cable: `node packages/fb_alert/tool/prove.mjs <apk of the harness> setup silent dnd sos killed tile offline tidy`. Every line should say ok.
+
+**6. A watch without our app, 5 minutes**
+
+1. Pair any watch that shows the notifications of the phone, without Fambrella on it, and wear it. Send a silent SOS from the second phone: the first phone shows it without a sound, the watch does nothing at all.
+2. Start a silent SOS on the first phone, send it a siren, then end the SOS: the siren lies on the phone, the watch does nothing.
+3. Send a siren: this one may buzz on the wrist.
 
 ## fb_widget
 
