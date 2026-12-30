@@ -117,7 +117,7 @@ abstract final class Links {
       const {home, messages, emergency, today, menu}.contains(path);
 
   static final _known = [
-    RegExp(r'^/(home|today|health|protection|sharing|devices)$'),
+    RegExp(r'^/(home|today|health|protection|sharing|devices|family)$'),
     RegExp(r'^/member/[\w-]{1,64}(/history)?$'),
     RegExp(r'^/family/person/[\w-]{1,64}$'),
     RegExp(
@@ -152,4 +152,14 @@ abstract final class Links {
         : path;
     return isKnown(clean) ? clean : null;
   }
+
+  /// The family a notification comes from: `fambrella://checkins/1?family=2`. Null when
+  /// the link does not say.
+  static String? familyIn(String text) =>
+      _family.firstMatch(Uri.tryParse(text.trim())?.query ?? '')?.group(1);
+  static final _family = RegExp(r'(?:^|&)family=([\w-]{1,64})(?:&|$)');
+
+  /// The same the other way round.
+  static String of(String path, {required String? family}) =>
+      family == null ? path : '$path?family=$family';
 }

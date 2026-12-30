@@ -37,14 +37,13 @@ final onboardingModule = FeatureModule(
   routes: [
     GoRoute(
       path: Links.start,
-      redirect: (context, _) async {
-        final container = ProviderScope.containerOf(context);
+      redirect: redirectWith((read, _) async {
         var guards = const <Guard, GuardState>{};
         await quietly(
-          () async => guards = await container.read(protectionProvider.future),
+          () async => guards = await read(protectionProvider.future),
         );
-        return nextStep(container.read, guards);
-      },
+        return nextStep(read, guards);
+      }),
     ),
     GoRoute(
       path: StartStep.name.path,

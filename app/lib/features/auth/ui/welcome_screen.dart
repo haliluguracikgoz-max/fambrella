@@ -134,6 +134,7 @@ class _WordMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    // check:ignore the name is the same in every language
     label: 'Fambrella',
     child: const FbPicture('wordmark', height: _width / _shape),
   );

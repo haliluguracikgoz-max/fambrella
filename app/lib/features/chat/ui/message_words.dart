@@ -37,6 +37,7 @@ List<Piece> piecesOf(String text) {
         : match.namedGroup('phone') != null
         ? Uri(scheme: 'tel', path: found.replaceAll(RegExp(r'[^\d+]'), ''))
         : Uri.tryParse(
+            // check:ignore what somebody has written, not an address of ours
             match.namedGroup('web') != null ? found : 'https://$found',
           );
     if (link == null) continue;
