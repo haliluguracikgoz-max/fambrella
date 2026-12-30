@@ -243,6 +243,9 @@ class FbFormat {
     return format.format(value);
   }
 
+  /// Between the parts of a sentence or a list that is put together: Arabic has its own.
+  String get comma => language.isRtl ? '، ' : ', ';
+
   // People
 
   /// "Ayşe, Mehmet and Can", "Ayşe, Mehmet and 3 more".
@@ -251,7 +254,6 @@ class FbFormat {
     // Two Latin names side by side would swap in an Arabic sentence.
     final names = [for (final name in people) isolate(name)];
     if (names.length == 1) return names.single;
-    final comma = language.isRtl ? '، ' : ', ';
     if (names.length > max) {
       return l10n.coreAndOthers(
         names: names.take(max - 1).join(comma),

@@ -95,7 +95,7 @@ void main() {
     await tester.settle();
     expect(find.text('Arama, mesaj atma'), findsOneWidget);
     expect(find.text('Ara'), findsNothing);
-    expect(find.text('SOS bitti'), findsNothing);
+    expect(find.text('SOS’u bitir'), findsNothing);
     expect(
       find.textContaining('Acil yardım ekipleri dışında kimseye söyleme'),
       findsOneWidget,

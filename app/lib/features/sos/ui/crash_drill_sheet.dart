@@ -5,12 +5,13 @@ import 'package:flutter/material.dart';
 
 /// What the phone does when it believes in a crash, tried without alarming anybody. Loud
 /// on purpose, so that nobody hears it for the first time after a real one.
-class CrashDrillPage extends ConsumerWidget {
-  const CrashDrillPage({super.key});
+class CrashDrillSheet extends ConsumerWidget {
+  const CrashDrillSheet({super.key});
 
   Future<void> _start(BuildContext context, WidgetRef ref) async {
     try {
       await ref.read(fbAlertProvider).startCrashCountdown(drill: true);
+      if (context.mounted) Navigator.of(context).pop();
     } on Exception {
       if (context.mounted) showFbToast(context, context.l10n.coreErrorTitle);
     }
@@ -19,25 +20,21 @@ class CrashDrillPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final t = context.type;
-    return FbPage(
+    return FbSheet(
       title: l10n.sosCrashTitle,
-      subtitle: l10n.sosTryBody,
-      bottom: FbButton(
-        l10n.sosCrashTry,
-        onPressed: () => unawaited(_start(context, ref)),
-      ),
-      body: Padding(
-        padding: FbSpace.page,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: [
-            Text(l10n.sosCrashRings, style: t.body),
-            Text(l10n.sosCrashAnswers, style: t.body),
-          ],
+      message: l10n.sosCrashBody,
+      actions: [
+        FbButton(
+          l10n.sosCrashTry,
+          onPressed: () => unawaited(_start(context, ref)),
         ),
-      ),
+        FbButton.quiet(
+          l10n.coreCancel,
+          expand: true,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+      children: const [],
     );
   }
 }

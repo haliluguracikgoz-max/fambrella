@@ -332,6 +332,23 @@ void main() {
     expect(app.server.called(read), hasLength(2));
   });
 
+  testApp('what the server counts as new again is read again, once', (
+    tester,
+    app,
+  ) async {
+    // After a silent SOS, see `letGo` in marks.ts. This phone still knows it as read.
+    teachChat(
+      app,
+      messages: {familyId: _evening(3)},
+      conversations: [conversationJson(familyId, unread: 2)],
+    );
+    await _open(tester, app, familyId);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.settle();
+    final read = 'POST ${conversation(familyId)}/read';
+    expect(app.server.called(read).single.body, {'messageId': 'e2'});
+  });
+
   testApp('nothing is marked as read behind another page', (tester, app) async {
     teachChat(app, messages: {familyId: _evening(2)});
     await _open(tester, app, familyId);

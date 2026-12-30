@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, isNull, ne, sql, type SQL } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNotNull, isNull, ne, sql, type SQL } from 'drizzle-orm';
 import type { Ctx } from '../../core/ctx.ts';
 import {
   conversationMembers as seats,
@@ -41,7 +41,8 @@ export async function advance(ctx: Ctx, view: View, upTo: Date, how: 'delivered'
 
   // Whoever is left out of a silent SOS goes on seeing the marks as they were before the first of them moved.
   const leftOut = await ctx.emergencies.cutOff(mine.userId);
-  const held = (kept: SQL) => (leftOut.size > 0 ? kept : null);
+  const isHeld = people.some((person) => leftOut.has(person.id));
+  const held = (kept: SQL) => (isHeld ? kept : null);
   const [seat] = await ctx.db
     .insert(seats)
     .values({
@@ -49,7 +50,7 @@ export async function advance(ctx: Ctx, view: View, upTo: Date, how: 'delivered'
       memberId: mine.id,
       deliveredUpTo: upTo,
       readUpTo: how === 'read' ? upTo : null,
-      heldAt: leftOut.size > 0 ? ctx.clock.now() : null,
+      heldAt: isHeld ? ctx.clock.now() : null,
     })
     .onConflictDoUpdate({
       target: [seats.conversationId, seats.memberId],
@@ -88,8 +89,10 @@ export async function fetched(ctx: Ctx, view: View): Promise<void> {
 }
 
 /**
- * The silent SOS is over, or it is loud now: the phone has its connection back, and the marks come at this moment. In the
- * order in which every phone sends them that was away: first it has the messages, then they are read.
+ * The silent SOS is over, or it is loud now: the phone has its connection back, and with it the messages. A phone that
+ * was away cannot have read them, so what the person read meanwhile is unread again, for everybody and on their own
+ * phone too, until they open the conversation once more. Only where they have written something it is known that they
+ * have seen it.
  */
 export async function letGo(ctx: Ctx, userId: string): Promise<void> {
   if ((await ctx.emergencies.cutOff(userId)).size > 0) return;
@@ -104,8 +107,19 @@ export async function letGo(ctx: Ctx, userId: string): Promise<void> {
       .for('no key update', { of: seats });
     await tx.update(seats).set({ heldAt: null, heldDeliveredUpTo: null, heldReadUpTo: null }).where(theirs);
     for (const { seat, row } of released) {
-      const { memberId, deliveredUpTo, readUpTo, heldDeliveredUpTo, heldReadUpTo } = seat;
-      if (!deliveredUpTo) continue;
+      const { memberId, heldAt, deliveredUpTo, heldDeliveredUpTo, heldReadUpTo } = seat;
+      if (!deliveredUpTo || !heldAt) continue;
+      const isTheirs = and(eq(messages.conversationId, row.id), eq(messages.fromId, memberId));
+      const [written] = await tx
+        .select({ id: messages.id })
+        .from(messages)
+        .where(and(isTheirs, gte(messages.sentAt, heldAt)))
+        .limit(1);
+      const readUpTo = written ? seat.readUpTo : heldReadUpTo;
+      await tx
+        .update(seats)
+        .set({ readUpTo })
+        .where(and(eq(seats.conversationId, row.id), eq(seats.memberId, memberId)));
       const people = await peopleIn(ctx, row, memberId);
       const say = (now: Omit<Marks, 'memberId'>) =>
         tell(ctx, row, { memberId, ...now }, people, deliveredUpTo);
