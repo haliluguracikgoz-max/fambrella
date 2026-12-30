@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -257,12 +258,18 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
             doubt(it)
         }
         core.device.network.each { driver.wake() }
+        core.scope.launch(Dispatchers.Default) {
+            core.awaitReady()
+            // Whatever a process that has just started is needed for comes first.
+            delay(REHEARSE_MS)
+            ringer.rehearse()
+        }
         core.scope.launch {
             core.awaitReady()
             // During a silent SOS nothing on the phone may change.
             combine(core.config, driver.quiet, ::Pair).collect { (config, quiet) -> if (!quiet) guarded { health.follow(config) } }
         }
-        core.session.each { if (it == null && driver.sos.value != null) signedOut() }
+        core.session.each { if (it == null && driver.current.value != null) signedOut() }
         core.scope.launch {
             combine(driver.current, driver.byHand, core.device.network) { record, _, _ -> record }.collectLatest { record ->
                 guarded {
@@ -325,7 +332,10 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
         driver.doubted()
     }
 
-    /** Signed out in the middle of an SOS: it goes on by text message, so what the core has wiped is written once more. */
+    /**
+     * Signed out in the middle of an SOS, or while the last messages about one are on their way: that goes on without the
+     * account, so what the core has wiped is written once more.
+     */
     private suspend fun signedOut() {
         delay(WIPED_MS)
         driver.writeAgain()
@@ -424,6 +434,8 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     companion object {
         private const val READY_MS = 3000L
         private const val AGAIN_MS = 5000L
+
+        private const val REHEARSE_MS = 1500L
 
         /** So long the core may need to wipe everything after somebody has signed out. */
         private const val WIPED_MS = 6000L
