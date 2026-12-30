@@ -1,4 +1,5 @@
 import 'package:clock/clock.dart';
+import 'package:flutter/widgets.dart';
 
 import '../features/history/days.dart';
 import '../support/app.dart';
@@ -190,6 +191,27 @@ void main() {
       reason: 'Nobody says "you are" about an old position',
     );
   });
+
+  testWidgets(
+    'who sees me may go on on the next line, a number not without its '
+    'word',
+    (tester) async {
+      await pumpFb(
+        tester,
+        look: Look.deLarge,
+        (context) => PersonLine(
+          withClock(
+            Clock.fixed(shotTime),
+            () => person(presenceJson('ok'), language: FbLanguage.de),
+          ),
+          end: context.format.seenBy(5),
+        ),
+      );
+      final line = tester.widget<RichText>(find.byType(RichText)).text;
+      // `expect` itself makes no difference between the two spaces.
+      expect(line.toPlainText().endsWith('5\u00A0Personen sehen dich'), isTrue);
+    },
+  );
 
   test('has words in every language', () {
     for (final language in FbLanguage.values) {

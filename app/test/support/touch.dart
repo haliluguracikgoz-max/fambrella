@@ -70,6 +70,8 @@ const _points = [
   Offset(0, 0.35),
   Offset(0, -0.2),
   Offset(0, 0.2),
+  Offset(0, -0.1),
+  Offset(0, 0.1),
   Offset(-0.35, 0),
   Offset(0.35, 0),
 ];

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { EmailAddress, isReviewAddress } from './email.ts';
+import { plus } from './time.ts';
 
 /** Google's testers cannot read our mails: this address gets none, and its code never changes. */
 export interface ReviewAccount {
@@ -31,6 +32,9 @@ const optional = z
   .optional()
   .transform((text) => text?.trim() || undefined);
 
+/** Off unless somebody writes `true`. Another word is a mistake that nobody would notice. */
+const off = optional.pipe(z.enum(['true', 'false']).default('false')).transform((word) => word === 'true');
+
 const Schema = z.object({
   APP_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z.string().default('0.0.0.0'),
@@ -45,6 +49,12 @@ const Schema = z.object({
   LICENCE_SECRET: z.string().min(32).default('development only, never used in production'),
   /** What somebody whose licence has ended still gets of an emergency: `open` everything, `closed` nothing. */
   LICENCE_ALARMS: z.enum(['open', 'closed']).default('open'),
+  /** Until this day everybody has everything, for a test that is longer than the free days. See `core/licence.ts`. */
+  LICENCE_OPEN_UNTIL: optional
+    .pipe(z.iso.date().optional())
+    .transform((day) => (day ? new Date(`${day}T00:00:00.000Z`) : undefined)),
+  /** What somebody buys with a test card counts for everybody, and not only for the testers of the shops. */
+  LICENCE_TEST_PURCHASES: off,
 
   /** The shop. Without the first two nobody can buy, and nothing is renewed. The key may only read, see `docs/api/core.md`. */
   REVENUECAT_PROJECT_ID: optional,
@@ -97,11 +107,17 @@ const PAIRS = [
   ['REVENUECAT_HOOK_AUTHORIZATION', 'REVENUECAT_HOOK_SECRET'],
 ] as const;
 
+/** Further away it would be forgotten, and nobody would ever pay. */
+const OPEN_AT_MOST = '60d';
+
 /** Reads the environment. Production refuses to start with a missing or default value. */
-export function readEnv(source: Record<string, string | undefined>): Env {
+export function readEnv(source: Record<string, string | undefined>, now = new Date()): Env {
   const env = Schema.parse(source);
   for (const [one, other] of PAIRS) {
     if (!env[one] !== !env[other]) throw new Error(`Only together: ${one}, ${other}`);
+  }
+  if (env.LICENCE_OPEN_UNTIL && env.LICENCE_OPEN_UNTIL > plus(now, OPEN_AT_MOST)) {
+    throw new Error('LICENCE_OPEN_UNTIL is more than 60 days away');
   }
   if (env.APP_ENV === 'production') {
     const missing = PRODUCTION_NEEDS.filter((name) => !source[name]?.trim());

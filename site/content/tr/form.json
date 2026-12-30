@@ -11,8 +11,8 @@
     "again": "Yeni kod gönder"
   },
   "families": {
-    "title": "Kurucusu olduğun aile de silinir.",
-    "text": "Hesabını silersen aşağıda adı yazan her aile, içinde paylaşılan her şeyle birlikte bütün üyeler için silinir. Aile kalsın istiyorsan önce uygulamada kuruculuğu yetişkin bir üyeye devret.",
+    "title": "Ana yöneticisi olduğun aile de silinir.",
+    "text": "Hesabını silersen aşağıda adı yazan her aile, içinde paylaşılan her şeyle birlikte bütün üyeler için silinir. Aile kalsın istiyorsan önce uygulamada aileyi yetişkin bir üyeye devret.",
     "delete": "Aileyle birlikte sil"
   },
   "done": {

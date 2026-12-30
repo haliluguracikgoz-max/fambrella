@@ -454,7 +454,7 @@ describe('whatever runs at the end runs on', () => {
     expect(await seen(ayse, mehmet)).toMatchObject({ off: true });
     // Nobody relies on somebody who does not see them.
     const { message } = await go(zeynep, mehmet).fails('conflict');
-    expect(message).toBe('Mehmet: Fambrella bu telefonda kapalı. Başka birini seç.');
+    expect(message).toBe('Mehmet: Fambrella telefonunda kapalı. Başka birini seç.');
   });
 
   test('a siren, as long as it rings', async () => {
