@@ -11,6 +11,8 @@ export 'package:fambrella/core/api/json.dart';
 export 'package:fambrella/core/day.dart';
 export 'package:fambrella/core/last_touch.dart';
 export 'package:fambrella/core/services.dart';
+export 'package:fambrella/domain/checkins/checkin.dart';
+export 'package:fambrella/domain/checkins/checkins.dart';
 export 'package:fambrella/domain/family/family.dart';
 export 'package:fambrella/domain/family/member_ui.dart';
 export 'package:fambrella/domain/family/person_words.dart';
