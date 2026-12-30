@@ -216,6 +216,8 @@ async function ring(
       ],
       ttl,
       listed: round === 1,
+      // They sound it with their own hand, and the siren itself can be read by whoever is rung.
+      evenFrozen: true,
       data: {
         sirenId,
         round,

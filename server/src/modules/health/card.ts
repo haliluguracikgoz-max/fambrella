@@ -163,7 +163,7 @@ export async function tellScreens(ctx: Ctx, person: Member): Promise<void> {
   const readers = (await ctx.access.family(person.familyId)).filter(
     (one) => one.role === 'caregiver' || ctx.access.can(one, 'health.edit', person),
   );
-  const ids = await ctx.emergencies.mayHear(person.id, [person.id, ...readers.map((one) => one.id)]);
+  const ids = [person.id, ...readers.map((one) => one.id)];
   const data = { id: person.id, memberId: person.id };
   ctx.ws.toMembers(ids, { type: 'health.changed', familyId: person.familyId, data });
 }
