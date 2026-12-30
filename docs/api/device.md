@@ -25,7 +25,7 @@ Used by native code with the device token. Everything here works while the app i
 ```ts
 LocPoint = { at, lat, lng, accuracy, speed: number|null, heading: number|null, altitude: number|null,
              motion: 'still'|'walking'|'vehicle'|'unknown', source: 'live'|'moving'|'still'|'geofence'|'sos'|'manual', mock: boolean }
-             // 'still' from a phone that is 'moving': it has stood at one spot for 75 s and goes on measuring every 15 s;
+             // 'still' from a phone that is 'moving': it has stood at one spot for 75 s and goes on measuring (15 s, weak battery 30 s);
              // the server lets somebody arrive on the strength of it, so no phone says it earlier
 
 DeviceConfig = {
