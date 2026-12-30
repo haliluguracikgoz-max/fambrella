@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.media.AudioManager
 import android.os.SystemClock
 import android.util.Log
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import java.time.Instant
 import java.util.UUID
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import online.fambrella.alert.board.Alert
@@ -36,6 +38,7 @@ import online.fambrella.alert.card.Around
 import online.fambrella.alert.card.Press
 import online.fambrella.alert.emergency.Dialler
 import online.fambrella.alert.health.Health
+import online.fambrella.alert.health.HealthNotice
 import online.fambrella.alert.own.OwnNotice
 import online.fambrella.alert.own.SosActivity
 import online.fambrella.alert.own.SosPages
@@ -78,6 +81,7 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     val core: FbCoreApi = FbCore.get(app)
     val dialler = Dialler(app)
     val health = Health(app, core, dialler)
+    private val healthNotice = HealthNotice(app, core, health, hushed = { driver.quiet.value })
     private val clock = PhoneClock(app, core::now)
     private val audio = app.getSystemService(AudioManager::class.java)
     private val keeper = Keeper(listOf(Volume(audio), RingerMode(audio)), NotesOnDisk(core.storage.context))
@@ -139,20 +143,27 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
         return true
     }
 
-    /** Tells the family that all is well and returns what there is to say about it. Null: nothing may be shown now. */
-    suspend fun sayOk(): String? {
+    /** What there is to say after "I'm OK". [told]: the family knows it. */
+    class Said(val words: String, val told: Boolean)
+
+    /** Tells the family that all is well. Null: nothing may be shown now. */
+    suspend fun sayOk(): Said? {
         if (core.session.value == null) withTimeoutOrNull(READY_MS) { core.awaitReady() }
         if (core.isSignedIn && !canSayOk()) askAgain()
         val delivery = if (canSayOk()) core.sendOk() else null
         if (driver.quiet.value) return null
         val texts = core.localized(app)
-        return when (delivery) {
+        val words = when (delivery) {
             null -> texts.getString(if (core.isSignedIn) R.string.fb_alert_off_title else R.string.fb_alert_signed_out)
             is Delivery.Delivered -> texts.getString(R.string.fb_alert_told)
             is Delivery.Refused -> delivery.message ?: texts.getString(R.string.fb_alert_not_told)
             Delivery.Waiting, Delivery.Expired -> texts.getString(R.string.fb_alert_waiting)
         }
+        return Said(words, delivery is Delivery.Delivered)
     }
+
+    /** Says something above whatever is on the screen. */
+    suspend fun toast(words: String) = withContext(Dispatchers.Main) { Toast.makeText(app, words, Toast.LENGTH_LONG).show() }
 
     /** What the page of an own SOS needs to know besides it. */
     fun sosAround() = SosPages.Around(
@@ -280,7 +291,7 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
         core.scope.launch {
             core.awaitReady()
             // During a silent SOS nothing on the phone may change.
-            combine(core.config, driver.quiet, ::Pair).collect { (config, quiet) -> if (!quiet) guarded { health.follow(config) } }
+            combine(core.config, driver.quiet, ::Pair).collect { (config, quiet) -> if (!quiet) guarded { healthNotice.follow(config) } }
         }
         core.scope.launch {
             core.awaitReady()

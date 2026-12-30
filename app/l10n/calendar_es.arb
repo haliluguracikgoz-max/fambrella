@@ -11,6 +11,8 @@
   "calendarDayWith": "{day}, {n, plural, one{{n} evento} other{{n} eventos}}",
   "calendarBirthdayWords": "cumpleaños|cumple",
   "calendarWhoseBirthday": "Elige quién cumple años y avisaremos al resto de la familia.",
+  "calendarNotReminded": "{name} no recibirá el recordatorio",
+  "calendarManyNotReminded": "{names} no recibirán el recordatorio: Fambrella está desactivado en sus teléfonos.",
   "calendarPlace": "Lugar",
   "calendarNote": "Nota",
   "calendarLength": "Duración",

@@ -721,6 +721,8 @@ The title is the first line that is true:
 - The title is typed as in `health/add`, hint "Ne var?" ("What is it?").
 - When: three chips with the chosen day, the next full hour, "1 saat". The day opens the month, the time its wheels, the length a sheet of chips ("1 saat 30 dakika" written out) with "Bütün gün" and the row "Bitiş" for everything else; for a whole day the chip of the time is gone and the last one says "Bütün gün" or "3 gün".
 - Who: 28 below, faces of 44 from margin to margin in the order of the family, me last. Chosen ones in full colour with a tick, the others pale, as in `sos/siren`. At the start only I am chosen. More than six run off, and the edge of the screen goes through the middle of a face, never past a sliver of it.
+- **Somebody whose Fambrella is off** can be chosen all the same, the appointment is theirs. Below the faces a row as in `safety/timer-start-app-off`: "Nermin hatırlatma alamaz" / "Nermin cannot be reminded", "Fambrella telefonunda kapalı", at the end the telephone. More than two are one quiet sentence: "Zeynep, Can ve 2 kişi daha hatırlatma alamaz: Fambrella telefonlarında kapalı." Nothing for a birthday of theirs and for what is over. "Yakınları da bilsin" names only those who hear of it.
+- Whoever may only look sees the faces of those who take part; a tap on one opens the page of that person, because one letter says little.
 - Then place, reminder, repeat, note, as rows without arrows. What has a value is `ink`, what has none is its name in `inkSoft`. If an elder takes part, the sheet of the reminder also has "Yakınları da bilsin" (Tell close contacts too).
 - The kind is not asked: with a time it is an appointment, a whole day every year is a birthday.
 - Opened again: "Kaydet", and for a repeated event the question "Yalnızca bu", "Bu ve sonrakiler", "Hepsi".
@@ -750,6 +752,7 @@ The title is the first line that is true:
 - Holding a row opens it, for a task also a tap on the face or on "Kim?". The words stand in the size of a title and are changed by tapping them, only then the keyboard comes. A thing to buy stands there with its amount as one writes it ("Kuruyemiş 500 g"), there is no second field.
 - A task has its days in one row: "Bugün", "Yarın", "Başka gün", "Bir ara". A thing to buy has no day.
 - Who: the faces of 44 from margin to margin, one at most; tapping the chosen one again means nobody.
+- Chosen, but Fambrella is off on their phone: the same row as in `plan/event`, "Kemal haber alamaz" / "Kemal cannot be told".
 - "Kaydet", below it "Listeden çıkar" in `sosText`, with "Geri al" in the toast.
 - **Left out**: labels above the fields ("Ne?", "Kim?", "Ne zaman?"), chips with names, "Fark etmez".
 
