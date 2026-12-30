@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { and, eq, isNull, lt, notExists, or } from 'drizzle-orm';
+import { and, eq, isNull, lt, notExists, notInArray, or } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   licences as table,
@@ -14,7 +14,7 @@ import type { Ctx } from './ctx.ts';
 import { AppError } from './errors.ts';
 import { OPENINGS } from './gate.ts';
 import { Time } from './shapes.ts';
-import { earlier, later, plus } from './time.ts';
+import { earlier, later, ms, plus } from './time.ts';
 
 declare module './jobs.ts' {
   interface JobPayload {
@@ -68,6 +68,8 @@ export interface Year {
   /** False once the money was given back. */
   counts: boolean;
   store: Store | null;
+  /** Paid with a test card. */
+  isTest: boolean;
 }
 /** What the store says: the subscription, and every single year. */
 export type StoreWord = Pick<LicenceRow, 'paidUntil' | 'renews' | 'store' | 'givesAccess'> & {
@@ -146,9 +148,22 @@ const ENDLESS = {
 
 type Dates = Omit<LicenceRow, 'id' | 'offSince'>;
 
+/** Until when somebody has everything without paying. */
+export const freeDaysEnd = ({ trialStartedAt, freeUntil }: Pick<Dates, 'trialStartedAt' | 'freeUntil'>) =>
+  freeUntil ?? plus(trialStartedAt, TRIAL);
+
+/**
+ * The end of seven free days that begin on this day, at the hour at which the person signed in for the first time. At
+ * midnight they would end for whole families at once and wake them up.
+ */
+function sevenDaysFrom(day: Date, trialStartedAt: Date): Date {
+  const daysBefore = Math.max(0, Math.ceil((day.getTime() - trialStartedAt.getTime()) / ms('1d')));
+  return plus(plus(trialStartedAt, `${daysBefore}d`), TRIAL);
+}
+
 /** How a licence stands at a moment. `changesAt`: when that is no longer true if we hear nothing new. */
 export function licenceAt(
-  { trialStartedAt, paidUntil, renews, givesAccess, yearsUntil, store, checkedAt }: Dates,
+  { trialStartedAt, freeUntil, paidUntil, renews, givesAccess, yearsUntil, store, checkedAt }: Dates,
   now: Date,
 ): Omit<Licence, 'licenceId' | 'alarms' | 'alarmsWhenOff'> & { changesAt: Date | null } {
   if (givesAccess && !paidUntil) {
@@ -163,7 +178,7 @@ export function licenceAt(
   if (hasYear) {
     return { state: 'active', until: yearsUntil, renews: false, kind: 'year', store, changesAt: yearsUntil };
   }
-  const trialEnds = plus(trialStartedAt, TRIAL);
+  const trialEnds = freeDaysEnd({ trialStartedAt, freeUntil });
   if (now < trialEnds) {
     return { state: 'trial', until: trialEnds, renews: false, kind: null, store: null, changesAt: trialEnds };
   }
@@ -196,7 +211,12 @@ const askKey = (licenceId: string) => `licence:${licenceId}:ask`;
 const offTag = (memberId: string) => `off:${memberId}`;
 
 export function createLicences(ctx: Ctx): Licences {
+  const { LICENCE_OPEN_UNTIL: openUntil, LICENCE_TEST_PURCHASES, LICENCE_SECRET, REVIEW_ACCOUNTS } = ctx.env;
   const isOpenForAlarms = ctx.env.LICENCE_ALARMS === 'open';
+  const testers = REVIEW_ACCOUNTS.map(({ email, ended }) => ({
+    id: licenceIdOf(LICENCE_SECRET, email),
+    ended,
+  }));
   let askStore: AskStore = async () => null;
   const running = new Map<string, (userId: string) => Promise<boolean>>();
 
@@ -216,7 +236,7 @@ export function createLicences(ctx: Ctx): Licences {
       .select({ id: users.licenceId })
       .from(users)
       .where(eq(users.email, email.toLowerCase()));
-    return known?.id ?? licenceIdOf(ctx.env.LICENCE_SECRET, email);
+    return known?.id ?? licenceIdOf(LICENCE_SECRET, email);
   };
   const find = async (userId: string): Promise<LicenceRow | undefined> => {
     const [found] = await ctx.db
@@ -355,16 +375,17 @@ export function createLicences(ctx: Ctx): Licences {
     const counted = new Set(known.filter(({ counts }) => counts).map(({ purchaseId }) => purchaseId));
     const now = ctx.clock.now();
     let until = row.yearsUntil;
-    for (const { id: purchaseId, boughtAt, counts } of years.toSorted((a, b) => +a.boughtAt - +b.boughtAt)) {
+    const inOrder = years.toSorted((a, b) => +a.boughtAt - +b.boughtAt);
+    for (const { id: purchaseId, boughtAt, counts, isTest } of inOrder) {
       if (counted.has(purchaseId) === counts) continue;
       if (counts) {
-        const others = [plus(row.trialStartedAt, TRIAL), row.givesAccess ? row.paidUntil : null, until];
+        const others = [freeDaysEnd(row), row.givesAccess ? row.paidUntil : null, until];
         const starts = others.filter((end) => end !== null).reduce(later, boughtAt);
         until = plus(starts, YEAR);
       } else if (until) until = later(plus(until, `-${YEAR}`), earlier(until, now));
       await ctx.db
         .insert(licenceYears)
-        .values({ licenceId: row.id, purchaseId, boughtAt, counts })
+        .values({ licenceId: row.id, purchaseId, boughtAt, counts, isTest })
         .onConflictDoUpdate({ target: [licenceYears.licenceId, licenceYears.purchaseId], set: { counts } });
     }
     return until;
@@ -404,24 +425,82 @@ export function createLicences(ctx: Ctx): Licences {
   const begin: Licences['begin'] = async (email, { used = false } = {}) => {
     const id = await idOf(email);
     const now = ctx.clock.now();
-    const row = { id, trialStartedAt: used ? plus(now, `-${TRIAL}`) : now };
-    const { rowCount } = await ctx.db.insert(table).values(row).onConflictDoNothing();
+    const trialStartedAt = used ? plus(now, `-${TRIAL}`) : now;
+    const freeUntil = !used && openUntil && now < openUntil ? sevenDaysFrom(openUntil, now) : null;
+    const { rowCount } = await ctx.db
+      .insert(table)
+      .values({ id, trialStartedAt, freeUntil })
+      .onConflictDoNothing();
     if (rowCount) await turn(id, false);
     return id;
   };
+
+  /**
+   * `LICENCE_OPEN_UNTIL`: the seven free days of everybody begin on that day, also of whoever has used them up. It is
+   * written down, so what somebody has read in the app stays true when the day is changed or the setting is gone. Not
+   * for the account that shows the testers of the shops the page that sells.
+   */
+  const openForAll = async (day: Date): Promise<void> => {
+    const onSale = testers.filter(({ ended }) => ended).map(({ id }) => id);
+    const isBehind = or(isNull(table.freeUntil), lt(table.freeUntil, plus(day, TRIAL)));
+    const behind = await ctx.db
+      .select({ id: table.id, trialStartedAt: table.trialStartedAt })
+      .from(table)
+      .where(and(isBehind, notInArray(table.id, onSale)));
+    for (const { id, trialStartedAt } of behind) {
+      await write(id, { freeUntil: sevenDaysFrom(day, trialStartedAt) });
+    }
+  };
+
+  /**
+   * Years that were bought with a test card no longer count. Whoever had one gets seven days again, so that nobody is
+   * switched off without a word.
+   */
+  const forgetTests = (licenceId: string): Promise<void> =>
+    ctx.db.transaction(async (tx) => {
+      const row = await lock(licenceId);
+      if (!row) return;
+      const counting = and(eq(licenceYears.licenceId, licenceId), eq(licenceYears.counts, true));
+      const { rowCount } = await tx
+        .update(licenceYears)
+        .set({ counts: false })
+        .where(and(counting, eq(licenceYears.isTest, true)));
+      const isLeft = (await tx.$count(licenceYears, counting)) > 0;
+      const yearsUntil = row.yearsUntil && isLeft ? plus(row.yearsUntil, `-${(rowCount ?? 0) * 365}d`) : null;
+      const freeUntil = later(freeDaysEnd(row), sevenDaysFrom(ctx.clock.now(), row.trialStartedAt));
+      await write(licenceId, { yearsUntil, freeUntil });
+    });
+
+  ctx.cleanup.add('licences.settings', async (now) => {
+    if (openUntil && now < openUntil) await openForAll(openUntil);
+    if (LICENCE_TEST_PURCHASES) return;
+    const isOfTester = testers.map(({ id }) => id);
+    const tested = await ctx.db
+      .selectDistinct({ id: licenceYears.licenceId })
+      .from(licenceYears)
+      .where(
+        and(
+          eq(licenceYears.isTest, true),
+          eq(licenceYears.counts, true),
+          notInArray(licenceYears.licenceId, isOfTester),
+        ),
+      );
+    for (const { id } of tested) await forgetTests(id);
+  });
 
   ctx.jobs.handle('licence.turn', ({ licenceId, again }) => turn(licenceId, !again));
   ctx.jobs.handle('licence.ask', ({ licenceId }) => check(licenceId), { transaction: false });
   ctx.cleanup.add('licences', async (now) => {
     const long = plus(now, `-${KEPT}`);
     const isUsed = ctx.db.select({ id: users.id }).from(users).where(eq(users.licenceId, table.id));
-    const isLongOver = (end: typeof table.paidUntil | typeof table.yearsUntil) =>
+    const isLongOver = (end: typeof table.paidUntil | typeof table.yearsUntil | typeof table.freeUntil) =>
       or(isNull(end), lt(end, long));
     await ctx.db
       .delete(table)
       .where(
         and(
           lt(table.trialStartedAt, plus(long, `-${TRIAL}`)),
+          isLongOver(table.freeUntil),
           isLongOver(table.paidUntil),
           isLongOver(table.yearsUntil),
           notExists(isUsed),
@@ -444,6 +523,7 @@ export function createLicences(ctx: Ctx): Licences {
         and(
           isNull(table.offSince),
           lt(table.trialStartedAt, plus(now, `-${TRIAL}`)),
+          or(isNull(table.freeUntil), lt(table.freeUntil, now)),
           or(eq(table.givesAccess, false), lt(table.paidUntil, plus(now, `-${PATIENCE}`))),
           or(isNull(table.yearsUntil), lt(table.yearsUntil, now)),
         ),

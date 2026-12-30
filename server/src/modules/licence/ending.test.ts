@@ -63,10 +63,17 @@ test('on the day before when the last day is over too early', async () => {
 test('of a subscription that somebody has stopped and of a single year, but not of what the store renews', async () => {
   await jumpTo(at('2027-06-01', '12:00'));
   const paidUntil = at('2027-06-04', '15:00');
-  const paid = { paidUntil, store: 'play', givesAccess: true, checkedAt: clock.now() } as const;
+  const trialStartedAt = plus(clock.now(), '-30d');
+  const paid = {
+    trialStartedAt,
+    paidUntil,
+    store: 'play',
+    givesAccess: true,
+    checkedAt: clock.now(),
+  } as const;
   const can = await enter('Can', { ...paid, renews: false });
   const elif = await enter('Elif', { ...paid, renews: true });
-  const zeynep = await enter('Zeynep', { yearsUntil: paidUntil });
+  const zeynep = await enter('Zeynep', { trialStartedAt, yearsUntil: paidUntil });
   await until(at('2027-06-02', '11:01'));
   expect(await told(can)).toMatchObject([{ title: 'Aboneliğin bitiyor: 4 Haziran Cuma 15:00' }]);
   expect(await told(zeynep)).toMatchObject([{ title: 'Bir yılın doluyor: 4 Haziran Cuma 15:00' }]);

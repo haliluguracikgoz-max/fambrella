@@ -8,6 +8,6 @@
   "endedBody": "Ailen nerede olduğunu görmüyor, hatırlatmalar gelmiyor. SOS yine çalışır. Abonelikle hepsi yeniden açılır.",
   "endedBodyClosed": "Ailen nerede olduğunu görmüyor, hatırlatmalar gelmiyor, SOS çalışmıyor. Acil durumda acil yardım numarasını ara.",
   "offTitle": "{name}: Fambrella kapalı",
-  "offBody": "Fambrella bu telefonda kapalı. Nerede olduğu görünmez, sorular ulaşmaz. SOS yine çalışır.",
-  "offBodyClosed": "Fambrella bu telefonda kapalı. Nerede olduğu görünmez, sorular ve SOS ulaşmaz."
+  "offBody": "Nerede olduğu görünmez, sorular ona ulaşmaz. SOS yine çalışır.",
+  "offBodyClosed": "Nerede olduğu görünmez, sorular ve SOS ona ulaşmaz."
 }

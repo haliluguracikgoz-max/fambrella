@@ -154,7 +154,6 @@ Changing back to `true` is an update with a new health declaration, a new Data s
 |---|---|---|---|
 | a | The build for the store sets `FB_HEALTH=false`. All switches are `true` when nothing is said | The store texts and every answer in `store/console/` are written for the version without health features (2.5) | release |
 | b | `res/raw/keep.xml` for the watch capabilities in phone **and** watch; no full-screen permission and no `connectedDevice` service on the watch; ask for notifications there | Release builds would not find each other; the watch supports no full-screen alerts (6.21) | wear, fb_wear |
-| c | The closed test: everybody has everything for its whole length, and purchases with test cards count | The seven free days end in the middle of the 14 days, a year bought with a test card lasts 30 minutes, and our server in production does not count it (6.23) | server |
 | d | Reports: remove a message or a photo and close an account | The answers about child safety and the terms promise it; `server/scripts/reports.ts` can only show, close, suspend and restore (6.17) | server |
 | e | Signing in without typing on a new phone (Restore Credentials, 6.24): the first thing after the release | Demanded from April 2027 ([H 17492799]) | app, server |
 
@@ -542,7 +541,7 @@ The texts for the form are in `store/console/reviewer.md`. **Rejected if** a cod
 - **Link-out programs** exist in the EEA, UK, USA, Türkiye and other places. We join none: Google keeps most of its share and we would have to handle cards, tax and refunds.
 - **In Europe a buyer can withdraw.** Classed as *Service*, both products can be given back within 14 days; Google advises that class when in doubt ([H 10463498]).
 
-**The closed test** lasts longer than the free days, so the server needs the setting of 3 c for it.
+**The closed test** lasts longer than the free days. Two settings of the server make up for it and go on the day of publication ([`store/console/closed-test.md`](../store/console/closed-test.md) 1).
 
 **Rejected if** the page hides that the app needs the subscription, the renewal or the way to cancel is missing, a purchase answers "item not found" in the reviewer's country, the reviewer meets the paywall with the first account, or a help page names a price elsewhere.
 
