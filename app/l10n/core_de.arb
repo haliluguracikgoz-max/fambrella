@@ -61,6 +61,7 @@
   "coreInHours": "{n, plural, other{in {n} Std.}}",
   "coreSinceMinutes": "{n, plural, other{seit {n} Min.}}",
   "coreSinceHours": "{n, plural, other{seit {n} Std.}}",
+  "coreSinceYesterday": "seit gestern",
   "coreSinceDays": "{n, plural, one{seit {n} Tag} other{seit {n} Tagen}}",
   "coreTimeLeft": "noch {duration}",
   "coreTimeLate": "{duration} zu spät",
