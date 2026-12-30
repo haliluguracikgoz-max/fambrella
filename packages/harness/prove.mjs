@@ -205,6 +205,14 @@ function result(what, value, limit) {
 const steps = {
   /** Installs the harness, allows what a person would allow, and signs in. */
   async setup() {
+    // A proof that was broken off leaves its PIN and its sign-in behind, and behind a PIN no app can be opened.
+    if ((await sh('getprop ro.boot.qemu')) === '1') {
+      await sh('input keyevent WAKEUP');
+      if (/RUNNING_LOCKED/.test(await sh('dumpsys user'))) say(await sh(`locksettings clear --old ${PIN}`));
+      await sh('wm dismiss-keyguard');
+      await until(async () => !/RUNNING_LOCKED/.test(await sh('dumpsys user')), 30_000, 1000);
+      if (apk !== '-') await adb(['uninstall', APP]);
+    }
     if (apk !== '-') say((await adb(['install', '-r', apk], { timeout: 180_000 })).split('\n').at(-1));
     await sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
     await exempt(true);
