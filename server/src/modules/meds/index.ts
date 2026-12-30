@@ -30,6 +30,11 @@ export const meds: FbModule = {
       for (const { id } of await ctx.access.memberships(userId)) await onClock(ctx, id, startedAt);
     });
 
+    // At once and all of it. "Taken" next to a stock that has not changed yet would say that something was held back.
+    ctx.bus.on('silence.over', async ({ userId }) => {
+      for (const { id } of await ctx.access.memberships(userId)) await onHeld(ctx, id);
+    });
+
     ctx.licence.alsoStops(async (person, rest) => {
       if (!(await isReminded(ctx, person))) return null;
       return {
