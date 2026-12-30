@@ -45,6 +45,7 @@ describe('writing', () => {
       voice: null,
       at: now,
       deletedAt: null,
+      removed: false,
       deliveredTo: [],
       readBy: [],
     });
@@ -450,7 +451,8 @@ describe('deleting for everyone', () => {
     await mehmet.delete(`/messages/${id}`);
     await mehmet.delete(`/messages/${id}`);
 
-    const gone = { id, body: null, voice: null, deletedAt: kit.clock.now().toISOString() };
+    const deletedAt = kit.clock.now().toISOString();
+    const gone = { id, body: null, voice: null, deletedAt, removed: false };
     expect(kit.events(ayse, 'chat.message')).toMatchObject([{ data: { message: gone } }]);
     expect(await conversation(ayse, ayse.familyId)).toMatchObject({ last: gone, unread: 0 });
     // Nor can it come back with a late repetition of the same request.

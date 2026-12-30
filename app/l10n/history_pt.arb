@@ -10,6 +10,7 @@
   "historyNight": "Noite",
   "historyOnFoot": "A pé, {distance}",
   "historyByVehicle": "Em um veículo, {distance}",
+  "historySwitchedOff": "Proteção desativada",
   "historyNoRecord": "Sem registro",
   "historyUnnamed": "Lugar sem nome",
   "historyEmpty": "Nada registrado neste dia",

@@ -497,41 +497,38 @@ const personOf = async ({ userId }: { userId: string }) =>
 
 describe('deleting an account', () => {
   test('takes everything of the person along, and a family nobody else is in', async () => {
-    const { ayse, can } = await home();
-    const { can: alone } = await kit.family({
+    const { ayse, mehmet } = await home();
+    const { mehmet: alone } = await kit.family({
       name: 'Kaya',
-      members: { can: { role: 'owner', user: can.user } },
+      members: { mehmet: { role: 'owner', user: mehmet.user } },
     });
-    const photo = await file(can);
-    await can.share([ayse], { mode: 'approximate' });
-    await can.phone.at({ lat: 41, lng: 29 });
+    const photo = await file(mehmet);
+    await mehmet.share([ayse], { mode: 'approximate' });
+    await mehmet.phone.at({ lat: 41, lng: 29 });
     const whereabouts = async () => [
-      ...(await ctx.db.select().from(positions).where(eq(positions.userId, can.userId))),
+      ...(await ctx.db.select().from(positions).where(eq(positions.userId, mehmet.userId))),
       ...(await ctx.db
         .select()
         .from(approximatePositions)
-        .where(eq(approximatePositions.userId, can.userId))),
+        .where(eq(approximatePositions.userId, mehmet.userId))),
     ];
     expect(await whereabouts()).toHaveLength(2);
-    await ctx.accounts.delete(can.userId);
-    await ctx.accounts.delete(can.userId);
+    await ctx.accounts.delete(mehmet.userId);
+    await ctx.accounts.delete(mehmet.userId);
     await kit.settle();
 
-    expect(await personOf(can)).toBeUndefined();
+    expect(await personOf(mehmet)).toBeUndefined();
     expect(await whereabouts()).toEqual([]);
     expect(await row(alone.familyId)).toBeUndefined();
     expect(await ctx.db.select().from(media).where(eq(media.id, photo))).toEqual([]);
-    expect(can.phone.closeCode).toBe(4401);
-    expect(can.screen.connected).toBe(false);
-    await can.phone.get('/config').fails('unauthorized');
-    expect((await ctx.access.family(ayse.familyId)).map((one) => one.displayName)).toEqual([
-      'Ayşe',
-      'Mehmet',
-    ]);
+    expect(mehmet.phone.closeCode).toBe(4401);
+    expect(mehmet.screen.connected).toBe(false);
+    await mehmet.phone.get('/config').fails('unauthorized');
+    expect((await ctx.access.family(ayse.familyId)).map((one) => one.displayName)).toEqual(['Ayşe', 'Can']);
     expect(kit.events(ayse, 'family.changed')).toHaveLength(1);
     expect(departures).toMatchObject([{ gone: true }, { gone: true }]);
     // The same address again is somebody new.
-    expect((await kit.user('Can', { email: can.email })).id).not.toBe(can.userId);
+    expect((await kit.user('Mehmet', { email: mehmet.email })).id).not.toBe(mehmet.userId);
   });
 
   test('during an SOS of the person looks done, and is when that is over', async () => {

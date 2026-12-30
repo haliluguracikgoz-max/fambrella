@@ -31,9 +31,9 @@ Kendi e-posta adresinle kaydol ve e-posta hesabını güvende tut. Giriş kodu o
 
 ## Aile ve roller {#family}
 
-- Kurucu ve yöneticiler üye davet eder, üye çıkarır, rolleri değiştirir. {{#health}}Bütün üyelerin ilaçlarını ve sağlık kartını, çocukların ve aile büyüklerinin de{{/health}}{{^health}}Çocukların ve aile büyüklerinin{{/health}} güvenlik ayarlarını, telefon numarasını, yakınlarını ve acil durum kişilerini düzenleyebilirler. Çocukların ve aile büyüklerinin SOS’unu da bitirebilirler, sessiz SOS’u bitiremezler. Bu rolleri yalnızca güvendiğin kişilere ver. “13–17 yaş” ve “Aile büyüğü” rolleri, başkalarına senin üzerinde yetki verir. Bu yüzden seni bu rollere kimse geçiremez, onları yalnızca sen kabul edebilirsin. “Aile büyüğü” rolünü istediğin an tek başına bırakabilirsin; “13–17 yaş” rolünden “Yetişkin” rolüne ise seni yalnızca bir yönetici geçirebilir.
+- Ana yönetici ve yöneticiler üye davet eder, üye çıkarır, rolleri değiştirir. {{#health}}Bütün üyelerin ilaçlarını ve sağlık kartını, çocukların ve aile büyüklerinin de{{/health}}{{^health}}Çocukların ve aile büyüklerinin{{/health}} güvenlik ayarlarını, telefon numarasını, yakınlarını ve acil durum kişilerini düzenleyebilirler. Çocukların ve aile büyüklerinin SOS’unu da bitirebilirler, sessiz SOS’u bitiremezler. Bu rolleri yalnızca güvendiğin kişilere ver. “13–17 yaş” ve “Aile büyüğü” rolleri, başkalarına senin üzerinde yetki verir. Bu yüzden seni bu rollere kimse geçiremez, onları yalnızca sen kabul edebilirsin. “Aile büyüğü” rolünü istediğin an tek başına bırakabilirsin; “13–17 yaş” rolünden “Yetişkin” rolüne ise seni yalnızca bir yönetici geçirebilir.
 - Başka biri için bilgi giriyorsan onun haberi ve onayı olsun.
-- Aileden istediğin an ayrılabilirsin. Kurucuysan ayrılmadan önce kuruculuğu başka bir yetişkine devret ya da aileyi sil.
+- Aileden istediğin an ayrılabilirsin. Ana yöneticiysen ayrılmadan önce aileyi başka bir yetişkine devret ya da sil.
 
 ## Konum ve rıza {#consent}
 
