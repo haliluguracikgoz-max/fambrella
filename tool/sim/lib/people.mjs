@@ -129,8 +129,9 @@ export class Person {
     return family;
   }
 
+  /** Before a child is invited, the app asks whether the caller is the parent or guardian. */
   invite(role, more = {}) {
-    return this.post('/invites', { role, ...more });
+    return this.post('/invites', { role, ...(role === 'child' && { guardian: true }), ...more });
   }
 
   /** `mode` is towards everybody. Whoever wants to choose joins with `off` and shares with some of them afterwards. */
