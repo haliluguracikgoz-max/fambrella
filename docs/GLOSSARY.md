@@ -25,7 +25,7 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | health card | sağlık kartı | health card | fiche médicale | Notfallpass | ficha médica | ficha médica | البطاقة الصحية |
 | mood | ruh hali | mood | humeur | Stimmung | estado de ánimo | humor | المزاج |
 | appointment, calendar | randevu, takvim | appointment, calendar | rendez-vous, calendrier | Termin, Kalender | cita, calendario | compromisso, calendário | موعد، التقويم |
-| shopping list, to-do list | alışveriş listesi, görev listesi | shopping list, to-do list | liste de courses, liste de tâches | Einkaufsliste, Aufgabenliste | lista de compras, lista de tareas | lista de compras, lista de tarefas | قائمة التسوّق، قائمة المهام |
+| shopping list, to-do list, one thing to do | alışveriş listesi, yapılacaklar, görev | shopping list, to-do list, task | liste de courses, liste de tâches | Einkaufsliste, Aufgabenliste | lista de compras, lista de tareas | lista de compras, lista de tarefas | قائمة التسوّق، قائمة المهام |
 | big-button mode | büyük butonlu mod | big-button mode | mode simplifié | einfacher Modus | modo sencillo | modo simples | وضع الأزرار الكبيرة |
 | protection status | koruma durumu | protection status | état de la protection | Schutzstatus | estado de la protección | status da proteção | حالة الحماية |
 | protection stopped | koruma kapalı | protection off | protection désactivée | Schutz aus | protección desactivada | proteção desativada | الحماية متوقفة |
@@ -34,7 +34,7 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | main device | ana cihaz | main device | appareil principal | Hauptgerät | dispositivo principal | dispositivo principal | الجهاز الرئيسي |
 | "remind me later" | Ertele | Later | Plus tard | Später | Más tarde | Mais tarde | لاحقًا |
 | activity feed | akış | activity | activité | Aktivität | actividad | atividade | أخبار العائلة |
-| invite, join code | davet, katılma kodu | invite, join code | invitation, code d'invitation | Einladung, Einladungscode | invitación, código de invitación | convite, código de convite | دعوة، رمز الدعوة |
+| invitation, its code | davet, davet kodu | invitation, invite code | invitation, code d'invitation | Einladung, Einladungscode | invitación, código de invitación | convite, código de convite | دعوة، رمز الدعوة |
 
 | Language | How to address the reader |
 |---|---|
@@ -47,6 +47,19 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | ar | Modern Standard Arabic, short; buttons as verbal nouns (إرسال، تشغيل) so they fit every gender; Western digits |
 
 A native-level writer may change a term when it reads better, but must change it here first.
+
+## Turkish (tr)
+
+Of some things Turkish has two words. We write one:
+
+| Idea | We write | Not |
+|---|---|---|
+| button | buton, as in "büyük butonlu mod"; butonu basılı tut | düğme; butona basılı tut |
+| one thing to do | görev | iş: that is also the place of work |
+| an answer | yanıt | cevap |
+| once more | tekrar dene | yeniden dene |
+| the page a family comes home to | Aileme git | Ana sayfa |
+| emergency number, on a button | Acil çağrı 112 | 112’yi ara |
 
 ## French (fr)
 
