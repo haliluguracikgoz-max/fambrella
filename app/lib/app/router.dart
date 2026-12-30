@@ -43,13 +43,14 @@ final routerProvider = Provider<GoRouter>((ref) {
   // Nobody is taken away from an emergency because the licence or the sign-in ends, least
   // of all from a silent one. What lies below its page is looked at when they leave it.
   var isOver = false;
-  void look() => scheduleMicrotask(() {
-    if (!isOver && !isEmergencyPage(_pathOf(router))) {
-      stage.value = ref.read(stageProvider);
-    }
-  });
+  void look() {
+    if (isOver || isEmergencyPage(_pathOf(router))) return;
+    stage.value = ref.read(stageProvider);
+  }
+
+  void lookSoon() => scheduleMicrotask(look);
   ref.listen(stageProvider, (_, _) => look());
-  router.routerDelegate.addListener(look);
+  router.routerDelegate.addListener(lookSoon);
   ref.onDispose(() {
     isOver = true;
     router.dispose();
