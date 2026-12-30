@@ -1,3 +1,4 @@
+import 'package:fambrella/features/meds/data/dose.dart';
 import 'package:fambrella/features/meds/data/med.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
 
@@ -97,10 +98,7 @@ class MedsServer {
       ..on('GET $familyPath/meds', (_) => listToJson(meds))
       ..on('GET $familyPath/doses', (request) => listToJson(_asked(request)))
       ..on('POST $familyPath/meds', (request) {
-        final med = {
-          ...medJson('new', since: 0),
-          ...request.body! as Json,
-        };
+        final med = {...medJson('new', since: 0), ...request.body! as Json};
         _countBox(med);
         meds.add(med);
         _plan(med);
@@ -110,6 +108,7 @@ class MedsServer {
 
   final TestApp _app;
   final Map<String, Map<String, String>> _went;
+  String get _me => _app.read(familyProvider).requireValue.value.myId;
   final List<Json> meds;
   final doses = <Json>[];
 
@@ -141,11 +140,14 @@ class MedsServer {
     for (final dose in dosesJson(med, went: _went[id] ?? const {})) {
       doses.add(dose);
       _app.server.on('POST $familyPath/doses/${dose['id']}', (request) {
-        final {'state': state, 'at': at} = request.body! as Json;
+        final answer = request.body! as Json;
+        final state = answer.str('state');
+        final at = answer.time('at');
+        final isLate = at.isAfter(dose.time('dueAt').add(Dose.onTime));
         return dose
-          ..['state'] = state
-          ..['at'] = state == 'due' ? null : at
-          ..['by'] = state == 'due' ? null : 'ayse';
+          ..['state'] = state == 'taken' && isLate ? 'late' : state
+          ..['at'] = state == 'due' ? null : timeToJson(at)
+          ..['by'] = state == 'due' ? null : _me;
       });
     }
   }
