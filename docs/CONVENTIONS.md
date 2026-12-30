@@ -25,6 +25,8 @@ Read this before touching the repository. It applies to every contributor, human
   - `node` slot (3 at a time): `npm ci`, `vitest`, `tsc`.
   - `emulator` slot (1 at a time): anything that uses the Android emulator. Hold it only while you use it.
 - Java for Gradle: `source tool/env.sh` sets `JAVA_HOME` (the system value is broken), `ANDROID_HOME` and `PATH`.
+- `Unable to establish loopback connection` from Gradle means `tool/env.sh` was not sourced in that shell. A daemon started before that must be stopped once with `./gradlew --stop`.
+- Every `gradle.properties` in this repo uses `org.gradle.jvmargs=-Xmx2560m -XX:MaxMetaspaceSize=768m`, `kotlin.compiler.execution.strategy=in-process` and `org.gradle.daemon.idletimeout=120000`: the PC is short of memory and several builds wait for each other.
 - Flutter is 3.41.9 at `/c/src/flutter`. Do not upgrade it. Let `flutter pub add` pick versions that fit.
 - Stop only processes you started, by their id.
 
