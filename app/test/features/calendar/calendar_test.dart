@@ -309,6 +309,85 @@ void main() {
     });
   });
 
+  group('somebody whose Fambrella is off', () {
+    testApp('takes part, but is not reminded', (tester, app) async {
+      app.server.answer('GET $familyPath', familyWithAppOff(['nermin']));
+      teachCalendar(app, times: []);
+      final note = find.text('Nermin hatırlatma alamaz');
+      await open(tester, app, '/calendar/new');
+      await tester.enterText(title, 'Göz doktoru');
+      await tester.pump();
+      expect(note, findsNothing);
+
+      await tap(tester, find.bySemanticsLabel('Nermin'));
+      expect(note, findsOneWidget);
+      expect(find.text(app.l10n.coreAppOff), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(app.l10n.checkinsCallPerson(name: 'Nermin')),
+        findsOneWidget,
+      );
+      await tap(tester, find.text(app.l10n.calendarAdd));
+      expect(sent(app, 'POST $events'), [
+        containsPair('memberIds', ['ayse', 'nermin']),
+      ]);
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testApp('is not mentioned where nobody would remind them', (
+      tester,
+      app,
+    ) async {
+      app.server.answer('GET $familyPath', familyWithAppOff(['nermin']));
+      teachCalendar(app);
+      // Over since the eighth.
+      await open(tester, app, '/calendar/eyes_2026-12-08');
+      expect(find.bySemanticsLabel('Nermin'), findsOneWidget);
+      expect(find.text(app.l10n.coreAppOff), findsNothing);
+
+      await open(tester, app, '/calendar/new');
+      await tester.enterText(title, "Nermin'in doğum günü");
+      await tester.pump();
+      expect(find.text(app.l10n.calendarWhoseBirthday), findsOneWidget);
+      expect(find.text(app.l10n.coreAppOff), findsNothing);
+    });
+
+    testApp('is one of many in a single sentence', (tester, app) async {
+      app.server.answer(
+        'GET $familyPath',
+        familyWithAppOff(['zeynep', 'can', 'nermin', 'kemal']),
+      );
+      teachCalendar(app);
+      await open(tester, app, '/calendar/dinner_2026-12-31');
+      expect(
+        find.text(
+          'Zeynep, Can ve 2 kişi daha hatırlatma alamaz: Fambrella '
+          'telefonlarında kapalı.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(app.l10n.coreAppOff), findsNothing);
+    });
+
+    testApp('is not among those who are told about an elder', (
+      tester,
+      app,
+    ) async {
+      final family = familyWithAppOff(['mehmet']);
+      final members = (family['members']! as List).cast<Json>();
+      members.firstWhere((one) => one['id'] == 'kemal')['closeContactIds'] = [
+        'mehmet',
+        'zeynep',
+      ];
+      app.server.answer('GET $familyPath', family);
+      teachCalendar(app);
+      await open(tester, app, '/calendar/blood_2026-12-31');
+      expect(find.text(app.l10n.calendarCloseKnow), findsOneWidget);
+      await tap(tester, find.text('1 gün ve 1 saat önce'));
+      expect(find.text('Zeynep'), findsOneWidget);
+      expect(find.textContaining('Mehmet'), findsNothing);
+    });
+  });
+
   group('changing', () {
     testApp('sends only what is new', (tester, app) async {
       teachCalendar(app);
@@ -449,6 +528,11 @@ void main() {
       expect(find.byType(TextField), findsNothing);
       expect(find.byType(FbChip), findsNothing);
       expect(find.bySemanticsLabel(app.l10n.coreDelete), findsNothing);
+      // A face with one letter says little, and leads to who that is.
+      await tap(tester, find.bySemanticsLabel('Can'));
+      expect(app.path, Links.person('can'));
+      await goBack(tester);
+      expect(app.path, '/calendar/dentist_2027-01-06');
       await goBack(tester);
       expect(app.path, isNot(contains('dentist')));
     });

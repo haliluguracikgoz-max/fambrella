@@ -4,7 +4,7 @@
   "fileNotSupported": "We can't open this kind of file.",
   "nobodyChosen": "Choose at least one person or contact. Otherwise a silent SOS would reach nobody.",
   "consentNeeded": "We need your consent for this first.",
-  "suspended": "We've limited your account after a report: no messages, questions, sirens or invitations. SOS and all your protection still work. If this is a mistake, write to support@fambrella.online.",
+  "suspended": "We've limited your account after a report: no messages, questions, sirens or invitations, and no writing in lists or the calendar. SOS and all your protection still work. If this is a mistake, write to support@fambrella.online.",
   "removedTitle": "You were removed from {family}",
   "deletedTitle": "{family} was deleted",
   "sosReachesNobody": "{alone, select, yes {An SOS no longer reaches anybody. Join a family or start your own to be protected again.} other {An SOS no longer reaches anybody in this family.}}"

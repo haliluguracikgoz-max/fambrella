@@ -74,12 +74,16 @@ class OkTile : QuickTile(R.string.fb_alert_ok) {
     override fun onClick() {
         say(part.core.localized(this).getString(R.string.fb_alert_sos_sending))
         part.core.scope.launch {
-            val said = part.sayOk() ?: return@launch
+            val said = part.sayOk()
             scope.launch {
-                say(said, lit = !isOff)
-                delay(SHOWN_MS)
+                if (said != null) {
+                    say(said.words, lit = said.told)
+                    delay(SHOWN_MS)
+                }
                 say(null)
             }
+            // A small tile has no room for words: when it lights up that says enough, everything else has to be said.
+            if (said?.told == false) part.toast(said.words)
         }
     }
 

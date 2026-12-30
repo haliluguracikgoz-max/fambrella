@@ -67,6 +67,7 @@ Json licenceJson({
   String? store,
   String? kind,
   bool alarms = true,
+  bool alarmsWhenOff = true,
 }) => {
   'licenceId': licenceId,
   'state': state,
@@ -75,6 +76,7 @@ Json licenceJson({
   'store': store,
   'kind': kind,
   'alarms': alarms,
+  'alarmsWhenOff': alarmsWhenOff,
 };
 
 /// Paid until the end of next year.
@@ -173,6 +175,21 @@ Json presenceJson(
           'since': ago(since),
         },
 };
+
+/// The family where Fambrella is off on the phones of [who].
+Json familyWithAppOff(Iterable<String> who, {String me = 'ayse'}) => familyJson(
+  me: me,
+  change: {
+    for (final id in who)
+      id: {
+        'presence': presenceJson(
+          'paused',
+          seen: const Duration(days: 2),
+          off: true,
+        ),
+      },
+  },
+);
 
 /// The answer to `GET /families/yilmaz/places`.
 Json placesJson() => listToJson([

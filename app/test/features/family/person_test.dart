@@ -63,6 +63,22 @@ void main() {
     expect(find.text('+90 555 000 00 06'), findsOneWidget);
   });
 
+  testApp('where an SOS needs a licence too, the page does not promise one', (
+    tester,
+    app,
+  ) async {
+    app.server
+      ..answer('GET /me', {
+        'user': userJson(),
+        'memberships': [membershipJson()],
+        'licence': licenceJson(state: 'active', alarmsWhenOff: false),
+      })
+      ..answer('GET $familyPath', familyJson(change: {'kemal': appOffJson()}));
+    await show(tester, app, 'kemal');
+    expect(find.text(app.l10n.coreAppOffMeansAll), findsOneWidget);
+    expect(find.text(app.l10n.coreAppOffMeans), findsNothing);
+  });
+
   testApp('an emergency comes before an app that is off', (tester, app) async {
     app.server.answer(
       'GET $familyPath',

@@ -1,6 +1,8 @@
+import 'package:fambrella/app/feature_modules.dart';
 import 'package:fambrella/core/map/drawn_map.dart';
 import 'package:fambrella/features/home/ui/home_canopy.dart';
 import 'package:fambrella/features/home/ui/home_sheet.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../support/app.dart';
 import '../sharing/shares.dart';
@@ -66,6 +68,26 @@ void main() {
       expect(app.read(litMemberProvider), isNull);
       expect(find.text('Mehmet yolda'), findsOneWidget);
       expect(middle(tester).distanceTo(positions['zeynep']!), greaterThan(500));
+    });
+
+    testApp('one row below them asks all how they are', (tester, app) async {
+      await open(tester, app);
+      final row = find.text('Herkese “Nasılsın?” diye sor');
+      await tester.drag(find.text('Zeynep okulda'), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.settle();
+      expect(app.path, Links.askEverybody);
+    });
+
+    testApp('of two there is only one to ask, on their own sheet', (
+      tester,
+      app,
+    ) async {
+      teachPhones(app, const {}, who: ['ayse', 'mehmet']);
+      await open(tester, app);
+      expect(find.text('Mehmet yolda'), findsOneWidget);
+      expect(find.text('Herkese “Nasılsın?” diye sor'), findsNothing);
     });
 
     testApp('back shows all again before it leaves the app', (
@@ -195,6 +217,27 @@ void main() {
       app.setOnline(true);
       await tester.settle();
       expect(map(tester).padding.top, before);
+    });
+
+    testApp('looks above the list when that is pulled up a little', (
+      tester,
+      app,
+    ) async {
+      await open(tester, app);
+      final before = map(tester).padding.bottom;
+      await tester.drag(find.text('Zeynep okulda'), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      final sheet = tester.getTopLeft(
+        find.descendant(
+          of: find.byType(HomeSheet),
+          matching: find.byType(FbHandle),
+        ),
+      );
+      final size = tester.getSize(find.byType(FbMap));
+      final padding = map(tester).padding.bottom;
+      expect(padding, greaterThan(before));
+      expect(size.height - padding, closeTo(sheet.dy, 16));
+      expectTouchable(tester);
     });
 
     testApp('leaves the screen to the list when it cannot load', (
@@ -351,11 +394,28 @@ void main() {
       expect(find.widgetWithText(FbButton, 'Ara'), findsOneWidget);
       expect(find.widgetWithText(FbButton, 'SMS'), findsOneWidget);
       expect(find.text('Mesaj'), findsNothing);
+      expect(find.text(app.l10n.coreAppOffMeans), findsOneWidget);
       expect(day, findsNothing);
       expect([
         for (final person in map(tester).items.whereType<MapPerson>())
           person.name,
       ], isNot(contains('Kemal')));
+    });
+
+    testApp('nobody relies on an SOS that no longer gets through', (
+      tester,
+      app,
+    ) async {
+      // Mine is paid, so I could call for help myself. That says nothing about Kemal.
+      app.server.answer('GET /me', {
+        'user': userJson(),
+        'memberships': [membershipJson()],
+        'licence': licenceJson(state: 'active', alarmsWhenOff: false),
+      });
+      teachPhones(app, {'kemal': presenceJson('paused', off: true)});
+      await open(tester, app, lit: 'kemal');
+      expect(find.text(app.l10n.coreAppOffMeansAll), findsOneWidget);
+      expect(find.text(app.l10n.coreAppOffMeans), findsNothing);
     });
 
     testApp('an emergency of somebody whose Fambrella is off is on the map', (
@@ -411,6 +471,69 @@ void main() {
       expect(find.textContaining('Ofis, 49 dakikadır'), findsOneWidget);
       expect(find.textContaining('Seni 5 kişi görüyor'), findsOneWidget);
     });
+
+    testApp('four things I can do for myself, in one row', (tester, app) async {
+      await open(tester, app, lit: 'ayse');
+      final actions = find.byType(FbRoundAction);
+      expect(
+        [
+          for (final action in tester.widgetList<FbRoundAction>(actions))
+            action.label,
+        ],
+        ['Yola çık', 'İyiyim', 'Sayaç', 'Paylaşım'],
+      );
+      expect({
+        for (var i = 0; i < 4; i++) tester.getTopLeft(actions.at(i)).dy,
+      }, hasLength(1));
+      await tester.tap(find.text('Yola çık'));
+      await tester.settle();
+      expect(app.path, Links.setOff());
+    });
+
+    for (final look in [Look.tr, Look.trDark]) {
+      testApp('a question to me is yellow up to the edge, $look', look: look, (
+        tester,
+        app,
+      ) async {
+        final isAsked = StateProvider((ref) => false);
+        app.replace.add(
+          featureModulesProvider.overrideWithValue([
+            for (final module in featureModules)
+              if (module.name != 'trips') module,
+            FeatureModule(
+              name: 'asks',
+              personCard: (_, ref, member) {
+                if (member.id != 'ayse') return null;
+                const card = SizedBox(height: 200);
+                return ref.watch(isAsked) ? const SunCard(child: card) : card;
+              },
+            ),
+          ]),
+        );
+        await open(tester, app, lit: 'ayse');
+        Color? cross() => tester
+            .widget<FbIconButton>(find.widgetWithIcon(FbIconButton, FbIcons.x))
+            .color;
+        Color? handle() => tester
+            .widget<FbHandle>(
+              find.descendant(
+                of: find.byType(HomeSheet),
+                matching: find.byType(FbHandle),
+              ),
+            )
+            .color;
+        expect((cross(), handle()), (null, null));
+
+        app.read(isAsked.notifier).state = true;
+        await tester.settle();
+        final colors = tester.element(find.byType(HomeSheet)).colors;
+        expect((cross(), handle()), (colors.onSun, colors.onSun));
+        expect(
+          tester.widget<FbMapSheet>(find.byType(FbMapSheet)).beginsWithSun,
+          isTrue,
+        );
+      });
+    }
 
     testApp('my own battery is no news, an emergency of mine is', (
       tester,

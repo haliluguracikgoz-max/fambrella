@@ -48,6 +48,7 @@ class Licence {
     this.store,
     this.kind,
     this.hasAlarms = true,
+    this.hasAlarmsWhenOff = true,
   });
 
   factory Licence.fromJson(Json json) => Licence(
@@ -63,6 +64,7 @@ class Licence {
         ? null
         : json.choice('kind', LicenceKind.values, or: LicenceKind.subscription),
     hasAlarms: json.flag('alarms', or: true),
+    hasAlarmsWhenOff: json.flag('alarmsWhenOff', or: true),
   );
 
   /// The only thing the store service learns about the person.
@@ -83,6 +85,10 @@ class Licence {
 
   /// Whether this phone can hold and hear an SOS, whatever [state] says.
   final bool hasAlarms;
+
+  /// Whether a siren and an SOS still get through to somebody else whose app is off.
+  /// [hasAlarms] only knows about this person.
+  final bool hasAlarmsWhenOff;
 
   bool get isOpen => state != LicenceState.ended;
 
@@ -111,6 +117,7 @@ class Licence {
     'store': store?.wire,
     'kind': kind?.wire,
     'alarms': hasAlarms,
+    'alarmsWhenOff': hasAlarmsWhenOff,
   };
 
   Licence ended() => Licence(
@@ -120,6 +127,7 @@ class Licence {
     store: store,
     kind: kind,
     hasAlarms: hasAlarms,
+    hasAlarmsWhenOff: hasAlarmsWhenOff,
   );
 
   @override
@@ -131,11 +139,20 @@ class Licence {
       other.renews == renews &&
       other.store == store &&
       other.kind == kind &&
-      other.hasAlarms == hasAlarms;
+      other.hasAlarms == hasAlarms &&
+      other.hasAlarmsWhenOff == hasAlarmsWhenOff;
 
   @override
-  int get hashCode =>
-      Object.hash(id, state, until, renews, store, kind, hasAlarms);
+  int get hashCode => Object.hash(
+    id,
+    state,
+    until,
+    renews,
+    store,
+    kind,
+    hasAlarms,
+    hasAlarmsWhenOff,
+  );
 }
 
 /// The licence of whoever is signed in, known from the first frame on. Null while nobody

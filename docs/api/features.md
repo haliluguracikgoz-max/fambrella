@@ -122,12 +122,13 @@ Nothing here is stored before the person agreed (`core.md` "Me").
   - The `id` in a `PATCH` belongs to the request, so that it can be sent twice; with `following` the new event gets it.
   - Without `remindMin` an appointment gets `[1440, 60]`, all day `[1440, 0]`, counted from 09:00 where the reminded person is. Without `memberIds` the creator is reminded. Of a birthday `memberIds` says whose it is, and everybody else is reminded.
   - `tellClose`: an appointment of an elder is also announced to the elder's close contacts.
-  - Whoever made it, whoever is in `memberIds`, admins and caregivers may change it.
+  - Whoever made it, whoever is in `memberIds`, admins and caregivers may change it. A suspended account adds nothing, changes no words and asks nobody else to come (403), but moves and cancels
 - `GET/POST /lists`, `PATCH/DELETE /lists/:id`, `POST /lists/:id/items`, `PATCH/DELETE /lists/:id/items/:itemId`, `POST /lists/:id/clear-done` · `List = { id, kind: 'shopping'|'tasks', title, changedAt, items: [{ id, text, amount, assigneeId, dueAt, doneAt, doneBy, position, changedAt }] }`, `dueAt` is a day. A new family has one of each kind
   - Changes carry `at`, the time they were made (`DELETE` as a query): for every field the latest one counts, however late it arrives. Whoever changes what they see takes a time after its `changedAt`; without `at` it is the last word.
-  - An item is written with `{ id, text, … }` and changed with `{ done, position, … }`. A change after its removal brings it back, that is how "Geri al" works. The answer is `null` when the item is off the list.
+  - An item is written with `{ id, text, … }` and changed with `{ done, position, … }`. A change after its removal brings it back, that is how "Geri al" works. The answer is `null` when the item is off the list. The same `id` again without `at` changes nothing
   - `clear-done` takes `itemIds`, the ticked ones the person saw. Two people who write the same get one item.
   - `GET /lists/suggestions?kind=` → `[{ text }]`, what the family usually writes. Whoever is given something is told once, a minute later, one message for each list.
+  - A suspended account writes no lines and no names of lists and gives nobody else anything to do (403), but ticks, sorts and clears
 - `PUT /mood` `{ day, level: 1..5, note, at? }`, `DELETE /moods/:day`, `GET /moods?from=&to=`, `GET/PUT /mood-reminder` `{ enabled, at: '20:00' }`
   - `at` says when the face was chosen, for one that had to wait for the internet: an older choice never replaces a newer one. The last seven days are open for it.
   - A low mood is told two minutes later, so that a slip of the finger worries nobody, and the message disappears when the day turns out better.
