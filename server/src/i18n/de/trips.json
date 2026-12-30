@@ -42,5 +42,5 @@
   "theyKnow": "{count, plural, one {{names} hat Bescheid bekommen} other {{names} haben Bescheid bekommen}}",
   "youClosed": "Dein Weg hat sich von selbst beendet",
   "theyKnowNoArrival": "{count, plural, one {Keine Ankunft erkannt, {names} hat Bescheid bekommen} other {Keine Ankunft erkannt, {names} haben Bescheid bekommen}}",
-  "followerOff": "{name}: Fambrella ist auf diesem Handy aus. Wähl jemand anderen."
+  "followerOff": "{name}: Fambrella ist auf dem Handy aus. Wähle eine andere Person."
 }
