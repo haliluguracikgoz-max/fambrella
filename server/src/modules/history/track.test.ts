@@ -330,12 +330,17 @@ describe('on foot and in a vehicle on the same way', () => {
 
   it.each(phones)('changing from the bus to the metro is one ride (phone %i)', (phone) => {
     const change = onFoot(beside(home, 4000, 0), 1);
-    const ride = on(phone).rest(60).go(beside(home, 4000, 0), bus).go(change, walk);
+    const ride = on(phone)
+      .rest(60)
+      .go(beside(home, 4000, 0), bus)
+      .go(change, walk);
     expect(told(read(ride.go(far, { kmh: 45 }).rest(60)))).toBe('home, vehicle, somewhere');
   });
 
   it.each(phones)('in a jam the phone now and then believes that somebody walks (phone %i)', (phone) => {
-    const jam = on(phone).rest(60).go(beside(home, 2500, 1500), car);
+    const jam = on(phone)
+      .rest(60)
+      .go(beside(home, 2500, 1500), car);
     for (let i = 1; i <= 5; i += 1) {
       const at = beside(home, 2500 + i * 60, 1500);
       jam.rest(4, { every: 45, error: 10, says: 'vehicle' }).go(at, { kmh: 5, says: 'walking' });
