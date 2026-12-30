@@ -25,7 +25,7 @@ export async function deleteAccount(
       .orderBy(asc(families.id))
       .for('no key update');
 
-    const owned = [];
+    const owned: string[] = [];
     for (const { familyId, role } of await ctx.access.memberships(userId)) {
       const isShared = role === 'owner' && (await ctx.access.family(familyId)).length > 1;
       if (isShared) owned.push(familyId);

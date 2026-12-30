@@ -60,6 +60,8 @@ const bodyOf = (row: Pick<EnvelopeRow, 'body'>) => row.body as z.input<typeof En
 /** `docs/api/device.md`, "During a silent SOS". */
 const DISCREET = ['config.changed', 'live.start', 'live.end', 'sos.reach', 'cancel'];
 const isDiscreet = and(inArray(table.type, DISCREET), sql`${table.body} -> 'notify' = 'null'::jsonb`);
+/** They end something on the phone of somebody else, or are the last word about a person. */
+const OUTLIVE = ['sos.end', 'siren.stop', 'cancel', 'live.end', 'member.left'];
 /** All that still goes to a phone which was signed out while an SOS reports from it. */
 const isForSos = (type: string) => DISCREET.includes(type) || type.startsWith('sos.');
 
@@ -183,6 +185,13 @@ export function createEnvelopes(ctx: Ctx) {
         .where(and(theirs, isNull(table.deliveredAt), isOther))
         .returning({ id: table.id, deviceId: table.deviceId });
     },
+
+    /** What was said about these members goes with their account, also when it has arrived. */
+    erase: (memberIds: string[]): Promise<{ id: string; deviceId: string }[]> =>
+      ctx.db
+        .delete(table)
+        .where(and(inArray(table.subjectId, memberIds), notInArray(table.type, OUTLIVE)))
+        .returning({ id: table.id, deviceId: table.deviceId }),
 
     /** Emergencies first, then in the order they were made. */
     async waiting(deviceId: string, limit: number, discreetOnly: boolean): Promise<Row[]> {
