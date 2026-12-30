@@ -149,8 +149,8 @@ const tripMine = (k) => {
 const tripMineLate = (k) => {
   const { t } = k, up = 96, to = spot('p-mine', GRANNY).map((v, i) => v - (i ? up - 40 : 0)), me = [176, 236];
   return `${k.map('p-mine', [], { shift: [0, 40 - up] })}${over(way([me, to], { rest: true }))}${goal(k, 'mapPin', to)}${k.marker('ayse', { x: me[0], y: me[1], lit: true })}${k.statusbar('19:10')}${k.mapBar()}
-    <section class="sheet on-map fixed" style="min-height:396px;padding:0 0 28px;overflow:hidden">
-      <header style="position:relative;background:var(--sun);color:var(--on-sun);padding:24px 20px 36px"><h1 class="title">${t('İyi misin?', 'Are you OK?')}</h1><p class="body num">${t('18:55 gibi bekleniyordun', 'You were expected around 18:55')}</p>
+    <section class="sheet on-map fixed" style="min-height:396px;padding:0 0 28px">
+      <header style="position:relative;border-radius:inherit;background:var(--sun);color:var(--on-sun);padding:24px 20px 36px"><h1 class="title">${t('İyi misin?', 'Are you OK?')}</h1><p class="body num">${t('18:55 gibi bekleniyordun', 'You were expected around 18:55')}</p>
         <svg style="position:absolute;inset-inline:0;bottom:-1px;display:block" width="360" height="17" viewBox="0 0 360 17" preserveAspectRatio="none"><path d="M0 17Q180 -15 360 17Z" fill="var(--card)"/></svg></header>
       <div style="padding:12px 20px 0;display:grid;gap:12px">${k.button(t('İyiyim', 'I’m OK'))}${k.button(t('Yardım lazım', 'I need help'), { kind: 'emergency' })}</div>
       <div class="seen" style="margin-top:20px"><span class="body">${t('Nermin ve Mehmet seni görüyor', 'Nermin and Mehmet see you')}</span>${k.stack(['nermin', 'mehmet'], { behind: 'var(--card)' })}</div>
