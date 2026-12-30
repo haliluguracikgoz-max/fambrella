@@ -123,6 +123,35 @@ describe('adding', () => {
     expect(await month(ayse)).toEqual([]);
   });
 
+  test('the same request twice at the same moment adds one, and moves it once', async () => {
+    const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
+    const twice = (send: () => PromiseLike<Json>) => Promise.all([send(), send()]);
+    const id = randomUUID();
+    const body = swimming({ id, memberIds: [can.id] });
+    const [first, second] = await twice(() => ayse.post('/events', body));
+    expect(second).toEqual(first);
+    expect(await days(ayse, '2027-03-01', '2027-03-10')).toEqual(['03-02 17:00 Yüzme', '03-09 17:00 Yüzme']);
+    expect(kit.pushes(can)).toHaveLength(1);
+
+    for (const [scope, day, hour] of [
+      ['one', '03-09', 18],
+      ['all', '03-02', 19],
+      ['following', '03-16', 20],
+    ] as const) {
+      kit.clear();
+      const change = { id: randomUUID(), startsAt: istanbul(`${day} ${hour}:00`) };
+      const [now, again] = await twice(() => ayse.patch(`/events/${id}${only(scope, day)}`, change));
+      expect(again.id).toBe(now.id);
+      expect(kit.pushes(can)).toHaveLength(1);
+    }
+    expect(await days(ayse, '2027-03-01', '2027-03-23')).toEqual([
+      '03-02 19:00 Yüzme',
+      '03-09 19:00 Yüzme',
+      '03-16 20:00 Yüzme',
+      '03-23 20:00 Yüzme',
+    ]);
+  });
+
   test('what makes no sense is refused with a sentence', async () => {
     const { ayse } = await kit.family({ members: { ayse: 'owner' } });
     const add = (more: object) => ayse.post('/events', dentist(more)).fails('invalid_request');
