@@ -1,12 +1,13 @@
 {
   "@@locale": "ar",
-  "contactTitle": "جهة اتصال الطوارئ",
-  "contactWhat": "أثناء نداء الاستغاثة تصل رسالة نصية إلى هذا الشخص إذا انقطع الإنترنت أو لم يردّ أحد من العائلة. لا يحتاج إلى التطبيق.",
+  "contactNew": "من نضيف؟",
   "contactName": "الاسم",
-  "contactRelation": "الصلة",
-  "contactRelationHint": "الأم، الجار، الطبيب",
-  "contactAdd": "إضافة هذا الشخص",
-  "contactRemove": "إزالة هذا الشخص",
-  "contactRemoveAsk": "إزالة {name}؟",
+  "contactRelation": "الصلة، إن أردت",
+  "contactWhat": "إذا لم يردّ أحد على نداء الاستغاثة، تصل رسالة نصية إلى هذا الشخص، ولو من دون التطبيق.",
+  "contactTell": "لن نخبر {name}، فليصل الخبر منك.",
+  "contactTellThem": "لن نخبر هذا الشخص، فليصل الخبر منك.",
+  "contactAdd": "إضافة",
+  "contactRemove": "إزالة من القائمة",
+  "contactRemoveAsk": "إزالة {name} من القائمة؟",
   "contactRemoveMeans": "لن تصل رسالة نصية إلى هذا الشخص عند الاستغاثة بعد الآن، ولن يظهر على بطاقة شاشة القفل."
 }

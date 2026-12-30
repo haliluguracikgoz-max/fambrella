@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "phoneLabel": "الهاتف",
+  "phoneLabel": "رقم الهاتف",
   "phoneShort": "هذا رقم خدمة قصير، وليس رقم شخص.",
   "phoneNoCountry": "أضف رمز البلد في البداية، مثل {example}.",
   "phoneTooFew": "هذا الرقم ناقص.",
