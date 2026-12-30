@@ -81,7 +81,7 @@ class _Nobody extends StatelessWidget {
         onPressed: () => unawaited(context.push(Links.inviteSomebody)),
       ),
       body: FbMessage(
-        picture: 'family',
+        picture: 'invite',
         title: l10n.timersNobody,
         body: l10n.timersNobodyMeans,
       ),
