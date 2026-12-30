@@ -75,10 +75,8 @@ void main() {
     'two_ways',
     path,
     looks: const [Look.tr, Look.trHuge],
-    prepare: (app) => teachDays(app, 'mehmet', [
-      mehmetToday().json,
-      onFootAndByFerry().json,
-    ]),
+    prepare: (app) =>
+        teachDays(app, 'mehmet', [mehmetToday().json, onFootAndByFerry().json]),
     act: openYesterday,
   );
 
