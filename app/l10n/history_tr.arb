@@ -12,7 +12,6 @@
   "historyByVehicle": "Araçla {distance}",
   "historyNoRecord": "Kayıt yok",
   "historyUnnamed": "Adsız yer",
-  "historyPlus": "Plus ile 30 gün",
   "historyEmpty": "Bu günden kayıt yok",
   "historyEmptyToday": "Bugün henüz kayıt yok",
   "historyEmptyBody": "Telefon kapalıydı ya da konum paylaşılmıyordu."

@@ -32,6 +32,12 @@
   "settingsSignOutTitle": "Sign out on this phone?",
   "settingsSignOutBody": "SOS, sirens, location and reminders stop on this phone.",
   "settingsSignOutUnsent": "{n, plural, one{{n} change that hasn’t been sent yet will be lost.} other{{n} changes that haven’t been sent yet will be lost.}}",
+  "settingsSignOutSos": "Your SOS is still on",
+  "@settingsSignOutSos": {
+    "description": "Somebody signs out while the SOS of this phone is running. It goes on, because whoever holds the phone may not be the person who called for help"
+  },
+  "settingsSignOutSosBody": "It goes on even if you sign out, and your family keeps seeing you. End it first with “I’m safe”.",
+  "settingsSignOutSosPage": "Go to my SOS",
 
   "settingsNotifyTitle": "What do you want to hear about?",
   "settingsNotifyAlways": "SOS, sirens, “How are you?”, timers and new sign-ins always come.",
@@ -93,8 +99,8 @@
   "settingsDeleteHealth": "Your medicines and health card go",
   "settingsDeleteSos": "Your family no longer gets your SOS",
   "settingsDeleteStays": "Places and lists you added stay, without your name.",
-  "settingsDeletePlus": "Cancel your subscription at Google Play yourself",
-  "@settingsDeletePlus": {
+  "settingsDeleteSubscription": "Cancel your subscription at Google Play yourself",
+  "@settingsDeleteSubscription": {
     "description": "A row that opens Google Play. Deleting the account does not end the subscription"
   },
   "settingsDeleteType": "Type {word} to be sure",

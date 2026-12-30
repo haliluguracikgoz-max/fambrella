@@ -23,6 +23,9 @@
   "settingsSignOutTitle": "Bu telefondan çıkış yapılsın mı?",
   "settingsSignOutBody": "SOS, siren, konum ve hatırlatmalar bu telefonda durur.",
   "settingsSignOutUnsent": "{n, plural, other{Henüz gönderilmemiş {n} değişiklik kaybolur.}}",
+  "settingsSignOutSos": "SOS’un hâlâ açık",
+  "settingsSignOutSosBody": "Çıkış yapsan da sürer ve ailen seni görmeye devam eder. Önce “Güvendeyim” ile bitir.",
+  "settingsSignOutSosPage": "SOS’a git",
 
   "settingsNotifyTitle": "Neyi duymak istersin?",
   "settingsNotifyAlways": "SOS, siren, “Nasılsın?”, sayaç ve yeni girişler her zaman gelir.",
@@ -66,7 +69,7 @@
   "settingsDeleteHealth": "İlaçların ve sağlık kartın silinir",
   "settingsDeleteSos": "Ailen SOS’unu artık alamaz",
   "settingsDeleteStays": "Eklediğin yerler ve listeler adın olmadan kalır.",
-  "settingsDeletePlus": "Aboneliğini Google Play’den ayrıca iptal et",
+  "settingsDeleteSubscription": "Aboneliğini Google Play’den ayrıca iptal et",
   "settingsDeleteType": "Emin olmak için {word} yaz",
   "settingsDeleteWord": "SİL",
   "settingsDeleteUnsure": "Yanıt gelmedi, hesabın silinmemiş olabilir. İnternetini kontrol edip tekrar dene.",

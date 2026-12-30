@@ -1,0 +1,140 @@
+import 'dart:async';
+
+import 'package:fambrella/features/licence/data/shop.dart';
+import 'package:flutter/services.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
+
+/// Google Play through RevenueCat.
+///
+/// RevenueCat gets the id of the licence and what the store says about the purchase,
+/// nothing else: no name, no address, no attribute, no identifier of the phone. It is
+/// woken up only when somebody looks at the subscription, never at the start of the app.
+class RevenueCatShop implements Shop {
+  RevenueCatShop(this._key);
+
+  static const _offering = 'default';
+  static const _entitlement = 'full';
+  static const _aYear = {'P1Y', 'P12M'};
+  static const _patience = Duration(seconds: 15);
+
+  final String _key;
+
+  /// The licence RevenueCat knows this phone by.
+  String? _knownAs;
+  Future<void> _turn = Future.value();
+
+  @override
+  Future<Offer> offer(String licenceId) => _ask(licenceId, () async {
+    final package = await _package().timeout(_patience);
+    return Offer(price: package.storeProduct.priceString);
+  });
+
+  @override
+  Future<Checkout> buy(String licenceId) => _ask(licenceId, () async {
+    try {
+      final package = await _package().timeout(_patience);
+      await Purchases.purchase(PurchaseParams.package(package));
+      return Checkout.paid;
+    } on PlatformException catch (e) {
+      return switch (PurchasesErrorHelper.getErrorCode(e)) {
+        PurchasesErrorCode.purchaseCancelledError => Checkout.cancelled,
+        PurchasesErrorCode.paymentPendingError => Checkout.waits,
+        // Bought on another phone, or for another e-mail.
+        PurchasesErrorCode.productAlreadyPurchasedError => await _restore(),
+        final code when _isElsewhere(code) => Checkout.elsewhere,
+        _ => rethrow,
+      };
+    }
+  });
+
+  @override
+  Future<Checkout> restore(String licenceId) => _ask(licenceId, _restore);
+
+  @override
+  Future<void> report(String licenceId) =>
+      _ask(licenceId, () => Purchases.syncPurchases().timeout(_patience));
+
+  Future<Checkout> _restore() async {
+    try {
+      final customer = await Purchases.restorePurchases();
+      return customer.entitlements.active.containsKey(_entitlement)
+          ? Checkout.paid
+          : Checkout.nothing;
+    } on PlatformException catch (e) {
+      if (_isElsewhere(PurchasesErrorHelper.getErrorCode(e))) {
+        return Checkout.elsewhere;
+      }
+      rethrow;
+    }
+  }
+
+  /// RevenueCat never moves a subscription from one licence to another.
+  static bool _isElsewhere(PurchasesErrorCode code) => const {
+    PurchasesErrorCode.receiptAlreadyInUseError,
+    PurchasesErrorCode.receiptInUseByOtherSubscriberError,
+    PurchasesErrorCode.purchaseBelongsToOtherUser,
+  }.contains(code);
+
+  /// The page says "a year". Whatever lasts longer or shorter must not be sold on it.
+  Future<Package> _package() async {
+    final offerings = await Purchases.getOfferings();
+    final annual = offerings.getOffering(_offering)?.annual;
+    if (annual == null ||
+        !_aYear.contains(annual.storeProduct.subscriptionPeriod)) {
+      throw const ShopError(ShopProblem.silent);
+    }
+    return annual;
+  }
+
+  /// One after the other, and always as [licenceId]: nobody pays for whoever used this
+  /// phone before.
+  Future<T> _ask<T>(String licenceId, Future<T> Function() question) {
+    final answer = _turn.then((_) async {
+      try {
+        await _introduce(licenceId).timeout(_patience);
+        return await question();
+      } on PlatformException catch (e) {
+        throw ShopError(await _problem(PurchasesErrorHelper.getErrorCode(e)));
+      } on TimeoutException {
+        throw const ShopError(ShopProblem.silent);
+      }
+    });
+    _turn = answer.then((_) {}, onError: (_) {});
+    return answer;
+  }
+
+  /// Never without an id, which would make a customer nobody knows, and never signed out.
+  Future<void> _introduce(String licenceId) async {
+    if (_knownAs == licenceId) return;
+    if (await Purchases.isConfigured) {
+      await Purchases.logIn(licenceId);
+    } else {
+      await Purchases.setLogLevel(LogLevel.error);
+      await Purchases.configure(
+        PurchasesConfiguration(_key)
+          ..appUserID = licenceId
+          ..shouldShowInAppMessagesAutomatically = false
+          ..deviceIdentifierCollectionMode =
+              DeviceIdentifierCollectionMode.manualOnly,
+      );
+    }
+    _knownAs = licenceId;
+  }
+
+  static Future<ShopProblem> _problem(PurchasesErrorCode code) async {
+    switch (code) {
+      case PurchasesErrorCode.networkError ||
+          PurchasesErrorCode.offlineConnectionError:
+        return ShopProblem.offline;
+      case PurchasesErrorCode.purchaseNotAllowedError:
+        return ShopProblem.noStore;
+      default:
+        try {
+          final hasStore = await Purchases.canMakePayments().timeout(_patience);
+          return hasStore ? ShopProblem.silent : ShopProblem.noStore;
+        } on Exception {
+          return ShopProblem.silent;
+        }
+    }
+  }
+}

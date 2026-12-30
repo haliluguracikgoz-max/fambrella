@@ -66,6 +66,15 @@ class FbFormat {
     return glueDate(format.format(local));
   }
 
+  /// "December 12", with the year if it is another one and not near.
+  String date(DateTime time) {
+    final local = time.toLocal();
+    final format = _needsNoYear(time)
+        ? DateFormat.MMMMd(_locale)
+        : DateFormat.yMMMMd(_locale);
+    return glueDate(format.format(local));
+  }
+
   /// "Dec 12", with the year if it is another one and not near.
   String shortDate(DateTime time) {
     final local = time.toLocal();

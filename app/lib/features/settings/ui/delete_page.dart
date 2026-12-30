@@ -4,12 +4,6 @@ import 'package:fambrella/features/settings/data/typed_word.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-/// Whether the person goes on paying after the account is gone. Only they can end that.
-final _paysOnProvider = FutureProvider.autoDispose<bool>(
-  (ref) async =>
-      FbBuild.plus && ((await findMyPlus(ref))?.plan.renews ?? false),
-);
-
 /// What goes with the account, what stays, and one word against a slip of the finger.
 class DeletePage extends ConsumerStatefulWidget {
   const DeletePage({super.key});
@@ -121,8 +115,8 @@ class _DeletePageState extends ConsumerState<DeletePage> {
           ],
           if (paysOn) ...[
             FbRow(
-              icon: FbIcons.sparkle,
-              title: l10n.settingsDeletePlus,
+              icon: FbIcons.creditCard,
+              title: l10n.settingsDeleteSubscription,
               onTap: () => unawaited(manageSubscription(context, ref)),
             ),
             const SizedBox(height: 20),

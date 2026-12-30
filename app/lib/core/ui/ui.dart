@@ -26,6 +26,7 @@ export 'package:fambrella/core/ui/fb_pickers.dart';
 export 'package:fambrella/core/ui/fb_picture.dart' hide FbPicturePart;
 export 'package:fambrella/core/ui/fb_reveal.dart';
 export 'package:fambrella/core/ui/fb_ring.dart';
+export 'package:fambrella/core/ui/fb_rolled_umbrella.dart';
 export 'package:fambrella/core/ui/fb_row.dart';
 export 'package:fambrella/core/ui/fb_sheet.dart';
 export 'package:fambrella/core/ui/fb_shelter.dart';

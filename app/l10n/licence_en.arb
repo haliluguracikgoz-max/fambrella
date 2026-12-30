@@ -1,0 +1,108 @@
+{
+  "@@locale": "en",
+  "licenceTitle": "Subscription",
+  "@licenceTitle": {
+    "description": "Row in the settings and nothing else"
+  },
+  "licenceTrialTitle": "Free until {date}",
+  "@licenceTrialTitle": {
+    "description": "{date} is the last free day: January 5"
+  },
+  "licenceTrialLine": "Everything is included. After that, Fambrella works with a yearly subscription.",
+  "licenceOffTitle": "Fambrella is off on this phone",
+  "@licenceOffTitle": {
+    "description": "Neither the free days nor the subscription last any longer"
+  },
+  "licenceTrialOver": "Your free days ended on {date}.",
+  "licenceYearOver": "Your subscription ended on {date}.",
+  "licenceNeeded": "It needs a yearly subscription to work again.",
+  "@licenceNeeded": {
+    "description": "With the big buttons, below “Fambrella is off”"
+  },
+  "licenceStopped": "Location, “How are you?”, messages and reminders have stopped",
+  "@licenceStopped": {
+    "description": "What does not work any more while it is off. No full stop"
+  },
+  "licenceSosWorks": "SOS still works. Your family’s SOS and sirens reach you too",
+  "licenceSosClosed": "SOS does not work. In an emergency, call {number}",
+  "@licenceSosClosed": {
+    "description": "{number} is the emergency number of the country"
+  },
+  "licenceYearly": "Yearly subscription",
+  "licenceForMail": "For {mail}, on all your devices",
+  "@licenceForMail": {
+    "description": "Below “Yearly subscription”"
+  },
+  "licenceSubscribe": "Subscribe",
+  "@licenceSubscribe": {
+    "description": "The one button"
+  },
+  "licenceStartsToday": "Your year starts today.",
+  "@licenceStartsToday": {
+    "description": "Said during the free days, because they are not added to the year"
+  },
+  "licenceRenews": "It renews every year on Google Play, where you can cancel at any time.",
+  "licenceEachOwn": "Everyone in your family has their own.",
+  "licenceMinor": "A parent or guardian has to approve the purchase.",
+  "@licenceMinor": {
+    "description": "Shown to somebody of 13 to 17"
+  },
+  "licenceRestore": "Restore",
+  "@licenceRestore": {
+    "description": "Link: looks for a subscription that was bought before"
+  },
+  "licenceTerms": "Terms",
+  "licencePrivacy": "Privacy",
+  "licencePendingTitle": "Waiting for your payment",
+  "@licencePendingTitle": {
+    "description": "A slow way to pay, for example cash in a shop"
+  },
+  "licencePendingLine": "Fambrella switches on by itself once Google Play confirms it.",
+  "licenceOtherTitle": "This Google account pays for another e-mail",
+  "@licenceOtherTitle": {
+    "description": "One Google account can pay for one e-mail only"
+  },
+  "licenceOtherLine": "Sign in with that e-mail and Fambrella works here too. For {mail}, choose another account in Google Play.",
+  "licenceOtherSignIn": "Sign in with that e-mail",
+  "licenceOtherStore": "Open Google Play",
+  "licenceActiveTitle": "Your subscription is active",
+  "licenceActiveLine": "Renews on {date}",
+  "licenceEndsLine": "Ends on {date} and does not renew",
+  "licenceAllDevices": "On every device where you use this e-mail",
+  "licenceManage": "Manage subscription",
+  "licenceAtStore": "Opens Google Play",
+  "licenceOff": "Fambrella is off",
+  "licencePerYear": "{price} a year",
+  "@licencePerYear": {
+    "description": "With the big buttons, below “Subscribe”. {price} comes with its currency"
+  },
+  "licenceBigNote": "It renews every year on Google Play, where you can cancel.",
+  "licenceLeaveFamily": "Leave the family",
+  "@licenceLeaveFamily": {
+    "description": "Row in the settings while Fambrella is off"
+  },
+  "licencePendingTrial": "Your subscription starts by itself once Google Play confirms it.",
+  "@licencePendingTrial": {
+    "description": "The same during the free days, while everything still works"
+  },
+  "licencePaidTitle": "We’ve got your payment",
+  "@licencePaidTitle": {
+    "description": "The store has the money, our server does not know yet"
+  },
+  "licencePaidLine": "Fambrella switches on by itself in a moment, or as soon as you’re online.",
+  "licencePaidTrial": "Your subscription will show up here in a moment.",
+  "@licencePaidTrial": {
+    "description": "The same during the free days, while everything still works"
+  },
+  "licenceOpened": "Your umbrella is open",
+  "@licenceOpened": {
+    "description": "After subscribing. The umbrella opens again; the same words as onboardingProtected"
+  },
+  "licenceNoPrice": "The price isn’t available right now",
+  "@licenceNoPrice": {
+    "description": "Stands where the price would be"
+  },
+  "licenceNoStore": "This phone has no Google Play. You can subscribe on another phone with the same e-mail.",
+  "licenceSilent": "Google Play didn’t answer. Try again in a moment.",
+  "licenceNothing": "This Google account has no subscription."
+}
