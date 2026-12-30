@@ -30,10 +30,9 @@ export async function listeners(ctx: Ctx, person: Member, memberIds: string[]): 
   return memberIds.filter((id) => leftOut.has(id));
 }
 
-/** Whose main phone has not got the last message with this tag yet. */
-export async function waitingFor(ctx: Ctx, familyId: string, tag: string): Promise<string[]> {
-  const family = await ctx.access.family(familyId);
-  const phones = await ctx.phones.main(family.map((member) => member.userId));
+/** Whose main phone, among these people of one family, has not got the last message with this tag yet. */
+export async function waitingFor(ctx: Ctx, people: Member[], tag: string): Promise<string[]> {
+  const phones = await ctx.phones.main(people.map((member) => member.userId));
   const mainOnes = [...phones.values()].map(({ device }) => device.id);
   const rows = await ctx.db
     .select({ memberId: envelopes.memberId })
@@ -41,6 +40,10 @@ export async function waitingFor(ctx: Ctx, familyId: string, tag: string): Promi
     .where(
       and(
         inArray(envelopes.deviceId, mainOnes),
+        inArray(
+          envelopes.memberId,
+          people.map((member) => member.id),
+        ),
         eq(envelopes.replaceKey, tag),
         isNull(envelopes.deliveredAt),
       ),

@@ -169,6 +169,8 @@ export interface DeviceOwner {
   timezone: string;
   /** The person in each of their families, the oldest membership first. */
   members: Member[];
+  /** In families they were taken out of, as long as something there still runs that protects them. */
+  leftMembers: Member[];
   /** The family the widget and the watch show. */
   main: Member | null;
 }
@@ -334,7 +336,9 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
                 .where(and(inArray(families.id, familyIds)))
             ).map((family) => [family.id, family.name]),
       );
-      const owner: DeviceOwner = { ...device, deviceId: device.id, members, main: members[0] ?? null };
+      const leftMembers = device.isEnding ? [] : await ctx.accounts.stillIn(device.userId);
+      const main = members[0] ?? null;
+      const owner: DeviceOwner = { ...device, deviceId: device.id, members, leftMembers, main };
       const isOff = !device.isEnding && (await ctx.licence.isOff(device.userId));
       const own = await ctx.emergencies.running(device.userId);
       const canCall = !isOff || own !== null || ctx.env.LICENCE_ALARMS === 'open';

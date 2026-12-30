@@ -25,5 +25,17 @@
   "notYourself": "Choisissez quelqu’un d’autre que vous.",
   "alreadyRunning": "Vous avez déjà un minuteur en cours.",
   "over": "Ce minuteur est terminé.",
-  "off": "Fambrella est désactivé chez {name}. Choisissez une autre personne."
+  "off": "Fambrella est désactivé chez {name}. Choisissez une autre personne.",
+  "goesOn": "Votre minuteur de sécurité continue",
+  "goesOnBody": "Vous ne faites plus partie de la famille, mais le minuteur continue. Dites « Je vais bien », sinon nous préviendrons {who}.",
+  "alertGoesOn": "L’alerte de votre minuteur de sécurité continue",
+  "alertGoesOnBody": "Vous ne faites plus partie de la famille, mais nous avons prévenu {who}. Si tout va bien, dites-le maintenant.",
+  "othersTitle": "Du nouveau pour votre minuteur de sécurité",
+  "othersHear": "{name} ne fait plus partie de la famille. Dites « Je vais bien », sinon nous préviendrons {who}.",
+  "othersTold": "{name} ne fait plus partie de la famille. Sans réponse de votre part, nous avons prévenu {who}. Si tout va bien, dites-le maintenant.",
+  "stoppedTitle": "Votre minuteur de sécurité est arrêté",
+  "stoppedLeft": "Vous ne faites plus partie de la famille. Sans réponse de votre part, personne ne sera prévenu.",
+  "stoppedNobody": "Il n’y a plus personne d’autre à prévenir dans la famille.",
+  "leftTitle": "{name} ne fait plus partie de la famille",
+  "leftBody": "Pas de « Je vais bien » de sa part, et son minuteur de sécurité est arrêté. Si vous n’avez pas de nouvelles, appelez maintenant."
 }

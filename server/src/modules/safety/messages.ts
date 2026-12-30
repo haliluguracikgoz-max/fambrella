@@ -40,7 +40,7 @@ export async function tellLowBattery(ctx: Ctx, person: Member, to: string[], pct
 export const dropLowBattery = (ctx: Ctx, person: Member): Promise<void> =>
   ctx.db.transaction(async () => {
     const tag = tags.battery(person.id);
-    await ctx.link.withdraw(await waitingFor(ctx, person.familyId, tag), tag);
+    await ctx.link.withdraw(await waitingFor(ctx, await ctx.access.family(person.familyId), tag), tag);
   });
 
 /** The phone is charged again, so nobody needs to read any longer that it was not. */
@@ -63,7 +63,7 @@ export async function tellPhoneNews(ctx: Ctx, person: Member, reader: Member, ab
   const { news, isWatched } = about;
   const tag = tags.phone(person.id);
   // Whoever has not heard yet that something was wrong does not need to hear that it is over.
-  if (news === 'back' && (await waitingFor(ctx, person.familyId, tag)).includes(reader.id)) {
+  if (news === 'back' && (await waitingFor(ctx, [reader], tag)).length > 0) {
     return ctx.link.withdraw([reader.id], tag);
   }
   await ctx.alarms.countAnew(tag, [reader.id]);

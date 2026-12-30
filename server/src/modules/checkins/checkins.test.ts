@@ -550,6 +550,51 @@ describe('nobody answers', () => {
     expect([...kit.pushes(ayse), ...kit.pushes(kemal)]).toEqual([]);
     expect(await open(ayse)).toEqual([]);
   });
+
+  for (const goes of ['leaves', 'is removed', 'deletes the account'] as const) {
+    test(`when somebody ${goes}, whoever had been told reads that it is over without an answer`, async () => {
+      const { ayse, mehmet, nermin, kemal } = await home();
+      const { id } = await ask(mehmet, nermin);
+      await kit.clock.advance('10m');
+      expect(kit.pushes(kemal, 'checkin.unanswered')).toHaveLength(1);
+      await kemal.phone.offline();
+      kit.clear();
+
+      if (goes === 'deletes the account') await kit.ctx.accounts.delete(nermin.userId);
+      else await kit.ctx.accounts.leave(await nermin.me(), { removed: goes === 'is removed' });
+      await kit.settle();
+
+      if (goes !== 'deletes the account') {
+        const gone = expect.objectContaining({ type: 'cancel', data: { tag: `checkin:${id}` } });
+        expect(nermin.phone.received).toContainEqual(gone);
+        expect(await mehmet.get(`/checkins/${id}`)).toMatchObject({ state: 'cancelled' });
+      }
+      await kemal.phone.online();
+      for (const one of [mehmet, kemal]) {
+        expect(reads(one, 'checkin.over')).toEqual([
+          'Nermin artık ailede değil | “Nasılsın?” sorusu yanıtsız kapandı.',
+        ]);
+        expect(last(one, 'checkin.over')).toMatchObject({
+          priority: 'high',
+          notify: { tag: `checkin:${id}:news` },
+        });
+      }
+      kit.clear();
+      await kit.clock.advance('1h');
+      expect([ayse, mehmet, kemal].flatMap((one) => reads(one))).toEqual([]);
+    });
+  }
+
+  test('whoever had been told and leaves reads no longer that somebody does not answer', async () => {
+    const { mehmet, nermin, kemal } = await home();
+    const { id } = await ask(mehmet, nermin);
+    await kit.clock.advance('10m');
+    kit.clear();
+    await leave(kemal);
+    const gone = expect.objectContaining({ type: 'cancel', data: { tag: `checkin:${id}:news` } });
+    expect(kemal.phone.received).toContainEqual(gone);
+    expect(await open(mehmet)).toHaveLength(1);
+  });
 });
 
 describe('whoever asked leaves the family', () => {

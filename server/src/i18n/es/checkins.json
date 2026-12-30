@@ -48,5 +48,7 @@
   "needsHelp": "{name} necesita ayuda. En lugar de preguntar, abre el SOS.",
   "hides": "{name} pide ayuda en silencio. No llames a su teléfono, no escribas, no preguntes.",
   "tooOld": "Esta pregunta tiene más de un día.",
-  "off": "Fambrella está desactivada en el teléfono de {name} y tu pregunta no llegará. Mejor llama."
+  "off": "Fambrella está desactivada en el teléfono de {name} y tu pregunta no llegará. Mejor llama.",
+  "gone": "{name} ya no está en la familia",
+  "goneBody": "La pregunta «{question}» se cerró sin respuesta."
 }

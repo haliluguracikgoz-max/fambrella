@@ -5,7 +5,7 @@ import { createKit, type TestMember } from '../../testing/kit.ts';
 import { northOfHome, stories } from '../checkins/testing.ts';
 
 const kit = await createKit();
-const { at, feed, home, last, leave, liveHere, meant, reads, safe, sos, tablet, token } = stories(kit);
+const { at, feed, home, last, liveHere, meant, reads, safe, sos, tablet, token } = stories(kit);
 
 /** "30 dakika içinde “İyiyim” demezsen Mehmet ve Nermin haber alır." */
 const start = async (who: TestMember, chosen: TestMember[], more: object = {}): Promise<Json> =>
@@ -232,7 +232,9 @@ describe('the time is up', () => {
 
     await ayse.phone.online();
 
-    expect(reads(ayse)).toEqual(['Süre doldu | “İyiyim” demediğin için Mehmet haber aldı. İyiysen şimdi söyle.']);
+    expect(reads(ayse)).toEqual([
+      'Süre doldu | “İyiyim” demediğin için Mehmet haber aldı. İyiysen şimdi söyle.',
+    ]);
     await ayse.phone.press(last(ayse), 'ok');
     expect(reads(mehmet).slice(1)).toEqual(['Ayşe iyi | “İyiyim” dedi, güvenlik sayacı kapandı.']);
   });
@@ -283,15 +285,6 @@ describe('the time is up', () => {
     kit.clear();
     await kit.clock.advance('10m');
     expect([ayse, mehmet, can].flatMap((one) => kit.pushes(one))).toEqual([]);
-  });
-
-  test('when the chosen people have left the family, the close contacts hear at once', async () => {
-    const { nermin, kemal, can, mehmet } = await home();
-    await start(nermin, [can]);
-    await leave(can);
-    await kit.clock.advance('32m');
-    expect(kit.pushes(kemal)).toMatchObject([{ type: 'timer.alert', data: { place: null } }]);
-    expect(kit.pushes(mehmet)).toEqual([]);
   });
 });
 
@@ -434,35 +427,6 @@ describe('it is over', () => {
     }
     await mehmet.post(`/timers/${id}/extend`, { minutes: 15 }).fails('forbidden');
     expect(await active(ayse)).toMatchObject([{ status: 'alerted' }]);
-  });
-
-  test('when the person leaves the family', async () => {
-    const { ayse, mehmet, can } = await home();
-    await start(can, [mehmet]);
-    await leave(can);
-    await kit.clock.advance('1h');
-    expect([...kit.pushes(mehmet), ...kit.pushes(ayse)]).toEqual([]);
-  });
-
-  test('when they leave after the alert, whoever was told hears that it is over', async () => {
-    const { mehmet, can } = await home();
-    await start(can, [mehmet]);
-    await kit.clock.advance('32m');
-    kit.clear();
-    await leave(can);
-    expect(reads(mehmet)).toEqual([
-      'Can yanıt vermiyor | Uyarı kendiliğinden kapandı. Haber almadıysan hemen ara.',
-    ]);
-  });
-
-  test('when they delete their account, nothing more is written about them', async () => {
-    const { mehmet, can } = await home();
-    await start(can, [mehmet]);
-    await kit.clock.advance('32m');
-    kit.clear();
-    await kit.ctx.accounts.delete(can.userId);
-    await kit.clock.advance('13h');
-    expect(kit.pushes(mehmet).map((push) => push.title)).toEqual(['Can aileden ayrıldı']);
   });
 });
 

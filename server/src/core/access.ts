@@ -76,8 +76,11 @@ export interface Access {
    * SOS, an answer or an "İyiyim": a report must not take away anybody's protection.
    */
   requireNotSuspended(me: Pick<Member, 'suspended'>): void;
-  /** Who hears first when something is wrong: the chosen people, or the owner, or for the owner the first adult. */
-  closeContacts(member: Member): Promise<Member[]>;
+  /**
+   * Who hears first when something is wrong: the chosen people, or the owner, or for the owner the first adult. `family`:
+   * among whom to look, when that is not whoever is active now.
+   */
+  closeContacts(member: Member, family?: Member[]): Promise<Member[]>;
   /**
    * What the viewer may see of the other's position, now or of an earlier moment. The answer for every feature that
    * says where somebody is or was. For whoever is left out of a silent SOS it is `none` for that time, also later.
@@ -190,7 +193,7 @@ export function createAccess(ctx: Ctx): Access {
     requireNotSuspended({ suspended }) {
       if (suspended) throw new AppError('forbidden', { text: { key: 'common.suspended' } });
     },
-    async closeContacts(member) {
+    async closeContacts(member, family) {
       const chosen = await ctx.db
         .select({ id: closeContacts.contactId })
         .from(closeContacts)
@@ -198,7 +201,7 @@ export function createAccess(ctx: Ctx): Access {
         .orderBy(asc(closeContacts.position));
       return pickCloseContacts(
         member,
-        await access.family(member.familyId),
+        family ?? (await access.family(member.familyId)),
         chosen.map(({ id }) => id),
       );
     },

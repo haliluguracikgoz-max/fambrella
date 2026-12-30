@@ -48,5 +48,7 @@
   "needsHelp": "{name} a besoin d’aide. Ne posez pas la question, ouvrez la page SOS.",
   "hides": "{name} demande de l’aide en silence. Ne l’appelez pas, ne lui écrivez pas, ne lui posez pas de question.",
   "tooOld": "Cette question date de plus d’un jour.",
-  "off": "Fambrella est désactivé chez {name}, votre question n’arrivera pas. Appelez plutôt."
+  "off": "Fambrella est désactivé chez {name}, votre question n’arrivera pas. Appelez plutôt.",
+  "gone": "{name} ne fait plus partie de la famille",
+  "goneBody": "La question « {question} » est close, sans réponse."
 }

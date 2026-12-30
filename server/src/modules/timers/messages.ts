@@ -1,11 +1,12 @@
 import type { Member } from '../../core/access.ts';
+import type { Departure } from '../../core/accounts.ts';
 import type { AlarmText } from '../../core/alarms.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { Text } from '../../core/i18n.ts';
 import type { Button, Notification } from '../../core/notify.ts';
 import { plus } from '../../core/time.ts';
 import { whereIs, whereText } from '../sos/where.ts';
-import { chosenIds, tags, type Timer } from './timers.ts';
+import { around, chosenIds, tags, type Timer } from './timers.ts';
 
 /** Everything people read on their phones about a safety timer. */
 
@@ -14,12 +15,9 @@ export const MORE_MIN = 15;
 /** Longer than a timer and its alert can last, for a phone whose press comes late. */
 const BUTTONS_LIVE = '48h';
 
-/** "Mehmet ve Nermin": who hears of it, in the words of the reader. */
-export async function whoHears(ctx: Ctx, timer: Timer): Promise<Text> {
-  const family = await ctx.access.family(timer.familyId);
-  const names = chosenIds(timer).flatMap(
-    (id) => family.find((member) => member.id === id)?.displayName ?? [],
-  );
+/** "Mehmet ve Nermin": who hears of it first, in the words of the reader. */
+export async function whoHears(ctx: Ctx, timer: Timer, among: { without?: Member } = {}): Promise<Text> {
+  const names = (await around(ctx, timer, among)).first.map((member) => member.displayName);
   const [name = '', other = ''] = names;
   if (names.length === 0) return { key: 'timers.family' };
   if (names.length === 1) return { key: 'timers.one', params: { name } };
@@ -55,6 +53,7 @@ export async function tellDue(ctx: Ctx, timer: Timer): Promise<void> {
     priority: 'critical',
     channel: 'safety',
     ...(await due(ctx, timer)),
+    evenLeft: true,
     tag: tags.due(timerId),
     link: `/timers/${timerId}`,
     ongoing: true,
@@ -69,6 +68,9 @@ export async function tellDue(ctx: Ctx, timer: Timer): Promise<void> {
     listed: false,
   });
 }
+
+/** Whoever has left has no page in the family any more. */
+const pageOf = (person: Member) => (person.hasLeft ? '/home' : `/member/${person.id}`);
 
 /** To the chosen people: everything that helps to find the person. */
 export async function alertText(
@@ -90,6 +92,7 @@ export async function alertText(
     : { key: 'timers.ranOut', params: { time } };
   return {
     type: 'timer.alert',
+    evenLeft: person.hasLeft,
     priority: 'critical',
     channel: 'safety',
     title: { key: 'timers.alertTitle', params: { name } },
@@ -109,17 +112,28 @@ export async function alertText(
   };
 }
 
-/** To everybody else: only whose timer it is, and that nobody could be reached. */
-export function widerText(timer: Timer, person: Member): Extract<AlarmText, { type: 'timer.alert' }> {
+/**
+ * To everybody else: only whose timer it is, and that nobody could be reached. `isInstead`: they hear first, because
+ * none of the chosen people is in the family any more.
+ */
+export function widerText(
+  timer: Timer,
+  person: Member,
+  { isInstead }: { isInstead: boolean },
+): Extract<AlarmText, { type: 'timer.alert' }> {
   const { displayName: name, phone } = person;
   return {
     type: 'timer.alert',
+    evenLeft: person.hasLeft,
     priority: 'critical',
     channel: 'safety',
     title: { key: 'timers.alertTitle', params: { name } },
-    body: { key: 'timers.nobodyReached', params: { time: { time: timer.endsAt } } },
+    body: {
+      key: isInstead ? 'timers.ranOut' : 'timers.nobodyReached',
+      params: { time: { time: timer.endsAt } },
+    },
     tag: tags.alert(timer),
-    link: `/member/${person.id}`,
+    link: pageOf(person),
     buttons: phone ? [{ id: 'call', label: { key: 'timers.call' }, call: phone }] : [],
     data: {
       timerId: timer.id,
@@ -136,20 +150,29 @@ export function widerText(timer: Timer, person: Member): Extract<AlarmText, { ty
 type News = Pick<Notification, 'title' | 'body'>;
 
 /** To everybody who was alerted: something has changed. It replaces the alert. */
-async function tellNews(ctx: Ctx, timer: Timer, person: Member, to: string[], news: News): Promise<void> {
+async function tellNews(
+  ctx: Ctx,
+  timer: Timer,
+  person: Member,
+  to: string[],
+  news: News,
+  { isErased = false } = {},
+): Promise<void> {
   const chosen = chosenIds(timer);
   for (const isChosen of [true, false]) {
     await ctx.notify({
       type: 'timer.over',
       familyId: timer.familyId,
       to: to.filter((id) => chosen.includes(id) === isChosen),
-      about: person.id,
+      // What was said about somebody goes with their account, and this would never arrive.
+      ...(isErased ? { listed: false } : { about: person.id }),
       evenFrozen: true,
+      evenLeft: person.hasLeft,
       priority: 'high',
       channel: 'safety',
       ...news,
       tag: tags.alert(timer),
-      link: isChosen ? `/timers/${timer.id}` : `/member/${person.id}`,
+      link: isChosen && !isErased ? `/timers/${timer.id}` : pageOf(person),
       data: { timerId: timer.id, memberId: person.id },
     });
     if (timer.status !== 'done') continue;
@@ -183,3 +206,71 @@ export const tellOver = (ctx: Ctx, timer: Timer, person: Member, to: string[]): 
     title: { key: 'timers.alertTitle', params: { name: person.displayName } },
     body: { key: 'timers.overBody' },
   });
+
+/** The person has left by themselves and never said "İyiyim". Whoever was alerted must not go on looking for them. */
+export async function tellLeft(
+  ctx: Ctx,
+  timer: Timer,
+  person: Member,
+  to: string[],
+  { account }: Departure,
+): Promise<void> {
+  const title: Text = { key: 'timers.leftTitle', params: { name: person.displayName } };
+  const news = { title, body: { key: 'timers.leftBody' } } as const;
+  await tellNews(ctx, timer, person, to, news, { isErased: account });
+}
+
+/** To the person: something about who hears of it is not as they have chosen. */
+async function tellWho(ctx: Ctx, timer: Timer, title: Text, body: Text): Promise<void> {
+  await ctx.notify({
+    type: 'timer.who',
+    familyId: timer.familyId,
+    to: [timer.memberId],
+    evenLeft: true,
+    priority: 'high',
+    channel: 'safety',
+    title,
+    body,
+    tag: tags.who(timer.id),
+    link: `/timers/${timer.id}`,
+    data: { timerId: timer.id },
+  });
+}
+
+/** Somebody else has taken them out of the family. Nobody can switch their timer off by that. */
+export async function tellGoesOn(ctx: Ctx, timer: Timer): Promise<void> {
+  const params = { who: await whoHears(ctx, timer) };
+  const isAlerted = timer.status === 'alerted';
+  const title = { key: isAlerted ? 'timers.alertGoesOn' : 'timers.goesOn' } as const;
+  await tellWho(ctx, timer, title, {
+    key: isAlerted ? 'timers.alertGoesOnBody' : 'timers.goesOnBody',
+    params,
+  });
+}
+
+/** `gone`, the last of those they could count on, is not there any more. Others hear of it instead. */
+export async function tellOthersHear(ctx: Ctx, timer: Timer, gone: Member): Promise<void> {
+  const params = { name: gone.displayName, who: await whoHears(ctx, timer, { without: gone }) };
+  const key = timer.status === 'alerted' ? 'timers.othersTold' : 'timers.othersHear';
+  await tellWho(ctx, timer, { key: 'timers.othersTitle' }, { key, params });
+}
+
+/** The timer is over because nobody would hear of it. They have left by themselves, or everybody else is gone. */
+export async function tellStopped(
+  ctx: Ctx,
+  timer: Timer,
+  person: Member,
+  why: 'left' | 'nobody',
+): Promise<void> {
+  // To the person and not to the member: the family may be deleted in this very moment.
+  await ctx.tellPerson(person.userId, {
+    type: 'timer.over',
+    priority: 'high',
+    channel: 'safety',
+    title: { key: 'timers.stoppedTitle' },
+    body: { key: why === 'left' ? 'timers.stoppedLeft' : 'timers.stoppedNobody' },
+    tag: tags.who(timer.id),
+    link: '/home',
+    data: { timerId: timer.id, memberId: person.id },
+  });
+}

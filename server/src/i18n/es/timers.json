@@ -25,5 +25,17 @@
   "notYourself": "Elige a otra persona, no a ti.",
   "alreadyRunning": "Ya tienes un temporizador en marcha.",
   "over": "Este temporizador ya terminó.",
-  "off": "Fambrella está desactivada en el teléfono de {name}. Elige a otra persona."
+  "off": "Fambrella está desactivada en el teléfono de {name}. Elige a otra persona.",
+  "goesOn": "Tu temporizador de seguridad sigue en marcha",
+  "goesOnBody": "Ya no estás en la familia, pero el temporizador no se detuvo. Si no dices «Estoy bien», avisaremos a {who}.",
+  "alertGoesOn": "La alerta de tu temporizador de seguridad sigue activa",
+  "alertGoesOnBody": "Ya no estás en la familia, pero avisamos a {who}. Si estás bien, dilo ahora.",
+  "othersTitle": "Un cambio en tu temporizador de seguridad",
+  "othersHear": "{name} ya no está en la familia. Si no dices «Estoy bien», avisaremos a {who}.",
+  "othersTold": "{name} ya no está en la familia. No dijiste «Estoy bien», así que avisamos a {who}. Si estás bien, dilo ahora.",
+  "stoppedTitle": "Tu temporizador de seguridad está detenido",
+  "stoppedLeft": "Ya no estás en la familia, así que no avisaremos a nadie si no respondes.",
+  "stoppedNobody": "En la familia no queda nadie más a quien avisar.",
+  "leftTitle": "{name} ya no está en la familia",
+  "leftBody": "No dijo «Estoy bien» y su temporizador de seguridad está detenido. Si no tienes noticias, llama ahora."
 }

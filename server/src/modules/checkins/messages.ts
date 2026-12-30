@@ -1,4 +1,5 @@
 import type { Member } from '../../core/access.ts';
+import type { Departure } from '../../core/accounts.ts';
 import type { AlarmText } from '../../core/alarms.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { Text } from '../../core/i18n.ts';
@@ -243,10 +244,35 @@ export async function tellEnd(
   } as const;
   const receivers = to.filter((id) => id !== person.id && id !== by?.id);
   // Where the answer itself still waits a quiet one would take its place, and the person would hear neither.
-  const unheard = isAddition ? await waitingFor(ctx, question.familyId, message.tag) : receivers;
+  const family = await ctx.access.family(question.familyId);
+  const unheard = isAddition ? await waitingFor(ctx, family, message.tag) : receivers;
   await ctx.notify({ ...message, to: receivers.filter((id) => unheard.includes(id)) });
   await ctx.notify({ ...message, to: receivers.filter((id) => !unheard.includes(id)), sound: 'none' });
 }
+
+/** The person is no longer in the family, so nobody will answer, and nobody is asked any more. */
+export const tellGone = (
+  ctx: Ctx,
+  question: Question,
+  person: Member,
+  to: string[],
+  { account }: Departure,
+): Promise<void> =>
+  ctx.notify({
+    type: 'checkin.over',
+    familyId: question.familyId,
+    to,
+    // What was said about somebody goes with their account, and this would never arrive.
+    ...(account ? { listed: false } : { about: person.id }),
+    evenFrozen: true,
+    priority: 'high',
+    channel: 'checkin',
+    title: { key: 'checkins.gone', params: { name: person.displayName } },
+    body: { key: 'checkins.goneBody', params: { question: wording(question) } },
+    tag: tags.news(question.id),
+    link: '/home',
+    data: { checkinId: question.id, memberId: person.id },
+  });
 
 /** An "İyiyim" nobody asked for. `once` is the same for a press that arrives twice. */
 export async function tellOk(

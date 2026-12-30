@@ -48,5 +48,7 @@
   "needsHelp": "{name} needs help. Open the SOS page instead of asking.",
   "hides": "{name} is silently asking for help. Don't call, don't text, don't ask.",
   "tooOld": "This question is more than a day old.",
-  "off": "Fambrella is off on {name}'s phone, so your question won't get there. Call instead."
+  "off": "Fambrella is off on {name}'s phone, so your question won't get there. Call instead.",
+  "gone": "{name} is no longer in the family",
+  "goneBody": "The question “{question}” closed without an answer."
 }

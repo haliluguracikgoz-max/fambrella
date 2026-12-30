@@ -56,7 +56,7 @@ export interface Actions {
   ): void;
   /**
    * The right to press this button, for one member and for a while. Goes into a notification or the summary. It ends
-   * when they leave; only what begins with `sos.` works until that SOS is over.
+   * when they leave; only that of an SOS, or of what else goes on after that, works until it is over.
    */
   token<A extends ActionName>(memberId: string, action: A, payload: ActionPayloads[A], ttl: Duration): string;
   /** The same for a person, on any device they are signed in on. */
@@ -115,8 +115,10 @@ export function createActions(ctx: Ctx): Actions {
   const holderOf = async (userId: string, memberId: string, action: string): Promise<Member | undefined> => {
     const isTheirs = (member: Member) => member.id === memberId;
     const active = (await ctx.access.memberships(userId)).find(isTheirs);
-    if (active || !action.startsWith('sos.')) return active;
-    return (await ctx.emergencies.stillIn(userId)).find(isTheirs);
+    if (active) return active;
+    const isOfSos = action.startsWith('sos.');
+    const left = isOfSos ? ctx.emergencies.stillIn(userId) : ctx.accounts.stillIn(userId, action);
+    return (await left).find(isTheirs);
   };
 
   /** What the press has to do. Null when the button is not theirs, or no longer. */

@@ -25,5 +25,17 @@
   "notYourself": "Kendin dışında birini seç.",
   "alreadyRunning": "Bir sayacın zaten çalışıyor.",
   "over": "Bu sayaç kapandı.",
-  "off": "{name}: Fambrella telefonunda kapalı. Başka birini seç."
+  "off": "{name}: Fambrella telefonunda kapalı. Başka birini seç.",
+  "goesOn": "Güvenlik sayacın çalışmaya devam ediyor",
+  "goesOnBody": "Artık ailede değilsin ama sayaç durmadı. “İyiyim” demezsen {who} haber alacak.",
+  "alertGoesOn": "Güvenlik sayacının uyarısı sürüyor",
+  "alertGoesOnBody": "Artık ailede değilsin ama {who} haber aldı. İyiysen şimdi söyle.",
+  "othersTitle": "Güvenlik sayacında değişiklik",
+  "othersHear": "{name} artık ailede değil. “İyiyim” demezsen {who} haber alacak.",
+  "othersTold": "{name} artık ailede değil. “İyiyim” demediğin için {who} haber aldı. İyiysen şimdi söyle.",
+  "stoppedTitle": "Güvenlik sayacın kapandı",
+  "stoppedLeft": "Artık ailede değilsin, bu yüzden kimseye haber verilmeyecek.",
+  "stoppedNobody": "Ailede senden başka kimse kalmadı, haber verebileceğimiz biri yok.",
+  "leftTitle": "{name} artık ailede değil",
+  "leftBody": "“İyiyim” demedi, güvenlik sayacı da kapandı. Haber almadıysan hemen ara."
 }

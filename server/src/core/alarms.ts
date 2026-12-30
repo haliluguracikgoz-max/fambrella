@@ -86,13 +86,20 @@ export interface Alarms {
 
   /**
    * How an alarm of this kind is told. Runs in a transaction: write down who is told, because from now on they may see
-   * it, and return the notification, or null when it is over meanwhile. `circles`: who is told, one after the other.
-   * When left out the people in `first`, the close contacts, the family.
+   * it, and return the notification, or null when it is over meanwhile.
    */
   handle<K extends AlarmKind>(
     kind: K,
     tell: (payload: AlarmPayloads[K], round: AlarmRound) => Promise<AlarmText | null>,
-    circles?: readonly Circle[],
+    options?: {
+      /** Who is told, one after the other. When left out the people in `first`, the close contacts, the family. */
+      circles?: readonly Circle[];
+      /**
+       * Whom to look for when the person has been taken out of the family, by member id. Null: they are still in it, so
+       * whoever is close to them and in the family at that moment.
+       */
+      peopleThen?: (payload: AlarmPayloads[K]) => Promise<PeopleThen | null>;
+    },
   ): void;
   /**
    * Tells the first of its circles that has anybody in it. 20 seconds later (after the admins and caregivers 5 minutes),
@@ -115,6 +122,13 @@ export interface Alarms {
   }): Promise<string[]>;
   /** It is over: nobody else is told. */
   stop(kind: AlarmKind, key: string): Promise<void>;
+}
+
+/** The people around somebody at the moment in which they were taken out of the family. */
+export interface PeopleThen {
+  close: string[];
+  /** All of them, the close contacts too. */
+  family: string[];
 }
 
 /** What a receipt says about being reached. */
@@ -147,14 +161,25 @@ export async function countAsReached(ctx: Ctx, reaching: Reaching): Promise<void
 }
 
 export function createAlarms(ctx: Ctx): Alarms {
-  type Tell = (payload: never, round: AlarmRound) => Promise<AlarmText | null>;
-  const handlers = new Map<string, { tell: Tell; circles: readonly Circle[] }>();
+  interface Handler {
+    tell: (payload: never, round: AlarmRound) => Promise<AlarmText | null>;
+    circles: readonly Circle[];
+    peopleThen?: ((payload: never) => Promise<PeopleThen | null>) | undefined;
+  }
+  const handlers = new Map<string, Handler>();
   const jobKey = (kind: string, key: string) => `alarm:${kind}:${key}`;
   const isThis = (kind: string, key: string) => and(eq(table.kind, kind), eq(table.key, key));
 
-  const peopleOf = async (circle: Circle, person: Member, firstIds: string[] | null): Promise<Member[]> => {
-    if (circle === 'close') return ctx.access.closeContacts(person);
-    const family = await ctx.access.family(person.familyId);
+  const peopleOf = async (
+    circle: Circle,
+    person: Member,
+    firstIds: string[] | null,
+    then: PeopleThen | null,
+  ): Promise<Member[]> => {
+    const everybody = then ? await ctx.access.everybody(person.familyId) : [];
+    const these = (ids: string[]) => everybody.filter((member) => ids.includes(member.id));
+    if (circle === 'close') return then ? these(then.close) : ctx.access.closeContacts(person);
+    const family = then ? these(then.family) : await ctx.access.family(person.familyId);
     if (circle === 'family') return family;
     return family.filter((member) => (circle === 'carers' ? isCarer(member) : firstIds?.includes(member.id)));
   };
@@ -185,10 +210,11 @@ export function createAlarms(ctx: Ctx): Alarms {
     // What they had been told before the SOS was taken from their phones when it began.
     if (await wouldHear(everybody.filter((one) => toldIds.includes(one.id) && isSpared(one)))) return [];
 
-    const { tell, circles } = handler;
+    const { tell, circles, peopleThen } = handler;
+    const then = (await peopleThen?.(alarm.payload as never)) ?? null;
     const done = alarm.circle ? circles.indexOf(alarm.circle) + 1 : 0;
     for (const circle of circles.slice(done)) {
-      const people = (await peopleOf(circle, person, alarm.firstIds)).filter(
+      const people = (await peopleOf(circle, person, alarm.firstIds, then)).filter(
         (one) =>
           one.id !== person.id &&
           !toldIds.includes(one.id) &&
@@ -260,9 +286,9 @@ export function createAlarms(ctx: Ctx): Alarms {
         await ctx.link.withdraw([id], tag, { exceptDevice: except });
       }),
 
-    handle(kind, tell, circles = USUAL_CIRCLES) {
+    handle(kind, tell, { circles = USUAL_CIRCLES, peopleThen } = {}) {
       if (handlers.has(kind)) throw new Error(`Alarms of kind ${kind} already have a handler`);
-      handlers.set(kind, { tell, circles });
+      handlers.set(kind, { tell, circles, peopleThen });
     },
 
     raise: ({ kind, key, payload, about, first, duringSilentSos = 'known' }) =>

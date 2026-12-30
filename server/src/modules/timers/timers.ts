@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray, isNotNull, isNull, or, type SQL } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
+import type { PeopleThen } from '../../core/alarms.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { plus } from '../../core/time.ts';
@@ -32,6 +33,8 @@ export const tags = {
   due: (id: string) => `timer:${id}`,
   /** Every alert has its own, because who was reached is counted by tag. */
   alert: ({ id, alerts }: Pick<TimerRow, 'id' | 'alerts'>) => `timer:${id}:${alerts}`,
+  /** To the person: who hears of it is not as they have chosen any more. */
+  who: (id: string) => `timer:${id}:who`,
   read: (tag: string) => /^timer:([0-9a-f-]{36}):\d+$/.exec(tag)?.[1],
 };
 export const alarmKey = ({ id, alerts }: Pick<TimerRow, 'id' | 'alerts'>) => `${id}:${alerts}`;
@@ -42,10 +45,14 @@ export const chosenIds = ({ people }: Timer) =>
   people.filter((one) => one.position !== null).map((one) => one.memberId);
 export const toldIds = ({ people }: Timer) =>
   people.filter((one) => one.toldAt !== null).map((one) => one.memberId);
+/** Those among the chosen people who were alerted, and see where the person is until it is over. */
+export const helpersOf = (timer: Timer): string[] => {
+  const told = toldIds(timer);
+  return chosenIds(timer).filter((id) => told.includes(id));
+};
 /** The person, and from the alert on the people they chose. */
 const maySee = (timer: Timer, memberId: string) =>
-  timer.memberId === memberId ||
-  timer.people.some((one) => one.memberId === memberId && one.position !== null && one.toldAt !== null);
+  timer.memberId === memberId || helpersOf(timer).includes(memberId);
 
 async function withPeople(ctx: Ctx, rows: TimerRow[]): Promise<Timer[]> {
   const ids = rows.map((row) => row.id);
@@ -60,15 +67,62 @@ async function withPeople(ctx: Ctx, rows: TimerRow[]): Promise<Timer[]> {
   return rows.map((row) => ({ ...row, people: people.filter((one) => one.timerId === row.id) }));
 }
 
-/** Only to look at them. */
-export const openTimers = async (ctx: Ctx, where: SQL): Promise<Timer[]> =>
-  withPeople(
-    ctx,
-    await ctx.db
-      .select()
-      .from(timers)
-      .where(and(where, isNull(timers.finishedAt))),
+/** Whom to look for when somebody else has taken the person out of the family. Null as long as they are in it. */
+export const peopleThen = ({ closeIds, familyIds }: TimerRow, person: Member): PeopleThen | null =>
+  person.hasLeft && familyIds ? { close: closeIds ?? [], family: familyIds } : null;
+
+export async function thenOf(ctx: Ctx, timerId: string): Promise<PeopleThen | null> {
+  const [timer] = await ctx.db.select().from(timers).where(eq(timers.id, timerId));
+  if (!timer) return null;
+  const person = (await ctx.access.everybody(timer.familyId)).find(({ id }) => id === timer.memberId);
+  return person ? peopleThen(timer, person) : null;
+}
+
+/** Everybody around a timer, as they are now or were when the person had to leave. */
+export interface Around {
+  person: Member;
+  /** Without the person. */
+  family: Member[];
+  /** Of the people they chose whoever is still there, in their order. */
+  chosen: Member[];
+  /** Who hears first: they, or when none of them is left the close contacts, or whoever there is. */
+  first: Member[];
+}
+
+/** `without`: they are leaving in this very moment. */
+export async function around(
+  ctx: Ctx,
+  timer: Timer,
+  { without }: { without?: Member | undefined } = {},
+): Promise<Around> {
+  const everybody = await ctx.access.everybody(timer.familyId);
+  const person = everybody.find((member) => member.id === timer.memberId);
+  if (!person) throw new Error('A timer without a person');
+  const then = peopleThen(timer, person);
+  const family = everybody.filter(
+    ({ id, hasLeft }) =>
+      id !== person.id && id !== without?.id && (then ? then.family.includes(id) : !hasLeft),
   );
+  const chosen = chosenIds(timer).flatMap((id) => family.find((member) => member.id === id) ?? []);
+  if (chosen.length > 0) return { person, family, chosen, first: chosen };
+  const close = then
+    ? family.filter(({ id }) => then.close.includes(id))
+    : await ctx.access.closeContacts(person);
+  return { person, family, chosen, first: close.length > 0 ? close : family };
+}
+
+/** A loud SOS has told everybody already, with the position. In a family they have left only if it began there. */
+export async function isInLoudSos(ctx: Ctx, { id, userId, hasLeft }: Member): Promise<boolean> {
+  const sos = await ctx.emergencies.running(userId);
+  if (!sos || sos.kind === 'silent') return false;
+  return !hasLeft || (await ctx.emergencies.departed(userId)).subjects.some((member) => member.id === id);
+}
+
+/** Only to look at them. */
+export const timersWith = async (ctx: Ctx, where: SQL | undefined): Promise<Timer[]> =>
+  withPeople(ctx, await ctx.db.select().from(timers).where(where).orderBy(asc(timers.startedAt)));
+export const openTimers = (ctx: Ctx, where: SQL): Promise<Timer[]> =>
+  timersWith(ctx, and(where, isNull(timers.finishedAt)));
 
 /** Reads a timer in order to change it. "İyiyim" and the alert wait for each other here, so only one of them happens. */
 async function lock(ctx: Ctx, where: SQL | undefined): Promise<Timer | null> {
@@ -78,6 +132,11 @@ async function lock(ctx: Ctx, where: SQL | undefined): Promise<Timer | null> {
 export const lockOne = (ctx: Ctx, id: string) => lock(ctx, eq(timers.id, id));
 export const lockOpen = (ctx: Ctx, memberId: string) =>
   lock(ctx, and(eq(timers.memberId, memberId), isNull(timers.finishedAt)));
+/** All that run in a family, in a fixed order, so that two who do this at once wait for each other only once. */
+export async function lockOpenIn(ctx: Ctx, familyId: string): Promise<Timer[]> {
+  const isOpen = and(eq(timers.familyId, familyId), isNull(timers.finishedAt));
+  return withPeople(ctx, await ctx.db.select().from(timers).where(isOpen).orderBy(timers.id).for('update'));
+}
 
 export const view = (timer: Timer): TimerView => ({
   ...timer,
@@ -238,10 +297,23 @@ export async function extend(
   });
 }
 
+/** From the alert on the helpers see the way since the start. */
+export async function letSee(ctx: Ctx, timer: Timer, viewerIds: string[]): Promise<void> {
+  if (timer.status !== 'alerted' || !timer.alertedAt) return;
+  await ctx.grants.give({
+    subjectId: timer.memberId,
+    viewerIds,
+    reason: reasonOf(timer.id),
+    from: timer.startedAt,
+    until: plus(timer.alertedAt, ALERT_LASTS),
+  });
+}
+
 /** Nothing rings any more, and nobody sees more than before. */
 async function quiet(ctx: Ctx, person: Pick<Member, 'id' | 'userId'>, timer: Timer): Promise<void> {
   await ctx.jobs.cancel(reasonOf(timer.id));
   await ctx.link.withdraw([person.id], tags.due(timer.id));
+  await ctx.link.withdraw([person.id], tags.who(timer.id));
   if (timer.alerts > 0) await ctx.alarms.stop('timer.alert', alarmKey(timer));
   await ctx.grants.end(person.id, reasonOf(timer.id));
   await ctx.live.end(person.userId, reasonOf(timer.id));
@@ -260,6 +332,8 @@ export async function finish(
   await ctx.deviceConfig.touch([person.userId]);
   const ended = { ...timer, ...values };
   changed(ctx, ended);
+  // Somebody else took them out of the family, or has deleted it: what has only waited for this ends now.
+  if (timer.familyIds) await ctx.accounts.finishAfter(timer.id);
   return ended;
 }
 
@@ -284,6 +358,11 @@ async function allWell(ctx: Ctx, me: Member, timer: Timer, at: Date): Promise<Ti
   return ended;
 }
 
+/** The same for whatever still runs in a family somebody else took them out of. */
+export async function endLeftTimersWithOk(ctx: Ctx, userId: string, at: Date): Promise<void> {
+  for (const me of await ctx.accounts.stillIn(userId, 'timer.ok')) await endTimerWithOk(ctx, me, at);
+}
+
 /** An "İyiyim" that is not said to the timer still ends one that has run out. Returns who hears it because of that. */
 export async function endTimerWithOk(ctx: Ctx, me: Member, at: Date): Promise<string[]> {
   return ctx.db.transaction(async () => {
@@ -295,18 +374,12 @@ export async function endTimerWithOk(ctx: Ctx, me: Member, at: Date): Promise<st
   });
 }
 
-/**
- * Twelve hours after the alert, or when the person has left the family: it ends without an "İyiyim". `quietly`: they
- * have deleted their account, so nothing more is written down about them.
- */
-export async function giveUp(ctx: Ctx, timer: Timer, { quietly = false } = {}): Promise<void> {
-  const person = (await ctx.access.everybody(timer.familyId)).find(({ id }) => id === timer.memberId);
-  if (!person) throw new Error('A timer without a person');
+/** Twelve hours after the alert it ends without an "İyiyim". */
+export async function giveUp(ctx: Ctx, timer: Timer): Promise<void> {
+  const { person } = await around(ctx, timer);
   const isAlerted = timer.status === 'alerted';
   await finish(ctx, person, timer, isAlerted ? 'alerted' : 'cancelled');
-  if (isAlerted && !quietly) {
-    await tellOver(ctx, timer, person, await listeners(ctx, person, toldIds(timer)));
-  }
+  if (isAlerted) await tellOver(ctx, timer, person, await listeners(ctx, person, toldIds(timer)));
 }
 
 /** An SOS says it louder and takes over. `knownBy`: only they know of it, for everybody else the alert goes on. */
