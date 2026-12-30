@@ -346,6 +346,7 @@ internal class LinkClient(
         @Volatile
         lateinit var ws: WebSocket
         val calls = ConcurrentHashMap<String, CompletableDeferred<HttpResult>>()
+        private val frames = Frames()
 
         @Volatile
         var closed = false
@@ -369,9 +370,12 @@ internal class LinkClient(
             // The phone may only be awake because of this very frame.
             val held = locks.take()
             heardAt = elapsed()
+            // Not before the greeting: that sets the clock, and the clock decides whether an envelope came too late.
+            frames.add(text, first = current === this && Frames.isUrgent(text))
             scope.launch(thread) {
                 try {
-                    if (!closed) onFrame(this@Socket, text)
+                    val next = frames.next()
+                    if (!closed) onFrame(this@Socket, next)
                 } finally {
                     held.release()
                 }
