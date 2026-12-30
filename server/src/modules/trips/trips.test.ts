@@ -423,25 +423,44 @@ describe('being late', () => {
     expect(new Set((late[0] as { followerIds: string[] }).followerIds)).toEqual(
       new Set([ayse.id, mehmet.id]),
     );
-    expect(news(ayse).at(-1)).toBe(`Zeynep gecikti | ${clock(trip.dueAt)} gibi bekleniyordu`);
 
-    // The module `checkins` asks her whether she is OK.
-    const checkinId = randomUUID();
-    const { familyId, id: memberId } = zeynep;
-    kit.clear();
-    for (const tripId of [null, trip.id, trip.id]) {
-      await kit.ctx.bus.emit('checkin.asked', { checkinId, familyId, memberId, tripId });
-    }
-    await kit.settle();
+    // She is asked whether she is OK, and whoever sees the trip can see what becomes of it.
+    const { checkinId } = await ayse.get(`/trips/${trip.id}`);
     for (const who of [ayse, mehmet]) {
-      expect(news(who)).toEqual(['Zeynep gecikti | İyi olup olmadığını sorduk']);
-      expect(await who.get(`/trips/${trip.id}`)).toMatchObject({ checkinId });
+      expect(news(who).slice(-2)).toEqual([
+        `Zeynep gecikti | ${clock(trip.dueAt)} gibi bekleniyordu`,
+        'Zeynep gecikti | İyi olup olmadığını sorduk',
+      ]);
+      expect(loud(who)).toBe(1);
+      expect(await who.get(`/checkins/${checkinId}`)).toMatchObject({ kind: 'trip_late', state: 'open' });
     }
+    await can.get(`/checkins/${checkinId}`).fails('not_found');
     expect(kit.events(can, 'trip.changed')).toEqual([]);
 
+    kit.clear();
     await travel(kit, zeynep, [walk(1600, 0), lie(300)], { start: moved(HOME, 200, 0) });
     expect(await ayse.get(`/trips/${trip.id}`)).toMatchObject({ status: 'arrived', checkinId });
+    expect(await ayse.get(`/checkins/${checkinId}`)).toMatchObject({ state: 'ok', endedBy: 'arrival' });
+    expect(news(ayse).at(-1)).toMatch(/^Zeynep okula vardı/);
     expect(late).toHaveLength(1);
+  });
+
+  test('is no longer what the followers read once she has said that she is fine', async () => {
+    const { ayse, zeynep, trip } = await onTheWay({ dueAt: plus(kit.clock.now(), '5m') });
+    await travel(kit, zeynep, [walk(200, 0), lie(1080)]);
+    const { checkinId } = await ayse.get(`/trips/${trip.id}`);
+    kit.clear();
+    await zeynep.post(`/checkins/${checkinId}/answer`, { answer: 'ok' });
+    const fine = `Zeynep iyi | ${clock(kit.clock.now())} yanıt verdi`;
+    expect(news(ayse)).toEqual([fine]);
+    expect(loud(ayse)).toBe(0);
+    await travel(kit, zeynep, [walk(1000, 0)], { start: moved(HOME, 200, 0) });
+    expect(new Set(news(ayse))).toEqual(new Set([fine]));
+
+    // The answer is older than the silence.
+    zeynep.phone.vanish();
+    await kit.clock.advance('14m');
+    expect(news(ayse).at(-1)).toMatch(/^Zeynep gecikti \| Ulaşılamıyor, son konum \d\d:\d\d$/);
   });
 
   test('without a time of her own it counts from what was expected in the first minutes', async () => {
@@ -519,6 +538,41 @@ describe('whoever leaves the family', () => {
     await kit.clock.advance('4h');
     expect(news(ayse)).toEqual([]);
   });
+
+  test('together with the account leaves no trace, and whoever stays knows who still sees them', async () => {
+    const { ayse, mehmet, zeynep, trip } = await onTheWay();
+    const back = await mehmet.post('/trips', { dest: { name: 'Park', ...SCHOOL }, followerIds: [zeynep.id] });
+    kit.clear();
+    await kit.ctx.accounts.delete(mehmet.userId);
+    await kit.settle();
+    expect(kit.pushes(zeynep, 'trip.own')).toMatchObject([{ title: 'Ayşe seni görüyor' }]);
+    await zeynep.get(`/trips/${back.id}`).fails('not_found');
+    expect(news(zeynep)).toEqual([]);
+    expect(await ayse.get(`/trips/${trip.id}`)).toMatchObject({ followerIds: [ayse.id], status: 'active' });
+  });
+
+  test('ends the trips of a family that is deleted without a word', async () => {
+    const { ayse, zeynep } = await onTheWay();
+    kit.clear();
+    await kit.ctx.accounts.deleteFamily(ayse.familyId);
+    await kit.settle();
+    await kit.clock.advance('15h');
+    expect(news(ayse)).toEqual([]);
+    expect(kit.pushes(zeynep, 'trip.own')).toEqual([]);
+    expect((await zeynep.phone.get('/config')).tracking.enabled).toBe(false);
+  });
+});
+
+test('whoever we have suspended can be seen on the way, but not write to the others that way', async () => {
+  const { ayse, zeynep } = await kit.family({ members: { ayse: 'owner', zeynep: 'child' } });
+  await kit.ctx.accounts.suspend(zeynep.userId);
+  const followerIds = [ayse.id];
+  await zeynep
+    .post('/trips', { dest: { name: 'Pişman olacaksın', ...SCHOOL }, followerIds })
+    .fails('forbidden');
+  expect(news(ayse)).toEqual([]);
+  await zeynep.post('/trips', { dest: SCHOOL, followerIds });
+  expect(news(ayse)).toEqual(['Zeynep yola çıktı | Haritadan seçilen yer']);
 });
 
 test('the trips of one person are listed for whoever could see them, newest first', async () => {

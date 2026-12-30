@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { eq, inArray } from 'drizzle-orm';
+import { inArray } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
-import { emergencyContacts, members, users } from '../db/schema/index.ts';
+import { emergencyContacts, users } from '../db/schema/index.ts';
 import { createKit, type TestMember, type TestUser } from '../testing/kit.ts';
 import type { NewSos } from './emergencies.ts';
 import type { LocPoint, Point } from './shapes.ts';
@@ -230,8 +230,7 @@ describe('an SOS', () => {
 
 describe('leaving does not end it', () => {
   const remove = async (who: TestMember) => {
-    await ctx.db.update(members).set({ status: 'left' }).where(eq(members.id, who.id));
-    await ctx.shares.forget(who.id);
+    await ctx.accounts.leave(await who.me(), { removed: true });
     await kit.settle();
   };
 
@@ -287,6 +286,7 @@ async function everythingAbout(viewer: TestMember, person: TestMember, since: Da
   const device = {
     id: viewer.phone.deviceId,
     userId: viewer.userId,
+    isEnding: false,
     lang: 'tr',
     timezone: 'Europe/Istanbul',
   } as const;
@@ -743,7 +743,7 @@ describe('the choice', () => {
     expect(await names('silent')).toEqual(['Ayşe', 'Zeynep', 'Elif']);
 
     // Somebody who was chosen is removed: their number stays, and the person can read it on the page of the choice.
-    await ctx.db.update(members).set({ status: 'left' }).where(eq(members.id, zeynep.id));
+    await ctx.accounts.leave(await zeynep.me(), { removed: true });
     expect(await names('silent')).toEqual(['Ayşe', 'Zeynep', 'Elif']);
     expect(await ctx.emergencies.choice(await can.me())).toEqual({
       to: [ayse.id],

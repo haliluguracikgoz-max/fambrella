@@ -1,9 +1,11 @@
 import { createAccess } from './access.ts';
+import { createAccounts } from './accounts.ts';
 import { createActions } from './actions.ts';
 import { createAlarms } from './alarms.ts';
 import { createBackground } from './background.ts';
 import { createBus } from './bus.ts';
 import { createCleanup } from './cleanup.ts';
+import { createConsents } from './consents.ts';
 import type { Ctx } from './ctx.ts';
 import { openDatabase, type Database } from './db.ts';
 import type { Dev } from './dev.ts';
@@ -80,6 +82,8 @@ export function createServer(parts: Parts): Server {
 
   ctx.cleanup = createCleanup(ctx);
   ctx.access = createAccess(ctx);
+  ctx.accounts = createAccounts(ctx);
+  ctx.consents = createConsents(ctx);
   ctx.shares = createShares(ctx);
   ctx.grants = createGrants(ctx);
   ctx.positions = createPositions(ctx);
@@ -91,7 +95,9 @@ export function createServer(parts: Parts): Server {
   const link = createLink(ctx, steady);
   ctx.link = link;
   ctx.actions = createActions(ctx);
-  ctx.notify = createNotify(ctx);
+  const { notify, tellPerson } = createNotify(ctx);
+  ctx.notify = notify;
+  ctx.tellPerson = tellPerson;
   ctx.alarms = createAlarms(ctx);
   const screens = createScreens(ctx, steady);
   ctx.ws = screens;

@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { deviceCalls, devices, deviceState, type Device, type DeviceState } from '../db/schema/index.ts';
 import type { Ctx } from './ctx.ts';
 import { later, plus } from './time.ts';
@@ -35,6 +35,11 @@ export interface Phones {
    * the one they chose, otherwise the phone they signed in on last, and a tablet only if there is no phone.
    */
   main(userIds: string[]): Promise<Map<string, Phone>>;
+  /**
+   * What the person is signed in on, the main device first. For lists, and to find one by its id: a phone that was
+   * signed out during an SOS and still reports is not among them, although `main` may name it when there is no other.
+   */
+  all(userId: string): Promise<Phone[]>;
   isMain(device: { id: string; userId: string }): Promise<boolean>;
   /** Whose positions count: the main device, or while an SOS is running the one the person is holding. */
   locating(userId: string): Promise<string | null>;
@@ -104,6 +109,15 @@ export function createPhones(ctx: Ctx): Phones {
     await ctx.presence.changed(userId);
   });
 
+  /** The main device first. One that only goes on until an SOS is over counts when there is no other. */
+  const order = [
+    sql`${devices.endingAt} desc nulls first`,
+    sql`${devices.chosenAt} desc nulls last`,
+    sql`(${devices.kind} = 'phone') desc`,
+    desc(devices.signedInAt),
+    desc(devices.id),
+  ];
+
   /** Any they ever signed in on. */
   const someDevice = async (userId: string) =>
     (await ctx.db.select({ id: devices.id }).from(devices).where(eq(devices.userId, userId)).limit(1))[0];
@@ -131,15 +145,17 @@ export function createPhones(ctx: Ctx): Phones {
         .from(devices)
         .leftJoin(deviceState, eq(deviceState.deviceId, devices.id))
         .where(and(inArray(devices.userId, userIds), isNull(devices.revokedAt)))
-        .orderBy(
-          devices.userId,
-          sql`${devices.chosenAt} desc nulls last`,
-          sql`(${devices.kind} = 'phone') desc`,
-          desc(devices.signedInAt),
-          desc(devices.id),
-        );
+        .orderBy(asc(devices.userId), ...order);
       return new Map(rows.map((row) => [row.device.userId, row]));
     },
+
+    all: (userId) =>
+      ctx.db
+        .select({ device: devices, state: deviceState })
+        .from(devices)
+        .leftJoin(deviceState, eq(deviceState.deviceId, devices.id))
+        .where(and(eq(devices.userId, userId), isNull(devices.revokedAt), isNull(devices.endingAt)))
+        .orderBy(...order),
 
     async isMain(device) {
       return (await phones.main([device.userId])).get(device.userId)?.device.id === device.id;
@@ -246,6 +262,7 @@ export function createPhones(ctx: Ctx): Phones {
 
     async startAfresh(deviceId) {
       await ctx.db.delete(deviceState).where(eq(deviceState.deviceId, deviceId));
+      await ctx.db.update(devices).set({ endingAt: null }).where(eq(devices.id, deviceId));
     },
 
     once: (device, key, work) =>

@@ -57,6 +57,8 @@ export const trips = pgTable(
     isSilent: boolean('is_silent').notNull().default(false),
     /** Of the module `checkins`: the question whether they are OK, once they are late. */
     checkinId: uuid('checkin_id'),
+    /** When they said that they are fine. */
+    answeredAt: at('answered_at'),
     endedAt: at('ended_at'),
     endedBy: choice('ended_by', TRIP_ENDS),
   },

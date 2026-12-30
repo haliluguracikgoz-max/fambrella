@@ -19,8 +19,6 @@ declare module '../../core/bus.ts' {
     'trip.arrived': TripOf & { at: Date };
     /** 15 minutes later than expected. `checkins` listens and asks the person whether they are OK. */
     'trip.late': TripOf & { dueAt: Date };
-    /** From `checkins`: the traveller, who is late, was asked whether they are OK. */
-    'checkin.asked': { checkinId: string; familyId: string; memberId: string; tripId: string | null };
     /** Over without an arrival. */
     'trip.ended': TripOf & { at: Date; by: TripEnd };
   }

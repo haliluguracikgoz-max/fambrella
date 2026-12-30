@@ -1,5 +1,173 @@
 {
   "@@locale": "en",
-  "medsTitle": "Medication",
-  "medsMedTitle": "Medication"
+  "medsTitle": "Medicines",
+  "medsOne": "Medicine",
+  "@medsOne": {
+    "description": "One of the things that \"+\" offers in \"Bugün\"."
+  },
+  "medsDue": "Time for your medicine",
+  "@medsDue": {
+    "description": "Title of the page while a dose of one’s own is due."
+  },
+  "medsWaits": "Your {time} dose is waiting",
+  "medsWaitsYesterday": "Yesterday’s {time} dose is waiting",
+  "medsNextAt": "Next at {time}",
+  "@medsNextAt": {
+    "description": "The next dose of today: \"Next at 22:00\"."
+  },
+  "medsNextOn": "Next: {when}",
+  "@medsNextOn": {
+    "description": "The next dose on another day: \"Next: tomorrow 09:00\"."
+  },
+  "medsDoneToday": "Done for today",
+  "medsOtherDue": "The {time} dose is due",
+  "medsOtherMissed": "The {time} dose was missed",
+  "@medsOtherMissed": {
+    "description": "A fact, never a reproach."
+  },
+  "medsOtherMissedYesterday": "Yesterday’s {time} dose was missed",
+  "medsOtherTakenNextAt": "{time} taken, next at {next}",
+  "medsNone": "No medicines added",
+  "medsWaitingForYes": "Has not agreed yet",
+  "@medsWaitingForYes": {
+    "description": "The person has not agreed yet that health data may be stored."
+  },
+  "medsRowMissed": "{time} missed",
+  "medsRowSkipped": "{time} skipped",
+  "medsLastDayOn": "Last day {date}",
+  "medsFirstDayOn": "First day {date}",
+  "medsLasts": "{n, plural, one{Lasts {n} day} other{Lasts {n} days}}",
+  "@medsLasts": {
+    "description": "What is in the box is enough for so many days."
+  },
+  "medsRunsOutToday": "Runs out today",
+  "medsBoxEmpty": "Box empty",
+  "medsWaitingFor": "Reminders start once {name} agrees",
+  "medsWeekAllTaken": "All taken in the last 7 days",
+  "medsWeekMissed": "{n, plural, one{{n} dose missed in the last 7 days} other{{n} doses missed in the last 7 days}}",
+  "medsWeekSkipped": "{n, plural, one{{n} dose skipped in the last 7 days} other{{n} doses skipped in the last 7 days}}",
+  "medsRangeAllTaken": "{range}: all taken",
+  "@medsRangeAllTaken": {
+    "description": "An earlier week, \"Dec 16–22: all taken\"."
+  },
+  "medsRangeMissed": "{n, plural, one{{range}: {n} dose missed} other{{range}: {n} doses missed}}",
+  "medsRangeSkipped": "{n, plural, one{{range}: {n} dose skipped} other{{range}: {n} doses skipped}}",
+  "medsRangeEmpty": "{range}: no doses",
+  "medsTook": "Taken",
+  "@medsTook": {
+    "description": "Button: I have taken it."
+  },
+  "medsTheyTook": "Taken",
+  "@medsTheyTook": {
+    "description": "Button: the other person has taken it."
+  },
+  "medsPutOff": "{n, plural, other{In {n} min}}",
+  "@medsPutOff": {
+    "description": "Button: remind me again in 10 minutes."
+  },
+  "medsSkip": "Skip",
+  "medsCall": "Call",
+  "@medsCall": {
+    "description": "Button: phone the person."
+  },
+  "medsAdd": "Add a medicine",
+  "medsWasTaken": "{name} taken",
+  "medsAllTaken": "All taken",
+  "medsWasSkipped": "{name} skipped",
+  "medsWasPutOff": "{n, plural, other{We’ll remind you again in {n} minutes}}",
+  "medsUndo": "Undo",
+  "medsSeveral": "{n, plural, one{{n} medicine} other{{n} medicines}}",
+  "medsEmptyTitle": "Which medicines do you take?",
+  "medsEmptyBody": "Your phone reminds you on time, and if you forget, your close contacts do.",
+  "medsEmptyTitleOther": "Which medicines does {name} take?",
+  "medsEmptyBodyOther": "Their phone reminds them on time, and if a dose is missed, their close contacts hear about it.",
+  "medsNameHint": "Name of the medicine",
+  "medsFor": "For {name}",
+  "medsMorning": "Morning {time}",
+  "medsNoon": "Noon {time}",
+  "medsEvening": "Evening {time}",
+  "medsOtherTime": "Another time",
+  "medsAddThis": "Add this medicine",
+  "@medsAddThis": {
+    "description": "The button that saves the new medicine."
+  },
+  "medsAdded": "{name} added",
+  "medsHowMuch": "How much each time?",
+  "medsLess": "Less",
+  "medsMore": "More",
+  "medsAmount": "Amount",
+  "medsTablet": "{n, plural, one{{amount} tablet} other{{amount} tablets}}",
+  "medsCapsule": "{n, plural, one{{amount} capsule} other{{amount} capsules}}",
+  "medsDrop": "{n, plural, one{{amount} drop} other{{amount} drops}}",
+  "medsMillilitre": "{n, plural, other{{amount} ml}}",
+  "medsSpoon": "{n, plural, one{{amount} spoonful} other{{amount} spoonfuls}}",
+  "@medsSpoon": {
+    "description": "Measured with the spoon or cup that comes with a syrup."
+  },
+  "medsPuff": "{n, plural, one{{amount} puff} other{{amount} puffs}}",
+  "medsUnit": "{n, plural, one{{amount} unit} other{{amount} units}}",
+  "@medsUnit": {
+    "description": "Insulin units."
+  },
+  "medsInjection": "{n, plural, one{{amount} injection} other{{amount} injections}}",
+  "medsOtherKind": "Other",
+  "@medsOtherKind": {
+    "description": "Something else than tablets, capsules, drops …"
+  },
+  "medsOtherKindHint": "Sachet, ampoule, patch",
+  "medsBeforeFood": "before food",
+  "@medsBeforeFood": {
+    "description": "Inside a line: \"1 tablet, before food\"."
+  },
+  "medsAfterFood": "after food",
+  "@medsAfterFood": {
+    "description": "Inside a line: \"1 tablet, after food\"."
+  },
+  "medsEach": "{amount} each",
+  "@medsEach": {
+    "description": "Two medicines at the same time with the same dose: \"1 tablet each\"."
+  },
+  "medsAmountAndNote": "{amount}, {note}",
+  "@medsAmountAndNote": {
+    "description": "\"1 capsule, after food\""
+  },
+  "medsWhichDays": "On which days?",
+  "medsEveryDay": "Every day",
+  "medsCertainDays": "Certain days",
+  "medsEveryFewDays": "Every few days",
+  "medsWeekdays": "On weekdays",
+  "medsWeekends": "On weekends",
+  "medsEveryNDays": "{n, plural, =2{Every other day} other{Every {n} days}}",
+  "medsFirstDay": "First day",
+  "medsLastDay": "Last day",
+  "medsNoEnd": "No end",
+  "medsBoxAsk": "How many are in the box?",
+  "medsInBox": "{amount} in the box",
+  "medsBoxHint": "We’ll remind you 5 days before it runs out.",
+  "medsNewBox": "New box",
+  "@medsNewBox": {
+    "description": "Button: a new box was opened."
+  },
+  "medsInNewBox": "In the new box",
+  "medsCorrectCount": "Correct the count",
+  "medsStopCounting": "Stop counting",
+  "medsEnd": "End this medicine",
+  "medsEnded": "{name} ended",
+  "medsDelete": "Delete this medicine",
+  "medsDeleted": "{name} deleted",
+  "medsTaken": "Taken",
+  "medsLate": "Taken late",
+  "medsLateAt": "Taken late, {time}",
+  "medsSkipped": "Skipped",
+  "medsMissed": "Missed",
+  "medsAhead": "Not yet due",
+  "medsNow": "Due now",
+  "medsDoseOf": "{when}, {name}",
+  "@medsDoseOf": {
+    "description": "\"Tuesday 21:00, Magnesium\""
+  },
+  "medsMarkedBy": "Marked by {name}",
+  "medsWhenTaken": "When was it taken?",
+  "medsEarlierWeek": "Previous week",
+  "medsLaterWeek": "Next week"
 }

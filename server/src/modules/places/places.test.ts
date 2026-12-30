@@ -109,6 +109,19 @@ describe('the list of places', () => {
   });
 });
 
+test('whoever we have suspended changes no places, but still hears of the others', async () => {
+  const { ayse, mehmet, zeynep, places } = await yilmaz();
+  await kit.ctx.accounts.suspend(mehmet.userId);
+  await mehmet.post('/places', { ...home, name: 'Pişman olacaksın' }).fails('forbidden');
+  await mehmet.patch(`/places/${places.home.id}`, { name: 'Pişman olacaksın' }).fails('forbidden');
+  await mehmet.delete(`/places/${places.home.id}`).fails('forbidden');
+  expect((await ayse.get('/places')).items).toHaveLength(2);
+  const items = [{ memberId: zeynep.id, onArrive: true, onLeave: false }];
+  await mehmet.put(`/places/${places.school.id}/alerts`, { items });
+  await travel(kit, zeynep, [lie(60), ...toSchool, lie(300)]);
+  expect(titles(mehmet)).toEqual(['Zeynep evden çıktı', 'Zeynep okula vardı']);
+});
+
 describe('who wants to hear what', () => {
   test('everybody chooses for themselves, and can read who hears of them', async () => {
     const { ayse, mehmet, zeynep, places } = await yilmaz();
@@ -607,6 +620,22 @@ describe('whoever leaves the family', () => {
     expect(await eventsOf(can)).toEqual([]);
     expect((await ayse.get('/places/alerts')).items).toEqual([]);
     await ayse.get('/place-events', { memberId: zeynep.id }).fails('not_found');
+  });
+
+  test('together with the account takes along where they were, and leaves the places', async () => {
+    const { ayse, mehmet, zeynep, places } = await yilmaz();
+    const work = await mehmet.post('/places', { ...home, name: 'İş', kind: 'work' });
+    await travel(kit, zeynep, [lie(60), ...toSchool, lie(300)]);
+    await kit.ctx.accounts.delete(zeynep.userId);
+    await kit.ctx.accounts.delete(mehmet.userId);
+    await kit.settle();
+    expect(await eventsOf(ayse)).toEqual([]);
+    expect((await ayse.get('/places/alerts')).items).toEqual([]);
+    expect((await ayse.get('/places')).items).toMatchObject([
+      { id: places.home.id, createdBy: ayse.id },
+      { id: places.school.id, createdBy: ayse.id },
+      { id: work.id, createdBy: null },
+    ]);
   });
 });
 

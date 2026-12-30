@@ -37,6 +37,8 @@ export async function startTrip(ctx: Ctx, me: Member, wanted: NewTrip): Promise<
   const chosen = await ctx.access.members(me, [...new Set(wanted.followerIds)]);
   const followerIds = chosen.map((member) => member.id).filter((memberId) => memberId !== me.id);
   if (followerIds.length === 0) throw refused('trips.nobodyChosen');
+  // Being seen on the way protects, but the followers read what somebody writes about a point on the map.
+  if ('name' in wanted.dest && wanted.dest.name !== undefined) ctx.access.requireNotSuspended(me);
 
   return ctx.db.transaction(async (tx) => {
     const same = await already(ctx, me, id);

@@ -28,8 +28,14 @@ export async function placeOf(ctx: Ctx, me: Pick<Member, 'familyId'>, id: string
   return place;
 }
 
-export async function addPlace(ctx: Ctx, me: Member, { id, ...wanted }: NewPlace): Promise<Place> {
+function requireEditor(ctx: Ctx, me: Member): void {
   ctx.access.require(me, 'places.edit');
+  // Everybody reads its name, and its alerts are those of the others.
+  ctx.access.requireNotSuspended(me);
+}
+
+export async function addPlace(ctx: Ctx, me: Member, { id, ...wanted }: NewPlace): Promise<Place> {
+  requireEditor(ctx, me);
   const now = ctx.clock.now();
   return ctx.db.transaction(async (tx) => {
     const others = await placesOf(ctx, me.familyId);
@@ -61,7 +67,7 @@ export async function addPlace(ctx: Ctx, me: Member, { id, ...wanted }: NewPlace
 }
 
 export async function changePlace(ctx: Ctx, me: Member, id: string, change: PlaceChange): Promise<Place> {
-  ctx.access.require(me, 'places.edit');
+  requireEditor(ctx, me);
   const now = ctx.clock.now();
   return ctx.db.transaction(async (tx) => {
     const before = await placeOf(ctx, me, id);
@@ -94,7 +100,7 @@ function given(change: PlaceChange): Partial<PlaceRow> {
 }
 
 export async function removePlace(ctx: Ctx, me: Member, id: string): Promise<void> {
-  ctx.access.require(me, 'places.edit');
+  requireEditor(ctx, me);
   await ctx.db.transaction(async (tx) => {
     const place = await placeOf(ctx, me, id);
     const people = await peopleAt(ctx, place);

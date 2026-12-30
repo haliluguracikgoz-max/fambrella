@@ -1,7 +1,5 @@
-import { eq } from 'drizzle-orm';
 import type { Point } from '../../../core/shapes.ts';
 import { plus } from '../../../core/time.ts';
-import { members } from '../../../db/schema/index.ts';
 import type { Kit, TestMember } from '../../../testing/kit.ts';
 import { lasts, moved, record, type Leg, type Recorder } from './tracks.ts';
 
@@ -39,11 +37,7 @@ export async function travel(
   await kit.clock.to(plus(start, `${lasts(legs)}s`));
 }
 
-/** What the family slice does when somebody leaves or is removed. */
-export async function leave(kit: Kit, { id, familyId, userId }: TestMember): Promise<void> {
-  await kit.ctx.db.transaction(async (tx) => {
-    await tx.update(members).set({ status: 'left' }).where(eq(members.id, id));
-    await kit.ctx.bus.emit('member.left', { familyId, memberId: id, userId });
-  });
+export async function leave(kit: Kit, who: TestMember): Promise<void> {
+  await kit.ctx.accounts.leave(await who.me(), { removed: false });
   await kit.settle();
 }

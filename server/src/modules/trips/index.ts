@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Ctx, FbModule } from '../../core/ctx.ts';
 import { plus } from '../../core/time.ts';
 import { members, trips as table } from '../../db/schema/index.ts';
-import { beLate, expire, listen, noteQuestion } from './clock.ts';
+import { beLate, expire, listen, noteAnswer, noteQuestion } from './clock.ts';
 import { catchUp, endTrip, forget } from './ending.ts';
 import { arrive, settleTrip } from './progress.ts';
 import { routes } from './routes.ts';
@@ -26,6 +26,9 @@ function register(ctx: Ctx): void {
   });
   ctx.bus.on('checkin.asked', async ({ tripId, checkinId }) => {
     if (tripId) await noteQuestion(ctx, tripId, checkinId);
+  });
+  ctx.bus.on('checkin.answered', async ({ answer, checkinId, at }) => {
+    if (answer === 'ok') await noteAnswer(ctx, checkinId, at);
   });
   ctx.bus.on('silence.over', (silence) => catchUp(ctx, silence));
   ctx.bus.on('member.left', (left) => forget(ctx, left));

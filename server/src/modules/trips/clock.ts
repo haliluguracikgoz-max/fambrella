@@ -91,6 +91,13 @@ export const noteQuestion = (ctx: Ctx, tripId: string, checkinId: string): Promi
     await tellFollowers(ctx, traveller, { ...trip, checkinId }, 'overdue');
   });
 
+/** They are fine. The followers read it in the place where it said that they are late. */
+export const noteAnswer = (ctx: Ctx, checkinId: string, at: Date): Promise<void> =>
+  during(ctx, and(eq(trips.checkinId, checkinId), isRunning), async (trip, traveller) => {
+    await ctx.db.update(trips).set({ answeredAt: at }).where(eq(trips.id, trip.id));
+    await tellFollowers(ctx, traveller, { ...trip, answeredAt: at }, 'answered');
+  });
+
 /** Nobody ended it, and it must not show for ever where somebody is. */
 export const expire = (ctx: Ctx, id: string): Promise<void> =>
   byTheClock(ctx, id, (trip, traveller, isOver) =>

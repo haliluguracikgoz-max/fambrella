@@ -95,7 +95,8 @@ const readSnapshot = (stored: unknown) => z.decode(Snapshot, stored as z.input<t
  * live messages, feed, answers to sirens and questions. What core shows (state, positions, configuration) does so
  * already. See "Silent SOS" in `docs/api/features.md`.
  *
- * Leaving the family, being removed or signing out does not end an SOS, neither for the person nor for whoever got it.
+ * Leaving, being removed, signing out from elsewhere and deleting the family or the account do not end an SOS, neither
+ * for the person nor for whoever got it. What they would take away waits in `core/accounts.ts` until it is over.
  */
 export interface Emergencies {
   /**
@@ -122,6 +123,11 @@ export interface Emergencies {
   knowers(userId: string): Promise<Set<string> | null>;
   /** Who has left but still belongs to the running SOS of this person: they themselves, and whoever got it. */
   departed(userId: string): Promise<{ subjects: Member[]; viewers: Member[] }>;
+  /**
+   * The memberships this person has left, where an open SOS is still theirs: they got it, or it is their own. Their own
+   * only if it is loud, because somebody else may be holding the phone that asks.
+   */
+  stillIn(userId: string): Promise<Member[]>;
 
   /** The running SOS of these members, as far as the viewer may know. By member id. One's own only if it is loud. */
   known(viewer: Member, subjects: Member[]): Promise<Map<string, KnownSos>>;
@@ -157,7 +163,10 @@ export interface Emergencies {
    */
   thereSince(viewer: Member, person: Member, place: NonNullable<Presence['place']>): Promise<Date>;
 
-  /** Somebody has just joined: a loud SOS that is running is for them too, from now on. */
+  /**
+   * Somebody has just joined: a loud SOS that is running is for them too, from now on. A silent one only if it was
+   * theirs already, before they were removed.
+   */
   welcome(newcomer: Member): Promise<void>;
 
   /** `gone`: chosen people who are no longer in the family. They still get the SMS. */
@@ -221,11 +230,13 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       .onConflictDoNothing();
   };
 
-  /** In the family of this row. Whoever got it and was removed keeps it until it is over. */
+  /** In the family of this row. Whoever got it and was removed keeps it until it is over, or until they are back. */
   const mayKnow = async ({ sosId, familyId, endedAt }: EmergencyRow): Promise<Member[]> => {
     const viewers = (await viewersOf([sosId])).get(sosId);
-    const everybody = await ctx.access.everybody(familyId);
-    return everybody.filter((member) => viewers?.has(member.id) && !(member.hasLeft && endedAt));
+    const knowers = (await ctx.access.everybody(familyId)).filter((member) => viewers?.has(member.id));
+    const here = knowers.filter((member) => !member.hasLeft);
+    const isBack = ({ userId }: Member) => here.some((member) => member.userId === userId);
+    return endedAt ? here : knowers.filter((member) => !member.hasLeft || !isBack(member));
   };
   const allWhoMayKnow = async (rows: EmergencyRow[]): Promise<Member[]> => {
     const people: Member[] = [];
@@ -256,11 +267,11 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     return lastSeenAt ? earlier(new Date(lastSeenAt.getTime() + 1), reportedAt) : startedAt;
   };
 
-  const openView = async (rows: EmergencyRow[], from: Date): Promise<void> => {
+  const openView = async (rows: EmergencyRow[], from: Date, onlyTo?: Member): Promise<void> => {
     for (const row of rows) {
       await ctx.grants.give({
         subjectId: row.memberId,
-        viewerIds: idsOf(await mayKnow(row)),
+        viewerIds: idsOf(onlyTo ? [onlyTo] : await mayKnow(row)),
         reason: reasonOf(row.sosId),
         from,
         until: plus(ctx.clock.now(), LONGEST),
@@ -377,9 +388,11 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         await ctx.jobs.cancel(silentJob(sosId));
         await openView(rows, now);
         await ctx.presence.changed(userId);
+        ctx.ws.follow([userId]);
         await hearAgain(rows, cutOff);
       }
       await ctx.live.repeat(userId);
+      await ctx.accounts.finishAfter(sosId);
     }
     return { sosId, news: loud ? 'loud' : 'again', rows };
   };
@@ -394,6 +407,8 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       from: rows.map(silentFrom).reduce(earlier),
       at: now,
     });
+    // Whoever has left meanwhile is not on anybody's map any more.
+    if ((await ctx.access.memberships(first.userId)).length === 0) return;
     // What was recorded meanwhile is not for them, and at rest a phone says nothing new for a long time.
     const { for: soLong, intervalSec } = FIRST_WORD;
     await ctx.live.request(first.userId, { reason: 'again', until: plus(now, soLong), intervalSec });
@@ -441,6 +456,8 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         await ctx.presence.changed(userId);
         await hearAgain(ended, cutOff);
         if (cutOff.size > 0) await comeBack(ended, [...cutOff]);
+        await ctx.accounts.finishAfter(sosId);
+        ctx.ws.follow([userId, ...viewers.filter((viewer) => viewer.hasLeft).map((viewer) => viewer.userId)]);
       }),
 
     viewers: async (sosId) => alerted(await ctx.db.select().from(table).where(eq(table.sosId, sosId))),
@@ -467,6 +484,30 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         viewers.push(...(await mayKnow(row)).filter((member) => member.hasLeft));
       }
       return { subjects, viewers };
+    },
+
+    async stillIn(userId) {
+      const theirs = and(eq(emergencyViewers.sosId, table.sosId), eq(emergencyViewers.memberId, members.id));
+      const rows = await ctx.db
+        .selectDistinct({ id: members.id, familyId: members.familyId })
+        .from(members)
+        .innerJoin(table, and(eq(table.familyId, members.familyId), isRunning))
+        .leftJoin(emergencyViewers, theirs)
+        .where(
+          and(
+            eq(members.userId, userId),
+            eq(members.status, 'left'),
+            or(
+              and(eq(table.memberId, members.id), ne(table.kind, 'silent')),
+              isNotNull(emergencyViewers.memberId),
+            ),
+          ),
+        );
+      const found: Member[] = [];
+      for (const { id, familyId } of rows) {
+        found.push(...(await ctx.access.everybody(familyId)).filter((member) => member.id === id));
+      }
+      return found;
     },
 
     async known(viewer, subjects) {
@@ -609,13 +650,18 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     },
 
     async welcome(newcomer) {
-      const here = and(eq(table.familyId, newcomer.familyId), isRunning, ne(table.kind, 'silent'));
+      const { id, userId, familyId } = newcomer;
+      const here = and(eq(table.familyId, familyId), isRunning, ne(table.userId, userId));
       const rows = await ctx.db.select().from(table).where(here);
-      const now = ctx.clock.now();
+      if (rows.length === 0) return;
+      const viewers = await viewersOf(rows.map((row) => row.sosId));
+      const before = (await emergencies.stillIn(userId)).filter((member) => member.familyId === familyId);
       for (const row of rows) {
-        if (row.memberId === newcomer.id) continue;
-        await letKnow(row.sosId, [{ memberId: newcomer.id, since: now }]);
-        await openView([row], now);
+        const knownSince = before.map((member) => viewers.get(row.sosId)?.get(member.id)).find(Boolean);
+        if (row.kind === 'silent' && !knownSince) continue;
+        const since = knownSince ?? ctx.clock.now();
+        await letKnow(row.sosId, [{ memberId: id, since }]);
+        await openView([row], since, newcomer);
       }
     },
   };

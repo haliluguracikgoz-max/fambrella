@@ -86,6 +86,7 @@ export interface Grants {
 const OFF = (at: Date): Setting => ({
   mode: 'off',
   modeSince: at,
+  modeChosen: false,
   tempMode: null,
   tempFrom: null,
   tempUntil: null,

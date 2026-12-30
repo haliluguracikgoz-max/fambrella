@@ -15,7 +15,10 @@ export interface Sight {
   secret: boolean;
 }
 
-export type Setting = Pick<ShareRow, 'mode' | 'modeSince' | 'tempMode' | 'tempFrom' | 'tempUntil'>;
+export type Setting = Pick<
+  ShareRow,
+  'mode' | 'modeSince' | 'modeChosen' | 'tempMode' | 'tempFrom' | 'tempUntil'
+>;
 
 export interface ShareChange {
   mode?: ShareMode | undefined;
@@ -58,6 +61,7 @@ export function changeSetting(old: Setting | undefined, change: ShareChange, now
   return {
     mode,
     modeSince: since(mode),
+    modeChosen: change.mode !== undefined || (old?.modeChosen ?? false),
     tempMode: temp?.mode ?? null,
     tempFrom: temp && since(temp.mode),
     tempUntil: temp?.until ?? null,

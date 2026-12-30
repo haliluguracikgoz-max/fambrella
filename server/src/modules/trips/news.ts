@@ -8,20 +8,21 @@ import { destinationName } from './seen.ts';
 import { idsOf, knowing, type Running } from './trips.ts';
 
 /** What whoever follows hears about a trip. All of it is one notification that changes. */
-export type News = 'started' | 'changed' | 'silent' | 'overdue' | 'arrived' | 'ended' | 'closed';
+export type News = 'started' | 'changed' | 'silent' | 'overdue' | 'answered' | 'arrived' | 'ended' | 'closed';
 
 /** Not in the list and without a sound: the notification that is there says something newer. */
 const QUIET = { priority: 'low', listed: false } as const;
-/** The clock says it and not the phone, so it reaches those as well who are left out of a silent SOS. */
-const BY_THE_CLOCK = { evenFrozen: true } as const;
+/** The clock or the person says it and not the phone, so it reaches those as well who are left out of a silent SOS. */
+const EVEN_FROZEN = { evenFrozen: true } as const;
 const HOW: Record<News, Partial<Notification>> = {
   started: { priority: 'normal' },
   changed: QUIET,
-  silent: { ...QUIET, ...BY_THE_CLOCK },
-  overdue: { ...QUIET, ...BY_THE_CLOCK },
+  silent: { ...QUIET, ...EVEN_FROZEN },
+  overdue: { ...QUIET, ...EVEN_FROZEN },
+  answered: { ...QUIET, ...EVEN_FROZEN },
   arrived: { priority: 'normal', sound: 'arrive' },
   ended: { priority: 'low' },
-  closed: { priority: 'normal', ...BY_THE_CLOCK },
+  closed: { priority: 'normal', ...EVEN_FROZEN },
 };
 /** Longer than any trip. */
 const TTL = '15h';
@@ -56,7 +57,7 @@ interface Read {
 
 /** The same words as on the page of the trip. A name never meets a suffix: "Zeynep 18:25 gibi evde", "Ayşe yolda". */
 async function followersRead(ctx: Ctx, traveller: Member, trip: Running, news: News): Promise<Read> {
-  const { destKind: kind, destName, endedAt, etaAt, heardAt, awaitedAt, remainingM } = trip;
+  const { destKind: kind, destName, endedAt, etaAt, heardAt, awaitedAt, answeredAt, remainingM } = trip;
   const name = traveller.displayName;
   const place = await destinationName(ctx, trip);
   const ours = ourKind(ctx, { name: destName, kind });
@@ -90,6 +91,7 @@ async function followersRead(ctx: Ctx, traveller: Member, trip: Running, news: N
     }
     case 'silent':
     case 'overdue':
+    case 'answered':
     case 'changed':
   }
 
@@ -97,6 +99,12 @@ async function followersRead(ctx: Ctx, traveller: Member, trip: Running, news: N
     ? { key: 'trips.silentSince', params: { time: { time: heardAt } } }
     : { key: 'trips.silent' };
   if (trip.status === 'late') {
+    if (answeredAt && !trip.isSilent) {
+      return {
+        title: { key: 'trips.fine', params: { name } },
+        body: { key: 'trips.answered', params: { time: { time: answeredAt } } },
+      };
+    }
     const expected: Text = {
       key: 'trips.wasExpected',
       params: { time: { time: awaitedAt ?? ctx.clock.now() } },

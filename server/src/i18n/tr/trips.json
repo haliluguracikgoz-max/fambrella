@@ -22,6 +22,8 @@
   "late": "{name} gecikti",
   "wasExpected": "{time} gibi bekleniyordu",
   "asked": "İyi olup olmadığını sorduk",
+  "fine": "{name} iyi",
+  "answered": "{time} yanıt verdi",
   "ended": "{name} yolculuğu bitirdi",
   "stillToGo": "{place}, {way} kala",
   "metres": "{n, number} m",
