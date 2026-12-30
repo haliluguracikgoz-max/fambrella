@@ -100,6 +100,12 @@ const showNotes = async (since) => {
   for (const [at, words] of await noted(since)) console.log(`          ${clock(at)}  ${words}`);
 };
 
+/** Keeps what the phone has written while the steps ran. No line of ours says where it was. */
+async function keepLog() {
+  const log = await adb(['logcat', '-d', '-v', 'monotonic', '-s', 'fb_location:V', 'fb_core:V', 'AndroidRuntime:E']);
+  writeFileSync(join(OUT, `phone-${wanted.filter((step) => step !== 'setup').join('-')}.log`), `${await sh('cat /proc/uptime')} at ${clock(Date.now())}\n${log}`);
+}
+
 /** What Android has counted for the harness until now: wake-ups, wake locks, sensors, location requests. */
 async function count(name) {
   mkdirSync(join(OUT, 'counted'), { recursive: true });
@@ -275,6 +281,8 @@ function reallyCrossed(place, since) {
 const steps = {
   /** Installs the harness, allows what a person would allow, signs in, and puts the phone in its home. */
   async setup() {
+    // The satellites of the virtual phone still show the place of whoever used it last.
+    movePhone();
     if (apk !== '-') say((await adb(['install', '-r', apk], { timeout: 240_000 })).split('\n').at(-1));
     // Nothing from the one who had the phone before.
     await sh(`pm clear ${APP}`);
@@ -284,7 +292,6 @@ const steps = {
     }
     await sh(`dumpsys deviceidle whitelist +${APP}; cmd location set-location-enabled true; dumpsys battery unplug`);
     await adb(['logcat', '-c']);
-    movePhone();
     await wifi(true);
     await mock('config', {
       quiet: true, tracking: { enabled: true },
@@ -296,6 +303,7 @@ const steps = {
     const first = await position(since, () => true, 90_000);
     result('the first position is at the server after', first && (first.came - since) / 1000, 90, ' s');
     if (first) say(`it is ${metres(first.spot, HOME).toFixed(0)} m off, said to be ${first.accuracy} m, ${first.motion}, ${first.source}`);
+    result('it is at home', await position(since, (p) => metres(p.spot, HOME) < 60, 60_000));
     await screenOff();
     say(`the notification: ${await shown()}`);
   },
@@ -738,6 +746,7 @@ try {
   failed = true;
   console.log(e);
 } finally {
+  if (wanted.includes('setup')) await keepLog().catch((e) => console.log(e));
   server?.kill();
 }
 const bad = results.filter((r) => !r.good);

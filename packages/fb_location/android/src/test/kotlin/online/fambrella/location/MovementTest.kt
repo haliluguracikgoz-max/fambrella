@@ -331,6 +331,54 @@ class MovementTest {
         assertEquals(false, phone.movement.rest?.isSure)
     }
 
+    @Test
+    fun `whoever walks on after a short stop does not rest`() {
+        for ((stopSec, wifi) in listOf(110 to 5L, 225 to null)) for (seed in 1L..20) {
+            val day = Day().rests(20.0).walks(600, 0.0).waits(stopSec, wifi = wifi)
+            val goesOn = day.now
+            day.goes(60, 0.0, 1.35, wifi = wifi).walks(900, 0.0)
+            val phone = Phone(day, Receiver(seed)).start().live()
+            assertEquals(emptyList(), phone.notes("rests").filter { it > 1300 }, "a stop of $stopSec s, phone $seed")
+            assertTrue(phone.pointsBetween(goesOn + 5, day.now).none { it.motion == Motion.Still })
+        }
+    }
+
+    @Test
+    fun `one position in the first second does not say that it stays`() {
+        val movement = Movement()
+        val rest = Rest(Fix(0, home, 10f), 0, isSure = true)
+        movement.onPace(0, Pace(hasSensor = false, hasFences = false))
+        movement.onStart(0, rest)
+        movement.onWifi(0, 1)
+        for (second in 1..60L) movement.onFix(Fix(second * 1000, home, 10f, speed = 0f), second * 1000)
+        // A car drives off, and a few metres on the Wi-Fi is lost. After that nobody knows where it is.
+        val lost = 600_000L
+        fun passTo(end: Long) {
+            while (movement.wake.let { it != null && it <= end }) movement.onTime(movement.wake!!)
+        }
+        passTo(lost)
+        assertEquals(true, movement.rest?.isSure)
+        movement.onWifi(lost, null)
+        movement.onFix(Fix(lost + 1000, Geo.beside(home, 0.0, 55.0), 20f), lost + 1000)
+        passTo(lost + 50_000)
+        assertEquals(Effort.Precise, movement.ask.effort, "the satellites have to decide")
+    }
+
+    @Test
+    fun `a walk does not drag the resting place along`() {
+        for (seed in 1L..20) {
+            val day = Day().rests(30.0)
+            val left = day.now
+            day.walks(500, 0.0)
+            val phone = Phone(day, Receiver(seed), hasSensor = false, hasFence = false, hasNetwork = false).start()
+            // Another app shows a map, or somebody looks: there are positions although nothing tells that it leaves.
+            phone.want(0, Pace(liveSec = 10, hasSensor = false, hasFences = false))
+            phone.live()
+            val late = phone.leavesAt(left) - left
+            assertTrue(late <= 45, "phone $seed: $late s")
+        }
+    }
+
     // ------------------------------------------------------------------ somebody looks
 
     @Test
@@ -364,6 +412,20 @@ class MovementTest {
             assertTrue(steps.zipWithNext().all { (a, b) -> b.fix.at - a.fix.at <= 12_000 }, "sensor $hasSensor: gaps")
             assertTrue(phone.points.none { it.fix.at in phone.at(1200)..<phone.at(left) && it.motion != Motion.Still })
         }
+    }
+
+    @Test
+    fun `whoever looks sees that somebody has stopped`() {
+        val day = Day().rests(20.0).walks(400, 0.0).waits(200).walks(400, 0.0)
+        val phone = Phone(day).start().live(until = 1300)
+        phone.want(1300, Pace(liveSec = 5))
+        phone.live(1300)
+        val sets = day.moments.indexOfFirst { it.speed > 0 }
+        val stops = (sets until day.now).first { day.moments[it].speed == 0.0 }
+        val stands = phone.pointsBetween(stops + 90, stops + 198)
+        assertTrue(stands.size >= 15 && stands.all { it.motion == Motion.Still })
+        val walks = phone.pointsBetween(stops + 210, day.now)
+        assertTrue(walks.size >= 40 && walks.all { it.motion == Motion.Walking })
     }
 
     @Test

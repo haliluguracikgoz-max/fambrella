@@ -67,8 +67,6 @@ internal class Movement {
     /** How it moves at the moment. */
     val motion: Motion get() = trip?.motion ?: if (rest?.isSure == true) Motion.Still else Motion.Unknown
 
-    private val motionOnTheWay: Motion get() = trip?.motion ?: Motion.Unknown
-
     /** True while the phone is on its way. */
     val isMoving: Boolean get() = trip != null
 
@@ -151,7 +149,8 @@ internal class Movement {
             goOn(trip, fix)
         } else {
             val rest = rest
-            if (look == null && (rest == null || rest.sideOf(fix).let { it != null && it != Side.Here })) {
+            val isHere = rest != null && !fix.isMoving && rest.sideOf(fix).let { it == null || it == Side.Here }
+            if (look == null && !isHere) {
                 beginLook(fix.at, isStrict = true)
             }
             val look = look
@@ -270,15 +269,16 @@ internal class Movement {
         }
         val side = place.sideOf(fix)
         val answer = look.hear(fix, side)
-        if (side == Side.Here && answer != Look.Answer.Left) stay(place, fix)
+        // Whoever walks past does not show where the phone lies.
+        if (side == Side.Here && answer != Look.Answer.Left && !fix.isMoving) stay(place, fix)
         if (answer != Look.Answer.Open) conclude(look, answer, fix.at)
     }
 
     private fun Steps.conclude(ended: Look, answer: Look.Answer, now: Long) {
         val place = rest
         look = null
-        // One that has heard nothing at all has not seen whether it is still here.
-        if (ended.isStrict || ended.seen.isNotEmpty()) lookedAt = now
+        // One that has heard nothing, or only at its beginning, has not seen whether it is still here.
+        if (ended.isInformed) lookedAt = now
         ended.strictSince?.let {
             searchedAt = it
             silences = if (ended.seen.isEmpty()) silences + 1 else 0
@@ -354,12 +354,11 @@ internal class Movement {
         noticeCarried(fix)
         noticeTravellingWifi(trip, fix)
         val place = trip.restsAt(fix, patience(trip, fix.at))
-        val stands = fix.at - trip.standsSince(fix) >= STAND_MS
         when {
             place != null -> settle(place, fix.at)
             pace.isWatched -> Unit
             // It rests only after some minutes, but whoever waits for an arrival should not have to wait that long.
-            stands -> if (keptAs != Motion.Still) keep(fix.atRest(), Motion.Still, Source.Moving, send = true)
+            trip.stands(fix) -> if (keptAs != Motion.Still) keep(fix.atRest(), Motion.Still, Source.Moving, send = true)
             isDue(fix) -> keep(fix, trip.motion, Source.Moving)
         }
     }
@@ -445,12 +444,16 @@ internal class Movement {
     private fun Steps.showLive(fix: Fix) {
         val everyMs = pace.liveSec?.let { it * 1000L } ?: return
         val place = rest
+        val trip = trip
         // It takes some seconds until it is clear that somebody has left, but the satellites already see the first steps.
         val isOnTheWay = trip != null || place == null || fix.isMoving && place.fix to fix > maxOf(STEPS_M, fix.accuracy)
         when {
             // The resting place does not tremble like the measurements around it.
             !isOnTheWay -> confirm(fix.at)
-            kept.let { it == null || fix.at - it.at >= everyMs * 9 / 10 } -> keep(fix, motionOnTheWay, Source.Live, send = true)
+            kept.let { it == null || fix.at - it.at >= everyMs * 9 / 10 } -> {
+                if (trip?.stands(fix) == true) keep(fix.atRest(), Motion.Still, Source.Live, send = true)
+                else keep(fix, trip?.motion ?: Motion.Unknown, Source.Live, send = true)
+            }
         }
     }
 
@@ -513,11 +516,10 @@ internal class Movement {
          */
         const val SEARCH_AGAIN_MS = 15 * 60_000L
 
-        /** How long it has to stay in one spot until it rests, and until it is told that it stands. */
+        /** How long it has to stay in one spot until it rests. */
         const val REST_MS = 4 * 60_000L
         const val REST_WIFI_MS = 2 * 60_000L
         const val REST_CAR_MS = 6 * 60_000L
-        const val STAND_MS = 75_000L
 
         /** So long without any position means that there is none to be had. */
         const val SILENCE_MS = 5 * 60_000L
