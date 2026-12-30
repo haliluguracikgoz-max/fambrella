@@ -3,6 +3,8 @@
   "licenceTitle": "Assinatura",
   "licenceTrialTitle": "Grátis até {date}",
   "licenceTrialLine": "Tudo está incluído. Depois, o Fambrella funciona com uma assinatura anual.",
+  "licenceWithout": "Sem pagamento, só o SOS e os alertas da sua família continuam\u00A0funcionando.",
+  "licenceWithoutAll": "Sem pagamento, o Fambrella deixa de funcionar, inclusive o\u00A0SOS.",
   "licenceOffTitle": "O Fambrella está desativado neste celular",
   "licenceTrialOver": "Seus dias grátis terminaram em {date}.",
   "licenceYearOver": "Sua assinatura terminou em {date}.",
