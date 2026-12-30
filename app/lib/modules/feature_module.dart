@@ -25,11 +25,13 @@ class FeatureModule {
     this.today,
     this.personActions = const [],
     this.personHeadline,
+    this.personCard,
     this.homeBanners,
     this.mapLayer,
     this.personSettings = const [],
     this.simpleTiles = const [],
     this.simplePrompt,
+    this.strip,
     this.overlay,
     this.onStart,
     this.onSignedIn,
@@ -62,6 +64,12 @@ class FeatureModule {
   )?
   personHeadline;
 
+  /// What stands on the sheet of somebody instead of title, line and round buttons: my
+  /// own trip while it runs. It brings the page margin at the sides and leaves 52 free at
+  /// the end of its first line, where the sheet closes. Null when there is nothing.
+  final Widget? Function(BuildContext context, WidgetRef ref, Member member)?
+  personCard;
+
   /// What is urgent right now, above the map. Return only what is true at the moment.
   final List<HomeBanner> Function(WidgetRef ref)? homeBanners;
 
@@ -76,6 +84,10 @@ class FeatureModule {
 
   /// A question that takes the upper half of the big-button interface, or null.
   final Widget? Function(BuildContext context, WidgetRef ref)? simplePrompt;
+
+  /// Something that is going on and must not be forgotten, or null. Of all features only
+  /// the most urgent strip is shown, also while nobody is signed in.
+  final RunningStrip? Function(WidgetRef ref)? strip;
 
   /// Lies above every page while somebody is signed in, for example the light at the
   /// edge of the screen during an SOS. Return null when there is nothing.
@@ -116,6 +128,7 @@ class MenuEntry {
     required this.label,
     required this.path,
     this.value,
+    this.warns,
     this.isVisible,
   });
 
@@ -129,8 +142,11 @@ class MenuEntry {
   /// Where it leads.
   final String path;
 
-  /// A short state at the end of the row: "2 yer".
+  /// Only when it answers something: "Seni 4 kişi görüyor", "2 ayar eksik".
   final String? Function(BuildContext context, WidgetRef ref)? value;
+
+  /// Whether [value] is something to put right.
+  final bool Function(WidgetRef ref)? warns;
   final bool Function(WidgetRef ref)? isVisible;
 }
 
@@ -398,6 +414,36 @@ class HomeBanner {
 
   /// Among equals the newest comes first.
   final DateTime? at;
+}
+
+/// A line under the clock of every page that leads back to what is going on: "SOS açık ·
+/// 1:24". The pages make room for it without knowing of it.
+@immutable
+class RunningStrip {
+  const RunningStrip({
+    required this.priority,
+    required this.label,
+    required this.spoken,
+    required this.path,
+    this.isAt,
+  });
+
+  /// Red for [HomeBannerPriority.sos], otherwise in the colour of buttons.
+  final HomeBannerPriority priority;
+
+  /// Asked every second, so it may count.
+  final String Function(FbFormat format) label;
+
+  /// The same without what changes every second.
+  final FbText spoken;
+
+  /// Where it leads.
+  final String path;
+
+  /// The pages that say the same themselves. Without it only [path].
+  final bool Function(String path)? isAt;
+
+  bool isVisibleAt(String path) => !(isAt?.call(path) ?? path == this.path);
 }
 
 /// Rows for the settings of a person.

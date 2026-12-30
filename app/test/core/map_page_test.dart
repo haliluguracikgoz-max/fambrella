@@ -81,7 +81,7 @@ void main() {
       ),
     );
     expect(cover.value, 0.5);
-    expect(_Free.of(tester), const EdgeInsets.only(top: 32, bottom: 400));
+    expect(_Free.of(tester), const EdgeInsets.only(top: 56, bottom: 400));
 
     Future<void> pull(double by) async {
       await tester.drag(find.byType(FbHandle), Offset(0, by));

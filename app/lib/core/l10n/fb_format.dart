@@ -57,19 +57,19 @@ class FbFormat {
     return named ?? longDay(time);
   }
 
-  /// "Saturday, December 12", with the year if it is another one.
+  /// "Saturday, December 12", with the year if it is another one and not near.
   String longDay(DateTime time) {
     final local = time.toLocal();
-    final format = local.year == now.year
+    final format = _needsNoYear(time)
         ? DateFormat.MMMMEEEEd(_locale)
         : DateFormat.yMMMMEEEEd(_locale);
     return glueDate(format.format(local));
   }
 
-  /// "Dec 12", with the year if it is another one.
+  /// "Dec 12", with the year if it is another one and not near.
   String shortDate(DateTime time) {
     final local = time.toLocal();
-    final format = local.year == now.year
+    final format = _needsNoYear(time)
         ? DateFormat.MMMd(_locale)
         : DateFormat.yMMMd(_locale);
     return glueDate(format.format(local));
@@ -77,7 +77,7 @@ class FbFormat {
 
   /// "December 30, 2026"
   String fullDate(DateTime time) =>
-      DateFormat.yMMMMd(_locale).format(time.toLocal());
+      glueDate(DateFormat.yMMMMd(_locale).format(time.toLocal()));
 
   /// "December 2026"
   String month(DateTime time) => DateFormat.yMMMM(_locale).format(time);
@@ -260,6 +260,10 @@ class FbFormat {
     1 => l10n.coreTomorrow,
     _ => null,
   };
+
+  /// Around New Year nobody says the year of next week.
+  bool _needsNoYear(DateTime time) =>
+      time.toLocal().year == now.year || _daysFromToday(time).abs() <= 180;
 
   int _daysFromToday(DateTime time) {
     final a = time.toLocal();

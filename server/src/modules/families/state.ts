@@ -76,6 +76,7 @@ async function memberViews(ctx: Ctx, me: Member): Promise<MemberView[]> {
     return {
       ...member,
       status: person ? 'active' : 'invited',
+      phone: person ? person.phone : member.phone,
       avatar: { photoUrl: ctx.media.photoUrl(photoId) },
       closeContactIds: person
         ? pickCloseContacts(person, active, chosenIds).map((contact) => contact.id)

@@ -204,6 +204,9 @@ class FbSwitchRow extends StatelessWidget {
   );
 }
 
+/// Its old name. It goes when no branch says it any more.
+typedef FbRadioRow = FbChoiceRow;
+
 /// One of several choices, exactly one of them is on. They stand below each other
 /// without lines, in a plain column.
 class FbChoiceRow extends StatelessWidget {

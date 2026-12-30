@@ -95,7 +95,7 @@ test('one occurrence rings differently from the others', async () => {
   await ayse.patch(path, { startsAt: istanbul('04-07 12:00'), remindMin: [30] });
   expect(await rings(ayse)).toEqual(['04-07 11:30 Yüzme: Bugün 12:00']);
   const { reminders } = await ayse.phone.get('/config');
-  expect(reminders[0].link).toBe(`/calendar/${id}_2027-04-06`);
+  expect(reminders[0].link).toBe(`/calendar/${id}_2027-04-06?family=${ayse.familyId}`);
   await itIs('04-08 12:00');
   expect(await rings(ayse)).toEqual(['04-13 16:00 Yüzme: Bugün 17:00']);
 });

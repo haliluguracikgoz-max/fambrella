@@ -30,6 +30,7 @@ async function ownMood(ctx: Ctx, memberId: string, day: string): Promise<MoodRow
 }
 
 export async function setMood(ctx: Ctx, me: Member, wish: NewMood): Promise<Mood> {
+  await ctx.consents.require(me.userId, 'health');
   const { day, level } = wish;
   const now = ctx.clock.now();
   const today = localDay(now, me.timezone);
@@ -182,6 +183,8 @@ export async function reminderOf(ctx: Ctx, memberId: string): Promise<Reminder> 
 }
 
 export async function setReminder(ctx: Ctx, me: Member, reminder: Reminder): Promise<Reminder> {
+  // Nobody is asked for an answer that we may not keep.
+  if (reminder.enabled) await ctx.consents.require(me.userId, 'health');
   await ctx.db.transaction(async (tx) => {
     await tx
       .insert(moodReminders)
@@ -212,6 +215,7 @@ async function phoneReminders(ctx: Ctx, owner: DeviceOwner): Promise<PhoneRemind
       if (expiresAt <= now) continue;
       const id = keyOf(memberId, day);
       reminders.push({
+        memberId,
         id,
         at: moment,
         kind: 'mood',
@@ -231,6 +235,23 @@ async function phoneReminders(ctx: Ctx, owner: DeviceOwner): Promise<PhoneRemind
   return reminders;
 }
 
+/**
+ * Everything about how this person felt, wherever it stands: they have left, or do not want us to keep it. Says whether
+ * there was anything.
+ */
+const forget = (ctx: Ctx, familyId: string, memberId: string): Promise<boolean> =>
+  ctx.db.transaction(async (tx) => {
+    const gone = await tx.delete(moods).where(eq(moods.memberId, memberId)).returning();
+    await tx.delete(moodReminders).where(eq(moodReminders.memberId, memberId));
+    await ctx.feed.remove(familyId, `mood:${memberId}`, { evenFrozen: true });
+    await ctx.jobs.cancel(`mood:${memberId}`);
+    const recently = plus(ctx.clock.now(), '-2d');
+    for (const { day, level, at, visibleTo } of gone) {
+      if (level <= LOW && at > recently) await ctx.link.withdraw(visibleTo, keyOf(memberId, day));
+    }
+    return gone.length > 0;
+  });
+
 export function register(ctx: Ctx): void {
   ctx.jobs.handle('mood.low', async ({ familyId, memberId, day }) => {
     const me = (await ctx.access.family(familyId)).find((member) => member.id === memberId);
@@ -239,14 +260,18 @@ export function register(ctx: Ctx): void {
   });
 
   // How somebody felt is nothing for a family they are no longer in.
-  ctx.bus.on('member.left', ({ familyId, memberId }) =>
-    ctx.db.transaction(async (tx) => {
-      await tx.delete(moods).where(eq(moods.memberId, memberId));
-      await tx.delete(moodReminders).where(eq(moodReminders.memberId, memberId));
-      await ctx.feed.remove(familyId, `mood:${memberId}`, { evenFrozen: true });
-      await ctx.jobs.cancel(`mood:${memberId}`);
-    }),
-  );
+  ctx.bus.on('member.left', async ({ familyId, memberId }) => {
+    await forget(ctx, familyId, memberId);
+  });
+
+  ctx.consents.onChange('health', async (userId, given) => {
+    if (given) return;
+    for (const me of await ctx.access.memberships(userId)) {
+      if (!(await forget(ctx, me.familyId, me.id))) continue;
+      await changed(ctx, me, localDay(ctx.clock.now(), me.timezone), await readersOf(ctx, me));
+    }
+    await ctx.deviceConfig.touch([userId]);
+  });
 
   ctx.deviceConfig.contribute('reminders', (owner) => phoneReminders(ctx, owner));
 

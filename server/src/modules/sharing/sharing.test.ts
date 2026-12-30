@@ -50,7 +50,7 @@ describe('who sees whom', () => {
     expect(kit.events(can, 'share.changed')).toEqual([]);
   });
 
-  test('nothing from a time when it was off is ever shown, not even the last point before', async () => {
+  test('nothing from a time when it was off is ever shown, only the last point before', async () => {
     const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
     await can.phone.at(home);
     await can.put(`/shares/${ayse.id}`, { mode: 'off' });
@@ -60,13 +60,15 @@ describe('who sees whom', () => {
     await kit.clock.advance('10m');
     await can.put(`/shares/${ayse.id}`, { mode: 'precise' });
 
-    expect(await sightOf(ayse, can)).toBe('no_data');
+    // If his phone dies now, it is all that his family has.
+    const before = new Date(kit.clock.now().getTime() - 20 * 60_000).toISOString();
+    expect(await sightOf(ayse, can)).toMatchObject({ ...home, at: before });
     expect(kit.events(ayse, 'location.updated')).toEqual([]);
 
-    await can.phone.at(home);
-    expect(await sightOf(ayse, can)).toMatchObject(home);
+    await can.phone.at(school);
+    expect(await sightOf(ayse, can)).toMatchObject(school);
     expect(kit.events(ayse, 'location.updated')).toMatchObject([
-      { data: { memberId: can.id, approximate: false, point: home } },
+      { data: { memberId: can.id, approximate: false, point: school } },
     ]);
   });
 
@@ -157,6 +159,48 @@ describe('for a while', () => {
     const { items } = await locations(ayse);
     expect(items).toMatchObject([{ memberId: mehmet.id, approximate: true, radiusM: 1500 }]);
     expect(items[0].point).not.toMatchObject(home);
+  });
+
+  test('somebody who joins during a pause finds it like the others, and it ends for them as well', async () => {
+    const { ayse, mehmet, can } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'admin', can: 'child' },
+    });
+    await mehmet.put('/shares', { temp: { mode: 'off', until: inSome(60) } });
+    // Can shows less to Ayşe alone, and for longer than Mehmet.
+    const until = inSome(90);
+    await can.put(`/shares/${ayse.id}`, { temp: { mode: 'approximate', until } });
+    await kit.clock.advance('20m');
+
+    const kemal = await joinLater(kit, ayse, 'Kemal', 'elder');
+
+    expect(await sightOf(kemal, mehmet)).toBe('them');
+    expect(await shareWith(mehmet, kemal)).toMatchObject({
+      mine: { mode: 'precise', chosen: false, temp: { mode: 'off' } },
+    });
+    expect(await shareWith(can, kemal)).toMatchObject({
+      mine: { mode: 'precise', chosen: false, temp: { mode: 'approximate', until } },
+    });
+
+    await kit.clock.advance('39m');
+    expect(await sightOf(kemal, mehmet)).toBe('them');
+    kit.clear();
+    await kit.clock.advance('1m');
+    expect(kit.events(kemal, 'share.changed')).toHaveLength(1);
+    await mehmet.phone.at(school);
+    expect(await sightOf(kemal, mehmet)).toMatchObject(school);
+  });
+
+  test('what is open for an hour is not open to somebody who joins in that hour, nor afterwards', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'admin' } });
+    await mehmet.put('/shares', { mode: 'off' });
+    await mehmet.put('/shares', { temp: { mode: 'precise', until: inSome(60) } });
+    const kemal = await joinLater(kit, ayse, 'Kemal', 'elder');
+    await mehmet.phone.at(school);
+
+    expect(await sightOf(ayse, mehmet)).toMatchObject(school);
+    expect(await sightOf(kemal, mehmet)).toBe('them');
+    await kit.clock.advance('61m');
+    expect(await sightOf(kemal, mehmet)).toBe('them');
   });
 
   test('it can be ended early, and an end that has passed is refused', async () => {

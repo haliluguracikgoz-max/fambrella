@@ -1,3 +1,5 @@
+import 'package:fambrella/features/onboarding/data/steps.dart';
+
 import '../../support/app.dart';
 import 'newcomer.dart';
 
@@ -108,7 +110,11 @@ void main() {
     await tester.tap(find.text(app.l10n.onboardingApproximateMeans));
     await tester.pumpAndSettle();
     await app.press(tester, '2 kişiyle paylaş');
-    expect(server.shares, {'mehmet': 'precise', 'zeynep': 'approximate'});
+    expect(server.shares, {
+      'mehmet': 'precise',
+      'zeynep': 'approximate',
+      'ayse': 'off',
+    });
 
     expect(app.path, '/start/location');
     await app.press(tester, app.l10n.coreNotNow);
@@ -129,16 +135,70 @@ void main() {
       tester,
       app,
     ) async {
-      final server = Newcomer(app, name: 'Nermin')
-        ..invite('K7M4PX')
-        ..join();
-      await app.settings.set('user.openSharing', 'K7M4PX $familyId');
+      final server = Newcomer(app, name: 'Nermin')..join();
       await app.settings.set('user.answered', 'name');
-      await app.open(tester, path: Links.start, leadsTo: '/i/K7M4PX/sharing');
+      await app.open(tester, path: Links.start, leadsTo: Links.startSharing);
       await app.press(tester, '3 kişiyle paylaş');
       expect(server.shares, hasLength(3));
-      expect(app.path, isNot(endsWith('/sharing')));
-      expect(app.settings['user.openSharing'], isNull);
+      expect(app.path, isNot(Links.startSharing));
+    });
+
+    testApp('while the answers were on their way: the rest is asked', (
+      tester,
+      app,
+    ) async {
+      final server = Newcomer(app, name: 'Nermin')..join();
+      server.shares['mehmet'] = 'approximate';
+      await app.settings.set('user.answered', 'name');
+      await app.open(tester, path: Links.start, leadsTo: Links.startSharing);
+      expect(
+        find.text(app.l10n.onboardingApproximate),
+        findsOne,
+        reason: 'what has arrived stays',
+      );
+      await app.press(tester, '3 kişiyle paylaş');
+      expect(server.shares, {
+        'mehmet': 'approximate',
+        'ayse': 'precise',
+        'zeynep': 'precise',
+      });
+      expect(app.server.called('PUT $familyPath/shares/mehmet'), isEmpty);
+    });
+
+    testApp('and answered on another phone: nobody is asked twice', (
+      tester,
+      app,
+    ) async {
+      final server = Newcomer(app, name: 'Nermin')..join();
+      server.shares.addAll({
+        'ayse': 'off',
+        'mehmet': 'precise',
+        'zeynep': 'precise',
+      });
+      app.phone.core.lacks([Guard.location]);
+      await app.open(tester, path: Links.start, leadsTo: '/start/location');
+      expect(app.server.called('PUT $familyPath/shares/ayse'), isEmpty);
+    });
+
+    testApp('while the internet is away: the question comes later', (
+      tester,
+      app,
+    ) async {
+      final server = Newcomer(app, name: 'Nermin')..join();
+      app.phone.core.lacks([Guard.location]);
+      await app.open(tester, path: Links.start, leadsTo: Links.startSharing);
+      expect(find.text(app.l10n.coreNotNow), findsNothing);
+      app.setOnline(false);
+      await app.press(tester, '3 kişiyle paylaş');
+      expect(server.shares, isEmpty);
+      await app.press(tester, app.l10n.coreNotNow);
+      expect(app.path, '/start/location');
+
+      app.setOnline(true);
+      app.read(setupDoneProvider.notifier).finish();
+      await tester.pumpAndSettle();
+      expect(app.path, Links.home);
+      expect(find.text(app.l10n.onboardingShareOpen), findsOne);
     });
 
     testApp('between two permissions: nobody is asked twice', (
@@ -161,15 +221,119 @@ void main() {
     tester,
     app,
   ) async {
-    await app.settings.set('user.openSharing', 'K7M4PX $familyId');
+    final answers = <String, String>{};
+    app.server.on(
+      'GET $familyPath/shares',
+      (_) => sharesJson(answers: answers),
+    );
+    for (final id in everybody) {
+      app.server.on('PUT $familyPath/shares/$id', (request) {
+        answers[id] = (request.body! as Json).str('mode');
+        return null;
+      });
+    }
     await app.open(tester);
     await tester.pumpAndSettle();
     await app.press(tester, app.l10n.onboardingShareOpen);
-    expect(app.path, '/i/K7M4PX/sharing');
+    expect(app.path, Links.startSharing);
     await tester.tap(find.byTooltip(app.l10n.coreBack));
     await tester.pumpAndSettle();
     expect(app.path, Links.home);
-    expect(find.text(app.l10n.onboardingShareOpen), findsOne);
+
+    await app.press(tester, app.l10n.onboardingShareOpen);
+    // Everybody but Elif, who is paid to care.
+    await app.press(tester, '5 kişiyle paylaş');
+    expect(answers, {
+      for (final id in everybody)
+        if (id != 'ayse') id: id == 'elif' ? 'off' : 'precise',
+    });
+    expect(app.path, Links.home);
+    expect(find.text(app.l10n.onboardingShareOpen), findsNothing);
+  });
+
+  group('the question who sees me', () {
+    void question(
+      String description, {
+      required bool isOpen,
+      required Map<String, (String, {bool chosen})> mine,
+      String me = 'ayse',
+    }) => testData(description, me: me, (time, app) {
+      app.server.answer(
+        'GET $familyPath/shares',
+        listToJson([
+          for (final MapEntry(:key, value: (mode, :chosen)) in mine.entries)
+            {
+              'memberId': key,
+              'mine': {'mode': mode, 'chosen': chosen, 'temp': null},
+              'theirs': {'mode': 'precise'},
+              'visible': mode != 'off',
+            },
+        ]),
+      );
+      final open = app.container.listen(openSharingProvider, (_, _) {});
+      time.elapse(const Duration(seconds: 1));
+      expect(open.read().value, isOpen);
+    });
+
+    question(
+      'is open after joining',
+      isOpen: true,
+      mine: {
+        'mehmet': ('off', chosen: false),
+        'zeynep': ('off', chosen: false),
+        'elif': ('off', chosen: false),
+      },
+    );
+    question(
+      'stays open when only half of the answers have arrived',
+      isOpen: true,
+      mine: {
+        'mehmet': ('precise', chosen: true),
+        'zeynep': ('off', chosen: false),
+      },
+    );
+    question(
+      'is closed by "nobody", too',
+      isOpen: false,
+      mine: {'mehmet': ('off', chosen: true), 'zeynep': ('off', chosen: true)},
+    );
+    question('is not there for somebody alone', isOpen: false, mine: {});
+    question(
+      'is not there for whoever began the family',
+      isOpen: false,
+      mine: {'mehmet': ('precise', chosen: false)},
+    );
+    question(
+      'does not come back when somebody new gets my most careful answer',
+      isOpen: false,
+      mine: {
+        'mehmet': ('off', chosen: true),
+        'zeynep': ('precise', chosen: true),
+        'nermin': ('off', chosen: false),
+      },
+    );
+    question(
+      'does not come back for somebody who came while I was invisible',
+      isOpen: false,
+      mine: {
+        'mehmet': ('precise', chosen: false),
+        'nermin': ('off', chosen: false),
+      },
+    );
+    question(
+      'is never about somebody who is paid to care',
+      isOpen: false,
+      mine: {
+        'mehmet': ('precise', chosen: false),
+        'elif': ('off', chosen: false),
+      },
+    );
+    question(
+      'is there for somebody who is paid to care, too',
+      isOpen: true,
+      me: 'elif',
+      mine: {'nermin': ('off', chosen: false)},
+    );
   });
 
   testApp('a child reads that the admins are told, before saying so', (
@@ -177,9 +341,8 @@ void main() {
     app,
   ) async {
     final server = Newcomer(app, name: 'Zeynep')..join(me: 'zeynep');
-    await app.settings.set('user.openSharing', 'K7M4PX $familyId');
     await app.settings.set('user.answered', 'name');
-    await app.open(tester, path: Links.start, leadsTo: '/i/K7M4PX/sharing');
+    await app.open(tester, path: Links.start, leadsTo: Links.startSharing);
     final told = find.text(app.l10n.onboardingAdminsTold);
     expect(told, findsNothing);
 
@@ -203,10 +366,12 @@ void main() {
 
     await turn('Ayşe');
     await app.press(tester, '1 kişiyle paylaş');
-    expect(server.shares, {'mehmet': 'precise'});
-    final sent = app.server.called('PUT $familyPath/shares/ayse').single;
-    expect(sent.body, {'mode': 'off'}, reason: 'off is an answer, too');
-    expect(app.server.called('PUT $familyPath/shares/nermin'), isEmpty);
+    expect(server.shares, {
+      'mehmet': 'precise',
+      'ayse': 'off',
+      'nermin': 'off',
+    }, reason: 'off is an answer, too');
+    expect(server.shares.keys.first, 'mehmet', reason: 'off goes last');
   });
 
   testApp('everything refused still leads home', (tester, app) async {
@@ -295,7 +460,7 @@ void main() {
       await app.press(tester, app.l10n.onboardingAccept, settle: false);
       await app.isWelcomed(tester);
       expect(server.accepted, isNotNull);
-      expect(app.path, endsWith('/sharing'));
+      expect(app.path, Links.startSharing);
     });
   });
 
