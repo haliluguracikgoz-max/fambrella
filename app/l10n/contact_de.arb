@@ -1,10 +1,8 @@
 {
   "@@locale": "de",
-  "contactTitle": "Notfallkontakt",
   "contactWhat": "Diese Person bekommt bei einem SOS eine SMS, wenn es kein Internet gibt oder niemand aus der Familie antwortet. Die App braucht sie dafür nicht.",
   "contactName": "Name",
   "contactRelation": "Beziehung",
-  "contactRelationHint": "Mutter, Nachbar, Hausärztin",
   "contactAdd": "Person hinzufügen",
   "contactRemove": "Person entfernen",
   "contactRemoveAsk": "{name} entfernen?",
