@@ -42,7 +42,7 @@
   "onboardingApproximate": "Ungefährer Standort",
   "onboardingApproximateMeans": "Sieht ungefähr, wo du bist",
   "onboardingOff": "Aus",
-  "onboardingOffMeans": "Ihr seht euch beide nicht",
+  "onboardingOffMeans": "Ihr seht euch gegenseitig nicht",
   "onboardingShareSome": "{n, plural, =1{Mit 1 Person teilen} other{Mit {n} Personen teilen}}",
   "onboardingShareNone": "Weiter, ohne zu teilen",
   "onboardingLocationTitle": "Dein Standort, auch bei geschlossener App",

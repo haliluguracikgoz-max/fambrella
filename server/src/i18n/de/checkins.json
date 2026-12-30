@@ -46,6 +46,6 @@
   "notYourself": "Dir selbst kannst du diese Frage nicht stellen.",
   "tooOften": "Du hast {name} in der letzten Stunde schon dreimal gefragt. Warte etwas oder ruf an.",
   "needsHelp": "{name} braucht Hilfe. Öffne die SOS-Seite, statt zu fragen.",
-  "hides": "{name} bittet lautlos um Hilfe. Nicht anrufen, nicht schreiben, nicht nachfragen.",
+  "hides": "{name} bittet still um Hilfe. Nicht anrufen, nicht schreiben, nicht nachfragen.",
   "tooOld": "Diese Frage ist mehr als einen Tag alt."
 }
