@@ -6,18 +6,18 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 |---|---|---|---|---|---|---|---|
 | family | aile | family | famille | Familie | familia | família | العائلة |
 | member | üye | member | membre | Mitglied | miembro | membro | فرد |
-| close contact | yakın | close contact | proche de confiance | Vertrauensperson | persona de confianza | pessoa de confiança | الشخص المقرّب |
+| close contact | yakın | close contact | proche de confiance | Vertrauensperson | persona de confianza | pessoa de confiança | المقرّبون منك |
 | emergency contact | acil durum kişisi | emergency contact | contact d'urgence | Notfallkontakt | contacto de emergencia | contato de emergência | جهة اتصال الطوارئ |
 | "How are you?" | Nasılsın? | How are you? | Ça va ? | Alles gut? | ¿Cómo estás? | Tudo bem? | كيف حالك؟ |
 | "I'm OK" | İyiyim | I'm OK | Je vais bien | Mir geht's gut | Estoy bien | Estou bem | أنا بخير |
 | "I need help" | Yardım lazım | I need help | J'ai besoin d'aide | Ich brauche Hilfe | Necesito ayuda | Preciso de ajuda | أحتاج إلى مساعدة |
-| siren | siren | siren | sirène | Sirene | sirena | sirene | صفّارة الإنذار |
-| SOS, silent SOS | SOS, sessiz SOS | SOS, silent SOS | SOS, SOS silencieux | SOS, stilles SOS | SOS, SOS silencioso | SOS, SOS silencioso | نداء استغاثة، استغاثة صامتة |
+| siren | siren | siren | sirène | Sirene | sirena | sirene | صفّارة الإنذار، صفّارة |
+| SOS, silent SOS | SOS, sessiz SOS | SOS, silent SOS | SOS, SOS silencieux | SOS, stilles SOS | SOS, SOS silencioso | SOS, SOS silencioso | نداء الاستغاثة، الاستغاثة الصامتة |
 | place | yer | place | lieu | Ort | lugar | lugar | مكان |
 | arrival, departure | varış, ayrılış | arrival, departure | arrivée, départ | Ankunft, Aufbruch | llegada, salida | chegada, saída | وصول، مغادرة |
 | trip | yolculuk | trip | trajet | Weg | trayecto | trajeto | رحلة |
 | safety timer | güvenlik sayacı | safety timer | minuteur de sécurité | Sicherheits-Timer | temporizador de seguridad | temporizador de segurança | مؤقّت الأمان |
-| inactivity | hareketsizlik | inactivity | inactivité | Inaktivität | inactividad | inatividade | انعدام الحركة |
+| inactivity | hareketsizlik | inactivity | inactivité | Inaktivität | inactividad | inatividade | عدم الحركة |
 | crash detection | kaza algılama | crash detection | détection d'accident | Unfallerkennung | detección de accidentes | detecção de acidente | كشف الحوادث |
 | precise location | tam konum | precise location | position exacte | genauer Standort | ubicación exacta | localização exata | الموقع الدقيق |
 | approximate location | yaklaşık konum | approximate location | position approximative | ungefährer Standort | ubicación aproximada | localização aproximada | الموقع التقريبي |
@@ -33,7 +33,7 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | block | engelle | block | bloquer | blockieren | bloquear | bloquear | حظر |
 | main device | ana cihaz | main device | appareil principal | Hauptgerät | dispositivo principal | dispositivo principal | الجهاز الرئيسي |
 | "remind me later" | Ertele | Later | Plus tard | Später | Más tarde | Mais tarde | لاحقًا |
-| activity feed | akış | activity | activité | Aktivität | actividad | atividade | النشاط |
+| activity feed | akış | activity | activité | Aktivität | actividad | atividade | أخبار العائلة |
 | invite, join code | davet, katılma kodu | invite, join code | invitation, code d'invitation | Einladung, Einladungscode | invitación, código de invitación | convite, código de convite | دعوة، رمز الدعوة |
 
 | Language | How to address the reader |
