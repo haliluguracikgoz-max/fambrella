@@ -7,8 +7,8 @@ const kit = await createKit();
 
 /** Ayşe needs help and has left Kemal out. */
 const leftOut = new Map<string, Set<string>>();
-Object.assign(kit.ctx, {
-  emergencies: { cutOff: async (userId: string) => leftOut.get(userId) ?? new Set<string>() },
+Object.assign(kit.ctx.emergencies, {
+  cutOff: async (userId: string) => leftOut.get(userId) ?? new Set<string>(),
 });
 
 const announce = (person: TestMember, kind: 'silent' | 'sos') => ({
@@ -17,6 +17,7 @@ const announce = (person: TestMember, kind: 'silent' | 'sos') => ({
   members: [{ familyId: person.familyId, memberId: person.id }],
   kind,
   at: kit.clock.now(),
+  knownBy: null,
 });
 
 async function start(person: TestMember, without: TestMember) {
