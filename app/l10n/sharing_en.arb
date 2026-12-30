@@ -40,7 +40,7 @@
   "@sharingOffByThem": {
     "description": "Below the name of somebody whom I would let see me, but who does not share. Must fit every gender."
   },
-  "sharingSos": "In an SOS they all see you, even those switched off",
+  "sharingSos": "In an SOS they all see you, even those switched off; in a silent SOS, only the people you choose for it",
   "sharingSwitchAll": "Share my location with everybody",
   "@sharingSwitchAll": {
     "description": "Only read aloud: the switch beside the title."

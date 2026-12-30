@@ -127,20 +127,20 @@ async function catchUp(
 /** The phone's own system saw the member cross the edge of a place, perhaps a while ago. */
 export async function lookAtCrossing(ctx: Ctx, crossing: BusEvents['device.geofence']): Promise<void> {
   const { userId, placeId, kind, at, point } = crossing;
-  const [place] = await ctx.db.select().from(places).where(eq(places.id, placeId));
-  const member = (await ctx.access.memberships(userId)).find((one) => one.familyId === place?.familyId);
-  if (!place || !member || at < placedAt(place)) return;
-  await observe(ctx, member, async (scene) => {
-    const { isLost, holds, trail, stayAt, note } = scene;
-    // The phone sends its position at the same moment, and it may be stored without anybody having looked at it. What
-    // came before the crossing has to be known first.
-    await catchUp(ctx, member, scene);
-    if (isLost || !holds(at)) return;
-    // They have been seen elsewhere since: then it is too late to come in.
-    if (kind === 'enter' && lastAway(place, await trail(justAfter(at)))) return;
-    const before = await trail(plus(at, `-${MEMORY}`), at);
-    note(place, cross(place, stayAt(place), { kind, at, point }, before), later(at, ctx.clock.now()));
-  });
+  for (const member of await ctx.access.memberships(userId)) {
+    await observe(ctx, member, async (scene) => {
+      const { places: here, isLost, holds, trail, stayAt, note } = scene;
+      // The phone sends its position at the same moment, and it may be stored without anybody having looked at it.
+      // What came before the crossing has to be known first.
+      await catchUp(ctx, member, scene);
+      const place = here.find(({ id }) => id === placeId);
+      if (!place || at < placedAt(place) || isLost || !holds(at)) return;
+      // They have been seen elsewhere since: then it is too late to come in.
+      if (kind === 'enter' && lastAway(place, await trail(justAfter(at)))) return;
+      const before = await trail(plus(at, `-${MEMORY}`), at);
+      note(place, cross(place, stayAt(place), { kind, at, point }, before), later(at, ctx.clock.now()));
+    });
+  }
 }
 
 /** Nothing more was heard since they came in. */

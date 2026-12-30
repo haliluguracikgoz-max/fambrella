@@ -352,6 +352,26 @@ describe('her own phone may be in somebody else’s hands', () => {
   });
 });
 
+describe('Kemal takes her phone and writes "İyiyim"', () => {
+  test('he hears it like on any other day, Ayşe is not told that all is well', async () => {
+    const { ayse, kemal, zeynep } = await family();
+    const { id } = await silently(zeynep);
+    await kit.clock.advance('10s');
+    kit.clear();
+
+    await zeynep.post('/ok', { note: 'Evdeyim' });
+
+    expect(kit.pushes(kemal)).toMatchObject([{ title: 'Zeynep iyi', body: '“Evdeyim”' }]);
+    expect(received(ayse)).toEqual([]);
+    const feed = JSON.stringify((await ayse.get('/feed')).items);
+    expect(feed).not.toContain('Evdeyim');
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null });
+    // She is told again, because she has not reacted yet.
+    await kit.clock.advance('1m');
+    expect(alarms(ayse)).toHaveLength(1);
+  });
+});
+
 describe('somebody who is meant to know stands next to the danger', () => {
   test('their phone shows it without a sound and does not count until they answer', async () => {
     const { kemal, ayse, zeynep, can } = await family();

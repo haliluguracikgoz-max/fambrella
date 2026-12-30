@@ -30,7 +30,8 @@ function register(ctx: Ctx): void {
     for (const member of event.members) {
       // An arrival ends the view of whoever may see somebody only on the way, so first of all the trip.
       await lookAtTrip(ctx, member, event.points);
-      await lookAtPositions(ctx, member);
+      // Where somebody crossed an edge says only together with the crossing whether they come or go.
+      if (!event.ofCrossing) await lookAtPositions(ctx, member);
     }
   });
   ctx.bus.on('device.geofence', (event) => lookAtCrossing(ctx, event));

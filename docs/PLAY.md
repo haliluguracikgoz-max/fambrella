@@ -193,7 +193,7 @@ One screen, two steps. **The main sentence stays visible in both.** Step 1, Andr
 | **Main sentence** | Fambrella, uygulama kapalıyken veya kullanılmıyorken de konum verilerini toplar. Bunu şu özellikler için yapar: canlı konum, varış ve ayrılış bildirimleri, yolculuk, güvenlik sayacı, SOS, kaza algılama ve konum geçmişi. | Fambrella collects location data to enable live location, arrival and departure alerts, trips, the safety timer, SOS, crash detection and location history, even when the app is closed or not in use. |
 | Kim görür? / Who sees it? | Yalnızca konumunu paylaştığın aile üyeleri. Her biri için tam, yaklaşık veya kapalı seçersin. | Only the family members you share with. For each of them you choose precise, approximate or off. |
 | Acil durumda? / In an emergency? | SOS sırasında tüm ailen yerini görür, acil durum kişilerine SMS ile gidebilir. Yolculukta seçtiğin kişiler, güvenlik sayacın dolarsa haber verdiğimiz kişiler görür. | During an SOS your whole family sees where you are, and your emergency contacts may get it by text message. On a trip the people you choose see it, and when your safety timer runs out, the people we alert. |
-| Ne kadar saklanır? / How long is it kept? | Şifreli olarak sunucumuza gider ve 48 saat sonra silinir, Fambrella Plus ile 30 gün sonra. Yalnızca son konumun, yenisi gelene kadar en fazla 30 gün durur. Satmayız, reklam için kullanmayız. | It travels encrypted to our server and is deleted after 48 hours, with Fambrella Plus after 30 days. Only your latest position stays until there is a newer one, for 30 days at most. We don't sell it or use it for ads. |
+| Ne kadar saklanır? / How long is it kept? | Şifreli olarak sunucumuza gider ve 30 gün sonra silinir. Yalnızca son konumun, yenisi gelene kadar en fazla 30 gün durur. Satmayız, reklam için kullanmayız. | It travels encrypted to our server and is deleted after 30 days. Only your latest position stays until there is a newer one, for 30 days at most. We don't sell it or use it for ads. |
 | Last line, quiet | İstediğin zaman Koruma durumu sayfasından durdurabilirsin. | You can stop this at any time under Protection status. |
 | Buttons | Devam et · Şimdi değil | Continue · Not now |
 | **Step 2**, instead of the lines | Son adım: Açılan sayfada "{optionLabel}" seçeneğini işaretle. Böylece telefon cebindeyken de çalışır. | One last step: on the next page choose "{optionLabel}", so it also works while the phone is in your pocket. |
@@ -205,8 +205,8 @@ The English sentence follows the form that Google recommends and names **every**
 
 ### 5.2 SMS (only with `FB_SEND_SMS`)
 
-- tr: SOS veya kaza sırasında internet yoksa ya da birinin telefonu çalmıyorsa Fambrella adını, saati ve yerini SMS ile acil durum kişilerine ve ailene gönderir. Başka hiçbir şey için SMS göndermez, mesajlarını okumaz. Operatörün ücret alabilir.
-- en: If there is no internet during an SOS or a crash, or somebody's phone does not ring, Fambrella sends your name, the time and your location by text message to your emergency contacts and your family. It sends texts for nothing else and never reads your messages. Your carrier may charge for them.
+- tr: SOS veya kaza sırasında internet yoksa, birinin telefonu çalmıyorsa ya da kimse yanıt vermiyorsa Fambrella adını, saati ve yerini SMS ile acil durum kişilerine ve ailene gönderir. Başka hiçbir şey için SMS göndermez, mesajlarını okumaz. Operatörün ücret alabilir.
+- en: If there is no internet during an SOS or a crash, somebody's phone does not ring or nobody answers, Fambrella sends your name, the time and your location by text message to your emergency contacts and your family. It sends texts for nothing else and never reads your messages. Your carrier may charge for them.
 
 ### 5.3 Sound at full volume
 
@@ -220,8 +220,8 @@ The English sentence follows the form that Google recommends and names **every**
 
 ### 5.5 Health data (only with `FB_HEALTH`)
 
-- tr: İlaçlarını, kan grubunu, alerjilerini, hastalıklarını, notlarını ve ruh halini yalnızca sen istersen saklarız: sana hatırlatmak, kartını kilit ekranında göstermek ve kaçan bir dozu yakınlarına bildirmek için. Kabul ediyor musun? Vazgeçersen hepsini sileriz. Fambrella tıbbi bir cihaz değildir; sağlığınla ilgili kararlar için doktoruna danış.
-- en: We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts about a missed dose. Do you agree? If you change your mind, we delete all of it. Fambrella is not a medical device; ask your doctor about decisions on your health.
+- tr: İlaçlarını, kan grubunu, alerjilerini, hastalıklarını, notlarını ve ruh halini yalnızca sen istersen saklarız: sana hatırlatmak, kartını kilit ekranında göstermek ve kaçan bir dozu yakınlarına bildirmek için. Kabul ediyor musun? İznini geri alırsan hepsini sileriz. Fambrella tıbbi bir cihaz değildir; sağlığınla ilgili kararlar için doktoruna danış.
+- en: We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts about a missed dose. Do you agree? If you withdraw your consent, we delete all of it. Fambrella is not a medical device; ask your doctor about decisions on your health.
 - Buttons: Kabul ediyorum · Şimdi değil / I agree · Not now. Nothing is ticked beforehand.
 
 ### 5.6 Silent SOS, on its start page
