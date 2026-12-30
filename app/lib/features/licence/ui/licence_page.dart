@@ -44,8 +44,9 @@ class _LicencePageState extends ConsumerState<LicencePage> {
       }
     });
     ref.listenManual(networkProvider, (before, now) {
-      if (before?.valueOrNull == false && now.valueOrNull == true)
+      if (before?.valueOrNull == false && now.valueOrNull == true) {
         _backOnline();
+      }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
