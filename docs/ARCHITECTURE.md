@@ -38,7 +38,9 @@ We use no outside push service. Every signed-in phone keeps **one permanent conn
 
 **What rings.** Every envelope with `priority: 'critical'` sounds and fills the screen, whatever its type. Everything else obeys the phone.
 
-**Being honest about it.** The server always knows whether a phone answers right now. A person counts as reached as soon as one of their devices has confirmed. A siren or an SOS that a phone does not confirm within 10 seconds is shown as "ulaşılamıyor" to the person who needs to know, and the phone in danger sends an SMS to family members who could not be reached.
+**Being honest about it.** The server always knows whether a phone answers right now. A person counts as reached when their main device rings or when they answer on any device. A confirmation alone is not enough: a phone in a drawer confirms too. A siren or an SOS that does not ring within 10 seconds is shown as "ulaşılamıyor" to the person who needs to know, and the phone in danger sends an SMS to family members who could not be reached.
+
+**No alarm ends with nobody.** When "Yardım lazım", step 3 of a question or the alert of a safety timer has reached none of its people after 20 seconds, or none of them is in the family any more, it goes one circle further: chosen people, close contacts, whole family.
 
 **iOS later.** Apple does not let an app keep such a connection. There our server will talk directly to Apple's own push service with the same envelopes; still no Firebase.
 
@@ -101,7 +103,7 @@ app/lib/
   features/<name>/   data (dto, repository), state (providers), ui (screens, widgets), routes.dart
 ```
 
-- Reads go through a cache that keeps the last answer, so every screen opens offline with its age shown. Writes that must not be lost (messages, doses, check-ins, list items) go through the outbox with a client-made id, and the server treats a repeated id as the same request.
+- Reads go through a cache that keeps the last answer, so every screen opens offline with its age shown. Writes that must not be lost (messages, doses, check-ins, list items) go through the outbox with a client-made id, and the server treats a repeated id as the same request. Never through the outbox: "Yardım lazım", a safety timer, a trip, a siren, a question. They are sent now, or the screen says at once that it did not work.
 - The live connection only says *what changed*; providers refresh themselves. Positions, chat messages and typing carry their data.
 
 ## Security and privacy

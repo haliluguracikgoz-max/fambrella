@@ -177,8 +177,11 @@ button, a { all: unset; box-sizing: border-box; }
 .avatar > .badge.warns { background: var(--warn); color: #fff; }
 [data-theme=dark] .avatar > .badge.warns { color: var(--on-tint); }
 .avatar > .badge.sos { background: var(--sos); color: var(--on-sos); }
+.avatar > .badge.safe { background: var(--safe); color: var(--ground); }
+.avatar > .badge.plain { background: var(--ink); color: var(--ground); }
 .avatar.on-canopy > .badge { background: color-mix(in srgb, var(--on-canopy) 24%, var(--canopy)); color: var(--on-canopy); }
 .avatar.on-canopy > .badge.warns { background: #FFB964; color: var(--on-tint); }
+.avatar.on-canopy > .badge.safe { background: #4FCB9A; color: var(--on-tint); }
 .avatar.on-canopy > .badge.sos { background: var(--on-sos); color: var(--sos); }
 .stack { display: flex; }
 .stack > * { margin-inline-start: calc(var(--a)*-.24); padding: 1.5px; border-radius: 50%; background: var(--behind, var(--ground)); width: var(--a); height: var(--a); }

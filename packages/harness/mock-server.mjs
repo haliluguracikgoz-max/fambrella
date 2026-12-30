@@ -104,11 +104,15 @@ function start() {
       if (!body?.id) return bad('id');
       const again = state.sos?.id === body.id;
       state.sos = { ...(again ? state.sos : {}), ...body, startedAt: again ? state.sos.startedAt : iso(), endedAt: null };
-      return [200, { ...state.sos, responses: [] }];
+      return [200, { items: [{ ...state.sos, familyId: 'f-1', memberId: 'm-ayse', responses: [{ memberId: 'm-mehmet', delivered: false, seenAt: null, comingAt: null }] }] }];
     }
     if (method === 'POST' && /^\/device\/sos\/[^/]+\/end$/.test(p)) {
       if (state.sos) state.sos.endedAt = iso();
       return [204];
+    }
+    if (key === 'POST /device/checkins') {
+      if (!body?.id || !Array.isArray(body.memberIds)) return bad('id or memberIds');
+      return [200, { items: body.memberIds.map((toId) => ({ id: randomUUID(), kind: 'ask', fromIds: ['m-ayse'], toId, askedAt: iso(serverNow()), step: 1, state: 'open' })) }];
     }
     if (method === 'POST' && ['/device/geofence', '/device/power-off', '/device/activity', '/device/ok'].includes(p)) {
       return [204];
@@ -123,6 +127,8 @@ function start() {
     if (p === '/device/locations') return `  ${body?.points?.length ?? 0} points`;
     if (p === '/device/receipts') return `  ${(body?.items ?? []).map((i) => i.state).join(', ')}`;
     if (p === '/device/activity') return `  ${body?.kind}`;
+    if (p === '/device/checkins') return `  ${body?.memberIds?.join(', ')}`;
+    if (p === '/device/sos') return `  ${body?.kind}${body?.point ? ' with position' : ''}, SMS to ${body?.smsSentTo?.length ?? 0}`;
     if (p === '/device/actions') return `  ${body?.token}${body?.input ? ` "${body.input}"` : ''}`;
     if (p === '/device/heartbeat') return `  battery ${body?.battery?.pct}, config ${body?.configVersion}`;
     return '';
@@ -502,9 +508,10 @@ function start() {
       sos: {
         activeId: null, holdMs: 2000, serverTimeoutMs: 8000,
         smsRecipients: [{ name: 'Mehmet', phone: '+90 555 000 00 01' }, { name: 'Zeynep', phone: '+90 555 000 00 02' }],
+        silentSmsRecipients: [{ name: 'Zeynep', phone: '+90 555 000 00 02' }],
       },
       healthCard: {
-        bloodType: 'A Rh+', allergies: ['Penisilin'], conditions: ['Astım'], notes: null,
+        name: 'Ayşe', birthDate: '1984-05-17', bloodType: 'A Rh+', allergies: ['Penisilin'], conditions: ['Astım'], notes: null,
         medicines: [{ name: 'Ventolin', dose: '1 puf' }],
         contacts: [{ name: 'Mehmet', phone: '+90 555 000 00 01', relation: 'Eş' }],
       },
@@ -539,7 +546,7 @@ function start() {
       actions: kind === 'dose'
         ? [
             { id: 'taken', label: 'Aldım', kind: 'server', token: `taken-${id}` },
-            { id: 'snooze', label: 'Ertele (10 dk)', kind: 'server', token: `snooze-${id}` },
+            { id: 'snooze', label: 'Ertele', kind: 'snooze', minutes: 10 },
             { id: 'skip', label: 'Atla', kind: 'server', token: `skip-${id}` },
           ]
         : [],
@@ -568,24 +575,26 @@ function start() {
           sound: 'urgent', face: face('Mehmet', 5, true),
           actions: [{ id: 'here', label: 'Buradayım', kind: 'server', token: `siren-${sirenId}` }],
         },
-        data: { sirenId, fromName: 'Mehmet', message: 'Telefonuna bakar mısın?', ringSec: 60, answerToken: `siren-${sirenId}` },
+        data: { sirenId, round: 1, fromName: 'Mehmet', message: 'Telefonuna bakar mısın?', ringSec: 60, answerToken: `siren-${sirenId}` },
       };
     },
     'siren.stop': (o) => ({ ...base('siren.stop', 'critical', o), data: { sirenId: o.sirenId ?? '?' } }),
     'sos.start': (o) => {
       const sosId = o.sosId ?? `sos-${n()}`;
+      const silent = o.kind === 'silent';
       return {
         ...base('sos.start', 'critical', o), memberId: 'm-zeynep',
         notify: {
-          channel: 'sos', title: 'Zeynep yardım istiyor', body: 'Okul, 2 dakika önce', tag: `sos:${sosId}`, link: `/sos/${sosId}`,
+          channel: 'sos', title: silent ? 'Zeynep sessizce yardım istiyor' : 'Zeynep yardım istiyor',
+          body: silent ? 'Arama, mesaj atma. Okul, 2 dakika önce' : 'Okul, 2 dakika önce', tag: `sos:${sosId}`, link: `/sos/${sosId}`,
           sound: 'urgent', face: face('Zeynep', 3, true),
           actions: [
             { id: 'coming', label: 'Geliyorum', kind: 'server', token: `coming-${sosId}` },
-            { id: 'call', label: 'Ara', kind: 'dial', phone: '+90 555 000 00 02' },
+            ...(silent ? [] : [{ id: 'call', label: 'Ara', kind: 'dial', phone: '+90 555 000 00 02' }]),
           ],
         },
         data: {
-          sosId, name: 'Zeynep', phone: '+90 555 000 00 02', kind: 'sos', point: point(), startedAt: iso(serverNow()),
+          sosId, name: 'Zeynep', phone: silent ? null : '+90 555 000 00 02', kind: o.kind ?? 'sos', point: point(), place: 'Okul', startedAt: iso(serverNow()),
           comingToken: `coming-${sosId}`, seenToken: `seen-${sosId}`,
         },
       };
@@ -595,7 +604,7 @@ function start() {
     'sos.reach': (o) => ({
       ...base('sos.reach', 'critical', o),
       data: {
-        sosId: o.sosId ?? state.sos?.id ?? '?', reached: ['m-mehmet'], coming: [],
+        sosId: o.sosId ?? state.sos?.id ?? '?', reached: ['m-mehmet', 'm-zeynep'], seen: ['m-zeynep'], coming: [],
         unreached: [{ memberId: 'm-nermin', name: 'Nermin', phone: '+90 555 000 00 04' }],
       },
     }),
@@ -626,6 +635,25 @@ function start() {
         data: { timerId, okToken: `ok-${timerId}`, graceSec: 120 },
       };
     },
+    'timer.alert': (o) => {
+      const timerId = `timer-${n()}`;
+      return {
+        ...base('timer.alert', 'critical', o), memberId: 'm-zeynep',
+        notify: {
+          channel: 'safety', title: 'Zeynep eve varmadı', body: 'Güvenlik sayacı doldu, yanıt vermiyor', tag: `timer:${timerId}`, link: `/timers/${timerId}`,
+          sound: 'urgent', face: face('Zeynep', 3, true), actions: [{ id: 'call', label: 'Ara', kind: 'dial', phone: '+90 555 000 00 02' }],
+        },
+        data: { timerId, memberId: 'm-zeynep', name: 'Zeynep', phone: '+90 555 000 00 02', point: point(), place: null, startedAt: iso(serverNow() - 1800_000) },
+      };
+    },
+    // Critical, but no type the phone knows in particular.
+    help: (o) => ({
+      ...base('checkin.help', 'critical', o), memberId: 'm-nermin',
+      notify: {
+        channel: 'checkin', title: 'Nermin yardım istiyor', body: 'Nasılsın sorusuna "Yardım lazım" dedi', tag: `help:${n()}`, link: '/member/m-nermin',
+        sound: 'urgent', face: face('Nermin', 2), actions: [{ id: 'call', label: 'Ara', kind: 'dial', phone: '+90 555 000 00 04' }],
+      },
+    }),
     arrival: (o) => ({
       ...base('place.arrived', 'normal', o), memberId: 'm-zeynep',
       notify: {
@@ -672,6 +700,12 @@ function start() {
       if (['ttlSec', 'level', 'quiet', 'sec', 'sirenId', 'sosId', 'tag'].includes(key)) continue;
       if (key === 'reminder') {
         target.reminders = [...target.reminders, sampleReminder(Number(value), more.kind ?? 'dose')];
+        continue;
+      }
+      if (key === 'question') {
+        target.summary.question = value
+          ? { checkinId: 'c-1', fromMemberId: 'm-mehmet', fromName: 'Mehmet', askedAt: iso(), okToken: 'ok-c-1', helpToken: 'help-c-1' }
+          : null;
         continue;
       }
       if (key === 'kind') continue;
@@ -854,11 +888,14 @@ async function client(command, args) {
     else {
       console.log(`Commands for the running mock server:
   send <template> [field=value …]   siren.start siren.stop sos.start sos.update sos.end sos.reach checkin.ask timer.due
-                                    arrival chat battery config.changed live.start live.end cancel unknown
+                                    timer.alert help arrival chat battery config.changed live.start live.end cancel
+                                    unknown
                                     for example: send checkin.ask level=2      send siren.start ttlSec=5 data.ringSec=10
+                                                 send sos.start kind=silent
                                                  send siren.stop sirenId=…     send chat notify.body="Merhaba"
   config [path=value …]             change the configuration and tell the phone: config tracking.enabled=on
                                     config reminder=30 [kind=dose|event|mood|timer] plans a reminder in 30 seconds
+                                    config question=on|off    somebody waits for an answer
   faults [name=value …] | none      silence loseReceipts dropResults refuseLink revoked = on|off, http=500|hang|null,
                                     delayMs=3000, keepaliveSec=20, clockSkewSec=7200
   bye restart|replaced|revoked      end the link politely

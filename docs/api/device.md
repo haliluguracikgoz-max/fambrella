@@ -1,21 +1,22 @@
 # API: device, push, watch
 
-Used by native code with the device token. Everything here works while the app is closed.
+Used by native code with the device token. Everything here works while the app is closed. The shared rules of `core.md` hold here too: an answer with several things is `{ "items": [] }`, never a bare array.
 
 ## Calls
 
 | Call | Body | Answer |
 |---|---|---|
 | `GET /device/config` | - | `DeviceConfig` |
-| `POST /device/heartbeat` | `{at, battery: {pct, charging}, lastActivityAt, ringer, protection: {<guard>: 'ok'\|'missing'\|'unavailable'}, configVersion}` | `{configVersion, live, envelopes}` |
+| `POST /device/heartbeat` | `{at, timezone, battery: {pct, charging}, lastActivityAt, ringer: 'normal'\|'vibrate'\|'silent'\|'total_silence', protection: {<guard>: 'ok'\|'missing'\|'unavailable'}, configVersion}` | `{configVersion, live, envelopes}` |
 | `POST /device/locations` | `{points: LocPoint[] (max 200), battery}` | `{configVersion, live, envelopes}` |
 | `POST /device/geofence` | `{events: [{placeId, kind: 'enter'\|'exit', at, point}]}` | 204 |
 | `POST /device/power-off` | `{at, battery}` | 204 |
+| `POST /device/pause` | `{at, paused: boolean}` | 204. The person stopped or resumed the protection. While it is stopped the phone sends nothing else and the link is closed; the server shows `paused`, alarms nobody, starts no inactivity question and answers sirens and questions with not reachable. An SOS ends it |
 | `POST /device/activity` | `{at, kind: 'unlock'\|'steps'\|'motion'\|'app'\|'answer'}` | 204 |
-| `POST /device/sos` | `{id, kind: 'sos'\|'silent'\|'crash', at, point: LocPoint\|null, note: string\|null, smsSentTo: string[]}` | `[Sos]`, one for every family of the user, all with this id; sent again with the same id it only adds what is new. `kind: 'sos'` after `silent` makes it loud: everybody is alerted anew. Loud never becomes silent. When `responses` is empty everywhere there is nobody the server could tell: the phone sends the SMS at once |
-| `POST /device/sos/:id/end` | `{reason: 'safe'\|'mistake'}` | 204 |
+| `POST /device/sos` | `{id, kind: 'sos'\|'silent'\|'crash', at, point: LocPoint\|null, note: string\|null, smsSentTo: string[]}` | `{items: Sos[]}`, one for every family of the user, all with this id; sent again with the same id it only adds what is new. `kind: 'sos'` after `silent` makes it loud: everybody is alerted anew. Loud never becomes silent. Another id while one is still open belongs to the same emergency: the answer carries the id that was there first, and everybody is alerted anew. When `responses` is empty everywhere there is nobody the server could tell: the phone sends the SMS at once |
+| `POST /device/sos/:id/end` | `{reason: 'safe'\|'mistake'}` | 204. The phone has asked for its own lock before, if it has one |
 | `POST /device/ok` | `{at}` | sends "İyiyim" to every family of the user, answers open questions |
-| `POST /device/checkins` | `{id, memberIds}` | asks "Nasılsın?", for the watch; `[Checkin]` |
+| `POST /device/checkins` | `{id, memberIds}` | asks "Nasılsın?", for the watch; `{items: Checkin[]}` |
 | `POST /device/actions` | `{token, at, input?}` | `{ok: true, message?}`; repeating is harmless; 410 `gone` when it is too late. A token only works from a device of the person it was made for |
 | `POST /device/receipts` | `{items: [{id, state: 'delivered'\|'shown'\|'ringing'\|'answered'\|'failed', at}]}` | 204 |
 | `GET /device/ws` | WebSocket, same header | the link, see below |
@@ -28,7 +29,8 @@ LocPoint = { at, lat, lng, accuracy, speed: number|null, heading: number|null, a
 DeviceConfig = {
   version: number, serverTime, lang,
   owner: { userId, displayName, families: [{ familyId, familyName, memberId, role, simpleMode }] },
-  tracking: { enabled: boolean, movingIntervalSec: 45, movingDistanceM: 75, stillHeartbeatMin: 15,
+  tracking: { enabled: boolean,           // also while a trip, a safety timer or an SOS runs, even if nobody can see the person
+              movingIntervalSec: 45, movingDistanceM: 75, stillHeartbeatMin: 15,
               viewerCount: number,        // people who can see the position now, also approximately or through a trip, a timer
                                           // or an SOS; a silent SOS does not change it
               live: { until, intervalSec } | null },
@@ -51,7 +53,7 @@ Reminder = { id, at, kind: 'dose'|'event'|'mood'|'timer', title, body, channel, 
 
 Summary = {
   updatedAt, familyId, familyName, meId,
-  members: [{ memberId, name, colorIndex, photoUrl, state: 'ok'|'low_battery'|'unreachable'|'off'|'sos'|'hidden',
+  members: [{ memberId, name, colorIndex, photoUrl, state: 'ok'|'low_battery'|'unreachable'|'off'|'paused'|'sos'|'hidden',
               placeName, since, lastSeenAt, battery: { pct, charging } | null, phone }],
               // placeName and since only if exactly visible; 'sos' only for those who may know of it
   question: { checkinId, fromMemberId: string|null, fromName, askedAt, okToken, helpToken } | null,
@@ -67,7 +69,9 @@ Summary = {
 
 **Clock.** Times from a phone that lie more than 2 minutes ahead of the server count as now. Otherwise one phone with a wrong clock would pin its person to the map.
 
-**Calls arrive at least once.** The phone queues what must not be lost and sends it again until it has an answer, over the link or over HTTP, so every call can come twice. `ok`, `power-off` and `activity` are the same call when `at` is the same, `geofence` with `at` and `placeId`, a position with its `at`; the others carry an id or a token. Only a 4xx with our error body ends a queued call. Any other answer, such as the host's own 404 page while the server restarts, is tried again.
+**Calls arrive at least once.** The phone queues what must not be lost and sends it again until it has an answer, over the link or over HTTP, so every call can come twice. `ok`, `power-off` and `activity` are the same call when `at` is the same, `geofence` with `at` and `placeId`, a position with its `at`; the others carry an id or a token. Only a 4xx with our error body ends a queued call. Any other answer, such as the host's own 404 page while the server restarts, is tried again. One button is different: the one with the id `help` ("Yardım lazım"). Without an answer after `serverTimeoutMs` the phone starts an SOS.
+
+**Activity is what the person does.** An `unlock` counts only when the lock screen was really showing before and none of our own alerts had just turned the screen on. With the lock screen set to "none" Android reports an unlock at every wake-up, also for a ringing phone nobody picks up.
 
 **Changing the configuration.** The version goes up only when something in it really changed. Changes that matter now (tracking, live, geofences, SOS, reminders, a question, a person's `state`) are announced with `config.changed`. When only place, battery or age in `summary` changed, the version goes up at most every 10 minutes and is not announced; the phone sees it with its next sign of life. Otherwise every step of one person would make every phone of the family fetch everything.
 
@@ -81,7 +85,7 @@ One WebSocket per signed-in phone, open day and night. There is no other push pa
 
 ```ts
 // phone to server
-{ type: 'hello', v: 1, network: 'wifi'|'cellular'|'other', keepaliveSec, configVersion, battery, protection }   // first frame, within 10 s
+{ type: 'hello', v: 1, network: 'wifi'|'cellular'|'other', keepaliveSec, configVersion, timezone, battery, protection }   // first frame, within 10 s
 { type: 'receipts', items: [{ id, state, at }] }
 { type: 'call', id, method, path, body }        // any call from the table above, path as written there ('/device/heartbeat'), so that one radio wake-up serves everything
 { type: 'network', network, keepaliveSec }      // conditions changed
@@ -96,7 +100,8 @@ One WebSocket per signed-in phone, open day and night. There is no other push pa
 ```
 
 - **Keep-alive.** Only the server pings, with a text frame and not with a protocol ping (HTTP libraries hide those from the app), every `keepaliveSec` (60 to 900, the phone asks, 240 to start). No pong within 20 s: the connection is dead and the phone is not reachable now. The phone checks by an alarm that a ping arrived within `keepaliveSec` + 60 s and otherwise connects again. It raises the interval step by step up to 600 while a network allows it and remembers the result per kind of network. A due sign of life travels right after a ping.
-- **Confirming.** The phone sends the receipt `delivered` within 2 s of an envelope, before showing it. Without it the server sends once more after 5 s; after 10 s it closes the connection and counts the phone as not reachable. An envelope waits on the server until it is confirmed or expired. A repeated id is confirmed again and otherwise ignored.
+- **Confirming.** The phone writes an envelope to disk, sends the receipt `delivered` within 2 s and then shows it; after a restart of the app it shows what it had stored and not shown. Without it the server sends once more after 5 s; after 10 s it closes the connection and counts the phone as not reachable. An envelope waits on the server until it is confirmed or expired. A repeated id is confirmed again and otherwise ignored.
+- **Reached.** `delivered` only says that a phone has it. For every `critical` envelope the phone also sends, within 3 s, `ringing` when the sound really plays or `failed` when it cannot (total silence, no permission). A person counts as reached when their main device reports `ringing` (`shown` for an envelope that is not critical or is `quiet`) or when they answered on any device.
 - **One connection per device.** A new one replaces the old one (`bye: replaced`). A device token that is no longer valid gets 401 when connecting and `bye: revoked` with close code 4401 on an open connection.
 - **Clock.** The phone compares `serverTime` with its own clock and corrects `at` and `expiresAt` by the difference, so that a wrong clock never makes an emergency look expired.
 - **Coming back.** After 1, 2, 5, 10, 30, 60 s, then every 2 minutes while the phone is awake, each with some chance added; at once when the network, the screen, the charger or the movement state changes.
@@ -127,9 +132,9 @@ Texts arrive ready in the receiver's language. Native code shows `notify` as it 
 |---|---|---|
 | `siren.start` | `{sirenId, round: 1..3, fromName, message, ringSec, answerToken}` | siren at full volume, full-screen card, receipts `ringing` and `answered`. The server sends it again 2 and 4 minutes later to whoever has not answered. The receipt `answered` and the token count as the same answer |
 | `siren.stop` | `{sirenId}` | stop |
-| `sos.start` | `{sosId, name, phone, kind, point, place: string\|null, startedAt, comingToken, seenToken}` | SOS sound, full-screen card with map, call, "Geliyorum", emergency number. For `silent`: `phone` is null, no call button, first of all "arama, mesaj atma" |
+| `sos.start` | `{sosId, name, phone, kind, quiet: boolean, point, place: string\|null, startedAt, comingToken, seenToken}` | SOS sound, full-screen card with map, call, "Geliyorum", emergency number. For `silent`: `phone` is null, no call button, first of all "arama, mesaj atma". With `quiet` the card comes without sound and vibration, receipt `shown` |
 | `sos.update`, `sos.end` | `{sosId, point}` / `{sosId, reason}` | update or close the card |
-| `sos.reach` | `{sosId, reached: memberId[], seen: memberId[], coming: memberId[], unreached: [{memberId, name, phone}]}` | only to the phone in danger, first after 10 s, then on every change: show who knows; after 20 s send the SOS SMS to the unreached ones who have a phone number. During a silent SOS it lists only the people who were meant to get it |
+| `sos.reach` | `{sosId, reached: memberId[], seen: memberId[], coming: memberId[], unreached: [{memberId, name, phone}]}` | only to the phone in danger, first after 10 s, then on every change: show who knows; for the SMS see below. During a silent SOS it lists only the people who were meant to get it |
 | `checkin.ask` | `{checkinId, level: 1..2, okToken, helpToken}` | level 2 uses the alarm channel and full screen |
 | `timer.due` | `{timerId, okToken, graceSec}` | loud reminder until answered |
 | `timer.alert` | `{timerId, memberId, name, phone, point, place, startedAt}` | to the chosen people when nobody answered: critical, with map and call |
@@ -137,9 +142,11 @@ Texts arrive ready in the receiver's language. Native code shows `notify` as it 
 | `live.start`, `live.end` | `{until, intervalSec}` | change the reporting pace |
 | `cancel` | `{tag}` | remove a notification |
 
-**Critical.** Any other envelope with `priority: 'critical'` rings like an SOS and fills the screen, with a card made of `notify`; "Yardım lazım" to the close contacts is one. Everything else is an ordinary notification. Critical are only `siren.start`, `sos.start`, "Yardım lazım", `timer.alert`, and for the person's own phone `timer.due` and `checkin.ask` level 2. Steps 3 and 4 of an unanswered question are `high`.
+**Critical.** Any other envelope with `priority: 'critical'` rings like an SOS and fills the screen, with a card made of `notify`; "Yardım lazım" to the close contacts is one. Everything else is an ordinary notification. Critical are only `siren.start`, `sos.start`, "Yardım lazım", `timer.alert`, and for the person's own phone `timer.due` and `checkin.ask` level 2. Steps 3 and 4 of an unanswered question are `high`, but step 4 is critical for the close contacts.
 
-**During a silent SOS** the devices of the person get only `config.changed`, `live.start`, `live.end`, `sos.reach` and `cancel`, all without `notify`. Everything else waits until it is over, also on their other devices. Their own `summary` and `state` say nothing about it; only `sos.activeId` does.
+**When the phone sends SMS.** To everybody in `smsRecipients` (`silentSmsRecipients` for a silent SOS): when the server has not answered after `serverTimeoutMs` or has refused, when there is nobody it could tell, and when 20 s after the start no `sos.reach` has come or it names nobody as reached. If some were reached, 20 s after the start only to the `unreached` who have a number, and not at all for a silent SOS, because a sent SMS stays in the message list of the phone. Every number once per SOS. When no SMS can go out either, the screen says plainly that nobody knows yet and offers the emergency number.
+
+**During a silent SOS** the devices of the person get only `config.changed`, `live.start`, `live.end`, `sos.reach` and `cancel`, all without `notify`. Everything else waits until it is over, also on their other devices. Their own `summary` and `state` say nothing about it; only `sos.activeId` does, on the device it was started on.
 
 Notification channels: `sos`, `siren`, `checkin`, `safety`, `arrivals`, `meds`, `chat`, `calendar`, `lists`, `mood`, `family`, `service` (ongoing), `health` (lock-screen card).
 
@@ -153,5 +160,6 @@ The watch talks only to the phone, through the Wear Data Layer. The phone side (
 
 - Data item `/summary`: the `Summary` above plus `{lang, emergencyNumber}`, updated whenever it changes.
 - Messages watch → phone: `/refresh`, `/ok`, `/ask {memberId}`, `/answer {token}`, `/sos/start {id, kind, at}`, `/sos/end {id, reason}`, `/siren/answer {token}`, `/open {link}`. Each is answered with `/result {requestId, ok, message}`. `/ask` becomes `POST /device/checkins`.
-- Messages phone → watch: `/alert` with the envelope for `siren.start`, `sos.start`, `sos.end`, `checkin.ask`, `timer.due`, and `/alert/end {tag}`.
+- `/sos/end` works only on a watch with a screen lock of its own (it locks when taken off); any other says "Telefondan bitir".
+- Messages phone → watch: `/alert` with the envelope for everything `critical`, for `sos.end` and `checkin.ask`, and `/alert/end {tag}`.
 - Capabilities: `fambrella_phone`, `fambrella_watch`.

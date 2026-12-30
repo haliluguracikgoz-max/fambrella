@@ -1,0 +1,46 @@
+{
+  "name": "@fambrella/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node ../tool/pg.mjs start && node scripts/db.ts push && node --watch src/main.ts",
+    "start": "node src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "lint": "oxlint --type-aware && prettier --check .",
+    "format": "oxlint --type-aware --fix && prettier --write .",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "db:push": "node scripts/db.ts push",
+    "db:reset": "node scripts/db.ts reset",
+    "db:migration": "node scripts/db.ts migration",
+    "db:migrate": "node scripts/db.ts migrate"
+  },
+  "dependencies": {
+    "@fastify/multipart": "^10.1.10",
+    "@fastify/websocket": "^11.3.8",
+    "aws4fetch": "^1.0.20",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.10",
+    "intl-messageformat": "^13.0.0",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "drizzle-kit": "^0.31.11",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
