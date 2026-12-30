@@ -195,4 +195,34 @@ void main() {
         .position;
     expect(position.maxScrollExtent, greaterThanOrEqualTo(0));
   });
+
+  group('the words of a message', () {
+    /// Whether they are as large as a title, and not like a heading.
+    Future<bool> areTitle(WidgetTester tester, Widget page) async {
+      await pumpFb(tester, (_) => page);
+      final words = find.text('Henüz yok');
+      final type = tester.element(words).type;
+      final size = tester.widget<Text>(words).style?.fontSize;
+      expect(size, isIn([type.title.fontSize, type.heading.fontSize]));
+      return size == type.title.fontSize;
+    }
+
+    const message = FbEmpty(title: 'Henüz yok');
+
+    testWidgets('are the title of a page that has none', (tester) async {
+      expect(await areTitle(tester, const FbPage(body: message)), isTrue);
+    });
+
+    testWidgets('stand below the title of the page', (tester) async {
+      const page = FbPage(title: 'Listeler', body: message);
+      expect(await areTitle(tester, page), isFalse);
+    });
+
+    testWidgets('are a title in a sheet only when it says so', (tester) async {
+      const sheet = FbSheet(children: [message]);
+      expect(await areTitle(tester, sheet), isFalse);
+      const alone = FbTitleAbove(isThere: false, child: sheet);
+      expect(await areTitle(tester, alone), isTrue);
+    });
+  });
 }
