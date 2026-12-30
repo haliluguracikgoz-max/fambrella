@@ -288,13 +288,18 @@ export async function endTimerWithOk(ctx: Ctx, me: Member, at: Date): Promise<st
   });
 }
 
-/** Twelve hours after the alert, or when the person has left the family: it ends without an "İyiyim". */
-export async function giveUp(ctx: Ctx, timer: Timer): Promise<void> {
+/**
+ * Twelve hours after the alert, or when the person has left the family: it ends without an "İyiyim". `quietly`: they
+ * have deleted their account, so nothing more is written down about them.
+ */
+export async function giveUp(ctx: Ctx, timer: Timer, { quietly = false } = {}): Promise<void> {
   const person = (await ctx.access.everybody(timer.familyId)).find(({ id }) => id === timer.memberId);
   if (!person) throw new Error('A timer without a person');
   const isAlerted = timer.status === 'alerted';
   await finish(ctx, person, timer, isAlerted ? 'alerted' : 'cancelled');
-  if (isAlerted) await tellOver(ctx, timer, person, await listeners(ctx, person, toldIds(timer)));
+  if (isAlerted && !quietly) {
+    await tellOver(ctx, timer, person, await listeners(ctx, person, toldIds(timer)));
+  }
 }
 
 /** An SOS says it louder and takes over. `knownBy`: only they know of it, for everybody else the alert goes on. */

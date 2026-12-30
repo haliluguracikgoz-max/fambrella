@@ -26,16 +26,22 @@ const modeAt = (setting: Setting, at: Date): ShareMode => settingAt(setting, at)
 /**
  * What a change takes away, now or later. A setting only changes at its ends, so these moments are all there is to
  * look at. Looking only at now would miss "off for good, but exact for the next minute".
+ *
+ * Whoever joins shares nothing until they have answered for each person, because nobody is known to them before. So
+ * the first answer is held against exact sharing, or the admins would never hear that a child does not want them to
+ * see it.
  */
 function limitOf(before: Setting, after: Setting, now: Date): Limit | null {
-  const ends = [before.tempUntil, after.tempUntil].filter((end) => end !== null).filter((end) => end > now);
-  for (const at of [now, ...ends.toSorted((a, b) => a.getTime() - b.getTime())]) {
-    const [was, is] = [modeAt(before, at), modeAt(after, at)];
-    if (is === was || mostCareful([was, is]) !== is) continue;
-    const { tempUntil } = after;
-    return { mode: is, until: tempUntil && at < tempUntil ? tempUntil : null };
-  }
-  return null;
+  const isFirstAnswer = after.modeChosen && !before.modeChosen;
+  const { tempUntil } = after;
+  const ends = [before.tempUntil, tempUntil].filter((end) => end !== null).filter((end) => end > now);
+  const limits = [now, ...ends].flatMap((at) => {
+    const [was, is] = [isFirstAnswer ? 'precise' : modeAt(before, at), modeAt(after, at)];
+    return is !== was && mostCareful([was, is]) === is ? [{ at, mode: is }] : [];
+  });
+  if (limits.length === 0) return null;
+  const isForNow = tempUntil !== null && limits.every(({ at }) => at < tempUntil);
+  return { mode: mostCareful(limits.map(({ mode }) => mode)), until: isForNow ? tempUntil : null };
 }
 
 /** A child may limit an admin, but not in silence: every admin hears of it. See `docs/FEATURES.md` 1. */
@@ -53,7 +59,8 @@ export async function tellAdmins(ctx: Ctx, child: Member, before: Settings, afte
 
   const { id: memberId, familyId, displayName: name } = child;
   const names = admins.filter((admin) => limits.has(admin.id)).map((admin) => admin.displayName);
-  const tell = (to: string[], title: Text, body: Text, { until }: Limit) =>
+  /** Every admin who sees less keeps a notification of their own: a child may limit them one after the other. */
+  const tell = (to: string[], who: string[], title: Text, body: Text, { until }: Limit) =>
     ctx.notify({
       type: 'share.limited',
       familyId,
@@ -62,7 +69,7 @@ export async function tellAdmins(ctx: Ctx, child: Member, before: Settings, afte
       channel: 'family',
       title,
       body: until ? { key: 'sharing.forNow', params: { what: body, end: endOf(until, now) } } : body,
-      tag: `share:${memberId}`,
+      tag: `share:${memberId}:${who.join('+')}`,
       link: `/member/${memberId}`,
       data: { memberId },
     });
@@ -71,7 +78,7 @@ export async function tellAdmins(ctx: Ctx, child: Member, before: Settings, afte
     const isOff = limit.mode === 'off';
     const title: Text = { key: isOff ? 'sharing.off' : 'sharing.approximate', params: { name } };
     const body: Text = { key: isOff ? 'sharing.offForYou' : 'sharing.approximateForYou', params: { name } };
-    await tell([id], title, body, limit);
+    await tell([id], [id], title, body, limit);
   }
   // One request changes everybody in the same way, so what is true of the first is true of all.
   const body = first.mode === 'off' ? 'sharing.offForOthers' : 'sharing.approximateForOthers';
@@ -79,7 +86,8 @@ export async function tellAdmins(ctx: Ctx, child: Member, before: Settings, afte
   if (others.length === 0) return;
   await tell(
     others,
-    { key: 'sharing.changed', params: { name } },
+    [...limits.keys()],
+    { key: 'sharing.limited', params: { name } },
     { key: body, params: { name, names: names.join(', ') } },
     first,
   );

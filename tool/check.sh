@@ -1,0 +1,42 @@
+#!/bin/bash
+# Checks the last commit of this branch on GitHub's machines and waits for the answer. Costs this PC nothing.
+#
+#   bash tool/check.sh server     types, lint, all tests of the server, the virtual phones
+#   bash tool/check.sh app        analyzer, format, all tests of the app and of the phone packages
+#   bash tool/check.sh all        both at the same time
+#   bash tool/check.sh app shots  also brings the pictures to app/build/shots
+#
+# It pushes to `check/<branch>/<what>` and removes that branch again. The repository is public: only commit what may
+# be seen. Exit code 0 only when everything is green, otherwise what failed is printed and where the whole log lies.
+set -u
+what=${1:?server, app or all}
+case $what in server | app | all) ;; *) echo "server, app or all" >&2; exit 2 ;; esac
+cd "$(git rev-parse --show-toplevel)" || exit 2
+[ -z "$(git status --porcelain -uno)" ] || echo "note: only what is committed is checked"
+sha=$(git rev-parse HEAD)
+name=$(git symbolic-ref --short -q HEAD || echo "detached-${sha:0:8}")
+branch=check/$name/$what
+repo=$(git remote get-url origin | sed -E 's#(\.git)?$##; s#^.*github\.com[:/]##')
+
+git push --quiet --force --no-verify origin "$sha:refs/heads/$branch" 2>&1 | grep -v '^remote:' >&2
+trap 'git push --quiet --no-verify origin --delete "refs/heads/$branch" >/dev/null 2>&1' EXIT
+
+ask() { gh run list --repo "$repo" --branch "$branch" --commit "$sha" --limit 1 --json databaseId,status,conclusion --jq '.[] | "\(.databaseId) \(.status) \(.conclusion)"' 2>/dev/null; }
+run='' status='' conclusion=''
+for ((i = 0; i < 180; i++)); do
+  read -r run status conclusion <<<"$(ask)"
+  [ "$status" = completed ] && break
+  sleep 20
+done
+[ "$status" = completed ] || { echo "no answer after an hour: https://github.com/$repo/actions" >&2; exit 3; }
+
+echo "$conclusion ${sha:0:7} https://github.com/$repo/actions/runs/$run"
+gh run view "$run" --repo "$repo" --json jobs --jq '.jobs[] | select(.conclusion != "skipped") | .name as $job | .steps[] | select(.conclusion != "success" and .conclusion != "skipped") | "\($job): \(.name) \(.conclusion)"'
+if [ "$conclusion" != success ]; then
+  log=$(mktemp -d)/${what}.log
+  gh run view "$run" --repo "$repo" --log-failed 2>/dev/null | cut -f2- | sed -E 's/[0-9T:.-]{20,}Z //; s/(\x1b|\^\[)\[[0-9;]*m//g' >"$log"
+  grep -E 'error TS|error -|error •|warning -|warning •| FAIL |AssertionError|Expected:|  Actual:|\[E\]|^[^ ]+\sChanged |not ok |✖|Tests  |Test Files|tests failed|##\[error\]' "$log" | cut -c1-300 | sort -u | head -n 80
+  echo "everything: $log"
+fi
+if [ "${2:-}" = shots ]; then rm -rf app/build/shots && gh run download "$run" --repo "$repo" --name shots --dir app/build/shots && echo "pictures: app/build/shots"; fi
+[ "$conclusion" = success ]
