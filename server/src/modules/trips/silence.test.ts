@@ -62,6 +62,11 @@ async function call({ zeynep, ayse }: Family): Promise<() => Promise<void>> {
   };
 }
 
+/** Lists of people stand in the order of their ids, which are random. */
+const byName = (key: string, value: unknown) =>
+  ['followerIds', 'firstIds', 'told'].includes(key) && Array.isArray(value)
+    ? value.map((person) => JSON.stringify(person)).toSorted()
+    : value;
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 
 /** Everything Mehmet can find out about Zeynep, with names instead of ids. */
@@ -73,26 +78,30 @@ async function found({ mehmet, zeynep, ayse, home, school }: Family) {
     ]),
   );
   const plain = <T>(value: T): T =>
-    JSON.parse(JSON.stringify(value).replaceAll(UUID, (id) => names.get(id) ?? 'id'));
+    JSON.parse(
+      JSON.stringify(value).replaceAll(UUID, (id) => names.get(id) ?? 'id'),
+      byName,
+    );
   const { items: trips } = await mehmet.get('/trips');
   const ways: unknown[] = [];
   for (const { id } of trips) ways.push(await mehmet.get(`/trips/${id}/way`));
   const [viewer, person] = [await mehmet.me(), await zeynep.me()];
   const events = kit
     .events(mehmet)
-    // What it says is compared below.
-    .filter(({ type }) => type !== 'presence.changed')
+    // What they lead to is compared below. How often a question changes also depends on Ayşe's phone.
+    .filter(({ type }) => type !== 'presence.changed' && type !== 'checkin.changed')
     .map(({ type, data }) => JSON.stringify(plain({ type, data })));
   return plain({
     trips,
     ways,
     active: await mehmet.get('/trips', { status: 'active' }),
     today: (await mehmet.get('/today')).trips,
+    questions: (await mehmet.get('/checkins', { state: 'recent' })).items,
     visits: await mehmet.get('/place-events', { memberId: zeynep.id }),
     presence: (await ctx.presence.of(viewer, [person])).get(zeynep.id),
     position: await ctx.positions.current(viewer, [person]),
     way: await ctx.positions.trail(viewer, person, new Date(0), clock.now()),
-    told: kit.pushes(mehmet).map(({ title, body, notify }) => ({ title, body, tag: notify?.tag })),
+    pushes: kit.pushes(mehmet).map(({ title, body, notify }) => ({ title, body, tag: notify?.tag })),
     woken: mehmet.phone.received.map(({ type }) => type),
     events: events.toSorted(),
   });
@@ -135,7 +144,7 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
     await go(both, [walk(60, 0), drive(700, 0)], HOME);
     const before = await compare();
     expect(before.trips).toMatchObject([{ status: 'active', silentSince: null }]);
-    expect(before.told.map(({ title }) => title)).toContain('Zeynep evden çıktı');
+    expect(before.pushes.map(({ title }) => title)).toContain('Zeynep evden çıktı');
 
     const end = await call(sos);
     await lost.zeynep.phone.offline();
@@ -149,7 +158,7 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
     await go([sos.zeynep], [lie(1500)], SCHOOL);
     const late = await compare();
     expect(late.trips).toMatchObject([{ status: 'late' }]);
-    expect(late.told.at(-1)).toMatchObject({ title: 'Zeynep gecikti' });
+    expect(late.pushes.at(-1)).toMatchObject({ title: 'Zeynep gecikti' });
     expect(late.visits.items.map(({ kind }: { kind: string }) => kind)).toEqual(['exit']);
 
     await comeBack(end, SCHOOL);
@@ -157,7 +166,7 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
     await go(both, [lie(900)], SCHOOL);
     const after = await compare();
     expect(after.trips).toMatchObject([{ status: 'arrived', endedAt: at }]);
-    expect(after.told.at(-1)).toMatchObject({ title: 'Zeynep okula vardı' });
+    expect(after.pushes.at(-1)).toMatchObject({ title: 'Zeynep okula vardı' });
     expect(after.presence).toMatchObject({ place: { name: 'Okul', since: at } });
     expect(after.visits.items[0]).toMatchObject({ kind: 'enter', at });
     // She herself reads the truth, and once.
@@ -180,7 +189,7 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
     const after = await compare();
     expect(after.trips).toMatchObject([{ status: expect.stringMatching(/active|late/) }]);
     expect(after.visits.items).toHaveLength(1);
-    expect(after.told.filter(({ title }) => title.includes('okul') && title.includes('vardı'))).toEqual([]);
+    expect(after.pushes.filter(({ title }) => title.includes('okul') && title.includes('vardı'))).toEqual([]);
   });
 
   test('also when she leaves home and comes back, or stays away', async () => {
@@ -204,7 +213,7 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
     await go(both, [walk(60, 0), lie(600)], moved(HOME, 900, 0));
     const after = await compare();
     expect(after.visits.items).toMatchObject([{ kind: 'exit', at }]);
-    expect(after.told.at(-1)).toMatchObject({ title: 'Zeynep evden çıktı' });
+    expect(after.pushes.at(-1)).toMatchObject({ title: 'Zeynep evden çıktı' });
   });
 
   test('also when she ends the trip meanwhile: he hears of it afterwards', async () => {
@@ -227,7 +236,7 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
     await comeBack(end, moved(HOME, 700, 0), () => lost.zeynep.post(`/trips/${theirs.id}/end`));
     const over = await compare();
     expect(over.trips).toMatchObject([{ status: 'ended', endedAt: clock.now().toISOString() }]);
-    expect(over.told.filter(({ title }) => title === 'Zeynep yolculuğu bitirdi')).toHaveLength(1);
+    expect(over.pushes.filter(({ title }) => title === 'Zeynep yolculuğu bitirdi')).toHaveLength(1);
     await clock.advance('5h');
     for (const { phone } of both) await phone.beat();
     await compare();
@@ -248,7 +257,7 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
     }
     const closed = await compare();
     expect(closed.trips).toMatchObject([{ status: 'ended', endedBy: 'time' }]);
-    expect(closed.told.at(-1)?.body).toMatch(/olunca kapandı, varış görülmedi$/);
+    expect(closed.pushes.at(-1)?.body).toMatch(/olunca kapandı, varış görülmedi$/);
     await comeBack(end, HOME);
     await go(both, [lie(600)], HOME);
     expect((await compare()).trips).toEqual(closed.trips);

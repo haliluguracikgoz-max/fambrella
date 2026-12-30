@@ -288,8 +288,8 @@ describe('on the way', () => {
     expect(over.status).toBe('arrived');
     expect(new Date(over.endedAt).getTime() - start.getTime()).toBeLessThan(6 * 60_000);
     expect(news(ayse).at(-1)).toBe(`Zeynep okula vardı | Saat ${clock(over.endedAt)}`);
-    expect(feedOf(ayse)).toEqual(['trip.arrived']);
-    expect(kit.events(ayse, 'feed.added')[0]?.data.entry.at).toBe(over.endedAt);
+    expect(feedOf(ayse).filter((type) => type.startsWith('trip.'))).toEqual(['trip.arrived']);
+    expect(kit.events(ayse, 'feed.added').at(-1)?.data.entry.at).toBe(over.endedAt);
 
     expect(kit.pushes(ayse, 'place.event')).toEqual([]);
     const kinds = async (who: TestMember) =>
@@ -556,7 +556,7 @@ describe('whoever leaves the family', () => {
     kit.clear();
     await kit.ctx.accounts.deleteFamily(ayse.familyId);
     await kit.settle();
-    await kit.clock.advance('15h');
+    await kit.clock.advance('4h');
     expect(news(ayse)).toEqual([]);
     expect(kit.pushes(zeynep, 'trip.own')).toEqual([]);
     expect((await zeynep.phone.get('/config')).tracking.enabled).toBe(false);

@@ -24,7 +24,7 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
 
 ## Trips
 - `GET /trips?status=active&memberId=` (paged, newest first), `GET /trips/:id`, `POST /trips` `{ id, dest: { placeId } | { name?, lat, lng }, followerIds, dueAt? }`, `POST /trips/:id/end`. The traveller and the followers know of a trip, for everybody else it is 404. Only the traveller ends it, a follower gets 403
-- At least one follower besides oneself, `dueAt` within 12 h, otherwise 400. One trip at a time: a second one is 409 `conflict` with `details.tripId`. A trip is started now or visibly not, never later from a queue
+- At least one follower besides oneself, `dueAt` within 12 h, otherwise 400. One trip at a time: a second one is 409 `conflict` with `details.tripId`. A trip is started now or visibly not, never later from a queue. A suspended account may start one, because it protects, but not with words of its own (`dest.name`, 403)
 - `POST /trips/estimate` `{ dest }` → `{ etaAt, remainingM }`: what the trip would say if it began now, for "18:55 gibi" beside a place. Both null when the phone has not said within the last hour where it is. A `POST`, because positions do not belong into addresses, which end up in logs
 - `GET /trips/:id/way` → `{ points: [[tSec, lat, lng, accuracy]] }`, the way so far, as far as the caller may see it
 - `Trip = { id, memberId, dest: { placeId: string|null, name, kind, lat, lng, radiusM }, followerIds, status: 'active'|'late'|'arrived'|'ended', startedAt, dueAt, awaitedAt, etaAt, remainingM, silentSince, checkinId, endedAt, endedBy: 'traveller'|'nobody'|'time'|null }`
@@ -32,9 +32,9 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
   - `etaAt` is reckoned without a map service, from the distance, how the traveller moves and how they got along so far. It is always a full five minutes, changes only when it is clearly off, and is null like `remainingM` until the phone has said where it is. `remainingM` is by road, roughly: in steps of 100 m, from 3 km on whole kilometres. Whoever ended a trip had this far to go
   - `awaitedAt` is `dueAt`, or without one the `etaAt` as it stood ten minutes after the start. Being late counts from it: `late` 15 min after. 3 h after it the server ends the trip (`endedBy: 'time'`) and tells traveller and followers; without it 12 h after `startedAt`. `status=active` includes `late`
   - `silentSince` is the time of the last position, once nothing was heard for 10 min; null for the traveller
-  - `checkinId` is the question whether they are OK (`GET /checkins/:id`), asked when they are late
+  - `checkinId` is the question whether they are OK (`GET /checkins/:id`), asked when they are late. An "İyiyim" to it turns the notification of the followers into "Zeynep iyi · 18:48 yanıt verdi", while the trip goes on
 - The followers see the exact position from the start until the arrival, whatever the switches say, and nothing of what comes after, also when the phone tells of the arrival only later. A phone that tells of it after the trip was closed turns `ended` into `arrived`
-- **Silent SOS:** while a follower is left out, the trip stands still for everybody. For whoever was left out it goes on like that of a phone that is switched off (`silentSince`, `late`, closed), even when the traveller ends it. A trip that begins or ends meanwhile becomes known to them when the SOS is over, with that moment as the time
+- **Silent SOS:** while a follower is left out, the trip stands still for everybody. For whoever was left out it goes on like that of a phone that is switched off (`silentSince`, `late` with its question, closed), even when the traveller ends it. A trip that begins or ends meanwhile becomes known to them when the SOS is over, with that moment as the time
 
 ## Check-ins, inactivity, safety settings
 - `POST /checkins` `{ id?, memberIds, note? }`, `GET /checkins?state=open|recent`, `GET /checkins/:id`, `POST /checkins/:id/answer` `{ answer: 'ok'|'help', note? }`, `POST /checkins/:id/cancel` (204), `POST /checkins/:id/settle`, `POST /ok` `{ id?, note?, at? }` (`at`: when it was said, if it had to wait for the internet)

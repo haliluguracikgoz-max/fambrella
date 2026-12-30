@@ -1,4 +1,4 @@
-import { inArray, type SQL } from 'drizzle-orm';
+import { asc, inArray, type SQL } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { plus } from '../../core/time.ts';
@@ -36,7 +36,12 @@ export const closesAt = ({ awaitedAt, startedAt }: Pick<TripRow, 'awaitedAt' | '
 export async function withFollowers(ctx: Ctx, rows: TripRow[]): Promise<Running[]> {
   if (rows.length === 0) return [];
   const ids = rows.map((row) => row.id);
-  const all = await ctx.db.select().from(tripFollowers).where(inArray(tripFollowers.tripId, ids));
+  const all = await ctx.db
+    .select()
+    .from(tripFollowers)
+    .where(inArray(tripFollowers.tripId, ids))
+    // A fixed order. Without it the row that changed last comes last, which would show who was left out of an SOS.
+    .orderBy(asc(tripFollowers.memberId));
   return rows.map((row) => ({ ...row, followers: all.filter(({ tripId }) => tripId === row.id) }));
 }
 

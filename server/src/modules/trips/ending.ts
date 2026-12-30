@@ -107,10 +107,7 @@ export async function endTrip(ctx: Ctx, me: Member, id: string): Promise<Trip> {
 }
 
 /** Somebody has left the family. A trip of theirs is over, and they see nobody else's any more. */
-export async function forget(
-  ctx: Ctx,
-  { memberId, familyId, userId }: { memberId: string; familyId: string; userId: string },
-): Promise<void> {
+export async function forget(ctx: Ctx, { id: memberId, familyId, userId }: Member): Promise<void> {
   const now = ctx.clock.now();
   await ctx.db.transaction(async (tx) => {
     const rows = await tx
