@@ -20,10 +20,7 @@ class PeoplePage extends ConsumerWidget {
     final invites = canInvite
         ? ref.watch(invitesProvider).valueOrNull?.value
         : null;
-    final nameless = [
-      for (final invite in invites ?? const <Invite>[])
-        if (invite.memberId == null && invite.isOpen) invite,
-    ];
+    final nameless = invites?.nameless ?? const [];
     return FbPage(
       title: family?.name,
       subtitle: family == null
@@ -110,7 +107,7 @@ class PeoplePage extends ConsumerWidget {
   /// "6 kişi, 1 davet bekliyor"
   static String _count(L10n l10n, FamilyState family, {required int nameless}) {
     final people = family.active.length;
-    final waiting = family.members.length - people + nameless;
+    final waiting = family.invited.length + nameless;
     return waiting == 0
         ? l10n.familyCount(n: people)
         : l10n.familyCountWaiting(

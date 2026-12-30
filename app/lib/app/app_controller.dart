@@ -19,8 +19,10 @@ class AppController {
     // Nothing may be read while a provider is being renewed, so a moment later.
     _ref.listen(
       activeFamilyProvider,
-      (_, _) => scheduleMicrotask(() {
-        if (!_isOver) _tellPage();
+      (before, now) => scheduleMicrotask(() {
+        if (_isOver) return;
+        if (before != null && now != null) _leaveBehind(before);
+        _tellPage();
       }),
     );
     // Of a silent one nothing may show, so its page stays what it is without one.
@@ -116,6 +118,17 @@ class AppController {
     _isVisible = false;
     _tellPage();
     _ref.read(liveProvider).stop();
+  }
+
+  /// Somebody is no longer in [family] and has another one. What lies open belongs to the
+  /// old one, and what is written there would go to the new one. Only an SOS stays.
+  void _leaveBehind(String family) {
+    final session = _ref.read(sessionProvider);
+    final isIn =
+        session is SignedIn &&
+        (session.memberships ?? const []).any((m) => m.familyId == family);
+    if (isIn || isEmergencyPage(_router.state.uri.path)) return;
+    _router.go(Links.home);
   }
 
   /// No notification appears for the page somebody is looking at right now. The same

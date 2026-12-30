@@ -108,6 +108,16 @@ class Newcomer {
     return family;
   }
 
+  /// The server knows somebody as 13–17 from a family they were in.
+  void isMinor() => _app.server.on(
+    'POST /families',
+    (_) => throw const FakeError(403, 'forbidden', message: adultsFound),
+  );
+
+  static const adultsFound =
+      'Aileyi yalnızca 18 yaşını doldurmuş biri kurabilir. Bir yetişkin kursun, '
+      'sonra seni davet etsin.';
+
   void _remember() => _app.settings.set(
     'user.memberships',
     jsonEncode(listToJson(_memberships)),
