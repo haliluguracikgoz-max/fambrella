@@ -108,6 +108,62 @@ class AwakeTimeTest {
     }
 }
 
+class WakeLocksTest {
+    private var now = 1_000_000L
+    private val asked = ArrayList<String>()
+    private val locks = WakeLocks({ now }, object : WakeLocks.Phone {
+        override fun hold(ms: Long) { asked += "hold $ms" }
+        override fun letGo() { asked += "let go" }
+    })
+
+    @Test
+    fun `sixty envelopes in one moment ask Android once, and once more when the last is done`() {
+        val held = List(60) { locks.take().also { now += 5 } }
+        assertEquals(listOf("hold 12000"), asked)
+        held.drop(1).forEach { it.release() }
+        assertEquals(listOf("hold 12000"), asked)
+        held.first().release()
+        held.first().release()
+        assertEquals(listOf("hold 12000", "let go"), asked)
+    }
+
+    @Test
+    fun `whoever needs it longer gets it`() {
+        val short = locks.take(1_000)
+        val long = locks.take(9_000)
+        assertEquals(listOf("hold 3000", "hold 11000"), asked)
+        now += 500
+        long.release()
+        assertEquals(2, asked.size, "the other one still needs it")
+        short.release()
+        assertEquals("let go", asked.last())
+    }
+
+    @Test
+    fun `a forgotten lock keeps nobody awake and does not spare the next one the question`() {
+        locks.take()
+        now += 60_000
+        val next = locks.take()
+        assertEquals(listOf("hold 12000", "hold 12000"), asked)
+        next.release()
+        assertEquals("let go", asked.last())
+    }
+
+    @Test
+    fun `when Android fails, the next one asks again`() {
+        var fails = true
+        var asked = 0
+        val locks = WakeLocks({ now }, object : WakeLocks.Phone {
+            override fun hold(ms: Long) { asked++; if (fails) throw SecurityException() }
+            override fun letGo() = Unit
+        })
+        locks.take().release()
+        fails = false
+        locks.take()
+        assertEquals(2, asked)
+    }
+}
+
 class LinksTest {
     private fun path(link: String?) = Links.normalize(link, "www.fambrella.online")
 

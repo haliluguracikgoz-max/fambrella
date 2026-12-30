@@ -271,7 +271,7 @@ internal class LinkClient(
         val stayUntil = machine.tryingSince?.let { it + WakeLocks.MAX_MS }
             ?: wake?.takeIf { machine.upId == null && it.at - now < WakeLocks.MAX_MS }?.let { it.at + 1_000 }
         val held = connecting
-        connecting = stayUntil?.takeIf { it > now }?.let { locks.take("connect", it - now) }
+        connecting = stayUntil?.takeIf { it > now }?.let { locks.take(it - now) }
         held?.release()
         if (wake == null) return arm(null)
         timer = scope.launch(thread) {
@@ -367,7 +367,7 @@ internal class LinkClient(
 
         override fun onMessage(webSocket: WebSocket, text: String) {
             // The phone may only be awake because of this very frame.
-            val held = locks.take("frame")
+            val held = locks.take()
             heardAt = elapsed()
             scope.launch(thread) {
                 try {
@@ -391,7 +391,7 @@ internal class LinkClient(
         }
 
         private fun gone(why: String, refused: Boolean) {
-            val held = locks.take("closed")
+            val held = locks.take()
             scope.launch(thread) {
                 try {
                     end(why)

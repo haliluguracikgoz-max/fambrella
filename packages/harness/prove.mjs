@@ -934,6 +934,27 @@ const steps = {
     say(`confirmed: ${sorted(confirmed)} ms; heard: ${sorted(heard)} ms`);
   },
 
+  /** What the process does in that moment, as a file for the profiler of Android Studio. Only with a debug build. */
+  async trace() {
+    const there = '/data/local/tmp/crowd.trace';
+    say(await sh(`am profile start --clock-type wall --sampling 2000 ${APP} ${there}`));
+    await sleep(2000);
+    const more = flood();
+    await sleep(500);
+    const sos = await mock('send', { template: 'sos.start' });
+    const told = (await verdict(sos, true)) || {};
+    result('while it is written down: the SOS is confirmed after', told.delivered ?? null, 1000);
+    await more;
+    say(await sh(`am profile stop ${APP}`));
+    await sleep(8000);
+    mkdirSync(OUT, { recursive: true });
+    const here = join(OUT, 'crowd.trace');
+    say(`${await adb(['pull', there, here])}`);
+    await mock('send', { template: 'sos.end', sosId: sos.data.sosId });
+    await through();
+    await takeBack();
+  },
+
   /** A link keeps what stands behind its question mark, wherever it comes from. */
   async links() {
     const came = (link) => until(async () => (await flutter(new RegExp(`${link.replace(/[?/]/g, '\\$&')}\\b`))).length, 20_000, 500).then(Boolean);
