@@ -97,7 +97,7 @@ export default feature(23, 'Adding people to the family', ({ proves }) => {
     const told = {};
     for (const person of [ayse, mehmet, zeynep]) {
       const message = await person.hears(null, 'Elif');
-      assert.equal(message.notify.link, '/sharing');
+      assert.equal(message.notify.link, `/sharing?family=${ayse.fid}`);
       told[person.name] = wordsOf(message);
     }
     assert.equal(told['Ayşe'], told.Zeynep, 'it is judged by one\'s own switch, not by hers');

@@ -7,9 +7,9 @@
   },
   "healthEmergencyCard": "Emergency card",
   "@healthEmergencyCard": {
-    "description": "The same page in a build without health data: only name and emergency contacts."
+    "description": "The same page in a build without health data: only the name and the emergency contacts."
   },
-  "healthAskTitle": "Your health data, only if you want",
+  "healthAskTitle": "Your health, only if you want us to",
   "healthAskMedicine": "{name} added a medicine for you",
   "healthAskCard": "{name} filled in your health card",
   "healthAskNobody": "We show it to nobody until you agree.",
@@ -30,6 +30,18 @@
     "description": "docs/PLAY.md 5.5, word for word. Also below the medicines and on the page of the card."
   },
   "healthAgree": "I agree",
+  "healthAsked": "Waiting for your answer",
+  "@healthAsked": {
+    "description": "Below “Ayşe added a medicine for you”."
+  },
+  "healthRefuse": "Delete what was entered?",
+  "healthRefuseMeans": "{name} is told that you did not agree.",
+  "healthAgreedOn": "You agreed on {date}.",
+  "healthBack": "Withdraw consent",
+  "healthBackAsk": "Delete your health data?",
+  "healthBackMeans": "Your medicines, the history of your doses, your health card and your moods are deleted and can’t be brought back. The card on the lock screen keeps only your name and your emergency contacts.",
+  "healthBackDo": "Delete all of it",
+  "healthBackDone": "Your health data is deleted",
   "healthReadable": "Readable on the lock screen",
   "healthReadableWhy": "Whoever helps you sees it without a code",
   "@healthReadableWhy": {
@@ -39,8 +51,8 @@
   "@healthPrivate": {
     "description": "While the switch is off."
   },
-  "healthNobodySees": "Nobody can see it",
-  "@healthNobodySees": {
+  "healthNoHelp": "Whoever helps you can’t see whom to call",
+  "@healthNoHelp": {
     "description": "While the switch is off and the card holds only the name and the emergency contacts."
   },
   "healthOnlyThey": "Only {name} can change this",
@@ -56,8 +68,11 @@
   "healthNote": "Note",
   "healthMedicines": "Medicines",
   "healthMedicinesHidden": "Medicines are not on the card",
-  "healthAddBlood": "Add blood group",
-  "healthAddBirth": "Add date of birth",
+  "healthAddBlood": "Add your blood type",
+  "@healthAddBlood": {
+    "description": "Only for oneself and for people one fills it in for, so without “your” where the language allows it."
+  },
+  "healthAddBirth": "Add a date of birth",
   "healthAddAllergy": "Add an allergy",
   "healthAddCondition": "Add a condition",
   "healthAddNote": "Add a note",
@@ -65,13 +80,45 @@
   "@healthAddPerson": {
     "description": "Somebody to call in an emergency."
   },
-  "healthBlood": "Blood group",
-  "healthBloodUnsure": "Leave it empty if you’re not sure.",
+  "healthNothing": "There is nothing on the card yet",
+  "@healthNothing": {
+    "description": "For those who may read the card but not change it."
+  },
+  "healthWaiting": "Only you see this until {name} agrees",
+  "@healthWaiting": {
+    "description": "On the card that somebody filled in for another."
+  },
+  "healthBlood": "Blood type",
+  "healthBloodSure": "Only choose what you’re sure of.",
   "healthBloodUnknown": "I don’t know",
   "@healthBloodUnknown": {
     "description": "Leaves the blood group empty."
   },
   "healthBirth": "Date of birth",
+  "healthDay": "Day",
+  "@healthDay": {
+    "description": "For screen readers: a wheel to turn."
+  },
+  "healthMonth": "Month",
+  "@healthMonth": {
+    "description": "For screen readers: a wheel to turn."
+  },
+  "healthYear": "Year",
+  "@healthYear": {
+    "description": "For screen readers: a wheel to turn."
+  },
+  "healthBorn": "{date}, {age}",
+  "@healthBorn": {
+    "description": "The date of birth and what it makes: “June 12, 1985, 41 years old”."
+  },
+  "healthAllergies": "Allergies",
+  "@healthAllergies": {
+    "description": "Title of the sheet where they are written down."
+  },
+  "healthConditions": "Conditions",
+  "@healthConditions": {
+    "description": "Title of the sheet where they are written down."
+  },
   "healthOnePerLine": "One per line.",
   "healthAllergyHint": "Penicillin",
   "@healthAllergyHint": {
@@ -81,27 +128,30 @@
   "@healthConditionHint": {
     "description": "An example inside the empty field."
   },
+  "healthNoteWhy": "What should whoever comes to help know?",
   "healthNoteHint": "My inhaler is in my bag, front pocket",
   "@healthNoteHint": {
     "description": "An example inside the empty field."
   },
   "healthMedicinesShow": "Show medicines on the card",
-  "healthMedicinesFrom": "The names come from the list of medicines.",
+  "healthMedicinesFrom": "The names come from your list of medicines.",
   "healthRemove": "Remove this",
   "@healthRemove": {
     "description": "Clears one line of the card."
   },
   "healthShare": "Share the card",
+  "healthShareWho": "Whoever you send it to sees all of this.",
+  "healthShareFailed": "The picture could not be made. Try again.",
   "healthBornOn": "Born {date}",
   "@healthBornOn": {
-    "description": "On the shared picture."
+    "description": "On the shared picture, below the name."
   },
-  "healthEnteredBy": "Entered by the person or their family. {date}",
+  "healthCall": "Call in an emergency",
+  "@healthCall": {
+    "description": "On the shared picture, above the emergency contacts."
+  },
+  "healthEnteredBy": "Entered by the person or their family, {date}.",
   "@healthEnteredBy": {
     "description": "At the foot of the shared picture, with the day it was made."
-  },
-  "healthWaiting": "Only you see this until {name} agrees",
-  "@healthWaiting": {
-    "description": "On the card that somebody filled in for another."
   }
 }

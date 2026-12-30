@@ -16,6 +16,7 @@ export const css = `
 .entry .sign.lit { color: var(--on-sun); background: none; margin: 0; padding: 0; }
 .entry .sign.lit::before { content: ''; position: absolute; width: 34px; height: 32px; border-radius: 12px; background: var(--sun); z-index: -1; }
 .entry { position: relative; z-index: 0; }
+.btn.week { display: inline-flex; min-height: 48px; margin: 0; }
 .moods { display: flex; justify-content: space-between; padding: 12px 18px 0; }
 .tiles { flex: 1; padding: 8px 20px 36px; display: flex; flex-direction: column; gap: 12px; }
 .tile { flex: 1 1 0; min-height: min-content; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; gap: 20px; padding: 14px 24px; }
@@ -32,11 +33,13 @@ const entryOf = (k) => ({ when, sign, face, what, sub, trail = '', lit, done, mi
   return `<li class="entry${done ? ' done' : ''} ${cls}"><span class="${lit && !sign ? 'label' : 'body soft'} num when"${missed ? ' style="color:var(--warn)"' : ''}>${start}</span>
     <div class="what"><span class="${lit ? 'heading' : 'body'}">${what}</span>${sub ? `<span class="caption num soft">${sub}</span>` : ''}${body}</div>${trail ? `<span class="end">${trail}</span>` : ''}</li>`;
 };
+/** The way to the week: a line of its own, with the title of the page it opens. */
+const week = (k, above) => `<div style="padding:${above}px 6px 0">${k.button(k.t('Bu hafta nasıldık?', 'How was our week?', 'كيف كان أسبوعنا؟'), { kind: 'quiet', dense: true })}</div>`.replace('class="btn', 'class="btn week');
 const moods = (k, chosen) => {
-  const { t } = k, question = t('Bugün nasılsın?', 'How are you today?', 'كيف حالك اليوم؟');
+  const { t } = k, question = t('Keyfin nasıl?', 'How’s your mood?', 'كيف مزاجك؟');
   return chosen
-    ? `<section style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:32px 6px 0 20px"><h2 class="heading">${question}</h2><span style="display:flex;align-items:center">${k.mood(chosen, { size: 40 })}${k.button(t('Değiştir', 'Change'), { kind: 'quiet', dense: true })}</span></section>`
-    : `<section style="padding-top:32px"><h2 class="heading" style="padding:0 20px">${question}</h2><div class="moods">${[1, 2, 3, 4, 5].map((l) => k.mood(l, { size: 48 })).join('')}</div></section>`;
+    ? `<section style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:32px 6px 0 20px"><h2 class="heading">${question}</h2><span style="display:flex;align-items:center">${k.mood(chosen, { size: 40 })}${k.button(t('Değiştir', 'Change'), { kind: 'quiet', dense: true })}</span></section>${week(k, 12)}`
+    : `<section style="padding-top:32px"><h2 class="heading" style="padding:0 20px">${question}</h2><div class="moods">${[1, 2, 3, 4, 5].map((l) => k.mood(l, { size: 48 })).join('')}</div></section>${week(k, 12)}`;
 };
 const taken = (k, kind) => k.button(k.t('Aldım', 'Taken', 'تم التناول'), { kind, dense: true, style: 'min-width:104px' });
 

@@ -75,12 +75,12 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
   };
   process.once('exit', () => child.kill());
 
-  const end = Date.now() + ms('30 s');
+  const end = Date.now() + ms('90 s'); // on a PC where others test too it takes a while
   while (!(await answers(api))) {
     if (child.exitCode !== null) throw new Error(`The server did not start:\n${log.slice(-15).join('\n')}`);
     if (Date.now() > end) {
       await stop();
-      throw new Error(`The server did not answer within 30 s:\n${log.slice(-15).join('\n')}`);
+      throw new Error(`The server did not answer within 90 s:\n${log.slice(-15).join('\n')}`);
     }
     await sleep(100);
   }
