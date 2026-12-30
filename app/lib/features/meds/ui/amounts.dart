@@ -99,6 +99,9 @@ class Amount {
   String text(FbFormat format) =>
       kind?.text(format, n) ?? '${format.number(n)} $unit'.trim();
 
+  /// Without the number: "tablet", "poşet".
+  String word(FbFormat format) => kind?.word(format, n) ?? unit;
+
   @override
   bool operator ==(Object other) =>
       other is Amount &&

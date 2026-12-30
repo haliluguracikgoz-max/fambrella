@@ -1,4 +1,4 @@
-import 'package:fambrella/features/meds/data/med.dart';
+import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/features/meds/ui/amounts.dart';
 import 'package:fambrella/features/meds/ui/count_field.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -49,13 +49,36 @@ class _BoxSheet extends StatefulWidget {
 }
 
 class _BoxSheetState extends State<_BoxSheet> {
+  final _text = TextEditingController();
   late bool _isNewBox = widget.canRefill && widget.stock != null;
   late double? _count = _isNewBox ? _lastBox : widget.stock?.left;
+  bool _isWritten = false;
+
+  bool get _isWhole => !(widget.amount.kind?.hasHalves ?? false);
 
   double? get _lastBox => switch (widget.stock?.box) {
     final box? when box > 0 => box,
     _ => null,
   };
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_isWritten) return;
+    _isWritten = true;
+    _write();
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _write() {
+    final count = _count;
+    _text.text = count == null ? '' : context.format.number(count);
+  }
 
   void _close(BoxChange change) => Navigator.of(context).pop(change);
 
@@ -64,6 +87,8 @@ class _BoxSheetState extends State<_BoxSheet> {
     final l10n = context.l10n;
     final stock = widget.stock;
     final count = _count;
+    // A new box is never empty, the one at hand can be.
+    final least = _isNewBox ? 1.0 : 0.0;
     return FbSheet(
       title: _isNewBox
           ? l10n.medsInBox(
@@ -83,6 +108,7 @@ class _BoxSheetState extends State<_BoxSheet> {
             onPressed: () => setState(() {
               _isNewBox = false;
               _count = stock!.left;
+              _write();
             }),
           ),
         ] else ...[
@@ -99,23 +125,28 @@ class _BoxSheetState extends State<_BoxSheet> {
         ],
       ],
       children: [
-        if (_isNewBox)
-          Padding(
-            padding: FbSpace.page.copyWith(bottom: 6),
-            child: Text(
-              l10n.medsInNewBox,
-              style: context.type.caption.tinted(context.colors.inkSoft),
+        Padding(
+          padding: FbSpace.page,
+          child: FbTextField(
+            // The digits open at once, except where the last box is the likely answer.
+            key: ValueKey(_isNewBox),
+            controller: _text,
+            autofocus: !_isNewBox,
+            label: _isNewBox ? l10n.medsInNewBox : null,
+            spokenLabel: l10n.medsBoxAsk,
+            keyboardType: TextInputType.numberWithOptions(decimal: !_isWhole),
+            inputFormatters: numberFormatters(isWhole: _isWhole),
+            trailing: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                widget.amount.withCount(count ?? 1).word(context.format),
+                style: context.type.body.tinted(context.colors.inkSoft),
+              ),
+            ),
+            onChanged: (text) => setState(
+              () => _count = readNumber(text, min: least, max: 10000),
             ),
           ),
-        CountField(
-          key: ValueKey(_isNewBox),
-          label: _isNewBox ? l10n.medsInNewBox : l10n.medsBoxAsk,
-          value: count,
-          min: _isNewBox ? 1 : 0,
-          max: 10000,
-          isWhole: !(widget.amount.kind?.hasHalves ?? false),
-          autofocus: stock == null,
-          onChanged: (value) => setState(() => _count = value),
         ),
       ],
     );

@@ -6,7 +6,6 @@ import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:fambrella/app/app.dart';
-import 'package:fambrella/app/app_controller.dart';
 import 'package:fambrella/app/router.dart';
 import 'package:fambrella/app/start.dart';
 import 'package:fambrella/core/api/api_client.dart';
@@ -191,7 +190,6 @@ class TestApp {
     settingsStoreProvider.overrideWithValue(settings),
     savedSessionProvider.overrideWithValue(_saved),
     sessionStoreProvider.overrideWithValue(MemorySessionStore()),
-    websiteLinksProvider.overrideWithValue(const Stream.empty()),
     mediaProvider.overrideWithValue(FakeMedia()),
     networkProvider.overrideWith((ref) async* {
       yield _hasNetwork;

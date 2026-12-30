@@ -1,16 +1,10 @@
 import 'dart:async';
 
-import 'package:app_links/app_links.dart';
 import 'package:fambrella/app/link_opener.dart';
 import 'package:fambrella/app/router.dart';
 import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/domain/session/device_info.dart';
 import 'package:fambrella/modules/modules.dart';
-
-/// Links to our website that Android hands to the app. The first one may have opened it.
-final websiteLinksProvider = Provider<Stream<Uri>>(
-  (ref) => AppLinks().uriLinkStream,
-);
 
 /// What happens besides the screens: connecting while the app is visible, following
 /// sign-in and sign-out, passing on links and the language.
@@ -22,13 +16,9 @@ class AppController {
         unawaited(_tellServer({'lang': language.code}));
       });
     final events = _core.events.listen(_onNative);
-    final links = _ref
-        .read(websiteLinksProvider)
-        .listen((uri) => _links.open('$uri'));
     final pages = _router.routerDelegate..addListener(_tellPage);
     _ref
       ..onDispose(events.cancel)
-      ..onDispose(links.cancel)
       ..onDispose(() => pages.removeListener(_tellPage));
   }
 

@@ -23,7 +23,7 @@ class LinkOpener {
       siteHost: _ref.read(appConfigProvider).siteBase.host,
     );
     if (path == null) return;
-    // Android and our own native code may both report the same tap.
+    // Two quick taps on a notification are meant as one.
     final now = clock.now();
     final again =
         path == _last && now.difference(_lastAt!) < const Duration(seconds: 2);

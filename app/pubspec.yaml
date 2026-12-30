@@ -8,7 +8,6 @@ environment:
   sdk: ^3.11.5
 
 dependencies:
-  app_links: ^7.0.0
   characters: ^1.4.1
   clock: ^1.1.2
   collection: ^1.19.1
