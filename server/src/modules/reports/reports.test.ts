@@ -389,9 +389,16 @@ describe('closing an account', () => {
       'Mehmet',
       'Zeynep',
     ]);
+    // Kemal has chosen nobody, so nothing says that he did. The face beside it is Mehmet's own.
+    expect(kit.pushes(mehmet, 'member.changed')).toMatchObject([
+      {
+        title: 'Artık bu ailenin ana yöneticisisin',
+        body: 'Aileyi yalnızca sen devredebilir ya da silebilirsin.',
+      },
+    ]);
     const said = JSON.stringify([ayse, mehmet, zeynep].map((one) => [kit.pushes(one), kit.mails(one.email)]));
     expect(said).toContain('Kemal aileden ayrıldı');
-    expect(said).not.toMatch(/bildir|kapat|askı/i);
+    expect(said).not.toMatch(/bildir|kapat|askı|devretti/i);
 
     // The authorities still find the words, for as long as the privacy policy says and no longer.
     const content = { by: 'Ayşe', about: 'A deleted account', message: { body: 'Kimseye söyleme' } };

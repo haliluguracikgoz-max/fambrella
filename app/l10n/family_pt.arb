@@ -41,7 +41,6 @@
   "familyInviteOverBody": "Os convites valem por 48 horas. O lugar de {name} continua guardado.",
   "familyInviteOverNameless": "Os convites valem por 48 horas e só podem ser usados uma vez.",
   "familyInviteAgain": "Preparar outro convite",
-  "familyInviteGone": "Este convite não existe mais",
   "familyQr": "Código do convite para ler com a câmera do celular",
   "familyCodeSpoken": "Código: {code}",
   "familySend": "Enviar o convite",

@@ -99,7 +99,7 @@ void main() {
     Links.inviteSomebody,
     act: (tester, app) => press(tester, app.l10n.coreRoleChild),
   );
-  const invitation = '${Links.inviteSomebody}/$selin';
+  final invitation = Links.invitation(selin);
   shotScreen('family', 'invite', invitation, prepare: inviteSelin);
   shotScreen(
     'family',

@@ -40,6 +40,14 @@ class Invite {
   }
 }
 
+extension InviteList on List<Invite> {
+  /// Those without a name. No place in the family stands for them.
+  List<Invite> get nameless => [
+    for (final invite in this)
+      if (invite.memberId == null && invite.isOpen) invite,
+  ];
+}
+
 /// The invitations nobody has used yet. One that has run out is among them as long as a
 /// place is kept for somebody. Only for those who may invite.
 final invitesProvider = cachedRead<List<Invite>>(

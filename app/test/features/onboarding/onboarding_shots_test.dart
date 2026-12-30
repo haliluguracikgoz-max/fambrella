@@ -133,7 +133,7 @@ void main() {
     Links.inviteSomebody,
     prepare: (_, server) => server.found('Bizimkiler'),
   );
-  const invitation = '${Links.inviteSomebody}/$selin';
+  final invitation = Links.invitation(selin);
   void hasInvited(TestApp app, Newcomer server) {
     server.found('Bizimkiler');
     inviteSelin(app, who: ['ayse'], left: const Duration(hours: 48));

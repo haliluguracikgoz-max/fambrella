@@ -41,7 +41,6 @@
   "familyInviteOverBody": "Une invitation est valable 48 heures. La place gardée pour {name} est toujours là.",
   "familyInviteOverNameless": "Une invitation est valable 48 heures et ne sert qu’une fois.",
   "familyInviteAgain": "Préparer une nouvelle invitation",
-  "familyInviteGone": "Cette invitation n’existe plus",
   "familyQr": "Code d’invitation à scanner avec un téléphone",
   "familyCodeSpoken": "Code : {code}",
   "familySend": "Envoyer l’invitation",
