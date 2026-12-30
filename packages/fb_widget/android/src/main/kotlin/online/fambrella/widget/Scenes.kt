@@ -8,13 +8,22 @@ import online.fambrella.core.Summary
 import online.fambrella.core.SummaryMember
 import online.fambrella.core.SummaryQuestion
 import online.fambrella.core.SummarySos
+import online.fambrella.core.bool
+import online.fambrella.core.objects
+import online.fambrella.core.text
 
 /** Everything the widgets know at one moment. */
 internal class Facts(
     val signedIn: Boolean,
+    /** The licence is over, so Fambrella is off on this phone. There is no [summary] then. */
+    val off: Boolean,
+    /** Whether an SOS from here would reach anybody. False only while [off], and only where the server wants it so. */
+    val canCall: Boolean,
     /** The person has stopped the protection of this phone. Nothing about the family arrives until it is on again. */
     val paused: Boolean,
     val summary: Summary?,
+    /** The calls for help of others that reach this phone although it knows nothing else of them, because it is [off] or [paused]. */
+    val calls: List<Call>,
     /** Whether the server would tell us right now if something changed. */
     val connected: Boolean,
     val heardAt: Instant?,
@@ -46,7 +55,13 @@ internal data class FamilyScene(
 ) : Scene
 
 /** A sentence that concerns everybody in the picture, and what a tap on it does: it opens [link]. */
-internal data class Across(val words: Line, val link: String? = null)
+internal data class Across(
+    val words: Line,
+    val link: String? = null,
+    /** Set when it stands in the place of the family, below our umbrella: what follows from it. */
+    val more: Line? = null,
+    val sign: Boolean = false,
+)
 
 /** One panel of the umbrella. */
 internal data class Person(
@@ -95,13 +110,17 @@ internal sealed interface Lower {
     /** An SOS of this person is running, and a tap leads to it: see [SosScene.Running]. */
     data class OwnSos(val text: String, val link: String?) : Lower
 
-    /** Nobody is signed in: the way in, and instead of an SOS that would reach nobody a call. */
-    data class SignedOut(val text: String, val call: SosScene.Call) : Lower
+    /**
+     * Nobody is signed in, or Fambrella is off: the way in, which opens [link] or the first screen of the app. [call]
+     * takes the place of an SOS that would reach nobody. [state] stands on a button too narrow for [text] when nothing
+     * else says how things are.
+     */
+    data class Closed(val text: String, val state: String, val link: String?, val call: SosScene.Call?) : Lower
 }
 
-/** The button "I'm OK": its words and what they mean. */
-internal data class OkFace(val text: String, val mood: Mood) {
-    enum class Mood { SignIn, Idle, Busy, Done, Waiting, Failed }
+/** The button "I'm OK": its words, for the eye and for the ear, and what they mean. */
+internal data class OkFace(val text: String, val mood: Mood, val spoken: String = text) {
+    enum class Mood { SignIn, Off, Idle, Busy, Done, Waiting, Failed }
 }
 
 /** What the small "I'm OK" widget says. */
@@ -123,7 +142,7 @@ internal sealed interface SosScene : Scene {
         override val spoken get() = text
     }
 
-    /** Nobody is signed in, so nobody would be told. The button says what it can still do: call [number]. */
+    /** Nobody would be told. The button says what it can still do: call [number]. */
     data class Call(val number: String, override val spoken: String) : SosScene
 }
 
@@ -135,7 +154,11 @@ internal sealed interface SosScene : Scene {
  */
 internal class Scenes(private val words: Words) {
     fun family(facts: Facts, clock: Clockwork): FamilyScene {
-        if (!facts.signedIn) return FamilyScene(emptyList(), said(R.string.fb_widget_soon, HOME), Lower.SignedOut(words.text(R.string.fb_widget_sign_in), call(facts)), HOME)
+        if (!facts.signedIn) {
+            // Whoever has signed out during their own SOS still finds the way to it.
+            return FamilyScene(emptyList(), said(R.string.fb_widget_soon, HOME), ownSos(facts) ?: words.text(R.string.fb_widget_sign_in).let { Lower.Closed(it, it, null, call(facts)) }, HOME)
+        }
+        if (facts.off) return closed(facts, clock)
         val summary = facts.summary
         val home = summary.link(HOME)
         val others = summary?.members.orEmpty().filter { it.memberId != summary?.meId }
@@ -146,6 +169,7 @@ internal class Scenes(private val words: Words) {
         }
         // What a stopped phone knows is old, and it gets older without anybody noticing. So it only names the people.
         if (facts.paused) {
+            if (facts.calls.isNotEmpty()) return FamilyScene(called(facts, clock), null, lower, home)
             val faces = others.map { m ->
                 Person(m.memberId, m.name.trim(), m.face, Person.Panel.Calm, null, dim = false, null, null, null, summary.link("/member/${m.memberId}"), m.name.trim())
             }
@@ -164,8 +188,27 @@ internal class Scenes(private val words: Words) {
         return FamilyScene(people, across, lower, home)
     }
 
+    /** The cloth stays, and the family is gone from it. But nothing says "off" while an SOS runs, whoever it belongs to. */
+    private fun closed(facts: Facts, clock: Clockwork): FamilyScene {
+        val own = ownSos(facts)
+        val calls = called(facts, clock)
+        val across = when {
+            calls.isNotEmpty() -> null
+            own != null -> Across(Line(BRAND, Line.Tone.Strong), LICENCE, sign = true)
+            else -> Across(Line(words.text(R.string.fb_widget_closed), Line.Tone.Strong), LICENCE, Line(words.text(R.string.fb_widget_unseen), Line.Tone.Soft), sign = true)
+        }
+        return FamilyScene(calls, across, own ?: Lower.Closed(words.text(R.string.fb_widget_open_again), words.text(R.string.fb_widget_closed_short), LICENCE, call(facts).takeUnless { facts.canCall }), LICENCE)
+    }
+
+    private fun called(facts: Facts, clock: Clockwork): List<Person> = facts.calls.map { call ->
+        val sos = SummarySos(call.sosId, call.memberId, call.name, LOUD, call.startedAt)
+        alarmed(call.name, call.face, sos, clock).let { it.copy(link = it.link.inFamily(call.familyId)) }
+    }
+
     /** Whoever is in two families lands in the one that this widget shows. */
-    private fun Summary?.link(path: String): String = this?.familyId?.let { "$path?family=$it" } ?: path
+    private fun Summary?.link(path: String): String = path.inFamily(this?.familyId)
+
+    private fun String.inFamily(id: String?): String = if (id == null) this else "$this?family=$id"
 
     private fun said(@StringRes id: Int, link: String) = Across(Line(words.text(id), Line.Tone.Strong), link)
 
@@ -173,6 +216,8 @@ internal class Scenes(private val words: Words) {
 
     fun ok(facts: Facts, clock: Clockwork): OkScene {
         if (!facts.signedIn) return OkScene(OkFace(words.text(R.string.fb_widget_sign_in), OkFace.Mood.SignIn), null)
+        // The family would take it for more than it is.
+        if (facts.off) return OkScene(OkFace(words.text(R.string.fb_widget_closed_short), OkFace.Mood.Off, words.text(R.string.fb_widget_closed)), null)
         val asked = question(facts, clock)?.let {
             val how = words.text(R.string.fb_widget_how_are_you)
             OkScene.Asked(if (it.fromName.isBlank()) how else words.text(R.string.fb_widget_spoken_person, it.fromName.trim(), how), Question(it.okToken, it.helpToken, it.checkinId))
@@ -181,9 +226,9 @@ internal class Scenes(private val words: Words) {
     }
 
     fun sos(facts: Facts): SosScene {
-        if (!facts.signedIn) return call(facts)
-        val own = ownAlarm(facts) ?: return SosScene.Ready(words.text(R.string.fb_widget_sos), words.text(R.string.fb_widget_spoken_sos))
-        return SosScene.Running(running(own), page(own, facts))
+        ownAlarm(facts)?.let { return SosScene.Running(running(it), page(it, facts)) }
+        if (!facts.signedIn || !facts.canCall) return call(facts)
+        return SosScene.Ready(words.text(R.string.fb_widget_sos), words.text(R.string.fb_widget_spoken_sos))
     }
 
     private fun running(own: OwnAlarm) = words.text(if (own.sending) R.string.fb_widget_sos_sending else R.string.fb_widget_sos_running)
@@ -201,12 +246,12 @@ internal class Scenes(private val words: Words) {
     }
 
     private fun lower(facts: Facts, clock: Clockwork): Lower {
-        ownAlarm(facts)?.let { own ->
-            return Lower.OwnSos(running(own), page(own, facts))
-        }
+        ownSos(facts)?.let { return it }
         val question = question(facts, clock) ?: return Lower.Everyday(face(press(facts, clock)))
         return Lower.Asked(Question(question.okToken, question.helpToken, question.checkinId))
     }
+
+    private fun ownSos(facts: Facts): Lower.OwnSos? = ownAlarm(facts)?.let { Lower.OwnSos(running(it), page(it, facts)) }
 
     /** The SOS of this person, also when it was started on another device of theirs. */
     private fun ownAlarm(facts: Facts): OwnAlarm? = facts.ownSos ?: facts.summary?.let { s ->
@@ -250,6 +295,7 @@ internal class Scenes(private val words: Words) {
             .maxByOrNull { it.since!! }?.memberId
         val lit = asker ?: news
         val nobodyShares = others.all { it.state == HIDDEN }
+        val isOff = summary.raw.objects("members").filter { it.bool("off") == true }.mapNotNull { it.text("memberId") }
 
         val alarmed = alarms.mapNotNull { it.memberId }
         val places = others.filter { it.memberId != lit && it.memberId !in alarmed }.groupBy { place(it, asOf, clock) }.filterKeys { it != null }.filterValues { it.size > 1 }
@@ -271,7 +317,7 @@ internal class Scenes(private val words: Words) {
         }, { (i, m) -> company(m)?.second?.let { ids -> others.indexOfFirst { it.memberId == ids.first() } } ?: i }, { (_, m) -> rank(m, m.memberId in alarmed, asker) }, { it.index }))
         val known = ranked.map { (_, m) ->
             val alarm = alarms.firstOrNull { it.memberId == m.memberId }
-            if (alarm != null) alarmed(m.name, m.face, alarm, clock) else calm(m, lit = m.memberId == lit, asks = m.memberId == asker, nobodyShares, company(m)?.first, asOf, clock)
+            if (alarm != null) alarmed(m.name, m.face, alarm, clock) else calm(m, lit = m.memberId == lit, asks = m.memberId == asker, isOff = m.memberId in isOff, nobodyShares, company(m)?.first, asOf, clock)
         }
         // An SOS of somebody who is not in the list, for whatever reason, must not disappear.
         val strangers = alarms.filter { a -> others.none { it.memberId == a.memberId } }.map { alarmed(it.name, Face(it.name, 0, null), it, clock) }
@@ -307,7 +353,7 @@ internal class Scenes(private val words: Words) {
             Line(what, Line.Tone.Alarm), at?.let { Line(it, Line.Tone.Soft) }, null, "/sos/${alarm.sosId}", spoken(name, what, at), calls = true)
     }
 
-    private fun calm(m: SummaryMember, lit: Boolean, asks: Boolean, nobodyShares: Boolean, shared: Shared?, asOf: Instant?, clock: Clockwork): Person {
+    private fun calm(m: SummaryMember, lit: Boolean, asks: Boolean, isOff: Boolean, nobodyShares: Boolean, shared: Shared?, asOf: Instant?, clock: Clockwork): Person {
         val place = m.placeName?.trim()?.takeIf { it.isNotEmpty() }
         val heard = m.lastSeenAt?.let { span(it, asOf, clock) }
         var sign: Person.Sign? = null
@@ -328,7 +374,9 @@ internal class Scenes(private val words: Words) {
             }
             PAUSED -> {
                 sign = Person.Sign.Paused
-                first = Line(listOf(words.text(R.string.fb_widget_paused), words.text(R.string.fb_widget_paused_short)), Line.Tone.Soft)
+                val texts = listOf(R.string.fb_widget_paused, R.string.fb_widget_paused_short)
+                first = Line((if (isOff) listOf(R.string.fb_widget_closed, R.string.fb_widget_closed_short) + texts.last() else texts).map(words::text), Line.Tone.Strong)
+                second = heard?.let(::time)
             }
             HIDDEN -> {
                 sign = Person.Sign.Hidden
@@ -362,23 +410,27 @@ internal class Scenes(private val words: Words) {
     private fun spoken(name: String, first: String, second: String?): String =
         words.text(R.string.fb_widget_spoken_person, name.trim(), if (second == null) first else words.text(R.string.fb_widget_spoken_and, first, second))
 
-    private companion object {
-        const val HOME = "/home"
-        val STALE: Duration = Duration.ofMinutes(15)
-        val SILENCE: Duration = Duration.ofMinutes(30)
-        val NEWS: Duration = Duration.ofMinutes(10)
-        const val LOW_BATTERY = "low_battery"
-        const val UNREACHABLE = "unreachable"
-        const val OFF = "off"
-        const val PAUSED = "paused"
-        const val HIDDEN = "hidden"
-        const val SILENT = "silent"
+    companion object {
+        /** The page of the subscription. */
+        const val LICENCE = "/licence"
+        private const val HOME = "/home"
+        private const val BRAND = "Fambrella"
+        private val STALE: Duration = Duration.ofMinutes(15)
+        private val SILENCE: Duration = Duration.ofMinutes(30)
+        private val NEWS: Duration = Duration.ofMinutes(10)
+        private const val LOW_BATTERY = "low_battery"
+        private const val UNREACHABLE = "unreachable"
+        private const val OFF = "off"
+        private const val PAUSED = "paused"
+        private const val HIDDEN = "hidden"
+        private const val SILENT = "silent"
+        private const val LOUD = "sos"
 
         /**
          * States in which nobody knows where somebody is. Every other one counts as an ordinary day, also `sos` without
          * an alarm to show: then it is a silent one, and even the gap it left would give it away.
          */
-        val AWAY = setOf(UNREACHABLE, OFF, PAUSED, HIDDEN)
-        val TROUBLE = AWAY + LOW_BATTERY
+        private val AWAY = setOf(UNREACHABLE, OFF, PAUSED, HIDDEN)
+        private val TROUBLE = AWAY + LOW_BATTERY
     }
 }

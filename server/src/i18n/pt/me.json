@@ -1,4 +1,5 @@
 {
   "mainTitle": "Seu aparelho principal mudou",
-  "main": "Agora sua localização vem do {model}. Se não foi você, confira seus aparelhos."
+  "main": "Agora sua localização vem do {model}. Se não foi você, confira seus aparelhos.",
+  "ownsFamilies": "Você é admin principal de uma família com outras pessoas. Primeiro, passe a administração para alguém ou apague o grupo da família."
 }

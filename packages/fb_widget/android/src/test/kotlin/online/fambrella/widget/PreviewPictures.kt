@@ -27,7 +27,7 @@ internal class PreviewPictures {
         Places("fr", "Maison", "École", "Parc"),
         Places("es", "Casa", "Colegio", "Parque"),
         Places("pt", "Casa", "Escola", "Parque"),
-        Places("ar", "المنزل", "المدرسة", "الحديقة"),
+        Places("ar", "البيت", "المدرسة", "الحديقة"),
     )
 
     @Test

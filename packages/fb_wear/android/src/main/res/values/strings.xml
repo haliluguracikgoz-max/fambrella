@@ -4,6 +4,10 @@
     <string name="fb_wear_waiting">Your phone is offline. It’ll be sent later.</string>
     <!-- Shown on the watch -->
     <string name="fb_wear_signed_out">Sign in on your phone first</string>
+    <!-- Shown on the watch after a tap on "I'm OK" or "How are you?" while the subscription is over -->
+    <string name="fb_wear_off">Fambrella is off</string>
+    <!-- Shown on the watch when an SOS would reach nobody. %1$s: the emergency number of the country -->
+    <string name="fb_wear_no_sos">SOS does not work. In an emergency, call %1$s</string>
     <!-- Shown on the watch after something was opened from it: Android does not let the phone open it by itself -->
     <string name="fb_wear_on_phone">Tap the notification on your phone</string>
     <!-- Title of that notification when somebody is to be called; below it stands who -->
