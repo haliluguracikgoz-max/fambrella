@@ -85,6 +85,7 @@ describe('"Bugün"', () => {
     const day = today();
     const tomorrow = addDays(day, 1);
     await kit.clock.to(at('16:00'));
+    for (const { user } of [ayse, john]) await user.put('/me/consents/health', { version: '1', given: true });
     await ayse.put('/mood', { day, level: 4 });
     await john.put('/mood', { day: tomorrow, level: 5 });
 
