@@ -58,7 +58,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 
 ## 8. Arrivals and departures
 - Places (home, school, work, other) have a name, a point and a radius (**150 m**, 100 to 1000). Everyone chooses for themselves whose arrival and departure at which place they want to hear about.
-- Told within 2 minutes in normal conditions. Jitter at the edge does not cause repeats: leaving needs a clear distance or two fixes in a row. Only exactly visible people can be followed, because an arrival gives the exact position away. On the place everybody can read who hears about their own coming and going.
+- Told within 2 minutes in normal conditions. Arriving is being inside and staying, so a walk or a bus past the school tells nobody anything. Jitter at the edge does not cause repeats: leaving needs a clear distance or two fixes in a row. Only exactly visible people can be followed, because an arrival gives the exact position away. On the place everybody can read who hears about their own coming and going.
 
 ## 9. Location history
 - A day as a line on the map plus a list: stays (place, from, to) and moves (distance, duration, way of moving).
