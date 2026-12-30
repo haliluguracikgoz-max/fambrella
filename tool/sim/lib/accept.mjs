@@ -47,6 +47,7 @@ function open(heading, quotes) {
  * One chapter of the feature list, or a subject of its own from 25 on.
  *
  *   proves(sentence, async ({ household, newcomer, world, dev, … }) => …, { within: '2 min' })
+ *   proves(sentence, async (…) => …, { alone: true })     on a server that has no other families: weeks go by
  *   onPhone(sentence, reason)     cannot be seen from outside
  *   explains(sentence)            promises nothing that could be tested
  *   always(sentence)              is checked in every test, see `flaws`
@@ -54,7 +55,7 @@ function open(heading, quotes) {
  */
 export function feature(number, title, write) {
   const tests = [];
-  const add = (kind) => (words, work, { within = '90 s' } = {}) => tests.push({ kind, words, work, within });
+  const add = (kind) => (words, work, { within = '90 s', alone = false } = {}) => tests.push({ kind, words, work, within, alone });
   const explained = [];
   write({ proves: add('proves'), onPhone: add('onPhone'), always: add('always'), also: add('also'), explains: (words) => explained.push(words) });
   const heading = headingOf(number, title);
