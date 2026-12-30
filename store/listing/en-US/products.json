@@ -1,0 +1,15 @@
+{
+  "yearly": {
+    "name": "Yearly subscription",
+    "benefits": [
+      "Live location and 30 days of history",
+      "Siren, safety timer, “How are you?”",
+      "Chat, calendar and lists",
+      "On every device with your e-mail"
+    ]
+  },
+  "year": {
+    "title": "1 year, does not renew",
+    "description": "Every feature of Fambrella for one account, for 365 days. You pay once, and it does not renew by itself. Days you still have left are not lost."
+  }
+}
