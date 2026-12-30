@@ -1,156 +1,384 @@
-import 'package:fambrella/modules/modules.dart';
-import 'package:flutter/material.dart';
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
-/// Below the map: everybody, or the one person who is lit.
-class HomeSheet extends ConsumerWidget {
+import 'package:fambrella/features/home/data/sheet_steps.dart';
+import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+
+/// What the sheet of home says.
+@immutable
+class HomePanel {
+  const HomePanel({
+    required this.about,
+    required this.body,
+    this.title,
+    this.actions,
+    this.part = 0.5,
+  });
+
+  /// The person and what matters about them. With something else the sheet begins anew: at
+  /// its top and in the middle of the page.
+  final Object about;
+
+  /// Is always in sight.
+  final Widget? title;
+
+  /// Stays in sight while [body] scrolls, unless the text is so large that little room
+  /// would be left for it.
+  final Widget? actions;
+  final Widget body;
+
+  /// How much of the page the sheet takes when it has more to say than that.
+  final double part;
+}
+
+/// The sheet over the map. It is as high as what it says, at most half of the page until
+/// somebody pulls it up, and glides when that changes.
+class HomeSheet extends StatefulWidget {
   const HomeSheet({
-    required this.controller,
-    required this.sizes,
-    required this.selectedId,
-    required this.onSelected,
+    required this.panel,
+    required this.roof,
+    required this.onCover,
+    this.isTall = false,
+    this.above,
     super.key,
   });
 
-  final DraggableScrollableController controller;
-  final List<double> sizes;
-  final String? selectedId;
-  final ValueChanged<String?> onSelected;
+  final HomePanel panel;
+
+  /// How far the umbrella hangs down. The sheet stays below it.
+  final double roof;
+
+  /// How much of the map the sheet is going to cover, said when it sets out. A sheet that
+  /// is pulled up all the way counts like one in the middle: nobody looks at the map then.
+  /// Also said when it speaks of something else and covers as much as before.
+  final ValueChanged<double> onCover;
+
+  /// Stands as high as it can, because there is no map to look at.
+  final bool isTall;
+
+  /// Floats above the end of the sheet, for example "centre again".
+  final Widget? above;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final family = ref.watch(familyProvider);
-    return FbMapSheet(
-      controller: controller,
-      sizes: sizes,
-      slivers: [
-        SliverToBoxAdapter(
-          child: FbData(
-            value: family,
-            onRetry: ref.read(familyProvider.notifier).refresh,
-            skeleton: const FbSkeletonRows(count: 3),
-            builder: (context, family) {
-              final member = family.member(selectedId ?? '');
-              return member == null
-                  ? _Everybody(family: family, onSelected: onSelected)
-                  : _Person(
-                      family: family,
-                      member: member,
-                      onClose: () => onSelected(null),
-                    );
-            },
-          ),
-        ),
-      ],
-    );
-  }
+  State<HomeSheet> createState() => _HomeSheetState();
 }
 
-class _Everybody extends ConsumerWidget {
-  const _Everybody({required this.family, required this.onSelected});
+class _HomeSheetState extends State<HomeSheet>
+    with SingleTickerProviderStateMixin {
+  static const _headerAt = 16.0;
 
-  final FamilyState family;
-  final ValueChanged<String?> onSelected;
+  final _sheet = DraggableScrollableController();
+
+  /// The present height, for what floats above the sheet.
+  final _height = ValueNotifier<double>(0);
+
+  /// The way to another height. The animation of the sheet itself does not end when the
+  /// heights change, and two of them would pull at it.
+  late final _way = AnimationController(vsync: this)
+    ..addListener(_walk)
+    ..addStatusListener(_arrive);
+  double _from = 0;
+  double _to = 0;
+
+  double _screen = 0;
+
+  // How high the parts of the panel are, once they have been laid out.
+  double? _title;
+  double? _actions;
+  double? _body;
+  bool _isGathering = false;
+
+  /// The panel that [_steps] belong to.
+  Object? _placed;
+  SheetSteps? _steps;
+  late SheetLevel _level = _start;
+
+  /// Whether the actions stay in sight. In very large text they would fill the sheet.
+  bool _pinsActions = true;
+
+  int _fingers = 0;
+  double _heldAt = 0;
+
+  /// Something changed while a finger held the sheet.
+  bool _isBehind = false;
+
+  /// Until then the sheet stands wherever it is told to.
+  bool _hasMoved = false;
+
+  SheetLevel get _start => widget.isTall ? SheetLevel.high : SheetLevel.middle;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    if (family.members.length == 1) {
-      return FbEmpty(
-        picture: 'invite',
-        title: l10n.homeAlone,
-        body: l10n.homeAloneBody,
-        action: family.canManage
-            ? FbButton(
-                l10n.coreInvite,
-                expand: false,
-                onPressed: () => context.push(Links.inviteSomebody),
-              )
-            : null,
-      );
+  void initState() {
+    super.initState();
+    _sheet.addListener(_follow);
+  }
+
+  @override
+  void didUpdateWidget(HomeSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.panel.about != oldWidget.panel.about) {
+      _title = _actions = _body = null;
+      return;
     }
-    return FbGroup.people(
-      children: [
-        for (final member in family.meLast)
-          MemberRow(
-            member,
-            isMe: family.isMe(member),
-            onTap: () => member.isActive
-                ? onSelected(member.id)
-                : context.push(Links.person(member.id)),
+    if (widget.isTall != oldWidget.isTall) _level = _start;
+    if (widget.isTall != oldWidget.isTall ||
+        widget.roof != oldWidget.roof ||
+        widget.panel.part != oldWidget.panel.part) {
+      _gather();
+    }
+  }
+
+  @override
+  void dispose() {
+    _way.dispose();
+    _sheet.dispose();
+    _height.dispose();
+    super.dispose();
+  }
+
+  double get _now => _sheet.isAttached ? _sheet.size * _screen : _height.value;
+
+  double get _room => math.max(_screen * 0.4, _screen - widget.roof - 16);
+
+  /// All parts tell their height after the same frame.
+  void _gather() {
+    if (_isGathering) return;
+    _isGathering = true;
+    scheduleMicrotask(() {
+      _isGathering = false;
+      if (mounted) _place();
+    });
+  }
+
+  void _place() {
+    if (_fingers > 0) {
+      _isBehind = true;
+      return;
+    }
+    final panel = widget.panel;
+    final title = panel.title == null ? 0.0 : _title;
+    final actions = panel.actions == null ? 0.0 : _actions;
+    final body = _body;
+    if (title == null || actions == null || body == null) return;
+
+    final steps = SheetSteps.of(
+      screen: _screen,
+      room: _room,
+      content:
+          _headerAt +
+          title +
+          actions +
+          body +
+          MediaQuery.paddingOf(context).bottom,
+      part: panel.part,
+      title: panel.title == null ? null : _headerAt + title,
+    );
+    final isNew = panel.about != _placed;
+    if (isNew) _level = _start;
+    final to = steps[_level];
+    if (!isNew && steps == _steps && to == _to) return;
+
+    final isFirst = _steps == null && !_hasMoved;
+    _hasMoved = !isFirst;
+    setState(() {
+      _steps = steps;
+      _placed = panel.about;
+      _pinsActions = title + actions < _room * 0.6;
+      _to = to;
+      if (isFirst) _height.value = to;
+    });
+    _tell();
+    if (!isFirst) WidgetsBinding.instance.addPostFrameCallback((_) => _go());
+  }
+
+  void _go() {
+    if (!mounted || !_sheet.isAttached) return;
+    _from = _now;
+    _way
+      ..duration = context.reduceMotion || (_from - _to).abs() < 1
+          ? Duration.zero
+          : FbMotion.turn
+      ..forward(from: 0);
+  }
+
+  void _walk() {
+    if (!_sheet.isAttached) return;
+    final part = FbMotion.ease.transform(_way.value);
+    _sheet.jumpTo((lerpDouble(_from, _to, part)! / _screen).clamp(0, 1));
+  }
+
+  void _arrive(AnimationStatus status) {
+    // From here on it cannot be pulled back to where it came from.
+    if (status.isCompleted) setState(() {});
+  }
+
+  void _follow() {
+    // The sheet may take over another height while it is being built.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _follow());
+      return;
+    }
+    if (!mounted || !_sheet.isAttached) return;
+    _height.value = _now;
+    final steps = _steps;
+    if (steps == null || _way.isAnimating) return;
+    final level = steps.at(_now, present: _level);
+    if (level == null || level == _level) return;
+    _level = level;
+    _to = steps[level];
+    _tell();
+  }
+
+  void _tell() => widget.onCover(math.min(_to, _steps!.middle));
+
+  void _onDown() {
+    _fingers++;
+    if (_fingers > 1) return;
+    _hasMoved = true;
+    _heldAt = _now;
+    if (!_way.isAnimating) return;
+    _way.stop();
+    _isBehind = true;
+  }
+
+  void _onUp() {
+    _fingers = math.max(0, _fingers - 1);
+    // After the sheet has heard of it as well.
+    if (_fingers == 0) scheduleMicrotask(_release);
+  }
+
+  void _release() {
+    if (!mounted || _fingers > 0 || !_isBehind) return;
+    _isBehind = false;
+    if ((_now - _heldAt).abs() > kTouchSlop) {
+      _level = _steps?.nearest(_now) ?? _level;
+    }
+    _to = double.nan;
+    _place();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxHeight != _screen) {
+        _screen = constraints.maxHeight;
+        if (_steps != null) _gather();
+      }
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Listener(
+            onPointerDown: (_) => _onDown(),
+            onPointerUp: (_) => _onUp(),
+            onPointerCancel: (_) => _onUp(),
+            child: _sheetOf(widget.panel),
           ),
+          if (widget.above case final above?)
+            ValueListenableBuilder(
+              valueListenable: _height,
+              builder: (_, height, child) => PositionedDirectional(
+                end: FbSpace.margin,
+                bottom: height + FbSpace.item,
+                child: height > (_steps?.middle ?? 0) + 1
+                    ? const SizedBox.shrink()
+                    : child!,
+              ),
+              child: above,
+            ),
+        ],
+      );
+    },
+  );
+
+  Widget _sheetOf(HomePanel panel) {
+    final steps =
+        _steps ??
+        SheetSteps.of(
+          screen: _screen,
+          room: _room,
+          content: _screen,
+          part: panel.part,
+        );
+    // Until it has arrived the sheet may stand where it came from.
+    final now = !_hasMoved || steps.at(_now, present: _level) != null
+        ? steps[_level]
+        : _now;
+    double part(double height) => (height / _screen).clamp(0, 1);
+    final low = part(math.min(steps.low, now));
+    final middle = part(steps.middle);
+    final high = part(math.max(steps.high, now));
+
+    final actions = panel.actions == null
+        ? null
+        : _Appearing(
+            child: FbMeasured(
+              onHeight: (height) {
+                _actions = height;
+                _gather();
+              },
+              child: panel.actions!,
+            ),
+          );
+    return FbMapSheet(
+      controller: _sheet,
+      sizes: {low, middle, high}.toList(),
+      initial: part(now).clamp(low, high),
+      headerAt: _headerAt,
+      about: panel.about,
+      end: 0,
+      header: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (panel.title case final title?)
+            _Appearing(
+              child: FbMeasured(
+                onHeight: (height) {
+                  _title = height;
+                  _gather();
+                },
+                child: title,
+              ),
+            ),
+          if (_pinsActions) ?actions,
+        ],
+      ),
+      slivers: [
+        if (!_pinsActions && actions != null)
+          SliverToBoxAdapter(child: actions),
+        SliverToBoxAdapter(
+          child: _Appearing(
+            child: FbMeasured(
+              onHeight: (height) {
+                _body = height;
+                _gather();
+              },
+              child: panel.body,
+            ),
+          ),
+        ),
       ],
     );
   }
 }
 
-/// Where this person is, since when, and what one can do.
-class _Person extends ConsumerWidget {
-  const _Person({
-    required this.family,
-    required this.member,
-    required this.onClose,
-  });
+/// What is new on the sheet fades in.
+class _Appearing extends StatelessWidget {
+  const _Appearing({required this.child});
 
-  final FamilyState family;
-  final Member member;
-  final VoidCallback onClose;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final words = ref.watch(wordsProvider);
-    final card = personCardOf(context, ref, member);
-    final close = Padding(
-      padding: const EdgeInsetsDirectional.only(end: 4),
-      child: FbIconButton(
-        FbIcons.x,
-        label: context.l10n.coreClose,
-        onPressed: onClose,
-      ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (card != null)
-          Stack(
-            children: [
-              card,
-              PositionedDirectional(top: 0, end: 0, child: close),
-            ],
-          )
-        else ...[
-          FbLiveBuilder(
-            builder: (context) =>
-                _head(context, words(member, context.format), close),
-          ),
-          const SizedBox(height: FbSpace.x4),
-          PersonQuickActions(family: family, member: member),
-        ],
-        const SizedBox(height: FbSpace.x6),
-        PersonActionRows(family: family, member: member),
-      ],
-    );
-  }
-
-  Widget _head(BuildContext context, PersonWords words, Widget close) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        child: InkWell(
-          onTap: () => context.push(Links.person(member.id)),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: FbSpace.margin,
-              top: 8,
-              bottom: 4,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [FbTitle(words.title), PersonLine(words)],
-            ),
-          ),
-        ),
-      ),
-      close,
-    ],
+  Widget build(BuildContext context) => TweenAnimationBuilder(
+    tween: Tween<double>(begin: 0, end: 1),
+    duration: context.reduceMotion ? Duration.zero : FbMotion.fast,
+    curve: FbMotion.ease,
+    builder: (_, shown, child) => Opacity(opacity: shown, child: child),
+    child: child,
   );
 }
