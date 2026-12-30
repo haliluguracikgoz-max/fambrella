@@ -170,6 +170,13 @@ class Member {
 
   bool get isActive => status == MemberStatus.active;
 
+  /// Nothing comes from this person and hardly anything reaches them. An emergency is
+  /// shown as one all the same.
+  bool get isAppOff =>
+      presence != null &&
+      presence!.isOff &&
+      presence!.state != PresenceState.sos;
+
   String get firstName => name.trim().split(RegExp(r'\s+')).first;
 
   /// What the avatar shows.

@@ -7,13 +7,7 @@ import 'package:intl/intl.dart' show DateFormat;
 /// All conversations. Everybody in the family has a row from the first day, so nobody
 /// has to look for a button that begins one.
 class ChatScreen extends ConsumerWidget {
-  /// As a tab.
-  const ChatScreen({super.key}) : isTab = true;
-
-  /// Above another page, with the way back. The big-button interface has no tabs.
-  const ChatScreen.page({super.key}) : isTab = false;
-
-  final bool isTab;
+  const ChatScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,9 +35,7 @@ class ChatScreen extends ConsumerWidget {
               ],
             ),
           );
-    return isTab
-        ? FbPage.root(title: title, onRefresh: onRefresh, body: body)
-        : FbPage(title: title, onRefresh: onRefresh, body: body);
+    return FbPage.root(title: title, onRefresh: onRefresh, body: body);
   }
 }
 

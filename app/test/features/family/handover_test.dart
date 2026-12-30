@@ -70,7 +70,7 @@ void main() {
     app.server
       ..answer('GET /families/kaya', {
         ...other,
-        'family': {'id': 'kaya', 'name': 'Kaya ailesi', 'plan': 'free'},
+        'family': {'id': 'kaya', 'name': 'Kaya ailesi'},
       })
       ..answer('POST /families/kaya/owner', null);
     final answers = await show(tester, app, id: 'kaya');
