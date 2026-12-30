@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "title": "Fambrella’da bir aileye davet edildin",
+    "description": "Daveti aç ve ailene katıl. Konumunu kiminle paylaşacağına sen karar verirsin."
+  },
+  "you": "Sen",
+  "title": "{inviter} seni davet ediyor.",
+  "titleNamed": "Merhaba {member},\n{inviter} seni davet ediyor.",
+  "titleUnknown": "Bir aileye davet edildin.",
+  "text": "Şemsiyenin altında yerin hazır. Konumunu kiminle paylaşacağına katılırken sen karar verirsin.",
+  "family": "Aile",
+  "role": "Rolün",
+  "roles": {
+    "owner": "Aile kurucusu",
+    "admin": "Yönetici",
+    "adult": "Yetişkin",
+    "elder": "Aile büyüğü",
+    "child": "13–17 yaş",
+    "caregiver": "{{#health}}Bakıcı{{/health}}{{^health}}Yardımcı{{/health}}"
+  },
+  "unknown": "Davetin ayrıntılarını şu an gösteremiyoruz. Kodun süresi dolmadıysa uygulamada yine de çalışır.",
+  "open": "Uygulamada aç",
+  "missing": "Uygulama bu telefonda yüklü değil.",
+  "elsewhere": "Bu bağlantıyı Android telefonunda aç ya da kodu uygulamaya yaz.",
+  "codeLabel": "Davet kodun",
+  "codeHelp": "Bağlantı açılmazsa bu kodu uygulamaya yaz.",
+  "copy": "Kodu kopyala",
+  "copied": "Kopyalandı",
+  "valid": "Davet 48 saat geçerlidir ve bir kez kullanılır.",
+  "invalid": {
+    "title": "Bu davet artık geçerli değil.",
+    "text": "Süresi dolmuş, kullanılmış ya da geri alınmış olabilir. Davetler 48 saat geçerlidir ve bir kez kullanılır. Seni davet eden kişiden yeni bir davet iste.",
+    "action": "Fambrella nedir?"
+  }
+}

@@ -29,7 +29,7 @@ class _SoundPageState extends ConsumerState<SoundPage> {
         await quietly(() => ref.read(fbCoreProvider).fix(Guard.silentOverride));
       }
       if (!mounted) return;
-      ref.read(answeredProvider.notifier).add(StartStep.sound);
+      ref.read(answeredProvider.notifier).add(StartStep.sound, isYes: isLoud);
       goOn(context);
     } on ApiError catch (e) {
       if (mounted) {

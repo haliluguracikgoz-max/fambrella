@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "title": "Você recebeu um convite para uma família no Fambrella",
+    "description": "Abra o convite e entre na família. Você decide com quem compartilhar sua localização."
+  },
+  "you": "Você",
+  "title": "{inviter} está convidando você.",
+  "titleNamed": "Olá, {member}.\n{inviter} está convidando você.",
+  "titleUnknown": "Você recebeu um convite para uma família.",
+  "text": "Seu lugar debaixo do guarda-chuva está guardado. Ao entrar, você decide com quem compartilhar sua localização.",
+  "family": "Família",
+  "role": "Sua função",
+  "roles": {
+    "owner": "Admin principal",
+    "admin": "Admin",
+    "adult": "Pessoa adulta",
+    "elder": "Familiar de mais idade",
+    "child": "13–17 anos",
+    "caregiver": "{{#health}}Ajuda a cuidar{{/health}}{{^health}}Ajudante{{/health}}"
+  },
+  "unknown": "No momento, não conseguimos mostrar os detalhes do convite. Se o código ainda estiver no prazo, ele funciona no app mesmo assim.",
+  "open": "Abrir no app",
+  "missing": "O app não está instalado neste celular.",
+  "elsewhere": "Abra este link no seu celular Android ou digite o código no app.",
+  "codeLabel": "Seu código de convite",
+  "codeHelp": "Se o link não abrir, digite este código no app.",
+  "copy": "Copiar código",
+  "copied": "Copiado",
+  "valid": "O convite vale por 48 horas e só pode ser usado uma vez.",
+  "invalid": {
+    "title": "Este convite não vale mais.",
+    "text": "Ele pode ter vencido, já ter sido usado ou ter sido cancelado. Cada convite vale por 48 horas e só pode ser usado uma vez. Peça um novo a quem convidou você.",
+    "action": "O que é o Fambrella?"
+  }
+}

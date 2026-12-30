@@ -68,10 +68,11 @@ class Newcomer {
 
   var _memberships = <Json>[];
 
-  /// The first two minutes are over: there is a family with nobody else in it.
-  void found(String name) {
+  /// The first two minutes are over: there is a family with nobody else in it, and
+  /// perhaps places for those who are [invited].
+  void found(String name, {List<String> invited = const []}) {
     families.add({'id': familyId, 'name': name});
-    _answerFor(familyId, 'ayse', const ['ayse']);
+    _answerFor(familyId, 'ayse', const ['ayse'], invited);
     _remember();
   }
 
@@ -112,10 +113,19 @@ class Newcomer {
     jsonEncode(listToJson(_memberships)),
   );
 
-  Json _answerFor(String id, String me, List<String> who) {
+  Json _answerFor(
+    String id,
+    String me,
+    List<String> who, [
+    List<String> invited = const [],
+  ]) {
     final path = '/families/$id';
     final family = {
-      ...familyJson(me: me, who: who),
+      ...familyJson(
+        me: me,
+        who: who,
+        invited: [for (final name in invited) invitedJson(name)],
+      ),
       'family': {'id': id, 'name': 'Bizimkiler'},
     };
     _memberships = [

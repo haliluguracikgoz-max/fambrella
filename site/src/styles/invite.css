@@ -1,0 +1,156 @@
+/* Invitation and the page for wrong addresses. */
+
+.letter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding-block: clamp(2.5rem, 6vw, 4rem) 0;
+  text-align: center;
+}
+
+.letter p {
+  text-wrap: balance;
+}
+
+.letter h1 {
+  max-inline-size: 18ch;
+  font-size: min(12vw, clamp(2.125rem, 1.5rem + 2.7vw, 3.5rem));
+  line-height: calc(1.1em + var(--lead));
+  letter-spacing: var(--tight);
+  overflow-wrap: anywhere;
+}
+
+.letter h1 span {
+  display: block;
+}
+
+.letter .lead {
+  max-inline-size: 32rem;
+  margin-block-start: 1rem;
+}
+
+.lead {
+  font-size: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
+  line-height: calc(1.5em + var(--lead));
+  color: var(--ink-soft);
+}
+
+.facts {
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  margin-block-start: 2rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.facts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 0.875rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--ink-soft);
+}
+
+.facts dd {
+  font-weight: 600;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.go {
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  margin-block-start: 2rem;
+}
+
+.go .button {
+  inline-size: 100%;
+}
+
+.go .button + .button {
+  margin-block-start: 0.75rem;
+}
+
+.go .aside {
+  margin-block-end: 1rem;
+  color: var(--ink-soft);
+}
+
+.ticket {
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  margin-block-start: 2.5rem;
+}
+
+.ticket h2 {
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: calc(1.5rem + var(--lead));
+}
+
+.ticket .code {
+  display: flex;
+  justify-content: center;
+  gap: 0.3em;
+  margin-block: 0.25rem 0.5rem;
+  color: var(--ink);
+  font: 600 min(15vw, clamp(2.75rem, 2rem + 5vw, 4rem)) / 1.2 var(--font);
+  white-space: nowrap;
+  font-feature-settings: "tnum";
+  letter-spacing: 0.06em;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.copy {
+  min-block-size: 3rem;
+  padding-inline: 1rem;
+  border-radius: 0.75rem;
+  color: var(--rain);
+  font-weight: 600;
+}
+
+.copy:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ticket p {
+  margin-block-start: 0.5rem;
+  color: var(--ink-soft);
+}
+
+.letter .store {
+  margin-block-start: 2.5rem;
+}
+
+.sky.low {
+  --cloth: clamp(10.75rem, 8.25rem + 11vw, 15.5rem);
+}
+
+.low .name {
+  max-inline-size: 5.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 40em) {
+  .low .name.long {
+    display: none;
+  }
+}
+
+.low .on .name {
+  max-inline-size: 7.5rem;
+}
+
+/* Here nobody chooses: the panel of the invited person is always lit. */
+.low .lit {
+  opacity: 1;
+  transform: scaleY(1.05);
+}

@@ -60,6 +60,30 @@ void main() {
     expect(said(app).last, 'coming');
   });
 
+  testApp('“Geliyorum” is not told any more after an hour, but said anew', (
+    tester,
+    app,
+  ) async {
+    app.knowsOf([sosJson()]);
+    await app.open(tester, path: page);
+    await tester.settle();
+    app.setOnline(false);
+    await tester.tap(find.text('Geliyorum'));
+    await tester.settle();
+    expect(find.text('Geliyorum'), findsNothing);
+    await tester.pump(const Duration(minutes: 63));
+    await tester.settle();
+    expect(find.text('Geliyorum'), findsOneWidget);
+
+    app.setOnline(true);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.settle();
+    expect(said(app), isNot(contains('coming')));
+    await tester.tap(find.text('Geliyorum'));
+    await tester.settle();
+    expect(said(app).last, 'coming');
+  });
+
   testApp('during a silent one nobody can call or end it from here', (
     tester,
     app,
