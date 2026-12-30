@@ -99,6 +99,7 @@ async function oneOfEverything(who: TestMember, other: TestMember, third: TestMe
   await clock.advance('6m');
   await who.phone.at(HOME);
   await who.phone.post('/pause', { at: now(), paused: true });
+  await clock.advance('1m');
   await who.phone.post('/pause', { at: now(), paused: false });
   await who.phone.post('/power-off', { at: now(), battery: { pct: 3, charging: false } });
   await clock.advance('1m');
