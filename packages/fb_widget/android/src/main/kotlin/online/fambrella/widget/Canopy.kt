@@ -300,8 +300,8 @@ private class CanopyPlanner(
             }
         }
         val best = drafts.sortedByDescending { it.score - TIGHT * it.step!! * it.shown.size }.let { all -> all.firstOrNull { it.tells } ?: all.firstOrNull { !it.under.places } } ?: return null
-        // Larger while the faces grow with the words and no word gets shorter for it.
-        val large = GROWTH.firstNotNullOfOrNull { grow ->
+        // Larger where the umbrella is higher than the drawn one, while the faces grow with the words and no word gets shorter for it.
+        val large = GROWTH.filter { it <= height / type.dp(DRAWN) }.firstNotNullOfOrNull { grow ->
             Draft(best.columns, best.rows, best.under, grow).takeIf { it.step == 0 && it.frame?.face == type.dp(STEPS[0].face) * grow && it.score == best.score }
         }
         return (large ?: best).let { hang(it, it.frame!!) }
@@ -334,6 +334,9 @@ private class CanopyPlanner(
         /** What each step costs for each person. */
         const val TIGHT = 0.75f
         val GROWTH = listOf(1.5f, 1.4f, 1.3f, 1.2f, 1.1f)
+
+        /** The height the umbrella is drawn for, with room for a panel that hangs lower, in dp. */
+        const val DRAWN = 142f
         const val MOST_ROWS = 4
 
         /** The narrowest panel for a face with words under it, and for a face alone, in dp. */
