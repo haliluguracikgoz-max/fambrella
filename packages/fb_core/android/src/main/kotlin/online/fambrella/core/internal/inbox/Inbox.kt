@@ -153,7 +153,7 @@ internal class Inbox(
         }
         // Written down first and confirmed then: from the confirmation on nobody sends it again. When the disk does
         // not work, the person is told anyway.
-        val new = guarded(::failed) { withTimeoutOrNull(STORE_MS) { store.remember(id, json, serverNow()) } } ?: true
+        val new = guarded(::failed) { withTimeoutOrNull(STORE_MS) { store.remember(id, json, serverNow(), first = envelope.priority == Priority.Critical) } } ?: true
         host.confirm(listOf(id))
         if (!new) return null
         listenFor(envelope)

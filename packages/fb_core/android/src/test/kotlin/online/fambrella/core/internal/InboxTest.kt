@@ -36,7 +36,7 @@ class InboxTest {
         val tries = HashMap<String, Int>()
         var broken = false
 
-        override suspend fun remember(id: String, body: JsonObject, nowMs: Long): Boolean {
+        override suspend fun remember(id: String, body: JsonObject, nowMs: Long, first: Boolean): Boolean {
             if (broken) error("disk full")
             if (id in bodies) return false
             bodies[id] = body

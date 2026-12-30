@@ -32,6 +32,7 @@ import online.fambrella.core.Notify
 import online.fambrella.core.Priority
 import online.fambrella.core.R
 import online.fambrella.core.Ring
+import online.fambrella.core.internal.Lane
 import online.fambrella.core.internal.app.pageOf
 import online.fambrella.core.internal.inbox.InboxRules
 import online.fambrella.core.internal.notify.Tray.Item

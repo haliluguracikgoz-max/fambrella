@@ -8,8 +8,8 @@ import online.fambrella.core.text
 
 /** Where received envelopes are kept until they have been handled, and their ids for longer. */
 internal interface InboxStore {
-    /** Writes an envelope down. Returns false when its id was there already. */
-    suspend fun remember(id: String, body: JsonObject, nowMs: Long): Boolean
+    /** Writes an envelope down, and with [first] before all others that wait. Returns false when its id was there already. */
+    suspend fun remember(id: String, body: JsonObject, nowMs: Long, first: Boolean): Boolean
 
     /** The envelope has been handled; only its id is kept. */
     suspend fun handled(id: String)

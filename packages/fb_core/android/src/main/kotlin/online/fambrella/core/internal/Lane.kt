@@ -1,4 +1,4 @@
-package online.fambrella.core.internal.notify
+package online.fambrella.core.internal
 
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CompletableDeferred
@@ -6,8 +6,9 @@ import kotlinx.coroutines.withContext
 
 /**
  * One thing after the other, and what is urgent overtakes everything that waits. Android takes its time with every call
- * about notifications, on a slow phone half a second, and after a night without internet there are a hundred of them.
- * Whoever waits here holds no thread meanwhile, so nothing else has to wait with them. The work runs in [place].
+ * about notifications and the disk with everything it writes, on a slow phone half a second, and after a night without
+ * internet there are a hundred of them. Whoever waits here holds no thread meanwhile, so nothing else has to wait with
+ * them. The work runs in [place].
  */
 internal class Lane(private val place: CoroutineContext) {
     private var isBusy = false

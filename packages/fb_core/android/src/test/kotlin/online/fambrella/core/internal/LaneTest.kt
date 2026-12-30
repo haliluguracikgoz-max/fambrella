@@ -17,7 +17,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
-import online.fambrella.core.internal.notify.Lane
 
 class LaneTest {
     private val done = mutableListOf<String>()

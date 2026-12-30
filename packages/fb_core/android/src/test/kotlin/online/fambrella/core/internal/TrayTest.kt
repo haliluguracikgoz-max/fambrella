@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import online.fambrella.core.internal.notify.Bundles
-import online.fambrella.core.internal.notify.Lane
 import online.fambrella.core.internal.notify.Tray
 import online.fambrella.core.internal.notify.Tray.Item
 import online.fambrella.core.internal.notify.Tray.Place
