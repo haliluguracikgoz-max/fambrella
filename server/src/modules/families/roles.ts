@@ -39,6 +39,8 @@ export async function handOver(ctx: Ctx, { userId, familyId }: Member, memberId:
     // In this order, because there is never more than one owner.
     await tx.update(members).set({ role: 'admin' }).where(eq(members.id, me.id));
     await tx.update(members).set({ role: 'owner' }).where(eq(members.id, heir.id));
+    await ctx.markers.set('role', me.id, 'admin');
+    await ctx.markers.set('role', heir.id, 'owner');
     await tellRole(ctx, me, heir.id, 'owner');
     await tellNewOwner(ctx, me, heir.id);
     await refreshScreens(ctx, familyId);

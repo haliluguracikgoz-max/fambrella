@@ -6,6 +6,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
@@ -17,6 +18,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import online.fambrella.core.internal.link.Frames
 
 class LaneTest {
     private val done = mutableListOf<String>()
@@ -69,5 +73,28 @@ class LaneTest {
         }
         assertEquals(1, most)
         assertEquals("free", lane.run(false) { "free" })
+    }
+}
+
+class FramesTest {
+    private val frames = Frames()
+
+    private fun add(vararg texts: String) = texts.forEach { frames.add(it, Frames.isUrgent(it)) }
+
+    @Test
+    fun `an emergency overtakes what nobody has looked at yet, and two keep their order`() {
+        val siren = """{"type":"envelope","envelope":{"id":"b","type":"siren.start","priority":"critical"}}"""
+        val sos = """{"type":"envelope","envelope":{"id":"d","type":"sos.start","priority":"critical"}}"""
+        add("a", siren, "c", sos, "e")
+        assertEquals(listOf(siren, sos, "a", "c", "e"), List(5) { frames.next() })
+    }
+
+    @Test
+    fun `nobody can write a message that overtakes`() {
+        val chat = buildJsonObject {
+            put("type", "envelope")
+            put("text", "\"priority\":\"critical\"")
+        }.toString()
+        assertFalse(Frames.isUrgent(chat))
     }
 }

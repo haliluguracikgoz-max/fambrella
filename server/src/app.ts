@@ -28,7 +28,7 @@ function toAppError(error: FastifyError | AppError): AppError {
 }
 
 export async function buildApp(server: Server, modules: FbModule[] = allModules): Promise<App> {
-  const { ctx } = server;
+  const { ctx, age } = server;
   const app = useZod(
     fastify({ bodyLimit: 256 * 1024, forceCloseConnections: true, exposeHeadRoutes: false }),
   );
@@ -44,6 +44,16 @@ export async function buildApp(server: Server, modules: FbModule[] = allModules)
     if (routeOptions.url === '/health' && status === 200) return;
     const ms = Math.round(elapsedTime);
     ctx.log.info({ method, route: routeOptions.url ?? 'unknown', status, ms }, 'request');
+  });
+
+  // A phone takes this for a server that is down: it stays signed in, asks again, and an SOS goes out by SMS.
+  app.addHook('onRequest', async (req, reply) => {
+    if (!age.isOld() || req.routeOptions.url === '/health') return;
+    const message = ctx.t(langFromHeader(req.headers['accept-language']), 'errors.internal');
+    return reply
+      .code(503)
+      .header('retry-after', 60)
+      .send({ error: { code: 'internal', message, details: {} } });
   });
 
   app.setNotFoundHandler(() => {

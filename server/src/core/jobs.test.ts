@@ -136,6 +136,30 @@ describe('jobs', () => {
     expect(seen.sort()).toEqual(Array.from({ length: 20 }, (_, i) => `shared:${i}`).sort());
   });
 
+  test('those of a kind can be run at once, whenever they were to run, and it is said when one fails', async () => {
+    ctx.jobs.handle('test.other', async ({ name }) => {
+      await work(name);
+      done.push(name);
+    });
+    const planOther = (name: string, wait: Parameters<typeof plus>[1]) =>
+      ctx.jobs.schedule({ key: name, kind: 'test.other', runAt: plus(clock.now(), wait), payload: { name } });
+    await plan('untouched', '1h');
+    await planOther('today', '1h');
+    await planOther('someday', '300d');
+    expect(await kit.server.jobs.runNow(['test.other'])).toBe(true);
+    expect(done).toEqual(['someday', 'today']);
+
+    await planOther('broken', '1h');
+    work = async () => Promise.reject(new Error('no'));
+    expect(await kit.server.jobs.runNow(['test.other'])).toBe(false);
+    kit.errors();
+    // At once again, and not only when it would be tried again anyway.
+    work = async () => {};
+    expect(await kit.server.jobs.runNow(['test.other'])).toBe(true);
+    expect(done).toEqual(['someday', 'today', 'broken']);
+    await ctx.jobs.cancel('untouched');
+  });
+
   test('no more are taken than asked for, however small PostgreSQL believes the table to be', async () => {
     const more = ['one', 'two', 'three', 'four', 'five', 'six'];
     await ctx.db.delete(table);
