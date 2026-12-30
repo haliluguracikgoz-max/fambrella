@@ -27,15 +27,15 @@ export const css = `${emergency}
 .fine > .grow { flex: 1; min-width: 0; }
 
 /* The timer */
-.minutes { font: 600 200px Figtree; font-variant-numeric: tabular-nums; letter-spacing: -.05em; margin-inline-start: -.065em; }
+.minutes { font: 600 200px Figtree, Plex; font-variant-numeric: tabular-nums; letter-spacing: -.05em; margin-inline-start: -.065em; }
 .bar.onpanel { position: relative; z-index: 2; margin-top: 28px; color: var(--on-canopy); }
-.quietsos { width: 48px; height: 48px; margin-inline-end: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--on-canopy) 40%, transparent); display: grid; place-items: center; font: 700 14px/1 Figtree; letter-spacing: .2px; }
+.quietsos { width: 48px; height: 48px; margin-inline-end: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--on-canopy) 40%, transparent); display: grid; place-items: center; font: 700 14px/1 Figtree, Plex; letter-spacing: .2px; }
 `;
 
 /* ---------------------------------------------------------------- Koruma durumu */
 
 const wrong = (k, title, sub, now) => `<div class="wrong${now ? ' now' : ''}" data-tap>${k.icon('warningCircle')}<span class="texts"><span class="${now ? 'heading' : 'body'}">${title}</span>${sub ? `<span class="body soft num">${sub}</span>` : ''}</span>${now ? '' : k.icon('caretRight', { size: 16, cls: 'go' })}</div>`;
-const fine = (k, words, trail = '') => `<div class="fine">${k.icon('check', { size: 20 })}<span class="body grow">${words}</span>${trail}</div>`;
+const fine = (k, words, trail = '', faces = '') => `<div class="fine">${k.icon('check', { size: 20 })}<span class="fits"><span class="body grow">${words}</span>${faces}</span>${trail}</div>`;
 
 const stop = (k) => `<div class="fine" style="margin-top:20px" data-tap>${k.icon('pauseCircle')}<span class="body grow">${k.t('Korumayı durdur', 'Stop the protection')}</span></div>`;
 
@@ -48,7 +48,7 @@ const protection = (k) => {
     body: `${wrong(k, t('Bağlantı sık sık kopuyor', 'The connection keeps dropping'), t('Pil kısıtlaması yüzünden, dün 3 kez', 'Because of the battery limit, 3 times yesterday'), true)}${k.hair(60)}
       ${wrong(k, t('Siren çalmayabilir', 'The siren may stay silent'), t('“Rahatsız Etmeyin” açıkken', 'While “Do Not Disturb” is on'))}
       <div style="padding-top:24px">
-        ${fine(k, t('Şu an ailene bağlı', 'Connected to your family now'), k.stack(['ayse', 'mehmet', 'zeynep', 'can', 'kemal']))}
+        ${fine(k, t('Şu an ailene bağlı', 'Connected to your family now'), '', k.stack(['ayse', 'mehmet', 'zeynep', 'can', 'kemal']))}
         ${fine(k, t('Diğer 6 ayar tamam', 'The other 6 are fine'), k.icon('caretDown', { size: 16, cls: 'fold' }))}
         ${stop(k)}
       </div>`,
@@ -118,7 +118,7 @@ const timerStart = (k) => {
     time: '22:00',
     title: t('<b>30 dakika</b> <span class="soft">içinde “İyiyim” demezsen</span> <b>Mehmet ve Nermin</b> <span class="soft">haber alır</span>', '<b>Mehmet and Nermin</b> <span class="soft">are told unless you say “I’m OK” within</span> <b>30 minutes</b>'),
     body: `<div style="padding:12px 20px 0">${k.segments([t('15 dk', '15 min'), t('30 dk', '30 min'), t('60 dk', '60 min'), t('Başka', 'Other')], 1)}</div>
-      <div style="display:flex;justify-content:space-between;padding:28px 20px 0">${people.map((p) => k.avatar(p, { size: 52, state: told.includes(p) ? 'seen' : 'waiting' })).join('')}</div>
+      <div style="padding-top:28px">${k.people(people.map((who) => ({ who, state: told.includes(who) ? 'seen' : 'waiting' })), { size: 52 })}</div>
       <div style="padding:28px 20px 0"><div class="field"><span class="body grow">${t('Eve yürüyorum', 'Walking home')}</span></div>
         <p class="caption soft" style="padding:10px 0 0">${t('Haber alırlarsa bunu, yerini ve geldiğin yolu görürler. Onlara ulaşılamazsa ailen haber alır, ama yerini görmez.', 'If they are told they see this, where you are and the way you came. If they cannot be reached your family is told, but does not see where you are.')}</p></div>`,
     bottom: k.button(t('Başlat', 'Start')),

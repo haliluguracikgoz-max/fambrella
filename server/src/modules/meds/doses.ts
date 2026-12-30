@@ -1,11 +1,11 @@
-import { and, asc, eq, gt, gte, inArray, lte, or } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, inArray, isNotNull, lte, or } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { addDays, daysBetween, earlier, later, localDay, momentOf, plus } from '../../core/time.ts';
 import { doses, meds, type DoseRow, type MedRow } from '../../db/schema/index.ts';
 import { hasAgreed } from '../health/consent.ts';
-import { afterAnswer, isTaken, ON_TIME } from './answers.ts';
+import { afterAnswer, heard, isTaken, ON_TIME } from './answers.ts';
 import { activeMember, alone, maySee, peopleFor, viewersOf } from './people.ts';
 import { activeMeds, dosesWhere, tidy, type MedDose } from './rows.ts';
 import { afterJourney, dosesBetween, replan, type PlannedDose } from './schedule.ts';
@@ -47,7 +47,16 @@ export async function dosesOf(ctx: Ctx, me: Member, { memberId, ...days }: DoseQ
     if (daysBetween(from, to) >= MAX_DAYS) throw new AppError('invalid_request');
     return and(eq(doses.memberId, id), gte(doses.day, from), lte(doses.day, to));
   });
-  return (await dosesWhere(ctx, or(...wanted))).map((row) => toDose(row, now));
+  return (await asKnownTo(ctx, me, await dosesWhere(ctx, or(...wanted)))).map((row) => toDose(row, now));
+}
+
+/** Whoever a silent SOS leaves out must not see that the phone of the person still answers. */
+async function asKnownTo(ctx: Ctx, me: Member, rows: MedDose[]): Promise<MedDose[]> {
+  const now = ctx.clock.now();
+  const people = new Set(rows.filter(({ dose }) => dose.held).map(({ dose }) => dose.memberId));
+  const known = new Set<string>();
+  for (const id of people) if ((await ctx.emergencies.mayHear(id, [me.id])).length > 0) known.add(id);
+  return rows.map((row) => (known.has(row.dose.memberId) ? { ...row, dose: heard(row.dose, now) } : row));
 }
 
 /* Writing ahead */
@@ -200,10 +209,10 @@ async function markMissed(ctx: Ctx, person: Member): Promise<void> {
       overdue.map((dose) => dose.id),
     ),
   );
-  const told = await tellMissed(ctx, person, missed);
-  if (told.length > 0) await ctx.db.update(doses).set({ missedToldAt: now }).where(inArray(doses.id, told));
+  await tellMissed(ctx, person, missed);
   for (const { dose, med } of missed) {
     await writeFeed(ctx, person, { dose, med });
+    if (dose.held) continue;
     await ctx.bus.emit('med.missed', {
       doseId: dose.id,
       medId: med.id,
@@ -216,8 +225,9 @@ async function markMissed(ctx: Ctx, person: Member): Promise<void> {
   await tellScreens(ctx, person, new Set(missed.map(({ med }) => med.id)));
 }
 
-async function tellScreens(ctx: Ctx, person: Member, medIds: Set<string>): Promise<void> {
-  const viewers = await viewersOf(ctx, person);
+async function tellScreens(ctx: Ctx, person: Member, medIds: Set<string>, held = false): Promise<void> {
+  const everybody = await viewersOf(ctx, person);
+  const viewers = held ? await ctx.emergencies.mayHear(person.id, everybody) : everybody;
   for (const id of medIds) {
     const data = { id, memberId: person.id };
     ctx.ws.toMembers(viewers, { type: 'med.changed', familyId: person.familyId, data });
@@ -236,25 +246,68 @@ export async function answerDoses(ctx: Ctx, me: Member, ids: string[], answer: A
   return alone(ctx, person.id, async () => {
     const now = ctx.clock.now();
     const rows = await dosesWhere(ctx, inArray(doses.id, ids), eq(doses.memberId, person.id));
+    // What anybody else says needs no phone of the person.
+    const isHeld = me.id === person.id && (await ctx.emergencies.cutOff(person.userId)).size > 0;
     const changed = new Set<string>();
-    for (const row of rows) if (await settle(ctx, me, person, row, answer)) changed.add(row.med.id);
+    for (const row of rows) {
+      const isNew = isHeld ? await hold(ctx, row.dose, answer) : await settle(ctx, me, person, row, answer);
+      if (isNew) changed.add(row.med.id);
+    }
     if (changed.size > 0) {
-      await tellScreens(ctx, person, changed);
+      await tellScreens(ctx, person, changed, isHeld);
       await setClock(ctx, person);
       await ctx.deviceConfig.touch([person.userId]);
     }
-    return rows.map((row) => toDose(row, now));
+    return (await asKnownTo(ctx, me, rows)).map((row) => toDose(row, now));
   });
+}
+
+/** What the answer makes of the dose, or null when it brings nothing new. */
+function judge(dose: DoseRow, answer: Answer, now: Date) {
+  const next = afterAnswer(dose, answer, now);
+  if (next === 'tooEarly') throw new AppError('conflict', { text: { key: 'meds.tooEarly' } });
+  if (next === 'tooOld') throw new AppError('gone', { text: { key: 'meds.tooOld' } });
+  return next === 'same' ? null : next;
+}
+
+/** Changes `dose` as well. False when the answer brings nothing new. */
+async function hold(ctx: Ctx, dose: DoseRow, answer: Answer): Promise<boolean> {
+  const now = ctx.clock.now();
+  const next = judge(heard(dose, now), answer, now);
+  if (!next) return false;
+  dose.held = { state: answer.state, at: (next.at ?? answer.at).toISOString() };
+  await ctx.db.update(doses).set({ held: dose.held }).where(eq(doses.id, dose.id));
+  await lookAgain(ctx, dose.memberId);
+  return true;
+}
+
+const lookAgain = (ctx: Ctx, memberId: string) =>
+  ctx.jobs.schedule({
+    key: `meds:${memberId}:held`,
+    kind: 'meds.held',
+    runAt: plus(ctx.clock.now(), '5m'),
+    payload: { memberId },
+  });
+
+/** Once nobody is left out any more, it is as if the phone had come back and brought its answers. */
+export async function onHeld(ctx: Ctx, memberId: string): Promise<void> {
+  const person = await activeMember(ctx, memberId);
+  if (!person) return;
+  if ((await ctx.emergencies.cutOff(person.userId)).size > 0) return lookAgain(ctx, memberId);
+  for (const { dose } of await dosesWhere(ctx, eq(doses.memberId, memberId), isNotNull(doses.held))) {
+    if (!dose.held) continue;
+    const { state, at } = dose.held;
+    await ctx.db.update(doses).set({ held: null }).where(eq(doses.id, dose.id));
+    await answerDoses(ctx, person, [dose.id], { state, at: new Date(at) });
+  }
 }
 
 /** Changes `row` as well. False when the answer brings nothing new. */
 async function settle(ctx: Ctx, me: Member, person: Member, row: MedDose, answer: Answer): Promise<boolean> {
   const { dose, med } = row;
   const now = ctx.clock.now();
-  const next = afterAnswer(dose, answer, now);
-  if (next === 'tooEarly') throw new AppError('conflict', { text: { key: 'meds.tooEarly' } });
-  if (next === 'tooOld') throw new AppError('gone', { text: { key: 'meds.tooOld' } });
-  if (next === 'same') return false;
+  const next = judge(dose, answer, now);
+  if (!next) return false;
 
   const before = { ...dose };
   Object.assign(dose, next, { byId: next.at ? me.id : null });
@@ -270,7 +323,7 @@ async function settle(ctx: Ctx, me: Member, person: Member, row: MedDose, answer
       familyId: person.familyId,
       memberId: person.id,
       medName: med.name,
-      wasMissed: before.missedToldAt !== null,
+      wasMissed: before.missedToldTo.length > 0,
       at: dose.at ?? now,
     });
   }
@@ -284,7 +337,7 @@ async function settle(ctx: Ctx, me: Member, person: Member, row: MedDose, answer
       payload: { memberId: person.id },
     });
   }
-  if (dose.missedToldAt) {
+  if (dose.missedToldTo.length > 0) {
     await ctx.jobs.schedule({
       key: `meds:${person.id}:taken:${dose.dueAt.getTime()}`,
       kind: 'meds.taken',
@@ -311,12 +364,12 @@ export async function onTaken(ctx: Ctx, memberId: string, dueAt: Date): Promise<
   if (!person) return;
   await alone(ctx, memberId, async () => {
     const rows = await dosesWhere(ctx, eq(doses.memberId, memberId), eq(doses.dueAt, dueAt));
-    const taken = rows.filter(({ dose }) => dose.missedToldAt && isTaken(dose.state));
+    const taken = rows.filter(({ dose }) => dose.missedToldTo.length > 0 && isTaken(dose.state));
     if (taken.length === 0) return;
     await tellTaken(ctx, person, taken);
     await ctx.db
       .update(doses)
-      .set({ missedToldAt: null })
+      .set({ missedToldTo: [] })
       .where(
         inArray(
           doses.id,
