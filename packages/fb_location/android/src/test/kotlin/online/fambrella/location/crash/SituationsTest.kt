@@ -103,7 +103,7 @@ class SituationsTest {
 
     private companion object {
         /** More of them for a table to publish: the system property `crash.rides`. */
-        val RIDES: Int = Integer.getInteger("crash.rides", 40)
+        val RIDES = System.getProperty("crash.rides")?.toInt() ?: 40
 
         val results: Map<Situation, Result> by lazy {
             situations.associateWith { situation ->

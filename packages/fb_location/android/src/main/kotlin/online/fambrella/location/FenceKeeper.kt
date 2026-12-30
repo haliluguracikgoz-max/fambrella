@@ -13,6 +13,7 @@ import kotlin.coroutines.resume
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
@@ -34,6 +35,10 @@ internal class FenceKeeper(
     @Volatile
     private var watched: Map<String, Fence>? = null
     private val forgotten = MutableStateFlow(0)
+    private val _isWatching = MutableStateFlow(false)
+
+    /** True while they watch everything they should. They refuse when location accuracy is switched off, for example. */
+    val isWatching: StateFlow<Boolean> get() = _isWatching
 
     /** They have forgotten everything, so it has to be said again. */
     fun forget() {
@@ -45,10 +50,11 @@ internal class FenceKeeper(
     suspend fun keep(wanted: Flow<List<Fence>?>) = combine(wanted, forgotten) { fences, _ -> fences }.collectLatest { fences ->
         if (fences == null) {
             watched = null
+            _isWatching.value = false
             return@collectLatest
         }
         var pause = FIRST_PAUSE_MS
-        while (!isInStep(fences)) {
+        while (!isInStep(fences).also { _isWatching.value = it }) {
             delay(pause)
             pause = (pause * 4).coerceAtMost(LONGEST_PAUSE_MS)
         }

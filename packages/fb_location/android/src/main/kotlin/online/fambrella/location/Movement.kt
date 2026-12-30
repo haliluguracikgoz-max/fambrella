@@ -56,6 +56,10 @@ internal class Movement {
     private var lookedAt = NEVER
     private var calmUntil = NEVER
 
+    /** When a look last asked the satellites, and how often in a row they had nothing to say. */
+    private var searchedAt = NEVER
+    private var silences = 0
+
     /** The resting place, or null while the phone is on its way or nothing is known. */
     var rest: Rest? = null
         private set
@@ -88,7 +92,7 @@ internal class Movement {
 
     /** When [onTime] should be called, or null when nothing is waited for. */
     val wake: Long? get() = listOfNotNull(
-        look?.until,
+        look?.let { searchDueAt(it) ?: it.until },
         trip?.takeIf { pace.precise && !pace.sos }?.let { it.heardAt + SILENCE_MS },
         kept?.takeIf { pace.isWatched && isSurelyHere }?.let { it.at + lateMs },
     ).minOrNull()
@@ -207,7 +211,14 @@ internal class Movement {
 
     /** Time has passed. Call it at [wake], or whenever the phone is awake anyway. */
     fun onTime(now: Long): List<Do> = act {
-        look?.let { if (now >= it.until) conclude(it, it.end(), now) }
+        look?.let {
+            val searchAt = searchDueAt(it)
+            if (searchAt != null) {
+                if (now >= searchAt) it.askSatellites(now)
+            } else if (now >= it.until) {
+                conclude(it, it.end(), now)
+            }
+        }
         trip?.let { if (pace.precise && !pace.sos && now - it.heardAt >= SILENCE_MS) loseTrack(it, now) }
         val shown = kept
         if (pace.isWatched && shown != null && now - shown.at >= lateMs) confirm(now)
@@ -227,6 +238,13 @@ internal class Movement {
         val isAtHome = rest.let { it?.wifi != null && it.wifi == wifi }
         look = Look(now, isStrict, isShort = isBusy || isAtHome || pace.blind)
     }
+
+    /**
+     * When the satellites have to help [look], because neither Wi-Fi nor masts say anything. Null when they do, or when
+     * the satellites were asked not long ago: below the ground they would be asked all day.
+     */
+    private fun searchDueAt(look: Look): Long? =
+        look.blindFrom?.takeIf { it - searchedAt >= SEARCH_AGAIN_MS shl silences.coerceAtMost(3) }
 
     private fun Steps.lookAt(look: Look, fix: Fix) {
         val place = rest
@@ -249,6 +267,10 @@ internal class Movement {
         val place = rest
         look = null
         lookedAt = now
+        ended.strictSince?.let {
+            searchedAt = it
+            silences = if (ended.seen.isEmpty()) silences + 1 else 0
+        }
         when (answer) {
             Look.Answer.Left -> return depart(ended, ended.seen.last())
             Look.Answer.Beside -> return settle(Rest(ended.beside, now, isSure = true), now)
@@ -468,6 +490,9 @@ internal class Movement {
         const val WIFI_TRUST_MS = 15 * 60_000L
         const val WIFI_AGAIN_MS = 2 * 60_000L
         const val WIFI_SETTLED_MS = 90_000L
+
+        /** Twice as long after every time in which not even the satellites were heard, up to two hours. */
+        const val SEARCH_AGAIN_MS = 15 * 60_000L
 
         /** How long it has to stay in one spot until it rests, and until it is told that it stands. */
         const val REST_MS = 4 * 60_000L

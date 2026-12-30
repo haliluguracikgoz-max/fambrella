@@ -157,6 +157,8 @@ internal class Phone(
     private val receiver: Receiver = Receiver(),
     private val hasSensor: Boolean = true,
     private val hasFence: Boolean = true,
+    /** Whether anybody knows where Wi-Fi networks and masts are. */
+    private val hasNetwork: Boolean = true,
 ) {
     val movement = Movement()
 
@@ -286,7 +288,7 @@ internal class Phone(
             receiver.satellites(now, there, now - satellitesAt)?.also { satellitesAt = now }
         } else {
             null
-        } ?: receiver.network(now, there)?.also { networkFixes++ }
+        } ?: receiver.network(now, there)?.takeIf { hasNetwork }?.also { networkFixes++ }
         if (fix == null) return
         lastFix = fix
         hear(second, movement.onFix(fix, now))

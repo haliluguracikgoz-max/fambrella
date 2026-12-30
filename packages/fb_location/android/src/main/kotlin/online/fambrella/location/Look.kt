@@ -28,6 +28,10 @@ internal class Look(val since: Long, isStrict: Boolean, private val isShort: Boo
     var until = since + if (isStrict) STRICT_MS else if (isShort) SHORT_MS else LONG_MS
         private set
 
+    /** Since when the satellites are asked, or null. */
+    var strictSince: Long? = if (isStrict) since else null
+        private set
+
     /** Everything it has seen. When the phone has left, that is the beginning of the way. */
     val seen = ArrayList<Fix>()
 
@@ -42,6 +46,9 @@ internal class Look(val since: Long, isStrict: Boolean, private val isShort: Boo
 
     /** True while nothing speaks against the phone being where it was. */
     val isCalm: Boolean get() = doubts.isEmpty() && away.isEmpty()
+
+    /** From when on it is clear that neither Wi-Fi nor masts say anything here, or null when they do. */
+    val blindFrom: Long? get() = if (isStrict || seen.isNotEmpty()) null else since + BLIND_MS
 
     /** The place a little way off, for [Answer.Beside]. */
     val beside: Fix get() = doubts.last().atRest().copy(spot = Geo.middle(doubts), accuracy = doubts.minOf { it.accuracy })
@@ -91,6 +98,7 @@ internal class Look(val since: Long, isStrict: Boolean, private val isShort: Boo
     fun askSatellites(now: Long) {
         if (isStrict) return
         isStrict = true
+        strictSince = now
         stays = 0
         until = now + STRICT_MS
     }

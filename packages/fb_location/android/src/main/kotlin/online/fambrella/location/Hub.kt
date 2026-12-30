@@ -140,7 +140,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     /** Everything that may change the [situation]. */
     private fun signs(): Flow<Any?> = merge(
         lookAgain, core.session, core.config, core.live, core.paused, core.appVisible, core.guards.states,
-        core.service.running, isRunning, isMoving, pings(),
+        core.service.running, isRunning, isMoving, fences.isWatching, pings(),
         alert.flatMapLatest { it?.sos ?: flowOf(null) },
         alert.flatMapLatest { it?.quiet ?: flowOf(false) },
         context.broadcasts(
@@ -220,7 +220,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
             shared = now.isShared,
             precise = now.mayExactly,
             thrifty = !battery.charging && battery.pct <= THRIFTY_PCT,
-            blind = !sensor.exists && !source.hasGoogle,
+            blind = !sensor.exists && !fences.isWatching.value,
         )
     }
 

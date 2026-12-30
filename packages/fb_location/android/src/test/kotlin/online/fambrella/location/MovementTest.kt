@@ -256,7 +256,7 @@ class MovementTest {
         val day = Day().rests(120.0, Sky.None).rests(30.0)
         val phone = Phone(day).start().live(until = 7200)
         assertEquals(emptyList(), phone.points)
-        assertTrue(phone.satelliteSeconds < 60, "${phone.satelliteSeconds}")
+        assertTrue(phone.satelliteSeconds < 150, "${phone.satelliteSeconds}")
         phone.live(7200)
         assertTrue(phone.points.first().metresTo(home) < 60)
     }
@@ -271,6 +271,22 @@ class MovementTest {
         phone.live()
         assertTrue(phone.leavesAt(left) - left < Phone.PING_S + 45, "${phone.leavesAt(left) - left} s")
         assertTrue(phone.movement.rest?.isSure == true)
+    }
+
+    @Test
+    fun `where Wi-Fi and masts say nothing the satellites help, but not all the time`() {
+        for (hasSensor in listOf(true, false)) {
+            val day = Day().rests(180.0)
+            val left = day.now
+            day.drives(20_000, 90.0).rests(20.0)
+            val phone = Phone(day, hasSensor = hasSensor, hasFence = false, hasNetwork = false).start()
+            phone.want(0, Pace(blind = !hasSensor))
+            phone.live(until = left)
+            assertTrue(phone.satelliteSeconds < 240, "sensor $hasSensor: ${phone.satelliteSeconds} s in three hours")
+            phone.live(from = left)
+            val late = phone.leavesAt(left) - left
+            assertTrue(late < if (hasSensor) 90 else 20 * 60, "sensor $hasSensor: noticed after $late s")
+        }
     }
 
     @Test
