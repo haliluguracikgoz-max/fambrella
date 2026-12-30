@@ -344,10 +344,10 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     await ayse.phone.envelopes.next('sos.end');
     await zeynep.app.delete('/me', { confirm: true });
     await rest(ayse);
-    await world.pass('4 d', { step: '4 d' });
+    await world.pass('2 d', { step: '2 d' });
     mehmet.phone.switchOn();
     await mehmet.phone.envelopes.next('sos.end', { within: '15 s' });
-    await world.pass('2 d', { step: '2 d' });
+    await world.pass('4 d', { step: '4 d' });
     nermin.phone.switchOn();
     await nermin.phone.link.diary.next('welcome');
     await nermin.phone.envelopes.none('sos.end');
