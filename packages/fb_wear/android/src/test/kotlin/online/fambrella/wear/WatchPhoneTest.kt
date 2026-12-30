@@ -290,7 +290,7 @@ class WatchPhoneTest {
         core.link.value = LinkState(connected = true, since = core.now(), heardAt = core.now())
         delay(Duration.ofHours(1).toMillis())
         assertTrue("fetch" in core.done)
-        assertTrue(core.done.none { "activity" in it }, "${core.done}")
+        assertEquals(emptyList(), core.used)
     }
 
     @Test
@@ -309,10 +309,12 @@ class WatchPhoneTest {
     fun `signing out takes the family off the watch, its photos and everything stored`() = test {
         core.faces = Album(mapOf("https://example.com/1" to Color.RED))
         core.config.value = withPhoto("https://example.com/1")
-        phone()
+        val phone = phone()
         core.envelopes.emit(envelope("e-1", "siren.start", "siren:1"))
+        phone.received("w1", WatchLink.OK, message("r-1", """, "touchedAt": "$START""""))
         settle()
         assertEquals(setOf("/summary", "/avatar/m-ayse"), watches.items.keys)
+        assertTrue("wear-ok" in core.storage.files)
         core.signOut()
         settle()
         assertEquals(setOf("/summary"), watches.items.keys)
@@ -360,7 +362,7 @@ class WatchPhoneTest {
         val phone = phone(slow)
         core.envelopes.emit(envelope("e-1", "siren.start", "siren:12", """{ "answerToken": "tok" }"""))
         settle()
-        phone.received("w1", WatchLink.SIREN_ANSWER, message("r-1", """, "token": "tok""""))
+        phone.received("w1", WatchLink.SIREN_ANSWER, message("r-1", """, "token": "tok", "touchedAt": "$START""""))
         settle()
         assertEquals(listOf("w1 /alert", "w1 /result", "w1 /alert/end"), watches.heard())
     }
