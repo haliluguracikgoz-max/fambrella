@@ -48,7 +48,7 @@ export async function publicRoutes(app: App, routes: Routes): Promise<void> {
   await app.register(async (scope: App) => routes(scope), { prefix: '/v1' });
 }
 
-/** Routes below `/v1` for a signed-in person: `req.user`. */
+/** Routes below `/v1` for a signed-in person: `req.user`. Closed when their licence has ended, see `core/gate.ts`. */
 export async function userRoutes(app: App, ctx: Ctx, routes: Routes): Promise<void> {
   await app.register(
     async (scope: App) => {
@@ -100,6 +100,7 @@ export async function deviceRoutes(app: App, ctx: Ctx, routes: Routes): Promise<
       scope.addHook('onRequest', async (req) => {
         req.device = await identifyDevice(ctx, req.headers.authorization);
         req.reader = req.device;
+        await ctx.licence.admit(req.device.userId, routeOf(req));
       });
       await routes(scope);
     },
@@ -120,7 +121,12 @@ export function callerOf(ctx: Ctx, req: FastifyRequest): string {
 async function signIn(ctx: Ctx, req: FastifyRequest): Promise<void> {
   req.user = await identifyUser(ctx, req.headers.authorization);
   req.reader = req.user;
+  await ctx.licence.admit(req.user.id, routeOf(req));
 }
+
+/** As `core/gate.ts` names it, for example `GET /v1/families/:fid`. */
+export const routeOf = ({ method, routeOptions }: FastifyRequest) =>
+  `${method} ${routeOptions.url?.replace(/\/$/, '')}`;
 
 /** The path parameter of most routes. An id that cannot exist is simply not found. */
 export const IdParam = z.object({ id: Id });

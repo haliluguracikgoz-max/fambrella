@@ -36,7 +36,7 @@
     <!-- After a suspected crash -->
     <string name="fb_alert_crash_question">Kaza mı oldu?</string>
     <string name="fb_alert_crash_line">Yanıt vermezsen SOS başlar</string>
-    <string name="fb_alert_crash_drill">Bu bir deneme, kimseye haber gitmez</string>
+    <string name="fb_alert_crash_drill">Bu bir alıştırma, kimseye haber gitmez</string>
 
     <!-- The SOS of this phone -->
     <plurals name="fb_alert_sos_hold">
@@ -79,6 +79,10 @@
     <string name="fb_alert_signed_out">Önce giriş yap</string>
     <string name="fb_alert_nobody_told">Kimseye haber gitmedi</string>
     <string name="fb_alert_nobody_told_line">Bu telefonda giriş yapılmamış</string>
+    <string name="fb_alert_off_title">Fambrella bu telefonda kapalı</string>
+    <string name="fb_alert_off_line">SOS çalışmaz. Acil durumda %1$s numarasını ara</string>
+    <string name="fb_alert_off_again">Yeniden aç</string>
+    <string name="fb_alert_off_word">Kapalı</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Gönderiliyor</string>

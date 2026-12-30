@@ -26,7 +26,7 @@ class FbGuardActivity : Activity() {
         super.onCreate(savedInstanceState)
         guard = Guard.of(intent.getStringExtra(GUARD))
         ticket = intent.getIntExtra(TICKET, 0)
-        val way = guard?.let(guards::way)
+        val way = if (intent.hasExtra(GUARD)) guard?.let(guards::way) else GuardWay.Open(GuardWay.Page.App)
         // After a restart of the process nobody waits any more.
         if (way == null || savedInstanceState != null) return finish()
         if (way is GuardWay.Ask) ask(way.permissions) else open(guards.intents(way))
@@ -94,7 +94,8 @@ class FbGuardActivity : Activity() {
         private const val NO_DIALOG_MS = 400L
         private const val SETTLE_MS = 600L
 
-        fun intent(context: Context, guard: Guard, ticket: Int): Intent =
-            Intent(context, FbGuardActivity::class.java).putExtra(GUARD, guard.id).putExtra(TICKET, ticket)
+        /** Without a [guard] it opens the page with everything the app may do. */
+        fun intent(context: Context, guard: Guard?, ticket: Int): Intent =
+            Intent(context, FbGuardActivity::class.java).putExtra(TICKET, ticket).apply { if (guard != null) putExtra(GUARD, guard.id) }
     }
 }

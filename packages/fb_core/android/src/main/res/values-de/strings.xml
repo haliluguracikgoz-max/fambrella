@@ -29,6 +29,8 @@
     <string name="fb_core_service_connected">Mit deiner Familie verbunden</string>
     <string name="fb_core_service_connected_text">Sirene und SOS erreichen dieses Handy.</string>
     <string name="fb_core_service_connecting">Verbindung wird aufgebaut</string>
+    <string name="fb_core_service_leaving">Abgemeldet</string>
+    <string name="fb_core_service_off">Fambrella ist auf diesem Handy aus</string>
     <string name="fb_core_service_offline">Keine Verbindung</string>
     <string name="fb_core_service_offline_text">Sirene und SOS erreichen dieses Handy gerade nicht.</string>
     <string name="fb_core_stopped">Dieses Handy ist nicht mit deiner Familie verbunden</string>

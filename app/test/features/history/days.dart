@@ -9,8 +9,7 @@ import '../../support/app.dart';
 /// ```
 class Recorded {
   Recorded(this.day, {DateTime? availableFrom})
-    : _availableFrom =
-          availableFrom ?? DateTime(day.year, day.month, day.day - 1);
+    : _availableFrom = availableFrom ?? firstKept;
 
   final DateTime day;
   final DateTime _availableFrom;
@@ -83,6 +82,9 @@ class Recorded {
 final todayDay = DateTime(shotTime.year, shotTime.month, shotTime.day);
 final yesterday = DateTime(shotTime.year, shotTime.month, shotTime.day - 1);
 
+/// Thirty days are kept, today is one of them.
+final firstKept = DateTime(shotTime.year, shotTime.month, shotTime.day - 29);
+
 const homePlace = ('home', 'Ev', 'home');
 const workPlace = ('work', 'İş', 'work');
 const schoolPlace = ('school', 'Okul', 'school');
@@ -132,7 +134,7 @@ Recorded mehmetYesterday({DateTime? availableFrom}) =>
 
 /// This morning, still on the way.
 Recorded mehmetToday({DateTime? availableFrom}) =>
-    Recorded(todayDay, availableFrom: availableFrom ?? yesterday)
+    Recorded(todayDay, availableFrom: availableFrom)
       ..stay('00:00', '08:36', at: homeAt, place: homePlace)
       ..move('08:36', '08:49', 900, 'walking', toWork.sublist(0, 3))
       ..stay('08:49', '09:18', at: toWork[2])

@@ -26,6 +26,7 @@ class FbCore {
   Future<void> cancelNotification(String tag);
   Future<Map<Guard, GuardState>> protection();   // GuardState: ok, missing, unavailable
   Future<void> fix(Guard guard);                 // permission dialog, or the exact settings screen
+  Future<void> openAppSettings();                // the page with everything the app may do, for what is not a guard
   Future<void> reportActivity();                 // the person is using the app
 }
 enum Guard { notifications, location, backgroundLocation, exactAlarm, fullScreen, silentOverride, battery, sms, unused }
@@ -80,14 +81,28 @@ There is no push service of anybody else: if the link is down, a siren does not 
 - It is started again by: sign-in, boot, update, time and time-zone changes, an exact alarm every 15 minutes that also works in Doze, a periodic WorkManager job as a second net, and every event that wakes any plugin (geofence, reminder, widget, tile). When Android refuses to start it, the envelopes are fetched once over HTTP instead.
 - It reconnects on network changes (`NetworkCallback`), screen on, unlock, charger, movement, and when the watchdog alarm finds the server silent.
 - A wake lock is taken when a frame arrives and released as soon as it is handled; after a ping that is the pong, well under 2 seconds, and never longer than 10. Google lowers the visibility of apps that hold partial wake locks for 2 hours a day, and 30 seconds after each ping would already be more. The diary counts the seconds.
-- Exact alarms use `SCHEDULE_EXACT_ALARM`, never `USE_EXACT_ALARM`. Measure on the emulator how late the watchdog alarm comes in Doze with the battery exemption, and choose the limits after that. Without the exemption Android lets such an alarm fire at most once in 9 minutes for the whole app; then a dose, the end of a safety timer and a question use `setAlarmClock()`, never the watchdog, because it shows Android's alarm sign.
+- Exact alarms use `SCHEDULE_EXACT_ALARM`, never `USE_EXACT_ALARM`. Measure on the emulator how late the watchdog alarm comes in Doze with the battery exemption, and choose the limits after that. Without the exemption Android lets an app that sleeps have only 7 such alarms an hour. So a dose, the end of a safety timer and a question use `setAlarmClock()`, which is not counted, never the watchdog, because it shows Android's alarm sign. `setAlarmClock()` needs the permission for exact alarms or the exemption as well: with neither, a reminder is planned a little early and may come late.
 - **Ended in Android's list of active apps:** the whole app goes without a word, alarms and jobs still fire. When `ApplicationExitInfo` says `REASON_USER_REQUESTED`, nothing starts again silently: the envelopes are fetched once over HTTP, and one quiet notification asks "Koruma durduruldu. Tekrar açılsın mı?". A siren or an SOS that comes with such a fetch still rings.
 - Since Android 14 the ongoing notification can be swiped away while the phone is unlocked. It is posted again when what it says changes, not at once.
+- **On the lock screen** everybody can read the ongoing notification: it says that the location is shared and with how many people, never a name. So the line of a worker (`status`) must not contain one either. Its channel has the importance DEFAULT without a sound, because lock screens leave out quiet notifications. A silent SOS changes nothing there. If the notification was not there before it, because the protection was stopped, it is `VISIBILITY_SECRET` from its first moment and stays so until the person has opened the app after the SOS.
 - A channel can pass Do Not Disturb only if the access was granted before the channel was created. After the person grants it, the card and the alarm channel are created again under a new id.
 - **Stopping.** `pause()` stops the service, the link, location and the watchdogs until `resume()`, survives restarts and is told to the server (`POST /device/pause`, over HTTP before the service ends). Local reminders keep ringing. The app asks `confirmOwner()` before it calls `pause()`. An SOS interrupts the pause without telling the server, and when it is over the phone is paused again. A paused phone is never woken by our own alarms, jobs or receivers, except for its reminders and once a day to fetch the next ones.
+- **Off.** When the licence of the person has ended, the phone is off. Only the server decides that, with two fields of `/device/config`, and never the phone alone, without a connection or after a 402 `licence_required`: that only makes the core fetch the configuration, once a minute at most. A field that is missing or unreadable means that everything works.
+  - `off: true`: the server sends no watchers, places, sensors, reminders and no summary any more, so all of that stops by itself. The link, the service and the signs of life stay, and SOS and sirens work as before. The permanent notification says "Fambrella bu telefonda kapalı" and opens `/licence`. What was running keeps the phone on: `off` only comes when no safety timer, trip, question or SOS of the person is open any more, except for a silent SOS.
+  - `alarms: false`, only together with `off`: not even alarms work (`LICENCE_ALARMS=closed`). The core then stands still as in a pause, so `core.paused` is true, but the server is not told. It looks again when the app comes to the front, once a day, and when the phone is unlocked while the process still lives. An own SOS is never ended by it.
+  - Every plugin reads both from `core.config`, and there is no other flow. **None of them may look as if somebody watched over the person while `off` is true.** `fb_location`: nothing to do beyond following `tracking.enabled`, `geofences`, `inactivity` and `crash`, and it must let go of every sensor and geofence when they go. `fb_alert`: no "İyiyim" on the shortcut, the button and the tile. With `alarms: false` an SOS starts nothing: `SosActivity` calls `core.fetchConfig()` first, because somebody may just have paid on another phone, and otherwise shows the emergency number and the way to `/licence`. `fb_widget` and `fb_wear`: "Fambrella kapalı" with the way to `/licence`, never old faces and places, and SOS stays for as long as `alarms` is true.
+- **Signing out during an own SOS.** `clear()` forgets the family at once, but keeps the token, the link and the position until the SOS is over and the server has let the phone go. During that time `core.leaving` is true, and `core.isSignedIn` is false. The permanent notification says "Çıkış yapıldı", for a loud SOS and a silent one alike. Whoever asks whether somebody is signed in uses `core.isSignedIn`, not `core.session`.
 - Everything the native side needs is kept in device-protected storage (`fbCore.storage`), sealed with a Keystore key, so that a phone that restarted at night can be reached by a siren or an SOS and reminds of medicine before it is unlocked for the first time. Before the first unlock the core starts our plugins itself, because Android does not; every service, receiver, tile and activity that has to work then is marked `directBootAware` in its plugin's own manifest, and nothing there touches WorkManager or ordinary preferences.
 - Phones of makers that close apps on their own (Xiaomi, Huawei, Honor, Oppo, Vivo, Samsung) get their exact settings page and a check afterwards.
 - It keeps a small diary of connections, drops and restarts (times and reasons only) that "Koruma durumu" can show and a tester can read.
+
+### Notifications and alarms
+
+- Everything goes through `core.notifier`, also what a plugin builds itself, because Android has three rules that can silence an alarm. It plays one sound a second for each app and drops the others, also that of a siren 100 ms behind a chat message. It refuses the 51st notification of an app. And since Android 16 it puts whatever has no group into a bundle, where an SOS is one line without buttons.
+- So an alarm goes first, then a question, then a message. The core listens whether its alarm is really played, rings again when it is not, and tells the server `ringing` or `failed` after that and not after what Android promises. When the list is nearly full, old news make room, never an emergency. Every notification stands in a group with a heading; `core.notifier.post` sees to that, and a plugin must not set a group.
+- Android drops changes beyond about five a second without a word, and gives everything a life of three days. So the core looks 1.5 seconds later whether Android has what it was given, and shows it again when it does not, four more times at most. A heading never ends by itself, because it would take what lies below it along.
+- **What is quiet never leaves the phone.** On a watch without our app Android shows every notification by itself, and the wrist vibrates and lights up, whatever is silent on the phone. A bridge tag stops that only where our app is installed. So during a silent SOS on this phone, for `quiet: true` and for `sound: none` the core sets `setLocalOnly(true)`, also on the heading above it. A plugin that shows something quiet itself does the same.
+- **An emergency never waits for ordinary work.** Android needs a while for every call about notifications, on a slow phone half a second, and after a night without internet a hundred of them come at once. They are done one after the other, and an emergency overtakes them. The same goes for the disk, where every envelope is written down before it is confirmed; what waits there is written together. Taking in envelopes, sending, and the handlers of critical envelopes have threads of their own. All other handlers may block without harm to an alarm, and yet they should not: use `withContext(Dispatchers.IO)`.
 
 ### Build switches
 
@@ -149,10 +164,14 @@ While a silent SOS runs on this phone, everything that makes a sound or shows it
 
 What nobody would expect:
 
-- In total silence, or in a Do Not Disturb that lets no alarm through, Android neither plays the sound nor fills the screen, and no app can change that. The phone then says `failed` to the server within three seconds, and the alert lies on the lock screen as a notification.
+- In total silence, or in a Do Not Disturb that lets no alarm through, Android neither plays the sound nor fills the screen, and no app can change that. The phone then says `failed` to the server within three seconds, and the alert lies on the lock screen as a notification. If it is heard after all while it still rings, `ringing` follows.
+- Whatever is quiet never leaves the phone: a silent SOS on the phones of those who are told, every envelope with `quiet: true`, and what was held back during a silent SOS on this phone. A watch with our app gets it from us. A watch without it would show the notification of Android, and buzz and light up next to whoever is the danger.
+- When the part of Android that shows notifications starts anew at that very moment, it forgets our alert and the screen stays dark. While it rings and nothing has come, we show it again, at most five times.
 - The sound comes out of the loudspeaker at full volume also when headphones are connected, and quietly out of the headphones. During a call it is only a quiet tone in the call, with vibration: a siren next to the ear can do harm. When the call is over it rings as an alarm.
 - Neither the volume keys nor the power key end a siren or the countdown after a crash, only an answer does. Every other alert is silenced by the volume keys, and that is no answer.
 - Where `SEND_SMS` is missing or not granted, the finished message opens in the SMS app, for one person after the other: one message to several people becomes an MMS there, and that needs internet.
+- Somebody who has pressed "Force stop" in the settings of Android gets no siren until they open the app again. Android then starts nothing of an app, and no app can change that.
+- Whoever is off (see "Off") keeps SOS and silent SOS, but not "İyiyim". Where an SOS would reach nobody, the tiles can still be touched: the phone then asks the server first, for at most 2.5 seconds, because somebody may have paid on another phone. If it stays so, the dialler with the emergency number opens, and the page behind it says why.
 - The emergency number is that of the network the phone is in, then of the SIM, then of the region of the phone, otherwise 112. The health card speaks the language of that country, because it is for whoever helps.
 
 ### Not proven yet: what only a real phone can show
@@ -188,12 +207,18 @@ You need a phone with a SIM that may send text messages, a second phone in the s
 
 1. A siren on the locked phone fills the screen. Xiaomi, Oppo and Vivo have permissions of their own for that ("show on lock screen", "open windows from the background"). Without them only the notification comes; its buttons must work.
 2. "Acil çağrı" on the locked phone opens the dialler for emergencies with the number in it. The virtual phone knows `com.android.phone.EmergencyDialer.DIAL`. If a phone does not, it asks for unlocking and opens the ordinary dialler; write that down.
-3. The notification of the health card can be seen on the lock screen without unlocking. Some makers hide quiet notifications there or show only their icon.
+3. The notification of the health card can be read on the lock screen without unlocking, and it came without a sound and without lighting the screen. Some makers show only its icon there, or nothing before the lock screen is pulled down.
 4. The three tiles can be added, and "SOS" and "İyiyim" work on the locked phone.
 
 **5. Older versions of Android, 15 minutes for each phone** (8, 10, 12)
 
 Vibration, position, SIM cards, full screen and the search for the emergency dialler go other ways there than on Android 16. With the phone connected by cable: `node packages/fb_alert/tool/prove.mjs <apk of the harness> setup silent dnd sos killed tile offline tidy`. Every line should say ok.
+
+**6. A watch without our app, 5 minutes**
+
+1. Pair any watch that shows the notifications of the phone, without Fambrella on it, and wear it. Send a silent SOS from the second phone: the first phone shows it without a sound, the watch does nothing at all.
+2. Start a silent SOS on the first phone, send it a siren, then end the SOS: the siren lies on the phone, the watch does nothing.
+3. Send a siren: this one may buzz on the wrist.
 
 ## fb_widget
 

@@ -1,7 +1,7 @@
 {
   "invalid_request": "Bir şey eksik ya da hatalı. Kontrol edip tekrar dene.",
   "unauthorized": "Oturumun kapandı. Lütfen yeniden giriş yap.",
-  "plan_required": "Bunun için Fambrella Plus gerekiyor.",
+  "licence_required": "Bunun için abonelik gerekiyor.",
   "forbidden": "Bunu yapma yetkin yok. Aile yöneticisinden isteyebilirsin.",
   "not_found": "Bulunamadı. Silinmiş olabilir.",
   "conflict": "Burada az önce bir şey değişti. Yenileyip tekrar dene.",

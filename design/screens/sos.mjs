@@ -17,26 +17,28 @@ export const css = `${emergency}
 
 const others = ['mehmet', 'zeynep', 'can', 'nermin', 'kemal'];
 
-const rest = (k) => {
+/** `first`: until somebody has practised once, a quiet row offers it. The button is the real one from the first moment. */
+const rest = (k, { first = false } = {}) => {
   const { t } = k;
   return `${k.statusbar('14:05')}<div class="page"><div class="stage">
       <h1 class="title">${t('2 saniye basılı tut', 'Hold for 2 seconds', 'ضغطة مطوّلة لثانيتين')}</h1>
-      <p class="body soft" style="margin-top:4px">${t('Konumun ailene gider', 'Your family gets your location', 'يصل موقعك إلى عائلتك')}</p>
+      <p class="body soft" style="margin-top:4px">${t('Konumun ailene gider, 112 aranmaz', 'Alerts your family, not 112', 'يصل موقعك إلى عائلتك')}</p>
       <div style="flex:5"></div>${shelter(k, others, '<div class="disc216 red"><span class="sosword">SOS</span></div>')}<div style="flex:3"></div>
     </div><div style="padding-bottom:8px">
+      ${first ? k.row({ glyph: 'handTap', title: t('Alıştırma yap', 'Practise', 'تدريب'), value: t('Kimseye haber gitmez', 'Nobody is told', 'لا يُبلَّغ أحد') }) + k.hair(60) : ''}
       ${k.row({ glyph: 'speakerSimpleSlash', title: t('Sessiz SOS', 'Silent SOS', 'استغاثة صامتة') })}${k.hair(60)}
       ${k.row({ glyph: 'phone', title: t('Acil çağrı', 'Emergency call', 'مكالمة طوارئ'), trail: '<span class="label num">112</span>' })}
     </div>${k.tabs('sos')}</div>${k.gesture()}`;
 };
 
-/** The first visit: the same press, but nobody hears of it. */
+/** The same press, but nobody hears of it. The empty disc and the title say so; it opens only when somebody asks for it. */
 const practice = (k) => {
   const { t } = k;
-  return `${k.statusbar('10:12')}<div class="page"><div class="stage">
-      <h1 class="title">${t('Önce bir dene', 'Try it first')}</h1><p class="body soft" style="margin-top:4px">${t('Alıştırmada kimseye haber gitmez', 'Nobody is told while you practise')}</p>
+  return `${k.statusbar('10:12')}<div class="page"><div class="bar">${k.iconButton('arrowLeft')}</div><div class="stage" style="padding-top:0">
+      <h1 class="title">${t('Alıştırma', 'Practice')}</h1><p class="body soft" style="margin-top:4px">${t('Kimseye haber gitmez', 'Nobody is told')}</p>
       <div style="flex:5"></div>${shelter(k, others, `<div class="disc216 empty"><span class="sosword">SOS</span></div>`)}
-      <p class="body" style="margin-top:28px;max-width:280px">${t('Butonu 2 saniye basılı tut', 'Hold the button for 2 seconds')}</p><div style="flex:3"></div>
-    </div><div style="padding:0 20px 20px">${k.button(t('Alıştırmayı atla', 'Skip practice'), { kind: 'quiet' })}</div>${k.tabs('sos')}</div>${k.gesture()}`;
+      <p class="body" style="margin-top:28px;max-width:280px">${t('Butonu 2 saniye basılı tut', 'Hold the button for 2 seconds')}</p><div style="flex:4"></div>
+    </div></div>${k.gesture()}`;
 };
 
 /** Zeynep's phone. The same picture as at rest, only now it answers: does somebody know? */
@@ -173,6 +175,7 @@ const crash = (k) => {
 
 export default {
   rest: { looks: ALL, render: rest },
+  'rest-first': { looks: ['tr', 'dark', 'en', 'big'], render: (k) => rest(k, { first: true }) },
   practice: { render: practice },
   running: { looks: ['tr', 'dark', 'ar'], render: onTheWay },
   'running-sms': { render: noInternet },

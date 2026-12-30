@@ -14,8 +14,6 @@ import {
 import { at, choice, id, oneOf } from '../columns.ts';
 import { users } from './users.ts';
 
-export const PLANS = ['free', 'plus'] as const;
-export type Plan = (typeof PLANS)[number];
 export const ROLES = ['owner', 'admin', 'adult', 'elder', 'child', 'caregiver'] as const;
 export type Role = (typeof ROLES)[number];
 /** How somebody lets somebody else see where they are. */
@@ -29,8 +27,6 @@ export const families = pgTable(
   {
     id: id(),
     name: text('name').notNull(),
-    plan: choice('plan', PLANS).notNull().default('free'),
-    planUntil: at('plan_until'),
     /** Belongs to a review account: nobody is invited, nobody joins. */
     review: boolean('review').notNull().default(false),
     createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
@@ -42,7 +38,6 @@ export const families = pgTable(
     index('families_deleted_idx')
       .on(t.id)
       .where(sql`${t.deletedAt} is not null`),
-    oneOf('families_plan_check', t.plan, PLANS),
   ],
 );
 export type Family = typeof families.$inferSelect;

@@ -62,6 +62,16 @@ class FamilyState {
   /// end.
   List<Member> get meLast => [...members.where((m) => !isMe(m)), me];
 
+  /// Who is at a place right now, in the order of [meLast]. Without anybody whose phone
+  /// has been silent for half an hour: of them it is not known any more.
+  List<Member> peopleAt(String placeId) => [
+    for (final member in meLast)
+      if (member.isActive &&
+          member.presence?.place?.id == placeId &&
+          (isMe(member) || member.isHeardOf))
+        member,
+  ];
+
   // Who may do what, see `visibility.dart`. The server decides; this only keeps away
   // what it would refuse.
 
@@ -115,6 +125,10 @@ class ActiveFamily extends Notifier<String?> {
     final chosen = ref.watch(settingsStoreProvider)[_key];
     return ids.contains(chosen) ? chosen : ids.firstOrNull;
   }
+
+  /// The same id read once more is no other family.
+  @override
+  bool updateShouldNotify(String? previous, String? next) => previous != next;
 
   void choose(String familyId) {
     state = familyId;

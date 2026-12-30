@@ -71,7 +71,7 @@ const person = (k) => {
     body: `${rows(k, [r('phone', '<span class="ltr num">+90 555 000 00 05</span>'), r('usersThree', t('Yakınları', 'Close contacts', 'الأشخاص المقرّبون'), '', k.stack(['ayse', 'mehmet'], { size: 32 })), r('addressBook', t('Acil durum kişileri', 'Emergency contacts', 'جهات اتصال الطوارئ'), '2')])}${gap}
       ${rows(k, [r('shieldCheck', t('Koruma durumu', 'Protection status', 'حالة الحماية'), t('Tamam', 'All set', 'كل شيء جاهز')), r('lifebuoy', t('Güvenlik', 'Safety', 'السلامة')), r('pill', t('İlaçlar', 'Medicines', 'الأدوية')), r('identificationCard', t('Sağlık kartı', 'Health card', 'البطاقة الصحية'))])}${gap}
       ${k.row({ glyph: 'squaresFour', title: t('Büyük butonlu mod', 'Big-button mode', 'وضع الأزرار الكبيرة'), sub: t('Uygulama birkaç büyük butona iner', 'The app becomes a few large buttons', 'يصبح التطبيق بضعة أزرار كبيرة'), trail: k.toggle(true) })}
-      <p class="caption soft" style="padding:20px 20px 0">${t('Değiştirdiklerini Nermin de öğrenir', 'Nermin is told what you change', 'نرمين على علم بكل تغيير تجريه')}</p>`,
+      <p class="caption soft" style="padding:20px 20px 0">${t('Bir şey değiştirirsen Nermin haber alır', 'Nermin is told when you change something', 'نرمين على علم بكل تغيير تجريه')}</p>`,
   });
 };
 

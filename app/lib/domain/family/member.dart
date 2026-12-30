@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/ui/fb_avatar.dart';
 import 'package:fambrella/domain/places/place_kind.dart';
@@ -82,6 +83,7 @@ class PlaceVisit {
 class Presence {
   const Presence({
     required this.state,
+    this.isOff = false,
     this.lastSeenAt,
     this.battery,
     this.ringer,
@@ -90,6 +92,7 @@ class Presence {
 
   factory Presence.fromJson(Json json) => Presence(
     state: json.choice('state', PresenceState.values, or: PresenceState.ok),
+    isOff: json.flag('off'),
     lastSeenAt: json.timeOrNull('lastSeenAt'),
     battery: json.objectOrNull('battery', BatteryLevel.fromJson),
     ringer: json['ringer'] == null
@@ -99,6 +102,10 @@ class Presence {
   );
 
   final PresenceState state;
+
+  /// Fambrella is off on their phone, because nobody pays for it. Then [state] is
+  /// `paused`, or `sos`, which still works.
+  final bool isOff;
   final DateTime? lastSeenAt;
   final BatteryLevel? battery;
   final Ringer? ringer;
@@ -173,6 +180,16 @@ class Member {
     PresenceState.unreachable => FbPersonState.noSignal,
     PresenceState.lowBattery => FbPersonState.lowBattery,
     PresenceState.ok || null => FbPersonState.ok,
+  };
+
+  /// The phone has told something about itself within the last half hour.
+  bool get isHeardOf => switch (presence) {
+    Presence(
+      state: PresenceState.ok || PresenceState.lowBattery || PresenceState.sos,
+      :final lastSeenAt?,
+    ) =>
+      clock.now().difference(lastSeenAt) < const Duration(minutes: 30),
+    _ => false,
   };
 
   Member withPresence(Presence? presence) => Member(

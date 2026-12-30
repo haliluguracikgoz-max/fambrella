@@ -1,3 +1,4 @@
+import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/domain/sharing/shares.dart';
 
@@ -48,7 +49,10 @@ abstract final class Links {
 
   /// The map with that person lit. What the family knows about them stands at [person].
   static String member(String id) => '/member/$id';
-  static String memberHistory(String id) => '/member/$id/history';
+
+  /// Where somebody was today, or on the day of [at], with what they did then lit.
+  static String memberHistory(String id, {DateTime? at}) =>
+      '/member/$id/history${at == null ? '' : '?at=${timeToJson(at)}'}';
   static String memberSettings(String id) => '/member/$id/settings';
   static String sos(String id) => '/sos/$id';
   static String checkin(String id) => '/checkins/$id';
@@ -58,6 +62,14 @@ abstract final class Links {
   static String list(String id) => '/lists/$id';
   static String place(String id) => '/places/$id';
   static String trip(String id) => '/trips/$id';
+
+  /// Where to, and who may see it. With [placeId] the goal is chosen already.
+  static String setOff({String? placeId}) =>
+      placeId == null ? '/trips/new' : '/trips/new?place=$placeId';
+
+  /// Choosing a point by moving the map under a pin. Answers with a `GeoPoint`:
+  /// `await context.push<GeoPoint>(Links.pointOnMap)`.
+  static const pointOnMap = '/places/point';
   static String timer(String id) => '/timers/$id';
   static String invite(String code) => '/i/$code';
 
