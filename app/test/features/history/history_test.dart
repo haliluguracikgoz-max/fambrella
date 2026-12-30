@@ -143,11 +143,19 @@ void main() {
       await tester.tap(find.text(row));
       await tester.pumpAndSettle();
       final bounds = GeoBounds.of(way);
+      final corners = (
+        GeoPoint(bounds.south, bounds.west),
+        GeoPoint(bounds.north, bounds.east),
+      );
       final center = GeoPoint(
         (bounds.south + bounds.north) / 2,
         (bounds.west + bounds.east) / 2,
       );
-      expect(middle(tester).distanceTo(center), lessThan(200), reason: row);
+      expect(
+        middle(tester).distanceTo(center),
+        lessThan(corners.$1.distanceTo(corners.$2) / 10),
+        reason: row,
+      );
     }
 
     await shows('Yürüyerek 1,4 km', toWork.sublist(0, 3));

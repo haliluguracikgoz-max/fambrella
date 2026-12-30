@@ -156,7 +156,7 @@ void main() {
     looks: const [Look.trLarge, Look.trHuge],
     prepare: school,
     act: (tester, app) =>
-        tester.drag(find.byType(FbTitle), const Offset(0, -500)),
+        tester.drag(find.byType(FbHandle), const Offset(0, -500)),
   );
   shotScreen(
     'places',

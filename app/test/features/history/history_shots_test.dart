@@ -72,6 +72,18 @@ void main() {
 
   shotScreen(
     'history',
+    'two_ways',
+    path,
+    looks: const [Look.tr, Look.trHuge],
+    prepare: (app) => teachDays(app, 'mehmet', [
+      mehmetToday().json,
+      onFootAndByFerry().json,
+    ]),
+    act: openYesterday,
+  );
+
+  shotScreen(
+    'history',
     'pulled',
     path,
     looks: const [Look.tr, Look.trHuge],
