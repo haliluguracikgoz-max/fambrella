@@ -127,6 +127,12 @@ class FbCore {
   Future<void> keepPrivate(bool on) =>
       _methods.invokeMethod<void>('keepPrivate', on);
 
+  /// Whether the screen stays on while the open page is visible, for example
+  /// that of a running safety timer or SOS. Say false when it is left; the last
+  /// word counts. Costs battery, so only where somebody really looks.
+  Future<void> keepScreenOn(bool on) =>
+      _methods.invokeMethod<void>('keepScreenOn', on);
+
   /// What Android allows us to do right now.
   Future<Map<Guard, GuardState>> protection() async => parseProtection(
     _object(await _methods.invokeMethod<String>('protection')),
