@@ -11,9 +11,9 @@ import type { Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
 import { AppError } from './errors.ts';
 import { SILENT_AFTER } from './phones.ts';
-import { asOutOfReach, Presence, ProtectionView } from './presence.ts';
+import { Presence, ProtectionView } from './presence.ts';
 import { Id, type LocPoint } from './shapes.ts';
-import { createSilentChoices, type Recipient, type SilentChoice } from './silentChoices.ts';
+import { createSilentChoices, type SilentChoices } from './silentChoices.ts';
 import { earlier, later, plus } from './time.ts';
 
 declare module './jobs.ts' {
@@ -96,7 +96,7 @@ const readSnapshot = (stored: unknown) => z.decode(Snapshot, stored as z.input<t
  * Leaving, being removed, signing out from elsewhere and deleting the family or the account do not end an SOS, neither
  * for the person nor for whoever got it. What they would take away waits in `core/accounts.ts` until it is over.
  */
-export interface Emergencies {
+export interface Emergencies extends SilentChoices {
   /**
    * A phone reports an SOS, perhaps for the second time, perhaps hours late. Counts as a sign of life, stores the
    * position, opens the exact view to everybody who may know from `at` on, asks the phone to report every few seconds,
@@ -156,12 +156,6 @@ export interface Emergencies {
    * theirs already, before they were removed.
    */
   welcome(newcomer: Member): Promise<void>;
-
-  /** `gone`: chosen people who are no longer in the family. They still get the SMS. */
-  choice(member: Member): Promise<SilentChoice & { gone: { id: string; name: string }[] }>;
-  choose(member: Member, choice: SilentChoice): Promise<void>;
-  /** Every phone number the SMS goes to, once each: family first, then the contacts. */
-  smsRecipients(userId: string): Promise<{ all: Recipient[]; silent: Recipient[] }>;
 }
 
 type News = Omit<Started, 'families'> & { rows: EmergencyRow[] };
@@ -183,7 +177,7 @@ const isRunning = isNull(table.endedAt);
 const idsOf = (people: Member[]) => people.map((member) => member.id);
 
 export function createEmergencies(ctx: Ctx): Emergencies {
-  const { leavesOut, ...choices } = createSilentChoices(ctx);
+  const { leavesOut, settleIn, ...choices } = createSilentChoices(ctx);
 
   /** One after the other, because a phone may report twice at the same moment. Nobody else ever waits for this. */
   const oneByOne = (userId: string) =>
@@ -247,6 +241,9 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     }
     return families;
   };
+
+  const watch = (sosId: string, runAt: Date) =>
+    ctx.jobs.schedule({ key: silentJob(sosId), kind: 'emergency.silent', runAt, payload: { sosId } });
 
   const silentFrom = ({ snapshot, startedAt, reportedAt }: EmergencyRow): Date => {
     const { lastSeenAt } = readSnapshot(snapshot).presence;
@@ -321,13 +318,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     await ctx.deviceConfig.touch([userId, ...viewers.map((viewer) => viewer.userId)]);
     if (kind === 'silent') {
       await ctx.link.hush(userId);
-      const lastSeenAt = snapshot?.presence.lastSeenAt ?? now;
-      await ctx.jobs.schedule({
-        key: silentJob(sosId),
-        kind: 'emergency.silent',
-        runAt: plus(lastSeenAt, SILENT_AFTER),
-        payload: { sosId },
-      });
+      await watch(sosId, plus(snapshot?.presence.lastSeenAt ?? now, SILENT_AFTER));
     }
     const fixAt = point && point.at < startedAt ? point.at : startedAt;
     await openView(rows, later(fixAt, plus(startedAt, `-${FIX_AGE}`)));
@@ -420,8 +411,8 @@ export function createEmergencies(ctx: Ctx): Emergencies {
           await ctx.live.end(userId, reasonOf(sosId));
         }
         await ctx.live.repeat(userId);
-        await ctx.presence.changed(userId);
         if (cutOff.size > 0) await comeBack(ended, [...cutOff]);
+        await ctx.presence.changed(userId);
         await ctx.accounts.finishAfter(sosId);
         ctx.ws.follow([userId, ...viewers.filter((viewer) => viewer.hasLeft).map((viewer) => viewer.userId)]);
       }),
@@ -563,8 +554,12 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         const row = here ?? inFamilies[0];
         if (!row || viewers.get(row.sosId)?.has(viewer.id)) continue;
         const { presence, ...rest } = readSnapshot(row.snapshot);
-        // In a family they joined meanwhile the places of another one mean nothing.
-        const seen = here ? presence : { ...presence, place: null };
+        const seen: Presence = {
+          ...presence,
+          ...(row.unreachableAt && { state: 'unreachable' }),
+          // In a family they joined meanwhile the places of another one mean nothing.
+          ...(!here && { place: null }),
+        };
         found.set(id, { ...rest, presence: seen, since: row.reportedAt });
       }
       return found;
@@ -595,6 +590,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     },
 
     async welcome(newcomer) {
+      await settleIn(newcomer);
       const { id, userId, familyId } = newcomer;
       const here = and(eq(table.familyId, familyId), isRunning, ne(table.userId, userId));
       const rows = await ctx.db.select().from(table).where(here);
@@ -611,30 +607,32 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     },
   };
 
-  /** Whoever was cut off had perhaps been told that the phone is out of reach, and now it is there again. */
+  /** For whoever was cut off the phone has just connected again, perhaps after they were told that it is unreachable. */
   const comeBack = async ([sos]: EmergencyRow[], memberIds: string[]): Promise<void> => {
     if (!sos?.snapshot) return;
-    const { userId } = sos;
-    const now = ctx.clock.now();
-    const { deviceId, presence } = readSnapshot(sos.snapshot);
-    const wasTold = asOutOfReach(presence, now).state !== presence.state;
+    const { userId, unreachableAt } = sos;
+    const { deviceId } = readSnapshot(sos.snapshot);
     const main = (await ctx.phones.main([userId])).get(userId);
-    if (!wasTold || !deviceId || !main?.state || main.state.unreachableSince || main.state.paused) return;
-    await ctx.bus.emit('device.back', { userId, deviceId, at: now, seenBy: memberIds });
+    if (!main?.state || main.state.unreachableSince || main.state.paused) return;
+    if ((await ctx.link.reachable(userId)).now) await ctx.phones.heard({ id: main.device.id, userId });
+    if (!unreachableAt || !deviceId) return;
+    await ctx.bus.emit('device.back', { userId, deviceId, at: ctx.clock.now(), seenBy: memberIds });
   };
 
   ctx.jobs.handle('emergency.silent', async ({ sosId }) => {
-    const [sos] = await ctx.db
-      .select()
-      .from(table)
-      .where(and(eq(table.sosId, sosId), isRunning, eq(table.kind, 'silent')));
+    const isIt = and(eq(table.sosId, sosId), isRunning, eq(table.kind, 'silent'));
+    const [sos] = await ctx.db.select().from(table).where(isIt);
     if (!sos) return;
     const { userId } = sos;
-    const cutOff = await emergencies.cutOff(userId);
     const { presence, deviceId } = readSnapshot(sos.snapshot);
     const { lastSeenAt, state } = presence;
-    const isNews = asOutOfReach(presence, ctx.clock.now()).state !== state;
-    if (cutOff.size === 0 || !isNews || !deviceId || !lastSeenAt) return;
+    if (!deviceId || !lastSeenAt || !(state === 'ok' || state === 'low_battery')) return;
+    // The same moment as for a phone that really says nothing, also when the server has only just started.
+    const judgeAt = ctx.phones.judgeAt(plus(lastSeenAt, SILENT_AFTER));
+    if (judgeAt > ctx.clock.now()) return watch(sosId, judgeAt);
+    await ctx.db.update(table).set({ unreachableAt: ctx.clock.now() }).where(isIt);
+    const cutOff = await emergencies.cutOff(userId);
+    if (cutOff.size === 0) return;
     await ctx.bus.emit('device.unreachable', { userId, deviceId, lastSeenAt, seenBy: [...cutOff] });
     await ctx.presence.changed(userId, cutOff);
   });

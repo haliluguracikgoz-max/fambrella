@@ -3,10 +3,9 @@ import { GUARD_STATES, RINGERS } from '../db/schema/devices.ts';
 import { PLACE_KINDS } from '../db/schema/places.ts';
 import type { Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
-import { SILENT_AFTER, type Phone } from './phones.ts';
+import type { Phone } from './phones.ts';
 import { Battery, Id, Time } from './shapes.ts';
 import type { Sight } from './sight.ts';
-import { plus } from './time.ts';
 
 export const PRESENCE_STATES = ['ok', 'low_battery', 'unreachable', 'off', 'paused', 'sos'] as const;
 
@@ -82,15 +81,6 @@ const asSeen = (presence: Presence, sight: Sight | undefined, sos: boolean): Pre
   place: sight?.view === 'precise' ? presence.place : null,
 });
 
-/** What becomes of a state when nothing more is heard from the phone. */
-export function asOutOfReach(presence: Presence, now: Date): Presence {
-  const { state, lastSeenAt } = presence;
-  const isSilent = lastSeenAt !== null && plus(lastSeenAt, SILENT_AFTER) <= now;
-  return isSilent && (state === 'ok' || state === 'low_battery')
-    ? { ...presence, state: 'unreachable' }
-    : presence;
-}
-
 export function createPresence(ctx: Ctx): PresenceService {
   const contributors = new Map<string, (members: Member[]) => Promise<Map<string, PresencePart>>>();
   /** What each viewer was last told about each subject, without the time the phone was heard. */
@@ -122,13 +112,11 @@ export function createPresence(ctx: Ctx): PresenceService {
       const snapshots = await ctx.emergencies.snapshots(viewer, subjects);
       const sights = await ctx.shares.sights(viewer, subjects);
       const known = await ctx.emergencies.known(viewer, subjects);
-      const now = ctx.clock.now();
       return new Map(
-        [...(await compute(subjects))].map(([id, current]) => {
-          const snapshot = snapshots.get(id);
-          const presence = snapshot ? asOutOfReach(snapshot.presence, now) : current;
-          return [id, asSeen(presence, sights.get(id), known.has(id))];
-        }),
+        [...(await compute(subjects))].map(([id, current]) => [
+          id,
+          asSeen(snapshots.get(id)?.presence ?? current, sights.get(id), known.has(id)),
+        ]),
       );
     },
 
