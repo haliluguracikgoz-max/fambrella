@@ -101,6 +101,9 @@ export interface Emergencies {
    * position, opens the exact view to everybody who may know from `at` on, asks the phone to report every few seconds,
    * keeps the phones of the person quiet if it is a silent one, and tells the new state. What the module `sos` stores
    * and sends belongs into the same transaction.
+   *
+   * Another id than the running one is a new press, and from then on that device reports. For a call that only came
+   * again hand in the id of the running one.
    */
   start(sos: NewSos): Promise<Started>;
   /** It is over, or with `familyId` over in this family only. */
@@ -325,14 +328,17 @@ export function createEmergencies(ctx: Ctx): Emergencies {
   };
 
   /** One that is already running is reported again, from the same or from another device. */
-  const goOn = async (first: EmergencyRow, deviceId: string, kind: SosKind): Promise<News> => {
+  const goOn = async (first: EmergencyRow, call: NewSos): Promise<News> => {
     const { sosId, userId } = first;
+    const { kind } = call;
     const now = ctx.clock.now();
+    // The first phone may be broken or in the wrong hands, so the one somebody pressed last is the one that counts. The
+    // same id again is no new press, only a call whose answer was lost.
+    const deviceId = call.sosId === sosId ? (first.deviceId ?? call.deviceId) : call.deviceId;
     // An impact alone does not make a silent one loud: only the person decides that.
     const loud = first.kind === 'silent' && kind === 'sos';
     const rows = await ctx.db
       .update(table)
-      // The first phone may be broken or in the wrong hands. The one that called last is the one that counts.
       .set({ deviceId, ...(loud && { kind, loudAt: now }) })
       .where(and(eq(table.userId, userId), isRunning))
       .returning();
@@ -364,11 +370,11 @@ export function createEmergencies(ctx: Ctx): Emergencies {
 
     start: (sos) =>
       ctx.db.transaction(async () => {
-        const { userId, deviceId, kind, point } = sos;
+        const { userId, deviceId, point } = sos;
         const device = { id: deviceId, userId };
         await oneByOne(userId);
         const [first] = await runningOf(userId);
-        const { rows, ...started } = first ? await goOn(first, deviceId, kind) : await begin(sos);
+        const { rows, ...started } = first ? await goOn(first, sos) : await begin(sos);
         // Only now, so that for whoever is left out the phone does not come back at this very moment.
         await ctx.phones.heard(device);
         if (point) await ctx.positions.record(device, [point]);

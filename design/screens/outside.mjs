@@ -57,6 +57,8 @@ const moment = (k) => (k.dark
 const sosDisc = `<a class="pill" style="flex:none;width:56px;background:var(--sos);color:var(--on-sos);font-weight:700;font-size:14px">SOS</a>`;
 const lower = {
   rest: (k) => `<a class="pill calm" style="flex:1">${k.icon('check', { size: 20 })}${k.t('İyiyim', 'I’m OK')}</a>${sosDisc}`,
+  // Nobody is signed in: an SOS would reach no one, so the red circle becomes the emergency number.
+  out: (k) => `<a class="pill calm" style="flex:1">${k.t('Giriş yap', 'Sign in')}</a><a class="pill" style="flex:none;width:56px;flex-direction:column;gap:1px;background:var(--sos);color:var(--on-sos);font:700 13px/14px Figtree">${k.icon('phone', { size: 20, fill: true })}112</a>`,
   asked: (k) => `<a class="pill" style="flex:1;background:var(--action);color:var(--on-action)">${k.t('İyiyim', 'I’m OK')}</a><a class="pill calm" style="flex:1;color:var(--sos-text)">${k.t('Yardım lazım', 'I need help')}</a>`,
 };
 
@@ -65,7 +67,7 @@ const lower = {
 const wide = (k, { top = 0, left = 16, width = 328, people, labels, row = 'rest', since }) => {
   const u = umbrella(people, { edge: 134, width }), s = Math.min(k.scale, 1.15), tone = (l) => (l.colour === 'sos' ? 'on-sos' : l.lit ? 'on-sun' : 'on-canopy');
   return `<div class="wide" style="top:${top}px;left:${left}px;width:${width}px;height:208px;--s:${s}">${u.svg}
-    ${people.map((one, i) => `<span class="at" style="left:${u.middle(i, 58)}px;top:${14 + (one.lit ? 4 : 0)}px">${k.avatar(one.who, { size: 48, state: one.state, canopy: true })}</span>`).join('')}
+    ${people.map((one, i) => `<span class="at" style="left:${u.middle(i, 58)}px;top:${14 + (one.lit ? 4 : 0)}px">${one.who ? k.avatar(one.who, { size: 48, state: one.state, canopy: true }) : '<span style="display:block;width:48px;height:48px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--on-canopy) 40%, transparent)"></span>'}</span>`).join('')}
     ${labels.map((l) => `<span class="at" style="color:var(--${tone(l)});left:${u.middle(l.from + l.count / 2 - 0.5, 58)}px;top:${70 + (l.lit ? 4 : 0)}px;width:${l.count * u.p}px"><span class="label" style="display:block${l.small ? ';font-size:13px' : ''}">${l.place}</span>${l.since ? `<span class="caption num" style="display:block;${l.warn ? 'color:#FFB964' : `opacity:${l.lit ? 1 : 0.72}`}">${l.since}</span>` : ''}</span>`).join('')}
     ${since ? `<span class="at caption num" style="color:var(--on-canopy);opacity:.72;left:${width / 2}px;top:${f(70 + 20 * s)}px;width:${width}px">${since}</span>` : ''}
     <div style="position:absolute;inset-inline:0;top:152px;display:flex;gap:8px">${lower[row](k)}</div></div>`;
@@ -77,6 +79,15 @@ const widgets = (k) => {
     ${wide(k, { top: 72, ...now })}
     <a class="discw" style="left:16px;top:316px;width:152px;height:152px;background:var(--sos);color:var(--on-sos)"><span style="font:700 40px/1 Figtree">SOS</span></a>
     <a class="discw calm" style="left:192px;top:316px;width:152px;height:152px">${k.icon('check', { size: 40 })}<span class="heading">${t('İyiyim', 'I’m OK')}</span></a>
+    <div class="apps" style="top:688px">${['phone', 'chatCircle', 'globe', 'camera'].map(app).join('')}</div>${k.gesture()}`;
+};
+
+const signedOut = (k) => {
+  const { t } = k, app = (glyph) => `<span class="app">${k.icon(glyph, { size: 26 })}</span>`;
+  return `<div class="wall"></div>${k.statusbar('08:32')}
+    ${wide(k, { top: 72, row: 'out', people: [{}, {}, {}, {}], labels: [{ from: 0, count: 4, place: t('Ailen burada görünür', 'Your family appears here') }] })}
+    <a class="discw" style="left:16px;top:316px;width:152px;height:152px;background:var(--sos);color:var(--on-sos)">${k.icon('phone', { size: 44, fill: true })}<span style="font:700 26px/30px Figtree" class="num">112</span></a>
+    <a class="discw calm" style="left:192px;top:316px;width:152px;height:152px">${k.icon('signIn', { size: 40 })}<span class="heading">${t('Giriş yap', 'Sign in')}</span></a>
     <div class="apps" style="top:688px">${['phone', 'chatCircle', 'globe', 'camera'].map(app).join('')}</div>${k.gesture()}`;
 };
 
@@ -133,6 +144,7 @@ const states = (k) => {
 
 export default {
   widgets: { render: widgets, looks: ['tr', 'dark'] },
+  'widgets-signed-out': { render: signedOut },
   'widgets-states': { render: states, height: 1000 },
   notifications: { render: notifications },
   'health-card': { render: healthCard },
