@@ -7,8 +7,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -294,10 +292,7 @@ private class BehindView(context: Context, look: Look, waiting: Card.Behind) : L
         val c = look.colors
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = look.px(48f)
-        background = InsetDrawable(
-            GradientDrawable().apply { cornerRadius = look.dp(20f); setColor(c.card); setStroke(look.px(1f), c.line) },
-            0, look.px(4f), 0, look.px(4f),
-        )
+        background = look.pill(20f)
         // After the background, which brings a padding of its own.
         setPaddingRelative(look.px(12f), look.px(12f), look.px(16f), look.px(12f))
         face?.let { addView(it) }

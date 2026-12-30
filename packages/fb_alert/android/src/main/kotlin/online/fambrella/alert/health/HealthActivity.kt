@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.view.WindowManager
 import androidx.core.view.ViewCompat
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -30,10 +31,14 @@ internal class HealthActivity : FullScreen(), HealthView.Listener {
         }
         bars(darkSigns = false, darkSignsBelow = false)
         ViewCompat.setAccessibilityPaneTitle(view, part.health.title(texts))
-        scope.launch {
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             withTimeoutOrNull(READY_MS) { part.core.awaitReady() }
             launch { view.photo = part.health.photo(look.px(64f)) }
-            part.core.config.map(part.health::page).distinctUntilChanged().collect { if (it == null) finishAndRemoveTask() else view.show(it) }
+            part.core.config.map(part.health::page).distinctUntilChanged().collect { page ->
+                if (page == null) return@collect finishAndRemoveTask()
+                view.show(page)
+                isFilled = true
+            }
         }
         // Long enough to read it with both hands busy.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

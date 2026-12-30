@@ -104,7 +104,7 @@ export default feature(23, 'Adding people to the family', ({ proves }) => {
     assert.notEqual(told['Ayşe'], told.Mehmet);
   });
 
-  proves('Towards a new member everybody starts with the most careful setting they have towards any other member, caregivers aside, so with exact sharing if they never limited anything; towards a *caregiver* everybody starts with off. Otherwise a second address of the same person would bring back a position that was switched off.', async ({ household, newcomer }) => {
+  proves('Towards a new member everybody starts with the most careful setting they have towards any other member, caregivers aside, so with exact sharing if they never limited anything; a pause that is running counts for the new member too and ends for them like for the others; towards a *caregiver* everybody starts with off. Otherwise a second address of the same person would bring back a position that was switched off.', async ({ household, newcomer, world }) => {
     const { ayse, mehmet, zeynep, kemal } = await household({ ...FAMILY, kemal: 'caregiver' });
     const towards = async (person, other) => (await person.list('/shares')).find(({ memberId }) => memberId === other.id).mine.mode;
     for (const person of [ayse, mehmet, zeynep]) assert.equal(await towards(person, kemal), 'off');
@@ -115,6 +115,15 @@ export default feature(23, 'Adding people to the family', ({ proves }) => {
     assert.deepEqual([await towards(ayse, elif), await towards(zeynep, elif), await towards(mehmet, elif)], ['precise', 'approximate', 'off']);
     await mehmet.phone.goTo(AT.work);
     assert.equal(await elif.locates(mehmet), undefined);
+
+    await ayse.put('/shares', { temp: { mode: 'off', until: world.later('1 h') } }); // a pause towards everybody
+    const can = await newcomer('can');
+    await can.join((await ayse.invite('adult')).code);
+    await ayse.phone.goTo(AT.library);
+    for (const viewer of [elif, can]) assert.equal(await viewer.locates(ayse), undefined, `${viewer.name} sees her during the pause`);
+    await world.pass('61 min');
+    await ayse.phone.goTo(AT.park);
+    for (const viewer of [elif, can]) await soon(async () => near((await viewer.locates(ayse))?.point, AT.park));
   });
 
   proves('People can leave; admins can remove; the owner can hand over ownership.', async ({ household }) => {

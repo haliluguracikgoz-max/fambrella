@@ -18,6 +18,7 @@ export class Link {
   #calls = new Map();
   #again = null;
   #watchdog = null;
+  #gone = false;
 
   /** `greeting()` is the rest of the hello frame. `onWelcome`, `onEnvelope`, `onRevoked` and `onFailure` are told. */
   constructor({ api, token, network, ...callbacks }) {
@@ -29,6 +30,7 @@ export class Link {
   }
 
   open() {
+    if (this.#gone) return;
     this.#wanted = true;
     this.#connect();
   }
@@ -49,6 +51,7 @@ export class Link {
 
   /** The end, also of what it left behind without network, so that the process can end. */
   dispose() {
+    this.#gone = true;
     this.close();
     for (const socket of this.#abandoned) socket.close();
   }

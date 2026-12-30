@@ -95,6 +95,34 @@ internal fun List<Person>.thatFit(most: Int): List<Person> {
     return shown
 }
 
+/**
+ * What an open page tells about: the SOS that runs, later how that one has ended. One that was over before the page came
+ * is no news, also while its last messages are still on their way: whoever opens the page then needs the button.
+ */
+internal class SosStory {
+    private var shown: String? = null
+
+    var end: SosRecord? = null
+
+    /** Takes up the SOS as it is now. Null: none runs, or a silent one, which this page never shows. */
+    fun running(now: SosRecord?): SosRecord? {
+        if (now?.loud != true) return null
+        if (now.over) {
+            if (now.id == shown) end = now
+            return null
+        }
+        shown = now.id
+        end = null
+        return now
+    }
+
+    /** Somebody opens the page once more. */
+    fun forget() {
+        shown = null
+        end = null
+    }
+}
+
 /** Makes the pages. The title is always the best news there is; what does not work is said as what happens instead. */
 internal class SosPages(context: Context) {
     private val res = context.resources

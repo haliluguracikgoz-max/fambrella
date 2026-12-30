@@ -1,19 +1,26 @@
 package online.fambrella.location
 
-import online.fambrella.core.FbCoreApi
+import android.content.Context
+import online.fambrella.core.FbCore
 
-/** Everything of this plugin that lives as long as the process. */
+/** The one [Hub] of this process. */
 internal object LocationPart {
     @Volatile
-    private var worker: LocationWorker? = null
+    private var hub: Hub? = null
 
-    /** Attaches the worker to the one service and offers positions to the other plugins. */
-    @Synchronized
-    fun start(core: FbCoreApi) {
-        if (worker != null) return
-        val created = LocationWorker(core)
-        worker = created
+    /** Returns it, and at the first call starts everything this plugin does. */
+    fun hub(context: Context): Hub = hub ?: synchronized(this) {
+        hub ?: start(context)
+    }
+
+    private fun start(context: Context): Hub {
+        val core = FbCore.get(context)
+        val created = Hub(core)
+        hub = created
         core.ports.location = created
-        core.service.attach(created)
+        created.start()
+        core.service.attach(LocationWorker(created))
+        core.service.attach(LifeWorker(core, created))
+        return created
     }
 }
