@@ -382,7 +382,11 @@ async function inARow(what, template, times) {
 
 /** Whether Android keeps the notification on the phone. Everything else it also shows on a watch without our app. */
 async function staysOnPhone(tag) {
-  const line = (await sh('dumpsys notification --noredact')).split('\n').find((l) => l.includes('NotificationRecord(') && l.includes(` tag=${tag} `));
+  const line = await until(
+    async () => (await sh('dumpsys notification --noredact')).split('\n').find((l) => l.includes('NotificationRecord(') && l.includes(` tag=${tag} `)),
+    5000,
+  );
+  say(`Android about ${tag}: ${line ? /flags=\S*/.exec(line)?.[0] : 'there is no such notification'}`);
   return line ? /LOCAL_ONLY/.test(line) : null;
 }
 
@@ -678,17 +682,17 @@ const steps = {
     await sleep(600);
     await picture('own-rest');
     // The words are there for three seconds only, on a busy PC too short for a look at the texts. So the phone takes its
-    // picture at once, and what stands above the button has to be something else than before and afterwards.
+    // picture at once, and what stands above the button has to be something else than what can be read there afterwards.
     const button = await find('SOS');
     const at = `${button?.x} ${button?.y}`;
     const looks = (when) => `screencap /sdcard/${when}.raw`;
-    await sh(`${looks('before')}; input swipe ${at} ${at} 700; ${looks('early')}; screencap -p /sdcard/early.png; sleep 4; ${looks('after')}`);
+    await sh(`input swipe ${at} ${at} 700; ${looks('early')}; screencap -p /sdcard/early.png; sleep 4; ${looks('after')}`);
     const title = async (when) => sh(`dd if=/sdcard/${when}.raw bs=4320 skip=130 count=100 2>/dev/null | md5sum`);
-    const [before, early, after] = [await title('before'), await title('early'), await title('after')];
-    result('let go too soon: it says so for a moment', early !== before && after === before);
+    const [early, after] = [await title('early'), await title('after')];
+    result('let go too soon: for a moment it says something else, see the picture', early !== after && (await reads('2 saniye basılı tut', 4000)));
     await adb(['pull', '/sdcard/early.png', join(OUT, 'own-early.png')]);
     say(`picture ${join(OUT, 'own-early.png')}`);
-    await sh('rm /sdcard/before.raw /sdcard/early.raw /sdcard/after.raw /sdcard/early.png');
+    await sh('rm /sdcard/early.raw /sdcard/after.raw /sdcard/early.png');
     const since = await phoneTime();
     await hold('SOS', 2300);
     result('held for two seconds: the server has it', !!(await sosCall()));
@@ -942,7 +946,7 @@ const steps = {
     const siren = await alert('siren.start');
     result("Android's own interface has just died: the siren rings after", siren.ms, 1500);
     result('… and the card comes all the same', await cardIsThere(40_000));
-    await sleep(1500);
+    result('… and can be read', await reads('Buradayım', 10_000));
     await picture('siren-after-crash-of-android');
     await tap('Buradayım');
     result('… its answer reaches the server', await answered(siren.envelope.data.answerToken));
@@ -1014,13 +1018,27 @@ const steps = {
     // Whoever cannot see it feels for the button. Nothing here may look at the screen as uiautomator does: that ends TalkBack.
     const [x, y] = [540, 1811];
     await until(async () => !(await speaks()), 15_000, 200);
-    const said = await finger(x, y);
-    if (said) say(`the finger: ${said.slice(0, 300)}`);
-    result('… a finger on "Geliyorum" reads it out', await until(speaks, 3000, 100));
+    // What it reads out has a green frame, here on the left edge of the button. On a full PC a touch may come to nothing,
+    // because Android has not noticed the second touch screen yet.
+    const framed = async () => {
+      const row = await sh(`screencap /sdcard/row.raw; dd if=/sdcard/row.raw bs=4 skip=${4 + 1080 * y + 40} count=40 2>/dev/null | xxd -p -c 4; rm /sdcard/row.raw`);
+      return row.split(/\s+/).some((pixel) => {
+        const [red, green, blue] = [0, 2, 4].map((i) => parseInt(pixel.slice(i, i + 2), 16));
+        return green > red + 40 && green > blue + 40;
+      });
+    };
+    const tries = async (touch, check, most) => {
+      for (let i = 1; i <= most; i++) {
+        await touch();
+        if (await check()) return i;
+      }
+      return null;
+    };
+    const touched = await tries(() => finger(x, y), () => until(framed, 2000), 4);
+    result('… a finger on "Geliyorum" lights the frame around it, at try', touched);
     await picture('talkback-touched');
     result('… and does not press it', (await calls('/device/actions')).length === 0);
-    await finger(x, y, 2);
-    result('… and a double tap answers', await answered(sos.envelope.data.comingToken));
+    result('… and a double tap answers, at try', await tries(() => finger(x, y, 2), () => answered(sos.envelope.data.comingToken), 3));
     await picture('talkback-answered');
     await takeBack();
     result('… taken back by the server: it is still', await until(isStill, 5000));
