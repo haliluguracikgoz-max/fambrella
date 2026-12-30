@@ -77,6 +77,8 @@
   "onboardingWorksAlarms": "Le SOS et la sirène fonctionnent ici.",
   "onboardingWorksLocation": "Vous pouvez envoyer un SOS depuis ce téléphone, et votre position fonctionne aussi.",
   "onboardingWorksSos": "Vous pouvez envoyer un SOS depuis ce téléphone à tout moment.",
+  "onboardingWorksAlone": "Dès que quelqu’un aura rejoint la famille, vos SOS lui parviendront.",
+  "onboardingSeenWhileOpen": "Votre famille voit où vous êtes seulement quand l’application est ouverte.",
   "onboardingTrial": "Gratuit jusqu’au {date}, sans carte bancaire.",
   "onboardingEnter": "Voir ma famille",
   "onboardingAllow": "Autoriser",
