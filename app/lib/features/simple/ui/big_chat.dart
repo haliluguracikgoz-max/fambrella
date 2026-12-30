@@ -357,6 +357,7 @@ class _BigChatState extends ConsumerState<BigChat> {
       // The conversation comes back at its end.
       if (isQuiet) _lastId = null;
     });
+    final closedId = ref.watch(refusedForGoodProvider).valueOrNull;
     if (_problem case final problem?) {
       return BigNotice(
         above: problem.needsSetting
@@ -386,7 +387,12 @@ class _BigChatState extends ConsumerState<BigChat> {
       );
     }
     if (_isTelling) {
-      return BigSent(_id, messageId: _toldId, onDone: _goOn);
+      return BigSent(
+        _id,
+        messageId: _toldId,
+        isClosed: closedId != null && closedId == _toldId,
+        onDone: _goOn,
+      );
     }
     if (!isQuiet) {
       return BigListen(_id, onSend: () => unawaited(_sendVoice()));
@@ -459,7 +465,10 @@ class _BigChatState extends ConsumerState<BigChat> {
       final error = answer.error;
       return below(
         error == null || answer.isLoading
-            ? const FbSkeletonRows(count: 3, avatar: false)
+            ? const SingleChildScrollView(
+                physics: NeverScrollableScrollPhysics(),
+                child: FbSkeletonRows(count: 3, avatar: false),
+              )
             : BigScroll(
                 child: FbErrorState(
                   error: error,
