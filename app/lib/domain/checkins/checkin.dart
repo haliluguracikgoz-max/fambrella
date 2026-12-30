@@ -191,28 +191,39 @@ class Checkin {
     final isAnswered = state == CheckinState.ok;
     final addsWords = endedBy == CheckinEnd.answer && note != null;
     if (endedBy == CheckinEnd.sos || (isAnswered && !addsWords)) return this;
-    return Checkin(
-      id: id,
-      kind: kind,
-      fromIds: fromIds,
-      toId: toId,
-      note: this.note,
-      noteFromId: noteFromId,
-      askedAt: askedAt,
-      quietSince: quietSince,
-      shownAt: shownAt,
-      reachable: reachable,
-      step: step,
-      loud: loud,
-      steps: steps,
-      firstIds: firstIds,
-      told: told,
-      state: CheckinState.ok,
-      endedBy: CheckinEnd.answer,
-      endedAt: at.isBefore(askedAt) ? askedAt : at,
-      answerNote: note,
-    );
+    return _answered(CheckinState.ok, at: at, words: note, told: told);
   }
+
+  /// The same for "Yardım lazım", until the server says who has heard it.
+  Checkin withHelp({required DateTime at}) =>
+      _answered(CheckinState.help, at: at, told: const []);
+
+  Checkin _answered(
+    CheckinState state, {
+    required DateTime at,
+    required List<CheckinTold> told,
+    String? words,
+  }) => Checkin(
+    id: id,
+    kind: kind,
+    fromIds: fromIds,
+    toId: toId,
+    note: note,
+    noteFromId: noteFromId,
+    askedAt: askedAt,
+    quietSince: quietSince,
+    shownAt: shownAt,
+    reachable: reachable,
+    step: step,
+    loud: loud,
+    steps: steps,
+    firstIds: firstIds,
+    told: told,
+    state: state,
+    endedBy: CheckinEnd.answer,
+    endedAt: at.isBefore(askedAt) ? askedAt : at,
+    answerNote: words,
+  );
 }
 
 extension Checkins on List<Checkin> {

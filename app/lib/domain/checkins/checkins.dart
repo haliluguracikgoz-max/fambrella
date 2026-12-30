@@ -6,6 +6,7 @@ import 'package:fambrella/core/api/api_error.dart';
 import 'package:fambrella/core/api/cached_read.dart';
 import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/native/native.dart';
+import 'package:fambrella/core/network.dart';
 import 'package:fambrella/core/services.dart';
 import 'package:fambrella/domain/checkins/checkin.dart';
 import 'package:fambrella/domain/family/family.dart';
@@ -108,7 +109,10 @@ class CheckinActions {
   /// "İyiyim": the answer to [question], or without one a word to the whole family. It is
   /// on screen at once, and keeps its time when it has to wait for the internet. A few
   /// words may follow within the hour: call it again with a [note].
-  Future<void> sayOk({Checkin? question, String? note}) async {
+  ///
+  /// True once the server has it, false when it still waits after a moment. Never say
+  /// that somebody knows before that.
+  Future<bool> sayOk({Checkin? question, String? note}) async {
     final now = clock.now();
     final said = {'note': note, 'at': timeToJson(now)};
     if (question != null) {
@@ -116,10 +120,12 @@ class CheckinActions {
     }
     // Pressed twice: the family has heard it already.
     final last = _saidOkAt;
-    if (note == null && last != null && now.difference(last) < _twice) return;
+    if (note == null && last != null && now.difference(last) < _twice) {
+      return !_ref.read(okIsWaitingProvider);
+    }
     _saidOkAt = now;
     try {
-      await _send('$_path/ok', {
+      return await _send('$_path/ok', {
         'id': const Uuid().v4(),
         // For `_withOk` above. The server knows it already.
         'memberId': _ref.read(meProvider)?.id,
@@ -132,10 +138,30 @@ class CheckinActions {
   }
 
   static const _twice = Duration(minutes: 1);
+  static const _moment = Duration(milliseconds: 1500);
 
-  Future<void> _send(String path, Json body) => _ref
-      .read(outboxProvider)
-      .add(queue: _queue, method: 'POST', path: path, body: body);
+  Future<bool> _send(String path, Json body) async {
+    final outbox = _ref.read(outboxProvider);
+    final id = body['id'] as String? ?? const Uuid().v4();
+    final arrived = Completer<bool>();
+    final results = outbox.results.listen((result) {
+      if (result.item.id != id || arrived.isCompleted) return;
+      arrived.complete(result.sent);
+    });
+    try {
+      await outbox.add(
+        queue: _queue,
+        method: 'POST',
+        path: path,
+        body: body,
+        id: id,
+      );
+      if (_ref.read(networkProvider).valueOrNull == false) return false;
+      return await arrived.future.timeout(_moment, onTimeout: () => false);
+    } finally {
+      unawaited(results.cancel());
+    }
+  }
 
   /// "Yardım lazım" to this question. Null once the close contacts are alarmed.
   ///
