@@ -159,14 +159,12 @@ class _DaysSheetState extends State<_DaysSheet> {
           value: _first == widget.today
               ? context.format.sentence(l10n.coreToday)
               : words.date(_first),
-          chevron: false,
           onTap: () => unawaited(_chooseStart()),
         ),
         const FbHairline(indent: FbSpace.margin),
         FbRow(
           title: l10n.medsLastDay,
           value: end == null ? l10n.medsNoEnd : words.date(end),
-          chevron: false,
           onTap: () => unawaited(_chooseEnd()),
           trailing: end == null
               ? null
