@@ -139,6 +139,26 @@ const person = (k) => {
   });
 };
 
+/** The same page about myself, behind "Güvenlik" in the menu: every row is an "if", its line is the "then". */
+const mine = (k) => {
+  const { t } = k;
+  const row = (title, sub) => k.row({ title, sub, go: true });
+  return k.page({
+    title: t('Senin için önce Mehmet ve Nermin haber alır', 'Mehmet and Nermin hear about you first'),
+    body: `<div style="display:flex;gap:12px;padding:0 20px 20px">${k.avatar('mehmet')}${k.avatar('nermin')}<span style="width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center">${k.icon('plus', { size: 20 })}</span></div>
+      ${[
+        row(t('SOS’a basarsan', 'If you press SOS'), t('Bütün aile ve 2 acil durum kişin haber alır', 'Your whole family and 2 emergency contacts are told')),
+        row(t('Kaza yaparsan', 'If you have a crash'), t('30 saniye yanıt vermezsen SOS başlar', 'Without an answer for 30 seconds an SOS starts')),
+        row(t('Gündüz hareketsiz kalırsan', 'If you do not move by day'), t('Kapalı', 'Off')),
+        row(t('Pilin %15 kalınca', 'When your battery is at 15%'), t('Telefonun kapanınca da haber alırlar', 'They are also told when your phone switches off')),
+      ].join(k.hair(20))}<div style="height:24px"></div>${[
+        row(t('Telefonunda siren', 'A siren on your phone'), t('Ailedeki herkes çalabilir', 'Everybody in the family can sound it')),
+        row(t('Sessiz SOS', 'Silent SOS'), t('Kime gideceğini seç', 'Choose who gets it')),
+        row(t('SOS’u dene', 'Try the SOS'), t('Kimseye haber gitmez', 'Nobody is told')),
+      ].join(k.hair(20))}`,
+  });
+};
+
 /* ---------------------------------------------------------------- what became of my question */
 
 const step = (k, { when, what, sub, state, trail = '' }) => {
@@ -198,6 +218,7 @@ export default {
   timer: { render: timer },
   'timer-start': { render: timerStart },
   person: { render: person },
+  mine: { looks: ['tr', 'dark', 'big'], render: mine },
   asked: { render: asked },
   'asked-told': { render: askedTold },
   'asked-ok': { render: askedOk },

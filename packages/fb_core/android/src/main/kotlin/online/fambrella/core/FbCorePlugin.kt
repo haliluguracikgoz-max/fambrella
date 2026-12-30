@@ -1,6 +1,11 @@
 package online.fambrella.core
 
+import android.app.Activity
+import android.os.Build
+import android.view.WindowManager
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -25,12 +30,14 @@ import kotlinx.serialization.json.put
 import online.fambrella.core.internal.CoreImpl
 
 /** The bridge to `lib/src/fb_core.dart`. It only passes on; nothing here is needed while the app is closed. */
-class FbCorePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
+class FbCorePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
     private lateinit var core: CoreImpl
     private lateinit var methods: MethodChannel
     private lateinit var events: EventChannel
     private lateinit var scope: CoroutineScope
     private var listening: Job? = null
+    private var activity: Activity? = null
+    private var isPrivate = false
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         core = FbCore.impl(binding.applicationContext)
@@ -45,6 +52,35 @@ class FbCorePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChanne
         core.setOpenLink(null)
         onCancel(null)
         scope.cancel()
+    }
+
+    // ------------------------------------------------------------------ the screen
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        activity = binding.activity
+        // Android may have made it anew while a private page is open.
+        if (isPrivate) keepPrivate(true)
+    }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = onAttachedToActivity(binding)
+
+    override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
+
+    override fun onDetachedFromActivity() {
+        activity = null
+    }
+
+    /** Whether the open page stays unreadable in the list of recent apps. */
+    private fun keepPrivate(on: Boolean) {
+        isPrivate = on
+        val activity = activity ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            activity.setRecentsScreenshotEnabled(!on)
+        } else if (on) {
+            activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
 
     // ------------------------------------------------------------------ calls
@@ -69,6 +105,7 @@ class FbCorePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChanne
         )
         "setLanguage" -> core.setLanguage(call.arguments as String)
         "clear" -> core.clear()
+        "signedOutElsewhere" -> core.signedOutElsewhere()
         "pause" -> core.pause()
         "resume" -> core.resume()
         "paused" -> core.run {
@@ -91,6 +128,7 @@ class FbCorePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChanne
         "takeLaunchLink" -> core.openings.take()
         "cancelNotification" -> core.notifier.cancel(call.arguments as String)
         "setOpenLink" -> core.setOpenLink(call.arguments as String?)
+        "keepPrivate" -> keepPrivate(call.arguments as Boolean)
         "protection" -> {
             core.guards.refresh()
             json(core.guards.states.value).toString()

@@ -89,10 +89,11 @@ class TestApp {
   }
 
   /// Starts the app and goes to [path]. Fails when the app shows something else, for
-  /// example because the person may not go there.
+  /// example because the person may not go there, unless the test says where it [leadsTo].
   Future<void> open(
     WidgetTester tester, {
     String path = Links.home,
+    String? leadsTo,
     Widget Function(Widget app)? wrap,
   }) async {
     final platform = tester.platformDispatcher
@@ -122,7 +123,12 @@ class TestApp {
       }
       await tester.pump();
     }
-    expect(this.path, Uri.parse(path).path, reason: 'The app went elsewhere');
+    if (leadsTo != null) await tester.pumpAndSettle();
+    expect(
+      this.path,
+      leadsTo ?? Uri.parse(path).path,
+      reason: 'The app went elsewhere',
+    );
   }
 
   /// Waits for a call to the server. The time of a test stands still unless somebody

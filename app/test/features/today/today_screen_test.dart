@@ -12,7 +12,7 @@ void main() {
     teachMoods(app, answered: false);
     teachToday(
       app,
-      (_, ref) => TodayItems([
+      items: (_, ref) => TodayItems([
         task('Kombi servisini ara'),
         event(15, 30, 'Diş hekimi', people: people(ref, ['can'])),
         birthday('Nermin 71 yaşında'),
@@ -44,10 +44,29 @@ void main() {
 
   testApp('with nothing it is a quiet day', (tester, app) async {
     teachMoods(app);
+    teachToday(app);
     await app.open(tester, path: Links.today);
     await tester.settle();
     expect(find.text('Bugün sakin'), findsOneWidget);
     expect(find.byIcon(FbIcons.plus), findsNothing);
+  });
+
+  // The only one with what the real features add. A new one teaches its empty answer.
+  testApp('with all features and nothing to do it is a quiet day too', (
+    tester,
+    app,
+  ) async {
+    teachMoods(app);
+    for (final none in const ['meds', 'doses']) {
+      app.server.answer('GET $familyPath/$none', listToJson([]));
+    }
+    await app.open(tester, path: Links.today);
+    await tester.settle();
+    expect(
+      find.text('Bugün sakin'),
+      findsOneWidget,
+      reason: 'Nobody has taught the server ${app.server.unanswered}',
+    );
   });
 
   testApp('a second tap out of habit does not take the next dose', (
@@ -56,19 +75,23 @@ void main() {
   ) async {
     final taken = StateProvider((ref) => <String>{});
     teachMoods(app);
-    teachToday(app, (_, ref) {
-      final done = ref.watch(taken);
-      return TodayItems([
-        for (final (minute, name) in const [(0, 'Vitamin'), (15, 'Demir')])
-          dose(
-            9,
-            minute,
-            done.contains(name) ? TodayStatus.done : TodayStatus.due,
-            name: name,
-            onTaken: () => ref.read(taken.notifier).update((d) => {...d, name}),
-          ),
-      ]);
-    });
+    teachToday(
+      app,
+      items: (_, ref) {
+        final done = ref.watch(taken);
+        return TodayItems([
+          for (final (minute, name) in const [(0, 'Vitamin'), (15, 'Demir')])
+            dose(
+              9,
+              minute,
+              done.contains(name) ? TodayStatus.done : TodayStatus.due,
+              name: name,
+              onTaken: () =>
+                  ref.read(taken.notifier).update((d) => {...d, name}),
+            ),
+        ]);
+      },
+    );
     await app.open(tester, path: Links.today);
     await tester.settle();
     await tester.tap(find.text('Aldım'));
@@ -88,7 +111,7 @@ void main() {
     teachMoods(app);
     teachToday(
       app,
-      (_, _) => TodayItems([
+      items: (_, _) => TodayItems([
         dose(6, 0, TodayStatus.done, name: 'Vitamin'),
         dose(8, 0, TodayStatus.done, name: 'Demir'),
         dose(9, 30, TodayStatus.due),
@@ -110,7 +133,7 @@ void main() {
     app,
   ) async {
     teachMoods(app);
-    teachToday(app, (_, _) => TodayItems([event(11, 0, 'Diş hekimi')]));
+    teachToday(app, items: (_, _) => TodayItems([event(11, 0, 'Diş hekimi')]));
     await app.open(tester, path: Links.today);
     await tester.settle();
     FbTimeState state() =>
@@ -129,7 +152,6 @@ void main() {
     final hasMeds = StateProvider((ref) => false);
     teachToday(
       app,
-      (_, _) => const TodayItems([]),
       adds: [
         TodayAdd(
           order: 20,
@@ -172,7 +194,7 @@ void main() {
     teachMoods(app);
     teachToday(
       app,
-      (_, ref) => TodayItems(
+      items: (_, ref) => TodayItems(
         ref.watch(others),
         problem: const ApiError(ApiErrorCode.unknown),
         refresh: () async => asked++,
@@ -197,7 +219,7 @@ void main() {
     teachMoods(app);
     teachToday(
       app,
-      (_, _) => TodayItems([
+      items: (_, _) => TodayItems([
         event(15, 30, 'Diş hekimi'),
       ], refresh: () async => asked++),
     );
