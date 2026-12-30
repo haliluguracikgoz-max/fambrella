@@ -65,6 +65,23 @@ jobs:
       - name: Every feature from the outside
         run: node tool/sim/accept.mjs --servers 4 --trace
 
+  # 200 families that are all on their way, and then more until something gives way. Only when somebody asks for it.
+  load:
+    if: endsWith(github.ref, '/load')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+        working-directory: server
+      - name: Many families at once
+        run: node tool/sim/load.mjs
+
   app:
     if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/app') || endsWith(github.ref, '/all')
     runs-on: ubuntu-latest

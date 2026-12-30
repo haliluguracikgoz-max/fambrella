@@ -193,8 +193,10 @@ const about = (channel, words) => ({ notify }) =>
 export class Run {
   people = new Set();
 
-  constructor({ api }) {
+  /** `patience`: below 1 the phones try again sooner than real ones, so that nobody has to wait for them. */
+  constructor({ api, patience = 0.1 }) {
     this.api = api;
+    this.patience = patience;
     this.dev = new Dev(api);
     this.world = new World({ dev: this.dev });
   }
@@ -207,7 +209,7 @@ export class Run {
 
   /** One of the cast with an address of their own, so that every test starts with new accounts. */
   somebody(key) {
-    return this.person({ ...CAST[key], email: `${key}.${randomBytes(4).toString('hex')}@example.com` });
+    return this.person({ ...CAST[key], email: `${key}.${randomBytes(4).toString('hex')}@example.com`, patience: this.patience });
   }
 
   /** The same, signed in and with a name, but without a family. */
