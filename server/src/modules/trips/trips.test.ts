@@ -208,6 +208,16 @@ describe('on the way', () => {
     expect(kit.events(can).every(({ data }) => data.presence.place === null)).toBe(true);
   });
 
+  test('by car it is over soon after parking, and not at a stop on the way in', async () => {
+    const inCar = { measuresSec: 15 };
+    const wait = (seconds: number) => ({ wait: seconds, motion: 'vehicle' as const });
+    const { ayse, zeynep, trip } = await onTheWay();
+    await travel(kit, zeynep, [drive(1700, 0), wait(90), drive(1790, 0), wait(100)], inCar);
+    expect(await ayse.get(`/trips/${trip.id}`)).toMatchObject({ status: 'active' });
+    await kit.clock.advance('45s');
+    expect(await ayse.get(`/trips/${trip.id}`)).toMatchObject({ status: 'arrived' });
+  });
+
   test.each([250, 90_000, -90_000])(
     'with a clock that is %i ms ahead she arrives as well',
     async (aheadMs) => {
