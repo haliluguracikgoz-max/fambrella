@@ -64,6 +64,8 @@ export interface PersonOptions {
   /** Of somebody who already exists: they sign in on one more device. */
   email?: string;
   kind?: Device['kind'];
+  /** Without it their licence has no end, so that nothing closes in the middle of a story about something else. */
+  licence?: 'trial';
 }
 type Seat = Role | (PersonOptions & { role: Role; user?: TestUser });
 
@@ -110,7 +112,7 @@ const NAMES: Record<string, string> = { ayse: 'Ayşe' };
 export interface KitOptions {
   /** With `APP_ENV: 'development'` there is a `ctx.dev`. */
   env?: Partial<Env>;
-  /** Only for this test, in addition to all others. */
+  /** Only for this test, and before all others. */
   modules?: FbModule[];
 }
 
@@ -159,7 +161,7 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       maxConnections: 5,
       dev: isDevelopment ? { setTime: (at) => clock.set(at), mails: () => mails.toReversed() } : null,
     });
-    return { server: running, app: await buildApp(running, [...allModules, ...(options.modules ?? [])]) };
+    return { server: running, app: await buildApp(running, [...(options.modules ?? []), ...allModules]) };
   };
   let { server, app } = await start();
   const killed: { server: Server; app: App }[] = [];
@@ -186,6 +188,8 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       lang,
       timezone,
     };
+    const isNew = !people.some((person) => person.email === email);
+    if (isNew && options.licence !== 'trial') await ctx.licence.grant(email);
     const { user: row } = await personBehind(ctx, email, info);
     const session = await openSession(ctx, row, info);
     // The app renews its access token when it runs out; here every request has a fresh one.

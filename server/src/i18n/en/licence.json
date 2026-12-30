@@ -1,0 +1,8 @@
+{
+  "endedTitle": "Fambrella is off on this phone",
+  "endedBody": "Your family doesn't see where you are, and nothing reminds you. SOS still works. A subscription turns everything on again.",
+  "endedBodyClosed": "Your family doesn't see where you are, nothing reminds you, and SOS doesn't work. In an emergency, call the emergency number.",
+  "offTitle": "Fambrella is off on {name}'s phone",
+  "offBody": "You can't see where they are, and questions don't reach them. SOS still works.",
+  "offBodyClosed": "You can't see where they are. Questions and SOS alerts don't reach them."
+}

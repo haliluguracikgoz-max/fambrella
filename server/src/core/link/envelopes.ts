@@ -27,7 +27,8 @@ export interface EnvelopeDraft {
   type: string;
   priority: Priority;
   expiresAt: Date;
-  data: Record<string, unknown>;
+  /** As a function when it differs from person to person: one call for all costs one round to the database. */
+  data: Record<string, unknown> | ((userId: string) => Record<string, unknown>);
   notify?: Envelope['notify'];
   familyId?: string;
   /** The member who receives it. */
@@ -127,6 +128,7 @@ export function createEnvelopes(ctx: Ctx) {
 
       const rows = phones.map((phone) => {
         const id = randomUUID();
+        const data = typeof draft.data === 'function' ? draft.data(phone.userId) : draft.data;
         const body = z.encode(Envelope, {
           v: 1,
           id,
@@ -138,7 +140,7 @@ export function createEnvelopes(ctx: Ctx) {
           priority: draft.priority,
           notify: draft.notify ?? null,
           // Dates inside `data` become ISO text like everywhere else.
-          data: JSON.parse(JSON.stringify(draft.data)) as Record<string, unknown>,
+          data: JSON.parse(JSON.stringify(data)) as Record<string, unknown>,
         });
         return {
           id,
@@ -155,7 +157,7 @@ export function createEnvelopes(ctx: Ctx) {
           expiresAt: draft.expiresAt,
         };
       });
-      const size = Buffer.byteLength(JSON.stringify(rows[0]?.body));
+      const size = Math.max(...rows.map(({ body }) => Buffer.byteLength(JSON.stringify(body))));
       if (size > MAX_BYTES) throw new Error(`An envelope of type ${draft.type} is too large: ${size} bytes`);
       await ctx.db.insert(table).values(rows);
       return { added: rows.map(outgoing), replaced: replaced.map(({ id }) => id) };

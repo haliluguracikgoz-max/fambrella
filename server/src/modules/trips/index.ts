@@ -1,8 +1,8 @@
-import { eq, inArray, lt } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Ctx, FbModule } from '../../core/ctx.ts';
 import { plus } from '../../core/time.ts';
-import { members, trips as table } from '../../db/schema/index.ts';
+import { members, tripFollowers, trips as table } from '../../db/schema/index.ts';
 import { beLate, expire, listen, noteAnswer, noteQuestion } from './clock.ts';
 import { catchUp, endTrip, forget } from './ending.ts';
 import { arrive, settleTrip } from './progress.ts';
@@ -20,6 +20,18 @@ export const trips: FbModule = {
 };
 
 function register(ctx: Ctx): void {
+  // For whoever is on the way and for whoever sees them on it.
+  ctx.licence.whileRunning('trips', async (userId) => {
+    const found = await ctx.db
+      .select({ id: table.id })
+      .from(table)
+      .leftJoin(tripFollowers, eq(tripFollowers.tripId, table.id))
+      .innerJoin(members, or(eq(members.id, table.memberId), eq(members.id, tripFollowers.memberId)))
+      .where(and(eq(members.userId, userId), isNull(table.endedAt)))
+      .limit(1);
+    return found.length > 0;
+  });
+
   // Positions come from `places`, which asks here first. The phone's own system may notice an arrival without a position of ours, deep inside a building.
   ctx.bus.on('place.event', async ({ kind, memberId, placeId, at }) => {
     if (kind === 'arrive') await arrive(ctx, memberId, placeId, at);

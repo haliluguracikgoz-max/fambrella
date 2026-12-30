@@ -1,7 +1,7 @@
 {
   "invalid_request": "Etwas fehlt oder stimmt nicht. Schau noch einmal nach und versuch es erneut.",
   "unauthorized": "Du wurdest abgemeldet. Bitte melde dich wieder an.",
-  "plan_required": "Dafür brauchst du Fambrella Plus.",
+  "licence_required": "Dafür brauchst du ein Abo.",
   "forbidden": "Das kannst du nicht selbst machen. Frag die Admins deiner Familie.",
   "not_found": "Das haben wir nicht gefunden. Vielleicht wurde es gelöscht.",
   "conflict": "Hier hat sich gerade etwas geändert. Öffne die Seite neu und versuch es noch einmal.",
