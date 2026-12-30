@@ -764,36 +764,10 @@ const steps = {
     await sh('dumpsys battery reset; dumpsys battery unplug');
   },
 
-  /** What counts as a sign of the person, and what does not. Somebody waits for one, so each is told at once. */
-  async person() {
+  /** Opening the lock is a sign of the person, a lit screen is none. Somebody waits for one, so each is told at once. */
+  async unlock() {
     await mock('config', { inactivity: { enabled: true }, question: true });
-    const signs = async (since) => (await calls('/device/activity', since)).filter((c) => Date.parse(c.body.at) >= since - 1000);
-    /** Nobody touches the phone while [happens]. */
-    const nobody = async (what, ms, happens) => {
-      const since = Date.now();
-      await happens();
-      await sleep(ms);
-      const seen = await signs(since);
-      result(`${what}: nobody${seen.length ? `, but it says ${seen.map((c) => c.body.kind)}` : ''}`, !seen.length);
-    };
-    const somebody = async (what, most, happens) => {
-      // The core tells two signs only 20 seconds apart.
-      await sleep(21_000);
-      const since = Date.now();
-      await happens();
-      const [sign] = (await until(async () => (await signs(since)).length && signs(since), most * 1000, 500)) || [];
-      result(`${what}: a person after`, sign && (Date.parse(sign.at) - since) / 1000, most, ' s');
-    };
-    const lock = () => sh('input keyevent SLEEP').then(() => sleep(7000));
-    const wake = () => sh('input keyevent WAKEUP');
-    const before = {};
-    for (const name of ['system screen_off_timeout', 'global stay_on_while_plugged_in']) before[name] = await sh(`settings get ${name}`);
-    await sh('settings put system screen_off_timeout 30000; settings put global stay_on_while_plugged_in 0');
-
-    // Our virtual phone has no lock screen of its own. Without one Android calls every light an unlocking.
     const hadNone = (await sh('locksettings get-disabled')).trim() === 'true';
-    await sh('locksettings set-disabled false');
-
     await sh(`locksettings set-pin ${PIN}`);
     await lock();
     await nobody('another app claims that the phone was unlocked', 3000, async () => {
@@ -801,12 +775,26 @@ const steps = {
       say(answer.split('\n').find((line) => /denial/i.test(line))?.trim() ?? 'Android lets it');
     });
     await nobody('the screen goes on', 6000, wake);
-    await somebody('the code opens the lock', 20, () => sh(`wm dismiss-keyguard; sleep 3; input text ${PIN}; sleep 1; input keyevent ENTER`));
+    await somebody('the code opens the lock', 20, () => sh(`input keyevent WAKEUP; sleep 1; wm dismiss-keyguard; sleep 3; input text ${PIN}; sleep 1; input keyevent ENTER`));
     await sh(`locksettings clear --old ${PIN}; locksettings set-disabled false`);
 
     await lock();
     await nobody('the screen goes on, with a lock that takes no code', 6000, wake);
-    await somebody('it is pushed aside', 20, () => sh('wm dismiss-keyguard'));
+    await somebody('it is pushed aside', 20, () => sh('input keyevent WAKEUP; sleep 3; wm dismiss-keyguard'));
+    await sh(`locksettings set-disabled ${hadNone}`);
+    await mock('config', { inactivity: { enabled: false }, question: false });
+  },
+
+  /** What else may light the screen or open it: calls, a phone without a lock, and our own question. */
+  async person() {
+    await mock('config', { inactivity: { enabled: true }, question: true });
+    const before = {};
+    for (const name of ['system screen_off_timeout', 'global stay_on_while_plugged_in']) before[name] = await sh(`settings get ${name}`);
+    await sh('settings put system screen_off_timeout 30000; settings put global stay_on_while_plugged_in 0');
+
+    // Our virtual phone has no lock screen of its own. Without one Android calls every light an unlocking.
+    const hadNone = (await sh('locksettings get-disabled')).trim() === 'true';
+    await sh('locksettings set-disabled false');
 
     // A phone may answer by itself, and with the sound off nothing tells that it rang.
     for (const [what, mode] of [['with the sound on', 'NORMAL'], ['with the sound off', 'SILENT']]) {
@@ -909,6 +897,26 @@ const steps = {
     await sh('input keyevent HOME');
   },
 };
+
+const signs = async (since) => (await calls('/device/activity', since)).filter((c) => Date.parse(c.body.at) >= since - 1000);
+/** Nobody touches the phone while [happens]. */
+const nobody = async (what, ms, happens) => {
+  const since = Date.now();
+  await happens();
+  await sleep(ms);
+  const seen = await signs(since);
+  result(`${what}: nobody${seen.length ? `, but it says ${seen.map((c) => c.body.kind)}` : ''}`, !seen.length);
+};
+const somebody = async (what, most, happens) => {
+  // The core tells two signs only 20 seconds apart.
+  await sleep(21_000);
+  const since = Date.now();
+  await happens();
+  const [sign] = (await until(async () => (await signs(since)).length && signs(since), most * 1000, 500)) || [];
+  result(`${what}: a person after`, sign && (Date.parse(sign.at) - since) / 1000, most, ' s');
+};
+const lock = () => sh('input keyevent SLEEP').then(() => sleep(7000));
+const wake = () => sh('input keyevent WAKEUP');
 
 /** Lets the virtual accelerometer feel steps, as well as one can from outside: the heel, and then the body going up. */
 async function playSteps(ms) {
