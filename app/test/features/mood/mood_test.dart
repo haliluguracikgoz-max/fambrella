@@ -16,6 +16,25 @@ void main() {
     'memberships': [membershipJson()],
   });
 
+  /// The page belongs to another feature. Here it is two buttons.
+  void teachConsentPage(TestApp app) {
+    final page = GoRoute(
+      path: Links.healthConsent,
+      builder: (context, _) => Column(
+        children: [
+          FbButton('Evet', onPressed: () => context.pop(true)),
+          FbButton('Hayır', onPressed: () => context.pop(false)),
+        ],
+      ),
+    );
+    app.replace.add(
+      featureModulesProvider.overrideWithValue([
+        FeatureModule(name: 'consent', routes: [page]),
+        ...featureModules,
+      ]),
+    );
+  }
+
   testApp('one tap on Bugün is enough', (tester, app) async {
     teachMoods(app, answered: false);
     onlyMoodToday(app);
@@ -107,23 +126,8 @@ void main() {
   ) async {
     teachMoods(app, answered: false);
     withoutConsent(app);
-    // The page belongs to another feature. Here it is two buttons.
-    final page = GoRoute(
-      path: Links.healthConsent,
-      builder: (context, _) => Column(
-        children: [
-          FbButton('Evet', onPressed: () => context.pop(true)),
-          FbButton('Hayır', onPressed: () => context.pop(false)),
-        ],
-      ),
-    );
+    teachConsentPage(app);
     onlyMoodToday(app);
-    app.replace.add(
-      featureModulesProvider.overrideWithValue([
-        FeatureModule(name: 'consent', routes: [page]),
-        ...featureModules,
-      ]),
-    );
     await app.open(tester, path: Links.today);
     await tester.settle();
     await tester.tap(face('İyi'));
@@ -404,5 +408,39 @@ void main() {
     await tester.tap(find.text('Her gün sor'));
     await tester.settle();
     expect(find.text('20:00'), findsNothing);
+  });
+
+  testApp('nobody is asked every day before moods may be stored', (
+    tester,
+    app,
+  ) async {
+    const put = 'PUT $familyPath/mood-reminder';
+    teachMoods(app);
+    app.server.answer('GET $familyPath/mood-reminder', {
+      'enabled': false,
+      'at': '20:00',
+    });
+    withoutConsent(app);
+    teachConsentPage(app);
+    await app.open(tester, path: Links.mood);
+    await tester.settle();
+    await tester.ensureVisible(find.text('Her gün sor'));
+    await tester.pump();
+    await tester.tap(find.text('Her gün sor'));
+    await tester.settle();
+    await tester.tap(find.text('Hayır'));
+    await tester.settle();
+    expect(app.server.called(put), isEmpty);
+    expect(find.text('20:00'), findsNothing);
+
+    await tester.tap(find.text('Her gün sor'));
+    await tester.settle();
+    await tester.tap(find.text('Evet'));
+    await tester.settle();
+    expect(app.server.called(put).single.body, {
+      'enabled': true,
+      'at': '20:00',
+    });
+    expect(find.text('20:00'), findsOneWidget);
   });
 }

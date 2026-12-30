@@ -146,6 +146,14 @@ interface FbCoreApi {
      */
     fun signOfLife(why: String)
 
+    /**
+     * Runs before every sign of life. The server takes what it hears last for the present, so send here what still
+     * waits and tells of an earlier time, for example positions from an hour without internet. Return when nothing
+     * waits any more or the server does not answer; after 20 seconds the sign of life goes out anyway. Nothing else
+     * waits for this, least of all an SOS or an answer.
+     */
+    fun beforeSignOfLife(block: suspend () -> Unit)
+
     /** Stops the protection, see [paused]. Tells the server first, for a few seconds at most. */
     suspend fun pause()
 

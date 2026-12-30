@@ -26,6 +26,8 @@ declare module './bus.ts' {
       at: Date;
       point: LocPoint | null;
     };
+    /** One of `REVIEW_ACCOUNTS` has just signed in. The answer waits until everybody who listens is done. */
+    'review.signedIn': { userId: string; plus: boolean };
     /** A sign of life of the main device, like the events below unless they say otherwise. */
     'device.heartbeat': {
       userId: string;

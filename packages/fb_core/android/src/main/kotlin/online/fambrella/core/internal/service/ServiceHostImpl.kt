@@ -12,6 +12,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import online.fambrella.core.BuildConfig
 import online.fambrella.core.FbCore
 import online.fambrella.core.ServiceHost
 import online.fambrella.core.ServiceWorker
@@ -82,6 +84,9 @@ internal class ServiceHostImpl(
     }
 
     private val _running = MutableStateFlow(false)
+
+    /** Whether anything should run at all. */
+    private val allowed = MutableStateFlow(false)
     private val active = CopyOnWriteArrayList<ServiceWorker>()
     private val jobs = HashMap<String, Job>()
     private val tryAgain = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -108,7 +113,9 @@ internal class ServiceHostImpl(
     /** Starts the service unless it runs. Returns false when Android does not allow that or nobody wants it. */
     fun ensure(reason: String): Boolean {
         if (!host.wanted()) return false
+        allowed.value = true
         if (_running.value) return true
+        if (typesToStart() == 0) return false
         return try {
             ContextCompat.startForegroundService(context, Intent(context, FbCoreService::class.java))
             true
@@ -122,6 +129,11 @@ internal class ServiceHostImpl(
 
     /** Ends the service, because it is not wanted any more. */
     fun stop() {
+        allowed.value = false
+        end()
+    }
+
+    private fun end() {
         // Android ends the whole app when a service is stopped between asking for it and its first notification. In
         // that case it stops by itself, see [onStarted].
         if (_running.value) context.stopService(Intent(context, FbCoreService::class.java))
@@ -136,14 +148,14 @@ internal class ServiceHostImpl(
 
     fun onStarted(started: FbCoreService, again: Boolean) {
         service = started
-        if (!inForeground(typesOf(active)) && !inForeground(OWN_TYPE)) {
+        if (!inForeground(typesToStart()) && !inForeground(if (OWN_TYPE != 0) OWN_TYPE else ONLY_TYPE)) {
             host.note("service refused", "foreground")
             service = null
             started.stopSelf()
             host.onRefused("foreground")
             return
         }
-        if (!host.wanted()) {
+        if (!shouldRun()) {
             started.stopSelf()
             return
         }
@@ -157,18 +169,27 @@ internal class ServiceHostImpl(
 
     fun onTaskRemoved() {
         // Several makers end the whole app when it is wiped away from the list of recent apps.
-        if (host.wanted()) host.onGone(SOON_MS)
+        if (shouldRun()) host.onGone(SOON_MS)
     }
 
     fun onDestroyed(stopped: FbCoreService) {
         if (service !== stopped) return
         service = null
         _running.value = false
-        if (host.wanted()) {
+        if (shouldRun()) {
             host.note("service", "ended by Android")
             host.onGone(SOON_MS)
         }
     }
+
+    private fun shouldRun() = host.wanted() && typesToStart() != 0
+
+    /**
+     * With a type of its own the service starts with that alone, and the workers add theirs. Without one it needs a
+     * worker that brings its type from the first moment.
+     */
+    private fun typesToStart(): Int =
+        if (OWN_TYPE != 0) typesOf(active) else typesOf(workers.value.filter { it.wanted.value && host.mayUse(it.serviceTypes) })
 
     private fun inForeground(types: Int): Boolean {
         val service = service ?: return false
@@ -182,8 +203,13 @@ internal class ServiceHostImpl(
 
     // ------------------------------------------------------------------ workers
 
-    private suspend fun supervise(worker: ServiceWorker) {
-        combine(worker.wanted, _running) { wanted, running -> wanted && running }
+    private suspend fun supervise(worker: ServiceWorker): Unit = coroutineScope {
+        // Without a type of its own the service is there because of this worker, and one that needs no type does its
+        // work for as long as Android lets the process live.
+        val brings = OWN_TYPE == 0 && worker.serviceTypes != 0
+        val alone = OWN_TYPE == 0 && worker.serviceTypes == 0
+        if (brings) launch { combine(worker.wanted, allowed, Boolean::and).collect { if (it) withContext(Dispatchers.Main) { ensure(worker.id) } } }
+        combine(worker.wanted, _running, allowed) { wanted, running, may -> wanted && (running || (alone && may)) }
             .distinctUntilChanged()
             .collectLatest { on ->
                 if (!on) return@collectLatest
@@ -193,7 +219,10 @@ internal class ServiceHostImpl(
                 } finally {
                     active.remove(worker)
                     // Give back what only this worker needed, for example the type "location".
-                    if (worker.serviceTypes != 0) scope.launch(Dispatchers.Main) { inForeground(typesOf(active)) }
+                    if (worker.serviceTypes != 0) scope.launch(Dispatchers.Main) {
+                        val left = typesOf(active)
+                        if (left != 0) inForeground(left) else end()
+                    }
                     host.note("worker", "${worker.id} stopped")
                 }
             }
@@ -233,7 +262,15 @@ internal class ServiceHostImpl(
     companion object {
         /** The id of the permanent notification. */
         const val NOTIFICATION_ID = 1
-        private const val OWN_TYPE = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+
+        /** The type that every worker may add. */
+        private const val ONLY_TYPE = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+
+        /**
+         * What the service is while no worker brings a type. 0 in a build without `FB_SPECIAL_USE`: then it runs only
+         * while some worker does, for example while the position is shared.
+         */
+        private val OWN_TYPE = if (BuildConfig.SPECIAL_USE) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         private const val SOON_MS = 2_000L
         private const val FIRST_PAUSE_MS = 1_000L
         private const val LONGEST_PAUSE_MS = 5 * 60_000L

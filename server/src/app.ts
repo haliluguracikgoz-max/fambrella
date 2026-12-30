@@ -7,6 +7,7 @@ import type { FbModule } from './core/ctx.ts';
 import { AppError } from './core/errors.ts';
 import { useZod, type App } from './core/http.ts';
 import { langFromHeader } from './core/i18n.ts';
+import { createPulse } from './core/pulse.ts';
 import { registerSockets } from './core/sockets.ts';
 import { modules as allModules } from './modules/index.ts';
 
@@ -38,8 +39,11 @@ export async function buildApp(server: Server, modules: FbModule[] = allModules)
   // The route and not the address, because addresses contain codes and ids. No network address either.
   app.addHook('onResponse', async (req, reply) => {
     const { method, routeOptions } = req;
-    const ms = Math.round(reply.elapsedTime);
-    ctx.log.info({ method, route: routeOptions.url ?? 'unknown', status: reply.statusCode, ms }, 'request');
+    const { statusCode: status, elapsedTime } = reply;
+    // Railway asks all the time.
+    if (routeOptions.url === '/health' && status === 200) return;
+    const ms = Math.round(elapsedTime);
+    ctx.log.info({ method, route: routeOptions.url ?? 'unknown', status, ms }, 'request');
   });
 
   app.setNotFoundHandler(() => {
@@ -56,8 +60,9 @@ export async function buildApp(server: Server, modules: FbModule[] = allModules)
     return reply.code(status).send({ error: { code, message: ctx.t(reader, key, params), details } });
   });
 
+  const isWell = createPulse(() => ctx.db.execute(sql`select 1`));
   app.get('/health', { schema: { response: { 200: z.object({ ok: z.literal(true) }) } } }, async () => {
-    await ctx.db.execute(sql`select 1`);
+    if (!(await isWell())) throw new AppError('internal');
     return { ok: true as const };
   });
 

@@ -1,6 +1,7 @@
 import { count, gte, sql } from 'drizzle-orm';
 import { mailSends } from '../../db/schema/index.ts';
 import type { Ctx } from '../ctx.ts';
+import { isReviewAddress } from '../email.ts';
 import { AppError } from '../errors.ts';
 import type { Reader } from '../i18n.ts';
 import { renderMail, type MailContent } from './layout.ts';
@@ -44,6 +45,7 @@ export function createMailer(ctx: Ctx, transport: MailTransport): Mailer {
 
   return {
     async send({ kind, to, reader, key, ...content }) {
+      if (isReviewAddress(to)) return;
       const fail = (reason: string) => {
         ctx.log.error({ kind, reason }, 'an e-mail could not be sent');
         return new AppError('mail_unavailable');

@@ -172,7 +172,7 @@ function start() {
   }
 
   function deliver(link, w) {
-    if (link !== state.link || state.faults.silence || !state.waiting.has(w.envelope.id)) return;
+    if (link !== state.link || link.dead || state.faults.silence || !state.waiting.has(w.envelope.id)) return;
     w.tries++;
     w.sentMs ??= Date.now();
     link.send({ type: 'envelope', envelope: w.envelope });
@@ -229,7 +229,8 @@ function start() {
     socket.setNoDelay(true);
     socket.setTimeout(0);
 
-    const link = { openedMs: Date.now(), ready: false, network: '?', keepaliveSec: 240, pings: 0, pongMs: null };
+    // dead: like a mobile connection the operator has dropped, neither side hears the other and nobody says so
+    const link = { dead: false, openedMs: Date.now(), ready: false, network: '?', keepaliveSec: 240, pings: 0, pongMs: null };
     const record = { openedAt: iso(), closedAt: null, reason: null, network: null, keepaliveSec: null };
     state.links.push(record);
     let gone = false;
@@ -238,7 +239,7 @@ function start() {
     const helloTimer = setTimeout(() => link.close(4408, 'no hello'), 10_000);
 
     link.send = (frame) => {
-      if (!gone && !state.faults.silence) socket.write(encodeFrame(1, Buffer.from(JSON.stringify(frame))));
+      if (!gone && !link.dead && !state.faults.silence) socket.write(encodeFrame(1, Buffer.from(JSON.stringify(frame))));
     };
     link.close = (code, reason) => {
       if (gone) return;
@@ -272,7 +273,7 @@ function start() {
       clearTimeout(pingTimer);
       pingTimer = setTimeout(() => {
         if (gone) return;
-        if (!state.faults.silence) {
+        if (!link.dead && !state.faults.silence) {
           link.send({ type: 'ping' });
           link.pings++;
           link.pingMs = Date.now();
@@ -287,7 +288,7 @@ function start() {
     };
 
     const onFrame = (text) => {
-      if (state.faults.silence) return;
+      if (link.dead || state.faults.silence) return;
       let f;
       try {
         f = JSON.parse(text);
@@ -346,7 +347,7 @@ function start() {
           const code = payload.length >= 2 ? payload.readUInt16BE(0) : 1005;
           if (!gone) socket.end(encodeFrame(8, payload));
           finish(`phone closed (${code})`);
-        } else if (opcode === 9 && !state.faults.silence) socket.write(encodeFrame(10, payload));
+        } else if (opcode === 9 && !link.dead && !state.faults.silence) socket.write(encodeFrame(10, payload));
       },
       () => link.destroy('protocol error'),
     );
@@ -443,6 +444,11 @@ function start() {
     }
     if (what === 'drop') {
       state.link?.destroy('dropped on purpose');
+      return answer(res, 200, { ok: true });
+    }
+    if (what === 'dead') {
+      if (state.link) state.link.dead = true;
+      log('fault', 'this connection is dead from now on, a new one is fine');
       return answer(res, 200, { ok: true });
     }
     if (what === 'config') {
@@ -888,7 +894,7 @@ async function client(command, args) {
         names[0] === 'none' ? { none: true } : Object.keys(values).length ? values : undefined));
     }
     else if (command === 'bye') show(await call('POST', 'bye', { reason: names[0] ?? 'restart' }));
-    else if (command === 'drop') show(await call('POST', 'drop', {}));
+    else if (command === 'drop' || command === 'dead') show(await call('POST', command, {}));
     else if (command === 'config') show(await call(Object.keys(values).length ? 'POST' : 'GET', 'config', Object.keys(values).length ? values : undefined));
     else if (command === 'calls') show(await call('GET', `calls?n=${values.n ?? 50}${names[0] ? `&path=${encodeURIComponent(names[0])}` : ''}`));
     else if (command === 'state') show(await call('GET', 'state'));
@@ -909,6 +915,7 @@ async function client(command, args) {
                                     delayMs=3000, keepaliveSec=20, clockSkewSec=7200
   bye restart|replaced|revoked      end the link politely
   drop                              cut the connection without a word
+  dead                              the connection hears nothing any more and nobody notices; a new one works
   state | calls [path] [n=50] | log [lines] | reset`);
     }
   } catch (e) {

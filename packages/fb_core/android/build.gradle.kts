@@ -1,3 +1,5 @@
+import java.util.Base64
+
 group = "online.fambrella.core"
 version = "1.0"
 
@@ -25,6 +27,13 @@ plugins {
     id("kotlin-android")
 }
 
+// What is left out of this build, for example --dart-define=FB_HEALTH=false. See docs/NATIVE.md "Build switches".
+val defines = (findProperty("dart-defines") as String?).orEmpty().split(',').filter(String::isNotEmpty)
+    .map { String(Base64.getDecoder().decode(it)) }
+val health = "FB_HEALTH=false" !in defines
+val plus = "FB_PLUS=false" !in defines
+val specialUse = "FB_SPECIAL_USE=false" !in defines
+
 // The website whose links open the app. Another address: -Pfambrella.linkHost=… or gradle.properties of the app.
 val linkHost = (findProperty("fambrella.linkHost") as String?) ?: "www.fambrella.online"
 
@@ -37,6 +46,7 @@ android {
         minSdk = 26
         manifestPlaceholders["fbLinkHost"] = linkHost
         buildConfigField("String", "LINK_HOST", "\"$linkHost\"")
+        buildConfigField("boolean", "SPECIAL_USE", "$specialUse")
         consumerProguardFiles("consumer-rules.pro")
     }
 
@@ -46,7 +56,10 @@ android {
     }
 
     sourceSets {
-        getByName("main") { java.srcDirs("src/main/kotlin") }
+        getByName("main") {
+            java.srcDirs("src/main/kotlin", if (health) "src/health/kotlin" else "src/nohealth/kotlin")
+            if (health) res.srcDirs("src/health/res")
+        }
         getByName("test") { java.srcDirs("src/test/kotlin") }
     }
 
@@ -56,6 +69,14 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        for ((part, isOn) in listOf("health" to health, "plus" to plus, "specialUse" to specialUse)) {
+            if (isOn) variant.sources.manifests.addStaticManifestFile("src/$part/AndroidManifest.xml")
+        }
     }
 }
 
