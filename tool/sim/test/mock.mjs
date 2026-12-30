@@ -2,21 +2,13 @@
 
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { Network } from '../lib/net.mjs';
 import { Phone } from '../lib/phone.mjs';
+import { freePort } from '../lib/server.mjs';
 import { World, ms } from '../lib/time.mjs';
 
 const SERVER = fileURLToPath(new URL('../../../packages/harness/mock-server.mjs', import.meta.url));
-
-async function freePort() {
-  const probe = createServer().listen(0, '127.0.0.1');
-  await once(probe, 'listening');
-  const { port } = probe.address();
-  probe.close();
-  return port;
-}
 
 export async function mockServer() {
   const port = await freePort();
