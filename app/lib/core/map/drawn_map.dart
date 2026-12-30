@@ -23,6 +23,7 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
   late MapCamera _camera = widget.setup.camera;
   Offset _shift = Offset.zero;
   MapScene? _scene;
+  (MapView, EdgeInsets)? _told;
 
   @override
   void initState() {
@@ -36,6 +37,7 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
     if (oldWidget.setup.controller != widget.setup.controller) {
       oldWidget.setup.controller?.detach(this);
       widget.setup.controller?.attach(this);
+      _told = null;
     }
   }
 
@@ -53,6 +55,20 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
     if (mounted && context.debugDoingBuild == false) setState(() {});
   }
 
+  /// After the frame, because whoever hears it may want to build something new.
+  void _tell(MapView view, EdgeInsets padding) {
+    if (_told == (view, padding)) return;
+    _told = (view, padding);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.setup.controller
+        ?..zoom.value = view.zoom
+        ..center.value = view.pointAt(
+          padding.deflateRect(Offset.zero & view.size).center,
+        );
+    });
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -62,6 +78,7 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
         constraints.biggest,
         setup.padding,
       ).shifted(_shift);
+      _tell(view, setup.padding);
       final scene = _scene = MapScene(
         setup.items,
         colors: context.colors,
@@ -86,11 +103,6 @@ class _DrawnMapState extends State<DrawnMap> implements MapSurface {
         onPanUpdate: setup.gestures
             ? (details) {
                 setState(() => _shift += details.delta);
-                setup.controller?.center.value = view.pointAt(
-                  setup.padding
-                      .deflateRect(Offset.zero & constraints.biggest)
-                      .center,
-                );
                 setup.onMovedByHand?.call();
               }
             : null,
