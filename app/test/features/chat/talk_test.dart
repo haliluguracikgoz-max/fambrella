@@ -612,6 +612,31 @@ void main() {
     },
   );
 
+  testApp('the keyboard covers neither the field nor the newest words', (
+    tester,
+    app,
+  ) async {
+    teachChat(app, messages: {familyId: _evening(40)});
+    await _open(tester, app, familyId);
+    await tester.tap(find.byType(TextField));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+    await tester.settle();
+    const free = 800 - 320;
+    expect(
+      tester.getBottomLeft(find.byType(TextField)).dy,
+      lessThanOrEqualTo(free - 8),
+    );
+    expect(
+      tester.getBottomLeft(_line('e39')).dy,
+      lessThan(tester.getTopLeft(find.byType(TextField)).dy),
+    );
+    // Ten lines of text do not push everything else off the screen.
+    await tester.enterText(find.byType(TextField), 'a\n' * 10);
+    await tester.settle();
+    expect(find.byType(MessageList).hitTestable(), findsOne);
+    expect(tester.getSize(find.byType(MessageList)).height, greaterThan(150));
+  });
+
   testApp('a screen reader hears who says what, when', (tester, app) async {
     teachChat(app);
     await _open(tester, app, familyId);

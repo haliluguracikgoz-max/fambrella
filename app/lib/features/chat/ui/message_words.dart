@@ -137,25 +137,32 @@ class _MessageWordsState extends State<MessageWords> {
       quietly(() => launchUrl(link, mode: LaunchMode.externalApplication));
 
   @override
-  Widget build(BuildContext context) => Text.rich(
-    TextSpan(
-      children: [
-        for (final (:text, :link) in _pieces)
-          TextSpan(
-            text: text,
-            recognizer: _taps[link],
-            style: link == null
-                ? null
-                : TextStyle(
-                    decoration: TextDecoration.underline,
-                    decorationColor: widget.style.color,
-                  ),
-          ),
-      ],
-    ),
-    style: widget.style,
-    textDirection: directionOf(widget.text, Directionality.of(context)),
-    // The bubble is as wide as its longest line.
-    textWidthBasis: TextWidthBasis.longestLine,
-  );
+  Widget build(BuildContext context) {
+    final direction = directionOf(widget.text, Directionality.of(context));
+    return Text.rich(
+      TextSpan(
+        children: [
+          for (final (:text, :link) in _pieces)
+            if (link == null)
+              TextSpan(text: text)
+            else
+              TextSpan(
+                // Between Arabic words the groups of a number would change places.
+                text: direction == TextDirection.rtl
+                    ? '\u2066$text\u2069'
+                    : text,
+                recognizer: _taps[link],
+                style: TextStyle(
+                  decoration: TextDecoration.underline,
+                  decorationColor: widget.style.color,
+                ),
+              ),
+        ],
+      ),
+      style: widget.style,
+      textDirection: direction,
+      // The bubble is as wide as its longest line.
+      textWidthBasis: TextWidthBasis.longestLine,
+    );
+  }
 }

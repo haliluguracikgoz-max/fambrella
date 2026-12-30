@@ -325,4 +325,157 @@ void main() {
       app.setOnline(false);
     },
   );
+
+  // What people really write.
+  shotScreen(
+    'chat',
+    'words',
+    Links.chat(familyId),
+    looks: const [Look.tr, Look.trDark, Look.ar, Look.trHuge],
+    prepare: (app) {
+      teachChat(app, messages: {familyId: _hardWords});
+      _knows(app);
+    },
+  );
+  shotScreen(
+    'chat',
+    'refused',
+    Links.chat(withAyse('zeynep')),
+    looks: _few,
+    prepare: (app) {
+      _prepare(app);
+      app.server.on(
+        'POST ${conversation(withAyse('zeynep'))}/messages',
+        (_) => throw const FakeError(
+          403,
+          'forbidden',
+          message: 'Bir bildirim yüzünden hesabın durduruldu. SOS çalışıyor.',
+        ),
+      );
+    },
+    act: (tester, app) async {
+      await tester.enterText(
+        find.byType(TextField),
+        ChatSamples(app.look.language).pickUp,
+      );
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(app.l10n.chatSend));
+    },
+  );
+  shotScreen(
+    'chat',
+    'new',
+    Links.chat(familyId),
+    looks: _few,
+    prepare: (app) {
+      _prepare(app);
+      final samples = ChatSamples(app.look.language).family;
+      teachChat(
+        app,
+        messages: {
+          familyId: [
+            for (final (i, message) in samples.indexed)
+              if (i != 5)
+                {...message, 'readBy': i < 3 ? everybody : const <String>[]},
+          ],
+        },
+      );
+    },
+  );
+
+  // Large families and long names.
+  for (final (name, path) in [
+    ('list long', Links.messages),
+    ('family long', Links.chat(familyId)),
+    ('direct long', Links.chat(withAyse('nermin'))),
+  ]) {
+    shotScreen(
+      'chat',
+      name,
+      path,
+      looks: const [Look.tr, Look.trLarge],
+      prepare: (app) {
+        _prepare(app);
+        app.server.answer(
+          'GET $familyPath',
+          familyJson(
+            change: {
+              'mehmet': {'displayName': 'Maximilian-Alexander'},
+              'nermin': {'displayName': 'Büyükanneannem Nermin'},
+            },
+          ),
+        );
+      },
+    );
+  }
+  shotScreen(
+    'chat',
+    'family many',
+    Links.chat(familyId),
+    looks: const [Look.tr, Look.trLarge],
+    prepare: (app) {
+      _prepare(app);
+      final family = familyJson();
+      (family['members'] as List).addAll([
+        for (final (i, name) in [
+          'Elif',
+          'Deniz',
+          'Emre',
+          'Selin',
+          'Burak',
+          'Ece',
+        ].indexed)
+          {
+            ...memberJson('can'),
+            'id': 'more$i',
+            'userId': 'user-more$i',
+            'displayName': name,
+            'colorIndex': (i + 6) % 8,
+          },
+      ]);
+      app.server.answer('GET $familyPath', family);
+    },
+  );
 }
+
+/// Links, numbers, a word that is wider than a bubble, the other writing direction, and
+/// what is left of messages that are gone.
+final _hardWords = [
+  messageJson(
+    'w1',
+    from: 'mehmet',
+    at: at(8, 2),
+    body: 'Biletler burada: https://www.example.com/bilet/istanbul-ankara, '
+        'görevli 0555 000 00 07',
+    read: everybody,
+  ),
+  messageJson(
+    'w2',
+    from: 'zeynep',
+    at: at(8, 14),
+    body: 'Muvaffakiyetsizleştiricileştiriveremeyebileceklerimizdenmişsinizcesine',
+    read: everybody,
+  ),
+  messageJson(
+    'w3',
+    from: 'can',
+    at: at(8, 20),
+    body: 'مرحبا آنا، سأتأخر 10 دقائق. رقم السائق 0555 000 00 07',
+    read: everybody,
+  ),
+  messageJson('w4', from: 'can', at: at(8, 21), deletedAt: at(8, 22)),
+  messageJson(
+    'w5',
+    from: 'ayse',
+    at: at(8, 30),
+    body: 'Sorun değil Can.\n\nKapının önünde bekle, “geldim” yaz.',
+    read: everybody,
+  ),
+  messageJson(
+    'w6',
+    from: 'kemal',
+    at: at(8, 40),
+    voiceSeconds: 18,
+    hasSound: false,
+  ),
+];

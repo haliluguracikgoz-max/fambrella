@@ -191,7 +191,13 @@ class TimelineNotifier
     if (_shown != null && _shown != _answer.path) state = const AsyncLoading();
     _shown = _answer.path;
     final events = ref.watch(liveProvider).events.listen((event) {
-      if (event.type == 'chat.status') _marked(event.data);
+      switch (event.type) {
+        case 'chat.status':
+          _marked(event.data);
+        // Whoever deletes their account takes their words along.
+        case 'family.changed':
+          _answer.refreshSoon();
+      }
     });
     ref.onDispose(events.cancel);
     _onMessage(ref, _arrived);
