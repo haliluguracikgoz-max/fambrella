@@ -200,7 +200,7 @@ export async function isReachable(ctx: Ctx, person: Member, viewer?: Member): Pr
   const mayKnow = viewer && (viewer.userId === person.userId || silence?.knowers.has(viewer.id));
   if (silence && !mayKnow) return silence.from > since;
   const { now, lastSeenAt } = await ctx.link.reachable(person.userId);
-  return now || (lastSeenAt !== null && lastSeenAt >= since);
+  return now || (lastSeenAt !== null && lastSeenAt > since);
 }
 
 /**

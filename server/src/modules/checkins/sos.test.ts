@@ -154,9 +154,9 @@ describe('a silent SOS', () => {
     await sos(nermin, 'silent');
     // "Cannot be reached" a moment after her last sign of life would be possible in no other case.
     expect(await ask(kemal, nermin)).toMatchObject({ state: 'open', reachable: true });
-    await kit.clock.advance('2m');
+    await kit.clock.advance('1m');
     expect((await open(kemal))[0]).toMatchObject({ state: 'open', reachable: true });
-    await kit.clock.advance('1s');
+    await kit.clock.advance('1m');
     expect((await open(kemal))[0]).toMatchObject({ state: 'open', reachable: false });
     const problem = await ayse.post('/checkins', { memberIds: [nermin.id] }).fails('conflict');
     expect(problem.message).toBe('Nermin sessizce yardım istiyor. Arama, mesaj atma, soru da sorma.');
