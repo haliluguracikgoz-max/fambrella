@@ -96,7 +96,8 @@
 
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">Sağlık kartı</string>
-    <string name="fb_alert_health_hint">Yardım edenler için</string>
+    <string name="fb_alert_health_plain">Acil durum kartı</string>
+    <string name="fb_alert_health_hint">Acil durumda dokun</string>
     <string name="fb_alert_health_blood">Kan grubu %1$s</string>
     <string name="fb_alert_health_allergy">Alerji</string>
     <string name="fb_alert_health_condition">Hastalık</string>

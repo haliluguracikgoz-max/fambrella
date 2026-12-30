@@ -10,4 +10,9 @@
         <item name="android:windowSplashScreenBackground">@color/fb_alert_ground</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>
+
+    <style name="fb_alert_health" parent="fb_alert_full">
+        <item name="android:windowBackground">@color/fb_alert_night</item>
+        <item name="android:windowSplashScreenBackground">@color/fb_alert_night</item>
+    </style>
 </resources>

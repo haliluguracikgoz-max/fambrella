@@ -102,7 +102,8 @@
 
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">Ficha médica</string>
-    <string name="fb_alert_health_hint">Para quem for ajudar</string>
+    <string name="fb_alert_health_plain">Cartão de emergência</string>
+    <string name="fb_alert_health_hint">Toque em caso de emergência</string>
     <string name="fb_alert_health_blood">Tipo sanguíneo %1$s</string>
     <string name="fb_alert_health_allergy">Alergia</string>
     <string name="fb_alert_health_condition">Doença</string>

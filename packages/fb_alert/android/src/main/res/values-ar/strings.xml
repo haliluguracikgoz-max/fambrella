@@ -20,7 +20,7 @@
     <string name="fb_alert_waits_for_connection">سيُرسل ردّك فور عودة الاتصال</string>
 
     <!-- Somebody else needs help -->
-    <string name="fb_alert_sos_title">%1$s بحاجة إلى مساعدة</string>
+    <string name="fb_alert_sos_title">\u200f%1$s بحاجة إلى مساعدة</string>
     <string name="fb_alert_silent_title">لا اتصال ولا رسائل</string>
     <string name="fb_alert_silent_line">نداء صامت من %1$s</string>
     <string name="fb_alert_coming_told">عائلتك تعرف أنك في الطريق</string>
@@ -63,7 +63,7 @@
         <item quantity="many">شاهده %1$d شخصًا</item>
         <item quantity="other">شاهده %1$d شخص</item>
     </plurals>
-    <string name="fb_alert_sos_coming_one">%1$s في الطريق إليك</string>
+    <string name="fb_alert_sos_coming_one">\u200f%1$s في الطريق إليك</string>
     <plurals name="fb_alert_sos_coming_many">
         <item quantity="zero">لا أحد في الطريق</item>
         <item quantity="one">شخص واحد في الطريق إليك</item>
@@ -80,8 +80,8 @@
     <string name="fb_alert_sos_nobody_line">الاتصال برقم الطوارئ</string>
     <string name="fb_alert_sos_airplane">وضع الطيران مفعّل</string>
     <string name="fb_alert_sos_airplane_line">يُرسل النداء عند إيقافه</string>
-    <string name="fb_alert_sos_texted_person">%1$s: أُرسلت رسالة نصية</string>
-    <string name="fb_alert_sos_unreached_person">%1$s: تعذّر الوصول</string>
+    <string name="fb_alert_sos_texted_person">\u200f%1$s: أُرسلت رسالة نصية</string>
+    <string name="fb_alert_sos_unreached_person">\u200f%1$s: تعذّر الوصول</string>
     <string name="fb_alert_sos_text_person">إرسال رسالة نصية إلى %1$s</string>
     <string name="fb_alert_safe">أنا بأمان</string>
     <string name="fb_alert_hold">ضغط مطوّل</string>
@@ -111,7 +111,8 @@
 
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">البطاقة الصحية</string>
-    <string name="fb_alert_health_hint">لمن يقدّم المساعدة</string>
+    <string name="fb_alert_health_plain">بطاقة الطوارئ</string>
+    <string name="fb_alert_health_hint">اللمس عند الطوارئ</string>
     <string name="fb_alert_health_blood">فصيلة الدم %1$s</string>
     <string name="fb_alert_health_allergy">الحساسية</string>
     <string name="fb_alert_health_condition">المرض</string>

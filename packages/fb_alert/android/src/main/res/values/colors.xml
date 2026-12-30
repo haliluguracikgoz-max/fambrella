@@ -3,6 +3,9 @@
     <!-- Behind a screen until it has drawn itself: `ground` of docs/DESIGN.md. -->
     <color name="fb_alert_ground">#F6F7FA</color>
 
+    <!-- Behind the card on the locked phone, by day and by night. -->
+    <color name="fb_alert_night">#0B1220</color>
+
     <!-- Behind the shortcuts of the app icon, the same by day and by night. -->
     <color name="fb_alert_sos">#D4213A</color>
     <color name="fb_alert_ink">#141E33</color>

@@ -143,7 +143,6 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
         if (face.photoUrl != null) scope.launch { use(part.core.faces.load(face, sizePx)) }
     }
 
-    @Deprecated("The one way that also exists without androidx.activity")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         lock.onResult(requestCode, resultCode)

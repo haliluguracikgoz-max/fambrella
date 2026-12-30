@@ -1,12 +1,8 @@
 package online.fambrella.alert.ui
 
 import android.os.SystemClock
-import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import online.fambrella.alert.board.Alert
 import online.fambrella.alert.board.AlertBoard
 import online.fambrella.alert.card.Around
@@ -31,22 +27,6 @@ class CardShotsTest {
         photograph(view, name)
         check(view, name)
         return view
-    }
-
-    private fun Glass.check(view: CardView, name: String) {
-        val children = (0 until view.childCount).map(view::getChildAt).filter { it.visibility == View.VISIBLE }
-        for (child in children) {
-            assertTrue(child.left >= 0 && child.right <= view.width && child.top >= 0 && child.bottom <= view.height, "$name: outside")
-            if (child.isClickable) assertTrue(child.height >= look.px(48f), "$name: too small to press")
-            for (text in texts(child)) assertTrue(text.layout.height <= text.height, "$name: cut off")
-        }
-        for ((above, below) in children.sortedBy { it.top }.zipWithNext()) assertTrue(above.bottom <= below.top, "$name: overlaps")
-    }
-
-    private fun texts(view: View): List<TextView> = when (view) {
-        is TextView -> listOf(view)
-        is ViewGroup -> (0 until view.childCount).flatMap { texts(view.getChildAt(it)) }
-        else -> emptyList()
     }
 
     private fun Glass.of(alert: Alert) = Cards(context).of(alert, around)

@@ -12,6 +12,7 @@ import android.text.Layout
 import android.text.TextPaint
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.widget.TextView
 import androidx.core.widget.TextViewCompat
 import java.util.Locale
@@ -64,6 +65,8 @@ internal enum class Role(val weight: Int, val size: Float, val line: Float, val 
     Heading(600, 19f, 26f, -0.2f),
     /** A sentence as large as a heading. */
     Sentence(500, 19f, 26f, -0.2f),
+    /** What somebody has written for whoever finds them. */
+    Note(500, 22f, 28f, 0f),
     Body(500, 16f, 24f, 0f),
     Label(600, 15f, 20f, 0f),
     Caption(500, 13f, 18f, 0f),
@@ -79,6 +82,9 @@ internal class Look(val context: Context) {
     val locale: Locale = config.locales[0]
     private val arabic = locale.language == "ar"
 
+    /** Between two things in one line. */
+    val comma: String = if (arabic) "، " else ", "
+
     fun dp(value: Float): Float = value * metrics.density
     fun px(value: Float): Int = (value * metrics.density).roundToInt()
     private fun sp(value: Float): Float = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, metrics)
@@ -90,6 +96,8 @@ internal class Look(val context: Context) {
         includeFontPadding = false
         breakStrategy = Layout.BREAK_STRATEGY_BALANCED
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+        // A sentence may begin with a name in other letters. The language of the app decides, not the first letter.
+        textDirection = if (arabic) View.TEXT_DIRECTION_ANY_RTL else View.TEXT_DIRECTION_LTR
         setTextColor(color)
         dress(this, role)
     }

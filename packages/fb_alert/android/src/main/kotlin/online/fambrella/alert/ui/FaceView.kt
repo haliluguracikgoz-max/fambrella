@@ -98,13 +98,15 @@ internal class FaceView(context: Context, private val look: Look) : View(context
     }
 
     private fun drawSign(canvas: Canvas, icon: Drawable, x: Float, y: Float, r: Float) {
-        val outer = look.dp(11f)
+        // On a small screen the faces shrink, and the sign must not hide the letter.
+        val unit = minOf(look.dp(1f), size / 40)
+        val outer = 11 * unit
         val side = if (layoutDirection == LAYOUT_DIRECTION_RTL) -1 else 1
-        val sx = x + side * (r - outer + look.dp(5f))
-        val sy = y + r - outer + look.dp(5f)
+        val sx = x + side * (r - outer + 5 * unit)
+        val sy = y + r - outer + 5 * unit
         canvas.drawCircle(sx, sy, outer, fill.apply { color = ground })
-        canvas.drawCircle(sx, sy, outer - look.dp(2f), fill.apply { color = signColor })
-        val half = look.dp(6.5f)
+        canvas.drawCircle(sx, sy, outer - 2 * unit, fill.apply { color = signColor })
+        val half = 6.5f * unit
         icon.setBounds((sx - half).toInt(), (sy - half).toInt(), (sx + half).toInt(), (sy + half).toInt())
         icon.draw(canvas)
     }

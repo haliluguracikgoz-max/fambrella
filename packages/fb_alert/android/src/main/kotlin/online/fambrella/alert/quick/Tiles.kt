@@ -50,8 +50,7 @@ class SosTile : QuickTile(R.string.fb_alert_sos_word) {
 class SilentSosTile : QuickTile(R.string.fb_alert_tile_silent) {
     override fun onClick() {
         // Goes on when the tile is gone.
-        val started = part.core.scope.launch { if (!part.startSilent()) scope.launch { openSos() } }
-        started.start()
+        part.core.scope.launch { if (!part.startSilent()) scope.launch { openSos() } }
     }
 }
 
@@ -59,7 +58,7 @@ class SilentSosTile : QuickTile(R.string.fb_alert_tile_silent) {
 class OkTile : QuickTile(R.string.fb_alert_ok) {
     override fun onClick() {
         say(part.core.localized(this).getString(R.string.fb_alert_sos_sending))
-        val sent = part.core.scope.launch {
+        part.core.scope.launch {
             val said = part.sayOk() ?: return@launch
             scope.launch {
                 say(said, lit = true)
@@ -67,7 +66,6 @@ class OkTile : QuickTile(R.string.fb_alert_ok) {
                 say(null)
             }
         }
-        sent.start()
     }
 
     private companion object {

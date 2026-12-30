@@ -99,7 +99,8 @@
 
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">Notfallpass</string>
-    <string name="fb_alert_health_hint">Für alle, die helfen</string>
+    <string name="fb_alert_health_plain">Notfallkarte</string>
+    <string name="fb_alert_health_hint">Im Notfall antippen</string>
     <string name="fb_alert_health_blood">Blutgruppe %1$s</string>
     <string name="fb_alert_health_allergy">Allergie</string>
     <string name="fb_alert_health_condition">Erkrankung</string>

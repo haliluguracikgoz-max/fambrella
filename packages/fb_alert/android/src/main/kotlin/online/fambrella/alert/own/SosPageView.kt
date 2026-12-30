@@ -63,6 +63,7 @@ internal class SosPageView(
     private val chip = PersonChip(context, look)
     private val more = MoreView(context, look)
     private val faces = LinkedHashMap<String, FaceView>()
+    private val states = HashMap<String, State>()
     private var buttons = emptyList<WideButton>()
     private var page: SosPage? = null
 
@@ -105,7 +106,10 @@ internal class SosPageView(
 
     private fun people(people: List<Person>) {
         val shown = if (people.size > MOST) people.take(MOST - 1) else people
-        faces.keys.filter { key -> shown.none { it.key == key } }.forEach { removeView(faces.remove(it)) }
+        faces.keys.filter { key -> shown.none { it.key == key } }.forEach {
+            removeView(faces.remove(it))
+            states.remove(it)
+        }
         for (person in shown) {
             val view = faces.getOrPut(person.key) { FaceView(context, look).also { addView(it); it.setOnClickListener { choose(person.key) } } }
             if (view.face != person.face) {
@@ -123,10 +127,9 @@ internal class SosPageView(
 
     private fun dress(view: FaceView, person: Person) {
         val c = look.colors
-        val words = told(person)
-        if (view.contentDescription == words) return
-        val changed = view.contentDescription != null
-        view.contentDescription = words
+        view.contentDescription = told(person)
+        val before = states.put(person.key, person.state)
+        if (before == person.state) return
         view.isClickable = person.state != State.Meant
         view.strength = if (person.state in PALE) 0.5f else 1f
         view.ground = c.ground
@@ -138,8 +141,8 @@ internal class SosPageView(
             State.Unreached -> view.sign(R.drawable.fb_alert_no_phone, c.inkSoft, c.card)
             else -> view.sign(null)
         }
-        if (changed && ValueAnimator.areAnimatorsEnabled()) {
-            // Whoever comes moves in and grows; every other change is a short nod.
+        if (before != null && before != State.Meant && ValueAnimator.areAnimatorsEnabled()) {
+            // Whoever comes moves in and grows; every other news is a short nod.
             val coming = person.state == State.Coming
             view.scaleX = if (coming) 0.7f else 0.9f
             view.scaleY = view.scaleX
@@ -188,13 +191,13 @@ internal class SosPageView(
     private fun measure(fit: Fit, width: Int, height: Int): Boolean {
         val any = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         val room = min(width - look.px(40f), look.px(440f))
-        fun words(view: TextView, role: Role, most: Int) {
+        fun set(view: TextView, role: Role, most: Int) {
             look.dress(view, role, fit.letters)
             view.measure(MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST), any)
         }
-        words(title, Role.Title, room)
-        words(line, Role.Body, room)
-        words(note, Role.Body, min(room, look.px(280f)))
+        set(title, Role.Title, room)
+        set(line, Role.Body, room)
+        set(note, Role.Body, min(room, look.px(280f)))
         chip.fit(fit.letters)
         chip.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST), any)
         // Narrower than the arc is wide: a very small phone.
@@ -333,7 +336,7 @@ private class PersonChip(context: Context, private val look: Look) : LinearLayou
         words.maxLines = 2
         addView(words, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         addView(phone, LayoutParams(look.px(24f), look.px(24f)).apply { marginStart = look.px(12f) })
-        setPaddingRelative(look.px(20f), 0, look.px(16f), 0)
+        setPaddingRelative(look.px(20f), look.px(12f), look.px(16f), look.px(12f))
     }
 
     fun show(text: String, number: String?) {
