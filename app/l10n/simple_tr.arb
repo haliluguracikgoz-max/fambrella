@@ -31,7 +31,7 @@
   "simpleChatRecorded": "Bunu gönderelim mi?",
   "simpleChatAllow": "Ayarı aç",
   "simpleChatNoVoice": "Ses kaydedilemedi",
-  "simpleChatNotHeard": "Dinletemedik",
+  "simpleChatNotHeard": "Bu ses açılamadı",
   "simpleChatEarlier": "Daha eski mesajlar",
   "simpleChatElsewhere": "Yeni mesaj: {name}",
   "simpleChatNone": "Henüz mesaj yok",

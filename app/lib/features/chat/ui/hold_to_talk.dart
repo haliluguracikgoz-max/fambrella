@@ -83,6 +83,7 @@ class HoldToTalkState extends ConsumerState<HoldToTalk> {
       case RecorderProblem.failed:
         showFbToast(context, l10n.chatRecordFailed);
       case RecorderProblem.notAllowed:
+        if (!context.isInFront) return;
         final isOpening = await showFbSheet<bool>(
           context,
           builder: (context) => FbSheet(

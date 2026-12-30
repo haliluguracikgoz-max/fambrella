@@ -65,9 +65,9 @@
   "settingsHelpWrite": "Write to us",
   "settingsHelpSubject": "About Fambrella",
   "@settingsHelpSubject": {
-    "description": "Subject of the e-mail to our support"
+    "description": "Subject of the email to our support"
   },
-  "settingsHelpNoMail": "There’s no e-mail app on this phone. We’ve copied the address.",
+  "settingsHelpNoMail": "There’s no email app on this phone. We’ve copied the address.",
   "settingsHelpUrgent": "In an emergency call {number}, don’t write to us.",
   "@settingsHelpUrgent": {
     "description": "{number} is the emergency number of the country, 112 or 911"
@@ -129,7 +129,7 @@
   },
   "settingsWasMe": "It was me",
   "settingsSignedOut": "Signed out: {device}",
-  "settingsSignedOutHint": "Sign-in codes come to your e-mail. If that wasn’t you, change your e-mail password too.",
+  "settingsSignedOutHint": "Sign-in codes come to your email. If that wasn’t you, change your email password too.",
   "settingsStillSignedIn": "No internet, so it’s still signed in. Try again when you’re online.",
   "settingsThisPhone": "This phone",
   "settingsThisPhoneMain": "This phone, your main device",

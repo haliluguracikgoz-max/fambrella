@@ -41,7 +41,7 @@ class _NewFamilyPageState extends ConsumerState<NewFamilyPage> {
       await session.reload();
       if (!mounted) return;
       ref.read(activeFamilyProvider.notifier).choose(_id);
-      context.go(Links.inviteSomebody);
+      whenInFront(context, () => context.go(Links.inviteSomebody));
     } on ApiError catch (e) {
       if (mounted) {
         setState(() {

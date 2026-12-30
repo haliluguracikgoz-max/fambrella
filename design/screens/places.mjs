@@ -91,7 +91,7 @@ const listEmpty = (k) => {
   const { t } = k;
   const choice = (glyph, words) => `<a class="firstring" data-tap>${k.icon(glyph, { size: 32 })}<span class="heading">${words}</span></a>`;
   return k.page({
-    title: t('Nereyi ekleyelim?', 'Which place shall we add?'), sub: t('Biri gelince ya da ayrılınca haber alırsın.', 'You hear when somebody arrives or leaves.'),
+    title: t('Nereyi ekleyelim?', 'Which place should we add?'), sub: t('Biri gelince ya da ayrılınca haber alırsın.', 'You hear when somebody arrives or leaves.'),
     body: `<div class="rings" style="padding-top:72px">${choice('house', t('Ev', 'Home'))}${choice('graduationCap', t('Okul', 'School'))}${choice('briefcase', t('İş', 'Work'))}${choice('mapPin', t('Başka', 'Other'))}</div>`,
   });
 };
