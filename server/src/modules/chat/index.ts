@@ -4,10 +4,12 @@ import type { Ctx, FbModule } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { conversations, members, messages } from '../../db/schema/index.ts';
 import { forgetNotifications, markRead } from './conversations.ts';
-import { mayHear, send, writtenBy } from './messages.ts';
+import { cutOff } from './cutOff.ts';
+import { advance, letGo } from './marks.ts';
+import { mayListen, send, writtenBy } from './messages.ts';
 import { routes } from './routes.ts';
 import { LONGEST_TEXT, tidy } from './shapes.ts';
-import { advance, enter, isWritable } from './view.ts';
+import { enter, isWritable } from './view.ts';
 
 const MEGABYTE = 1024 * 1024;
 
@@ -26,7 +28,7 @@ function register(ctx: Ctx): void {
     types: ['audio/mp4', 'audio/ogg', 'audio/webm'],
     maxBytes: 3 * MEGABYTE,
     upload: true,
-    mayRead: (file, userId) => mayHear(ctx, file.id, userId),
+    mayRead: (file, userId) => mayListen(ctx, file.id, userId),
   });
 
   ctx.actions.handle('chat.reply', async ({ me, payload, input }) => {
@@ -44,6 +46,9 @@ function register(ctx: Ctx): void {
   });
   ctx.bus.on('screen.typing', ({ userId, conversationId }) => typing(ctx, userId, conversationId));
   ctx.bus.on('member.left', ({ familyId, memberId }) => forgetNotifications(ctx, familyId, memberId));
+  // Announced once more when a silent one is made loud.
+  ctx.bus.on('sos.started', ({ userId }) => letGo(ctx, userId));
+  ctx.bus.on('sos.ended', ({ userId }) => letGo(ctx, userId));
 
   ctx.privacy.onExport('messages', async (userId) => {
     const rows = await ctx.db.select({ id: members.id }).from(members).where(eq(members.userId, userId));
@@ -79,7 +84,10 @@ async function typing(ctx: Ctx, userId: string, conversationId: string): Promise
     if (!row) return;
     const view = await enter(ctx, await ctx.access.membership(userId, row.familyId), conversationId);
     if (!isWritable(view)) return;
-    const others = view.people.filter((person) => person.active && person !== view.mine);
+    const leftOut = await cutOff(ctx, userId);
+    const others = view.people.filter(
+      (person) => person.active && person !== view.mine && !leftOut.has(person.id),
+    );
     ctx.ws.toMembers(
       others.map((person) => person.id),
       {

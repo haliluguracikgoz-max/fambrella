@@ -8,21 +8,10 @@ import {
   messages,
   type MessageRow,
 } from '../../db/schema/index.ts';
+import { advance, fetched } from './marks.ts';
 import { tagOf } from './phones.ts';
 import type { Conversation, ConversationChange } from './shapes.ts';
-import {
-  advance,
-  directId,
-  enter,
-  fetched,
-  isWritable,
-  look,
-  newest,
-  toMessage,
-  unread,
-  visible,
-  type View,
-} from './view.ts';
+import { directId, enter, isWritable, look, newest, toMessage, unread, visible, type View } from './view.ts';
 
 /** The names behind old messages, for whoever could still see them. */
 async function formerPeople(ctx: Ctx, view: View): Promise<Conversation['former']> {

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { and, asc, count, desc, eq, gt, gte, inArray, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, inArray, isNull, ne, or, type SQL } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
@@ -11,6 +11,7 @@ import {
   type ConversationRow,
   type MessageRow,
 } from '../../db/schema/index.ts';
+import { cutOff } from './cutOff.ts';
 import type { Message } from './shapes.ts';
 
 /** Somebody who is or was in a conversation, and how far they are in it. */
@@ -31,7 +32,7 @@ export interface Person {
 export interface View {
   row: ConversationRow;
   mine: Person;
-  /** Everybody, `mine` included, and also those who have left. */
+  /** Everybody, `mine` included, and also those who have left. With the marks that `mine` may see. */
   people: Person[];
 }
 
@@ -48,7 +49,8 @@ export function directId(familyId: string, one: string, other: string): string {
   return hash.toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
 }
 
-async function peopleIn(ctx: Ctx, row: ConversationRow): Promise<Person[]> {
+/** Everybody who is or was in a conversation, as the member with the id `viewerId` may see them. */
+export async function peopleIn(ctx: Ctx, row: ConversationRow, viewerId: string): Promise<Person[]> {
   const pair = [row.memberA, row.memberB].filter((id) => id !== null);
   const rows = await ctx.db
     .select({
@@ -60,6 +62,9 @@ async function peopleIn(ctx: Ctx, row: ConversationRow): Promise<Person[]> {
       joinedAt: members.joinedAt,
       deliveredUpTo: seats.deliveredUpTo,
       readUpTo: seats.readUpTo,
+      heldAt: seats.heldAt,
+      heldDeliveredUpTo: seats.heldDeliveredUpTo,
+      heldReadUpTo: seats.heldReadUpTo,
       muted: seats.muted,
       blockedAt: seats.blockedAt,
     })
@@ -71,16 +76,22 @@ async function peopleIn(ctx: Ctx, row: ConversationRow): Promise<Person[]> {
         : and(eq(members.familyId, row.familyId), ne(members.status, 'invited')),
     )
     .orderBy(asc(members.joinedAt), asc(members.id));
-  return rows.map(({ status, joinedAt, muted, ...person }) => ({
-    ...person,
-    active: status === 'active',
-    joinedAt: joinedAt ?? new Date(0),
-    muted: muted ?? false,
-  }));
+  return Promise.all(
+    rows.map(async ({ status, joinedAt, muted, heldAt, heldDeliveredUpTo, heldReadUpTo, ...person }) => {
+      const isHeld = heldAt !== null && (await cutOff(ctx, person.userId)).has(viewerId);
+      return {
+        ...person,
+        ...(isHeld && { deliveredUpTo: heldDeliveredUpTo, readUpTo: heldReadUpTo }),
+        active: status === 'active',
+        joinedAt: joinedAt ?? new Date(0),
+        muted: muted ?? false,
+      };
+    }),
+  );
 }
 
 export async function look(ctx: Ctx, me: Member, row: ConversationRow): Promise<View> {
-  const people = await peopleIn(ctx, row);
+  const people = await peopleIn(ctx, row, me.id);
   const mine = people.find((person) => person.id === me.id);
   if (!mine) throw new AppError('not_found');
   return { row, mine, people };
@@ -153,9 +164,9 @@ export async function unread(
   return new Map(rows.map((row) => [row.id, row.count]));
 }
 
-/** Who has got, or read, this message. Without its author, who has it anyway. */
+/** Who has got, or read, this message. Without its author, who has it anyway. Of a deleted one nobody has anything. */
 const passed = (view: View, row: MessageRow, mark: 'deliveredUpTo' | 'readUpTo'): string[] =>
-  view.people
+  (row.deletedAt === null ? view.people : [])
     .filter((person) => {
       const upTo = person[mark];
       return upTo !== null && upTo >= row.sentAt && person.joinedAt <= row.sentAt && person.id !== row.fromId;
@@ -174,49 +185,3 @@ export const toMessage = (view: View, row: MessageRow): Message => ({
   deliveredTo: passed(view, row, 'deliveredUpTo'),
   readBy: passed(view, row, 'readUpTo'),
 });
-
-/**
- * Everything up to this moment has reached the phone of `mine`, or was read. Marks only move forward, and the others
- * hear of it only when one really moved. True when it did. Whoever has blocked somebody gives them no sign any more.
- */
-export async function advance(ctx: Ctx, view: View, upTo: Date, how: 'delivered' | 'read'): Promise<boolean> {
-  const { row, mine, people } = view;
-  const isKnown = (mark: Date | null) => mark !== null && mark >= upTo;
-  if (mine.blockedAt !== null) return false;
-  if (isKnown(mine.deliveredUpTo) && (how === 'delivered' || isKnown(mine.readUpTo))) return false;
-  const [seat] = await ctx.db
-    .insert(seats)
-    .values({
-      conversationId: row.id,
-      memberId: mine.id,
-      deliveredUpTo: upTo,
-      readUpTo: how === 'read' ? upTo : null,
-    })
-    .onConflictDoUpdate({
-      target: [seats.conversationId, seats.memberId],
-      set: {
-        deliveredUpTo: sql`greatest(${seats.deliveredUpTo}, excluded.delivered_up_to)`,
-        readUpTo: sql`greatest(${seats.readUpTo}, excluded.read_up_to)`,
-      },
-    })
-    .returning({ deliveredUpTo: seats.deliveredUpTo, readUpTo: seats.readUpTo });
-  if (!seat) return false;
-  Object.assign(mine, seat);
-  // Not to somebody who came later: for them there was nothing before.
-  const concerned = people.filter((person) => person.active && person.joinedAt <= upTo);
-  ctx.ws.toMembers(
-    concerned.map((person) => person.id),
-    {
-      type: 'chat.status',
-      familyId: row.familyId,
-      data: { conversationId: row.id, memberId: mine.id, ...seat },
-    },
-  );
-  return true;
-}
-
-/** The app has just fetched everything, also when the phone has not confirmed it yet. */
-export async function fetched(ctx: Ctx, view: View): Promise<void> {
-  const theirs = await newest(ctx, view, ne(messages.fromId, view.mine.id));
-  if (theirs) await advance(ctx, view, theirs.sentAt, 'delivered');
-}

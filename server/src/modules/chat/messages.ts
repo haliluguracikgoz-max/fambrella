@@ -5,9 +5,10 @@ import { AppError } from '../../core/errors.ts';
 import { page, readCursor } from '../../core/shapes.ts';
 import type { Duration } from '../../core/time.ts';
 import { conversations, media, messages, type MessageRow } from '../../db/schema/index.ts';
+import { fetched } from './marks.ts';
 import { tagOf, tellPhones } from './phones.ts';
 import type { Message, NewMessage } from './shapes.ts';
-import { enter, fetched, isWritable, toMessage, visible, type View } from './view.ts';
+import { enter, isWritable, toMessage, visible, type View } from './view.ts';
 
 /** Enough for a lively evening and for a phone that comes back with everything written on the way. */
 const WRITING = { max: 60, per: '1m' } as const;
@@ -165,7 +166,7 @@ export async function deleteMessage(ctx: Ctx, me: Member, messageId: string): Pr
 }
 
 /** Whether this person may listen to a recording: only with the message it belongs to. */
-export async function mayHear(ctx: Ctx, mediaId: string, userId: string): Promise<boolean> {
+export async function mayListen(ctx: Ctx, mediaId: string, userId: string): Promise<boolean> {
   const [message] = await ctx.db
     .select({ id: messages.id, familyId: conversations.familyId })
     .from(messages)
