@@ -122,14 +122,14 @@ async function suspend(id: string, yes: boolean): Promise<void> {
     );
   }
   await decide(desk, id, 'suspend');
-  say(await isDone(id, 'suspended') ? `${about} is suspended.` : LATER);
+  say((await isDone(id, 'suspended')) ? `${about} is suspended.` : LATER);
 }
 
 async function restore(id: string): Promise<void> {
   const { outcome, userId, content } = await opened(id);
   if (outcome !== 'suspended' || !userId) return say('No account was suspended because of this report.');
   await decide(desk, id, 'restore');
-  say(await isDone(id, 'nothing') ? `${content.about} can write, ask, ring and invite again.` : LATER);
+  say((await isDone(id, 'nothing')) ? `${content.about} can write, ask, ring and invite again.` : LATER);
 }
 
 const LATER = 'The server has not answered. It does so as soon as it runs again.';

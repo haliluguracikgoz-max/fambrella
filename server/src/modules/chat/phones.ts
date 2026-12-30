@@ -90,7 +90,7 @@ export async function tellPhones(ctx: Ctx, view: View, row: MessageRow): Promise
       familyId,
       to,
       about: row.fromId,
-      // What somebody in a silent SOS writes on purpose arrives as always.
+      // In a silent SOS too: they wrote it themselves, and it stands in the conversation already.
       evenFrozen: true,
       channel: 'chat',
       title: kind === 'family' ? (family?.name ?? '') : author,

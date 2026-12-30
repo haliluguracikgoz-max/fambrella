@@ -101,9 +101,13 @@ test('what the person writes arrives as always, and so does its end when it is m
 
   await ayse.post(`/conversations/${id}/read`, { messageId: question.id });
   await say(ayse, id, 'İyiyim');
+  await ayse.post(`/conversations/${id}/messages`, { id: randomUUID(), kind: 'quick', body: 'Yoldayım' });
 
-  expect(kit.pushes(kemal)).toMatchObject([{ title: 'Ayşe', body: 'İyiyim' }]);
-  expect(await read(kemal, id)).toEqual(['İyi misin?', 'İyiyim']);
+  expect(kit.pushes(kemal)).toMatchObject([
+    { title: 'Ayşe', body: 'İyiyim' },
+    { title: 'Ayşe', body: 'Yoldayım\n1 okunmamış mesaj daha' },
+  ]);
+  expect(await read(kemal, id)).toEqual(['İyi misin?', 'İyiyim', 'Yoldayım']);
   expect((await marks(kemal, id)).at(-1)).toEqual([[ayse.id], []]);
 
   await start(ayse, 'sos');
