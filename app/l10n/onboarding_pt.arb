@@ -73,7 +73,7 @@
   "onboardingSirenClose": "Só minhas pessoas de confiança",
   "onboardingSirenNobody": "Ninguém",
   "onboardingSirenNobodyMeans": "Sem sirene, mas um SOS toca mesmo assim",
-  "onboardingProtected": "Seu guarda-chuva está aberto",
+  "onboardingProtected": "Seu guarda-\u2060chuva está aberto",
   "onboardingWorksAll": "SOS, sirene e localização funcionam neste celular.",
   "onboardingWorksAlarms": "SOS e sirene funcionam neste celular.",
   "onboardingWorksLocation": "Você pode enviar um SOS deste celular, e sua localização também funciona.",
