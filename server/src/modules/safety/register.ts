@@ -13,7 +13,13 @@ export function register(ctx: Ctx): void {
   const lookAgain = ({ userId }: { userId: string }) => lookAtAll(ctx, userId);
   ctx.bus.on('device.powerOff', lookAgain);
   ctx.bus.on('device.unreachable', lookAgain);
-  ctx.bus.on('device.back', lookAgain);
+  ctx.bus.on('device.back', async (phone) => {
+    await lookAgain(phone);
+    // It may have been charged while it was away, and nobody is to read later that it was empty.
+    const state = (await ctx.phones.main([phone.userId])).get(phone.userId)?.state;
+    if (state?.batteryPct == null) return;
+    await onBattery(ctx, phone.userId, { pct: state.batteryPct, charging: state.batteryCharging === true });
+  });
   ctx.bus.on('device.paused', lookAgain);
   ctx.bus.on('person.off', lookAgain);
   ctx.bus.on('person.timezone', lookAgain);

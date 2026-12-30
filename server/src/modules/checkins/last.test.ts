@@ -10,9 +10,9 @@ const { ask, at, family, last, meant, newDay, open, pass, reads, set, sos } = st
 
 /** What rang on this phone: the title and the text of every loud message about a question. */
 const rang = (who: TestMember) =>
-  kit.pushes(who, 'checkin.unanswered').flatMap(({ priority, title, body }) =>
-    priority === 'critical' ? [`${title} | ${body}`] : [],
-  );
+  kit
+    .pushes(who, 'checkin.unanswered')
+    .flatMap(({ priority, title, body }) => (priority === 'critical' ? [`${title} | ${body}`] : []));
 const woken = (people: Record<string, TestMember>) =>
   Object.keys(people).filter((name) => rang(people[name] as TestMember).length > 0);
 
@@ -199,9 +199,7 @@ describe('as soon as it is over', () => {
     expect(woken(people)).toEqual([]);
     await ayse.phone.online();
     await kit.clock.advance('1m');
-    expect(reads(ayse)).toEqual([
-      'Kemal, Nermin ile konuştuğunu söyledi | Nermin henüz yanıt vermedi.',
-    ]);
+    expect(reads(ayse)).toEqual(['Kemal, Nermin ile konuştuğunu söyledi | Nermin henüz yanıt vermedi.']);
     expect(last(ayse).priority).toBe('high');
   });
 

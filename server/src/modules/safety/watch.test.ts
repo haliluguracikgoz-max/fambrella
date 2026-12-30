@@ -225,7 +225,9 @@ describe('it has to be right far more often than wrong', () => {
     expect(await open(nermin)).toEqual([]);
 
     await nermin.phone.online();
-    expect(reads(kemal).slice(1)).toEqual(['Nermin: telefonuna yeniden ulaşılıyor | Saat 12:00 itibarıyla pil %80.']);
+    expect(reads(kemal).slice(1)).toEqual([
+      'Nermin: telefonuna yeniden ulaşılıyor | Saat 12:00 itibarıyla pil %80.',
+    ]);
     // Good news makes no sound.
     expect(last(kemal).priority).toBe('low');
   });
@@ -435,7 +437,9 @@ describe('an SOS', () => {
     expect(questions(nermin)).toEqual([]);
 
     await safe(nermin, sosId);
-    expect(reads(kemal).slice(1)).toEqual(['Nermin: telefonuna yeniden ulaşılıyor | Saat 19:00 itibarıyla pil %80.']);
+    expect(reads(kemal).slice(1)).toEqual([
+      'Nermin: telefonuna yeniden ulaşılıyor | Saat 19:00 itibarıyla pil %80.',
+    ]);
     expect(everything(ayse, mehmet, can)).toEqual([]);
   });
 });

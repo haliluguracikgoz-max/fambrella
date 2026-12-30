@@ -108,9 +108,7 @@ describe('a silent SOS', () => {
     });
     await kit.clock.advance('4m');
     const why = 'yanıt yok, telefonu kapalı ya da internetsiz olabilir. Soruldu: 12:00.';
-    expect(reads(kemal)).toEqual([
-      `Nermin: telefonuna ulaşılamıyor | “Nasılsın?” sorusuna ${why}`,
-    ]);
+    expect(reads(kemal)).toEqual([`Nermin: telefonuna ulaşılamıyor | “Nasılsın?” sorusuna ${why}`]);
     await kit.clock.advance('10m');
     expect(reads(kemal).slice(1)).toEqual([
       `Nermin: telefonuna hâlâ ulaşılamıyor | “Nasılsın?” sorusuna ${why}`,

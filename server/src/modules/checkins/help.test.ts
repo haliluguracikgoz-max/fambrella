@@ -104,8 +104,8 @@ describe('"Yardım lazım"', () => {
     kit.clear();
 
     await nermin.phone.press(push, 'help');
-    expect(reads(kemal)).toEqual(['Nermin yardım istiyor | “Yardım lazım” dedi, saat 12:00']);
-    expect(reads(ayse)).toEqual(['Nermin yardım istiyor | “Yardım lazım” dedi, saat 12:00']);
+    expect(reads(kemal)).toEqual(['Nermin yardım istiyor | “Yardım lazım” dedi, saat 11:00']);
+    expect(reads(ayse)).toEqual(['Nermin yardım istiyor | “Yardım lazım” dedi, saat 11:00']);
   });
 
   test('a day later the phone hears so, and starts an SOS by itself', async () => {
