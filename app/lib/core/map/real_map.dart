@@ -18,6 +18,7 @@ import 'package:fambrella/core/ui/ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 
@@ -47,7 +48,7 @@ class _RealMapState extends ConsumerState<RealMap>
   static const _flight = Duration(milliseconds: 1400);
 
   final _glides = Glides();
-  late final _ticker = createTicker(_onTick);
+  late final Ticker _ticker;
   Duration _lastTick = Duration.zero;
   late final _photos = MapPhotos(() => setState(() {}));
 
@@ -70,6 +71,7 @@ class _RealMapState extends ConsumerState<RealMap>
   @override
   void initState() {
     super.initState();
+    _ticker = createTicker(_onTick);
     ml.MapLibreMap.useHybridComposition = true;
     _beginToWait();
   }
@@ -369,86 +371,90 @@ class _RealMapState extends ConsumerState<RealMap>
   );
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final size = constraints.biggest;
-      if (size.isEmpty) return const SizedBox();
-      _fit(size);
-      final setup = widget.setup;
-      _photos.want(context, {
-        for (final item in setup.items)
-          if (item is MapPerson) ?item.photoUrl,
-      });
-      _renew();
-      final style = _styleOf(context);
-      if (style != _style) {
-        _style = style;
-        _native = null;
-        _isReady = false;
-      }
-      ref.listen(networkProvider, (_, _) => _beginToWait());
-      final gestures = setup.gestures;
-      final land = MapColors.of(context.colors).land;
-      final map = ExcludeSemantics(
-        child: ml.MapLibreMap(
-          styleString: style,
-          initialCameraPosition: _position(_view.value),
-          onMapCreated: _onCreated,
-          onStyleLoadedCallback: _onStyleLoaded,
-          onMapClick: gestures ? _onMapClick : null,
-          onMapLongClick: gestures ? _onMapLongClick : null,
-          onCameraMove: _onCameraMove,
-          trackCameraPosition: true,
-          minMaxZoomPreference: const ml.MinMaxZoomPreference(2, 19),
-          annotationOrder: const [],
-          compassEnabled: false,
-          rotateGesturesEnabled: false,
-          tiltGesturesEnabled: false,
-          scrollGesturesEnabled: gestures,
-          zoomGesturesEnabled: gestures,
-          foregroundLoadColor: land,
-          // Its own button cannot be switched off. The line with the copyright is ours.
-          attributionButtonMargins: const math.Point(-200, -200),
-          gestureRecognizers: const {
-            Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
-          },
-        ),
-      );
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          if (gestures) _alive(map) else _quiet(map),
-          IgnorePointer(
-            child: AnimatedOpacity(
-              opacity: _isReady ? 0 : 1,
-              duration: _isStill ? Duration.zero : FbMotion.fast,
-              child: CustomPaint(painter: _Waiting(this, land)),
-            ),
+  Widget build(BuildContext context) {
+    ref.listen(networkProvider, (_, _) => _beginToWait());
+    final style = _styleOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = constraints.biggest;
+        if (size.isEmpty) return const SizedBox();
+        _fit(size);
+        final setup = widget.setup;
+        _photos.want(context, {
+          for (final item in setup.items)
+            if (item is MapPerson) ?item.photoUrl,
+        });
+        _renew();
+        if (style != _style) {
+          final isFirst = _style == null;
+          _style = style;
+          _native = null;
+          _isReady = false;
+          if (!isFirst) _beginToWait();
+        }
+        final gestures = setup.gestures;
+        final land = MapColors.of(context.colors).land;
+        final map = ExcludeSemantics(
+          child: ml.MapLibreMap(
+            styleString: style,
+            initialCameraPosition: _position(_view.value),
+            onMapCreated: _onCreated,
+            onStyleLoadedCallback: _onStyleLoaded,
+            onMapClick: gestures ? _onMapClick : null,
+            onMapLongClick: gestures ? _onMapLongClick : null,
+            onCameraMove: _onCameraMove,
+            trackCameraPosition: true,
+            minMaxZoomPreference: const ml.MinMaxZoomPreference(2, 19),
+            annotationOrder: const [],
+            compassEnabled: false,
+            rotateGesturesEnabled: false,
+            tiltGesturesEnabled: false,
+            scrollGesturesEnabled: gestures,
+            zoomGesturesEnabled: gestures,
+            foregroundLoadColor: land,
+            // Its own button cannot be switched off. The line with the copyright is ours.
+            attributionButtonMargins: const math.Point(-200, -200),
+            gestureRecognizers: const {
+              Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
+            },
           ),
-          ValueListenableBuilder(
-            valueListenable: _view,
-            builder: (context, view, _) => Stack(
-              fit: StackFit.expand,
-              children: [
-                MapCopyright(
-                  _scene,
-                  view: view,
-                  padding: setup.padding,
-                  isSmall: !gestures,
-                ),
-                FarAwayFaces(
-                  setup.items,
-                  view: view,
-                  padding: setup.padding,
-                  photoOf: _photos.of,
-                ),
-              ],
+        );
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            if (gestures) _alive(map) else _quiet(map),
+            IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: _isReady ? 0 : 1,
+                duration: _isStill ? Duration.zero : FbMotion.fast,
+                child: CustomPaint(painter: _Waiting(this, land)),
+              ),
             ),
-          ),
-        ],
-      );
-    },
-  );
+            ValueListenableBuilder(
+              valueListenable: _view,
+              builder: (context, view, _) => Stack(
+                fit: StackFit.expand,
+                children: [
+                  MapCopyright(
+                    _scene,
+                    view: view,
+                    padding: setup.padding,
+                    isSmall: !gestures,
+                  ),
+                  FarAwayFaces(
+                    setup.items,
+                    view: view,
+                    padding: setup.padding,
+                    photoOf: _photos.of,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 /// The faces on plain land, until the streets are there.

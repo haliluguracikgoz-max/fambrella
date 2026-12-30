@@ -15,16 +15,24 @@ class AppController {
       ..listen(languageProvider, (_, language) {
         unawaited(_tellServer({'lang': language.code}));
       });
-    _ref.listen(activeFamilyProvider, (_, _) => _tellPage());
+    // Nothing may be read while a provider is being renewed, so a moment later.
+    _ref.listen(
+      activeFamilyProvider,
+      (_, _) => scheduleMicrotask(() {
+        if (!_isOver) _tellPage();
+      }),
+    );
     final events = _core.events.listen(_onNative);
     final pages = _router.routerDelegate..addListener(_tellPage);
     _ref
+      ..onDispose(() => _isOver = true)
       ..onDispose(events.cancel)
       ..onDispose(() => pages.removeListener(_tellPage));
   }
 
   final Ref _ref;
   bool _isVisible = true;
+  bool _isOver = false;
   String? _toldPage;
 
   GoRouter get _router => _ref.read(routerProvider);
