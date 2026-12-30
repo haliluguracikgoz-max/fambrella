@@ -48,7 +48,15 @@ final routerProvider = Provider<GoRouter>((ref) {
     stage.value = ref.read(stageProvider);
   }
 
-  void lookSoon() => scheduleMicrotask(look);
+  // Android's back tells the router only with the next frame which page it has left. Asked
+  // before that, the router would open the emergency again.
+  void lookSoon() => scheduleMicrotask(() {
+    if (isOver || stage.value == ref.read(stageProvider)) return;
+    final pages = router.routerDelegate.currentConfiguration;
+    if (pages.isEmpty || isEmergencyPage(_pathOf(router))) return;
+    router.restore(pages);
+    look();
+  });
   ref.listen(stageProvider, (_, _) => look());
   router.routerDelegate.addListener(lookSoon);
   ref.onDispose(() {
