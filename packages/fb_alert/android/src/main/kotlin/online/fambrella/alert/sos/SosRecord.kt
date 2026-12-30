@@ -36,6 +36,8 @@ internal data class SosRecord(
     val askedAt: Instant,
     /** When this phone took it on; all waiting counts from here. */
     val began: Moment,
+    /** How the family calls the person. */
+    val name: String = "",
     val note: String? = null,
     /** The newest usable position. */
     val point: LocPoint? = null,
@@ -47,6 +49,8 @@ internal data class SosRecord(
     val refused: Boolean = false,
     /** The server has it, but there is nobody in the family it could tell. */
     val alone: Boolean = false,
+    /** This phone was signed out meanwhile. The server is nothing it can talk to any more, only messages are left. */
+    val cutOff: Boolean = false,
     val people: List<Person> = emptyList(),
     val sms: List<Sms> = emptyList(),
     val ending: Ending? = null,
@@ -123,6 +127,7 @@ internal data class SosRecord(
         put("kind", kind.id)
         put("askedAt", askedAt.toIso())
         put("began", began.toJson())
+        put("name", name)
         put("note", note)
         put("point", point?.toJson() ?: JsonNull)
         put("told", told?.let { t ->
@@ -137,6 +142,7 @@ internal data class SosRecord(
         put("accepted", accepted?.toJson() ?: JsonNull)
         put("refused", refused)
         put("alone", alone)
+        put("cutOff", cutOff)
         putJsonArray("people") {
             people.forEach { p ->
                 add(buildJsonObject {
@@ -183,6 +189,7 @@ internal data class SosRecord(
                 kind = kind(json.text("kind")),
                 askedAt = json.time("askedAt") ?: return null,
                 began = began,
+                name = json.text("name").orEmpty(),
                 note = json.text("note"),
                 point = LocPoint.parse(json.obj("point")),
                 told = json.obj("told")?.let { t ->
@@ -191,6 +198,7 @@ internal data class SosRecord(
                 accepted = Moment.parse(json.obj("accepted")),
                 refused = json.bool("refused") ?: false,
                 alone = json.bool("alone") ?: false,
+                cutOff = json.bool("cutOff") ?: false,
                 people = json.objects("people").mapNotNull { p ->
                     Person(p.text("memberId") ?: return@mapNotNull null, p.text("name").orEmpty(), p.text("phone"), one(p.text("reach"), Reach.Unreached))
                 },

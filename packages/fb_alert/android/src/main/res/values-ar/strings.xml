@@ -106,6 +106,7 @@
     <!-- Quick settings and app shortcuts -->
     <string name="fb_alert_tile_silent">نداء صامت</string>
     <string name="fb_alert_told">أُرسل</string>
+    <string name="fb_alert_not_told">لم يصل ردّك</string>
     <string name="fb_alert_waiting">بانتظار الاتصال</string>
 
     <!-- The card on the lock screen -->

@@ -95,6 +95,7 @@
     <!-- Quick settings and app shortcuts -->
     <string name="fb_alert_tile_silent">Silent SOS</string>
     <string name="fb_alert_told">Sent</string>
+    <string name="fb_alert_not_told">Your answer didn\'t arrive</string>
     <string name="fb_alert_waiting">Waiting for connection</string>
 
     <!-- The card on the lock screen -->

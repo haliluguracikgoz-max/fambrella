@@ -53,6 +53,9 @@ internal object SosPlan {
     /** Messages that say that it is over are given up after this time. */
     const val CLEAR_MS = 3_600_000L
 
+    /** The server ends an SOS after twelve hours. A phone that does not hear from it does the same a little later. */
+    const val LIFE_MS = 43_500_000L
+
     /** Android asks the person before an app sends more than 30 parts in half an hour. */
     const val PARTS = 28
     const val PARTS_WINDOW_MS = 1_800_000L
@@ -94,7 +97,10 @@ internal object SosPlan {
     /** What is to be done for [record] at the moment [now]. */
     fun next(record: SosRecord, setup: SosSetup, around: Around, now: Moment): Next {
         val times = mutableListOf<Long>()
-        var r = record.copy(sms = record.sms.map { settle(it, now, times) })
+        val lifeMs = LIFE_MS - (now - record.began)
+        if (!record.over) times += lifeMs
+        var r = if (record.over || lifeMs > 0) record else expired(record, now)
+        r = r.copy(sms = r.sms.map { settle(it, now, times) })
         r = if (r.over) farewell(r, now) else alarm(r, setup, around, now, times)
 
         val waiting = r.sms.filter { it.state == State.Waiting && wanted(it, r, setup, now) }
@@ -131,11 +137,12 @@ internal object SosPlan {
      * nobody: a message stays in the list of the phone.
      */
     private fun alarm(r: SosRecord, setup: SosSetup, around: Around, now: Moment, times: MutableList<Long>): SosRecord {
+        // The lists on this phone may belong to somebody else by now.
+        if (r.cutOff) return r
         val age = now - r.began
-        val what = if (r.loud) What.Loud else What.Silent
         val people = mutableListOf<Sms>()
         fun add(phone: String, name: String, memberId: String?) {
-            people += Sms(phone, name, memberId ?: setup.member(phone)?.memberId, what, State.Waiting, now)
+            people += sms(r, setup, phone, name, memberId, now)
         }
 
         if (!someoneKnows(r)) {
@@ -156,8 +163,16 @@ internal object SosPlan {
             else if (!someoneReacts(r)) times += UNHEARD_MS - age
         }
 
-        val known = r.sms.mapTo(mutableSetOf()) { it.key }
-        return r.copy(sms = r.sms + people.filter { known.add(it.key) })
+        return r.with(people)
+    }
+
+    private fun sms(r: SosRecord, setup: SosSetup, phone: String, name: String, memberId: String?, now: Moment) =
+        Sms(phone, name, memberId ?: setup.member(phone)?.memberId, if (r.loud) What.Loud else What.Silent, State.Waiting, now)
+
+    /** Everybody once. */
+    private fun SosRecord.with(messages: List<Sms>): SosRecord {
+        val known = sms.mapTo(mutableSetOf()) { it.key }
+        return copy(sms = sms + messages.filter { known.add(it.key) })
     }
 
     /** Whether the phone of anybody in the family rang for it. */
@@ -180,9 +195,7 @@ internal object SosPlan {
         val clear = r.sms.filter { it.what != What.Clear && it.out }
             .distinctBy { Phones.key(it.phone) }
             .map { Sms(it.phone, it.name, it.memberId, What.Clear, State.Waiting, now) }
-        val kept = r.sms.filter { it.what == What.Clear || it.state != State.Waiting }
-        val known = kept.mapTo(mutableSetOf()) { it.key }
-        return r.copy(sms = kept + clear.filter { known.add(it.key) })
+        return r.copy(sms = r.sms.filter { it.what == What.Clear || it.state != State.Waiting }).with(clear)
     }
 
     /** Whether a waiting message is still needed. The server may have made the person's phone ring in the meantime. */
@@ -229,6 +242,7 @@ internal object SosPlan {
 
     /** Whether it knows less than we do. */
     private fun toTell(r: SosRecord, now: Moment, times: MutableList<Long>): Boolean {
+        if (r.cutOff) return false
         val told = r.told ?: return true
         val age = now - told.at
         fun after(ms: Long): Boolean {
@@ -360,7 +374,19 @@ internal object SosPlan {
 
     /** The person has ended it on this phone. */
     fun ended(r: SosRecord, reason: SosEnd, at: Instant, now: Moment): SosRecord =
-        if (r.over) r else r.copy(ending = SosRecord.Ending(reason, at, now, confirmed = true, told = false))
+        if (r.over) r else r.copy(ending = SosRecord.Ending(reason, at, now, confirmed = true, told = r.cutOff))
+
+    /** The time is up, and nobody has said that all is well. */
+    private fun expired(r: SosRecord, now: Moment): SosRecord =
+        r.copy(ending = SosRecord.Ending(SosEnd.Safe, r.askedAt.plusMillis(LIFE_MS), now, confirmed = false, told = true))
+
+    /**
+     * This phone is signed out in the middle of it, perhaps by the very person it is about. Everybody on the list gets
+     * a message now, because the list goes with the account.
+     */
+    fun cutOff(r: SosRecord, setup: SosSetup, now: Moment): SosRecord = if (r.over || r.cutOff) r else
+        r.copy(cutOff = true, accepted = null, people = emptyList())
+            .with(setup.recipients(r.kind).map { sms(r, setup, it.phone, it.name, null, now) })
 
     /**
      * The server says that it is over; [said] holds `reason` and `endedBy`. Unless it was the person on another device,

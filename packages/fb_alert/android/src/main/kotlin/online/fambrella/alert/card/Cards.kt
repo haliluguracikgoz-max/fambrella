@@ -12,6 +12,7 @@ import online.fambrella.alert.R
 import online.fambrella.alert.board.Alert
 import online.fambrella.alert.board.Alert.Kind
 import online.fambrella.alert.board.Alert.Phase
+import online.fambrella.alert.board.Alert.Reply
 import online.fambrella.alert.board.AlertBoard
 import online.fambrella.alert.card.Card.Button
 import online.fambrella.alert.card.Card.Button.Style
@@ -52,7 +53,12 @@ internal class Cards(context: Context) {
         return card.copy(behind = Card.Behind(next.key, face, text, board.behind.size - 1))
     }
 
-    fun of(alert: Alert, around: Around): Card = when (alert.kind) {
+    fun of(alert: Alert, around: Around): Card {
+        val answer = alert.answer?.takeIf { it.id != Alert.COMING } ?: return asked(alert, around)
+        return answered(asked(alert, around), alert, answer, around)
+    }
+
+    private fun asked(alert: Alert, around: Around): Card = when (alert.kind) {
         Kind.Crash -> crash(alert, around)
         Kind.Sos -> if (isSilent(alert)) silent(alert, around) else sos(alert, around)
         Kind.Timer -> timer(alert, around)
@@ -76,15 +82,19 @@ internal class Cards(context: Context) {
     private fun sos(alert: Alert, around: Around): Card {
         val name = alert.data.text("name").orEmpty()
         val phone = alert.data.text("phone")
-        val coming = alert.data.text("comingToken")
-        val answered = alert.phase == Phase.Answered
+        val coming = alert.data.text("comingToken").takeIf { alert.answer == null }
+        val reply = alert.answer?.reply
         return Card(
             alert.key, danger = true, Head.Person(face(alert, name)),
             alert.message?.notify?.title ?: s(R.string.fb_alert_sos_title, name),
-            if (answered) s(R.string.fb_alert_coming_told) else whereAndWhen(alert, around),
+            when (reply) {
+                null -> whereAndWhen(alert, around)
+                Reply.Delivered -> s(R.string.fb_alert_coming_told)
+                else -> became(reply)
+            },
             buttons = listOfNotNull(
-                if (answered || coming == null) alert.link?.let { Button(s(R.string.fb_alert_open_map), Style.Filled, Press.Open(it)) }
-                else Button(s(R.string.fb_alert_coming), Style.Filled, Press.Answer(coming, "coming")),
+                if (coming == null) alert.link?.let { Button(s(R.string.fb_alert_open_map), Style.Filled, Press.Open(it)) }
+                else Button(s(R.string.fb_alert_coming), Style.Filled, Press.Answer(coming, Alert.COMING)),
                 phone?.let { Button(s(R.string.fb_alert_call), Style.Outline, Press.Call(it), phone = true) },
                 emergency(around),
             ),
@@ -144,7 +154,7 @@ internal class Cards(context: Context) {
             if (missed) s(R.string.fb_alert_siren_missed, name) else alert.message?.notify?.title ?: s(R.string.fb_alert_siren_title, name),
             alert.data.text("message") ?: alert.message?.notify?.body?.ifBlank { null },
             buttons = listOfNotNull(
-                alert.data.text("answerToken")?.let { Button(s(R.string.fb_alert_here), Style.Filled, Press.Answer(it, "here")) },
+                alert.data.text("answerToken")?.let { Button(s(R.string.fb_alert_here), Style.Filled, Press.Answer(it, Alert.HERE)) },
             ),
         )
     }
@@ -155,7 +165,7 @@ internal class Cards(context: Context) {
             alert.key, danger = false, notify?.face?.let(Head::Person) ?: Head.Umbrella, notify?.title.orEmpty(), notify?.body?.ifBlank { null },
             buttons = listOfNotNull(
                 alert.data.text("okToken")?.let { Button(s(R.string.fb_alert_ok), Style.Filled, Press.Answer(it, "ok")) },
-                alert.data.text("helpToken")?.let { Button(s(R.string.fb_alert_help), Style.Red, Press.Answer(it, "help")) },
+                alert.data.text("helpToken")?.let { Button(s(R.string.fb_alert_help), Style.Red, Press.Answer(it, Alert.HELP)) },
             ),
         )
     }
@@ -169,36 +179,38 @@ internal class Cards(context: Context) {
         )
     }
 
-    /** What the person sees after an answer, or null when the card can simply go. */
-    fun afterwards(alert: Alert, press: Press.Answer, reply: Reply, around: Around): Card {
-        val before = of(alert, around)
+    /** What became of the answer, and what the person may want to do next. */
+    private fun answered(before: Card, alert: Alert, answer: Alert.Answer, around: Around): Card {
+        val reply = answer.reply
+        val delivered = reply == Reply.Delivered
         val close = Button(s(R.string.fb_alert_close), Style.Outline, Press.Close)
         val name = alert.data.text("fromName") ?: alert.message?.notify?.face?.name.orEmpty()
         val phone = around.members.firstOrNull { it.memberId == alert.message?.memberId }?.phone
-        val title = when (reply) {
-            Reply.Sending -> s(R.string.fb_alert_state_sending)
-            Reply.Waiting -> s(R.string.fb_alert_waiting)
-            Reply.Delivered -> if (press.id == "here") s(R.string.fb_alert_siren_answered, name) else s(R.string.fb_alert_told)
-            is Reply.Refused -> reply.message ?: s(R.string.fb_alert_told)
-        }
-        val done = reply == Reply.Delivered
         return before.copy(
             head = before.head.takeIf { it is Head.Person } ?: Head.Umbrella,
-            title = title,
+            title = if (delivered && answer.id == Alert.HERE) s(R.string.fb_alert_siren_answered, name) else became(reply),
             line = when {
                 reply == Reply.Waiting -> s(R.string.fb_alert_waits_for_connection)
-                done && press.id == "help" -> s(R.string.fb_alert_sos_ask)
+                delivered && answer.id == Alert.HELP -> s(R.string.fb_alert_sos_ask)
                 else -> null
             },
             people = emptyList(),
             buttons = when {
                 reply == Reply.Sending -> emptyList()
-                done && press.id == "help" -> listOf(Button(s(R.string.fb_alert_sos_start), Style.Red, Press.StartSos), close)
-                press.id == "here" && phone != null ->
+                delivered && answer.id == Alert.HELP ->
+                    listOf(Button(s(R.string.fb_alert_sos_start), Style.Red, Press.StartSos), close)
+                answer.id == Alert.HERE && phone != null ->
                     listOf(Button(s(R.string.fb_alert_call), Style.Filled, Press.Call(phone), phone = true), close)
                 else -> listOf(close.copy(style = Style.Filled))
             },
         )
+    }
+
+    private fun became(reply: Reply): String = when (reply) {
+        Reply.Sending -> s(R.string.fb_alert_state_sending)
+        Reply.Delivered -> s(R.string.fb_alert_told)
+        Reply.Waiting -> s(R.string.fb_alert_waiting)
+        is Reply.Refused -> reply.message ?: s(R.string.fb_alert_not_told)
     }
 
     private fun emergency(around: Around) =
@@ -208,7 +220,7 @@ internal class Cards(context: Context) {
     private fun Alert.answers(): List<Button> = message?.notify?.actions.orEmpty().mapIndexedNotNull { i, action ->
         val style = if (i == 0) Style.Filled else Style.Outline
         when (action) {
-            is Action.Server -> Button(action.label, if (action.id == "help") Style.Red else style, Press.Answer(action.token, action.id))
+            is Action.Server -> Button(action.label, if (action.id == Alert.HELP) Style.Red else style, Press.Answer(action.token, action.id))
             is Action.Dial -> Button(action.label, style, Press.Call(action.phone), phone = true)
             is Action.Link -> Button(action.label, style, Press.Open(action.link))
             // Whoever is asked something urgent cannot put it off.

@@ -12,8 +12,6 @@ import online.fambrella.alert.board.AlertBoard
 import online.fambrella.alert.card.Around
 import online.fambrella.alert.card.Card
 import online.fambrella.alert.card.Cards
-import online.fambrella.alert.card.Press
-import online.fambrella.alert.card.Reply
 import online.fambrella.alert.card.Samples
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -100,14 +98,16 @@ class CardShotsTest {
     }
 
     @Test fun `after the answer`() = with(Glass()) {
-        val cards = Cards(context)
+        fun after(alert: Alert, id: String, reply: Alert.Reply) =
+            of(alert.copy(phase = Alert.Phase.Answered, answer = Alert.Answer(id, reply, now)))
         val siren = Samples.alert(Samples.siren(), now)
-        val here = Press.Answer("a", "here")
-        card(cards.afterwards(siren, here, Reply.Delivered, around), "siren-answered")
-        card(cards.afterwards(siren, here, Reply.Waiting, around), "siren-offline")
-        val question = Samples.alert(Samples.question(), now)
-        card(cards.afterwards(question, Press.Answer("h", "help"), Reply.Delivered, around), "help-sent")
-        card(cards.of(Samples.alert(Samples.sos(), now).copy(phase = Alert.Phase.Answered), around), "alarm-coming")
+        card(after(siren, Alert.HERE, Alert.Reply.Sending), "siren-sending")
+        card(after(siren, Alert.HERE, Alert.Reply.Delivered), "siren-answered")
+        card(after(siren, Alert.HERE, Alert.Reply.Waiting), "siren-offline")
+        card(after(Samples.alert(Samples.question(), now), Alert.HELP, Alert.Reply.Delivered), "help-sent")
+        val sos = Samples.alert(Samples.sos(), now)
+        card(after(sos, Alert.COMING, Alert.Reply.Delivered), "alarm-coming")
+        card(after(sos, Alert.COMING, Alert.Reply.Refused("SOS bitti")), "alarm-too-late")
         Unit
     }
 }

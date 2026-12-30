@@ -21,6 +21,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import online.fambrella.alert.sos.SosRecord.Sms.State
 import online.fambrella.core.Reach
+import online.fambrella.core.SmsRecipient
 import online.fambrella.core.SosEnd
 import online.fambrella.core.SosKind
 import online.fambrella.core.SosStage
@@ -402,6 +403,57 @@ class SosDriverTest {
         // Kemal had his message. The result of the other two got lost with the restart.
         assertEquals(emptyList(), next.log("to Kemal"))
         assertEquals(1, next.log("SMS Loud to Mehmet").size)
+    }
+
+    @Test fun `a phone that is signed out in the middle of it goes on by SMS, to the lists it had`() = story { w ->
+        val id = w.driver.start(SosKind.Silent, null, null, null)
+        pass(12)
+        w.driver.reached(reach(id, seen = """["m2"]"""))
+        pass(3)
+        assertEquals(emptyList(), w.texts())
+        // Somebody takes the phone out of the account, and signs in as somebody else.
+        w.scope.launch { w.driver.clear() }
+        runCurrent()
+        w.setup = SosSetup(myName = "Kemal", silentRecipients = listOf(SmsRecipient("Nermin", "+90 555 000 00 05")))
+        w.disk = null
+        w.driver.writeAgain()
+        pass(5)
+        assertEquals(listOf("15s SMS Silent to Zeynep"), w.texts().map { it.removeSuffix(" without place") })
+        assertEquals("Ayşe", w.driver.current.value?.name)
+        assertTrue(w.driver.quiet.value)
+        assertNotNull(w.disk)
+        val told = w.told.size
+        pass(900)
+        assertEquals(1, w.texts().size)
+        w.driver.end(id, SosEnd.Safe)
+        pass(5)
+        // The server is not told anything in the name of the next one who signs in.
+        assertEquals(told, w.told.size)
+        assertTrue(w.log("end").isEmpty())
+        assertEquals(listOf("Silent", "Clear"), w.texts().map { it.split(" ")[2] })
+        assertFalse(w.driver.quiet.value)
+        assertNull(w.driver.current.value)
+    }
+
+    @Test fun `signing out without an SOS leaves nothing behind`() = story { w ->
+        w.driver.start(SosKind.Sos, null, null, null)
+        pass(2)
+        w.driver.end(w.driver.sos.value!!.id, SosEnd.Safe)
+        w.scope.launch { w.driver.clear() }
+        pass(1)
+        assertNull(w.disk)
+        assertNull(w.driver.current.value)
+    }
+
+    @Test fun `a phone that hears nothing ends it by itself after twelve hours, and does not say that all is well`() = story { w ->
+        w.online = false
+        w.driver.start(SosKind.Silent, null, null, null)
+        pass(12 * 3600)
+        assertTrue(w.driver.quiet.value)
+        pass(600)
+        assertFalse(w.driver.quiet.value)
+        assertEquals(listOf("Silent", "Clear"), w.texts().map { it.split(" ")[2] })
+        assertTrue(w.log("end").isEmpty())
     }
 
     @Test fun `the server says that somebody else has ended it`() = story { w ->

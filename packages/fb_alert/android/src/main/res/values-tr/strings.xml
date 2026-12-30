@@ -91,6 +91,7 @@
     <!-- Quick settings and app shortcuts -->
     <string name="fb_alert_tile_silent">Sessiz SOS</string>
     <string name="fb_alert_told">Haber verildi</string>
+    <string name="fb_alert_not_told">Yanıtın ulaşmadı</string>
     <string name="fb_alert_waiting">Bağlantı bekleniyor</string>
 
     <!-- The card on the lock screen -->

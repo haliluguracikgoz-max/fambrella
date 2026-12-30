@@ -32,6 +32,9 @@ internal data class Alert(
     val open: Boolean = true,
     /** A crash drill, which tells nobody. */
     val drill: Boolean = false,
+    val answer: Answer? = null,
+    /** Whoever is in danger knows that this person has seen it. */
+    val noticed: Boolean = false,
 ) {
     /**
      * In the order of urgency: first the person's own life, then somebody else's, then what is said to them.
@@ -57,10 +60,44 @@ internal data class Alert(
 
     enum class Phase { Ringing, Quiet, Answered }
 
+    /** What the person has pressed, and what became of it since when. [id] is the name of the button. */
+    data class Answer(val id: String, val reply: Reply, val since: Moment)
+
+    /** What became of an answer. */
+    sealed interface Reply {
+        data object Sending : Reply
+        data object Delivered : Reply
+
+        /** There is no connection right now; it goes out as soon as there is one. */
+        data object Waiting : Reply
+
+        /** The server did not want it, for example because it was too late. */
+        data class Refused(val message: String?) : Reply
+    }
+
     /** The envelope, read. */
     val message: Envelope? by lazy(LazyThreadSafetyMode.PUBLICATION) { Envelope.parse(envelope) }
     val data: JsonObject get() = message?.data ?: JsonObject(emptyMap())
     val waits: Boolean get() = phase != Phase.Answered
+
+    /** Whether there is anything about it that belongs into a notification. Whoever is on the way needs the map until the end. */
+    val matters: Boolean get() = waits || open || answer?.id == COMING
+
+    /** Whether an answer has been on the screen long enough. */
+    fun isRead(now: Moment): Boolean {
+        if (waits) return false
+        val answer = answer ?: return true
+        val stayMs = when {
+            answer.id == COMING -> return false
+            answer.reply == Reply.Sending -> 15_000L
+            // An SOS is offered, or a call back.
+            answer.id == HELP -> 60_000L
+            answer.id == HERE -> 20_000L
+            answer.reply == Reply.Delivered -> 2_500L
+            else -> 8_000L
+        }
+        return now - answer.since >= stayMs
+    }
 
     fun ringLeftMs(now: Moment): Long = if (phase == Phase.Ringing) ringMs - (now - since) else 0
 
@@ -84,10 +121,23 @@ internal data class Alert(
         put("phase", phase.name)
         put("open", open)
         put("drill", drill)
+        put("noticed", noticed)
+        put("answer", answer?.let { a ->
+            buildJsonObject {
+                put("id", a.id)
+                put("delivered", a.reply == Reply.Delivered)
+                put("since", a.since.toJson())
+            }
+        } ?: JsonNull)
     }
 
     companion object {
         private const val RING_MS = 60_000L
+
+        /** The buttons whose answer is more than an answer. */
+        const val COMING = "coming"
+        const val HELP = "help"
+        const val HERE = "here"
 
         fun parse(json: JsonObject): Alert? {
             return Alert(
@@ -100,6 +150,12 @@ internal data class Alert(
                 phase = Phase.entries.firstOrNull { it.name == json.text("phase") } ?: Phase.Quiet,
                 open = json.bool("open") ?: false,
                 drill = json.bool("drill") ?: false,
+                // What was not delivered yet waits in the queue of the core, also after a restart.
+                answer = json.obj("answer")?.let { a ->
+                    val reply = if (a.bool("delivered") == true) Reply.Delivered else Reply.Waiting
+                    Answer(a.text("id") ?: return@let null, reply, Moment.parse(a.obj("since")) ?: return@let null)
+                },
+                noticed = json.bool("noticed") ?: false,
             )
         }
 

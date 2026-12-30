@@ -46,7 +46,7 @@ internal object SosView {
             val reach = person?.reach ?: Reach.Unreached
             SosPerson(id, member?.name ?: person?.name.orEmpty(), if (reach == Reach.Unreached && sms) Reach.Sms else reach)
         }
-        val others = texted.filter { sms -> sms.memberId == null && setup.member(sms.phone) == null }
+        val others = texted.filter { sms -> sms.memberId !in order && setup.member(sms.phone) == null }
             .distinctBy { Phones.key(it.phone) }
             .map { SosPerson(null, it.name.ifBlank { it.phone }, Reach.Sms) }
         return family + others

@@ -7,8 +7,10 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import online.fambrella.alert.Moment
+import online.fambrella.alert.board.Alert.Answer
 import online.fambrella.alert.board.Alert.Kind
 import online.fambrella.alert.board.Alert.Phase
+import online.fambrella.alert.board.Alert.Reply
 import online.fambrella.core.int
 import online.fambrella.core.obj
 import online.fambrella.core.objects
@@ -58,14 +60,26 @@ internal data class AlertBoard(
     /** Whoever is in danger is somewhere else now. Nobody has to look up for that. */
     fun moved(key: String, data: JsonObject): AlertBoard = change(key) { it.moved(data) }
 
-    /** The person has answered. With [stays] it keeps its card, because there is something left to do on it. */
-    fun answered(key: String, stays: Boolean = false): AlertBoard = change(key) { it.copy(phase = Phase.Answered, open = it.open && stays) }
+    /** The person has pressed the answer [id]. The card stays until it has said what became of it. */
+    fun answered(key: String, id: String, now: Moment): AlertBoard =
+        change(key) { it.copy(phase = Phase.Answered, open = true, answer = Answer(id, Reply.Sending, now)) }
 
-    /** The person has turned the sound off, but not answered. */
-    fun silenced(key: String): AlertBoard = change(key) { if (it.phase == Phase.Ringing) it.copy(phase = Phase.Quiet) else it }
+    /** What became of the answer. */
+    fun replied(key: String, reply: Reply, now: Moment): AlertBoard =
+        change(key) { it.copy(answer = it.answer?.copy(reply = reply, since = now)) }
+
+    /** Answered on another device, or taken back. */
+    fun settled(key: String): AlertBoard = change(key) { it.copy(phase = Phase.Answered, open = false) }
+
+    /** The person has turned the sound off, but not answered. Not the countdown: without its end nobody would call for help. */
+    fun silenced(key: String): AlertBoard =
+        change(key) { if (it.phase == Phase.Ringing && it.kind != Kind.Crash) it.copy(phase = Phase.Quiet) else it }
 
     /** The person has put the card away. The notification stays. */
-    fun closed(key: String): AlertBoard = silenced(key).change(key) { it.copy(open = false) }
+    fun closed(key: String): AlertBoard = silenced(key).change(key) { if (it.kind == Kind.Crash) it else it.copy(open = false) }
+
+    /** Whoever is in danger is told that this person has seen it. */
+    fun noticed(key: String): AlertBoard = change(key) { it.copy(noticed = true) }
 
     /** The person wants to see this one. */
     fun picked(key: String): AlertBoard = if (this[key] == null) this else change(key) { it.copy(open = true) }.copy(topKey = key)
@@ -84,8 +98,8 @@ internal data class AlertBoard(
     /** Time has passed. */
     fun at(now: Moment): AlertBoard = with(
         alerts.map { if (it.phase == Phase.Ringing && it.ringLeftMs(now) <= 0) it.copy(phase = Phase.Quiet) else it }
-            .map { if (it.phase != Phase.Ringing && now - it.since >= it.ringMs + CARD_MS) it.copy(open = false) else it }
-            .filter { it.open || it.phase == Phase.Ringing || now - it.since < KEEP_MS },
+            .map { if (it.isRead(now) || it.phase != Phase.Ringing && now - it.since >= it.ringMs + CARD_MS) it.copy(open = false) else it }
+            .filter { it.open || it.phase == Phase.Ringing || now - it.since < it.keepMs },
     ).copy(ended = ended.filterValues { now - it < ENDED_MS })
 
     /** When [at] will change something again, or null. */
@@ -94,7 +108,8 @@ internal data class AlertBoard(
         listOfNotNull(
             alert.ringLeftMs(now).takeIf { alert.phase == Phase.Ringing },
             (alert.ringMs + CARD_MS - age).takeIf { alert.open && alert.phase != Phase.Ringing },
-            (KEEP_MS - age).takeIf { !alert.open },
+            READ_MS.takeIf { alert.open && !alert.waits && alert.answer?.id != Alert.COMING },
+            (alert.keepMs - age).takeIf { !alert.open },
         )
     }.minOrNull()?.coerceAtLeast(20)
 
@@ -128,6 +143,8 @@ internal data class AlertBoard(
         else -> old.waits || old.kind.danger
     }
 
+    private val Alert.keepMs: Long get() = if (kind.danger) DANGER_MS else KEEP_MS
+
     fun toJson(): JsonObject = buildJsonObject {
         put("v", 1)
         put("top", topKey?.let(::JsonPrimitive) ?: JsonNull)
@@ -141,6 +158,12 @@ internal data class AlertBoard(
 
         /** So long an alert is remembered, so that its next round is known as such. */
         const val KEEP_MS = 1_800_000L
+
+        /** The server ends an SOS after twelve hours; until then its end may come. */
+        const val DANGER_MS = 46_800_000L
+
+        /** How often it is checked whether an answer has been read. */
+        private const val READ_MS = 500L
 
         /** So long the end of one is remembered; the server gives up an alert earlier. */
         const val ENDED_MS = 3_600_000L

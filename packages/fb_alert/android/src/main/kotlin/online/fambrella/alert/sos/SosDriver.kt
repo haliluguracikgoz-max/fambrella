@@ -125,7 +125,7 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
             val next = when {
                 running == null -> SosRecord(
                     id = id ?: UUID.randomUUID().toString(), kind = kind, askedAt = asked, began = world.now(),
-                    note = note?.trim()?.take(NOTE)?.takeIf(String::isNotEmpty), point = world.place(),
+                    name = world.setup().myName, note = note?.trim()?.take(NOTE)?.takeIf(String::isNotEmpty), point = world.place(),
                 )
                 kind != SosKind.Sos -> running
                 else -> SosPlan.louder(running, asked, world.now()).let { if (it.note == null && note != null) it.copy(note = note.take(NOTE)) else it }
@@ -181,13 +181,21 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
         kick.trySend(Unit)
     }
 
-    /** Forgets everything, on sign-out. */
+    /** This phone is signed out. An SOS that runs goes on, everything else is forgotten. */
     suspend fun clear() {
+        change { SosPlan.cutOff(it, world.setup(), world.now()) }
+        if (record.value?.over == false) return
         synchronized(this) { set(null) }
         saved = null
         search?.cancel()
         attempt { world.save(null) }
         world.awake(null, null)
+    }
+
+    /** All files of the app are gone; what goes on has to be written once more. */
+    fun writeAgain() {
+        saved = null
+        wake()
     }
 
     private suspend fun step(): Long? {

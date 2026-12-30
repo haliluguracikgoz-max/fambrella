@@ -64,15 +64,3 @@ internal sealed interface Press {
     data class Pick(val key: String) : Press
     data object Close : Press
 }
-
-/** What became of an answer. */
-internal sealed interface Reply {
-    data object Sending : Reply
-    data object Delivered : Reply
-
-    /** There is no connection right now; it goes out as soon as there is one. */
-    data object Waiting : Reply
-
-    /** The server did not want it, for example because it was too late. */
-    data class Refused(val message: String?) : Reply
-}

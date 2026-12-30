@@ -9,6 +9,7 @@ import kotlin.test.assertTrue
 import online.fambrella.alert.Moment
 import online.fambrella.alert.board.Alert.Kind
 import online.fambrella.alert.board.Alert.Phase
+import online.fambrella.alert.board.Alert.Reply
 import online.fambrella.core.Envelope
 import online.fambrella.core.LocPoint
 import online.fambrella.core.obj
@@ -59,15 +60,33 @@ class AlertBoardTest {
     @Test fun `a second emergency does not pull the card away from the first`() {
         val board = AlertBoard().arrived(sos("o1")).arrived(sos("o2"))
         assertEquals("sos:o1", board.top?.key)
-        assertEquals("sos:o2", board.answered("sos:o1").top?.key)
+        assertEquals("sos:o2", board.answered("sos:o1", Alert.COMING, now).top?.key)
         assertEquals("sos:o2", board.picked("sos:o2").top?.key)
     }
 
-    @Test fun `an answered emergency keeps its card for the call and the way, an answered siren goes`() {
-        val board = AlertBoard().arrived(siren()).arrived(sos()).answered("sos:o1", stays = true)
+    @Test fun `an answered emergency keeps its card for the call and the way, an answered siren only for a call back`() {
+        var board = AlertBoard().arrived(siren()).arrived(sos()).answered("sos:o1", Alert.COMING, now)
         assertEquals("siren:s1", board.top?.key)
-        assertEquals("sos:o1", board.answered("siren:s1").top?.key)
-        assertNull(AlertBoard().arrived(siren()).answered("siren:s1").top)
+        board = pass(board.answered("siren:s1", Alert.HERE, now), 2).replied("siren:s1", Reply.Delivered, now)
+        assertEquals("siren:s1", pass(board, 19).top?.key)
+        board = pass(board, 1)
+        assertEquals("sos:o1", board.top?.key)
+        assertEquals("sos:o1", pass(board, 300).top?.key)
+        assertFalse(board["siren:s1"]!!.matters)
+        assertTrue(board["sos:o1"]!!.matters)
+    }
+
+    @Test fun `an answer stays long enough to be read, bad news a little longer`() {
+        fun after(id: String, reply: Reply, seconds: Int): Alert? {
+            val board = AlertBoard().arrived(alert("checkin.ask", """{"checkinId":"c","level":2}""")).answered("question:c", id, now)
+            return pass(board.replied("question:c", reply, now), seconds).top
+        }
+        assertNotNull(after("ok", Reply.Delivered, 2))
+        assertNull(after("ok", Reply.Delivered, 3))
+        assertNotNull(after("ok", Reply.Waiting, 7))
+        assertNull(after("ok", Reply.Refused("Süre doldu"), 8))
+        // It offers an SOS.
+        assertNotNull(after(Alert.HELP, Reply.Delivered, 59))
     }
 
     @Test fun `the next round of a siren rings again, but not for somebody who has answered`() {
@@ -75,7 +94,7 @@ class AlertBoardTest {
         assertNull(board.sounding)
         board = pass(board, 59).arrived(siren())
         assertNotNull(board.sounding)
-        board = pass(board.answered("siren:s1"), 120).arrived(siren())
+        board = pass(board.answered("siren:s1", Alert.HERE, now), 120).arrived(siren())
         assertNull(board.sounding)
         assertNull(board.top)
     }
@@ -99,20 +118,21 @@ class AlertBoardTest {
     }
 
     @Test fun `a silent SOS that is made loud rings, also for those who were already on their way`() {
-        var board = AlertBoard().arrived(alert("sos.start", """{"sosId":"o1","kind":"silent"}""")).answered("sos:o1")
+        var board = AlertBoard().arrived(alert("sos.start", """{"sosId":"o1","kind":"silent"}""")).settled("sos:o1")
         board = board.arrived(sos("o1"))
         assertEquals("sos:o1", board.sounding?.key)
     }
 
     @Test fun `whoever is on the way hears it when the person in danger calls again`() {
-        val board = AlertBoard().arrived(sos()).answered("sos:o1", stays = true).arrived(sos())
+        val board = AlertBoard().arrived(sos()).answered("sos:o1", Alert.COMING, now).arrived(sos())
         assertEquals("sos:o1", board.sounding?.key)
         assertEquals(true, board.top?.waits)
+        assertNull(board.top?.answer)
     }
 
     @Test fun `a place without a name takes the old name away`() {
         val point = """{"at":"2026-12-30T18:42:00.000Z","lat":41.05,"lng":29.01,"accuracy":20}"""
-        var board = AlertBoard().arrived(sos(more = ""","place":"Okul"""")).answered("sos:o1", stays = true)
+        var board = AlertBoard().arrived(sos(more = ""","place":"Okul"""")).answered("sos:o1", Alert.COMING, now)
         assertEquals("Okul", board["sos:o1"]?.data?.text("place"))
         board = board.moved("sos:o1", parseJsonObject("""{"sosId":"o1","point":$point,"place":null}""")!!)
         assertNull(board["sos:o1"]?.data?.text("place"))
@@ -187,20 +207,35 @@ class AlertBoardTest {
     }
 
     @Test fun `it is still there after a restart`() {
-        val board = AlertBoard().arrived(siren()).arrived(sos()).answered("sos:o1")
+        val board = AlertBoard().arrived(siren()).arrived(sos()).noticed("sos:o1")
+            .answered("sos:o1", Alert.COMING, now).replied("sos:o1", Reply.Delivered, now)
         val again = AlertBoard.parse(board.toJson())
         assertEquals(board, again)
         assertEquals("siren:s1", again.sounding?.key)
         // The phone was off for a while: the time to ring is over.
         assertNull(again.at(Moment(2, 100, now.wallMs + 90_000)).sounding)
         assertEquals(AlertBoard(), AlertBoard.parse(null))
+        // An answer that was still on its way waits in the queue of the core.
+        val sending = AlertBoard().arrived(siren()).answered("siren:s1", Alert.HERE, now)
+        assertEquals(Reply.Waiting, AlertBoard.parse(sending.toJson())["siren:s1"]?.answer?.reply)
     }
 
     @Test fun `a crash countdown leaves no card behind when the person says that all is well`() {
         val board = AlertBoard().arrived(Alert.crash(30, drill = true, now))
         assertEquals(30_000L, board.sounding?.ringLeftMs(now))
-        assertNull(board.answered(Alert.CRASH).top)
         assertFalse(board.without(Alert.CRASH).alerts.any())
+    }
+
+    @Test fun `only an answer ends the countdown after a crash, not the volume keys or the way back`() {
+        val board = AlertBoard().arrived(Alert.crash(30, drill = false, now))
+        assertEquals(board, board.silenced(Alert.CRASH))
+        assertEquals(board, board.closed(Alert.CRASH))
+    }
+
+    @Test fun `an emergency is remembered until the server ends it, a siren for its three rounds`() {
+        val board = pass(AlertBoard().arrived(sos()).arrived(siren()), 3600)
+        assertEquals(listOf("sos:o1"), board.alerts.map { it.key })
+        assertTrue(pass(board, 12 * 3600).alerts.isEmpty())
     }
 
     @Test fun `ringing has an end even if the server asks for hours`() {

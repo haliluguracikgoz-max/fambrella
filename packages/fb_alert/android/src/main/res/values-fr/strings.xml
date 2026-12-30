@@ -97,6 +97,7 @@
     <!-- Quick settings and app shortcuts -->
     <string name="fb_alert_tile_silent">SOS silencieux</string>
     <string name="fb_alert_told">Envoyé</string>
+    <string name="fb_alert_not_told">Votre réponse n\'est pas arrivée</string>
     <string name="fb_alert_waiting">En attente de connexion</string>
 
     <!-- The card on the lock screen -->
