@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:fb_core/fb_core.dart';
 import 'package:flutter/services.dart';
@@ -56,7 +57,7 @@ void main() {
         'sms': 'unavailable',
         'notifications': 'ok',
         'somethingNew': 'ok',
-        'motion': 'whoKnows',
+        'unused': 'whoKnows',
       }),
     );
     expect(await FbCore.instance.protection(), {
@@ -64,6 +65,33 @@ void main() {
       Guard.battery: GuardState.missing,
       Guard.sms: GuardState.unavailable,
     });
+  });
+
+  test('guards and link reasons have the same names in Kotlin', () {
+    final kotlin = File(
+      'android/src/main/kotlin/online/fambrella/core/FbCoreApi.kt',
+    ).readAsStringSync();
+    Set<String> ids(String name) {
+      final body = kotlin.split('enum class $name(').last.split('\n}').first;
+      return {
+        for (final m in RegExp(
+          r'^\s+\w+\("(\w+)"\)',
+          multiLine: true,
+        ).allMatches(body))
+          m.group(1)!,
+      };
+    }
+
+    expect(ids('Guard'), Guard.values.map((g) => g.name).toSet());
+    expect(ids('LinkReason'), LinkReason.values.map((r) => r.name).toSet());
+  });
+
+  test('the open page goes over as it is, also when there is none', () async {
+    answer((_) => null);
+    await FbCore.instance.setOpenLink('/chat/1');
+    await FbCore.instance.setOpenLink(null);
+    expect(calls.map((c) => c.method).toSet(), {'setOpenLink'});
+    expect(calls.map((c) => c.arguments), ['/chat/1', null]);
   });
 
   test('events are read by kind and unknown ones are ignored', () {

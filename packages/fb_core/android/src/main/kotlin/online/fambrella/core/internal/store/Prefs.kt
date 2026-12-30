@@ -1,0 +1,116 @@
+package online.fambrella.core.internal.store
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import online.fambrella.core.internal.PhoneState
+
+/**
+ * The few plain values that are needed at once when the process starts, before the encrypted storage is open, or
+ * that are written often. Nothing personal: language, times, counters.
+ */
+internal class Prefs(context: Context) {
+    /** [context] has to be the one whose storage can be read before the first unlock. */
+    private val p: SharedPreferences = context.getSharedPreferences("fb_core", Context.MODE_PRIVATE)
+
+    /** The language chosen in the app, or null before the first sign-in. */
+    var lang: String?
+        get() = p.getString("lang", null)
+        set(value) = p.edit { putString("lang", value) }
+
+    /** Whether the service should run. The session itself is encrypted and takes a moment longer to read. */
+    var signedIn: Boolean
+        get() = p.getBoolean("signedIn", false)
+        set(value) = p.edit { putBoolean("signedIn", value) }
+
+    /** Whether the person has stopped the protection. */
+    var paused: Boolean
+        get() = p.getBoolean("paused", false)
+        set(value) = p.edit { putBoolean("paused", value) }
+
+    /** Whether an SOS interrupts that right now. */
+    var interrupted: Boolean
+        get() = p.getBoolean("interrupted", false)
+        set(value) = p.edit { putBoolean("interrupted", value) }
+
+    /** Number of the channels that may pass Do Not Disturb. A new number makes new channels. */
+    var urgentChannels: Int
+        get() = p.getInt("urgentChannels", 1)
+        set(value) = p.edit { putInt("urgentChannels", value) }
+
+    /** Whether we were allowed to pass Do Not Disturb when the channels were last made. */
+    var mayPass: Boolean
+        get() = p.getBoolean("mayPass", false)
+        set(value) = p.edit { putBoolean("mayPass", value) }
+
+    /** The last comparison with the server's clock: server, wall, since start, start number. */
+    var clock: List<Long>?
+        get() = p.getString("clock", null)?.split(' ')?.mapNotNull(String::toLongOrNull)?.takeIf { it.size == 4 }
+        set(value) = p.edit { putString("clock", value?.joinToString(" ")) }
+
+    /** Interval per kind of network, as text. */
+    var keepalive: String?
+        get() = p.getString("keepalive", null)
+        set(value) = p.edit { putString("keepalive", value) }
+
+    /** When the server was last heard, on its own clock. */
+    var heardAt: Long
+        get() = p.getLong("heardAt", 0)
+        set(value) = p.edit { putLong("heardAt", value) }
+
+    /** When the person last did something with the phone, on the server's clock. */
+    var activityAt: Long
+        get() = p.getLong("activityAt", 0)
+        set(value) = p.edit { putLong("activityAt", value) }
+
+    /** When this process last knew that it was alive: since start, and the number of that start. */
+    var aliveAt: Long
+        get() = p.getLong("aliveAt", 0)
+        set(value) = p.edit { putLong("aliveAt", value) }
+
+    var aliveBoot: Int
+        get() = p.getInt("aliveBoot", -1)
+        set(value) = p.edit { putInt("aliveBoot", value) }
+
+    /** The ids of every SOS that has grown out of a call for help, see [online.fambrella.core.internal.queue.sosIdOfHelp]. */
+    var helped: Set<String>
+        get() = p.getStringSet("helped", null)?.toSet().orEmpty()
+        set(value) = p.edit { putStringSet("helped", value) }
+
+    /** The [PhoneState.generation] whose notifications are on the screen. */
+    var generation: String?
+        get() = p.getString("generation", null)
+        set(value) = p.edit { putString("generation", value) }
+
+    /** When the app was last ended for a long time although it should have run. */
+    var endedAt: Long
+        get() = p.getLong("endedAt", 0)
+        set(value) = p.edit { putLong("endedAt", value) }
+
+    /** When the person was last sent to the page of the phone's maker. */
+    var makerVisitedAt: Long
+        get() = p.getLong("makerVisitedAt", 0)
+        set(value) = p.edit { putLong("makerVisitedAt", value) }
+
+    /** Permissions for which Android shows no dialog any more. */
+    var refused: Set<String>
+        get() = p.getStringSet("refused", null)?.toSet().orEmpty()
+        set(value) = p.edit { putStringSet("refused", value) }
+
+    /** When the person was last told that the service does not run. */
+    var stoppedToldAt: Long
+        get() = p.getLong("stoppedToldAt", 0)
+        set(value) = p.edit { putLong("stoppedToldAt", value) }
+
+    /** Forgets everything about the person; what is known about the phone stays. */
+    fun clearPersonal() = p.edit {
+        remove("lang")
+        remove("signedIn")
+        remove("paused")
+        remove("interrupted")
+        remove("heardAt")
+        remove("activityAt")
+        remove("helped")
+        remove("stoppedToldAt")
+    }
+}
