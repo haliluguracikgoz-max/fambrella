@@ -19,9 +19,9 @@ TodayItem dose(
   status: status,
   title: name,
   detail: '1 kapsül, tok karnına',
-  actions: (_) => [
-    FbButton('Aldım', dense: true, expand: false, onPressed: onTaken ?? () {}),
-    FbButton.quiet('10 dk ertele', dense: true, onPressed: () {}),
+  actions: [
+    TodayAction('Aldım', onPressed: onTaken ?? () {}),
+    TodayAction('10 dk ertele', onPressed: () {}),
   ],
 );
 
@@ -41,8 +41,12 @@ TodayItem event(
   people: people,
 );
 
-TodayItem birthday(String title) =>
-    TodayItem(id: 'event-$title', icon: FbIcons.cake, title: title);
+TodayItem birthday(String title, {Member? person}) => TodayItem(
+  id: 'event-$title',
+  icon: FbIcons.cake,
+  title: title,
+  person: person,
+);
 
 TodayItem task(
   String title, {
@@ -65,14 +69,15 @@ TodayItem trip(String title) => TodayItem(
   detail: '12 dk sonra varış',
 );
 
-TodayItem question(String title) => TodayItem(
+TodayItem question(String title, {List<Member> from = const []}) => TodayItem(
   id: 'question',
   status: TodayStatus.due,
   icon: FbIcons.handWaving,
   title: title,
-  actions: (_) => [
-    FbButton('İyiyim', dense: true, expand: false, onPressed: () {}),
-    FbButton.quiet('Yardım lazım', dense: true, onPressed: () {}),
+  people: from,
+  actions: [
+    TodayAction('İyiyim', onPressed: () {}),
+    TodayAction('Yardım lazım', onPressed: () {}),
   ],
 );
 

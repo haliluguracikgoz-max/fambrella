@@ -76,7 +76,9 @@ function variants(message) {
 }
 
 const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const bare = (part) => part.replaceAll('’', "'").replace(/<[^>]+>/g, '');
+
+/** Without marks for links, with straight apostrophes and ordinary spaces. */
+const bare = (part) => part.replace(/<[^>]+>/g, '').replaceAll('’', "'").replaceAll('\u00A0', ' ');
 
 /** A sentence as a pattern. Without two letters of its own it would fit everything, so it does not count. */
 function pattern(parts) {
@@ -96,7 +98,7 @@ function appWords() {
   const native = globSync(['packages/*/android/src/main/res/values/strings.xml', 'wear/app/src/main/res/values/strings.xml'], { cwd: ROOT });
   for (const file of native) {
     for (const [, value] of readFileSync(join(ROOT, file), 'utf8').matchAll(/<(?:string|item)\b[^>]*>([\s\S]*?)<\/(?:string|item)>/g)) {
-      const text = value.replaceAll("\\'", "'").replaceAll('&amp;', '&').replaceAll('&lt;', '<');
+      const text = value.replace(/\\u([0-9a-fA-F]{4})/g, (_, code) => String.fromCharCode(parseInt(code, 16))).replace(/\\(['"])/g, '$1').replaceAll('&amp;', '&').replaceAll('&lt;', '<');
       words.push(...pattern(text.split(/%(?:\d+\$)?[sd]/).flatMap((part, index) => (index ? [null, part] : [part]))));
     }
   }
@@ -108,7 +110,7 @@ function check({ strict }) {
   const missing = [];
   const rows = [];
   const words = appWords();
-  const known = (word) => PHONE.includes(word) || words.some((one) => one.test(word.replaceAll('’', "'")));
+  const known = (word) => PHONE.includes(word) || words.some((one) => one.test(bare(word)));
 
   for (const file of readdirSync(CONSOLE).filter((name) => name.endsWith('.md')).sort()) {
     const content = readFileSync(join(CONSOLE, file), 'utf8');

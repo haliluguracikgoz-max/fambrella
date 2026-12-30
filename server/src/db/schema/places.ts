@@ -15,7 +15,11 @@ import { at, choice, id, oneOf } from '../columns.ts';
 import { families, members } from './families.ts';
 
 export const PLACE_KINDS = ['home', 'school', 'work', 'other'] as const;
+export type PlaceKind = (typeof PLACE_KINDS)[number];
 export const PLACE_EVENT_KINDS = ['arrive', 'leave'] as const;
+/** How somebody moves, as far as it matters for the question whether they stay. */
+export const PACES = ['still', 'on_foot', 'unknown', 'parked', 'driving'] as const;
+export type Pace = (typeof PACES)[number];
 
 export const places = pgTable(
   'places',
@@ -32,6 +36,8 @@ export const places = pgTable(
     createdBy: uuid('created_by').references(() => members.id, { onDelete: 'set null' }),
     createdAt: at('created_at').notNull(),
     updatedAt: at('updated_at').notNull(),
+    /** When the circle was moved or resized. What was recorded before says nothing about arriving or leaving. */
+    movedAt: at('moved_at'),
   },
   (t) => [
     index('places_family_idx').on(t.familyId),
@@ -65,7 +71,7 @@ export const placeAlerts = pgTable(
   ],
 );
 
-/** A stay at a place. The open one (`leftAt` null) is where the member is now. */
+/** A stay at a place, as `modules/places/stay.ts` explains it. The open one (`leftAt` null) is where the member is now. */
 export const placeVisits = pgTable(
   'place_visits',
   {
@@ -77,9 +83,15 @@ export const placeVisits = pgTable(
       .notNull()
       .references(() => members.id, { onDelete: 'cascade' }),
     enteredAt: at('entered_at').notNull(),
+    /** Null as long as they may only be passing by. */
+    confirmedAt: at('confirmed_at'),
     leftAt: at('left_at'),
-    /** Fixes in a row that were outside, so that jitter at the edge does not end the stay. */
-    outsideCount: integer('outside_count').notNull().default(0),
+    awayAt: at('away_at'),
+    insideAt: at('inside_at').notNull(),
+    pace: choice('pace', PACES).notNull(),
+    restAt: at('rest_at').notNull(),
+    outsideAt: at('outside_at'),
+    outsideWeight: integer('outside_weight').notNull(),
   },
   (t) => [
     uniqueIndex('place_visits_open_key')
@@ -87,8 +99,19 @@ export const placeVisits = pgTable(
       .where(sql`${t.leftAt} is null`),
     index('place_visits_member_idx').on(t.memberId, t.enteredAt.desc()),
     index('place_visits_place_idx').on(t.placeId),
+    index('place_visits_left_idx').on(t.leftAt),
+    oneOf('place_visits_pace_check', t.pace, PACES),
   ],
 );
+export type PlaceVisitRow = typeof placeVisits.$inferSelect;
+
+/** How far the positions of a member were looked at. Whoever looks holds the row, so that nothing counts twice. */
+export const placeProgress = pgTable('place_progress', {
+  memberId: uuid('member_id')
+    .primaryKey()
+    .references(() => members.id, { onDelete: 'cascade' }),
+  seenAt: at('seen_at').notNull(),
+});
 
 export const placeEvents = pgTable(
   'place_events',
@@ -105,8 +128,9 @@ export const placeEvents = pgTable(
       .references(() => members.id, { onDelete: 'cascade' }),
     kind: choice('kind', PLACE_EVENT_KINDS).notNull(),
     at: at('at').notNull(),
-    /** Members who could see the exact position then. */
+    /** The member, and whoever could see the exact position then. */
     visibleTo: uuid('visible_to').array().notNull(),
+    createdAt: at('created_at').notNull(),
   },
   (t) => [
     uniqueIndex('place_events_once_key').on(t.memberId, t.placeId, t.kind, t.at),

@@ -73,7 +73,7 @@ Role = 'owner'|'admin'|'adult'|'elder'|'child'|'caregiver'
 Presence = {
   state: 'ok'|'low_battery'|'unreachable'|'off'|'paused'|'sos', lastSeenAt,    // 'unreachable' also for somebody without a signed-in device; 'paused': protection stopped by the person; 'sos' only for those who may know of it
   battery: { pct, charging } | null, ringer: 'normal'|'vibrate'|'silent'|'total_silence'|null,
-  place: { id, name, kind, since } | null      // only if the caller may see the member precisely
+  place: { id, name, kind, since } | null      // only if the caller may see the member precisely; since: not before they could
 }
 ```
 
@@ -104,11 +104,12 @@ Types: `family.changed`, `member.changed`, `safety.changed`, `presence.changed {
 
 - `GET /families/:fid/feed?memberId=` → `FeedEntry = { id, at, type, actorId, subjectId, data }`, already filtered for the caller, newest first by the time it happened, also when a phone could report it only later. The types are listed below. The answer also has `people: [{ id, name, colorIndex }]`: who is mentioned in these entries but has left the family.
 - `GET /notifications`, `POST /notifications/read {upTo}`; `GET/PUT /families/:fid/notification-prefs` `{ arrivals, battery, moods, chat, calendar, lists, meds, family: boolean }`. `arrivals` also covers trips, `battery` also phone-off and unreachable, `family` also joining, leaving and an "İyiyim" nobody asked for. SOS, sirens, questions and their answers, safety timers and a new sign-in have no choice. Reminders of one's own (`reminders`) are not affected.
-- `GET /families/:fid/plan` → `{ plan, until, limits: { historyDays }, canManage }`; `POST /billing/google/verify` `{familyId, productId, purchaseToken}`.
+- `GET /families/:fid/plan` → `{ plan, renews, buyerId, limits: { historyDays }, canManage }`. `renews` is false once the buyer has cancelled, `buyerId` the member whose subscription it is (null for a plan nobody bought).
+- `POST /billing/google` `{familyId, purchase, signature}` → the same as `GET …/plan`. `purchase` is Google's own text about the purchase, exactly as the phone has it (`originalJson`), `signature` Google's signature on it. **We ask nobody else**: the server checks the signature with the public key of our app (`PLAY_PUBLIC_KEY`, from the Play Console), so there is no Google Cloud project and no key that opens anything. It counts only for our package, the product `family_plus` and a purchase that is paid, and when it was bought for this family (the app gives Google a hash of the family id as `obfuscatedAccountId`; another family of the same buyer only when the buyer moves it there, then the old one loses it). 422 `purchase_invalid` otherwise. The phone of the buyer proves it again at every start and once a day, and a plan counts for 40 days after the last proof; only after the first 200 does the app confirm (acknowledge) the purchase to Google. With `purchase: null` the buyer's phone says that Google Play no longer has one: the plan ends, with the days of grace for the history.
 
 ### What is in the feed
 
-Only what a family would want to read in the evening. The module that writes an entry names who may see it at that moment, and the feed shows it to them for as long as they are in the family. So an arrival stays hidden from somebody who could not see the person then, and nobody sees what happened before they joined. `data` holds names as they were, so an entry still reads right when the thing is renamed or gone. `subjectId` is the person it is about, `actorId` who did it.
+Only what a family would want to read in the evening. The module that writes an entry names who may see it at that moment, and the feed shows it to them for as long as they are in the family. So an arrival stays hidden from somebody who could not see the person then, and nobody sees what happened before they joined. `data` holds names as they were, so an entry still reads right when the thing is renamed or gone. `at` is when it happened, also when a phone told of it later. `subjectId` is the person it is about, `actorId` who did it.
 
 | Type | Data | Who sees it |
 |---|---|---|
@@ -116,7 +117,7 @@ Only what a family would want to read in the evening. The module that writes an 
 | `member.role` | `{ role }` | family |
 | `place.added` | `{ placeId, name, kind }` | family |
 | `place.arrived`, `place.left` | `{ placeId, name, kind }` | who could see the person exactly |
-| `trip.started`, `trip.arrived`, `trip.ended` | `{ tripId, name }` | traveller, followers |
+| `trip.started`, `trip.arrived`, `trip.ended` | `{ tripId, name }`, `ended` also `by: 'traveller'\|'nobody'\|'time'`; `name` is null for a point on the map without one | traveller, followers |
 | `checkin.ok` | `{ checkinId, note }`; `checkinId` is null for an "İyiyim" nobody asked for | that one: family; an answer: who asked, was asked or was told |
 | `checkin.help` | `{ checkinId, note }` | who asked, was asked or was told |
 | `checkin.unanswered` | `{ checkinId, kind, reachable }`, written in step 3 | who asked, was asked or was told; from step 4 on the family |
