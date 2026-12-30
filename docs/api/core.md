@@ -98,7 +98,7 @@ Towards the new member everybody starts with the most careful mode they have tow
 WsEvent = { id, type, familyId: string|null, at, data }   // null: about the person, for example a new sign-in
 ```
 
-Types: `family.changed`, `member.changed`, `presence.changed {memberId, presence}`, `location.updated` (one item of `GET /locations`: `{memberId, point, approximate, radiusM}`), `share.changed`, `place.changed`, `place.event`, `trip.changed`, `timer.changed`, `checkin.changed`, `sos.changed`, `siren.changed`, `chat.message {message}`, `chat.status {conversationId, memberId, deliveredUpTo, readUpTo}`, `chat.typing {conversationId, memberId}`, `med.changed`, `calendar.changed`, `list.changed {listId}`, `mood.changed`, `feed.added {entry}`, `feed.changed` (an entry was taken back), `notification.added`, `plan.changed`. Unless data is shown it is `{ id, memberId }`: what changed and, if it belongs to a person, whose; the client fetches it. Every message goes only to those who may see the thing itself.
+Types: `family.changed`, `member.changed`, `safety.changed`, `presence.changed {memberId, presence}`, `location.updated` (one item of `GET /locations`: `{memberId, point, approximate, radiusM}`), `share.changed`, `place.changed`, `place.event`, `trip.changed`, `timer.changed`, `checkin.changed`, `sos.changed`, `siren.changed`, `chat.message {message}`, `chat.status {conversationId, memberId, deliveredUpTo, readUpTo}`, `chat.typing {conversationId, memberId}`, `med.changed`, `calendar.changed`, `list.changed {listId}`, `mood.changed`, `feed.added {entry}`, `feed.changed` (an entry was taken back), `notification.added`, `plan.changed`. Unless data is shown it is `{ id, memberId }`: what changed and, if it belongs to a person, whose; the client fetches it. Every message goes only to those who may see the thing itself.
 
 ## Feed, notifications, plan
 
@@ -120,11 +120,12 @@ Only what a family would want to read in the evening. The module that writes an 
 | `checkin.ok` | `{ checkinId, note }`; `checkinId` is null for an "İyiyim" nobody asked for | that one: family; an answer: who asked, was asked or was told |
 | `checkin.help` | `{ checkinId, note }` | who asked, was asked or was told |
 | `checkin.unanswered` | `{ checkinId, kind, reachable }`, written in step 3 | who asked, was asked or was told; from step 4 on the family |
+| `checkin.settled` | `{ checkinId, kind, reachable }`: `actorId` says they have talked to `subjectId`, who has not answered | family, so that nobody can silence a question unnoticed |
 | `sos.started` | `{ sosId, kind, place }` | family; a silent one only who was meant to get it, and never the person in danger, whose phone somebody else may be holding |
 | `sos.ended` | `{ sosId, kind, reason, endedBy }` | the same |
 | `siren.rung` | `{ sirenId, message, answered: boolean }`, one per person, written when it is over | sender, target |
 | `timer.alerted`, `timer.done` | `{ timerId, note }`; `done` only after an alert | the person, those who were alerted |
-| `phone.off`, `phone.on` | `{ pct }` | family |
+| `phone.off`, `phone.on` | `{ pct }`; `off` 5 minutes after the last word, because a restart sends the same one, `on` only after it | family |
 | `dose.missed`, `dose.late` | `{ doseId, medId, name, dueAt }` | who may see the medicines |
 | `med.low` | `{ medId, name, daysLeft }` | who may see the medicines |
 | `mood.set` | `{ day, level, note }`, one per day, changed in place | family |
