@@ -12,6 +12,7 @@ import { load, themed, inner, write, problems, tokens, num } from './lib/svg.mjs
 import { render, png, ico, save, outputs } from './lib/raster.mjs';
 import { vectorDrawable } from './lib/vector-drawable.mjs';
 import { banner, languages } from './lib/banner.mjs';
+import { overview } from './lib/overview.mjs';
 import { explorationSheet } from './explorations/sheet.mjs';
 import { finalMark, SMALL } from './explorations/marks.mjs';
 
@@ -197,6 +198,8 @@ steps.explorations = () => {
   }
   save('explorations/sheet.png', png(render(explorationSheet(), 2000), { opaque: true }));
 };
+
+steps.sheet = () => save('sheet.png', png(render(overview(), 2400), { opaque: true }));
 
 const asked = process.argv.slice(2);
 const check = asked[0] === 'check';
