@@ -6,7 +6,7 @@ export const GERMAN = {
   // buttons
   'Report': 'Melden', 'Call 112': '112 anrufen', 'Report anyway': 'Trotzdem melden', 'Block': 'Blockieren', 'Cancel': 'Abbrechen',
   'Add your home to the map': 'Zuhause auf der Karte hinzufügen', 'Taken': 'Genommen', 'In 10 min': 'In 10 Min.', 'Invite somebody': 'Jemanden einladen',
-  'Prepare the invitation': 'Einladung vorbereiten', 'Send the invitation': 'Einladung senden', 'Sign it out': 'Abmelden', 'It was me': 'Das war ich', 'Get Plus': 'Plus holen',
+  'Prepare the invitation': 'Einladung vorbereiten', 'Send the invitation': 'Einladung senden', 'Sign it out': 'Abmelden', 'It was me': 'Das war ich',
   'Hand over to Mehmet': 'An Mehmet übergeben', 'Delete the family too': 'Familie auch löschen', 'Delete my account': 'Mein Konto löschen', 'Not now': 'Jetzt nicht', 'I agree': 'Ich stimme zu',
   'Add a medicine': 'Medikament hinzufügen', 'Call': 'Anrufen', 'Add this medicine': 'Medikament hinzufügen', 'Message': 'Nachricht', 'Share again': 'Wieder teilen', 'Switch it on': 'Einschalten',
   'Share approximately until tonight': 'Bis heute Abend ungefähr teilen', 'Switch off for 1 hour': 'Für 1 Stunde ausschalten', 'Right here': 'Genau hier', 'Set off': 'Losgehen', 'End the trip': 'Weg beenden', 'Siren': 'Sirene',

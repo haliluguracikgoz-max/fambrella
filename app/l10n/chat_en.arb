@@ -186,7 +186,7 @@
   "chatReportAboutPhoto": "The photo",
   "chatDangerTitle": "Nobody reads this right away",
   "chatDangerBody": "If somebody is in danger right now, call for help first.",
-  "chatDangerCall": "{number, select, other{Call {number}}}",
+  "chatDangerCall": "Emergency call {number}",
   "@chatDangerCall": {
     "description": "{number} is the emergency number of the country."
   },

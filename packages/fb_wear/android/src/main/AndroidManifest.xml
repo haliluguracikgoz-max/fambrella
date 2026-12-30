@@ -11,5 +11,32 @@
                 android:name="online.fambrella.wear.FbWearInitializer"
                 android:value="androidx.startup" />
         </provider>
+
+        <!-- Everything a watch sends, see wear/PROTOCOL.md. The service itself lets nobody in but Google Play services. -->
+        <service
+            android:name="online.fambrella.wear.WatchListener"
+            android:directBootAware="true"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" />
+                <data android:host="*" />
+                <data android:path="/refresh" />
+                <data android:path="/ok" />
+                <data android:path="/ask" />
+                <data android:path="/answer" />
+                <data android:path="/sos/start" />
+                <data android:path="/sos/end" />
+                <data android:path="/siren/answer" />
+                <data android:path="/open" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.CAPABILITY_CHANGED" />
+                <data android:scheme="wear" />
+                <data android:host="*" />
+                <data android:path="/fambrella_watch" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

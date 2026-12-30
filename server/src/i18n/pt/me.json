@@ -1,1 +1,4 @@
-{}
+{
+  "mainTitle": "Seu aparelho principal mudou",
+  "main": "Agora sua localização vem do {model}. Se não foi você, confira seus aparelhos."
+}

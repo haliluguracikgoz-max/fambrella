@@ -10,11 +10,19 @@ void main() {
 
   tearDown(() => messenger.setMockMethodCallHandler(methods, null));
 
-  test('an unknown answer counts as no watch', () async {
-    String? answer = 'connected';
+  test('knows every answer, and an unknown one counts as no watch', () async {
+    String? answer;
     messenger.setMockMethodCallHandler(methods, (_) async => answer);
-    expect(await FbWear.instance.state(), WatchState.connected);
-    answer = 'something new';
-    expect(await FbWear.instance.state(), WatchState.none);
+    for (final (name, state) in [
+      ('none', WatchState.none),
+      ('appMissing', WatchState.appMissing),
+      ('away', WatchState.away),
+      ('connected', WatchState.connected),
+      ('something new', WatchState.none),
+      (null, WatchState.none),
+    ]) {
+      answer = name;
+      expect(await FbWear.instance.state(), state, reason: '$name');
+    }
   });
 }

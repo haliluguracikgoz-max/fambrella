@@ -108,6 +108,7 @@ void main() {
         Links.home,
         Links.member('1'),
         Links.memberHistory('1'),
+        Links.person('1'),
         Links.sos('1'),
         Links.checkin('1'),
         Links.chat('1'),
