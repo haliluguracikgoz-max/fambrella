@@ -2,6 +2,8 @@ package online.fambrella.wear
 
 import android.content.Context
 import android.util.Log
+import java.time.Duration
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
@@ -10,6 +12,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import online.fambrella.core.AlertPort
 import online.fambrella.core.FbCoreApi
@@ -35,10 +39,15 @@ internal class WatchPhone(
     private val sos = WatchSos(core)
     private val requests = Requests(context, core, summary, alerts, sos, Opener(context, core))
 
+    /** The summary may have changed. */
     private val news = Channel<Unit>(Channel.CONFLATED)
+
+    /** There may be other photos, or some that can be loaded now. */
+    private val newFaces = Channel<Unit>(Channel.CONFLATED)
 
     /** Whether there is anybody to write for. Most people have no watch, and then nothing is written. */
     @Volatile private var anyWatch = false
+    private var lookedAt: Instant = Instant.EPOCH
     private var alert: AlertPort? = null
 
     fun start() {
@@ -57,22 +66,28 @@ internal class WatchPhone(
             }
         }
         for (flow in listOf(core.session, core.config, core.link, core.paused)) follow(flow) { news.trySend(Unit) }
+        follow(core.config) { newFaces.trySend(Unit) }
+        follow(core.link.map { it.connected }.distinctUntilChanged()) { connected -> if (connected) newFaces.trySend(Unit) }
         core.scope.launch(line) {
             look()
             news.consumeEach {
                 if (alert == null) alert = core.ports.alert?.also(::follow)
-                if (anyWatch) write()
+                // Right after a restart of the phone, Google's services may not know the watch yet.
+                if (!anyWatch && Duration.between(lookedAt, core.now()) >= LOOK_AGAIN) look()
+                if (anyWatch) awake { attempt("summary") { summary.write() } }
                 // Things that belong together often change one right after the other.
                 delay(TOGETHER_MS)
             }
         }
+        // Photos take their time. What happens meanwhile does not wait for them.
+        core.scope.launch(line) { newFaces.consumeEach { if (anyWatch) attempt("photos") { photos.write() } } }
         // Android runs this after the last plugin has started.
         core.scope.launch(Dispatchers.Main) { news.trySend(Unit) }
     }
 
     /** A message from a watch. Returns at once: a call for help must not stand behind a question about the family. */
     fun received(node: String, path: String, bytes: ByteArray) {
-        anyWatch = true
+        found()
         core.scope.launch {
             awake {
                 core.service.wake("watch")
@@ -89,7 +104,6 @@ internal class WatchPhone(
         inOrder("alert") {
             alerts.catchUp()
             look()
-            news.trySend(Unit)
         }
     }
 
@@ -105,13 +119,16 @@ internal class WatchPhone(
     }
 
     private suspend fun look() {
-        anyWatch = watches.withApp().isNotEmpty()
+        lookedAt = core.now()
+        if (watches.withApp().isNotEmpty()) found() else anyWatch = false
     }
 
-    private suspend fun write() {
-        awake { attempt("summary") { summary.write() } }
-        // Photos take their time. What happens meanwhile does not wait for them.
-        core.scope.launch { attempt("photos") { photos.write() } }
+    /** There is a watch. One that is new gets everything. */
+    private fun found() {
+        if (anyWatch) return
+        anyWatch = true
+        news.trySend(Unit)
+        newFaces.trySend(Unit)
     }
 
     private fun follow(alert: AlertPort) {
@@ -142,5 +159,6 @@ internal class WatchPhone(
     private companion object {
         const val TOGETHER_MS = 150L
         const val AGAIN_MS = 5_000L
+        val LOOK_AGAIN: Duration = Duration.ofMinutes(10)
     }
 }

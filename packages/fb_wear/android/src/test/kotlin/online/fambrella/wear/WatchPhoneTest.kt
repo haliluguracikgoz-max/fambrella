@@ -109,6 +109,22 @@ class WatchPhoneTest {
     }
 
     @Test
+    fun `a watch that Google's services do not know yet right after a restart is found a little later`() = test {
+        watches.mine = emptyList()
+        phone()
+        watches.mine = listOf(Watch("w1", inReach = true))
+        repeat(9) {
+            advanceTimeBy(Duration.ofMinutes(1).toMillis())
+            core.link.value = LinkState(connected = true, since = START, heardAt = core.now())
+        }
+        assertEquals(0, writes())
+        advanceTimeBy(Duration.ofMinutes(1).toMillis())
+        core.link.value = LinkState(connected = true, since = START, heardAt = core.now())
+        settle()
+        assertEquals(1, writes())
+    }
+
+    @Test
     fun `while all is quiet it is written again just often enough that the watch does not call it old`() = test {
         phone()
         writes()
@@ -295,13 +311,23 @@ class WatchPhoneTest {
 
     @Test
     fun `a photo that cannot be loaded is left out and does not hold up anything`() = test {
-        core.faces = Album(emptyMap(), slow = 5_000)
+        val album = Album(emptyMap(), slow = 5_000).also { core.faces = it }
         core.config.value = withPhoto("https://example.com/1")
         phone()
         alert.startSos(SosKind.Sos, id = "s-1")
         settle()
         assertEquals("s-1", summary?.mySos?.sosId)
+        // Not at every sign of life of the server, but when the connection is back.
+        repeat(10) {
+            advanceTimeBy(60_000)
+            core.link.value = LinkState(connected = true, since = START, heardAt = core.now())
+        }
+        assertEquals(1, album.loaded)
+        core.link.value = LinkState(connected = false, since = core.now(), heardAt = core.now())
+        settle()
+        core.link.value = LinkState(connected = true, since = core.now(), heardAt = core.now())
         advanceTimeBy(60_000)
+        assertEquals(2, album.loaded)
         assertEquals(setOf("/summary"), watches.items.keys)
     }
 
@@ -330,10 +356,13 @@ class WatchPhoneTest {
 
     /** Photos of one colour. Everybody else is grey, like initials. */
     private class Album(private val photos: Map<String, Int>, private val slow: Long = 0) : Faces {
+        var loaded = 0
+
         override suspend fun cached(face: Face, sizePx: Int): Bitmap =
             Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888).apply { eraseColor(photos[face.photoUrl] ?: Color.GRAY) }
 
         override suspend fun load(face: Face, sizePx: Int, wait: Duration): Bitmap {
+            loaded++
             delay(slow)
             return cached(face, sizePx)
         }
