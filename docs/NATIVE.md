@@ -237,12 +237,12 @@ The processor of the virtual phone never sleeps, not even in forced Doze: `adb s
 You need a phone that nobody needs meanwhile and that has no other apps running, a cable, and a computer in the same Wi-Fi with this repository, Flutter and `adb`. The script does the measuring; you only move the phone.
 
 1. On the phone: *Settings, About phone*, tap *Build number* seven times. Then *Developer options, USB debugging* on. Connect the cable and allow the computer. `adb devices` shows one phone.
-2. On the computer, switch its own sleep off for three hours and find its address in the Wi-Fi with `ipconfig` (macOS: `ipconfig getifaddr en0`, Linux: `ip addr`), for example 192.168.1.20. When the firewall asks whether Node may be reached, allow it for the private network. The phone's browser must open `http://192.168.1.20:8788` once the script runs.
+2. On the computer, switch its own sleep off for three hours and find its address in the Wi-Fi with `ipconfig` (macOS: `ipconfig getifaddr en0`, Linux: `ip addr`), for example 192.168.1.20. When the firewall asks whether Node may be reached, allow it for the private network. The phone's browser must open `http://192.168.1.20:8798` once the script runs.
 3. Build and start, with your own address (on Windows in Git Bash):
    ```bash
    (cd packages/harness && flutter build apk --debug)
    APK=packages/harness/build/app/outputs/flutter-apk/app-debug.apk
-   SERVER=192.168.1.20:8788 node packages/harness/prove.mjs $APK setup field
+   SERVER=192.168.1.20:8798 node packages/harness/prove.mjs $APK setup field
    ```
 4. When the script asks for it: pull out the cable, switch the screen off, lay the phone on a table and press Enter. Do not touch the table either, movement ends the deep sleep. After 81 minutes the phone rings for a timer, after 90, 99 and 108 for an envelope and two sirens. Leave it alone every time.
 5. When it asks again, after about two hours: plug the cable in, unlock the phone and press Enter.

@@ -7,7 +7,7 @@
 //   node packages/harness/prove.mjs steps                                     what there is
 //
 // ADB_SERIAL chooses the phone, PROOF_DIR where the pictures go. "tidy" at the end puts the phone back in order.
-// A real phone needs SERVER=<address of this computer>:8788. "field" is only for one, see docs/NATIVE.md "Not proven yet".
+// A real phone needs SERVER=<address of this computer>:8798. "field" is only for one, see docs/NATIVE.md "Not proven yet".
 
 import { execFile, spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -19,10 +19,12 @@ import { fileURLToPath } from 'node:url';
 
 const APP = 'online.fambrella.harness';
 const HERE = dirname(fileURLToPath(import.meta.url));
-const PORT = process.env.PORT ?? '8788';
+// Not the usual 8788: the app itself may be on the same phone and look for a server there. Then both would push each
+// other off the line, and nobody could tell whose sounds and answers these are.
+const PORT = process.env.PORT ?? '8798';
 const OUT = process.env.PROOF_DIR ?? join(HERE, 'build', 'proof');
 const PIN = '2580';
-const SERVER = process.env.SERVER;
+const SERVER = process.env.SERVER ?? `10.0.2.2:${PORT}`;
 const [apk, ...wanted] = process.argv.slice(2);
 
 // ------------------------------------------------------------------------------------------------ the phone
@@ -37,7 +39,7 @@ const adb = (args, options = {}) =>
 const sh = (command) => adb(['shell', command]);
 const open = (path) => sh(`am start -W -a android.intent.action.VIEW -d 'fambrella://${path}' ${APP}`);
 const tell = (what, text) => sh(`am broadcast -n ${APP}/.CommandReceiver --es do ${what}${text ? ` --es text '${text}'` : ''}`);
-const signIn = () => open(`harness/configure${SERVER ? `/${SERVER}` : ''}`);
+const signIn = () => open(`harness/configure/${SERVER}`);
 const pid = () => sh(`pidof ${APP}`);
 const home = () => sh('input keyevent HOME');
 const exempt = (on) => sh(`dumpsys deviceidle whitelist ${on ? '+' : '-'}${APP}`);
