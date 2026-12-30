@@ -7,9 +7,10 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import java.io.File
 import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
+import online.fambrella.core.internal.Lane
 import online.fambrella.core.parseJsonObject
 import online.fambrella.core.internal.inbox.InboxStore
 import online.fambrella.core.internal.queue.OutCall
@@ -19,7 +20,8 @@ import online.fambrella.core.internal.remind.ReminderStore
 
 /**
  * The database of the core: calls that wait, envelopes that were received, reminders and the diary. Contents are
- * sealed; ids and times are not. Every access happens on [io], one after the other.
+ * sealed; ids and times are not. Every access happens on [io], one after the other, and what is urgent overtakes the
+ * rest.
  */
 internal class CoreDb(context: Context, private val file: File, private val files: SealedFiles, private val io: CoroutineDispatcher) :
     OutboxStore, InboxStore, ReminderStore, DiaryStore {
@@ -50,9 +52,21 @@ internal class CoreDb(context: Context, private val file: File, private val file
         override fun onDowngrade(db: SQLiteDatabase, from: Int, to: Int) = Unit
     }
 
-    private suspend fun <T> db(block: suspend (SQLiteDatabase) -> T): T = withContext(io) {
+    private val lane = Lane(io)
+
+    private suspend fun <T> db(first: Boolean = false, block: (SQLiteDatabase) -> T): T = lane.run(first) {
         file.parentFile?.mkdirs()
         block(helper.writableDatabase)
+    }
+
+    private inline fun SQLiteDatabase.inOne(block: () -> Unit) {
+        beginTransaction()
+        try {
+            block()
+            setTransactionSuccessful()
+        } finally {
+            endTransaction()
+        }
     }
 
     private inline fun <T> Cursor.rows(read: (Cursor) -> T?): List<T> = use {
@@ -61,16 +75,17 @@ internal class CoreDb(context: Context, private val file: File, private val file
 
     // ---------------------------------------------------------------- waiting calls
 
-    override suspend fun load(): List<OutCall> = db { db ->
+    override suspend fun load(): List<OutCall> = db(first = true) { db ->
         db.rawQuery("SELECT id, lane, path, body, urgent, created, expires FROM outbox ORDER BY id", null).rows { c ->
-            val body = files.open(c.getBlob(3))?.let { parseJsonObject(String(it)) } ?: return@rows null
-            OutCall(c.getLong(0), c.getString(1), c.getString(2), body, c.getInt(4) == 1, c.getLong(5), c.getLong(6))
+            c.getBlob(3) to OutCall(c.getLong(0), c.getString(1), c.getString(2), NOTHING, c.getInt(4) == 1, c.getLong(5), c.getLong(6))
         }
-    }
+    }.mapNotNull { (sealed, call) -> read(sealed)?.let { call.copy(body = it) } }
+
+    private suspend fun read(sealed: ByteArray): JsonObject? = files.open(sealed)?.let { parseJsonObject(String(it)) }
 
     override suspend fun insert(call: OutCall) {
         val body = files.seal(call.body.toString().toByteArray())
-        db { db ->
+        db(first = call.urgent) { db ->
             db.insertWithOnConflict(
                 "outbox", null,
                 ContentValues().apply {
@@ -93,31 +108,58 @@ internal class CoreDb(context: Context, private val file: File, private val file
 
     // ---------------------------------------------------------------- received envelopes
 
-    override suspend fun remember(id: String, body: JsonObject, nowMs: Long): Boolean {
-        val sealed = files.seal(body.toString().toByteArray())
-        return db { db ->
-            db.insertWithOnConflict(
-                "inbox", null,
-                ContentValues().apply {
-                    put("id", id)
-                    put("body", sealed)
-                    put("received", nowMs)
-                },
-                SQLiteDatabase.CONFLICT_IGNORE,
-            ) != -1L
-        }
+    private class Arrival(val id: String, val body: ByteArray, val at: Long) {
+        val isNew = CompletableDeferred<Boolean>()
+    }
+
+    private val arrivals = ArrayList<Arrival>()
+    private val over = ArrayList<String>()
+
+    override suspend fun remember(id: String, body: JsonObject, nowMs: Long, first: Boolean): Boolean {
+        val mine = Arrival(id, files.seal(body.toString().toByteArray()), nowMs)
+        synchronized(arrivals) { arrivals += mine }
+        db(first, ::writeArrivals)
+        return mine.isNew.await()
     }
 
     override suspend fun handled(id: String) {
-        db { it.execSQL("UPDATE inbox SET body = NULL WHERE id = ?", arrayOf(id)) }
+        synchronized(arrivals) { over += id }
+        db(block = ::writeArrivals)
     }
 
-    override suspend fun unfinished(maxTries: Int): List<JsonObject> = db { db ->
+    /**
+     * Writes down all that wait by now. The disk needs its time for each transaction, not for what is in it, and after a
+     * night without internet a hundred envelopes come at once.
+     */
+    private fun writeArrivals(db: SQLiteDatabase) {
+        val (new, done) = synchronized(arrivals) { (arrivals.toList() to over.toList()).also { arrivals.clear(); over.clear() } }
+        if (new.isEmpty() && done.isEmpty()) return
+        try {
+            val isNew = ArrayList<Boolean>()
+            db.inOne {
+                for (a in new) {
+                    val row = ContentValues().apply {
+                        put("id", a.id)
+                        put("body", a.body)
+                        put("received", a.at)
+                    }
+                    isNew += db.insertWithOnConflict("inbox", null, row, SQLiteDatabase.CONFLICT_IGNORE) != -1L
+                }
+                for (id in done) db.execSQL("UPDATE inbox SET body = NULL WHERE id = ?", arrayOf(id))
+            }
+            new.forEachIndexed { i, a -> a.isNew.complete(isNew[i]) }
+        } catch (e: RuntimeException) {
+            new.forEach { it.isNew.completeExceptionally(e) }
+            throw e
+        }
+    }
+
+    override suspend fun unfinished(maxTries: Int): List<JsonObject> = db(first = true) { db ->
         db.execSQL("UPDATE inbox SET body = NULL WHERE body IS NOT NULL AND tries >= $maxTries")
         db.execSQL("UPDATE inbox SET tries = tries + 1 WHERE body IS NOT NULL")
         db.rawQuery("SELECT body FROM inbox WHERE body IS NOT NULL ORDER BY received, rowid", null)
-            .rows { c -> files.open(c.getBlob(0))?.let { parseJsonObject(String(it)) } }
-    }
+            .rows { it.getBlob(0) }
+    }.mapNotNull { read(it) }
 
     // ---------------------------------------------------------------- reminders
 
@@ -137,8 +179,7 @@ internal class CoreDb(context: Context, private val file: File, private val file
     override suspend fun save(states: List<ReminderState>, gone: List<String>) {
         if (states.isEmpty() && gone.isEmpty()) return
         db { db ->
-            db.beginTransaction()
-            try {
+            db.inOne {
                 for (id in gone) db.delete("reminders", "id = ?", arrayOf(id))
                 for (s in states) {
                     db.insertWithOnConflict(
@@ -154,9 +195,6 @@ internal class CoreDb(context: Context, private val file: File, private val file
                         SQLiteDatabase.CONFLICT_REPLACE,
                     )
                 }
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
             }
         }
     }
@@ -181,13 +219,20 @@ internal class CoreDb(context: Context, private val file: File, private val file
     }
 
     /** Deletes everything. The next access starts with an empty database. */
-    suspend fun wipe() = withContext(io) {
+    suspend fun wipe() = lane.run(first = false) {
+        synchronized(arrivals) {
+            arrivals.forEach { it.isNew.complete(true) }
+            arrivals.clear()
+            over.clear()
+        }
         helper.close()
         SQLiteDatabase.deleteDatabase(file)
         Unit
     }
 
     private companion object {
+        val NOTHING = JsonObject(emptyMap())
+
         /** Longer than any envelope lives, so that a late repetition is recognised. */
         const val INBOX_MS = 14 * 24 * 3600_000L
         const val DIARY_ROWS = 500
