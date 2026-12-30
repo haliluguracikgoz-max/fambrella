@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { request } from 'node:http';
-import type { AddressInfo, Socket } from 'node:net';
+import { request, type IncomingMessage } from 'node:http';
+import { Socket, type AddressInfo } from 'node:net';
 import { text } from 'node:stream/consumers';
 import { expect, test, vi } from 'vitest';
 import { createKit, type Json, type TestUser } from '../testing/kit.ts';
@@ -62,7 +62,10 @@ const asScreen = async ({ tokens }: TestUser) => {
   return screen;
 };
 
-/** Asks for a connection by hand: what comes back is an answer, or the bare socket if the server agrees. */
+/**
+ * Asks for a connection by hand: what comes back is an answer, or the bare socket if the server agrees. Like an app it
+ * uses a connection again if the server has not said that it closes it.
+ */
 async function knock(path: string, headers: Record<string, string> = {}) {
   const asked = request({
     host: '127.0.0.1',
@@ -77,13 +80,21 @@ async function knock(path: string, headers: Record<string, string> = {}) {
     },
   });
   asked.end();
-  return new Promise<{ status: number; body: string } | { status: 101; socket: Socket }>((done, failed) => {
+  return new Promise<IncomingMessage | Socket>((done, failed) => {
     asked.on('error', failed);
-    asked.on('upgrade', (_answer, socket) => done({ status: 101, socket: socket as Socket }));
-    asked.on('response', async (answer) =>
-      done({ status: answer.statusCode ?? 0, body: await text(answer) }),
-    );
+    asked.on('upgrade', (_answer, socket) => done(socket));
+    asked.on('response', done);
   });
+}
+async function isRefused(path: string, headers: Record<string, string>) {
+  const answer = await knock(path, headers);
+  if (answer instanceof Socket) throw new Error('It was let in');
+  return { status: answer.statusCode, body: JSON.parse(await text(answer)) };
+}
+async function bareSocket(path: string): Promise<Socket> {
+  const socket = await knock(path);
+  if (!(socket instanceof Socket)) throw new Error(`It was refused with ${socket.statusCode}`);
+  return socket;
 }
 /** A short text frame as a client sends it: masked, here with zeros. */
 const masked = (frame: unknown) => {
@@ -109,15 +120,13 @@ test('a phone connects, gets what is for it, confirms it and asks over the same 
   expect(await phone.hears('result')).toMatchObject({ id: 'one', status: 200, body: { reminders: [] } });
 });
 
-test('a phone whose token is over is refused in our own words, before anything opens', async () => {
+test('a phone whose token is over is refused in our own words, before anything opens, each time it asks', async () => {
   const { tokens } = await kit.user('Ayşe');
-  for (const authorization of ['Device wrong', `Bearer ${tokens.accessToken}`, '']) {
-    const answer = await knock('/device/ws', { authorization, 'accept-language': 'tr' });
-    expect(answer.status).toBe(401);
+  for (const authorization of ['Device wrong', 'Device wrong', `Bearer ${tokens.accessToken}`, '']) {
+    const { status, body } = await isRefused('/device/ws', { authorization, 'accept-language': 'tr' });
+    expect(status).toBe(401);
     // Without this body a phone takes it for the page of a hotel and keeps trying.
-    expect(JSON.parse('body' in answer ? answer.body : '')).toMatchObject({
-      error: { code: 'unauthorized' },
-    });
+    expect(body).toMatchObject({ error: { code: 'unauthorized' } });
   }
 });
 
@@ -164,15 +173,13 @@ test('what is too large, not text or not understood ends only this connection', 
 
 test('whoever does not read is cut off before it fills the memory', async () => {
   const { ayse } = await kit.family({ members: { ayse: 'owner' } });
-  const answer = await knock('/ws');
-  if (!('socket' in answer)) throw new Error('refused');
-  const { socket } = answer;
+  const socket = await bareSocket('/ws');
   socket.write(masked({ type: 'auth', token: ayse.user.tokens.accessToken }));
   await once(socket, 'data');
   socket.pause();
   const connected = kit.server.screens.connected();
 
-  const data = { text: 'x'.repeat(64 * 1024) };
+  const data = { memberId: 'x'.repeat(64 * 1024) };
   let sent = 0;
   while (kit.server.screens.connected() === connected && sent < 1000) {
     kit.ctx.ws.toMembers([ayse.id], { type: 'member.changed', familyId: ayse.familyId, data });
@@ -188,9 +195,7 @@ test('whoever does not read is cut off before it fills the memory', async () => 
 test('an open app that no longer answers is gone after a minute, the others stay', async () => {
   const ayse = await kit.user('Ayşe');
   const screen = await asScreen(ayse);
-  const answer = await knock('/ws');
-  if (!('socket' in answer)) throw new Error('refused');
-  const { socket } = answer;
+  const socket = await bareSocket('/ws');
   socket.write(masked({ type: 'auth', token: ayse.tokens.accessToken }));
   await once(socket, 'data');
   const connected = kit.server.screens.connected();
