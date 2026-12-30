@@ -80,47 +80,62 @@ class MemberRow extends ConsumerWidget {
             (read.valueOrNull?.value ?? const Locations()).stateOf(member),
       ),
     );
-    return FbTap(
+    return PeopleRow(
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 60),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: FbSpace.margin,
-            vertical: 8,
-          ),
-          child: Row(
-            spacing: FbSpace.item,
+      leading: FbAvatar(
+        name: member.name,
+        colorIndex: member.colorIndex,
+        photoUrl: member.photoUrl,
+        // The line below the name says it.
+        state: state == FbPersonState.lowBattery ? FbPersonState.ok : state,
+      ),
+      child: FbLiveBuilder(
+        builder: (context) {
+          final now = words(member, context.format);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FbAvatar(
-                name: member.name,
-                colorIndex: member.colorIndex,
-                photoUrl: member.photoUrl,
-                // The line below the name says it.
-                state: state == FbPersonState.lowBattery
-                    ? FbPersonState.ok
-                    : state,
-              ),
-              Expanded(
-                child: FbLiveBuilder(
-                  builder: (context) {
-                    final now = words(member, context.format);
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        FbWholeWords(
-                          child: Text(now.title, style: context.type.body),
-                        ),
-                        PersonLine.small(now),
-                      ],
-                    );
-                  },
-                ),
-              ),
+              FbWholeWords(child: Text(now.title, style: context.type.body)),
+              PersonLine.small(now),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }
+}
+
+/// The bare row of such a list, for what stands between the people, like "Herkese sor".
+class PeopleRow extends StatelessWidget {
+  const PeopleRow({
+    required this.leading,
+    required this.child,
+    required this.onTap,
+    super.key,
+  });
+
+  final Widget leading;
+  final Widget child;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => FbTap(
+    onTap: onTap,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 60),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: FbSpace.margin,
+          vertical: 8,
+        ),
+        child: Row(
+          spacing: FbSpace.item,
+          children: [
+            leading,
+            Expanded(child: child),
+          ],
+        ),
+      ),
+    ),
+  );
 }

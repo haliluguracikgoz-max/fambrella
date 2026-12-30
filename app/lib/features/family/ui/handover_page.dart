@@ -36,6 +36,12 @@ class _HandoverPageState extends ConsumerState<HandoverPage> with FbSending {
     context.pop(true);
   }
 
+  /// It may be another family than the one on screen, so that one comes first.
+  void _invite() {
+    ref.read(activeFamilyProvider.notifier).choose(widget.familyId);
+    unawaited(context.push(Links.inviteSomebody));
+  }
+
   Future<void> _delete(FamilyState family) async {
     if (await deleteFamily(context, ref, family) && mounted) context.pop(true);
   }
@@ -49,13 +55,20 @@ class _HandoverPageState extends ConsumerState<HandoverPage> with FbSending {
     final chosen =
         heirs.firstWhereOrNull((member) => member.id == _chosen) ??
         heirs.firstOrNull;
+    // Nothing new begins there while Fambrella is off.
+    final canInvite = !ref.watch(isClosedProvider);
     return FbPage(
-      title: family == null
-          ? null
-          : l10n.familyHeirTitle(family: context.format.isolate(family.name)),
+      title: switch (family) {
+        null => null,
+        _ when heirs.isEmpty => l10n.familyNoHeir,
+        _ => l10n.familyHeirTitle(family: context.format.isolate(family.name)),
+      },
       subtitle: switch (family) {
         null => null,
-        _ when heirs.isEmpty => l10n.familyHeirNobody,
+        _ when heirs.isEmpty =>
+          widget.isStaying
+              ? null
+              : l10n.familyNoHeirBody(way: canInvite ? 'invite' : 'delete'),
         _ when widget.isStaying => l10n.familyHeirBody,
         _ => l10n.familyHeirAccountBody,
       },
@@ -72,7 +85,9 @@ class _HandoverPageState extends ConsumerState<HandoverPage> with FbSending {
                     l10n.familyHandOver,
                     busy: isSending,
                     onPressed: () => unawaited(_handOver(chosen)),
-                  ),
+                  )
+                else if (canInvite)
+                  FbButton(l10n.familyInvite, onPressed: _invite),
                 if (!widget.isStaying)
                   FbButton.destructive(
                     l10n.familyDeleteToo,

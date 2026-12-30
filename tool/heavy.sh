@@ -11,8 +11,8 @@ root="/c/src/fb-locks"; mkdir -p "$root/queue"
 quiet="$root/.quiet.$$"
 if mkfifo "$quiet" 2>/dev/null && exec 8<>"$quiet"; then rm -f "$quiet"; pause() { read -rt "$1" -u 8 _ || true; }; else pause() { sleep "$1"; }; fi
 printf -v came '%(%s)T' -1
-held=""; ticket="$root/queue/$slot.$came.$$"
-release() { [ -n "$held" ] && rm -rf "$held"; [ -n "$ticket" ] && rm -f "$ticket"; held=""; ticket=""; }
+held=""; ticket="$root/queue/$slot.$came.$$"; cleaner=""
+release() { [ -n "$cleaner" ] && kill "$cleaner" 2>/dev/null; [ -n "$held" ] && rm -rf "$held"; [ -n "$ticket" ] && rm -f "$ticket"; held=""; ticket=""; }
 trap release EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -57,5 +57,6 @@ while [ "$(free_mb)" -lt "$need" ] && [ "$waited" -lt 240 ]; do
   [ $((waited % 60)) -eq 0 ] && echo "[heavy] waiting for memory: $(free_mb) MB free, $need MB wanted" >&2
   pause 5; waited=$((waited+5))
 done
+if [ "$slot" = emulator ]; then bash "$(dirname "$0")/clean-phone.sh" >&2 & cleaner=$!; fi
 "$@"; code=$?
 exit $code

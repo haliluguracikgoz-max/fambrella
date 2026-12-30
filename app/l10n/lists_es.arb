@@ -24,6 +24,8 @@
   "listsSomeTime": "Sin prisa",
   "listsWhat": "¿Qué?",
   "listsWho": "¿Quién?",
+  "listsNotTold": "No podemos avisar a {name}",
+  "listsNotToldWhy": "No podemos avisar a {name}: Fambrella está desactivado en su teléfono",
   "listsWhen": "¿Cuándo?",
   "listsOtherDay": "Otro día",
   "listsRemove": "Quitar de la lista",

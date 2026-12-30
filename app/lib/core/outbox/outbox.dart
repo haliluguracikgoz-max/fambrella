@@ -257,7 +257,9 @@ class Outbox extends ChangeNotifier {
       await _remove(item.id);
       return true;
     } on ApiError catch (e) {
-      if (e.isTemporary || e.code == ApiErrorCode.unauthorized) {
+      // Signed in again, or with a licence again, it is taken as it was written.
+      const later = {ApiErrorCode.unauthorized, ApiErrorCode.licenceRequired};
+      if (e.isTemporary || later.contains(e.code)) {
         await _update(item.copyWith(attempts: item.attempts + 1));
         _plan(item, e.retryAfter);
         return false;

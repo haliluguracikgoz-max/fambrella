@@ -8,6 +8,7 @@ import 'package:fambrella/features/family/ui/actions_sheet.dart';
 import 'package:fambrella/features/family/ui/ending.dart';
 import 'package:fambrella/features/family/ui/family_words.dart';
 import 'package:fambrella/features/family/ui/invite_who_page.dart';
+import 'package:fambrella/features/family/ui/joined_page.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -58,7 +59,6 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final family = ref.watch(familyNowProvider);
     if (family != null) {
       _before ??= {for (final member in family.active) member.id};
@@ -74,14 +74,36 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
     // The list may still be from before the invitation was made.
     final isNewer = answer != null && answer.at.isAfter(_freshSince);
     final invite = isNewer ? listed : _fresh ?? listed;
-    final newcomer = invite == null && member == null
+    final hasCome = member != null
+        ? (member.isActive ? member : null)
+        : invite == null
         ? family?.active.firstWhereOrNull(
             (member) => !_before!.contains(member.id),
           )
         : null;
-    if (member?.isActive ?? false) return _Joined(member!);
-    if (newcomer != null) return _Joined(newcomer);
-    if (invite == null && (answer == null || member == null)) {
+    return AnimatedSwitcher(
+      duration: context.reduceMotion ? Duration.zero : FbUmbrella.move,
+      // As from page to page: the new one soon covers the old one, and the umbrella
+      // takes its time.
+      switchInCurve: const Interval(0, 0.4, curve: FbMotion.ease),
+      switchOutCurve: const Threshold(0),
+      child: hasCome == null
+          ? KeyedSubtree(
+              key: const ValueKey('invitation'),
+              child: _invitation(context, list, member, invite),
+            )
+          : JoinedPage(family!, hasCome, key: ValueKey(hasCome.id)),
+    );
+  }
+
+  Widget _invitation(
+    BuildContext context,
+    AsyncValue<Cached<List<Invite>>> list,
+    Member? member,
+    Invite? invite,
+  ) {
+    final l10n = context.l10n;
+    if (invite == null && (!list.hasValue || member == null)) {
       return FbPage(
         body: FbData(
           value: list,
@@ -282,49 +304,6 @@ class _Ways extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// The page is often still open when the other phone has read the code.
-class _Joined extends ConsumerWidget {
-  const _Joined(this.member);
-
-  final Member member;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final isNew = ref.watch(stageProvider) == AppStage.setup;
-    return FbPage(
-      hasBack: false,
-      bottom: FbButton(
-        l10n.coreContinue,
-        onPressed: () => isNew ? context.go(Links.start) : fbGoBack(context),
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(32, 0, 32, 48),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: FbSpace.x6,
-            children: [
-              MemberAvatar(member, size: 96, showState: false),
-              Semantics(
-                header: true,
-                liveRegion: true,
-                child: Text(
-                  l10n.familyHasJoined(
-                    name: context.format.isolate(member.name),
-                  ),
-                  textAlign: TextAlign.center,
-                  style: context.type.title,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

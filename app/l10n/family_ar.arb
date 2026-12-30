@@ -23,7 +23,6 @@
   "familyHeirTitle": "لمن تنتقل إدارة «{family}»؟",
   "familyHeirBody": "تبقى أنت في العائلة، من المشرفين.",
   "familyHeirAccountBody": "إدارة هذه العائلة لك. انقلها إلى شخص آخر قبل حذف حسابك.",
-  "familyHeirNobody": "لا يوجد شخص بالغ يمكن أن تنتقل إليه إدارة العائلة.",
   "familyHandOver": "نقل إدارة العائلة",
   "familyHandedOver": "انتقلت إدارة العائلة إلى {name}",
   "familyDeleteToo": "حذف مجموعة العائلة أيضًا",

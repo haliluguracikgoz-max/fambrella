@@ -18,6 +18,7 @@ class HomePanel {
     this.actions,
     this.more,
     this.part = 0.5,
+    this.beginsWithSun = false,
   });
 
   /// The person and what matters about them. With something else the sheet begins anew: at
@@ -38,6 +39,9 @@ class HomePanel {
 
   /// How much of the page the sheet takes when it has more to say than that.
   final double part;
+
+  /// [title] begins with yellow, because something is asked of me.
+  final bool beginsWithSun;
 }
 
 /// The sheet over the map. It is as high as what it says, at most half of the page until
@@ -57,10 +61,10 @@ class HomeSheet extends StatefulWidget {
   /// How far the umbrella hangs down. The sheet stays below it.
   final double roof;
 
-  /// How much of the map the sheet is going to cover, said when it sets out. A sheet that
-  /// is pulled up all the way counts like one in the middle: nobody looks at the map then.
-  /// Also said when it speaks of something else and covers as much as before. With
-  /// `hidesMap` nothing useful is left of the map.
+  /// How much of the map the sheet is going to cover, said when it sets out. With
+  /// `hidesMap` it was pulled up so far that nothing useful is left of the map. Then it
+  /// counts like a sheet in the middle, because nobody looks at the map. Also said when it
+  /// speaks of something else and covers as much as before.
   final void Function(double height, {required bool hidesMap}) onCover;
 
   /// Takes the whole page below the umbrella, because there is no map to look at.
@@ -79,6 +83,9 @@ class _HomeSheetState extends State<HomeSheet>
 
   /// Half a row says that there is more.
   static const _peep = 28.0;
+
+  /// A strip of the map as low as this, below the umbrella, has no room for a face.
+  static const _glimpse = 120.0;
 
   final _sheet = DraggableScrollableController();
 
@@ -246,10 +253,12 @@ class _HomeSheetState extends State<HomeSheet>
     _tell();
   }
 
-  void _tell() => widget.onCover(
-    math.min(_to, _steps!.middle),
-    hidesMap: _to > _room - FbSize.touch,
-  );
+  void _tell() {
+    final middle = _steps!.middle;
+    final left = _room - _to;
+    final hidesMap = left < FbSize.touch || (_to > middle && left < _glimpse);
+    widget.onCover(hidesMap ? math.min(_to, middle) : _to, hidesMap: hidesMap);
+  }
 
   void _onDown() {
     _fingers++;
@@ -344,6 +353,7 @@ class _HomeSheetState extends State<HomeSheet>
       sizes: {low, middle, high}.toList(),
       initial: part(now).clamp(low, high),
       headerAt: _headerAt,
+      beginsWithSun: panel.beginsWithSun,
       about: panel.about,
       end: 0,
       header: Column(
