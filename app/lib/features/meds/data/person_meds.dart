@@ -75,6 +75,13 @@ class PersonMeds {
   /// Of the last seven days and the next seven, oldest first.
   final List<Dose> doses;
 
+  /// What there is to take today, and what still waits from yesterday.
+  List<DoseSlot> get todaysSlots => slotsOf([
+    for (final slot in waiting)
+      if (slot.day.isBefore(today)) ...slot.doses,
+    ...on(today),
+  ]);
+
   /// Waits for an answer: due now, or missed and not history yet. Oldest first.
   late final List<DoseSlot> waiting = slotsOf(
     doses.where(
@@ -93,13 +100,13 @@ class PersonMeds {
 
   /// The next one that is due or still to come.
   Dose? get next => doses.firstWhereOrNull(
-    (dose) =>
-        dose.state == DoseState.upcoming || dose.state == DoseState.due,
+    (dose) => dose.state == DoseState.upcoming || dose.state == DoseState.due,
   );
 
   /// The last one that was taken today.
-  Dose? get lastTaken =>
-      on(today).where((dose) => dose.isTaken).sortedBy((d) => d.dueAt).lastOrNull;
+  Dose? get lastTaken => on(
+    today,
+  ).where((dose) => dose.isTaken).sortedBy((d) => d.dueAt).lastOrNull;
 
   List<Dose> on(DateTime day) => [
     for (final dose in doses)
@@ -146,22 +153,7 @@ class PersonMeds {
     final known =
         doses.firstWhereOrNull((dose) => dose.dueAt.isAfter(now)) ??
         doses.lastOrNull;
-    if (known == null) return now.toLocal();
-    final DateTime(:year, :month, :day, :hour, :minute) = known.onTheirClock;
-    final there = DateTime.utc(
-      year,
-      month,
-      day,
-      hour,
-      minute,
-    ).add(now.difference(known.dueAt));
-    return DateTime(
-      there.year,
-      there.month,
-      there.day,
-      there.hour,
-      there.minute,
-    );
+    return known?.theirClock(now) ?? now.toLocal();
   }
 }
 

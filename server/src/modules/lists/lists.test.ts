@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
-import { members, notificationPrefs } from '../../db/schema/index.ts';
+import { notificationPrefs } from '../../db/schema/index.ts';
 import type { Json } from '../../testing/client.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 
@@ -35,12 +34,7 @@ async function family() {
 const write = (who: TestMember, list: string, text: string, more: object = {}) =>
   who.post(`/lists/${list}/items`, { text, ...more });
 
-/** As the families module does it. */
-async function leaves({ id: memberId, familyId, userId }: TestMember) {
-  const left = { status: 'left' as const, leftAt: kit.clock.now() };
-  await kit.ctx.db.update(members).set(left).where(eq(members.id, memberId));
-  await kit.ctx.bus.emit('member.left', { familyId, memberId, userId });
-}
+const leaves = async (who: TestMember) => kit.ctx.accounts.leave(await who.me(), { removed: false });
 
 describe('lists', () => {
   test('a new family finds one to shop and one for what there is to do, in its language', async () => {

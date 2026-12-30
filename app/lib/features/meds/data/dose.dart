@@ -72,6 +72,38 @@ class Dose {
   DateTime get onTheirClock =>
       DateTime(day.year, day.month, day.day, time.hour, time.minute);
 
+  /// [moment] on the same clock.
+  DateTime theirClock(DateTime moment) {
+    final there = DateTime.utc(
+      day.year,
+      day.month,
+      day.day,
+      time.hour,
+      time.minute,
+    ).add(moment.difference(dueAt));
+    return DateTime(
+      there.year,
+      there.month,
+      there.day,
+      there.hour,
+      there.minute,
+    );
+  }
+
+  /// The moment at which it was [time] after the dose was due, and never later than
+  /// [now]: due at 21:00 and taken at 00:30 is the day after.
+  DateTime momentOf(TimeOfDay time, {required DateTime now}) {
+    final apart =
+        (time.hour - this.time.hour) * 60 + time.minute - this.time.minute;
+    final moment = dueAt.add(Duration(minutes: apart % (24 * 60)));
+    return moment.isAfter(now) ? now : moment;
+  }
+
+  /// The server takes an answer from three hours before until eight days after.
+  bool canBeAnswered(DateTime now) =>
+      now.isAfter(dueAt.subtract(const Duration(hours: 3))) &&
+      now.isBefore(dueAt.add(const Duration(days: 8)));
+
   /// How it stands at [now]. The server only knew how it stood when it answered, and
   /// time goes on without internet too.
   Dose asOf(DateTime now) {
@@ -123,6 +155,7 @@ class DoseSlot {
 
   Dose get _first => doses.first;
   String get memberId => _first.memberId;
+  DateTime get day => _first.day;
   DateTime get dueAt => _first.dueAt;
   DateTime get onTheirClock => _first.onTheirClock;
 

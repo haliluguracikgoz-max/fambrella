@@ -53,10 +53,9 @@ void main() {
       expect(nermin(at(20, 59)).missed, isNotNull);
       // At nine in the evening the next one is asked for instead, and nobody should
       // take both.
-      expect(
-        names(nermin(at(21, 45)).waiting.expand((slot) => slot.doses)),
-        ['Tansiyon ilacı 21:00'],
-      );
+      expect(names(nermin(at(21, 45)).waiting.expand((slot) => slot.doses)), [
+        'Tansiyon ilacı 21:00',
+      ]);
       expect(nermin(at(8, 59, 1)).missed, isNotNull);
     });
 

@@ -2,5 +2,10 @@
   "buttonExpired": "Ce bouton n'est plus valable. Ouvrez l'application pour continuer.",
   "fileTooLarge": "Ce fichier est trop volumineux. Choisissez-en un plus petit.",
   "fileNotSupported": "Ce type de fichier n'est pas pris en charge.",
-  "nobodyChosen": "Choisissez au moins une personne ou un contact. Sinon, un SOS silencieux ne préviendrait personne."
+  "nobodyChosen": "Choisissez au moins une personne ou un contact. Sinon, un SOS silencieux ne préviendrait personne.",
+  "consentNeeded": "Il nous faut d'abord votre accord.",
+  "suspended": "Nous avons limité votre compte à la suite d'un signalement : plus de messages, de questions, de sirènes ni d'invitations. Le SOS et toute votre protection fonctionnent toujours. S'il s'agit d'une erreur, écrivez à support@fambrella.online.",
+  "removedTitle": "Vous ne faites plus partie de la famille {family}",
+  "deletedTitle": "La famille {family} a été supprimée",
+  "sosReachesNobody": "{alone, select, yes {Un SOS ne prévient plus personne. Rejoignez une famille ou créez la vôtre pour retrouver votre protection.} other {Un SOS ne prévient plus personne dans cette famille.}}"
 }

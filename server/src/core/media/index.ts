@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { and, eq, isNull, lt, or } from 'drizzle-orm';
+import { and, eq, gt, isNull, lte, or } from 'drizzle-orm';
 import { media as table, type MediaRow } from '../../db/schema/index.ts';
 import { deriveKey, hmac, safeEqual } from '../crypto.ts';
 import type { Ctx } from '../ctx.ts';
@@ -28,6 +28,8 @@ export interface Media {
   /** The file is really used now, for ever or for a while. */
   keep(id: string, duration?: Duration): Promise<void>;
   remove(id: string): Promise<void>;
+  /** All files of a person or a family. Nobody gets them any more from now on, and a moment later they are gone. */
+  forget(whose: { ownerId: string } | { familyId: string }): Promise<void>;
   /** For somebody who is signed in. Throws `not_found`, also when they may not read it. */
   read(id: string, userId: string): Promise<{ bytes: Buffer; mime: string }>;
   /** For an address made by `photoUrl`. */
@@ -46,7 +48,11 @@ export function createMedia(ctx: Ctx, files: FileStore): Media {
   const sign = (id: string, until: string) => hmac(key, `${id}:${until}`).slice(0, 24);
 
   const find = async (id: string): Promise<MediaRow> => {
-    const [row] = await ctx.db.select().from(table).where(eq(table.id, id));
+    const isThere = or(isNull(table.expiresAt), gt(table.expiresAt, ctx.clock.now()));
+    const [row] = await ctx.db
+      .select()
+      .from(table)
+      .where(and(eq(table.id, id), isThere));
     if (!row) throw new AppError('not_found');
     return row;
   };
@@ -100,6 +106,21 @@ export function createMedia(ctx: Ctx, files: FileStore): Media {
       await ctx.db.delete(table).where(eq(table.id, id));
     },
 
+    async forget(whose) {
+      const theirs =
+        'ownerId' in whose ? eq(table.ownerId, whose.ownerId) : eq(table.familyId, whose.familyId);
+      const rows = await ctx.db
+        .update(table)
+        .set({ expiresAt: ctx.clock.now() })
+        .where(theirs)
+        .returning({ id: table.id });
+      const removeAll = async () => {
+        for (const { id } of rows) await media.remove(id);
+      };
+      // Whatever fails here is found again by the clean-up.
+      await ctx.afterCommit(() => ctx.background.add(removeAll()));
+    },
+
     async read(id, userId) {
       const row = await find(id);
       if (!(await kinds.get(row.kind)?.mayRead(row, userId))) throw new AppError('not_found');
@@ -124,7 +145,7 @@ export function createMedia(ctx: Ctx, files: FileStore): Media {
     const rows = await ctx.db
       .select({ id: table.id })
       .from(table)
-      .where(or(lt(table.expiresAt, now), and(isNull(table.ownerId), isNull(table.familyId))))
+      .where(or(lte(table.expiresAt, now), and(isNull(table.ownerId), isNull(table.familyId))))
       .limit(500);
     for (const { id } of rows) await media.remove(id);
   });
