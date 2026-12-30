@@ -94,6 +94,11 @@ internal class Ringer(
     /** Waits until the sound can be heard, or it is clear that it cannot. */
     suspend fun isHeard(): Boolean = withTimeoutOrNull(HEARD_MS) { heard.first { it != Heard.Starting } } == Heard.Yes
 
+    /** Waits until the sound can be heard, however long that takes. */
+    suspend fun awaitHeard() {
+        heard.first { it == Heard.Yes }
+    }
+
     private suspend fun play(wish: Wish) {
         val awake = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "fambrella:alert")
         awake.setReferenceCounted(false)
