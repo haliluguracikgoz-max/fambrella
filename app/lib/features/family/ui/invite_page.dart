@@ -111,12 +111,16 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
                 ? l10n.familyInviteOver
                 : member == null
                 ? l10n.familyInviteReady
-                : l10n.familyPlaceReady(name: member.name),
+                : l10n.familyPlaceReady(
+                    name: context.format.isolate(member.name),
+                  ),
             subtitle: open != null
                 ? inviteTerms(l10n, open)
                 : member == null
                 ? l10n.familyInviteOverNameless
-                : l10n.familyInviteOverBody(name: member.name),
+                : l10n.familyInviteOverBody(
+                    name: context.format.isolate(member.name),
+                  ),
             hasBack: !isNew,
             actions: [
               FbIconButton(
@@ -316,7 +320,9 @@ class _Joined extends ConsumerWidget {
                 header: true,
                 liveRegion: true,
                 child: Text(
-                  l10n.familyHasJoined(name: member.name),
+                  l10n.familyHasJoined(
+                    name: context.format.isolate(member.name),
+                  ),
                   textAlign: TextAlign.center,
                   style: context.type.title,
                 ),

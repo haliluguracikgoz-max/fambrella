@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart' show TextField;
+
+import '../../support/app.dart';
+import 'family_samples.dart';
+
+/// Everybody in the family, and what is behind the dots of the family.
+void main() {
+  Future<void> more(WidgetTester tester, TestApp app) async {
+    await tester.tap(find.byTooltip(app.l10n.coreMore));
+    await tester.settle();
+  }
+
+  Future<void> press(WidgetTester tester, String words) async {
+    await tester.tap(find.text(words).last);
+    await tester.settle();
+  }
+
+  List<(String, String?)> rows(WidgetTester tester) => [
+    for (final row in tester.widgetList<FbRow>(find.byType(FbRow)))
+      (row.title, row.subtitle),
+  ];
+
+  testApp('I come first, and whoever is invited says for how long', (
+    tester,
+    app,
+  ) async {
+    inviteSelin(app);
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    expect(find.text('6 kişi, 1 davet bekliyor'), findsOneWidget);
+    expect(rows(tester), [
+      ('Ayşe', 'Sen, aile kurucusu'),
+      ('Mehmet', 'Yönetici'),
+      ('Zeynep', '13–17 yaş'),
+      ('Can', '13–17 yaş'),
+      ('Nermin', 'Aile büyüğü'),
+      ('Kemal', 'Aile büyüğü'),
+      ('Selin', 'Davet 31 saat daha geçerli'),
+    ]);
+  });
+
+  testApp('an invitation without a name has a row of its own', (
+    tester,
+    app,
+  ) async {
+    app.server.answer(
+      'GET $invitesPath',
+      listToJson([inviteJson(left: const Duration(minutes: 40))]),
+    );
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    expect(find.text('6 kişi, 1 davet bekliyor'), findsOneWidget);
+    expect(rows(tester).last, (
+      'İsimsiz davet',
+      'Davet 40 dakika daha geçerli',
+    ));
+
+    // Its time runs out while somebody looks at it.
+    await tester.pump(const Duration(minutes: 41));
+    await tester.settle();
+    expect(rows(tester).last.$2, 'Davet artık geçerli değil');
+  });
+
+  testApp('whoever may not invite sees no codes and is offered nothing', (
+    tester,
+    app,
+  ) async {
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(me: 'zeynep', invited: [invitedJson('Selin')]),
+    );
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    expect(rows(tester).last, ('Selin', app.l10n.coreInvited));
+    expect(find.text('Birini davet et'), findsNothing);
+    expect(app.server.called('GET $invitesPath'), isEmpty);
+    await press(tester, 'Selin');
+    expect(app.path, Links.family);
+
+    await more(tester, app);
+    expect(find.text('Ailenin adını değiştir'), findsNothing);
+    expect(find.text('Aileyi sil'), findsNothing);
+    expect(find.text('Aileyi devret'), findsNothing);
+    expect(find.text('Aileden ayrıl'), findsOneWidget);
+  }, me: 'zeynep');
+
+  testApp('the founder renames it, and hears when that did not work', (
+    tester,
+    app,
+  ) async {
+    const call = 'PATCH $familyPath';
+    app.server.on(call, (_) => throw const LostAnswer());
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    await more(tester, app);
+    // The founder cannot leave: first somebody else has to take over.
+    expect(find.text('Aileden ayrıl'), findsNothing);
+    await press(tester, 'Ailenin adını değiştir');
+    await tester.enterText(find.byType(TextField), '  Bizimkiler ');
+    await tester.pump();
+    await press(tester, 'Kaydet');
+    expect(find.byType(FbProblem), findsOneWidget);
+
+    app.server.answer(call, familyJson());
+    await press(tester, 'Kaydet');
+    expect(app.server.called(call).last.body, {'name': 'Bizimkiler'});
+    expect(find.byType(FbSheet), findsNothing);
+  });
+
+  testApp('the same name again tells nobody', (tester, app) async {
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    await more(tester, app);
+    await press(tester, 'Ailenin adını değiştir');
+    await press(tester, 'Kaydet');
+    expect(find.byType(FbSheet), findsNothing);
+    expect(app.server.called('PATCH $familyPath'), isEmpty);
+  });
+
+  testApp('leaving says that no SOS reaches them any more', (
+    tester,
+    app,
+  ) async {
+    app.server.answer('POST $familyPath/leave', null);
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    await more(tester, app);
+    await press(tester, 'Aileden ayrıl');
+    expect(
+      find.textContaining('SOS’un artık buradaki kimseye ulaşmaz'),
+      findsOneWidget,
+    );
+    await press(tester, 'Vazgeç');
+    expect(app.server.called('POST $familyPath/leave'), isEmpty);
+
+    // It was the only family.
+    app.server.answer('GET /me', {
+      'user': userJson(id: 'mehmet'),
+      'memberships': <Json>[],
+    });
+    await more(tester, app);
+    await press(tester, 'Aileden ayrıl');
+    await press(tester, 'Aileden ayrıl');
+    expect(app.server.called('POST $familyPath/leave'), hasLength(1));
+    expect(app.path, '/start/family');
+  }, me: 'mehmet');
+
+  testApp('the family is still there when leaving fails', (tester, app) async {
+    app.server.on(
+      'POST $familyPath/leave',
+      (_) => throw const FakeError(503, 'unavailable'),
+    );
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    await more(tester, app);
+    await press(tester, 'Aileden ayrıl');
+    await press(tester, 'Aileden ayrıl');
+    expect(app.path, Links.family);
+  }, me: 'nermin');
+
+  testApp('the founder hands it over without being asked about the account', (
+    tester,
+    app,
+  ) async {
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    await more(tester, app);
+    await press(tester, 'Aileyi devret');
+    expect(app.path, Links.handover(familyId));
+    expect(find.text('Sen yönetici olarak ailede kalırsın.'), findsOneWidget);
+    expect(find.text('Aileyi de sil'), findsNothing);
+  });
+
+  testApp('without a grown-up there is nobody to hand it over to', (
+    tester,
+    app,
+  ) async {
+    app.server.answer('GET $familyPath', familyJson(who: ['ayse', 'can']));
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    await more(tester, app);
+    expect(find.text('Aileyi devret'), findsNothing);
+    expect(find.text('Aileyi sil'), findsOneWidget);
+  });
+
+  testApp('one more family starts with a name or with a code', (
+    tester,
+    app,
+  ) async {
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    await more(tester, app);
+    await press(tester, 'Başka aileye katıl');
+    expect(app.path, Links.joinFamily);
+    app.router.pop();
+    await tester.settle();
+    expect(app.path, Links.family);
+    await more(tester, app);
+    await press(tester, 'Yeni aile kur');
+    expect(app.path, Links.newFamily);
+
+    app.server.answer('POST /families', familyJson());
+    await tester.enterText(find.byType(TextField), 'Annemler');
+    await tester.pump();
+    await press(tester, app.l10n.onboardingNewDone);
+    // A new family is empty: the next thing is to invite somebody.
+    expect(app.path, Links.inviteSomebody);
+  });
+
+  testApp('without internet it shows what it knows', (tester, app) async {
+    await app.open(tester);
+    await tester.settle();
+    app.setOnline(false);
+    app.router.go(Links.family);
+    await tester.settle();
+    expect(rows(tester).map((row) => row.$1), contains('Nermin'));
+  });
+}

@@ -13,7 +13,7 @@ Future<bool> deleteFamily(
   final calls = ref.read(familyCallsProvider);
   return _end(
     context,
-    title: l10n.familyDeleteTitle(family: family.name),
+    title: l10n.familyDeleteTitle(family: context.format.isolate(family.name)),
     message: family.others.isEmpty
         ? l10n.familyDeleteAloneBody
         : l10n.familyDeleteBody,
@@ -37,17 +37,13 @@ Future<void> leaveFamily(BuildContext context, WidgetRef ref) async {
 
 /// Takes somebody out of the family, or takes back the place that was kept for them.
 /// True when they are gone.
-Future<bool> removeMember(
-  BuildContext context,
-  WidgetRef ref,
-  Member member,
-) {
+Future<bool> removeMember(BuildContext context, WidgetRef ref, Member member) {
   final l10n = context.l10n;
   final calls = ref.read(familyCallsProvider);
   return _end(
     context,
     title: member.isActive
-        ? l10n.familyRemoveTitle(name: member.name)
+        ? l10n.familyRemoveTitle(name: context.format.isolate(member.name))
         : l10n.familyWithdrawTitle,
     message: member.isActive
         ? l10n.familyRemoveBody

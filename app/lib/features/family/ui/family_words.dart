@@ -32,12 +32,11 @@ String? personLine(L10n l10n, Member member) {
 }
 
 /// "Davet 31 saat daha geçerli"
-String inviteState(L10n l10n, Invite? invite) =>
-    switch (_left(invite)) {
-      (hours: 0, minutes: 0) => l10n.familyInviteOver,
-      (hours: 0, :final minutes) => l10n.familyInviteMinutes(n: minutes),
-      (:final hours, minutes: _) => l10n.familyInviteHours(n: hours),
-    };
+String inviteState(L10n l10n, Invite? invite) => switch (_left(invite)) {
+  (hours: 0, minutes: 0) => l10n.familyInviteOver,
+  (hours: 0, :final minutes) => l10n.familyInviteMinutes(n: minutes),
+  (:final hours, minutes: _) => l10n.familyInviteHours(n: hours),
+};
 
 /// "Davet 31 saat geçerli, bir kez kullanılır."
 String inviteTerms(L10n l10n, Invite invite) => switch (_left(invite)) {

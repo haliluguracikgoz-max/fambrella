@@ -1,0 +1,58 @@
+import '../../support/app.dart';
+
+/// An invitation as the server keeps it. [member] is the place that is kept for somebody
+/// with a name: `invited-selin`.
+Json inviteJson({
+  String id = 'invite-1',
+  String code = 'K7M4PX',
+  String? member,
+  Duration left = const Duration(hours: 48),
+}) => {
+  'id': id,
+  'code': code,
+  'url': 'https://www.fambrella.online/i/$code',
+  'role': 'adult',
+  'name': null,
+  'memberId': member,
+  'expiresAt': timeToJson(shotTime.add(left)),
+};
+
+const invitesPath = '$familyPath/invites';
+
+/// The member that [invitedJson] makes for Selin.
+const selin = 'invited-selin';
+
+/// The family with a place for Selin, whose invitation is valid for [left].
+void inviteSelin(
+  TestApp app, {
+  Duration left = const Duration(hours: 31),
+  Role role = Role.adult,
+  String me = 'ayse',
+}) => app.server
+  ..answer(
+    'GET $familyPath',
+    familyJson(
+      me: me,
+      invited: [invitedJson('Selin', role: role)],
+    ),
+  )
+  ..answer(
+    'GET $invitesPath',
+    listToJson([inviteJson(member: selin, left: left)]),
+  );
+
+Json contactJson(String id, String name, {String? relation, int end = 8}) => {
+  'id': id,
+  'name': name,
+  'phone': '+90555000000$end',
+  'relation': relation,
+};
+
+String contactsOf(String memberId) =>
+    '$familyPath/members/$memberId/emergency-contacts';
+
+final neighbours = [
+  contactJson('nurten', 'Nurten', relation: 'Komşu'),
+  contactJson('tarik', 'Tarık', relation: 'Aile hekimi', end: 9),
+  contactJson('selma', 'Selma', end: 7),
+];

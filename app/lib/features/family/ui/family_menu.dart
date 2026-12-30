@@ -20,10 +20,8 @@ Future<void> showFamilyMenu(
         icon: FbIcons.pencilSimple,
         title: l10n.familyRename,
         isRed: false,
-        act: () => showFbSheet<void>(
-          context,
-          builder: (_) => _NameSheet(family.name),
-        ),
+        act: () =>
+            showFbSheet<void>(context, builder: (_) => _NameSheet(family.name)),
       ),
     if (isOwner && family.heirs.isNotEmpty)
       (

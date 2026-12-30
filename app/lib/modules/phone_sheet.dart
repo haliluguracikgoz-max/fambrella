@@ -106,7 +106,7 @@ class _PhoneSheetState extends ConsumerState<_PhoneSheet> with FbSending {
     return FbSheet(
       title: l10n.phoneTitle(
         whose: _other == null ? 'mine' : 'theirs',
-        name: _other?.name ?? '',
+        name: context.format.isolate(_other?.name ?? ''),
       ),
       face: switch (_other) {
         null => null,

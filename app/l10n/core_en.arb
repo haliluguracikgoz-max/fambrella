@@ -93,7 +93,7 @@
   },
   "coreInvite": "Invite",
   "coreInviteTitle": "{name} invites you",
-  "coreInviteLine": "To {family}, {role, select, elder{as an elder} child{aged 13–17} caregiver{as a caregiver} helper{as a helper} other{as an adult}}",
+  "coreInviteLine": "To {family}, {role, select, elder{as an older relative} child{aged 13–17} caregiver{as a caregiver} helper{as a helper} other{as an adult}}",
   "@coreInviteLine": {
     "description": "Below coreInviteTitle: into which family, and as what. {family} is the name the family chose, for example The Millers."
   },

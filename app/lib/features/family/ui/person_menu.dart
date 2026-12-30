@@ -68,7 +68,7 @@ Future<void> _chooseRole(
     builder: (context) => FbSheet(
       title: l10n.familyRoleTitle(
         whose: family.whose(member),
-        name: member.name,
+        name: context.format.isolate(member.name),
       ),
       children: [
         for (final role in const [

@@ -53,7 +53,9 @@ class Invitation {
 
   /// Many call their family "Yılmaz Ailesi", and the sentences have the word already.
   static String inSentence(String familyName, L10n l10n) =>
-      l10n.localeName == 'tr' ? familyName.replaceFirst(_family, '') : familyName;
+      l10n.localeName == 'tr'
+      ? familyName.replaceFirst(_family, '')
+      : familyName;
 
   static final _family = RegExp(r'\s+a[iİ]les[iİ]$', caseSensitive: false);
 }

@@ -37,6 +37,11 @@ final familyModule = FeatureModule(
         isStaying: state.extra == true,
       ),
     ),
+    // Until the map shows one person by themselves.
+    GoRoute(
+      path: Links.member(':id'),
+      redirect: (_, state) => Links.person(state.pathParameters['id']!),
+    ),
     GoRoute(
       path: Links.person(':id'),
       builder: (_, state) => PersonPage(state.pathParameters['id']!),

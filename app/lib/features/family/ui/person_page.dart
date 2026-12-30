@@ -26,14 +26,14 @@ class PersonPage extends ConsumerWidget {
     return FbPage(
       title: member?.name,
       subtitle: member == null ? null : personLine(l10n, member),
-      titleEnd: switch (member) {
+      face: switch (member) {
         null => null,
         Member(isActive: true) => MemberAvatar(
           member,
-          size: FbHead.endSize,
+          size: FbHead.faceSize,
           showState: false,
         ),
-        _ => FreePlace(member.name, size: FbHead.endSize),
+        _ => FreePlace(member.name, size: FbHead.faceSize),
       },
       onTitle: member != null && family!.canEdit(member, Editable.profile)
           ? () => unawaited(showAppearSheet(context, member))
@@ -105,7 +105,7 @@ class _Rows extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
             child: Text(
-              l10n.familyIsTold(name: member.name),
+              l10n.familyIsTold(name: context.format.isolate(member.name)),
               style: context.type.caption.tinted(context.colors.inkSoft),
             ),
           ),

@@ -25,14 +25,14 @@ class ContactsPage extends ConsumerWidget {
     return FbPage(
       title: l10n.familyEmergency(whose: 'theirs'),
       subtitle: l10n.familyContactsMean,
-      titleEnd: switch (member) {
+      face: switch (member) {
         null => null,
         Member(isActive: true) => MemberAvatar(
           member,
-          size: FbHead.endSize,
+          size: FbHead.faceSize,
           showState: false,
         ),
-        _ => FreePlace(member.name, size: FbHead.endSize),
+        _ => FreePlace(member.name, size: FbHead.faceSize),
       },
       onRefresh: ref.read(provider.notifier).refresh,
       bottom: contacts == null ? null : add,
@@ -43,10 +43,8 @@ class ContactsPage extends ConsumerWidget {
                 child: FbData(
                   value: answer,
                   onRetry: ref.read(provider.notifier).refresh,
-                  builder: (_, _) => FbEmpty(
-                    picture: 'sos',
-                    title: l10n.familyContactsNobody,
-                  ),
+                  builder: (_, _) =>
+                      FbEmpty(picture: 'sos', title: l10n.familyContactsNobody),
                 ),
               ),
             ]

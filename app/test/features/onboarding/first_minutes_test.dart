@@ -36,6 +36,10 @@ void main() {
     expect(server.families.single['name'], 'Bizimkiler');
     expect(app.read(activeFamilyProvider), server.families.single['id']);
 
+    // A new family is empty. Asking somebody in can wait.
+    expect(app.path, Links.inviteSomebody);
+    await app.press(tester, app.l10n.coreNotNow);
+
     // Our own words come first, and Android is not asked before somebody has said yes.
     expect(app.path, '/start/location');
     expect(find.text(app.l10n.onboardingLocationMain), findsOne);
@@ -466,7 +470,6 @@ void main() {
 
   testApp('a slow answer never makes two families', (tester, app) async {
     final server = Newcomer(app, name: 'Ayşe');
-    app.phone.core.lacks([Guard.location]);
     await app.open(tester, path: Links.start, leadsTo: '/start/family');
     await app.press(tester, app.l10n.onboardingCreate);
     await tester.enterText(find.byType(FbTextField), 'Bizimkiler');
@@ -476,7 +479,7 @@ void main() {
     expect(app.path, '/start/new');
     await app.press(tester, app.l10n.onboardingNewDone);
     expect(server.families, hasLength(1));
-    expect(app.path, '/start/location');
+    expect(app.path, Links.inviteSomebody);
   });
 
   testApp('a wrong address can be left before there is a name', me: null, (

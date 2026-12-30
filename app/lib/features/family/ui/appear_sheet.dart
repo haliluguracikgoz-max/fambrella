@@ -55,14 +55,17 @@ class _AppearSheetState extends ConsumerState<_AppearSheet> with FbSending {
     final member = widget.member;
     final whose = ref.watch(familyNowProvider)?.whose(member) ?? 'theirs';
     return FbSheet(
-      title: l10n.familyAppearTitle(whose: whose, name: member.name),
-      titleEnd: ListenableBuilder(
+      title: l10n.familyAppearTitle(
+        whose: whose,
+        name: context.format.isolate(member.name),
+      ),
+      face: ListenableBuilder(
         listenable: _name,
         builder: (_, _) => FbAvatar(
           name: _name.text.trim().isEmpty ? member.name : _name.text,
           colorIndex: _color,
           photoUrl: member.photoUrl,
-          size: FbHead.endSize,
+          size: FbHead.faceSize,
         ),
       ),
       actions: [
@@ -132,8 +135,7 @@ class _Colors extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, room) {
         // The first and the last disc stand on the margins.
-        final step =
-            (room.maxWidth - _disc) / (FbColors.tints.length - 1);
+        final step = (room.maxWidth - _disc) / (FbColors.tints.length - 1);
         return SizedBox(
           height: FbSize.touch,
           child: Stack(
