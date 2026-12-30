@@ -8,7 +8,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.service.notification.StatusBarNotification
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.app.RemoteInput
@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import online.fambrella.core.Action
 import online.fambrella.core.Envelope
 import online.fambrella.core.Face
@@ -32,6 +33,8 @@ import online.fambrella.core.R
 import online.fambrella.core.Ring
 import online.fambrella.core.internal.app.pageOf
 import online.fambrella.core.internal.inbox.InboxRules
+import online.fambrella.core.internal.notify.Tray.Item
+import online.fambrella.core.internal.notify.Tray.Place
 import online.fambrella.core.internal.remind.ReminderPlan
 import online.fambrella.core.time
 
@@ -51,6 +54,12 @@ internal class NotifierImpl(
         /** True while nothing may make a sound or light up. */
         fun quiet(): Boolean
 
+        /** Whether an alarm could be heard. */
+        fun canRing(): Boolean
+
+        /** Whether an alarm is heard at this moment. */
+        fun rings(): Boolean
+
         /** A moment of the server's clock on the clock of this phone, in milliseconds since 1970. */
         fun onPhone(at: Instant): Long
 
@@ -63,6 +72,8 @@ internal class NotifierImpl(
 
     private val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     private val _over = MutableSharedFlow<String>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val gate = SoundGate(SystemClock::elapsedRealtime)
+    private val tray = Tray(Android(), scope)
 
     override val over: SharedFlow<String> = _over.asSharedFlow()
 
@@ -70,40 +81,78 @@ internal class NotifierImpl(
 
     override suspend fun show(envelope: Envelope): Boolean {
         val notify = envelope.notify ?: return false
-        val alarm = ringOf(envelope) == Ring.Alarm
+        val tag = envelope.tag
         val notification = builder(envelope).build()
-        // Nobody else has taken over this alert, so it goes on ringing until somebody looks.
-        if (alarm) notification.flags = notification.flags or Notification.FLAG_INSISTENT
-        if (!post(envelope.tag, notification)) return false
-        if (alarm) scope.launch { calmDown(envelope) }
-        summarize(notify.channel)
+        // The sound of anything else would end the one of an alarm.
+        fun besides() = post(tag, if (host.canRing() && tray.items().any { isAlarm(it.notification) }) hushed(notification) else notification)
+        val shown = when {
+            ringOf(envelope) == Ring.Alarm -> gate.alarm { ring(tag, notification) }
+            needsHearing(envelope) -> gate.question { besides() }
+            else -> gate.message { besides() }
+        }
         // The photo may take a while. Nobody waits for it.
-        notify.face?.takeIf(faces::needsLoading)?.let { face -> scope.launch { addPhoto(envelope, face) } }
+        if (shown) notify.face?.takeIf(faces::needsLoading)?.let { face -> scope.launch { addPhoto(envelope, face) } }
+        return shown
+    }
+
+    /**
+     * Shows an alarm and listens whether it is heard. When Android has swallowed the sound, see [SoundGate], or was not
+     * ready to play it yet, this tries again. Whether it rings in the end is for the caller to find out.
+     */
+    private suspend fun ring(tag: String, notification: Notification): Boolean {
+        // Nobody else has taken over this alert, so it goes on ringing until somebody looks.
+        notification.flags = notification.flags or Notification.FLAG_INSISTENT
+        for (listenMs in ATTEMPTS) {
+            if (!post(tag, notification)) return false
+            if (!host.canRing() || withTimeoutOrNull(listenMs) { while (!host.rings()) delay(LISTEN_MS) } != null) break
+            // Somebody has looked at it meanwhile.
+            if (tray[tag] == null) break
+        }
+        scope.launch { keepRinging(tag, envelopeOf(notification)) }
         return true
     }
 
-    private suspend fun calmDown(envelope: Envelope) {
-        delay(RING_MS)
+    /**
+     * Keeps an alarm ringing for a while and then lets it only lie there. Any other notification that makes a sound
+     * ends this one, also that of another app, and during a call it cannot even begin.
+     */
+    private suspend fun keepRinging(tag: String, envelopeId: String?) {
+        var heard = false
+        for (second in 1..RING_SECONDS) {
+            delay(1_000)
+            val now = ringing(tag, envelopeId) ?: return
+            if (host.rings()) heard = true
+            // On a phone that does not say what it plays the sound must not stutter.
+            else if (host.canRing() && (heard || second % 10 == 0)) post(tag, now)
+        }
+        val now = ringing(tag, envelopeId) ?: return
         // Only another channel ends the sound of this one.
-        again(envelope, Ring.Card)
+        val calm = Notification.Builder.recoverBuilder(context, now).setChannelId(channels.id(FbChannel.Sos, Ring.Card)).setOnlyAlertOnce(true).build()
+        calm.flags = calm.flags and Notification.FLAG_INSISTENT.inv()
+        post(tag, calm)
+    }
+
+    /** The alarm of an envelope, or null when it is over or rings for something else by now. */
+    private fun ringing(tag: String, envelopeId: String?): Notification? =
+        tray[tag]?.notification?.takeIf { isAlarm(it) && envelopeOf(it) == envelopeId }
+
+    /** Goes on with the alarms that rang when this process was killed. Without this nobody would ever end them. */
+    fun resume() {
+        for (item in tray.items()) if (isAlarm(item.notification)) scope.launch { keepRinging(item.tag, envelopeOf(item.notification)) }
     }
 
     private suspend fun addPhoto(envelope: Envelope, face: Face) {
         faces.load(face, FACE_PX)
         // An alarm that is still ringing would stop with every change.
-        if (!faces.needsLoading(face) && ringOf(envelope) != Ring.Alarm) again(envelope, null)
-    }
-
-    /** Posts the same once more without a sound, unless something else has happened to it meanwhile. */
-    private suspend fun again(envelope: Envelope, ring: Ring?) {
-        if (active(envelope.tag)?.notification?.extras?.getString(EXTRA_ENVELOPE) != envelope.id) return
-        post(envelope.tag, builder(envelope, ring).setOnlyAlertOnce(true).build())
+        if (faces.needsLoading(face) || ringOf(envelope) == Ring.Alarm) return
+        // Something else may have happened to it meanwhile.
+        if (tray[envelope.tag]?.notification?.let(::envelopeOf) != envelope.id) return
+        post(envelope.tag, builder(envelope).setOnlyAlertOnce(true).build())
     }
 
     /** Shows it without a sound, because it has been there before. */
     suspend fun lay(envelope: Envelope) {
         post(envelope.tag, builder(envelope).setSilent(true).build())
-        envelope.notify?.let { summarize(it.channel) }
     }
 
     override suspend fun builder(envelope: Envelope, ring: Ring?): NotificationCompat.Builder {
@@ -137,6 +186,9 @@ internal class NotifierImpl(
                     if (isNews(envelope)) putString(EXTRA_PAGE, pageOf(notify.link))
                 },
             )
+            setGroup(if (notify.ongoing) null else Bundles.of(notify.channel, how, asks = notify.actions.any(::isAnswer)))
+            // After a restart or a flight Android mutes every app for a while, but not its reminders.
+            if (how == Ring.Channel && ReminderPlan.idOf(envelope) != null) setCategory(NotificationCompat.CATEGORY_REMINDER)
             // The watch gets these from us directly; Android must not send them a second time.
             if (goesToWatch(envelope)) extend(NotificationCompat.WearableExtender().setBridgeTag(BRIDGE_TAG))
             if (how == Ring.Channel && isPrivate(notify.channel)) {
@@ -161,13 +213,12 @@ internal class NotifierImpl(
             .setColor(if (channel == FbChannel.Sos || ring == Ring.Alarm) SOS else INK)
             // Also lets it through Do Not Disturb wherever alarms may ring.
             .setCategory(if (ring == Ring.Channel) category(channel) else NotificationCompat.CATEGORY_ALARM)
-            .apply { if (ring == Ring.Channel && isBundled(channel)) setGroup(groupOf(channel)) }
 
     /** A conversation keeps the earlier messages, so that nobody has to open the app to follow it. */
     private fun conversation(e: Envelope, n: Notify, face: Face, picture: Bitmap?, texts: Context): NotificationCompat.Style {
         val sender = Person.Builder().setName(face.name).setKey(e.memberId ?: face.name)
             .apply { picture?.let { setIcon(IconCompat.createWithBitmap(it)) } }.build()
-        val before = active(e.tag)?.notification?.takeIf { it.extras.getString(EXTRA_ENVELOPE) != e.id }
+        val before = tray[e.tag]?.notification?.takeIf { envelopeOf(it) != e.id }
             ?.let(NotificationCompat.MessagingStyle::extractMessagingStyleFromNotification)
         val me = Person.Builder().setName(texts.getString(R.string.fb_core_me)).setKey("me").build()
         val style = NotificationCompat.MessagingStyle(me)
@@ -201,12 +252,17 @@ internal class NotifierImpl(
 
     override fun post(tag: String, notification: Notification): Boolean = try {
         val open = channels.isOpen(notification.channelId)
-        if (open) manager.notify(tag, ID, if (host.quiet()) hushed(notification) else notification)
+        if (open) tray.put(tag, inGroup(tag, if (host.quiet()) hushed(notification) else notification))
         open
     } catch (_: RuntimeException) {
         // For example when the pictures together are too big for Android.
         false
     }
+
+    /** What has no place among the news stands alone, also when another plugin has built it. */
+    private fun inGroup(tag: String, notification: Notification): Notification =
+        if (notification.group in Bundles.shared) notification
+        else Notification.Builder.recoverBuilder(context, notification).setGroup(Bundles.alone(tag)).build()
 
     /** The same notification, but it only lies there. */
     private fun hushed(notification: Notification): Notification = NotificationCompat.Builder(context, notification)
@@ -221,25 +277,22 @@ internal class NotifierImpl(
 
     /** Takes a notification away. A reminder behind it goes on. */
     fun remove(tag: String) {
-        manager.cancel(tag, ID)
+        tray.take(tag)
         ended(tag)
-        scope.launch { FbChannel.entries.forEach(::summarize) }
     }
 
     /** Takes away whatever is showing about a subject, see [InboxRules.subject]. */
     fun removeAbout(subject: String) {
-        for (n in showing()) if (n.notification.extras.getString(EXTRA_SUBJECT) == subject) remove(n.tag)
+        for (item in tray.items()) if (item.notification.extras.getString(EXTRA_SUBJECT) == subject) remove(item.tag)
     }
 
     /** The person is looking at this page of the app: what lies there about it is not news any more. */
     fun removePage(page: String) {
-        for (n in showing()) if (n.notification.extras.getString(EXTRA_PAGE) == page) remove(n.tag)
+        for (item in tray.items()) if (item.notification.extras.getString(EXTRA_PAGE) == page) remove(item.tag)
     }
 
     /** Takes everything away, except the permanent notification. */
-    fun removeAll() {
-        for (n in showing()) manager.cancel(n.tag, n.id)
-    }
+    fun removeAll() = tray.clear()
 
     /** The person has dealt with an alert on this phone. */
     fun ended(tag: String) {
@@ -251,12 +304,12 @@ internal class NotifierImpl(
      * [forMs] only when that is given. [title] replaces the title when something needs attention.
      */
     fun restate(tag: String, title: String?, text: String, forMs: Long?) {
-        val shown = active(tag)?.notification
+        val shown = tray[tag]?.notification
         // It was wiped away: then only bad news is worth a new one.
         if (shown == null && title == null) return
         val builder = shown?.let { NotificationCompat.Builder(context, it) } ?: builder(FbChannel.Family)
         // A backup alarm rings until its notification moves to a channel without a sound.
-        if (shown?.channelId == channels.id(FbChannel.Sos, Ring.Alarm)) builder.setChannelId(channels.id(FbChannel.Sos, Ring.Card))
+        if (shown != null && isAlarm(shown)) builder.setChannelId(channels.id(FbChannel.Sos, Ring.Card))
         builder.clearActions().setStyle(null).setContentText(text).setOngoing(false).setAutoCancel(true)
             .setSilent(true).setOnlyAlertOnce(true).setSubText(null)
         title?.let(builder::setContentTitle)
@@ -264,35 +317,29 @@ internal class NotifierImpl(
         post(tag, builder.build())
     }
 
-    /** The notification that is showing under a tag, or null. */
-    fun active(tag: String): StatusBarNotification? = showing().firstOrNull { it.tag == tag && it.id == ID }
+    /** The list of notifications of this app. All have the same id and differ by tag. */
+    private inner class Android : Tray.Android<Notification> {
+        override fun show(tag: String, notification: Notification) = manager.notify(tag, ID, notification)
+        override fun remove(tag: String) = manager.cancel(tag, ID)
+        override fun removeAll() = manager.cancelAll()
+        override fun active(): List<Item<Notification>>? = runCatching { manager.activeNotifications }.getOrNull()
+            ?.filter { it.tag != null && it.id == ID }?.map { Item(it.tag, it.postTime, place(it.notification), it.notification) }
 
-    private fun showing(): List<StatusBarNotification> =
-        runCatching { manager.activeNotifications.filter { it.tag != null } }.getOrDefault(emptyList())
+        override fun place(notification: Notification) =
+            Place(notification.group.orEmpty(), notification.timeoutAfter, urgent = notification.channelId in urgent())
 
-    // ------------------------------------------------------------------ bundles
+        override fun heading(group: String, newest: Notification, timeoutMs: Long): Notification =
+            NotificationCompat.Builder(context, newest.channelId).setSmallIcon(R.drawable.fb_core_umbrella).setColor(newest.color)
+                .setContentTitle(manager.getNotificationChannel(newest.channelId)?.name)
+                .setGroup(group).setGroupSummary(true).setSilent(true)
+                // It says nothing about anybody. Alone on a watch it would look like something of its own.
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setLocalOnly(group !in Bundles.shared)
+                .setWhen(newest.`when`).setContentIntent(newest.contentIntent).setAutoCancel(true)
+                .setOngoing(newest.flags and Notification.FLAG_ONGOING_EVENT != 0).setTimeoutAfter(timeoutMs).build()
 
-    /** Several notifications of one kind lie under one heading instead of filling the screen. */
-    private fun summarize(channel: FbChannel) {
-        if (!isBundled(channel)) return
-        val group = groupOf(channel)
-        val children = showing().filter { it.tag != group && it.notification.group == group }
-        if (children.size < 2) return manager.cancel(group, ID)
-        val newestFirst = children.sortedByDescending { it.notification.`when` }
-        val style = NotificationCompat.InboxStyle()
-        for (child in newestFirst.take(5)) {
-            val extras = child.notification.extras
-            val parts = listOf(NotificationCompat.EXTRA_TITLE, NotificationCompat.EXTRA_TEXT).mapNotNull(extras::getCharSequence)
-            style.addLine(parts.joinToString("  "))
-        }
-        post(
-            group,
-            builder(channel).setContentTitle(host.texts().getString(channels.name(channel)))
-                .setStyle(style).setGroupSummary(true).setSilent(true).setAutoCancel(true)
-                .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
-                .setContentIntent(newestFirst.first().notification.contentIntent)
-                .build(),
-        )
+        override fun elapsed() = SystemClock.elapsedRealtime()
+        override fun wall() = System.currentTimeMillis()
+        private fun urgent() = listOf(Ring.Card, Ring.Alarm).map { channels.id(FbChannel.Sos, it) }
     }
 
     // ------------------------------------------------------------------ rules
@@ -302,6 +349,18 @@ internal class NotifierImpl(
      * the phone may lie on the table with the app open while a medicine is due.
      */
     fun isNews(e: Envelope): Boolean = e.priority != Priority.Critical && ReminderPlan.idOf(e) == null
+
+    /** True for what must not lie there unnoticed because a chat message came in the same second. */
+    private fun needsHearing(e: Envelope) = e.notify?.channel == FbChannel.Checkin || ReminderPlan.idOf(e) != null
+
+    /** True for a button that answers somebody, and does not only open something. */
+    private fun isAnswer(action: Action) = action is Action.Server || action is Action.Snooze
+
+    /** True for a notification that rings by itself. */
+    private fun isAlarm(n: Notification) = n.channelId == channels.id(FbChannel.Sos, Ring.Alarm)
+
+    /** The envelope behind a notification, or null when there is none. */
+    private fun envelopeOf(n: Notification): String? = n.extras.getString(EXTRA_ENVELOPE)
 
     override fun channelId(channel: FbChannel, ring: Ring): String = channels.id(channel, ring)
 
@@ -318,8 +377,9 @@ internal class NotifierImpl(
     private fun goesToWatch(e: Envelope) = e.priority == Priority.Critical || e.type in watchTypes
 
     private fun category(channel: FbChannel): String = when (channel) {
-        FbChannel.Checkin, FbChannel.Chat -> NotificationCompat.CATEGORY_MESSAGE
-        FbChannel.Meds, FbChannel.Mood -> NotificationCompat.CATEGORY_REMINDER
+        FbChannel.Chat -> NotificationCompat.CATEGORY_MESSAGE
+        // Android never mutes these, not even right after a restart or a flight. "Are you OK?" often waits just then.
+        FbChannel.Checkin, FbChannel.Meds, FbChannel.Mood -> NotificationCompat.CATEGORY_REMINDER
         FbChannel.Calendar -> NotificationCompat.CATEGORY_EVENT
         FbChannel.Lists, FbChannel.Family -> NotificationCompat.CATEGORY_SOCIAL
         FbChannel.Service -> NotificationCompat.CATEGORY_SERVICE
@@ -332,13 +392,6 @@ internal class NotifierImpl(
         else -> true
     }
 
-    private fun isBundled(channel: FbChannel): Boolean = when (channel) {
-        FbChannel.Arrivals, FbChannel.Chat, FbChannel.Lists, FbChannel.Family, FbChannel.Meds, FbChannel.Calendar -> true
-        else -> false
-    }
-
-    private fun groupOf(channel: FbChannel) = "fambrella.${channel.id}"
-
     companion object {
         const val INK = 0xFF141E33.toInt()
         const val SOS = 0xFFD4213A.toInt()
@@ -346,14 +399,20 @@ internal class NotifierImpl(
         /** The watch app tells Android to leave notifications with this tag alone. */
         const val BRIDGE_TAG = "fambrella_alert"
 
-        /** All notifications have the same id and differ by tag. */
         private const val ID = 2
         private const val EXTRA_ENVELOPE = "online.fambrella.envelope"
         private const val EXTRA_SUBJECT = "online.fambrella.subject"
         private const val EXTRA_PAGE = "online.fambrella.page"
         private const val FACE_PX = 160
         private const val ONE_LINE = 40
-        private const val RING_MS = 60_000L
+        private const val RING_SECONDS = 60
+
+        /**
+         * So long each attempt to ring has to be heard. The second comes after Android's own second, and the server
+         * has to know after three whether it rings, see `docs/api/device.md` "Reached".
+         */
+        private val ATTEMPTS = listOf(1_050L, 1_050L, 750L)
+        private const val LISTEN_MS = 50L
         private val watchTypes = setOf("siren.start", "sos.start", "sos.end", "checkin.ask", "timer.due")
     }
 }

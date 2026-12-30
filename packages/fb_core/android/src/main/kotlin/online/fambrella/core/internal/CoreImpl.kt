@@ -554,8 +554,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         val state = when {
             !notifier.show(envelope) -> ReceiptState.Failed
             !InboxRules.hasToRing(envelope) -> ReceiptState.Shown
-            // Our own channel rings, unless the phone is as silent as it can be.
-            phone.alarmAudible() -> ReceiptState.Ringing
+            // Whoever is said to be reached is not looked for any further. So this has to be heard, not only posted.
+            phone.alarmAudible() && phone.alarmSounds() -> ReceiptState.Ringing
             else -> ReceiptState.Failed
         }
         inbox.onReceipt(envelope.id, state)
@@ -587,6 +587,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         object : NotifierImpl.Host {
             override fun texts(): Context = this@CoreImpl.texts()
             override fun quiet(): Boolean = ports.alert?.quiet?.value == true
+            override fun canRing(): Boolean = !quiet() && phone.alarmAudible()
+            override fun rings(): Boolean = phone.alarmSounds()
             override fun onPhone(at: Instant): Long = System.currentTimeMillis() - (clock.now() - at.toEpochMilli())
             override fun open(link: String, tag: String?): PendingIntent = openings.intent(link, tag)
             override fun onCancelled(tag: String) {
@@ -614,7 +616,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     /** A link was opened with a screen of ours. */
     fun onOpen(from: Activity, link: String?, tag: String?) {
         // Looking at something is no answer: a medicine that was not taken goes on reminding.
-        tag?.let(notifier::remove)
+        tag?.let { scope.launch { notifier.remove(it) } }
         ownPath(link)?.let(openings::opened)
         openings.show(from)
     }
@@ -1025,6 +1027,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         if (_paused.value) line.setWanted(false, LinkReason.Paused)
         ready.complete(Unit)
         step { inbox.resume() }
+        step { notifier.resume() }
         line.setAwake(phone.screenOn)
         if (!networks.start()) {
             phone.network.value = NetworkKind.Other

@@ -96,14 +96,20 @@ async function shade(shown) {
   await sleep(1500);
 }
 
-/** Titles and texts of the notifications of the harness. */
-async function notifications() {
+/** Every notification of the harness as Android keeps it, headings included. */
+async function records() {
   const dump = await sh('dumpsys notification --noredact');
   return dump.split('NotificationRecord(').slice(1).filter((r) => r.includes(`pkg=${APP}`)).map((r) => {
     const of = (name) => r.match(new RegExp(`android\\.${name}=\\S+ \\((.*?)\\)\\n`, 's'))?.[1] ?? '';
-    return { tag: r.match(/tag=(\S+)/)?.[1], channel: r.match(/channel=(\S+)/)?.[1], title: of('title'), text: of('text') };
+    return { tag: r.match(/tag=(\S+)/)?.[1], channel: r.match(/channel=(\S+)/)?.[1], title: of('title'), text: of('text'), group: r.match(/groupKey=(\S+)/)?.[1] };
   });
 }
+
+/** A heading above a group has nothing to say itself, whether it is ours or Android's. */
+const isHeading = (n) => /^(fambrella\.|g:Aggregate|ranker_group)/.test(n.tag ?? '');
+
+/** Titles and texts of the notifications of the harness. */
+const notifications = async () => (await records()).filter((n) => !isHeading(n));
 
 /** What Android itself writes down about its start, and when it got to our process. */
 const start = async () => (await adb(['logcat', '-b', 'events', '-d', '-v', 'time'])).split('\n')
@@ -423,34 +429,14 @@ const steps = {
 
   /** The phone restarts at night with a PIN: nobody has unlocked it yet. */
   async locked() {
-    say(await sh(`locksettings set-pin ${PIN}`));
-    await mock('config', { reminders: [], reminder: 150 });
-    await sleep(3000);
-    const { off, started } = await restart();
-    result('restarted and still locked', /RUNNING_LOCKED/.test(await sh('dumpsys user')));
-    const ms = await connected(off, 180_000);
-    result('… connected after', ms === null ? null : off + ms - started, 90_000);
-    result('… an envelope arrives after', (await deliver('chat')).ms, 5000);
-    result('… an emergency arrives after', (await deliver('siren.start')).ms, 5000);
-    const loud = !!(await until(async () => (await playing()).includes('USAGE_ALARM'), 10_000, 300));
-    result('… it sounds as an alarm', loud);
-    say(`Android says: ${JSON.stringify(await alerts())}, plays now: ${(await playing()).join(', ') || 'nothing'}`);
-    if (!loud) await whySilent();
-    say(JSON.stringify(await notifications()));
-    // What Android has been given and what a person sees are two things.
-    await sh('input keyevent WAKEUP');
-    const read = await until(async () => (await screen()).some((n) => n.text.includes('Mehmet seni arıyor')), 60_000, 1000);
-    await picture('locked');
-    result('… and can be read on the lock screen', !!read);
-    if (!read) say(`the screen says: ${(await screen()).map((n) => n.text).join(' | ')}`);
-    await rings('on a locked phone');
-    result('… still locked', /RUNNING_LOCKED/.test(await sh('dumpsys user')));
-    await sh('input keyevent WAKEUP; wm dismiss-keyguard');
-    await sleep(1500);
-    await sh(`input text ${PIN}; input keyevent ENTER`);
-    await sleep(8000);
-    result('unlocked: still connected', (await mock('state')).connected);
-    say(await sh(`locksettings clear --old ${PIN}`));
+    await beforeUnlock('with fb_alert');
+  },
+
+  /** The same when nobody but the core is there to ring. */
+  async lockedAlone() {
+    await alone(true);
+    await beforeUnlock('the core alone');
+    await alone(false);
   },
 
   /** The person ends the app in Android's list of active apps: nothing starts again behind their back. */
@@ -653,6 +639,77 @@ const steps = {
     say((await logs(/worker:|service:|process:/)).join('\n          '));
   },
 
+  /**
+   * A siren that comes together with other things has to be heard, with fb_alert and when the core is alone, and nobody
+   * may be told that a phone rings when it does not. The same before the first unlock: see "locked" and "lockedAlone".
+   */
+  async sound() {
+    await tandem('with fb_alert');
+    await tandem('with fb_alert, after airplane mode', { offline: true });
+    await silenced('with fb_alert');
+    await steps.siren();
+  },
+
+  /** The same when nobody but the core is there to ring. */
+  async siren() {
+    await alone(true);
+    await tandem('the core alone');
+    await tandem('the core alone, after airplane mode', { offline: true });
+    await silenced('the core alone');
+    await besides();
+    await alone(false);
+  },
+
+  /** Android 16 puts what has no group of its own into a bundle, where an SOS is one line without buttons. */
+  async bundles() {
+    const lies = async (e) => (await notifications()).some((n) => n.tag === e.notify.tag);
+    const two = [await mock('send', { template: 'arrival' }), await mock('send', { template: 'arrival' })];
+    for (let i = 1; i <= 5; i++) await mock('send', { template: 'chat', notify: { body: `Mesaj ${i}` } });
+    for (const template of ['checkin.ask', 'battery', 'siren.start', 'sos.start']) await deliver(template);
+    await sleep(6000);
+    const all = await records();
+    say(all.map((n) => `${n.tag} (${n.channel}) in ${n.group}`).join('\n          '));
+    result('nothing of ours lies in a bundle of Android', all.length > 8 && !all.some((n) => /Aggregate/.test(`${n.tag} ${n.group}`)));
+    const chat = (await sh('dumpsys notification --noredact')).split('NotificationRecord(').find((r) => r.includes('tag=chat:c-1')) ?? '';
+    result('five messages in one moment: all are there', [1, 2, 3, 4, 5].filter((i) => chat.includes(`Mesaj ${i}`)).length === 5);
+    await shade(true);
+    await picture('bundles');
+    const words = (await screen()).map((n) => n.text);
+    result('the SOS can be answered without unfolding anything', words.includes('Geliyorum'));
+    await shade(false);
+    await mock('send', { template: 'cancel', tag: two[0].notify.tag });
+    await sleep(5000);
+    result('one of two arrivals is taken back: the other one stays', !(await lies(two[0])) && (await lies(two[1])));
+    for (const n of await notifications()) if (n.tag !== 'null') await mock('send', { template: 'cancel', tag: n.tag });
+    await sleep(14_000);
+    const left = (await records()).filter((n) => n.tag !== 'null');
+    result(`everything is taken back: no heading stays behind ${left.map((n) => n.tag)}`, !left.length);
+  },
+
+  /** A link keeps what stands behind its question mark, wherever it comes from. */
+  async links() {
+    const came = (link) => until(async () => (await flutter(new RegExp(`${link.replace(/[?/]/g, '\\$&')}\\b`))).length, 20_000, 500).then(Boolean);
+    await forget();
+    await sh(`am start -W -a android.intent.action.VIEW -d 'https://www.fambrella.online/today?family=f-2' ${APP}`);
+    result('a link of the website', await came('/today?family=f-2'));
+    await home();
+    await deliver('arrival', { notify: { link: '/member/m-zeynep?family=f-2', actions: [{ id: 'map', label: 'Haritada bak', kind: 'link', link: '/member/m-can?family=f-3' }] } });
+    await shade(true);
+    await tap('Haritada bak');
+    result('… of a button', await came('/member/m-can?family=f-3'));
+    await home();
+    await deliver('arrival', { notify: { link: '/member/m-zeynep?family=f-2' } });
+    await shade(true);
+    await tap('Zeynep okula vardı');
+    result('… of a notification', await came('/member/m-zeynep?family=f-2'));
+    await sh(`am start -W -n ${APP}/.MainActivity`);
+    await open('harness/open/today');
+    const other = (await deliver('arrival', { notify: { link: '/today?family=f-2' } })).envelope;
+    await sleep(2000);
+    result('the page is open for another family: the person is told', (await notifications()).some((n) => n.tag === other.notify.tag));
+    await home();
+  },
+
   /** Every kind of notification once, unfolded, for the eye. */
   async look() {
     for (const [i, some] of [['chat', 'checkin.ask', 'arrival'], ['battery', 'timer.due', 'unknown'], ['siren.start', 'sos.start']].entries()) {
@@ -833,6 +890,114 @@ async function alerts() {
 
 /** Everything that plays at this moment, with what it plays for. */
 const playing = async () => (await sh('dumpsys audio')).split('\n').filter((l) => /state:started/.test(l)).map((l) => l.match(/usage=(\w+)/)?.[1] ?? l.trim());
+
+/** Leaves every alert to the core, as if fb_alert were not there, or gives them back. Counts from the next process on. */
+async function alone(on) {
+  await tell('alone', on ? 'on' : 'off');
+  const since = Date.now();
+  await kill();
+  result(`${on ? 'alerts are left to the core' : 'fb_alert is back'}: connected again after`, await connected(since, 120_000), 120_000);
+}
+
+const loud = async () => (await playing()).includes('USAGE_ALARM');
+
+/** What the phone has told the server about the sound of an envelope, and after how many milliseconds. */
+const verdict = (e) => until(async () => {
+  const told = (await mock('state'))?.sent.find((s) => s.id === e.id)?.ms ?? {};
+  return ('ringing' in told || 'failed' in told) && told;
+}, 12_000);
+
+/** Takes a siren back and waits until it is quiet. */
+async function stop(siren) {
+  await mock('send', { template: 'siren.stop', sirenId: siren.data.sirenId });
+  return until(async () => !(await loud()), 10_000, 300);
+}
+
+/**
+ * A chat message and 100 ms later a siren. With "offline" both wait for the end of airplane mode, when they come
+ * together and Android mutes most notifications for a while. With "goesOn" the siren is not taken back.
+ */
+async function tandem(when, { offline, goesOn } = {}) {
+  await adb(['logcat', '-b', 'events', '-c']);
+  if (offline) {
+    await airplane(true);
+    await sleep(5000);
+  }
+  await mock('send', { template: 'chat' });
+  await sleep(100);
+  const siren = await mock('send', { template: 'siren.start' });
+  if (offline) {
+    await sleep(2000);
+    await airplane(false);
+  }
+  const heard = !!(await until(loud, offline ? 60_000 : 10_000, 100));
+  const told = await verdict(siren);
+  result(`${when}: a siren 100 ms behind a chat message is heard`, heard);
+  result('… and the server knows it, after its arrival within', told && 'ringing' in told ? told.ringing - told.delivered : null, 3500);
+  say(`Android says: ${JSON.stringify(await alerts())}`);
+  if (!heard) await whySilent();
+  if (!goesOn) result('… and it is quiet when it is taken back', await stop(siren));
+  return siren;
+}
+
+/** In total silence nothing can ring, and nobody may believe that it does. */
+async function silenced(who) {
+  await sh('cmd notification set_dnd none');
+  const siren = await mock('send', { template: 'siren.start' });
+  const told = await verdict(siren);
+  result(`${who}, in total silence: the server knows that it does not ring`, !!told && !('ringing' in told));
+  await sh('cmd notification set_dnd off');
+  await stop(siren);
+}
+
+/** The core rings with a notification, and any other one that makes a sound ends that. It has to go on, but not for ever. */
+async function besides() {
+  const since = Date.now();
+  const siren = await mock('send', { template: 'siren.start' });
+  result('the core alone: a siren rings', await until(loud, 10_000, 100));
+  await mock('send', { template: 'arrival' });
+  await sleep(3000);
+  result('… a message of ours does not end it', await loud());
+  await sh('cmd notification post -t "Another app" harness "makes a sound"');
+  await sleep(4000);
+  result('… nor does the sound of another app', await loud());
+  await kill();
+  await sleep(3000);
+  result('… nor the end of our process', await loud());
+  result('… after a minute it is over', await until(async () => !(await loud()), 150_000, 500));
+  say(`… that was ${Math.round((Date.now() - since) / 1000)} s after it began`);
+  await sleep(3000);
+  result('… for good', !(await loud()));
+  result('… and it can still be read', (await notifications()).some((n) => n.tag === siren.notify.tag));
+  await stop(siren);
+}
+
+/** Restarts the phone with a PIN. Before anybody unlocks it a siren has to ring and a medicine has to remind. */
+async function beforeUnlock(who) {
+  say(await sh(`locksettings set-pin ${PIN}`));
+  await mock('config', { reminders: [], reminder: 150 });
+  await sleep(3000);
+  const { off, started } = await restart();
+  result('restarted and still locked', /RUNNING_LOCKED/.test(await sh('dumpsys user')));
+  const ms = await connected(off, 180_000);
+  result('… connected after', ms === null ? null : off + ms - started, 90_000);
+  const siren = await tandem(`${who}, before the first unlock`, { goesOn: true });
+  // What Android has been given and what a person sees are two things.
+  await sh('input keyevent WAKEUP');
+  const read = await until(async () => (await screen()).some((n) => n.text.includes('Mehmet seni arıyor')), 60_000, 1000);
+  await picture(`locked ${who}`.replaceAll(' ', '-'));
+  result('… it can be read on the lock screen', !!read);
+  if (!read) say(`the screen says: ${(await screen()).map((n) => n.text).join(' | ')}`);
+  result('… and it is quiet when it is taken back', await stop(siren));
+  await rings('on a locked phone');
+  result('… still locked', /RUNNING_LOCKED/.test(await sh('dumpsys user')));
+  await sh('input keyevent WAKEUP; wm dismiss-keyguard');
+  await sleep(1500);
+  await sh(`input text ${PIN}; input keyevent ENTER`);
+  await sleep(8000);
+  result('unlocked: still connected', (await mock('state')).connected);
+  say(await sh(`locksettings clear --old ${PIN}`));
+}
 
 /** Everything that can say why an alarm makes no sound. */
 async function whySilent() {

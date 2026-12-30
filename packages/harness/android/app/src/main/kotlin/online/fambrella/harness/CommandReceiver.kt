@@ -43,6 +43,11 @@ class CommandReceiver : BroadcastReceiver() {
                     "guards" -> core.guards.states.value.entries.joinToString { "${it.key.id}=${it.value.id}" }
                     "reminders" -> core.reminders.upcoming.value.joinToString { "${it.kind} ${it.at}" }
                     "paused" -> core.paused.value
+                    // "alone on" leaves alerts to the core from the next process on, "alone off" gives them back.
+                    "alone" -> Alone(context).run {
+                        on = text == "on"
+                        on
+                    }
                     // An SOS without fb_alert, to see what the core does meanwhile: "sos silent", then "sos-end".
                     "sos" -> stand(core).startSos(SosKind.entries.firstOrNull { it.id == text } ?: SosKind.Sos)
                     "sos-end" -> stand(core).run { sos.value?.let { endSos(it.id, SosEnd.Safe) } }

@@ -366,7 +366,8 @@ interface Notifier {
 
     /**
      * Shows a notification under a tag. Returns false when Android does not let us show it. While
-     * [AlertPort.quiet] is true it comes without any sound, vibration, light or heads-up, whoever posts it.
+     * [AlertPort.quiet] is true it comes without any sound, vibration, light or heads-up, whoever posts it. It stands
+     * alone and never disappears in a bundle, so do not give it a group.
      */
     fun post(tag: String, notification: Notification): Boolean
 

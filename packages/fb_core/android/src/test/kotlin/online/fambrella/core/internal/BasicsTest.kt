@@ -127,6 +127,16 @@ class LinksTest {
     }
 
     @Test
+    fun `the same page in another family is another page`() {
+        assertEquals("/today?family=f-1", Links.page("/today?family=f-1"))
+        assertEquals("/today?family=f-1", Links.page("/today?dose=5&family=f-1"))
+        assertEquals("/today", Links.page("/today?dose=5"))
+        // An id belongs to one family only.
+        assertEquals("/chat/c-1", Links.page("/chat/c-1?family=f-1"))
+        assertEquals(Links.page("/chat/c-1"), Links.page("/chat/c-1?family=f-1"))
+    }
+
+    @Test
     fun `nobody climbs out of the path`() {
         assertEquals("/sos/1", path("/../sos/./1"))
     }
