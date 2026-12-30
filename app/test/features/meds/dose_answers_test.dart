@@ -48,10 +48,7 @@ void main() {
     app.setOnline(true);
     time.elapse(const Duration(minutes: 3));
     final sent = app.server.called('POST $familyPath/doses/$due').single;
-    expect(
-      sent.body,
-      containsPair('at', timeToJson(shotTime.add(second))),
-    );
+    expect(sent.body, containsPair('at', timeToJson(shotTime.add(second))));
     expect(ayse(app).lastTaken!.state, DoseState.taken);
   });
 

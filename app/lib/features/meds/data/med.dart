@@ -60,6 +60,18 @@ class Med {
   /// whoever entered it sees it, and nothing rings.
   final bool isWaiting;
 
+  /// What one can write down about it. The server knows the rest.
+  Json toJson() => {
+    'name': name,
+    'dose': dose,
+    'times': [for (final time in times) timeOfDayToJson(time)],
+    'days': days.toJson(),
+    'startDate': dayToJson(startDate),
+    'endDate': endDate == null ? null : dayToJson(endDate!),
+    'note': note,
+    'stock': stock?.toJson(),
+  };
+
   /// Whether it is still taken on [today] or later.
   bool isCurrent(DateTime today) =>
       isActive && (endDate == null || !endDate!.isBefore(today));
@@ -152,6 +164,11 @@ class MedStock {
 
   /// What the last new box held.
   final double box;
+
+  MedStock withLeft(double left) =>
+      MedStock(left: left, perDose: perDose, warnDays: warnDays, box: box);
+  MedStock withPerDose(double perDose) =>
+      MedStock(left: left, perDose: perDose, warnDays: warnDays, box: box);
 
   Json toJson() => {'left': left, 'perDose': perDose, 'warnDays': warnDays};
 }

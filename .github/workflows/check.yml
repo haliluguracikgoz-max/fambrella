@@ -1,0 +1,98 @@
+# Types, lint and every test, on a clean machine. Android is built on the developer's own PC, not here.
+# `tool/check.sh` sends any state here and waits for the answer. The last part of the branch name says what to check.
+name: Check
+
+on:
+  push:
+    branches: [main, 'check/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.41.9
+
+jobs:
+  server:
+    if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/server') || endsWith(github.ref, '/all')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+        working-directory: server
+      - name: Types
+        run: npm run typecheck
+        working-directory: server
+      - name: Lint and format
+        if: success() || failure()
+        run: npm run lint
+        working-directory: server
+      - name: Tests
+        if: success() || failure()
+        run: npm test
+        working-directory: server
+      - name: Virtual phones
+        if: success() || failure()
+        run: node --test tool/sim/test/*.test.mjs
+      - name: Store texts
+        if: success() || failure()
+        run: node store/tool/listing.mjs check
+
+  app:
+    if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/app') || endsWith(github.ref, '/all')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+          key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('app/pubspec.lock') }}
+          restore-keys: flutter-${{ env.FLUTTER_VERSION }}-
+      - name: Flutter
+        run: |
+          [ -x ~/flutter/bin/flutter ] || git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git ~/flutter
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          ~/flutter/bin/flutter config --no-analytics > /dev/null
+          ~/flutter/bin/flutter --version
+      - run: flutter pub get
+        working-directory: app
+      - name: Texts
+        run: dart run tool/l10n.dart
+        working-directory: app
+      - name: Analyzer
+        run: flutter analyze --no-pub
+        working-directory: app
+      - name: Format
+        if: success() || failure()
+        run: dart format --output=none --set-exit-if-changed lib test tool
+        working-directory: app
+      - name: Tests
+        if: success() || failure()
+        run: flutter test --no-pub --timeout 90s --reporter expanded
+        working-directory: app
+      - name: Phone packages
+        if: success() || failure()
+        run: |
+          for package in packages/*/; do
+            if [ -d "$package/test" ]; then (cd "$package" && flutter analyze && flutter test) || exit 1; fi
+          done
+      - name: Pictures
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: app/build/shots
+          retention-days: 3
