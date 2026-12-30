@@ -46,7 +46,7 @@ Diese Erklärung gilt für die App Fambrella und für diese Website. Darin stehe
 | **Bewegungssensoren:** Beschleunigung und Bewegung | Merken, wenn sich lange nichts rührt, Unfälle erkennen, den Akku schonen | Die Rohdaten verlassen dein Handy nicht und werden nicht gespeichert; wir bekommen nur Ergebnisse wie „im Auto“ oder „letzte Bewegung 14:10 Uhr“ |
 | **Zustand deines Handys:** Modell, Version von Android und App, eine Nummer für diese Installation, Akku, Klingelmodus, Verbindung, letzte Nutzung, erteilte Berechtigungen und ob es ausgeschaltet wird | Wissen, ob eine Meldung angekommen ist; Bescheid geben, wenn der Akku schwach oder das Handy nicht erreichbar ist | Nur der letzte Stand; meldest du dich auf dem Handy ab, noch 90 Tage |
 {{#billing}}
-| **Abo:** ein Lizenzcode, den wir aus deiner E-Mail-Adresse erzeugen und der sie nicht verrät; wann deine kostenlosen Tage begonnen haben, wann dein Abo endet, ob es sich verlängert und in welchem Store es gekauft wurde; deine Kartendaten sehen wir nicht | Dein Abo auf jedem Gerät erkennen, auf dem du dich mit derselben Adresse anmeldest; die kostenlosen Tage nur einmal gewähren | Bis 12 Monate nach dem Ende der kostenlosen Tage oder des Abos, auch wenn du dein Konto löschst |
+| **Abo:** ein Lizenzcode, den wir aus deiner E-Mail-Adresse erzeugen und der sie nicht verrät; wann deine kostenlosen Tage begonnen haben, wann die bezahlte Zeit endet, ob sie sich verlängert, die Nummer des Kaufs und in welchem Store du gekauft hast; deine Kartendaten sehen wir nicht | Dein Abo auf jedem Gerät erkennen, auf dem du dich mit derselben Adresse anmeldest; die kostenlosen Tage nur einmal gewähren | Bis 12 Monate nach dem Ende der kostenlosen Tage oder der bezahlten Zeit, auch wenn du dein Konto löschst |
 {{/billing}}
 | **Technische Protokolle:** IP-Adresse, Datum und Uhrzeit, aufgerufene Webadresse, Version von App oder Browser, Fehler | Für Sicherheit sorgen, Fehler finden, Missbrauch verhindern | Höchstens 30 Tage |
 
@@ -156,7 +156,7 @@ Wenn du dein Konto löschst, werden deine Daten sofort aus dem laufenden System 
 - **Aktivität der Familie:** Dass du dich aus der Familie abgemeldet hast, steht dort noch höchstens 90 Tage, mit deinem Namen und deiner Rolle.
 - **Was uns gemeldet wurde:** Hat jemand eine deiner Nachrichten, eines deiner Fotos oder dich selbst bei uns gemeldet, löschen wir das 90 Tage nach Ende unserer Prüfung, spätestens aber ein Jahr, nachdem es uns gemeldet wurde.
 {{#billing}}
-- **Angaben zum Abo:** Dein Lizenzcode und der Zeitraum deines Abos bleiben bis 12 Monate nach dem Ende der kostenlosen Tage oder des Abos gespeichert. Legst du in dieser Zeit mit derselben Adresse wieder ein Konto an, erkennen wir daran dein Abo, und die kostenlosen Tage beginnen nicht noch einmal.
+- **Angaben zum Abo:** Dein Lizenzcode und der Zeitraum deines Abos bleiben bis 12 Monate nach dem Ende der kostenlosen Tage oder der bezahlten Zeit gespeichert. Legst du in dieser Zeit mit derselben Adresse wieder ein Konto an, erkennen wir daran dein Abo, und die kostenlosen Tage beginnen nicht noch einmal.
 {{/billing}}
 - **Gesetzlich vorgeschriebene Unterlagen:** Wenn das Gesetz verlangt, dass wir etwas aufbewahren, behalten wir nur das und nur so lange wie vorgeschrieben.
 

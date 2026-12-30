@@ -55,7 +55,7 @@ Sua conta e seus dados são apagados na hora ou, se você tiver um SOS em andame
 | **Atividade da família:** o registro de que você saiu da família, com seu nome e sua função | Para sua família saber quem saiu | No máximo 90 dias |
 | **Denúncias que recebemos:** se alguém denunciou uma mensagem sua, uma foto sua ou você | Para investigar abusos | Até 90 dias depois do fim da análise; ao todo, no máximo um ano |
 {{#billing}}
-| **Registro da assinatura:** o código de licença que geramos a partir do seu e-mail, sem revelar o endereço, e as datas da assinatura | Para reconhecer sua assinatura se você voltar com o mesmo e-mail e para que os dias grátis não comecem outra vez | Até 12 meses depois do fim dos dias grátis ou da assinatura |
+| **Registro da assinatura:** o código de licença que geramos a partir do seu e-mail, sem revelar o endereço, e as datas da assinatura | Para reconhecer sua assinatura se você voltar com o mesmo e-mail e para que os dias grátis não comecem outra vez | Até 12 meses depois do fim dos dias grátis ou do período pago |
 {{/billing}}
 
 ## Apagar só alguns dados {#part}

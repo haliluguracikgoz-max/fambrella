@@ -87,7 +87,9 @@ Para remover alguém, toque no nome da pessoa na lista, depois nos três pontos 
 
 Nos primeiros 7 dias, tudo é grátis, e não pedimos cartão. Vamos avisar você antes do fim desse prazo, e nada é cobrado automaticamente quando ele termina. Depois, é preciso ter uma assinatura anual: 4,99 dólares americanos por ano para cada conta. A assinatura se renova automaticamente todo ano, até você cancelar. O preço que vale é o que o Google Play mostra na sua moeda antes de você pagar.
 
-A assinatura fica ligada ao seu e-mail e vale em todo celular em que você entrar com ele. Cada conta da família precisa da própria assinatura. Você pode cancelar quando quiser [no Google Play](https://play.google.com/store/account/subscriptions) e continuar usando o Fambrella até o fim do período que já pagou.
+A assinatura fica ligada ao seu e-mail e vale em todo celular em que você entrar com ele. Cada conta da família é paga separadamente, inclusive as de menores de idade. Você pode cancelar quando quiser [no Google Play](https://play.google.com/store/account/subscriptions) e continuar usando o Fambrella até o fim do período que já pagou.
+
+Dos 13 aos 17 anos, em vez da assinatura, compra-se um único ano pelo mesmo preço: ele é pago uma só vez e não se renova automaticamente. A mãe, o pai ou o responsável pode aprovar a compra ou pagar no Google Play.
 
 ### O que acontece quando minha assinatura termina? {#subscription-end}
 

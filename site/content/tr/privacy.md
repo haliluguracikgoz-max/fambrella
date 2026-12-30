@@ -45,7 +45,7 @@ Bu politika Fambrella uygulamasını ve bu web sitesini kapsar. Avrupa Birliği 
 | **Hareket sensörleri:** ivme ve hareket algılama | Hareketsizliği ve kazayı algılamak, pilden tasarruf etmek | Ham ölçümler telefonundan çıkmaz ve saklanmaz; bize yalnızca “araçta” ya da “son hareket 14.10” gibi sonuçlar gelir |
 | **Telefonun durumu:** model, Android ve uygulama sürümü, uygulamanın kurulum numarası, pil, ses modu, bağlantı, son kullanım zamanı, verilen izinler, telefonun kapanması | Bir uyarının ulaşıp ulaşmadığını bilmek, azalan pili ve ulaşılamayan telefonu haber vermek | Yalnızca son durum; o telefonda hesabından çıkarsan 90 gün daha |
 {{#billing}}
-| **Abonelik:** e-posta adresinden ürettiğimiz, adresini göstermeyen bir lisans kodu; ücretsiz sürenin başlangıcı, aboneliğin bitiş tarihi, yenilenip yenilenmeyeceği ve hangi mağazadan alındığı; kart bilgini görmeyiz | Aynı adresle giriş yaptığın her cihazda aboneliğini tanımak, ücretsiz sürenin bir kez kullanılmasını sağlamak | Ücretsiz süre ya da abonelik bittikten sonra 12 ay, hesabını silsen de |
+| **Abonelik:** e-posta adresinden ürettiğimiz, adresini göstermeyen bir lisans kodu; ücretsiz sürenin başlangıcı, ödediğin sürenin bitiş tarihi, yenilenip yenilenmeyeceği, satın almanın numarası ve hangi mağazadan yapıldığı; kart bilgini görmeyiz | Aynı adresle giriş yaptığın her cihazda aboneliğini tanımak, ücretsiz sürenin bir kez kullanılmasını sağlamak | Ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay, hesabını silsen de |
 {{/billing}}
 | **Teknik kayıtlar:** IP adresi, tarih ve saat, istenen web adresi, uygulama ya da tarayıcı sürümü, hatalar | Güvenliği sağlamak, hataları bulmak, kötüye kullanımı önlemek | En çok 30 gün |
 
@@ -155,7 +155,7 @@ Hesabını sildiğinde bilgilerin kullandığımız sistemden hemen (süren bir 
 - **Ailenin akışı:** adını, rolünü ve aileden ayrıldığını gösteren tek bir kayıt en çok 90 gün durur.
 - **Bize bildirilen içerik:** birisi bir mesajını, fotoğrafını ya da seni bize bildirdiyse o bildirimi incelememiz bittikten 90 gün sonra, en geç de bize ulaştıktan 1 yıl sonra sileriz.
 {{#billing}}
-- **Abonelik kaydı:** lisans kodun ve abonelik tarihlerin, ücretsiz süre ya da abonelik bittikten sonra 12 ay durur. Bu süre içinde aynı adresle yeniden hesap açarsan aboneliğin böyle tanınır, ücretsiz süre de ikinci kez başlamaz.
+- **Abonelik kaydı:** lisans kodun ve abonelik tarihlerin, ücretsiz süre ya da ödediğin süre bittikten sonra 12 ay durur. Bu süre içinde aynı adresle yeniden hesap açarsan aboneliğin böyle tanınır, ücretsiz süre de ikinci kez başlamaz.
 {{/billing}}
 - **Yasal kayıtlar:** yasa bir kaydı saklamamızı gerektirirse yalnızca o kaydı ve yalnızca yasadaki süre kadar tutarız.
 

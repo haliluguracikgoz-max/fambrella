@@ -87,7 +87,9 @@ Pour retirer quelqu’un, touchez son nom dans la liste, puis les trois points e
 
 Pendant les 7 premiers jours, tout est gratuit, sans carte bancaire. Nous vous prévenons avant la fin de ces 7 jours, et rien n’est débité automatiquement quand ils se terminent. Pour continuer, il vous faut un abonnement annuel : 4,99 dollars américains par an et par compte. Il se renouvelle tout seul chaque année, tant que vous ne le résiliez pas. Le prix qui compte est celui que Google Play affiche dans votre monnaie avant le paiement.
 
-L’abonnement est lié à votre adresse e-mail. Il est valable sur tous les téléphones où vous vous connectez avec cette adresse. Dans la famille, chaque compte a besoin de son propre abonnement. Vous pouvez résilier à tout moment [sur Google Play](https://play.google.com/store/account/subscriptions) et continuer à utiliser Fambrella jusqu’à la fin de la période payée.
+L’abonnement est lié à votre adresse e-mail. Il est valable sur tous les téléphones où vous vous connectez avec cette adresse. Dans la famille, chaque compte se paie séparément, ceux des enfants aussi. Vous pouvez résilier à tout moment [sur Google Play](https://play.google.com/store/account/subscriptions) et continuer à utiliser Fambrella jusqu’à la fin de la période payée.
+
+De 13 à 17 ans, on achète une seule année au même prix, à la place de l’abonnement : elle se paie une fois et ne se renouvelle pas automatiquement. Un parent ou un tuteur peut valider l’achat ou payer sur Google Play.
 
 ### Que se passe-t-il à la fin de mon abonnement ? {#subscription-end}
 

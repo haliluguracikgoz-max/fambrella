@@ -46,7 +46,7 @@ Esta política abarca la aplicación Fambrella y este sitio web. Contiene tambi�
 | **Sensores de movimiento:** aceleración y detección de movimiento | Detectar inactividad y accidentes, ahorrar batería | Las mediciones en bruto no salen de tu teléfono ni se guardan; solo recibimos resultados como «en un vehículo» o «último movimiento a las 14:10» |
 | **Estado del teléfono:** modelo, versión de Android y de la aplicación, número asignado a esta instalación, batería, modo de sonido, conexión, hora del último uso, permisos que diste, apagado del teléfono | Saber si una alerta llegó, avisar de una batería baja o de un teléfono sin señal | Solo el último estado; si cierras la sesión en ese teléfono, 90 días más |
 {{#billing}}
-| **Suscripción:** un código de licencia que generamos a partir de tu dirección de correo y que no la revela; cuándo empezaron tus días gratis, cuándo termina tu suscripción, si se renueva y en qué tienda se compró; no vemos los datos de tu tarjeta | Reconocer tu suscripción en todos los dispositivos donde inicies sesión con la misma dirección, asegurar que los días gratis se usen una sola vez | 12 meses después de que terminen los días gratis o la suscripción, aunque elimines tu cuenta |
+| **Suscripción:** un código de licencia que generamos a partir de tu dirección de correo y que no la revela; cuándo empezaron tus días gratis, cuándo termina el periodo que pagaste, si se renueva, el número de la compra y en qué tienda se hizo; no vemos los datos de tu tarjeta | Reconocer tu suscripción en todos los dispositivos donde inicies sesión con la misma dirección, asegurar que los días gratis se usen una sola vez | 12 meses después de que terminen los días gratis o el periodo que pagaste, aunque elimines tu cuenta |
 {{/billing}}
 | **Registros técnicos:** dirección IP, fecha y hora, dirección web solicitada, versión de la aplicación o del navegador, errores | Seguridad, búsqueda de errores, prevención de abusos | 30 días como máximo |
 
@@ -156,7 +156,7 @@ Cuando eliminas tu cuenta, tus datos se eliminan de inmediato de nuestro sistema
 - **Actividad de la familia:** el aviso de que saliste de la familia, con tu nombre y tu rol, se conserva 90 días como máximo.
 - **Denuncias recibidas:** las que alguien nos envió sobre ti, tus mensajes o tus fotos se eliminan 90 días después de terminar la revisión y, a más tardar, un año después de recibirlas.
 {{#billing}}
-- **Registro de la suscripción:** tu código de licencia y las fechas de tu suscripción se conservan 12 meses después de que terminen los días gratis o la suscripción. Si en ese tiempo vuelves a crear una cuenta con la misma dirección, así reconocemos tu suscripción y los días gratis no empiezan otra vez.
+- **Registro de la suscripción:** tu código de licencia y las fechas de tu suscripción se conservan 12 meses después de que terminen los días gratis o el periodo que pagaste. Si en ese tiempo vuelves a crear una cuenta con la misma dirección, así reconocemos tu suscripción y los días gratis no empiezan otra vez.
 {{/billing}}
 - **Registros legales:** si la ley nos obliga a conservar un registro, guardamos solo ese registro y solo durante el plazo que fija la ley.
 

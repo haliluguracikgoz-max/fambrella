@@ -46,7 +46,7 @@ Esta política vale para o app Fambrella e para este site. Ela também traz as i
 | **Sensores de movimento:** aceleração e movimento | Detectar inatividade e acidentes, poupar bateria | As medições brutas não saem do seu celular nem ficam guardadas; só recebemos resultados como “em um veículo” ou “último movimento às 14h10” |
 | **Estado do celular:** modelo, versão do Android e do app, número atribuído a esta instalação, bateria, modo de som, conexão, hora do último uso, permissões concedidas e quando ele é desligado | Saber se um alerta chegou, avisar sobre bateria fraca e celular sem contato | Só o estado mais recente; se você sair da conta nesse celular, mais 90 dias |
 {{#billing}}
-| **Assinatura:** um código de licença que geramos a partir do seu e-mail, sem revelar o endereço; quando seus dias grátis começaram, quando a assinatura termina, se vai ser renovada e em qual loja foi comprada; nunca vemos os dados do seu cartão | Reconhecer sua assinatura em todo aparelho em que você entrar com o mesmo e-mail, fazer com que os dias grátis sejam usados uma só vez | Até 12 meses depois do fim dos dias grátis ou da assinatura, mesmo que você apague a conta |
+| **Assinatura:** um código de licença que geramos a partir do seu e-mail, sem revelar o endereço; quando seus dias grátis começaram, quando termina o período pago, se ele vai ser renovado, o número da compra e em qual loja ela foi feita; nunca vemos os dados do seu cartão | Reconhecer sua assinatura em todo aparelho em que você entrar com o mesmo e-mail, fazer com que os dias grátis sejam usados uma só vez | Até 12 meses depois do fim dos dias grátis ou do período pago, mesmo que você apague a conta |
 {{/billing}}
 | **Registros técnicos:** endereço IP, data e hora, endereço web solicitado, versão do app ou do navegador, erros | Manter a segurança, encontrar falhas, impedir abusos | No máximo 30 dias |
 
@@ -156,7 +156,7 @@ Quando você apaga a conta, seus dados são apagados imediatamente do sistema em
 - **Atividade da família:** o registro de que você saiu da família, com seu nome e sua função, fica por no máximo 90 dias.
 - **Denúncias que recebemos:** se alguém denunciou uma mensagem sua, uma foto sua ou você, apagamos a denúncia 90 dias depois do fim da análise ou, no máximo, um ano depois de recebê-la.
 {{#billing}}
-- **Registro da assinatura:** seu código de licença e as datas da assinatura ficam por 12 meses depois do fim dos dias grátis ou da assinatura. Se, nesse período, você criar uma conta de novo com o mesmo e-mail, é assim que reconhecemos sua assinatura, e os dias grátis não começam outra vez.
+- **Registro da assinatura:** seu código de licença e as datas da assinatura ficam por 12 meses depois do fim dos dias grátis ou do período pago. Se, nesse período, você criar uma conta de novo com o mesmo e-mail, é assim que reconhecemos sua assinatura, e os dias grátis não começam outra vez.
 {{/billing}}
 - **Registros exigidos por lei:** se a lei nos obrigar a guardar um registro, guardamos só esse registro e só pelo tempo exigido.
 

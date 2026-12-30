@@ -46,7 +46,7 @@ Cette politique concerne l’application Fambrella et ce site web. Elle contient
 | **Capteurs de mouvement :** accélération et mouvements | Repérer l’inactivité et les accidents, économiser la batterie | Les mesures brutes ne quittent pas votre téléphone et ne sont pas conservées ; nous ne recevons que des résultats comme « en véhicule » ou « dernier mouvement à 14 h 10 » |
 | **État du téléphone :** modèle, versions d’Android et de l’application, numéro attribué à cette installation, batterie, mode sonore, connexion, heure de la dernière utilisation, autorisations données, extinction du téléphone | Savoir si une alerte est bien arrivée, signaler une batterie faible ou un téléphone injoignable | Seulement le dernier état connu ; si vous vous déconnectez sur ce téléphone, encore 90 jours |
 {{#billing}}
-| **Abonnement :** un code de licence que nous créons à partir de votre adresse e-mail et qui ne la révèle pas ; le début de vos jours gratuits, la date de fin de l’abonnement, son renouvellement ou non et la boutique où vous l’avez pris ; nous ne voyons pas les données de votre carte bancaire | Reconnaître votre abonnement sur chaque appareil où vous vous connectez avec la même adresse, veiller à ce que les jours gratuits ne servent qu’une fois | 12 mois à partir de la fin des jours gratuits ou de l’abonnement, même si vous supprimez votre compte |
+| **Abonnement :** un code de licence que nous créons à partir de votre adresse e-mail et qui ne la révèle pas ; le début de vos jours gratuits, la date de fin de la période payée, son renouvellement ou non, le numéro de l’achat et la boutique où il a été fait ; nous ne voyons pas les données de votre carte bancaire | Reconnaître votre abonnement sur chaque appareil où vous vous connectez avec la même adresse, veiller à ce que les jours gratuits ne servent qu’une fois | 12 mois à partir de la fin des jours gratuits ou de la période payée, même si vous supprimez votre compte |
 {{/billing}}
 | **Journaux techniques :** adresse IP, date et heure, adresse web demandée, version de l’application ou du navigateur, erreurs | Assurer la sécurité, trouver les erreurs, empêcher les abus | 30 jours au maximum |
 
@@ -156,7 +156,7 @@ Quand vous supprimez votre compte, vos données sont aussitôt effacées du syst
 - **Activité de la famille :** une seule ligne avec votre nom, votre rôle et votre départ de la famille reste 90 jours au maximum.
 - **Contenus signalés :** si quelqu’un nous a signalé un de vos messages, votre photo ou vous-même, nous supprimons ce signalement 90 jours après l’avoir traité, et au plus tard un an après l’avoir reçu.
 {{#billing}}
-- **Données d’abonnement :** votre code de licence et les dates de votre abonnement restent 12 mois après la fin des jours gratuits ou de l’abonnement. Si vous recréez un compte avec la même adresse pendant ces 12 mois, c’est ainsi que nous reconnaissons votre abonnement ; les jours gratuits, eux, ne recommencent pas.
+- **Données d’abonnement :** votre code de licence et les dates de votre abonnement restent 12 mois après la fin des jours gratuits ou de la période payée. Si vous recréez un compte avec la même adresse pendant ces 12 mois, c’est ainsi que nous reconnaissons votre abonnement ; les jours gratuits, eux, ne recommencent pas.
 {{/billing}}
 - **Obligations légales :** si la loi nous oblige à conserver certaines données, nous ne gardons que celles-là, et seulement le temps prévu.
 

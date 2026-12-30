@@ -86,14 +86,15 @@ What you write, your recordings and your photos belong to you. You give us only 
 
 {{#billing}}
 - You buy the subscription on Google Play. Before you buy, you see the total price and the billing period there; that price is the one that counts.
-- A subscription is for one account and is linked to that account’s email address. It works on every device where you sign in with that address. Each account in a family needs its own subscription.
-- Anyone under 18 may buy a subscription only with the consent of a parent or guardian.
+- A subscription is for one account and is linked to that account’s email address. It works on every device where you sign in with that address. Each account in a family is paid for separately, children’s accounts too.
 - The subscription is open-ended: until you cancel it, it renews every year and you’re charged again. Your year starts on the day you buy; free days you have left aren’t added to it.
 - You can cancel at any time, without giving a reason, on the [Google Play subscriptions page](https://play.google.com/store/account/subscriptions). You can keep using Fambrella until the end of the period you’ve paid for.
+- **A single year:** anyone aged 13 to 17 buys a single year at the same price instead of a subscription. One Google Play account can hold only one Fambrella subscription; if you use the same one to pay for somebody else’s account, the single year is offered there too. It’s paid once and doesn’t renew by itself. It starts when any free or paid days that are left are over.
+- Anyone under 18 may buy only with the consent of a parent or guardian.
 - You can change your mind within 14 days of buying, without giving a reason, and get your money back. Just write to us; you can also ask Google Play for the refund. In the European Union, this is your legal right of withdrawal. Your other legal rights to a refund are not affected.
 - Uninstalling the app or deleting your account does not cancel the subscription.
 
-If you don’t subscribe after the free period, or if your subscription ends, Fambrella turns off for your account: your location, questions such as “How are you?”, messages and reminders stop. {{#alarms}}You can still send an SOS, and you still get SOS alerts, sirens and calls for help from your family.{{/alarms}}{{^alarms}}SOS and siren don’t work either.{{/alarms}} An SOS, a trip or a safety timer that is running when Fambrella turns off continues until it ends. Your family can see that Fambrella is off on your phone. You don’t need a subscription to download your data, leave a family or delete your account.
+If you don’t pay after the free period, or if the time you’ve paid for ends, Fambrella turns off for your account: your location, questions such as “How are you?”, messages and reminders stop. {{#alarms}}You can still send an SOS, and you still get SOS alerts, sirens and calls for help from your family.{{/alarms}}{{^alarms}}SOS and siren don’t work either.{{/alarms}} An SOS, a trip or a safety timer that is running when Fambrella turns off continues until it ends. Your family can see that Fambrella is off on your phone. You don’t need a subscription to download your data, leave a family or delete your account.
 
 {{/billing}}
 ## Changes to the service {#service}

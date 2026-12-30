@@ -46,7 +46,7 @@ This policy covers the Fambrella app and this website. It also contains the info
 | **Motion sensors:** acceleration and movement | Detecting inactivity and crashes, saving battery | Raw readings never leave your phone and aren’t stored; we only receive results such as “in a vehicle” or “last movement 14:10” |
 | **Phone status:** model, Android and app version, an ID number for this installation, battery, sound mode, connection, when it was last used, permissions you’ve given, when it’s switched off | Knowing whether an alert got through, reporting a low battery or a phone that can’t be reached | Only the latest status; if you sign out on that phone, for another 90 days |
 {{#billing}}
-| **Subscription:** a licence code that we generate from your email address and that doesn’t reveal it; when your free period began, when your subscription ends, whether it renews and which store it was bought from; we never see your card details | Recognising your subscription on every device where you sign in with the same address, making sure the free period is used only once | Until 12 months after the end of your free period or subscription, even if you delete your account |
+| **Subscription:** a licence code that we generate from your email address and that doesn’t reveal it; when your free period began, when the time you’ve paid for ends, whether it renews, the number of the purchase and which store it was made in; we never see your card details | Recognising your subscription on every device where you sign in with the same address, making sure the free period is used only once | Until 12 months after the end of your free period or of the time you’ve paid for, even if you delete your account |
 {{/billing}}
 | **Technical logs:** IP address, date and time, the web address requested, app or browser version, errors | Security, finding errors, preventing abuse | Up to 30 days |
 
@@ -156,7 +156,7 @@ When you delete your account, your data is deleted from the live system immediat
 - **Family activity:** one entry with your name and role, saying that you left the family, stays for up to 90 days.
 - **Content reported to us:** if someone has reported you or one of your messages or photos, we delete that report 90 days after our review ends, and in any case no later than one year after we received it.
 {{#billing}}
-- **Subscription record:** your licence code and the dates of your subscription stay for 12 months after the end of your free period or subscription. If you create an account with the same address again during this time, this is how we recognise your subscription; the free period doesn’t start a second time.
+- **Subscription record:** your licence code and the dates of your subscription stay for 12 months after the end of your free period or of the time you’ve paid for. If you create an account with the same address again during this time, this is how we recognise your subscription; the free period doesn’t start a second time.
 {{/billing}}
 - **Legal records:** if the law requires us to keep a record, we keep only that record, and only for the period required.
 

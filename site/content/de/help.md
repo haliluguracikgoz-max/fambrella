@@ -87,7 +87,9 @@ Um jemanden zu entfernen, tippe in der Liste auf den Namen, dann auf die drei Pu
 
 Die ersten 7 Tage ist alles kostenlos. Du musst keine Karte angeben. Bevor die 7 Tage um sind, sagen wir dir Bescheid. Wenn sie enden, wird nichts von selbst abgebucht. Danach brauchst du ein Jahresabo: 4,99 US-Dollar im Jahr für jedes Konto. Es verlängert sich jedes Jahr, bis du es kündigst. Es gilt der Preis, den dir Google Play vor dem Bezahlen in deiner Währung zeigt.
 
-Das Abo gehört zu deiner E-Mail-Adresse und gilt auf jedem Handy, auf dem du dich damit anmeldest. Jedes Konto in der Familie braucht ein eigenes Abo. Du kannst jederzeit [bei Google Play](https://play.google.com/store/account/subscriptions) kündigen und Fambrella weiter nutzen, bis die bezahlte Zeit endet.
+Das Abo gehört zu deiner E-Mail-Adresse und gilt auf jedem Handy, auf dem du dich damit anmeldest. In der Familie wird jedes Konto einzeln bezahlt, auch das von Kindern. Du kannst jederzeit [bei Google Play](https://play.google.com/store/account/subscriptions) kündigen und Fambrella weiter nutzen, bis die bezahlte Zeit endet.
+
+Wer 13 bis 17 Jahre alt ist, kauft statt des Abos ein einzelnes Jahr zum selben Preis: Es wird einmal bezahlt und verlängert sich nicht von selbst. Ein Elternteil oder Vormund kann bei Google Play zustimmen oder bezahlen.
 
 ### Was passiert, wenn mein Abo endet? {#subscription-end}
 

@@ -86,14 +86,15 @@ Was du schreibst, aufnimmst und fotografierst, gehört dir. Du gibst uns nur die
 
 {{#billing}}
 - Das Abo kaufst du bei Google Play. Den Gesamtpreis und den Abrechnungszeitraum siehst du dort vor dem Kauf. Es gilt der Preis, der dort steht.
-- Ein Abo gilt für ein einziges Konto und gehört zu dessen E-Mail-Adresse. Es funktioniert auf jedem Gerät, auf dem du dich mit dieser Adresse anmeldest. In einer Familie braucht jedes Konto ein eigenes Abo.
-- Wer unter 18 ist, darf ein Abo nur mit Zustimmung der Eltern oder anderer Sorgeberechtigter kaufen.
+- Ein Abo gilt für ein einziges Konto und gehört zu dessen E-Mail-Adresse. Es funktioniert auf jedem Gerät, auf dem du dich mit dieser Adresse anmeldest. In einer Familie wird jedes Konto einzeln bezahlt, auch das von Kindern.
 - Das Abo läuft auf unbestimmte Zeit. Bis du es kündigst, verlängert es sich jedes Jahr, und der Preis wird neu abgebucht. Dein Jahr beginnt am Tag des Kaufs; kostenlose Tage, die noch übrig sind, kommen nicht dazu.
 - Du kannst jederzeit und ohne Angabe von Gründen kündigen, und zwar unter [Abos bei Google Play](https://play.google.com/store/account/subscriptions). Bis zum Ende des bezahlten Zeitraums kannst du Fambrella weiter nutzen.
+- **Ein einzelnes Jahr:** Wer 13 bis 17 Jahre alt ist, kauft statt des Abos ein einzelnes Jahr zum selben Preis. Mit einem Google-Play-Konto ist nur ein einziges Fambrella-Abo möglich. Bezahlst du damit auch für das Konto einer anderen Person, wird dir dort ebenfalls das einzelne Jahr angeboten. Es wird einmal bezahlt und verlängert sich nicht von selbst. Es beginnt, wenn die übrigen kostenlosen oder bezahlten Tage vorbei sind.
+- Wer unter 18 ist, darf nur mit Zustimmung der Eltern oder anderer Sorgeberechtigter kaufen.
 - Innerhalb von 14 Tagen nach dem Kauf kannst du es dir ohne Angabe von Gründen anders überlegen und bekommst dein Geld zurück. Dafür genügt eine Nachricht an uns. Du kannst die Erstattung auch bei Google Play beantragen. In der Europäischen Union ist das dein gesetzliches Widerrufsrecht. Andere gesetzliche Rechte auf Erstattung bleiben davon unberührt.
 - Das Abo endet nicht, wenn du die App deinstallierst oder dein Konto löschst.
 
-Wenn du nach den kostenlosen Tagen kein Abo hast oder dein Abo endet, schaltet sich Fambrella für dein Konto aus: Standort, Fragen wie „Alles gut?“, Nachrichten und Erinnerungen funktionieren dann nicht mehr. {{#alarms}}Ein SOS kannst du trotzdem starten, und auch SOS, Sirenen und Hilferufe deiner Familie erreichen dich weiterhin.{{/alarms}}{{^alarms}}Auch SOS und Sirene funktionieren dann nicht.{{/alarms}} Was in diesem Moment noch läuft, ob SOS, begleiteter Weg oder Sicherheits-Timer, läuft bis zum Ende weiter. Deine Familie sieht, dass Fambrella auf deinem Handy aus ist. Um deine Daten herunterzuladen, dich aus einer Familie abzumelden oder dein Konto zu löschen, brauchst du kein Abo.
+Wenn du nach den kostenlosen Tagen nicht bezahlst oder die bezahlte Zeit endet, schaltet sich Fambrella für dein Konto aus: Standort, Fragen wie „Alles gut?“, Nachrichten und Erinnerungen funktionieren dann nicht mehr. {{#alarms}}Ein SOS kannst du trotzdem starten, und auch SOS, Sirenen und Hilferufe deiner Familie erreichen dich weiterhin.{{/alarms}}{{^alarms}}Auch SOS und Sirene funktionieren dann nicht.{{/alarms}} Was in diesem Moment noch läuft, ob SOS, begleiteter Weg oder Sicherheits-Timer, läuft bis zum Ende weiter. Deine Familie sieht, dass Fambrella auf deinem Handy aus ist. Um deine Daten herunterzuladen, dich aus einer Familie abzumelden oder dein Konto zu löschen, brauchst du kein Abo.
 
 {{/billing}}
 ## Änderungen am Dienst {#service}

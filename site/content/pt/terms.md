@@ -86,14 +86,15 @@ O que você escreve, grava e fotografa é seu. Você nos dá só a permissão ne
 
 {{#billing}}
 - Você compra a assinatura no Google Play. Antes de comprar, você vê ali o preço total e o período de cobrança; o preço que vale é esse.
-- A assinatura vale para uma só conta e fica ligada ao e-mail dela. Funciona em todo aparelho em que você entrar com esse e-mail. Cada conta da família precisa da própria assinatura.
-- Menores de 18 anos só podem comprar a assinatura com o consentimento da mãe, do pai ou do responsável legal.
+- A assinatura vale para uma só conta e fica ligada ao e-mail dela. Funciona em todo aparelho em que você entrar com esse e-mail. Cada conta da família é paga separadamente, inclusive as de menores de idade.
 - A assinatura é por tempo indeterminado: até você cancelar, ela se renova todo ano, e o valor é cobrado de novo. Seu ano começa no dia da compra; os dias grátis que sobrarem não são somados.
 - Você pode cancelar quando quiser, sem dar motivo, na [página de assinaturas do Google Play](https://play.google.com/store/account/subscriptions). Você continua usando o Fambrella até o fim do período que já pagou.
+- **Um único ano:** dos 13 aos 17 anos, em vez da assinatura, compra-se um único ano pelo mesmo preço. Cada conta do Google Play só pode ter uma assinatura do Fambrella; se você usar a mesma conta para pagar também pela conta de outra pessoa, para ela também se compra um único ano. Ele é pago uma só vez e não se renova automaticamente. Começa quando terminam os dias grátis ou pagos que restarem.
+- Menores de 18 anos só podem comprar com o consentimento da mãe, do pai ou do responsável legal.
 - Em até 14 dias depois da compra, você pode desistir dela sem dar motivo e receber seu dinheiro de volta; basta escrever para nós. Também pode pedir o reembolso ao Google Play. Na União Europeia, esse é seu direito legal de arrependimento (direito de retratação). Os outros direitos de reembolso que a lei garante a você continuam valendo.
 - Desinstalar o app ou apagar a conta não cancela a assinatura.
 
-Se você não assinar depois dos dias grátis, ou se a assinatura terminar, o Fambrella fica desativado na sua conta: sua localização, perguntas como “Tudo bem?”, as mensagens e os lembretes param. {{#alarms}}Você ainda pode enviar um SOS e continua recebendo os SOS, as sirenes e os pedidos de ajuda da sua família.{{/alarms}}{{^alarms}}O SOS e a sirene também não funcionam.{{/alarms}} Um SOS, um trajeto ou um temporizador de segurança que já estiver em andamento continua até o fim. Sua família vê que o Fambrella está desativado no seu celular. Para baixar seus dados, sair da família ou apagar sua conta, você não precisa de assinatura.
+Se você não pagar depois dos dias grátis, ou se o período pago terminar, o Fambrella fica desativado na sua conta: sua localização, perguntas como “Tudo bem?”, as mensagens e os lembretes param. {{#alarms}}Você ainda pode enviar um SOS e continua recebendo os SOS, as sirenes e os pedidos de ajuda da sua família.{{/alarms}}{{^alarms}}O SOS e a sirene também não funcionam.{{/alarms}} Um SOS, um trajeto ou um temporizador de segurança que já estiver em andamento continua até o fim. Sua família vê que o Fambrella está desativado no seu celular. Para baixar seus dados, sair da família ou apagar sua conta, você não precisa de assinatura.
 
 {{/billing}}
 ## Mudanças no serviço {#service}

@@ -389,6 +389,7 @@ svg {
 /* Footer: the other pages, one address, the languages. */
 
 .foot {
+  --pad: min(0.75rem, 12px); /* never more than the margin of the page, however large the text */
   margin-block-start: clamp(5rem, 10vw, 8rem);
   padding-block: 2.5rem calc(2.5rem + env(safe-area-inset-bottom));
   border-block-start: 1px solid var(--line);
@@ -407,14 +408,14 @@ svg {
   display: flex;
   flex-wrap: wrap;
   column-gap: 0.25rem;
-  margin-inline: -0.75rem;
+  margin-inline: calc(-1 * var(--pad));
 }
 
 .foot a {
   display: inline-flex;
   align-items: center;
   min-block-size: 3rem;
-  padding-inline: 0.75rem;
+  padding-inline: var(--pad);
   color: var(--ink-soft);
   text-decoration: none;
   overflow-wrap: anywhere;
