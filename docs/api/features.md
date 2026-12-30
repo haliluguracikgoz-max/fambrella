@@ -8,8 +8,9 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
   - `approximate`: `point` has only `at` and the centre of the circle, `accuracy` equals `radiusM`, `speed`, `heading` and `altitude` are null, `motion` is `unknown`, `source` is `moving`. The circle is the same for everybody who sees this person approximately.
   - `source` never says `sos` to anybody else, it says `live`.
   - `reason` is `me` when both sides are off, because that is what the caller can change.
-- `GET /shares` → `[{ memberId, mine: Share, theirs: { mode }, visible: boolean }]`, `Share = { mode: 'precise'|'approximate'|'off', temp: { mode, until } | null }`. `theirs.mode` is what counts right now
-- `PUT /shares/:memberId` `{ mode?, temp?: {mode, until} | null }` · `PUT /shares` the same for everyone, also for those who join later (not for a caregiver). When a *child* turns an admin's view off or to approximate, every admin gets an ordinary notification
+- `GET /shares` → `{ items: [{ memberId, mine: Share, theirs: { mode }, visible: boolean }], myCircle: { lat, lng, radiusM } | null }`, `Share = { mode: 'precise'|'approximate'|'off', temp: { mode, until } | null }`. `theirs.mode` is what counts right now
+  - `myCircle` is the circle that everybody with approximate access sees of me, or would see. The app shows it before I choose "Yaklaşık". `null` as long as no position of mine is known.
+- `PUT /shares/:memberId` `{ mode?, temp?: {mode, until} | null }` answers with that item · `PUT /shares` the same for everyone, also for those who join later (not for a caregiver), answers like `GET /shares`. When a *child* turns an admin's view off or to approximate, every admin gets an ordinary notification
 - `GET /members/:mid/history?day=` → `{ day, points: [[tSec, lat, lng, acc]], stays: [{ from, to, lat, lng, place: { id, name, kind } | null }], moves: [{ from, to, distanceM, motion }], availableFrom, limitedByPlan }`
   - `tSec` are Unix seconds, `day` is a day in the time zone of the caller, because the app shows every time on the clock of whoever reads it.
   - Only parts of the day that were shared exactly. An approximate part would betray the place through distances and stays, so it is a gap like any other.

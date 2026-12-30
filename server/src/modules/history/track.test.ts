@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { metresBetween } from '../../core/geo.ts';
 import type { Point } from '../../core/shapes.ts';
 import { beside, recording, type Recording } from './recording.ts';
-import { metresBetween, readTrack, type Spot, type Track } from './track.ts';
+import { readTrack, type Spot, type Track } from './track.ts';
 
 // A made-up family in Istanbul.
 const home: Spot = { id: 'home', lat: 40.9836, lng: 29.0268, radiusM: 150 };
