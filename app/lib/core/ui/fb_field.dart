@@ -58,7 +58,8 @@ class FbTextField extends StatefulWidget {
   final int? maxLines;
   final int? maxLength;
 
-  /// E-mail addresses, phone numbers and codes stay left to right in Arabic.
+  /// Only for what neither the language nor the keyboard tells. E-mail addresses, phone
+  /// numbers and codes stay left to right in Arabic by themselves.
   final TextDirection? textDirection;
 
   /// When there is no visible [label].
@@ -69,6 +70,14 @@ class FbTextField extends StatefulWidget {
 }
 
 class _FbTextFieldState extends State<FbTextField> {
+  static const _typed = [
+    TextInputType.emailAddress,
+    TextInputType.phone,
+    TextInputType.url,
+    TextInputType.number,
+    TextInputType.visiblePassword,
+  ];
+
   FocusNode? _ownFocus;
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
 
@@ -84,6 +93,9 @@ class _FbTextFieldState extends State<FbTextField> {
     final t = context.type;
     final error = widget.error;
     final note = error ?? widget.helper;
+    final direction =
+        widget.textDirection ??
+        (_typed.contains(widget.keyboardType) ? TextDirection.ltr : null);
     final field = TextField(
       controller: widget.controller,
       focusNode: _focus,
@@ -99,10 +111,8 @@ class _FbTextFieldState extends State<FbTextField> {
       minLines: widget.minLines,
       maxLines: widget.maxLines,
       maxLength: widget.maxLength,
-      textDirection: widget.textDirection,
-      textAlign: widget.textDirection == null
-          ? TextAlign.start
-          : Directionality.of(context) == widget.textDirection
+      textDirection: direction,
+      textAlign: direction == null || direction == Directionality.of(context)
           ? TextAlign.start
           : TextAlign.end,
       buildCounter:
