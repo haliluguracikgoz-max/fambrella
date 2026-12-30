@@ -39,8 +39,9 @@ class AppShell extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: context.colors.ground,
         body: shell,
-        // The big-button interface has no tabs, only this page for emergencies.
-        bottomNavigationBar: ref.watch(stageProvider) == AppStage.simple
+        // Before somebody is inside and in the big-button interface there are no tabs,
+        // only the page for emergencies.
+        bottomNavigationBar: ref.watch(stageProvider) != AppStage.ready
             ? null
             : FbTabBar(
                 current: current == FbTab.sos ? null : _sides.indexOf(current),

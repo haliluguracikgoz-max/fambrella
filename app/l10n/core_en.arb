@@ -199,6 +199,8 @@
   "corePreviousMonth": "Previous month",
   "coreNextMonth": "Next month",
   "coreCodeField": "Code",
+  "corePaste": "Paste",
+  "coreNoCodeCopied": "There’s no code in what you copied",
   "@coreCodeField": {
     "description": "Spoken name of the field for a code"
   },
