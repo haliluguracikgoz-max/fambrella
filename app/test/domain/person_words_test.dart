@@ -191,6 +191,26 @@ void main() {
     );
   });
 
+  testWidgets(
+    'who sees me may go on on the next line, a number not without its '
+    'word',
+    (tester) async {
+      await pumpFb(
+        tester,
+        look: Look.deLarge,
+        (context) => PersonLine(
+          withClock(
+            Clock.fixed(shotTime),
+            () => person(presenceJson('ok'), language: FbLanguage.de),
+          ),
+          end: context.format.seenBy(5),
+        ),
+      );
+      final line = tester.widget<RichText>(find.byType(RichText)).text;
+      expect(line.toPlainText(), endsWith('5\u00A0Personen sehen dich'));
+    },
+  );
+
   test('has words in every language', () {
     for (final language in FbLanguage.values) {
       final (title, what, since) = words(

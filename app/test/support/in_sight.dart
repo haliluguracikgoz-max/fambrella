@@ -5,19 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 /// Fails when a panel over a map hides one of its own filled buttons: whatever has to be
 /// answered stays in sight, however large the text is.
 ///
-/// Runs after every picture. A picture of a panel that was scrolled or pulled down on
-/// purpose says so with [except], the label of the button.
-void expectAnswersInSight(
-  WidgetTester tester, {
-  Set<String> except = const {},
-}) {
+/// Runs after every picture.
+void expectAnswersInSight(WidgetTester tester) {
   final buttons = find.descendant(
     of: find.byType(FbMapSheet),
     matching: find.byWidgetPredicate(
-      (widget) =>
-          widget is FbButton &&
-          widget.isFilled &&
-          !except.contains(widget.label),
+      (widget) => widget is FbButton && widget.isFilled,
     ),
   );
   final hidden = <String>[];

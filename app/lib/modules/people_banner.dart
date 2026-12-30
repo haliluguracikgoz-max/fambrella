@@ -94,7 +94,7 @@ class PeopleBanner extends StatelessWidget {
                         alignment: MainAxisAlignment.spaceBetween,
                         spacing: FbSpace.item,
                         overflowSpacing: 4,
-                        overflowAlignment: OverflowBarAlignment.end,
+                        overflowAlignment: OverflowBarAlignment.start,
                         children: [words, action!],
                       ),
                     ),
