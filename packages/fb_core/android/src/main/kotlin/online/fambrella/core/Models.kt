@@ -185,6 +185,8 @@ data class Reminder(
     /** True for `sound: urgent`. */
     val urgent: Boolean,
     val repeatEveryMin: Int?,
+    /** After this it lies there without a sound, still with its buttons. Null: it repeats until [expiresAt]. */
+    val repeatUntil: Instant?,
     val expiresAt: Instant,
     val actions: List<Action>,
     val raw: JsonObject,
@@ -205,6 +207,7 @@ data class Reminder(
                 tag = json.text("tag") ?: "reminder:$id",
                 urgent = json.text("sound") == "urgent",
                 repeatEveryMin = json.int("repeatEveryMin")?.takeIf { it > 0 },
+                repeatUntil = json.time("repeatUntil"),
                 expiresAt = json.time("expiresAt")?.takeIf { it > at } ?: at.plusSeconds(3600),
                 actions = Action.parseAll(json),
                 raw = json,
@@ -329,7 +332,7 @@ data class LocPoint(
     val speed: Float? = null,
     val heading: Float? = null,
     val altitude: Double? = null,
-    /** `still`, `walking`, `running`, `cycling`, `vehicle` or `unknown`. */
+    /** `still`, `walking`, `vehicle` or `unknown`. */
     val motion: String = "unknown",
     /** `live`, `moving`, `still`, `geofence`, `sos` or `manual`. */
     val source: String,

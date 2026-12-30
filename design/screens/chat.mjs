@@ -28,7 +28,7 @@ const family = (k) => {
   const voice = `<span class="voice"><span class="play">${k.icon('play', { fill: true, size: 18, style: 'margin-inline-start:2px' })}</span>${wave([8, 14, 20, 12, 24, 18, 10, 16, 26, 20, 12, 8, 14, 22, 16, 10, 18, 24, 14, 8, 12, 18, 10, 6])}<span class="caption num soft">0:18</span></span>`;
   return `${k.statusbar('14:05')}<div class="page"><div class="bar" style="border-bottom:1px solid var(--line);padding-inline-end:20px">${k.iconButton('arrowLeft')}<h1 class="heading" style="flex:1;padding:0 4px">${t('Bizimkiler', 'Our family', 'عائلتنا')}</h1>${k.stack(['mehmet', 'zeynep', 'can', 'nermin', 'kemal'], { size: 28 })}</div>
     <div class="talk">
-      ${turn('can', '20:47', t('Diş fırçamı buldum', 'Found my toothbrush', 'وجدت فرشاة أسناني'))}
+      ${turn('can', '20:47', t('Şarj aletimi buldum', 'Found my charger', 'وجدت الشاحن'))}
       <p class="caption soft center">${t('Bugün', 'Today', 'اليوم')}</p>
       ${turn('nermin', '12:40', t('Akşama mantı açıyorum, hepinizi bekliyorum', 'I’m making mantı tonight, I expect all of you', 'أحضّر المانتي للعشاء، أنتظركم جميعاً'))}
       ${turn('zeynep', '12:52', t('Yaşasın! Bol yoğurtlu olsun', 'Yes! Lots of yoghurt please', 'رائع! مع الكثير من اللبن'))}

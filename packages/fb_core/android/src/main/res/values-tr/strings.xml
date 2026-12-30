@@ -50,5 +50,6 @@
     <string name="fb_core_action_failed">Gönderilemedi</string>
     <string name="fb_core_action_failed_text">Uygulamayı aç ve tekrar dene.</string>
     <string name="fb_core_reply_hint">Yanıtını yaz</string>
+    <string name="fb_core_me">Sen</string>
     <string name="fb_core_locked_text">Görmek için telefonunun kilidini aç.</string>
 </resources>

@@ -15,6 +15,7 @@ const STATES = {
   noSignal: { icon: 'cellSignalSlash', dim: true },
   phoneOff: { icon: 'power', dim: true },
   hidden: { icon: 'gpsSlash', dim: true },
+  paused: { icon: 'pause', fill: true, dim: true },
   sos: { icon: 'siren', fill: true, sos: true },
   // While an emergency or a siren runs: has it reached this person?
   waiting: { dim: true },
@@ -45,10 +46,12 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
     `<span class="stack" style="--a:${size}px;${behind ? `--behind:${behind}` : ''}">${who.map((w) => `<span>${avatar(w, { size: size - 3 })}</span>`).join('')}</span>`;
 
   /** The umbrella over the map, with the geometry of `FbCanopy`. */
-  function canopy(people, { lit, scroll = 0, invite = true, shape = 'arch', view = 360, clock = 28 } = {}) {
+  function canopy(people, { lit, scroll: turned, invite = true, shape = 'arch', view = 360, clock = 28 } = {}) {
     const count = people.length + (invite ? 1 : 0);
     const least = 76;
     const panel = count * least <= view ? view / count : view / Math.max(1.5, Math.floor(view / least - 0.5) + 0.5);
+    // The umbrella turns until the lit panel hangs in the middle: above its person on the map, never under the clock.
+    const scroll = turned ?? (lit ? (people.findIndex((p) => p.who === lit) + 0.5) * panel - view / 2 : 0);
     const arch = shape === 'arch';
     const depth = Math.min(18, Math.max(12, panel * 0.17));
     const text = 20 * scale;
@@ -135,6 +138,12 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
   const toggle = (on, { locked } = {}) => `<span class="switch${on ? ' on' : ''}${locked ? ' locked' : ''}"></span>`;
   const check = (on) => `<span class="check${on ? ' on' : ''}">${on ? icon('check', { size: 16 }) : ''}</span>`;
 
+  /** One of several, exactly one is on. */
+  const choice = (title, { on = false, sub = '' } = {}) => `<div class="choice" data-tap><span class="radio${on ? ' on' : ''}"></span><span class="texts"><span class="body">${title}</span>${sub ? `<span class="caption soft">${sub}</span>` : ''}</span></div>`;
+
+  /** On a map without the canopy: it fades into the ground under the clock, round buttons float on the line at 20. */
+  const mapBar = (trail = '') => `<div class="veil"></div><div class="float" style="inset-inline-start:20px">${iconButton('arrowLeft', { floating: true })}</div>${trail ? `<div class="float" style="inset-inline-end:20px">${trail}</div>` : ''}`;
+
   /** A page with a back arrow and a large title below it. */
   const page = ({ title, sub, actions = '', body = '', bottom = '', time, lined }) => `${statusbar(time)}<div class="page">
     <div class="bar">${iconButton('arrowLeft')}<span style="flex:1"></span>${actions}</div>
@@ -161,5 +170,5 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
     }).join('')}</div>`;
   }
 
-  return { lang, dark, scale, rtl, t, name, icon, avatar, stack, canopy, marker, map, statusbar, gesture, tabs, iconButton, round, rounds, button, chip, segments, row, hair, group, toggle, check, page, root, picture, mood, logo, BRAND };
+  return { lang, dark, scale, rtl, t, name, icon, avatar, stack, canopy, marker, map, statusbar, gesture, tabs, iconButton, round, rounds, button, chip, segments, row, hair, group, toggle, check, choice, mapBar, page, root, picture, mood, logo, BRAND };
 }
