@@ -46,6 +46,13 @@ const Schema = z.object({
   /** What somebody whose licence has ended still gets of an emergency: `open` everything, `closed` nothing. */
   LICENCE_ALARMS: z.enum(['open', 'closed']).default('open'),
 
+  /** The shop. Without the first two nobody can buy, and nothing is renewed. The key may only read, see `docs/api/core.md`. */
+  REVENUECAT_PROJECT_ID: optional,
+  REVENUECAT_KEY: optional,
+  /** What its calls carry: a header we have chosen, and a signature with the secret they have given us. */
+  REVENUECAT_HOOK_AUTHORIZATION: optional,
+  REVENUECAT_HOOK_SECRET: optional,
+
   /** This server as clients reach it. */
   API_URL: z.url().default('http://localhost:8787'),
   /** The website; invitations point to it. */
@@ -84,9 +91,18 @@ const PRODUCTION_NEEDS = [
 
 export type Env = z.infer<typeof Schema>;
 
+/** One without the other would look as if it worked. */
+const PAIRS = [
+  ['REVENUECAT_PROJECT_ID', 'REVENUECAT_KEY'],
+  ['REVENUECAT_HOOK_AUTHORIZATION', 'REVENUECAT_HOOK_SECRET'],
+] as const;
+
 /** Reads the environment. Production refuses to start with a missing or default value. */
 export function readEnv(source: Record<string, string | undefined>): Env {
   const env = Schema.parse(source);
+  for (const [one, other] of PAIRS) {
+    if (!env[one] !== !env[other]) throw new Error(`Only together: ${one}, ${other}`);
+  }
   if (env.APP_ENV === 'production') {
     const missing = PRODUCTION_NEEDS.filter((name) => !source[name]?.trim());
     if (missing.length > 0) throw new Error(`Missing in production: ${missing.join(', ')}`);

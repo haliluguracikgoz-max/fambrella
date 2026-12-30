@@ -66,7 +66,7 @@ describe('seven days', () => {
   test('begin with the first sign-in and are the same on every device', async () => {
     const until = inTime('7d');
     const { app, user } = await signIn('Selin@Example.com');
-    const licence = { state: 'trial', until, renews: false, store: null, alarms: true };
+    const licence = { state: 'trial', until, renews: false, kind: null, store: null, alarms: true };
     const me = await app.get('/me');
     expect(me.licence).toEqual({ ...licence, licenceId: expect.any(String) });
     expect(await app.get('/me/licence')).toEqual(me.licence);
@@ -107,7 +107,7 @@ describe('seven days', () => {
     kit.clear();
     await clock.advance('1s');
     await selin.get('/notifications').fails('licence_required');
-    const ended = { state: 'ended', until, renews: false, store: null, alarms: true };
+    const ended = { state: 'ended', until, renews: false, kind: null, store: null, alarms: true };
     expect(await selin.get('/me/licence')).toMatchObject(ended);
     expect(kit.events(selin, 'licence.changed')).toMatchObject([{ familyId: null, data: ended }]);
     expect(kit.pushes(selin)).toMatchObject([

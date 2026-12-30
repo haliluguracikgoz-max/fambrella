@@ -1,4 +1,9 @@
 {
+  "trialEnds": "Deine Probezeit endet: {until}",
+  "subscriptionEnds": "Dein Abo endet: {until}",
+  "yearEnds": "Dein Jahr endet: {until}",
+  "endingBody": "Danach ist Fambrella auf diesem Handy aus. Deine Familie sieht nicht mehr, wo du bist, und nichts erinnert dich. SOS funktioniert weiter.",
+  "endingBodyClosed": "Danach ist Fambrella auf diesem Handy aus. Deine Familie sieht nicht mehr, wo du bist, nichts erinnert dich, und SOS funktioniert nicht.",
   "endedTitle": "Fambrella ist auf diesem Handy aus",
   "endedBody": "Deine Familie sieht nicht, wo du bist, und nichts erinnert dich. SOS funktioniert weiter. Mit einem Abo ist alles wieder an.",
   "endedBodyClosed": "Deine Familie sieht nicht, wo du bist, nichts erinnert dich, und SOS funktioniert nicht. Ruf im Notfall die Notrufnummer an.",
