@@ -1,5 +1,6 @@
 package online.fambrella.alert.health
 
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
@@ -29,15 +30,26 @@ internal class HealthNotice(
     private val hushed: () -> Boolean,
 ) {
     private val notes = app.getSystemService(NotificationManager::class.java)
+    private val keyguard = app.getSystemService(KeyguardManager::class.java)
     private var listens = false
 
     @Volatile private var isOn = false
 
     @Volatile private var unlocked = false
 
+    /**
+     * Whether the lock screen was there when the screen came on. On a phone without one Android says "unlocked" every
+     * time the screen lights up, also for an alert of ours.
+     */
+    @Volatile private var wasLocked = false
+
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == Intent.ACTION_USER_PRESENT) unlocked = true else runCatching(::onDark)
+            when (intent.action) {
+                Intent.ACTION_SCREEN_ON -> wasLocked = keyguard.isKeyguardLocked
+                Intent.ACTION_USER_PRESENT -> if (wasLocked) unlocked = true
+                else -> runCatching(::onDark)
+            }
         }
     }
 
@@ -58,8 +70,14 @@ internal class HealthNotice(
         if (on == listens) return
         listens = on
         if (!on) return app.unregisterReceiver(screen)
-        val changes = IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_USER_PRESENT) }
-        ContextCompat.registerReceiver(app, screen, changes, ContextCompat.RECEIVER_NOT_EXPORTED)
+        wasLocked = keyguard.isKeyguardLocked
+        val changes = IntentFilter(Intent.ACTION_SCREEN_OFF).apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        // Only Android itself can send these three. The unlocking comes from its lock screen, which is an app of its own: a
+        // receiver that is closed to other apps never hears of it.
+        ContextCompat.registerReceiver(app, screen, changes, ContextCompat.RECEIVER_EXPORTED)
     }
 
     private fun onDark() {
