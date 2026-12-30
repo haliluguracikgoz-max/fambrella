@@ -52,7 +52,7 @@ extension EventWords on BuildContext {
     final note = event.notes?.trim().split('\n').first;
     final parts = [
       if (end != null && event.firstDay != event.lastDay)
-        '${say(event.start)} \u2013 ${say(end)}',
+        format.sentence('${say(event.start)} \u2013 ${say(end)}'),
       if (note != null && note.isNotEmpty && note.length <= 40) note,
       ?event.place,
     ];

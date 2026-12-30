@@ -1,15 +1,18 @@
+import 'dart:math' as math;
+
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-/// The names above a month: "Pzt", or all seven as one letter as soon as one of them is
-/// too long for its column in the text size of the phone. The days say theirs themselves.
+/// The names above a month: "Pzt", or all seven as one letter as soon as two of them
+/// would run into each other in the text size of the phone. The days say theirs
+/// themselves.
 class WeekdayNames extends StatelessWidget {
   const WeekdayNames(this.days, {super.key});
 
   /// Seven days, in the order of the columns.
   final List<DateTime> days;
 
-  static const _gap = 4.0;
+  static const _gap = 6.0;
 
   @override
   Widget build(BuildContext context) {
@@ -19,9 +22,8 @@ class WeekdayNames extends StatelessWidget {
     return ExcludeSemantics(
       child: LayoutBuilder(
         builder: (context, space) {
-          final fits =
-              _longestOf(context, names, style) <=
-              space.maxWidth / days.length - _gap;
+          final column = space.maxWidth / days.length;
+          final fits = _roomFor(context, names, style) <= column;
           return Row(
             children: [
               for (final (i, day) in days.indexed)
@@ -42,7 +44,8 @@ class WeekdayNames extends StatelessWidget {
     );
   }
 
-  static double _longestOf(
+  /// How wide a column has to be, so that there is a gap between any two neighbours.
+  static double _roomFor(
     BuildContext context,
     List<String> names,
     TextStyle style,
@@ -51,14 +54,17 @@ class WeekdayNames extends StatelessWidget {
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     );
-    var longest = 0.0;
+    var room = 0.0;
+    double? before;
     for (final name in names) {
       painter
         ..text = TextSpan(text: name, style: style)
         ..layout();
-      if (painter.width > longest) longest = painter.width;
+      final width = painter.width;
+      room = math.max(room, ((before ?? 0) + width) / 2 + _gap);
+      before = width;
     }
     painter.dispose();
-    return longest;
+    return room;
   }
 }
