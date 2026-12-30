@@ -5,5 +5,5 @@
     <string name="fb_alert_coming">Voy para allá</string>
     <string name="fb_alert_call">Llamar</string>
     <string name="fb_alert_safe">Estoy a salvo</string>
-    <string name="fb_alert_mistake">Lo pulsé por error</string>
+    <string name="fb_alert_mistake">Falsa alarma</string>
 </resources>
