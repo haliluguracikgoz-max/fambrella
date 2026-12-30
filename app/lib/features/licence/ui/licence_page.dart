@@ -24,6 +24,9 @@ class _LicencePageState extends ConsumerState<LicencePage> {
   bool _isRestoring = false;
   bool _isAskingAgain = false;
 
+  /// Why the last try has not worked, until the next one.
+  String? _trouble;
+
   /// The state from which it became a paid one before the eyes of the person.
   LicenceState? _openedFrom;
   ApiError? _problem;
@@ -88,17 +91,16 @@ class _LicencePageState extends ConsumerState<LicencePage> {
   }
 
   Future<void> _trade(Future<Checkout> Function() trade) async {
+    setState(() => _trouble = null);
     try {
       final checkout = await trade();
       if (!mounted) return;
       if (checkout == Checkout.elsewhere) unawaited(_showElsewhere());
-      if (checkout == Checkout.nothing) {
-        showFbToast(context, context.l10n.licenceNothing);
-      }
+      setState(() => _trouble = checkout.trouble(context.l10n));
     } on ShopError catch (e) {
-      if (mounted) {
-        showFbToast(context, e.text(context.l10n, ref.read(productProvider)));
-      }
+      if (!mounted) return;
+      final product = ref.read(productProvider);
+      setState(() => _trouble = e.text(context.l10n, product));
     }
   }
 
@@ -156,6 +158,7 @@ class _LicencePageState extends ConsumerState<LicencePage> {
   }
 
   Future<void> _retry() async {
+    setState(() => _trouble = null);
     // It was closed without a word about whose licence it is.
     if (ref.read(licenceProvider)?.id.isEmpty ?? true) {
       await ref.read(licenceProvider.notifier).ask();
@@ -206,6 +209,8 @@ class _LicencePageState extends ConsumerState<LicencePage> {
       onPayOtherwise: () =>
           unawaited(ref.read(purchaseProvider.notifier).forget()),
       onAskAgain: () => unawaited(_askAgain()),
+      onLook: () => unawaited(ref.read(purchaseProvider.notifier).look()),
+      trouble: _trouble,
       isBuying: _isBuying,
       isRestoring: _isRestoring,
       isAskingAgain: _isAskingAgain,

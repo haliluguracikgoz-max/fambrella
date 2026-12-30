@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:fambrella/app/feature_modules.dart';
-import 'package:flutter/widgets.dart';
 
 import '../../support/app.dart';
 
@@ -129,8 +128,7 @@ void setLicence(TestApp app, Json licence, {String me = 'ayse'}) => app.server
   })
   ..answer('GET /me/licence', licence);
 
-/// All features, but with the rows of the menu as they are drawn. Every owner moves the
-/// own row to its place; until then the page is measured against the drawing with these.
+/// All features, but with these rows in the menu.
 List<FeatureModule> modulesWithMenu(List<MenuEntry> rows) => [
   for (final module in featureModules)
     FeatureModule(
@@ -140,71 +138,6 @@ List<FeatureModule> modulesWithMenu(List<MenuEntry> rows) => [
       menu: module.name == 'settings' ? rows : const [],
     ),
 ];
-
-/// What the picture `family/menu` shows.
-List<MenuEntry> menuAsDrawn({int seenBy = 4, bool health = true}) {
-  MenuEntry row(
-    MenuGroup group,
-    int order,
-    IconData icon,
-    String tr,
-    String en, {
-    String? trValue,
-    String? enValue,
-    bool warns = false,
-  }) => MenuEntry(
-    group: group,
-    order: order,
-    icon: icon,
-    label: (l) => l.localeName == 'tr' ? tr : en,
-    path: '/menu',
-    value: (context, _) => context.l10n.localeName == 'tr' ? trValue : enValue,
-    warns: (_) => warns,
-  );
-  return [
-    row(
-      MenuGroup.family,
-      20,
-      FbIcons.mapPin,
-      'Konum paylaşımı',
-      'Location sharing',
-      trValue: 'Seni $seenBy kişi görüyor',
-      enValue: '$seenBy people see you',
-    ),
-    row(MenuGroup.family, 30, FbIcons.houseLine, 'Yerler', 'Places'),
-    row(MenuGroup.family, 40, FbIcons.calendarBlank, 'Takvim', 'Calendar'),
-    row(MenuGroup.family, 50, FbIcons.listChecks, 'Listeler', 'Lists'),
-    row(
-      MenuGroup.family,
-      60,
-      FbIcons.clockCounterClockwise,
-      'Akış',
-      'Activity',
-    ),
-    row(
-      MenuGroup.safety,
-      10,
-      FbIcons.shieldCheck,
-      'Koruma durumu',
-      'Protection status',
-      trValue: '2 ayar eksik',
-      enValue: '2 settings missing',
-      warns: true,
-    ),
-    row(MenuGroup.safety, 20, FbIcons.lifebuoy, 'Güvenlik', 'Safety'),
-    if (health) row(MenuGroup.safety, 40, FbIcons.pill, 'İlaçlar', 'Medicines'),
-    row(
-      MenuGroup.safety,
-      50,
-      FbIcons.identificationCard,
-      health ? 'Sağlık kartı' : 'Acil durum kartı',
-      health ? 'Health card' : 'Emergency card',
-    ),
-    row(MenuGroup.app, 10, FbIcons.gearSix, 'Ayarlar', 'Settings'),
-    row(MenuGroup.app, 20, FbIcons.sparkle, 'Fambrella Plus', 'Fambrella Plus'),
-    row(MenuGroup.app, 30, FbIcons.question, 'Yardım', 'Help'),
-  ];
-}
 
 /// Twelve people, as in `family/menu-many`.
 Json largeFamilyJson() {
