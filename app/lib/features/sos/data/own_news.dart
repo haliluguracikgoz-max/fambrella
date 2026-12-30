@@ -50,12 +50,13 @@ class Helper {
     if (state == FbPersonState.coming && howFar != null) {
       return format.sentence(howFar!.away(format));
     }
-    return knows ? state.words(l10n)! : format.sentence(trouble(l10n));
+    return knows ? state.words(l10n)! : format.sentence(trouble(format));
   }
 
   /// Why they do not know yet and what is done about it, as inside a sentence:
   /// "telefon kapalı, SMS gönderildi".
-  String trouble(L10n l10n) {
+  String trouble(FbFormat format) {
+    final l10n = format.l10n;
     final parts = [
       ?switch (presence) {
         PresenceState.off => l10n.sosPhoneOff,
@@ -71,7 +72,7 @@ class Helper {
         SosSmsState.waiting || SosSmsState.none || null => null,
       },
     ];
-    return parts.isEmpty ? l10n.sosNotYet : parts.join(', ');
+    return parts.isEmpty ? l10n.sosNotYet : parts.join(format.comma);
   }
 }
 
@@ -271,7 +272,7 @@ class OwnNews {
     ];
     if (missing.isEmpty) return null;
     // One person, or the same for everybody: with names.
-    final troubles = {for (final one in missing) one.trouble(l10n)};
+    final troubles = {for (final one in missing) one.trouble(format)};
     if (troubles.length == 1) {
       return l10n.sosAboutSomebody(
         name: format.names([

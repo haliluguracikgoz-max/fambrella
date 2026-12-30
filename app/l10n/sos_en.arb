@@ -3,6 +3,18 @@
   "sosTitle": "Emergency",
   "sosSilent": "Silent SOS",
   "sosHoldWho": "Alerts your family, not {number}",
+  "sosHoldNobody": "There is nobody to tell yet. In an emergency call {number}.",
+  "sosHoldTexts": "{n, plural, =1{Your emergency contact gets a text message} other{{n} emergency contacts get a text message}}, {number} is not called",
+  "@sosHoldTexts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "sosHoldLonger": "Hold a little longer",
   "sosCall": "Emergency call",
   "sosCallNumber": "Emergency call {number}",
@@ -69,10 +81,10 @@
   "sosLocationAt": "Location, {when}: {at}",
   "sosNoLocation": "Location not known yet",
   "sosWayTitle": "Since it started",
-  "sosEndForThem": "The SOS is over",
+  "sosEndForThem": "End the SOS",
   "sosEndAsk": "Is {name} safe?",
   "sosEndBody": "This ends the SOS for everyone.",
-  "sosEndYes": "Yes, it is over",
+  "sosEndYes": "Yes, end the SOS",
   "sosIsSafe": "{name} is safe",
   "sosWasMistake": "{name} pressed it by mistake",
   "sosEndedBy": "{name} ended the SOS",
@@ -80,10 +92,9 @@
   "sosNobodyEnded": "Nobody ended it",
   "sosWhoKnows": "Who knows",
   "sosTellNobody": "Tell nobody except the emergency services, not even in the family.",
-  "sosCrashTitle": "Crash alert",
-  "sosCrashRings": "If your phone notices a crash, it rings loudly and vibrates for 30 seconds.",
-  "sosCrashAnswers": "Say “I’m OK” and it stops. If you touch nothing, your family gets an SOS.",
-  "sosCrashTry": "Try it now",
+  "sosCrashTitle": "Try the crash alert",
+  "sosCrashBody": "Your phone rings loudly and vibrates for 30 seconds. Nobody is told.",
+  "sosCrashTry": "Try it",
   "sosSilentQuiet": "While a silent SOS runs, your phone makes no sound.",
   "sosSilentLooks": "If you start it in the app, the screen shows what looks like an ordinary shopping list.",
   "sosSilentTicks": "The first three ticks tell you:",
@@ -111,6 +122,9 @@
   "sosListEggs": "Eggs",
   "sosListBread": "Bread",
   "sosListMilk": "Milk",
+  "sosListTwoLitres": "2 L",
+  "sosListOneKilo": "1 kg",
+  "sosListHalfKilo": "500 g",
   "sosListDone": "Is the list done?",
   "sosNobodySaw": "Nobody has seen it yet",
   "sosNamesComing": "{n, plural, =1{{names} is coming} other{{names} are coming}}",

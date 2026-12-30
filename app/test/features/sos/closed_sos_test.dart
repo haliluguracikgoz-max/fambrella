@@ -123,7 +123,6 @@ void main() {
       silentPath,
       Links.sosPractice,
       Links.silentSosPeople,
-      Links.crashDrill,
     ]) {
       testApp('$path promises nobody, and calls the emergency number', (
         tester,

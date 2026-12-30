@@ -4,6 +4,7 @@ import type { AlarmRound, AlarmText } from '../../core/alarms.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { plus } from '../../core/time.ts';
 import { timerAlerts, timers } from '../../db/schema/index.ts';
+import { spare } from '../checkins/spared.ts';
 import { alertText, tellDue, widerText } from './messages.ts';
 import {
   alarmKey,
@@ -111,18 +112,17 @@ export async function alert(ctx: Ctx, timerId: string, plannedAt: Date): Promise
 export async function tellCircle(ctx: Ctx, timerId: string, round: AlarmRound): Promise<AlarmText | null> {
   const timer = await lockOne(ctx, timerId);
   if (timer?.status !== 'alerted' || timer.finishedAt || !timer.alertedAt) return null;
-  const { person, receivers, circle } = round;
-  const [first] = receivers;
-  if (!first) return null;
+  const { person, receivers, spared, circle } = round;
   const now = ctx.clock.now();
   const ids = receivers.map((receiver) => receiver.id);
   await ctx.db
     .insert(timerAlerts)
-    .values(ids.map((memberId) => ({ timerId, memberId, toldAt: now })))
+    .values([...receivers, ...spared].map(({ id: memberId }) => ({ timerId, memberId, toldAt: now })))
     .onConflictDoUpdate({
       target: [timerAlerts.timerId, timerAlerts.memberId],
       set: { toldAt: sql`excluded.told_at`, reachedAt: null },
     });
+  await spare(ctx, tags.alert(timer), spared);
   const isChosen = circle === 'first';
   await ctx.feed.add({
     type: 'timer.alerted',
@@ -135,7 +135,8 @@ export async function tellCircle(ctx: Ctx, timerId: string, round: AlarmRound): 
   });
   const told = await lockOne(ctx, timerId);
   if (told) changed(ctx, told);
-  if (!isChosen) return widerText(timer, person);
+  const [first] = receivers;
+  if (!isChosen || !first) return widerText(timer, person);
   await ctx.grants.give({
     subjectId: person.id,
     viewerIds: ids,
