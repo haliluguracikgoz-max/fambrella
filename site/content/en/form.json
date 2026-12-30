@@ -1,0 +1,32 @@
+{
+  "email": "Email address of your account",
+  "send": "Send code",
+  "back": "Cancel",
+  "code": {
+    "title": "Enter the code.",
+    "text": "We’ve sent a six-digit code to {email}. It’s valid for 10 minutes. If you can’t find it, check your spam folder too.",
+    "label": "Code from the email",
+    "warning": "Your account and your data will be deleted. This can’t be undone.",
+    "delete": "Delete my account",
+    "again": "Send a new code"
+  },
+  "families": {
+    "title": "Any family you own will be deleted too.",
+    "text": "If you delete your account, every family listed below will be deleted for all its members, with everything shared in it. If you want a family to stay, first use the app to hand it over to another adult member.",
+    "delete": "Delete account and family"
+  },
+  "done": {
+    "title": "This address has no account any more.",
+    "text": "Any account created with {email} has been deleted, along with its data. If you have an account with another address, delete it separately.{{#billing}} If you have a subscription, cancel it on Google Play as well.{{/billing}}",
+    "home": "Back to the home page"
+  },
+  "errors": {
+    "email": "This address looks incomplete or wrong. Please type it again.",
+    "code": "That’s not the code.",
+    "left": "Tries left: {left}",
+    "expired": "This code is no longer valid. Ask for a new one.",
+    "wait": "That was a little too quick. Wait a minute, then try again.",
+    "often": "There have been too many attempts. Try again later, or write to {support}.",
+    "down": "We can’t reach our server right now. Try again in a moment, or write to {support}."
+  }
+}
