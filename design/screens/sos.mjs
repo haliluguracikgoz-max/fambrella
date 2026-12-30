@@ -62,7 +62,7 @@ const noInternet = (k) => running(k, {
   note: k.t('2 kişiye gitti, 3 kişi sırada', 'Sent to 2, 3 more in line', 'وصلت إلى 2، والباقي 3'),
 });
 
-const alarm = (k) => `${k.statusbar('21:41', { colour: 'var(--on-sos)' })}${panel(k, 'sos', `${k.avatar('zeynep', { size: 112 })}<h1 class="display" style="margin-top:28px">${k.t('Zeynep yardım istiyor', 'Zeynep needs help', 'زينب تحتاج إلى مساعدة')}</h1><p class="heading num" style="margin-top:8px;font-weight:500">${k.t('Evden 1,2 km · Şimdi', '1.2 km from home · Now', '1.2 كم من البيت · الآن')}</p>`)}
+const alarm = (k) => `${k.statusbar('21:41', { colour: 'var(--on-sos)' })}${panel(k, 'sos', `${k.avatar('zeynep', { size: 112 })}<h1 class="display" style="margin-top:28px">${k.t('Zeynep yardım istiyor', 'Zeynep needs help', 'زينب تحتاج إلى مساعدة')}</h1><p class="heading num" style="margin-top:8px;font-weight:500">${k.t('Evden 1,2 km · Şimdi', '1.2 km from home · Now', '1.2 كم من البيت · الآن')}</p>`, { own: true })}
   <div class="answers">${k.button(k.t('Geliyorum', 'I’m coming', 'أنا قادم إليك'), { kind: 'tall' })}${k.button(k.t('Ara', 'Call', 'اتصال'), { kind: 'outline tall', glyph: 'phone' })}
   ${k.button(k.t('Acil çağrı 112', 'Emergency call 112', 'مكالمة طوارئ 112'), { kind: 'quiet' })}</div>${k.gesture()}`;
 
@@ -147,7 +147,7 @@ const silentEnd = (k) => {
   });
 };
 
-const silentAlarm = (k) => `${k.statusbar('21:41', { colour: 'var(--on-sos)' })}${panel(k, 'sos', `${k.avatar('zeynep', { size: 112 })}<h1 class="display" style="margin-top:28px">${k.t('Arama, mesaj atma', 'Don’t call, don’t write')}</h1><p class="heading" style="margin-top:8px;font-weight:500">${k.t('Zeynep sessizce yardım istiyor', 'Zeynep is asking for help in silence')}</p>`)}
+const silentAlarm = (k) => `${k.statusbar('21:41', { colour: 'var(--on-sos)' })}${panel(k, 'sos', `${k.avatar('zeynep', { size: 112 })}<h1 class="display" style="margin-top:28px">${k.t('Arama, mesaj atma', 'Don’t call, don’t write')}</h1><p class="heading" style="margin-top:8px;font-weight:500">${k.t('Zeynep sessizce yardım istiyor', 'Zeynep is asking for help in silence')}</p>`, { own: true })}
   <div class="answers">${k.button(k.t('Konumu göster', 'Show the location'), { kind: 'tall' })}${k.button(k.t('Acil çağrı 112', 'Emergency call 112'), { kind: 'quiet' })}</div>${k.gesture()}`;
 
 // Siren --------------------------------------------------------------------
@@ -171,7 +171,7 @@ const sirenRunning = (k) => {
     ${k.row({ lead: k.avatar('kemal', { size: 44 }), title: k.name('kemal'), sub: t('Ulaşılamadı', 'Not reached'), trail: `<span style="display:flex;margin-inline-end:-12px">${k.iconButton('chatText')}${k.iconButton('phone')}</span>` })}</div></div>${k.gesture()}`;
 };
 
-const sirenAlarm = (k) => `${k.statusbar('14:08', { colour: 'var(--on-sun)' })}${panel(k, 'sun', `${k.avatar('ayse', { size: 112 })}<h1 class="display" style="margin-top:28px">${k.t('Ayşe sana sesleniyor', 'Ayşe is calling you')}</h1><p class="heading" style="margin-top:8px;font-weight:500">${k.t('Beni ara', 'Call me')}</p>`, { crest: 520 })}
+const sirenAlarm = (k) => `${k.statusbar('14:08', { colour: 'var(--on-sun)' })}${panel(k, 'sun', `${k.avatar('ayse', { size: 112 })}<h1 class="display" style="margin-top:28px">${k.t('Ayşe sana sesleniyor', 'Ayşe is calling you')}</h1><p class="heading" style="margin-top:8px;font-weight:500">${k.t('Beni ara', 'Call me')}</p>`, { crest: 520, own: true })}
   <div class="answers">${k.button(k.t('Buradayım', 'I’m here'), { kind: 'tall' })}</div>${k.gesture()}`;
 
 const crash = (k) => {

@@ -472,6 +472,8 @@ A face changes with 200 ms, coming moves in with the soft spring. Tapping a face
 
 **One panel of the umbrella as wide as the phone** (full-screen alerts over the lock screen, built by `n-alert`): the panel hangs down to 55 % of the height, its arch 44 deep, tips at the edges of the screen; with a single button it hangs down to 65 %. In it, centred: the face of 112 with a ring of 4 in the text colour, the answer as `display` in at most two balanced lines, one line in `heading` 500. Under the arch the answers: 72 high, radius 20, `heading`, 12 apart, 36 from the lower edge, the likely one first. **Red panel: somebody is in danger. Yellow panel: somebody asks for you.** There is no third kind. The panel breathes slower than once a second, with reduced motion it stands still. Everything else on the screen is empty.
 
+**The way to one's own button, on two of these cards**: somebody else's SOS (loud and silent) and the siren have a small ring "SOS" at the top end, below the clock: 48, 1.5 wide, the text colour of the panel at 40 %, 12 from the edge. It opens one's own `sos/rest` to hold and starts nothing. On a locked phone the card covers everything, and whoever sits in the same car must not have to look for the button. "İyi misin?" and `sos/crash` do not have it, because "Yardım lazım" stands there already.
+
 ### `sos/rest-first`, `sos/practice`: the first visit
 
 - **The first visit shows the real button, at once.** Somebody may open this tab for the first time in a real emergency; nothing may stand between them and the button, no practice, no explanation, no question.
