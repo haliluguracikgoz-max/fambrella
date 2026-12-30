@@ -1,8 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { addDays, localDay, momentOf, plus } from '../../core/time.ts';
 import { families, members, places } from '../../db/schema/index.ts';
-import { createKit, type TestMember } from '../../testing/kit.ts';
+import { createKit, type Json, type TestMember } from '../../testing/kit.ts';
 import { beside, recording, type Recording } from './recording.ts';
 
 const kit = await createKit();
@@ -99,6 +100,43 @@ describe('a day', () => {
     ]);
   });
 
+  test('at rest is one stay, although the phone says only that it is there', async () => {
+    const { ayse, mehmet, nermin } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'admin', nermin: 'elder' },
+    });
+    await nermin.share([mehmet], { mode: 'approximate' });
+    await send(nermin, begin().rest(30));
+    let news = 0;
+    kit.ctx.bus.on('location.received', ({ userId }) => {
+      if (userId === nermin.userId) news += 1;
+    });
+    const beats = async (minutes: number, guards = {}) => {
+      for (let i = 0; i < minutes; i += 15) {
+        await goTo(plus(kit.clock.now(), '15m'));
+        await nermin.phone.beat({ protection: guards });
+      }
+    };
+    const seenAt = async (viewer: TestMember) =>
+      Date.parse(
+        (await viewer.get('/locations')).items.find((one: Json) => one.memberId === nermin.id).point.at,
+      );
+    await beats(8 * 60, { location: 'ok' });
+
+    const { stays, moves } = await historyOf(ayse, nermin);
+    expect(stays).toMatchObject([{ from: time('12:00'), to: time('20:30') }]);
+    expect(moves).toEqual([]);
+    // Whoever looks at the map sees that this is not an old position, also in the circle.
+    expect(await seenAt(ayse)).toBe(Date.parse(time('20:30')));
+    expect(await seenAt(mehmet)).toBe(Date.parse(time('20:30')));
+    expect((await historyOf(mehmet, nermin)).stays).toEqual([]);
+    // But nobody arrives or leaves because of it.
+    expect(news).toBe(0);
+
+    // From now on the phone may not look where it is. It could be anywhere.
+    await beats(90, { location: 'missing' });
+    expect((await historyOf(ayse, nermin)).stays).toEqual(stays);
+  });
+
   test('without anything is empty and says so', async () => {
     const { ayse, nermin } = await kit.family({ members: { ayse: 'owner', nermin: 'elder' } });
     const empty = { ...nothing, limitedByPlan: false, availableFrom: today };
@@ -186,6 +224,61 @@ describe('what was not shared', () => {
     const rough = await historyOf(ayse, can);
     expect(rough.stays).toHaveLength(2);
     expect(rough).toEqual(await historyOf(other.ayse, other.can));
+  });
+
+  test('whoever is left out of a silent SOS sees a phone that lost its connection, now and later', async () => {
+    const { ayse, kemal, zeynep, can } = await kit.family({
+      members: { ayse: 'owner', kemal: 'adult', zeynep: 'child', can: 'child' },
+    });
+    await goTo(momentOf(today, '12:05', ISTANBUL));
+    const { emergencies } = kit.ctx;
+    await emergencies.choose(await zeynep.me(), { to: [ayse.id], contacts: 'all' });
+    // Brother and sister spend the day together, until his phone falls into the water and she calls for help.
+    const [hers, his] = [begin(), begin()];
+    for (const phone of [hers, his]) phone.rest(60).go(school, bus).rest(45);
+    await send(zeynep, hers);
+    await send(can, his);
+    const lastWord = kit.clock.now();
+    await kit.clock.jump('5m');
+    const { userId, phone } = zeynep;
+    const sosId = randomUUID();
+    const sos = {
+      sosId,
+      userId,
+      deviceId: phone.deviceId,
+      kind: 'silent',
+      at: kit.clock.now(),
+      point: null,
+    } as const;
+    await emergencies.start(sos);
+    const compare = async () => {
+      const seen = await historyOf(kemal, zeynep);
+      expect(seen).toEqual(await historyOf(kemal, can));
+      return seen;
+    };
+    const before = await compare();
+    expect(before.stays).toHaveLength(2);
+    expect(Date.parse(before.stays[1].to)).toBeLessThanOrEqual(lastWord.getTime());
+
+    const away = beside(school, 5000, 0);
+    for (const one of [hers, his]) one.silent(5).go(away, { kmh: 40 }).rest(60);
+    his.fixes.splice(0);
+    await send(zeynep, hers);
+    await kit.clock.jump('15m');
+    await phone.beat();
+    expect(await compare()).toEqual(before);
+    expect((await historyOf(ayse, zeynep)).stays).toHaveLength(3);
+
+    await emergencies.end(sosId);
+    for (const one of [hers, his]) one.silent(20).rest(60);
+    await send(zeynep, hers);
+    await send(can, his);
+    // Both are there again, at a spot nobody could have reached unseen, and nothing says how they came there.
+    const after = await compare();
+    expect(after.stays).toHaveLength(3);
+    expect(after.moves).toHaveLength(1);
+    await goTo(plus(momentOf(today, '12:00', ISTANBUL), '20h'));
+    expect(await compare()).toEqual(after);
   });
 
   test('what was shared can still be read after it is switched off', async () => {

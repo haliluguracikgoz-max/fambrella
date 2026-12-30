@@ -86,7 +86,7 @@ const OFF = (at: Date): Setting => ({
   tempFrom: null,
   tempUntil: null,
 });
-/** Two people see each other from now on: the phones say once where they are, so that the map is not empty. */
+/** So long the phones say where they are when somebody sees them in another way than before. */
 const FIRST_LOOK = { for: '60s', intervalSec: 10 } as const;
 
 export function createShares(ctx: Ctx): Shares {
@@ -129,6 +129,17 @@ export function createShares(ctx: Ctx): Shares {
   const inSight = async (me: Member, others: Member[]): Promise<Set<string>> => {
     const sights = await shares.sights(me, others);
     return new Set([...sights].filter(([, sight]) => sight.view !== 'none').map(([id]) => id));
+  };
+
+  /** What was recorded for another view does not count for the new one. Without this the map would be empty at first. */
+  const look = async (me: Member, others: Member[]) => {
+    for (const { userId } of [me, ...others]) {
+      await ctx.live.request(userId, {
+        reason: `look:${me.id}`,
+        until: plus(ctx.clock.now(), FIRST_LOOK.for),
+        intervalSec: FIRST_LOOK.intervalSec,
+      });
+    }
   };
 
   const shares: Shares = {
@@ -224,13 +235,7 @@ export function createShares(ctx: Ctx): Shares {
 
         const after = await inSight(me, targets);
         const fresh = targets.filter((other) => after.has(other.id) && !before.has(other.id));
-        for (const { userId } of fresh.length > 0 ? [me, ...fresh] : []) {
-          await ctx.live.request(userId, {
-            reason: `look:${me.id}`,
-            until: plus(now, FIRST_LOOK.for),
-            intervalSec: FIRST_LOOK.intervalSec,
-          });
-        }
+        if (after.size > 0) await look(me, fresh);
       });
     },
 
@@ -301,7 +306,15 @@ export function createShares(ctx: Ctx): Shares {
     },
   };
 
-  ctx.jobs.handle('share.expire', ({ ownerId, viewerId }) => shares.announce([ownerId, viewerId]));
+  ctx.jobs.handle('share.expire', async ({ ownerId, viewerId }) => {
+    await shares.announce([ownerId, viewerId]);
+    const [row] = await ctx.db
+      .select({ familyId: shareTable.familyId })
+      .from(shareTable)
+      .where(and(eq(shareTable.ownerId, ownerId), eq(shareTable.viewerId, viewerId)));
+    const [owner, viewer] = row ? await ctx.access.members(row, [ownerId, viewerId]) : [];
+    if (owner && viewer && (await inSight(owner, [viewer])).size > 0) await look(owner, [viewer]);
+  });
   return shares;
 }
 

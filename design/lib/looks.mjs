@@ -43,8 +43,9 @@ export const SETTLE = `(async () => {
   // A bubble is as wide as its longest line, not as wide as it may be.
   for (const b of document.querySelectorAll('.bubble')) {
     const r = document.createRange(); r.selectNodeContents(b);
-    const lines = [...r.getClientRects()], css = getComputedStyle(b);
-    if (lines.length > 1 && !b.querySelector('*')) b.style.width = Math.ceil(Math.max(...lines.map((l) => l.width)) + parseFloat(css.paddingLeft) + parseFloat(css.paddingRight)) + 'px';
+    const css = getComputedStyle(b), lines = new Map(); // words and numbers of one Arabic line are several boxes
+    for (const { top, left, right } of r.getClientRects()) { const at = [...lines.keys()].find((y) => Math.abs(y - top) < 8) ?? top, [l, e] = lines.get(at) ?? [left, right]; lines.set(at, [Math.min(l, left), Math.max(e, right)]); }
+    if (lines.size > 1 && !b.querySelector('*')) b.style.width = Math.ceil(Math.max(...[...lines.values()].map(([l, e]) => e - l)) + parseFloat(css.paddingLeft) + parseFloat(css.paddingRight)) + 'px';
   }
   // More below the edge: the page fades above its buttons.
   for (const s of document.querySelectorAll('.scroll')) if (s.scrollHeight > s.clientHeight + 1 && s.nextElementSibling?.matches('.bottom, .foot, .answers-row')) s.classList.add('more');
