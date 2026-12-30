@@ -34,10 +34,24 @@ test('whoever has no phone at hand reads it in their mail, and later that it is 
   expect(subjects(john)).toEqual(['Zeynep needs help', 'Zeynep is safe']);
 });
 
+test('where the family has not entered its home, the mail says that the position is known, with the way to it', async () => {
+  const { ayse, john, zeynep } = await kit.family({
+    members: { ayse: 'owner', john: { role: 'adult', lang: 'en' }, zeynep: 'child' },
+  });
+  await help(zeynep, { point: fix(north(-1200)) });
+  const [mine, his] = [kit.mails(ayse.email)[0]?.text, kit.mails(john.email)[0]?.text];
+  expect(mine).toContain('Konumu haritada');
+  expect(mine).not.toContain('bilinmiyor');
+  expect(his).toContain('Location on the map');
+  for (const text of [mine, his]) expect(text).toContain('https://maps.google.com/?q=40.96811,29.03500');
+});
+
 test('without a position the mail leads to the app', async () => {
   const { ayse, zeynep } = await kit.family({ members: { ayse: 'owner', zeynep: 'child' } });
   const { id } = await help(zeynep);
-  expect(kit.mails(ayse.email)[0]?.text).toContain(`/sos/${id}`);
+  const text = kit.mails(ayse.email)[0]?.text;
+  expect(text).toContain(`/sos/${id}`);
+  expect(text).toContain('Konumu henüz bilinmiyor');
 });
 
 test('mails that do not get through are sent later, once each, and only while they are news', async () => {

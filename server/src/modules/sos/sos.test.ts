@@ -76,13 +76,31 @@ describe('Zeynep holds the button', () => {
     expect(alarms(ayse)[0]?.data).toMatchObject({ point: null, place: null });
   });
 
+  test('a family without its home among the places reads that the position is known', async () => {
+    const { ayse, john, zeynep, can } = await kit.family({
+      members: { ayse: 'owner', john: { role: 'adult', lang: 'en' }, zeynep: 'child', can: 'child' },
+    });
+    const { id } = await help(zeynep, { point: fix(SCHOOL) });
+    // The card on a locked phone says how far away it is, and has nothing to say instead.
+    const data = { point: { ...SCHOOL, accuracy: 8 }, place: null };
+    expect(alarms(ayse)).toMatchObject([{ body: 'Konumu haritada', data }]);
+    expect(alarms(john)).toMatchObject([{ body: 'Location on the map', data }]);
+    await end(zeynep, id);
+
+    // A place that is not the home names nothing when somebody is elsewhere.
+    await ayse.post('/places', { name: 'Okul', kind: 'school', ...SCHOOL, radiusM: 150 });
+    kit.clear();
+    await help(can, { point: fix(HOME) });
+    expect(alarms(ayse)).toMatchObject([{ body: 'Konumu haritada', data: { place: null } }]);
+  });
+
   test('a crash says why nobody may have pressed anything', async () => {
     const { ayse, zeynep } = await kit.family({ members: FAMILY });
     await help(zeynep, { kind: 'crash', point: fix(SCHOOL) });
     expect(alarms(ayse)).toMatchObject([
       {
         title: 'Zeynep kaza geçirmiş olabilir',
-        body: 'Konumu henüz bilinmiyor · Telefonu sert bir darbe algıladı, sonra yanıt gelmedi',
+        body: 'Konumu haritada · Telefonu sert bir darbe algıladı, sonra yanıt gelmedi',
       },
     ]);
   });
@@ -436,7 +454,7 @@ describe('the call comes in a way nobody planned', () => {
 
     expect(alarms(ayse)).toMatchObject([
       {
-        body: `Konumu henüz bilinmiyor · SOS ${at.local()} saatinde başladı`,
+        body: `Konumu haritada · SOS ${at.local()} saatinde başladı`,
         data: { startedAt: at() },
       },
     ]);

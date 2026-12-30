@@ -6,6 +6,7 @@
   "silentBody": "{name} sessiz SOS gönderdi. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.",
   "silentLateBody": "{name} sessiz SOS gönderdi, SOS {time} saatinde başladı. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.",
   "noPosition": "Konumu henüz bilinmiyor",
+  "onTheMap": "Konumu haritada",
   "atPlace": "{place}",
   "fromHome": "Evden {distance}",
   "metres": "{n, number} m",

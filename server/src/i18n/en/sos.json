@@ -9,6 +9,8 @@
   "silentBody": "{name} sent a silent SOS. Only those who got this message know. Tell nobody except the emergency services.",
   "silentLateBody": "{name} sent a silent SOS at {time}. Only those who got this message know. Tell nobody except the emergency services.",
   "noPosition": "Location not known yet",
+  "onTheMap": "Location on the map",
+  "@onTheMap": "Instead of a place: we know where the person is, but it lies in no place of the family, and the family has not entered its home.",
   "atPlace": "{place}",
   "fromHome": "{distance} from home",
   "metres": "{n, number} m",
