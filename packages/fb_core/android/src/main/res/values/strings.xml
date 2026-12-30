@@ -50,5 +50,6 @@
     <string name="fb_core_action_failed">Couldn\'t be sent</string>
     <string name="fb_core_action_failed_text">Open the app and try again.</string>
     <string name="fb_core_reply_hint">Write a reply</string>
+    <string name="fb_core_me">You</string>
     <string name="fb_core_locked_text">Unlock your phone to see it.</string>
 </resources>
