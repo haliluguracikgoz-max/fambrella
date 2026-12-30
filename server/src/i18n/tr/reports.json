@@ -1,5 +1,5 @@
 {
-  "mailSubject": "{reason, select, child {ÇOCUĞA ZARAR} danger {TEHLİKE} harassment {Hakaret veya taciz} sexual {Cinsel içerik} other {Başka bir şey}}: {kind, select, message {bir mesaj} photo {bir fotoğraf} other {bir kişi}} bildirildi",
+  "mailSubject": "{from, select, test {Mağaza denemesi, yapılacak bir şey yok: } other {}}{reason, select, child {ÇOCUĞA ZARAR} danger {TEHLİKE} harassment {Hakaret veya taciz} sexual {Cinsel içerik} other {Başka bir şey}}: {kind, select, message {bir mesaj} photo {bir fotoğraf} other {bir kişi}} bildirildi",
   "mailTitle": "{kind, select, message {Bir mesaj} photo {Bir fotoğraf} other {Bir kişi}} bildirildi",
   "mailReason": "Neden: {reason, select, child {çocuğa zarar} danger {tehlike} harassment {hakaret veya taciz} sexual {cinsel içerik} other {başka bir şey}}. {hours} saat içinde ilgilen.",
   "mailHow": "Bildirilen şey bilerek bu e-postada yer almıyor. Sunucuda oku: node scripts/reports.ts show {id}",

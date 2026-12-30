@@ -41,7 +41,7 @@ DeviceConfig = {
   crash: { enabled: boolean, sensitivity: 'low'|'normal'|'high', countdownSec: 30 },
   battery: { alertPct: 15 },
   sos: { activeId: string|null, holdMs: 2000, serverTimeoutMs: 8000,
-         smsRecipients: [{ name, phone }],         // family and emergency contacts, every number once
+         smsRecipients: [{ name, phone }],         // family and emergency contacts, every number once; for review accounts only what was entered on this device
          silentSmsRecipients: [{ name, phone }] }, // for a silent SOS: the same without those the person left out
   healthCard: HealthCard | null,          // only what the person allows on the lock screen
   reminders: Reminder[],                  // the next 7 days, at most 100

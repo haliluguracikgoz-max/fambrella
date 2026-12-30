@@ -96,7 +96,7 @@
   },
   "coreInvite": "Invite",
   "coreInviteTitle": "{name} invites you",
-  "coreInviteLine": "To {family}, {role, select, elder{as an elder} child{aged 13–17} caregiver{as a caregiver} helper{as a helper} other{as an adult}}",
+  "coreInviteLine": "To {family}, {role, select, elder{as an older relative} child{aged 13–17} caregiver{as a caregiver} helper{as a helper} other{as an adult}}",
   "@coreInviteLine": {
     "description": "Below coreInviteTitle: into which family, and as what. {family} is the name the family chose, for example The Millers."
   },
@@ -297,6 +297,8 @@
   "@coreAppOff": {
     "description": "About somebody else whose subscription has ended. Neutral, never a word about money. “for 2 days” may follow after a comma"
   },
+  "coreAppOffMeans": "Location, “How are you?” and messages have stopped. Siren and SOS still work.",
+  "coreAppOffMeansAll": "Location, “How are you?”, messages, siren and SOS have stopped.",
   "coreAnswerSending": "Sending",
   "@coreAnswerSending": {
     "description": "During an emergency, about one person: the message is on its way to their phone"

@@ -29,7 +29,10 @@ class _HandoverPageState extends ConsumerState<HandoverPage> with FbSending {
       () => ref.read(familyCallsProvider).handOver(widget.familyId, to),
     );
     if (!isDone || !mounted) return;
-    showFbToast(context, context.l10n.familyHandedOver(name: to.name));
+    showFbToast(
+      context,
+      context.l10n.familyHandedOver(name: context.format.isolate(to.name)),
+    );
     context.pop(true);
   }
 
@@ -47,7 +50,9 @@ class _HandoverPageState extends ConsumerState<HandoverPage> with FbSending {
         heirs.firstWhereOrNull((member) => member.id == _chosen) ??
         heirs.firstOrNull;
     return FbPage(
-      title: family == null ? null : l10n.familyHeirTitle(family: family.name),
+      title: family == null
+          ? null
+          : l10n.familyHeirTitle(family: context.format.isolate(family.name)),
       subtitle: switch (family) {
         null => null,
         _ when heirs.isEmpty => l10n.familyHeirNobody,

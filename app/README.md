@@ -15,7 +15,7 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
 
 ## A feature
 
-1. **`<name>_module.dart`** is the only thing the app knows. It already exists and is registered. Fill in what you need: `routes`, `menu`, `today`, `personActions`, `homeBanners`, `mapLayer`, `personSettings`, `simpleTiles`, `simplePrompt`, `overlay`, `onStart`, `onSignedOut`. Paths that others open are in `Links`. An id that no longer exists shows `FbGone`, never an error.
+1. **`<name>_module.dart`** is the only thing the app knows. It already exists and is registered. Fill in what you need: `routes`, `menu`, `today`, `personActions`, `homeBanners`, `mapLayer`, `personSettings`, `overlay`, `onStart`, `onSignedOut`. Paths that others open are in `Links`. An id that no longer exists shows `FbGone`, never an error.
    Order of the round buttons of a person: Nasılsın? 10, Mesaj 20, Ara 30, Yol tarifi 40, Siren 50.
 2. **`data/`** holds models with `fromJson` and providers.
    - Reading: `cachedRead` (`cachedReadBy` with an id). It answers from the cache first, works offline and reloads on the live messages in `refreshOn`; `patch` applies a message without asking again.
