@@ -46,7 +46,7 @@ export const CONSENT = [
   ['İlaçlarını, kan grubunu, alerjilerini, hastalıklarını, notlarını ve ruh halini yalnızca sen istersen saklarız: sana hatırlatmak, kartını kilit ekranında göstermek ve kaçan bir dozu yakınlarına bildirmek için.',
     'We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts about a missed dose.'],
   ['Kabul ediyor musun?', 'Do you agree?'],
-  ['Vazgeçersen hepsini sileriz.', 'If you change your mind, we delete all of it.'],
+  ['İznini geri alırsan hepsini sileriz.', 'If you withdraw your consent, we delete all of it.'],
   ['Fambrella tıbbi bir cihaz değildir; sağlığınla ilgili kararlar için doktoruna danış.', 'Fambrella is not a medical device; ask your doctor about decisions on your health.'],
 ];
 /** Stands under every list of medicines and on the page of the card. */
@@ -59,7 +59,7 @@ const consent = (k, { from, given } = {}) => {
     <div class="scroll" style="display:flex;flex-direction:column">
       <div style="flex:1;min-height:${big ? 148 : 180}px;display:grid;place-items:center">${from ? k.avatar(from, { size: big ? 88 : 112 }) : k.picture('meds', big ? 120 : 184)}</div>
       <h1 class="title" style="padding:0 20px;text-wrap:balance">${from ? t('Ayşe senin için ilaç ekledi', 'Ayşe added a medicine for you') : t('Sağlık bilgilerin, yalnızca sen istersen', 'Your health, only if you want us to')}</h1>
-      ${from ? `<p class="body soft" style="padding:4px 20px 0">${t('Sen kabul etmeden kimseye göstermeyiz.', 'We show it to nobody until you agree.')}</p>` : ''}
+      ${from ? `<p class="body soft" style="padding:4px 20px 0;text-wrap:balance">${t('Sen kabul edene kadar onu yalnızca giren kişi görür.', 'Until you agree, only the person who entered it can see it.')}</p>` : ''}
       <p class="body" style="padding:16px 20px 0">${t(...CONSENT[0])}</p>
       <p class="body" style="padding:12px 20px 0;text-wrap:balance"><span class="label">${given ? t('30 Aralık 2026’da izin verdin.', 'You agreed on December 30, 2026.') : t(...CONSENT[1])}</span> ${t(...CONSENT[2])}</p>
       <p class="caption soft" style="padding:12px 20px 0">${t(...CONSENT[3])}</p>
@@ -111,7 +111,7 @@ const medsEmpty = (k) => {
 const medsMissed = (k) => {
   const { t } = k;
   return k.page({
-    title: k.name('nermin'), sub: t('21:00 ilacı alınmadı', 'The 21:00 dose was missed'), time: '21:34', actions: k.iconButton('plus'),
+    title: k.name('nermin'), sub: t('21:00 ilacı alınmamış görünüyor', 'The 21:00 dose may have been missed'), time: '21:34', actions: k.iconButton('plus'),
     body: `<div style="display:flex;gap:12px;padding:0 20px 20px">${k.button(t('Ara', 'Call'), { glyph: 'phone', style: 'flex:1' })}${k.button(t('Aldı', 'Taken'), { kind: 'outline', style: 'flex:1' })}</div>
       ${medicine(k, { name: t('Tansiyon ilacı', 'Blood pressure tablet'), day: [['09:00', 'taken'], ['21:00', 'missed']], lasts: t('4 gün yeter', 'Lasts 4 days'), low: true })}${k.hair(20)}
       ${medicine(k, { name: t('Kalsiyum', 'Calcium'), day: [['13:00', 'taken']], lasts: t('18 gün yeter', 'Lasts 18 days') })}${k.hair(20)}
