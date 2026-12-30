@@ -1,6 +1,5 @@
 import 'package:clock/clock.dart';
 import 'package:fambrella/core/l10n/language_controller.dart';
-import 'package:fambrella/core/native/native.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
 import 'package:fambrella/core/theme/theme_controller.dart';
 import 'package:fambrella/domain/session/legal.dart';
