@@ -51,20 +51,28 @@ Two comparisons are worth knowing, because they find what nobody thought of. `ac
 
 200 families with five members, all on their way at once, as often as real phones report. One GitHub machine carries the database, the server and all phones on 4 processors, so these numbers compare one version with another and do not promise anything about Railway.
 
-| 30 December 2026, b86648b | half under | 95 % under |
+| 30 December 2026, ed78730d | half under | 95 % under |
 |---|---|---|
-| a position | 274 ms | 1201 ms |
-| the configuration of a phone | 692 ms | 1174 ms |
-| opening the app | 36 ms | 901 ms |
-| a message on the other phone | 37 ms | 345 ms |
-| a siren on the other phone | 52 ms | 372 ms |
-| an SOS on the other phone | 299 ms | 2528 ms |
+| a position | 36 ms | 531 ms |
+| the configuration of a phone | 411 ms | 711 ms |
+| opening the app | 24 ms | 207 ms |
+| a message on the other phone | 23 ms | 200 ms |
+| a siren on the other phone | 21 ms | 180 ms |
+| an SOS on the other phone | 87 ms | 270 ms |
 
-83 calls a second, 0.76 processors, 432 MB, 2 of 20 database connections, no deadlock. After a restart of 3 seconds all 1000 phones were back within 17.
+76 calls a second, 0.67 processors, 450 MB, 4 of 20 database connections, no deadlock. After a restart of 2 seconds all 1000 phones were back within 17. In the second half of the job 5,000 phones only hold their connection: 22 KB each, and all are back 20 seconds after a restart.
 
-**The one processor that Node can use gives way first**, far before the database: at four times as many calls (2d88256, 127 a second) half of the positions waited 5 seconds. On the same version the figures were better than above at the usual pace, 31 ms for half of the positions. Between the two lie one run each, on different machines, and even a call that does nothing took twice as long in the later one. So nobody should read a trend into it before both have run several times.
+**The one processor that Node can use gives way first**, far before the database: at twice as many calls (106 a second) it is busy to 96 %, and 5 % of the positions wait longer than 2.3 seconds.
 
-Look at the row "a call that does nothing" first when two runs differ: it shows how fast the machine was.
+**Look at a call that does nothing before you compare two runs.** It shows how fast the machine was, and everything else follows it:
+
+| | 2d88256 | b86648b | 4b79e7d7 | ed78730d |
+|---|---|---|---|---|
+| a call that does nothing, 95 % under | 27 ms | 54 ms | 67 ms | 17 ms |
+| a position, half under | 31 ms | 274 ms | 422 ms | 36 ms |
+| processors the server used | 0.59 | 0.76 | 0.86 | 0.67 |
+
+The third looked twelve times slower than the last, and the code that takes positions was the same in both.
 
 ## Contract questions
 
