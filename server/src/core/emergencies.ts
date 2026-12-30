@@ -419,11 +419,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         and(eq(emergencyViewers.sosId, table.sosId), eq(emergencyViewers.memberId, members.id)),
       )
       .where(
-        and(
-          isRunning,
-          isLoudOrOfOthers,
-          or(eq(table.userId, userId), isNotNull(emergencyViewers.memberId)),
-        ),
+        and(isRunning, isLoudOrOfOthers, or(eq(table.userId, userId), isNotNull(emergencyViewers.memberId))),
       )
       .limit(1);
     return found.length > 0;

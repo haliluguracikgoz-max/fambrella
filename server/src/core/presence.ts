@@ -99,7 +99,14 @@ function asSeen(
 ) {
   if (offSince && !sos) {
     const lastSeenAt = presence.lastSeenAt && earlier(presence.lastSeenAt, offSince);
-    return { state: 'paused', off: true, lastSeenAt, battery: null, ringer: null, place: null } satisfies Presence;
+    return {
+      state: 'paused',
+      off: true,
+      lastSeenAt,
+      battery: null,
+      ringer: null,
+      place: null,
+    } satisfies Presence;
   }
   const place = believed?.has(by.id) ? believed.get(by.id) : presence.place;
   return {

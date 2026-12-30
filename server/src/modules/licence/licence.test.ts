@@ -425,7 +425,11 @@ describe('whatever runs at the end runs on', () => {
   test('a trip, for whoever is on the way and for whoever sees them on it', async () => {
     const { ayse, mehmet, zeynep } = await family();
     const go = (who: TestMember, follower: TestMember) =>
-      who.post('/trips', { id: randomUUID(), dest: { ...north(3000), name: 'Durak' }, followerIds: [follower.id] });
+      who.post('/trips', {
+        id: randomUUID(),
+        dest: { ...north(3000), name: 'Durak' },
+        followerIds: [follower.id],
+      });
     await lastHour(ayse, mehmet, zeynep);
     await clock.advance('55m');
     const [own, followed] = [await go(mehmet, ayse), await go(zeynep, mehmet)];

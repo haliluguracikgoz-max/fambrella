@@ -1,1 +1,8 @@
-{}
+{
+  "endedTitle": "Fambrella est désactivée sur ce téléphone",
+  "endedBody": "Votre famille ne voit plus où vous êtes et vous ne recevez plus de rappels. Le SOS fonctionne toujours. Un abonnement réactive tout.",
+  "endedBodyClosed": "Votre famille ne voit plus où vous êtes, vous ne recevez plus de rappels et le SOS ne fonctionne pas. En cas d’urgence, appelez le numéro d’urgence.",
+  "offTitle": "{name} : Fambrella est désactivée",
+  "offBody": "Vous ne voyez plus sa position et vos questions n’arrivent pas. Le SOS fonctionne toujours.",
+  "offBodyClosed": "Vous ne voyez plus sa position. Vos questions et les SOS n’arrivent pas."
+}

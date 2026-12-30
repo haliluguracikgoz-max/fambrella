@@ -129,7 +129,9 @@ export function licenceAt(
 /** Says nothing about the address, and is the same for ever. */
 export function licenceIdOf(secret: string, email: string): string {
   const hex = createHmac('sha256', secret).update(email.toLowerCase()).digest('hex');
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20, 32)].join('-');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20, 32)].join(
+    '-',
+  );
 }
 
 const turnKey = (licenceId: string) => `licence:${licenceId}:turn`;

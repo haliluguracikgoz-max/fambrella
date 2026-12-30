@@ -93,7 +93,9 @@ test('while a timer from before still runs, whatever ends it is open, and nothin
 });
 
 test('with closed alarms an emergency asks for one too, but not in the middle of the own SOS', async () => {
-  const { ayse } = await closed.family({ members: { ayse: { role: 'owner', licence: 'trial' }, can: 'child' } });
+  const { ayse } = await closed.family({
+    members: { ayse: { role: 'owner', licence: 'trial' }, can: 'child' },
+  });
   await closed.clock.jump('7d');
   expect(await refused(closed, ayse.user)).toEqual(allBut('always'));
 

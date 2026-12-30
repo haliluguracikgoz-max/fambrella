@@ -1,1 +1,8 @@
-{}
+{
+  "endedTitle": "O Fambrella está desativado neste celular",
+  "endedBody": "Sua família não vê onde você está, e você não recebe lembretes. O SOS continua funcionando. Com uma assinatura, tudo volta a funcionar.",
+  "endedBodyClosed": "Sua família não vê onde você está, você não recebe lembretes e o SOS não funciona. Em uma emergência, ligue para o número de emergência.",
+  "offTitle": "Fambrella desativado no celular de {name}",
+  "offBody": "Você não vê a localização, e as perguntas não chegam. O SOS continua funcionando.",
+  "offBodyClosed": "Você não vê a localização. As perguntas e os SOS não chegam."
+}

@@ -121,7 +121,10 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
     return receivers.filter((receiver) => rows.find((row) => row.memberId === receiver.id)?.[pref] !== false);
   };
 
-  const evenOff = async (receivers: Member[], { type, tag }: Message<NotificationType>): Promise<Member[]> => {
+  const evenOff = async (
+    receivers: Member[],
+    { type, tag }: Message<NotificationType>,
+  ): Promise<Member[]> => {
     const isEmergency = type.startsWith('sos.') || type.startsWith('siren.');
     const told = isEmergency ? null : await ctx.alarms.told(tag);
     return receivers.filter(
@@ -246,8 +249,7 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
         const ids = subject && !evenFrozen ? await ctx.emergencies.mayHear(subject.id, to) : to;
         const isStillTold = ({ hasLeft }: Member) => !hasLeft || message.type.startsWith('sos.');
         let receivers = everybody.filter((member) => ids.includes(member.id) && isStillTold(member));
-        if (receivers.some((member) => member.offSince))
-          receivers = await evenOff(receivers, message);
+        if (receivers.some((member) => member.offSince)) receivers = await evenOff(receivers, message);
         if (pref && message.priority !== 'critical' && receivers.length > 0)
           receivers = await wants(receivers, pref);
         for (const member of receivers) {
