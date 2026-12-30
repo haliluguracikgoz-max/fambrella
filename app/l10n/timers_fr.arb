@@ -13,7 +13,7 @@
   "timersStart": "Démarrer",
   "timersNotStarted": "Le minuteur n’a pas démarré, pas de connexion",
   "timersUnsure": "Impossible de savoir s’il a démarré. Si vous réessayez, il n’y en aura jamais deux.",
-  "timersRunning": "{unit, select, hours{{n, plural, other{heures pour dire « Je vais bien », sinon nous préviendrons {names}}}} minute{{n, plural, other{minute pour dire « Je vais bien », sinon nous préviendrons {names}}}} other{{n, plural, other{minutes pour dire « Je vais bien », sinon nous préviendrons {names}}}}}",
+  "timersRunning": "{unit, select, hours{{n, plural, other{heures pour dire « Je vais bien », sinon nous préviendrons {names}}}} other{{left, plural, one{{n, plural, other{minute pour dire « Je vais bien », sinon nous préviendrons {names}}}} other{{n, plural, other{minutes pour dire « Je vais bien », sinon nous préviendrons {names}}}}}}}",
   "timersOk": "Je vais bien",
   "timersMore": "15 minutes de plus",
   "timersTimeIsUp": "Temps écoulé",

@@ -127,6 +127,20 @@ void main() {
     timerJson(status: 'done', finished: Duration.zero, told: alerted),
   ], path: '/timers/timer');
   shot(
+    'stopped-lapsed',
+    [
+      timerJson(
+        started: const Duration(hours: 13),
+        alerted: const Duration(hours: 12),
+        finished: Duration.zero,
+        status: 'alerted',
+        told: alerted,
+      ),
+    ],
+    path: '/timers/timer',
+    looks: const [Look.tr],
+  );
+  shot(
     'theirs',
     [
       timerJson(

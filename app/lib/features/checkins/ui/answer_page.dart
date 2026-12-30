@@ -97,8 +97,9 @@ class AnswerPage extends StatelessWidget {
   }
 
   Widget? _words(BuildContext context, List<Member> askers) {
-    final note = question.note;
-    if (note == null) return null;
+    final written = question.note;
+    if (written == null) return null;
+    final note = context.format.isolate(written);
     final l10n = context.l10n;
     final writer = family.member(question.noteFromId ?? '');
     return Text(

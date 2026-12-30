@@ -4,9 +4,9 @@ import type { FbModule } from '../../core/ctx.ts';
 import { plus } from '../../core/time.ts';
 import { doses, meds as table, members } from '../../db/schema/index.ts';
 import { heard } from './answers.ts';
-import { dosesOf, onClock, onHeld, onTaken } from './doses.ts';
+import { dosesOf, isReminded, onClock, onHeld, onTaken } from './doses.ts';
 import { nextDoseFor, onButton, remindersFor } from './phone.ts';
-import { activeMember, alone } from './people.ts';
+import { activeMember, alone, viewersOf } from './people.ts';
 import { routes } from './routes.ts';
 import { Dose } from './shapes.ts';
 import { checkStock } from './stock.ts';
@@ -28,6 +28,15 @@ export const meds: FbModule = {
     });
     ctx.bus.on('person.timezone', async ({ userId }) => {
       for (const { id } of await ctx.access.memberships(userId)) await onClock(ctx, id, startedAt);
+    });
+
+    ctx.licence.alsoStops(async (person, rest) => {
+      if (!(await isReminded(ctx, person))) return null;
+      return {
+        to: await viewersOf(ctx, person),
+        channel: 'meds',
+        body: { key: 'meds.stopped', params: { rest } },
+      };
     });
 
     ctx.actions.handle('meds.answer', (call) => onButton(ctx, call));

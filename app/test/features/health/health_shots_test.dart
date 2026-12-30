@@ -5,6 +5,7 @@ import 'package:flutter/material.dart' show TextField;
 
 import '../../support/app.dart';
 import '../meds/meds_samples.dart';
+import '../simple/simple_samples.dart';
 import 'health_samples.dart';
 
 const _short = [Look.tr, Look.trHuge];
@@ -51,6 +52,43 @@ void main() {
     'consent asked',
     Links.healthConsent,
     prepare: _asked('medicine'),
+  );
+  void bigQuestion(TestApp app) {
+    bigButtons(app);
+    MedsServer(app, []);
+    CardServer(
+      app,
+      me: 'nermin',
+      hasAgreed: false,
+      card: {
+        ...emptyCardJson(),
+        'asked': askedJson(by: 'ayse', what: 'medicine'),
+      },
+    );
+  }
+
+  shotScreen(
+    'health',
+    'consent big buttons',
+    Links.healthConsent,
+    me: 'nermin',
+    looks: const [Look.tr, Look.trDark, Look.ar, Look.trHuge],
+    prepare: bigQuestion,
+  );
+  shotScreen(
+    'health',
+    'consent big buttons read',
+    Links.healthConsent,
+    me: 'nermin',
+    looks: const [Look.trHuge],
+    prepare: bigQuestion,
+    act: (tester, app) async {
+      final more = find.text(app.l10n.simpleMore);
+      while (more.evaluate().isNotEmpty) {
+        await tester.tap(more);
+        await tester.settle();
+      }
+    },
   );
   shotScreen('health', 'consent given', Links.healthConsent, prepare: _mine);
   shotScreen(

@@ -27,8 +27,8 @@
       }
     }
   },
-  "safetyAlone": "Nobody else is in your family yet",
-  "safetyAloneMeans": "Invite somebody who will hear about it if something happens",
+  "safetyAlone": "Who should know if something happens?",
+  "safetyAloneMeans": "You choose here once somebody joins.",
   "safetyInvite": "Invite",
   "safetyChooseFirst": "Choose who hears first",
   "safetyStill": "{n, plural, =1{No movement for 1 hour by day} other{No movement for {n} hours by day}}",
@@ -104,7 +104,7 @@
     }
   },
   "safetySos": "If you press SOS",
-  "safetySosThen": "{n, plural, =0{Your whole family is told} =1{Your whole family and 1 emergency contact are told} other{Your whole family and {n} emergency contacts are told}}",
+  "safetySosThen": "{n, plural, =0{Your whole family is told} =1{Your whole family is told, and 1 emergency contact if nobody answers} other{Your whole family is told, and {n} emergency contacts if nobody answers}}",
   "@safetySosThen": {
     "placeholders": {
       "n": {
@@ -230,7 +230,7 @@
   "safetyCrashMedium": "Also after a medium impact",
   "safetyCrashLight": "Also after a light impact",
   "safetyCrashLightMeans": "It will sometimes ask for nothing",
-  "safetyCrashDriving": "On only while driving",
+  "safetyCrashDriving": "On only in a moving car",
   "safetyTry": "Try it",
   "safetySirenWho": "Who may sound a siren on your phone?",
   "safetyTrySiren": "Try the siren",
