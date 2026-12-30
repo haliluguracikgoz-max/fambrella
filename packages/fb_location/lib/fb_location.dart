@@ -47,7 +47,7 @@ class LocPoint {
   final double? heading;
   final double? altitude;
 
-  /// `still`, `walking`, `running`, `cycling`, `vehicle` or `unknown`.
+  /// `still`, `walking`, `vehicle` or `unknown`.
   final String motion;
 
   /// `live`, `moving`, `still`, `geofence`, `sos` or `manual`.
