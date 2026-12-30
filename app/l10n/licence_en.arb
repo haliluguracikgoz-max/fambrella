@@ -9,13 +9,15 @@
     "description": "{date} is the last free day: January 5"
   },
   "licenceTrialLine": "Everything is included. After that, Fambrella works with a yearly subscription.",
+  "licenceWithout": "Without payment, only SOS and your family’s alarms still work.",
+  "licenceWithoutAll": "Without payment, Fambrella stops working, SOS included.",
   "licenceOffTitle": "Fambrella is off on this phone",
   "@licenceOffTitle": {
     "description": "Neither the free days nor the subscription last any longer"
   },
   "licenceTrialOver": "Your free days ended on {date}.",
   "licenceYearOver": "Your subscription ended on {date}.",
-  "licenceNeeded": "It needs a yearly subscription to work again.",
+  "licenceNeeded": "You need a yearly subscription to use Fambrella again.",
   "@licenceNeeded": {
     "description": "With the big buttons, below “Fambrella is off”"
   },
@@ -37,7 +39,7 @@
   "@licenceSubscribe": {
     "description": "The one button"
   },
-  "licenceStartsToday": "Your year starts today.",
+  "licenceStartsToday": "You pay today, and your year starts today.",
   "@licenceStartsToday": {
     "description": "Said during the free days, because they are not added to the year"
   },
@@ -66,7 +68,7 @@
   "licenceEndsLine": "Ends on {date} and does not renew",
   "licenceAllDevices": "On every device where you use this e-mail",
   "licenceManage": "Manage subscription",
-  "licenceAtStore": "Opens Google Play",
+  "licenceAtStore": "Change or cancel it on Google Play",
   "licenceOff": "Fambrella is off",
   "licencePerYear": "{price} a year",
   "@licencePerYear": {
@@ -77,7 +79,7 @@
   "@licenceLeaveFamily": {
     "description": "Row in the settings while Fambrella is off"
   },
-  "licencePendingOther": "Pay another way",
+  "licencePendingOther": "Pay another way on Google Play",
   "@licencePendingOther": {
     "description": "Button below “Waiting for your payment”, for somebody who does not want to pay in the shop after all"
   },
@@ -132,7 +134,7 @@
   "@licenceOnceRenews": {
     "description": "Small print of the single year"
   },
-  "licenceOnceStarts": "It starts when your remaining days are over.",
+  "licenceOnceStarts": "It starts after the days you still have.",
   "@licenceOnceStarts": {
     "description": "Small print of the single year while there are still free or paid days: they are not lost"
   },
@@ -140,7 +142,7 @@
   "@licenceParent": {
     "description": "Small print of the single year. Asks for nothing, says only that it is possible"
   },
-  "licenceOnceBig": "One payment switches it on again for a year.",
+  "licenceOnceBig": "One payment switches Fambrella on again for a year.",
   "@licenceOnceBig": {
     "description": "With the big buttons, and where no date is known: what it takes to switch it on again"
   },
@@ -164,7 +166,7 @@
   "@licenceApproveLine": {
     "description": "Fambrella is off until then"
   },
-  "licenceApproveTrial": "Your year is added by itself once this is approved in Google Play. A parent or guardian can do that.",
+  "licenceApproveTrial": "Your year will be added automatically once this is approved in Google Play. A parent or guardian can do that.",
   "@licenceApproveTrial": {
     "description": "Fambrella is still on"
   },
@@ -196,7 +198,7 @@
   "@licenceOtherPay": {
     "description": "Quiet button: the single year for this e-mail, paid by the same Google account"
   },
-  "licenceOncePendingTrial": "Your year is added by itself once Google Play confirms it.",
+  "licenceOncePendingTrial": "Your year will be added automatically once Google Play confirms it.",
   "@licenceOncePendingTrial": {
     "description": "Below \"Waiting for your payment\", for a single year. Fambrella is still on"
   },
