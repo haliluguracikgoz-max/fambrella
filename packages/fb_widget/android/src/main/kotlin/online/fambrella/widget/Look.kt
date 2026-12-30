@@ -63,11 +63,13 @@ internal fun Int.over(other: Int, share: Float): Int {
 }
 
 /** The type of the brand in the sizes of the widgets. */
-internal enum class Role(val weight: Int, val size: Float, val line: Float) {
+internal enum class Role(val weight: Int, val size: Float, val line: Float, val grows: Boolean = true) {
     /** The words on a button and the first line under a face. */
     Label(600, 15f, 20f),
     /** The same where a longer word has to fit. */
     Small(600, 13f, 18f),
+    /** The same where that is still too long because the phone shows large text. */
+    Least(600, 13f, 18f, grows = false),
     /** Everything else. Nothing in the product is smaller than this. */
     Caption(500, 13f, 18f),
 }
@@ -87,12 +89,14 @@ internal class Type(private val context: Context, val rtl: Boolean) {
     fun sp(value: Float): Float = min(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, metrics), dp(value) * 1.15f)
 
     /** Height of one line. Arabic letters reach higher and lower and get more room. */
-    fun line(role: Role, grow: Float = 1f): Float = sp(role.line * grow) + if (arabic) dp(2f * grow) else 0f
+    fun line(role: Role, grow: Float = 1f): Float = size(role, role.line * grow) + if (arabic) dp(2f * grow) else 0f
+
+    private fun size(role: Role, value: Float) = if (role.grows) sp(value) else min(sp(value), dp(value))
 
     /** Whether a text has room in one line. */
     fun fits(text: String, role: Role, grow: Float, room: Float): Boolean = paint(role, 0, grow, text).measureText(text) <= room
 
-    fun paint(role: Role, color: Int, grow: Float = 1f, text: String = ""): TextPaint = paint(role.weight, sp(role.size * grow), color, text)
+    fun paint(role: Role, color: Int, grow: Float = 1f, text: String = ""): TextPaint = paint(role.weight, size(role, role.size * grow), color, text)
 
     fun paint(weight: Int, px: Float, color: Int, text: String = ""): TextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
         typeface = face(weight, text)

@@ -57,7 +57,7 @@ internal class Widgets(private val context: Context, private val core: FbCoreApi
         val texts = core.localized(context)
         val words = Words(texts, ZoneId.systemDefault())
         val scenes = Scenes(words)
-        val facts = facts(callsAnybody = SosScene::class in placed)
+        val facts = facts()
         val clock = Clockwork(facts.now)
         val config = texts.resources.configuration
         val drawing = Drawing(WidgetViews(texts, words, WidgetTaps(context, core), core.faces::cached), listOf(config.locales[0], config.fontScale, config.densityDpi))
@@ -87,7 +87,7 @@ internal class Widgets(private val context: Context, private val core: FbCoreApi
         return !core.faces.load(face, 48).sameAs(before)
     }
 
-    private suspend fun facts(callsAnybody: Boolean): Facts {
+    private suspend fun facts(): Facts {
         val alert = core.ports.alert
         val signedIn = core.session.value != null
         val link = core.link.value
@@ -100,7 +100,8 @@ internal class Widgets(private val context: Context, private val core: FbCoreApi
             ownSos = alert?.sos?.value?.takeIf { it.kind != SosKind.Silent && !alert.quiet.value }?.let { OwnAlarm(it.id, it.stage == SosStage.Sending) },
             press = presses.last.value,
             answered = presses.answered.value,
-            emergencyNumber = if (signedIn || !callsAnybody) EMERGENCY else alert?.emergencyNumber() ?: EMERGENCY,
+            // Only shown while nobody is signed in.
+            emergencyNumber = (if (signedIn) null else alert?.emergencyNumber()) ?: EMERGENCY,
             now = core.now(),
         )
     }

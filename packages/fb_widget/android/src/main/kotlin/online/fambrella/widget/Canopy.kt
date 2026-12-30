@@ -76,7 +76,7 @@ internal class Canopy(
          * missed for it, and dots only when nothing else is left. The better they say it, the higher the quality.
          */
         fun caption(first: Line, second: Line?, room: Float, under: Under, type: Type, grow: Float, color: (Line.Tone) -> Int = { 0 }): Wording {
-            val roles = listOf(Role.Label, Role.Small)
+            val roles = listOf(Role.Label, Role.Small, Role.Least)
             val high = type.line(Role.Label, grow)
             fun block(text: String, role: Role, lines: Int) = TextBlock(text, type.paint(role, color(first.tone), grow, text), high, room, lines)
             fun one(texts: List<String>, share: Float) = texts.firstNotNullOfOrNull { t -> roles.firstOrNull { type.fits(t, it, grow, room * share) }?.let { block(t, it, 1) } }
