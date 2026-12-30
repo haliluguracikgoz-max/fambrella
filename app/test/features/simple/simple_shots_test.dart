@@ -433,6 +433,9 @@ void main() {
       app,
       ayse: morning(app, isRead: true),
       family: [messageJson('f1', from: 'can', at: at(9, 0), body: 'Günaydın')],
+      members: {
+        'mehmet': {'presence': presenceJson('paused', off: true)},
+      },
     ),
     act: (tester, app) => tap(tester, app.l10n.simpleChatPeople),
   );

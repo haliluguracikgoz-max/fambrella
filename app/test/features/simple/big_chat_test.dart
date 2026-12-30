@@ -224,6 +224,27 @@ void main() {
       expect(find.text('Kapıdayız').hitTestable(), findsOne);
     });
 
+    testApp('says when the app of the other one is off', me: 'nermin', (
+      tester,
+      app,
+    ) async {
+      NerminsChat(
+        app,
+        ayse: _yesterday(3),
+        members: {
+          'mehmet': {'presence': presenceJson('paused', off: true)},
+        },
+      );
+      const off = 'Fambrella telefonunda kapalı';
+      await _open(tester, app, bigChat(_ayse));
+      expect(find.text(off), findsNothing);
+      await _tap(tester, 'Kişi seç');
+      expect(find.text(off), findsOne);
+      await _tap(tester, 'Mehmet');
+      expect(find.text(off).hitTestable(), findsOne);
+      expect(find.text('Konuş'), findsOne, reason: 'it waits for him');
+    });
+
     testApp('news from elsewhere stand above it and lead there', (
       tester,
       app,

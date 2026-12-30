@@ -64,15 +64,7 @@ class _PersonTile extends ConsumerWidget {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (where != null)
-                  FbWholeWords(
-                    child: Text(
-                      where,
-                      style: context.type.heading
-                          .copyWith(fontWeight: FontWeight.w400)
-                          .tinted(context.colors.inkSoft),
-                    ),
-                  ),
+                if (where != null) BigFaceLine(where),
                 if (!hasSign)
                   Semantics(
                     label: l10n.simpleCall,

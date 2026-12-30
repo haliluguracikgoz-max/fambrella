@@ -486,7 +486,11 @@ class _BigChatState extends ConsumerState<BigChat> {
       hasNewsElsewhere: elsewhere != null,
     );
     final l10n = context.l10n;
-    final closed = talk.isWritable ? null : talk.notice ?? l10n.chatClosed;
+    final note = !talk.isWritable
+        ? talk.notice ?? l10n.chatClosed
+        : isWaitedFor(talk)
+        ? l10n.coreAppOff
+        : null;
     return below(
       isLit: !isNew,
       BigScroll(
@@ -523,7 +527,7 @@ class _BigChatState extends ConsumerState<BigChat> {
                     _say(l10n.simpleChatNotHeard, line: problem),
               ),
             ],
-            if (closed != null) _Words(closed),
+            if (note != null) _Words(note),
           ],
         ),
       ),

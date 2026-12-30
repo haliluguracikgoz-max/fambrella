@@ -373,7 +373,10 @@ Maps here have no canopy: the fade under the clock and the floating buttons are 
 - Day and date as the title, then five tiles of the same height with 12 between, at least 96: İyiyim, Ara, Mesajlar, İlaçlarım, Yardım iste. Icon 40, word 26. The first tile is the one main action (`action`), the last one is red.
 - What is new stands at the end of the tile, large: faces, "2 yeni", the time of the next dose. Only one of them is lit: a due dose before new messages.
 - "Ara" and "Ailem" are one tile: the people with picture and place in words, one call button each. That is why there are five tiles and not six.
-- Larger text: the list scrolls, "Yardım iste" stays at the lower edge.
+- Larger text: the list scrolls, "Yardım iste" stays at the lower edge. On a small phone the tiles may be 88 when all of them fit then.
+- **Nobody has to know that one can swipe.** What is longer than the page ends above a button with a place of its own, a pill of 56 in the middle: "Devamı" / "More" goes on, tile by tile, and at the end "Başa dön" / "Back to the top". What is cut fades over 20. It is `sun` while the one lit tile is still below it, otherwise `card`. This holds for every page of this mode, also for a question with many words.
+- **The green tick only says that somebody has it.** What waits for the internet, "10 dakika sonra" and "Almadığını kaydettik" have a calm disc in `line` with `clock` or `minus` in `inkSoft`: whoever does not read sees the difference.
+- **The page of the red tile** says whom it reaches and whom not, on a line of its own: "Ailene hemen haber verilir ve nerede olduğunu görürler." and "112 aranmaz.", with the number of the country.
 - The gear is quiet, 48, and opens a question before anything changes: "Büyük butonlardan çıkılsın mı?"
 - A tap answers at once in words and with a sound: "Ailene haber verildi", the whole tile, for 3 seconds.
 - **`daily/simple-call`** is "Ara": "Kimi arayalım?", one tile per person with a face of 64, the name and the place in words ("Okulda", for a place with its own name that name, nothing if it is not known). The whole tile calls. Whoever has no number is not there. The tiles share the height, at least 96.

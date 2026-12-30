@@ -50,6 +50,10 @@ BigLines linesFrom(
   return (lines: all.sublist(from), hasEarlier: from > 0 || !isComplete);
 }
 
+/// Fambrella is off on the phone of the other one: what is said waits until they open it
+/// again.
+bool isWaitedFor(Talk talk) => talk.partner?.presence?.isOff ?? false;
+
 /// The one voice of a page that is lit, or none. First what [isNew] here, then what
 /// waits elsewhere, then the last one that nobody has listened to on this phone.
 ({String? id, bool isNew}) voiceToHear(

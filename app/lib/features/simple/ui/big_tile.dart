@@ -145,6 +145,23 @@ class BigTileWords extends StatelessWidget {
   }
 }
 
+/// Quiet words below the name on a [BigFaceTile].
+class BigFaceLine extends StatelessWidget {
+  const BigFaceLine(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FbWholeWords(
+    child: Text(
+      text,
+      style: context.type.heading
+          .copyWith(fontWeight: FontWeight.w400)
+          .tinted(context.colors.inkSoft),
+    ),
+  );
+}
+
 /// Somebody with a face: the whole tile calls them, or opens what they wrote.
 class BigFaceTile extends StatelessWidget {
   const BigFaceTile({

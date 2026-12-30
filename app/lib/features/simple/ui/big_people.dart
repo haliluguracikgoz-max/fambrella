@@ -28,6 +28,8 @@ class BigPeople extends ConsumerWidget {
                   context.l10n.coreBadge(n: talk.conversation.unread),
                   isLit: true,
                 )
+              : isWaitedFor(talk)
+              ? BigFaceLine(context.l10n.coreAppOff)
               : null,
           onTap: () => Navigator.pop(context, talk.id),
         ),
