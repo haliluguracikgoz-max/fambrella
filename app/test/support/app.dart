@@ -1,0 +1,241 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:clock/clock.dart';
+import 'package:dio/dio.dart';
+import 'package:fambrella/app/app.dart';
+import 'package:fambrella/app/app_controller.dart';
+import 'package:fambrella/app/router.dart';
+import 'package:fambrella/app/start.dart';
+import 'package:fambrella/core/api/api_client.dart';
+import 'package:fambrella/core/config.dart';
+import 'package:fambrella/core/l10n/language_controller.dart';
+import 'package:fambrella/core/live/live_connection.dart';
+import 'package:fambrella/core/media/media_store.dart';
+import 'package:fambrella/core/network.dart';
+import 'package:fambrella/core/storage/settings_store.dart';
+import 'package:fambrella/domain/session/device_info.dart';
+import 'package:fambrella/domain/session/session_store.dart';
+import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fake_native.dart';
+import 'fake_server.dart';
+import 'family.dart';
+import 'shots.dart';
+
+export 'package:fambrella/modules/modules.dart';
+export 'package:flutter_test/flutter_test.dart';
+
+export 'fake_native.dart';
+export 'fake_server.dart';
+export 'family.dart';
+export 'shots.dart';
+
+/// The whole app with a server and a phone that do as they are told. Change them before
+/// [open], or later to see how the app reacts.
+class TestApp {
+  TestApp({String? me = 'ayse', this.look = Look.tr})
+    : _saved = me == null ? null : SavedSession.fromJson(sessionJson(me: me)),
+      settings = SettingsStore.memory({
+        'app.language': look.language.code,
+        if (me != null) ...{
+          'user.setup': 'done',
+          'user.memberships': jsonEncode(listToJson([membershipJson(me: me)])),
+        },
+      }) {
+    if (me == null || me == 'ayse') return;
+    server
+      ..answer('GET /me', {
+        'user': userJson(id: me),
+        'memberships': [membershipJson(me: me)],
+      })
+      ..answer('GET $familyPath', familyJson(me: me));
+  }
+
+  final Look look;
+  final server = FakeServer();
+  final phone = FakePhone();
+  final SettingsStore settings;
+  final SavedSession? _saved;
+  final _network = StreamController<bool>.broadcast();
+  bool _hasNetwork = true;
+
+  late final container = ProviderContainer(overrides: _overrides);
+
+  GoRouter get router => container.read(routerProvider);
+
+  /// Where the app is right now.
+  String get path => router.state.uri.path;
+
+  T read<T>(ProviderListenable<T> provider) => container.read(provider);
+
+  /// Switches the internet of the phone off or on.
+  // ignore: avoid_positional_boolean_parameters
+  void setOnline(bool on) {
+    server.isOffline = !on;
+    _hasNetwork = on;
+    _network.add(on);
+  }
+
+  /// Starts the app and goes to [path]. Fails when the app shows something else, for
+  /// example because the person may not go there.
+  Future<void> open(
+    WidgetTester tester, {
+    String path = Links.home,
+    Widget Function(Widget app)? wrap,
+  }) async {
+    final platform = tester.platformDispatcher
+      ..platformBrightnessTestValue = look.dark
+          ? Brightness.dark
+          : Brightness.light
+      ..textScaleFactorTestValue = look.textScale
+      ..alwaysUse24HourFormatTestValue = true
+      ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+        disableAnimations: look.reduceMotion,
+      );
+    addTearDown(platform.clearAllTestValues);
+    const app = FambrellaApp();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: wrap?.call(app) ?? app,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    if (path != Links.home) {
+      if (Links.isTab(path) || this.path != Links.home) {
+        router.go(path);
+      } else {
+        unawaited(router.push(path));
+      }
+      await tester.pump();
+    }
+    expect(this.path, Uri.parse(path).path, reason: 'The app went elsewhere');
+  }
+
+  /// Ends everything that still runs. [testApp] and [shotScreen] do it for you.
+  Future<void> close(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    container.dispose();
+    await _network.close();
+  }
+
+  List<Override> get _overrides => [
+    ...appOverrides,
+    ...phone.overrides,
+    appConfigProvider.overrideWithValue(
+      AppConfig(
+        apiBase: Uri.parse('https://api.example.com'),
+        mapBase: Uri.parse('https://map.example.com'),
+        siteBase: Uri.parse('https://www.fambrella.online'),
+      ),
+    ),
+    settingsStoreProvider.overrideWithValue(settings),
+    savedSessionProvider.overrideWithValue(_saved),
+    sessionStoreProvider.overrideWithValue(MemorySessionStore()),
+    websiteLinksProvider.overrideWithValue(const Stream.empty()),
+    mediaProvider.overrideWithValue(FakeMedia()),
+    networkProvider.overrideWith((ref) async* {
+      yield _hasNetwork;
+      yield* _network.stream;
+    }),
+    deviceInfoProvider.overrideWith(
+      (ref) async => {
+        'installId': 'install',
+        'platform': 'android',
+        'model': 'Pixel',
+        'osVersion': '16',
+        'appVersion': '1.0.0',
+        'timezone': 'Europe/Istanbul',
+      },
+    ),
+    apiProvider.overrideWith(
+      (ref) => ApiClient(
+        base: ref.watch(appConfigProvider).apiBase,
+        tokens: ref.watch(tokenSourceProvider),
+        language: () => ref.read(languageProvider).code,
+        dio: Dio()..httpClientAdapter = server,
+      ),
+    ),
+    liveProvider.overrideWith((ref) {
+      final live = LiveConnection(
+        url: ref.watch(appConfigProvider).liveUrl,
+        token: ({force = false}) =>
+            ref.read(apiProvider).freshToken(force: force),
+        open: server.open,
+      );
+      onNetworkBack(ref, live.retryNow);
+      ref.onDispose(live.dispose);
+      return live;
+    }),
+  ];
+}
+
+/// Nothing is written to the disk of the computer.
+class FakeMedia implements MediaStore {
+  @override
+  Future<File> file(String url) => throw const FileSystemException('no files');
+
+  @override
+  Future<void> clear() async {}
+}
+
+/// A test of the whole app: `testApp('takes a dose', (tester, app) async { … })`.
+/// It is Wednesday, 09:41, and the time moves with `tester.pump(duration)`.
+void testApp(
+  String description,
+  Future<void> Function(WidgetTester tester, TestApp app) body, {
+  String? me = 'ayse',
+  Look look = Look.tr,
+}) => testWidgets(description, (tester) async {
+  FbFormat.prepare();
+  tester.view
+    ..physicalSize = look.size
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final start = tester.binding.clock.now();
+  final moving = Clock(
+    () => shotTime.add(tester.binding.clock.now().difference(start)),
+  );
+  await withClock(moving, () async {
+    final app = TestApp(me: me, look: look);
+    await body(tester, app);
+    await app.close(tester);
+  });
+});
+
+/// Pictures of a page of the app in each of the [looks], see `shotWidget`.
+///
+/// [prepare] teaches the server and the phone what the page needs; [act] taps and
+/// types before the picture is taken.
+void shotScreen(
+  String group,
+  String name,
+  String path, {
+  String? me = 'ayse',
+  List<Look> looks = Look.all,
+  void Function(TestApp app)? prepare,
+  Future<void> Function(WidgetTester tester, TestApp app)? act,
+}) {
+  for (final look in looks) {
+    testWidgets('shot $group/$name $look', (tester) async {
+      await withClock(Clock.fixed(shotTime), () async {
+        final view = ShotView.prepare(tester, look, statusBar: true);
+        final app = TestApp(me: me, look: look);
+        prepare?.call(app);
+        await app.open(tester, path: path, wrap: view.wrap);
+        await view.settle();
+        if (act != null) {
+          await act(tester, app);
+          await view.settle();
+        }
+        await view.capture(group, '${name}_${look.name}');
+        await app.close(tester);
+      });
+    });
+  }
+}

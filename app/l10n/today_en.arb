@@ -1,0 +1,5 @@
+{
+  "@@locale": "en",
+  "todayEmpty": "A quiet day",
+  "todayDone": "{n, plural, other{{n} done}}"
+}
