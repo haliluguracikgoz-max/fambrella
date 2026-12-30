@@ -2,11 +2,12 @@
   "@@locale": "es",
   "authTagline": "Toda la familia bajo un mismo paraguas",
   "authTrial": "7 días gratis, después una suscripción anual",
+  "authTrialChild": "7 días gratis, después un solo pago por un año entero",
   "authStart": "Empezar",
   "authTerms": "Al empezar aceptas las <terms>Condiciones de uso</terms>. La <privacy>Política de privacidad</privacy> explica cómo protegemos tus datos.",
   "authOffTitle": "Sesión cerrada desde otro dispositivo",
   "authOffBody": "El SOS, la sirena y la ubicación ya no funcionan en este teléfono.",
-  "authInviteGoneBody": "Pide una nueva a tu familia. Puedes empezar ahora y escribir el código después.",
+  "authInviteGoneBody": "Pide una nueva. Puedes empezar ahora y escribir el código después.",
   "authEmailTitle": "¿Cuál es tu correo?",
   "authEmailBody": "Te enviamos un código de 6 dígitos. No hace falta contraseña.",
   "authEmailHint": "nombre@example.com",
@@ -17,7 +18,7 @@
   "authCodeTo": "{email} · <change>Cambiar</change>",
   "authCodeNext": "Código nuevo en {time}",
   "authCodeLate": "¿Aún no llega? Revisa también la carpeta de spam. <again>Enviar de nuevo</again>",
-  "authCodeWrong": "{n, plural, one{Ese no es el código. Te queda {n} intento} other{Ese no es el código. Te quedan {n} intentos}}",
+  "authCodeWrong": "{n, plural, one{Ese no es el código. Te queda {n} intento.} other{Ese no es el código. Te quedan {n} intentos.}}",
   "authCodeWrongOnly": "Ese no es el código",
   "authCodeDead": "Este código ya no es válido. <again>Enviar uno nuevo</again>",
   "authCodeProblem": "{problem} <retry>Reintentar</retry>",
@@ -25,5 +26,5 @@
   "authAgainTitle": "Hola de nuevo",
   "authLeave": "<leave>Cerrar sesión en este teléfono</leave>",
   "authLeaveTitle": "¿Cerrar sesión en este teléfono?",
-  "authLeaveBody": "El SOS, la sirena, la ubicación y los recordatorios dejan de funcionar en este teléfono."
+  "authLeaveBody": "El SOS, la sirena, la ubicación y los recordatorios dejarán de funcionar en este teléfono."
 }
