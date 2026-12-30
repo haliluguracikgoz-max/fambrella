@@ -1,25 +1,35 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { AwsClient } from 'aws4fetch';
 import type { Env } from '../env.ts';
 
-/** Where the bytes are. Names are ids, so nothing about a file can be read from its address. */
+/**
+ * Where the bytes are. Names are ids, so nothing about a file can be read from its address. What has a folder in front
+ * of its name is no file of a person, see `core/restored/`.
+ */
 export interface FileStore {
   write(name: string, bytes: Buffer, mime: string): Promise<void>;
   /** Null when it is gone. */
   read(name: string): Promise<Buffer | null>;
   remove(name: string): Promise<void>;
+  /** All names in this folder; without one those of the files of people. */
+  list(folder?: string): Promise<string[]>;
 }
 
 /** For development and tests. */
 export function localFiles(folder: string): FileStore {
   return {
     async write(name, bytes) {
-      await mkdir(folder, { recursive: true });
+      await mkdir(dirname(join(folder, name)), { recursive: true });
       await writeFile(join(folder, name), bytes);
     },
     read: (name) => readFile(join(folder, name)).catch(() => null),
     remove: (name) => rm(join(folder, name), { force: true }),
+    async list(inside) {
+      const entries = await readdir(join(folder, inside ?? ''), { withFileTypes: true }).catch(() => []);
+      const names = entries.filter((entry) => entry.isFile()).map(({ name }) => name);
+      return inside === undefined ? names : names.map((name) => `${inside}/${name}`);
+    },
   };
 }
 
@@ -60,6 +70,25 @@ export function bucketFiles(bucket: {
     },
     async remove(name) {
       await call('DELETE', name);
+    },
+    async list(inside) {
+      const names: string[] = [];
+      let more: string | undefined;
+      do {
+        const query = new URLSearchParams({
+          'list-type': '2',
+          delimiter: '/',
+          ...(inside !== undefined && { prefix: `${inside}/` }),
+          ...(more !== undefined && { 'continuation-token': more }),
+        });
+        const response = await call('GET', `?${query}`);
+        if (!response.ok) throw new Error('The bucket does not exist');
+        const page = await response.text();
+        // Our names hold nothing that XML would write in another way.
+        names.push(...[...page.matchAll(/<Key>([^<]+)<\/Key>/g)].flatMap(([, name]) => name ?? []));
+        more = /<NextContinuationToken>([^<]+)</.exec(page)?.[1];
+      } while (more !== undefined);
+      return names;
     },
   };
 }

@@ -58,6 +58,7 @@ export async function changeMember(
     await tx.update(members).set(change).where(eq(members.id, person.id));
     if (change.role) {
       if (person.role === 'admin') await endInvitationsBy(ctx, person.id);
+      await ctx.markers.set('role', person.id, change.role);
       await tellRole(ctx, me, person.id, change.role);
     }
     if (isSelf && change.phone !== undefined) {
