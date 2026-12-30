@@ -19,6 +19,9 @@ export const CAST = {
   elif: { name: 'Elif', number: '+905550000007' },
 };
 
+/** A test that ran out of time goes on by itself. It must not make phones that nobody puts away any more. */
+const OVER = 'This run is over';
+
 /** A phone or tablet with the app on it. The screens and the native part share its network. */
 export class Handset {
   phone = null; //    after signing in
@@ -33,6 +36,7 @@ export class Handset {
 
   async signIn(email) {
     const { deviceId, deviceToken } = await this.app.signIn(email);
+    if (this.app.gone) throw new Error(OVER);
     this.phone = new Phone({
       world: this.run.world, api: this.run.api, network: this.network, deviceId, deviceToken, patience: this.patience,
     });
@@ -198,6 +202,7 @@ export const about = (channel, words) => ({ notify }) =>
 /** One server, one clock and everybody who takes part. */
 export class Run {
   people = new Set();
+  over = false;
 
   /** `patience`: below 1 the phones try again sooner than real ones, so that nobody has to wait for them. */
   constructor({ api, patience = 0.1 }) {
@@ -208,6 +213,7 @@ export class Run {
   }
 
   person(options) {
+    if (this.over) throw new Error(OVER);
     const person = new Person(this, options);
     this.people.add(person);
     return person;
@@ -263,6 +269,7 @@ export class Run {
 
   /** Everybody goes home. */
   end() {
+    this.over = true;
     for (const person of this.people) person.dispose();
     this.people.clear();
   }
