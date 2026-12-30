@@ -36,7 +36,10 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.scrollUntilVisible(find.text('21:00 dozu alınmamış görünüyor'), 200);
+    await tester.scrollUntilVisible(
+      find.text('21:00 dozu alınmamış görünüyor'),
+      200,
+    );
     expect(find.text('Dün'), findsOneWidget);
     expect(find.text('Yanıt vermedi'), findsNothing);
   });
