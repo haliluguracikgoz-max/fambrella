@@ -6,6 +6,55 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// The close contacts of [member] as far as they hear anything, and in words what is wrong
+/// with the others: Fambrella is off on their phones. Null when nothing is.
+({List<Member> hearing, String? trouble}) closeContactsNow(
+  BuildContext context,
+  FamilyState family,
+  Member member,
+) {
+  final chosen = [
+    for (final id in member.closeContactIds)
+      ...family.active.where((person) => person.id == id),
+  ];
+  final silent = [
+    for (final person in chosen)
+      if (person.hearsNothing) person.name,
+  ];
+  final instead = _toldInstead(context.l10n, family, member, chosen);
+  return (
+    hearing: [
+      for (final person in chosen)
+        if (!person.hearsNothing) person,
+    ],
+    trouble: silent.isEmpty
+        ? null
+        : [
+            context.l10n.closeOff(
+              n: silent.length,
+              names: context.format.names(silent),
+            ),
+            ?instead,
+          ].join('\n'),
+  );
+}
+
+/// Null as long as one of [chosen] hears it. Otherwise the server tells everybody else.
+String? _toldInstead(
+  L10n l10n,
+  FamilyState family,
+  Member member,
+  List<Member> chosen,
+) {
+  if (chosen.isEmpty || !chosen.every((person) => person.hearsNothing)) {
+    return null;
+  }
+  final hasOthers = family.active.any(
+    (other) => other.id != member.id && !other.hearsNothing,
+  );
+  return l10n.closeInstead(who: hasOthers ? 'family' : 'nobody');
+}
+
 /// "Nermin için önce kim haber alsın?" Asks who is told first when something is wrong
 /// with [memberId], saves by itself and closes when the server has it.
 Future<void> showCloseContactsSheet(BuildContext context, String memberId) =>
@@ -78,7 +127,12 @@ class _CloseContactsSheetState extends ConsumerState<_CloseContactsSheet>
       ],
       children: [
         FbGroup.people(
-          footer: l10n.closeNobody,
+          footer:
+              _toldInstead(l10n, family, member, [
+                for (final person in people)
+                  if (chosen.contains(person.id)) person,
+              ]) ??
+              l10n.closeNobody,
           children: [
             for (final person in people)
               _PersonRow(
@@ -120,10 +174,11 @@ class _PersonRow extends StatelessWidget {
       child: Semantics(
         checked: place > 0,
         child: FbRow(
-          leading: MemberAvatar(person, showState: false),
+          leading: MemberAvatar(person, showState: person.hearsNothing),
           title: isMe
               ? context.l10n.coreNameYou(name: format.isolate(person.name))
               : person.name,
+          subtitle: person.hearsNothing ? context.l10n.coreAppOff : null,
           onTap: onTap,
           trailing: Semantics(
             label: place > 0 ? format.number(place) : null,

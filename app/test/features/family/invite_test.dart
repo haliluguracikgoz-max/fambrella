@@ -17,6 +17,15 @@ void main() {
   bool canPrepare(WidgetTester tester) =>
       tester.widget<FbButton>(find.byType(FbButton).first).onPressed != null;
 
+  /// The first names from the start to the end, with a star for the lit panel.
+  List<String> underUmbrella(WidgetTester tester) {
+    final umbrella = tester.widget<FbUmbrella>(find.byType(FbUmbrella));
+    return [
+      for (final (i, place) in umbrella.places.indexed)
+        '${place?.name ?? ''}${i == umbrella.lit ? ' *' : ''}',
+    ];
+  }
+
   /// As the server does it: a place for somebody with a name, and the invitation.
   void prepares(TestApp app, {String? member = selin}) =>
       app.server.on(call, (_) {
@@ -264,15 +273,79 @@ void main() {
     inviteSelin(app);
     await app.open(tester, path: page);
     await tester.settle();
-    final json = familyJson(invited: [invitedJson('Selin')]);
-    (json['members']! as List<Json>).last['status'] = 'active';
-    app.server
-      ..answer('GET $familyPath', json)
-      ..answer('GET $invitesPath', listToJson(const []))
-      ..emit('member.changed', {'memberId': selin});
+    selinJoins(app);
     await tester.settle();
     expect(find.text('Selin aileye katıldı'), findsOneWidget);
+    expect(find.text('Artık 7 kişisiniz.'), findsOneWidget);
     expect(find.text('K7M 4PX'), findsNothing);
+    // In the middle, with two others and not with whoever holds the phone.
+    expect(underUmbrella(tester), ['Mehmet', 'Selin *', 'Zeynep']);
+
+    await press(tester, app.l10n.coreContinue);
+    expect(app.path, isNot(page));
+  });
+
+  testApp('in a family of two I stand beside the new face', (
+    tester,
+    app,
+  ) async {
+    inviteSelin(app);
+    await app.open(tester, path: page);
+    await tester.settle();
+    selinJoins(app, who: ['ayse']);
+    await tester.settle();
+    expect(find.text('Artık 2 kişisiniz.'), findsOneWidget);
+    expect(underUmbrella(tester), ['Ayşe', 'Selin *', '']);
+  });
+
+  testApp('the umbrella comes down, and then the face', (tester, app) async {
+    inviteSelin(app);
+    await app.open(tester, path: page);
+    await tester.settle();
+    selinJoins(app);
+    double top(String name) => tester.getTopLeft(find.text(name)).dy;
+    final seen = <double>[];
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      if (find.byType(FbUmbrella).evaluate().isNotEmpty) {
+        seen.add(top('Mehmet'));
+      }
+    }
+    expect(seen.first, lessThan(100), reason: 'it starts above');
+    expect(seen.last, greaterThan(300));
+    for (var i = 1; i < seen.length; i++) {
+      expect(seen[i], greaterThanOrEqualTo(seen[i - 1]));
+    }
+  });
+
+  testApp('without movement it hangs there at once', (tester, app) async {
+    inviteSelin(app);
+    await app.open(tester, path: page);
+    await tester.settle();
+    selinJoins(app);
+    while (find.byType(FbUmbrella).evaluate().isEmpty) {
+      await tester.pump(const Duration(milliseconds: 1));
+    }
+    await tester.pump();
+    final there = tester.getTopLeft(find.text('Mehmet'));
+    expect(there.dy, greaterThan(300));
+    await tester.settle();
+    expect(tester.getTopLeft(find.text('Mehmet')), there);
+  }, look: const Look(reduceMotion: true));
+
+  testApp('right after the family was made, back also goes on', (
+    tester,
+    app,
+  ) async {
+    inviteSelin(app);
+    await app.settings.set('user.setup', null);
+    await app.open(tester, path: page);
+    await tester.settle();
+    selinJoins(app, who: ['ayse']);
+    await tester.settle();
+    await tester.binding.handlePopRoute();
+    await tester.settle();
+    expect(app.path, startsWith('/start/'));
   });
 
   testApp('so it does for an invitation without a name', (tester, app) async {

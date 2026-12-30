@@ -26,8 +26,8 @@
   "lowBodyOther": "{days, plural, =0 {Pas assez pour la prochaine prise} one {Assez pour # jour encore} other {Assez pour # jours encore}}. {count, plural, one {Il faut une nouvelle boîte} other {Il faut de nouvelles boîtes}}.",
   "addedTitle": "{name} a ajouté un médicament pour vous",
   "changedTitle": "{name} a modifié un de vos médicaments",
-  "stoppedTitle": "{name} a mis en pause un de vos médicaments",
-  "resumedTitle": "{name} a réactivé un de vos médicaments",
-  "removedTitle": "{name} a supprimé un de vos médicaments",
+  "stoppedTitle": "{name} a arrêté les rappels d’un de vos médicaments",
+  "resumedTitle": "{name} a repris les rappels d’un de vos médicaments",
+  "removedTitle": "{name} a retiré un médicament de votre liste",
   "plan": "{med}, {times}"
 }

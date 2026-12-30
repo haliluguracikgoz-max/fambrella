@@ -1,6 +1,6 @@
 {
   "off": "{name} a désactivé le partage de position",
-  "offForYou": "Vous ne voyez pas où est {name}.",
+  "offForYou": "Vous ne voyez plus où est {name}.",
   "approximate": "{name} partage une position approximative",
   "approximateForYou": "Vous voyez seulement la zone, pas l’endroit exact.",
   "limited": "{name} a limité le partage de position",
