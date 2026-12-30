@@ -13,6 +13,7 @@
   "sharingUntilMorning": "{what} حتى الصباح",
   "sharingUntil": "{what} حتى {time}",
   "sharingOffByThem": "المشاركة متوقفة من الطرف الآخر",
+  "sharingSos": "أثناء نداء الاستغاثة يراك الجميع، حتى من أوقفت المشاركة معهم. وأثناء الاستغاثة الصامتة لا يراك إلا من تختارهم لها",
   "sharingSwitchAll": "مشاركة موقعي مع الجميع",
   "sharingSwitchOne": "مشاركة موقعي مع {name}",
   "sharingAlone": "من يرى موقعك؟",
