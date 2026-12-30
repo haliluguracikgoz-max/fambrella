@@ -94,17 +94,17 @@
     <string name="no_sos">El SOS no&#160;funciona. En una emergencia, llama al&#160;<xliff:g id="number" example="112">%1$s</xliff:g></string>
     <string name="call_from_phone">Llamar desde el teléfono</string>
 
-    <string name="allow_title">Alertas apagadas</string>
-    <string name="allow_body">Permítelas para que te lleguen la sirena, los SOS y la pregunta “¿Cómo&#160;estás?”.</string>
+    <string name="allow_title">Alertas desactivadas</string>
+    <string name="allow_body">Permítelas para que te lleguen la sirena, los SOS y la pregunta «¿Cómo&#160;estás?».</string>
     <string name="allow_button">Permitir</string>
 
-    <string name="sos_hint">Aprieta 2&#160;segundos</string>
-    <string name="sos_holding">No&#160;sueltes</string>
-    <string name="sos_released">El SOS no&#160;salió. Aprieta 2&#160;segundos.</string>
+    <string name="sos_hint">Mantén el dedo 2&#160;segundos</string>
+    <string name="sos_holding">No&#160;levantes el&#160;dedo</string>
+    <string name="sos_released">El SOS no&#160;salió. Mantén el dedo 2&#160;segundos.</string>
     <string name="sos_silent">SOS silencioso</string>
     <string name="sos_silent_body">Sin&#160;sonido, sin&#160;vibración, nada&#160;en la&#160;pantalla</string>
     <string name="sos_silent_tip">Atajo: con la aplicación abierta, mantén dos dedos en la pantalla 2&#160;segundos.</string>
-    <string name="sos_silent_end">Para ver quién lo sabe o terminar el SOS, abre Fambrella en tu teléfono y toca “SOS&#160;silencioso”.</string>
+    <string name="sos_silent_end">Para ver quién lo sabe o terminar el SOS, abre Fambrella en tu teléfono y toca «SOS&#160;silencioso».</string>
     <string name="call_emergency">Llamar al&#160;<xliff:g id="number" example="112">%1$s</xliff:g></string>
 
     <string name="sos_sending">Enviando el SOS</string>
@@ -135,7 +135,7 @@
     <string name="done_answered">Enviado</string>
     <string name="done_coming">Tu familia sabe que vas para allá</string>
     <string name="done_opened">Abierto en tu teléfono</string>
-    <string name="done_call">Toca “Llamar” en tu teléfono</string>
+    <string name="done_call">Toca «Llamar» en tu teléfono</string>
     <string name="done_sos_over">SOS terminado</string>
     <string name="done_sos_dropped">No&#160;salió ningún&#160;SOS</string>
     <string name="fail_no_phone">No&#160;funcionó. El reloj no&#160;encuentra tu teléfono.</string>
@@ -165,7 +165,7 @@
     <string name="tile_description">Mira cómo está tu familia, di que estás bien o envía un SOS</string>
     <string name="complication_name">¿Cómo está mi familia?</string>
     <string name="tile_sending">Enviando</string>
-    <string name="tile_failed">No&#160;se&#160;envió</string>
+    <string name="tile_failed">No&#160;enviado</string>
 
     <string name="spoken_send_sos">Enviar un SOS</string>
     <string name="spoken_open_sos">Abrir la página de SOS</string>

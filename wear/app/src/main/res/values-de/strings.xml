@@ -85,13 +85,13 @@
     <string name="no_sos">SOS geht\u00A0nicht. Ruf im Notfall die\u00A0<xliff:g id="number" example="112">%1$s</xliff:g>\u00A0an</string>
     <string name="call_from_phone">Vom Handy anrufen</string>
 
-    <string name="allow_title">Meldungen sind aus</string>
+    <string name="allow_title">Alarme sind aus</string>
     <string name="allow_body">Erlaube sie, damit du SOS, Sirene und „Alles\u00A0gut?“ nicht\u00A0verpasst.</string>
     <string name="allow_button">Erlauben</string>
 
-    <string name="sos_hint">2\u00A0Sekunden halten</string>
+    <string name="sos_hint">2\u00A0Sekunden drücken</string>
     <string name="sos_holding">Nicht\u00A0loslassen</string>
-    <string name="sos_released">SOS nicht\u00A0ausgelöst. 2\u00A0Sekunden halten.</string>
+    <string name="sos_released">SOS nicht\u00A0gesendet. 2\u00A0Sekunden drücken.</string>
     <string name="sos_silent">Stilles SOS</string>
     <string name="sos_silent_body">Kein\u00A0Ton, kein\u00A0Vibrieren, nichts\u00A0zu\u00A0sehen</string>
     <string name="sos_silent_tip">Schneller geht’s so: In der App zwei Finger 2\u00A0Sekunden lang auf den Bildschirm legen.</string>
@@ -143,20 +143,20 @@
     <string name="alert_checkin"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> fragt</string>
     <string name="are_you_ok">Geht’s dir gut?</string>
     <string name="alert_timer">Dein Timer ist abgelaufen</string>
-    <string name="alert_timer_body">Ohne Antwort benachrichtigen wir deine Vertrauens\u00ADpersonen.</string>
-    <string name="alert_timer_people">Ohne Antwort benachrichtigen wir <xliff:g id="names" example="Ayşe und Mehmet">%1$s</xliff:g>.</string>
+    <string name="alert_timer_body">Ohne Antwort geben wir deinen Vertrauens\u00ADpersonen Bescheid.</string>
+    <string name="alert_timer_people">Ohne Antwort geben wir <xliff:g id="names" example="Ayşe und Mehmet">%1$s</xliff:g> Bescheid.</string>
     <string name="alert_safe"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> ist in Sicherheit</string>
     <string name="close">Schließen</string>
 
-    <string name="channel_alerts">Dringende Meldungen</string>
-    <string name="channel_quiet">Stille Meldungen</string>
+    <string name="channel_alerts">Alarme</string>
+    <string name="channel_quiet">Stille Alarme</string>
     <string name="channel_sos">Dein SOS</string>
 
     <string name="tile_name">Meine Familie</string>
     <string name="tile_description">Sieh, wie es allen geht, und sende „Mir geht’s gut“ oder ein SOS</string>
     <string name="complication_name">Wie es allen geht</string>
     <string name="tile_sending">Wird gesendet</string>
-    <string name="tile_failed">Nicht\u00A0geklappt</string>
+    <string name="tile_failed">Nicht\u00A0gesendet</string>
 
     <string name="spoken_send_sos">SOS senden</string>
     <string name="spoken_open_sos">SOS-Seite öffnen</string>

@@ -23,53 +23,53 @@
     <string name="place_since"><xliff:g id="place" example="Casa">%1$s</xliff:g>, <xliff:g id="since" example="faz 2 h">%2$s</xliff:g></string>
     <string name="since_now">chegou agora</string>
     <plurals name="since_minutes">
-        <item quantity="one">faz <xliff:g id="n" example="1">%1$d</xliff:g> min</item>
-        <item quantity="many">faz <xliff:g id="n" example="1000000">%1$d</xliff:g> min</item>
-        <item quantity="other">faz <xliff:g id="n" example="12">%1$d</xliff:g> min</item>
+        <item quantity="one">há <xliff:g id="n" example="1">%1$d</xliff:g> min</item>
+        <item quantity="many">há <xliff:g id="n" example="1000000">%1$d</xliff:g> min</item>
+        <item quantity="other">há <xliff:g id="n" example="12">%1$d</xliff:g> min</item>
     </plurals>
     <plurals name="since_hours">
-        <item quantity="one">faz <xliff:g id="n" example="1">%1$d</xliff:g> h</item>
-        <item quantity="many">faz <xliff:g id="n" example="1000000">%1$d</xliff:g> h</item>
-        <item quantity="other">faz <xliff:g id="n" example="2">%1$d</xliff:g> h</item>
+        <item quantity="one">há <xliff:g id="n" example="1">%1$d</xliff:g> h</item>
+        <item quantity="many">há <xliff:g id="n" example="1000000">%1$d</xliff:g> h</item>
+        <item quantity="other">há <xliff:g id="n" example="2">%1$d</xliff:g> h</item>
     </plurals>
     <plurals name="since_days">
-        <item quantity="one">faz <xliff:g id="n" example="1">%1$d</xliff:g> dia</item>
-        <item quantity="many">faz <xliff:g id="n" example="1000000">%1$d</xliff:g> de dias</item>
-        <item quantity="other">faz <xliff:g id="n" example="3">%1$d</xliff:g> dias</item>
+        <item quantity="one">há <xliff:g id="n" example="1">%1$d</xliff:g> dia</item>
+        <item quantity="many">há <xliff:g id="n" example="1000000">%1$d</xliff:g> de dias</item>
+        <item quantity="other">há <xliff:g id="n" example="3">%1$d</xliff:g> dias</item>
     </plurals>
 
     <string name="seen_now">Último sinal: agora</string>
     <plurals name="seen_minutes">
-        <item quantity="one">Último sinal: há <xliff:g id="n" example="1">%1$d</xliff:g> min</item>
-        <item quantity="many">Último sinal: há <xliff:g id="n" example="1000000">%1$d</xliff:g> min</item>
-        <item quantity="other">Último sinal: há <xliff:g id="n" example="12">%1$d</xliff:g> min</item>
+        <item quantity="one">Último sinal: <xliff:g id="n" example="1">%1$d</xliff:g> min atrás</item>
+        <item quantity="many">Último sinal: <xliff:g id="n" example="1000000">%1$d</xliff:g> min atrás</item>
+        <item quantity="other">Último sinal: <xliff:g id="n" example="12">%1$d</xliff:g> min atrás</item>
     </plurals>
     <plurals name="seen_hours">
-        <item quantity="one">Último sinal: há <xliff:g id="n" example="1">%1$d</xliff:g> h</item>
-        <item quantity="many">Último sinal: há <xliff:g id="n" example="1000000">%1$d</xliff:g> h</item>
-        <item quantity="other">Último sinal: há <xliff:g id="n" example="2">%1$d</xliff:g> h</item>
+        <item quantity="one">Último sinal: <xliff:g id="n" example="1">%1$d</xliff:g> h atrás</item>
+        <item quantity="many">Último sinal: <xliff:g id="n" example="1000000">%1$d</xliff:g> h atrás</item>
+        <item quantity="other">Último sinal: <xliff:g id="n" example="2">%1$d</xliff:g> h atrás</item>
     </plurals>
     <plurals name="seen_days">
-        <item quantity="one">Último sinal: há <xliff:g id="n" example="1">%1$d</xliff:g> dia</item>
-        <item quantity="many">Último sinal: há <xliff:g id="n" example="1000000">%1$d</xliff:g> de dias</item>
-        <item quantity="other">Último sinal: há <xliff:g id="n" example="3">%1$d</xliff:g> dias</item>
+        <item quantity="one">Último sinal: <xliff:g id="n" example="1">%1$d</xliff:g> dia atrás</item>
+        <item quantity="many">Último sinal: <xliff:g id="n" example="1000000">%1$d</xliff:g> de dias atrás</item>
+        <item quantity="other">Último sinal: <xliff:g id="n" example="3">%1$d</xliff:g> dias atrás</item>
     </plurals>
 
     <string name="age_now">Atualizado agora</string>
     <plurals name="age_minutes">
-        <item quantity="one">Atualizado há <xliff:g id="n" example="1">%1$d</xliff:g> min</item>
-        <item quantity="many">Atualizado há <xliff:g id="n" example="1000000">%1$d</xliff:g> min</item>
-        <item quantity="other">Atualizado há <xliff:g id="n" example="12">%1$d</xliff:g> min</item>
+        <item quantity="one">Atualizado <xliff:g id="n" example="1">%1$d</xliff:g> min atrás</item>
+        <item quantity="many">Atualizado <xliff:g id="n" example="1000000">%1$d</xliff:g> min atrás</item>
+        <item quantity="other">Atualizado <xliff:g id="n" example="12">%1$d</xliff:g> min atrás</item>
     </plurals>
     <plurals name="age_hours">
-        <item quantity="one">Atualizado há <xliff:g id="n" example="1">%1$d</xliff:g> h</item>
-        <item quantity="many">Atualizado há <xliff:g id="n" example="1000000">%1$d</xliff:g> h</item>
-        <item quantity="other">Atualizado há <xliff:g id="n" example="2">%1$d</xliff:g> h</item>
+        <item quantity="one">Atualizado <xliff:g id="n" example="1">%1$d</xliff:g> h atrás</item>
+        <item quantity="many">Atualizado <xliff:g id="n" example="1000000">%1$d</xliff:g> h atrás</item>
+        <item quantity="other">Atualizado <xliff:g id="n" example="2">%1$d</xliff:g> h atrás</item>
     </plurals>
     <plurals name="age_days">
-        <item quantity="one">Atualizado há <xliff:g id="n" example="1">%1$d</xliff:g> dia</item>
-        <item quantity="many">Atualizado há <xliff:g id="n" example="1000000">%1$d</xliff:g> de dias</item>
-        <item quantity="other">Atualizado há <xliff:g id="n" example="3">%1$d</xliff:g> dias</item>
+        <item quantity="one">Atualizado <xliff:g id="n" example="1">%1$d</xliff:g> dia atrás</item>
+        <item quantity="many">Atualizado <xliff:g id="n" example="1000000">%1$d</xliff:g> de dias atrás</item>
+        <item quantity="other">Atualizado <xliff:g id="n" example="3">%1$d</xliff:g> dias atrás</item>
     </plurals>
 
     <string name="percent"><xliff:g id="n" example="76">%1$d</xliff:g>%%</string>
@@ -83,7 +83,7 @@
     <string name="no_data_body">Abra o Fambrella no celular e tente de novo.</string>
     <string name="retry">Tentar de novo</string>
     <string name="no_app_title">Falta o Fambrella no celular</string>
-    <string name="no_app_body">O relógio funciona junto com o aplicativo do celular.</string>
+    <string name="no_app_body">O relógio funciona junto com o app do celular.</string>
     <string name="no_app_button">Instalar no celular</string>
     <string name="signed_out_title">Entre na sua conta pelo celular</string>
     <string name="signed_out_body">Depois, sua família aparece aqui.</string>
@@ -103,7 +103,7 @@
     <string name="sos_released">O SOS não saiu. Segure por 2 segundos.</string>
     <string name="sos_silent">SOS silencioso</string>
     <string name="sos_silent_body">Sem som, sem vibração, nada na tela</string>
-    <string name="sos_silent_tip">Atalho: com o aplicativo aberto, mantenha dois dedos na tela por 2 segundos.</string>
+    <string name="sos_silent_tip">Atalho: com o app aberto, mantenha dois dedos na tela por 2 segundos.</string>
     <string name="sos_silent_end">Para ver quem já sabe ou encerrar o SOS, abra o Fambrella no celular e toque em SOS silencioso.</string>
     <string name="call_emergency">Emergência: ligar <xliff:g id="number" example="190">%1$s</xliff:g></string>
 
@@ -152,8 +152,8 @@
     <string name="alert_checkin"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> pergunta</string>
     <string name="are_you_ok">Você está bem?</string>
     <string name="alert_timer">O tempo acabou</string>
-    <string name="alert_timer_body">Se você não responder, avisaremos suas pessoas de confiança.</string>
-    <string name="alert_timer_people">Se você não responder, avisaremos <xliff:g id="names" example="Ayşe e Mehmet">%1$s</xliff:g>.</string>
+    <string name="alert_timer_body">Se você não responder, vamos avisar suas pessoas de confiança.</string>
+    <string name="alert_timer_people">Se você não responder, vamos avisar <xliff:g id="names" example="Ayşe e Mehmet">%1$s</xliff:g>.</string>
     <string name="alert_safe"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> está em segurança</string>
     <string name="close">Fechar</string>
 
@@ -165,10 +165,10 @@
     <string name="tile_description">Veja como está a família, avise que está bem ou envie um SOS</string>
     <string name="complication_name">Como está a família?</string>
     <string name="tile_sending">Enviando</string>
-    <string name="tile_failed">Não deu certo</string>
+    <string name="tile_failed">Não&#160;enviado</string>
 
     <string name="spoken_send_sos">Enviar um SOS</string>
-    <string name="spoken_open_sos">Abrir a página do SOS</string>
+    <string name="spoken_open_sos">Abrir a tela do SOS</string>
     <string name="spoken_open_person">Ver detalhes</string>
     <string name="spoken_open_app">Abrir o Fambrella</string>
     <plurals name="spoken_fine">

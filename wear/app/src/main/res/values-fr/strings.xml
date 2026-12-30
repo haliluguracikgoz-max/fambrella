@@ -38,21 +38,21 @@
         <item quantity="other">ça fait <xliff:g id="n" example="3">%1$d</xliff:g> jours</item>
     </plurals>
 
-    <string name="seen_now">En ligne à l’instant</string>
+    <string name="seen_now">Dernier signal à l’instant</string>
     <plurals name="seen_minutes">
-        <item quantity="one">En ligne il y a <xliff:g id="n" example="1">%1$d</xliff:g> min</item>
-        <item quantity="many">En ligne il y a <xliff:g id="n" example="1000000">%1$d</xliff:g> min</item>
-        <item quantity="other">En ligne il y a <xliff:g id="n" example="12">%1$d</xliff:g> min</item>
+        <item quantity="one">Dernier signal il y a <xliff:g id="n" example="1">%1$d</xliff:g> min</item>
+        <item quantity="many">Dernier signal il y a <xliff:g id="n" example="1000000">%1$d</xliff:g> min</item>
+        <item quantity="other">Dernier signal il y a <xliff:g id="n" example="12">%1$d</xliff:g> min</item>
     </plurals>
     <plurals name="seen_hours">
-        <item quantity="one">En ligne il y a <xliff:g id="n" example="1">%1$d</xliff:g> h</item>
-        <item quantity="many">En ligne il y a <xliff:g id="n" example="1000000">%1$d</xliff:g> h</item>
-        <item quantity="other">En ligne il y a <xliff:g id="n" example="2">%1$d</xliff:g> h</item>
+        <item quantity="one">Dernier signal il y a <xliff:g id="n" example="1">%1$d</xliff:g> h</item>
+        <item quantity="many">Dernier signal il y a <xliff:g id="n" example="1000000">%1$d</xliff:g> h</item>
+        <item quantity="other">Dernier signal il y a <xliff:g id="n" example="2">%1$d</xliff:g> h</item>
     </plurals>
     <plurals name="seen_days">
-        <item quantity="one">En ligne il y a <xliff:g id="n" example="1">%1$d</xliff:g> jour</item>
-        <item quantity="many">En ligne il y a <xliff:g id="n" example="1000000">%1$d</xliff:g> de jours</item>
-        <item quantity="other">En ligne il y a <xliff:g id="n" example="3">%1$d</xliff:g> jours</item>
+        <item quantity="one">Dernier signal il y a <xliff:g id="n" example="1">%1$d</xliff:g> jour</item>
+        <item quantity="many">Dernier signal il y a <xliff:g id="n" example="1000000">%1$d</xliff:g> de jours</item>
+        <item quantity="other">Dernier signal il y a <xliff:g id="n" example="3">%1$d</xliff:g> jours</item>
     </plurals>
 
     <string name="age_now">Mis à jour à l’instant</string>
@@ -98,13 +98,13 @@
     <string name="allow_body">Autorisez-les pour ne manquer ni SOS, ni sirène, ni « Ça va ? ».</string>
     <string name="allow_button">Autoriser</string>
 
-    <string name="sos_hint">Maintenez 2 secondes</string>
+    <string name="sos_hint">Appuyez 2 secondes</string>
     <string name="sos_holding">Continuez d’appuyer</string>
-    <string name="sos_released">SOS pas parti. Maintenez 2 secondes.</string>
+    <string name="sos_released">SOS pas parti. Appuyez 2 secondes.</string>
     <string name="sos_silent">SOS silencieux</string>
     <string name="sos_silent_body">Ni son ni vibration, rien à l’écran</string>
     <string name="sos_silent_tip">Raccourci : dans l’application, gardez deux doigts sur l’écran pendant 2 secondes.</string>
-    <string name="sos_silent_end">Pour voir qui l’a reçu ou le terminer, ouvrez Fambrella sur votre téléphone et touchez « SOS silencieux ».</string>
+    <string name="sos_silent_end">Pour voir qui l’a reçu ou l’arrêter, ouvrez Fambrella sur votre téléphone et touchez « SOS silencieux ».</string>
     <string name="call_emergency">Appel d’urgence <xliff:g id="number" example="112">%1$s</xliff:g></string>
 
     <string name="sos_sending">Envoi du SOS en cours</string>
@@ -123,15 +123,15 @@
     <string name="im_safe">Je suis en sécurité</string>
     <string name="by_mistake">J’ai appuyé par erreur</string>
     <string name="sos_cancel">Annuler le SOS</string>
-    <string name="sos_end_on_phone">Terminer sur le téléphone</string>
-    <string name="sos_end_title">Terminer le SOS ?</string>
+    <string name="sos_end_on_phone">Arrêter sur le téléphone</string>
+    <string name="sos_end_title">Arrêter le SOS ?</string>
     <string name="sos_end_body">Votre famille saura que vous êtes en sécurité.</string>
-    <string name="sos_ending">Le SOS se termine</string>
+    <string name="sos_ending">Arrêt du SOS en cours</string>
     <string name="sos_ending_away">Votre famille ne le sait pas encore. Elle le saura dès que votre téléphone sera connecté.</string>
 
     <string name="done_ok">Votre famille sait que tout va bien</string>
     <string name="done_asked">Question envoyée</string>
-    <string name="done_help">Vos proches sont prévenus</string>
+    <string name="done_help">Vos proches de confiance le savent</string>
     <string name="done_answered">C’est transmis</string>
     <string name="done_coming">Votre famille sait que vous arrivez</string>
     <string name="done_opened">Ouvert sur votre téléphone</string>
@@ -152,8 +152,8 @@
     <string name="alert_checkin"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> prend de vos nouvelles</string>
     <string name="are_you_ok">Tout va bien\u00A0?</string>
     <string name="alert_timer">Temps écoulé</string>
-    <string name="alert_timer_body">Si vous ne répondez pas, vos proches seront prévenus.</string>
-    <string name="alert_timer_people">Si vous ne répondez pas, nous préviendrons <xliff:g id="names" example="Ayşe et Mehmet">%1$s</xliff:g>.</string>
+    <string name="alert_timer_body">Sans\u00A0réponse, nous préviendrons vos proches de confiance.</string>
+    <string name="alert_timer_people">Sans\u00A0réponse, nous préviendrons <xliff:g id="names" example="Ayşe et Mehmet">%1$s</xliff:g>.</string>
     <string name="alert_safe"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> est en sécurité</string>
     <string name="close">Fermer</string>
 
@@ -165,7 +165,7 @@
     <string name="tile_description">Voyez comment va la famille, dites que vous allez bien ou envoyez un SOS</string>
     <string name="complication_name">Comment va la famille ?</string>
     <string name="tile_sending">Envoi en cours</string>
-    <string name="tile_failed">Échec de l’envoi</string>
+    <string name="tile_failed">Non\u00A0envoyé</string>
 
     <string name="spoken_send_sos">envoyer un SOS</string>
     <string name="spoken_open_sos">ouvrir la page SOS</string>

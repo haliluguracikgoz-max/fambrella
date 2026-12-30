@@ -15,7 +15,7 @@
     <string name="state_low_battery">البطارية ضعيفة</string>
     <string name="state_sos">SOS</string>
     <string name="state_sos_silent">استغاثة صامتة</string>
-    <string name="state_hidden">الموقع مغلق</string>
+    <string name="state_hidden">الموقع متوقف</string>
     <string name="state_paused">الحماية متوقفة</string>
     <string name="paused_body">يمكنك إعادة تشغيلها من\u00A0هاتفك.</string>
     <string name="person_state"><xliff:g id="name" example="Can">%1$s</xliff:g>: <xliff:g id="state" example="الهاتف مغلق">%2$s</xliff:g></string>
@@ -125,9 +125,9 @@
     <string name="allow_body">من\u00A0دونها قد يفوتك نداء استغاثة أو صفّارة إنذار أو\u00A0سؤال «كيف\u00A0حالك؟».</string>
     <string name="allow_button">السماح</string>
 
-    <string name="sos_hint">الضغط لمدة\u00A0ثانيتين</string>
-    <string name="sos_holding">مواصلة الضغط</string>
-    <string name="sos_released">النداء لم\u00A0يُرسل. يجب\u00A0الضغط لمدة\u00A0ثانيتين.</string>
+    <string name="sos_hint">اضغط مطوّلًا لمدة\u00A0ثانيتين</string>
+    <string name="sos_holding">لا\u00A0ترفع إصبعك</string>
+    <string name="sos_released">النداء لم\u00A0يُرسل. اضغط مطوّلًا لمدة\u00A0ثانيتين.</string>
     <string name="sos_silent">استغاثة صامتة</string>
     <string name="sos_silent_body">بلا\u00A0صوت ولا\u00A0اهتزاز ولا\u00A0أثر على\u00A0الشاشة</string>
     <string name="sos_silent_tip">طريقة أسرع: الضغط بإصبعين على\u00A0الشاشة لمدة\u00A0ثانيتين والتطبيق مفتوح.</string>
@@ -192,7 +192,7 @@
     <string name="tile_description">أحوال العائلة، مع زر «أنا\u00A0بخير» وزر\u00A0SOS</string>
     <string name="complication_name">كيف حال عائلتي؟</string>
     <string name="tile_sending">جارٍ الإرسال</string>
-    <string name="tile_failed">تعذّر الإرسال</string>
+    <string name="tile_failed">لم\u00A0يُرسل</string>
 
     <string name="spoken_send_sos">إرسال نداء استغاثة</string>
     <string name="spoken_open_sos">فتح صفحة نداء الاستغاثة</string>

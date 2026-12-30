@@ -126,7 +126,7 @@
     <!-- The wearer's own SOS: what happened so far. Titles, then one sentence below. -->
     <string name="sos_sending">Sending SOS</string>
     <string name="sos_sent">SOS sent to your family</string>
-    <string name="sos_sms">SOS sent by text</string>
+    <string name="sos_sms">SOS sent by text\u00A0message</string>
     <string name="sos_nobody_yet">You’ll see here who has seen it and who’s coming.</string>
     <string name="sos_waiting">SOS not\u00A0sent yet</string>
     <string name="sos_waiting_body">Your phone isn’t\u00A0connected. As soon as it connects, the SOS will be sent.</string>
