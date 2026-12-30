@@ -1,6 +1,9 @@
 import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/domain/family/member.dart';
+import 'package:fambrella/domain/session/consent.dart';
 import 'package:flutter/foundation.dart';
+
+export 'package:fambrella/domain/session/consent.dart';
 
 /// The person who is signed in on this phone.
 @immutable
@@ -13,6 +16,7 @@ class User {
     this.displayName,
     this.phone,
     this.photoUrl,
+    this.consents = const {},
   });
 
   factory User.fromJson(Json json) => User(
@@ -25,6 +29,12 @@ class User {
     photoUrl: json
         .objectOrNull('avatar', (avatar) => avatar)
         ?.strOrNull('photoUrl'),
+    consents: {
+      for (final kind in ConsentKind.values)
+        kind: ?json
+            .objectOrNull('consents', (consents) => consents)
+            ?.objectOrNull(kind.wire, Consent.fromJson),
+    },
   );
 
   final String id;
@@ -37,6 +47,11 @@ class User {
   final String? phone;
   final String? photoUrl;
 
+  /// What the person said yes to and has not taken back.
+  final Map<ConsentKind, Consent> consents;
+
+  bool agreesTo(ConsentKind kind) => consents.containsKey(kind);
+
   Json toJson() => {
     'id': id,
     'email': email,
@@ -45,6 +60,10 @@ class User {
     'displayName': displayName,
     'phone': phone,
     'avatar': {'photoUrl': photoUrl},
+    'consents': {
+      for (final MapEntry(key: kind, value: consent) in consents.entries)
+        kind.wire: consent.toJson(),
+    },
   };
 }
 
