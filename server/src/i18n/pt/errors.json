@@ -1,6 +1,6 @@
 {
   "invalid_request": "Falta alguma coisa ou algo não está certo. Confira e tente de novo.",
-  "unauthorized": "Sua sessão terminou. Entre de novo na sua conta.",
+  "unauthorized": "A conta foi desconectada. Entre de novo.",
   "plan_required": "Para isso, você precisa do Fambrella Plus.",
   "forbidden": "Só os admins da família podem fazer isso. Peça a um deles.",
   "not_found": "Não encontramos. Pode ter sido apagado.",

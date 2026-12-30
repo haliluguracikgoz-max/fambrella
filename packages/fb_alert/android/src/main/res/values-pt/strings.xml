@@ -11,17 +11,17 @@
     <string name="fb_alert_open_map">Abrir o mapa</string>
     <string name="fb_alert_open">Abrir</string>
     <string name="fb_alert_close">Fechar</string>
-    <string name="fb_alert_emergency_call">Ligar para emergência %1$s</string>
+    <string name="fb_alert_emergency_call">Chamada de emergência %1$s</string>
 
     <!-- Siren -->
     <string name="fb_alert_siren_title">%1$s está chamando você</string>
     <string name="fb_alert_siren_missed">%1$s chamou você</string>
     <string name="fb_alert_siren_answered">%1$s sabe que você está aqui</string>
-    <string name="fb_alert_waits_for_connection">Sua resposta sai assim que a conexão voltar</string>
+    <string name="fb_alert_waits_for_connection">Avisamos assim que a conexão voltar</string>
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s precisa de ajuda</string>
-    <string name="fb_alert_silent_title">Não ligue nem escreva</string>
+    <string name="fb_alert_silent_title">Não ligue nem mande mensagem</string>
     <string name="fb_alert_silent_line">%1$s pede ajuda em silêncio</string>
     <string name="fb_alert_coming_told">Sua família sabe que você está indo</string>
     <string name="fb_alert_now">Agora</string>
@@ -29,14 +29,14 @@
 
     <!-- The safety timer of the person -->
     <string name="fb_alert_due_title">O tempo acabou</string>
-    <string name="fb_alert_due_names">depois avisaremos %1$s</string>
-    <string name="fb_alert_due_someone">depois avisaremos suas pessoas de confiança</string>
+    <string name="fb_alert_due_names">depois avisamos %1$s</string>
+    <string name="fb_alert_due_someone">depois avisamos suas pessoas de confiança</string>
     <string name="fb_alert_due_now">Estamos avisando agora</string>
 
     <!-- After a suspected crash -->
     <string name="fb_alert_crash_question">Você sofreu um acidente?</string>
-    <string name="fb_alert_crash_line">Sem resposta, um SOS começa</string>
-    <string name="fb_alert_crash_drill">É um teste, ninguém será avisado</string>
+    <string name="fb_alert_crash_line">Se você não responder, o SOS começa</string>
+    <string name="fb_alert_crash_drill">É só um teste, não avisamos ninguém</string>
 
     <!-- The SOS of this phone -->
     <plurals name="fb_alert_sos_hold">
@@ -66,48 +66,48 @@
     <string name="fb_alert_sos_texting">Enviando SMS</string>
     <string name="fb_alert_sos_texted">SMS enviados</string>
     <string name="fb_alert_sos_offline">Sem internet, continuamos tentando</string>
-    <string name="fb_alert_sos_progress">%1$d\u00A0enviados, %2$d\u00A0na fila</string>
-    <string name="fb_alert_sos_nobody">Ninguém sabe ainda</string>
+    <string name="fb_alert_sos_progress">Enviados: %1$d, na fila: %2$d</string>
+    <string name="fb_alert_sos_nobody">Ainda não chegou a ninguém</string>
     <string name="fb_alert_sos_nobody_line">Ligue para o número de emergência</string>
     <string name="fb_alert_sos_airplane">O modo avião está ligado</string>
-    <string name="fb_alert_sos_airplane_line">O SOS sai quando você desligar</string>
+    <string name="fb_alert_sos_airplane_line">Desligue para enviar o SOS</string>
     <string name="fb_alert_sos_texted_person">%1$s: SMS enviado</string>
-    <string name="fb_alert_sos_unreached_person">%1$s: não foi possível avisar</string>
+    <string name="fb_alert_sos_unreached_person">%1$s: sem contato</string>
     <string name="fb_alert_sos_text_person">Enviar SMS para %1$s</string>
     <string name="fb_alert_safe">Estou em segurança</string>
     <string name="fb_alert_hold">Segure</string>
-    <string name="fb_alert_mistake">Apertei sem querer</string>
+    <string name="fb_alert_mistake">Toquei sem querer</string>
     <string name="fb_alert_sos_over_safe">Sua família sabe que você está em segurança</string>
-    <string name="fb_alert_sos_over_mistake">Sua família sabe que foi engano</string>
+    <string name="fb_alert_sos_over_mistake">Sua família sabe que foi sem querer</string>
     <string name="fb_alert_sos_over">O SOS terminou</string>
     <string name="fb_alert_owner_title">Confirme que é você</string>
     <string name="fb_alert_text_ready">SMS pronto</string>
-    <string name="fb_alert_signed_out">Entre primeiro</string>
+    <string name="fb_alert_signed_out">Primeiro, entre na sua conta</string>
     <string name="fb_alert_nobody_told">Ninguém foi avisado</string>
-    <string name="fb_alert_nobody_told_line">Ninguém entrou na conta neste celular</string>
+    <string name="fb_alert_nobody_told_line">Nenhuma conta está aberta neste celular</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Enviando</string>
-    <string name="fb_alert_state_reached">Recebido</string>
+    <string name="fb_alert_state_reached">Entregue</string>
     <string name="fb_alert_state_seen">Visto</string>
     <string name="fb_alert_state_coming">A caminho</string>
     <string name="fb_alert_state_texted">SMS enviado</string>
-    <string name="fb_alert_state_unreached">Não avisado</string>
+    <string name="fb_alert_state_unreached">Sem contato</string>
 
     <!-- Quick settings and app shortcuts -->
     <string name="fb_alert_tile_silent">SOS silencioso</string>
     <string name="fb_alert_told">Enviado</string>
     <string name="fb_alert_not_told">Sua resposta não chegou</string>
-    <string name="fb_alert_waiting">Aguardando conexão</string>
+    <string name="fb_alert_waiting">Esperando a conexão</string>
 
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">Ficha médica</string>
-    <string name="fb_alert_health_plain">Cartão de emergência</string>
+    <string name="fb_alert_health_plain">Ficha de emergência</string>
     <string name="fb_alert_health_hint">Toque em caso de emergência</string>
     <string name="fb_alert_health_blood">Tipo sanguíneo %1$s</string>
     <string name="fb_alert_health_allergy">Alergia</string>
-    <string name="fb_alert_health_condition">Doença</string>
-    <string name="fb_alert_health_medicines">Medicamentos</string>
+    <string name="fb_alert_health_condition">Problema de saúde</string>
+    <string name="fb_alert_health_medicines">Remédios</string>
     <string name="fb_alert_health_age">%1$d\u00A0anos</string>
     <string name="fb_alert_health_ask_call">Ligar para %1$s?</string>
 
@@ -117,12 +117,12 @@
     <string name="fb_sms_help">{name} precisa de ajuda.</string>
     <string name="fb_sms_crash">{name} pode ter sofrido um acidente.</string>
     <string name="fb_sms_call">Ligue agora.</string>
-    <string name="fb_sms_no_call">Não ligue nem escreva.</string>
+    <string name="fb_sms_no_call">Não ligue nem mande mensagem.</string>
     <string name="fb_sms_place">Localização: {link}</string>
     <string name="fb_sms_old_place">Última localização ({time}): {link}</string>
     <string name="fb_sms_no_place">Localização desconhecida.</string>
-    <string name="fb_sms_note">Nota: {note}</string>
+    <string name="fb_sms_note">Recado: {note}</string>
     <string name="fb_sms_safe">{name} está em segurança. SOS encerrado às {time}.</string>
-    <string name="fb_sms_mistake">{name} está em segurança. O SOS foi enviado por engano.</string>
+    <string name="fb_sms_mistake">{name} está em segurança. O SOS foi enviado sem querer.</string>
     <string name="fb_sms_unconfirmed">SOS encerrado às {time}. {name} ainda não disse que está bem.</string>
 </resources>

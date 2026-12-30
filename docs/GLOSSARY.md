@@ -63,7 +63,11 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 | for 5 hours, 12 minutes ago | há 5 h; 12 min atrás | "há" for both: "Escola, há 45 min" has to mean that somebody is still there |
 | on the move; on the way | Em movimento, when nobody knows where to; A caminho, when there is a destination: a trip, or somebody coming to help | "A caminho" for both: in an emergency only who really comes is "a caminho" |
 | unreachable | Sem contato | Inacessível |
-| end (an SOS, a trip, a timer) | Encerrar | Finalizar, Cancelar |
+| end (an SOS, a trip, a timer) | Encerrar, when somebody does it (Ayşe encerrou o SOS); Terminou, when it is over (O SOS terminou) | Finalizar, Cancelar, Acabou |
+| "Don't call, don't text" | Não ligue nem mande mensagem, the same in the app, on the lock screen, by SMS and by e-mail | Não ligue nem escreva: "write what?" |
+| the note to an SOS | Recado | Nota |
+| sign-in, signed in, sign out another device | Acesso (Novo acesso), a conta está aberta, Desconectar | Login, sessão |
+| basket of a shopping list | No carrinho | Na cesta |
 | settings | Ajustes for those of the app, Configurações for those of the phone | one word for both |
 | sound the siren | Tocar a sirene; a sirene toca | Acionar, Disparar |
 
@@ -71,3 +75,4 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 - Nobody knows whether Can is he or she. A person is the subject of a verb ("Can chegou", "Can está sem contato"), never of a word with a gender ("atrasado", "convidado"), and the others are "essa pessoa", "quem você escolheu", "sua família". Names stand where no article is needed: "o celular de Can" and "a localização de Can" are fine, "do Can" is not.
 - A button is an infinitive (Enviar, Tocar a sirene), an instruction an imperative (Segure por 2 segundos). The app is an unspoken "nós" (Avisamos sua família), never "a gente". "Te" only in what people say to each other (Já te ligo).
 - A short date brings its own full stop (30 de dez.), so no sentence ends with a date.
+- "guarda-chuva" in a title is written `guarda-\u2060chuva` in the file: the invisible joiner keeps the word on one line, and the hyphen stays the one of our font.

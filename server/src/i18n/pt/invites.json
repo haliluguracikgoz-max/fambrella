@@ -1,1 +1,12 @@
-{}
+{
+  "mailTitle": "{name} convidou você para a família",
+  "mailPreview": "O convite vale por 48 horas.",
+  "mailBody": "Com o Fambrella, a família sabe que está todo mundo bem e se fala na hora quando mais precisa. Abra o convite, instale o app e entre. Você decide quem vê o quê.",
+  "mailCode": "Se o app pedir, o código do convite é {code}",
+  "mailButton": "Abrir o convite",
+  "mailNote": "O convite só pode ser usado uma vez. Se você não conhece essa pessoa, pode apagar este e-mail: enquanto você não entrar, ninguém vê você.",
+  "hasJoined": "Este convite já foi usado, e a pessoa está na família. Se quiser, você pode remover essa pessoa em “Membros da família”.",
+  "alreadyIn": "Você já está nesta família. O convite continua valendo para outra pessoa.",
+  "guardian": "Só a mãe, o pai ou o responsável legal pode convidar alguém de 13 a 17 anos. Se for o seu caso, confirme.",
+  "notInReview": "Uma conta de teste não pode ficar na mesma família que outras pessoas."
+}

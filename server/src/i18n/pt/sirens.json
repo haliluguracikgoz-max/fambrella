@@ -1,1 +1,9 @@
-{}
+{
+  "title": "{name} está chamando você",
+  "noMessage": "Esperando um sinal seu",
+  "here": "Estou aqui",
+  "answerDone": "Avisamos que você ouviu",
+  "answeredTitle": "{name}: Estou aqui",
+  "answeredBody": "Ouviu sua sirene e respondeu.",
+  "limited": "Você pode tocar a sirene para a mesma pessoa até 5 vezes por hora. Por enquanto, tente ligar."
+}
