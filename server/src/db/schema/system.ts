@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { index, integer, jsonb, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
 import { at, id } from '../columns.ts';
 import { devices } from './devices.ts';
-import { members } from './families.ts';
+import { users } from './users.ts';
 
 /** Deadlines. See `core/jobs.ts`. */
 export const jobs = pgTable(
@@ -46,13 +46,13 @@ export const actionUses = pgTable(
   'action_uses',
   {
     key: text('key').primaryKey(),
-    memberId: uuid('member_id')
+    userId: uuid('user_id')
       .notNull()
-      .references(() => members.id, { onDelete: 'cascade' }),
+      .references(() => users.id, { onDelete: 'cascade' }),
     message: text('message'),
     usedAt: at('used_at').notNull(),
   },
-  (t) => [index('action_uses_used_idx').on(t.usedAt)],
+  (t) => [index('action_uses_user_idx').on(t.userId), index('action_uses_used_idx').on(t.usedAt)],
 );
 
 /** How many e-mails went out, to stay inside the quota. No addresses. */

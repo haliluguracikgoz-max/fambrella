@@ -93,6 +93,13 @@ export const conversationMembers = pgTable(
     /** Everything up to this moment is on one of their phones. */
     deliveredUpTo: at('delivered_up_to'),
     readUpTo: at('read_up_to'),
+    /**
+     * Set while somebody is left out of a silent SOS of this member. For them the phone has lost its connection, so
+     * they go on seeing the two marks as they were before.
+     */
+    heldAt: at('held_at'),
+    heldDeliveredUpTo: at('held_delivered_up_to'),
+    heldReadUpTo: at('held_read_up_to'),
     muted: boolean('muted').notNull().default(false),
     /** Since when they have blocked the other one. */
     blockedAt: at('blocked_at'),

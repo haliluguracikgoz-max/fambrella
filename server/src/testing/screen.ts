@@ -16,30 +16,34 @@ export interface TestScreen {
   readonly connected: boolean;
   open(): Promise<void>;
   close(): Promise<void>;
+  /** The server is gone, and with it the connection. */
+  cut(): void;
   /** For example `{ type: 'watch', familyId, on: true }`. */
   say(frame: Json): Promise<void>;
 }
 
 export function createScreen(
-  server: ScreenServer,
+  server: () => ScreenServer,
   token: () => Promise<string>,
   settle: () => Promise<void>,
 ): TestScreen {
   const events: ScreenMessage[] = [];
   let peer: Peer | null = null;
+  let life = 0;
   const screen: TestScreen = {
     events,
     get connected() {
       return peer !== null;
     },
     async open() {
-      peer = server.accept({
+      const mine = life;
+      peer = server().accept({
         send(text) {
           const frame = JSON.parse(text) as ScreenMessage;
-          if (frame.familyId) events.push(frame);
+          if (mine === life && frame.familyId) events.push(frame);
         },
         close() {
-          peer = null;
+          if (mine === life) peer = null;
         },
       });
       await screen.say({ type: 'auth', token: await token() });
@@ -48,6 +52,10 @@ export function createScreen(
       peer?.closed();
       peer = null;
       await settle();
+    },
+    cut() {
+      life += 1;
+      peer = null;
     },
     async say(frame) {
       peer?.message(JSON.stringify(frame));

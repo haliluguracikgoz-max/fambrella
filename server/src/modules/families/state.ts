@@ -18,8 +18,6 @@ export const MemberView = z.object({
   phone: z.string().nullable(),
   avatar: Avatar,
   simpleMode: z.boolean(),
-  sharingLocked: z.boolean(),
-  sharingLockedBy: Id.nullable(),
   /** Who really hears first, also when nobody was chosen. */
   closeContactIds: z.array(Id),
   joinedAt: Time.nullable(),
@@ -79,7 +77,6 @@ async function memberViews(ctx: Ctx, me: Member): Promise<MemberView[]> {
       ...member,
       status: person ? 'active' : 'invited',
       avatar: { photoUrl: ctx.media.photoUrl(photoId) },
-      sharingLocked: member.sharingLockedAt !== null,
       closeContactIds: person
         ? pickCloseContacts(person, active, chosenIds).map((contact) => contact.id)
         : [],

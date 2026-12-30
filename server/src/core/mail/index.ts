@@ -7,17 +7,18 @@ import { renderMail, type MailContent } from './layout.ts';
 import type { MailTransport } from './transport.ts';
 
 /**
- * The part of the daily and monthly quota a kind leaves untouched for the more important ones. Without a code nobody
- * gets in, so codes may use everything; an emergency also reaches the phones; an invitation can be sent as a link.
+ * The part of the daily and monthly quota a kind leaves untouched for the more important ones. Anybody can ask for
+ * codes, so they never use up what the copy of an SOS needs; a report also waits on the server; an invitation can be
+ * sent as a link.
  */
-const LEAVES = { code: 0, sos: 0.15, invite: 0.4 } as const;
+const LEAVES = { sos: 0, otp: 0.2, report: 0.3, invite: 0.4 } as const;
 export type MailKind = keyof typeof LEAVES;
 
 export interface Mail extends MailContent {
   kind: MailKind;
   to: string;
   reader: Reader;
-  /** The same key is sent only once within a day, for example `code:<id>`. */
+  /** The same key is sent only once within a day, for example `otp:<id>`. */
   key: string;
 }
 
@@ -51,10 +52,11 @@ export function createMailer(ctx: Ctx, transport: MailTransport): Mailer {
         const { day, month } = await used();
         const share = 1 - LEAVES[kind];
         if (day >= ctx.env.MAIL_DAILY_LIMIT * share || month >= ctx.env.MAIL_MONTHLY_LIMIT * share) {
-          throw fail('held back for sign-in codes');
+          throw fail('held back for something more important');
         }
       }
-      const problem = await transport({ ...renderMail(ctx.t, reader, content), to, key });
+      const mail = { ...renderMail(ctx.t, reader, content), code: content.code ?? null };
+      const problem = await transport({ ...mail, kind, to, key });
       if (problem) throw fail(problem);
       await ctx.db.insert(mailSends).values({ kind, sentAt: ctx.clock.now() });
     },
