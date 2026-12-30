@@ -4,7 +4,7 @@ import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
-/// "Kimi çağırıyorsun?": a name, which may stay empty, and what they will be here.
+/// "Kimi davet ediyorsun?": a name, which may stay empty, and what they will be here.
 class InviteWhoPage extends ConsumerStatefulWidget {
   const InviteWhoPage({super.key});
 

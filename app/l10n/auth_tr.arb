@@ -17,7 +17,7 @@
   "authCodeTitle": "Kod e\u2060-\u2060postanda",
   "authCodeTo": "{email} · <change>Değiştir</change>",
   "authCodeNext": "Yeni kod {time} sonra",
-  "authCodeLate": "Gelmedi mi? Spam klasörüne de bak. <again>Yeniden gönder</again>",
+  "authCodeLate": "Gelmedi mi? Spam klasörüne de bak. <again>Tekrar gönder</again>",
   "authCodeWrong": "{n, plural, =1{Bu kod doğru değil, son bir hakkın kaldı} other{Bu kod doğru değil, {n} hakkın kaldı}}",
   "authCodeWrongOnly": "Bu kod doğru değil",
   "authCodeDead": "Bu kod artık geçerli değil. <again>Yeni kod gönder</again>",

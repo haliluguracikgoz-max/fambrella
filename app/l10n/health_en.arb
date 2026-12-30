@@ -60,7 +60,7 @@
   "@healthPrivate": {
     "description": "While the switch is off."
   },
-  "healthNoHelp": "Whoever helps you can’t see whom to call",
+  "healthNoHelp": "Whoever helps you can’t see who to call",
   "@healthNoHelp": {
     "description": "While the switch is off and the card holds only the name and the emergency contacts."
   },

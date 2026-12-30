@@ -79,7 +79,7 @@ describe('a recording', () => {
     const { mediaId } = (await upload(ayse, recording())).body;
 
     const problem = await sendTo(mehmet, ayse.familyId, voice(mediaId)).fails('invalid_request');
-    expect(problem.message).toBe('Bu ses kaydı artık yok. Yeniden kaydedip gönderebilirsin.');
+    expect(problem.message).toBe('Bu ses kaydı artık yok. Tekrar kaydedip gönderebilirsin.');
     const first = voice(mediaId);
     await sendTo(ayse, ayse.familyId, first);
     await sendTo(ayse, ayse.familyId, first);

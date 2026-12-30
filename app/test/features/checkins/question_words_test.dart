@@ -116,7 +116,7 @@ void main() {
       'Kemal henüz yanıt vermedi',
       [
         '09:35 Sordun, telefonuna ulaştı - over',
-        '09:40 Yeniden soruluyor <- now',
+        '09:40 Tekrar soruluyor <- now',
         '09:45 Mehmet haber alacak (Mehmet)',
         '09:55 Bütün aile haber alacak (Zeynep, Can, Nermin)',
       ],

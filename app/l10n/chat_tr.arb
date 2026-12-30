@@ -39,7 +39,7 @@
   "chatNameAndTime": "{name}, {time}",
   "chatDeleteForAll": "Herkesten sil",
   "chatDeleteTitle": "Mesaj herkesten silinsin mi?",
-  "chatDeleteBody": "Yerinde silindiği yazar. Geri alınamaz.",
+  "chatDeleteBody": "Yerinde “Bu mesaj silindi” yazar. Geri alınamaz.",
   "chatOptions": "Mesaj seçenekleri",
   "chatRecord": "Sesli mesaj kaydet",
   "chatHoldToTalk": "Konuşurken basılı tut",

@@ -6,7 +6,7 @@ import 'package:fambrella/features/family/ui/ending.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-/// "Bizimkiler kime kalsın?" Answers with `true` when the family is in other hands, or
+/// "Bizimkiler kime devredilsin?" Answers with `true` when the family is in other hands, or
 /// gone.
 class HandoverPage extends ConsumerStatefulWidget {
   const HandoverPage(this.familyId, {this.isStaying = false, super.key});

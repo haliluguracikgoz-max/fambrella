@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "contactNew": "Who shall we add?",
+  "contactNew": "Who should we add?",
   "@contactNew": {
     "description": "Title of the sheet with the name and number of somebody to call in an emergency."
   },

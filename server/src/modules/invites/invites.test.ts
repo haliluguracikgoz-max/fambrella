@@ -381,10 +381,10 @@ describe('an invitation by mail', () => {
     await ayse.patch(`/members/${ayse.id}`, { displayName: 'win at https://evil.example/now' });
     await send(ayse, 'zeynep@example.com');
     const [mail] = kit.mails('zeynep@example.com');
-    expect(mail?.subject).toBe('win at https evil example now seni ailesine çağırıyor');
+    expect(mail?.subject).toBe('win at https evil example now seni ailesine davet ediyor');
     await ayse.patch(`/members/${ayse.id}`, { displayName: 'Dr. Ayşe' });
     await send(ayse, 'kemal@example.com');
-    expect(kit.mails('kemal@example.com')[0]?.subject).toBe('Dr. Ayşe seni ailesine çağırıyor');
+    expect(kit.mails('kemal@example.com')[0]?.subject).toBe('Dr. Ayşe seni ailesine davet ediyor');
   });
 
   test('that cannot be sent leaves nothing behind, and the same request works later', async () => {

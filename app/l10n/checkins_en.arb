@@ -24,7 +24,7 @@
   "checkinsQuietSince": "We haven’t seen any activity since {time}",
   "checkinsLate": "You were due to arrive by now, so we’re checking in",
 
-  "checkinsFamilyTold": "Your family knows",
+  "checkinsFamilyTold": "We’ve told your family",
   "checkinsFamilyToldLater": "Your family will know once there is internet",
   "checkinsFamilyUnseen": "Your family will see it later",
   "@checkinsFamilyUnseen": {
@@ -39,7 +39,7 @@
   "checkinsSend": "Send",
 
   "checkinsYouAskedForHelp": "You asked for help",
-  "checkinsTellingClose": "We’re telling the people close to you",
+  "checkinsTellingClose": "We’re telling your close contacts",
   "checkinsRangAt": "The phone rang at {time}",
   "checkinsNotYet": "Not on the phone yet",
   "checkinsSosSaysMore": "An SOS tells the whole family and shows them where you are",
