@@ -57,6 +57,7 @@ void main() {
               final row = find.text(words(app.l10n));
               // With large letters it stands below the edge.
               await tester.ensureVisible(row);
+              await tester.settle();
               await tester.tap(row);
               await tester.settle();
             }
