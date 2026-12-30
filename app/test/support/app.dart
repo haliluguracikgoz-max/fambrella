@@ -59,6 +59,10 @@ class TestApp {
   final server = FakeServer();
   final phone = FakePhone();
   final SettingsStore settings;
+
+  /// Replaces parts of the app, for example what other features bring along:
+  /// `app.replace.add(featureModulesProvider.overrideWithValue([…]))`. Before [open].
+  final replace = <Override>[];
   final SavedSession? _saved;
   final _network = StreamController<bool>.broadcast();
   bool _hasNetwork = true;
@@ -172,7 +176,18 @@ class TestApp {
       ref.onDispose(live.dispose);
       return live;
     }),
+    ...replace,
   ];
+}
+
+extension Settle on WidgetTester {
+  /// Lets answers arrive and fades end. `pumpAndSettle` waits forever for whatever keeps
+  /// moving, such as a skeleton.
+  Future<void> settle() async {
+    for (var i = 0; i < 8; i++) {
+      await pump(const Duration(milliseconds: 100));
+    }
+  }
 }
 
 /// Nothing is written to the disk of the computer.

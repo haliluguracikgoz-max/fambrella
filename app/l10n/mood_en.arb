@@ -7,10 +7,30 @@
   "moodLevel3": "Okay",
   "moodLevel4": "Good",
   "moodLevel5": "Very good",
-  "moodNote": "Note",
-  "moodNoteHint": "Add why, if you like",
-  "moodWeek": "Last seven days",
-  "moodNoDay": "nothing recorded",
+  "moodIntro": "One face a day, a sentence if you like. Your family sees it, and on a bad day your close contacts are told.",
+  "moodVisible": "Your family sees it. On a bad day your close contacts are told.",
+  "moodLow": "On days like this your close contacts are told.",
+  "@moodLow": {
+    "description": "Below the answer of today when it was one of the two sad faces. Calm, not a warning."
+  },
+  "moodNote": "A sentence",
+  "@moodNote": {
+    "description": "Read by a screen reader: the field for one sentence about the day."
+  },
+  "moodNoteAdd": "Add a sentence",
+  "moodNoteHint": "Add a sentence if you like",
+  "moodQuote": "“{note}”",
+  "@moodQuote": {
+    "description": "What somebody wrote, in the quotation marks of this language."
+  },
+  "moodChange": "Change",
+  "moodChangeToday": "Change today",
+  "moodRemove": "Delete my answer",
+  "moodRemoved": "Your answer is deleted",
+  "moodUndo": "Undo",
+  "moodWeekTitle": "How were we this week?",
+  "moodNothing": "Nothing this week",
+  "moodNoDay": "nothing",
   "@moodNoDay": {
     "description": "Read by a screen reader for a day without a mood."
   },
@@ -18,8 +38,6 @@
   "@moodDaySpoken": {
     "description": "One day of the weekly strip for a screen reader: \"Monday: good\"."
   },
-  "moodVisible": "Your family sees your mood and your note. On a bad day your close contacts are told.",
   "moodReminder": "Ask me every day",
-  "moodReminderTime": "Time",
-  "moodChange": "Change"
+  "moodReminderTime": "Time"
 }
