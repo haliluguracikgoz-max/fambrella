@@ -58,6 +58,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 - No answer: the question runs through the same steps as 6. The louder sound comes only from somebody who may also sound a siren there (3). Only an answer ends it; using the phone is none. When two people ask the same person it is one question, and both get the answer.
 - **Yardım lazım** alerts the close contacts and whoever asked at once, critically, and offers to start an SOS. It never waits silently: when the server has not answered after **8 s**, or answers that the question is over, the phone starts the SOS by itself, because only that can also go out as an SMS, and nobody who asks for help may hear "too late".
 - No alarm ends with nobody. When "Yardım lazım", step 2 of a question or the alert of a safety timer has reached none of its people after **20 s**, or none of them is in the family any more, it goes one circle further: chosen people, close contacts, whole family. "Yardım lazım" and the alert of a timer are critical in every circle.
+- A question to somebody who is no longer in the family ends. It disappears from their phone, and whoever had been told that nobody answers reads that it is over and that there was no answer.
 - Anyone can also send "İyiyim" to the family without being asked.
 
 ## 8. Arrivals and departures
@@ -81,12 +82,15 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 
 ## 12. Trips
 - Choose a destination (a place or a point), who follows, and optionally an arrival time. Followers see the position, remaining distance and expected time, whatever the usual sharing setting, until the trip ends.
-- On arrival the followers are told automatically and the trip ends. If the person is **15 min** later than the chosen arrival time, or without one than the time expected at the start, they are asked if they are OK, which runs through 6 and ends when they answer or arrive. The followers are the first to hear that there was no answer. **3 h** after the chosen or first expected arrival a trip ends by itself, and traveller and followers are told.
+- On arrival the followers are told automatically and the trip ends. If the person is **15 min** later than the chosen arrival time, or without one than the time expected at the start, they are asked if they are OK, which runs through 6 and ends when they answer or arrive. The followers are the first to hear that there was no answer. **3 h** after the chosen or first expected arrival a trip ends by itself, and traveller and followers are told. It also ends when the traveller is no longer in the family, or none of the followers is, and is told in the same way: nobody goes on believing that somebody sees them, or that they see somebody.
 
 ## 13. Safety timer
 - Set a time (15, 30, 60 min or any), a note, and whom to alert. It runs only once the server has it; without connection the screen says at once that it did not start. A warning comes 2 min before the end, also without internet.
 - While it runs the phone reports its position even if the person shares with nobody. The server shows this to no one. Only the alert opens it, from the start of the timer, to the chosen people.
 - If "İyiyim" is not pressed when the time is up, a loud reminder runs for **2 min**; then the chosen people get a critical alert with the live position. The server keeps the time, so it works even if the phone is off, in which case the last known position is sent. The alert is over with "İyiyim" or after 12 h, and those who were alerted are told. If none of the chosen people can be reached, the next circle (7) learns whose timer has run out, but not where the person is or what the note says.
+- **Nobody switches it off for somebody else.** When the person is removed from the family, or somebody else deletes the family, the timer runs to its end, and those they have chosen are alerted as if nothing had happened. The phone of the person says so at once, with the names, and they can still end it. Whoever removed them is not told that a timer runs.
+- When the person leaves by themselves, or deletes the account or the family, their timer ends. The page says so before, and the phone at once afterwards.
+- When somebody who was chosen is no longer in the family, the others stay. When nobody is left, the close contacts are alerted instead, and the person is told at once who that is.
 
 ## 14. Car crash detection
 - On only while driving. A strong impact followed by a sudden stop opens a full-screen **30 s** countdown with siren: "İyiyim" or "Yardım iste". No answer starts an SOS of kind *crash*, with SMS if there is no internet.
