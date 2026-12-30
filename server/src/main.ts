@@ -2,23 +2,28 @@ import { buildApp } from './app.ts';
 import { createServer } from './core/context.ts';
 import { readEnv } from './core/env.ts';
 import { createLogger } from './core/log.ts';
-import { openTransport } from './core/mail/transport.ts';
+import { openMailbox, openTransport } from './core/mail/transport.ts';
 import { openFiles } from './core/media/files.ts';
-import { systemClock } from './core/time.ts';
+import { createMovableClock, systemClock } from './core/time.ts';
 
 const env = readEnv(process.env);
 const log = createLogger(env.LOG_LEVEL);
-const server = createServer({
-  env,
-  log,
-  clock: systemClock,
-  mail: openTransport(env, log),
-  files: openFiles(env),
-});
+const common = { env, log, steady: systemClock, files: openFiles(env) };
+
+function inDevelopment() {
+  const clock = createMovableClock();
+  const { transport: mail, mails } = openMailbox(env, clock);
+  return createServer({ ...common, clock, mail, dev: { setTime: (at) => clock.set(at), mails } });
+}
+const server =
+  env.APP_ENV === 'development'
+    ? inDevelopment()
+    : createServer({ ...common, clock: systemClock, mail: openTransport(env) });
 const { ctx, database, jobs, link, screens } = server;
 
 const app = await buildApp(server);
 await app.listen({ host: env.HOST, port: env.PORT });
+await jobs.takeOver();
 await ctx.cleanup.start();
 jobs.start();
 const ticking = setInterval(() => {

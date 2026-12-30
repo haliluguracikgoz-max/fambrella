@@ -1,6 +1,6 @@
-import { and, asc, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
-import { emergencyContacts, families, ROLES, users } from '../db/schema/index.ts';
+import { families, ROLES, SOS_KINDS, users } from '../db/schema/index.ts';
 import type { Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
 import type { DeviceCaller } from './identity.ts';
@@ -25,20 +25,22 @@ export const Reminder = z.object({
   tag: z.string(),
   sound: z.enum(['soft', 'urgent']),
   repeatEveryMin: z.number().int().positive().nullable(),
+  /** After this it lies there silently, with its buttons, until `expiresAt`. */
+  repeatUntil: Time.nullable(),
   expiresAt: Time,
   actions: z.array(Action).max(3),
 });
 export type Reminder = z.output<typeof Reminder>;
 
 /** Only what the person allows on the lock screen. */
-export const LockScreenCard = z.object({
+export const HealthCard = z.object({
   name: z.string(),
   bloodType: z.string().nullable(),
   birthDate: Day.nullable(),
   allergies: z.array(z.string()),
   conditions: z.array(z.string()),
   notes: z.string().nullable(),
-  meds: z.array(z.object({ name: z.string(), dose: z.string() })),
+  medicines: z.array(z.object({ name: z.string(), dose: z.string() })),
   contacts: z.array(z.object({ name: z.string(), phone: z.string(), relation: z.string().nullable() })),
 });
 
@@ -46,6 +48,8 @@ const Live = z.object({ until: Time, intervalSec: z.number().int() });
 
 const Question = z.object({
   checkinId: Id,
+  /** Who asked first. Null for an automatic question. */
+  fromMemberId: Id.nullable(),
   fromName: z.string(),
   askedAt: Time,
   okToken: z.string(),
@@ -55,9 +59,10 @@ const RunningSos = z.object({
   sosId: Id,
   memberId: Id,
   name: z.string(),
-  kind: z.enum(['sos', 'silent', 'crash']),
+  kind: z.enum(SOS_KINDS),
   startedAt: Time,
 });
+const Recipients = z.array(z.object({ name: z.string(), phone: z.string() }));
 const NextDose = z.object({ doseId: Id, title: z.string(), at: Time, takenToken: z.string() });
 
 export const DeviceConfig = z.object({
@@ -97,9 +102,10 @@ export const DeviceConfig = z.object({
     activeId: Id.nullable(),
     holdMs: z.number().int(),
     serverTimeoutMs: z.number().int(),
-    smsRecipients: z.array(z.object({ name: z.string(), phone: z.string() })),
+    smsRecipients: Recipients,
+    silentSmsRecipients: Recipients,
   }),
-  healthCard: LockScreenCard.nullable(),
+  healthCard: HealthCard.nullable(),
   reminders: z.array(Reminder),
   summary: z
     .object({
@@ -137,14 +143,11 @@ export interface DeviceConfigParts {
   crash: DeviceConfig['crash'];
   battery: DeviceConfig['battery'];
   healthCard: DeviceConfig['healthCard'];
-  /** The person's own running SOS. */
-  sosActiveId: string | null;
   /** For the widget and the watch. */
   summaryQuestion: z.output<typeof Question> | null;
-  summarySos: z.output<typeof RunningSos>[];
   summaryNextDose: z.output<typeof NextDose> | null;
 }
-const LISTS = ['geofences', 'reminders', 'summarySos'] as const satisfies (keyof DeviceConfigParts)[];
+const LISTS = ['geofences', 'reminders'] as const satisfies (keyof DeviceConfigParts)[];
 
 /** Whose phone it is. */
 export interface DeviceOwner {
@@ -178,7 +181,6 @@ const DEFAULTS: Omit<DeviceConfigParts, (typeof LISTS)[number]> = {
   crash: { enabled: false, sensitivity: 'normal', countdownSec: 30 },
   battery: { alertPct: 15 },
   healthCard: null,
-  sosActiveId: null,
   summaryQuestion: null,
   summaryNextDose: null,
 };
@@ -196,7 +198,7 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
   });
 
   const collect = async (owner: DeviceOwner): Promise<DeviceConfigParts> => {
-    const parts = { ...DEFAULTS, geofences: [], reminders: [], summarySos: [] } as Record<string, unknown>;
+    const parts = { ...DEFAULTS, geofences: [], reminders: [] } as Record<string, unknown>;
     for (const [part, fns] of sources) {
       const values = [];
       for (const fn of fns) values.push(await fn(owner));
@@ -205,38 +207,15 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
     return parts as unknown as DeviceConfigParts;
   };
 
-  const smsRecipients = async (owner: DeviceOwner) => {
-    const mine = owner.members.map((member) => member.id);
-    if (mine.length === 0) return [];
-    const contacts = await ctx.db
-      .select({ name: emergencyContacts.name, phone: emergencyContacts.phone })
-      .from(emergencyContacts)
-      .where(inArray(emergencyContacts.memberId, mine))
-      .orderBy(asc(emergencyContacts.position));
-    const relatives = (
-      await Promise.all(owner.members.map((member) => ctx.access.family(member.familyId)))
-    ).flat();
-    const all = [
-      ...contacts,
-      ...relatives
-        .filter((member) => member.userId !== owner.userId)
-        .flatMap(({ displayName, phone }) => (phone ? [{ name: displayName, phone }] : [])),
-    ];
-    const seen = new Set<string>();
-    return all.filter(({ phone }) => {
-      const digits = phone.replace(/[^\d+]/g, '');
-      if (seen.has(digits)) return false;
-      seen.add(digits);
-      return true;
-    });
-  };
-
   const summary = async (owner: DeviceOwner, names: Map<string, string>, parts: DeviceConfigParts) => {
     const { main } = owner;
     if (!main) return null;
     const others = (await ctx.access.family(main.familyId)).filter((member) => member.id !== main.id);
     const presences = await ctx.presence.of(main, others);
     const sights = await ctx.shares.sights(main, others);
+    // Whoever left or was removed while they are in danger is still in danger.
+    const everybody = await ctx.access.everybody(main.familyId);
+    const emergencies = await ctx.emergencies.known(main, everybody);
     return {
       updatedAt: ctx.clock.now(),
       familyId: main.familyId,
@@ -259,7 +238,10 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
         };
       }),
       question: parts.summaryQuestion,
-      sos: parts.summarySos,
+      sos: everybody.flatMap(({ id, displayName }) => {
+        const sos = emergencies.get(id);
+        return sos ? [{ ...sos, memberId: id, name: displayName }] : [];
+      }),
       nextDose: parts.summaryNextDose,
     };
   };
@@ -273,19 +255,24 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
 
     async touch(userIds, { quiet = false } = {}) {
       if (userIds.length === 0) return;
-      const people = inArray(users.id, userIds);
+      // Always in the same order, so that two transactions about the same people wait for each other only once.
+      const inOrder = (only?: SQL) =>
+        inArray(
+          users.id,
+          ctx.db
+            .select({ id: users.id })
+            .from(users)
+            .where(and(inArray(users.id, userIds), only))
+            .orderBy(asc(users.id))
+            .for('no key update'),
+        );
       if (quiet) {
-        await ctx.db
-          .update(users)
-          .set({ summaryChanged: true })
-          .where(and(people, eq(users.summaryChanged, false)));
+        const unknown = inOrder(eq(users.summaryChanged, false));
+        await ctx.db.update(users).set({ summaryChanged: true }).where(unknown);
         return;
       }
-      for (const { id, version } of await ctx.db
-        .update(users)
-        .set(raised())
-        .where(people)
-        .returning(idAndVersion)) {
+      const rows = await ctx.db.update(users).set(raised()).where(inOrder()).returning(idAndVersion);
+      for (const { id, version } of rows) {
         await ctx.link.send([id], {
           type: 'config.changed',
           priority: 'normal',
@@ -332,10 +319,17 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
       const parts = await collect(owner);
 
       const watchers = await ctx.shares.audience(device.userId);
-      const viewers = watchers.filter((watcher) => watcher.sightAt(now).view !== 'none');
+      const viewers = watchers.filter(({ sightAt }) => {
+        const { view, secret } = sightAt(now);
+        return view !== 'none' && !secret;
+      });
       const viewerCount = new Set(viewers.map((watcher) => watcher.viewer.userId)).size;
-      const live = await ctx.live.current(device.userId);
-      const enabled = (viewerCount > 0 || live !== null) && (await ctx.phones.isCarried(device));
+      const live = await ctx.live.forDevice(device);
+      const isLocating = (await ctx.phones.locating(device.userId)) === device.id;
+      const isMain = await ctx.phones.isMain(device);
+      const enabled = isLocating && (viewerCount > 0 || live !== null);
+      const own = await ctx.emergencies.running(device.userId);
+      const recipients = await ctx.emergencies.smsRecipients(device.userId);
 
       return {
         version: user?.version ?? 0,
@@ -361,14 +355,16 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
           live,
         },
         geofences: enabled ? parts.geofences : [],
-        inactivity: parts.inactivity,
-        crash: parts.crash,
+        inactivity: { enabled: isMain && parts.inactivity.enabled },
+        crash: { ...parts.crash, enabled: isMain && parts.crash.enabled },
         battery: parts.battery,
         sos: {
-          activeId: parts.sosActiveId,
+          // Only here, because the other devices must not mention a silent one.
+          activeId: own?.deviceId === device.id ? own.sosId : null,
           holdMs: 2000,
           serverTimeoutMs: 8000,
-          smsRecipients: await smsRecipients(owner),
+          smsRecipients: recipients.all,
+          silentSmsRecipients: recipients.silent,
         },
         healthCard: parts.healthCard,
         reminders: parts.reminders.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, MAX_REMINDERS),

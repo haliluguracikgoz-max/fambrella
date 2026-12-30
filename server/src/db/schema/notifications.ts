@@ -11,12 +11,9 @@ export const notifications = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    memberId: uuid('member_id')
-      .notNull()
-      .references(() => members.id, { onDelete: 'cascade' }),
-    familyId: uuid('family_id')
-      .notNull()
-      .references(() => families.id, { onDelete: 'cascade' }),
+    /** Null for what is about the person and not about one family, for example a new sign-in. */
+    memberId: uuid('member_id').references(() => members.id, { onDelete: 'cascade' }),
+    familyId: uuid('family_id').references(() => families.id, { onDelete: 'cascade' }),
     subjectId: uuid('subject_id').references(() => members.id, { onDelete: 'set null' }),
     type: text('type').notNull(),
     title: text('title').notNull(),
