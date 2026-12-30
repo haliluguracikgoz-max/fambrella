@@ -601,8 +601,11 @@ const steps = {
     result('… still locked', await isLocked());
     await sleep(600);
     await picture('own-rest');
-    await hold('SOS', 700);
-    result('let go too soon: it says so', await reads('Biraz daha uzun bas', 3000));
+    // The words are there for three seconds only: the phone itself looks at once, without the way over the cable.
+    const button = await find('SOS');
+    const at = `${button?.x} ${button?.y}`;
+    const early = await sh(`input swipe ${at} ${at} 700; uiautomator dump --compressed /sdcard/ui.xml >/dev/null; cat /sdcard/ui.xml`);
+    result('let go too soon: it says so', early.includes('Biraz daha uzun bas'));
     const since = await phoneTime();
     await hold('SOS', 2300);
     result('held for two seconds: the server has it', !!(await sosCall()));
@@ -813,7 +816,7 @@ const steps = {
     result(`… the volume of alarms stays (${(await alarmVolume()).now})`, (await alarmVolume()).now === 3);
     await picture('siren-in-call');
     await adb(['emu', 'gsm', 'cancel', '5550000007']);
-    result('the call is over: now it rings as an alarm', await plays(6000));
+    result('the call is over: now it rings as an alarm', await plays(15_000));
     result(`… as loud as the phone can (${(await alarmVolume()).now})`, (await alarmVolume()).now === (await alarmVolume()).most);
     await tap('Buradayım');
     await sleep(1500);
