@@ -1,1 +1,20 @@
-{}
+{
+  "@shopping": "Title of the shopping list that every new family finds",
+  "shopping": "Groceries",
+  "@tasks": "Title of the to-do list that every new family finds",
+  "tasks": "To do",
+  "@taskFor": "Notification: somebody assigned to-do items. The items follow below",
+  "taskFor": "{name} gave you {n, plural, =1 {a task} other {# tasks}}",
+  "@tasksFor": "The same, from several people",
+  "tasksFor": "You have {n} new tasks",
+  "@errandFor": "Notification: somebody assigned items of a shopping list. The items follow below",
+  "errandFor": "{name} asked you to get {n, plural, =1 {something} other {# things}}",
+  "errandsFor": "You've been asked to get {n} things",
+  "@andMore": "The first items of a longer list: Milk, Bread, Eggs and 3 more",
+  "andMore": "{items} and {n} more",
+  "@today": "Behind a single task: Call the boiler service · Today",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "day": "{day}",
+  "gone": "This list has been deleted."
+}

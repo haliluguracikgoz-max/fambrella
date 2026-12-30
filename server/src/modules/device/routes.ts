@@ -5,12 +5,13 @@ import { DeviceConfig } from '../../core/deviceConfig.ts';
 import { deviceRoutes, type App } from '../../core/http.ts';
 import { LINK_HEADER } from '../../core/link/index.ts';
 import { Envelope, Protection, Receipts } from '../../core/link/protocol.ts';
-import { Battery, Id, LocPoint, Nothing, Time } from '../../core/shapes.ts';
-import { earlier, plus } from '../../core/time.ts';
+import { Battery, Id, LocPoint, Nothing, Time, Timezone } from '../../core/shapes.ts';
+import { phoneTime, plus } from '../../core/time.ts';
 import { RINGERS } from '../../db/schema/index.ts';
 
 const Heartbeat = z.object({
   at: Time,
+  timezone: Timezone,
   battery: Battery.nullable(),
   lastActivityAt: Time.nullable(),
   ringer: z.enum(RINGERS).nullable(),
@@ -38,7 +39,7 @@ const CONFIG_AGE = '12h';
 
 export async function routes(app: App, ctx: Ctx): Promise<void> {
   const answer = async (req: FastifyRequest): Promise<z.output<typeof Answer>> => {
-    const { id, userId } = req.device;
+    const { userId } = req.device;
     const fetchedAt = (await ctx.phones.state(req.device))?.configFetchedAt;
     if (fetchedAt && plus(fetchedAt, CONFIG_AGE) < ctx.clock.now()) {
       await ctx.deviceConfig.touch([userId], { quiet: true });
@@ -46,8 +47,8 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     const overLink = req.headers[LINK_HEADER] !== undefined;
     return {
       configVersion: await ctx.deviceConfig.version(userId),
-      live: await ctx.live.current(userId),
-      envelopes: overLink ? [] : await ctx.link.waiting(id, WAITING),
+      live: await ctx.live.forDevice(req.device),
+      envelopes: overLink ? [] : await ctx.link.waiting(req.device, WAITING),
     };
   };
 
@@ -67,10 +68,12 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
         ...(battery && { batteryPct: battery.pct, batteryCharging: battery.charging }),
         ...(ringer && { ringer }),
         ...(configVersion !== null && { configVersion }),
-        ...(lastActivityAt && { lastActivityAt: earlier(lastActivityAt, now) }),
+        ...(lastActivityAt && { lastActivityAt: phoneTime(lastActivityAt, now) }),
       });
-      const { id: deviceId, userId } = device;
-      await ctx.bus.emit('device.heartbeat', { userId, deviceId, at: now, battery, lastActivityAt });
+      if (await ctx.phones.isMain(device)) {
+        const { id: deviceId, userId } = device;
+        await ctx.bus.emit('device.heartbeat', { userId, deviceId, at: now, battery, lastActivityAt });
+      }
       return answer(req);
     });
 
@@ -89,10 +92,11 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     routes.post('/geofence', { schema: { body: Geofences, response: { 204: Nothing } } }, async (req) => {
       const { id: deviceId, userId } = req.device;
       await ctx.phones.heard(req.device);
+      if ((await ctx.phones.locating(userId)) !== deviceId) return;
       for (const { placeId, kind, at, point } of req.body.events) {
         await ctx.phones.once(req.device, `geofence:${placeId}:${at.toISOString()}`, async () => {
           if (point) await ctx.positions.record(req.device, [point]);
-          const when = earlier(at, ctx.clock.now());
+          const when = phoneTime(at, ctx.clock.now());
           await ctx.bus.emit('device.geofence', { userId, deviceId, placeId, kind, at: when, point });
         });
       }
@@ -103,21 +107,28 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
       const { id: deviceId, userId } = req.device;
       const { battery } = req.body;
       const now = ctx.clock.now();
-      const at = earlier(req.body.at, now);
+      const at = phoneTime(req.body.at, now);
       // Heard since then, or long ago: the phone could send this only after it was switched on again.
       const heardAt = (await ctx.phones.state(req.device))?.lastSeenAt;
       const isOver = at < plus(now, '-5m') || (heardAt && heardAt > plus(at, '30s'));
       if (isOver) return ctx.phones.heard(req.device);
       await ctx.phones.once(req.device, `power-off:${at.toISOString()}`, async () => {
         await ctx.phones.poweredOff(req.device, at);
+        if (!(await ctx.phones.isMain(req.device))) return;
         await ctx.bus.emit('device.powerOff', { userId, deviceId, at, battery });
       });
     });
 
-    const Activity = z.object({ at: Time, kind: z.enum(['unlock', 'steps', 'motion', 'app', 'answer']) });
+    const Pause = z.object({ at: Time, paused: z.boolean() });
+    routes.post('/pause', { schema: { body: Pause, response: { 204: Nothing } } }, async (req) => {
+      const { at, paused } = req.body;
+      await ctx.phones.pause(req.device, { at: phoneTime(at, ctx.clock.now()), paused });
+    });
+
+    const Activity = z.object({ at: Time, kind: z.enum(['unlock', 'motion', 'app', 'answer']) });
     routes.post('/activity', { schema: { body: Activity, response: { 204: Nothing } } }, async (req) => {
       const { id: deviceId, userId } = req.device;
-      const at = earlier(req.body.at, ctx.clock.now());
+      const at = phoneTime(req.body.at, ctx.clock.now());
       const known = (await ctx.phones.state(req.device))?.lastActivityAt;
       await ctx.phones.heard(req.device, { lastActivityAt: at });
       if (known && at <= known) return;
@@ -144,7 +155,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     const Envelopes = z.object({ items: z.array(Envelope) });
     routes.get('/envelopes', { schema: { response: { 200: Envelopes } } }, async ({ device }) => {
       await ctx.phones.heard(device);
-      return { items: await ctx.link.waiting(device.id, 200) };
+      return { items: await ctx.link.waiting(device, 200) };
     });
   });
 }

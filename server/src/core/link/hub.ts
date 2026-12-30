@@ -28,6 +28,13 @@ export interface Connection {
   keepaliveMs: number;
   pingAt: number;
   pongBy: number | null;
+  /**
+   * What may go out. `closed`: nothing yet, because we are just reading what is stored. `discreet`: the person is in a
+   * silent SOS, so only what shows nothing; the rest stays stored until it is over.
+   */
+  gate: 'closed' | 'discreet' | 'open';
+  /** Goes up with every reading, so that only the newest one counts. */
+  reading: number;
   sent: Map<string, Sent>;
   queue: Outgoing[];
   /** More is stored than was read, to be fetched when the queue is empty. */
@@ -57,6 +64,11 @@ export function createHub(now: () => number) {
     connection.socket.close(code, reason);
   };
 
+  const pace = (connection: Connection, keepaliveSec: number) => {
+    connection.keepaliveMs = keepaliveSec * 1000;
+    connection.pingAt = now() + connection.keepaliveMs;
+  };
+
   const put = (connection: Connection, envelope: Outgoing) => {
     const at = now();
     connection.sent.set(envelope.id, { envelope, resendAt: at + RESEND_MS, giveUpAt: at + GIVE_UP_MS });
@@ -64,7 +76,7 @@ export function createHub(now: () => number) {
   };
 
   const pump = (connection: Connection) => {
-    while (connection.sent.size < WINDOW) {
+    while (connection.gate !== 'closed' && connection.sent.size < WINDOW) {
       const next = connection.queue.shift();
       if (!next) return;
       put(connection, next);
@@ -73,13 +85,13 @@ export function createHub(now: () => number) {
 
   const enqueue = (connection: Connection, envelopes: Outgoing[]) => {
     for (const envelope of envelopes) {
+      if (connection.gate === 'discreet' && !envelope.discreet) continue;
       if (connection.sent.has(envelope.id) || connection.queue.some((other) => other.id === envelope.id))
         continue;
-      // Before the phone was greeted everything waits, so that it gets what is stored first.
-      if (envelope.critical && connection.helloBy === null) put(connection, envelope);
+      if (envelope.critical && connection.gate !== 'closed') put(connection, envelope);
       else connection.queue.push(envelope);
     }
-    if (connection.helloBy === null) pump(connection);
+    pump(connection);
   };
 
   return {
@@ -99,6 +111,8 @@ export function createHub(now: () => number) {
         keepaliveMs: 0,
         pingAt: Number.POSITIVE_INFINITY,
         pongBy: null,
+        gate: 'closed',
+        reading: 0,
         sent: new Map(),
         queue: [],
         more: false,
@@ -108,19 +122,40 @@ export function createHub(now: () => number) {
       return connection;
     },
 
-    /** The phone said hello and got its welcome: first what was stored, then what came in meanwhile. */
-    greet(connection: Connection, stored: Outgoing[], more: boolean) {
-      const meanwhile = connection.queue;
+    pace,
+
+    /** The answer to `hello`. Envelopes follow as soon as what is stored was read, see `hold` and `fill`. */
+    welcome(connection: Connection, frame: Extract<ServerFrame, { type: 'welcome' }>) {
       connection.helloBy = null;
-      connection.queue = [];
-      connection.more = more;
-      enqueue(connection, stored);
-      enqueue(connection, meanwhile);
+      pace(connection, frame.keepaliveSec);
+      send(connection, frame);
     },
 
-    pace(connection: Connection, keepaliveSec: number) {
-      connection.keepaliveMs = keepaliveSec * 1000;
-      connection.pingAt = now() + connection.keepaliveMs;
+    /** Nothing goes out until `fill` brings what is stored. Returns the number of this reading. */
+    hold(connection: Connection): number {
+      connection.gate = 'closed';
+      connection.reading += 1;
+      return connection.reading;
+    },
+
+    /** First what was stored, then what came in meanwhile. Does nothing if another reading has begun since. */
+    fill(
+      connection: Connection,
+      reading: number,
+      stored: Outgoing[],
+      rest: { more: boolean; hushed: boolean },
+    ) {
+      if (connection.reading !== reading) return;
+      const meanwhile = connection.queue;
+      connection.queue = [];
+      connection.more = rest.more;
+      connection.gate = rest.hushed ? 'discreet' : 'open';
+      if (rest.hushed) {
+        // On the wire already, but it must not be repeated now, and nobody waits for the answer.
+        for (const [id, { envelope }] of connection.sent) if (!envelope.discreet) connection.sent.delete(id);
+      }
+      enqueue(connection, stored);
+      enqueue(connection, meanwhile);
     },
 
     send,
@@ -144,10 +179,8 @@ export function createHub(now: () => number) {
       if (!connection) return false;
       for (const id of envelopeIds) connection.sent.delete(id);
       connection.queue = connection.queue.filter((envelope) => !envelopeIds.includes(envelope.id));
-      if (connection.helloBy === null) pump(connection);
-      const dry = connection.more && connection.queue.length === 0;
-      if (dry) connection.more = false;
-      return dry;
+      pump(connection);
+      return connection.gate !== 'closed' && connection.more && connection.queue.length === 0;
     },
 
     /** Connected, greeted, and no answer overdue. */
@@ -162,6 +195,8 @@ export function createHub(now: () => number) {
     of: (deviceId: string) => connections.get(deviceId),
     all: () => [...connections.values()],
     count: () => connections.size,
+    /** Envelopes on the wire which no phone has confirmed yet. */
+    unconfirmed: () => [...connections.values()].reduce((sum, { sent }) => sum + sent.size, 0),
 
     tick() {
       const at = now();

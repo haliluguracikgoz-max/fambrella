@@ -37,6 +37,11 @@ class FbCore {
   /// and cached data.
   Future<void> clear() => _methods.invokeMethod<void>('clear');
 
+  /// The server ended this phone while the app was closed, and the native side
+  /// has cleared itself. Asked at the start, true until [configure].
+  Future<bool> signedOutElsewhere() async =>
+      await _methods.invokeMethod<bool>('signedOutElsewhere') ?? false;
+
   /// Stops the protection until [resume]: no connection, no location, and no
   /// siren rings. Reminders of medicines keep ringing. The family sees it.
   /// An SOS interrupts this until it is over.
