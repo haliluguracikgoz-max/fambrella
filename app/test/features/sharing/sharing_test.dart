@@ -164,7 +164,10 @@ void main() {
       app,
     ) async {
       app.phone.location.setState(
-        const TrackingState(TrackingMode.paused, reason: PauseReason.permission),
+        const TrackingState(
+          TrackingMode.paused,
+          reason: PauseReason.permission,
+        ),
       );
       await app.open(tester, path: Links.sharing);
       await tester.settle();
@@ -193,7 +196,10 @@ void main() {
 
       await app.phone.core.resume();
       app.phone.location.setState(
-        const TrackingState(TrackingMode.paused, reason: PauseReason.permission),
+        const TrackingState(
+          TrackingMode.paused,
+          reason: PauseReason.permission,
+        ),
       );
       await tester.settle();
       await tester.tap(find.text('Konuma izin ver'));

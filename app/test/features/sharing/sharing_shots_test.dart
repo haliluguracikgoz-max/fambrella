@@ -95,7 +95,10 @@ void main() {
     prepare: (app) {
       asDrawn(app);
       app.phone.location.setState(
-        const TrackingState(TrackingMode.paused, reason: PauseReason.permission),
+        const TrackingState(
+          TrackingMode.paused,
+          reason: PauseReason.permission,
+        ),
       );
     },
   );
