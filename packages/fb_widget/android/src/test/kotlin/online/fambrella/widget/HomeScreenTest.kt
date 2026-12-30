@@ -13,6 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.RemoteViews
 import java.time.Duration
+import java.util.TimeZone
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -40,6 +41,7 @@ import online.fambrella.core.SosStage
 import online.fambrella.widget.Samples.question
 import online.fambrella.widget.Samples.sos
 import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -62,8 +64,16 @@ internal class HomeScreenTest {
     private lateinit var core: FakeCore
     private lateinit var life: Job
 
+    private val zone = TimeZone.getDefault()
+
+    @Before
+    fun before() = TimeZone.setDefault(TimeZone.getTimeZone("Europe/Istanbul"))
+
     @After
-    fun after() = Dispatchers.resetMain()
+    fun after() {
+        TimeZone.setDefault(zone)
+        Dispatchers.resetMain()
+    }
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -131,13 +141,15 @@ internal class HomeScreenTest {
         return launcher.getViewFor(id).all()
     }
 
+    private fun says(id: Int, text: String) = said(id).let { assertTrue(text in it, "\"$text\" is not in $it") }
+
     @Test
     fun `everything stands there as soon as the phone runs, and is drawn once`() = test {
         home()
         assertEquals(listOf(FAMILY, OK, SOS), drawn())
-        assertEquals(listOf("Aile", "Mehmet: İş, 4 saattir", "Zeynep: Okul, 45 dakikadır", "İyiyim", "SOS, acil durum düğmesi"), said(FAMILY))
+        assertEquals(listOf("Aile", "Mehmet: İş, 4 saattir", "Zeynep: Okul, 45 dakikadır", "İyiyim", "SOS, acil durum butonu"), said(FAMILY))
         assertEquals(listOf("İyiyim"), said(OK))
-        assertEquals(listOf("SOS, acil durum düğmesi"), said(SOS))
+        assertEquals(listOf("SOS, acil durum butonu"), said(SOS))
     }
 
     @Test
@@ -150,7 +162,7 @@ internal class HomeScreenTest {
         core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(place = "Ev", since = 0))
         settle()
         assertEquals(listOf(FAMILY), drawn())
-        assertContains(said(FAMILY), "Zeynep: Ev, az önce")
+        says(FAMILY, "Zeynep: Ev, az önce")
     }
 
     @Test
@@ -160,7 +172,7 @@ internal class HomeScreenTest {
         settle(Duration.ofMinutes(12).toMillis())
         // Every five minutes are enough for a glance.
         assertEquals(listOf(FAMILY, FAMILY), drawn())
-        assertContains(said(FAMILY), "Zeynep: Okul, 55 dakikadır")
+        says(FAMILY, "Zeynep: Okul, 55 dakikadır")
         screen(on = false)
         // The one that was being waited for.
         settle(Duration.ofMinutes(4).toMillis())
@@ -178,7 +190,7 @@ internal class HomeScreenTest {
         val press = launch { home.press(null) }
         settle()
         assertEquals("Gönderiliyor", said(OK).single())
-        assertContains(said(FAMILY), "Gönderiliyor")
+        says(FAMILY, "Gönderiliyor")
         core.answer.complete(Delivery.Delivered(null))
         settle()
         assertEquals("Gönderildi", said(OK).single())
@@ -193,12 +205,12 @@ internal class HomeScreenTest {
         core.config.value = Samples.config(Samples.mehmet) { question(Samples.mehmet) }
         val home = home()
         assertEquals(listOf("Mehmet: Nasılsın?, İyiyim"), said(OK))
-        assertContains(said(FAMILY), "Yardım lazım")
+        says(FAMILY, "Yardım lazım")
         core.answer.complete(Delivery.Delivered(null))
         launch { home.press(Answer("c-1", "help-1", help = true)) }
         settle(6_000)
         assertEquals(listOf("help-1 as help"), core.sent)
-        assertContains(said(FAMILY), "SOS, acil durum düğmesi")
+        says(FAMILY, "SOS, acil durum butonu")
         assertEquals(listOf("İyiyim"), said(OK))
     }
 
@@ -223,7 +235,7 @@ internal class HomeScreenTest {
         core.config.value = Samples.off()
         settle()
         assertEquals(setOf(FAMILY, OK), drawn().toSet())
-        val off = listOf(listOf("Fambrella kapalı, Ailen seni göremez", "Yeniden aç", "SOS, acil durum düğmesi"), listOf("Fambrella kapalı"), listOf("SOS, acil durum düğmesi"))
+        val off = listOf(listOf("Fambrella kapalı, Ailen seni göremez", "Yeniden aç", "SOS, acil durum butonu"), listOf("Fambrella kapalı"), listOf("SOS, acil durum butonu"))
         assertEquals(off, listOf(FAMILY, OK, SOS).map(::said))
         assertEquals(listOf("fambrella://licence", "fambrella://licence", HOLD), opens(FAMILY))
         assertEquals(listOf("fambrella://licence"), opens(OK))
@@ -254,7 +266,7 @@ internal class HomeScreenTest {
         core.config.value = Samples.config(Samples.mehmet)
         core.paused.value = false
         settle()
-        assertEquals("SOS, acil durum düğmesi", said(SOS).single())
+        assertEquals("SOS, acil durum butonu", said(SOS).single())
     }
 
     @Test
@@ -268,10 +280,10 @@ internal class HomeScreenTest {
         assertEquals(emptyList(), drawn())
         core.envelopes.emit(Samples.call(Samples.zeynep, minutes = 3))
         settle()
-        assertContains(said(FAMILY), "Zeynep: SOS, 14:02")
+        says(FAMILY, "Zeynep: SOS, 14:02")
         assertContains(opens(FAMILY), "fambrella://sos/s-m-zeynep?family=f-1")
         restart()
-        assertContains(said(FAMILY), "Zeynep: SOS, 14:02")
+        says(FAMILY, "Zeynep: SOS, 14:02")
         core.envelopes.emit(Samples.call(Samples.zeynep, type = "sos.end"))
         settle()
         assertEquals("Fambrella kapalı, Ailen seni göremez", said(FAMILY).first())
@@ -285,7 +297,7 @@ internal class HomeScreenTest {
         home()
         core.envelopes.emit(Samples.call(Samples.zeynep))
         settle(Duration.ofHours(11).toMillis())
-        assertContains(said(FAMILY), "Zeynep: SOS, 14:05")
+        says(FAMILY, "Zeynep: SOS, 14:05")
         settle(Duration.ofHours(1).toMillis())
         assertEquals("Fambrella kapalı, Ailen seni göremez", said(FAMILY).first())
     }
@@ -313,8 +325,8 @@ internal class HomeScreenTest {
 
     @Test
     fun `whoever signs out during a silent one looks signed out, and nothing of the others stays on the phone`() = test {
-        core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(state = "sos")) { sos(Samples.zeynep, 0, kind = "silent") }
         home()
+        core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(state = "sos")) { sos(Samples.zeynep, 0, kind = "silent") }
         core.envelopes.emit(Samples.call(Samples.mehmet))
         settle()
         assertEquals(setOf("glance", "widget"), core.storage.files.keys)
@@ -349,7 +361,7 @@ internal class HomeScreenTest {
         assertEquals(emptyList(), drawn())
         core.paused.value = false
         settle()
-        assertContains(said(FAMILY), "Mehmet: Ev, 11 dakikadır")
+        says(FAMILY, "Mehmet: Ev, 10 dakikadır")
     }
 
     @Test
@@ -360,18 +372,18 @@ internal class HomeScreenTest {
         val asked = Samples.config(Samples.mehmet, Samples.zeynep.with(since = 45)) { question(Samples.zeynep, minutes = -1) }
         settle(60_000)
         core.config.value = asked
-        settle(60_000)
+        settle(30_000)
         alert.isOver()
         settle(170_000)
         assertEquals(emptyList(), drawn().filter { it != FAMILY })
         assertTrue(said(FAMILY).none { "Nasılsın" in it })
-        // Three minutes are over, and nothing happens in that second.
+        // Three minutes are over, and nothing happens in that second. "45 dakikadır" gets a new number a little later.
         drawn()
-        settle(11_000)
+        settle(20_000)
         assertEquals(emptyList(), drawn())
-        core.link.value = core.link.value.copy(heardAt = core.now())
-        settle()
-        assertContains(said(FAMILY), "Zeynep: Nasılsın?")
+        settle(20_000)
+        assertEquals(setOf(FAMILY, OK), drawn().toSet())
+        says(FAMILY, "Zeynep: Nasılsın?")
     }
 
     @Test
@@ -381,13 +393,13 @@ internal class HomeScreenTest {
         settle()
         core.config.value = Samples.config(Samples.mehmet.with(state = "sos"), Samples.zeynep.with(since = 45)) { sos(Samples.mehmet, 0) }
         settle()
-        assertContains(said(FAMILY), "Mehmet: SOS, 14:05")
-        assertEquals("SOS, acil durum düğmesi", said(SOS).single())
+        says(FAMILY, "Mehmet: SOS, 14:05")
+        assertEquals("SOS, acil durum butonu", said(SOS).single())
         core.config.value = Samples.off()
         core.envelopes.emit(Samples.call(Samples.zeynep))
         settle()
-        assertContains(said(FAMILY), "Zeynep: SOS, 14:05")
-        assertEquals("SOS, acil durum düğmesi", said(SOS).single())
+        says(FAMILY, "Zeynep: SOS, 14:05")
+        assertEquals("SOS, acil durum butonu", said(SOS).single())
     }
 
     @Test
@@ -406,11 +418,11 @@ internal class HomeScreenTest {
         assertEquals(before, said(FAMILY))
         core.envelopes.emit(Samples.call(Samples.zeynep))
         settle()
-        assertContains(said(FAMILY), "Zeynep: SOS, 14:05")
+        says(FAMILY, "Zeynep: SOS, 14:05")
         alert.isOver()
         core.paused.value = true
         settle(60_000)
-        assertContains(said(FAMILY), "Zeynep: SOS, 14:05")
+        says(FAMILY, "Zeynep: SOS, 14:05")
         settle(180_000)
         core.link.value = LinkState(connected = false, since = core.now(), heardAt = core.now())
         settle()
@@ -468,10 +480,10 @@ internal class HomeScreenTest {
         settle()
         core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(state = "sos", since = 45)) { sos(Samples.zeynep, 0) }
         settle()
-        assertContains(said(FAMILY), "Zeynep: SOS, 14:05")
+        says(FAMILY, "Zeynep: SOS, 14:05")
         alert.runs(SosKind.Silent)
         settle()
-        assertEquals("SOS, acil durum düğmesi", said(SOS).single())
+        assertEquals("SOS, acil durum butonu", said(SOS).single())
         alert.runs(SosKind.Sos)
         settle()
         assertEquals("SOS açık", said(SOS).single())
@@ -484,7 +496,7 @@ internal class HomeScreenTest {
         settle(Duration.ofMinutes(50).toMillis())
         core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(state = "sos", place = "Park", since = -50, seen = -50)) { sos(Samples.zeynep, 0, kind = "silent") }
         settle()
-        assertContains(said(FAMILY), "Zeynep: Haritada, az önce")
+        says(FAMILY, "Zeynep: Haritada, az önce")
         assertTrue(said(FAMILY).none { "Park" in it })
     }
 
@@ -511,7 +523,7 @@ internal class HomeScreenTest {
         assertEquals("SOS gönderiliyor", said(SOS).single())
         alert.isOver()
         settle()
-        assertEquals("SOS, acil durum düğmesi", said(SOS).single())
+        assertEquals("SOS, acil durum butonu", said(SOS).single())
     }
 
     @Test

@@ -102,7 +102,8 @@ internal class WidgetViews(
             val end = if (r == canopy.edges.lastIndex) until else edge.toInt()
             val row = views(R.layout.fb_widget_row)
             row.removeAllViews(R.id.fb_row)
-            if (canopy.places.isEmpty()) continue
+            // Empty rings are nobody, so there is nothing to say about them. The tap goes to what lies below.
+            if (canopy.places.none { it.person != null } && canopy.more == 0) continue
             for (column in 0 until canopy.columns) {
                 val place = canopy.places.firstOrNull { it.row == r && it.column == column }
                 row.addView(R.id.fb_row, views(R.layout.fb_widget_area).apply {

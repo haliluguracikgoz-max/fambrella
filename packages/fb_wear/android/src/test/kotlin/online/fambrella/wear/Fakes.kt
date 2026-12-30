@@ -55,22 +55,23 @@ internal fun FbCoreApi.clock(ahead: Duration = Duration.ZERO) = WatchClock(this)
 internal class FakeCore(
     override val scope: CoroutineScope,
     private val texts: Context? = null,
+    override val storage: FakeStorage = FakeStorage(),
     private val clock: () -> Instant = { START },
 ) : FbCoreApi by nothing() {
     override val session = MutableStateFlow<DeviceSession?>(DeviceSession("https://api.example.com", "d-1", "token", "tr"))
     override val config = MutableStateFlow<DeviceConfig?>(config(FAMILY))
     override val link = MutableStateFlow(LinkState(connected = true, since = START, heardAt = START))
     override val paused = MutableStateFlow(false)
+    override val leaving = MutableStateFlow(false)
     override val envelopes = MutableSharedFlow<Envelope>(extraBufferCapacity = 64)
     override val appVisible = MutableStateFlow(false)
     override val ports = Ports()
-    override val storage = FakeStorage()
     override val notifier = FakeNotifier(texts)
     override var faces: Faces = nothing()
 
     val ready = CompletableDeferred(Unit)
     val done = mutableListOf<String>()
-    private var clear: suspend () -> Unit = {}
+    private val clearing = mutableListOf<suspend () -> Unit>()
 
     /** What the server says. It says nothing while this is [Delivery.Waiting]. */
     var server: Delivery = Delivery.Delivered(null)
@@ -110,13 +111,29 @@ internal class FakeCore(
         PendingIntent.getActivity(texts, link.hashCode(), Intent(Intent.ACTION_VIEW, Uri.parse("fambrella:/$link")), PendingIntent.FLAG_IMMUTABLE)
 
     override fun onClear(block: suspend () -> Unit) {
-        clear = block
+        clearing += block
     }
 
     suspend fun signOut() {
-        clear()
+        clearing.forEach { it() }
         config.value = null
         session.value = null
+        leaving.value = false
+    }
+
+    /** They sign out during their own SOS. */
+    fun leave() {
+        config.value = null
+        leaving.value = true
+    }
+
+    /** The same phone after its process was killed. */
+    fun restarted(scope: CoroutineScope) = FakeCore(scope, texts, storage, clock).also {
+        it.session.value = session.value
+        it.config.value = config.value
+        it.link.value = link.value
+        it.paused.value = paused.value
+        it.ports.alert = ports.alert
     }
 
     override val service = object : ServiceHost by nothing() {
@@ -135,6 +152,9 @@ internal class FakeCore(
     }
 
     companion object {
+        /** The licence is over. */
+        fun off(alarms: Boolean = true) = config("""{ "version": 8, "lang": "tr", "off": true, "alarms": $alarms, "summary": null }""")
+
         fun config(text: String): DeviceConfig = DeviceConfig.parse(parseJsonObject(text))!!
 
         /** Two people, and a question of one of them. */

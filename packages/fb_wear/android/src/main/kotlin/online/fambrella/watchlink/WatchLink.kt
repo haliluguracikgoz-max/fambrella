@@ -95,6 +95,10 @@ data class Summary(
     val emergencyNumber: String = "112",
     /** Added: false when nobody is signed in on the phone. Everything about the family is then left out. */
     val signedIn: Boolean = true,
+    /** Added: the licence is over, so Fambrella is off on the phone. Everything about the family is then left out. */
+    val off: Boolean = false,
+    /** Added: false only while [off], and only where an SOS from this phone and its watch would then reach nobody. */
+    val alarms: Boolean = true,
     val familyId: String? = null,
     val familyName: String? = null,
     val meId: String? = null,

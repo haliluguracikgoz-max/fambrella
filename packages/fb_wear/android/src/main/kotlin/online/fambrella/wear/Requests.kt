@@ -17,6 +17,7 @@ import online.fambrella.core.Envelope
 import online.fambrella.core.FbCoreApi
 import online.fambrella.core.SosEnd
 import online.fambrella.core.SosKind
+import online.fambrella.core.isSignedIn
 import online.fambrella.core.parseJsonObject
 import online.fambrella.core.text
 import online.fambrella.core.texts
@@ -64,8 +65,8 @@ internal class Requests(
         core.awaitReady()
         return when (path) {
             WatchLink.REFRESH -> yesIf(summary.refresh())
-            WatchLink.OK -> signedIn { came(core.sendOk(ANSWER)) }
-            WatchLink.ASK -> signedIn { ask(message.text("requestId"), message.text("memberId")) }
+            WatchLink.OK -> notOff { came(core.sendOk(ANSWER)) }
+            WatchLink.ASK -> notOff { ask(message.text("requestId"), message.text("memberId")) }
             WatchLink.ANSWER -> signedIn { answer(token, alert, harmless = alert != null || token in harmless()) }
             WatchLink.SIREN_ANSWER -> {
                 // One we do not know rings all the same.
@@ -83,11 +84,21 @@ internal class Requests(
         // Reading what is stored must not hold up a call for help.
         val ready = withTimeoutOrNull(READY_MS) { core.awaitReady() } != null
         // One that is running goes on after signing out, and can still become loud.
-        if (ready && core.session.value == null && core.ports.alert?.sos?.value == null) return signedOut()
+        if (ready && core.ports.alert?.sos?.value == null) {
+            if (!core.isSignedIn) return signedOut()
+            if (isClosed()) return End(false, text(R.string.fb_wear_no_sos, summary.emergencyNumber()))
+        }
         // Otherwise the new call would count as part of an old one, and end with it.
         for (old in message.texts("ended")) if (old != id) sos.end(old, SosEnd.Safe)
         val kind = message.text("kind").let { said -> SosKind.entries.find { it.id == said } } ?: SosKind.Sos
         return yesIf(sos.start(id, kind, message.time("at")?.let(clock::fromWatch)))
+    }
+
+    /** Whether nobody would hear of an SOS. Somebody may just have paid on another phone, so the server is asked first. */
+    private suspend fun isClosed(): Boolean {
+        fun closed() = core.config.value?.alarms == false
+        if (closed()) withTimeoutOrNull(CLOSED_MS) { core.fetchConfig() }
+        return closed()
     }
 
     private suspend fun endSos(message: JsonObject): End {
@@ -152,19 +163,23 @@ internal class Requests(
         Delivery.Waiting -> End(true, text(R.string.fb_wear_waiting))
     }
 
-    private inline fun signedIn(does: () -> End): End = if (core.session.value == null) signedOut() else does()
+    private inline fun signedIn(does: () -> End): End = if (core.isSignedIn) does() else signedOut()
+
+    /** The family would take it for more than it is. */
+    private inline fun notOff(does: () -> End): End = signedIn { if (core.config.value?.off == true) End(false, text(R.string.fb_wear_off)) else does() }
 
     private fun signedOut() = End(false, text(R.string.fb_wear_signed_out))
 
     private fun yesIf(done: Boolean) = if (done) YES else NO
 
-    private fun text(id: Int): String = core.localized(context).getString(id)
+    private fun text(id: Int, vararg with: Any): String = core.localized(context).getString(id, *with)
 
     private companion object {
         val YES = End(true)
         val NO = End(false)
         const val HELP_BUTTON = "help"
         const val READY_MS = 2_000L
+        const val CLOSED_MS = 2_500L
 
         /** Long enough to hear that the server does not want it, short enough for somebody who looks at their wrist. */
         val ANSWER: Duration = Duration.ofSeconds(3)

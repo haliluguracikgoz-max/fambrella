@@ -373,8 +373,8 @@ internal class Scenes(private val words: Words) {
             }
             PAUSED -> {
                 sign = Person.Sign.Paused
-                val (long, short) = if (isOff) R.string.fb_widget_closed to R.string.fb_widget_closed_short else R.string.fb_widget_paused to R.string.fb_widget_paused_short
-                first = Line(listOf(words.text(long), words.text(short)), Line.Tone.Strong)
+                val texts = listOf(R.string.fb_widget_paused, R.string.fb_widget_paused_short)
+                first = Line((if (isOff) listOf(R.string.fb_widget_closed, R.string.fb_widget_closed_short) + texts.last() else texts).map(words::text), Line.Tone.Strong)
                 second = heard?.let(::time)
             }
             HIDDEN -> {

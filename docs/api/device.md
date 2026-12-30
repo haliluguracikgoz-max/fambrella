@@ -174,7 +174,9 @@ Every link that the server sends ends in `?family=<familyId>` when it is about a
 
 The watch talks only to the phone, through the Wear Data Layer. The phone side (`fb_wear`) answers without the Flutter app.
 
-- Data item `/summary`: the `Summary` above plus `{lang, emergencyNumber}`, updated whenever it changes.
+- Data item `/summary`: the `Summary` above plus `{lang, emergencyNumber, signedIn, off, alarms, mySos}`, updated whenever it changes.
+- **Off.** With `off: true` nothing about the family is in it, because the licence is over; `signedIn` stays true. The watch says so, forgets the family and keeps SOS. This is not the state `off` of a member, which means that a phone is switched off. `alarms: false` comes only with it (`LICENCE_ALARMS=closed`): `/sos/start` then asks the server once more, for 2.5 s at most, and is answered `ok: false` with a sentence that names the emergency number. `/ok` and `/ask` are refused while `off`; answers to the alarms of others are not.
+- **A silent SOS** changes nothing in it that could be seen, see `docs/NATIVE.md` "On the home screen and the wrist". Somebody else's is only in `sos`, with `kind: 'silent'`, so that the watch offers no call.
 - Messages watch → phone: `/refresh`, `/ok`, `/ask {memberId}`, `/answer {token}`, `/sos/start {id, kind, at, ended?}`, `/sos/end {id, reason}`, `/siren/answer {token}`, `/open {link}`. Each is answered with `/result {requestId, ok, message}`. `/ask` becomes `POST /device/checkins`.
 - `/sos/end` works only on a watch with a screen lock of its own (it locks when taken off); any other says "Telefondan bitir".
 - Messages phone → watch: `/alert` with the envelope for everything `critical`, for `sos.end` and `checkin.ask`, and `/alert/end {tag}`.
