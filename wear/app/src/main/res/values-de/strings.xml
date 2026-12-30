@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deutsch. Erklärungen und Längen: values/strings.xml. Einen Namen nie beugen, nie mit „er“ oder „sie“ aufgreifen. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="ok">Mir geht’s gut</string>
+    <string name="help">Ich brauche Hilfe</string>
+    <string name="how_are_you">Alles gut?</string>
+    <string name="sos">SOS</string>
+
+    <string name="everyone_fine">Allen geht’s gut</string>
+    <string name="family">Familie</string>
+    <string name="only_you">Bisher bist nur du dabei. Lade deine Familie am Handy ein.</string>
+
+    <string name="state_unreachable">Nicht\u00A0er\u00ADreich\u00ADbar</string>
+    <string name="state_phone_off">Handy aus</string>
+    <string name="state_low_battery">Akku schwach</string>
+    <string name="state_sos">SOS</string>
+    <string name="state_sos_silent">Stilles SOS</string>
+    <string name="state_hidden">Standort aus</string>
+    <string name="state_paused">Schutz aus</string>
+    <string name="paused_body">Du kannst ihn am Handy wieder einschalten.</string>
+    <string name="person_state"><xliff:g id="name" example="Can">%1$s</xliff:g>: <xliff:g id="state" example="Handy aus">%2$s</xliff:g></string>
+
+    <string name="place_since"><xliff:g id="place" example="Zuhause">%1$s</xliff:g>, <xliff:g id="since" example="seit 2 Std.">%2$s</xliff:g></string>
+    <string name="since_now">seit eben</string>
+    <plurals name="since_minutes">
+        <item quantity="one">seit\u00A0<xliff:g id="n" example="1">%1$d</xliff:g>\u00A0Min.</item>
+        <item quantity="other">seit\u00A0<xliff:g id="n" example="12">%1$d</xliff:g>\u00A0Min.</item>
+    </plurals>
+    <plurals name="since_hours">
+        <item quantity="one">seit\u00A0<xliff:g id="n" example="1">%1$d</xliff:g>\u00A0Std.</item>
+        <item quantity="other">seit\u00A0<xliff:g id="n" example="2">%1$d</xliff:g>\u00A0Std.</item>
+    </plurals>
+    <plurals name="since_days">
+        <item quantity="one">seit\u00A0<xliff:g id="n" example="1">%1$d</xliff:g>\u00A0Tag</item>
+        <item quantity="other">seit\u00A0<xliff:g id="n" example="3">%1$d</xliff:g>\u00A0Tagen</item>
+    </plurals>
+
+    <string name="seen_now">Gerade eben gesehen</string>
+    <plurals name="seen_minutes">
+        <item quantity="one">Vor <xliff:g id="n" example="1">%1$d</xliff:g>\u00A0Min. gesehen</item>
+        <item quantity="other">Vor <xliff:g id="n" example="12">%1$d</xliff:g>\u00A0Min. gesehen</item>
+    </plurals>
+    <plurals name="seen_hours">
+        <item quantity="one">Vor <xliff:g id="n" example="1">%1$d</xliff:g>\u00A0Std. gesehen</item>
+        <item quantity="other">Vor <xliff:g id="n" example="2">%1$d</xliff:g>\u00A0Std. gesehen</item>
+    </plurals>
+    <plurals name="seen_days">
+        <item quantity="one">Vor <xliff:g id="n" example="1">%1$d</xliff:g>\u00A0Tag gesehen</item>
+        <item quantity="other">Vor <xliff:g id="n" example="3">%1$d</xliff:g>\u00A0Tagen gesehen</item>
+    </plurals>
+
+    <string name="age_now">Stand: gerade eben</string>
+    <plurals name="age_minutes">
+        <item quantity="one">Stand: vor <xliff:g id="n" example="1">%1$d</xliff:g>\u00A0Min.</item>
+        <item quantity="other">Stand: vor <xliff:g id="n" example="12">%1$d</xliff:g>\u00A0Min.</item>
+    </plurals>
+    <plurals name="age_hours">
+        <item quantity="one">Stand: vor <xliff:g id="n" example="1">%1$d</xliff:g>\u00A0Std.</item>
+        <item quantity="other">Stand: vor <xliff:g id="n" example="2">%1$d</xliff:g>\u00A0Std.</item>
+    </plurals>
+    <plurals name="age_days">
+        <item quantity="one">Stand: vor <xliff:g id="n" example="1">%1$d</xliff:g>\u00A0Tag</item>
+        <item quantity="other">Stand: vor <xliff:g id="n" example="3">%1$d</xliff:g>\u00A0Tagen</item>
+    </plurals>
+
+    <string name="percent"><xliff:g id="n" example="76">%1$d</xliff:g>\u00A0%%</string>
+    <string name="battery_spoken">Akku bei <xliff:g id="n" example="76">%1$d</xliff:g> Prozent</string>
+    <string name="battery_charging_spoken">Akku bei <xliff:g id="n" example="76">%1$d</xliff:g> Prozent, lädt gerade</string>
+
+    <string name="phone_away">Handy nicht\u00A0verbunden</string>
+    <string name="phone_away_body">Schalte Bluetooth am Handy ein und bleib in der Nähe.</string>
+    <string name="loading">Deine Familie wird geladen</string>
+    <string name="no_data_title">Dein Handy reagiert\u00A0nicht</string>
+    <string name="no_data_body">Öffne Fambrella am Handy und versuch es noch einmal.</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="no_app_title">Fambrella fehlt auf deinem Handy</string>
+    <string name="no_app_body">Die Uhr braucht die App auch dort.</string>
+    <string name="no_app_button">App installieren</string>
+    <string name="signed_out_title">Melde dich am Handy an</string>
+    <string name="signed_out_body">Dann siehst du hier deine Familie.</string>
+    <string name="open_on_phone">Am Handy öffnen</string>
+    <string name="call_from_phone">Vom Handy anrufen</string>
+
+    <string name="allow_title">Meldungen sind aus</string>
+    <string name="allow_body">Erlaube sie, damit du SOS, Sirene und „Alles\u00A0gut?“ nicht\u00A0verpasst.</string>
+    <string name="allow_button">Erlauben</string>
+
+    <string name="sos_hint">2\u00A0Sekunden halten</string>
+    <string name="sos_holding">Nicht\u00A0loslassen</string>
+    <string name="sos_released">SOS nicht\u00A0ausgelöst. 2\u00A0Sekunden halten.</string>
+    <string name="sos_silent">Stilles SOS</string>
+    <string name="sos_silent_body">Kein\u00A0Ton, kein\u00A0Vibrieren, nichts\u00A0zu\u00A0sehen</string>
+    <string name="sos_silent_tip">Schneller geht’s so: In der App zwei Finger 2\u00A0Sekunden lang auf den Bildschirm legen.</string>
+    <string name="sos_silent_end">Zum Beenden öffne Fambrella am Handy, dann „Stilles\u00A0SOS“. Dort siehst du auch, wer Bescheid weiß.</string>
+    <string name="call_emergency">Notruf\u00A0<xliff:g id="number" example="112">%1$s</xliff:g></string>
+
+    <string name="sos_sending">SOS wird gesendet</string>
+    <string name="sos_sent">SOS an deine Familie gesendet</string>
+    <string name="sos_sms">SOS per SMS gesendet</string>
+    <string name="sos_nobody_yet">Hier siehst du gleich, wer es gesehen hat und wer kommt.</string>
+    <string name="sos_waiting">SOS ist noch nicht\u00A0raus</string>
+    <string name="sos_waiting_body">Dein Handy ist nicht\u00A0verbunden. Sobald es verbunden ist, geht dein SOS von selbst raus.</string>
+    <string name="sos_no_answer_body">Dein Handy reagiert\u00A0nicht. Die Uhr versucht es weiter.</string>
+    <string name="sos_refused_body">Dein Handy konnte es nicht\u00A0senden. Die Uhr versucht es weiter.</string>
+    <string name="reach_coming">Kommt</string>
+    <string name="reach_seen">Gesehen</string>
+    <string name="reach_reached">Zugestellt</string>
+    <string name="reach_sms">SMS gesendet</string>
+    <string name="reach_unreached">Nicht\u00A0er\u00ADreicht</string>
+    <string name="im_safe">Ich bin in Sicherheit</string>
+    <string name="by_mistake">Aus Versehen gedrückt</string>
+    <string name="sos_cancel">SOS abbrechen</string>
+    <string name="sos_end_on_phone">Am Handy beenden</string>
+    <string name="sos_end_title">SOS beenden?</string>
+    <string name="sos_end_body">Deine Familie erfährt, dass du in Sicherheit bist.</string>
+    <string name="sos_ending">SOS wird beendet</string>
+    <string name="sos_ending_away">Deine Familie weiß das noch\u00A0nicht. Sie erfährt es, sobald dein Handy verbunden ist.</string>
+
+    <string name="done_ok">Deine Familie weiß Bescheid</string>
+    <string name="done_asked">Frage gesendet</string>
+    <string name="done_help">Deine Vertrauens\u00ADpersonen wissen Bescheid</string>
+    <string name="done_answered">Gesendet</string>
+    <string name="done_coming">Deine Familie weiß, dass du kommst</string>
+    <string name="done_opened">Am Handy geöffnet</string>
+    <string name="done_call">Tippe jetzt am Handy auf Anrufen</string>
+    <string name="done_sos_over">SOS beendet</string>
+    <string name="done_sos_dropped">Niemand wurde alarmiert</string>
+    <string name="fail_no_phone">Das hat nicht\u00A0geklappt. Dein Handy ist nicht\u00A0verbunden.</string>
+    <string name="fail_no_answer">Dein Handy reagiert\u00A0nicht. Versuch es noch einmal.</string>
+    <string name="fail">Das hat nicht\u00A0geklappt. Versuch es noch einmal.</string>
+
+    <string name="alert_siren"><xliff:g id="name" example="Mehmet">%1$s</xliff:g> ruft nach dir</string>
+    <string name="im_here">Ich bin da</string>
+    <string name="alert_sos"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> braucht Hilfe</string>
+    <string name="alert_silent_title">Nicht\u00A0anrufen, nicht\u00A0schreiben</string>
+    <string name="alert_sos_silent"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> bittet still um Hilfe</string>
+    <string name="im_coming">Ich komme</string>
+    <string name="show_map">Karte am Handy öffnen</string>
+    <string name="alert_checkin"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> fragt</string>
+    <string name="are_you_ok">Geht’s dir gut?</string>
+    <string name="alert_timer">Die Zeit ist um</string>
+    <string name="alert_timer_body">Ohne Antwort benachrichtigen wir deine Vertrauens\u00ADpersonen.</string>
+    <string name="alert_timer_people">Ohne Antwort benachrichtigen wir <xliff:g id="names" example="Ayşe und Mehmet">%1$s</xliff:g>.</string>
+    <string name="alert_safe"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> ist in Sicherheit</string>
+    <string name="close">Schließen</string>
+
+    <string name="channel_alerts">Dringende Meldungen</string>
+    <string name="channel_quiet">Stille Meldungen</string>
+    <string name="channel_sos">Dein SOS</string>
+
+    <string name="tile_name">Meine Familie</string>
+    <string name="tile_description">Sieh, wie es allen geht, und sende „Mir geht’s gut“ oder ein SOS</string>
+    <string name="complication_name">Wie es allen geht</string>
+    <string name="tile_sending">Wird gesendet</string>
+    <string name="tile_failed">Nicht\u00A0geklappt</string>
+
+    <string name="spoken_send_sos">SOS senden</string>
+    <string name="spoken_open_sos">SOS-Seite öffnen</string>
+    <string name="spoken_open_person">Details öffnen</string>
+    <string name="spoken_open_app">Fambrella öffnen</string>
+    <plurals name="spoken_fine">
+        <item quantity="one"><xliff:g id="fine" example="1">%1$d</xliff:g> von <xliff:g id="all" example="5">%2$d</xliff:g> Familienmitgliedern geht es gut</item>
+        <item quantity="other"><xliff:g id="fine" example="4">%1$d</xliff:g> von <xliff:g id="all" example="5">%2$d</xliff:g> Familienmitgliedern geht es gut</item>
+    </plurals>
+</resources>

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Español. Explicaciones y límites: values/strings.xml. Junto a un nombre, nada que dependa de su género. La negación va unida a su verbo con &#160;. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="ok">Estoy bien</string>
+    <string name="help">Necesito ayuda</string>
+    <string name="how_are_you">¿Cómo estás?</string>
+    <string name="sos">SOS</string>
+
+    <string name="everyone_fine">Tu familia está bien</string>
+    <string name="family">Familia</string>
+    <string name="only_you">Aquí verás a tu familia. Invítala desde el teléfono.</string>
+
+    <string name="state_unreachable">Sin&#160;señal</string>
+    <string name="state_phone_off">Teléfono apagado</string>
+    <string name="state_low_battery">Batería baja</string>
+    <string name="state_sos">SOS</string>
+    <string name="state_sos_silent">SOS silencioso</string>
+    <string name="state_hidden">Ubicación desactivada</string>
+    <string name="state_paused">Protección desactivada</string>
+    <string name="paused_body">Puedes volver a activarla desde tu teléfono.</string>
+    <string name="person_state"><xliff:g id="name" example="Can">%1$s</xliff:g>: <xliff:g id="state" example="Teléfono apagado">%2$s</xliff:g></string>
+
+    <string name="place_since"><xliff:g id="place" example="Casa">%1$s</xliff:g>, <xliff:g id="since" example="lleva 2 h">%2$s</xliff:g></string>
+    <string name="since_now">acaba&#160;de llegar</string>
+    <plurals name="since_minutes">
+        <item quantity="one">lleva&#160;<xliff:g id="n" example="1">%1$d</xliff:g>&#160;min</item>
+        <item quantity="many">lleva&#160;<xliff:g id="n" example="1000000">%1$d</xliff:g>&#160;min</item>
+        <item quantity="other">lleva&#160;<xliff:g id="n" example="12">%1$d</xliff:g>&#160;min</item>
+    </plurals>
+    <plurals name="since_hours">
+        <item quantity="one">lleva&#160;<xliff:g id="n" example="1">%1$d</xliff:g>&#160;h</item>
+        <item quantity="many">lleva&#160;<xliff:g id="n" example="1000000">%1$d</xliff:g>&#160;h</item>
+        <item quantity="other">lleva&#160;<xliff:g id="n" example="2">%1$d</xliff:g>&#160;h</item>
+    </plurals>
+    <plurals name="since_days">
+        <item quantity="one">lleva&#160;<xliff:g id="n" example="1">%1$d</xliff:g>&#160;día</item>
+        <item quantity="many">lleva&#160;<xliff:g id="n" example="1000000">%1$d</xliff:g>&#160;de días</item>
+        <item quantity="other">lleva&#160;<xliff:g id="n" example="3">%1$d</xliff:g>&#160;días</item>
+    </plurals>
+
+    <string name="seen_now">Señal ahora&#160;mismo</string>
+    <plurals name="seen_minutes">
+        <item quantity="one">Señal hace&#160;<xliff:g id="n" example="1">%1$d</xliff:g>&#160;min</item>
+        <item quantity="many">Señal hace&#160;<xliff:g id="n" example="1000000">%1$d</xliff:g>&#160;min</item>
+        <item quantity="other">Señal hace&#160;<xliff:g id="n" example="12">%1$d</xliff:g>&#160;min</item>
+    </plurals>
+    <plurals name="seen_hours">
+        <item quantity="one">Señal hace&#160;<xliff:g id="n" example="1">%1$d</xliff:g>&#160;h</item>
+        <item quantity="many">Señal hace&#160;<xliff:g id="n" example="1000000">%1$d</xliff:g>&#160;h</item>
+        <item quantity="other">Señal hace&#160;<xliff:g id="n" example="2">%1$d</xliff:g>&#160;h</item>
+    </plurals>
+    <plurals name="seen_days">
+        <item quantity="one">Señal hace&#160;<xliff:g id="n" example="1">%1$d</xliff:g>&#160;día</item>
+        <item quantity="many">Señal hace&#160;<xliff:g id="n" example="1000000">%1$d</xliff:g>&#160;de días</item>
+        <item quantity="other">Señal hace&#160;<xliff:g id="n" example="3">%1$d</xliff:g>&#160;días</item>
+    </plurals>
+
+    <string name="age_now">Datos de ahora&#160;mismo</string>
+    <plurals name="age_minutes">
+        <item quantity="one">Datos de hace&#160;<xliff:g id="n" example="1">%1$d</xliff:g>&#160;min</item>
+        <item quantity="many">Datos de hace&#160;<xliff:g id="n" example="1000000">%1$d</xliff:g>&#160;min</item>
+        <item quantity="other">Datos de hace&#160;<xliff:g id="n" example="12">%1$d</xliff:g>&#160;min</item>
+    </plurals>
+    <plurals name="age_hours">
+        <item quantity="one">Datos de hace&#160;<xliff:g id="n" example="1">%1$d</xliff:g>&#160;h</item>
+        <item quantity="many">Datos de hace&#160;<xliff:g id="n" example="1000000">%1$d</xliff:g>&#160;h</item>
+        <item quantity="other">Datos de hace&#160;<xliff:g id="n" example="2">%1$d</xliff:g>&#160;h</item>
+    </plurals>
+    <plurals name="age_days">
+        <item quantity="one">Datos de hace&#160;<xliff:g id="n" example="1">%1$d</xliff:g>&#160;día</item>
+        <item quantity="many">Datos de hace&#160;<xliff:g id="n" example="1000000">%1$d</xliff:g>&#160;de días</item>
+        <item quantity="other">Datos de hace&#160;<xliff:g id="n" example="3">%1$d</xliff:g>&#160;días</item>
+    </plurals>
+
+    <string name="percent"><xliff:g id="n" example="76">%1$d</xliff:g>&#160;%%</string>
+    <string name="battery_spoken">Batería al <xliff:g id="n" example="76">%1$d</xliff:g> por ciento</string>
+    <string name="battery_charging_spoken">Batería al <xliff:g id="n" example="76">%1$d</xliff:g> por ciento, cargando</string>
+
+    <string name="phone_away">Teléfono no&#160;conectado</string>
+    <string name="phone_away_body">Activa el&#160;Bluetooth en tu teléfono y tenlo cerca.</string>
+    <string name="loading">Cargando los datos de tu familia</string>
+    <string name="no_data_title">Tu teléfono no&#160;responde</string>
+    <string name="no_data_body">Abre Fambrella en el teléfono e inténtalo de nuevo.</string>
+    <string name="retry">Reintentar</string>
+    <string name="no_app_title">Falta Fambrella en tu teléfono</string>
+    <string name="no_app_body">El reloj funciona junto con la aplicación de tu teléfono.</string>
+    <string name="no_app_button">Instalar</string>
+    <string name="signed_out_title">Inicia sesión en tu teléfono</string>
+    <string name="signed_out_body">Después verás aquí a tu familia.</string>
+    <string name="open_on_phone">Abrir en el teléfono</string>
+    <string name="call_from_phone">Llamar desde el teléfono</string>
+
+    <string name="allow_title">Alertas apagadas</string>
+    <string name="allow_body">Permítelas para que te lleguen la sirena, los SOS y la pregunta “¿Cómo&#160;estás?”.</string>
+    <string name="allow_button">Permitir</string>
+
+    <string name="sos_hint">Aprieta 2&#160;segundos</string>
+    <string name="sos_holding">No&#160;sueltes</string>
+    <string name="sos_released">El SOS no&#160;salió. Aprieta 2&#160;segundos.</string>
+    <string name="sos_silent">SOS silencioso</string>
+    <string name="sos_silent_body">Sin&#160;sonido, sin&#160;vibración, nada&#160;en la&#160;pantalla</string>
+    <string name="sos_silent_tip">Atajo: con la aplicación abierta, mantén dos dedos en la pantalla 2&#160;segundos.</string>
+    <string name="sos_silent_end">Para ver quién lo sabe o terminar el SOS, abre Fambrella en tu teléfono y toca “SOS&#160;silencioso”.</string>
+    <string name="call_emergency">Llamar al&#160;<xliff:g id="number" example="112">%1$s</xliff:g></string>
+
+    <string name="sos_sending">Enviando el SOS</string>
+    <string name="sos_sent">SOS enviado a tu familia</string>
+    <string name="sos_sms">SOS enviado por SMS</string>
+    <string name="sos_nobody_yet">Aquí verás quién lo ha visto y quién está en camino.</string>
+    <string name="sos_waiting">El SOS aún no&#160;ha&#160;salido</string>
+    <string name="sos_waiting_body">El reloj no&#160;encuentra tu teléfono. En cuanto lo encuentre, el SOS saldrá solo.</string>
+    <string name="sos_no_answer_body">Tu teléfono no&#160;responde. El reloj sigue intentándolo.</string>
+    <string name="sos_refused_body">Tu teléfono no&#160;pudo&#160;enviarlo. El reloj sigue intentándolo.</string>
+    <string name="reach_coming">En camino</string>
+    <string name="reach_seen">Visto</string>
+    <string name="reach_reached">Recibido</string>
+    <string name="reach_sms">SMS enviado</string>
+    <string name="reach_unreached">No&#160;recibido</string>
+    <string name="im_safe">Estoy a salvo</string>
+    <string name="by_mistake">Lo pulsé por error</string>
+    <string name="sos_cancel">Cancelar el SOS</string>
+    <string name="sos_end_on_phone">Terminar en el teléfono</string>
+    <string name="sos_end_title">¿Terminar el SOS?</string>
+    <string name="sos_end_body">Tu familia sabrá que estás a salvo.</string>
+    <string name="sos_ending">Terminando el SOS</string>
+    <string name="sos_ending_away">Tu familia aún no&#160;sabe que estás a salvo. Lo sabrá en cuanto tu teléfono se conecte.</string>
+
+    <string name="done_ok">Tu familia ya lo sabe</string>
+    <string name="done_asked">Pregunta enviada</string>
+    <string name="done_help">Tus personas de confianza ya están avisadas</string>
+    <string name="done_answered">Enviado</string>
+    <string name="done_coming">Tu familia ya sabe que vas para allá</string>
+    <string name="done_opened">Abierto en tu teléfono</string>
+    <string name="done_call">Toca “Llamar” en tu teléfono</string>
+    <string name="done_sos_over">SOS terminado</string>
+    <string name="done_sos_dropped">No&#160;salió ningún&#160;SOS</string>
+    <string name="fail_no_phone">No&#160;funcionó. El reloj no&#160;encuentra tu teléfono.</string>
+    <string name="fail_no_answer">Tu teléfono no&#160;respondió. Inténtalo de nuevo.</string>
+    <string name="fail">No&#160;funcionó. Inténtalo de nuevo.</string>
+
+    <string name="alert_siren"><xliff:g id="name" example="Mehmet">%1$s</xliff:g> te está buscando</string>
+    <string name="im_here">Estoy aquí</string>
+    <string name="alert_sos"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> necesita ayuda</string>
+    <string name="alert_silent_title">No&#160;llames ni&#160;escribas</string>
+    <string name="alert_sos_silent"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> pide ayuda en silencio</string>
+    <string name="im_coming">Voy para allá</string>
+    <string name="show_map">Ver el mapa en el teléfono</string>
+    <string name="alert_checkin"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> te pregunta</string>
+    <string name="are_you_ok">¿Estás bien?</string>
+    <string name="alert_timer">Se acabó el tiempo</string>
+    <string name="alert_timer_body">Si no&#160;respondes, avisaremos a tus personas de confianza.</string>
+    <string name="alert_timer_people">Si no&#160;respondes, avisaremos a <xliff:g id="names" example="Ayşe y Mehmet">%1$s</xliff:g>.</string>
+    <string name="alert_safe"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> está a salvo</string>
+    <string name="close">Cerrar</string>
+
+    <string name="channel_alerts">Alertas urgentes</string>
+    <string name="channel_quiet">Alertas silenciosas</string>
+    <string name="channel_sos">Tu propio SOS</string>
+
+    <string name="tile_name">Mi familia</string>
+    <string name="tile_description">Mira cómo está tu familia, di que estás bien o envía un SOS</string>
+    <string name="complication_name">¿Cómo está mi familia?</string>
+    <string name="tile_sending">Enviando</string>
+    <string name="tile_failed">No&#160;se&#160;envió</string>
+
+    <string name="spoken_send_sos">Enviar un SOS</string>
+    <string name="spoken_open_sos">Abrir la página de SOS</string>
+    <string name="spoken_open_person">Ver los detalles</string>
+    <string name="spoken_open_app">Abrir Fambrella</string>
+    <plurals name="spoken_fine">
+        <item quantity="one">En tu familia, <xliff:g id="fine" example="1">%1$d</xliff:g> de <xliff:g id="all" example="5">%2$d</xliff:g> está bien</item>
+        <item quantity="many">En tu familia, <xliff:g id="fine" example="1000000">%1$d</xliff:g> de <xliff:g id="all" example="2000000">%2$d</xliff:g> están bien</item>
+        <item quantity="other">En tu familia, <xliff:g id="fine" example="4">%1$d</xliff:g> de <xliff:g id="all" example="5">%2$d</xliff:g> están bien</item>
+    </plurals>
+</resources>

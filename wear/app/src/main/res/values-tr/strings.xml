@@ -8,155 +8,158 @@
 
     <string name="everyone_fine">Herkes iyi</string>
     <string name="family">Aile</string>
-    <string name="only_you">Ailende henüz yalnız sen varsın. Telefondan davet et.</string>
+    <string name="only_you">Şimdilik sadece sen varsın. Aileni telefondan davet et.</string>
 
     <string name="state_unreachable">Ulaşılamıyor</string>
-    <string name="state_off">Telefonu kapalı</string>
-    <string name="state_low_battery">Pili azaldı</string>
+    <string name="state_phone_off">Telefon kapalı</string>
+    <string name="state_low_battery">Pil az</string>
     <string name="state_sos">SOS</string>
     <string name="state_sos_silent">Sessiz SOS</string>
-    <string name="state_hidden">Konumu kapalı</string>
-    <string name="person_state"><xliff:g id="name" example="Can">%1$s</xliff:g>: <xliff:g id="state" example="Telefonu kapalı">%2$s</xliff:g></string>
+    <string name="state_hidden">Konum kapalı</string>
+    <string name="state_paused">Koruma kapalı</string>
+    <string name="paused_body">Telefonundan yeniden açabilirsin.</string>
+    <string name="person_state"><xliff:g id="name" example="Can">%1$s</xliff:g>: <xliff:g id="state" example="Telefon kapalı">%2$s</xliff:g></string>
 
-    <string name="place_since"><xliff:g id="place" example="Ev">%1$s</xliff:g> · <xliff:g id="since" example="2 saattir">%2$s</xliff:g></string>
-    <string name="since_now">az önce</string>
+    <string name="place_since"><xliff:g id="place" example="Ev">%1$s</xliff:g>, <xliff:g id="since" example="2 saattir">%2$s</xliff:g></string>
+    <string name="since_now">yeni geldi</string>
     <plurals name="since_minutes">
-        <item quantity="one"><xliff:g id="n" example="1">%1$d</xliff:g> dakikadır</item>
-        <item quantity="other"><xliff:g id="n" example="12">%1$d</xliff:g> dakikadır</item>
+        <item quantity="one"><xliff:g id="n" example="1">%1$d</xliff:g>\u00A0dakikadır</item>
+        <item quantity="other"><xliff:g id="n" example="12">%1$d</xliff:g>\u00A0dakikadır</item>
     </plurals>
     <plurals name="since_hours">
-        <item quantity="one"><xliff:g id="n" example="1">%1$d</xliff:g> saattir</item>
-        <item quantity="other"><xliff:g id="n" example="2">%1$d</xliff:g> saattir</item>
+        <item quantity="one"><xliff:g id="n" example="1">%1$d</xliff:g>\u00A0saattir</item>
+        <item quantity="other"><xliff:g id="n" example="2">%1$d</xliff:g>\u00A0saattir</item>
     </plurals>
     <plurals name="since_days">
-        <item quantity="one"><xliff:g id="n" example="1">%1$d</xliff:g> gündür</item>
-        <item quantity="other"><xliff:g id="n" example="3">%1$d</xliff:g> gündür</item>
+        <item quantity="one"><xliff:g id="n" example="1">%1$d</xliff:g>\u00A0gündür</item>
+        <item quantity="other"><xliff:g id="n" example="3">%1$d</xliff:g>\u00A0gündür</item>
     </plurals>
 
     <string name="seen_now">Az önce görüldü</string>
     <plurals name="seen_minutes">
-        <item quantity="one"><xliff:g id="n" example="1">%1$d</xliff:g> dk önce görüldü</item>
-        <item quantity="other"><xliff:g id="n" example="12">%1$d</xliff:g> dk önce görüldü</item>
+        <item quantity="one"><xliff:g id="n" example="1">%1$d</xliff:g>\u00A0dk önce görüldü</item>
+        <item quantity="other"><xliff:g id="n" example="12">%1$d</xliff:g>\u00A0dk önce görüldü</item>
     </plurals>
     <plurals name="seen_hours">
-        <item quantity="one"><xliff:g id="n" example="1">%1$d</xliff:g> sa önce görüldü</item>
-        <item quantity="other"><xliff:g id="n" example="2">%1$d</xliff:g> sa önce görüldü</item>
+        <item quantity="one"><xliff:g id="n" example="1">%1$d</xliff:g>\u00A0saat önce görüldü</item>
+        <item quantity="other"><xliff:g id="n" example="2">%1$d</xliff:g>\u00A0saat önce görüldü</item>
     </plurals>
     <plurals name="seen_days">
-        <item quantity="one"><xliff:g id="n" example="1">%1$d</xliff:g> gün önce görüldü</item>
-        <item quantity="other"><xliff:g id="n" example="3">%1$d</xliff:g> gün önce görüldü</item>
+        <item quantity="one"><xliff:g id="n" example="1">%1$d</xliff:g>\u00A0gün önce görüldü</item>
+        <item quantity="other"><xliff:g id="n" example="3">%1$d</xliff:g>\u00A0gün önce görüldü</item>
     </plurals>
 
     <string name="age_now">Son bilgi az önce</string>
     <plurals name="age_minutes">
-        <item quantity="one">Son bilgi <xliff:g id="n" example="1">%1$d</xliff:g> dk önce</item>
-        <item quantity="other">Son bilgi <xliff:g id="n" example="12">%1$d</xliff:g> dk önce</item>
+        <item quantity="one">Son bilgi <xliff:g id="n" example="1">%1$d</xliff:g>\u00A0dk önce</item>
+        <item quantity="other">Son bilgi <xliff:g id="n" example="12">%1$d</xliff:g>\u00A0dk önce</item>
     </plurals>
     <plurals name="age_hours">
-        <item quantity="one">Son bilgi <xliff:g id="n" example="1">%1$d</xliff:g> sa önce</item>
-        <item quantity="other">Son bilgi <xliff:g id="n" example="2">%1$d</xliff:g> sa önce</item>
+        <item quantity="one">Son bilgi <xliff:g id="n" example="1">%1$d</xliff:g>\u00A0saat önce</item>
+        <item quantity="other">Son bilgi <xliff:g id="n" example="2">%1$d</xliff:g>\u00A0saat önce</item>
     </plurals>
     <plurals name="age_days">
-        <item quantity="one">Son bilgi <xliff:g id="n" example="1">%1$d</xliff:g> gün önce</item>
-        <item quantity="other">Son bilgi <xliff:g id="n" example="3">%1$d</xliff:g> gün önce</item>
+        <item quantity="one">Son bilgi <xliff:g id="n" example="1">%1$d</xliff:g>\u00A0gün önce</item>
+        <item quantity="other">Son bilgi <xliff:g id="n" example="3">%1$d</xliff:g>\u00A0gün önce</item>
     </plurals>
 
     <string name="percent">%%<xliff:g id="n" example="76">%1$d</xliff:g></string>
     <string name="battery_spoken">Pil yüzde <xliff:g id="n" example="76">%1$d</xliff:g></string>
     <string name="battery_charging_spoken">Pil yüzde <xliff:g id="n" example="76">%1$d</xliff:g>, şarj oluyor</string>
 
-    <string name="phone_away">Telefon bağlı değil</string>
-    <string name="phone_away_body">Telefonunda Bluetooth\'u aç, telefonu yakınında tut.</string>
-    <string name="loading">Ailen telefondan alınıyor</string>
-    <string name="no_data_title">Telefon yanıt vermiyor</string>
-    <string name="no_data_body">Telefonunda Fambrella\'yı aç, sonra yeniden dene.</string>
-    <string name="retry">Yeniden dene</string>
-    <string name="no_app_title">Telefonunda Fambrella yok</string>
+    <string name="phone_away">Telefonun bağlı\u00A0değil</string>
+    <string name="phone_away_body">Telefonunda Bluetooth’u\u00A0aç, telefonu yakınında tut.</string>
+    <string name="loading">Telefondan bilgi alınıyor</string>
+    <string name="no_data_title">Telefonun yanıt vermiyor</string>
+    <string name="no_data_body">Telefonunda Fambrella’yı aç, sonra tekrar dene.</string>
+    <string name="retry">Tekrar dene</string>
+    <string name="no_app_title">Telefonunda Fambrella\u00A0yok</string>
     <string name="no_app_body">Saat, telefonundaki uygulamayla birlikte çalışır.</string>
     <string name="no_app_button">Telefona yükle</string>
-    <string name="signed_out_title">Telefonunda oturum aç</string>
-    <string name="signed_out_body">Ailen o zaman burada görünür.</string>
+    <string name="signed_out_title">Telefonunda giriş\u00A0yap</string>
+    <string name="signed_out_body">Giriş yapınca ailen burada görünür.</string>
     <string name="open_on_phone">Telefonda aç</string>
     <string name="call_from_phone">Telefondan ara</string>
 
     <string name="allow_title">Uyarılar kapalı</string>
-    <string name="allow_body">İzin ver ki siren, SOS ve sorular bileğine ulaşsın.</string>
+    <string name="allow_body">İzin ver ki siren, SOS ve “Nasılsın?” soruları saatine gelsin.</string>
     <string name="allow_button">İzin ver</string>
 
-    <string name="sos_hint">2 saniye basılı tut</string>
+    <string name="sos_hint">2\u00A0saniye basılı\u00A0tut</string>
     <string name="sos_holding">Bırakma</string>
-    <string name="sos_released">Gönderilmedi. 2 saniye basılı tut.</string>
+    <string name="sos_released">SOS gitmedi. 2\u00A0saniye basılı\u00A0tut.</string>
     <string name="sos_silent">Sessiz SOS</string>
-    <string name="sos_silent_body">Ses yok, titreşim yok, ekranda iz yok</string>
-    <string name="sos_silent_tip">Kısa yol: uygulama açıkken iki parmağını ekranda 2 saniye tut.</string>
-    <string name="call_emergency"><xliff:g id="number" example="112">%1$s</xliff:g> Acil\'i ara</string>
+    <string name="sos_silent_body">Ses\u00A0yok, titreşim\u00A0yok, ekranda iz\u00A0yok</string>
+    <string name="sos_silent_tip">Kısa yol: uygulama açıkken iki parmağını ekranda 2\u00A0saniye tut.</string>
+    <string name="sos_silent_end">Kime ulaştığını görmek ve bitirmek için telefonunda Fambrella’yı aç, Sessiz\u00A0SOS’a dokun.</string>
+    <string name="call_emergency">Acil çağrı\u00A0<xliff:g id="number" example="112">%1$s</xliff:g></string>
 
-    <string name="sos_on">SOS açık</string>
     <string name="sos_sending">SOS gönderiliyor</string>
-    <string name="sos_sent">SOS gönderildi</string>
-    <string name="sos_sms">SOS, SMS ile gitti</string>
+    <string name="sos_sent">SOS ailene gönderildi</string>
+    <string name="sos_sms">SOS, SMS\u00A0ile gönderildi</string>
     <string name="sos_nobody_yet">Kim gördü, kim geliyor, burada göreceksin.</string>
     <string name="sos_waiting">SOS henüz gitmedi</string>
-    <string name="sos_waiting_body">Telefon bağlı değil. Bağlandığı anda SOS kendiliğinden gidecek.</string>
-    <string name="sos_no_answer_body">Telefon yanıt vermiyor. Yeniden deneniyor.</string>
-    <string name="sos_refused_body">Telefon gönderemedi. Yeniden deneniyor.</string>
+    <string name="sos_waiting_body">Telefonun bağlı\u00A0değil. Bağlanınca SOS kendiliğinden gidecek.</string>
+    <string name="sos_no_answer_body">Telefonun yanıt vermiyor. Tekrar deneniyor.</string>
+    <string name="sos_refused_body">Telefonun gönderemedi. Tekrar deneniyor.</string>
     <string name="reach_coming">Geliyor</string>
     <string name="reach_seen">Gördü</string>
-    <string name="reach_reached">Telefonu çalıyor</string>
+    <string name="reach_reached">Ulaştı</string>
     <string name="reach_sms">SMS gitti</string>
     <string name="reach_unreached">Ulaşılamadı</string>
     <string name="im_safe">Güvendeyim</string>
     <string name="by_mistake">Yanlışlıkla bastım</string>
-    <string name="sos_cancel">SOS\'tan vazgeç</string>
+    <string name="sos_cancel">SOS’ten vazgeç</string>
+    <string name="sos_end_on_phone">Telefondan bitir</string>
     <string name="sos_end_title">SOS bitsin mi?</string>
-    <string name="sos_end_body">Ailene haber verilir.</string>
-    <string name="sos_ending">Ailene haber veriliyor</string>
-    <string name="sos_ending_away">Telefon bağlanınca ailene haber verilecek.</string>
+    <string name="sos_end_body">Ailen güvende olduğunu öğrenecek.</string>
+    <string name="sos_ending">SOS bitiriliyor</string>
+    <string name="sos_ending_away">Ailen bittiğini henüz bilmiyor. Telefonun bağlanınca öğrenecek.</string>
 
-    <string name="done_ok">Ailene iletildi</string>
-    <string name="done_asked">Soruldu</string>
+    <string name="done_ok">Ailen iyi olduğunu biliyor</string>
+    <string name="done_asked">Soru gönderildi</string>
     <string name="done_help">Yakınlarına haber verildi</string>
     <string name="done_answered">İletildi</string>
-    <string name="done_coming">Geldiğin iletildi</string>
+    <string name="done_coming">Ailen yolda olduğunu biliyor</string>
     <string name="done_opened">Telefonda açıldı</string>
-    <string name="done_call">Arama telefonda hazır</string>
+    <string name="done_call">Telefonunda arama tuşuna bas</string>
     <string name="done_sos_over">SOS bitti</string>
-    <string name="done_sos_dropped">SOS gönderilmedi</string>
-    <string name="fail_no_phone">Gönderilemedi. Telefon bağlı değil.</string>
-    <string name="fail_no_answer">Telefon yanıt vermedi. Yeniden dene.</string>
-    <string name="fail">Olmadı. Yeniden dene.</string>
+    <string name="done_sos_dropped">SOS kimseye gitmedi</string>
+    <string name="fail_no_phone">Olmadı. Telefonun bağlı\u00A0değil.</string>
+    <string name="fail_no_answer">Telefonun yanıt vermedi. Tekrar dene.</string>
+    <string name="fail">Olmadı. Tekrar dene.</string>
 
-    <string name="alert_siren"><xliff:g id="name" example="Mehmet">%1$s</xliff:g> sana ulaşmaya çalışıyor</string>
+    <string name="alert_siren"><xliff:g id="name" example="Mehmet">%1$s</xliff:g> sana sesleniyor</string>
     <string name="im_here">Buradayım</string>
-    <string name="alert_sos"><xliff:g id="name" example="Ayşe">%1$s</xliff:g>: SOS</string>
-    <string name="alert_sos_silent"><xliff:g id="name" example="Ayşe">%1$s</xliff:g>: sessiz SOS</string>
-    <string name="alert_sos_body">Yardım istiyor</string>
-    <string name="alert_sos_silent_body">Arama, mesaj atma.</string>
+    <string name="alert_sos"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> yardım istiyor</string>
+    <string name="alert_silent_title">Arama, mesaj\u00A0atma</string>
+    <string name="alert_sos_silent"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> sessizce yardım istiyor</string>
     <string name="im_coming">Geliyorum</string>
-    <string name="knows_coming">Geldiğini biliyor</string>
     <string name="show_map">Haritayı telefonda aç</string>
     <string name="alert_checkin"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> soruyor</string>
     <string name="are_you_ok">İyi misin?</string>
     <string name="alert_timer">Süre doldu</string>
     <string name="alert_timer_body">Yanıt vermezsen yakınlarına haber verilecek.</string>
+    <string name="alert_timer_people">Yanıt vermezsen <xliff:g id="names" example="Ayşe ve Mehmet">%1$s</xliff:g> haber alacak.</string>
     <string name="alert_safe"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> güvende</string>
     <string name="close">Kapat</string>
 
     <string name="channel_alerts">Acil uyarılar</string>
-    <string name="channel_sos">Kendi SOS\'un</string>
+    <string name="channel_quiet">Sessiz uyarılar</string>
+    <string name="channel_sos">Gönderdiğin SOS</string>
 
     <string name="tile_name">Ailem</string>
-    <string name="tile_description">Herkes nasıl, İyiyim ve SOS</string>
-    <string name="complication_name">Aile durumu</string>
+    <string name="tile_description">Herkesin durumu, İyiyim ve SOS düğmeleri</string>
+    <string name="complication_name">Ailem nasıl?</string>
     <string name="tile_sending">Gönderiliyor</string>
     <string name="tile_failed">Gönderilemedi</string>
 
     <string name="spoken_send_sos">SOS gönder</string>
     <string name="spoken_open_sos">SOS sayfasını aç</string>
     <string name="spoken_open_person">Ayrıntıları aç</string>
-    <string name="spoken_open_app">Fambrella\'yı aç</string>
+    <string name="spoken_open_app">Fambrella’yı aç</string>
     <plurals name="spoken_fine">
-        <item quantity="one">Ailede <xliff:g id="fine" example="1">%1$d</xliff:g> kişi iyi, toplam <xliff:g id="all" example="5">%2$d</xliff:g> kişi</item>
-        <item quantity="other">Ailede <xliff:g id="fine" example="4">%1$d</xliff:g> kişi iyi, toplam <xliff:g id="all" example="5">%2$d</xliff:g> kişi</item>
+        <item quantity="one">Ailendeki <xliff:g id="all" example="5">%2$d</xliff:g>\u00A0kişiden <xliff:g id="fine" example="1">%1$d</xliff:g>\u00A0kişi iyi</item>
+        <item quantity="other">Ailendeki <xliff:g id="all" example="5">%2$d</xliff:g>\u00A0kişiden <xliff:g id="fine" example="4">%1$d</xliff:g>\u00A0kişi iyi</item>
     </plurals>
 </resources>
