@@ -35,7 +35,7 @@ const practice = (k) => {
   return `${k.statusbar('10:12')}<div class="page"><div class="stage">
       <h1 class="title">${t('Önce bir dene', 'Try it first')}</h1><p class="body soft" style="margin-top:4px">${t('Alıştırmada kimseye haber gitmez', 'Nobody is told while you practise')}</p>
       <div style="flex:5"></div>${shelter(k, others, `<div class="disc216 empty"><span class="sosword">SOS</span></div>`)}
-      <p class="body" style="margin-top:28px;max-width:280px">${t('Düğmeye 2 saniye basılı tut', 'Hold the button for 2 seconds')}</p><div style="flex:3"></div>
+      <p class="body" style="margin-top:28px;max-width:280px">${t('Butona 2 saniye basılı tut', 'Hold the button for 2 seconds')}</p><div style="flex:3"></div>
     </div><div style="padding:0 20px 20px">${k.button(t('Alıştırmayı atla', 'Skip practice'), { kind: 'quiet' })}</div>${k.tabs('sos')}</div>${k.gesture()}`;
 };
 
@@ -168,7 +168,7 @@ const crash = (k) => {
   const c = 2 * Math.PI * 95;
   return `${k.statusbar('18:12', { colour: 'var(--on-sos)' })}${panel(k, 'sos', `<div style="position:relative;width:200px;height:200px;display:grid;place-items:center"><svg width="200" height="200" style="position:absolute;transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="10"><circle cx="100" cy="100" r="95" opacity=".25"/><circle cx="100" cy="100" r="95" stroke-linecap="round" stroke-dasharray="${c * 24 / 30} ${c}"/></svg><span class="hero" style="font-size:88px;line-height:88px">24</span></div>
   <h1 class="display" style="margin-top:24px">${k.t('Kaza mı oldu?', 'Did you crash?')}</h1><p class="heading" style="margin-top:4px;font-weight:500">${k.t('Yanıt vermezsen SOS başlar', 'Without an answer, SOS starts')}</p>`)}
-  <div class="answers">${k.button(k.t('İyiyim', 'I’m OK'), { kind: 'tall' })}${k.button(k.t('Yardım çağır', 'Get help'), { kind: 'emergency tall' })}</div>${k.gesture()}`;
+  <div class="answers">${k.button(k.t('İyiyim', 'I’m OK'), { kind: 'tall' })}${k.button(k.t('Yardım iste', 'Get help'), { kind: 'emergency tall' })}</div>${k.gesture()}`;
 };
 
 export default {

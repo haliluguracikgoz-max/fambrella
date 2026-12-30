@@ -16,6 +16,8 @@ declare module './bus.ts' {
       points: (LocPoint & { visibleTo: string[] })[];
       /** False when newer ones were already known: right for history, wrong for "where are they now". */
       current: boolean;
+      /** The position of an edge that was crossed: `device.geofence` follows at once. */
+      ofCrossing: boolean;
     };
     /** The phone's system saw somebody cross the edge of a place. Only from the device whose positions count. */
     'device.geofence': {

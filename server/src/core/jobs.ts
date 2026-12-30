@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
-import { and, asc, eq, gt, isNull, like, lte, notInArray, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNull, like, lte, notInArray, or, sql } from 'drizzle-orm';
 import { jobs as table } from '../db/schema/index.ts';
 import type { Database } from './db.ts';
 import type { Logger } from './log.ts';
@@ -73,7 +73,7 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
   const handlers = new Map<string, Handler>();
   const running = new Map<string, Promise<void>>();
   /** Around a handler: it may cancel its own job or plan it anew, and that is no reason to take its work back. */
-  const inside = new AsyncLocalStorage<{ key: string; changedItself: boolean }>();
+  const inside = new AsyncLocalStorage<{ job: Row; changedItself: boolean; isOver: boolean }>();
   let timer: NodeJS.Timeout | undefined;
   let polling: Promise<unknown> | undefined;
 
@@ -81,17 +81,22 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
     const now = ctx.clock.now();
     const free = or(isNull(table.claimedUntil), lte(table.claimedUntil, now));
     const notHere = running.size > 0 ? notInArray(table.key, [...running.keys()]) : undefined;
-    const due = db
-      .select({ key: table.key })
-      .from(table)
-      .where(and(isNull(table.failedAt), lte(table.runAt, now), free, notHere))
-      .orderBy(asc(table.runAt), asc(table.key))
-      .limit(limit)
-      .for('update', { skipLocked: true });
+    // In a `with`, which PostgreSQL works out once because of its lock. A plain subquery it may ask again for every row
+    // of the table, and as those already taken are skipped, that takes more than `limit`.
+    const due = db.$with('due').as(
+      db
+        .select({ key: table.key })
+        .from(table)
+        .where(and(isNull(table.failedAt), lte(table.runAt, now), free, notHere))
+        .orderBy(asc(table.runAt), asc(table.key))
+        .limit(limit)
+        .for('update', { skipLocked: true }),
+    );
     const rows = await db
+      .with(due)
       .update(table)
       .set({ claim: randomUUID(), claimedUntil: plus(now, LEASE), attempts: sql`${table.attempts} + 1` })
-      .where(sql`${table.key} in (${due})`)
+      .where(inArray(table.key, db.select({ key: due.key }).from(due)))
       .returning();
     return rows.sort((a, b) => a.runAt.getTime() - b.runAt.getTime());
   };
@@ -102,9 +107,10 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
     const handler = handlers.get(job.kind);
     const work = async () => {
       if (!handler) throw new Error(`No handler for jobs of kind ${job.kind}`);
-      const own = { key: job.key, changedItself: false };
+      const own = { job, changedItself: false, isOver: false };
       await inside.run(own, () => handler.run(job.payload as never));
       const { rowCount } = await db.delete(table).where(mine(job));
+      own.isOver = true;
       if (!rowCount && !own.changedItself) throw new Superseded();
     };
     try {
@@ -150,21 +156,33 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
       .finally(() => (polling = undefined));
   };
 
-  /** `key`, or everything below it. */
-  const isOwn = (key: string) => {
+  /**
+   * Changes `key`, or everything below it. If that is the job which is running here, then only as long as it is ours:
+   * what somebody else has planned meanwhile is newer than what the job knew when it began.
+   */
+  const change = async (key: string, how: () => Promise<unknown>): Promise<void> => {
     const own = inside.getStore();
-    if (own && (own.key === key || own.key.startsWith(`${key}:`))) own.changedItself = true;
+    const isItself = own && (own.job.key === key || own.job.key.startsWith(`${key}:`));
+    if (!isItself || own.isOver || own.changedItself) {
+      await how();
+      return;
+    }
+    await db.transaction(async (tx) => {
+      const [row] = await tx.select({ key: table.key }).from(table).where(mine(own.job)).for('update');
+      if (!row) throw new Superseded();
+      own.changedItself = true;
+      await how();
+    });
   };
 
   const add = async (job: Job, keep: boolean) => {
-    isOwn(job.key);
     const values = { key: job.key, kind: job.kind, payload: job.payload, runAt: job.runAt };
-    const insert = db.insert(table).values(values);
-    if (keep) await insert.onConflictDoNothing();
-    else {
-      const fresh = { attempts: 0, claim: null, claimedUntil: null, lastError: null, failedAt: null };
-      await insert.onConflictDoUpdate({ target: table.key, set: { ...values, ...fresh } });
-    }
+    const fresh = { attempts: 0, claim: null, claimedUntil: null, lastError: null, failedAt: null };
+    await change(job.key, async () => {
+      const insert = db.insert(table).values(values);
+      if (keep) await insert.onConflictDoNothing();
+      else await insert.onConflictDoUpdate({ target: table.key, set: { ...values, ...fresh } });
+    });
     if (job.runAt <= ctx.clock.now()) await ctx.database.afterCommit(wake);
   };
 
@@ -175,10 +193,10 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
     },
     schedule: (job) => add(job, false),
     ensure: (job) => add(job, true),
-    async cancel(keyOrPrefix) {
-      isOwn(keyOrPrefix);
+    cancel(keyOrPrefix) {
       const below = `${keyOrPrefix.replace(/[\\%_]/g, '\\$&')}:%`;
-      await db.delete(table).where(or(eq(table.key, keyOrPrefix), like(table.key, below)));
+      const these = or(eq(table.key, keyOrPrefix), like(table.key, below));
+      return change(keyOrPrefix, () => db.delete(table).where(these));
     },
     async takeOver() {
       const now = ctx.clock.now();

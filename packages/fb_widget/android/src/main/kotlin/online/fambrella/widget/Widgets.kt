@@ -8,6 +8,7 @@ import android.os.UserManager
 import android.util.SizeF
 import android.widget.RemoteViews
 import androidx.core.os.BundleCompat
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
@@ -31,6 +32,9 @@ internal class Widgets(private val context: Context, private val core: FbCoreApi
     private val shown = ConcurrentHashMap<Int, Shown>()
 
     private data class Shown(val scene: Scene, val sizes: List<SizeF>, val look: List<Any>)
+
+    /** The photos that were asked for last, and on which connection. */
+    @Volatile private var asked: Pair<Set<Face>, Instant>? = null
 
     /** What all pictures of one round have in common. */
     private class Drawing(val views: WidgetViews, val look: List<Any>)
@@ -76,15 +80,21 @@ internal class Widgets(private val context: Context, private val core: FbCoreApi
         clock.next
     }
 
-    /** Loads the photos that are not on the phone yet. True when one of them is new, so that everything is drawn again. */
-    suspend fun loadFaces(): Boolean = coroutineScope {
-        val faces = shown.values.mapNotNull { it.scene as? FamilyScene }.flatMap { it.people }.map { it.face }
-        faces.filter { it.photoUrl != null }.distinct().map { async { isNew(it) } }.awaitAll().any { it }
+    /**
+     * Loads the photos that are not on the phone yet, once for each connection. True when one of them is new, so that
+     * everything is drawn again.
+     */
+    suspend fun loadFaces(): Boolean {
+        val faces = shown.values.mapNotNull { it.scene as? FamilyScene }.flatMap { it.people }.map { it.face }.filter { it.photoUrl != null }.toSet()
+        val ask = faces to core.link.value.since
+        if (faces.isEmpty() || ask == asked) return false
+        asked = ask
+        return coroutineScope { faces.map { async { isNew(it) } }.awaitAll().any { it } }
     }
 
     private suspend fun isNew(face: Face): Boolean {
         val before = core.faces.cached(face, 48)
-        return !core.faces.load(face, 48).sameAs(before)
+        return !core.faces.load(face, 48, LOADING).sameAs(before)
     }
 
     private suspend fun facts(): Facts {
@@ -147,6 +157,9 @@ internal class Widgets(private val context: Context, private val core: FbCoreApi
 
         /** Rings in every country with a GSM network. */
         const val EMERGENCY = "112"
+
+        /** Nobody waits for a photo; the first letter stands there until it is loaded. */
+        val LOADING: Duration = Duration.ofSeconds(30)
 
         /** A phone that folds has four. */
         const val MOST_SIZES = 4

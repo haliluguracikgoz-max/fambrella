@@ -33,7 +33,22 @@ void keepMe(TestApp app, {String me = 'ayse'}) {
         'memberships': [membershipJson(me: me)],
       },
     )
-    ..on('PATCH /me', (request) => user..addAll(request.body! as Json));
+    ..on('PATCH /me', (request) {
+      final changes = request.body! as Json;
+      // What I say about my number counts in all my families.
+      if (changes.containsKey('phone')) {
+        app.server.answer(
+          'GET $familyPath',
+          familyJson(
+            me: me,
+            change: {
+              me: {'phone': changes['phone']},
+            },
+          ),
+        );
+      }
+      return user..addAll(changes);
+    });
 }
 
 /// The same for the kinds of notifications.

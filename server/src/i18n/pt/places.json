@@ -1,5 +1,16 @@
 {
   "home": "Casa",
   "school": "Escola",
-  "work": "Trabalho"
+  "work": "Trabalho",
+  "arrivedHome": "{name} chegou em casa",
+  "arrivedSchool": "{name} chegou à escola",
+  "arrivedWork": "{name} chegou ao trabalho",
+  "arrived": "{name} chegou",
+  "leftHome": "{name} saiu de casa",
+  "leftSchool": "{name} saiu da escola",
+  "leftWork": "{name} saiu do trabalho",
+  "left": "{name} saiu",
+  "at": "{time}",
+  "placeAt": "{place}, {time}",
+  "tooMany": "Uma família pode ter até {count} lugares. Para adicionar outro, apague um aonde vocês não vão mais."
 }

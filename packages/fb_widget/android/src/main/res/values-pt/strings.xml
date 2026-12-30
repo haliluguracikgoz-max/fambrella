@@ -5,8 +5,8 @@
     <string name="fb_widget_sos">SOS</string>
     <string name="fb_widget_ok">Estou bem</string>
     <string name="fb_widget_family_about">Veja onde está sua família, diga que está bem ou peça ajuda</string>
-    <string name="fb_widget_sos_about">Abre a tela de SOS. Segure o botão ali para pedir ajuda.</string>
-    <string name="fb_widget_ok_about">Diz à sua família que você está bem com um toque</string>
+    <string name="fb_widget_sos_about">Abre a tela do SOS. Lá, segure o botão para pedir ajuda.</string>
+    <string name="fb_widget_ok_about">Com um toque, diz à sua família que você está bem</string>
 
     <!-- One sentence instead of the family -->
     <string name="fb_widget_alone">Convide sua família</string>
@@ -20,16 +20,16 @@
     <string name="fb_widget_off">Celular desligado</string>
     <string name="fb_widget_off_short">Desligado</string>
     <string name="fb_widget_hidden">Localização desativada</string>
-    <string name="fb_widget_hidden_short">Oculta</string>
+    <string name="fb_widget_hidden_short">Fora do mapa</string>
     <string name="fb_widget_paused">Proteção desativada</string>
-    <string name="fb_widget_paused_short">Inativa</string>
+    <string name="fb_widget_paused_short">Sem proteção</string>
     <string name="fb_widget_how_are_you">Tudo bem?</string>
     <string name="fb_widget_battery">Bateria\u00A0%1$s%%</string>
     <string name="fb_widget_battery_short">%1$s%%</string>
-    <string name="fb_widget_together">Todos juntos</string>
+    <string name="fb_widget_together">Toda a família junta</string>
 
     <!-- Since when, as it is read out -->
-    <string name="fb_widget_now">agora</string>
+    <string name="fb_widget_now">agora mesmo</string>
     <plurals name="fb_widget_since_minutes">
         <item quantity="one">há\u00A0%1$s\u00A0min</item>
         <item quantity="many">há\u00A0%1$s\u00A0min</item>
@@ -66,31 +66,31 @@
 
     <!-- When the phone of a person was last heard -->
     <plurals name="fb_widget_minutes_ago">
-        <item quantity="one">há\u00A0%1$s\u00A0min</item>
-        <item quantity="many">há\u00A0%1$s\u00A0min</item>
-        <item quantity="other">há\u00A0%1$s\u00A0min</item>
+        <item quantity="one">%1$s\u00A0min atrás</item>
+        <item quantity="many">%1$s\u00A0min atrás</item>
+        <item quantity="other">%1$s\u00A0min atrás</item>
     </plurals>
     <plurals name="fb_widget_hours_ago">
-        <item quantity="one">há\u00A0%1$s\u00A0h</item>
-        <item quantity="many">há\u00A0%1$s\u00A0h</item>
-        <item quantity="other">há\u00A0%1$s\u00A0h</item>
+        <item quantity="one">%1$s\u00A0h atrás</item>
+        <item quantity="many">%1$s\u00A0h atrás</item>
+        <item quantity="other">%1$s\u00A0h atrás</item>
     </plurals>
     <plurals name="fb_widget_days_ago">
-        <item quantity="one">há\u00A0%1$s\u00A0dia</item>
-        <item quantity="many">há\u00A0%1$s\u00A0dias</item>
-        <item quantity="other">há\u00A0%1$s\u00A0dias</item>
+        <item quantity="one">%1$s\u00A0dia atrás</item>
+        <item quantity="many">%1$s\u00A0dias atrás</item>
+        <item quantity="other">%1$s\u00A0dias atrás</item>
     </plurals>
 
     <!-- Under the family when the phone has had no connection for a while: 14:05, yesterday 14:05, 28 Dec 14:05 -->
-    <string name="fb_widget_as_of">Atualizado %1$s</string>
-    <string name="fb_widget_yesterday">ontem %1$s</string>
+    <string name="fb_widget_as_of">Atualizado: %1$s</string>
+    <string name="fb_widget_yesterday">ontem às %1$s</string>
 
     <!-- Buttons, and what became of a press -->
     <string name="fb_widget_sign_in">Entrar</string>
     <string name="fb_widget_help">Preciso de ajuda</string>
     <string name="fb_widget_sending">Enviando</string>
     <string name="fb_widget_sent">Enviado</string>
-    <string name="fb_widget_waiting">Aguardando conexão</string>
+    <string name="fb_widget_waiting">Esperando a conexão</string>
     <string name="fb_widget_failed">Não enviado</string>
     <string name="fb_widget_sos_sending">Enviando SOS</string>
     <string name="fb_widget_sos_running">SOS ativo</string>
