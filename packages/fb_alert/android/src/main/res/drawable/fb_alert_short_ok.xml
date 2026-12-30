@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shortcut of the app icon: I am OK. The launcher cuts it into its own shape. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/fb_alert_ink" />
+    <foreground>
+        <inset
+            android:drawable="@drawable/fb_alert_tile_ok"
+            android:inset="30%" />
+    </foreground>
+</adaptive-icon>

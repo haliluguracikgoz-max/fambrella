@@ -4,6 +4,119 @@
     <string name="fb_alert_here">Buradayım</string>
     <string name="fb_alert_coming">Geliyorum</string>
     <string name="fb_alert_call">Ara</string>
+    <string name="fb_alert_ok">İyiyim</string>
+    <string name="fb_alert_help">Yardım lazım</string>
+    <string name="fb_alert_get_help">Yardım çağır</string>
+    <string name="fb_alert_show_place">Konumu göster</string>
+    <string name="fb_alert_open_map">Haritayı aç</string>
+    <string name="fb_alert_open">Aç</string>
+    <string name="fb_alert_close">Kapat</string>
+    <string name="fb_alert_emergency_call">Acil çağrı %1$s</string>
+
+    <!-- Siren -->
+    <string name="fb_alert_siren_title">%1$s sana sesleniyor</string>
+    <string name="fb_alert_siren_missed">%1$s sana seslendi</string>
+    <string name="fb_alert_siren_answered">%1$s burada olduğunu biliyor</string>
+    <string name="fb_alert_waits_for_connection">Bağlantı gelince haber verilecek</string>
+
+    <!-- Somebody else needs help -->
+    <string name="fb_alert_sos_title">%1$s yardım istiyor</string>
+    <string name="fb_alert_silent_title">Arama, mesaj atma</string>
+    <string name="fb_alert_silent_line">%1$s sessizce yardım istiyor</string>
+    <string name="fb_alert_coming_told">Ailen geldiğini biliyor</string>
+    <string name="fb_alert_now">Şimdi</string>
+    <string name="fb_alert_km_away">%1$s km uzakta</string>
+
+    <!-- The safety timer of the person -->
+    <string name="fb_alert_due_title">Süre doldu</string>
+    <string name="fb_alert_due_names">sonra %1$s haber alacak</string>
+    <string name="fb_alert_due_someone">sonra yakınların haber alacak</string>
+    <string name="fb_alert_due_now">Şimdi haber veriliyor</string>
+
+    <!-- After a suspected crash -->
+    <string name="fb_alert_crash_question">Kaza mı oldu?</string>
+    <string name="fb_alert_crash_line">Yanıt vermezsen SOS başlar</string>
+    <string name="fb_alert_crash_drill">Bu bir deneme, kimseye haber gitmez</string>
+
+    <!-- The SOS of this phone -->
+    <plurals name="fb_alert_sos_hold">
+        <item quantity="other">%1$d saniye basılı tut</item>
+    </plurals>
+    <string name="fb_alert_sos_goes_to">Konumun ailene gider</string>
+    <string name="fb_alert_sos_longer">Biraz daha uzun bas</string>
+    <string name="fb_alert_sos_ask">SOS başlatılsın mı?</string>
+    <string name="fb_alert_sos_start">SOS başlat</string>
+    <string name="fb_alert_sos_on">SOS açık</string>
+    <string name="fb_alert_sos_sending">Gönderiliyor</string>
+    <string name="fb_alert_sos_reached">Ailene ulaştı</string>
+    <string name="fb_alert_sos_seen_one">%1$s gördü</string>
+    <plurals name="fb_alert_sos_seen_many">
+        <item quantity="other">%1$d kişi gördü</item>
+    </plurals>
+    <string name="fb_alert_sos_coming_one">%1$s geliyor</string>
+    <plurals name="fb_alert_sos_coming_many">
+        <item quantity="other">%1$d kişi geliyor</item>
+    </plurals>
+    <string name="fb_alert_sos_texting">SMS gönderiliyor</string>
+    <string name="fb_alert_sos_texted">SMS gitti</string>
+    <string name="fb_alert_sos_offline">İnternet yok, denemeye devam ediyoruz</string>
+    <string name="fb_alert_sos_progress">%1$d kişiye gitti, %2$d kişi sırada</string>
+    <string name="fb_alert_sos_nobody">Henüz kimseye ulaşılamadı</string>
+    <string name="fb_alert_sos_nobody_line">Acil numarayı ara</string>
+    <string name="fb_alert_sos_airplane">Uçak modu açık</string>
+    <string name="fb_alert_sos_airplane_line">Kapatınca SOS gider</string>
+    <string name="fb_alert_sos_texted_person">%1$s: SMS gönderildi</string>
+    <string name="fb_alert_sos_unreached_person">%1$s: ulaşılamadı</string>
+    <string name="fb_alert_sos_text_person">SMS gönder: %1$s</string>
     <string name="fb_alert_safe">Güvendeyim</string>
+    <string name="fb_alert_hold">Basılı tut</string>
     <string name="fb_alert_mistake">Yanlışlıkla bastım</string>
+    <string name="fb_alert_sos_over_safe">Ailen güvende olduğunu biliyor</string>
+    <string name="fb_alert_sos_over_mistake">Ailen yanlışlıkla olduğunu biliyor</string>
+    <string name="fb_alert_sos_over">SOS bitti</string>
+    <string name="fb_alert_owner_title">Sen olduğunu doğrula</string>
+    <string name="fb_alert_text_ready">SMS hazır</string>
+    <string name="fb_alert_signed_out">Önce giriş yap</string>
+    <string name="fb_alert_nobody_told">Kimseye haber gitmedi</string>
+    <string name="fb_alert_nobody_told_line">Bu telefonda giriş yapılmamış</string>
+
+    <!-- What a face says, for screen readers -->
+    <string name="fb_alert_state_sending">Gönderiliyor</string>
+    <string name="fb_alert_state_reached">Ulaştı</string>
+    <string name="fb_alert_state_seen">Gördü</string>
+    <string name="fb_alert_state_coming">Geliyor</string>
+    <string name="fb_alert_state_texted">SMS gönderildi</string>
+    <string name="fb_alert_state_unreached">Ulaşılamadı</string>
+
+    <!-- Quick settings and app shortcuts -->
+    <string name="fb_alert_tile_silent">Sessiz SOS</string>
+    <string name="fb_alert_told">Haber verildi</string>
+    <string name="fb_alert_not_told">Yanıtın ulaşmadı</string>
+    <string name="fb_alert_waiting">Bağlantı bekleniyor</string>
+
+    <!-- The card on the lock screen -->
+    <string name="fb_alert_health_title">Sağlık kartı</string>
+    <string name="fb_alert_health_plain">Acil durum kartı</string>
+    <string name="fb_alert_health_hint">Acil durumda dokun</string>
+    <string name="fb_alert_health_blood">Kan grubu %1$s</string>
+    <string name="fb_alert_health_allergy">Alerji</string>
+    <string name="fb_alert_health_condition">Hastalık</string>
+    <string name="fb_alert_health_medicines">İlaçlar</string>
+    <string name="fb_alert_health_age">%1$d yaşında</string>
+    <string name="fb_alert_health_ask_call">%1$s aransın mı?</string>
+
+    <!-- The SMS. The words in braces are filled in by the app; special letters are replaced by plain ones on the way -->
+    <string name="fb_sms_sos">SOS, {time}</string>
+    <string name="fb_sms_silent">Sessiz SOS, {time}</string>
+    <string name="fb_sms_help">{name} yardım istiyor.</string>
+    <string name="fb_sms_crash">{name} kaza geçirmiş olabilir.</string>
+    <string name="fb_sms_call">Hemen ara.</string>
+    <string name="fb_sms_no_call">Arama, mesaj atma.</string>
+    <string name="fb_sms_place">Konumu: {link}</string>
+    <string name="fb_sms_old_place">Son konumu ({time}): {link}</string>
+    <string name="fb_sms_no_place">Konumu bilinmiyor.</string>
+    <string name="fb_sms_note">Not: {note}</string>
+    <string name="fb_sms_safe">{name} güvende. SOS bitti ({time}).</string>
+    <string name="fb_sms_mistake">{name} güvende. SOS yanlışlıkla gönderildi.</string>
+    <string name="fb_sms_unconfirmed">SOS bitti ({time}). {name} güvende olduğunu henüz söylemedi.</string>
 </resources>
