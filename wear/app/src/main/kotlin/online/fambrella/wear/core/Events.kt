@@ -24,14 +24,16 @@ sealed interface Event {
     /** Time has passed. */
     data object Tick : Event
 
-    // the wearer
+    /** Fresh data, please. The watch asks for it by itself. */
     data object Refresh : Event
+
+    // the wearer: every one of these is a touch or a button, and the phone may take most of them for a sign of life
     data object SayOk : Event
     data class AskHowAreYou(val memberId: String) : Event
     data class AnswerQuestion(val help: Boolean) : Event
     data class AnswerAlert(val key: String, val help: Boolean = false, val action: String? = null) : Event
 
-    /** The wearer has touched the alert, so it has certainly been noticed. */
+    /** The wearer has touched the alert, so it has certainly been noticed. Or a sleeve has: it is no sign of life. */
     data class AlertSeen(val key: String) : Event
 
     /** Its notification was swiped away. That is no answer, and no proof that it was read: sleeves swipe too. */

@@ -35,6 +35,11 @@ There is no Firebase in here. The three class names with `com.google.firebase` i
 - **"Yardım lazım" must not get lost either.** Without an answer from the phone it becomes an SOS, with an id that phone and server derive in the same way.
 - **A silent SOS leaves no trace**: no sound, no vibration, no notification, no message and no hidden sign, not even when it fails. While it runs the watch raises no alert at all. It is followed and ended on the phone. Think of it with every new notice.
 - **Nobody is told to call** somebody whose SOS is silent, in no place. `WatchState.hiding` names them.
+- **Off is not signed out.** When the licence is over the phone sends `off: true` and nothing about the family. `WatchState.family` is null then, so nothing can go on saying "Herkes iyi". The SOS stays the first button and alarms of others still arrive. With `alarms: false` an SOS would reach nobody: the emergency number stands in every place of an SOS, and two fingers say so as well instead of pretending.
+- **`touchedAt` is only for a finger.** To the family a touch is a sign of life. What the watch does by itself (`Refresh`, `MarkSeen`) never carries one.
+- **The tile sends nothing.** The system does not promise to name a tap only once. Every button opens the app with a key that only our tile knows (`Tap`); the page sends it once, shows what became of it and closes.
+- **With a sentence of the phone only that sentence is shown.** It may say "sent later", so no umbrella opens and nothing says "told" (`Notice.told`, `Alert.note`).
+- **At a glance nobody calls in secret.** Tile and watch face never show a silent SOS and are not drawn anew in the second in which one begins or ends. On the page it is a quiet row.
 - **"Güvende" is said by the person, never by the watch.** An SOS that is merely gone from the family's data becomes "SOS bitti", with a button to call.
 - **Only a watch with a screen lock ends an SOS.** On any other the button leads to the phone.
 - **Alerts are notifications of the highest importance.** Google Play allows no full-screen ones on watches, and from Android 14 on no app may light the screen of a sleeping watch. So the wrist shakes until somebody looks, and the raised arm shows the notification. While the app is open it shows the alert itself, but never under a finger that is already on the glass.
@@ -44,7 +49,7 @@ There is no Firebase in here. The three class names with `com.google.firebase` i
 - The service that holds an SOS until the phone has it is a `shortService`: the system ends it after about three minutes. From then on alarms carry on.
 - `res/raw/keep.xml` keeps the capabilities in release builds. Without it phone and watch never meet.
 - The ground is black, not the ink of the phone app: Google Play requires it for watch apps (WO-V13).
-- A tile cannot be held, only tapped, and is touched by accident. Its SOS button therefore opens the page where the button is held.
+- A tile cannot be held, only tapped, and is touched by accident. Its SOS button therefore opens the page where the button is held, and says nothing of two seconds.
 - The tile must keep its `resourcesVersion`: without one, older watches show it without pictures.
 - The crown and its long press belong to the system.
 
@@ -66,9 +71,10 @@ adb shell am broadcast -a online.fambrella.wear.FAKE \
 
 `scene` is one of:
 
-- the family: `fine`, `trouble`, `paused`, `my_pause`, `question`, `wondering`, `alone`
+- the family: `fine`, `trouble`, `paused`, `my_pause`, `question`, `wondering`, `alone`, `member_off`
+- the licence: `off`, `closed` (and an SOS would reach nobody)
 - alerts: `sos`, `crash`, `silent_sos`, `silent_near`, `safe`, `expired`, `ended`, `help`, `unanswered`, `timer_over`, `siren`, `checkin`, `checkin_note`, `checkin_loud`, `checkin_auto`, `timer`
-- the phone: `old`, `away`, `away_new`, `nothing`, `no_app`, `signed_out`, `mute`, `refusing`, and `real` for the Data Layer itself
+- the phone: `old`, `away`, `away_new`, `nothing`, `no_app`, `signed_out`, `offline` (takes everything and sends it later), `mute`, `refusing`, and `real` for the Data Layer itself
 
 `lang` is one of the seven languages, `after` the milliseconds until an alert arrives.
 

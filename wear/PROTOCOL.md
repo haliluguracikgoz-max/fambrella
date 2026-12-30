@@ -23,8 +23,11 @@ Kept as small as possible. The phone side must do these; the watch works without
 | What | Why |
 |---|---|
 | `requestId` in every message from the watch | `/result` refers to it |
+| `touchedAt` in `/ok`, `/ask`, `/answer`, `/siren/answer` and `/open` | only what a person did is a sign of life, and only a person can say "İyiyim" |
 | `/summary` is the raw data of the item, not a `DataMap`, and is sent with `setUrgent()` | otherwise it can arrive half an hour late |
 | `summary.signedIn` | the watch must tell "signed out" from "no data yet" |
+| `summary.off`, `summary.alarms` | the licence is over: the watch must say so and never show an old "all is well" |
+| `off` in a member | somebody else's licence is over; without it the watch would say that they have stopped the protection |
 | `summary.mySos` | the wearer sees that the call for help went out, who got it, who saw it and who is coming |
 | The wearer's own entry in `members` says `paused` while the protection is off | the phone hears nothing from the server then, so it has to write that itself |
 | `/open` also takes `tel:<number>`, and a link as it stands in `notify.link` | "call from the phone", "show the map on the phone" |
@@ -38,7 +41,7 @@ Kept as small as possible. The phone side must do these; the watch works without
 
 ### `/summary`
 
-The `Summary` of the device configuration plus `lang`, `emergencyNumber`, `signedIn` and `mySos`. Written whenever something in it changes and after every `/refresh`; `updatedAt` is the time the phone last heard from the server.
+The `Summary` of the device configuration plus `lang`, `emergencyNumber`, `signedIn`, `off`, `alarms` and `mySos`. Written whenever something in it changes and after every `/refresh`; `updatedAt` is the time the phone last heard from the server.
 
 ```json
 {
@@ -46,6 +49,8 @@ The `Summary` of the device configuration plus `lang`, `emergencyNumber`, `signe
   "lang": "tr",
   "emergencyNumber": "112",
   "signedIn": true,
+  "off": false,
+  "alarms": true,
   "familyId": "5b1f6c1e-0f43-4d6b-9a55-0d4f2f0f7a01",
   "familyName": "Yıldız ailesi",
   "meId": "m-zeynep",
@@ -59,7 +64,8 @@ The `Summary` of the device configuration plus `lang`, `emergencyNumber`, `signe
       "since": "2026-12-30T07:05:00Z",
       "lastSeenAt": "2026-12-30T09:11:20Z",
       "battery": { "pct": 76, "charging": false },
-      "phone": "+905550000001"
+      "phone": "+905550000001",
+      "off": false
     },
     {
       "memberId": "m-can",
@@ -70,7 +76,16 @@ The `Summary` of the device configuration plus `lang`, `emergencyNumber`, `signe
       "since": "2026-12-30T05:40:00Z",
       "lastSeenAt": "2026-12-30T08:20:00Z",
       "battery": { "pct": 9, "charging": false },
-      "phone": "+905550000004"
+      "phone": "+905550000004",
+      "off": false
+    },
+    {
+      "memberId": "m-kemal",
+      "name": "Kemal",
+      "colorIndex": 4,
+      "state": "paused",
+      "phone": "+905550000006",
+      "off": true
     }
   ],
   "question": {
@@ -103,7 +118,11 @@ The `Summary` of the device configuration plus `lang`, `emergencyNumber`, `signe
 - **`sos`**: when somebody's SOS is missing here and there was no `sos.end`, the watch turns its card into "SOS bitti", with a button to call. It never says "güvende" by itself.
 - **`question`** without `fromMemberId` comes from nobody in particular: Fambrella has noticed that nothing has moved for a long time. The watch then shows the umbrella instead of a face.
 - **`paused`**: whoever has switched the protection off. For the wearer's own entry see "Added to the contract".
+- **`off: true` in a member**: their licence is over. They stay in the family with `state: "paused"` (or `sos`), the same pale face with the pause sign, and the words are "Fambrella kapalı" instead of "Koruma kapalı". Never a word about money: that is nobody else's business. No "Nasılsın?" to them, it would not arrive; a call does. The wearer's own entry never has it, because then the whole summary is `off`.
 - **Signed out**: `{"updatedAt": "…", "lang": "tr", "emergencyNumber": "112", "signedIn": false}` and nothing else. The watch then forgets the family. The same as soon as the configuration has no `summary` any more. Only `mySos` stays in it as long as an SOS of this phone is running, because that goes on by text message after signing out; without it the watch no longer shows the SOS.
+- **Off**: `{"updatedAt": "…", "lang": "tr", "emergencyNumber": "112", "signedIn": true, "off": true, "alarms": true}` and nothing about the family, because the licence is over. The watch says "Fambrella kapalı" with the way to the phone, forgets the family and what it said about it, and keeps SOS. It is not the state `off` of a member, which means that a phone is switched off. The phone answers `/ok` and `/ask` with `ok: false` and that sentence; `/answer`, `/siren/answer` and `/sos/end` go on, because the alarms of others still arrive.
+- **`alarms`** is false only together with `off`, and only where the server is set up that way: an SOS would reach nobody. The watch then offers a call to `emergencyNumber` in the place of SOS. The phone answers `/sos/start` after it has asked the server once more (2.5 s at most, somebody may just have paid), with `ok: false` and a sentence with the number. An SOS that runs goes on, and `alarms` only becomes false some minutes after a silent one.
+- Missing fields mean `off: false` and `alarms: true`.
 - A silent SOS of the wearer is never shown on the watch. See "Silent SOS" below.
 
 ### `/avatar/<memberId>` (optional)
@@ -125,7 +144,7 @@ The person opened the watch app, or its data is old. Fetch the configuration, wr
 "İyiyim" to the family. Answers every open question too (`POST /device/ok`).
 
 ```json
-{ "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0002" }
+{ "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0002", "touchedAt": "2026-12-30T09:12:05Z" }
 ```
 
 ### `/ask`
@@ -133,7 +152,7 @@ The person opened the watch app, or its data is old. Fetch the configuration, wr
 "Nasılsın?" to one member.
 
 ```json
-{ "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0003", "memberId": "m-ayse" }
+{ "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0003", "memberId": "m-ayse", "touchedAt": "2026-12-30T09:12:05Z" }
 ```
 
 ### `/answer`
@@ -141,10 +160,19 @@ The person opened the watch app, or its data is old. Fetch the configuration, wr
 Any one-time token except the siren's: `okToken`, `helpToken`, `comingToken`, `seenToken`, or the one of a server button (`POST /device/actions`).
 
 ```json
-{ "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0004", "token": "tok-ok-41" }
+{ "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0004", "token": "tok-ok-41", "touchedAt": "2026-12-30T09:12:05Z" }
 ```
 
 **"Yardım lazım" must not get lost.** When the watch cannot hand over a `helpToken`, hears nothing for 8 s or gets `ok: false`, it starts an SOS by itself. Its `id` is made from the token (`helpSosId` in `WatchLink.kt`), so that watch, phone and server arrive at the same one and nobody is alarmed twice. For this message, therefore, `ok: true` means more than "in the outbox": either the server has it, or the phone has started that SOS itself.
+
+**A medicine.** `nextDose.takenToken` is "Aldım". Whoever is told too early that a tablet is taken, or is asked twice about the same one, may leave one out or take a second one. So:
+
+- Only a real tap on a page of the watch sends it, with `touchedAt`. Never the tile, the complication or anything that draws itself.
+- `ok: true` without a `message`: the server has counted it. Only then the watch may say "taken" in its own words.
+- `ok: true` with a `message`: that sentence stands there alone, with nothing about "taken". Either the phone has no internet and sends it later, or one button stood for two medicines and one of them had been taken before. The watch cannot tell the two apart and need not: the sentence says it. Until the next `/summary` no button stands at this `doseId`, and no word about its state.
+- `ok: false` with a `message`: it did not count. It is too early, it has been taken already, or it is no longer in the plan. The watch shows the sentence, the same one as on the phone, and leaves the dose as it is.
+- No answer within 8 s, or no phone in reach: nothing was sent and nothing is kept for later. The watch says so, and the button stays.
+- The watch never takes a dose away by itself and never remembers one as taken. The next `/summary` brings what is true.
 
 ### `/sos/start`
 
@@ -183,7 +211,7 @@ The watch sends it only when it has a screen lock of its own, which closes when 
 "Buradayım": stops the siren on the phone too and sends the `answerToken`.
 
 ```json
-{ "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0007", "token": "tok-siren-12" }
+{ "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0007", "token": "tok-siren-12", "touchedAt": "2026-12-30T09:12:05Z" }
 ```
 
 ### `/open`
@@ -191,8 +219,22 @@ The watch sends it only when it has a screen lock of its own, which closes when 
 Open a screen of the app (`fambrella://…?family=<familyId>`, or a link as it came in `notify.link`, family included), or the dialler with a number (`tel:`). Android does not let a service open a screen while the phone lies in a pocket: then show a heads-up notification that opens it and answer `ok: true` with a message that says so.
 
 ```json
-{ "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0008", "link": "tel:+905550000001" }
+{ "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0008", "link": "tel:+905550000001", "touchedAt": "2026-12-30T09:12:05Z" }
 ```
+
+### `touchedAt`: a tap or not
+
+Fambrella asks the family for help when somebody has not moved or touched anything for a long time. So nothing that a phone or a watch does by itself may count as a sign of life: an alert that appears or goes, a tile, a complication or a page that fetches, a reconnect, a message that is sent once more.
+
+- `touchedAt` is the moment in which the wearer touched the glass or pressed a button for this message, by the clock of the watch. Only then it is there.
+- **`/ok` and `/siren/answer` always have it, and so has every `/answer` that says that somebody is well, has taken something or is on the way.** Without it the phone does nothing with them and answers `ok: false`: an "İyiyim" that nobody pressed is worse than one that has to be pressed again.
+- `/answer` with a `seenToken` never has it. That an alert lay on the glass, or that a sleeve brushed it, says nothing about the wearer. The phone passes it on and counts nothing.
+- "Yardım lazım" should have it, but a call for help is never refused.
+- `/ask` and `/open` do what they say in any case, and count as a sign of life only with it.
+- **One `touchedAt` is one press.** A message that is sent again keeps the time of the first touch; then the phone sends it once and gives the same answer again. For a new press take a new time. One older than the last says nothing new, one older than 24 hours is dropped with `ok: false`.
+- `/refresh`, `/sos/start` and `/sos/end` do not know it: they also go out by themselves, and the phone counts none of them.
+
+**The tile.** `lastClickableId` belongs to a request of the tile, and it is not known whether Wear OS hands it over again when the tile draws itself. So nothing may be sent from `onTileRequest`. "İyiyim" on the tile is a `LaunchAction` that opens a small page of the watch: the tap that opens it is the touch. The page sends `/ok`, or the answer to the open question, with `touchedAt`, and shows whether it has arrived. It sends once for each time it is opened by a tap, not when Android builds it again, not when it comes back from the recent apps, and it closes by itself afterwards.
 
 ## Messages, phone to watch
 
@@ -362,3 +404,5 @@ The alert with this `notify.tag` is over: answered on the phone, stopped by the 
 - While `mySos.kind` is `silent` the watch raises no `/alert` at all. A siren on the wrist would give the person away.
 - Nothing on the watch tells that a silent SOS is out, not even to the wearer. To see how far it got and to end it, they open Fambrella on the phone and tap "Sessiz SOS" there.
 - `sos.end` for the wearer's own silent SOS is forwarded like any other. The watch shows nothing and is an ordinary watch again.
+- During the wearer's own silent SOS and for three minutes after it, `/summary` is what it would be without it, except for `mySos`: a stopped protection stays `paused`, with a family as old as it was, and a question that comes meanwhile is missing.
+- The entry of somebody else with a silent SOS stays in `members` as it was before: state, place and times. Only `sos` names it, with `kind: "silent"`, so that nobody is offered a call. The watch must not use that for anything else that can be seen at a glance: no other order in the family, the tile or the complication, no red, no new time, and no update of tile or complication because of it.

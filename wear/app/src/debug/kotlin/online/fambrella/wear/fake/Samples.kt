@@ -43,13 +43,14 @@ private class Words(
     val noAnswer: String, val noAnswerBody: String, val settle: String,
     val timerDue: String, val timerBody: String, val more: String, val newEnd: String,
     val timerAlert: String, val timerAlertBody: String,
+    val offline: String,
 )
 
 private val turkish = Words(
     "Ayşe", "Mehmet", "Zeynep", "Nermin", "Kemal", "Ev", "İş", "Okul", "Evden 1,2 km",
     "Mehmet sana sesleniyor", "Neredesin? Kapıdayım.",
     "Ayşe yardım istiyor", "Ayşe kaza geçirmiş olabilir", "Telefonu sert bir darbe algıladı, sonra yanıt gelmedi",
-    "Arama, mesaj atma", "Ayşe sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, başka kimseye söyleme.",
+    "Arama, mesaj atma", "Ayşe sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, acil yardım ekipleri dışında kimseye söyleme.",
     "Ayşe güvende", "SOS bitti, güvende olduğunu kendisi bildirdi.",
     "Ayşe güvende olduğunu bildirmedi", "SOS 12 saat sonra kendiliğinden kapandı. Haber almadıysan hemen ara.",
     "SOS bitti", "Mehmet sonlandırdı. Hâlâ yardıma ihtiyacın varsa yeniden başlat.",
@@ -60,12 +61,13 @@ private val turkish = Words(
     "Konuştum, iyi",
     "Süre doldu", "“İyiyim” demezsen Mehmet ve Ayşe haber alacak.", "15 dakika daha", "Yeni bitiş saati 22:45.",
     "Mehmet yanıt vermiyor", "“Eve yürüyorum” için güvenlik sayacı doldu · Evden 1,2 km",
+    "Telefonunun interneti yok. Bağlanınca gönderilecek.",
 )
 private val english = Words(
     "Ayşe", "Mehmet", "Zeynep", "Nermin", "Kemal", "Home", "Work", "School", "1.2 km from home",
     "Mehmet is calling for you", "Where are you? I’m at the door.",
     "Ayşe needs help", "Ayşe may have been in a crash", "Their phone felt a hard impact, and then nobody answered",
-    "Don’t call, don’t text", "Ayşe is silently asking for help. Only the people on the list know about it. Tell nobody else.",
+    "Don’t call, don’t text", "Ayşe is silently asking for help. Only the people on the list know about it. Tell nobody except the emergency services.",
     "Ayşe is safe", "The SOS is over. They confirmed it themselves.",
     "Ayşe never confirmed being safe", "The SOS closed by itself after 12 hours. If you haven’t heard from them, call now.",
     "SOS over", "Mehmet ended it. If you still need help, start it again.",
@@ -76,12 +78,13 @@ private val english = Words(
     "We talked, all is well",
     "Time’s up", "If you don’t say “I’m OK”, Mehmet and Ayşe will be told.", "15 more minutes", "The new end is 22:45.",
     "Mehmet isn’t answering", "Their safety timer for “Walking home” ran out · 1.2 km from home",
+    "Your phone is offline. It’ll be sent later.",
 )
 private val german = Words(
     "Ayşe", "Mehmet", "Zeynep", "Nermin", "Kemal", "Zuhause", "Arbeit", "Schule", "1,2\u00A0km von zu Hause",
     "Mehmet ruft nach dir", "Wo bist du? Ich stehe vor der Tür.",
     "Ayşe braucht Hilfe", "Ayşe hatte vielleicht einen Unfall", "Das Handy hat einen harten Stoß gespürt, danach kam keine Antwort",
-    "Nicht anrufen, nicht schreiben", "Ayşe bittet still um Hilfe. Nur ausgewählte Personen wissen davon. Sag es sonst niemandem.",
+    "Nicht anrufen, nicht schreiben", "Ayşe bittet still um Hilfe. Nur ausgewählte Personen wissen davon. Sag es niemandem außer Polizei und Rettungsdienst.",
     "Ayşe ist in Sicherheit", "Das SOS ist beendet. Die Person selbst hat Entwarnung gegeben.",
     "Ayşe hat keine Entwarnung gegeben",
     "Das SOS hat sich nach 12 Stunden von selbst beendet. Wenn du noch nichts gehört hast, ruf jetzt an.",
@@ -94,13 +97,14 @@ private val german = Words(
     "Dein Timer ist abgelaufen", "Tippe auf „Mir geht’s gut“, sonst geben wir Mehmet und Ayşe Bescheid.", "15 Minuten länger",
     "Der Timer läuft jetzt bis 22:45 Uhr.",
     "Mehmet antwortet nicht", "Der Sicherheits-Timer für „Heimweg zu Fuß“ ist abgelaufen · 1,2\u00A0km von zu Hause",
+    "Wird gesendet, sobald dein Handy online ist.",
 )
 private val french = Words(
     "Ayşe", "Mehmet", "Zeynep", "Nermin", "Kemal", "Maison", "Travail", "École", "À 1,2 km de la maison",
     "Mehmet vous cherche", "Tu es où ? Je suis à la porte.",
     "Ayşe a besoin d’aide", "Ayşe a peut-être eu un accident", "Son téléphone a détecté un choc violent, puis personne n’a répondu",
-    "N’appelez pas, n’écrivez pas",
-    "Ayşe demande de l’aide en silence. Seules les personnes de la liste sont au courant. N’en parlez à personne d’autre.",
+    "Ne l’appelez pas, ne lui écrivez pas",
+    "Ayşe demande de l’aide en silence. Seules les personnes choisies le savent. À part les secours, n’en parlez à personne.",
     "Ayşe est en sécurité", "Son message\u00A0: «\u00A0Je suis en sécurité\u00A0». Le SOS est terminé.",
     "Ayşe n’a pas confirmé que tout va bien",
     "Le SOS s’est arrêté tout seul au bout de 12\u00A0heures. Si vous n’avez pas de nouvelles, appelez maintenant.",
@@ -115,14 +119,16 @@ private val french = Words(
     "Temps écoulé", "Dites «\u00A0Je vais bien\u00A0», sinon nous préviendrons Mehmet et Ayşe.", "15 min de plus",
     "Nouvelle heure de fin\u00A0: 22:45.",
     "Mehmet ne répond pas", "Son minuteur de sécurité «\u00A0Retour à pied\u00A0» est arrivé à zéro · À 1,2 km de la maison",
+    "Votre téléphone est hors ligne. L’envoi se fera plus tard.",
 )
 private val spanish = Words(
     "Ayşe", "Mehmet", "Zeynep", "Nermin", "Kemal", "Casa", "Trabajo", "Escuela", "A 1,2\u00A0km de casa",
     "Mehmet te está buscando", "¿Dónde estás? Estoy en la puerta.",
     "Ayşe necesita ayuda", "Posible accidente de Ayşe", "Su teléfono detectó un golpe fuerte y después nadie respondió",
-    "No llames ni escribas", "Ayşe pide ayuda en silencio. Solo lo saben las personas de la lista. No se lo digas a nadie más.",
-    "Ayşe está a salvo", "El SOS terminó con su propia confirmación.",
-    "Falta saber si Ayşe está a salvo", "El SOS se cerró solo después de 12\u00A0horas. Si no tienes noticias, llama ahora.",
+    "No llames a su teléfono ni le escribas",
+    "Ayşe pide ayuda en silencio. Solo lo saben las personas que ves en el SOS. No se lo digas a nadie, salvo a los servicios de emergencia.",
+    "Ayşe está a salvo", "El SOS terminó. Lo confirmó personalmente.",
+    "No sabemos si Ayşe está a salvo", "El SOS se cerró automáticamente después de 12\u00A0horas. Si no tienes noticias, llama ahora.",
     "SOS terminado", "Mehmet lo terminó. Si aún necesitas ayuda, inícialo de nuevo.",
     "¿Cómo estás?", "¿Estás bien?", "Te lo pregunta Ayşe", "Ayşe: «¿Ya llegaste a casa?»",
     "Ayşe espera tu respuesta desde hace 5\u00A0minutos", "Hoy no vemos actividad",
@@ -132,12 +138,13 @@ private val spanish = Words(
     "Hablamos y todo bien",
     "Se acabó el tiempo", "Si no dices «Estoy bien», avisaremos a Mehmet y Ayşe.", "15\u00A0min más", "Nueva hora límite: 22:45.",
     "Mehmet no responde", "Se acabó el tiempo de su temporizador de seguridad: «Voy a casa a pie» · A 1,2\u00A0km de casa",
+    "Tu teléfono no tiene conexión. Se enviará en cuanto vuelva.",
 )
 private val portuguese = Words(
     "Ayşe", "Mehmet", "Zeynep", "Nermin", "Kemal", "Casa", "Trabalho", "Escola", "A 1,2 km de casa",
     "Mehmet está chamando você", "Cadê você? Estou na porta.",
     "Ayşe precisa de ajuda", "Ayşe pode ter sofrido um acidente", "O celular sentiu um impacto forte, e depois ninguém respondeu",
-    "Não ligue nem mande mensagem", "Ayşe está pedindo ajuda em silêncio. Só quem recebeu este aviso sabe disso. Não conte a mais ninguém.",
+    "Não ligue nem mande mensagem", "Ayşe está pedindo ajuda em silêncio. Só quem recebeu este aviso sabe disso. Não conte a ninguém, só à polícia ou à ambulância.",
     "Ayşe está em segurança", "O SOS terminou. A própria pessoa confirmou.",
     "Ayşe não confirmou que está em segurança",
     "O SOS foi encerrado automaticamente depois de 12 horas. Se você ainda não teve notícias, ligue agora.",
@@ -149,12 +156,13 @@ private val portuguese = Words(
     "Sem resposta a “Você está bem?” há 20 minutos. O celular pode estar desligado ou sem internet.", "Já falamos, está tudo bem",
     "O tempo acabou", "Se você não disser “Estou bem”, vamos avisar Mehmet e Ayşe.", "Mais 15 minutos", "Agora termina às 22:45.",
     "Mehmet não responde", "O temporizador de segurança para “Voltando a pé” chegou ao fim · A 1,2 km de casa",
+    "Seu celular está sem conexão. Vamos enviar assim que ela voltar.",
 )
 private val arabic = Words(
     "عائشة", "محمد", "زينب", "نرمين", "كمال", "المنزل", "العمل", "المدرسة", "على بعد 1.2 كم من البيت",
     "صفّارة من \u2068محمد\u2069", "أين أنت؟ أنا عند الباب.",
     "\u2068عائشة\u2069 بحاجة إلى مساعدة", "حادث محتمل: \u2068عائشة\u2069", "رصد الهاتف صدمة قوية، ثم لم يصل أي ردّ",
-    "لا تتصل ولا ترسل رسالة", "استغاثة صامتة من \u2068عائشة\u2069. لا يعرف بها إلا من تراهم في القائمة، فلا تخبر أحدًا غيرهم.",
+    "لا تتصل ولا ترسل رسالة", "استغاثة صامتة من \u2068عائشة\u2069. لا يعرف بها إلا من تراهم في القائمة. لا تخبر أحدًا آخر إلا خدمات الطوارئ.",
     "\u2068عائشة\u2069 بأمان", "انتهى النداء، والتأكيد وصل من الشخص نفسه.",
     "لم تصل كلمة «أنا بأمان» من \u2068عائشة\u2069", "أُغلق النداء تلقائيًا بعد 12 ساعة. إذا لم يصلك أي خبر، فاتصل الآن.",
     "انتهى نداء الاستغاثة", "أُنهي من هاتف \u2068محمد\u2069. إذا ما زلت بحاجة إلى مساعدة، فابدأه من جديد.",
@@ -166,6 +174,7 @@ private val arabic = Words(
     "انتهى الوقت", "إن لم نسمع منك «أنا بخير»، فسنخبر \u2068محمد\u2069 و\u2068عائشة\u2069.", "15 دقيقة إضافية",
     "وقت الانتهاء الجديد: 22:45.",
     "لا ردّ من \u2068محمد\u2069", "انتهى مؤقّت الأمان: «\u2068المشي إلى المنزل\u2069» · على بعد 1.2 كم من البيت",
+    "هاتفك بلا إنترنت. سيتم الإرسال لاحقًا.",
 )
 
 /** A family that does not exist, as Zeynep's phone would describe it at the moment [now]. Can keeps his Latin letters everywhere. */
@@ -228,8 +237,19 @@ class Samples(val lang: String, val now: Long, private val turn: String = "1") {
 
     val signedOut = Summary(now.toIso(), lang, signedIn = false)
 
+    /** The licence of the wearer is over. The phone then says nothing about the family. */
+    val off = Summary((now - 20_000).toIso(), lang, emergencyNumber = "112", off = true)
+
+    /** And an SOS would reach nobody. */
+    val closed = off.copy(alarms = false)
+
+    /** Mehmet's is. */
+    val memberOff = paused.copy(members = paused.members.map { if (it.memberId == mehmet.memberId) it.copy(off = true) else it })
+
+    /** A silent one shows only in `sos`: everything else stays as if nothing had happened. */
     fun ayseCalls(kind: SosKind = SosKind.SOS) = fine.copy(
-        members = listOf(me, ayse.copy(state = MemberState.SOS, placeName = null, since = null), mehmet, can, nermin, kemal),
+        members = if (kind == SosKind.SILENT) fine.members
+        else listOf(me, ayse.copy(state = MemberState.SOS, placeName = null, since = null), mehmet, can, nermin, kemal),
         sos = listOf(Sos("s-$turn", ayse.memberId, ayse.name, kind, (now - MINUTE).toIso())),
     )
 
@@ -347,6 +367,9 @@ class Samples(val lang: String, val now: Long, private val turn: String = "1") {
 
     /** What the server says to "15 dakika daha". */
     val newEnd get() = words.newEnd
+
+    /** What the phone says when it has something and cannot send it yet. */
+    val offline get() = words.offline
 
     companion object {
         const val MORE = "tok-more"

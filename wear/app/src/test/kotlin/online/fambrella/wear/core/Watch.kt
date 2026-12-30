@@ -20,7 +20,9 @@ import org.junit.Assert.assertTrue
 /** A watch on the test bench: it takes events, keeps the time and writes down everything it wants to do. */
 class Watch(var phone: Phone = Phone.CONNECTED) {
     data class Sent(val path: String, val requestId: String, val json: String) {
-        operator fun get(field: String): String = WatchLink.json.parseToJsonElement(json).jsonObject.getValue(field).jsonPrimitive.content
+        private val fields get() = WatchLink.json.parseToJsonElement(json).jsonObject
+        operator fun get(field: String): String = fields.getValue(field).jsonPrimitive.content
+        operator fun contains(field: String): Boolean = field in fields
     }
 
     private var ids = 0
@@ -78,6 +80,10 @@ class Watch(var phone: Phone = Phone.CONNECTED) {
             else Summary(now.toIso(), lang = "tr", signedIn = false, mySos = mySos),
         ),
     )
+
+    /** The licence is over. [alarms] false: and an SOS would reach nobody. */
+    fun off(alarms: Boolean = true, mySos: MySos? = null): Watch =
+        on(Event.SummaryArrived(Summary(now.toIso(), lang = "tr", emergencyNumber = "112", off = true, alarms = alarms, mySos = mySos)))
 
     fun mine(id: String, kind: SosKind = SosKind.SOS, state: SosState = SosState.SENT, vararg people: SosPerson) =
         MySos(id, kind, now.toIso(), state, people.toList())

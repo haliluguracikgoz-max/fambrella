@@ -39,6 +39,7 @@ import online.fambrella.wear.core.WatchState
 import online.fambrella.wear.fake.Samples
 import online.fambrella.wear.fake.Scene
 import online.fambrella.wear.text.inLanguage
+import online.fambrella.wear.tile.Ways
 import online.fambrella.wear.tile.familyTile
 import online.fambrella.wear.tile.tileColors
 import online.fambrella.wear.watchface.complication
@@ -89,6 +90,12 @@ class TileShots(private val glass: Glass) {
             "paused" to stateOf(Scene.PAUSED, lang),
             "sending" to fine.copy(requests = listOf(Request("r", Ask.SayOk, NOW + 1))),
             "sent" to fine.copy(notice = Notice(NoticeKind.OK_SENT, NOW)),
+            "sent-later" to fine.copy(notice = Notice(NoticeKind.OK_SENT, NOW, Samples(lang, NOW).offline)),
+            "off" to stateOf(Scene.OFF, lang),
+            "off-closed" to stateOf(Scene.CLOSED, lang),
+            "off-alert" to stateOf(Scene.OFF, lang).copy(alerts = stateOf(Scene.SOS, lang).alerts),
+            "off-sos-running" to stateOf(Scene.OFF, lang).copy(emergency = running),
+            "member-off" to stateOf(Scene.MEMBER_OFF, lang),
             "failed" to fine.copy(notice = Notice(NoticeKind.NO_PHONE, NOW)),
             "old" to stateOf(Scene.AWAY, lang),
             "alert" to stateOf(Scene.HELP, lang),
@@ -118,7 +125,7 @@ class TileShots(private val glass: Glass) {
         val images = ProtoLayoutScope()
         val words = context.inLanguage(lang).resources
         val layout = materialScopeWithResources(context, images, device, allowDynamicTheme = false, defaultColorScheme = tileColors) {
-            familyTile(state, NOW, words, ComponentName(context, "Main"))
+            familyTile(state, NOW, words, Ways(ComponentName(context, "Main"), "key"))
         }
         val drawn = TileRenderer.Builder(activity.get(), Runnable::run) {}.build()
             .inflateAsync(Layout.fromLayoutElement(layout), images.collectResources(), frame)
@@ -140,9 +147,9 @@ class TileShots(private val glass: Glass) {
         RuntimeEnvironment.setQualifiers(glass.qualifiers)
         val scenes = listOf(
             Scene.FINE to false, Scene.TROUBLE to false, Scene.SOS to false, Scene.SILENT_SOS to false, Scene.HELP to false,
-            Scene.SIGNED_OUT to false, Scene.SOS to true,
+            Scene.SIGNED_OUT to false, Scene.OFF to false, Scene.MEMBER_OFF to false, Scene.SOS to true,
         )
-        for (lang in listOf("tr", "de", "ar")) for ((scene, longNames) in scenes) {
+        for (lang in listOf("tr", "de", "ar", "fr")) for ((scene, longNames) in scenes) {
             val glance = glance(stateOf(scene, lang, longNames), NOW, context.inLanguage(lang).resources)
             for (type in listOf(ComplicationType.SHORT_TEXT, ComplicationType.LONG_TEXT, ComplicationType.RANGED_VALUE)) {
                 val wide = type == ComplicationType.LONG_TEXT

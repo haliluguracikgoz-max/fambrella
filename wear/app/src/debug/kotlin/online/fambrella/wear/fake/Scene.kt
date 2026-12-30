@@ -13,6 +13,8 @@ enum class Scene(
     val alert: (Samples.() -> Envelope)? = null,
     /** How it answers: true for "done", false for "no", null for not at all. */
     val answers: Boolean? = true,
+    /** It has no internet: it takes everything and says that it will be sent later. */
+    val offline: Boolean = false,
 ) {
     REAL("The real phone, through the Data Layer"),
     FINE("Everyone is fine"),
@@ -22,6 +24,9 @@ enum class Scene(
     QUESTION("Ayşe has asked “How are you?”", summary = { asking }),
     WONDERING("Fambrella itself has asked", summary = { wondering }),
     ALONE("Nobody else in the family yet", summary = { alone }),
+    MEMBER_OFF("Mehmet’s licence is over", summary = { memberOff }),
+    OFF("The wearer’s licence is over", summary = { off }),
+    CLOSED("The same, and an SOS would reach nobody", summary = { closed }),
 
     SOS("Alert: Ayşe calls for help", summary = { ayseCalls() }, alert = { sos() }),
     CRASH("Alert: Ayşe may have been in a crash", summary = { ayseCalls(SosKind.CRASH) }, alert = { crash() }),
@@ -46,6 +51,7 @@ enum class Scene(
     NOTHING("Connected, nothing heard yet", summary = { null }, answers = null),
     NO_APP("Fambrella is missing on the phone", Phone.NO_APP, { null }),
     SIGNED_OUT("Nobody is signed in on the phone", summary = { signedOut }),
+    OFFLINE("The phone has no internet, everything waits there", offline = true),
     MUTE("The phone never answers", answers = null),
     REFUSING("The phone always says no", answers = false),
 }

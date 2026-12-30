@@ -42,6 +42,7 @@ import online.fambrella.wear.core.Event
 import online.fambrella.wear.core.Phone
 import online.fambrella.wear.core.SosStage
 import online.fambrella.wear.core.WatchState
+import online.fambrella.wear.core.emergencyNumber
 import online.fambrella.wear.core.stage
 import online.fambrella.wear.text.body
 import online.fambrella.wear.text.reach
@@ -100,10 +101,14 @@ private fun SosCircle(hold: Hold, start: () -> Unit) {
     ) { Text(spoken, color = Ink.onLight, style = type.display) }
 }
 
-private fun PageScope.emergencyCall(state: WatchState, call: () -> Unit) = item("call") { modifier, transformation ->
-    val number = state.summary?.emergencyNumber ?: "112"
-    Pill(stringResource(R.string.call_emergency, number), call, modifier, transformation, icon = R.drawable.ic_phone)
-}
+/** [instead]: in the place of an SOS that would reach nobody. */
+internal fun PageScope.emergencyCall(state: WatchState, call: () -> Unit, instead: Boolean = false) =
+    item("call") { modifier, transformation ->
+        Pill(
+            stringResource(R.string.call_emergency, state.emergencyNumber), call, modifier, transformation,
+            if (instead) Look.emergency else Look.quiet, R.drawable.ic_phone,
+        )
+    }
 
 /**
  * What a silent SOS is, how to send it without looking, and where it ends. Once it is out nothing on this watch shows it,

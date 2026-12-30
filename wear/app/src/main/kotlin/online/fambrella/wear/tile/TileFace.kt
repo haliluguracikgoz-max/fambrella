@@ -1,6 +1,5 @@
 package online.fambrella.wear.tile
 
-import android.content.ComponentName
 import android.content.res.Resources
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -14,6 +13,7 @@ import androidx.wear.protolayout.DimensionBuilders.expand
 import androidx.wear.protolayout.LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER
 import androidx.wear.protolayout.LayoutElementBuilders.LayoutElement
 import androidx.wear.protolayout.LayoutElementBuilders.VERTICAL_ALIGN_CENTER
+import androidx.wear.protolayout.LayoutElementBuilders.VERTICAL_ALIGN_TOP
 import androidx.wear.protolayout.layout.androidImageResource
 import androidx.wear.protolayout.layout.basicImage
 import androidx.wear.protolayout.layout.box
@@ -48,6 +48,7 @@ import online.fambrella.wear.core.Phone
 import online.fambrella.wear.core.SosStage
 import online.fambrella.wear.core.WatchState
 import online.fambrella.wear.core.asker
+import online.fambrella.wear.core.emergencyNumber
 import online.fambrella.wear.core.familyStatus
 import online.fambrella.wear.core.shortName
 import online.fambrella.wear.core.someoneInDanger
@@ -59,7 +60,7 @@ import online.fambrella.wear.text.headline
 import online.fambrella.wear.text.isolate
 import online.fambrella.wear.text.reach
 import online.fambrella.wear.text.title
-import online.fambrella.wear.ui.MainActivity
+import online.fambrella.wear.ui.Tap
 import online.fambrella.wear.ui.color
 import online.fambrella.wear.ui.theme.Ink
 
@@ -78,37 +79,144 @@ internal val tileColors = ColorScheme(
 )
 
 /** One line about the family, the white button, and the red one along the edge. The same places on every day. */
-internal fun MaterialScope.familyTile(state: WatchState, now: Long, words: Resources, main: ComponentName): LayoutElement {
-    val open = clickable(ActionBuilders.launchAction(main), TileTap.APP)
+internal fun MaterialScope.familyTile(state: WatchState, now: Long, words: Resources, ways: Ways): LayoutElement {
     val emergency = state.openEmergency
-    if (state.family == null) return withoutFamily(state, words, main)
-    val head = headOf(state, words)
-    val line = lineOf(state, now, words)
-    return primaryLayout(
-        onClick = open,
-        titleSlot = {
-            val title = balanced(head.text, head.short)
-            text(title.text.layoutString, color = head.color, maxLines = 2, scalable = title.grows)
-        },
-        mainSlot = {
+    return when {
+        // Whoever calls for help is asked nothing. The tile says how far it got, whatever else may have ended in between.
+        emergency != null -> tile(Line(words.title(emergency, state.phone), Ink.sosText.tile), words, ways) { newsOf(emergency, state, words) }
+        state.off -> offTile(state, words, ways)
+        state.family == null -> withoutFamily(state, words, ways)
+        else -> {
+            val line = lineOf(state, now, words)
             // On a small watch every bit of height goes to the button.
             val height = if (deviceConfiguration.screenHeightDp < 225) expand() else dp(68f)
-            when {
-                // Whoever calls for help is asked nothing. The tile says how far it got.
-                emergency != null -> newsOf(emergency, state, words)
-                line == null -> okButton(words, height)
-                else -> column(
+            tile(headOf(state, words), words, ways) {
+                if (line == null) okButton(words, height, ways)
+                else column(
                     text(line.text.layoutString, typography = line.typography, color = line.color, maxLines = 1),
                     spacer(height = dp(5f)),
-                    okButton(words, height),
+                    okButton(words, height, ways),
                     width = expand(),
                     height = expand(),
                     horizontalAlignment = HORIZONTAL_ALIGN_CENTER,
                 )
             }
+        }
+    }
+}
+
+private fun MaterialScope.tile(head: Line, words: Resources, ways: Ways, main: MaterialScope.() -> LayoutElement): LayoutElement =
+    primaryLayout(
+        onClick = clickable(ways.app),
+        titleSlot = {
+            val title = balanced(head.text, head.short)
+            text(title.text.layoutString, color = head.color, maxLines = 2, scalable = title.grows)
         },
-        bottomSlot = { sosButton(words, main) },
+        mainSlot = main,
+        bottomSlot = { sosButton(words, ways) },
     )
+
+/**
+ * Fambrella is off on the phone. Then the call for help is the main thing, and in its place the emergency number where it would
+ * reach nobody. The words of a tile do not grow with the text size of the watch when they stand on a button.
+ */
+private fun MaterialScope.offTile(state: WatchState, words: Resources, ways: Ways): LayoutElement {
+    // Drawn for 192 dp. A larger watch gives more room to everything but the width of the letters.
+    val part = deviceConfiguration.screenHeightDp / 192f
+    val wide = deviceConfiguration.screenWidthDp
+    val concern = state.concern
+    val title =
+        if (concern == null) {
+            val short = words.getString(R.string.closed_short)
+            row(
+                *inOrder(
+                    words,
+                    protoLayoutScope.basicImage(imageResource(androidImageResource(R.drawable.ic_umbrella_off)), dp(18f), dp(18f)),
+                    spacer(width = dp(6f)),
+                    text(short.layoutString, typography = Typography.TITLE_SMALL, color = Ink.text.tile, maxLines = 1, scalable = false),
+                ),
+                verticalAlignment = VERTICAL_ALIGN_CENTER,
+            )
+        } else {
+            val said = balanced(words.headline(state), concern.name?.let { name -> words.headline(state) { name.substringBefore(' ') } }.orEmpty())
+            text(
+                said.text.layoutString, typography = Typography.TITLE_SMALL, maxLines = 2, scalable = false,
+                color = (if (state.someoneInDanger) Ink.sosText else Ink.warn).tile,
+            )
+        }
+    val open = words.getString(R.string.open_on_phone)
+    val openWidth = wide * 0.7f
+    return box(
+        column(
+            box(title, width = expand(), height = dp(54f * part), modifier = LayoutModifier.padding(0f, 18f * part, 0f, 0f), verticalAlignment = VERTICAL_ALIGN_CENTER),
+            helpButton(state, words, ways, wide * 0.87f, 78f * part),
+            box(
+                box(
+                    text(
+                        open.layoutString, typography = typeFor(open, openWidth - 20, SIZES.filterValues { it <= 14f }),
+                        color = Ink.text.tile, maxLines = 2, scalable = false,
+                    ),
+                    width = dp(openWidth),
+                    height = dp(38f * part),
+                    modifier = LayoutModifier.background(Ink.raised.tile).clip(shapes.full).padding(10f, 0f, 10f, 0f),
+                    horizontalAlignment = HORIZONTAL_ALIGN_CENTER,
+                    verticalAlignment = VERTICAL_ALIGN_CENTER,
+                ),
+                width = dp(openWidth),
+                // The finger may miss the pill a little.
+                height = dp(48f * part),
+                modifier = LayoutModifier.contentDescription(open).semanticsRole(SEMANTICS_ROLE_BUTTON).clickable(clickable(ways.to(Tap.OPEN))),
+                verticalAlignment = VERTICAL_ALIGN_CENTER,
+            ),
+            width = expand(),
+            height = expand(),
+            horizontalAlignment = HORIZONTAL_ALIGN_CENTER,
+        ),
+        width = expand(),
+        height = expand(),
+        modifier = LayoutModifier.clickable(clickable(ways.app)),
+        verticalAlignment = VERTICAL_ALIGN_TOP,
+    )
+}
+
+/** Leads to the page where the button has to be held, or calls the emergency number where an SOS would reach nobody. */
+private fun MaterialScope.helpButton(state: WatchState, words: Resources, ways: Ways, width: Float, height: Float): LayoutElement {
+    val works = state.sosWorks
+    val label = words.getString(if (works) R.string.sos else R.string.call_emergency, state.emergencyNumber)
+    val inside =
+        if (works) text(label.layoutString, typography = Typography.DISPLAY_SMALL, color = Ink.onLight.tile, scalable = false)
+        else {
+            val room = width - 28 - 34
+            val sizes = SIZES.filterValues { it <= 18f }
+            val (type, said) = sizes.entries.firstNotNullOfOrNull { (type, size) ->
+                balanced(label, size = size, room = room, large = 1f).takeIf { it.grows }?.let { type to it.text }
+            } ?: (Typography.LABEL_SMALL to label)
+            row(
+                *inOrder(
+                    words,
+                    protoLayoutScope.basicImage(imageResource(androidImageResource(R.drawable.ic_phone_on_light)), dp(26f), dp(26f)),
+                    spacer(width = dp(8f)),
+                    text(said.layoutString, typography = type, color = Ink.onLight.tile, maxLines = 2, scalable = false),
+                ),
+                verticalAlignment = VERTICAL_ALIGN_CENTER,
+            )
+        }
+    return box(
+        inside,
+        width = dp(width),
+        height = dp(height),
+        modifier = LayoutModifier.contentDescription(if (works) words.getString(R.string.spoken_open_sos) else label)
+            .semanticsRole(SEMANTICS_ROLE_BUTTON).clickable(clickable(if (works) ways.sos else ways.to(Tap.CALL)))
+            .background(Ink.sos.tile).clip(shapes.full).padding(14f, 0f, 14f, 0f),
+        horizontalAlignment = HORIZONTAL_ALIGN_CENTER,
+        verticalAlignment = VERTICAL_ALIGN_CENTER,
+    )
+}
+
+/** The watch draws a row in the direction of its own language, which need not be the one of the words. */
+private fun inOrder(words: Resources, vararg parts: LayoutElement): Array<LayoutElement> {
+    val mirrored = words.configuration.layoutDirection != Resources.getSystem().configuration.layoutDirection
+    return (if (mirrored) parts.reversed() else parts.toList()).toTypedArray()
 }
 
 private class Line(
@@ -121,12 +229,10 @@ private class Line(
 
 private fun headOf(state: WatchState, words: Resources): Line {
     val question = state.question
-    val emergency = state.openEmergency
     val concern = state.concern
     val family = checkNotNull(state.family)
     val worst = family.familyStatus().attention.firstOrNull()
     return when {
-        emergency != null -> Line(words.title(emergency, state.phone), Ink.sosText.tile)
         question?.asker != null && !state.someoneInDanger -> {
             val name = question.asker.orEmpty()
             fun asks(who: String) = words.getString(R.string.alert_checkin, isolate(who))
@@ -203,8 +309,8 @@ private fun MaterialScope.balanced(
     vararg texts: String,
     size: Float = TITLE,
     room: Float = deviceConfiguration.screenWidthDp * 0.71f,
+    large: Float = deviceConfiguration.fontScale,
 ): Fit {
-    val large = deviceConfiguration.fontScale
     for (scale in setOf(large, 1f)) for (text in texts) {
         fun width(part: String) = widthOf(part, size) * scale
         if (width(text) <= room) return Fit(text, scale == large)
@@ -228,13 +334,15 @@ private fun MaterialScope.lineOf(state: WatchState, now: Long, words: Resources)
     val stale = state.staleSince(now)
     return when {
         state.sayingOk -> Line(words.getString(R.string.tile_sending), Ink.soft.tile)
+        // The phone has it and says that it still waits. The page has shown the whole sentence, here there is no room for one.
+        notice?.kind == NoticeKind.OK_SENT && !notice.told -> Line(words.getString(R.string.tile_sending), Ink.soft.tile)
         notice?.kind == NoticeKind.OK_SENT -> {
             // "Ailen iyi olduğunu biliyor" where there is room for it, otherwise just "Haber verildi".
             val whole = words.getString(R.string.done_ok)
             val fits = widthOf(whole, 12f) * deviceConfiguration.fontScale <= mainWidth
             Line(if (fits) whole else words.getString(R.string.done_answered), Ink.safe.tile)
         }
-        notice != null && !notice.good -> Line(words.getString(R.string.tile_failed), Ink.warn.tile)
+        notice != null && !notice.good && notice.kind != NoticeKind.NO_SOS -> Line(words.getString(R.string.tile_failed), Ink.warn.tile)
         // Without who is asking, which has to make room for an emergency, the question would be a riddle.
         state.question != null && !state.someoneInDanger -> {
             val asked = if (state.question?.asker != null) R.string.how_are_you else R.string.are_you_ok
@@ -263,38 +371,38 @@ private val SIZES = linkedMapOf(
     Typography.LABEL_MEDIUM to 15f, Typography.TITLE_SMALL to 14f, Typography.LABEL_SMALL to 13f,
 )
 
-private fun MaterialScope.okButton(words: Resources, height: ContainerDimension): LayoutElement {
+/** Opens the app, which sends it and shows what became of it: only that is certain to be a touch, and only once. */
+private fun MaterialScope.okButton(words: Resources, height: ContainerDimension, ways: Ways): LayoutElement {
     val ok = words.getString(R.string.ok)
-    val parts = listOf(
-        protoLayoutScope.basicImage(imageResource(androidImageResource(R.drawable.umbrella_on_light)), dp(30f), dp(30f)),
-        spacer(width = dp(9f)),
-        text(ok.layoutString, typography = typeFor(ok, mainWidth - 24 - 39), color = Ink.onLight.tile, scalable = false),
-    )
-    // The watch draws a row in the direction of its own language, which need not be the one of the words.
-    val mirrored = words.configuration.layoutDirection != Resources.getSystem().configuration.layoutDirection
     return box(
-        row(*(if (mirrored) parts.reversed() else parts).toTypedArray(), verticalAlignment = VERTICAL_ALIGN_CENTER),
+        row(
+            *inOrder(
+                words,
+                protoLayoutScope.basicImage(imageResource(androidImageResource(R.drawable.umbrella_on_light)), dp(30f), dp(30f)),
+                spacer(width = dp(9f)),
+                text(ok.layoutString, typography = typeFor(ok, mainWidth - 24 - 39), color = Ink.onLight.tile, scalable = false),
+            ),
+            verticalAlignment = VERTICAL_ALIGN_CENTER,
+        ),
         width = expand(),
         height = height,
         modifier = LayoutModifier.contentDescription(ok).semanticsRole(SEMANTICS_ROLE_BUTTON)
-            .clickable(clickable(id = TileTap.OK)).background(Ink.text.tile).clip(shapes.full),
+            .clickable(clickable(ways.to(Tap.OK))).background(Ink.text.tile).clip(shapes.full),
         horizontalAlignment = HORIZONTAL_ALIGN_CENTER,
         verticalAlignment = VERTICAL_ALIGN_CENTER,
     )
 }
 
 /** Leads to the page where the button has to be held. A tile is touched by accident too easily to send anything itself. */
-private fun MaterialScope.sosButton(words: Resources, main: ComponentName): LayoutElement {
-    val extra = mapOf(MainActivity.EXTRA_SOS to ActionBuilders.booleanExtra(true))
-    return textEdgeButton(
-        onClick = clickable(ActionBuilders.launchAction(main, extra), TileTap.SOS),
+private fun MaterialScope.sosButton(words: Resources, ways: Ways): LayoutElement =
+    textEdgeButton(
+        onClick = clickable(ways.sos),
         modifier = LayoutModifier.contentDescription(words.getString(R.string.spoken_open_sos)),
         colors = ButtonColors(Ink.sos.tile, Ink.onLight.tile, Ink.onLight.tile, Ink.onLight.tile),
     ) { text(words.getString(R.string.sos).layoutString) }
-}
 
 /** Signed out, not installed, or nothing heard from the phone yet: what is missing, and the button that helps. */
-private fun MaterialScope.withoutFamily(state: WatchState, words: Resources, main: ComponentName): LayoutElement {
+private fun MaterialScope.withoutFamily(state: WatchState, words: Resources, ways: Ways): LayoutElement {
     val installed = state.phone != Phone.NO_APP
     val message = when {
         state.signedOut -> R.string.signed_out_title
@@ -303,8 +411,8 @@ private fun MaterialScope.withoutFamily(state: WatchState, words: Resources, mai
         else -> R.string.loading
     }
     val help = when {
-        state.signedOut -> phoneButton(words.getString(R.string.open_on_phone), TileTap.OPEN_ON_PHONE)
-        !installed -> phoneButton(words.getString(R.string.no_app_button), TileTap.INSTALL)
+        state.signedOut -> phoneButton(words.getString(R.string.open_on_phone), ways.to(Tap.OPEN))
+        !installed -> phoneButton(words.getString(R.string.no_app_button), ways.to(Tap.INSTALL))
         else -> null
     }
     // Arabic letters are taller: with the usual size the button below them would lose its lower edge on a small watch.
@@ -322,18 +430,18 @@ private fun MaterialScope.withoutFamily(state: WatchState, words: Resources, mai
         horizontalAlignment = HORIZONTAL_ALIGN_CENTER,
     )
     return primaryLayout(
-        onClick = clickable(ActionBuilders.launchAction(main), TileTap.APP),
+        onClick = clickable(ways.app),
         titleSlot = { text(words.getString(R.string.app_name).layoutString, color = Ink.soft.tile) },
         mainSlot = {
             if (help == null) text
             else column(text, spacer(height = dp(if (tall) 4f else 8f)), help, width = expand(), horizontalAlignment = HORIZONTAL_ALIGN_CENTER)
         },
         // Without a family there is nobody to call for help. While only the phone is missing, there may be.
-        bottomSlot = if (help == null) ({ sosButton(words, main) }) else null,
+        bottomSlot = if (help == null) ({ sosButton(words, ways) }) else null,
     )
 }
 
-private fun MaterialScope.phoneButton(label: String, tap: String): LayoutElement =
+private fun MaterialScope.phoneButton(label: String, tap: ActionBuilders.Action): LayoutElement =
     box(
         text(
             label.layoutString, color = Ink.onLight.tile, maxLines = 2, scalable = false,
@@ -342,7 +450,7 @@ private fun MaterialScope.phoneButton(label: String, tap: String): LayoutElement
         width = expand(),
         height = dp(50f),
         modifier = LayoutModifier.contentDescription(label).semanticsRole(SEMANTICS_ROLE_BUTTON)
-            .clickable(clickable(id = tap)).background(Ink.text.tile).clip(shapes.full).padding(14f, 0f, 14f, 0f),
+            .clickable(clickable(tap)).background(Ink.text.tile).clip(shapes.full).padding(14f, 0f, 14f, 0f),
         horizontalAlignment = HORIZONTAL_ALIGN_CENTER,
         verticalAlignment = VERTICAL_ALIGN_CENTER,
     )

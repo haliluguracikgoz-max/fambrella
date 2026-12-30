@@ -104,7 +104,12 @@ private val HYPHENATED = Regex("\\p{L}+(-\\p{L}+)+")
 internal fun String.breakable(): String =
     replace(HYPHENATED) { if (it.value.length > 12) it.value.replace("-", "-\u200B") else it.value }
 
-/** The same, and where nothing helps [otherwise]: the full size, with the long words split at a hyphen. */
+private val SENTENCE = Regex("(?<=\\p{L}{3}[.!?؟]) (?=\\S)")
+
+/** Every sentence on a line of its own. On the round glass "Em" at the end of a line reads like a mistake. */
+internal fun String.bySentence(): String = replace(SENTENCE, "\n")
+
+/** [style] made smaller where that helps, and where nothing helps [otherwise]: the full size, with the long words split at a hyphen. */
 @Composable
 fun fitted(
     text: String,

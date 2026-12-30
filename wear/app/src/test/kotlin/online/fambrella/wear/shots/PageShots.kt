@@ -46,7 +46,10 @@ import online.fambrella.wear.ui.HoldPage
 import online.fambrella.wear.ui.HomePage
 import online.fambrella.wear.ui.LivePage
 import online.fambrella.wear.ui.NoFamilyPage
+import online.fambrella.wear.ui.NoSosPage
 import online.fambrella.wear.ui.NoticePage
+import online.fambrella.wear.ui.OffPage
+import online.fambrella.wear.ui.PassingPage
 import online.fambrella.wear.ui.PersonPage
 import online.fambrella.wear.ui.SilentPage
 import online.fambrella.wear.ui.SosPage
@@ -158,6 +161,10 @@ class PageShots(private val glass: Glass) {
             NoFamilyPage(stateOf(scene, lang), waited, remember { Hold {} }, {}, {}, {}, {})
         }
 
+        fun off(name: String, state: WatchState, views: Int = 2, allow: Boolean = false) = Shot("off-$name", views) {
+            OffPage(state, NOW, remember { Hold {} }, {}, {}, {}, {}, if (allow) ({}) else null)
+        }
+
         fun alert(name: String, state: WatchState, views: Int = 1) = Shot("alert-$name", views) {
             AlertPage(state.alerts.first(), state, NOW + 18_000, {}, {})
         }
@@ -198,6 +205,8 @@ class PageShots(private val glass: Glass) {
             home("question-auto", stateOf(Scene.WONDERING, lang)),
             home("sos-other", stateOf(Scene.SOS, lang)),
             home("paused", stateOf(Scene.PAUSED, lang), 3),
+            home("member-off", stateOf(Scene.MEMBER_OFF, lang), 3),
+            home("silent-other", stateOf(Scene.SILENT_SOS, lang), 2),
             home("my-pause", stateOf(Scene.MY_PAUSE, lang)),
             home("away", away, 2),
             home("old", stateOf(Scene.OLD, lang)),
@@ -211,6 +220,7 @@ class PageShots(private val glass: Glass) {
             person("fine", fine, "m-mehmet"),
             person("off", trouble, "m-can"),
             person("paused", stateOf(Scene.PAUSED, lang), "m-mehmet"),
+            person("licence", stateOf(Scene.MEMBER_OFF, lang), "m-mehmet"),
             person("sos", stateOf(Scene.SOS, lang), "m-ayse"),
             person("silent", stateOf(Scene.SILENT_SOS, lang), "m-ayse"),
             Shot("sos", 3) { SosPage(fine, remember { Hold {} }, {}, {}, {}) },
@@ -234,11 +244,18 @@ class PageShots(private val glass: Glass) {
             nobody("waiting", Scene.NOTHING),
             nobody("no-data", Scene.NOTHING, waited = true, views = 2),
             nobody("away", Scene.AWAY_NEW, views = 2),
+            off("plain", stateOf(Scene.OFF, lang)),
+            off("closed", stateOf(Scene.CLOSED, lang), 3),
+            off("away", stateOf(Scene.OFF, lang).copy(phone = Phone.AWAY), 3, allow = true),
+            off("alert", stateOf(Scene.OFF, lang).copy(alerts = stateOf(Scene.SOS, lang).alerts)),
+            off("sos-running", stateOf(Scene.CLOSED, lang).copy(emergency = reached(4))),
+            Shot("no-sos", 2) { NoSosPage(stateOf(Scene.CLOSED, lang)) {} },
             Shot("allow", 2) { AllowPage {} },
             alert("sos", stateOf(Scene.SOS, lang), 2),
             alert("crash", stateOf(Scene.CRASH, lang), 2),
             alert("sos-silent", stateOf(Scene.SILENT_SOS, lang), 3),
             alert("sos-coming", stateOf(Scene.SOS, lang).run { copy(alerts = alerts.map { it.copy(coming = true) }) }),
+            alert("sos-coming-later", stateOf(Scene.SOS, lang).run { copy(alerts = alerts.map { it.copy(coming = true, note = samples.offline) }) }),
             alert("siren", stateOf(Scene.SIREN, lang)),
             alert("siren-failed", stateOf(Scene.SIREN, lang).run { copy(alerts = alerts.map { it.copy(problem = Problem(NoticeKind.NO_PHONE)) }) }),
             alert("checkin", stateOf(Scene.CHECKIN, lang), 2),
@@ -257,6 +274,8 @@ class PageShots(private val glass: Glass) {
             alert("ended", stateOf(Scene.ENDED, lang), 2),
             alert("gone", goneWithoutAWord(lang)),
         ) + NoticeKind.entries.map(::notice) + listOf(
+            Shot("notice-later", alone = true) { NoticePage(Notice(NoticeKind.OK_SENT, NOW, samples.offline)) {} },
+            Shot("passing", alone = true) { PassingPage(sending = true) },
             Shot("ambient", alone = true) {
                 val state = fine.copy(emergency = reached(4))
                 AmbientPage(androidx.compose.ui.platform.LocalResources.current.title(state.emergency!!, state.phone), NOW)

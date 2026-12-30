@@ -36,19 +36,26 @@ import online.fambrella.wear.ui.theme.type
 fun PersonPage(member: Member, state: WatchState, now: Long, on: (Event) -> Unit) {
     val res = LocalResources.current
     val sos = member.state == MemberState.SOS
+    val paused = member.state == MemberState.PAUSED
     val emergency = state.family?.sos.orEmpty().find { it.memberId == member.memberId }
     // Neither a call nor a question may reach somebody who called for help in secret.
     val secret = member.memberId in state.hiding
     val calls = sos || secret || state.alerts.any { it.kind == AlertKind.SOS && it.memberId == member.memberId }
-    val trouble = res.trouble(member, listOfNotNull(emergency))
+    val trouble = res.trouble(member)
     // Whoever calls for help is not asked how they are, and whoever has switched everything off does not hear it.
-    val askable = !calls && member.state != MemberState.PAUSED
+    val askable = !calls && !paused
     val number = member.phone?.takeUnless { secret }
     // The wearer may be in two families, and the phone may be showing the other one.
     val family = state.family?.familyId?.let { "?family=$it" }.orEmpty()
     val link = (if (emergency != null) "fambrella://sos/${emergency.sosId}" else "fambrella://member/${member.memberId}") + family
+    val face = @Composable {
+        Face(
+            member.memberId, member.name, member.colorIndex, 44.dp, dimmed = paused, ring = if (sos) Ink.sos else null,
+            badge = if (paused) sign(member.state) else null, badgeColor = signColor(member.state),
+        )
+    }
     Page {
-        text("who", picture = { Face(member.memberId, member.name, member.colorIndex, 44.dp, ring = if (sos) Ink.sos else null) }) {
+        text("who", picture = face) {
             // A long name takes the whole line, and the battery goes below it.
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -58,7 +65,7 @@ fun PersonPage(member: Member, state: WatchState, now: Long, on: (Event) -> Unit
                 Charge(member, sign = true)
             }
             if (trouble != null) Sign(sign(member.state)!!, trouble, if (sos) Ink.sosText else Ink.warn)
-            if (secret) Title(stringResource(R.string.alert_silent_title), Modifier.padding(vertical = 2.dp), type.label, Ink.sosText)
+            if (secret) Title(stringResource(R.string.alert_silent_title), Modifier.padding(vertical = 2.dp), type.label)
             res.whereabouts(member, state.knownUntil(now))?.let { Body(it, style = type.caption) }
         }
         if (askable) {

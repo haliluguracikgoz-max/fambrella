@@ -98,6 +98,12 @@
     <string name="signed_out_title">Sign in on your phone</string>
     <string name="signed_out_body">Then you’ll see your family here.</string>
     <string name="open_on_phone">Open on phone</string>
+    <!-- The licence is over. The page, then in one word on the tile. The same words as on the phone's own widget. -->
+    <string name="closed_title">Fambrella is off</string>
+    <string name="closed_short">Off</string>
+    <string name="closed_unseen">Your family can’t\u00A0see\u00A0you</string>
+    <!-- Where an SOS would reach nobody -->
+    <string name="no_sos">SOS does not\u00A0work. In an emergency, call\u00A0<xliff:g id="number" example="112">%1$s</xliff:g></string>
     <string name="call_from_phone">Call on phone</string>
 
     <!-- Alerts are not allowed on this watch -->

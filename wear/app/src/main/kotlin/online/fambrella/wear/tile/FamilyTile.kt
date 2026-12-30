@@ -1,6 +1,8 @@
 package online.fambrella.wear.tile
 
 import android.content.ComponentName
+import androidx.wear.protolayout.ActionBuilders
+import androidx.wear.protolayout.ActionBuilders.Action
 import androidx.wear.protolayout.material3.MaterialScope
 import androidx.wear.tiles.Material3TileService
 import androidx.wear.tiles.RequestBuilders.TileRequest
@@ -9,38 +11,28 @@ import androidx.wear.tiles.tile
 import androidx.wear.tiles.timeline
 import androidx.wear.tiles.timelineEntry
 import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import online.fambrella.wear.app
-import online.fambrella.wear.core.Ask
-import online.fambrella.wear.core.Event
 import online.fambrella.wear.core.STALE_AFTER
 import online.fambrella.wear.core.WatchState
 import online.fambrella.wear.core.staleSince
 import online.fambrella.wear.core.updatedAt
-import online.fambrella.wear.openStoreOnPhone
 import online.fambrella.wear.text.inLanguage
 import online.fambrella.wear.ui.MainActivity
+import online.fambrella.wear.ui.Tap
 
 /** The family at a glance, "İyiyim" with one tap, and the way to the SOS. */
 class FamilyTile : Material3TileService(allowDynamicTheme = false, defaultColorScheme = tileColors) {
 
+    /**
+     * Only draws. What was tapped last also comes along with every request, but nobody promises that it comes only once, and an
+     * "İyiyim" that nobody pressed must never go out. So every tap leads through the app, see [Tap].
+     */
     override suspend fun MaterialScope.tileResponse(requestParams: TileRequest): Tile {
-        val core = app.core
-        when (requestParams.currentState.lastClickableId) {
-            TileTap.OK -> {
-                core.on(if (core.state.value.question != null) Event.AnswerQuestion(help = false) else Event.SayOk)
-                // Mostly the answer is there at once, and the tile need not say "Gönderiliyor" at all.
-                withTimeoutOrNull(QUICK) { core.state.first { !it.sayingOk } }
-            }
-            TileTap.OPEN_ON_PHONE -> core.on(Event.Open("fambrella://home"))
-            TileTap.INSTALL -> openStoreOnPhone(this@FamilyTile)
-        }
-        val state = core.state.value
-        val now = System.currentTimeMillis()
+        val state = app.core.state.value
+        val now = app.time()
         val words = this@FamilyTile.inLanguage(state.summary?.lang).resources
-        val main = ComponentName(this@FamilyTile, MainActivity::class.java)
-        val layout = familyTile(state, now, words, main)
+        val ways = Ways(ComponentName(this@FamilyTile, MainActivity::class.java), Tap.key(this@FamilyTile))
+        val layout = familyTile(state, now, words, ways)
         // Older watches ask for the pictures of a tile separately, and get none when it has no version of its own.
         return tile(timeline(timelineEntry(layout)), freshness = freshFor(state, now).milliseconds, resourcesVersion = "1")
     }
@@ -54,19 +46,13 @@ class FamilyTile : Material3TileService(allowDynamicTheme = false, defaultColorS
             else -> 30 * 60_000
         }
     }
-
-    private companion object {
-        const val QUICK = 900L
-    }
 }
 
-/** What a tap on the tile can ask for. The system hands the word back with the next request. */
-object TileTap {
-    const val OK = "ok"
-    const val OPEN_ON_PHONE = "open"
-    const val INSTALL = "install"
-    const val APP = "app"
-    const val SOS = "sos"
-}
+/** Where the buttons of the tile lead: into the app, each with what was tapped. */
+internal class Ways(private val main: ComponentName, private val key: String) {
+    val app: Action get() = ActionBuilders.launchAction(main)
+    val sos: Action get() = ActionBuilders.launchAction(main, mapOf(MainActivity.EXTRA_SOS to ActionBuilders.booleanExtra(true)))
 
-internal val WatchState.sayingOk: Boolean get() = isBusy { it == Ask.SayOk || it is Ask.AnswerQuestion }
+    fun to(tap: Tap): Action =
+        ActionBuilders.launchAction(main, mapOf(Tap.WHAT to ActionBuilders.stringExtra(tap.name), Tap.KEY to ActionBuilders.stringExtra(key)))
+}

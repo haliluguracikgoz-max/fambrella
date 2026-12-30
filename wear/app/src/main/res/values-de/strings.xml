@@ -79,6 +79,10 @@
     <string name="signed_out_title">Melde dich am Handy an</string>
     <string name="signed_out_body">Dann siehst du hier deine Familie.</string>
     <string name="open_on_phone">Am Handy öffnen</string>
+    <string name="closed_title">Fambrella ist aus</string>
+    <string name="closed_short">Aus</string>
+    <string name="closed_unseen">Deine Familie sieht dich\u00A0nicht</string>
+    <string name="no_sos">SOS geht\u00A0nicht. Ruf im Notfall die\u00A0<xliff:g id="number" example="112">%1$s</xliff:g>\u00A0an</string>
     <string name="call_from_phone">Vom Handy anrufen</string>
 
     <string name="allow_title">Meldungen sind aus</string>

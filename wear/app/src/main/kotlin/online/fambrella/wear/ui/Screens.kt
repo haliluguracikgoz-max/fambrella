@@ -37,7 +37,7 @@ import online.fambrella.wear.app
 import online.fambrella.wear.core.AlertKind
 import online.fambrella.wear.core.Event
 import online.fambrella.wear.core.Phone
-import online.fambrella.wear.core.WatchState
+import online.fambrella.wear.core.emergencyNumber
 import online.fambrella.wear.core.updatedAt
 import online.fambrella.wear.phone.Faces
 import online.fambrella.wear.text.title
@@ -68,14 +68,23 @@ interface Outside {
     fun callEmergency(number: String)
     fun openAppOnPhone()
     fun openAlert(key: String)
+
+    /** A tap on the tile has opened the app, and more has come of it: it no longer closes by itself. */
+    fun stay()
+
+    /** Or nothing has, and it goes again. */
+    fun leave()
 }
 
 /** Older than this, the watch asks the phone for news as soon as somebody looks. */
 private const val REFRESH_AFTER = 2 * 60_000L
 
-/** The app as the wearer walks through it. [sosWanted] counts how often the SOS page was asked for from outside. */
+/**
+ * The app as the wearer walks through it. [sosWanted] counts how often the SOS page was asked for from outside. [passing]: a tap
+ * on the tile has opened it, only to show what becomes of that.
+ */
 @Composable
-fun Screens(app: WatchApp, outside: Outside, sosWanted: Int) {
+fun Screens(app: WatchApp, outside: Outside, sosWanted: Int, passing: Boolean = false) {
     val state by app.core.state.collectAsStateWithLifecycle()
     val photos by app.faces.all.collectAsStateWithLifecycle()
     val now by rememberNow()
@@ -92,14 +101,19 @@ fun Screens(app: WatchApp, outside: Outside, sosWanted: Int) {
             Unit
         }
     }
-    val callEmergency = { outside.callEmergency(state.summary?.emergencyNumber ?: "112") }
+    val callEmergency = { outside.callEmergency(state.emergencyNumber) }
     fun open(way: String) = nav.navigate(way) { launchSingleTop = true }
 
     WhileVisible(app, round) { waited = it }
     LaunchedEffect(sosWanted) { if (sosWanted > 0) open(Way.SOS) }
     FollowSos(state.openEmergency != null, nav)
-    LaunchedEffect(state.family != null) {
-        if (state.family != null && !outside.notificationsAllowed && outside.offerAlertsOnce()) open(Way.ALLOW)
+    LaunchedEffect(state.family != null, passing) {
+        if (!passing && state.family != null && !outside.notificationsAllowed && outside.offerAlertsOnce()) open(Way.ALLOW)
+    }
+    if (passing) {
+        LaunchedEffect(state.asking, state.notice, state.openEmergency != null) {
+            if (state.openEmergency != null) outside.stay() else if (!state.asking && state.notice == null) outside.leave()
+        }
     }
 
     FambrellaTheme(state.summary?.lang) {
@@ -110,7 +124,10 @@ fun Screens(app: WatchApp, outside: Outside, sosWanted: Int) {
                         SwipeDismissableNavHost(nav, startDestination = Way.HOME) {
                             composable(Way.HOME) {
                                 val openSos = { open(Way.SOS) }
-                                if (state.family != null) {
+                                val openAllow = if (outside.notificationsAllowed) null else ({ open(Way.ALLOW) })
+                                if (state.off) {
+                                    OffPage(state, now, hold, on, openSos, outside::openAlert, callEmergency, openAllow)
+                                } else if (state.family != null) {
                                     HomePage(
                                         state, now, hold, on,
                                         openPerson = { id ->
@@ -120,7 +137,7 @@ fun Screens(app: WatchApp, outside: Outside, sosWanted: Int) {
                                         },
                                         openSos = openSos,
                                         openAlert = outside::openAlert,
-                                        openAllow = if (outside.notificationsAllowed) null else ({ open(Way.ALLOW) }),
+                                        openAllow = openAllow,
                                     )
                                 } else {
                                     NoFamilyPage(state, waited, hold, on, openSos, outside::openAppOnPhone) { round++ }
@@ -129,11 +146,15 @@ fun Screens(app: WatchApp, outside: Outside, sosWanted: Int) {
                             composable("${Way.PERSON}/{id}") { entry ->
                                 val member = state.family?.members?.find { it.memberId == entry.arguments?.getString("id") }
                                 if (member != null) PersonPage(member, state, now, on)
+                                // They have left the family, or the watch no longer knows any.
+                                LaunchedEffect(member == null) { if (member == null) nav.popBackStack(Way.HOME, inclusive = false) }
                             }
                             composable(Way.SOS) {
                                 if (state.openEmergency != null) {
                                     val onPhone = { state.openEmergency?.let { on(Event.Open("fambrella://sos/${it.id}")) } ?: Unit }
                                     LivePage(state, outside.canEndSos, { open("${Way.END}/$it") }, onPhone, callEmergency)
+                                } else if (!state.sosWorks) {
+                                    NoSosPage(state, callEmergency)
                                 } else {
                                     SosPage(state, hold, on, { open(Way.SILENT) }, callEmergency)
                                 }
@@ -155,6 +176,7 @@ fun Screens(app: WatchApp, outside: Outside, sosWanted: Int) {
                             }
                         }
                     }
+                    if (passing) PassingPage(state.asking)
                     HoldOverlay(hold)
                     NoticeOverlay(state.notice) { on(Event.NoticeRead) }
                 }

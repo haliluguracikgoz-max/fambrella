@@ -149,7 +149,10 @@ open class WatchApp : Application() {
         stayAwake(before, after)
         SosService.update(this, before, after)
         if (Reducer.nextDuty(before) != Reducer.nextDuty(after)) Wakeup.plan(this, after)
-        if (glance(before) != glance(after)) {
+        // Nothing on the wrist may change in the second in which the wearer calls for help in secret, or in which that ends. The
+        // next ordinary news brings what is new.
+        val secretly = before.silentRunning != after.silentRunning
+        if (!secretly && glance(before) != glance(after)) {
             TileService.getUpdater(this).requestUpdate(FamilyTile::class.java)
             ComplicationDataSourceUpdateRequester.create(this, ComponentName(this, FamilyComplication::class.java)).requestUpdateAll()
         }
@@ -176,11 +179,16 @@ open class WatchApp : Application() {
         if (after.waits()) awake.acquire(3 * 60_000L) else if (awake.isHeld) awake.release()
     }
 
-    /** What tile and watch face show. Drawing them anew costs battery, and most news is about places and batteries. */
+    /**
+     * What tile and watch face show. Drawing them anew costs battery, and most news is about places and batteries. That
+     * somebody calls in secret is not in here either: a tile that changes in that very moment would tell.
+     */
     private fun glance(state: WatchState): List<Any?> = listOf(
-        state.summary?.run { listOf(signedIn, lang, meId, sos, members.map { Triple(it.memberId, it.name, it.state) }) },
+        state.summary?.run {
+            listOf(signedIn, off, alarms, lang, emergencyNumber.takeIf { off }, meId, members.map { Triple(it.memberId, it.name, it.state) })
+        },
         state.openEmergency?.run { listOf(stage(state.phone), people, refusal) },
-        state.staleSince(time()), state.question, state.phone, state.requests.map { it.ask }, state.notice, state.concern,
+        state.staleSince(time()), state.question, state.phone, state.sayingOk, state.notice, state.concern,
     )
 
     private inner class Front : ActivityLifecycleCallbacks {

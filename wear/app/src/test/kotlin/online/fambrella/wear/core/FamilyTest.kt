@@ -3,6 +3,7 @@ package online.fambrella.wear.core
 import online.fambrella.watchlink.Member
 import online.fambrella.watchlink.MemberState
 import online.fambrella.watchlink.Question
+import online.fambrella.watchlink.SosKind
 import online.fambrella.watchlink.Summary
 import online.fambrella.watchlink.toIso
 import org.junit.Assert.assertEquals
@@ -50,7 +51,16 @@ class FamilyTest {
         assertFalse(status.allFine)
         assertTrue(status.attention.isEmpty())
         assertEquals(1, status.fine)
-        assertEquals(1, status.known)
+        assertEquals("one of two, not all of those one knows of", 2, status.known)
+    }
+
+    @Test fun `what a tap opens on the phone`() {
+        assertEquals("fambrella://home", WatchState(summary = family(MemberState.OK)).phonePage)
+        assertEquals("fambrella://home", WatchState(summary = Summary("2026-12-30T09:00:00Z", signedIn = false)).phonePage)
+        val off = WatchState(summary = Summary("2026-12-30T09:00:00Z", emergencyNumber = "911", off = true))
+        assertEquals("fambrella://licence", off.phonePage)
+        assertEquals("911", off.emergencyNumber)
+        assertEquals("112", WatchState().emergencyNumber)
     }
 
     @Test fun `a short name is the first word, unless that could be two people`() {
@@ -72,9 +82,15 @@ class FamilyTest {
         assertNull(fine.concern)
         assertFalse(fine.someoneInDanger)
         for (kind in listOf(AlertKind.SOS, AlertKind.HELP)) assertTrue(fine.copy(alerts = listOf(alert(kind, "m0"))).someoneInDanger)
-        val closed = fine.copy(alerts = listOf(alert(AlertKind.SOS_CLOSED, "m0")))
+        val over = alert(AlertKind.SOS_CLOSED, "m0").copy(sosKind = SosKind.SOS)
+        val closed = fine.copy(alerts = listOf(over))
         assertEquals("m0", closed.concern?.memberId)
         assertFalse("but nobody has said that they are safe", closed.someoneInDanger)
+        for (kind in listOf(null, SosKind.SILENT)) {
+            val secret = fine.copy(alerts = listOf(over.copy(sosKind = kind)))
+            assertNull("it may have been a silent one, so not at a glance", secret.concern)
+            assertEquals("m0", secret.worry?.memberId)
+        }
         for (harmless in listOf(alert(AlertKind.SIREN, "m0"), alert(AlertKind.SOS_OVER, "m0"), alert(AlertKind.SOS_CLOSED, "me"))) {
             assertNull(fine.copy(alerts = listOf(harmless)).concern)
         }

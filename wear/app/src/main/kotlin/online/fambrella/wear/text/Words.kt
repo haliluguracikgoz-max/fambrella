@@ -10,8 +10,6 @@ import online.fambrella.watchlink.Battery
 import online.fambrella.watchlink.Member
 import online.fambrella.watchlink.MemberState
 import online.fambrella.watchlink.Reach
-import online.fambrella.watchlink.Sos
-import online.fambrella.watchlink.SosKind
 import online.fambrella.watchlink.toMillis
 import online.fambrella.wear.R
 import online.fambrella.wear.core.Alert
@@ -45,25 +43,23 @@ fun isolate(name: String): String = "\u2068$name\u2069"
 
 // ---- the family ----
 
-/** What is wrong, or null when nothing is. */
-fun Resources.trouble(member: Member, sos: List<Sos> = emptyList()): String? =
+/** What is wrong, or null when nothing is. A silent SOS is never in here: to the eye that person's day goes on as before. */
+fun Resources.trouble(member: Member): String? =
     when (member.state) {
-        MemberState.SOS -> {
-            val silent = sos.any { it.memberId == member.memberId && it.kind == SosKind.SILENT }
-            getString(if (silent) R.string.state_sos_silent else R.string.state_sos)
-        }
+        MemberState.SOS -> getString(R.string.state_sos)
         MemberState.UNREACHABLE -> getString(R.string.state_unreachable)
         MemberState.OFF -> getString(R.string.state_phone_off)
         MemberState.LOW_BATTERY -> getString(R.string.state_low_battery)
         MemberState.OK, MemberState.HIDDEN, MemberState.PAUSED, MemberState.UNKNOWN -> null
     }
 
-/** "Ev, 2 saattir", or what else is known: protection or location off, the place alone, when last heard. */
+/** "Ev, 2 saattir", or what else is known: Fambrella, protection or location off, the place alone, when last heard. */
 fun Resources.whereabouts(member: Member, now: Long): String? {
     val place = member.placeName
     val since = member.since?.toMillis()
     return when {
-        member.state == MemberState.PAUSED -> getString(R.string.state_paused)
+        // Why it is off is nobody else's business.
+        member.state == MemberState.PAUSED -> getString(if (member.off) R.string.closed_title else R.string.state_paused)
         member.state == MemberState.HIDDEN -> getString(R.string.state_hidden)
         place != null && since != null -> getString(R.string.place_since, isolate(place), since(span(since, now)))
         place != null -> place
@@ -97,14 +93,16 @@ fun Resources.spoken(battery: Battery): String =
 
 /** A line for the tile and the watch face: "Herkes iyi", "Can: Telefon kapalı", "Aile". [name] can make a name shorter. */
 fun Resources.headline(state: WatchState, name: (String) -> String = { it }): String {
-    val family = state.family ?: return getString(R.string.app_name)
+    val concern = state.concern
+    // The alarms of others arrive also where nothing else is known of them.
+    val family = state.family
+        ?: return if (concern != null) line(concern, name) else getString(if (state.off) R.string.closed_title else R.string.app_name)
     val status = family.familyStatus()
     val worst = status.attention.firstOrNull()
-    val concern = state.concern
     return when {
         // The alert is ahead of the family's data, but there an SOS outweighs everything.
         concern != null && worst?.state != MemberState.SOS -> line(concern, name)
-        worst != null -> getString(R.string.person_state, isolate(name(worst.name)), trouble(worst, family.sos).orEmpty())
+        worst != null -> getString(R.string.person_state, isolate(name(worst.name)), trouble(worst).orEmpty())
         status.allFine -> getString(R.string.everyone_fine)
         else -> getString(R.string.family)
     }
@@ -205,7 +203,11 @@ fun Resources.text(problem: Problem): String =
         },
     )
 
-fun Resources.text(notice: Notice): String = notice.message ?: getString(words(notice.kind))
+fun Resources.text(notice: Notice): String =
+    notice.message ?: when (notice.kind) {
+        NoticeKind.NO_SOS -> getString(R.string.no_sos, notice.number ?: "112")
+        else -> getString(words(notice.kind))
+    }
 
 private fun words(kind: NoticeKind): Int =
     when (kind) {
@@ -220,5 +222,5 @@ private fun words(kind: NoticeKind): Int =
         NoticeKind.SOS_DROPPED -> R.string.done_sos_dropped
         NoticeKind.NO_PHONE -> R.string.fail_no_phone
         NoticeKind.NO_ANSWER -> R.string.fail_no_answer
-        NoticeKind.FAILED -> R.string.fail
+        NoticeKind.FAILED, NoticeKind.NO_SOS -> R.string.fail
     }

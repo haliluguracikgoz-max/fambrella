@@ -46,7 +46,6 @@ import online.fambrella.watchlink.Question
 import online.fambrella.watchlink.SosKind
 import online.fambrella.wear.R
 import online.fambrella.wear.core.AlertKind
-import online.fambrella.wear.core.Ask
 import online.fambrella.wear.core.Event
 import online.fambrella.wear.core.FamilyStatus
 import online.fambrella.wear.core.Phone
@@ -109,8 +108,7 @@ fun HomePage(
         if (question != null) question(question)
         if (!calling) {
             item("ok") { modifier, transformation ->
-                val sending = state.isBusy { it == Ask.SayOk || it is Ask.AnswerQuestion && !it.help }
-                OkButton(sending, modifier, transformation) {
+                OkButton(state.sayingOk, modifier, transformation) {
                     on(if (question != null) Event.AnswerQuestion(help = false) else Event.SayOk)
                 }
             }
@@ -125,22 +123,26 @@ fun HomePage(
         }
         if (!calling) sos(state, hold, on, openSos)
         family(state, status, now, openPerson)
-        if (openAllow != null) {
-            item("allow") { modifier, transformation ->
-                Pill(stringResource(R.string.allow_title), openAllow, modifier, transformation, icon = R.drawable.ic_bell_off)
-            }
-        }
+        allow(openAllow)
+    }
+}
+
+internal fun PageScope.allow(open: (() -> Unit)?) {
+    if (open == null) return
+    item("allow") { modifier, transformation ->
+        Pill(stringResource(R.string.allow_title), open, modifier, transformation, icon = R.drawable.ic_bell_off)
     }
 }
 
 /** The way back to alerts that are still open, unless the page shows them already as a person or a question. */
-private fun PageScope.alerts(state: WatchState, open: (key: String) -> Unit) {
+internal fun PageScope.alerts(state: WatchState, open: (key: String) -> Unit) {
     val known = state.family?.members.orEmpty().filter { it.state == MemberState.SOS }.map { it.memberId }
     val rows = state.alerts.filter {
         it.kind in ROWS && !(it.kind == AlertKind.SOS && it.memberId in known)
     }
     items(rows, { "alert ${it.key}" }) { alert, modifier, transformation ->
-        val danger = alert.kind == AlertKind.SOS || alert.kind == AlertKind.HELP
+        // Somebody who calls in secret must not light up in red here.
+        val danger = alert.kind == AlertKind.SOS && !alert.silent || alert.kind == AlertKind.HELP
         val calls = alert.kind == AlertKind.SIREN || alert.kind == AlertKind.TIMER
         Pill(
             LocalResources.current.line(alert), { open(alert.key) }, modifier, transformation,
@@ -152,8 +154,9 @@ private fun PageScope.alerts(state: WatchState, open: (key: String) -> Unit) {
 private val ROWS = setOf(AlertKind.SOS, AlertKind.HELP, AlertKind.SOS_CLOSED, AlertKind.SIREN, AlertKind.TIMER)
 
 /** What stands between the watch and the phone, and how old the news is. Nothing while all is well. */
-private fun PageScope.connection(state: WatchState, now: Long) {
-    val stale = state.staleSince(now)
+internal fun PageScope.connection(state: WatchState, now: Long) {
+    // That everything is off does not grow old, as long as the phone is there to say something else.
+    val stale = state.staleSince(now).takeUnless { state.off && state.phone == Phone.CONNECTED }
     val ending = state.endings.isNotEmpty()
     if (stale == null && !ending && !state.paused) return
     text("connection") {
@@ -180,7 +183,7 @@ private fun PageScope.question(question: Question) = text("question") {
     Title(stringResource(if (asker != null) R.string.how_are_you else R.string.are_you_ok), style = type.title)
 }
 
-private fun PageScope.sos(state: WatchState, hold: Hold, on: (Event) -> Unit, openSos: () -> Unit) =
+internal fun PageScope.sos(state: WatchState, hold: Hold, on: (Event) -> Unit, openSos: () -> Unit) =
     item("sos") { modifier, transformation ->
         SosButton(state, hold, openSos, { on(Event.StartSos(SosKind.SOS)) }, modifier, transformation)
     }
@@ -266,7 +269,7 @@ private fun PageScope.family(state: WatchState, status: FamilyStatus, now: Long,
         Title(
             // Not while the wearer is the one who is not, nor while an alert says otherwise.
             stringResource(
-                if (status.allFine && state.openEmergency == null && state.concern == null) R.string.everyone_fine else R.string.family,
+                if (status.allFine && state.openEmergency == null && state.worry == null) R.string.everyone_fine else R.string.family,
             ),
             Modifier.padding(top = 10.dp, bottom = 2.dp),
             type.label,
@@ -312,7 +315,7 @@ private fun MemberRow(
         Face(
             member.memberId, member.name, member.colorIndex, face,
             dimmed = member.state in SILENT,
-            badge = sign(member.state), badgeColor = if (sos) Ink.sos else Ink.warn,
+            badge = sign(member.state), badgeColor = signColor(member.state),
         )
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
             // A long name takes the whole line, and the battery goes below it.
@@ -321,7 +324,7 @@ private fun MemberRow(
                 // One that is full enough is no news here. The page of the person always shows it.
                 if (member.battery?.isLow == true) Box(Modifier.padding(end = 8.dp)) { Charge(member) }
             }
-            val trouble = res.trouble(member, state.family?.sos.orEmpty())
+            val trouble = res.trouble(member)
             val line = trouble ?: res.whereabouts(member, state.knownUntil(now))
             if (line != null) {
                 val color = if (sos) Ink.sosText else if (trouble != null) Ink.warn else Ink.soft
@@ -350,5 +353,13 @@ fun sign(state: MemberState): Int? = when (state) {
     MemberState.UNREACHABLE -> R.drawable.ic_unreached
     MemberState.OFF -> R.drawable.ic_device_off
     MemberState.LOW_BATTERY -> R.drawable.ic_battery_low
-    MemberState.OK, MemberState.HIDDEN, MemberState.PAUSED, MemberState.UNKNOWN -> null
+    MemberState.PAUSED -> R.drawable.ic_pause
+    MemberState.OK, MemberState.HIDDEN, MemberState.UNKNOWN -> null
+}
+
+/** Whoever has switched it off is not in trouble. */
+fun signColor(state: MemberState): Color = when (state) {
+    MemberState.SOS -> Ink.sos
+    MemberState.PAUSED -> Ink.soft
+    else -> Ink.warn
 }

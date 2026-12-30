@@ -1,5 +1,6 @@
 package online.fambrella.wear.fake
 
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -45,6 +46,8 @@ class FakePhone(private val scope: CoroutineScope, private val toWatch: (Event) 
     override suspend fun send(path: String, json: String): Boolean {
         if (scene.phone != Phone.CONNECTED) return false
         heard += path to json
+        // Only what the pretended family is asked. This file is in no release.
+        Log.d("FakePhone", "$path $json")
         scope.launch {
             delay(ANSWER_AFTER)
             answer(path, json.encodeToByteArray())
@@ -53,11 +56,19 @@ class FakePhone(private val scope: CoroutineScope, private val toWatch: (Event) 
     }
 
     private fun answer(path: String, message: ByteArray) {
-        val ok = scene.answers ?: return
+        val takes = scene.answers ?: return
         // Every message has a requestId, so any of the shapes can read it.
         val id = WatchLink.decode<Refresh>(message)?.requestId ?: return
+        val off = summary?.off == true && (path == WatchLink.OK || path == WatchLink.ASK)
+        val nobody = summary?.alarms == false && path == WatchLink.SOS_START
+        val ok = takes && !off && !nobody
         if (ok) act(path, message)
-        val words = samples.newEnd.takeIf { ok && WatchLink.decode<Answer>(message)?.token == Samples.MORE }
+        val words = when {
+            !ok -> null
+            scene.offline && path in LATER -> samples.offline
+            WatchLink.decode<Answer>(message)?.token == Samples.MORE -> samples.newEnd
+            else -> null
+        }
         toWatch(Event.ResultArrived(Result(id, ok, words)))
     }
 
@@ -97,5 +108,8 @@ class FakePhone(private val scope: CoroutineScope, private val toWatch: (Event) 
     private companion object {
         const val ANSWER_AFTER = 500L
         const val STEP = 2_500L
+
+        /** An SOS does not wait: it goes out as a text message then. */
+        val LATER = setOf(WatchLink.OK, WatchLink.ASK, WatchLink.ANSWER, WatchLink.SIREN_ANSWER)
     }
 }

@@ -82,6 +82,141 @@ class ReducerTest {
         assertEquals(NoticeKind.OPENED, watch.state.notice?.kind)
     }
 
+    @Test fun `every touch says when it was, and what the watch does by itself says nothing of the kind`() {
+        val watch = Watch()
+        fun touched() = watch.sent.last()["touchedAt"].also { watch.answer().pass(5_000) }
+        fun at(time: Long) = time.toIso()
+        assertEquals(at(watch.now), watch.on(Event.SayOk).run { touched() })
+        assertEquals("a new press has a new time", at(watch.now), watch.on(Event.SayOk).run { touched() })
+        assertEquals(at(watch.now), watch.on(Event.AskHowAreYou("m-ayse")).run { touched() })
+        assertEquals(at(watch.now), watch.on(Event.Open("fambrella://home")).run { touched() })
+        assertEquals(at(watch.now), watch.summary(question = watch.question()).on(Event.AnswerQuestion(help = false)).run { touched() })
+        assertEquals(at(watch.now), watch.siren().on(Event.AnswerAlert(watch.state.alerts.single().key)).run { touched() })
+        assertEquals(WatchLink.SIREN_ANSWER, watch.sent.last().path)
+        watch.sosFrom().on(Event.AlertSeen("sos:s-9"))
+        assertEquals("tok-seen", watch.sent.last()["token"])
+        assertFalse("a sleeve can do that as well", "touchedAt" in watch.sent.last())
+        assertEquals(at(watch.now), watch.on(Event.AnswerAlert("sos:s-9")).run { touched() })
+        watch.on(Event.Refresh)
+        assertEquals(WatchLink.REFRESH, watch.sent.last().path)
+        assertFalse("touchedAt" in watch.sent.last())
+    }
+
+    // ---- what the phone says itself ----
+
+    @Test fun `with a sentence of the phone nothing is claimed`() {
+        val later = "Telefonunun interneti yok. Bağlanınca gönderilecek."
+        val watch = Watch().on(Event.SayOk).answer(message = later)
+        val notice = watch.state.notice!!
+        assertEquals(later, notice.message)
+        assertTrue(notice.good)
+        assertFalse("perhaps nobody knows of it yet", notice.told)
+        assertNotNull("and there is time to read it", watch.pass(NOTICE_LONG - 1).state.notice)
+        assertNull(watch.pass(1).state.notice)
+        assertTrue(Watch().on(Event.SayOk).answer().state.notice!!.told)
+    }
+
+    @Test fun `whoever is on the way keeps reading what the phone said to it`() {
+        val watch = Watch().sosFrom().on(Event.AnswerAlert("sos:s-9")).answer(message = "Bağlanınca gönderilecek.")
+        assertTrue(watch.state.alerts.single().coming)
+        assertEquals("Bağlanınca gönderilecek.", watch.state.alerts.single().note)
+        assertNull(Watch().sosFrom().on(Event.AnswerAlert("sos:s-9")).answer().state.alerts.single().note)
+    }
+
+    // ---- the licence is over ----
+
+    @Test fun `off, nothing of the family is left, and nothing sounds as if somebody watched`() {
+        val watch = Watch()
+        watch.summary(question = watch.question(), members = reachable).off()
+        assertTrue(watch.state.off)
+        assertFalse(watch.state.signedOut)
+        assertNull(watch.state.family)
+        assertNull(watch.state.question)
+        assertNull(watch.state.concern)
+        watch.on(Event.SayOk).on(Event.AskHowAreYou("m-ayse"))
+        assertTrue("neither would arrive", watch.sent.isEmpty())
+        watch.summary()
+        assertFalse(watch.state.off)
+        assertNotNull(watch.state.family)
+    }
+
+    @Test fun `off, the alarms of others still arrive and are answered`() {
+        val watch = Watch().summary(sos = emptyList()).sosFrom().off()
+        assertEquals("the phone says nothing of others then, so that proves nothing", AlertKind.SOS, watch.state.alerts.single().kind)
+        assertEquals("+905550000001", watch.state.alerts.single().phone)
+        assertNotNull(watch.state.concern)
+        watch.on(Event.AnswerAlert("sos:s-9")).answer()
+        assertTrue(watch.state.alerts.single().coming)
+        assertEquals(AlertKind.SIREN, watch.siren().state.ringing(watch.now)?.kind)
+        watch.sosOver()
+        assertTrue(watch.state.alerts.any { it.kind == AlertKind.SOS_OVER })
+    }
+
+    @Test fun `off, one's own SOS goes out as ever`() {
+        val watch = Watch().off().on(startSos).answer()
+        val id = watch.sent.single()["id"]
+        assertEquals(WatchLink.SOS_START, watch.sent.single().path)
+        watch.off(mySos = watch.mine(id, state = SosState.SENT)).pass(60_001)
+        assertEquals(SosState.SENT, watch.state.openEmergency?.state)
+        watch.off(alarms = false, mySos = watch.mine(id))
+        assertNotNull("one that runs goes on", watch.state.openEmergency)
+        watch.on(safe).answer()
+        assertEquals(WatchLink.SOS_END, watch.sent.last().path)
+    }
+
+    @Test fun `where an SOS reaches nobody none begins, and the number stands there instead`() {
+        for (kind in listOf(startSos, startSilent)) {
+            val watch = Watch().off(alarms = false).on(kind)
+            assertFalse(watch.state.sosWorks)
+            assertNull("the watch must not wait for something that never comes", watch.state.emergency)
+            assertTrue(watch.sent.isEmpty())
+            assertEquals(Notice(NoticeKind.NO_SOS, watch.now, number = "112"), watch.state.notice)
+            assertFalse(watch.state.notice!!.good)
+            assertEquals(if (kind == startSilent) emptyList<Feel>() else listOf(Feel.FAILED), watch.felt)
+            assertNotNull(watch.pass(NOTICE_LONG - 1).state.notice)
+        }
+    }
+
+    @Test fun `an SOS that the phone refuses because nobody is there to hear it does not go on trying`() {
+        for (kind in listOf(startSos, startSilent)) {
+            val told = Watch().off().on(kind).answer(ok = false, message = "SOS çalışmaz.").off(alarms = false)
+            val known = Watch().off().on(kind).also { it.phone = Phone.CONNECTED }.off(alarms = false).answer(ok = false)
+            for (watch in listOf(told, known)) {
+                assertNull(watch.state.emergency)
+                assertEquals(NoticeKind.NO_SOS, watch.state.notice?.kind)
+                assertEquals(kind == startSilent, Feel.FAILED !in watch.felt)
+                val attempts = watch.sent.size
+                watch.pass(3_600_000)
+                assertEquals(attempts, watch.sent.size)
+                assertEquals("and the watch hears the others again", 1, watch.siren("e-2").state.alerts.size)
+            }
+        }
+    }
+
+    @Test fun `a refusal alone does not end an SOS`() {
+        val watch = Watch().off().on(startSos).answer(ok = false).off()
+        assertNotNull(watch.state.openEmergency)
+        assertTrue(watch.pass(60_000).sent.size > 1)
+    }
+
+    @Test fun `a lost Yardım lazım where nobody hears an SOS says whom to call`() {
+        val watch = Watch()
+        watch.summary(question = watch.question()).on(Event.AnswerQuestion(help = true)).off(alarms = false).pass(ANSWER_WITHIN)
+        assertNull(watch.state.emergency)
+        assertEquals(NoticeKind.NO_SOS, watch.state.notice?.kind)
+    }
+
+    @Test fun `somebody who calls in secret is not named where a glance reaches`() {
+        val running = listOf(Sos("s-9", "m-ayse", "Ayşe", SosKind.SILENT, Watch().now.toIso()))
+        val watch = Watch().sosFrom(kind = "silent").summary(sos = running)
+        assertNull(watch.state.concern)
+        assertEquals("but on the page, where nobody else looks", "m-ayse", watch.state.worry?.memberId)
+        watch.summary()
+        assertEquals(AlertKind.SOS_CLOSED, watch.state.alerts.single().kind)
+        assertNull("its end is as secret", watch.state.concern)
+        assertEquals("m-ayse", Watch().sosFrom().state.concern?.memberId)
+    }
+
     @Test fun `refreshing never bothers the wearer`() {
         val watch = Watch().on(Event.Refresh).pass(60_000).on(Event.Refresh).answer(ok = false)
         assertNull(watch.state.notice)

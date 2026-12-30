@@ -13,7 +13,7 @@ data class FamilyStatus(
     /** Those among them who need attention, worst first. */
     val attention: List<Member>,
     val fine: Int,
-    /** Fine or not: people whose state the wearer may know. */
+    /** Out of so many: all whose state the wearer may know, and those of whom nobody knows it while their app is off. */
     val known: Int,
 ) {
     /** Nobody can say so while somebody has switched the protection off. */
@@ -32,7 +32,7 @@ fun Summary.familyStatus(): FamilyStatus {
         members = attention + (others - attention.toSet()),
         attention = attention,
         fine = others.count { it.state == MemberState.OK },
-        known = others.count { it.state == MemberState.OK || it.state in trouble },
+        known = others.count { it.state == MemberState.OK || it.state in trouble || it.state == MemberState.PAUSED },
     )
 }
 
@@ -40,6 +40,12 @@ fun Summary.familyStatus(): FamilyStatus {
 val WatchState.someoneInDanger: Boolean
     get() = concern?.let { it.kind != AlertKind.SOS_CLOSED } == true ||
         family?.run { members.any { it.memberId != meId && it.state == MemberState.SOS } } == true
+
+/** 112 works in every country with a GSM network. */
+val WatchState.emergencyNumber: String get() = summary?.emergencyNumber ?: "112"
+
+/** What "Telefonda aç" opens where it is about nobody in particular. */
+val WatchState.phonePage: String get() = if (off) "fambrella://licence" else "fambrella://home"
 
 /** What to call somebody where the whole name does not fit: its first word, unless that could be two people. */
 fun Summary.shortName(name: String): String {

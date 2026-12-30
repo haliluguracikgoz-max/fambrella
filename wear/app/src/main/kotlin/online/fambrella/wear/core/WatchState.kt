@@ -27,8 +27,17 @@ data class WatchState(
 ) {
     val signedOut: Boolean get() = summary?.signedIn == false
 
+    /**
+     * The licence is over, so Fambrella is off on the phone. Nobody sees the wearer, and nothing is known of the family. The
+     * alarms of others still arrive.
+     */
+    val off: Boolean get() = summary?.run { signedIn && off } == true
+
+    /** False when an SOS would reach nobody. Then the emergency number stands in its place. One that runs goes on. */
+    val sosWorks: Boolean get() = summary?.alarms != false
+
     /** The family's data, or null when there is none to show. */
-    val family: Summary? get() = summary?.takeIf { it.signedIn }
+    val family: Summary? get() = summary?.takeIf { it.signedIn && !it.off }
 
     /** Whoever calls for help is asked nothing: an "İyiyim" would be taken for the all-clear. */
     val question: Question? get() = family?.question?.takeIf { it.checkinId !in answered && openEmergency == null }
@@ -46,8 +55,23 @@ data class WatchState(
         get() = family?.sos.orEmpty().filter { it.kind == SosKind.SILENT }.map { it.memberId }.toSet() +
             alerts.filter { it.silent && it.kind != AlertKind.SOS_OVER }.mapNotNull { it.memberId }
 
+    private val worries: List<Alert>
+        get() = alerts.filter { it.kind in WORRIES && !it.own && (it.memberId == null || it.memberId != family?.meId) }
+
     /** An open alert about somebody else. The family's data may still call them fine: it knows less, or knows it later. */
-    val concern: Alert? get() = alerts.firstOrNull { it.kind in CONCERNS && it.memberId != family?.meId }
+    val worry: Alert? get() = worries.firstOrNull()
+
+    /**
+     * The same as far as it may show at a glance, on the tile and the watch face: never that somebody calls in secret, or
+     * may have done so.
+     */
+    val concern: Alert? get() = worries.firstOrNull { !it.maybeSecret }
+
+    /** Something the wearer has asked for is on its way to the phone. */
+    val asking: Boolean get() = isBusy { it != Ask.Refresh && it !is Ask.MarkSeen }
+
+    /** "İyiyim" is, to the family or to whoever has asked. */
+    val sayingOk: Boolean get() = isBusy { it == Ask.SayOk || it is Ask.AnswerQuestion && !it.help }
 
     /** What shakes the wrist at this moment. Of several alerts the most urgent one sets the rhythm. */
     fun ringing(now: Long): Alert? = alerts.firstOrNull { it.buzzUntil > now }
@@ -55,7 +79,7 @@ data class WatchState(
     fun isBusy(match: (Ask) -> Boolean): Boolean = requests.any { match(it.ask) }
 }
 
-private val CONCERNS = setOf(AlertKind.SOS, AlertKind.HELP, AlertKind.SOS_CLOSED)
+private val WORRIES = setOf(AlertKind.SOS, AlertKind.HELP, AlertKind.SOS_CLOSED)
 
 /** Who asks, or null when the question comes from nobody in particular. */
 val Question.asker: String? get() = fromName.takeIf { fromMemberId != null }
@@ -162,6 +186,8 @@ data class Alert(
     val seenToken: String? = null,
     /** The wearer has looked at it, and the family was told. */
     val seen: Boolean = false,
+    /** It is about the wearer's own SOS. */
+    val own: Boolean = false,
     /**
      * Has been in a summary. Once it is missing there, it has been dealt with elsewhere. With [AlertKind.SOS_CLOSED] it
      * means that this is all the watch knows: the SOS is gone from the summary, and nobody has said how it ended.
@@ -169,10 +195,15 @@ data class Alert(
     val confirmed: Boolean = false,
     /** The wearer has said "Geliyorum". */
     val coming: Boolean = false,
+    /** What the phone said to that, when it was more than "done". Perhaps it still waits for the internet and nobody knows of it. */
+    val note: String? = null,
     /** The last answer did not get through. */
     val problem: Problem? = null,
 ) {
     val silent: Boolean get() = sosKind == SosKind.SILENT
+
+    /** Of an SOS that is over the watch does not always know any more which kind it was. */
+    val maybeSecret: Boolean get() = silent || kind == AlertKind.SOS_CLOSED && sosKind == null
 }
 
 /** In the order of urgency. */
@@ -230,9 +261,15 @@ sealed interface Ask {
     @Serializable data class Open(val link: String) : Ask
 }
 
-/** A short word about what has just happened. */
-data class Notice(val kind: NoticeKind, val at: Long, val message: String? = null) {
+/**
+ * A short word about what has just happened. With a [message] of the phone only that is said, and nothing of our own: it can
+ * mean "waits for the internet" as well as "done". [number]: whom to call where an SOS reaches nobody.
+ */
+data class Notice(val kind: NoticeKind, val at: Long, val message: String? = null, val number: String? = null) {
     val good: Boolean get() = kind < NoticeKind.NO_PHONE
+
+    /** It has arrived where it was meant to, for certain. */
+    val told: Boolean get() = good && message == null
 }
 
 @Serializable
@@ -241,4 +278,7 @@ enum class NoticeKind {
 
     // from here on: it did not work
     NO_PHONE, NO_ANSWER, FAILED,
+
+    /** An SOS would reach nobody, so none was sent. */
+    NO_SOS,
 }

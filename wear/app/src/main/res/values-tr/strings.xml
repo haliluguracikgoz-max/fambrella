@@ -79,6 +79,10 @@
     <string name="signed_out_title">Telefonunda giriş\u00A0yap</string>
     <string name="signed_out_body">Giriş yapınca ailen burada görünür.</string>
     <string name="open_on_phone">Telefonda aç</string>
+    <string name="closed_title">Fambrella kapalı</string>
+    <string name="closed_short">Kapalı</string>
+    <string name="closed_unseen">Ailen seni göremez</string>
+    <string name="no_sos">SOS çalışmaz. Acil durumda <xliff:g id="number" example="112">%1$s</xliff:g> numarasını\u00A0ara</string>
     <string name="call_from_phone">Telefondan ara</string>
 
     <string name="allow_title">Uyarılar kapalı</string>

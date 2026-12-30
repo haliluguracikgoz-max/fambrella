@@ -52,6 +52,7 @@ import online.fambrella.wear.ui.theme.Title
 import online.fambrella.wear.ui.theme.Umbrella
 import online.fambrella.wear.ui.theme.Upper
 import online.fambrella.wear.ui.theme.breakable
+import online.fambrella.wear.ui.theme.bySentence
 import online.fambrella.wear.ui.theme.fitting
 import online.fambrella.wear.ui.theme.lineWidth
 import online.fambrella.wear.ui.theme.textWidth
@@ -67,7 +68,7 @@ fun AlertPage(alert: Alert, state: WatchState, now: Long, on: (Event) -> Unit, o
         AlertKind.SIREN -> Siren(alert) { answer(false) }
         AlertKind.SOS, AlertKind.HELP -> InDanger(alert, on)
         AlertKind.TIMER -> TimerDue(alert, state, now, on)
-        AlertKind.SOS_CLOSED -> Closed(alert, own = alert.memberId == state.family?.meId, on, openSos, close)
+        AlertKind.SOS_CLOSED -> Closed(alert, on, openSos, close)
         AlertKind.SOS_OVER -> Over(alert, close)
     }
 }
@@ -155,7 +156,10 @@ private fun InDanger(alert: Alert, on: (Event) -> Unit) {
                 Title(title, style = style, color = if (alert.silent) Ink.sosText else Ink.text, steps = 5)
                 if (why != null && !helpFirst) Body(why, Modifier.padding(top = 2.dp))
                 if (alert.coming) {
-                    Sign(R.drawable.ic_coming, stringResource(R.string.done_coming), Ink.safe, Modifier.padding(top = 6.dp))
+                    // Only without a word of the phone it is certain that they know.
+                    val note = alert.note
+                    if (note == null) Sign(R.drawable.ic_coming, stringResource(R.string.done_coming), Ink.safe, Modifier.padding(top = 6.dp))
+                    else Body(note.bySentence(), Modifier.padding(top = 6.dp), Ink.text, type.caption)
                 }
                 Trouble(alert)
             }
@@ -284,8 +288,9 @@ private fun countdown(ms: Long): String {
 
 /** An SOS is over, but the person has not said that they are safe. This is not the moment for an umbrella. */
 @Composable
-private fun Closed(alert: Alert, own: Boolean, on: (Event) -> Unit, openSos: () -> Unit, close: () -> Unit) {
+private fun Closed(alert: Alert, on: (Event) -> Unit, openSos: () -> Unit, close: () -> Unit) {
     val res = LocalResources.current
+    val own = alert.own
     val why = res.body(alert)
     val ways = listOfNotNull(call(alert, on), close(alert, on))
     val helpFirst = !own && ways.size > 1 && isLong(why)

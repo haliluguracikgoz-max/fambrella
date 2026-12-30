@@ -87,7 +87,11 @@
     <string name="no_app_button">Installer sur le téléphone</string>
     <string name="signed_out_title">Connectez-vous sur le téléphone</string>
     <string name="signed_out_body">Vous retrouverez ensuite votre famille ici.</string>
-    <string name="open_on_phone">Ouvrir sur le téléphone</string>
+    <string name="open_on_phone">Sur le téléphone</string>
+    <string name="closed_title">Fambrella est désactivé</string>
+    <string name="closed_short">Désactivé</string>
+    <string name="closed_unseen">Votre famille ne vous voit pas</string>
+    <string name="no_sos">Le SOS ne fonctionne pas. En cas d’urgence, appelez le <xliff:g id="number" example="112">%1$s</xliff:g></string>
     <string name="call_from_phone">Appeler avec le téléphone</string>
 
     <string name="allow_title">Alertes bloquées</string>
@@ -141,7 +145,7 @@
     <string name="alert_siren"><xliff:g id="name" example="Mehmet">%1$s</xliff:g> vous cherche</string>
     <string name="im_here">Je suis là</string>
     <string name="alert_sos"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> a besoin d’aide</string>
-    <string name="alert_silent_title">N’appelez pas, n’écrivez pas</string>
+    <string name="alert_silent_title">Ne l’appelez pas, ne lui écrivez pas</string>
     <string name="alert_sos_silent"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> demande de l’aide en silence</string>
     <string name="im_coming">J’arrive</string>
     <string name="show_map">Carte sur le téléphone</string>

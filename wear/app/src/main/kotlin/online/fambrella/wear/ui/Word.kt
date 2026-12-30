@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -32,9 +33,11 @@ import online.fambrella.wear.R
 import online.fambrella.wear.core.Notice
 import online.fambrella.wear.core.NoticeKind
 import online.fambrella.wear.text.text
+import online.fambrella.wear.ui.theme.BusyUmbrella
 import online.fambrella.wear.ui.theme.Ink
 import online.fambrella.wear.ui.theme.Title
 import online.fambrella.wear.ui.theme.Umbrella
+import online.fambrella.wear.ui.theme.bySentence
 import online.fambrella.wear.ui.theme.textWidth
 
 /** A few words over the whole screen, read aloud at once and gone after a moment or with a touch. */
@@ -67,15 +70,23 @@ fun NoticeOverlay(notice: Notice?, onRead: () -> Unit) {
 
 @Composable
 fun NoticePage(notice: Notice, onRead: () -> Unit) {
-    Word(LocalResources.current.text(notice), onRead) {
-        if (notice.good) {
-            OpeningUmbrella()
-        } else {
-            val icon = if (notice.kind == NoticeKind.NO_PHONE) R.drawable.ic_device_off else R.drawable.ic_warning
-            Icon(painterResource(icon), null, Modifier.size(36.dp), tint = Ink.warn)
+    Word(LocalResources.current.text(notice).bySentence(), onRead) {
+        when {
+            notice.told -> OpeningUmbrella()
+            // A sentence of the phone stands alone. It may say that all this still waits, and an umbrella would say "done".
+            notice.good -> Unit
+            else -> {
+                val icon = if (notice.kind == NoticeKind.NO_PHONE) R.drawable.ic_device_off else R.drawable.ic_warning
+                Icon(painterResource(icon), null, Modifier.size(36.dp), tint = Ink.warn)
+            }
         }
     }
 }
+
+/** All there is to see after a tap on the tile, until it is known what has become of it. No finger reaches the page below. */
+@Composable
+fun PassingPage(sending: Boolean) =
+    Word(if (sending) stringResource(R.string.tile_sending) else "", {}) { if (sending) BusyUmbrella(Modifier.size(56.dp)) }
 
 /** The one moment of the brand: the umbrella opens. */
 @Composable

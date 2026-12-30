@@ -87,12 +87,20 @@ class TextsTest {
         // Only here it is another one: "Ayşe: Angekommen" next to "Mehmet: Kommt" would read as if Ayşe were there already.
         val apart = mapOf("de" to setOf("reach_reached"))
         fun String.plain() = replace("\\'", "’").replace(Regex("\\\\u20[0-9a-f]{2}|[\u00AD\u200F]"), "").replace('\u00A0', ' ').trim()
-        val phone = File("../../packages/fb_alert/android/src/main/res")
-        assumeTrue(phone.exists())
-        for ((lang, texts) in translations + ("en" to english)) {
-            val theirs = Texts(lang, phone).all
-            for ((ours, name) in same - apart[lang].orEmpty()) {
-                assertEquals("$lang $ours", theirs.getValue("fb_alert_$name").plain(), texts.all.getValue(ours).plain())
+        val packages = mapOf(
+            "alert" to same,
+            // That Fambrella is off also stands on the phone's own widget, and in its answer to an SOS that reaches nobody.
+            "widget" to mapOf("closed_title" to "closed", "closed_short" to "closed_short", "closed_unseen" to "unseen"),
+            "wear" to mapOf("no_sos" to "no_sos"),
+        )
+        for ((name, pairs) in packages) {
+            val phone = File("../../packages/fb_$name/android/src/main/res")
+            assumeTrue(phone.exists())
+            for ((lang, texts) in translations + ("en" to english)) {
+                val theirs = Texts(lang, phone).all
+                for ((ours, their) in pairs - apart[lang].orEmpty()) {
+                    assertEquals("$lang $ours", theirs.getValue("fb_${name}_$their").plain(), texts.all.getValue(ours).plain())
+                }
             }
         }
     }

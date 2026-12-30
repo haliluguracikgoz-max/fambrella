@@ -88,6 +88,10 @@
     <string name="signed_out_title">Inicia sesión en tu teléfono</string>
     <string name="signed_out_body">Después verás aquí a tu familia.</string>
     <string name="open_on_phone">Abrir en el teléfono</string>
+    <string name="closed_title">Fambrella está desactivada</string>
+    <string name="closed_short">Desactivada</string>
+    <string name="closed_unseen">Tu familia no&#160;te&#160;ve</string>
+    <string name="no_sos">El SOS no&#160;funciona. En una emergencia, llama al&#160;<xliff:g id="number" example="112">%1$s</xliff:g></string>
     <string name="call_from_phone">Llamar desde el teléfono</string>
 
     <string name="allow_title">Alertas apagadas</string>
@@ -115,7 +119,7 @@
     <string name="reach_seen">Visto</string>
     <string name="reach_reached">Recibido</string>
     <string name="reach_sms">SMS enviado</string>
-    <string name="reach_unreached">Sin&#160;avisar</string>
+    <string name="reach_unreached">No&#160;recibido</string>
     <string name="im_safe">Estoy a salvo</string>
     <string name="by_mistake">Falsa alarma</string>
     <string name="sos_cancel">Cancelar el SOS</string>
@@ -141,7 +145,7 @@
     <string name="alert_siren"><xliff:g id="name" example="Mehmet">%1$s</xliff:g> te está buscando</string>
     <string name="im_here">Estoy aquí</string>
     <string name="alert_sos"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> necesita ayuda</string>
-    <string name="alert_silent_title">No&#160;llames ni&#160;escribas</string>
+    <string name="alert_silent_title">No&#160;llames a su teléfono ni&#160;le&#160;escribas</string>
     <string name="alert_sos_silent"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> pide ayuda en silencio</string>
     <string name="im_coming">Voy para allá</string>
     <string name="show_map">Ver el mapa en el teléfono</string>

@@ -57,7 +57,8 @@ class ProtocolTest {
 
     @Test fun `the summary`() {
         val summary = assertSame<Summary>(examples(WatchLink.SUMMARY).single())
-        assertEquals(listOf(MemberState.OK, MemberState.UNREACHABLE), summary.members.map { it.state })
+        assertEquals(listOf(MemberState.OK, MemberState.UNREACHABLE, MemberState.PAUSED), summary.members.map { it.state })
+        assertEquals(listOf(false, false, true), summary.members.map { it.off })
         assertEquals(listOf(Reach.COMING, Reach.SEEN, Reach.SMS), summary.mySos?.people?.map { it.state })
         assertEquals("m-ayse", summary.question?.fromMemberId)
         assertTrue(summary.signedIn)

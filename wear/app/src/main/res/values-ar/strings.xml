@@ -115,6 +115,10 @@
     <string name="signed_out_title">يجب تسجيل الدخول على\u00A0هاتفك</string>
     <string name="signed_out_body">بعد ذلك تظهر عائلتك هنا.</string>
     <string name="open_on_phone">فتح على\u00A0هاتفك</string>
+    <string name="closed_title">Fambrella متوقف</string>
+    <string name="closed_short">متوقف</string>
+    <string name="closed_unseen">لا\u00A0تراك عائلتك</string>
+    <string name="no_sos">SOS لا\u00A0يعمل. في الطوارئ اتصل بالرقم\u00A0<xliff:g id="number" example="112">%1$s</xliff:g></string>
     <string name="call_from_phone">اتصال من\u00A0هاتفك</string>
 
     <string name="allow_title">التنبيهات متوقفة</string>

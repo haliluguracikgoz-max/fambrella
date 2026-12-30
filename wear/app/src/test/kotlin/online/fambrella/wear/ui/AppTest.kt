@@ -14,6 +14,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
@@ -29,20 +30,22 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.printToString
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import com.google.android.wearable.compat.WearableActivityController
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import online.fambrella.watchlink.EndReason
 import online.fambrella.watchlink.Reach
+import online.fambrella.watchlink.SosKind
 import online.fambrella.watchlink.SosPerson
 import online.fambrella.watchlink.WatchLink
 import online.fambrella.watchlink.helpSosId
 import online.fambrella.wear.R
 import online.fambrella.wear.core.Event
+import online.fambrella.wear.core.NoticeKind
 import online.fambrella.wear.core.Phone
 import online.fambrella.wear.fake.FakeApp
 import online.fambrella.wear.fake.Samples
@@ -358,6 +361,247 @@ class AppTest {
     fun `nobody is told to call when the SOS is silent`() = open<AlertActivity>(Scene.SILENT_SOS) {
         rule.onNodeWithText("Arama, mesaj\u00A0atma").assertIsDisplayed()
         assertEquals(0, rule.onAllNodesWithText("Telefondan ara").fetchSemanticsNodes().size)
+    }
+
+    // ---- a tap on the tile ----
+
+    /** Opens the app the way the tile does, and does not wait for what comes of it. */
+    private fun tap(
+        scene: Scene, tap: Tap = Tap.OK, intent: Intent = Tap.intent(app, tap), before: () -> Unit = {}, test: (ActivityScenario<MainActivity>) -> Unit,
+    ) {
+        rule.mainClock.autoAdvance = false
+        play(scene)
+        before()
+        app.phone.heard.clear()
+        ActivityScenario.launch<MainActivity>(intent).use {
+            pass(240)
+            test(it)
+        }
+    }
+
+    private fun ActivityScenario<MainActivity>.closed(): Boolean {
+        var closed = false
+        onActivity { closed = it.isFinishing }
+        return closed
+    }
+
+    @Test
+    fun `İyiyim on the tile is sent once, says what became of it, and the page goes again`() = tap(Scene.FINE) { page ->
+        assertEquals(listOf(WatchLink.OK), sent)
+        assertNotNull(json(WatchLink.OK, "touchedAt"))
+        rule.onNodeWithText("Gönderiliyor").assertIsDisplayed()
+        assertFalse(page.closed())
+        pass(800)
+        rule.onNodeWithText("Ailen iyi olduğunu biliyor").assertIsDisplayed()
+        assertFalse(page.closed())
+        pass(3_500)
+        assertTrue(page.closed())
+        assertEquals(listOf(WatchLink.OK), sent)
+    }
+
+    @Test
+    fun `it answers the question when there is one`() = tap(Scene.QUESTION) { page ->
+        assertEquals(listOf(WatchLink.ANSWER), sent)
+        assertEquals("tok-ok", json(WatchLink.ANSWER, "token"))
+        assertNotNull(json(WatchLink.ANSWER, "touchedAt"))
+        pass(5_000)
+        assertTrue(page.closed())
+    }
+
+    @Test
+    fun `what did not get through is said as plainly, and is not tried again`() = tap(Scene.AWAY) { page ->
+        pass(500)
+        // The page beneath says it too.
+        rule.onAllNodesWithText("Telefonun bağlı değil", substring = true).onLast().assertIsDisplayed()
+        assertEquals(NoticeKind.NO_PHONE, app.core.state.value.notice?.kind)
+        assertEquals(0, rule.onAllNodesWithText("Ailen iyi olduğunu biliyor").fetchSemanticsNodes().size)
+        pass(9_000)
+        assertTrue(page.closed())
+        play(Scene.FINE)
+        pass(5_000)
+        assertEquals(emptyList<String>(), sent)
+    }
+
+    @Test
+    fun `what still waits on the phone is not called done`() = tap(Scene.OFFLINE) { page ->
+        pass(1_000)
+        rule.onNodeWithText("Telefonunun interneti yok.\nBağlanınca gönderilecek.").assertIsDisplayed()
+        assertEquals(0, rule.onAllNodesWithText("Ailen iyi olduğunu biliyor").fetchSemanticsNodes().size)
+        pass(9_000)
+        assertTrue(page.closed())
+    }
+
+    @Test
+    fun `one tap is one İyiyim, also when Android builds the page again`() = tap(Scene.FINE) { page ->
+        page.recreate()
+        pass(5_000)
+        assertEquals(listOf(WatchLink.OK), sent)
+        rule.onNode(hasText("İyiyim") and hasClickAction()).assertIsDisplayed()
+    }
+
+    @Test
+    fun `nothing is sent when the page comes back with the recent apps`() {
+        val again = Tap.intent(app, Tap.OK).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+        tap(Scene.FINE, intent = again) { page ->
+            pass(5_000)
+            assertEquals(emptyList<String>(), sent)
+            assertFalse(page.closed())
+        }
+    }
+
+    @Test
+    fun `no other app can say it for the wearer`() {
+        val foreign = Intent(app, MainActivity::class.java).putExtra(Tap.WHAT, Tap.OK.name)
+        for (intent in listOf(foreign, Intent(foreign).putExtra(Tap.KEY, ""), Intent(foreign).putExtra(Tap.KEY, "a guess"))) {
+            tap(Scene.FINE, intent = intent) { page ->
+                pass(1_000)
+                assertEquals(emptyList<String>(), sent)
+                assertFalse(page.closed())
+            }
+        }
+    }
+
+    @Test
+    fun `a new tap on the tile counts anew, also while the app is open`() = open<MainActivity>(Scene.FINE) { page ->
+        page.onActivity { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, Tap.intent(app, Tap.OK)) }
+        pass(240)
+        assertEquals(listOf(WatchLink.OK), sent)
+        rule.onNodeWithText("Gönderiliyor").assertIsDisplayed()
+        pass(5_000)
+        assertTrue(page.closed())
+    }
+
+    @Test
+    fun `during one's own SOS the tile's button leads to it and tells nobody that all is well`() =
+        tap(Scene.FINE, before = { app.core.on(Event.StartSos(SosKind.SOS)); pass(9_000) }) { page ->
+            pass(1_000)
+            assertEquals(emptyList<String>(), sent)
+            rule.onNodeWithText("SOS ailene gönderildi").assertIsDisplayed()
+            pass(9_000)
+            assertFalse(page.closed())
+        }
+
+    @Test
+    fun `no alert comes between a tap on the tile and its answer`() = tap(Scene.SIREN) {
+        pass(500)
+        assertEquals(emptyList<String>(), opened())
+        assertEquals(listOf(WatchLink.OK), sent)
+    }
+
+    @Test
+    fun `Telefonda aç on the tile opens the page that helps`() {
+        for ((scene, link) in listOf(Scene.SIGNED_OUT to "fambrella://home", Scene.OFF to "fambrella://licence")) {
+            tap(scene, Tap.OPEN) { page ->
+                assertEquals(listOf(WatchLink.OPEN), sent)
+                assertEquals(link, json(WatchLink.OPEN, "link"))
+                assertNotNull(json(WatchLink.OPEN, "touchedAt"))
+                pass(5_000)
+                assertTrue(page.closed())
+            }
+        }
+    }
+
+    // ---- off ----
+
+    @Test
+    fun `off, a tile from before sends nothing, and the page says why`() = tap(Scene.OFF) { page ->
+        pass(5_000)
+        assertEquals(emptyList<String>(), sent)
+        assertFalse(page.closed())
+        rule.onNodeWithText("Fambrella kapalı").assertIsDisplayed()
+    }
+
+    @Test
+    fun `off, the SOS is still one hold away, and nobody can say that all is well`() = open<MainActivity>(Scene.OFF) {
+        assertEquals(0, rule.onAllNodesWithText("İyiyim").fetchSemanticsNodes().size)
+        rule.onNode(hasText("2 saniye basılı tut", substring = true)).assertIsDisplayed()
+        scrollTo("Telefonda aç")
+        rule.onNodeWithText("Telefonda aç").performClick()
+        pass(4_000)
+        assertEquals("fambrella://licence", json(WatchLink.OPEN, "link"))
+        startSos()
+        assertEquals(listOf(WatchLink.OPEN, WatchLink.SOS_START), sent)
+        rule.onNodeWithText("SOS ailene gönderildi").assertIsDisplayed()
+    }
+
+    private fun dialled(): List<String> =
+        generateSequence { shadowOf(app as Application).nextStartedActivity }.filter { it.action == Intent.ACTION_DIAL }.map { "${it.data}" }.toList()
+
+    @Test
+    fun `where an SOS reaches nobody the number stands in its place`() = open<MainActivity>(Scene.CLOSED) {
+        assertEquals(0, rule.onAllNodesWithText("SOS").fetchSemanticsNodes().size)
+        dialled()
+        rule.onNodeWithText("Acil çağrı 112").assertIsDisplayed().performClick()
+        pass(300)
+        assertEquals(listOf("tel:112"), dialled())
+        scrollTo(noSos)
+        assertEquals(emptyList<String>(), sent)
+    }
+
+    private val noSos = "SOS çalışmaz.\nAcil durumda 112 numarasını ara"
+
+    @Test
+    fun `the tile calls that number, and the way to the SOS leads to it as well`() {
+        tap(Scene.CLOSED, Tap.CALL) { assertEquals(listOf("tel:112"), dialled()) }
+        tap(Scene.CLOSED, intent = MainActivity.sos(app)) {
+            pass(1_000)
+            rule.onNodeWithText("Acil çağrı 112").assertIsDisplayed()
+            scrollTo(noSos)
+            assertEquals(emptyList<String>(), sent)
+        }
+    }
+
+    @Test
+    fun `there two fingers send nothing and pretend nothing`() = open<MainActivity>(Scene.CLOSED) {
+        rule.onRoot().performTouchInput {
+            down(0, center - Offset(40f, 0f))
+            down(1, center + Offset(40f, 10f))
+        }
+        pass(2_300)
+        rule.onRoot().performTouchInput { up(0); up(1) }
+        // The page beneath may show it too.
+        rule.onAllNodesWithText(noSos).onLast().assertIsDisplayed()
+        assertEquals(NoticeKind.NO_SOS, app.core.state.value.notice?.kind)
+        assertEquals(emptyList<String>(), sent)
+        assertFalse("nobody next to the wearer hears of it", shaken)
+        assertNull(app.core.state.value.emergency)
+    }
+
+    @Test
+    fun `a page about somebody who is gone leads home`() = open<MainActivity>(Scene.FINE) {
+        scrollTo("Mehmet")
+        rule.onNodeWithText("Mehmet").performClick()
+        pass(1_000)
+        rule.onNodeWithText("Nasılsın?").assertIsDisplayed()
+        play(Scene.OFF)
+        pass(1_500)
+        rule.onNodeWithText("Fambrella kapalı").assertIsDisplayed()
+    }
+
+    // ---- tile and watch face ----
+
+    /** How often the watch face was asked to show something new. The tile is asked in the same moment. */
+    private val drawnAnew: Int get() = shadowOf(app as Application).broadcastIntents.count { "COMPLICATION" in it.action.orEmpty().uppercase() || "UPDATE" in it.action.orEmpty() }
+
+    @Test
+    fun `nothing on the wrist is drawn anew because somebody calls in secret`() = open<MainActivity>(Scene.FINE) {
+        val before = drawnAnew
+        assertTrue("$before", before > 0)
+        // The wearer, from the first second to the last.
+        app.core.on(Event.StartSos(SosKind.SILENT))
+        pass(15_000)
+        assertEquals("silent", app.core.state.value.summary?.mySos?.kind?.name?.lowercase())
+        assertEquals(before, drawnAnew)
+        pass(60_000, by = 1_000)
+        app.core.on(Event.SummaryArrived(app.core.state.value.summary!!.copy(mySos = null)))
+        assertFalse(app.core.state.value.silentRunning)
+        assertEquals(before, drawnAnew)
+        // Somebody else.
+        play(Scene.SILENT_SOS)
+        assertEquals(1, app.core.state.value.alerts.size)
+        assertEquals(before, drawnAnew)
+        play(Scene.OFF)
+        assertTrue("but for this it is", drawnAnew > before)
     }
 
     // ---- alerts ----

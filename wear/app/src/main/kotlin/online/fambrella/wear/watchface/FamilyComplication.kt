@@ -52,7 +52,8 @@ class FamilyComplication : SuspendingComplicationDataSourceService() {
 
 internal fun complication(context: Context, type: ComplicationType, glance: Glance, tap: PendingIntent?): ComplicationData? {
     fun plain(text: String): ComplicationText = PlainComplicationText.Builder(text).build()
-    val icon = MonochromaticImage.Builder(Icon.createWithResource(context, R.drawable.ic_stat_fambrella)).build()
+    val picture = if (glance.off) R.drawable.ic_umbrella_off else R.drawable.ic_stat_fambrella
+    val icon = MonochromaticImage.Builder(Icon.createWithResource(context, picture)).build()
     val short = plain(glance.short)
     val spoken = plain(glance.spoken)
     return when (type) {
@@ -68,11 +69,18 @@ internal fun complication(context: Context, type: ComplicationType, glance: Glan
     }
 }
 
-/** [short] has room for seven characters: a count, or the name of whoever needs attention. */
-internal data class Glance(val short: String, val long: String, val spoken: String, val fine: Int, val known: Int)
+/** [short] has room for seven characters: a count, or the name of whoever needs attention. [off]: Fambrella is off on the phone. */
+internal data class Glance(
+    val short: String,
+    val long: String,
+    val spoken: String,
+    val fine: Int,
+    val known: Int,
+    val off: Boolean = false,
+)
 
 internal fun glance(state: WatchState, now: Long, words: Resources): Glance {
-    val family = state.family ?: return unknown(words.getString(R.string.app_name), words.getString(R.string.spoken_open_app))
+    val family = state.family ?: return withoutFamily(state, words)
     val status = family.familyStatus()
     val worst = status.attention.firstOrNull()
     val concern = state.concern?.takeUnless { worst?.state == MemberState.SOS }
@@ -80,17 +88,14 @@ internal fun glance(state: WatchState, now: Long, words: Resources): Glance {
     if (concern != null || worst != null) {
         val name = if (concern != null) concern.name else worst?.name
         val headline = words.headline(state)
-        // Everybody around can read a watch face. That somebody hides is not for them.
-        val hides = (if (concern != null) concern.memberId else worst?.memberId) in state.hiding
         return Glance(
             short = name?.let { shorten(family.shortName(it)) } ?: "!",
             long = when {
-                hides -> name.orEmpty()
                 headline.length <= LONG -> headline
                 concern?.kind == AlertKind.HELP -> name ?: headline
                 else -> words.headline(state, family::shortName)
             },
-            spoken = if (hides) name.orEmpty() else headline,
+            spoken = headline,
             fine = status.fine,
             known = status.known,
         )
@@ -105,6 +110,22 @@ internal fun glance(state: WatchState, now: Long, words: Resources): Glance {
             "${status.fine}/${status.known}", words.headline(state),
             words.getQuantityString(R.plurals.spoken_fine, status.fine, status.fine, status.known), status.fine, status.known,
         )
+    }
+}
+
+/** Nothing is known of the family. Only an alarm that has arrived still counts, and that Fambrella is off. */
+private fun withoutFamily(state: WatchState, words: Resources): Glance {
+    val concern = state.concern
+    val off = words.getString(R.string.closed_short)
+    return when {
+        concern != null -> {
+            val said = words.headline(state)
+            val name = concern.name
+            Glance(name?.let { shorten(it.substringBefore(' ')) } ?: "!", if (said.length <= LONG) said else name ?: said, said, 0, 0, state.off)
+        }
+        // Half a word would be worse than none. The umbrella without its colours says it as well.
+        state.off -> unknown(words.getString(R.string.closed_title)).copy(short = if (off.length <= 7) off else "–", off = true)
+        else -> unknown(words.getString(R.string.app_name), words.getString(R.string.spoken_open_app))
     }
 }
 
