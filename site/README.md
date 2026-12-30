@@ -126,6 +126,10 @@ The Turkish texts are binding; the translations say so at the top.
 - [ ] A representative in the EU (GDPR article 27), if the app is offered there. Add them to the section `controller` of `privacy.md` in all languages.
 - [ ] Sign Railway's data processing agreement. Those of Resend and RevenueCat apply automatically. RevenueCat works with the EU's standard contractual clauses and is not on the list of the EU-US Data Privacy Framework, so the policy names only Railway and Resend there.
 
+### To make exact later
+
+- [ ] **What stays after an account is deleted:** `privacy.md` {#retention}, `delete.md` {#deleted} and {#kept}, in all languages. The server does not remove every trace yet: the name can still stand in what others were sent, for example that somebody left or that an SOS ended. The texts say so and no longer claim that nothing else is left. Once `docs/FEATURES.md` has the exact list with its periods, take it over here.
+
 ### For a lawyer to confirm
 
 1. KVKK article 9: the basis for hosting with Railway, sending e-mail with Resend and checking purchases with RevenueCat, all companies in the USA. The text names the transfer openly and claims no safeguard for Türkiye. For the EU it names the standard contractual clauses for all three, and the EU-US Data Privacy Framework only for Railway and Resend: RevenueCat is not on that list.
@@ -140,13 +144,13 @@ The Turkish texts are binding; the translations say so at the top.
 
 ### What the app and the server must keep, because the texts promise it
 
-The texts follow `docs/` and the server as of commit 07538401, where `docs/FEATURES.md` ("The subscription") and `docs/SCREENS.md` (`licence/…`) describe the subscription. `git diff 07538401 -- docs server/src` shows what may have to be changed here since.
+The texts follow `docs/` and the server as of commit 5e6d0493, where `docs/FEATURES.md` ("The subscription") and `docs/SCREENS.md` (`licence/…`) describe the subscription. `git diff 5e6d0493 -- docs server/src` shows what may have to be changed here since.
 
 - Someone who shares with nobody is not located, except during an SOS, a trip or a safety timer they started. A trip ends by itself 3 hours after the expected arrival, an SOS after 12 hours.
 - Whoever sets up a family is 18 or older; people from 13 to 17 join by invitation, with the permission of a parent or guardian.
 - The card on the lock screen shows the emergency contacts, and close contacts in the places left up to three.
 - Health details only after a separate explicit consent, which can be withdrawn in the app. Then all health records go, also the past doses of medicines deleted earlier. Whoever leaves a family leaves no health records there. Whoever adds a child confirms that they are the parent or guardian; who said so and when is kept as long as the child is in the family.
-- An account deleted in the app or on this website is gone at once, or as soon as an SOS that is still running is over, together with the messages it sent and with what the feed and the notifications of others say about the person. Only one entry of the feed stays, for 90 days: that they left, with name and role. Shared places, appointments and list entries stay, without the name. Backups are gone after a month at the latest: Railway keeps the daily ones for 6 days and the weekly ones for a month, and there must be no monthly ones.
+- An account deleted in the app or on this website is gone at once, or as soon as an SOS that is still running is over, together with the messages it sent. What the family was already told, in the feed and in notifications, stays for 90 days at most, and the name may appear there. Reports from and about the person keep the names in them. Shared places, appointments and list entries stay, without the name. Backups are gone after a month at the latest: Railway keeps the daily ones for 6 days and the weekly ones for a month, and there must be no monthly ones.
 - Location history: 30 days for everybody. The last known position: until a newer one arrives, 30 days at most. Voice messages, arrivals, feed and the list of notifications: 90 days. Past doses: 400 days. Invitations: until 30 days after they ran out. An SOS with its route: 90 days after it began. Sirens, trips, questions with their answers and safety timers: 30 days. What was removed from the calendar and the lists: hidden, 180 days at most. What was reported to us: 90 days after the report was closed, a year at most. Of a device only the last state, and for 90 days after it signed out.
 - That a member can choose who is told in an emergency is said to everybody; what somebody chose is shown to nobody else, not even that they chose. The file with one's own data says to everybody that it holds nothing about the silent SOS and about reports by others.
 - Somebody reads reports and support mails every day; what concerns the safety of a child comes first. The account of whoever asks for or shares sexual abuse of children, or approaches a child for it, is closed at once and reported to the authorities.
