@@ -30,7 +30,7 @@ class FbCore {
 enum Guard { notifications, location, backgroundLocation, exactAlarm, fullScreen, silentOverride, battery, motion, sms }
 ```
 
-For the other plugins, in Kotlin:
+For the other plugins, in Kotlin. This is the idea; the binding interface with its documentation is `FbCoreApi.kt` in `packages/fb_core`, which offers more (`live`, `awaitReady()`, `now()`, `act()`, `sendOk()`, `receipt()`, `faces`, `guards`, `device`, `ports`, `onClear`):
 
 ```kotlin
 interface FbCoreApi {
@@ -76,6 +76,15 @@ There is no push service of anybody else: if the link is down, a siren does not 
 - Everything the native side needs is kept in device-protected storage (`fbCore.storage`), sealed with a Keystore key, so that a phone that restarted at night can be reached by a siren or an SOS and reminds of medicine before it is unlocked for the first time. The receivers are `directBootAware`.
 - Phones of makers that close apps on their own (Xiaomi, Huawei, Honor, Oppo, Vivo, Samsung) get their exact settings page and a check afterwards.
 - It keeps a small diary of connections, drops and restarts (times and reasons only) that "Koruma durumu" can show and a tester can read.
+
+### Rules for the other plugins
+
+- Nothing is read from disk when the process starts: call `awaitReady()` before treating a missing session as "signed out", and never block in an initializer.
+- No service of your own. Attach a `ServiceWorker`; in every receiver of your own call `core.service.wake("why")` first.
+- An envelope handler returns true only when the person has been told. False, an exception or more than 10 seconds make the core show the plain notification, so that a bug never swallows an emergency.
+- Plugins do not depend on each other. They meet in `core.ports.location` and `core.ports.alert`.
+- Use `core.now()` for every time that is sent or compared, and `core.storage.context` for a database or preferences of your own.
+- Signs of life are sent by the core. Report what the person does with `reportActivity(kind)`.
 
 ## fb_location
 

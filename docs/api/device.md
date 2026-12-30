@@ -51,6 +51,14 @@ Summary = {
 }
 ```
 
+**Calls arrive at least once.** The phone queues what must not be lost and sends it again until it has an answer, over the link or over HTTP, so every call can come twice. `ok`, `power-off` and `activity` are the same call when `at` is the same, `geofence` with `at` and `placeId`, a position with its `at`; the others carry an id or a token. Only a 4xx with our error body ends a queued call. Any other answer, such as the host's own 404 page while the server restarts, is tried again.
+
+**Changing the configuration.** The version goes up only when something in it really changed. Changes that matter now (tracking, live, geofences, SOS, reminders, a question, a person's `state`) are announced with `config.changed`. When only place, battery or age in `summary` changed, the version goes up at most every 10 minutes and is not announced; the phone sees it with its next sign of life. Otherwise every step of one person would make every phone of the family fetch everything.
+
+**Reminders.** One stays in `reminders` until it is answered or expired. One that disappears is cancelled on the phone, with its repetitions.
+
+**Pictures.** `photoUrl` of our own API must also answer to the device token, because native code loads it without a user session.
+
 ## The link
 
 One WebSocket per signed-in phone, open day and night. There is no other push path. Text frames, one JSON object each.
@@ -59,7 +67,7 @@ One WebSocket per signed-in phone, open day and night. There is no other push pa
 // phone to server
 { type: 'hello', v: 1, network: 'wifi'|'cellular'|'other', keepaliveSec, configVersion, battery, protection }   // first frame, within 10 s
 { type: 'receipts', items: [{ id, state, at }] }
-{ type: 'call', id, method, path, body }        // any /v1/device/* call from the table above, so that one radio wake-up serves everything
+{ type: 'call', id, method, path, body }        // any call from the table above, path as written there ('/device/heartbeat'), so that one radio wake-up serves everything
 { type: 'network', network, keepaliveSec }      // conditions changed
 { type: 'pong' }                                // answer to a ping
 
