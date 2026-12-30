@@ -121,6 +121,20 @@ class TestApp {
     expect(this.path, Uri.parse(path).path, reason: 'The app went elsewhere');
   }
 
+  /// Waits for a call to the server. The time of a test stands still unless somebody
+  /// pumps, so a bare `await` would wait for ever.
+  Future<T> wait<T>(WidgetTester tester, Future<T> call) async {
+    var isDone = false;
+    unawaited(
+      call.then((_) {}, onError: (_) {}).whenComplete(() => isDone = true),
+    );
+    for (var i = 0; !isDone; i++) {
+      if (i == 300) fail('The call never came back');
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    return call;
+  }
+
   /// Ends everything that still runs. [testApp] and [shotScreen] do it for you.
   Future<void> close(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());

@@ -62,6 +62,11 @@ export interface NewFeedEntry<T extends FeedType> {
    * `docs/api/core.md` "What is in the feed" says it for every type.
    */
   visibleTo: string[] | (T extends ForEverybody ? 'family' : never);
+  /**
+   * Also for those who are left out of a silent SOS of the subject, who hear nothing new about them otherwise. Only for
+   * what must look to them as if the phone had lost its connection, together with `evenFrozen` of the notification.
+   */
+  evenFrozen?: boolean;
   /** The same key is added once, however often this is called. */
   once?: string;
   /**
@@ -89,13 +94,14 @@ export function createFeed(ctx: Ctx): Feed {
   )`;
 
   return {
-    async add({ type, familyId, actorId, subjectId, data, at, visibleTo, once, update = false }) {
+    async add({ type, familyId, actorId, subjectId, data, at, visibleTo, evenFrozen, once, update = false }) {
       const now = ctx.clock.now();
       const happenedAt = at ? earlier(at, now) : now;
-      const readers = (await ctx.access.family(familyId))
+      const meant = (await ctx.access.family(familyId))
         .filter((member) => visibleTo === 'family' || visibleTo.includes(member.id))
         .filter((member) => member.joinedAt <= happenedAt)
         .map((member) => member.id);
+      const readers = subjectId && !evenFrozen ? await ctx.emergencies.mayHear(subjectId, meant) : meant;
       if (readers.length === 0) return;
 
       const insert = ctx.db.insert(feedEntries).values({

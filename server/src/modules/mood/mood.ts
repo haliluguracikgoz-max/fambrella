@@ -182,6 +182,7 @@ async function phoneReminders(ctx: Ctx, owner: DeviceOwner): Promise<PhoneRemind
         tag: 'mood',
         sound: 'soft',
         repeatEveryMin: null,
+        repeatUntil: null,
         expiresAt,
         actions: [],
       });

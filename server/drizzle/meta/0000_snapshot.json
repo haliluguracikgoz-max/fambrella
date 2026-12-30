@@ -12,8 +12,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "member_id": {
-          "name": "member_id",
+        "user_id": {
+          "name": "user_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -32,6 +32,21 @@
         }
       },
       "indexes": {
+        "action_uses_user_idx": {
+          "name": "action_uses_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "action_uses_used_idx": {
           "name": "action_uses_used_idx",
           "columns": [
@@ -49,12 +64,12 @@
         }
       },
       "foreignKeys": {
-        "action_uses_member_id_members_id_fk": {
-          "name": "action_uses_member_id_members_id_fk",
+        "action_uses_user_id_users_id_fk": {
+          "name": "action_uses_user_id_users_id_fk",
           "tableFrom": "action_uses",
-          "tableTo": "members",
+          "tableTo": "users",
           "columnsFrom": [
-            "member_id"
+            "user_id"
           ],
           "columnsTo": [
             "id"
@@ -67,6 +82,182 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.alarms": {
+      "name": "alarms",
+      "schema": "",
+      "columns": {
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "family_id": {
+          "name": "family_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "member_id": {
+          "name": "member_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "first_ids": {
+          "name": "first_ids",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "during_silent_sos": {
+          "name": "during_silent_sos",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "circle": {
+          "name": "circle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "told_ids": {
+          "name": "told_ids",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::uuid[]"
+        },
+        "tag": {
+          "name": "tag",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stopped_at": {
+          "name": "stopped_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "alarms_family_idx": {
+          "name": "alarms_family_idx",
+          "columns": [
+            {
+              "expression": "family_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "alarms_member_idx": {
+          "name": "alarms_member_idx",
+          "columns": [
+            {
+              "expression": "member_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "alarms_created_idx": {
+          "name": "alarms_created_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "alarms_family_id_families_id_fk": {
+          "name": "alarms_family_id_families_id_fk",
+          "tableFrom": "alarms",
+          "tableTo": "families",
+          "columnsFrom": [
+            "family_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "alarms_member_id_members_id_fk": {
+          "name": "alarms_member_id_members_id_fk",
+          "tableFrom": "alarms",
+          "tableTo": "members",
+          "columnsFrom": [
+            "member_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "alarms_kind_key_pk": {
+          "name": "alarms_kind_key_pk",
+          "columns": [
+            "kind",
+            "key"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "alarms_circle_check": {
+          "name": "alarms_circle_check",
+          "value": "\"alarms\".\"circle\" in ('first', 'close', 'family')"
+        },
+        "alarms_during_silent_sos_check": {
+          "name": "alarms_during_silent_sos_check",
+          "value": "\"alarms\".\"during_silent_sos\" in ('known', 'leftOut')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.approximate_positions": {
@@ -440,6 +631,70 @@
       },
       "isRLSEnabled": false
     },
+    "public.consents": {
+      "name": "consents",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "consents_user_id_users_id_fk": {
+          "name": "consents_user_id_users_id_fk",
+          "tableFrom": "consents",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "consents_user_id_kind_pk": {
+          "name": "consents_user_id_kind_pk",
+          "columns": [
+            "user_id",
+            "kind"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "consents_kind_check": {
+          "name": "consents_kind_check",
+          "value": "\"consents\".\"kind\" in ('terms', 'health')"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.conversation_marks": {
       "name": "conversation_marks",
       "schema": "",
@@ -796,6 +1051,12 @@
           "notNull": true,
           "default": "'{}'::jsonb"
         },
+        "protection_at": {
+          "name": "protection_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "last_activity_at": {
           "name": "last_activity_at",
           "type": "timestamp (3) with time zone",
@@ -810,6 +1071,19 @@
         },
         "unreachable_since": {
           "name": "unreachable_since",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "paused": {
+          "name": "paused",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "pause_changed_at": {
+          "name": "pause_changed_at",
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -849,7 +1123,7 @@
       "checkConstraints": {
         "device_state_ringer_check": {
           "name": "device_state_ringer_check",
-          "value": "\"device_state\".\"ringer\" in ('normal', 'vibrate', 'silent')"
+          "value": "\"device_state\".\"ringer\" in ('normal', 'vibrate', 'silent', 'total_silence')"
         }
       },
       "isRLSEnabled": false
@@ -873,6 +1147,12 @@
         "install_id": {
           "name": "install_id",
           "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -912,11 +1192,17 @@
           "primaryKey": false,
           "notNull": true
         },
-        "carried_since": {
-          "name": "carried_since",
+        "signed_in_at": {
+          "name": "signed_in_at",
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": true
+        },
+        "chosen_at": {
+          "name": "chosen_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "revoked_at": {
           "name": "revoked_at",
@@ -997,6 +1283,10 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
+        "devices_kind_check": {
+          "name": "devices_kind_check",
+          "value": "\"devices\".\"kind\" in ('phone', 'tablet')"
+        },
         "devices_platform_check": {
           "name": "devices_platform_check",
           "value": "\"devices\".\"platform\" in ('android', 'ios')"
@@ -1171,6 +1461,198 @@
       },
       "isRLSEnabled": false
     },
+    "public.emergencies": {
+      "name": "emergencies",
+      "schema": "",
+      "columns": {
+        "family_id": {
+          "name": "family_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sos_id": {
+          "name": "sos_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "member_id": {
+          "name": "member_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "device_id": {
+          "name": "device_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reported_at": {
+          "name": "reported_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "loud_at": {
+          "name": "loud_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ended_at": {
+          "name": "ended_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "snapshot": {
+          "name": "snapshot",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "emergencies_sos_idx": {
+          "name": "emergencies_sos_idx",
+          "columns": [
+            {
+              "expression": "sos_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "emergencies_user_idx": {
+          "name": "emergencies_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "emergencies_running_key": {
+          "name": "emergencies_running_key",
+          "columns": [
+            {
+              "expression": "member_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"emergencies\".\"ended_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "emergencies_family_id_families_id_fk": {
+          "name": "emergencies_family_id_families_id_fk",
+          "tableFrom": "emergencies",
+          "tableTo": "families",
+          "columnsFrom": [
+            "family_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "emergencies_member_id_members_id_fk": {
+          "name": "emergencies_member_id_members_id_fk",
+          "tableFrom": "emergencies",
+          "tableTo": "members",
+          "columnsFrom": [
+            "member_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "emergencies_user_id_users_id_fk": {
+          "name": "emergencies_user_id_users_id_fk",
+          "tableFrom": "emergencies",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "emergencies_device_id_devices_id_fk": {
+          "name": "emergencies_device_id_devices_id_fk",
+          "tableFrom": "emergencies",
+          "tableTo": "devices",
+          "columnsFrom": [
+            "device_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "emergencies_family_id_sos_id_pk": {
+          "name": "emergencies_family_id_sos_id_pk",
+          "columns": [
+            "family_id",
+            "sos_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "emergencies_kind_check": {
+          "name": "emergencies_kind_check",
+          "value": "\"emergencies\".\"kind\" in ('sos', 'silent', 'crash')"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.emergency_contacts": {
       "name": "emergency_contacts",
       "schema": "",
@@ -1251,6 +1733,75 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.emergency_viewers": {
+      "name": "emergency_viewers",
+      "schema": "",
+      "columns": {
+        "sos_id": {
+          "name": "sos_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "member_id": {
+          "name": "member_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "since": {
+          "name": "since",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "emergency_viewers_member_idx": {
+          "name": "emergency_viewers_member_idx",
+          "columns": [
+            {
+              "expression": "member_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "emergency_viewers_member_id_members_id_fk": {
+          "name": "emergency_viewers_member_id_members_id_fk",
+          "tableFrom": "emergency_viewers",
+          "tableTo": "members",
+          "columnsFrom": [
+            "member_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "emergency_viewers_sos_id_member_id_pk": {
+          "name": "emergency_viewers_sos_id_member_id_pk",
+          "columns": [
+            "sos_id",
+            "member_id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -1794,6 +2345,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "review": {
+          "name": "review",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "created_by": {
           "name": "created_by",
           "type": "uuid",
@@ -2044,6 +2602,13 @@
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": true
+        },
+        "secret": {
+          "name": "secret",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         }
       },
       "indexes": {
@@ -3387,15 +3952,9 @@
           "notNull": true,
           "default": false
         },
-        "sharing_locked_at": {
-          "name": "sharing_locked_at",
-          "type": "timestamp (3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sharing_locked_by": {
-          "name": "sharing_locked_by",
-          "type": "uuid",
+        "share_default": {
+          "name": "share_default",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -3514,19 +4073,6 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "members_sharing_locked_by_members_id_fk": {
-          "name": "members_sharing_locked_by_members_id_fk",
-          "tableFrom": "members",
-          "tableTo": "members",
-          "columnsFrom": [
-            "sharing_locked_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3540,6 +4086,10 @@
         "members_role_check": {
           "name": "members_role_check",
           "value": "\"members\".\"role\" in ('owner', 'admin', 'adult', 'elder', 'child', 'caregiver')"
+        },
+        "members_share_default_check": {
+          "name": "members_share_default_check",
+          "value": "\"members\".\"share_default\" in ('precise', 'approximate', 'off')"
         },
         "members_color_check": {
           "name": "members_color_check",
@@ -3952,13 +4502,13 @@
           "name": "member_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "family_id": {
           "name": "family_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "subject_id": {
           "name": "subject_id",
@@ -4992,7 +5542,7 @@
       "checkConstraints": {
         "positions_motion_check": {
           "name": "positions_motion_check",
-          "value": "\"positions\".\"motion\" in ('still', 'walking', 'running', 'cycling', 'vehicle', 'unknown')"
+          "value": "\"positions\".\"motion\" in ('still', 'walking', 'vehicle', 'unknown')"
         },
         "positions_source_check": {
           "name": "positions_source_check",
@@ -5180,6 +5730,90 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.reached": {
+      "name": "reached",
+      "schema": "",
+      "columns": {
+        "tag": {
+          "name": "tag",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "member_id": {
+          "name": "member_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "reached_member_idx": {
+          "name": "reached_member_idx",
+          "columns": [
+            {
+              "expression": "member_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "reached_at_idx": {
+          "name": "reached_at_idx",
+          "columns": [
+            {
+              "expression": "at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "reached_member_id_members_id_fk": {
+          "name": "reached_member_id_members_id_fk",
+          "tableFrom": "reached",
+          "tableTo": "members",
+          "columnsFrom": [
+            "member_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "reached_tag_member_id_pk": {
+          "name": "reached_tag_member_id_pk",
+          "columns": [
+            "tag",
+            "member_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.refresh_tokens": {
       "name": "refresh_tokens",
       "schema": "",
@@ -5204,12 +5838,6 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp (3) with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "expires_at": {
-          "name": "expires_at",
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": true
@@ -5254,21 +5882,6 @@
           "columns": [
             {
               "expression": "session_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "refresh_tokens_expires_idx": {
-          "name": "refresh_tokens_expires_idx",
-          "columns": [
-            {
-              "expression": "expires_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -5769,6 +6382,51 @@
           "value": "\"shares\".\"owner_id\" <> \"shares\".\"viewer_id\""
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.silent_sos_choices": {
+      "name": "silent_sos_choices",
+      "schema": "",
+      "columns": {
+        "member_id": {
+          "name": "member_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "member_ids": {
+          "name": "member_ids",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contact_ids": {
+          "name": "contact_ids",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "silent_sos_choices_member_id_members_id_fk": {
+          "name": "silent_sos_choices_member_id_members_id_fk",
+          "tableFrom": "silent_sos_choices",
+          "tableTo": "members",
+          "columnsFrom": [
+            "member_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.siren_targets": {
@@ -6907,6 +7565,25 @@
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": true
+        },
+        "review": {
+          "name": "review",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "suspended_at": {
+          "name": "suspended_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -6979,6 +7656,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "68aa09fc-c904-4075-a078-bffcf0cdc9c5",
+  "id": "1a664492-75a9-466e-92d9-7a13f6ec4280",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
