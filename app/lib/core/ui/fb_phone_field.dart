@@ -24,6 +24,7 @@ class FbPhoneField extends StatefulWidget {
     required this.countryCode,
     this.focusNode,
     this.label,
+    this.hint,
     this.problem,
     this.textInputAction,
     this.onSubmitted,
@@ -38,8 +39,11 @@ class FbPhoneField extends StatefulWidget {
   final String? countryCode;
   final FocusNode? focusNode;
 
-  /// "Telefon" when left out.
+  /// Above the field. Without it the empty field says what belongs into it.
   final String? label;
+
+  /// "Telefon numarası" when there is no [label].
+  final String? hint;
 
   /// Only after somebody has pressed the button, never while they type.
   final PhoneProblem? problem;
@@ -84,7 +88,9 @@ class _FbPhoneFieldState extends State<FbPhoneField> {
       builder: (context, _) => FbTextField(
         controller: widget.controller,
         focusNode: _focus,
-        label: widget.label ?? l10n.phoneLabel,
+        label: widget.label,
+        hint: widget.hint ?? (widget.label == null ? l10n.phoneLabel : null),
+        spokenLabel: l10n.phoneLabel,
         helper: _below(context),
         error: switch (widget.problem) {
           null || PhoneProblem.empty => null,
