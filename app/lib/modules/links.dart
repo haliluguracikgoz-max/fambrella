@@ -53,7 +53,6 @@ abstract final class Links {
   /// Where somebody was today, or on the day of [at], with what they did then lit.
   static String memberHistory(String id, {DateTime? at}) =>
       '/member/$id/history${at == null ? '' : '?at=${timeToJson(at)}'}';
-  static String memberSettings(String id) => '/member/$id/settings';
   static String sos(String id) => '/sos/$id';
   static String checkin(String id) => '/checkins/$id';
   static String chat(String conversationId) => '/chat/$conversationId';

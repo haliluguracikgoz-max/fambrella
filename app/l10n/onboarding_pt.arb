@@ -52,7 +52,7 @@
   "onboardingLocationSos": "E em uma emergência?",
   "onboardingLocationSosAnswer": "Durante um SOS, toda a sua família vê onde você está, e seus contatos de emergência podem receber sua localização por SMS. Em um trajeto, ela aparece para as pessoas que você escolher e, se o temporizador de segurança chegar ao fim, para as pessoas que avisamos.",
   "onboardingLocationKept": "Por quanto tempo fica guardada?",
-  "onboardingLocationKeptAnswer": "Ela vai criptografada para o nosso servidor e é apagada depois de 30 dias. Não vendemos sua localização nem a usamos para anúncios.",
+  "onboardingLocationKeptAnswer": "Ela vai criptografada para o nosso servidor e é apagada depois de 30 dias. Suas posições durante um SOS e os horários em que você chega a lugares como casa ou escola, ou sai deles, ficam por 90 dias. Não vendemos esses dados nem os usamos para anúncios.",
   "onboardingLocationStop": "Você pode parar isso quando quiser em Status da proteção.",
   "onboardingLocationLast": "Último passo: na próxima tela, escolha {choice} para que funcione também com o celular no bolso.",
   "onboardingLocationOpen": "Abrir configurações",
