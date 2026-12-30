@@ -131,7 +131,7 @@ void main() {
 
     for (final (what, leadsTo) in [
       ('medicine', '/simple/meds'),
-      ('card', Links.simple),
+      ('card', '/simple/health'),
     ]) {
       testApp(
         'with the big buttons the yes for the $what leads to $leadsTo',

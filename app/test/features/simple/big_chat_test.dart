@@ -245,6 +245,29 @@ void main() {
       expect(find.text('Konuş'), findsOne, reason: 'it waits for him');
     });
 
+    testApp('the face of somebody whose app is off is pale', me: 'nermin', (
+      tester,
+      app,
+    ) async {
+      NerminsChat(
+        app,
+        ayse: _yesterday(3),
+        members: {
+          'mehmet': {'presence': presenceJson('paused', off: true)},
+          'kemal': {'presence': presenceJson('paused')},
+        },
+      );
+      await _open(tester, app, bigChat(_ayse));
+      await _tap(tester, 'Kişi seç');
+      final states = {
+        for (final face in tester.widgetList<FbAvatar>(find.byType(FbAvatar)))
+          face.name: face.state,
+      };
+      expect(states['Mehmet'], FbPersonState.paused);
+      expect(states['Kemal'], FbPersonState.ok, reason: 'he reads messages');
+      expect(states['Ayşe'], FbPersonState.ok);
+    });
+
     testApp('news from elsewhere stand above it and lead there', (
       tester,
       app,
@@ -362,6 +385,61 @@ void main() {
       expect(find.text('Gönderildi'), findsOne);
     });
 
+    testApp('to somebody whose app is off says when they see it', (
+      tester,
+      app,
+    ) async {
+      final chat = NerminsChat(
+        app,
+        ayse: _yesterday(3),
+        members: {
+          'ayse': {'presence': presenceJson('paused', off: true)},
+        },
+      );
+      await _open(tester, app, bigChat(_ayse));
+      await _tap(tester, 'Yanıt seç');
+      await _tap(tester, 'Yoldayım');
+      expect(chat.sentTo(_ayse), hasLength(1));
+      expect(find.text('Gönderildi'), findsNothing);
+      expect(find.text('Mesajın bekliyor'), findsOne);
+      expect(
+        find.textContaining('ancak Fambrella’yı yeniden açınca görür'),
+        findsOne,
+      );
+      expect(find.byType(BigTick), findsNothing, reason: 'nobody sees it');
+      expect(chat.phone.sounds, [BigSound.noted]);
+      expect(find.text('Yanlış bastım').hitTestable(), findsOne);
+    }, me: 'nermin');
+
+    testApp('to the family, while everybody has the app off', me: 'nermin', (
+      tester,
+      app,
+    ) async {
+      final chat = NerminsChat(app, members: allOff);
+      await _open(tester, app, bigChat(familyId));
+      await _tap(tester, 'Yanıt seç');
+      await _tap(tester, 'Yoldayım');
+      expect(chat.sentTo(familyId), hasLength(1));
+      expect(
+        find.text('Ailen bunu ancak Fambrella’yı yeniden açınca görür.'),
+        findsOne,
+      );
+      expect(find.byType(BigTick), findsNothing);
+    });
+
+    testApp('to the family, one with the app on is enough', me: 'nermin', (
+      tester,
+      app,
+    ) async {
+      final chat = NerminsChat(app, members: {...allOff}..remove('ayse'));
+      await _open(tester, app, bigChat(familyId));
+      await _tap(tester, 'Yanıt seç');
+      await _tap(tester, 'Yoldayım');
+      expect(find.text('Gönderildi'), findsOne);
+      expect(find.byType(BigTick), findsOne);
+      expect(chat.phone.sounds, [BigSound.done]);
+    });
+
     testApp('by mistake is taken back for everybody', me: 'nermin', (
       tester,
       app,
@@ -448,6 +526,7 @@ void main() {
       await _tap(tester, 'Yoldayım');
       expect(find.text(app.l10n.chatFailed), findsOne);
       expect(find.text('Bu konuşmaya artık yazılamıyor.'), findsOne);
+      expect(find.widgetWithIcon(BigNoted, FbIcons.x), findsOne);
       expect(chat.phone.sounds, isEmpty);
       await _tap(tester, 'Tekrar dene');
       expect(app.server.called(path), hasLength(2));

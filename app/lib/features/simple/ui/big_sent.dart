@@ -3,11 +3,22 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:fambrella/domain/chat/chat.dart';
 import 'package:fambrella/features/simple/data/big_sounds.dart';
+import 'package:fambrella/features/simple/data/big_talks.dart';
 import 'package:fambrella/features/simple/ui/big_notice.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-enum _Fate { sending, sent, waiting, refused }
+enum _Fate {
+  sending,
+  sent,
+
+  /// Sent, but nobody it is for can see it: Fambrella is off on their phones.
+  unseen,
+
+  /// Waits for the internet.
+  waiting,
+  refused,
+}
 
 /// What became of the words one has just sent, and the way back for a wrong tap.
 class BigSent extends ConsumerStatefulWidget {
@@ -52,7 +63,7 @@ class _BigSentState extends ConsumerState<BigSent> {
     _heard = now;
     final sound = switch (now) {
       _Fate.sent => BigSound.done,
-      _Fate.waiting => BigSound.noted,
+      _Fate.unseen || _Fate.waiting => BigSound.noted,
       _ => null,
     };
     if (sound != null) {
@@ -80,10 +91,11 @@ class _BigSentState extends ConsumerState<BigSent> {
     final timeline = ref.watch(timelineProvider(widget.talkId)).valueOrNull;
     final sent = id == null ? null : timeline?.value.find(id);
     final isOffline = ref.watch(networkProvider).valueOrNull == false;
+    final talk = ref.watch(talkProvider(widget.talkId));
     final fate = id == null
         ? _Fate.sending
         : unsent == null
-        ? _Fate.sent
+        ? (talk != null && nobodySees(talk) ? _Fate.unseen : _Fate.sent)
         : unsent.isRefused
         ? _Fate.refused
         : isOffline
@@ -96,17 +108,25 @@ class _BigSentState extends ConsumerState<BigSent> {
     return BigNotice(
       above: switch (fate) {
         _Fate.sent => const BigTick(),
-        _Fate.sending || _Fate.waiting => const BigNoted(FbIcons.clock),
-        _Fate.refused => null,
+        _Fate.sending ||
+        _Fate.unseen ||
+        _Fate.waiting => const BigNoted(FbIcons.clock),
+        _Fate.refused => const BigNoted(FbIcons.x),
       },
       title: switch (fate) {
         _Fate.sending => l10n.chatSending,
         _Fate.sent => l10n.chatSent,
+        _Fate.unseen => l10n.simpleChatUnseen,
         _Fate.waiting => l10n.chatWaiting,
         _Fate.refused => l10n.chatFailed,
       },
       line: fate == _Fate.refused
           ? unsent?.problem
+          : fate == _Fate.unseen && talk != null
+          ? l10n.simpleChatSeenLater(
+              who: talk.isFamily ? 'family' : 'one',
+              name: context.format.isolate(talk.title),
+            )
           : voice != null
           ? l10n.chatVoice(length: context.format.countdown(voice.length))
           : body == null

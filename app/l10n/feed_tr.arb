@@ -47,7 +47,7 @@
   "feedEventsAdded": "{n, plural, other{Takvime {n} randevu eklendi}}",
   "feedEventNewTime": "Yeni saat: {time}",
   "feedEventNewDay": "Yeni tarih: {day}",
-  "feedEventRemoved": "İptal edildi",
+  "feedEventRemoved": "Takvimden silindi",
   "feedJoined": "{n, plural, =1{Aileye katıldı} other{Aileye katıldılar}}",
   "feedMemberLeft": "Aileden ayrıldı",
   "feedMemberRemoved": "Aileden çıkarıldı",

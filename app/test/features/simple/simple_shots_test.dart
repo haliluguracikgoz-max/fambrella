@@ -7,8 +7,16 @@ import 'package:fambrella/features/simple/ui/big_tile.dart';
 import 'package:flutter/material.dart'
     show MaterialPageRoute, Navigator, NavigatorState, TextField;
 
+import '../health/health_samples.dart';
 import '../meds/meds_samples.dart';
 import 'big_chat_samples.dart';
+
+/// Whoever needs the large buttons often has the largest letters too.
+const _huge = [
+  Look.trHuge,
+  Look(language: FbLanguage.de, textScale: 2),
+  Look.arHuge,
+];
 
 void main() {
   void shot(
@@ -22,7 +30,7 @@ void main() {
     name,
     path,
     me: 'nermin',
-    looks: looks,
+    looks: {...looks, ..._huge}.toList(),
     prepare: prepare,
     act: act,
   );
@@ -68,6 +76,15 @@ void main() {
   shot(
     'told',
     looks: const [Look.tr, Look.trDark, Look.trHuge],
+    act: (tester, app) async {
+      await tester.tap(find.text(app.l10n.simpleOk));
+      await tester.settle();
+    },
+  );
+  shot(
+    'told for later',
+    looks: const [Look.tr, Look.trDark, Look.en],
+    prepare: (app) => bigButtons(app, change: allOff),
     act: (tester, app) async {
       await tester.tap(find.text(app.l10n.simpleOk));
       await tester.settle();
@@ -232,15 +249,8 @@ void main() {
     'medicines nobody hears',
     path: meds,
     looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
-    prepare: (app) => teachMeds(
-      app,
-      [bloodPressure(), calcium()],
-      change: {
-        for (final id in everybody)
-          if (id != 'nermin')
-            id: {'presence': presenceJson('paused', off: true)},
-      },
-    ),
+    prepare: (app) =>
+        teachMeds(app, [bloodPressure(), calcium()], change: allOff),
   );
   shot(
     'medicine missed',
@@ -312,6 +322,23 @@ void main() {
     ),
   );
   shot('no medicines', path: meds, prepare: (app) => teachMeds(app, []));
+
+  void teachCard(TestApp app, Json card) {
+    bigButtons(app);
+    CardServer(app, me: 'nermin', card: card);
+  }
+
+  shot(
+    'health card',
+    path: '${Links.simple}/health',
+    looks: const [Look.tr, Look.trDark, Look.en, Look.de, Look.ar],
+    prepare: (app) => teachCard(app, nerminsCard()),
+  );
+  shot(
+    'health card empty',
+    path: '${Links.simple}/health',
+    prepare: (app) => teachCard(app, emptyCardJson()),
+  );
 
   final ayse = withNermin('ayse');
 
@@ -490,6 +517,23 @@ void main() {
     },
   );
   shot(
+    'messages sent to somebody whose app is off',
+    path: bigChat(ayse),
+    looks: const [Look.tr, Look.trDark, Look.en, Look.de, Look.ar],
+    prepare: (app) => NerminsChat(
+      app,
+      ayse: morning(app),
+      members: {
+        'ayse': {'presence': presenceJson('paused', off: true)},
+      },
+    ),
+    act: (tester, app) async {
+      await tap(tester, app.l10n.simpleChatReply);
+      await tester.tap(find.byType(BigTile).first);
+      await tester.settle();
+    },
+  );
+  shot(
     'messages waiting for the internet',
     path: bigChat(ayse),
     looks: const [Look.tr, Look.trHuge],
@@ -505,6 +549,7 @@ void main() {
   shot(
     'messages refused',
     path: bigChat(ayse),
+    looks: const [Look.tr, Look.trDark, Look.ar],
     prepare: (app) {
       NerminsChat(app, ayse: morning(app));
       app.server.on(

@@ -6,23 +6,26 @@ import '../../support/app.dart';
 import 'feed_samples.dart';
 
 /// "SOS | Sürüyor | sos": what the phone of [me] writes at 09:41.
-List<String> read(List<Json> entries, {String me = 'ayse'}) =>
-    withClock(Clock.fixed(DateTime(2026, 12, 30, 9, 41)), () {
-      final writer = FeedWriter(
-        FbFormat(FbLanguage.tr),
-        FamilyState.fromJson(familyJson(me: me)),
-      );
-      return [
-        for (final (day: _, :lines) in foldFeed(entriesOf(entries)))
-          for (final line in lines)
-            if (writer.write(line) case final words?)
-              [
-                words.title,
-                ?words.detail,
-                ?(words.titleTone ?? words.detailTone)?.name,
-              ].join(' | '),
-      ];
-    });
+List<String> read(
+  List<Json> entries, {
+  String me = 'ayse',
+  FbLanguage language = FbLanguage.tr,
+}) => withClock(Clock.fixed(DateTime(2026, 12, 30, 9, 41)), () {
+  final writer = FeedWriter(
+    FbFormat(language),
+    FamilyState.fromJson(familyJson(me: me)),
+  );
+  return [
+    for (final (day: _, :lines) in foldFeed(entriesOf(entries)))
+      for (final line in lines)
+        if (writer.write(line) case final words?)
+          [
+            words.title,
+            ?words.detail,
+            ?(words.titleTone ?? words.detailTone)?.name,
+          ].join(' | '),
+  ];
+});
 
 void main() {
   setUpAll(FbFormat.prepare);
@@ -68,15 +71,30 @@ void main() {
   test('an end on another day says on which', () {
     final sos = {'sosId': 's', 'kind': 'sos', 'place': null, 'reason': 'safe'};
     final phone = {'pct': 2};
-    expect(
-      read([
-        entryJson('sos.started', 23, 50, person: 'can', data: sos, day: 29),
-        entryJson('sos.ended', 0, 20, person: 'can', data: sos),
-        entryJson('phone.off', 13, 0, person: 'can', data: phone, day: 28),
-        entryJson('phone.on', 14, 30, person: 'can', data: phone, day: 29),
-      ]),
-      ['SOS | Bugün 00:20 bitti', 'Telefon | Dün 14:30 açıldı'],
-    );
+    final timer = {'timerId': 't', 'note': null};
+    final trip = {'tripId': 'r', 'name': 'Kadıköy'};
+    final entries = [
+      entryJson('sos.started', 23, 50, person: 'can', data: sos, day: 29),
+      entryJson('sos.ended', 0, 20, person: 'can', data: sos),
+      entryJson('timer.alerted', 23, 40, person: 'can', data: timer, day: 28),
+      entryJson('timer.done', 0, 10, person: 'can', data: timer, day: 29),
+      entryJson('trip.started', 23, 30, person: 'can', data: trip, day: 28),
+      entryJson('trip.arrived', 0, 5, person: 'can', data: trip, day: 29),
+      entryJson('phone.off', 13, 0, person: 'can', data: phone, day: 28),
+      entryJson('phone.on', 14, 30, person: 'can', data: phone, day: 29),
+    ];
+    expect(read(entries), [
+      'SOS | Bugün 00:20 bitti',
+      'Süre doldu | Dün 00:10 İyiyim',
+      'Kadıköy | Dün 00:05 vardı',
+      'Telefon | Dün 14:30 açıldı',
+    ]);
+    expect(read(entries, language: FbLanguage.en), [
+      'SOS | Over since today, 00:20',
+      'Time’s up | “I’m OK”, yesterday, 00:10',
+      'Kadıköy | Arrived yesterday, 00:05',
+      'Phone | On again since yesterday, 14:30',
+    ]);
   });
 
   test('who says that all is well does not hide that nobody answered', () {

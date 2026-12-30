@@ -128,7 +128,14 @@ void main() {
         expect(big(Links.med('1')), '/simple/meds');
         expect(big(Links.member('zeynep')), '/simple/call');
         expect(big(Links.memberHistory('zeynep')), '/simple/call');
-        for (final path in ['/simple/chat/1', '/simple/meds', '/simple/call']) {
+        expect(big(Links.health), '/simple/health');
+        expect(big('${Links.health}/zeynep'), Links.simple);
+        for (final path in [
+          '/simple/chat/1',
+          '/simple/meds',
+          '/simple/call',
+          '/simple/health',
+        ]) {
           expect(big(path), isNull, reason: path);
           expect(gate(AppStage.ready, path), Links.home, reason: path);
         }
