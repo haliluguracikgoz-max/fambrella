@@ -12,7 +12,13 @@ quiet="$root/.quiet.$$"
 if mkfifo "$quiet" 2>/dev/null && exec 8<>"$quiet"; then rm -f "$quiet"; pause() { read -rt "$1" -u 8 _ || true; }; else pause() { sleep "$1"; }; fi
 printf -v came '%(%s)T' -1
 held=""; ticket="$root/queue/$slot.$came.$$"; cleaner=""
-release() { [ -n "$cleaner" ] && kill "$cleaner" 2>/dev/null; [ -n "$held" ] && rm -rf "$held"; [ -n "$ticket" ] && rm -f "$ticket"; held=""; ticket=""; }
+release() {
+  [ -n "$cleaner" ] && kill "$cleaner" 2>/dev/null
+  # The turn is over only when the phone is gone: one that is still ending keeps the next one from starting.
+  [ "$slot" = emulator ] && [ -n "$held" ] && bash "$(dirname "$0")/phone.sh" stop >&2
+  [ -n "$held" ] && rm -rf "$held"; [ -n "$ticket" ] && rm -f "$ticket"
+  held=""; ticket=""
+}
 trap release EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -50,7 +56,7 @@ while [ -z "$held" ]; do
 done
 rm -f "$ticket"; ticket=""
 # Low memory slows everybody down, so wait a little for others to finish, but never for ever.
-case "$slot" in gradle|emulator) need=2500;; flutter) need=900;; *) need=600;; esac
+case "$slot" in emulator) need=5000;; gradle) need=2500;; flutter) need=900;; *) need=600;; esac
 free_mb() { awk '/^MemFree/ {print int($2 / 1024); found = 1} END {if (!found) print 999999}' /proc/meminfo 2>/dev/null || echo 999999; }
 waited=0
 while [ "$(free_mb)" -lt "$need" ] && [ "$waited" -lt 240 ]; do

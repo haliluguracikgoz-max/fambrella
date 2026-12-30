@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fambrella/features/family/data/invites.dart';
 import 'package:fambrella/features/family/ui/contacts_page.dart';
 import 'package:fambrella/features/family/ui/handover_page.dart';
 import 'package:fambrella/features/family/ui/invite_page.dart';
@@ -21,7 +20,7 @@ final familyModule = FeatureModule(
       builder: (_, _) => const InviteWhoPage(),
     ),
     GoRoute(
-      path: invitePath(':id'),
+      path: Links.invitation(':id'),
       builder: (_, state) => InvitePage(
         state.pathParameters['id']!,
         fresh: switch (state.extra) {
@@ -59,9 +58,6 @@ final familyModule = FeatureModule(
     ),
   ],
 );
-
-/// [id] is the member a place is kept for, or an invitation without a name.
-String invitePath(String id) => '${Links.inviteSomebody}/$id';
 
 String contactsPath(String memberId) => '${Links.person(memberId)}/contacts';
 

@@ -23,6 +23,8 @@ export const Message = z.object({
     .nullable(),
   at: Time,
   deletedAt: Time.nullable(),
+  /** With `deletedAt`: not its author has deleted it, we have, after a report. */
+  removed: z.boolean(),
   deliveredTo: z.array(Id),
   readBy: z.array(Id),
 });

@@ -203,8 +203,8 @@ class _Bubble extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final l10n = context.l10n;
-    if (line.isDeleted) {
-      return _Trace(line.isMine ? l10n.chatDeletedByMe : l10n.chatDeleted);
+    if (line.sent case final sent? when sent.isDeleted) {
+      return _Trace(sent.goneIn(l10n, isMine: line.isMine));
     }
     final ink = line.isMine ? c.onCanopy : c.ink;
     final sent = line.sent;

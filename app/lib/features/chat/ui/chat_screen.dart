@@ -162,7 +162,7 @@ class _TalkRow extends ConsumerWidget {
   String _lastWords(BuildContext context, WidgetRef ref, ChatMessage last) {
     final l10n = context.l10n;
     final isMine = last.fromId == ref.watch(meProvider)?.id;
-    if (last.isDeleted) return isMine ? l10n.chatDeletedByMe : l10n.chatDeleted;
+    if (last.isDeleted) return last.goneIn(l10n, isMine: isMine);
     final text = _said(context, last.body, last.voice);
     if (isMine) return l10n.chatMine(text: text);
     if (!talk.isFamily) return text;

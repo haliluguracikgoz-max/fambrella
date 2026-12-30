@@ -59,7 +59,7 @@ void main() {
     await tester.settle();
     expect(app.server.called(call).single.body, {'memberId': 'nermin'});
     expect(answers, [true]);
-    expect(find.text('Ailenin yeni kurucusu: Nermin'), findsOneWidget);
+    expect(find.text('Ailenin yeni ana yöneticisi: Nermin'), findsOneWidget);
   });
 
   testApp('it can be another family than the one on screen', (

@@ -29,7 +29,7 @@ void main() {
     await tester.settle();
     expect(find.text('6 kişi, 1 davet bekliyor'), findsOneWidget);
     expect(rows(tester), [
-      ('Ayşe', 'Sen, aile kurucusu'),
+      ('Ayşe', 'Sen, ana yönetici'),
       ('Mehmet', 'Yönetici'),
       ('Zeynep', '13–17 yaş'),
       ('Can', '13–17 yaş'),

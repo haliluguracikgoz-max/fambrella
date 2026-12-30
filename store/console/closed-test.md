@@ -6,12 +6,12 @@ Google asks this of personal accounts created after 13 November 2023: before an 
 
 ## 1. The free week is shorter than the test
 
-After seven days everything but SOS stops, so on day 8 the testers would sit in front of the page that sells. A test card does not help them: a year bought with it lasts 30 minutes, renews six times at most, and our server in production does not count it. **Before the test begins the server needs two settings which it does not have yet:**
+After seven days everything but SOS stops, so on day 8 the testers would sit in front of the page that sells. A test card does not help them: a year bought with it lasts 30 minutes, renews six times at most, and our server in production does not count it. **Before the test begins the server gets two settings** (service `api` on Railway, "A longer test" in `docs/api/core.md`):
 
-- [ ] While the test runs, everybody has everything for the whole time and not for seven days.
-- [ ] While the test runs, purchases with test cards count, so that day 12 works.
+- [ ] `LICENCE_OPEN_UNTIL`: the day on which we expect to publish, at most 60 days ahead, for example `2027-02-15`. The seven free days of everybody who is there by then begin on that day, and the app shows the right date from the first minute. If it takes longer, set a later day in time; everybody gets it.
+- [ ] `LICENCE_TEST_PURCHASES=true`: purchases with test cards count, so that day 12 works. After half an hour, or three and a half when it renews itself, the free days go on.
 
-Both go back on the day of publication. From then on the testers are treated like everybody else, and the last message below tells them so.
+The server says in its log at every start that they are on. **Both go on the day of publication.** From then on whoever is new has seven days and pays with real money. A tester keeps the last free day that the app has shown, reads two messages before it, and is then treated like everybody else; the last message below says so.
 
 ## 2. Set up the track
 
@@ -54,9 +54,9 @@ The owner sends them, because the testers know the owner and not us. The first o
 
 **Done**
 
-> 14 gün doldu, çok teşekkürler! Google şimdi uygulamayı inceleyecek, yayına kadar birkaç hafta geçebilir. O zamana kadar testten çıkmazsan iyi olur. Uygulama yayınlanınca test biter: kullanmaya devam etmek istersen herkes gibi yıllık abonelik gerekir, istemezsen bir şey yapman gerekmez.
+> 14 gün doldu, çok teşekkürler! Google şimdi uygulamayı inceleyecek, yayına kadar birkaç hafta geçebilir. O zamana kadar testten çıkmazsan iyi olur. Uygulama yayınlanınca test biter. Ücretsiz son günün Ayarlar’da, “Abonelik” satırında yazıyor. Ondan sonra kullanmaya devam etmek istersen herkes gibi yıllık abonelik gerekir, istemezsen bir şey yapman gerekmez.
 
-> The 14 days are over, thank you so much! Google will now review the app, so it can take a few weeks until it’s published. It would help if you stayed in the test until then. The test ends when the app is published. If you’d like to keep using it, you’ll need a yearly subscription like everyone else. If not, there’s nothing you have to do.
+> The 14 days are over, thank you so much! Google will now review the app, so it can take a few weeks until it’s published. It would help if you stayed in the test until then. The test ends when the app is published. Your last free day is in “Settings”, next to “Subscription”. If you’d like to keep using it after that, you’ll need a yearly subscription like everyone else. If not, there’s nothing you have to do.
 
 ## 4. One thing a day
 

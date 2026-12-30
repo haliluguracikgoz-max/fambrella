@@ -5,7 +5,8 @@ import { users } from './users.ts';
 export const REPORT_KINDS = ['message', 'photo', 'member'] as const;
 export const REPORT_REASONS = ['harassment', 'sexual', 'child', 'danger', 'other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
-export const REPORT_OUTCOMES = ['nothing', 'suspended'] as const;
+/** What became of the account. */
+export const REPORT_OUTCOMES = ['nothing', 'suspended', 'closed'] as const;
 export type ReportOutcome = (typeof REPORT_OUTCOMES)[number];
 
 const bytes = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
@@ -24,6 +25,8 @@ export interface Reported {
     voiceMs: number | null;
     deletedAt: string | null;
   };
+  /** The file that was their photo then. */
+  photoId?: string;
 }
 
 /**
@@ -47,6 +50,8 @@ export const reports = pgTable(
     createdAt: at('created_at').notNull(),
     closedAt: at('closed_at'),
     outcome: choice('outcome', REPORT_OUTCOMES),
+    /** Since when nobody in the family has the message or the photo any more, because we have taken it away. */
+    removedAt: at('removed_at'),
   },
   (t) => [
     index('reports_created_idx').on(t.createdAt),
