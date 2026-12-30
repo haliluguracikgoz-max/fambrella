@@ -48,6 +48,7 @@ function open(heading, quotes) {
  *
  *   proves(sentence, async ({ household, newcomer, world, dev, … }) => …, { within: '2 min' })
  *   proves(sentence, async (…) => …, { alone: true })     on a server that has no other families: weeks go by
+ *   proves(sentence, …, { alone: { env: { … }, today: true } })     with settings of its own, and with the time of today
  *   onPhone(sentence, reason)     cannot be seen from outside
  *   explains(sentence)            promises nothing that could be tested
  *   always(sentence)              is checked in every test, see `flaws`
@@ -139,7 +140,7 @@ export function trace(run, count = 14) {
 
 const problem = (body) => (body?.error ? ` ${body.error.code}: ${body.error.message}` : '');
 
-/** Runs one test with people of its own. `{ state: 'proven' | 'failed' | 'missing', reason, trace }`. */
+/** Runs one test with people of its own. `{ state: 'proven' | 'failed' | 'missing', reason, trace, told }`; `told` is a diary. */
 export async function prove({ kind, words, work, within }, { api, server }) {
   const quote = plain(words);
   if (kind !== 'also' && !isWritten(quote)) return { state: 'failed', reason: 'The documents no longer say so. Which words does this test prove now?' };
@@ -154,12 +155,16 @@ export async function prove({ kind, words, work, within }, { api, server }) {
     await sleep('200 ms');
     return server?.log.slice(before) ?? [];
   };
+  const expected = [];
+  const errors = (log) => errorsIn(log).filter((reason) => !expected.some((words) => reason.includes(words)));
   let late;
   try {
     await world.meet();
     const context = {
       run, world, dev, api, server, settled: () => run.settled(),
       somebody: (key) => run.somebody(key), newcomer: (key) => run.newcomer(key), household: (...args) => run.household(...args),
+      /** The server has to write an error with these words into its log. */
+      reports: (words) => expected.push(words),
     };
     await Promise.race([
       work(context),
@@ -168,15 +173,17 @@ export async function prove({ kind, words, work, within }, { api, server }) {
     const log = await written();
     const found = [...run.people].flatMap((person) => [...flaws(person), ...told(person, log)]);
     if (found.length) throw new Error(found.slice(0, 5).join('\n'));
-    if (errorsIn(log).length) throw new Error('Everything went well, but not inside the server');
-    return { state: 'proven' };
+    const missing = expected.find((words) => !log.some((line) => line.includes(words)));
+    if (missing) throw new Error(`The log does not say "${missing}"`);
+    if (errors(log).length) throw new Error('Everything went well, but not inside the server');
+    return { state: 'proven', told: run.told };
   } catch (error) {
     const log = await written();
-    const [wrong] = errorsIn(log);
+    const [wrong] = errors(log);
     const unknown = log.some((line) => line.includes('"route":"unknown"'));
     const where = error.stack?.split('\n').find((line) => line.includes('/accept/'))?.match(/([\w-]+\.mjs:\d+)/)?.[1];
     const reason = `${error.message}${where ? ` (${where})` : ''}${wrong ? `\nThe server logged: ${wrong}` : ''}`;
-    return { state: unknown ? 'missing' : 'failed', reason, trace: trace(run) };
+    return { state: unknown ? 'missing' : 'failed', reason, trace: trace(run), told: run.told };
   } finally {
     clearTimeout(late);
     run.end();

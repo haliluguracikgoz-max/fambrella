@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
-import { AT, near, running, soon } from './stage.mjs';
+import { AT, ids, near, prescribe, running, runsOut, soon, wordsOf } from './stage.mjs';
 
 const TABLET = { kind: 'tablet', model: 'Galaxy Tab S10' };
 
@@ -94,6 +95,60 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     assert.deepEqual((await zeynep.sees(zeynep)).closeContactIds, [ayse.id]);
     assert.deepEqual((await zeynep.sees(ayse)).closeContactIds, [mehmet.id]);
   });
+
+  proves('If nobody was chosen and Fambrella is off on the phone of that one, the next adult stands in, but only for alarms, the battery and a phone that cannot be reached: not for anything about health, and not for a siren that only close contacts may sound.', async (stage) => {
+    const { dev, household, world } = stage;
+    const { ayse, zeynep, mehmet, nermin } = await household({ ayse: 'owner', zeynep: 'child', mehmet: 'adult', nermin: 'elder' });
+    await nermin.app.consent('health');
+    await nermin.setSafety(nermin, { siren: { allow: 'close' }, unreachable: { tellClose: true } });
+    await world.until('08:00');
+    await prescribe(nermin, nermin, { stock: { left: 6, perDose: 1 } });
+    await runsOut(stage, ayse);
+    for (const { phone } of [mehmet, zeynep]) phone.envelopes.clear();
+
+    const HEALTH = /Tansiyon|A\+|penisilin/i;
+    await nermin.put(`/members/${nermin.id}/health-card`, { bloodType: 'A+', allergies: ['Penisilin'], conditions: [], notes: null, birthDate: null, includeMeds: true, showOnLockScreen: true });
+    /** Tries every door to what belongs to health, and the siren. */
+    const finds = async (person) => {
+      const days = `from=${world.today()}&to=${world.today()}`;
+      const open = [];
+      const pages = { medicines: `/meds?memberId=${nermin.id}`, doses: `/doses?memberId=${nermin.id}&${days}`, card: `/members/${nermin.id}/health-card`, today: '/today', feed: '/feed' };
+      for (const [name, path] of Object.entries(pages)) {
+        const { body } = await person.app.ask('GET', `/families/${person.fid}${path}`);
+        if (HEALTH.test(JSON.stringify(body))) open.push(name);
+      }
+      const { status, body } = await person.app.ask('POST', `/families/${person.fid}/sirens`, { id: randomUUID(), memberIds: ids(nermin) });
+      if (status === 200 && body.targets[0].state !== 'not_allowed') open.push('siren');
+      return open;
+    };
+    assert.deepEqual(await finds(mehmet), []);
+    await world.until('09:31');
+    assert.doesNotMatch(wordsOf(await mehmet.hears(null, 'Nermin')), HEALTH);
+    await nermin.put('/mood', { day: world.today(), level: 1, note: null });
+    await mehmet.phone.envelopes.none('mood.low');
+
+    await nermin.phone.batteryAt(12);
+    await mehmet.hears('battery', 'Nermin');
+    await zeynep.make('/checkins', { memberIds: ids(nermin) });
+    await nermin.phone.press(await nermin.phone.envelopes.next('checkin.ask'), 'Yardım lazım');
+    await mehmet.phone.alarms.next('checkin.help');
+    await nermin.phone.switchOff({ lastWords: false });
+    await world.pass('50 min', { step: '10 min' });
+    await mehmet.hears(null, 'Nermin', 'ulaşılam');
+
+    // Ayşe pays, and is the only one again who hears and may see it
+    await dev.licence(ayse.email, 'active');
+    await ayse.phone.configured(({ off }) => off === false, { what: 'that it is on again' });
+    nermin.phone.switchOn();
+    await nermin.phone.link.diary.next('welcome');
+    for (const { phone } of [ayse, mehmet]) phone.envelopes.clear();
+    assert.deepEqual(await finds(mehmet), []);
+    assert.deepEqual(await finds(ayse), ['medicines', 'doses', 'card', 'siren']);
+    await nermin.phone.batteryAt(80, { charging: true });
+    await nermin.phone.batteryAt(11);
+    await ayse.hears('battery', 'Nermin');
+    await mehmet.hearsNothing('battery');
+  }, { within: '3 min' });
 
   onPhone('*Critical*: sound and full-screen even when the phone is silent or on Do Not Disturb.', 'the sound and the full screen');
   always('This is kept for SOS, siren, "Yardım lazım", the alert of a safety timer and the last step of an unanswered question (close contacts only), and on the person\'s own phone for the louder question and the timer that has run out.');

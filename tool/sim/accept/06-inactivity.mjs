@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
 import { sleep } from '../lib/time.mjs';
-import { wordsOf } from './stage.mjs';
+import { AT, ids, wordsOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', nermin: 'elder' };
 
@@ -18,7 +18,7 @@ async function quietMorning({ household, world }) {
 
 const isAsked = ({ phone }, level) => phone.envelopes.next(({ type, data }) => type === 'checkin.ask' && data.level === level, { what: `question of level ${level}` });
 
-export default feature(6, 'Inactivity', ({ proves }) => {
+export default feature(6, 'Inactivity', ({ proves, onPhone, explains }) => {
   proves('Off until switched on for a member.', async ({ household, world }) => {
     const { ayse, nermin } = await household(FAMILY);
     const { inactivity } = await nermin.get(`/members/${nermin.id}/safety`);
@@ -92,6 +92,32 @@ export default feature(6, 'Inactivity', ({ proves }) => {
     assert.equal((await ayse.hears('checkin', 'Nermin')).priority, 'critical');
     await ayse.phone.alarms.next(({ notify }) => notify?.channel === 'checkin');
   });
+
+  proves('Only what a person does counts, never what appears on the screen by itself (`NATIVE.md`, "What counts as \'used the phone\'").', async (stage) => {
+    const { world } = stage;
+    const { ayse, mehmet, nermin } = await quietMorning(stage);
+    // All that a phone tells or shows without anybody: it is charged, is driven through the town, gets words and a siren.
+    await nermin.phone.goTo(AT.kuzguncuk);
+    for (const [time, happens] of [
+      ['09:30', () => nermin.phone.batteryAt(60, { charging: true })],
+      ['10:00', () => nermin.phone.goTo(AT.uskudar, { motion: 'vehicle', speed: 9 })],
+      ['10:30', () => write(ayse, 'Günaydın', { to: nermin })],
+      ['11:00', () => mehmet.make('/sirens', { memberIds: ids(nermin), message: 'Neredesin?' })],
+      ['11:30', () => nermin.phone.goTo(AT.kuzguncuk, { motion: 'vehicle', speed: 9 })],
+      ['12:00', () => nermin.phone.batteryAt(90)],
+      ['12:30', () => nermin.phone.fetchConfig()],
+    ]) {
+      await world.until(time);
+      await happens();
+    }
+    await world.until('12:59');
+    await nermin.phone.envelopes.none('checkin.ask');
+    await world.pass('1.5 min');
+    await isAsked(nermin, 1);
+  }, { within: '2 min' });
+  onPhone('Only what a person does counts, never what appears on the screen by itself', 'what the phone takes for the act of a person: a walk, a lock that opens, a touch');
+  explains('Nobody can tell **who** does it: a phone that somebody else takes along or uses looks used');
+  onPhone(', and the page where it is switched on says so.', 'the page');
 
   proves('Any activity or answer ends it and tells whoever was already alerted.', async (stage) => {
     const { world } = stage;

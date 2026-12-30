@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { AT, near, soon, wordsOf } from './stage.mjs';
 
@@ -11,6 +12,34 @@ const isDead = async (person, code) => {
 };
 
 export default feature(23, 'Adding people to the family', ({ proves }) => {
+  proves('Only adults found a family. Whoever is in one as 13–17, or was in the last one they left, is refused with a sentence that says what to do instead. We ask nobody their age, so somebody who has never joined a family is not known to us as a child.', async ({ household, newcomer }) => {
+    const { ayse, zeynep, can, kemal } = await household({ ayse: 'owner', zeynep: 'child', can: 'child', kemal: 'adult' });
+    const founds = async ({ app }) => {
+      const { status, body } = await app.ask('POST', '/families', { id: randomUUID(), name: 'Yeni ailem' });
+      return status === 200 ? 200 : [status, body.error.code, /18.*davet et/s.test(body.error.message)];
+    };
+    const refused = [403, 'forbidden', true];
+    assert.deepEqual(await founds(zeynep), refused);
+    await zeynep.post('/leave');
+    assert.deepEqual(await founds(zeynep), refused, 'also after leaving');
+    await ayse.delete(`/members/${can.id}`);
+    assert.deepEqual(await founds(can), refused, 'also when an admin removed him');
+    // the last family counts: there she is an adult, because whoever invites her says so
+    const elif = await newcomer('elif');
+    await elif.found('Demir ailesi');
+    await zeynep.join((await elif.invite('adult')).code);
+    assert.equal(await founds(zeynep), 200);
+    // only an admin makes a child an adult
+    await can.join((await ayse.invite('child')).code);
+    assert.ok((await can.tries('PATCH', `/members/${can.id}`, { role: 'adult' })) >= 400);
+    assert.deepEqual(await founds(can), refused);
+    await ayse.patch(`/members/${can.id}`, { role: 'adult' });
+    assert.equal(await founds(can), 200);
+    await kemal.post('/leave');
+    assert.equal(await founds(kemal), 200);
+    assert.equal(await founds(await newcomer('nermin')), 200);
+  });
+
   proves('An admin invites by link, QR code, six-character code or e-mail, choosing the role, optionally preparing the person\'s name first.', async ({ household, somebody, dev }) => {
     const { ayse, mehmet } = await household(FAMILY);
     const kemal = somebody('kemal');
