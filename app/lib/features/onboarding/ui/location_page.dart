@@ -197,7 +197,7 @@ class LocationDisclosurePage extends StatelessWidget {
   Widget build(BuildContext context) => LocationPage(
     onDone: (context, {required isAllowed, required isYes}) {
       if (context.canPop()) {
-        context.pop(isAllowed);
+        whenInFront(context, () => context.pop(isAllowed));
       } else {
         goOn(context);
       }

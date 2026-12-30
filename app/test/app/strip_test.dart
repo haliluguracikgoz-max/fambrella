@@ -1,6 +1,7 @@
 import 'package:fambrella/app/feature_modules.dart';
 import 'package:flutter/material.dart';
 
+import '../features/sos/sos_samples.dart';
 import '../support/app.dart';
 
 /// What goes on stands under the clock of every page, and no page has to know of it.
@@ -115,6 +116,44 @@ void main() {
     await app.open(tester, path: Links.welcome);
     await tester.settle();
     expect(strip('trip'), findsOneWidget);
+  });
+
+  for (final (page, isIn) in [
+    (Links.sos('sos-1'), 'on its page'),
+    (Links.emergency, 'in its tab'),
+  ]) {
+    testApp('the own SOS has the screen for itself, $isIn', (
+      tester,
+      app,
+    ) async {
+      prepare(tester, app);
+      app.container.read(isTripOn.notifier).state = false;
+      app.runsSos();
+      await app.open(tester, path: page);
+      await tester.settle();
+      final button = find.byType(FbHoldBar);
+      final before = tester.getRect(button);
+
+      app.container.read(isTripOn.notifier).state = true;
+      app.container.read(isHelpOn.notifier).state = true;
+      await tester.settle();
+      expect(strip('trip'), findsNothing);
+      expect(strip('help'), findsNothing);
+      expect(tester.getRect(button), before);
+
+      app.phone.alert.setSos(null);
+      await tester.settle();
+      expect(strip('help'), findsOneWidget);
+    });
+  }
+
+  testApp('the page of somebody else keeps them', (tester, app) async {
+    prepare(tester, app);
+    app.runsSos();
+    await app.open(tester, path: Links.sos('sos-of-another'));
+    await tester.settle();
+    expect(strip('trip'), findsNothing, reason: 'the own SOS is more urgent');
+    expect(find.textContaining(app.l10n.sosStrip(time: '')), findsOneWidget);
   });
 
   testApp('a screen reader hears it once, not every second', (

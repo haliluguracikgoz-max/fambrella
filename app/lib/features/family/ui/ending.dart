@@ -31,7 +31,9 @@ Future<void> leaveFamily(BuildContext context, WidgetRef ref) async {
     action: l10n.familyLeave,
     call: ref.read(familyCallsProvider).leave,
   );
-  if (hasLeft && context.mounted) context.go(Links.home);
+  if (hasLeft && context.mounted) {
+    whenInFront(context, () => context.go(Links.home));
+  }
 }
 
 /// Takes somebody out of the family, or takes back the place that was kept for them.

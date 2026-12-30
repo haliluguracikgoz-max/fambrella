@@ -36,9 +36,7 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
     _email = TextEditingController(text: sent?.email ?? _known(ref.read));
     // The app was closed while its owner looked for the code: go on there.
     if (sent != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(context.push(CodeScreen.path));
-      });
+      WidgetsBinding.instance.addPostFrameCallback((_) => _toCode());
     }
   }
 
@@ -47,6 +45,11 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
     _typing?.cancel();
     _email.dispose();
     super.dispose();
+  }
+
+  void _toCode() {
+    if (!mounted) return;
+    whenInFront(context, () => unawaited(context.push(CodeScreen.path)));
   }
 
   /// The address of whoever this phone belongs to, when they have to sign in again.
@@ -94,7 +97,7 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
     });
     try {
       await ref.read(sentCodeProvider.notifier).sendCode(address);
-      if (mounted) unawaited(context.push(CodeScreen.path));
+      _toCode();
     } on ApiError catch (e) {
       if (mounted) setState(() => _problem = e);
     } finally {

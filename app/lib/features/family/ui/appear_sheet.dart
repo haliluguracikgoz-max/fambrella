@@ -46,7 +46,7 @@ class _AppearSheetState extends ConsumerState<_AppearSheet> with FbSending {
     final isSaved = await send(
       () => ref.read(familyCallsProvider).change(member, changes),
     );
-    if (isSaved && mounted) Navigator.of(context).pop();
+    if (isSaved && mounted) closeFbSheet(context);
   }
 
   @override

@@ -1,4 +1,5 @@
 import '../../support/app.dart';
+import '../../support/below_arrow.dart';
 import 'places.dart';
 
 void main() {
@@ -169,6 +170,18 @@ void main() {
       expect(find.text('Zeynep ve sen buradasınız'), findsOneWidget);
       await are(['ayse', 'zeynep', 'can']);
       expect(find.text('3 kişi burada'), findsOneWidget);
+    });
+
+    testApp('pulled up it ends 8 below the arrow', look: Look.trHuge, (
+      tester,
+      app,
+    ) async {
+      app.server.knowsPlaces();
+      await app.open(tester, path: Links.place('school'));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(FbHandle), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      expectBelowArrow(tester);
     });
 
     testApp('a tick counts at once', (tester, app) async {

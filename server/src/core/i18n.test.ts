@@ -13,6 +13,12 @@ test('Spanish says "e" before a name with the sound i, and "y" before all others
   expect(two('Magnesio', '2 Ibuprofeno')).toBe('Magnesio y 2 Ibuprofeno');
 });
 
+test('Arabic has its own comma between names', () => {
+  const now = (lang: Lang) => t(lang, 'families.nowFirst', { names: { row: ['Ayşe', 'Mehmet', 'Can'] } });
+  expect(now('en')).toContain('Ayşe, Mehmet, Can');
+  expect(now('ar')).toContain('Ayşe، Mehmet، Can');
+});
+
 test('the first of a month is written the way each language does', () => {
   const on = (lang: Lang, day: string) => t(lang, 'calendar.day', { day: { day } });
   expect(LANGS.map((lang) => on(lang, '2027-03-01'))).toEqual([
