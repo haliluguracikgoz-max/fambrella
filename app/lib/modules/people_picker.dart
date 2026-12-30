@@ -57,7 +57,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
         ? widget.chosen.contains(member.id)
         : member.isActive &&
               (widget.withMe || !widget.family.isMe(member)) &&
-              (widget.withAppOff || !member.isAppOff);
+              (widget.withAppOff || !member.hearsNothing);
     final members = [...widget.family.meLast.where(isThere)];
     if (members.length <= _fit) return members;
     bool isFirst(Member member) => _first.contains(member.id);

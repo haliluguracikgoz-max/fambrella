@@ -32,13 +32,15 @@ export interface Link {
   confirm(device: { id: string; userId: string }, receipts: Receipt[]): Promise<void>;
   /** The tokens of these phones are no longer valid. */
   revoke(deviceIds: string[]): Promise<void>;
+  /** A phone has connected. The one that `modules/review` simulates lives in this process and connects the same way. */
+  accept(device: DeviceCaller, authorization: string, socket: Socket): Peer;
 }
 
 /** The part that only the server itself uses. */
 export interface LinkServer {
   /** Calls that arrive over the link are answered by the same routes as over HTTP. */
   attach(inject: (options: InjectOptions) => Promise<Response>): void;
-  accept(device: DeviceCaller, authorization: string, socket: Socket): Peer;
+  accept: Link['accept'];
   tick(): void;
   nextAt(): Date | null;
   connected(): number;

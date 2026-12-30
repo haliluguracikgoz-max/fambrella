@@ -29,7 +29,7 @@ class _StartPageState extends ConsumerState<StartPage> {
 
   late Set<String> _chosen = {
     for (final member in firstToHear(widget.family, widget.family.me))
-      if (!member.isAppOff) member.id,
+      if (!member.hearsNothing) member.id,
   };
   int _minutes = 30;
   bool _isOther = false;
@@ -44,7 +44,7 @@ class _StartPageState extends ConsumerState<StartPage> {
 
   List<Member> get _people => [
     for (final member in activeOf(_chosen, widget.family))
-      if (!member.isAppOff) member,
+      if (!member.hearsNothing) member,
   ];
 
   Future<void> _start() async {
@@ -108,7 +108,7 @@ class _StartPageState extends ConsumerState<StartPage> {
     final others = widget.family.active.length - 1;
     final off = [
       for (final member in widget.family.active)
-        if (member.isAppOff && !widget.family.isMe(member)) member,
+        if (member.hearsNothing && !widget.family.isMe(member)) member,
     ];
     return FbPage(
       bottom: Column(

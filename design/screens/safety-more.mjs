@@ -139,6 +139,35 @@ const person = (k) => {
   });
 };
 
+/** Somebody was chosen to be told, and Fambrella is off on that phone. The same row as "told": who, why, a call. */
+const cannotHear = (k, who, name) => k.row({ lead: k.avatar(who, { size: 44, state: 'paused' }), title: k.t(`${name} haber alamaz`, `${name} cannot be told`), sub: k.t('Fambrella telefonunda kapalı', 'Fambrella is off on this phone'), trail: k.icon('phone') });
+
+const timerStartAppOff = (k) => {
+  const { t } = k;
+  return k.page({
+    time: '22:00',
+    title: t('<b>30 dakika</b> <span class="soft">içinde “İyiyim” demezsen</span> <b>Nermin</b> <span class="soft">haber alır</span>', '<b>Nermin</b> <span class="soft">is told unless you say “I’m OK” within</span> <b>30 minutes</b>'),
+    body: `<div style="padding:12px 20px 0">${k.segments([t('15 dk', '15 min'), t('30 dk', '30 min'), t('60 dk', '60 min'), t('Başka', 'Other')], 1)}</div>
+      <div style="padding-top:28px">${k.people(['nermin', 'zeynep', 'can', 'kemal'].map((who) => ({ who, state: who === 'nermin' ? 'seen' : 'waiting' })), { size: 52 })}</div>
+      <div style="padding-top:12px">${cannotHear(k, 'mehmet', 'Mehmet')}</div>
+      <div style="padding:20px 20px 0"><div class="field"><span class="body grow">${t('Eve yürüyorum', 'Walking home')}</span></div>
+        <p class="caption soft" style="padding:10px 0 0">${t('Haber alırlarsa bunu, yerini ve geldiğin yolu görürler. Onlara ulaşılamazsa ailen haber alır, ama yerini görmez.', 'If they are told they see this, where you are and the way you came. If they cannot be reached your family is told, but does not see where you are.')}</p></div>`,
+    bottom: k.button(t('Başlat', 'Start')),
+  });
+};
+
+/** Kemal's Fambrella is off: nothing on this page happens, so the title says that and not who comes first. */
+const personAppOff = (k) => {
+  const { t } = k;
+  const rest = [t('Gündüz 4 saat hareketsiz kalırsa', 'No movement for 4 hours by day'), t('Gece telefonuna ulaşılamazsa', 'Phone out of reach at night'), t('Pili %15 kalınca', 'Battery at 15%')];
+  return k.page({
+    title: t('Kemal için haberler durdu', 'Alerts about Kemal have stopped'), end: k.avatar('kemal', { size: 60, state: 'paused' }),
+    sub: t('Fambrella telefonunda kapalı. SOS’a basarsa yine haber alırsınız.', 'Fambrella is off on this phone. You are still told about an SOS.'),
+    body: `<h2 class="heading" style="padding:8px 20px 8px">${t('Yeniden açılınca', 'Once it is on again')}</h2><div class="soft">${rest.map((words) => k.row({ title: words, go: true })).join(k.hair(20))}</div>`,
+    bottom: k.button(t('Ara', 'Call'), { glyph: 'phone' }),
+  });
+};
+
 /** The same page about myself, behind "Güvenlik" in the menu: every row is an "if", its line is the "then". */
 const mine = (k) => {
   const { t } = k;
@@ -218,7 +247,9 @@ export default {
   stopped: { render: stopped },
   timer: { render: timer },
   'timer-start': { render: timerStart },
+  'timer-start-app-off': { looks: ['tr', 'en', 'big'], render: timerStartAppOff },
   person: { render: person },
+  'person-app-off': { looks: ['tr', 'dark', 'en', 'big'], render: personAppOff },
   mine: { looks: ['tr', 'dark', 'big'], render: mine },
   asked: { render: asked },
   'asked-told': { render: askedTold },

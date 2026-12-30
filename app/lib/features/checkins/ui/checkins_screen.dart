@@ -34,7 +34,7 @@ class CheckinsScreen extends ConsumerWidget {
     final mayAsk =
         family != null &&
         open.isEmpty &&
-        family.others.any((one) => !one.isAppOff);
+        family.others.any((one) => !one.hearsNothing);
     return FbPage(
       title: _title(context, family, newest, open),
       onRefresh: refresh,
@@ -188,7 +188,7 @@ class _Rows extends StatelessWidget {
               ),
           // Otherwise one would wait for an answer that cannot come.
           for (final person in family.others)
-            if (person.isAppOff &&
+            if (person.hearsNothing &&
                 questions.every((one) => one.toId != person.id))
               FbRow(
                 leading: MemberAvatar(person),

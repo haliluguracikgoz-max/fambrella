@@ -30,7 +30,7 @@ class PersonSafetyPage extends ConsumerWidget {
     final settings = ref.watch(safetyProvider(memberId));
     Future<void> refresh() =>
         ref.read(safetyProvider(memberId).notifier).refresh();
-    if (member.presence?.state == PresenceState.paused || member.isAppOff) {
+    if (member.presence?.state == PresenceState.paused || member.hearsNothing) {
       return _Stopped(member, settings: settings, onRefresh: refresh);
     }
     return FbPage(
@@ -75,7 +75,7 @@ class _Stopped extends ConsumerWidget {
     return FbPage(
       title: l10n.safetyStopped(name: context.format.isolate(member.name)),
       subtitle: l10n.safetyStoppedWhy(
-        why: member.isAppOff ? 'app' : 'protection',
+        why: member.hearsNothing ? 'app' : 'protection',
       ),
       face: MemberAvatar(member, size: FbHead.faceSize),
       onRefresh: onRefresh,

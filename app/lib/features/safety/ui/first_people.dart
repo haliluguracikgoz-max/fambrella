@@ -15,10 +15,10 @@ class FirstPeople {
       all: all,
       people: [
         for (final person in all)
-          if (!person.isAppOff) person,
+          if (!person.hearsNothing) person,
       ],
       hasOthers: family.active.any(
-        (other) => other.id != member.id && !other.isAppOff,
+        (other) => other.id != member.id && !other.hearsNothing,
       ),
     );
   }
@@ -46,7 +46,7 @@ class FirstPeople {
   /// They hear nothing first, whatever was chosen.
   List<Member> get silent => [
     for (final person in all)
-      if (person.isAppOff) person,
+      if (person.hearsNothing) person,
   ];
 
   bool get _hasMe => people.any(family.isMe);
@@ -117,7 +117,7 @@ class FirstFaces extends StatelessWidget {
               runSpacing: FbSpace.item,
               children: [
                 for (final person in first.all)
-                  MemberAvatar(person, showState: person.isAppOff),
+                  MemberAvatar(person, showState: person.hearsNothing),
                 const _Plus(),
               ],
             ),

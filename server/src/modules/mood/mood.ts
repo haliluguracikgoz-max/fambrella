@@ -45,6 +45,8 @@ export async function setMood(ctx: Ctx, me: Member, wish: NewMood): Promise<Mood
     const old = await ownMood(ctx, me.id, day);
     // Another device was faster: what waited on this one is older.
     if (old && old.at > chosenAt) return old;
+    // Everybody may say how they are, but the family reads the sentence.
+    if (wish.note && wish.note !== old?.note) ctx.access.requireNotSuspended(me);
 
     const readers = await readersOf(ctx, me, chosenAt);
     const { wasLow } = await takeFrom(ctx, me, day, readers);

@@ -135,6 +135,7 @@
   "coreHold": "Mantén el dedo",
   "coreProtectionOff": "Protección desactivada",
   "coreAppOff": "Fambrella está desactivado en su teléfono",
+  "coreAppOffMeans": "Ubicación, «¿Cómo estás?» y mensajes están detenidos. La sirena y el SOS siguen funcionando.",
   "coreAnswerSending": "Enviando",
   "coreAnswerReached": "Entregado",
   "coreAnswerSeen": "Visto",

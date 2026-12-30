@@ -13,6 +13,7 @@ import { setTimeout as timer } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { SPOTS } from './family/tracks.mjs';
 import { shift } from './lib/geo.mjs';
+import { errorsIn } from './lib/logged.mjs';
 import { Run } from './lib/people.mjs';
 import { startServer } from './lib/server.mjs';
 import { ms } from './lib/time.mjs';
@@ -85,8 +86,8 @@ try {
   for (const [title, list] of [['Did not work', failed], ['Refused, because somebody did it too often', limited]]) {
     if (list.size) console.log(`\n${title}\n${[...list].map(([what, many]) => `${String(many).padStart(7)}  ${what}`).join('\n')}`);
   }
-  const errors = [...log, ...server.log].filter((line) => line.includes('"level":"error"'));
-  if (errors.length) console.log(`\nThe server logged ${errors.length} errors, first: ${errors[0].slice(0, 500)}`);
+  const errors = errorsIn([...log, ...server.log]);
+  if (errors.length) console.log(`\nThe server logged ${errors.length} errors, first: ${errors[0]}`);
   process.exitCode = failed.size || errors.length ? 1 : 0;
 } finally {
   life.abort();

@@ -163,7 +163,7 @@ List<Member> firstToHear(FamilyState family, Member member) {
       some.where((other) => other.role == Role.owner).firstOrNull ??
       some.where((other) => other.role.isAdult).firstOrNull;
   final first =
-      firstOf(others.where((other) => !other.isAppOff)) ?? firstOf(others);
+      firstOf(others.where((other) => !other.hearsNothing)) ?? firstOf(others);
   return [?first];
 }
 

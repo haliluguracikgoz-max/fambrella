@@ -170,8 +170,16 @@ class Member {
 
   bool get isActive => status == MemberStatus.active;
 
-  /// See [Presence.isOff]: no question and no first alarm reaches this person.
-  bool get isAppOff => presence?.isOff ?? false;
+  /// Nothing comes from this person and hardly anything reaches them. An emergency is
+  /// shown as one all the same.
+  bool get isAppOff =>
+      presence != null &&
+      presence!.isOff &&
+      presence!.state != PresenceState.sos;
+
+  /// Questions, timers and the first step of an alarm do not reach this person. Unlike
+  /// [isAppOff] an SOS of their own does not hide it.
+  bool get hearsNothing => presence?.isOff ?? false;
 
   String get firstName => name.trim().split(RegExp(r'\s+')).first;
 

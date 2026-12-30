@@ -30,8 +30,6 @@ class FeatureModule {
     this.questionsAtHome,
     this.mapLayer,
     this.personSettings = const [],
-    this.simpleTiles = const [],
-    this.simplePrompt,
     this.strip,
     this.overlay,
     this.onStart,
@@ -84,12 +82,6 @@ class FeatureModule {
 
   /// Rows in the settings of a person.
   final List<PersonSetting> personSettings;
-
-  /// Large tiles for the big-button interface.
-  final List<SimpleTile> simpleTiles;
-
-  /// A question that takes the upper half of the big-button interface, or null.
-  final Widget? Function(BuildContext context, WidgetRef ref)? simplePrompt;
 
   /// Something that is going on and must not be forgotten, or null. Of all features only
   /// the most urgent strip is shown, also while nobody is signed in.
@@ -178,7 +170,7 @@ class TodaySource {
   /// Entries of the day, in any order.
   final TodayItems Function(BuildContext context, WidgetRef ref)? items;
 
-  /// Something below the list, for example "Bugün nasılsın?". It keeps the distance of
+  /// Something below the list, for example "Keyfin nasıl?". It keeps the distance of
   /// [FbSpace.group] itself, because what one touches may reach into it.
   final Widget? Function(BuildContext context, WidgetRef ref)? footer;
 
@@ -357,7 +349,8 @@ class PersonAction {
   }) : isQuick = true,
        value = null;
 
-  /// A row below them: medicines, history, trips.
+  /// A row below them: medicines, history, trips. With an [order] of 900 or more it is
+  /// rarely needed and stands behind three dots: reporting somebody, blocking them.
   const PersonAction.row({
     required this.order,
     required this.icon,
@@ -384,6 +377,8 @@ class PersonAction {
 
   /// Without a rule: for everybody who has joined, except oneself.
   final bool Function(FamilyState family, Member member)? isVisible;
+
+  bool get isRare => !isQuick && order >= 900;
 
   /// Not offered while nobody may see exactly where this person is.
   final bool needsPosition;
@@ -513,32 +508,6 @@ class PersonSetting {
 }
 
 enum PersonSettingGroup { profile, sharing, safety, health, role }
-
-/// A tile of the big-button interface, full width and at least 96 high.
-@immutable
-class SimpleTile {
-  const SimpleTile({
-    required this.order,
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.isEmergency = false,
-    this.detail,
-    this.isVisible,
-  });
-
-  final int order;
-  final IconData icon;
-  final FbText label;
-  final void Function(BuildContext context, WidgetRef ref) onPressed;
-
-  /// Red, and has to be held. Only for help.
-  final bool isEmergency;
-
-  /// A second line: "08:00, 1 tablet".
-  final String? Function(BuildContext context, WidgetRef ref)? detail;
-  final bool Function(WidgetRef ref)? isVisible;
-}
 
 /// All modules, set by the app.
 final featureModulesProvider = Provider<List<FeatureModule>>((ref) => const []);

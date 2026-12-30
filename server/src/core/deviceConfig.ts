@@ -149,6 +149,8 @@ export type DeviceConfig = z.output<typeof DeviceConfig>;
 export interface DeviceConfigParts {
   geofences: DeviceConfig['geofences'];
   reminders: Reminder[];
+  /** More numbers for every SOS from exactly this phone, next to the family and the emergency contacts. */
+  smsRecipients: DeviceConfig['sos']['smsRecipients'];
   inactivity: DeviceConfig['inactivity'];
   crash: DeviceConfig['crash'];
   battery: DeviceConfig['battery'];
@@ -157,10 +159,11 @@ export interface DeviceConfigParts {
   summaryQuestion: z.output<typeof Question> | null;
   summaryNextDose: z.output<typeof NextDose> | null;
 }
-const LISTS = ['geofences', 'reminders'] as const satisfies (keyof DeviceConfigParts)[];
+const LISTS = ['geofences', 'reminders', 'smsRecipients'] as const satisfies (keyof DeviceConfigParts)[];
 
 /** Whose phone it is. */
 export interface DeviceOwner {
+  deviceId: string;
   userId: string;
   lang: DeviceCaller['lang'];
   timezone: string;
@@ -194,7 +197,7 @@ const DEFAULTS: Omit<DeviceConfigParts, (typeof LISTS)[number]> = {
   summaryQuestion: null,
   summaryNextDose: null,
 };
-const NOTHING: DeviceConfigParts = { ...DEFAULTS, geofences: [], reminders: [] };
+const NOTHING: DeviceConfigParts = { ...DEFAULTS, geofences: [], reminders: [], smsRecipients: [] };
 const MAX_REMINDERS = 100;
 const QUIET_PAUSE = '10m';
 /** Reminders reach only some days ahead, so a phone has to come for the next ones even if nothing else changes. */
@@ -211,7 +214,7 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
   });
 
   const collect = async (owner: DeviceOwner): Promise<DeviceConfigParts> => {
-    const parts = { ...DEFAULTS, geofences: [], reminders: [] } as Record<string, unknown>;
+    const parts = { ...DEFAULTS, geofences: [], reminders: [], smsRecipients: [] } as Record<string, unknown>;
     for (const [part, fns] of sources) {
       const values = [];
       for (const fn of fns) values.push(await fn(owner));
@@ -331,7 +334,7 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
                 .where(and(inArray(families.id, familyIds)))
             ).map((family) => [family.id, family.name]),
       );
-      const owner: DeviceOwner = { ...device, members, main: members[0] ?? null };
+      const owner: DeviceOwner = { ...device, deviceId: device.id, members, main: members[0] ?? null };
       const isOff = !device.isEnding && (await ctx.licence.isOff(device.userId));
       const own = await ctx.emergencies.running(device.userId);
       const canCall = !isOff || own !== null || ctx.env.LICENCE_ALARMS === 'open';
@@ -390,8 +393,8 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
           activeId: own?.deviceId === device.id ? own.sosId : null,
           holdMs: 2000,
           serverTimeoutMs: 8000,
-          smsRecipients: recipients.all,
-          silentSmsRecipients: recipients.silent,
+          smsRecipients: [...recipients.all, ...parts.smsRecipients],
+          silentSmsRecipients: [...recipients.silent, ...parts.smsRecipients],
         },
         healthCard: parts.healthCard,
         reminders,

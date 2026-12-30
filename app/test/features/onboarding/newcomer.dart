@@ -22,7 +22,14 @@ class Newcomer {
         user = {...user, 'email': body['email']};
         return {...sessionJson(), 'user': user, 'isNewUser': true};
       })
-      ..on('GET /me', (_) => {'user': user, 'memberships': _memberships})
+      ..on(
+        'GET /me',
+        (_) => {
+          'user': user,
+          'memberships': _memberships,
+          'licence': licenceJson(),
+        },
+      )
       ..on('PATCH /me', (request) {
         return user = {...user, ...request.body! as Json};
       })

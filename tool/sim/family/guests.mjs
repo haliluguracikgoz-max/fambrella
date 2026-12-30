@@ -53,6 +53,13 @@ export class Guests {
     return (await this.dev.mail(address)).find(({ kind }) => kind === 'otp')?.code;
   }
 
+  /** What somebody has paid for, by a name of the family or any address. */
+  async licence(whose, state, until) {
+    const address = whose.includes('@') ? whose : addressOf(whose);
+    await this.dev.licence(address, state, until);
+    return address;
+  }
+
   /** The virtual phone signs out, and whoever signs in with the address is this person from then on. */
   async play(actor) {
     const address = addressOf(actor.key);

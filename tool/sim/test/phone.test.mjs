@@ -230,6 +230,15 @@ describe('SOS', () => {
     assert.ok((await server.control('state')).sos.point);
   });
 
+  it('works on a phone that does not have its configuration yet', async () => {
+    phone.config = null;
+    phone.put(HOME);
+    const sos = await phone.sos();
+    assert.equal((await server.control('state')).sos.id, sos.id);
+    await phone.goTo(shift(HOME, 0, 200));
+    assert.deepEqual(phone.sms, []);
+  });
+
   it('goes out as SMS when the server does not answer, and reaches it later', async () => {
     await server.control('config', HURRY);
     await phone.configured(({ sos }) => sos.serverTimeoutMs === 300);
