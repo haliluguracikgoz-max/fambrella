@@ -303,6 +303,7 @@ function start() {
         state.link = link;
         link.ready = true;
         link.network = record.network = f.network;
+        record.protection = f.protection;
         link.keepaliveSec = record.keepaliveSec = wantedKeepalive(f.keepaliveSec);
         log('link', `hello over ${f.network}, keep-alive ${link.keepaliveSec} s, battery ${f.battery?.pct}, config ${f.configVersion}`);
         later(() => {
