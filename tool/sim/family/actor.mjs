@@ -48,7 +48,7 @@ export class Actor {
   /** Whether this one could do something with the phone now. */
   get able() {
     const { phone } = this;
-    return !!phone?.on && !phone.signedOut && this.person.network.online && this.quietSince === null;
+    return !!phone?.on && !phone.signedOut && !phone.config?.off && this.person.network.online && this.quietSince === null;
   }
 
   // ------------------------------------------------------------------------------------------------ where, and what for

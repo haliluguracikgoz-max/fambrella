@@ -136,6 +136,16 @@ export function play(app: App, ctx: Ctx): void {
     const cast = await casts.of(userId);
     if (cast) ctx.background.add(inTurn(cast, () => arrive(cast)));
   });
+  // They have just bought. What Tom reported before they were not allowed to see, so he says it again.
+  ctx.bus.on('person.off', async ({ userId, off }) => {
+    const cast = off ? null : await casts.of(userId);
+    if (!cast) return;
+    const appears = async () => {
+      await arrive(cast);
+      await report(cast, await whereIs(cast));
+    };
+    ctx.background.add(inTurn(cast, appears));
+  });
   ctx.bus.on('sos.started', async ({ userId }) => {
     const cast = await casts.of(userId);
     if (!cast) return;
