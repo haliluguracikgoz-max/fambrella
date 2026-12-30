@@ -11,6 +11,8 @@ import {
 } from '../db/schema/index.ts';
 import type { Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
+import type { Text } from './i18n.ts';
+import type { Channel } from './link/protocol.ts';
 import { AppError } from './errors.ts';
 import { OPENINGS } from './gate.ts';
 import { Time } from './shapes.ts';
@@ -84,6 +86,12 @@ export type AskStore = (licenceId: string, last: Omit<StoreWord, 'years'>) => Pr
  * others see running (an SOS, a timer, a trip, a question) runs any more. A silent SOS of their own does not delay it,
  * because whoever is left out would wonder why nothing is said.
  */
+/** `channel` decides whether it can be read on a locked phone. Null when nothing else stops. */
+export type SayMore = (
+  me: Member,
+  rest: Text,
+) => Promise<{ to: string[]; channel: Channel; body: Text } | null>;
+
 export interface Licences {
   /**
    * The licence of this address. The first time somebody signs in with it, the seven days begin; with `used` they are
@@ -116,6 +124,11 @@ export interface Licences {
    * can begin nothing of this any more, so it comes to an end.
    */
   whileRunning(name: string, isRunning: (userId: string) => Promise<boolean>): void;
+  /**
+   * What else stops with the app of this person and not everybody in the family may know. Whoever may reads `body`
+   * instead of the notice for the others, which is handed over as `rest`.
+   */
+  alsoStops(say: SayMore): void;
 }
 
 export const TRIAL = '7d';
@@ -197,6 +210,7 @@ export function createLicences(ctx: Ctx): Licences {
   const isOpenForAlarms = ctx.env.LICENCE_ALARMS === 'open';
   let askStore: AskStore = async () => null;
   const running = new Map<string, (userId: string) => Promise<boolean>>();
+  let sayMore: SayMore = async () => null;
 
   const viewOf = (row: LicenceRow, now: Date): Licence => {
     const { changesAt: _, ...licence } = licenceAt(row, now);
@@ -265,19 +279,27 @@ export function createLicences(ctx: Ctx): Licences {
       data: {},
     });
     for (const me of mine) {
-      await ctx.notify({
-        type: 'member.off',
+      const everybody = await others(me);
+      const notice = {
+        type: 'member.off' as const,
         familyId: me.familyId,
-        to: await others(me),
         about: me.id,
         evenFrozen: true,
-        channel: 'safety',
-        title: { key: 'licence.offTitle', params: { name: me.displayName } },
-        body: { key: isOpenForAlarms ? 'licence.offBody' : 'licence.offBodyClosed' },
+        title: { key: 'licence.offTitle' as const, params: { name: me.displayName } },
         tag: offTag(me.id),
         link: `/member/${me.id}`,
-        ttl: '7d',
+        ttl: '7d' as const,
         data: { memberId: me.id },
+      };
+      const rest: Text = { key: isOpenForAlarms ? 'licence.offBody' : 'licence.offBodyClosed' };
+      const more = await sayMore(me, rest);
+      const inside = everybody.filter((id) => more?.to.includes(id));
+      if (more) await ctx.notify({ ...notice, to: inside, channel: more.channel, body: more.body });
+      await ctx.notify({
+        ...notice,
+        to: everybody.filter((id) => !inside.includes(id)),
+        channel: 'safety',
+        body: rest,
       });
     }
   };
@@ -485,6 +507,9 @@ export function createLicences(ctx: Ctx): Licences {
     whileRunning(name, isRunning) {
       if (running.has(name)) throw new Error(`${name} already says what is running`);
       running.set(name, isRunning);
+    },
+    alsoStops(say) {
+      sayMore = say;
     },
   };
   return licences;
