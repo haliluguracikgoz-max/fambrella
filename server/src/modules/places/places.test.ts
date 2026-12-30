@@ -473,6 +473,7 @@ describe('messages of the phone about a circle', () => {
       .insert(positions)
       .values({ ...copy, at, receivedAt: at, ...moved(SCHOOL, 600, 0), motion: 'walking', source: 'moving' });
     await cross(zeynep, places.school.id, 'exit', at, moved(SCHOOL, 600, 0));
+    await kit.clock.advance('1m');
     await zeynep.phone.at(moved(SCHOOL, 700, 0), { motion: 'walking' });
     await kit.clock.advance('5m');
     for (const who of [ayse, mehmet]) {

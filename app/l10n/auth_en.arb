@@ -1,6 +1,11 @@
 {
   "@@locale": "en",
   "authTagline": "The whole family under one umbrella",
+  "authTrial": "7 days free, then a yearly subscription",
+  "authTrialChild": "7 days free, then one payment for a whole year",
+  "@authTrialChild": {
+    "description": "Instead of authTrial for somebody who is invited as aged 13–17: they buy a single year that does not renew by itself."
+  },
   "authStart": "Start",
   "authTerms": "By starting you accept the <terms>Terms of Use</terms>. The <privacy>Privacy Policy</privacy> explains how we protect your data.",
   "@authTerms": {
@@ -8,7 +13,7 @@
   },
   "authOffTitle": "This phone was signed out from another device",
   "authOffBody": "SOS, siren and location no longer work here.",
-  "authInviteGoneBody": "Ask your family for a new one. You can start now and enter the code later.",
+  "authInviteGoneBody": "Ask for a new one. You can start now and enter the code later.",
   "@authInviteGoneBody": {
     "description": "Below the title coreInviteGone, on the first page of the app."
   },

@@ -46,6 +46,9 @@ enum Checkout {
 
   /// There is nothing to restore.
   nothing,
+
+  /// The store has said no, for example to the card.
+  failed,
 }
 
 enum ShopProblem {

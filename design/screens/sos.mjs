@@ -22,7 +22,7 @@ const rest = (k, { first = false } = {}) => {
   const { t } = k;
   return `${k.statusbar('14:05')}<div class="page"><div class="stage">
       <h1 class="title">${t('2 saniye basılı tut', 'Hold for 2 seconds', 'ضغطة مطوّلة لثانيتين')}</h1>
-      <p class="body soft" style="margin-top:4px">${t('Konumun ailene gider', 'Your family gets your location', 'يصل موقعك إلى عائلتك')}</p>
+      <p class="body soft" style="margin-top:4px">${t('Konumun ailene gider, 112 aranmaz', 'Alerts your family, not 112', 'يصل موقعك إلى عائلتك')}</p>
       <div style="flex:5"></div>${shelter(k, others, '<div class="disc216 red"><span class="sosword">SOS</span></div>')}<div style="flex:3"></div>
     </div><div style="padding-bottom:8px">
       ${first ? k.row({ glyph: 'handTap', title: t('Alıştırma yap', 'Practise', 'تدريب'), value: t('Kimseye haber gitmez', 'Nobody is told', 'لا يُبلَّغ أحد') }) + k.hair(60) : ''}

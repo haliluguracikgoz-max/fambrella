@@ -99,26 +99,6 @@ void main() {
   );
   shotScreen(
     'meds',
-    'big buttons',
-    '/meds',
-    me: 'nermin',
-    looks: _short,
-    prepare: (app) {
-      app.settings.set('user.simple', 'on').ignore();
-      app.server.answer(
-        'GET $familyPath',
-        familyJson(
-          me: 'nermin',
-          change: {
-            'nermin': {'simpleMode': true},
-          },
-        ),
-      );
-      MedsServer(app, [bloodPressure(), calcium()]);
-    },
-  );
-  shotScreen(
-    'meds',
     'loading',
     '/meds',
     looks: const [Look.tr],

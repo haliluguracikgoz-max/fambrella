@@ -46,13 +46,16 @@ class Invitation {
 
   /// "Bizimkiler ailesine, aile büyüğü olarak"
   String line(L10n l10n) => l10n.coreInviteLine(
-    // Many call their family "Yılmaz Ailesi", and the sentence has the word already.
-    family: l10n.localeName == 'tr'
-        ? familyName.replaceFirst(_family, '')
-        : familyName,
+    family: inSentence(familyName, l10n),
     // Without health nobody is paid to care, somebody only helps.
     role: role == Role.caregiver && !FbBuild.health ? 'helper' : role.name,
   );
+
+  /// Many call their family "Yılmaz Ailesi", and the sentences have the word already.
+  static String inSentence(String familyName, L10n l10n) =>
+      l10n.localeName == 'tr'
+      ? familyName.replaceFirst(_family, '')
+      : familyName;
 
   static final _family = RegExp(r'\s+a[iİ]les[iİ]$', caseSensitive: false);
 }

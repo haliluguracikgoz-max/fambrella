@@ -71,7 +71,7 @@ void main() {
     onlyMoodToday(app);
     await app.open(tester, path: Links.today);
     await tester.settle();
-    await tester.tap(find.text('Bugün nasılsın?'));
+    await tester.tap(find.text('Bu hafta nasıldık?'));
     await tester.settle();
     expect(app.path, Links.mood);
     app.router.pop();
@@ -79,9 +79,22 @@ void main() {
 
     await tester.tap(face('İyi'));
     await tester.settle();
-    await tester.tap(find.text('Bugün nasılsın?'));
+    await tester.tap(find.text('Bu hafta nasıldık?'));
     await tester.settle();
     expect(app.path, Links.mood);
+  });
+
+  testApp('a week in which nobody said anything is not offered', (
+    tester,
+    app,
+  ) async {
+    teachMoods(app, answered: false);
+    app.server.answer('GET $familyPath/moods', listToJson(const []));
+    onlyMoodToday(app);
+    await app.open(tester, path: Links.today);
+    await tester.settle();
+    expect(find.text('Keyfin nasıl?'), findsOneWidget);
+    expect(find.text('Bu hafta nasıldık?'), findsNothing);
   });
 
   testApp('without internet it counts too, and is sent later', (
@@ -159,6 +172,7 @@ void main() {
       (_) => throw const FakeError(
         409,
         'conflict',
+        message: 'Önce onay vermen gerekiyor.',
         details: {'consent': 'health'},
       ),
     );
@@ -167,8 +181,33 @@ void main() {
     await tester.settle();
     // It is not kept, and the question stands there again.
     expect(app.read(outboxProvider).items, isEmpty);
+    expect(find.text('Önce onay vermen gerekiyor.'), findsOneWidget);
     expect(face('Kötü'), findsOneWidget);
     expect(app.read(userProvider)!.agreesTo(ConsentKind.health), isFalse);
+  });
+
+  testApp('a refused sentence is told, and the face stays', (
+    tester,
+    app,
+  ) async {
+    teachMoods(app);
+    onlyMoodToday(app);
+    await app.open(tester, path: Links.today);
+    await tester.settle();
+    app.server.on(
+      _put,
+      (_) =>
+          throw const FakeError(403, 'forbidden', message: 'Hesabın kısıtlı.'),
+    );
+    await tester.tap(find.text('Değiştir'));
+    await tester.settle();
+    await tester.enterText(find.byType(TextField), 'Yeni bir cümle');
+    await tester.pump();
+    await tester.tap(find.text('Kaydet'));
+    await tester.settle();
+    expect(find.text('Hesabın kısıtlı.'), findsOneWidget);
+    expect(find.text('“Yeni bir cümle”'), findsNothing);
+    expect(find.text('Değiştir'), findsOneWidget);
   });
 
   testApp('another face, a sentence, no answer after all, and undone', (
@@ -371,10 +410,10 @@ void main() {
     teachMoods(app, answered: false);
     await app.open(tester, path: Links.mood);
     await tester.settle();
-    expect(find.text('Bugün nasılsın?'), findsOneWidget);
+    expect(find.text('Keyfin nasıl?'), findsOneWidget);
     await tester.tap(face('İdare eder'));
     await tester.settle();
-    expect(find.text('Bugün nasılsın?'), findsNothing);
+    expect(find.text('Keyfin nasıl?'), findsNothing);
     expect(face('Bugünü değiştir'), findsOneWidget);
     // The place for a sentence is above, so the message does not offer it.
     expect(find.text('Ailen görecek'), findsOneWidget);
