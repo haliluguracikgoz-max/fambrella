@@ -62,7 +62,7 @@ describe('a safety timer', () => {
     const common = {
       kind: 'timer',
       body: '“İyiyim” demezsen Mehmet haber alacak.',
-      link: `/timers/${id}`,
+      link: `/timers/${id}?family=${ayse.familyId}`,
       tag: `timer:${id}`,
       actions,
     };
