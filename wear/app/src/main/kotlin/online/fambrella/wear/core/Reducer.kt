@@ -1,5 +1,9 @@
 package online.fambrella.wear.core
 
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import online.fambrella.watchlink.Action
+import online.fambrella.watchlink.ActionKind
 import online.fambrella.watchlink.Answer
 import online.fambrella.watchlink.CheckinAskData
 import online.fambrella.watchlink.EndReason
@@ -20,6 +24,7 @@ import online.fambrella.watchlink.SosState
 import online.fambrella.watchlink.Summary
 import online.fambrella.watchlink.TimerDueData
 import online.fambrella.watchlink.WatchLink
+import online.fambrella.watchlink.helpSosId
 import online.fambrella.watchlink.toIso
 import online.fambrella.watchlink.toMillis
 
@@ -29,10 +34,16 @@ const val ANSWER_WITHIN = 8_000L
 private const val NOTICE_SHORT = 2_500L
 private const val NOTICE_LONG = 8_000L
 private const val SOS_OVER_SHOWN = 20_000L
-private const val REMEMBERED = 40
+private const val REMEMBERED = 80
 
 /** Nobody is helped by a call for help from yesterday. */
 private const val SOS_WAITS_AT_MOST = 24 * 3_600_000L
+
+/** After this time the server ends every SOS, and the alarm of every safety timer. */
+private const val ALARM_LASTS_AT_MOST = 12 * 3_600_000L
+
+/** A summary can have been on its way already when the phone took an SOS over. After this time that is no excuse. */
+private const val SUMMARY_KNOWS_AFTER = 60_000L
 
 /**
  * The rules of the watch: one state, one event, the next state and what has to be done.
@@ -40,23 +51,30 @@ private const val SOS_WAITS_AT_MOST = 24 * 3_600_000L
  */
 class Reducer(private val newId: () -> String) {
 
-    fun step(state: WatchState, event: Event, now: Long): Step =
+    fun step(state: WatchState, event: Event, now: Long): Step {
+        val step = react(state.upTo(now), event, now)
+        return step.copy(state = step.state.hushed())
+    }
+
+    private fun react(state: WatchState, event: Event, now: Long): Step =
         when (event) {
             is Event.PhoneChanged -> phoneChanged(state, event.phone, now)
             is Event.SummaryArrived -> summaryArrived(state, event.summary, now)
+            Event.SummaryGone -> Step(state.copy(summary = null, alerts = emptyList()))
             is Event.ResultArrived -> resultArrived(state, event.result, now)
             is Event.AlertArrived -> alertArrived(state, event.envelope, now)
-            is Event.AlertEnded ->
-                Step(state.copy(alerts = state.alerts.filterNot { it.key == event.tag && it.kind != AlertKind.SOS_OVER }))
+            // The end of an SOS is news of its own. It stays when the phone takes its alarm away.
+            is Event.AlertEnded -> Step(state.copy(alerts = state.alerts.filterNot { it.key == event.tag && it.kind !in ENDS }))
             is Event.Sent -> sent(state, event.requestId, event.left, now)
             Event.Tick -> tick(state, now)
             Event.Refresh -> send(state, Ask.Refresh, now)
-            Event.SayOk -> send(state, Ask.SayOk, now)
+            Event.SayOk -> if (state.openEmergency == null) send(state, Ask.SayOk, now) else Step(state)
             is Event.AskHowAreYou -> send(state, Ask.HowAreYou(event.memberId), now)
             is Event.AnswerQuestion ->
                 state.question?.let { send(state, Ask.AnswerQuestion(it.checkinId, event.help), now) } ?: Step(state)
             is Event.AnswerAlert -> answerAlert(state, event, now)
             is Event.AlertSeen -> alertSeen(state, event.key, now)
+            is Event.AlertPutAway -> Step(state.alerts.find { it.key == event.key }?.let { state.withAlert(it.calm(now)) } ?: state)
             is Event.CloseAlert -> Step(state.copy(alerts = state.alerts.filterNot { it.key == event.key }))
             is Event.Open -> send(state, Ask.Open(event.link), now)
             is Event.StartSos -> startSos(state, event.kind, now)
@@ -64,50 +82,95 @@ class Reducer(private val newId: () -> String) {
             Event.NoticeRead -> Step(state.copy(notice = null))
         }
 
+    /**
+     * What has ended by itself. A sleeping watch does not notice when the time is up, so every event begins with a look at
+     * the clock.
+     */
+    private fun WatchState.upTo(now: Long): WatchState {
+        val (over, left) = alerts.partition { it.until <= now }
+        // The others are told now. What the wearer answers still counts, only not in time.
+        val open = left.map { if (it.due != null && it.due <= now) it.copy(due = null) else it }
+        // A siren nobody answered may ring again, with the same envelope.
+        val again = over.filter { it.kind == AlertKind.SIREN }.map { it.envelopeId }.toSet()
+        val next = if (open == alerts) this else copy(alerts = open, handled = handled - again)
+        // An SOS the phone has taken over ends by the phone's word. Should that never come, the watch must not stay deaf for
+        // ever because of a silent one, nor red because of a loud one.
+        val forgotten = emergency?.takeIf { it.acceptedAt != null && now - maxOf(it.startedAt, it.acceptedAt) > ALARM_LASTS_AT_MOST }
+        return if (forgotten == null) next else next.copy(emergency = null).remember(forgotten)
+    }
+
+    /**
+     * What must not show, whatever has happened. During the wearer's own silent SOS that is every alert, and during a loud
+     * one every question, as in [WatchState.question]. And nobody is offered a way to ring somebody who hides: a safety timer
+     * that runs out in the middle of a silent SOS brings such a button along.
+     */
+    private fun WatchState.hushed(): WatchState {
+        if (alerts.isEmpty()) return this
+        val left = alerts
+            .filterNot { silentRunning || openEmergency != null && it.kind in QUESTIONS }
+            .map {
+                if (it.memberId !in hiding) it
+                else it.copy(phone = null, actions = it.actions.filterNot { action -> action.kind == ActionKind.DIAL })
+            }
+        return if (left == alerts) this else copy(alerts = left)
+    }
+
     // ---- requests ----
 
     private fun send(state: WatchState, ask: Ask, now: Long): Step {
         // A second tap while the first is on its way changes nothing.
         if (state.requests.any { it.ask == ask }) return Step(state)
         val id = newId()
-        val message = message(state, ask, id) ?: return Step(state)
-        val request = Request(id, ask, now + ANSWER_WITHIN)
-        val quiet = ask == Ask.Refresh || ask is Ask.MarkSeen
-        return Step(
-            state.copy(requests = state.requests + request, notice = if (quiet) state.notice else null),
-            listOf(message),
-        )
-    }
-
-    private fun message(state: WatchState, ask: Ask, id: String): Effect.Send? =
-        when (ask) {
+        val token = token(state, ask)
+        val message = when (ask) {
             Ask.Refresh -> post(WatchLink.REFRESH, id, Refresh(id))
             Ask.SayOk -> post(WatchLink.OK, id, Ok(id))
             is Ask.HowAreYou -> post(WatchLink.ASK, id, online.fambrella.watchlink.Ask(id, ask.memberId))
             is Ask.Open -> post(WatchLink.OPEN, id, online.fambrella.watchlink.Open(id, ask.link))
-            is Ask.AnswerQuestion ->
-                state.question?.let {
-                    post(WatchLink.ANSWER, id, Answer(id, if (ask.help) it.helpToken else it.okToken))
-                }
-            is Ask.AnswerAlert -> {
-                val alert = state.alerts.find { it.key == ask.key }
-                val token = if (ask.help) alert?.helpToken else alert?.yesToken
-                when {
-                    alert == null || token == null -> null
-                    alert.kind == AlertKind.SIREN -> post(WatchLink.SIREN_ANSWER, id, SirenAnswer(id, token))
-                    else -> post(WatchLink.ANSWER, id, Answer(id, token))
-                }
+            is Ask.AnswerQuestion, is Ask.AnswerAlert, is Ask.MarkSeen -> when {
+                token == null -> return Step(state)
+                ask.answersSiren(state) -> post(WatchLink.SIREN_ANSWER, id, SirenAnswer(id, token))
+                else -> post(WatchLink.ANSWER, id, Answer(id, token))
             }
-            is Ask.MarkSeen ->
-                state.alerts.find { it.key == ask.key }?.seenToken?.let { post(WatchLink.ANSWER, id, Answer(id, it)) }
         }
+        val request = Request(
+            id, ask, now + ANSWER_WITHIN,
+            help = token.takeIf { ask.callsForHelp },
+            question = state.question?.checkinId.takeIf { ask == Ask.SayOk },
+        )
+        val unasked = ask == Ask.Refresh || ask is Ask.MarkSeen
+        return Step(
+            state.copy(requests = state.requests + request, notice = if (unasked) state.notice else null),
+            listOf(message),
+        )
+    }
+
+    /** The one-time token that goes with an answer. */
+    private fun token(state: WatchState, ask: Ask): String? {
+        fun alert(key: String) = state.alerts.find { it.key == key }
+        return when (ask) {
+            is Ask.AnswerQuestion -> state.question?.run { if (ask.help) helpToken else okToken }
+            is Ask.AnswerAlert -> alert(ask.key)?.run {
+                if (ask.help) helpToken else if (ask.action != null) actions.find { it.id == ask.action }?.token else yesToken
+            }
+            is Ask.MarkSeen -> alert(ask.key)?.seenToken
+            else -> null
+        }
+    }
+
+    private fun Ask.answersSiren(state: WatchState) =
+        this is Ask.AnswerAlert && state.alerts.any { it.key == key && it.kind == AlertKind.SIREN }
+
+    /** The server marks a "Yardım lazım" among its own buttons with this id. */
+    private val Ask.callsForHelp: Boolean
+        get() = this is Ask.AnswerQuestion && help || this is Ask.AnswerAlert && (help || action == "help")
 
     private inline fun <reified T> post(path: String, id: String, body: T) =
         Effect.Send(id, path, WatchLink.json.encodeToString(body))
 
     private fun sent(state: WatchState, requestId: String, left: Boolean, now: Long): Step {
         state.emergency?.takeIf { it.requestId == requestId }?.let {
-            return Step(state.copy(emergency = it.copy(inFlight = false, left = it.left || left)))
+            return Step(state.copy(emergency = it.copy(inFlight = (it.inFlight - 1).coerceAtLeast(0), left = it.left || left)))
         }
         val request = state.requests.find { it.id == requestId }
         if (left || request == null) return Step(state)
@@ -117,13 +180,16 @@ class Reducer(private val newId: () -> String) {
     private fun resultArrived(state: WatchState, result: Result, now: Long): Step {
         state.emergency?.takeIf { it.requestId == result.requestId }?.let { emergency ->
             if (emergency.accepted) return Step(state)
-            val next =
-                if (result.ok) emergency.copy(accepted = true, refusal = null, nextTry = null)
-                else emergency.copy(refusal = result.message.orEmpty())
-            return Step(state.copy(emergency = next))
+            if (!result.ok) return Step(state.copy(emergency = emergency.copy(refusal = result.message.orEmpty())))
+            val taken = emergency.copy(acceptedAt = now, refusal = null, nextTry = null)
+            // Another one was already running on the phone. The two are one emergency now, and the family answers to that one.
+            val other = state.mySos?.takeIf { it.sosId != emergency.id } ?: return Step(state.copy(emergency = taken))
+            return follow(state, taken.copy(id = other.sosId), other, now)
         }
         state.endings.find { it.requestId == result.requestId }?.let { ending ->
-            return if (result.ok) ended(state, ending, now) else Step(state)
+            if (!result.ok) return Step(state)
+            val notice = Notice(NoticeKind.SOS_OVER, now)
+            return Step(state.copy(endings = state.endings - ending, notice = notice), listOf(Effect.Buzz(Feel.DONE)))
         }
         val request = state.requests.find { it.id == result.requestId } ?: return Step(state)
         return if (result.ok) succeeded(state, request, result.message, now)
@@ -136,14 +202,15 @@ class Reducer(private val newId: () -> String) {
             Step(next.copy(notice = Notice(kind, now, message)), listOf(Effect.Buzz(Feel.DONE)))
         return when (val ask = request.ask) {
             Ask.Refresh, is Ask.MarkSeen -> Step(rest)
-            Ask.SayOk -> done(rest.answer(state.question?.checkinId), NoticeKind.OK_SENT)
+            Ask.SayOk -> done(rest.answer(request.question), NoticeKind.OK_SENT)
             is Ask.HowAreYou -> done(rest, NoticeKind.ASKED)
             is Ask.AnswerQuestion ->
                 done(rest.answer(ask.checkinId), if (ask.help) NoticeKind.HELP_SENT else NoticeKind.OK_SENT)
             is Ask.Open ->
                 done(rest, if (ask.link.startsWith("tel:")) NoticeKind.CALL_READY else NoticeKind.OPENED)
             is Ask.AnswerAlert -> {
-                val alert = state.alerts.find { it.key == ask.key } ?: return Step(rest)
+                // The end of an SOS takes the place of its alert. "Geliyorum" must not wipe that away.
+                val alert = state.alerts.find { it.key == ask.key && it.kind !in ENDS } ?: return Step(rest)
                 when (alert.kind) {
                     AlertKind.SOS ->
                         done(rest.withAlert(alert.copy(coming = true, problem = null)), NoticeKind.COMING)
@@ -165,6 +232,13 @@ class Reducer(private val newId: () -> String) {
             return Step(rest.withAlert(unseen.copy(seen = false)))
         }
         val alert = (ask as? Ask.AnswerAlert)?.let { a -> rest.alerts.find { it.key == a.key } }
+        if (alert != null && alert.kind in ENDS) return Step(rest) // nobody needs to come any more
+        // A call for help that got lost must not end in a word of regret: it becomes an SOS. Only while a silent one is
+        // out, a loud one beside it would betray both.
+        if (request.help != null && !state.silentRunning) {
+            val question = (ask as? Ask.AnswerQuestion)?.checkinId ?: alert?.subject
+            return startSos(rest.answer(question), SosKind.SOS, now, helpSosId(request.help))
+        }
         val next =
             if (alert != null) rest.withAlert(alert.copy(problem = problem))
             else rest.copy(notice = Notice(problem.kind, now, problem.message))
@@ -182,6 +256,9 @@ class Reducer(private val newId: () -> String) {
     private fun WatchState.withAlert(alert: Alert): WatchState =
         copy(alerts = (alerts.filterNot { it.key == alert.key } + alert).sortedWith(urgency))
 
+    /** The wrist may rest, whatever becomes of the alert. */
+    private fun Alert.calm(now: Long): Alert = copy(buzzUntil = minOf(buzzUntil, now))
+
     // ---- the phone ----
 
     private fun phoneChanged(state: WatchState, phone: Phone, now: Long): Step {
@@ -194,33 +271,46 @@ class Reducer(private val newId: () -> String) {
     private fun summaryArrived(state: WatchState, summary: Summary, now: Long): Step {
         val next = state.copy(
             summary = summary,
-            alerts = if (summary.signedIn) state.alerts.mapNotNull { it.checkedAgainst(summary) } else emptyList(),
+            alerts = if (summary.signedIn) state.alerts.mapNotNull { it.checkedAgainst(summary) }.sortedWith(urgency) else emptyList(),
         )
-        val mine = summary.mySos?.takeUnless { it.sosId in state.handled || state.endings.any { e -> e.id == it.sosId } }
+        val mine = next.mySos
         val known = state.emergency
         return when {
-            mine == null && known?.confirmed == true -> sosOver(next, known, now)
-            mine == null -> {
-                // The phone has not said how far it got, but the server already counts it among the running ones.
-                val counted = known != null && known.accepted && summary.sos.any { it.sosId == known.id }
-                Step(if (counted) next.copy(emergency = known.copy(state = SosState.SENT)) else next)
-            }
-            known != null && known.id != mine.sosId && !known.accepted -> Step(next) // ours is still to be handed over
-            else -> follow(next, known?.takeIf { it.id == mine.sosId }, mine, now)
+            mine != null && known != null && known.id != mine.sosId && !known.accepted -> Step(next) // ours is still to be handed over
+            mine != null -> follow(next, known?.takeIf { it.id == mine.sosId }, mine, now)
+            known?.acceptedAt == null -> Step(next)
+            // Signed out, perhaps from elsewhere, with nothing said about the SOS: "over" could be wrong, so nothing is claimed.
+            !summary.signedIn -> Step(next.copy(emergency = null).remember(own(known.id)).keepSecret(known))
+            known.confirmed -> sosOver(next, known, now)
+            // The phone has not said how far it got, but the server already counts it among the running ones.
+            summary.sos.any { it.sosId == known.id } -> Step(next.copy(emergency = known.copy(state = SosState.SENT)))
+            now - known.acceptedAt > SUMMARY_KNOWS_AFTER -> sosOver(next, known, now)
+            else -> Step(next)
         }
     }
 
+    /** The running emergency of the wearer according to the phone, unless this watch knows better. */
+    private val WatchState.mySos: MySos?
+        get() = summary?.mySos?.takeUnless { it.sosId in handled || endings.any { ending -> ending.id == it.sosId } }
+
     /**
-     * Null when the reason of the alert was in an earlier summary and is gone from this one: it has been dealt with
-     * elsewhere. An alert the summary has never mentioned stays, because the alert travels faster than the summary.
+     * Null when the question was in an earlier summary and is gone from this one: it has been answered elsewhere. An alert the
+     * summary has never mentioned stays as it is, because the alert travels faster than the summary.
      */
     private fun Alert.checkedAgainst(summary: Summary): Alert? {
         val there = when (kind) {
             AlertKind.CHECKIN, AlertKind.CHECKIN_LOUD -> summary.question?.checkinId == subject
-            AlertKind.SOS -> summary.sos.any { it.sosId == subject }
+            AlertKind.SOS, AlertKind.SOS_CLOSED -> summary.sos.any { it.sosId == subject }
             else -> return this
         }
-        return if (there) copy(confirmed = true) else takeUnless { confirmed }
+        return when {
+            kind == AlertKind.SOS_CLOSED -> if (there && confirmed) copy(kind = AlertKind.SOS) else this
+            there -> copy(confirmed = true)
+            !confirmed -> this
+            // It is over, and nobody has said how. A card that simply went away would read like "safe".
+            kind == AlertKind.SOS -> copy(kind = AlertKind.SOS_CLOSED, buzzUntil = at)
+            else -> null
+        }
     }
 
     private fun follow(state: WatchState, known: Emergency?, mine: MySos, now: Long): Step {
@@ -233,61 +323,77 @@ class Reducer(private val newId: () -> String) {
             startedAt = mine.startedAt.toMillis() ?: known?.startedAt ?: now,
             requestId = known?.requestId ?: newId(),
             left = true,
-            accepted = accepted,
-            confirmed = true,
+            acceptedAt = if (accepted) known?.acceptedAt ?: now else null,
+            confirmed = accepted,
             state = mine.state,
             people = mine.people.sortedByDescending { it.state },
             tries = known?.tries ?: 0,
             nextTry = if (accepted) null else known.nextTry,
         )
-        val before = known?.people.orEmpty().associate { it.name to it.state }
-        val goodNews = known != null && next.people.any {
-            it.state >= Reach.SEEN && it.state > (before[it.name] ?: Reach.UNREACHED)
+        val followed = state.copy(emergency = next)
+        if (kind == SosKind.SILENT) return Step(if (known?.kind == kind) followed else followed.quiet())
+        val before = known?.people.orEmpty().associate { (it.memberId ?: it.name) to it.state }
+        val goodNews = known != null && known.kind != SosKind.SILENT && next.people.any {
+            it.state >= Reach.SEEN && it.state > (before[it.memberId ?: it.name] ?: Reach.UNREACHED)
         }
-        val buzz = if (goodNews && kind != SosKind.SILENT) listOf(Effect.Buzz(Feel.GOOD_NEWS)) else emptyList()
-        return Step(state.copy(emergency = next), buzz)
+        return Step(followed, if (goodNews) listOf(Effect.Buzz(Feel.GOOD_NEWS)) else emptyList())
     }
+
+    /** A silent SOS has begun. What is still on its way must not come back with a word or a shake. */
+    private fun WatchState.quiet(): WatchState = copy(requests = emptyList(), notice = null)
 
     // ---- the wearer's own SOS ----
 
-    private fun startSos(state: WatchState, kind: SosKind, now: Long): Step {
+    private fun startSos(state: WatchState, kind: SosKind, now: Long, id: String = newId()): Step {
         val running = state.emergency
-        val next = when {
-            running == null -> Emergency(id = newId(), kind = kind, startedAt = now, requestId = newId())
-            // From silent to loud: the same emergency, sent again with the new kind.
-            running.kind == SosKind.SILENT && kind != SosKind.SILENT ->
-                running.copy(kind = kind, requestId = newId(), left = true, accepted = false, refusal = null, tries = 0)
-            running.refusal != null -> running.copy(refusal = null)
-            else -> return Step(state)
+        if (running == null || running.doubtful(kind, state.phone)) {
+            // What the last summary said about the old one is no more certain than what the watch remembers.
+            val summary = if (running == null) state.summary else state.summary?.copy(mySos = null)
+            return begin(state.copy(summary = summary), Emergency(id = id, kind = kind, startedAt = now, requestId = newId()), now)
         }
-        val step = deliver(state.copy(emergency = next, notice = null), now, force = true)
-        val muted = next.kind == SosKind.SILENT
-        return if (muted) step.copy(state = step.state.copy(alerts = emptyList()))
+        return when {
+            // From silent to loud: the same emergency, sent again with the new kind.
+            running.kind == SosKind.SILENT && kind != SosKind.SILENT -> begin(
+                state,
+                running.copy(
+                    kind = kind, requestId = newId(), inFlight = 0, left = true, acceptedAt = null, confirmed = false, refusal = null, tries = 0,
+                ),
+                now,
+            )
+            running.refusal != null -> begin(state, running.copy(refusal = null), now)
+            else -> Step(state)
+        }
+    }
+
+    /**
+     * Out of reach, the watch cannot know whether the SOS it remembers still runs: it may have been ended on the phone, and an
+     * id that is known there starts nothing any more. So the new call gets an id of its own. Should the old one still run,
+     * the phone takes both for one emergency. Two loud ones do not get here: the wearer sees the first one all the time.
+     */
+    private fun Emergency.doubtful(new: SosKind, phone: Phone): Boolean =
+        accepted && phone != Phone.CONNECTED && (kind == SosKind.SILENT || new == SosKind.SILENT)
+
+    private fun begin(state: WatchState, emergency: Emergency, now: Long): Step {
+        val step = deliver(state.copy(emergency = emergency, notice = null), now, force = true)
+        return if (emergency.kind == SosKind.SILENT) step.copy(state = step.state.quiet())
         else step.copy(effects = step.effects + Effect.Buzz(Feel.SOS_STARTED))
     }
 
+    /** Only one that shows. A silent SOS ends on the phone, behind its lock: ending it here would need a sign of it. */
     private fun endSos(state: WatchState, reason: EndReason, now: Long): Step {
-        val running = state.emergency ?: return Step(state)
-        val rest = state.copy(emergency = null).remember(running.id)
-        if (!running.left && !running.inFlight && !running.accepted) {
+        val running = state.openEmergency ?: return Step(state)
+        val rest = state.copy(emergency = null).remember(running)
+        if (!running.left && running.inFlight == 0 && !running.accepted) {
             // It never left the watch, so there is nobody to tell.
             return Step(rest.copy(notice = Notice(NoticeKind.SOS_DROPPED, now)))
         }
-        val ending = Ending(running.id, reason, newId(), quiet = running.kind == SosKind.SILENT, at = now, nextTry = now)
+        val ending = Ending(running.id, reason, newId(), at = now, nextTry = now)
         return deliver(rest.copy(endings = rest.endings + ending), now)
-    }
-
-    private fun ended(state: WatchState, ending: Ending, now: Long): Step {
-        val notice = Notice(if (ending.quiet) NoticeKind.OK_SENT else NoticeKind.SOS_OVER, now)
-        return Step(
-            state.copy(endings = state.endings - ending, notice = notice),
-            listOf(Effect.Buzz(Feel.DONE)),
-        )
     }
 
     /** It ended without this watch: on the phone, or by an admin. */
     private fun sosOver(state: WatchState, own: Emergency, now: Long): Step {
-        val rest = state.copy(emergency = null).remember(own.id)
+        val rest = state.copy(emergency = null).remember(own)
         return if (own.kind == SosKind.SILENT) Step(rest)
         else Step(rest.copy(notice = Notice(NoticeKind.SOS_OVER, now)), listOf(Effect.Buzz(Feel.DONE)))
     }
@@ -295,21 +401,31 @@ class Reducer(private val newId: () -> String) {
     private fun WatchState.remember(id: String): WatchState =
         copy(handled = (handled + id).distinct().takeLast(REMEMBERED))
 
+    /** An SOS of the wearer that is over. It does not come back. */
+    private fun WatchState.remember(sos: Emergency): WatchState = remember(sos.id).keepSecret(sos)
+
+    /** The news of its end can come much later, and must not tell what nobody was meant to notice. */
+    private fun WatchState.keepSecret(sos: Emergency): WatchState =
+        if (sos.kind == SosKind.SILENT) remember(silent(sos.id)) else this
+
     /** Hands over what the phone must have: the start and the end of an SOS, again and again until it answers. */
     private fun deliver(state: WatchState, now: Long, force: Boolean = false): Step {
         val effects = mutableListOf<Effect>()
-        val emergency = state.emergency?.let {
-            if (it.accepted || !(force || (it.nextTry ?: now) <= now)) it
-            else {
-                effects += post(WatchLink.SOS_START, it.requestId, SosStart(it.requestId, it.id, it.kind, it.startedAt.toIso()))
-                it.copy(inFlight = true, tries = it.tries + 1, nextTry = now + pause(it.tries))
-            }
-        }
+        // Ends before beginnings: what begins while an older one still runs on the phone counts as part of that one.
         val endings = state.endings.map {
             if (!(force || it.nextTry <= now)) it
             else {
                 effects += post(WatchLink.SOS_END, it.requestId, SosEnd(it.requestId, it.id, it.reason))
                 it.copy(tries = it.tries + 1, nextTry = now + pause(it.tries))
+            }
+        }
+        val emergency = state.emergency?.let {
+            if (it.accepted || !(force || (it.nextTry ?: now) <= now)) it
+            else {
+                // Two messages can overtake each other or get lost one by one. So the new one names the old ones as well.
+                val ended = state.endings.map { ending -> ending.id }.ifEmpty { null }
+                effects += post(WatchLink.SOS_START, it.requestId, SosStart(it.requestId, it.id, it.kind, it.startedAt.toIso(), ended))
+                it.copy(inFlight = it.inFlight + 1, tries = it.tries + 1, nextTry = now + pause(it.tries))
             }
         }
         return Step(state.copy(emergency = emergency, endings = endings), effects)
@@ -329,92 +445,143 @@ class Reducer(private val newId: () -> String) {
     private fun alertArrived(state: WatchState, envelope: Envelope, now: Long): Step {
         if (envelope.id in state.handled) return Step(state)
         val seen = state.remember(envelope.id)
-        val ownSos = state.emergency?.takeIf { it.id == envelope.read<SosEndData>()?.sosId }
-        if (envelope.type == Envelope.SOS_END && ownSos != null) return sosOver(seen, ownSos, now)
-        // A silent SOS is running: nothing on this wrist may make a sound or light up.
-        if (state.silentRunning) return Step(seen)
-        if ((envelope.expiresAt?.toMillis() ?: Long.MAX_VALUE) < now) return Step(seen)
         if (envelope.type == Envelope.SOS_END) return sosEnded(seen, envelope, now)
-        val alert = envelope.toAlert(now) ?: return Step(seen)
-        if (alert.subject != null && alert.subject in state.answered) return Step(seen)
-        return Step(seen.withAlert(alert))
+        // The phone forwards nothing that has run out, and it corrects its clock. This watch does not: in an emergency it must
+        // not trust its own.
+        if (!envelope.critical && envelope.isLate(now)) return Step(seen)
+        val alert = envelope.toAlert(state.family, now) ?: return Step(seen)
+        if (alert.subject != null && (alert.subject in state.answered || over(alert.subject) in state.handled)) return Step(seen)
+        // The server rings again at whoever has not reacted. It just does not know yet that the wearer has. But another call
+        // for help, or a silent one that has become loud, is news for everybody, and nobody counts on the earlier "Geliyorum".
+        if (state.alerts.any { it.key == alert.key && it.coming && it.sosKind == alert.sosKind && it.alarm == alert.alarm }) return Step(seen)
+        return Step(seen.withAlert(state.family?.let { alert.checkedAgainst(it) } ?: alert))
     }
 
-    /** Good news: it takes the place of the alert, or stands alone when the wearer had already closed that. */
+    private fun Envelope.isLate(now: Long) = (expiresAt?.toMillis() ?: Long.MAX_VALUE) < now
+
+    /** When it stops being true. By the clock of this watch, so not before it had its time to ring. */
+    private fun Envelope.ends(now: Long): Long = maxOf(expiresAt?.toMillis() ?: (now + ALARM_LASTS_AT_MOST), now + RINGS)
+
+    /** It takes the place of the alert, or stands alone when the wearer had already closed that. */
     private fun sosEnded(state: WatchState, envelope: Envelope, now: Long): Step {
-        val sosId = envelope.read<SosEndData>()?.sosId ?: return Step(state)
-        val shown = state.alerts.find { it.kind == AlertKind.SOS && it.subject == sosId }
-        val over = Alert(
-            key = shown?.key ?: envelope.notify?.tag ?: envelope.id,
-            envelopeId = envelope.id,
-            kind = AlertKind.SOS_OVER,
-            at = now,
-            until = now + SOS_OVER_SHOWN,
-            buzzUntil = now,
-            memberId = envelope.memberId ?: shown?.memberId,
-            name = envelope.notify?.face?.name ?: shown?.name,
-            colorIndex = envelope.notify?.face?.colorIndex ?: shown?.colorIndex ?: 0,
-            title = envelope.notify?.title,
-            body = envelope.notify?.body,
-            subject = sosId,
+        val end = envelope.read<SosEndData>() ?: return Step(state)
+        val me = state.family?.meId
+        val running = state.emergency?.takeIf { it.id == end.sosId }
+        // Should the call for help still be on its way, it comes too late.
+        val told = state.remember(over(end.sosId))
+        val over = if (running != null) sosOver(told, running, now) else Step(told)
+        val own = running != null || end.sosId in state.handled || own(end.sosId) in state.handled ||
+            envelope.memberId != null && envelope.memberId == me
+        // Whoever has ended their own knows it, also in another family, where they have another member id.
+        val known = end.endedBy != null && (end.endedBy == me || end.endedBy == envelope.memberId)
+        // So the server lets a phone know that its own SOS is over when nobody is to read it, above all after a silent one.
+        // A watch that was out of reach all the time does not know whose it was.
+        val wordless = envelope.notify?.title == null
+        // Neither during a silent one nor after it may anything show.
+        val secret = running?.kind == SosKind.SILENT || silent(end.sosId) in state.handled || over.state.silentRunning
+        if (own && known || secret) return over
+        val shown = state.alerts.find { it.subject == end.sosId && (it.kind == AlertKind.SOS || it.kind == AlertKind.SOS_CLOSED) }
+        // Too late to be news, except for whoever still has the call for help before their eyes.
+        val late = envelope.isLate(now)
+        if ((late || wordless) && shown == null) return over
+        // Only the person can say that they are safe.
+        val safe = !own && end.reason in SAID && (end.endedBy ?: envelope.memberId) == envelope.memberId
+        // When the alert has been closed, the summary still knows the number, and whether the SOS was a silent one.
+        val kind = shown?.sosKind ?: state.family?.sos?.find { it.sosId == end.sosId }?.kind
+        val number = shown?.phone ?: state.family?.members?.find { it.memberId == envelope.memberId }?.phone
+        val quiet = shown?.quiet == true || envelope.notify?.sound == "none" || late
+        val card =
+            if (safe) envelope.card(AlertKind.SOS_OVER, now, now + SOS_OVER_SHOWN)
+            else envelope.card(AlertKind.SOS_CLOSED, now, if (late) now + ALARM_LASTS_AT_MOST else envelope.ends(now))
+        val alert = card.copy(
+            key = shown?.key ?: card.key, name = card.name ?: shown?.name, subject = end.sosId, sosKind = kind, quiet = quiet,
+            // Whoever has not said that they are safe can be rung, unless the SOS was a silent one, or may have been.
+            phone = number.takeUnless { safe || own || kind == null || kind == SosKind.SILENT },
         )
-        return Step(state.withAlert(over), listOf(Effect.Buzz(Feel.GOOD_NEWS)))
+        val feel = if (safe) Feel.GOOD_NEWS else Feel.FAILED
+        return Step(over.state.copy(notice = null).withAlert(alert), if (quiet) emptyList() else listOf(Effect.Buzz(feel)))
     }
 
-    private fun Envelope.toAlert(now: Long): Alert? {
-        val sentAt = at.toMillis() ?: now
-        val ends = expiresAt?.toMillis()
-        fun alert(kind: AlertKind, name: String?, until: Long, buzz: Long) = Alert(
-            key = notify?.tag ?: id,
-            envelopeId = id,
-            kind = kind,
-            at = sentAt,
-            until = until,
-            buzzUntil = minOf(until, now + buzz),
-            memberId = memberId,
-            name = name ?: notify?.face?.name,
-            colorIndex = notify?.face?.colorIndex ?: 0,
-            title = notify?.title,
-            body = notify?.body,
-            link = notify?.link,
-        )
-        return when (type) {
+    /** What every alert takes from its envelope. */
+    private fun Envelope.card(kind: AlertKind, now: Long, until: Long, buzz: Long = 0) = Alert(
+        key = notify?.tag ?: id,
+        envelopeId = id,
+        kind = kind,
+        at = minOf(at.toMillis() ?: now, now),
+        until = until,
+        buzzUntil = minOf(until, now + buzz),
+        memberId = memberId,
+        name = notify?.face?.name,
+        colorIndex = notify?.face?.colorIndex ?: 0,
+        title = notify?.title,
+        body = notify?.body,
+        link = notify?.link,
+    )
+
+    private fun Envelope.toAlert(family: Summary?, now: Long): Alert? =
+        when (type) {
             Envelope.SIREN_START -> read<SirenStartData>()?.let {
                 val rings = it.ringSec * 1000L
-                alert(AlertKind.SIREN, it.fromName, now + rings, rings)
-                    .copy(body = it.message ?: notify?.body, yesToken = it.answerToken)
+                card(AlertKind.SIREN, now, now + rings, rings)
+                    .copy(name = it.fromName, body = it.message ?: notify?.body, yesToken = it.answerToken)
             }
             Envelope.SOS_START -> read<SosStartData>()?.let {
-                alert(AlertKind.SOS, it.name, ends ?: (now + 12 * 3_600_000L), 60_000L).copy(
-                    subject = it.sosId, sosKind = it.kind, phone = it.phone,
+                card(AlertKind.SOS, now, ends(now), if (it.quiet) 0 else RINGS).copy(
+                    name = it.name, subject = it.sosId, sosKind = it.kind, alarm = it.alertedAt, quiet = it.quiet, place = it.place,
+                    // A ringing phone could betray somebody who hides.
+                    phone = if (it.kind == SosKind.SILENT) null else it.phone,
                     yesToken = it.comingToken, seenToken = it.seenToken,
                 )
             }
             Envelope.CHECKIN_ASK -> read<CheckinAskData>()?.let {
                 val loud = it.level >= 2
-                alert(
+                card(
                     if (loud) AlertKind.CHECKIN_LOUD else AlertKind.CHECKIN,
-                    null, ends ?: (now + 30 * 60_000L), if (loud) 30_000L else 6_000L,
+                    now, expiresAt?.toMillis() ?: (now + 30 * 60_000L), if (loud) 30_000L else 6_000L,
                 ).copy(subject = it.checkinId, yesToken = it.okToken, helpToken = it.helpToken)
             }
             Envelope.TIMER_DUE -> read<TimerDueData>()?.let {
-                val until = maxOf(sentAt + it.graceSec * 1000L, now + 10_000L)
-                alert(AlertKind.TIMER, null, until, until - now).copy(subject = it.timerId, yesToken = it.okToken)
+                val grace = maxOf(it.graceSec * 1000L, 10_000L)
+                // It counts from when the timer ran out. But never less than ten seconds, and never more than there ever were.
+                val due = ((at.toMillis() ?: now) + grace).coerceIn(now + 10_000L, now + grace)
+                val people = it.people.mapNotNull { id -> family?.members?.find { member -> member.memberId == id }?.name }
+                // It stays after that, without a shake: an "İyiyim" then calls off the alarm.
+                val until = maxOf(due, minOf(ends(now), now + ALARM_LASTS_AT_MOST))
+                card(AlertKind.TIMER, now, until, due - now).copy(
+                    subject = it.timerId, yesToken = it.okToken, due = due, people = people,
+                    // "15 dakika daha". For the other one the watch has a button of its own.
+                    actions = notify?.actions.orEmpty().filter { action -> action.fitsAWatch && action.id != "ok" },
+                )
             }
-            else -> null
+            // Whatever else is critical rings like an SOS. Its words and its buttons are those of the server.
+            else -> if (!critical || notify?.title == null) null else {
+                val actions = notify.actions.filter { it.fitsAWatch }
+                val phone = (data["phone"] as? JsonPrimitive)?.contentOrNull
+                card(AlertKind.HELP, now, ends(now), RINGS)
+                    .copy(actions = actions, phone = phone.takeIf { actions.none { it.kind == ActionKind.DIAL } })
+            }
         }
-    }
+
+    private val Action.fitsAWatch: Boolean
+        get() = when (kind) {
+            ActionKind.SERVER -> token != null && input == null
+            ActionKind.LINK -> link != null
+            ActionKind.DIAL -> phone != null
+            ActionKind.OTHER -> false
+        }
 
     private fun answerAlert(state: WatchState, event: Event.AnswerAlert, now: Long): Step {
         val alert = state.alerts.find { it.key == event.key } ?: return Step(state)
         // Whoever answers has noticed: stop shaking the wrist, whatever becomes of the answer.
-        val calm = state.withAlert(alert.copy(buzzUntil = minOf(alert.buzzUntil, now), problem = null))
-        return send(calm, Ask.AnswerAlert(event.key, event.help), now)
+        val calm = state.withAlert(alert.calm(now).copy(problem = null))
+        return send(calm, Ask.AnswerAlert(event.key, event.help, event.action), now)
     }
 
     private fun alertSeen(state: WatchState, key: String, now: Long): Step {
         val alert = state.alerts.find { it.key == key } ?: return Step(state)
-        val calm = state.withAlert(alert.copy(buzzUntil = minOf(alert.buzzUntil, now), seen = true))
+        // These two want an answer. A sleeve that brushes the glass must not silence them.
+        if (alert.kind == AlertKind.SIREN || alert.kind == AlertKind.TIMER) return Step(state)
+        val calm = state.withAlert(alert.calm(now).copy(seen = true))
         return if (alert.seen || alert.seenToken == null) Step(calm) else send(calm, Ask.MarkSeen(key), now)
     }
 
@@ -422,12 +589,8 @@ class Reducer(private val newId: () -> String) {
 
     private fun tick(state: WatchState, now: Long): Step {
         val (late, waiting) = state.requests.partition { it.deadline <= now }
-        val (over, running) = state.alerts.partition { it.until <= now }
         var next = state.copy(
             requests = waiting,
-            alerts = running,
-            // A siren nobody answered may ring again, with the same envelope.
-            handled = state.handled - over.filter { it.kind == AlertKind.SIREN }.map { it.envelopeId }.toSet(),
             notice = state.notice?.takeUnless { now >= it.readUntil },
             emergency = state.emergency?.takeUnless { !it.accepted && now - it.startedAt > SOS_WAITS_AT_MOST },
             endings = state.endings.filter { now - it.at <= SOS_WAITS_AT_MOST },
@@ -443,18 +606,37 @@ class Reducer(private val newId: () -> String) {
     }
 
     companion object {
-        private val urgency = compareBy<Alert> { it.kind }.thenByDescending { it.at }
+        /** How long somebody's call for help shakes the wrist. */
+        private const val RINGS = 60_000L
 
-        /** Bad news and an offer need time to read; a confirmation does not. */
-        val Notice.readUntil: Long get() = at + if (good && kind != NoticeKind.HELP_SENT) NOTICE_SHORT else NOTICE_LONG
+        private val QUESTIONS = setOf(AlertKind.CHECKIN, AlertKind.CHECKIN_LOUD, AlertKind.TIMER)
+        private val ENDS = setOf(AlertKind.SOS_CLOSED, AlertKind.SOS_OVER)
+
+        /** The reasons a person can give. All others come from somebody else. */
+        private val SAID = setOf("safe", "mistake")
+
+        // Marks beside the ids in [WatchState.handled].
+        private fun over(sosId: String) = "over $sosId"
+        private fun own(sosId: String) = "own $sosId"
+        private fun silent(sosId: String) = "silent $sosId"
+
+        /** Bad news and whatever the wearer has to do next need time to read; a confirmation does not. */
+        val Notice.readUntil: Long
+            get() = at + if (good && kind != NoticeKind.HELP_SENT && kind != NoticeKind.CALL_READY) NOTICE_SHORT else NOTICE_LONG
 
         /** The next moment at which something happens by itself, or null when nothing is due. */
         fun nextWake(state: WatchState): Long? = listOfNotNull(
+            nextDuty(state),
             state.requests.minOfOrNull { it.deadline },
-            state.alerts.minOfOrNull { it.until },
+            state.alerts.minOfOrNull { it.due ?: it.until },
             state.notice?.readUntil,
+        ).minOrNull()
+
+        /** The next moment at which something has to happen even if the app has been stopped by then. */
+        fun nextDuty(state: WatchState): Long? = listOfNotNull(
             state.emergency?.takeUnless { it.accepted }?.nextTry,
             state.endings.minOfOrNull { it.nextTry },
+            state.requests.filter { it.help != null }.minOfOrNull { it.deadline },
         ).minOrNull()
     }
 }

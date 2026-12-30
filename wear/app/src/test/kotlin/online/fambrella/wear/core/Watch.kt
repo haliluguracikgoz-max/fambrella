@@ -75,42 +75,61 @@ class Watch(var phone: Phone = Phone.CONNECTED) {
     ): Watch = on(
         Event.SummaryArrived(
             if (signedIn) Summary(now.toIso(), lang = "tr", meId = "m-me", members = members, question = question, sos = sos, mySos = mySos)
-            else Summary(now.toIso(), lang = "tr", signedIn = false),
+            else Summary(now.toIso(), lang = "tr", signedIn = false, mySos = mySos),
         ),
     )
 
     fun mine(id: String, kind: SosKind = SosKind.SOS, state: SosState = SosState.SENT, vararg people: SosPerson) =
         MySos(id, kind, now.toIso(), state, people.toList())
 
-    fun question(id: String = "c-1") = Question(id, "Ayşe", now.toIso(), "ok-$id", "help-$id")
+    fun question(id: String = "c-1") = Question(id, "m-ayse", "Ayşe", now.toIso(), "ok-$id", "help-$id")
 
     fun alert(json: String): Watch = on(Event.AlertArrived(WatchLink.decode<Envelope>(json.encodeToByteArray())!!))
 
     fun siren(id: String = "e-siren", ringSec: Int = 60) = alert(
-        """{"id":"$id","type":"siren.start","memberId":"m-mehmet","at":"${now.toIso()}",
-        "notify":{"title":"Mehmet sana ulaşmaya çalışıyor","body":"Neredesin?","tag":"siren:12","link":"/home","face":{"name":"Mehmet","colorIndex":5}},
+        """{"id":"$id","type":"siren.start","memberId":"m-mehmet","at":"${now.toIso()}","priority":"critical",
+        "notify":{"title":"Mehmet sana sesleniyor","body":"Neredesin?","tag":"siren:12","link":"/home","face":{"name":"Mehmet","colorIndex":5}},
         "data":{"sirenId":"12","fromName":"Mehmet","message":"Neredesin?","ringSec":$ringSec,"answerToken":"tok-siren"}}""",
     )
 
-    fun sosFrom(name: String = "Ayşe", id: String = "s-9", kind: String = "sos") = alert(
-        """{"id":"e-$id","type":"sos.start","memberId":"m-ayse","at":"${now.toIso()}","expiresAt":"${(now + 12 * 3_600_000L).toIso()}",
-        "notify":{"title":"$name: SOS","body":"Moda Sahili yakınında","tag":"sos:$id","link":"/sos/$id"},
-        "data":{"sosId":"$id","name":"$name","phone":"+905550000001","kind":"$kind","comingToken":"tok-coming","seenToken":"tok-seen"}}""",
+    fun sosFrom(
+        name: String = "Ayşe", id: String = "s-9", kind: String = "sos", quiet: Boolean = false, envelope: String = "e-$id",
+        whose: String = "m-ayse", lasts: Long = 12 * 3_600_000L, alarm: Long? = null,
+    ) = alert(
+        """{"id":"$envelope","type":"sos.start","memberId":"$whose","at":"${now.toIso()}","expiresAt":"${(now + lasts).toIso()}","priority":"critical",
+        "notify":{"title":"$name yardım istiyor","body":"Evden 1,2 km","tag":"sos:$id","link":"/sos/$id"},
+        "data":{"sosId":"$id","name":"$name","phone":"+905550000001","kind":"$kind","quiet":$quiet,"alertedAt":${alarm?.let { "\"${it.toIso()}\"" }},"comingToken":"tok-coming","seenToken":"tok-seen"}}""",
     )
 
-    fun sosOver(id: String = "s-9") = alert(
-        """{"id":"e-end-$id","type":"sos.end","memberId":"m-ayse","at":"${now.toIso()}",
-        "notify":{"title":"Ayşe güvende","body":"SOS bitti.","tag":"sos:$id"},"data":{"sosId":"$id","reason":"safe"}}""",
+    /** [title] null: the server has nothing to say about it. [whose] null: it does not say whose it was either. */
+    fun sosOver(
+        id: String = "s-9", reason: String = "safe", endedBy: String? = "m-ayse", whose: String? = "m-ayse",
+        title: String? = "Ayşe güvende", sound: String = "soft", envelope: String = "e-end-$id", lasts: Long = 12 * 3_600_000L,
+    ) = alert(
+        """{"id":"$envelope","type":"sos.end","memberId":${whose?.let { "\"$it\"" }},"at":"${now.toIso()}","expiresAt":"${(now + lasts).toIso()}",
+        "notify":${title?.let { """{"title":"$it","tag":"sos:$id","sound":"$sound"}""" }},
+        "data":{"sosId":"$id","reason":"$reason","endedBy":${endedBy?.let { "\"$it\"" }}}}""",
+    )
+
+    /** Critical, but the watch has no page of its own for it: it brings its words and its buttons along. */
+    fun critical(actions: String = "", phone: String? = null, type: String = "checkin.unanswered") = alert(
+        """{"id":"e-$type","type":"$type","memberId":"m-can","at":"${now.toIso()}","priority":"critical",
+        "notify":{"title":"Can hâlâ yanıt vermiyor","body":"20 dakikadır yanıt yok.","tag":"$type:9","link":"/checkins/c-9","actions":[$actions]},
+        "data":{"memberId":"m-can","phone":${phone?.let { "\"$it\"" }}}}""",
     )
 
     fun checkin(id: String = "c-1", level: Int = 1, envelope: String = "e-$id-$level") = alert(
-        """{"id":"$envelope","type":"checkin.ask","memberId":"m-ayse","at":"${now.toIso()}","expiresAt":"${(now + 30 * 60_000L).toIso()}",
+        """{"id":"$envelope","type":"checkin.ask","memberId":"m-ayse","at":"${now.toIso()}","expiresAt":"${(now + 30 * 60_000L).toIso()}","priority":"${if (level > 1) "critical" else "high"}",
         "notify":{"title":"Ayşe","body":"Nasılsın?","tag":"checkin:$id"},
         "data":{"checkinId":"$id","level":$level,"okToken":"ok-$id","helpToken":"help-$id"}}""",
     )
 
-    fun timer(startedAgo: Long = 0) = alert(
-        """{"id":"e-timer","type":"timer.due","memberId":"m-me","at":"${(now - startedAgo).toIso()}",
-        "notify":{"title":"Süre doldu","body":"Eve yürüyüş","tag":"timer:5"},"data":{"timerId":"5","okToken":"tok-timer","graceSec":120}}""",
+    /** [lasts]: how long an answer is worth something. The two minutes are only the time before the others are told. */
+    fun timer(startedAgo: Long = 0, people: List<String> = emptyList(), lasts: Long = 48 * 3_600_000L) = alert(
+        """{"id":"e-timer","type":"timer.due","memberId":null,"at":"${(now - startedAgo).toIso()}","expiresAt":"${(now - startedAgo + lasts).toIso()}","priority":"critical",
+        "notify":{"title":"Süre doldu","tag":"timer:5","actions":[
+        {"id":"ok","label":"İyiyim","kind":"server","token":"tok-timer"},
+        {"id":"more","label":"15 dakika daha","kind":"server","token":"tok-more"}]},
+        "data":{"timerId":"5","okToken":"tok-timer","graceSec":120,"people":[${people.joinToString { "\"$it\"" }}]}}""",
     )
 }

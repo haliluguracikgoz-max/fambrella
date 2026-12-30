@@ -6,8 +6,11 @@
 
 package online.fambrella.watchlink
 
+import java.nio.ByteBuffer
+import java.security.MessageDigest
 import java.time.Instant
 import java.time.format.DateTimeParseException
+import java.util.UUID
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -72,6 +75,17 @@ fun String.toMillis(): Long? =
 
 fun Long.toIso(): String = Instant.ofEpochMilli(this).toString()
 
+/**
+ * The id of the SOS that takes the place of a "Yardım lazım" which did not get through: made from its token, so that
+ * watch, phone and server all arrive at the same one.
+ */
+fun helpSosId(token: String): String {
+    val hash = ByteBuffer.wrap(MessageDigest.getInstance("SHA-256").digest("help:$token".encodeToByteArray()))
+    val high = hash.long and 0xF000L.inv() or 0x8000L // version 8
+    val low = hash.long and (3L shl 62).inv() or (1L shl 63) // the usual variant
+    return UUID(high, low).toString()
+}
+
 // ---- /summary ----
 
 @Serializable
@@ -87,7 +101,10 @@ data class Summary(
     val members: List<Member> = emptyList(),
     val question: Question? = null,
     val sos: List<Sos> = emptyList(),
-    /** Added: the running emergency of the wearer, wherever it was started. Null as soon as it is over. */
+    /**
+     * Added: the running emergency of the wearer as far as this phone knows it. Null as soon as it is over. A silent one
+     * is in here only when it was started on this phone or on its watch; the watch then keeps quiet until it is gone.
+     */
     val mySos: MySos? = null,
     val nextDose: NextDose? = null,
 )
@@ -115,6 +132,9 @@ enum class MemberState {
     @SerialName("sos") SOS,
     @SerialName("hidden") HIDDEN,
 
+    /** They have switched the protection off for a while. The wearer's own phone must say so here by itself. */
+    @SerialName("paused") PAUSED,
+
     /** Never sent: stands for a state this version does not know. */
     @SerialName("unknown") UNKNOWN,
 }
@@ -125,7 +145,9 @@ data class Battery(val pct: Int, val charging: Boolean = false)
 @Serializable
 data class Question(
     val checkinId: String,
-    val fromName: String,
+    /** Null when nobody in particular asks: Fambrella has noticed that nothing has moved for a long time. */
+    val fromMemberId: String? = null,
+    val fromName: String = "",
     val askedAt: String,
     val okToken: String,
     val helpToken: String,
@@ -200,7 +222,17 @@ data class Answer(val requestId: String, val token: String)
 
 /** May arrive long after [at], when the phone was away, and more than once with the same [id]. */
 @Serializable
-data class SosStart(val requestId: String, val id: String, val kind: SosKind, val at: String)
+data class SosStart(
+    val requestId: String,
+    val id: String,
+    val kind: SosKind,
+    val at: String,
+    /**
+     * Earlier SOS that the person has ended, although this phone has not confirmed it yet. End them first: otherwise the new
+     * one would count as part of the old one, and end with it. Mostly missing.
+     */
+    val ended: List<String>? = null,
+)
 
 /** May arrive for an [id] the phone has never seen, or more than once. Both are fine: answer ok. */
 @Serializable
@@ -215,7 +247,7 @@ enum class EndReason {
 @Serializable
 data class SirenAnswer(val requestId: String, val token: String)
 
-/** [link] is a path of the app (`fambrella://member/<id>`). Added: or `tel:<number>`, which opens the dialler. */
+/** [link] is a path of the app (`fambrella://member/<id>?family=<id>`). Added: or `tel:<number>`, which opens the dialler. */
 @Serializable
 data class Open(val requestId: String, val link: String)
 
@@ -236,9 +268,12 @@ data class Envelope(
     val at: String,
     val expiresAt: String? = null,
     val memberId: String? = null,
+    val priority: String? = null,
     val notify: Notify? = null,
     val data: JsonObject = JsonObject(emptyMap()),
 ) {
+    val critical: Boolean get() = priority == "critical"
+
     inline fun <reified T> read(): T? =
         try {
             WatchLink.json.decodeFromJsonElement<T>(data)
@@ -261,8 +296,34 @@ data class Notify(
     val body: String? = null,
     val tag: String? = null,
     val link: String? = null,
+    /** `none` for news that must come without a sound and without a shake. */
+    val sound: String? = null,
     val face: Face? = null,
+    val actions: List<Action> = emptyList(),
 )
+
+/** A button the server has thought of. [token] belongs to `server`, [link] to `link`, [phone] to `dial`. */
+@Serializable
+data class Action(
+    val id: String,
+    val label: String,
+    val kind: ActionKind = ActionKind.OTHER,
+    val token: String? = null,
+    val link: String? = null,
+    val phone: String? = null,
+    /** Set when the answer needs words. The watch leaves those to the phone. */
+    val input: String? = null,
+)
+
+@Serializable
+enum class ActionKind {
+    @SerialName("server") SERVER,
+    @SerialName("link") LINK,
+    @SerialName("dial") DIAL,
+
+    /** `snooze`, and whatever this version does not know. */
+    @SerialName("other") OTHER,
+}
 
 @Serializable
 data class Face(val name: String, val colorIndex: Int = 0, val photoUrl: String? = null)
@@ -282,13 +343,23 @@ data class SosStartData(
     val name: String,
     val phone: String? = null,
     val kind: SosKind = SosKind.SOS,
+    /** The wearer is close by: the card must come without a sound and without a shake. */
+    val quiet: Boolean = false,
+    val place: String? = null,
     val startedAt: String? = null,
+    /** The server rings up to three times for one alarm. A later time here is another call for help. */
+    val alertedAt: String? = null,
     val comingToken: String? = null,
     val seenToken: String? = null,
 )
 
 @Serializable
-data class SosEndData(val sosId: String, val reason: String? = null)
+data class SosEndData(
+    val sosId: String,
+    /** `safe` and `mistake`, `helped` from an admin, `expired` when nobody has ended it for twelve hours. */
+    val reason: String? = null,
+    val endedBy: String? = null,
+)
 
 @Serializable
 data class CheckinAskData(
@@ -299,4 +370,10 @@ data class CheckinAskData(
 )
 
 @Serializable
-data class TimerDueData(val timerId: String, val okToken: String, val graceSec: Int = 120)
+data class TimerDueData(
+    val timerId: String,
+    val okToken: String,
+    val graceSec: Int = 120,
+    /** The members who are told when nobody answers. */
+    val people: List<String> = emptyList(),
+)

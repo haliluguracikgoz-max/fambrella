@@ -8,12 +8,13 @@ All names and shapes are in one file that needs only `kotlinx-serialization-json
 ## Basics
 
 - Both apps have the application id `online.fambrella.app` and the same signature. Otherwise the Data Layer keeps them apart without an error.
-- Capabilities, in `res/values/wear.xml` of each app: the phone announces `fambrella_phone`, the watch `fambrella_watch`.
+- Capabilities, in `res/values/wear.xml` of each app: the phone announces `fambrella_phone`, the watch `fambrella_watch`. No code refers to that list, so the shrinker of a release build throws it away unless `res/raw/keep.xml` names it. Both apps need that file; without it the two never find each other, and only in release builds.
 - Everything is UTF-8 JSON. Times are ISO 8601 in UTC. Unknown fields are ignored, missing optional ones count as null.
 - Every message from the watch carries a `requestId` (a UUID). The phone answers each with exactly one `/result` that repeats it, sent to the node the message came from.
 - The watch waits **8 s** for a `/result`, then tells the person that the phone did not answer. It does not repeat the request by itself, with one exception: `/sos/start` and `/sos/end` are repeated until the phone answers `ok: true`, at once whenever the phone comes back.
-- `ok: true` means: the phone has it, keeps it safe and will see it through, also after a restart. Answer as soon as it is in the phone's own outbox; do not wait for the internet. `ok: false` means it will not happen.
+- `ok: true` means: the phone has it, keeps it safe and will see it through, also after a restart. Answer as soon as it is in the phone's own outbox; do not wait for the internet. `ok: false` means it will not happen. One message is different: see "Yardım lazım" under `/answer`.
 - Every message must be safe to receive twice.
+- The watch takes its time from the phone. If the phone's own clock is wrong, it puts `at`, `startedAt` and `expiresAt` into that clock before it passes them on.
 
 ## Added to the contract
 
@@ -25,8 +26,10 @@ Kept as small as possible. The phone side must do these; the watch works without
 | `/summary` is the raw data of the item, not a `DataMap`, and is sent with `setUrgent()` | otherwise it can arrive half an hour late |
 | `summary.signedIn` | the watch must tell "signed out" from "no data yet" |
 | `summary.mySos` | the wearer sees that the call for help went out, who got it, who saw it and who is coming |
-| `/open` also takes `tel:<number>` | "call from the phone" |
-| `/sos/start` with the `id` of a running silent SOS and `kind: "sos"` makes that SOS loud | a person who can speak again must not have to end one call for help to start another |
+| The wearer's own entry in `members` says `paused` while the protection is off | the phone hears nothing from the server then, so it has to write that itself |
+| `/open` also takes `tel:<number>`, and a link as it stands in `notify.link` | "call from the phone", "show the map on the phone" |
+| `/sos/start` with `kind: "sos"` while a silent SOS is running makes that one loud | a person who can speak again must not have to end one call for help to start another |
+| `ended` in `/sos/start` | whoever calls for help again must not be taken for somebody who has already said "Güvendeyim" |
 | Bridge tag `fambrella_alert` on the phone's own notifications for everything that is also sent as `/alert` | otherwise the wrist shows each alert twice |
 | `/avatar/<memberId>` (*optional*) | photos; without it the watch shows the first letter on the member's colour |
 
@@ -71,6 +74,7 @@ The `Summary` of the device configuration plus `lang`, `emergencyNumber`, `signe
   ],
   "question": {
     "checkinId": "c-41",
+    "fromMemberId": "m-ayse",
     "fromName": "Ayşe",
     "askedAt": "2026-12-30T09:10:00Z",
     "okToken": "tok-ok-41",
@@ -94,9 +98,12 @@ The `Summary` of the device configuration plus `lang`, `emergencyNumber`, `signe
 }
 ```
 
-- **`mySos`** is the running emergency of the wearer, wherever it was started, also when it is silent. It is written at once when the phone takes over an SOS and becomes null as soon as it has ended. `state` is `sending` (the server does not have it yet), `sent`, or `sms` (no internet, text messages went out). `people` holds each person once: `unreached`, `sms`, `reached`, `seen` or `coming`. It comes from `SosProgress` and `sos.reach`.
-- **Signed out**: `{"updatedAt": "…", "lang": "tr", "emergencyNumber": "112", "signedIn": false}` and nothing else. The watch then forgets the family.
-- A silent SOS of the wearer is never shown on the watch by itself. See "Silent SOS" below.
+- **`mySos`** is the running emergency of the wearer as far as this phone knows it. A silent one is in it only when it was started on this phone or on its watch. It is written at once when the phone takes over an SOS and becomes null as soon as it has ended; the watch reads a null more than a minute after the `/result` as "over". `state` is `sending` (the server does not have it yet), `sent`, or `sms` (no internet, text messages went out). `people` holds each person once: `unreached`, `sms`, `reached`, `seen` or `coming`. It comes from `SosProgress` and `sos.reach`.
+- **`sos`**: when somebody's SOS is missing here and there was no `sos.end`, the watch turns its card into "SOS bitti", with a button to call. It never says "güvende" by itself.
+- **`question`** without `fromMemberId` comes from nobody in particular: Fambrella has noticed that nothing has moved for a long time. The watch then shows the umbrella instead of a face.
+- **`paused`**: whoever has switched the protection off. For the wearer's own entry see "Added to the contract".
+- **Signed out**: `{"updatedAt": "…", "lang": "tr", "emergencyNumber": "112", "signedIn": false}` and nothing else. The watch then forgets the family. The same as soon as the configuration has no `summary` any more. Only `mySos` stays in it as long as an SOS of this phone is running, because that goes on by text message after signing out; without it the watch no longer shows the SOS.
+- A silent SOS of the wearer is never shown on the watch. See "Silent SOS" below.
 
 ### `/avatar/<memberId>` (optional)
 
@@ -130,30 +137,37 @@ The person opened the watch app, or its data is old. Fetch the configuration, wr
 
 ### `/answer`
 
-Any one-time token except the siren's: `okToken`, `helpToken`, `comingToken`, `seenToken` (`POST /device/actions`).
+Any one-time token except the siren's: `okToken`, `helpToken`, `comingToken`, `seenToken`, or the one of a server button (`POST /device/actions`).
 
 ```json
 { "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0004", "token": "tok-ok-41" }
 ```
 
+**"Yardım lazım" must not get lost.** When the watch cannot hand over a `helpToken`, hears nothing for 8 s or gets `ok: false`, it starts an SOS by itself. Its `id` is made from the token (`helpSosId` in `WatchLink.kt`), so that watch, phone and server arrive at the same one and nobody is alarmed twice. For this message, therefore, `ok: true` means more than "in the outbox": either the server has it, or the phone has started that SOS itself.
+
 ### `/sos/start`
 
 The same entry as on the phone (`FbAlert.startSos`), with this `id`. `kind` is `sos` or `silent`. Progress follows in `mySos`. `at` is when the person asked for help and can be hours ago if the phone was off; the watch gives up after 24 h.
 
-A known `id` starts nothing new and is answered `ok: true`. One case changes something: a running silent SOS that arrives again with `kind: "sos"` becomes a loud one, with the same `id`. If the phone cannot do that yet, it starts a second, loud SOS on its own and answers `ok: true`.
+A known `id` starts nothing new and is answered `ok: true`. So does another `id` while an SOS is running: both are the same emergency, `mySos` names the one that counts, and the watch follows that one. In both cases `kind: "sos"` makes a silent SOS loud. If the phone cannot do that yet, it starts a second, loud SOS and answers `ok: true`.
+
+`ended` names earlier calls for help that the person has ended while the phone was out of reach. The phone ends those first, as if `/sos/end` had arrived. The field is missing when there are none.
 
 ```json
 {
   "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0005",
   "id": "0d7a3c52-3a51-4c43-9a0a-6f3a5b1c0007",
   "kind": "sos",
-  "at": "2026-12-30T09:11:00Z"
+  "at": "2026-12-30T09:11:00Z",
+  "ended": ["5f0e2b7a-6a1c-4f7e-8b1d-2c3d4e5f0001"]
 }
 ```
 
 ### `/sos/end`
 
-"Güvendeyim" (`safe`) or "Yanlışlıkla bastım" (`mistake`). An unknown `id` is answered `ok: true`.
+"Güvendeyim" (`safe`) or "Yanlışlıkla bastım" (`mistake`). An unknown `id` is answered `ok: true` and remembered: should its `/sos/start` arrive later, it starts nothing.
+
+The watch sends it only when it has a screen lock of its own, which closes when it is taken off: otherwise anybody could end the SOS of the person whose watch they hold. Without a lock its button says "Telefondan bitir" and sends `/open` with `fambrella://sos/<id>`. It never ends a silent SOS.
 
 ```json
 {
@@ -173,7 +187,7 @@ A known `id` starts nothing new and is answered `ok: true`. One case changes som
 
 ### `/open`
 
-Open a screen of the app, or the dialler with a number (`tel:`). Android does not let a service open a screen while the phone lies in a pocket: then show a heads-up notification that opens it and answer `ok: true` with a message that says so.
+Open a screen of the app (`fambrella://…?family=<familyId>`, or a link as it came in `notify.link`, family included), or the dialler with a number (`tel:`). Android does not let a service open a screen while the phone lies in a pocket: then show a heads-up notification that opens it and answer `ok: true` with a message that says so.
 
 ```json
 { "requestId": "3f0c6f0e-6a55-4c1f-8f0e-0b7c8f1d0008", "link": "tel:+905550000001" }
@@ -191,9 +205,13 @@ Open a screen of the app, or the dialler with a number (`tel:`). Android does no
 
 ### `/alert`
 
-The envelope exactly as it came from the server, for five types. The watch vibrates, lights up and shows `notify.title` and `notify.body`; the buttons come from the tokens in `data`.
+The envelope exactly as it came from the server: everything `critical`, and besides that `sos.end` and `checkin.ask`. The watch vibrates and shows `notify.title` and `notify.body`. From Android 14 on no app may light the glass of a watch: there the wearer sees the alert when they raise the arm.
 
 An envelope `id` that was dealt with is ignored, so forwarding one twice does no harm. A siren that nobody answered may ring again with the same envelope.
+
+The phone forwards nothing that is already over. What could not be delivered because the watch was out of reach goes out as soon as it is back, if it is still open then. The phone's own notification, with the bridge tag, is posted in any case: when somebody has switched off the notifications of the watch app, the watch lets that one through instead.
+
+Nobody may be offered a call to somebody whose SOS is silent. The watch takes the number and every `dial` button out of all alerts about that person, whatever they are about. The phone has to do the same.
 
 `siren.start` ends after `ringSec`:
 
@@ -202,80 +220,136 @@ An envelope `id` that was dealt with is ignored, so forwarding one twice does no
   "v": 1, "id": "e-101", "type": "siren.start", "familyId": "f-1", "memberId": "m-mehmet",
   "at": "2026-12-30T09:15:00Z", "expiresAt": "2026-12-30T09:25:00Z", "priority": "critical",
   "notify": {
-    "channel": "siren", "title": "Mehmet sana ulaşmaya çalışıyor", "body": "Neredesin? Hemen ara.",
-    "tag": "siren:12", "link": "/home", "sound": "urgent",
-    "face": { "name": "Mehmet", "colorIndex": 5, "photoUrl": null }, "actions": []
+    "channel": "siren", "title": "Mehmet sana sesleniyor", "body": "Neredesin? Hemen ara.",
+    "tag": "siren:12", "link": "/member/m-mehmet?family=f-1", "sound": "urgent",
+    "face": { "name": "Mehmet", "colorIndex": 5, "photoUrl": null },
+    "actions": [{ "id": "answer", "label": "Buradayım", "kind": "server", "token": "tok-siren-12" }]
   },
-  "data": { "sirenId": "12", "fromName": "Mehmet", "message": "Neredesin? Hemen ara.", "ringSec": 60, "answerToken": "tok-siren-12" }
+  "data": {
+    "sirenId": "12", "round": 1, "fromName": "Mehmet", "message": "Neredesin? Hemen ara.", "ringSec": 60, "answerToken": "tok-siren-12"
+  }
 }
 ```
 
-`sos.start` stays until `sos.end`. For `kind: "silent"` the watch offers no call and says not to call or write:
+`sos.start` stays until `sos.end`:
 
 ```json
 {
   "v": 1, "id": "e-102", "type": "sos.start", "familyId": "f-1", "memberId": "m-ayse",
   "at": "2026-12-30T09:20:00Z", "expiresAt": "2026-12-30T21:20:00Z", "priority": "critical",
   "notify": {
-    "channel": "sos", "title": "Ayşe: SOS", "body": "Moda Sahili yakınında",
-    "tag": "sos:s-9", "link": "/sos/s-9", "sound": "urgent",
-    "face": { "name": "Ayşe", "colorIndex": 2, "photoUrl": null }, "actions": []
+    "channel": "sos", "title": "Ayşe yardım istiyor", "body": "Evden 1,2 km",
+    "tag": "sos:s-9", "link": "/sos/s-9?family=f-1", "sound": "urgent",
+    "face": { "name": "Ayşe", "colorIndex": 2, "photoUrl": null },
+    "actions": [
+      { "id": "coming", "label": "Geliyorum", "kind": "server", "token": "tok-coming-9" },
+      { "id": "call", "label": "Ara", "kind": "dial", "phone": "+905550000001" }
+    ]
   },
   "data": {
-    "sosId": "s-9", "name": "Ayşe", "phone": "+905550000001", "kind": "sos",
-    "point": { "at": "2026-12-30T09:19:55Z", "lat": 40.98, "lng": 29.02, "accuracy": 12 },
-    "startedAt": "2026-12-30T09:20:00Z", "comingToken": "tok-coming-9", "seenToken": "tok-seen-9"
+    "sosId": "s-9", "name": "Ayşe", "phone": "+905550000001", "kind": "sos", "quiet": false,
+    "point": { "at": "2026-12-30T09:19:55Z", "lat": 40.98, "lng": 29.02, "accuracy": 12 }, "place": "Evden 1,2 km",
+    "startedAt": "2026-12-30T09:20:00Z", "alertedAt": "2026-12-30T09:20:01Z", "comingToken": "tok-coming-9", "seenToken": "tok-seen-9"
   }
 }
 ```
 
-`sos.end` closes that alert and is shown quietly for a moment:
+The server rings again after one and after three minutes at whoever has not reacted, with a new `id` and the same `alertedAt`. After "Geliyorum" the watch leaves those out. A later `alertedAt` is another call for help: the watch rings again in any case, because the server no longer counts on the earlier answer.
+
+A silent one: the watch says first of all not to call and not to write, and offers no call. `quiet` means that the wearer is close by: the card then comes without a sound and without a shake.
 
 ```json
 {
-  "v": 1, "id": "e-103", "type": "sos.end", "familyId": "f-1", "memberId": "m-ayse",
-  "at": "2026-12-30T09:41:00Z", "expiresAt": "2026-12-30T10:41:00Z", "priority": "high",
+  "v": 1, "id": "e-103", "type": "sos.start", "familyId": "f-1", "memberId": "m-ayse",
+  "at": "2026-12-30T09:20:00Z", "expiresAt": "2026-12-30T21:20:00Z", "priority": "critical",
   "notify": {
-    "channel": "sos", "title": "Ayşe güvende", "body": "SOS 09:41'de bitti.",
-    "tag": "sos:s-9", "link": "/sos/s-9", "sound": "soft",
-    "face": { "name": "Ayşe", "colorIndex": 2, "photoUrl": null }, "actions": []
+    "channel": "sos", "title": "Arama, mesaj atma",
+    "body": "Ayşe sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, başka kimseye söyleme.",
+    "tag": "sos:s-10", "link": "/sos/s-10?family=f-1", "sound": "none",
+    "face": { "name": "Ayşe", "colorIndex": 2, "photoUrl": null },
+    "actions": [{ "id": "show", "label": "Konumu göster", "kind": "link", "link": "/sos/s-10?family=f-1" }]
   },
-  "data": { "sosId": "s-9", "reason": "safe" }
+  "data": {
+    "sosId": "s-10", "name": "Ayşe", "phone": null, "kind": "silent", "quiet": true, "point": null, "place": "Evden 1,2 km",
+    "startedAt": "2026-12-30T09:20:00Z", "alertedAt": "2026-12-30T09:20:01Z", "comingToken": "tok-coming-10", "seenToken": "tok-seen-10"
+  }
 }
 ```
 
-`checkin.ask`, `level` 2 is louder:
+`sos.end` takes the place of that card. Only when the person has ended it (`reason` `safe` or `mistake`, `endedBy` the same member) is it good news that goes away by itself. In every other case, such as `expired`, the watch keeps the card, with a warning and a button to call. For the wearer's own SOS it shows a card only if there is a `notify` and somebody else has ended it, or nobody: whoever has ended their own knows it. Without a `notify` the watch only ends what it already shows: that is how a silent one ends.
 
 ```json
 {
-  "v": 1, "id": "e-104", "type": "checkin.ask", "familyId": "f-1", "memberId": "m-ayse",
-  "at": "2026-12-30T09:10:00Z", "expiresAt": "2026-12-30T09:40:00Z", "priority": "high",
+  "v": 1, "id": "e-104", "type": "sos.end", "familyId": "f-1", "memberId": "m-ayse",
+  "at": "2026-12-30T09:41:00Z", "expiresAt": "2027-01-02T09:41:00Z", "priority": "high",
   "notify": {
-    "channel": "checkin", "title": "Ayşe", "body": "Nasılsın?",
-    "tag": "checkin:c-41", "link": "/checkins/c-41", "sound": "default",
+    "channel": "sos", "title": "Ayşe güvende", "body": "SOS bitti, güvende olduğunu kendisi bildirdi.",
+    "tag": "sos:s-9", "link": "/sos/s-9?family=f-1", "sound": "soft",
     "face": { "name": "Ayşe", "colorIndex": 2, "photoUrl": null }, "actions": []
+  },
+  "data": { "sosId": "s-9", "reason": "safe", "endedBy": "m-ayse" }
+}
+```
+
+`checkin.ask`. `level` 2 is louder. Without a `face` nobody in particular asks:
+
+```json
+{
+  "v": 1, "id": "e-105", "type": "checkin.ask", "familyId": "f-1", "memberId": "m-ayse",
+  "at": "2026-12-30T09:10:00Z", "expiresAt": "2027-01-01T09:10:00Z", "priority": "high",
+  "notify": {
+    "channel": "checkin", "title": "Nasılsın?", "body": "Ayşe soruyor",
+    "tag": "checkin:c-41", "link": "/checkins/c-41?family=f-1", "sound": "default",
+    "face": { "name": "Ayşe", "colorIndex": 2, "photoUrl": null },
+    "actions": [
+      { "id": "ok", "label": "İyiyim", "kind": "server", "token": "tok-ok-41" },
+      { "id": "help", "label": "Yardım lazım", "kind": "server", "token": "tok-help-41" }
+    ]
   },
   "data": { "checkinId": "c-41", "level": 1, "okToken": "tok-ok-41", "helpToken": "tok-help-41" }
 }
 ```
 
-`timer.due` counts down `graceSec`:
+`timer.due`, the wearer's own safety timer, counts down `graceSec`. `people` are the members who are told when nobody answers. An action other than `ok` becomes the second button. At zero the wrist has a rest, but the alert stays for up to 12 hours or until `/alert/end`: "İyiyim" and "15 dakika daha" still count and call off the alarm.
 
 ```json
 {
-  "v": 1, "id": "e-105", "type": "timer.due", "familyId": "f-1", "memberId": "m-zeynep",
-  "at": "2026-12-30T22:30:00Z", "expiresAt": "2026-12-30T22:32:00Z", "priority": "critical",
+  "v": 1, "id": "e-106", "type": "timer.due", "familyId": "f-1", "memberId": null,
+  "at": "2026-12-30T22:30:00Z", "expiresAt": "2027-01-01T22:30:00Z", "priority": "critical",
   "notify": {
-    "channel": "safety", "title": "Süre doldu", "body": "Eve yürüyüş",
-    "tag": "timer:t-5", "link": "/timers/t-5", "sound": "urgent", "face": null, "actions": []
+    "channel": "safety", "title": "Süre doldu", "body": "“İyiyim” demezsen Mehmet ve Ayşe haber alacak.",
+    "tag": "timer:t-5", "link": "/timers/t-5?family=f-1", "sound": "urgent", "face": null, "ongoing": true,
+    "actions": [
+      { "id": "ok", "label": "İyiyim", "kind": "server", "token": "tok-timer-5" },
+      { "id": "more", "label": "15 dakika daha", "kind": "server", "token": "tok-more-5" }
+    ]
   },
-  "data": { "timerId": "t-5", "okToken": "tok-timer-5", "graceSec": 120 }
+  "data": { "timerId": "t-5", "okToken": "tok-timer-5", "graceSec": 120, "people": ["m-mehmet", "m-ayse"] }
+}
+```
+
+Everything else that is critical (`checkin.help`, `checkin.unanswered`, `timer.alert` and whatever comes later) rings like an SOS and is a card made of `notify` alone: its words, its face, and those of its `actions` that work on a watch (`server` without `input`, `link`, `dial`). If none of them calls and `data.phone` is there, the watch adds a button to call.
+
+```json
+{
+  "v": 1, "id": "e-107", "type": "checkin.unanswered", "familyId": "f-1", "memberId": "m-can",
+  "at": "2026-12-30T09:35:00Z", "expiresAt": "2026-12-30T21:35:00Z", "priority": "critical",
+  "notify": {
+    "channel": "checkin", "title": "Can hâlâ yanıt vermiyor", "body": "“İyi misin?” sorusuna 20 dakikadır yanıt yok.",
+    "tag": "checkin:c-42", "link": "/checkins/c-42?family=f-1", "sound": "urgent",
+    "face": { "name": "Can", "colorIndex": 6, "photoUrl": null },
+    "actions": [
+      { "id": "call", "label": "Ara", "kind": "dial", "phone": "+905550000004" },
+      { "id": "settle", "label": "Konuştum, iyi", "kind": "server", "token": "tok-settle-42" }
+    ]
+  },
+  "data": { "checkinId": "c-42", "memberId": "m-can" }
 }
 ```
 
 ### `/alert/end`
 
-The alert with this `notify.tag` is over: answered on the phone, stopped by the sender, or withdrawn.
+The alert with this `notify.tag` is over: answered on the phone, stopped by the sender, or withdrawn. The phone also sends it when something that is not forwarded, such as `timer.over` or `checkin.over`, replaces or removes its own notification with that tag.
 
 ```json
 { "tag": "siren:12" }
@@ -285,5 +359,5 @@ The alert with this `notify.tag` is over: answered on the phone, stopped by the 
 
 - The watch sends `/sos/start` with `kind: "silent"` and shows, says and vibrates nothing, not even when it cannot reach the phone.
 - While `mySos.kind` is `silent` the watch raises no `/alert` at all. A siren on the wrist would give the person away.
-- The only sign is one the person knows and nobody else notices: the yellow panel of the small umbrella on the "İyiyim" button moves one panel further once the phone has taken the SOS over.
-- It ends on the phone, or on the watch with the quiet "Güvendeyim" at the very bottom of the SOS page.
+- Nothing on the watch tells that a silent SOS is out, not even to the wearer. To see how far it got and to end it, they open Fambrella on the phone and tap "Sessiz SOS" there.
+- `sos.end` for the wearer's own silent SOS is forwarded like any other. The watch shows nothing and is an ordinary watch again.

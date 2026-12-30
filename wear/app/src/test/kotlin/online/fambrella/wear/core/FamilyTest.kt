@@ -2,6 +2,7 @@ package online.fambrella.wear.core
 
 import online.fambrella.watchlink.Member
 import online.fambrella.watchlink.MemberState
+import online.fambrella.watchlink.Question
 import online.fambrella.watchlink.Summary
 import online.fambrella.watchlink.toIso
 import org.junit.Assert.assertEquals
@@ -42,6 +43,47 @@ class FamilyTest {
         assertEquals(1, status.known)
         assertFalse(family(MemberState.HIDDEN).familyStatus().allFine)
         assertFalse(family().familyStatus().allFine)
+    }
+
+    @Test fun `nobody can say that all are fine while one has switched the protection off`() {
+        val status = family(MemberState.OK, MemberState.PAUSED).familyStatus()
+        assertFalse(status.allFine)
+        assertTrue(status.attention.isEmpty())
+        assertEquals(1, status.fine)
+        assertEquals(1, status.known)
+    }
+
+    @Test fun `a short name is the first word, unless that could be two people`() {
+        val names = listOf("Büyükanneannem Nermin", "Maximilian-Alexander", "Can Ali", "Can Efe", "Ayşe")
+        val family = Summary("2026-12-30T09:00:00Z", members = names.mapIndexed { i, name -> Member("m$i", name) })
+        assertEquals(listOf("Büyükanneannem", "Maximilian", "Can Ali", "Can Efe", "Ayşe"), names.map(family::shortName))
+    }
+
+    @Test fun `the wearer hears when it is their own protection that is off`() {
+        val summary = family(MemberState.OK)
+        assertFalse(WatchState(summary = summary).paused)
+        assertFalse(WatchState(summary = family(MemberState.PAUSED)).paused)
+        assertTrue(WatchState(summary = summary.copy(members = listOf(Member("me", "Zeynep", state = MemberState.PAUSED)))).paused)
+    }
+
+    @Test fun `an open alert knows more than the family's data`() {
+        fun alert(kind: AlertKind, about: String) = Alert("key", "e", kind, 0, 1, 0, memberId = about, name = "Can")
+        val fine = WatchState(summary = family(MemberState.OK))
+        assertNull(fine.concern)
+        assertFalse(fine.someoneInDanger)
+        for (kind in listOf(AlertKind.SOS, AlertKind.HELP)) assertTrue(fine.copy(alerts = listOf(alert(kind, "m0"))).someoneInDanger)
+        val closed = fine.copy(alerts = listOf(alert(AlertKind.SOS_CLOSED, "m0")))
+        assertEquals("m0", closed.concern?.memberId)
+        assertFalse("but nobody has said that they are safe", closed.someoneInDanger)
+        for (harmless in listOf(alert(AlertKind.SIREN, "m0"), alert(AlertKind.SOS_OVER, "m0"), alert(AlertKind.SOS_CLOSED, "me"))) {
+            assertNull(fine.copy(alerts = listOf(harmless)).concern)
+        }
+        assertTrue(WatchState(summary = family(MemberState.SOS)).someoneInDanger)
+    }
+
+    @Test fun `a question may come from nobody in particular`() {
+        assertEquals("Ayşe", Question("c", "m-ayse", "Ayşe", "2026-12-30T09:00:00Z", "a", "b").asker)
+        assertNull(Question("c", askedAt = "2026-12-30T09:00:00Z", okToken = "a", helpToken = "b").asker)
     }
 
     @Test fun `a span has one number and one unit`() {

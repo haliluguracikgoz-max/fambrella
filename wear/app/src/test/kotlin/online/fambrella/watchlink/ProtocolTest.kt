@@ -59,23 +59,47 @@ class ProtocolTest {
         val summary = assertSame<Summary>(examples(WatchLink.SUMMARY).single())
         assertEquals(listOf(MemberState.OK, MemberState.UNREACHABLE), summary.members.map { it.state })
         assertEquals(listOf(Reach.COMING, Reach.SEEN, Reach.SMS), summary.mySos?.people?.map { it.state })
+        assertEquals("m-ayse", summary.question?.fromMemberId)
         assertTrue(summary.signedIn)
     }
 
     @Test fun `every alert can be read`() {
-        val alerts = examples(WatchLink.ALERT).map { assertNotNull(it, WatchLink.decode<Envelope>(it.encodeToByteArray())); WatchLink.decode<Envelope>(it.encodeToByteArray())!! }
+        val alerts = examples(WatchLink.ALERT).map { example ->
+            WatchLink.decode<Envelope>(example.encodeToByteArray()).also { assertNotNull(example, it) }!!
+        }
         assertEquals(
-            listOf(Envelope.SIREN_START, Envelope.SOS_START, Envelope.SOS_END, Envelope.CHECKIN_ASK, Envelope.TIMER_DUE),
+            listOf(
+                Envelope.SIREN_START, Envelope.SOS_START, Envelope.SOS_START, Envelope.SOS_END,
+                Envelope.CHECKIN_ASK, Envelope.TIMER_DUE, "checkin.unanswered",
+            ),
             alerts.map { it.type },
         )
-        val (siren, sos, over, checkin, timer) = alerts
-        assertEquals("tok-siren-12", siren.read<SirenStartData>()?.answerToken)
-        assertEquals(SosKind.SOS, sos.read<SosStartData>()?.kind)
-        assertEquals("tok-seen-9", sos.read<SosStartData>()?.seenToken)
-        assertEquals("safe", over.read<SosEndData>()?.reason)
-        assertEquals(1, checkin.read<CheckinAskData>()?.level)
-        assertEquals(120, timer.read<TimerDueData>()?.graceSec)
-        assertEquals("Mehmet", siren.notify?.face?.name)
+        val siren = alerts[0].read<SirenStartData>()!!
+        assertEquals("tok-siren-12", siren.answerToken)
+        assertEquals("Mehmet", alerts[0].notify?.face?.name)
+        val sos = alerts[1].read<SosStartData>()!!
+        assertEquals(SosKind.SOS, sos.kind)
+        assertEquals("tok-seen-9", sos.seenToken)
+        assertEquals("Evden 1,2 km", sos.place)
+        assertEquals("2026-12-30T09:20:01Z", sos.alertedAt)
+        val silent = alerts[2].read<SosStartData>()!!
+        assertEquals(SosKind.SILENT, silent.kind)
+        assertTrue(silent.quiet)
+        assertNull(silent.phone)
+        assertEquals("none", alerts[2].notify?.sound)
+        val over = alerts[3].read<SosEndData>()!!
+        assertEquals("safe", over.reason)
+        assertEquals("m-ayse", over.endedBy)
+        assertEquals(1, alerts[4].read<CheckinAskData>()?.level)
+        val timer = alerts[5].read<TimerDueData>()!!
+        assertEquals(120, timer.graceSec)
+        assertEquals(listOf("m-mehmet", "m-ayse"), timer.people)
+        assertTrue(alerts[6].critical)
+        assertEquals(listOf(ActionKind.DIAL, ActionKind.SERVER), alerts[6].notify?.actions?.map { it.kind })
+    }
+
+    @Test fun `a lost call for help has the same id on every side`() {
+        assertEquals("708c72d2-29aa-8f73-bd5a-0bb46451b1d9", helpSosId("help-checkin-1"))
     }
 
     @Test fun `signed out is short`() {

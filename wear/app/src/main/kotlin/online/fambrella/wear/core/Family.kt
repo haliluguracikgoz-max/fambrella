@@ -15,7 +15,8 @@ data class FamilyStatus(
     /** Fine or not: people whose state the wearer may know. */
     val known: Int,
 ) {
-    val allFine: Boolean get() = known > 0 && attention.isEmpty()
+    /** Nobody can say so while somebody has switched the protection off. */
+    val allFine: Boolean get() = known > 0 && attention.isEmpty() && members.none { it.state == MemberState.PAUSED }
 }
 
 private val trouble = listOf(MemberState.SOS, MemberState.UNREACHABLE, MemberState.OFF, MemberState.LOW_BATTERY)
@@ -29,6 +30,18 @@ fun Summary.familyStatus(): FamilyStatus {
         fine = others.count { it.state == MemberState.OK },
         known = others.count { it.state == MemberState.OK || it.state in trouble },
     )
+}
+
+/** Somebody else needs help right now, as far as the family's data or an open alert knows. */
+val WatchState.someoneInDanger: Boolean
+    get() = concern?.let { it.kind != AlertKind.SOS_CLOSED } == true ||
+        family?.run { members.any { it.memberId != meId && it.state == MemberState.SOS } } == true
+
+/** What to call somebody where the whole name does not fit: its first word, unless that could be two people. */
+fun Summary.shortName(name: String): String {
+    fun first(of: String) = of.trim().split(' ', '-').first()
+    val short = first(name)
+    return if (members.count { first(it.name) == short } > 1) name else short
 }
 
 /** A span of time as people say it: one number, one unit. */
@@ -49,9 +62,11 @@ fun span(from: Long, to: Long): Span {
 /** From this age on, data counts as old and says so. */
 const val STALE_AFTER = 15 * 60_000L
 
+val WatchState.updatedAt: Long? get() = summary?.updatedAt?.toMillis()
+
 /** When the data was true, or null while it is fresh. */
 fun WatchState.staleSince(now: Long): Long? {
-    val updated = summary?.updatedAt?.toMillis() ?: return null
+    val updated = updatedAt ?: return null
     return updated.takeIf { phone == Phone.AWAY || phone == Phone.NO_APP || now - updated > STALE_AFTER }
 }
 

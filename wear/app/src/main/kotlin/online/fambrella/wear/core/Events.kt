@@ -11,6 +11,9 @@ sealed interface Event {
     // the phone
     data class PhoneChanged(val phone: Phone) : Event
     data class SummaryArrived(val summary: Summary) : Event
+
+    /** The phone has taken its data back: Fambrella was removed there. */
+    data object SummaryGone : Event
     data class ResultArrived(val result: Result) : Event
     data class AlertArrived(val envelope: Envelope) : Event
     data class AlertEnded(val tag: String) : Event
@@ -26,8 +29,13 @@ sealed interface Event {
     data object SayOk : Event
     data class AskHowAreYou(val memberId: String) : Event
     data class AnswerQuestion(val help: Boolean) : Event
-    data class AnswerAlert(val key: String, val help: Boolean = false) : Event
+    data class AnswerAlert(val key: String, val help: Boolean = false, val action: String? = null) : Event
+
+    /** The wearer has touched the alert, so it has certainly been noticed. */
     data class AlertSeen(val key: String) : Event
+
+    /** Its notification was swiped away. That is no answer, and no proof that it was read: sleeves swipe too. */
+    data class AlertPutAway(val key: String) : Event
     data class CloseAlert(val key: String) : Event
     data class Open(val link: String) : Event
     data class StartSos(val kind: SosKind) : Event
