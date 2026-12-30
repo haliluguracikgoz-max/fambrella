@@ -71,5 +71,5 @@ export async function endDevice(ctx: Ctx, me: SignedIn, id: string): Promise<voi
     .from(devices)
     .where(and(eq(devices.id, id), eq(devices.userId, me.id)));
   if (!device) throw new AppError('not_found');
-  await ctx.accounts.endDevices([id], { onItself: id === me.deviceId });
+  await ctx.accounts.endDevices([id]);
 }

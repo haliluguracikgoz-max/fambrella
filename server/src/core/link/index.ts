@@ -7,7 +7,7 @@ import type { DeviceCaller } from '../identity.ts';
 import { batteryNews } from '../phones.ts';
 import type { Peer, Socket } from '../socket.ts';
 import { plus, type Clock } from '../time.ts';
-import { createEnvelopes, type EnvelopeDraft, type Whose } from './envelopes.ts';
+import { cancelKey, createEnvelopes, type EnvelopeDraft, type Whose } from './envelopes.ts';
 import { createHub, type Connection } from './hub.ts';
 import { CLOSE, Envelope, readFrame, type PhoneFrame, type Receipt } from './protocol.ts';
 
@@ -157,13 +157,19 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
           .innerJoin(members, eq(members.userId, devices.userId))
           .where(inArray(members.id, memberIds));
         const ids = phones.map((phone) => phone.id);
-        const dropped = await envelopes.drop(ids, tag);
-        await ctx.afterCommit(() => ids.forEach((id) => hub.settle(id, dropped)));
-        await link.send(await envelopes.delivered(memberIds, tag), {
+        const dropped = await envelopes.drop(ids, [tag]);
+        const droppedIds = dropped.map(({ id }) => id);
+        await ctx.afterCommit(() => ids.forEach((id) => hub.settle(id, droppedIds)));
+        // Not confirmed does not mean that it is not there: it may be on its way, or the answer was lost.
+        const mayHaveIt = [
+          ...(await envelopes.delivered(memberIds, tag)),
+          ...dropped.map(({ userId }) => userId),
+        ];
+        await link.send(mayHaveIt, {
           type: 'cancel',
           priority: 'high',
           expiresAt: plus(ctx.clock.now(), '24h'),
-          replaceKey: `cancel:${tag}`,
+          replaceKey: cancelKey(tag),
           exceptDevice,
           data: { tag },
         });
