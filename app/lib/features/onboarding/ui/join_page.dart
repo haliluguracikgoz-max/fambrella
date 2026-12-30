@@ -34,7 +34,7 @@ class _JoinPageState extends ConsumerState<JoinPage> {
       if (!mounted) return;
       if (invitation != null) {
         ref.read(keptInviteProvider.notifier).keep(code);
-        context.go(Links.invite(code));
+        whenInFront(context, () => context.go(Links.invite(code)));
         return;
       }
       setState(() {

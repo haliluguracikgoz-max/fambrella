@@ -42,8 +42,7 @@ class _OkTileState extends ConsumerState<OkTile> {
   }
 
   void _hasArrived() {
-    final others = ref.read(familyNowProvider)?.others ?? const [];
-    final isHeard = others.isEmpty || others.any((one) => !one.hearsNothing);
+    final isHeard = ref.read(familyNowProvider)?.hearsOk ?? true;
     final l10n = context.l10n;
     final told = isHeard ? l10n.simpleOkTold : l10n.simpleOkUnseen;
     if (_answer == told) return;

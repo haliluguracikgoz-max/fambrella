@@ -6,7 +6,7 @@ import 'package:fambrella/features/family/ui/ending.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-/// "Bizimkiler kime kalsın?" Answers with `true` when the family is in other hands, or
+/// "Bizimkiler kime devredilsin?" Answers with `true` when the family is in other hands, or
 /// gone.
 class HandoverPage extends ConsumerStatefulWidget {
   const HandoverPage(this.familyId, {this.isStaying = false, super.key});
@@ -33,7 +33,7 @@ class _HandoverPageState extends ConsumerState<HandoverPage> with FbSending {
       context,
       context.l10n.familyHandedOver(name: context.format.isolate(to.name)),
     );
-    context.pop(true);
+    whenInFront(context, () => context.pop(true));
   }
 
   /// It may be another family than the one on screen, so that one comes first.
@@ -43,7 +43,9 @@ class _HandoverPageState extends ConsumerState<HandoverPage> with FbSending {
   }
 
   Future<void> _delete(FamilyState family) async {
-    if (await deleteFamily(context, ref, family) && mounted) context.pop(true);
+    if (await deleteFamily(context, ref, family) && mounted) {
+      whenInFront(context, () => context.pop(true));
+    }
   }
 
   @override

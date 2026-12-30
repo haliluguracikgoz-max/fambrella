@@ -1,4 +1,5 @@
 import 'package:clock/clock.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../features/history/days.dart';
@@ -212,6 +213,41 @@ void main() {
       expect(line.toPlainText().endsWith('5\u00A0Personen sehen dich'), isTrue);
     },
   );
+
+  testWidgets('a long sentence about who sees me breaks only between words', (
+    tester,
+  ) async {
+    const sentence = '5 pessoas veem onde você está';
+    await pumpFb(
+      tester,
+      look: const Look(language: FbLanguage.pt, textScale: 2),
+      (context) => Padding(
+        padding: FbSpace.page,
+        child: PersonLine(
+          withClock(
+            Clock.fixed(shotTime),
+            () => person(presenceJson('ok'), language: FbLanguage.pt),
+          ),
+          end: sentence,
+        ),
+      ),
+    );
+    final line = tester.renderObject<RenderParagraph>(find.byType(RichText));
+    final text = line.text.toPlainText();
+    expect(text, endsWith(sentence));
+    final tops = <double>{};
+    var at = text.length - sentence.length;
+    for (final word in sentence.split(' ')) {
+      final boxes = line.getBoxesForSelection(
+        TextSelection(baseOffset: at, extentOffset: at + word.length),
+      );
+      expect(boxes, hasLength(1), reason: '"$word" stands on one line');
+      expect(boxes.single.right, lessThanOrEqualTo(320));
+      tops.add(boxes.single.top);
+      at += word.length + 1;
+    }
+    expect(tops.length, greaterThan(1), reason: 'It does not fit on one line');
+  });
 
   test('has words in every language', () {
     for (final language in FbLanguage.values) {

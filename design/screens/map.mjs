@@ -93,7 +93,7 @@ const homeLines = (k) => {
   const low = (p) => `<span style="color:var(--warn)">${battery(p)}</span>`;
   const items = [
     [t('Zeynep okulda', 'Zeynep is at school', 'زينب في المدرسة'), `${t('5 saattir', 'For 5 hr', 'منذ 5 ساعات')} · ${battery(64)}`, t('okul, ev, iş', 'school, home, work', 'المدرسة، البيت، العمل')],
-    [t('Mehmet yolda', 'Mehmet is on the way', 'محمد في الطريق'), `${t('12 dakikadır', 'For 12 min', 'منذ 12 دقيقة')} · ${low(9)}`, t('hareket halinde', 'moving', 'أثناء التنقّل')],
+    [t('Mehmet yolda', 'Mehmet is on the move', 'محمد في الطريق'), `${t('12 dakikadır', 'For 12 min', 'منذ 12 دقيقة')} · ${low(9)}`, t('hareket halinde', 'moving', 'أثناء التنقّل')],
     [k.name('zeynep'), `${t('Spor salonu, 40 dakikadır', 'Spor salonu, for 40 min', 'Spor salonu، منذ 40 دقيقة')} · ${battery(58)}`, t('adını ailenin verdiği yer', 'a place the family named', 'مكان سمّته العائلة')],
     [k.name('kemal'), `${t('Evden 1,2 km, 20 dakikadır', '1.2 km from home, for 20 min', '1.2 كم من البيت، منذ 20 دقيقة')} · ${battery(71)}`, t('başka bir yer', 'anywhere else', 'أي مكان آخر')],
     [k.name('zeynep'), `${t('Okul, 45 dk önce', 'School, 45 min ago', 'المدرسة، قبل 45 دقيقة')} · ${battery(64)}`, t('eski konum', 'old position', 'موقع قديم')],

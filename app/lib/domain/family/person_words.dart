@@ -113,15 +113,16 @@ class PersonWords {
     if (isOld(heard, isMoving ? _moving : _staying)) {
       return words(fromHome ?? l10n.coreOnTheMap, when: format.ago(heard));
     }
-    final part = today?.latest;
     if (isMoving) {
+      final since = today?.onTheWaySince;
       return words(
         l10n.coreMoving,
-        when: part is Move ? format.since(part.from) : null,
+        when: since == null ? null : format.since(since),
         spot: PersonSpot.moving,
         fromHome: fromHome,
       );
     }
+    final part = today?.latest;
     final isStillThere = part is Stay && part.at.distanceTo(location.at) < 150;
     return words(
       fromHome ?? l10n.coreOnTheMap,

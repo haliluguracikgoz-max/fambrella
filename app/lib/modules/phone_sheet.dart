@@ -75,7 +75,7 @@ class _PhoneSheetState extends ConsumerState<_PhoneSheet> with FbSending {
     }
     if (phone == _before) return Navigator.of(context).pop();
     final isSaved = await send(() => _tell({'phone': phone?.dialled}));
-    if (isSaved && mounted) Navigator.of(context).pop();
+    if (isSaved && mounted) closeFbSheet(context);
   }
 
   Future<void> _tell(Json change) async {

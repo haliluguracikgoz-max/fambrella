@@ -17,7 +17,7 @@
   "call": "Call",
   "settle": "We talked, all is well",
   "okSent": "We've told them you're OK.",
-  "helpSent": "We've alerted the people close to you.",
+  "helpSent": "We've told your close contacts.",
   "settled": "{by} says they talked to {name}",
   "settledSent": "The question is closed, and everyone waiting has been told.",
   "silent": "{name} isn't answering",

@@ -6,7 +6,7 @@ Headlines, alternative texts and the names and words **in** the pictures come fr
 
 | | Picture | Page | What is on it | Why it stands there |
 |---|---|---|---|---|
-| 1 | `map` | `map/everybody`: home, nobody lit | The canopy with everybody, all six faces on the map, below it a line per person: Mia is at the library, Tom is on the way | What the app is, at one glance. Google wants to see the map in a picture of an app with location in the background |
+| 1 | `map` | `map/everybody`: home, nobody lit | The canopy with everybody, all six faces on the map, below it a line per person: Mia is at the library, Tom is on the move | What the app is, at one glance. Google wants to see the map in a picture of an app with location in the background |
 | 2 | `sos` | `sos/rest` | The red button, the family above it as an umbrella, below it "Silent SOS" and "Emergency call" | The strongest reason to install it |
 | 3 | `coming` | `sos/received` | Mia needs help, her panel is red, "I'm coming" and "Call", Kate is 4 minutes away | What the others see. Together with 2 it is the whole story |
 | 4 | `sharing` | `map/sharing` | "3 people see you": two precise, one approximate. One is off, and one has switched off their own | The answer to the question everybody has after picture 1, reviewers too |

@@ -202,8 +202,9 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     final l10n = context.l10n;
     ref.listen(_agrees, (_, agrees) {
       if (agrees == (_given != null)) return;
-      // The pages below read what is changing at this very moment.
-      scheduleMicrotask(() {
+      // The pages below read what is changing at this very moment, and above it may lie
+      // the own SOS.
+      openByItself(GoRouter.of(context), () {
         if (!context.mounted) return;
         if (!agrees) showFbToast(context, l10n.healthBackDone);
         _close(agreed: agrees);

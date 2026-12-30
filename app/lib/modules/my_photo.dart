@@ -58,7 +58,7 @@ Future<void> changeMyPhoto(BuildContext context) async {
     final codec = await ui.instantiateImageCodec(bytes);
     final photo = (await codec.getNextFrame()).image;
     codec.dispose();
-    if (!context.mounted) return photo.dispose();
+    if (!context.mounted || !context.isInFront) return photo.dispose();
     await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
@@ -134,7 +134,7 @@ class _PlacePhotoPageState extends ConsumerState<PlacePhotoPage> {
       final jpeg = await smallPhoto(widget.photo, _frame.currentState!.cut);
       await ref.read(sessionProvider.notifier).setPhoto(jpeg);
       ref.invalidate(familyProvider);
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) whenInFront(context, Navigator.of(context).pop);
     } on ApiError catch (e) {
       if (mounted) {
         setState(() {

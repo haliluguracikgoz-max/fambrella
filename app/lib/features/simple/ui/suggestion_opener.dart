@@ -32,18 +32,10 @@ class _SuggestionOpenerState extends ConsumerState<SuggestionOpener> {
   }
 
   void _tryToOpen() {
-    final root = Navigator.of(context, rootNavigator: true);
-    // Nothing is popped: this only looks at what is in front.
-    Route<Object?>? front;
-    root.popUntil((route) {
-      front = route;
-      return true;
-    });
-    final isHome = GoRouter.of(context).state.uri.path == Links.home;
-    if (_isNeeded || !isHome || !(front?.isFirst ?? false)) return;
+    if (_isNeeded || !context.isInFront || !FbUndisturbed.isOver) return;
     _timer.cancel();
     unawaited(
-      root.push(
+      Navigator.of(context, rootNavigator: true).push(
         MaterialPageRoute<void>(
           fullscreenDialog: true,
           builder: (_) => const BigSuggestion(),

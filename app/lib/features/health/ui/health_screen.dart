@@ -169,7 +169,7 @@ class _Card extends ConsumerWidget {
     Widget Function(HealthCard card) sheet,
   ) async {
     if (_isMe && !await _agree(context, ref, person.id)) return;
-    if (!context.mounted) return;
+    if (!context.mounted || !context.isInFront) return;
     final now = ref.read(healthCardProvider(person.id)).valueOrNull?.value;
     await showFbSheet<void>(context, builder: (_) => sheet(now ?? card));
   }

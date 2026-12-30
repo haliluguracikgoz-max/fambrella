@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fambrella/core/debug_time.dart';
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_sheet.dart';
+import 'package:fambrella/core/ui/fb_undisturbed.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -325,6 +327,7 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
   Duration? _startedAt;
   bool _down = false;
   bool _held = false;
+  bool _isAsking = false;
   int _nextTick = 0;
 
   @override
@@ -335,6 +338,8 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    if (_down) FbUndisturbed.end();
+    if (_isAsking) FbUndisturbed.end();
     _progress.dispose();
     super.dispose();
   }
@@ -350,12 +355,14 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
   void _onStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed || !_down || _held) return;
     _held = true;
+    debugTime('held');
     if (widget.haptics) HapticFeedback.heavyImpact();
     widget.onHeld();
   }
 
   void _press(PointerDownEvent event) {
     if (_down) return;
+    debugTime('finger down');
     setState(() {
       _down = true;
       _held = false;
@@ -363,6 +370,7 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
       _start = event.position;
       _startedAt = event.timeStamp;
     });
+    FbUndisturbed.begin();
     if (widget.haptics) HapticFeedback.mediumImpact();
     _progress.forward(from: 0);
   }
@@ -386,12 +394,16 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
 
   void _release() {
     setState(() => _down = false);
+    FbUndisturbed.end();
     if (_progress.isAnimating || _held) {
       _progress.animateBack(0, duration: FbMotion.fast, curve: FbMotion.ease);
     }
   }
 
   Future<void> _ask() async {
+    if (_isAsking) return;
+    _isAsking = true;
+    FbUndisturbed.begin();
     final yes = await confirmFb(
       context,
       title:
@@ -402,7 +414,10 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
           context.l10n.coreHoldConfirmYes,
       emergency: widget.isEmergency,
     );
-    if (yes && mounted) widget.onHeld();
+    if (!mounted) return;
+    _isAsking = false;
+    FbUndisturbed.end();
+    if (yes) widget.onHeld();
   }
 
   @override

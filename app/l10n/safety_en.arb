@@ -61,7 +61,7 @@
       }
     }
   },
-  "safetyNight": "Phone out of reach at night",
+  "safetyNight": "Phone can’t be reached at night",
   "safetyNightThen": "{who, select, you{By day you are told after 45 minutes} both{By day you are told after 45 minutes} family{By day you are told after 45 minutes} other{By day the close contacts are told after 45 minutes}}",
   "@safetyNightThen": {
     "placeholders": {
@@ -70,7 +70,7 @@
       }
     }
   },
-  "safetyNoSignal": "Phone out of reach for 45 minutes",
+  "safetyNoSignal": "Phone can’t be reached for 45 minutes",
   "safetyNoSignalThen": "{who, select, you{You are told, day and night} both{You are told, day and night} family{You are told, day and night} other{The close contacts are told, day and night}}",
   "@safetyNoSignalThen": {
     "placeholders": {
@@ -179,9 +179,9 @@
   "safetyPractice": "Try the SOS",
   "safetyPracticeThen": "Nobody is told",
   "safetyTimer": "Safety timer",
-  "safetyTimerThen": "They are told when you don’t answer at the end",
-  "safetyHours": "After how many hours without movement do we ask?",
-  "safetyMyHours": "After how many hours without movement do we ask you?",
+  "safetyTimerThen": "They are told if you don’t answer when time is up",
+  "safetyHours": "After how many hours without movement should we ask?",
+  "safetyMyHours": "After how many hours without movement should we ask you?",
   "safetyEveryDay": "Every day",
   "safetyFrom": "From what time?",
   "safetyTo": "Until what time?",
@@ -222,7 +222,7 @@
     }
   },
   "safetyNotByItself": "Does not start by itself",
-  "safetyNobodyLearns": "Until then nobody learns of it if {name} does not move",
+  "safetyNobodyLearns": "Until then, nobody finds out if {name} stops moving",
   "@safetyNobodyLearns": {
     "placeholders": {
       "name": {
@@ -230,20 +230,20 @@
       }
     }
   },
-  "safetyNobodyLearnsMine": "Until then nobody learns of it if you do not move",
+  "safetyNobodyLearnsMine": "Until then, nobody finds out if you stop moving",
   "safetyOffOneDay": "Off for 1 day",
   "safetyOffOneWeek": "Off for 1 week",
   "safetyOff": "Switch off",
-  "safetyLevel": "At what battery level do we send word?",
-  "safetyMyLevel": "At what battery level do we send word?",
-  "safetyLevelOnce": "We send it once each time the battery runs down",
+  "safetyLevel": "At what battery level should we let people know?",
+  "safetyMyLevel": "At what battery level should we let people know?",
+  "safetyLevelOnce": "We let them know once each time the battery runs down",
   "safetyCrashHonest": "It can miss a crash and can be wrong.",
   "safetyCrashAsks": "Your phone asks",
   "safetyCrashHard": "Only after a hard impact",
   "safetyCrashMedium": "Also after a medium impact",
   "safetyCrashLight": "Also after a light impact",
-  "safetyCrashLightMeans": "It will sometimes ask for nothing",
-  "safetyCrashDriving": "On only in a moving car",
+  "safetyCrashLightMeans": "It will sometimes ask when nothing has happened",
+  "safetyCrashDriving": "Works only in a moving vehicle",
   "safetyTry": "Try it",
   "safetySirenWho": "Who may sound a siren on your phone?",
   "safetyTrySiren": "Try the siren",

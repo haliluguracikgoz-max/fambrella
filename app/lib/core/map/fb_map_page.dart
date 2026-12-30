@@ -46,6 +46,17 @@ class FbMapPage extends StatefulWidget {
   /// Instead of simply going back.
   final VoidCallback? onBack;
 
+  static double _arrowAt(BuildContext context) =>
+      MediaQuery.paddingOf(context).top + FbSpace.x2;
+
+  /// How high a sheet may be pulled: until 8 below the arrow. As a part of the height,
+  /// for [FbMapSheet.sizes]. On a window that is hardly higher than the arrow it goes
+  /// behind it, or nobody could read what the sheet says.
+  static double highestSheet(BuildContext context) {
+    final free = _arrowAt(context) + FbSize.touch + FbSpace.x2;
+    return math.max(0.8, 1 - free / MediaQuery.sizeOf(context).height);
+  }
+
   @override
   State<FbMapPage> createState() => _FbMapPageState();
 }
@@ -56,7 +67,7 @@ class _FbMapPageState extends State<FbMapPage> {
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
-    final line = MediaQuery.paddingOf(context).top + FbSpace.x2;
+    final line = FbMapPage._arrowAt(context);
     // Nothing the map puts in sight may end up behind the arrow.
     Widget map(double covered) =>
         widget.map(EdgeInsets.only(top: line + FbSize.touch, bottom: covered));
@@ -256,7 +267,7 @@ class SheetCover extends ValueNotifier<double> {
   void _follow() {
     if (sizes.any((size) => (size - _sheet.size).abs() < 0.002)) {
       value = math.min(_sheet.size, most);
-      hidesMap.value = _sheet.size > 0.85;
+      hidesMap.value = _sheet.size > most + 0.002;
     }
   }
 

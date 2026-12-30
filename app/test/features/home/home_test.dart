@@ -298,6 +298,52 @@ void main() {
     });
   });
 
+  for (final (how, by) in const [
+    ('an hour fast', Duration(hours: 1)),
+    ('an hour slow', Duration(hours: -1)),
+    ('a day fast', Duration(days: 1)),
+    ('a day slow', Duration(days: -1)),
+  ]) {
+    testApp('on a phone that is $how everything is as old as it is', (
+      tester,
+      app,
+    ) async {
+      app
+        ..phoneIsOffBy = by
+        ..phone.core.setClockAhead(-by);
+      teachPhones(app, {
+        'zeynep': presenceJson('ok', place: 'school'),
+        'nermin': presenceJson(
+          'ok',
+          place: 'grandparents',
+          since: const Duration(hours: 14),
+        ),
+        'can': presenceJson(
+          'ok',
+          place: 'school',
+          seen: const Duration(minutes: 40),
+        ),
+      });
+      await open(tester, app);
+      Finder row(String title, String words) => find.descendant(
+        of: find.widgetWithText(MemberRow, title, skipOffstage: false),
+        matching: find.textContaining(words, skipOffstage: false),
+      );
+      await tester.drag(find.text('Zeynep okulda'), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(row('Zeynep okulda', '1 saattir'), findsOneWidget);
+      expect(row('Nermin', 'dünden beri'), findsOneWidget);
+      expect(row('Can', '40 dk önce'), findsOneWidget);
+
+      // Nothing more is heard, so nobody is said to be there now.
+      app.setOnline(false);
+      await tester.pump(const Duration(minutes: 31));
+      await tester.settle();
+      expect(row('Zeynep', '32 dk önce'), findsOneWidget);
+      expect(row('Can', '1 saat önce'), findsOneWidget);
+    });
+  }
+
   group('somebody', () {
     testApp('has the day so far, and it leads to the whole day', (
       tester,

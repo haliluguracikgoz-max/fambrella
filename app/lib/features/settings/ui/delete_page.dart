@@ -63,6 +63,7 @@ class _DeletePageState extends ConsumerState<DeletePage> {
   /// Others still need a family that belongs to the person. One page for each.
   Future<void> _handOver(List<String> families) async {
     for (final id in families) {
+      if (!context.isInFront) return setState(() => _isBusy = false);
       final isDone = await context.push<bool>(Links.handover(id)) ?? false;
       if (!mounted) return;
       if (!isDone) return setState(() => _isBusy = false);

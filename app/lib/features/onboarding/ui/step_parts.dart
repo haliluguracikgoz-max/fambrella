@@ -3,7 +3,8 @@ import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
 /// Leads on to whatever is next.
-void goOn(BuildContext context) => context.go(Links.start);
+void goOn(BuildContext context) =>
+    whenInFront(context, () => context.go(Links.start));
 
 /// To the step before, or to where somebody came from who is inside already.
 void stepBack(BuildContext context, StartStep step) =>

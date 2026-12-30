@@ -35,6 +35,6 @@
   "keepsUnreachable": "If your phone can't be reached at night, nobody is told.",
   "test": "Notifications work",
   "testBody": "This test message came from the server.",
-  "hoursDoNotFit": "The time you chose is shorter than {hours, plural, one {# hour} other {# hours}}. Make it longer, or wait less.",
+  "hoursDoNotFit": "The time you chose is shorter than {hours, plural, one {# hour} other {# hours}}. Choose a longer time, or fewer hours.",
   "stepsOutOfOrder": "First we ask again, then we tell the close contacts, and last the whole family. Choose the times in that order."
 }
