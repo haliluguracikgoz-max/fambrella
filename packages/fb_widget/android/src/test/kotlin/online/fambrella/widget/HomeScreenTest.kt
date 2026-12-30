@@ -17,8 +17,10 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -57,13 +59,14 @@ internal class HomeScreenTest {
     private val launcher: Launcher = Shadow.extract(manager)
     private val alert = FakeAlert()
     private lateinit var core: FakeCore
+    private var life = Job()
 
     @After
     fun after() = Dispatchers.resetMain()
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-        core = FakeCore(context, backgroundScope) { Samples.now.plusMillis(currentTime) }.also { it.ports.alert = alert }
+        core = FakeCore(context, process()) { Samples.now.plusMillis(currentTime) }.also { it.ports.alert = alert }
         launcher.setAllowedToBindAppWidgets(true)
         place(FAMILY, FbFamilyWidget::class.java, SizeF(336f, 212f))
         place(OK, FbOkWidget::class.java, SizeF(152f, 152f))
@@ -79,6 +82,18 @@ internal class HomeScreenTest {
     private fun TestScope.home() = HomeScreen(context, core).also {
         it.start()
         settle()
+    }
+
+    private fun TestScope.process() = CoroutineScope(backgroundScope.coroutineContext + life)
+
+    /** Android has ended the process and starts it again. Then every widget is drawn, and that must not show. */
+    private fun TestScope.restart(): HomeScreen {
+        life.cancel()
+        runCurrent()
+        life = Job()
+        core = core.restarted(process())
+        drawn()
+        return home().also { assertEquals(listOf(FAMILY, OK, SOS), drawn()) }
     }
 
     private fun TestScope.settle(ms: Long = 500) {
@@ -193,6 +208,232 @@ internal class HomeScreenTest {
         core.results.emit(QueueResult("/device/ok", "ok", Delivery.Delivered(null)))
         settle()
         assertEquals("Gönderildi", said(OK).single())
+    }
+
+    // ---------------------------------------------------------------- the licence is over
+
+    @Test
+    fun `when the licence ends they say so, also after a restart, and after paying everything is back`() = test {
+        home()
+        drawn()
+        val before = listOf(FAMILY, OK, SOS).map(::said)
+        core.config.value = Samples.off()
+        settle()
+        assertEquals(setOf(FAMILY, OK), drawn().toSet())
+        val off = listOf(listOf("Fambrella kapalı, Ailen seni göremez", "Yeniden aç", "SOS, acil durum düğmesi"), listOf("Fambrella kapalı"), listOf("SOS, acil durum düğmesi"))
+        assertEquals(off, listOf(FAMILY, OK, SOS).map(::said))
+        assertEquals(listOf("fambrella://licence", "fambrella://licence", HOLD), opens(FAMILY))
+        assertEquals(listOf("fambrella://licence"), opens(OK))
+        assertEquals(listOf(HOLD), opens(SOS))
+        restart()
+        assertEquals(off, listOf(FAMILY, OK, SOS).map(::said))
+        core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(since = 45))
+        settle()
+        assertEquals(before, listOf(FAMILY, OK, SOS).map(::said))
+    }
+
+    @Test
+    fun `while Fambrella is off no I am OK is sent, whatever is still on the glass`() = test {
+        val home = home()
+        core.config.value = Samples.off()
+        home.press(null)
+        assertEquals(emptyList(), core.sent)
+        assertEquals("Fambrella kapalı", said(OK).single())
+    }
+
+    @Test
+    fun `where emergencies are closed the red buttons call the number, and SOS is back after paying`() = test {
+        core.paused.value = true
+        core.config.value = Samples.off(alarms = false)
+        home()
+        assertEquals("110 aranır. Ailene haber gitmez.", said(SOS).single())
+        assertEquals(listOf("Fambrella kapalı, Ailen seni göremez", "Yeniden aç", "110 aranır. Ailene haber gitmez."), said(FAMILY))
+        core.config.value = Samples.config(Samples.mehmet)
+        core.paused.value = false
+        settle()
+        assertEquals("SOS, acil durum düğmesi", said(SOS).single())
+    }
+
+    @Test
+    fun `the SOS of somebody else shows while Fambrella is off, also after a restart, and is gone when it is over`() = test {
+        core.config.value = Samples.off()
+        home()
+        drawn()
+        core.envelopes.emit(Samples.call(Samples.can, kind = "silent"))
+        core.envelopes.emit(Samples.call(Samples.mehmet, quiet = true))
+        settle()
+        assertEquals(emptyList(), drawn())
+        core.envelopes.emit(Samples.call(Samples.zeynep, minutes = 3))
+        settle()
+        assertContains(said(FAMILY), "Zeynep: SOS, 14:02")
+        assertContains(opens(FAMILY), "fambrella://sos/s-m-zeynep?family=f-1")
+        restart()
+        assertContains(said(FAMILY), "Zeynep: SOS, 14:02")
+        core.envelopes.emit(Samples.call(Samples.zeynep, type = "sos.end"))
+        settle()
+        assertEquals("Fambrella kapalı, Ailen seni göremez", said(FAMILY).first())
+        restart()
+        assertEquals("Fambrella kapalı, Ailen seni göremez", said(FAMILY).first())
+    }
+
+    @Test
+    fun `an SOS that nobody ends does not stand there for ever`() = test {
+        core.config.value = Samples.off()
+        home()
+        core.envelopes.emit(Samples.call(Samples.zeynep))
+        settle(Duration.ofHours(11).toMillis())
+        assertContains(said(FAMILY), "Zeynep: SOS, 14:05")
+        settle(Duration.ofHours(1).toMillis())
+        assertEquals("Fambrella kapalı, Ailen seni göremez", said(FAMILY).first())
+    }
+
+    @Test
+    fun `whoever signs out during their own SOS still finds it, and nothing of the family`() = test {
+        home()
+        alert.runs(SosKind.Sos)
+        core.leave()
+        settle()
+        assertEquals("SOS açık", said(SOS).single())
+        assertEquals(listOf("Ailen burada görünür", "SOS açık"), said(FAMILY))
+        assertEquals("Giriş yap", said(OK).single())
+        alert.isOver()
+        core.session.value = null
+        core.leaving.value = false
+        settle()
+        assertEquals("110 aranır. Ailene haber gitmez.", said(SOS).single())
+    }
+
+    // ---------------------------------------------------------------- a silent SOS
+
+    /** All that stands on the three widgets. */
+    private fun all() = listOf(FAMILY, OK, SOS).map(::said)
+
+    @Test
+    fun `whoever signs out during a silent one looks signed out`() = test {
+        home()
+        alert.runs(SosKind.Silent)
+        core.leave()
+        settle()
+        assertEquals(listOf("Ailen burada görünür", "Giriş yap", "110 aranır. Ailene haber gitmez."), said(FAMILY))
+        assertEquals("110 aranır. Ailene haber gitmez.", said(SOS).single())
+    }
+
+    @Test
+    fun `a stopped protection goes on looking stopped during an own silent SOS, after it, and after a restart in it`() = test {
+        core.paused.value = true
+        home()
+        val before = all()
+        assertEquals("Koruma kapalı", before.first().first())
+        drawn()
+        alert.runs(SosKind.Silent, SosStage.Sending)
+        core.paused.value = false
+        core.link.value = LinkState(connected = true, since = core.now(), heardAt = core.now())
+        core.config.value = Samples.config(Samples.mehmet.with(place = "Ev", since = 0), Samples.zeynep)
+        settle(60_000)
+        assertEquals(emptyList(), drawn())
+        restart()
+        assertEquals(before, all())
+        alert.isOver()
+        // The pause is back a moment later than the end of the SOS.
+        settle(2_000)
+        core.paused.value = true
+        settle(600_000)
+        assertEquals(emptyList(), drawn())
+        core.paused.value = false
+        settle()
+        assertContains(said(FAMILY), "Mehmet: Ev, 10 dakikadır")
+    }
+
+    @Test
+    fun `questions and alarms that come during an own silent SOS wait until some minutes after it`() = test {
+        home()
+        drawn()
+        alert.runs(SosKind.Silent)
+        core.config.value = Samples.config(Samples.mehmet.with(state = "sos", place = "Park", since = 0), Samples.zeynep.with(since = 45)) {
+            question(Samples.zeynep, minutes = 0)
+            sos(Samples.mehmet, 0)
+        }
+        settle(60_000)
+        assertEquals(emptyList(), drawn())
+        alert.isOver()
+        settle(170_000)
+        assertEquals(emptyList(), drawn().filter { it != FAMILY })
+        assertTrue(said(FAMILY).none { "SOS, 1" in it || "Nasılsın" in it })
+        settle(15_000)
+        assertContains(said(FAMILY), "Mehmet: SOS, 14:05")
+        assertContains(said(FAMILY), "Zeynep: Nasılsın?")
+    }
+
+    @Test
+    fun `what stood there before an own silent SOS does not disappear because of it`() = test {
+        core.config.value = Samples.config(Samples.mehmet.with(state = "sos"), Samples.zeynep.with(since = 45)) {
+            question(Samples.zeynep)
+            sos(Samples.mehmet, 3)
+        }
+        home()
+        drawn()
+        alert.runs(SosKind.Silent)
+        settle()
+        alert.isOver()
+        settle()
+        assertEquals(emptyList(), drawn())
+    }
+
+    @Test
+    fun `of a silent SOS of somebody else nothing shows, however they looked before`() = test {
+        // What the server sends as soon as they are in danger: more than they share otherwise.
+        val open = { m: Samples.Member -> m.with(state = "sos", place = "Park", since = 0, seen = 0, battery = 40) }
+        for (before in listOf(
+            Samples.zeynep.with(since = 45), Samples.zeynep.with(place = null, since = null, seen = 20), Samples.nermin, Samples.zeynep.with(state = "hidden", place = null, seen = null),
+            Samples.zeynep.with(state = "paused", place = null, seen = 90), Samples.zeynep.with(state = "paused", place = null, seen = 90, off = true),
+            Samples.zeynep.with(state = "unreachable", seen = 52), Samples.zeynep.with(state = "off", seen = 200),
+        )) {
+            life.cancel()
+            runCurrent()
+            life = Job()
+            val began = core.now()
+            core = FakeCore(context, process()) { Samples.now.plusMillis(currentTime - Duration.between(Samples.now, began).toMillis()) }.also { it.ports.alert = alert }
+            val others = arrayOf(Samples.mehmet, Samples.can)
+            core.config.value = Samples.config(*others, before)
+            home()
+            val shown = all()
+            drawn()
+            core.config.value = Samples.config(*others, open(before)) { sos(before, 0, kind = "silent") }
+            settle(20_000)
+            assertEquals(emptyList(), drawn(), "it begins: ${before.state}")
+            restart()
+            assertEquals(shown, all(), "after a restart: ${before.state}")
+            core.config.value = Samples.config(*others, before)
+            settle(20_000)
+            assertEquals(emptyList(), drawn(), "it is over: ${before.state}")
+        }
+    }
+
+    @Test
+    fun `a silent SOS that becomes loud shows at once`() = test {
+        home()
+        core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(state = "sos", since = 45)) { sos(Samples.zeynep, 0, kind = "silent") }
+        settle()
+        core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(state = "sos", since = 45)) { sos(Samples.zeynep, 0) }
+        settle()
+        assertContains(said(FAMILY), "Zeynep: SOS, 14:05")
+        alert.runs(SosKind.Silent)
+        settle()
+        assertEquals("SOS, acil durum düğmesi", said(SOS).single())
+        alert.runs(SosKind.Sos)
+        settle()
+        assertEquals("SOS açık", said(SOS).single())
+    }
+
+    @Test
+    fun `somebody with a silent SOS goes on being heard, but nobody reads where they go`() = test {
+        home()
+        core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(state = "sos", since = 45)) { sos(Samples.zeynep, 0, kind = "silent") }
+        settle(Duration.ofMinutes(50).toMillis())
+        core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(state = "sos", place = "Park", since = -50, seen = -50)) { sos(Samples.zeynep, 0, kind = "silent") }
+        settle()
+        assertContains(said(FAMILY), "Zeynep: Haritada, az önce")
+        assertTrue(said(FAMILY).none { "Park" in it })
     }
 
     @Test

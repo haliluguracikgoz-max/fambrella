@@ -22,9 +22,16 @@ import online.fambrella.core.Face
 import online.fambrella.core.FbCoreApi
 import online.fambrella.core.SosKind
 import online.fambrella.core.SosStage
+import online.fambrella.core.isSignedIn
 
 /** Draws the widgets that lie on the home screen, each in all the sizes it can have there. */
-internal class Widgets(private val context: Context, private val core: FbCoreApi, private val presses: Presses) {
+internal class Widgets(
+    private val context: Context,
+    private val core: FbCoreApi,
+    private val presses: Presses,
+    private val discretion: Discretion,
+    private val calls: Calls,
+) {
     private val manager: AppWidgetManager? = context.getSystemService(AppWidgetManager::class.java)
     private val turn = Mutex()
 
@@ -61,8 +68,8 @@ internal class Widgets(private val context: Context, private val core: FbCoreApi
         val texts = core.localized(context)
         val words = Words(texts, ZoneId.systemDefault())
         val scenes = Scenes(words)
-        val facts = facts()
-        val clock = Clockwork(facts.now)
+        val clock = Clockwork(core.now())
+        val facts = facts(clock)
         val config = texts.resources.configuration
         val drawing = Drawing(WidgetViews(texts, words, WidgetTaps(context, core), core.faces::cached), listOf(config.locales[0], config.fontScale, config.densityDpi))
         placed[FamilyScene::class]?.let { ids ->
@@ -97,22 +104,26 @@ internal class Widgets(private val context: Context, private val core: FbCoreApi
         return !core.faces.load(face, 48, LOADING).sameAs(before)
     }
 
-    private suspend fun facts(): Facts {
+    private suspend fun facts(clock: Clockwork): Facts {
+        val sight = discretion.look(clock)
         val alert = core.ports.alert
-        val signedIn = core.session.value != null
+        val signedIn = core.isSignedIn
         val link = core.link.value
         return Facts(
             signedIn = signedIn,
-            paused = core.paused.value,
-            summary = core.config.value?.summary,
+            off = core.config.value?.off == true,
+            canCall = sight.canCall,
+            paused = sight.paused,
+            summary = sight.summary,
+            calls = calls.running(clock).filterNot { sight.hides(it.startedAt) },
             connected = link.connected,
             heardAt = link.heardAt,
             ownSos = alert?.sos?.value?.takeIf { it.kind != SosKind.Silent && !alert.quiet.value }?.let { OwnAlarm(it.id, it.stage == SosStage.Sending) },
             press = presses.last.value,
             answered = presses.answered.value,
-            // Only shown while nobody is signed in.
-            emergencyNumber = (if (signedIn) null else alert?.emergencyNumber()) ?: EMERGENCY,
-            now = core.now(),
+            // Only shown while nobody would hear of an SOS.
+            emergencyNumber = (if (signedIn && sight.canCall) null else alert?.emergencyNumber()) ?: EMERGENCY,
+            now = clock.now,
         )
     }
 
