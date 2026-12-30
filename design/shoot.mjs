@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openChrome } from './lib/chrome.mjs';
-import { CHECK, LOOKS, html } from './lib/looks.mjs';
+import { CHECK, LOOKS, SETTLE, html, rename } from './lib/looks.mjs';
 import { capture, mapPages, views } from './lib/maps.mjs';
 import { DESIGN, OUT } from './lib/paths.mjs';
 import { kit } from './lib/pieces.mjs';
@@ -45,7 +45,7 @@ if (words[0] === 'sheet') {
   if (words.length && !wanted.length) throw new Error(`Nothing called ${words.join(', ')}. There is: ${screens.map((s) => s.id).join(' ')}`);
   for (const s of wanted) for (const look of flags.looks ? flags.looks.split(',') : s.looks ?? ['tr']) {
     const l = LOOKS[look], url = `/page/${s.id}${l.suffix}`;
-    pages.set(url, html(s.render(kit(l)), { ...l, css: s.css, width: s.width, height: s.height }));
+    pages.set(url, html(rename(s.render(kit(l)), l.names), { ...l, css: s.css, width: s.width, height: s.height }));
     jobs.push({ url, file: path.join(PNG, `${s.id}${l.suffix}.png`), width: s.width, height: s.height, check: true });
   }
 }
@@ -59,6 +59,7 @@ if (words[0] === 'maps') {
   try {
     for (const job of jobs) {
       await chrome.open(server.base + job.url, job);
+      if (job.check) await chrome.run(SETTLE);
       const found = job.check ? await chrome.run(CHECK) : (await chrome.run('Promise.all([...document.images].map((i) => i.decode())).then(() => document.fonts.ready).then(() => null)'), []);
       await chrome.shoot(job.file);
       console.log(path.relative(OUT, job.file).replaceAll('\\', '/'), found?.length ? `\n   ${found.join('\n   ')}` : '');

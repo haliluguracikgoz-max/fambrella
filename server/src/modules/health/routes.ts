@@ -3,7 +3,7 @@ import type { Ctx } from '../../core/ctx.ts';
 import { familyRoutes, MemberParam, userRoutes, type App } from '../../core/http.ts';
 import { Nothing } from '../../core/shapes.ts';
 import { readCard, writeCard } from './card.ts';
-import { setConsent } from './consent.ts';
+import { consents } from './consent.ts';
 import { HealthCard, NewHealthCard } from './shapes.ts';
 
 export async function routes(app: App, ctx: Ctx): Promise<void> {
@@ -29,7 +29,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
           response: { 204: Nothing },
         },
       },
-      ({ user, body }) => setConsent(ctx, user.id, body.version, body.given),
+      ({ user, body }) => consents(ctx).set(user.id, 'health', body),
     );
   });
 }

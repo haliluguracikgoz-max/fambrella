@@ -22,7 +22,7 @@ export const views = {
   circle: { center: [29.0318, 41.0352], zoom: Z.circle, padding: { top: 138, bottom: 270, left: 0, right: 0 }, spots: { nermin: [29.0318, 41.0352] } },
   kemal: { center: places.grove, zoom: 14.2, padding: { top: 170, bottom: 440, left: 0, right: 0 }, spots: { kemal: places.grove } },
   mine: { center: [29.0330, 40.9905], zoom: Z.mine, padding: { top: 60, bottom: 440, left: 0, right: 0 }, spots: { ayse: [29.0330, 40.9905] } },
-  day: { center: [28.9945, 41.0030], zoom: 11.5, padding: { top: 100, bottom: 420, left: 0, right: 0 }, spots: way },
+  day: { center: [28.9945, 41.0030], zoom: 11.5, padding: { top: 100, bottom: 420, left: 0, right: 0 }, langs: ['tr', 'ar'], spots: way },
   alone: { center: places.home, zoom: 14.35, padding: { top: 200, bottom: 330, left: 0, right: 0 }, spots: { ayse: places.home } },
 };
 
@@ -70,7 +70,7 @@ const battery = (k, p) => `${k.t('Pil', 'Battery', 'البطارية')} ${k.lang
 const low = (k, p) => `<span style="color:var(--warn)">${battery(k, p)}</span>`;
 
 const sheet = (inside, height) => `<section class="sheet on-map" style="${height ? `height:${height}px;` : ''}position:relative;z-index:10;overflow:hidden"><div class="handle"></div>${inside}</section>`;
-const personHead = (k, title, line, { close = true } = {}) => `<header class="person-head"><div class="words"><h1 class="title">${title}</h1>${line ? `<p class="body soft num">${line}</p>` : ''}</div>${close ? k.iconButton('x') : ''}</header>`;
+const personHead = (k, title, line, { close = true } = {}) => `<header class="person-head"${close ? '' : ' style="padding-inline-end:20px"'}><div class="words"><h1 class="title">${title}</h1>${line ? `<p class="body soft num">${line}</p>` : ''}</div>${close ? k.iconButton('x') : ''}</header>`;
 const act = ({ t }) => ({
   ask: ['handWaving', t('Nasılsın?', 'How are you?', 'كيف حالك؟')], write: ['chatCircle', t('Mesaj', 'Message', 'رسالة')], call: ['phone', t('Ara', 'Call', 'اتصال')],
   way: ['navigationArrow', t('Yol tarifi', 'Directions', 'الطريق')], siren: ['siren', t('Siren', 'Siren', 'صفّارة')],
@@ -84,8 +84,8 @@ const list = (k, rows) => rows.join(k.hair(76));
 
 const wholeFamily = (k, { without = [], shift = [0, 0] } = {}) => {
   const s = spots('family'), at = (id) => { const [x, y] = s[id] ?? [180, 300]; return [x + shift[0], y + shift[1]]; };
-  const near = ['zeynep', 'can', 'ayse'].filter((w) => !without.includes(w)), elders = ['nermin', 'kemal'].filter((w) => !without.includes(w));
-  return mapWith(k.map('family', without.includes('mehmet') ? [] : [{ who: 'mehmet' }], { shift }), `${together(k, elders, at('elders'))}${together(k, near, at('kadikoy'))}`);
+  const near = [...(k.many ? ['elif', 'max'] : []), 'zeynep', 'can', 'ayse'].filter((w) => !without.includes(w)), elders = [...(k.many ? ['uroma'] : []), 'nermin', 'kemal'].filter((w) => !without.includes(w));
+  return mapWith(k.map('family', without.includes('mehmet') ? [] : [{ who: 'mehmet' }], { shift }), `${together(k, elders, at('elders'))}${together(k, near, at('kadikoy'))}${k.many ? `${together(k, ['selin', 'burak'], [300 + shift[0], 330 + shift[1]])}${k.marker('hasan', { x: 44 + shift[0], y: 306 + shift[1] })}` : ''}`);
 };
 
 const everybody = (k) => {
@@ -99,6 +99,7 @@ const everybody = (k) => {
       member(k, 'can', t('Can okulda', 'Can is at school'), since(5)),
       member(k, 'nermin', t('Nermin evde', 'Nermin is at home'), `${t('Dünden beri', 'Since yesterday')} · ${low(k, 12)}`),
       member(k, 'kemal', t('Kemal evde', 'Kemal is at home'), since(2)),
+      ...(k.many ? [member(k, 'selin', 'Selin işte', since(3)), member(k, 'burak', 'Burak yolda', since(1))] : []),
     ]), 288),
   });
 };
@@ -142,7 +143,7 @@ const protectionOff = (k) => {
   return home(k, {
     map: mapWith(k.map('kemal'), pale(k, 'kemal', spots('kemal').kemal ?? [180, 260])), canopy: k.canopy(everyone({ kemal: 'paused' }), { lit: 'kemal' }),
     sheetHtml: sheet(`${personHead(k, k.name('kemal'), t('Koruma kapalı, 2 saattir', 'Protection off, for 2 hr'))}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px 20px 0">${k.button(t('Ara', 'Call'), { glyph: 'phone' })}${k.button(t('Mesaj', 'Message'), { kind: 'outline', glyph: 'chatCircle' })}</div>
+      <div class="two" style="padding:20px 20px 0">${k.button(t('Ara', 'Call'), { glyph: 'phone' })}${k.button(t('Mesaj', 'Message'), { kind: 'outline', glyph: 'chatCircle' })}</div>
       <p class="body soft" style="padding:16px 20px 0">${t('Siren ve “Nasılsın?” şu an ona ulaşmaz. SOS’u yine çalışır.', 'Siren and “How are you?” do not get through now. Kemal’s SOS still works.')}</p>
       <div style="padding:24px 20px 4px"><h2 class="heading">${t('Bugün', 'Today')}</h2></div>
       ${[{ when: '12:06', what: t('Koruma kapatıldı', 'Protection switched off'), quiet: true }, { when: '11:32', what: 'Fethi Paşa Korusu' }].map(timeRow).join('')}`, 358),
@@ -171,9 +172,9 @@ const sharing = (k) => {
   const { t } = k;
   const row = (who, sub, on = true, state) => k.row({ lead: k.avatar(who, { size: 44, state }), title: k.name(who), sub, trail: k.toggle(on) });
   return `${k.statusbar()}<div class="page"><div class="bar">${k.iconButton('arrowLeft')}</div><div class="scroll">
-    <header style="display:flex;gap:16px;padding:4px 20px 20px"><div style="flex:1"><h1 class="title">${t('Seni 4 kişi görüyor', '4 people see you')}</h1><p class="body soft" style="margin-top:4px">${t('Sen de onları görüyorsun', 'And you see them')}</p></div><span style="padding-top:calc((32px*var(--s) - 30px)/2)">${k.toggle(true)}</span></header>
+    <header style="display:flex;gap:16px;padding:4px 20px 20px"><div style="flex:1"><h1 class="title">${t(`Seni ${k.many ? 10 : 4} kişi görüyor`, '4 people see you')}</h1><p class="body soft" style="margin-top:4px">${t('Sen de onları görüyorsun', 'And you see them')}</p></div><span style="padding-top:calc((32px*var(--s) - 30px)/2)">${k.toggle(true)}</span></header>
     ${[row('mehmet', t('Tam konum', 'Exact location')), row('zeynep', t('Tam konum', 'Exact location')), row('can', t('Tam konum', 'Exact location')),
-      row('nermin', t('Yaklaşık, akşama kadar', 'Approximate, until tonight'))].join(k.hair(76))}
+      row('nermin', t('Yaklaşık, akşama kadar', 'Approximate, until tonight')), ...(k.many ? ['selin', 'burak', 'elif', 'hasan', 'max', 'uroma'].map((who) => row(who, t('Tam konum', 'Exact location'))) : [])].join(k.hair(76))}
     <div style="padding-top:24px">${row('kemal', t('Konumunu kapattı', 'Switched off their location'), true, 'hidden')}</div>
     <p class="caption soft" style="padding:20px">${t('SOS’ta hepsi yerini görür, kapalı olanlar da', 'In an SOS they all see you, even those switched off')}</p>
   </div></div>${k.gesture()}`;
@@ -205,7 +206,7 @@ const sharingChild = (k) => {
 
 /* ---------------------------------------------------------------- a day */
 
-const days = (k, on, { plus = false } = {}) => `<div class="days">${[k.t('Bugün', 'Today'), k.t('Dün', 'Yesterday'), ...(plus ? [k.t('Pzt 28', 'Mon 28'), k.t('Paz 27', 'Sun 27'), k.t('Cmt 26', 'Sat 26')] : [])].map((w, i) => k.chip(w, { on: i === on })).join('')}${plus ? '' : `<a class="label soft">${k.t('Plus ile 30 gün', '30 days with Plus')}</a>`}</div>`;
+const days = (k, on, { plus = false } = {}) => `<div class="days">${[k.t('Bugün', 'Today', 'اليوم'), k.t('Dün', 'Yesterday', 'أمس'), ...(plus ? [k.t('Pzt 28', 'Mon 28'), k.t('Paz 27', 'Sun 27'), k.t('Cmt 26', 'Sat 26')] : [])].map((w, i) => k.chip(w, { on: i === on })).join('')}${plus ? '' : `<a class="label soft">${k.t('Plus ile 30 gün', '30 days with Plus', '30 يومًا مع Plus')}</a>`}</div>`;
 const track = (view, ids, { width = 4 } = {}) => { const s = spots(view), points = ids.map((id) => (s[id] ?? [0, 0]).join(',')).join(' '); return [['var(--card)', width + 4], ['var(--ink)', width]].map(([c, w]) => `<polyline points="${points}" stroke="${c}" stroke-width="${w}"/>`).join(''); };
 
 const history = (k) => {
@@ -214,15 +215,15 @@ const history = (k) => {
     ${[at('c3'), at('d0')].map(([x, y]) => `<span class="loose-end" style="left:${x}px;top:${y}px"></span>`).join('')}<span class="spot" style="left:${at('a0')[0]}px;top:${at('a0')[1]}px">${k.icon('house', { size: 16 })}</span>${k.marker('mehmet', { x: at('b1')[0], y: at('b1')[1], lit: true })}`;
   return over(k, mapWith(k.map('day'), lines), `
     <div style="padding-top:4px">${days(k, 1)}</div>
-    <h1 class="title" style="padding:16px 20px 8px">${t('Mehmet dün 2 yerdeydi', 'Mehmet was at 2 places')}</h1>
-    <div style="height:240px;margin-bottom:24px;overflow:hidden">${[
-      { when: '18:41', what: t('Ev', 'Home') },
-      { when: '18:12', what: t('Araçla 3,4 km', 'By vehicle, 3.4 km'), value: t('29 dk', '29 min'), quiet: true },
-      { when: '17:56', what: t('Kayıt yok', 'No record'), value: t('16 dk', '16 min'), quiet: true },
-      { when: '17:38', what: t('Yürüyerek 1,2 km', 'On foot, 1.2 km'), value: t('18 dk', '18 min'), quiet: true },
-      { when: '09:04', what: t('İş', 'Work'), value: t('8 sa 34 dk', '8 hr 34 min'), lit: true },
-      { when: '08:12', what: t('Araçla 6,9 km', 'By vehicle, 6.9 km'), value: t('52 dk', '52 min'), quiet: true },
-      { when: t('Gece', 'Night'), what: t('Ev', 'Home') },
+    <h1 class="title" style="padding:16px 20px 8px">${t('Mehmet dün 2 yerdeydi', 'Mehmet was at 2 places', 'محمد في مكانين أمس')}</h1>
+    <div style="height:264px;overflow:hidden">${[
+      { when: '18:41', what: t('Ev', 'Home', 'البيت') },
+      { when: '18:12', what: t('Araçla 3,4 km', 'By vehicle, 3.4 km', 'بالمركبة، 3.4 كم'), value: t('29 dk', '29 min', '29 د'), quiet: true },
+      { when: '17:56', what: t('Kayıt yok', 'No record', 'لا يوجد سجل'), value: t('16 dk', '16 min', '16 د'), quiet: true },
+      { when: '17:38', what: t('Yürüyerek 1,2 km', 'On foot, 1.2 km', 'مشيًا، 1.2 كم'), value: t('18 dk', '18 min', '18 د'), quiet: true },
+      { when: '09:04', what: t('İş', 'Work', 'العمل'), value: t('8 sa 34 dk', '8 hr 34 min', '8 س 34 د'), lit: true },
+      { when: '08:12', what: t('Araçla 6,9 km', 'By vehicle, 6.9 km', 'بالمركبة، 6.9 كم'), value: t('52 dk', '52 min', '52 د'), quiet: true },
+      { when: t('Gece', 'Night', 'الليل'), what: t('Ev', 'Home', 'البيت') },
     ].map(timeRow).join('')}</div>`);
 };
 

@@ -67,7 +67,11 @@ class GeoBounds {
   final double north;
   final double east;
 
-  GeoPoint get center => GeoPoint((south + north) / 2, (west + east) / 2);
+  /// In the middle on the map, where a degree is larger the further north it is.
+  GeoPoint get center => GeoPoint(
+    Mercator.lat((Mercator.y(south) + Mercator.y(north)) / 2),
+    (west + east) / 2,
+  );
 }
 
 /// Web Mercator with the zoom levels of MapLibre: at zoom 0 the world is 512 wide.
