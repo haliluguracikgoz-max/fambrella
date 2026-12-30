@@ -13,6 +13,7 @@ import online.fambrella.core.Envelope
 import online.fambrella.core.Face
 import online.fambrella.core.FbCoreApi
 import online.fambrella.core.bool
+import online.fambrella.core.isSignedIn
 import online.fambrella.core.objects
 import online.fambrella.core.parseJsonObject
 import online.fambrella.core.text
@@ -31,7 +32,7 @@ internal class Calls(private val core: FbCoreApi) {
 
     /** True when it has changed something. */
     suspend fun heard(envelope: Envelope): Boolean = turn.withLock {
-        val id = envelope.data.text("sosId") ?: return false
+        val id = envelope.data.text("sosId")?.takeIf { core.isSignedIn } ?: return false
         val others = open().filter { it.data.text("sosId") != id }
         val next = when (envelope.type) {
             START -> if (envelope.isLoud) others + envelope else others
@@ -63,7 +64,7 @@ internal class Calls(private val core: FbCoreApi) {
     private suspend fun write() = core.storage.keep(FILE, JsonObject(mapOf("open" to JsonArray(open.orEmpty().map { it.raw }))))
 
     private companion object {
-        const val FILE = "widget-calls"
+        const val FILE = "widget"
         const val START = "sos.start"
         const val END = "sos.end"
 
@@ -76,11 +77,11 @@ internal class Calls(private val core: FbCoreApi) {
 }
 
 /** Writes something that only matters after a restart, so nothing else may fail over it. */
-internal suspend fun DeviceStorage.keep(name: String, json: JsonObject) = try {
+private suspend fun DeviceStorage.keep(name: String, json: JsonObject) = try {
     write(name, json.toString().encodeToByteArray())
 } catch (e: CancellationException) {
     throw e
 } catch (e: Exception) {
-    Log.w("fb_widget", "$name not kept: ${e.javaClass.simpleName}")
+    Log.w("fb_widget", "not kept: ${e.javaClass.simpleName}")
     Unit
 }

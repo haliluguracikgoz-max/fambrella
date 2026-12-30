@@ -18,6 +18,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import online.fambrella.core.Discretion
 import online.fambrella.core.Face
 import online.fambrella.core.FbCoreApi
 import online.fambrella.core.SosKind
@@ -29,10 +30,10 @@ internal class Widgets(
     private val context: Context,
     private val core: FbCoreApi,
     private val presses: Presses,
-    private val discretion: Discretion,
     private val calls: Calls,
 ) {
     private val manager: AppWidgetManager? = context.getSystemService(AppWidgetManager::class.java)
+    private val discretion = Discretion.of(core)
     private val turn = Mutex()
 
     /** What each widget shows. The same again is not drawn again. */
@@ -105,19 +106,20 @@ internal class Widgets(
     }
 
     private suspend fun facts(clock: Clockwork): Facts {
-        val sight = discretion.look(clock)
+        val sight = discretion.look(clock.now)
         val alert = core.ports.alert
         val signedIn = core.isSignedIn
-        val link = core.link.value
+        val off = core.config.value?.off == true
         return Facts(
             signedIn = signedIn,
-            off = core.config.value?.off == true,
+            off = off,
             canCall = sight.canCall,
             paused = sight.paused,
             summary = sight.summary,
-            calls = calls.running(clock).filterNot { sight.hides(it.startedAt) },
-            connected = link.connected,
-            heardAt = link.heardAt,
+            // A stopped phone does not hear when one is over. It hears it for as long as an own silent SOS has woken it.
+            calls = if (sight.paused && sight.since == null && !off) emptyList() else calls.running(clock),
+            connected = core.link.value.connected,
+            heardAt = sight.heardAt,
             ownSos = alert?.sos?.value?.takeIf { it.kind != SosKind.Silent && !alert.quiet.value }?.let { OwnAlarm(it.id, it.stage == SosStage.Sending) },
             press = presses.last.value,
             answered = presses.answered.value,

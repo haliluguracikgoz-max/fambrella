@@ -22,7 +22,7 @@ internal class Facts(
     /** The person has stopped the protection of this phone. Nothing about the family arrives until it is on again. */
     val paused: Boolean,
     val summary: Summary?,
-    /** The calls for help of others while Fambrella is [off] here. */
+    /** The calls for help of others that reach this phone although it knows nothing else of them, because it is [off] or [paused]. */
     val calls: List<Call>,
     /** Whether the server would tell us right now if something changed. */
     val connected: Boolean,
@@ -168,6 +168,7 @@ internal class Scenes(private val words: Words) {
         }
         // What a stopped phone knows is old, and it gets older without anybody noticing. So it only names the people.
         if (facts.paused) {
+            if (facts.calls.isNotEmpty()) return FamilyScene(called(facts, clock), null, lower, home)
             val faces = others.map { m ->
                 Person(m.memberId, m.name.trim(), m.face, Person.Panel.Calm, null, dim = false, null, null, null, summary.link("/member/${m.memberId}"), m.name.trim())
             }
@@ -189,16 +190,18 @@ internal class Scenes(private val words: Words) {
     /** The cloth stays, and the family is gone from it. But nothing says "off" while an SOS runs, whoever it belongs to. */
     private fun closed(facts: Facts, clock: Clockwork): FamilyScene {
         val own = ownSos(facts)
-        val calls = facts.calls.map { call ->
-            val sos = SummarySos(call.sosId, call.memberId, call.name, LOUD, call.startedAt)
-            alarmed(call.name, call.face, sos, clock).let { it.copy(link = it.link.inFamily(call.familyId)) }
-        }
+        val calls = called(facts, clock)
         val across = when {
             calls.isNotEmpty() -> null
             own != null -> Across(Line(BRAND, Line.Tone.Strong), LICENCE, sign = true)
             else -> Across(Line(words.text(R.string.fb_widget_closed), Line.Tone.Strong), LICENCE, Line(words.text(R.string.fb_widget_unseen), Line.Tone.Soft), sign = true)
         }
         return FamilyScene(calls, across, own ?: Lower.Closed(words.text(R.string.fb_widget_open_again), LICENCE, call(facts).takeUnless { facts.canCall }), LICENCE)
+    }
+
+    private fun called(facts: Facts, clock: Clockwork): List<Person> = facts.calls.map { call ->
+        val sos = SummarySos(call.sosId, call.memberId, call.name, LOUD, call.startedAt)
+        alarmed(call.name, call.face, sos, clock).let { it.copy(link = it.link.inFamily(call.familyId)) }
     }
 
     /** Whoever is in two families lands in the one that this widget shows. */

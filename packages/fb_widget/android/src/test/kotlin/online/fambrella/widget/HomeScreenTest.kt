@@ -21,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -59,7 +60,7 @@ internal class HomeScreenTest {
     private val launcher: Launcher = Shadow.extract(manager)
     private val alert = FakeAlert()
     private lateinit var core: FakeCore
-    private var life = Job()
+    private lateinit var life: Job
 
     @After
     fun after() = Dispatchers.resetMain()
@@ -84,13 +85,15 @@ internal class HomeScreenTest {
         settle()
     }
 
-    private fun TestScope.process() = CoroutineScope(backgroundScope.coroutineContext + life)
+    private fun TestScope.process(): CoroutineScope {
+        life = Job(backgroundScope.coroutineContext.job)
+        return CoroutineScope(backgroundScope.coroutineContext + life)
+    }
 
     /** Android has ended the process and starts it again. Then every widget is drawn, and that must not show. */
     private fun TestScope.restart(): HomeScreen {
         life.cancel()
         runCurrent()
-        life = Job()
         core = core.restarted(process())
         drawn()
         return home().also { assertEquals(listOf(FAMILY, OK, SOS), drawn()) }
@@ -309,13 +312,18 @@ internal class HomeScreenTest {
     private fun all() = listOf(FAMILY, OK, SOS).map(::said)
 
     @Test
-    fun `whoever signs out during a silent one looks signed out`() = test {
+    fun `whoever signs out during a silent one looks signed out, and nothing of the others stays on the phone`() = test {
+        core.config.value = Samples.config(Samples.mehmet, Samples.zeynep.with(state = "sos")) { sos(Samples.zeynep, 0, kind = "silent") }
         home()
+        core.envelopes.emit(Samples.call(Samples.mehmet))
+        settle()
+        assertEquals(setOf("glance", "widget"), core.storage.files.keys)
         alert.runs(SosKind.Silent)
         core.leave()
         settle()
         assertEquals(listOf("Ailen burada görünür", "Giriş yap", "110 aranır. Ailene haber gitmez."), said(FAMILY))
         assertEquals("110 aranır. Ailene haber gitmez.", said(SOS).single())
+        assertEquals(emptySet(), core.storage.files.keys)
     }
 
     @Test
@@ -341,27 +349,72 @@ internal class HomeScreenTest {
         assertEquals(emptyList(), drawn())
         core.paused.value = false
         settle()
-        assertContains(said(FAMILY), "Mehmet: Ev, 10 dakikadır")
+        assertContains(said(FAMILY), "Mehmet: Ev, 11 dakikadır")
     }
 
     @Test
-    fun `questions and alarms that come during an own silent SOS wait until some minutes after it`() = test {
+    fun `a question that comes during an own silent SOS waits, and shows when the widgets are drawn for another reason`() = test {
         home()
         drawn()
         alert.runs(SosKind.Silent)
-        core.config.value = Samples.config(Samples.mehmet.with(state = "sos", place = "Park", since = 0), Samples.zeynep.with(since = 45)) {
-            question(Samples.zeynep, minutes = 0)
-            sos(Samples.mehmet, 0)
-        }
+        val asked = Samples.config(Samples.mehmet, Samples.zeynep.with(since = 45)) { question(Samples.zeynep, minutes = -1) }
         settle(60_000)
-        assertEquals(emptyList(), drawn())
+        core.config.value = asked
+        settle(60_000)
         alert.isOver()
         settle(170_000)
         assertEquals(emptyList(), drawn().filter { it != FAMILY })
-        assertTrue(said(FAMILY).none { "SOS, 1" in it || "Nasılsın" in it })
-        settle(15_000)
-        assertContains(said(FAMILY), "Mehmet: SOS, 14:05")
+        assertTrue(said(FAMILY).none { "Nasılsın" in it })
+        // Three minutes are over, and nothing happens in that second.
+        drawn()
+        settle(11_000)
+        assertEquals(emptyList(), drawn())
+        core.link.value = core.link.value.copy(heardAt = core.now())
+        settle()
         assertContains(said(FAMILY), "Zeynep: Nasılsın?")
+    }
+
+    @Test
+    fun `an alarm of somebody else shows at once during an own silent SOS, also while Fambrella is off`() = test {
+        home()
+        alert.runs(SosKind.Silent)
+        settle()
+        core.config.value = Samples.config(Samples.mehmet.with(state = "sos"), Samples.zeynep.with(since = 45)) { sos(Samples.mehmet, 0) }
+        settle()
+        assertContains(said(FAMILY), "Mehmet: SOS, 14:05")
+        assertEquals("SOS, acil durum düğmesi", said(SOS).single())
+        core.config.value = Samples.off()
+        core.envelopes.emit(Samples.call(Samples.zeynep))
+        settle()
+        assertContains(said(FAMILY), "Zeynep: SOS, 14:05")
+        assertEquals("SOS, acil durum düğmesi", said(SOS).single())
+    }
+
+    @Test
+    fun `it shows at once on a phone whose protection is stopped, too, and goes some minutes after the silent SOS`() = test {
+        core.paused.value = true
+        home()
+        val before = said(FAMILY)
+        // One that came before says nothing: nobody hears when it is over.
+        core.envelopes.emit(Samples.call(Samples.can))
+        settle()
+        assertEquals(before, said(FAMILY))
+        core.envelopes.emit(Samples.call(Samples.can, type = "sos.end"))
+        alert.runs(SosKind.Silent)
+        core.paused.value = false
+        settle()
+        assertEquals(before, said(FAMILY))
+        core.envelopes.emit(Samples.call(Samples.zeynep))
+        settle()
+        assertContains(said(FAMILY), "Zeynep: SOS, 14:05")
+        alert.isOver()
+        core.paused.value = true
+        settle(60_000)
+        assertContains(said(FAMILY), "Zeynep: SOS, 14:05")
+        settle(180_000)
+        core.link.value = LinkState(connected = false, since = core.now(), heardAt = core.now())
+        settle()
+        assertEquals(before, said(FAMILY))
     }
 
     @Test
@@ -390,7 +443,6 @@ internal class HomeScreenTest {
         )) {
             life.cancel()
             runCurrent()
-            life = Job()
             val began = core.now()
             core = FakeCore(context, process()) { Samples.now.plusMillis(currentTime - Duration.between(Samples.now, began).toMillis()) }.also { it.ports.alert = alert }
             val others = arrayOf(Samples.mehmet, Samples.can)

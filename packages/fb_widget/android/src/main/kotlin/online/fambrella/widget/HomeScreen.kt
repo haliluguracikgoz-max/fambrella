@@ -35,9 +35,8 @@ internal class HomeScreen(private val context: Context, private val core: FbCore
         val token = answer?.token
         if (token == null) core.sendOk(FOREVER) else core.act(token, wait = FOREVER, id = if (answer.help) "help" else "ok")
     }
-    private val discretion = Discretion(core)
     private val calls = Calls(core)
-    private val widgets = Widgets(context, core, presses, discretion, calls)
+    private val widgets = Widgets(context, core, presses, calls)
 
     /** Done when all plugins have started. Before that nobody says whether an SOS runs, and a silent one would show. */
     private val started = CompletableDeferred<Unit>()
@@ -46,9 +45,10 @@ internal class HomeScreen(private val context: Context, private val core: FbCore
     fun start() {
         core.onClear {
             presses.forget()
-            discretion.forget()
             calls.forget()
         }
+        // Signing out during an own SOS ends later, but the names of others go at once.
+        core.scope.launch { core.leaving.collect { if (it) calls.forget() } }
         core.scope.launch(start = CoroutineStart.UNDISPATCHED) { core.envelopes.collect { if (calls.heard(it)) signals.trySend(Unit) } }
         // Whoever closes the app sees the widgets next, perhaps in a language that was chosen just now.
         for (flow in listOf(core.session, core.leaving, core.config, core.link, core.paused, core.appVisible, presses.last)) follow(flow)
