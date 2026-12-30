@@ -35,7 +35,7 @@ void main() {
 
       expect(find.text('Seni 3 kişi görüyor'), findsWidgets);
       expect(find.text('Sen de onları görüyorsun'), findsOneWidget);
-      expect(find.text('Yaklaşık konum, akşama kadar'), findsOneWidget);
+      expect(find.text('Yaklaşık, akşama kadar'), findsOneWidget);
       expect(find.text('Kapalı'), findsOneWidget);
       expect(find.text('Konumunu kapattı'), findsOneWidget);
       final order = ['Zeynep', 'Nermin', 'Kemal', 'Mehmet', 'Can'];

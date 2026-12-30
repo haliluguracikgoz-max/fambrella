@@ -19,9 +19,9 @@
   "@sharingPrecise": {
     "description": "One of the three ways to share, in the word that Android uses for it."
   },
-  "sharingApproximate": "Approximate location",
+  "sharingApproximate": "Approximate",
   "@sharingApproximate": {
-    "description": "One of the three ways to share: only a circle of about 1.5 km."
+    "description": "Only where its end stands behind it, in sharingUntil and the like. Alone it is coreApproximate."
   },
   "sharingOff": "Off",
   "sharingUntilEvening": "{what}, until tonight",
