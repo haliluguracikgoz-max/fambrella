@@ -210,6 +210,17 @@ Without a licence and signed out, debug build, the same evening (`prove.mjs off 
 | Signed out during an own SOS, loud or silent | first position after 2 to 4 s, then at least one every 6 s, none after it is over |
 | What a silent one shows then | "Signed out", nothing else of ours; Android's own location sign stands in the status bar |
 
+Restarted with a PIN and never opened, and then in deep sleep (`prove.mjs reboot doze`). The deep sleep was switched on by command, and a lost Wi-Fi told the virtual phone that it leaves, because it has no motion sensor:
+
+| | Before the PIN is typed | In deep sleep |
+| --- | --- | --- |
+| A siren, an SOS of somebody else | shown in less than a second | shown in less than a second, and it goes on sleeping |
+| First position after the start | 11 s, from Android itself | |
+| Somebody drives away | noticed after 35 s | noticed after 34 s |
+| An own silent SOS | first position after 4 s | |
+| Counts as "used the phone" | nothing, until the PIN is typed; that counts | |
+| Google's geofences | **none.** Arrivals and departures are only seen by moving positions. 24 s after the PIN they are watched again | they tell it as always |
+
 ### Not proven yet: what only a real phone can show about location
 
 `node packages/fb_location/tool/prove.mjs` proves a day on the virtual phone. That phone has no sensor for significant motion, no positions from Wi-Fi and masts, a processor that never sleeps, and nobody ever drove with it. So nobody can say yet how soon a real phone notices that it leaves, what a day costs, or how often the crash detector is wrong.
