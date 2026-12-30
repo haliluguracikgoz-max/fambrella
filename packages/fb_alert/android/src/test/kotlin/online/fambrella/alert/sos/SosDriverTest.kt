@@ -174,6 +174,20 @@ class SosDriverTest {
         assertEquals(2, w.told.size)
     }
 
+    @Test fun `a rough place is told at once, and an exact one as soon as there is one`() = story { w ->
+        w.findMs = 1000
+        w.found = w.point(at = w.zero.plusSeconds(1), accuracy = 1800f)
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(5)
+        w.driver.reached(reach(id, reached = """["m1","m2"]"""))
+        w.found = w.point(at = w.zero.plusSeconds(12))
+        pass(120)
+        assertEquals(
+            listOf(null, "2026-12-30T11:05:01.000Z", "2026-12-30T11:05:12.000Z"),
+            w.told.map { (it["point"] as? JsonObject)?.text("at") },
+        )
+    }
+
     @Test fun `without any place the SMS waits a moment longer for one`() = story { w ->
         w.online = false
         w.findMs = 11_000

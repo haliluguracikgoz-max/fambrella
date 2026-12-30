@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Left out with FB_HEALTH=false, see docs/NATIVE.md "Build switches". -->
+    <string name="fb_core_channel_meds">Medication</string>
+    <string name="fb_core_channel_meds_text">Dose times and boxes running low.</string>
+    <string name="fb_core_channel_mood">Mood</string>
+    <string name="fb_core_channel_mood_text">The daily question and how your family feels.</string>
+    <string name="fb_core_channel_health">Health card</string>
+    <string name="fb_core_channel_health_text">Your health card on the lock screen.</string>
+</resources>

@@ -1,4 +1,4 @@
-import 'package:fambrella/features/meds/data/dose.dart';
+import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 

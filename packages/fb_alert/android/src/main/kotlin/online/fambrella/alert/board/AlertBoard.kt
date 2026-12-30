@@ -38,15 +38,15 @@ internal data class AlertBoard(
     operator fun get(key: String?): Alert? = alerts.firstOrNull { it.key == key }
 
     /**
-     * Something new, or the next round of something known. [hushed]: a silent SOS runs on this phone, so it is only
-     * kept for later.
+     * Something new, or the next round of something known. A new call of somebody takes the place of their old one.
+     * [hushed]: a silent SOS runs on this phone, so it is only kept for later.
      */
     fun arrived(new: Alert, hushed: Boolean = false): AlertBoard {
         val old = this[new.key]
         val alert = if (hushed) new.copy(phase = Phase.Quiet, open = false) else new
         return when {
             new.key in ended -> this
-            old == null -> with(alerts + alert)
+            old == null -> with(alerts - replacedBy(new).toSet() + alert)
             !ringsAgain(old, new) -> with(replace(old.copy(envelope = new.envelope)))
             else -> with(replace(alert))
         }
@@ -56,6 +56,12 @@ internal data class AlertBoard(
     fun joined(before: AlertBoard, hushed: Boolean): AlertBoard = before.alerts
         .filter { this[it.key] == null && !(hushed && it.kind == Kind.Crash) }
         .fold(copy(ended = before.ended + ended)) { board, alert -> board.arrived(alert, hushed) }
+
+    /** Calls of the same person from before [new]. Whoever answers the last one has answered them all. */
+    fun replacedBy(new: Alert): List<Alert> {
+        val from = new.message?.memberId.takeIf { new.kind == Kind.Siren && new.key !in ended } ?: return emptyList()
+        return alerts.filter { it.kind == Kind.Siren && it.key != new.key && it.message?.memberId == from }
+    }
 
     /** Whoever is in danger is somewhere else now. Nobody has to look up for that. */
     fun moved(key: String, data: JsonObject): AlertBoard = change(key) { it.moved(data) }
@@ -123,11 +129,13 @@ internal data class AlertBoard(
      */
     private fun with(new: List<Alert>): AlertBoard {
         val now = new.firstOrNull { it.key == topKey && it.open }
-        val next = new.filter { it.open && it.waits }.minByOrNull { it.kind.rank }
+        val next = new.filter { it.open && it.waits }.minWithOrNull(compareBy({ it.kind.rank }, { it.phase != Phase.Ringing }))
         val top = when {
             now == null -> next ?: new.firstOrNull { it.open }
             next == null -> now
             !now.waits || next.kind.rank < now.kind.rank -> next
+            // What is heard is what is seen.
+            next.kind == now.kind && next.phase == Phase.Ringing && now.phase != Phase.Ringing -> next
             else -> now
         }
         return copy(alerts = new, topKey = top?.key)

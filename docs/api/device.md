@@ -74,7 +74,7 @@ Summary = {
 
 **Activity is what the person does.** An `unlock` counts only when the lock screen was really showing before and none of our own alerts had just turned the screen on. With the lock screen set to "none" Android reports an unlock at every wake-up, also for a ringing phone nobody picks up.
 
-**Changing the configuration.** The version goes up only when something in it really changed. Changes that matter now (tracking, live, geofences, SOS, reminders, a question, a person's `state`) are announced with `config.changed`. When only place, battery or age in `summary` changed, the version goes up at most every 10 minutes and is not announced; the phone sees it with its next sign of life. Otherwise every step of one person would make every phone of the family fetch everything.
+**Changing the configuration.** The version goes up only when something in it really changed, and once a day, because `reminders` reach only 7 days ahead. Changes that matter now (tracking, live, geofences, SOS, reminders, a question, a person's `state`) are announced with `config.changed`. When only place, battery or age in `summary` changed, the version goes up at most every 10 minutes and is not announced; the phone sees it with its next sign of life. Otherwise every step of one person would make every phone of the family fetch everything.
 
 **Reminders.** A safety timer has two of them, for the warning 2 minutes before the end and for the end itself (`urgent`, with the tag of `timer.due`), so that both ring without internet. One stays in `reminders` until it is answered or expired. One that disappears is cancelled on the phone, with its repetitions. An answer to one ends every planned one with the same `tag`, also without internet.
 

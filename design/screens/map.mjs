@@ -29,7 +29,7 @@ const actions = ({ t }) => [
 ];
 
 /** The person sheet at its middle height: one title, one line, five actions, the day. */
-const personSheet = (k, { title, line, day, does = actions(k), height = 358 }) => `<section class="sheet on-map" style="height:${height}px;position:relative;z-index:10;overflow:hidden">
+const personSheet = (k, { title, line, day, does = actions(k), height = 358 }) => `<section class="sheet on-map" style="height:${height}px;position:relative;z-index:10;clip-path:inset(-40px 0 0)">
     <div class="handle"></div>
     <header class="person-head"><div class="words"><h1 class="title">${title}</h1><p class="body soft num">${line}</p></div>${k.iconButton('x')}</header>
     <div style="padding:20px 20px 0">${k.rounds(...does)}</div>
@@ -77,7 +77,7 @@ const me = (k) => {
   ${personSheet(k, {
     title: t('İştesin', 'You are at work', 'أنت في العمل'),
     line: t('5 saattir · Seni 4 kişi görüyor', 'For 5 hr · 4 people see you', 'منذ 5 ساعات · يراك 4 أشخاص'),
-    does: [['path', t('Yola çık', 'Set off', 'انطلاق')], ['check', t('İyiyim', 'I’m OK', 'أنا بخير')], ['eye', t('Paylaşım', 'Sharing', 'المشاركة')]],
+    does: [['path', t('Yola çık', 'Set off', 'انطلاق')], ['check', t('İyiyim', 'I’m OK', 'أنا بخير')], ['timer', t('Sayaç', 'Timer', 'مؤقّت')], ['eye', t('Paylaşım', 'Sharing', 'المشاركة')]],
     day: [
       { when: '08:52', what: t('İş', 'Work', 'العمل') },
       { when: '08:37', what: t('Yürüyerek 1,1 km', 'On foot, 1.1 km', 'مشيًا، 1.1 كم'), value: t('15 dk', '15 min', '15 د'), quiet: true },

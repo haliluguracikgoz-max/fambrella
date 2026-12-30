@@ -58,6 +58,8 @@ internal class FaceView(context: Context, private val look: Look) : View(context
             invalidate()
         }
 
+    val signed: Boolean get() = sign != null
+
     fun sign(@DrawableRes icon: Int?, color: Int = 0, on: Int = 0) {
         sign = icon?.let { context.getDrawable(it)?.mutate()?.apply { setTint(on) } }
         signColor = color
@@ -91,8 +93,9 @@ internal class FaceView(context: Context, private val look: Look) : View(context
         }
         canvas.restoreToCount(layer)
         if (ringWidth > 0) {
-            val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = ringWidth; color = ringColor }
-            canvas.drawCircle(x, y, r + ringWidth / 2, ring)
+            // It covers the edge of the photo by a pixel, so that nothing shines through between them.
+            val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = ringWidth + 1; color = ringColor }
+            canvas.drawCircle(x, y, r + (ringWidth - 1) / 2, ring)
         }
         sign?.let { drawSign(canvas, it, x, y, r) }
     }

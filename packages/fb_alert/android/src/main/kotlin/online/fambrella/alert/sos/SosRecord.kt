@@ -56,7 +56,7 @@ internal data class SosRecord(
     val ending: Ending? = null,
 ) {
     /** What the last call to the server contained. */
-    data class Told(val kind: SosKind, val pointAt: Instant?, val fresh: Boolean, val smsTo: List<String>, val at: Moment)
+    data class Told(val kind: SosKind, val pointAt: Instant?, val found: Boolean, val smsTo: List<String>, val at: Moment)
 
     /** A family member the server has told about it, or tried to. */
     data class Person(val memberId: String, val name: String, val phone: String?, val reach: Reach)
@@ -134,7 +134,7 @@ internal data class SosRecord(
             buildJsonObject {
                 put("kind", t.kind.id)
                 put("pointAt", t.pointAt?.toIso())
-                put("fresh", t.fresh)
+                put("found", t.found)
                 putJsonArray("smsTo") { t.smsTo.forEach { add(it) } }
                 put("at", t.at.toJson())
             }
@@ -193,7 +193,7 @@ internal data class SosRecord(
                 note = json.text("note"),
                 point = LocPoint.parse(json.obj("point")),
                 told = json.obj("told")?.let { t ->
-                    Told(kind(t.text("kind")), t.time("pointAt"), t.bool("fresh") ?: false, t.texts("smsTo"), Moment.parse(t.obj("at")) ?: began)
+                    Told(kind(t.text("kind")), t.time("pointAt"), t.bool("found") ?: false, t.texts("smsTo"), Moment.parse(t.obj("at")) ?: began)
                 },
                 accepted = Moment.parse(json.obj("accepted")),
                 refused = json.bool("refused") ?: false,
