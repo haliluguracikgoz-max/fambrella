@@ -160,6 +160,8 @@ Notification channels: `sos`, `siren`, `checkin`, `safety`, `arrivals`, `meds`, 
 
 `fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id` (the map with that person lit), `/member/:id/history`, `/family/person/:id` (number, close contacts and settings of a person), `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/health` (the own health card), `/consent/health`, `/i/:code`. In `/calendar/:id` the id is an event, one occurrence of it (`<event>_<day>`) or a day.
 
+Every link that the server sends ends in `?family=<familyId>` when it is about a family: of a notification, of its buttons (`kind: 'link'`), in the list of notifications and in `reminders`. The app shows that family first, then the page, because somebody may be in two and be looking at the other one. Without a family, or with one the person is not in, the family on the screen stays. `/sos/:id` works without it too: whoever has left the family is still told about an SOS they had got.
+
 ## Watch link
 
 The watch talks only to the phone, through the Wear Data Layer. The phone side (`fb_wear`) answers without the Flutter app.

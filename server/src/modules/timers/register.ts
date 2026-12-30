@@ -71,6 +71,7 @@ async function reminders(ctx: Ctx, owner: DeviceOwner): Promise<Reminder[]> {
     const { id, startedAt, endsAt, graceSec, memberId } = timer;
     const { title, body } = await due(ctx, timer);
     const common = {
+      memberId,
       kind: 'timer',
       body: ctx.t(owner, body.key, body.params),
       channel: 'safety',
