@@ -76,18 +76,23 @@ class Newcomer {
   }
 
   /// Ayşe calls Nermin into her family with [code].
-  void invite(String code, {Role role = Role.elder}) => _app.server
-    ..answer('GET /invites/$code', {
-      'valid': true,
-      'familyName': 'Bizimkiler',
-      'inviterName': 'Ayşe Yılmaz',
-      'role': role.wire,
-      'memberName': 'Nermin',
-    })
-    ..on('POST /invites/$code/accept', (request) {
+  void invite(String code, {Role role = Role.elder}) {
+    invitation(_app, code, role: role);
+    _app.server.on('POST /invites/$code/accept', (request) {
       accepted = request.body! as Json;
       return join();
     });
+  }
+
+  /// Only what the invitation says, also for somebody who is not new.
+  static void invitation(TestApp app, String code, {Role role = Role.elder}) =>
+      app.server.answer('GET /invites/$code', {
+        'valid': true,
+        'familyName': 'Bizimkiler',
+        'inviterName': 'Ayşe Yılmaz',
+        'role': role.wire,
+        'memberName': 'Nermin',
+      });
 
   /// Nermin is in the family and shares with nobody yet. Or the family has come together
   /// around [me].

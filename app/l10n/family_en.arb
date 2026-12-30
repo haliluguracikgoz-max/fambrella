@@ -26,9 +26,13 @@
   "familyHeirTitle": "Who shall take over {family}?",
   "familyHeirBody": "You stay in the family as an admin.",
   "familyHeirAccountBody": "You founded this family. Hand it over before you delete your account.",
-  "familyHeirNobody": "There is no adult who could take over the family.",
-  "@familyHeirNobody": {
-    "description": "Only children, caregivers or people who have not joined yet are left. The founder can only delete the family."
+  "familyNoHeir": "There is no adult to take over",
+  "@familyNoHeir": {
+    "description": "The title in place of \"Who shall take over Smith?\": only children, caregivers or people who have not joined yet are left."
+  },
+  "familyNoHeirBody": "{way, select, invite{Invite an adult first, or delete the family as well.} other{To delete your account you have to delete the family as well.}}",
+  "@familyNoHeirBody": {
+    "description": "Below \"There is no adult to take over\", for the founder who wants to delete their account. other: Fambrella is off on this phone, so nobody can be invited."
   },
   "familyHandOver": "Hand over the family",
   "familyHandedOver": "The family now belongs to {name}",
@@ -75,7 +79,19 @@
   "familyWithdrawTitle": "Withdraw the invitation?",
   "familyWithdrawBody": "The link and the code stop working.",
   "familyWithdrawPlaceBody": "The link and the code stop working, and the place you kept is deleted.",
-  "familyHasJoined": "{name} has joined the family",
+  "familyHasJoined": "{name} joined the family",
+  "@familyHasJoined": {
+    "description": "The moment for which somebody has installed the app: large below the umbrella, with the new face in the middle. Warm and short."
+  },
+  "familyNowMany": "{n, plural, other{You are {n} now.}}",
+  "@familyNowMany": {
+    "description": "Below \"Selin joined the family\". Said to everybody in the family at once, not to one person. n is all of them with the reader and the new one, so at least 2.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "familyPhoneAdd": "Add a phone number",
   "familyPhoneChange": "Change the number",
   "familyClose": "{whose, select, mine{Your close contacts} other{Close contacts}}",
