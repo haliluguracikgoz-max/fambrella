@@ -36,6 +36,10 @@ abstract final class Links {
   static String trip(String id) => '/trips/$id';
   static String timer(String id) => '/timers/$id';
   static String invite(String code) => '/i/$code';
+
+  /// The code when [path] is an invitation, otherwise null.
+  static String? inviteIn(String path) =>
+      RegExp(r'^/i/([0-9A-Za-z]{4,12})$').firstMatch(path)?.group(1);
   static const mood = '/mood';
   static const protection = '/protection';
 
@@ -46,8 +50,27 @@ abstract final class Links {
   static const devices = '/devices';
   static const settings = '/settings';
 
+  /// One's own health card.
+  static const health = '/health';
+
+  /// Asks once whether health data may be stored. Answers with a `bool`, see
+  /// `ensureHealthConsent`.
+  static const healthConsent = '/consent/health';
+
+  /// Our own words about the position, directly before Android asks. The only page that
+  /// may call `fix(Guard.location)` and `fix(Guard.backgroundLocation)`. Answers with a
+  /// `bool`: `await context.push<bool>(Links.locationDisclosure)`.
+  static const locationDisclosure = '/location-disclosure';
+
+  /// The same before Android asks for sending SMS: the only page that may call
+  /// `fix(Guard.sms)`. Answers with a `bool`.
+  static const smsDisclosure = '/sms-disclosure';
+
   /// Adding somebody to the family, for example from the "+" of the canopy.
   static const inviteSomebody = '/family/invite';
+
+  /// Takes, picks or removes one's own photo.
+  static const photo = '/settings/photo';
 
   static bool isTab(String path) =>
       const {home, messages, emergency, today, menu}.contains(path);

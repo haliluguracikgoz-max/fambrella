@@ -39,10 +39,22 @@ class LinkOpener {
     if (path == null) return;
     final stage = _ref.read(stageProvider);
     final isIn = stage == AppStage.ready || stage == AppStage.simple;
+    final invite = Links.inviteIn(path);
+    if (invite != null && AppStage.firstMinutes.contains(stage)) {
+      _waiting = null;
+      _keep(invite, stage);
+      return;
+    }
     if (!isIn && gate(stage, path) != null) return;
-    // An invitation is looked at first and accepted after signing in: keep it.
-    if (stage != AppStage.signedOut) _waiting = null;
+    _waiting = null;
     _show(path);
+  }
+
+  /// Whoever is still in the first minutes sees who invites them, and joins when it is
+  /// time for that, even if the app is closed meanwhile.
+  void _keep(String invite, AppStage stage) {
+    _ref.read(keptInviteProvider.notifier).keep(invite);
+    if (stage != AppStage.signedOut) _ref.read(routerProvider).go(Links.start);
   }
 
   void _show(String path) {

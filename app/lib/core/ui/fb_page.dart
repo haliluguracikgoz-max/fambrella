@@ -1,5 +1,6 @@
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_balanced.dart';
 import 'package:fambrella/core/ui/fb_icon_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
 import 'package:flutter/foundation.dart';
@@ -22,6 +23,7 @@ class FbPage extends StatefulWidget {
     this.bottom,
     this.onRefresh,
     this.onBack,
+    this.hasBack = true,
     this.controller,
     this.background,
     super.key,
@@ -42,6 +44,7 @@ class FbPage extends StatefulWidget {
     super.key,
   }) : root = true,
        onBack = null,
+       hasBack = false,
        assert((body == null) != (slivers == null), 'Give a body or slivers');
 
   final String? title;
@@ -62,6 +65,9 @@ class FbPage extends StatefulWidget {
 
   /// Instead of simply going back.
   final VoidCallback? onBack;
+
+  /// False for the first page there is.
+  final bool hasBack;
   final ScrollController? controller;
   final Color? background;
   final bool root;
@@ -237,11 +243,12 @@ class _FbPageState extends State<FbPage> {
         child: Row(
           children: [
             // The arrow itself lines up with the screen margin.
-            FbIconButton(
-              FbIcons.arrowLeft,
-              label: context.l10n.coreBack,
-              onPressed: widget.onBack ?? () => fbGoBack(context),
-            ),
+            if (widget.hasBack)
+              FbIconButton(
+                FbIcons.arrowLeft,
+                label: context.l10n.coreBack,
+                onPressed: widget.onBack ?? () => fbGoBack(context),
+              ),
             Expanded(
               child: widget.title == null
                   ? const SizedBox()
@@ -295,7 +302,10 @@ class _Title extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      Semantics(header: true, child: Text(title, style: context.type.title)),
+      Semantics(
+        header: true,
+        child: FbBalanced(child: Text(title, style: context.type.title)),
+      ),
       if (subtitle != null) ...[
         const SizedBox(height: 4),
         Text(
