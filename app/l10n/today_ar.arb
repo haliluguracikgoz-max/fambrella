@@ -1,0 +1,8 @@
+{
+  "@@locale": "ar",
+  "todayEmpty": "يوم هادئ",
+  "todayDone": "{n, plural, zero{لم يكتمل شيء بعد} one{اكتمل أمر واحد} two{اكتمل أمران} few{اكتملت {n} أمور} many{اكتمل {n} أمرًا} other{اكتمل {n} أمر}}",
+  "todayAdd": "ماذا تريد أن تضيف؟",
+  "todayIncomplete": "جزء من القائمة غير ظاهر",
+  "todayIncompleteBody": "تعذّر الآن تحميل بعض ما فيها."
+}

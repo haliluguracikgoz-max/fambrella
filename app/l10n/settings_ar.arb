@@ -1,0 +1,12 @@
+{
+  "@@locale": "ar",
+  "settingsTitle": "الإعدادات",
+  "settingsLanguage": "اللغة",
+  "settingsTheme": "المظهر",
+  "settingsThemeSystem": "مثل الهاتف",
+  "settingsThemeLight": "فاتح",
+  "settingsThemeDark": "داكن",
+  "settingsAccount": "الحساب",
+  "settingsSignOutTitle": "تسجيل الخروج من هذا الهاتف؟",
+  "settingsSignOutBody": "سيتوقّف هذا الهاتف عن مشاركة موقعه، ولن يتلقى أي تنبيهات."
+}
