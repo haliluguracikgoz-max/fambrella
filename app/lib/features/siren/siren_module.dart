@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fambrella/features/siren/data/sirens.dart';
 import 'package:fambrella/features/siren/ui/siren_screen.dart';
 import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/foundation.dart';
 
 /// Ringing another phone, also a silent one.
 final sirenModule = FeatureModule(

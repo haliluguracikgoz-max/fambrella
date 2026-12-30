@@ -69,7 +69,7 @@ class _SilentEndPageState extends ConsumerState<SilentEndPage> {
       for (final one in sos.unreached) one.memberId,
       for (final one in sos.sms) ?one.memberId,
     };
-    return leftOutOf(family, shares, isTold: told.contains);
+    return leftOutOf(family, shares.items, isTold: told.contains);
   }
 
   @override

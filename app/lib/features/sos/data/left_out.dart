@@ -55,8 +55,7 @@ List<LeftOut> leftOutOf(
 }) {
   final seeing = {
     for (final share in shares)
-      if (share.mine.now != ShareMode.off && share.theirs != ShareMode.off)
-        share.memberId,
+      if (share.isMutual) share.memberId,
   };
   return [
     for (final member in family.others)
