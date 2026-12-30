@@ -85,7 +85,8 @@ async function apply(
 
 /** A thing is done, or everything on a shopping list is in the basket. */
 async function tellTheFeed(ctx: Ctx, me: Member, list: ListRow, item: ListItemRow): Promise<void> {
-  const entry = { familyId: me.familyId, actorId: me.id, visibleTo: 'family' } as const;
+  // Also the subject: during a silent SOS whoever is left out reads nothing that a dead phone could not have sent.
+  const entry = { familyId: me.familyId, actorId: me.id, subjectId: me.id, visibleTo: 'family' } as const;
   const listId = list.id;
   if (list.kind === 'tasks') {
     const data = { listId, itemId: item.id, text: item.text };
