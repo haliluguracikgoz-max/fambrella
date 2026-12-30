@@ -62,6 +62,8 @@ interface ServiceWorker {
 val fbCore: FbCoreApi                         // FbCore.get(context)
 ```
 
+The three guard states go to the server as they are (`ok`, `missing`, `unavailable`): a tablet without SMS is not a fault. A button of kind `snooze` is `reminders.snooze` and never leaves the phone.
+
 It owns: encrypted credentials (Keystore), **the one foreground service of the app and the link to the server** (below), duplicate protection by envelope id, notification channels and buttons (`server`, `link`, `dial`), exact alarms for `reminders` (again after boot, clock and time-zone changes), receipts, guards.
 
 ### The service and the link
@@ -97,7 +99,7 @@ class FbLocation {
 }
 ```
 
-A worker of the service in `fb_core` with type `location`, wanted only while `tracking.enabled`; it never starts a service of its own. Modes *still*, *moving*, *live* follow `DeviceConfig`, activity recognition and significant motion. Registers `geofences`. Collects battery, ringer, unlocks, steps and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its status line says that location is shared and with how many people.
+A worker of the service in `fb_core` with type `location`, wanted only while `tracking.enabled`; it never starts a service of its own. Modes *still*, *moving*, *live* follow `DeviceConfig`, activity recognition and significant motion. Registers `geofences`. Collects battery, ringer, unlocks, steps and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its status line says that location is shared and with how many people, and opens `/sharing`. While a silent SOS runs it stays exactly as it was, whatever pace the server asks for. On a device that is not the main one the server switches `tracking` off, except for an SOS that was started there.
 
 ## fb_alert
 
@@ -117,13 +119,17 @@ class FbAlert {
 
 Siren and SOS sound on the alarm stream at full volume with the earlier volume restored afterwards, above silent mode and Do Not Disturb, with vibration; full-screen activity over the lock screen; quick-settings tiles for SOS and İyiyim; app shortcuts; SMS after `sos.serverTimeoutMs` without an answer from the server, and to every family member the server could not reach (`sos.reach`); the crash countdown; the health card on the lock screen from `healthCard`.
 
+It also shows every other envelope with `priority: 'critical'`, for example "Yardım lazım" or the alert of a safety timer: same sound, a full-screen card made of `notify` with its title, text, face and buttons. A `silent` SOS from somebody else has no phone number and no call button.
+
+While a silent SOS runs on this phone, everything that makes a sound or shows itself is held back, also reminders. Its SMS go to `sos.silentSmsRecipients`, never to `sos.smsRecipients`.
+
 ## fb_widget
 
 `Future<void> refresh()`. Widgets built from `DeviceConfig.summary`: a small SOS and a wide family widget with İyiyim and SOS, light and dark, resizable, with the age of the data.
 
 ## fb_wear
 
-`Future<WatchState> state()` (no watch, app missing on the watch, connected). A `WearableListenerService` answers the watch as described in `docs/api/device.md` and forwards alerts.
+`Future<WatchState> state()` (no watch, app missing on the watch, connected). A `WearableListenerService` answers the watch as described in `docs/api/device.md` and forwards alerts. `/ask` becomes `POST /device/checkins`.
 
 ## Trying things on the emulator
 
