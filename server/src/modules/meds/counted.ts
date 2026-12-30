@@ -25,7 +25,9 @@ export async function answerDose(ctx: Ctx, me: Member, id: string, answer: Answe
   const text = message ?? undefined;
   if (reason === 'tooEarly') throw new AppError('conflict', { text, details: { dueAt } });
   if (reason === 'tooLate' || reason === 'gone') throw new AppError('gone', { text });
-  return { ...dose, counted, reason, message: text && ctx.t(me, text.key, text.params) };
+  // It may have waited for hours on a phone without internet, so it says which medicine.
+  const said = text && ctx.t(me, 'meds.line', { med: dose.name, dose: text });
+  return { ...dose, counted, reason, message: said };
 }
 
 /** Says to `me` what became of an answer to `count` doses. */

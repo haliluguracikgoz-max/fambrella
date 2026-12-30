@@ -253,13 +253,13 @@ describe('two answers', () => {
     expect(await answer(nermin, dose, 'taken', at('13:02'))).toMatchObject({
       counted: false,
       reason: 'alreadyTaken',
-      message: 'Ayşe bu dozu zaten alındı olarak işaretledi, saat 13:20.',
+      message: 'Tansiyon ilacı: Ayşe bu dozu zaten alındı olarak işaretledi, saat 13:20.',
       at: at('13:02').toISOString(),
       by: nermin.id,
     });
     expect(await answer(ayse, dose, 'taken', at('13:20'))).toMatchObject({
       counted: false,
-      message: 'Nermin bu dozu zaten alındı olarak işaretledi, saat 13:02.',
+      message: 'Tansiyon ilacı: Nermin bu dozu zaten alındı olarak işaretledi, saat 13:02.',
     });
     expect(await doses(nermin)).toMatchObject([
       { state: 'taken', at: at('13:02').toISOString(), by: nermin.id },

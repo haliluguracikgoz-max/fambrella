@@ -17,7 +17,7 @@ Used by native code with the device token. Everything here works while the app i
 | `POST /device/sos/:id/end` | `{reason: 'safe'\|'mistake'}` | 204. The phone has asked for its own lock before, if it has one. `mistake` still counts up to 10 minutes after `safe`, and whoever got the SOS is told; every other second end changes nothing |
 | `POST /device/ok` | `{at}` | sends "İyiyim" to every family of the user, answers open questions and ends a safety timer that is due or alerted. While an SOS of the person is open, nobody who knows of it is told, also not by `POST /ok`: they would take it for the all-clear, and that needs the phone's own lock |
 | `POST /device/checkins` | `{id, memberIds}` | asks "Nasılsın?", for the watch; `{items: Checkin[]}` |
-| `POST /device/actions` | `{token, at, input?}` | `{ok: true, message?}`; repeating is harmless; 410 `gone` when it is too late. A token only works from a device of the person it was made for |
+| `POST /device/actions` | `{token, at, input?}` | `{ok: true, message?, counted?, reason?, dueAt?, at?, by?}`; `counted` and what follows only from the buttons of a dose, see [Medication](features.md); repeating is harmless and gets the first answer again; 410 `gone` when it is too late. A token only works from a device of the person it was made for |
 | `POST /device/receipts` | `{items: [{id, state: 'delivered'\|'shown'\|'ringing'\|'answered'\|'failed', at}]}` | 204 |
 | `GET /device/ws` | WebSocket, same header | the link, see below |
 | `GET /device/envelopes` | - | `{items: Envelope[]}`, everything not confirmed yet; for the moments when the link cannot be opened. For the same reason the answers to `heartbeat` and `locations` over HTTP carry up to 20 waiting `envelopes` |

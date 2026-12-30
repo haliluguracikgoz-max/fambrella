@@ -114,14 +114,31 @@ try {
   result('without internet the next one comes too', await until(() => lies(alone), ms('4 min')), now());
   const pressedAt = world.now();
   await pressInShade('Antibiyotik', 'Aldım', '3-without-internet');
-  result('… and is gone after "Aldım"', await until(async () => !(await lies(alone)), 20_000));
+  result('… and after "Aldım" it says that this is still to be sent', await phone.shows('Henüz gönderilmedi', 20_000) && !(await phone.find('Aldım')));
+  await phone.picture('4-not-sent-yet');
   await phone.shade(false);
   await sleep(10_000);
   result('… the server knows nothing of it yet', (await doseOf(ayse, antibiotic)).state === 'due');
   await phone.internet(true);
   const late = await until(async () => (await doseOf(ayse, antibiotic)).state === 'taken' && doseOf(ayse, antibiotic), 90_000);
   result('back on the internet the answer arrives, with the time of the press', late && Math.abs(Date.parse(late.at) - pressedAt) < 30_000, late?.at);
-  result('… and it does not ring again', !(await lies(alone)));
+  result('… and then it goes away by itself, and does not ring again', await until(async () => !(await lies(alone)), 20_000));
+
+  // Nermin has two phones, so to speak: somebody marks a dose of Ayşe on another one while hers rings.
+  const third = inMinutes(3);
+  const vitamin = await prescribe(ayse, ayse, { name: 'Vitamin', times: [third] });
+  const twice = await doseOf(ayse, vitamin);
+  await phone.internet(false);
+  result('a third one rings without internet', await until(() => lies(twice), ms('4 min')), now());
+  await ayse.post(`/doses/${twice.id}`, { state: 'taken', at: new Date(world.now()).toISOString() });
+  await sleep(2000);
+  await pressInShade('Vitamin', 'Aldım', '5-pressed-twice');
+  await phone.internet(true);
+  result('… and says that it was marked before, and stays until it is read', await phone.shows('Bu dozu zaten alındı olarak işaretledin', 90_000));
+  await phone.picture('6-taken-before');
+  await sleep(6000);
+  result('… also after six seconds', await phone.shows('Bu dozu zaten alındı olarak işaretledin', 2000));
+  await phone.shade(false);
 
   // Nermin has not marked hers.
   const missed = await doseOf(nermin, nermins);
@@ -129,18 +146,20 @@ try {
   result('half an hour later Ayşe is told about Nermin', await until(() => lies(missed), 90_000), now());
   await phone.shade(true);
   result('… in careful words', await phone.shows('Nermin ilacını almamış görünüyor'));
-  await phone.picture('4-relative');
+  await phone.picture('7-relative');
   await phone.press('Nermin ilacını almamış görünüyor');
   result('a tap leads to the medicine', await phone.shows('Kalsiyum', 30_000));
   await sleep(2000);
-  await phone.picture('5-medicine');
+  await phone.picture('8-medicine');
   say(await phone.words());
 
   // She had only forgotten to mark it.
   await nermin.post(`/doses/${missed.id}`, { state: 'taken', at: missed.dueAt });
+  // One message for several medicines: the server waits a minute.
+  await world.pass('65 s');
   await phone.shade(true);
   result('and when she marks it, the notification says so', await phone.shows('Nermin ilacını', 30_000) && !(await phone.find('Nermin ilacını almamış görünüyor')));
-  await phone.picture('6-corrected');
+  await phone.picture('9-corrected');
   await phone.shade(false);
 } catch (error) {
   failed++;

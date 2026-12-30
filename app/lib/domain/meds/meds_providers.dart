@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
+import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/native/native.dart';
 import 'package:fambrella/domain/domain.dart';
 import 'package:fambrella/domain/meds/dose.dart';
 import 'package:fambrella/domain/meds/med.dart';
 import 'package:fambrella/domain/meds/person_meds.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const _queue = 'doses';
@@ -135,10 +137,25 @@ final doseAnswersProvider = Provider<DoseAnswers>((ref) {
   return answers;
 });
 
-/// The server did not take an answer. The page that is open says so.
-final refusedAnswersProvider = StreamProvider.autoDispose<ApiError>(
-  (ref) => ref.watch(doseAnswersProvider).refused,
+/// An answer does not count. The page that is open says so.
+final notCountedProvider = StreamProvider.autoDispose<NotCounted>(
+  (ref) => ref.watch(doseAnswersProvider).notCounted,
 );
+
+/// Why an answer does not count. Whoever hears nothing may take the dose once more.
+@immutable
+class NotCounted {
+  const NotCounted.refused(ApiError this._error) : _message = null;
+  const NotCounted.already(String this._message) : _error = null;
+
+  final ApiError? _error;
+  final String? _message;
+
+  /// Somebody has answered it before, perhaps on another phone.
+  bool get isAlready => _error == null;
+
+  String text(L10n l10n) => _message ?? _error!.text(l10n);
+}
 
 /// "Aldım", "Atla" and taking it back. Answers go through the outbox: they count
 /// without internet too, with the time at which they were given.
@@ -146,10 +163,16 @@ class DoseAnswers {
   DoseAnswers(this._ref) {
     final outbox = _ref.read(outboxProvider);
     _results = outbox.results.listen((result) {
-      final error = result.error;
-      if (result.item.queue != _queue || error == null) return;
-      _refused.add(error);
-      unawaited(_giveUp(result.item));
+      if (result.item.queue != _queue) return;
+      if (result.error case final error?) {
+        _notCounted.add(NotCounted.refused(error));
+        unawaited(_giveUp(result.item));
+      } else if (result.answer case {
+        'counted': false,
+        'message': final String message,
+      }) {
+        _notCounted.add(NotCounted.already(message));
+      }
     });
   }
 
@@ -160,10 +183,11 @@ class DoseAnswers {
 
   final Ref _ref;
   late final StreamSubscription<void> _results;
-  final _refused = StreamController<ApiError>.broadcast();
+  final _notCounted = StreamController<NotCounted>.broadcast();
 
-  /// The server did not take an answer, for example because it came after a week.
-  Stream<ApiError> get refused => _refused.stream;
+  /// The server did not take an answer, for example because it came after a week, or
+  /// somebody had marked the dose before.
+  Stream<NotCounted> get notCounted => _notCounted.stream;
 
   /// Answers what is still open of [slot], or [only] some of it.
   Future<void> give(
@@ -264,6 +288,6 @@ class DoseAnswers {
 
   void dispose() {
     unawaited(_results.cancel());
-    unawaited(_refused.close());
+    unawaited(_notCounted.close());
   }
 }

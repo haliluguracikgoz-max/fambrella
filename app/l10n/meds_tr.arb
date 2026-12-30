@@ -105,6 +105,7 @@
   "medsNow": "Şimdi alınacak",
   "medsDoseOf": "{when}, {name}",
   "medsMarkedBy": "{name} işaretledi",
+  "medsAlreadyMarked": "Zaten işaretlenmiş",
   "medsFellAway": "Saat farkı yüzünden bu dozu hatırlatmadık, iki doz birbirine çok yakın olurdu. Emin değilsen doktora ya da eczacıya sor.",
   "medsWhenTaken": "Ne zaman alındı?",
   "medsEarlierWeek": "Önceki hafta",

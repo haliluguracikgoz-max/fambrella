@@ -143,7 +143,7 @@ void main() {
     time.elapse(second);
     final refused = <String?>[];
     final answers = app.read(doseAnswersProvider)
-      ..refused.listen((error) => refused.add(error.message))
+      ..notCounted.listen((why) => refused.add(why.text(app.l10n)))
       ..give(ayse(app).due!, DoseAnswer.taken);
     time.elapse(second);
     expect(refused, ['Çok geç']);
@@ -154,6 +154,39 @@ void main() {
 
     answers.putOff(ayse(app).due!);
     expect(app.phone.core.calls.last, startsWith('snoozeReminder dose:ayse:'));
+  });
+
+  testData('somebody else was quicker: that is said, and nothing rings again', (
+    time,
+    app,
+  ) {
+    const quicker = 'Antibiyotik: Mehmet bu dozu zaten işaretledi, saat 09:02.';
+    final server = MedsServer(app, [antibiotic()]);
+    app.server.on(
+      'POST $familyPath/doses/$due',
+      (_) => {
+        ...server.dose(due),
+        'state': 'taken',
+        'at': timeToJson(shotTime),
+        'by': 'mehmet',
+        'counted': false,
+        'reason': 'alreadyTaken',
+        'message': quicker,
+      },
+    );
+    app.container.listen(familyMedsProvider, (_, _) {});
+    time.elapse(second);
+    final said = <NotCounted>[];
+    app.read(doseAnswersProvider)
+      ..notCounted.listen(said.add)
+      ..give(ayse(app).due!, DoseAnswer.taken);
+    time.elapse(second);
+    expect(said.single.isAlready, isTrue);
+    expect(said.single.text(app.l10n), quicker);
+    expect(
+      app.phone.core.calls.where((call) => call.startsWith('snoozeReminder')),
+      isEmpty,
+    );
   });
 
   testData('refused when its page is closed, the phone rings again too', (

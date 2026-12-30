@@ -123,8 +123,8 @@ describe('during a silent SOS', () => {
     expect(answered).not.toHaveProperty('message');
     // She herself hears it, and Ayşe, who knows.
     for (const [person, message] of [
-      [nermin, 'Bu dozu zaten alındı olarak işaretledin, saat 13:05.'],
-      [ayse, 'Nermin bu dozu zaten alındı olarak işaretledi, saat 13:05.'],
+      [nermin, 'Tansiyon ilacı: Bu dozu zaten alındı olarak işaretledin, saat 13:05.'],
+      [ayse, 'Tansiyon ilacı: Nermin bu dozu zaten alındı olarak işaretledi, saat 13:05.'],
     ] as const) {
       expect(await answer(person, dose, 'taken')).toMatchObject({ counted: false, message });
     }
