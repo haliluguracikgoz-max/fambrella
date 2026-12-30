@@ -659,7 +659,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         val t = texts()
         val body = t.getString(text)
         val builder = notifier.builder(FbChannel.Safety).setContentTitle(t.getString(title)).setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body)).setSilent(quiet)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body)).setSilent(quiet).setLocalOnly(quiet)
             .setContentIntent(openings.intent("/home", tag)).setAutoCancel(true)
         button?.let { (label, intent) -> builder.addAction(0, t.getString(label), intent) }
         notifier.post(tag, builder.build())

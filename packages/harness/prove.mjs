@@ -659,9 +659,22 @@ const steps = {
     result('a silent SOS: it has not changed, nor been shown again', JSON.stringify(await notice()) === JSON.stringify(before));
     result('… and can still be read', await readable(before?.text || before?.title || '?'));
     await picture('lockscreen-2-silent-sos');
+    const locals = async () => (await sh('dumpsys notification --noredact')).split('NotificationRecord(').slice(1).filter((r) => r.includes(`pkg=${APP}`))
+      .map((r) => ({ tag: r.match(/tag=(\S+)/)?.[1], local: /\bflags=(\S+)/.exec(r)?.[1].includes('LOCAL_ONLY') }));
+    await deliver('chat');
+    await deliver('arrival');
+    await sleep(3000);
+    const during = await locals();
+    result(`… nothing of it goes to a watch: ${during.map((n) => `${n.tag}${n.local ? '' : ' (goes)'}`).join(', ')}`, during.length >= 4 && during.every((n) => n.local));
     await tell('sos-end');
     await sleep(4000);
     result('… nor after its end', JSON.stringify(await notice()) === JSON.stringify(before));
+    for (const n of await notifications()) if (n.tag !== 'null') await mock('send', { template: 'cancel', tag: n.tag });
+    await sleep(3000);
+    await deliver('arrival');
+    await sleep(3000);
+    const after = (await locals()).filter((n) => n.tag !== 'null');
+    result(`… and afterwards a watch gets the news again: ${after.map((n) => `${n.tag}${n.local ? '' : ' (goes)'}`).join(', ')}`, after.some((n) => !n.local));
     await unlock();
     await open('harness/pause');
     await home();
@@ -1147,6 +1160,8 @@ async function crowded(who) {
     for (let i = 0; i < 60; i++) await mock('send', { template: i % 6 ? 'arrival' : 'checkin.ask' });
   };
   const through = () => until(async () => !(await mock('state')).waiting.length, 120_000, 500);
+  // Arrived is not shown: Android needs its time for each of them.
+  const allShown = () => until(async () => (await mock('state')).sent.every((s) => ['shown', 'ringing', 'failed'].some((k) => k in s.ms)), 120_000, 500);
   const heard = async (e, what) => {
     const rang = !!(await until(loud, 10_000, 100));
     const told = await verdict(e, rang);
@@ -1159,7 +1174,9 @@ async function crowded(who) {
   await forget();
   await flood();
   result(`${who}: 60 notifications are through`, await through());
-  await sleep(4000);
+  let since = Date.now();
+  result('… and shown, after another', (await allShown()) && Date.now() - since, 60_000);
+  await sleep(2000);
   const [all, asked] = [await records(), (await notifications()).filter((n) => /^checkin:/.test(n.tag)).length];
   result(`… and room was made: ${all.length} are there with their headings, ${asked} of them questions`, all.length > 20 && all.length <= 45);
   const siren = await mock('send', { template: 'siren.start' });
@@ -1173,7 +1190,8 @@ async function crowded(who) {
   await heard(sos, 'in the middle of 60 more: an SOS');
   await more;
   await through();
-  await sleep(4000);
+  await allShown();
+  await sleep(2000);
   result('… and it has not been pushed out', await seen(sos));
   await picture(`full ${who}`.replaceAll(' ', '-'));
   const refused = (await adb(['logcat', '-d', '-v', 'time'])).split('\n').filter((l) => /already posted or enqueued/.test(l) && l.includes(APP));
@@ -1181,9 +1199,11 @@ async function crowded(who) {
   await mock('send', { template: 'sos.end', sosId: sos.data.sosId });
   await until(async () => !(await loud()), 10_000, 300);
   for (const n of await notifications()) if (n.tag !== 'null') await mock('send', { template: 'cancel', tag: n.tag });
-  const since = Date.now();
+  since = Date.now();
   const left = async () => (await records()).filter((n) => n.tag !== 'null').map((n) => n.tag);
   result('… and everything can be taken back, headings included, after', await gone(async () => (await left()).length, since, 90_000), 60_000);
+  const rest = await left();
+  if (rest.length) say(`still there: ${rest.join(' ')}`);
 }
 
 /** Restarts the phone with a PIN. Before anybody unlocks it a siren has to ring and a medicine has to remind. */

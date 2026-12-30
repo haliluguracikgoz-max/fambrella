@@ -7,6 +7,7 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +26,7 @@ import online.fambrella.core.Envelope
 import online.fambrella.core.EnvelopeHandler
 import online.fambrella.core.ReceiptState
 import online.fambrella.core.internal.inbox.Inbox
+import online.fambrella.core.internal.inbox.InboxRules
 import online.fambrella.core.internal.inbox.InboxStore
 import online.fambrella.core.parseJsonObject
 
@@ -34,10 +36,12 @@ class InboxTest {
     private class Disk : InboxStore {
         val bodies = LinkedHashMap<String, JsonObject?>()
         val tries = HashMap<String, Int>()
+        val first = HashMap<String, Boolean>()
         var broken = false
 
         override suspend fun remember(id: String, body: JsonObject, nowMs: Long, first: Boolean): Boolean {
             if (broken) error("disk full")
+            this.first[id] = first
             if (id in bodies) return false
             bodies[id] = body
             return true
@@ -80,9 +84,9 @@ class InboxTest {
         ordinary,
     ).also { it.onPluginsReady() }
 
-    private fun envelope(id: String, type: String = "chat.message", more: String = "", data: String = "{}", notify: Boolean = true) =
+    private fun envelope(id: String, type: String = "chat.message", more: String = "", data: String = "{}", notify: Boolean = true, sound: String = "default") =
         parseJsonObject(
-            """{"id":"$id","type":"$type","data":$data${if (notify) ""","notify":{"title":"Can","body":"Merhaba"}""" else ""}${if (more.isEmpty()) "" else ",$more"}}""",
+            """{"id":"$id","type":"$type","data":$data${if (notify) ""","notify":{"title":"Can","body":"Merhaba","sound":"$sound"}""" else ""}${if (more.isEmpty()) "" else ",$more"}}""",
         )!!
 
     @Test
@@ -114,6 +118,31 @@ class InboxTest {
         inbox.receive(listOf(envelope("sos", type = "sos.start", more = """"priority":"critical"""")))
         assertTrue(rang.await(10, TimeUnit.SECONDS))
         hold.countDown()
+    }
+
+    @Test
+    fun `what is quiet stays on the phone, because a watch without our app would vibrate and light up`() {
+        fun stays(more: String = "", data: String = "{}", sound: String = "default") = InboxRules.staysOnPhone(
+            Envelope.parse(envelope("a", data = data, more = more, sound = sound))!!,
+        )
+        val critical = """"priority":"critical""""
+        assertTrue(stays(critical, data = """{"quiet":true}"""))
+        assertTrue(stays(critical, data = """{"quiet":true}""", sound = "urgent"))
+        assertTrue(stays(sound = "none"))
+        assertFalse(stays())
+        assertFalse(stays(critical, data = """{"quiet":false}"""))
+        // It rings, whatever the server says about the sound: then the wrist may do so too.
+        assertFalse(stays(critical, sound = "none"))
+    }
+
+    @Test
+    fun `an emergency is written down first`() = runTest {
+        val disk = Disk()
+        val inbox = inbox(disk)
+        inbox.resume()
+        inbox.receive(listOf(envelope("m"), envelope("sos", type = "sos.start", more = """"priority":"critical"""")))
+        runCurrent()
+        assertEquals(mapOf("m" to false, "sos" to true), disk.first)
     }
 
     @Test

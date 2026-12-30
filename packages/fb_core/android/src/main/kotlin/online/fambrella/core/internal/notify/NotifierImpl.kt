@@ -168,7 +168,7 @@ internal class NotifierImpl(
 
     /** Shows it without a sound, because it has been there before. */
     suspend fun lay(envelope: Envelope) {
-        val notification = builder(envelope).setSilent(true).build()
+        val notification = builder(envelope).setSilent(true).setLocalOnly(true).build()
         lane.run(first = false) { post(envelope.tag, notification) }
     }
 
@@ -206,6 +206,7 @@ internal class NotifierImpl(
             setGroup(if (notify.ongoing) null else Bundles.of(notify.channel, how, asks = notify.actions.any(::isAnswer)))
             // After a restart or a flight Android mutes every app for a while, but not its reminders.
             if (how == Ring.Channel && ReminderPlan.idOf(envelope) != null) setCategory(NotificationCompat.CATEGORY_REMINDER)
+            setLocalOnly(InboxRules.staysOnPhone(envelope))
             // The watch gets these from us directly; Android must not send them a second time.
             if (goesToWatch(envelope)) extend(NotificationCompat.WearableExtender().setBridgeTag(BRIDGE_TAG))
             if (how == Ring.Channel && isPrivate(notify.channel)) {
@@ -273,8 +274,9 @@ internal class NotifierImpl(
     private fun put(tag: String, notification: Notification, besides: Boolean): Boolean = try {
         val open = channels.isOpen(notification.channelId)
         if (open) tray.put(tag) { all ->
-            val hush = host.quiet() || besides && host.canRing() && all.any { isAlarm(it.notification) }
-            inGroup(tag, if (hush) hushed(notification) else notification)
+            val quiet = host.quiet()
+            val hush = quiet || besides && host.canRing() && all.any { isAlarm(it.notification) }
+            inGroup(tag, if (hush) hushed(notification, staysHere = quiet) else notification)
         }
         open
     } catch (_: RuntimeException) {
@@ -287,9 +289,10 @@ internal class NotifierImpl(
         if (notification.group in Bundles.shared) notification
         else Notification.Builder.recoverBuilder(context, notification).setGroup(Bundles.alone(tag)).build()
 
-    /** The same notification, but it only lies there. */
-    private fun hushed(notification: Notification): Notification = NotificationCompat.Builder(context, notification)
-        .setFullScreenIntent(null, false).setSilent(true).setOnlyAlertOnce(true).setLights(0, 0, 0).build()
+    /** The same notification, but it only lies there. With [staysHere] no watch gets it, see [InboxRules.staysOnPhone]. */
+    private fun hushed(notification: Notification, staysHere: Boolean): Notification = NotificationCompat.Builder(context, notification)
+        .setFullScreenIntent(null, false).setSilent(true).setOnlyAlertOnce(true).setLights(0, 0, 0)
+        .setLocalOnly(staysHere || NotificationCompat.getLocalOnly(notification)).build()
 
     // ------------------------------------------------------------------ taking away and changing
 
@@ -370,7 +373,8 @@ internal class NotifierImpl(
                 .setContentTitle(manager.getNotificationChannel(newest.channelId)?.name)
                 .setGroup(group).setGroupSummary(true).setSilent(true)
                 // It says nothing about anybody. Alone on a watch it would look like something of its own.
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setLocalOnly(group !in Bundles.shared)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setLocalOnly(group !in Bundles.shared || NotificationCompat.getLocalOnly(newest))
                 .setWhen(newest.`when`).setContentIntent(newest.contentIntent).setAutoCancel(true)
                 .setOngoing(newest.flags and Notification.FLAG_ONGOING_EVENT != 0).build()
 
