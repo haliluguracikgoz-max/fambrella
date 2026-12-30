@@ -72,6 +72,24 @@ test('a weekly call keeps its time in Istanbul when New York changes its clocks'
   ]);
 });
 
+test('a daily one rings at the same hour when the clocks change', async () => {
+  const zone = 'America/New_York';
+  const { john } = await kit.family({ members: { john: { role: 'owner', lang: 'en', timezone: zone } } });
+  // It is five in the morning of 12 March there, and at two on the 14th it becomes three.
+  await john.post('/events', {
+    title: 'Run',
+    startsAt: '2027-03-12T08:00:00-05:00',
+    remindMin: [60],
+    repeat: { every: 'day' },
+  });
+  expect((await rings(john, zone)).slice(0, 4)).toEqual([
+    '03-12 07:00 Run: Today at 08:00',
+    '03-13 07:00 Run: Today at 08:00',
+    '03-14 07:00 Run: Today at 08:00',
+    '03-15 07:00 Run: Today at 08:00',
+  ]);
+});
+
 test('something in three weeks rings when its week comes', async () => {
   await itIs('03-15 12:00');
   const { ayse } = await kit.family({ members: { ayse: 'owner' } });

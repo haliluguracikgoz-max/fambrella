@@ -604,6 +604,36 @@ void main() {
     });
   });
 
+  testApp('whoever is under 18 is led to the invitation instead', (
+    tester,
+    app,
+  ) async {
+    Newcomer(app, name: 'Can').isMinor();
+    await app.open(tester, path: Links.start, leadsTo: '/start/family');
+    await app.press(tester, app.l10n.onboardingCreate);
+    final hint = find.text('18 yaşından küçüksen bir yetişkinden davet iste.');
+    expect(hint, findsOne, reason: 'before anything is typed');
+    await tester.enterText(find.byType(FbTextField), 'Bizimkiler');
+    await tester.pump();
+    await app.press(tester, app.l10n.onboardingNewDone);
+    expect(find.text(Newcomer.adultsFound), findsOne);
+    expect(hint, findsNothing, reason: 'one thing at a time');
+    expect(find.text(app.l10n.onboardingNewDone), findsNothing);
+    // The key on the keyboard leads into the refusal no second time either.
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(app.server.called('POST /families'), hasLength(1));
+
+    // Another name is another try, for whoever thinks it was the name.
+    await tester.enterText(find.byType(FbTextField), 'Yılmaz');
+    await tester.pump();
+    expect(hint, findsOne);
+    expect(find.text(app.l10n.onboardingNewDone), findsOne);
+    await app.press(tester, app.l10n.onboardingNewDone);
+    await app.press(tester, app.l10n.onboardingHaveInvite);
+    expect(app.path, Links.joinFamily);
+  });
+
   testApp('a slow answer never makes two families', (tester, app) async {
     final server = Newcomer(app, name: 'Ayşe');
     await app.open(tester, path: Links.start, leadsTo: '/start/family');

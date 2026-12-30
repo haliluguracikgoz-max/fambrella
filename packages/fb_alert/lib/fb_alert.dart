@@ -187,6 +187,12 @@ class FbAlert {
         : SosProgress.fromJson(jsonDecode(e as String) as Map<String, dynamic>),
   );
 
+  /// Says that the app shows its own SOS button to hold, or no longer does.
+  /// While it does, no card of somebody else opens above it: their alert lies
+  /// in the notifications and is quieter. An SOS that runs needs no word.
+  Future<void> sosPage({required bool isOpen}) =>
+      _methods.invokeMethod<void>('sosPage', isOpen);
+
   /// Plays the siren for a moment, so that the person can hear that it works.
   Future<void> testSiren({Duration length = const Duration(seconds: 3)}) =>
       _methods.invokeMethod<void>('testSiren', length.inMilliseconds);

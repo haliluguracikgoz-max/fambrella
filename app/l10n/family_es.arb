@@ -41,7 +41,6 @@
   "familyInviteOverBody": "Las invitaciones sirven durante 48 horas. El lugar de {name} sigue ahí.",
   "familyInviteOverNameless": "Las invitaciones sirven durante 48 horas y una sola vez.",
   "familyInviteAgain": "Preparar otra invitación",
-  "familyInviteGone": "Esta invitación ya no existe",
   "familyQr": "Código de invitación para escanear con la cámara del teléfono",
   "familyCodeSpoken": "Código: {code}",
   "familySend": "Enviar la invitación",

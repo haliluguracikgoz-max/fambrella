@@ -13,6 +13,10 @@
   "onboardingHaveInvite": "I have an invitation",
   "onboardingNewTitle": "What do you call your family?",
   "onboardingNewHint": "Our crew",
+  "onboardingNewMinor": "Under 18? Ask an adult to invite you.",
+  "@onboardingNewMinor": {
+    "description": "One small line below the name of a new family. Only adults found one."
+  },
   "onboardingNewDone": "Start the family",
   "onboardingCodeTitle": "What is your invite code?",
   "onboardingCodeBody": "Six characters, written in the invitation.",
