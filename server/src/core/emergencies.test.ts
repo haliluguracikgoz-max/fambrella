@@ -150,6 +150,7 @@ describe('an SOS', () => {
     expect(types(can)).toContain('live.start');
 
     // The phone is broken, so the person goes on with the tablet.
+    const { sosId } = (await ctx.emergencies.running(can.userId)) ?? {};
     kit.clear();
     const again = await start(can, 'sos', { deviceId: tablet.phone.deviceId });
     expect(again.news).toBe('again');
@@ -159,6 +160,13 @@ describe('an SOS', () => {
     await clock.advance('1s');
     await can.phone.at(north(900));
     expect(await whereIs(ayse, can)).toMatchObject(north(5));
+
+    // The answer to the first call was lost, so the phone sends it once more. That is not a new press.
+    kit.clear();
+    expect(await start(can, 'sos', { sosId })).toMatchObject({ sosId, news: 'again' });
+    expect(types(can)).not.toContain('live.start');
+    await tablet.phone.at(north(6));
+    expect(await whereIs(ayse, can)).toMatchObject(north(6));
   });
 
   test('is also for somebody who joins while it runs, from then on', async () => {
@@ -464,7 +472,7 @@ describe('a silent SOS', () => {
         familyId,
         subjectId: can.id,
         data,
-        visibleTo: 'family',
+        visibleTo: to,
         ...more,
       });
     };

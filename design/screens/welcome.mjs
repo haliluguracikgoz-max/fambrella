@@ -9,31 +9,31 @@ export const css = `
 .link { color: var(--rain); font-weight: 600; }
 .codes { display: flex; gap: 8px; padding: 0 20px; direction: ltr; } .codes > :nth-child(3) { margin-right: 8px; }
 .say { padding: 0 20px; display: flex; flex-direction: column; gap: 12px; }
-.answers-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; padding: 12px 20px 32px; }
 `;
 
 const back = (k, trail = '') => `<div class="bar" style="padding-inline-end:20px">${k.iconButton('arrowLeft')}<span style="flex:1"></span>${trail}</div>`;
 const head = (title, sub = '') => `<header style="padding:4px 20px 0"><h1 class="title" style="text-wrap:balance">${title}</h1>${sub ? `<p class="body soft" style="margin-top:4px;text-wrap:balance">${sub}</p>` : ''}</header>`;
 const screen = (k, inner, { time = '19:02', light = false } = {}) => `${k.statusbar(time, { light })}<div class="page" style="position:relative;z-index:6">${inner}</div>${k.gesture()}`;
 
-const welcome = (k) => {
+// `out`: the session of this phone was closed from another device. Whoever starts here now may be somebody else, so it is this page and not the next one.
+const welcome = (k, { out = false } = {}) => {
   const { t } = k;
-  return `${umbrella(k, { count: 3, lit: 2, edge: 392 })}${screen(k, `<div style="display:flex;padding:12px 20px 0"><a style="display:flex;align-items:center;gap:8px;min-height:48px;color:var(--on-canopy)" class="label" data-tap>${k.icon('globe', { size: 20 })}${t('Türkçe', 'English', 'العربية')}</a></div>
+  return `${umbrella(k, { count: 3, lit: 2, edge: k.scale > 1.15 ? 336 : 392 })}${screen(k, `<div style="display:flex;padding:12px 20px 0"><a style="display:flex;align-items:center;gap:8px;min-height:48px;color:var(--on-canopy)" class="label" data-tap>${k.icon('globe', { size: 20 })}${t('Türkçe', 'English', 'العربية')}</a></div>
     <div style="flex:1"></div>
-    <div style="padding:0 20px 20px">${k.logo('wordmark', 88)}</div><h1 class="display" style="padding:0 20px">${t('Bütün aile tek şemsiyenin altında', 'The whole family under one umbrella', 'العائلة كلها تحت مظلّة واحدة')}</h1>
+    <div style="padding:0 20px 20px">${k.logo('wordmark', 88)}</div>${out ? `<h1 class="title" style="padding:0 20px;text-wrap:balance">${t('Bu telefondaki oturum başka bir cihazdan kapatıldı', 'This phone was signed out from another device')}</h1>`
+    : `<h1 class="display" style="padding:0 20px">${t('Bütün aile tek şemsiyenin altında', 'The whole family under one umbrella', 'العائلة كلها تحت مظلّة واحدة')}</h1>`}
     <div class="foot" style="padding-top:28px;gap:12px">${k.button(t('Başla', 'Start', 'البدء'))}
     <p class="caption soft">${t('Başlayarak <a class="link">Kullanım Koşulları</a>’nı kabul edersin. Verilerini nasıl koruduğumuzu <a class="link">Gizlilik Politikası</a> anlatır.', 'By starting you accept the <a class="link">Terms of Use</a>. The <a class="link">Privacy Policy</a> explains how we protect your data.', 'بالبدء أنت توافق على <a class="link">شروط الاستخدام</a>. وتشرح <a class="link">سياسة الخصوصية</a> كيف نحمي بياناتك.')}</p></div>`, { light: true })}`;
 };
 
-// `again`: the session ended by itself, the protection goes on. `out`: closed from another device, this phone protects nobody any more.
+// `again`: the session ended by itself, the protection goes on.
 const address = (k, state) => {
   const { t } = k;
   const sos = `<div class="bar" style="justify-content:flex-end;padding-inline-end:14px"><a class="label" data-tap style="width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--sos-text);box-shadow:inset 0 0 0 1.5px var(--sos)">SOS</a></div>`;
   const words = {
     again: [t('Tekrar hoş geldin', 'Welcome back'), t('Sana 6 haneli bir kod göndeririz. Şifre yok.', 'We’ll send you a 6-digit code. There is no password.')],
-    out: [t('Fambrella bu telefonda kapalı', 'Fambrella is off on this phone'), t('Bu telefondaki oturum başka bir cihazdan kapatıldı.', 'This phone was signed out from another device.')],
   }[state] ?? [t('E-postan nedir?', 'What is your e-mail?'), t('Sana 6 haneli bir kod göndeririz. Şifre yok.', 'We’ll send you a 6-digit code. There is no password.')];
-  return screen(k, `${state === 'again' ? sos : state === 'out' ? '<div class="bar"></div>' : back(k)}
+  return screen(k, `${state === 'again' ? sos : back(k)}
     ${head(...words)}
     <div style="padding:24px 20px 0"><div class="field focus"><span class="body grow">ayse@${state ? 'example' : 'exmaple'}.com<span class="caret"></span></span></div>
     ${state ? '' : `<p class="body" style="padding:8px 0 0;min-height:48px;display:flex;align-items:center" data-tap><span>${t('Bu muydu: <a class="link">ayse@example.com</a>', 'Did you mean <a class="link">ayse@example.com</a>?')}</span></p>`}</div>
@@ -122,11 +122,11 @@ const disclosure = (k, step) => {
       ${line(t('Ne kadar saklanır?', 'How long is it kept?'), t('Şifreli olarak sunucumuza gider ve 48 saat sonra silinir, Fambrella Plus ile 30 gün sonra. Satmayız, reklam için kullanmayız.', 'It travels encrypted to our server and is deleted after 48 hours, with Fambrella Plus after 30 days. We don’t sell it or use it for ads.'))}</div>
       <p class="caption soft" style="padding:16px 20px 0">${t('İstediğin zaman Koruma durumu sayfasından durdurabilirsin.', 'You can stop this at any time under Protection status.')}</p>`
     : `<p class="heading" style="padding:40px 20px 0;font-weight:500">${t('Son adım: Açılan sayfada <span class="lit-pill" style="padding:0 8px;margin:0 -2px">Her zaman izin ver</span> seçeneğini işaretle. Böylece telefon cebindeyken de çalışır.', 'One last step: on the next page choose <span class="lit-pill" style="padding:0 8px;margin:0 -2px">Allow all the time</span>, so it also works while the phone is in your pocket.')}</p>`}</div>
-    <div class="answers-row">${k.button(t('Şimdi değil', 'Not now'), { kind: 'quiet' })}${k.button(step === 1 ? t('Devam et', 'Continue') : t('Ayarı aç', 'Open settings'))}</div>`, { time: '19:22' });
+    ${k.answers(t('Şimdi değil', 'Not now'), step === 1 ? t('Devam et', 'Continue') : t('Ayarı aç', 'Open settings'))}`, { time: '19:22' });
 };
 
 const permission = (k, picture, title, words, action, step = '') => screen(k, `${back(k, step ? `<span class="caption soft num">${step}</span>` : '')}
-    <div style="flex:1;min-height:0;display:grid;place-items:center">${k.picture(picture, 200)}</div>
+    <div class="gives-way">${k.picture(picture, 200)}</div>
     <h1 class="title" style="padding:0 20px;text-wrap:balance">${title}</h1><p class="body soft" style="padding:8px 20px 0">${words}</p>
     <div class="foot" style="padding-top:24px">${k.button(action)}${k.button(k.t('Şimdi değil', 'Not now'), { kind: 'quiet' })}</div>`, { time: '19:23' });
 
@@ -147,10 +147,10 @@ const protectedNow = (k) => {
 };
 
 export default {
-  welcome: { looks: ['tr', 'dark', 'ar', 'big'], render: welcome },
+  welcome: { looks: ['tr', 'dark', 'ar', 'big'], render: (k) => welcome(k) },
+  'signed-out': { render: (k) => welcome(k, { out: true }) },
   address: { render: (k) => address(k) },
   'address-again': { render: (k) => address(k, 'again') },
-  'signed-out': { render: (k) => address(k, 'out') },
   code: { render: code },
   name: { looks: ['tr', 'dark'], render: nameIt },
   start: { render: start },

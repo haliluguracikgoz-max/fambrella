@@ -66,56 +66,61 @@ class FbBanner extends StatelessWidget {
         onTap: onTap,
         color: background,
         borderRadius: FbRadius.cardAll,
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            16,
-            14,
-            onClose == null ? 16 : 4,
-            actionLabel == null ? 14 : 6,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: foreground, size: 22),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: t.label),
-                    if (message != null) ...[
-                      const SizedBox(height: 2),
-                      Text(message!, style: t.caption.tabular.tinted(c.ink)),
-                    ],
-                    if (actionLabel != null)
-                      Transform.translate(
-                        offset: Offset(
-                          Directionality.of(context) == TextDirection.ltr
-                              ? -14
-                              : 14,
-                          0,
-                        ),
-                        child: FbButton.quiet(
-                          actionLabel!,
-                          onPressed: onAction,
-                          dense: true,
-                        ),
-                      ),
-                  ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 0),
+                  child: Icon(icon, color: foreground, size: 22),
                 ),
-              ),
-              if (onClose != null)
-                Transform.translate(
-                  offset: const Offset(0, -12),
-                  child: FbIconButton(
-                    FbIcons.x,
-                    label: closeLabel!,
-                    onPressed: onClose,
-                    color: c.inkSoft,
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      top: 14,
+                      end: onClose == null ? 16 : 0,
+                      bottom: actionLabel == null ? 14 : 0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: t.label),
+                        if (message != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            message!,
+                            style: t.caption.tabular.tinted(c.ink),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
-            ],
-          ),
+                if (onClose != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(top: 2, end: 4),
+                    child: FbIconButton(
+                      FbIcons.x,
+                      label: closeLabel!,
+                      onPressed: onClose,
+                      color: c.inkSoft,
+                    ),
+                  ),
+              ],
+            ),
+            if (actionLabel != null)
+              Padding(
+                // Its word stands below the others, its touch area begins earlier.
+                padding: const EdgeInsetsDirectional.fromSTEB(36, 0, 4, 6),
+                child: FbButton.quiet(
+                  actionLabel!,
+                  onPressed: onAction,
+                  dense: true,
+                ),
+              ),
+          ],
         ),
       ),
     );

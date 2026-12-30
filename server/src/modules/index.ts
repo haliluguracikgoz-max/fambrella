@@ -17,6 +17,7 @@ import { mood } from './mood/index.ts';
 import { notifications } from './notifications/index.ts';
 import { places } from './places/index.ts';
 import { plan } from './plan/index.ts';
+import { reports } from './reports/index.ts';
 import { safety } from './safety/index.ts';
 import { sharing } from './sharing/index.ts';
 import { sirens } from './sirens/index.ts';
@@ -49,6 +50,7 @@ export const modules: FbModule[] = [
   meds,
   health,
   chat,
+  reports,
   calendar,
   lists,
   mood,

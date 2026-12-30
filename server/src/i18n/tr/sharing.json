@@ -1,1 +1,18 @@
-{}
+{
+  "@off": "Title for the admin who no longer sees a child, because the child switched it off. {name} is the child.",
+  "off": "{name} konumunu kapattı",
+  "@offForYou": "Text below it.",
+  "offForYou": "Artık nerede olduğunu göremiyorsun.",
+  "@approximate": "Title when a child now shows an admin only the area, a circle of about 1.5 km.",
+  "approximate": "{name} artık yaklaşık konum paylaşıyor",
+  "approximateForYou": "Tam yerini değil, yalnızca bulunduğu bölgeyi görüyorsun.",
+  "@changed": "Title for the other admins, who still see the child as before.",
+  "changed": "{name} konum paylaşımını değiştirdi",
+  "@offForOthers": "For the other admins. {names} are one or more admins, separated by commas, {name} is the child.",
+  "offForOthers": "{names} artık nerede olduğunu göremiyor.",
+  "approximateForOthers": "{names} artık yalnızca bulunduğu bölgeyi görüyor.",
+  "@forNow": "{what} is one of the sentences above. {end} is a time (17:00) or a day with a time.",
+  "forNow": "{what} {end} olunca kendiliğinden eski hâline döner.",
+  "@endIsOver": "The end somebody chose for sharing for a while has already passed.",
+  "endIsOver": "Bu saat geçti. İleri bir saat seç."
+}

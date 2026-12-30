@@ -23,9 +23,6 @@ export const css = `${health}
 
 /* The first group stands right below the title. */
 header + .group { padding-top: 4px; }
-.people { display: flex; justify-content: space-between; padding: 0 20px; }
-.row.in-basket { min-height: 48px; padding-block: 6px; color: var(--ink-soft); }
-.sunk { display: grid; place-items: center; width: 26px; height: 26px; color: var(--ink-soft); }
 .suggest { display: flex; gap: 8px; margin: 0 -20px 8px; padding: 0 20px; overflow: hidden; }
 `;
 
@@ -67,7 +64,7 @@ const event = (k) => {
   return k.page({
     body: `<div class="titlefield"><h1 class="title">${t('Diş kontrolü', 'Dental check-up')}<span class="caret"></span></h1></div>
       <div class="chips" style="padding:0 20px">${k.chip(t('6 Ocak Çarşamba', 'Wed, January 6'))}${k.chip('15:30')}${k.chip(t('1 saat', '1 hour'))}</div>
-      <div class="people" style="padding-top:28px">${[...OTHERS, 'ayse'].map((w) => k.avatar(w, { size: 44, state: ['can', 'ayse'].includes(w) ? 'seen' : 'waiting' })).join('')}</div>
+      <div style="padding-top:28px">${k.people([...OTHERS, 'ayse'].map((who) => ({ who, state: ['can', 'ayse'].includes(who) ? 'seen' : 'waiting' })))}</div>
       <div style="padding-top:20px">
         ${k.row({ glyph: 'mapPin', title: t('Bahariye', 'Bahariye') })}${k.hair(60)}
         ${k.row({ glyph: 'bell', title: t('1 gün ve 1 saat önce', '1 day and 1 hour before') })}${k.hair(60)}
@@ -79,9 +76,11 @@ const event = (k) => {
 };
 
 /** A line of a list: circle, words with their amount as one would write them, whose it is. Sunk ones are quiet. */
-const item = (k, words, { amount, sunk, trail = '' } = {}) => `<div class="row${sunk ? ' in-basket' : ''}" style="gap:14px" data-tap>${sunk ? `<span class="sunk">${k.icon('check', { size: 20 })}</span>` : k.check(false)}<span class="body texts"><span>${words}${amount ? `<span class="soft num" style="margin-inline-start:8px">${amount}</span>` : ''}</span></span>${trail}</div>`;
-const lines = (k, items) => items.join(k.hair(60));
-const adding = (k) => `<div class="field"><span class="body soft">${k.t('Ekle', 'Add')}</span></div>`;
+export const item = (k, words, { amount, sunk, trail = '' } = {}) => `<div class="row${sunk ? ' in-basket' : ''}" style="gap:14px" data-tap>${sunk ? `<span class="sunk">${k.icon('check', { size: 20 })}</span>` : k.check(false)}<span class="body texts"><span>${words}${amount ? `<span class="soft num" style="margin-inline-start:8px">${amount}</span>` : ''}</span></span>${trail}</div>`;
+export const lines = (k, items) => items.join(k.hair(60));
+export const adding = (k) => `<div class="field"><span class="body soft">${k.t('Ekle', 'Add')}</span></div>`;
+
+export const basket = (k, items) => `<h2 class="caption soft" style="padding:24px 20px 4px">${k.t('Sepette', 'In the basket')}</h2>${items.join('')}`;
 
 const shopping = (k) => {
   const { t } = k;
@@ -92,8 +91,7 @@ const shopping = (k) => {
       item(k, t('Hindi', 'Turkey'), { amount: '4 kg' }), item(k, t('Pirinç', 'Rice'), { amount: '1 kg' }), item(k, t('Nar', 'Pomegranates'), { amount: '3' }),
       item(k, t('Maden suyu', 'Sparkling water'), { amount: '6' }), item(k, t('Kuruyemiş', 'Mixed nuts'), { amount: '500 g', trail: face('mehmet') }), item(k, t('Peçete', 'Napkins'), { trail: face('zeynep') }),
     ])}
-    <h2 class="caption soft" style="padding:24px 20px 4px">${t('Sepette', 'In the basket')}</h2>
-    ${[item(k, t('Beyaz peynir', 'White cheese'), { amount: '500 g', sunk: true }), item(k, t('Yoğurt', 'Yoghurt'), { amount: '2 kg', sunk: true }), item(k, t('Mum', 'Candles'), { sunk: true })].join('')}`,
+    ${basket(k, [item(k, t('Beyaz peynir', 'White cheese'), { amount: '500 g', sunk: true }), item(k, t('Yoğurt', 'Yoghurt'), { amount: '2 kg', sunk: true }), item(k, t('Mum', 'Candles'), { sunk: true })])}`,
     bottom: adding(k), lined: true,
   });
 };

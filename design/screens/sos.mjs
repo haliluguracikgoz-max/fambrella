@@ -1,6 +1,7 @@
 // Slice f-sos: SOS, silent SOS, siren, crash. The full-screen alerts are drawn by n-alert.
 import { ALL } from '../lib/looks.mjs';
 import { css as emergency, panel, shelter } from '../lib/emergency.mjs';
+import { adding, basket, item, lines } from './plan.mjs';
 
 export const views = {
   danger: { center: [29.03817, 40.9813], zoom: 14.9, padding: { top: 138, bottom: 440, left: 0, right: 0 }, themes: ['light', 'dark'], spots: { zeynep: [29.03796, 40.98107] } },
@@ -8,10 +9,10 @@ export const views = {
 
 export const css = `${emergency}
 .faces { display: flex; gap: 8px; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px; }
+.two { padding: 0 20px; }
 .quickrow { display: flex; gap: 8px; padding: 0 20px; overflow: hidden; align-self: stretch; }
-.legend { display: flex; flex-direction: column; gap: 12px; padding: 0 20px; }
-.legend > div { display: flex; align-items: center; gap: 14px; }
+.legend { display: grid; grid-template-columns: 76px 1fr; gap: 6px 12px; padding: 10px 20px 0; align-items: center; }
+.legend > span { display: flex; gap: 4px; justify-content: flex-end; color: var(--ink-soft); }
 `;
 
 const others = ['mehmet', 'zeynep', 'can', 'nermin', 'kemal'];
@@ -23,7 +24,7 @@ const rest = (k) => {
       <p class="body soft" style="margin-top:4px">${t('Konumun ailene gider', 'Your family gets your location', 'يصل موقعك إلى عائلتك')}</p>
       <div style="flex:5"></div>${shelter(k, others, '<div class="disc216 red"><span class="sosword">SOS</span></div>')}<div style="flex:3"></div>
     </div><div style="padding-bottom:8px">
-      ${k.row({ glyph: 'speakerSimpleSlash', title: t('Sessiz SOS', 'Silent SOS', 'نداء صامت'), go: true })}${k.hair(60)}
+      ${k.row({ glyph: 'speakerSimpleSlash', title: t('Sessiz SOS', 'Silent SOS', 'نداء صامت') })}${k.hair(60)}
       ${k.row({ glyph: 'phone', title: t('Acil çağrı', 'Emergency call', 'مكالمة طوارئ'), trail: '<span class="label num">112</span>' })}
     </div>${k.tabs('sos')}</div>${k.gesture()}`;
 };
@@ -76,14 +77,27 @@ const received = (k) => {
 };
 
 // Silent SOS ---------------------------------------------------------------
+/** The words of PLAY.md 5.6, sentence by sentence. The third one is laid out as a list. */
+export const SILENT = [
+  ['Sessiz SOS sürerken telefonun ses çıkarmaz.', 'While a silent SOS runs, your phone makes no sound.'],
+  ['Uygulamadan başlatırsan ekranda sıradan bir alışveriş listesi görünür.', 'If you start it in the app, the screen shows what looks like an ordinary shopping list.'],
+  ['İlk üç işaret sana şunu söyler:', 'The first three ticks tell you:'],
+  ['gönderildi', 'sent'], ['görüldü', 'seen'], ['biri geliyor', 'someone is coming'],
+  ['Karodan, kısayoldan veya saatten başlatırsan ekranda hiçbir şey açılmaz.', 'If you start it from the tile, the shortcut or the watch, nothing opens on the screen.'],
+];
+
+/** The button first, for whoever has no time to read. Below it what will happen, for whoever looks at it in peace. */
 const silentStart = (k) => {
   const { t } = k;
-  const line = (n, words) => `<div>${Array.from({ length: 3 }, (_, i) => k.check(i < n)).join('')}<span class="body" style="margin-inline-start:4px">${words}</span></div>`;
+  const tick = (n, words) => `<span>${Array.from({ length: n }, () => k.icon('check', { size: 20 })).join('')}</span><b class="body" style="font-weight:400">${words}</b>`;
   return k.page({
-    title: t('Sessiz SOS', 'Silent SOS'), time: '14:05', sub: t('Telefonun ses çıkarmaz, titremez. Ailen aramaz, yazmaz.', 'Your phone makes no sound and does not vibrate. Your family will not call or write.'),
-    body: `<p class="body" style="padding:12px 20px 16px">${t('Başlayınca bir alışveriş listesi görürsün. İşaretler yalnızca sana konuşur:', 'Once it runs you see a shopping list. Its ticks speak only to you:')}</p>
-      <div class="legend">${line(1, t('Gönderildi', 'Sent'))}${line(2, t('Görüldü', 'Seen'))}${line(3, t('Biri geliyor', 'Someone is coming'))}</div>
-      <div style="display:grid;place-items:center;padding-top:44px"><div class="disc216 dark" style="width:168px;height:168px"><span class="heading">${t('Basılı tut', 'Hold')}</span></div></div>`,
+    title: t('Sessiz SOS', 'Silent SOS'), time: '14:05',
+    body: `<div style="display:grid;place-items:center;padding:4px 0 28px"><div class="disc216 dark" style="width:168px;height:168px"><span class="heading">${t('Basılı tut', 'Hold')}</span></div></div>
+      <p class="body" style="padding:0 20px">${t(...SILENT[0])} ${t(...SILENT[1])}</p>
+      <p class="body" style="padding:12px 20px 0">${t(...SILENT[2])}</p>
+      <div class="legend">${tick(1, t(...SILENT[3]))}${tick(2, t(...SILENT[4]))}${tick(3, t(...SILENT[5]))}</div>
+      <p class="body" style="padding:12px 20px 0">${t('Bitirmek için listenin adını basılı tut.', 'To end it, hold the name of the list.')}</p>
+      <p class="caption soft" style="padding:12px 20px 0">${t(...SILENT[6])}</p>`,
     bottom: `<div style="margin:0 -20px -8px">${k.row({ title: t('Kime gider', 'Who gets it'), go: true })}</div>`,
   });
 };
@@ -95,18 +109,31 @@ const silentPeople = (k) => {
     title: t('Sessiz SOS kime gider?', 'Who gets your silent SOS?'), time: '14:06', sub: t('Bu seçimi yalnızca sen görürsün.', 'Only you can see this choice.'),
     body: `<div style="padding:0 20px 8px">${k.segments([t('Bütün aile', 'Whole family'), t('Seçtiklerim', 'People I choose')], 1)}</div>
       ${person('mehmet', false)}${k.hair(76)}${person('zeynep', true)}${k.hair(76)}${person('nermin', true)}${k.hair(76)}${person('kemal', true)}${k.hair(76)}${person('can', false)}
-      ${k.group([k.row({ lead: k.avatar('Selin', { size: 44 }), title: 'Selin', sub: t('SMS ile', 'By text message'), trail: k.check(true) })], { title: t('Acil durum kişileri', 'Emergency contacts'), from: 76 })}`,
+      ${k.group([k.row({ lead: k.avatar('Selin', { size: 44 }), title: 'Selin', sub: t('SMS ile', 'By text message'), trail: k.check(true) })], { title: t('Acil durum kişileri', 'Emergency contacts'), from: 76 })}
+      <p class="caption soft" style="padding:16px 20px 0">${t('Seçmediklerin hiçbir şey öğrenmez. SOS bitince yerini yeniden görürler, bitirirken bunu kapatabilirsin.', 'Those you leave out learn nothing. Once it is over they see where you are again, unless you turn that off when you end it.')}</p>`,
   });
 };
 
-/** What the phone of the person in danger shows: an ordinary list. Three ticks mean that someone is coming. */
+/** What the phone of the person in danger shows: the page of plan/shopping, piece by piece. Three in the basket mean that someone is coming. */
 const silent = (k) => {
   const { t } = k;
-  const item = (words, amount, on) => `<div class="row" style="gap:14px">${k.check(on)}<span class="body texts${on ? ' soft' : ''}">${words}</span><span class="caption num soft">${amount}</span></div>`;
+  const sunk = (words, amount) => item(k, words, { amount, sunk: true });
   return k.page({
     title: t('Market', 'Groceries'), time: '21:43', actions: k.iconButton('dotsThree'),
-    body: [item(t('Süt', 'Milk'), '2 L', true), item(t('Ekmek', 'Bread'), '2', true), item(t('Yumurta', 'Eggs'), '10', true), item(t('Domates', 'Tomatoes'), '1 kg'), item(t('Beyaz peynir', 'White cheese'), '500 g'), item(t('Çay', 'Tea'), '1'), item(t('Bulaşık deterjanı', 'Dish soap'), '1')].join(k.hair(60)),
-    bottom: `<div class="field"><span class="body soft">${t('Ekle', 'Add')}</span></div>`,
+    body: `${lines(k, [item(k, t('Domates', 'Tomatoes'), { amount: '1 kg' }), item(k, t('Beyaz peynir', 'White cheese'), { amount: '500 g' }), item(k, t('Çay', 'Tea')), item(k, t('Bulaşık deterjanı', 'Dish soap'))])}
+      ${basket(k, [sunk(t('Yumurta', 'Eggs'), '10'), sunk(t('Ekmek', 'Bread'), '2'), sunk(t('Süt', 'Milk'), '2 L')])}`,
+    bottom: adding(k),
+  });
+};
+
+/** Before it ends, and before the phone asks for its lock: who knows, and who will see her again. In the words of a list. */
+const silentEnd = (k) => {
+  const { t } = k;
+  const again = (who) => k.row({ lead: k.avatar(who, { size: 44 }), title: k.name(who), trail: k.toggle(true) });
+  return k.page({
+    title: t('Liste bitti mi?', 'Is the list done?'), time: '22:18', sub: t('Nermin geliyor, Kemal ve Zeynep gördü', 'Nermin is coming, Kemal and Zeynep have seen it'),
+    body: `<h2 class="caption soft" style="padding:12px 20px 4px">${t('Bundan sonra kimler görsün?', 'Who may see it from now on?')}</h2>${again('mehmet')}${k.hair(76)}${again('can')}`,
+    bottom: k.button(t('Bitir', 'Done')),
   });
 };
 
@@ -152,6 +179,7 @@ export default {
   alarm: { looks: ['tr', 'dark'], render: alarm },
   received: { render: received },
   'silent-start': { render: silentStart },
+  'silent-end': { render: silentEnd },
   'silent-people': { render: silentPeople },
   silent: { render: silent },
   'silent-alarm': { render: silentAlarm },

@@ -40,9 +40,19 @@ class LinkOpener {
     final stage = _ref.read(stageProvider);
     final isIn = stage == AppStage.ready || stage == AppStage.simple;
     if (!isIn && gate(stage, path) != null) return;
+    final isOut = stage == AppStage.signedOut || stage == AppStage.signInAgain;
+    if (isOut && !_worksSignedOut(path)) return;
     // An invitation is looked at first and accepted after signing in: keep it.
-    if (stage != AppStage.signedOut) _waiting = null;
+    if (!isOut) _waiting = null;
     _show(path);
+  }
+
+  /// The SOS of somebody else has to be fetched, for that somebody has to sign in. One's
+  /// own runs on this phone.
+  bool _worksSignedOut(String path) {
+    if (!path.startsWith('/sos/')) return true;
+    final own = _ref.read(ownSosProvider).valueOrNull;
+    return own != null && path == Links.sos(own.id);
   }
 
   void _show(String path) {

@@ -3,136 +3,184 @@ import 'dart:async';
 import 'package:fambrella/features/mood/data/mood.dart';
 import 'package:fambrella/features/mood/data/mood_providers.dart';
 import 'package:fambrella/features/mood/ui/mood_faces.dart';
+import 'package:fambrella/features/mood/ui/mood_sheet.dart';
 import 'package:fambrella/features/mood/ui/mood_week.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-/// My mood of today, the week of everybody, and the daily question.
+/// The week of everybody, what they said today, and the daily question.
 class MoodScreen extends ConsumerWidget {
   const MoodScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final family = ref.watch(familyNowProvider);
-    final days = daysUntil(ref.watch(dayProvider), count: 7);
+    final week = ref.watch(weekMoodsProvider);
+    final moods = week.hasError ? null : week.valueOrNull?.value;
+    final isEmpty = moods?.isEmpty ?? false;
     return FbPage(
-      title: l10n.moodQuestion,
+      title: isEmpty ? null : l10n.moodWeekTitle,
       onRefresh: ref.read(weekMoodsProvider.notifier).refresh,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const _MyMood(),
-          const SizedBox(height: FbSpace.group),
-          FbData(
-            value: ref.watch(weekMoodsProvider),
-            onRetry: ref.read(weekMoodsProvider.notifier).refresh,
-            builder: (context, moods) => FbGroup.plain(
-              title: l10n.moodWeek,
-              footer: l10n.moodVisible,
-              children: [
-                for (final member in family?.active ?? const <Member>[])
-                  MoodWeek(
-                    member: member,
-                    isMe: family!.isMe(member),
-                    days: days,
-                    moods: moods,
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: FbSpace.group),
-          const _Reminder(),
-        ],
+      bottom: moods == null || ref.watch(myMoodProvider) != null
+          ? null
+          : _Question(showTitle: !isEmpty),
+      body: FbData(
+        value: week,
+        onRetry: ref.read(weekMoodsProvider.notifier).refresh,
+        isEmpty: (moods) => moods.isEmpty,
+        empty: FbEmpty(
+          picture: 'mood',
+          title: l10n.moodQuestion,
+          body: l10n.moodIntro,
+        ),
+        builder: (context, moods) => _Week(moods),
       ),
     );
   }
 }
 
-/// The faces, and a note once a face is chosen.
-class _MyMood extends ConsumerWidget {
-  const _MyMood();
+/// Stays at the lower edge until I have answered.
+class _Question extends ConsumerWidget {
+  const _Question({required this.showTitle});
+
+  final bool showTitle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (showTitle)
+        Padding(
+          padding: const EdgeInsets.only(bottom: FbSpace.item),
+          child: Text(context.l10n.moodQuestion, style: context.type.heading),
+        ),
+      MoodFaces(
+        size: 52,
+        selected: null,
+        onSelected: (level) => unawaited(saveMood(ref.read, level)),
+      ),
+      SizedBox(height: showTitle ? FbSpace.x1 : FbSpace.x6),
+    ],
+  );
+}
+
+class _Week extends ConsumerWidget {
+  const _Week(this.moods);
+
+  final List<Mood> moods;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mood = ref.watch(myMoodProvider);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: FbSpace.x4,
-        children: [
-          MoodFaces(
-            selected: mood?.level,
-            onSelected: (level) => unawaited(saveMood(ref, level)),
+    final l10n = context.l10n;
+    final family = ref.watch(familyNowProvider);
+    if (family == null) return const SizedBox.shrink();
+    final days = daysUntil(ref.watch(dayProvider), count: 7);
+    final people = family.meLast.where((m) => m.status == MemberStatus.active);
+    void change({bool writing = false}) =>
+        unawaited(changeMood(context, writing: writing));
+
+    final today = [
+      for (final member in people)
+        if (moods.of(member.id, days.last) case final mood?)
+          if (mood.note != null || family.isMe(member)) (member, mood),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MoodWeekdays(days),
+        const SizedBox(height: 6),
+        for (final member in people)
+          MoodStrip(
+            member: member,
+            days: days,
+            moods: moods,
+            isMe: family.isMe(member),
+            onTap: () => unawaited(
+              showMoodsOf(
+                context,
+                member,
+                days: days,
+                moods: moods,
+                onChange: family.isMe(member) ? change : null,
+              ),
+            ),
           ),
-          if (mood != null) _Note(mood),
+        if (today.isNotEmpty) ...[
+          Padding(
+            padding: FbSpace.page.copyWith(top: 28, bottom: 4),
+            child: Semantics(
+              header: true,
+              child: Text(
+                context.format.sentence(l10n.coreToday),
+                style: context.type.heading,
+              ),
+            ),
+          ),
+          for (final (member, mood) in today)
+            _Sentence(
+              member,
+              mood.note,
+              onTap: family.isMe(member) ? () => change(writing: true) : null,
+            ),
         ],
-      ),
+        const SizedBox(height: FbSpace.group),
+        const _Reminder(),
+      ],
     );
   }
 }
 
-/// Saves itself when the field or the page is left.
-class _Note extends ConsumerStatefulWidget {
-  const _Note(this.mood);
+/// What somebody said about today. My own line is also the way to add one.
+class _Sentence extends StatelessWidget {
+  const _Sentence(this.member, this.note, {this.onTap});
 
-  final Mood mood;
-
-  @override
-  ConsumerState<_Note> createState() => _NoteState();
-}
-
-class _NoteState extends ConsumerState<_Note> {
-  late final TextEditingController _text;
-  final _focus = FocusNode();
+  final Member member;
+  final String? note;
+  final VoidCallback? onTap;
 
   @override
-  void initState() {
-    super.initState();
-    _text = TextEditingController(text: widget.mood.note);
-    _focus.addListener(() {
-      if (!_focus.hasFocus) _save();
-    });
+  Widget build(BuildContext context) {
+    // The face stands beside the first line, whatever its size.
+    final line = 28 * context.textScale.clamp(1.0, 2.0);
+    return MergeSemantics(
+      child: FbTap(
+        onTap: onTap,
+        child: Padding(
+          padding: FbSpace.page.add(const EdgeInsets.symmetric(vertical: 8)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 44,
+                height: line,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: MemberAvatar(member, size: 28, showState: false),
+                ),
+              ),
+              const SizedBox(width: FbSpace.item),
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: line),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    heightFactor: 1,
+                    child: note == null
+                        ? Text(
+                            context.l10n.moodNoteAdd,
+                            style: context.type.label,
+                          )
+                        : Text(note!, style: context.type.body),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
-
-  @override
-  void didUpdateWidget(_Note old) {
-    super.didUpdateWidget(old);
-    // Written on another phone in the meantime.
-    final note = widget.mood.note ?? '';
-    if (note != (old.mood.note ?? '') && !_focus.hasFocus) _text.text = note;
-  }
-
-  @override
-  void deactivate() {
-    // The last moment at which `ref` may be used.
-    _save();
-    super.deactivate();
-  }
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    _text.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    final note = _text.text.trim();
-    if (note == (widget.mood.note ?? '')) return;
-    unawaited(saveMood(ref, widget.mood.level, note: note));
-  }
-
-  @override
-  Widget build(BuildContext context) => FbTextField(
-    controller: _text,
-    focusNode: _focus,
-    label: context.l10n.moodNote,
-    hint: context.l10n.moodNoteHint,
-    maxLength: 280,
-    textInputAction: TextInputAction.done,
-  );
 }
 
 class _Reminder extends ConsumerWidget {
@@ -141,15 +189,31 @@ class _Reminder extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final reminder = ref.watch(moodReminderProvider).valueOrNull?.value;
+    final read = ref.watch(moodReminderProvider);
+    final reminder = read.hasError ? null : read.valueOrNull?.value;
     if (reminder == null) return const SizedBox.shrink();
 
-    Future<void> save(MoodReminder next) async {
+    Future<void> save({bool enabled = true, TimeOfDay? at}) async {
       try {
-        await saveMoodReminder(ref, next);
+        await saveMoodReminder(
+          ref,
+          MoodReminder(
+            enabled: enabled,
+            hour: at?.hour ?? reminder.hour,
+            minute: at?.minute ?? reminder.minute,
+          ),
+        );
       } on ApiError catch (e) {
         if (context.mounted) showFbToast(context, e.text(l10n));
       }
+    }
+
+    Future<void> chooseTime() async {
+      final time = await showFbTimePicker(
+        context,
+        initial: TimeOfDay(hour: reminder.hour, minute: reminder.minute),
+      );
+      if (time != null) await save(at: time);
     }
 
     return FbGroup(
@@ -158,15 +222,7 @@ class _Reminder extends ConsumerWidget {
           icon: FbIcons.bell,
           title: l10n.moodReminder,
           value: reminder.enabled,
-          onChanged: (on) => unawaited(
-            save(
-              MoodReminder(
-                enabled: on,
-                hour: reminder.hour,
-                minute: reminder.minute,
-              ),
-            ),
-          ),
+          onChanged: (on) => unawaited(save(enabled: on)),
         ),
         if (reminder.enabled)
           FbRow(
@@ -175,23 +231,7 @@ class _Reminder extends ConsumerWidget {
             value: context.format.clock(
               DateTime(2000, 1, 1, reminder.hour, reminder.minute),
             ),
-            onTap: () async {
-              final time = await showFbTimePicker(
-                context,
-                initial: TimeOfDay(
-                  hour: reminder.hour,
-                  minute: reminder.minute,
-                ),
-              );
-              if (time == null) return;
-              await save(
-                MoodReminder(
-                  enabled: true,
-                  hour: time.hour,
-                  minute: time.minute,
-                ),
-              );
-            },
+            onTap: () => unawaited(chooseTime()),
           ),
       ],
     );

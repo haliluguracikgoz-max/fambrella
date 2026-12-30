@@ -22,6 +22,7 @@ class FbButton extends StatelessWidget {
     this.busy = false,
     this.expand = true,
     this.dense = false,
+    this.tall = false,
     super.key,
   }) : _kind = _Kind.primary;
 
@@ -32,6 +33,7 @@ class FbButton extends StatelessWidget {
     this.busy = false,
     this.expand = true,
     this.dense = false,
+    this.tall = false,
     super.key,
   }) : _kind = _Kind.outline;
 
@@ -43,7 +45,8 @@ class FbButton extends StatelessWidget {
     this.expand = false,
     this.dense = false,
     super.key,
-  }) : _kind = _Kind.quiet;
+  }) : tall = false,
+       _kind = _Kind.quiet;
 
   /// Quiet, with the text in the colour of danger. For deleting and leaving.
   /// [outlined] is for the button that confirms it.
@@ -56,7 +59,8 @@ class FbButton extends StatelessWidget {
     this.dense = false,
     bool outlined = false,
     super.key,
-  }) : _kind = outlined ? _Kind.destructiveOutline : _Kind.destructive;
+  }) : tall = false,
+       _kind = outlined ? _Kind.destructiveOutline : _Kind.destructive;
 
   /// Filled red. Only for emergencies.
   const FbButton.emergency(
@@ -66,6 +70,7 @@ class FbButton extends StatelessWidget {
     this.busy = false,
     this.expand = true,
     this.dense = false,
+    this.tall = false,
     super.key,
   }) : _kind = _Kind.emergency;
 
@@ -83,6 +88,9 @@ class FbButton extends StatelessWidget {
 
   /// 40 px high instead of 56, for use inside rows and banners.
   final bool dense;
+
+  /// 72 px high with larger words: the answers below a full-screen alert.
+  final bool tall;
   final _Kind _kind;
 
   @override
@@ -110,7 +118,7 @@ class FbButton extends StatelessWidget {
       textAlign: TextAlign.center,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      style: context.type.label.tinted(color),
+      style: (tall ? context.type.heading : context.type.label).tinted(color),
     );
     final content = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -128,10 +136,20 @@ class FbButton extends StatelessWidget {
       onTap: busy ? null : onPressed,
       color: fill,
       side: side,
-      borderRadius: dense ? FbRadius.fieldAll : FbRadius.buttonAll,
+      borderRadius: dense
+          ? FbRadius.fieldAll
+          : tall
+          ? FbRadius.cardAll
+          : FbRadius.buttonAll,
       pressedColor: filled ? c.onAction.withValues(alpha: 0.14) : null,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: dense ? 40 : FbSize.button),
+        constraints: BoxConstraints(
+          minHeight: dense
+              ? 40
+              : tall
+              ? FbSize.tallButton
+              : FbSize.button,
+        ),
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: dense ? 14 : 20,

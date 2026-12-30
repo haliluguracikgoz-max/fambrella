@@ -35,8 +35,10 @@ class FbCanopyPerson {
 
 /// The family as an umbrella over the map: one panel each, one of them lit.
 ///
-/// Lies at the very top of the screen, behind the clock. More people than fit
-/// scroll sideways, and the umbrella turns with them.
+/// Lies at the very top of the screen, behind the clock. The umbrella turns until the
+/// lit panel hangs in the middle, above its person on the map; beyond the first and the
+/// last person hangs plain cloth. With nobody lit it starts with the first person. It
+/// can be turned by hand as well.
 class FbCanopy extends StatefulWidget {
   const FbCanopy({
     required this.people,
@@ -95,10 +97,19 @@ class _Metrics {
 
   /// Four and a half panels on a small phone. Very large names get more room.
   double get panel => 80 * math.max(1, scale / 1.3);
+
+  /// So that one person alone is still a panel and not a wall. Two share a phone.
+  static double widest(double view) => (view / 2).clamp(200.0, 240.0);
 }
 
 class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
-  final _scroll = ScrollController();
+  /// Where the umbrella stands when it is first drawn depends on the screen.
+  late final _scroll = ScrollController(
+    initialScrollOffset: _place(null),
+    keepScrollOffset: false,
+  );
+  late CanopyGeometry _geometry;
+  bool _isDrawn = false;
   final _panels = <String, _PanelMotion>{};
   late final _pulse = AnimationController(
     vsync: this,
@@ -125,9 +136,7 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
     super.didUpdateWidget(oldWidget);
     _syncPanels(animate: true);
     _syncPulse();
-    if (widget.selectedId != oldWidget.selectedId) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
-    }
+    if (_litIn(widget) != _litIn(oldWidget)) _turn();
   }
 
   @override
@@ -136,7 +145,7 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
       panel.dispose();
     }
     _pulse.dispose();
-    _scroll.dispose();
+    if (_isDrawn) _scroll.dispose();
     super.dispose();
   }
 
@@ -168,32 +177,47 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
     }
   }
 
-  double _panelWidth = 84;
+  static int _litIn(FbCanopy canopy) =>
+      canopy.people.indexWhere((p) => p.id == canopy.selectedId);
 
-  void _reveal() {
-    if (!mounted || !_scroll.hasClients) return;
-    final index = widget.people.indexWhere((p) => p.id == widget.selectedId);
-    if (index < 0) return;
-    final position = _scroll.position;
-    final start = index * _panelWidth;
-    final end = start + _panelWidth;
-    final view = position.viewportDimension;
-    // Always leave half a neighbour in sight.
-    final margin = _panelWidth * 0.5;
-    var target = position.pixels;
-    if (start - margin < target) target = start - margin;
-    if (end + margin > target + view) target = end + margin - view;
-    target = target.clamp(0.0, position.maxScrollExtent);
-    if ((target - position.pixels).abs() < 1) return;
-    if (context.reduceMotion) {
-      _scroll.jumpTo(target);
-    } else {
-      _scroll.animateTo(
-        target,
-        duration: FbMotion.fast * 1.5,
-        curve: FbMotion.ease,
-      );
-    }
+  /// How far the umbrella can be turned: every panel can come to the middle. With nobody
+  /// lit it ends at the first and the last person.
+  (double, double) _range() {
+    final g = _geometry;
+    final last = (g.count - 1) * g.panel;
+    if (_litIn(widget) >= 0) return (0, last);
+    final more = g.count * g.panel - g.view;
+    return more < 0 ? (last / 2, last / 2) : (g.lead, g.lead + more);
+  }
+
+  /// Where the umbrella belongs, starting from where it stands [now].
+  double _place(double? now) {
+    final lit = _litIn(widget);
+    if (lit >= 0) return lit * _geometry.panel;
+    final (from, to) = _range();
+    return (now ?? from).clamp(from, to);
+  }
+
+  void _turn({bool animate = true}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final target = _place(_scroll.offset);
+      if ((target - _scroll.offset).abs() < 0.5) {
+        // Fewer panels can move it during the layout, which tells nobody: the names
+        // would keep the lean of the old place.
+        setState(() {});
+        return;
+      }
+      if (!animate || context.reduceMotion) {
+        _scroll.jumpTo(target);
+      } else {
+        _scroll.animateTo(
+          target,
+          duration: FbMotion.turn,
+          curve: Curves.easeInOutCubic,
+        );
+      }
+    });
   }
 
   @override
@@ -215,14 +239,21 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final view = constraints.maxWidth;
-          final width = _panelWidth = _fit(view, count, metrics.panel);
+          final width = _fit(view, count, metrics.panel);
           final geometry = CanopyGeometry(
             view: view,
             panel: width,
             count: count,
             top: top + metrics.body,
             rtl: rtl,
+            clock: top,
           );
+          // Another person or another screen: the lit panel stays in the middle.
+          if (_isDrawn && geometry != _geometry) {
+            _turn(animate: geometry.view == _geometry.view);
+          }
+          _geometry = geometry;
+          _isDrawn = true;
           final repaint = Listenable.merge([
             _scroll,
             _pulse,
@@ -234,7 +265,7 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
             child: CustomPaint(
               painter: _CanopyPainter(
                 geometry: geometry,
-                offset: () => _scroll.hasClients ? _scroll.offset : 0,
+                offset: () => _scroll.offset,
                 opening: () => widget.opening?.value ?? 1,
                 panels: [
                   for (final person in widget.people)
@@ -252,13 +283,14 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
                 child: SingleChildScrollView(
                   controller: _scroll,
                   scrollDirection: Axis.horizontal,
-                  physics: const ClampingScrollPhysics(),
+                  physics: _TurningPhysics(_range),
+                  padding: EdgeInsets.symmetric(horizontal: geometry.lead),
                   child: Semantics(
                     container: true,
                     explicitChildNodes: true,
                     label: context.l10n.coreCanopy,
                     child: SizedBox(
-                      width: math.max(view, width * count),
+                      width: width * count,
                       height: height,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -283,8 +315,9 @@ class _FbCanopyState extends State<FbCanopy> with TickerProviderStateMixin {
   /// Up to four panels share the width. When there are more, the last visible one is
   /// cut in half, which shows that there is more.
   static double _fit(double view, int count, double width) {
-    if (count == 0) return view;
-    if (count <= 4 || count * width <= view) return view / count;
+    if (count <= 4 || count * width <= view) {
+      return math.min(view / math.max(1, count), _Metrics.widest(view));
+    }
     final visible = math.max(1.5, (view / width - 0.5).floorToDouble() + 0.5);
     return view / visible;
   }
@@ -425,7 +458,7 @@ class _PanelContent extends StatelessWidget {
       child: AnimatedBuilder(
         animation: repaint,
         builder: (context, child) {
-          final offset = scroll.hasClients ? scroll.offset : 0.0;
+          final offset = scroll.offset;
           final open = opening?.value ?? 1;
           return Opacity(
             opacity: const Interval(0.5, 1).transform(open.clamp(0.0, 1.0)),
@@ -518,6 +551,7 @@ class CanopyGeometry {
     required this.count,
     required this.top,
     required this.rtl,
+    this.clock = 0,
     this.lift = 0.26,
   });
 
@@ -529,6 +563,9 @@ class CanopyGeometry {
   final double top;
   final bool rtl;
 
+  /// Height of the strip where the phone shows clock and battery.
+  final double clock;
+
   /// How much narrower a panel is at the very top.
   final double lift;
 
@@ -537,6 +574,10 @@ class CanopyGeometry {
   /// The tips, where two panels meet.
   double get edge => top + depth;
 
+  /// Plain cloth before the first and after the last person, so that both can come to
+  /// the middle.
+  double get lead => (view - panel) / 2;
+
   /// Distance from the middle at height [y], as a part of the distance at the edge.
   double narrowing(double y) {
     final t = (1 - y / edge).clamp(0.0, 1.0);
@@ -544,8 +585,10 @@ class CanopyGeometry {
   }
 
   /// Screen position of seam [i] at the lower edge.
-  double seam(int i, double offset) =>
-      rtl ? view - i * panel + offset : i * panel - offset;
+  double seam(int i, double offset) {
+    final x = lead + i * panel - offset;
+    return rtl ? view - x : x;
+  }
 
   double at(double seamX, double y, {double spread = 1}) =>
       view / 2 + (seamX - view / 2) * narrowing(y) * spread;
@@ -565,10 +608,11 @@ class CanopyGeometry {
       count == other.count &&
       top == other.top &&
       rtl == other.rtl &&
+      clock == other.clock &&
       lift == other.lift;
 
   @override
-  int get hashCode => Object.hash(view, panel, count, top, rtl, lift);
+  int get hashCode => Object.hash(view, panel, count, top, rtl, clock, lift);
 }
 
 class _PanelPaint {
@@ -631,7 +675,7 @@ class _CanopyPainter extends CustomPainter {
     }
 
     // The umbrella goes on beyond the first and the last person.
-    final first = (scroll / g.panel).floor() - 1;
+    final first = ((scroll - g.lead) / g.panel).floor() - 1;
     final last = first + (g.view / g.panel).ceil() + 3;
     final band = Path();
     for (var i = first; i <= last; i++) {
@@ -665,7 +709,9 @@ class _CanopyPainter extends CustomPainter {
       } else {
         color = colors.sun.withValues(alpha: glow);
       }
-      _drawCloth(canvas, panel(i, p.motion.drop), color);
+      final cloth = panel(i, p.motion.drop);
+      _drawCloth(canvas, cloth, color);
+      if (!p.emergency) _darkenBehindClock(canvas, cloth, i, size, x);
     }
 
     final line = Paint()
@@ -679,6 +725,47 @@ class _CanopyPainter extends CustomPainter {
       _curve(path, (y) => x(i, y), 0, edge, down: true);
       canvas.drawPath(path, line);
     }
+  }
+
+  /// The phone writes clock and battery in white at the sides. In the middle the yellow
+  /// goes up to the edge of the screen; when somebody turns the umbrella by hand, it
+  /// becomes dark behind them.
+  void _darkenBehindClock(
+    Canvas canvas,
+    Path cloth,
+    int index,
+    Size size,
+    double Function(int seam, double y) x,
+  ) {
+    final height = geometry.clock;
+    if (height <= 0) return;
+    final a = x(index, height / 2);
+    final b = x(index + 1, height / 2);
+    final free = size.width * 0.28;
+    final beyond = math.max(
+      free - math.min(a, b),
+      math.max(a, b) - (size.width - free),
+    );
+    final strength = (beyond / 24).clamp(0.0, 1.0);
+    if (strength == 0) return;
+    final strip = Rect.fromLTRB(0, 0, size.width, height + 6);
+    canvas
+      ..save()
+      ..clipPath(cloth)
+      ..drawRect(
+        strip,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const [0.6, 1],
+            colors: [
+              colors.canopy.withValues(alpha: strength),
+              colors.canopy.withValues(alpha: 0),
+            ],
+          ).createShader(strip),
+      )
+      ..restore();
   }
 
   /// Fills a panel and rounds its tips.
@@ -722,6 +809,32 @@ class _CanopyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CanopyPainter old) => true;
+}
+
+/// Turns within the range that fits what is lit now.
+class _TurningPhysics extends ClampingScrollPhysics {
+  const _TurningPhysics(this.range, {super.parent});
+
+  final (double, double) Function() range;
+
+  ScrollMetrics _within(ScrollMetrics position) {
+    final (from, to) = range();
+    return position.copyWith(minScrollExtent: from, maxScrollExtent: to);
+  }
+
+  @override
+  _TurningPhysics applyTo(ScrollPhysics? ancestor) =>
+      _TurningPhysics(range, parent: buildParent(ancestor));
+
+  @override
+  double applyBoundaryConditions(ScrollMetrics position, double value) =>
+      super.applyBoundaryConditions(_within(position), value);
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) => super.createBallisticSimulation(_within(position), velocity);
 }
 
 class _NoGlow extends ScrollBehavior {
