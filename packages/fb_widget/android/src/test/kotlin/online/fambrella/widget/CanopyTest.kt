@@ -164,6 +164,25 @@ internal class CanopyTest {
     }
 
     @Test
+    fun `empty rings keep a place for the family, and no number stands in them`() {
+        for (facts in listOf(families.getValue("signed out"), s.facts(null), s.facts(s.summary()))) {
+            val canopy = assertNotNull(Glass("tr").plan(facts, 349f, 220f).second.canopy)
+            assertEquals(4, canopy.places.size)
+            assertTrue(canopy.places.all { it.person == null } && canopy.more == 0)
+            assertNotNull(canopy.across)
+        }
+        assertEquals(2, assertNotNull(Glass("tr").plan(families.getValue("signed out"), 130f, 220f).second.canopy).places.size)
+    }
+
+    @Test
+    fun `signed out, the number is there in every size`() {
+        for (w in listOf(110f, 130f, 203f, 276f, 349f, 640f)) for (h in listOf(56f, 73f, 102f, 220f)) {
+            val buttons = Glass("de", textScale = 1.3f).plan(families.getValue("signed out"), w, h).second.bar.buttons
+            assertEquals(Button.Does.Sos, buttons.last().does, "${w.toInt()}x${h.toInt()} dp")
+        }
+    }
+
+    @Test
     fun `Arabic runs the other way`() {
         val left = assertNotNull(Glass("tr").plan(s.facts(), 276f, 220f).second.canopy).places.map { it.middle }
         val right = assertNotNull(Glass("ar").plan(s.facts(), 276f, 220f).second.canopy).places.map { it.middle }

@@ -44,16 +44,7 @@ internal data class FamilyScene(
 ) : Scene
 
 /** A sentence that concerns everybody in the picture, and what a tap on it does: it opens [link]. */
-internal data class Across(
-    val words: Line,
-    /** Stands above it where there is room, and [hint] below it. */
-    val title: String? = null,
-    val hint: String? = null,
-    val link: String? = null,
-) {
-    /** Only what must not be missing. */
-    fun brief(): Across = copy(title = null, hint = null)
-}
+internal data class Across(val words: Line, val link: String? = null)
 
 /** One panel of the umbrella. */
 internal data class Person(
@@ -101,16 +92,17 @@ internal sealed interface Lower {
 
     data class OwnSos(val text: String, val link: String) : Lower
 
-    data object Nothing : Lower
+    /** Nobody is signed in: the way in, and instead of an SOS that would reach nobody a call. */
+    data class SignedOut(val text: String, val call: SosScene.Call) : Lower
 }
 
 /** The button "I'm OK": its words and what they mean. */
 internal data class OkFace(val text: String, val mood: Mood) {
-    enum class Mood { Idle, Busy, Done, Waiting, Failed }
+    enum class Mood { SignIn, Idle, Busy, Done, Waiting, Failed }
 }
 
 /** What the small "I'm OK" widget says. */
-internal data class OkScene(val face: OkFace, val question: Asked?, val signedIn: Boolean) : Scene {
+internal data class OkScene(val face: OkFace, val question: Asked?) : Scene {
     data class Asked(val asks: String, val question: Question)
 }
 
@@ -137,49 +129,49 @@ internal sealed interface SosScene : Scene {
  */
 internal class Scenes(private val words: Words) {
     fun family(facts: Facts, clock: Clockwork): FamilyScene {
-        if (!facts.signedIn) return FamilyScene(emptyList(), said(R.string.fb_widget_signed_out, Line.Tone.Soft, "/home", title = words.text(R.string.fb_widget_brand)), Lower.Nothing)
+        if (!facts.signedIn) return FamilyScene(emptyList(), said(R.string.fb_widget_soon, "/home"), Lower.SignedOut(words.text(R.string.fb_widget_sign_in), call(facts)))
         val summary = facts.summary
         val others = summary?.members.orEmpty().filter { it.memberId != summary?.meId }
         val alarms = summary?.sos.orEmpty().filter { it.kind != SILENT && (it.memberId == null || it.memberId != summary?.meId) }
         val lower = lower(facts, clock)
         if (others.isEmpty() && alarms.isEmpty()) {
-            val across = if (summary == null) said(R.string.fb_widget_soon, Line.Tone.Soft) else said(R.string.fb_widget_alone, Line.Tone.Strong, "/home")
-            return FamilyScene(emptyList(), across, lower)
+            return FamilyScene(emptyList(), said(if (summary == null) R.string.fb_widget_soon else R.string.fb_widget_alone, "/home"), lower)
         }
         // What a stopped phone knows is old, and it gets older without anybody noticing. So it only names the people.
         if (facts.paused) {
             val faces = others.map { m ->
                 Person(m.memberId, m.name.trim(), m.face, Person.Panel.Calm, null, dim = false, null, null, null, "/member/${m.memberId}", m.name.trim())
             }
-            return FamilyScene(faces, said(R.string.fb_widget_paused, Line.Tone.Strong, "/protection", hint = words.text(R.string.fb_widget_paused_tap)), lower)
+            return FamilyScene(faces, said(R.string.fb_widget_paused, "/protection"), lower)
         }
         val asOf = staleSince(facts, clock)
         val people = people(summary!!, others, alarms, asker(facts, clock), asOf, clock)
         val across = when {
             asOf != null -> Across(Line(listOf(words.asOf(asOf, facts.now), words.clock(asOf, facts.now)), Line.Tone.Soft))
             others.all { it.state == HIDDEN } && alarms.isEmpty() && lower !is Lower.Asked ->
-                said(R.string.fb_widget_nobody_shares, Line.Tone.Soft, "/sharing")
+                said(R.string.fb_widget_nobody_shares, "/sharing")
             lower is Lower.Asked && people.none { it.panel == Person.Panel.Lit } ->
-                said(R.string.fb_widget_how_are_you, Line.Tone.Strong, "/checkins/${lower.question.checkinId}")
+                said(R.string.fb_widget_how_are_you, "/checkins/${lower.question.checkinId}")
             else -> null
         }
         return FamilyScene(people, across, lower)
     }
 
-    private fun said(@StringRes id: Int, tone: Line.Tone, link: String? = null, title: String? = null, hint: String? = null) =
-        Across(Line(words.text(id), tone), title, hint, link)
+    private fun said(@StringRes id: Int, link: String) = Across(Line(words.text(id), Line.Tone.Strong), link)
+
+    private fun call(facts: Facts) = SosScene.Call(facts.emergencyNumber, words.text(R.string.fb_widget_spoken_call, facts.emergencyNumber))
 
     fun ok(facts: Facts, clock: Clockwork): OkScene {
-        if (!facts.signedIn) return OkScene(OkFace(words.text(R.string.fb_widget_signed_out), OkFace.Mood.Idle), null, signedIn = false)
+        if (!facts.signedIn) return OkScene(OkFace(words.text(R.string.fb_widget_sign_in), OkFace.Mood.SignIn), null)
         val asked = question(facts, clock)?.let {
             val how = words.text(R.string.fb_widget_how_are_you)
             OkScene.Asked(if (it.fromName.isBlank()) how else words.text(R.string.fb_widget_spoken_person, it.fromName.trim(), how), Question(it.okToken, it.helpToken, it.checkinId))
         }
-        return OkScene(face(press(facts, clock)), asked, signedIn = true)
+        return OkScene(face(press(facts, clock)), asked)
     }
 
     fun sos(facts: Facts): SosScene {
-        if (!facts.signedIn) return SosScene.Call(facts.emergencyNumber, words.text(R.string.fb_widget_spoken_call, facts.emergencyNumber))
+        if (!facts.signedIn) return call(facts)
         val own = ownAlarm(facts) ?: return SosScene.Ready(words.text(R.string.fb_widget_sos), words.text(R.string.fb_widget_spoken_sos))
         return SosScene.Running(running(own), "/sos/${own.sosId}")
     }
@@ -361,7 +353,7 @@ internal class Scenes(private val words: Words) {
     private companion object {
         val STALE: Duration = Duration.ofMinutes(15)
         val SILENCE: Duration = Duration.ofMinutes(30)
-        val NEWS: Duration = Duration.ofMinutes(30)
+        val NEWS: Duration = Duration.ofMinutes(10)
         const val LOW_BATTERY = "low_battery"
         const val UNREACHABLE = "unreachable"
         const val OFF = "off"

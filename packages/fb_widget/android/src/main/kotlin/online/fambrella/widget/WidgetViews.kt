@@ -64,15 +64,15 @@ internal class WidgetViews(
 
     /** The whole place can be tapped, not only the button in it. */
     private fun sos(scene: SosScene, width: Int, height: Int, sharpness: Float): RemoteViews {
-        // The hold screen knows by itself what to do when nobody is signed in.
+        // The hold screen opens the dialler by itself when nobody is signed in, on a locked phone the one for emergencies.
         val tap = if (scene is SosScene.Running) taps.open(scene.link) else taps.sos()
         return small(Disc(width, height, type), scene.spoken, tap, sharpness) { canvas, palette -> sos(canvas, scene, palette) }
     }
 
     private fun ok(scene: OkScene, width: Int, height: Int, sharpness: Float): RemoteViews {
         val tap = when {
-            !scene.signedIn -> taps.open(null)
             scene.question != null -> taps.answer(scene.question.question, help = false)
+            scene.face.mood == OkFace.Mood.SignIn -> taps.open(null)
             scene.face.mood == OkFace.Mood.Busy || scene.face.mood == OkFace.Mood.Done -> null
             else -> taps.ok()
         }
@@ -119,6 +119,7 @@ internal class WidgetViews(
         for ((i, button) in bar.buttons.withIndex()) {
             if (i > 0) all.addView(R.id.fb_row, views(R.layout.fb_widget_gap))
             val tap = when (button.does) {
+                Button.Does.SignIn -> taps.open(null)
                 Button.Does.Ok -> taps.ok()
                 Button.Does.AnswerOk -> taps.answer((lower as Lower.Asked).question, help = false)
                 Button.Does.AnswerHelp -> taps.answer((lower as Lower.Asked).question, help = true)
@@ -151,6 +152,7 @@ internal class WidgetViews(
 
 internal val OkFace.Mood.icon: Int
     get() = when (this) {
+        OkFace.Mood.SignIn -> R.drawable.fb_widget_ic_sign_in
         OkFace.Mood.Idle, OkFace.Mood.Done -> R.drawable.fb_widget_ic_ok
         OkFace.Mood.Waiting -> R.drawable.fb_widget_ic_waiting
         OkFace.Mood.Failed -> R.drawable.fb_widget_ic_failed

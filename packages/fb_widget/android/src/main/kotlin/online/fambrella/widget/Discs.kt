@@ -23,12 +23,7 @@ internal class Disc(width: Int, height: Int, private val type: Type) {
             is SosScene.Running -> stack(canvas, sequence {
                 for (part in PARTS) for (lines in 1..2) yield(listOfNotNull(words(scene.text, 600, 22f * part, palette.onSos, lines)))
             })
-            is SosScene.Call -> stack(canvas, sequenceOf(listOf(
-                icon(R.drawable.fb_widget_ic_call, size * 0.25f, palette.onSos),
-                Piece(type.paint(700, size * 0.24f, 0).measureText(scene.number), size * 0.26f) { to, left, top ->
-                    type.centred(to, scene.number, 700, size * 0.24f, left + type.paint(700, size * 0.24f, 0).measureText(scene.number) / 2, top + size * 0.13f, palette.onSos)
-                },
-            )))
+            is SosScene.Call -> CallSign(scene.number, type, size * 44 / 152f, size * 26 / 152f, size * 8 / 152f).draw(canvas, radius, radius, palette.onSos)
         }
     }
 
@@ -40,7 +35,7 @@ internal class Disc(width: Int, height: Int, private val type: Type) {
             else -> palette.calm to if (scene.face.mood == OkFace.Mood.Busy) palette.inkSoft else palette.ink
         }
         ground(canvas, ground, if (ground == palette.calm) palette.edge else ground)
-        val sign = if (scene.signedIn) scene.face.mood.icon else R.drawable.fb_widget_ic_account
+        val sign = scene.face.mood.icon
         stack(canvas, sequence {
             if (question != null) for (part in PARTS) for (lines in 1..2) {
                 val answer = words(scene.face.text, 600, 19f * part, ink, 1) ?: continue

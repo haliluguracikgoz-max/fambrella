@@ -11,7 +11,7 @@ import android.graphics.RectF
 internal class CanopyPicture(private val plan: Canopy, private val type: Type) {
     fun draw(canvas: Canvas, palette: Palette, faces: (Person) -> Bitmap) {
         plan.umbrella.draw(canvas, palette, plan.drop, { plan.seamEnds[it] }) { row, column ->
-            if (column == plan.lit) Person.Panel.Lit else plan.places.firstOrNull { it.row == row && it.column == column }?.person?.panel ?: Person.Panel.Calm
+            plan.places.firstOrNull { it.row == row && it.column == column }?.person?.panel ?: Person.Panel.Calm
         }
         for (place in plan.places) if (place.person == null) ring(canvas, place, palette) else person(canvas, place, place.person, faces(place.person), palette)
         for (caption in plan.captions) {
@@ -30,22 +30,18 @@ internal class CanopyPicture(private val plan: Canopy, private val type: Type) {
         canvas.drawBitmap(face, null, RectF(left, place.top, left + plan.face, place.top + plan.face), paint)
         person.sign?.let { sign(canvas, it, person.panel, left, place.top, palette) }
         canvas.restoreToCount(saved)
-        if (plan.under.names) {
-            val name = Canopy.name(person.name, plan.width / plan.columns.toFloat(), plan.nameRole, type, plan.grow, ink(Line.Tone.Strong, person.panel, palette))
-            name.draw(canvas, place.nameMiddle - name.room / 2f, place.nameTop)
-        }
     }
 
-    /** The place of everybody who found none of their own. */
+    /** The place of everybody who found none of their own, or an empty one. */
     private fun ring(canvas: Canvas, place: Place, palette: Palette) {
         val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = type.dp(1.5f)
-            color = palette.onCanopy.alpha(0.36f)
+            color = palette.onCanopy.alpha(0.4f)
         }
         val radius = plan.face / 2
         canvas.drawCircle(place.middle, place.top + radius, radius - ring.strokeWidth / 2, ring)
-        type.centred(canvas, "+${plan.more}", 600, plan.face * 0.36f, place.middle, place.top + radius, palette.onCanopy)
+        if (plan.more > 0) type.centred(canvas, "+${plan.more}", 600, plan.face * 0.36f, place.middle, place.top + radius, palette.onCanopy)
     }
 
     private fun ink(tone: Line.Tone, panel: Person.Panel, palette: Palette): Int = when (panel) {

@@ -9,9 +9,8 @@
     <string name="fb_widget_ok_about">يُخبر عائلتك بأنك بخير بلمسة واحدة</string>
 
     <!-- One sentence instead of the family -->
-    <string name="fb_widget_signed_out">اضغط لتسجيل الدخول</string>
     <string name="fb_widget_alone">دعوة العائلة</string>
-    <string name="fb_widget_soon">ستظهر عائلتك هنا</string>
+    <string name="fb_widget_soon">هنا تظهر عائلتك</string>
     <string name="fb_widget_nobody_shares">مشاركة الموقع متوقفة</string>
 
     <!-- Under a person: where, or what is wrong. The short one is used when the panel is narrow. -->
@@ -24,7 +23,6 @@
     <string name="fb_widget_hidden_short">متوقف</string>
     <string name="fb_widget_paused">الحماية متوقفة</string>
     <string name="fb_widget_paused_short">متوقفة</string>
-    <string name="fb_widget_paused_tap">اضغط لتشغيلها</string>
     <string name="fb_widget_how_are_you">كيف حالك؟</string>
     <string name="fb_widget_battery">البطارية\u00A0%1$s%%</string>
     <string name="fb_widget_battery_short">%1$s%%</string>
@@ -115,6 +113,7 @@
     <string name="fb_widget_yesterday">أمس %1$s</string>
 
     <!-- Buttons, and what became of a press -->
+    <string name="fb_widget_sign_in">تسجيل الدخول</string>
     <string name="fb_widget_help">أحتاج إلى مساعدة</string>
     <string name="fb_widget_sending">جارٍ الإرسال</string>
     <string name="fb_widget_sent">تم الإرسال</string>

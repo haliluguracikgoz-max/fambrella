@@ -70,12 +70,20 @@ internal class ScenesTest {
     @Test
     fun `whoever has just arrived is lit, but not while something is wrong`() {
         fun lit(facts: Facts) = family(facts).people.filter { it.panel == Person.Panel.Lit }.map { it.name }
-        val arrived = arrayOf(s.mehmet, s.zeynep.with(since = 12), s.can.with(since = 3), s.nermin)
+        val arrived = arrayOf(s.mehmet, s.zeynep.with(since = 8), s.can.with(since = 3), s.nermin)
         assertEquals(listOf("Can"), lit(s.facts(s.summary(*arrived))))
         assertEquals(emptyList(), lit(s.facts(s.summary(*arrived) { sos(s.nermin, 1) })))
         assertEquals(listOf("Mehmet"), lit(s.facts(s.summary(*arrived) { question(s.mehmet) })))
         assertEquals(emptyList(), lit(s.facts(s.summary(*arrived, updated = 40), connected = false, heardMinutesAgo = 40)))
-        assertEquals(emptyList(), lit(s.facts(s.summary(s.mehmet, s.can.with(since = 31)))))
+        assertEquals(listOf("Can"), lit(s.facts(s.summary(s.mehmet, s.can.with(since = 9)))))
+        assertEquals(emptyList(), lit(s.facts(s.summary(s.mehmet, s.can.with(since = 10)))))
+    }
+
+    @Test
+    fun `whoever is lit keeps the own words, also beside somebody at the same place`() {
+        val scene = family(s.facts(s.summary(s.zeynep, s.can.with(since = 3), s.kemal.with(place = "Okul"))))
+        assertEquals(listOf("Zeynep: Okul, 5 sa", "Kemal: Okul, 14 sa", "Can: Okul, az önce"), scene.seen())
+        assertNull(scene.people.last().shared)
     }
 
     @Test
@@ -126,9 +134,10 @@ internal class ScenesTest {
     @Test
     fun `nobody signed in, nothing known yet, nobody else, nobody who shares`() {
         val out = family(s.facts(null, signedIn = false))
-        assertEquals("Giriş yapmak için dokun", out.across.said())
-        assertEquals(Lower.Nothing, out.lower)
-        assertEquals("Ailen burada görünecek", family(s.facts(null)).across.said())
+        assertEquals("Ailen burada görünür", out.across.said())
+        assertEquals("Giriş yap", assertIs<Lower.SignedOut>(out.lower).text)
+        assertEquals("Ailen burada görünür", family(s.facts(null)).across.said())
+        assertIs<Lower.Everyday>(family(s.facts(null)).lower)
         assertEquals("Aileni davet et", family(s.facts(s.summary())).across.said())
         val hidden = family(s.facts(s.summary(s.mehmet.with(state = "hidden", place = null), s.can.with(state = "hidden", place = null))))
         assertEquals("Konum paylaşımı kapalı", hidden.across.said())
@@ -190,7 +199,7 @@ internal class ScenesTest {
         assertEquals(OkFace("Bağlantı bekleniyor", OkFace.Mood.Waiting), face(s.press(Press.State.Waiting, secondsAgo = 90_000)))
         assertEquals(OkFace("Gönderilemedi", OkFace.Mood.Failed), face(s.press(Press.State.Failed, secondsAgo = 600)))
         assertEquals(OkFace.Mood.Idle, face(s.press(Press.State.Failed, secondsAgo = 3_600)).mood)
-        assertEquals("Giriş yapmak için dokun", ok(s.facts(null, signedIn = false)).face.text)
+        assertEquals(OkFace("Giriş yap", OkFace.Mood.SignIn), ok(s.facts(null, signedIn = false)).face)
     }
 
     // ---------------------------------------------------------------- SOS
@@ -223,10 +232,11 @@ internal class ScenesTest {
     }
 
     @Test
-    fun `without anybody signed in the SOS button calls, and says that nobody will be told`() {
+    fun `without anybody signed in both red buttons call, and say that nobody will be told`() {
         val call = assertIs<SosScene.Call>(scenes.sos(s.facts(null, signedIn = false)))
         assertEquals("112", call.number)
         assertEquals("112 aranır. Ailene haber gitmez.", call.spoken)
+        assertEquals(call, assertIs<Lower.SignedOut>(family(s.facts(null, signedIn = false)).lower).call)
         assertIs<SosScene.Ready>(scenes.sos(s.facts()))
     }
 
@@ -258,7 +268,7 @@ internal class ScenesTest {
 
     @Test
     fun `a scene stays right until the moment it names, and changes then`() {
-        val summary = s.summary(s.mehmet, s.zeynep.with(since = 12), s.can.with(since = 29), s.nermin.with(state = "unreachable", seen = 52), s.elif.with(seen = 28))
+        val summary = s.summary(s.mehmet, s.zeynep.with(since = 12), s.can.with(since = 7), s.nermin.with(state = "unreachable", seen = 52), s.elif.with(seen = 28))
         val samples = listOf(
             s.facts(), s.facts(summary), s.facts(s.summary(s.kemal)), s.facts(summary, connected = false, heardMinutesAgo = 9),
             s.facts(press = s.press(Press.State.Sent, secondsAgo = 2)), s.facts(press = s.press(Press.State.Failed, secondsAgo = 2)),

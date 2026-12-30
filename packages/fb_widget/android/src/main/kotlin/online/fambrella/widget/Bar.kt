@@ -72,6 +72,17 @@ internal class ButtonLabel private constructor(
     }
 }
 
+/** A handset above the emergency number, on every red button while nobody is signed in. */
+internal class CallSign(private val number: String, private val type: Type, private val icon: Float, private val px: Float, private val gap: Float) {
+    private val line = px * 14 / 13
+
+    fun draw(canvas: Canvas, x: Float, y: Float, color: Int) {
+        val top = y - (icon + gap + line) / 2
+        type.icon(canvas, R.drawable.fb_widget_ic_call, x - icon / 2, top, icon, color)
+        type.centred(canvas, number, 700, px, x, top + icon + gap + line / 2, color)
+    }
+}
+
 /** One button of the family widget. All of them are pills, and a pill as high as wide is round. */
 internal class Button(
     val look: Look,
@@ -83,7 +94,7 @@ internal class Button(
     val inner: Int,
     val draw: (Canvas, Int) -> Unit,
 ) {
-    enum class Does { Ok, AnswerOk, AnswerHelp, Sos, OpenSos, Nothing }
+    enum class Does { SignIn, Ok, AnswerOk, AnswerHelp, Sos, OpenSos, Nothing }
 
     enum class Look(@DrawableRes val ground: Int, val ink: (Palette) -> Int) {
         Calm(R.drawable.fb_widget_button_calm, { it.ink }),
@@ -120,7 +131,7 @@ internal class Bar(val buttons: List<Button>, val stacked: Boolean, gap: Int) {
                 if (row.whole) listOf(row) else listOf(answers(lower.question, width, min(high, low), stacked = true), row)
             }
             is Lower.OwnSos -> listOf(Bar(listOf(running(lower, width, high)), stacked = false, gap))
-            Lower.Nothing -> listOf(Bar(emptyList(), stacked = false, gap))
+            is Lower.SignedOut -> listOf(Bar(listOf(signIn(lower, width - gap - high, high), call(lower.call, high)), stacked = false, gap))
         }
 
         /** For the place beside the umbrella, in a widget of this size. */
@@ -155,7 +166,14 @@ internal class Bar(val buttons: List<Button>, val stacked: Boolean, gap: Int) {
                     val part = ceil(label.width + type.dp(2 * SIDE)).toInt()
                     Bar(listOf(running(lower, if (label.whole && width - part - gap >= type.dp(LEAST)) part else width, high)), stacked = false, gap)
                 }
-                Lower.Nothing -> Bar(emptyList(), stacked = false, gap)
+                is Lower.SignedOut -> {
+                    // The number is all that has to be there. Whoever taps on the umbrella comes to the sign-in, too.
+                    val high = min(round, height)
+                    val label = ButtonLabel.of(lower.text, null, width * 0.4f - type.dp(2 * SIDE), high.toFloat(), type)
+                    val part = ceil(label.width + type.dp(2 * SIDE)).toInt()
+                    val fits = label.whole && width - part - high - 2 * gap >= type.dp(SENTENCE)
+                    Bar(listOfNotNull(if (fits) signIn(lower, part, high) else null, call(lower.call, high)), stacked = false, gap)
+                }
             }
         }
 
@@ -188,6 +206,14 @@ internal class Bar(val buttons: List<Button>, val stacked: Boolean, gap: Int) {
             }
         }
 
+        private fun call(call: SosScene.Call, size: Int): Button {
+            val sign = CallSign(call.number, type, size * 20 / 56f, size * 13 / 56f, size / 56f)
+            return Button(Button.Look.Sos, Button.Does.Sos, call.spoken, size, size, size) { canvas, ink -> sign.draw(canvas, size / 2f, size / 2f, ink) }
+        }
+
+        private fun signIn(lower: Lower.SignedOut, width: Int, high: Int) =
+            button(Button.Look.Calm, Button.Does.SignIn, lower.text, width, high, ButtonLabel.of(lower.text, null, width - type.dp(2 * SIDE), high.toFloat(), type))
+
         private fun running(own: Lower.OwnSos, width: Int, high: Int) =
             button(Button.Look.Sos, Button.Does.OpenSos, own.text, width, high, ButtonLabel.of(own.text, null, width - type.dp(2 * SIDE), high.toFloat(), type))
 
@@ -204,8 +230,9 @@ internal class Bar(val buttons: List<Button>, val stacked: Boolean, gap: Int) {
         /** The usual height of a button and the largest size of a round one, in dp. */
         const val ROUND = 56f
 
-        /** The narrowest umbrella, for a single person, in dp. */
+        /** The narrowest umbrella, for a single person, and one for a sentence, in dp. */
         const val LEAST = 56f
+        private const val SENTENCE = 130f
         private const val SIDE = 12f
     }
 }
@@ -225,7 +252,7 @@ internal class FamilyPlan private constructor(
             fun canopy(steady: Boolean, width: Int, height: Int) = if (width < type.dp(Bar.LEAST) || height <= 0) null else Canopy.of(scene.people, scene.across, steady, width, height, corner, type)
             if (height >= type.dp(LOW)) {
                 val roomy = height >= type.dp(196f)
-                val gap = if (scene.lower == Lower.Nothing) 0 else type.dp(if (roomy) 10f else 4f).toInt()
+                val gap = type.dp(if (roomy) 10f else 4f).toInt()
                 for (bar in maker.below(width, type.dp(if (roomy) Bar.ROUND else 48f).toInt())) {
                     val canopy = canopy(steady = true, width, height - bar.height - gap) ?: continue
                     return FamilyPlan(canopy, bar, below = true, gap)
@@ -233,10 +260,10 @@ internal class FamilyPlan private constructor(
             }
             val bar = maker.beside(width, height)
             val gap = type.dp(Bar.GAP).toInt()
-            val canopy = canopy(steady = false, if (bar.buttons.isEmpty()) width else width - bar.width - gap, height)
+            val canopy = canopy(steady = false, width - bar.width - gap, height)
             // Where only the buttons have room, they take all of it and have words.
-            if (canopy == null && scene.lower is Lower.Everyday && !bar.stacked) return FamilyPlan(null, maker.below(width, min(height, type.dp(Bar.ROUND).toInt())).first(), below = false, 0)
-            return FamilyPlan(canopy, bar, below = false, if (bar.buttons.isEmpty()) 0 else gap)
+            val wide = canopy == null && !bar.stacked && (scene.lower is Lower.Everyday || scene.lower is Lower.SignedOut)
+            return if (wide) FamilyPlan(null, maker.below(width, min(height, type.dp(Bar.ROUND).toInt())).first(), below = false, 0) else FamilyPlan(canopy, bar, below = false, gap)
         }
 
         /** Below this height the buttons stand beside the umbrella, in dp. */

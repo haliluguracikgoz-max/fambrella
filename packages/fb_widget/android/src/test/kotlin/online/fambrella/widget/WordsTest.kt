@@ -73,7 +73,7 @@ internal class WordsTest {
 
     @Test
     fun `nothing is left in English`() {
-        val own = setOf("fb_widget_brand", "fb_widget_sos", "fb_widget_spoken_person", "fb_widget_spoken_and", "fb_widget_battery_short")
+        val own = setOf("fb_widget_sos", "fb_widget_spoken_person", "fb_widget_spoken_and", "fb_widget_battery_short")
         fun texts(lang: String) = Glass(lang).context.resources.let { r ->
             R.string::class.java.fields.filter { it.name.startsWith("fb_widget_") && it.name !in own }.associate { it.name to r.getString(it.getInt(null)) }
         }
