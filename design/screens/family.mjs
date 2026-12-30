@@ -21,7 +21,7 @@ const menu = (k, { health = true } = {}) => {
   return `${k.statusbar('14:05')}<div class="page"><div class="scroll">
     <a data-tap style="display:flex;align-items:center;gap:12px;padding:20px 20px 20px"><span style="flex:1;min-width:0"><h1 class="title">Bizimkiler</h1><span class="body soft">${t('6 kişi', '6 people')}</span></span>${k.stack(['mehmet', 'zeynep', 'can', 'nermin', 'kemal'], { size: 36 })}</a>
     ${rows(k, [row('mapPin', t('Konum paylaşımı', 'Location sharing'), t('Seni 4 kişi görüyor', '4 people see you')), row('houseLine', t('Yerler', 'Places')), row('calendarBlank', t('Takvim', 'Calendar')), row('listChecks', t('Listeler', 'Lists')), row('clockCounterClockwise', t('Akış', 'Activity'))])}${gap}
-    ${rows(k, [row('shieldCheck', t('Koruma durumu', 'Protection status'), t('2 ayar eksik', '2 settings missing'), true), row('lifebuoy', t('Güvenlik', 'Safety')), health && row('pill', t('İlaçlar', 'Medications')), health && row('identificationCard', t('Sağlık kartı', 'Health card'))])}${gap}
+    ${rows(k, [row('shieldCheck', t('Koruma durumu', 'Protection status'), t('2 ayar eksik', '2 settings missing'), true), row('lifebuoy', t('Güvenlik', 'Safety')), health && row('pill', t('İlaçlar', 'Medicines')), health && row('identificationCard', t('Sağlık kartı', 'Health card'))])}${gap}
     ${rows(k, [row('gearSix', t('Ayarlar', 'Settings')), row('sparkle', 'Fambrella Plus'), row('question', t('Yardım', 'Help'))])}
   </div>${k.tabs('menu')}</div>${k.gesture()}`;
 };
@@ -48,7 +48,7 @@ const who = (k, { minor = false } = {}) => {
       ${k.choice(t('Yetişkin', 'Adult'), { on: !minor, sub: t('Kendi ayarlarına kendisi karar verir', 'Decides about everything of their own') })}
       ${k.choice(t('Aile büyüğü', 'Elder'), { sub: t('Güvenlik ayarlarında yöneticiler yardım eder', 'Admins help with the safety settings') })}
       ${k.choice(t('13–17 yaş', 'Aged 13–17'), { on: minor, sub: t('Güvenlik ayarlarını yöneticilerle birlikte yapar', 'Sets the safety settings together with the admins') })}
-      ${k.choice(t('Bakıcı', 'Caregiver'), { sub: t('İlaçlara bakar, konumlar kapalı başlar', 'Looks after medications, locations start switched off') })}`,
+      ${k.choice(t('Bakıcı', 'Caregiver'), { sub: t('İlaçlara bakar, konumlar kapalı başlar', 'Looks after medicines, locations start switched off') })}`,
     bottom: (minor ? `<div data-tap style="display:flex;align-items:center;gap:16px;min-height:56px;margin-bottom:4px"><span class="body" style="flex:1">${t('Annesi, babası veya vasisiyim.', 'I am the parent or guardian.')}</span>${k.check(false)}</div>` : '') + k.button(t('Daveti hazırla', 'Prepare the invitation'), { kind: minor ? 'off' : '' }),
   });
 };
@@ -67,9 +67,9 @@ const person = (k) => {
   const { t } = k;
   const r = (glyph, title, value, trail) => k.row({ glyph, title, value, trail });
   return k.page({
-    title: 'Nermin', sub: t('Aile büyüğü, annen', 'Elder, your mother'), actions: k.iconButton('dotsThree'),
+    title: k.name('nermin'), sub: t('Aile büyüğü, annen', 'Elder, your mother'), end: `<span data-tap>${k.avatar('nermin', { size: 60 })}</span>`, actions: k.iconButton('dotsThree'),
     body: `${rows(k, [r('phone', '<span class="ltr num">+90 555 000 00 05</span>'), r('usersThree', t('Yakınları', 'Close contacts'), '', k.stack(['ayse', 'mehmet'], { size: 32 })), r('addressBook', t('Acil durum kişileri', 'Emergency contacts'), '2')])}${gap}
-      ${rows(k, [r('shieldCheck', t('Koruma durumu', 'Protection status'), t('Tamam', 'All set')), r('lifebuoy', t('Güvenlik', 'Safety')), r('pill', t('İlaçlar', 'Medications')), r('identificationCard', t('Sağlık kartı', 'Health card'))])}${gap}
+      ${rows(k, [r('shieldCheck', t('Koruma durumu', 'Protection status'), t('Tamam', 'All set')), r('lifebuoy', t('Güvenlik', 'Safety')), r('pill', t('İlaçlar', 'Medicines')), r('identificationCard', t('Sağlık kartı', 'Health card'))])}${gap}
       ${k.row({ glyph: 'squaresFour', title: t('Büyük butonlu mod', 'Big-button mode'), sub: t('Uygulama altı büyük buton olur', 'The app becomes six large buttons'), trail: k.toggle(true) })}
       <p class="caption soft" style="padding:20px 20px 0">${t('Değiştirdiklerini Nermin de öğrenir', 'Nermin is told what you change')}</p>`,
   });
@@ -103,7 +103,7 @@ const notifications = (k, { health = true } = {}) => {
   const r = (title, on = true, sub) => k.row({ title, sub, trail: k.toggle(on) });
   return k.page({
     title: t('Neyi duymak istersin?', 'What do you want to hear about?'), sub: t('SOS, siren, “Nasılsın?”, sayaç ve yeni girişler her zaman gelir.', 'SOS, sirens, “How are you?”, timers and new sign-ins always come.'),
-    body: rows(k, [r(t('Varış, ayrılış, yolculuk', 'Arrivals, departures, trips')), r(t('Pil ve bağlantı', 'Battery and connection')), r(t('Mesajlar', 'Messages')), health && r(t('İlaçlar', 'Medications')), r(t('Takvim', 'Calendar')), r(t('Listeler', 'Lists'), false), health && r(t('Ruh hali', 'Mood')), r(t('Aileden haberler', 'Family news'), true, t('Katılan, ayrılan, “İyiyim” diyen', 'Joining, leaving, “I’m OK”'))], 20),
+    body: rows(k, [r(t('Varış, ayrılış, yolculuk', 'Arrivals, departures, trips')), r(t('Pil ve bağlantı', 'Battery and connection')), r(t('Mesajlar', 'Messages')), health && r(t('İlaçlar', 'Medicines')), r(t('Takvim', 'Calendar')), r(t('Listeler', 'Lists'), false), health && r(t('Ruh hali', 'Mood')), r(t('Aileden haberler', 'Family news'), true, t('Katılan, ayrılan, “İyiyim” diyen', 'Joining, leaving, “I’m OK”'))], 20),
   });
 };
 
@@ -118,12 +118,22 @@ const plan = (k) => {
     <div class="foot" style="padding-top:12px;gap:12px">${k.button(t('Plus’a geç', 'Get Plus'))}<p class="caption soft center">${t('Google Play’de kendiliğinden yenilenir, orada iptal edilir. SOS, siren, konum ve “Nasılsın?” hep ücretsizdir.', 'Renews by itself on Google Play, where you can cancel. SOS, sirens, location and “How are you?” are always free.')}</p></div></div>${k.gesture()}`;
 };
 
+/** Before the founder can go, or from the dots on the page of people. */
+const handover = (k) => {
+  const { t } = k;
+  const one = (who, sub, on) => k.row({ lead: k.avatar(who, { size: 44 }), title: k.name(who), sub, trail: `<span class="radio${on ? ' on' : ''}"></span>` });
+  return k.page({
+    title: t('Bizimkiler kime kalsın?', 'Who shall take over Bizimkiler?'), sub: t('Ailenin kurucusu sensin. Hesabını silmeden önce birine devret.', 'You founded the family. Hand it over before you delete your account.'),
+    body: rows(k, [one('mehmet', t('Yönetici', 'Admin'), true), one('nermin', t('Aile büyüğü', 'Elder')), one('kemal', t('Aile büyüğü', 'Elder'))], 76),
+    bottom: `${k.button(t('Mehmet’e devret', 'Hand over to Mehmet'))}${k.button(t('Aileyi de sil', 'Delete the family too'), { kind: 'destructive', style: 'margin-top:4px;margin-bottom:-12px' })}`,
+  });
+};
+
 const remove = (k) => {
   const { t } = k;
-  const line = (glyph, words) => `<div style="display:flex;gap:16px">${k.icon(glyph)}<span class="body">${words}</span></div>`;
   return k.page({
     title: t('Hesabın silinsin mi?', 'Delete your account?'), sub: t('Hemen ve geri dönüşü olmadan.', 'At once, and for good.'),
-    body: `<div class="say" style="padding-top:8px">${line('mapPin', t('Konumların ve geçmişin silinir', 'Your locations and history go'))}${line('chatCircle', t('Mesajların herkesten silinir', 'Your messages go, for everybody'))}${line('pill', t('İlaçların ve sağlık kartın silinir', 'Your medications and health card go'))}${line('umbrella', t('Ailen SOS’unu artık alamaz', 'Your family no longer gets your SOS'))}</div>
+    body: `<div style="padding-top:8px">${k.points([['mapPin', t('Konumların ve geçmişin silinir', 'Your locations and history go')], ['chatCircle', t('Mesajların herkesten silinir', 'Your messages go, for everybody')], ['pill', t('İlaçların ve sağlık kartın silinir', 'Your medicines and health card go')], ['umbrella', t('Ailen SOS’unu artık alamaz', 'Your family no longer gets your SOS')]])}</div>
       <p class="body soft" style="padding:16px 20px 0">${t('Eklediğin yerler ve listeler adın olmadan kalır.', 'Places and lists you added stay, without your name.')}</p>
       <p class="body" style="padding:32px 20px 8px">${t('Emin olmak için SİL yaz', 'Type DELETE to be sure')}</p><div style="padding:0 20px"><div class="field focus"><span class="body grow"><span class="caret"></span></span></div></div>`,
     bottom: k.button(t('Hesabımı sil', 'Delete my account'), { kind: 'off' }),
@@ -142,5 +152,6 @@ export default {
   devices: { render: devices },
   notifications: { render: (k) => notifications(k) },
   plan: { render: plan },
+  handover: { render: handover },
   delete: { render: remove },
 };

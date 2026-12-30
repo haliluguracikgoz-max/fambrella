@@ -9,7 +9,6 @@ export const css = `
 .link { color: var(--rain); font-weight: 600; }
 .codes { display: flex; gap: 8px; padding: 0 20px; direction: ltr; } .codes > :nth-child(3) { margin-right: 8px; }
 .say { padding: 0 20px; display: flex; flex-direction: column; gap: 12px; }
-.answers-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; padding: 12px 20px 32px; }
 `;
 
 const back = (k, trail = '') => `<div class="bar" style="padding-inline-end:20px">${k.iconButton('arrowLeft')}<span style="flex:1"></span>${trail}</div>`;
@@ -123,7 +122,7 @@ const disclosure = (k, step) => {
       ${line(t('Ne kadar saklanır?', 'How long is it kept?'), t('Şifreli olarak sunucumuza gider ve 48 saat sonra silinir, Fambrella Plus ile 30 gün sonra. Satmayız, reklam için kullanmayız.', 'It travels encrypted to our server and is deleted after 48 hours, with Fambrella Plus after 30 days. We don’t sell it or use it for ads.'))}</div>
       <p class="caption soft" style="padding:16px 20px 0">${t('İstediğin zaman Koruma durumu sayfasından durdurabilirsin.', 'You can stop this at any time under Protection status.')}</p>`
     : `<p class="heading" style="padding:40px 20px 0;font-weight:500">${t('Son adım: Açılan sayfada <span class="lit-pill" style="padding:0 8px;margin:0 -2px">Her zaman izin ver</span> seçeneğini işaretle. Böylece telefon cebindeyken de çalışır.', 'One last step: on the next page choose <span class="lit-pill" style="padding:0 8px;margin:0 -2px">Allow all the time</span>, so it also works while the phone is in your pocket.')}</p>`}</div>
-    <div class="answers-row">${k.button(t('Şimdi değil', 'Not now'), { kind: 'quiet' })}${k.button(step === 1 ? t('Devam et', 'Continue') : t('Ayarı aç', 'Open settings'))}</div>`, { time: '19:22' });
+    ${k.answers(t('Şimdi değil', 'Not now'), step === 1 ? t('Devam et', 'Continue') : t('Ayarı aç', 'Open settings'))}`, { time: '19:22' });
 };
 
 const permission = (k, picture, title, words, action, step = '') => screen(k, `${back(k, step ? `<span class="caption soft num">${step}</span>` : '')}
