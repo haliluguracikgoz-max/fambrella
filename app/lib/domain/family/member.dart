@@ -82,7 +82,7 @@ class PlaceVisit {
 class Presence {
   const Presence({
     required this.state,
-    this.isAppOff = false,
+    this.isOff = false,
     this.lastSeenAt,
     this.battery,
     this.ringer,
@@ -91,7 +91,7 @@ class Presence {
 
   factory Presence.fromJson(Json json) => Presence(
     state: json.choice('state', PresenceState.values, or: PresenceState.ok),
-    isAppOff: json.flag('off'),
+    isOff: json.flag('off'),
     lastSeenAt: json.timeOrNull('lastSeenAt'),
     battery: json.objectOrNull('battery', BatteryLevel.fromJson),
     ringer: json['ringer'] == null
@@ -102,11 +102,9 @@ class Presence {
 
   final PresenceState state;
 
-  /// The app of this person is closed, because nobody has paid for it. [state] is then
-  /// `paused`, or `sos` in an emergency. It is for nobody else to know why.
-  final bool isAppOff;
-
-  /// When [isAppOff], at the latest the moment it closed.
+  /// Fambrella is off on their phone, because nobody pays for it. Then [state] is
+  /// `paused`, or `sos`, which still works.
+  final bool isOff;
   final DateTime? lastSeenAt;
   final BatteryLevel? battery;
   final Ringer? ringer;
@@ -175,7 +173,7 @@ class Member {
   /// shown as one all the same.
   bool get isAppOff =>
       presence != null &&
-      presence!.isAppOff &&
+      presence!.isOff &&
       presence!.state != PresenceState.sos;
 
   String get firstName => name.trim().split(RegExp(r'\s+')).first;

@@ -135,7 +135,7 @@ const person = (k) => {
       ${k.row({ title: t('Gündüz 4 saat hareketsiz kalırsa', 'No movement for 4 hours by day'), sub: t('Önce ona sorulur. 10 dakika yanıt yoksa siz, 20 dakikada bütün aile haber alır.', 'Kemal is asked first. After 10 minutes without an answer you are told, after 20 the whole family.'), go: true })}${k.hair(20)}
       ${k.row({ title: t('Gece telefonuna ulaşılamazsa', 'Phone out of reach at night'), sub: t('Gündüz zaten 45 dakikada haber alırsınız', 'By day you are told after 45 minutes'), trail: k.toggle(false) })}${k.hair(20)}
       ${k.row({ title: t('Pili %15 kalınca', 'Battery at 15%'), sub: t('Telefonu kapanınca da haber alırsınız', 'You are also told when the phone switches off'), go: true })}
-      <p class="caption soft" style="padding:20px 20px 0">${t('Değiştirdiklerini Kemal de görür', 'Kemal sees what you change')}</p>`,
+      <p class="caption soft" style="padding:20px 20px 0">${t('Bir şey değiştirirsen Kemal haber alır', 'Kemal is told when you change something')}</p>`,
   });
 };
 

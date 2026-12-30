@@ -43,7 +43,7 @@ internal class RemindersImpl(
         suspend fun lay(envelope: Envelope)
 
         /** Takes a notification away. */
-        fun remove(tag: String)
+        suspend fun remove(tag: String)
     }
 
     private val plan = ReminderPlan()
@@ -75,7 +75,7 @@ internal class RemindersImpl(
     /** Takes over the reminders of a new configuration. */
     suspend fun update(list: List<Reminder>): Unit = change {
         fromServer = list
-        replace(fromServer + own).forEach(host::remove)
+        replace(fromServer + own).forEach { host.remove(it) }
     }
 
     /** Rings whatever is due and plans the next alarm. Harmless at any time. */
@@ -88,7 +88,7 @@ internal class RemindersImpl(
     }
 
     override fun done(idOrTag: String) {
-        scope.launch { change { done(idOrTag).map(Reminder::tag).distinct().forEach(host::remove) } }
+        scope.launch { change { done(idOrTag).map(Reminder::tag).distinct().forEach { host.remove(it) } } }
     }
 
     /** The same without touching the notification: it shows what becomes of the answer, or is gone already. */

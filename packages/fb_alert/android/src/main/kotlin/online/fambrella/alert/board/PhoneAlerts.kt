@@ -70,6 +70,8 @@ internal class PhoneAlerts(
 
     override suspend fun isHeard(): Boolean = ringer.isHeard()
 
+    override suspend fun awaitHeard() = ringer.awaitHeard()
+
     /**
      * Somebody who is looking at the app gets the card at once. Everybody else gets it from Android, which decides
      * whether it fills the screen or comes down from above.
@@ -84,7 +86,20 @@ internal class PhoneAlerts(
         val shown = post(alert, fills = call, current)
         // Without the permission to fill the screen a dark one would stay dark.
         if (call && current() && Build.VERSION.SDK_INT >= 34 && !notes.canUseFullScreenIntent()) lightUp()
+        if (call) core.scope.launch { insist(alert, current) }
         return shown
+    }
+
+    /**
+     * It rings and the screen stays dark: the part of Android that shows notifications is just starting anew, and has
+     * forgotten ours. Then it gets it once more.
+     */
+    private suspend fun insist(alert: Alert, current: () -> Boolean) {
+        repeat(DARK_TIMES) {
+            val lit = withTimeoutOrNull(DARK_MS) { while (!power.isInteractive && !isCardOpen()) delay(200) } != null
+            if (lit || !current() || !ringer.isHeard()) return
+            post(alert, fills = true, current)
+        }
     }
 
     private suspend fun post(alert: Alert, fills: Boolean, current: () -> Boolean): Boolean {
@@ -118,8 +133,7 @@ internal class PhoneAlerts(
             .setAutoCancel(false)
             .setOngoing(alert.phase == Phase.Ringing)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            // The watch gets it from us, not from Android a second time.
-            .extend(NotificationCompat.WearableExtender().setBridgeTag("fambrella_alert"))
+            .onWatch(alert.isDiscreet)
         if (alert.phase == Phase.Ringing && (alert.kind == Kind.Due || alert.kind == Kind.Crash)) {
             builder.setWhen(System.currentTimeMillis() + alert.ringLeftMs(clock.now())).setShowWhen(true)
                 .setUsesChronometer(true).setChronometerCountDown(true)
@@ -175,6 +189,8 @@ internal class PhoneAlerts(
         const val FILE = "fb_alert_board"
         const val LIGHT_MS = 3000L
         const val OPENS_MS = 2000L
+        const val DARK_MS = 5000L
+        const val DARK_TIMES = 5
 
         /** So long the card can say that an answer has arrived after all. */
         val ANSWER: Duration = Duration.ofMinutes(10)

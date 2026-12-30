@@ -43,7 +43,7 @@ internal data class AlertBoard(
      */
     fun arrived(new: Alert, hushed: Boolean = false): AlertBoard {
         val old = this[new.key]
-        val alert = if (hushed) new.copy(phase = Phase.Quiet, open = false) else new
+        val alert = if (hushed) new.copy(phase = Phase.Quiet, open = false, heldBack = true) else new
         return when {
             new.key in ended -> this
             old == null -> with(alerts - replacedBy(new).toSet() + alert)
@@ -98,7 +98,7 @@ internal data class AlertBoard(
 
     /** A silent SOS begins on this phone: nothing rings and nothing shows any more. Help is already on its way, so no countdown either. */
     fun hushed(): AlertBoard = with(
-        alerts.filter { it.kind != Kind.Crash }.map { if (it.waits) it.copy(phase = Phase.Quiet, open = false) else it.copy(open = false) },
+        alerts.filter { it.kind != Kind.Crash }.map { it.copy(phase = if (it.waits) Phase.Quiet else it.phase, open = false, heldBack = true) },
     )
 
     /** Time has passed. */

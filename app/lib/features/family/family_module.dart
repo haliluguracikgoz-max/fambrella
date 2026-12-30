@@ -38,11 +38,6 @@ final familyModule = FeatureModule(
         isStaying: state.extra == true,
       ),
     ),
-    // Until the map shows one person by themselves.
-    GoRoute(
-      path: Links.member(':id'),
-      builder: (_, state) => PersonPage(state.pathParameters['id']!),
-    ),
     GoRoute(
       path: Links.person(':id'),
       builder: (_, state) => PersonPage(state.pathParameters['id']!),
@@ -57,6 +52,7 @@ final familyModule = FeatureModule(
       order: 30,
       icon: FbIcons.phone,
       label: (l) => l.familyCall,
+      needs: PhoneNeed.nothing,
       isVisible: (family, member) =>
           !family.isMe(member) && (member.phone ?? '').isNotEmpty,
       onPressed: (_, _, member) => callNumber(member.phone!),

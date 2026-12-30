@@ -13,6 +13,6 @@
   "historyNoRecord": "Rien d’enregistré",
   "historyUnnamed": "Lieu sans nom",
   "historyEmpty": "Rien d’enregistré ce jour-là",
-  "historyEmptyToday": "Encore rien aujourd’hui",
+  "historyEmptyToday": "Encore rien",
   "historyEmptyBody": "Le téléphone était éteint, ou la position n’était pas partagée."
 }

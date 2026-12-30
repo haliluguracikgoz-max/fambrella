@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
@@ -64,6 +65,9 @@ internal class PhoneState(private val app: Context) : DeviceInfo {
 
     /** Whether an alarm could be heard right now. */
     fun alarmAudible(): Boolean = !inTotalSilence() && audio.getStreamVolume(AudioManager.STREAM_ALARM) > 0
+
+    /** Whether an alarm sounds at this moment. Android does not say whose it is, but then the phone is loud anyway. */
+    fun alarmSounds(): Boolean = audio.activePlaybackConfigurations.any { it.audioAttributes.usage == AudioAttributes.USAGE_ALARM }
 
     val screenOn: Boolean get() = power.isInteractive
     val dozing: Boolean get() = power.isDeviceIdleMode

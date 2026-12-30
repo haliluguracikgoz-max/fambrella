@@ -66,7 +66,6 @@ class PersonWords {
     if (!member.isActive) return words(l10n.coreInvited);
     final seen = presence?.lastSeenAt;
     final sinceSeen = seen == null ? null : format.since(seen);
-    if (member.isAppOff) return words(l10n.coreAppOff, when: sinceSeen);
     switch (presence?.state) {
       case PresenceState.sos:
         return words(l10n.coreEmergency);
@@ -75,7 +74,11 @@ class PersonWords {
       case PresenceState.unreachable:
         return words(l10n.coreUnreachable, when: sinceSeen);
       case PresenceState.paused:
-        return words(l10n.coreProtectionOff, when: sinceSeen);
+        return words(
+          presence!.isOff ? l10n.coreAppOff : l10n.coreProtectionOff,
+          when: sinceSeen,
+          withBattery: false,
+        );
       case PresenceState.ok || PresenceState.lowBattery || null:
     }
     switch (locations.hidden[member.id]) {

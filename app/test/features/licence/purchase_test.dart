@@ -29,9 +29,9 @@ void main() {
       refresh,
       (_) => ++asked < 2 ? licenceJson() : paidLicenceJson(),
     );
-    unawaited(purchase(app).buy());
+    unawaited(purchase(app).buy(Product.subscription));
     time.elapse(second);
-    expect(app.read(purchaseProvider), PurchaseStep.paid);
+    expect(app.read(purchaseProvider)?.step, PurchaseStep.paid);
     time.elapse(second * 10);
     expect(asked, 2);
     expect(app.read(licenceProvider)!.state, LicenceState.active);
@@ -41,9 +41,9 @@ void main() {
   testData('paid without internet: it goes on when that is back', (time, app) {
     final shop = start(app);
     app.server.isOffline = true;
-    unawaited(purchase(app).buy());
+    unawaited(purchase(app).buy(Product.subscription));
     time.elapse(second * 20);
-    expect(app.read(purchaseProvider), PurchaseStep.paid);
+    expect(app.read(purchaseProvider)?.step, PurchaseStep.paid);
     expect(app.read(licenceProvider)!.state, LicenceState.trial);
 
     app.server.answer(refresh, paidLicenceJson());
@@ -56,7 +56,10 @@ void main() {
   });
 
   testData('the app ended in the middle: the next start goes on', (time, app) {
-    final shop = start(app, before: 'begun ${ago(const Duration(minutes: 2))}');
+    final shop = start(
+      app,
+      before: 'begun subscription ${ago(const Duration(minutes: 2))}',
+    );
     app.server.answer(refresh, paidLicenceJson());
     unawaited(purchase(app).follow());
     time.elapse(second);
@@ -64,8 +67,18 @@ void main() {
     expect(app.read(licenceProvider)!.state, LicenceState.active);
   });
 
+  testData('it remembers which of the two is on its way', (time, app) {
+    start(app).boughtOnce = Checkout.waits;
+    unawaited(purchase(app).buy(Product.year));
+    time.elapse(second);
+    const onItsWay = (step: PurchaseStep.waits, product: Product.year);
+    expect(app.read(purchaseProvider), onItsWay);
+    app.container.invalidate(purchaseProvider);
+    expect(app.read(purchaseProvider), onItsWay, reason: 'after a new start');
+  });
+
   testData('it was only looked at: then it is forgotten', (time, app) {
-    start(app, before: 'begun ${ago(const Duration(minutes: 2))}');
+    start(app, before: 'begun subscription ${ago(const Duration(minutes: 2))}');
     unawaited(purchase(app).follow());
     time.elapse(second);
     expect(app.read(purchaseProvider), isNull);
@@ -82,12 +95,12 @@ void main() {
 
   testData('a payment on its way stays for three days', (time, app) {
     start(app).bought = Checkout.waits;
-    unawaited(purchase(app).buy());
+    unawaited(purchase(app).buy(Product.subscription));
     time.elapse(second);
-    expect(app.read(purchaseProvider), PurchaseStep.waits);
+    expect(app.read(purchaseProvider)?.step, PurchaseStep.waits);
     unawaited(purchase(app).follow());
     time.elapse(second);
-    expect(app.read(purchaseProvider), PurchaseStep.waits);
+    expect(app.read(purchaseProvider)?.step, PurchaseStep.waits);
     time.elapse(const Duration(days: 3));
     unawaited(purchase(app).follow());
     time.elapse(second);
@@ -99,11 +112,11 @@ void main() {
     app,
   ) {
     final shop = start(app)..holds = Completer();
-    unawaited(purchase(app).buy());
+    unawaited(purchase(app).buy(Product.subscription));
     time.elapse(second);
     unawaited(purchase(app).follow());
     time.elapse(second);
-    expect(shop.calls, [('buy', licenceId)]);
+    expect(shop.calls, [('buy subscription', licenceId)]);
     shop.holds!.complete();
     time.elapse(second * 10);
   });
@@ -112,7 +125,9 @@ void main() {
     start(app).problem = ShopProblem.silent;
     Object? error;
     unawaited(
-      purchase(app).buy().then((_) {}, onError: (Object e) => error = e),
+      purchase(app)
+          .buy(Product.subscription)
+          .then((_) {}, onError: (Object e) => error = e),
     );
     time.elapse(second);
     expect(error, isA<ShopError>());

@@ -1,7 +1,4 @@
 {
   "@@locale": "pt",
-  "homeDirections": "Como chegar",
-  "homeOffline": "Sem conexão. Estas são as últimas localizações conhecidas.",
-  "homeAlone": "Traga sua família para debaixo do guarda-\u2060chuva",
-  "homeAloneBody": "Convide a primeira pessoa. Ela aparece aqui assim que entrar."
+  "homeDirections": "Como chegar"
 }

@@ -295,7 +295,7 @@
   },
   "coreAppOff": "Fambrella is off on their phone",
   "@coreAppOff": {
-    "description": "The line of somebody else in the family whose app is closed. Nobody is told why. At the end follows since when: \"for 2 days\"."
+    "description": "About somebody else whose subscription has ended. Neutral, never a word about money. “for 2 days” may follow after a comma"
   },
   "coreAppOffMeans": "Location, “How are you?” and messages have stopped. Siren and SOS still work.",
   "coreAppOffMeansAll": "Location, “How are you?”, messages, siren and SOS have stopped.",

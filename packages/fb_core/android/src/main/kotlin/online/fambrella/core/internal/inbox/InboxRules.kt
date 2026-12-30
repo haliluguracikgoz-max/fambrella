@@ -2,14 +2,15 @@ package online.fambrella.core.internal.inbox
 
 import kotlinx.serialization.json.JsonObject
 import online.fambrella.core.Envelope
+import online.fambrella.core.Notify
 import online.fambrella.core.Priority
 import online.fambrella.core.bool
 import online.fambrella.core.text
 
 /** Where received envelopes are kept until they have been handled, and their ids for longer. */
 internal interface InboxStore {
-    /** Writes an envelope down. Returns false when its id was there already. */
-    suspend fun remember(id: String, body: JsonObject, nowMs: Long): Boolean
+    /** Writes an envelope down, and with [first] before all others that wait. Returns false when its id was there already. */
+    suspend fun remember(id: String, body: JsonObject, nowMs: Long, first: Boolean): Boolean
 
     /** The envelope has been handled; only its id is kept. */
     suspend fun handled(id: String)
@@ -44,6 +45,13 @@ internal object InboxRules {
 
     /** True when an alert comes without any sound, because the person in danger must not be given away. */
     fun isQuiet(envelope: Envelope): Boolean = envelope.data.bool("quiet") == true
+
+    /**
+     * True for what must not leave this phone. Without our app on a watch Android sends it every notification by itself,
+     * and the wrist vibrates and lights up, whatever is silent here. A bridge tag stops that only where our app is.
+     */
+    fun staysOnPhone(envelope: Envelope): Boolean =
+        isQuiet(envelope) || envelope.priority != Priority.Critical && envelope.notify?.sound == Notify.Sound.None
 
     /** True when somebody waits to hear that this envelope rings, see `docs/api/device.md` "Reached". */
     fun hasToRing(envelope: Envelope): Boolean =

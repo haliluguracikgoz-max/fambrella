@@ -1,5 +1,6 @@
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:fambrella/domain/family/family.dart';
+import 'package:fambrella/domain/sharing/locations.dart';
 import 'package:fambrella/modules/feature_module.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,6 +38,22 @@ Widget? personCardOf(BuildContext context, WidgetRef ref, Member member) => [
     ?module.personCard?.call(context, ref, member),
 ].firstOrNull;
 
+/// What one can do for [member] at this moment, for the round buttons.
+List<PersonAction> quickActionsOf(
+  WidgetRef ref,
+  FamilyState family,
+  Member member,
+) {
+  final location = ref.watch(locationsProvider).valueOrNull?.value[member.id];
+  final hasPosition = location != null && !location.approximate;
+  return [
+    for (final action in _actions(ref, family, member, quick: true))
+      if ((hasPosition || !action.needsPosition) &&
+          action.needs.isMetBy(member.presence))
+        action,
+  ];
+}
+
 /// The round buttons of a person, five at most: Nasılsın?, Mesaj, Ara, Yol tarifi,
 /// Siren.
 class PersonQuickActions extends ConsumerWidget {
@@ -51,7 +68,7 @@ class PersonQuickActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final actions = _actions(ref, family, member, quick: true).take(5);
+    final actions = quickActionsOf(ref, family, member).take(5);
     if (actions.isEmpty) return const SizedBox.shrink();
     return FbRoundActions(
       actions: [

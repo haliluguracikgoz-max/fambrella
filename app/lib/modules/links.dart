@@ -1,3 +1,4 @@
+import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/domain/sharing/shares.dart';
 
@@ -48,7 +49,10 @@ abstract final class Links {
 
   /// The map with that person lit. What the family knows about them stands at [person].
   static String member(String id) => '/member/$id';
-  static String memberHistory(String id) => '/member/$id/history';
+
+  /// Where somebody was today, or on the day of [at], with what they did then lit.
+  static String memberHistory(String id, {DateTime? at}) =>
+      '/member/$id/history${at == null ? '' : '?at=${timeToJson(at)}'}';
   static String sos(String id) => '/sos/$id';
   static String checkin(String id) => '/checkins/$id';
   static String chat(String conversationId) => '/chat/$conversationId';
