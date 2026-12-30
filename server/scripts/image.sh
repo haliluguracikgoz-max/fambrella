@@ -20,6 +20,7 @@ settings=(
   --env HOST=::
   --env DATABASE_URL=postgres://postgres:image@fb-db/postgres
   --env SECRET=only-for-this-image-on-this-machine
+  --env LICENCE_SECRET=only-for-this-image-on-this-machine
   --env API_URL=http://localhost:8787
   --env RESEND_API_KEY=none
   --env S3_ENDPOINT=http://localhost --env S3_BUCKET=none

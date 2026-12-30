@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
-import { familyRoutes, IdParam, publicRoutes, type App } from '../../core/http.ts';
+import { familyRoutes, IdParam, publicRoutes, routeOf, type App } from '../../core/http.ts';
 import { identifyUser } from '../../core/identity.ts';
 import { recognize } from '../../core/media/types.ts';
 import { uploadedFile } from '../../core/media/upload.ts';
@@ -44,6 +44,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
         const { until, key } = req.query;
         if (until === undefined || key === undefined) {
           const user = await identifyUser(ctx, req.headers.authorization);
+          await ctx.licence.admit(user.id, routeOf(req));
           const { bytes, mime } = await ctx.media.read(id, user.id);
           reply.header('content-type', mime);
           return bytes;

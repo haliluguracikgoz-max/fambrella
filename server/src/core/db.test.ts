@@ -69,6 +69,19 @@ test('what an inner transaction left to do is forgotten when only that one fails
   expect(await nameOf(id)).not.toBe('inner');
 });
 
+test('what comes first after a transaction does not wait for the rest', async () => {
+  const effects: string[] = [];
+  await db.transaction(async () => {
+    await afterCommit(() => void effects.push('slow'));
+    await db.transaction(async () => {
+      await afterCommit(() => void effects.push('alarm'), { first: true });
+      await afterCommit(() => void effects.push('slower'));
+    });
+    await afterCommit(() => void effects.push('second alarm'), { first: true });
+  });
+  expect(effects).toEqual(['alarm', 'second alarm', 'slow', 'slower']);
+});
+
 test('whoever only reads gets one answer to the same question, until they write something', async () => {
   const { id } = await kit.user('One');
   const elsewhere = AsyncLocalStorage.snapshot();
