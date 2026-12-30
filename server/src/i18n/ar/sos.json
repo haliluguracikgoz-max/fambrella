@@ -1,1 +1,6 @@
-{}
+{
+  "atPlace": "\u2068{place}\u2069",
+  "fromHome": "على بعد {distance} من البيت",
+  "metres": "{n, number} م",
+  "kilometres": "{n, number} كم"
+}
