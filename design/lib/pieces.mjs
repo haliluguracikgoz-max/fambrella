@@ -138,17 +138,25 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
   const toggle = (on, { locked } = {}) => `<span class="switch${on ? ' on' : ''}${locked ? ' locked' : ''}"></span>`;
   const check = (on) => `<span class="check${on ? ' on' : ''}">${on ? icon('check', { size: 16 }) : ''}</span>`;
 
+  /** What something means, point by point: icon at 20, words at 60. */
+  const points = (list) => `<div class="points">${list.map(([glyph, words]) => `<div>${icon(glyph)}<span class="body">${words}</span></div>`).join('')}</div>`;
+
+  /** Two answers of the same weight side by side, "no" first. With large text below each other, then "yes" first. */
+  const answers = (no, yes) => `<div class="answers-row${scale > 1.15 ? ' stacked' : ''}">${button(no, { kind: 'quiet' })}${button(yes)}</div>`;
+
   /** One of several, exactly one is on. */
   const choice = (title, { on = false, sub = '' } = {}) => `<div class="choice" data-tap><span class="radio${on ? ' on' : ''}"></span><span class="texts"><span class="body">${title}</span>${sub ? `<span class="caption soft">${sub}</span>` : ''}</span></div>`;
 
   /** On a map without the canopy: it fades into the ground under the clock, round buttons float on the line at 20. */
   const mapBar = (trail = '') => `<div class="veil"></div><div class="float" style="inset-inline-start:20px">${iconButton('arrowLeft', { floating: true })}</div>${trail ? `<div class="float" style="inset-inline-end:20px">${trail}</div>` : ''}`;
 
-  /** A page with a back arrow and a large title below it. */
-  const page = ({ title, sub, actions = '', body = '', bottom = '', time, lined }) => `${statusbar(time)}<div class="page">
+  /** A page with a back arrow and a large title below it. `end` stands next to the title: the face the page is about. */
+  const page = ({ title, sub, end = '', actions = '', body = '', bottom = '', time, lined }) => `${statusbar(time)}<div class="page">
     <div class="bar">${iconButton('arrowLeft')}<span style="flex:1"></span>${actions}</div>
-    <div class="scroll">${title ? `<header style="padding:4px 20px 20px"><h1 class="title">${title}</h1>${sub ? `<p class="body soft" style="margin-top:4px">${sub}</p>` : ''}</header>` : ''}${body}</div>
+    <div class="scroll">${title ? `<header style="padding:4px 20px 20px${end ? ';display:flex;gap:16px;align-items:center' : ''}"><div style="flex:1;min-width:0"><h1 class="title">${title}</h1>${sub ? `<p class="body soft" style="margin-top:4px">${sub}</p>` : ''}</div>${end}</header>` : ''}${body}</div>
     ${bottom ? `<div class="bottom${lined ? ' lined' : ''}">${bottom}</div>` : ''}</div>${gesture()}`;
+  /** A sheet over the page it belongs to, like `FbSheet`: question, content, buttons. */
+  const over = (behind, { title, sub, body = '', actions = '' } = {}) => `${behind}<div class="scrim"></div><section class="sheet modal"><div class="handle"></div>${title ? `<header style="padding:4px 20px 0"><h1 class="title" style="text-wrap:balance">${title}</h1>${sub ? `<p class="body soft" style="margin-top:4px">${sub}</p>` : ''}</header>` : ''}${body}${actions ? `<div class="actions">${actions}</div>` : ''}${gesture()}</section>`;
   /** The first page of a tab. */
   const root = ({ title, actions = '', body = '', tab, time, unread }) => `${statusbar(time)}<div class="page">
     <div class="rootbar${actions ? ' has-actions' : ''}"><h1 class="title grow">${title}</h1>${actions}</div>
@@ -170,5 +178,5 @@ export function kit({ lang = 'tr', dark = false, scale = 1 } = {}) {
     }).join('')}</div>`;
   }
 
-  return { lang, dark, scale, rtl, t, name, icon, avatar, stack, canopy, marker, map, statusbar, gesture, tabs, iconButton, round, rounds, button, chip, segments, row, hair, group, toggle, check, choice, mapBar, page, root, picture, mood, logo, BRAND };
+  return { lang, dark, scale, rtl, t, name, icon, avatar, stack, canopy, marker, map, statusbar, gesture, tabs, iconButton, round, rounds, button, chip, segments, row, hair, group, toggle, check, choice, points, answers, mapBar, page, over, root, picture, mood, logo, BRAND };
 }

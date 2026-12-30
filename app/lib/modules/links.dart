@@ -1,3 +1,5 @@
+import 'package:fambrella/core/fb_build.dart';
+
 /// Every address inside the app that more than one feature uses.
 ///
 /// The ones with an id are the contract with server, notifications, widgets and
@@ -46,6 +48,19 @@ abstract final class Links {
   static const devices = '/devices';
   static const settings = '/settings';
 
+  /// One's own health card. In a build without health the emergency card: name and
+  /// emergency contacts.
+  static const health = '/health';
+
+  /// Asks once whether health data may be stored. Answers with a `bool`, see
+  /// `ensureHealthConsent`.
+  static const healthConsent = '/consent/health';
+
+  /// Our own words about the position, directly before Android asks. The only page that
+  /// may call `fix(Guard.location)` and `fix(Guard.backgroundLocation)`. Answers with a
+  /// `bool`: `await context.push<bool>(Links.locationDisclosure)`.
+  static const locationDisclosure = '/location-disclosure';
+
   /// Adding somebody to the family, for example from the "+" of the canopy.
   static const inviteSomebody = '/family/invite';
 
@@ -53,13 +68,18 @@ abstract final class Links {
       const {home, messages, emergency, today, menu}.contains(path);
 
   static final _known = [
-    RegExp(r'^/(home|today|mood|protection|sharing|devices)$'),
+    RegExp(r'^/(home|today|health|protection|sharing|devices)$'),
     RegExp(r'^/member/[\w-]{1,64}(/history)?$'),
     RegExp(
-      r'^/(sos|checkins|chat|meds|calendar|lists|places|trips|timers)/[\w-]{1,64}$',
+      r'^/(sos|checkins|chat|calendar|lists|places|trips|timers)/[\w-]{1,64}$',
     ),
+    if (FbBuild.health) RegExp(r'^/(consent/health|mood|meds/[\w-]{1,64})$'),
     RegExp(r'^/i/[0-9A-Za-z]{4,12}$'),
   ];
+
+  /// Whether a notification or a widget may lead to [path].
+  static bool isKnown(String path) =>
+      _known.any((pattern) => pattern.hasMatch(path));
 
   /// Reads a link from outside: `fambrella://sos/1`, `https://<site>/sos/1` or
   /// `/sos/1`. Null for everything that is not ours.
@@ -79,6 +99,6 @@ abstract final class Links {
     final clean = path.length > 1 && path.endsWith('/')
         ? path.substring(0, path.length - 1)
         : path;
-    return _known.any((pattern) => pattern.hasMatch(clean)) ? clean : null;
+    return isKnown(clean) ? clean : null;
   }
 }
