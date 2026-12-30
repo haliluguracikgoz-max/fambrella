@@ -1,17 +1,18 @@
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { beforeEach, expect, test } from 'vitest';
 import { issueAccessToken } from '../../core/identity.ts';
-import { addDays, localDay } from '../../core/time.ts';
+import { addDays, localDay, plus } from '../../core/time.ts';
 import * as tables from '../../db/schema/index.ts';
 import { createKit } from '../../testing/kit.ts';
 import { BEHIND_PROXY, createPhones } from '../auth/testing.ts';
 import { SPOTS } from './way.ts';
 import { wordIn } from './word.ts';
 
-const PLAY = { email: 'play@review.fambrella.online', code: '482913', plus: true };
-const FREE = { email: 'play-free@review.fambrella.online', code: '570246', plus: false };
+const PLAY = { email: 'play@review.fambrella.online', code: '482913', ended: false };
+/** Their time is over: they are to see the page that sells. */
+const BUY = { email: 'play-buy@review.fambrella.online', code: '570246', ended: true };
 const US = 'us@example.com';
-const env = { ...BEHIND_PROXY, MAIL_REPLY_TO: US, REVIEW_ACCOUNTS: [PLAY, FREE] };
+const env = { ...BEHIND_PROXY, MAIL_REPLY_TO: US, REVIEW_ACCOUNTS: [PLAY, BUY] };
 const kit = await createKit({ env });
 const { clock } = kit;
 const { newPhone, screens, online } = createPhones(kit);
@@ -67,7 +68,7 @@ test('whoever signs in finds a family that has been living there for days', asyn
   await clock.advance('3h'); // it is noon in Dublin
   const today = localDay(clock.now(), 'Europe/Dublin');
   const { state, get, app, fid, tom, kate, said, tomIs, phone } = await tester();
-  expect(state.family).toMatchObject({ name: 'Our family', plan: 'plus' });
+  expect(state.family).toMatchObject({ name: 'Our family' });
   expect(state.members).toHaveLength(2);
   expect(state.me).toBe(kate.id);
   expect([kate.role, tom.role, kate.phone, tom.phone]).toEqual(['owner', 'adult', null, null]);
@@ -168,7 +169,7 @@ test('Tom answers what a tester sends him', async () => {
   await clock.advance('11s');
   expect((await get('/checkins?state=recent')).items[0]).toMatchObject({ state: 'ok' });
   expect((await get('/sirens')).items[0].targets).toMatchObject([{ memberId: tom.id, state: 'answered' }]);
-  const { phone } = await tester(FREE);
+  const { phone } = await tester(BUY);
   await phone.post('/sos', sos);
   await clock.advance('11s');
   expect(phone.received.findLast((push) => push.type === 'sos.reach')?.data.coming).toHaveLength(1);
@@ -222,6 +223,25 @@ test('whatever a tester did, the next one finds the family as it was', async () 
   expect(third.fid).toBe(first.fid);
   expect(third.state.members).toHaveLength(2);
   expect(third.account.user.id).not.toBe(first.account.user.id);
+});
+
+test('whoever is to buy finds the same family behind the page that sells', async () => {
+  const { app, fid, tom, get, write, said, phone } = await tester(BUY);
+  expect((await app.get('/me')).licence).toMatchObject({ state: 'ended', alarms: true });
+  await app.get(`/families/${fid}/locations`).fails('licence_required');
+  await app.post(`/families/${fid}/sirens`, { memberIds: [tom.id] }).fails('licence_required');
+
+  await kit.ctx.licence.set(BUY.email, { paidUntil: plus(clock.now(), '365d'), givesAccess: true });
+  await kit.settle();
+  expect((await get('/locations')).items[0]).toMatchObject({ memberId: tom.id });
+  await write('siren');
+  await clock.advance('16s');
+  expect(phone.received.some(({ type }) => type === 'siren.start')).toBe(true);
+  expect(await said()).toContain('siren');
+
+  // Tom has not to pay, or there would be nobody to see.
+  const his = await kit.ctx.licence.of(tom.userId);
+  expect(his).toMatchObject({ state: 'active', until: null });
 });
 
 test('two testers at once do not disturb each other', async () => {
@@ -304,12 +324,12 @@ test('a report of a tester says that it is one, and that of a family does not', 
 });
 
 test('Tom belongs to nobody but this family, and his tokens open nothing else', async () => {
-  const [one, two] = [await tester(PLAY), await tester(FREE)];
+  const [one, two] = [await tester(PLAY), await tester(BUY)];
   expect(one.fid).not.toBe(two.fid);
   const people = await kit.ctx.db
     .select({ email: tables.users.email, review: tables.users.review })
     .from(tables.users)
-    .where(inArray(tables.users.email, [`tom.${PLAY.email}`, `tom.${FREE.email}`]));
+    .where(inArray(tables.users.email, [`tom.${PLAY.email}`, `tom.${BUY.email}`]));
   expect(people.map(({ review }) => review)).toEqual([true, true]);
   // Nobody can sign in as him: there is no mail, and the code of the testers is not his.
   const address = `tom.${PLAY.email}`;

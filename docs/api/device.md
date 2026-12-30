@@ -28,6 +28,8 @@ LocPoint = { at, lat, lng, accuracy, speed: number|null, heading: number|null, a
 
 DeviceConfig = {
   version: number, serverTime, lang,
+  off: boolean,                           // the licence of the person has ended: this phone says that Fambrella is off
+  alarms: boolean,                        // SOS and sirens work here, so the phone keeps the link; see "The licence has ended"
   owner: { userId, displayName, families: [{ familyId, familyName, memberId, role, simpleMode }] },
   tracking: { enabled: boolean,           // also while a trip, a safety timer or an SOS runs, even if nobody can see the person
               movingIntervalSec: 45, movingDistanceM: 75, stillHeartbeatMin: 15,
@@ -55,6 +57,7 @@ Reminder = { id, at, kind: 'dose'|'event'|'mood'|'timer', title, body, channel, 
 Summary = {
   updatedAt, familyId, familyName, meId,
   members: [{ memberId, name, colorIndex, photoUrl, state: 'ok'|'low_battery'|'unreachable'|'off'|'paused'|'sos'|'hidden',
+              off: boolean,               // Fambrella is off on their phone; then `state` is 'paused' or 'sos'
               placeName, since, lastSeenAt, battery: { pct, charging } | null, phone }],
               // placeName and since only if exactly visible; 'sos' only for those who may know of it
   question: { checkinId, fromMemberId: string|null, fromName, askedAt, okToken, helpToken } | null,
@@ -65,6 +68,8 @@ Summary = {
 ```
 
 **Which device.** On a device that is not the main one (`docs/api/core.md` "Me"), `tracking`, `inactivity` and `crash` are off and `geofences` is empty; everything else is the same. An SOS is the exception: while it runs, the device it was started on sends the positions and gets `live` and `sos.reach`. What the person answers on one device ends it on the others: `siren.stop`, or `cancel` with the tag.
+
+**The licence has ended** (`docs/api/core.md` "Licence"). `off: true` is what the phone, the widgets and the watch show, and never that all is well. It switches nothing by itself, the rest of the configuration does: `tracking.enabled`, `inactivity` and `crash` are off, `geofences` and `reminders` empty, `healthCard` and `summary` null. An SOS of this phone is the exception as always. The configuration changes when the licence ends, or within a minute after the last SOS, safety timer, trip or question of the person is over, and again when there is a licence. While `alarms` is true the link stays, and the phone calls for help and rings as always. It is false only where the server closes emergencies to whoever is off (`LICENCE_ALARMS=closed`) and no SOS of the person is running: then the phone gives up the link and fetches the configuration once a day and whenever the app is opened, and the lists of numbers for an SOS are empty. Any other call may answer 402 `licence_required`. The phone then fetches the configuration and drops the call; it decides nothing by the 402 itself. `config`, `heartbeat`, `receipts`, `envelopes` and `actions` never answer 402, except for a button that belongs to no alarm, for example the answer to a message.
 
 **Which family.** The settings hang on the member, a device has only one of each. The more careful one wins: on if it is on in any family, the higher `alertPct`, the higher `sensitivity`. `healthCard` is the one with `showOnLockScreen` that was changed last, `summary` the family joined first.
 

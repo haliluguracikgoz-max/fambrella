@@ -58,11 +58,9 @@ export async function setUp(ctx: Ctx, cast: Cast, kateUser: string, tom: Tom): P
 
   await ctx.db.transaction(async (tx) => {
     await takeAway(ctx, cast, both);
-    const plan = ctx.env.REVIEW_ACCOUNTS.find(({ email }) => email === cast.address)?.plus ? 'plus' : 'free';
     await tx.insert(families).values({
       id: cast.familyId,
       name: FAMILY,
-      plan,
       review: true,
       createdBy: kateUser,
       createdAt: founded,

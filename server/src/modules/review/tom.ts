@@ -61,6 +61,7 @@ export function createTom(ctx: Ctx, app: App, cast: Cast, hears: (envelope: Enve
   let peer: Peer | null = null;
 
   const signIn = async (): Promise<Session> => {
+    await ctx.licence.grant(cast.tom.email);
     const { user } = await personBehind(ctx, cast.tom.email, { lang: 'en', timezone: ZONE });
     await ctx.db.update(users).set({ review: true, displayName: 'Tom' }).where(eq(users.id, user.id));
     const { accessToken, deviceToken } = await openSession(ctx, user, {

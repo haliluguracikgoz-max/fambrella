@@ -125,9 +125,21 @@ export default feature(28, 'Whoever tests the app for a shop', ({ also }) => {
     assert.ok(!(await said(next)).includes('Not for the next one'));
   }, forTom);
 
+  also('The second account finds the page that sells, and with a licence the same family behind it', async ({ run, dev, world }) => {
+    const person = await kate(run, 'buy');
+    assert.equal((await person.app.get('/me')).licence.state, 'ended');
+    assert.equal((await person.app.ask('GET', `/families/${person.fid}/locations`)).status, 402);
+    await dev.licence(person.email, 'active');
+    await soon(async () => assert.ok((await person.locates(person.tom)).point));
+    await write(person, 'siren');
+    await world.pass('16 s');
+    await person.phone.alarms.next('siren.start');
+    await dev.licence(person.email, 'ended');
+  }, forTom);
+
   also('Neither sees nor changes anything of a real family, and a real family has no Tom', async ({ run, world, household }) => {
     const { ayse, mehmet } = await household({ ayse: 'owner', mehmet: 'adult' });
-    const person = await kate(run, 'free');
+    const person = await kate(run);
     for (const path of ['', '/locations', '/feed']) assert.equal((await person.app.ask('GET', `/families/${ayse.fid}${path}`)).status, 404);
     const { code } = await ayse.invite('adult');
     assert.equal((await person.app.ask('POST', `/invites/${code}/accept`, { displayName: 'Kate', mode: 'off' })).status, 403);

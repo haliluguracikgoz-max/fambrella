@@ -26,7 +26,7 @@ const answers = async (api) => (await fetch(`${api}/health`, { signal: AbortSign
 /** For testers of the shops (core.md, "Review accounts"). The real codes stand only in the server's own settings. */
 export const REVIEWERS = {
   play: { email: 'play@review.fambrella.online', code: '204816' },
-  free: { email: 'play-free@review.fambrella.online', code: '316408' },
+  buy: { email: 'play-buy@review.fambrella.online', code: '316408' },
 };
 
 /**
@@ -51,7 +51,7 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
     MAIL_REPLY_TO: 'fambrella@example.com', // that is us: reports come here
     MAIL_DAILY_LIMIT: '1000000',
     MAIL_MONTHLY_LIMIT: '1000000',
-    REVIEW_ACCOUNTS: `${REVIEWERS.play.email}:${REVIEWERS.play.code}:plus,${REVIEWERS.free.email}:${REVIEWERS.free.code}`,
+    REVIEW_ACCOUNTS: `${REVIEWERS.play.email}:${REVIEWERS.play.code},${REVIEWERS.buy.email}:${REVIEWERS.buy.code}:ended`,
     LOG_LEVEL: 'info',
     ...env,
   };

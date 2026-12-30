@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import type { Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
 import type { FeedEntry } from './feed.ts';
 import { identifyUser } from './identity.ts';
 import type { Sighting } from './positions.ts';
+import type { Licence } from './licence.ts';
 import type { Presence } from './presence.ts';
 import { Id } from './shapes.ts';
 import type { Peer, Socket } from './socket.ts';
@@ -24,7 +26,7 @@ export interface ScreenEvents {
   'share.changed': Record<never, never>;
   'feed.added': { entry: FeedEntry };
   'notification.added': { id: string };
-  'plan.changed': Record<never, never>;
+  'licence.changed': Licence;
 }
 /** Something that concerns a person and not one of their families. */
 export type PersonalEvent = {
@@ -66,8 +68,8 @@ type ScreenFrame = z.output<typeof ScreenFrame>;
 
 const CLOSE = { internal: 1011, restart: 1012, unauthorized: 4401 } as const;
 
-/** What somebody who has left still hears about an SOS that is theirs. */
-const AFTER_LEAVING = ['sos.changed', 'presence.changed', 'location.updated'];
+/** What somebody who has left, or whose app is off, still hears about an SOS that is theirs. */
+const ABOUT_SOS = ['sos.changed', 'presence.changed', 'location.updated'];
 
 /** The map is visible: the phones it shows report this often, until a minute after the last word from the screen. */
 const WATCH = { intervalSec: 8, for: '60s' } as const;
@@ -81,8 +83,8 @@ interface Screen {
   sessionId: string;
   /** What it hears of. */
   memberIds: Set<string>;
-  /** Those of them that are over. */
-  left: Set<string>;
+  /** Those of them that are over, or for which their app is off. */
+  onlySos: Set<string>;
   /** Families whose map is visible. */
   watching: Set<string>;
 }
@@ -102,12 +104,13 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
 
   const followNow = async (userId: string): Promise<void> => {
     if (ofUser(userId).length === 0) return;
-    const active = (await ctx.access.memberships(userId)).map((member) => member.id);
-    const left = (await ctx.emergencies.stillIn(userId)).map((member) => member.id);
+    const active = await ctx.access.memberships(userId);
+    const left = await ctx.emergencies.stillIn(userId);
+    const idsOf = (some: Member[]) => some.map((member) => member.id);
     for (const screen of ofUser(userId)) {
       for (const memberId of screen.memberIds) unfollow(screen, memberId);
-      screen.memberIds = new Set([...active, ...left]);
-      screen.left = new Set(left);
+      screen.memberIds = new Set(idsOf([...active, ...left]));
+      screen.onlySos = new Set(idsOf([...active.filter((member) => member.offSince), ...left]));
       for (const memberId of screen.memberIds)
         byMember.set(memberId, (byMember.get(memberId) ?? new Set()).add(screen));
     }
@@ -126,7 +129,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
 
   const listening = (memberIds: string[], type: string): Screen[] =>
     memberIds.flatMap((id) =>
-      [...(byMember.get(id) ?? [])].filter((screen) => !screen.left.has(id) || AFTER_LEAVING.includes(type)),
+      [...(byMember.get(id) ?? [])].filter((screen) => !screen.onlySos.has(id) || ABOUT_SOS.includes(type)),
     );
 
   const send = (screen: Screen, frame: unknown) => {
@@ -191,6 +194,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
         // A family the person is not in is ignored, like everything we do not want to talk about.
         return watch(screen, frame.familyId, frame.on).catch(() => {});
       case 'typing':
+        if (await ctx.licence.isOff(screen.userId)) return;
         return ctx.bus.emit('screen.typing', { userId: screen.userId, conversationId: frame.conversationId });
       case 'ping':
         return send(screen, { type: 'pong' });
@@ -240,7 +244,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
         userId: '',
         sessionId: '',
         memberIds: new Set(),
-        left: new Set(),
+        onlySos: new Set(),
         watching: new Set(),
       };
       screens.add(screen);

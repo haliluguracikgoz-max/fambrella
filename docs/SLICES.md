@@ -6,7 +6,7 @@ For a feature `x`, its owner owns `server/src/modules/x/`, `server/src/db/schema
 
 | Slice | Branch | Features | Server modules | App features |
 |---|---|---|---|---|
-| Sign-in and family | `f-family` | 21 (roles), 23, sign-in, account | `auth`, `me`, `families`, `invites`, `plan` | `auth`, `onboarding`, `family`, `settings`, `plan` |
+| Sign-in and family | `f-family` | 21 (roles), 23, sign-in, account | `auth`, `me`, `families`, `invites`, `licence` | `auth`, `onboarding`, `family`, `settings`, `plan` |
 | Map | `f-map` | 1, 9, 11 | `sharing`, `history` | `home`, `sharing`, `history` |
 | Places and trips | `f-places` | 8, 12 | `places`, `trips` | `places`, `trips` |
 | Emergencies | `f-sos` | 3, 5, 14, 15, 17 (server and screens) | `sos`, `sirens` | `sos`, `siren` |
