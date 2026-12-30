@@ -21,7 +21,7 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | crash detection | kaza algılama | crash detection | détection d'accident | Unfallerkennung | detección de accidentes | detecção de acidente | كشف الحوادث |
 | precise location | tam konum | precise location | position exacte | genauer Standort | ubicación exacta | localização exata | الموقع الدقيق |
 | approximate location | yaklaşık konum | approximate location | position approximative | ungefährer Standort | ubicación aproximada | localização aproximada | الموقع التقريبي |
-| medication, dose | ilaç, doz | medication, dose | médicament, prise | Medikament, Einnahme | medicamento, toma | medicamento, dose | دواء، جرعة |
+| medicine, dose | ilaç, doz | medicine, dose | médicament, prise | Medikament, Einnahme | medicamento, toma | medicamento, dose | دواء، جرعة |
 | health card | sağlık kartı | health card | fiche médicale | Notfallpass | ficha médica | ficha médica | البطاقة الصحية |
 | mood | ruh hali | mood | humeur | Stimmung | estado de ánimo | humor | المزاج |
 | appointment, calendar | randevu, takvim | appointment, calendar | rendez-vous, calendrier | Termin, Kalender | cita, calendario | compromisso, calendário | موعد، التقويم |
