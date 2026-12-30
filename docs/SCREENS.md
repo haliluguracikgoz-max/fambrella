@@ -380,6 +380,8 @@ Maps here have no canopy: the fade under the clock and the floating buttons are 
 - The gear is quiet, 48, and opens a question before anything changes: "Büyük butonlardan çıkılsın mı?"
 - A tap answers at once in words and with a sound: "Ailene haber verildi", the whole tile, for 3 seconds.
 - **`daily/simple-call`** is "Ara": "Kimi arayalım?", one tile per person with a face of 64, the name and the place in words ("Okulda", for a place with its own name that name, nothing if it is not known). The whole tile calls. Whoever has no number is not there. The tiles share the height, at least 96.
+- **"Mesajlar"** opens where something waits, otherwise where something was said last. The name is the title, "Kişi seç" stands opposite "Geri". The last three messages, or all new ones, are cards with face, name, time and words in `title`; "Konuş" and "Yanıt seç" stand side by side below. **One thing is lit**: the first new voice nobody has heard ("Dinle", 72 high), otherwise "Yeni mesaj: Ayşe" from elsewhere, otherwise the last voice nobody has heard. What was sent is told on a page of its own with "Tamam" and "Yanlış bastım". A microphone that is not allowed has two buttons, "Ayarı aç" and "Yanıt seç", and no sentence.
+- **"İlaçlarım"** asks one question at a time, "İlaçlarını aldın mı?", with everything of that hour, "Aldım" and "10 dakika sonra sor". After the answer a page says what was written down. When nothing waits, it is the day.
 - **In this mode the arrow back carries its word**, "Geri" as `heading`, 56 high, on every page. An arrow alone has to be learnt.
 
 ### `daily/mood-week`, `daily/mood-week-empty`: how were we
