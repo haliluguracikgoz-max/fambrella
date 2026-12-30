@@ -11,7 +11,7 @@ import type { MemberEdit } from './shapes.ts';
  * so it is said during a silent SOS as well: a message that is missing would give it away.
  */
 
-const namesOf = (people: { displayName: string }[]) => people.map((one) => one.displayName).join(', ');
+const namesOf = (people: { displayName: string }[]) => ({ row: people.map((one) => one.displayName) });
 
 /** Everybody hears who has joined, and in the same breath whether that person can see them. */
 export async function tellJoined(ctx: Ctx, newcomer: Member): Promise<void> {
@@ -139,6 +139,10 @@ const tellPerson = (
 export const tellNewOwner = (ctx: Ctx, by: Member, ownerId: string) =>
   tellPerson(ctx, by, { id: ownerId }, 'role', 'families.handedOver', { key: 'families.youOwn' });
 
+/** The one before is gone and has chosen nobody. So it names nobody, neither in words nor with a face. */
+export const tellHeir = (ctx: Ctx, heir: Member) =>
+  tellPerson(ctx, heir, heir, 'role', 'families.ownerNow', { key: 'families.ownerMay' });
+
 /** `person` as they are now, `change` what is new about them. */
 export async function tellChange(ctx: Ctx, by: Member, person: Person, change: MemberEdit): Promise<void> {
   const { role, phone, simpleMode } = change;
@@ -158,7 +162,7 @@ export async function tellChange(ctx: Ctx, by: Member, person: Person, change: M
     await tellPerson(ctx, by, person, 'simple', title, { key: `${title}Body` });
   }
   if ('displayName' in change || 'relation' in change || 'colorIndex' in change) {
-    const shown = [person.displayName, person.relation].filter(Boolean).join(', ');
+    const shown = { row: [person.displayName, person.relation].filter((word) => word !== null) };
     const body: Text = { key: 'families.youAppear', params: { shown } };
     await tellPerson(ctx, by, person, 'profile', 'families.changedProfile', body);
   }
@@ -173,5 +177,5 @@ export const tellCloseContacts = (ctx: Ctx, by: Member, person: Person, now: Mem
 export const tellEmergencyContacts = (ctx: Ctx, by: Member, person: Member, now: Contact[]) =>
   tellPerson(ctx, by, person, 'outside', 'families.changedOutside', {
     key: 'families.nowOutside',
-    params: { count: now.length, names: now.map((contact) => contact.name).join(', ') },
+    params: { count: now.length, names: { row: now.map((contact) => contact.name) } },
   });

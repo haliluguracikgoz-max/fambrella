@@ -11,7 +11,7 @@ class CrashDrillSheet extends ConsumerWidget {
   Future<void> _start(BuildContext context, WidgetRef ref) async {
     try {
       await ref.read(fbAlertProvider).startCrashCountdown(drill: true);
-      if (context.mounted) Navigator.of(context).pop();
+      if (context.mounted) whenInFront(context, () => context.pop());
     } on Exception {
       if (context.mounted) showFbToast(context, context.l10n.coreErrorTitle);
     }

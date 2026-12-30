@@ -24,6 +24,12 @@ export async function freePort() {
   return port;
 }
 
+/** Windows knows no polite way to end a program from outside, it would be gone at once. So the server gets a message. */
+const POLITE = process.platform === 'win32' ? ['--import', `data:text/javascript,process.once('message', (signal) => {
+  process.disconnect();
+  process.emit(signal);
+})`] : [];
+
 const answers = async (api) => (await fetch(`${api}/health`, { signal: AbortSignal.timeout(1000) }).catch(() => null))?.ok;
 
 /** For testers of the shops (core.md, "Review accounts"). The real codes stand only in the server's own settings. */
@@ -94,13 +100,14 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
 
   const stop = async () => {
     if (!child || child.exitCode !== null || child.signalCode) return;
-    child.kill('SIGTERM');
+    if (child.connected) child.send('SIGTERM');
+    else child.kill('SIGTERM');
     await once(child, 'exit');
   };
 
   const start = async () => {
-    const mine = spawn(process.execPath, ['src/main.ts'], {
-      cwd: FOLDER, env: settings, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
+    const mine = spawn(process.execPath, [...POLITE, 'src/main.ts'], {
+      cwd: FOLDER, env: settings, stdio: ['ignore', 'pipe', 'pipe', ...(POLITE.length ? ['ipc'] : [])], windowsHide: true,
     });
     child = mine;
     for (const stream of [mine.stdout, mine.stderr]) {

@@ -180,6 +180,18 @@ export default feature(23, 'Adding people to the family', ({ proves }) => {
     near((await ayse.locates({ id: memberships.find(({ family }) => family.id === first).memberId })).point, AT.school);
     near((await elif.locates(zeynep)).point, AT.school);
     assert.equal(await elif.app.ask('GET', `/families/${first}`).then(({ status }) => status), 404, 'the families know nothing of each other');
+
+    // Out of the first one: phone and widget know nobody of it from then on, and go on for the other.
+    const before = memberships.find(({ family }) => family.id === first).memberId;
+    await ayse.delete(`/members/${before}`);
+    assert.match(wordsOf(await zeynep.hears(null, 'SOS')), /SOS/);
+    const { summary, tracking } = await zeynep.phone.configured(({ owner }) => owner.families.length === 1, { what: 'only the other family' });
+    assert.equal(summary.familyId, elif.fid);
+    assert.doesNotMatch(JSON.stringify(summary), /Ayşe|Mehmet/);
+    assert.equal(tracking.enabled, true);
+    await zeynep.phone.goTo(AT.park);
+    await soon(async () => near((await elif.locates(zeynep)).point, AT.park));
+    assert.equal(await ayse.locates({ id: before }), undefined);
   });
 
   proves('Whoever is removed, and everybody when a family is deleted, is told at once that an SOS no longer reaches anybody there.', async ({ household }) => {

@@ -40,7 +40,8 @@ class _BigChatFinderState extends ConsumerState<BigChatFinder> {
     final id = talks == null ? null : talkToOpen(talks)?.id;
     if (id == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.pushReplacement(SimpleLinks.chat(id));
+      if (!mounted) return;
+      whenInFront(context, () => context.pushReplacement(SimpleLinks.chat(id)));
     });
   }
 
@@ -258,7 +259,8 @@ class _BigChatState extends ConsumerState<BigChat> {
     if (id != null && id != _id && mounted) _open(id);
   }
 
-  void _open(String id) => context.pushReplacement(SimpleLinks.chat(id));
+  void _open(String id) =>
+      whenInFront(context, () => context.pushReplacement(SimpleLinks.chat(id)));
 
   Future<void> _reply() async {
     final reply = await BigReplies.open(context);

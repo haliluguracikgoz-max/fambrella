@@ -41,7 +41,6 @@
   "familyInviteOverBody": "Einladungen gelten 48 Stunden. Der Platz für {name} ist noch frei.",
   "familyInviteOverNameless": "Einladungen gelten 48 Stunden und nur einmal.",
   "familyInviteAgain": "Neue Einladung vorbereiten",
-  "familyInviteGone": "Diese Einladung gibt es nicht mehr",
   "familyQr": "Einladungscode zum Scannen mit der Handykamera",
   "familyCodeSpoken": "Code: {code}",
   "familySend": "Einladung senden",

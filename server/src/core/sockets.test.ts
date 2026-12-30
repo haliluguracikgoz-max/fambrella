@@ -4,7 +4,9 @@ import { request, type IncomingMessage } from 'node:http';
 import { Socket, type AddressInfo } from 'node:net';
 import { text } from 'node:stream/consumers';
 import { expect, test, vi } from 'vitest';
+import { z } from 'zod';
 import { createKit, type Json, type TestUser } from '../testing/kit.ts';
+import type { FbModule } from './ctx.ts';
 
 // The rules of both connections are tested without a network. Here is what only a real one can show.
 
@@ -12,7 +14,21 @@ import { createKit, type Json, type TestUser } from '../testing/kit.ts';
 vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
 const askTheScreens = () => vi.advanceTimersByTime(30_000);
 
-const kit = await createKit();
+/** Holds the answer to `/v1/slow` until the test lets it go. */
+let answer = () => {};
+let asked = () => {};
+const slow: FbModule = {
+  name: 'slow',
+  register: (app) =>
+    void app.get('/v1/slow', { schema: { response: { 200: z.object({ ok: z.boolean() }) } } }, async () => {
+      await new Promise<void>((resolve) => {
+        answer = resolve;
+        asked();
+      });
+      return { ok: true };
+    }),
+};
+const kit = await createKit({ modules: [slow] });
 await kit.app.listen({ host: '127.0.0.1', port: 0 });
 const { port } = kit.app.server.address() as AddressInfo;
 
@@ -214,9 +230,24 @@ test('before a new version starts everybody is told to come back', async () => {
   const ayse = await kit.user('Ayşe');
   const phone = await asPhone(ayse);
   const screen = await asScreen(ayse);
-  kit.server.link.shutdown();
+  await kit.server.link.leave();
   kit.server.screens.shutdown();
   expect(await phone.hears('bye')).toMatchObject({ reason: 'restart' });
   expect(await phone.closed).toBe(1012);
   expect(await screen.closed).toBe(1012);
+});
+
+test('whoever waits for an answer while the server stops gets it, and nobody keeps the server from stopping', async () => {
+  const isAsked = new Promise<void>((resolve) => {
+    asked = resolve;
+  });
+  const waiting = fetch(`http://127.0.0.1:${port}/v1/slow`);
+  await isAsked;
+  const closed = kit.app.close();
+  // Like an app, `fetch` would keep the connection for the next request.
+  setTimeout(answer, 200);
+  const response = await waiting;
+  expect([response.status, response.headers.get('connection')]).toEqual([200, 'close']);
+  expect(await response.json()).toEqual({ ok: true });
+  await closed;
 });

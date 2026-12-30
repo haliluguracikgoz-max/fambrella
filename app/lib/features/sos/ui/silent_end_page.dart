@@ -75,7 +75,8 @@ class _SilentEndPageState extends ConsumerState<SilentEndPage> {
   @override
   Widget build(BuildContext context) {
     ref.listen(ownSosProvider, (_, own) {
-      if (own.hasValue && _running(own) == null) context.go(Links.home);
+      if (!own.hasValue || _running(own) != null) return;
+      whenInFront(context, () => context.go(Links.home));
     });
     final l10n = context.l10n;
     final sos = _running(ref.watch(ownSosProvider));

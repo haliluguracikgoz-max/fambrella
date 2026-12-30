@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
-import { AT, hides, ids, near, soon } from './stage.mjs';
+import { AT, hides, ids, near, soon, wordsOf } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' };
 
@@ -147,4 +147,99 @@ export default feature(13, 'Safety timer', ({ proves, onPhone }) => {
     hides(await everything(ayse, timer), AT.library);
     await nermin.phone.alarms.none();
   });
+
+  const TIMER = /saya[cç]/i;
+  const hearsOfTimer = (person, ...words) => person.phone.envelopes.next(({ notify }) => TIMER.test(wordsOf({ notify })) && words.every((word) => wordsOf({ notify }).includes(word)), {
+    what: `${person.name}: what becomes of the timer, with ${words.join(', ') || 'no name'}`,
+  });
+  const runsOutFor = async (world) => {
+    await world.pass('17.1 min', { step: '1 min' });
+    await world.pass('21 s');
+  };
+
+  proves('**Nobody switches it off for somebody else.** When the person is removed from the family, or somebody else deletes the family, the timer runs to its end, and those they have chosen are alerted as if nothing had happened.', async (stage) => {
+    const { world } = stage;
+    const { ayse, mehmet, zeynep, nermin, timer } = await started(stage);
+    await ayse.delete(`/members/${zeynep.id}`);
+    await zeynep.phone.goTo(AT.library);
+    await runsOutFor(world);
+    const { data } = await alert(mehmet);
+    assert.deepEqual([data.timerId, data.name], [timer.id, 'Zeynep']);
+    near(data.point, AT.library);
+    near((await mehmet.app.get(`/me/timers/${timer.id}`)).point, AT.library);
+    for (const { phone } of [ayse, nermin]) await phone.alarms.none('timer.alert');
+    await zeynep.phone.ok();
+    await mehmet.hears(null, 'Zeynep', 'iyi');
+  });
+
+  proves('or somebody else deletes the family, the timer runs to its end', async (stage) => {
+    const { ayse, mehmet, zeynep } = await started(stage);
+    await zeynep.phone.goTo(AT.library);
+    await ayse.app.delete(`/families/${ayse.fid}`);
+    await hearsOfTimer(zeynep, 'Mehmet');
+    await runsOutFor(stage.world);
+    near((await alert(mehmet)).data.point, AT.library);
+  });
+
+  proves('The phone of the person says so at once, with the names, and they can still end it.', async (stage) => {
+    const { ayse, mehmet, zeynep, timer } = await started(stage);
+    await ayse.delete(`/members/${zeynep.id}`);
+    await hearsOfTimer(zeynep, 'Mehmet');
+    assert.deepEqual((await zeynep.app.get('/me/timers')).items.map(({ id, status }) => [id, status]), [[timer.id, 'running']]);
+    assert.equal((await mehmet.app.ask('POST', `/me/timers/${timer.id}/done`)).status, 404);
+    await zeynep.app.post(`/me/timers/${timer.id}/done`);
+    assert.deepEqual((await zeynep.app.get('/me/timers')).items, []);
+    await runsOutFor(stage.world);
+    await mehmet.phone.alarms.none('timer.alert');
+  });
+
+  proves('Whoever removed them is not told that a timer runs.', async (stage) => {
+    const { ayse, zeynep, timer } = await started(stage);
+    const answer = await ayse.app.ask('DELETE', `/families/${ayse.fid}/members/${zeynep.id}`);
+    assert.equal(answer.status, 204);
+    await hearsOfTimer(zeynep, 'Mehmet');
+    const seen = [...await everything(ayse, timer), await ayse.app.get('/me/timers')];
+    assert.ok(!JSON.stringify(seen).includes(timer.id));
+    assert.doesNotMatch(JSON.stringify(seen), TIMER);
+    assert.equal((await ayse.app.ask('GET', `/me/timers/${timer.id}`)).status, 404);
+  });
+
+  proves('When the person leaves by themselves, or deletes the account or the family, their timer ends. The page says so before, and the phone at once afterwards.', async (stage) => {
+    const { mehmet, zeynep } = await started(stage);
+    await zeynep.post('/leave');
+    await hearsOfTimer(zeynep);
+    assert.deepEqual((await zeynep.app.get('/me/timers')).items, []);
+
+    const { can, kemal } = await stage.household({ can: 'owner', kemal: 'adult' });
+    await can.make('/timers', { minutes: 15, note: null, alertIds: ids(kemal) });
+    await can.app.delete(`/families/${can.fid}`);
+    await hearsOfTimer(can);
+    await runsOutFor(stage.world);
+    for (const { phone } of [mehmet, kemal]) await phone.alarms.none('timer.alert');
+  });
+  onPhone('The page says so before, and the phone at once afterwards.', 'the pages for leaving, for deleting the account and for deleting the family');
+
+  proves('When somebody who was chosen is no longer in the family, the others stay.', async (stage) => {
+    const { ayse, mehmet, zeynep, nermin } = await stage.household(FAMILY);
+    await zeynep.make('/timers', { minutes: 15, note: null, alertIds: ids(mehmet, nermin) });
+    await mehmet.post('/leave');
+    await runsOutFor(stage.world);
+    await alert(nermin);
+    for (const { phone } of [ayse, mehmet]) await phone.alarms.none('timer.alert');
+  });
+
+  for (const [how, goes] of [
+    ['leaves', ({ mehmet }) => mehmet.post('/leave')],
+    ['is removed', ({ ayse, mehmet }) => ayse.delete(`/members/${mehmet.id}`)],
+    ['deletes the account', ({ mehmet }) => mehmet.app.ask('DELETE', '/me', { confirm: true })],
+  ]) {
+    proves('When nobody is left, the close contacts are alerted instead, and the person is told at once who that is.', async (stage) => {
+      const { ayse, zeynep, ...others } = await started(stage);
+      await goes({ ayse, ...others });
+      await hearsOfTimer(zeynep, 'Ayşe');
+      await runsOutFor(stage.world);
+      const { data } = await alert(ayse);
+      assert.deepEqual([data.name, data.point], ['Zeynep', null], `after the chosen one ${how}`);
+    });
+  }
 });

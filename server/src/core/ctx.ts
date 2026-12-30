@@ -27,6 +27,7 @@ import type { Phones } from './phones.ts';
 import type { Positions } from './positions.ts';
 import type { PresenceService } from './presence.ts';
 import type { Privacy } from './privacy.ts';
+import type { Neighbour } from './neighbour.ts';
 import type { Markers } from './restored/markers.ts';
 import type { Grants, Shares } from './shares.ts';
 import type { Clock } from './time.ts';
@@ -45,6 +46,8 @@ export interface Ctx {
   reading: Database['reading'];
   /** For work the caller should not wait for. */
   background: Background;
+  /** Another server that runs beside this one, for the moment in which a new version takes over. */
+  neighbour: Neighbour;
   bus: Bus;
   jobs: Jobs;
   limits: Limits;

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { afterEach, describe, expect, test } from 'vitest';
 import { jobs as table, users } from '../db/schema/index.ts';
@@ -126,7 +127,12 @@ describe('jobs', () => {
   });
 
   test('two servers never run the same job', async () => {
-    const other = createJobs({ database: kit.server.database, clock, log: ctx.log });
+    const other = createJobs({
+      database: kit.server.database,
+      clock,
+      log: ctx.log,
+      neighbour: ctx.neighbour,
+    });
     const seen: string[] = [];
     other.handle('test.step', async ({ name }) => void seen.push(name));
     work = async (name) => void seen.push(name);
@@ -177,7 +183,12 @@ describe('jobs', () => {
     const rename = async (name: string) => {
       await ctx.db.update(users).set({ displayName: name }).where(eq(users.id, id));
     };
-    const dying = createJobs({ database: kit.server.database, clock, log: ctx.log });
+    const dying = createJobs({
+      database: kit.server.database,
+      clock,
+      log: ctx.log,
+      neighbour: ctx.neighbour,
+    });
     const { stuck, release } = gate();
     let began = 0;
     dying.handle('test.step', async () => {
@@ -262,6 +273,33 @@ describe('jobs', () => {
     await plan('round', '0s', 'first');
     await clock.advance('1h');
     expect(done).toEqual(['first', 'second']);
+  });
+
+  test('one that keeps itself alive with `ensure` is there again afterwards', async () => {
+    work = async (name) => {
+      if (name !== 'first') return;
+      await ctx.jobs.ensure({
+        key: 'round',
+        kind: 'test.step',
+        runAt: plus(clock.now(), '10m'),
+        payload: { name: 'second' },
+      });
+    };
+    await plan('round', '0s', 'first');
+    await clock.advance('1h');
+    expect(done).toEqual(['first', 'second']);
+  });
+
+  test('one that was taken and never run comes back by itself after a minute', async () => {
+    await plan('forgotten', '0s');
+    // A server that took it and was gone in the same moment, and nobody knows that it is gone.
+    await ctx.db
+      .update(table)
+      .set({ claim: randomUUID(), claimedUntil: plus(clock.now(), '1m'), attempts: 1 });
+    await clock.advance('59s');
+    expect(done).toEqual([]);
+    await clock.advance('1s');
+    expect(done).toEqual(['forgotten']);
   });
 
   test('one that takes longer than its lease is not started a second time by the same server', async () => {

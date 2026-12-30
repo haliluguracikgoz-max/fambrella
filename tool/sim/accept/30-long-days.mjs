@@ -136,7 +136,8 @@ export default feature(30, 'Long days', ({ also }) => {
     await now('Ayşe asks how she is', { zeynep: ['checkin.ask: Ayşe'] });
 
     await zeynep.post('/leave');
-    await now('Zeynep leaves her mother\'s family', { ayse: ['member.left: Zeynep'], can: ['member.left: Zeynep'], kemal: ['member.left: Zeynep'] });
+    await now('Zeynep leaves her mother\'s family, and reads that nobody waits for her any more', {
+      zeynep: ['timer.over: saya', 'trip.own'], ayse: ['member.left: Zeynep', 'trip.news: Zeynep'], can: ['member.left: Zeynep'], kemal: ['member.left: Zeynep'] });
     assert.equal(await ayse.locates(zeynep), undefined);
     await zeynep.phone.goTo(AT.home, { motion: 'walking', speed: 1.4 });
     const words = [AT.home.lat.toFixed(4), 'Karanlık'];

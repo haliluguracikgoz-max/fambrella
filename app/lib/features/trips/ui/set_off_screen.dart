@@ -85,7 +85,7 @@ class _SetOffScreenState extends ConsumerState<SetOffScreen> with FbSending {
       if (ref.read(sendingProblemProvider) == null) return true;
     } else {
       if (problem == null && await _mayBeLocated()) return true;
-      if (!mounted) return false;
+      if (!mounted || !context.isInFront) return false;
       await context.push<bool>(Links.locationDisclosure);
       if (await _mayBeLocated()) return true;
     }
@@ -126,7 +126,7 @@ class _SetOffScreenState extends ConsumerState<SetOffScreen> with FbSending {
     });
     if (!isRunning || !mounted) return;
     if (isAnother) showFbToast(context, context.l10n.tripsAlready);
-    context.pushReplacement(Links.trip(id));
+    whenInFront(context, () => context.pushReplacement(Links.trip(id)));
   }
 
   @override

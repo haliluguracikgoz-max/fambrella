@@ -11,8 +11,9 @@ export interface Text {
   params?: TextParams;
 }
 export type TextParams = Record<string, TextParam>;
-/** Times and days are written in the reader's own time zone, and a `Text` in the reader's language. */
-export type TextParam = string | number | { time: Date } | { day: string } | { dateTime: Date } | Text;
+/** Times and days are written in the reader's own time zone, a `Text` and what stands in a `row` in their language. */
+export type TextParam =
+  string | number | { time: Date } | { day: string } | { dateTime: Date } | { row: string[] } | Text;
 
 export interface Reader {
   lang: Lang;
@@ -57,6 +58,8 @@ export function loadCatalog(lang: Lang): Catalog {
 }
 
 const DAY: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' };
+/** The first of a month is the only day that is not a plain number: "1er mars", "1º de março". The app does the same. */
+const FIRST: Partial<Record<Lang, string>> = { fr: '1er', pt: '1º' };
 const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
 
 export function createTranslate(onMissing: (lang: Lang, key: string) => void = () => {}): Translate {
@@ -88,11 +91,16 @@ export function createTranslate(onMissing: (lang: Lang, key: string) => void = (
       format = new Intl.DateTimeFormat(LOCALE[reader.lang], { ...options, timeZone: reader.timezone });
       dates.set(id, format);
     }
-    return format.format(at);
+    const first = FIRST[reader.lang] ?? '1';
+    return format
+      .formatToParts(at)
+      .map(({ type, value }) => (type === 'day' && value === '1' ? first : value))
+      .join('');
   };
 
   const value = (param: TextParam, reader: Reader): string | number => {
     if (typeof param !== 'object') return param;
+    if ('row' in param) return param.row.join(comma(reader.lang));
     if ('time' in param) return write(param.time, reader, TIME);
     if ('dateTime' in param) return write(param.dateTime, reader, { ...DAY, ...TIME });
     if ('day' in param) return write(new Date(`${param.day}T12:00:00Z`), { ...reader, timezone: 'UTC' }, DAY);

@@ -66,6 +66,35 @@ class ServerClockTest {
     }
 
     @Test
+    fun `whoever sets the phone's clock changes nothing, also after a restart`() {
+        val start = 1_800_000_000_000
+        for (wrong in listOf(60 * MINUTE, -60 * MINUTE, 1440 * MINUTE, -1440 * MINUTE)) {
+            wall = start
+            elapsed = 5_000
+            boot = 1
+            val clock = ServerClock({ wall }, { elapsed }, { boot }, { automatic })
+            clock.set(Instant.ofEpochMilli(start))
+            assertFalse(clock.measure())
+            pass(TEN_MINUTES)
+            wall += wrong
+            assertTrue(clock.measure())
+            assertFalse(clock.measure())
+            assertEquals(start + TEN_MINUTES, clock.now())
+            // The server says the same time as before, so there is nothing to be corrected.
+            assertEquals(0, clock.set(Instant.ofEpochMilli(start + TEN_MINUTES)))
+
+            pass(TEN_MINUTES)
+            elapsed = 9_000
+            boot = 2
+            val after = ServerClock({ wall }, { elapsed }, { boot }, { automatic }).apply { restore(clock.known) }
+            assertEquals(start + 2 * TEN_MINUTES, after.now())
+            // What was known before a restart says nothing about who sets the clock after it.
+            wall += wrong
+            assertFalse(after.measure())
+        }
+    }
+
+    @Test
     fun `alarms are set on the clock nobody can change`() {
         clock.set(Instant.ofEpochMilli(1_500_000))
         assertEquals(elapsed + 7_000, clock.toElapsed(Instant.ofEpochMilli(1_507_000)))

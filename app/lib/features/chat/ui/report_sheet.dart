@@ -68,7 +68,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
     });
     try {
       await sendReport(ref, _report, reason: _reason!, note: _note.text);
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) closeFbSheet(context, true);
     } on ApiError catch (e) {
       if (mounted) {
         setState(() {

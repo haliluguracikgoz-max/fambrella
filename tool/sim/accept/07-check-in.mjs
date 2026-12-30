@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
 import { sosOfHelp } from '../lib/phone.mjs';
 import { sleep } from '../lib/time.mjs';
-import { ids, same, soon } from './stage.mjs';
+import { ids, same, soon, wordsOf } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' }; // Ayşe is everybody's close contact
 
@@ -193,6 +193,24 @@ export default feature(7, '"Nasılsın?" and "İyiyim"', ({ proves }) => {
     await nermin.phone.envelopes.none('checkin.ask');
     await world.pass('2.1 min', { step: '30 s' });
     assert.equal((await question(nermin)).data.level, 2);
+  });
+
+  proves('A question to somebody who is no longer in the family ends. It disappears from their phone, and whoever had been told that nobody answers reads that it is over and that there was no answer.', async ({ household, world }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household({ ...FAMILY, mehmet: 'admin' });
+    const [{ id }] = await ask(zeynep, nermin);
+    const { notify } = await question(nermin);
+    await world.pass('10.2 min', { step: '5 min' });
+    await ayse.hears('checkin', 'Nermin');
+    for (const { phone } of [ayse, zeynep]) phone.envelopes.clear();
+    await mehmet.delete(`/members/${nermin.id}`);
+    await soon(() => assert.ok(!nermin.phone.shown.has(notify.tag)));
+    const told = await ayse.hears('checkin', 'Nermin');
+    assert.notEqual(told.priority, 'critical');
+    assert.match(wordsOf(told), /yanıt/);
+    assert.equal((await kept(zeynep, id)).state, 'cancelled');
+    for (const { phone } of [ayse, zeynep]) phone.envelopes.clear();
+    await world.pass('15 min', { step: '5 min' });
+    for (const person of [ayse, mehmet, zeynep]) await person.hearsNothing('checkin', 'Nermin');
   });
 
   proves('Anyone can also send "İyiyim" to the family without being asked.', async ({ household }) => {

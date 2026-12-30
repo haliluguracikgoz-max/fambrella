@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:fambrella/app/router.dart';
 import 'package:fambrella/core/config.dart';
 import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/foundation.dart';
 
 /// Opens links from notifications, widgets, the watch and the website. A link that
 /// arrives before somebody is signed in waits.
@@ -12,16 +13,18 @@ class LinkOpener {
     _ref
       ..listen(stageProvider, (before, _) {
         if (before == AppStage.opening) _holdOnToSos();
-        _openWaiting();
+        _openLater();
       })
       // The page below has changed, perhaps to one a link may lie on.
-      ..listen(pathProvider, (_, _) => _openWaiting());
+      ..listen(pathProvider, (_, _) => _openLater())
+      ..onDispose(() => _callOff?.call());
   }
 
   final Ref _ref;
   _Link? _waiting;
   _Link? _last;
   DateTime? _lastAt;
+  VoidCallback? _callOff;
 
   void open(String link) {
     final path = Links.parse(
@@ -41,6 +44,18 @@ class LinkOpener {
     _openWaiting();
   }
 
+  /// The tap was long ago: who has called for help since then keeps the page of it.
+  void _openLater() {
+    final waiting = _waiting;
+    if (waiting == null) return;
+    // check:ignore they are on that page already
+    if (waiting.path == _ref.read(pathProvider)) return _openWaiting();
+    _callOff ??= openByItself(_ref.read(routerProvider), () {
+      _callOff = null;
+      _openWaiting();
+    });
+  }
+
   void _openWaiting() {
     final waiting = _waiting;
     if (waiting == null) return;
@@ -53,7 +68,11 @@ class LinkOpener {
       _keep(invite, stage);
       return;
     }
-    if (!isIn && gate(stage, path) != null) return;
+    if (!isIn && gate(stage, path) != null) {
+      // About a family that is over for them. It must not open later, in the next one.
+      if (stage == AppStage.noFamily && waiting.family != null) _waiting = null;
+      return;
+    }
     final isOut = stage == AppStage.signedOut || stage == AppStage.signInAgain;
     if (isOut && !_worksSignedOut(path)) return;
     // The page of the sign-in, or whatever else is over now, must not stay below: Android

@@ -252,7 +252,7 @@ class _PlacePickerState extends ConsumerState<PlacePicker>
     setState(() => _isSearching = true);
     // The answer of that page is about the position at any time. Here the one while the
     // app is open is enough.
-    if (!await _mayLook() && mounted) {
+    if (!await _mayLook() && mounted && context.isInFront) {
       await context.push<bool>(Links.locationDisclosure);
     }
     final isFound = mounted && await _mayLook() && await _lookForMe();

@@ -39,12 +39,14 @@ Future<void> showFamilyMenu(
         isRed: false,
         act: () => context.push(Links.joinFamily),
       ),
-      (
-        icon: FbIcons.plus,
-        title: l10n.familyNewOne,
-        isRed: false,
-        act: () => context.push(Links.newFamily),
-      ),
+      // The server lets only adults found one.
+      if (family.me.role != Role.child)
+        (
+          icon: FbIcons.plus,
+          title: l10n.familyNewOne,
+          isRed: false,
+          act: () => context.push(Links.newFamily),
+        ),
     ],
     if (isOwner)
       (
@@ -53,7 +55,7 @@ Future<void> showFamilyMenu(
         isRed: true,
         act: () async {
           if (await deleteFamily(context, ref, family) && context.mounted) {
-            context.go(Links.home);
+            whenInFront(context, () => context.go(Links.home));
           }
         },
       )
@@ -92,7 +94,7 @@ class _NameSheetState extends ConsumerState<_NameSheet> with FbSending {
     final isSaved = await send(
       () => ref.read(familyCallsProvider).rename(name),
     );
-    if (isSaved && mounted) Navigator.of(context).pop();
+    if (isSaved && mounted) closeFbSheet(context);
   }
 
   @override
