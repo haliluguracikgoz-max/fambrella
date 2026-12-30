@@ -1,0 +1,132 @@
+import { randomUUID } from 'node:crypto';
+import { and, eq, isNull, lt, or } from 'drizzle-orm';
+import { media as table, type MediaRow } from '../../db/schema/index.ts';
+import { deriveKey, hmac, safeEqual } from '../crypto.ts';
+import type { Ctx } from '../ctx.ts';
+import { AppError } from '../errors.ts';
+import { ms, plus, type Duration } from '../time.ts';
+import type { FileStore } from './files.ts';
+import { recognize, withoutMetadata, type MediaType } from './types.ts';
+
+/** What a module says about its files. */
+export interface MediaKind {
+  /** Recognized from the content, never from the name or header the phone sent. */
+  types: MediaType[];
+  maxBytes: number;
+  /** Whether this person may read this file. */
+  mayRead: (file: MediaRow, userId: string) => Promise<boolean>;
+  /** Accepted by `POST /families/:fid/media`. */
+  upload?: boolean;
+}
+
+export interface Media {
+  /** Declares a kind of file, for example `voice`. */
+  kind(name: string, kind: MediaKind): void;
+  kinds(): ReadonlyMap<string, MediaKind>;
+  /** Checks, cleans and stores a file. It disappears after a day unless somebody calls `keep`. */
+  store(file: { kind: string; bytes: Buffer; ownerId: string; familyId?: string }): Promise<MediaRow>;
+  /** The file is really used now, for ever or for a while. */
+  keep(id: string, duration?: Duration): Promise<void>;
+  remove(id: string): Promise<void>;
+  /** For somebody who is signed in. Throws `not_found`, also when they may not read it. */
+  read(id: string, userId: string): Promise<{ bytes: Buffer; mime: string }>;
+  /** For an address made by `photoUrl`. */
+  readSigned(id: string, until: string, signature: string): Promise<{ bytes: Buffer; mime: string }>;
+  /** An address that works without signing in, for pictures in notifications, the widget and the app. */
+  photoUrl(photoId: string | null): string | null;
+}
+
+const UNUSED_FOR: Duration = '24h';
+/** The address of a picture stays the same for so long, so that phones can keep the picture. */
+const ADDRESS_STEP = ms('30d');
+
+export function createMedia(ctx: Ctx, files: FileStore): Media {
+  const kinds = new Map<string, MediaKind>();
+  const key = deriveKey(ctx.env.SECRET, 'media address');
+  const sign = (id: string, until: string) => hmac(key, `${id}:${until}`).slice(0, 24);
+
+  const find = async (id: string): Promise<MediaRow> => {
+    const [row] = await ctx.db.select().from(table).where(eq(table.id, id));
+    if (!row) throw new AppError('not_found');
+    return row;
+  };
+  const load = async (row: MediaRow) => {
+    const bytes = await files.read(row.id);
+    if (!bytes) throw new AppError('not_found');
+    return { bytes, mime: row.mime };
+  };
+
+  const media: Media = {
+    kind(name, kind) {
+      if (kinds.has(name)) throw new Error(`Files of kind ${name} are already declared`);
+      kinds.set(name, kind);
+    },
+    kinds: () => kinds,
+
+    async store({ kind: name, bytes, ownerId, familyId }) {
+      const kind = kinds.get(name);
+      if (!kind) throw new Error(`No files of kind ${name} are declared`);
+      if (bytes.length > kind.maxBytes)
+        throw new AppError('invalid_request', { text: { key: 'common.fileTooLarge' } });
+      const type = recognize(bytes);
+      if (!type || !kind.types.includes(type)) {
+        throw new AppError('invalid_request', { text: { key: 'common.fileNotSupported' } });
+      }
+      const clean = withoutMetadata(bytes, type);
+      const now = ctx.clock.now();
+      const row = {
+        id: randomUUID(),
+        kind: name,
+        ownerId,
+        familyId: familyId ?? null,
+        mime: type,
+        size: clean.length,
+        createdAt: now,
+        expiresAt: plus(now, UNUSED_FOR),
+      };
+      // First the row: a file without one would never be cleaned up.
+      await ctx.db.insert(table).values(row);
+      await files.write(row.id, clean, type);
+      return row;
+    },
+
+    async keep(id, duration) {
+      const expiresAt = duration ? plus(ctx.clock.now(), duration) : null;
+      await ctx.db.update(table).set({ expiresAt }).where(eq(table.id, id));
+    },
+
+    async remove(id) {
+      await files.remove(id);
+      await ctx.db.delete(table).where(eq(table.id, id));
+    },
+
+    async read(id, userId) {
+      const row = await find(id);
+      if (!(await kinds.get(row.kind)?.mayRead(row, userId))) throw new AppError('not_found');
+      return load(row);
+    },
+
+    async readSigned(id, until, signature) {
+      if (!safeEqual(signature, sign(id, until)) || Number(until) < ctx.clock.now().getTime()) {
+        throw new AppError('not_found');
+      }
+      return load(await find(id));
+    },
+
+    photoUrl(photoId) {
+      if (!photoId) return null;
+      const until = String((Math.floor(ctx.clock.now().getTime() / ADDRESS_STEP) + 2) * ADDRESS_STEP);
+      return `${ctx.env.API_URL}/v1/media/${photoId}?until=${until}&key=${sign(photoId, until)}`;
+    },
+  };
+
+  ctx.cleanup.add('media', async (now) => {
+    const rows = await ctx.db
+      .select({ id: table.id })
+      .from(table)
+      .where(or(lt(table.expiresAt, now), and(isNull(table.ownerId), isNull(table.familyId))))
+      .limit(500);
+    for (const { id } of rows) await media.remove(id);
+  });
+  return media;
+}
