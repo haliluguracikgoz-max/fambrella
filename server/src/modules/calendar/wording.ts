@@ -1,7 +1,7 @@
 import type { Ctx } from '../../core/ctx.ts';
 import type { Reader, Text } from '../../core/i18n.ts';
 import { addDays, localDay } from '../../core/time.ts';
-import { regular, type Every, type When } from './repeat.ts';
+import type { Every, When } from './repeat.ts';
 import type { CalendarEvent } from './store.ts';
 
 /** The day on which the reader sees it begin. */
@@ -37,11 +37,7 @@ export const REPEAT_TEXT: Record<Every, Text | null> = {
   year: { key: 'calendar.everyYear' },
 };
 
-/** What an occurrence is called outside: the start it originally had. */
-export function nameOf({ series }: CalendarEvent, day: string): string {
-  const when = regular(series, day);
-  return when && !when.allDay ? when.startsAt.toISOString() : day;
-}
-
-export const linkTo = (event: CalendarEvent, day: string) =>
-  `/calendar/${event.id}${event.series.every === 'none' ? '' : `?occurrence=${nameOf(event, day)}`}`;
+/** The app opens an event, one occurrence of it, or a day of the calendar. */
+export const linkTo = ({ id, series }: CalendarEvent, day: string) =>
+  `/calendar/${id}${series.every === 'none' ? '' : `_${day}`}`;
+export const linkToDay = (when: When, timezone: string) => `/calendar/${firstDayOf(when, timezone)}`;

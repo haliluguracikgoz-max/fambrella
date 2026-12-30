@@ -73,12 +73,19 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
 - `GET/PUT /quick-replies` `[string]` · `POST /media` (multipart) → `{ mediaId, url }`, files are read through `GET /v1/media/:id`
 
 ## Calendar, lists, mood
-- `GET /events?from=&to=` (occurrences), `GET/PATCH/DELETE /events/:id`, `POST /events` `{ id, title, kind: 'appointment'|'birthday'|'other', allDay, startsAt, endsAt, timezone, place, notes, memberIds, remindMin: [], repeat: { every: 'none'|'day'|'week'|'month'|'year', until } }`
-  - `timezone` is the creator's unless given; repetitions keep the time on its clocks. With `allDay`, `startsAt` and `endsAt` are days (`YYYY-MM-DD`).
-  - An occurrence is the event with its own `startsAt` and `endsAt` and with `occurrence`, the start it originally had. `PATCH` and `DELETE` take `?scope=one|following&occurrence=<that>`; without, they mean all of them.
-  - Without `remindMin` an appointment gets `[1440, 60]`. Without `memberIds` the creator is reminded.
+- `GET /events?from=&to=` (occurrences, 400 days at most), `GET/PATCH/DELETE /events/:id`, `POST /events` `{ id, title, kind: 'appointment'|'birthday'|'other', allDay, startsAt, endsAt, timezone, place, notes, memberIds, remindMin: [], tellClose, repeat: { every: 'none'|'day'|'week'|'month'|'year', until } }`; answers also have `createdBy`
+  - `timezone` is the creator's unless given; repetitions keep the time on its clocks. With `allDay`, `startsAt` and `endsAt` are days (`YYYY-MM-DD`). A month without the day takes its last one.
+  - An occurrence is the event with its own `startsAt` and `endsAt` and with `occurrence`, the day on which it normally begins; that is its name, also when it was moved. The event as a whole has `occurrence: null` and the times of the first one. `GET /events/:id?occurrence=<day>|next` answers one, `next` the running or next one.
+  - `PATCH` and `DELETE` take `?scope=one|following|all&occurrence=<day>`; without, they mean all of them. Times in the body are those of the occurrence that is named, and with `all` the others move along. `following` makes a new event of the rest.
+  - The `id` in a `PATCH` belongs to the request, so that it can be sent twice; with `following` the new event gets it.
+  - Without `remindMin` an appointment gets `[1440, 60]`, all day `[1440, 0]`, counted from 09:00 where the reminded person is. Without `memberIds` the creator is reminded. Of a birthday `memberIds` says whose it is, and everybody else is reminded.
+  - `tellClose`: an appointment of an elder is also announced to the elder's close contacts.
   - Whoever made it, whoever is in `memberIds`, admins and caregivers may change it.
-- `GET/POST /lists`, `PATCH/DELETE /lists/:id`, `POST /lists/:id/items`, `PATCH/DELETE /lists/:id/items/:itemId`, `POST /lists/:id/clear-done` · `List = { id, kind: 'shopping'|'tasks', title, items: [{ id, text, amount, assigneeId, dueAt, doneAt, doneBy, position }] }`. Changes to an item carry `at`, the time they were made: for every field the latest one counts, however late it arrives
+- `GET/POST /lists`, `PATCH/DELETE /lists/:id`, `POST /lists/:id/items`, `PATCH/DELETE /lists/:id/items/:itemId`, `POST /lists/:id/clear-done` · `List = { id, kind: 'shopping'|'tasks', title, items: [{ id, text, amount, assigneeId, dueAt, doneAt, doneBy, position, changedAt }] }`, `dueAt` is a day. A new family has one of each kind
+  - Changes carry `at`, the time they were made (`DELETE` as a query): for every field the latest one counts, however late it arrives. Whoever changes what they see takes a time after its `changedAt`; without `at` it is the last word.
+  - An item is written with `{ id, text, … }` and changed with `{ done, position, … }`. A change after its removal brings it back, that is how "Geri al" works. The answer is `null` when the item is off the list.
+  - `clear-done` takes `itemIds`, the ticked ones the person saw. Two people who write the same get one item.
+  - `GET /lists/suggestions?kind=` → `[{ text }]`, what the family usually writes. Whoever is given something is told once, a minute later, one message for each list.
 - `PUT /mood` `{ day, level: 1..5, note }`, `GET /moods?from=&to=`, `GET/PUT /mood-reminder` `{ enabled, at: '20:00' }`
 
 ## Today

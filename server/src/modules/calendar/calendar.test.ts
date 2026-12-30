@@ -50,8 +50,7 @@ const swimming = (more: object = {}) => ({
   ...more,
 });
 /** The query that names one occurrence. */
-const only = (scope: 'one' | 'following' | 'all', start: string) =>
-  `?scope=${scope}&occurrence=${encodeURIComponent(istanbul(start))}`;
+const only = (scope: 'one' | 'following' | 'all', day: string) => `?scope=${scope}&occurrence=2027-${day}`;
 
 describe('adding', () => {
   test('a title and a time are enough, and the whole family sees it', async () => {
@@ -74,7 +73,7 @@ describe('adding', () => {
       createdBy: ayse.id,
       occurrence: null,
     });
-    expect(await month(can)).toEqual([{ ...event, occurrence: event.startsAt }]);
+    expect(await month(can)).toEqual([{ ...event, occurrence: '2027-03-05' }]);
     expect(await can.get(`/events/${event.id}`)).toEqual(event);
     expect(kit.events(can, 'calendar.changed')).toHaveLength(1);
   });
@@ -182,8 +181,8 @@ describe('reading', () => {
     );
     expect((await ayse.get(`/events/${id}`)).startsAt).toBe(istanbul('02-02 17:00'));
     const next = await ayse.get(`/events/${id}`, { occurrence: 'next' });
-    expect([next.startsAt, next.occurrence]).toEqual([istanbul('03-02 17:00'), istanbul('03-02 17:00')]);
-    await ayse.get(`/events/${id}`, { occurrence: istanbul('03-03 17:00') }).fails('not_found');
+    expect([next.startsAt, next.occurrence]).toEqual([istanbul('03-02 17:00'), '2027-03-02']);
+    await ayse.get(`/events/${id}`, { occurrence: '2027-03-03' }).fails('not_found');
   });
 });
 
@@ -214,13 +213,13 @@ describe('changing one that repeats', () => {
     const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
     const { id } = await ayse.post('/events', swimming({ memberIds: [can.id] }));
     kit.clear();
-    const path = `/events/${id}${only('one', '03-09 17:00')}`;
+    const path = `/events/${id}${only('one', '03-09')}`;
     const changed = await ayse.patch(path, { startsAt: istanbul('03-10 16:00'), place: 'Kadıköy' });
     expect(changed).toMatchObject({
       startsAt: istanbul('03-10 16:00'),
       endsAt: istanbul('03-10 17:00'),
       place: 'Kadıköy',
-      occurrence: istanbul('03-09 17:00'),
+      occurrence: '2027-03-09',
     });
     expect(await days(ayse, '2027-03-01', '2027-03-20')).toEqual([
       '03-02 17:00 Yüzme',
@@ -228,25 +227,25 @@ describe('changing one that repeats', () => {
       '03-16 17:00 Yüzme',
     ]);
     expect(texts(can)).toEqual(['Yüzme: yeni zaman | 10 Mart Çarşamba 16:00 · Kadıköy · Ayşe değiştirdi']);
-    expect(kit.pushes(can)[0]?.notify?.link).toBe(`/calendar/${id}?occurrence=${istanbul('03-09 17:00')}`);
+    expect(kit.pushes(can)[0]?.notify?.link).toBe(`/calendar/${id}_2027-03-09`);
 
     // Back to how all the others are: nothing special is left.
     await ayse.patch(path, { startsAt: istanbul('03-09 17:00'), place: null });
     expect(await days(ayse, '2027-03-09', '2027-03-09')).toEqual(['03-09 17:00 Yüzme']);
     await ayse.patch(path, { repeat: { every: 'day' } }).fails('invalid_request');
     await ayse.patch(`/events/${id}?scope=one`, { title: 'Dalış' }).fails('invalid_request');
-    await ayse.patch(`/events/${id}${only('one', '03-10 17:00')}`, { title: 'Dalış' }).fails('not_found');
+    await ayse.patch(`/events/${id}${only('one', '03-10')}`, { title: 'Dalış' }).fails('not_found');
   });
 
   test('this and the following: what was before stays, and sending it twice cuts only once', async () => {
     const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
     const { id } = await ayse.post('/events', swimming({ memberIds: [can.id] }));
-    await ayse.patch(`/events/${id}${only('one', '03-23 17:00')}`, { notes: 'Bone unutma' });
+    await ayse.patch(`/events/${id}${only('one', '03-23')}`, { notes: 'Bone unutma' });
     kit.clear();
     const change = { id: randomUUID(), startsAt: istanbul('03-16 18:30'), endsAt: istanbul('03-16 19:30') };
-    const path = `/events/${id}${only('following', '03-16 17:00')}`;
+    const path = `/events/${id}${only('following', '03-16')}`;
     const made = await ayse.patch(path, change);
-    expect(made).toMatchObject({ id: change.id, occurrence: istanbul('03-16 18:30'), createdBy: ayse.id });
+    expect(made).toMatchObject({ id: change.id, occurrence: '2027-03-16', createdBy: ayse.id });
     expect(await ayse.patch(path, change)).toMatchObject({ id: change.id });
     expect(await days(ayse)).toEqual([
       '03-02 17:00 Yüzme',
@@ -264,8 +263,8 @@ describe('changing one that repeats', () => {
   test('this and the following, from the first one on, is the whole event', async () => {
     const { ayse } = await kit.family({ members: { ayse: 'owner' } });
     const { id } = await ayse.post('/events', swimming());
-    await ayse.delete(`/events/${id}${only('one', '03-02 17:00')}`);
-    const changed = await ayse.patch(`/events/${id}${only('following', '03-09 17:00')}`, { title: 'Dalış' });
+    await ayse.delete(`/events/${id}${only('one', '03-02')}`);
+    const changed = await ayse.patch(`/events/${id}${only('following', '03-09')}`, { title: 'Dalış' });
     expect(changed.id).toBe(id);
     expect(await days(ayse, '2027-03-01', '2027-03-16')).toEqual(['03-09 17:00 Dalış', '03-16 17:00 Dalış']);
   });
@@ -273,15 +272,15 @@ describe('changing one that repeats', () => {
   test('all: the times are those of the one that was looked at, and what was special stays', async () => {
     const { ayse } = await kit.family({ members: { ayse: 'owner' } });
     const { id } = await ayse.post('/events', swimming());
-    await ayse.delete(`/events/${id}${only('one', '03-09 17:00')}`);
-    await ayse.patch(`/events/${id}${only('one', '03-23 17:00')}`, { title: 'Yüzme yarışı' });
+    await ayse.delete(`/events/${id}${only('one', '03-09')}`);
+    await ayse.patch(`/events/${id}${only('one', '03-23')}`, { title: 'Yüzme yarışı' });
     // From Tuesday to Wednesday, seen from the third one.
-    const changed = await ayse.patch(`/events/${id}${only('all', '03-16 17:00')}`, {
+    const changed = await ayse.patch(`/events/${id}${only('all', '03-16')}`, {
       startsAt: istanbul('03-17 17:30'),
       endsAt: istanbul('03-17 18:30'),
       place: 'Kapalı havuz',
     });
-    expect(changed).toMatchObject({ id, occurrence: istanbul('03-17 17:30') });
+    expect(changed).toMatchObject({ id, occurrence: '2027-03-17' });
     expect(await days(ayse)).toEqual([
       '03-03 17:30 Yüzme',
       '03-17 17:30 Yüzme',
@@ -297,7 +296,7 @@ describe('changing one that repeats', () => {
   test('all, sent twice because the answer got lost, moves it once', async () => {
     const { ayse } = await kit.family({ members: { ayse: 'owner' } });
     const { id } = await ayse.post('/events', swimming());
-    const path = `/events/${id}${only('all', '03-09 17:00')}`;
+    const path = `/events/${id}${only('all', '03-09')}`;
     const body = { id: randomUUID(), startsAt: istanbul('03-16 17:00') };
     await ayse.patch(path, body);
     await ayse.patch(path, body);
@@ -307,7 +306,7 @@ describe('changing one that repeats', () => {
   test('a new rhythm, an end, and no repetition any more', async () => {
     const { ayse } = await kit.family({ members: { ayse: 'owner' } });
     const { id } = await ayse.post('/events', swimming());
-    const path = `/events/${id}${only('all', '03-09 17:00')}`;
+    const path = `/events/${id}${only('all', '03-09')}`;
     await ayse.patch(path, { repeat: { every: 'day', until: '2027-03-01' } }).fails('invalid_request');
     await ayse.patch(path, { repeat: { every: 'day', until: '2027-03-11' } });
     expect((await days(ayse)).map((line) => line.slice(3, 5)).join(' ')).toBe(
@@ -316,7 +315,7 @@ describe('changing one that repeats', () => {
     // It may even end before the day that was looked at. Then there is only the event as a whole to show.
     const shorter = await ayse.patch(path, { repeat: { every: 'day', until: '2027-03-04' } });
     expect(shorter.occurrence).toBeNull();
-    const last = `/events/${id}${only('all', '03-03 17:00')}`;
+    const last = `/events/${id}${only('all', '03-03')}`;
     await ayse.patch(last, { repeat: { every: 'none' } });
     expect(await days(ayse)).toEqual(['03-03 17:00 Yüzme']);
   });
@@ -326,19 +325,20 @@ describe('changing one that repeats', () => {
     const { id } = await ayse.post('/events', swimming({ memberIds: [can.id] }));
     kit.clear();
     for (let twice = 0; twice < 2; twice += 1) {
-      await ayse.delete(`/events/${id}${only('one', '03-09 17:00')}`);
-      await ayse.delete(`/events/${id}${only('following', '03-23 17:00')}`);
+      await ayse.delete(`/events/${id}${only('one', '03-09')}`);
+      await ayse.delete(`/events/${id}${only('following', '03-23')}`);
     }
     expect(await days(ayse)).toEqual(['03-02 17:00 Yüzme', '03-16 17:00 Yüzme']);
     expect(texts(can)).toEqual([
       'Yüzme: iptal | 9 Mart Salı 17:00 · Ayşe sildi',
       'Yüzme: iptal | 23 Mart Salı 17:00 · her hafta · Ayşe sildi',
     ]);
-    await ayse.get(`/events/${id}`, { occurrence: istanbul('03-09 17:00') }).fails('not_found');
+    expect(kit.pushes(can)[0]?.notify?.link).toBe('/calendar/2027-03-09');
+    await ayse.get(`/events/${id}`, { occurrence: '2027-03-09' }).fails('not_found');
 
     // With the last occurrence the event is gone too.
-    await ayse.delete(`/events/${id}${only('one', '03-02 17:00')}`);
-    await ayse.delete(`/events/${id}${only('one', '03-16 17:00')}`);
+    await ayse.delete(`/events/${id}${only('one', '03-02')}`);
+    await ayse.delete(`/events/${id}${only('one', '03-16')}`);
     await ayse.get(`/events/${id}`).fails('not_found');
     await ayse.delete(`/events/${id}`);
     await ayse.delete(`/events/${randomUUID()}`).fails('not_found');
@@ -442,14 +442,14 @@ describe('who may change it', () => {
       'Bunu yalnızca ekleyen, katılanlar, yöneticiler ve bakıcılar değiştirebilir.',
     );
     await zeynep.delete(path).fails('forbidden');
-    await zeynep.patch(path + only('one', '03-09 17:00'), { title: 'Benim' }).fails('forbidden');
+    await zeynep.patch(path + only('one', '03-09'), { title: 'Benim' }).fails('forbidden');
     for (const [i, allowed] of [mehmet, nermin, ayse, elif].entries()) {
       expect((await allowed.patch(path, { title: `Yüzme ${i}` })).title).toBe(`Yüzme ${i}`);
     }
     // Whoever takes part in one of them may change this one, not the others.
-    await ayse.patch(path + only('one', '03-09 17:00'), { memberIds: [zeynep.id] });
-    await zeynep.patch(path + only('one', '03-09 17:00'), { place: 'Moda' });
-    await zeynep.patch(path + only('one', '03-16 17:00'), { place: 'Moda' }).fails('forbidden');
+    await ayse.patch(path + only('one', '03-09'), { memberIds: [zeynep.id] });
+    await zeynep.patch(path + only('one', '03-09'), { place: 'Moda' });
+    await zeynep.patch(path + only('one', '03-16'), { place: 'Moda' }).fails('forbidden');
   });
 
   test('another family finds nothing', async () => {

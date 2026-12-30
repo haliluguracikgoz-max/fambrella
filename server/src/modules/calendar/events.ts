@@ -4,7 +4,7 @@ import { and, eq, gte, isNull, lte, ne, or } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
-import { addDays, daysBetween, localDay } from '../../core/time.ts';
+import { addDays, daysBetween } from '../../core/time.ts';
 import { events } from '../../db/schema/index.ts';
 import { cancelOne, contentOn, cutBefore, edit, isEmpty, type Edit, type Scope } from './edit.ts';
 import { announce, glimpse } from './news.ts';
@@ -45,9 +45,8 @@ const edges = (when: When) =>
 function view(event: CalendarEvent, day: string | null): EventView {
   const { id, createdBy, series, own } = event;
   const first = day ?? firstDay(series, new Map());
-  const usual = first === null ? null : regular(series, first);
-  const when = day === null ? usual : occurrenceOn(series, own, day)?.when;
-  if (!usual || !when) throw new AppError('not_found');
+  const when = day === null ? regular(series, first ?? '') : occurrenceOn(series, own, day)?.when;
+  if (!when) throw new AppError('not_found');
   return {
     id,
     ...contentOn(event, day),
@@ -56,7 +55,7 @@ function view(event: CalendarEvent, day: string | null): EventView {
     timezone: series.timezone,
     repeat: { every: series.every, until: series.until },
     createdBy,
-    occurrence: day === null ? null : edges(usual).startsAt,
+    occurrence: day,
   };
 }
 
@@ -88,19 +87,15 @@ async function find(ctx: Ctx, me: Member, id: string): Promise<CalendarEvent> {
   return event;
 }
 
-const dayOf = ({ series }: CalendarEvent, occurrence: Date | string) =>
-  typeof occurrence === 'string' ? occurrence : localDay(occurrence, series.timezone);
-
 export async function eventOf(
   ctx: Ctx,
   me: Member,
   id: string,
-  occurrence: Date | string | undefined,
+  occurrence: string | undefined,
 ): Promise<EventView> {
   const event = await find(ctx, me, id);
   if (event.deleted) throw new AppError('not_found');
-  if (occurrence === undefined) return view(event, null);
-  if (occurrence !== 'next') return view(event, dayOf(event, occurrence));
+  if (occurrence !== 'next') return view(event, occurrence ?? null);
   return view(event, nearest(event.series, event.own, ctx.clock.now())?.day ?? null);
 }
 
@@ -185,8 +180,8 @@ function requireEditor(ctx: Ctx, me: Member, event: CalendarEvent, day: string |
 }
 
 /** What a request is about. Something that does not repeat is always meant as a whole. */
-function meant(event: CalendarEvent, { scope, occurrence }: Which): { scope: Scope; day: string | null } {
-  const day = occurrence === undefined ? null : dayOf(event, occurrence);
+function meant(event: CalendarEvent, which: Which): { scope: Scope; day: string | null } {
+  const { scope, occurrence: day = null } = which;
   if (event.series.every === 'none') return { scope: 'all', day };
   if (scope !== 'all' && day === null) throw confusing('occurrence');
   return { scope, day };

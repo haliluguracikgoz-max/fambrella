@@ -22,8 +22,8 @@ export const EventView = z.object({
   tellClose: z.boolean(),
   repeat: z.object({ every: z.enum(REPEATS), until: Day.nullable() }),
   createdBy: Id.nullable(),
-  /** The start this occurrence originally had, and null for the event as a whole. */
-  occurrence: Start.nullable(),
+  /** The day on which this occurrence normally begins, which is its name. Null for the event as a whole. */
+  occurrence: Day.nullable(),
 });
 export type EventView = z.output<typeof EventView>;
 
@@ -56,11 +56,11 @@ export type EventEdit = z.output<typeof EventEdit>;
 
 export const Period = z.object({ from: Day, to: Day });
 
-/** Which occurrences are meant. `occurrence` is the start the one the person looks at originally had. */
+/** Which occurrences are meant. `occurrence` is the one the person looks at. */
 export const Which = z.object({
   scope: z.enum(['one', 'following', 'all']).default('all'),
-  occurrence: Start.optional(),
+  occurrence: Day.optional(),
 });
 export type Which = z.output<typeof Which>;
 
-export const Looking = z.object({ occurrence: z.union([Start, z.literal('next')]).optional() });
+export const Looking = z.object({ occurrence: z.union([Day, z.literal('next')]).optional() });

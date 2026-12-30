@@ -6,7 +6,7 @@ import type { FeedTypes } from '../../core/feed.ts';
 import { contentOn } from './edit.ts';
 import { nearest, occurrenceOn, type Every, type When } from './repeat.ts';
 import type { CalendarEvent, Content } from './store.ts';
-import { linkTo, REPEAT_TEXT, writeWhen } from './wording.ts';
+import { linkTo, linkToDay, REPEAT_TEXT, writeWhen } from './wording.ts';
 
 /** What people are told about. */
 export interface Glimpse {
@@ -92,7 +92,7 @@ async function tellPeople(
         title: heading,
         body: lines.filter((line) => line !== null).join(' · '),
         tag: `event:${id}`,
-        link: after ? linkTo(after.event, after.day) : '/calendar',
+        link: after ? linkTo(after.event, after.day) : linkToDay(seen.when, receiver.timezone),
         data: { eventId: id },
         pref: 'calendar',
       });
