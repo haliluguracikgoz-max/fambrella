@@ -17,10 +17,10 @@ const rows = (k, list, from = 60) => list.filter(Boolean).join(k.hair(from));
 
 const menu = (k, { health = true } = {}) => {
   const { t } = k;
-  const row = (glyph, title, value, warn) => k.row({ glyph, title, trail: value ? `<span class="caption num" style="color:var(--${warn ? 'warn' : 'ink-soft'})">${value}</span>` : '' });
+  const row = (glyph, title, value, warn) => k.row({ glyph, title, value: value && warn ? `<span style="color:var(--warn)">${value}</span>` : value });
   return `${k.statusbar('14:05')}<div class="page"><div class="scroll">
-    <a data-tap style="display:flex;align-items:center;gap:12px;padding:20px 20px 20px"><span style="flex:1;min-width:0"><h1 class="title">Bizimkiler</h1><span class="body soft">${t('6 kişi', '6 people')}</span></span>${k.stack(['mehmet', 'zeynep', 'can', 'nermin', 'kemal'], { size: 36 })}</a>
-    ${rows(k, [row('mapPin', t('Konum paylaşımı', 'Location sharing'), t('Seni 4 kişi görüyor', '4 people see you')), row('houseLine', t('Yerler', 'Places')), row('calendarBlank', t('Takvim', 'Calendar')), row('listChecks', t('Listeler', 'Lists')), row('clockCounterClockwise', t('Akış', 'Activity'))])}${gap}
+    <a data-tap style="display:flex;align-items:center;gap:12px;padding:20px 20px 20px"><span style="flex:1;min-width:0"><h1 class="title">Bizimkiler</h1><span class="body soft">${t(`${k.many ? 12 : 6} kişi`, '6 people')}</span></span>${k.stack(['mehmet', 'zeynep', 'can', 'nermin', 'kemal'], { size: 36 })}</a>
+    ${rows(k, [row('mapPin', t('Konum paylaşımı', 'Location sharing'), t(`Seni ${k.many ? 10 : 4} kişi görüyor`, '4 people see you')), row('houseLine', t('Yerler', 'Places')), row('calendarBlank', t('Takvim', 'Calendar')), row('listChecks', t('Listeler', 'Lists')), row('clockCounterClockwise', t('Akış', 'Activity'))])}${gap}
     ${rows(k, [row('shieldCheck', t('Koruma durumu', 'Protection status'), t('2 ayar eksik', '2 settings missing'), true), row('lifebuoy', t('Güvenlik', 'Safety')), health && row('pill', t('İlaçlar', 'Medicines')), health && row('identificationCard', t('Sağlık kartı', 'Health card'))])}${gap}
     ${rows(k, [row('gearSix', t('Ayarlar', 'Settings')), row('sparkle', 'Fambrella Plus'), row('question', t('Yardım', 'Help'))])}
   </div>${k.tabs('menu')}</div>${k.gesture()}`;
@@ -49,7 +49,7 @@ const who = (k, { minor = false } = {}) => {
       ${k.choice(t('Aile büyüğü', 'Elder'), { sub: t('Güvenlik ayarlarında yöneticiler yardım eder', 'Admins help with the safety settings') })}
       ${k.choice(t('13–17 yaş', 'Aged 13–17'), { on: minor, sub: t('Güvenlik ayarlarını yöneticilerle birlikte yapar', 'Sets the safety settings together with the admins') })}
       ${k.choice(t('Bakıcı', 'Caregiver'), { sub: t('İlaçlara bakar, konumlar kapalı başlar', 'Looks after medicines, locations start switched off') })}`,
-    bottom: (minor ? `<div data-tap style="display:flex;align-items:center;gap:16px;min-height:56px;margin-bottom:4px"><span class="body" style="flex:1">${t('Annesi, babası veya vasisiyim.', 'I am the parent or guardian.')}</span>${k.check(false)}</div>` : '') + k.button(t('Daveti hazırla', 'Prepare the invitation'), { kind: minor ? 'off' : '' }),
+    bottom: (minor ? `<div data-tap style="display:flex;align-items:center;gap:16px;min-height:56px;padding-bottom:12px"><span class="body" style="flex:1">${t('Annesi, babası veya vasisiyim.', 'I am the parent or guardian.')}</span>${k.check(false)}</div>` : '') + k.button(t('Daveti hazırla', 'Prepare the invitation'), { kind: minor ? 'off' : '' }),
   });
 };
 
@@ -65,7 +65,7 @@ const invite = (k) => {
 
 const person = (k) => {
   const { t } = k;
-  const r = (glyph, title, value, trail) => k.row({ glyph, title, value, trail });
+  const r = (glyph, title, value, faces) => k.row({ glyph, title, value, faces });
   return k.page({
     title: k.name('nermin'), sub: t('Aile büyüğü, annen', 'Elder, your mother'), end: `<span data-tap>${k.avatar('nermin', { size: 60 })}</span>`, actions: k.iconButton('dotsThree'),
     body: `${rows(k, [r('phone', '<span class="ltr num">+90 555 000 00 05</span>'), r('usersThree', t('Yakınları', 'Close contacts'), '', k.stack(['ayse', 'mehmet'], { size: 32 })), r('addressBook', t('Acil durum kişileri', 'Emergency contacts'), '2')])}${gap}

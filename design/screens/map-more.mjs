@@ -70,7 +70,7 @@ const battery = (k, p) => `${k.t('Pil', 'Battery', 'البطارية')} ${k.lang
 const low = (k, p) => `<span style="color:var(--warn)">${battery(k, p)}</span>`;
 
 const sheet = (inside, height) => `<section class="sheet on-map" style="${height ? `height:${height}px;` : ''}position:relative;z-index:10;overflow:hidden"><div class="handle"></div>${inside}</section>`;
-const personHead = (k, title, line, { close = true } = {}) => `<header class="person-head"><div class="words"><h1 class="title">${title}</h1>${line ? `<p class="body soft num">${line}</p>` : ''}</div>${close ? k.iconButton('x') : ''}</header>`;
+const personHead = (k, title, line, { close = true } = {}) => `<header class="person-head"${close ? '' : ' style="padding-inline-end:20px"'}><div class="words"><h1 class="title">${title}</h1>${line ? `<p class="body soft num">${line}</p>` : ''}</div>${close ? k.iconButton('x') : ''}</header>`;
 const act = ({ t }) => ({
   ask: ['handWaving', t('Nasılsın?', 'How are you?', 'كيف حالك؟')], write: ['chatCircle', t('Mesaj', 'Message', 'رسالة')], call: ['phone', t('Ara', 'Call', 'اتصال')],
   way: ['navigationArrow', t('Yol tarifi', 'Directions', 'الطريق')], siren: ['siren', t('Siren', 'Siren', 'صفّارة')],
@@ -84,8 +84,8 @@ const list = (k, rows) => rows.join(k.hair(76));
 
 const wholeFamily = (k, { without = [], shift = [0, 0] } = {}) => {
   const s = spots('family'), at = (id) => { const [x, y] = s[id] ?? [180, 300]; return [x + shift[0], y + shift[1]]; };
-  const near = ['zeynep', 'can', 'ayse'].filter((w) => !without.includes(w)), elders = ['nermin', 'kemal'].filter((w) => !without.includes(w));
-  return mapWith(k.map('family', without.includes('mehmet') ? [] : [{ who: 'mehmet' }], { shift }), `${together(k, elders, at('elders'))}${together(k, near, at('kadikoy'))}`);
+  const near = [...(k.many ? ['elif', 'max'] : []), 'zeynep', 'can', 'ayse'].filter((w) => !without.includes(w)), elders = [...(k.many ? ['uroma'] : []), 'nermin', 'kemal'].filter((w) => !without.includes(w));
+  return mapWith(k.map('family', without.includes('mehmet') ? [] : [{ who: 'mehmet' }], { shift }), `${together(k, elders, at('elders'))}${together(k, near, at('kadikoy'))}${k.many ? `${together(k, ['selin', 'burak'], [300 + shift[0], 330 + shift[1]])}${k.marker('hasan', { x: 44 + shift[0], y: 306 + shift[1] })}` : ''}`);
 };
 
 const everybody = (k) => {
@@ -99,6 +99,7 @@ const everybody = (k) => {
       member(k, 'can', t('Can okulda', 'Can is at school'), since(5)),
       member(k, 'nermin', t('Nermin evde', 'Nermin is at home'), `${t('Dünden beri', 'Since yesterday')} · ${low(k, 12)}`),
       member(k, 'kemal', t('Kemal evde', 'Kemal is at home'), since(2)),
+      ...(k.many ? [member(k, 'selin', 'Selin işte', since(3)), member(k, 'burak', 'Burak yolda', since(1))] : []),
     ]), 288),
   });
 };
@@ -142,7 +143,7 @@ const protectionOff = (k) => {
   return home(k, {
     map: mapWith(k.map('kemal'), pale(k, 'kemal', spots('kemal').kemal ?? [180, 260])), canopy: k.canopy(everyone({ kemal: 'paused' }), { lit: 'kemal' }),
     sheetHtml: sheet(`${personHead(k, k.name('kemal'), t('Koruma kapalı, 2 saattir', 'Protection off, for 2 hr'))}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px 20px 0">${k.button(t('Ara', 'Call'), { glyph: 'phone' })}${k.button(t('Mesaj', 'Message'), { kind: 'outline', glyph: 'chatCircle' })}</div>
+      <div class="two" style="padding:20px 20px 0">${k.button(t('Ara', 'Call'), { glyph: 'phone' })}${k.button(t('Mesaj', 'Message'), { kind: 'outline', glyph: 'chatCircle' })}</div>
       <p class="body soft" style="padding:16px 20px 0">${t('Siren ve “Nasılsın?” şu an ona ulaşmaz. SOS’u yine çalışır.', 'Siren and “How are you?” do not get through now. Kemal’s SOS still works.')}</p>
       <div style="padding:24px 20px 4px"><h2 class="heading">${t('Bugün', 'Today')}</h2></div>
       ${[{ when: '12:06', what: t('Koruma kapatıldı', 'Protection switched off'), quiet: true }, { when: '11:32', what: 'Fethi Paşa Korusu' }].map(timeRow).join('')}`, 358),
@@ -171,9 +172,9 @@ const sharing = (k) => {
   const { t } = k;
   const row = (who, sub, on = true, state) => k.row({ lead: k.avatar(who, { size: 44, state }), title: k.name(who), sub, trail: k.toggle(on) });
   return `${k.statusbar()}<div class="page"><div class="bar">${k.iconButton('arrowLeft')}</div><div class="scroll">
-    <header style="display:flex;gap:16px;padding:4px 20px 20px"><div style="flex:1"><h1 class="title">${t('Seni 4 kişi görüyor', '4 people see you')}</h1><p class="body soft" style="margin-top:4px">${t('Sen de onları görüyorsun', 'And you see them')}</p></div><span style="padding-top:calc((32px*var(--s) - 30px)/2)">${k.toggle(true)}</span></header>
+    <header style="display:flex;gap:16px;padding:4px 20px 20px"><div style="flex:1"><h1 class="title">${t(`Seni ${k.many ? 10 : 4} kişi görüyor`, '4 people see you')}</h1><p class="body soft" style="margin-top:4px">${t('Sen de onları görüyorsun', 'And you see them')}</p></div><span style="padding-top:calc((32px*var(--s) - 30px)/2)">${k.toggle(true)}</span></header>
     ${[row('mehmet', t('Tam konum', 'Exact location')), row('zeynep', t('Tam konum', 'Exact location')), row('can', t('Tam konum', 'Exact location')),
-      row('nermin', t('Yaklaşık, akşama kadar', 'Approximate, until tonight'))].join(k.hair(76))}
+      row('nermin', t('Yaklaşık, akşama kadar', 'Approximate, until tonight')), ...(k.many ? ['selin', 'burak', 'elif', 'hasan', 'max', 'uroma'].map((who) => row(who, t('Tam konum', 'Exact location'))) : [])].join(k.hair(76))}
     <div style="padding-top:24px">${row('kemal', t('Konumunu kapattı', 'Switched off their location'), true, 'hidden')}</div>
     <p class="caption soft" style="padding:20px">${t('SOS’ta hepsi yerini görür, kapalı olanlar da', 'In an SOS they all see you, even those switched off')}</p>
   </div></div>${k.gesture()}`;

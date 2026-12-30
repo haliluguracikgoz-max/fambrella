@@ -9,7 +9,7 @@ export const views = {
 
 export const css = `${emergency}
 .faces { display: flex; gap: 8px; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px; }
+.two { padding: 0 20px; }
 .quickrow { display: flex; gap: 8px; padding: 0 20px; overflow: hidden; align-self: stretch; }
 .legend { display: grid; grid-template-columns: 76px 1fr; gap: 6px 12px; padding: 10px 20px 0; align-items: center; }
 .legend > span { display: flex; gap: 4px; justify-content: flex-end; color: var(--ink-soft); }
