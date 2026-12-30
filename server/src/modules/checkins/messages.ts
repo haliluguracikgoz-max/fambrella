@@ -1,0 +1,232 @@
+import type { Member } from '../../core/access.ts';
+import type { AlarmText } from '../../core/alarms.ts';
+import type { Ctx } from '../../core/ctx.ts';
+import type { Text } from '../../core/i18n.ts';
+import type { Button } from '../../core/notify.ts';
+import { localDay, plus } from '../../core/time.ts';
+import { BUTTONS_LIVE, isReachable, lastWords, mayRing, tags, type Question } from './questions.ts';
+
+/** Everything people read on their phones about a question. */
+
+const link = ({ id }: Question) => `/checkins/${id}`;
+const minutesSince = (then: Date, now: Date) => Math.round((now.getTime() - then.getTime()) / 60_000);
+/** A button that was pressed without internet can arrive hours later. Then the time says so. */
+const isLate = (at: Date, now: Date) => at < plus(now, '-5m');
+
+/** Puts the question on the devices of the person, or puts it there again. */
+export async function sendQuestion(ctx: Ctx, question: Question, person: Member): Promise<void> {
+  const [first] = question.askers;
+  const loud = question.step >= 2 && (await mayRing(ctx, question, person));
+  const payload = { checkinId: question.id };
+  await ctx.notify({
+    type: 'checkin.ask',
+    familyId: question.familyId,
+    to: [person.id],
+    // Without a face it is the umbrella that asks. Whoever asks does it on purpose, also from a silent SOS.
+    ...(first && { about: first.memberId, evenFrozen: true }),
+    priority: loud ? 'critical' : 'high',
+    channel: 'checkin',
+    title: { key: 'checkins.areYouOk' },
+    body: await whoAsks(ctx, question, person),
+    tag: tags.ask(question.id),
+    link: link(question),
+    buttons: [
+      { id: 'ok', label: { key: 'checkins.ok' }, action: 'checkin.ok', payload },
+      { id: 'help', label: { key: 'checkins.help' }, action: 'checkin.help', payload },
+    ],
+    data: (receiver) => ({
+      ...payload,
+      level: loud ? 2 : 1,
+      okToken: ctx.actions.token(receiver.id, 'checkin.ok', payload, BUTTONS_LIVE),
+      helpToken: ctx.actions.token(receiver.id, 'checkin.help', payload, BUTTONS_LIVE),
+    }),
+    ttl: BUTTONS_LIVE,
+    listed: question.step === 1,
+  });
+}
+
+async function whoAsks(ctx: Ctx, question: Question, person: Member): Promise<Text> {
+  const now = ctx.clock.now();
+  const [first, second] = question.askers;
+  if (!first) return why(question, person, now, 'you');
+
+  const family = await ctx.access.family(question.familyId);
+  const nameOf = (id?: string) => family.find((member) => member.id === id)?.displayName ?? '';
+  const names = { name: nameOf(first.memberId), other: nameOf(second?.memberId) };
+  const count = question.askers.length - 1;
+  const how = count === 0 ? 'One' : count === 1 ? 'Two' : 'More';
+  const minutes = minutesSince(first.at, now);
+  if (question.step >= 2 && minutes > 0) {
+    return { key: `checkins.waits${how}`, params: { ...names, count, minutes } };
+  }
+  const words = how === 'One' ? await lastWords(ctx, question, person.id) : null;
+  return words?.note
+    ? { key: 'checkins.asksNote', params: { ...names, note: words.note } }
+    : { key: `checkins.asks${how}`, params: { ...names, count } };
+}
+
+/** Why the server asks by itself, for the person or for the others. */
+function why({ cause, quietSince }: Question, person: Member, now: Date, to: 'you' | 'them'): Text {
+  if (cause === 'trip_late') return { key: to === 'you' ? 'checkins.lateYou' : 'checkins.lateThem' };
+  const isToday = quietSince && localDay(quietSince, person.timezone) === localDay(now, person.timezone);
+  return isToday
+    ? { key: 'checkins.quietSince', params: { time: { time: quietSince } } }
+    : { key: 'checkins.quietToday' };
+}
+
+const callButton = ({ phone }: Member): Button[] =>
+  phone ? [{ id: 'call', label: { key: 'checkins.call' }, call: phone }] : [];
+
+/** Nobody answers. `isWider`: others were told before, and none of them could be reached. */
+export function unanswered(
+  question: Question,
+  person: Member,
+  { now, reachable, isWider = false }: { now: Date; reachable: boolean; isWider?: boolean },
+): Extract<AlarmText, { type: 'checkin.unanswered' }> {
+  const isLast = question.step === 4;
+  const params = { minutes: minutesSince(question.askedAt, now) };
+  const title = reachable
+    ? isLast
+      ? 'checkins.stillSilent'
+      : 'checkins.silent'
+    : isLast
+      ? 'checkins.stillUnreachable'
+      : 'checkins.unreachable';
+  const body = (): Text => {
+    if (isWider) return { key: 'checkins.nobodyReached', params };
+    if (!reachable) return { key: 'checkins.phoneOff', params };
+    // Why the server asked is for those who hear first. A trip, for example, is a matter of its followers.
+    if (isLast || question.askers.length > 0) return { key: 'checkins.noAnswer', params };
+    return { key: 'checkins.noAnswerEither', params: { why: why(question, person, now, 'them') } };
+  };
+  return {
+    type: 'checkin.unanswered',
+    priority: 'high',
+    channel: 'checkin',
+    title: { key: title, params: { name: person.displayName } },
+    body: body(),
+    tag: tags.news(question.id),
+    link: link(question),
+    buttons: [
+      ...callButton(person),
+      {
+        id: 'settle',
+        label: { key: 'checkins.settle' },
+        action: 'checkin.settle',
+        payload: { checkinId: question.id },
+      },
+    ],
+    data: { checkinId: question.id, memberId: person.id },
+  };
+}
+
+/** "Yardım lazım". The wider circle reads only whose alarm it is; the note is on the page of the question. */
+export function helpWanted(
+  question: Question,
+  person: Member,
+  { now, isWider }: { now: Date; isWider: boolean },
+): Extract<AlarmText, { type: 'checkin.help' }> {
+  const { answerNote: note, endedAt: time = now } = question;
+  const body = (): Text => {
+    if (isWider) return { key: 'checkins.helpWider' };
+    if (note) return { key: 'checkins.quote', params: { note } };
+    return time && isLate(time, now)
+      ? { key: 'checkins.helpAt', params: { time: { time } } }
+      : { key: 'checkins.helpNow' };
+  };
+  return {
+    type: 'checkin.help',
+    priority: 'critical',
+    channel: 'checkin',
+    title: { key: 'checkins.helpTitle', params: { name: person.displayName } },
+    body: body(),
+    tag: tags.help(question),
+    link: link(question),
+    buttons: callButton(person),
+    data: { checkinId: question.id, memberId: person.id },
+  };
+}
+
+/** "İyiyim", in the words of the person if there are any. */
+export function saysOk(
+  person: Member,
+  { note, at, now }: { note: string | null; at: Date; now: Date },
+): { title: Text; body: Text } {
+  return {
+    title: { key: 'checkins.okTitle', params: { name: person.displayName } },
+    body: note
+      ? { key: 'checkins.quote', params: { note } }
+      : isLate(at, now)
+        ? { key: 'checkins.okAt', params: { time: { time: at } } }
+        : { key: 'checkins.okNow' },
+  };
+}
+
+/** How it ended, for those who waited. `by` closed it although the person has not answered. */
+export async function tellEnd(
+  ctx: Ctx,
+  question: Question,
+  person: Member,
+  to: string[],
+  by?: Member,
+): Promise<void> {
+  const { endedBy, endedAt, answerNote } = question;
+  const now = ctx.clock.now();
+  const params = { name: person.displayName, by: by?.displayName ?? '' };
+  const words = async (): Promise<{ title: Text; body: Text }> => {
+    switch (endedBy) {
+      case 'activity':
+        return { title: { key: 'checkins.usedPhone', params }, body: { key: 'checkins.closed' } };
+      case 'arrival':
+        return { title: { key: 'checkins.arrived', params }, body: { key: 'checkins.closed' } };
+      case 'withdrawn':
+      case 'settled':
+        // Whoever closes it could be the danger, so it always says what is still open.
+        return {
+          title: { key: `checkins.${endedBy}`, params },
+          body: {
+            key: (await isReachable(ctx, person)) ? 'checkins.notAnswered' : 'checkins.notReached',
+            params,
+          },
+        };
+      default:
+        return saysOk(person, { note: answerNote, at: endedAt ?? now, now });
+    }
+  };
+  await ctx.notify({
+    type: 'checkin.over',
+    familyId: question.familyId,
+    to: to.filter((id) => id !== person.id && id !== by?.id),
+    about: person.id,
+    evenFrozen: true,
+    priority: 'high',
+    channel: 'checkin',
+    ...(await words()),
+    tag: tags.news(question.id),
+    link: link(question),
+    data: { checkinId: question.id, memberId: person.id },
+  });
+}
+
+/** An "İyiyim" nobody asked for. `once` is the same for a press that arrives twice. */
+export async function tellOk(
+  ctx: Ctx,
+  person: Member,
+  to: string[],
+  said: { note: string | null; at: Date; once: string },
+): Promise<void> {
+  await ctx.notify({
+    type: 'checkin.ok',
+    familyId: person.familyId,
+    to,
+    about: person.id,
+    evenFrozen: true,
+    channel: 'checkin',
+    ...saysOk(person, { ...said, now: ctx.clock.now() }),
+    tag: `ok:${person.id}`,
+    link: `/member/${person.id}`,
+    pref: 'family',
+    once: said.once,
+    data: { memberId: person.id },
+  });
+}

@@ -1,0 +1,186 @@
+import type { Member } from '../../core/access.ts';
+import type { AlarmText } from '../../core/alarms.ts';
+import type { Ctx } from '../../core/ctx.ts';
+import type { Text } from '../../core/i18n.ts';
+import type { Button, Notification } from '../../core/notify.ts';
+import { plus } from '../../core/time.ts';
+import { whereIs, whereText } from '../sos/where.ts';
+import { chosenIds, tags, type Timer } from './timers.ts';
+
+/** Everything people read on their phones about a safety timer. */
+
+/** So much more time the button in the notification gives. */
+export const MORE_MIN = 15;
+/** Longer than a timer and its alert can last, for a phone whose press comes late. */
+const BUTTONS_LIVE = '48h';
+
+/** "Mehmet ve Nermin": who hears of it, in the words of the reader. */
+export async function whoHears(ctx: Ctx, timer: Timer): Promise<Text> {
+  const family = await ctx.access.family(timer.familyId);
+  const names = chosenIds(timer).flatMap(
+    (id) => family.find((member) => member.id === id)?.displayName ?? [],
+  );
+  const [name = '', other = ''] = names;
+  if (names.length === 0) return { key: 'timers.family' };
+  if (names.length === 1) return { key: 'timers.one', params: { name } };
+  if (names.length === 2) return { key: 'timers.two', params: { name, other } };
+  return { key: 'timers.more', params: { name, count: names.length - 1 } };
+}
+
+/** The same two buttons in the loud reminder, in the warning before it, and without internet. */
+export const buttons = ({ id: timerId, endsAt }: Timer) =>
+  [
+    { id: 'ok', label: { key: 'timers.ok' }, action: 'timer.ok', payload: { timerId } },
+    {
+      id: 'more',
+      label: { key: 'timers.moreTime', params: { minutes: MORE_MIN } },
+      action: 'timer.more',
+      payload: { timerId, endsAt: endsAt.toISOString() },
+    },
+  ] as const satisfies Button[];
+
+/** What the person reads when the time is up. */
+export async function due(ctx: Ctx, timer: Timer): Promise<{ title: Text; body: Text }> {
+  const who = await whoHears(ctx, timer);
+  return { title: { key: 'timers.dueTitle' }, body: { key: 'timers.dueBody', params: { who } } };
+}
+
+export async function tellDue(ctx: Ctx, timer: Timer): Promise<void> {
+  const { id: timerId, graceSec } = timer;
+  await ctx.notify({
+    type: 'timer.due',
+    familyId: timer.familyId,
+    to: [timer.memberId],
+    priority: 'critical',
+    channel: 'safety',
+    ...(await due(ctx, timer)),
+    tag: tags.due(timerId),
+    link: `/timers/${timerId}`,
+    ongoing: true,
+    buttons: [...buttons(timer)],
+    data: (me) => ({
+      timerId,
+      okToken: ctx.actions.token(me.id, 'timer.ok', { timerId }, BUTTONS_LIVE),
+      graceSec,
+      people: chosenIds(timer),
+    }),
+    ttl: BUTTONS_LIVE,
+    listed: false,
+  });
+}
+
+/** To the chosen people: everything that helps to find the person. */
+export async function alertText(
+  ctx: Ctx,
+  timer: Timer,
+  person: Member,
+  receiver: Member,
+): Promise<Extract<AlarmText, { type: 'timer.alert' }>> {
+  const { id: timerId, note, startedAt } = timer;
+  const { displayName: name, phone } = person;
+  // The grant is given, so all of them see the same exact point.
+  const { items } = await ctx.positions.current(receiver, [person]);
+  const point = items.find((item) => !item.approximate)?.point ?? null;
+  const place = whereText(await whereIs(ctx, person.familyId, point));
+  // Only what is known: that there is no answer, not that something has happened.
+  const what: Text = note
+    ? { key: 'timers.ranOutFor', params: { note } }
+    : { key: 'timers.ranOut' };
+  return {
+    type: 'timer.alert',
+    priority: 'critical',
+    channel: 'safety',
+    title: { key: 'timers.alertTitle', params: { name } },
+    body: place ? { key: 'timers.both', params: { first: what, second: place } } : what,
+    tag: tags.alert(timer),
+    link: `/timers/${timerId}`,
+    buttons: phone ? [{ id: 'call', label: { key: 'timers.call' }, call: phone }] : [],
+    data: (reader) => ({
+      timerId,
+      memberId: person.id,
+      name,
+      phone,
+      point,
+      place: place && ctx.t(reader, place.key, place.params),
+      startedAt,
+    }),
+  };
+}
+
+/** To everybody else: only whose timer it is, and that nobody could be reached. */
+export function widerText(timer: Timer, person: Member): Extract<AlarmText, { type: 'timer.alert' }> {
+  const { displayName: name, phone } = person;
+  return {
+    type: 'timer.alert',
+    priority: 'critical',
+    channel: 'safety',
+    title: { key: 'timers.alertTitle', params: { name } },
+    body: { key: 'timers.nobodyReached' },
+    tag: tags.alert(timer),
+    link: `/member/${person.id}`,
+    buttons: phone ? [{ id: 'call', label: { key: 'timers.call' }, call: phone }] : [],
+    data: {
+      timerId: timer.id,
+      memberId: person.id,
+      name,
+      phone,
+      point: null,
+      place: null,
+      startedAt: timer.startedAt,
+    },
+  };
+}
+
+type News = Pick<Notification, 'title' | 'body'>;
+
+/** To everybody who was alerted: something has changed. It replaces the alert. */
+async function tellNews(ctx: Ctx, timer: Timer, person: Member, to: string[], news: News): Promise<void> {
+  const chosen = chosenIds(timer);
+  for (const isChosen of [true, false]) {
+    await ctx.notify({
+      type: 'timer.over',
+      familyId: timer.familyId,
+      to: to.filter((id) => chosen.includes(id) === isChosen),
+      about: person.id,
+      evenFrozen: true,
+      priority: 'high',
+      channel: 'safety',
+      ...news,
+      tag: tags.alert(timer),
+      link: isChosen ? `/timers/${timer.id}` : `/member/${person.id}`,
+      data: { timerId: timer.id, memberId: person.id },
+    });
+    if (timer.status !== 'done') continue;
+    await ctx.feed.add({
+      type: 'timer.done',
+      familyId: timer.familyId,
+      actorId: person.id,
+      data: { timerId: timer.id, note: isChosen ? timer.note : null },
+      visibleTo: [
+        ...(isChosen ? [person.id] : []),
+        ...to.filter((id) => chosen.includes(id) === isChosen),
+      ],
+      evenFrozen: true,
+    });
+  }
+}
+
+export async function tellEnd(ctx: Ctx, timer: Timer, person: Member, to: string[], at: Date): Promise<void> {
+  const isLate = at < plus(ctx.clock.now(), '-5m');
+  await tellNews(ctx, timer, person, to, {
+    title: { key: 'timers.endTitle', params: { name: person.displayName } },
+    body: isLate ? { key: 'timers.endAt', params: { time: { time: at } } } : { key: 'timers.endNow' },
+  });
+}
+
+export const tellExtended = (ctx: Ctx, timer: Timer, person: Member, to: string[]): Promise<void> =>
+  tellNews(ctx, timer, person, to, {
+    title: { key: 'timers.endTitle', params: { name: person.displayName } },
+    body: { key: 'timers.extended', params: { time: { time: timer.endsAt } } },
+  });
+
+export const tellOver = (ctx: Ctx, timer: Timer, person: Member, to: string[]): Promise<void> =>
+  tellNews(ctx, timer, person, to, {
+    title: { key: 'timers.alertTitle', params: { name: person.displayName } },
+    body: { key: 'timers.overBody' },
+  });

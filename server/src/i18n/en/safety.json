@@ -1,1 +1,4 @@
-{}
+{
+  "hoursDoNotFit": "The time you chose is shorter than {hours, plural, one {# hour} other {# hours}}. Make it longer, or wait less.",
+  "stepsOutOfOrder": "First we ask again, then we tell the close contacts, and last the whole family. Choose the times in that order."
+}

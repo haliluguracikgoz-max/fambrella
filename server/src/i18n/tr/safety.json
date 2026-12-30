@@ -1,1 +1,4 @@
-{}
+{
+  "hoursDoNotFit": "Seçtiğin saatler {hours} saatten kısa. Aralığı uzat ya da süreyi kısalt.",
+  "stepsOutOfOrder": "Önce daha yüksek sesle sorulur, sonra yakınlar, en son bütün aile haber alır. Süreleri bu sıraya göre seç."
+}
