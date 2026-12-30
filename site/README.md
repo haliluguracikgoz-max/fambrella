@@ -140,7 +140,7 @@ The Turkish texts are binding; the translations say so at the top.
 
 ### What the app and the server must keep, because the texts promise it
 
-The texts follow `docs/` and the server as of commit 0095d861, where `docs/FEATURES.md` ("The subscription") and `docs/SCREENS.md` (`licence/…`) describe the subscription. `git diff 0095d861 -- docs server/src` shows what may have to be changed here since.
+The texts follow `docs/` and the server as of commit 559684f3, where `docs/FEATURES.md` ("The subscription") and `docs/SCREENS.md` (`licence/…`) describe the subscription. `git diff 559684f3 -- docs server/src` shows what may have to be changed here since.
 
 - Someone who shares with nobody is not located, except during an SOS, a trip or a safety timer they started. A trip ends by itself 3 hours after the expected arrival, an SOS after 12 hours.
 - Whoever sets up a family is 18 or older; people from 13 to 17 join by invitation, with the permission of a parent or guardian.
