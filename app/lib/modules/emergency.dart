@@ -29,8 +29,9 @@ Future<void> startSos(
 
 /// "Yardım lazım" as the answer to a question. Alarms the close contacts, and when they
 /// cannot be told this way it becomes an SOS and opens its page. The button waits for it,
-/// eight seconds at most.
-Future<void> callForHelp(
+/// eight seconds at most. True when the server has it, so that the page of the question
+/// can go on.
+Future<bool> callForHelp(
   BuildContext context,
   WidgetRef ref,
   String checkinId,
@@ -38,8 +39,10 @@ Future<void> callForHelp(
   final router = GoRouter.of(context);
   try {
     final sosId = await ref.read(checkinActionsProvider).callForHelp(checkinId);
-    if (sosId != null) unawaited(router.push(Links.sos(sosId)));
+    if (sosId == null) return true;
+    unawaited(router.push(Links.sos(sosId)));
   } on Exception {
     router.go(Links.emergency);
   }
+  return false;
 }

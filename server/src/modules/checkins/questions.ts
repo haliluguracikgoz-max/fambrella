@@ -62,6 +62,9 @@ export const tags = {
   news: (id: string) => `checkin:${id}:news`,
   /** Every call for help has its own, because who was reached is counted by tag. */
   help: ({ id, helps }: Pick<CheckinRow, 'id' | 'helps'>) => `checkin:${id}:help:${helps}`,
+  /** What whoever waits for news was told last. After "Yardım lazım" only that alarm counts. */
+  newest: (question: Pick<CheckinRow, 'id' | 'helps'>) =>
+    question.helps > 0 ? tags.help(question) : tags.news(question.id),
   /** The question a tag belongs to. */
   read: (tag: string) => /^checkin:([0-9a-f-]{36})(?::|$)/.exec(tag)?.[1],
 };
