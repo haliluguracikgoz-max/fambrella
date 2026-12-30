@@ -32,6 +32,8 @@ const LOCALE: Record<Lang, string> = {
 };
 
 export const isRightToLeft = (lang: Lang) => lang === 'ar';
+/** Between names and things in a row. Arabic has its own. */
+export const comma = (lang: Lang) => (isRightToLeft(lang) ? '، ' : ', ');
 
 /** Spanish says "e" instead of "y" before this sound: "Ana e Isabel", but "agua y hielo". */
 const SOUND_I = /^[^\p{L}\p{N}]*h?[iíİ](?![aeoáéó])/iu;

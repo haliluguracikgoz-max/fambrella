@@ -17,7 +17,7 @@
   "forElder": "{names}: {title}",
   "movedTitle": "{title}: new time",
   "newPlaceTitle": "{title}: new place",
-  "removedTitle": "{title}: cancelled",
+  "removedTitle": "{title}: removed from the calendar",
   "@notYours": "Somebody was taken off an event they took part in",
   "notYours": "You're no longer on it",
   "addedBy": "added by {name}",

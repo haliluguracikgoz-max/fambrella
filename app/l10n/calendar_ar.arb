@@ -23,7 +23,7 @@
   "calendarReminder": "التذكير",
   "calendarWhenRemind": "متى نذكّرك؟",
   "calendarRemindHour": "يصل التذكير الساعة {time}.",
-  "calendarBefore": "قبل الموعد: {time}",
+  "calendarBefore": "{time} قبل الموعد",
   "calendarAtStart": "عند البداية",
   "calendarSameDay": "في اليوم نفسه",
   "calendarTellClose": "إخبار المقرّبين أيضًا",
