@@ -1,0 +1,7 @@
+{
+  "@@locale": "pt",
+  "closeTitle": "{whose, select, mine{Quem avisamos primeiro se algo acontecer com você?} other{Quem avisamos primeiro se algo acontecer com {name}?}}",
+  "closeNobody": "Se ninguém for escolhido, avisamos primeiro uma pessoa adulta da família",
+  "closeOff": "{n, plural, one{{names}: o Fambrella está desativado no celular} other{{names}: o Fambrella está desativado nos celulares}}",
+  "closeInstead": "{who, select, family{Por isso, avisamos o resto da família} other{No momento, ninguém é avisado}}"
+}

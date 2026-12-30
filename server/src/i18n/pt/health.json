@@ -1,6 +1,6 @@
 {
   "askTitle": "{name} adicionou informações sobre a sua saúde",
-  "askBody": "Podemos guardar? Enquanto você não disser que sim, ninguém vê e nenhum lembrete chega.",
+  "askBody": "Podemos guardar? Enquanto você não disser que sim, só quem adicionou vê, e nenhum lembrete chega.",
   "yesTitle": "{name} aceitou",
   "yesBody": "As informações de saúde que você adicionou foram salvas.",
   "yesBodyMeds": "As informações de saúde que você adicionou foram salvas. Os lembretes dos remédios já começaram.",

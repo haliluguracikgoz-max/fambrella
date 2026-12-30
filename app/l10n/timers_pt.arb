@@ -25,7 +25,7 @@
   "timersNoAnswer": "{name} não responde",
   "timersTheyStarted": "Iniciou o temporizador",
   "timersLapsed": "Passaram 12 horas, o alerta foi encerrado",
-  "timersOkWaitsUntil": "{n, plural, one{Se a internet não voltar até as {time}, vamos avisar {names}} other{Se a internet não voltar até as {time}, vamos avisar {names}}}",
+  "timersOkWaitsUntil": "{n, plural, one{Se a internet não voltar até às {time}, vamos avisar {names}} other{Se a internet não voltar até às {time}, vamos avisar {names}}}",
   "timersToldOk": "Quem recebeu o aviso já sabe que você está bem",
   "timersNobody": "Ainda não há ninguém para avisar",
   "timersNobodyMeans": "Convide alguém para a sua família, e vamos avisar essa pessoa quando o tempo acabar",
