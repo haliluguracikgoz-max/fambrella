@@ -50,5 +50,6 @@
     <string name="fb_core_action_failed">تعذّر الإرسال</string>
     <string name="fb_core_action_failed_text">افتح التطبيق وحاول مرة أخرى.</string>
     <string name="fb_core_reply_hint">كتابة ردّ</string>
+    <string name="fb_core_me">أنت</string>
     <string name="fb_core_locked_text">افتح قفل هاتفك للاطلاع عليه.</string>
 </resources>

@@ -3,7 +3,7 @@ export const family = {
   ayse:   { tint: 2, age: 41, tr: 'Ayşe',   ar: 'عائشة' },
   mehmet: { tint: 5, age: 44, tr: 'Mehmet', ar: 'محمد' },
   zeynep: { tint: 4, age: 15, tr: 'Zeynep', ar: 'زينب' },
-  can:    { tint: 7, age: 9,  tr: 'Can',    ar: 'جان' },
+  can:    { tint: 7, age: 13, tr: 'Can',    ar: 'جان' },
   nermin: { tint: 1, age: 72, tr: 'Nermin', ar: 'نرمين' },
   kemal:  { tint: 6, age: 74, tr: 'Kemal',  ar: 'كمال' },
 };
