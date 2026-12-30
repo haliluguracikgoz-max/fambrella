@@ -5,5 +5,5 @@
     <string name="fb_alert_coming">أنا في الطريق</string>
     <string name="fb_alert_call">اتصال</string>
     <string name="fb_alert_safe">أنا بأمان</string>
-    <string name="fb_alert_mistake">ضغطت عليه بالخطأ</string>
+    <string name="fb_alert_mistake">ضغطت بالخطأ</string>
 </resources>
