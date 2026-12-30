@@ -34,6 +34,13 @@ interface FbCoreApi {
      */
     val live: StateFlow<LiveRequest?>
 
+    /**
+     * True while the person has stopped the protection: no service, no link, and nothing wakes the phone except local
+     * reminders. Stop everything of yours that Android or Google keep running for you, too. What the person does
+     * themselves ([act], [sendOk]) is still sent at once. Correct as soon as [awaitReady] has returned.
+     */
+    val paused: StateFlow<Boolean>
+
     /** Direct calls to `/v1/device/…` for things that are worthless later. Everything else belongs into [queue]. */
     val http: DeviceHttp
 
@@ -54,6 +61,9 @@ interface FbCoreApi {
 
     /** Takes over these envelope types instead of the plain notification. The last handler for a type wins. */
     fun handle(types: Set<String>, handler: EnvelopeHandler)
+
+    /** Takes over every envelope with [Priority.Critical] whose type has no handler of its own, also unknown types. */
+    fun handleCritical(handler: EnvelopeHandler)
 
     /** Notification channels, notifications and their buttons. */
     val notifier: Notifier
@@ -94,20 +104,50 @@ interface FbCoreApi {
     /** Asks the server for the configuration now. Null when it cannot be reached; [config] keeps the old one. */
     suspend fun fetchConfig(): DeviceConfig?
 
-    /** Tells the server what became of an envelope. `delivered` and `shown` are reported by the core itself. */
+    /**
+     * Tells the server what became of an envelope. The core itself reports `delivered`, `shown` and `failed`.
+     *
+     * With every critical envelope somebody waits to hear that it rings. Whoever plays the sound reports
+     * [ReceiptState.Ringing], and only once it can really be heard. When nobody has done so 3 seconds after it came,
+     * the core reports [ReceiptState.Failed]; report that yourself as soon as you know it. With `quiet: true` in the
+     * data nothing is played and nothing has to be reported.
+     */
     fun receipt(envelopeId: String, state: ReceiptState)
 
     /**
      * Presses a server button: sends the token at once and waits up to [wait] for the answer. [Delivery.Waiting]
      * means there is no connection right now; it is still sent as soon as there is one.
+     *
+     * [id] is the id of the button. With `help` ("I need help") it must not lie in a queue: when the server has not
+     * taken it within `sos.serverTimeoutMs`, the core calls [AlertPort.startSos], also when the caller is gone.
      */
-    suspend fun act(token: String, input: String? = null, wait: Duration = Duration.ofSeconds(8)): Delivery
+    suspend fun act(
+        token: String,
+        input: String? = null,
+        wait: Duration = Duration.ofSeconds(8),
+        id: String? = null,
+    ): Delivery
 
     /** Sends "I'm OK" to the family and answers every open question. Same waiting as [act]. */
     suspend fun sendOk(wait: Duration = Duration.ofSeconds(8)): Delivery
 
-    /** Something the person did just now. Kept for the sign of life and reported when somebody is worried. */
+    /**
+     * Something the person did just now. Kept for the next sign of life. While inactivity is watched it is also
+     * reported every ten minutes, and at once while somebody waits for an answer. Calling it once a minute is enough.
+     */
     fun reportActivity(kind: ActivityKind, at: Instant = now())
+
+    /**
+     * Sends a sign of life now instead of with the next ping: when the battery falls below the limit, or location is
+     * switched on or off. [why] is for the diary.
+     */
+    fun signOfLife(why: String)
+
+    /** Stops the protection, see [paused]. Tells the server first, for a few seconds at most. */
+    suspend fun pause()
+
+    /** Starts the protection again. The core calls it by itself as soon as [AlertPort.sos] shows an SOS. */
+    fun resume()
 
     /** Runs on sign-out before the credentials are deleted. Delete here whatever your plugin has stored. */
     fun onClear(block: suspend () -> Unit)
@@ -197,7 +237,10 @@ data class QueueResult(val path: String, val key: String, val delivery: Delivery
 /** What became of a queued call. */
 sealed interface Delivery {
     /** The server has it. */
-    data class Delivered(val body: JsonObject?) : Delivery {
+    data class Delivered(val body: JsonElement?) : Delivery {
+        /** The answer when it is a JSON object, which it is whenever there is one. */
+        val json: JsonObject? get() = body as? JsonObject
+
         override fun toString() = "Delivered"
     }
 
@@ -232,6 +275,7 @@ enum class LinkReason(val id: String) {
     Restarting("restarting"),
     Replaced("replaced"),
     Refused("refused"),
+    Paused("paused"),
 }
 
 /** The one foreground service of the app. It runs for as long as somebody is signed in. */
@@ -262,6 +306,9 @@ interface ServiceWorker {
 
     /** Its line in the ongoing notification, already in the person's language, or null. */
     val status: StateFlow<String?>
+
+    /** The screen the ongoing notification opens while this worker shows a line, for example `/sharing`. */
+    val link: String? get() = null
 
     /**
      * Does the work until it is cancelled. Started only once the service is in the foreground with [serviceTypes].
@@ -296,26 +343,57 @@ interface Notifier {
     /** Shows the `notify` part of an envelope as it is. Returns false when Android does not let us show it. */
     suspend fun show(envelope: Envelope): Boolean
 
-    /** The notification [show] would make, to add a full-screen intent or a layout before [post]. */
-    suspend fun builder(envelope: Envelope): NotificationCompat.Builder
+    /**
+     * The notification [show] would make, to add a full-screen intent or a layout before [post]. A card that plays
+     * its own sound asks for [Ring.Card]; without [ring] it rings as the envelope wants.
+     */
+    suspend fun builder(envelope: Envelope, ring: Ring? = null): NotificationCompat.Builder
 
     /** An empty notification on one of our channels, with our icon and colour. */
-    fun builder(channel: FbChannel, loud: Boolean = false): NotificationCompat.Builder
+    fun builder(channel: FbChannel, ring: Ring = Ring.Channel): NotificationCompat.Builder
 
-    /** Shows a notification under a tag. Returns false when Android does not let us show it. */
+    /**
+     * Shows a notification under a tag. Returns false when Android does not let us show it. While
+     * [AlertPort.quiet] is true it comes without any sound, vibration, light or heads-up, whoever posts it.
+     */
     fun post(tag: String, notification: Notification): Boolean
 
     /** Removes a notification and stops repeating the reminder behind it. */
     fun cancel(tag: String)
 
-    /** The id of a channel. [loud] is the version that rings like an alarm. */
-    fun channelId(channel: FbChannel, loud: Boolean = false): String
+    /**
+     * The tag of everything that ended on this phone: a button was pressed, the server took it back, or a plugin
+     * called [cancel]. The watch stops shaking then.
+     */
+    val over: SharedFlow<String>
+
+    /** The id Android knows a channel by. */
+    fun channelId(channel: FbChannel, ring: Ring = Ring.Channel): String
 
     /** True when notifications on this channel can be seen and heard. */
-    fun isOpen(channel: FbChannel): Boolean
+    fun isOpen(channel: FbChannel, ring: Ring = Ring.Channel): Boolean
 }
 
-/** The notification channels. [id] is what the server sends. */
+/** What a notification does besides lying there. */
+enum class Ring {
+    /** The sound of its channel, as the person has set it. */
+    Channel,
+
+    /** Rings like an alarm, also on silent. The core uses it when nobody has taken over an urgent alert. */
+    Alarm,
+
+    /**
+     * Comes to the front and may fill the screen, but has no sound and no vibration: for a card that makes its own.
+     * Never call `setSilent(true)` on it, that would also stop heads-up and full screen.
+     */
+    Card,
+}
+
+/**
+ * What a notification is about. [id] is what the server sends. In the settings of Android there is one channel for
+ * each, except that everything urgent shares two: one for [Ring.Card] and one for [Ring.Alarm]. What is not urgent
+ * about [Sos] and [Siren] goes to [Safety].
+ */
 enum class FbChannel(val id: String) {
     Sos("sos"),
     Siren("siren"),
@@ -372,7 +450,10 @@ enum class Guard(val id: String) {
     SilentOverride("silentOverride"),
     Battery("battery"),
     Motion("motion"),
-    Sms("sms");
+    Sms("sms"),
+
+    /** Android leaves the app alone when nobody opens it for months, instead of taking its permissions away. */
+    Unused("unused");
 
     companion object {
         /** The guard with this id, or null. */
@@ -407,7 +488,7 @@ interface DeviceInfo {
     /** Charge and whether it is charging. */
     fun battery(): Battery
 
-    /** Normal, vibrate or silent. */
+    /** How loud the phone is. */
     fun ringer(): Ringer
 
     /** The network in use, or null without one. */
@@ -418,7 +499,14 @@ interface DeviceInfo {
 data class Battery(val pct: Int, val charging: Boolean)
 
 /** Ringer mode, with the name the server uses. */
-enum class Ringer(val id: String) { Normal("normal"), Vibrate("vibrate"), Silent("silent") }
+enum class Ringer(val id: String) {
+    Normal("normal"),
+    Vibrate("vibrate"),
+    Silent("silent"),
+
+    /** Do Not Disturb without any exception: not even an alarm can be heard. */
+    TotalSilence("total_silence"),
+}
 
 /** Kind of network, with the name the server uses. */
 enum class NetworkKind(val id: String) { Wifi("wifi"), Cellular("cellular"), Other("other") }
@@ -461,11 +549,25 @@ interface LocationPort {
 
 /** What `fb_alert` offers to the others: widget, watch and crash detection. */
 interface AlertPort {
-    /** The SOS that is running from this phone, or null. */
-    val activeSosId: StateFlow<String?>
+    /**
+     * True while a silent SOS runs on this phone. Until it ends nothing may make a sound, light up or give it away.
+     * Has to be right from the moment [Ports.alert] is set, also after a restart in the middle of it.
+     */
+    val quiet: StateFlow<Boolean>
 
-    /** Starts an SOS and returns its id at once. Works offline. A repeated id is the same SOS. */
-    fun startSos(kind: SosKind, note: String? = null, id: String = UUID.randomUUID().toString()): String
+    /** The SOS that is running from this phone, or null. */
+    val sos: StateFlow<OwnSos?>
+
+    /**
+     * Starts an SOS and returns its id at once. Works offline. A repeated id is the same SOS. [at] is the moment the
+     * person asked for help when that was not now: the watch may hand it over later.
+     */
+    fun startSos(
+        kind: SosKind,
+        note: String? = null,
+        id: String = UUID.randomUUID().toString(),
+        at: Instant? = null,
+    ): String
 
     /** Ends an SOS of this phone. */
     fun endSos(id: String, reason: SosEnd)
@@ -485,3 +587,42 @@ enum class SosKind(val id: String) { Sos("sos"), Silent("silent"), Crash("crash"
 
 /** How an SOS ended, with the name the server uses. */
 enum class SosEnd(val id: String) { Safe("safe"), Mistake("mistake") }
+
+/** An SOS of this phone and who knows about it. */
+data class OwnSos(
+    val id: String,
+    val kind: SosKind,
+    val startedAt: Instant,
+    val stage: SosStage,
+    val people: List<SosPerson>,
+) {
+    /** Leaves out the people, so that they cannot end up in a log. */
+    override fun toString() = "OwnSos(${kind.id}, ${stage.id})"
+}
+
+/** How far an SOS has got, with the name the watch uses. */
+enum class SosStage(val id: String) {
+    /** The server does not have it yet. */
+    Sending("sending"),
+
+    /** The server has it. */
+    Sent("sent"),
+
+    /** There is no internet; text messages went out. */
+    Sms("sms"),
+}
+
+/** Somebody an SOS is meant for. */
+data class SosPerson(val memberId: String?, val name: String, val reach: Reach) {
+    /** Leaves out the name, so that it cannot end up in a log. */
+    override fun toString() = "SosPerson(${reach.id})"
+}
+
+/** How far an SOS has got with one person, from least to most, with the name the watch uses. */
+enum class Reach(val id: String) {
+    Unreached("unreached"),
+    Sms("sms"),
+    Reached("reached"),
+    Seen("seen"),
+    Coming("coming"),
+}

@@ -14,26 +14,31 @@ Base path `/v1`. JSON in camelCase. Times are ISO 8601 in UTC (`2026-12-30T09:00
 | Call | Body | Answer |
 |---|---|---|
 | `POST /auth/otp` | `{email, lang}` | 204 always; `rate_limited` within 60 s |
-| `POST /auth/verify` | `{email, code, device: DeviceInfo}` | `AuthResult`. `code_invalid` has `details.triesLeft`; after the fifth wrong try the code is dead, also the right one answers `code_expired` |
+| `POST /auth/verify` | `{email, code, device: DeviceInfo, terms: '<version>'}` | `AuthResult`. `code_invalid` has `details.triesLeft`; after the fifth wrong try the code is dead, also the right one answers `code_expired` |
 | `POST /auth/refresh` | `{refreshToken}` | `{accessToken, accessExpiresAt, refreshToken}` |
 | `POST /auth/logout` | `{refreshToken}` | 204, also revokes the device token |
+| `POST /auth/delete` | `{email, code, families?: 'delete'}` | deletes the account without the app, for the website, after `POST /auth/otp`. 204 also when there is no such account; 409 as in `DELETE /me`, then the code stays valid and `families: 'delete'` takes the families along |
 
 ```ts
 DeviceInfo  = { installId: uuid, kind: 'phone'|'tablet', platform: 'android'|'ios', model, osVersion, appVersion, lang, timezone }
 AuthResult  = { accessToken, accessExpiresAt, refreshToken, deviceId, deviceToken, user: User, isNewUser: boolean }
-User        = { id, email, displayName: string|null, phone: string|null, lang, timezone, avatar: Avatar, createdAt }
+User        = { id, email, displayName: string|null, phone: string|null, lang, timezone, avatar: Avatar, createdAt,
+                consents: { terms: Consent|null, health: Consent|null } }
+Consent     = { version, at }
 Avatar      = { photoUrl: string|null }
 ```
 
-- **Answers get lost.** `verify` with the same code and the same `installId` answers again while the code lives. The previous refresh token works until the new one was used once.
-- **The end.** Signing out, `DELETE /me/devices/:id` and deleting the account end the access token at once (401), close `/v1/ws` and the link with 4401 and end the device token. Whoever leaves a family or is removed gets 404 for all of it from that moment, hears nothing more about it on `/v1/ws`, and its waiting envelopes and unused button tokens are void.
+- **Answers get lost.** `verify` with the same code and the same `installId` answers again while the code lives. The previous refresh token works until the new one was used once. A refresh token does not run out by itself.
+- **Review accounts.** Google's testers cannot read our e-mails. `REVIEW_ACCOUNTS` (`address:code`, several with commas; empty by default) names addresses under `review.fambrella.online` that get no mail and sign in with their fixed code. After five wrong tries they wait 10 minutes, nothing more. Such an account lives in a prepared family of its own: it can neither invite nor join anybody else, and nobody from outside can join it. A second, simulated member answers there, moves and sounds a siren.
+- **The end.** Signing out, `DELETE /me/devices/:id` and deleting the account end the access token at once (401), close `/v1/ws` and the link with 4401 and end the device token. Whoever leaves a family or is removed gets 404 for all of it from that moment, hears nothing more about it on `/v1/ws`, and its waiting envelopes and unused button tokens are void. An open SOS is the exception: its envelopes and buttons keep working for whoever got it until it is over, also when they are removed or the family is deleted, and the data of a deleted family goes only then. The answer gives none of this away. Nobody loses the protection without noticing: whoever is removed, and everybody when a family is deleted, gets one last notification that an SOS no longer reaches anybody there.
 
 ## Me
 
-`GET /me` → `{ user, memberships: [{ family: {id, name, plan}, memberId, role }] }` · `PATCH /me` `{displayName?, phone?, lang?, timezone?}` · `PUT /me/photo` (multipart `file`) · `DELETE /me/photo` · `GET /me/devices` · `PATCH /me/devices/:id` `{main: true}` · `DELETE /me/devices/:id` · `GET /me/export` · `DELETE /me` `{confirm: true}`
+`GET /me` → `{ user, memberships: [{ family: {id, name, plan}, memberId, role }] }` · `PATCH /me` `{displayName?, phone?, lang?, timezone?}` · `PUT /me/consents/:kind` `{version, given: boolean}` (`terms`, `health`) · `PUT /me/photo` (multipart `file`) · `DELETE /me/photo` · `GET /me/devices` · `PATCH /me/devices/:id` `{main: true}` · `DELETE /me/devices/:id` · `GET /me/export` · `DELETE /me` `{confirm: true}`
 
-- `Device = { id, kind, platform, model, appVersion, signedInAt, lastSeenAt, current: boolean, main: boolean }`. The *main* device is the phone signed in on last, a tablet only without a phone, or the one chosen with `PATCH` until the next sign-in. When it changes, all devices of the person get an ordinary notification that names the new one, with the link `/devices`.
-- `DELETE /me` answers 409 with `details.families: [{ id, name }]` while the person owns a family with other members: hand it over or delete it first. A family without anybody else goes with the account.
+- `Device = { id, kind, platform, model, appVersion, signedInAt, lastSeenAt, current: boolean, main: boolean }`. The *main* device is the phone signed in on last, a tablet only without a phone, or the one chosen with `PATCH` until the next sign-in. Every sign-in on another device is told at once to all devices that were signed in already: model, time, whether it is the main one now, a button that signs it out again, and the link `/devices`.
+- `DELETE /me` answers 409 with `details.families: [{ id, name }]` while the person owns a family with other members: hand it over or delete it first. A family without anybody else goes with the account. While an SOS of the person is open the answer is 204 as always, and the data goes when it is over.
+- **Health data** may be stored only while `consents.health` is given; without it, writes about oneself answer 409 with `details.consent: 'health'`. What somebody else enters for a person is kept and shown to nobody but the one who entered it until the person has agreed; `given: false` deletes all of it.
 
 ## Families and members
 
@@ -44,27 +49,30 @@ Avatar      = { photoUrl: string|null }
 | `PATCH /families/:fid` `{name}` | admin | |
 | `DELETE /families/:fid` | owner | |
 | `POST /families/:fid/leave` | member, owner only after handing over | |
-| `PATCH /families/:fid/members/:mid` `{displayName?, relation?, colorIndex?, phone?, simpleMode?, role?, sharingLocked?}` | self; admin for others; `role` and `sharingLocked` admin only | `Member` |
+| `PATCH /families/:fid/members/:mid` `{displayName?, relation?, colorIndex?, phone?, simpleMode?, role?}` | self; admin for others, but `phone` only for a child, an elder or somebody without an account; `role` admin only, with two exceptions: `child` and `elder` are chosen by nobody but the person, and only by an *adult* (409), and an *elder* can go back to *adult* alone; a *child* only through an admin | `Member` |
 | `DELETE /families/:fid/members/:mid` | admin | |
 | `GET /families/:fid/members/:mid/protection` | self, admin | `{ reportedAt, guards: { <guard>: 'ok'\|'missing'\|'unavailable' }, link: { connected, lastSeenAt } }` of the main device |
 | `POST /families/:fid/owner` `{memberId}` | owner | hands over ownership |
-| `PUT /families/:fid/members/:mid/close-contacts` `{memberIds}` | self, admin | ordered |
-| `GET/PUT …/members/:mid/emergency-contacts` `[{id, name, phone, relation}]` | self, admin, caregiver | also used for SMS |
+| `PUT /families/:fid/members/:mid/close-contacts` `{memberIds}` | self; admin for a child or an elder | ordered |
+| `GET/PUT …/members/:mid/emergency-contacts` `[{id, name, phone, relation}]` | self; admin and caregiver for a child or an elder | also used for SMS |
+| `POST /families/:fid/reports` `{id, kind: 'message'\|'photo'\|'member', targetId, reason: 'harassment'\|'danger'\|'other', note?}` | member | 204. Goes to us with the message as it was, never to an admin; nobody in the family learns of it |
 
-The owner cannot be removed or get another role, and nobody becomes owner by `PATCH`: 409. `sharingLocked` exists only for *child* and ends with that role. It sets everything the child shares to exact and ends what was set for a while; the child's own `PUT /shares` then answers 403.
+The owner cannot be removed or get another role, and nobody becomes owner by `PATCH`: 409. Phone numbers are sent and stored in international form (`+90…`), the phone helps to write them; anything else answers 400. What an admin changes for somebody else is told to that person with the admin's name.
+
+An account we suspend after a report can no longer write, ask, ring or invite. It stays signed in, and its SOS, position, reminders and every alert meant for it go on, because a report must never take away somebody's protection. After sending, the reporter's app shows nothing of the report, and no export of the person reported mentions it.
 
 ```ts
 FamilyState = { family: { id, name, plan: 'free'|'plus', planUntil }, me: memberId, members: Member[] }
 Member = {
   id, userId: string|null, status: 'active'|'invited', displayName, relation: string|null, role: Role, colorIndex: 0..7,
   phone: string|null,                 // the number set in this family, otherwise the person's own
-  avatar: Avatar, simpleMode: boolean, sharingLocked: boolean, sharingLockedBy: memberId|null, closeContactIds: string[], joinedAt,
+  avatar: Avatar, simpleMode: boolean, closeContactIds: string[], joinedAt,
   presence: Presence | null           // null for invited members
 }
 Role = 'owner'|'admin'|'adult'|'elder'|'child'|'caregiver'
 Presence = {
-  state: 'ok'|'low_battery'|'unreachable'|'off'|'sos', lastSeenAt,    // 'sos' only for those who may know of it
-  battery: { pct, charging } | null, ringer: 'normal'|'vibrate'|'silent'|null,
+  state: 'ok'|'low_battery'|'unreachable'|'off'|'paused'|'sos', lastSeenAt,    // 'unreachable' also for somebody without a signed-in device; 'paused': protection stopped by the person; 'sos' only for those who may know of it
+  battery: { pct, charging } | null, ringer: 'normal'|'vibrate'|'silent'|'total_silence'|null,
   place: { id, name, kind, since } | null      // only if the caller may see the member precisely
 }
 ```
@@ -76,15 +84,15 @@ Presence = {
 | `POST /families/:fid/invites` `{role, name?, relation?, email?}` | admin | `Invite`; every role except *owner* and *admin*; with `name` a member with status `invited` is prepared; with `email` the invitation is mailed |
 | `GET /families/:fid/invites`, `DELETE /families/:fid/invites/:id` | admin | withdrawing also removes the prepared member |
 | `GET /invites/:code` | public, strictly rate limited | `{valid: true, familyName, inviterName, role, memberName}`; used, expired, withdrawn and unknown ones all answer `{valid: false}` and nothing else |
-| `POST /invites/:code/accept` `{displayName?, shareWith: 'all'\|memberId[], mode: 'precise'\|'approximate'\|'off'}` | signed in | `FamilyState`; 422 `invite_invalid`; 409 for somebody who is already a member, the invite stays unused |
+| `POST /invites/:code/accept` `{displayName?, mode: 'precise'\|'approximate'\|'off'}` (towards everybody; for only some of them the app joins with `off` and then sends `PUT /shares/:memberId` for each one, because nobody knows a member id before joining) | signed in | `FamilyState`; 422 `invite_invalid`; 409 for somebody who is already a member, the invite stays unused |
 
-`Invite = { id, code, url, role, memberId, email, expiresAt, usedAt, createdBy }`. Codes are six characters from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`. The code alone is the key: it works with any e-mail address.
+`Invite = { id, code, url, role, memberId, email, expiresAt, usedAt, createdBy }`. Codes are six characters from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`. The code alone is the key: it works with any e-mail address. An invite ends when the person who made it leaves, is removed or is no longer an admin.
 
-Towards the new member everybody starts with exact sharing, or with what they last set for everyone (`PUT /shares`); towards a *caregiver* with `off`. The notification "… aileye katıldı" says in the receiver's text whether the new member now sees their position, with the link `/sharing`.
+Towards the new member everybody starts with the most careful mode they have towards any other member, caregivers aside, or set for everyone (`PUT /shares`), so with `precise` if they never limited anything; towards a *caregiver* with `off`. The notification "… aileye katıldı" says in the receiver's text whether the new member can see their position, judged by the receiver's own switch alone, with the link `/sharing`: whoever joins with `off` can switch their side on a moment later, and nobody is told about that.
 
 ## Live connection for screens
 
-`GET /v1/ws`, first message `{ "type": "auth", "token": "<accessToken>" }`, answered by `{ "type": "ready" }`. Then the client may send `{type:'watch', familyId, on}` while the map is visible (repeat every 30 s), `{type:'typing', conversationId}`, `{type:'ping'}`. The server sends
+`GET /v1/ws`, first message `{ "type": "auth", "token": "<accessToken>" }`, answered by `{ "type": "ready" }`. Then the client may send `{type:'watch', familyId, on}` while the map is visible and the screen was touched within the last 5 minutes (repeat every 30 s; a tablet with the map on the kitchen wall must not drain every phone of the family), `{type:'typing', conversationId}`, `{type:'ping'}`. The server sends
 
 ```ts
 WsEvent = { id, type, familyId, at, data }
@@ -95,7 +103,7 @@ Types: `family.changed`, `member.changed`, `presence.changed {memberId, presence
 ## Feed, notifications, plan
 
 - `GET /families/:fid/feed?memberId=` → `FeedEntry = { id, at, type, actorId, subjectId, data }`, already filtered for the caller. The types are listed below.
-- `GET /notifications`, `POST /notifications/read {upTo}`; `GET/PUT /families/:fid/notification-prefs` `{ arrivals, battery, moods, chat, calendar, lists, meds, family: boolean }`. `arrivals` also covers trips, `battery` also phone-off and unreachable, `family` also joining, leaving and an "İyiyim" nobody asked for. SOS, sirens, questions and their answers, safety timers and a new main device have no choice. Reminders of one's own (`reminders`) are not affected.
+- `GET /notifications`, `POST /notifications/read {upTo}`; `GET/PUT /families/:fid/notification-prefs` `{ arrivals, battery, moods, chat, calendar, lists, meds, family: boolean }`. `arrivals` also covers trips, `battery` also phone-off and unreachable, `family` also joining, leaving and an "İyiyim" nobody asked for. SOS, sirens, questions and their answers, safety timers and a new sign-in have no choice. Reminders of one's own (`reminders`) are not affected.
 - `GET /families/:fid/plan` → `{ plan, until, limits: { historyDays }, canManage }`; `POST /billing/google/verify` `{familyId, productId, purchaseToken}`.
 
 ### What is in the feed
@@ -113,7 +121,7 @@ Only what a family would want to read in the evening. The module that writes an 
 | `checkin.help` | `{ checkinId, note }` | who asked, was asked or was told |
 | `checkin.unanswered` | `{ checkinId, kind, reachable }`, written in step 3 | who asked, was asked or was told; from step 4 on the family |
 | `sos.started` | `{ sosId, kind, place }` | family; a silent one only who was meant to get it, and never the person in danger, whose phone somebody else may be holding |
-| `sos.ended` | `{ sosId, kind, reason }` | the same |
+| `sos.ended` | `{ sosId, kind, reason, endedBy }` | the same |
 | `siren.rung` | `{ sirenId, message, answered: boolean }`, one per person, written when it is over | sender, target |
 | `timer.alerted`, `timer.done` | `{ timerId, note }`; `done` only after an alert | the person, those who were alerted |
 | `phone.off`, `phone.on` | `{ pct }` | family |

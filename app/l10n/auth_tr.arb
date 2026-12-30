@@ -1,0 +1,21 @@
+{
+  "@@locale": "tr",
+  "authWelcomeTitle": "Aile, tek şemsiye altında",
+  "authWelcomeBody": "Sevdiklerinin nerede olduğunu gör, iyi olduklarını bil, gerektiğinde hemen haberleş.",
+  "authStart": "E-posta ile devam et",
+  "authLanguage": "Dil",
+  "authEmailTitle": "E-posta adresin",
+  "authEmailBody": "Sana altı haneli bir giriş kodu göndereceğiz. Şifre yok.",
+  "authEmailField": "E-posta",
+  "authEmailInvalid": "Bu adres eksik görünüyor. Bir kez daha bak.",
+  "authSendCode": "Kod gönder",
+  "authCodeTitle": "Kodu gir",
+  "authCodeBody": "Kodu {email} adresine gönderdik. 10 dakika geçerli.",
+  "authResend": "Yeni kod gönder",
+  "authResendIn": "Yeni kod: {time}",
+  "authResent": "Yeni kod yolda",
+  "authOtherEmail": "Başka bir e-posta kullan",
+  "authNoMail": "Gelmediyse istenmeyen postalara da bak.",
+  "authRemovedTitle": "Bu telefondan çıkış yapıldı",
+  "authRemovedBody": "Oturum başka bir telefondan ya da aile yöneticisi tarafından kapatıldı."
+}

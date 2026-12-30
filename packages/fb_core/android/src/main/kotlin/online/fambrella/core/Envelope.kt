@@ -121,6 +121,9 @@ sealed interface Action {
         override fun toString() = "Dial($id)"
     }
 
+    /** Reminds again after some minutes. Handled on the phone alone, so it works without internet. */
+    data class Snooze(override val id: String, override val label: String, val minutes: Int) : Action
+
     companion object {
         /** The buttons of a notification or reminder: at most three, unusable ones are left out. */
         fun parseAll(json: JsonObject): List<Action> = json.objects("actions").mapNotNull(::parse).take(3)
@@ -133,6 +136,7 @@ sealed interface Action {
                 "server" -> json.text("token")?.let { Server(id, label, it, json.text("input") == "text") }
                 "link" -> json.text("link")?.let { Link(id, label, it) }
                 "dial" -> json.text("phone")?.let { Dial(id, label, it) }
+                "snooze" -> Snooze(id, label, (json.int("minutes") ?: 10).coerceIn(1, 24 * 60))
                 else -> null
             }
         }

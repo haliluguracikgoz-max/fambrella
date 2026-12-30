@@ -22,6 +22,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     override val session = MutableStateFlow<DeviceSession?>(null)
     override val config = MutableStateFlow<DeviceConfig?>(null)
     override val live = MutableStateFlow<LiveRequest?>(null)
+    override val paused = MutableStateFlow(false)
+    override suspend fun pause() = Unit
+    override fun resume() = Unit
     override val http = object : DeviceHttp {
         override suspend fun get(path: String): HttpResult = HttpResult.Unreachable("provisional")
         override suspend fun post(path: String, body: JsonElement): HttpResult = HttpResult.Unreachable("provisional")
@@ -52,14 +55,16 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     }
     override val envelopes = MutableSharedFlow<Envelope>()
     override fun handle(types: Set<String>, handler: EnvelopeHandler) = Unit
+    override fun handleCritical(handler: EnvelopeHandler) = Unit
     override val notifier = object : Notifier {
         override suspend fun show(envelope: Envelope) = false
-        override suspend fun builder(envelope: Envelope) = builder(FbChannel.Family)
-        override fun builder(channel: FbChannel, loud: Boolean) = NotificationCompat.Builder(app, channel.id)
+        override suspend fun builder(envelope: Envelope, ring: Ring?) = builder(FbChannel.Family)
+        override fun builder(channel: FbChannel, ring: Ring) = NotificationCompat.Builder(app, channel.id)
         override fun post(tag: String, notification: Notification) = false
         override fun cancel(tag: String) = Unit
-        override fun channelId(channel: FbChannel, loud: Boolean) = channel.id
-        override fun isOpen(channel: FbChannel) = true
+        override val over = MutableSharedFlow<String>()
+        override fun channelId(channel: FbChannel, ring: Ring) = channel.id
+        override fun isOpen(channel: FbChannel, ring: Ring) = true
     }
     override val reminders = object : Reminders {
         override val upcoming = MutableStateFlow<List<Reminder>>(emptyList())
@@ -90,8 +95,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     override fun localized(context: Context): Context = context
     override suspend fun fetchConfig(): DeviceConfig? = null
     override fun receipt(envelopeId: String, state: ReceiptState) = Unit
-    override suspend fun act(token: String, input: String?, wait: Duration): Delivery = Delivery.Waiting
+    override suspend fun act(token: String, input: String?, wait: Duration, id: String?): Delivery = Delivery.Waiting
     override suspend fun sendOk(wait: Duration): Delivery = Delivery.Waiting
     override fun reportActivity(kind: ActivityKind, at: Instant) = Unit
+    override fun signOfLife(why: String) = Unit
     override fun onClear(block: suspend () -> Unit) = Unit
 }

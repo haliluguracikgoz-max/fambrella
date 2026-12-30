@@ -1,0 +1,10 @@
+import type { FbModule } from '../../core/ctx.ts';
+import { routes } from './routes.ts';
+
+/** Where somebody was during a day. */
+export const history: FbModule = {
+  name: 'history',
+  async register(app, ctx) {
+    await routes(app, ctx);
+  },
+};

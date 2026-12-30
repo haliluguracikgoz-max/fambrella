@@ -1,0 +1,15 @@
+{
+  "invalid_request": "Bir şey eksik ya da hatalı. Kontrol edip tekrar dene.",
+  "unauthorized": "Oturumun kapandı. Lütfen yeniden giriş yap.",
+  "plan_required": "Bunun için Fambrella Plus gerekiyor.",
+  "forbidden": "Bunu yapma yetkin yok. Aile yöneticisinden isteyebilirsin.",
+  "not_found": "Bulunamadı. Silinmiş olabilir.",
+  "conflict": "Burada az önce bir şey değişti. Yenileyip tekrar dene.",
+  "gone": "Bunun süresi dolmuş.",
+  "code_invalid": "Kod doğru değil. E-postadaki kodu tekrar kontrol et.",
+  "code_expired": "Bu kodun süresi doldu. Yeni bir kod iste.",
+  "invite_invalid": "Bu davet artık geçerli değil. Yeni bir davet iste.",
+  "rate_limited": "Çok sık denendi. Biraz bekleyip tekrar dene.",
+  "internal": "Bizim tarafımızda bir sorun çıktı. Biraz sonra tekrar dene.",
+  "mail_unavailable": "Şu an e-posta gönderemiyoruz. Biraz sonra tekrar dene."
+}

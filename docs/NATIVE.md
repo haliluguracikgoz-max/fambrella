@@ -27,8 +27,10 @@ class FbCore {
   Future<void> fix(Guard guard);                 // permission dialog, or the exact settings screen
   Future<void> reportActivity();                 // the person is using the app
 }
-enum Guard { notifications, location, backgroundLocation, exactAlarm, fullScreen, silentOverride, battery, motion, sms }
+enum Guard { notifications, location, backgroundLocation, exactAlarm, fullScreen, silentOverride, battery, sms, unused }
 ```
+
+`unused`: Android puts an app to sleep that is not opened for months and takes its permissions away, which would silence the phone of somebody who never opens it. Checked with `PackageManagerCompat.getUnusedAppRestrictionsStatus`, fixed with `IntentCompat.createManageUnusedAppRestrictionsIntent`. Required, like `battery`. `fullScreen` is checked with `canUseFullScreenIntent()`; without it every button of the card is in the heads-up notification as well. `silentOverride` is missing also while the phone is in total silence or in a Do Not Disturb that mutes alarms; `ringer` says `total_silence` for both.
 
 For the other plugins, in Kotlin. This is the idea; the binding interface with its documentation is `FbCoreApi.kt` in `packages/fb_core`, which offers more (`live`, `awaitReady()`, `now()`, `act()`, `sendOk()`, `receipt()`, `faces`, `guards`, `device`, `ports`, `onClear`):
 
@@ -70,14 +72,27 @@ It owns: encrypted credentials (Keystore), **the one foreground service of the a
 
 There is no push service of anybody else: if the link is down, a siren does not ring. Keeping it up is the most important job of this plugin. The protocol is in `docs/api/device.md` "The link".
 
-- One foreground service, `START_STICKY`, for as long as somebody is signed in. Its own type is `specialUse` with a plain explanation; while `fb_location` runs it adds `location`. One quiet ongoing notification for everything, made of the workers' status lines.
+- One foreground service, `START_STICKY`, for as long as somebody is signed in. Its own type is `specialUse` with a plain explanation (`PROPERTY_SPECIAL_USE_FGS_SUBTYPE`); while `fb_location` runs it adds `location`. It always starts as `specialUse` alone and adds `location` only when the background permission is granted or a screen of the app is visible, otherwise Android throws, also after a restart. Google may refuse `specialUse`, so the build switch `FB_SPECIAL_USE=false` must give a phone that still works: the service under `location` alone while the position is shared, otherwise a fetch over HTTP every 15 minutes. One quiet ongoing notification for everything, made of the workers' status lines.
 - It needs the exemption from battery optimization: with it, the network and wake locks work in Doze and the service may be started from the background. Android names safety apps for families as an accepted reason. `Guard.battery` is therefore *required*, not a recommendation.
 - It is started again by: sign-in, boot, update, time and time-zone changes, an exact alarm every 15 minutes that also works in Doze, a periodic WorkManager job as a second net, and every event that wakes any plugin (geofence, activity transition, reminder, widget, tile). When Android refuses to start it, the envelopes are fetched once over HTTP instead.
 - It reconnects on network changes (`NetworkCallback`), screen on, unlock, charger, movement, and when the watchdog alarm finds the server silent.
-- A wake lock is taken when a frame arrives and released when it is handled, never longer than 30 seconds.
-- Everything the native side needs is kept in device-protected storage (`fbCore.storage`), sealed with a Keystore key, so that a phone that restarted at night can be reached by a siren or an SOS and reminds of medicine before it is unlocked for the first time. The receivers are `directBootAware`.
+- A wake lock is taken when a frame arrives and released as soon as it is handled; after a ping that is the pong, well under 2 seconds, and never longer than 10. Google lowers the visibility of apps that hold partial wake locks for 2 hours a day, and 30 seconds after each ping would already be more. The diary counts the seconds.
+- Exact alarms use `SCHEDULE_EXACT_ALARM`, never `USE_EXACT_ALARM`. Measure on the emulator how late the watchdog alarm comes in Doze with the battery exemption, and choose the limits after that.
+- A channel can pass Do Not Disturb only if the access was granted before the channel was created. After the person grants it, the card and the alarm channel are created again under a new id.
+- **Stopping.** `pause()` stops the service, the link, location and the watchdogs until `resume()`, survives restarts and is told to the server (`POST /device/pause`, over HTTP before the service ends). Local reminders keep ringing. The app asks `confirmOwner()` before it calls `pause()`. An SOS interrupts the pause without telling the server, and when it is over the phone is paused again. A paused phone is never woken by our own alarms, jobs or receivers, except for its reminders and once a day to fetch the next ones.
+- Everything the native side needs is kept in device-protected storage (`fbCore.storage`), sealed with a Keystore key, so that a phone that restarted at night can be reached by a siren or an SOS and reminds of medicine before it is unlocked for the first time. Before the first unlock the core starts our plugins itself, because Android does not; every service, receiver, tile and activity that has to work then is marked `directBootAware` in its plugin's own manifest, and nothing there touches WorkManager or ordinary preferences.
 - Phones of makers that close apps on their own (Xiaomi, Huawei, Honor, Oppo, Vivo, Samsung) get their exact settings page and a check afterwards.
 - It keeps a small diary of connections, drops and restarts (times and reasons only) that "Koruma durumu" can show and a tester can read.
+
+### Build switches
+
+Google Play forbids code that is only switched off by a server, so what may have to go is left out when building. Each is one `--dart-define`, read by Dart as a constant and by Gradle from the same definition (`dart-defines` project property), so that manifest, resources and screens always agree. All are `true` by default.
+
+- `FB_HEALTH`: medicines, health card, mood with their screens, tiles, channels and texts. Without it the lock-screen card shows only name and emergency contacts.
+- `FB_SEND_SMS`: the `SEND_SMS` permission. Without it the finished message opens in the SMS app.
+- `FB_SPECIAL_USE`: see above.
+
+Never in any manifest: `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, `READ_MEDIA_*`, `QUERY_ALL_PACKAGES`, `AD_ID`, `USE_EXACT_ALARM`, `ACTIVITY_RECOGNITION`, and no `isMonitoringTool`. Contacts and photos come from the system's pickers. `android.hardware.telephony` is `required="false"`. The merged release manifest is checked by a test.
 
 ### Rules for the other plugins
 
@@ -99,7 +114,7 @@ class FbLocation {
 }
 ```
 
-A worker of the service in `fb_core` with type `location`, wanted only while `tracking.enabled`; it never starts a service of its own. Modes *still*, *moving*, *live* follow `DeviceConfig`, activity recognition and significant motion. Registers `geofences`. Collects battery, ringer, unlocks, steps and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its status line says that location is shared and with how many people, and opens `/sharing`. While a silent SOS runs it stays exactly as it was, whatever pace the server asks for. On a device that is not the main one the server switches `tracking` off, except for an SOS that was started there.
+A worker of the service in `fb_core` with type `location`, wanted only while `tracking.enabled`; it never starts a service of its own. Modes *still*, *moving*, *live* follow `DeviceConfig`, the sensor for significant motion, the speed of the positions and one geofence around the resting place. No step counter and no `ACTIVITY_RECOGNITION`: Google counts both as health data, and they would cost one more question. Registers `geofences`. Collects battery, ringer, unlocks and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its status line says that location is shared and with how many people, and opens `/sharing`. While a silent SOS runs it stays exactly as it was, whatever pace the server asks for. On a device that is not the main one the server switches `tracking` off, except for an SOS that was started there.
 
 ## fb_alert
 
@@ -114,14 +129,15 @@ class FbAlert {
   Future<String> emergencyNumber();             // by the country the phone is in, 112 by default
   Future<void> dialEmergency();
   Future<void> startCrashCountdown({bool drill});
+  Future<OwnerCheck> confirmOwner();            // asks for the phone's own lock: ok, cancelled, noLock; before an SOS is ended, before the page of the silent SOS and before the protection is stopped
 }
 ```
 
-Siren and SOS sound on the alarm stream at full volume with the earlier volume restored afterwards, above silent mode and Do Not Disturb, with vibration; full-screen activity over the lock screen; quick-settings tiles for SOS and İyiyim; app shortcuts; SMS after `sos.serverTimeoutMs` without an answer from the server, and to every family member the server could not reach (`sos.reach`); the crash countdown; the health card on the lock screen from `healthCard`.
+Siren and SOS sound on the alarm stream at full volume with the earlier volume restored afterwards, above silent mode and Do Not Disturb, with vibration; full-screen activity over the lock screen; quick-settings tiles for SOS, silent SOS and İyiyim; app shortcuts; SMS after `sos.serverTimeoutMs` without an answer from the server, and as `docs/api/device.md` "When the phone sends SMS" says; the crash countdown; the health card on the lock screen from `healthCard`.
 
 It also shows every other envelope with `priority: 'critical'`, for example "Yardım lazım" or the alert of a safety timer: same sound, a full-screen card made of `notify` with its title, text, face and buttons. A `silent` SOS from somebody else has no phone number and no call button.
 
-While a silent SOS runs on this phone, everything that makes a sound or shows itself is held back, also reminders. Its SMS go to `sos.silentSmsRecipients`, never to `sos.smsRecipients`.
+While a silent SOS runs on this phone, everything that makes a sound or shows itself is held back, also reminders, and the ringer is set to silent (to vibrate or volume 0 where Android does not allow more) and put back afterwards. Its SMS go to `sos.silentSmsRecipients`, never to `sos.smsRecipients`.
 
 ## fb_widget
 
