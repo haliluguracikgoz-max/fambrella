@@ -1,0 +1,10 @@
+{
+  "@@locale": "de",
+  "phoneLabel": "Telefonnummer",
+  "phoneShort": "Das ist eine kurze Servicenummer und nicht die Nummer einer Person.",
+  "phoneNoCountry": "Schreib die Ländervorwahl davor, zum Beispiel {example}.",
+  "phoneTooFew": "Dieser Nummer fehlen Ziffern.",
+  "phoneTooMany": "Diese Nummer hat zu viele Ziffern.",
+  "phoneCheck": "{number}: Stimmen alle Ziffern?",
+  "phoneCallsOnly": "{number}: nur für Anrufe, keine SMS"
+}

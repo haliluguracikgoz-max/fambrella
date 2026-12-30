@@ -1,11 +1,11 @@
 {
   "@@locale": "de",
-  "moodTitle": "Stimmung",
   "moodQuestion": "Wie geht’s dir heute?",
   "moodLevel": "{level, select, 1{Sehr schlecht} 2{Nicht so gut} 3{Geht so} 4{Gut} other{Sehr gut}}",
   "moodIntro": "Ein Gesicht am Tag, wenn du magst mit einem Satz dazu. Deine Familie sieht es, und an schlechten Tagen bekommen deine Vertrauenspersonen Bescheid.",
   "moodVisible": "Deine Familie sieht es. An schlechten Tagen bekommen deine Vertrauenspersonen Bescheid.",
-  "moodLow": "An solchen Tagen bekommen deine Vertrauenspersonen Bescheid.",
+  "moodSeen": "Deine Familie sieht es",
+  "moodTold": "Deine Vertrauenspersonen bekommen Bescheid",
   "moodNote": "Ein Satz",
   "moodNoteAdd": "Einen Satz dazuschreiben",
   "moodNoteHint": "Schreib einen Satz dazu, wenn du magst",

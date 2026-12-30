@@ -18,6 +18,7 @@
   "medsRowSkipped": "{time} ausgelassen",
   "medsLastDayOn": "Bis {date}",
   "medsFirstDayOn": "Ab {date}",
+  "medsLastsToTheEnd": "Reicht bis zum letzten Tag",
   "medsLasts": "{n, plural, one{Reicht noch {n} Tag} other{Reicht noch {n} Tage}}",
   "medsRunsOutToday": "Reicht nur noch heute",
   "medsBoxEmpty": "Packung leer",
