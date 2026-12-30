@@ -243,7 +243,7 @@ The English sentence follows the form that Google recommends and names **every**
 
 > *Feature:* Live location sharing within a family. Members who agreed to share see each other's current position on a map, also while the phone of the person sharing is in a pocket and the app is closed. Sharing is mutual: both people must share with each other. Each person chooses precise, approximate or off for every other member at any time, and can stop everything with one button. While the location is shared, an ongoing notification says so and names how many people can see it.
 >
-> *Why in the background:* The person who is looked for is usually not using the app. To know whether somebody has come home, or where somebody is during an SOS, the family needs the position while that phone is locked.
+> *Why in the background:* The person who is looked for is usually not using the app. Location only while the app is open would show an old place or nothing. (No word about arrivals, trips or SOS here: that would be a second feature.)
 
 **Video**, at most 30 seconds, YouTube link or mp4 on Google Drive, English interface: the disclosure so that it can be read, Continue, Android's question, step 2, "Allow all the time", then the app is closed, the notification is shown, and a second phone sees the position move.
 
@@ -253,7 +253,7 @@ The English sentence follows the form that Google recommends and names **every**
 
 **Rule.** From 2027-01-27 an app with `ACCESS_FINE_LOCATION` must declare why neither coarse location nor Android's location button is enough. The form exists since December 2026; an extension of 60 days can be taken once ([H 17033915], [H 16909972]).
 
-**Fits.** Yes: live sharing, area specific actions, one-time sharing in an SOS. **Code:** the app works with approximate location and says what then does not (arrivals, crash place). **Console:**
+**Fits.** Yes: *Live tracking* and *Area specific actions*. Not *One time location sharing*, because Google's answer to that is the location button; an SOS sends the position until it is over and belongs to live tracking. **Code:** the app works with approximate location and says what then does not (arrivals, crash place). **Console:**
 
 > Precise location is needed to find a person in an emergency, to tell which side of a road or which building they are at, and to notice arrival at a place with a radius of 100 to 1000 metres. Approximate location covers about 3 square kilometres and cannot do that. The location button gives a position once, while a family needs it continuously and while the app is closed. Users can grant approximate location instead, and can show every member an approximate circle only.
 
@@ -358,7 +358,7 @@ After "Stop" nothing calls us back, yet alarms and jobs still fire. `NATIVE.md` 
 
 > When a user starts an SOS, or the app detects a car crash, and the phone has no internet connection, the app sends one text message with the user's name, the time and a map link to the emergency contacts the user has chosen and to the members of the family. It also sends it to a family member whose phone does not confirm the alarm within 20 seconds. There is no alternative: without internet only SMS reaches the family, and a person in danger may not be able to press "send" in another app. SMS is never used to locate, invite, remind or verify anybody. The app does not read or receive SMS.
 
-**Video:** flight mode with mobile signal, SOS held for two seconds, "SMS gönderildi", the second phone with the message.
+**Video:** Wi-Fi and mobile data off with the mobile signal on, SOS held for two seconds, "SMS gönderildi", the second phone with the message.
 
 **Rejected if** the reviewer sees the locator first, or the description hides the SMS. **Fallback:** `FB_SEND_SMS=false`. `ACTION_SENDTO` with `smsto:` opens the finished message to all recipients, one tap sends it. The store text has a second version of that sentence. **Upload the first bundle to a test track without the permission** if there is no time to wait for this answer; the switch makes that easy.
 
@@ -435,7 +435,7 @@ Applies only to a build with `FB_HEALTH=true`, on an account that may have it (s
 
 ### 6.18 Deletion, privacy policy, Data safety
 
-**Deletion** ([H 13327111]). In the app **and** on a page that works without it. The page names the app, says what is deleted, what is kept and for how long, and that a running subscription must be cancelled at Google Play. Ours: on the person's account page in the app, and `https://www.fambrella.online/delete`.
+**Deletion** ([H 13327111]). In the app **and** on a page that works without it. The page names the app, says what is deleted, what is kept and for how long, and that a running subscription must be cancelled at Google Play. Ours: *Ayarlar > Gizlilik ve verilerim > Hesabımı sil* in the app, where the two legal texts stand as well, and `https://www.fambrella.online/delete`.
 
 **Privacy policy** ([H 9888076]). A public page, no PDF, not blocked in any country, with the name of the app and a contact. Linked in the console and in the app. Ours: `https://www.fambrella.online/privacy`, contact `support@fambrella.online`. It must name everything below, the disclosure of 5.1 included.
 
@@ -446,12 +446,13 @@ Applies only to a build with `FB_HEALTH=true`, on an account that may have it (s
 | Approximate and precise location | yes | optional | app functionality |
 | Name, e-mail address, user ID | yes | needed | app functionality, account management; e-mail also developer communications |
 | Phone number | yes | optional | app functionality |
+| Other personal info (language, time zone, role with the age group 13 to 17, relation) | yes | needed | app functionality, account management |
 | Other in-app messages, voice recordings, photos | yes | optional | app functionality |
-| Contacts (the emergency contacts picked one by one) | yes | optional | app functionality |
+| Contacts (emergency contacts picked one by one, name or address of somebody invited) | yes | optional | app functionality |
 | Calendar events | yes | optional | app functionality |
 | Other user-generated content (lists, notes, places) | yes | optional | app functionality |
 | App interactions, other actions (answers, last use as a sign of life) | yes | needed | app functionality |
-| Diagnostics (battery, ringer, protection status) | yes | needed | app functionality |
+| Diagnostics (battery, ringer, protection status, errors on our server) | yes | needed | app functionality, analytics: Google counts finding and repairing errors as such |
 | Device or other IDs (our own installation ID) | yes | needed | app functionality, fraud prevention and security |
 | Purchase history | with the plan | optional | app functionality |
 | Health info | only with `FB_HEALTH` | optional | app functionality |
