@@ -3,7 +3,7 @@
     <string name="fb_core_channel_meds">Médicaments</string>
     <string name="fb_core_channel_meds_text">Heures de prise et boîtes bientôt vides.</string>
     <string name="fb_core_channel_mood">Humeur</string>
-    <string name="fb_core_channel_mood_text">La question du jour et l\'humeur de votre famille.</string>
+    <string name="fb_core_channel_mood_text">La question du jour et l’humeur de votre famille.</string>
     <string name="fb_core_channel_health">Fiche médicale</string>
-    <string name="fb_core_channel_health_text">Votre fiche médicale sur l\'écran verrouillé.</string>
+    <string name="fb_core_channel_health_text">Votre fiche médicale sur l’écran verrouillé.</string>
 </resources>

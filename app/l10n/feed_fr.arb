@@ -37,7 +37,7 @@
   "feedPhoneOffAt": "Éteint, batterie {level}",
   "feedPhoneOn": "Rallumé",
   "feedPhoneOnAt": "Rallumé : {time}",
-  "feedDoseMissed": "Prise de {time} manquée",
+  "feedDoseMissed": "Prise de {time} peut-être manquée",
   "feedDoseLate": "Prise de {time} faite en retard",
   "feedMedLow": "{n, plural, =0{Boîte vide} one{Assez pour {n} jour} other{Assez pour {n} jours}}",
   "feedMedsLow": "Boîtes presque vides",
