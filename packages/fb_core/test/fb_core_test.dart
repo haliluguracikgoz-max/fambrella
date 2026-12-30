@@ -94,6 +94,18 @@ void main() {
     expect(calls.map((c) => c.arguments), ['/chat/1', null]);
   });
 
+  test('reminders are answered and put off by id', () async {
+    answer((_) => null);
+    await FbCore.instance.snoozeReminder('dose:m-1:1798617600000');
+    await FbCore.instance.snoozeReminder('r-1', minutes: 5);
+    await FbCore.instance.reminderDone('dose:m-1:1798617600000');
+    expect(calls.map((c) => '${c.method} ${c.arguments}'), [
+      'snoozeReminder {id: dose:m-1:1798617600000, minutes: 10}',
+      'snoozeReminder {id: r-1, minutes: 5}',
+      'reminderDone dose:m-1:1798617600000',
+    ]);
+  });
+
   test('events are read by kind and unknown ones are ignored', () {
     expect(
       FbCore.parseEvent({'kind': 'link', 'link': '/sos/1'}),

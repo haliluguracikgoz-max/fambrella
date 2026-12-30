@@ -98,6 +98,8 @@ class FbCorePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChanne
         "backgroundLocationLabel" -> core.guards.backgroundLocationLabel()
         "nextStep" -> core.guards.nextStep(call.guard())
         "fix" -> core.guards.fix(call.guard())
+        "snoozeReminder" -> core.reminders.snooze(call.need("id"), call.argument<Int>("minutes") ?: 10)
+        "reminderDone" -> core.reminders.done(call.arguments as String)
         "reportActivity" -> core.reportActivity(ActivityKind.App, core.now())
         else -> throw NotImplementedError()
     }

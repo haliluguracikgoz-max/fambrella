@@ -99,6 +99,17 @@ class FbCore {
   Future<void> cancelNotification(String tag) =>
       _methods.invokeMethod<void>('cancelNotification', tag);
 
+  /// Reminds again after some minutes, for the button "Remind me in 10 min".
+  /// [id] is that of the reminder in the configuration.
+  Future<void> snoozeReminder(String id, {int minutes = 10}) => _methods
+      .invokeMethod<void>('snoozeReminder', {'id': id, 'minutes': minutes});
+
+  /// Ends a reminder for good, because it was answered in the app. Also ends
+  /// every planned one with the same tag, and removes its notification. Works
+  /// without internet, when no new configuration can come.
+  Future<void> reminderDone(String idOrTag) =>
+      _methods.invokeMethod<void>('reminderDone', idOrTag);
+
   /// The page the app shows now, on every change of route. While the app is
   /// visible, news about the same page come only as [EnvelopeReceived] and not
   /// as a notification, except emergencies; what already lies there goes away.
