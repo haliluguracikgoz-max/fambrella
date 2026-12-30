@@ -208,7 +208,8 @@ void main() {
         ),
       );
       final line = tester.widget<RichText>(find.byType(RichText)).text;
-      expect(line.toPlainText(), endsWith('5\u00A0Personen sehen dich'));
+      // `expect` itself makes no difference between the two spaces.
+      expect(line.toPlainText().endsWith('5\u00A0Personen sehen dich'), isTrue);
     },
   );
 
