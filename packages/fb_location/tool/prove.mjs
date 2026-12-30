@@ -902,14 +902,16 @@ const steps = {
     }
     await sh('cmd audio set-ringer-mode NORMAL');
 
-    await sh('locksettings set-disabled true');
+    // The lock screen that is there now stays until it was opened once more.
+    await sh('locksettings set-disabled true; input keyevent WAKEUP; sleep 1; wm dismiss-keyguard; sleep 2');
     await lock();
     await nobody('no lock at all, the screen goes on and dark again', 40_000, wake);
     await somebody('no lock at all, and somebody goes on touching it', 200, async () => {
       await wake();
-      for (const since = Date.now(); Date.now() - since < 185_000 && !(await signs(since)).length; await sleep(10_000)) {
+      for (const since = Date.now(); Date.now() - since < 185_000 && !(await signs(since)).length; await sleep(4000)) {
         await sh('input swipe 500 900 500 700 200');
       }
+      say(`the screen: ${(await sh('dumpsys power')).match(/mWakefulness=\w+/)?.[0]}, a lock screen: ${await isLocked() ? 'yes' : 'no'}`);
     });
     for (const [name, value] of Object.entries(before)) await sh(`settings put ${name} ${value}`);
 
