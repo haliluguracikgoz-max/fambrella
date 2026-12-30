@@ -58,7 +58,7 @@
   "onboardingLocationLast": "Dernière étape : sur la page suivante, choisissez {choice}. Ainsi, cela fonctionne aussi quand le téléphone est dans votre poche.",
   "onboardingLocationOpen": "Ouvrir la page",
   "onboardingNotifyTitle": "Pour que votre famille puisse vous joindre",
-  "onboardingNotifyBody": "Sans notifications, les SOS, la sirène et les « Ça va ? » n’arrivent pas sur ce téléphone.",
+  "onboardingNotifyBody": "Sans notifications, les SOS, la sirène et les « Ça va ? » n’arrivent pas sur ce téléphone.",
   "onboardingNotifyYes": "Autoriser les notifications",
   "onboardingBatteryTitle": "Un parapluie ouvert, même quand le téléphone dort",
   "onboardingBatteryBody": "Fambrella garde le contact avec notre serveur, pour qu’un SOS ou une sirène arrive en quelques secondes. Pour cela, l’application doit fonctionner sans restriction de batterie. Une notification s’affiche tant que le contact est établi. Vous pouvez tout arrêter dans « État de la protection ».",
