@@ -247,11 +247,13 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 | consent, health card, conditions | consentimento (retirar), ficha médica, problemas de saúde | autorização, cartão, doenças |
 | nobody has got the SOS yet | Ninguém recebeu ainda | Seu SOS ainda não chegou a ninguém: two lines, and the round clock moves |
 | call the emergency number | ligue para o {number} | ligue para {number}: that is a person |
+| a time that may carry a day | behind a colon or a comma: "Terminou: ontem, 14:30"; "às" only before a bare time | Terminou às ontem, 14:30 |
 
 - Roles, on every phone the same for women and men: Admin principal, Admin, Pessoa adulta, Familiar de mais idade, 13–17 anos, Ajuda a cuidar, Ajudante. Several admins: os admins.
 - Nobody knows whether Can is he or she. A person is the subject of a verb ("Can chegou", "Can está sem contato"), never of a word with a gender ("atrasado", "convidado"), and the others are "essa pessoa", "quem você escolheu", "sua família". Names stand where no article is needed: "o celular de Can" and "a localização de Can" are fine, "do Can" is not.
 - A button is an infinitive (Enviar, Tocar a sirene), an instruction an imperative (Segure por 2 segundos). The app is an unspoken "nós" (Avisamos sua família), never "a gente". "Avisamos", "apagamos" and "enviamos" are present and past at once: what is still to come, and a frightened reader could take for done, is "vamos avisar". "Te" only in what people say to each other (Já te ligo).
 - A short date brings its own full stop (30 de dez.), so no sentence ends with a date.
+- A sentence names what it speaks of (A assinatura se renova, O celular pode não perceber) and does not begin with "Ela" or without a subject: the page may put another sentence in front of it.
 - "guarda-chuva" in a title is written `guarda-\u2060chuva` in the file: the invisible joiner keeps the word on one line, and the hyphen stays the one of our font. The same in `e-\u2060mail`.
 
 ## Arabic (ar)
