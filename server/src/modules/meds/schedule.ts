@@ -151,9 +151,8 @@ export function afterJourney<D extends Slot>(
   const next = ahead[0];
   const last = jumped.at(-1);
   const isTooLate = last !== undefined && next !== undefined && next.at - last.at < next.half;
-  const kept = last && !isTooLate ? [last, ...ahead] : ahead;
-  const takenAt = before?.takenAt?.getTime() ?? null;
-  while (takenAt !== null && kept[0] && kept[0].at - takenAt < kept[0].half) kept.shift();
+  const takenAt = before?.takenAt?.getTime() ?? -Infinity;
+  const kept = (last && !isTooLate ? [last, ...ahead] : ahead).filter(({ at, half }) => at - takenAt >= half);
   return {
     moved: kept.map(({ dose, at }) => ({ dose, dueAt: new Date(at) })),
     dropped: all
