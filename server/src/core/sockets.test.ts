@@ -205,6 +205,42 @@ test('a mistake of ours ends one connection and not the server', async () => {
   expect(await other.hears('result')).toMatchObject({ status: 200 });
 });
 
+test('phones that lose their network in the middle of anything disturb nobody', async () => {
+  const [ayse, can] = [await kit.user('Ayşe'), await kit.user('Can')];
+  const other = await asPhone(can);
+  const authorization = `Device ${ayse.tokens.deviceToken}`;
+  const upgrade = [
+    'connection: Upgrade',
+    'upgrade: websocket',
+    'sec-websocket-version: 13',
+    `sec-websocket-key: ${randomBytes(16).toString('base64')}`,
+  ];
+  const ask = (line: string, ...headers: string[]) =>
+    [line, 'host: here', `authorization: ${authorization}`, ...headers, '', ''].join('\r\n');
+  const photo = 'content-type: multipart/form-data; boundary=x';
+  const beginnings = [
+    ask('GET /v1/device/ws HTTP/1.1', ...upgrade),
+    ask('GET /v1/device/ws HTTP/1.1', ...upgrade, `authorization: Device wrong`),
+    ask('GET /v1/device/config HTTP/1.1'),
+    `${ask('POST /v1/device/heartbeat HTTP/1.1', 'content-type: application/json', 'content-length: 500')}{"at":`,
+    `${ask('PUT /v1/me/photo HTTP/1.1', photo, 'content-length: 90000').replace('Device', 'Bearer').replace(ayse.tokens.deviceToken, ayse.tokens.accessToken)}--x\r\ncontent-disposition: form-data; name="file"; filename="a.jpg"\r\ncontent-type: image/jpeg\r\n\r\n${'y'.repeat(20_000)}`,
+  ];
+  for (const beginning of beginnings) {
+    // The network breaks at once, while we look up who it is, and after we have answered.
+    for (const wait of [0, 1, 3, 10, 50, 200]) {
+      const socket = new Socket();
+      socket.on('error', () => {});
+      socket.connect(port, '127.0.0.1');
+      await once(socket, 'connect');
+      socket.write(beginning);
+      await new Promise((done) => setTimeout(done, wait));
+      socket.resetAndDestroy();
+    }
+  }
+  other.say({ type: 'call', id: 'here', method: 'GET', path: '/device/config' });
+  expect(await other.hears('result')).toMatchObject({ status: 200 });
+});
+
 test('whoever does not read is cut off before it fills the memory', async () => {
   const { ayse } = await kit.family({ members: { ayse: 'owner' } });
   const socket = await bareSocket('/ws');
