@@ -28,7 +28,7 @@ const TOO_SLOW = 1000; //        ms, for 95 of 100 calls: from here on it has gi
 
 /** How the five are on their way: metres in a second, and seconds between two reports (45 s or 75 m, as in device.md). */
 const ON_FOOT = { motion: 'walking', speed: 1.4, every: 45 };
-const BY_BUS = { motion: 'driving', speed: 8, every: 10 };
+const BY_BUS = { motion: 'vehicle', speed: 8, every: 10 };
 const HOW = { ayse: ON_FOOT, mehmet: BY_BUS, zeynep: ON_FOOT, can: BY_BUS, nermin: ON_FOOT };
 
 const random = (from, to) => from + Math.random() * (to - from);
@@ -46,7 +46,12 @@ async function forAll(items, atOnce, work) {
 const calls = new Times(); //      what a phone or an app waits for
 const arrivals = new Times(); //   from the tap of one person to the phone of another
 const failed = new Map();
-const note = (error) => failed.set(error.message.slice(0, 90), (failed.get(error.message.slice(0, 90)) ?? 0) + 1);
+const limited = new Map(); //      refused because one person did something too often, which is as it should be
+const plain = (text) => text.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id').slice(0, 110);
+function note(error) {
+  const list = error.status === 429 ? limited : failed;
+  list.set(plain(error.message), (list.get(plain(error.message)) ?? 0) + 1);
+}
 
 let server = await startServer({ purpose: 'load', fresh: true });
 const port = Number(new URL(server.api).port);
@@ -74,7 +79,9 @@ try {
   printStages(stages);
   await printTables();
   await deploy();
-  if (failed.size) console.log(`\nDid not work\n${[...failed].map(([what, count]) => `${String(count).padStart(7)}  ${what}`).join('\n')}`);
+  for (const [title, list] of [['Did not work', failed], ['Refused, because somebody did it too often', limited]]) {
+    if (list.size) console.log(`\n${title}\n${[...list].map(([what, many]) => `${String(many).padStart(7)}  ${what}`).join('\n')}`);
+  }
   const errors = [...log, ...server.log].filter((line) => line.includes('"level":"error"'));
   if (errors.length) console.log(`\nThe server logged ${errors.length} errors, first: ${errors[0].slice(0, 500)}`);
   process.exitCode = failed.size || errors.length ? 1 : 0;
@@ -100,8 +107,8 @@ async function moveIn() {
     const family = await run.household(ROLES, { fresh: true });
     for (const person of Object.values(family)) measure(person);
     const corner = shift(one(Object.values(SPOTS).map(([lat, lng]) => ({ lat, lng }))), random(-6000, 6000), random(-6000, 6000));
-    for (const [i, name] of ['Ev', 'Okul', 'İş'].entries()) {
-      await family.ayse.make('/places', { name, ...shift(corner, i * 700, i * 400), radiusM: 150, icon: 'home', address: null });
+    for (const [i, [kind, name]] of [['home', 'Ev'], ['school', 'Okul'], ['work', 'İş']].entries()) {
+      await family.ayse.make('/places', { name, kind, ...shift(corner, i * 700, i * 400), radiusM: 150 });
     }
     for (const { phone } of Object.values(family)) phone.put(shift(corner, random(-900, 900), random(-900, 900)));
     families.push(family);
