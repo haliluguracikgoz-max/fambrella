@@ -1,5 +1,7 @@
+import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
-import { emergencyContacts } from '../../db/schema/index.ts';
+import type { Contact } from '../../core/silentChoices.ts';
+import { members } from '../../db/schema/index.ts';
 import type { Json } from '../../testing/client.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 import { FAR, fix, HOME, north, SCHOOL, stories } from './testing.ts';
@@ -16,6 +18,18 @@ const choose = (who: TestMember, to: TestMember[] | 'family', contacts: 'all' | 
     to: to === 'family' ? to : to.map((one) => one.id),
     contacts,
   });
+
+/** Somebody from outside the family, who gets an SMS. */
+const outside = (name: string, phone: string): Contact => ({
+  id: crypto.randomUUID(),
+  name,
+  phone,
+  relation: null,
+});
+const writeContacts = async (by: TestMember, whose: TestMember, contacts: Contact[]) =>
+  kit.ctx.emergencies.setContacts(await whose.me(), contacts, await by.me());
+/** Whom the phone of this person will write to during a silent SOS. */
+const texted = async (who: TestMember) => (await who.phone.get('/config')).sos.silentSmsRecipients;
 
 /** Kemal owns the family. Zeynep has chosen that only Ayşe hears of it when she asks for help in silence. */
 async function family() {
@@ -168,6 +182,38 @@ describe('Kemal finds nothing, see also `silentSosTraces.test.ts`', () => {
     }
   });
 
+  test('nor afterwards where she had gone, however little her phone says at first', async () => {
+    const { kemal, zeynep } = await family();
+    const seen = async () => {
+      const { items } = await kemal.get('/locations');
+      return items.find((one: Json) => one.memberId === zeynep.id);
+    };
+    const before = await seen();
+    expect(before.point).toMatchObject(HOME);
+
+    // Indoors it has no new position, and its signs of life only mean that it still lies where it lay.
+    const first = await silently(zeynep);
+    await kit.clock.advance('5m');
+    await zeynep.phone.at(north(100));
+    await end(zeynep, first.id);
+    await kit.clock.advance('11m');
+    await zeynep.phone.beat();
+    expect(await seen()).toEqual(before);
+
+    // The other time it tells only later where it was, after a sign of life.
+    await zeynep.phone.at(HOME);
+    const second = await silently(zeynep);
+    const later = await seen();
+    const at = from();
+    await zeynep.phone.offline();
+    await kit.clock.advance('12m');
+    await zeynep.phone.online();
+    await end(zeynep, second.id);
+    await zeynep.phone.beat();
+    await zeynep.phone.at(north(100), { at: new Date(at('3m')) });
+    expect(await seen()).toEqual(later);
+  });
+
   test('those who know read of nobody else, only that not everybody knows', async () => {
     const { kemal, ayse, zeynep, can } = await family();
     await choose(zeynep, [ayse, can]);
@@ -208,6 +254,7 @@ describe('the choice is hers alone', () => {
     expect(await can.get(`/members/${can.id}/silent-sos`)).toEqual({
       to: 'family',
       contacts: 'all',
+      sameNumber: [],
       gone: [],
     });
     await choose(zeynep, 'family');
@@ -219,15 +266,9 @@ describe('the choice is hers alone', () => {
   test('nobody in the family has to be left when a contact outside gets the SMS', async () => {
     const { kemal, zeynep } = await family();
     await zeynep.put(`/members/${zeynep.id}/silent-sos`, { to: [], contacts: [] }).fails('invalid_request');
-    const contact = crypto.randomUUID();
-    await kit.ctx.db.insert(emergencyContacts).values({
-      id: contact,
-      memberId: zeynep.id,
-      name: 'Selin',
-      phone: '+90 555 000 00 07',
-      position: 0,
-    });
-    await choose(zeynep, [], [contact]);
+    const selin = outside('Selin', '+90 555 000 00 07');
+    await writeContacts(zeynep, zeynep, [selin]);
+    await choose(zeynep, [], [selin.id]);
     const { items } = await silently(zeynep);
     // An empty list tells her phone to send the SMS at once.
     expect(items).toMatchObject([{ responses: [] }]);
@@ -445,11 +486,50 @@ describe('the choice survives what others do', () => {
     await remove(ayse);
     expect(await zeynep.get(`/members/${zeynep.id}/silent-sos`)).toEqual({
       to: [],
-      contacts: 'all',
+      contacts: [],
+      sameNumber: [],
       gone: [{ name: 'Ayşe' }],
     });
-    const { sos } = await zeynep.phone.get('/config');
-    expect(sos.silentSmsRecipients).toEqual([{ name: 'Ayşe', phone: '+90 555 000 00 02' }]);
+    expect(await texted(zeynep)).toEqual([{ name: 'Ayşe', phone: '+90 555 000 00 02' }]);
+  });
+
+  test('Kemal enters the number of the aunt as his own and deletes her, and she gets the SMS', async () => {
+    const { kemal, ayse, can } = await family();
+    const nermin = outside('Nermin', '+90 555 000 00 07');
+    await writeContacts(can, can, [nermin]);
+    await choose(can, [ayse]);
+    const before = await texted(can);
+    expect(before.map((one: Json) => one.name)).toEqual(['Ayşe', 'Nermin']);
+
+    await kit.ctx.db.update(members).set({ phone: nermin.phone }).where(eq(members.id, kemal.id));
+    await kit.ctx.emergencies.ownNumberChanged(kemal.userId, { phone: nermin.phone });
+    // For a child an admin may do that.
+    await writeContacts(kemal, can, []);
+    expect(await texted(can)).toEqual(before);
+    // Can reads it on the one page that only he can open.
+    expect(await can.get(`/members/${can.id}/silent-sos`)).toEqual({
+      to: [ayse.id],
+      contacts: [],
+      sameNumber: [],
+      gone: [{ name: 'Nermin' }],
+    });
+  });
+
+  test('a contact with the number of Kemal is off until she wants just that one', async () => {
+    const { ayse, zeynep } = await family();
+    const work = outside('İş', '0555 000 0001');
+    const selin = outside('Selin', '+90 555 000 00 07');
+    await writeContacts(zeynep, zeynep, [work, selin]);
+    const off = { to: [ayse.id], contacts: [selin.id], sameNumber: [work.id], gone: [] };
+    expect(await choose(zeynep, [ayse])).toEqual(off);
+    // Not by accident either, for example when a lost answer makes the app say it again.
+    const both = [work.id, selin.id];
+    expect(await choose(zeynep, [ayse], both)).toEqual(off);
+    expect((await texted(zeynep)).map((one: Json) => one.name)).toEqual(['Ayşe', 'Selin']);
+
+    const wanted = { to: [ayse.id], contacts: both, sameNumber: [work.id] };
+    expect(await zeynep.put(`/members/${zeynep.id}/silent-sos`, wanted)).toEqual({ ...wanted, gone: [] });
+    expect((await texted(zeynep)).map((one: Json) => one.name)).toEqual(['Ayşe', 'İş', 'Selin']);
   });
 
   test('somebody who joins later is not among them', async () => {

@@ -96,8 +96,12 @@ export const Choice = z.object({
   to: z.union([z.literal('family'), z.array(Id).max(100)]),
   /** Emergency contacts from outside the family, by SMS. */
   contacts: z.union([z.literal('all'), z.array(Id).max(100)]),
+  /** Those of them with a phone number of somebody left out whom the person wants all the same. */
+  sameNumber: z.array(Id).max(100).optional(),
 });
 export const CurrentChoice = Choice.extend({
+  /** Contacts, on or off, with a phone number of somebody left out. */
+  sameNumber: z.array(Id),
   /** Chosen people and contacts who are no longer there. They still get the SMS. */
   gone: z.array(z.object({ name: z.string() })),
 });
