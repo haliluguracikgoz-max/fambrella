@@ -34,6 +34,9 @@ const PLACES: [name: string, zoom: number, lat: number, lng: number, layers: str
 /** Latin, Turkish and other extended Latin, Cyrillic, Arabic, and the joined forms of Arabic. */
 const RANGES = ["0-255", "256-511", "1024-1279", "1536-1791", "65024-65279"];
 
+/** Whose pages may load the map, as every answer says it. */
+const readers = new Set<string | null>();
+
 let failures = 0;
 const started = performance.now();
 
@@ -104,6 +107,13 @@ await check("what does not exist is answered with 404", async () => {
   }
 });
 
+await check("whose web pages may load it", async () => {
+  assert.equal(readers.size, 1, `not the same everywhere: ${[...readers].join(", ")}`);
+  const [reader] = readers;
+  assert.match(reader ?? "nobody", /^(\*|https?:\/\/[^/]+)$/);
+  return reader === "*" ? "those of every website" : `only those of ${reader}`;
+});
+
 await check("how fast tiles come", async () => {
   const [zoom, x, y] = [14, 9508, 6139];
   const times: number[] = [];
@@ -135,11 +145,11 @@ async function check(what: string, look: () => Promise<string | void>): Promise<
   }
 }
 
-/** Every good answer is open to all origins, and compressed unless it is a picture. */
+/** Every good answer names who may read it, and is compressed unless it is a picture. */
 async function get(path: string): Promise<Response> {
   const response = await fetch(new URL(path, address));
   assert.equal(response.status, 200, `${path} answered ${response.status}`);
-  assert.equal(response.headers.get("access-control-allow-origin"), "*", path);
+  readers.add(response.headers.get("access-control-allow-origin"));
   if (response.headers.get("content-type") !== "image/png") {
     assert.equal(response.headers.get("content-encoding"), "gzip", `${path} is not compressed`);
   }

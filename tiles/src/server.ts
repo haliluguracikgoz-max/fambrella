@@ -15,6 +15,8 @@ import { TILE_CODE_VERSION, TileReader } from "./tiles.ts";
 
 export interface Services {
   publicUrl: string;
+  /** The website whose pages may load the map. Unset: those of every website. */
+  allowedOrigin?: string | undefined;
   /** Up to here every tile is answered, enlarged if need be, also while the detail is still missing. */
   detailMaxZoom: number;
   data: { readonly current: Dataset | undefined; readonly status: DataStatus };
@@ -41,13 +43,14 @@ const METHODS = "GET, HEAD, OPTIONS";
 
 export function createTileServer(services: Services): Server {
   const reader = new TileReader();
+  const { allowedOrigin = "*" } = services;
   return createServer((request, response) => {
     answer(services, reader, request)
       .catch((error: unknown): Reply => {
         console.error("Request failed:", error);
         return problem(500, "Something went wrong");
       })
-      .then((reply) => send(request, response, reply));
+      .then((reply) => send(request, response, reply, allowedOrigin));
   });
 }
 
@@ -129,10 +132,11 @@ function problem(status: number, message: string): Reply {
   return json(status, { error: message }, NEVER);
 }
 
-function send(request: IncomingMessage, response: ServerResponse, reply: Reply): void {
+function send(request: IncomingMessage, response: ServerResponse, reply: Reply, allowedOrigin: string): void {
   let body = typeof reply.body === "string" ? Buffer.from(reply.body) : reply.body;
   const headers: Record<string, string | number> = {
-    "Access-Control-Allow-Origin": "*",
+    // The same whoever asks: Railway's CDN has one copy for all and pays no attention to "Vary: Origin".
+    "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Methods": METHODS,
     "Access-Control-Allow-Headers": "*",
     "Access-Control-Max-Age": 86400,

@@ -6,6 +6,7 @@ test("without any setting it is the map of Türkiye and Cyprus on this computer"
   assert.deepEqual(readConfig({}), {
     port: 8080,
     publicUrl: "http://localhost:8080",
+    allowedOrigin: undefined,
     dataDir: "/data",
     build: undefined,
     planetUrl: "https://build.protomaps.com/{build}.pmtiles",
@@ -21,7 +22,9 @@ test("without any setting it is the map of Türkiye and Cyprus on this computer"
 });
 
 test("an empty setting counts as none", () => {
-  const names = ["PORT", "PUBLIC_URL", "DATA_DIR", "DATA_BUILD", "PLANET_URL", "BUILDS_URL", "WORLD_MAXZOOM", "PMTILES_BIN"];
+  const names = [
+    "PORT", "PUBLIC_URL", "ALLOWED_ORIGIN", "DATA_DIR", "DATA_BUILD", "PLANET_URL", "BUILDS_URL", "WORLD_MAXZOOM", "PMTILES_BIN",
+  ];
   assert.deepEqual(readConfig(Object.fromEntries(names.map((name) => [name, ""]))), readConfig({}));
   assert.equal(readConfig({ WORLD_MAXZOOM: " " }).worldMaxZoom, 10, "a space is not the number zero");
 });
@@ -46,6 +49,15 @@ test("spaces around the public address are dropped", () => {
 test("a public address that phones could not open is refused", () => {
   for (const PUBLIC_URL of ["tiles.example.com", "ftp://example.com", "https://", "/tiles"]) {
     assert.throws(() => readConfig({ PUBLIC_URL }), /PUBLIC_URL is not an address/, PUBLIC_URL);
+  }
+});
+
+test("the allowed website is written the way browsers name it", () => {
+  assert.equal(readConfig({ ALLOWED_ORIGIN: " https://www.example.com/ " }).allowedOrigin, "https://www.example.com");
+  assert.equal(readConfig({ ALLOWED_ORIGIN: "http://localhost:3000" }).allowedOrigin, "http://localhost:3000");
+  const wrong = ["www.example.com", "https://www.example.com/map", "https://Example.com", "https://example.com:443", "*", "null"];
+  for (const ALLOWED_ORIGIN of [...wrong, "https://a.example.com,https://b.example.com"]) {
+    assert.throws(() => readConfig({ ALLOWED_ORIGIN }), /ALLOWED_ORIGIN must be like/, ALLOWED_ORIGIN);
   }
 });
 

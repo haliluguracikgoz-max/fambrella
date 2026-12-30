@@ -5,6 +5,8 @@ export interface Config {
   port: number;
   /** Address the styles point to, without a slash at the end. */
   publicUrl: string;
+  /** The website whose pages may load the map. Unset: those of every website. The app is not affected. */
+  allowedOrigin: string | undefined;
   dataDir: string;
   /** Day of the Protomaps build, such as 20261229. Unset: the newest one at the first start, then no change. */
   build: string | undefined;
@@ -30,6 +32,7 @@ export function readConfig(env: Environment): Config {
   const config: Config = {
     port,
     publicUrl: (text(env, "PUBLIC_URL") ?? (domain ? `https://${domain}` : `http://localhost:${port}`)).replace(/\/+$/, ""),
+    allowedOrigin: text(env, "ALLOWED_ORIGIN")?.replace(/\/+$/, ""),
     dataDir: text(env, "DATA_DIR") ?? "/data",
     build: text(env, "DATA_BUILD"),
     planetUrl: text(env, "PLANET_URL") ?? "https://build.protomaps.com/{build}.pmtiles",
@@ -46,6 +49,9 @@ export function readConfig(env: Environment): Config {
     throw new Error(`DATA_BUILD must be a day such as 20261229, not "${config.build}"`);
   }
   if (!/^https?:\/\/[^/]+/.test(config.publicUrl)) throw new Error(`PUBLIC_URL is not an address: "${config.publicUrl}"`);
+  if (config.allowedOrigin !== undefined && URL.parse(config.allowedOrigin)?.origin !== config.allowedOrigin) {
+    throw new Error(`ALLOWED_ORIGIN must be like https://www.example.com, not "${config.allowedOrigin}"`);
+  }
   return config;
 }
 

@@ -53,6 +53,7 @@ A deploy interrupts the service for about two seconds, as always with a volume. 
 | Variable | Default | Meaning |
 |---|---|---|
 | `PUBLIC_URL` | Railway's domain | address that the styles point to |
+| `ALLOWED_ORIGIN` | every website | the only website whose pages may load the map, such as `https://www.example.com` |
 | `DATA_BUILD` | what is there, else the newest | day of the data, such as `20261229` |
 | `DETAIL_COUNTRIES` | `TR,CY` | countries with full detail, as two letters. Empty: only the world |
 | `DETAIL_BOXES` | | further areas: `west,south,east,north;…` in degrees |
@@ -63,6 +64,10 @@ A deploy interrupts the service for about two seconds, as always with a volume. 
 | `PMTILES_BIN`, `PLANET_URL`, `BUILDS_URL` | | the copy tool, and where the data comes from |
 
 **Another host name:** add the domain to the service and set `PUBLIC_URL` to it. The old address goes on working.
+
+**Only for one website:** `ALLOWED_ORIGIN` shuts out the pages of all others, also those on your own computer: `design/`
+takes its pictures of the map from there. The preview page then works under `PUBLIC_URL` only. The app sends no origin
+and is not affected. It is one website and not a list, because Railway's CDN has one copy of an answer for everybody.
 
 ## Cover more
 

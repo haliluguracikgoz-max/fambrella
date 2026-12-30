@@ -221,6 +221,17 @@ test("web pages from anywhere may read every answer, also the errors", async (t)
   }
 });
 
+test("a chosen website is named in every answer, whoever asks", async (t) => {
+  const website = "https://www.example.com";
+  const ask = await serve(t, COMPLETE, 4, website);
+  for (const path of [...PAGES, "/nothing"]) {
+    for (const origin of [undefined, website, "https://elsewhere.example", "http://localhost:3000"]) {
+      const { headers } = await ask(path, origin ? { origin } : {});
+      assert.equal(headers["access-control-allow-origin"], website, `${path} for ${origin}`);
+    }
+  }
+});
+
 test("a tile that cannot be read is an error that nobody keeps", async (t) => {
   t.mock.method(console, "error", () => {});
   const ask = await serve(t, UNREADABLE);
@@ -251,9 +262,10 @@ test("an address that cannot be read is the mistake of the sender, and is not lo
   for (const { status } of answers) assert.ok(status >= 400 && status < 500, `status ${status}`);
 });
 
-function serve(t: TestContext, current: Dataset | undefined, detailMaxZoom = 4): Promise<Ask> {
+function serve(t: TestContext, current: Dataset | undefined, detailMaxZoom = 4, allowedOrigin?: string): Promise<Ask> {
   const status = { ready: current !== undefined } as DataStatus;
-  return listen(t, createTileServer({ publicUrl: PUBLIC_URL, detailMaxZoom, data: { current, status }, assets }));
+  const data = { current, status };
+  return listen(t, createTileServer({ publicUrl: PUBLIC_URL, allowedOrigin, detailMaxZoom, data, assets }));
 }
 
 async function readStyle(ask: Ask, path: string): Promise<StyleSpecification> {

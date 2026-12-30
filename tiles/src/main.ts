@@ -7,7 +7,8 @@ import { createTileServer } from "./server.ts";
 const config = readConfig(process.env);
 const data = new MapData(config);
 const assets = new Assets(fileURLToPath(new URL("../assets", import.meta.url)));
-const server = createTileServer({ publicUrl: config.publicUrl, detailMaxZoom: config.detailMaxZoom, data, assets });
+const { publicUrl, allowedOrigin, detailMaxZoom } = config;
+const server = createTileServer({ publicUrl, allowedOrigin, detailMaxZoom, data, assets });
 // Longer than the proxy in front keeps its connections, so it never writes into one we just closed.
 server.keepAliveTimeout = 75_000;
 
