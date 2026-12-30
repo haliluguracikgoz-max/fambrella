@@ -73,9 +73,7 @@ describe('somebody else takes the person out of the family', () => {
       ];
       expect(JSON.stringify(seen)).not.toMatch(new RegExp(`${id}|saya[cç]`, 'i'));
       for (const path of ['', '/done', '/cancel']) {
-        const asked = path
-          ? other.user.post(`/me/timers/${id}${path}`)
-          : other.user.get(`/me/timers/${id}`);
+        const asked = path ? other.user.post(`/me/timers/${id}${path}`) : other.user.get(`/me/timers/${id}`);
         await asked.fails('not_found');
       }
     }
@@ -273,8 +271,7 @@ describe('somebody else takes the person out of the family', () => {
 });
 
 describe('the person leaves by themselves', () => {
-  const stopped =
-    'Güvenlik sayacın kapandı | Artık ailede değilsin, bu yüzden kimseye haber verilmeyecek.';
+  const stopped = 'Güvenlik sayacın kapandı | Artık ailede değilsin, bu yüzden kimseye haber verilmeyecek.';
 
   test('the timer ends, they read so at once, and nobody hears anything of it', async () => {
     const { ayse, mehmet, can } = await home();

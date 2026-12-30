@@ -38,11 +38,11 @@ export function outliving(ctx: Ctx): Outliving {
       if (left.length === 0) return [];
       const ids = left.map(({ id }) => id);
       const isOwn = inArray(timers.memberId, ids);
-      const isRecent = or(isNull(timers.finishedAt), gt(timers.finishedAt, plus(ctx.clock.now(), `-${PRESSED_AGAIN}`)));
-      const own = await ctx.db
-        .select({ id: timers.memberId })
-        .from(timers)
-        .where(and(isOwn, isRecent));
+      const isRecent = or(
+        isNull(timers.finishedAt),
+        gt(timers.finishedAt, plus(ctx.clock.now(), `-${PRESSED_AGAIN}`)),
+      );
+      const own = await ctx.db.select({ id: timers.memberId }).from(timers).where(and(isOwn, isRecent));
       const called = await ctx.db
         .select({ id: timerAlerts.memberId, timerId: timers.id })
         .from(timerAlerts)

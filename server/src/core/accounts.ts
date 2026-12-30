@@ -268,10 +268,7 @@ export function createAccounts(ctx: Ctx): Accounts {
         .from(devices)
         .where(and(isNotNull(devices.endingAt), notExists(openSos(eq(emergencies.deviceId, devices.id)))));
       await endDevices(phones.map((phone) => phone.id));
-      const closed = await tx
-        .select({ id: families.id })
-        .from(families)
-        .where(isNotNull(families.deletedAt));
+      const closed = await tx.select({ id: families.id }).from(families).where(isNotNull(families.deletedAt));
       for (const { id } of closed) if (!(await isNeeded(id))) await eraseFamily(id);
       const people = await tx
         .select({ id: users.id })

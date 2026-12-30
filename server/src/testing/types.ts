@@ -12,6 +12,7 @@ declare module '../core/jobs.ts' {
 declare module '../core/alarms.ts' {
   interface AlarmPayloads {
     'test.alarm': { name: string };
+    'test.slow': { name: string };
   }
 }
 

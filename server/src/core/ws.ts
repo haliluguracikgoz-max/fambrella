@@ -140,7 +140,9 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
 
   const listening = (memberIds: string[], type: string): Screen[] =>
     memberIds.flatMap((id) =>
-      [...(byMember.get(id) ?? [])].filter((screen) => !screen.onlyDanger.has(id) || ABOUT_DANGER.includes(type)),
+      [...(byMember.get(id) ?? [])].filter(
+        (screen) => !screen.onlyDanger.has(id) || ABOUT_DANGER.includes(type),
+      ),
     );
 
   const send = (screen: Screen, frame: unknown) => {

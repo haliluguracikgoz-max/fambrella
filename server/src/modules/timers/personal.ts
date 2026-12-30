@@ -38,11 +38,7 @@ export async function running(ctx: Ctx, user: SignedIn): Promise<PersonalTimer[]
     .select({ id: timerAlerts.timerId })
     .from(timerAlerts)
     .where(
-      and(
-        inArray(timerAlerts.memberId, ids),
-        isNotNull(timerAlerts.position),
-        isNotNull(timerAlerts.toldAt),
-      ),
+      and(inArray(timerAlerts.memberId, ids), isNotNull(timerAlerts.position), isNotNull(timerAlerts.toldAt)),
     );
   const isTheirs = or(inArray(timers.memberId, ids), inArray(timers.id, called));
   const views: PersonalTimer[] = [];
@@ -89,12 +85,7 @@ export async function giveMore(
 }
 
 /** Null: for them there is none. */
-async function seenBy(
-  ctx: Ctx,
-  user: SignedIn,
-  mine: Member[],
-  timer: Timer,
-): Promise<PersonalTimer | null> {
+async function seenBy(ctx: Ctx, user: SignedIn, mine: Member[], timer: Timer): Promise<PersonalTimer | null> {
   const here = await around(ctx, timer);
   const { person, family } = here;
   const helpers = helpersOf(timer);

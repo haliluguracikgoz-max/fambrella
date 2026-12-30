@@ -567,8 +567,8 @@ describe('nobody answers', () => {
       if (goes !== 'deletes the account') {
         const gone = expect.objectContaining({ type: 'cancel', data: { tag: `checkin:${id}` } });
         expect(nermin.phone.received).toContainEqual(gone);
-        expect(await mehmet.get(`/checkins/${id}`)).toMatchObject({ state: 'cancelled' });
       }
+      expect(await open(mehmet)).toEqual([]);
       await kemal.phone.online();
       for (const one of [mehmet, kemal]) {
         expect(reads(one, 'checkin.over')).toEqual([
