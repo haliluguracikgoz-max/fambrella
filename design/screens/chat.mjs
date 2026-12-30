@@ -7,6 +7,7 @@ export const css = `
 .said { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; max-width: 264px; }
 .turn.mine { justify-content: flex-end; } .turn.mine .said { align-items: flex-end; }
 .said > .caption { padding-inline: 16px; }
+.said > .who { display: flex; gap: 8px; max-width: 100%; }
 .bubble { background: var(--card); border-radius: 20px; padding: 10px 16px; }
 .mine .bubble { background: var(--canopy); color: var(--on-canopy); }
 .quick { display: flex; gap: 8px; padding: 0 20px; overflow: hidden; }
@@ -22,7 +23,7 @@ export const wave = (heights, played = heights.length) => `<span class="wave">${
 const bubbles = (items) => items.map((m) => `<div class="bubble body">${m}</div>`).join('');
 /** What one person said in a row. In a private talk nobody has to be named. */
 export const turn = (k, who, when, ...items) => who
-  ? `<div class="turn">${k.avatar(who, { size: 32 })}<div class="said"><span class="caption num">${k.name(who)} <span class="soft" style="margin-inline-start:4px">${when}</span></span>${bubbles(items)}</div></div>`
+  ? `<div class="turn">${k.avatar(who, { size: 32 })}<div class="said"><span class="caption num who"><span class="one">${k.name(who)}</span><span class="soft">${when}</span></span>${bubbles(items)}</div></div>`
   : `<div class="turn"><div class="said">${bubbles(items)}<span class="caption soft num" style="padding:0">${when}</span></div></div>`;
 export const mine = (foot, ...items) => `<div class="turn mine"><div class="said">${bubbles(items)}<span class="caption soft num" style="padding:0">${foot}</span></div></div>`;
 export const talkBar = (k, face, title, line, trail) => `<div class="bar" style="border-bottom:1px solid var(--line);padding-inline-end:${trail.includes('iconbtn') ? 4 : 20}px">${k.iconButton('arrowLeft')}${face}<span style="flex:1;min-width:0;padding:0 ${face ? 10 : 4}px"><h1 class="heading">${title}</h1>${line ? `<p class="caption soft" style="margin-top:-2px">${line}</p>` : ''}</span>${trail}</div>`;

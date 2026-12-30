@@ -5,7 +5,15 @@ export const LOOKS = {
   en: { suffix: '-en', lang: 'en' },
   ar: { suffix: '-ar', lang: 'ar' },
   big: { suffix: '-big', lang: 'tr', scale: 1.3 },
+  // The hard cases: the longest words, the longest names.
+  de: { suffix: '-de', lang: 'de', scale: 1.3 },
+  long: { suffix: '-long', lang: 'tr', names: { Mehmet: 'Maximilian-Alexander', Nermin: 'Büyükanneannem Nermin' } },
+  many: { suffix: '-many', lang: 'tr', many: true },
+  'many-big': { suffix: '-many-big', lang: 'tr', scale: 1.3, many: true },
+  'long-big': { suffix: '-long-big', lang: 'tr', scale: 1.3, names: { Mehmet: 'Maximilian-Alexander', Nermin: 'Büyükanneannem Nermin' } },
 };
+/** Puts the long names into sentences that were written with the short ones. */
+export const rename = (body, names) => Object.entries(names ?? {}).reduce((s, [short, long]) => s.replace(new RegExp(`(?<!${long.split(' ')[0]} |[\\p{L}-])${short}(?!\\p{L})`, 'gu'), long), body);
 /** What the five leading screens are shown in. */
 export const ALL = ['tr', 'dark', 'ar', 'big', 'en'];
 
@@ -14,6 +22,36 @@ export const html = (body, { lang, dark, scale = 1, css = '', width = 360, heigh
 <head><meta charset="utf-8"><title>Fambrella</title><link rel="stylesheet" href="/design/style.css"><style>
 html, body { width: ${width}px; height: ${height}px; } .phone { width: ${width}px; height: ${height}px; }
 ${css}</style></head><body><main class="phone">${body}</main></body></html>`;
+
+/** Runs inside the page before the picture: what a layout in the app decides by measuring. */
+export const SETTLE = `(async () => {
+  await document.fonts.ready;
+  // The four words of the tab bar have one size: the largest at which the longest of them fits its place.
+  const tabs = [...document.querySelectorAll('.tab > .caption')];
+  if (tabs.length) {
+    const wide = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+    const room = Math.min(...tabs.map((t) => t.parentElement.clientWidth)) - 2, most = Math.max(...tabs.map(wide)), size = parseFloat(getComputedStyle(tabs[0]).fontSize);
+    if (most > room) for (const t of tabs) t.style.fontSize = Math.max(11, Math.floor(size * room / most * 10) / 10) + 'px';
+  }
+  // The chosen chip stands in the middle of its row, as far as the ends of the row allow.
+  for (const on of document.querySelectorAll('.chip.on')) {
+    const row = on.parentElement, a = row.getBoundingClientRect(), b = on.getBoundingClientRect();
+    if (row.scrollWidth > row.clientWidth + 1) row.scrollLeft += (b.left + b.right - a.left - a.right) / 2;
+  }
+  // No word is broken: a title gets smaller until its longest word fits the line.
+  for (const title of document.querySelectorAll('.title, .display')) for (let i = 0; i < 40 && title.scrollWidth > title.clientWidth + 1 && getComputedStyle(title).display !== 'inline'; i++) title.style.cssText += ';font-size:' + (parseFloat(getComputedStyle(title).fontSize) - .5) + 'px';
+  // A bubble is as wide as its longest line, not as wide as it may be.
+  for (const b of document.querySelectorAll('.bubble')) {
+    const r = document.createRange(); r.selectNodeContents(b);
+    const lines = [...r.getClientRects()], css = getComputedStyle(b);
+    if (lines.length > 1 && !b.querySelector('*')) b.style.width = Math.ceil(Math.max(...lines.map((l) => l.width)) + parseFloat(css.paddingLeft) + parseFloat(css.paddingRight)) + 'px';
+  }
+  // More below the edge: the page fades above its buttons.
+  for (const s of document.querySelectorAll('.scroll')) if (s.scrollHeight > s.clientHeight + 1 && s.nextElementSibling?.matches('.bottom, .foot, .answers-row')) s.classList.add('more');
+  // A number stays with the word that belongs to it.
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node; (node = walk.nextNode()); ) if (/\\d[.%]? \\p{L}/u.test(node.data)) node.data = node.data.replace(/(\\d[.%]?) (?=\\p{L})/gu, '$1\u00a0');
+})()`;
 
 /** Runs inside the page: finds what the eye may miss. */
 export const CHECK = `(async () => {

@@ -3,12 +3,16 @@ const f1 = (v) => v.toFixed(1);
 
 /** People on an arc above a round thing of 216. What happened to each one is told by the face itself:
  *  waiting (pale), reached (full colour), seen (tick), coming (larger, on the rim), sms (pale, with the message sign). */
-export const shelter = (k, people, inside, { radius = 150, size = 40, step = Math.min(30, 132 / Math.max(1, people.length - 1)) } = {}) => `<div class="shelter">${inside}${people.map((p, i) => {
+export const shelter = (k, those, inside, { radius = 150, size = 40, step: wide = 30 } = {}) => {
+  const [shown, rest] = k.atMost(k.whole(those), 9), people = rest ? [...shown, { rest }] : shown;
+  const step = Math.min(wide, 132 / Math.max(1, people.length - 1));
+  return `<div class="shelter">${inside}${people.map((p, i) => {
   const { who, state } = typeof p === 'string' ? { who: p } : p;
   const near = state === 'coming';
   const a = (k.rtl ? -1 : 1) * (i - (people.length - 1) / 2) * step * Math.PI / 180, r = near ? 134 : radius;
-  return `<span class="above${near ? ' near' : ''}" style="margin:${f1(-r * Math.cos(a))}px 0 0 ${f1(r * Math.sin(a))}px">${k.avatar(who, { size: near ? 56 : size, state })}</span>`;
+  return `<span class="above${near ? ' near' : ''}" style="margin:${f1(-r * Math.cos(a))}px 0 0 ${f1(r * Math.sin(a))}px">${p.rest ? k.plus(p.rest, size) : k.avatar(who, { size: near ? 56 : size, state })}</span>`;
 }).join('')}</div>`;
+};
 
 /** One panel of the umbrella as wide as the phone: whoever calls, asks or needs help stands in it. */
 export const panel = (k, colour, inside, { crest = 440, depth = 44 } = {}) => {
