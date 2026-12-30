@@ -157,7 +157,10 @@ export function createAccounts(ctx: Ctx): Accounts {
     const ids = rows.map((row) => row.id);
     if (ids.length === 0) return [];
     const left = who.filter((member) => ids.includes(member.id));
-    for (const id of ids) await ctx.shares.forget(id);
+    for (const id of ids) {
+      await ctx.shares.forget(id);
+      await ctx.markers.set('left', id);
+    }
     await ctx.link.forget({ memberIds: ids });
     for (const member of left) for (const fn of leaving) await fn(member, how);
     await ctx.db
@@ -264,6 +267,7 @@ export function createAccounts(ctx: Ctx): Accounts {
         const here = and(eq(users.id, userId), isNull(users.deletedAt));
         const [user] = await tx.select({ id: users.id }).from(users).where(here).for('update');
         if (!user) return;
+        await ctx.markers.set('deleted', userId);
         for (const member of await ctx.access.memberships(userId)) {
           const family = await ctx.access.family(member.familyId);
           if (family.length === 1) await closeFamily(member.familyId, family);
@@ -280,9 +284,11 @@ export function createAccounts(ctx: Ctx): Accounts {
 
     async suspend(userId) {
       await ctx.db.update(users).set({ suspendedAt: ctx.clock.now() }).where(eq(users.id, userId));
+      await ctx.markers.set('suspended', userId, 'on');
     },
     async restore(userId) {
       await ctx.db.update(users).set({ suspendedAt: null }).where(eq(users.id, userId));
+      await ctx.markers.set('suspended', userId, 'off');
     },
 
     async isReview(userId) {

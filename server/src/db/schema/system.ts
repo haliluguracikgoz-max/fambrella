@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, jsonb, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
+import { check, index, integer, jsonb, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
 import { at, id } from '../columns.ts';
 import { devices } from './devices.ts';
 import { users } from './users.ts';
@@ -53,6 +53,13 @@ export const actionUses = pgTable(
     usedAt: at('used_at').notNull(),
   },
   (t) => [index('action_uses_user_idx').on(t.userId), index('action_uses_used_idx').on(t.usedAt)],
+);
+
+/** How far this database has come, in one row. The file store knows it too, see `core/restored/age.ts`. */
+export const databaseAge = pgTable(
+  'database_age',
+  { id: integer('id').primaryKey(), step: integer('step').notNull(), at: at('at').notNull() },
+  (t) => [check('database_age_one_check', sql`${t.id} = 1`)],
 );
 
 /** How many e-mails went out, to stay inside the quota. No addresses. */

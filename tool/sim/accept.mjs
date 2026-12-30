@@ -8,7 +8,8 @@
 //                                         documents, without running anything
 //   node tool/sim/accept.mjs --api http://localhost:8787     a server in development that runs already; its clock is moved
 //
-// Every test has a family of its own. On one server they run one after the other, because they all move the same clock.
+// Every test has a family of its own. On one server they run one after the other, because they all move the same clock. A
+// test in which weeks go by has a server to itself, which otherwise lives through them for the families of all others.
 
 import { parseArgs } from 'node:util';
 import { allFeatures, prove } from './lib/accept.mjs';
@@ -56,15 +57,26 @@ setTimeout(() => {
 
 /** Takes one feature after the other, on a server of its own. */
 async function work(i) {
-  const server = options.api ? null : await startServer({ purpose: `accept${i || ''}`, fresh: true });
+  const purpose = `accept${i || ''}`;
+  const server = options.api ? null : await startServer({ purpose, fresh: true });
   try {
     const api = options.api ?? server.api;
     const dev = new Dev(api);
     if (!(await dev.there())) throw new Error(`${api} has no development calls. Is it running with APP_ENV=development?`);
     if (server) await dev.setClock(START);
-    while (waiting.length) await proveFeature(waiting.shift(), { api, server });
+    while (waiting.length) await proveFeature(waiting.shift(), { api, server, purpose });
   } finally {
     await server?.stop();
+  }
+}
+
+async function proveAlone(test, { purpose }) {
+  const server = await startServer({ purpose: `${purpose}_alone`, fresh: true });
+  try {
+    await new Dev(server.api).setClock(START);
+    return await prove(test, { api: server.api, server });
+  } finally {
+    await server.stop();
   }
 }
 
@@ -73,7 +85,7 @@ async function proveFeature({ number, title, tests, open }, where) {
   const lines = [`\n${number}  ${title}`];
   for (const test of tests.filter(({ words }) => !options.only || words.includes(options.only))) {
     const began = performance.now();
-    const { state, reason, trace } = await prove(test, where);
+    const { state, reason, trace } = await (test.alone && where.server ? proveAlone(test, where) : prove(test, where));
     count[state]++;
     const seconds = (performance.now() - began) / 1000;
     lines.push(`   ${MARK[state]} ${cut(test.words.replace(/\*/g, ''), 110)}${seconds > 1 ? ` ${seconds.toFixed(0)} s` : ''}`);

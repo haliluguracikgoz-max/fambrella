@@ -132,6 +132,14 @@ CREATE TABLE "conversations" (
 );
 
 --> statement-breakpoint
+CREATE TABLE "database_age" (
+	"id" integer PRIMARY KEY NOT NULL,
+	"step" integer NOT NULL,
+	"at" timestamp (3) with time zone NOT NULL,
+	CONSTRAINT "database_age_one_check" CHECK ("database_age"."id" = 1)
+);
+
+--> statement-breakpoint
 CREATE TABLE "device_calls" (
 	"device_id" uuid NOT NULL,
 	"key" text NOT NULL,
@@ -999,6 +1007,7 @@ CREATE TABLE "users" (
 	"created_at" timestamp (3) with time zone NOT NULL,
 	"review" boolean DEFAULT false NOT NULL,
 	"suspended_at" timestamp (3) with time zone,
+	"restored_at" timestamp (3) with time zone,
 	"deleted_at" timestamp (3) with time zone,
 	CONSTRAINT "users_lang_check" CHECK ("users"."lang" in ('tr', 'en', 'fr', 'de', 'es', 'pt', 'ar'))
 );

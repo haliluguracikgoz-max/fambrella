@@ -4,6 +4,7 @@
 !drizzle
 !scripts/migrate.ts
 !scripts/reports.ts
+!scripts/restored.ts
 !src
 src/testing
 **/*.test.ts

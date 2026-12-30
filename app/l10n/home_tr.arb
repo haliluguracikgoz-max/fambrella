@@ -6,6 +6,7 @@
   "homeGone": "Bu kişi artık ailede değil",
   "homeMe": "{spot, select, home{Evdesin} school{Okuldasın} work{İştesin} moving{Yoldasın} other{Buradasın}}",
   "homeMeUnknown": "Konumun bilinmiyor",
+  "homeAskEverybody": "Herkese “Nasılsın?” diye sor",
   "homeInsideCircle": "Bu dairenin içinde",
   "homeShareAgain": "Yeniden paylaş",
   "homeShareAgainBody": "İkiniz de birbirinizi yeniden görürsünüz",
