@@ -109,6 +109,7 @@ void main() {
         Links.home,
         Links.member('1'),
         Links.memberHistory('1'),
+        Links.person('1'),
         Links.sos('1'),
         Links.checkin('1'),
         Links.chat('1'),
@@ -124,7 +125,6 @@ void main() {
         Links.sharing,
         Links.devices,
         Links.family,
-        Links.memberSettings('mehmet'),
         Links.healthConsent,
         Links.invite('K7M4QX'),
       ]) {
@@ -318,6 +318,6 @@ void main() {
     await finger.up();
     await tester.pump(const Duration(seconds: 1));
     expect(app.phone.alert.calls, contains(startsWith('startSos')));
-    expect(app.path, startsWith('/sos/'));
+    expect(find.byType(FbHoldBar), findsOneWidget);
   });
 }
