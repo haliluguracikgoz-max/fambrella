@@ -7,8 +7,6 @@ import 'package:flutter/material.dart';
 class JoinPage extends ConsumerStatefulWidget {
   const JoinPage({super.key});
 
-  static const path = '${Links.start}/code';
-
   @override
   ConsumerState<JoinPage> createState() => _JoinPageState();
 }
@@ -57,7 +55,7 @@ class _JoinPageState extends ConsumerState<JoinPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    void back() => context.go(StartStep.family.path);
+    void back() => stepBack(context, StartStep.family);
     final canTryAgain = _problem != null && _code.text.length == 6;
     return StepBack(
       onBack: back,

@@ -8,7 +8,7 @@ import 'package:fambrella/features/mood/ui/mood_week.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-/// The week of everybody, what they said today, and the daily question.
+/// The week of everybody, what they said about a day of it, and the daily question.
 class MoodScreen extends ConsumerWidget {
   const MoodScreen({super.key});
 
@@ -23,7 +23,12 @@ class MoodScreen extends ConsumerWidget {
       onRefresh: ref.read(weekMoodsProvider.notifier).refresh,
       bottom: moods == null || ref.watch(myMoodProvider) != null
           ? null
-          : _Question(showTitle: !isEmpty),
+          : _Question(
+              showTitle: !isEmpty,
+              // The sentence is offered in the list above, below the week.
+              onAnswer: (level) =>
+                  unawaited(answerMood(context, level, offersNote: false)),
+            ),
       body: FbData(
         value: week,
         onRetry: ref.read(weekMoodsProvider.notifier).refresh,
@@ -40,13 +45,14 @@ class MoodScreen extends ConsumerWidget {
 }
 
 /// Stays at the lower edge until I have answered.
-class _Question extends ConsumerWidget {
-  const _Question({required this.showTitle});
+class _Question extends StatelessWidget {
+  const _Question({required this.showTitle, required this.onAnswer});
 
   final bool showTitle;
+  final ValueChanged<int> onAnswer;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Column(
+  Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -55,75 +61,91 @@ class _Question extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: FbSpace.item),
           child: Text(context.l10n.moodQuestion, style: context.type.heading),
         ),
-      MoodFaces(
-        size: 52,
-        selected: null,
-        onSelected: (level) => unawaited(saveMood(ref.read, level)),
-      ),
+      MoodFaces(size: 52, selected: null, onSelected: onAnswer),
       SizedBox(height: showTitle ? FbSpace.x1 : FbSpace.x6),
     ],
   );
 }
 
-class _Week extends ConsumerWidget {
+class _Week extends ConsumerStatefulWidget {
   const _Week(this.moods);
 
   final List<Mood> moods;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
+  ConsumerState<_Week> createState() => _WeekState();
+}
+
+class _WeekState extends ConsumerState<_Week> {
+  /// Null is today, also after midnight.
+  DateTime? _chosen;
+
+  @override
+  Widget build(BuildContext context) {
     final family = ref.watch(familyNowProvider);
     if (family == null) return const SizedBox.shrink();
-    final days = daysUntil(ref.watch(dayProvider), count: 7);
-    final people = family.meLast.where((m) => m.status == MemberStatus.active);
+    final today = ref.watch(dayProvider);
+    final days = daysUntil(today, count: 7);
+    final chosen = days.contains(_chosen) ? _chosen! : today;
+    final isToday = chosen == today;
+    final people = [
+      for (final member in family.meLast)
+        if (member.isActive) member,
+    ];
+    final said = [
+      for (final member in people)
+        if (widget.moods.of(member.id, chosen) case Mood(:final note))
+          if (note != null || (isToday && family.isMe(member))) (member, note),
+    ];
     void change({bool writing = false}) =>
         unawaited(changeMood(context, writing: writing));
 
-    final today = [
-      for (final member in people)
-        if (moods.of(member.id, days.last) case final mood?)
-          if (mood.note != null || family.isMe(member)) (member, mood),
-    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MoodWeekdays(days),
-        const SizedBox(height: 6),
-        for (final member in people)
-          MoodStrip(
-            member: member,
-            days: days,
-            moods: moods,
-            isMe: family.isMe(member),
-            onTap: () => unawaited(
-              showMoodsOf(
-                context,
-                member,
-                days: days,
-                moods: moods,
-                onChange: family.isMe(member) ? change : null,
-              ),
-            ),
+        MoodWeek(
+          people: people,
+          myId: family.myId,
+          moods: widget.moods,
+          days: days,
+          chosen: chosen,
+          onChoose: (day) =>
+              setState(() => _chosen = day == today ? null : day),
+          onPerson: (member) => unawaited(
+            showMoodsOf(context, member, days: days, moods: widget.moods),
           ),
-        if (today.isNotEmpty) ...[
-          Padding(
-            padding: FbSpace.page.copyWith(top: 28, bottom: 4),
-            child: Semantics(
-              header: true,
-              child: Text(
-                context.format.sentence(l10n.coreToday),
-                style: context.type.heading,
-              ),
-            ),
+          onChange: change,
+        ),
+        AnimatedSize(
+          duration: context.reduceMotion ? Duration.zero : FbMotion.fast,
+          curve: FbMotion.ease,
+          alignment: Alignment.topCenter,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (said.isNotEmpty)
+                Padding(
+                  padding: FbSpace.page.copyWith(top: 28, bottom: 4),
+                  child: Semantics(
+                    header: true,
+                    liveRegion: true,
+                    child: Text(
+                      nameOfDay(context, chosen, isToday: isToday),
+                      style: context.type.heading,
+                    ),
+                  ),
+                ),
+              for (final (member, note) in said)
+                _Sentence(
+                  member,
+                  note,
+                  onTap: isToday && family.isMe(member)
+                      ? () => change(writing: true)
+                      : null,
+                ),
+            ],
           ),
-          for (final (member, mood) in today)
-            _Sentence(
-              member,
-              mood.note,
-              onTap: family.isMe(member) ? () => change(writing: true) : null,
-            ),
-        ],
+        ),
         const SizedBox(height: FbSpace.group),
         const _Reminder(),
       ],
@@ -131,7 +153,8 @@ class _Week extends ConsumerWidget {
   }
 }
 
-/// What somebody said about today. My own line is also the way to add one.
+/// What somebody said about the day. My own line of today is also the way to add or to
+/// change it.
 class _Sentence extends StatelessWidget {
   const _Sentence(this.member, this.note, {this.onTap});
 
@@ -141,6 +164,8 @@ class _Sentence extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.type;
+    final note = this.note;
     // The face stands beside the first line, whatever its size.
     final line = 28 * context.textScale.clamp(1.0, 2.0);
     return MergeSemantics(
@@ -156,7 +181,10 @@ class _Sentence extends StatelessWidget {
                 height: line,
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: MemberAvatar(member, size: 28, showState: false),
+                  child: Semantics(
+                    label: member.name,
+                    child: MemberAvatar(member, size: 28, showState: false),
+                  ),
                 ),
               ),
               const SizedBox(width: FbSpace.item),
@@ -167,11 +195,8 @@ class _Sentence extends StatelessWidget {
                     alignment: AlignmentDirectional.centerStart,
                     heightFactor: 1,
                     child: note == null
-                        ? Text(
-                            context.l10n.moodNoteAdd,
-                            style: context.type.label,
-                          )
-                        : Text(note!, style: context.type.body),
+                        ? Text(context.l10n.moodNoteAdd, style: t.label)
+                        : Text(context.format.isolate(note), style: t.body),
                   ),
                 ),
               ),

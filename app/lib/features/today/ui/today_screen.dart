@@ -1,8 +1,6 @@
 import 'dart:async';
 
-import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
-import 'package:fambrella/features/today/data/today_plan.dart';
 import 'package:fambrella/features/today/data/today_sources.dart';
 import 'package:fambrella/features/today/ui/today_list.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -78,9 +76,7 @@ class _Day extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final plan = TodayPlan.of([
-      for (final part in parts) ...part.items,
-    ], clock.now());
+    final items = [for (final part in parts) ...part.items];
     final savedAt = parts.map((part) => part.savedAt).nonNulls.minOrNull;
     final problem = parts.map((part) => part.problem).nonNulls.firstOrNull;
     return Column(
@@ -92,9 +88,9 @@ class _Day extends StatelessWidget {
             padding: FbSpace.page.copyWith(bottom: FbSpace.item),
             child: FbOfflineNote(since: savedAt),
           ),
-        if (!plan.isEmpty) ...[
+        if (items.isNotEmpty) ...[
           if (problem != null) _Incomplete(onRetry: _retry),
-          TodayList(plan),
+          TodayList(items),
         ] else if (parts.any((part) => part.isLoading))
           const FbSkeletonRows()
         else if (problem != null)
@@ -107,10 +103,7 @@ class _Day extends StatelessWidget {
               style: context.type.body.tinted(context.colors.inkSoft),
             ),
           ),
-        for (final footer in footers) ...[
-          const SizedBox(height: FbSpace.group),
-          footer,
-        ],
+        ...footers,
       ],
     );
   }
@@ -129,15 +122,34 @@ class _Incomplete extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: FbSpace.page.copyWith(bottom: FbSpace.item),
-    child: FbBanner(
-      tone: FbTone.warn,
-      icon: FbIcons.warningCircle,
-      title: context.l10n.todayIncomplete,
-      message: context.l10n.todayIncompleteBody,
-      actionLabel: context.l10n.coreRetry,
-      onAction: onRetry,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final warn = context.colors.warn;
+    return FbTap(
+      onTap: onRetry,
+      child: Padding(
+        padding: FbSpace.page.add(const EdgeInsets.symmetric(vertical: 15)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Icon(FbIcons.warningCircle, size: 18, color: warn),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  text: '${context.l10n.todayIncomplete} ',
+                  children: [
+                    TextSpan(
+                      text: context.l10n.coreRetry,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+                style: context.type.caption.tinted(warn),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

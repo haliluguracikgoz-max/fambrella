@@ -197,13 +197,22 @@ class MedsWords {
   /// "Pzt". The 1st of January 2024 was a Monday.
   String weekday(int day) => _format.shortWeekday(DateTime(2024, 1, day));
 
+  /// The same where seven stand side by side. Arabic does not shorten its days, there it
+  /// is one letter.
+  String narrowWeekday(DateTime day) => switch (_format.language) {
+    FbLanguage.ar => DateFormat('ccccc', 'ar').format(day),
+    _ => _format.shortWeekday(day),
+  };
+
   String sentence(String text) => _format.sentence(text);
 
+  /// "Salı"
+  String longWeekday(DateTime day) =>
+      _format.sentence(DateFormat.EEEE(_format.language.code).format(day));
+
   /// "Salı 21:00", for the days of one week.
-  String onWeekday(DateTime time) => _l10n.coreDayTime(
-    day: _format.sentence(DateFormat.EEEE(_format.language.code).format(time)),
-    time: _format.clock(time),
-  );
+  String onWeekday(DateTime time) =>
+      _l10n.coreDayTime(day: longWeekday(time), time: _format.clock(time));
 
   String clock(TimeOfDay time) =>
       _format.clock(DateTime(2024, 1, 1, time.hour, time.minute));

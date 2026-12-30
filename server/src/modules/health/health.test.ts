@@ -97,7 +97,10 @@ describe('the health card', () => {
     await contact(nermin, 0, 'Selin', '+90 555 000 00 07', 'Kardeşi');
     for (const person of [nermin, ayse, elif]) {
       const card = await cardOf(person, nermin);
-      expect(card.contacts).toMatchObject([{ name: 'Selin', id: expect.any(String) }]);
+      expect(card.contacts).toMatchObject([
+        { name: 'Selin', id: expect.any(String) },
+        { name: 'Ayşe', id: null },
+      ]);
       expect(card.medicines).toEqual(medicines);
     }
     // An adult decides alone, and whom Mehmet would call is nobody's business.
@@ -133,7 +136,13 @@ describe('the health card', () => {
   test('has to make sense', async () => {
     const { nermin } = await home();
     await write(nermin, nermin, { bloodType: 'C+' }).fails('invalid_request');
-    await write(nermin, nermin, { birthDate: '12.06.1985' }).fails('invalid_request');
+    for (const birthDate of ['12.06.1985', '2085-06-12', '1785-06-12']) {
+      await write(nermin, nermin, { birthDate }).fails('invalid_request');
+    }
+    // Nobody here is younger than 13.
+    const yearsAgo = (years: number, date: string) => `${Number(date.slice(0, 4)) - years}${date.slice(4)}`;
+    await write(nermin, nermin, { birthDate: yearsAgo(13, day(1)) }).fails('invalid_request');
+    await write(nermin, nermin, { birthDate: yearsAgo(13, day(0)) });
     await write(nermin, nermin, { allergies: Array(31).fill('x').map(String) }).fails('invalid_request');
   });
 });
@@ -165,6 +174,7 @@ describe('on the locked phone', () => {
       contacts: [
         { name: 'Kemal', phone: '+90 555 000 00 06', relation: 'Eşi' },
         { name: 'Selin', phone: '+90 555 000 00 07', relation: 'Kardeşi' },
+        { name: 'Ayşe', phone: '+90 555 000 00 01', relation: null },
       ],
     });
 
@@ -177,12 +187,25 @@ describe('on the locked phone', () => {
     expect((await lockScreen(nermin)).medicines).toEqual([]);
   });
 
-  test('stand the close contacts as long as nobody else was chosen', async () => {
+  test('stand the close contacts wherever nobody was chosen', async () => {
     const { ayse, nermin } = await home();
     await write(nermin, nermin, { showOnLockScreen: true });
-    expect((await lockScreen(nermin)).contacts).toEqual([
-      { name: ayse.name, phone: '+90 555 000 00 01', relation: null },
-    ]);
+    const daughter = { name: ayse.name, phone: '+90 555 000 00 01', relation: null };
+    expect((await lockScreen(nermin)).contacts).toEqual([daughter]);
+
+    // The neighbour is quicker there. Her daughter does not disappear because of that.
+    await contact(nermin, 0, 'Hatice', '+90 555 000 00 07', 'Komşu');
+    const neighbour = { name: 'Hatice', phone: '+90 555 000 00 07', relation: 'Komşu' };
+    expect((await lockScreen(nermin)).contacts).toEqual([neighbour, daughter]);
+
+    // Chosen herself she stands there once, with the words of whoever chose her.
+    await contact(nermin, 1, 'Ayşe', '+90 555 000 00 01', 'Kızı');
+    expect((await lockScreen(nermin)).contacts).toEqual([neighbour, { ...daughter, relation: 'Kızı' }]);
+
+    // There is room for three.
+    await contact(nermin, 2, 'Dr. Kaya', '+90 555 000 00 06', 'Doktor');
+    await contact(nermin, 3, 'Selin', '+90 555 000 00 05', 'Kardeşi');
+    expect((await lockScreen(nermin)).contacts).toHaveLength(4);
   });
 
   test('stand name and contacts without any health data and without a yes', async () => {
@@ -199,7 +222,10 @@ describe('on the locked phone', () => {
       notes: null,
       birthDate: null,
       medicines: [],
-      contacts: [{ name: 'Mehmet', phone: '+90 555 000 00 09', relation: 'Eşi' }],
+      contacts: [
+        { name: 'Mehmet', phone: '+90 555 000 00 09', relation: 'Eşi' },
+        { name: 'Nermin', phone: '+90 555 000 00 02', relation: null },
+      ],
     });
   });
 });

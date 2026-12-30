@@ -41,8 +41,11 @@ class FeedEntry {
   /// Whose face belongs to it.
   String? get personId => subjectId ?? actorId;
 
+  /// What it is about: the `place` of a `place.arrived`.
+  String get kind => type.split('.').first;
+
   /// Which place, trip, dose, …: the `placeId` of a `place.arrived`.
-  Object? get thingId => data['${type.split('.').first}Id'];
+  Object? get thingId => data['${kind}Id'];
 
   bool isOlderThan(FeedEntry other) => switch (at.compareTo(other.at)) {
     0 => id.compareTo(other.id) < 0,

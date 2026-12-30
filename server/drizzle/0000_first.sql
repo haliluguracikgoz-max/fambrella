@@ -208,6 +208,7 @@ CREATE TABLE "emergencies" (
 	"loud_at" timestamp (3) with time zone,
 	"ended_at" timestamp (3) with time zone,
 	"snapshot" jsonb,
+	"unreachable_at" timestamp (3) with time zone,
 	CONSTRAINT "emergencies_family_id_sos_id_pk" PRIMARY KEY("family_id","sos_id"),
 	CONSTRAINT "emergencies_kind_check" CHECK ("emergencies"."kind" in ('sos', 'silent', 'crash'))
 );
@@ -790,8 +791,17 @@ CREATE TABLE "shares" (
 --> statement-breakpoint
 CREATE TABLE "silent_sos_choices" (
 	"member_id" uuid PRIMARY KEY NOT NULL,
-	"member_ids" uuid[],
-	"contact_ids" uuid[]
+	"to_family" boolean NOT NULL,
+	"people" jsonb,
+	"all_contacts" boolean NOT NULL,
+	"contacts" jsonb NOT NULL
+);
+
+--> statement-breakpoint
+CREATE TABLE "silent_sos_left_out" (
+	"user_id" uuid NOT NULL,
+	"other_id" uuid NOT NULL,
+	CONSTRAINT "silent_sos_left_out_user_id_other_id_pk" PRIMARY KEY("user_id","other_id")
 );
 
 --> statement-breakpoint
@@ -1165,6 +1175,10 @@ ALTER TABLE "shares" ADD CONSTRAINT "shares_family_id_families_id_fk" FOREIGN KE
 --> statement-breakpoint
 ALTER TABLE "silent_sos_choices" ADD CONSTRAINT "silent_sos_choices_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
+ALTER TABLE "silent_sos_left_out" ADD CONSTRAINT "silent_sos_left_out_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "silent_sos_left_out" ADD CONSTRAINT "silent_sos_left_out_other_id_users_id_fk" FOREIGN KEY ("other_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
 ALTER TABLE "siren_targets" ADD CONSTRAINT "siren_targets_siren_id_sirens_id_fk" FOREIGN KEY ("siren_id") REFERENCES "public"."sirens"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "siren_targets" ADD CONSTRAINT "siren_targets_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
@@ -1408,6 +1422,8 @@ CREATE INDEX "sessions_device_idx" ON "sessions" USING btree ("device_id");
 CREATE INDEX "shares_viewer_idx" ON "shares" USING btree ("viewer_id");
 --> statement-breakpoint
 CREATE INDEX "shares_family_idx" ON "shares" USING btree ("family_id");
+--> statement-breakpoint
+CREATE INDEX "silent_sos_left_out_other_idx" ON "silent_sos_left_out" USING btree ("other_id");
 --> statement-breakpoint
 CREATE INDEX "siren_targets_member_idx" ON "siren_targets" USING btree ("member_id");
 --> statement-breakpoint
