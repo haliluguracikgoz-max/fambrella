@@ -1,3 +1,4 @@
+import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
 import 'package:flutter/material.dart';
@@ -86,31 +87,43 @@ class FbCheck extends StatelessWidget {
 
 /// Only the circle, for a row that is itself what one touches.
 class FbCheckMark extends StatelessWidget {
-  const FbCheckMark({required this.value, super.key});
+  const FbCheckMark({required this.value, super.key}) : place = null;
+
+  /// Where the order counts: 1, 2, 3 instead of the tick, and 0 for what is not chosen.
+  const FbCheckMark.place(int this.place, {super.key}) : value = place > 0;
 
   final bool value;
+  final int? place;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final sign = c.isDark ? FbColors.inkOnTint : Colors.white;
     return AnimatedContainer(
       duration: FbMotion.fast,
       width: 26,
       height: 26,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: value ? c.safe : c.card,
         border: Border.all(color: value ? c.safe : c.ring, width: 1.5),
       ),
-      child: AnimatedOpacity(
-        opacity: value ? 1 : 0,
-        duration: FbMotion.fast,
-        child: Icon(
-          FbIcons.check,
-          size: 16,
-          color: c.isDark ? FbColors.inkOnTint : Colors.white,
+      child: switch (place) {
+        null => AnimatedOpacity(
+          opacity: value ? 1 : 0,
+          duration: FbMotion.fast,
+          child: Icon(FbIcons.check, size: 16, color: sign),
         ),
-      ),
+        0 => null,
+        final place => Text(
+          context.format.number(place),
+          textScaler: TextScaler.noScaling,
+          style: context.type.caption.tabular
+              .tinted(sign)
+              .copyWith(fontWeight: FontWeight.w600, height: 1),
+        ),
+      },
     );
   }
 }
