@@ -58,7 +58,7 @@ export function kit({ lang = 'tr', dark = false, scale = 1, names = {}, many = f
   const atMost = (list, most) => (list.length > most ? [list.slice(0, most - 1), list.length - most + 1] : [list, 0]);
   const stack = (who, { size = 28, behind, most = 5 } = {}) => {
     const [shown, rest] = atMost(whole(who), most);
-    return `<span class="stack" style="--a:${size}px;${behind ? `--behind:${behind}` : ''}">${shown.map((w) => `<span>${avatar(w, { size: size - 3 })}</span>`).join('')}${rest ? `<span>${plus(rest, size - 3)}</span>` : ''}</span>`;
+    return `<span class="stack" style="--a:${size}px;${behind ? `--behind:${behind}` : ''}">${shown.map((w) => `<span>${avatar(w, { size })}</span>`).join('')}${rest ? `<span>${plus(rest, size)}</span>` : ''}</span>`;
   };
 
   /** The umbrella over the map, with the geometry of `FbCanopy`. */
@@ -179,9 +179,9 @@ export function kit({ lang = 'tr', dark = false, scale = 1, names = {}, many = f
   /** A sheet over the page it belongs to, like `FbSheet`: question, content, buttons. */
   const over = (behind, { title, sub, body = '', actions = '' } = {}) => `${behind}<div class="scrim"></div><section class="sheet modal"><div class="handle"></div>${title ? `<header style="padding:4px 20px 0"><h1 class="title" style="text-wrap:balance">${title}</h1>${sub ? `<p class="body soft" style="margin-top:4px">${sub}</p>` : ''}</header>` : ''}${body}${actions ? `<div class="actions">${actions}</div>` : ''}${gesture()}</section>`;
   /** The first page of a tab. */
-  const root = ({ title, actions = '', body = '', tab, time, unread }) => `${statusbar(time)}<div class="page">
+  const root = ({ title, actions = '', body = '', tab, time, unread, toast }) => `${statusbar(time)}<div class="page">
     <div class="rootbar${actions ? ' has-actions' : ''}"><h1 class="title grow">${title}</h1>${actions}</div>
-    <div class="scroll">${body}</div>${tabs(tab, { unread })}</div>${gesture()}`;
+    <div class="scroll">${body}</div>${toast ? `<div class="toast-spot"><div class="toast label"><span class="grow" style="font-weight:400">${toast.text}</span>${toast.action ? `<a data-tap>${toast.action}</a>` : ''}</div></div>` : ''}${tabs(tab, { unread })}</div>${gesture()}`;
 
   const picture = (file, size) => `<img src="/brand/illustrations/${file}${dark ? '-dark' : ''}.svg" width="${size}" height="${size}" alt="">`;
   const mood = (level, { size = 44, lit = false } = {}) => `<img src="/brand/mood/mood-${level}${lit ? '-lit' : dark ? '-dark' : ''}.svg" width="${size}" height="${size}" alt="">`;
