@@ -17,6 +17,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import online.fambrella.alert.BuildConfig
 import online.fambrella.alert.Moment
 import online.fambrella.alert.sos.SosRecord.Sms
 import online.fambrella.core.LocPoint
@@ -141,7 +142,7 @@ internal class SosDriver(
             set(next)
             next
         }
-        Log.i(TAG, "sos: asked for")
+        say("asked for")
         kick.trySend(Unit)
         look()
         return started.shownId
@@ -158,13 +159,13 @@ internal class SosDriver(
 
     /** The server has taken the call. */
     fun answered(id: String, answer: JsonElement?) {
-        Log.i(TAG, "sos: the server has it")
+        say("the server has it")
         change(id) { SosPlan.answered(it, answer, world.setup(), world.time(), world.now()) }
     }
 
     /** The server does not want the call. */
     fun refused(id: String) {
-        Log.i(TAG, "sos: the server refuses")
+        say("the server refuses")
         change(id) { SosPlan.refused(it) }
     }
 
@@ -180,7 +181,7 @@ internal class SosDriver(
 
     /** What became of a message. */
     fun smsResult(id: String, key: String, state: Sms.State) {
-        Log.i(TAG, "sos: message ${state.name}")
+        say("message ${state.name}")
         change(id) { SosPlan.result(it, key, state, world.now()) }
     }
 
@@ -275,7 +276,7 @@ internal class SosDriver(
         // On disk first: after a crash right here the message is tried again instead of being forgotten.
         remember(r)
         val parts = attempt { world.send(r, sms) }
-        Log.i(TAG, "sos: message given to the network in $parts parts")
+        say("message given to the network in $parts parts")
         change(id) { if (parts == null) SosPlan.result(it, sms.key, Sms.State.Waiting, world.now()) else SosPlan.cut(it, sms.key, parts) }
     }
 
@@ -295,7 +296,7 @@ internal class SosDriver(
                 val r = record.value?.takeIf { !it.over } ?: return@launch
                 if (point != null) change(r.id) { SosPlan.located(it, point) }
                 val found = record.value?.let(SosPlan::isFound) != false
-                Log.i(TAG, "sos: ${if (found) "place" else if (point != null) "rough place" else "no place"} after $tookMs ms")
+                say("${if (found) "place" else if (point != null) "rough place" else "no place"} after $tookMs ms")
                 // Whoever says at once that there is none will say so again: location is switched off.
                 if (found || point == null && tookMs < 1000) return@launch
                 // A rough place comes at once and again and again, an exact one needs its time.
@@ -329,6 +330,11 @@ internal class SosDriver(
             set(changed)
         }
         kick.trySend(Unit)
+    }
+
+    /** Whoever has a cable reads Android's log hours later. So in a release nothing there tells of a silent SOS. */
+    private fun say(what: String) {
+        if (BuildConfig.DEBUG || record.value?.loud != false) Log.i(TAG, "sos: $what")
     }
 
     private fun set(new: SosRecord?) {
