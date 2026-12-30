@@ -143,7 +143,7 @@ Two kinds of rows, everywhere in this part: things and people start at 76 behind
 
 ### `licence/trial`, `licence/ended`, `licence/simple`: one page, three forms
 
-Seven days free with everything, then one yearly subscription for one account (`briefs/licence.md`). **The umbrella says the state before the words do**: open, with my face in the lit panel, while everything is on; rolled up, only its edge below the clock, when it is over. After the purchase it comes down again with the soft spring, "Şemsiyen açık", and leads home. No illustration, no list of advantages, nothing crossed out, no days counted down, nothing yellow or red about money.
+Seven days free with everything, then one yearly subscription for one account (`briefs/licence.md`). **The umbrella says the state before the words do**: open, with my face in the lit panel, while everything is on; rolled up, only its edge below the clock, when it is over. After the purchase it comes down again with the soft spring: "Şemsiyen açık", "30 Aralık 2027 günü yenilenir", "Devam et". No illustration, no list of advantages, nothing crossed out, no days counted down, nothing yellow or red about money.
 
 - **All sentences in the seven languages** are in `design/lib/licence-words.mjs`, with places for date, price, address and name. A date never meets a Turkish ending: "son gün 5 Ocak", "5 Ocak günü bitti".
 - **What is sold stands together and looks the same in every form**: "Yıllık abonelik" and the price as `heading` on one line, below it for whom ("ayse@example.com için, bütün cihazlarında"), the one filled button "Abone ol", then what the store demands. The price is what the store says, in its currency and form; the one in the pictures is only a picture. Nothing is chosen, because there is one thing.
@@ -151,18 +151,22 @@ Seven days free with everything, then one yearly subscription for one account (`
 - **Trial**: canopy 260 high, face 72, X at its end. The title is the answer, "Ücretsiz, son gün 5 Ocak". It opens from the row in Ayarlar or from one of the two messages, never by itself.
 - **Ended**: here the app begins, so there is no X. The gear leads to what stays open (Dil, Gizlilik ve verilerim with my data and deleting, Yardım, Aileden ayrıl, Bu telefondan çıkış yap), the ring at the end is **SOS**, as on the sign-in page, and opens the hold button. Two points say what stopped and what still works. With `LICENCE_ALARMS=closed` the ring is the phone with the number and the second point reads "SOS çalışmaz. Acil durumda 112 numarasını ara".
 - **Big buttons**: what is, one sentence, one tile with the price as its second line, and "Yardım iste" where it always is.
-- **13 to 17**: the same page, the sentence about the family becomes "Satın almayı annen, baban veya vasin onaylar".
+- **13 to 17** (`licence/child`, `child-ended`, `child-simple`): the same three forms, but what is sold is **the single year**, bought once at the same price, because at Google a parent can approve that and no subscription. Only words change: "1 yıl", "Satın al", "Kendiliğinden yenilenmez.", and one friendly sentence, "Annen, baban veya vasin onaylayabilir ya da ödeyebilir." It stands in the small print and asks for nothing. Nothing here says "abonelik". The year is added at the end, so during free or paid days it says "Kalan günlerin bitince başlar." instead of "Yılın bugün başlar". Two links instead of three, there is nothing to restore.
+- **Waiting for a parent** (`licence/child-waits`, `child-waits-trial`): "Onay bekleniyor", what happens by itself then, and who can do it: "Bunu annen, baban veya vasin yapabilir." The store does not say whether money or a yes is missing, therefore the sentence claims neither. The quiet button is "Tekrar iste" and leads back to the offer. For everybody but a child it stays "Ödemen bekleniyor".
+- **A single year that is paid** (`licence/child-active`): "Yılın ödendi" / "5 Ocak 2028 günü biter, yenilenmez", the address, no row to manage anything. In Ayarlar the row is called "Ödeme", its value "Ödendi, son gün 5 Ocak 2028". The two messages before its end: "Ödendi, son gün …", on the last day "Bugün ödenen yılın son günü", with the action "Nasıl devam edilir?"; from the first of them on the page has the offer below, as during the free days.
 - **At 200 %** thing, price and button stay at the lower edge, the small print scrolls with the page. The canopy is 148 then.
 - **Links** in one line: Geri yükle, Koşullar, Gizlilik (`caption` 600, 48 high, equal spaces).
 - **While it loads** a bar of 56 x 16 stands where the price will be and the button is pale. No store or no connection: "Fiyat şu an alınamıyor" instead of the price, the button reads "Tekrar dene". Closing the store's own sheet is no error, nothing is said.
-- **`licence/pending`**: a slow payment. Only "Ödemen bekleniyor", what will happen by itself, and the two points; no price and no button, because there is nothing to do.
-- **`licence/other-account`**: the store account pays for another e-mail. A sheet names the two ways, sign in with that one or change the account in the store.
+- **`licence/pending`, `licence/pending-trial`**: a slow payment. "Ödemen bekleniyor", what will happen by itself, afterwards also the two points; no price. One quiet button at the lower edge, "Başka türlü öde", because nobody tells us when somebody gives up paying in cash, and without it they would look at this page for days. During the free days the umbrella stays open and the page keeps its X.
+- **`licence/paid`**: paid, and our server has not heard of it yet: the same page with "Ödemen alındı", "Fambrella birazdan ya da internet gelince kendiliğinden açılır." and the quiet button "Tekrar dene".
+- **No Google Play on the phone**: a sentence in the place of thing, price and button: "Bu telefonda Google Play yok. Başka bir telefonda aynı e-postayla abone olursan burada da geçerli olur." Nothing to restore and a store that does not answer are toasts.
+- **`licence/other-account`**: the store account pays for another e-mail. A sheet names the two ways, sign in with that one or change the account in the store. As soon as there is the single year, `licence/other-account-once`: the second way is "1 yıl için bir kez öde", because whoever sees this sheet mostly pays for somebody of the family; the sentence above has the price and says that it does not renew. "Google Play’i aç" goes.
 - **`licence/active`**: opened from Ayarlar, an ordinary page: "Aboneliğin açık", when it renews and for how much, the address, "Aboneliği yönet" (opens the store). Not renewed: "30 Aralık 2027 günü biter, yenilenmez".
 - **The row in Ayarlar** is the first of the last three, `creditCard`, with the state as its value: "Ücretsiz, son gün 5 Ocak", later "30 Aralık 2027 günü yenilenir".
 - **Before one starts** (`family/welcome`): one line below the title, "7 gün ücretsiz, sonra yıllık abonelik". Nobody should learn it after typing an address.
 - **The two messages** (`outside/licence-soon` at 10:00 two days before, `outside/licence-last` on the last day): the date in the title, then what stops and that SOS keeps working, one action "Aboneliğe bak". Quiet channel, no sound, never while an alarm runs, not repeated.
 - **Somebody else whose app is off** (`map/app-off`): the pale face with the pause sign, no marker (an old position would look like a new one), "Fambrella telefonunda kapalı, 2 gündür" / "Fambrella is off on their phone". On the own phone it is "bu telefonda", at somebody else it is never that, because one would read it about the phone in one's hand. "Ara" and "SMS" from this phone, as messages of ours do not arrive. One sentence says what stopped and what still works. No word about money, to nobody. The same line stands in the list of everybody and on the page of who is protected; told once, with the face.
-- **Widgets** (`outside/widgets-off`): the cloth stays, the family is gone from it, "Fambrella kapalı / Ailen seni göremez", the pill "Yeniden aç". The round one of "İyiyim" is grey, umbrella as an outline and "Kapalı". SOS stays red as long as it works, otherwise it is the phone with 112.
+- **Widgets** (`outside/widgets-off`): the cloth stays, the family is gone from it, "Fambrella kapalı / Ailen seni göremez", the pill "Yeniden aç". The round one of "İyiyim" is grey, umbrella as an outline and "Kapalı". SOS stays red as long as it works, otherwise it is the phone with 112. What still runs when the licence ends (an SOS, a question, a timer) stays on the widget until it is over, only then it says "kapalı".
 - **Watch** (`outside/watch-off`, three pages: opened, scrolled down, tile): "Fambrella kapalı", first the SOS, then "Telefonda aç", below it "Ailen seni göremez". The tile has the outlined umbrella with "Kapalı" in place of the title, the complication the same two. No "İyiyim", no family, no battery. A long title takes two lines of 15/19 and moves the pills down by 4.
 
 ### `family/handover`, `family/delete`
@@ -219,9 +223,9 @@ The first thing one sees every day: nobody is lit, the map shows the family, the
 - The sheet stands at 288, so that four rows and a half show. Tapping a row, a face in the canopy or a marker lights the person.
 - **The last row asks all of them** (`map/everybody-up`, the sheet pulled up): "Herkese “Nasılsın?” diye sor" / "Ask everyone how they are", `handWaving` 24 in the middle of the place of the face, words at 76, 60 high, only with at least two others. A tap asks at once and opens the page with one row per person, where it can be taken back. It stands here and not on my own panel, because what is about everybody belongs where everybody is, and because a row has the room to say what the tap sends to every phone.
 - **Whoever is close together shares one marker** (`FbMarkerGroup`): markers whose tips are less than 48 apart become one white pill of 44 with faces of 38 every 33, ring 3, one tip in the middle, me last, at most three faces, then "+2". Tapping zooms in until they part. Two people at one address never part: there a tap on a face lights it.
-- Places are not drawn at this scale. From zoom 14 on they are small white discs of 28 with an icon of 16, and only where nobody stands.
+- Places are not drawn at this scale. From zoom 14 on they are small white discs of 28 with an icon of 16, and only where nobody stands. Never a ring with their real size on home, also not around the lit person: that belongs to the page of the place.
 - The camera fits everybody with 64 below the canopy and 24 above the sheet, never closer than zoom 15. Somebody more than 300 km away does not pull it out: the face waits without a tip at the edge of the map, in the right direction; tapping flies there.
-- What another feature has to say about the whole family (a trip that is running, no connection) is the first row of the sheet, 56 high, one at most.
+- What another feature has to say about the family (a trip, a question without an answer, no connection) is a banner below the canopy in the form of `places/trip-banner`: one line, 56 high. One at most; only the red one of somebody who needs help may stand above another.
 - If the map cannot load, the sheet goes to its full height and the list carries the screen. For a screen reader the list is the map.
 
 ### `map/hidden`, `map/hidden-by-me`, `map/approximate`: when I do not see the place
@@ -242,7 +246,7 @@ The sheet is as high as what it has to say. "Yol tarifi" is missing; the other f
 - **The title is the answer and the master switch at once**: "Seni 4 kişi görüyor", the switch at its end, below it "Sen de onları görüyorsun". Whoever sees me stands right below. After 24 come those who do not, with the reason in their own row.
 - The row opens `map/sharing-person`. The switch turns on at once; turning off opens the same page with "Kapalı" chosen, because it hides the other one too. The master switch does the same for everybody ("Konumunu herkese kapat").
 - **The title never says more than is true.** If the location does not go out (no permission, location off on the phone, protection off), it says "Şu an seni kimse görmüyor"; the switches stay as they were chosen, and the note below the title has only the reason and the way out: "Konum izni kapalı", "Konuma izin ver".
-- The last line belongs here, not in a manual: "SOS’ta hepsi yerini görür, kapalı olanlar da".
+- The last line belongs here, not in a manual: "SOS’ta hepsi yerini görür, kapalı olanlar da; sessiz SOS’ta yalnızca onun için seçtiklerin".
 - **Left out**: a second column for "they see you", section titles, a map.
 
 | State | tr | en |
@@ -404,7 +408,7 @@ Maps here have no canopy: the fade under the clock and the floating buttons are 
 | `timer.alerted`, `timer.done` | the note, or Süre doldu | Yanıt yok (`sos`), then 22:41 İyiyim | No answer, then I’m OK at 22:41 |
 | `siren.rung` | Siren | the message, or Duyulmadı (`warn`) | Not heard |
 | `phone.off`, `phone.on` | Telefon | Kapandı, pil %6, then 09:10 açıldı | Phone. Switched off, battery 6%, then On again at 09:10 |
-| `dose.missed`, `dose.late` | the medicine | 21:00 dozu alınmadı (`warn`) / geç alındı | The 21:00 dose was missed / taken late |
+| `dose.missed`, `dose.late` | the medicine | 21:00 dozu alınmamış görünüyor (`warn`) / geç alındı | The 21:00 dose may have been missed / taken late |
 | `med.low` | the medicine | 5 gün yeter | Lasts 5 days |
 | `mood.set` | “the note”, or Ruh hali | none, the face of 28 stands before the person | Mood |
 | `list.done` | the list | Tamamlandı, 14 ürün | Done, 14 items |
@@ -567,13 +571,16 @@ Total silence is worse than all of these and stands above them, icon in `sos`: "
 - Faces at the end say who. A step that will not come does not stand there.
 - "Ara" is the filled button, calling is better than waiting. "Soruyu geri al" stands below it for whoever asked, as long as nobody else knows. **Once somebody else has been told** it gives way to "Konuştum, iyi" / "We talked, all is well" (56, outline, 12 below), for the one who asked and for everybody who was told: whoever has reached her on the phone says so, and all of them hear who said it.
 - After the answer the future is gone. The last line is the answer in their own words, otherwise "İyiyim", with the face. No button is left.
-- Asked everybody: one row per person with the last step, tapping leads here.
+- **Help is asked for**: the lit time is `sos` with white figures instead of yellow, the line says "Yardım lazım". "Ara" and "Haritada göster" stand below.
+- Asked everybody: one row per person with the last step, tapping leads here. When everybody has answered, "Herkese sor" is an outline: a filled button after good news reads like "Tamam", and this one rings on every phone.
+- **On the phone that was asked**, after "İyiyim": the picture with the tick and "Ayşe haber aldı", below it one field that asks "Bir şey eklemek ister misin?". No example in it: grey words under "haber aldı" read as if they had been sent. Without internet "Ayşe henüz bilmiyor" / "Yanıtın internet gelince kendiliğinden gider".
+- After "Yardım lazım": "Yardım istedin", who was told and whether it reached their phone, each with the telephone, then "SOS başlat" and "İyiyim".
 
 | State | Title, tr | en |
 |---|---|---|
 | waiting | {name} henüz yanıt vermedi | {name} has not answered yet |
 | OK | {name} iyi | {name} is OK |
-| help | {name}: Yardım lazım | {name} needs help |
+| help | {name} yardım istiyor | {name} needs help |
 | out of reach | {name}: Telefona ulaşılamıyor | {name}: phone out of reach |
 
 | Step | Ahead or now, tr | Past, tr | en |
@@ -590,7 +597,7 @@ Total silence is worse than all of these and stands above them, icon in `sos`: "
 ### `health/consent`, `health/consent-asked`: only if I want
 - Once, before the first medicine, the first line of the card or the first mood, and never in the first minutes. The words are those of PLAY.md 5.5, all of them and unchanged; nothing is ticked beforehand. "Şimdi değil" leads back and is as large as "Kabul ediyorum".
 - Picture `meds` (184) in the free space above, title, the long sentence as `body`, "Kabul ediyor musun?" as `label` with the rest of its line, the last sentence as `caption`. With large text the picture shrinks to 120 and the text scrolls.
-- **Somebody else has written something down for me**: their face (112) in the place of the picture, "Ayşe senin için ilaç ekledi" / "Ayşe added a medicine for you", with the line "Sen kabul etmeden kimseye göstermeyiz." / "We show it to nobody until you agree." Until the answer Ayşe reads on her side "Nermin henüz kabul etmedi" / "Nermin has not agreed yet". The other titles: "… sağlık kartını doldurdu" / "… filled in your health card".
+- **Somebody else has written something down for me**: their face (112) in the place of the picture, "Ayşe senin için ilaç ekledi" / "Ayşe added a medicine for you", with the line "Sen kabul edene kadar onu yalnızca giren kişi görür." / "Until you agree, only the person who entered it can see it." Until the answer Ayşe reads on her side "Nermin henüz kabul etmedi" / "Nermin has not agreed yet". The other titles: "… sağlık kartını doldurdu" / "… filled in your health card".
 - Taking it back is a line in "Gizlilik ve verilerim" and asks once, because everything is deleted.
 
 ### `health/meds`, `health/meds-missed`: what do I take now, and is there enough
@@ -616,7 +623,7 @@ The title is the first line that is true:
 | missed, still open | 14:00 ilacı bekliyor | Your 14:00 dose is waiting |
 | more to come today | Sıradaki 22:00 | Next at 22:00 |
 | done | Bugünlük tamam | Done for today |
-| somebody else, missed | {name} / 21:00 ilacı alınmadı | {name} / The 21:00 dose was missed |
+| somebody else, missed | {name} / 21:00 ilacı alınmamış görünüyor | {name} / The 21:00 dose may have been missed |
 | somebody else | {name} / 13:00 alındı, sıradaki 21:00 | {name} / 13:00 taken, next at 21:00 |
 
 ### `health/meds-empty`

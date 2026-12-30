@@ -291,6 +291,8 @@ void main() {
       children: [
         for (var i = 0; i < 8; i++)
           FbAvatar(name: 'AMZCNKEB'[i], colorIndex: i, size: 48),
+        for (final (i, letter) in 'عمزجنكإب'.split('').indexed)
+          FbAvatar(name: letter, colorIndex: i, size: 48),
       ],
     ),
     Wrap(
@@ -453,11 +455,24 @@ void main() {
             onSelected: (_) {},
             onInvite: () {},
           ),
+          // A pale face on yellow.
+          FbCanopy(
+            people: people.sublist(3),
+            selectedId: '5',
+            onSelected: (_) {},
+          ),
         ],
       ),
     ),
     looks: const [Look.tr, Look.trDark],
   );
+
+  for (final (group, looks) in const [
+    ('gallery', [Look.tr, Look.trDark]),
+    ('gallery_more', [Look.ar, Look.trHuge]),
+  ]) {
+    shotWidget(group, 'toast', (_) => const _ToastPage(), looks: looks);
+  }
 
   shotWidget(
     'gallery',
@@ -504,6 +519,34 @@ void main() {
 }
 
 void _nothing(int value) {}
+
+class _ToastPage extends StatefulWidget {
+  const _ToastPage();
+
+  @override
+  State<_ToastPage> createState() => _ToastPageState();
+}
+
+class _ToastPageState extends State<_ToastPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _show());
+  }
+
+  void _show() => showFbToast(
+    context,
+    'Ailen görecek',
+    actionLabel: 'Bir cümle ekle',
+    onAction: () {},
+  );
+
+  @override
+  Widget build(BuildContext context) => const FbPage(
+    title: 'Bugün',
+    body: FbRow(title: 'Kombi servisini ara'),
+  );
+}
 
 Widget _onSheet(BuildContext context, Widget sheet) => Scaffold(
   backgroundColor: const Color(0xFF9296A0),

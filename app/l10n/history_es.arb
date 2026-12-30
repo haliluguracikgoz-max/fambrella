@@ -12,7 +12,6 @@
   "historyByVehicle": "En vehículo, {distance}",
   "historyNoRecord": "Sin registro",
   "historyUnnamed": "Lugar sin nombre",
-  "historyPlus": "30 días con Plus",
   "historyEmpty": "No hay registros de este día",
   "historyEmptyToday": "Hoy aún no hay registros",
   "historyEmptyBody": "El teléfono estaba apagado o la ubicación no se compartía."

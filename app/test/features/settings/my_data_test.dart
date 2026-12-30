@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:fambrella/app/feature_modules.dart';
 import 'package:fambrella/features/settings/data/typed_word.dart';
 import 'package:flutter/material.dart';
 
@@ -126,7 +125,7 @@ void main() {
     });
 
     /// The server lets the account go once the family has somebody else.
-    void needsNewOwner(TestApp app, {required bool answer}) {
+    void needsNewOwner(TestApp app) {
       var isFirst = true;
       app.server.on(call, (_) {
         if (!isFirst) return null;
@@ -141,33 +140,28 @@ void main() {
           },
         );
       });
-      app.replace.add(
-        featureModulesProvider.overrideWithValue([
-          handoverStandIn(answer: answer),
-          ...featureModules,
-        ]),
-      );
+      app.server.answer('POST $familyPath/owner', familyJson());
     }
 
     testApp('others need a new owner first, then it goes on by itself', (
       tester,
       app,
     ) async {
-      needsNewOwner(app, answer: true);
+      needsNewOwner(app);
       await openPage(tester, app);
       await delete(tester);
       expect(app.path, Links.handover(familyId));
-      await tester.tap(find.text('Seç'));
+      await tester.tap(find.text('Aileyi devret'));
       await tester.settle();
       expect(app.server.called(call), hasLength(2));
       expectNothingLeft(app);
     });
 
     testApp('whoever keeps the family keeps the account', (tester, app) async {
-      needsNewOwner(app, answer: false);
+      needsNewOwner(app);
       await openPage(tester, app);
       await delete(tester);
-      await tester.tap(find.text('Seç'));
+      await tester.binding.handlePopRoute();
       await tester.settle();
       expect(app.path, '/settings/delete');
       expect(app.server.called(call), hasLength(1));
@@ -225,7 +219,9 @@ void main() {
       expect(tester.widget<FbButton>(button()).onPressed, isNotNull);
     });
 
-    testApp('Fambrella Plus is cancelled at Google Play', (tester, app) async {
+    Finder subscription() => find.textContaining('Google Play’den ayrıca');
+
+    testApp('whoever pays cancels at Google Play', (tester, app) async {
       final opened = <Uri>[];
       app.replace.add(
         openOutsideProvider.overrideWithValue((uri) async {
@@ -233,13 +229,27 @@ void main() {
           return true;
         }),
       );
-      app.server.answer('GET $familyPath', familyWithPlusJson());
+      setLicence(app, paidLicenceJson());
       await openPage(tester, app);
-      final row = find.text('Aboneliğini Google Play’den ayrıca iptal et');
-      if (!FbBuild.plus) return expect(row, findsNothing);
-      await tester.tap(row);
+      expect(subscription(), findsOneWidget);
+      await tester.tapOnText(find.textRange.ofSubstring('iptal et'));
       expect(opened.single.host, 'play.google.com');
       expect(opened.single.queryParameters['package'], 'online.fambrella.app');
+      expect(opened.single.queryParameters['sku'], 'fambrella_yearly');
+    });
+
+    testApp('nobody reads about a subscription who has none', (
+      tester,
+      app,
+    ) async {
+      await openPage(tester, app);
+      expect(subscription(), findsNothing);
+    });
+
+    testApp('nor about one that is cancelled already', (tester, app) async {
+      setLicence(app, paidLicenceJson(renews: false));
+      await openPage(tester, app);
+      expect(subscription(), findsNothing);
     });
 
     testApp('without a family there is less to lose', (tester, app) async {
