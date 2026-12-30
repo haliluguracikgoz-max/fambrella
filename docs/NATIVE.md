@@ -266,6 +266,7 @@ class FbAlert {
   Future<String> startSos({required SosKind kind, String? note}); // returns the id at once, works offline
   Future<void> endSos(String id, {required bool mistake});
   Stream<SosProgress?> get sos;                 // sending, sent, sms(sent, failed), seen, coming, ended
+  Future<void> sosPage({required bool isOpen}); // the app shows its own SOS button to hold, or no longer does
   Future<void> testSiren({Duration length});    // so the person can hear that it works
   Future<void> stopSound();
   Future<String> emergencyNumber();             // by the country the phone is in, 112 by default
@@ -280,6 +281,19 @@ Siren and SOS sound on the alarm stream at full volume with the earlier volume r
 It also shows every other envelope with `priority: 'critical'`, for example "Yardım lazım" or the alert of a safety timer: same sound, a full-screen card made of `notify` with its title, text, face and buttons. A `silent` SOS from somebody else has no phone number and no call button.
 
 While a silent SOS runs on this phone, everything that makes a sound or shows itself is held back, also reminders, and the ringer is set to silent (to vibrate or volume 0 where Android does not allow more) and put back afterwards. Its SMS go to `sos.silentSmsRecipients`, never to `sos.smsRecipients`.
+
+**The way to the own SOS is never covered.** Whoever needs help themselves in the moment when somebody else calls must get to the button. `OwnWay.kt` knows about it:
+
+| | Alerts of others | "Kaza mı oldu?", the own timer, "İyi misin?" |
+| --- | --- | --- |
+| The page with the button is in front (`SosActivity`, or the page of the app that says so with `sosPage`) | lie in the notifications, no card, nothing comes down from above | come down from above, no card |
+| The own loud SOS runs, or the person has gone from that page to the dialler or the SMS app (two minutes at most) | come down from above, no card | the same; while the own SOS runs nobody asks |
+| Neither | the card | the card |
+
+- In the first two rows what others send sounds at an eighth of its loudness and does not vibrate, so that a screen reader and the button that is being held are not drowned. It still sounds, and the server hears `ringing`. Afterwards it is as loud as before, and the card opens if nobody has answered.
+- A finger on any screen of ours may hold a button for the own SOS (tab, big buttons). So a card waits until it is lifted, a second longer than the button has to be held at most.
+- Touching the notification of the other one opens their card all the same.
+- Whoever opens the app while it rings gets the card, but only when it has not been in front yet. Otherwise nobody would get past it to the button in the app.
 
 What nobody would expect:
 
