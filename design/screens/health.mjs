@@ -53,7 +53,7 @@ export const CONSENT = [
 const noDoctor = (k, above = 24) => `<p class="caption soft" style="padding:${above}px 20px 32px">${k.t(...CONSENT[3])}</p>`;
 
 /** Asked once, before the first medicine, card or mood. `from`: somebody else has written something down for me. */
-const consent = (k, { from } = {}) => {
+const consent = (k, { from, given } = {}) => {
   const { t } = k, big = k.scale > 1.15;
   return `${k.statusbar('14:05')}<div class="page">
     <div class="scroll" style="display:flex;flex-direction:column">
@@ -61,10 +61,10 @@ const consent = (k, { from } = {}) => {
       <h1 class="title" style="padding:0 20px;text-wrap:balance">${from ? t('Ayşe senin için ilaç ekledi', 'Ayşe added a medicine for you') : t('Sağlık bilgilerin, yalnızca sen istersen', 'Your health, only if you want us to')}</h1>
       ${from ? `<p class="body soft" style="padding:4px 20px 0">${t('Sen kabul etmeden kimseye göstermeyiz.', 'We show it to nobody until you agree.')}</p>` : ''}
       <p class="body" style="padding:16px 20px 0">${t(...CONSENT[0])}</p>
-      <p class="body" style="padding:12px 20px 0;text-wrap:balance"><span class="label">${t(...CONSENT[1])}</span> ${t(...CONSENT[2])}</p>
+      <p class="body" style="padding:12px 20px 0;text-wrap:balance"><span class="label">${given ? t('30 Aralık 2026’da izin verdin.', 'You agreed on December 30, 2026.') : t(...CONSENT[1])}</span> ${t(...CONSENT[2])}</p>
       <p class="caption soft" style="padding:12px 20px 0">${t(...CONSENT[3])}</p>
     </div>
-    ${k.answers(t('Şimdi değil', 'Not now'), t('Kabul ediyorum', 'I agree'))}</div>${k.gesture()}`;
+    ${given ? `<div class="foot" style="padding-top:8px">${k.button(t('İzni geri al', 'Withdraw'), { kind: 'destructive' })}</div>` : k.answers(t('Şimdi değil', 'Not now'), t('Kabul ediyorum', 'I agree'))}</div>${k.gesture()}`;
 };
 
 /** An entry with a time, like FbTimeRow: 20 for the time, 76 for the words. */
@@ -219,6 +219,7 @@ const card = (k) => {
 
 export default {
   consent: { looks: ['tr', 'big', 'dark'], render: (k) => consent(k) },
+  'consent-given': { looks: ['tr'], render: (k) => consent(k, { given: true }) },
   'consent-asked': { looks: ['tr', 'big'], render: (k) => consent(k, { from: 'ayse' }) },
   meds: { render: meds },
   'meds-empty': { render: medsEmpty },

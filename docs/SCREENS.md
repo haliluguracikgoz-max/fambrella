@@ -118,9 +118,20 @@ Two kinds of rows, everywhere in this part: things and people start at 76 behind
 - Behind the dots: Yetkisi, Bildir, Özel mesajları engelle, Aileden çıkar.
 
 ### `family/settings`, `family/devices`, `family/notifications`
-- **Settings**: myself first (name, photo, number, address, signing out and deleting are on that page), then four rows, then two. Language and appearance open a sheet with choices and apply at once.
+- **Settings**: myself first, then four rows, then two. Whoever has no family yet has no menu either and finds "Yardım" here, as the first of the last two.
 - **Devices**: the new sign-in stands on top as the one lit thing until somebody says "Bendim". "Çıkış yaptır" acts at once, without a second question: whoever did not sign in is in a hurry. Tapping any other device: "Ana cihaz yap", "Çıkış yaptır".
 - **Notifications**: the question is the title, and the line below says what never can be switched off, so that nobody looks for it.
+
+### `family/me`, `family/language`, `family/appearance`
+- **My own page** shows what my family sees: name with a pencil (20, `inkSoft`), the face (60) with a small camera (24, white, at its lower end), the address I sign in with, which cannot be changed. The pencil asks "Ailen sana ne diyor?", the camera opens "Fotoğraf çek", "Galeriden seç", "Fotoğrafı kaldır". Without a number: "Telefon numaranı ekle" / "Ailen seni arayabilsin".
+- **Signing out** says what stops here ("SOS, siren, konum ve hatırlatmalar bu telefonda durur.") and what is lost, if something has not been sent yet. Deleting the account is not here but with my data: one is for a phone, the other for ever.
+- **Language and appearance** are sheets with one radio per answer. It applies at once and the sheet closes. Every language stands there in its own words, always in the same order.
+
+### `family/privacy`, `family/about`, `family/help`
+- **"Verilerin senin"** is meant literally: above what I agreed to and when, below what I can take with me or delete. "Sağlık bilgilerin" opens `health/consent-given`, the same text again with "İzni geri al", which asks once, because everything is deleted. A build without health does not have the row.
+- "Hesabımı sil" is an ordinary row: it opens `family/delete` and deletes nothing by itself. Red begins where something really goes.
+- **About** has the umbrella where other pages have a face. The two legal texts stand only in "Gizlilik ve verilerim", one thing has one place.
+- **Help**: two ways, the common questions on our website and an e-mail. Without a mail app the address is copied and the toast says so. The last line has the emergency number of the country.
 
 ### `family/plan`
 One thing is sold, so the page shows one thing: a month instead of two days. Closed with an X, never opened by itself, never shown to anybody of 13 to 17 and never next to an alert. The two prices come from Google Play with its own currency; those in the picture are made up. Below the button what the store demands, renewal and how to cancel, and what stays free. As long as nothing can be bought the button is off and reads "Yakında", and the prices are missing. With Plus: "Fambrella Plus açık, 14 Mart’ta yenilenir" and "Aboneliği yönet".
@@ -142,6 +153,10 @@ Canopy, map, sheet at its middle height (0.5), tab bar.
 - **Sheet**: title and one line (see below), 20, five round actions from margin to margin, 24, "Bugün" with an arrow to the whole day, then stays and moves, newest first. Stays in `ink`, moves in `inkSoft` with their duration at the end. The first stay of the day is called "Gece".
 - **Moves**: the camera follows the lit person with 350 ms, the point lands in the middle of the free part of the map, not in the middle of the screen. Only the list scrolls; title and actions stay.
 - **Left out**: battery icon, "live" badge, address, speed, buttons on the map, a card around the list.
+
+### `map/me`: my own panel
+- The only sentence that says "you": "Evdesin", "Okuldasın", "İştesin", "Yoldasın" (You are at home, at school, at work, on the way), everywhere else "Buradasın" / "You are here" with the place in the line. My battery stands in my status bar; the line says who sees me instead: "5 saattir · Seni 4 kişi görüyor", or "Seni kimse görmüyor".
+- Three actions at the distance of four: "Yola çık" (`path`), "İyiyim" (`check`), "Paylaşım" (`eye`). "İyiyim" answers with the toast "Ailene haber verildi", the other two lead to `places/trip-start` and `map/sharing`. While a trip runs its card stands here (`places/trip-mine`).
 
 ### `map/home-named`, `map/home-lines`: the two lines about a person
 
@@ -321,6 +336,8 @@ Maps here have no canopy: the fade under the clock and the floating buttons are 
 - Larger text: the list scrolls, "Yardım iste" stays at the lower edge.
 - The gear is quiet, 48, and opens a question before anything changes: "Büyük butonlardan çıkılsın mı?"
 - A tap answers at once in words and with a sound: "Ailene haber verildi", the whole tile, for 3 seconds.
+- **`daily/simple-call`** is "Ara": "Kimi arayalım?", one tile per person with a face of 64, the name and the place in words ("Okulda", for a place with its own name that name, nothing if it is not known). The whole tile calls. Whoever has no number is not there. The tiles share the height, at least 96.
+- **In this mode the arrow back carries its word**, "Geri" as `heading`, 56 high, on every page. An arrow alone has to be learnt.
 
 ### `daily/mood-week`, `daily/mood-week-empty`: how were we
 
@@ -495,6 +512,12 @@ Total silence is worse than all of these and stands above them, icon in `sos`: "
 - Inactivity is switched off in its sheet, which asks until when: 1 gün, 1 hafta, Ben açana kadar (1 day, 1 week, Until I switch it on). Then its line says "6 Ocak gününe kadar kapalı" (Off until January 6) in `warn`, and the row below is about the whole day: "Telefonuna 45 dakika ulaşılamazsa" (Phone out of reach for 45 minutes).
 - Only for children and elders. The person is told what was changed and by whom; the last line says so before.
 - **Left out**: the minutes between the steps, which are the same for everybody. Crash detection and who may sound a siren are in the person's own settings.
+
+### `safety/mine`: what happens if something happens to me
+- "Güvenlik" in the menu: the page of `safety/person` about myself, in the same form. Above who is told first, then every row an "if" with its "then", so that one can read it once from top to bottom and knows everything. What is off says "Kapalı".
+- "SOS’a basarsan" opens the emergency contacts, "Kaza yaparsan" the crash detection with its sensitivity and the honest sentence that it can miss a crash, "Telefonunda siren" the choice family, close contacts, nobody.
+- "Sessiz SOS" says the same to everybody, "Kime gideceğini seç", and never what was chosen. "SOS’u dene" is `sos/practice`.
+- All rows have the arrow here, also the last two, so that the column stays even.
 
 ### `safety/asked`, `safety/asked-told`, `safety/asked-ok`: what became of my question
 
@@ -673,7 +696,7 @@ One row per list: icon, name, the first three things that are open, how many at 
 - Own last words begin with "Sen: ". A muted talk has the crossed-out bell instead of the dot.
 
 ### `chat/direct`: one other person
-- Same bubbles, but nobody has to be named: they start at 20, and the time stands below, on both sides alike. Below the name stands where the person is, in the words of the map ("Okulda, 5 saattir"), nothing if the location is off. The phone calls.
+- Same bubbles, but nobody has to be named: they start at 20, and the time stands below, on both sides alike. Below the name stands where the person is, in the words of the map ("Okul, 5 saattir"), nothing if the location is off. The phone calls.
 - States in words, last own message only: "Gönderiliyor", "İletildi", "Okundu". **Without internet** the line is `ink` with a clock, "İnternet gelince gider"; after 24 hours "Gitmedi. **Yeniden dene**". No red.
 - As soon as something is typed, the quick replies go and the microphone becomes the arrow.
 - Blocked by me: instead of the field one line "Kemal engelli" and "Engeli kaldır" (dense). For the other one, as after somebody left: "Bu konuşmaya artık yazılamıyor."
