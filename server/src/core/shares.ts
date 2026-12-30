@@ -19,7 +19,7 @@ import {
   type ShareChange,
   type Sight,
 } from './sight.ts';
-import { plus } from './time.ts';
+import { earlier, plus } from './time.ts';
 
 declare module './jobs.ts' {
   interface JobPayload {
@@ -76,7 +76,11 @@ export interface Grants {
     from?: Date;
     secret?: boolean;
   }): Promise<void>;
-  end(subjectId: string, reason: string): Promise<void>;
+  /**
+   * With `at` it was over then already, as when a phone tells late of an arrival: whoever could see the person only for
+   * this reason loses what was recorded since.
+   */
+  end(subjectId: string, reason: string, at?: Date): Promise<void>;
 }
 
 const OFF = (at: Date): Setting => ({
@@ -377,23 +381,35 @@ export function createGrants(ctx: Ctx): Grants {
       });
     },
 
-    async end(subjectId, reason) {
+    async end(subjectId, reason, at) {
       const now = ctx.clock.now();
-      // Kept with its real end: points of that time may still arrive from a phone that was offline.
-      const ended = await ctx.db
-        .update(grantTable)
-        .set({ untilAt: sql`greatest(${grantTable.fromAt}, ${now})` })
-        .where(
-          and(
-            eq(grantTable.subjectId, subjectId),
-            eq(grantTable.reason, reason),
-            gt(grantTable.untilAt, now),
-          ),
-        )
-        .returning({ viewerId: grantTable.viewerId, secret: grantTable.secret });
-      if (ended.length === 0) return;
-      await ctx.jobs.cancel(`grant:${subjectId}:${reason}`);
-      await announce(subjectId, ended);
+      const end = at ? earlier(at, now) : now;
+      await ctx.db.transaction(async (tx) => {
+        const lasting = and(
+          eq(grantTable.subjectId, subjectId),
+          eq(grantTable.reason, reason),
+          gt(grantTable.untilAt, end),
+        );
+        const rows = await tx.select().from(grantTable).where(lasting).for('update');
+        if (rows.length === 0) return;
+        // Kept with its real end: points of that time may still arrive from a phone that was offline.
+        await tx
+          .update(grantTable)
+          .set({ untilAt: sql`greatest(${grantTable.fromAt}, ${end})` })
+          .where(lasting);
+        if (end < now) {
+          await ctx.positions.close(
+            subjectId,
+            rows.map(({ viewerId }) => viewerId),
+            end,
+          );
+        }
+        // For whom it was over already, nothing looks different now.
+        const running = rows.filter(({ untilAt }) => untilAt > now);
+        if (running.length === 0) return;
+        await ctx.jobs.cancel(`grant:${subjectId}:${reason}`);
+        await announce(subjectId, running);
+      });
     },
   };
 }

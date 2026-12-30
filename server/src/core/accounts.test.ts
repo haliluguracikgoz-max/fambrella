@@ -281,6 +281,8 @@ describe('leaving a family', () => {
     await tell(mehmet, 'Can needs help', 'sos');
     await mehmet.phone.offline();
     await tell(mehmet, 'Can still needs help', 'sos');
+    // What waits for a phone stands in the order of time.
+    await clock.advance('1s');
     await removed(mehmet);
     kit.clear();
 
