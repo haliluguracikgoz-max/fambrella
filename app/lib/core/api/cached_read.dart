@@ -299,7 +299,22 @@ class _Reader<T> {
         .read(apiProvider)
         .get(_request.path, query: _request.query);
     final at = clock.now();
-    final value = _plan.decode(json);
+    final T value;
+    try {
+      value = _plan.decode(json);
+    } on Object catch (error, stack) {
+      // The server speaks a newer language than this version of the app. The earlier
+      // answer stays on screen, and tests fail loudly.
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'cached read',
+          context: ErrorDescription('while reading ${_request.path}'),
+        ),
+      );
+      throw const ApiError(ApiErrorCode.unknown);
+    }
     _arrived.removeWhere(included.contains);
     if (!_disposed) await _store.write(_request.key, json, at);
     return Cached(value, at: at);
