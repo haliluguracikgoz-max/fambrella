@@ -18,6 +18,12 @@ const EVEN_STOPPED = /^\/device\/(pause|sos|actions|ok|checkins|config)\b/;
 /** All that may arrive on a phone while somebody next to it must not notice the silent SOS. */
 const UNNOTICED = ['config.changed', 'live.start', 'live.end', 'sos.reach', 'cancel'];
 
+/** What holds on a phone that has just signed in and does not have its configuration yet: an SOS works at once. */
+const UNCONFIGURED = {
+  owner: { displayName: '' }, tracking: { movingIntervalSec: 45, movingDistanceM: 75 },
+  sos: { serverTimeoutMs: 8000, smsRecipients: [], silentSmsRecipients: [] },
+};
+
 const button = (label, token, id) => token && { id, label, kind: 'server', token };
 const dial = (label, phone) => phone && { label, kind: 'dial', phone };
 
@@ -391,7 +397,7 @@ export class Phone {
    */
   async #helpOrSos(call) {
     const button = new AbortController();
-    const late = setTimeout(() => button.abort(), this.config.sos.serverTimeoutMs);
+    const late = setTimeout(() => button.abort(), this.#settings.sos.serverTimeoutMs);
     const lost = new Promise((_, failed) => button.signal.addEventListener('abort', () => failed(new NoAnswer('too late'))));
     try {
       return await Promise.race([this.deliver('POST', '/device/actions', call, { giveUp: button.signal }), lost]);
@@ -468,7 +474,7 @@ export class Phone {
   /** While it is carried around: reports every 45 seconds or 75 metres, as the configuration says. At rest it is quiet. */
   async carry(spot, how) {
     this.put(spot, how);
-    const { movingIntervalSec, movingDistanceM } = this.config.tracking;
+    const { movingIntervalSec, movingDistanceM } = this.#settings.tracking;
     const last = this.#lastReport;
     const rests = last?.motion === 'still' && this.place.motion === 'still';
     const due = !last || distance(last, spot) >= movingDistanceM || (!rests && this.now() - last.at >= movingIntervalSec * 1000);
@@ -538,6 +544,10 @@ export class Phone {
 
   // ------------------------------------------------------------------------------------------------ SOS
 
+  get #settings() {
+    return this.config ?? UNCONFIGURED;
+  }
+
   get silent() {
     return this.emergency?.kind === 'silent';
   }
@@ -550,7 +560,7 @@ export class Phone {
     this.emergency = sos;
     if (this.stopped) this.link.open(); // for as long as it lasts
     await new Promise((done, failed) => {
-      const late = setTimeout(() => this.#textSos(sos).then(done), this.config.sos.serverTimeoutMs);
+      const late = setTimeout(() => this.#textSos(sos).then(done), this.#settings.sos.serverTimeoutMs);
       this.#tellSos(sos).then(() => done(clearTimeout(late)), (refused) => this.#textSos(sos).then(() => failed(refused)));
     });
     return sos;
@@ -601,11 +611,10 @@ export class Phone {
 
   /** An SMS to everybody who may know and has not had one yet. Then the server learns who got one. */
   async #textSos(sos, only = () => true) {
-    const { smsRecipients, silentSmsRecipients } = this.config.sos;
+    const { sos: { smsRecipients, silentSmsRecipients }, owner: { displayName } } = this.#settings;
     const open = (sos.kind === 'silent' ? silentSmsRecipients : smsRecipients)
       .filter(({ phone }) => !sos.texted.has(phone) && only(phone));
     if (!open.length) return;
-    const { displayName } = this.config.owner;
     const where = this.place ? `https://www.google.com/maps?q=${this.place.lat.toFixed(5)},${this.place.lng.toFixed(5)}` : '';
     for (const { name, phone } of open) {
       sos.texted.add(phone);
