@@ -87,8 +87,9 @@ async function tellMissedTo(
     pref: 'meds',
   });
   for (const { dose } of fresh) {
-    const missedToldTo = [...new Set([...dose.missedToldTo, ...to])];
-    await ctx.db.update(doses).set({ missedToldTo }).where(eq(doses.id, dose.id));
+    // Also here, because the next group of contacts adds itself to the same dose.
+    dose.missedToldTo = [...new Set([...dose.missedToldTo, ...to])];
+    await ctx.db.update(doses).set({ missedToldTo: dose.missedToldTo }).where(eq(doses.id, dose.id));
   }
 }
 
