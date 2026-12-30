@@ -635,7 +635,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     )
 
     private val lockScreen = LockScreen(prefs)
-    private val notice: ServiceNotice = ServiceNotice(app, notifier, channels, ::texts, { openings.intent(it, null) }, prefs, lockScreen)
+    private val notice: ServiceNotice = ServiceNotice(app, scope, notifier, channels, ::texts, { openings.intent(it, null) }, prefs, lockScreen)
 
     override fun openIntent(link: String): PendingIntent = openings.intent(link, null)
 
@@ -1113,7 +1113,10 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         }
         if (_session.value == null && prefs.signedIn) scope.launch { rescueSession() }
         run("start")
-        if (_paused.value) secondNet.daily()
+        if (_paused.value) {
+            notice.hide()
+            secondNet.daily()
+        }
         if (prefs.ended) askToStartAgain()
     }
 
