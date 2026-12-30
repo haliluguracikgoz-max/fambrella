@@ -83,7 +83,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                     child: FbOfflineNote(since: saved.at),
                   ),
                 ),
-              ..._list(context, days, family),
+              _list(context, days, family),
             ],
       body: days.isNotEmpty && family != null
           ? null
@@ -93,11 +93,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     );
   }
 
-  List<Widget> _list(
-    BuildContext context,
-    List<FeedDay> days,
-    FamilyState family,
-  ) {
+  Widget _list(BuildContext context, List<FeedDay> days, FamilyState family) {
     final format = context.format;
     final writer = FeedWriter(format, family);
     final feed = ref.watch(feedProvider(_memberId));
@@ -132,42 +128,43 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       return [for (final id in ids) ?personOf(id)];
     }
 
-    return [
+    // The title of the page already says "today".
+    final today = ref.watch(dayProvider);
+    final items = <Object>[
       for (final (i, (:day, :lines)) in days.indexed) ...[
-        // The title of the page already says "today".
-        if (i > 0 || day != ref.watch(dayProvider))
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: FbSpace.page.copyWith(top: i == 0 ? 0 : 24, bottom: 6),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  format.sentence(format.day(day)),
-                  style: context.type.heading,
-                ),
-              ),
-            ),
-          ),
-        SliverList.builder(
-          itemCount: lines.length,
-          itemBuilder: (_, i) => FeedRow(
-            key: ValueKey(lines[i].id),
-            time: format.clock(lines[i].at),
-            words: writer.write(lines[i]),
-            people: peopleOf(lines[i]),
-          ),
-        ),
+        if (i > 0 || day != today) day,
+        ...lines,
       ],
       if (feed.next case final next?)
-        // Built only when it comes near the screen, and that is when it loads.
-        SliverList.builder(
-          itemCount: 1,
-          itemBuilder: (_, _) => _Older(
-            key: ValueKey(next),
-            load: ref.read(feedProvider(_memberId).notifier).loadOlder,
-          ),
+        _Older(
+          key: ValueKey(next),
+          load: ref.read(feedProvider(_memberId).notifier).loadOlder,
         ),
     ];
+    // One list for everything: its end is built when it comes near the screen, and that
+    // is when it loads what was before.
+    return SliverList.builder(
+      itemCount: items.length,
+      itemBuilder: (context, i) => switch (items[i]) {
+        final DateTime day => Padding(
+          padding: FbSpace.page.copyWith(top: i == 0 ? 0 : 24, bottom: 6),
+          child: Semantics(
+            header: true,
+            child: Text(
+              format.sentence(format.day(day)),
+              style: context.type.heading,
+            ),
+          ),
+        ),
+        final FeedLine line => FeedRow(
+          key: ValueKey(line.id),
+          time: format.clock(line.at),
+          words: writer.write(line),
+          people: peopleOf(line),
+        ),
+        final other => other as Widget,
+      },
+    );
   }
 
   /// Without a home on the map nobody can arrive there.

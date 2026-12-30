@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import type { NewFeedEntry } from '../../core/feed.ts';
 import { plus } from '../../core/time.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
-import { joinLater, leave } from '../../testing/later.ts';
+import { joinLater, leave, silentSos } from '../../testing/later.ts';
 
 const kit = await createKit();
 
@@ -247,6 +247,90 @@ describe('an entry', () => {
 
     await kit.clock.jump('11d');
     expect(types(await ayse.get('/feed'))).toEqual(['phone.on']);
+  });
+});
+
+// "Akış" must not betray it. For whoever is left out the phone has lost its connection, and then nothing new comes,
+// nothing changes and nothing is taken back.
+describe('during a silent SOS', () => {
+  const home = async () => {
+    const people = await kit.family({ members: { ayse: 'owner', mehmet: 'admin', can: 'child' } });
+    const about = { familyId: people.can.familyId, subjectId: people.can.id, visibleTo: 'family' } as const;
+    return { ...people, about };
+  };
+  const read = async (who: TestMember) =>
+    (await who.get('/feed')).items.map((entry: { type: string; data: { n?: number } }) =>
+      entry.data.n === undefined ? entry.type : `${entry.type} ${entry.data.n}`,
+    );
+  const heard = (who: TestMember) => kit.events(who).filter(({ type }) => type.startsWith('feed.')).length;
+
+  test('news stays with those who were chosen, and is not made up for afterwards', async () => {
+    const { ayse, mehmet, can, about } = await home();
+    const end = await silentSos(kit, can, [ayse]);
+    kit.clear();
+    await write({ ...about, type: 'phone.on' });
+    expect([await read(can), await read(ayse), await read(mehmet)]).toEqual([['phone.on'], ['phone.on'], []]);
+
+    await kit.clock.advance('30m');
+    const during = plus(kit.clock.now(), '-10m');
+    await end();
+    await kit.clock.advance('1h');
+    // The phone of Can had no internet when this happened and tells it only now.
+    await write({ ...about, type: 'phone.off', at: during });
+    expect(await read(mehmet)).toEqual([]);
+    expect(heard(mehmet)).toBe(0);
+    expect(await read(ayse)).toEqual(['phone.off', 'phone.on']);
+
+    await write({ ...about, type: 'mood.set' });
+    expect(await read(mehmet)).toEqual(['mood.set']);
+  });
+
+  test('an entry that changes stays as it was for the others, until they hear of it again', async () => {
+    const { ayse, mehmet, can, about } = await home();
+    const mood = { ...about, type: 'mood.set', once: 'mood:1', update: true };
+    await write({ ...mood, data: { n: 1 } });
+    const [known] = (await mehmet.get('/feed')).items;
+    const end = await silentSos(kit, can, [ayse]);
+    kit.clear();
+
+    await write({ ...mood, data: { n: 2 } });
+    await write({ ...mood, data: { n: 3 } });
+    for (const who of [can, ayse]) expect(await read(who)).toEqual(['mood.set 3']);
+    expect((await mehmet.get('/feed')).items).toEqual([known]);
+
+    await end();
+    expect((await mehmet.get('/feed')).items).toEqual([known]);
+    expect(heard(mehmet)).toBe(0);
+
+    await write({ ...mood, data: { n: 4 } });
+    for (const who of [can, ayse, mehmet]) expect(await read(who)).toEqual(['mood.set 4']);
+    expect(kit.events(mehmet, 'feed.changed')).toMatchObject([{ data: { id: known.id } }]);
+  });
+
+  test('an entry that is taken back stays for the others, until it is taken back once more', async () => {
+    const { ayse, mehmet, can, about } = await home();
+    await write({ ...about, type: 'mood.set', once: 'mood:1' });
+    const end = await silentSos(kit, can, [ayse]);
+    kit.clear();
+
+    await kit.ctx.feed.remove(can.familyId, 'mood');
+    expect([await read(can), await read(ayse), await read(mehmet)]).toEqual([[], [], ['mood.set']]);
+    expect(heard(mehmet)).toBe(0);
+
+    await end();
+    await kit.ctx.feed.remove(can.familyId, 'mood');
+    expect(await read(mehmet)).toEqual([]);
+  });
+
+  test('what looks like a lost connection is told to everybody', async () => {
+    const { ayse, mehmet, can, about } = await home();
+    await write({ ...about, type: 'phone.off', once: 'phone:1' });
+    await silentSos(kit, can, [ayse]);
+
+    await write({ ...about, type: 'phone.off', evenFrozen: true });
+    expect(await read(mehmet)).toEqual(['phone.off', 'phone.off']);
+    await kit.ctx.feed.remove(can.familyId, 'phone', { evenFrozen: true });
+    expect(await read(mehmet)).toEqual(['phone.off']);
   });
 });
 

@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { addDays, localDay, momentOf, plus } from '../../core/time.ts';
+import { closeContacts } from '../../db/schema/index.ts';
 import { createKit } from '../../testing/kit.ts';
-import { joinLater, leave } from '../../testing/later.ts';
+import { joinLater, leave, silentSos } from '../../testing/later.ts';
 
 // One server with its own empty database for this file. It is Monday, 1 March 2027, noon in Istanbul, and the clock
 // goes on from one test to the next.
@@ -19,7 +20,7 @@ describe('choosing a face', () => {
 
     expect(mood).toMatchObject({ memberId: ayse.id, day, level: 4, note: 'Güzel bir gün' });
     expect(await mehmet.get('/moods', { from: day, to: day })).toEqual({ items: [mood] });
-    expect(kit.events(mehmet, 'mood.changed')).toMatchObject([{ data: { memberId: ayse.id, day } }]);
+    expect(kit.events(mehmet, 'mood.changed')).toMatchObject([{ data: { id: day, memberId: ayse.id } }]);
     await kit.clock.advance('10m');
     expect(kit.pushes(mehmet)).toEqual([]);
   });
@@ -219,6 +220,64 @@ describe('the daily question', () => {
     const later = (await ayse.phone.get('/config')).reminders;
     expect(later).toHaveLength(6);
     expect(later[0].at).toBe(momentOf(addDays(today(), 1), '21:30', ZONE).toISOString());
+  });
+});
+
+describe('during a silent SOS', () => {
+  test('nobody who is left out notices that a face changes', async () => {
+    const { ayse, mehmet, can } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'admin', can: 'child' },
+    });
+    const both = [ayse, mehmet].map(({ id }, position) => ({ memberId: can.id, contactId: id, position }));
+    await kit.ctx.db.insert(closeContacts).values(both);
+    const day = today();
+    const seenBy = async (who: typeof can) => {
+      const { items } = await who.get('/moods', { from: day, to: day });
+      return items.map(({ level }: { level: number }) => level);
+    };
+    await can.put('/mood', { day, level: 4 });
+    const end = await silentSos(kit, can, [ayse]);
+    kit.clear();
+
+    await can.put('/mood', { day, level: 1 });
+    await kit.clock.advance('10m');
+    expect([await seenBy(can), await seenBy(ayse), await seenBy(mehmet)]).toEqual([[1], [1], [4]]);
+    expect(kit.pushes(ayse).map((push) => push.type)).toEqual(['mood.low']);
+    expect(kit.pushes(mehmet)).toEqual([]);
+    expect(kit.events(mehmet)).toEqual([]);
+
+    await can.delete(`/moods/${day}`);
+    expect([await seenBy(can), await seenBy(ayse), await seenBy(mehmet)]).toEqual([[], [], [4]]);
+    expect((await can.get('/today')).myMood).toBeNull();
+
+    // It is over. Nothing is made up for, and the next face is for everybody again.
+    await end();
+    expect(await seenBy(mehmet)).toEqual([4]);
+    await can.put('/mood', { day, level: 3 });
+    expect([await seenBy(can), await seenBy(ayse), await seenBy(mehmet)]).toEqual([[3], [3], [3]]);
+    await can.delete(`/moods/${day}`);
+    expect(await seenBy(mehmet)).toEqual([]);
+  });
+
+  test('a face from that time that arrives later is not for them either', async () => {
+    const { ayse, mehmet, can } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'admin', can: 'child' },
+    });
+    const day = today();
+    const end = await silentSos(kit, can, [ayse]);
+    await kit.clock.advance('20m');
+    const during = kit.clock.now();
+    await kit.clock.advance('20m');
+    await end();
+    await kit.clock.advance('1h');
+
+    await can.put('/mood', { day, level: 2, at: during });
+
+    expect((await ayse.get('/moods', { from: day, to: day })).items).toHaveLength(1);
+    expect((await mehmet.get('/moods', { from: day, to: day })).items).toEqual([]);
+    expect(
+      (await mehmet.get('/feed')).items.filter(({ type }: { type: string }) => type === 'mood.set'),
+    ).toEqual([]);
   });
 });
 

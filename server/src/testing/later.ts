@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { Role } from '../db/schema/index.ts';
 import { members } from '../db/schema/index.ts';
@@ -11,12 +12,12 @@ export async function joinLater(kit: Kit, host: TestMember, name: string, role: 
   const { familyId } = host;
   const user = await kit.user(name);
   const seat = { familyId, userId: user.id, displayName: name, role };
-  const { id } = await join(ctx, { ...seat, shareWith: 'all', mode: 'precise' });
+  const { id } = await join(ctx, { ...seat, mode: 'precise' });
   await kit.settle();
   const me = () => ctx.access.membership(user.id, familyId);
   const settle = () => kit.settle();
   return {
-    ...createClient(kit.app, `/v1/families/${familyId}`, user.bearer, settle),
+    ...createClient(() => kit.app, `/v1/families/${familyId}`, user.bearer, settle),
     id,
     familyId,
     userId: user.id,
@@ -40,4 +41,27 @@ export async function leave(kit: Kit, { id: memberId, familyId, userId }: TestMe
   await kit.ctx.db.update(members).set({ status: 'left', leftAt }).where(eq(members.id, memberId));
   await kit.ctx.bus.emit('member.left', { familyId, memberId, userId });
   await kit.settle();
+}
+
+/** The phone of `who` calls for help without a sound, and only `helpers` learn of it. Returns how it ends. */
+export async function silentSos(
+  kit: Kit,
+  who: TestMember,
+  helpers: TestMember[],
+): Promise<() => Promise<void>> {
+  const { emergencies } = kit.ctx;
+  await emergencies.choose(await who.me(), { to: helpers.map((one) => one.id), contacts: 'all' });
+  const { sosId } = await emergencies.start({
+    sosId: randomUUID(),
+    userId: who.userId,
+    deviceId: who.phone.deviceId,
+    kind: 'silent',
+    at: kit.clock.now(),
+    point: null,
+  });
+  await kit.settle();
+  return async () => {
+    await emergencies.end(sosId);
+    await kit.settle();
+  };
 }
