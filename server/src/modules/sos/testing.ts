@@ -34,10 +34,10 @@ export function stories(kit: Kit) {
 
   return {
     /** The phone of this person calls for help, as its native code does. Answers what the server says to the phone. */
-    async help(
+    help: async (
       who: { phone: TestMember['phone'] },
       { id = randomUUID(), ...more }: Json = {},
-    ): Promise<{ id: string; items: Json[] }> {
+    ): Promise<{ id: string; items: Json[] }> => {
       const at = more.at ?? now();
       const body = { kind: 'sos', point: null, note: null, smsSentTo: [], ...more, id, at };
       const { items } = await who.phone.post('/sos', body);
@@ -50,7 +50,7 @@ export function stories(kit: Kit) {
     },
 
     /** Moments of a story, counted from this one: `at('20s')`, `at.local()`. */
-    from() {
+    from: () => {
       const start = kit.clock.now();
       const at = (after: Duration = '0s') => plus(start, after).toISOString();
       return Object.assign(at, {
@@ -77,7 +77,7 @@ export function stories(kit: Kit) {
       who.phone.received.findLast((message) => message.type === 'sos.reach')?.data,
 
     /** The family has a home, and a school 1.2 km away. */
-    async addPlaces({ familyId }: { familyId: string }): Promise<void> {
+    addPlaces: async ({ familyId }: { familyId: string }): Promise<void> => {
       const at = kit.clock.now();
       await kit.ctx.db.insert(places).values([
         { familyId, name: 'Ev', kind: 'home', ...HOME, createdAt: at, updatedAt: at },
@@ -86,11 +86,11 @@ export function stories(kit: Kit) {
     },
 
     /** Somebody new comes into the family. */
-    async joins(
+    joins: async (
       name: string,
       { familyId }: { familyId: string },
       mode: 'precise' | 'off' = 'precise',
-    ): Promise<{ id: string; user: TestUser }> {
+    ): Promise<{ id: string; user: TestUser }> => {
       const user = await kit.user(name);
       const newcomer = { familyId, userId: user.id, displayName: name, role: 'adult' as const, mode };
       const { id } = await join(kit.ctx, newcomer);
@@ -99,7 +99,7 @@ export function stories(kit: Kit) {
     },
 
     /** An admin throws somebody out of the family. */
-    async remove(member: TestMember): Promise<void> {
+    remove: async (member: TestMember): Promise<void> => {
       await kit.ctx.accounts.leave(await member.me(), { removed: true });
       await kit.settle();
     },

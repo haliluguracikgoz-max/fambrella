@@ -208,7 +208,7 @@ test('for Kemal her phone has lost its connection, and nothing else', async () =
   expect(silent.map(({ what }) => what)).toEqual(lost.map(({ what }) => what));
   for (const [index, { what, seen }] of silent.entries()) {
     for (const [where, answer] of Object.entries(seen)) {
-      expect({ what, where, answer }).toEqual({ what, where, answer: lost[index]?.seen[where] });
+      expect.soft({ what, where, answer }).toEqual({ what, where, answer: lost[index]?.seen[where] });
     }
   }
   // The net is only as good as what it looks at. New addresses fall into it by themselves.
