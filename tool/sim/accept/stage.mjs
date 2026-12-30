@@ -9,6 +9,9 @@ import { ms, sleep } from '../lib/time.mjs';
 
 export { PLACES };
 
+/** The smallest picture there is. */
+export const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+
 /** Street corners and public places by name: `AT.school`. */
 export const AT = Object.fromEntries(Object.entries(SPOTS).map(([name, [lat, lng]]) => [name, { lat, lng }]));
 
@@ -34,11 +37,10 @@ export function near(point, spot, metres = 30) {
 /** None of these positions stands in the answer, not even roughly (100 m). */
 export function hides(answer, ...spots) {
   const text = JSON.stringify(answer);
-  for (const { lat, lng } of spots) {
-    for (const value of [lat, lng]) {
-      const start = (Math.trunc(value * 1000) / 1000).toFixed(3);
-      assert.ok(!text.includes(start), `${start}… stands in ${text.slice(0, 300)}`);
-    }
+  const numbers = (text.match(/\d+\.\d{2,}/g) ?? []).map(Number);
+  const pairs = numbers.slice(1).map((lng, i) => ({ lat: numbers[i], lng }));
+  for (const spot of spots) {
+    assert.ok(!pairs.some((pair) => distance(pair, spot) < 100), `${spot.lat}, ${spot.lng} stands in ${text.slice(0, 300)}`);
   }
 }
 
@@ -65,6 +67,22 @@ export const write = (person, body, { to, id = randomUUID(), kind = 'text' } = {
 export const prescribe = (writer, person, more = {}) => writer.make('/meds', {
   memberId: person.id, name: 'Tansiyon ilacı', dose: '1 tablet', times: ['09:00'], days: { kind: 'daily' }, ...more,
 });
+
+/** Zeynep's aunt, who has no app. */
+export const SELIN = { name: 'Selin', phone: '+905550000008', relation: 'Teyze' };
+
+/** Emergency contacts from outside the family. Every person who has them has an entry of their own. */
+export const knows = (person, ...contacts) =>
+  person.put(`/members/${person.id}/emergency-contacts`, { items: contacts.map((contact) => ({ id: randomUUID(), ...contact })) });
+
+/** What this person finds under this SOS, also when it is over, or undefined. An SOS belongs to people and not to a family. */
+export async function sosOf({ app }, id) {
+  const { status, body } = await app.ask('GET', `/me/sos/${id}`);
+  assert.ok([200, 404].includes(status), `/me/sos/:id answers ${status}`);
+  return status === 200 ? body : undefined;
+}
+/** Every SOS that is running now and that this person knows of. */
+export const running = async ({ app }) => (await app.get('/me/sos')).items;
 
 export const ids = (...people) => people.map(({ id }) => id);
 

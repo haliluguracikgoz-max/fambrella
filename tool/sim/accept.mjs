@@ -48,6 +48,11 @@ const ends = await Promise.allSettled(Array.from({ length: options.api ? 1 : Num
 const broken = ends.find(({ status }) => status === 'rejected');
 if (broken) throw broken.reason;
 process.exitCode = table(results.sort((a, b) => a.number - b.number)) ? 0 : 1;
+// Nothing may keep this process alive now, and with it the place of somebody else who waits for this machine.
+setTimeout(() => {
+  console.error(`Something was still open: ${process.getActiveResourcesInfo().join(', ')}`);
+  process.exit();
+}, 10_000).unref();
 
 /** Takes one feature after the other, on a server of its own. */
 async function work(i) {

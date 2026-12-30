@@ -5,7 +5,7 @@ import { LANGS } from '../../core/i18n.ts';
 import type { SignedIn } from '../../core/identity.ts';
 import { Phone, Timezone } from '../../core/shapes.ts';
 import { members, users } from '../../db/schema/index.ts';
-import { refreshPhones, refreshScreens } from '../families/people.ts';
+import { refreshEverywhere, requireMayShow } from '../families/people.ts';
 import { DisplayName } from '../families/shapes.ts';
 
 export const ProfileEdit = z.object({
@@ -22,6 +22,7 @@ export async function changeMe(ctx: Ctx, me: SignedIn, wanted: ProfileEdit): Pro
   const hasNewName = displayName !== undefined && displayName !== me.displayName;
   const hasNewPhone = phone !== undefined && phone !== me.phone;
   const hasNewLang = lang !== undefined && lang !== me.lang;
+  if (hasNewName) await requireMayShow(ctx, me.id);
   await ctx.db.transaction(async (tx) => {
     // What was not sent stays as it is: another phone may be changing it at this moment.
     if (hasNewName || hasNewPhone || hasNewLang) {
@@ -40,10 +41,6 @@ export async function changeMe(ctx: Ctx, me: SignedIn, wanted: ProfileEdit): Pro
     }
     if (hasNewLang) await ctx.deviceConfig.touch([me.id]);
     if (timezone !== undefined) await ctx.accounts.setTimezone(me.id, timezone);
-    if (!hasNewName && !hasNewPhone) return;
-    for (const { familyId, id } of await ctx.access.memberships(me.id)) {
-      await refreshScreens(ctx, familyId, id);
-      await refreshPhones(ctx, familyId);
-    }
+    if (hasNewName || hasNewPhone) await refreshEverywhere(ctx, me.id);
   });
 }

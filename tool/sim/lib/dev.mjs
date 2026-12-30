@@ -31,8 +31,9 @@ export class Dev {
     return Date.parse((await this.#call('GET', 'clock')).now);
   }
 
-  async advance(duration) {
-    return Date.parse((await this.#call('POST', 'clock', { advanceSec: ms(duration) / 1000 })).now);
+  /** `away`: as if the server had been switched off meanwhile. */
+  async advance(duration, { away = false } = {}) {
+    return Date.parse((await this.#call('POST', 'clock', { advanceSec: ms(duration) / 1000, away })).now);
   }
 
   async setClock(at) {

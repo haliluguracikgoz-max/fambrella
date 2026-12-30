@@ -2,13 +2,11 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { shift } from '../lib/geo.mjs';
-import { AT, ids, near, prescribe, same, soon, wordsOf, write } from './stage.mjs';
+import { AT, SELIN, ids, knows, near, prescribe, running, same, soon, sosOf, wordsOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' };
-const SELIN = { id: randomUUID(), name: 'Selin', phone: '+905550000008', relation: 'Teyze' };
 
 const chooses = (person, to, contacts = 'all') => person.put(`/members/${person.id}/silent-sos`, { to: ids(...to), contacts });
-const contactsOf = (person, ...items) => person.put(`/members/${person.id}/emergency-contacts`, { items });
 const gets = ({ name, phone }) => phone.envelopes.next('sos.start', { what: `${name}: the silent SOS` });
 
 export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
@@ -19,10 +17,12 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
     const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
     await zeynep.app.consent('health');
     await prescribe(zeynep, zeynep, { times: ['12:00', '15:00', '18:00', '21:00'] });
+    await chooses(zeynep, [ayse, mehmet]);
     const viewers = zeynep.phone.config.tracking.viewerCount;
     await zeynep.phone.sos({ kind: 'silent' });
     await write(ayse, 'Neredesin?', { to: zeynep });
-    await nermin.make('/checkins', { memberIds: ids(zeynep) });
+    assert.equal(await ayse.tries('POST', '/checkins', { id: randomUUID(), memberIds: ids(zeynep) }), 409, 'Ayşe knows about it and reads why');
+    await nermin.make('/checkins', { memberIds: ids(zeynep) }); // she does not know, and for her nothing is unusual
     const { targets } = await mehmet.make('/sirens', { memberIds: ids(zeynep), message: 'Aç' });
     assert.equal(targets[0].state, 'not_allowed', 'Mehmet knows about it and reads why');
     await ayse.make('/events', { title: 'Diş hekimi', kind: 'appointment', allDay: false, startsAt: world.later('61 min'), endsAt: world.later('2 h'), memberIds: ids(zeynep) });
@@ -67,7 +67,7 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
 
   proves('So everyone can choose who gets their silent SOS: **the whole family** or chosen people; emergency contacts from outside the family are included unless taken off.', async ({ household }) => {
     const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
-    await contactsOf(zeynep, SELIN);
+    await knows(zeynep, SELIN);
     const { to, contacts } = await zeynep.get(`/members/${zeynep.id}/silent-sos`);
     assert.deepEqual([to, contacts], ['family', 'all']);
     const numbers = () => zeynep.phone.config.sos.silentSmsRecipients.map(({ phone }) => phone);
@@ -121,14 +121,14 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
       const alert = await gets(person);
       assert.match(wordsOf(alert), /yalnızca|kimseye/i, 'that nobody else may hear of it');
     }
-    const [{ responses }] = await mehmet.list('/sos?status=active');
+    const [{ responses }] = await running(mehmet);
     assert.deepEqual(responses.map(({ memberId }) => memberId), ids(nermin), 'only the others who are meant to get it');
 
     await ayse.phone.envelopes.none();
+    assert.equal(await sosOf(ayse, id), undefined);
+    assert.deepEqual(await running(ayse), []);
     for (const home of [here, there]) {
       Object.assign(ayse, home);
-      assert.equal(await ayse.tries('GET', `/sos/${id}`), 404);
-      assert.deepEqual(await ayse.list('/sos?status=all'), []);
       const seen = await ayse.list('/locations');
       for (const { point } of seen) near(point, AT.school);
     }
@@ -159,7 +159,7 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
     const alert = await ayse.phone.alarms.next('sos.start');
     assert.ok(Date.parse(alert.data.startedAt) >= loud - 5000, 'she can tell that it had been silent before');
     await soon(async () => {
-      const { startedAt, track } = await ayse.get(`/sos/${id}`);
+      const { startedAt, track } = await sosOf(ayse, id);
       assert.ok(Date.parse(startedAt) >= loud - 5000);
       assert.ok(!JSON.stringify(track).includes(String(AT.school.lat)), 'the way from before is in the track');
     });
