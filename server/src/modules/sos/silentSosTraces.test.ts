@@ -33,8 +33,8 @@ function readable(app: App): string[] {
 type People = Record<'kemal' | 'ayse' | 'zeynep' | 'can', TestMember>;
 
 /** What comes in the same moment has no order. */
-function atOnce(events: Json[]): Json[] {
-  const key = ({ at, ...event }: Json) => `${at} ${JSON.stringify(event).replaceAll(/[0-9a-f-]{36}/g, '')}`;
+function inOrder(events: Json[]): Json[] {
+  const key = (event: Json) => `${event.at} ${JSON.stringify(event)}`;
   return events.toSorted((a, b) => (key(a) < key(b) ? -1 : 1));
 }
 
@@ -51,7 +51,7 @@ async function everything(kit: Kit, people: People, ids: string[]): Promise<Reco
   };
   const seen: Record<string, Json> = {
     phone: kemal.phone.received.map(({ type, priority, notify, data }) => ({ type, priority, notify, data })),
-    app: atOnce(kit.events(kemal).map(({ type, at, data }) => ({ type, at, data }))),
+    app: kit.events(kemal).map(({ type, at, data }) => ({ type, at, data })),
     mails: kit.mails(kemal.email).map(({ subject, text }) => ({ subject, text })),
   };
   for (const path of readable(kit.app)) {
@@ -119,7 +119,8 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
   const sosId = randomUUID();
   const moments: Moment[] = [];
   const look = async (what: string) => {
-    moments.push({ what, seen: plain(await everything(kit, people, [sosId, together, alone]), people) });
+    const seen = plain(await everything(kit, people, [sosId, together, alone]), people);
+    moments.push({ what, seen: { ...seen, app: inOrder(seen.app) } });
   };
   /** Only in the world in which her phone is really there. */
   const inSilence = async (what: () => PromiseLike<unknown>) => {
@@ -187,6 +188,8 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
   await zeynep.phone.at(north(metres + 100));
   await look('it is over');
   await kit.clock.advance('1h');
+  // A phone answers the server's pings at moments of its own, counted from when it connected.
+  await zeynep.phone.beat();
   await look('an hour later');
   return [...moments, { what: 'what he was told when he tried', seen: plain({ tries }, people) }];
 }
@@ -200,10 +203,12 @@ test('for Kemal her phone has lost its connection, and nothing else', async () =
       expect({ what, where, answer }).toEqual({ what, where, answer: lost[index]?.seen[where] });
     }
   }
-  // The net is only as good as what it looks at.
+  // The net is only as good as what it looks at. New addresses fall into it by themselves.
   expect(Object.keys(silent[0]?.seen)).toEqual(
     expect.arrayContaining([
-      '/v1/families/:fid/locations',
+      '/v1/families/:fid',
+      '/v1/families/:fid/feed',
+      '/v1/families/:fid/today about Zeynep',
       '/v1/me/sos/:id with id 0',
       '/v1/families/:fid/conversations/:id/messages with id 1',
       '/v1/device/config',

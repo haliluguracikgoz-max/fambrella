@@ -750,13 +750,19 @@ describe('the family changes while it runs', () => {
     kit.clear();
 
     // Mehmet still finds it, answers and hears where she is.
-    expect(await mehmet.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null, person: { name: 'Zeynep' } });
+    expect(await mehmet.user.get(`/me/sos/${id}`)).toMatchObject({
+      endedAt: null,
+      person: { name: 'Zeynep' },
+    });
     await mehmet.post(`/sos/${id}/respond`, { state: 'coming' });
     await kit.clock.advance('10s');
     expect(reach(zeynep)).toMatchObject({ coming: [mehmet.id] });
     await zeynep.phone.at(north(800));
     expect(received(mehmet).at(-1)).toMatchObject({ type: 'sos.update', data: { sosId: id } });
-    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ point: north(800), person: { name: 'Zeynep' } });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({
+      point: north(800),
+      person: { name: 'Zeynep' },
+    });
     // And is told when it is over. From then on the family is closed to both.
     kit.clear();
     await end(zeynep, id);

@@ -212,7 +212,8 @@ describe('the choice is hers alone', () => {
     });
     await choose(zeynep, 'family');
     const { id } = await silently(zeynep);
-    for (const member of [kemal, ayse, can]) expect(await member.user.get(`/me/sos/${id}`)).toMatchObject({ id });
+    for (const member of [kemal, ayse, can])
+      expect(await member.user.get(`/me/sos/${id}`)).toMatchObject({ id });
   });
 
   test('nobody in the family has to be left when a contact outside gets the SMS', async () => {
@@ -249,7 +250,7 @@ describe('the choice is hers alone', () => {
 
 describe('her own phone may be in somebody else’s hands', () => {
   test('nothing in her app mentions it, also not to somebody who knows its id', async () => {
-    const { zeynep } = await family();
+    const { ayse, zeynep } = await family();
     const { id } = await silently(zeynep);
     await kit.clock.advance('1m');
 
@@ -262,7 +263,7 @@ describe('her own phone may be in somebody else’s hands', () => {
     expect(members.find((one: Json) => one.id === zeynep.id).presence.state).toBe('ok');
     expect((await zeynep.phone.get('/config')).summary.sos).toEqual([]);
     // The page from which she ends it lives from what the phone itself knows.
-    expect(reach(zeynep)).toMatchObject({ kind: 'silent' });
+    expect(reach(zeynep)).toMatchObject({ sosId: id, reached: [ayse.id] });
     await end(zeynep, id);
     await zeynep.user.get(`/me/sos/${id}`).fails('not_found');
   });
