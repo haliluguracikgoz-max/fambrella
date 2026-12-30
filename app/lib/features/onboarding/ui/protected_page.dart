@@ -44,6 +44,10 @@ class _ProtectedPageState extends ConsumerState<ProtectedPage> {
     final contacts = ref.watch(myEmergencyContactsProvider) ?? const [];
     final missing = _missing(l10n, guards, hasContacts: contacts.isNotEmpty);
     final user = ref.watch(userProvider);
+    final licence = ref.watch(licenceProvider);
+    final freeUntil = licence?.state == LicenceState.trial
+        ? licence!.comingEnd
+        : null;
     final people = _people(ref.watch(familyNowProvider));
     final places = [
       if (people.isEmpty && user != null)
@@ -109,6 +113,20 @@ class _ProtectedPageState extends ConsumerState<ProtectedPage> {
                   if (i > 0) const FbHairline(indent: 60),
                   row,
                 ],
+                if (freeUntil != null)
+                  Padding(
+                    padding: FbSpace.page.copyWith(
+                      top: missing.isEmpty ? 0 : FbSpace.item,
+                    ),
+                    child: Text(
+                      l10n.onboardingTrial(
+                        date: context.format.date(freeUntil),
+                      ),
+                      style: context.type.caption.tinted(
+                        context.colors.inkSoft,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 8),
               ],
             ),

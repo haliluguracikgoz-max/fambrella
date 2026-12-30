@@ -161,7 +161,7 @@ HomePanel personPanel(
             padding: FbSpace.page,
             child: _Line(
               isOff
-                  ? context.l10n.homeTheirAppOff
+                  ? context.l10n.coreAppOffMeans
                   : context.l10n.homeTheirProtectionOff,
             ),
           ),
