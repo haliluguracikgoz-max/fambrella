@@ -158,8 +158,13 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
           .where(inArray(members.id, memberIds));
         const ids = phones.map((phone) => phone.id);
         const dropped = await envelopes.drop(ids, tag);
-        await ctx.afterCommit(() => ids.forEach((id) => hub.settle(id, dropped)));
-        await link.send(await envelopes.delivered(memberIds, tag), {
+        // A phone may show or ring what it has not confirmed yet. One cancel too many does nothing there.
+        const mayHaveIt = dropped.filter(
+          ({ id, deviceId, priority }) => priority === 'critical' || hub.isOut(deviceId, id),
+        );
+        await ctx.afterCommit(() => dropped.forEach(({ id, deviceId }) => hub.settle(deviceId, [id])));
+        const have = [...(await envelopes.delivered(memberIds, tag)), ...mayHaveIt.map(({ userId }) => userId)];
+        await link.send(have, {
           type: 'cancel',
           priority: 'high',
           expiresAt: plus(ctx.clock.now(), '24h'),

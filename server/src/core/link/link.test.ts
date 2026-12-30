@@ -93,6 +93,25 @@ describe('delivery', () => {
     expect(ayse.phone.received[1]?.data).toEqual({ tag: 'siren:1' });
     expect(mehmet.phone.received).toEqual([]);
   });
+
+  test('also where the phone has not said yet that it has it, because it may be showing or ringing it', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    // On the wire when Ayşe takes it back.
+    ayse.phone.vanish();
+    await send(ayse, 'question', { replaceKey: 'checkin:1', memberId: ayse.id });
+    await ctx.link.withdraw([ayse.id], 'checkin:1');
+    await ayse.phone.online();
+    expect(ayse.phone.received.map((push) => push.type)).toEqual(['cancel']);
+
+    // Given up long ago, but it was an alarm.
+    mehmet.phone.vanish();
+    await send(mehmet, 'help', { replaceKey: 'sos:1', memberId: mehmet.id, priority: 'critical' });
+    await clock.advance('1m');
+    expect(mehmet.phone.connected).toBe(false);
+    await ctx.link.withdraw([mehmet.id], 'sos:1');
+    await mehmet.phone.online();
+    expect(mehmet.phone.received.map((push) => push.type)).toEqual(['cancel']);
+  });
 });
 
 describe('a phone that lost its network without a word', () => {

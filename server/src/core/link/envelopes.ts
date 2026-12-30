@@ -71,6 +71,9 @@ const outgoing = (row: Row): Outgoing => ({
   frame: JSON.stringify({ type: 'envelope', envelope: row.body }),
 });
 
+/** Taken back before its phone has confirmed it. */
+type Dropped = Pick<EnvelopeRow, 'id' | 'deviceId' | 'userId' | 'priority'>;
+
 type Receipted = Pick<EnvelopeRow, 'priority' | 'body' | 'shownAt' | 'ringingAt' | 'answeredAt'>;
 /** `docs/api/device.md`, "Reached": whether what the phone confirmed so far means that somebody noticed. */
 function hasReached(row: Receipted, isMain: boolean): boolean {
@@ -110,7 +113,7 @@ export function createEnvelopes(ctx: Ctx) {
       // A waiting emergency makes way only for news about the same person, so two emergencies never become one.
       const sameSubject =
         draft.subjectId === undefined ? isNull(table.subjectId) : eq(table.subjectId, draft.subjectId);
-      const replaced =
+      const dropped =
         replaceKey === null
           ? []
           : await this.drop(
@@ -118,6 +121,7 @@ export function createEnvelopes(ctx: Ctx) {
               replaceKey,
               or(ne(table.priority, 'critical'), sameSubject),
             );
+      const replaced = dropped.map((envelope) => envelope.id);
 
       const rows = phones.map((phone) => {
         const id = randomUUID();
@@ -156,9 +160,9 @@ export function createEnvelopes(ctx: Ctx) {
     },
 
     /** Forgets what still waits with this key. */
-    async drop(deviceIds: string[], replaceKey: string, only?: SQL): Promise<string[]> {
+    async drop(deviceIds: string[], replaceKey: string, only?: SQL): Promise<Dropped[]> {
       if (deviceIds.length === 0) return [];
-      const rows = await ctx.db
+      return ctx.db
         .delete(table)
         .where(
           and(
@@ -168,8 +172,12 @@ export function createEnvelopes(ctx: Ctx) {
             only,
           ),
         )
-        .returning({ id: table.id });
-      return rows.map((row) => row.id);
+        .returning({
+          id: table.id,
+          deviceId: table.deviceId,
+          userId: table.userId,
+          priority: table.priority,
+        });
     },
 
     /** Drops what still waits, except what an SOS needs. */
