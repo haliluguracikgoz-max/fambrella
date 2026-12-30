@@ -67,7 +67,7 @@ void main() {
       expect(server.answers, isEmpty);
       expect(server.puts, isEmpty);
       expect(find.byType(FbSheet), findsNothing);
-      expect(find.text(app.l10n.healthAsked), findsNothing);
+      expect(find.text(app.l10n.healthWaits(what: 'card')), findsNothing);
     });
 
     testApp('without internet it says so, and the yes can be said again', (
@@ -132,7 +132,8 @@ void main() {
       final server = await openAsked(tester, app);
       await tap(tester, app.l10n.coreNotNow);
       expect(app.path, Links.home);
-      expect(find.text(app.l10n.healthAsked), findsOneWidget);
+      // What waits, because the button beside it deletes it.
+      expect(find.text(app.l10n.healthWaits(what: 'medicine')), findsOneWidget);
       expect(server.answers, isEmpty);
 
       // The question stands on the page it is about.

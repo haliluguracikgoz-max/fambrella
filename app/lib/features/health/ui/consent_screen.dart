@@ -109,7 +109,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
       final session = ref.read(sessionProvider.notifier);
       showFbToast(
         context,
-        context.l10n.healthAsked,
+        context.l10n.healthWaits(what: asked!.what.name),
         actionLabel: context.l10n.coreDelete,
         onAction: () => unawaited(_refuse(navigator, session, by: by.name)),
       );

@@ -187,6 +187,31 @@ void main() {
     expect(find.textContaining(app.l10n.contactWhat), findsOneWidget);
   });
 
+  testApp('nobody is promised an SMS that a land line or 112 cannot get', (
+    tester,
+    app,
+  ) async {
+    serve(app);
+    await app.open(tester);
+    await show(tester, app, explains: true);
+    final promise = find.textContaining(app.l10n.contactWhat);
+    await tester.enterText(field(app.l10n.contactName), 'Dr. Kaya');
+    await tester.enterText(field(app.l10n.phoneLabel), '0212 000 00 01');
+    await tester.pump();
+    expect(promise, findsNothing);
+    expect(find.text(app.l10n.contactTell(name: 'Dr. Kaya')), findsOneWidget);
+    await tester.enterText(field(app.l10n.phoneLabel), '0555 000 00 01');
+    await tester.pump();
+    expect(promise, findsOneWidget);
+
+    await tester.enterText(field(app.l10n.phoneLabel), '112');
+    await tester.pump();
+    await tester.tap(find.text(app.l10n.contactAdd));
+    await tester.settle();
+    expect(find.text(app.l10n.phoneShort), findsOneWidget);
+    expect(promise, findsNothing);
+  });
+
   testApp('taking somebody off the list asks once', (tester, app) async {
     final doctor = contactJson('doctor', name: 'Dr. Kaya');
     final kept = serve(app, [doctor]);
@@ -276,7 +301,7 @@ void main() {
     Links.home,
     prepare: serve,
     act: (tester, app) async {
-      await show(tester, app);
+      await show(tester, app, explains: true);
       await fill(tester, app, name: 'Hatice', phone: '0555 000 00 08');
     },
   );
@@ -287,7 +312,7 @@ void main() {
     looks: const [Look.tr, Look.en, Look.ar],
     prepare: serve,
     act: (tester, app) async {
-      await show(tester, app);
+      await show(tester, app, explains: true);
       await fill(
         tester,
         app,
@@ -304,7 +329,7 @@ void main() {
     looks: const [Look.tr, Look.trDark, Look.trHuge],
     prepare: serve,
     act: (tester, app) async {
-      await show(tester, app);
+      await show(tester, app, explains: true);
       await fill(tester, app, name: 'Ambulans', phone: '112');
       await tester.pump();
       await tester.tap(find.text(app.l10n.contactAdd));
