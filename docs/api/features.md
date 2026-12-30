@@ -3,32 +3,28 @@
 All paths start with `/v1/families/:fid`. "Self" is the member the record belongs to. Lists, answers of writes and refusals follow the shared rules in `core.md`; who may see what is in the table in `docs/FEATURES.md` 21. Shapes may grow; whoever builds the feature keeps this file true.
 
 ## Sharing and positions
-
 - `GET /locations` → `{ items: [{ memberId, point: LocPoint, approximate, radiusM }], hidden: [{ memberId, reason: 'me'|'them'|'no_data' }] }`
   - `point` is the newest one the caller was allowed to see when it was recorded. Nothing from a time when sharing was off appears later.
   - `approximate`: `point` has only `at` and the centre of the circle, `accuracy` equals `radiusM`, `speed`, `heading` and `altitude` are null, `motion` is `unknown`, `source` is `moving`. The circle is the same for everybody who sees this person approximately.
   - `source` never says `sos` to anybody else, it says `live`.
   - `reason` is `me` when both sides are off, because that is what the caller can change.
 - `GET /shares` → `[{ memberId, mine: Share, theirs: { mode }, visible: boolean }]`, `Share = { mode: 'precise'|'approximate'|'off', temp: { mode, until } | null }`. `theirs.mode` is what counts right now
-- `PUT /shares/:memberId` `{ mode?, temp?: {mode, until} | null }` · `PUT /shares` the same for everyone, also for those who join later (not for a caregiver). When a _child_ turns an admin's view off or to approximate, every admin gets an ordinary notification
+- `PUT /shares/:memberId` `{ mode?, temp?: {mode, until} | null }` · `PUT /shares` the same for everyone, also for those who join later (not for a caregiver). When a *child* turns an admin's view off or to approximate, every admin gets an ordinary notification
 - `GET /members/:mid/history?day=` → `{ day, points: [[tSec, lat, lng, acc]], stays: [{ from, to, lat, lng, place: { id, name, kind } | null }], moves: [{ from, to, distanceM, motion }], availableFrom, limitedByPlan }`
   - `tSec` are Unix seconds, `day` is a day in the time zone of the person located.
   - Only parts of the day that were shared exactly. An approximate part would betray the place through distances and stays, so it is a gap like any other.
   - A day the plan does not keep answers 200 with empty lists, `limitedByPlan: true` and `availableFrom`, the first day there is.
 
 ## Places
-
 - `GET/POST /places`, `PATCH/DELETE /places/:id` `Place = { id, name, kind: 'home'|'school'|'work'|'other', lat, lng, radiusM, createdBy }`
 - `GET /places/alerts` → `[{ placeId, memberId, onArrive, onLeave }]`, `PUT /places/:id/alerts` `[{ memberId, onArrive, onLeave }]`, both for the caller. A wish for somebody I may not see exactly is kept and stays quiet until I may; nothing is caught up. `GET` adds `aboutMe: [{ placeId, fromMemberId, onArrive, onLeave }]`, who hears when I come and go, shown to me on the place: nothing is hidden from the person being located
 - `GET /place-events?memberId=` (paged) → `[{ id, placeId, memberId, kind: 'enter'|'exit', at }]`, only what the caller could see exactly at that moment. The same goes for `place.event` and the notification
 
 ## Trips
-
 - `GET /trips?status=active`, `GET /trips/:id`, `POST /trips` `{ id, dest: { placeId } | { name, lat, lng }, followerIds, dueAt? }`, `POST /trips/:id/end`
 - `Trip = { id, memberId, dest, followerIds, status: 'active'|'arrived'|'ended'|'late', startedAt, dueAt, etaAt, remainingM, endedAt }`. Late is 15 min after `dueAt`, or without one after the first `etaAt`. 3 h after the same moment the server ends the trip and tells traveller and followers; without either it ends 12 h after `startedAt`. `status=active` includes `late`
 
 ## Check-ins, inactivity, safety settings
-
 - `POST /checkins` `{ id?, memberIds, note? }`, `GET /checkins?state=open|recent`, `POST /checkins/:id/answer` `{ answer: 'ok'|'help', note? }`, `POST /checkins/:id/cancel`, `POST /ok` `{ id?, note? }`
 - `Checkin = { id, kind: 'ask'|'inactivity'|'trip_late', fromIds: memberId[], toId, askedAt, step: 1|2|3|4, nextStepAt, reachable: boolean, state: 'open'|'ok'|'help'|'cancelled'|'expired', answeredAt, note }` where step 1 asks, 2 asks louder, 3 tells close contacts, 4 tells the family
   - `POST /checkins` makes one per person; its `id` stands for the request. Somebody who has an open question gets no second one: the asker joins its `fromIds` (in the order they asked, empty for an automatic one), and everyone in there gets the answer.
@@ -42,14 +38,12 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
 - `GET/PUT /members/:mid/safety` (GET: self, admin; PUT: self, admin for a child or an elder) `{ inactivity: { enabled, hours, from, to }, escalation: { louderMin, closeMin, familyMin }, battery: { alertPct }, unreachable: { tellClose }, crash: { enabled, sensitivity }, siren: { allow: 'family'|'close'|'nobody' } }`. `louderMin`, `closeMin` and `familyMin` all count from the first question: **5, 10, 20**. Only the time between `from` and `to` (in the person's time zone) counts towards `hours`
 
 ## Safety timer
-
 - `GET /timers?status=active`, `POST /timers` `{ id, minutes, note, alertIds }`, `POST /timers/:id/extend` `{ minutes }`, `POST /timers/:id/done`, `POST /timers/:id/cancel`
 - `Timer = { id, memberId, note, alertIds, startedAt, endsAt, graceSec, status: 'running'|'due'|'done'|'cancelled'|'alerted' }`. The alert is `timer.alert`; from then on those in `alertIds` see the exact live position and the way since `startedAt`. Before that nobody sees what the phone reports only because of the timer. `done` also ends an alerted timer and tells them; without it the alert is over after 12 h
 
 ## Emergencies and siren
-
 - `GET /sos?status=active|all`, `GET /sos/:id`, `POST /sos/:id/respond` `{ state: 'seen'|'coming' }`, `POST /sos/:id/end` `{ reason: 'safe'|'mistake'|'helped' }` (`helped` only by an admin)
-- `Sos = { id, familyId, memberId, kind, startedAt, endedAt, endedBy, reason, point: LocPoint|null, place: string|null, note: string|null, responses: [{ memberId, reached: boolean, sms: boolean, seenAt, comingAt }], track: [...] }`. An SOS is started by native code through `/v1/device/sos`. The person may end it, for a _child_ or an _elder_ also an admin, for their own family only and never a silent one; anybody else gets 403. After 12 h the server ends it with `reason: 'expired'`. Leaving the family, being removed, signing out or deleting the family does not end it: whoever got it keeps it until it is over, also when they are removed themselves (`core.md` "The end"). `reached` as defined in `device.md`, `sms`: the phone in danger sent this person an SMS. After the end `point` and `track` stay readable for those who could see them; nothing is added any more.
+- `Sos = { id, familyId, memberId, kind, startedAt, endedAt, endedBy, reason, point: LocPoint|null, place: string|null, note: string|null, responses: [{ memberId, reached: boolean, sms: boolean, seenAt, comingAt }], track: [...] }`. An SOS is started by native code through `/v1/device/sos`. The person may end it, for a *child* or an *elder* also an admin, for their own family only and never a silent one; anybody else gets 403. After 12 h the server ends it with `reason: 'expired'`. Leaving the family, being removed, signing out or deleting the family does not end it: whoever got it keeps it until it is over, also when they are removed themselves (`core.md` "The end"). `reached` as defined in `device.md`, `sms`: the phone in danger sent this person an SMS. After the end `point` and `track` stay readable for those who could see them; nothing is added any more.
 - `POST /sirens` `{ id, memberIds, message }`, `GET /sirens`, `POST /sirens/:id/stop` · `Siren = { id, fromId, message, at, targets: [{ memberId, state: 'sent'|'delivered'|'ringing'|'answered'|'failed'|'unreachable'|'not_allowed'|'limited', at }] }`
   - Each person is rung for themselves: an answer ends it for this person only, `stop` for everybody. With several devices the main one counts until somebody answers. `failed`: the phone has it but could not ring; `ringer` in the presence says whether it is in total silence.
   - `not_allowed`: the person does not want it from the caller, or a child rings another child. `unreachable` also for a phone whose protection is stopped. `limited`: five from this sender within an hour. If that is true of every target, the answer is 429 and nothing rings.
@@ -70,25 +64,35 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
 - **Made loud** (`kind: 'sos'`, same id) it goes to everybody. For those who had been left out it begins at that moment: `startedAt`, `track`, `responses` (an earlier `seenAt` or `comingAt` is given as that moment) and feed know nothing of before.
 - When somebody joins, a choice stays as it is. When a chosen person leaves or is removed, their phone number stays in `silentSmsRecipients` until the person changes the choice, so that nobody can cut the help off by removing it. The choice never widens by itself. The person reads about it only on the page of the choice, never in a notification; if nobody is left, the page that starts a silent SOS says so.
 
-## Medication and health card
+## Medicines and health card
 
-- `GET /meds?memberId=`, `POST /meds`, `PATCH/DELETE /meds/:id`, `POST /meds/:id/restock` `{ add }`
-- `Med = { id, memberId, name, dose, times: ['08:00'], days: { kind: 'daily' } | { kind: 'weekdays', list: [1..7] } | { kind: 'every', n, from }, startDate, endDate, note, stock: { left, perDose, warnDays } | null, active }`
-- `GET /doses?memberId=&from=&to=` → `[{ id, medId, memberId, dueAt, state: 'due'|'taken'|'late'|'skipped'|'missed'|'upcoming', at, by }]`, `POST /doses/:id` `{ state: 'taken'|'skipped', at }`. `late`: taken more than 30 min after `dueAt`
-- `GET/PUT /members/:mid/health-card` `{ bloodType, allergies: [], conditions: [], notes, birthDate, includeMeds, showOnLockScreen }`. On the lock screen it also has the name and the emergency contacts (`HealthCard` in `device.md`)
+Nothing here is stored before the person agreed (`core.md` "Me").
+
+- `GET /meds?memberId=`, `POST /meds` (an own `id` counts once, `startDate` is today without one), `PATCH/DELETE /meds/:id`, `POST /meds/:id/restock` `{ id?, add }` ("Kutu yenilendi", the same `id` counts once; 409 when nobody counts the box)
+- `Med = { id, memberId, name, dose, times: ['08:00'], days: { kind: 'daily' } | { kind: 'weekdays', list: [1..7] } | { kind: 'every', n, from }, startDate, endDate, note, stock: { left, perDose, warnDays, box } | null, active, waiting }`. `box` is what the last box held, to fill in the next "Kutu yenilendi", and is not sent when writing. `waiting`: entered for somebody who has not agreed yet, so nothing rings and nobody else sees it. A yes starts it, a no deletes it, and whoever entered it is told
+- `GET /doses?memberId=&from=&to=` → `{ items: Dose[] }`, at most 62 days. Without days the last 7 and the next 7 on the clock of each person: this answer, kept on the phone, still has the right day in it when there is no internet for a week. `Dose = { id, medId, memberId, name, dose, note, day, time, dueAt, state: 'upcoming'|'due'|'taken'|'late'|'skipped'|'missed', at, by }`. `day` and `time` are on the clock of the person, `dueAt` is the moment. They are written 8 days ahead and kept for 400 days
+- `POST /doses/:id` `{ state: 'taken'|'skipped'|'due', at }` → `Dose`. `late`: taken more than 30 min after `dueAt`; `due` takes an answer back. The same answer again changes nothing, "taken" twice keeps the earlier time, of two different answers the later tap counts, and a time that cannot be true counts as now. More than 3 h before the time: 409; more than 8 days after it: 410
+- **In the app** an answer goes through the outbox, queue `doses`, one `POST` for each dose. Medicines of the same time are one entry with one "Aldım". The reminder on the phone has the id and the tag `dose:<memberId>:<dueAt in ms>`: "10 dk ertele" is `snoozeReminder` with it, and whoever answers a dose of their own calls `reminderDone`, because without internet no new configuration can come and the phone would go on ringing
+- **After 30 min without an answer** a dose is `missed`: one message to the close contacts for all medicines of that time (`dose.missed`). If it is taken later, one more line (`dose.taken`, same `tag`). An answer from a phone that was offline counts with its own time and corrects both message and feed. After a restart the server waits 5 min, so that phones hand in what they kept
+- **A change of the plan** touches the future only. Whoever travels takes the medicine at the same time on the new clock; of what was jumped over only the last dose is due. What somebody else changes is told to the person
+- `med.changed` `{ id, memberId }` over `/v1/ws` for the plan, the box and every dose
+- `GET/PUT /members/:mid/health-card` `{ bloodType: 'A+'|…|null, allergies: [], conditions: [], notes, birthDate, includeMeds, showOnLockScreen }`. GET also has `waiting` as above, and what else stands on the card: `medicines: [{ name, dose }]` of today's plan, whether or not they are shown, and `contacts: [{ id, name, phone, relation }]`, with `id: null` for a close contact who stands in, or null for whoever may not see the emergency contacts. Read by the person, admins and caregivers, written by the person and admins. `includeMeds` and `showOnLockScreen` change only when the person sends them. On the lock screen it also has the name and the emergency contacts, without any the close contacts (`HealthCard` in `device.md`); without a yes, or without `FB_HEALTH`, only these
 
 ## Chat
-
 - `GET /conversations`, `POST /conversations` `{ memberId }`, `PATCH /conversations/:id` `{ muted?, blocked? }`, `GET /conversations/:id/messages`, `POST /conversations/:id/messages` `{ id, kind: 'text'|'quick'|'voice', body?, voice?: { mediaId, ms, wave: number[] } }`, `POST /conversations/:id/read` `{ messageId }`, `DELETE /messages/:id`
-- `Conversation = { id, kind: 'family'|'direct', memberIds, last: Message | null, unread: number, muted: boolean, blocked: boolean, writable: boolean }`, `Message = { id, conversationId, fromId, kind, body, voice, at, deletedAt, deliveredTo: memberId[], readBy: memberId[] }`
-  - `deliveredTo` is set by the receipt `delivered` of the envelope or by the arrival over `/v1/ws`; every change goes out as `chat.status`.
+- `Conversation = { id, kind: 'family'|'direct', memberIds, former, last: Message | null, unread: number, muted: boolean, blocked: boolean, writable: boolean }`, `Message = { id, conversationId, fromId, kind, body, voice, at, deletedAt, deliveredTo: memberId[], readBy: memberId[] }`
+  - **The id of a conversation can be computed**, so that a phone without a network can open one and write in it: the family conversation has the id of the family, a private one is the UUIDv5 of `"<smaller>:<larger>"` (both member ids) in the namespace `5b0f6c0e-7d3a-4c1e-9a52-c8f1d6e4b793`. It exists from the moment one of the two uses it; `POST /conversations` only tells the id.
+  - `GET /conversations` lists a private conversation from its first message on (or once the caller has muted or blocked it), the family conversation always. `former = [{ id, displayName, colorIndex }]` are people who have left and still appear in it by name.
+  - `voice = { mediaId, ms, wave }`; `mediaId` is null once the recording is gone (90 days). Length and waveform stay, so that the note in its place is honest.
+  - `deliveredTo` is set by the receipt `delivered` of the envelope or by fetching the messages; every change goes out as `chat.status`. Marks are per person, not per phone, and only move forward: a mark up to one message covers everything before it. A deleted message carries none.
   - `blocked` exists only in private conversations and is seen only by the one who blocked. While it is set nobody can write there: `writable` is false for both, and the other one reads the same neutral sentence as in a conversation with somebody who left. Their words do not get around it either: the `note` of a question and the `message` of a siren from somebody who is blocked are not shown.
+    Whoever has blocked gives no sign any more either: no marks, no typing, no notification, and `unread` is 0 for them.
+  - While a silent SOS runs, whoever was left out of it sees the marks of the person in danger as they were when it began, and never sees them type; afterwards the marks come as they are then. What the person writes arrives as always.
   - A deleted message comes again as `chat.message` with `deletedAt` and without content.
   - Somebody who joins later gets only what was written afterwards. A conversation the caller is not in answers 404.
 - `GET/PUT /quick-replies` `[string]` · `POST /media` (multipart) → `{ mediaId, url }`, files are read through `GET /v1/media/:id`
 
 ## Calendar, lists, mood
-
 - `GET /events?from=&to=` (occurrences, 400 days at most), `GET/PATCH/DELETE /events/:id`, `POST /events` `{ id, title, kind: 'appointment'|'birthday'|'other', allDay, startsAt, endsAt, timezone, place, notes, memberIds, remindMin: [], tellClose, repeat: { every: 'none'|'day'|'week'|'month'|'year', until } }`; answers also have `createdBy`
   - `timezone` is the creator's unless given; repetitions keep the time on its clocks. With `allDay`, `startsAt` and `endsAt` are days (`YYYY-MM-DD`). A month without the day takes its last one.
   - An occurrence is the event with its own `startsAt` and `endsAt` and with `occurrence`, the day on which it normally begins; that is its name, also when it was moved. The event as a whole has `occurrence: null` and the times of the first one. `GET /events/:id?occurrence=<day>|next` answers one, `next` the running or next one.
@@ -105,5 +109,4 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
 - `PUT /mood` `{ day, level: 1..5, note }`, `GET /moods?from=&to=`, `GET/PUT /mood-reminder` `{ enabled, at: '20:00' }`
 
 ## Today
-
 - `GET /today` → `{ day, doses, events, tasks, trips, timers, myMood }`
