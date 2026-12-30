@@ -24,6 +24,7 @@ import {
   waitingIds,
   type Question,
 } from './questions.ts';
+import { spare } from './spared.ts';
 import { nextStep } from './steps.ts';
 
 /** What happens as long as nobody answers. Every step is a job, so it survives a restart. */
@@ -191,28 +192,19 @@ async function circleOf(ctx: Ctx, person: Member, circle: Circle, first: string[
   return idsOf(await ctx.access.family(person.familyId));
 }
 
-/**
- * Writes down who is told, because from now on they may see the question. Whoever knows of a silent SOS is not told
- * but stands in the list all the same, and is reached a moment later like everybody else: for those who are left out
- * any difference would be a trace.
- */
+/** Writes down who is told, because from now on they may see the question. For whoever is spared see `spare`. */
 async function remember(ctx: Ctx, question: Question, circle: string[], told: string[]): Promise<void> {
-  const { id: checkinId, step, toId } = question;
-  const now = ctx.clock.now();
+  const { id: checkinId, familyId, toId } = question;
+  const at = ctx.clock.now();
   const rows = circle
     .filter((memberId) => memberId !== toId)
-    .map((memberId) => ({ checkinId, memberId, at: now }));
+    .map((memberId) => ({ checkinId, memberId, at }));
   if (rows.length === 0) return;
   // Without those who were told in an earlier round.
   const added = await ctx.db.insert(checkinTold).values(rows).onConflictDoNothing().returning();
-  const spared = added.map(({ memberId }) => memberId).filter((memberId) => !told.includes(memberId));
-  if (spared.length === 0) return;
-  await ctx.jobs.schedule({
-    key: `checkin:${checkinId}:spared:${step}`,
-    kind: 'checkin.spared',
-    runAt: now,
-    payload: { checkinId, memberIds: spared },
-  });
+  const spared = added.map((one) => one.memberId).filter((memberId) => !told.includes(memberId));
+  const people = (await ctx.access.family(familyId)).filter(({ id }) => spared.includes(id));
+  await spare(ctx, tags.newest(question), people);
 }
 
 /** Everybody who hears of it finds it in the feed once. */
@@ -239,31 +231,19 @@ export async function noteReached(
 ): Promise<void> {
   const checkinId = tags.read(tag);
   if (!checkinId) return;
-  await ctx.db.transaction(async () => {
+  await ctx.db.transaction(async (tx) => {
     const question = await lockOne(ctx, checkinId);
-    // After "Yardım lazım" only that alarm counts.
-    if (!question || tag !== (question.helps > 0 ? tags.help(question) : tags.news(checkinId))) return;
-    await setReached(ctx, question, memberId, at);
+    if (!question || tag !== tags.newest(question)) return;
+    const { rowCount } = await tx
+      .update(checkinTold)
+      .set({ reachedAt: at })
+      .where(
+        and(
+          eq(checkinTold.checkinId, checkinId),
+          eq(checkinTold.memberId, memberId),
+          isNull(checkinTold.reachedAt),
+        ),
+      );
+    if (rowCount) changed(ctx, question);
   });
-}
-
-/** See `remember`. */
-export async function noteSpared(ctx: Ctx, checkinId: string, memberIds: string[]): Promise<void> {
-  const question = await lockOne(ctx, checkinId);
-  if (!question) return;
-  for (const memberId of memberIds) await setReached(ctx, question, memberId, ctx.clock.now());
-}
-
-async function setReached(ctx: Ctx, question: Question, memberId: string, at: Date): Promise<void> {
-  const { rowCount } = await ctx.db
-    .update(checkinTold)
-    .set({ reachedAt: at })
-    .where(
-      and(
-        eq(checkinTold.checkinId, question.id),
-        eq(checkinTold.memberId, memberId),
-        isNull(checkinTold.reachedAt),
-      ),
-    );
-  if (rowCount) changed(ctx, question);
 }

@@ -12,7 +12,6 @@ final routerProvider = Provider<GoRouter>((ref) {
   final modules = ref.watch(featureModulesProvider);
   final zone = ref.watch(appZoneProvider);
   final stage = ValueNotifier(ref.read(stageProvider));
-  ref.listen(stageProvider, (_, now) => stage.value = now);
 
   final router = GoRouter(
     initialLocation: Links.home,
@@ -41,9 +40,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       for (final module in modules) ...module.routes,
     ],
   );
-  ref
-    ..onDispose(router.dispose)
-    ..onDispose(stage.dispose);
+  // Nobody is taken away from an emergency because the licence or the sign-in ends, least
+  // of all from a silent one. What lies below its page is looked at when they leave it.
+  var isOver = false;
+  void look() {
+    if (isOver || isEmergencyPage(_pathOf(router))) return;
+    stage.value = ref.read(stageProvider);
+  }
+
+  void lookSoon() => scheduleMicrotask(look);
+  ref.listen(stageProvider, (_, _) => look());
+  router.routerDelegate.addListener(lookSoon);
+  ref.onDispose(() {
+    isOver = true;
+    router.dispose();
+    stage.dispose();
+  });
   return router;
 });
 
@@ -66,12 +78,12 @@ class CurrentPath extends Notifier<String> {
     });
     return _pathOf(router);
   }
-
-  static String _pathOf(GoRouter router) =>
-      router.routerDelegate.currentConfiguration.isEmpty
-      ? ''
-      : router.state.uri.path;
 }
+
+String _pathOf(GoRouter router) =>
+    router.routerDelegate.currentConfiguration.isEmpty
+    ? ''
+    : router.state.uri.path;
 
 GoRoute _rootOf(FbTab tab, List<FeatureModule> modules) {
   if (tab == FbTab.menu) {

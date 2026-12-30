@@ -80,7 +80,7 @@ Licence = {
 | Open | Calls |
 |---|---|
 | always | `GET/PATCH/DELETE /me`, `/me/licence`, `/me/licence/refresh`, `/me/export`, `PUT /me/consents/:kind`, `GET /me/devices`, `DELETE /me/devices/:id`; `GET` and `DELETE /families/:fid`, `leave`, `owner`, `GET/PUT …/shares`, `PUT …/shares/:memberId`, because nobody has to pay for no longer being seen; for the phone `config`, `heartbeat`, `receipts`, `envelopes`, `actions` and the link; signing in and out, `POST /auth/delete` |
-| an emergency | `POST /device/sos`, its end, `POST /device/locations`, `/me/sos`, `/me/sos/:id`, `…/sos/:id/respond`, `…/sos/:id/end`, who gets a silent SOS (`GET/PUT …/members/:mid/silent-sos`), `GET …/sirens`, `…/sirens/:id/stop`, `GET …/checkins/:id`, `…/checkins/:id/settle`, `GET …/timers/:id` |
+| an emergency | `POST /device/sos`, its end, `POST /device/locations`, `/me/sos`, `/me/sos/:id`, `…/sos/:id/respond`, `…/sos/:id/end`, who gets a silent SOS (`GET/PUT …/members/:mid/silent-sos`, `GET …/members/:mid/emergency-contacts`), `GET …/sirens`, `…/sirens/:id/stop`, `GET …/checkins/:id`, `…/checkins/:id/settle`, `GET …/timers/:id` |
 | what had begun before, until it is over | the lists of questions, timers and trips, answering and taking back a question, `ok`, extending, finishing and cancelling a timer, a trip with its way and its end; for the phone `ok`, `geofence`, `activity`, `pause`, `power-off` |
 
 The list is in `server/src/core/gate.ts`, and a test calls every route there is. In `GET /families/:fid` the `presence` of everybody else is null then.

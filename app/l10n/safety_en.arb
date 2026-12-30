@@ -1,4 +1,277 @@
 {
   "@@locale": "en",
-  "safetyTitle": "Safety settings"
+  "safetyTitle": "Safety",
+  "safetyYou": "You",
+  "safetyFirst": "{who, select, you{You hear about {name} first} one{{names} hears about {name} first} family{The whole family hears about {name}} other{{names} hear about {name} first}}",
+  "@safetyFirst": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyMyFirst": "{who, select, one{{names} hears about you first} family{The whole family hears about you} nobody{Alerts about you have stopped} other{{names} hear about you first}}",
+  "@safetyMyFirst": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyAlone": "Nobody else is in your family yet",
+  "safetyAloneMeans": "Invite somebody who will hear about it if something happens",
+  "safetyInvite": "Invite",
+  "safetyChooseFirst": "Choose who hears first",
+  "safetyStill": "{n, plural, =1{No movement for 1 hour by day} other{No movement for {n} hours by day}}",
+  "@safetyStill": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyStillThen": "{who, select, you{The phone asks first. After {close} minutes without an answer you are told, after {family} the whole family.} both{The phone asks first. After {close} minutes without an answer you are told, after {family} the whole family.} family{The phone asks first. After {close} minutes without an answer the whole family is told.} other{The phone asks first. After {close} minutes without an answer the close contacts are told, after {family} the whole family.}}",
+  "@safetyStillThen": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "close": {
+        "type": "int"
+      },
+      "family": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyOffUntil": "Off until {day}",
+  "@safetyOffUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyNight": "Phone out of reach at night",
+  "safetyNightThen": "{who, select, you{By day you are told after 45 minutes} both{By day you are told after 45 minutes} family{By day you are told after 45 minutes} other{By day the close contacts are told after 45 minutes}}",
+  "@safetyNightThen": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyNoSignal": "Phone out of reach for 45 minutes",
+  "safetyNoSignalThen": "{who, select, you{You are told, day and night} both{You are told, day and night} family{You are told, day and night} other{The close contacts are told, day and night}}",
+  "@safetyNoSignalThen": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyBattery": "Battery at {level}",
+  "@safetyBattery": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyBatteryThen": "{who, select, you{You are also told when the phone switches off} both{You are also told when the phone switches off} family{You are also told when the phone switches off} other{The close contacts are also told when the phone switches off}}",
+  "@safetyBatteryThen": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "safetySeesIt": "If you change something, {name} is told",
+  "@safetySeesIt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "safetySos": "If you press SOS",
+  "safetySosThen": "{n, plural, =0{Your whole family is told} =1{Your whole family and 1 emergency contact are told} other{Your whole family and {n} emergency contacts are told}}",
+  "@safetySosThen": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "safetySosThenAlone": "{n, plural, =0{Add an emergency contact who is told} =1{1 emergency contact is told} other{{n} emergency contacts are told}}",
+  "@safetySosThenAlone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyCrash": "If you have a crash",
+  "safetyCrashThen": "Without an answer for 30 seconds an SOS starts",
+  "safetyMyStillOff": "If you do not move by day",
+  "safetyMyStill": "{n, plural, =1{If you do not move for 1 hour by day} other{If you do not move for {n} hours by day}}",
+  "@safetyMyStill": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyMyStillThen": "{who, select, one{You are asked first. After {close} minutes without an answer {names} is told, after {family} the whole family.} family{You are asked first. After {close} minutes without an answer the whole family is told.} nobody{You are asked first, but right now there is nobody to tell} other{You are asked first. After {close} minutes without an answer {names} are told, after {family} the whole family.}}",
+  "@safetyMyStillThen": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "close": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      },
+      "family": {
+        "type": "int"
+      }
+    }
+  },
+  "safetyMyBattery": "When your battery is at {level}",
+  "@safetyMyBattery": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyMyBatteryThen": "They are also told when your phone switches off",
+  "safetySiren": "A siren on your phone",
+  "safetySirenThen": "{allowed, select, close{Only your close contacts can sound it} nobody{Nobody can sound it} other{Everyone in the family can sound it}}",
+  "@safetySirenThen": {
+    "placeholders": {
+      "allowed": {
+        "type": "String"
+      }
+    }
+  },
+  "safetySilent": "Silent SOS",
+  "safetySilentThen": "Choose who gets it",
+  "safetyPractice": "Try the SOS",
+  "safetyPracticeThen": "Nobody is told",
+  "safetyTimer": "Safety timer",
+  "safetyTimerThen": "They are told when you don’t answer at the end",
+  "safetyHours": "After how many hours without movement do we ask?",
+  "safetyMyHours": "After how many hours without movement do we ask you?",
+  "safetyEveryDay": "Every day",
+  "safetyFrom": "From what time?",
+  "safetyTo": "Until what time?",
+  "safetyFirstQuestion": "The first question comes at about {time} at the earliest",
+  "@safetyFirstQuestion": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyTooShort": "The hours you chose are shorter than {n} hours",
+  "@safetyTooShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "safetySwitchOn": "Switch on",
+  "safetySwitchOffForNow": "Switch off for a while",
+  "safetyUntilWhen": "Off until when?",
+  "safetyOneDay": "1 day",
+  "safetyOneWeek": "1 week",
+  "safetyUntilIDo": "Until I switch it on",
+  "safetyAgainTomorrow": "Starts again tomorrow",
+  "safetyAgainOn": "Starts again on {day}",
+  "@safetyAgainOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyNotByItself": "Does not start by itself",
+  "safetyNobodyLearns": "Until then nobody learns of it if {name} does not move",
+  "@safetyNobodyLearns": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyNobodyLearnsMine": "Until then nobody learns of it if you do not move",
+  "safetyOffOneDay": "Off for 1 day",
+  "safetyOffOneWeek": "Off for 1 week",
+  "safetyOff": "Switch off",
+  "safetyLevel": "At what battery level do we send word?",
+  "safetyMyLevel": "At what battery level do we send word?",
+  "safetyLevelOnce": "We send it once each time the battery runs down",
+  "safetyCrashHonest": "It can miss a crash and can be wrong.",
+  "safetyCrashAsks": "Your phone asks",
+  "safetyCrashHard": "Only after a hard impact",
+  "safetyCrashMedium": "Also after a medium impact",
+  "safetyCrashLight": "Also after a light impact",
+  "safetyCrashLightMeans": "It will sometimes ask for nothing",
+  "safetyCrashDriving": "On only while driving",
+  "safetyTry": "Try it",
+  "safetySirenWho": "Who may sound a siren on your phone?",
+  "safetyTrySiren": "Try the siren",
+  "safetyPausedMe": "Protection is off. Until you switch it on, none of this works except SOS.",
+  "safetyStopped": "Alerts about {name} have stopped",
+  "@safetyStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyStoppedWhy": "{why, select, app{Fambrella is off on their phone. You are still told about an SOS.} other{Their protection is off. You are still told about an SOS.}}",
+  "@safetyStoppedWhy": {
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyAfterwards": "Once it is on again",
+  "safetyAllOff": "{n, plural, one{{names}: Fambrella is off on their phone.} other{{names}: Fambrella is off on their phones.}}",
+  "@safetyAllOff": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyFirstOff": "{n, plural, one{{names}: Fambrella is off on their phone. Choose somebody else.} other{{names}: Fambrella is off on their phones. Choose somebody else.}}",
+  "@safetyFirstOff": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  }
 }

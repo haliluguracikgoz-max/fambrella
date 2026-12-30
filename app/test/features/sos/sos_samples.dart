@@ -1,7 +1,16 @@
+import 'dart:async';
+import 'dart:convert';
+
 import '../../support/app.dart';
 
 /// Where Zeynep is, 860 m from home, as one reads it to the emergency services.
 const danger = GeoPoint(40.9789, 29.035);
+
+Json endedLicenceJson({bool alarms = true}) => licenceJson(
+  state: 'ended',
+  until: ago(const Duration(days: 1)),
+  alarms: alarms,
+);
 
 /// The emergency of [who], as `GET /me/sos/:id` tells it. [knows] says how far it has got
 /// with each person: `sms`, `reached`, `seen` or `coming`.
@@ -107,6 +116,20 @@ List<SosSms> texts(SosSmsState state, {SosSmsState? last}) => [
 ];
 
 extension Emergencies on TestApp {
+  /// The licence has ended, and this phone knows it. With [alarms] an emergency still
+  /// works, as it is meant to.
+  void losesLicence({bool alarms = true}) {
+    final licence = endedLicenceJson(alarms: alarms);
+    unawaited(settings.set('user.licence', jsonEncode(licence)));
+    server
+      ..answer('GET /me', {
+        'user': userJson(),
+        'memberships': [membershipJson()],
+        'licence': licence,
+      })
+      ..answer('GET /me/licence', licence);
+  }
+
   /// Other people's emergencies.
   void knowsOf(List<Json> open) {
     server.answer('GET /me/sos', listToJson(open));

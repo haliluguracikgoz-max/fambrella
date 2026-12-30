@@ -94,10 +94,10 @@
     <string name="fb_alert_signed_out">سجّل الدخول أولًا</string>
     <string name="fb_alert_nobody_told">لم نخبر أحدًا</string>
     <string name="fb_alert_nobody_told_line">لم يسجّل أحد الدخول على هذا الهاتف</string>
-    <string name="fb_alert_off_title">Fambrella متوقّف على هذا الهاتف</string>
+    <string name="fb_alert_off_title">Fambrella متوقف على هذا الهاتف</string>
     <string name="fb_alert_off_line">SOS لا يعمل. في الطوارئ اتصل بالرقم %1$s</string>
     <string name="fb_alert_off_again">تشغيل</string>
-    <string name="fb_alert_off_word">متوقّف</string>
+    <string name="fb_alert_off_word">متوقف</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">جارٍ الإرسال</string>
