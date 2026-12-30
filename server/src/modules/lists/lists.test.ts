@@ -439,6 +439,7 @@ test('suggests what the family usually writes', async () => {
 test('a person can take their lines along', async () => {
   const { ayse, mehmet, tasks } = await family();
   await write(mehmet, tasks, 'Fatura');
+  await kit.clock.advance('1m');
   await write(ayse, tasks, 'Kombi', { assigneeId: mehmet.id });
   await write(ayse, tasks, 'Çiçekler');
   const { lists } = await kit.ctx.privacy.export(mehmet.userId);

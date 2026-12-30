@@ -1,12 +1,12 @@
 package online.fambrella.core.internal
 
-import java.time.Duration
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
@@ -14,49 +14,37 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import online.fambrella.core.ActivityKind
-import online.fambrella.core.Delivery
 import online.fambrella.core.DeviceConfig
 import online.fambrella.core.HttpResult
-import online.fambrella.core.OutboundQueue
-import online.fambrella.core.QueueResult
 import online.fambrella.core.internal.account.Vitals
 import online.fambrella.core.parseJsonObject
 import online.fambrella.core.text
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VitalsTest {
-    /** Only remembers what it was given. */
-    private class Queue : OutboundQueue {
-        val calls = mutableListOf<Pair<String, Boolean>>()
-        override fun enqueue(
-            path: String, body: JsonObject, key: String, expiresAt: Instant?, urgent: Boolean, replace: Boolean,
-        ): OutboundQueue.Ticket {
-            calls += "$path ${body.text("kind")}" to urgent
-            return object : OutboundQueue.Ticket {
-                override suspend fun stored() = Unit
-                override suspend fun await(timeout: Duration) = Delivery.Waiting
-            }
-        }
-
-        override suspend fun isPending(key: String) = false
-        override fun cancel(key: String) = Unit
-        override val results = MutableSharedFlow<QueueResult>()
-    }
-
-    private val queue = Queue()
+    private val queue = FakeQueue()
     private var config: DeviceConfig? = DeviceConfig.parse(parseJsonObject("""{"version":1,"inactivity":{"enabled":true}}""")!!)
     private var answer: HttpResult = HttpResult.Ok(200, null)
     private var sent = 0
+    private var arrived = 0
     private var newest = Instant.EPOCH
+    private var earlier: suspend () -> Unit = {}
+    private val steps = ArrayList<String>()
 
     private fun TestScope.vitals() = Vitals(
         backgroundScope, { currentTime }, null, queue,
         object : Vitals.Host {
             override fun config() = config
-            override fun facts() = JsonObject(emptyMap())
+            override suspend fun prepare() = earlier()
+            override fun facts() = JsonObject(emptyMap()).also { steps += "facts" }
             override suspend fun send(facts: JsonObject): HttpResult {
                 sent++
+                steps += "sent"
                 return answer
+            }
+
+            override fun onSent() {
+                arrived++
             }
 
             override fun remember(at: Instant) = (at > newest).also { if (it) newest = at }
@@ -84,9 +72,53 @@ class VitalsTest {
         val vitals = vitals()
         answer = HttpResult.Unreachable("no network")
         vitals.ifDue()
+        assertEquals(0, arrived)
         answer = HttpResult.Ok(200, null)
         vitals.ifDue()
         assertEquals(2, sent)
+        assertEquals(1, arrived)
+    }
+
+    @Test
+    fun `an alarm is only needed when nothing else has sent one`() = runTest {
+        val vitals = vitals()
+        val quarter = 15 * 60_000L
+        assertEquals(quarter, vitals.restMs())
+        // The server pings every four minutes.
+        repeat(20) {
+            vitals.ifDue(toleranceMs = 240_000)
+            assertTrue(vitals.restMs() > 240_000 || vitals.restMs() == quarter, "${vitals.restMs()}")
+            advanceTimeBy(240_000)
+        }
+        assertEquals(7, sent)
+        // Now nothing is heard any more. When the alarm rings, the next one is planned before this one is sent.
+        advanceTimeBy(quarter)
+        assertEquals(quarter, vitals.restMs())
+    }
+
+    @Test
+    fun `older news arrive first, and what the sign of life says is looked up afterwards`() = runTest {
+        val vitals = vitals()
+        earlier = {
+            delay(3_000)
+            steps += "positions"
+        }
+        vitals.ifDue()
+        assertEquals(listOf("positions", "facts", "sent"), steps)
+        // The quarter of an hour begins when the server has heard it.
+        assertEquals(15 * 60_000L, vitals.restMs())
+    }
+
+    @Test
+    fun `older news that do not get through hold a sign of life up for twenty seconds at most`() = runTest {
+        val vitals = vitals()
+        earlier = { awaitCancellation() }
+        vitals.now("battery")
+        advanceTimeBy(20_000)
+        assertEquals(0, sent)
+        runCurrent()
+        assertEquals(1, sent)
+        assertEquals(1, arrived)
     }
 
     @Test
@@ -106,7 +138,8 @@ class VitalsTest {
         vitals.onActivity(ActivityKind.Unlock, at())
         advanceTimeBy(60_000)
         vitals.onActivity(ActivityKind.Motion, at())
-        assertEquals(listOf("/device/activity unlock" to false), queue.calls)
+        assertEquals(listOf("/device/activity" to false), queue.calls.map { it.path to it.urgent })
+        assertEquals("unlock", queue.calls.single().body.text("kind"))
         advanceTimeBy(10 * 60_000)
         vitals.onActivity(ActivityKind.App, at())
         assertEquals(2, queue.calls.size)
@@ -115,7 +148,7 @@ class VitalsTest {
         )
         advanceTimeBy(30_000)
         vitals.onActivity(ActivityKind.Unlock, at())
-        assertEquals("/device/activity unlock" to true, queue.calls.last())
+        assertTrue(queue.calls.last().urgent)
     }
 
     @Test

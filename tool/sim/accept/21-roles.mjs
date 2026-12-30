@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
-import { AT, PLACES, ids, prescribe, same, soon } from './stage.mjs';
+import { AT, PLACES, ids, prescribe, same, soon, sosOf } from './stage.mjs';
 
 /** One of every role. Ayşe is the close contact of everybody but herself. */
 const ALL = { ayse: 'owner', mehmet: 'admin', elif: 'adult', nermin: 'elder', zeynep: 'child', kemal: 'caregiver' };
@@ -25,7 +25,7 @@ async function everythingOf(person) {
   const paths = ['', '/feed', '/today', '/checkins?state=recent', '/checkins?state=open', '/timers', '/timers?status=active', '/trips?status=active', '/sirens', '/meds', '/doses'];
   const answers = [];
   for (const path of paths) answers.push((await person.app.ask('GET', `/families/${person.fid}${path}`)).body);
-  answers.push(await person.app.get('/notifications'), person.phone.envelopes.all(), person.screen.events.all(), person.phone.config);
+  answers.push(await person.app.get('/me/sos'), await person.app.get('/notifications'), person.phone.envelopes.all(), person.screen.events.all(), person.phone.config);
   return JSON.stringify(answers);
 }
 
@@ -67,7 +67,7 @@ export default feature(21, 'Roles and big-button mode', ({ proves, onPhone, expl
     await nermin.app.consent('health');
     await zeynep.app.consent('health');
     const med = { name: 'Tansiyon ilacı', dose: '1 tablet', times: ['09:00'], days: { kind: 'daily' } };
-    const card = { bloodType: 'A+', allergies: [], conditions: [], notes: '', birthDate: '1954-05-12', includeMeds: false, showOnLockScreen: false };
+    const card = { bloodType: 'A+', allergies: [], conditions: [], notes: null, birthDate: '1954-05-12', includeMeds: false, showOnLockScreen: false };
     const writesFor = (target) => (person) => person.tries('POST', '/meds', { id: randomUUID(), memberId: target.id, ...med });
     assert.deepEqual(await whoMay(people, writesFor(nermin)), ['ayse', 'mehmet', 'nermin', 'kemal']);
     assert.deepEqual(await whoMay(people, writesFor(zeynep)), ['ayse', 'mehmet', 'zeynep', 'kemal']);
@@ -186,7 +186,7 @@ export default feature(21, 'Roles and big-button mode', ({ proves, onPhone, expl
     const { id } = await prescribe(nermin, nermin, { name: 'Beloc', stock: { left: 3, perDose: 1 } });
     await world.until('09:31'); // missed
     const seers = ['ayse', 'mehmet', 'elif', 'nermin', 'kemal'];
-    assert.deepEqual(await whoMay(people, (person) => person.tries('PATCH', `/meds/${id}`, { note: '' })), ['ayse', 'mehmet', 'nermin', 'kemal']);
+    assert.deepEqual(await whoMay(people, (person) => person.tries('PATCH', `/meds/${id}`, { note: 'Tok karnına' })), ['ayse', 'mehmet', 'nermin', 'kemal']);
     assert.deepEqual(await whoFinds(people, 'Beloc'), seers);
   });
 
@@ -263,7 +263,7 @@ export default feature(21, 'Roles and big-button mode', ({ proves, onPhone, expl
     const { id } = await zeynep.phone.sos({ kind: 'silent' });
     await elif.phone.envelopes.next('sos.start');
     const { ayse, mehmet, nermin, kemal } = people;
-    assert.deepEqual(await whoMay({ ayse, mehmet, elif, nermin, kemal }, (person) => person.tries('GET', `/sos/${id}`)), ['elif']);
+    assert.deepEqual(await whoMay({ ayse, mehmet, elif, nermin, kemal }, async ({ app }) => (await app.ask('GET', `/me/sos/${id}`)).status), ['elif']);
     assert.deepEqual(await whoFinds({ ayse, mehmet, elif, nermin, kemal }, id), ['elif']);
   });
 
@@ -291,7 +291,7 @@ export default feature(21, 'Roles and big-button mode', ({ proves, onPhone, expl
       for (const word of ['Okul', 'Piknik', 'Kömür', 'Harika']) assert.ok(seen.includes(word), `${person.name} does not find ${word}`);
       const { state, battery } = (await person.sees(elif)).presence;
       assert.deepEqual([state, battery.pct], ['sos', 44]);
-      assert.equal((await person.get(`/sos/${id}`)).memberId, elif.id);
+      assert.equal((await sosOf(person, id))?.memberId, elif.id);
     }
   });
 

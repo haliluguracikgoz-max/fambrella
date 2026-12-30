@@ -1,0 +1,7 @@
+node_modules/
+# made by scripts/assets.sh
+assets/fonts/
+assets/sprites/
+assets/preview/maplibre-gl*
+# map data of a local run
+data/

@@ -2,6 +2,7 @@ package online.fambrella.core
 
 import android.app.Activity
 import android.os.Build
+import android.view.Window
 import android.view.WindowManager
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
@@ -38,6 +39,7 @@ class FbCorePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
     private var listening: Job? = null
     private var activity: Activity? = null
     private var isPrivate = false
+    private var isKeptOn = false
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         core = FbCore.impl(binding.applicationContext)
@@ -58,8 +60,9 @@ class FbCorePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         activity = binding.activity
-        // Android may have made it anew while a private page is open.
+        // Android may have made it anew while such a page is open.
         if (isPrivate) keepPrivate(true)
+        if (isKeptOn) keepScreenOn(true)
     }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = onAttachedToActivity(binding)
@@ -76,12 +79,18 @@ class FbCorePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
         val activity = activity ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             activity.setRecentsScreenshotEnabled(!on)
-        } else if (on) {
-            activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
-            activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            activity.window.switch(WindowManager.LayoutParams.FLAG_SECURE, on)
         }
     }
+
+    /** Whether the screen stays on for as long as somebody can see the open page. */
+    private fun keepScreenOn(on: Boolean) {
+        isKeptOn = on
+        activity?.window?.switch(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON, on)
+    }
+
+    private fun Window.switch(flag: Int, on: Boolean) = setFlags(if (on) flag else 0, flag)
 
     // ------------------------------------------------------------------ calls
 
@@ -129,6 +138,7 @@ class FbCorePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
         "cancelNotification" -> core.notifier.cancel(call.arguments as String)
         "setOpenLink" -> core.setOpenLink(call.arguments as String?)
         "keepPrivate" -> keepPrivate(call.arguments as Boolean)
+        "keepScreenOn" -> keepScreenOn(call.arguments as Boolean)
         "protection" -> {
             core.guards.refresh()
             json(core.guards.states.value).toString()

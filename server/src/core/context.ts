@@ -29,6 +29,7 @@ import { createPlans } from './plan.ts';
 import { createPositions } from './positions.ts';
 import { createPresence } from './presence.ts';
 import { createPrivacy } from './privacy.ts';
+import { addRetention } from './retention.ts';
 import { createGrants, createShares } from './shares.ts';
 import type { Clock } from './time.ts';
 import { createToday } from './today.ts';
@@ -105,6 +106,7 @@ export function createServer(parts: Parts): Server {
   ctx.media = createMedia(ctx, files);
   ctx.mailer = createMailer(ctx, mail);
   ctx.plan = createPlans(ctx);
+  addRetention(ctx);
   ctx.dev = dev && { ...dev, jobs, unconfirmed: () => link.unconfirmed() };
   return { ctx, database, jobs, link, screens };
 }

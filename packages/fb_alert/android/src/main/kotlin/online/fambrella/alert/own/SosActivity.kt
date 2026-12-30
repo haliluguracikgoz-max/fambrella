@@ -7,12 +7,14 @@ import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.PowerManager
 import androidx.core.view.ViewCompat
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 import online.fambrella.alert.R
 import online.fambrella.alert.sos.SosRecord
 import online.fambrella.alert.ui.FullScreen
@@ -32,9 +34,10 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
     private lateinit var view: SosPageView
     private val lock = OwnerLock(this)
     private val step = MutableStateFlow(Step.Rest)
+    private val story = SosStory()
 
-    /** The one that has ended while this page was open. */
-    private var ended: SosRecord? = null
+    /** Before that nobody can know whether somebody is signed in, or whether an SOS runs already. */
+    private val isReady = MutableStateFlow(false)
     private val driver get() = part.driver
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,16 +50,24 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
         }
         bars(darkSigns = !look.colors.dark, darkSignsBelow = !look.colors.dark)
         ViewCompat.setAccessibilityPaneTitle(view, texts.getString(R.string.fb_alert_sos_word))
-        scope.launch {
-            // Before that nobody can know whether somebody is signed in, or whether an SOS runs already.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             withTimeoutOrNull(READY_MS) {
                 part.core.awaitReady()
                 driver.awaitRestored()
             }
+            isReady.value = true
+            view.show(page())
+            isFilled = true
+            // The dialler needs a screen that is there.
+            yield()
             if (savedInstanceState == null) opened(intent)
+        }
+        // If that takes longer, the button is there all the same and works.
+        view.show(page())
+        scope.launch {
             // Some news is that nothing has happened for a while.
             val time = flow { while (true) { emit(Unit); delay(REFRESH_MS) } }
-            combine(driver.current, driver.byHand, step, time) { _, _, _, _ -> page() }.collect(view::show)
+            combine(isReady, driver.current, driver.byHand, step, time) { _, _, _, _, _ -> page() }.collect(view::show)
         }
     }
 
@@ -67,7 +78,7 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
 
     /** Perhaps with a button of the notification. Without anybody to tell, the emergency number is all there is. */
     private fun opened(intent: Intent) {
-        ended = null
+        story.forget()
         val text = intent.getStringExtra(TEXT)
         when {
             text != null -> onButton(SosPage.Does.Text(text))
@@ -75,22 +86,22 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
         }
     }
 
-    private fun isNobody() = running() == null && part.core.session.value == null
+    private fun isNobody() = isReady.value && running() == null && part.core.session.value == null
 
-    private fun running(): SosRecord? = driver.current.value?.takeIf { it.loud && !it.over }
+    private fun running(): SosRecord? = story.running(driver.current.value)
 
     private fun page(): SosPage {
-        driver.current.value?.takeIf { it.loud }?.let { ended = if (it.over) it else null }
         val running = running()
-        val over = ended
+        val over = story.end
         val around = part.sosAround()
         val holdMs = part.core.config.value?.sos?.holdMs?.toLong() ?: HOLD_MS
         return when {
             running != null -> pages.running(running, around)
             over != null -> pages.over(over, around.online)
             isNobody() -> pages.nobody(around.emergency)
-            step.value == Step.Ask -> pages.ask(around, holdMs)
-            else -> pages.rest(around, holdMs, early = step.value == Step.Early)
+            else -> (if (step.value == Step.Ask) pages.ask(around, holdMs) else pages.rest(around, holdMs, early = step.value == Step.Early))
+                // Before it is known who will be told, the page does not say that it is nobody.
+                .let { if (isReady.value) it else it.copy(line = null) }
         }
     }
 
@@ -98,7 +109,7 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
 
     override fun onHeld() {
         step.value = Step.Rest
-        ended = null
+        story.forget()
         part.startSos()
     }
 
@@ -118,9 +129,9 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
             SosPage.Does.Emergency -> part.dialler.emergency(this)
             SosPage.Does.Safe -> safe()
             SosPage.Does.Mistake -> {
-                ended?.let {
+                story.end?.let {
                     driver.end(it.shownId, SosEnd.Mistake)
-                    ended = it.copy(ending = it.ending?.copy(reason = SosEnd.Mistake))
+                    story.end = it.copy(ending = it.ending?.copy(reason = SosEnd.Mistake))
                 }
                 view.show(page())
             }

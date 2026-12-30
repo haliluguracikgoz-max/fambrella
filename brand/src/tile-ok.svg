@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Quick settings tile "I'm OK": the check mark takes the place of the handle. -->
+  <use href="mark-small.svg#canopy" transform="translate(0.67 0.6) scale(0.236)"/>
+  <path fill="none" stroke="var(--ink,#141E33)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M7 17.6L10.5 21.1L17.1 14.5"/>
+</svg>

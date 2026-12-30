@@ -119,18 +119,23 @@ internal class Ringer(
                     talking = call
                     voices.forEach(Voice::stop)
                     voices = voices(sound, call)
+                    // Nothing may get loud next to an ear.
+                    if (call) keeper.putBack(Volume.ALARM)
+                    volume = -1
                 }
                 val share = if (wish.tune.rises) Tune.rise(SystemClock.elapsedRealtime() - wish.sinceMs) else 1f
                 voices.forEach { it.volume(if (softer) share * SOFTER else share) }
 
-                val full = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
-                val now = audio.getStreamVolume(AudioManager.STREAM_ALARM)
-                when {
-                    now >= full -> Unit
-                    volume < 0 || wish.tune.insists -> keeper.turn(Volume.ALARM, full)
-                    now < volume -> turnedDown()
+                if (!call) {
+                    val full = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+                    val now = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+                    when {
+                        now >= full -> Unit
+                        volume < 0 || wish.tune.insists -> keeper.turn(Volume.ALARM, full)
+                        now < volume -> turnedDown()
+                    }
+                    volume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
                 }
-                volume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
 
                 delay(if (heard.value == Heard.Yes) 500 else 60)
                 val before = heard.value

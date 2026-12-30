@@ -38,15 +38,15 @@ internal data class AlertBoard(
     operator fun get(key: String?): Alert? = alerts.firstOrNull { it.key == key }
 
     /**
-     * Something new, or the next round of something known. [hushed]: a silent SOS runs on this phone, so it is only
-     * kept for later.
+     * Something new, or the next round of something known. A new call of somebody takes the place of their old one.
+     * [hushed]: a silent SOS runs on this phone, so it is only kept for later.
      */
     fun arrived(new: Alert, hushed: Boolean = false): AlertBoard {
         val old = this[new.key]
         val alert = if (hushed) new.copy(phase = Phase.Quiet, open = false) else new
         return when {
             new.key in ended -> this
-            old == null -> with(alerts + alert)
+            old == null -> with(alerts - replacedBy(new).toSet() + alert)
             !ringsAgain(old, new) -> with(replace(old.copy(envelope = new.envelope)))
             else -> with(replace(alert))
         }
@@ -59,7 +59,7 @@ internal data class AlertBoard(
 
     /** Calls of the same person from before [new]. Whoever answers the last one has answered them all. */
     fun replacedBy(new: Alert): List<Alert> {
-        val from = new.message?.memberId.takeIf { new.kind == Kind.Siren } ?: return emptyList()
+        val from = new.message?.memberId.takeIf { new.kind == Kind.Siren && new.key !in ended } ?: return emptyList()
         return alerts.filter { it.kind == Kind.Siren && it.key != new.key && it.message?.memberId == from }
     }
 

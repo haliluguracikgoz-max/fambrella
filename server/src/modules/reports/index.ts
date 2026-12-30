@@ -75,4 +75,6 @@ async function decide(ctx: Ctx, reportId: string, outcome: ReportOutcome): Promi
   if (!row?.userId) return;
   const { accounts } = ctx;
   await (outcome === 'suspended' ? accounts.suspend(row.userId) : accounts.restore(row.userId));
+  // An open screen says so before the person has written something for nothing.
+  ctx.ws.toPerson(row.userId, { type: 'family.changed', data: {} });
 }

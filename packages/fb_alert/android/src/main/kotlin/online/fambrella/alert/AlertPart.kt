@@ -104,6 +104,7 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
 
     private val phone = PhoneAlerts(
         app, core, clock, ringer, ::around, quiet = { driver.quiet.value }, onCrash = { driver.start(SosKind.Crash, null, null, null) },
+        isCardOpen = { front.let { it is AlertActivity && !it.isFinishing } },
     )
     val alerts: Alerts = Alerts(phone, core.scope)
 

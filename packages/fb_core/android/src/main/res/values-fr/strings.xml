@@ -4,32 +4,26 @@
     <string name="fb_core_group_urgent">Urgences</string>
     <string name="fb_core_group_daily">Au quotidien</string>
     <string name="fb_core_group_app">Application</string>
-    <string name="fb_core_channel_card">Alertes d\'urgence</string>
-    <string name="fb_core_channel_card_text">SOS, sirène et toute autre alerte en plein écran. L\'application joue le son elle-même, même en silencieux.</string>
-    <string name="fb_core_channel_alarm">Alertes d\'urgence (secours)</string>
-    <string name="fb_core_channel_alarm_text">Sonne toute seule si l\'alerte en plein écran ne peut pas s\'ouvrir.</string>
+    <string name="fb_core_channel_card">Alertes d’urgence</string>
+    <string name="fb_core_channel_card_text">SOS, sirène et autres alertes en plein écran. L’application joue elle-même le son, même en mode silencieux.</string>
+    <string name="fb_core_channel_alarm">Alertes d’urgence (solution de secours)</string>
+    <string name="fb_core_channel_alarm_text">Sonne toute seule si l’alerte en plein écran ne peut pas s’ouvrir.</string>
     <string name="fb_core_channel_checkin">Ça va ?</string>
-    <string name="fb_core_channel_checkin_text">Quand un proche vous demande si tout va bien.</string>
+    <string name="fb_core_channel_checkin_text">Quand quelqu’un vous demande si tout va bien.</string>
     <string name="fb_core_channel_safety">Sécurité</string>
-    <string name="fb_core_channel_safety_text">Minuteur de sécurité, inactivité, batterie faible, téléphones injoignables et suites d\'un SOS.</string>
+    <string name="fb_core_channel_safety_text">Minuteur de sécurité, inactivité, batterie faible, téléphones injoignables et suites d’un SOS.</string>
     <string name="fb_core_channel_arrivals">Arrivées et départs</string>
     <string name="fb_core_channel_arrivals_text">Quand les personnes que vous avez choisies arrivent dans un lieu ou le quittent.</string>
-    <string name="fb_core_channel_meds">Médicaments</string>
-    <string name="fb_core_channel_meds_text">Heures de prise et boîtes bientôt vides.</string>
     <string name="fb_core_channel_chat">Messages</string>
-    <string name="fb_core_channel_chat_text">Discussion de famille et messages privés.</string>
+    <string name="fb_core_channel_chat_text">Conversation de famille et messages privés.</string>
     <string name="fb_core_channel_calendar">Calendrier</string>
-    <string name="fb_core_channel_calendar_text">Rappels de rendez-vous et d\'événements.</string>
+    <string name="fb_core_channel_calendar_text">Rappels de rendez-vous et d’événements.</string>
     <string name="fb_core_channel_lists">Listes</string>
     <string name="fb_core_channel_lists_text">Tâches qui vous sont confiées et changements dans les listes.</string>
-    <string name="fb_core_channel_mood">Humeur</string>
-    <string name="fb_core_channel_mood_text">La question du jour et l\'humeur de votre famille.</string>
     <string name="fb_core_channel_family">Famille</string>
     <string name="fb_core_channel_family_text">Arrivées dans la famille, départs et autres nouvelles.</string>
     <string name="fb_core_channel_service">Connexion</string>
     <string name="fb_core_channel_service_text">La notification permanente qui montre si ce téléphone est relié à votre famille.</string>
-    <string name="fb_core_channel_health">Fiche médicale</string>
-    <string name="fb_core_channel_health_text">Votre fiche médicale sur l\'écran verrouillé.</string>
 
     <!-- The one permanent notification -->
     <string name="fb_core_service_connected">Relié à votre famille</string>
@@ -37,20 +31,20 @@
     <string name="fb_core_service_connecting">Connexion en cours</string>
     <string name="fb_core_service_offline">Pas de connexion</string>
     <string name="fb_core_service_offline_text">La sirène et les SOS ne peuvent pas arriver sur ce téléphone pour le moment.</string>
-    <string name="fb_core_stopped">Ce téléphone n\'est plus relié à votre famille</string>
-    <string name="fb_core_stopped_text">Android a coupé la connexion. Touchez pour la rétablir.</string>
+    <string name="fb_core_stopped">Ce téléphone n’est plus relié à votre famille</string>
+    <string name="fb_core_stopped_text">Android a coupé la connexion. Appuyez pour la rétablir.</string>
     <string name="fb_core_ended">La protection est désactivée. La réactiver ?</string>
     <string name="fb_core_ended_start">Réactiver</string>
     <string name="fb_core_revoked">Fambrella ne protège plus ce téléphone</string>
-    <string name="fb_core_revoked_text">Il a été déconnecté depuis un autre endroit. Touchez pour vous reconnecter.</string>
+    <string name="fb_core_revoked_text">Il a été déconnecté depuis un autre appareil. Appuyez pour vous reconnecter.</string>
 
     <!-- After a button in a notification was pressed -->
     <string name="fb_core_action_sending">Envoi en cours</string>
     <string name="fb_core_action_sent">Envoyé</string>
     <string name="fb_core_action_waiting">Pas encore envoyé</string>
-    <string name="fb_core_action_waiting_text">Pas d\'internet. L\'envoi se fera dès le retour de la connexion.</string>
-    <string name="fb_core_action_failed">L\'envoi a échoué</string>
-    <string name="fb_core_action_failed_text">Ouvrez l\'application et réessayez.</string>
+    <string name="fb_core_action_waiting_text">Pas d’Internet. L’envoi se fera tout seul dès que la connexion reviendra.</string>
+    <string name="fb_core_action_failed">L’envoi a échoué</string>
+    <string name="fb_core_action_failed_text">Ouvrez l’application et réessayez.</string>
     <string name="fb_core_reply_hint">Écrire une réponse</string>
     <string name="fb_core_me">Vous</string>
     <string name="fb_core_locked_text">Déverrouillez votre téléphone pour le voir.</string>
