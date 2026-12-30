@@ -6,9 +6,16 @@ import 'package:fambrella/features/mood/ui/mood_faces.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
+/// My answer of today with one tap. The first one ever asks whether it may be stored.
+Future<void> answerMood(BuildContext context, int level) async {
+  final read = ProviderScope.containerOf(context, listen: false).read;
+  if (await ensureHealthConsent(context)) await saveMood(read, level);
+}
+
 /// Opens the sheet for my answer of today: another face, a sentence, or no answer after
 /// all. With [writing] the keyboard is there at once.
 Future<void> changeMood(BuildContext context, {bool writing = false}) async {
+  if (!await ensureHealthConsent(context) || !context.mounted) return;
   // "Geri al" can be tapped when what opened this sheet is gone.
   final read = ProviderScope.containerOf(context, listen: false).read;
   final before = read(myMoodProvider);

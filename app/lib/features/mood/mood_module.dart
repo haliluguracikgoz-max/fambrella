@@ -1,3 +1,4 @@
+import 'package:fambrella/features/mood/data/mood_providers.dart';
 import 'package:fambrella/features/mood/ui/mood_screen.dart';
 import 'package:fambrella/features/mood/ui/mood_today.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -17,4 +18,5 @@ final moodModule = FeatureModule(
     ),
   ],
   today: TodaySource(order: 90, footer: (_, _) => const MoodToday()),
+  onStart: (ref) async => ref.read(refusedMoodsProvider),
 );

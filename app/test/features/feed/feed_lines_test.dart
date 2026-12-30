@@ -275,6 +275,19 @@ void main() {
     });
   });
 
+  test('an app without health says nothing about it', () {
+    final types = [
+      for (final (day: _, :lines) in foldFeed(
+        entriesOf(evening),
+        health: false,
+      ))
+        for (final line in lines) line.type,
+    ];
+    expect(types, isNot(contains('mood.set')));
+    expect(types, isNot(contains('dose.missed')));
+    expect(types, contains('place.arrived'));
+  });
+
   test('a type from the future stands alone', () {
     expect(
       read([

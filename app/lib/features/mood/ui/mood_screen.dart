@@ -40,13 +40,13 @@ class MoodScreen extends ConsumerWidget {
 }
 
 /// Stays at the lower edge until I have answered.
-class _Question extends ConsumerWidget {
+class _Question extends StatelessWidget {
   const _Question({required this.showTitle});
 
   final bool showTitle;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Column(
+  Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -58,7 +58,7 @@ class _Question extends ConsumerWidget {
       MoodFaces(
         size: 52,
         selected: null,
-        onSelected: (level) => unawaited(saveMood(ref.read, level)),
+        onSelected: (level) => unawaited(answerMood(context, level)),
       ),
       SizedBox(height: showTitle ? FbSpace.x1 : FbSpace.x6),
     ],

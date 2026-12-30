@@ -23,11 +23,11 @@ class MoodToday extends ConsumerWidget {
   }
 }
 
-class _Question extends ConsumerWidget {
+class _Question extends StatelessWidget {
   const _Question();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Column(
+  Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: FbSpace.item,
     children: [
@@ -38,7 +38,7 @@ class _Question extends ConsumerWidget {
         ),
         child: MoodFaces(
           selected: null,
-          onSelected: (level) => unawaited(saveMood(ref.read, level)),
+          onSelected: (level) => unawaited(answerMood(context, level)),
         ),
       ),
     ],

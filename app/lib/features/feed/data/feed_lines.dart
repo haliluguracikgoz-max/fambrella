@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:fambrella/features/feed/data/feed.dart';
+import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
 /// One line of "Akış": an entry, or several that belong together.
@@ -32,8 +33,16 @@ typedef FeedDay = ({DateTime day, List<FeedLine> lines});
 /// - an answer takes the place of the news that nobody had answered;
 /// - who comes and goes together is one line;
 /// - several things of the same kind in a row are one line.
-List<FeedDay> foldFeed(List<FeedEntry> entries) {
-  final lines = _together(_paired(_current(entries).reversed))
+///
+/// In an app without [health] nothing is said about it, whatever other phones report.
+List<FeedDay> foldFeed(
+  List<FeedEntry> entries, {
+  bool health = FbBuild.health,
+}) {
+  final shown = health
+      ? entries
+      : [...entries.where((entry) => !_health.contains(entry.kind))];
+  final lines = _together(_paired(_current(shown).reversed))
     ..sort((a, b) => a.first.isOlderThan(b.first) ? 1 : -1);
   return [
     for (final MapEntry(key: day, value: ofDay) in groupBy(
@@ -43,6 +52,8 @@ List<FeedDay> foldFeed(List<FeedEntry> entries) {
       (day: day, lines: _inARow(ofDay)),
   ];
 }
+
+const _health = {'dose', 'med', 'mood'};
 
 DateTime _dayOf(DateTime time) => DateUtils.dateOnly(time.toLocal());
 

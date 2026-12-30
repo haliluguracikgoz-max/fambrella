@@ -1,3 +1,4 @@
+import 'package:fambrella/app/feature_modules.dart';
 import 'package:flutter/material.dart';
 
 import '../../support/app.dart';
@@ -8,6 +9,12 @@ const _delete = 'DELETE $familyPath/moods/2026-12-30';
 
 void main() {
   Finder face(String name) => find.bySemanticsLabel(name);
+
+  /// From now on the server says that the person has not agreed.
+  void withoutConsent(TestApp app) => app.server.answer('GET /me', {
+    'user': {...userJson(), 'consents': <String, Object?>{}},
+    'memberships': [membershipJson()],
+  });
 
   testApp('one tap on Bugün is enough', (tester, app) async {
     teachMoods(app, answered: false);
@@ -46,6 +53,83 @@ void main() {
     final sent = app.server.called(_put).single.body! as Json;
     final waited = shotTime.difference(DateTime.parse(sent['at'] as String));
     expect(waited.abs(), lessThan(const Duration(minutes: 1)));
+  });
+
+  testApp('an answer ends the question of the phone, also without internet', (
+    tester,
+    app,
+  ) async {
+    teachMoods(app, answered: false);
+    await app.open(tester, path: Links.today);
+    await tester.settle();
+    app.setOnline(false);
+    await tester.tap(face('İyi'));
+    await tester.settle();
+    expect(app.phone.core.calls, contains('reminderDone mood:ayse:2026-12-30'));
+  });
+
+  testApp('the first answer ever asks whether it may be stored', (
+    tester,
+    app,
+  ) async {
+    teachMoods(app, answered: false);
+    withoutConsent(app);
+    // The page belongs to another feature. Here it is two buttons.
+    final page = GoRoute(
+      path: Links.healthConsent,
+      builder: (context, _) => Column(
+        children: [
+          FbButton('Evet', onPressed: () => context.pop(true)),
+          FbButton('Hayır', onPressed: () => context.pop(false)),
+        ],
+      ),
+    );
+    app.replace.add(
+      featureModulesProvider.overrideWithValue([
+        FeatureModule(name: 'consent', routes: [page]),
+        ...featureModules,
+      ]),
+    );
+    await app.open(tester, path: Links.today);
+    await tester.settle();
+    await tester.tap(face('İyi'));
+    await tester.settle();
+    expect(app.server.called(_put), isEmpty);
+    await tester.tap(find.text('Hayır'));
+    await tester.settle();
+    expect(app.server.called(_put), isEmpty);
+    expect(face('Kötü'), findsOneWidget);
+
+    await tester.tap(face('İyi'));
+    await tester.settle();
+    await tester.tap(find.text('Evet'));
+    await tester.settle();
+    expect(app.server.called(_put), hasLength(1));
+    expect(face('Kötü'), findsNothing);
+  });
+
+  testApp('refused, because another phone has taken the consent back', (
+    tester,
+    app,
+  ) async {
+    teachMoods(app, answered: false);
+    await app.open(tester, path: Links.today);
+    await tester.settle();
+    app.server.on(
+      _put,
+      (_) => throw const FakeError(
+        409,
+        'conflict',
+        details: {'consent': 'health'},
+      ),
+    );
+    withoutConsent(app);
+    await tester.tap(face('İyi'));
+    await tester.settle();
+    // It is not kept, and the question stands there again.
+    expect(app.read(outboxProvider).items, isEmpty);
+    expect(face('Kötü'), findsOneWidget);
+    expect(app.read(userProvider)!.agreesTo(ConsentKind.health), isFalse);
   });
 
   testApp('another face, a sentence, no answer after all, and undone', (
