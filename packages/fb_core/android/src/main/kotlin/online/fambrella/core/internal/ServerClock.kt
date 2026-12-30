@@ -32,12 +32,26 @@ internal class ServerClock(
     }
 
     /** Takes over the server's time and returns by how many milliseconds [now] has moved. */
+    @Synchronized
     fun set(server: Instant): Long {
         val moved = server.toEpochMilli() - now()
         // The way through the network takes a different time every day. Following that would only make time jump.
         if (abs(moved) < JITTER_MS && sync?.bootId == bootId()) return 0
         sync = Sync(server.toEpochMilli(), wall(), elapsed(), bootId())
         return moved
+    }
+
+    /**
+     * Somebody may have set the phone's own clock. [now] does not follow that while the phone is on, but after a
+     * restart it is worked out from the difference between the two, so that has to be the new one. Returns whether
+     * there is something to be stored again.
+     */
+    @Synchronized
+    fun measure(): Boolean {
+        val s = sync?.takeIf { it.bootId == bootId() } ?: return false
+        if (abs((wall() - s.wallMs) - (elapsed() - s.elapsedMs)) < JITTER_MS) return false
+        sync = Sync(now(), wall(), elapsed(), bootId())
+        return true
     }
 
     /** Milliseconds since 1970 on the server's clock. */

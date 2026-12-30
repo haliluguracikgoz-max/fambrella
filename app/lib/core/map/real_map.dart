@@ -388,7 +388,11 @@ class _RealMapState extends ConsumerState<RealMap>
     _isTap = false;
     if (!isTap) return;
     _lastTap = (event.timeStamp, event.localPosition);
-    _isTaken = _tap(event.localPosition);
+    // The native map ends every move of the camera when it hears of this finger, and it
+    // hears of it after every widget. A move that began here would be over at once.
+    scheduleMicrotask(() {
+      if (mounted) _isTaken = _tap(event.localPosition);
+    });
   }
 
   void _onCancel(PointerCancelEvent event) {

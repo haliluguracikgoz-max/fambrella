@@ -68,9 +68,11 @@ const REST = 80;
 /** What a line may lose when it is thinned out. */
 const THIN = 12;
 
-/** Metres per second: the most somebody covers, and what is usual from door to door. */
+/** Metres per second: the most somebody covers, and what is usual from door to door. Nobody walks as fast as `least`. */
 const ON_FOOT = { most: 3, usual: 1.3 };
-const BY_VEHICLE = { most: 95, usual: 8 };
+const BY_VEHICLE = { least: 5, most: 95, usual: 8 };
+/** A ride is worth telling however short it is, but this is only a phone that was wrong. */
+const RIDE = MINUTE;
 /** Faster than anybody gets within a few minutes when the phone noticed no vehicle. */
 const SUDDEN = { most: 40, within: 3 * MINUTE };
 /** At rest a phone looks up only now and then. This is how much of a way it can miss: a fast ride, door to door. */
@@ -455,7 +457,8 @@ function partsOf({ stays, ways }: Settled): Part[] {
     ];
     const parts: Part[] = pieces(path)
       .filter((piece) => piece.length > 1)
-      .map((piece) => ({ stay: null, motion: motionOf(piece), path: thin(piece) }));
+      .flatMap(legsOf)
+      .map(({ motion, path: leg }) => ({ stay: null, motion, path: thin(leg) }));
     if (!stay) return parts;
     const end = leftAt(stay, ways[i + 1]?.[0] ?? stays[i + 1]?.first);
     const rest = [stay.first.at, end].map((at) => ({ ...stay.last, ...stay.centre, at }));
@@ -467,7 +470,7 @@ function partsOf({ stays, ways }: Settled): Part[] {
  * A phone at rest looks up only every quarter of an hour. So the moment somebody left is worked out backwards from the
  * first position on the way, if that one is near enough to know.
  */
-function leftAt({ centre, last }: Cluster, next: Fix | undefined): Date {
+function leftAt({ centre, last }: { centre: Point; last: Fix }, next: Fix | undefined): Date {
   const way = next ? metresBetween(centre, next) : Infinity;
   if (!next || way > 1500) return last.at;
   const pace = Math.max((next.motion === 'vehicle' ? BY_VEHICLE : ON_FOOT).usual, next.speed ?? 0);
@@ -504,27 +507,65 @@ function pieces(path: Fix[]): Fix[][] {
   return result;
 }
 
+/** A part of a way, on foot or in a vehicle. The next one begins where it ends. */
+interface Leg {
+  motion: Motion;
+  path: Fix[];
+}
+
 /**
- * What the phone said for most of the way. When it said nothing, the pace tells. Each leg counts from its beginning to
- * its end, because positions on foot tremble and would add up to more than the ride.
+ * A way falls apart where somebody changes between walking and riding, but only when both are worth telling. Every ride
+ * begins with some steps to it and ends with some from it, and those belong to the ride.
  */
-function motionOf(path: Fix[]): Motion {
-  const legs: { motion: Motion; from: Fix; to: Fix }[] = [];
+function legsOf(path: Fix[]): Leg[] {
+  const legs: Leg[] = [];
   for (const { from, to } of steps(path)) {
-    const motion = [to, from].map((fix) => fix.motion).find((one) => one !== 'still') ?? 'unknown';
+    const motion = motionBetween(from, to);
     const leg = legs.at(-1);
-    if (leg?.motion === motion) leg.to = to;
-    else legs.push({ motion, from, to });
+    if (leg?.motion === 'unknown') leg.motion = motion;
+    if (leg && (motion === leg.motion || motion === 'unknown')) {
+      leg.path.push(to);
+      continue;
+    }
+    // Whoever waits for the bus still belongs to the walk.
+    const start = { ...from, at: leg ? leftAt({ centre: from, last: from }, to) : from.at };
+    if (start.at > from.at) leg?.path.push(start);
+    legs.push({ motion, path: [start, to] });
   }
-  const covered = new Map<Motion, number>();
-  for (const { motion, from, to } of legs) {
-    covered.set(motion, (covered.get(motion) ?? 0) + metresBetween(from, to));
+  while (legs.length > 1) {
+    const [least] = legs.filter(isBrief).toSorted((a, b) => lasted(a) - lasted(b));
+    if (!least) break;
+    const at = Math.max(0, legs.indexOf(least) - 1);
+    const together = legs.slice(at, legs.indexOf(least) + 2);
+    legs.splice(at, together.length, {
+      motion: least.motion === 'vehicle' ? 'walking' : 'vehicle',
+      path: together.flatMap((leg, i) => (i === 0 ? leg.path : leg.path.slice(1))),
+    });
   }
-  const said = [...covered].toSorted((a, b) => b[1] - a[1])[0]?.[0] ?? 'unknown';
-  if (said !== 'unknown') return said;
-  const [first, last] = [path[0], path.at(-1)];
-  const pace = first && last ? lengthOf(thin(path)) / Math.max(1, seconds(first, last)) : 0;
-  return pace > 5 ? 'vehicle' : pace < 2 ? 'walking' : 'unknown';
+  return legs.map((leg) => (leg.motion === 'unknown' ? { ...leg, motion: motionByPace(leg) } : leg));
+}
+
+const lasted = ({ path }: Leg) => steps(path).reduce((sum, { from, to }) => sum + seconds(from, to), 0);
+
+function isBrief(leg: Leg): boolean {
+  const [first] = leg.path;
+  const isFar = leg.path.some((fix) => first && metresBetween(first, fix) >= AWAY);
+  return !isFar || lasted(leg) < (leg.motion === 'vehicle' ? RIDE : VISIT);
+}
+
+/** What the phone said about a step, unless the pace knows better. A phone notices a change only after a while. */
+function motionBetween(from: Fix, to: Fix): Motion {
+  const took = seconds(from, to);
+  if (surely(from, to) > took * BY_VEHICLE.least) return 'vehicle';
+  const [said, other] = [to.motion, from.motion].filter((one) => one === 'walking' || one === 'vehicle');
+  if (!said || !other || said === other) return said ?? 'unknown';
+  return metresBetween(from, to) > took * ON_FOOT.most ? 'vehicle' : 'walking';
+}
+
+/** For a way about which the phone said nothing. */
+function motionByPace(leg: Leg): Motion {
+  const pace = lengthOf(thin(leg.path)) / Math.max(1, lasted(leg));
+  return pace > BY_VEHICLE.least ? 'vehicle' : pace < 2 ? 'walking' : 'unknown';
 }
 
 /** Leaves out what a line does not need (Douglas and Peucker). A corner smaller than the error of the phone is none. */

@@ -39,11 +39,10 @@ class _PlaceState extends ConsumerState<_Place> {
 
   /// Where the sheet can rest: pulled down to its title, as high as what it says, and
   /// further up only when there is more to read.
-  List<double> _sizes = const [0.2, _most, _full];
+  List<double> _sizes = const [0.2, _most];
   late SheetCover _cover = _newCover();
 
   static const _most = 0.64;
-  static const _full = 0.92;
 
   Place get _place => widget.place;
 
@@ -92,7 +91,7 @@ class _PlaceState extends ConsumerState<_Place> {
     final sizes = [
       math.min(0.5, (header.height + around) / media.size.height),
       math.min(needed, _most),
-      if (needed > _most) _full,
+      if (needed > _most) FbMapPage.highestSheet(context),
     ];
     if (listEquals(sizes, _sizes)) return;
     setState(() {

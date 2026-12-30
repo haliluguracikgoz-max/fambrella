@@ -422,6 +422,29 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('on a group that can part takes the map there', (tester) async {
+      final tapped = <String>[];
+      final stage = _Stage(
+        camera: const MapAt(_here, zoom: 11),
+        items: [
+          _person('mehmet', _here, onTap: () => tapped.add('mehmet')),
+          _person(
+            'zeynep',
+            _here.offset(400, 90),
+            onTap: () => tapped.add('zeynep'),
+          ),
+        ],
+      );
+      await stage.begin(tester);
+      expect(stage.map.places, hasLength(1));
+      await tester.tapAt(const Offset(180, 370));
+      await tester.pumpAndSettle();
+      expect(stage.map.moves.last, startsWith('fly'));
+      expect(stage.map.camera.zoom, greaterThan(14));
+      expect(stage.map.places, hasLength(2));
+      expect(tapped, isEmpty);
+    });
+
     testWidgets('on an empty place means this point', (tester) async {
       final stage = _Stage(items: [_person('mehmet', _here)]);
       await stage.begin(tester);
