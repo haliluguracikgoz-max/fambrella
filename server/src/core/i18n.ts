@@ -34,7 +34,7 @@ const LOCALE: Record<Lang, string> = {
 export const isRightToLeft = (lang: Lang) => lang === 'ar';
 
 /** Spanish says "e" instead of "y" before this sound: "Ana e Isabel", but "agua y hielo". */
-const SOUND_I = /^\P{L}*h?[iíİ](?![aeoáéó])/iu;
+const SOUND_I = /^[^\p{L}\p{N}]*h?[iíİ](?![aeoáéó])/iu;
 /** Which of the two it is depends on the name that stands there, so it becomes a value of its own. */
 const withAnd = (text: string) => text.replace(/ y (\{(\w+)\})/g, ' {$2_and} $1');
 
