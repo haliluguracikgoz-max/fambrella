@@ -29,12 +29,25 @@ export default feature(20, 'Mood', ({ proves }) => {
     const { mehmet, zeynep } = await withConsent(stage);
     const today = world.today();
     for (let ago = 6; ago >= 0; ago--) await zeynep.put('/mood', { day: addDays(today, -ago), level: 3 + (ago % 3), note: null });
-    const strip = (await mehmet.list(`/moods?from=${addDays(today, -6)}&to=${today}`)).filter(({ memberId }) => memberId === zeynep.id);
-    assert.equal(strip.length, 1, 'only today: the days before she joined belong to nobody else');
-    await world.until('12:00', { step: '6 h' });
-    await zeynep.put('/mood', { day: world.today(), level: 4, note: null });
-    const next = (await mehmet.list(`/moods?from=${today}&to=${world.today()}`)).filter(({ memberId }) => memberId === zeynep.id);
-    assert.deepEqual(next.map(({ day }) => day).sort(), [today, world.today()]);
+    const strip = async (person) => (await person.list(`/moods?from=${addDays(today, -6)}&to=${world.today()}`)).filter(({ memberId }) => memberId === zeynep.id);
+    const days = (await strip(mehmet)).map(({ day }) => day).sort();
+    assert.deepEqual(days, Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)));
+    assert.equal(await zeynep.tries('PUT', '/mood', { day: addDays(today, -7), level: 3, note: null }), 400, 'seven days are open');
+  });
+
+  proves('`GET /moods` shows nothing from before the caller joined, and whoever leaves takes their moods along.', async (stage) => {
+    const { world, newcomer } = stage;
+    const { ayse, mehmet, zeynep } = await withConsent(stage);
+    const today = world.today();
+    await zeynep.put('/mood', { day: today, level: 4, note: 'Önceki' });
+    await world.pass('1 min');
+    const elif = await newcomer('elif');
+    await elif.join((await ayse.invite('adult')).code);
+    const seen = (person) => person.list(`/moods?from=${today}&to=${today}`);
+    assert.deepEqual(await seen(elif), []);
+    assert.equal((await seen(mehmet)).length, 1);
+    await zeynep.post('/leave');
+    assert.deepEqual(await seen(mehmet), []);
   });
 
   proves('A low mood (1 or 2) is mentioned to the close contacts.', async (stage) => {

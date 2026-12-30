@@ -3,7 +3,7 @@
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { Run } from './people.mjs';
-import { ms } from './time.mjs';
+import { ms, sleep } from './time.mjs';
 
 const DOCS = new URL('../../../docs/', import.meta.url);
 const TESTS = new URL('../accept/', import.meta.url);
@@ -132,6 +132,11 @@ export async function prove({ kind, words, work, within }, { api, server }) {
   const run = new Run({ api });
   const { world, dev } = run;
   const before = server?.log.length;
+  /** What the server wrote during this test. The last lines are still on their way when it ends. */
+  const written = async () => {
+    await sleep('200 ms');
+    return server?.log.slice(before) ?? [];
+  };
   let late;
   try {
     await world.meet();
@@ -143,14 +148,14 @@ export async function prove({ kind, words, work, within }, { api, server }) {
       work(context),
       new Promise((_, failed) => (late = setTimeout(() => failed(new Error(`Not done after ${ms(within) / 1000} s`)), ms(within)))),
     ]);
-    const log = server?.log.slice(before) ?? [];
+    const log = await written();
     const found = [...run.people].flatMap((person) => [...flaws(person), ...told(person, log)]);
     if (found.length) throw new Error(found.slice(0, 5).join('\n'));
     const errors = log.filter((line) => line.includes('"level":"error"'));
     if (errors.length) throw new Error(`The server logged ${errors.length} errors, first: ${errors[0].slice(0, 600)}`);
     return { state: 'proven' };
   } catch (error) {
-    const unknown = server?.log.slice(before).some((line) => line.includes('"route":"unknown"'));
+    const unknown = (await written()).some((line) => line.includes('"route":"unknown"'));
     const where = error.stack?.split('\n').find((line) => line.includes('/accept/'))?.match(/([\w-]+\.mjs:\d+)/)?.[1];
     return { state: unknown ? 'missing' : 'failed', reason: `${error.message}${where ? ` (${where})` : ''}`, trace: trace(run) };
   } finally {
