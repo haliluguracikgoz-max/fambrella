@@ -23,7 +23,7 @@
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
-            <!-- Links go through app_links and fb_core, see lib/app/link_opener.dart. -->
+            <!-- Links arrive in FbLinkActivity of fb_core, see lib/app/link_opener.dart. -->
             <meta-data
                 android:name="flutter_deeplinking_enabled"
                 android:value="false" />
@@ -31,36 +31,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="fambrella" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" />
-                <data android:host="${siteHost}" />
-                <!-- The path scheme of docs/api/device.md; the rest of the website stays in the browser. -->
-                <data android:pathPrefix="/i/" />
-                <data android:pathPrefix="/member/" />
-                <data android:pathPrefix="/sos/" />
-                <data android:pathPrefix="/checkins/" />
-                <data android:pathPrefix="/chat/" />
-                <data android:pathPrefix="/calendar/" />
-                <data android:pathPrefix="/lists/" />
-                <data android:pathPrefix="/places/" />
-                <data android:pathPrefix="/trips/" />
-                <data android:pathPrefix="/timers/" />
-                <data android:path="/home" />
-                <data android:path="/today" />
-                <data android:path="/health" />
-                <data android:path="/protection" />
-                <data android:path="/sharing" />
-                <data android:path="/devices" />
             </intent-filter>
         </activity>
         <meta-data

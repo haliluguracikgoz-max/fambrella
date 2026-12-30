@@ -177,7 +177,7 @@ void main() {
       expect(app.path, Links.member('mehmet'));
     });
 
-    testApp('that Android reports twice opens one page', (tester, app) async {
+    testApp('that is tapped twice opens one page', (tester, app) async {
       await app.open(tester);
       app.read(linkOpenerProvider)
         ..open('fambrella://sharing')

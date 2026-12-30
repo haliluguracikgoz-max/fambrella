@@ -633,7 +633,10 @@ describe('whoever leaves the family', () => {
     expect((await ayse.get('/places/alerts')).items).toEqual([]);
     // Made in the same moment, so they stand in any order.
     const { items } = await ayse.get('/places');
-    const makers = items.map((place: { id: string; createdBy: string | null }) => [place.id, place.createdBy]);
+    const makers = items.map((place: { id: string; createdBy: string | null }) => [
+      place.id,
+      place.createdBy,
+    ]);
     expect(Object.fromEntries(makers)).toEqual({
       [places.home.id]: ayse.id,
       [places.school.id]: ayse.id,

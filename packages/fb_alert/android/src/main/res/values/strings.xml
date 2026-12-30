@@ -4,6 +4,123 @@
     <string name="fb_alert_here">I\'m here</string>
     <string name="fb_alert_coming">I\'m coming</string>
     <string name="fb_alert_call">Call</string>
+    <string name="fb_alert_ok">I\'m OK</string>
+    <string name="fb_alert_help">I need help</string>
+    <string name="fb_alert_get_help">Get help</string>
+    <string name="fb_alert_show_place">Show location</string>
+    <string name="fb_alert_open_map">Open the map</string>
+    <string name="fb_alert_open">Open</string>
+    <string name="fb_alert_close">Close</string>
+    <string name="fb_alert_emergency_call">Emergency call %1$s</string>
+
+    <!-- Siren -->
+    <string name="fb_alert_siren_title">%1$s is calling for you</string>
+    <string name="fb_alert_siren_missed">%1$s was calling for you</string>
+    <string name="fb_alert_siren_answered">%1$s knows you\'re here</string>
+    <string name="fb_alert_waits_for_connection">They\'ll be told once you\'re back online</string>
+
+    <!-- Somebody else needs help -->
+    <string name="fb_alert_sos_title">%1$s needs help</string>
+    <string name="fb_alert_silent_title">Don\'t call, don\'t text</string>
+    <string name="fb_alert_silent_line">%1$s is silently asking for help</string>
+    <string name="fb_alert_coming_told">Your family knows you\'re coming</string>
+    <string name="fb_alert_now">Now</string>
+    <string name="fb_alert_km_away">%1$s km away</string>
+
+    <!-- The safety timer of the person -->
+    <string name="fb_alert_due_title">Time\'s up</string>
+    <string name="fb_alert_due_names">then %1$s will be told</string>
+    <string name="fb_alert_due_someone">then your close contacts will be told</string>
+    <string name="fb_alert_due_now">They are being told now</string>
+
+    <!-- After a suspected crash -->
+    <string name="fb_alert_crash_question">Were you in a crash?</string>
+    <string name="fb_alert_crash_line">Without an answer, an SOS starts</string>
+    <string name="fb_alert_crash_drill">This is a drill, nobody will be told</string>
+
+    <!-- The SOS of this phone -->
+    <string name="fb_alert_sos_word" translatable="false">SOS</string>
+    <plurals name="fb_alert_sos_hold">
+        <item quantity="one">Hold for %1$d second</item>
+        <item quantity="other">Hold for %1$d seconds</item>
+    </plurals>
+    <string name="fb_alert_sos_goes_to">Your location goes to your family</string>
+    <string name="fb_alert_sos_longer">Hold a little longer</string>
+    <string name="fb_alert_sos_ask">Start an SOS?</string>
+    <string name="fb_alert_sos_start">Start SOS</string>
+    <string name="fb_alert_sos_on">SOS is on</string>
+    <string name="fb_alert_sos_sending">Sending</string>
+    <string name="fb_alert_sos_reached">Your family knows</string>
+    <string name="fb_alert_sos_seen_one">%1$s has seen it</string>
+    <plurals name="fb_alert_sos_seen_many">
+        <item quantity="one">%1$d person has seen it</item>
+        <item quantity="other">%1$d people have seen it</item>
+    </plurals>
+    <string name="fb_alert_sos_coming_one">%1$s is coming</string>
+    <plurals name="fb_alert_sos_coming_many">
+        <item quantity="one">%1$d person is coming</item>
+        <item quantity="other">%1$d people are coming</item>
+    </plurals>
+    <string name="fb_alert_sos_texting">Sending text messages</string>
+    <string name="fb_alert_sos_texted">Text messages sent</string>
+    <string name="fb_alert_sos_offline">No internet, we keep trying</string>
+    <string name="fb_alert_sos_progress">Sent to %1$d, %2$d to go</string>
+    <string name="fb_alert_sos_nobody">Nobody has been reached yet</string>
+    <string name="fb_alert_sos_nobody_line">Call the emergency number</string>
+    <string name="fb_alert_sos_airplane">Airplane mode is on</string>
+    <string name="fb_alert_sos_airplane_line">The SOS goes out once you turn it off</string>
+    <string name="fb_alert_sos_texted_person">%1$s: text message sent</string>
+    <string name="fb_alert_sos_unreached_person">%1$s: not reached</string>
+    <string name="fb_alert_sos_text_person">Text %1$s</string>
     <string name="fb_alert_safe">I\'m safe</string>
+    <string name="fb_alert_hold">Hold</string>
     <string name="fb_alert_mistake">I pressed it by mistake</string>
+    <string name="fb_alert_sos_over_safe">Your family knows you\'re safe</string>
+    <string name="fb_alert_sos_over_mistake">Your family knows it was a mistake</string>
+    <string name="fb_alert_sos_over">The SOS is over</string>
+    <string name="fb_alert_owner_title">Confirm that it\'s you</string>
+    <string name="fb_alert_text_ready">Text message ready</string>
+    <string name="fb_alert_signed_out">Sign in first</string>
+    <string name="fb_alert_nobody_told">Nobody was told</string>
+    <string name="fb_alert_nobody_told_line">Nobody is signed in on this phone</string>
+
+    <!-- What a face says, for screen readers -->
+    <string name="fb_alert_state_sending">Sending</string>
+    <string name="fb_alert_state_reached">Delivered</string>
+    <string name="fb_alert_state_seen">Seen</string>
+    <string name="fb_alert_state_coming">Coming</string>
+    <string name="fb_alert_state_texted">Text message sent</string>
+    <string name="fb_alert_state_unreached">Not reached</string>
+
+    <!-- Quick settings and app shortcuts -->
+    <string name="fb_alert_tile_silent">Silent SOS</string>
+    <string name="fb_alert_told">Sent</string>
+    <string name="fb_alert_not_told">Your answer didn\'t arrive</string>
+    <string name="fb_alert_waiting">Waiting for connection</string>
+
+    <!-- The card on the lock screen -->
+    <string name="fb_alert_health_title">Health card</string>
+    <string name="fb_alert_health_plain">Emergency card</string>
+    <string name="fb_alert_health_hint">Tap in an emergency</string>
+    <string name="fb_alert_health_blood">Blood type %1$s</string>
+    <string name="fb_alert_health_allergy">Allergy</string>
+    <string name="fb_alert_health_condition">Condition</string>
+    <string name="fb_alert_health_medicines">Medicines</string>
+    <string name="fb_alert_health_age">%1$d years old</string>
+    <string name="fb_alert_health_ask_call">Call %1$s?</string>
+
+    <!-- The SMS. The words in braces are filled in by the app; special letters are replaced by plain ones on the way -->
+    <string name="fb_sms_sos">SOS, {time}</string>
+    <string name="fb_sms_silent">Silent SOS, {time}</string>
+    <string name="fb_sms_help">{name} needs help.</string>
+    <string name="fb_sms_crash">{name} may have been in a crash.</string>
+    <string name="fb_sms_call">Call now.</string>
+    <string name="fb_sms_no_call">Do not call or text.</string>
+    <string name="fb_sms_place">Location: {link}</string>
+    <string name="fb_sms_old_place">Last location ({time}): {link}</string>
+    <string name="fb_sms_no_place">Location unknown.</string>
+    <string name="fb_sms_note">Note: {note}</string>
+    <string name="fb_sms_safe">{name} is safe. The SOS ended at {time}.</string>
+    <string name="fb_sms_mistake">{name} is safe. The SOS was sent by mistake.</string>
+    <string name="fb_sms_unconfirmed">The SOS ended at {time}. {name} has not said yet that all is well.</string>
 </resources>

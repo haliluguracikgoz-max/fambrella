@@ -1,3 +1,5 @@
+import java.util.Base64
+
 group = "online.fambrella.alert"
 version = "1.0"
 
@@ -25,6 +27,11 @@ plugins {
     id("kotlin-android")
 }
 
+// The build switches of docs/NATIVE.md, from the same --dart-define that Dart reads. Everything is on unless it says false.
+val switches = (findProperty("dart-defines") as String?).orEmpty().split(',')
+    .map { String(Base64.getDecoder().decode(it)) }
+fun isOn(switch: String) = "$switch=false" !in switches
+
 android {
     namespace = "online.fambrella.alert"
     compileSdk = 36
@@ -32,6 +39,12 @@ android {
 
     defaultConfig {
         minSdk = 26
+        buildConfigField("boolean", "SEND_SMS", "${isOn("FB_SEND_SMS")}")
+        buildConfigField("boolean", "HEALTH", "${isOn("FB_HEALTH")}")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     compileOptions {
@@ -42,11 +55,20 @@ android {
     sourceSets {
         getByName("main") { java.srcDirs("src/main/kotlin") }
         getByName("test") { java.srcDirs("src/test/kotlin") }
+        getByName("debug") { java.srcDirs("src/debug/kotlin") }
     }
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
+        // Pictures of the screens, made by the tests.
+        unitTests.all { it.systemProperty("fb.shots", layout.buildDirectory.dir("shots").get().asFile.path) }
     }
+}
+
+// Without the switch the permission is not in the app at all: Google Play forbids what is only switched off.
+if (isOn("FB_SEND_SMS")) {
+    androidComponents.onVariants { it.sources.manifests.addStaticManifestFile("src/sms/AndroidManifest.xml") }
 }
 
 kotlin {
@@ -59,6 +81,7 @@ dependencies {
     implementation(project(":fb_core"))
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.20")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
 }

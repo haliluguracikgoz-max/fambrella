@@ -66,7 +66,7 @@ class _SharingPageState extends ConsumerState<SharingPage> {
         title: context.l10n.onboardingShareWith(name: member.firstName),
         children: [
           for (final mode in ShareMode.values)
-            FbRadioRow(
+            FbChoiceRow(
               title: _words(context.l10n, mode),
               subtitle: switch (mode) {
                 ShareMode.precise => context.l10n.onboardingPreciseMeans,
