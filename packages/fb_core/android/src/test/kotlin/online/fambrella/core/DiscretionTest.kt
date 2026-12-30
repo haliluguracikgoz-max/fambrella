@@ -126,6 +126,16 @@ class DiscretionTest {
     }
 
     @Test
+    fun `it holds from the first moment, when only the silence is known and the SOS not yet`() = runTest {
+        core.paused.value = true
+        look()
+        core.alert.quiet.value = true
+        core.paused.value = false
+        assertTrue(look().paused)
+        assertEquals(now, look().since)
+    }
+
+    @Test
     fun `what a stopped phone knows stays as old as it was, also after a restart, but an alarm shows at once`() = runTest {
         core.paused.value = true
         family(member("ok", "Ev", 45, 5))

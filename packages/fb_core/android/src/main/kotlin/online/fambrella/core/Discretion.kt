@@ -19,8 +19,10 @@ import kotlinx.serialization.json.put
  * stand there without it, from the second it begins until some minutes after its end, also after a restart in between.
  *
  * One's own interrupts a stopped protection, but it goes on looking stopped, and what is known of the family stays as
- * old as it was. A question that comes meanwhile waits, because perhaps somebody asks who has heard of it. Of somebody else whoever may know of theirs suddenly learns more
- * than that person shares: where they are, since when, how full their battery is. They are shown as they were before.
+ * old as it was. A question that comes meanwhile waits, because perhaps somebody asks who has heard of the SOS.
+ *
+ * Whoever may know of somebody else's suddenly learns more about them than they share on other days: where they are,
+ * since when, how full their battery is. Here they look as they did before.
  *
  * Only this is held back. An alarm that is not silent shows at once, whoever it belongs to. What is not remembered, or
  * from too long ago, is not made up: then there is what the server says, only without the word SOS.
