@@ -14,19 +14,11 @@ Future<bool?> sayOk(
         .read(checkinActionsProvider)
         .sayOk(question: question, note: note);
   } on ApiError catch (error) {
-    if (context.mounted && !_callsForHelp(context)) {
-      showFbToast(context, error.text(context.l10n));
-    }
+    if (context.mounted) showFbToast(context, error.text(context.l10n));
     return null;
   }
 }
 
-/// What has become of an "İyiyim", in a line at the bottom. Not above a page on which the
-/// person calls for help meanwhile: "Ailene haber verildi" would be taken for that.
-void sayWhoHeard(BuildContext context, String words, {required bool isThere}) {
-  if (_callsForHelp(context)) return;
-  showFbToast(context, words, icon: isThere ? FbIcons.check : FbIcons.clock);
-}
-
-bool _callsForHelp(BuildContext context) =>
-    isEmergencyPage(GoRouter.of(context).state.uri.path);
+/// What has become of an "İyiyim", in a line at the bottom.
+void sayWhoHeard(BuildContext context, String words, {required bool isThere}) =>
+    showFbToast(context, words, icon: isThere ? FbIcons.check : FbIcons.clock);

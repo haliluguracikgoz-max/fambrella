@@ -1,10 +1,34 @@
 import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_in_front.dart';
 import 'package:fambrella/core/ui/fb_tap.dart';
+import 'package:fambrella/core/ui/fb_undisturbed.dart';
 import 'package:flutter/material.dart';
+
+/// Around the app: says when only the page in front may show a message.
+class FbToasts extends InheritedWidget {
+  const FbToasts({required this.isEmergency, required super.child, super.key});
+
+  /// Whether the page in front is one of an emergency. At its lower edge are the buttons
+  /// that call for help and end it, and what another page has to say would be taken for
+  /// news about the help.
+  final ValueGetter<bool> isEmergency;
+
+  static bool _areQuiet(BuildContext context) {
+    final around = context.getInheritedWidgetOfExactType<FbToasts>();
+    if (FbUndisturbed.isOver && !(around?.isEmergency() ?? false)) return false;
+    return ModalRoute.of(context) == null || !context.isInFront;
+  }
+
+  @override
+  bool updateShouldNotify(FbToasts oldWidget) => false;
+}
 
 /// A short message at the bottom that goes away by itself: "Kopyalandı". Not for
 /// errors that need a decision. [above] is the height of what stands at the lower edge of
 /// the page and is needed right now, for example a field one writes in.
+///
+/// Above a page of an emergency nothing of another page appears, unless it
+/// [isAboutHelp].
 void showFbToast(
   BuildContext context,
   String text, {
@@ -12,7 +36,9 @@ void showFbToast(
   String? actionLabel,
   VoidCallback? onAction,
   double above = 0,
+  bool isAboutHelp = false,
 }) {
+  if (!isAboutHelp && FbToasts._areQuiet(context)) return;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(

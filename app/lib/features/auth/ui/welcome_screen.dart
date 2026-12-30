@@ -23,7 +23,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     // The app was closed while its owner looked for the code: go on there.
     if (ref.read(sentCodeProvider) != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(context.push(Links.signIn));
+        if (!mounted) return;
+        whenInFront(context, () => unawaited(context.push(Links.signIn)));
       });
     }
   }

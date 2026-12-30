@@ -62,7 +62,7 @@ class _SosScreenState extends ConsumerState<SosScreen> {
       final isNews =
           mine.kind != SosKind.silent && ref.read(endedHereProvider) != mine.id;
       fbGoBack(context);
-      if (isNews) showFbToast(above, text);
+      if (isNews) showFbToast(above, text, isAboutHelp: true);
     });
   }
 }

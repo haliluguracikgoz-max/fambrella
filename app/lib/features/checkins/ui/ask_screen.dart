@@ -54,8 +54,8 @@ class _AskScreenState extends ConsumerState<AskScreen> {
     } on ApiError catch (error) {
       if (!mounted) return;
       // Not when something has opened above this page meanwhile, for example the own SOS.
-      final isInFront = ModalRoute.of(context)?.isCurrent ?? true;
-      if (error.details['sosId'] case final String sosId when isInFront) {
+      if (error.details['sosId'] case final String sosId
+          when context.isInFront) {
         context.pushReplacement(Links.sos(sosId));
         return;
       }
