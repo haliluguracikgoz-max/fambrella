@@ -52,7 +52,7 @@ Avatar      = { photoUrl: string|null }
 | `PATCH /families/:fid/members/:mid` `{displayName?, relation?, colorIndex?, phone?, simpleMode?, role?}` | self; admin for others, but `phone` only for a child, an elder or somebody without an account; `role` admin only, with two exceptions: `child` and `elder` are chosen by nobody but the person, and only by an *adult* (409), and an *elder* can go back to *adult* alone; a *child* only through an admin | `Member` |
 | `DELETE /families/:fid/members/:mid` | admin | |
 | `GET /families/:fid/members/:mid/protection` | self, admin | `{ reportedAt, guards: { <guard>: 'ok'\|'missing'\|'unavailable' }, link: { connected, lastSeenAt } }` of the main device |
-| `POST /families/:fid/owner` `{memberId}` | owner | hands over ownership |
+| `POST /families/:fid/owner` `{memberId}` | owner | hands over ownership, only to an active *admin*, *adult* or *elder*; anybody else answers 409 |
 | `PUT /families/:fid/members/:mid/close-contacts` `{memberIds}` | self; admin for a child or an elder | ordered |
 | `GET/PUT …/members/:mid/emergency-contacts` `[{id, name, phone, relation}]` | self; admin and caregiver for a child or an elder | also used for SMS |
 | `POST /families/:fid/reports` `{id, kind: 'message'\|'photo'\|'member', targetId, reason: 'harassment'\|'sexual'\|'child'\|'danger'\|'other', note?}` | member | 204. For `photo` and `member`, `targetId` is the id of the member. Goes to us with the message, the recording or the photo as it was, never to an admin; nobody in the family learns of it. The mail to us holds only id, kind and reason; we read the rest with `server/scripts/reports.ts`. `child` (harm to a child) and `danger` stand first in the subject of the mail to us |

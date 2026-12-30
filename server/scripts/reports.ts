@@ -6,14 +6,14 @@ import { readEnv } from '../src/core/env.ts';
 import { createJobs } from '../src/core/jobs.ts';
 import { createLogger } from '../src/core/log.ts';
 import { systemClock as clock } from '../src/core/time.ts';
-import type { ReportReason } from '../src/db/schema/index.ts';
+import type { ReportOutcome, ReportReason } from '../src/db/schema/index.ts';
 import {
   closeReport,
+  decide,
   dueAt,
   openReports,
   readFile,
   readReport,
-  suspendReported,
   type OpenedReport,
 } from '../src/modules/reports/desk.ts';
 
@@ -22,6 +22,7 @@ import {
  * node scripts/reports.ts show <id> [folder]  one report; with a folder the photo or recording is saved there
  * node scripts/reports.ts close <id>          nothing has to be done
  * node scripts/reports.ts suspend <id>        what suspending the account means; with --yes it happens
+ * node scripts/reports.ts restore <id>        the account may do everything again
  *
  * Needs the DATABASE_URL of the server. What it prints is private: do not copy it into mails, chats or tickets.
  */
@@ -120,12 +121,25 @@ async function suspend(id: string, yes: boolean): Promise<void> {
       `To go on: node scripts/reports.ts suspend ${id} --yes`,
     );
   }
-  await suspendReported(desk, id);
+  await decide(desk, id, 'suspend');
+  say((await isDone(id, 'suspended')) ? `${about} is suspended.` : LATER);
+}
+
+async function restore(id: string): Promise<void> {
+  const { outcome, userId, content } = await opened(id);
+  if (outcome !== 'suspended' || !userId) return say('No account was suspended because of this report.');
+  await decide(desk, id, 'restore');
+  say((await isDone(id, 'nothing')) ? `${content.about} can write, ask, ring and invite again.` : LATER);
+}
+
+const LATER = 'The server has not answered. It does so as soon as it runs again.';
+/** The running server does the work. It usually takes a second. */
+async function isDone(id: string, outcome: ReportOutcome): Promise<boolean> {
   for (let i = 0; i < 20; i += 1) {
     await sleep(500);
-    if ((await readReport(desk, id))?.outcome === 'suspended') return say(`${about} is suspended.`);
+    if ((await readReport(desk, id))?.outcome === outcome) return true;
   }
-  say('The server has not answered. It suspends the account as soon as it runs again.');
+  return false;
 }
 
 async function opened(id: string): Promise<OpenedReport> {
@@ -134,16 +148,17 @@ async function opened(id: string): Promise<OpenedReport> {
   return report;
 }
 
+const USE = 'Use: list | show <id> [folder] | close <id> | suspend <id> | restore <id>';
 const [command = 'list', id = '', ...rest] = process.argv.slice(2);
 try {
   if (command === 'list') await list();
-  else if (!/^[0-9a-f-]{36}$/i.test(id))
-    throw new Error('Use: list | show <id> [folder] | close <id> | suspend <id>');
+  else if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error(USE);
   else if (command === 'show') await show(id, rest[0]);
   else if (command === 'close')
     say((await closeReport(desk, id)) ? 'Closed.' : 'There is no open report with this id.');
   else if (command === 'suspend') await suspend(id, rest.includes('--yes'));
-  else throw new Error('Use: list | show <id> [folder] | close <id> | suspend <id>');
+  else if (command === 'restore') await restore(id);
+  else throw new Error(USE);
 } catch (error) {
   process.exitCode = 1;
   process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);

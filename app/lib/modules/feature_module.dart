@@ -294,7 +294,7 @@ class PersonSetting {
   final Widget Function(BuildContext context, WidgetRef ref, Member member)
   builder;
 
-  /// Usually one of the rights in [FamilyState]: `(f, m) => f.canEditSafety(m)`.
+  /// Usually one of the rights: `(f, m) => f.canEdit(m, Editable.safety)`.
   final bool Function(FamilyState family, Member member) isVisible;
 }
 

@@ -65,8 +65,9 @@ MergeResult mergeArbs(List<ArbFile> files, List<String> languages) {
         );
       }
       if (text.trim().isEmpty) result.problems.add('$name: $key is empty');
-      if (target.containsKey(key))
+      if (target.containsKey(key)) {
         result.problems.add('$name: $key exists twice');
+      }
       target[key] = text;
       if (file.language == 'en') result.featureOf[key] = file.feature;
     });
@@ -75,8 +76,9 @@ MergeResult mergeArbs(List<ArbFile> files, List<String> languages) {
 
   final english = texts['en'] ?? {};
   for (final key in metadata.keys) {
-    if (!english.containsKey(key))
+    if (!english.containsKey(key)) {
       result.problems.add('en: @$key describes a text that does not exist');
+    }
   }
 
   final shapes = <String, MessageShape>{};
@@ -152,12 +154,14 @@ void _compare(
   final extra = own.arguments.keys.toSet().difference(
     english.arguments.keys.toSet(),
   );
-  if (extra.isNotEmpty)
+  if (extra.isNotEmpty) {
     result.problems.add(
       '$language: $key uses {${extra.join('}, {')}}, English does not',
     );
-  if (missing.isNotEmpty)
+  }
+  if (missing.isNotEmpty) {
     result.problems.add('$language: $key lacks {${missing.join('}, {')}}');
+  }
   _checkPlurals(language, key, own, result, english);
 }
 
@@ -243,8 +247,9 @@ class _IcuParser {
 
   void _argument() {
     final name = _word();
-    if (name.isEmpty)
+    if (name.isEmpty) {
       throw FormatException('a placeholder at $position has no name');
+    }
     if (_take('}')) {
       shape.arguments.putIfAbsent(name, () => ArgumentKind.text);
       return;
@@ -265,8 +270,9 @@ class _IcuParser {
       _space();
       if (_take('}')) break;
       final form = _word();
-      if (form.isEmpty)
+      if (form.isEmpty) {
         throw FormatException('a form of {$name} is missing at $position');
+      }
       if (!forms.add(form)) throw FormatException('{$name} has "$form" twice');
       _expect('{');
       message(1);

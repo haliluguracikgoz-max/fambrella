@@ -40,6 +40,23 @@ class FakeError implements Exception {
   final Json? details;
 }
 
+/// A page that does not come from our server: the host's 404 while the server restarts,
+/// the sign-in of a hotel Wi-Fi. `throw const FakePage(404)`.
+class FakePage implements Exception {
+  const FakePage(this.status, {this.isJson = false, this.isEmpty = false});
+
+  final int status;
+
+  /// The host itself also speaks JSON, but not ours.
+  final bool isJson;
+  final bool isEmpty;
+}
+
+/// The server has done it, but its answer never arrives.
+class LostAnswer implements Exception {
+  const LostAnswer();
+}
+
 typedef FakeAnswer = FutureOr<Object?> Function(FakeRequest request);
 
 /// Stands in for the server at the lowest level, so that tests go through the real
@@ -79,6 +96,9 @@ class FakeServer implements HttpClientAdapter {
   /// No internet: every call fails before it reaches us.
   bool isOffline = false;
 
+  /// Something takes the live connection but never says `ready`.
+  bool isSilent = false;
+
   /// Answers a call like `GET /families/yilmaz/meds` (without its query).
   void answer(String call, Object? json) => on(call, (_) => json);
 
@@ -99,7 +119,7 @@ class FakeServer implements HttpClientAdapter {
   });
 
   WebSocketChannel open(Uri url) {
-    final socket = FakeSocket(isOffline: isOffline);
+    final socket = FakeSocket(isOffline: isOffline, isSilent: isSilent);
     sockets.add(socket);
     return socket;
   }
@@ -149,6 +169,24 @@ class FakeServer implements HttpClientAdapter {
           'details': e.details ?? <String, dynamic>{},
         },
       });
+    } on FakePage catch (e) {
+      if (e.isEmpty) return ResponseBody.fromString('', e.status);
+      if (e.isJson) {
+        return _json(e.status, {
+          'status': 'error',
+          'code': e.status,
+          'message': 'Application not found',
+        });
+      }
+      return ResponseBody.fromString(
+        '<!doctype html><title>Not ours</title>',
+        e.status,
+        headers: {
+          Headers.contentTypeHeader: ['text/html; charset=utf-8'],
+        },
+      );
+    } on LostAnswer {
+      throw const HttpException('Connection closed before full header');
     }
   }
 
@@ -189,9 +227,12 @@ Json sessionJson({String me = 'ayse'}) => {
 
 /// One live connection, seen from the server.
 class FakeSocket with StreamChannelMixin<dynamic> implements WebSocketChannel {
-  FakeSocket({bool isOffline = false}) : _isOffline = isOffline;
+  FakeSocket({bool isOffline = false, bool isSilent = false})
+    : _isOffline = isOffline,
+      _isSilent = isSilent;
 
   final bool _isOffline;
+  final bool _isSilent;
   final _toApp = StreamController<dynamic>();
 
   /// What the app sent.
@@ -231,7 +272,7 @@ class FakeSocket with StreamChannelMixin<dynamic> implements WebSocketChannel {
 
   void _hear(Json message) {
     heard.add(message);
-    if (message['type'] == 'auth') say({'type': 'ready'});
+    if (message['type'] == 'auth' && !_isSilent) say({'type': 'ready'});
   }
 }
 

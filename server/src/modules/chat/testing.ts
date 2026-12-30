@@ -39,7 +39,6 @@ export async function joinLater(
     userId: person.id,
     displayName: name,
     role,
-    shareWith: 'all',
     mode: 'precise',
   });
   await kit.settle();

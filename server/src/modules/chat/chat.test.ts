@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
+import { AppError } from '../../core/errors.ts';
 import type { Json } from '../../testing/client.ts';
 import { createKit } from '../../testing/kit.ts';
 import { conversation, joinLater, leave, openWith, read, say, text } from './testing.ts';
@@ -318,6 +319,29 @@ describe('private conversations', () => {
     const { ayse } = await kit.family({ members: { ayse: 'owner' } });
     await ayse.patch(`/conversations/${ayse.familyId}`, { blocked: true }).fails('invalid_request');
   });
+});
+
+test('whoever we have suspended reads everything, but cannot write', async () => {
+  const { ayse, kemal } = await kit.family({ members: { ayse: 'owner', kemal: 'adult' } });
+  const family = ayse.familyId;
+  const path = `/conversations/${family}/messages`;
+  const written = text('Selam');
+  await kemal.post(path, written);
+  Object.assign(kit.ctx.access, {
+    requireNotSuspended: (me: { id: string }) => {
+      if (me.id === kemal.id) throw new AppError('forbidden');
+    },
+  });
+  kit.clear();
+
+  await kemal.post(path, text('Yine ben')).fails('forbidden');
+  await kemal.screen.say({ type: 'typing', conversationId: family });
+  await say(ayse, family, 'Merhaba');
+
+  expect(kit.events(ayse, 'chat.typing')).toEqual([]);
+  expect(await read(kemal, family)).toEqual(['Selam', 'Merhaba']);
+  // The answer to an earlier message got lost, so the phone sends it again.
+  expect(await kemal.post(path, written)).toMatchObject({ body: 'Selam' });
 });
 
 describe('coming and going', () => {
