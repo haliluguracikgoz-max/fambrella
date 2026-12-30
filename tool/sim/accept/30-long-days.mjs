@@ -106,7 +106,9 @@ export default feature(30, 'Long days', ({ also }) => {
 
     await world.until('21:30');
     ayse.network.back();
-    await now('Ayşe has landed. She reads how it ended, and nothing rings', { ayse: ['sos.end: Nermin güvende', 'dose.taken: Nermin'] });
+    await now('Ayşe has landed. She reads how it ended, and nothing rings', {
+      ayse: ['sos.end: Nermin güvende', 'dose.taken: Nermin', '? safety.battery: Nermin'], // whether 12 % at four o'clock is still news stands nowhere
+    });
     assert.deepEqual(await running(ayse), []);
   }, { within: '8 min' });
 
@@ -168,7 +170,7 @@ export default feature(30, 'Long days', ({ also }) => {
     await now('Ayşe writes to those who are left', { can: ['chat.message: özledim'], kemal: ['chat.message: özledim'] });
     await zeynep.join((await ayse.invite('child')).code, { mode: ({ id: member }) => (member === ayse.id ? 'approximate' : 'precise') });
     await now('She comes back, and her mother sees only roughly where she is', {
-      ayse: ['member.joined: Zeynep', 'sharing.approximate: Zeynep'], can: ['member.joined: Zeynep'], kemal: ['member.joined: Zeynep'],
+      ayse: ['member.joined: Zeynep', 'share.limited: Zeynep'], can: ['member.joined: Zeynep'], kemal: ['member.joined: Zeynep'],
     });
     assert.ok(!JSON.stringify(await everythingOf(zeynep, world)).includes('özledim'), 'she reads what was written while she was away');
     await zeynep.phone.goTo(AT.library);
@@ -228,7 +230,7 @@ export default feature(30, 'Long days', ({ also }) => {
     await kemal.phone.batteryAt(11);
     await write(ayse, 'Can, telefon bulundu mu?');
     await now('The battery of her father is low, and Ayşe writes to her family', {
-      elif: ['battery.low: Kemal', 'battery.low: Kemal'], can: ['chat.message: bulundu'], mehmet: ['chat.message: bulundu'],
+      elif: ['safety.battery: Kemal', 'safety.battery: Kemal'], can: ['chat.message: bulundu'], mehmet: ['chat.message: bulundu'],
     });
     const isClean = ({ app, phone }, ...others) => {
       const seen = JSON.stringify([phone.config, phone.envelopes.all(), app.seen]);
@@ -241,6 +243,10 @@ export default feature(30, 'Long days', ({ also }) => {
     assert.equal((await found.app.ask('GET', '/me')).status, 401);
     await now('It is back. Can signs in without looking who still was', { can: ['device.added: Pixel 9'] });
     isClean(again, elif, kemal);
+    const [own] = elif.handsets; // for a while the found phone said where she was
+    await own.phone.configured(({ tracking }) => tracking.enabled, { what: 'that it says again where Elif is' });
+    await own.phone.goTo(AT.library);
+    await soon(async () => near((await kemal.locates(elif)).point, AT.library));
     await kemal.phone.sos();
     await now('Kemal needs help: only the phone of Elif rings', { elif: ['! sos.start: Kemal'] });
     await mehmet.phone.sos();
