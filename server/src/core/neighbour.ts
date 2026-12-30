@@ -73,8 +73,9 @@ export function createNeighbour(ctx: { db: Db; url: string; log: Logger }, pace 
   let answered = () => {};
   let timer: NodeJS.Timeout | undefined;
 
+  const isRunning = () => state === 'running';
   /** What we did not hear we cannot know, so without an ear there may be somebody. */
-  const isThere = () => state === 'running' && (others.size > 0 || ear === null);
+  const isThere = () => isRunning() && (others.size > 0 || ear === null);
 
   const say = async (type: string, news: unknown = {}): Promise<boolean> => {
     const text = JSON.stringify({ from: me, type, news } satisfies Message);
@@ -119,7 +120,8 @@ export function createNeighbour(ctx: { db: Db; url: string; log: Logger }, pace 
     if (type !== 'here') await call(type, news);
   };
 
-  const listen = async (): Promise<void> => {
+  /** False when there is no way at the moment. */
+  const listen = async (): Promise<boolean> => {
     const client = new pg.Client({
       connectionString: ctx.url,
       keepAlive: true,
@@ -130,24 +132,27 @@ export function createNeighbour(ctx: { db: Db; url: string; log: Logger }, pace 
     );
     client.on('notification', ({ payload = '' }) => void hear(payload));
     client.on('end', () => {
-      if (ear === client) {
-        ear = null;
-        void listenAgain();
-      }
+      if (ear !== client) return;
+      ear = null;
+      void listenAgain();
     });
-    await client.connect();
-    await client.query(`listen ${CHANNEL}`);
-    if (state === 'over') return client.end();
-    ear = client;
+    try {
+      await client.connect();
+      await client.query(`listen ${CHANNEL}`);
+    } catch (error) {
+      log.warn({ err: error }, 'no news of another server possible');
+      return false;
+    }
+    if (isRunning()) ear = client;
+    else await client.end();
+    return true;
   };
   const listenAgain = async (): Promise<void> => {
-    while (state === 'running' && ear === null) {
+    do {
       await sleep(1000, undefined, { ref: false });
-      await listen().catch((error: unknown) =>
-        log.warn({ err: error }, 'no news of another server possible'),
-      );
-    }
-    if (state !== 'running') return;
+      if (!isRunning()) return;
+    } while (!(await listen()));
+    if (!isRunning()) return;
     await sayQuietly('here');
     await call('missed', {});
   };
@@ -175,10 +180,7 @@ export function createNeighbour(ctx: { db: Db; url: string; log: Logger }, pace 
       state = 'running';
       timer = setInterval(tick, pace.sayMs);
       timer.unref();
-      try {
-        await listen();
-      } catch (error) {
-        log.warn({ err: error }, 'no news of another server possible');
+      if (!(await listen())) {
         void listenAgain();
         return;
       }
@@ -189,10 +191,10 @@ export function createNeighbour(ctx: { db: Db; url: string; log: Logger }, pace 
       await Promise.race([answer, sleep(pace.answerMs)]);
     },
     async stop() {
-      if (state !== 'running') return;
+      if (!isRunning()) return;
       clearInterval(timer);
-      await sayQuietly('gone');
       state = 'over';
+      await sayQuietly('gone');
       await ear?.end();
     },
   };

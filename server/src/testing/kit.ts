@@ -85,7 +85,7 @@ export interface Kit {
    * A new version starts while the old one still runs, as at every deployment. Requests go to the new one from now on;
    * phones and open apps that are connected stay with the old one, until it `leaves` or they come back by themselves.
    */
-  update(): Promise<{ old: Server; leaves(): Promise<void> }>;
+  update(): Promise<{ old: Server; leaves: () => Promise<void> }>;
   /** The database as it is now. */
   backup(): Promise<Backup>;
   /** The database is lost. A new server runs on this old one, with the files as they are now, and no phone comes back. */
