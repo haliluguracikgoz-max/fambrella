@@ -40,7 +40,7 @@ const trial = (k, { waits = false, once = false } = {}) => {
   const w = words(k.lang), fits = roomy(k, 1.6), high = roomy(k) ? (k.scale > 1.15 ? 220 : 260) : 148;
   return `${umbrella(k, { count: 3, lit: 1, edge: high, lean: 0.4, faces: ['', { who: once ? 'zeynep' : 'ayse', bare: !roomy(k) }, ''], size: roomy(k) ? 72 : 48 })}${k.statusbar('14:05', { light: true })}
     <div class="on-cloth">${k.iconButton('x')}</div>
-    <div class="page"><div class="scroll" style="padding-top:${high + 8}px">${waits ? head(w(once ? 'approveTitle' : 'pendingTitle'), w(once ? 'approveTrial' : 'pendingTrial')) : `${head(w('trialTitle', { date: 'end' }), w(once ? 'onceTrial' : 'trialLine'))}${printed(k, w, { today: true, once }, fits)}`}</div>${waits ? wayOut(k, w, once && 'approve') : offer(k, w, { today: true, once, fits })}</div>${k.gesture()}`;
+    <div class="page"><div class="scroll" style="padding-top:${high + 8}px">${waits ? head(w(once ? 'approveTitle' : 'pendingTitle'), w(once ? 'approveTrial' : 'pendingTrial')) : `${head(w('trialTitle', { date: 'end' }), `${w(once ? 'onceTrial' : 'trialLine')} ${w('without')}`)}${printed(k, w, { today: true, once }, fits)}`}</div>${waits ? wayOut(k, w, once && 'approve') : offer(k, w, { today: true, once, fits })}</div>${k.gesture()}`;
 };
 
 /** Afterwards. No X: it is where the app begins. SOS and the way to my data, to help and out stay open. */
@@ -49,7 +49,7 @@ const ended = (k, { alarms = true, over = 'trialOver', waits = '', once = false 
   const emergency = alarms ? '<a class="ring-sos label" data-tap>SOS</a>' : `<a class="ring-sos" data-tap style="align-content:center;gap:0;font:700 13px/14px Figtree">${k.icon('phone', { size: 18, fill: true })}112</a>`;
   return `${rolledUp()}${k.statusbar('14:05', { light: true })}
     <div class="page" style="padding-top:60px"><div class="bar" style="padding-inline-end:20px">${k.iconButton('gearSix')}<span style="flex:1"></span>${emergency}</div>
-    <div class="scroll">${head(waits ? w(`${waits}Title`) : w('offTitle'), waits ? w(`${waits}Line`) : w(over, { date: 'end' }))}
+    <div class="scroll">${head(waits ? w(`${waits}Title`) : w('offTitle'), waits ? w(`${waits}Line`) : `${w(over, { date: 'end' })} ${w(once ? 'onceBig' : 'bigLine')}`)}
       <div style="padding-top:24px">${k.points([['pause', w('stopped')], alarms ? ['siren', w('sosWorks')] : ['siren', w('sosClosed')]])}</div>${waits ? '' : printed(k, w, { once }, fits)}</div>
     ${waits ? wayOut(k, w, waits) : offer(k, w, { once, fits })}</div>${k.gesture()}`;
 };
@@ -62,8 +62,9 @@ const simple = (k, { once = false } = {}) => {
     <div class="rootbar has-actions" style="flex:none"><h1 class="title grow">${w('off')}</h1>${k.iconButton('gearSix', { colour: 'var(--ink-soft)' })}</div>
     <div class="scroll" style="padding:8px 20px 0"><p class="heading" style="font-weight:500;padding-bottom:20px;text-wrap:balance">${w(once ? 'onceBig' : 'bigLine')}</p>
       ${tile('umbrella', w(once ? 'buy' : 'subscribe'), w(once ? 'oncePrice' : 'perYear', { price: w.price }), 'first')}
-      <p class="body soft" style="padding-top:16px;text-wrap:balance">${once ? `${w('onceRenews')} ${w('parent')}` : w('bigNote')}</p></div>
-    <div class="bottom" style="padding-bottom:36px">${tile('siren', w('help'), w('hold'), 'sos')}</div></div>${k.gesture()}`;
+      <p class="body soft" style="padding-top:16px;text-wrap:balance">${once ? `${w('onceRenews')} ${w('parent')}` : w('bigNote')} ${w('without')}</p>
+      <div class="body" style="display:flex;gap:24px;line-height:48px;font-weight:600;color:var(--ink-soft)"><a data-tap>${w('terms')}</a><a data-tap>${w('privacy')}</a></div></div>
+    <div class="bottom" style="padding-bottom:36px">${tile('siren', w('help'), w('holdShort'), 'sos')}</div></div>${k.gesture()}`;
 };
 
 /** Paid: when it renews, for whom it counts, and the way to end it. */

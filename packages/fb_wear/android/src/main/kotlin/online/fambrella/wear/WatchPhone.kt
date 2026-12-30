@@ -39,7 +39,8 @@ internal class WatchPhone(
     private val photos = PhotoPost(core, watches)
     private val alerts = AlertPost(core, watches, clock)
     private val sos = WatchSos(core)
-    private val requests = Requests(context, core, summary, alerts, sos, Opener(context, core), clock)
+    private val ok = WatchOk(core, clock)
+    private val requests = Requests(context, core, summary, alerts, sos, ok, Opener(context, core), clock)
 
     /** The summary may have changed. */
     private val news = Channel<Unit>(Channel.CONFLATED)
@@ -56,6 +57,7 @@ internal class WatchPhone(
         core.onClear {
             alerts.forget()
             sos.forget()
+            ok.forget()
         }
         follow(core.notifier.over) { tag -> inOrder("end") { alerts.over(tag) } }
         follow(core.envelopes) { envelope ->

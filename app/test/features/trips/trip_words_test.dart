@@ -282,10 +282,18 @@ void main() {
       );
       expect(
         seen(tripJson(status: 'ended', endedBy: 'time', ended: minute * 16)),
-        'Mehmet | Yolculuk 09:25 olunca kapandı, varış görülmedi / '
-        'Mehmet | The trip closed at 09:25, no arrival seen',
+        'Mehmet | Yolculuk kapandı, varış görülmedi: 09:25 / '
+        'Mehmet | Trip closed, no arrival seen: 09:25',
       );
     });
+  });
+
+  testData('a line begins with a capital, whatever stands first', (time, app) {
+    final trip = Trip.fromJson(tripJson(remaining: 900));
+    final words = FbFormat(
+      FbLanguage.de,
+    ).trip(trip, family.member(trip.memberId)!, seenAt: shotTime);
+    expect(plain(words.line!), startsWith('Noch 900 m · '));
   });
 
   group('whoever is on the way reads', () {

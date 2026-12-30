@@ -22,7 +22,7 @@
   "placesChoose": "Aquí mismo",
   "placesImHere": "Estoy aquí",
   "placesNoPosition": "No encontramos tu ubicación. Inténtalo de nuevo en un momento.",
-  "placesMapFailed": "El mapa no se cargó, «Estoy aquí» sigue funcionando",
+  "placesMapFailed": "El mapa no se cargó: usa «Estoy aquí»",
   "placesNobodyHere": "Ahora mismo no hay nadie",
   "placesOneHere": "{name} está aquí",
   "placesTwoHere": "{names} están aquí",

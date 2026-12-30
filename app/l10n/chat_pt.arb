@@ -7,6 +7,7 @@
   "chatVoice": "Áudio, {length}",
   "chatDeleted": "Esta mensagem foi apagada",
   "chatDeletedByMe": "Você apagou esta mensagem",
+  "chatRemoved": "Esta mensagem foi removida",
   "chatMuted": "Sem notificações",
   "chatTyping": "Digitando…",
   "chatTypingName": "{name} está digitando…",
