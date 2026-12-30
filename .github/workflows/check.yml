@@ -41,12 +41,51 @@ jobs:
         if: success() || failure()
         run: npm test
         working-directory: server
+      # Only where branches come together: until the first release the slices leave the migration alone.
+      - name: First migration matches the tables
+        if: (success() || failure()) && github.ref == 'refs/heads/main'
+        run: node scripts/db.ts migration && git diff --exit-code --stat drizzle/0000_first.sql
+        working-directory: server
       - name: Virtual phones
         if: success() || failure()
         run: node --test tool/sim/test/*.test.mjs
       - name: Store texts
         if: success() || failure()
         run: node store/tool/listing.mjs check
+
+  # The real server with its database, and virtual phones that know it only from docs/.
+  family:
+    if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/family')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+        working-directory: server
+      - name: Every feature from the outside
+        run: node tool/sim/accept.mjs --servers 4 --trace
+
+  # 200 families that are all on their way, and then more until something gives way. Only when somebody asks for it.
+  load:
+    if: endsWith(github.ref, '/load')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+        working-directory: server
+      - name: Many families at once
+        run: node tool/sim/load.mjs
 
   app:
     if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/app') || endsWith(github.ref, '/all')
@@ -82,6 +121,14 @@ jobs:
       - name: Tests
         if: success() || failure()
         run: flutter test --no-pub --timeout 90s --reporter expanded
+        working-directory: app
+      - name: Tests with every switch off
+        if: success() || failure()
+        run: >
+          flutter test --no-pub --timeout 90s --reporter expanded
+          --dart-define=FB_HEALTH=false --dart-define=FB_SEND_SMS=false
+          --dart-define=FB_SPECIAL_USE=false --dart-define=FB_PLUS=false
+          test/app/switches_test.dart
         working-directory: app
       - name: Phone packages
         if: success() || failure()

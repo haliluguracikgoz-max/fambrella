@@ -1,14 +1,14 @@
-import { index, pgTable, smallint, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { index, integer, pgTable, smallint, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { at, id } from '../columns.ts';
 import { devices } from './devices.ts';
 import { users } from './users.ts';
 
-/** Sign-in codes. Only a keyed hash of the code is stored. */
+/** Sign-in codes. Anybody can ask for one, so neither the code nor the address is stored, only a keyed hash of each. */
 export const otpCodes = pgTable(
   'otp_codes',
   {
     id: id(),
-    email: text('email').notNull(),
+    emailHash: text('email_hash').notNull(),
     codeHash: text('code_hash').notNull(),
     attempts: smallint('attempts').notNull().default(0),
     createdAt: at('created_at').notNull(),
@@ -16,10 +16,11 @@ export const otpCodes = pgTable(
     usedAt: at('used_at'),
   },
   (t) => [
-    index('otp_codes_email_idx').on(t.email, t.createdAt.desc()),
+    index('otp_codes_email_idx').on(t.emailHash, t.createdAt.desc()),
     index('otp_codes_expires_idx').on(t.expiresAt),
   ],
 );
+export type OtpCode = typeof otpCodes.$inferSelect;
 
 export const sessions = pgTable(
   'sessions',
@@ -33,14 +34,17 @@ export const sessions = pgTable(
       .references(() => devices.id, { onDelete: 'cascade' }),
     createdAt: at('created_at').notNull(),
     lastUsedAt: at('last_used_at').notNull(),
+    /** How often it was renewed. */
+    renewals: integer('renewals').notNull().default(0),
     revokedAt: at('revoked_at'),
   },
   (t) => [index('sessions_user_idx').on(t.userId), index('sessions_device_idx').on(t.deviceId)],
 );
 
 /**
- * A chain per session. A token is used once and replaced by its successor. Presenting a used token again is
- * fine while the successor is unused (the answer was lost on the way); afterwards it ends the session.
+ * The keys that renew a session, one after the other. Presenting one gives the next. When that answer is lost on the
+ * way the same key works again, so there can be several of the same number, until one of them is used. See
+ * `modules/auth/tokens.ts`.
  */
 export const refreshTokens = pgTable(
   'refresh_tokens',
@@ -50,11 +54,10 @@ export const refreshTokens = pgTable(
       .notNull()
       .references(() => sessions.id, { onDelete: 'cascade' }),
     tokenHash: text('token_hash').notNull(),
+    /** Which renewal it is for: 1 is the first. */
+    number: integer('number').notNull(),
     createdAt: at('created_at').notNull(),
     usedAt: at('used_at'),
-    successorId: uuid('successor_id'),
-    /** Set when a newer successor was handed out instead of this one. */
-    droppedAt: at('dropped_at'),
   },
   (t) => [
     uniqueIndex('refresh_tokens_hash_key').on(t.tokenHash),

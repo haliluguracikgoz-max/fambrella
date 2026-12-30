@@ -58,7 +58,8 @@ class FbTextField extends StatefulWidget {
   final int? maxLines;
   final int? maxLength;
 
-  /// E-mail addresses, phone numbers and codes stay left to right in Arabic.
+  /// Only for what neither the language nor the keyboard tells. E-mail addresses, phone
+  /// numbers and codes stay left to right in Arabic by themselves.
   final TextDirection? textDirection;
 
   /// When there is no visible [label].
@@ -69,6 +70,14 @@ class FbTextField extends StatefulWidget {
 }
 
 class _FbTextFieldState extends State<FbTextField> {
+  static const _typed = [
+    TextInputType.emailAddress,
+    TextInputType.phone,
+    TextInputType.url,
+    TextInputType.number,
+    TextInputType.visiblePassword,
+  ];
+
   FocusNode? _ownFocus;
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
 
@@ -84,6 +93,9 @@ class _FbTextFieldState extends State<FbTextField> {
     final t = context.type;
     final error = widget.error;
     final note = error ?? widget.helper;
+    final direction =
+        widget.textDirection ??
+        (_typed.contains(widget.keyboardType) ? TextDirection.ltr : null);
     final field = TextField(
       controller: widget.controller,
       focusNode: _focus,
@@ -99,10 +111,8 @@ class _FbTextFieldState extends State<FbTextField> {
       minLines: widget.minLines,
       maxLines: widget.maxLines,
       maxLength: widget.maxLength,
-      textDirection: widget.textDirection,
-      textAlign: widget.textDirection == null
-          ? TextAlign.start
-          : Directionality.of(context) == widget.textDirection
+      textDirection: direction,
+      textAlign: direction == null || direction == Directionality.of(context)
           ? TextAlign.start
           : TextAlign.end,
       buildCounter:
@@ -248,7 +258,8 @@ class _FbSearchFieldState extends State<FbSearchField> {
 
 /// The six boxes of a sign-in or join code. Reads left to right in every language and
 /// fills itself from the keyboard's suggestion. Whoever comes back from the mail with a
-/// copy can paste it as a whole: the code is found in it.
+/// copy can paste it as a whole: the code is found in it. The page says below what is
+/// wrong and what helps.
 class FbCodeField extends StatefulWidget {
   const FbCodeField({
     required this.onCompleted,
@@ -256,7 +267,7 @@ class FbCodeField extends StatefulWidget {
     this.controller,
     this.length = 6,
     this.letters = false,
-    this.error,
+    this.isWrong = false,
     this.enabled = true,
     this.autofocus = true,
     super.key,
@@ -269,7 +280,9 @@ class FbCodeField extends StatefulWidget {
 
   /// Join codes have letters too; sign-in codes are digits only.
   final bool letters;
-  final String? error;
+
+  /// The last code was refused: outlines the boxes.
+  final bool isWrong;
 
   /// While the code is being checked nothing changes in the boxes. The keyboard stays,
   /// because a second try may follow.
@@ -368,8 +381,6 @@ class _FbCodeFieldState extends State<FbCodeField> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final t = context.type;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -396,7 +407,7 @@ class _FbCodeFieldState extends State<FbCodeField> {
                                   (i == text.length ||
                                       i == widget.length - 1 &&
                                           text.length == widget.length),
-                              error: widget.error != null,
+                              isWrong: widget.isWrong,
                             ),
                           ),
                         ],
@@ -437,13 +448,6 @@ class _FbCodeFieldState extends State<FbCodeField> {
             ],
           ),
         ),
-        if (widget.error != null) ...[
-          const SizedBox(height: 10),
-          Semantics(
-            liveRegion: true,
-            child: Text(widget.error!, style: t.caption.tinted(c.sosText)),
-          ),
-        ],
         if (_canPaste && widget.enabled) ...[
           const SizedBox(height: 10),
           Align(
@@ -464,12 +468,12 @@ class _CodeBox extends StatelessWidget {
   const _CodeBox({
     required this.char,
     required this.active,
-    required this.error,
+    required this.isWrong,
   });
 
   final String? char;
   final bool active;
-  final bool error;
+  final bool isWrong;
 
   @override
   Widget build(BuildContext context) {
@@ -482,19 +486,23 @@ class _CodeBox extends StatelessWidget {
         color: c.card,
         borderRadius: FbRadius.fieldAll,
         border: Border.all(
-          color: error
+          color: isWrong
               ? c.sosText
               : active
               ? c.rain
               : c.line,
-          width: active || error ? 2 : 1,
+          width: active || isWrong ? 2 : 1,
         ),
       ),
-      child: Text(
-        char ?? '',
-        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
-        style: context.type.title.tabular,
-      ),
+      child: active && char == null
+          ? SizedBox(width: 2, height: 28, child: ColoredBox(color: c.rain))
+          : Text(
+              char ?? '',
+              textScaler: MediaQuery.textScalerOf(
+                context,
+              ).clamp(maxScaleFactor: 1.3),
+              style: context.type.title.tabular,
+            ),
     );
   }
 }

@@ -2,10 +2,10 @@ import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-/// A sentence with links in it: `By continuing you accept the <terms>terms</terms>.`
+/// A sentence with links in it: `By starting you accept the <terms>Terms of Use</terms>.`
 /// The translation decides where they stand.
 class LinkedText extends StatefulWidget {
-  const LinkedText(this.text, {required this.links, this.style, super.key});
+  const LinkedText(this.text, {this.links = const {}, this.style, super.key});
 
   final String text;
 
@@ -20,10 +20,12 @@ class LinkedText extends StatefulWidget {
 class _LinkedTextState extends State<LinkedText> {
   static final _link = RegExp(r'<(\w+)>(.*?)</\1>');
 
-  late final _taps = {
-    for (final name in widget.links.keys)
-      name: TapGestureRecognizer()..onTap = () => widget.links[name]!(),
-  };
+  final _taps = <String, TapGestureRecognizer>{};
+
+  TapGestureRecognizer _tapOn(String name) => _taps.putIfAbsent(
+    name,
+    () => TapGestureRecognizer()..onTap = () => widget.links[name]?.call(),
+  );
 
   @override
   void dispose() {
@@ -43,7 +45,7 @@ class _LinkedTextState extends State<LinkedText> {
         ..add(
           TextSpan(
             text: match[2],
-            recognizer: _taps[match[1]],
+            recognizer: _tapOn(match[1]!),
             style: TextStyle(
               color: context.colors.rain,
               fontWeight: FontWeight.w600,
@@ -54,5 +56,45 @@ class _LinkedTextState extends State<LinkedText> {
     }
     spans.add(TextSpan(text: widget.text.substring(end)));
     return Text.rich(TextSpan(children: spans), style: widget.style);
+  }
+}
+
+/// The one line below a field. With a single link the whole line can be pressed, because
+/// a word is too small for many fingers.
+class LinkedLine extends StatelessWidget {
+  const LinkedLine(this.text, {this.links = const {}, this.color, super.key});
+
+  final String text;
+  final Map<String, VoidCallback> links;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: FbSize.touch),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
+        child: LinkedText(
+          text,
+          links: links,
+          style: context.type.body.tabular.tinted(
+            color ?? context.colors.inkSoft,
+          ),
+        ),
+      ),
+    );
+    return Semantics(
+      container: true,
+      liveRegion: links.isNotEmpty || color != null,
+      child: links.length == 1
+          ? GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: links.values.single,
+              child: line,
+            )
+          : line,
+    );
   }
 }

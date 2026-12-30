@@ -83,17 +83,28 @@ internal class PhoneState(private val app: Context) : DeviceInfo {
     /** True when Android sets the clock by itself. */
     fun automaticTime(): Boolean = Settings.Global.getInt(app.contentResolver, Settings.Global.AUTO_TIME, 1) == 1
 
+    /** How the last process of this app ended. Null when Android does not say. */
+    private val exit: ApplicationExitInfo? by lazy {
+        if (Build.VERSION.SDK_INT < 30) return@lazy null
+        val manager = app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        runCatching { manager.getHistoricalProcessExitReasons(null, 0, 1).firstOrNull() }.getOrNull()
+    }
+
+    /** When the person has ended the app in Android's list of active apps. Null when the last process ended otherwise. */
+    fun stoppedInListAt(): Long? = exit?.takeIf {
+        Build.VERSION.SDK_INT >= 33 && it.reason == ApplicationExitInfo.REASON_USER_REQUESTED && isStopButton(it.description)
+    }?.timestamp
+
     /** Why the last process of this app ended, for the diary. Null when Android does not say. */
     fun lastExit(): String? {
         if (Build.VERSION.SDK_INT < 30) return null
-        val manager = app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        val info = runCatching { manager.getHistoricalProcessExitReasons(null, 0, 1).firstOrNull() }.getOrNull() ?: return null
+        val info = exit ?: return null
         return when (info.reason) {
             ApplicationExitInfo.REASON_ANR -> "not responding"
             ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE -> "crash"
             ApplicationExitInfo.REASON_LOW_MEMORY -> "low memory"
             ApplicationExitInfo.REASON_SIGNALED -> "signal ${info.status}"
-            ApplicationExitInfo.REASON_USER_REQUESTED -> "ended by the person"
+            ApplicationExitInfo.REASON_USER_REQUESTED -> if (stoppedInListAt() != null) "stopped by the person" else "on request"
             ApplicationExitInfo.REASON_USER_STOPPED -> "user stopped"
             ApplicationExitInfo.REASON_PERMISSION_CHANGE -> "permission changed"
             ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "too much battery"
@@ -133,6 +144,13 @@ internal class PhoneState(private val app: Context) : DeviceInfo {
         }
     }
 }
+
+/**
+ * Whether Android means the button "Stop" in its list of active apps. It gives the same reason for an update, for wiping
+ * the app away on some phones and more, and a safety app that stays silent by mistake is the worse fault: so only its
+ * own words for this button count.
+ */
+internal fun isStopButton(words: String?): Boolean = words != null && ("STOP APP" in words || "fully stop" in words)
 
 /** Knows whether a screen of the app is visible, and which one is on top. Create it on the main thread. */
 internal class Screens(app: Context) {

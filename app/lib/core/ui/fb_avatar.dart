@@ -270,12 +270,13 @@ class _NotchedCircle extends CustomClipper<Path> {
       badge != oldClipper.badge || textDirection != oldClipper.textDirection;
 }
 
-/// A few people in little space, for example who takes part in an appointment.
+/// A few people in little space, for example who takes part in an appointment. The last
+/// circle counts whoever has no place.
 class FbAvatarStack extends StatelessWidget {
   const FbAvatarStack({
     required this.people,
     this.size = 28,
-    this.max = 4,
+    this.max = 5,
     super.key,
   });
 
@@ -287,68 +288,103 @@ class FbAvatarStack extends StatelessWidget {
   Widget build(BuildContext context) {
     final shown = people.length > max ? people.take(max - 1).toList() : people;
     final more = people.length - shown.length;
-    final step = size * 0.76;
+    final step = size * _step;
+    final faces = [
+      for (final person in shown)
+        FbAvatar(
+          name: person.name,
+          colorIndex: person.colorIndex,
+          photoUrl: person.photoUrl,
+          size: size,
+        ),
+      if (more > 0) FbMoreFaces(more, size: size),
+    ];
     return ExcludeSemantics(
       child: SizedBox(
-        width: size + step * (shown.length + (more > 0 ? 1 : 0) - 1),
+        width: size + step * (faces.length - 1),
         height: size,
         child: Stack(
           children: [
-            for (final (i, person) in shown.indexed)
+            for (final (i, face) in faces.indexed)
               PositionedDirectional(
                 start: i * step,
-                child: _Ringed(
-                  size: size,
-                  child: FbAvatar(
-                    name: person.name,
-                    colorIndex: person.colorIndex,
-                    photoUrl: person.photoUrl,
-                    size: size - 3,
-                  ),
-                ),
-              ),
-            if (more > 0)
-              PositionedDirectional(
-                start: shown.length * step,
-                child: _Ringed(
-                  size: size,
-                  child: ColoredBox(
-                    color: context.colors.line,
-                    child: Center(
-                      child: Text(
-                        '+$more',
-                        textScaler: TextScaler.noScaling,
-                        style: context.type.caption.tabular.copyWith(
-                          fontSize: size * 0.4,
-                          height: 1,
+                child: i == faces.length - 1
+                    ? face
+                    : ClipPath(
+                        clipper: _BehindTheNext(
+                          step: step,
+                          textDirection: Directionality.of(context),
                         ),
+                        child: face,
                       ),
-                    ),
-                  ),
-                ),
               ),
           ],
         ),
       ),
     );
   }
+
+  /// From one face to the next, as a part of their size.
+  static const _step = 0.76;
 }
 
-class _Ringed extends StatelessWidget {
-  const _Ringed({required this.size, required this.child});
+/// Makes room for the next face and a gap around it, on whatever they lie.
+class _BehindTheNext extends CustomClipper<Path> {
+  const _BehindTheNext({required this.step, required this.textDirection});
 
+  final double step;
+  final TextDirection textDirection;
+
+  static const _gap = 1.5;
+
+  @override
+  Path getClip(Size size) {
+    final toNext = textDirection == TextDirection.ltr ? step : -step;
+    return Path.combine(
+      PathOperation.difference,
+      Path()..addRect(Offset.zero & size),
+      Path()..addOval(
+        Rect.fromCircle(
+          center: size.center(Offset(toNext, 0)),
+          radius: size.width / 2 + _gap,
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldReclip(_BehindTheNext old) =>
+      step != old.step || textDirection != old.textDirection;
+}
+
+/// "+7": the last circle of a row or an arc of faces, as large as the others.
+class FbMoreFaces extends StatelessWidget {
+  const FbMoreFaces(this.count, {this.size = 44, super.key});
+
+  final int count;
   final double size;
-  final Widget child;
 
   @override
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
-    padding: const EdgeInsets.all(1.5),
+    alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: Theme.of(context).scaffoldBackgroundColor,
       shape: BoxShape.circle,
+      color: context.colors.isDark
+          ? const Color(0xFF33405C)
+          : const Color(0xFFDEE3ED),
     ),
-    child: ClipOval(child: child),
+    // The plus stands before the number in Arabic as well.
+    child: Text(
+      '+$count',
+      textDirection: TextDirection.ltr,
+      textScaler: TextScaler.noScaling,
+      style: context.type.label.tabular.copyWith(
+        fontSize: size * 0.36,
+        height: 1,
+        letterSpacing: -0.02 * size * 0.36,
+      ),
+    ),
   );
 }
