@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { and, eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
+import { notifications } from '../../db/schema/index.ts';
 import { createKit } from '../../testing/kit.ts';
 import { stories } from './testing.ts';
 
@@ -253,6 +255,73 @@ describe('an answer', () => {
     });
 
     expect(reads(ayse)).toEqual(['Nermin iyi | “Mutfaktaydım, duymadım”']);
+  });
+
+  test('may be followed by a few words, which make no second sound', async () => {
+    const { ayse, nermin, kemal } = await home();
+    const { id } = await ask(ayse, nermin);
+    await kit.clock.advance('11m');
+    await kemal.phone.offline();
+    kit.clear();
+    const say = (note?: string) => nermin.post(`/checkins/${id}/answer`, { answer: 'ok', note });
+
+    await say();
+    await kit.clock.advance('1m');
+    await say('Mutfaktaydım, duymadım');
+    await say('Mutfaktaydım, duymadım');
+
+    expect(reads(ayse)).toEqual(['Nermin iyi | “İyiyim” dedi', 'Nermin iyi | “Mutfaktaydım, duymadım”']);
+    const [answer, words] = kit.pushes(ayse).map((push) => push.notify);
+    expect(answer).toMatchObject({ sound: 'default', tag: `checkin:${id}:news` });
+    expect(words).toMatchObject({ sound: 'none', tag: `checkin:${id}:news` });
+    // Kemal, who was told as well, has heard nothing yet: his phone was away.
+    await kemal.phone.online();
+    expect(kit.pushes(kemal).map((push) => push.notify)).toMatchObject([
+      { title: 'Nermin iyi', body: '“Mutfaktaydım, duymadım”', sound: 'default' },
+    ]);
+    const answered = { state: 'ok', answeredAt: at('09:12'), answerNote: 'Mutfaktaydım, duymadım' };
+    expect(await ayse.get(`/checkins/${id}`)).toMatchObject(answered);
+    for (const one of [ayse, nermin, kemal]) {
+      expect(await feed(one, 'checkin.ok')).toMatchObject([{ data: { note: 'Mutfaktaydım, duymadım' } }]);
+    }
+    // And one line in the list of the app, not two.
+    const listed = await kit.ctx.db
+      .select()
+      .from(notifications)
+      .where(and(eq(notifications.memberId, ayse.id), eq(notifications.type, 'checkin.over')));
+    expect(listed).toHaveLength(1);
+
+    // Much later they would only surprise.
+    await kit.clock.advance('61m');
+    kit.clear();
+    await say('Şimdi pazardayım');
+    expect(kit.pushes(ayse)).toEqual([]);
+    expect(await ayse.get(`/checkins/${id}`)).toMatchObject(answered);
+  });
+
+  test('that waited in the phone keeps its time, also with words', async () => {
+    const { ayse, nermin, kemal } = await home();
+    const { id } = await ask(ayse, nermin);
+    await kit.clock.advance('40m');
+    kit.clear();
+
+    const said = { answer: 'ok', note: 'Pazardayım', at: at('09:20') };
+    expect(await nermin.post(`/checkins/${id}/answer`, said)).toMatchObject({ answeredAt: at('09:20') });
+
+    for (const one of [ayse, kemal]) expect(reads(one)).toEqual(['Nermin iyi | “Pazardayım”, saat 12:20']);
+  });
+
+  test('has a time that can be true, whatever the clock of the phone says', async () => {
+    const { ayse, nermin } = await home();
+    const answered = async (phoneClock: string) => {
+      const { id } = await ask(ayse, nermin);
+      await kit.clock.advance('5m');
+      return nermin.post(`/checkins/${id}/answer`, { answer: 'ok', at: phoneClock });
+    };
+
+    // Not before the question, and not in the future.
+    expect(await answered(at('07:00'))).toMatchObject({ answeredAt: at('09:00') });
+    expect(await answered(at('23:00'))).toMatchObject({ answeredAt: at('09:10') });
   });
 
   test('belongs to the person who was asked alone', async () => {

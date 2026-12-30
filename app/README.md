@@ -4,7 +4,7 @@ Flutter 3.41.9, Android first. Read `docs/DESIGN.md` and `docs/SCREENS.md` for h
 
 ```
 lib/core      machinery: ui, theme, l10n, api, outbox, live, map, native
-lib/domain    what everybody shares: session, family, members, presence, shares, places
+lib/domain    what everybody shares: session, family, members, presence, shares, places, check-ins
 lib/modules   how a feature plugs in: FeatureModule, Links, startSos, PersonQuickActions
 lib/features  one folder per feature, nobody edits another one's
 lib/app       start, router, tabs, menu
@@ -21,6 +21,7 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
    - Reading: `cachedRead` (`cachedReadBy` with an id). It answers from the cache first, works offline and reloads on the live messages in `refreshOn`; `patch` applies a message without asking again.
    - Writing what must not be lost (a message, a dose, "İyiyim", a mood): `ref.read(outboxProvider).add(…)`. With `unsent:` in the read the change is on screen at once, also after a restart without internet.
    - What has to happen **now**, or not at all ("Yardım lazım", a siren, a question, a timer, a trip): `ref.read(apiProvider).sendNow('POST', path, body: …)`. One try, an answer within eight seconds, never the outbox. When it throws, say at once that it did not work and what else helps. The outbox refuses such writes.
+   - "Nasılsın?" and "İyiyim" exist once, in `domain/checkins`: `questionToMeProvider`, `openQuestionProvider(memberId)`, `ref.read(checkinActionsProvider).sayOk(…)` and `.ask(…)`. "Yardım lazım" is `callForHelp(context, ref, checkinId)`, which turns into an SOS when the family cannot be told. In tests `app.server.checkins([checkinJson(…)])`.
    - Writing a setting: `notifier.change(next, send)`, which goes back by itself when the server refuses.
    - Today is `ref.watch(dayProvider)`, now is `clock.now()`, never `DateTime.now()`.
    - Native calls: `fbCoreProvider`, `fbAlertProvider`, `fbLocationProvider`, `fbWidgetProvider`. Wrap what may fail quietly in `quietly(…)`.

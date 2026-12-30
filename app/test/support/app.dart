@@ -31,6 +31,7 @@ import 'shots.dart';
 export 'package:fambrella/modules/modules.dart';
 export 'package:flutter_test/flutter_test.dart' hide expect, find;
 
+export 'checkins.dart';
 export 'fake_native.dart';
 export 'fake_server.dart';
 export 'family.dart';

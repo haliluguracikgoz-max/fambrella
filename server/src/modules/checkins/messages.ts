@@ -1,9 +1,11 @@
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { AlarmText } from '../../core/alarms.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { Text } from '../../core/i18n.ts';
 import type { Button } from '../../core/notify.ts';
 import { localDay, plus } from '../../core/time.ts';
+import { envelopes } from '../../db/schema/index.ts';
 import { BUTTONS_LIVE, isReachable, lastWords, mayRing, tags, type Question } from './questions.ts';
 
 /** Everything people read on their phones about a question. */
@@ -133,20 +135,13 @@ export function helpWanted(
   person: Member,
   { now, isWider }: { now: Date; isWider: boolean },
 ): Extract<AlarmText, { type: 'checkin.help' }> {
-  const { answerNote: note, endedAt: time } = question;
-  const body = (): Text => {
-    if (isWider) return { key: 'checkins.helpWider' };
-    if (note) return { key: 'checkins.quote', params: { note } };
-    return time && isLate(time, now)
-      ? { key: 'checkins.helpAt', params: { time: { time } } }
-      : { key: 'checkins.helpNow' };
-  };
+  const said = { note: question.answerNote, at: question.endedAt ?? now, now };
   return {
     type: 'checkin.help',
     priority: 'critical',
     channel: 'checkin',
     title: { key: 'checkins.helpTitle', params: { name: person.displayName } },
-    body: body(),
+    body: isWider ? { key: 'checkins.helpWider' } : inWords(said, 'help'),
     tag: tags.help(question),
     link: link(question),
     buttons: callButton(person),
@@ -154,28 +149,40 @@ export function helpWanted(
   };
 }
 
-/** "İyiyim", in the words of the person if there are any. */
-export function saysOk(
-  person: Member,
-  { note, at, now }: { note: string | null; at: Date; now: Date },
-): { title: Text; body: Text } {
-  return {
-    title: { key: 'checkins.okTitle', params: { name: person.displayName } },
-    body: note
-      ? { key: 'checkins.quote', params: { note } }
-      : isLate(at, now)
-        ? { key: 'checkins.okAt', params: { time: { time: at } } }
-        : { key: 'checkins.okNow' },
-  };
+/** In the words of the person if there are any. What was said a while ago says when, or old news would sound new. */
+function inWords({ note, at, now }: Said, answer: 'ok' | 'help'): Text {
+  const time = { time: at };
+  if (note) {
+    return isLate(at, now)
+      ? { key: 'checkins.quoteAt', params: { note, time } }
+      : { key: 'checkins.quote', params: { note } };
+  }
+  return isLate(at, now)
+    ? { key: `checkins.${answer}At`, params: { time } }
+    : { key: `checkins.${answer}Now` };
+}
+interface Said {
+  note: string | null;
+  at: Date;
+  now: Date;
 }
 
-/** How it ended, for those who waited. `by` closed it although the person has not answered. */
+/** "İyiyim". */
+export const saysOk = (person: Member, said: Said): { title: Text; body: Text } => ({
+  title: { key: 'checkins.okTitle', params: { name: person.displayName } },
+  body: inWords(said, 'ok'),
+});
+
+/**
+ * How it ended, for those who waited. `by` closed it although the person has not answered. `isAddition`: only the
+ * words of the person are new, so it makes no sound where the answer itself has been heard.
+ */
 export async function tellEnd(
   ctx: Ctx,
   question: Question,
   person: Member,
   to: string[],
-  by?: Member,
+  { by, isAddition = false }: { by?: Member; isAddition?: boolean } = {},
 ): Promise<void> {
   const { endedBy, endedAt, answerNote } = question;
   const now = ctx.clock.now();
@@ -200,10 +207,9 @@ export async function tellEnd(
         return saysOk(person, { note: answerNote, at: endedAt ?? now, now });
     }
   };
-  await ctx.notify({
+  const message = {
     type: 'checkin.over',
     familyId: question.familyId,
-    to: to.filter((id) => id !== person.id && id !== by?.id),
     about: person.id,
     evenFrozen: true,
     priority: 'high',
@@ -211,8 +217,34 @@ export async function tellEnd(
     ...(await words()),
     tag: tags.news(question.id),
     link: link(question),
+    listed: !isAddition,
     data: { checkinId: question.id, memberId: person.id },
-  });
+  } as const;
+  const receivers = to.filter((id) => id !== person.id && id !== by?.id);
+  const unheard = isAddition ? await waitingFor(ctx, question.familyId, message.tag) : receivers;
+  await ctx.notify({ ...message, to: receivers.filter((id) => unheard.includes(id)) });
+  await ctx.notify({ ...message, to: receivers.filter((id) => !unheard.includes(id)), sound: 'none' });
+}
+
+/**
+ * Whose main phone has not got the last message with this tag yet. A quiet one would take its place there, and the
+ * person would hear neither.
+ */
+async function waitingFor(ctx: Ctx, familyId: string, tag: string): Promise<string[]> {
+  const family = await ctx.access.family(familyId);
+  const phones = await ctx.phones.main(family.map((member) => member.userId));
+  const mainOnes = [...phones.values()].map(({ device }) => device.id);
+  const rows = await ctx.db
+    .select({ memberId: envelopes.memberId })
+    .from(envelopes)
+    .where(
+      and(
+        inArray(envelopes.deviceId, mainOnes),
+        eq(envelopes.replaceKey, tag),
+        isNull(envelopes.deliveredAt),
+      ),
+    );
+  return rows.flatMap(({ memberId }) => memberId ?? []);
 }
 
 /** An "İyiyim" nobody asked for. `once` is the same for a press that arrives twice. */
