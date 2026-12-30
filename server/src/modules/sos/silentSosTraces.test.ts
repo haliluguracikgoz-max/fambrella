@@ -189,7 +189,9 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
     await zeynep.phone.online();
   }
   await zeynep.phone.beat();
-  // A phone that is switched on again finds out where it is, and after a silent SOS the server asks it.
+  // A phone that is switched on again finds out where it is, and after a silent SOS the server asks it. Until then
+  // nobody can say that she is somewhere else.
+  await kit.clock.advance('1s');
   await zeynep.phone.at(north(metres));
   await look('it is over');
   // She rests, so her phone gives signs of life without a new position.

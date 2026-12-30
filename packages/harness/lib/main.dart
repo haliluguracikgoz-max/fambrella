@@ -78,7 +78,11 @@ class _HarnessPageState extends State<HarnessPage> with WidgetsBindingObserver {
     if (!link.startsWith('/harness/')) return;
     final [_, _, name, ...rest] = link.split('/');
     final Future<Object?> Function()? call = switch (name) {
-      'configure' => _configure,
+      'configure' => () {
+        // A real phone needs the address of the computer: configure/192.168.1.20:8788
+        if (rest.isNotEmpty) _apiBase.text = 'http://${rest.first}';
+        return _configure();
+      },
       'clear' => _core.clear,
       'elsewhere' => _core.signedOutElsewhere,
       'pause' => _core.pause,
@@ -87,6 +91,7 @@ class _HarnessPageState extends State<HarnessPage> with WidgetsBindingObserver {
       'diary' => _diary,
       'lang' => () => _setLang(rest.first),
       'open' => () => _core.setOpenLink('/${rest.join('/')}'),
+      'private' => () => _core.keepPrivate(rest.first == 'on'),
       'fix' => () => _core.fix(Guard.values.byName(rest.first)),
       _ => null,
     };

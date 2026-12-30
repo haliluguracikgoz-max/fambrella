@@ -69,7 +69,7 @@ const together = (k, who, [x, y], { most = 3 } = {}) => {
 const battery = (k, p) => `${k.t('Pil', 'Battery', 'البطارية')} ${k.lang === 'tr' ? `%${p}` : `${p}%`}`;
 const low = (k, p) => `<span style="color:var(--warn)">${battery(k, p)}</span>`;
 
-const sheet = (inside, height) => `<section class="sheet on-map" style="${height ? `height:${height}px;` : ''}position:relative;z-index:10;overflow:hidden"><div class="handle"></div>${inside}</section>`;
+const sheet = (inside, height) => `<section class="sheet on-map" style="${height ? `height:${height}px;` : ''}position:relative;z-index:10;clip-path:inset(-40px 0 0)"><div class="handle"></div>${inside}</section>`;
 const personHead = (k, title, line, { close = true } = {}) => `<header class="person-head"${close ? '' : ' style="padding-inline-end:20px"'}><div class="words"><h1 class="title">${title}</h1>${line ? `<p class="body soft num">${line}</p>` : ''}</div>${close ? k.iconButton('x') : ''}</header>`;
 const act = ({ t }) => ({
   ask: ['handWaving', t('Nasılsın?', 'How are you?', 'كيف حالك؟')], write: ['chatCircle', t('Mesaj', 'Message', 'رسالة')], call: ['phone', t('Ara', 'Call', 'اتصال')],
@@ -88,11 +88,14 @@ const wholeFamily = (k, { without = [], shift = [0, 0] } = {}) => {
   return mapWith(k.map('family', without.includes('mehmet') ? [] : [{ who: 'mehmet' }], { shift }), `${together(k, elders, at('elders'))}${together(k, near, at('kadikoy'))}${k.many ? `${together(k, ['selin', 'burak'], [300 + shift[0], 330 + shift[1]])}${k.marker('hasan', { x: 44 + shift[0], y: 306 + shift[1] })}` : ''}`);
 };
 
-const everybody = (k) => {
+/** The end of the list: what goes to everybody stands where everybody is, and says what a tap sends. */
+const askAll = (k) => `<div class="member" data-tap><span style="width:44px;display:grid;place-items:center">${k.icon('handWaving')}</span><span class="texts"><span class="body">${k.t('Herkese “Nasılsın?” diye sor', 'Ask everyone how they are', 'اسأل الجميع عن أحوالهم')}</span></span></div>`;
+
+const everybody = (k, height = 288) => {
   const { t } = k;
   const since = (h) => t(`${h} saattir`, `For ${h} hr`);
   return home(k, {
-    map: wholeFamily(k), canopy: k.canopy(everyone({ nermin: 'lowBattery' })), unread: 'messages',
+    map: wholeFamily(k, { shift: [0, height > 288 ? 28 : 0] }), canopy: k.canopy(everyone({ nermin: 'lowBattery' })), unread: 'messages',
     sheetHtml: sheet(list(k, [
       member(k, 'mehmet', t('Mehmet işte', 'Mehmet is at work'), since(4)),
       member(k, 'zeynep', t('Zeynep okulda', 'Zeynep is at school'), since(5)),
@@ -100,7 +103,8 @@ const everybody = (k) => {
       member(k, 'nermin', t('Nermin evde', 'Nermin is at home'), `${t('Dünden beri', 'Since yesterday')} · ${low(k, 12)}`),
       member(k, 'kemal', t('Kemal evde', 'Kemal is at home'), since(2)),
       ...(k.many ? [member(k, 'selin', 'Selin işte', since(3)), member(k, 'burak', 'Burak yolda', since(1))] : []),
-    ]), 288),
+      askAll(k),
+    ]), height),
   });
 };
 
@@ -187,13 +191,13 @@ const modes = ({ t }) => [
 ];
 const choices = (k, on) => modes(k).map(([title, sub], i) => k.choice(title, { on: i === on, sub })).join('');
 const durations = (k, on) => `<div class="durations">${[k.t('Süresiz', 'Until changed'), k.t('1 saat', '1 hour'), k.t('Akşama kadar', 'Until tonight'), k.t('Saat seç', 'Pick a time')].map((w, i) => k.chip(w, { on: i === on })).join('')}</div>`;
-const over = (k, map, inside, { time = '14:05' } = {}) => `${map}${k.statusbar(time)}${k.mapBar()}<div style="flex:1"></div>${sheet(inside)}${k.gesture()}`;
+const over = (k, map, inside, { time = '14:05', still = false } = {}) => `${map}${k.statusbar(time)}${k.mapBar()}<div style="flex:1"></div>${still ? sheet(inside).replace('<div class="handle"></div>', '<div style="height:20px"></div>') : sheet(inside)}${k.gesture()}`;
 
 const sharingPerson = (k) => {
   const { t } = k;
   return over(k, mapWith(k.map('mine'), around(k, 'ayse', spots('mine').ayse ?? [180, 200], Z.mine, 40)), `<h1 class="title" style="padding:4px 20px 12px">${t('Nermin seni nasıl görsün?', 'How should Nermin see you?')}</h1>
     ${choices(k, 1)}<div style="padding-top:12px">${durations(k, 2)}</div>
-    <div style="padding:20px 20px 32px">${k.button(t('Akşama kadar yaklaşık paylaş', 'Share approximately until tonight'))}</div>`);
+    <div style="padding:20px 20px 32px">${k.button(t('Akşama kadar yaklaşık paylaş', 'Share approximately until tonight'))}</div>`, { still: true });
 };
 
 const sharingChild = (k) => {
@@ -201,7 +205,7 @@ const sharingChild = (k) => {
   return over(k, `${k.map('mine')}<div style="position:absolute;inset:0;background:var(--ground);opacity:.6"></div>`, `<h1 class="title" style="padding:4px 20px 12px">${t('Ayşe seni nasıl görsün?', 'How should Ayşe see you?')}</h1>
     ${choices(k, 2)}<div style="padding-top:12px">${durations(k, 1)}</div>
     <div style="display:flex;align-items:center;gap:12px;padding:20px 20px 0">${k.stack(['ayse', 'mehmet'], { size: 32, behind: 'var(--card)' })}<p class="body" style="flex:1">${t('Yöneticilere haber verilir', 'The admins will be told')}</p></div>
-    <div style="padding:20px 20px 32px">${k.button(t('1 saat kapat', 'Switch off for 1 hour'))}</div>`);
+    <div style="padding:20px 20px 32px">${k.button(t('1 saat kapat', 'Switch off for 1 hour'))}</div>`, { still: true });
 };
 
 /* ---------------------------------------------------------------- a day */
@@ -245,7 +249,8 @@ const alone = (k) => {
 };
 
 export default {
-  everybody: { looks: ['tr', 'dark'], render: everybody },
+  everybody: { looks: ['tr', 'dark'], render: (k) => everybody(k) },
+  'everybody-up': { looks: ['tr', 'dark', 'big'], render: (k) => everybody(k, k.scale > 1 ? 560 : 393) },
   hidden: { render: hidden },
   'hidden-by-me': { render: hiddenByMe },
   approximate: { render: approximate },

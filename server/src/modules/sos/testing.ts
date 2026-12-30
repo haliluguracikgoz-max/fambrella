@@ -80,7 +80,8 @@ export function stories(kit: Kit) {
     addPlaces: async ({ familyId }: { familyId: string }): Promise<void> => {
       const at = kit.clock.now();
       await kit.ctx.db.insert(places).values([
-        { familyId, name: 'Ev', kind: 'home', ...HOME, createdAt: at, updatedAt: at },
+        // The older one comes first in the list.
+        { familyId, name: 'Ev', kind: 'home', ...HOME, createdAt: plus(at, '-1s'), updatedAt: at },
         { familyId, name: 'Okul', kind: 'school', ...SCHOOL, createdAt: at, updatedAt: at },
       ]);
     },
