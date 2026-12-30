@@ -7,7 +7,7 @@
   "authTerms": "Mit „Los geht’s“ akzeptierst du die <terms>Nutzungsbedingungen</terms>. Wie wir deine Daten schützen, steht in der <privacy>Datenschutzerklärung</privacy>.",
   "authOffTitle": "Dieses Handy wurde von einem anderen Gerät aus abgemeldet",
   "authOffBody": "SOS, Sirene und Standort funktionieren hier nicht mehr.",
-  "authInviteGoneBody": "Bitte deine Familie um eine neue. Du kannst schon anfangen und den Code später eingeben.",
+  "authInviteGoneBody": "Bitte um eine neue. Du kannst schon anfangen und den Code später eingeben.",
   "authEmailTitle": "Wie ist deine E⁠-⁠Mail⁠-⁠Adresse?",
   "authEmailBody": "Wir schicken dir einen Code mit 6 Ziffern. Ein Passwort brauchst du nicht.",
   "authEmailHint": "name@example.com",

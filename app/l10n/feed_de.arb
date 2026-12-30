@@ -37,7 +37,7 @@
   "feedPhoneOffAt": "Ausgegangen, Akku {level}",
   "feedPhoneOn": "Wieder an",
   "feedPhoneOnAt": "{time} Uhr wieder an",
-  "feedDoseMissed": "{time} Uhr: nicht genommen",
+  "feedDoseMissed": "{time} Uhr: wohl nicht genommen",
   "feedDoseLate": "{time} Uhr: später genommen",
   "feedMedLow": "{n, plural, =0{Leer} one{Reicht noch {n} Tag} other{Reicht noch {n} Tage}}",
   "feedMedsLow": "Fast leer",

@@ -1,0 +1,5 @@
+{
+  "@@locale": "de",
+  "closeTitle": "{whose, select, mine{Wer bekommt zuerst Bescheid, wenn es um dich geht?} other{Wer bekommt zuerst Bescheid, wenn es um {name} geht?}}",
+  "closeNobody": "Ist niemand ausgewählt, bekommt zuerst eine erwachsene Person der Familie Bescheid"
+}

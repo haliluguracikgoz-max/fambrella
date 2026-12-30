@@ -9,7 +9,7 @@
   "medsNextOn": "Nächstes Mal: {when}",
   "medsDoneToday": "Für heute erledigt",
   "medsOtherDue": "{time} Uhr: jetzt dran",
-  "medsOtherMissed": "{time} Uhr: nicht genommen",
+  "medsOtherMissed": "{time} Uhr: wohl nicht genommen",
   "medsOtherMissedYesterday": "Gestern, {time} Uhr: nicht genommen",
   "medsOtherTakenNextAt": "Um {time} genommen, wieder um {next}",
   "medsNone": "Keine Medikamente eingetragen",

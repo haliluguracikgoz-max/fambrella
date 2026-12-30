@@ -18,7 +18,7 @@
   "onboardingCodeBody": "Die sechs Zeichen stehen in der Einladung.",
   "onboardingCodeQr": "Hast du einen QR-Code? Halte die Handykamera darauf, dann öffnet sich die Einladung.",
   "onboardingCodeGone": "Diese Einladung gilt nicht mehr. Bitte um eine neue.",
-  "onboardingGoneBody": "Eine Einladung ist für eine Person und gilt 48 Stunden. Bitte die Person, die dich eingeladen hat, um eine neue.",
+  "onboardingGoneBody": "Eine Einladung ist für eine Person und gilt 48 Stunden. Bitte um eine neue.",
   "onboardingAccept": "Annehmen",
   "onboardingDecline": "Ich möchte nicht beitreten",
   "onboardingAlreadyIn": "Du bist schon in dieser Familie",
