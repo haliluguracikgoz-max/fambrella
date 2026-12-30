@@ -2,14 +2,17 @@ import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
 /// Asks on a page of its own before help is called. Going back means no.
-Future<bool> askForHelp(BuildContext context) async =>
-    await Navigator.of(context).push<bool>(
+Future<bool> askForHelp(BuildContext context) async {
+  final isMeant = await FbUndisturbed.during(
+    () => Navigator.of(context).push<bool>(
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) => const _HelpQuestion(),
       ),
-    ) ??
-    false;
+    ),
+  );
+  return isMeant ?? false;
+}
 
 class _HelpQuestion extends ConsumerWidget {
   const _HelpQuestion();

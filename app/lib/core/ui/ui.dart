@@ -42,5 +42,6 @@ export 'package:fambrella/core/ui/fb_time_row.dart';
 export 'package:fambrella/core/ui/fb_toast.dart';
 export 'package:fambrella/core/ui/fb_umbrella.dart';
 export 'package:fambrella/core/ui/fb_umbrella_page.dart';
+export 'package:fambrella/core/ui/fb_undisturbed.dart';
 export 'package:fambrella/core/ui/fb_weekdays.dart';
 export 'package:fambrella/core/ui/fb_whole_words.dart';
