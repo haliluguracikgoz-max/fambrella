@@ -30,9 +30,15 @@ A user belongs to one or more families through a *member* record. Almost everyth
 
 ## How a message reaches a phone
 
-`ctx.notify(...)` on the server writes the notification, then sends one *envelope* (see `docs/api/device.md`) over every open path: the device's own WebSocket if connected, and FCM. The phone drops duplicates by envelope id. Native code shows it and handles its buttons; Dart only hears about it if the app is open. FCM carries only data messages, so our code runs even when the app was killed.
+We use no outside push service. Every signed-in phone keeps **one permanent connection** to our server, the *link*: a WebSocket held by the single foreground service of `fb_core`. Railway leaves WebSockets open without a time limit, also when idle.
 
-The device WebSocket is used while the location service is running in live mode or an emergency is active, and always when the phone has no FCM token (no Google services, or FCM is not configured). Everything therefore works in development without Firebase.
+`ctx.notify(...)` stores one *envelope* per device (see `docs/api/device.md`) and sends it over the link at once. The phone confirms it, drops duplicates by id, shows it and handles its buttons in native code; Dart only hears about it if the app is open. What a phone has not confirmed waits on the server and is delivered in order when it comes back: emergencies first, expired ones never, and of several with the same tag only the newest.
+
+**Staying connected.** The server sends the keep-alive, so that a sleeping phone is woken by the network and not by its own clock. The phone finds the longest interval each network allows (4 to 10 minutes) and notices by an alarm when the server has gone quiet. It reconnects at once when the network changes, the screen turns on, the phone moves, starts or is updated, and at the latest every 15 minutes. Permission to run without battery limits is therefore part of setting up the app and the first line of "Koruma durumu".
+
+**Being honest about it.** The server always knows whether a phone answers right now. A siren or an SOS that a phone does not confirm within 10 seconds is shown as "ulaşılamıyor" to the person who needs to know, and the phone in danger sends an SMS to family members who could not be reached.
+
+**iOS later.** Apple does not let an app keep such a connection. There our server will talk directly to Apple's own push service with the same envelopes; still no Firebase.
 
 ## Server structure
 
@@ -41,7 +47,7 @@ server/src/
   app.ts            builds the Fastify app from a context
   main.ts           starts it, plus the job runner
   env.ts            zod-checked environment
-  core/             db, clock, bus, jobs, notify, push, mail, ws, media, access, actions, deviceConfig, i18n, errors, rate limits
+  core/             db, clock, bus, jobs, notify, link, mail, ws, media, access, actions, deviceConfig, i18n, errors, rate limits
   db/schema/        one file per feature
   modules/<name>/   routes.ts, service.ts, jobs.ts, *.test.ts, index.ts (exports the module)
   i18n/<lang>/<name>.json
@@ -65,6 +71,7 @@ export interface Ctx {
     cancel(keyOrPrefix: string): Promise<void>;
   };
   notify(n: Notification): Promise<void>;
+  link: { reachable(userId: string): Promise<{ now: boolean; lastSeenAt: Date | null }>; send(userIds: string[], e: EnvelopeDraft): Promise<void> }; // permanent connection to the phones
   actions: { handle(action: string, fn: (a: ActionCall) => Promise<ActionResult>): void; token(memberId: string, action: string, payload: unknown, ttlSec: number): Promise<string> };
   deviceConfig: { contribute(key: string, fn: (d: DeviceOwner) => Promise<unknown>): void; touch(userIds: string[]): Promise<void> }; // touch = tell phones to fetch again
   access: Access;                           // membership, roles, visibility

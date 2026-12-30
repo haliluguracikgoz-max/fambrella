@@ -22,7 +22,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 
 ## 3. Siren
 - Any adult can sound a siren on another member's phone, or on all, with a short message. It plays on the alarm channel at full volume, ignores silent mode and Do Not Disturb, vibrates and flashes the screen, and shows a full-screen card with who and why.
-- It stops when the person answers (**Buradayım**), when the sender stops it, or after **60 s**; it then repeats twice at one-minute gaps if nobody answered. The sender sees *ulaştı*, *çalıyor*, *yanıtlandı* or *ulaşılamadı*.
+- It stops when the person answers (**Buradayım**), when the sender stops it, or after **60 s**; it then repeats twice at one-minute gaps if nobody answered. The sender sees *ulaştı*, *çalıyor*, *yanıtlandı* or *ulaşılamadı* within 10 s, and in the last case is offered a call or an SMS instead. A siren that could not be delivered still rings if the phone comes back within 10 minutes.
 - Each person chooses who may do this: **everyone in the family**, close contacts, or nobody. Limit: 5 sirens an hour per sender and target.
 
 ## 4. Chat
@@ -87,6 +87,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 
 ## 17. SOS by SMS
 - If the SOS cannot reach the server within **8 s**, the phone sends an SMS with name, time and a map link to the emergency contacts and family phone numbers stored on the phone, then keeps trying the internet too. The person sees which messages were sent. The same for a crash.
+- It also works the other way round: a family member whose phone does not answer within **20 s** gets the SOS as an SMS from the phone in danger.
 
 ## 18. Appointments and shared calendar
 - Month and list view. An event has title, kind, date and time or all day, place, notes, people, repeat (daily, weekly, monthly, yearly) and reminders (**1 day and 1 hour before** for appointments).
@@ -122,6 +123,6 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 
 ## Across all features
 - **Bugün** gathers today's doses, appointments, due tasks, running trips and timers. **Akış** (feed) lists what happened in the family, limited to what each person may see.
-- **Koruma durumu** shows whether this phone can really do its job (location in the background, notifications, exact alarms, siren over silent mode, full-screen alerts, battery limits, SMS, motion), with one tap to fix each. Admins see it for members too, because a siren that cannot ring is worse than none.
+- **Koruma durumu** shows whether this phone can really do its job (running without battery limits and connected to the family, location in the background, notifications, exact alarms, siren over silent mode, full-screen alerts, battery limits, SMS, motion), with one tap to fix each. Admins see it for members too, because a siren that cannot ring is worse than none.
 - Notification choices per kind; emergencies cannot be switched off.
 - Export of one's data and deletion of the account, inside the app.

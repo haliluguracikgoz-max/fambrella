@@ -13,7 +13,8 @@ Five local Flutter plugins under `packages/`. Each has the same Dart interface o
 ```dart
 class FbCore {
   static final FbCore instance;
-  Future<void> configure(DeviceSession session); // {apiBase, deviceId, deviceToken, lang, firebase: {projectId, appId, apiKey, senderId}?}
+  Future<void> configure(DeviceSession session); // {apiBase, deviceId, deviceToken, lang}
+  Stream<LinkState> get link;                    // connected since, or not and why; for "Koruma durumu" and the offline banner
   Future<void> setLanguage(String lang);
   Future<void> clear();                          // sign-out: stop everything, delete credentials and cached data
   Future<Map<String, dynamic>?> config();        // last DeviceConfig
@@ -36,7 +37,9 @@ interface FbCoreApi {
     val session: StateFlow<DeviceSession?>
     val config: StateFlow<DeviceConfig?>
     val http: DeviceHttp                      // suspend get/post, JSON, 10 s timeout, never throws raw
-    val queue: OutboundQueue                  // survives restarts; enqueue(path, body, key, expiresAt), retries with back-off, order kept per key
+    val queue: OutboundQueue                  // survives restarts; enqueue(path, body, key, expiresAt), retries with back-off, order kept per key; uses the link when it is open, HTTP otherwise
+    val link: StateFlow<LinkState>            // the permanent connection
+    val service: ServiceHost                  // the one foreground service; other plugins attach their work to it
     val envelopes: SharedFlow<Envelope>
     fun handle(types: Set<String>, handler: EnvelopeHandler)   // replaces the default notification for these types
     val notifier: Notifier                    // channels, show(notify), cancel(tag), service notification
@@ -44,12 +47,33 @@ interface FbCoreApi {
     fun openIntent(link: String): PendingIntent
     fun localized(context: Context): Context
     suspend fun fetchConfig(): DeviceConfig?
-    fun keepLive(reason: String, on: Boolean) // holds the device WebSocket open
+}
+interface ServiceHost {
+    fun attach(worker: ServiceWorker)         // from the plugin's Initializer
+}
+interface ServiceWorker {
+    val id: String
+    val wanted: StateFlow<Boolean>            // should it run now, usually derived from the configuration
+    val serviceTypes: Int                     // for example FOREGROUND_SERVICE_TYPE_LOCATION, added while it runs
+    val status: StateFlow<String?>            // its line in the ongoing notification
+    suspend fun run()                         // runs until cancelled
 }
 val fbCore: FbCoreApi                         // FbCore.get(context)
 ```
 
-It owns: encrypted credentials (Keystore), the FCM service started from the given options without a `google-services.json`, the device WebSocket, duplicate protection by envelope id, notification channels and buttons (`server`, `link`, `dial`), exact alarms for `reminders` (again after boot, clock and time-zone changes), receipts, guards, a 15-minute sign of life through WorkManager when the location service is not running.
+It owns: encrypted credentials (Keystore), **the one foreground service of the app and the link to the server** (below), duplicate protection by envelope id, notification channels and buttons (`server`, `link`, `dial`), exact alarms for `reminders` (again after boot, clock and time-zone changes), receipts, guards.
+
+### The service and the link
+
+There is no push service of anybody else: if the link is down, a siren does not ring. Keeping it up is the most important job of this plugin. The protocol is in `docs/api/device.md` "The link".
+
+- One foreground service, `START_STICKY`, for as long as somebody is signed in. Its own type is `specialUse` with a plain explanation; while `fb_location` runs it adds `location`. One quiet ongoing notification for everything, made of the workers' status lines.
+- It needs the exemption from battery optimization: with it, the network and wake locks work in Doze and the service may be started from the background. Android names safety apps for families as an accepted reason. `Guard.battery` is therefore *required*, not a recommendation.
+- It is started again by: sign-in, boot, update, time and time-zone changes, an exact alarm every 15 minutes that also works in Doze, a periodic WorkManager job as a second net, and every event that wakes any plugin (geofence, activity transition, reminder, widget, tile). When Android refuses to start it, the envelopes are fetched once over HTTP instead.
+- It reconnects on network changes (`NetworkCallback`), screen on, unlock, charger, movement, and when the watchdog alarm finds the server silent.
+- A wake lock is taken when a frame arrives and released when it is handled, never longer than 30 seconds.
+- Phones of makers that close apps on their own (Xiaomi, Huawei, Honor, Oppo, Vivo, Samsung) get their exact settings page and a check afterwards.
+- It keeps a small diary of connections, drops and restarts (times and reasons only) that "Koruma durumu" can show and a tester can read.
 
 ## fb_location
 
@@ -62,7 +86,7 @@ class FbLocation {
 }
 ```
 
-Foreground service of type `location`, started only when `tracking.enabled`. Modes *still*, *moving*, *live* follow `DeviceConfig`, activity recognition and significant motion. Registers `geofences`. Collects battery, ringer, unlocks, steps and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its notification says that location is shared and with how many people.
+A worker of the service in `fb_core` with type `location`, wanted only while `tracking.enabled`; it never starts a service of its own. Modes *still*, *moving*, *live* follow `DeviceConfig`, activity recognition and significant motion. Registers `geofences`. Collects battery, ringer, unlocks, steps and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its status line says that location is shared and with how many people.
 
 ## fb_alert
 
@@ -80,7 +104,7 @@ class FbAlert {
 }
 ```
 
-Siren and SOS sound on the alarm stream at full volume with the earlier volume restored afterwards, above silent mode and Do Not Disturb, with vibration; full-screen activity over the lock screen; quick-settings tiles for SOS and İyiyim; app shortcuts; SMS fallback after `sos.serverTimeoutMs`; the crash countdown; the health card on the lock screen from `healthCard`.
+Siren and SOS sound on the alarm stream at full volume with the earlier volume restored afterwards, above silent mode and Do Not Disturb, with vibration; full-screen activity over the lock screen; quick-settings tiles for SOS and İyiyim; app shortcuts; SMS after `sos.serverTimeoutMs` without an answer from the server, and to every family member the server could not reach (`sos.reach`); the crash countdown; the health card on the lock screen from `healthCard`.
 
 ## fb_widget
 

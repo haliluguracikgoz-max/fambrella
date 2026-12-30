@@ -6,19 +6,19 @@ Used by native code with the device token. Everything here works while the app i
 
 | Call | Body | Answer |
 |---|---|---|
-| `PUT /device/push-token` | `{provider: 'fcm'|'apns', token}` | 204 |
 | `GET /device/config` | - | `DeviceConfig` |
 | `POST /device/heartbeat` | `{at, battery: {pct, charging}, lastActivityAt, ringer, protection: {<guard>: boolean}, configVersion}` | `{configVersion, live}` |
 | `POST /device/locations` | `{points: LocPoint[] (max 200), battery}` | `{configVersion, live}` |
 | `POST /device/geofence` | `{events: [{placeId, kind: 'enter'|'exit', at, point}]}` | 204 |
 | `POST /device/power-off` | `{at, battery}` | 204 |
 | `POST /device/activity` | `{at, kind: 'unlock'|'steps'|'motion'|'app'|'answer'}` | 204 |
-| `POST /device/sos` | `{id, kind: 'sos'|'silent'|'crash', at, point, note, smsSentTo: string[]}` | `Sos` in every family of the user |
+| `POST /device/sos` | `{id, kind: 'sos'|'silent'|'crash', at, point, note, smsSentTo: string[]}` | `Sos` in every family of the user; sent again with the same id it only adds what is new |
 | `POST /device/sos/:id/end` | `{reason: 'safe'|'mistake'}` | 204 |
 | `POST /device/ok` | `{at}` | sends "İyiyim", answers open questions |
 | `POST /device/actions` | `{token, at, input?}` | `{ok: true, message?}`; repeating is harmless |
 | `POST /device/receipts` | `{items: [{id, state: 'delivered'|'shown'|'ringing'|'answered'|'failed', at}]}` | 204 |
-| `GET /device/ws` | WebSocket, same header | receives envelopes, sends receipts |
+| `GET /device/ws` | WebSocket, same header | the link, see below |
+| `GET /device/envelopes` | - | `{items: Envelope[]}`, everything not confirmed yet; for the moments when the link cannot be opened |
 
 ```ts
 LocPoint = { at, lat, lng, accuracy, speed: number|null, heading: number|null, altitude: number|null,
@@ -51,9 +51,32 @@ Summary = {
 }
 ```
 
+## The link
+
+One WebSocket per signed-in phone, open day and night. There is no other push path. Text frames, one JSON object each.
+
+```ts
+// phone to server
+{ type: 'hello', v: 1, network: 'wifi'|'cellular'|'other', keepaliveSec, configVersion, battery, protection }   // first frame, within 10 s
+{ type: 'receipts', items: [{ id, state, at }] }
+{ type: 'call', id, method, path, body }        // any /v1/device/* call from the table above, so that one radio wake-up serves everything
+{ type: 'network', network, keepaliveSec }      // conditions changed
+
+// server to phone
+{ type: 'welcome', serverTime, keepaliveSec, configVersion, live }
+{ type: 'envelope', envelope: Envelope }        // first everything that waited: critical first, then by time
+{ type: 'result', id, status, body }            // answer to a call
+{ type: 'bye', reason: 'replaced'|'revoked'|'restart' }   // revoked: sign out; restart: come back after a random 0 to 20 s
+```
+
+- **Keep-alive.** Only the server sends WebSocket pings, every `keepaliveSec` (60 to 900, the phone asks, 240 to start). No pong within 20 s: the connection is dead and the phone is not reachable now. The phone checks by an alarm that a ping arrived within `keepaliveSec` + 60 s and otherwise connects again. It raises the interval step by step up to 600 while a network allows it and remembers the result per kind of network. A due sign of life travels right after a ping.
+- **Confirming.** The phone sends the receipt `delivered` within 2 s of an envelope, before showing it. Without it the server sends once more after 5 s; after 10 s it closes the connection and counts the phone as not reachable. An envelope waits on the server until it is confirmed or expired. A repeated id is confirmed again and otherwise ignored.
+- **One connection per device.** A new one replaces the old one (`bye: replaced`).
+- **Coming back.** After 1, 2, 5, 10, 30, 60 s, then every 2 minutes while the phone is awake, each with some chance added; at once when the network, the screen, the charger or the movement state changes.
+
 ## Envelope
 
-One JSON object, at most 3.5 KB, sent over FCM as the data field `p` and over the device WebSocket as is.
+One JSON object, at most 16 KB, delivered over the link.
 
 ```ts
 Envelope = {
@@ -78,9 +101,10 @@ Texts arrive ready in the receiver's language. Native code shows `notify` as it 
 | `siren.stop` | `{sirenId}` | stop |
 | `sos.start` | `{sosId, name, phone, kind, point, startedAt, comingToken, seenToken}` | SOS sound, full-screen card with map, call, "Geliyorum", emergency number |
 | `sos.update`, `sos.end` | `{sosId, point}` / `{sosId, reason}` | update or close the card |
+| `sos.reach` | `{sosId, reached: memberId[], coming: memberId[], unreached: [{memberId, name, phone}]}` | only to the phone in danger, first after 10 s, then on every change: show who knows; after 20 s send the SOS SMS to the unreached ones who have a phone number |
 | `checkin.ask` | `{checkinId, level: 1..2, okToken, helpToken}` | level 2 uses the alarm channel and full screen |
 | `timer.due` | `{timerId, okToken, graceSec}` | loud reminder until answered |
-| `config.changed` | `{version}` | fetch the configuration |
+| `config.changed` | `{version}` | fetch the configuration (a `call` over the link) |
 | `live.start`, `live.end` | `{until, intervalSec}` | change the reporting pace |
 | `cancel` | `{tag}` | remove a notification |
 

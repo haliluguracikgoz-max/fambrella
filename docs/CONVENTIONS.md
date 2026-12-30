@@ -32,9 +32,9 @@ Read this before touching the repository. It applies to every contributor, human
 
 The repository is public while the app is being built.
 
-- Never commit a secret, key, token, keystore, `google-services.json`, `.env`, e-mail address or phone number of a real person, or anything about the owner. Secrets live outside the repository.
+- Never commit a secret, key, token, keystore, `.env`, e-mail address or phone number of a real person, or anything about the owner. Secrets live outside the repository.
 - Sample people are fictional: Ayşe, Mehmet, Zeynep, Can, Nermin, Kemal, Elif. Sample phones are `+90 555 000 00 0X`, sample e-mails end in `@example.com`.
-- No new outside service. Allowed: Railway, GitHub, Resend, and Firebase Cloud Messaging for push only. Libraries from npm, pub.dev, Maven and Google's Android SDK are fine; prefer few, well-kept ones.
+- No outside service except Railway, GitHub and Resend. In particular **no Firebase, not even for push**: alerts reach phones over our own permanent connection (`docs/ARCHITECTURE.md`). Libraries from npm, pub.dev, Maven and Google's Android SDK are fine; prefer few, well-kept ones.
 
 ## Commits
 
