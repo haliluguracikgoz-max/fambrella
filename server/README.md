@@ -1,0 +1,91 @@
+# Fambrella server
+
+One Node process with Fastify 5, zod 4 and Drizzle on PostgreSQL. Node runs the TypeScript as it is, there is no build. What the server promises to the app is in `docs/api/`; why it is built this way is in `docs/ARCHITECTURE.md`.
+
+```sh
+bash ../tool/heavy.sh node npm ci
+npm run dev                                        # local PostgreSQL, tables, http://localhost:8787
+bash ../tool/heavy.sh node npm test                # or: npx vitest run src/modules/mood
+bash ../tool/heavy.sh node npm run check           # types, lint, formatting, tests: before every commit
+npm run format                                     # repairs what can be repaired
+```
+
+The tests start PostgreSQL themselves. Settings are listed in `.env.example`; development needs none.
+
+## Your module
+
+`src/modules/<name>/`, `src/db/schema/<name>.ts` and `src/i18n/*/<name>.json` are yours, and the module is registered already. **You never need to edit a file that somebody else edits too.** Copy from `src/modules/mood/`, which uses nearly everything:
+
+| File             | Content                                                                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shapes.ts`      | zod schemas of requests and answers. Building blocks (`Id`, `Time`, `Day`, `Items`, `pageOf`, `words`) are in `core/shapes.ts`                     |
+| `routes.ts`      | addresses, each with schemas for body, query and response. A field that is not in the response schema never leaves the server                      |
+| `<name>.ts`      | what happens. Functions take `ctx` and the member who asks                                                                                         |
+| `types.ts`       | what you add to the shared lists: bus events, jobs, notifications, feed entries, buttons, live messages. TypeScript merges it, nothing is imported |
+| `<name>.test.ts` | the story of the feature                                                                                                                           |
+
+`familyRoutes` serves `/v1/families/:fid/…`: `req.me` is the member who asks, and anybody else has already got 404. `userRoutes` is `/v1/…` with `req.user`, `deviceRoutes` is `/v1/device/…` with `req.device`. Fail with `throw new AppError('forbidden')`; the text in the reader's language is found by the code, or give your own with `{ text: { key: 'mood.dayNotOpen' } }`.
+
+## What `ctx` does for you
+
+| You want to                                                   | Use                                                                                                                                                                                                   |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| check a right                                                 | `ctx.access.require(me, 'meds.edit', person)`                                                                                                                                                         |
+| find a member by id, or 404                                   | `ctx.access.member(me, id)`, `members(me, ids)`, `family(familyId)`, `closeContacts(person)`                                                                                                          |
+| know whether somebody may see where a person is               | `ctx.access.locationView(viewer, person)` → `precise`, `approximate`, `none`                                                                                                                          |
+| do several things or none                                     | `ctx.db.transaction(async (tx) => …)`. Everything else called inside belongs to it, and phones, screens and listeners hear about it only after it is stored                                           |
+| tell people                                                   | `ctx.notify({ type, to, title, body, tag, … })`: their language, their switches, waits for phones that are off. `once` makes repeating harmless, `priority: 'critical'` is for emergencies only       |
+| put a button on it that works without the app                 | declare it in `ActionPayloads`, `ctx.actions.handle('meds.taken', …)`, then `buttons: [{ id, label, action, payload }]`                                                                               |
+| take a notification back                                      | `ctx.link.withdraw(memberIds, tag)`                                                                                                                                                                   |
+| do something later                                            | `ctx.jobs.handle(kind, fn)` once, then `ctx.jobs.schedule({ key, kind, runAt, payload })`. The same key replaces the job, `cancel('trip:<id>')` cancels all below it. A job that fails is tried again |
+| tell other modules                                            | `ctx.bus.emit(…)`, `ctx.bus.on(…)`. What must not be lost is a job, not an event                                                                                                                      |
+| refresh open screens                                          | `ctx.ws.toMembers(memberIds, { type, familyId, data })`                                                                                                                                               |
+| write into "Akış"                                             | `ctx.feed.add({ type, visibleTo, … })`, with the types and viewers of `docs/api/core.md`                                                                                                              |
+| appear in "Bugün"                                             | `ctx.today.contribute('doses', schema, (me, day) => …)`                                                                                                                                               |
+| appear in somebody's state                                    | `ctx.presence.contribute(name, fn)`, and `ctx.presence.changed(userId)` when it changed                                                                                                               |
+| show somebody's exact position for a while                    | `ctx.grants.give({ subjectId, viewerIds, reason: 'trip:<id>', until })`, `ctx.grants.end(subjectId, reason)`                                                                                          |
+| have a phone report every few seconds                         | `ctx.live.request(userId, { reason: 'trip:<id>', until, intervalSec })`, `ctx.live.end(userId, reason)`                                                                                               |
+| give phones something to keep: places, reminders, settings    | `ctx.deviceConfig.contribute(part, fn)`, and `ctx.deviceConfig.touch(userIds)` when it really changed                                                                                                 |
+| handle a device call that may come twice                      | `ctx.phones.once(req.device, 'ok:<at>', async () => …)`                                                                                                                                               |
+| keep files, send mail, limit attempts                         | `ctx.media`, `ctx.mailer`, `ctx.limits`                                                                                                                                                               |
+| respect the plan                                              | `(await ctx.plan.of(familyId)).limits`                                                                                                                                                                |
+| add to the export, delete with the account, clean up old rows | `ctx.privacy.onExport`, `ctx.privacy.onDelete`, `ctx.cleanup.add`                                                                                                                                     |
+
+Reasons **stack**: two trips and an SOS may ask for the same person at once. The shortest interval, the latest end and the widest view count, and ending one reason never ends what another still needs. So always name them `<module>:<id>`.
+
+Events other modules wait for are declared in the `types.ts` of whoever sends them: `place.event`, `trip.arrived`, `trip.late`, `checkin.help`, `checkin.answered`, `timer.expired`, `sos.started`, `sos.ended`, `med.missed`, `med.taken`, `mood.set`. What core sends (positions, signs of life, power off, unreachable, receipts, joining, leaving, sharing) is in `core/events.ts`.
+
+## Rules
+
+- The time is `ctx.clock.now()`, never `Date.now()`, and there are no time defaults in tables: tests move the clock. For days and times of day in somebody's time zone there are `localDay`, `momentOf` and `addDays` in `core/time.ts`.
+- Nobody learns what is not for them: 404 for things of others, 403 under `/members/:mid/…` (`docs/api/core.md`). It is missing in lists, counts, live messages and feed as well.
+- The log never holds names, positions, texts, tokens or addresses. Log an error object as `{ err }`; only its kind is written.
+- Every text people see is in `src/i18n/<language>/<name>.json` in the ICU format, used as `'<name>.<key>'`. Write English and Turkish; the other five follow. An apostrophe directly before `{` must be doubled.
+- Links in messages start with `ctx.env.WEB_URL`.
+
+## A test
+
+```ts
+const kit = await createKit(); // a server with its own empty database; it is Monday noon, 1 March 2027, in Istanbul
+
+test('a low mood is mentioned to the close contacts', async () => {
+  const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
+
+  await can.put('/mood', { day: '2027-03-01', level: 1 });
+
+  expect(kit.pushes(ayse)).toMatchObject([{ type: 'mood.low', memberId: can.id }]);
+});
+```
+
+- Members are signed in, each with a phone on the link (`ayse.phone`) and an open app (`ayse.screen`). In a new family everybody sees everybody exactly; `ayse.share([can], { mode: 'off' })` changes that.
+- `ayse.get('/moods', { from, to })`, `post`, `put`, `patch`, `delete` go to the family, `ayse.user.get('/me')` to the person, `ayse.phone.post('/heartbeat', …)` to the device calls. A failing request fails the test unless you expect it: `.fails('not_found')`.
+- `kit.pushes(ayse)` is what her phone shows, `kit.events(ayse)` what her open app heard, `kit.mails(ayse.email)` her mail. `kit.clear()` forgets it all.
+- `ayse.phone.press(push, 'ok')` presses a button, `.offline()` and `.online()` are flight mode, `.vanish()` is a network that dies without a word, `.at({ lat, lng })` a position.
+- `await kit.clock.advance('30m')` moves the time, and everything that is due on the way happens at its moment.
+- `kit.ctx` calls a service directly. An error in the log fails the test unless you fetch it with `kit.errors()`.
+
+Always try what must _not_ happen: another family, a role without the right, sharing switched off, the same request twice, the phone off.
+
+## Tables
+
+Edit `src/db/schema/<name>.ts`. Tests build their database from the code, `npm run dev` and `npm run db:push` change the one for development and keep its data (`db:reset` starts over). **Leave `drizzle/` alone**: until the first release there is one migration, and it is written again with `npm run db:migration` when branches are merged. In production `npm run db:migrate` runs before the new version starts.
