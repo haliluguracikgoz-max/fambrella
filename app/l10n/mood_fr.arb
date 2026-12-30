@@ -1,11 +1,11 @@
 {
   "@@locale": "fr",
-  "moodTitle": "Humeur",
   "moodQuestion": "Comment allez-vous aujourd’hui ?",
   "moodLevel": "{level, select, 1{Très mal} 2{Pas très bien} 3{Ça va} 4{Bien} other{Très bien}}",
   "moodIntro": "Un visage par jour, et une phrase si vous voulez. Votre famille le voit. Les mauvais jours, nous prévenons vos proches de confiance.",
   "moodVisible": "Votre famille le voit. Les mauvais jours, nous prévenons vos proches de confiance.",
-  "moodLow": "Ces jours-là, nous prévenons vos proches de confiance.",
+  "moodSeen": "Votre famille le verra",
+  "moodTold": "Nous prévenons vos proches de confiance",
   "moodNote": "Une phrase",
   "moodNoteAdd": "Ajouter une phrase",
   "moodNoteHint": "Ajoutez une phrase si vous voulez",

@@ -18,6 +18,7 @@
   "medsRowSkipped": "Prise de {time} sautée",
   "medsLastDayOn": "Dernier jour : {date}",
   "medsFirstDayOn": "Premier jour : {date}",
+  "medsLastsToTheEnd": "Assez jusqu’au dernier jour",
   "medsLasts": "{n, plural, one{Assez pour {n} jour} other{Assez pour {n} jours}}",
   "medsRunsOutToday": "Fin de la boîte aujourd’hui",
   "medsBoxEmpty": "Boîte vide",
