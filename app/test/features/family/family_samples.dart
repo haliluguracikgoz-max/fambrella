@@ -17,6 +17,18 @@ Json inviteJson({
   'expiresAt': timeToJson(shotTime.add(left)),
 };
 
+/// Somebody whose app has been closed for two days.
+Json appOffJson({String state = 'paused'}) => {
+  'presence': {
+    'state': state,
+    'off': true,
+    'lastSeenAt': ago(const Duration(days: 2)),
+    'battery': null,
+    'ringer': null,
+    'place': null,
+  },
+};
+
 const invitesPath = '$familyPath/invites';
 
 /// The member that [invitedJson] makes for Selin.

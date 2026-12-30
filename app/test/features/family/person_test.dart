@@ -47,6 +47,31 @@ void main() {
     );
   });
 
+  testApp('an app that is off is said plainly, and nothing about why', (
+    tester,
+    app,
+  ) async {
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(change: {'kemal': appOffJson()}),
+    );
+    await show(tester, app, 'kemal');
+    expect(find.text('Fambrella telefonunda kapalı, 2 gündür'), findsOneWidget);
+    expect(find.text(app.l10n.coreAppOffMeans), findsOneWidget);
+    expect(find.textContaining('abonelik'), findsNothing);
+    // The number is what still reaches him.
+    expect(find.text('+90 555 000 00 06'), findsOneWidget);
+  });
+
+  testApp('an emergency comes before an app that is off', (tester, app) async {
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(change: {'kemal': appOffJson(state: 'sos')}),
+    );
+    await show(tester, app, 'kemal');
+    expect(find.text(app.l10n.coreAppOffMeans), findsNothing);
+  });
+
   testApp('an adult decides about themselves', (tester, app) async {
     await show(tester, app, 'mehmet');
     expect(find.text('+90 555 000 00 02'), findsOneWidget);

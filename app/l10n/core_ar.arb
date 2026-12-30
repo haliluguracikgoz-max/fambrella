@@ -138,6 +138,8 @@
   "coreOnTheMap": "على الخريطة",
   "coreHold": "ضغطة مطوّلة",
   "coreProtectionOff": "الحماية متوقفة",
+  "coreAppOff": "Fambrella متوقّف على هاتفه",
+  "coreAppOffMeans": "توقّف الموقع و«كيف حالك؟» والرسائل. صفّارة الإنذار وSOS يعملان.",
   "coreAnswerSending": "جارٍ الإرسال",
   "coreAnswerReached": "وصل التنبيه",
   "coreAnswerSeen": "تمت المشاهدة",

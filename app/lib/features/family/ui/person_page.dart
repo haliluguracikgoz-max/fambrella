@@ -31,7 +31,7 @@ class PersonPage extends ConsumerWidget {
         Member(isActive: true) => MemberAvatar(
           member,
           size: FbHead.faceSize,
-          showState: false,
+          showState: member.isAppOff,
         ),
         _ => FreePlace(member.name, size: FbHead.faceSize),
       },
@@ -79,6 +79,7 @@ class _Rows extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (member.isAppOff && !isMe) _AppOff(member),
         FbGroup(
           children: [
             // One tap calls. Whoever may change the number finds that behind the dots.
@@ -110,6 +111,39 @@ class _Rows extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Nobody may believe that somebody is protected whose app is closed: since when it is,
+/// what has stopped and what still works. Not why.
+class _AppOff extends ConsumerWidget {
+  const _AppOff(this.member);
+
+  final Member member;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final words = ref.watch(wordsProvider);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, FbSpace.x6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FbLiveBuilder(
+            builder: (context) => Text(
+              words(member, context.format).status(l10n),
+              style: context.type.body,
+            ),
+          ),
+          const SizedBox(height: FbSpace.x1),
+          Text(
+            l10n.coreAppOffMeans,
+            style: context.type.body.tinted(context.colors.inkSoft),
+          ),
+        ],
+      ),
     );
   }
 }

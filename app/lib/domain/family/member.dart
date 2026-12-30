@@ -82,6 +82,7 @@ class PlaceVisit {
 class Presence {
   const Presence({
     required this.state,
+    this.isAppOff = false,
     this.lastSeenAt,
     this.battery,
     this.ringer,
@@ -90,6 +91,7 @@ class Presence {
 
   factory Presence.fromJson(Json json) => Presence(
     state: json.choice('state', PresenceState.values, or: PresenceState.ok),
+    isAppOff: json.flag('off'),
     lastSeenAt: json.timeOrNull('lastSeenAt'),
     battery: json.objectOrNull('battery', BatteryLevel.fromJson),
     ringer: json['ringer'] == null
@@ -99,6 +101,12 @@ class Presence {
   );
 
   final PresenceState state;
+
+  /// The app of this person is closed, because nobody has paid for it. [state] is then
+  /// `paused`, or `sos` in an emergency. It is for nobody else to know why.
+  final bool isAppOff;
+
+  /// When [isAppOff], at the latest the moment it closed.
   final DateTime? lastSeenAt;
   final BatteryLevel? battery;
   final Ringer? ringer;
@@ -162,6 +170,13 @@ class Member {
   final Presence? presence;
 
   bool get isActive => status == MemberStatus.active;
+
+  /// Nothing comes from this person and hardly anything reaches them. An emergency is
+  /// shown as one all the same.
+  bool get isAppOff =>
+      presence != null &&
+      presence!.isAppOff &&
+      presence!.state != PresenceState.sos;
 
   String get firstName => name.trim().split(RegExp(r'\s+')).first;
 

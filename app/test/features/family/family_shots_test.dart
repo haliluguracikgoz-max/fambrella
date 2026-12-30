@@ -115,6 +115,15 @@ void main() {
   );
   shotScreen(
     'family',
+    'person app off',
+    Links.person('kemal'),
+    prepare: (app) => app.server.answer(
+      'GET $familyPath',
+      familyJson(change: {'kemal': appOffJson()}),
+    ),
+  );
+  shotScreen(
+    'family',
     'person appear',
     Links.person('nermin'),
     act: (tester, app) => press(tester, 'Nermin'),

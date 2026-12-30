@@ -66,6 +66,7 @@ class PersonWords {
     if (!member.isActive) return words(l10n.coreInvited);
     final seen = presence?.lastSeenAt;
     final sinceSeen = seen == null ? null : format.since(seen);
+    if (member.isAppOff) return words(l10n.coreAppOff, when: sinceSeen);
     switch (presence?.state) {
       case PresenceState.sos:
         return words(l10n.coreEmergency);

@@ -51,6 +51,19 @@ void main() {
     expect(what, 'Üsküdar');
   });
 
+  test('an app that is off says so, and nothing about a place', () {
+    final off = {
+      ...presenceJson('paused', seen: const Duration(days: 2)),
+      'off': true,
+      'battery': null,
+      'ringer': null,
+    };
+    expect(words(off), ('Zeynep', 'Fambrella telefonunda kapalı', '2 gündür'));
+    // An emergency comes first.
+    final (_, what, _) = words({...off, 'state': 'sos'});
+    expect(what, 'Acil durum');
+  });
+
   test('a silent phone says when it was seen instead', () {
     final (title, what, seen) = words(
       presenceJson('ok', place: 'school', seen: const Duration(minutes: 45)),
