@@ -1,11 +1,21 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
-import { AT, PLACES, ids, near, prescribe, same, soon, write } from './stage.mjs';
+import { file } from '../lib/app.mjs';
+import { AT, PIXEL, PLACES, ids, near, prescribe, recording, same, soon, sosOf, wordsOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'admin', zeynep: 'child', nermin: 'elder' }; // Ayşe is Zeynep's and Nermin's close contact
 
 const stateOf = async (viewer, person) => (await viewer.sees(person)).presence.state;
+/** Whatever this person can read about their family, except that somebody has left. */
+async function everythingOf(person, world) {
+  const days = `from=${world.today(-30)}&to=${world.today(30)}`;
+  const talks = await person.list('/conversations');
+  const paths = ['', '/locations', '/places', '/lists', `/events?${days}`, '/today', '/checkins?state=recent', '/sirens', '/trips', '/timers', `/moods?${days}`, ...talks.map(({ id }) => `/conversations/${id}/messages`)];
+  const answers = [talks, await person.list('/feed'), (await person.app.get('/notifications')).items].map((entries) => entries.filter(({ type }) => type !== 'member.left'));
+  for (const path of paths) answers.push(await person.get(path));
+  return [...answers, await person.app.get('/me/sos')];
+}
 const kinds = async (person) => (await person.list('/feed')).map(({ type }) => type);
 
 export default feature(24, 'Across all features', ({ proves, onPhone }) => {
@@ -211,4 +221,162 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     await website.askForCode(nobody);
     assert.equal((await website.ask('POST', '/auth/delete', { email: nobody, code: await dev.code(nobody) })).status, 204);
   });
+
+  proves('Deletion takes everything away from our server at once: profile, photo, phones, positions, health data, messages and recordings, also from the chats of the others. While an SOS of the person is open it waits for its end. This stays, and nothing else (the website and the store say the same):', async ({ household, somebody, world }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
+    await zeynep.app.consent('health');
+    await prescribe(zeynep, zeynep, { name: 'Ventolin' });
+    await zeynep.put('/mood', { day: world.today(), level: 2, note: 'Yorgunum' });
+    await zeynep.app.put('/me/photo', file(PIXEL));
+    const photo = (await ayse.sees(zeynep)).avatar.photoUrl;
+    const { mediaId } = await zeynep.post('/media', recording());
+    await zeynep.make(`/conversations/${zeynep.fid}/messages`, { kind: 'voice', voice: { mediaId, ms: 4000, wave: [3, 9] } });
+    await write(zeynep, 'Kapıdayım');
+    await write(zeynep, 'Aramızda kalsın', { to: mehmet });
+    await zeynep.phone.goTo(AT.library);
+    const loads = async (url) => (await ayse.network.request(url, { headers: { authorization: `Bearer ${ayse.app.session.accessToken}` } })).status;
+    const hears = async () => (await ayse.app.ask('GET', `/media/${mediaId}`)).status;
+    assert.deepEqual([await loads(photo), await hears()], [200, 200]);
+
+    // her SOS goes on, whoever deletes the account, and until then she can be found
+    const { id } = await zeynep.phone.sos();
+    await ayse.phone.alarms.next('sos.start');
+    await zeynep.app.delete('/me', { confirm: true });
+    zeynep.phone.put(AT.karakoy);
+    await soon(async () => near((await sosOf(ayse, id))?.point, AT.karakoy), { within: '11 s' });
+    await zeynep.phone.safe();
+    for (const person of [ayse, mehmet, nermin]) await person.phone.envelopes.next('sos.end');
+
+    const words = ['Ventolin', 'Yorgunum', 'Kapıdayım', 'Aramızda', mediaId, zeynep.id, zeynep.email];
+    const isGone = (person, seen) => assert.deepEqual(words.filter((word) => JSON.stringify(seen).includes(word)), [], `${person.name} still finds it`);
+    for (const person of [ayse, mehmet, nermin]) {
+      await soon(async () => isGone(person, await everythingOf(person, world)));
+      isGone(person, await person.app.get('/me/export'));
+    }
+    assert.deepEqual([await loads(photo), await hears()], [404, 404]);
+    assert.equal(await sosOf(ayse, id), undefined);
+    await soon(() => assert.equal(zeynep.phone.signedOut, true));
+
+    const again = somebody('zeynep');
+    again.email = zeynep.email;
+    await again.signIn();
+    const { user, memberships } = await again.app.get('/me');
+    assert.notEqual(user.id, zeynep.app.user.id);
+    assert.deepEqual([memberships, user.avatar.photoUrl], [[], null]);
+    assert.doesNotMatch(JSON.stringify(await again.app.get('/me/export')), /Zeynep|Ventolin|Kapıdayım/);
+  }, { within: '2 min' });
+
+  proves('That they have left, with their name: 7 days, in the feed and the notifications of the family, then the entry is gone. Whoever relied on them has to learn who can no longer help, and "somebody has left" would not tell them.', async ({ household, world }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household({ ayse: 'owner', mehmet: 'adult', zeynep: 'admin', nermin: 'elder' });
+    await nermin.put(`/members/${nermin.id}/close-contacts`, { memberIds: ids(zeynep) });
+    await zeynep.app.delete('/me', { confirm: true });
+    const news = await nermin.hears('family', 'Zeynep');
+    assert.match(wordsOf(news), /Ayşe/); // who hears first from now on
+    const named = async (person) => [await person.list('/feed'), (await person.app.get('/notifications')).items]
+      .map((entries) => entries.filter((entry) => JSON.stringify(entry).includes('Zeynep')).map(({ type }) => type));
+    for (const person of [ayse, mehmet, nermin]) assert.deepEqual(await named(person), [['member.left'], ['member.left']], person.name);
+    await world.pass('6 d', { step: '6 d' });
+    for (const person of [ayse, mehmet, nermin]) assert.deepEqual(await named(person), [['member.left'], ['member.left']], person.name);
+    await world.pass('2 d', { step: '2 d' });
+    for (const person of [ayse, mehmet, nermin]) assert.deepEqual(await named(person), [[], []], person.name);
+  }, { within: '2 min' });
+
+  proves('What belongs to the family or to somebody else, without a word about who made it: places, lists, appointments with others, medicines entered for somebody else. Until the family deletes it.', async ({ household, world }) => {
+    const { ayse, zeynep, nermin } = await household({ ayse: 'owner', zeynep: 'admin', nermin: 'elder' });
+    await nermin.app.consent('health');
+    const place = await zeynep.make('/places', PLACES.school);
+    const list = await zeynep.make('/lists', { kind: 'shopping', title: 'Pazar' });
+    await zeynep.make(`/lists/${list.id}/items`, { text: 'Çaydanlık' });
+    const event = await zeynep.make('/events', { title: 'Tiyatro', kind: 'other', allDay: true, startsAt: world.today(1), endsAt: world.today(1), memberIds: ids(zeynep, nermin) });
+    const med = await prescribe(zeynep, nermin);
+    await zeynep.app.delete('/me', { confirm: true });
+
+    await world.pass('10 d', { step: '10 d' });
+    const left = {
+      place: (await ayse.list('/places')).find(({ id }) => id === place.id),
+      list: (await ayse.list('/lists')).find(({ id }) => id === list.id),
+      event: await ayse.get(`/events/${event.id}`),
+      med: (await nermin.list(`/meds?memberId=${nermin.id}`)).find(({ id }) => id === med.id),
+    };
+    assert.deepEqual([left.place?.name, left.list?.items[0].text, left.event.title, left.med?.name], [PLACES.school.name, 'Çaydanlık', 'Tiyatro', 'Tansiyon ilacı']);
+    assert.deepEqual([left.place.createdBy, left.event.createdBy, left.event.memberIds], [null, null, ids(nermin)]);
+    for (const [what, thing] of Object.entries(left)) assert.ok(![zeynep.id, 'Zeynep', zeynep.email].some((word) => JSON.stringify(thing).includes(word)), `${what} still says who made it`);
+    await ayse.delete(`/places/${place.id}`);
+    assert.equal((await ayse.list('/places')).some(({ id }) => id === place.id), false);
+  }, { within: '2 min' });
+
+  proves('What is about somebody else and names them: what others wrote themselves, whom the phone of somebody else sent an SMS in an SOS, who ended the SOS of a child, who removed somebody. As long as it is kept for that person: 90 days in notifications and for an SOS, a message in the chat until it is deleted.', async ({ household, world }) => {
+    const { ayse, zeynep, can, kemal } = await household({ ayse: 'owner', zeynep: 'admin', can: 'child', kemal: 'adult' });
+    const question = await write(ayse, 'Zeynep nerede?');
+    const { id } = await can.phone.sos();
+    await ayse.phone.alarms.next('sos.start');
+    await zeynep.post(`/sos/${id}/end`, { reason: 'helped' });
+    await ayse.hears(null, 'Can', 'Zeynep');
+    await zeynep.delete(`/members/${kemal.id}`);
+    await ayse.hears('family', 'Kemal', 'Zeynep');
+    await zeynep.app.delete('/me', { confirm: true });
+
+    const told = async () => (await ayse.app.get('/notifications')).items.filter((entry) => JSON.stringify(entry).includes('Zeynep')).map(({ type }) => type).sort();
+    const isThere = async () => (await ayse.list(`/conversations/${ayse.fid}/messages`)).some((message) => message.id === question.id);
+    await world.pass('10 d', { step: '10 d' }); // what tells that she has left herself is over by then
+    assert.deepEqual([await told(), await isThere(), Boolean(await sosOf(ayse, id))], [['member.left', 'sos.end'], true, true]);
+    await world.pass('78 d', { step: '78 d' });
+    assert.deepEqual([await told(), Boolean(await sosOf(ayse, id))], [['member.left', 'sos.end'], true]);
+    await world.pass('4 d', { step: '4 d' });
+    assert.deepEqual([await told(), await isThere(), await sosOf(ayse, id)], [[], true, undefined]);
+    await ayse.delete(`/messages/${question.id}`);
+    assert.equal(JSON.stringify(await everythingOf(ayse, world)).includes('Zeynep'), false);
+  }, { within: '3 min' });
+
+  proves('What is already on its way to the phone of somebody else, for example that an alarm is over: 5 days at most.', async ({ household, world }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
+    await zeynep.phone.sos();
+    for (const { phone } of [ayse, mehmet, nermin]) await phone.alarms.next('sos.start');
+    for (const { phone } of [mehmet, nermin]) await phone.switchOff({ lastWords: false });
+    await zeynep.phone.safe();
+    await ayse.phone.envelopes.next('sos.end');
+    await zeynep.app.delete('/me', { confirm: true });
+    await world.pass('4 d', { step: '4 d' });
+    mehmet.phone.switchOn();
+    await mehmet.phone.envelopes.next('sos.end', { within: '15 s' });
+    await world.pass('2 d', { step: '2 d' });
+    nermin.phone.switchOn();
+    await nermin.phone.link.diary.next('welcome');
+    await nermin.phone.envelopes.none('sos.end');
+  }, { within: '2 min' });
+
+  onPhone('A report to us, without the name of whoever deleted the account, but with the words, the photo or the recording that was reported: until 90 days after we have decided, a year at most. Otherwise whoever is reported could make it disappear.',
+    'only we can read a report: "a report outlives the account, but not for ever" in server/src/modules/reports');
+
+  proves('The licence: an id that cannot be turned back into the e-mail, the dates and the ids of the purchases, until a year after its end. What was paid is still there when somebody comes back, and there is no second trial.', async ({ dev, household, somebody, world }) => {
+    const { mehmet } = await household({ ayse: 'owner', mehmet: 'adult' });
+    const until = world.later('200 d');
+    await dev.licence(mehmet.email, 'active', until);
+    const before = await mehmet.app.get('/me/licence');
+    // whoever knows an e-mail must not be able to find out which licence belongs to it
+    for (const kind of ['md5', 'sha1', 'sha256', 'sha512']) {
+      const print = createHash(kind).update(mehmet.email).digest('hex');
+      assert.ok(!print.includes(before.licenceId.replaceAll('-', '').toLowerCase().slice(0, 12)), `the licence id is the ${kind} of the e-mail`);
+    }
+    await mehmet.app.delete('/me', { confirm: true });
+    const comesBack = async () => {
+      const again = somebody('mehmet');
+      again.email = mehmet.email;
+      await again.signIn();
+      assert.notEqual(again.app.user.id, mehmet.app.user.id);
+      return again;
+    };
+    await world.pass('10 d', { step: '10 d' });
+    const again = await comesBack();
+    const now = await again.app.get('/me/licence');
+    assert.deepEqual([now.state, now.licenceId, now.until], ['active', before.licenceId, before.until]);
+    await again.app.delete('/me', { confirm: true });
+    await world.pass('300 d', { step: '300 d' });
+    const later = await (await comesBack()).app.get('/me/licence');
+    assert.deepEqual([later.state, later.licenceId], ['ended', before.licenceId]);
+  }, { within: '3 min' });
+
+  onPhone('The store and RevenueCat keep the purchase by their own rules; a subscription has to be cancelled in the store.', 'it is about the store: the page before the deletion says so');
+  onPhone('Backups of the whole database, which nobody reads and which exist only for an accident: 27 days at most. What has to happen before one is used stands in server/README.md.', 'it is about Railway, where the server runs');
+  onPhone('The mails we have sent, with the address, at Resend, which sends them for us: 30 days.', 'it is about Resend, which sends our mails');
 });
