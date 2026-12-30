@@ -1,4 +1,4 @@
-import { eq, lt, or } from 'drizzle-orm';
+import { eq, lt, or, sql } from 'drizzle-orm';
 import type { Ctx, FbModule } from '../../core/ctx.ts';
 import { familyRoutes } from '../../core/http.ts';
 import { Nothing } from '../../core/shapes.ts';
@@ -24,6 +24,19 @@ export const reports: FbModule = {
       return reader ? ctx.t(reader, 'reports.export') : null;
     });
 
+    // The report stays, because whoever is reported could otherwise make it disappear. Who it was does not.
+    ctx.privacy.onDelete('reports', async (userId) => {
+      const nameless = (whose: 'by' | 'about') =>
+        sql`${table.content} || jsonb_build_object(${whose}::text, 'A deleted account')`;
+      await ctx.db
+        .update(table)
+        .set({ content: nameless('by') })
+        .where(eq(table.reporterId, userId));
+      await ctx.db
+        .update(table)
+        .set({ content: nameless('about') })
+        .where(eq(table.userId, userId));
+    });
     ctx.cleanup.add('reports', (now) =>
       ctx.db
         .delete(table)
