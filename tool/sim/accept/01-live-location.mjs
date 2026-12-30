@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
 import { distance } from '../lib/geo.mjs';
+import { ms } from '../lib/time.mjs';
 import { AT, hides, near, soon } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'admin', zeynep: 'child' };
 
-export default feature(1, 'Live location, mutual and per person', ({ proves, onPhone }) => {
+export default feature(1, 'Live location, mutual and per person', ({ proves, onPhone, also }) => {
   proves('Every pair of members has its own switch. A and B see each other only while both directions are on. Switching mine off for B also hides B from me, and the app says so before I confirm.', async ({ household }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
     await ayse.phone.goTo(AT.kadikoy);
@@ -84,6 +85,51 @@ export default feature(1, 'Live location, mutual and per person', ({ proves, onP
     const { state, lastSeenAt } = (await ayse.sees(zeynep)).presence;
     assert.equal(state, 'ok');
     assert.ok(Math.abs(Date.parse(lastSeenAt) - lost) < 60_000, `${lastSeenAt} instead of ${new Date(lost).toISOString()}`);
+  });
+
+  also('Whose phone has a wrong clock, by an hour or a day, is as long ago as everybody else: only the time of the server counts', async ({ household, world }) => {
+    const { ayse, mehmet, zeynep, can, nermin } = await household({ ...FAMILY, can: 'child', nermin: 'elder' });
+    const wrong = [[mehmet, ms('1 h')], [zeynep, -ms('1 h')], [can, ms('1 d')], [nermin, -ms('1 d')]];
+    const everybody = (work) => Promise.all(wrong.map(([person]) => work(person)));
+    await world.until('10:00');
+    for (const [{ phone }, by] of wrong) {
+      phone.skew = by;
+      phone.link.close();
+      phone.link.open();
+      await phone.link.diary.next('welcome');
+    }
+    const isFrom = (time, moment, whose) => assert.ok(Math.abs(Date.parse(time) - moment) < 60_000, `${whose}: ${time} instead of ${new Date(moment).toISOString()}`);
+
+    await everybody(({ phone }) => phone.goTo(AT.school));
+    const atSchool = world.now();
+    await everybody(async (person) => {
+      isFrom((await ayse.locates(person)).point.at, atSchool, person.name);
+      isFrom((await ayse.sees(person)).presence.lastSeenAt, atSchool, person.name);
+    });
+
+    // Without internet the phones write down their way. Until it arrives they are where they were an hour ago.
+    await everybody(({ phone }) => phone.network.lose());
+    await world.pass('40 min');
+    await everybody(({ phone }) => phone.goTo(AT.library, { motion: 'walking' }));
+    const atLibrary = world.now();
+    await world.pass('20 min');
+    await everybody(async (person) => {
+      const { point } = await ayse.locates(person);
+      near(point, AT.school);
+      isFrom(point.at, atSchool, person.name);
+      assert.equal((await ayse.sees(person)).presence.state, 'unreachable');
+    });
+
+    // Then they are at the library, but were seen there 20 minutes ago and not now.
+    await everybody(({ phone }) => phone.network.back());
+    await everybody(async (person) => {
+      await soon(async () => near((await ayse.locates(person)).point, AT.library), { within: '20 s' });
+      isFrom((await ayse.locates(person)).point.at, atLibrary, person.name);
+      isFrom((await ayse.sees(person)).presence.lastSeenAt, world.now(), person.name);
+      const { points } = await ayse.get(`/members/${person.id}/history?day=${world.today()}`);
+      isFrom(new Date(points[0][0] * 1000), atSchool, person.name);
+      isFrom(new Date(points.at(-1)[0] * 1000), atLibrary, person.name);
+    });
   });
 
   proves('Nobody can switch or lock somebody else\'s sharing.', async ({ household }) => {
