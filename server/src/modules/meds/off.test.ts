@@ -162,7 +162,7 @@ describe('and nobody is left who may see the medicines', () => {
     const [push] = kit.pushes(mehmet, 'member.silent');
     expect(push).toMatchObject({
       title: 'Nermin: telefonuna ulaşılamıyor',
-      body: 'Kapalı ya da internetsiz olabilir. Onu bir arar mısın?',
+      body: 'Kapalı ya da internetsiz olabilir. Arayıp ulaşamazsan ev telefonunu ya da yakınındaki birini dene.',
     });
     expect(JSON.stringify(push)).not.toMatch(GIVES_AWAY);
   });
