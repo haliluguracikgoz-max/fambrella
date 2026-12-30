@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { deviceCalls, devices, deviceState, type Device, type DeviceState } from '../db/schema/index.ts';
 import type { Ctx } from './ctx.ts';
 import { later, plus } from './time.ts';
@@ -28,17 +28,30 @@ export type News = Partial<
   >
 >;
 
-/** The phones of a person and what they last said about themselves. */
+/** The devices of a person and what they last said about themselves. */
 export interface Phones {
-  /** The phone each person carries: the one they signed in with last, or started an SOS from. By user id. */
-  carried(userIds: string[]): Promise<Map<string, Phone>>;
-  isCarried(device: { id: string; userId: string }): Promise<boolean>;
-  /** The person evidently holds this phone now. */
-  carry(device: { id: string; userId: string }): Promise<void>;
+  /**
+   * The main device of each person, by user id: position, battery and silence of a person are those of this one. It is
+   * the one they chose, otherwise the phone they signed in on last, and a tablet only if there is no phone.
+   */
+  main(userIds: string[]): Promise<Map<string, Phone>>;
+  isMain(device: { id: string; userId: string }): Promise<boolean>;
+  /** Whose positions count: the main device, or while an SOS is running the one the person is holding. */
+  locating(userId: string): Promise<string | null>;
+  /**
+   * Around everything that may change which device is the main one: signing in and out, choosing. `main` is the new
+   * one, if it is another than before; telling the person is left to the caller. Somebody without any device counts
+   * as unreachable from that moment.
+   */
+  reassign<T>(userId: string, work: () => Promise<T>): Promise<{ result: T; main: Device | null }>;
   state(device: { id: string }): Promise<DeviceState | null>;
   /** Any sign of life, with what the phone said. */
   heard(device: { id: string; userId: string }, news?: News): Promise<void>;
   poweredOff(device: { id: string; userId: string }, at: Date): Promise<void>;
+  /** The person stopped the protection on this device, or started it again. An older call that comes late is ignored. */
+  pause(device: { id: string; userId: string }, change: { at: Date; paused: boolean }): Promise<void>;
+  /** A new sign-in on this device: what it said before means nothing any more. */
+  startAfresh(deviceId: string): Promise<void>;
   /**
    * Runs `work` in a transaction, but only the first time this call arrives. A phone repeats what must not be lost
    * until it hears the answer, over the link and over HTTP, so every call can come twice. Name it after what makes
@@ -47,9 +60,16 @@ export interface Phones {
   once(device: { id: string }, key: string, work: () => Promise<void>): Promise<void>;
 }
 
-const SILENT_AFTER = '45m';
+/** After so long without a word a phone counts as unreachable. */
+export const SILENT_AFTER = '45m';
 
 export function createPhones(ctx: Ctx): Phones {
+  /** During a silent SOS only those who know of it may notice what the phone really does. Null: everybody. */
+  const seenBy = async (userId: string): Promise<string[] | null> => {
+    const knowers = await ctx.emergencies.knowers(userId);
+    return knowers && [...knowers];
+  };
+
   const watch = (deviceId: string, lastSeenAt: Date) =>
     ctx.jobs.schedule({
       key: `device:${deviceId}:silent`,
@@ -65,38 +85,100 @@ export function createPhones(ctx: Ctx): Phones {
       .from(deviceState)
       .innerJoin(devices, eq(devices.id, deviceState.deviceId))
       .where(eq(deviceState.deviceId, deviceId));
-    if (!row || row.revokedAt || row.state.unreachableSince || row.state.poweredOffAt) return;
+    if (!row || row.revokedAt || row.state.paused || row.state.unreachableSince || row.state.poweredOffAt)
+      return;
     const { lastSeenAt } = row.state;
     if (plus(lastSeenAt, SILENT_AFTER) > ctx.clock.now()) return watch(deviceId, lastSeenAt);
     await ctx.db
       .update(deviceState)
       .set({ unreachableSince: ctx.clock.now() })
       .where(eq(deviceState.deviceId, deviceId));
-    await ctx.bus.emit('device.unreachable', { userId: row.userId, deviceId, lastSeenAt });
-    await ctx.presence.changed(row.userId);
+    const { userId } = row;
+    if (!(await phones.isMain({ id: deviceId, userId }))) return;
+    await ctx.bus.emit('device.unreachable', {
+      userId,
+      deviceId,
+      lastSeenAt,
+      seenBy: await seenBy(userId),
+    });
+    await ctx.presence.changed(userId);
   });
 
-  return {
-    async carried(userIds) {
+  /** Any they ever signed in on. */
+  const someDevice = async (userId: string) =>
+    (await ctx.db.select({ id: devices.id }).from(devices).where(eq(devices.userId, userId)).limit(1))[0];
+
+  /** Reads the state of a phone, changes it, and hands over what it was. */
+  const change = (deviceId: string, how: (old: DeviceState | undefined) => Partial<DeviceState> | null) =>
+    ctx.db.transaction(async (tx) => {
+      const here = eq(deviceState.deviceId, deviceId);
+      const [old] = await tx.select().from(deviceState).where(here).for('update');
+      const changes = how(old);
+      if (!changes) return { old, changed: false };
+      const now = ctx.clock.now();
+      await tx
+        .insert(deviceState)
+        .values({ deviceId, lastSeenAt: now, ...changes })
+        .onConflictDoUpdate({ target: deviceState.deviceId, set: { lastSeenAt: now, ...changes } });
+      return { old, changed: true };
+    });
+
+  const phones: Phones = {
+    async main(userIds) {
       if (userIds.length === 0) return new Map();
       const rows = await ctx.db
         .selectDistinctOn([devices.userId], { device: devices, state: deviceState })
         .from(devices)
         .leftJoin(deviceState, eq(deviceState.deviceId, devices.id))
         .where(and(inArray(devices.userId, userIds), isNull(devices.revokedAt)))
-        .orderBy(devices.userId, desc(devices.carriedSince), desc(devices.id));
+        .orderBy(
+          devices.userId,
+          sql`${devices.chosenAt} desc nulls last`,
+          sql`(${devices.kind} = 'phone') desc`,
+          desc(devices.signedInAt),
+          desc(devices.id),
+        );
       return new Map(rows.map((row) => [row.device.userId, row]));
     },
 
-    async isCarried(device) {
-      return (await this.carried([device.userId])).get(device.userId)?.device.id === device.id;
+    async isMain(device) {
+      return (await phones.main([device.userId])).get(device.userId)?.device.id === device.id;
     },
 
-    async carry(device) {
-      if (await this.isCarried(device)) return;
-      await ctx.db.update(devices).set({ carriedSince: ctx.clock.now() }).where(eq(devices.id, device.id));
-      await ctx.deviceConfig.touch([device.userId]);
+    async locating(userId) {
+      const held = (await ctx.emergencies.running(userId))?.deviceId;
+      if (held) {
+        const [device] = await ctx.db
+          .select({ id: devices.id })
+          .from(devices)
+          .where(and(eq(devices.id, held), isNull(devices.revokedAt)));
+        if (device) return device.id;
+      }
+      return (await phones.main([userId])).get(userId)?.device.id ?? null;
     },
+
+    reassign: (userId, work) =>
+      ctx.db.transaction(async () => {
+        const before = (await phones.main([userId])).get(userId);
+        const earlier = before ?? (await someDevice(userId));
+        const result = await work();
+        const after = (await phones.main([userId])).get(userId);
+        if (before?.device.id === after?.device.id) return { result, main: null };
+        const at = ctx.clock.now();
+        if (before && !after) {
+          const lastSeenAt = before.state?.lastSeenAt ?? at;
+          const about = { userId, deviceId: before.device.id, seenBy: await seenBy(userId) };
+          await ctx.bus.emit('device.unreachable', { ...about, lastSeenAt });
+        }
+        if (after && !before && earlier) {
+          const about = { userId, deviceId: after.device.id, seenBy: await seenBy(userId) };
+          await ctx.bus.emit('device.back', { ...about, at });
+        }
+        await ctx.deviceConfig.touch([userId]);
+        await ctx.presence.changed(userId);
+        await ctx.live.repeat(userId);
+        return { result, main: after?.device ?? null };
+      }),
 
     async state(device) {
       const [state] = await ctx.db.select().from(deviceState).where(eq(deviceState.deviceId, device.id));
@@ -105,50 +187,65 @@ export function createPhones(ctx: Ctx): Phones {
 
     async heard(device, news = {}) {
       const now = ctx.clock.now();
-      const here = eq(deviceState.deviceId, device.id);
       if (Object.keys(news).length === 0) {
         // The answer to every ping comes through here, so the usual case is one small write.
-        const known = and(here, isNull(deviceState.unreachableSince), isNull(deviceState.poweredOffAt));
-        const { rowCount } = await ctx.db.update(deviceState).set({ lastSeenAt: now }).where(known);
+        const { rowCount } = await ctx.db
+          .update(deviceState)
+          .set({ lastSeenAt: now })
+          .where(
+            and(
+              eq(deviceState.deviceId, device.id),
+              isNull(deviceState.unreachableSince),
+              isNull(deviceState.poweredOffAt),
+            ),
+          );
         if (rowCount) return;
       }
-      const { wasAway, looksDifferent } = await ctx.db.transaction(async (tx) => {
-        const [old] = await tx.select().from(deviceState).where(here).for('update');
-        const { lastActivityAt } = news;
-        const changes = {
-          ...news,
-          ...(lastActivityAt && {
-            lastActivityAt: later(lastActivityAt, old?.lastActivityAt ?? lastActivityAt),
-          }),
-          lastSeenAt: now,
-          poweredOffAt: null,
-          unreachableSince: null,
-        };
-        await tx
-          .insert(deviceState)
-          .values({ deviceId: device.id, ...changes })
-          .onConflictDoUpdate({ target: deviceState.deviceId, set: changes });
-        const away = Boolean(old?.unreachableSince ?? old?.poweredOffAt);
-        if (!old || away) await watch(device.id, now);
-        const differs = (['batteryPct', 'batteryCharging', 'ringer'] as const).some(
-          (name) => news[name] !== undefined && news[name] !== old?.[name],
-        );
-        return { wasAway: away, looksDifferent: !old || away || differs };
-      });
-      if (wasAway) await ctx.bus.emit('device.back', { userId: device.userId, deviceId: device.id, at: now });
-      if (looksDifferent) await ctx.presence.changed(device.userId);
+      const { lastActivityAt, protection } = news;
+      const { old } = await change(device.id, (before) => ({
+        ...news,
+        ...(protection && { protectionAt: now }),
+        ...(lastActivityAt && {
+          lastActivityAt: later(lastActivityAt, before?.lastActivityAt ?? lastActivityAt),
+        }),
+        poweredOffAt: null,
+        unreachableSince: null,
+      }));
+      const wasAway = Boolean(old?.unreachableSince ?? old?.poweredOffAt);
+      if (!old || wasAway) await watch(device.id, now);
+      const looksDifferent = (['batteryPct', 'batteryCharging', 'ringer'] as const).some(
+        (name) => news[name] !== undefined && news[name] !== old?.[name],
+      );
+      if (old && !wasAway && !looksDifferent) return;
+      if (!(await phones.isMain(device))) return;
+      const { id: deviceId, userId } = device;
+      if (wasAway) {
+        await ctx.bus.emit('device.back', { userId, deviceId, at: now, seenBy: await seenBy(userId) });
+      }
+      await ctx.presence.changed(userId);
     },
 
     async poweredOff(device, at) {
-      const values = { deviceId: device.id, lastSeenAt: ctx.clock.now(), poweredOffAt: at };
-      await ctx.db
-        .insert(deviceState)
-        .values(values)
-        .onConflictDoUpdate({
-          target: deviceState.deviceId,
-          set: { poweredOffAt: at, lastSeenAt: values.lastSeenAt },
-        });
-      await ctx.presence.changed(device.userId);
+      await change(device.id, () => ({ poweredOffAt: at }));
+      if (await phones.isMain(device)) await ctx.presence.changed(device.userId);
+    },
+
+    pause: (device, { at, paused }) =>
+      ctx.db.transaction(async () => {
+        const { old, changed } = await change(device.id, (before) =>
+          before?.pauseChangedAt && before.pauseChangedAt >= at
+            ? null
+            : { paused, pauseChangedAt: at, poweredOffAt: null, unreachableSince: null },
+        );
+        if (!changed || (old?.paused ?? false) === paused) return;
+        if (!paused) await watch(device.id, ctx.clock.now());
+        if (!(await phones.isMain(device))) return;
+        await ctx.bus.emit('device.paused', { userId: device.userId, deviceId: device.id, at, paused });
+        await ctx.presence.changed(device.userId);
+      }),
+
+    async startAfresh(deviceId) {
+      await ctx.db.delete(deviceState).where(eq(deviceState.deviceId, deviceId));
     },
 
     once: (device, key, work) =>
@@ -160,4 +257,5 @@ export function createPhones(ctx: Ctx): Phones {
         if (rowCount) await work();
       }),
   };
+  return phones;
 }

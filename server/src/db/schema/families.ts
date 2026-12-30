@@ -9,7 +9,6 @@ import {
   text,
   uniqueIndex,
   uuid,
-  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 import { at, choice, id, oneOf } from '../columns.ts';
 import { users } from './users.ts';
@@ -18,6 +17,9 @@ export const PLANS = ['free', 'plus'] as const;
 export type Plan = (typeof PLANS)[number];
 export const ROLES = ['owner', 'admin', 'adult', 'elder', 'child', 'caregiver'] as const;
 export type Role = (typeof ROLES)[number];
+/** How somebody lets somebody else see where they are. */
+export const SHARE_MODES = ['precise', 'approximate', 'off'] as const;
+export type ShareMode = (typeof SHARE_MODES)[number];
 /** `left` keeps the row so that old messages and entries still have an author. It is never shown as a member. */
 export const MEMBER_STATUSES = ['active', 'invited', 'left'] as const;
 
@@ -28,6 +30,8 @@ export const families = pgTable(
     name: text('name').notNull(),
     plan: choice('plan', PLANS).notNull().default('free'),
     planUntil: at('plan_until'),
+    /** Belongs to a review account: nobody is invited, nobody joins. */
+    review: boolean('review').notNull().default(false),
     createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: at('created_at').notNull(),
   },
@@ -51,11 +55,8 @@ export const members = pgTable(
     colorIndex: smallint('color_index').notNull(),
     phone: text('phone'),
     simpleMode: boolean('simple_mode').notNull().default(false),
-    /** An admin keeps a child's sharing on since this moment. */
-    sharingLockedAt: at('sharing_locked_at'),
-    sharingLockedBy: uuid('sharing_locked_by').references((): AnyPgColumn => members.id, {
-      onDelete: 'set null',
-    }),
+    /** How this member last chose to share with everyone; it also applies to people who join later. */
+    shareDefault: choice('share_default', SHARE_MODES),
     createdAt: at('created_at').notNull(),
     joinedAt: at('joined_at'),
     leftAt: at('left_at'),
@@ -71,6 +72,7 @@ export const members = pgTable(
       .where(sql`${t.role} = 'owner' and ${t.status} = 'active'`),
     oneOf('members_status_check', t.status, MEMBER_STATUSES),
     oneOf('members_role_check', t.role, ROLES),
+    oneOf('members_share_default_check', t.shareDefault, SHARE_MODES),
     check('members_color_check', sql`${t.colorIndex} between 0 and 7`),
     check(
       'members_active_check',
