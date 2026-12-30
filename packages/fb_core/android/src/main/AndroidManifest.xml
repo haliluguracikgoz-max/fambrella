@@ -108,30 +108,32 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="fambrella" />
             </intent-filter>
-            <!-- Only the pages that are screens of the app; the rest of the website stays in the browser. -->
+            <!-- Every page of the path scheme in docs/api/device.md, so that Android asks nobody which app to use. The rest
+                 of the website stays in the browser. More stands in src/health and src/plus. No other activity of the app
+                 may answer the same links, otherwise the person has to choose between Fambrella and Fambrella. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:host="${fbLinkHost}" />
-                <data android:pathPrefix="/home" />
+                <data android:path="/home" />
+                <data android:path="/family" />
+                <data android:pathPrefix="/family/person/" />
                 <data android:pathPrefix="/member/" />
                 <data android:pathPrefix="/sos/" />
                 <data android:pathPrefix="/checkins/" />
                 <data android:pathPrefix="/chat/" />
-                <data android:pathPrefix="/today" />
-                <data android:pathPrefix="/meds/" />
+                <data android:path="/today" />
                 <data android:pathPrefix="/calendar/" />
                 <data android:pathPrefix="/lists/" />
                 <data android:pathPrefix="/places/" />
                 <data android:pathPrefix="/trips/" />
                 <data android:pathPrefix="/timers/" />
-                <data android:pathPrefix="/mood" />
-                <data android:pathPrefix="/protection" />
-                <data android:pathPrefix="/sharing" />
-                <data android:pathPrefix="/devices" />
-                <data android:pathPrefix="/consent/" />
+                <data android:path="/protection" />
+                <data android:path="/sharing" />
+                <data android:path="/devices" />
+                <data android:path="/health" />
                 <data android:pathPrefix="/i/" />
             </intent-filter>
         </activity>
