@@ -84,6 +84,8 @@ Future<void> saveMood(Read read, int level, {String? note}) async {
       'note': note,
       'at': timeToJson(clock.now()),
     },
+    // The server takes no day that is further back.
+    lasts: const Duration(days: 6),
   );
   // The daily question of this phone has its answer, also without internet.
   final question = 'mood:${me.id}:$day';

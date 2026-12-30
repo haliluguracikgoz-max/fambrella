@@ -265,6 +265,16 @@ void main() {
     await tester.settle();
     expect(find.text(app.l10n.chatWaiting), findsNothing);
     expect(_foot(app.l10n.chatFailed), findsOne);
+
+    // "Fetch me from the station" must not appear a day later as if it were said now.
+    app.setOnline(true);
+    await tester.settle();
+    expect(app.server.called('POST $_toZeynep'), isEmpty);
+    await tester.tap(_foot(app.l10n.chatFailed));
+    await tester.settle();
+    expect(app.server.called('POST $_toZeynep'), hasLength(1));
+    expect(_foot(app.l10n.chatFailed), findsNothing);
+    expect(_foot(app.l10n.chatSent), findsOne);
   });
 
   testApp('what my other phone writes appears here as my own', (
