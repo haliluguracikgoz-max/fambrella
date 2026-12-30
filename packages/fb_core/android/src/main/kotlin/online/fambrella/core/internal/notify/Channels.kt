@@ -47,17 +47,20 @@ internal class Channels(private val context: Context, private val prefs: Prefs) 
         Checkin(Group.Urgent, HIGH, R.string.fb_core_channel_checkin, R.string.fb_core_channel_checkin_text),
         Safety(Group.Urgent, HIGH, R.string.fb_core_channel_safety, R.string.fb_core_channel_safety_text),
         Arrivals(Group.Daily, MIDDLE, R.string.fb_core_channel_arrivals, R.string.fb_core_channel_arrivals_text, Tone.Arrive),
-        Meds(Group.Daily, HIGH, R.string.fb_core_channel_meds, R.string.fb_core_channel_meds_text, Tone.Soft),
+        Meds(Group.Daily, HIGH, HealthTexts.meds, HealthTexts.medsText, Tone.Soft),
         Chat(Group.Daily, HIGH, R.string.fb_core_channel_chat, R.string.fb_core_channel_chat_text),
         Calendar(Group.Daily, HIGH, R.string.fb_core_channel_calendar, R.string.fb_core_channel_calendar_text, Tone.Soft),
         Lists(Group.Daily, MIDDLE, R.string.fb_core_channel_lists, R.string.fb_core_channel_lists_text, Tone.Soft),
-        Mood(Group.Daily, MIDDLE, R.string.fb_core_channel_mood, R.string.fb_core_channel_mood_text, Tone.Soft),
+        Mood(Group.Daily, MIDDLE, HealthTexts.mood, HealthTexts.moodText, Tone.Soft),
         Family(Group.Daily, MIDDLE, R.string.fb_core_channel_family, R.string.fb_core_channel_family_text, Tone.Soft),
         Service(Group.App, LOW, R.string.fb_core_channel_service, R.string.fb_core_channel_service_text, Tone.None),
-        Health(Group.App, LOW, R.string.fb_core_channel_health, R.string.fb_core_channel_health_text, Tone.None),
+        Health(Group.App, LOW, HealthTexts.card, HealthTexts.cardText, Tone.None),
         ;
 
         val urgent get() = group == Group.Urgent
+
+        /** False for what is left out of this build. */
+        val exists get() = label != 0
 
         /** Rings also while the phone is on "Do Not Disturb", once the person has allowed it. */
         val passes get() = this == Card || this == Alarm
@@ -68,10 +71,11 @@ internal class Channels(private val context: Context, private val prefs: Prefs) 
     /** Creates or renames all channels. [texts] is a context in the person's language. */
     fun create(texts: Context) {
         manager.createNotificationChannelGroups(Group.entries.map { NotificationChannelGroup(it.id, texts.getString(it.label)) })
-        manager.createNotificationChannels(Line.entries.map { make(it, texts) })
+        val lines = Line.entries.filter(Line::exists)
+        manager.createNotificationChannels(lines.map { make(it, texts) })
         renewPassing(texts)
         // Channels of earlier versions of this app would only confuse in the settings.
-        val current = Line.entries.map(::idOf).toSet()
+        val current = lines.map(::idOf).toSet()
         val ours = Group.entries.map { it.id }.toSet()
         manager.notificationChannels.filter { it.id !in current && it.group in ours }.forEach { manager.deleteNotificationChannel(it.id) }
     }
@@ -119,7 +123,9 @@ internal class Channels(private val context: Context, private val prefs: Prefs) 
     /** The first urgent channel the person has switched off, or null. */
     fun firstClosedUrgent(): String? = Line.entries.filter { it.urgent }.map(::idOf).firstOrNull { !isOpen(it) }
 
-    private fun line(channel: FbChannel, ring: Ring): Line = when (ring) {
+    private fun line(channel: FbChannel, ring: Ring): Line = wanted(channel, ring).let { if (it.exists) it else Line.Family }
+
+    private fun wanted(channel: FbChannel, ring: Ring): Line = when (ring) {
         Ring.Card -> Line.Card
         Ring.Alarm -> Line.Alarm
         Ring.Channel -> when (channel) {

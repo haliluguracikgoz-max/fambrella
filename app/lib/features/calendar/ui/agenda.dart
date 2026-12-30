@@ -57,7 +57,12 @@ class _Entry extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final people = peopleOf(event, ref.watch(familyNowProvider));
+    final family = ref.watch(familyNowProvider);
+    final people = peopleOf(event, family);
+    final whose = birthdayOf(event, family);
+    final icon = event.kind == EventKind.birthday
+        ? FbIcons.cake
+        : FbIcons.calendarBlank;
     final faces = switch (people) {
       [] => null,
       [final member] => MemberAvatar(member, size: 28, showState: false),
@@ -87,13 +92,16 @@ class _Entry extends ConsumerWidget {
             onTap: open,
           )
         : FbTimeRow.running(
-            icon: event.kind == EventKind.birthday
-                ? FbIcons.cake
-                : FbIcons.calendarBlank,
+            icon: whose == null ? icon : null,
+            leading: whose == null
+                ? null
+                : MemberAvatar(whose, size: 28, showState: false),
             isLit: false,
             title: event.title,
             detail: context.details(event),
-            trailing: faces,
+            trailing: whose == null
+                ? faces
+                : Icon(icon, size: 20, color: context.colors.inkSoft),
             onTap: open,
           );
     return Semantics(

@@ -1,0 +1,18 @@
+<!-- Part of every build unless FB_SPECIAL_USE=false, see docs/NATIVE.md "Build switches". It lets the service run also
+     while no position is shared. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <application>
+        <service
+            android:name="online.fambrella.core.internal.service.FbCoreService"
+            android:foregroundServiceType="specialUse|location"
+            tools:replace="android:foregroundServiceType">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Family safety. Keeps one connection to the family's server open, so that an SOS call or a siren from a family member rings on this phone within seconds, also while it lies on a table. The app uses no push service, so there is no other way to reach the phone. The person signs in to start it and can stop it in the app at any time." />
+        </service>
+    </application>
+</manifest>

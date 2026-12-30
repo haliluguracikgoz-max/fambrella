@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { EmailAddress } from '../../core/email.ts';
 import { LANGS } from '../../core/i18n.ts';
-import { Id, line, Time, Timezone } from '../../core/shapes.ts';
+import { Id, line, Time, Timezone, westernDigits } from '../../core/shapes.ts';
 import { DEVICE_KINDS, PLATFORMS } from '../../db/schema/index.ts';
 import { Profile } from '../me/profile.ts';
 
@@ -18,15 +18,11 @@ export const DeviceInfo = z.object({
 });
 export type DeviceInfo = z.output<typeof DeviceInfo>;
 
-/** An Arabic or Persian keyboard writes digits of its own, and a code that was copied brings spaces along. */
-const westernDigits = (text: string) =>
-  text
-    .replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) % 16))
-    .replace(/\D/g, '');
+/** A code that was copied brings spaces along. */
 export const Code = z
   .string()
   .max(40)
-  .overwrite(westernDigits)
+  .overwrite((text) => westernDigits(text).replace(/\D/g, ''))
   .regex(/^\d{6}$/);
 
 export const CodeRequest = z.object({ email: EmailAddress, lang: z.enum(LANGS) });

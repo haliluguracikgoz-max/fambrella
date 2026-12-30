@@ -93,8 +93,10 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
         withTimeoutOrNull(500) { restored.await() }
         val alert = Alert.of(envelope, world.now()) ?: return false
         val hushed = world.hushed
-        state.value.replacedBy(alert).forEach(::forget)
+        // In one step with the new one: without any alert the card would close, and take the right to open again with it.
+        val replaced = state.value.replacedBy(alert)
         change { it.arrived(alert, hushed) }
+        replaced.forEach(world::hide)
         // Not on the board: it is over already.
         val now = state.value[alert.key] ?: return true
         return when {

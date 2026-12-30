@@ -98,51 +98,59 @@ class _Person extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = ref.watch(wordsProvider);
+    final card = personCardOf(context, ref, member);
+    final close = Padding(
+      padding: const EdgeInsetsDirectional.only(end: 4),
+      child: FbIconButton(
+        FbIcons.x,
+        label: context.l10n.coreClose,
+        onPressed: onClose,
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FbLiveBuilder(
-          builder: (context) {
-            final now = words(member, context.format);
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: InkWell(
-                    onTap: () => context.push(Links.member(member.id)),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: FbSpace.margin,
-                        top: 8,
-                        bottom: 4,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(now.title, style: context.type.title),
-                          PersonLine(now),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 4),
-                  child: FbIconButton(
-                    FbIcons.x,
-                    label: context.l10n.coreClose,
-                    onPressed: onClose,
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: FbSpace.x4),
-        PersonQuickActions(family: family, member: member),
+        if (card != null)
+          Stack(
+            children: [
+              card,
+              PositionedDirectional(top: 0, end: 0, child: close),
+            ],
+          )
+        else ...[
+          FbLiveBuilder(
+            builder: (context) =>
+                _head(context, words(member, context.format), close),
+          ),
+          const SizedBox(height: FbSpace.x4),
+          PersonQuickActions(family: family, member: member),
+        ],
         const SizedBox(height: FbSpace.x6),
         PersonActionRows(family: family, member: member),
       ],
     );
   }
+
+  Widget _head(BuildContext context, PersonWords words, Widget close) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(
+        child: InkWell(
+          onTap: () => context.push(Links.member(member.id)),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: FbSpace.margin,
+              top: 8,
+              bottom: 4,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [FbTitle(words.title), PersonLine(words)],
+            ),
+          ),
+        ),
+      ),
+      close,
+    ],
+  );
 }

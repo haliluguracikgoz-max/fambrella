@@ -6,7 +6,6 @@ import type { Ctx } from './ctx.ts';
 import { isCutOff } from './emergencies.ts';
 import { metresBetween } from './geo.ts';
 import type { LocPoint, Point } from './shapes.ts';
-import type { Sight } from './sight.ts';
 import { SILENT_AFTER } from './phones.ts';
 import { phoneTime, plus } from './time.ts';
 
@@ -128,12 +127,12 @@ export function createPositions(ctx: Ctx): Positions {
       viewer.id === subject.id ? undefined : sql`${table.visibleTo} @> array[${viewer.id}]::uuid[]`,
     );
 
-  const exact = async (viewer: Member, subject: Member, sight: Sight): Promise<LocPoint | null> => {
-    const own = viewer.id === subject.id;
+  /** Also from before somebody was hidden for a while: when a phone falls silent just then, it is all there is. */
+  const exact = async (viewer: Member, subject: Member): Promise<LocPoint | null> => {
     const [row] = await ctx.db
       .select()
       .from(table)
-      .where(and(visible(viewer, subject), own ? undefined : gte(table.at, sight.since)))
+      .where(visible(viewer, subject))
       .orderBy(desc(table.at))
       .limit(1);
     return row ? toPoint(row) : null;
@@ -299,7 +298,7 @@ export function createPositions(ctx: Ctx): Positions {
           continue;
         }
         if (sight.view === 'precise') {
-          const point = await exact(viewer, subject, sight);
+          const point = await exact(viewer, subject);
           if (point) items.push({ memberId, point, approximate: false, radiusM: null });
           else hidden.push({ memberId, reason: 'no_data' });
           continue;
