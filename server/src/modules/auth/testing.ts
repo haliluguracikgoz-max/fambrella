@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { identifyDevice } from '../../core/identity.ts';
 import { createClient, type Client, type Json } from '../../testing/client.ts';
 import type { Kit } from '../../testing/kit.ts';
 import { createPhone, type TestPhone } from '../../testing/phone.ts';
@@ -61,8 +62,8 @@ export function createPhones(kit: Kit) {
     online: async (result: Json): Promise<TestPhone> => {
       const phone = createPhone({
         deviceId: result.deviceId,
-        userId: result.user.id,
         token: result.deviceToken,
+        identify: () => identifyDevice(kit.ctx, `Device ${result.deviceToken}`),
         timezone: result.user.timezone,
         clock: kit.clock,
         link: () => kit.server.link,

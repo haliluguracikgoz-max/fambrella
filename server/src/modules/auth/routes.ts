@@ -1,7 +1,6 @@
 import type { Ctx } from '../../core/ctx.ts';
-import { publicRoutes, type App } from '../../core/http.ts';
+import { callerOf, publicRoutes, type App } from '../../core/http.ts';
 import { Nothing } from '../../core/shapes.ts';
-import { callerOf } from './caller.ts';
 import { sendCode } from './codes.ts';
 import { AuthResult, CodeRequest, RefreshToken, SignIn, Tokens } from './shapes.ts';
 import { signIn } from './signIn.ts';
