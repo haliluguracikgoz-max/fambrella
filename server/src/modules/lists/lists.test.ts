@@ -59,7 +59,8 @@ describe('lists', () => {
     kit.clear();
     const id = randomUUID();
     const list = await can.post('/lists', { id, kind: 'shopping', title: 'Doğum günü' });
-    expect(list).toEqual({ id, kind: 'shopping', title: 'Doğum günü', items: [] });
+    const changedAt = kit.clock.now().toISOString();
+    expect(list).toEqual({ id, kind: 'shopping', title: 'Doğum günü', changedAt, items: [] });
     expect(await can.post('/lists', { id, kind: 'shopping', title: 'Doğum günü' })).toEqual(list);
     expect(kit.events(ayse, 'list.changed')).toMatchObject([{ data: { listId: id } }]);
 
