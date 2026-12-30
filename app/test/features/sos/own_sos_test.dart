@@ -60,6 +60,39 @@ void main() {
       look: Look.trHuge,
     );
 
+    testApp('promises nobody while nobody else is there', (tester, app) async {
+      app.isAlone();
+      await app.open(tester, path: Links.emergency);
+      await tester.settle();
+      expect(
+        find.text('Haber alacak kimse yok. Acil durumda 112 numarasını ara.'),
+        findsOneWidget,
+      );
+      await hold(tester, button);
+      expect(app.phone.alert.calls, ['startSos sos']);
+    });
+
+    testApp('says so when only text messages go out, and only if they can', (
+      tester,
+      app,
+    ) async {
+      app
+        ..isAlone()
+        ..choosesSilent();
+      await app.open(tester, path: Links.emergency);
+      await tester.settle();
+      expect(
+        find.text('2 acil durum kişine SMS gider, 112 aranmaz'),
+        findsOneWidget,
+      );
+      app.phone.core.setGuard(Guard.sms, GuardState.missing);
+      await tester.settle();
+      expect(
+        find.text('Haber alacak kimse yok. Acil durumda 112 numarasını ara.'),
+        findsOneWidget,
+      );
+    });
+
     testApp('works without internet', (tester, app) async {
       app.setOnline(false);
       await app.open(tester, path: Links.emergency);

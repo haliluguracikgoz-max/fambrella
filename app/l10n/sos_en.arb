@@ -3,6 +3,18 @@
   "sosTitle": "Emergency",
   "sosSilent": "Silent SOS",
   "sosHoldWho": "Alerts your family, not {number}",
+  "sosHoldNobody": "There is nobody to tell yet. In an emergency call {number}.",
+  "sosHoldTexts": "{n, plural, =1{Your emergency contact gets a text message} other{{n} emergency contacts get a text message}}, {number} is not called",
+  "@sosHoldTexts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "sosHoldLonger": "Hold a little longer",
   "sosCall": "Emergency call",
   "sosCallNumber": "Emergency call {number}",
@@ -69,10 +81,10 @@
   "sosLocationAt": "Location, {when}: {at}",
   "sosNoLocation": "Location not known yet",
   "sosWayTitle": "Since it started",
-  "sosEndForThem": "The SOS is over",
+  "sosEndForThem": "End the SOS",
   "sosEndAsk": "Is {name} safe?",
   "sosEndBody": "This ends the SOS for everyone.",
-  "sosEndYes": "Yes, it is over",
+  "sosEndYes": "Yes, end the SOS",
   "sosIsSafe": "{name} is safe",
   "sosWasMistake": "{name} pressed it by mistake",
   "sosEndedBy": "{name} ended the SOS",
