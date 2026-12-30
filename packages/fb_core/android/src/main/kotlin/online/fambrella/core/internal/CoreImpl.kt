@@ -558,7 +558,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     val openings = Openings(app)
 
     override val faces: FacesImpl =
-        FacesImpl(storage.context, { web.client }, scope, { _session.value }, { prefs.lang ?: Locale.getDefault().language })
+        FacesImpl(storage.context, { web.client }, scope) { _session.value }
 
     override val notifier: NotifierImpl = NotifierImpl(
         app, scope, channels, faces,

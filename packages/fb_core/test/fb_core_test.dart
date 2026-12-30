@@ -115,6 +115,16 @@ void main() {
     expect(calls.map((c) => c.method).toSet(), {'signedOutElsewhere'});
   });
 
+  test('a page can stay unreadable in the list of recent apps', () async {
+    answer((_) => null);
+    await FbCore.instance.keepPrivate(true);
+    await FbCore.instance.keepPrivate(false);
+    expect(calls.map((c) => '${c.method} ${c.arguments}'), [
+      'keepPrivate true',
+      'keepPrivate false',
+    ]);
+  });
+
   test('events are read by kind and unknown ones are ignored', () {
     expect(
       FbCore.parseEvent({'kind': 'link', 'link': '/sos/1'}),

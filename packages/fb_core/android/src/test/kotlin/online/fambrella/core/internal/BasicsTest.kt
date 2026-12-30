@@ -1,7 +1,6 @@
 package online.fambrella.core.internal
 
 import java.time.Instant
-import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -156,15 +155,15 @@ class SealerTest {
     }
 }
 
-class InitialsTest {
+class InitialTest {
     @Test
-    fun `one or two whole letters in the language of the person`() {
-        val tr = Locale.forLanguageTag("tr")
-        assertEquals("İ", FacesImpl.initialsOf("ilayda", tr))
-        assertEquals("AY", FacesImpl.initialsOf(" ayşe  nur yılmaz ", tr))
-        assertEquals("?", FacesImpl.initialsOf("  ", tr))
-        assertEquals("\uD83D\uDC75", FacesImpl.initialsOf("\uD83D\uDC75 ", tr))
-        assertEquals("م", FacesImpl.initialsOf("محمد", Locale.forLanguageTag("ar")))
+    fun `the first letter as a whole, like in the app`() {
+        assertEquals("İ", FacesImpl.initialOf("ilayda"))
+        assertEquals("A", FacesImpl.initialOf(" ayşe  nur yılmaz "))
+        assertEquals("?", FacesImpl.initialOf("  "))
+        assertEquals("\uD83D\uDC75", FacesImpl.initialOf("\uD83D\uDC75 "))
+        assertEquals("E\u0301", FacesImpl.initialOf("e\u0301lif"))
+        assertEquals("م", FacesImpl.initialOf("محمد"))
     }
 }
 

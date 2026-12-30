@@ -437,10 +437,10 @@ interface Reminders {
 
 /** Round pictures of family members. */
 interface Faces {
-    /** The picture we have now: the photo if it is on the phone, otherwise the initials on the member's colour. */
+    /** The picture we have now: the photo if it is on the phone, otherwise the first letter as in the app. */
     suspend fun cached(face: Face, sizePx: Int): Bitmap
 
-    /** The photo, loaded if necessary. Falls back to the initials after [wait]. */
+    /** The photo, loaded if necessary. Falls back to the first letter after [wait]. */
     suspend fun load(face: Face, sizePx: Int, wait: Duration = Duration.ofSeconds(5)): Bitmap
 }
 
