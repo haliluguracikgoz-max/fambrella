@@ -1,4 +1,6 @@
 import 'package:fambrella/app/feature_modules.dart';
+import 'package:fambrella/features/mood/mood_module.dart';
+import 'package:fambrella/features/today/data/today_sources.dart';
 import 'package:flutter/material.dart';
 
 import '../../support/app.dart';
@@ -77,12 +79,17 @@ TodayItem question(String title) => TodayItem(
 DateTime todayAt(int hour, [int minute = 0]) =>
     DateTime(shotTime.year, shotTime.month, shotTime.day, hour, minute);
 
-/// The app with a feature that adds this to Bugün.
+/// The app with a day of which only this is known, and with the question about the mood.
+/// What the real features would add stays out, so nothing here changes with them.
 void teachToday(
-  TestApp app,
-  TodayItems Function(BuildContext context, WidgetRef ref) items, {
+  TestApp app, {
+  TodayItems Function(BuildContext context, WidgetRef ref)? items,
   List<TodayAdd> adds = const [],
-}) => app.replace.add(
+}) => app.replace.addAll([
+  todaySourcesProvider.overrideWithValue([
+    TodaySource(items: items, adds: adds),
+    moodModule.today!,
+  ]),
   featureModulesProvider.overrideWithValue([
     ...featureModules,
     FeatureModule(
@@ -94,10 +101,9 @@ void teachToday(
             builder: (_, _) => FbPage(title: add.path, body: const SizedBox()),
           ),
       ],
-      today: TodaySource(items: items, adds: adds),
     ),
   ]),
-);
+]);
 
 List<Member> people(WidgetRef ref, List<String> ids) => [
   for (final id in ids) ?ref.watch(memberProvider(id)),

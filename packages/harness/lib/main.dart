@@ -80,6 +80,7 @@ class _HarnessPageState extends State<HarnessPage> with WidgetsBindingObserver {
     final Future<Object?> Function()? call = switch (name) {
       'configure' => _configure,
       'clear' => _core.clear,
+      'elsewhere' => _core.signedOutElsewhere,
       'pause' => _core.pause,
       'resume' => _core.resume,
       'sync' => _core.syncNow,

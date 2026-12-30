@@ -12,12 +12,13 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
   const withOthers = async (me: Member): Promise<MemberShare[]> => {
     const now = ctx.clock.now();
     return [...(await ctx.shares.settings(me))].map(([memberId, { mine, theirs }]) => {
-      const { mode, tempMode, tempUntil } = mine;
+      const { mode, modeChosen: chosen, tempMode, tempUntil } = mine;
       const [from, to] = [settingAt(mine, now)?.mode ?? 'off', settingAt(theirs, now)?.mode ?? 'off'];
       return {
         memberId,
         mine: {
           mode,
+          chosen,
           temp: tempMode && tempUntil && tempUntil > now ? { mode: tempMode, until: tempUntil } : null,
         },
         theirs: { mode: to },
