@@ -6,7 +6,7 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 |---|---|---|---|---|---|---|---|
 | family | aile | family | famille | Familie | familia | família | العائلة |
 | member | üye | member | membre | Mitglied | miembro | membro | فرد |
-| close contact | yakın | close contact | proche | Vertrauensperson | persona de confianza | pessoa de confiança | الشخص المقرّب |
+| close contact | yakın | close contact | proche de confiance | Vertrauensperson | persona de confianza | pessoa de confiança | الشخص المقرّب |
 | emergency contact | acil durum kişisi | emergency contact | contact d'urgence | Notfallkontakt | contacto de emergencia | contato de emergência | جهة اتصال الطوارئ |
 | "How are you?" | Nasılsın? | How are you? | Ça va ? | Alles gut? | ¿Cómo estás? | Tudo bem? | كيف حالك؟ |
 | "I'm OK" | İyiyim | I'm OK | Je vais bien | Mir geht's gut | Estoy bien | Estou bem | أنا بخير |
@@ -47,3 +47,30 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | ar | Modern Standard Arabic, short; buttons as verbal nouns (إرسال، تشغيل) so they fit every gender; Western digits |
 
 A native-level writer may change a term when it reads better, but must change it here first.
+
+## French (fr)
+
+For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "tu" is only for what people say to each other (Je t’appelle).
+
+| Idea | We write | Not |
+|---|---|---|
+| close contact | proche de confiance, always in full | proche: in a family that is everybody, and a consent has to say exactly who is told; proche désigné: stiff, and untrue while nobody was chosen; personne de confiance: a term of hospital law |
+| roles, the same for women and men | Responsable, Admin, Adulte, Senior, 13–17 ans, Aide à domicile, Aide | Titulaire, Administrateur, Personne âgée, Aidant |
+| "Are you OK?", when there is reason to worry | Tout va bien ? | Ça va ?, which is also a hello |
+| somebody is told | nous prévenons vos proches de confiance | sont prévenus: it has a gender, and nobody does it |
+| hold | Appuyez 2 secondes; Appuyez plus longtemps | Maintenez |
+| sound a siren | déclencher une sirène; la sirène sonne | lancer, activer |
+| end (an SOS, a trip, a timer) | arrêter | mettre fin à, terminer |
+| the timer runs out | arrive à zéro | expire |
+| taken, skipped, missed | c’est pris, prise sautée, prise manquée | oubliée: a reproach; ignorée: only the reminder |
+| location | position; "Position masquée" when somebody does not share it. "Localisation" is the switch of Android | géolocalisation |
+| last heard from a phone | dernier signal | vu, dernier signe |
+| somebody has arrived | est à la maison; est à destination; vient d’arriver; the noun Arrivée | est arrivé |
+| lock screen | écran verrouillé | |
+| done (closes a wheel or a sheet) | Valider | Terminé |
+
+- Nobody knows whether Can is he or she, or who holds the phone. Verbs with "avoir" (a quitté l’école), "vient de", nouns and words with one form (injoignable, en retard) fit everybody; "arrivé", "connecté", "seul" about a person do not. No brackets, slashes or middle dots.
+- A name never stands after "de", "que" or an article, because nobody can know whether it needs "d’": "{name} : téléphone éteint", not "le téléphone de {name}". After such a word the name of a family stands in « ».
+- A button is an infinitive (Envoyer, Arrêter le trajet), an instruction an imperative (Appuyez 2 secondes), a consent speaks itself (J’accepte). The app is "nous".
+- U+00A0 before ? ! : ; % and inside « », in the app, on the server and in Android; not U+202F, which our font does not have. ’ and not '.
+- Android's own words: Toujours autoriser, Position exacte, Position approximative, Sans restriction, Ne pas déranger, Écran de verrouillage only where its settings are quoted.
