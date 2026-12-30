@@ -81,9 +81,11 @@ class FbRow extends StatelessWidget {
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 2),
-          Text(
-            format.standing(subtitle!),
-            style: t.caption.tabular.tinted(subtitleColor ?? c.inkSoft),
+          FbWholeWords(
+            child: Text(
+              format.standing(subtitle!),
+              style: t.caption.tabular.tinted(subtitleColor ?? c.inkSoft),
+            ),
           ),
         ],
       ],
