@@ -88,7 +88,7 @@ test('a low mood is mentioned to the close contacts', async () => {
 
 - Members are signed in, each with a phone on the link (`ayse.phone`) and an open app (`ayse.screen`). In a new family everybody sees everybody exactly; `ayse.share([can], { mode: 'off' })` changes that.
 - `ayse.get('/moods', { from, to })`, `post`, `put`, `patch`, `delete` go to the family, `ayse.user.get('/me')` to the person, `ayse.phone.post('/heartbeat', …)` to the device calls. A failing request fails the test unless you expect it: `.fails('not_found')`.
-- `kit.pushes(ayse)` is what her phone shows, `kit.events(ayse)` what her open app heard, `kit.mails(ayse.email)` her mail. `kit.clear()` forgets it all.
+- `kit.pushes(ayse)` is what her phone shows (its links are without `?family=<id>`, which core adds to every one), `kit.events(ayse)` what her open app heard, `kit.mails(ayse.email)` her mail. `kit.clear()` forgets it all.
 - `ayse.phone.press(push, 'ok')` presses a button, `.offline()` and `.online()` are flight mode, `.vanish()` is a network that dies without a word, `.at({ lat, lng })` a position, `.travel('Europe/London')` a journey that the server hears of with the next `.beat()`.
 - `await kit.clock.advance('30m')` moves the time, and everything that is due on the way happens at its moment.
 - `joinLater`, `leave` and `silentSos` in `src/testing/later.ts` are somebody who joins or leaves in the middle of a test, and a silent SOS that some of them must not notice.
