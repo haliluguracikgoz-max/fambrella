@@ -73,7 +73,7 @@ Role = 'owner'|'admin'|'adult'|'elder'|'child'|'caregiver'
 Presence = {
   state: 'ok'|'low_battery'|'unreachable'|'off'|'paused'|'sos', lastSeenAt,    // 'unreachable' also for somebody without a signed-in device; 'paused': protection stopped by the person; 'sos' only for those who may know of it
   battery: { pct, charging } | null, ringer: 'normal'|'vibrate'|'silent'|'total_silence'|null,
-  place: { id, name, kind, since } | null      // only if the caller may see the member precisely
+  place: { id, name, kind, since } | null      // only if the caller may see the member precisely; since: not before they could
 }
 ```
 
@@ -108,7 +108,7 @@ Types: `family.changed`, `member.changed`, `safety.changed`, `presence.changed {
 
 ### What is in the feed
 
-Only what a family would want to read in the evening. The module that writes an entry names who may see it at that moment, and the feed shows it to them for as long as they are in the family. So an arrival stays hidden from somebody who could not see the person then, and nobody sees what happened before they joined. `data` holds names as they were, so an entry still reads right when the thing is renamed or gone. `subjectId` is the person it is about, `actorId` who did it.
+Only what a family would want to read in the evening. The module that writes an entry names who may see it at that moment, and the feed shows it to them for as long as they are in the family. So an arrival stays hidden from somebody who could not see the person then, and nobody sees what happened before they joined. `data` holds names as they were, so an entry still reads right when the thing is renamed or gone. `at` is when it happened, also when a phone told of it later. `subjectId` is the person it is about, `actorId` who did it.
 
 | Type | Data | Who sees it |
 |---|---|---|
@@ -116,7 +116,7 @@ Only what a family would want to read in the evening. The module that writes an 
 | `member.role` | `{ role }` | family |
 | `place.added` | `{ placeId, name, kind }` | family |
 | `place.arrived`, `place.left` | `{ placeId, name, kind }` | who could see the person exactly |
-| `trip.started`, `trip.arrived`, `trip.ended` | `{ tripId, name }` | traveller, followers |
+| `trip.started`, `trip.arrived`, `trip.ended` | `{ tripId, name }`, `ended` also `by: 'traveller'\|'nobody'\|'time'`; `name` is null for a point on the map without one | traveller, followers |
 | `checkin.ok` | `{ checkinId, note }`; `checkinId` is null for an "İyiyim" nobody asked for | that one: family; an answer: who asked, was asked or was told |
 | `checkin.help` | `{ checkinId, note }` | who asked, was asked or was told |
 | `checkin.unanswered` | `{ checkinId, kind, reachable }`, written in step 3 | who asked, was asked or was told; from step 4 on the family |
