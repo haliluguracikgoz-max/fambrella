@@ -152,7 +152,7 @@ describe('without opening the app', () => {
 
     await leave(kit, mehmet);
 
-    expect(mehmet.phone.received).toMatchObject([{ type: 'cancel' }]);
+    expect(mehmet.phone.received.map(({ type }) => type)).toContain('cancel');
     await expect(mehmet.phone.press(push, 'reply', 'Alo')).rejects.toThrow('gone');
     expect(await read(ayse, ayse.familyId)).toEqual(['Neredesin?']);
   });

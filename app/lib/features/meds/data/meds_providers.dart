@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:fambrella/features/meds/data/dose.dart';
 import 'package:fambrella/features/meds/data/med.dart';
 import 'package:fambrella/features/meds/data/person_meds.dart';
@@ -26,29 +27,31 @@ final dosesProvider = cachedRead<List<Dose>>(
 );
 
 /// The seven days that end with `last`, further back than [dosesProvider] reaches.
-final weekDosesProvider = cachedReadBy<List<Dose>, ({String of, DateTime last})>(
-  request: (ref, week) => ReadRequest(
-    '${ref.watch(familyPathProvider)}/doses',
-    query: {
-      'memberId': week.of,
-      'from': dayToJson(daysUntil(week.last, count: 7).first),
-      'to': dayToJson(week.last),
-    },
-  ),
-  decode: (json) => readList(json, Dose.fromJson),
-  refreshOn: const {'med.changed'},
-  unsent: (_) => const Unsent(_queue, _withAnswer),
-);
+final weekDosesProvider =
+    cachedReadBy<List<Dose>, ({String of, DateTime last})>(
+      request: (ref, week) => ReadRequest(
+        '${ref.watch(familyPathProvider)}/doses',
+        query: {
+          'memberId': week.of,
+          'from': dayToJson(daysUntil(week.last, count: 7).first),
+          'to': dayToJson(week.last),
+        },
+      ),
+      decode: (json) => readList(json, Dose.fromJson),
+      refreshOn: const {'med.changed'},
+      unsent: (_) => const Unsent(_queue, _withAnswer),
+    );
 
 List<Dose> _withAnswer(List<Dose> doses, OutboxItem item) => [
   for (final dose in doses)
     item.path.endsWith('/${dose.id}') ? dose.withAnswer(item.body!) : dose,
 ];
 
-/// Medicines and doses together, because no page needs one without the other.
+/// People, medicines and doses together, because no page needs one without the others.
 class FamilyMeds {
-  const FamilyMeds(this._meds, this._doses);
+  const FamilyMeds(this.family, this._meds, this._doses);
 
+  final FamilyState family;
   final List<Med> _meds;
   final List<Dose> _doses;
 
@@ -60,36 +63,61 @@ class FamilyMeds {
     now: clock.now(),
   );
 
-  Med? med(String id) {
-    for (final med in _meds) {
-      if (med.id == id) return med;
-    }
-    return null;
-  }
+  PersonMeds get mine => of(family.myId);
+
+  Med? med(String id) => _meds.firstWhereOrNull((med) => med.id == id);
+
+  /// Whose medicine it is, also when it was deleted and only its doses are left.
+  String? ownerOf(String medId) =>
+      med(medId)?.memberId ??
+      _doses.firstWhereOrNull((dose) => dose.medId == medId)?.memberId;
+
+  /// Before this day there is nothing to look at. Null when there is nothing at all.
+  DateTime? firstDayOf(String memberId) => [
+    for (final med in _meds)
+      if (med.memberId == memberId) med.startDate,
+    for (final dose in _doses)
+      if (dose.memberId == memberId) dose.day,
+  ].minOrNull;
+
+  /// Everybody else whose medicines concern the person who uses this phone.
+  List<PersonMeds> get others => [
+    for (final member in family.others)
+      if (family.canSee(member, Private.meds))
+        if (of(member.id) case final meds
+            when meds.meds.isNotEmpty || _caresFor(member))
+          meds,
+  ];
+
+  bool _caresFor(Member member) =>
+      family.me.role == Role.caregiver && member.role == Role.elder;
 }
 
-final familyMedsProvider = Provider.autoDispose<AsyncValue<Cached<FamilyMeds>>>((
-  ref,
-) {
-  final meds = ref.watch(medsProvider);
-  final doses = ref.watch(dosesProvider);
-  for (final read in [meds, doses]) {
-    if (read.hasError && !read.isLoading) {
-      return AsyncError(read.error!, read.stackTrace!);
+final familyMedsProvider = Provider.autoDispose<AsyncValue<Cached<FamilyMeds>>>(
+  (ref) {
+    final family = ref.watch(familyProvider);
+    final meds = ref.watch(medsProvider);
+    final doses = ref.watch(dosesProvider);
+    for (final AsyncValue<Object> read in [family, meds, doses]) {
+      if (read.hasError && !read.isLoading) {
+        return AsyncError(read.error!, read.stackTrace!);
+      }
     }
-  }
-  final (a, b) = (meds.valueOrNull, doses.valueOrNull);
-  if (a == null || b == null) return const AsyncLoading();
-  return AsyncData(
-    Cached(
-      FamilyMeds(a.value, b.value),
-      at: a.at.isBefore(b.at) ? a.at : b.at,
-      problem: a.problem ?? b.problem,
-    ),
-  );
-});
+    final people = family.valueOrNull?.value;
+    final (a, b) = (meds.valueOrNull, doses.valueOrNull);
+    if (people == null || a == null || b == null) return const AsyncLoading();
+    return AsyncData(
+      Cached(
+        FamilyMeds(people, a.value, b.value),
+        at: a.at.isBefore(b.at) ? a.at : b.at,
+        problem: a.problem ?? b.problem,
+      ),
+    );
+  },
+);
 
 Future<void> refreshMeds(WidgetRef ref) => Future.wait([
+  ref.read(familyProvider.notifier).refresh(),
   ref.read(medsProvider.notifier).refresh(),
   ref.read(dosesProvider.notifier).refresh(),
 ]);
@@ -104,6 +132,11 @@ final doseAnswersProvider = Provider<DoseAnswers>((ref) {
   return answers;
 });
 
+/// The server did not take an answer. The page that is open says so.
+final refusedAnswersProvider = StreamProvider.autoDispose<ApiError>(
+  (ref) => ref.watch(doseAnswersProvider).refused,
+);
+
 /// "Aldım", "Atla" and taking it back. Answers go through the outbox: they count
 /// without internet too, with the time at which they were given.
 class DoseAnswers {
@@ -117,6 +150,8 @@ class DoseAnswers {
       _refused.add(error);
     });
   }
+
+  static const putOffMinutes = 10;
 
   final Ref _ref;
   late final StreamSubscription<void> _results;
@@ -134,10 +169,7 @@ class DoseAnswers {
   }) async {
     final doses = only ?? slot.open;
     final path = _ref.read(familyPathProvider);
-    final body = {
-      'state': answer.name,
-      'at': timeToJson(at ?? clock.now()),
-    };
+    final body = {'state': answer.name, 'at': timeToJson(at ?? clock.now())};
     for (final dose in doses) {
       await _ref
           .read(outboxProvider)
@@ -157,9 +189,21 @@ class DoseAnswers {
     );
   }
 
-  /// The phone reminds again in ten minutes. Nobody else hears of it.
-  Future<void> putOff(DoseSlot slot) =>
-      _ref.read(fbCoreProvider).snoozeReminder(slot.reminderId);
+  /// Puts right what stands there, also an answer that somebody gave before. Of two
+  /// answers the server keeps the one that is more likely true, so the old one is taken
+  /// back first.
+  Future<void> correct(Dose dose, DoseAnswer answer, {DateTime? at}) async {
+    final slot = DoseSlot([dose]);
+    if (dose.isAnswered) await give(slot, DoseAnswer.due, only: [dose]);
+    if (answer != DoseAnswer.due) {
+      await give(slot, answer, only: [dose], at: at);
+    }
+  }
+
+  /// The phone reminds again after [putOffMinutes]. Nobody else hears of it.
+  Future<void> putOff(DoseSlot slot) => _ref
+      .read(fbCoreProvider)
+      .snoozeReminder(slot.reminderId, minutes: putOffMinutes);
 
   void dispose() {
     unawaited(_results.cancel());

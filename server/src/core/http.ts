@@ -61,15 +61,30 @@ export async function userRoutes(app: App, ctx: Ctx, routes: Routes): Promise<vo
 /**
  * Routes below `/v1/families/:fid`. Only active members get through, as `req.me`; for everybody else the family does
  * not exist. The body is looked at only afterwards.
+ *
+ * `evenAfterLeaving`: also somebody who left or was removed, or whose family was deleted, as long as an SOS that is
+ * still open belongs to them. Then `req.me.hasLeft` is true, and what else is in the family is none of their business.
  */
-export async function familyRoutes(app: App, ctx: Ctx, routes: Routes): Promise<void> {
+export async function familyRoutes(
+  app: App,
+  ctx: Ctx,
+  routes: Routes,
+  { evenAfterLeaving = false } = {},
+): Promise<void> {
+  const membership = async (userId: string, familyId: string): Promise<Member> => {
+    if (!Id.safeParse(familyId).success) throw new AppError('not_found');
+    const isHere = (member: Member) => member.familyId === familyId;
+    const member =
+      (await ctx.access.memberships(userId)).find(isHere) ??
+      (evenAfterLeaving ? (await ctx.emergencies.stillIn(userId)).find(isHere) : undefined);
+    if (!member) throw new AppError('not_found');
+    return member;
+  };
   await app.register(
     async (scope: App) => {
       scope.addHook('onRequest', async (req) => {
         await signIn(ctx, req);
-        const { fid } = req.params as { fid: string };
-        if (!Id.safeParse(fid).success) throw new AppError('not_found');
-        req.me = await ctx.access.membership(req.user.id, fid);
+        req.me = await membership(req.user.id, (req.params as { fid: string }).fid);
       });
       await routes(scope);
     },

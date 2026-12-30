@@ -8,7 +8,6 @@ import { advance, letGo } from './marks.ts';
 import { mayListen, send, writtenBy } from './messages.ts';
 import { routes } from './routes.ts';
 import { LONGEST_TEXT, tidy } from './shapes.ts';
-import { requireNotSuspended } from './suspended.ts';
 import { enter, isWritable } from './view.ts';
 
 const MEGABYTE = 1024 * 1024;
@@ -85,7 +84,7 @@ async function typing(ctx: Ctx, userId: string, conversationId: string): Promise
     const me = await ctx.access.membership(userId, row.familyId);
     const view = await enter(ctx, me, conversationId);
     if (!isWritable(view)) return;
-    await requireNotSuspended(ctx, me);
+    ctx.access.requireNotSuspended(me);
     const leftOut = await ctx.emergencies.cutOff(userId);
     const others = view.people.filter(
       (person) => person.active && person !== view.mine && !leftOut.has(person.id),
