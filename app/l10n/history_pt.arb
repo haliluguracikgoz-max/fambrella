@@ -1,0 +1,19 @@
+{
+  "@@locale": "pt",
+  "historyTitle": "Histórico de localização",
+  "historyPlaces": "{day, select, other{{n, plural, one{{name} esteve em {n} lugar} other{{name} esteve em {n} lugares}}}}",
+  "historyMyPlaces": "{day, select, other{{n, plural, one{Você esteve em {n} lugar} other{Você esteve em {n} lugares}}}}",
+  "historyAlways": "{day, select, today{{place, select, home{Hoje {name} só esteve em casa} school{Hoje {name} só esteve na escola} other{Hoje {name} só esteve no trabalho}}} other{{place, select, home{{name} passou o dia em casa} school{{name} passou o dia na escola} other{{name} passou o dia no trabalho}}}}",
+  "historyMeAlways": "{day, select, today{{place, select, home{Hoje você só esteve em casa} school{Hoje você só esteve na escola} other{Hoje você só esteve no trabalho}}} other{{place, select, home{Você passou o dia em casa} school{Você passou o dia na escola} other{Você passou o dia no trabalho}}}}",
+  "historyMoving": "{day, select, other{{name} esteve em movimento}}",
+  "historyMeMoving": "{day, select, other{Você esteve em movimento}}",
+  "historyNight": "Noite",
+  "historyOnFoot": "A pé, {distance}",
+  "historyByVehicle": "Em veículo, {distance}",
+  "historyNoRecord": "Sem registro",
+  "historyUnnamed": "Lugar sem nome",
+  "historyPlus": "30 dias com o Plus",
+  "historyEmpty": "Nada guardado deste dia",
+  "historyEmptyToday": "Hoje ainda não há nada",
+  "historyEmptyBody": "O celular estava desligado ou a localização não estava sendo compartilhada."
+}
