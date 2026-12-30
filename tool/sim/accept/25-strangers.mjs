@@ -15,7 +15,7 @@ function documented() {
     const text = readFileSync(new URL(`../../../docs/api/${name}.md`, import.meta.url), 'utf8').replace(/^```[^]*?^```/gm, '');
     for (const [, code] of text.matchAll(/`([^`\n]+)`/g)) {
       const [, methods, path] = /^((?:GET|POST|PUT|PATCH|DELETE)(?:\/(?:GET|POST|PUT|PATCH|DELETE))*) (…?\/[^\s?]*)/.exec(code) ?? [];
-      if (!path || /^\/(me|auth|v1|invites|notifications|billing|families$|dev|device)\b/.test(path)) continue;
+      if (!path || /^\/(me|auth|v1|invites|notifications|families$|dev|device|customers)\b/.test(path)) continue; // `customers` is at RevenueCat
       for (const method of methods.split('/')) calls.add(`${method} ${path.replace(/^(\/families\/:fid|…)/, '')}`);
     }
   }

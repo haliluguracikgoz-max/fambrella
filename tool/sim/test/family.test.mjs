@@ -625,7 +625,7 @@ async function pretendServer() {
   /** Every phone fetches its configuration again. */
   const changed = () => {
     version++;
-    for (const { id } of only().members) send(id, 'config.changed', { version: current() });
+    for (const { id } of only()?.members ?? []) send(id, 'config.changed', { version: current() });
   };
   const everybodyBut = (id) => only().members.filter((one) => one.id !== id).map((one) => one.id);
   const chat = (message) => {

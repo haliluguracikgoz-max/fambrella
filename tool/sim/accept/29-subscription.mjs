@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { ms } from '../lib/time.mjs';
 import { AT, ids, near, prescribe, running, soon, sosOf, wordsOf, write } from './stage.mjs';
@@ -112,34 +113,73 @@ export default feature(29, 'The subscription', ({ proves, onPhone }) => {
     await nermin.app.delete('/me', { confirm: true });
   });
 
-  proves('SOS and sirens keep working in both directions (LICENCE_ALARMS=open), and what was running (an SOS, a timer, a trip, a question) runs to its end.', async (stage) => {
+  proves('SOS keeps working in both directions, and the sirens of the family still ring on this phone (`LICENCE_ALARMS=open`); sounding a siren on somebody else\'s phone needs the subscription.', async (stage) => {
     const { ayse, mehmet, nermin } = await stage.household(FAMILY);
     await mehmet.phone.goTo(AT.work);
     await runsOut(stage, mehmet);
-    // he calls for help
+    assert.equal((await licenceOf(mehmet)).alarms, true);
+    // he calls for help, and they see him until it is over
     const { id } = await mehmet.phone.sos();
     near((await ayse.phone.alarms.next('sos.start')).data.point, AT.work);
     mehmet.phone.put(AT.karakoy);
     await soon(async () => near((await sosOf(ayse, id))?.point, AT.karakoy), { within: '11 s' });
     await mehmet.phone.safe();
     await ayse.phone.envelopes.next('sos.end');
-    // and he is called
+    // he is called, sees where and answers
     await nermin.phone.goTo(AT.kuzguncuk);
     await nermin.phone.sos();
-    await mehmet.phone.alarms.next('sos.start');
+    const called = await mehmet.phone.alarms.next('sos.start');
     near((await running(mehmet))[0].point, AT.kuzguncuk);
+    await mehmet.phone.press(called, 'Geliyorum');
+    await nermin.phone.envelopes.next(({ type, data }) => type === 'sos.reach' && data.coming.includes(mehmet.id), { within: '15 s', what: 'that Mehmet is coming' });
     await nermin.phone.safe();
-    await ayse.make('/sirens', { memberIds: ids(mehmet) });
+    // a siren of the family rings on his phone and he can answer it, but he can sound none
+    const siren = await ayse.make('/sirens', { memberIds: ids(mehmet) });
     await mehmet.phone.alarms.next('siren.start');
+    await mehmet.phone.answerSiren();
+    await soon(async () => assert.equal((await ayse.list('/sirens')).find((one) => one.id === siren.id).targets[0].state, 'answered'));
+    await isClosed(mehmet, 'POST', `/families/${mehmet.fid}/sirens`, { id: randomUUID(), memberIds: ids(ayse) });
+    await ayse.phone.alarms.none('siren.start');
+  }, { within: '3 min' });
 
-    // Nermin's time ends in the middle of a timer
-    const timer = await nermin.make('/timers', { label: 'Pazardayım', minutes: 30 });
-    await stage.dev.licence(nermin.email, 'ended');
-    await stage.world.pass('10 min');
-    assert.equal(nermin.phone.config.off, false, 'it waits for the timer');
-    await nermin.post(`/timers/${timer.id}/ok`);
-    await stage.world.pass('2 min');
-    await nermin.phone.configured(({ off }) => off === true, { what: 'that it is off' });
+  proves('What was running (an SOS, a timer, a trip, a question) runs to its end.', async (stage) => {
+    const { dev, household, world } = stage;
+    const { ayse, mehmet, zeynep, nermin, kemal } = await household({ ayse: 'owner', mehmet: 'adult', zeynep: 'adult', nermin: 'elder', kemal: 'elder' });
+    const isOn = async (...people) => {
+      for (const { name, phone } of people) assert.equal((await phone.fetchConfig(), phone.config.off), false, `${name} is off in the middle of it`);
+    };
+    const isOff = async (...people) => {
+      await world.pass('2 min', { step: '30 s' }); // it takes a minute at most
+      for (const { name, phone } of people) await phone.configured(({ off }) => off === true, { what: `that it is off for ${name}` });
+    };
+    const timer = await zeynep.make('/timers', { minutes: 30, note: null, alertIds: ids(ayse) });
+    const trip = await kemal.make('/trips', { dest: { name: 'Kütüphane', ...AT.library }, followerIds: ids(ayse) });
+    await ayse.make('/checkins', { memberIds: ids(nermin) });
+    const question = await nermin.phone.envelopes.next('checkin.ask');
+    for (const { email } of [zeynep, kemal, nermin]) await dev.licence(email, 'ended');
+    await world.pass('5 min', { step: '1 min' });
+    await isOn(zeynep, kemal, nermin);
+    // a trip goes on to be seen, a timer can be extended, a question is answered; nothing new begins
+    await kemal.phone.goTo(AT.shore, { motion: 'walking' });
+    await soon(async () => near((await ayse.locates(kemal)).point, AT.shore), { within: '12 s' });
+    await zeynep.post(`/timers/${timer.id}/extend`, { minutes: 15 });
+    await isClosed(zeynep, 'POST', `/families/${zeynep.fid}/lists`, { id: randomUUID(), title: 'Pazar', kind: 'shopping' });
+    await nermin.phone.press(question, 'İyiyim');
+    await soon(async () => assert.equal((await ayse.list('/checkins?state=recent'))[0].state, 'ok'));
+    await zeynep.post(`/timers/${timer.id}/done`);
+    await kemal.post(`/trips/${trip.id}/end`);
+    await isOff(zeynep, kemal, nermin);
+
+    const { id } = await mehmet.phone.sos();
+    await ayse.phone.alarms.next('sos.start');
+    await dev.licence(mehmet.email, 'ended');
+    await world.pass('5 min', { step: '1 min' });
+    await isOn(mehmet);
+    mehmet.phone.put(AT.karakoy);
+    await soon(async () => near((await sosOf(ayse, id))?.point, AT.karakoy), { within: '11 s' });
+    await mehmet.phone.safe();
+    await ayse.phone.envelopes.next('sos.end');
+    await isOff(mehmet);
   }, { within: '3 min' });
 
   proves('The others see at once that Fambrella is off on this person\'s phone, without a word about money, and are told once.', async (stage) => {
@@ -161,12 +201,14 @@ export default feature(29, 'The subscription', ({ proves, onPhone }) => {
     const { world } = stage;
     const { ayse, mehmet, nermin } = await stage.household(FAMILY);
     await nermin.setSafety(nermin, { inactivity: { enabled: true } });
-    await prescribe(ayse, ayse);
+    await nermin.app.consent('health');
+    await prescribe(nermin, nermin, { times: ['12:00'] });
     await world.until('10:00');
     await runsOut(stage, nermin);
+    for (const { phone } of [ayse, mehmet]) phone.envelopes.clear(); // until now somebody did watch over her
     assert.equal(await ayse.tries('POST', '/checkins', { memberIds: ids(nermin) }), 409);
     await world.pass('8 h', { step: '30 min' });
-    for (const person of [ayse, mehmet]) await person.phone.envelopes.none(({ type }) => type.startsWith('checkin.'));
+    for (const person of [ayse, mehmet]) await person.phone.envelopes.none(({ type }) => /^(checkin|dose|med)\./.test(type));
     assert.equal((await ayse.sees(nermin)).presence.off, true);
     await write(ayse, 'Anne?');
     await nermin.phone.envelopes.none('chat.message');
@@ -177,10 +219,10 @@ export default feature(29, 'The subscription', ({ proves, onPhone }) => {
     const { ayse, mehmet } = await household(FAMILY);
     const { envelopes } = ayse.phone;
     await world.until('12:00');
-    await dev.licence(ayse.email, 'trial', world.later('3 d'));
+    await dev.licence(ayse.email, 'trial', world.later('78 h')); // until 18:00
     await world.until('09:50', { step: '1 h' });
     await envelopes.none('licence.ending');
-    await world.pass('20 min', { step: '5 min' });
+    await world.until('12:00', { step: '30 min' });
     const first = await envelopes.next('licence.ending');
     assert.equal(first.notify.link.split('?')[0], '/licence');
     assert.notEqual(first.priority, 'critical');
@@ -189,11 +231,13 @@ export default feature(29, 'The subscription', ({ proves, onPhone }) => {
     await envelopes.none('licence.ending');
     // the last day begins with an SOS
     await ayse.phone.sos();
-    await world.pass('30 min', { step: '5 min' });
+    await world.until('12:00', { step: '30 min' });
     await envelopes.none('licence.ending');
     await ayse.phone.safe();
-    await world.pass('30 min', { step: '5 min' });
+    await world.pass('70 min', { step: '30 min' });
     await envelopes.next('licence.ending');
+    await world.pass('3 h', { step: '30 min' });
+    await envelopes.none('licence.ending');
     await mehmet.phone.envelopes.none('licence.ending');
   }, { within: '3 min' });
 

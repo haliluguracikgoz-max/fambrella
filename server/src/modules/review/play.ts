@@ -37,6 +37,8 @@ export function play(app: App, ctx: Ctx): void {
   const toms = new Map<string, Tom>();
   const turns = new Map<string, Promise<void>>();
   const awaited = new Map<string, Date>();
+  /** Who was asked to go while he was still on his way, or had only just arrived. */
+  const goesOn = new Set<string>();
 
   const hears = async (cast: Cast, envelope: Envelope): Promise<void> => {
     if (envelope.type === 'live.start') return report(cast, await whereIs(cast));
@@ -118,6 +120,7 @@ export function play(app: App, ctx: Ctx): void {
 
   const renew = async (cast: Cast, kateUser: string): Promise<void> => {
     await ctx.jobs.cancel(`review:${cast.familyId}`);
+    goesOn.delete(cast.address);
     await setUp(ctx, cast, kateUser, tomOf(cast));
   };
 
@@ -191,6 +194,7 @@ export function play(app: App, ctx: Ctx): void {
         return answer;
       }
       case 'go':
+        goesOn.add(cast.address);
         await ctx.jobs.ensure({
           key: job(cast, 'walk'),
           kind: 'review.walk',
@@ -254,16 +258,18 @@ export function play(app: App, ctx: Ctx): void {
     async ({ address, to, step }) => {
       const cast = casts.at(address);
       if (!cast) return;
+      if (step === 1) goesOn.delete(address);
       const seconds = step * STEP_SEC;
       const now = ctx.clock.now();
       const point = seconds < WALK_SEC ? walking(now, to, seconds) : resting(now, to);
       await tomOf(cast).phone('/locations', { points: [point], battery: null });
-      if (seconds >= WALK_SEC + STAYS_SEC) return;
+      const isOver = seconds >= WALK_SEC + STAYS_SEC;
+      if (isOver && !goesOn.has(address)) return;
       await ctx.jobs.schedule({
         key: job(cast, 'walk'),
         kind: 'review.walk',
         runAt: plus(now, `${STEP_SEC}s`),
-        payload: { address, to, step: step + 1 },
+        payload: isOver ? { address, to: otherThan(to), step: 1 } : { address, to, step: step + 1 },
       });
     },
     alone,

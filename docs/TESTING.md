@@ -10,6 +10,7 @@
 | Many families at once | `bash tool/check.sh load` | not here, it needs the whole PC |
 | The virtual phones themselves | part of `server` | `node --test tool/sim/test/` |
 | A family that lives | | `node tool/sim/family.mjs` |
+| A server on the internet | | `REVIEW_CODE=... node tool/sim/far.mjs` |
 
 Only what is committed is checked on GitHub. Whole counts belong there: on a busy PC a test runs out of time for no reason of ours.
 
@@ -34,6 +35,12 @@ Two comparisons are worth knowing, because they find what nobody thought of. `ac
 ## The family that lives
 
 `node tool/sim/family.mjs` starts a server on port 8787 with a family in Istanbul that has seven days behind it, and prints an invitation for a real phone. It goes on with its day and takes commands such as `sos nermin`, `battery can 9` or `trip ayse ev`; `help` lists them. The homes and schools are public places, and the numbers belong to nobody.
+
+`licence mehmet ended` shows what the app looks like when somebody has not paid, on their phone and on all the others. It also works for any address, so for your own phone too.
+
+## A server on the internet
+
+`node tool/sim/far.mjs` lives with the simulated member of the family that Google's testers get, for a day if nobody stops it: it opens the app, asks for a siren, a question, an SOS and a walk, calls for help itself, and says in the end how long everything took, what never arrived and how often the connection was closed. It needs the code of that account in `REVIEW_CODE`, and never runs while a shop is testing, because all testers share that family.
 
 ## Load
 

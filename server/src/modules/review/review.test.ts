@@ -132,6 +132,19 @@ test('SIREN, SOS, ASK and GO do what the instructions say, 15 seconds later', as
   expect(await said()).toHaveLength(9);
 });
 
+test('asked to go again before he is ready, he sets out as soon as he has arrived', async () => {
+  const { write, phone } = await tester();
+  const ways = () => phone.received.filter(({ type }) => type === 'place.event').map(({ data }) => data.kind);
+  await write('go');
+  await clock.advance('7m');
+  await write('go');
+  await write('go');
+  await clock.advance('9m');
+  expect(ways()).toEqual(['leave', 'arrive', 'leave']);
+  await clock.advance('20m');
+  expect(ways()).toEqual(['leave', 'arrive', 'leave', 'arrive']);
+});
+
 test('anything else is answered with the four words, in the language of the app', async () => {
   const { write, said, app } = await tester();
   await write('Is anybody there?');

@@ -122,6 +122,7 @@ export default feature(27, 'Stories', ({ also }) => {
     await both(({ zeynep }) => zeynep.phone.heartbeat());
     await both(({ zeynep }) => zeynep.phone.goTo(AT.library));
     await world.pass('5 min');
+    await both(({ zeynep }) => zeynep.phone.heartbeat()); // whether a ping came since then is chance
     await compare('when it is over');
     const { points } = await marked.ayse.get(`/members/${marked.zeynep.id}/history?day=${world.today()}`);
     assert.deepEqual(points.filter(([at]) => at * 1000 > began && at * 1000 < world.now() - 6 * 60_000), [], 'the time of the SOS stays empty');
