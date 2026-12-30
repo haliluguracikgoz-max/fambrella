@@ -51,7 +51,7 @@ internal class Movement {
     /** Wi-Fi connections that have come along on a trip: a bus, a car, the phone of somebody else. */
     private val travelling = ArrayDeque<Long>()
 
-    /** How many looks in a row have found nothing, when the last one began, and until when small signs do not count. */
+    /** How many looks in a row have found nothing, when the last one ended, and until when small signs do not count. */
     private var vain = 0
     private var lookedAt = NEVER
     private var calmUntil = NEVER
@@ -236,7 +236,6 @@ internal class Movement {
     }
 
     private fun beginLook(now: Long, isStrict: Boolean) {
-        lookedAt = now
         val running = look
         if (running != null) {
             if (isStrict) running.askSatellites(now)
@@ -278,7 +277,8 @@ internal class Movement {
     private fun Steps.conclude(ended: Look, answer: Look.Answer, now: Long) {
         val place = rest
         look = null
-        lookedAt = now
+        // One that has heard nothing at all has not seen whether it is still here.
+        if (ended.isStrict || ended.seen.isNotEmpty()) lookedAt = now
         ended.strictSince?.let {
             searchedAt = it
             silences = if (ended.seen.isEmpty()) silences + 1 else 0
