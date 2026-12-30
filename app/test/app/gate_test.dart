@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fambrella/app/app_controller.dart';
 import 'package:fambrella/app/link_opener.dart';
@@ -167,6 +168,7 @@ void main() {
         Links.protection,
         Links.sharing,
         Links.devices,
+        Links.family,
         Links.healthConsent,
         Links.invite('K7M4QX'),
       ]) {
@@ -185,7 +187,7 @@ void main() {
         'fambrella://sign-in',
         'fambrella://sos/1/2',
         'fambrella://sos/1%2F2',
-        'fambrella://member/mehmet/settings',
+        'fambrella://family/invite',
         'javascript:alert(1)',
         '',
         '::',
@@ -197,6 +199,22 @@ void main() {
     test('drops everything behind the address', () {
       expect(parse('fambrella://i/K7M4QX?next=/settings'), '/i/K7M4QX');
       expect(parse('fambrella://sos/1#/settings'), '/sos/1');
+    });
+
+    test('knows the family a link belongs to', () {
+      expect(parse('fambrella://checkins/1?family=2'), '/checkins/1');
+      expect(Links.familyIn('fambrella://checkins/1?family=2'), '2');
+      expect(Links.familyIn('/today?x=1&family=a-b_c&y'), 'a-b_c');
+      for (final text in [
+        '/checkins/1',
+        '/checkins/1?family=',
+        '/checkins/1?family=2%2F..%2F3',
+        '/checkins/1?myfamily=2',
+        '/checkins/1?family=%FF',
+        '::',
+      ]) {
+        expect(Links.familyIn(text), isNull, reason: text);
+      }
     });
   });
 
@@ -237,16 +255,72 @@ void main() {
     });
   });
 
+  group('a link of another family', () {
+    Future<void> openWithTwo(WidgetTester tester, TestApp app) async {
+      final both = [
+        membershipJson(),
+        {
+          ...membershipJson(),
+          'family': {'id': 'other', 'name': 'Demir', 'plan': 'free'},
+        },
+      ];
+      app.server.answer('GET /me', {'user': userJson(), 'memberships': both});
+      await app.settings.set('user.memberships', jsonEncode(listToJson(both)));
+      await app.open(tester);
+      unawaited(app.router.push(Links.member('mehmet')));
+      await tester.pumpAndSettle();
+      expect(app.path, Links.member('mehmet'));
+    }
+
+    testApp('shows that family', (tester, app) async {
+      await openWithTwo(tester, app);
+      final mine = app.read(activeFamilyProvider);
+      app.read(linkOpenerProvider).open('fambrella://sharing?family=other');
+      await tester.pumpAndSettle();
+      expect(app.read(activeFamilyProvider), 'other');
+      // The server knows nothing of it here. Whoever waits for it has to hear that.
+      ApiErrorCode? answer;
+      try {
+        await app.wait(tester, app.read(familyProvider.future));
+      } on ApiError catch (e) {
+        answer = e.code;
+      }
+      expect(answer, ApiErrorCode.notFound);
+      expect(app.path, Links.sharing);
+      app.router.pop();
+      await tester.pumpAndSettle();
+      expect(app.path, Links.home, reason: 'no page of the first family');
+
+      app.read(linkOpenerProvider).open('fambrella://today?family=$mine');
+      await tester.pumpAndSettle();
+      expect(app.read(activeFamilyProvider), mine);
+      expect(app.path, Links.today);
+    });
+
+    testApp('one is not in changes nothing', (tester, app) async {
+      await openWithTwo(tester, app);
+      final mine = app.read(activeFamilyProvider);
+      app.read(linkOpenerProvider).open('fambrella://sharing?family=strangers');
+      await tester.pumpAndSettle();
+      expect(app.read(activeFamilyProvider), mine);
+      expect(app.path, Links.sharing);
+      app.router.pop();
+      await tester.pumpAndSettle();
+      expect(app.path, Links.member('mehmet'));
+    });
+  });
+
   testApp('the phone knows which page is open', (tester, app) async {
+    String link(String path) => Links.of(path, family: familyId);
     await app.open(tester);
     await tester.pump();
-    expect(app.phone.core.openLink, Links.home);
+    expect(app.phone.core.openLink, link(Links.home));
     app.router.go(Links.messages);
     await tester.pumpAndSettle();
     expect(app.phone.core.openLink, isNull, reason: 'not a link of a card');
     unawaited(app.router.push(Links.sharing));
     await tester.pumpAndSettle();
-    expect(app.phone.core.openLink, Links.sharing);
+    expect(app.phone.core.openLink, link(Links.sharing));
 
     // Another app is in front, then this one again.
     app.read(appControllerProvider).hidden();
@@ -254,13 +328,13 @@ void main() {
     expect(app.phone.core.openLink, isNull);
     app.read(appControllerProvider).shown();
     await tester.pump();
-    expect(app.phone.core.openLink, Links.sharing);
+    expect(app.phone.core.openLink, link(Links.sharing));
 
     app.router.pop();
     await tester.pumpAndSettle();
     app.router.go(Links.home);
     await tester.pumpAndSettle();
-    expect(app.phone.core.openLink, Links.home);
+    expect(app.phone.core.openLink, link(Links.home));
   });
 
   test('SOS works while the server wants a new code', () {

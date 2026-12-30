@@ -1,4 +1,5 @@
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/core/l10n/l10n.dart';
+import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:flutter/material.dart';
 
 /// The names above a month: "Pzt", or all seven as one letter as soon as one of them does

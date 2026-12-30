@@ -27,6 +27,7 @@ export 'package:fambrella/modules/my_photo.dart' show changeMyPhoto;
 export 'package:fambrella/modules/people_picker.dart';
 export 'package:fambrella/modules/person_parts.dart';
 export 'package:fambrella/modules/phone_sheet.dart';
+export 'package:fambrella/modules/redirect.dart';
 export 'package:fambrella/modules/round_stage.dart';
 export 'package:fambrella/modules/screen_on.dart';
 export 'package:fambrella/modules/share_again.dart';
