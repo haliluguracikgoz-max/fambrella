@@ -172,6 +172,29 @@ describe('a silent SOS', () => {
   });
 });
 
+describe('words that follow an "İyiyim"', () => {
+  test('are no all-clear for those who know of an SOS that has begun since', async () => {
+    const { ayse, nermin, kemal, mehmet, can } = await home();
+    await meant(nermin, [ayse, mehmet, can]);
+    const { id } = await ask(kemal, nermin);
+    await ask(ayse, nermin);
+    await nermin.post(`/checkins/${id}/answer`, { answer: 'ok' });
+    await sos(nermin, 'silent');
+    await kit.clock.advance('1m');
+    kit.clear();
+
+    const words = { answer: 'ok', note: 'Her şey yolunda' };
+    expect(await nermin.post(`/checkins/${id}/answer`, words)).toMatchObject({ answerNote: words.note });
+
+    expect(kit.pushes(ayse)).toEqual([]);
+    expect(await ayse.get(`/checkins/${id}`)).toMatchObject({ endedBy: 'sos', answerNote: null });
+    expect(await feed(ayse, 'checkin.ok')).toMatchObject([{ data: { note: null } }]);
+    // Kemal was left out. He reads them as always, because anything else would be a trace.
+    expect(reads(kemal)).toEqual(['Nermin iyi | “Her şey yolunda”']);
+    expect(await kemal.get(`/checkins/${id}`)).toMatchObject({ state: 'ok', answerNote: words.note });
+  });
+});
+
 describe('a late trip', () => {
   const trip = ({ familyId, id: memberId }: TestMember, followers: TestMember[], tripId: string) => ({
     tripId,
