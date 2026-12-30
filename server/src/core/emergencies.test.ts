@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { inArray } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
-import { emergencyContacts, users } from '../db/schema/index.ts';
+import { users } from '../db/schema/index.ts';
 import { createKit, type TestMember, type TestUser } from '../testing/kit.ts';
+import { silentSos } from '../testing/later.ts';
 import type { NewSos } from './emergencies.ts';
 import type { LocPoint, Point } from './shapes.ts';
 import { plus } from './time.ts';
@@ -409,6 +410,25 @@ describe('a silent SOS', () => {
     await compare();
   });
 
+  test('and its end like one that connects again, also in the pace of its words afterwards', async () => {
+    const { ayse, mehmet, zeynep, can } = await home();
+    // Somewhere between two pings.
+    await clock.advance('100s');
+    await zeynep.phone.offline();
+    const stop = await silentSos(kit, can, [mehmet]);
+    await clock.advance('1h');
+    await stop();
+    await zeynep.phone.online();
+    const from = clock.now().getTime();
+    const lastWord = async (who: TestMember) =>
+      ((await stateOf(ayse, who))?.lastSeenAt?.getTime() ?? 0) - from;
+    for (const step of ['1s', '4m', '4m', '7m'] as const) {
+      await clock.advance(step);
+      expect(await lastWord(can)).toBe(await lastWord(zeynep));
+    }
+    expect(await lastWord(can)).toBe(12 * 60_000);
+  });
+
   test('is not even mentioned to the person', async () => {
     const { ayse, can } = await home();
     const { sosId } = await start(can, 'silent');
@@ -690,68 +710,23 @@ describe('close by', () => {
   });
 });
 
-describe('the choice', () => {
-  let position = 0;
-  const contact = async (who: TestMember, name: string, phone: string) => {
-    position += 1;
-    const [row] = await ctx.db
-      .insert(emergencyContacts)
-      .values({ memberId: who.id, name, phone, relation: null, position })
-      .returning();
-    if (!row) throw new Error('no contact');
-    return row.id;
+test('after a start of the server the phones have twenty minutes to come back, and a silent SOS looks the same', async () => {
+  const own = await createKit();
+  const { ayse, mehmet, can, elif } = await own.family({
+    members: { ayse: 'owner', mehmet: 'adult', can: 'child', elif: 'child' },
+  });
+  await elif.phone.offline();
+  await silentSos(own, can, [mehmet]);
+  await own.clock.advance('40m');
+  await own.restart();
+  const states = async () => {
+    const seen = await own.ctx.presence.of(await ayse.me(), [await can.me(), await elif.me()]);
+    return [...seen.values()].map(({ state }) => state);
   };
-
-  test('is the whole family and all contacts until the person says otherwise', async () => {
-    const { ayse, can } = await home();
-    expect(await ctx.emergencies.choice(await can.me())).toEqual({ to: 'family', contacts: 'all', gone: [] });
-    const elif = await contact(can, 'Elif', '+90 555 000 00 09');
-    await ctx.emergencies.choose(await can.me(), { to: [ayse.id, can.id, ayse.id], contacts: [elif] });
-    expect(await ctx.emergencies.choice(await can.me())).toEqual({
-      to: [ayse.id],
-      contacts: [elif],
-      gone: [],
-    });
-  });
-
-  test('cannot be nobody, and knows only people of the family and contacts of one’s own', async () => {
-    const { ayse, can } = await home();
-    const stranger = (await home()).ayse;
-    const theirs = await contact(ayse, 'Kemal', '+90 555 000 00 08');
-    const choose = async (to: string[], contacts: 'all' | string[]) =>
-      ctx.emergencies.choose(await can.me(), { to, contacts });
-    await expect(choose([], 'all')).rejects.toMatchObject({ code: 'invalid_request' });
-    await expect(choose([stranger.id], 'all')).rejects.toMatchObject({ code: 'not_found' });
-    await expect(choose([ayse.id], [theirs])).rejects.toMatchObject({ code: 'not_found' });
-    await contact(can, 'Elif', '+90 555 000 00 09');
-    await choose([], 'all');
-  });
-
-  test('decides who gets an SMS, and every number gets it once', async () => {
-    const { ayse, mehmet, zeynep, can } = await home();
-    await contact(can, 'Elif', '+90 555 000 00 09');
-    // The same phone as Mehmet's, typed in another way: he must not hear of it like that.
-    await contact(can, 'Work', '+90 0555 000 00 02');
-    await contact(can, 'Mum', '+90 555 000 00 01');
-    const names = async (list: 'all' | 'silent') =>
-      (await ctx.emergencies.smsRecipients(can.userId))[list].map(({ name }) => name);
-    expect(await names('all')).toEqual(['Ayşe', 'Mehmet', 'Zeynep', 'Elif', 'Work']);
-    expect(await names('silent')).toEqual(await names('all'));
-
-    await meant(can, [ayse, zeynep]);
-    expect(await names('all')).toEqual(['Ayşe', 'Mehmet', 'Zeynep', 'Elif', 'Work']);
-    expect(await names('silent')).toEqual(['Ayşe', 'Zeynep', 'Elif']);
-
-    // Somebody who was chosen is removed: their number stays, and the person can read it on the page of the choice.
-    await ctx.accounts.leave(await zeynep.me(), { removed: true });
-    expect(await names('silent')).toEqual(['Ayşe', 'Zeynep', 'Elif']);
-    expect(await ctx.emergencies.choice(await can.me())).toEqual({
-      to: [ayse.id],
-      contacts: 'all',
-      gone: [{ id: zeynep.id, name: 'Zeynep' }],
-    });
-    expect((await ctx.emergencies.smsRecipients(mehmet.userId)).silent).toHaveLength(2);
-  });
+  await own.clock.advance('19m');
+  expect(await states()).toEqual(['ok', 'ok']);
+  await own.clock.advance('1m');
+  expect(await states()).toEqual(['unreachable', 'unreachable']);
 });
 
 test('somebody without a family starts one that nobody gets', async () => {

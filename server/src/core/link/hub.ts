@@ -124,6 +124,11 @@ export function createHub(now: () => number) {
 
     pace,
 
+    /** Asks with the next tick whether the phone is there, and keeps the pace from then on. */
+    ask(connection: Connection) {
+      connection.pingAt = now();
+    },
+
     /** The answer to `hello`. Envelopes follow as soon as what is stored was read, see `hold` and `fill`. */
     welcome(connection: Connection, frame: Extract<ServerFrame, { type: 'welcome' }>) {
       connection.helloBy = null;

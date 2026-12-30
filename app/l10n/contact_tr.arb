@@ -1,0 +1,12 @@
+{
+  "@@locale": "tr",
+  "contactTitle": "Acil durum kişisi",
+  "contactWhat": "SOS’ta internet yoksa ya da aileden kimse yanıt vermezse bu kişiye SMS gider. Uygulamaya ihtiyacı yok.",
+  "contactName": "Ad",
+  "contactRelation": "Yakınlığı",
+  "contactRelationHint": "Anne, komşu, doktor",
+  "contactAdd": "Kişiyi ekle",
+  "contactRemove": "Kişiyi çıkar",
+  "contactRemoveAsk": "{name} çıkarılsın mı?",
+  "contactRemoveMeans": "SOS’ta artık SMS almaz, kilit ekranındaki kartta da görünmez."
+}

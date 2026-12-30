@@ -1,5 +1,84 @@
 {
   "@@locale": "en",
   "calendarTitle": "Calendar",
-  "calendarEventTitle": "Appointment"
+  "calendarOne": "Appointment",
+  "@calendarOne": {
+    "description": "What the plus of Today can add, below it: To-do."
+  },
+  "calendarNew": "New appointment",
+  "calendarWhat": "What is it?",
+  "@calendarWhat": {
+    "description": "Hint where the title of an appointment is typed, large, above its day and time."
+  },
+  "calendarAdd": "Add to the calendar",
+  "calendarAdded": "Added to the calendar",
+  "calendarNothing": "Nothing on this day",
+  "calendarNothingMonth": "Nothing this month",
+  "calendarDayWith": "{day}, {n, plural, one{{n} appointment} other{{n} appointments}}",
+  "@calendarDayWith": {
+    "description": "Spoken by a screen reader for a day of the month."
+  },
+  "calendarBirthdayWords": "birthday|b-day|bday",
+  "@calendarBirthdayWords": {
+    "description": "Words in a title that make it a birthday, in lower case, separated by |. Not a word that can also mean a wedding day."
+  },
+  "calendarWhoseBirthday": "Choose whose birthday it is and we’ll remind everyone else.",
+  "calendarPlace": "Place",
+  "calendarNote": "Note",
+  "calendarLength": "Length",
+  "@calendarLength": {
+    "description": "How long an appointment takes, while nobody has said it."
+  },
+  "calendarHowLong": "How long will it take?",
+  "calendarAllDay": "All day",
+  "calendarEnd": "End",
+  "calendarLastDay": "Last day",
+  "calendarReminder": "Reminder",
+  "calendarWhenRemind": "When should we remind you?",
+  "calendarRemindHour": "The reminder comes at {time}.",
+  "@calendarRemindHour": {
+    "description": "For something that takes the whole day."
+  },
+  "calendarBefore": "{time} before",
+  "@calendarBefore": {
+    "description": "time is a duration or several: 1 day and 1 hour."
+  },
+  "calendarAtStart": "when it starts",
+  "@calendarAtStart": {
+    "description": "A reminder. Stands alone or after: 1 day before and …"
+  },
+  "calendarSameDay": "the same day",
+  "@calendarSameDay": {
+    "description": "A reminder in the morning of the day itself. Stands alone or after: 1 day before and …"
+  },
+  "calendarTellClose": "Tell close contacts too",
+  "@calendarTellClose": {
+    "description": "Switch: the reminder also reaches the close contacts of the elder who has the appointment. Their names stand below it."
+  },
+  "calendarCloseKnow": "Close contacts are told too",
+  "@calendarCloseKnow": {
+    "description": "Below the reminders of an appointment, when that switch is on."
+  },
+  "calendarRepeat": "Repeat",
+  "calendarHowOften": "How often?",
+  "calendarOnce": "Doesn’t repeat",
+  "calendarDaily": "Every day",
+  "calendarWeekly": "Every week",
+  "calendarMonthly": "Every month",
+  "calendarYearly": "Every year",
+  "calendarUntil": "{repeat} until {day}",
+  "@calendarUntil": {
+    "description": "repeat is for example: Every week."
+  },
+  "calendarUntilWhen": "Until when?",
+  "calendarForever": "No end",
+  "calendarWhichChange": "Which ones should change?",
+  "calendarWhichDelete": "Which ones should be deleted?",
+  "calendarOnlyThis": "Only this one",
+  "calendarFollowing": "This one and those after it",
+  "calendarAll": "All of them",
+  "calendarDeleteTitle": "Delete this appointment?",
+  "calendarDeleteBody": "It will be gone from the whole family’s calendar.",
+  "calendarLeaveTitle": "Leave without saving?",
+  "calendarLeave": "Leave"
 }

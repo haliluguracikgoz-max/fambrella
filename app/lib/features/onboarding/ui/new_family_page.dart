@@ -8,8 +8,6 @@ import 'package:uuid/uuid.dart';
 class NewFamilyPage extends ConsumerStatefulWidget {
   const NewFamilyPage({super.key});
 
-  static const path = '${Links.start}/new';
-
   @override
   ConsumerState<NewFamilyPage> createState() => _NewFamilyPageState();
 }
@@ -56,7 +54,7 @@ class _NewFamilyPageState extends ConsumerState<NewFamilyPage> {
     final l10n = context.l10n;
     final user = ref.watch(userProvider);
     final me = (user?.displayName ?? '').trim();
-    void back() => context.go(StartStep.family.path);
+    void back() => stepBack(context, StartStep.family);
     return StepBack(
       onBack: back,
       child: FbUmbrellaPage.high(
