@@ -52,6 +52,7 @@
   "checkinsHasArrived": "{name} vardı",
   "checkinsNeedsHelp": "{name} yardım istiyor",
   "checkinsNoAnswer": "{name} yanıt vermedi",
+  "checkinsTalked": "{who, select, me{{name} ile konuştun} other{{other}, {name} ile konuştu}}",
 
   "checkinsYouAsked": "{phone, select, arrived{Sordun, telefonuna ulaştı} waiting{Sordun, telefonuna henüz ulaşmadı} other{Sordun}}",
   "checkinsYouAndAsked": "{names} sordunuz",
@@ -66,6 +67,7 @@
   "checkinsYouAndWillHear": "{names} haber alacaksınız",
   "checkinsAllWillHear": "Bütün aile haber alacak",
   "checkinsWasTold": "{n, plural, other{{names} haber aldı}}",
+  "checkinsNotTold": "{n, plural, other{{when, select, now{{names} henüz haber almadı} other{{names} haber almadı}}}}",
   "checkinsYouWereTold": "Sana haber verdik",
   "checkinsYouAndWereTold": "{names} haber aldınız",
   "checkinsAllWereTold": "Bütün aile haber aldı",

@@ -213,7 +213,7 @@ void main() {
     await tester.settle();
     await tester.tap(find.text('Konuştum, iyi'));
     await tester.settle();
-    expect(find.text('Kemal yanıt vermedi'), findsWidgets);
+    expect(find.text('Kemal ile konuştun'), findsWidgets);
     expect(find.text('“Konuştum, iyi” dedin'), findsOneWidget);
     expect(find.text('Yeniden sor'), findsOneWidget);
   });

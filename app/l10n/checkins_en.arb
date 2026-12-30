@@ -61,6 +61,7 @@
   "checkinsHasArrived": "{name} has arrived",
   "checkinsNeedsHelp": "{name} needs help",
   "checkinsNoAnswer": "{name} didn’t answer",
+  "checkinsTalked": "{who, select, me{You talked to {name}} other{{other} talked to {name}}}",
 
   "checkinsYouAsked": "{phone, select, arrived{You asked, the phone received it} waiting{You asked, not on the phone yet} other{You asked}}",
   "checkinsYouAndAsked": "{names} asked",
@@ -75,6 +76,7 @@
   "checkinsYouAndWillHear": "{names} will be told",
   "checkinsAllWillHear": "The whole family will be told",
   "checkinsWasTold": "{n, plural, one{{names} was told} other{{names} were told}}",
+  "checkinsNotTold": "{when, select, now{{n, plural, one{{names} has not been told yet} other{{names} have not been told yet}}} other{{n, plural, one{{names} was not told} other{{names} were not told}}}}",
   "checkinsYouWereTold": "You were told",
   "checkinsYouAndWereTold": "{names} were told",
   "checkinsAllWereTold": "The whole family was told",

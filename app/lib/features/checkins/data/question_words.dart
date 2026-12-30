@@ -59,6 +59,12 @@ class QuestionWords {
       name: _name,
     ),
     Checkin(state: CheckinState.ok) => _l10n.checkinsIsOk(name: _name),
+    Checkin(endedBy: CheckinEnd.settled, :final closedBy?) =>
+      _l10n.checkinsTalked(
+        who: closedBy == family.myId ? 'me' : 'other',
+        other: _nameOf(closedBy),
+        name: _name,
+      ),
     _ => _l10n.checkinsNoAnswer(name: _name),
   };
 
@@ -84,7 +90,7 @@ class QuestionWords {
     ];
     final taken = [
       _asked,
-      if (question.hasTaken(CheckinStep.louder))
+      if (question.hasTaken(CheckinStep.louder) && question.shownAt != null)
         _louder(question.isOpen && told.isEmpty ? 'now' : 'past'),
       ...told,
     ];
@@ -155,11 +161,19 @@ class QuestionWords {
           ))
             member,
       ];
+      final who = _who(ids, others);
+      final nobodyHasIt = who == _Who.others && still.length == others.length;
       yield QuestionStep(
         at: wave.first.at,
-        text: isEverybody
+        text: nobodyHasIt
+            ? _l10n.checkinsNotTold(
+                when: _isOver ? 'over' : 'now',
+                n: others.length,
+                names: _names(others),
+              )
+            : isEverybody
             ? _l10n.checkinsAllWereTold
-            : switch (_who(ids, others)) {
+            : switch (who) {
                 _Who.me => _l10n.checkinsYouWereTold,
                 _Who.meAndOthers => _l10n.checkinsYouAndWereTold(
                   names: _meAnd(others),
@@ -169,7 +183,10 @@ class QuestionWords {
                   names: _names(others),
                 ),
               },
-        detail: _isOver ? null : _notReached(still, of: others),
+        // The text has named all of them already.
+        detail: _isOver || nobodyHasIt && others.length > 1
+            ? null
+            : _notReached(still, of: others),
         people: others,
         state: state,
       );
@@ -186,7 +203,10 @@ class QuestionWords {
   }
 
   Iterable<QuestionStep> get _ahead sync* {
-    if (!question.hasTaken(CheckinStep.louder)) yield _louder('ahead');
+    // A phone that cannot be reached will not ring, however loud the question gets.
+    if (!question.hasTaken(CheckinStep.louder) && question.reachable) {
+      yield _louder('ahead');
+    }
     final rest = _notYet();
     if (!question.hasTaken(CheckinStep.close)) {
       final first = {

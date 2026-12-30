@@ -82,10 +82,25 @@ void main() {
       () => checkinJson(reachable: false),
       'Kemal: telefonuna ulaşılamıyor',
       [
+        // It will not ring there, so nobody says that it is asked louder.
         '09:38 Sordun, telefonuna henüz ulaşmadı <- now',
-        '09:43 Daha yüksek sesle sorulacak',
         '09:48 Sana haber vereceğiz',
         '09:58 Bütün aile haber alacak (Mehmet, Zeynep, Can, Nermin)',
+      ],
+    );
+
+    says(
+      'and later it is still not asked louder there',
+      () => checkinJson(
+        asked: const Duration(minutes: 6),
+        reachable: false,
+        first: ['mehmet'],
+      ),
+      'Kemal: telefonuna ulaşılamıyor',
+      [
+        '09:35 Sordun, telefonuna henüz ulaşmadı <- now',
+        '09:45 Mehmet haber alacak (Mehmet)',
+        '09:55 Bütün aile haber alacak (Zeynep, Can, Nermin)',
       ],
     );
 
@@ -147,8 +162,28 @@ void main() {
       [
         '09:30 Sordun, telefonuna ulaştı - over',
         '09:35 Daha yüksek sesle soruldu - over',
-        '09:40 Mehmet haber aldı | Telefonuna henüz ulaşmadı (Mehmet) - over',
+        '09:40 Mehmet henüz haber almadı | Telefonuna henüz ulaşmadı (Mehmet) - over',
         '09:40 Bütün aile haber aldı (Zeynep, Can, Nermin) <- now',
+      ],
+    );
+
+    says(
+      'two of them, and neither phone has got it',
+      () => checkinJson(
+        asked: const Duration(minutes: 12),
+        shown: const Duration(minutes: 12),
+        first: ['mehmet', 'nermin'],
+        told: [
+          for (final id in ['mehmet', 'nermin'])
+            toldJson(id, const Duration(minutes: 2)),
+        ],
+      ),
+      'Kemal henüz yanıt vermedi',
+      [
+        '09:29 Sordun, telefonuna ulaştı - over',
+        '09:34 Daha yüksek sesle soruldu - over',
+        '09:39 Mehmet ve Nermin henüz haber almadı (Mehmet, Nermin) <- now',
+        '09:49 Bütün aile haber alacak (Zeynep, Can)',
       ],
     );
 
@@ -404,7 +439,7 @@ void main() {
       [
         ...before,
         '09:39 Yardım lazım (Kemal) <- now',
-        '09:39 Mehmet haber aldı | Telefonuna henüz ulaşmadı (Mehmet)',
+        '09:39 Mehmet henüz haber almadı | Telefonuna henüz ulaşmadı (Mehmet)',
       ],
     );
     says(
@@ -422,13 +457,13 @@ void main() {
     says(
       'somebody has talked to them, which is not their answer',
       () => ended('cancelled', 'settled', closedBy: 'mehmet'),
-      'Kemal yanıt vermedi',
+      'Mehmet, Kemal ile konuştu',
       [...before, '09:39 Mehmet: “Konuştum, iyi” (Mehmet)'],
     );
     says(
       'I have talked to them',
       () => ended('cancelled', 'settled', closedBy: 'ayse'),
-      'Kemal yanıt vermedi',
+      'Kemal ile konuştun',
       [...before, '09:39 “Konuştum, iyi” dedin'],
     );
     says(
@@ -444,7 +479,7 @@ void main() {
       [
         '21:37 Sordun - over',
         '21:42 Daha yüksek sesle soruldu - over',
-        '21:47 Mehmet haber aldı (Mehmet) - over',
+        '21:47 Mehmet haber almadı (Mehmet) - over',
         '09:37 12 saat geçti, soru kapandı',
       ],
     );
@@ -483,7 +518,7 @@ void main() {
     [
       '09:29 You and Mehmet asked | The phone received it (Mehmet) - over',
       '09:34 Asked again, louder - over',
-      '09:39 Nermin was told | Not on the phone yet (Nermin) <- now',
+      '09:39 Nermin has not been told yet | Not on the phone yet (Nermin) <- now',
       '09:49 The whole family will be told (Zeynep, Can)',
     ],
     language: FbLanguage.en,
