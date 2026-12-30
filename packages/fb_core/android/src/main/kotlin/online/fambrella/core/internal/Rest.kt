@@ -1,5 +1,7 @@
 package online.fambrella.core.internal
 
+import kotlinx.coroutines.delay
+
 /**
  * Whether everything stands still on this phone, and why. A new process goes by it from its first moment, before it
  * knows anything else, so all of it is kept.
@@ -28,3 +30,17 @@ internal val Rest.standsStill: Boolean get() = (paused || ended || closed) && !i
 internal fun Rest.onEndedInList(signedIn: Boolean) {
     ended = signedIn && !interrupted
 }
+
+/**
+ * Runs for as long as an SOS does, and has an alarm set all the time that is moved ahead before it is due. It rings when
+ * this process is gone, and starts the next one: an app that was ended in Android's list is not started again otherwise.
+ */
+internal suspend fun leaveAlarm(set: (inMs: Long) -> Unit): Nothing {
+    while (true) {
+        set(COME_BACK_MS)
+        delay(COME_BACK_MS / 2)
+    }
+}
+
+/** With battery limits Android counts the alarms of an hour, and this one also rings while the phone sleeps. */
+internal const val COME_BACK_MS = 90_000L

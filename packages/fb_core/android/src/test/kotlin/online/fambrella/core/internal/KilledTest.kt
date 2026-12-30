@@ -5,6 +5,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import online.fambrella.core.internal.notify.LockScreen
 import online.fambrella.core.internal.notify.ServiceNotice
 import online.fambrella.core.internal.notify.ServiceNotice.Look
@@ -83,6 +89,21 @@ class KilledTest {
             disk.interrupted = false
             assertEquals(isPaused, disk.standsStill)
         }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `an alarm is always ahead during an SOS and never due`() = runTest {
+        var due = 0L
+        val sos = launch { leaveAlarm { due = currentTime + it } }
+        runCurrent()
+        repeat(100) {
+            assertTrue(due - currentTime in 1..COME_BACK_MS, "in ${due - currentTime} ms")
+            advanceTimeBy(7_000)
+        }
+        // From here on nobody moves it any more: it rings soon.
+        sos.cancel()
+        assertTrue(due - currentTime in 1..COME_BACK_MS)
     }
 
     @Test

@@ -725,15 +725,13 @@ const steps = {
     since = Date.now();
     await kill();
     result('… killed once more: connected again after', await connected(since, 90_000), 90_000);
-    // Whoever holds the phone can end the app in Android's list of active apps. The next alarm starts the process.
+    // Whoever holds the phone can end the app in Android's list of active apps. Only an alarm starts the process then.
     await sh(`am stop-app ${APP}`);
     await sleep(3000);
     result('… ended in the list of active apps: no process is left', (await pid()) === '');
-    // This is how long it takes in real life until the phone is back.
     say(`the next alarms: ${(await alarmList()).map((a) => `${a.match(/tag=\*walarm\*:(\S+)/)?.[1]} in ${a.match(/whenElapsed=(\S+)/)?.[1]}`).join(', ') || 'none'}`);
     since = Date.now();
-    await tell('link');
-    result('… with the next process: connected again after', await connected(since, 60_000), 60_000);
+    result('… and by itself connected again after', await connected(since, 150_000), 120_000);
     // The question whether to start again would come after five seconds, and with it everything would stop.
     result('… and at no moment does the lock screen show anything', await hidden(20_000));
     result('… the SOS goes on: still connected', (await mock('state')).connected);

@@ -1206,6 +1206,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                 if (first && !runs) delay(PLUGIN_MS)
                 first = false
                 onSos(runs)
+                if (runs) leaveAlarm { alarms.set(Alarms.Slot.Sos, elapsed() + it) }
+                alarms.cancel(Alarms.Slot.Sos)
             }
         }
         if (!BuildConfig.SPECIAL_USE) scope.launch {
