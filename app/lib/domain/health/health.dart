@@ -7,3 +7,4 @@ library;
 export 'package:fambrella/domain/health/asked_row.dart';
 export 'package:fambrella/domain/health/health_card.dart';
 export 'package:fambrella/domain/health/health_providers.dart';
+export 'package:fambrella/domain/health/health_words.dart';

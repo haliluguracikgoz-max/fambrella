@@ -7,6 +7,7 @@
   "chatVoice": "Áudio, {length}",
   "chatDeleted": "Esta mensagem foi apagada",
   "chatDeletedByMe": "Você apagou esta mensagem",
+  "chatRemoved": "Esta mensagem foi removida",
   "chatMuted": "Sem notificações",
   "chatTyping": "Digitando…",
   "chatTypingName": "{name} está digitando…",
@@ -50,7 +51,7 @@
   "chatUndo": "Desfazer",
   "chatAllowedNow": "Agora segure o botão e fale",
   "chatNotAllowedTitle": "Para gravar áudios, falta permitir o microfone",
-  "chatNotAllowedBody": "Você pode permitir nas configurações do celular, em Apps, Fambrella, Permissões. Enquanto isso, você pode escrever.",
+  "chatNotAllowedOpen": "Abrir configurações",
   "chatNoRoom": "O celular está sem espaço. Libere um pouco e tente de novo.",
   "chatRecordFailed": "A gravação não começou. Outro app pode estar usando o microfone.",
   "chatRecordLost": "Não foi possível guardar esta gravação. O celular pode estar sem espaço.",
@@ -98,7 +99,7 @@
   "chatReportAboutPhoto": "A foto",
   "chatDangerTitle": "Ninguém lê isto na hora",
   "chatDangerBody": "Se alguém está em perigo agora, peça ajuda primeiro.",
-  "chatDangerCall": "{number, select, other{Ligar para {number}}}",
+  "chatDangerCall": "Chamada de emergência {number}",
   "chatDangerGoOn": "Denunciar mesmo assim",
   "chatMessage": "Mensagem"
 }

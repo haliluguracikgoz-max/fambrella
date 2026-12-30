@@ -6,7 +6,9 @@ import java.time.Instant
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
+import online.fambrella.core.Discretion
 import online.fambrella.core.FbCoreApi
+import online.fambrella.core.isSignedIn
 import online.fambrella.watchlink.Summary
 import online.fambrella.watchlink.WatchLink
 
@@ -18,6 +20,7 @@ internal class SummaryPost(
     private val clock: WatchClock,
     private val health: Boolean,
 ) {
+    private val discretion = Discretion.of(core)
     private val turn = Mutex()
     private var written: Summary? = null
 
@@ -51,21 +54,29 @@ internal class SummaryPost(
         return write(anyway = true) && fresh
     }
 
+    suspend fun emergencyNumber(): String = withTimeoutOrNull(NUMBER_MS) { core.ports.alert?.emergencyNumber() } ?: EMERGENCY
+
     /** Null right after signing in, until the family is there. */
     private suspend fun facts(): Facts? {
         core.awaitReady()
-        val signedIn = core.session.value != null
+        val signedIn = core.isSignedIn
         val config = core.config.value
         if (signedIn && config == null) return null
-        val family = config?.summary?.takeIf { signedIn }
+        val sight = discretion.look()
+        val off = signedIn && config?.off == true
+        val family = sight.summary?.takeIf { signedIn && !off }
+        // What was fetched during an own silent SOS would make the family look younger than it did a second before.
+        val asked = fetchedAt?.takeIf { sight.since == null || it < sight.since }
         val alert = core.ports.alert
         return Facts(
             lang = core.localized(context).resources.configuration.locales[0].language,
-            emergencyNumber = withTimeoutOrNull(NUMBER_MS) { alert?.emergencyNumber() } ?: EMERGENCY,
+            emergencyNumber = emergencyNumber(),
+            off = off,
+            canCall = !signedIn || sight.canCall,
             family = family,
-            // That nobody is signed in needs no server.
-            heardAt = family?.let { listOfNotNull(it.updatedAt, core.link.value.heardAt, fetchedAt).maxOrNull() } ?: core.now(),
-            paused = core.paused.value,
+            // That nobody is signed in, or everything is off, does not grow old.
+            heardAt = family?.let { listOfNotNull(it.updatedAt, sight.heardAt, asked).maxOrNull() } ?: core.now(),
+            paused = sight.paused,
             own = alert?.sos?.value,
         )
     }

@@ -27,11 +27,11 @@ One word per idea, everywhere: app, notifications, e-mails, watch, website, stor
 | appointment, calendar | randevu, takvim | appointment, calendar | rendez-vous, calendrier | Termin, Kalender | evento, calendario | compromisso, calendário | موعد، التقويم |
 | shopping list, to-do list, one thing to do | alışveriş listesi, yapılacaklar, görev | shopping list, to-do list, task | liste de courses, liste de tâches | Einkaufsliste, Aufgabenliste | lista de compras, lista de tareas | lista de compras, lista de tarefas | قائمة التسوّق، قائمة المهام |
 | big-button mode | büyük butonlu mod | big-button mode | mode simplifié | einfache Ansicht | modo sencillo | modo simples | وضع الأزرار الكبيرة |
-| protection status | koruma durumu | protection status | état de la protection | Dein Schutz | estado de la protección | status da proteção | حالة الحماية |
+| protection status | koruma durumu | protection status | état de la protection | Schutz | estado de la protección | status da proteção | حالة الحماية |
 | protection stopped | koruma kapalı | protection off | protection désactivée | Schutz aus | protección desactivada | proteção desativada | الحماية متوقفة |
 | report (a message, a person) | bildir | report | signaler | melden | denunciar | denunciar | إبلاغ |
 | block | engelle | block | bloquer | blockieren | bloquear | bloquear | حظر |
-| main device | ana cihaz | main device | appareil principal | Hauptgerät | dispositivo principal | aparelho principal | الجهاز الرئيسي |
+| main device | ana cihaz | main device | appareil principal | Hauptgerät | dispositivo principal | aparelho principal | الجهاز الأساسي |
 | "remind me later" | Ertele | Later | Plus tard | Später | Más tarde | Mais tarde | لاحقًا |
 | activity feed | akış | activity | activité | Aktivität | actividad | atividade | أخبار العائلة |
 | invitation, its code | davet, davet kodu | invitation, invite code | invitation, code d'invitation | Einladung, Einladungscode | invitación, código de invitación | convite, código de convite | دعوة، رمز الدعوة |
@@ -54,6 +54,7 @@ Of some things Turkish has two words. We write one:
 
 | Idea | We write | Not |
 |---|---|---|
+| the roles that look after a family | Ana yönetici (there is one), Yönetici | Aile kurucusu: whoever takes the family over has not founded it |
 | button | buton, as in "büyük butonlu mod"; butonu basılı tut | düğme; butona basılı tut |
 | one thing to do | görev | iş: that is also the place of work |
 | an answer | yanıt | cevap |
@@ -71,14 +72,14 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | roles, the same for women and men | Responsable, Admin, Adulte, Senior, 13–17 ans, Aide à domicile, Aide | Titulaire, Administrateur, Personne âgée, Aidant |
 | "Are you OK?", when there is reason to worry | Tout va bien ? | Ça va ?, which is also a hello |
 | somebody is told | nous prévenons vos proches de confiance | sont prévenus: it has a gender, and nobody does it |
-| hold | Appuyez 2 secondes; Appuyez plus longtemps | Maintenez |
+| hold | Appuyez 2 secondes; on the button itself: Appuyez longuement; after a press that was too short: Appuyez plus longtemps | Maintenez |
 | sound a siren | déclencher une sirène; la sirène sonne | lancer, activer |
 | end (an SOS, a trip, a timer) | arrêter | mettre fin à, terminer |
 | the timer runs out | arrive à zéro | expire |
 | taken, skipped, missed | c’est pris, prise sautée, prise manquée | oubliée: a reproach; ignorée: only the reminder |
 | location | position; "Position masquée" when somebody does not share it. "Localisation" is the switch of Android | géolocalisation |
 | last heard from a phone | dernier signal | vu, dernier signe |
-| somebody has arrived | est à la maison; est à destination; vient d’arriver; the noun Arrivée | est arrivé |
+| somebody has arrived | est à la maison; est à destination; later: a atteint sa destination; vient d’arriver; the noun Arrivée | est arrivé |
 | lock screen | écran verrouillé | |
 | done (closes a wheel or a sheet) | Valider | Terminé |
 | not now | Plus tard | Pas maintenant: breaks into two lines beside another button |
@@ -92,6 +93,13 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | report something to us | signaler, un signalement | dénoncer |
 | hold a message or a line with the finger | gardez le doigt dessus | maintenez, appui long |
 | called off | c’est annulé: fits every event | annulé, annulée |
+| Fambrella is off | Fambrella est désactivé; with a name: Fambrella est désactivé chez {name} | désactivée; le téléphone de {name} |
+| several people, or the reader, are told | nous prévenons {names}; Alerte envoyée à vous, Mehmet et Nermin (not "Au courant": it may not have arrived yet) | {names} ont été prévenus: it has a gender |
+| the emergency services | les secours | les services d’urgence |
+| practise, try | essayer, un essai: "ceci est un essai" is what everybody knows from sirens | s’entraîner, un exercice |
+| no movement, inactivity | sans activité, une inactivité | sans mouvement |
+| a permission or setting that is missing | un réglage à faire | un paramètre manquant |
+| the tile in the quick settings | les réglages rapides | la tuile: that is the one on the watch |
 
 - Nobody knows whether Can is he or she, or who holds the phone. Verbs with "avoir" (a rejoint la famille), "sort de l’école", "vient de", nouns and words with one form (injoignable, en retard) fit everybody; "arrivé", "connecté", "seul" about a person do not. No brackets, slashes or middle dots.
 - A name never stands after "de", "que" or an article, because nobody can know whether it needs "d’": "{name} : téléphone éteint", not "le téléphone de {name}". After such a word the name of a family stands in « ».
@@ -106,22 +114,25 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | Idea | We write | Not |
 |---|---|---|
 | close contact | Vertrauensperson, always in full | Nahestehende, Kontakt: a consent has to say exactly who is told |
-| "How are you?"; "Are you OK?", when there is reason to worry; the daily mood | Alles gut?; Geht’s dir gut?; Wie geht’s dir heute? | one sentence for all three |
+| "How are you?"; "Are you OK?", when there is reason to worry; the daily mood | Alles gut?; Geht’s dir gut?; Wie ist deine Stimmung? | Wie geht’s dir heute? for the mood: sounds like the question about safety; Laune: makes a sad day small |
 | somebody is told | bekommt Bescheid; wir geben deiner Familie Bescheid | wird benachrichtigt, informieren |
 | phone, phone number | Handy, Telefonnummer | Telefon, Smartphone |
 | messages page, conversation, one message | Chats, Chat, Nachricht | Nachrichten for all three |
 | what fills the screen and rings | Alarm | Warnung; Meldung: that is a report |
 | sound a siren | die Sirene auslösen; das Handy klingelt | abspielen |
+| sound the siren for somebody, and what that person reads | Nach {name} rufen; {name} ruft nach dir | anklingeln; jemanden orten |
 | SOS | das SOS; es läuft, es ist beendet | der SOS |
 | "I'm safe", and what the others read about it | Ich bin in Sicherheit; hat noch keine Entwarnung gegeben | sicher sein |
 | get help | Hilfe rufen | Hilfe holen |
-| trip | Begleiteter Weg; macht sich auf den Weg, ist unterwegs, ist spät dran, ist angekommen | Reise, Fahrt |
+| the emergency services, where one must know whom one may tell | Polizei und Rettungsdienst | Einsatzkräfte, Notdienste |
+| SOS still works; an SOS is still on | SOS funktioniert weiter; das SOS läuft noch | SOS geht weiter: could mean either |
+| trip | Begleiteter Weg; Weg starten, Weg beenden; macht sich auf den Weg, ist unterwegs, ist spät dran, ist angekommen | Reise, Fahrt |
 | somebody leaves a place | ist aufgebrochen | hat verlassen |
-| somebody leaves the family | hat sich aus der Familie abgemeldet | hat die Familie verlassen: a drama at home; ist nicht mehr dabei: sounds like a death |
+| somebody leaves the family | hat sich aus der Familie abgemeldet; the button is "Familie verlassen", as in every group | hat die Familie verlassen: a drama at home; ist nicht mehr dabei: sounds like a death |
 | roles, the same for women and men | Hauptadmin, Admin, Erwachsen, Älteres Familienmitglied, 13–17 Jahre, Betreuungsperson, Unterstützung | Familienleitung: says who is in charge of the real family; Inhaber, Senior, Kind, Pfleger, Helfer |
-| missed, skipped, taken late | nicht genommen, ausgelassen, später genommen | vergessen, versäumt: a reproach |
+| missed, skipped, taken late | nicht genommen, as long as nobody is sure "wohl nicht genommen"; ausgelassen; später genommen | vergessen, versäumt: a reproach |
 | stop a medicine, start it again | absetzen, wieder ansetzen; when somebody else did it, "aus dem Plan genommen" | beenden, fortsetzen; "Can hat dein Medikament abgesetzt": sounds like a doctor's order |
-| the page of the protection status | Dein Schutz | Schutzstatus: a word of asylum law |
+| the page of the protection status | Schutz; in a sentence about oneself "Dein Schutz ist aus" | Schutzstatus: a word of asylum law; "Dein Schutz" as the name of the page: the row also stands on the page of somebody else |
 | inactivity | wenn sich lange nichts rührt | Inaktivität, inaktiv |
 | an entry removed from the calendar | nicht mehr im Kalender | abgesagt: only the entry is gone, and somebody might not go to the doctor |
 | the time of a timer is up | Dein Timer ist abgelaufen | Die Zeit ist um: gloomy on a lock screen |
@@ -129,10 +140,28 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | condition, on the health card and in the consent | Erkrankung | Krankheit |
 | "Help" in the settings | Hilfe und Kontakt | Hilfe: somebody in danger would open it |
 | no end (sharing, a medicine, a repetition) | Unbegrenzt | |
+| a button, above all a large one | Knopf, Knöpfe | Button, Schaltfläche; Taste: belongs to a keyboard |
+| comes, goes (a place) | kommt, geht | trifft ein, entfernt sich |
+| hand the family over, pass a role on | die Familie übergeben, eine Rolle weitergeben | übertragen |
+| the free days | kostenlose Tage; Kostenlos bis {date} | Probezeit: the first months of a job |
+| withdraw a consent | die Einwilligung widerrufen | zurücknehmen |
+| whoever comes to help | Helfende | Helfer; Ersthelfer: we do not know who comes |
+| a question ("How are you?") is over: by itself, taken back, after 12 hours | hat sich von selbst erledigt; zurücknehmen, zurückgenommen; ist abgelaufen | geschlossen: a question has no door |
+| {names} with the reader among them | Du und Mehmet habt Bescheid bekommen; as an object after a colon: "bekommt ihr zuerst Bescheid: du und Mehmet" | haben: the reader is one of them |
+| who hears first about somebody | Ist etwas mit {name}, bekommst du zuerst Bescheid | Bei {name}: sounds like a visit |
+| nothing comes from a phone any more | Von {name} kommen gerade keine Meldungen | Alarme gestoppt |
+| switch the protection off, on | Schutz ausschalten, einschalten; Dein Schutz ist aus | stoppen, beenden, pausieren |
+| the connection dropped | abgebrochen, bricht ab; Längste Unterbrechung | verloren, abgerissen |
+| the phone puts the app to sleep | legt die App schlafen; App wach halten | Standby, Ruhezustand |
+| try something out: a siren, a notification; an SOS | testen; üben | ausprobieren, Probealarm |
+| start an SOS | SOS starten, ein SOS startet | auslösen: that is the siren |
+| impact | ein starker, mittlerer, leichter Aufprall | Crash, Schlag |
 
 - Nobody knows whether Can is he or she. "Hat den Standort ausgeschaltet", not "seinen"; "die Person", "das neue Mitglied"; never brackets, stars or colons inside a word. A name has no ending: "der Standort von {name}".
+- Before "Uhr" stands a no-break space in the app ("{time} Uhr" with U+00A0); the app glues only numbers to their word, not clock times. In the small field beside a place it is "ca. 10:10", without "Uhr".
 - A button is an infinitive (Weg beenden) or what the person says (Ich komme), an instruction the short imperative people use (Versuch es noch einmal, Ruf an).
-- The page of the safety settings is called "Sicherheit" (the long word shrinks in a title); in a sentence they are "deine Sicherheitseinstellungen". "Daten und Datenschutz" as in a Google account.
+- The page of the safety settings is called "Sicherheit" (the long word shrinks in a title); in a sentence they are "deine Sicherheitseinstellungen". In a narrow line "Einstellungen zur Sicherheit", because at 200 % the long word breaks before its last letter. "Daten und Datenschutz" as in a Google account.
+- The shopping list that hides a silent SOS is always "die Liste", never "sie": "Nermin hat sie gesehen" could be read by the wrong person as a sentence about a woman.
 - Units and short dates bring their own full stop (5 Min., 30. Dez.), so no sentence ends with a time or a date. A day can stand before a time ("heute, 14:20"): "{time} Uhr angekommen", not "Um {time} Uhr".
 - „…“ and ’. U+00A0 between a number and its unit on the server and in Android; the app does it by itself.
 - Android's own words: Standort, Genauer Standort, Benachrichtigungen, Bitte nicht stören, Sperrbildschirm, Akku.
@@ -147,19 +176,28 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 | add, take away, delete | Añadir, Quitar, Eliminar | Agregar; "borrar" is only for the data we delete |
 | press, hold | Toca; Mantén el dedo | pulsar, presionar |
 | type a code | Escribe el código | introducir, ingresar |
-| a code or a link that is too old | ya no es válido | caducar, vencer, expirar |
-| roles, the same for women and men | Titular, Admin, Persona adulta, Persona mayor, 13–17 años, Persona cuidadora, Ayudante; "quienes administran la familia" in a sentence | administrador/a, cuidador/a |
+| how long a code works | Sirve durante 48 horas; when it is over: ya no es válido | vale; caducar, vencer, expirar |
+| roles, the same for women and men | Responsable, Admin, Persona adulta, Persona mayor, 13–17 años, Persona cuidadora, Ayudante; "quienes administran la familia" in a sentence | Titular: that is the holder of a bank account; administrador/a, cuidador/a |
 | hand a family over | pasar la familia a otra persona | transferir, ceder |
 | "Are you OK?", when there is reason to worry | ¿Estás bien? | ¿Cómo estás?, which is the daily question |
 | I'm safe | Estoy a salvo | Estoy bien, which answers the daily question |
 | pressed by mistake | Falsa alarma | Fue un error: could mean the button "I'm safe" |
 | sound a siren | hacer sonar la sirena; "{name} te está buscando" | "{name} te llama": that is a phone call |
-| I'm coming | Voy para allá | Ya voy |
+| I'm coming | Voy para allá; about somebody who comes to help or is on a trip: está en camino | Ya voy |
+| on the way without a trip or an SOS | en movimiento | en camino: that is a promise to arrive |
+| somebody is told | Avisamos a {names}, Te avisamos, No avisa a nadie; {names} ya lo sabe | notificar, informar |
+| start an SOS | Enviar un SOS; Terminar el SOS | Iniciar, activar |
+| emergency call, the button | Llamar al {number}, Llamar a emergencias | Llamada de emergencia |
+| Fambrella, a phone's protection is off | Fambrella está desactivada: the app is "la aplicación"; Desactivar, Activar | desactivado; apagar, encender |
+| still works, still on | El SOS sigue funcionando; Tu SOS sigue activo | one verb for both |
+| the family reaches somebody | contactar: "Tu familia puede contactarte" | localizar |
 | cannot be reached | Sin señal | desconectado: it has a gender |
 | time runs out | Se acabó el tiempo; hora límite | expiró, venció |
 | crash | Posible accidente de {name} | {name} tuvo un accidente: we do not know |
-| dose | dosis; as a status or a button Tomado, Omitido (el medicamento) | toma |
-| how long a medicine lasts | Alcanza para {n} días; Queda poco | stock, existencias |
+| dose | dosis; the status Tomado, Omitido (el medicamento), the button Ya lo tomé | toma |
+| a dose nobody has answered for | Sin confirmar | sin tomar, olvidada: nobody knows, and a second pill can do harm |
+| an arrival nobody saw | llegada sin confirmar | no llegó |
+| how long a medicine lasts | Queda para {n} días; Queda poco | Alcanza, which one says in America only; stock, existencias |
 | calendar entry | evento | cita: a birthday or a dinner is none |
 | school | Escuela | colegio, instituto |
 | shopping cart | carrito | cesta, canasta |
@@ -172,6 +210,9 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 - A time never has an article, because "a las" is wrong for one o'clock: "Llegada prevista: {time}", "Hoy, {time}", "({time})".
 - "y" becomes "e" before the sound i: Ana e Isabel, but agua y hielo. `FbFormat.names` and the server's `i18n.ts` do it for names; a new text with "y {name}" gets it on the server by itself.
 - The name of a family stands in « » inside a sentence. Quotation marks are « », and ¿ ¡ open what ? ! close.
+- A list of names that begins with the reader needs a word before it that fits both: "el primer aviso es para ti, Nermin y Kemal", or a colon: "Recibieron el aviso: tú y Nermin". "Tú y Nermin lo saben" is wrong in Spain, "lo sabéis" everywhere else.
+- The shopping list behind which a silent SOS runs is called "la lista" every time, never "la": "Nadie la ve" could be read as "nobody sees her".
+- In a title and on a button a family is "eliminada de Fambrella", never only "eliminada", which one also says of a murder.
 - The emergency number is never written out: it is another one in every country.
 - Android's own words differ between Spain ("Permitir siempre") and America ("Permitir todo el tiempo"): where a setting is quoted, its name comes from the phone, never from us. "No molestar" is the same everywhere.
 
@@ -199,14 +240,70 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 | sound the siren | Tocar a sirene; a sirene toca | Acionar, Disparar |
 | the role of somebody | função | papel: "mudou seu papel na família" is a family drama |
 | delete the family, hand it over, removed from it | apagar o grupo da família, passar a administração, não está mais no grupo | apagar a família: slang for killing; não faz mais parte da família: what one says when disowning somebody |
-| X sees you | vê onde você está, vê sua localização | vê você: a question of eyesight |
+| X sees you | vê onde você está, vê sua localização; "Visível para 5 pessoas" where the line is short | vê você: a question of eyesight |
 | we remind you | avisamos você, vamos avisar você | lembramos você: also "we remember you" |
 | a phone that cannot be reached | Sem contato com o celular de Ayşe | Ayşe: celular sem contato: a label, not a sentence |
 | it ended by itself | foi encerrado automaticamente | se encerrou sozinho |
 | a page of the app | tela | página: that is in a browser |
+| start (an SOS, a timer, a trip) | Iniciar | Ligar: that is a phone call; Sair, for a trip: also "sign out" |
+| try it | Treinar the SOS, where one practises something; Testar the siren, a notification, the accident alert, which only make a noise | one word for both |
+| a dose that nobody has confirmed | Dose das 09:00 sem confirmação | não foi tomada: nobody knows that, and a second pill would be dangerous |
+| whom one may tell of a silent SOS | só à polícia ou à ambulância | serviços de emergência: one has to know at once who that is |
+| trip | trajeto; "Chegada não confirmada", when nobody saw the arrival | viagem: with suitcases |
+| around 10:10 | por volta das 10:10; "pelas 10:10" in a small button | umas 10:10; ca. |
+| consent, health card, conditions | consentimento (retirar), ficha médica, problemas de saúde | autorização, cartão, doenças |
+| nobody has got the SOS yet | Ninguém recebeu ainda | Seu SOS ainda não chegou a ninguém: two lines, and the round clock moves |
+| call the emergency number | ligue para o {number} | ligue para {number}: that is a person |
+| a time that may carry a day | behind a colon or a comma: "Terminou: ontem, 14:30"; "às" only before a bare time | Terminou às ontem, 14:30 |
 
 - Roles, on every phone the same for women and men: Admin principal, Admin, Pessoa adulta, Familiar de mais idade, 13–17 anos, Ajuda a cuidar, Ajudante. Several admins: os admins.
 - Nobody knows whether Can is he or she. A person is the subject of a verb ("Can chegou", "Can está sem contato"), never of a word with a gender ("atrasado", "convidado"), and the others are "essa pessoa", "quem você escolheu", "sua família". Names stand where no article is needed: "o celular de Can" and "a localização de Can" are fine, "do Can" is not.
 - A button is an infinitive (Enviar, Tocar a sirene), an instruction an imperative (Segure por 2 segundos). The app is an unspoken "nós" (Avisamos sua família), never "a gente". "Avisamos", "apagamos" and "enviamos" are present and past at once: what is still to come, and a frightened reader could take for done, is "vamos avisar". "Te" only in what people say to each other (Já te ligo).
 - A short date brings its own full stop (30 de dez.), so no sentence ends with a date.
-- "guarda-chuva" in a title is written `guarda-\u2060chuva` in the file: the invisible joiner keeps the word on one line, and the hyphen stays the one of our font.
+- A sentence names what it speaks of (A assinatura se renova, O celular pode não perceber) and does not begin with "Ela" or without a subject: the page may put another sentence in front of it.
+- "guarda-chuva" in a title is written `guarda-\u2060chuva` in the file: the invisible joiner keeps the word on one line, and the hyphen stays the one of our font. The same in `e-\u2060mail`.
+
+## Arabic (ar)
+
+One Modern Standard Arabic for Casablanca, Cairo, Amman and Riyadh: short words that people also say, no dialect, nothing that sounds like an official letter.
+
+| Idea | We write | Not |
+|---|---|---|
+| SOS | SOS on the button; نداء الاستغاثة, then النداء, only for this; النداء مستمر, انتهى النداء | نداء for a siren or a phone call |
+| silent SOS | استغاثة صامتة | نداء صامت |
+| siren | صفّارة من {name}, صفّارة إلى {names}; تنطلق, تُسمع | ترنّ: that is a phone |
+| both of them, "alert" | التنبيه | |
+| "Don't call, don't text" | لا تتصل ولا ترسل رسالة | لا تراسل |
+| call; connection to our server | اتصال, مكالمة طوارئ; على اتصال بعائلتك | الاتصال alone for the server |
+| tell somebody, was told | سنخبر {names}; وصل الخبر إلى {names} | أخبرنا {name}: also "tell us, {name}" |
+| told when I come or go | يصل إلى {names} خبر وصولك | يصل خبر وصولك إلى {names}: an arrival at their place |
+| no answer; unreachable; phone off | لا ردّ; الهاتف لا يستجيب; الهاتف مغلق | غير متصل: has a gender |
+| off, stopped | متوقف | متوقّف, مغلق: only the phone is مغلق |
+| on the way, late, arrived | في الطريق; تأخّر وصول {name}; {name}: تم الوصول | وصل {name}: has a gender |
+| to set off, a trip | بدء الرحلة | انطلاق: that is the siren |
+| place: its size | نطاق المكان | |
+| roles, the same for women and men | إدارة العائلة, من المشرفين, شخص بالغ, من كبار العائلة, من 13 إلى 17 سنة, من مقدّمي الرعاية, من المساعدين | مالك, مدير, مسنّ, طفل |
+| leave, delete, be removed from the family | الخروج من مجموعة العائلة, حذف مجموعة العائلة, الإزالة من مجموعة العائلة | حذف العائلة, ترك العائلة: a drama at home |
+| withdraw an invitation, or a consent | سحب الدعوة, سحب الموافقة | إلغاء beside the button إلغاء |
+| emergency contacts, close contacts | جهات اتصال الطوارئ; المقرّبون منك | |
+| sharing switched off | بلا مشاركة; by the other person: المشاركة متوقفة من الطرف الآخر | |
+| text message | رسالة نصية | SMS in a sentence |
+| inactivity, in a sentence | إذا طال غياب الحركة, إذا غابت الحركة 3 ساعات في النهار; to the reader إذا لم تتحرّك | خمول |
+| "How are you?" as a thing one sends | السؤال: سؤال من {name}, سؤال الجميع, سحب السؤال, أُغلق السؤال; while it goes out نطمئن الآن على {name} | طلب, استفسار |
+| "who hears first about {name}" | أخبار {name} تصلك أولًا, تصل أولًا إلى {names} | إن حدث شيء لـ {name} in a title: sounds like a death |
+| alerts about somebody have stopped | التنبيهات بشأن {name} متوقفة | |
+| safety timer: time that is left | أمامك {time} لقول «أنا بخير»، وإلا فسنخبر {names} | خلال {time}: the length arrives as ساعتان |
+| phone settings: missing, fine | إعداد ناقص; الإعدادات سليمة | |
+| the link to the server drops | انقطع الاتصال, ينقطع الاتصال بالعائلة; الهاتف متصل الآن | على اتصال الآن alone: she is on the phone |
+| a dose that nobody confirmed | ربما فاتت جرعة الساعة {time} | نسيت: a reproach |
+| pressed by mistake | ضغطت بالخطأ; the title إنذار خاطئ | |
+| without an end | دائمًا | |
+
+- Nobody knows whether Can is he or she. About other people we write nouns (وصول {name}, لا ردّ من {name}, تعديل من {name}), words with one form (في البيت, بأمان, بخير, بحاجة إلى) or what they said in « »: {name}: «ضغطت بالخطأ». A verb never stands beside a name. "This person" is الشخص, masculine as a word.
+- The reader: nouns first, otherwise the masculine singular, as in every Arabic phone; never slashes or brackets. What one family member sends to another fits both without vowels (أين أنت؟, أنتظر اتصالك).
+- A button is a verbal noun (إرسال, بدء الرحلة) or what the person says (أنا بأمان), an instruction the short imperative (اضغط مطوّلًا لمدة ثانيتين). The app is "نحن" (سنخبر عائلتك).
+- All six plural forms wherever a number stands: مكان واحد, مكانان, 3 أماكن, 11 مكانًا, 100 مكان. Where a number arrives as a text, the sentence is written around it (في الطريق الآن: {n}).
+- Western digits. The percent sign stands between two U+200E. What somebody has written stands between U+2068 and U+2069 inside its « », otherwise the question mark of a Latin sentence jumps to its beginning. A name, a code, a phone number or an address is isolated by the app (`FbFormat.isolate`) or the server; a code that leaves the app as plain text has a line of its own.
+- A list that begins with the reader ("you, Mehmet and Nermin") stands after a colon: من أخبرناهم: أنت وMehmet. All other lists of names stand after إلى, من or نخبر, so "and 2 others" is وشخصين آخرين, و3 آخرين.
+- « » for quotations and for the name of a family, ، ؛ ؟ from the Arabic keyboard, no exclamation mark in an alert. Lists are joined with ، and not with a Latin comma.
+- Android's own words: السماح طوال الوقت, أثناء استخدام التطبيق, استخدام الموقع الجغرافي الدقيق, عدم الإزعاج, الإعدادات السريعة.

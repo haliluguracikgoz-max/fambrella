@@ -1,0 +1,32 @@
+{
+  "email": "E-mail da sua conta",
+  "send": "Enviar código",
+  "back": "Cancelar",
+  "code": {
+    "title": "Digite o código.",
+    "text": "Enviamos um código de seis dígitos para {email}. O código vale por 10 minutos. Se não encontrar o e-mail, olhe também na caixa de spam.",
+    "label": "Código recebido por e-mail",
+    "warning": "Sua conta e seus dados serão apagados. Isso não pode ser desfeito.",
+    "delete": "Apagar minha conta",
+    "again": "Enviar novo código"
+  },
+  "families": {
+    "title": "O grupo da família também será apagado.",
+    "text": "Você é admin principal. Se apagar sua conta, o grupo de cada família listada abaixo também será apagado para todos os membros, com tudo o que foi compartilhado nele. Se quiser que o grupo continue, passe antes, no app, a administração para outro membro adulto.",
+    "delete": "Apagar conta e grupo"
+  },
+  "done": {
+    "title": "Não há mais nenhuma conta com este e-mail.",
+    "text": "Qualquer conta criada com {email} foi apagada, junto com os dados dela. Se você tem outra conta, com outro e-mail, apague essa conta separadamente.{{#billing}} Se você tem uma assinatura, cancele-a também no Google Play.{{/billing}}",
+    "home": "Voltar para o início"
+  },
+  "errors": {
+    "email": "Este e-mail parece incompleto ou errado. Confira e digite de novo.",
+    "code": "O código não está certo.",
+    "left": "Tentativas restantes: {left}",
+    "expired": "Este código não vale mais. Peça um novo.",
+    "wait": "Ainda é cedo para tentar de novo. Espere um minuto.",
+    "often": "Houve tentativas demais. Tente de novo mais tarde ou escreva para {support}.",
+    "down": "No momento, não conseguimos acessar nosso servidor. Tente de novo daqui a pouco ou escreva para {support}."
+  }
+}

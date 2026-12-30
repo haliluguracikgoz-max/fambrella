@@ -5,6 +5,7 @@ import 'package:fambrella/app/router.dart';
 import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/domain/session/device_info.dart';
 import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/semantics.dart';
 
 /// What happens besides the screens: connecting while the app is visible, following
 /// sign-in and sign-out, passing on links and the language.
@@ -15,15 +16,46 @@ class AppController {
       ..listen(languageProvider, (_, language) {
         unawaited(_tellServer({'lang': language.code}));
       });
+    // Nothing may be read while a provider is being renewed, so a moment later.
+    _ref.listen(
+      activeFamilyProvider,
+      (before, now) => scheduleMicrotask(() {
+        if (_isOver) return;
+        if (before != null && now != null) _leaveBehind(before);
+        _tellPage();
+      }),
+    );
     final events = _core.events.listen(_onNative);
     final pages = _router.routerDelegate..addListener(_tellPage);
+    final semantics = SemanticsBinding.instance
+      ..addSemanticsActionListener(_onAssisted);
     _ref
+      ..onDispose(() => _isOver = true)
       ..onDispose(events.cancel)
-      ..onDispose(() => pages.removeListener(_tellPage));
+      ..onDispose(() => pages.removeListener(_tellPage))
+      ..onDispose(() => semantics.removeSemanticsActionListener(_onAssisted));
   }
+
+  /// What a screen reader does only because somebody asked for it. It also reads out and
+  /// scrolls by itself when a page appears, and that is nobody.
+  static const _byPerson = {
+    SemanticsAction.tap,
+    SemanticsAction.longPress,
+    SemanticsAction.dismiss,
+    SemanticsAction.customAction,
+    SemanticsAction.increase,
+    SemanticsAction.decrease,
+    SemanticsAction.expand,
+    SemanticsAction.collapse,
+    SemanticsAction.setText,
+    SemanticsAction.copy,
+    SemanticsAction.cut,
+    SemanticsAction.paste,
+  };
 
   final Ref _ref;
   bool _isVisible = true;
+  bool _isOver = false;
   String? _toldPage;
 
   GoRouter get _router => _ref.read(routerProvider);
@@ -42,17 +74,25 @@ class AppController {
     if (_signedIn) await _enter(isNew: false);
   }
 
-  /// The app is on screen again.
+  /// The app is on screen again. That says nothing about a person: it may lie open below
+  /// while an alarm lights up the phone of somebody who cannot move, and counting that as
+  /// "used the phone" would end the alarm. The native side reports fingers and keys.
   void shown() {
     _isVisible = true;
     _tellPage();
     _ref.read(dayProvider.notifier).check();
     _ref.read(lastTouchProvider).now();
-    if (!_hasPerson(_ref.read(sessionProvider))) return;
-    unawaited(quietly(_core.reportActivity));
     if (!_signedIn) return;
     _ref.read(liveProvider).start();
     _ref.read(outboxProvider).kick();
+  }
+
+  /// A screen reader acts on the page itself, so no finger reaches the native side.
+  void _onAssisted(SemanticsActionEvent event) {
+    if (!_byPerson.contains(event.type)) return;
+    _ref.read(lastTouchProvider).now();
+    if (!_hasPerson(_ref.read(sessionProvider))) return;
+    unawaited(quietly(_core.reportActivity));
   }
 
   /// Another app is in front: the native side goes on alone.
@@ -62,12 +102,26 @@ class AppController {
     _ref.read(liveProvider).stop();
   }
 
-  /// No notification appears for the page somebody is looking at right now.
+  /// Somebody is no longer in [family] and has another one. What lies open belongs to the
+  /// old one, and what is written there would go to the new one. Only an SOS stays.
+  void _leaveBehind(String family) {
+    final session = _ref.read(sessionProvider);
+    final isIn =
+        session is SignedIn &&
+        (session.memberships ?? const []).any((m) => m.familyId == family);
+    if (isIn || isEmergencyPage(_router.state.uri.path)) return;
+    _router.go(Links.home);
+  }
+
+  /// No notification appears for the page somebody is looking at right now. The same
+  /// page of another family is another page.
   void _tellPage() {
     final path = _router.routerDelegate.currentConfiguration.isEmpty
         ? ''
-        : _router.state.uri.path;
-    final page = _isVisible && Links.isKnown(path) ? path : null;
+        : Links.standsFor(_router.state.uri.path);
+    final page = _isVisible && Links.isKnown(path)
+        ? Links.of(path, family: _ref.read(activeFamilyProvider))
+        : null;
     if (page == _toldPage) return;
     _toldPage = page;
     unawaited(quietly(() => _core.setOpenLink(page)));
@@ -80,7 +134,6 @@ class AppController {
       unawaited(quietly(_session.configureNative));
       unawaited(quietly(_session.reload));
     }
-    unawaited(quietly(_core.reportActivity));
     unawaited(quietly(_followTimezone));
     for (final module in _ref.read(featureModulesProvider)) {
       if (isNew) await quietly(() async => module.onSignedIn?.call(_ref));

@@ -49,10 +49,15 @@ function words(view: View, row: MessageRow, author: string, count: number): Text
   return count > 1 ? { key: 'chat.withMore', params: { text, count: count - 1 } } : text;
 }
 
-/** Tells everybody else that something was written. */
+/** Tells everybody else that something was written, but nobody whose app is off: they hear nothing of the family. */
 export async function tellPhones(ctx: Ctx, view: View, row: MessageRow): Promise<void> {
   const { id, familyId, kind } = view.row;
-  const others = view.people.filter((person) => person.active && person.id !== row.fromId);
+  const areOff = new Set(
+    (await ctx.access.family(familyId)).filter((one) => one.offSince).map((one) => one.id),
+  );
+  const others = view.people.filter(
+    (person) => person.active && person.id !== row.fromId && !areOff.has(person.id),
+  );
   const author = view.people.find((person) => person.id === row.fromId)?.displayName ?? '';
   const [family] = await ctx.db
     .select({ name: families.name })

@@ -39,7 +39,8 @@ internal class WatchPhone(
     private val photos = PhotoPost(core, watches)
     private val alerts = AlertPost(core, watches, clock)
     private val sos = WatchSos(core)
-    private val requests = Requests(context, core, summary, alerts, sos, Opener(context, core), clock)
+    private val ok = WatchOk(core, clock)
+    private val requests = Requests(context, core, summary, alerts, sos, ok, Opener(context, core), clock)
 
     /** The summary may have changed. */
     private val news = Channel<Unit>(Channel.CONFLATED)
@@ -56,7 +57,10 @@ internal class WatchPhone(
         core.onClear {
             alerts.forget()
             sos.forget()
+            ok.forget()
         }
+        // Signing out during an own SOS ends later, but what is known of others goes at once.
+        follow(core.leaving) { if (it) inOrder("leaving") { alerts.forget() } }
         follow(core.notifier.over) { tag -> inOrder("end") { alerts.over(tag) } }
         follow(core.envelopes) { envelope ->
             inOrder("alert") {
@@ -67,7 +71,7 @@ internal class WatchPhone(
                 }
             }
         }
-        for (flow in listOf(core.session, core.config, core.link, core.paused)) follow(flow) { news.trySend(Unit) }
+        for (flow in listOf(core.session, core.leaving, core.config, core.link, core.paused)) follow(flow) { news.trySend(Unit) }
         follow(core.config) { newFaces.trySend(Unit) }
         follow(core.link.map { it.connected }.distinctUntilChanged()) { connected -> if (connected) newFaces.trySend(Unit) }
         core.scope.launch(line) {

@@ -93,6 +93,8 @@ function plain(seen: Record<string, Json>, people: People): Json {
       .replaceAll(people.kemal.familyId, 'family')
       .replaceAll(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, 'id')
       .replaceAll(/"[\w-]{40,}(\.[\w-]+)*"/g, '"token"')
+      // The phones here answer at once. One that was spared takes a second or two, as in real life: `checkins/spared.ts`.
+      .replaceAll(/(T\d\d:\d\d:\d)\d\.(?!000)\d{3}Z/g, '$10.000Z')
       // Where his own circle lies hangs on a secret of his own.
       .replaceAll(/"myCircle":\{[^}]*\}/g, '"myCircle":"his own"'),
     (_, value: Json) => (Array.isArray(value) && value.every(isDated) ? inOrder(value) : value),
@@ -181,19 +183,19 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
 
   // What the phone says first when it is back is what it had said last to those who know.
   await inSilence(() => zeynep.phone.beat());
-  if (isSilent) {
-    await end(zeynep, sosId);
-  } else {
-    // She has the talk open, and the app is back a moment before the rest of the phone.
-    await reads();
-    await zeynep.phone.online();
-  }
+  if (isSilent) await end(zeynep, sosId);
+  else await zeynep.phone.online();
   await zeynep.phone.beat();
   // A phone that is switched on again finds out where it is, and after a silent SOS the server asks it. Until then
   // nobody can say that she is somewhere else.
   await kit.clock.advance('1s');
   await zeynep.phone.at(north(metres));
   await look('it is over');
+  // Only now she can have read what was written meanwhile, also if she had read it in silence.
+  await kit.clock.advance('1m');
+  for (const id of [alone, together]) await zeynep.get(`/conversations/${id}/messages`);
+  await reads();
+  await look('when she opens the talks');
   // She rests, so her phone gives signs of life without a new position.
   await kit.clock.advance('11m');
   await zeynep.phone.beat();
@@ -229,3 +231,35 @@ test('for Kemal her phone has lost its connection, and nothing else', async () =
     ]),
   );
 }, 120_000);
+
+/** How often the server lets her phone speak in the two minutes after it is back, in seconds. Kemal follows her trip. */
+async function pacesAfterwards(kit: Kit, isSilent: boolean): Promise<(number | null)[]> {
+  const { end, help } = stories(kit);
+  const { kemal, ayse, zeynep } = await kit.family({
+    members: { kemal: 'owner', ayse: 'admin', zeynep: 'adult' },
+  });
+  await zeynep.phone.at(HOME);
+  await zeynep.put(`/members/${zeynep.id}/silent-sos`, { to: [ayse.id], contacts: 'all' });
+  await zeynep.post('/trips', { id: randomUUID(), dest: { name: 'Okul', ...FAR }, followerIds: [kemal.id] });
+  const sosId = randomUUID();
+  if (isSilent) await help(zeynep, { id: sosId, kind: 'silent', point: fix(HOME) });
+  else await zeynep.phone.offline();
+  await kit.clock.advance('12m');
+  if (isSilent) await end(zeynep, sosId);
+  else await zeynep.phone.online();
+  const paces: (number | null)[] = [];
+  for (let seconds = 0; seconds < 120; seconds += 10) {
+    const { tracking } = await zeynep.phone.get('/config');
+    paces.push(tracking.live?.intervalSec ?? null);
+    await kit.clock.advance('10s');
+  }
+  return paces;
+}
+
+test('on a trip her phone is asked afterwards for as many positions as one that was lost', async () => {
+  // Another pace shows in the number of her positions. When it ends her phone says once more where she is, and then
+  // her last position and the time at which she arrives are newer than those of a phone that was lost.
+  const lost = await pacesAfterwards(lostWorld, false);
+  expect(lost).not.toContain(null);
+  expect(await pacesAfterwards(silentWorld, true)).toEqual(lost);
+});

@@ -36,6 +36,10 @@ void main() {
     expect(server.families.single['name'], 'Bizimkiler');
     expect(app.read(activeFamilyProvider), server.families.single['id']);
 
+    // A new family is empty. Asking somebody in can wait.
+    expect(app.path, Links.inviteSomebody);
+    await app.press(tester, app.l10n.coreNotNow);
+
     // Our own words come first, and Android is not asked before somebody has said yes.
     expect(app.path, '/start/location');
     expect(find.text(app.l10n.onboardingLocationMain), findsOne);
@@ -67,7 +71,19 @@ void main() {
     ]);
 
     expect(app.path, '/start/protected');
-    expect(find.text(app.l10n.onboardingWorksAll), findsOne);
+    expect(
+      find.text(app.l10n.onboardingWorksAlone),
+      findsOne,
+      reason: 'nobody would hear an SOS yet',
+    );
+    // Only what no page has asked for.
+    expect(find.text(app.l10n.onboardingLacksScreen), findsOne);
+    expect(find.text(app.l10n.onboardingLacksAlarm), findsOne);
+    expect(find.text(app.l10n.onboardingAllow), findsNWidgets(2));
+    expect(
+      find.text('Ücretsiz, son gün 5 Ocak. Kart gerekmez.'),
+      FbBuild.billing ? findsOne : findsNothing,
+    );
     await app.press(tester, app.l10n.onboardingEnter);
     expect(app.path, Links.home);
     expect(app.read(stageProvider), AppStage.ready);
@@ -81,7 +97,15 @@ void main() {
     await tester.pumpAndSettle();
     // The welcome page says who is calling, and nothing has to be typed later.
     expect(find.text('Ayşe seni çağırıyor'), findsOne);
-    expect(find.text('Bizimkiler ailesine, aile büyüğü olarak'), findsOne);
+    expect(
+      find.textContaining('Bizimkiler ailesine, aile büyüğü olarak'),
+      findsOne,
+    );
+    expect(
+      find.textContaining(app.l10n.authTrial),
+      FbBuild.billing ? findsOne : findsNothing,
+      reason: 'before anything is typed',
+    );
 
     await app.signIn(tester, 'nermin@example.com');
     expect(app.path, '/start/name');
@@ -124,8 +148,17 @@ void main() {
     await app.press(tester, app.l10n.coreNotNow);
     expect(server.siren, isNull, reason: 'nothing was changed');
 
-    expect(find.text(app.l10n.onboardingWorksAlarms), findsOne);
-    expect(find.text(app.l10n.onboardingLacksLocation), findsOne);
+    expect(
+      find.text(
+        'SOS ve siren bu telefonda çalışıyor. Ailen nerede olduğunu göremez.',
+      ),
+      findsOne,
+    );
+    expect(
+      find.text(app.l10n.onboardingAllow),
+      findsNothing,
+      reason: 'nobody is asked twice',
+    );
     await app.press(tester, app.l10n.onboardingEnter);
     expect(app.path, Links.home);
   });
@@ -389,14 +422,121 @@ void main() {
     }
     expect(app.asked, isEmpty);
     expect(app.path, '/start/protected');
-    expect(find.text(app.l10n.onboardingWorksSos), findsOne);
     expect(
-      find.text(app.l10n.onboardingAllow),
-      findsNWidgets(2),
-      reason: 'two at most, the rest waits elsewhere',
+      find.text(
+        'Aileden biri katılınca SOS’un ona ulaşır. SOS ve siren bu telefona '
+        'gelmez.',
+      ),
+      findsOne,
+      reason: 'one thing, the weightiest',
     );
+    for (final refused in [
+      app.l10n.onboardingLacksNotifications,
+      app.l10n.onboardingLacksBattery,
+      app.l10n.onboardingLacksLocation,
+      app.l10n.onboardingLacksSound,
+    ]) {
+      expect(find.text(refused), findsNothing, reason: 'no is no');
+    }
+    // Only what no page has asked for.
+    expect(find.text(app.l10n.onboardingLacksScreen), findsOne);
+    expect(find.text(app.l10n.onboardingLacksAlarm), findsOne);
     await app.press(tester, app.l10n.onboardingEnter);
     expect(app.path, Links.home);
+  });
+
+  testApp('a yes that Android has refused keeps its button', (
+    tester,
+    app,
+  ) async {
+    Newcomer(app, name: 'Ayşe').join(me: 'ayse');
+    app.phone.core
+      ..lacks(StartStep.values.expand(_guards))
+      ..refuses = {Guard.backgroundLocation, Guard.battery};
+    await app.settings.set('user.answered', 'name');
+    await app.open(tester, path: Links.start, leadsTo: '/start/location');
+    await app.press(tester, app.l10n.coreContinue);
+    await app.press(tester, app.l10n.onboardingLocationOpen);
+    // The last answer counts, also after going back.
+    await app.press(tester, app.l10n.coreNotNow);
+    await tester.tap(find.byTooltip(app.l10n.coreBack));
+    await tester.pumpAndSettle();
+    await app.press(tester, app.l10n.onboardingNotifyYes);
+    await app.press(tester, app.l10n.onboardingBatteryYes);
+    await app.press(tester, app.l10n.coreNotNow);
+    expect(app.path, '/start/protected');
+    expect(
+      app.settings['user.answered'],
+      'name,location,notifications,battery,sound:no',
+    );
+    expect(find.text(app.l10n.onboardingLacksNotifications), findsNothing);
+    expect(find.text(app.l10n.onboardingLacksBattery), findsOne);
+    expect(find.text(app.l10n.onboardingLacksBackgroundMeans), findsOne);
+    expect(
+      find.text(
+        'Bu telefondan her an SOS gönderebilirsin. Rahatsız Etmeyin açıkken '
+        'siren çalmayabilir.',
+      ),
+      findsOne,
+    );
+
+    // Allowed after all: the row goes, and so does what it meant.
+    app.phone.core
+      ..setGuard(Guard.battery, GuardState.ok)
+      ..setGuard(Guard.silentOverride, GuardState.ok);
+    await tester.pumpAndSettle();
+    expect(find.text(app.l10n.onboardingWorksAlarms), findsOne);
+    expect(find.text(app.l10n.onboardingAllow), findsOne);
+  });
+
+  testApp('a no to the second step says what the family sees', (
+    tester,
+    app,
+  ) async {
+    Newcomer(app, name: 'Ayşe').join(me: 'ayse');
+    app.phone.core.lacks([Guard.location, Guard.backgroundLocation]);
+    await app.settings.set('user.answered', 'name,sound');
+    await app.open(tester, path: Links.start, leadsTo: '/start/location');
+    await app.press(tester, app.l10n.coreContinue);
+    await app.press(tester, app.l10n.coreNotNow);
+    expect(app.path, '/start/protected');
+    expect(
+      find.text(
+        'SOS ve siren bu telefonda çalışıyor. Ailen yerini yalnızca uygulama '
+        'açıkken görür.',
+      ),
+      findsOne,
+    );
+    expect(find.text(app.l10n.onboardingAllow), findsNothing);
+  });
+
+  group('beside me while nobody has joined', () {
+    Future<List<String>> names(
+      WidgetTester tester,
+      TestApp app,
+      List<String> invited,
+    ) async {
+      Newcomer(app, name: 'Ayşe').found('Bizimkiler', invited: invited);
+      await app.settings.set('user.answered', 'name,sound');
+      await app.open(tester, path: Links.start, leadsTo: '/start/protected');
+      expect(find.text(app.l10n.onboardingWorksAlone), findsOne);
+      final umbrella = tester.widget<FbUmbrella>(find.byType(FbUmbrella));
+      expect(umbrella.lit, 1);
+      return [for (final place in umbrella.places) place!.name];
+    }
+
+    testApp('there is room', (tester, app) async {
+      expect(await names(tester, app, const []), ['', 'Ayşe', '']);
+    });
+
+    testApp('hangs the ring of whoever is invited', (tester, app) async {
+      expect(await names(tester, app, const ['Mehmet']), [
+        'Mehmet',
+        'Ayşe',
+        '',
+      ]);
+      expect(find.byType(FbKeptPlace), findsOne);
+    });
   });
 
   testApp('Android refuses: there is no second step', (tester, app) async {
@@ -464,9 +604,38 @@ void main() {
     });
   });
 
+  testApp('whoever is under 18 is led to the invitation instead', (
+    tester,
+    app,
+  ) async {
+    Newcomer(app, name: 'Can').isMinor();
+    await app.open(tester, path: Links.start, leadsTo: '/start/family');
+    await app.press(tester, app.l10n.onboardingCreate);
+    final hint = find.text('18 yaşından küçüksen bir yetişkinden davet iste.');
+    expect(hint, findsOne, reason: 'before anything is typed');
+    await tester.enterText(find.byType(FbTextField), 'Bizimkiler');
+    await tester.pump();
+    await app.press(tester, app.l10n.onboardingNewDone);
+    expect(find.text(Newcomer.adultsFound), findsOne);
+    expect(hint, findsNothing, reason: 'one thing at a time');
+    expect(find.text(app.l10n.onboardingNewDone), findsNothing);
+    // The key on the keyboard leads into the refusal no second time either.
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(app.server.called('POST /families'), hasLength(1));
+
+    // Another name is another try, for whoever thinks it was the name.
+    await tester.enterText(find.byType(FbTextField), 'Yılmaz');
+    await tester.pump();
+    expect(hint, findsOne);
+    expect(find.text(app.l10n.onboardingNewDone), findsOne);
+    await app.press(tester, app.l10n.onboardingNewDone);
+    await app.press(tester, app.l10n.onboardingHaveInvite);
+    expect(app.path, Links.joinFamily);
+  });
+
   testApp('a slow answer never makes two families', (tester, app) async {
     final server = Newcomer(app, name: 'Ayşe');
-    app.phone.core.lacks([Guard.location]);
     await app.open(tester, path: Links.start, leadsTo: '/start/family');
     await app.press(tester, app.l10n.onboardingCreate);
     await tester.enterText(find.byType(FbTextField), 'Bizimkiler');
@@ -476,7 +645,7 @@ void main() {
     expect(app.path, '/start/new');
     await app.press(tester, app.l10n.onboardingNewDone);
     expect(server.families, hasLength(1));
-    expect(app.path, '/start/location');
+    expect(app.path, Links.inviteSomebody);
   });
 
   testApp('a wrong address can be left before there is a name', me: null, (
@@ -494,3 +663,12 @@ void main() {
     expect(app.path, Links.welcome);
   });
 }
+
+/// What a step asks Android for.
+List<Guard> _guards(StartStep step) => switch (step) {
+  StartStep.location => [Guard.location, Guard.backgroundLocation],
+  StartStep.notifications => [Guard.notifications],
+  StartStep.battery => [Guard.battery],
+  StartStep.sound => [Guard.silentOverride],
+  _ => const [],
+};

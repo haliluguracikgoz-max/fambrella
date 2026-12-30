@@ -1,12 +1,8 @@
 package online.fambrella.alert.card
 
 import android.content.Context
-import android.icu.text.RelativeDateTimeFormatter
-import android.icu.util.ULocale
 import android.location.Location
 import java.text.NumberFormat
-import java.time.Duration
-import java.time.Instant
 import online.fambrella.alert.Moment
 import online.fambrella.alert.R
 import online.fambrella.alert.board.Alert
@@ -17,6 +13,7 @@ import online.fambrella.alert.board.AlertBoard
 import online.fambrella.alert.card.Card.Button
 import online.fambrella.alert.card.Card.Button.Style
 import online.fambrella.alert.card.Card.Head
+import online.fambrella.alert.ui.ago
 import online.fambrella.alert.ui.isolated
 import online.fambrella.alert.ui.words
 import online.fambrella.core.Action
@@ -51,7 +48,7 @@ internal class Cards(context: Context) {
         val behind = of(next, around)
         val face = (behind.head as? Head.Person)?.face
         // The title of a silent SOS says what not to do, not who it is.
-        val text = if (isSilent(next)) s(R.string.fb_alert_silent_line, next.data.text("name").orEmpty()) else behind.title
+        val text = if (next.isSilentSos) s(R.string.fb_alert_silent_line, next.data.text("name").orEmpty()) else behind.title
         return card.copy(behind = Card.Behind(next.key, face, text, board.behind.size - 1))
     }
 
@@ -62,15 +59,13 @@ internal class Cards(context: Context) {
 
     private fun asked(alert: Alert, around: Around): Card = when (alert.kind) {
         Kind.Crash -> crash(alert, around)
-        Kind.Sos -> if (isSilent(alert)) silent(alert, around) else sos(alert, around)
+        Kind.Sos -> if (alert.isSilentSos) silent(alert, around) else sos(alert, around)
         Kind.Timer -> timer(alert, around)
         Kind.Help -> help(alert, around)
         Kind.Due -> due(alert, around)
         Kind.Siren -> siren(alert, around)
         Kind.Question -> question(alert)
     }
-
-    private fun isSilent(alert: Alert) = alert.kind == Kind.Sos && alert.data.text("kind") == "silent"
 
     private fun crash(alert: Alert, around: Around) = Card(
         alert.key, danger = true, Head.Ring(alert.endMs(around.now), alert.ringMs), s(R.string.fb_alert_crash_question),
@@ -240,7 +235,7 @@ internal class Cards(context: Context) {
     private fun whereAndWhen(alert: Alert, around: Around): String {
         val point = LocPoint.parse(alert.data.obj("point"))
         val where = alert.data.text("place")?.let(res::isolated) ?: distance(point, around)
-        return listOfNotNull(where, alert.data.time("startedAt")?.let { ago(it, around.now) }).joinToString(" · ")
+        return listOfNotNull(where, alert.data.time("startedAt")?.let { res.ago(it, around.now) }).joinToString(" · ")
     }
 
     private fun distance(point: LocPoint?, around: Around): String? {
@@ -250,14 +245,6 @@ internal class Cards(context: Context) {
         val number = NumberFormat.getInstance(if (locale.language == "ar") java.util.Locale.ENGLISH else locale)
         number.maximumFractionDigits = if (metres < 9950) 1 else 0
         return s(R.string.fb_alert_km_away, number.format(maxOf(metres, 100f) / 1000))
-    }
-
-    private fun ago(then: Instant, now: Moment): String {
-        val minutes = Duration.ofMillis(now.wallMs - then.toEpochMilli()).toMinutes()
-        if (minutes < 1) return s(R.string.fb_alert_now)
-        val (count, unit) = if (minutes < 60) minutes to RelativeDateTimeFormatter.RelativeUnit.MINUTES else minutes / 60 to RelativeDateTimeFormatter.RelativeUnit.HOURS
-        val format = RelativeDateTimeFormatter.getInstance(ULocale.forLocale(locale).let { if (locale.language == "ar") it.setKeywordValue("numbers", "latn") else it })
-        return format.format(count.toDouble(), RelativeDateTimeFormatter.Direction.LAST, unit)
     }
 
     private fun names(names: List<String>): String =

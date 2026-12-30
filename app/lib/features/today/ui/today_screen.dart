@@ -94,7 +94,7 @@ class _Day extends StatelessWidget {
           if (problem != null) _Incomplete(onRetry: _retry),
           TodayList(items),
         ] else if (parts.any((part) => part.isLoading))
-          const FbSkeletonRows()
+          const FbSkeletonRows(avatar: false)
         else if (problem != null)
           FbErrorState(error: problem, onRetry: _retry)
         else

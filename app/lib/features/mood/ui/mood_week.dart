@@ -235,7 +235,7 @@ class _NoAnswer extends StatelessWidget {
     height: 6,
     decoration: BoxDecoration(
       color: context.colors.isDark
-          ? const Color(0xFF3A4763)
+          ? const Color(0xFF3A4763) // check:ignore a grey only this dot has
           : const Color(0xFFC3CAD8),
       shape: BoxShape.circle,
     ),

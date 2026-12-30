@@ -23,5 +23,6 @@
   "overBody": "Der Alarm hat sich von selbst beendet. Wenn du noch nichts gehört hast, ruf jetzt an.",
   "notYourself": "Wähle eine andere Person als dich selbst.",
   "alreadyRunning": "Bei dir läuft schon ein Timer.",
-  "over": "Dieser Timer ist schon beendet."
+  "over": "Dieser Timer ist schon beendet.",
+  "off": "Auf dem Handy von {name} ist Fambrella aus. Wähle eine andere Person."
 }

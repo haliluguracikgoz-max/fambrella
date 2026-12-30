@@ -1,6 +1,6 @@
-import { createHash } from 'node:crypto';
 import { and, asc, count, desc, eq, gt, gte, inArray, isNull, ne, or, type SQL } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
+import { namedId } from '../../core/crypto.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import {
@@ -35,8 +35,11 @@ export interface View {
   people: Person[];
 }
 
+/** All that a message needs of it. */
+export type People = Pick<View, 'row' | 'people'>;
+
 /** The namespace of `directId`. It never changes, the app has the same one. */
-const PAIRS = Buffer.from('5b0f6c0e7d3a4c1e9a52c8f1d6e4b793', 'hex');
+const PAIRS = '5b0f6c0e-7d3a-4c1e-9a52-c8f1d6e4b793';
 
 /**
  * The id of the conversation of two members: a UUID of version 5 (RFC 9562) over "smaller:larger". The app makes it as
@@ -44,10 +47,7 @@ const PAIRS = Buffer.from('5b0f6c0e7d3a4c1e9a52c8f1d6e4b793', 'hex');
  */
 export function directId(one: string, other: string): string {
   const [a = '', b = ''] = [one, other].sort();
-  const hash = createHash('sha1').update(PAIRS).update(`${a}:${b}`).digest().subarray(0, 16);
-  hash.writeUInt8((hash.readUInt8(6) & 0x0f) | 0x50, 6);
-  hash.writeUInt8((hash.readUInt8(8) & 0x3f) | 0x80, 8);
-  return hash.toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+  return namedId(PAIRS, `${a}:${b}`);
 }
 
 /** Everybody who is or was in a conversation, as the member with the id `viewerId` may see them. */
@@ -117,7 +117,8 @@ async function begin(ctx: Ctx, { id: myId, familyId }: Member, id: string): Prom
 
 /**
  * The conversation with this id, for somebody who is in it. For everybody else there is none. With `lock` others who
- * write or change something in it wait until this transaction is over.
+ * write or change something in it wait until this transaction is over. A mark does not wait: it only needs the
+ * conversation to exist, and a stronger lock would let the two wait for each other.
  */
 export async function enter(ctx: Ctx, me: Member, id: string, { lock = false } = {}): Promise<View> {
   const find = async () => {
@@ -125,7 +126,7 @@ export async function enter(ctx: Ctx, me: Member, id: string, { lock = false } =
       .select()
       .from(conversations)
       .where(and(eq(conversations.id, id), eq(conversations.familyId, me.familyId)));
-    return (lock ? await query.for('update') : await query)[0];
+    return (lock ? await query.for('no key update') : await query)[0];
   };
   let row = await find();
   if (!row && (await begin(ctx, me, id))) row = await find();
@@ -178,7 +179,7 @@ export async function unread(
 }
 
 /** Who has got, or read, this message. Without its author, who has it anyway. Of a deleted one nobody has anything. */
-const passed = (view: View, row: MessageRow, mark: 'deliveredUpTo' | 'readUpTo'): string[] =>
+const passed = (view: People, row: MessageRow, mark: 'deliveredUpTo' | 'readUpTo'): string[] =>
   (row.deletedAt === null ? view.people : [])
     .filter((person) => {
       const upTo = person[mark];
@@ -186,7 +187,7 @@ const passed = (view: View, row: MessageRow, mark: 'deliveredUpTo' | 'readUpTo')
     })
     .map((person) => person.id);
 
-export const toMessage = (view: View, row: MessageRow): Message => ({
+export const toMessage = (view: People, row: MessageRow): Message => ({
   id: row.id,
   conversationId: row.conversationId,
   fromId: row.fromId,
@@ -195,6 +196,7 @@ export const toMessage = (view: View, row: MessageRow): Message => ({
   voice: row.voiceMs === null ? null : { mediaId: row.mediaId, ms: row.voiceMs, wave: row.voiceWave ?? [] },
   at: row.sentAt,
   deletedAt: row.deletedAt,
+  removed: row.removed,
   deliveredTo: passed(view, row, 'deliveredUpTo'),
   readBy: passed(view, row, 'readUpTo'),
 });

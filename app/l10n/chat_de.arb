@@ -50,7 +50,7 @@
   "chatUndo": "Rückgängig",
   "chatAllowedNow": "Jetzt gedrückt halten und sprechen",
   "chatNotAllowedTitle": "Sprachnachrichten brauchen das Mikrofon",
-  "chatNotAllowedBody": "Du kannst es in den Einstellungen deines Handys unter „Apps“, „Fambrella“, „Berechtigungen“ erlauben. Schreiben kannst du immer.",
+  "chatNotAllowedOpen": "Zur Einstellung",
   "chatNoRoom": "Der Speicher deines Handys ist voll. Schaff etwas Platz und versuch es noch einmal.",
   "chatRecordFailed": "Die Aufnahme hat nicht begonnen. Vielleicht nutzt gerade eine andere App das Mikrofon.",
   "chatRecordLost": "Diese Aufnahme ging verloren. Vielleicht ist der Speicher deines Handys voll.",
@@ -98,7 +98,7 @@
   "chatReportAboutPhoto": "Das Foto",
   "chatDangerTitle": "Das liest niemand sofort",
   "chatDangerBody": "Wenn gerade jemand in Gefahr ist, ruf zuerst Hilfe.",
-  "chatDangerCall": "{number} anrufen",
+  "chatDangerCall": "Notruf {number}",
   "chatDangerGoOn": "Meldung senden",
   "chatMessage": "Nachricht"
 }

@@ -15,6 +15,7 @@ import {
 import { askBySystem } from '../checkins/ask.ts';
 import { openTo } from '../checkins/questions.ts';
 import { afterQuiet, nextHours } from './hours.ts';
+import { closest } from './listeners.ts';
 import { forgetLowBattery, tellLowBattery, tellPhoneNews } from './messages.ts';
 import { GRACE, nextNews } from './phoneNews.ts';
 import { settingsOf, watchedSince, type SafetySettings } from './settings.ts';
@@ -24,7 +25,8 @@ const jobKey = (memberId: string) => `safety:${memberId}`;
 /**
  * Looks after one member. A single job does it and moves itself forward as long as inactivity is watched, so a lost
  * event or a restart can delay it by minutes but never end it. Events only make it look earlier, and every look
- * decides anew from what is known at that moment.
+ * decides anew from what is known at that moment. While the app of the person is off there is nothing to look after,
+ * and nobody hears anything about their phone except that.
  */
 export const lookSoon = (ctx: Ctx, { id: memberId, familyId }: Member, runAt = ctx.clock.now()) =>
   ctx.jobs.schedule({ key: jobKey(memberId), kind: 'safety.look', runAt, payload: { memberId, familyId } });
@@ -47,6 +49,10 @@ export async function look(
 ): Promise<void> {
   const person = (await ctx.access.family(familyId)).find(({ id }) => id === memberId);
   if (!person) return;
+  if (person.offSince) {
+    await startAnew(ctx, person);
+    return lookSoon(ctx, person, plus(ctx.clock.now(), MEANWHILE));
+  }
   const settings = await settingsOf(ctx, memberId);
   const phone = (await ctx.phones.main([person.userId])).get(person.userId);
   const moments = [
@@ -65,14 +71,14 @@ const isResting = (ctx: Ctx, { timezone }: Member, { inactivity }: SafetySetting
 async function tellAboutPhone(ctx: Ctx, person: Member, settings: SafetySettings): Promise<Date | null> {
   const now = ctx.clock.now();
   const rows = await ctx.db.select().from(safetyTold).where(eq(safetyTold.memberId, person.id));
-  const close = (await ctx.access.closeContacts(person)).map((contact) => contact.id);
+  const close = await closest(ctx, person);
   const isWatched = settings.inactivity.enabled && !isResting(ctx, person, settings);
   const moments: Date[] = [];
   for (const reader of await ctx.access.family(person.familyId)) {
     const told = rows.find((row) => row.receiverId === reader.id) ?? null;
     const isClose = close.includes(reader.id);
     const looksAfterChild = person.role === 'child' && ctx.access.can(reader, 'family.manage');
-    if (reader.id === person.id || !(told || isClose || looksAfterChild)) continue;
+    if (reader.id === person.id || reader.offSince || !(told || isClose || looksAfterChild)) continue;
     // Not how the phone is, but how it looks to them: during a silent SOS some do not know everything.
     const seen = (await ctx.presence.of(reader, [person])).get(person.id);
     if (!seen) continue;
@@ -91,8 +97,10 @@ async function tellAboutPhone(ctx: Ctx, person: Member, settings: SafetySettings
       hours: isWatched ? settings.inactivity : null,
     });
     if (!next) continue;
-    if (next.at > now) {
-      moments.push(next.at);
+    // After a start of the server a phone can be on again without our knowing.
+    const at = next.news === 'back' || next.news === 'paused' ? next.at : ctx.phones.judgeAt(next.at);
+    if (at > now) {
+      moments.push(at);
       continue;
     }
     await tellPhoneNews(ctx, person, reader, {
@@ -163,7 +171,7 @@ async function writeFeed(ctx: Ctx, person: Member, phone: Phone | undefined): Pr
   const add = (type: 'phone.off' | 'phone.on') =>
     ctx.feed.add({ type, familyId, subjectId: id, data: { pct }, visibleTo: 'family' });
   if (poweredOffAt) {
-    const from = plus(poweredOffAt, GRACE);
+    const from = ctx.phones.judgeAt(plus(poweredOffAt, GRACE));
     if (from > ctx.clock.now()) return from;
     if (await sayOnce(ctx, id, 'offAt')) await add('phone.off');
   } else if (!unreachableSince && (await takeBack(ctx, id, 'offAt'))) await add('phone.on');
@@ -176,8 +184,17 @@ const MEANWHILE = '15m';
 const AT_LEAST = '30m';
 /** A question would wait for a phone that is perhaps gone for good. */
 const UNTIL_CONNECTED = '5m';
-/** A phone that has just come back first says what happened while it was away. */
-const JUST_BACK = '1m';
+/**
+ * A phone that comes back says hello first and a moment later what happened while it was away. An ordinary sign of life
+ * looks the same from here, so this must be short: the question is to come at the hour that was set.
+ */
+const A_MOMENT = '20s';
+
+/** What is quiet meanwhile does not count afterwards. */
+async function startAnew(ctx: Ctx, { id }: Member): Promise<void> {
+  const values = { inactivitySince: ctx.clock.now() };
+  await ctx.db.update(safetySettings).set(values).where(eq(safetySettings.memberId, id));
+}
 
 /** Asks "İyi misin?" when nothing was seen of the person for too long. Returns when to look again. */
 async function askIfQuiet(
@@ -192,11 +209,7 @@ async function askIfQuiet(
     return nextHours(now, inactivity, timezone, inactivity.pausedUntil);
   }
   if ((await ctx.emergencies.running(userId)) || phone?.state?.paused) {
-    // What is quiet meanwhile does not count afterwards.
-    await ctx.db
-      .update(safetySettings)
-      .set({ inactivitySince: now })
-      .where(eq(safetySettings.memberId, person.id));
+    await startAnew(ctx, person);
     return plus(now, MEANWHILE);
   }
   // A phone that says nothing cannot say either whether somebody is quiet.
@@ -206,10 +219,11 @@ async function askIfQuiet(
   const from = await countsFrom(ctx, person, phone);
   const { lastActivityAt: seenAt, protectionAt: reportedAt } = phone.state;
   const quietSince = seenAt ? later(seenAt, from) : from;
-  const due = afterQuiet(now, quietSince, `${inactivity.hours}h`, inactivity, timezone);
+  const quiet = afterQuiet(now, quietSince, `${inactivity.hours}h`, inactivity, timezone);
+  const due = quiet && ctx.phones.judgeAt(quiet);
   if (!due || due > now) return due ? earlier(due, plus(now, AT_LEAST)) : plus(now, AT_LEAST);
-  const isJustBack = reportedAt !== null && plus(reportedAt, JUST_BACK) > now;
-  if (isJustBack || !(await ctx.link.reachable(userId)).now) return plus(now, UNTIL_CONNECTED);
+  if (!(await ctx.link.answers(userId))) return plus(now, UNTIL_CONNECTED);
+  if (reportedAt && plus(reportedAt, A_MOMENT) > now) return plus(reportedAt, A_MOMENT);
   await askBySystem(ctx, person, { cause: 'inactivity', quietSince: seenAt ?? from });
   return plus(now, MEANWHILE);
 }
@@ -251,14 +265,17 @@ export async function onBattery(
   { pct, charging }: { pct: number; charging: boolean },
 ): Promise<void> {
   for (const person of await ctx.access.memberships(userId)) {
+    if (person.offSince) return;
     const { alertPct } = (await settingsOf(ctx, person.id)).battery;
     const isLow = !charging && pct <= alertPct;
     if (!isLow && pct < alertPct + CHARGED_BY) continue;
     await ctx.db.transaction(async () => {
       const isNews = await (isLow ? sayOnce : takeBack)(ctx, person.id, 'lowBatteryAt');
       if (!isNews) return;
-      const close = (await ctx.access.closeContacts(person)).map((contact) => contact.id);
-      await (isLow ? tellLowBattery(ctx, person, close, pct) : forgetLowBattery(ctx, person, close));
+      if (isLow) return tellLowBattery(ctx, person, await closest(ctx, person), pct);
+      // Others may have heard it than would hear it now.
+      const family = (await ctx.access.family(person.familyId)).map(({ id }) => id);
+      await forgetLowBattery(ctx, person, family);
     });
   }
 }

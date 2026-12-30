@@ -1,10 +1,10 @@
 {
   "invalid_request": "Falta algo o hay un dato incorrecto. Revísalo e inténtalo de nuevo.",
   "unauthorized": "Tu sesión está cerrada. Inicia sesión de nuevo.",
-  "plan_required": "Para esto necesitas Fambrella Plus.",
+  "licence_required": "Para esto necesitas una suscripción.",
   "forbidden": "No puedes hacer esto por tu cuenta. Pídeselo a quien administra la familia.",
   "not_found": "No lo encontramos. Puede que se haya eliminado.",
-  "conflict": "Algo acaba de cambiar aquí. Actualiza e inténtalo de nuevo.",
+  "conflict": "Algo acaba de cambiar aquí. Vuelve a abrir la pantalla e inténtalo de nuevo.",
   "gone": "Esto ya no es válido.",
   "code_invalid": "Ese no es el código. Revisa el que está en tu correo.",
   "code_expired": "Este código ya no es válido. Pide uno nuevo.",

@@ -44,6 +44,13 @@ interface FbCoreApi {
      */
     val paused: StateFlow<Boolean>
 
+    /**
+     * True when the person has signed out here while their own SOS was running. Then [session] stays until that is over,
+     * so that they are still found and can say that all is well. Everything that is not about this SOS looks as if
+     * nobody were signed in, and during a silent one that is all: see [isSignedIn].
+     */
+    val leaving: StateFlow<Boolean>
+
     /** Direct calls to `/v1/device/…` for things that are worthless later. Everything else belongs into [queue]. */
     val http: DeviceHttp
 
@@ -135,7 +142,7 @@ interface FbCoreApi {
     suspend fun sendOk(wait: Duration = Duration.ofSeconds(8)): Delivery
 
     /**
-     * Something the person did just now. Kept for the next sign of life. While inactivity is watched it is also
+     * Something the person did just now, never what has only appeared on the screen, see [FbPerson]. Kept for the next sign of life. While inactivity is watched it is also
      * reported every ten minutes, and at once while somebody waits for an answer. Calling it once a minute is enough.
      */
     fun reportActivity(kind: ActivityKind, at: Instant = now())
@@ -163,6 +170,9 @@ interface FbCoreApi {
     /** Runs on sign-out before the credentials are deleted. Delete here whatever your plugin has stored. */
     fun onClear(block: suspend () -> Unit)
 }
+
+/** Whether the phone shows that somebody is signed in, see [FbCoreApi.leaving]. */
+val FbCoreApi.isSignedIn: Boolean get() = session.value != null && !leaving.value
 
 /** Takes over an envelope type, for example the siren. Called with a wake lock held, never twice for the same id. */
 fun interface EnvelopeHandler {
@@ -316,7 +326,7 @@ interface ServiceWorker {
     /** Foreground service types it needs, for example `FOREGROUND_SERVICE_TYPE_LOCATION`, or 0. */
     val serviceTypes: Int
 
-    /** Its line in the ongoing notification, already in the person's language, or null. */
+    /** Its line in the ongoing notification, already in the person's language, or null. The lock screen shows it: no names. */
     val status: StateFlow<String?>
 
     /** The screen the ongoing notification opens while this worker shows a line, for example `/sharing`. */
@@ -366,7 +376,8 @@ interface Notifier {
 
     /**
      * Shows a notification under a tag. Returns false when Android does not let us show it. While
-     * [AlertPort.quiet] is true it comes without any sound, vibration, light or heads-up, whoever posts it.
+     * [AlertPort.quiet] is true it comes without any sound, vibration, light or heads-up, whoever posts it. It stands
+     * alone and never disappears in a bundle, so do not give it a group.
      */
     fun post(tag: String, notification: Notification): Boolean
 
@@ -492,6 +503,9 @@ interface Guards {
 
     /** Shows the permission dialog or the right settings screen. Returns when the person is back. */
     suspend fun fix(guard: Guard)
+
+    /** Shows Android's page with everything this app may do. Returns when the person is back. */
+    suspend fun openAppSettings()
 }
 
 /** What this phone knows about itself. */

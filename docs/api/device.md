@@ -25,9 +25,13 @@ Used by native code with the device token. Everything here works while the app i
 ```ts
 LocPoint = { at, lat, lng, accuracy, speed: number|null, heading: number|null, altitude: number|null,
              motion: 'still'|'walking'|'vehicle'|'unknown', source: 'live'|'moving'|'still'|'geofence'|'sos'|'manual', mock: boolean }
+             // 'still' from a phone that is 'moving': it has stood at one spot for 75 s and goes on measuring (15 s, weak battery 30 s);
+             // the server lets somebody arrive on the strength of it, so no phone says it earlier
 
 DeviceConfig = {
   version: number, serverTime, lang,
+  off: boolean,                           // the licence of the person has ended: this phone says that Fambrella is off
+  alarms: boolean,                        // SOS and sirens work here, so the phone keeps the link; see "The licence has ended"
   owner: { userId, displayName, families: [{ familyId, familyName, memberId, role, simpleMode }] },
   tracking: { enabled: boolean,           // also while a trip, a safety timer or an SOS runs, even if nobody can see the person
               movingIntervalSec: 45, movingDistanceM: 75, stillHeartbeatMin: 15,
@@ -39,7 +43,7 @@ DeviceConfig = {
   crash: { enabled: boolean, sensitivity: 'low'|'normal'|'high', countdownSec: 30 },
   battery: { alertPct: 15 },
   sos: { activeId: string|null, holdMs: 2000, serverTimeoutMs: 8000,
-         smsRecipients: [{ name, phone }],         // family and emergency contacts, every number once
+         smsRecipients: [{ name, phone }],         // family and emergency contacts, every number once; for review accounts only what was entered on this device
          silentSmsRecipients: [{ name, phone }] }, // for a silent SOS: the same without those the person left out
   healthCard: HealthCard | null,          // only what the person allows on the lock screen
   reminders: Reminder[],                  // the next 7 days, at most 100
@@ -55,6 +59,7 @@ Reminder = { id, at, kind: 'dose'|'event'|'mood'|'timer', title, body, channel, 
 Summary = {
   updatedAt, familyId, familyName, meId,
   members: [{ memberId, name, colorIndex, photoUrl, state: 'ok'|'low_battery'|'unreachable'|'off'|'paused'|'sos'|'hidden',
+              off: boolean,               // Fambrella is off on their phone; then `state` is 'paused' or 'sos'
               placeName, since, lastSeenAt, battery: { pct, charging } | null, phone }],
               // placeName and since only if exactly visible; 'sos' only for those who may know of it
   question: { checkinId, fromMemberId: string|null, fromName, askedAt, okToken, helpToken } | null,
@@ -65,6 +70,8 @@ Summary = {
 ```
 
 **Which device.** On a device that is not the main one (`docs/api/core.md` "Me"), `tracking`, `inactivity` and `crash` are off and `geofences` is empty; everything else is the same. An SOS is the exception: while it runs, the device it was started on sends the positions and gets `live` and `sos.reach`. What the person answers on one device ends it on the others: `siren.stop`, or `cancel` with the tag.
+
+**The licence has ended** (`docs/api/core.md` "Licence"). `off: true` is what the phone, the widgets and the watch show, and never that all is well. It switches nothing by itself, the rest of the configuration does: `tracking.enabled`, `inactivity` and `crash` are off, `geofences` and `reminders` empty, `healthCard` and `summary` null. An SOS of this phone is the exception as always. The configuration changes when the licence ends, or within a minute after the last SOS, safety timer, trip or question of the person is over, and again when there is a licence. While `alarms` is true the link stays, and the phone calls for help and rings as always. It is false only where the server closes emergencies to whoever is off (`LICENCE_ALARMS=closed`) and no SOS of the person is running: then the phone gives up the link and fetches the configuration once a day and whenever the app is opened, and the lists of numbers for an SOS are empty. Any other call may answer 402 `licence_required`. The phone then fetches the configuration and drops the call; it decides nothing by the 402 itself. `config`, `heartbeat`, `receipts`, `envelopes` and `actions` never answer 402, except for a button that belongs to no alarm, for example the answer to a message.
 
 **Which family.** The settings hang on the member, a device has only one of each. The more careful one wins: on if it is on in any family, the higher `alertPct`, the higher `sensitivity`. `healthCard` is the one with `showOnLockScreen` that was changed last, `summary` the family joined first.
 
@@ -97,19 +104,19 @@ One WebSocket per signed-in phone, open day and night. There is no other push pa
 { type: 'envelope', envelope: Envelope }        // first everything that waited: critical first, then by time
 { type: 'result', id, status, body }            // answer to a call
 { type: 'ping' }                                // keep-alive, only ever from the server
-{ type: 'bye', reason: 'replaced'|'revoked'|'restart' }   // revoked: sign out; restart: come back after a random 0 to 20 s
+{ type: 'bye', reason: 'replaced'|'revoked'|'restart' }   // revoked: sign out; restart: come back after a random 0 to 20 s, because nobody else is there yet
 ```
 
 - **Keep-alive.** Only the server pings, with a text frame and not with a protocol ping (HTTP libraries hide those from the app), every `keepaliveSec` (60 to 480, the phone asks, 240 to start). No pong within 20 s: the connection is dead and the phone is not reachable now. The phone checks by an alarm that a ping arrived within `keepaliveSec` + 60 s and otherwise connects again. It raises the interval step by step up to 480 while a network allows it and remembers the result per kind of network. A due sign of life travels right after a ping.
 - **Confirming.** The phone writes an envelope to disk, sends the receipt `delivered` within 2 s and then shows it; after a restart of the app it shows what it had stored and not shown. Without it the server sends once more after 5 s; after 10 s it closes the connection and counts the phone as not reachable. An envelope waits on the server until it is confirmed or expired. A repeated id is confirmed again and otherwise ignored.
 - **Reached.** `delivered` only says that a phone has it. For every `critical` envelope the phone also sends, within 3 s, `ringing` when the sound really plays or `failed` when it cannot (total silence, a Do Not Disturb without alarms, no permission). A person counts as reached when their main device reports `ringing` (`shown` for an envelope that is not critical) or when they answered on any device. An alert that came `quiet` counts only with an answer.
 - **One connection per device.** A new one replaces the old one (`bye: replaced`). A device token that is no longer valid gets 401 when connecting and `bye: revoked` with close code 4401 on an open connection.
-- **Close codes.** 1012 a new version starts (after `bye: restart`), 1011 an error on our side, 4400 a frame that is not understood or no `hello` within 10 s, 4401 the token is over (after `bye: revoked`), 4408 no answer to a ping or an envelope, 4409 this phone has a newer connection (after `bye: replaced`). After 4401 the phone signs out, after 4409 the newer connection goes on, after all others it connects again.
+- **Close codes.** 1012 a new version starts. After `bye: restart` everybody comes back spread over 20 s; without a `bye` the new server is there already and has asked for this phone in its turn, so the phone connects again after a second. 1011 is an error on our side, 4400 a frame that is not understood or no `hello` within 10 s, 4401 the token is over (after `bye: revoked`), 4408 no answer to a ping or an envelope, 4409 this phone has a newer connection (after `bye: replaced`). After 4401 the phone signs out, after 4409 the newer connection goes on, after all others it connects again.
 - **Newer and older.** A frame of an unknown `type` is ignored by both sides, so either may be newer. A `call` that cannot be read is answered with the result 400, otherwise the phone would send it for ever.
 - **Signed out from elsewhere.** Only `bye: revoked`, or a 401 with our own error body, means that the device token is over. The phone then signs itself out without the app, because on a lost phone nobody opens it: service, alarms, credentials, cached data and cards go, and one quiet notification says that Fambrella no longer protects this phone and leads to sign-in. Any other answer, such as the sign-in page of a hotel or an error of the host, is no refusal: the phone keeps everything and tries again. An SOS of this phone that is still running goes on by SMS until it is over. While the server still needs the phone for an SOS it says nothing: the token keeps working, but the configuration names no family any more (`owner.families` is empty, `summary` null, no places and reminders) and only the messages of SOSes arrive.
 - **Signed out on the phone itself during its own SOS.** For the app it is done: it forgets everything and shows sign-in. The native side keeps token, link, position and the page of a loud SOS with "Güvendeyim" until the server lets it go (`bye: revoked` or 401), so that the end cannot get lost on the way, and only then clears itself, without a notification. Android demands that the permanent notification stays; it says only that the person is signed out, for every kind of SOS. Nothing else shows that a silent one goes on. Whoever signs in there again as the same person finds the SOS and can end it; when somebody else signs in, it goes on by SMS.
 - **Clock.** The phone compares `serverTime` with its own clock and corrects `at` and `expiresAt` by the difference, so that a wrong clock never makes an emergency look expired.
-- **Coming back.** After 1, 2, 5, 10, 30, 60 s, then every 2 minutes while the phone is awake, each with some chance added; at once when the network, the screen, the charger or the movement state changes.
+- **Coming back.** After 1, 2, 5, 10, 30, 60 s, then every 2 minutes while the phone is awake, each with some chance added; at once when the network, the screen, the charger or the movement state changes. A sleeping phone goes on up to 15 minutes. After a connection that stood, but for less than a minute, it is never more than 10 s, the first 20 times in a row.
 
 ## Envelope
 
@@ -141,7 +148,7 @@ Texts arrive ready in the receiver's language. Native code shows `notify` as it 
 | `siren.stop` | `{sirenId}` | stop |
 | `sos.start` | `{sosId, name, phone, kind, quiet: boolean, point, place: string\|null, startedAt, alertedAt, comingToken, seenToken}` | SOS sound, full-screen card with map, call, "Geliyorum", emergency number. For `silent`: `phone` is null, no call button, first of all "arama, mesaj atma". With `quiet` the card comes without sound and vibration, receipt `shown` |
 | `sos.update`, `sos.end` | `{sosId, point, place: string\|null}` / `{sosId, reason, endedBy: memberId\|null}` | update or close the card; `endedBy` is null when it ran out after 12 h |
-| `sos.reach` | `{sosId, reached: memberId[], seen: memberId[], coming: memberId[], unreached: [{memberId, name, phone}]}` | only to the phone in danger, first after 10 s, then on every change: show who knows; for the SMS see below. During a silent SOS it lists only the people who were meant to get it |
+| `sos.reach` | `{sosId, reached: memberId[], seen: memberId[], coming: memberId[], comingAt: {[memberId]: time}, unreached: [{memberId, name, phone}]}` | only to the phone in danger, first after 10 s, then on every change: show who knows; for the SMS see below. A "Geliyorum" may have waited for the internet: `comingAt` says when it was pressed, and two minutes later it is shown with its age. During a silent SOS it lists only the people who were meant to get it |
 | `checkin.ask` | `{checkinId, level: 1..2, okToken, helpToken}` | level 2 uses the alarm channel and full screen |
 | `timer.due` | `{timerId, okToken, graceSec, people: memberId[]}` | loud reminder until answered; `people` are told when nobody answers, the card shows their faces |
 | `timer.alert` | `{timerId, memberId, name, phone, point, place, startedAt}` | to the chosen people when nobody answered: critical, with map and call. In a wider circle `point` and `place` are null |
@@ -161,7 +168,7 @@ Notification channels: `sos`, `siren`, `checkin`, `safety`, `arrivals`, `meds`, 
 
 ## Links
 
-`fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id` (the map with that person lit), `/member/:id/history`, `/family/person/:id` (number, close contacts and settings of a person), `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/health` (the own health card), `/consent/health`, `/i/:code`. In `/calendar/:id` the id is an event, one occurrence of it (`<event>_<day>`) or a day.
+`fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id` (the map with that person lit), `/member/:id/history`, `/family` (the people of the family and their protection), `/family/person/:id` (number, close contacts and settings of a person), `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/health` (the own health card), `/consent/health`, `/licence` (the subscription), `/i/:code`. In `/calendar/:id` the id is an event, one occurrence of it (`<event>_<day>`) or a day.
 
 Every link that the server sends ends in `?family=<familyId>` when it is about a family: of a notification, of its buttons (`kind: 'link'`), in the list of notifications and in `reminders`. The app shows that family first, then the page, because somebody may be in two and be looking at the other one. Without a family, or with one the person is not in, the family on the screen stays. `/sos/:id` works without it too: whoever has left the family is still told about an SOS they had got.
 
@@ -169,8 +176,14 @@ Every link that the server sends ends in `?family=<familyId>` when it is about a
 
 The watch talks only to the phone, through the Wear Data Layer. The phone side (`fb_wear`) answers without the Flutter app.
 
-- Data item `/summary`: the `Summary` above plus `{lang, emergencyNumber}`, updated whenever it changes.
-- Messages watch → phone: `/refresh`, `/ok`, `/ask {memberId}`, `/answer {token}`, `/sos/start {id, kind, at, ended?}`, `/sos/end {id, reason}`, `/siren/answer {token}`, `/open {link}`. Each is answered with `/result {requestId, ok, message}`. `/ask` becomes `POST /device/checkins`.
+- Data item `/summary`: the `Summary` above plus `{lang, emergencyNumber, signedIn, off, alarms, mySos}`, updated whenever it changes.
+- **Off.** With `off: true` nothing about the family is in it, because the licence is over; `signedIn` stays true. The watch says so, forgets the family and keeps SOS. This is not the state `off` of a member, which means that a phone is switched off; somebody else whose licence is over stays in `members` with `state: "paused"` and `off: true`, as above. `alarms: false` comes only with it (`LICENCE_ALARMS=closed`): `/sos/start` then asks the server once more, for 2.5 s at most, and is answered `ok: false` with a sentence that names the emergency number. `/ok` and `/ask` are refused while `off`; answers to the alarms of others are not.
+- **A silent SOS** changes nothing in it that could be seen, see `docs/NATIVE.md` "On the home screen and the wrist". Somebody else's is only in `sos`, with `kind: 'silent'`, so that the watch offers no call.
+- Messages watch → phone: `/refresh`, `/ok {touchedAt}`, `/ask {memberId, touchedAt?}`, `/answer {token, touchedAt?}`, `/sos/start {id, kind, at, ended?}`, `/sos/end {id, reason}`, `/siren/answer {token, touchedAt}`, `/open {link, touchedAt?}`. Each is answered with `/result {requestId, ok, message}`. `/ask` becomes `POST /device/checkins`.
+- **A tap or not.** `/ok`, `/ask`, `/answer`, `/siren/answer` and `/open` carry `touchedAt` when the wearer touched the watch for this very message, by the clock of the watch. Only then the phone counts a sign of life, with that time and never one in the future. Nothing that a watch does by itself has it: a `seenToken`, a fetch, a tile that draws itself again. A message that is sent once more keeps its first time.
+  - Without it the phone does nothing with `/ok`, `/siren/answer` and an `/answer` that says that somebody is well: an "İyiyim" that nobody pressed is worse than one that has to be pressed again. Help is never refused, nor is a `seenToken`.
+  - One `touchedAt` is one press. The phone sends `/ok` with the time of the touch, so the server knows it again after a restart. One older than the last says nothing new, one older than 24 hours is dropped.
+- **A medicine.** The watch says "taken" only at `ok: true` without a `message`. With a sentence it shows that alone: the phone waits for the internet, or the server did not count the press (`ok: false`) because it is too early or the dose has been taken already. It never takes a dose away by itself, the next `/summary` does.
 - `/sos/end` works only on a watch with a screen lock of its own (it locks when taken off); any other says "Telefondan bitir".
 - Messages phone → watch: `/alert` with the envelope for everything `critical`, for `sos.end` and `checkin.ask`, and `/alert/end {tag}`.
 - `ended` in `/sos/start` names earlier calls for help that the person ended while the phone was out of reach; the phone ends those first.

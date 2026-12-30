@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:fambrella/domain/health/health.dart';
@@ -42,6 +43,13 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
   bool _isBusy = false;
   ApiError? _error;
 
+  /// With the big buttons nobody agrees to what they have not seen: the yes comes once
+  /// the last word was in sight.
+  final _scroll = ScrollController();
+  bool _isShown = false;
+  bool _hasSeenAll = false;
+  int _steps = 0;
+
   @override
   void initState() {
     super.initState();
@@ -56,7 +64,33 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
   @override
   void dispose() {
     _patience?.cancel();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  bool _look() {
+    if (mounted &&
+        _isShown &&
+        !_hasSeenAll &&
+        _scroll.hasClients &&
+        _scroll.position.extentAfter <= 1) {
+      setState(() => _hasSeenAll = true);
+    }
+    return false;
+  }
+
+  /// The last lines seen stay on the page.
+  void _goOn() {
+    final position = _scroll.position;
+    final to = math.min(
+      position.pixels + position.viewportDimension * 0.75,
+      position.maxScrollExtent,
+    );
+    setState(() => _steps++);
+    if (context.reduceMotion) return position.jumpTo(to);
+    unawaited(
+      position.animateTo(to, duration: FbMotion.turn, curve: Curves.easeInOut),
+    );
   }
 
   bool _isKnown(AsyncValue<Cached<HealthCard>>? card) =>
@@ -109,7 +143,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
       final session = ref.read(sessionProvider.notifier);
       showFbToast(
         context,
-        context.l10n.healthAsked,
+        context.l10n.healthWaits(what: asked!.what.name),
         actionLabel: context.l10n.coreDelete,
         onAction: () => unawaited(_refuse(navigator, session, by: by.name)),
       );
@@ -149,16 +183,18 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     } else {
       router.go(Links.home);
     }
+    final asked = _asked;
+    if (!agreed || asked == null) return;
+    // From a notification: now they see what was entered for them.
     final now = router.state.uri.path;
-    if (agreed && _asked != null && (Links.isTab(now) || now == Links.simple)) {
-      // From a notification: now they see what was entered for them.
-      unawaited(
-        router.push(switch (_asked!.what) {
-          AskedWhat.medicine => HealthLinks.medicines,
-          AskedWhat.card => Links.health,
-        }),
-      );
-    }
+    if (now != Links.simple && !Links.isTab(now)) return;
+    // With the big buttons `gate` leads to the large pages.
+    unawaited(
+      router.push(switch (asked.what) {
+        AskedWhat.medicine => HealthLinks.medicines,
+        AskedWhat.card => Links.health,
+      }),
+    );
   }
 
   @override
@@ -197,24 +233,73 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     final asked = _asked ??= card?.valueOrNull?.value.asked;
     final by = asked == null ? null : family?.member(asked.by);
     final isKnown = _isKnown(card);
-    return FbPage(
+    final hasBigButtons = ref.watch(simpleModeProvider);
+    if (isKnown && !_isShown) {
+      _isShown = true;
+      // Everything may stand on the page already.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _look());
+    }
+    final page = FbPage(
+      controller: _scroll,
       hasBack: false,
       body: _Appearing(
         isThere: isKnown,
-        child: _Words(asked: by == null ? null : (by, asked!.what)),
+        child: _Words(
+          asked: by == null ? null : (by, asked!.what),
+          isSmall: hasBigButtons,
+        ),
       ),
       bottom: _Appearing(
         isThere: isKnown,
         child: _Answer(
           error: _error,
-          child: FbAnswers(
-            no: l10n.coreNotNow,
-            onNo: _later,
-            yes: l10n.healthAgree,
-            onYes: () => unawaited(_answer(given: true)),
-            busy: _isBusy,
-          ),
+          child: hasBigButtons
+              ? Column(
+                  spacing: 12,
+                  children: [
+                    if (_hasSeenAll)
+                      FbSteady(
+                        key: const ValueKey('yes'),
+                        child: FbButton(
+                          l10n.healthAgree,
+                          tall: true,
+                          busy: _isBusy,
+                          onPressed: () => unawaited(_answer(given: true)),
+                        ),
+                      )
+                    else
+                      FbSteady.after(
+                        _steps,
+                        key: const ValueKey('more'),
+                        child: FbButton(
+                          l10n.simpleMore,
+                          icon: FbIcons.arrowDown,
+                          tall: true,
+                          onPressed: _goOn,
+                        ),
+                      ),
+                    FbButton.outline(
+                      l10n.coreNotNow,
+                      tall: true,
+                      onPressed: _isBusy ? null : _later,
+                    ),
+                  ],
+                )
+              : FbAnswers(
+                  no: l10n.coreNotNow,
+                  onNo: _later,
+                  yes: l10n.healthAgree,
+                  onYes: () => unawaited(_answer(given: true)),
+                  busy: _isBusy,
+                ),
         ),
+      ),
+    );
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) => n.depth == 0 && _look(),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (n) => n.depth == 0 && _look(),
+        child: page,
       ),
     );
   }
@@ -267,9 +352,12 @@ class _Answer extends StatelessWidget {
 /// The words of docs/PLAY.md 5.5, all of them and unchanged. Above them the picture, or
 /// the face of whoever has entered something.
 class _Words extends StatelessWidget {
-  const _Words({this.asked, this.given});
+  const _Words({this.asked, this.given, this.isSmall = false});
 
   final (Member, AskedWhat)? asked;
+
+  /// The face leaves more room for the words, above two tall buttons.
+  final bool isSmall;
 
   /// When they said yes.
   final DateTime? given;
@@ -332,7 +420,7 @@ class _Words extends StatelessWidget {
           child: Center(
             child: MemberAvatar(
               asked.$1,
-              size: context.textScale > 1.15 ? 88 : 112,
+              size: isSmall || context.textScale > 1.15 ? 88 : 112,
               showState: false,
             ),
           ),

@@ -1,12 +1,11 @@
-import { eq } from 'drizzle-orm';
 import type { Ctx } from '../../core/ctx.ts';
 import type { Dev } from '../../core/dev.ts';
-import { AppError } from '../../core/errors.ts';
 import { publicRoutes, type App } from '../../core/http.ts';
+import { TRIAL } from '../../core/licence.ts';
 import { Items, Nothing } from '../../core/shapes.ts';
-import { families } from '../../db/schema/index.ts';
+import { plus } from '../../core/time.ts';
 import { clockMover } from './clock.ts';
-import { Mail, MailQuery, Move, Now, Paid } from './shapes.ts';
+import { Licensed, Mail, MailQuery, Move, Now } from './shapes.ts';
 
 export async function routes(app: App, ctx: Ctx, dev: Dev): Promise<void> {
   const moveTo = clockMover(ctx, dev);
@@ -26,15 +25,29 @@ export async function routes(app: App, ctx: Ctx, dev: Dev): Promise<void> {
       return { now: ctx.clock.now() };
     });
 
-    routes.post('/dev/plan', { schema: { body: Paid, response: { 204: Nothing } } }, async ({ body }) => {
-      const { familyId, plan, until } = body;
-      const changed = await ctx.db
-        .update(families)
-        .set({ plan, planUntil: until })
-        .where(eq(families.id, familyId))
-        .returning();
-      if (changed.length === 0) throw new AppError('not_found');
-      await ctx.bus.emit('family.planChanged', { familyId, plan });
-    });
+    routes.post(
+      '/dev/licence',
+      { schema: { body: Licensed, response: { 204: Nothing } } },
+      async ({ body: { email, state, until, kind } }) => {
+        const now = ctx.clock.now();
+        const none = {
+          paidUntil: null,
+          renews: false,
+          givesAccess: false,
+          yearsUntil: null,
+          store: null,
+          checkedAt: null,
+        };
+        if (state === 'active' && !until) await ctx.licence.grant(email);
+        else if (state === 'active') {
+          const bought =
+            kind === 'year' ? { yearsUntil: until } : { paidUntil: until, givesAccess: true, renews: true };
+          await ctx.licence.set(email, { ...none, ...bought, store: 'play', checkedAt: now });
+        } else {
+          const ends = state === 'ended' ? now : (until ?? plus(now, TRIAL));
+          await ctx.licence.set(email, { ...none, trialStartedAt: plus(ends, `-${TRIAL}`) });
+        }
+      },
+    );
   });
 }

@@ -59,6 +59,17 @@ class FbCore {
     (m) => m['paused'] == true,
   );
 
+  /// How far the server's clock is ahead of the one on this phone, negative when
+  /// it is behind. Reminders ring by the server's clock, also without internet
+  /// and after a restart, so a page that counts down has to add this. Starts
+  /// with what is known, zero before the first answer of a server.
+  Stream<Duration> get clockAhead => _withCurrent(
+    'clockAhead',
+    (m) => Duration(milliseconds: m['ms'] as int),
+    () async => {'ms': await _methods.invokeMethod<int>('clockAhead') ?? 0},
+    (m) => Duration(milliseconds: m['ms'] as int),
+  );
+
   /// The permanent connection. Starts with the present state.
   Stream<LinkState> get link => _withCurrent(
     'linkState',
@@ -150,6 +161,11 @@ class FbCore {
   /// the person is back.
   Future<void> fix(Guard guard) =>
       _methods.invokeMethod<void>('fix', guard.name);
+
+  /// Shows Android's page with everything this app may do, for what is not a
+  /// [Guard], such as the microphone. Completes when the person is back.
+  Future<void> openAppSettings() =>
+      _methods.invokeMethod<void>('openAppSettings');
 
   /// What Android calls the choice "all the time" for the position, so that our
   /// own text can name exactly that one before [fix] asks for

@@ -63,7 +63,8 @@ internal class FenceKeeper(
     /** Returns false when they refuse and it is worth trying again. */
     private suspend fun isInStep(fences: List<Fence>): Boolean {
         val before = watched
-        if (before == null) client.removeGeofences(callMe()).failure()
+        // What nobody wants any more has to be gone. Otherwise new ones replace the old ones anyway.
+        if (before == null && client.removeGeofences(callMe()).failure() != null && fences.isEmpty()) return false
         val wanted = fences.associateBy { it.id }
         val gone = before.orEmpty().keys - wanted.keys
         if (gone.isNotEmpty()) client.removeGeofences(gone.toList()).failure()?.let { return false }
@@ -77,6 +78,7 @@ internal class FenceKeeper(
             note("watches ${fences.count { it.isPlace }} places" + if (Fence.REST_ID in wanted) " and the resting place" else "")
         }
         watched = wanted
+        if (gone.isNotEmpty() && wanted.isEmpty()) note("watches no places any more")
         return true
     }
 

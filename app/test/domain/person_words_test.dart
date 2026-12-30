@@ -1,4 +1,5 @@
 import 'package:clock/clock.dart';
+import 'package:flutter/widgets.dart';
 
 import '../features/history/days.dart';
 import '../support/app.dart';
@@ -49,6 +50,22 @@ void main() {
     final (title, what, _) = words(presenceJson('ok', place: 'grandparents'));
     expect(title, 'Zeynep');
     expect(what, 'Üsküdar');
+  });
+
+  test('an app that is off says so, and nothing about a place', () {
+    final off = {
+      ...presenceJson('paused', seen: const Duration(days: 2)),
+      'off': true,
+      'battery': null,
+      'ringer': null,
+    };
+    final (title, what, since) = words(off);
+    expect(title, 'Zeynep');
+    expect(what, 'Fambrella telefonunda kapalı');
+    expect(since, '2 gündür');
+    // An emergency comes first.
+    final (_, urgent, _) = words({...off, 'state': 'sos'});
+    expect(urgent, 'Acil durum');
   });
 
   test('a silent phone says when it was seen instead', () {
@@ -174,6 +191,27 @@ void main() {
       reason: 'Nobody says "you are" about an old position',
     );
   });
+
+  testWidgets(
+    'who sees me may go on on the next line, a number not without its '
+    'word',
+    (tester) async {
+      await pumpFb(
+        tester,
+        look: Look.deLarge,
+        (context) => PersonLine(
+          withClock(
+            Clock.fixed(shotTime),
+            () => person(presenceJson('ok'), language: FbLanguage.de),
+          ),
+          end: context.format.seenBy(5),
+        ),
+      );
+      final line = tester.widget<RichText>(find.byType(RichText)).text;
+      // `expect` itself makes no difference between the two spaces.
+      expect(line.toPlainText().endsWith('5\u00A0Personen sehen dich'), isTrue);
+    },
+  );
 
   test('has words in every language', () {
     for (final language in FbLanguage.values) {

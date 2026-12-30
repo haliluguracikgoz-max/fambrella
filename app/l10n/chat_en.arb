@@ -19,6 +19,10 @@
   },
   "chatDeleted": "This message was deleted",
   "chatDeletedByMe": "You deleted this message",
+  "chatRemoved": "This message was removed",
+  "@chatRemoved": {
+    "description": "In the place of a message that we have taken away after a report. Its author reads the same, so it does not say who did it or why."
+  },
   "chatMuted": "Muted",
   "@chatMuted": {
     "description": "Read by a screen reader for a conversation without notifications."
@@ -115,7 +119,7 @@
     "description": "The person has just allowed the microphone."
   },
   "chatNotAllowedTitle": "Voice messages need the microphone",
-  "chatNotAllowedBody": "You can allow it in your phone’s settings under Apps, Fambrella, Permissions. You can always write instead.",
+  "chatNotAllowedOpen": "Open settings",
   "chatNoRoom": "Your phone is full. Make some room and try again.",
   "chatRecordFailed": "The recording didn’t start. Another app may be using the microphone.",
   "chatRecordLost": "This recording couldn’t be kept. Your phone may be full.",

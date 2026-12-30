@@ -1,4 +1,4 @@
-Toda la familia bajo un mismo paraguas: compartes tu ubicación y ves la suya, dices “Estoy bien” con un toque y sabes enseguida si alguien necesita ayuda.
+Toda la familia bajo un mismo paraguas: compartes tu ubicación y ves la suya, dices “Estoy bien” con un toque y sabes enseguida si alguien necesita ayuda. 7 días gratis, después una suscripción anual por persona.
 
 Fambrella no sustituye a los servicios de emergencia ni los llama por ti. En una emergencia, llama tú primero al 112, al 911 o al número de emergencias de tu país.
 
@@ -6,7 +6,7 @@ Tu familia en el mapa
 • Ubicación en tiempo real: Se actualiza cada pocos segundos mientras miras el mapa.
 • Llegadas y salidas: Te avisa cuando alguien llega a casa o sale del trabajo. Tú eliges quién y dónde.
 • Trayectos: Elige adónde vas y quién te acompaña en el mapa hasta que llegues.
-• Historial de ubicaciones: Los recorridos de hoy y ayer, en el mapa.
+• Historial de ubicaciones: Los recorridos de los últimos 30 días, en el mapa.
 
 Fambrella recopila datos de ubicación incluso cuando la aplicación está cerrada o no se está usando. Lo hace para estas funciones: ubicación en tiempo real, avisos de llegada y salida, trayectos, temporizador de seguridad, SOS, detección de accidentes e historial de ubicaciones.
 
@@ -31,8 +31,8 @@ En el día a día
 • Modo sencillo: Solo unos pocos botones grandes.
 • Widgets: “Estoy bien” y SOS en la pantalla de inicio.
 
-Fambrella Plus
-Una sola suscripción de pago para toda la familia: el historial de ubicaciones pasa de 2 a 30 días. SOS, sirena, mapa y todo lo demás funcionan sin ella.
+7 días gratis, después una suscripción anual
+Los primeros 7 días lo tienes todo, sin tarjeta. Después, cada persona de la familia necesita su suscripción, también los adolescentes. Se renueva cada año en Google Play hasta que la canceles allí. Si tienes entre 13 y 17 años, pagas una sola vez por un año. Ves el precio en tu moneda antes de pagar. Sin suscripción, el SOS sigue funcionando y te llegan los SOS y las sirenas de tu familia. Todo lo demás se desactiva.
 
 Antes de empezar
 • Desde los 13 años. Empieza una persona adulta e invita al resto.

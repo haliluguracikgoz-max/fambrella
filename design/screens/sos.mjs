@@ -17,26 +17,28 @@ export const css = `${emergency}
 
 const others = ['mehmet', 'zeynep', 'can', 'nermin', 'kemal'];
 
-const rest = (k) => {
+/** `first`: until somebody has practised once, a quiet row offers it. The button is the real one from the first moment. */
+const rest = (k, { first = false } = {}) => {
   const { t } = k;
   return `${k.statusbar('14:05')}<div class="page"><div class="stage">
       <h1 class="title">${t('2 saniye basılı tut', 'Hold for 2 seconds', 'ضغطة مطوّلة لثانيتين')}</h1>
-      <p class="body soft" style="margin-top:4px">${t('Konumun ailene gider', 'Your family gets your location', 'يصل موقعك إلى عائلتك')}</p>
+      <p class="body soft" style="margin-top:4px">${t('Konumun ailene gider, 112 aranmaz', 'Alerts your family, not 112', 'يصل موقعك إلى عائلتك')}</p>
       <div style="flex:5"></div>${shelter(k, others, '<div class="disc216 red"><span class="sosword">SOS</span></div>')}<div style="flex:3"></div>
     </div><div style="padding-bottom:8px">
+      ${first ? k.row({ glyph: 'handTap', title: t('Alıştırma yap', 'Practise', 'تدريب'), value: t('Kimseye haber gitmez', 'Nobody is told', 'لا يُبلَّغ أحد') }) + k.hair(60) : ''}
       ${k.row({ glyph: 'speakerSimpleSlash', title: t('Sessiz SOS', 'Silent SOS', 'استغاثة صامتة') })}${k.hair(60)}
       ${k.row({ glyph: 'phone', title: t('Acil çağrı', 'Emergency call', 'مكالمة طوارئ'), trail: '<span class="label num">112</span>' })}
     </div>${k.tabs('sos')}</div>${k.gesture()}`;
 };
 
-/** The first visit: the same press, but nobody hears of it. */
+/** The same press, but nobody hears of it. The empty disc and the title say so; it opens only when somebody asks for it. */
 const practice = (k) => {
   const { t } = k;
-  return `${k.statusbar('10:12')}<div class="page"><div class="stage">
-      <h1 class="title">${t('Önce bir dene', 'Try it first')}</h1><p class="body soft" style="margin-top:4px">${t('Alıştırmada kimseye haber gitmez', 'Nobody is told while you practise')}</p>
+  return `${k.statusbar('10:12')}<div class="page"><div class="bar">${k.iconButton('arrowLeft')}</div><div class="stage" style="padding-top:0">
+      <h1 class="title">${t('Alıştırma', 'Practice')}</h1><p class="body soft" style="margin-top:4px">${t('Kimseye haber gitmez', 'Nobody is told')}</p>
       <div style="flex:5"></div>${shelter(k, others, `<div class="disc216 empty"><span class="sosword">SOS</span></div>`)}
-      <p class="body" style="margin-top:28px;max-width:280px">${t('Butona 2 saniye basılı tut', 'Hold the button for 2 seconds')}</p><div style="flex:3"></div>
-    </div><div style="padding:0 20px 20px">${k.button(t('Alıştırmayı atla', 'Skip practice'), { kind: 'quiet' })}</div>${k.tabs('sos')}</div>${k.gesture()}`;
+      <p class="body" style="margin-top:28px;max-width:280px">${t('Butonu 2 saniye basılı tut', 'Hold the button for 2 seconds')}</p><div style="flex:4"></div>
+    </div></div>${k.gesture()}`;
 };
 
 /** Zeynep's phone. The same picture as at rest, only now it answers: does somebody know? */
@@ -64,16 +66,24 @@ const alarm = (k) => `${k.statusbar('21:41', { colour: 'var(--on-sos)' })}${pane
   <div class="answers">${k.button(k.t('Geliyorum', 'I’m coming', 'أنا قادم إليك'), { kind: 'tall' })}${k.button(k.t('Ara', 'Call', 'اتصال'), { kind: 'outline tall', glyph: 'phone' })}
   ${k.button(k.t('Acil çağrı 112', 'Emergency call 112', 'مكالمة طوارئ 112'), { kind: 'quiet' })}</div>${k.gesture()}`;
 
-const received = (k) => {
+/**
+ * `waiting`: "Geliyorum" without internet. The clock says that she has not heard of it, so the call is the filled button.
+ * The last row is the way to one's own SOS while somebody else's fills the screen. It opens the page of the red button, which has to be held.
+ */
+const received = (k, { waiting = false } = {}) => {
   const { t } = k;
+  const phone = `<span style="width:44px;display:grid;place-items:center">${k.icon('phone')}</span>`;
+  const own = `<span style="width:44px;display:grid;place-items:center">${k.icon('siren')}</span>`;
   return `${k.map('danger', [{ who: 'zeynep', lit: true, state: 'sos', at: [180, 261] }], { track: [[272, 410], [265, 392], [250, 364], [234, 338], [215, 310], [202, 291], [190, 274], [180, 261]] })}
   ${k.canopy(['ayse', 'zeynep', 'can', 'nermin', 'kemal', 'mehmet'].map((who) => ({ who, state: { ayse: 'coming', zeynep: 'sos', nermin: 'seen' }[who] })), { lit: 'zeynep' })}${k.statusbar('21:42', { light: true })}<div style="flex:1"></div>
-  <section class="sheet on-map" style="height:358px;position:relative;z-index:10;clip-path:inset(-40px 0 0)"><div class="handle"></div>
-    <header style="padding:4px 20px 0"><h1 class="title">${t('Zeynep yardım istiyor', 'Zeynep needs help')}</h1><p class="body soft num">${t('Evden 1,2 km, 1 dakikadır · Pil %41', '1.2 km from home, for 1 min · Battery 41%')}</p></header>
-    <div class="two" style="margin-top:20px">${k.button(t('Geliyorum', 'I’m coming'))}${k.button(t('Ara', 'Call'), { kind: 'outline', glyph: 'phone' })}</div>
-    <div style="padding-top:12px">${k.row({ lead: k.avatar('ayse', { size: 44, state: 'coming' }), title: t('Ayşe geliyor', 'Ayşe is coming'), value: t('4 dk', '4 min') })}${k.hair(76)}
-    ${k.row({ lead: `<span style="width:44px;display:grid;place-items:center">${k.icon('phone')}</span>`, title: t('Acil çağrı', 'Emergency call'), sub: t('Konum: 40.97890, 29.03500', 'Location: 40.97890, 29.03500'), trail: '<span class="label num">112</span>' })}</div>
-  </section>${k.tabs('family')}${k.gesture()}`;
+  <section class="sheet on-map" style="min-height:432px;padding-bottom:32px;position:relative;z-index:10;clip-path:inset(-40px 0 0)"><div class="handle"></div>
+    <header style="display:flex;align-items:flex-start;padding-block:4px 0;padding-inline:20px 4px"><div style="flex:1"><h1 class="title">${t('Zeynep yardım istiyor', 'Zeynep needs help')}</h1><p class="body soft num">${t('Evden 1,2 km, 1 dakikadır · Pil %41', '1.2 km from home, for 1 min · Battery 41%')}</p></div>${k.iconButton('x')}</header>
+    ${waiting ? `<div style="display:flex;gap:8px;padding:12px 20px 0">${k.icon('clock', { size: 20 })}<div><p class="label">${t('Zeynep henüz bilmiyor', 'Zeynep doesn’t know yet')}</p><p class="caption soft">${t('İnternet gelince haber verilecek', 'They’ll know when the internet is back')}</p></div></div>` : ''}
+    <div class="two" style="margin-top:${waiting ? 16 : 20}px">${waiting ? k.button(t('Ara', 'Call'), { glyph: 'phone' }) + k.button(t('Yol tarifi', 'Directions'), { kind: 'outline', glyph: 'navigationArrow' }) : k.button(t('Geliyorum', 'I’m coming')) + k.button(t('Ara', 'Call'), { kind: 'outline', glyph: 'phone' })}</div>
+    <div style="padding-top:12px">${waiting ? '' : k.row({ lead: k.avatar('ayse', { size: 44, state: 'coming' }), title: t('Ayşe geliyor', 'Ayşe is coming'), value: t('4 dk', '4 min') }) + k.hair(76)}
+    ${k.row({ lead: phone, title: t('Acil çağrı', 'Emergency call'), sub: t('Konum: 40.97890, 29.03500', 'Location: 40.97890, 29.03500'), trail: '<span class="label num">112</span>' })}${k.hair(76)}
+    ${k.row({ lead: own, title: t('Bana da yardım lazım', 'I need help too') })}</div>
+  </section>${k.gesture()}`;
 };
 
 // Silent SOS ---------------------------------------------------------------
@@ -173,11 +183,13 @@ const crash = (k) => {
 
 export default {
   rest: { looks: ALL, render: rest },
+  'rest-first': { looks: ['tr', 'dark', 'en', 'big'], render: (k) => rest(k, { first: true }) },
   practice: { render: practice },
   running: { looks: ['tr', 'dark', 'ar'], render: onTheWay },
   'running-sms': { render: noInternet },
   alarm: { looks: ['tr', 'dark'], render: alarm },
   received: { render: received },
+  'received-waiting': { render: (k) => received(k, { waiting: true }) },
   'silent-start': { render: silentStart },
   'silent-end': { render: silentEnd },
   'silent-people': { render: silentPeople },

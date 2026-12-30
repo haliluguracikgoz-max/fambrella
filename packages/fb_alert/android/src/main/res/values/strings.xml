@@ -47,7 +47,7 @@
     <string name="fb_alert_sos_goes_to">Your location goes to your family</string>
     <string name="fb_alert_sos_longer">Hold a little longer</string>
     <string name="fb_alert_sos_ask">Start an SOS?</string>
-    <string name="fb_alert_sos_start">Start SOS</string>
+    <string name="fb_alert_sos_start">Start an SOS</string>
     <string name="fb_alert_sos_on">SOS is on</string>
     <string name="fb_alert_sos_sending">Sending</string>
     <string name="fb_alert_sos_reached">Your family knows</string>
@@ -57,6 +57,7 @@
         <item quantity="other">%1$d\u00A0people have seen it</item>
     </plurals>
     <string name="fb_alert_sos_coming_one">%1$s is coming</string>
+    <string name="fb_alert_sos_set_off">Set off %1$s</string>
     <plurals name="fb_alert_sos_coming_many">
         <item quantity="one">%1$d\u00A0person is coming</item>
         <item quantity="other">%1$d\u00A0people are coming</item>
@@ -83,6 +84,10 @@
     <string name="fb_alert_signed_out">Sign in first</string>
     <string name="fb_alert_nobody_told">Nobody was told</string>
     <string name="fb_alert_nobody_told_line">Nobody is signed in on this phone</string>
+    <string name="fb_alert_off_title">Fambrella is off on this phone</string>
+    <string name="fb_alert_off_line">SOS does not work. In an emergency, call %1$s</string>
+    <string name="fb_alert_off_again">Switch on</string>
+    <string name="fb_alert_off_word">Off</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Sending</string>

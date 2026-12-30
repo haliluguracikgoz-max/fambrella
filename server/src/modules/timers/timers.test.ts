@@ -94,6 +94,19 @@ describe('a safety timer', () => {
     expect(await active(ayse)).toHaveLength(1);
   });
 
+  test('does not rely on somebody whose app is off', async () => {
+    const { ayse, mehmet, nermin } = await kit.family({
+      members: { ayse: 'owner', mehmet: { role: 'adult', licence: 'trial' }, nermin: 'elder' },
+    });
+    await kit.clock.jump('8d');
+    for (const { phone } of [ayse, mehmet, nermin]) await phone.beat();
+
+    const { message } = await ayse.post('/timers', { minutes: 30, alertIds: [mehmet.id] }).fails('conflict');
+    expect(message).toBe('Mehmet: Fambrella telefonunda kapalı. Başka birini seç.');
+    // With somebody else who hears it at once he may be there, and is told in the last step.
+    expect((await start(ayse, [mehmet, nermin])).alertIds).toEqual([mehmet.id, nermin.id]);
+  });
+
   test('needs somebody else of the family', async () => {
     const { ayse, mehmet } = await home();
     await ayse.post('/timers', { minutes: 30, alertIds: [] }).fails('invalid_request');
@@ -485,6 +498,46 @@ describe('an SOS', () => {
     expect(kit.events(kemal)).toEqual([]);
     expect(await active(kemal)).toMatchObject([{ id, status: 'alerted' }]);
     expect([ayse, kemal, can].flatMap((one) => kit.pushes(one))).toEqual([]);
+  });
+
+  test('nor does it show that the phone of whoever knows has lost the alert', async () => {
+    const { mehmet, nermin, kemal } = await home();
+    await meant(nermin, [mehmet]);
+    const { id } = await start(nermin, [mehmet, kemal]);
+    await mehmet.phone.offline();
+    await kit.clock.advance('32m');
+    const mehmetIn = async () =>
+      (await kemal.get(`/timers/${id}`)).told.find((one: Json) => one.memberId === mehmet.id);
+    expect(await mehmetIn()).toMatchObject({ reachedAt: null });
+
+    await sos(nermin, 'silent');
+    await mehmet.phone.online();
+    kit.clear();
+    await kit.clock.advance('1m');
+
+    expect((await mehmetIn()).reachedAt).not.toBeNull();
+    expect(kit.events(kemal)).toMatchObject([{ type: 'timer.changed', data: { id } }]);
+  });
+
+  test('whoever knows stands in the list, and does not end the search while they cannot be reached', async () => {
+    const { ayse, mehmet, nermin, kemal, can } = await home();
+    await meant(nermin, [kemal]);
+    const { id } = await start(nermin, [mehmet]);
+    for (const { phone } of [mehmet, kemal]) await phone.offline();
+    await kit.clock.advance('32m');
+    await sos(nermin, 'silent');
+    kit.clear();
+    const told = async () => (await mehmet.get(`/timers/${id}`)).told.map((one: Json) => one.memberId);
+
+    await kit.clock.advance('20s');
+    expect(await told()).toEqual([mehmet.id, kemal.id]);
+    expect([ayse, can].flatMap((one) => kit.pushes(one))).toEqual([]);
+
+    await kit.clock.advance('20s');
+    expect((await told()).toSorted()).toEqual([mehmet.id, kemal.id, ayse.id, can.id].toSorted());
+    for (const one of [ayse, can]) expect(kit.pushes(one, 'timer.alert')).toHaveLength(1);
+    await kemal.phone.online();
+    expect(kit.pushes(kemal, 'timer.alert')).toEqual([]);
   });
 
   test('a timer that runs out during a silent one is only for those who know of it', async () => {

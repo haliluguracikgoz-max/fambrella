@@ -68,6 +68,10 @@ class AlertsTest {
             return heard
         }
 
+        override suspend fun awaitHeard() {
+            while (!heard) delay(200)
+        }
+
         override suspend fun show(alert: Alert, call: Boolean, current: () -> Boolean): Boolean {
             delay(50)
             if (!current()) return true
@@ -158,6 +162,31 @@ class AlertsTest {
         assertEquals("Quiet", w.notifications["t-siren.start"])
     }
 
+    @Test fun `what nobody has answered calls once more when the person comes back from their own SOS`() = story { w ->
+        arrives(w, siren)
+        suspend fun again(): String? {
+            w.notifications.clear()
+            w.alerts.callAgain()
+            return w.notifications["t-siren.start"]
+        }
+        assertEquals("Ringing call", again())
+        // It has fallen silent meanwhile, and nobody has said anything.
+        pass(60)
+        assertEquals("Quiet call", again())
+        w.alerts.answer("siren:s", Alert.HERE, "a")
+        assertNull(again())
+        pass(30)
+        // One without a sound was never heard, so it must not be forgotten.
+        arrives(w, envelope("sos.start", """{"sosId":"q","kind":"silent","quiet":true}"""))
+        w.notifications.clear()
+        w.alerts.callAgain()
+        assertEquals("Quiet call", w.notifications["t-sos.start"])
+        w.alerts.closed("sos:q")
+        w.notifications.clear()
+        w.alerts.callAgain()
+        assertTrue(w.notifications.isEmpty())
+    }
+
     @Test fun `when it cannot be heard the server hears that, and the card comes anyway`() = story { w ->
         w.heard = false
         assertTrue(arrives(w, siren))
@@ -165,6 +194,33 @@ class AlertsTest {
         w.allowed = false
         // Nothing to hear and nothing to see: the core shows what it can.
         assertFalse(arrives(w, sos))
+    }
+
+    @Test fun `a slow phone says so when it is heard after all`() = story { w ->
+        w.heard = false
+        arrives(w, siren)
+        pass(5)
+        w.heard = true
+        pass(1)
+        assertEquals(listOf("siren.start failed", "siren.start ringing"), w.receipts)
+        pass(20)
+        assertEquals(2, w.receipts.size)
+    }
+
+    @Test fun `what was answered or has fallen silent meanwhile is not said to ring any more`() = story { w ->
+        w.heard = false
+        arrives(w, siren)
+        w.scope.launch { w.alerts.answer("siren:s", Alert.HERE, "a") }
+        pass(1)
+        w.heard = true
+        pass(5)
+        assertEquals(listOf("siren.start failed", "siren.start answered"), w.receipts)
+        w.heard = false
+        arrives(w, sos)
+        pass(90)
+        w.heard = true
+        pass(5)
+        assertEquals("sos.start failed", w.receipts.last())
     }
 
     @Test fun `the answer stops the sound at once, and card and notification say what became of it`() = story { w ->

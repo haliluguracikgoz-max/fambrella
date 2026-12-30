@@ -1,5 +1,5 @@
 {
-  "mailSubject": "{reason, select, child {KIND IN GEFAHR} danger {GEFAHR} harassment {Beleidigung oder Belästigung} sexual {Sexuelle Inhalte} other {Etwas anderes}}: {kind, select, message {eine Nachricht} photo {ein Foto} other {eine Person}} wurde gemeldet",
+  "mailSubject": "{from, select, test {Test eines App-Stores, nichts zu tun: } other {}}{reason, select, child {KIND IN GEFAHR} danger {GEFAHR} harassment {Beleidigung oder Belästigung} sexual {Sexuelle Inhalte} other {Etwas anderes}}: {kind, select, message {eine Nachricht} photo {ein Foto} other {eine Person}} wurde gemeldet",
   "mailTitle": "{kind, select, message {Eine Nachricht} photo {Ein Foto} other {Eine Person}} wurde gemeldet",
   "mailReason": "Grund: {reason, select, child {Kind in Gefahr} danger {Gefahr} harassment {Beleidigung oder Belästigung} sexual {sexuelle Inhalte} other {etwas anderes}}. Bitte kümmere dich innerhalb von {hours, plural, one {# Stunde} other {# Stunden}} darum.",
   "mailHow": "Was gemeldet wurde, steht absichtlich nicht in dieser E-Mail. Lies es auf dem Server: node scripts/reports.ts show {id}",

@@ -5,17 +5,17 @@
     "coming": "Quem pede ajuda, quem está a caminho",
     "sharing": "Você escolhe quem vê você",
     "question": "“Tudo bem?”\nUm toque: “Estou bem”",
-    "timer": "Voltando a pé?\nAtive o temporizador",
+    "place": "“Cheguei”,\nsem precisar escrever",
     "chat": "Uma conversa só da família",
     "simple": "Botões grandes, para quem preferir"
   },
   "alt": {
-    "map": "Mapa com seis pessoas da família. Júlia está na biblioteca há 40 minutos, com 64 por cento de bateria.",
-    "sos": "Tela de emergência: um grande botão vermelho de SOS no centro e, abaixo dele, “SOS silencioso” e “Ligar para emergência”.",
+    "map": "Mapa com seis pessoas da família. Abaixo, uma linha por pessoa: Júlia está na biblioteca, Fábio está em movimento.",
+    "sos": "Tela de emergência: um grande botão vermelho de SOS no centro e, abaixo dele, “SOS silencioso” e “Chamada de emergência”.",
     "coming": "Mapa com Júlia, que precisa de ajuda, e os botões “Estou indo” e “Ligar”. Renata está a caminho e chega em 4 minutos.",
     "sharing": "Compartilhamento da localização: um interruptor ao lado de cada pessoa da família, com localização exata, aproximada ou desativada.",
     "question": "Tela cheia com a pergunta de Renata: “Tudo bem?” Abaixo, os botões “Estou bem” e “Preciso de ajuda”.",
-    "timer": "Temporizador de segurança: faltam 24 minutos. Sem um “Estou bem” até lá, as duas pessoas escolhidas recebem um alerta.",
+    "place": "A biblioteca, um círculo no mapa, com Júlia dentro. Abaixo, você marca de quem quer saber a chegada e a saída.",
     "chat": "Conversa da família com mensagens de texto, um áudio e respostas prontas, como “Estou a caminho”.",
     "simple": "Modo simples: “Estou bem”, “Ligar”, “Mensagens” e “Pedir ajuda”, cada botão da largura da tela."
   },
@@ -29,7 +29,6 @@
       "Antônio"
     ],
     "place": "Biblioteca",
-    "timer": "Voltando a pé",
     "chat": [
       "Hoje tem estrogonofe no jantar, quero todo mundo aqui",
       "Oba, com muita batata palha",

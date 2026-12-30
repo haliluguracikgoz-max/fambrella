@@ -15,7 +15,7 @@
   "ok": "Estoy bien",
   "help": "Necesito ayuda",
   "call": "Llamar",
-  "settle": "Hablamos y todo bien",
+  "settle": "Ya hablamos, todo bien",
   "okSent": "Ya les dijimos que estás bien.",
   "helpSent": "Ya avisamos a tus personas de confianza.",
   "settled": "{by} dice que habló con {name}",
@@ -45,7 +45,8 @@
   "notReached": "{name} aún no responde y su teléfono no tiene señal.",
   "notYourself": "Esta pregunta solo se la puedes hacer a otra persona.",
   "tooOften": "Ya preguntaste tres veces a {name} en la última hora. Espera un poco o llama.",
-  "needsHelp": "{name} necesita ayuda. En lugar de preguntar, abre la página del SOS.",
-  "hides": "{name} pide ayuda en silencio. No llames, no escribas, no preguntes.",
-  "tooOld": "Esta pregunta tiene más de un día."
+  "needsHelp": "{name} necesita ayuda. En lugar de preguntar, abre el SOS.",
+  "hides": "{name} pide ayuda en silencio. No llames a su teléfono, no escribas, no preguntes.",
+  "tooOld": "Esta pregunta tiene más de un día.",
+  "off": "Fambrella está desactivada en el teléfono de {name} y tu pregunta no llegará. Mejor llama."
 }

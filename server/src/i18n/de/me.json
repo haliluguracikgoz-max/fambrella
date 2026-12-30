@@ -1,4 +1,5 @@
 {
   "mainTitle": "Dein Hauptgerät wurde gewechselt",
-  "main": "Dein Standort kommt jetzt vom {model}. Wenn du das nicht warst, sieh dir deine Geräte an."
+  "main": "Dein Standort kommt jetzt vom {model}. Wenn du das nicht warst, sieh dir deine Geräte an.",
+  "ownsFamilies": "Du bist Hauptadmin einer Familie mit weiteren Mitgliedern. Übergib oder lösche sie zuerst."
 }

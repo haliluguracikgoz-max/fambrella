@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart' show Navigator;
 
+import '../features/family/family_samples.dart';
 import '../support/app.dart';
 
 /// Who is told first when something is wrong with Nermin.
@@ -82,7 +83,7 @@ void main() {
     app.server.answer(call, null);
     await show(tester, app);
     expect(
-      find.text('Kimse seçili değilse bütün aile haber alır'),
+      find.text('Kimse seçili değilse önce ailenin bir yetişkini haber alır'),
       findsOneWidget,
     );
     await tap(tester, 'Ayşe (sen)');
@@ -117,6 +118,45 @@ void main() {
       ..server.answer(call, null);
     await tap(tester, 'Kaydet');
     expect(find.byType(FbSheet), findsNothing);
+  });
+
+  testApp('whose app is off can stay, but it says so', (tester, app) async {
+    closeContactsOff(app, ['ayse', 'mehmet'], ['mehmet']);
+    await show(tester, app);
+    expect(inSheet('Fambrella telefonunda kapalı'), findsOneWidget);
+    expect(places(tester), [1, 2, 0, 0, 0]);
+    expect(
+      [
+        for (final mark in tester.widgetList<FbCheckMark>(
+          find.byType(FbCheckMark),
+        ))
+          if (mark.value) mark.isIdle,
+      ],
+      [false, true],
+      reason: 'green would say that Mehmet hears it',
+    );
+    const instead = 'Bu yüzden ailedeki diğer herkes haber alır';
+    expect(inSheet(instead), findsNothing);
+
+    // Now nobody is left who would hear it.
+    await tap(tester, 'Ayşe (sen)');
+    expect(places(tester), [0, 1, 0, 0, 0]);
+    expect(inSheet(instead), findsOneWidget);
+    expect(find.textContaining('Kimse seçili değilse'), findsNothing);
+    await tap(tester, 'Kemal');
+    expect(inSheet(instead), findsNothing);
+  });
+
+  testApp('when nobody at all would hear it, it says that', (
+    tester,
+    app,
+  ) async {
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(who: ['ayse', 'mehmet'], change: {'mehmet': appOffJson()}),
+    );
+    await show(tester, app, 'ayse');
+    expect(inSheet('Şu an kimse haber almaz'), findsOneWidget);
   });
 
   testApp('for myself it says "sen"', (tester, app) async {

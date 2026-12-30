@@ -4,6 +4,7 @@ import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
+import 'package:fambrella/core/ui/fb_page.dart';
 import 'package:fambrella/core/ui/fb_picture.dart';
 import 'package:fambrella/core/ui/fb_time.dart';
 import 'package:fambrella/core/ui/fb_whole_words.dart';
@@ -106,7 +107,8 @@ class _Delayed extends StatelessWidget {
   );
 }
 
-/// A calm full-page message: picture, one line, one explanation, one way on.
+/// A calm full-page message: picture, one line, one explanation, one way on. On a page
+/// without a title the line is the title.
 class FbMessage extends StatelessWidget {
   const FbMessage({
     required this.title,
@@ -130,8 +132,10 @@ class FbMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.type;
+    final isTitle = !FbTitleAbove.of(context);
     return FbPictureAbove.message(
       picture,
+      gap: isTitle ? 20 : 24,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -139,7 +143,7 @@ class FbMessage extends StatelessWidget {
             Icon(icon, size: 32, color: c.inkSoft),
             const SizedBox(height: 16),
           ],
-          FbTitle(title, style: t.heading, centered: true),
+          FbTitle(title, style: isTitle ? t.title : t.heading, centered: true),
           if (body != null) ...[
             const SizedBox(height: 6),
             FbWholeWords(
@@ -203,6 +207,7 @@ class FbErrorState extends StatelessWidget {
 class FbGone extends StatelessWidget {
   const FbGone({this.title, this.body, this.action, super.key});
 
+  /// Instead of our words for everything. Then it needs no second line.
   final String? title;
   final String? body;
   final Widget? action;
@@ -211,7 +216,7 @@ class FbGone extends StatelessWidget {
   Widget build(BuildContext context) => FbMessage(
     icon: FbIcons.umbrellaSimple,
     title: title ?? context.l10n.coreGoneTitle,
-    body: body ?? context.l10n.coreGoneBody,
+    body: body ?? (title == null ? context.l10n.coreGoneBody : null),
     action: action,
   );
 }

@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import { desc, eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 import { metresBetween } from '../../core/geo.ts';
 import type { Point } from '../../core/shapes.ts';
 import { plus } from '../../core/time.ts';
-import { notificationPrefs } from '../../db/schema/index.ts';
+import { notificationPrefs, positions } from '../../db/schema/index.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
-import { moved, record } from './testing/tracks.ts';
+import { moved, record, type Leg } from './testing/tracks.ts';
 import { drive, HOME, leave, lie, SCHOOL, toSchool, travel, walk } from './testing/travel.ts';
 
 const kit = await createKit();
@@ -270,6 +271,31 @@ describe('a school day', () => {
   });
 });
 
+describe('by car', () => {
+  const inCar = { measuresSec: 15 };
+  const toTheGate = drive(1780, 0);
+  const wait = (seconds: number): Leg => ({ wait: seconds, motion: 'vehicle' });
+
+  test('the family hears within two and a half minutes that somebody has parked', async () => {
+    const { ayse, zeynep } = await yilmaz();
+    await travel(kit, zeynep, [lie(60)]);
+    await travel(kit, zeynep, [toTheGate, wait(100)], inCar);
+    expect(titles(ayse)).toEqual(['Zeynep evden çıktı']);
+    // Nothing more is said: the phone lies in the parked car, or its battery is empty.
+    await kit.clock.advance('45s');
+    expect(titles(ayse)).toEqual(['Zeynep evden çıktı', 'Zeynep okula vardı']);
+  });
+
+  test('whoever lets somebody out and drives on has not arrived', async () => {
+    const { ayse, zeynep, places } = await yilmaz();
+    await travel(kit, zeynep, [lie(60)]);
+    await travel(kit, zeynep, [toTheGate, wait(90), drive(4000, 0), wait(900)], inCar);
+    expect(titles(ayse)).toEqual(['Zeynep evden çıktı']);
+    expect(await eventsOf(ayse, { placeId: places.school.id })).toEqual([]);
+    expect(await placeOf(ayse, zeynep)).toBeNull();
+  });
+});
+
 describe('what is not an arrival', () => {
   test('the bus past the school', async () => {
     const { ayse, zeynep, can } = await yilmaz();
@@ -362,6 +388,71 @@ describe('messages of the phone about a circle', () => {
     expect((await ayse.get('/place-events')).items).toMatchObject([{ kind: 'enter', at: at.toISOString() }]);
   });
 
+  describe.each([
+    ['with a position', true],
+    ['without one', false],
+  ])('after an hour offline, before everything that was recorded, %s', (_, hasPoint) => {
+    type Circle = Point & { id: string; radiusM: number };
+    /** The phone notices the edges on its way, and sends them first. */
+    const tellLater = async (who: TestMember, legs: Leg[], start: Point, circles: Circle[]) => {
+      await who.phone.offline();
+      const track = record(legs, { start, at: plus(kit.clock.now(), '1s') });
+      await kit.clock.advance('1h');
+      kit.clear();
+      await who.phone.online();
+      const events = circles.flatMap((circle) => {
+        const isIn = (fix: Point) => metresBetween(fix, circle) <= circle.radiusM;
+        return track.flatMap((fix, i) => {
+          const before = track[i - 1];
+          if (!before || isIn(before) === isIn(fix)) return [];
+          const kind: 'enter' | 'exit' = isIn(fix) ? 'enter' : 'exit';
+          return [{ placeId: circle.id, kind, at: fix.at, point: hasPoint ? fix : null }];
+        });
+      });
+      expect(events.length).toBeGreaterThan(0);
+      events.sort((a, b) => a.at.getTime() - b.at.getTime());
+      await who.phone.post('/geofence', { events });
+      await who.phone.post('/locations', { points: track, battery: null });
+      for (let i = 0; i < 3; i += 1) {
+        await kit.clock.advance('5m');
+        await who.phone.beat();
+      }
+    };
+
+    test('she has left once and never arrived again', async () => {
+      const { ayse, zeynep, places } = await yilmaz();
+      await travel(kit, zeynep, [lie(60), ...toSchool, lie(1800)]);
+      for (let i = 0; i < 2; i += 1) {
+        await kit.clock.advance('15m');
+        await zeynep.phone.beat();
+      }
+      await tellLater(zeynep, [lie(1500), walk(1200, 0), lie(600)], SCHOOL, [places.school]);
+      expect(titles(ayse)).toEqual(['Zeynep okuldan çıktı']);
+      expect(await eventsOf(ayse)).toEqual(['exit', 'enter', 'exit']);
+      expect(await placeOf(ayse, zeynep)).toBeNull();
+    });
+
+    test('she has arrived once', async () => {
+      const { ayse, zeynep, places } = await yilmaz();
+      await travel(kit, zeynep, [lie(900)]);
+      await tellLater(zeynep, [lie(300), ...toSchool, lie(1500)], HOME, [places.home, places.school]);
+      // The edges come one after the other, so with a position the first one is news of its own.
+      expect(titles(ayse)).toEqual([...(hasPoint ? ['Zeynep evden çıktı'] : []), 'Zeynep okula vardı']);
+      expect(await eventsOf(ayse)).toEqual(['enter', 'exit']);
+      expect(await placeOf(ayse, zeynep)).toMatchObject({ name: 'Okul' });
+    });
+
+    test('nobody hears of an arrival that is over', async () => {
+      const { ayse, zeynep, places } = await yilmaz();
+      await travel(kit, zeynep, [lie(900)]);
+      const legs = [...toSchool, lie(1200), walk(1200, 0), lie(300)];
+      await tellLater(zeynep, legs, HOME, [places.home, places.school]);
+      expect(titles(ayse).filter((title) => title.includes('vardı'))).toEqual([]);
+      expect((await eventsOf(ayse)).filter((kind: string) => kind === 'enter').length).toBeLessThanOrEqual(1);
+      expect(await placeOf(ayse, zeynep)).toBeNull();
+    });
+  });
+
   test('without a position it counts as long as the phone can be reached', async () => {
     const { ayse, zeynep, places } = await yilmaz();
     await zeynep.phone.at(outside);
@@ -380,6 +471,40 @@ describe('messages of the phone about a circle', () => {
     await cross(zeynep, places.school.id, 'enter', at);
     await kit.clock.advance('10m');
     expect(kit.pushes(ayse)).toEqual([]);
+  });
+
+  test('with a position that somebody else is just looking at, she does not arrive a second time', async () => {
+    const { ayse, mehmet, zeynep, places } = await yilmaz();
+    await travel(kit, zeynep, [lie(60), ...toSchool, lie(300)]);
+    // At rest the phone gives only signs of life, and with each of them her last position counts once more.
+    for (let i = 0; i < 4; i += 1) {
+      await kit.clock.advance('15m');
+      await zeynep.phone.beat();
+    }
+    expect(titles(ayse)).toEqual(['Zeynep evden çıktı', 'Zeynep okula vardı']);
+    kit.clear();
+
+    // Two messages at the same moment: the position is stored, and the other one is first to look at it.
+    await kit.clock.advance('1m');
+    const at = kit.clock.now();
+    const [last] = await kit.ctx.db
+      .select()
+      .from(positions)
+      .where(eq(positions.userId, zeynep.userId))
+      .orderBy(desc(positions.at))
+      .limit(1);
+    const { id: _, ...copy } = last!;
+    await kit.ctx.db
+      .insert(positions)
+      .values({ ...copy, at, receivedAt: at, ...moved(SCHOOL, 600, 0), motion: 'walking', source: 'moving' });
+    await cross(zeynep, places.school.id, 'exit', at, moved(SCHOOL, 600, 0));
+    await kit.clock.advance('1m');
+    await zeynep.phone.at(moved(SCHOOL, 700, 0), { motion: 'walking' });
+    await kit.clock.advance('5m');
+    for (const who of [ayse, mehmet]) {
+      expect(titles(who)).toEqual(['Zeynep okuldan çıktı']);
+      expect(await eventsOf(who, { placeId: places.school.id })).toEqual(['exit', 'enter']);
+    }
   });
 
   test('in the wrong order', async () => {

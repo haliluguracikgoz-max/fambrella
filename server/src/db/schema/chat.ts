@@ -70,6 +70,8 @@ export const messages = pgTable(
     /** Never twice the same in a conversation, so "read up to this moment" is exact. */
     sentAt: at('sent_at').notNull(),
     deletedAt: at('deleted_at'),
+    /** Not by its author but by us, after a report. */
+    removed: boolean('removed').notNull().default(false),
   },
   (t) => [
     uniqueIndex('messages_order_key').on(t.conversationId, t.sentAt.desc()),

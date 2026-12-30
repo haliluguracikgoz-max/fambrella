@@ -10,21 +10,34 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import online.fambrella.alert.AlertPart
 import online.fambrella.alert.R
+import online.fambrella.alert.Standing
 import online.fambrella.alert.own.SosActivity
+import online.fambrella.core.isSignedIn
 
 /** A tile in the quick settings, which also work on a locked phone. Its words are in the language of the app. */
 abstract class QuickTile internal constructor(private val word: Int) : TileService() {
     internal val scope = MainScope()
     internal val part by lazy { AlertPart.get(this) }
 
-    override fun onStartListening() = say(null)
+    override fun onStartListening() {
+        say(null)
+        // A process that has just been started learns the language and the state of this phone a moment later.
+        scope.launch {
+            part.core.awaitReady()
+            say(null)
+        }
+    }
+
+    /** Says so under the name. It can be touched all the same: perhaps the phone has not heard yet that it is on again. */
+    internal open val isOff get() = part.standing() == Standing.Off
 
     /** A word under the name, or none. [lit]: it has just done something. */
     internal fun say(more: String?, lit: Boolean = false) {
         val tile = qsTile ?: return
-        tile.label = part.core.localized(this).getString(word)
+        val texts = part.core.localized(this)
+        tile.label = texts.getString(word)
         tile.state = if (lit) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        if (Build.VERSION.SDK_INT >= 29) tile.subtitle = more
+        if (Build.VERSION.SDK_INT >= 29) tile.subtitle = more ?: if (isOff) texts.getString(R.string.fb_alert_off_word) else null
         tile.updateTile()
     }
 
@@ -56,15 +69,21 @@ class SilentSosTile : QuickTile(R.string.fb_alert_tile_silent) {
 
 /** "I'm OK" for the family. */
 class OkTile : QuickTile(R.string.fb_alert_ok) {
+    override val isOff get() = part.core.isSignedIn && !part.canSayOk()
+
     override fun onClick() {
         say(part.core.localized(this).getString(R.string.fb_alert_sos_sending))
         part.core.scope.launch {
-            val said = part.sayOk() ?: return@launch
+            val said = part.sayOk()
             scope.launch {
-                say(said, lit = true)
-                delay(SHOWN_MS)
+                if (said != null) {
+                    say(said.words, lit = said.told)
+                    delay(SHOWN_MS)
+                }
                 say(null)
             }
+            // A small tile has no room for words: when it lights up that says enough, everything else has to be said.
+            if (said?.told == false) part.toast(said.words)
         }
     }
 

@@ -59,7 +59,14 @@ internal data class SosRecord(
     data class Told(val kind: SosKind, val pointAt: Instant?, val found: Boolean, val smsTo: List<String>, val at: Moment)
 
     /** A family member the server has told about it, or tried to. */
-    data class Person(val memberId: String, val name: String, val phone: String?, val reach: Reach)
+    data class Person(
+        val memberId: String,
+        val name: String,
+        val phone: String?,
+        val reach: Reach,
+        /** When they said that they are coming. That may have waited for the internet, for up to an hour. */
+        val comingAt: Instant? = null,
+    )
 
     /** How it ended. */
     data class Ending(
@@ -150,6 +157,7 @@ internal data class SosRecord(
                     put("name", p.name)
                     put("phone", p.phone)
                     put("reach", p.reach.name)
+                    put("comingAt", p.comingAt?.toIso())
                 })
             }
         }
@@ -200,7 +208,10 @@ internal data class SosRecord(
                 alone = json.bool("alone") ?: false,
                 cutOff = json.bool("cutOff") ?: false,
                 people = json.objects("people").mapNotNull { p ->
-                    Person(p.text("memberId") ?: return@mapNotNull null, p.text("name").orEmpty(), p.text("phone"), one(p.text("reach"), Reach.Unreached))
+                    Person(
+                        p.text("memberId") ?: return@mapNotNull null, p.text("name").orEmpty(), p.text("phone"),
+                        one(p.text("reach"), Reach.Unreached), p.time("comingAt"),
+                    )
                 },
                 sms = json.objects("sms").mapNotNull { m ->
                     Sms(

@@ -1,5 +1,5 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Fails when something on the screen says that it can be tapped or held, but does not
@@ -63,11 +63,15 @@ bool _saysTouch(RenderBox box) => switch (box) {
   _ => false,
 };
 
-/// The middle first, then four points around it that also lie inside a circle.
+/// The middle first, then points around it that also lie inside a circle.
 const _points = [
   Offset.zero,
   Offset(0, -0.35),
   Offset(0, 0.35),
+  Offset(0, -0.2),
+  Offset(0, 0.2),
+  Offset(0, -0.1),
+  Offset(0, 0.1),
   Offset(-0.35, 0),
   Offset(0.35, 0),
 ];
@@ -83,17 +87,21 @@ String? _problemOf(WidgetTester tester, RenderBox box, Rect screen) {
 
   RenderObject? cover;
   var isReached = false;
+  final isNoToast = !_isInToast(box);
   for (final point in _points) {
     final at = visible.center.translate(
       point.dx * visible.width,
       point.dy * visible.height,
     );
+    if (!_isInDisc(at, area)) continue;
     final path = tester.hitTestOnBinding(at).path;
     if (_reaches(path, box)) {
       isReached = true;
       continue;
     }
     final front = path.map((e) => e.target).whereType<RenderObject>().first;
+    // It goes away by itself.
+    if (isNoToast && _isInToast(front)) return null;
     if (_covers(front, box)) {
       cover ??= front;
       continue;
@@ -103,11 +111,25 @@ String? _problemOf(WidgetTester tester, RenderBox box, Rect screen) {
         '${point == Offset.zero ? ', its middle' : ''}. It reaches\n'
         '  ${_creatorOf(front)}\n';
   }
-  if (isReached) return null;
+  // Without a cover only the corners of the box are in sight.
+  if (isReached || cover == null) return null;
   return '${_describe(box, area)}\n'
       '  is covered everywhere by\n'
-      '  ${_creatorOf(cover!)}\n';
+      '  ${_creatorOf(cover)}\n';
 }
+
+/// Whether a disc that fills [area] would feel a finger at [point]. When a page shows
+/// only a strip of a round button, the ends of the strip lie outside of it.
+bool _isInDisc(Offset point, Rect area) {
+  final off = point - area.center;
+  return Offset(off.dx / area.width, off.dy / area.height).distance <= 0.45;
+}
+
+bool _isInToast(RenderObject object) => switch (object.debugCreator) {
+  DebugCreator(:final element) =>
+    element.findAncestorWidgetOfExactType<SnackBar>() != null,
+  _ => false,
+};
 
 Rect _visiblePartOf(RenderBox box, Rect area) {
   var visible = area;

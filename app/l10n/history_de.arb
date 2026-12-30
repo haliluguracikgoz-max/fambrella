@@ -10,10 +10,10 @@
   "historyNight": "Nacht",
   "historyOnFoot": "{distance} zu Fuß",
   "historyByVehicle": "{distance} gefahren",
+  "historySwitchedOff": "Schutz ausgeschaltet",
   "historyNoRecord": "Keine Daten",
   "historyUnnamed": "Ort ohne Namen",
-  "historyPlus": "30 Tage mit Plus",
   "historyEmpty": "Keine Daten von diesem Tag",
-  "historyEmptyToday": "Heute noch keine Daten",
+  "historyEmptyToday": "Noch keine Daten",
   "historyEmptyBody": "Das Handy war aus, oder der Standort wurde nicht geteilt."
 }

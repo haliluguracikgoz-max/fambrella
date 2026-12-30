@@ -1,0 +1,13 @@
+{
+  "trialEnds": "Denemen bitiyor: {until}",
+  "subscriptionEnds": "Aboneliğin bitiyor: {until}",
+  "yearEnds": "Bir yılın doluyor: {until}",
+  "endingBody": "Sonra Fambrella bu telefonda kapanır. Ailen nerede olduğunu görmez, hatırlatmalar gelmez. SOS yine çalışır.",
+  "endingBodyClosed": "Sonra Fambrella bu telefonda kapanır. Ailen nerede olduğunu görmez, hatırlatmalar gelmez, SOS çalışmaz.",
+  "endedTitle": "Fambrella bu telefonda kapalı",
+  "endedBody": "Ailen nerede olduğunu görmüyor, hatırlatmalar gelmiyor. SOS yine çalışır. Abonelikle hepsi yeniden açılır.",
+  "endedBodyClosed": "Ailen nerede olduğunu görmüyor, hatırlatmalar gelmiyor, SOS çalışmıyor. Acil durumda acil yardım numarasını ara.",
+  "offTitle": "{name}: Fambrella kapalı",
+  "offBody": "Nerede olduğu görünmez, sorular ulaşmaz. SOS yine çalışır.",
+  "offBodyClosed": "Nerede olduğu görünmez, sorular ve SOS ulaşmaz."
+}

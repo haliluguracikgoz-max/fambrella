@@ -3,21 +3,16 @@ package online.fambrella.alert.health
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import androidx.core.app.NotificationCompat
 import java.time.LocalDate
 import java.util.Locale
 import online.fambrella.alert.BuildConfig
 import online.fambrella.alert.R
 import online.fambrella.alert.emergency.Dialler
 import online.fambrella.core.DeviceConfig
-import online.fambrella.core.FbChannel
 import online.fambrella.core.FbCoreApi
 
-/** The card for whoever finds this phone: what stands on it, in which language, and the quiet notification that opens it. */
+/** The card for whoever finds this phone: what stands on it, in which language. */
 internal class Health(private val app: Context, private val core: FbCoreApi, private val dialler: Dialler) {
-    /** What the notification was made from. */
-    private var shown: Any? = null
-
     /** Words in the language of the country the phone is in: they are for whoever helps, not for the owner. */
     fun texts(context: Context): Context {
         val locale = Locale.forLanguageTag(HelperLanguage.of(dialler.country()).let { if (it == "ar") "ar-u-nu-latn" else it })
@@ -38,39 +33,6 @@ internal class Health(private val app: Context, private val core: FbCoreApi, pri
         val face = summary.members.firstOrNull { it.memberId == summary.meId }?.face?.takeIf { it.photoUrl != null } ?: return null
         val letter = core.faces.cached(face.copy(photoUrl = null), sizePx)
         return core.faces.load(face, sizePx).takeUnless(letter::sameAs)
-    }
-
-    /**
-     * Puts up the notification, or takes it away. Whoever wipes it off an unlocked phone gets it back with the next
-     * settings from the server; for good it goes only with the switch in the app.
-     */
-    fun follow(config: DeviceConfig?) {
-        val texts = texts(app)
-        val now = config?.takeIf { page(it) != null }?.let { it.version to title(texts) }
-        if (now == shown && now != null) return
-        if (now != null || shown != Unit) put(texts.takeIf { now != null })
-        shown = now ?: Unit
-    }
-
-    private fun put(texts: Context?) {
-        if (texts == null) return core.notifier.cancel(TAG)
-        val builder = core.notifier.builder(FbChannel.Health)
-            .setContentTitle(title(texts))
-            .setContentText(texts.getString(R.string.fb_alert_health_hint))
-            .setContentIntent(HealthActivity.pending(app))
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setSortKey("z")
-            .setOngoing(true)
-            .setAutoCancel(false)
-            .setSilent(true)
-            .setShowWhen(false)
-            .setLocalOnly(true)
-        core.notifier.post(TAG, builder.build())
-    }
-
-    private companion object {
-        const val TAG = "health"
     }
 }
 

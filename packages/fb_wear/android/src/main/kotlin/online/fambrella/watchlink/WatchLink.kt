@@ -95,6 +95,10 @@ data class Summary(
     val emergencyNumber: String = "112",
     /** Added: false when nobody is signed in on the phone. Everything about the family is then left out. */
     val signedIn: Boolean = true,
+    /** Added: the licence is over, so Fambrella is off on the phone. Everything about the family is then left out. */
+    val off: Boolean = false,
+    /** Added: false only while [off], and only where an SOS from this phone and its watch would then reach nobody. */
+    val alarms: Boolean = true,
     val familyId: String? = null,
     val familyName: String? = null,
     val meId: String? = null,
@@ -121,6 +125,8 @@ data class Member(
     val lastSeenAt: String? = null,
     val battery: Battery? = null,
     val phone: String? = null,
+    /** Their licence is over: Fambrella is off on their phone. Then [state] is `paused` or `sos`. */
+    val off: Boolean = false,
 )
 
 @Serializable
@@ -208,17 +214,23 @@ data class NextDose(val doseId: String, val title: String, val at: String, val t
 
 // ---- watch to phone ----
 
+/*
+ * Added: `touchedAt` is when the wearer touched the glass for this, and stays the same when a message is sent again. It is
+ * missing when nobody did, as with the `seenToken` of an alert that was on the screen. Only a touch counts as a sign of
+ * life, and without one the phone does nothing with an [Ok] or with an answer that says that somebody is well.
+ */
+
 @Serializable
 data class Refresh(val requestId: String)
 
 @Serializable
-data class Ok(val requestId: String)
+data class Ok(val requestId: String, val touchedAt: String)
 
 @Serializable
-data class Ask(val requestId: String, val memberId: String)
+data class Ask(val requestId: String, val memberId: String, val touchedAt: String? = null)
 
 @Serializable
-data class Answer(val requestId: String, val token: String)
+data class Answer(val requestId: String, val token: String, val touchedAt: String? = null)
 
 /** May arrive long after [at], when the phone was away, and more than once with the same [id]. */
 @Serializable
@@ -245,11 +257,11 @@ enum class EndReason {
 }
 
 @Serializable
-data class SirenAnswer(val requestId: String, val token: String)
+data class SirenAnswer(val requestId: String, val token: String, val touchedAt: String)
 
 /** [link] is a path of the app (`fambrella://member/<id>?family=<id>`). Added: or `tel:<number>`, which opens the dialler. */
 @Serializable
-data class Open(val requestId: String, val link: String)
+data class Open(val requestId: String, val link: String, val touchedAt: String? = null)
 
 // ---- phone to watch ----
 

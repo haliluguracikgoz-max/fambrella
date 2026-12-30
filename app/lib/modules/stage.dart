@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/core/services.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
 import 'package:fambrella/domain/family/family.dart';
+import 'package:fambrella/domain/licence/licence.dart';
 import 'package:fambrella/domain/session/session.dart';
 import 'package:fambrella/modules/links.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,10 @@ enum AppStage {
 
   /// Signed in, but we do not know the families yet.
   opening,
+
+  /// Neither the trial nor the subscription lasts any longer. Open are the page that
+  /// sells, the way out with everything that belongs to it, and what helps in need.
+  closed,
   noFamily,
 
   /// In a family, but name and permissions are not done on this phone.
@@ -37,6 +43,7 @@ final stageProvider = Provider<AppStage>((ref) {
   }
   final memberships = (session as SignedIn).memberships;
   if (memberships == null) return AppStage.opening;
+  if (ref.watch(isClosedProvider)) return AppStage.closed;
   if (memberships.isEmpty) return AppStage.noFamily;
   if (!ref.watch(setupDoneProvider)) return AppStage.setup;
   return ref.watch(simpleModeProvider) ? AppStage.simple : AppStage.ready;
@@ -61,12 +68,17 @@ class SetupDone extends Notifier<bool> {
   }
 }
 
+/// An SOS works as long as the native side knows this phone, also when the sign-in has
+/// ended or the app has not finished opening.
+bool isEmergencyPage(String path) =>
+    path == Links.emergency ||
+    path.startsWith('${Links.emergency}/') ||
+    path.startsWith('/sos/');
+
 /// Where somebody has to go instead of [path], or null when [path] is fine.
 String? gate(AppStage stage, String path) {
   bool under(String root) => path == root || path.startsWith('$root/');
-  // An SOS works as long as the native side knows this phone, also when the sign-in has
-  // ended or the app has not finished opening.
-  if (under(Links.emergency) || under('/sos')) return null;
+  if (isEmergencyPage(path)) return null;
   final isInvite = under('/i');
   final isForOneMoreFamily = const {
     Links.newFamily,
@@ -86,11 +98,26 @@ String? gate(AppStage stage, String path) {
       return under(Links.signIn) ? null : Links.signIn;
     case AppStage.opening:
       return path == Links.opening ? null : Links.opening;
+    case AppStage.closed:
+      final fits =
+          under(Links.licence) ||
+          under(Links.settings) ||
+          under(Links.devices) ||
+          path == Links.family ||
+          under('/family/handover') ||
+          // Whoever has said yes may take it back at any time.
+          under(Links.healthConsent) ||
+          // What was running when it ended runs to its end. Nothing new begins.
+          path.startsWith('/checkins/') ||
+          path.startsWith('/timers/') ||
+          path.startsWith('/trips/');
+      return fits ? null : Links.licence;
     case AppStage.noFamily:
       final fits =
           under(Links.start) ||
           under(Links.settings) ||
           under(Links.devices) ||
+          under(Links.licence) ||
           isInvite;
       return fits ? null : Links.start;
     case AppStage.setup:
@@ -99,6 +126,7 @@ String? gate(AppStage stage, String path) {
           under(Links.start) ||
           under(Links.settings) ||
           under(Links.devices) ||
+          under(Links.licence) ||
           under(Links.locationDisclosure) ||
           under(Links.smsDisclosure) ||
           under(Links.inviteSomebody) ||
@@ -107,8 +135,32 @@ String? gate(AppStage stage, String path) {
           under('/timers');
       return fits ? null : Links.start;
     case AppStage.simple:
-      return isEntry || Links.isTab(path) ? Links.simple : null;
+      return isForOneMoreFamily ? null : _bigPageFor(path);
     case AppStage.ready:
-      return isEntry || path == Links.simple ? Links.home : null;
+      return isEntry || under(Links.simple) ? Links.home : null;
   }
+}
+
+/// The page of the big-button interface that stands for [path], or null when [path] is
+/// fine there. Everything without a big page of its own leads to the large tiles: nobody
+/// lands outside by accident, not even through a notification.
+String? _bigPageFor(String path) {
+  bool under(String root) => path == root || path.startsWith('$root/');
+  final isFine =
+      under(Links.simple) ||
+      // Somebody needs an answer, or the page asks before the phone does.
+      under('/checkins') ||
+      under('/timers') ||
+      under(Links.healthConsent) ||
+      under(Links.locationDisclosure) ||
+      under(Links.smsDisclosure) ||
+      // The message before the trial ends leads there.
+      under(Links.licence) ||
+      Links.inviteIn(path) != null;
+  if (isFine) return null;
+  if (under(Links.messages)) return '${Links.simple}$path';
+  if (under('/member')) return '${Links.simple}/call';
+  if (path == Links.health && FbBuild.health) return '${Links.simple}$path';
+  final isMedicine = under(Links.today) || under('/meds');
+  return isMedicine && FbBuild.health ? '${Links.simple}/meds' : Links.simple;
 }

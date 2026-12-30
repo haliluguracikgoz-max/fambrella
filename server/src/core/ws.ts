@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import type { Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
 import type { FeedEntry } from './feed.ts';
 import { identifyUser } from './identity.ts';
 import type { Sighting } from './positions.ts';
+import type { Licence } from './licence.ts';
 import type { Presence } from './presence.ts';
 import { Id } from './shapes.ts';
 import type { Peer, Socket } from './socket.ts';
@@ -24,13 +26,24 @@ export interface ScreenEvents {
   'share.changed': Record<never, never>;
   'feed.added': { entry: FeedEntry };
   'notification.added': { id: string };
-  'plan.changed': Record<never, never>;
+  'licence.changed': Licence;
 }
 /** Something that concerns a person and not one of their families. */
 export type PersonalEvent = {
   [T in keyof ScreenEvents]: { type: T; data: ScreenEvents[T] };
 }[keyof ScreenEvents];
 export type ScreenEvent = PersonalEvent & { familyId: string };
+
+declare module './neighbour.ts' {
+  interface NeighbourNews {
+    'screens.members': { memberIds: string[]; event: ScreenEvent; at: string };
+    'screens.person': { userId: string; event: PersonalEvent; at: string };
+    /** Something happened that was too long to be told: they connect anew and look at everything. */
+    'screens.again': { memberIds: string[] } | { userId: string };
+    'screens.follow': { userIds: string[] };
+    'screens.close': { sessionIds: string[] };
+  }
+}
 
 export interface Screens {
   /**
@@ -44,6 +57,8 @@ export interface Screens {
   follow(userIds: string[]): void;
   /** The people behind these sessions were signed out. */
   close(sessionIds: string[]): void;
+  /** Whether this person has the app in front of them somewhere right now. */
+  isOpen(userId: string): boolean;
 }
 
 export interface ScreenServer {
@@ -64,8 +79,8 @@ type ScreenFrame = z.output<typeof ScreenFrame>;
 
 const CLOSE = { internal: 1011, restart: 1012, unauthorized: 4401 } as const;
 
-/** What somebody who has left still hears about an SOS that is theirs. */
-const AFTER_LEAVING = ['sos.changed', 'presence.changed', 'location.updated'];
+/** What somebody who has left, or whose app is off, still hears about an SOS that is theirs. */
+const ABOUT_SOS = ['sos.changed', 'presence.changed', 'location.updated'];
 
 /** The map is visible: the phones it shows report this often, until a minute after the last word from the screen. */
 const WATCH = { intervalSec: 8, for: '60s' } as const;
@@ -79,8 +94,8 @@ interface Screen {
   sessionId: string;
   /** What it hears of. */
   memberIds: Set<string>;
-  /** Those of them that are over. */
-  left: Set<string>;
+  /** Those of them that are over, or for which their app is off. */
+  onlySos: Set<string>;
   /** Families whose map is visible. */
   watching: Set<string>;
 }
@@ -100,12 +115,13 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
 
   const followNow = async (userId: string): Promise<void> => {
     if (ofUser(userId).length === 0) return;
-    const active = (await ctx.access.memberships(userId)).map((member) => member.id);
-    const left = (await ctx.emergencies.stillIn(userId)).map((member) => member.id);
+    const active = await ctx.access.memberships(userId);
+    const left = await ctx.emergencies.stillIn(userId);
+    const idsOf = (some: Member[]) => some.map((member) => member.id);
     for (const screen of ofUser(userId)) {
       for (const memberId of screen.memberIds) unfollow(screen, memberId);
-      screen.memberIds = new Set([...active, ...left]);
-      screen.left = new Set(left);
+      screen.memberIds = new Set(idsOf([...active, ...left]));
+      screen.onlySos = new Set(idsOf([...active.filter((member) => member.offSince), ...left]));
       for (const memberId of screen.memberIds)
         byMember.set(memberId, (byMember.get(memberId) ?? new Set()).add(screen));
     }
@@ -124,7 +140,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
 
   const listening = (memberIds: string[], type: string): Screen[] =>
     memberIds.flatMap((id) =>
-      [...(byMember.get(id) ?? [])].filter((screen) => !screen.left.has(id) || AFTER_LEAVING.includes(type)),
+      [...(byMember.get(id) ?? [])].filter((screen) => !screen.onlySos.has(id) || ABOUT_SOS.includes(type)),
     );
 
   const send = (screen: Screen, frame: unknown) => {
@@ -132,7 +148,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
   };
   const tell = (
     receivers: Set<Screen>,
-    { type, familyId, at, data }: PersonalEvent & { familyId: string | null; at: Date },
+    { type, familyId, at, data }: PersonalEvent & { familyId: string | null; at: Date | string },
   ) => {
     if (receivers.size === 0) return;
     const text = JSON.stringify({ id: crypto.randomUUID(), type, familyId, at, data });
@@ -180,7 +196,8 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
       if (!user) return close(screen, CLOSE.unauthorized, 'unauthorized');
       Object.assign(screen, { authBy: null, userId: user.id, sessionId: user.sessionId });
       await follow(user.id);
-      return send(screen, { type: 'ready' });
+      send(screen, { type: 'ready' });
+      return ctx.bus.emit('screen.opened', { userId: user.id, deviceId: user.deviceId });
     }
     if (screen.authBy !== null) return close(screen, CLOSE.unauthorized, 'auth expected');
     switch (frame.type) {
@@ -188,44 +205,81 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
         // A family the person is not in is ignored, like everything we do not want to talk about.
         return watch(screen, frame.familyId, frame.on).catch(() => {});
       case 'typing':
+        if (await ctx.licence.isOff(screen.userId)) return;
         return ctx.bus.emit('screen.typing', { userId: screen.userId, conversationId: frame.conversationId });
       case 'ping':
         return send(screen, { type: 'pong' });
     }
   };
 
-  ctx.bus.on('member.joined', ({ userId }) => follow(userId));
-  ctx.bus.on('member.left', ({ userId }) => follow(userId));
+  const followAll = async (userIds: string[]) => {
+    for (const userId of new Set(userIds)) await follow(userId);
+  };
+  const followEverywhere = async (userIds: string[]) => {
+    await followAll(userIds);
+    await ctx.neighbour.tell('screens.follow', { userIds });
+  };
+  const closeAll = (some: Iterable<Screen>, code: number, reason: string) => {
+    for (const screen of some) close(screen, code, reason);
+  };
+  const closeSessions = (sessionIds: string[]) =>
+    closeAll(
+      [...screens].filter((screen) => sessionIds.includes(screen.sessionId)),
+      CLOSE.unauthorized,
+      'signed out',
+    );
+
+  ctx.bus.on('member.joined', ({ userId }) => followEverywhere([userId]));
+  ctx.bus.on('member.left', ({ userId }) => followEverywhere([userId]));
+
+  ctx.neighbour.on('screens.members', ({ memberIds, event, at }) =>
+    tell(new Set(listening(memberIds, event.type)), { ...event, at }),
+  );
+  ctx.neighbour.on('screens.person', ({ userId, event, at }) =>
+    tell(new Set(ofUser(userId)), { ...event, familyId: null, at }),
+  );
+  ctx.neighbour.on('screens.again', (whose) => {
+    const some = 'userId' in whose ? ofUser(whose.userId) : listening(whose.memberIds, 'sos.changed');
+    closeAll(new Set(some), CLOSE.restart, 'look again');
+  });
+  ctx.neighbour.on('screens.follow', ({ userIds }) => followAll(userIds));
+  ctx.neighbour.on('screens.close', ({ sessionIds }) => closeSessions(sessionIds));
 
   return {
     toMembers(memberIds, event) {
       const at = ctx.clock.now();
       // Also whoever listens now and no longer afterwards: that an SOS is over is the last thing they hear.
       const before = listening(memberIds, event.type);
-      void ctx.afterCommit(() =>
-        tell(new Set([...before, ...listening(memberIds, event.type)]), { ...event, at }),
-      );
+      void ctx.afterCommit(async () => {
+        tell(new Set([...before, ...listening(memberIds, event.type)]), { ...event, at });
+        const news = { memberIds, event, at: at.toISOString() };
+        if (!(await ctx.neighbour.tell('screens.members', news)))
+          await ctx.neighbour.tell('screens.again', { memberIds });
+      });
     },
 
     toPerson(userId, event) {
       const at = ctx.clock.now();
-      void ctx.afterCommit(() => tell(new Set(ofUser(userId)), { ...event, familyId: null, at }));
+      void ctx.afterCommit(async () => {
+        tell(new Set(ofUser(userId)), { ...event, familyId: null, at });
+        const news = { userId, event, at: at.toISOString() };
+        if (!(await ctx.neighbour.tell('screens.person', news)))
+          await ctx.neighbour.tell('screens.again', { userId });
+      });
     },
 
     follow(userIds) {
-      const all = async () => {
-        for (const userId of new Set(userIds)) await follow(userId);
-      };
-      ctx.background.add(ctx.afterCommit(all));
+      ctx.background.add(ctx.afterCommit(() => followEverywhere(userIds)));
     },
 
     close(sessionIds) {
-      void ctx.afterCommit(() => {
-        for (const screen of screens) {
-          if (sessionIds.includes(screen.sessionId)) close(screen, CLOSE.unauthorized, 'signed out');
-        }
+      void ctx.afterCommit(async () => {
+        closeSessions(sessionIds);
+        await ctx.neighbour.tell('screens.close', { sessionIds });
       });
     },
+
+    isOpen: (userId) => ofUser(userId).length > 0,
 
     accept(socket) {
       const screen: Screen = {
@@ -235,7 +289,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
         userId: '',
         sessionId: '',
         memberIds: new Set(),
-        left: new Set(),
+        onlySos: new Set(),
         watching: new Set(),
       };
       screens.add(screen);
@@ -274,7 +328,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
     },
     connected: () => screens.size,
     shutdown() {
-      for (const screen of screens) close(screen, CLOSE.restart, 'restart');
+      closeAll([...screens], CLOSE.restart, 'restart');
     },
   };
 }

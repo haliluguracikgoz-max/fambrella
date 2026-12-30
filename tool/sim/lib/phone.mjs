@@ -18,6 +18,12 @@ const EVEN_STOPPED = /^\/device\/(pause|sos|actions|ok|checkins|config)\b/;
 /** All that may arrive on a phone while somebody next to it must not notice the silent SOS. */
 const UNNOTICED = ['config.changed', 'live.start', 'live.end', 'sos.reach', 'cancel'];
 
+/** What holds on a phone that has just signed in and does not have its configuration yet: an SOS works at once. */
+const UNCONFIGURED = {
+  owner: { displayName: '' }, tracking: { movingIntervalSec: 45, movingDistanceM: 75 },
+  sos: { serverTimeoutMs: 8000, smsRecipients: [], silentSmsRecipients: [] },
+};
+
 const button = (label, token, id) => token && { id, label, kind: 'server', token };
 const dial = (label, phone) => phone && { label, kind: 'dial', phone };
 
@@ -58,6 +64,7 @@ export class Phone {
 
   envelopes = new Inbox(); //     each envelope once
   deliveries = []; //             every delivery, also repeated ones
+  said = []; //                   every position it has told of, once, however often it was sent
   rang = new Inbox(); //          reminders, each time they ring
   shown = new Map(); //           tag → envelope: the notifications on the lock screen
   alarms = new Inbox(); //        what sounded above silent mode and filled the screen
@@ -234,10 +241,13 @@ export class Phone {
     }
   }
 
-  /** For what the phone does by itself: nobody waits for it, so a refusal is only noted. */
+  /**
+   * For what the phone does by itself: nobody waits for it, so a refusal is only noted. That it is signed out is news and
+   * no refusal, and this is one way to learn it.
+   */
   #quietly(call) {
     return call.catch((error) => {
-      if (!(error instanceof NoAnswer)) this.refusals.push(error.message);
+      if (!(error instanceof NoAnswer || this.signedOut)) this.refusals.push(error.message);
     });
   }
 
@@ -388,7 +398,7 @@ export class Phone {
    */
   async #helpOrSos(call) {
     const button = new AbortController();
-    const late = setTimeout(() => button.abort(), this.config.sos.serverTimeoutMs);
+    const late = setTimeout(() => button.abort(), this.#settings.sos.serverTimeoutMs);
     const lost = new Promise((_, failed) => button.signal.addEventListener('abort', () => failed(new NoAnswer('too late'))));
     try {
       return await Promise.race([this.deliver('POST', '/device/actions', call, { giveUp: button.signal }), lost]);
@@ -451,19 +461,22 @@ export class Phone {
   }
 
   /** One position to the server, if this phone reports at all. */
-  async report({ source, at = this.iso(), anyway = false } = {}) {
+  async report({ source, at, anyway = false } = {}) {
     const allowed = !this.paused && (this.config?.tracking.enabled || this.live || this.emergency);
     if (!this.place || !(allowed || anyway)) return;
     const reason = this.emergency ? 'sos' : this.live ? 'live' : this.place.motion === 'still' ? 'still' : 'moving';
+    // The server sets the clock of the phone by some milliseconds now and then, but a later position is never older.
+    at ??= iso(Math.max(this.now(), (this.#lastReport?.at ?? 0) + 1));
     this.#lastReport = { ...this.place, at: Date.parse(at) };
     this.#points.push({ at, ...this.place, source: source ?? reason, mock: false });
+    keep(this.said, { at: Date.parse(at), ...this.place });
     await this.#flush();
   }
 
   /** While it is carried around: reports every 45 seconds or 75 metres, as the configuration says. At rest it is quiet. */
   async carry(spot, how) {
     this.put(spot, how);
-    const { movingIntervalSec, movingDistanceM } = this.config.tracking;
+    const { movingIntervalSec, movingDistanceM } = this.#settings.tracking;
     const last = this.#lastReport;
     const rests = last?.motion === 'still' && this.place.motion === 'still';
     const due = !last || distance(last, spot) >= movingDistanceM || (!rests && this.now() - last.at >= movingIntervalSec * 1000);
@@ -501,7 +514,10 @@ export class Phone {
   }
 
   #point(source) {
-    return this.place && { at: this.iso(), ...this.place, source, mock: false };
+    if (!this.place) return this.place;
+    const at = this.iso();
+    keep(this.said, { at: Date.parse(at), ...this.place });
+    return { at, ...this.place, source, mock: false };
   }
 
   #goLive(live) {
@@ -533,6 +549,10 @@ export class Phone {
 
   // ------------------------------------------------------------------------------------------------ SOS
 
+  get #settings() {
+    return this.config ?? UNCONFIGURED;
+  }
+
   get silent() {
     return this.emergency?.kind === 'silent';
   }
@@ -545,7 +565,7 @@ export class Phone {
     this.emergency = sos;
     if (this.stopped) this.link.open(); // for as long as it lasts
     await new Promise((done, failed) => {
-      const late = setTimeout(() => this.#textSos(sos).then(done), this.config.sos.serverTimeoutMs);
+      const late = setTimeout(() => this.#textSos(sos).then(done), this.#settings.sos.serverTimeoutMs);
       this.#tellSos(sos).then(() => done(clearTimeout(late)), (refused) => this.#textSos(sos).then(() => failed(refused)));
     });
     return sos;
@@ -596,11 +616,10 @@ export class Phone {
 
   /** An SMS to everybody who may know and has not had one yet. Then the server learns who got one. */
   async #textSos(sos, only = () => true) {
-    const { smsRecipients, silentSmsRecipients } = this.config.sos;
+    const { sos: { smsRecipients, silentSmsRecipients }, owner: { displayName } } = this.#settings;
     const open = (sos.kind === 'silent' ? silentSmsRecipients : smsRecipients)
       .filter(({ phone }) => !sos.texted.has(phone) && only(phone));
     if (!open.length) return;
-    const { displayName } = this.config.owner;
     const where = this.place ? `https://www.google.com/maps?q=${this.place.lat.toFixed(5)},${this.place.lng.toFixed(5)}` : '';
     for (const { name, phone } of open) {
       sos.texted.add(phone);

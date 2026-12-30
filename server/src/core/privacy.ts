@@ -1,4 +1,9 @@
-/** What a person may ask for by law: all their data, or none of it left. */
+import type { Duration } from './time.ts';
+
+/** So long the others can still read by name who has deleted their account. */
+export const FAREWELL: Duration = '7d';
+
+/** What a person may ask for by law: all their data, or none of it left. `docs/FEATURES.md` lists what stays. */
 export interface Privacy {
   /** Adds what this module knows about a person to the file they can download. */
   onExport(name: string, fn: (userId: string) => Promise<unknown>): void;

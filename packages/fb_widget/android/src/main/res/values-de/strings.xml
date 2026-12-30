@@ -13,16 +13,22 @@
     <string name="fb_widget_soon">Hier siehst du bald deine Familie</string>
     <string name="fb_widget_nobody_shares">Gerade teilt niemand den Standort</string>
 
+    <!-- The licence is over: Fambrella is off on this phone. The first two also stand under somebody else whose app is off. -->
+    <string name="fb_widget_closed">Fambrella ist aus</string>
+    <string name="fb_widget_closed_short">Aus</string>
+    <string name="fb_widget_unseen">Deine Familie sieht dich nicht</string>
+    <string name="fb_widget_open_again">Einschalten</string>
+
     <!-- Under a person: where, or what is wrong. The short one is used when the panel is narrow. -->
     <string name="fb_widget_on_map">Auf der Karte</string>
     <string name="fb_widget_unreachable">Nicht erreichbar</string>
     <string name="fb_widget_unreachable_short">Kein Signal</string>
     <string name="fb_widget_off">Handy aus</string>
-    <string name="fb_widget_off_short">Handy aus</string>
+    <string name="fb_widget_off_short">Aus</string>
     <string name="fb_widget_hidden">Standort aus</string>
     <string name="fb_widget_hidden_short">Kein Ort</string>
     <string name="fb_widget_paused">Schutz aus</string>
-    <string name="fb_widget_paused_short">Schutz aus</string>
+    <string name="fb_widget_paused_short">Aus</string>
     <string name="fb_widget_how_are_you">Alles gut?</string>
     <string name="fb_widget_battery">Akku\u00A0%1$s\u00A0%%</string>
     <string name="fb_widget_battery_short">%1$s\u00A0%%</string>

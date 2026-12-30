@@ -12,7 +12,7 @@
   "forElder": "{names}: {title}",
   "movedTitle": "{title}: yeni zaman",
   "newPlaceTitle": "{title}: yeni yer",
-  "removedTitle": "{title}: iptal",
+  "removedTitle": "{title}: takvimden silindi",
   "notYours": "Artık sende değil",
   "addedBy": "{name} ekledi",
   "changedBy": "{name} değiştirdi",

@@ -371,7 +371,13 @@ void main() {
       expect(after.keys, containsAll(<String>['P8', 'P10', 'P2']));
       expect(after.keys, isNot(contains('P7')), reason: 'the last pale one');
       for (final name in ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P8']) {
-        expect(after[name], before[name], reason: '$name does not move');
+        final moved = (after[name]! - before[name]!).distance;
+        expect(moved, lessThan(20), reason: '$name keeps the seat');
+      }
+      // The larger face has room of its own, so the tick next to it stays whole.
+      for (final MapEntry(key: name, value: at) in after.entries) {
+        if (name == 'P10') continue;
+        expect((after['P10']! - at).distance, greaterThan(48), reason: name);
       }
       final layers = [
         for (final element in find.byType(FbAvatar).evaluate())
@@ -487,5 +493,98 @@ void main() {
       expect(seen.where((side) => side != null && side < 200), isNotEmpty);
       expect(seen.last, isNull);
     });
+  });
+
+  group('a telephone number', () {
+    final phone = PhoneNumber.parse('+905550000001');
+
+    /// How many lines [words] take in a row of 260 with double text.
+    Future<int> linesOf(
+      WidgetTester tester,
+      String Function(FbFormat format) words, {
+      bool below = false,
+    }) async {
+      await pumpFb(
+        tester,
+        look: Look.trHuge,
+        (context) => Center(
+          child: SizedBox(
+            width: 260,
+            child: FbRow(
+              title: below ? 'Nurten' : words(context.format),
+              subtitle: below ? words(context.format) : null,
+            ),
+          ),
+        ),
+      );
+      final text = tester.renderObject<RenderParagraph>(
+        find.textContaining('+90'),
+      );
+      return {
+        for (final box in text.getBoxesForSelection(
+          TextSelection(
+            baseOffset: 0,
+            extentOffset: text.text.toPlainText().length,
+          ),
+        ))
+          box.top.round(),
+      }.length;
+    }
+
+    testWidgets('is one word, also in large text', (tester) async {
+      expect(await linesOf(tester, (format) => format.phone(phone)), 1);
+      expect(
+        await linesOf(tester, (format) => format.phone(phone), below: true),
+        1,
+      );
+    });
+
+    testWidgets('goes to the next line as a whole', (tester) async {
+      final lines = await linesOf(
+        tester,
+        (format) => 'Komşu · ${format.phone(phone)}',
+        below: true,
+      );
+      expect(lines, 2);
+    });
+  });
+
+  group('a small icon stands behind the name', () {
+    for (final (look, name, isLeft) in [
+      (Look.tr, 'Ayşe', false),
+      (Look.tr, 'عائشة', false),
+      (Look.ar, 'Ayşe', true),
+      (Look.ar, 'عائشة', true),
+    ]) {
+      testWidgets('$name, ${look.language.name}', (tester) async {
+        await pumpFb(
+          tester,
+          look: look,
+          (context) => Center(
+            child: Text.rich(
+              TextSpan(
+                text: context.format.isolate(name),
+                children: [fbIconSpan(context, FbIcons.pencilSimple)],
+              ),
+            ),
+          ),
+        );
+        final text = tester.renderObject<RenderParagraph>(
+          find.byType(RichText),
+        );
+        final words = text.text.toPlainText(includeSemanticsLabels: false);
+        double middleOf(int start, int length) => text
+            .getBoxesForSelection(
+              TextSelection(baseOffset: start, extentOffset: start + length),
+            )
+            .first
+            .toRect()
+            .center
+            .dx;
+        final icon = middleOf(words.length - 1, 1);
+        final first = middleOf(words.indexOf(name), name.length);
+        expect(icon < first, isLeft, reason: '$icon, $first');
+      });
+    }
   });
 }

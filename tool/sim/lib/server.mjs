@@ -21,7 +21,19 @@ export async function freePort() {
   return port;
 }
 
+/** Windows knows no polite way to end a program from outside, it would be gone at once. So the server gets a message. */
+const POLITE = process.platform === 'win32' ? ['--import', `data:text/javascript,process.once('message', (signal) => {
+  process.disconnect();
+  process.emit(signal);
+})`] : [];
+
 const answers = async (api) => (await fetch(`${api}/health`, { signal: AbortSignal.timeout(1000) }).catch(() => null))?.ok;
+
+/** For testers of the shops (core.md, "Review accounts"). The real codes stand only in the server's own settings. */
+export const REVIEWERS = {
+  play: { email: 'play@review.fambrella.online', code: '204816' },
+  buy: { email: 'play-buy@review.fambrella.online', code: '316408' },
+};
 
 /**
  * Starts it and comes back when it answers: `{ api, log, stop(), database, pid }`. `log` holds what it wrote, line by line.
@@ -45,6 +57,7 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
     MAIL_REPLY_TO: 'fambrella@example.com', // that is us: reports come here
     MAIL_DAILY_LIMIT: '1000000',
     MAIL_MONTHLY_LIMIT: '1000000',
+    REVIEW_ACCOUNTS: `${REVIEWERS.play.email}:${REVIEWERS.play.code},${REVIEWERS.buy.email}:${REVIEWERS.buy.code}:ended`,
     LOG_LEVEL: 'info',
     ...env,
   };
@@ -56,8 +69,8 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
   if (failed) throw new Error(`The tables of ${database} could not be made`);
 
   const log = [];
-  const child = spawn(process.execPath, ['src/main.ts'], {
-    cwd: FOLDER, env: settings, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
+  const child = spawn(process.execPath, [...POLITE, 'src/main.ts'], {
+    cwd: FOLDER, env: settings, stdio: ['ignore', 'pipe', 'pipe', ...(POLITE.length ? ['ipc'] : [])], windowsHide: true,
   });
   for (const stream of [child.stdout, child.stderr]) {
     let rest = '';
@@ -70,7 +83,8 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
 
   const stop = async () => {
     if (child.exitCode !== null || child.signalCode) return;
-    child.kill('SIGTERM');
+    if (child.connected) child.send('SIGTERM');
+    else child.kill('SIGTERM');
     await once(child, 'exit');
   };
   process.once('exit', () => child.kill());

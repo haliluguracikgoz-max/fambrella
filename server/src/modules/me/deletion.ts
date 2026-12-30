@@ -2,6 +2,7 @@ import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { families, members } from '../../db/schema/index.ts';
+import { handOver, heirOf } from '../families/roles.ts';
 
 /**
  * Everything about this person goes, and a family nobody else is in. A family with others needs somebody who looks
@@ -36,5 +37,20 @@ export async function deleteAccount(
     }
     for (const familyId of owned) await ctx.accounts.deleteFamily(familyId);
     await ctx.accounts.delete(userId);
+  });
+}
+
+/**
+ * By us, after a report, in the same way as if the person had deleted the account. A family of theirs goes on with
+ * whoever can look after it. Where nobody can, it goes with them, and everybody in it is told that no SOS arrives there.
+ */
+export async function closeAccount(ctx: Ctx, userId: string): Promise<void> {
+  await ctx.db.transaction(async () => {
+    for (const me of await ctx.access.memberships(userId)) {
+      if (me.role !== 'owner') continue;
+      const heir = heirOf(await ctx.access.family(me.familyId));
+      if (heir) await handOver(ctx, me, heir.id, { isChosen: false });
+    }
+    await deleteAccount(ctx, userId, { withFamilies: true });
   });
 }

@@ -50,6 +50,8 @@ class OutboxItem {
     this.file,
     this.attempts = 0,
     this.failed,
+    this.lasts,
+    this.asksWhenLate = false,
   });
 
   /// Made on this phone and sent as `id`, so that the server recognises a repetition.
@@ -61,29 +63,41 @@ class OutboxItem {
   final String path;
   final Json? body;
   final OutboxFile? file;
+
+  /// When it was said. Sent once more by the person, it is said anew.
   final DateTime createdAt;
   final int attempts;
 
-  /// The server refused it for good. Offer to try again or to discard.
+  /// The server refused it for good, or it is too late. Offer to try again or to discard.
   final String? failed;
 
+  /// For how long it is still true, see [Outbox.add].
+  final Duration? lasts;
+  final bool asksWhenLate;
+
   bool get isWaiting => failed == null;
+
+  bool isLate(DateTime now) =>
+      lasts != null && now.difference(createdAt) >= lasts!;
 
   OutboxItem copyWith({
     Json? body,
     int? attempts,
     String? Function()? failed,
+    DateTime? createdAt,
     bool withoutFile = false,
   }) => OutboxItem(
     id: id,
     queue: queue,
     method: method,
     path: path,
-    createdAt: createdAt,
+    createdAt: createdAt ?? this.createdAt,
     body: body ?? this.body,
     file: withoutFile ? null : file,
     attempts: attempts ?? this.attempts,
     failed: failed == null ? this.failed : failed(),
+    lasts: lasts,
+    asksWhenLate: asksWhenLate,
   );
 }
 
@@ -148,6 +162,12 @@ class Outbox extends ChangeNotifier {
 
   /// Saves the write and sends it as soon as possible. Returns when it is safe on
   /// this phone, not when it was sent.
+  ///
+  /// It may wait for weeks: without internet, or until somebody has a licence again. What
+  /// says how things are now needs [lasts], after which it is not sent any more. Then it
+  /// goes away without a word, or with [asksWhenLate] stays as [OutboxItem.failed] until
+  /// the person decides. Leave it out where the server knows what is over, or where it
+  /// stays true, like an item of a list.
   Future<OutboxItem> add({
     required String queue,
     required String method,
@@ -155,6 +175,8 @@ class Outbox extends ChangeNotifier {
     Json? body,
     OutboxFile? file,
     String? id,
+    Duration? lasts,
+    bool asksWhenLate = false,
   }) async {
     assert(!isForNow(method, path, body), 'Use ApiClient.sendNow for $path');
     final itemId = id ?? body?['id'] as String? ?? const Uuid().v4();
@@ -166,6 +188,8 @@ class Outbox extends ChangeNotifier {
       body: body,
       file: file,
       createdAt: clock.now(),
+      lasts: lasts,
+      asksWhenLate: asksWhenLate,
     );
     await _store.save(item);
     if (_disposed) return item;
@@ -175,11 +199,15 @@ class Outbox extends ChangeNotifier {
     return item;
   }
 
-  /// Sends a refused item once more.
+  /// Sends an item once more that was refused or is too late.
   Future<void> retry(String id) async {
     final index = _items.indexWhere((item) => item.id == id);
     if (index < 0) return;
-    final item = _items[index].copyWith(attempts: 0, failed: () => null);
+    final item = _items[index].copyWith(
+      attempts: 0,
+      failed: () => null,
+      createdAt: clock.now(),
+    );
     await _update(item);
     unawaited(_run(item.queue));
   }
@@ -222,6 +250,7 @@ class Outbox extends ChangeNotifier {
     _retries.remove(queue)?.cancel();
     try {
       while (!_disposed) {
+        await _dropLate(queue);
         final index = _items.indexWhere(
           (item) => item.queue == queue && item.isWaiting,
         );
@@ -230,6 +259,20 @@ class Outbox extends ChangeNotifier {
       }
     } finally {
       _busy.remove(queue);
+    }
+  }
+
+  Future<void> _dropLate(String queue) async {
+    final now = clock.now();
+    final late = _items.where(
+      (item) => item.queue == queue && item.isWaiting && item.isLate(now),
+    );
+    for (final item in late.toList()) {
+      if (item.asksWhenLate) {
+        await _refuse(item, const ApiError(ApiErrorCode.gone));
+      } else {
+        await _remove(item.id);
+      }
     }
   }
 
@@ -257,7 +300,9 @@ class Outbox extends ChangeNotifier {
       await _remove(item.id);
       return true;
     } on ApiError catch (e) {
-      if (e.isTemporary || e.code == ApiErrorCode.unauthorized) {
+      // Signed in again, or with a licence again, it is taken as it was written.
+      const later = {ApiErrorCode.unauthorized, ApiErrorCode.licenceRequired};
+      if (e.isTemporary || later.contains(e.code)) {
         await _update(item.copyWith(attempts: item.attempts + 1));
         _plan(item, e.retryAfter);
         return false;

@@ -18,7 +18,11 @@
   "yourRole": "{role, select, admin {Artık yöneticisin: üye davet edebilir, çıkarabilir ve rolleri değiştirebilirsin.} caregiver {Artık bakıcısın: herkesin ilaçlarını ve sağlık kartını görür, hatırlatmalarını düzenlersin.} other {Artık yetişkinsin: güvenlik ayarlarını, yakınlarını ve numaranı yalnızca sen değiştirebilirsin.}}",
   "@handedOver": "Title for the new owner. {name} is the one who was it until now.",
   "handedOver": "{name} aileyi sana devretti",
-  "youOwn": "Artık aile kurucusu sensin. Aileyi yalnızca sen devredebilir ya da silebilirsin.",
+  "youOwn": "Artık ana yönetici sensin. Aileyi yalnızca sen devredebilir ya da silebilirsin.",
+  "@ownerNow": "Title for the new owner when the one before is gone and has chosen nobody. It must not say that anybody did it.",
+  "ownerNow": "Artık bu ailenin ana yöneticisisin",
+  "@ownerMay": "Below ownerNow.",
+  "ownerMay": "Aileyi yalnızca sen devredebilir ya da silebilirsin.",
   "@changedPhone": "Title. {name} is the admin, the number is the reader's.",
   "changedPhone": "{name} telefon numaranı değiştirdi",
   "yourPhone": "Ailede artık bu numaran görünüyor: {phone}",
@@ -40,9 +44,9 @@
   "changedOutside": "{name} acil durum kişilerini değiştirdi",
   "nowOutside": "{count, plural, =0 {Artık acil durum kişin yok. İnternet yokken aile dışında kimseye SOS SMS’i gitmez.} other {Acil durum kişilerin artık: {names}}}",
   "@ownerStays": "The owner wants to leave the family.",
-  "ownerStays": "Aile kurucusu sensin. Ayrılmak için önce aileyi devret ya da sil.",
+  "ownerStays": "Ana yönetici sensin. Ayrılmak için önce aileyi devret ya da sil.",
   "@onlyHandOver": "Somebody tried to remove the owner or to give the owner another role.",
-  "onlyHandOver": "Aile kurucusu ancak aileyi devrederek değişir.",
+  "onlyHandOver": "Ana yönetici ancak aileyi devrederek değişir.",
   "@roleOfInvite": "An admin tried to change the role of somebody who has not joined yet.",
   "roleOfInvite": "Bu kişinin rolü davetinde yazıyor. Değiştirmek için daveti geri çekip yeniden davet et.",
   "@onlyThemselves": "An admin tried to turn somebody into an elder or a child, or a child wants to become an elder.",
@@ -50,5 +54,7 @@
   "@cannotOwn": "Handing over to a child, a caregiver or somebody who has not joined yet.",
   "cannotOwn": "Aile yalnızca katılmış bir yöneticiye, yetişkine ya da aile büyüğüne devredilebilir.",
   "@nameFirst": "Somebody without a name wants to found or join a family.",
-  "nameFirst": "Önce adını yaz. Ailen seni bu adla görecek."
+  "nameFirst": "Önce adını yaz. Ailen seni bu adla görecek.",
+  "@adultsFound": "Somebody of 13 to 17 wants to found a family. What they can do instead.",
+  "adultsFound": "Aileyi yalnızca 18 yaşını doldurmuş biri kurabilir. Bir yetişkin kursun, sonra seni davet etsin."
 }

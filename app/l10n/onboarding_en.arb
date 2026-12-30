@@ -13,12 +13,16 @@
   "onboardingHaveInvite": "I have an invitation",
   "onboardingNewTitle": "What do you call your family?",
   "onboardingNewHint": "Our crew",
+  "onboardingNewMinor": "Under 18? Ask an adult to invite you.",
+  "@onboardingNewMinor": {
+    "description": "One small line below the name of a new family. Only adults found one."
+  },
   "onboardingNewDone": "Start the family",
   "onboardingCodeTitle": "What is your invite code?",
   "onboardingCodeBody": "Six characters, written in the invitation.",
   "onboardingCodeQr": "If you have a QR code, point your phone’s camera at it and the invitation opens by itself.",
   "onboardingCodeGone": "This invitation is no longer valid. Ask for a new one.",
-  "onboardingGoneBody": "An invitation is for one person and lasts 48 hours. Ask whoever invited you for a new one.",
+  "onboardingGoneBody": "An invitation is for one person and lasts 48 hours. Ask for a new one.",
   "onboardingAccept": "Accept",
   "onboardingDecline": "I don’t want to join",
   "onboardingAlreadyIn": "You are already in this family",
@@ -55,8 +59,7 @@
   "onboardingLocationSos": "In an emergency?",
   "onboardingLocationSosAnswer": "During an SOS your whole family sees where you are, during a silent SOS only the people you choose for it, and your emergency contacts may get it by text message. On a trip the people you choose see it, and when your safety timer runs out, the people we alert.",
   "onboardingLocationKept": "How long is it kept?",
-  "onboardingLocationKeptAnswer": "It travels encrypted to our server and is deleted after 48 hours. Only your latest position stays until there is a newer one, for 30 days at most. We don’t sell it or use it for ads.",
-  "onboardingLocationKeptPlus": "It travels encrypted to our server and is deleted after 48 hours, with Fambrella Plus after 30 days. Only your latest position stays until there is a newer one, for 30 days at most. We don’t sell it or use it for ads.",
+  "onboardingLocationKeptAnswer": "It travels encrypted to our server and is deleted after 30 days. Positions during an SOS, and the times you came to or left places like home or school, stay for 90 days. We don’t sell any of it or use it for ads.",
   "onboardingLocationStop": "You can stop this at any time under Protection status.",
   "onboardingLocationLast": "One last step: on the next page choose {choice}, so it also works while the phone is in your pocket.",
   "onboardingLocationOpen": "Open settings",
@@ -81,6 +84,19 @@
   "onboardingWorksAlarms": "SOS and siren work on this phone.",
   "onboardingWorksLocation": "You can send an SOS from this phone, and your location works too.",
   "onboardingWorksSos": "You can send an SOS from this phone at any time.",
+  "onboardingWorksAlone": "As soon as somebody joins, your SOS reaches them.",
+  "@onboardingWorksAlone": {
+    "description": "On the last page of the first minutes, while nobody else is in the family. Instead of \"SOS and siren work on this phone\": nobody would hear it yet."
+  },
+  "onboardingSeenWhileOpen": "Your family sees where you are only while the app is open.",
+  "@onboardingSeenWhileOpen": {
+    "description": "Stands as a second sentence behind \"SOS and siren work on this phone.\" when somebody has not allowed the position at any time."
+  },
+  "onboardingTrial": "Free until {date}. No card is needed.",
+  "@onboardingTrial": {
+    "description": "On the last page of the first minutes. The date is the last of the seven free days: \"January 5\".",
+    "placeholders": { "date": { "type": "String" } }
+  },
   "onboardingEnter": "Go to my family",
   "onboardingAllow": "Allow",
   "onboardingLacksNotifications": "Notifications",

@@ -20,9 +20,11 @@ import online.fambrella.core.Reach
 import online.fambrella.core.SosEnd
 import online.fambrella.core.SosKind
 import online.fambrella.core.bool
+import online.fambrella.core.obj
 import online.fambrella.core.objects
 import online.fambrella.core.text
 import online.fambrella.core.texts
+import online.fambrella.core.time
 import online.fambrella.core.toIso
 
 /**
@@ -329,7 +331,7 @@ internal object SosPlan {
                 tooEarly -> return@mapNotNull null
                 else -> Reach.Unreached
             }
-            SosRecord.Person(id, setup.name(id), setup.phone(id), reach)
+            SosRecord.Person(id, setup.name(id), setup.phone(id), reach, response.time("comingAt"))
         }
         return r.copy(
             // The emergency may have begun on another device of the person. Then it keeps the name it has there.
@@ -349,7 +351,7 @@ internal object SosPlan {
     fun reached(r: SosRecord, data: JsonObject, setup: SosSetup, now: Moment): SosRecord {
         if (!r.isCalled(data.text("sosId")) || r.over) return r
         fun people(key: String, reach: Reach) =
-            data.texts(key).map { SosRecord.Person(it, setup.name(it), setup.phone(it), reach) }
+            data.texts(key).map { SosRecord.Person(it, setup.name(it), setup.phone(it), reach, data.obj("comingAt")?.time(it)) }
         val unreached = data.objects("unreached").mapNotNull { p ->
             val id = p.text("memberId") ?: return@mapNotNull null
             SosRecord.Person(id, p.text("name") ?: setup.name(id), p.text("phone") ?: setup.phone(id), Reach.Unreached)
@@ -392,11 +394,14 @@ internal object SosPlan {
 
     /**
      * This phone is signed out in the middle of it, perhaps by the very person it is about. Everybody on the list gets
-     * a message now, because the list goes with the account.
+     * a message now, because the list goes with the account. When it is over already, nobody is left to tell the server.
      */
-    fun cutOff(r: SosRecord, setup: SosSetup, now: Moment): SosRecord = if (r.over || r.cutOff) r else
-        r.copy(cutOff = true, accepted = null, people = emptyList())
+    fun cutOff(r: SosRecord, setup: SosSetup, now: Moment): SosRecord = when {
+        r.cutOff -> r
+        r.ending != null -> r.copy(cutOff = true, ending = r.ending.copy(told = true))
+        else -> r.copy(cutOff = true, accepted = null, people = emptyList())
             .with(setup.recipients(r.kind).map { sms(r, setup, it.phone, it.name, null, now) })
+    }
 
     /**
      * The server says that it is over; [said] holds `reason` and `endedBy`. Unless it was the person on another device,
@@ -423,6 +428,7 @@ internal object SosPlan {
                     name = p.name.ifBlank { before.name },
                     phone = p.phone ?: before.phone,
                     reach = maxOf(before.reach, p.reach),
+                    comingAt = p.comingAt ?: before.comingAt,
                 )
             }
         }

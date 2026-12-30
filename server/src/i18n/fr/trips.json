@@ -28,7 +28,7 @@
   "stillToGo": "{place}, encore {way}",
   "metres": "{n, number} m",
   "kilometres": "{n, number} km",
-  "closed": "Trajet arrêté à {time}, sans arrivée constatée",
+  "closed": "Trajet arrêté à {time} : nous n’avons pas vu l’arrivée",
   "seenBy": "Trajet visible par {names}",
   "people": "{count, plural, one {# personne} other {# personnes}}",
   "untilHome": "Jusqu’à la maison",
@@ -41,5 +41,6 @@
   "youArrived": "Vous êtes à destination",
   "theyKnow": "{count, plural, one {{names} le sait} other {{names} le savent}}",
   "youClosed": "Trajet arrêté",
-  "theyKnowNoArrival": "{count, plural, one {Nous n’avons pas vu votre arrivée, {names} le sait} other {Nous n’avons pas vu votre arrivée, {names} le savent}}"
+  "theyKnowNoArrival": "{count, plural, one {Nous n’avons pas vu votre arrivée, {names} le sait} other {Nous n’avons pas vu votre arrivée, {names} le savent}}",
+  "followerOff": "Fambrella est désactivé chez {name}. Choisissez une autre personne."
 }

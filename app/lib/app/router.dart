@@ -10,19 +10,28 @@ import 'package:flutter/widgets.dart';
 /// All addresses of the app: the tabs, and above them the pages of every feature.
 final routerProvider = Provider<GoRouter>((ref) {
   final modules = ref.watch(featureModulesProvider);
+  final zone = ref.watch(appZoneProvider);
   final stage = ValueNotifier(ref.read(stageProvider));
-  ref.listen(stageProvider, (_, now) => stage.value = now);
 
   final router = GoRouter(
     initialLocation: Links.home,
     refreshListenable: stage,
-    redirect: (_, state) => gate(ref.read(stageProvider), state.uri.path),
+    redirect: (_, state) =>
+        zone.run(() => gate(ref.read(stageProvider), state.uri.path)),
     // An address nobody knows, for example from an old notification.
     errorBuilder: (_, _) => const GonePage(),
     routes: [
       GoRoute(path: Links.opening, builder: (_, _) => const OpeningScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => AppShell(shell: shell),
+        // After the first minutes home appears softly below the umbrella that is already
+        // there.
+        pageBuilder: (_, state, shell) => CustomTransitionPage(
+          key: state.pageKey,
+          transitionDuration: FbMotion.fast,
+          transitionsBuilder: (_, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+          child: AppShell(shell: shell),
+        ),
         branches: [
           for (final tab in FbTab.values)
             StatefulShellBranch(routes: [_rootOf(tab, modules)]),
@@ -31,9 +40,30 @@ final routerProvider = Provider<GoRouter>((ref) {
       for (final module in modules) ...module.routes,
     ],
   );
-  ref
-    ..onDispose(router.dispose)
-    ..onDispose(stage.dispose);
+  // Nobody is taken away from an emergency because the licence or the sign-in ends, least
+  // of all from a silent one. What lies below its page is looked at when they leave it.
+  var isOver = false;
+  void look() {
+    if (isOver || isEmergencyPage(_pathOf(router))) return;
+    stage.value = ref.read(stageProvider);
+  }
+
+  // Android's back tells the router only with the next frame which page it has left. Asked
+  // before that, the router would open the emergency again.
+  void lookSoon() => scheduleMicrotask(() {
+    if (isOver || stage.value == ref.read(stageProvider)) return;
+    final pages = router.routerDelegate.currentConfiguration;
+    if (pages.isEmpty || isEmergencyPage(_pathOf(router))) return;
+    router.restore(pages);
+    look();
+  });
+  ref.listen(stageProvider, (_, _) => look());
+  router.routerDelegate.addListener(lookSoon);
+  ref.onDispose(() {
+    isOver = true;
+    router.dispose();
+    stage.dispose();
+  });
   return router;
 });
 
@@ -56,12 +86,12 @@ class CurrentPath extends Notifier<String> {
     });
     return _pathOf(router);
   }
-
-  static String _pathOf(GoRouter router) =>
-      router.routerDelegate.currentConfiguration.isEmpty
-      ? ''
-      : router.state.uri.path;
 }
+
+String _pathOf(GoRouter router) =>
+    router.routerDelegate.currentConfiguration.isEmpty
+    ? ''
+    : router.state.uri.path;
 
 GoRoute _rootOf(FbTab tab, List<FeatureModule> modules) {
   if (tab == FbTab.menu) {

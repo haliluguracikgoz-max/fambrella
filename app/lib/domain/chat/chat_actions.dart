@@ -18,14 +18,16 @@ class ChatActions {
   Outbox get _outbox => _ref.read(outboxProvider);
   String get _family => _ref.read(familyPathProvider);
 
-  Future<void> write(String to, String text, {bool quick = false}) =>
+  /// Answers with the id of the message, as soon as the phone has kept it.
+  Future<String> write(String to, String text, {bool quick = false}) =>
       _send(to, {
         'id': const Uuid().v4(),
         'kind': (quick ? MessageKind.quick : MessageKind.text).wire,
         'body': text,
       });
 
-  Future<void> speak(String to, Recording recording) => _send(
+  /// Like [write].
+  Future<String> speak(String to, Recording recording) => _send(
     to,
     {
       'id': recording.id,
@@ -39,13 +41,18 @@ class ChatActions {
     ),
   );
 
-  Future<void> _send(String to, Json body, {OutboxFile? file}) => _outbox.add(
-    queue: queueOf(to),
-    method: 'POST',
-    path: '${conversationPath(_family, to)}/messages',
-    body: body,
-    file: file,
-  );
+  Future<String> _send(String to, Json body, {OutboxFile? file}) async {
+    final item = await _outbox.add(
+      queue: queueOf(to),
+      method: 'POST',
+      path: '${conversationPath(_family, to)}/messages',
+      body: body,
+      file: file,
+      lasts: UnsentMessage.lasts,
+      asksWhenLate: true,
+    );
+    return item.id;
+  }
 
   Future<void> retry(UnsentMessage message) => _outbox.retry(message.id);
 

@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.ImageView
@@ -53,8 +54,9 @@ internal class SosPageView(
     }
 
     /**
-     * How much room everything takes. [still]: a line under the title and two under the disc have their place also while
-     * there is nothing to say, so that the disc and the faces stand still when there is.
+     * How much room everything takes. [still]: a line under the title, two under the disc and a second button have their
+     * place also while they are not there, so that the disc and the faces stand still when they come. The finger of
+     * whoever has just held the button still lies on it.
      */
     private class Fit(val disc: Float, val letters: Float, val button: Float, val still: Boolean = false)
 
@@ -73,6 +75,11 @@ internal class SosPageView(
     private var chosen: String? = null
     private var scale = 1f
     private var still = true
+
+    /** Where the middle of the disc is, and how far from it everything around it still is drawn. */
+    private var centre = 0f
+    private var laidIn: Any? = null
+    private var glide: ValueAnimator? = null
 
     /** Status bar and navigation bar. */
     var insetTop = 0
@@ -223,7 +230,7 @@ internal class SosPageView(
             look.fitWords(it, room)
             it.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.EXACTLY), any)
         }
-        return top() + words() + look.px(8f) + above() + disc.radius + below() + look.px(16f) + foot() <= height
+        return top() + words() + look.px(8f) + above() + disc.radius + below() + look.px(16f) + kept() <= height
     }
 
     /** Whoever comes is larger, as far as the neighbours leave room for it. */
@@ -252,7 +259,11 @@ internal class SosPageView(
         return max(said, if (still) 2 * note.lineHeight + look.px(28f * scale) else 0)
     }
 
+    /** From the first button to the lower edge. */
     private fun foot(): Int = buttons.sumOf { it.measuredHeight + look.px(12f) } - look.px(12f) + max(look.px(36f), insetBottom + look.px(12f))
+
+    /** What the picture leaves free for buttons. */
+    private fun kept(): Int = foot() + if (still && buttons.size == 1) buttons[0].measuredHeight + look.px(12f) else 0
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val width = r - l
@@ -275,14 +286,36 @@ internal class SosPageView(
 
         // Five parts of what is free above the picture and three below it, for the thumb.
         val from = top() + words()
-        val free = height - foot() - from - 2 * disc.radius - below()
-        val centre = max(from + free * 5 / 8 + disc.radius, from + look.px(8f) + above())
+        val free = height - kept() - from - 2 * disc.radius - below()
+        val before = centre
+        centre = max(from + free * 5 / 8 + disc.radius, from + look.px(8f) + above())
         put(disc, middle, centre - disc.measuredHeight / 2f)
         val under = centre + disc.radius
         put(note, middle, under + look.px(28f * scale))
         put(chip, middle, under + look.px(20f))
         arc(middle, centre) { view, x, top -> put(view, x, top) }
+
+        // A third button moves the picture up once. On a page that has just opened or was turned nothing glides.
+        val room = listOf(width, height, insetTop, insetBottom)
+        if (room == laidIn && before != centre) glide(before - centre)
+        laidIn = room
     }
+
+    /** Lets the picture come to its new place from [by] pixels away. */
+    private fun glide(by: Float) {
+        val from = by + disc.translationY
+        glide?.cancel()
+        if (!ValueAnimator.areAnimatorsEnabled()) return moved(0f)
+        glide = ValueAnimator.ofFloat(from, 0f).apply {
+            duration = 200
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { moved(it.animatedValue as Float) }
+            start()
+        }
+        moved(from)
+    }
+
+    private fun moved(by: Float) = (faces.values + listOf(disc, more, note, chip)).forEach { it.translationY = by }
 
     /** Places the faces above the disc, from the side where reading begins. */
     private fun arc(middle: Float, centre: Float, put: (View, Float, Float) -> Unit) {

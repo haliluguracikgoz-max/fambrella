@@ -72,13 +72,18 @@ class FakeServer implements HttpClientAdapter {
     answer('GET /me', {
       'user': userJson(),
       'memberships': [membershipJson()],
+      'licence': licenceJson(),
     });
+    answer('GET /me/licence', licenceJson());
+    answer('POST /me/licence/refresh', licenceJson());
     answer('PATCH /me', userJson());
     answer('GET $familyPath', familyJson());
     answer('GET $familyPath/locations', locationsJson());
     answer('GET $familyPath/shares', sharesJson());
     answer('GET $familyPath/places', placesJson());
     answer('GET $familyPath/checkins', listToJson(const []));
+    answer('GET $familyPath/timers', listToJson(const []));
+    answer('GET $familyPath/trips', listToJson(const []));
     answer('GET /me/devices', devicesJson());
     answer('POST /auth/otp', null);
     answer('POST /auth/verify', sessionJson());
@@ -107,6 +112,13 @@ class FakeServer implements HttpClientAdapter {
   void answer(String call, Object? json) => on(call, (_) => json);
 
   void on(String call, FakeAnswer answer) => _answers[call] = answer;
+
+  /// From now on it knows nothing below [path] any more, like a family for whoever was
+  /// removed from it.
+  void forget(String path) => _answers.removeWhere((call, _) {
+    final known = call.split(' ').last;
+    return known == path || known.startsWith('$path/');
+  });
 
   /// All calls of one kind, for checks.
   List<FakeRequest> called(String call) => [

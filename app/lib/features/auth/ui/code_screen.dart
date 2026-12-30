@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fambrella/features/auth/data/sign_in.dart';
-import 'package:fambrella/features/auth/ui/linked_text.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -161,6 +160,16 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
   static String _sentence(String text) =>
       RegExp(r'[.!?…؟]$').hasMatch(text) ? text : '$text.';
 
+  /// The words for a server that is slow or in trouble end with "try again", and so does
+  /// the line.
+  static String _whatHappened(ApiError problem, L10n l10n) =>
+      switch (problem.code) {
+        ApiErrorCode.timeout ||
+        ApiErrorCode.internal ||
+        ApiErrorCode.mailUnavailable => l10n.coreErrorTitle,
+        _ => problem.text(l10n),
+      };
+
   /// Below the boxes stands one thing at a time: what went wrong, then patience, then
   /// what helps.
   Widget _line(BuildContext context, SentCode sent) {
@@ -169,7 +178,7 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
     if (_problem case final problem?) {
       final canTryAgain = _code.text.length == 6;
       return LinkedLine(
-        l10n.authCodeProblem(problem: _sentence(problem.text(l10n))),
+        l10n.authCodeProblem(problem: _sentence(_whatHappened(problem, l10n))),
         links: {'retry': canTryAgain ? () => _enter(_code.text) : _sendAgain},
       );
     }

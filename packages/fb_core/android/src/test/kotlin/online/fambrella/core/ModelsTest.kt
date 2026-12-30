@@ -50,6 +50,16 @@ class ModelsTest {
     }
 
     @Test
+    fun `only a clear word of the server switches the phone off`() {
+        fun read(more: String) = DeviceConfig.parse(parseJsonObject("""{"version":1$more}"""))!!.run { off to alarms }
+        assertEquals(false to true, read(""))
+        assertEquals(false to true, read(""","off":null,"alarms":"no""""))
+        assertEquals(false to true, read(""","off":false,"alarms":false"""))
+        assertEquals(true to true, read(""","off":true"""))
+        assertEquals(true to false, read(""","off":true,"alarms":false"""))
+    }
+
+    @Test
     fun `something else is no configuration`() {
         assertNull(DeviceConfig.parse(parseJsonObject("""{"error":{"code":"internal"}}""")))
         assertNull(DeviceConfig.parse(null))

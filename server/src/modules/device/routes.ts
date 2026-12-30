@@ -55,21 +55,25 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
 
   await deviceRoutes(app, ctx, (routes) => {
     routes.get('/config', { schema: { response: { 200: DeviceConfig } } }, async ({ device }) => {
-      const config = await ctx.deviceConfig.build(device);
+      const config = await ctx.reading(() => ctx.deviceConfig.build(device));
       await ctx.phones.heard(device, { configVersion: config.version, configFetchedAt: ctx.clock.now() });
       return config;
     });
 
     routes.post('/heartbeat', { schema: { body: Heartbeat, response: { 200: Answer } } }, async (req) => {
       const { device, body } = req;
-      const { timezone, battery, lastActivityAt, ringer, protection, configVersion } = body;
+      const { timezone, battery, ringer, protection, configVersion } = body;
       const now = ctx.clock.now();
+      // Every sign of life repeats when the person last did something. A time that is still to come was written down
+      // while the clock of the phone was wrong: taken for now, it would say every time that somebody is there.
+      const used = body.lastActivityAt;
+      const lastActivityAt = used && phoneTime(used, now) === used ? used : null;
       await ctx.phones.heard(device, {
         protection,
         ...batteryNews(battery),
         ...(ringer && { ringer }),
         ...(configVersion !== null && { configVersion }),
-        ...(lastActivityAt && { lastActivityAt: phoneTime(lastActivityAt, now) }),
+        ...(lastActivityAt && { lastActivityAt }),
       });
       await ctx.phones.inTimezone(device, timezone);
       if (await ctx.phones.isMain(device)) {
@@ -94,7 +98,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
       if ((await ctx.phones.locating(userId)) !== deviceId) return;
       for (const { placeId, kind, at, point } of req.body.events) {
         await ctx.phones.once(req.device, `geofence:${placeId}:${at.toISOString()}`, async () => {
-          if (point) await ctx.positions.record(req.device, [point]);
+          if (point) await ctx.positions.record(req.device, [point], { ofCrossing: true });
           const when = phoneTime(at, ctx.clock.now());
           await ctx.bus.emit('device.geofence', { userId, deviceId, placeId, kind, at: when, point });
         });

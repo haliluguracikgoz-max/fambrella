@@ -5,7 +5,7 @@ import { AppError } from '../../core/errors.ts';
 import type { TextKey } from '../../core/i18n.ts';
 import { members, type Role } from '../../db/schema/index.ts';
 import { lockFamily } from './membership.ts';
-import { tellNewOwner, tellRole } from './messages.ts';
+import { tellHeir, tellNewOwner, tellRole } from './messages.ts';
 import { personIn, refreshPhones, refreshScreens, type Person } from './people.ts';
 
 const conflict = (key: TextKey) => new AppError('conflict', { text: { key } });
@@ -26,8 +26,22 @@ export function requireMayTurnInto(ctx: Ctx, me: Member, person: Person, role: R
 
 const MAY_OWN: Role[] = ['admin', 'adult', 'elder'];
 
-/** The family gets another owner, and the one who had it stays as an admin. */
-export async function handOver(ctx: Ctx, { userId, familyId }: Member, memberId: string): Promise<void> {
+/** Who takes over when the owner cannot choose: an admin before all others, and of two the one who came first. */
+export function heirOf<M extends Pick<Member, 'role' | 'joinedAt'>>(family: M[]): M | undefined {
+  const inOrder = family.toSorted((a, b) => a.joinedAt.getTime() - b.joinedAt.getTime());
+  return MAY_OWN.map((role) => inOrder.find((member) => member.role === role)).find(Boolean);
+}
+
+/**
+ * The family gets another owner, and the one who had it stays as an admin. `isChosen` is false when it is not the owner
+ * who hands it over, because their account ends without them, see `closeAccount`.
+ */
+export async function handOver(
+  ctx: Ctx,
+  { userId, familyId }: Member,
+  memberId: string,
+  { isChosen = true }: { isChosen?: boolean } = {},
+): Promise<void> {
   await ctx.db.transaction(async (tx) => {
     await lockFamily(ctx, familyId);
     const me = await ctx.access.membership(userId, familyId);
@@ -39,8 +53,11 @@ export async function handOver(ctx: Ctx, { userId, familyId }: Member, memberId:
     // In this order, because there is never more than one owner.
     await tx.update(members).set({ role: 'admin' }).where(eq(members.id, me.id));
     await tx.update(members).set({ role: 'owner' }).where(eq(members.id, heir.id));
+    await ctx.markers.set('role', me.id, 'admin');
+    await ctx.markers.set('role', heir.id, 'owner');
     await tellRole(ctx, me, heir.id, 'owner');
-    await tellNewOwner(ctx, me, heir.id);
+    if (isChosen) await tellNewOwner(ctx, me, heir.id);
+    else await tellHeir(ctx, await ctx.access.member(me, heir.id));
     await refreshScreens(ctx, familyId);
     await refreshPhones(ctx, familyId);
   });

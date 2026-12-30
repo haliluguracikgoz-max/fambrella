@@ -1,8 +1,10 @@
 import 'dart:math';
 
+import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:fambrella/core/api/api_client.dart';
+import 'package:fambrella/core/api/api_error.dart';
 import 'package:fambrella/core/outbox/outbox.dart';
 import 'package:fambrella/core/outbox/outbox_store.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -135,6 +137,7 @@ void main() {
     ('a restart of the server', FakeError(500, 'internal')),
     ('too many calls', FakeError(429, 'rate_limited')),
     ('an ended sign-in', FakeError(401, 'unauthorized')),
+    ('an ended licence', FakeError(402, 'licence_required')),
   ];
   for (final (what, problem) in problems) {
     test('survives $what', () {
@@ -240,5 +243,123 @@ void main() {
       ),
       throwsAssertionError,
     );
+  });
+
+  group('what has waited too long', () {
+    const day = Duration(hours: 24);
+
+    /// Writes three things without internet and comes back after [wait]: one that stays
+    /// true, one that goes away, and one that asks.
+    void after(
+      Duration wait,
+      void Function(FakeAsync time, Outbox outbox, List<OutboxResult> results)
+      then, {
+      bool restarts = false,
+    }) => fakeAsync((time) {
+      withClock(time.getClock(DateTime(2026, 12)), () {
+        server.isOffline = true;
+        var outbox = start()
+          ..add(
+            queue: 'lists',
+            method: 'POST',
+            path: '/chat',
+            body: {'id': 'milk'},
+          )
+          ..add(
+            queue: 'checkins',
+            method: 'POST',
+            path: '/chat',
+            body: {'id': 'ok'},
+            lasts: day,
+          )
+          ..add(
+            queue: 'chat',
+            method: 'POST',
+            path: '/chat',
+            body: {'id': 'fetch me'},
+            lasts: day,
+            asksWhenLate: true,
+          );
+        time.flushMicrotasks();
+        if (restarts) outbox.dispose();
+        time.elapse(wait);
+        server.isOffline = false;
+        if (restarts) outbox = start();
+        final results = <OutboxResult>[];
+        outbox.results.listen(results.add);
+        restarts ? outbox.load() : outbox.kick();
+        time.elapse(const Duration(seconds: 1));
+        then(time, outbox, results);
+        outbox.dispose();
+      });
+    });
+
+    test('within a day everything is sent', () {
+      after(const Duration(hours: 23), (_, outbox, _) {
+        expect(arrived, unorderedEquals(['milk', 'ok', 'fetch me']));
+        expect(outbox.items, isEmpty);
+      });
+    });
+
+    for (final restarts in [false, true]) {
+      test(
+        'is not sent by itself${restarts ? ', nor after a restart' : ''}',
+        () {
+          after(const Duration(days: 21), restarts: restarts, (
+            time,
+            outbox,
+            results,
+          ) {
+            expect(arrived, ['milk']);
+            final left = outbox.items.single;
+            expect(left.id, 'fetch me');
+            expect(left.failed, ApiErrorCode.gone.name);
+            expect(
+              [for (final result in results) result.item.id],
+              isNot(contains('ok')),
+              reason: 'nobody has to hear of it',
+            );
+
+            // The person says it once more, so it is as new as on the first day.
+            server.isOffline = true;
+            outbox.retry('fetch me');
+            time.elapse(const Duration(hours: 5));
+            expect(outbox.items.single.isWaiting, isTrue);
+            server.isOffline = false;
+            outbox.kick();
+            time.elapse(const Duration(seconds: 1));
+            expect(arrived, ['milk', 'fetch me']);
+            expect(outbox.items, isEmpty);
+          });
+        },
+      );
+    }
+
+    test('lets go what was written later', () {
+      fakeAsync((time) {
+        withClock(time.getClock(DateTime(2026, 12)), () {
+          server.isOffline = true;
+          final outbox = start();
+          Future<void> say(String id) => outbox.add(
+            queue: 'chat',
+            method: 'POST',
+            path: '/chat',
+            body: {'id': id},
+            lasts: day,
+            asksWhenLate: true,
+          );
+          say('yesterday');
+          time.elapse(const Duration(hours: 20));
+          say('today');
+          time.elapse(const Duration(hours: 10));
+          server.isOffline = false;
+          outbox.kick();
+          time.elapse(const Duration(seconds: 1));
+          expect(arrived, ['today']);
+          expect(outbox.items.single.id, 'yesterday');
+          outbox.dispose();
+        });
+      });
+    });
   });
 }

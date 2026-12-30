@@ -58,6 +58,10 @@ internal class Vitals(
     @Volatile
     private var toldAt: Long? = null
 
+    /** What was told then, and which question was open. */
+    @Volatile
+    private var told: Pair<ActivityKind, String?>? = null
+
     /** Sends one when the last one is a quarter of an hour old. [toleranceMs] is for good moments that come early. */
     suspend fun ifDue(toleranceMs: Long = 0) {
         if (isDue(toleranceMs)) turn.withLock { if (isDue(toleranceMs)) send() }
@@ -79,7 +83,7 @@ internal class Vitals(
             askedFor = true
         }
         host.note("sign of life", why)
-        val held = locks?.take("vitals")
+        val held = locks?.take()
         scope.launch {
             try {
                 turn.withLock {
@@ -97,11 +101,15 @@ internal class Vitals(
         if (!host.remember(at)) return
         val config = host.config() ?: return
         // Somebody is worried and looks at the screen right now.
-        val worried = config.summary?.question != null
+        val question = config.summary?.question?.checkinId
+        val worried = question != null
         if (!worried && !config.inactivityEnabled) return
         val gap = if (worried) WORRIED_GAP_MS else GAP_MS
-        toldAt?.let { if (elapsed() - it < gap) return }
+        // What was told before the question does not answer it, and a button says more than the touch that pressed it.
+        val isNews = (worried && told?.second != question) || (kind == ActivityKind.Answer && told?.first != kind)
+        if (!isNews) toldAt?.let { if (elapsed() - it < gap) return }
         toldAt = elapsed()
+        told = kind to question
         val body = buildJsonObject {
             put("at", at.toIso())
             put("kind", kind.id)
@@ -113,6 +121,7 @@ internal class Vitals(
     fun clear() {
         sentAt = null
         toldAt = null
+        told = null
     }
 
     private fun isDue(toleranceMs: Long) = sentAt.let { it == null || elapsed() - it >= PERIOD_MS - toleranceMs }
@@ -120,7 +129,7 @@ internal class Vitals(
     private suspend fun send() {
         withTimeoutOrNull(PREPARE_MS) { host.prepare() }
         // That may have lasted longer than the lock of whoever asked for this.
-        val held = locks?.take("vitals")
+        val held = locks?.take()
         try {
             val startedAt = elapsed()
             if (!host.send(host.facts()).ok) return

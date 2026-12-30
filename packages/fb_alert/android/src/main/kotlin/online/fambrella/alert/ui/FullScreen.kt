@@ -8,9 +8,12 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.text.TextUtils
+import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityManager
 import android.window.OnBackInvokedDispatcher
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -18,6 +21,7 @@ import androidx.core.view.WindowInsetsCompat
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import online.fambrella.alert.AlertPart
+import online.fambrella.core.FbPerson
 
 /** A screen of our own that needs no Flutter and shows above the lock screen, in the language of the app. */
 internal abstract class FullScreen : Activity() {
@@ -28,6 +32,24 @@ internal abstract class FullScreen : Activity() {
 
     /** Whether there is something to see. Before that the screen stays as it was, see [fill]. */
     protected var isFilled = false
+
+    /** Whose touches are a sign that the person of this phone is there. */
+    protected open val person: FbPerson? by lazy { FbPerson(this) }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        person?.onTouch(event)
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        person?.onKey(event)
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        person?.onMotion(event)
+        return super.dispatchGenericMotionEvent(event)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,6 +82,7 @@ internal abstract class FullScreen : Activity() {
             WindowInsetsCompat.CONSUMED
         }
         setContentView(view)
+        person?.listenToReader()
         // An empty sheet above the lock screen would be the first thing one sees of an alarm. But nobody waits for long.
         val untilMs = SystemClock.uptimeMillis() + FILLED_MS
         view.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
@@ -96,6 +119,17 @@ internal abstract class FullScreen : Activity() {
     }
 
     protected open fun back() = finishAndRemoveTask()
+
+    override fun onResume() {
+        super.onResume()
+        // Whoever cannot see the screen has to be able to hear what it says.
+        part.ringer.softer = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
+    }
+
+    override fun onPause() {
+        part.ringer.softer = false
+        super.onPause()
+    }
 
     override fun onStart() {
         super.onStart()

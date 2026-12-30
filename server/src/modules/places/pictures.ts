@@ -15,7 +15,7 @@ import {
   placeVisits,
   type PlaceRow,
 } from '../../db/schema/index.ts';
-import { settlesAt, SILENCE, type Stay } from './stay.ts';
+import { settlesAt, type Stay } from './stay.ts';
 
 /**
  * Where a member is: as it is, and as somebody believes who was left out of a silent SOS. For them the phone has lost
@@ -177,8 +177,7 @@ export async function save(ctx: Ctx, member: Member, picture: Picture): Promise<
       ? `place:${place.id}:believed:${member.id}:${believer.id}`
       : `place:${place.id}:settle:${member.id}`;
     if (isUnsure(stay)) {
-      // The clock of a phone may run behind, and its message may have taken a while. It is quiet only from now on.
-      const runAt = later(settlesAt(place, stay), plus(ctx.clock.now(), SILENCE));
+      const runAt = settlesAt(place, stay, ctx.clock.now());
       const payload = { familyId: member.familyId, memberId: member.id, placeId: place.id };
       await ctx.jobs.schedule({ key, kind: 'place.settle', runAt, payload });
     } else if (isAwaited) await ctx.jobs.cancel(key);

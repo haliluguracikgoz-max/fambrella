@@ -17,7 +17,7 @@ import type { Pace } from '../../db/schema/places.ts';
 export interface Circle extends Point {
   radiusM: number;
 }
-export type Fix = Pick<LocPoint, 'at' | 'lat' | 'lng' | 'accuracy' | 'speed' | 'motion' | 'mock'>;
+export type Fix = Pick<LocPoint, 'at' | 'lat' | 'lng' | 'accuracy' | 'speed' | 'motion' | 'source' | 'mock'>;
 
 /** One time at a place, from the first sign inside. Closed when `leftAt` is set. */
 export interface Stay {
@@ -80,14 +80,16 @@ const PATIENCE: Record<Pace, Duration> = {
 };
 /** The same spot is this large. */
 const SPOT_M = 60;
+/** On its way, a phone says `still` once it has been at one spot for this long. It measures more than it tells. */
+const STANDS = '75s';
 
 /** Since when somebody has been at the spot where they are now. */
 function restsSince(fix: Fix, before: Fix[]): Date {
-  let since = fix.at;
+  let since = fix.motion === 'still' && fix.source === 'moving' ? plus(fix.at, `-${STANDS}`) : fix.at;
   for (const other of before.toReversed()) {
     if (other.mock || other.accuracy > BELIEVABLE_M) continue;
     if (metresBetween(other, fix) > Math.max(SPOT_M, fix.accuracy)) break;
-    since = other.at;
+    since = earlier(since, other.at);
   }
   return since;
 }
@@ -102,12 +104,22 @@ function stayedAt(circle: Circle, stay: Stay): Date {
   return earlier(plus(stay.restAt, PATIENCE[stay.pace]), crossed);
 }
 
-/** A phone that moves is never quiet for this long. */
-export const SILENCE = '60s';
+/**
+ * After this long without a word nobody is moving any more. A phone that has just said that it stands goes on measuring
+ * every 15 s: 50 s are three more looks and a moment for the message. With two, whoever waits for 100 s at a red light
+ * beside their home would often be told to have come home, and a trip that leads there would be over.
+ */
+function silenceAfter({ pace, restAt, insideAt }: Stay): Duration {
+  const lies = pace === 'still' || pace === 'parked';
+  return lies && plus(restAt, STANDS) <= insideAt ? '50s' : '60s';
+}
 
-/** When a stay that is not confirmed yet counts as an arrival, if nothing more is heard. */
-export const settlesAt = (circle: Circle, stay: Stay): Date =>
-  later(stayedAt(circle, stay), plus(stay.insideAt, SILENCE));
+/**
+ * When a stay that is not confirmed yet counts as an arrival, if nothing more is heard. With `now`, when that was heard
+ * only now: the clock of a phone may run behind, and its message may have taken a while.
+ */
+export const settlesAt = (circle: Circle, stay: Stay, now = stay.insideAt): Date =>
+  later(stayedAt(circle, stay), plus(later(stay.insideAt, now), silenceAfter(stay)));
 
 /** Older than this, a position says nothing about how somebody came here. */
 const JUST_NOW = ms('5m');
@@ -117,8 +129,9 @@ function enter(circle: Circle, last: Stay | null, sign: Fix | Pick<Fix, 'at'>, b
   const previous = before.at(-1);
   const cameBy =
     previous && sign.at.getTime() - previous.at.getTime() < JUST_NOW ? paceOf(previous, null) : null;
-  // A stay that was ended without a sign of being elsewhere, because nobody could see them any more, says nothing.
-  const left = last?.outsideAt ? last.leftAt : null;
+  // A stay that was ended without a sign of being elsewhere, because nobody could see them any more, says nothing. Nor
+  // does one that ended only after this sign.
+  const left = last?.outsideAt && last.leftAt && last.leftAt <= sign.at ? last.leftAt : null;
   const away = lastAway(circle, before);
   return {
     enteredAt: sign.at,
@@ -175,6 +188,8 @@ export const isComing = (circle: Circle, stay: Stay | null, fix: Fix): boolean =
 /** The stay after one more position. They must come in order of time; `before` holds the earlier ones, in order too. */
 export function follow(circle: Circle, stay: Stay | null, fix: Fix, before: Fix[]): Stay | null {
   const side = sideOf(circle, fix);
+  // From the time of a stay that is over: it came late and says nothing new.
+  if (stay?.leftAt && stay.enteredAt <= fix.at && fix.at <= stay.leftAt) return stay;
   if (!stay || stay.leftAt) return side === 'inside' ? enter(circle, stay, fix, before) : stay;
   const now = settle(circle, stay, fix.at, false);
   if (side === null) return now;

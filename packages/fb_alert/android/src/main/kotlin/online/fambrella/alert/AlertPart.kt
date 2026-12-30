@@ -8,10 +8,12 @@ import android.content.IntentFilter
 import android.media.AudioManager
 import android.os.SystemClock
 import android.util.Log
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -19,11 +21,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import online.fambrella.alert.board.Alert
@@ -34,7 +38,9 @@ import online.fambrella.alert.card.Around
 import online.fambrella.alert.card.Press
 import online.fambrella.alert.emergency.Dialler
 import online.fambrella.alert.health.Health
+import online.fambrella.alert.health.HealthNotice
 import online.fambrella.alert.own.OwnNotice
+import online.fambrella.alert.own.OwnWay
 import online.fambrella.alert.own.SosActivity
 import online.fambrella.alert.own.SosPages
 import online.fambrella.alert.quick.Shortcuts
@@ -65,6 +71,7 @@ import online.fambrella.core.QueueResult
 import online.fambrella.core.Ringer as Loudness
 import online.fambrella.core.SosEnd
 import online.fambrella.core.SosKind
+import online.fambrella.core.isSignedIn
 import online.fambrella.core.text
 
 /**
@@ -75,6 +82,7 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     val core: FbCoreApi = FbCore.get(app)
     val dialler = Dialler(app)
     val health = Health(app, core, dialler)
+    private val healthNotice = HealthNotice(app, core, health, hushed = { driver.quiet.value })
     private val clock = PhoneClock(app, core::now)
     private val audio = app.getSystemService(AudioManager::class.java)
     private val keeper = Keeper(listOf(Volume(audio), RingerMode(audio)), NotesOnDisk(core.storage.context))
@@ -91,6 +99,7 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     val driver = SosDriver(world, core.scope, marker.read())
     private val notice = OwnNotice(app, core)
     private val shortcuts = Shortcuts(app, core)
+    val way = OwnWay(core.scope, driver.sos, core.appVisible)
 
     /** When this process began; what is older comes from before a restart. */
     private val startedMs = SystemClock.elapsedRealtime()
@@ -100,11 +109,14 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
 
     /** What the person has been called to the page of an own SOS for. */
     private var announced: String? = null
+
+    /** What rang when the card was in front, see [opened]. */
+    @Volatile private var seen: String? = null
     private var doubtedMs = -DOUBT_AGAIN_MS
 
     private val phone = PhoneAlerts(
         app, core, clock, ringer, ::around, quiet = { driver.quiet.value }, onCrash = { driver.start(SosKind.Crash, null, null, null) },
-        isCardOpen = { front.let { it is AlertActivity && !it.isFinishing } },
+        way = way::now, isCardOpen = { front.let { it is AlertActivity && !it.isFinishing } },
     )
     val alerts: Alerts = Alerts(phone, core.scope)
 
@@ -118,27 +130,45 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     /** The person calls for help on a screen of this plugin. */
     fun startSos(kind: SosKind = SosKind.Sos): String = startSos(kind, null, UUID.randomUUID().toString(), null)
 
-    /** Starts a silent SOS from a tile or a shortcut. False when nobody is signed in: then nobody can be told. */
+    fun standing(): Standing = Standing.of(core.isSignedIn, core.config.value)
+
+    fun canSayOk(): Boolean = Standing.canSayOk(core.isSignedIn, core.config.value)
+
+    /** Somebody whose phone is off may have paid on another one a minute ago, and this one hears of it only now and then. */
+    suspend fun askAgain() {
+        withTimeoutOrNull(ASK_MS) { core.fetchConfig() }
+    }
+
+    /** Starts a silent SOS from a tile or a shortcut. False when nobody would hear it. */
     suspend fun startSilent(): Boolean {
         if (core.session.value == null) withTimeoutOrNull(READY_MS) { core.awaitReady() }
-        if (core.session.value == null) return false
+        if (standing() == Standing.Off) askAgain()
+        if (standing() != Standing.On) return false
         startSos(SosKind.Silent)
         return true
     }
 
-    /** Tells the family that all is well and returns what there is to say about it. Null: nothing may be shown now. */
-    suspend fun sayOk(): String? {
+    /** What there is to say after "I'm OK". [told]: the family knows it. */
+    class Said(val words: String, val told: Boolean)
+
+    /** Tells the family that all is well. Null: nothing may be shown now. */
+    suspend fun sayOk(): Said? {
         if (core.session.value == null) withTimeoutOrNull(READY_MS) { core.awaitReady() }
-        val delivery = if (core.session.value == null) null else core.sendOk()
+        if (core.isSignedIn && !canSayOk()) askAgain()
+        val delivery = if (canSayOk()) core.sendOk() else null
         if (driver.quiet.value) return null
         val texts = core.localized(app)
-        return when (delivery) {
-            null -> texts.getString(R.string.fb_alert_signed_out)
+        val words = when (delivery) {
+            null -> texts.getString(if (core.isSignedIn) R.string.fb_alert_off_title else R.string.fb_alert_signed_out)
             is Delivery.Delivered -> texts.getString(R.string.fb_alert_told)
             is Delivery.Refused -> delivery.message ?: texts.getString(R.string.fb_alert_not_told)
             Delivery.Waiting, Delivery.Expired -> texts.getString(R.string.fb_alert_waiting)
         }
+        return Said(words, delivery is Delivery.Delivered)
     }
+
+    /** Says something above whatever is on the screen. */
+    suspend fun toast(words: String) = withContext(Dispatchers.Main) { Toast.makeText(app, words, Toast.LENGTH_LONG).show() }
 
     /** What the page of an own SOS needs to know besides it. */
     fun sosAround() = SosPages.Around(
@@ -251,18 +281,33 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
         driver.quiet.each(::beQuiet)
         driver.sos.map { sos -> sos?.takeIf { it.kind != SosKind.Silent }?.id }.distinctUntilChanged().each { if (it != null) alerts.calledForHelp() }
         core.appVisible.each { if (it) opened() }
+        way.states.each { ringer.aside.value = it != OwnWay.State.Free }
+        // What sounds while the person goes to their own SOS makes room, and comes back afterwards.
+        core.scope.launch { way.states.drop(1).collectLatest { guarded { alerts.callAgain() } } }
         // Who gets a message, and whether one can go out, may have changed.
         core.config.each {
             driver.wake()
             doubt(it)
         }
         core.device.network.each { driver.wake() }
+        core.scope.launch(Dispatchers.Default) {
+            core.awaitReady()
+            // Whatever a process that has just started is needed for comes first.
+            delay(REHEARSE_MS)
+            ringer.rehearse()
+        }
         core.scope.launch {
             core.awaitReady()
             // During a silent SOS nothing on the phone may change.
-            combine(core.config, driver.quiet, ::Pair).collect { (config, quiet) -> if (!quiet) guarded { health.follow(config) } }
+            combine(core.config, driver.quiet, ::Pair).collect { (config, quiet) -> if (!quiet) guarded { healthNotice.follow(config) } }
         }
-        core.session.each { if (it == null && driver.sos.value != null) signedOut() }
+        core.scope.launch {
+            core.awaitReady()
+            // What was there at the start is there still: Android keeps the shortcuts.
+            combine(core.session, core.leaving, core.config) { _, _, _ -> standing() to canSayOk() }.distinctUntilChanged().drop(1)
+                .collect { (standing, canSayOk) -> guarded { shortcuts.refresh(standing, canSayOk) } }
+        }
+        core.session.each { if (it == null && driver.current.value != null) signedOut() }
         core.scope.launch {
             combine(driver.current, driver.byHand, core.device.network) { record, _, _ -> record }.collectLatest { record ->
                 guarded {
@@ -278,11 +323,22 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     }
 
     private suspend fun opened() {
-        // Whoever opens the app while it rings, for example because Android shows no notification of ours, sees why.
-        if (alerts.board.value.sounding != null) AlertActivity.start(app)
+        // Whoever opens the app while it rings, for example because Android shows no notification of ours, sees why. But
+        // whoever has left the card wants something else in the app, perhaps the button for their own SOS.
+        val round = ringing()
+        if (round != null && round != seen && way.now == OwnWay.State.Free) AlertActivity.start(app)
         core.awaitReady()
-        shortcuts.refresh()
+        // In the language of the app, which may just have been changed.
+        shortcuts.refresh(standing(), canSayOk())
     }
+
+    /** The card is in front of the person. */
+    fun cardSeen() {
+        ringing()?.let { seen = it }
+    }
+
+    /** What rings now. The next round of a siren is a new one. */
+    private fun ringing(): String? = alerts.board.value.sounding?.let { "${it.key}@${it.since.wallMs}" }
 
     // The SOS of this phone
 
@@ -325,7 +381,10 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
         driver.doubted()
     }
 
-    /** Signed out in the middle of an SOS: it goes on by text message, so what the core has wiped is written once more. */
+    /**
+     * Signed out in the middle of an SOS, or while the last messages about one are on their way: that goes on without the
+     * account, so what the core has wiped is written once more.
+     */
     private suspend fun signedOut() {
         delay(WIPED_MS)
         driver.writeAgain()
@@ -423,7 +482,10 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
 
     companion object {
         private const val READY_MS = 3000L
+        private const val ASK_MS = 2500L
         private const val AGAIN_MS = 5000L
+
+        private const val REHEARSE_MS = 1500L
 
         /** So long the core may need to wipe everything after somebody has signed out. */
         private const val WIPED_MS = 6000L

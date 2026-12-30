@@ -19,7 +19,7 @@
   "okSent": "C’est transmis : vous allez bien.",
   "helpSent": "Nous avons alerté vos proches.",
   "settled": "{by} dit avoir parlé avec {name}",
-  "settledSent": "La question est close. Toutes les personnes qui attendaient sont prévenues.",
+  "settledSent": "C’est réglé. Toutes les personnes qui attendaient sont prévenues.",
   "silent": "{name} ne répond pas",
   "stillSilent": "{name} ne répond toujours pas",
   "unreachable": "{name} : téléphone injoignable",
@@ -46,6 +46,7 @@
   "notYourself": "Vous ne pouvez pas vous poser cette question à vous-même.",
   "tooOften": "Vous avez posé la question trois fois à {name} en une heure. Attendez un peu, ou appelez.",
   "needsHelp": "{name} a besoin d’aide. Ne posez pas la question, ouvrez la page SOS.",
-  "hides": "{name} demande de l’aide en silence. N’appelez pas, n’écrivez pas, ne posez pas de question.",
-  "tooOld": "Cette question date de plus d’un jour."
+  "hides": "{name} demande de l’aide en silence. Ne l’appelez pas, ne lui écrivez pas, ne lui posez pas de question.",
+  "tooOld": "Cette question date de plus d’un jour.",
+  "off": "Fambrella est désactivé chez {name}, votre question n’arrivera pas. Appelez plutôt."
 }

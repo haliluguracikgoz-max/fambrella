@@ -14,6 +14,7 @@ Long answers ready to paste, the store texts and the owner's checklist belong in
 - Whether health features fit depends on the type of the developer account. `FB_HEALTH=false` builds the app without them (section 2).
 - Four forms decide: background location, foreground services, SMS, sign-in for reviewers. Where Google may say no, another build is enough: `FB_SPECIAL_USE`, `FB_SEND_SMS`, `FB_HEALTH`. Background location has no way out, because it is the core of the app.
 - The permanent connection instead of push is allowed, but Google's own guides advise against it. Expect questions, keep it cheap (6.3, 6.6).
+- After seven free days nobody gets on without a purchase, except in an emergency. That is allowed, but it has to be said before the installation, and the reviewers need an account that is paid for (6.19, 6.23).
 - Two dates touch the code soon after the start: 2027-02-15 (memory and code size) and April 2027 (signed in on a new phone without typing, 6.24).
 
 ## 1. For the owner
@@ -27,18 +28,18 @@ Long answers ready to paste, the store texts and the owner's checklist belong in
 - Also possible: the family installs a complete version directly on its phones, outside Google Play. That is extra work for us, because it is a second app with its own updates.
 - We need the answer before the closed test.
 
-**2. Shall Fambrella Plus be sold from the first day?**
+**2. What does it cost?**
 
-- Our recommendation: **yes**, as it is built: SOS, siren, location and everything else stay free, and only the 30 days of history cost money. One person pays, the whole family uses it. What people once got for free has to stay free, so the 30 days cannot be given away first and sold later.
+- **Decided:** seven days with everything, then **4.99 USD a year for every account that signs in**, teenagers too. The licence belongs to the e-mail and counts on every device.
 - What it brings along: whoever sells is normally a trader under European law, and then Google shows the full address and a phone number to everybody on Google Play (6.22). Selling also needs a payments profile with a bank account and tax details.
-- If no: the build without the plan (`FB_PLUS=false`) is ready. Everybody then has 48 hours, and the plan can come with a later version.
-- We need the answer and the two prices before the first upload.
+- Google adds the tax to the price that is typed in. With 4.99 a buyer in Europe or Türkiye therefore pays more than the bare exchange. If 4.99 shall be what people see there, tax included, less has to be typed in for those countries. We type 4.99 unless the owner says otherwise.
 
 **3. In which countries shall the app start?**
 
 - Our recommendation: **the European Union and Switzerland first**, the others one by one.
 - Türkiye: a law in force since 2026-11-01 makes social networks check the age of every new user through e-Devlet and keep out everybody under 15. It can be read as covering a family app with chat and location too. Let a lawyer answer this first.
 - USA and Brazil: their laws want the app to ask the store for the user's age range. We have to build that first.
+- The map shows every street in the European Union, Switzerland, Türkiye and all of Cyprus. Elsewhere it ends with the main roads until the service gets the data of that country.
 - United Kingdom: two written risk assessments come first. We can prepare them.
 - South Korea: demands a licence for location services. Leave it out.
 - Not examined yet: Arabic-speaking countries, Latin America, Canada.
@@ -141,10 +142,10 @@ Changing back to `true` is an update with a new health declaration, a new Data s
 **Settled in the contract** (`FEATURES.md`, `NATIVE.md`, `SCREENS.md`, `api/`)
 
 - **Location:** our own page in two steps before Android's first question (5.1); no lock on anybody's sharing; no step counter and no activity permission.
-- **Service:** one, which starts as `specialUse` and adds `location` only when Android allows it; "Korumayı durdur" behind the phone's own lock; the ongoing notification comes back when its text changes; after an end in Android's list of active apps the app asks instead of starting again silently ([D handle-user-stopping]); wake lock released after the pong; `SCHEDULE_EXACT_ALARM` only.
+- **Service:** one, which starts as `specialUse` and adds `location` only when Android allows it; "Korumayı durdur" behind the phone's own lock; the ongoing notification comes back when its text changes; after an end in Android's list of active apps the app asks instead of starting again silently ([D handle-user-stopping]), except during an SOS (6.3); wake lock released after the pong; `SCHEDULE_EXACT_ALARM` only.
 - **Alerts:** a way without the full-screen permission; the alarm channel created again after Do Not Disturb access; the person chooses at set-up who may sound a siren; the start page of the silent SOS explains the list that follows (5.6).
 - **People:** ages 13 and up; whoever invites a member of 13 to 17 confirms to be the parent or guardian; report with five reasons, harm to a child first; block; consent for health data; deletion with and without the app.
-- **Build:** four switches, `FB_HEALTH`, `FB_PLUS`, `FB_SEND_SMS`, `FB_SPECIAL_USE`; every installation contains all languages; no scanner of our own for QR codes, because the phone's camera opens the link (`mobile_scanner` contains Google's ML Kit, which sends usage data for analytics, [ML Kit]); permissions that never appear, checked at every build.
+- **Build:** four switches, `FB_HEALTH`, `FB_BILLING`, `FB_SEND_SMS`, `FB_SPECIAL_USE`; every installation contains all languages; reminders use `setAlarmClock()` while the exemption from battery optimization is missing, because Android then holds back other exact alarms; no scanner of our own for QR codes, because the phone's camera opens the link (`mobile_scanner` contains Google's ML Kit, which sends usage data for analytics, [ML Kit]); permissions that never appear, checked at every build.
 - **Review:** two accounts with a simulated member that acts on one word (6.19).
 
 **Still open:**
@@ -153,8 +154,6 @@ Changing back to `true` is an update with a new health declaration, a new Data s
 |---|---|---|---|
 | a | The build for the store sets `FB_HEALTH=false`. All switches are `true` when nothing is said | The store texts and every answer in `store/console/` are written for the version without health features (2.5) | release |
 | b | `res/raw/keep.xml` for the watch capabilities in phone **and** watch; no full-screen permission and no `connectedDevice` service on the watch; ask for notifications there | Release builds would not find each other; the watch supports no full-screen alerts (6.21) | wear, fb_wear |
-| c | Exact alarms in deep sleep, measured on the emulator | `setExactAndAllowWhileIdle()` fires at most once in 9 minutes **per app** ([D doze]), so the watchdog could delay a reminder. As far as we know that limit does not hold with the exemption from battery optimization, but no page says so. Without the exemption use `setAlarmClock()` for a dose, the end of a timer and a question: it ends the deep sleep and shows Android's alarm sign | native |
-| d | English says "precise location" everywhere, not "exact" | One word per idea, and it is the word of Android's own question | f-family, f-map |
 | e | Signing in without typing on a new phone (Restore Credentials, 6.24): the first thing after the release | Demanded from April 2027 ([H 17492799]) | app, server |
 
 ## 4. Permissions
@@ -173,7 +172,7 @@ Changing back to `true` is an update with a new health declaration, a new Data s
 | `SEND_SMS` | SOS and crash without internet | with emergency contacts (5.2) | **SMS and call log**, with video | `FB_SEND_SMS=false`: the finished message opens |
 | `CALL_PHONE` | calling a relative from the SOS and emergency card on the locked phone | with emergency contacts, optional | none | the dialler opens |
 | `RECORD_AUDIO` | voice messages | first press on the microphone | none | text only |
-| `com.android.vending.BILLING` | the plan, comes with the library | not asked | subscription set-up | |
+| `com.android.vending.BILLING` | buying the year, comes with Google's library | not asked | none | `FB_BILLING=false` |
 
 **Never**, and why: `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS` (the contact picker is enough), `READ_MEDIA_*` (the photo picker is enough), `CAMERA` (the phone's own camera reads the QR code), `QUERY_ALL_PACKAGES` (restricted; name single packages in `<queries>`), `AD_ID`, `USE_EXACT_ALARM` (only for alarm and calendar apps), `ACTIVITY_RECOGNITION` (health data, 6.13), `BODY_SENSORS`, `HIGH_SAMPLING_RATE_SENSORS`, `SYSTEM_ALERT_WINDOW`, accessibility service, device admin, and the `isMonitoringTool` entry.
 
@@ -193,7 +192,7 @@ One screen, two steps. **The main sentence stays visible in both.** Step 1, Andr
 | **Main sentence** | Fambrella, uygulama kapalıyken veya kullanılmıyorken de konum verilerini toplar. Bunu şu özellikler için yapar: canlı konum, varış ve ayrılış bildirimleri, yolculuk, güvenlik sayacı, SOS, kaza algılama ve konum geçmişi. | Fambrella collects location data to enable live location, arrival and departure alerts, trips, the safety timer, SOS, crash detection and location history, even when the app is closed or not in use. |
 | Kim görür? / Who sees it? | Yalnızca konumunu paylaştığın aile üyeleri. Her biri için tam, yaklaşık veya kapalı seçersin. | Only the family members you share with. For each of them you choose precise, approximate or off. |
 | Acil durumda? / In an emergency? | SOS sırasında tüm ailen yerini görür, acil durum kişilerine SMS ile gidebilir. Yolculukta seçtiğin kişiler, güvenlik sayacın dolarsa haber verdiğimiz kişiler görür. | During an SOS your whole family sees where you are, and your emergency contacts may get it by text message. On a trip the people you choose see it, and when your safety timer runs out, the people we alert. |
-| Ne kadar saklanır? / How long is it kept? | Şifreli olarak sunucumuza gider ve 30 gün sonra silinir. Yalnızca son konumun, yenisi gelene kadar en fazla 30 gün durur. Satmayız, reklam için kullanmayız. | It travels encrypted to our server and is deleted after 30 days. Only your latest position stays until there is a newer one, for 30 days at most. We don't sell it or use it for ads. |
+| Ne kadar saklanır? / How long is it kept? | Şifreli olarak sunucumuza gider ve 30 gün sonra silinir. SOS sırasındaki konumların ile ev, okul gibi yerlere varış ve ayrılış saatlerin 90 gün durur. Satmayız, reklam için kullanmayız. | It travels encrypted to our server and is deleted after 30 days. Positions during an SOS, and the times you came to or left places like home or school, stay for 90 days. We don’t sell any of it or use it for ads. |
 | Last line, quiet | İstediğin zaman Koruma durumu sayfasından durdurabilirsin. | You can stop this at any time under Protection status. |
 | Buttons | Devam et · Şimdi değil | Continue · Not now |
 | **Step 2**, instead of the lines | Son adım: Açılan sayfada "{optionLabel}" seçeneğini işaretle. Böylece telefon cebindeyken de çalışır. | One last step: on the next page choose "{optionLabel}", so it also works while the phone is in your pocket. |
@@ -201,7 +200,7 @@ One screen, two steps. **The main sentence stays visible in both.** Step 1, Andr
 
 `{optionLabel}` comes from `PackageManager.getBackgroundPermissionOptionLabel()` (Android 11 and later, in the phone's language, so isolate its direction). From Android 11 the choice is on a settings page, on Android 10 in the dialog itself ([D background permission]). Android 8 and 9 have no step 2.
 
-The English sentence follows the form that Google recommends and names **every** feature that uses the position in the background. It stands word for word in the store text, on the website and in the privacy policy as well ([H 9799150]). In all seven languages it is in `store/listing/<language>/location-disclosure.txt`, and nobody translates it a second time. If a feature leaves the product, it leaves all four together. In a build without the plan the words about Fambrella Plus are left out.
+The English sentence follows the form that Google recommends and names **every** feature that uses the position in the background. It stands word for word in the store text, on the website and in the privacy policy as well ([H 9799150]). In all seven languages it is in `store/listing/<language>/location-disclosure.txt`, and nobody translates it a second time. If a feature leaves the product, it leaves all four together. What the answer about keeping says is what the server does: positions 30 days for everybody, an SOS with its way 90 days, arrivals and departures 90 days (`ARCHITECTURE.md`, "Retention"). Whoever changes a number there changes it here, in the app and in the privacy policy.
 
 ### 5.2 SMS (only with `FB_SEND_SMS`)
 
@@ -239,11 +238,7 @@ The English sentence follows the form that Google recommends and names **every**
 
 **Code.** Screen 5.1. `ACCESS_BACKGROUND_LOCATION` is asked alone, never together with the first question. No position leaves the phone before the yes. Whoever says no can use the rest.
 
-**Console.** *App content > Sensitive app permissions > Location permissions.* One feature only: naming several is a stated reason for refusal.
-
-> *Feature:* Live location sharing within a family. Members who agreed to share see each other's current position on a map, also while the phone of the person sharing is in a pocket and the app is closed. Sharing is mutual: both people must share with each other. Each person chooses precise, approximate or off for every other member at any time, and can stop everything with one button. While the location is shared, an ongoing notification says so and names how many people can see it.
->
-> *Why in the background:* The person who is looked for is usually not using the app. Location only while the app is open would show an old place or nothing. (No word about arrivals, trips or SOS here: that would be a second feature.)
+**Console.** *App content > Sensitive app permissions > Location permissions.* One feature only, live location sharing within the family: naming several is a stated reason for refusal, so there is no word about arrivals, trips or SOS. The text is in `store/console/permissions.md` 1. It says openly that whoever joins chooses with whom to share, while the others are told at once and can change it.
 
 **Video**, at most 30 seconds, YouTube link or mp4 on Google Drive, English interface: the disclosure so that it can be read, Continue, Android's question, step 2, "Allow all the time", then the app is closed, the notification is shown, and a second phone sees the position move.
 
@@ -274,26 +269,19 @@ The English sentence follows the form that Google recommends and names **every**
 
 **Code.** One service, as in the contract. Property:
 
-```xml
-<service android:name=".FamilyService" android:exported="false" android:foregroundServiceType="specialUse|location">
-  <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-    android:value="Keeps one connection open so that SOS alarms, sirens and safety check-ins of the user's family arrive within seconds. Starts when the user turns family protection on, is always visible as a notification, ends when the user turns it off or signs out." />
-</service>
-```
+> Family safety. Keeps one connection to the family's server open, so that an SOS call or a siren from a family member rings on this phone within seconds, also while it lies on a table. The app uses no push service, so there is no other way to reach the phone. The person signs in to start it and can stop it in the app at any time.
+
+It stands in `packages/fb_core/android/src/specialUse/AndroidManifest.xml`. **Form, film and manifest have to say the same**, because Google reads all three: the service starts with the sign-in and after a restart of the phone, not when somebody "turns it on".
 
 With `FB_SPECIAL_USE=false` permission, type and property are absent from the manifest.
 
-**Console**, *App content > Foreground service permissions*:
+**Console**, *App content > Foreground service permissions*: one entry for each type, `store/console/permissions.md` 3 and 4. *specialUse* is typed by hand, *location* has the use case *User-initiated location sharing*. Do not say that arrivals work without this service: the positions it sends decide them too, and geofencing is no reason for a service from 2027-01-27 on ([H 16965181]).
 
-> *specialUse.* Keeps one connection to the server of the user's family open, so that SOS alarms, sirens and safety check-ins arrive within seconds, and the sender sees at once whether the phone rings or cannot be reached. The user turns it on when joining a family, sees it as an ongoing notification and can stop it at any time under Protection status. No other type fits: the work is not a transfer, does not use an external device, and must also run while the user shares no location.
-> *If deferred:* an SOS or a siren arrives minutes late, when help may be needed at once. *If interrupted:* the phone does not ring in an emergency, and the family sees it as unreachable.
->
-> *location*, use case *User-initiated location sharing.* The user turns on location sharing with chosen family members. The service then sends the position while the app is closed. The notification says that location is shared and with how many people.
-> *If deferred:* the family sees an old position; during an SOS helpers go to the wrong place. *If interrupted:* the position gets old, the app shows its age.
+**Videos.** *specialUse:* the protection, which had been stopped, is switched on again, the notification appears, the phone is locked, a second phone sounds a siren, the first rings, "Korumayı durdur" ends the service (it asks for the phone's own lock, so that nobody else can silence the phone). *location:* the person switches sharing on, closes the app, the second phone sees the movement, sharing is switched off.
 
-**Videos.** *specialUse:* protection is turned on, the notification appears, the phone is locked, a second phone sounds a siren, the first rings, "Korumayı durdur" ends the service (it asks for the phone's own lock, so that nobody else can silence the phone). *location:* the person switches sharing on, closes the app, the second phone sees the movement, sharing is switched off.
+**During an SOS the list of active apps ends nothing.** An alarm brings the app back within 90 seconds and the SOS goes on, also a silent one, because whoever holds the phone may be the danger (`NATIVE.md`). Android's page says that alarms still go off after such an end ([D handle-user-stopping]); Google asks that the user can end the service ([H 16559646]), and here the way to do it is ending the SOS in the app. No page speaks about an app that comes back, so this stays a risk. We say it openly if Google asks: `store/console/permissions.md` 7. Outside an SOS the service does not start again by itself: one quiet notification asks.
 
-**Rejected if** the text sounds like "keeps the app alive", the video shows no trigger, or the service runs before anybody turned it on. **Fallback:** build with `FB_SPECIAL_USE=false`, remove the declaration, and tell people in "Koruma durumu" that alerts can take up to 15 minutes while nothing is shared.
+**Rejected if** the text sounds like "keeps the app alive", the video shows no trigger, or the form says that the user turns it on while the manifest says that it starts with the sign-in. **Fallback:** build with `FB_SPECIAL_USE=false`, remove the declaration, and tell people in "Koruma durumu" that alerts can take up to 15 minutes while nothing is shared.
 
 ### 6.4 Starting without the person
 
@@ -345,6 +333,8 @@ After "Stop" nothing calls us back, yet alarms and jobs still fire. `NATIVE.md` 
 **Words.** Never "track", "monitor", "spy", "follow secretly", "control", "takip et", "izle", "gizlice". Say "share", "see each other", "by mutual consent".
 
 **Silent SOS** hides something twice, for the protection of whoever starts it. On their own phone: text 5.6 explains it. And from members who were left out: for them the phone looks as if it had lost its connection, which is not so. Google forbids apps to mislead people about what they do ([H 9888077]). So the rule is public and the single case never is. Terms, privacy policy and help say to everybody: "Bir üye, acil durumda ailede kimin haber alacağını kendisi seçebilir." / "In an emergency a member can choose who in the family is told." The reviewer notes describe the whole behaviour.
+
+**The notification on the lock screen.** Asked is only that it exists all the time while such an app runs, with an icon of its own ([H 9888380]). No page says that it has to be readable on the lock screen ([H 9799150], [H 12955211]). So with the emergency card switched on, newer Android versions may show the card there and our notification as an icon.
 
 **Rejected if** one screenshot shows a parent checking on a child without the child's side, or a review sees the role *child* as a target of monitoring. **Answer to Google:** the mutual design, with the screen where a child switches sharing off. **Fallback:** rename the role to "13–17 yaş" alone, without "child".
 
@@ -417,7 +407,7 @@ Applies only to a build with `FB_HEALTH=true`, on an account that may have it (s
 
 **Rule.** The declared age groups decide whether the Families policy applies. Several groups may be chosen only if the app is made for each of them. Pictures and words that appeal to children can overturn the declaration ([H 9893335], [H 9867159]). Apps only for children may not use precise location at all.
 
-**Fits.** *Ours:* a role for 13 to 17 does not make the app one for children; no page says so either way. **Tick 13–15, 16–17, 18 and over.** Leave *Restrict minors* off. Ticking 9–12 would bring an age screen, reviewed libraries, chat that an adult switches on, and a longer review.
+**Fits.** *Ours:* a role for 13 to 17 does not make the app one for children; no page says so either way. **Tick 13–15, 16–17, 18 and over.** Leave *Restrict Minor Access* alone, it is offered only for 18 and over ([H 9867159]). Ticking 9–12 would bring an age screen, reviewed libraries, chat that an adult switches on, and a longer review.
 
 **What must be true.** Terms: an account from 13, founding a family from 18. The role reads "13–17 yaş". The adult who invites confirms to be the parent or guardian. The minor reads before joining what others will see. No birth date under 13 on the health card. No drawn children, toys or mascots in the store.
 
@@ -429,22 +419,23 @@ Applies only to a build with `FB_HEALTH=true`, on an account that may have it (s
 
 **Rule.** What people write for others in the app is user-generated content, also in a closed group. Needed are accepted terms that forbid objectionable content, reporting of content and people inside the app, blocking where two people write to each other, and somebody who acts ([H 9876937]). Terms must forbid sexual abuse and exploitation of children **expressly**; for an app without that ban the page speaks of immediate removal ([H 9878809]). The extra form on child safety standards is for the categories Social and Dating ([H 14747720]); we choose **Lifestyle**.
 
-**Fits.** Report, block and accepted terms are in the contract. An account we suspend can no longer write, ask, ring or invite, but keeps its SOS, position and alerts: Google wants action against content and people who break the rules, not that somebody loses their protection (*ours*, say it openly if asked). A report with the reason "danger" says first that nobody reads it at once and shows the emergency number. The reasons and the ban are in the contract and in the new terms. What remains is people who read reports: harm to a child within 24 hours, everything else within 72 (*our own numbers, Google names none*).
+**Fits.** Report, block and accepted terms are in the contract. An account we suspend can no longer write, ask, ring or invite, but keeps its SOS, position and alerts: Google wants action against content and people who break the rules, not that somebody loses their protection (*ours*, say it openly if asked). A report with the reason "danger" says first that nobody reads it at once and shows the emergency number. The reasons and the ban are in the contract and in the new terms. `server/scripts/reports.ts` shows a report, removes the message, the recording or the photo, suspends the account or closes it, each time with what it means before it happens. What remains is people who read reports: harm to a child within 24 hours, everything else within 72 (*our own numbers, Google names none*).
 
 **Reviewers look for the buttons.** Hold a message, or open a person's page. The reviewer notes describe both. **Rejected if** they are hard to find or lead only to an e-mail. **Fallback:** ready-made phrases only, no free text. That loses little time but a lot of the app.
 
 ### 6.18 Deletion, privacy policy, Data safety
 
-**Deletion** ([H 13327111]). In the app **and** on a page that works without it. The page names the app, says what is deleted, what is kept and for how long, and that a running subscription must be cancelled at Google Play. Ours: *Ayarlar > Gizlilik ve verilerim > Hesabımı sil* in the app, where the two legal texts stand as well, and `https://www.fambrella.online/delete`.
+**Deletion** ([H 13327111]). In the app **and** on a page that works without it. The page names the app, says what is deleted, what is kept and for how long, and that a running subscription must be cancelled at Google Play. What stays, and for how long, is the list in `FEATURES.md`, "Across all features"; never write that nothing stays. Ours: *Ayarlar > Gizlilik ve verilerim > Hesabımı sil* in the app, where the two legal texts stand as well, and `https://www.fambrella.online/delete`.
 
 **Privacy policy** ([H 9888076]). A public page, no PDF, not blocked in any country, with the name of the app and a contact. Linked in the console and in the app. Ours: `https://www.fambrella.online/privacy`, contact `support@fambrella.online`. It must name everything below, the disclosure of 5.1 included.
 
-**Data safety** ([H 10787469]). *Collected* means that it leaves the phone. Service providers that work for us (hosting, mail) and what a person sends to their family do not count as *shared*. So: **nothing shared, everything encrypted on the way, deletion offered**.
+**Data safety** ([H 10787469]). *Collected* means that it leaves the phone. Service providers that work for us (Railway, Resend, RevenueCat) and what a person sends to their family do not count as *shared*. So: **nothing shared, everything encrypted on the way, deletion offered**.
 
 | Data | Collected | Needed or optional | Purpose |
 |---|---|---|---|
-| Approximate and precise location | yes | optional | app functionality |
-| Name, e-mail address, user ID | yes | needed | app functionality, account management; e-mail also developer communications |
+| Precise location | yes | optional | app functionality |
+| Approximate location | yes | needed: RevenueCat reads the country from the IP address, and that counts | app functionality |
+| Name, e-mail address, user IDs (our number of the account, the licence code) | yes | needed | app functionality, account management; e-mail also developer communications |
 | Phone number | yes | optional | app functionality |
 | Other personal info (language, time zone, role with the age group 13 to 17, relation) | yes | needed | app functionality, account management |
 | Other in-app messages, voice recordings, photos | yes | optional | app functionality |
@@ -452,21 +443,25 @@ Applies only to a build with `FB_HEALTH=true`, on an account that may have it (s
 | Calendar events | yes | optional | app functionality |
 | Other user-generated content (lists, notes, places) | yes | optional | app functionality |
 | App interactions, other actions (answers, last use as a sign of life) | yes | needed | app functionality |
-| Diagnostics (battery, ringer, protection status, errors on our server) | yes | needed | app functionality, analytics: Google counts finding and repairing errors as such |
+| Diagnostics (battery, ringer, protection status, errors on our server, how Google's payment component is working) | yes | needed | app functionality, analytics: Google counts finding and repairing errors as such |
 | Device or other IDs (our own installation ID) | yes | needed | app functionality, fraud prevention and security |
-| Purchase history | with the plan | optional | app functionality |
+| Purchase history | with `FB_BILLING` | needed, after seven days | app functionality |
 | Health info | only with `FB_HEALTH` | optional | app functionality |
 | Crash logs, advertising ID, web history, files, installed apps, SMS | **no** | | |
 
-Without Firebase and analytics the form gets shorter, not empty. *Fitness info* stays empty, because no steps are counted and no activity is recognised; "on foot" and "by car" in the history follow from the speed and are part of the location (*ours*). **The form also covers what libraries send.** One library with Google's ML Kit in it, and *Device or other IDs* and *App info and performance* for *analytics* would have to be added; so look at every new library. The full answers are in `store/console/data-safety.md`. **Rejected if** form, privacy policy and behaviour differ. That is checked by machine.
+**RevenueCat** gets the licence code, product, price, dates and Google's number of the purchase; its library adds model, languages, versions of Android and the app, and the IP address. No name, no e-mail, no position. It works for us under an agreement that is part of its terms, keeps the data in the USA, and keeps a customer without an end unless we delete them there.
+
+**Google's payment component** (Play Billing) reports to Google how it is working, with model, Android version, language, country and kind of connection, through `com.google.android.datatransport`. No advertising ID, no Firebase. Read in its source, not measured. Google tells developers to declare what libraries send ([H 10787469]) but publishes nothing about this one; *Diagnostics* covers it (*ours*). So nobody may write that the app contains nothing that measures. The sentence is: no analytics or advertising services, only Google's payment component tells Google how it is working.
+
+Without Firebase and analytics of our own the form gets shorter, not empty. *Fitness info* stays empty, because no steps are counted and no activity is recognised; "on foot" and "by car" in the history follow from the speed and are part of the location (*ours*). **The form also covers what libraries send.** One library with Google's ML Kit in it, and *Device or other IDs* and *App info and performance* for *analytics* would have to be added; so look at every new library. The full answers are in `store/console/data-safety.md`. **Rejected if** form, privacy policy and behaviour differ. That is checked by machine.
 
 ### 6.19 Access for reviewers
 
 **Rule.** Sign-in details must always work, be reusable, work from every country and be written in English. A code sent by e-mail is not accepted as such; there must be a way around it. Paid functions must be open ([H 15748846], [H 9859455]). The app must behave the same for a reviewer and for everybody else ([H 9888077]).
 
-**Fits.** With `REVIEW_ACCOUNTS=address:code:plus,address:code` on the server: these addresses get no mail, their code is fixed. The simulated member lives only in that family, and we tell Google about it openly.
+**Fits.** With `REVIEW_ACCOUNTS=address:code,address:code:ended` on the server: these addresses get no mail, their code is fixed. The simulated member lives only in that family, and we tell Google about it openly.
 
-**Two accounts:** `play@review.fambrella.online` with the plan and all functions, `play-free@review.fambrella.online` without, to see the purchase screen. The codes are in the server's variable and in the console, never here.
+**Two accounts:** `play@review.fambrella.online` has a licence without an end and sees everything; without it the review would stop at the page that sells, and nobody at Google buys anything (*community*). `play-buy@review.fambrella.online` is past its free days: it sees that page, what still works, and can buy with a test card. The codes are in the server's variable and in the console, never here.
 
 **Words for the simulated member.** The reviewer writes one word into the family chat, in English or Turkish. The answer starts **15 seconds later**, so that there is time to lock the phone:
 
@@ -475,8 +470,10 @@ Without Firebase and analytics the form gets shorter, not empty. *Fitness info* 
 | `siren` | sounds a siren on this phone, message "Test" |
 | `sos` | starts an SOS that ends by itself after 2 minutes |
 | `ask` / `sor` | asks "Nasılsın?" |
-| `go` / `git` | walks for 5 minutes on the map, leaves a place and arrives at another |
+| `go` / `git` | walks for 5 minutes on the map, from one place to another |
 | anything else | answers with these four words |
+
+It also answers by itself: a question after 8 seconds, a siren or an SOS after 10. `tool/sim/accept/28-reviewers.mjs` walks all of it at every check.
 
 The texts for the form are in `store/console/reviewer.md`. **Rejected if** a code has expired, an attempt limit locks the account for long, or the server is being deployed. Test both accounts before every release.
 
@@ -510,25 +507,42 @@ The texts for the form are in `store/console/reviewer.md`. **Rejected if** a cod
 ### 6.22 Verification, tracks, review
 
 - **Developer verification.** Since 2026-09-30 every package on Google Play must be registered. Google tries to do that by itself for new and existing apps; the console shows whether it worked ([H 16984799]). Outside Play the check starts worldwide some time in 2027; `adb install` stays free ([D verification]). Create the app early, so that the name `online.fambrella.app` is ours. **It can never be changed.**
-- **Tracks.** Internal test: up to 100 people, at once, no forms needed at first. Closed test: all forms, full review. Production after that (2.4).
+- **Tracks.** Internal test: up to 100 people. The forms for sensitive permissions already appear here, and a first release can be reviewed ([H 9214102], [H 9859654]); usually it is there within minutes. Closed test: all forms, full review. Production after that (2.4).
 - **Time.** Hours to 7 days, with sensitive permissions longer ([H 9859751]). Leave a week between sending and any date.
-- **Trader.** Every account must declare whether its owner acts as a trader under the law of the EEA and the UK, existing accounts by **2027-02-01**; otherwise Google can stop updates and remove apps in every country. From 2027-03-01 address and phone number of a private trader are shown everywhere ([H 17594752]). A wrong answer can cost the account. *Ours:* whoever sells a plan declares as a trader. Each app of a trader also links to its terms of service.
+- **Trader.** Every account must declare whether its owner acts as a trader under the law of the EEA and the UK, existing accounts by **2027-02-01**; otherwise Google can stop updates and remove apps in every country. From 2027-03-01 address and phone number of a private trader are shown everywhere ([H 17594752]). A wrong answer can cost the account. *Ours:* whoever sells declares as a trader. Each app of a trader also links to its terms of service.
 - **Contact in the listing:** `support@fambrella.online`, `https://www.fambrella.online`.
 
-### 6.23 Play Billing
+### 6.23 Seven days, then a year: Play Billing
 
-**Rule.** Digital functions in the app are sold through Google Play only, with no hint to another way of paying in app, listing or pages opened from the app ([H 9858738]). New apps need library 8 or 9; version 8 is accepted until 2027-08-31 ([D billing deprecation]). The server confirms a purchase within 3 days, otherwise Google pays the money back ([D billing integrate]).
+**The model** (`FEATURES.md`, "The subscription"): seven days with everything from the first sign-in, then a year for every account. Two products at one price: the subscription `fambrella_yearly`, and `fambrella_year`, bought once. How they are set up: `store/console/subscription.md`.
 
-**Fits.** `in_app_purchase` 3.3.1 brings library 8.0.0: enough for the start. Version 9 needs Flutter 3.44, so plan that update before summer 2027.
+**Rule.**
 
-- One subscription `family_plus` with the base plans `monthly` and `yearly`, renewed automatically. No free trial at the start: with a trial the Flutter plugin shows the price of the free phase as the price.
-- **Google offers developers no family sharing of a subscription.** One person buys, our server gives the plan to the family. One purchase token belongs to one family. Never write "Google Play family sharing".
-- The purchase screen shows price, period, renewal, how to cancel, what stays free, and a clear way to close it, translated. Settings have "Aboneliği yönet". Not shown to 13–17 and never beside an alert.
-- SOS, siren, location and check-in stay free. Only the length of the history costs money.
-- The states come from `purchases.subscriptionsv2.get`, asked by a daily job and at every app start. Google's push for this (Pub/Sub) is recommended, not compulsory; we go without. *Resubscribe*, *Pause* and promotion codes stay off, so nothing begins without the app.
+- What works in the app and is digital is sold through Google Play only, with no hint to another way of paying in app, listing or pages opened from the app ([H 9858738]).
+- The page that sells says without a tap: price, period, that it renews, how to cancel, and **whether the app can be used without it**. Language and currency are the buyer's. Where something works without paying, the page can be closed and says so. The way to cancel is in the app ([H 9900533]).
+- The description must say that functions cost money ([H 9858738]) and what differs from one user to another ([H 9888077]). Nothing may switch itself on or off after some time without being announced ([H 9888077]). Our lock on day 8 is announced four times: in the listing, at the sign-in, in the settings and two days before.
+- Names and benefits in the console contain no price and no trial ([H 140504], [H 9900533]). Title, icon and developer name neither ([H 9898842]).
+- I found no rule against an app that needs a subscription, against free days of our own, or against charging for safety. *Ours:* the weakest point is the agreement with Google, section 3.7: what was offered free stays free ([Distribution agreement]). So nobody ever calls the app itself free.
+
+**Fits**, with three decisions behind it:
+
+- **SOS never costs money.** No rule asks for it, but an app for emergencies that is silent for want of a payment is what reviewers, users and newspapers would remember.
+- **The free days are ours and not Google's.** A trial at Google asks for a card and turns into a paid year by itself; a second one on top would make fourteen days.
+- **A second product for teenagers.** A family's way of paying cannot be used for subscriptions, and a parent can approve purchases inside apps and prepaid subscriptions, but none that renews ([H families 7039872]). One Google account can own a subscription only once. A year bought once solves both, and Google asks nothing special for it ([H 1153481]): no field says how long it lasts, our server counts the 365 days. Never ask a teenager to talk their parents into it: German and European consumer law forbids that (*for a lawyer*).
+
+**Code.**
+
+- `purchases_flutter` 12.6 brings Google's library 9.2, accepted until 2028-08-31 ([D billing deprecation]). RevenueCat confirms a purchase to Google; without that the money goes back after three days ([D billing integrate]).
+- Only our server decides, after asking RevenueCat. The purchase belongs to the licence code of the e-mail, not to the Google account.
+- **Google offers developers no family sharing of a subscription.** Never write "Google Play family sharing".
+- *Resubscribe*, *Pause*, promotion codes and offers stay off, so nothing begins without the app. Both products are active in exactly the countries of the app.
+- Every price comes from Google. We never write an amount, in the listing neither: Google shows the exact one on the store page, with tax and in the local currency, and advises against prices in the texts ([H 9866151]).
 - **Link-out programs** exist in the EEA, UK, USA, Türkiye and other places. We join none: Google keeps most of its share and we would have to handle cards, tax and refunds.
+- **In Europe a buyer can withdraw.** Classed as *Service*, both products can be given back within 14 days; Google advises that class when in doubt ([H 10463498]).
 
-**Rejected if** the renewal or the way to cancel is missing, or a help page names a price elsewhere.
+**The closed test** lasts longer than the free days. Two settings of the server make up for it and go on the day of publication ([`store/console/closed-test.md`](../store/console/closed-test.md) 1).
+
+**Rejected if** the page hides that the app needs the subscription, the renewal or the way to cancel is missing, a purchase answers "item not found" in the reviewer's country, the reviewer meets the paywall with the first account, or a help page names a price elsewhere.
 
 ### 6.24 A new phone without typing
 
@@ -575,7 +589,8 @@ The texts for the form are in `store/console/reviewer.md`. **Rejected if** a cod
 | **2027-02-15** | memory and code size ([H 18852573]) | 6.20 |
 | 2027-03-01 | contact data of traders shown everywhere; in the EEA and the UK the listing names the developer instead of Google as the one who offers the app ([H 17594752]) | terms |
 | **April 2027** | signed in without typing on a new phone | 6.24 |
-| 2027-08-31 | end of billing library 8; probably target 37 (*not confirmed*) | update Flutter before summer |
+| 2027-08-31 | probably target 37 (*not confirmed*); end of billing library 8, which we do not use | target |
+| 2028-08-31 | end of billing library 9 | update `purchases_flutter` before |
 | 2027 | verification of developers outside Play, worldwide | |
 
 Google's own list: [Policy deadlines].
@@ -602,6 +617,8 @@ Google's own list: [Policy deadlines].
 6. The target level for August 2027.
 7. Whether the battery exemption alone keeps the siren audible with target 37.
 8. Whether Turkish law sees us as a social network provider.
+9. Whether what Google's own payment component sends has to be declared by us (6.18).
+10. What a reviewer thinks of a page that sells and cannot be closed after day 7. Google's page only says that it can be closed where something works without paying; on ours help, sign-out and deletion stay, and the way to SOS (6.23).
 
 Threads in Google's forum could not be read again for checking (a test for robots), so what is marked *community* is a hint only.
 
@@ -621,7 +638,9 @@ A refusal costs days and leaves the account unharmed (2.3). Only number 8 can ta
 | 8 | Reporting or blocking not found, terms without the ban on child abuse | low once the new terms are online | 6.17 |
 | 9 | Data safety does not match the libraries | low, as long as nobody adds one unseen | 6.18; read the merged manifest and the list of libraries before every upload |
 | 10 | Watch app cannot reach the phone | medium | `keep.xml`, test with release builds, watch after the phone |
-| 11 | Purchase screen unclear, or "Plus" mentioned where nothing can be bought | low | `FB_PLUS`, 6.23 |
+| 11 | The page that sells is unclear, or the store text does not say that the app has to be paid for after seven days | medium: it is the first thing people complain about, and Google reads reviews | 6.23, `listing.mjs check` |
+| 12 | The reviewer lands on the page that sells instead of in the app | high if the first account has no licence | 6.19 |
+| 13 | The texts say "no analytics", and Google finds its own payment component | low | 6.18, the sentence there |
 
 ## 11. Sources
 
@@ -631,6 +650,8 @@ All read on 2026-12-30. The pages of Play Console Help and the policy pages show
 
 | | Page |
 |---|---|
+| [H 140504] | Create and manage subscriptions |
+| [H 1153481] | Create an in-app product |
 | [H 6048248] | Advertising ID |
 | [H 6223646] | Requirements for distributing apps in specific countries/regions |
 | [H 6230247] | Transfer apps to a different developer account |
@@ -652,9 +673,11 @@ All read on 2026-12-30. The pages of Play Console Help and the policy pages show
 | [H 9888380] | Malware |
 | [H 9893335] | Google Play Families Policies |
 | [H 9898842] | Metadata |
+| [H 9900533] | Subscriptions |
 | [H 9899234] | Enforcement Process |
 | [H 10144311] | User Data |
 | [H 10208820] | Use of SMS or Call Log permission groups |
+| [H 10463498] | Tax and compliance settings for paid apps, subscriptions, and in-app products |
 | [H 10787469] | Provide information for Google Play's Data safety section |
 | [H 10788890] | Play Console Requirements |
 | [H 10841920] | Verify your developer identity information |
@@ -686,6 +709,7 @@ All read on 2026-12-30. The pages of Play Console Help and the policy pages show
 | [H 17594752] | Trader status declaration |
 | [H 18852573] | Preview: Memory Usage Optimization |
 | [H 18977446] | Developer Program Policy |
+| [H families 7039872] | Purchase approvals on Google Play (Google For Families Help) |
 
 **Android and Google for Developers**
 
@@ -726,6 +750,8 @@ All read on 2026-12-30. The pages of Play Console Help and the policy pages show
 | [ML Kit] | Data disclosure of the ML Kit libraries | 2026-07-15 |
 | [Distribution agreement] | Google Play Developer Distribution Agreement | 2026-02-24 (in effect) |
 
+[H 140504]: https://support.google.com/googleplay/android-developer/answer/140504
+[H 1153481]: https://support.google.com/googleplay/android-developer/answer/1153481
 [H 6048248]: https://support.google.com/googleplay/android-developer/answer/6048248
 [H 6223646]: https://support.google.com/googleplay/android-developer/answer/6223646
 [H 6230247]: https://support.google.com/googleplay/android-developer/answer/6230247
@@ -748,8 +774,10 @@ All read on 2026-12-30. The pages of Play Console Help and the policy pages show
 [H 9893335]: https://support.google.com/googleplay/android-developer/answer/9893335
 [H 9898842]: https://support.google.com/googleplay/android-developer/answer/9898842
 [H 9899234]: https://support.google.com/googleplay/android-developer/answer/9899234
+[H 9900533]: https://support.google.com/googleplay/android-developer/answer/9900533
 [H 10144311]: https://support.google.com/googleplay/android-developer/answer/10144311
 [H 10208820]: https://support.google.com/googleplay/android-developer/answer/10208820
+[H 10463498]: https://support.google.com/googleplay/android-developer/answer/10463498
 [H 10787469]: https://support.google.com/googleplay/android-developer/answer/10787469
 [H 10788890]: https://support.google.com/googleplay/android-developer/answer/10788890
 [H 10841920]: https://support.google.com/googleplay/android-developer/answer/10841920
@@ -781,6 +809,7 @@ All read on 2026-12-30. The pages of Play Console Help and the policy pages show
 [H 17594752]: https://support.google.com/googleplay/android-developer/answer/17594752
 [H 18852573]: https://support.google.com/googleplay/android-developer/answer/18852573
 [H 18977446]: https://support.google.com/googleplay/android-developer/answer/18977446
+[H families 7039872]: https://support.google.com/families/answer/7039872
 [D 14 all apps]: https://developer.android.com/about/versions/14/behavior-changes-all
 [D 15 behaviour]: https://developer.android.com/about/versions/15/behavior-changes-15
 [D 16 all apps]: https://developer.android.com/about/versions/16/behavior-changes-all

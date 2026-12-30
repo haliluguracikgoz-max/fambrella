@@ -99,26 +99,6 @@ void main() {
   );
   shotScreen(
     'meds',
-    'big buttons',
-    '/meds',
-    me: 'nermin',
-    looks: _short,
-    prepare: (app) {
-      app.settings.set('user.simple', 'on').ignore();
-      app.server.answer(
-        'GET $familyPath',
-        familyJson(
-          me: 'nermin',
-          change: {
-            'nermin': {'simpleMode': true},
-          },
-        ),
-      );
-      MedsServer(app, [bloodPressure(), calcium()]);
-    },
-  );
-  shotScreen(
-    'meds',
     'loading',
     '/meds',
     looks: const [Look.tr],
@@ -266,6 +246,66 @@ void main() {
     '/meds/antibiotic/edit',
     prepare: _own,
     act: (tester, app) => _tap(tester, find.byIcon(FbIcons.package)),
+  );
+
+  // Who hears of a missed dose when Fambrella is off on some phones.
+  final off = {'presence': presenceJson('paused', off: true)};
+  void Function(TestApp) having(Map<String, Json> change) => (app) {
+    app.server.answer('GET $familyPath', familyJson(change: change));
+    MedsServer(
+      app,
+      [antibiotic(), magnesium(), bloodPressure(), calcium()],
+      went: const {
+        'pressure': {'0 09:00': 'missed'},
+      },
+    );
+  };
+  final contactOff = having({
+    'nermin': {
+      'closeContactIds': ['mehmet'],
+    },
+    'mehmet': off,
+  });
+  final onlyChildren = having({
+    'mehmet': {'role': 'adult', ...off},
+    'kemal': off,
+  });
+  final nobody = having({
+    for (final id in everybody)
+      if (id != 'ayse') id: off,
+  });
+  shotScreen(
+    'meds',
+    'change contact off',
+    '/meds/pressure/edit',
+    prepare: contactOff,
+  );
+  shotScreen(
+    'meds',
+    'change only family',
+    '/meds/antibiotic/edit',
+    prepare: onlyChildren,
+  );
+  shotScreen('meds', 'change nobody', '/meds/antibiotic/edit', prepare: nobody);
+  shotScreen('meds', 'nobody', '/meds', prepare: nobody);
+  shotScreen(
+    'meds',
+    'other app off',
+    _nermin,
+    prepare: having({'nermin': off}),
+  );
+  shotScreen(
+    'meds',
+    'change app off',
+    '/meds/pressure/edit',
+    prepare: having({'nermin': off}),
+  );
+  shotScreen(
+    'meds',
+    'others app off',
+    '/meds',
+    looks: _short,
+    prepare: having({'nermin': off}),
   );
 
   // The week.

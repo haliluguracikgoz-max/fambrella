@@ -22,7 +22,14 @@ class Newcomer {
         user = {...user, 'email': body['email']};
         return {...sessionJson(), 'user': user, 'isNewUser': true};
       })
-      ..on('GET /me', (_) => {'user': user, 'memberships': _memberships})
+      ..on(
+        'GET /me',
+        (_) => {
+          'user': user,
+          'memberships': _memberships,
+          'licence': licenceJson(),
+        },
+      )
       ..on('PATCH /me', (request) {
         return user = {...user, ...request.body! as Json};
       })
@@ -61,26 +68,32 @@ class Newcomer {
 
   var _memberships = <Json>[];
 
-  /// The first two minutes are over: there is a family with nobody else in it.
-  void found(String name) {
+  /// The first two minutes are over: there is a family with nobody else in it, and
+  /// perhaps places for those who are [invited].
+  void found(String name, {List<String> invited = const []}) {
     families.add({'id': familyId, 'name': name});
-    _answerFor(familyId, 'ayse', const ['ayse']);
+    _answerFor(familyId, 'ayse', const ['ayse'], invited);
     _remember();
   }
 
   /// Ayşe calls Nermin into her family with [code].
-  void invite(String code, {Role role = Role.elder}) => _app.server
-    ..answer('GET /invites/$code', {
-      'valid': true,
-      'familyName': 'Bizimkiler',
-      'inviterName': 'Ayşe Yılmaz',
-      'role': role.wire,
-      'memberName': 'Nermin',
-    })
-    ..on('POST /invites/$code/accept', (request) {
+  void invite(String code, {Role role = Role.elder}) {
+    invitation(_app, code, role: role);
+    _app.server.on('POST /invites/$code/accept', (request) {
       accepted = request.body! as Json;
       return join();
     });
+  }
+
+  /// Only what the invitation says, also for somebody who is not new.
+  static void invitation(TestApp app, String code, {Role role = Role.elder}) =>
+      app.server.answer('GET /invites/$code', {
+        'valid': true,
+        'familyName': 'Bizimkiler',
+        'inviterName': 'Ayşe Yılmaz',
+        'role': role.wire,
+        'memberName': 'Nermin',
+      });
 
   /// Nermin is in the family and shares with nobody yet. Or the family has come together
   /// around [me].
@@ -95,21 +108,40 @@ class Newcomer {
     return family;
   }
 
+  /// The server knows somebody as 13–17 from a family they were in.
+  void isMinor() => _app.server.on(
+    'POST /families',
+    (_) => throw const FakeError(403, 'forbidden', message: adultsFound),
+  );
+
+  static const adultsFound =
+      'Aileyi yalnızca 18 yaşını doldurmuş biri kurabilir. Bir yetişkin kursun, '
+      'sonra seni davet etsin.';
+
   void _remember() => _app.settings.set(
     'user.memberships',
     jsonEncode(listToJson(_memberships)),
   );
 
-  Json _answerFor(String id, String me, List<String> who) {
+  Json _answerFor(
+    String id,
+    String me,
+    List<String> who, [
+    List<String> invited = const [],
+  ]) {
     final path = '/families/$id';
     final family = {
-      ...familyJson(me: me, who: who),
-      'family': {'id': id, 'name': 'Bizimkiler', 'plan': 'free'},
+      ...familyJson(
+        me: me,
+        who: who,
+        invited: [for (final name in invited) invitedJson(name)],
+      ),
+      'family': {'id': id, 'name': 'Bizimkiler'},
     };
     _memberships = [
       {
         ...membershipJson(me: me),
-        'family': {'id': id, 'name': 'Bizimkiler', 'plan': 'free'},
+        'family': {'id': id, 'name': 'Bizimkiler'},
       },
     ];
     _app.server

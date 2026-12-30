@@ -4,7 +4,6 @@ import 'package:collection/collection.dart';
 import 'package:fambrella/domain/health/health.dart';
 import 'package:fambrella/features/health/ui/birth_sheet.dart';
 import 'package:fambrella/features/health/ui/card_parts.dart';
-import 'package:fambrella/features/health/ui/health_words.dart';
 import 'package:fambrella/features/health/ui/line_sheets.dart';
 import 'package:fambrella/features/health/ui/share_sheet.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -47,7 +46,7 @@ class HealthScreen extends ConsumerWidget {
     if (person == null ||
         !person.isActive ||
         !family.canSee(person, Private.health)) {
-      return FbPage(title: title, body: const FbGone());
+      return const FbPage(body: FbGone());
     }
 
     final provider = healthCardProvider(person.id);
@@ -305,11 +304,10 @@ class _Card extends ConsumerWidget {
     CardContact contact, {
     required bool canEdit,
   }) {
-    final phone = '${PhoneNumber.parse(contact.phone)}';
+    final phone = PhoneNumber.parse(contact.phone);
     final member = family.active.firstWhereOrNull(
       (member) =>
-          member.phone != null &&
-          '${PhoneNumber.parse(member.phone!)}' == phone,
+          member.phone != null && PhoneNumber.parse(member.phone!) == phone,
     );
     final VoidCallback? onTap;
     if (contact.id != null) {
@@ -319,14 +317,14 @@ class _Card extends ConsumerWidget {
     } else {
       onTap = member == null || family.isMe(member)
           ? null
-          : () => unawaited(context.push(Links.member(member.id)));
+          : () => unawaited(context.push(Links.person(member.id)));
     }
     return FbRow(
       leading: member == null
           ? FbAvatar(name: contact.name, colorIndex: null)
           : MemberAvatar(member, showState: false),
       title: contact.name,
-      subtitle: contact.relation ?? phone,
+      subtitle: contact.relation ?? context.format.phone(phone),
       onTap: onTap,
     );
   }

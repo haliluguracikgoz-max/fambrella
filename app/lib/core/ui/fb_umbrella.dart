@@ -48,6 +48,8 @@ class FbUmbrella extends StatefulWidget {
     required this.edge,
     this.face = 72,
     this.opens = false,
+    this.comesDown = false,
+    this.hasArrow = true,
     super.key,
   }) : assert(lit >= 0 && lit < places.length, 'One panel is lit');
 
@@ -58,7 +60,9 @@ class FbUmbrella extends StatefulWidget {
       lit = 1,
       edge = 0,
       face = 72,
-      opens = false;
+      opens = false,
+      comesDown = false,
+      hasArrow = false;
 
   /// One for each panel, in reading direction. Null is plain cloth.
   final List<FbUmbrellaPlace?> places;
@@ -75,6 +79,13 @@ class FbUmbrella extends StatefulWidget {
 
   /// Opens at the start of the app instead of coming from another page.
   final bool opens;
+
+  /// Comes from above with everybody in it, on a page that had no umbrella until now.
+  /// Whoever [FbUmbrellaPlace.falls] arrives after it.
+  final bool comesDown;
+
+  /// An arrow back may stand at its upper corner. Free places without a name give way.
+  final bool hasArrow;
 
   /// How far the yellow panel hangs below the others.
   static const drop = 8.0;
@@ -117,6 +128,9 @@ class _FbUmbrellaState extends State<FbUmbrella>
   late _Pose _to = _Pose.of(widget);
   late _Pose _changeFrom = _to;
 
+  /// What was seen before this page, for the pages after it.
+  final _Pose _seenBefore = _seen;
+
   /// The page before this one.
   late final _Pose _pageFrom;
   late final Set<Object> _alreadyHere;
@@ -125,6 +139,15 @@ class _FbUmbrellaState extends State<FbUmbrella>
   @override
   void initState() {
     super.initState();
+    if (widget.comesDown) {
+      _pageFrom = _changeFrom = _Pose.away;
+      _alreadyHere = {
+        for (final place in widget.places)
+          if (place != null && !place.falls) place.id,
+      };
+      unawaited(_change.forward(from: 0));
+      return;
+    }
     _pageFrom = _seen;
     _alreadyHere = _seenFaces;
     if (widget.opens && _seen == _Pose.away) {
@@ -161,6 +184,8 @@ class _FbUmbrellaState extends State<FbUmbrella>
 
   @override
   void dispose() {
+    // The page below never had an umbrella, so none goes on from here.
+    if (widget.comesDown && _seen == _to) _seen = _seenBefore;
     _change.dispose();
     super.dispose();
   }
@@ -217,7 +242,9 @@ class _FbUmbrellaState extends State<FbUmbrella>
   /// With this much of it the faces still hang below the clock.
   double _leastEdge(BuildContext context, TextScaler names) {
     final clock = MediaQuery.paddingOf(context).top;
-    if (widget.places.every((place) => place == null)) return clock + 144;
+    if (widget.places.every((place) => place == null)) {
+      return clock + (context.textScale > 1.5 ? 104 : 144);
+    }
     final name = names.scale(20);
     return clock + 4 + widget.face + _Person.gap + name + _Places.gap + 24;
   }
@@ -243,7 +270,9 @@ class _FbUmbrellaState extends State<FbUmbrella>
               ],
               height: _to.edge,
               least: math.min(_leastEdge(context, names), _to.edge),
-              arrow: MediaQuery.paddingOf(context).top + 44,
+              arrow: widget.hasArrow
+                  ? MediaQuery.paddingOf(context).top + 44
+                  : 0,
               rtl: rtl,
               relayout: moving,
             ),

@@ -5,17 +5,17 @@
     "coming": "Who needs help,\nand who’s on the way",
     "sharing": "You choose who sees you",
     "question": "“How are you?”\nOne tap: “I’m OK”",
-    "timer": "Walking home alone?\nSet the timer",
+    "place": "“I’m here” without\nhaving to write it",
     "chat": "A chat just for your family",
     "simple": "A few big buttons, if you prefer"
   },
   "alt": {
-    "map": "A map with six family members. Mia has been at the library for 40 minutes, battery at 64 percent.",
+    "map": "A map with six family members. Below it, one line per person: Mia is at the library, Tom is on the way.",
     "sos": "Emergency screen: A large red SOS button in the middle, with “Silent SOS” and “Emergency call” below it.",
     "coming": "A map showing Mia, who needs help, with the buttons “I’m coming” and “Call.” Kate is on her way and will be there in 4 minutes.",
     "sharing": "Location sharing: A switch next to each family member, set to precise location, approximate location or off.",
     "question": "Full-screen question: Kate asks how you are. Below it are the buttons “I’m OK” and “I need help.”",
-    "timer": "Safety timer: 24 minutes left to say “I’m OK” before the two chosen people are alerted.",
+    "place": "The library as a circle on the map, with Mia in it. Below, ticks show whose arrival and departure you want to hear about.",
     "chat": "Family chat with written messages, a voice message and quick replies such as “On my way.”",
     "simple": "Big-button mode: “I’m OK,” “Call,” “Messages” and “Get help,” each button as wide as the screen."
   },
@@ -29,7 +29,6 @@
       "Walter"
     ],
     "place": "Library",
-    "timer": "Walking home",
     "chat": [
       "I’m making lasagna tonight. You’re all coming, right?",
       "Yes! Extra cheese, please",

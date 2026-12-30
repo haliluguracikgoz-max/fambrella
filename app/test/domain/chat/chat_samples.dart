@@ -39,6 +39,7 @@ Json messageJson(
   bool hasSound = true,
   String kind = 'text',
   String? deletedAt,
+  bool isRemoved = false,
   List<String> has = const [],
   List<String> read = const [],
 }) => {
@@ -56,6 +57,7 @@ Json messageJson(
         },
   'at': at,
   'deletedAt': deletedAt,
+  'removed': isRemoved,
   'deliveredTo': {...has, ...read}.toList(),
   'readBy': read,
 };
@@ -227,14 +229,16 @@ class ChatSamples {
   /// The sentence of the server for an account that we have limited.
   String get limited => _(
     'Bir bildirim yüzünden hesabını kısıtladık: mesaj, soru, siren ve davet '
-        'kapalı. SOS ve korumanın geri kalanı çalışmaya devam ediyor. Bir '
-        'yanlışlık varsa support@fambrella.online adresine yaz.',
+        'kapalı, listelere ve takvime yazamazsın. SOS ve korumanın geri kalanı '
+        'çalışmaya devam ediyor. Bir yanlışlık varsa support@fambrella.online '
+        'adresine yaz.',
     'We’ve limited your account after a report: no messages, questions, sirens '
-        'or invites. SOS and all your protection still work. If this is a '
-        'mistake, write to support@fambrella.online.',
-    'قيّدنا حسابك بعد بلاغ وصلنا: لا رسائل ولا أسئلة ولا صفّارات إنذار ولا دعوات. '
-        'نداء الاستغاثة وبقية الحماية يعملان كالمعتاد. إن كان في الأمر خطأ، '
-        'يُرجى الكتابة إلى support@fambrella.online.',
+        'or invitations, and no writing in lists or the calendar. SOS and all '
+        'your protection still work. If this is a mistake, write to '
+        'support@fambrella.online.',
+    'قيّدنا حسابك بعد بلاغ وصلنا: لا رسائل ولا أسئلة ولا صفّارات ولا دعوات، ولا '
+        'كتابة في القوائم أو التقويم. نداء الاستغاثة وبقية الحماية يعملان '
+        'كالمعتاد. إن كان في الأمر خطأ، فاكتب إلى support@fambrella.online.',
   );
 
   List<Json> get conversations => [

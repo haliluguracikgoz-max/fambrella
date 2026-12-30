@@ -50,7 +50,7 @@
   "chatUndo": "تراجع",
   "chatAllowedNow": "والآن اضغط على الزر مطوّلًا وتكلّم",
   "chatNotAllowedTitle": "الرسائل الصوتية تحتاج إلى الميكروفون",
-  "chatNotAllowedBody": "يمكنك السماح به من إعدادات هاتفك: التطبيقات، ثم Fambrella، ثم الأذونات. وتبقى الكتابة ممكنة دائمًا.",
+  "chatNotAllowedOpen": "فتح الإعدادات",
   "chatNoRoom": "ذاكرة هاتفك ممتلئة. أفرغ بعض المساحة وأعد المحاولة.",
   "chatRecordFailed": "لم يبدأ التسجيل. ربما يستخدم تطبيق آخر الميكروفون.",
   "chatRecordLost": "تعذّر الاحتفاظ بهذا التسجيل. ربما ذاكرة هاتفك ممتلئة.",
@@ -98,7 +98,7 @@
   "chatReportAboutPhoto": "الصورة",
   "chatDangerTitle": "لن يقرأ أحد هذا فورًا",
   "chatDangerBody": "إذا كان أحد في خطر الآن، فاطلب المساعدة أولًا.",
-  "chatDangerCall": "{number, select, other{الاتصال بالرقم {number}}}",
+  "chatDangerCall": "مكالمة طوارئ {number}",
   "chatDangerGoOn": "متابعة الإبلاغ",
   "chatMessage": "رسالة"
 }

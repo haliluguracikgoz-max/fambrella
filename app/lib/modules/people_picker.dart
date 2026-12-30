@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:fambrella/domain/domain.dart';
+import 'package:fambrella/modules/links.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// The family as faces, me last: whoever is chosen has a tick, the others are pale. A tap
 /// changes it. Six reach from margin to margin. When there are more, the edge of the
@@ -13,16 +16,20 @@ class PeoplePicker extends StatefulWidget {
     required this.chosen,
     required ValueChanged<Set<String>> this.onChanged,
     this.oneAtMost = false,
+    this.withMe = true,
+    this.withAppOff = true,
     super.key,
   });
 
-  /// Only the [chosen] ones, to look at.
+  /// Only the [chosen] ones. Touching a face says who that is.
   const PeoplePicker.shown({
     required this.family,
     required this.chosen,
     super.key,
   }) : onChanged = null,
-       oneAtMost = false;
+       oneAtMost = false,
+       withMe = true,
+       withAppOff = true;
 
   final FamilyState family;
   final Set<String> chosen;
@@ -30,6 +37,12 @@ class PeoplePicker extends StatefulWidget {
 
   /// Choosing somebody takes the place of the one before.
   final bool oneAtMost;
+
+  /// False where only others can be meant: whom to tell about me.
+  final bool withMe;
+
+  /// False where whoever is chosen has to hear of it.
+  final bool withAppOff;
 
   @override
   State<PeoplePicker> createState() => _PeoplePickerState();
@@ -45,7 +58,9 @@ class _PeoplePickerState extends State<PeoplePicker> {
   List<Member> get _members {
     bool isThere(Member member) => widget.onChanged == null
         ? widget.chosen.contains(member.id)
-        : member.isActive;
+        : member.isActive &&
+              (widget.withMe || !widget.family.isMe(member)) &&
+              (widget.withAppOff || !member.hearsNothing);
     final members = [...widget.family.meLast.where(isThere)];
     if (members.length <= _fit) return members;
     bool isFirst(Member member) => _first.contains(member.id);
@@ -111,7 +126,17 @@ class _PeoplePickerState extends State<PeoplePicker> {
         ),
       ),
     );
-    if (onChanged == null) return Semantics(label: name, child: face);
+    if (onChanged == null) {
+      return Semantics(
+        button: true,
+        label: name,
+        child: FbTap(
+          shape: const CircleBorder(),
+          onTap: () => unawaited(context.push(Links.person(member.id))),
+          child: face,
+        ),
+      );
+    }
     return Semantics(
       label: name,
       checked: isChosen,

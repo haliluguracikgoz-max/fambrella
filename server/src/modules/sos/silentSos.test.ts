@@ -56,7 +56,7 @@ describe('Ayşe is meant to hear of it', () => {
     expect(alarms(ayse)).toMatchObject([
       {
         title: 'Arama, mesaj atma',
-        body: 'Zeynep sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, başka kimseye söyleme.',
+        body: 'Zeynep sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, acil yardım ekipleri dışında kimseye söyleme.',
         priority: 'critical',
         notify: { actions: [{ id: 'show', label: 'Konumu göster', kind: 'link', link: `/sos/${id}` }] },
         data: { kind: 'silent', name: 'Zeynep', phone: null, quiet: false, point: HOME, place: 'Ev' },
@@ -78,7 +78,7 @@ describe('Ayşe is meant to hear of it', () => {
     expect(alarms(ayse)).toMatchObject([
       {
         title: 'Arama, mesaj atma',
-        body: `Zeynep sessizce yardım istiyor, SOS ${at.local()} saatinde başladı. Bunu yalnızca listedekiler biliyor, başka kimseye söyleme.`,
+        body: `Zeynep sessizce yardım istiyor, SOS ${at.local()} saatinde başladı. Bunu yalnızca listedekiler biliyor, acil yardım ekipleri dışında kimseye söyleme.`,
       },
     ]);
   });
@@ -101,7 +101,14 @@ describe('Ayşe is meant to hear of it', () => {
     const { ayse, zeynep } = await family();
     const { id } = await silently(zeynep);
     await kit.clock.advance('10s');
-    expect(reach(zeynep)).toEqual({ sosId: id, reached: [ayse.id], seen: [], coming: [], unreached: [] });
+    expect(reach(zeynep)).toEqual({
+      sosId: id,
+      reached: [ayse.id],
+      seen: [],
+      coming: [],
+      comingAt: {},
+      unreached: [],
+    });
     await ayse.post(`/sos/${id}/respond`, { state: 'coming' });
     expect(reach(zeynep)).toMatchObject({ coming: [ayse.id] });
 
@@ -349,6 +356,26 @@ describe('her own phone may be in somebody else’s hands', () => {
     // Not a word on her own screen: Kemal may be the one who holds the phone.
     expect(kit.pushes(zeynep)).toEqual([]);
     expect(kit.pushes(kemal).filter(({ type }) => type.startsWith('sos'))).toEqual([]);
+  });
+});
+
+describe('Kemal takes her phone and writes "İyiyim"', () => {
+  test('he hears it like on any other day, Ayşe is not told that all is well', async () => {
+    const { ayse, kemal, zeynep } = await family();
+    const { id } = await silently(zeynep);
+    await kit.clock.advance('10s');
+    kit.clear();
+
+    await zeynep.post('/ok', { note: 'Evdeyim' });
+
+    expect(kit.pushes(kemal)).toMatchObject([{ title: 'Zeynep iyi', body: '“Evdeyim”' }]);
+    expect(received(ayse)).toEqual([]);
+    const feed = JSON.stringify((await ayse.get('/feed')).items);
+    expect(feed).not.toContain('Evdeyim');
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null });
+    // She is told again, because she has not reacted yet.
+    await kit.clock.advance('1m');
+    expect(alarms(ayse)).toHaveLength(1);
   });
 });
 

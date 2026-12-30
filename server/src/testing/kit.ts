@@ -13,7 +13,7 @@ import { identifyDevice, issueAccessToken } from '../core/identity.ts';
 import type { Lang } from '../core/i18n.ts';
 import { describeError, type Logger } from '../core/log.ts';
 import type { KeptMail } from '../core/mail/transport.ts';
-import { localFiles } from '../core/media/files.ts';
+import { localFiles, type FileStore } from '../core/media/files.ts';
 import type { ShareChange } from '../core/sight.ts';
 import type { Device, Role } from '../db/schema/index.ts';
 import { openSession, personBehind } from '../modules/auth/accounts.ts';
@@ -21,7 +21,7 @@ import { createFamily, join as joinFamily } from '../modules/families/membership
 import { modules as allModules } from '../modules/index.ts';
 import { createClient, type Client, type Json } from './client.ts';
 import { createTestClock, type TestClock } from './clock.ts';
-import { createDatabase } from './database.ts';
+import { createDatabase, putBack, takeBackup, type Backup } from './database.ts';
 import { createPhone, type Push, type TestPhone } from './phone.ts';
 import { createScreen, type ScreenMessage, type TestScreen } from './screen.ts';
 
@@ -64,6 +64,8 @@ export interface PersonOptions {
   /** Of somebody who already exists: they sign in on one more device. */
   email?: string;
   kind?: Device['kind'];
+  /** Without it their licence has no end, so that nothing closes in the middle of a story about something else. */
+  licence?: 'trial';
 }
 type Seat = Role | (PersonOptions & { role: Role; user?: TestUser });
 
@@ -75,9 +77,20 @@ export interface Kit {
   clock: TestClock;
   /**
    * The server was killed, whatever it was doing, and a new one runs on the same database. Phones and open apps come
-   * back. What a test registered in the old one is gone, unless it came with `modules`.
+   * back. What a test registered in the old one is gone, unless it came with `modules`. With `env` some settings were
+   * changed in between.
    */
-  restart(): Promise<void>;
+  restart(env?: Partial<Env>): Promise<void>;
+  /**
+   * A new version starts while the old one still runs, as at every deployment. Requests go to the new one from now on;
+   * phones and open apps that are connected stay with the old one, until it `leaves` or they come back by themselves.
+   */
+  update(): Promise<{ old: Server; leaves: () => Promise<void> }>;
+  /** The database as it is now. */
+  backup(): Promise<Backup>;
+  /** The database is lost. A new server runs on this old one, with the files as they are now, and no phone comes back. */
+  putBack(backup: Backup): Promise<void>;
+  files: FileStore;
   /** Somebody who just signed in and is in no family: `kit.user('Ayşe')`. With `email`: one more device of a person. */
   user(name: string, options?: PersonOptions): Promise<TestUser>;
   /**
@@ -99,6 +112,8 @@ export interface Kit {
   settle(): Promise<void>;
   /** Errors the server logged. A test fails if there are any it did not ask for here. */
   errors(): { message: string; [field: string]: unknown }[];
+  /** Everything that was logged, as text. */
+  logged(): string;
   /** While set, mails cannot be sent, for this reason. */
   mailProblem: string | null;
 }
@@ -110,29 +125,30 @@ const NAMES: Record<string, string> = { ayse: 'Ayşe' };
 export interface KitOptions {
   /** With `APP_ENV: 'development'` there is a `ctx.dev`. */
   env?: Partial<Env>;
-  /** Only for this test, in addition to all others. */
+  /** Only for this test, and before all others. */
   modules?: FbModule[];
 }
 
 export async function createKit(options: KitOptions = {}): Promise<Kit> {
-  const database = await createDatabase(inject('template'));
+  let database = await createDatabase(inject('template'));
+  const databases = [database];
   const env = { ...readEnv({ APP_ENV: 'test', DATABASE_URL: database.url }), ...options.env };
   const errors: { message: string }[] = [];
   const mails: KeptMail[] = [];
   const people: TestUser[] = [];
 
+  const lines: string[] = [];
+  const write = (details: unknown, message = '') => {
+    const { err, ...rest } = details as Record<string, unknown>;
+    const line = { ...rest, ...(err !== undefined && { error: describeError(err) }), message };
+    lines.push(JSON.stringify(line));
+    return line;
+  };
   const log: Logger = {
-    debug() {},
-    info() {},
-    warn() {},
-    error(details: unknown, message?: string) {
-      const { err, ...rest } = details as Record<string, unknown>;
-      errors.push({
-        ...rest,
-        ...(err !== undefined && { error: describeError(err) }),
-        message: message ?? '',
-      });
-    },
+    debug: write,
+    info: write,
+    warn: write,
+    error: (details: unknown, message?: string) => void errors.push(write(details, message)),
   };
   const clock = createTestClock(START, {
     async next() {
@@ -146,7 +162,7 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
   const isDevelopment = env.APP_ENV === 'development';
   const start = async () => {
     const running = createServer({
-      env,
+      env: { ...env, DATABASE_URL: database.url },
       log,
       clock,
       steady: clock,
@@ -159,16 +175,28 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       maxConnections: 5,
       dev: isDevelopment ? { setTime: (at) => clock.set(at), mails: () => mails.toReversed() } : null,
     });
-    return { server: running, app: await buildApp(running, [...allModules, ...(options.modules ?? [])]) };
+    return { server: running, app: await buildApp(running, [...(options.modules ?? []), ...allModules]) };
   };
   let { server, app } = await start();
   const killed: { server: Server; app: App }[] = [];
+  /** The one before, while `update` lets both run. */
+  let beside: Server | null = null;
 
   const settle = async () => {
     server.link.tick();
     server.screens.tick();
-    do await server.ctx.background.idle();
-    while ((await server.jobs.runDue()) > 0);
+    do {
+      await beside?.ctx.background.idle();
+      await server.ctx.background.idle();
+    } while ((await server.jobs.runDue()) > 0);
+  };
+
+  const hangUp = () => {
+    for (const { phone, screen } of people) {
+      phone.cut();
+      screen.cut();
+    }
+    killed.push({ server, app });
   };
 
   const user: Kit['user'] = async (name, options = {}) => {
@@ -186,6 +214,8 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       lang,
       timezone,
     };
+    const isNew = !people.some((person) => person.email === email);
+    if (isNew && options.licence !== 'trial') await ctx.licence.grant(email);
     const { user: row } = await personBehind(ctx, email, info);
     const session = await openSession(ctx, row, info);
     // The app renews its access token when it runs out; here every request has a fresh one.
@@ -251,20 +281,45 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
     },
     clock,
     settle,
-    async restart() {
+    async restart(changes) {
+      Object.assign(env, changes);
       const online = people.filter((person) => person.phone.connected);
       const open = people.filter((person) => person.screen.connected);
-      for (const { phone, screen } of people) {
-        phone.cut();
-        screen.cut();
-      }
-      killed.push({ server, app });
+      hangUp();
       ({ server, app } = await start());
       await server.jobs.takeOver();
       for (const { phone } of online) await phone.online();
       for (const { screen } of open) await screen.open();
       await settle();
     },
+    async update() {
+      const old = { server, app };
+      ({ server, app } = await start());
+      await Promise.all([old.server.neighbour.start(), server.neighbour.start()]);
+      server.neighbour.onGone(() => server.jobs.takeOver());
+      killed.push(old);
+      beside = old.server;
+      return {
+        old: old.server,
+        async leaves() {
+          await old.server.jobs.stop();
+          old.server.screens.shutdown();
+          await old.server.link.leave();
+          await old.server.ctx.background.idle();
+          await old.server.neighbour.stop();
+          beside = null;
+        },
+      };
+    },
+    backup: () => takeBackup(database.name),
+    async putBack(backup) {
+      hangUp();
+      database = await createDatabase(inject('template'));
+      databases.push(database);
+      await putBack(backup, database.name);
+      ({ server, app } = await start());
+    },
+    files,
     user,
     async family({ name = 'Yılmaz', members }) {
       const { ctx } = server;
@@ -306,6 +361,7 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       }
     },
     errors: () => errors.splice(0),
+    logged: () => lines.join('\n'),
     mailProblem: null,
   };
 
@@ -319,9 +375,10 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       await one.app.close();
       await one.server.jobs.stop();
       await one.server.ctx.background.idle();
+      await one.server.neighbour.stop();
       await one.server.database.close();
     }
-    await database.drop();
+    for (const one of databases) await one.drop();
   });
   return kit;
 }

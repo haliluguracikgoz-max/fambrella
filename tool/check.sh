@@ -5,7 +5,8 @@
 #   bash tool/check.sh app        analyzer, format, all tests of the app and of the phone packages
 #   bash tool/check.sh all        both at the same time
 #   bash tool/check.sh app shots  also brings the pictures to app/build/shots
-#   bash tool/check.sh family     every feature of docs/FEATURES.md with virtual phones against the real server
+#   bash tool/check.sh family     every feature of docs/FEATURES.md with virtual phones against the real server, the
+#                                 licence in the app, and what becomes of an SOS while a new version starts
 #   bash tool/check.sh load       200 families that are all on their way: response times, memory, what gives way first
 #
 # It pushes to `check/<branch>/<what>` and removes that branch again. The repository is public: only commit what may
@@ -39,7 +40,7 @@ log=$(mktemp -d)/${what}.log
 fetch() { gh run view "$run" --repo "$repo" "$1" 2>/dev/null | cut -f2- | sed -E 's/[0-9T:.-]{20,}Z //; s/(\x1b|\^\[)\[[0-9;]*m//g' >"$log"; }
 if [ "$what" = family ] || [ "$what" = load ]; then
   fetch --log
-  sed -nE 's/^(Every feature from the outside|Many families at once)\t//p' "$log" | sed -nE '/^ +proven +on a phone|families with/,$p' | grep -v '^##\[' | cut -c1-300
+  sed -nE 's/^(Every feature from the outside|The licence in the app|A new version starts|Many families at once)\t//p' "$log" | sed -nE '/^ +proven +on a phone|families with/,$p' | grep -v '^##\[' | cut -c1-300
   echo "everything: $log"
 elif [ "$conclusion" != success ]; then
   fetch --log-failed

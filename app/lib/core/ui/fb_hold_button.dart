@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fambrella/core/debug_time.dart';
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_sheet.dart';
@@ -350,12 +351,14 @@ class _FbHoldState extends State<FbHold> with SingleTickerProviderStateMixin {
   void _onStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed || !_down || _held) return;
     _held = true;
+    debugTime('held');
     if (widget.haptics) HapticFeedback.heavyImpact();
     widget.onHeld();
   }
 
   void _press(PointerDownEvent event) {
     if (_down) return;
+    debugTime('finger down');
     setState(() {
       _down = true;
       _held = false;

@@ -1,4 +1,5 @@
 import '../../support/app.dart';
+import '../family/family_samples.dart';
 import 'newcomer.dart';
 
 const _code = 'K7M4PX';
@@ -51,12 +52,17 @@ void main() {
   );
   page('name', '/start/name', prepare: (_, _) {}, act: typed('Ayşe'));
   page('family', '/start/family', prepare: (_, _) {});
+  page('new', '/start/new', prepare: (_, _) {}, act: typed('Bizimkiler'));
   page(
-    'new',
+    'new_refused',
     '/start/new',
     looks: _few,
-    prepare: (_, _) {},
-    act: typed('Bizimkiler'),
+    prepare: (_, server) => server.isMinor(),
+    act: (tester, app) async {
+      await typed('Bizimkiler')(tester, app);
+      await tester.settle();
+      await app.press(tester, app.l10n.onboardingNewDone);
+    },
   );
   page('join', '/start/code', prepare: (_, _) {}, act: typed('K7'));
   page(
@@ -127,6 +133,28 @@ void main() {
     act: (tester, app) async => tester.tap(find.byType(FbSwitch).first),
   );
 
+  page(
+    'invite_who',
+    Links.inviteSomebody,
+    prepare: (_, server) => server.found('Bizimkiler'),
+  );
+  final invitation = Links.invitation(selin);
+  void hasInvited(TestApp app, Newcomer server) {
+    server.found('Bizimkiler');
+    inviteSelin(app, who: ['ayse'], left: const Duration(hours: 48));
+  }
+
+  page('invite', invitation, prepare: hasInvited);
+  page(
+    'invite_shared',
+    invitation,
+    prepare: hasInvited,
+    act: (tester, app) async {
+      sharesInto(tester);
+      await tester.tap(find.text(app.l10n.familySend));
+    },
+  );
+
   void hasFamily(TestApp app, Newcomer server) {
     server.found('Bizimkiler');
     app.phone.core.lacks(Guard.values);
@@ -137,7 +165,6 @@ void main() {
   page(
     'location_2',
     '/start/location',
-    looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
     prepare: hasFamily,
     act: (tester, app) async {
       await tester.tap(find.text(app.l10n.coreContinue));
@@ -151,14 +178,29 @@ void main() {
 
   void isReady(TestApp app, Newcomer server) => server.join(me: 'ayse');
   page('protected', '/start/protected', prepare: isReady);
+  // Android has refused what somebody said yes to.
   page(
     'protected_lacking',
     '/start/protected',
     looks: _few,
     prepare: (app, server) {
-      hasFamily(app, server);
-      app.phone.core.guards[Guard.notifications] = GuardState.ok;
-      app.phone.core.guards[Guard.battery] = GuardState.ok;
+      isReady(app, server);
+      app.phone.core.lacks([Guard.backgroundLocation, Guard.silentOverride]);
     },
+  );
+  page(
+    'protected_refused',
+    '/start/protected',
+    looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
+    prepare: (app, server) {
+      isReady(app, server);
+      app.settings.set('user.answered', 'name,location:no');
+      app.phone.core.lacks([Guard.location, Guard.backgroundLocation]);
+    },
+  );
+  page(
+    'protected_alone',
+    '/start/protected',
+    prepare: (_, server) => server.found('Bizimkiler', invited: ['Mehmet']),
   );
 }

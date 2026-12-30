@@ -1,21 +1,21 @@
 {
   "headline": {
-    "map": "Toda la familia en un mismo mapa",
-    "sos": "Pulsa 2 segundos y avisa a tu familia",
+    "map": "Toda la familia\nen un mismo mapa",
+    "sos": "Mantén el dedo\ny tu familia lo sabe",
     "coming": "Quién pide ayuda\ny quién va en camino",
     "sharing": "Tú eliges quién te ve",
     "question": "“Estoy bien”\ncon un solo toque",
-    "timer": "¿Vuelves tarde?\nPon el temporizador",
+    "place": "“Ya estoy aquí”,\nsin tener que escribirlo",
     "chat": "Un chat solo para tu familia",
     "simple": "Pocos botones\ny bien grandes, si quieres"
   },
   "alt": {
-    "map": "Mapa con seis miembros de la familia. Sofía lleva 40 minutos en la biblioteca, con la batería al 64 por ciento.",
-    "sos": "Pantalla de emergencia: en el centro, un gran botón rojo de SOS; debajo, “SOS silencioso” y “Llamada de emergencia”.",
+    "map": "Mapa con seis miembros de la familia. Debajo, una línea por persona: Sofía está en la biblioteca, Javier está en camino.",
+    "sos": "Pantalla de emergencia: en el centro, un gran botón rojo de SOS; debajo, “SOS silencioso” y “Llamar a emergencias”.",
     "coming": "Mapa con Sofía, que necesita ayuda, y los botones “Voy para allá” y “Llamar”. Laura va en camino y llega en 4 minutos.",
     "sharing": "Compartir ubicación: un interruptor para cada miembro de la familia, con ubicación exacta, aproximada o desactivada.",
     "question": "Pregunta de Laura a pantalla completa: “¿Cómo estás?”. Debajo, los botones “Estoy bien” y “Necesito ayuda”.",
-    "timer": "Temporizador de seguridad: quedan 24 minutos para decir “Estoy bien”. Si no, se avisa a las dos personas elegidas.",
+    "place": "La biblioteca, un círculo en el mapa, con Sofía dentro. Debajo eliges de quién te avisa al llegar y al salir.",
     "chat": "Chat de la familia con mensajes escritos, un mensaje de voz y respuestas rápidas como “Estoy en camino”.",
     "simple": "Modo sencillo: “Estoy bien”, “Llamar”, “Mensajes” y “Pedir ayuda”, cada botón tan ancho como la pantalla."
   },
@@ -29,7 +29,6 @@
       "Antonio"
     ],
     "place": "Biblioteca",
-    "timer": "Camino a casa",
     "chat": [
       "Esta noche hago lasaña, que no falte nadie",
       "¡Qué rico, abuela! Con mucho queso, porfa",

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart' show TextField;
 
 import '../../support/app.dart';
+import 'family_samples.dart';
 
 /// The founder gives the family to somebody else, for example before the account goes.
 void main() {
@@ -58,7 +59,7 @@ void main() {
     await tester.settle();
     expect(app.server.called(call).single.body, {'memberId': 'nermin'});
     expect(answers, [true]);
-    expect(find.text('Ailenin yeni kurucusu: Nermin'), findsOneWidget);
+    expect(find.text('Ailenin yeni ana yöneticisi: Nermin'), findsOneWidget);
   });
 
   testApp('it can be another family than the one on screen', (
@@ -70,7 +71,7 @@ void main() {
     app.server
       ..answer('GET /families/kaya', {
         ...other,
-        'family': {'id': 'kaya', 'name': 'Kaya ailesi', 'plan': 'free'},
+        'family': {'id': 'kaya', 'name': 'Kaya ailesi'},
       })
       ..answer('POST /families/kaya/owner', null);
     final answers = await show(tester, app, id: 'kaya');
@@ -125,23 +126,66 @@ void main() {
     expect(answers, [true]);
   });
 
-  testApp('nobody can take over from a child or a caregiver alone', (
+  testApp('from a child or a caregiver nobody can take over: invite first', (
     tester,
     app,
   ) async {
-    app.server.answer(
-      'GET $familyPath',
-      familyJson(who: ['ayse', 'can', if (FbBuild.health) 'elif']),
-    );
-    await show(tester, app);
+    final alone = familyJson(who: ['ayse', 'can', if (FbBuild.health) 'elif']);
+    app.server.answer('GET $familyPath', alone);
+    final answers = await show(tester, app);
     expect(people(tester), isEmpty);
+    // It is no question then.
+    expect(find.textContaining('kime kalsın?'), findsNothing);
+    expect(find.text('Aileyi devralacak yetişkin yok'), findsWidgets);
     expect(
-      find.text('Aileyi devralabilecek bir yetişkin yok.'),
+      find.text('Önce bir yetişkini davet et ya da aileyi de sil.'),
       findsOneWidget,
     );
     expect(find.text('Aileyi devret'), findsNothing);
     expect(find.text('Aileyi de sil'), findsOneWidget);
+
+    await tester.tap(find.text('Birini davet et'));
+    await tester.settle();
+    expect(app.path, Links.inviteSomebody);
+
+    // Once somebody is here the page asks its question.
+    app.router.pop();
+    app.server
+      ..answer('GET $familyPath', familyJson(who: ['ayse', 'can', 'mehmet']))
+      ..emit('member.changed', {'memberId': 'mehmet'});
+    await tester.settle();
+    expect(people(tester), ['Mehmet *']);
+    expect(answers, isEmpty);
   });
+
+  testApp('the invitation is for the family in question', (tester, app) async {
+    app.server
+      ..answer('GET /families/kaya', {
+        ...familyJson(who: ['ayse', 'can']),
+        'family': {'id': 'kaya', 'name': 'Kaya ailesi'},
+      })
+      ..answer('GET /families/kaya/invites', listToJson(const []));
+    await show(tester, app, id: 'kaya');
+    await tester.tap(find.text('Birini davet et'));
+    await tester.settle();
+    expect(app.path, Links.inviteSomebody);
+    expect(app.read(activeFamilyProvider), 'kaya');
+  });
+
+  if (FbBuild.billing) {
+    testApp('while the app is off nobody can be invited', (tester, app) async {
+      closeApp(app);
+      app.server.answer('GET $familyPath', familyJson(who: ['ayse', 'can']));
+      await show(tester, app);
+      expect(find.text('Aileyi devralacak yetişkin yok'), findsWidgets);
+      expect(
+        find.text('Hesabını silmek için aileyi de silmen gerekir.'),
+        findsOneWidget,
+      );
+      expect(find.text('Birini davet et'), findsNothing);
+      expect(find.text('Aileyi de sil'), findsOneWidget);
+    });
+  }
 
   testApp('the account goes as soon as the family has somebody else', (
     tester,

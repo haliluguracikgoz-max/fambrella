@@ -43,14 +43,17 @@ test('for whoever is left out the phone has lost its connection until it is over
   const family = ayse.familyId;
   const direct = await openWith(kemal, ayse);
   const read = async (id: string, messageId: string) => ayse.post(`/conversations/${id}/read`, { messageId });
-  await read(direct, (await say(kemal, direct, 'Neredesin?')).id);
+  const first = await say(kemal, direct, 'Neredesin?');
+  await read(direct, first.id);
   const before = await say(kemal, family, 'Ayşe nerede?');
   const sosId = await start(ayse, 'silent', [zeynep]);
   kit.clear();
 
   await read(family, before.id);
-  await read(family, (await say(kemal, family, 'Cevap versin')).id);
-  await read(direct, (await say(kemal, direct, 'Neden cevap vermiyorsun?')).id);
+  const wondered = await say(kemal, family, 'Cevap versin');
+  await read(family, wondered.id);
+  const asked = await say(kemal, direct, 'Neden cevap vermiyorsun?');
+  await read(direct, asked.id);
   await ayse.screen.say({ type: 'typing', conversationId: direct });
   await ayse.screen.say({ type: 'typing', conversationId: family });
 
@@ -78,16 +81,41 @@ test('for whoever is left out the phone has lost its connection until it is over
   kit.clear();
   await end(ayse, sosId);
 
-  // It is over: the marks come now, and only once.
-  const news = about(kemal, 'chat.status').map((event) => event.data.conversationId);
-  expect(news).toHaveLength(2);
-  expect(new Set(news)).toEqual(new Set([direct, family]));
+  // It is over: the phone has its connection back and gets the messages, but nobody has read them there yet.
+  const news = (id: string) =>
+    about(kemal, 'chat.status')
+      .filter(({ data }) => data.conversationId === id)
+      .map(({ data }) => [data.deliveredUpTo, data.readUpTo]);
+  expect(news(direct)).toEqual([[asked.at, first.at]]);
+  expect(news(family)).toEqual([[wondered.at, null]]);
   expect(await marks(kemal, direct)).toEqual([
-    [[ayse.id], [ayse.id]],
+    [[ayse.id], []],
     [[ayse.id], [ayse.id]],
   ]);
   await end(ayse, sosId);
   expect(about(kemal, 'chat.status')).toHaveLength(2);
+
+  // On her own phone they wait as well, so the app says it when she opens the conversation again.
+  expect(await conversation(ayse, direct)).toMatchObject({ unread: 1 });
+  expect(await conversation(ayse, family)).toMatchObject({ unread: 2 });
+  await read(direct, asked.id);
+  await read(family, wondered.id);
+  expect(news(direct).at(-1)).toEqual([asked.at, asked.at]);
+  expect(news(family).at(-1)).toEqual([wondered.at, wondered.at]);
+  expect(about(kemal, 'chat.status')).toHaveLength(4);
+});
+
+test('what is read in a conversation with somebody who knows of it stays read', async () => {
+  const { ayse, zeynep } = await kit.family({
+    members: { ayse: 'owner', kemal: 'admin', zeynep: 'adult' },
+  });
+  const id = await openWith(zeynep, ayse);
+  const sosId = await start(ayse, 'silent', [zeynep]);
+  const message = await say(zeynep, id, 'Geliyorum');
+  await ayse.post(`/conversations/${id}/read`, { messageId: message.id });
+  await end(ayse, sosId);
+  expect(await marks(zeynep, id)).toEqual([[[ayse.id], [ayse.id]]]);
+  expect(await conversation(ayse, id)).toMatchObject({ unread: 0 });
 });
 
 test('what the person writes arrives as always, and so does its end when it is made loud', async () => {

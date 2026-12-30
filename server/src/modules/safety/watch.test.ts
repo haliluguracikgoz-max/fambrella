@@ -1,8 +1,6 @@
-import { eq } from 'drizzle-orm';
 import { describe, expect, test, vi } from 'vitest';
-import { users } from '../../db/schema/index.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
-import { stories } from '../checkins/testing.ts';
+import { HOME, northOfHome, stories } from '../checkins/testing.ts';
 
 // Whole days pass in these stories.
 vi.setConfig({ testTimeout: 60_000 });
@@ -99,6 +97,39 @@ describe('nobody has seen anything of the person', () => {
     expect(questions(nermin)).toHaveLength(1);
   });
 
+  test('nothing that the phone does by itself is an answer', async () => {
+    const { nermin, kemal, ayse } = await watched();
+    await kit.clock.to(at('13:00'));
+    const phone = nermin.phone;
+    // It shows the question, falls silent after ringing, is driven to the hospital, gets another network and says all
+    // the while that it is there.
+    await phone.confirm(last(nermin), 'ringing');
+    await phone.beat();
+    await phone.at(HOME);
+    await phone.at(northOfHome(900), { speed: 14 });
+    await phone.offline();
+    await phone.online();
+    await phone.get('/config');
+    await phone.say({ type: 'network', network: 'cellular', keepaliveSec: 480 });
+    await phone.beat({ battery: { pct: 78, charging: true } });
+    expect(await open(nermin)).toMatchObject([{ state: 'open', step: 1 }]);
+    await kit.clock.to(at('13:20'));
+    expect(reads(kemal)).toHaveLength(2);
+    expect(reads(ayse)).toHaveLength(1);
+  });
+
+  test('nor is a time that is still to come, from a phone whose clock was wrong', async () => {
+    const { nermin, kemal } = await watched();
+    const tomorrow = at('10:00', 1);
+    await nermin.phone.beat({ lastActivityAt: tomorrow });
+    await pass(at('13:00'));
+    expect(questions(nermin)).toHaveLength(1);
+    await nermin.phone.beat({ lastActivityAt: tomorrow });
+    expect(await open(nermin)).toHaveLength(1);
+    await kit.clock.to(at('13:10'));
+    expect(kit.pushes(kemal, 'checkin.unanswered')).toHaveLength(1);
+  });
+
   test('somebody asks already: there is no second question', async () => {
     const { ayse, nermin } = await watched();
     await pass(at('12:55'));
@@ -142,12 +173,27 @@ describe('the hours of the day', () => {
     const { nermin } = await watched();
     // She lands in New York, where it is six in the morning.
     await kit.clock.to(at('11:00'));
-    const abroad = { timezone: 'America/New_York' };
-    await kit.ctx.db.update(users).set(abroad).where(eq(users.id, nermin.userId));
+    await nermin.phone.beat({ timezone: 'America/New_York' });
     await uses(nermin);
     await pass(at('17:59'));
     expect(questions(nermin)).toEqual([]);
     await kit.clock.to(at('18:00'));
+    expect(questions(nermin)).toHaveLength(1);
+  });
+
+  test('begin where she lands, although at home it is night already', async () => {
+    const { nermin } = await watched();
+    for (const time of ['12:30', '16:00', '18:30']) {
+      await kit.clock.to(at(time));
+      await uses(nermin);
+    }
+    await pass(at('20:00'));
+    // Three in the afternoon in New York.
+    await nermin.phone.beat({ timezone: 'America/New_York' });
+    await uses(nermin);
+    await pass(at('23:59'));
+    expect(questions(nermin)).toEqual([]);
+    await kit.clock.to(at('00:00', 1));
     expect(questions(nermin)).toHaveLength(1);
   });
 });
@@ -224,9 +270,9 @@ describe('it has to be right far more often than wrong', () => {
     await nermin.phone.offline();
     await pass(at('15:00'));
     await nermin.phone.online();
-    await kit.clock.advance('4m');
+    await kit.clock.advance('19s');
     expect(questions(nermin)).toEqual([]);
-    await kit.clock.advance('1m');
+    await kit.clock.advance('1s');
     expect(questions(nermin)).toHaveLength(1);
   });
 
@@ -394,6 +440,35 @@ describe('an SOS', () => {
   });
 });
 
+describe('a sign of life right before the question', () => {
+  test('does not put it off, only what the phone has seen does', async () => {
+    const { nermin } = await watched();
+    await uses(nermin);
+    await kit.clock.to(at('12:59'));
+    await kit.clock.advance('50s');
+    await nermin.phone.beat({ lastActivityAt: at('09:00') });
+    await kit.clock.advance('19s');
+    expect(questions(nermin)).toEqual([]);
+    await kit.clock.advance('1s');
+    expect(questions(nermin)).toHaveLength(1);
+  });
+
+  test('a phone that has just come back may first say what it has seen', async () => {
+    const { nermin } = await watched();
+    await uses(nermin);
+    await kit.clock.to(at('12:40'));
+    await nermin.phone.offline();
+    await kit.clock.to(at('13:05'));
+    await nermin.phone.online();
+    await kit.clock.advance('10s');
+    await nermin.phone.beat({ lastActivityAt: at('12:50') });
+    await kit.clock.to(at('16:49'));
+    expect(questions(nermin)).toEqual([]);
+    await kit.clock.to(at('16:50'));
+    expect(questions(nermin)).toHaveLength(1);
+  });
+});
+
 describe('the server restarts', () => {
   test('and goes on looking after everybody', async () => {
     const { nermin } = await watched();
@@ -417,6 +492,32 @@ describe('the server restarts', () => {
     await nermin.phone.beat({ lastActivityAt: at('13:30') });
     await pass(at('17:29'));
     expect(questions(nermin)).toEqual([]);
+  });
+
+  test('and get twenty minutes for it, because not all of them come back at once', async () => {
+    const { nermin } = await watched();
+    await uses(nermin);
+    await kit.clock.to(at('11:30'));
+    kit.clock.set(new Date(at('14:30')));
+    await kit.restart();
+    await pass(at('14:49'), '5m');
+    expect(questions(nermin)).toEqual([]);
+    await kit.clock.to(at('14:50'));
+    expect(questions(nermin)).toHaveLength(1);
+  });
+
+  test('a phone that was switched off and on again meanwhile alarms nobody', async () => {
+    const { nermin, kemal } = await watched();
+    const battery = { pct: 40, charging: false };
+    await nermin.phone.post('/power-off', { at: kit.clock.now().toISOString(), battery });
+    await nermin.phone.offline();
+    await kit.clock.advance('2m');
+    await kit.restart();
+    // Its last word is ten minutes old, but the server was not there to hear that it is back.
+    await kit.clock.advance('8m');
+    await nermin.phone.online();
+    await kit.clock.advance('30m');
+    expect(kit.pushes(kemal)).toEqual([]);
   });
 });
 

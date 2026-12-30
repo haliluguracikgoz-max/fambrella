@@ -3,6 +3,7 @@ package online.fambrella.wear
 import android.content.Context
 import android.util.Log
 import java.time.Duration
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
@@ -17,6 +18,8 @@ import online.fambrella.core.Envelope
 import online.fambrella.core.FbCoreApi
 import online.fambrella.core.SosEnd
 import online.fambrella.core.SosKind
+import online.fambrella.core.bool
+import online.fambrella.core.isSignedIn
 import online.fambrella.core.parseJsonObject
 import online.fambrella.core.text
 import online.fambrella.core.texts
@@ -35,6 +38,7 @@ internal class Requests(
     private val summary: SummaryPost,
     private val alerts: AlertPost,
     private val sos: WatchSos,
+    private val ok: WatchOk,
     private val opener: Opener,
     private val clock: WatchClock,
 ) {
@@ -62,15 +66,16 @@ internal class Requests(
     private suspend fun does(path: String, message: JsonObject, token: String?, alert: Envelope?): End? {
         if (path == WatchLink.SOS_START) return startSos(message)
         core.awaitReady()
+        val touchedAt = message.time("touchedAt")?.also { touched(path, it) }
         return when (path) {
             WatchLink.REFRESH -> yesIf(summary.refresh())
-            WatchLink.OK -> signedIn { came(core.sendOk(ANSWER)) }
-            WatchLink.ASK -> signedIn { ask(message.text("requestId"), message.text("memberId")) }
-            WatchLink.ANSWER -> signedIn { answer(token, alert, harmless = alert != null || token in harmless()) }
+            WatchLink.OK -> notOff { touchedAt?.let { came(ok.say(it, ANSWER)) } ?: NO }
+            WatchLink.ASK -> notOff { ask(message.text("requestId"), message.text("memberId")) }
+            WatchLink.ANSWER -> signedIn { answer(token, alert, harmless = alert != null || token in harmless(), touchedAt != null) }
             WatchLink.SIREN_ANSWER -> {
                 // One we do not know rings all the same.
-                if (alert == null) core.ports.alert?.stopSound()
-                signedIn { answer(token, alert, harmless = true) }
+                if (alert == null && touchedAt != null) core.ports.alert?.stopSound()
+                signedIn { answer(token, alert, harmless = true, touchedAt != null) }
             }
             WatchLink.SOS_END -> endSos(message)
             WatchLink.OPEN -> open(message.text("link"))
@@ -78,16 +83,40 @@ internal class Requests(
         }
     }
 
+    /**
+     * Whoever touches their watch is well enough to do that. But a watch also asks and answers by itself, and somebody who
+     * lies on the floor must not count as active because of that. So the watch has to say that it was a touch, and when.
+     */
+    private fun touched(path: String, touchedAt: Instant) {
+        val kind = when (path) {
+            WatchLink.ASK, WatchLink.OPEN -> ActivityKind.App
+            WatchLink.OK, WatchLink.ANSWER, WatchLink.SIREN_ANSWER -> ActivityKind.Answer
+            else -> return
+        }
+        // A time that lies ahead would hide that nothing moves until then.
+        core.reportActivity(kind, minOf(clock.fromWatch(touchedAt), core.now()))
+    }
+
     private suspend fun startSos(message: JsonObject): End {
         val id = message.text("id") ?: return NO
         // Reading what is stored must not hold up a call for help.
         val ready = withTimeoutOrNull(READY_MS) { core.awaitReady() } != null
         // One that is running goes on after signing out, and can still become loud.
-        if (ready && core.session.value == null && core.ports.alert?.sos?.value == null) return signedOut()
+        if (ready && core.ports.alert?.sos?.value == null) {
+            if (!core.isSignedIn) return signedOut()
+            if (isClosed()) return End(false, text(R.string.fb_wear_no_sos, summary.emergencyNumber()))
+        }
         // Otherwise the new call would count as part of an old one, and end with it.
         for (old in message.texts("ended")) if (old != id) sos.end(old, SosEnd.Safe)
         val kind = message.text("kind").let { said -> SosKind.entries.find { it.id == said } } ?: SosKind.Sos
         return yesIf(sos.start(id, kind, message.time("at")?.let(clock::fromWatch)))
+    }
+
+    /** Whether nobody would hear of an SOS. Somebody may just have paid on another phone, so the server is asked first. */
+    private suspend fun isClosed(): Boolean {
+        fun closed() = core.config.value?.alarms == false
+        if (closed()) withTimeoutOrNull(CLOSED_MS) { core.fetchConfig() }
+        return closed()
     }
 
     private suspend fun endSos(message: JsonObject): End {
@@ -98,7 +127,6 @@ internal class Requests(
     /** "How are you?" to one person. The id makes the same question of a message that comes twice. */
     private suspend fun ask(id: String?, memberId: String?): End {
         if (id == null || memberId == null) return NO
-        core.reportActivity(ActivityKind.App)
         val body = buildJsonObject {
             put("id", id)
             putJsonArray("memberIds") { add(memberId) }
@@ -109,11 +137,12 @@ internal class Requests(
     }
 
     /** [harmless] is false when the token may be the "I need help" of a question that is gone here. */
-    private suspend fun answer(token: String?, alert: Envelope?, harmless: Boolean): End {
+    private suspend fun answer(token: String?, alert: Envelope?, harmless: Boolean, touched: Boolean): End {
         token ?: return NO
         // A sleeve that brushes the glass is enough for "seen". The phone goes on ringing.
         if (token == alert?.data?.text("seenToken")) return came(core.act(token, wait = ANSWER))
-        core.reportActivity(ActivityKind.Answer)
+        // That somebody is well, or has heard it, only a finger can say. For help nobody has to prove that.
+        if (!touched && harmless && !isHelp(token, alert)) return NO
         // The phone stops ringing at once, whatever becomes of the answer. Whoever is on the way still needs the card of an SOS.
         if (alert?.type == "sos.start") core.ports.alert?.stopSound() else alert?.let { core.notifier.cancel(it.tag) }
         if (isHelp(token, alert)) return help(token)
@@ -136,7 +165,6 @@ internal class Requests(
 
     private fun open(link: String?): End {
         link ?: return NO
-        core.reportActivity(ActivityKind.App)
         return when (opener.open(link)) {
             Opener.Opened.Now -> YES
             Opener.Opened.OnTap -> End(true, text(R.string.fb_wear_on_phone))
@@ -144,27 +172,34 @@ internal class Requests(
         }
     }
 
-    /** What became of something that was sent. Without a message the watch uses its own words. */
+    /**
+     * What became of something that was sent. Without a message the watch uses its own words. `counted: false` stands
+     * beside a sentence that is not good news: it is too early for this medicine, or it has been taken already.
+     */
     private fun came(delivery: Delivery): End = when (delivery) {
-        is Delivery.Delivered -> YES
+        is Delivery.Delivered -> End(delivery.json?.bool("counted") != false, delivery.json?.text("message"))
         is Delivery.Refused -> End(false, delivery.message)
         Delivery.Expired -> NO
         Delivery.Waiting -> End(true, text(R.string.fb_wear_waiting))
     }
 
-    private inline fun signedIn(does: () -> End): End = if (core.session.value == null) signedOut() else does()
+    private inline fun signedIn(does: () -> End): End = if (core.isSignedIn) does() else signedOut()
+
+    /** The family would take it for more than it is. */
+    private inline fun notOff(does: () -> End): End = signedIn { if (core.config.value?.off == true) End(false, text(R.string.fb_wear_off)) else does() }
 
     private fun signedOut() = End(false, text(R.string.fb_wear_signed_out))
 
     private fun yesIf(done: Boolean) = if (done) YES else NO
 
-    private fun text(id: Int): String = core.localized(context).getString(id)
+    private fun text(id: Int, vararg with: Any): String = core.localized(context).getString(id, *with)
 
     private companion object {
         val YES = End(true)
         val NO = End(false)
         const val HELP_BUTTON = "help"
         const val READY_MS = 2_000L
+        const val CLOSED_MS = 2_500L
 
         /** Long enough to hear that the server does not want it, short enough for somebody who looks at their wrist. */
         val ANSWER: Duration = Duration.ofSeconds(3)

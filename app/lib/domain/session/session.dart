@@ -4,12 +4,15 @@ import 'dart:io';
 
 import 'package:fambrella/core/api/api_client.dart';
 import 'package:fambrella/core/api/api_error.dart';
+import 'package:fambrella/core/api/cache_store.dart';
 import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/config.dart';
 import 'package:fambrella/core/l10n/language_controller.dart';
+import 'package:fambrella/core/map/map_cache.dart';
 import 'package:fambrella/core/native/native.dart';
 import 'package:fambrella/core/services.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
+import 'package:fambrella/domain/licence/licence.dart';
 import 'package:fambrella/domain/session/device_info.dart';
 import 'package:fambrella/domain/session/session_store.dart';
 import 'package:fambrella/domain/session/user.dart';
@@ -144,6 +147,11 @@ class SessionController extends Notifier<Session> implements TokenSource {
     final me = answer! as Json;
     final user = me.object('user', User.fromJson);
     final memberships = me.list('memberships', Membership.fromJson);
+    final gone = {
+      for (final m in _knownMemberships() ?? <Membership>[]) m.familyId,
+    }..removeAll([for (final m in memberships) m.familyId]);
+    final licence = me.objectOrNull('licence', Licence.fromJson);
+    if (licence != null) await ref.read(licenceProvider.notifier).take(licence);
     await _keep(saved.withUser(user));
     await _settings.set(
       _membershipsKey,
@@ -152,6 +160,24 @@ class SessionController extends Notifier<Session> implements TokenSource {
     if (_saved != null) {
       state = SignedIn(user: user, memberships: memberships);
     }
+    if (gone.isNotEmpty) await _forgetFamilies(gone);
+  }
+
+  /// Somebody is no longer in these families, so nothing of them stays on this phone:
+  /// no conversation, no place, no picture, and nothing that was still to be sent there.
+  /// Only an answer to an SOS still goes, because whoever got one keeps it until it is
+  /// over. What was saved of another family goes along and comes again from the server.
+  Future<void> _forgetFamilies(Set<String> ids) async {
+    final outbox = ref.read(outboxProvider);
+    for (final item in outbox.items) {
+      final isTheirs = ids.any((id) => item.path.startsWith('/families/$id/'));
+      if (isTheirs && !item.path.contains('/sos/')) {
+        await quietly(() => outbox.discard(item.id));
+      }
+    }
+    await quietly(ref.read(cacheStoreProvider).clear);
+    await quietly(ref.read(mediaProvider).clear);
+    unawaited(forgetMaps());
   }
 
   /// `displayName`, `phone`, `lang`, `timezone`.
@@ -256,6 +282,8 @@ class SessionController extends Notifier<Session> implements TokenSource {
     if (_saved == null && _knownPerson() == null) return;
     // First, so that no position is sent any more whatever happens next.
     await quietly(ref.read(fbCoreProvider).clear);
+    // The map may take its time, nobody waits for it.
+    unawaited(forgetMaps());
     await _forget();
   }
 

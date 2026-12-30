@@ -1,6 +1,7 @@
 package online.fambrella.core.internal
 
 import android.app.Activity
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.BroadcastReceiver.PendingResult
 import android.content.ComponentName
@@ -78,10 +79,12 @@ import online.fambrella.core.LiveRequest
 import online.fambrella.core.NetworkKind
 import online.fambrella.core.OutboundQueue
 import online.fambrella.core.Ports
+import online.fambrella.core.Priority
 import online.fambrella.core.R
 import online.fambrella.core.ReceiptState
 import online.fambrella.core.ServiceHost
 import online.fambrella.core.SosKind
+import online.fambrella.core.WithoutPerson
 import online.fambrella.core.internal.account.ConfigKeeper
 import online.fambrella.core.internal.account.Receipts
 import online.fambrella.core.internal.account.Vitals
@@ -101,6 +104,7 @@ import online.fambrella.core.internal.notify.Buttons
 import online.fambrella.core.internal.notify.Channels
 import online.fambrella.core.internal.notify.FacesImpl
 import online.fambrella.core.internal.notify.FbButtonReceiver
+import online.fambrella.core.internal.notify.LockScreen
 import online.fambrella.core.internal.notify.NotifierImpl
 import online.fambrella.core.internal.notify.Press
 import online.fambrella.core.internal.notify.ServiceNotice
@@ -134,11 +138,17 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     // ================================================================== basics
 
     override val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> failed(e) })
+
+    /**
+     * For what an emergency needs: taking in what the server sends, and sending. As many threads as the phone has
+     * processors serve everything else, and calls to Android or a plugin may hold every one of them for a while.
+     */
+    private val vital = CoroutineScope(scope.coroutineContext + Dispatchers.IO.limitedParallelism(8))
     private val elapsed: () -> Long = SystemClock::elapsedRealtime
     private val phone = PhoneState(app)
     private val screens = Screens(app)
-    private val locks = WakeLocks(app, elapsed)
-    private val alarms = Alarms(app) { openings.intent("/today", null) }
+    private val locks = WakeLocks(app, elapsed) { work -> scope.launch(Dispatchers.IO) { work() } }
+    private val alarms = Alarms(app, ::isWanted) { openings.intent("/today", null) }
     private val secondNet = SecondNet(app)
     private val clock = ServerClock(System::currentTimeMillis, elapsed, phone::bootCount, phone::automaticTime)
 
@@ -152,6 +162,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private val ready = CompletableDeferred<Unit>()
     private val _session = MutableStateFlow<DeviceSession?>(null)
     private val _paused = MutableStateFlow(false)
+    private val _leaving = MutableStateFlow(false)
     private val _revoked = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     /** Only one sign-in or sign-out at a time. */
@@ -162,6 +173,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     override val session: StateFlow<DeviceSession?> = _session.asStateFlow()
     override val paused: StateFlow<Boolean> = _paused.asStateFlow()
+    override val leaving: StateFlow<Boolean> = _leaving.asStateFlow()
 
     /** The server has signed this phone out. */
     val revoked: SharedFlow<Unit> = _revoked.asSharedFlow()
@@ -169,6 +181,17 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     override suspend fun awaitReady() = ready.await()
 
     override fun now(): Instant = Instant.ofEpochMilli(clock.now())
+
+    private val _clockAhead = MutableStateFlow(0L)
+
+    /** [ServerClock.ahead], so that a page of the app counts down to the same moment at which a reminder rings here. */
+    val clockAhead: StateFlow<Long> = _clockAhead.asStateFlow()
+
+    /** Two clocks never run quite alike, so the app hears only of what somebody could notice. */
+    fun compareClocks() {
+        val ahead = clock.ahead()
+        if (abs(ahead - _clockAhead.value) >= CLOCK_SEEN_MS) _clockAhead.value = ahead
+    }
 
     private fun failed(e: Throwable) {
         diary.note("error", e.javaClass.simpleName)
@@ -181,8 +204,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     }
 
     /** Starts work that sleep must not interrupt. */
-    private fun awake(why: String, block: suspend () -> Unit) {
-        val held = locks.take(why)
+    private fun awake(block: suspend () -> Unit) {
+        val held = locks.take()
         scope.launch {
             try {
                 block()
@@ -212,7 +235,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                 keeper.setLive(LiveRequest.parse(live))
                 outbox.retryNow()
                 alive()
-                awake("welcome") { vitals.ifDue() }
+                awake { vitals.ifDue() }
             }
 
             override fun onEnvelope(envelope: JsonObject) = inbox.receive(listOf(envelope))
@@ -221,7 +244,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                 alive()
                 // With the next ping it would be too late, and then an alarm would have to wake the phone.
                 val tolerance = (line.keepaliveSec ?: 0) * 1000L
-                awake("ping") {
+                awake {
                     // Without the right to exact alarms a reminder is aimed at anew with every look.
                     if (!alarms.canBeExact()) reminders.look()
                     outbox.look()
@@ -236,9 +259,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
             }
 
             // Also tells whether an envelope was missed.
-            override fun onDoubt() = awake("doubt") { transport.get("/device/envelopes") }
+            override fun onDoubt() = awake { transport.get("/device/envelopes") }
 
-            override fun onRefused() = awake("session") { checkSession() }
+            override fun onRefused() = awake { checkSession() }
 
             override fun setAlarm(at: Long?) = if (at == null) alarms.cancel(Alarms.Slot.Link) else alarms.set(Alarms.Slot.Link, at)
 
@@ -265,7 +288,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     /** Whatever a server answer contains beside the answer itself. */
     private fun onAnswer(path: String, result: HttpResult) {
-        if (result is HttpResult.Refused && result.code == 401 && result.error != null) awake("session") { checkSession() }
+        if (result is HttpResult.Refused && result.code == 401 && result.error != null) awake { checkSession() }
+        // This alone switches nothing off: what is over and what still runs stands in the configuration.
+        if (result is HttpResult.Refused && result.error == NO_LICENCE && config.value?.off == false) keeper.renew()
         val body = result.json ?: return
         when (path) {
             "/device/heartbeat", "/device/locations" -> {
@@ -280,9 +305,10 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private fun onServerTime(at: Instant) {
         val moved = clock.set(at)
         prefs.clock = clock.known?.run { listOf(serverMs, wallMs, elapsedMs, bootId.toLong()) }
+        compareClocks()
         if (abs(moved) < CLOCK_MOVED_MS) return
         diary.note("clock", "moved by ${moved / 1000} s")
-        awake("clock") {
+        awake {
             reminders.look()
             outbox.look()
         }
@@ -293,7 +319,14 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private val keeper: ConfigKeeper = ConfigKeeper(
         storage, scope, ::now, { transport.get("/device/config") },
         object : ConfigKeeper.Host, Notes by diary {
-            override suspend fun onNew(config: DeviceConfig) = reminders.update(config.reminders)
+            override suspend fun onNew(config: DeviceConfig) {
+                reminders.update(config.reminders)
+                if (prefs.closed == !config.alarms) return
+                prefs.closed = !config.alarms
+                diary.note("licence", if (config.alarms) "alarms are open" else "closed")
+                // Not here: whoever fetches the configuration may be the one who signs in or out.
+                scope.launch { signing.withLock { followPause() } }
+            }
         },
     )
 
@@ -307,7 +340,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     // ================================================================== calls that must arrive
 
     private val outbox: Outbox = Outbox(
-        db, scope, clock::now, elapsed,
+        db, vital, clock::now, elapsed,
         // While the protection is stopped only what the person does themselves goes out, and all of that is urgent.
         { phone.network.value != null && !_paused.value }, ::send,
         object : Outbox.Listener {
@@ -319,7 +352,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     override val queue: OutboundQueue get() = outbox
 
     private suspend fun send(call: OutCall): HttpResult =
-        if (call.urgent) locks.awake("send") { transport.call(call.path, call.body, urgent = true) }
+        if (call.urgent) locks.awake { transport.call(call.path, call.body, urgent = true) }
         else transport.call(call.path, call.body)
 
     // Only used by the one coroutine of the outbox.
@@ -332,7 +365,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         val nextAt = next.takeIf { !_paused.value }
         val wait = nextAt?.let { (it - elapsed()).coerceAtLeast(0) }
         val before = tryingLock
-        tryingLock = if (wait != null && wait <= STAY_AWAKE_MS) locks.take("queue", wait + 1_000) else null
+        tryingLock = if (wait != null && wait <= STAY_AWAKE_MS) locks.take(wait + 1_000) else null
         before?.release()
         val alarm = nextAt?.takeIf { wait!! > STAY_AWAKE_MS }
         if (alarm != tryingAlarm) {
@@ -436,7 +469,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                     put("at", now().toIso())
                     put("timezone", ZoneId.systemDefault().id)
                     put("battery", phone.battery().toJson())
-                    put("lastActivityAt", prefs.activityAt.takeIf { it > 0 }?.let(Instant::ofEpochMilli).toJson())
+                    put("lastActivityAt", lastActivity()?.let(Instant::ofEpochMilli).toJson())
                     put("ringer", phone.ringer().id)
                     put("protection", protection())
                     put("configVersion", version())
@@ -451,7 +484,17 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
             override fun remember(at: Instant): Boolean {
                 val ms = at.toEpochMilli()
-                return (ms > prefs.activityAt).also { if (it) prefs.activityAt = ms }
+                val known = lastActivity() ?: 0
+                return (ms > known || known > clock.now()).also { if (it) prefs.activityAt = ms }
+            }
+
+            /**
+             * A time that is still to come was written down while the clock was wrong. It is forgotten: every sign of life
+             * would say that somebody has just been there, and no finger would count until then.
+             */
+            private fun lastActivity(): Long? {
+                if (prefs.activityAt > clock.now() + ACTIVITY_AHEAD_MS) prefs.activityAt = 0
+                return prefs.activityAt.takeIf { it > 0 }
             }
         },
     )
@@ -505,16 +548,17 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     // ================================================================== envelopes
 
-    private val receipts: Receipts = Receipts(scope, outbox, ::now, { _paused.value }) { line.confirm(it, ReceiptState.Delivered.id) }
+    private val receipts: Receipts = Receipts(vital, outbox, ::now, { _paused.value }) { line.confirm(it, ReceiptState.Delivered.id) }
 
     private val inbox: Inbox = Inbox(
-        db, scope, locks, clock::now,
+        db, vital, locks, clock::now,
         object : Inbox.Host, Notes by diary {
             override fun confirm(ids: List<String>) = receipts.confirm(ids)
             override fun report(id: String, state: ReceiptState) = receipts.report(id, state)
             override suspend fun handleOwn(envelope: Envelope): Boolean = this@CoreImpl.handleOwn(envelope)
             override suspend fun show(envelope: Envelope): ReceiptState = this@CoreImpl.show(envelope)
         },
+        ordinary = Dispatchers.Default,
     )
 
     override val envelopes: SharedFlow<Envelope> get() = inbox.envelopes
@@ -554,8 +598,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         val state = when {
             !notifier.show(envelope) -> ReceiptState.Failed
             !InboxRules.hasToRing(envelope) -> ReceiptState.Shown
-            // Our own channel rings, unless the phone is as silent as it can be.
-            phone.alarmAudible() -> ReceiptState.Ringing
+            // Whoever is said to be reached is not looked for any further. So this has to be heard, not only posted.
+            phone.alarmAudible() && phone.alarmSounds() -> ReceiptState.Ringing
             else -> ReceiptState.Failed
         }
         inbox.onReceipt(envelope.id, state)
@@ -563,12 +607,12 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     }
 
     /** The types that concern the core alone. True when nothing is left to do. */
-    private fun handleOwn(envelope: Envelope): Boolean {
+    private suspend fun handleOwn(envelope: Envelope): Boolean {
         when (envelope.type) {
             "config.changed" -> keeper.hint(envelope.data.long("version"))
             "live.start" -> keeper.setLive(LiveRequest.parse(envelope.data))
             "live.end" -> keeper.setLive(null)
-            "cancel" -> envelope.data.text("tag")?.let(notifier::cancel)
+            "cancel" -> envelope.data.text("tag")?.let { notifier.cancel(it, first = envelope.priority == Priority.Critical) }
             else -> return false
         }
         return envelope.notify == null
@@ -587,6 +631,12 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         object : NotifierImpl.Host {
             override fun texts(): Context = this@CoreImpl.texts()
             override fun quiet(): Boolean = ports.alert?.quiet?.value == true
+            override fun canRing(): Boolean = !quiet() && phone.alarmAudible()
+            override fun rings(): Boolean = phone.alarmSounds()
+            override fun onHeardLate(envelopeId: String) {
+                diary.note("heard late")
+                receipt(envelopeId, ReceiptState.Ringing)
+            }
             override fun onPhone(at: Instant): Long = System.currentTimeMillis() - (clock.now() - at.toEpochMilli())
             override fun open(link: String, tag: String?): PendingIntent = openings.intent(link, tag)
             override fun onCancelled(tag: String) {
@@ -607,20 +657,21 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         },
     )
 
-    private val notice: ServiceNotice = ServiceNotice(app, notifier, channels, ::texts, { openings.intent(it, null) }, prefs)
+    private val lockScreen = LockScreen(prefs)
+    private val notice: ServiceNotice = ServiceNotice(app, scope, notifier, channels, ::texts, { openings.intent(it, null) }, prefs, lockScreen)
 
     override fun openIntent(link: String): PendingIntent = openings.intent(link, null)
 
     /** A link was opened with a screen of ours. */
     fun onOpen(from: Activity, link: String?, tag: String?) {
         // Looking at something is no answer: a medicine that was not taken goes on reminding.
-        tag?.let(notifier::remove)
+        tag?.let { scope.launch { notifier.remove(it) } }
         ownPath(link)?.let(openings::opened)
         openings.show(from)
     }
 
     /** A button in a notification was pressed. */
-    fun onPress(press: Press, pending: PendingResult?) = during(pending, "button") {
+    fun onPress(press: Press, pending: PendingResult?) = during(pending) {
         ready.await()
         reportActivity(ActivityKind.Answer, now())
         buttons.onPress(press)
@@ -631,7 +682,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         val t = texts()
         val body = t.getString(text)
         val builder = notifier.builder(FbChannel.Safety).setContentTitle(t.getString(title)).setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body)).setSilent(quiet)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body)).setSilent(quiet).setLocalOnly(quiet)
             .setContentIntent(openings.intent("/home", tag)).setAutoCancel(true)
         button?.let { (label, intent) -> builder.addAction(0, t.getString(label), intent) }
         notifier.post(tag, builder.build())
@@ -647,7 +698,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
             override fun ring(envelope: Envelope) = inbox.receiveLocal(envelope)
             override suspend fun lay(envelope: Envelope) = notifier.lay(envelope)
-            override fun remove(tag: String) = notifier.remove(tag)
+            override suspend fun remove(tag: String) = notifier.remove(tag)
         },
     )
 
@@ -669,12 +720,18 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     val serviceHost: ServiceHostImpl = ServiceHostImpl(
         app, scope, elapsed,
         object : ServiceHostImpl.Host, Notes by diary {
-            override fun wanted(): Boolean = prefs.signedIn && !standsStill
+            override fun wanted(): Boolean = isWanted
             override fun mayUse(types: Int): Boolean =
                 types and ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION == 0 || guards.mayLocate(appVisible.value)
-            override fun notification() = notice.build()
+            override fun notification(): Notification {
+                // A plugin may start the service for a silent SOS before the SOS itself is known here.
+                if (!serviceHost.running.value && lockScreen.onService(isQuiet, known = prefs.interrupted)) keepNow()
+                return notice.build()
+            }
             override fun onRefused(reason: String) = withoutService()
-            override fun onRunning() = notifier.remove(STOPPED)
+            override fun onRunning() {
+                scope.launch { notifier.remove(STOPPED) }
+            }
             override fun onGone(inMs: Long) = alarms.set(Alarms.Slot.Restart, elapsed() + inMs)
         },
     )
@@ -683,7 +740,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     /** Android does not let the service run. Fetches what waits as long as it can, and says so. */
     private fun withoutService() {
-        awake("refused") {
+        awake {
             ready.await()
             if (active && !link.value.connected) transport.get("/device/envelopes")
         }
@@ -743,20 +800,52 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                 prefs.lang = session.lang
                 keep(session)
                 prefs.signedIn = true
-                prefs.leaving = false
+                prefs.unwanted = false
                 channels.create(texts())
                 guards.refresh()
                 diary.note("signed in")
                 if (before?.copy(lang = session.lang) != session) line.restart()
             }
+            if (_leaving.value) {
+                prefs.leaving = false
+                _leaving.value = false
+                scope.launch { keeper.fetch() }
+            }
         }
         run("sign-in")
     }
 
-    /** The person signs out. Nothing of them stays on this phone. */
+    /**
+     * The person signs out. Nothing of them stays on this phone, unless they are calling for help with it: whoever
+     * holds the phone must not be able to silence that, and the person has to be able to say that all is well. Then
+     * the family is forgotten now and the rest when it is over, see [letGo].
+     */
     suspend fun clear() {
         ready.await()
-        signing.withLock { wipe() }
+        signing.withLock {
+            if (_leaving.value) return
+            if (_session.value == null || prefs.unwanted || ports.alert?.sos?.value == null) return wipe()
+            diary.note("signed out", "after the SOS")
+            prefs.overAt = 0
+            prefs.leaving = true
+            prefs.paused = false
+            _leaving.value = true
+            step { keeper.forgetFamily() }
+            step { notifier.removeOthers() }
+            step { faces.clear() }
+        }
+    }
+
+    /**
+     * The person has signed out during an SOS that is over now. The server says good-bye a minute after it has heard
+     * of the end, see [signedOut]. This is for the case that it never does, for example without internet.
+     */
+    private suspend fun letGo() {
+        val at = prefs.overAt
+        if (!_leaving.value || at == 0L) return
+        val since = System.currentTimeMillis() - at
+        if (since < (if (link.value.connected) LET_GO_MS else LET_GO_OFFLINE_MS)) return
+        signing.withLock { if (_leaving.value) wipe() }
     }
 
     override suspend fun pause() {
@@ -784,8 +873,13 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         }
     }
 
-    /** What the person wants, unless they are calling for help right now. */
-    private val standsStill: Boolean get() = (prefs.paused || prefs.ended) && !prefs.interrupted
+    private val standsStill: Boolean get() = prefs.standsStill
+
+    /** Whether the protection has to run. Right from the first moment of the process, also before the session was read. */
+    private val isWanted: Boolean get() = prefs.signedIn && !standsStill
+
+    /** True while a silent SOS runs here. */
+    private val isQuiet: Boolean get() = ports.alert?.quiet?.value == true
 
     /** Stops or starts everything, whatever [standsStill] says now. */
     private fun followPause() {
@@ -796,6 +890,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
             standStill(LinkReason.Paused)
             secondNet.daily()
         } else {
+            lockScreen.onPerson(isQuiet)
             run("pause is over")
         }
     }
@@ -806,15 +901,26 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
      */
     private suspend fun onSos(runs: Boolean) {
         ready.await()
+        if (runs && !prefs.interrupted) lockScreen.onSos(isQuiet, wasThere = !standsStill && serviceHost.running.value)
         // Whoever calls for help with this phone relies on it again.
-        if (runs) startAgain("SOS") else if (prefs.leaving) return signedOut()
+        if (runs) startAgain("SOS") else if (prefs.unwanted) return signedOut()
+        if (_leaving.value) prefs.overAt = if (runs) 0 else prefs.overAt.takeIf { it > 0 } ?: System.currentTimeMillis()
         if (prefs.interrupted == runs) return
         // Before the lock, because the person may be stopping the protection in this very moment.
         prefs.interrupted = runs
+        keepNow()
         signing.withLock {
             if (prefs.paused) diary.note(if (runs) "pause interrupted" else "pause goes on")
             followPause()
         }
+    }
+
+    /**
+     * During an SOS somebody may end the app at any moment. The next process has to know then what this one knew. Nothing
+     * waits for it: on a busy phone the disk may take a second.
+     */
+    private fun keepNow() {
+        scope.launch(Dispatchers.IO) { step { prefs.keep() } }
     }
 
     /**
@@ -826,13 +932,17 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         if (prefs.generation != phone.generation()) prefs.ended = false
         val at = phone.stoppedInListAt()?.takeIf { it > prefs.endSeen } ?: return
         prefs.endSeen = at
-        prefs.ended = prefs.signedIn
+        prefs.onEndedInList(prefs.signedIn)
     }
 
     /** Nothing goes on, but what waits is fetched once, and the person is asked whether they meant this. */
-    private fun askToStartAgain() {
-        standStill(LinkReason.Paused)
-        awake("ended") { transport.get("/device/envelopes") }
+    private suspend fun askToStartAgain() {
+        signing.withLock {
+            // An SOS may have begun meanwhile, and then everything has to run.
+            if (!prefs.ended || !standsStill) return
+            standStill(LinkReason.Paused)
+        }
+        awake { transport.get("/device/envelopes") }
         scope.launch {
             // The app may be on its way to the screen. Then the answer is clear.
             delay(SETTLE_MS)
@@ -845,7 +955,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     }
 
     /** The button of that question. */
-    fun onStartAgain(pending: PendingResult?) = during(pending, "button") {
+    fun onStartAgain(pending: PendingResult?) = during(pending) {
         ready.await()
         startAgain("button")
     }
@@ -871,7 +981,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private fun standStill(why: LinkReason) {
         line.setWanted(false, why)
         serviceHost.stop()
-        for (slot in Alarms.Slot.entries) if (slot != Alarms.Slot.Reminder) alarms.cancel(slot)
+        alarms.stop()
     }
 
     /** Somebody is signed in and has not stopped the protection. */
@@ -926,7 +1036,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     /** The server has refused this phone. Once may be its own mistake; when it stays with it, that is final. */
     private suspend fun checkSession() {
-        if (prefs.leaving || !checking.tryLock()) return
+        if (prefs.unwanted || !checking.tryLock()) return
         try {
             val asked = _session.value ?: return
             for (pause in CHECK_PAUSES_MS) {
@@ -941,17 +1051,20 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     }
 
     /**
-     * This phone was signed out from elsewhere. That happens here and not in the app, because on a lost phone nobody
-     * opens it. An SOS that still runs goes on by SMS, and the rest follows when it is over.
+     * The server has let this phone go: it was signed out from elsewhere, or here before the end of an SOS. That
+     * happens here and not in the app, because on a lost phone nobody opens it. An SOS that still runs goes on by SMS,
+     * and the rest follows when it is over.
      */
     private suspend fun signedOut() {
         if (ports.alert?.sos?.value != null) {
-            if (!prefs.leaving) diary.note("signed out", "from elsewhere, after the SOS")
-            prefs.leaving = true
+            if (!prefs.unwanted) diary.note("refused", "after the SOS")
+            prefs.unwanted = true
             return line.setWanted(false, LinkReason.SignedOut)
         }
         signing.withLock {
             if (_session.value == null) return
+            // Whoever has signed out here knows it.
+            if (_leaving.value) return wipe()
             val lang = prefs.lang
             wipe()
             prefs.lang = lang
@@ -974,6 +1087,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         prefs.clearPersonal()
         _session.value = null
         _paused.value = false
+        _leaving.value = false
         standStill(LinkReason.SignedOut)
         secondNet.cancel()
         step { keeper.clear() }
@@ -1009,10 +1123,12 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         // As early as possible: Android allows it only for a few seconds after an alarm or a restart.
         step { serviceHost.ensure("process") }
         prefs.clock?.let { (server, wall, elapsed, boot) -> clock.restore(ServerClock.Sync(server, wall, elapsed, boot.toInt())) }
+        compareClocks()
         diary.start(scope)
         diary.note("process", listOfNotNull(BuildConfig.BUILD_TYPE, phone.lastExit()?.let { "before: $it" }).joinToString())
         step { lookForHoles() }
         _paused.value = standsStill
+        _leaving.value = prefs.leaving
         step { _session.value = readSession() }
         step { keeper.load() }
         step { guards.refresh() }
@@ -1025,6 +1141,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         if (_paused.value) line.setWanted(false, LinkReason.Paused)
         ready.complete(Unit)
         step { inbox.resume() }
+        step { notifier.resume() }
         line.setAwake(phone.screenOn)
         if (!networks.start()) {
             phone.network.value = NetworkKind.Other
@@ -1032,7 +1149,10 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         }
         if (_session.value == null && prefs.signedIn) scope.launch { rescueSession() }
         run("start")
-        if (_paused.value) secondNet.daily()
+        if (_paused.value) {
+            notice.hide()
+            secondNet.daily()
+        }
         if (prefs.ended) askToStartAgain()
     }
 
@@ -1053,7 +1173,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
      */
     private fun connect() {
         val alive = BuildConfig.SPECIAL_USE || serviceHost.running.value || appVisible.value
-        if (prefs.leaving) line.setWanted(false, LinkReason.SignedOut) else line.setWanted(alive, LinkReason.Starting)
+        if (prefs.unwanted) line.setWanted(false, LinkReason.SignedOut) else line.setWanted(alive, LinkReason.Starting)
     }
 
     /**
@@ -1084,6 +1204,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private fun watch() {
         // Without a delay, because the outbox tells the end of old calls as soon as it has started.
         scope.launch(start = CoroutineStart.UNDISPATCHED) { outbox.ends.collect { onEnd(it.call, it.delivery) } }
+        scope.launch { screens.arrivals.collect { if (it > 0) onArrival() } }
         scope.launch { screens.visible.collect { if (it) onAppVisible() } }
         scope.launch {
             // While the protection is stopped nobody tells this phone what the person has changed in the app. It asks
@@ -1095,12 +1216,23 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
             }
         }
         scope.launch {
+            // Somebody may be paying at this moment, here or on another phone, and is protected only once this phone knows.
+            combine(screens.visible, _paused, Boolean::and).distinctUntilChanged().collectLatest { waits ->
+                while (waits && prefs.closed) {
+                    delay(PAID_MS)
+                    keeper.fetch()
+                }
+            }
+        }
+        scope.launch {
             var first = true
             ports.alerts.filterNotNull().flatMapLatest { it.sos }.map { it != null }.distinctUntilChanged().collectLatest { runs ->
                 // After a restart in the middle of an SOS the plugin may need a moment to remember it.
                 if (first && !runs) delay(PLUGIN_MS)
                 first = false
                 onSos(runs)
+                if (runs) leaveAlarm { alarms.set(Alarms.Slot.Sos, elapsed() + it) }
+                alarms.cancel(Alarms.Slot.Sos)
             }
         }
         if (!BuildConfig.SPECIAL_USE) scope.launch {
@@ -1122,10 +1254,13 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
             if (workers.isEmpty()) flowOf(emptyList())
             else combine(workers.map { w -> w.status.map { text -> text?.let { it to w.link } } }) { it.filterNotNull() }
         }
+        val special = combine(_leaving, config.map { it?.off == true }.distinctUntilChanged(), ::Pair)
         scope.launch {
-            combine(mood, lines, quiet, serviceHost.running) { now, texts, hush, running ->
-                val look = ServiceNotice.Look(now, texts.map { it.first }, texts.firstNotNullOfOrNull { it.second })
-                notice.update(look, visible = running, frozen = hush)
+            combine(mood, lines, quiet, serviceHost.running, special) { now, texts, hush, running, (leaves, off) ->
+                val look = if (leaves) ServiceNotice.Look(ServiceNotice.Mood.Leaving)
+                else ServiceNotice.Look(now, texts.map { it.first }, texts.firstNotNullOfOrNull { it.second }, off)
+                // "Connected to your family" on a phone where nobody is signed in would tell of a silent SOS.
+                notice.update(look, visible = running, frozen = hush && !leaves)
             }.collect { }
         }
     }
@@ -1145,18 +1280,46 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         if (tag.isNotEmpty()) buttons.onEnd(tag, delivery)
     }
 
+    /**
+     * A screen of ours has appeared, perhaps the card of an alert that nobody has asked for. A good moment to see that
+     * everything runs, but no sign that a person is there: only [onTouched] tells that.
+     */
     private suspend fun onAppVisible() {
         guards.refresh()
+        if (!active) return
+        serviceHost.ensure("app")
+        serviceHost.retryWorkers()
+        line.nudge("screen")
+    }
+
+    /** A person has opened the app. */
+    private suspend fun onArrival() {
+        if (lockScreen.onPerson(isQuiet)) notice.refresh(serviceHost.running.value)
         if (prefs.ended) {
             ready.await()
             startAgain("app")
         }
         if (!active) return
         serviceHost.ensure("app")
-        serviceHost.retryWorkers()
         line.nudge(LinkMachine.NUDGE_APP)
-        reportActivity(ActivityKind.App, now())
     }
+
+    /** A person does something on [screen]. Once a minute is enough, unless somebody has asked meanwhile how they are. */
+    fun onTouched(screen: Activity) {
+        val question = config.value?.summary?.question?.checkinId
+        val at = elapsed()
+        if (at - touchedAt < TOUCH_GAP_MS && question == touchedFor) return
+        touchedAt = at
+        touchedFor = question
+        reportActivity(ActivityKind.App, now())
+        if (screen !is WithoutPerson) scope.launch { onArrival() }
+    }
+
+    @Volatile
+    private var touchedAt = -TOUCH_GAP_MS
+
+    @Volatile
+    private var touchedFor: String? = null
 
     /** What only a running process is told, see [PhoneState.listen]. */
     private fun onHeard(what: String) {
@@ -1168,6 +1331,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                 ready.await()
                 if (active) secondNet.keepLooking() else if (_paused.value) secondNet.daily()
             }
+            // Somebody may have paid on another phone. Without a service this is only heard while the app is not asleep.
+            "unlock" -> if (prefs.closed) keeper.renew() else wakeUp(what)
             "settings" -> scope.launch {
                 // Passing Do Not Disturb only counts for channels that are made after it was allowed.
                 step { channels.create(texts()) }
@@ -1178,7 +1343,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     }
 
     /** Something has happened that is a good occasion to see to the service and the connection. */
-    fun wakeUp(reason: String) = awake("wake") {
+    fun wakeUp(reason: String) = awake {
         ready.await()
         if (!active) return@awake
         serviceHost.ensure(reason)
@@ -1186,8 +1351,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     }
 
     /** Lets a receiver work for a moment. Android may end the process as soon as it says that it is done. */
-    private fun during(pending: PendingResult?, why: String, block: suspend () -> Unit) {
-        val held = locks.take(why)
+    private fun during(pending: PendingResult?, block: suspend () -> Unit) {
+        val held = locks.take()
         scope.launch {
             try {
                 withTimeoutOrNull(RECEIVER_MS) { block() }
@@ -1199,7 +1364,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     }
 
     /** An alarm of the core rings, [late] milliseconds after its time. */
-    fun onAlarm(slot: Alarms.Slot, late: Long, pending: PendingResult?) = during(pending, "alarm") {
+    fun onAlarm(slot: Alarms.Slot, late: Long, pending: PendingResult?) = during(pending) {
         // The battery savers of some makers hold alarms back. Then the diary says why this phone noticed so late.
         if (late > LATE_MS) diary.note("alarm", "$slot, $late ms late")
         else if (BuildConfig.DEBUG) Log.i("fb_core", "alarm: $slot, $late ms late")
@@ -1214,8 +1379,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     }
 
     /** Android tells everybody something: switched on, updated, another time. */
-    fun onSystem(event: String, pending: PendingResult?) = during(pending, "system") {
+    fun onSystem(event: String, pending: PendingResult?) = during(pending) {
         ready.await()
+        compareClocks()
         diary.note("system", event)
         if (prefs.lang == null) channels.create(texts())
         lookAfterEverything(event)
@@ -1227,6 +1393,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         ready.await()
         step { reminders.look() }
         outbox.look()
+        step { letGo() }
         if (!active) return
         plan()
         alive()
@@ -1270,10 +1437,14 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         /** The button "I need help", see `docs/api/device.md`. */
         const val HELP_BUTTON = "help"
         const val HELP_LOST = "fb_core_help"
+
+        /** What the server says to a call that needs a licence. */
+        const val NO_LICENCE = "licence_required"
         const val HELP_MS = 8_000
         const val HELP_LATE_MS = 10 * 60_000L
         val PRESS_LIFE: Duration = Duration.ofDays(7)
         const val PLUGIN_MS = 5_000L
+        const val TOUCH_GAP_MS = 60_000L
         val PAUSE_WAIT: Duration = Duration.ofSeconds(6)
         const val REVOKED = "fb_core_revoked"
         const val STOPPED = "fb_core_stopped"
@@ -1288,9 +1459,15 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         const val LATE_MS = 2 * 60_000L
         const val JOB_MS = 30_000L
         const val CLEAR_MS = 5_000L
+        const val LET_GO_MS = 10 * 60_000L
+        const val LET_GO_OFFLINE_MS = 13 * 3600_000L
         const val STAY_AWAKE_MS = 8_000L
         const val AWAKE_NOTE_MS = 6 * 3600_000L
         const val CLOCK_MOVED_MS = 5_000L
+        const val CLOCK_SEEN_MS = 1_000L
+
+        /** The server takes a time that is at most so far ahead for now. */
+        const val ACTIVITY_AHEAD_MS = 2 * 60_000L
         const val ALIVE_MS = 4 * 60_000L
         const val HOLE_MS = 30 * 60_000L
 
@@ -1299,6 +1476,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
         /** One screen has gone and the next one comes. Short, because Android soon freezes an app that nobody sees. */
         const val FLICKER_MS = 2_000L
+
+        /** So often this phone asks whether the subscription runs again, while somebody looks at the app. */
+        const val PAID_MS = 10_000L
         const val TELL_AGAIN_MS = 6 * 3600_000L
         const val LOOK_TOLERANCE_MS = 60_000L
         const val NOTICE_CALM_MS = 10_000L

@@ -152,6 +152,30 @@ class VitalsTest {
     }
 
     @Test
+    fun `a touch just before the question does not swallow the one after it, and a button says more than a touch`() = runTest {
+        fun asked(id: String) = DeviceConfig.parse(
+            parseJsonObject("""{"version":2,"inactivity":{"enabled":true},"summary":{"question":{"checkinId":"$id","fromName":"","askedAt":"2026-12-30T08:00:00Z"}}}""")!!,
+        )
+        val vitals = vitals()
+        fun kinds() = queue.calls.map { it.body.text("kind") }
+        vitals.onActivity(ActivityKind.App, at())
+        config = asked("a")
+        advanceTimeBy(1_000)
+        vitals.onActivity(ActivityKind.App, at())
+        assertEquals(listOf<String?>("app", "app"), kinds())
+        assertTrue(queue.calls.last().urgent)
+        advanceTimeBy(1_000)
+        vitals.onActivity(ActivityKind.App, at())
+        assertEquals(2, kinds().size)
+        vitals.onActivity(ActivityKind.Answer, at().plusMillis(1))
+        assertEquals("answer", kinds().last())
+        config = asked("b")
+        advanceTimeBy(1_000)
+        vitals.onActivity(ActivityKind.App, at())
+        assertEquals(4, kinds().size)
+    }
+
+    @Test
     fun `nobody asked for it, or it is old news`() = runTest {
         val vitals = vitals()
         newest = Instant.ofEpochMilli(5_000)

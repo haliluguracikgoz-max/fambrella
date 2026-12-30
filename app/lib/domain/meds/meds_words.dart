@@ -1,5 +1,6 @@
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/domain/meds/dose.dart';
+import 'package:fambrella/domain/meds/hearers.dart';
 import 'package:fambrella/domain/meds/med.dart';
 import 'package:fambrella/domain/meds/person_meds.dart';
 import 'package:flutter/material.dart';
@@ -41,6 +42,7 @@ class MedsWords {
     }
     if (meds.meds.isEmpty) return _l10n.medsNone;
     if (meds.meds.every((med) => med.isWaiting)) return _l10n.medsWaitingForYes;
+    if (meds.isOff) return _l10n.medsStopped;
     final PersonMeds(:lastTaken, :next, :today) = meds;
     if (lastTaken != null && next != null && next.day == today) {
       return _l10n.medsOtherTakenNextAt(
@@ -58,6 +60,12 @@ class MedsWords {
     ),
     null => null,
   };
+
+  /// "Alınmazsa Ayşe haber alır"
+  String hearers(Hearers hearers) => _l10n.medsHearers(
+    who: hearers.who,
+    names: _format.names(hearers.names(you: _l10n.medsYou)),
+  );
 
   String? _ahead(PersonMeds meds) {
     final PersonMeds(:next, :today) = meds;

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/domain/session/legal.dart';
 import 'package:fambrella/features/auth/data/sign_in.dart';
-import 'package:fambrella/features/auth/ui/linked_text.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -40,9 +39,20 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final invited = invitation?.valueOrNull;
     final open = ref.read(openLegalPageProvider);
 
+    // Nobody should learn it after typing an address.
+    final trial = !FbBuild.billing
+        ? null
+        : invited?.role == Role.child
+        ? l10n.authTrialChild
+        : l10n.authTrial;
+
     // Good news is said large, a reason in the size of a title.
     final (title, line, isLarge) = switch ((session, invited)) {
-      (_, final invited?) => (invited.title(l10n), invited.line(l10n), true),
+      (_, final invited?) => (
+        invited.title(l10n),
+        [invited.line(l10n), ?trial].join('\n'),
+        true,
+      ),
       (SignedOut(wasRemoved: true), _) => (
         l10n.authOffTitle,
         l10n.authOffBody,
@@ -50,11 +60,17 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       ),
       _ when invitation?.hasValue ?? false => (
         l10n.coreInviteGone,
-        l10n.authInviteGoneBody,
+        [l10n.authInviteGoneBody, ?trial].join('\n'),
         false,
       ),
-      _ => (l10n.authTagline, null, true),
+      _ => (l10n.authTagline, trial, true),
     };
+    final start = FbButton(
+      l10n.authStart,
+      onPressed: () => context.push(Links.signIn),
+    );
+    // With very large letters the words scroll and the button stays.
+    final isHuge = context.textScale > 1.5;
     return FbUmbrellaPage.low(
       umbrella: FbUmbrella(
         places: [
@@ -78,6 +94,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         opens: true,
       ),
       onCanopy: const FbCanopyBar(start: _Language()),
+      bottom: isHuge ? start : null,
       children: [
         const Padding(
           padding: FbSpace.page,
@@ -96,20 +113,20 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           child: SizedBox(
             key: ValueKey(title),
             width: double.infinity,
-            child: FbStepTitle(title, subtitle: line, isLarge: isLarge),
+            child: FbStepTitle(
+              title,
+              subtitle: line,
+              isLarge: isLarge && !isHuge,
+            ),
           ),
         ),
-        const SizedBox(height: 28),
+        SizedBox(height: isHuge ? FbSpace.x4 : 28),
         Padding(
           padding: FbSpace.page,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              FbButton(
-                l10n.authStart,
-                onPressed: () => context.push(Links.signIn),
-              ),
-              const SizedBox(height: FbSpace.item),
+              if (!isHuge) ...[start, const SizedBox(height: FbSpace.item)],
               LinkedText(
                 l10n.authTerms,
                 style: context.type.caption.tinted(context.colors.inkSoft),
@@ -135,6 +152,7 @@ class _WordMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    // check:ignore the name is the same in every language
     label: 'Fambrella',
     child: const FbPicture('wordmark', height: _width / _shape),
   );

@@ -32,7 +32,7 @@ const people = (k) => {
   return k.page({
     title: 'Bizimkiler', sub: t('6 kişi, 1 davet bekliyor', '6 people, 1 invitation waiting'), actions: k.iconButton('dotsThree'),
     body: rows(k, [
-      one('ayse', t('Sen, aile kurucusu', 'You, owner of the family')), one('mehmet', t('Yönetici', 'Admin')), one('zeynep', t('13–17 yaş', 'Aged 13–17')), one('can', t('13–17 yaş', 'Aged 13–17')),
+      one('ayse', t('Sen, ana yönetici', 'You, owner of the family')), one('mehmet', t('Yönetici', 'Admin')), one('zeynep', t('13–17 yaş', 'Aged 13–17')), one('can', t('13–17 yaş', 'Aged 13–17')),
       one('nermin', t('Aile büyüğü', 'Elder')), one('kemal', t('Aile büyüğü', 'Elder')),
       k.row({ lead: `<span class="ring44 heading soft">S</span>`, title: 'Selin', sub: t('Davet 31 saat daha geçerli', 'Invitation valid for 31 more hours') }),
     ], 76),
@@ -63,15 +63,15 @@ const invite = (k) => {
   });
 };
 
-const person = (k) => {
+const person = (k, { contacts } = {}) => {
   const { t } = k;
   const r = (glyph, title, value, faces) => k.row({ glyph, title, value, faces });
   return k.page({
     title: k.name('nermin'), sub: t('Aile büyüğü · Büyükanne', 'Elder · Grandma', 'من كبار العائلة · الجدّة'), end: `<span data-tap>${k.avatar('nermin', { size: 60 })}</span>`, actions: k.iconButton('dotsThree'),
-    body: `${rows(k, [r('phone', '<span class="ltr num">+90 555 000 00 05</span>'), r('usersThree', t('Yakınları', 'Close contacts', 'الأشخاص المقرّبون'), '', k.stack(['ayse', 'mehmet'], { size: 32 })), r('addressBook', t('Acil durum kişileri', 'Emergency contacts', 'جهات اتصال الطوارئ'), '2')])}${gap}
+    body: `${rows(k, [r('phone', '<span class="ltr num">+90 555 000 00 05</span>'), contacts ?? r('usersThree', t('Yakınları', 'Close contacts', 'الأشخاص المقرّبون'), '', k.stack(['ayse', 'mehmet'], { size: 32 })), r('addressBook', t('Acil durum kişileri', 'Emergency contacts', 'جهات اتصال الطوارئ'), '2')])}${gap}
       ${rows(k, [r('shieldCheck', t('Koruma durumu', 'Protection status', 'حالة الحماية'), t('Tamam', 'All set', 'كل شيء جاهز')), r('lifebuoy', t('Güvenlik', 'Safety', 'السلامة')), r('pill', t('İlaçlar', 'Medicines', 'الأدوية')), r('identificationCard', t('Sağlık kartı', 'Health card', 'البطاقة الصحية'))])}${gap}
       ${k.row({ glyph: 'squaresFour', title: t('Büyük butonlu mod', 'Big-button mode', 'وضع الأزرار الكبيرة'), sub: t('Uygulama birkaç büyük butona iner', 'The app becomes a few large buttons', 'يصبح التطبيق بضعة أزرار كبيرة'), trail: k.toggle(true) })}
-      <p class="caption soft" style="padding:20px 20px 0">${t('Değiştirdiklerini Nermin de öğrenir', 'Nermin is told what you change', 'نرمين على علم بكل تغيير تجريه')}</p>`,
+      <p class="caption soft" style="padding:20px 20px 0">${t('Bir şey değiştirirsen Nermin haber alır', 'Nermin is told when you change something', 'نرمين على علم بكل تغيير تجريه')}</p>`,
   });
 };
 
@@ -112,7 +112,7 @@ const handover = (k) => {
   const { t } = k;
   const one = (who, sub, on) => k.row({ lead: k.avatar(who, { size: 44 }), title: k.name(who), sub, trail: `<span class="radio${on ? ' on' : ''}"></span>` });
   return k.page({
-    title: t('Bizimkiler kime kalsın?', 'Who shall take over Bizimkiler?'), sub: t('Ailenin kurucusu sensin. Hesabını silmeden önce birine devret.', 'You founded the family. Hand it over before you delete your account.'),
+    title: t('Bizimkiler kime kalsın?', 'Who shall take over Bizimkiler?'), sub: t('Bu ailenin ana yöneticisi sensin. Hesabını silmeden önce aileyi birine devret.', 'You founded the family. Hand it over before you delete your account.'),
     body: rows(k, [one('mehmet', t('Yönetici', 'Admin'), true), one('nermin', t('Aile büyüğü', 'Elder')), one('kemal', t('Aile büyüğü', 'Elder'))], 76),
     bottom: `${k.button(t('Mehmet’e devret', 'Hand over to Mehmet'))}${k.button(t('Aileyi de sil', 'Delete the family too'), { kind: 'destructive', style: 'margin-top:4px;margin-bottom:-12px' })}`,
   });
@@ -136,7 +136,7 @@ export default {
   'invite-who': { render: (k) => who(k) },
   'invite-who-minor': { render: (k) => who(k, { minor: true }) },
   invite: { looks: ['tr', 'dark'], render: invite },
-  person: { render: person },
+  person: { render: (k, options) => person(k, options) },
   settings: { render: settings },
   devices: { render: devices },
   notifications: { render: (k) => notifications(k) },

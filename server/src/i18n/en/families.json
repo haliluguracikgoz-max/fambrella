@@ -19,6 +19,10 @@
   "@handedOver": "Title for the new owner. {name} is the one who was it until now.",
   "handedOver": "{name} handed the family over to you",
   "youOwn": "You're the owner now. Only you can hand the family over or delete it.",
+  "@ownerNow": "Title for the new owner when the one before is gone and has chosen nobody. It must not say that anybody did it.",
+  "ownerNow": "You're now the owner of this family",
+  "@ownerMay": "Below ownerNow.",
+  "ownerMay": "Only you can hand the family over or delete it.",
   "@changedPhone": "Title. {name} is the admin, the number is the reader's.",
   "changedPhone": "{name} changed your phone number",
   "yourPhone": "The family now sees this number: {phone}",
@@ -50,5 +54,7 @@
   "@cannotOwn": "Handing over to a child, a caregiver or somebody who has not joined yet.",
   "cannotOwn": "You can hand the family over only to an admin, an adult or an older relative who has joined.",
   "@nameFirst": "Somebody without a name wants to found or join a family.",
-  "nameFirst": "Enter your name first. It's how your family will see you."
+  "nameFirst": "Enter your name first. It's how your family will see you.",
+  "@adultsFound": "Somebody of 13 to 17 wants to found a family. What they can do instead.",
+  "adultsFound": "Only someone aged 18 or over can set up a family. Ask an adult to set it up and invite you."
 }

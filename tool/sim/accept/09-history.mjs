@@ -58,14 +58,15 @@ export default feature(9, 'Location history', ({ proves }) => {
       `${stays[1].from} instead of ${new Date(arrived).toISOString()}`);
     assert.equal(moves.length, 1);
     assert.equal(moves[0].motion, 'walking');
-    // What she walks inside the two places belongs to the stays there, so the way between them may be told shorter.
-    const [least, most] = [way.length - PLACES.home.radiusM - pier.radiusM, way.length * 1.2];
+    // What she walks inside the two places belongs to the stays there, so the way between them may be told shorter. Her
+    // phone tells where she is only every 75 m, so its first and last position may lie that far outside.
+    const [least, most] = [way.length - PLACES.home.radiusM - pier.radiusM - 2 * 75, way.length * 1.2];
     assert.ok(moves[0].distanceM > least && moves[0].distanceM < most, `${moves[0].distanceM} m instead of ${Math.round(way.length)} m`);
     const minutes = (Date.parse(moves[0].to) - Date.parse(moves[0].from)) / 60_000;
     assert.ok(minutes > 15 && minutes < 25, `${minutes} min on the way, she walked for 22`);
   });
 
-  proves('Free plan: today and yesterday, kept 48 h. Paid plan ("Fambrella Plus"): 30 days, and 3 days of grace after it ended. The server enforces it.', async ({ household, world, dev }) => {
+  proves('30 days for everybody, then deleted. The server enforces it.', async ({ household, world }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
     await rest(ayse, mehmet);
     await world.until('10:00');
@@ -73,36 +74,15 @@ export default feature(9, 'Location history', ({ proves }) => {
     await zeynep.phone.goTo(AT.school);
     await world.pass('30 min');
     await zeynep.phone.goTo(AT.library);
-    const has = async (day) => {
-      const { points, limitedByPlan } = await dayOf(ayse, zeynep, day);
-      assert.equal(limitedByPlan, !points.length);
-      return points.length > 0;
-    };
-    await world.until('10:00', sleepWell);
-    assert.equal(await has(first), true, 'yesterday');
-    await world.until('10:00', sleepWell);
-    assert.equal(await has(first), false, 'the day before yesterday');
-
-    const { fid } = ayse;
-    const until = world.now() + 40 * 86_400_000;
-    await dev.plan(fid, 'plus', until);
-    const { plan, limits } = await ayse.get('/plan');
-    assert.deepEqual([plan, limits.historyDays], ['plus', 30]);
+    const has = async (day) => (await dayOf(ayse, zeynep, day)).points.length > 0;
+    await world.pass('29 d', { step: '1 d' });
+    assert.equal(await has(first), true, 'after 29 days');
     const second = world.today();
     await zeynep.phone.goTo(AT.park);
-    await world.pass('29 d', { step: '1 d' });
-    assert.equal(await has(second), true, 'after 29 days');
     await world.pass('2 d', { step: '1 d' });
-    assert.equal(await has(second), false, 'after 31 days');
-
-    const third = world.today();
-    await zeynep.phone.goTo(AT.school);
-    await world.pass(until - world.now() + 2 * 86_400_000, { step: '1 d' }); // two days after the plan has ended
-    await dev.plan(fid, 'plus', world.now() + 86_400_000);
-    assert.equal(await has(third), true, 'paid again within the three days, nothing is lost');
-    await world.pass('5 d', { step: '1 d' });
-    await dev.plan(fid, 'plus', world.now() + 86_400_000);
-    assert.equal(await has(third), false, 'after the days of grace');
+    assert.equal(await has(first), false, 'after 31 days');
+    const { availableFrom } = await dayOf(ayse, zeynep, first);
+    assert.ok(availableFrom > first && availableFrom <= second, `${availableFrom} is the first day there is`);
   }, { within: '4 min' });
 
   proves('Only the last known position stays longer: until there is a newer one, for 30 days at most. It is what a family needs when a phone has been silent for days.', async ({ household, world }) => {
@@ -110,10 +90,8 @@ export default feature(9, 'Location history', ({ proves }) => {
     await rest(ayse, mehmet);
     await zeynep.phone.goTo(AT.school);
     await zeynep.phone.switchOff({ lastWords: false });
-    const day = world.today();
     await world.pass('10 d', { step: '1 d' });
     near((await ayse.locates(zeynep)).point, AT.school);
-    hides(await dayOf(ayse, zeynep, day), AT.school);
     await world.pass('21 d', { step: '1 d' });
     assert.equal(await ayse.locates(zeynep), undefined);
   }, { within: '3 min' });

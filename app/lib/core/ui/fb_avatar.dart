@@ -63,7 +63,7 @@ enum FbPersonState {
     noSignal || notReached => FbIcons.cellSignalSlash,
     phoneOff => FbIcons.power,
     locationHidden => FbIcons.gpsSlash,
-    paused => FbIconsFill.shieldSlash,
+    paused => FbIconsFill.pause,
     sos || ringing => FbIconsFill.siren,
     seen => FbIcons.check,
     coming => FbIconsFill.personSimpleRun,
@@ -114,6 +114,7 @@ class FbAvatar extends StatelessWidget {
     this.size = 44,
     this.state = FbPersonState.ok,
     this.onCanopy = false,
+    this.onSun = false,
     super.key,
   });
 
@@ -128,23 +129,27 @@ class FbAvatar extends StatelessWidget {
   /// The canopy is dark in both themes, so its badges use the bright tones.
   final bool onCanopy;
 
+  /// On the lit panel. Yellow must not shine through a pale face, it would look ill.
+  final bool onSun;
+
+  static final _arabic = RegExp(r'\p{Script=Arabic}', unicode: true);
+
   static String initial(String name) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return '?';
     return FbLanguage.tr.upper(trimmed.characters.first);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final photo = FbPhotos.maybe(context, photoUrl);
-    final (tint, onTint) = switch (colorIndex) {
-      final index? => (c.tint(index), FbColors.inkOnTint),
-      null => (c.plus, c.ink),
-    };
-    final letter = Center(
+  static Widget _letter(String name, double size, Color color) {
+    final sign = initial(name);
+    return Container(
+      alignment: Alignment.center,
+      // Most Arabic letters reach below the line, so the middle of the line is too low.
+      padding: EdgeInsets.only(
+        bottom: _arabic.hasMatch(sign) ? size * 0.06 : 0,
+      ),
       child: Text(
-        initial(name),
+        sign,
         textScaler: TextScaler.noScaling,
         style: TextStyle(
           fontFamily: FbType.family,
@@ -153,10 +158,26 @@ class FbAvatar extends StatelessWidget {
           fontSize: size * 0.42,
           height: 1,
           leadingDistribution: TextLeadingDistribution.even,
-          color: onTint,
+          color: color,
         ),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final photo = FbPhotos.maybe(context, photoUrl);
+    var (tint, onTint) = switch (colorIndex) {
+      final index? => (c.tint(index), FbColors.inkOnTint),
+      null => (c.plus, c.ink),
+    };
+    final isPaleOnSun = onSun && state.dimmed;
+    if (isPaleOnSun) {
+      tint = Color.alphaBlend(tint.withValues(alpha: 0.36), Colors.white);
+      onTint = FbColors.inkOnTint.withValues(alpha: 0.56);
+    }
+    final letter = _letter(name, size, onTint);
     Widget face = SizedBox.square(
       dimension: size,
       child: ColoredBox(
@@ -166,6 +187,7 @@ class FbAvatar extends StatelessWidget {
             : Image(
                 image: photo,
                 fit: BoxFit.cover,
+                opacity: isPaleOnSun ? const AlwaysStoppedAnimation(0.5) : null,
                 gaplessPlayback: true,
                 errorBuilder: (_, _, _) => letter,
                 frameBuilder: (_, child, frame, sync) =>
@@ -173,7 +195,7 @@ class FbAvatar extends StatelessWidget {
               ),
       ),
     );
-    if (state.dimmed) {
+    if (state.dimmed && !isPaleOnSun) {
       face = Opacity(opacity: onCanopy ? 0.45 : 0.5, child: face);
     }
 
@@ -200,6 +222,38 @@ class FbAvatar extends StatelessWidget {
               child: _Badge(state: state, size: badge, onCanopy: onCanopy),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The place of somebody who is invited and has not come yet: a ring with their letter.
+class FbKeptPlace extends StatelessWidget {
+  const FbKeptPlace({
+    required this.name,
+    this.size = 44,
+    this.onCanopy = false,
+    super.key,
+  });
+
+  final String name;
+  final double size;
+  final bool onCanopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final color = (onCanopy ? c.onCanopy : c.ink).withValues(alpha: 0.56);
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: color, width: 1.5),
+          ),
+          child: FbAvatar._letter(name, size, color),
         ),
       ),
     );

@@ -63,6 +63,7 @@ class FamilyMeds {
     meds: _meds,
     doses: _doses,
     now: clock.now(),
+    isOff: family.member(memberId)?.hearsNothing ?? false,
   );
 
   PersonMeds get mine => of(family.myId);
@@ -155,6 +156,9 @@ class DoseAnswers {
 
   static const putOffMinutes = 10;
 
+  /// The server takes an answer until eight days after the dose.
+  static const _lasts = Duration(days: 7);
+
   final Ref _ref;
   late final StreamSubscription<void> _results;
   final _refused = StreamController<ApiError>.broadcast();
@@ -180,6 +184,7 @@ class DoseAnswers {
             method: 'POST',
             path: '$path/doses/${dose.id}',
             body: body,
+            lasts: _lasts,
           );
     }
     final rest = slot.open.where((dose) => !doses.contains(dose));

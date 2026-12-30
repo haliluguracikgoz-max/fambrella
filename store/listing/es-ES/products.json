@@ -1,0 +1,15 @@
+{
+  "yearly": {
+    "name": "Suscripción anual",
+    "benefits": [
+      "Ubicación y 30 días de historial",
+      "Sirena, temporizador, “¿Cómo estás?”",
+      "Chat, calendario y listas",
+      "En todos tus dispositivos"
+    ]
+  },
+  "year": {
+    "title": "1 año, sin renovación",
+    "description": "Todas las funciones de Fambrella para una cuenta durante 365 días. Un solo pago que no se renueva automáticamente. El tiempo que ya tienes no se pierde."
+  }
+}

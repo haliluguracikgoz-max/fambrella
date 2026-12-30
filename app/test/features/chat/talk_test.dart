@@ -1,5 +1,6 @@
 import 'package:fambrella/features/chat/ui/line_view.dart';
 import 'package:fambrella/features/chat/ui/message_list.dart';
+import 'package:fambrella/features/chat/ui/talk_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -80,6 +81,48 @@ void main() {
     });
     await tester.settle();
     expect(_foot(app.l10n.chatRead), findsOne, reason: 'only the last one');
+  });
+
+  testApp('their Fambrella is off: said at the top, and nothing has arrived', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    app.server
+      ..answer(
+        'GET $familyPath',
+        familyJson(
+          change: {
+            'zeynep': {
+              'presence': presenceJson(
+                'paused',
+                seen: const Duration(days: 2),
+                off: true,
+              ),
+            },
+          },
+        ),
+      )
+      ..answer(
+        'GET $familyPath/locations',
+        locationsJson(hidden: {'zeynep': 'no_data'}),
+      );
+    await _open(tester, app, _zeynep);
+    expect(find.text('Fambrella telefonunda kapalı, 2 gündür'), findsOne);
+    expect(
+      tester
+          .widget<FbAvatar>(
+            find.descendant(
+              of: find.byType(TalkBar),
+              matching: find.byType(FbAvatar),
+            ),
+          )
+          .state,
+      FbPersonState.paused,
+    );
+    await _write(tester, app, 'Orada mısın?');
+    expect(_foot(app.l10n.chatSent), findsOne);
+    expect(_foot(app.l10n.chatDelivered), findsNothing);
   });
 
   testApp('without internet it waits, says so, and goes once', (
@@ -222,6 +265,16 @@ void main() {
     await tester.settle();
     expect(find.text(app.l10n.chatWaiting), findsNothing);
     expect(_foot(app.l10n.chatFailed), findsOne);
+
+    // "Fetch me from the station" must not appear a day later as if it were said now.
+    app.setOnline(true);
+    await tester.settle();
+    expect(app.server.called('POST $_toZeynep'), isEmpty);
+    await tester.tap(_foot(app.l10n.chatFailed));
+    await tester.settle();
+    expect(app.server.called('POST $_toZeynep'), hasLength(1));
+    expect(_foot(app.l10n.chatFailed), findsNothing);
+    expect(_foot(app.l10n.chatSent), findsOne);
   });
 
   testApp('what my other phone writes appears here as my own', (
@@ -277,6 +330,23 @@ void main() {
     expect(find.text(app.l10n.chatNew(n: 2)), findsOne);
     expect(app.server.called(read).last.body, {'messageId': 'now'});
     expect(app.server.called(read), hasLength(2));
+  });
+
+  testApp('what the server counts as new again is read again, once', (
+    tester,
+    app,
+  ) async {
+    // After a silent SOS, see `letGo` in marks.ts. This phone still knows it as read.
+    teachChat(
+      app,
+      messages: {familyId: _evening(3)},
+      conversations: [conversationJson(familyId, unread: 2)],
+    );
+    await _open(tester, app, familyId);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.settle();
+    final read = 'POST ${conversation(familyId)}/read';
+    expect(app.server.called(read).single.body, {'messageId': 'e2'});
   });
 
   testApp('nothing is marked as read behind another page', (tester, app) async {
@@ -567,6 +637,30 @@ void main() {
     );
     await tester.settle();
     expect(find.text(app.l10n.coreCopy), findsNothing);
+  });
+
+  testApp('one that we took away after a report says so, also to its author', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, familyId);
+    for (final (id, from) in [('f4', 'mehmet'), ('f5', 'ayse')]) {
+      arrive(
+        app,
+        messageJson(
+          id,
+          from: from,
+          at: at(8, from == 'ayse' ? 32 : 31),
+          deletedAt: at(9, 41),
+          isRemoved: true,
+        ),
+      );
+    }
+    await tester.settle();
+    expect(find.text(app.l10n.chatRemoved), findsExactly(2));
+    expect(find.text(app.l10n.chatDeleted), findsNothing);
+    expect(find.text(app.l10n.chatDeletedByMe), findsNothing);
   });
 
   testApp('blocking says what stays, closes the field and can be undone', (

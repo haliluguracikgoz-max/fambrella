@@ -14,8 +14,32 @@ const MACHINERY = /^(version|configVersion|serverTime|expiresAt|token|\w+Token|c
 /** What the machinery sends without showing it. */
 const UNSEEN = ['config.changed', 'live.start', 'live.end', 'ready', 'closed'];
 
-/** What comes in the same second comes now in this order and now in that. */
-const byType = (messages) => messages.filter(({ type }) => !UNSEEN.includes(type)).sort((a, b) => a.type.localeCompare(b.type));
+/** The same spot told once more is nothing new, and a phone may do that once or twice. */
+const isRepeated = ({ type, data }, i, all) => {
+  const { data: before } = all[i - 1] ?? {};
+  return type === 'location.updated' && before?.point && data.memberId === before.memberId
+    && data.point?.lat === before.point.lat && data.point.lng === before.point.lng;
+};
+
+/** "Delivered" and "read" a moment later are one step or two, but the marks stand the same afterwards. */
+const isPassed = ({ type, at, data }, i, all) => type === 'chat.status' && all.slice(i + 1).some((next) => next.type === type
+  && next.data.conversationId === data.conversationId && next.data.memberId === data.memberId && Date.parse(next.at) - Date.parse(at) < 5000);
+
+/**
+ * What comes in the same second comes now in this order and now in that. So each kind of message is compared by itself, and
+ * about each person and in each talk by itself. `nameOf` knows the people and the talks.
+ */
+const inOrder = (messages, nameOf) => {
+  const place = ({ type, data }) => [type, nameOf(data?.conversationId), nameOf(data?.memberId)].join(' ');
+  return messages.filter((message, i, all) => !UNSEEN.includes(message.type) && !isPassed(message, i, all))
+    .toSorted((a, b) => place(a).localeCompare(place(b))).filter((message, i, all) => !isRepeated(message, i, all));
+};
+
+/**
+ * The widget holds what was true when the phone last fetched it. Whether the word of somebody else came just before
+ * that or just after is chance, and says nothing about the person this is about.
+ */
+const offAnother = ({ lastSeenAt, ...member }, mid) => (member.memberId === mid ? { ...member, lastSeenAt } : member);
 
 /** Everything `viewer` can find out about `other`, each time it is called. */
 export function eyesOf(viewer, other) {
@@ -25,6 +49,8 @@ export function eyesOf(viewer, other) {
   const began = { mail: null, envelopes: phone.envelopes.all().length, events: screen.events.all().length };
   const tidy = (key, value) => {
     if (MACHINERY.test(key)) return undefined;
+    // Everybody of one round is told at the same moment, and then they stand in the order of their ids, which is chance.
+    if (key === 'told') return value.toSorted((a, b) => known(a.memberId).localeCompare(known(b.memberId)));
     return typeof value === 'string' ? value.replace(UUID, known).replace(/[\w.]+@example\.com/g, 'address') : value;
   };
 
@@ -46,12 +72,14 @@ export function eyesOf(viewer, other) {
     }
     seen.emergencies = (await app.get('/me/sos')).items;
     seen.notifications = await app.get('/notifications');
-    seen.widget = phone.config.summary;
+    seen.widget = phone.config.summary && { ...phone.config.summary, members: phone.config.summary.members.map((member) => offAnother(member, mid)) };
     seen.reminders = phone.config.reminders;
     seen.sos = phone.config.sos;
     seen.geofences = phone.config.geofences;
-    seen.received = byType(phone.envelopes.all().slice(began.envelopes));
-    seen.live = byType(screen.events.all().slice(began.events));
+    for (const { id } of seen['/'].body.members ?? []) known(id);
+    const nameOf = (id) => names.get(id) ?? '';
+    seen.received = inOrder(phone.envelopes.all().slice(began.envelopes), nameOf);
+    seen.live = inOrder(screen.events.all().slice(began.events), nameOf);
     seen.mail = (await run.dev.mail(viewer.email)).filter(({ kind }) => kind !== 'otp').map(({ kind, subject, text }) => ({ kind, subject, text }));
     return JSON.parse(JSON.stringify(seen, tidy));
   };

@@ -1,6 +1,5 @@
 import 'package:fambrella/domain/health/health.dart';
 import 'package:fambrella/features/health/ui/card_parts.dart';
-import 'package:fambrella/features/health/ui/health_words.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -165,7 +164,7 @@ class _Contact extends StatelessWidget {
             ),
           ),
           Text(
-            format.isolate('${PhoneNumber.parse(contact.phone)}'),
+            format.phone(PhoneNumber.parse(contact.phone)),
             style: t.heading.tabular,
           ),
         ],

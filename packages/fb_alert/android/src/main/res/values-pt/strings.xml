@@ -58,6 +58,7 @@
         <item quantity="other">%1$d\u00A0pessoas viram</item>
     </plurals>
     <string name="fb_alert_sos_coming_one">%1$s está a caminho</string>
+    <string name="fb_alert_sos_set_off">Saiu %1$s</string>
     <plurals name="fb_alert_sos_coming_many">
         <item quantity="one">%1$d\u00A0pessoa está a caminho</item>
         <item quantity="many">%1$d\u00A0pessoas estão a caminho</item>
@@ -67,7 +68,7 @@
     <string name="fb_alert_sos_texted">SMS enviados</string>
     <string name="fb_alert_sos_offline">Sem internet, continuamos tentando</string>
     <string name="fb_alert_sos_progress">Enviados: %1$d, na fila: %2$d</string>
-    <string name="fb_alert_sos_nobody">Seu SOS ainda não chegou a ninguém</string>
+    <string name="fb_alert_sos_nobody">Ninguém recebeu ainda</string>
     <string name="fb_alert_sos_nobody_line">Ligue para o número de emergência</string>
     <string name="fb_alert_sos_airplane">O modo avião está ligado</string>
     <string name="fb_alert_sos_airplane_line">Desative o modo avião para enviar o SOS</string>
@@ -85,6 +86,10 @@
     <string name="fb_alert_signed_out">Primeiro, entre na sua conta</string>
     <string name="fb_alert_nobody_told">Ninguém foi avisado</string>
     <string name="fb_alert_nobody_told_line">Nenhuma conta conectada neste celular</string>
+    <string name="fb_alert_off_title">O Fambrella está desativado neste celular</string>
+    <string name="fb_alert_off_line">O SOS não funciona. Em uma emergência, ligue para o %1$s</string>
+    <string name="fb_alert_off_again">Ativar</string>
+    <string name="fb_alert_off_word">Desativado</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Enviando</string>

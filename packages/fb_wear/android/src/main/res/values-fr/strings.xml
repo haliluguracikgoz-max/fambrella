@@ -2,6 +2,8 @@
 <resources>
     <string name="fb_wear_waiting">Votre téléphone est hors ligne. L’envoi se fera plus tard.</string>
     <string name="fb_wear_signed_out">Connectez-vous d’abord sur votre téléphone</string>
+    <string name="fb_wear_off">Fambrella est désactivé</string>
+    <string name="fb_wear_no_sos">Le SOS ne fonctionne pas. En cas d’urgence, appelez le %1$s</string>
     <string name="fb_wear_on_phone">Appuyez sur la notification de votre téléphone</string>
     <string name="fb_wear_call">Appuyez pour appeler</string>
     <string name="fb_wear_open">Appuyez pour ouvrir</string>

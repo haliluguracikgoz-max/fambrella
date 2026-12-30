@@ -41,5 +41,6 @@
   "youArrived": "Vardın",
   "theyKnow": "{names} haber aldı",
   "youClosed": "Yolculuk kapandı",
-  "theyKnowNoArrival": "Varışın görülmedi, {names} haber aldı"
+  "theyKnowNoArrival": "Varışın görülmedi, {names} haber aldı",
+  "followerOff": "{name}: Fambrella telefonunda kapalı. Başka birini seç."
 }

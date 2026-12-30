@@ -66,6 +66,7 @@ class FakeCore with _Unknown implements FbCore {
   final Map<Guard, GuardState> guards;
   final _Current<LinkState> _link;
   final _paused = _Current(false);
+  final _clockAhead = _Current(Duration.zero);
   final _events = StreamController<FbEvent>.broadcast();
   final _configs = StreamController<Map<String, dynamic>>.broadcast();
 
@@ -82,6 +83,9 @@ class FakeCore with _Unknown implements FbCore {
   final calls = <String>[];
 
   void setLink(LinkState state) => _link.set(state);
+
+  /// What the native side knows of the server's clock. See also `TestApp.phoneIsOffBy`.
+  void setClockAhead(Duration by) => _clockAhead.set(by);
   void emit(FbEvent event) => _events.add(event);
 
   /// A phone on which nobody has allowed [missing] so far.
@@ -109,6 +113,9 @@ class FakeCore with _Unknown implements FbCore {
 
   @override
   Stream<LinkState> get link => _link.stream;
+
+  @override
+  Stream<Duration> get clockAhead => _clockAhead.stream;
 
   @override
   Future<List<LinkDiaryEntry>> linkDiary() async => diary;
@@ -180,15 +187,23 @@ class FakeCore with _Unknown implements FbCore {
   @override
   Future<Map<Guard, GuardState>> protection() async => {...guards};
 
+  /// Where [fix] leads, when it is not a dialog.
+  final steps = <Guard, GuardStep>{};
+
   @override
   Future<GuardStep> nextStep(Guard guard) async =>
-      guards[guard] == GuardState.missing ? GuardStep.dialog : GuardStep.none;
+      guards[guard] == GuardState.missing
+      ? steps[guard] ?? GuardStep.dialog
+      : GuardStep.none;
 
   @override
   Future<void> fix(Guard guard) async {
     calls.add('fix ${guard.name}');
     if (!refuses.contains(guard)) setGuard(guard, GuardState.ok);
   }
+
+  @override
+  Future<void> openAppSettings() async => calls.add('openAppSettings');
 
   @override
   Future<void> reportActivity() async => calls.add('reportActivity');

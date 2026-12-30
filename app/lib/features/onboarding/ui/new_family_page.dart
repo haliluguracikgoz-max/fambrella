@@ -17,7 +17,7 @@ class _NewFamilyPageState extends ConsumerState<NewFamilyPage> {
   final _id = const Uuid().v4();
   final _name = TextEditingController();
   bool _busy = false;
-  String? _problem;
+  ApiError? _problem;
 
   @override
   void dispose() {
@@ -25,9 +25,12 @@ class _NewFamilyPageState extends ConsumerState<NewFamilyPage> {
     super.dispose();
   }
 
+  /// Only adults found a family. The same button again would lead nowhere.
+  bool get _isRefused => _problem?.code == ApiErrorCode.forbidden;
+
   Future<void> _create() async {
     final name = _name.text.trim();
-    if (name.isEmpty || _busy) return;
+    if (name.isEmpty || _busy || _isRefused) return;
     setState(() {
       _busy = true;
       _problem = null;
@@ -38,12 +41,12 @@ class _NewFamilyPageState extends ConsumerState<NewFamilyPage> {
       await session.reload();
       if (!mounted) return;
       ref.read(activeFamilyProvider.notifier).choose(_id);
-      goOn(context);
+      context.go(Links.inviteSomebody);
     } on ApiError catch (e) {
       if (mounted) {
         setState(() {
           _busy = false;
-          _problem = e.text(context.l10n);
+          _problem = e;
         });
       }
     }
@@ -54,6 +57,7 @@ class _NewFamilyPageState extends ConsumerState<NewFamilyPage> {
     final l10n = context.l10n;
     final user = ref.watch(userProvider);
     final me = (user?.displayName ?? '').trim();
+    final isFirst = ref.watch(stageProvider) == AppStage.noFamily;
     void back() => stepBack(context, StartStep.family);
     return StepBack(
       onBack: back,
@@ -77,14 +81,21 @@ class _NewFamilyPageState extends ConsumerState<NewFamilyPage> {
           edge: FbUmbrella.high(context) + 24,
         ),
         onCanopy: FbCanopyBar.back(context, onBack: back),
-        bottom: ValueListenableBuilder(
-          valueListenable: _name,
-          builder: (context, typed, _) => FbButton(
-            l10n.onboardingNewDone,
-            busy: _busy,
-            onPressed: typed.text.trim().isEmpty ? null : _create,
-          ),
-        ),
+        bottom: _isRefused
+            ? FbButton(
+                l10n.onboardingHaveInvite,
+                onPressed: () => context.canPop()
+                    ? context.pushReplacement(Links.joinFamily)
+                    : context.go(Links.joinFamily),
+              )
+            : ValueListenableBuilder(
+                valueListenable: _name,
+                builder: (context, typed, _) => FbButton(
+                  l10n.onboardingNewDone,
+                  busy: _busy,
+                  onPressed: typed.text.trim().isEmpty ? null : _create,
+                ),
+              ),
         children: [
           FbStepTitle(l10n.onboardingNewTitle),
           const SizedBox(height: FbSpace.x4),
@@ -104,8 +115,42 @@ class _NewFamilyPageState extends ConsumerState<NewFamilyPage> {
               onSubmitted: (_) => _create(),
             ),
           ),
-          StepProblem(_problem),
+          _BelowName(
+            problem: _problem?.text(l10n),
+            // Whoever is in a family already knows how one gets into it.
+            hint: isFirst ? l10n.onboardingNewMinor : null,
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// One small line: who may found a family, or in its place why it did not work.
+class _BelowName extends StatelessWidget {
+  const _BelowName({required this.problem, required this.hint});
+
+  final String? problem;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = problem ?? hint;
+    if (words == null) return const SizedBox.shrink();
+    final c = context.colors;
+    return Padding(
+      padding: FbSpace.page.copyWith(top: FbSpace.x2),
+      child: FbReveal(
+        news: problem,
+        child: Semantics(
+          liveRegion: problem != null,
+          child: Text(
+            words,
+            style: context.type.caption.tinted(
+              problem == null ? c.inkSoft : c.sosText,
+            ),
+          ),
+        ),
       ),
     );
   }

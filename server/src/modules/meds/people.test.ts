@@ -89,7 +89,7 @@ describe('who may', () => {
     expect(kit.pushes(nermin).map(({ title, body }) => `${title}: ${body}`)).toEqual([
       'Ayşe senin için bir ilaç ekledi: Tansiyon ilacı, 09:00, 21:00',
       'Ayşe bir ilacını değiştirdi: Tansiyon ilacı, 10:00, 21:00',
-      'Ayşe bir ilacını durdurdu: Tansiyon ilacı',
+      'Ayşe bir ilacını bitirdi: Tansiyon ilacı. Artık hatırlatmayacağız.',
       'Ayşe bir ilacını yeniden başlattı: Tansiyon ilacı, 10:00, 21:00',
       'Ayşe bir ilacını sildi: Tansiyon ilacı',
     ]);
@@ -136,7 +136,7 @@ describe('without a yes', () => {
     expect(kit.pushes(nermin)).toMatchObject([
       {
         title: 'Ayşe senin için sağlık bilgisi girdi',
-        body: 'Saklamamızı istiyor musun? Sen evet demeden kimse görmez, hatırlatma da gelmez.',
+        body: 'Saklamamızı istiyor musun? Sen evet diyene kadar onu yalnızca giren kişi görür, hatırlatma da gelmez.',
         notify: { link: '/consent/health' },
       },
     ]);

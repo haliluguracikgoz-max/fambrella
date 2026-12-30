@@ -108,12 +108,34 @@ class SosShotsTest {
         }
     }
 
+    @Test fun `an old coming is not said as if it were new`() {
+        fun comes(ago: Long) = onTheWay.let { r ->
+            r.copy(people = r.people.map { if (it.reach == Reach.Coming) it.copy(comingAt = Instant.ofEpochMilli(now.wallMs - ago * 1000)) else it })
+        }
+        fun line(lang: String, ago: Long) = SosPages(Glass(lang).context).running(comes(ago), around()).line
+        assertEquals("3\u00A0kişi gördü", line("tr", 100))
+        assertEquals("12 dakika önce yola çıktı", line("tr", 730))
+        assertEquals("Set off 12 minutes ago", line("en", 730))
+        assertEquals("Ist vor 12 Minuten aufgebrochen", line("de", 730))
+        assertEquals("Départ il y a 12 minutes", line("fr", 730))
+        assertEquals("Salió hace 12 minutos", line("es", 730))
+        assertEquals("Saiu há 12 minutos", line("pt", 730))
+        assertEquals("الانطلاق: قبل 12 دقيقة", line("ar", 730)?.replace(Regex("[\u200e\u200f\u2068\u2069]"), ""))
+        with(Glass()) {
+            val ayse = SosPages(context).running(comes(730), around()).people.first { it.state == SosPage.Person.State.Coming }
+            assertEquals("Ayşe: Geliyor · 12 dakika önce yola çıktı", SosPages(context).told(ayse))
+            page("coming-long-ago") { running(comes(730), around()) }
+        }
+    }
+
     private fun ended(reason: SosEnd, confirmed: Boolean = true) = onTheWay.copy(ending = SosRecord.Ending(reason, Instant.EPOCH, now, confirmed, told = true))
 
     @Test fun `every other state`() = with(Glass()) {
         page("early") { rest(around(), 2000, early = true) }
         page("ask") { ask(around(), 2000) }
         page("nobody-signed-in") { nobody("112") }
+        page("off") { off("112") }
+        val rest = page("rest") { rest(around(), 2000) }
         page("alone") { rest(SosPages.Around(now, SosSetup("Zeynep"), emptyList(), "112", true), 2000) }
         val running = listOf(
             page("sending") { running(record(2), around()) },
@@ -126,8 +148,8 @@ class SosShotsTest {
             page("touched", touch = "Mehmet") { running(onTheWay, around()) },
             page("running") { running(onTheWay, around()) },
         )
-        // Whatever there is to say, the eye stays on the faces and the time.
-        assertEquals(1, running.map { view -> children(view).first { it is DiscView }.top }.toSet().size)
+        // Whatever there is to say, the eye stays on the faces and the time, and nothing slips away under the finger.
+        assertEquals(1, (running + rest).map { view -> children(view).first { it is DiscView }.top }.toSet().size)
         page("by-hand") { running(record(11, sms = listOf(sms("ayse", Sms.State.Waiting))), around(online = false, byHand = listOf(sms("ayse", Sms.State.Waiting)))) }
         page("over-mistake") { over(ended(SosEnd.Mistake), online = true) }
         page("over-offline") { over(ended(SosEnd.Safe), online = false) }
@@ -139,6 +161,7 @@ class SosShotsTest {
     @Test fun `in every language`() {
         for (lang in listOf("en", "fr", "de", "es", "pt", "ar")) with(Glass(lang)) {
             page("rest-$lang") { rest(around(), 2000) }
+            page("off-$lang") { off("112") }
             page("running-$lang") { running(onTheWay, around()) }
             page("running-sms-$lang") { running(noInternet, around(online = false)) }
             page("by-hand-$lang") { running(record(11, sms = listOf(sms("ayse", Sms.State.Waiting))), around(online = false, byHand = listOf(sms("ayse", Sms.State.Waiting)))) }
@@ -149,11 +172,13 @@ class SosShotsTest {
     @Test fun `with large letters, on a small screen and with a large family`() {
         for (scale in listOf(1.3f, 2f)) with(Glass("de", textScale = scale)) {
             page("rest-large-$scale") { rest(around(), 2000) }
+            page("off-large-$scale") { off("112") }
             page("running-large-$scale") { running(onTheWay, around()) }
             page("touched-large-$scale", touch = "Kemal") { running(onTheWay, around()) }
         }
         with(Glass(width = 320, height = 480)) {
             page("rest-small") { rest(around(), 2000) }
+            page("off-small") { off("112") }
             page("running-small") { running(onTheWay, around()) }
         }
         val many = Samples.members + (1..7).map { i -> member("x$i", listOf("Zehra", "Ali", "Elif", "Oya", "Umut", "Derya", "Ömer")[i - 1], i) }

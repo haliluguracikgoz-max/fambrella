@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { PLACES } from '../family/content.mjs';
 import { SPOTS } from '../family/tracks.mjs';
+import { file } from '../lib/app.mjs';
 import { distance } from '../lib/geo.mjs';
 import { ms, sleep } from '../lib/time.mjs';
 
@@ -11,6 +12,8 @@ export { PLACES };
 
 /** The smallest picture there is. */
 export const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+/** The first bytes of a recording in the format Android makes, and enough after them to be one. */
+export const recording = () => file(Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypM4A isomM4A '), Buffer.alloc(4000, 7)]), { filename: 'ses.m4a', type: 'audio/mp4' });
 
 /** Street corners and public places by name: `AT.school`. */
 export const AT = Object.fromEntries(Object.entries(SPOTS).map(([name, [lat, lng]]) => [name, { lat, lng }]));

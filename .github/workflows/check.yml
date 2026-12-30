@@ -41,10 +41,10 @@ jobs:
         if: success() || failure()
         run: npm test
         working-directory: server
-      # Only where branches come together: until the first release the slices leave the migration alone.
-      - name: First migration matches the tables
+      # Only where branches come together: the slices leave the migrations alone.
+      - name: Migrations match the tables
         if: (success() || failure()) && github.ref == 'refs/heads/main'
-        run: node scripts/db.ts migration && git diff --exit-code --stat drizzle/0000_first.sql
+        run: node scripts/db.ts migration && git add -N drizzle && git diff --exit-code --stat -- 'drizzle/*.sql' drizzle/meta/_journal.json
         working-directory: server
       - name: Virtual phones
         if: success() || failure()
@@ -72,7 +72,7 @@ jobs:
       - name: Migrates, starts, answers and stops
         run: bash server/scripts/image.sh
 
-  # The real server with its database, and virtual phones that know it only from docs/.
+  # The real server with its database, and virtual phones that know it only from docs/. Then the app itself buys.
   family:
     if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/family')
     runs-on: ubuntu-latest
@@ -88,6 +88,17 @@ jobs:
         working-directory: server
       - name: Every feature from the outside
         run: node tool/sim/accept.mjs --servers 4 --trace
+      - uses: ./.github/actions/flutter
+        if: success() || failure()
+      - run: dart run tool/l10n.dart
+        if: success() || failure()
+        working-directory: app
+      - name: The licence in the app
+        if: success() || failure()
+        run: node tool/sim/licence.mjs
+      - name: A new version starts
+        if: success() || failure()
+        run: node tool/sim/handover.mjs
 
   # 200 families that are all on their way, and then more until something gives way. Only when somebody asks for it.
   load:
@@ -109,27 +120,35 @@ jobs:
         if: always()
         run: node server/scripts/connections.mjs
 
+  # The website needs only Node, there is nothing to install.
+  site:
+    if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/site') || endsWith(github.ref, '/all')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Tests
+        run: npm test
+        working-directory: site
+      - name: Every page like a visitor
+        if: success() || failure()
+        run: npm run check
+        working-directory: site
+      - name: Every page with all switches off
+        if: success() || failure()
+        run: FB_HEALTH=false FB_BILLING=false FB_SEND_SMS=false npm run check
+        working-directory: site
+
   app:
     if: github.ref == 'refs/heads/main' || endsWith(github.ref, '/app') || endsWith(github.ref, '/all')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/flutter
-            ~/.pub-cache
-          key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('app/pubspec.lock') }}
-          restore-keys: flutter-${{ env.FLUTTER_VERSION }}-
-      - name: Flutter
-        run: |
-          [ -x ~/flutter/bin/flutter ] || git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git ~/flutter
-          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
-          ~/flutter/bin/flutter config --no-analytics > /dev/null
-          ~/flutter/bin/flutter --version
-      - run: flutter pub get
-        working-directory: app
+      - uses: ./.github/actions/flutter
       - name: Texts
         run: dart run tool/l10n.dart
         working-directory: app
@@ -149,7 +168,7 @@ jobs:
         run: >
           flutter test --no-pub --timeout 90s --reporter expanded
           --dart-define=FB_HEALTH=false --dart-define=FB_SEND_SMS=false
-          --dart-define=FB_SPECIAL_USE=false --dart-define=FB_PLUS=false
+          --dart-define=FB_SPECIAL_USE=false --dart-define=FB_BILLING=false
           test/app/switches_test.dart
         working-directory: app
       - name: Phone packages

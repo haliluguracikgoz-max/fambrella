@@ -4,5 +4,21 @@
   "@closeTitle": {
     "description": "Above the faces of the family: who is told first when something is wrong with this person."
   },
-  "closeNobody": "With nobody chosen the whole family is told"
+  "closeNobody": "With nobody chosen, an adult of the family is told first",
+  "closeOff": "{n, plural, one{{names}: Fambrella is off on their phone} other{{names}: Fambrella is off on their phones}}",
+  "@closeOff": {
+    "description": "Below \"Close contacts\", when the app is off on the phone of somebody who was to be told first. n is the number of people in names. The same words as in safetyFirstOff, without the full stop.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "closeInstead": "{who, select, family{So everybody else in the family is told} other{Right now nobody is told}}",
+  "@closeInstead": {
+    "description": "A line of its own below closeOff, and at the end of the list of faces. Fambrella is off on the phones of all who were chosen. other: and on those of everybody else as well."
+  }
 }

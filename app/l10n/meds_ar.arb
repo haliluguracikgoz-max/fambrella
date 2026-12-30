@@ -9,7 +9,7 @@
   "medsNextOn": "الجرعة التالية: {when}",
   "medsDoneToday": "انتهت جرعات اليوم",
   "medsOtherDue": "حان وقت جرعة الساعة {time}",
-  "medsOtherMissed": "فاتت جرعة الساعة {time}",
+  "medsOtherMissed": "ربما فاتت جرعة الساعة {time}",
   "medsOtherMissedYesterday": "فاتت جرعة الأمس، الساعة {time}",
   "medsOtherTakenNextAt": "أُخذت جرعة {time}، والتالية {next}",
   "medsNone": "لا أدوية بعد",

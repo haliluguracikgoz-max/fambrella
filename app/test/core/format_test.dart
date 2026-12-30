@@ -24,6 +24,17 @@ void main() {
     );
   });
 
+  test('a day of this week goes by its name', () {
+    withClock(Clock.fixed(DateTime(2026, 12, 30, 9, 41)), () {
+      List<String> week(FbLanguage language) => [
+        for (final day in [30, 29, 28, 24])
+          FbFormat(language).weekday(DateTime(2026, 12, day)),
+      ];
+      expect(week(FbLanguage.tr), ['Bugün', 'Dün', 'Pazartesi', 'Perşembe']);
+      expect(week(FbLanguage.es), ['Hoy', 'Ayer', 'Lunes', 'Jueves']);
+    });
+  });
+
   test('around New Year nobody says the year of next week', () {
     withClock(Clock.fixed(DateTime(2026, 12, 30, 9, 41)), () {
       final format = FbFormat(FbLanguage.tr);
@@ -35,6 +46,65 @@ void main() {
       expect(long(2026, 1), '4 Ocak Pazar');
       expect(long(2027, 9), '4 Eylül 2027 Cumartesi');
       expect(short(2025), '4 Oca 2025');
+    });
+  });
+
+  test('the first of a month is written the way each language does', () {
+    withClock(Clock.fixed(DateTime(2027, 2, 20)), () {
+      List<String> days(FbLanguage language, int month, int day) {
+        final format = FbFormat(language);
+        final at = DateTime(2027, month, day);
+        return [
+          format.longDay(at),
+          format.shortDate(at),
+          format.fullDate(at),
+        ].map(plain).toList();
+      }
+
+      expect(days(FbLanguage.fr, 3, 1), [
+        'lundi 1er mars',
+        '1er mars',
+        '1er mars 2027',
+      ]);
+      expect(days(FbLanguage.pt, 3, 1), [
+        'segunda-feira, 1º de março',
+        '1º de mar.',
+        '1º de março de 2027',
+      ]);
+      expect(days(FbLanguage.tr, 3, 1), [
+        '1 Mart Pazartesi',
+        '1 Mar',
+        '1 Mart 2027',
+      ]);
+      expect(days(FbLanguage.en, 3, 1), [
+        'Monday, March 1',
+        'Mar 1',
+        'March 1, 2027',
+      ]);
+      expect(days(FbLanguage.de, 3, 1), [
+        'Montag, 1. März',
+        '1. März',
+        '1. März 2027',
+      ]);
+      expect(days(FbLanguage.es, 3, 1), [
+        'lunes, 1 de marzo',
+        '1 mar',
+        '1 de marzo de 2027',
+      ]);
+      expect(days(FbLanguage.ar, 3, 1), [
+        'الاثنين، 1 مارس',
+        '1 مارس',
+        '1 مارس 2027',
+      ]);
+      // The day stays with its month, whatever stands between them.
+      final at = DateTime(2027, 3);
+      expect(FbFormat(FbLanguage.fr).date(at), '1er\u00A0mars');
+      expect(FbFormat(FbLanguage.pt).date(at), '1º\u00A0de\u00A0março');
+      // Only the first: "le onze mars", "onze de março".
+      expect(days(FbLanguage.fr, 3, 11).last, '11 mars 2027');
+      expect(days(FbLanguage.fr, 3, 21).last, '21 mars 2027');
+      expect(days(FbLanguage.pt, 3, 11).last, '11 de março de 2027');
+      expect(days(FbLanguage.pt, 3, 2).last, '2 de março de 2027');
     });
   });
 

@@ -198,15 +198,25 @@ internal class SosDriver(
         kick.trySend(Unit)
     }
 
-    /** This phone is signed out. An SOS that runs goes on, everything else is forgotten. */
+    /**
+     * This phone is signed out. An SOS that runs goes on by text message, and whoever has got one also hears that it is
+     * over. Everything else is forgotten, but not before the server has heard "I am safe": what still waits to be sent
+     * goes with the account.
+     */
     suspend fun clear() {
+        withTimeoutOrNull(HEARD_MS) { while (isEndUnheard()) delay(100) }
         change { SosPlan.cutOff(it, world.setup(), world.now()) }
-        if (record.value?.over == false) return
+        if (record.value?.let { !it.over || it.sms.isNotEmpty() } == true) return
         synchronized(this) { set(null) }
         saved = null
         search?.cancel()
         attempt { world.save(null) }
         world.awake(null, null)
+    }
+
+    private suspend fun isEndUnheard(): Boolean {
+        val r = record.value ?: return false
+        return r.ending != null && (!r.ending.told || attempt { world.isTelling(r.id) } == true)
     }
 
     /** All files of the app are gone; what goes on has to be written once more. */
@@ -244,6 +254,7 @@ internal class SosDriver(
                 next.tell -> {
                     locate(id)
                     val r = record.value?.takeIf { it.id == id } ?: continue
+                    trace("the call leaves")
                     val handed = attempt { world.tell(id, SosPlan.body(r)) } != null
                     // A call that could not even be kept for later is as good as a server that says no.
                     change(id) { (if (handed) it else SosPlan.refused(it)).copy(told = SosPlan.told(r, world.now())) }
@@ -331,5 +342,8 @@ internal class SosDriver(
         const val NOTE = 500
         const val ROUNDS = 6
         const val ROUND_MS = 10_000L
+
+        /** The core gives a plugin five seconds to say good-bye. */
+        const val HEARD_MS = 4000L
     }
 }

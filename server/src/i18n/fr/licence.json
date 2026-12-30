@@ -1,0 +1,13 @@
+{
+  "trialEnds": "Fin de votre essai : {until}",
+  "subscriptionEnds": "Fin de votre abonnement : {until}",
+  "yearEnds": "Fin de votre année : {until}",
+  "endingBody": "Fambrella sera ensuite désactivé sur ce téléphone. Votre famille ne verra plus où vous êtes et vous ne recevrez plus de rappels. Le SOS fonctionnera toujours.",
+  "endingBodyClosed": "Fambrella sera ensuite désactivé sur ce téléphone. Votre famille ne verra plus où vous êtes, vous ne recevrez plus de rappels et le SOS ne fonctionnera pas.",
+  "endedTitle": "Fambrella est désactivé sur ce téléphone",
+  "endedBody": "Votre famille ne voit plus où vous êtes et vous ne recevez plus de rappels. Le SOS fonctionne toujours. Un abonnement réactive tout.",
+  "endedBodyClosed": "Votre famille ne voit plus où vous êtes, vous ne recevez plus de rappels et le SOS ne fonctionne pas. En cas d’urgence, appelez le numéro d’urgence.",
+  "offTitle": "Fambrella est désactivé chez {name}",
+  "offBody": "Vous ne voyez plus sa position et vos questions n’arrivent pas. Le SOS fonctionne toujours.",
+  "offBodyClosed": "Vous ne voyez plus sa position. Vos questions et les SOS n’arrivent pas."
+}

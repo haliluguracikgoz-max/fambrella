@@ -1,5 +1,6 @@
 package online.fambrella.core.internal
 
+import androidx.core.app.NotificationCompat
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -8,6 +9,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import online.fambrella.core.internal.notify.FacesImpl
+import online.fambrella.core.internal.notify.ServiceNotice
 import online.fambrella.core.internal.notify.ServiceNotice.Look
 import online.fambrella.core.internal.notify.ServiceNotice.Mood
 import online.fambrella.core.internal.service.aimEarly
@@ -68,6 +70,45 @@ class ServerClockTest {
         clock.set(Instant.ofEpochMilli(1_500_000))
         assertEquals(elapsed + 7_000, clock.toElapsed(Instant.ofEpochMilli(1_507_000)))
     }
+
+    @Test
+    fun `a phone ten minutes fast or slow rings when the server does, and the app hears by how much it is off`() {
+        for (wrong in listOf(TEN_MINUTES, -TEN_MINUTES)) {
+            val start = 1_800_000_000_000
+            val end = Instant.ofEpochMilli(start + 24 * MINUTE)
+            wall = start + wrong
+            elapsed = 5_000
+            boot = 1
+            val clock = ServerClock({ wall }, { elapsed }, { boot }, { automatic })
+            assertEquals(0, clock.ahead())
+            clock.set(Instant.ofEpochMilli(start))
+            assertEquals(-wrong, clock.ahead())
+            assertEquals(elapsed + 24 * MINUTE, clock.toElapsed(end))
+
+            // Without internet, after ten minutes, switched off and on again.
+            pass(TEN_MINUTES)
+            elapsed = 9_000
+            boot = 2
+            val after = ServerClock({ wall }, { elapsed }, { boot }, { automatic }).apply { restore(clock.known) }
+            assertEquals(-wrong, after.ahead())
+            assertEquals(elapsed + 14 * MINUTE, after.toElapsed(end))
+        }
+    }
+
+    @Test
+    fun `the app hears it when somebody puts the phone's clock right or wrong`() {
+        clock.set(Instant.ofEpochMilli(1_500_000))
+        assertEquals(500_000, clock.ahead())
+        wall = 1_500_000
+        assertEquals(0, clock.ahead())
+        wall = 1_500_000 + TEN_MINUTES
+        assertEquals(-TEN_MINUTES, clock.ahead())
+    }
+
+    private companion object {
+        const val MINUTE = 60_000L
+        const val TEN_MINUTES = 10 * MINUTE
+    }
 }
 
 class AwakeTimeTest {
@@ -106,6 +147,89 @@ class AwakeTimeTest {
     }
 }
 
+class WakeLocksTest {
+    private var now = 1_000_000L
+    private val asked = ArrayList<String>()
+    private val aside = ArrayList<() -> Unit>()
+    private var fails = false
+    private val locks = WakeLocks({ now }, object : WakeLocks.Phone {
+        override fun hold(ms: Long) {
+            asked += "hold $ms"
+            if (fails) throw SecurityException()
+        }
+        override fun letGo() { asked += "let go" }
+    }, aside::add)
+
+    private fun later() = aside.toList().also { aside.clear() }.forEach { it() }
+
+    @Test
+    fun `sixty envelopes in one moment ask Android once, and once more when the last is done`() {
+        val held = List(60) { locks.take().also { now += 5 } }
+        assertEquals(listOf("hold 12000"), asked)
+        held.drop(1).forEach { it.release() }
+        later()
+        assertEquals(listOf("hold 12000"), asked)
+        held.first().release()
+        held.first().release()
+        assertEquals(1, aside.size, "nobody waits until Android has let go")
+        later()
+        assertEquals(listOf("hold 12000", "let go"), asked)
+    }
+
+    @Test
+    fun `holding on for longer keeps nobody waiting while there is time`() {
+        locks.take()
+        now += 5_000
+        locks.take()
+        locks.take()
+        assertEquals(listOf("hold 12000"), asked)
+        assertEquals(1, aside.size)
+        later()
+        assertEquals(listOf("hold 12000", "hold 12000"), asked)
+    }
+
+    @Test
+    fun `when it ends soon, whoever comes waits for Android`() {
+        locks.take()
+        now += 9_000
+        locks.take()
+        assertEquals(listOf("hold 12000", "hold 12000"), asked)
+        assertEquals(0, aside.size)
+    }
+
+    @Test
+    fun `somebody comes before Android has let go`() {
+        locks.take().release()
+        val next = locks.take()
+        later()
+        assertEquals(listOf("hold 12000"), asked, "it is still held, and still needed")
+        next.release()
+        later()
+        locks.take()
+        assertEquals(listOf("hold 12000", "let go", "hold 12000"), asked)
+    }
+
+    @Test
+    fun `a forgotten lock keeps nobody awake and does not spare the next one the question`() {
+        locks.take()
+        now += 60_000
+        val next = locks.take()
+        assertEquals(listOf("hold 12000", "hold 12000"), asked)
+        next.release()
+        later()
+        assertEquals("let go", asked.last())
+    }
+
+    @Test
+    fun `when Android fails, the next one asks again`() {
+        fails = true
+        locks.take().release()
+        fails = false
+        locks.take()
+        assertEquals(listOf("hold 12000", "hold 12000"), asked)
+    }
+}
+
 class LinksTest {
     private fun path(link: String?) = Links.normalize(link, "www.fambrella.online")
 
@@ -124,6 +248,16 @@ class LinksTest {
         for (link in listOf(null, "", " ", "https://example.com/sos/1", "http://www.fambrella.online/sos/1", "//example.com/x", "javascript:alert(1)", "tel:112", "https://www.fambrella.online.example.com/", "fambrella://a b", "/" + "x".repeat(3000))) {
             assertNull(path(link), "$link")
         }
+    }
+
+    @Test
+    fun `the same page in another family is another page`() {
+        assertEquals("/today?family=f-1", Links.page("/today?family=f-1"))
+        assertEquals("/today?family=f-1", Links.page("/today?dose=5&family=f-1"))
+        assertEquals("/today", Links.page("/today?dose=5"))
+        // An id belongs to one family only.
+        assertEquals("/chat/c-1", Links.page("/chat/c-1?family=f-1"))
+        assertEquals(Links.page("/chat/c-1"), Links.page("/chat/c-1?family=f-1"))
     }
 
     @Test
@@ -215,6 +349,16 @@ class NoticeLookTest {
         val look = Look(Mood.Connected, listOf("Konumun 3 kişiyle paylaşılıyor", "\"x\""), "/sharing")
         assertEquals(look, Look.read(look.write()))
         assertEquals(Look(Mood.Offline), Look.read(Look(Mood.Offline).write()))
+        assertEquals(Look(Mood.Connected, off = true), Look.read(Look(Mood.Connected, off = true).write()))
         for (broken in listOf(null, "", "{", "[]", "{}", """{"mood":"Sunny"}""")) assertNull(Look.read(broken), broken)
+    }
+
+    @Test
+    fun `everybody may read the permanent notification on the lock screen`() {
+        for (mood in listOf(Mood.Connected, Mood.Connecting, Mood.Offline)) {
+            assertEquals(NotificationCompat.VISIBILITY_PUBLIC, ServiceNotice.visibility(Look(mood), keepsAway = false))
+            assertEquals(NotificationCompat.VISIBILITY_SECRET, ServiceNotice.visibility(Look(mood), keepsAway = true))
+        }
+        assertEquals(NotificationCompat.VISIBILITY_SECRET, ServiceNotice.visibility(Look(Mood.Leaving), keepsAway = false))
     }
 }

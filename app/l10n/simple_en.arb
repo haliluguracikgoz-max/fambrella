@@ -1,7 +1,138 @@
 {
   "@@locale": "en",
   "simpleMenu": "Big-button mode",
+  "@simpleMenu": {
+    "description": "A switch in the settings of a person. The app then shows a few very large buttons, made for somebody of eighty."
+  },
+  "simpleMenuLine": "The app becomes a few large buttons",
+  "simpleSettings": "Settings",
+  "simpleOk": "I’m OK",
+  "@simpleOk": {
+    "description": "The first large button. One tap tells the whole family."
+  },
+  "simpleOkTelling": "Telling your family",
+  "@simpleOkTelling": {
+    "description": "On the same button while it is being sent."
+  },
+  "simpleOkTold": "Your family knows",
+  "@simpleOkTold": {
+    "description": "On the same button for three seconds after it has arrived."
+  },
+  "simpleOkWaiting": "They’ll know when the internet is back",
+  "simpleOkUnseen": "Your family will see it later",
+  "@simpleOkUnseen": {
+    "description": "On the tile “I’m OK” after a tap, in place of “Your family knows”, while Fambrella is off on the phones of everybody else: nobody was told, but it is written down."
+  },
+  "simpleOkNobody": "There is nobody else in your family yet",
+  "simpleOkFailed": "That didn’t reach them, please try again",
+  "simpleAsking": "{count, plural, one{{names} is asking} other{{names} are asking}}",
+  "@simpleAsking": {
+    "description": "Below “I’m OK” while somebody has asked “How are you?”. {names} is a list like “Ayşe and Zeynep”."
+  },
   "simpleCall": "Call",
+  "simpleCallTitle": "Who shall we call?",
+  "simpleCallNobody": "When somebody in your family adds their phone number, you see them here.",
+  "simpleCallNotHere": "This device cannot make calls",
+  "simpleAtHome": "At home",
+  "@simpleAtHome": {
+    "description": "Below a name on a large button: where the person is right now."
+  },
+  "simpleAtSchool": "At school",
+  "simpleAtWork": "At work",
+  "simpleMore": "More",
+  "@simpleMore": {
+    "description": "Large button at the lower edge of a page that goes on. Scrolls down."
+  },
+  "simpleTop": "Back to the top",
+  "@simpleTop": {
+    "description": "Stands in the place of “More” at the end of the page."
+  },
+  "simpleChatWho": "Who do you want to talk to?",
+  "simpleChatPeople": "Choose a person",
+  "simpleChatMe": "You",
+  "@simpleChatMe": {
+    "description": "Stands where the name of the author stands, above one’s own message."
+  },
+  "simpleChatTalk": "Speak",
+  "@simpleChatTalk": {
+    "description": "Large button. Records a voice message."
+  },
+  "simpleChatReply": "Choose a reply",
+  "simpleChatOwn": "Write it myself",
+  "simpleChatSoon": "One second",
+  "@simpleChatSoon": {
+    "description": "Large, while the microphone opens. Then “I’m listening” follows."
+  },
+  "simpleChatListening": "I’m listening",
+  "simpleChatRecorded": "Shall we send this?",
+  "simpleChatAllow": "Open settings",
+  "@simpleChatAllow": {
+    "description": "Large button. Opens the page of Android where the microphone is allowed."
+  },
+  "simpleChatNoVoice": "Your voice wasn’t recorded",
+  "simpleChatNotHeard": "We can’t play this",
+  "simpleChatEarlier": "Earlier messages",
+  "simpleChatElsewhere": "New message: {name}",
+  "@simpleChatElsewhere": {
+    "description": "Large yellow button. {name} is a person or the family."
+  },
+  "simpleChatNone": "No messages yet",
+  "simpleChatUnseen": "Your message is waiting",
+  "@simpleChatUnseen": {
+    "description": "The title after a message was sent to somebody whose Fambrella is off, in place of “Sent”. The next text stands below it. It may also be a voice message."
+  },
+  "simpleChatSeenLater": "{who, select, family{Your family will see this only after opening Fambrella again.} other{{name} will see this only after opening Fambrella again.}}",
+  "@simpleChatSeenLater": {
+    "description": "{who} is family when it was written to everybody and nobody has Fambrella on. Never a word about money."
+  },
+  "simpleMeds": "My medicines",
+  "simpleMedAsk": "{count, plural, one{Have you taken your medicine?} other{Have you taken your medicines?}}",
+  "simpleMedTook": "I’ve taken it",
+  "@simpleMedTook": {
+    "description": "Large button. Answers “Have you taken your medicine?”, also for several at once."
+  },
+  "simpleMedNot": "I haven’t taken it",
+  "simpleMedLater": "{n, plural, one{Ask me in {n} minute} other{Ask me in {n} minutes}}",
+  "simpleMedEarly": "I’ve just taken it",
+  "simpleMedWasTaken": "Noted: you’ve taken it",
+  "simpleMedWasNotTaken": "Noted: you haven’t taken it",
+  "simpleMedWasPutOff": "{n, plural, one{We’ll ask you again in {n} minute} other{We’ll ask you again in {n} minutes}}",
+  "simpleMedRefused": "That wasn’t saved",
+  "simpleMedNone": "You have no medicines right now",
+  "simpleFine": "OK",
+  "simpleMistake": "That was a mistake",
+  "@simpleMistake": {
+    "description": "Large button below what has just happened. Takes it back."
+  },
   "simpleHelp": "Get help",
-  "simpleLeave": "Back to the normal view"
+  "@simpleHelp": {
+    "description": "The red button, has to be held for two seconds. Starts an SOS. Also the red answer below “Do you need help?”."
+  },
+  "simpleHelpRunning": "Getting help",
+  "@simpleHelpRunning": {
+    "description": "On the red button while the person's own SOS is running."
+  },
+  "simpleHelpAsk": "Do you need help?",
+  "simpleHelpAskLine": "Your family is told at once and sees where you are.\nThis does not call {number}.",
+  "@simpleHelpAskLine": {
+    "description": "{number} is the emergency number of the country, for example 112. It must be plain that nobody calls it, so that sentence has a line of its own."
+  },
+  "simpleLeaveAsk": "Leave the big buttons?",
+  "simpleLeaveLine": "The app goes back to its usual look.",
+  "simpleLeaveNo": "No, keep them",
+  "simpleLeaveYes": "Yes, leave",
+  "simpleIntroTitle": "Everything is bigger now",
+  "@simpleIntroTitle": {
+    "description": "The first page after big-button mode was switched on, perhaps by somebody else in the family."
+  },
+  "simpleIntroLine": "Just tap a button. Nothing bad happens if it’s the wrong one: we ask first when it matters.",
+  "simpleIntroStart": "Let’s start",
+  "simpleIntroBack": "Back to the usual look",
+  "simpleSuggestTitle": "Would you like big buttons?",
+  "@simpleSuggestTitle": {
+    "description": "Asked once, after an older relative has joined the family on their own phone."
+  },
+  "simpleSuggestLine": "Only a few big buttons stay on the screen. You can go back whenever you like.",
+  "simpleSuggestYes": "Yes, please",
+  "simpleSuggestNo": "Not now"
 }

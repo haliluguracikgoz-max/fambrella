@@ -1,4 +1,4 @@
-A família toda debaixo do mesmo guarda-chuva: vocês compartilham a localização entre si, dizem “Estou bem” com um toque e sabem na hora se alguém precisa de ajuda.
+A família toda debaixo do mesmo guarda-chuva: vocês compartilham a localização entre si, dizem “Estou bem” com um toque e sabem na hora se alguém precisa de ajuda. 7 dias grátis, depois uma assinatura anual por pessoa.
 
 O Fambrella não substitui os serviços de emergência nem os chama por você. Em uma emergência, ligue primeiro para eles: no Brasil, 190 (polícia), 192 (Samu) ou 193 (bombeiros).
 
@@ -6,7 +6,7 @@ Sua família no mapa
 • Localização em tempo real: atualizada a cada poucos segundos com o mapa aberto.
 • Chegadas e saídas: um aviso quando alguém chega em casa ou sai do trabalho. Você escolhe quem e onde.
 • Trajetos: escolha o destino e quem acompanha você no mapa até a chegada.
-• Histórico de localização: os caminhos de hoje e de ontem.
+• Histórico de localização: os caminhos dos últimos 30 dias.
 
 O Fambrella coleta dados de localização mesmo quando o aplicativo está fechado ou não está em uso. Faz isso para que estes recursos funcionem: localização em tempo real, avisos de chegada e saída, trajetos, temporizador de segurança, SOS, detecção de acidente e histórico de localização.
 
@@ -31,14 +31,14 @@ No dia a dia
 • Modo simples: uma tela só, com poucos botões bem grandes.
 • Widgets: “Estou bem” e SOS na tela inicial.
 
-Fambrella Plus
-Assinatura paga: 30 dias de histórico de localização em vez de 2. Uma pessoa assina, a família toda usa. SOS, sirene, mapa e todo o resto funcionam sem o Plus.
+7 dias grátis, depois uma assinatura anual
+Nos primeiros 7 dias, tudo está incluído, sem cartão. Depois, cada pessoa da família precisa da própria assinatura, adolescentes também. Ela se renova todo ano no Google Play, até você cancelar lá. Se você tem de 13 a 17 anos, paga uma única vez por um ano. O preço aparece na sua moeda antes do pagamento. Sem assinatura, o SOS continua funcionando, e os SOS e as sirenes da família ainda chegam até você. O resto deixa de funcionar.
 
 É bom saber
 • A partir de 13 anos. Quem cria a família no app precisa ter 18.
 • Os alertas dependem da rede e das configurações do celular. A tela “Status da proteção” mostra o que falta.
 • O app fica conectado para alertar na hora. Mostra isso em uma notificação e gasta um pouco de bateria.
-• Sem anúncios. Nunca vendemos seus dados. Exporte ou exclua quando quiser.
+• Sem anúncios. Nunca vendemos seus dados. Exporte ou apague tudo quando quiser.
 
 Fale com a gente: support@fambrella.online
 www.fambrella.online

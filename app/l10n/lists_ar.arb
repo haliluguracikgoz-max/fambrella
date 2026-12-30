@@ -24,6 +24,8 @@
   "listsSomeTime": "في أي وقت",
   "listsWhat": "ماذا؟",
   "listsWho": "من؟",
+  "listsNotTold": "لا يمكننا إخبار {name}",
+  "listsNotToldWhy": "لا يمكننا إخبار {name}: Fambrella متوقف على الهاتف",
   "listsWhen": "متى؟",
   "listsOtherDay": "يوم آخر",
   "listsRemove": "إزالة من القائمة",

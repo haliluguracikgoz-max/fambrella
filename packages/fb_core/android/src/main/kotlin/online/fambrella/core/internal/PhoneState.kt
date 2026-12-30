@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
@@ -18,12 +19,15 @@ import android.os.UserManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import java.lang.ref.WeakReference
+import java.util.Collections
+import java.util.WeakHashMap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import online.fambrella.core.Battery
 import online.fambrella.core.DeviceInfo
 import online.fambrella.core.NetworkKind
 import online.fambrella.core.Ringer
+import online.fambrella.core.WithoutPerson
 
 /** [DeviceInfo], and everything else the core wants to know about the phone at this moment. */
 internal class PhoneState(private val app: Context) : DeviceInfo {
@@ -64,6 +68,9 @@ internal class PhoneState(private val app: Context) : DeviceInfo {
 
     /** Whether an alarm could be heard right now. */
     fun alarmAudible(): Boolean = !inTotalSilence() && audio.getStreamVolume(AudioManager.STREAM_ALARM) > 0
+
+    /** Whether an alarm sounds at this moment. Android does not say whose it is, but then the phone is loud anyway. */
+    fun alarmSounds(): Boolean = audio.activePlaybackConfigurations.any { it.audioAttributes.usage == AudioAttributes.USAGE_ALARM }
 
     val screenOn: Boolean get() = power.isInteractive
     val dozing: Boolean get() = power.isDeviceIdleMode
@@ -152,6 +159,27 @@ internal class PhoneState(private val app: Context) : DeviceInfo {
  */
 internal fun isStopButton(words: String?): Boolean = words != null && ("STOP APP" in words || "fully stop" in words)
 
+/**
+ * Tells a person who comes to a screen from a screen that only appears. The card of an alert opens by itself. The page
+ * below it comes back when the card goes, and when an alert lights a phone on which the app was left open.
+ */
+internal class Comings {
+    private val alone = mutableSetOf<Any>()
+    private val covered = Collections.newSetFromMap(WeakHashMap<Any, Boolean>())
+
+    /** A [screen] is there now. Returns whether a person has brought it. */
+    fun onStarted(screen: Any, withoutPerson: Boolean): Boolean {
+        if (withoutPerson) alone += screen
+        return !covered.remove(screen) && !withoutPerson
+    }
+
+    /** It is gone. Whoever leaves it themselves comes back as a person; what darkness or an alert covers does not. */
+    fun onStopped(screen: Any, isDark: Boolean) {
+        alone -= screen
+        if (isDark || alone.isNotEmpty()) covered += screen
+    }
+}
+
 /** Knows whether a screen of the app is visible, and which one is on top. Create it on the main thread. */
 internal class Screens(app: Context) {
     private val _visible = MutableStateFlow(false)
@@ -159,6 +187,13 @@ internal class Screens(app: Context) {
     private var top = WeakReference<Activity>(null)
 
     val visible: StateFlow<Boolean> = _visible
+
+    private val power = app.getSystemService(PowerManager::class.java)
+    private val comings = Comings()
+    private val _arrivals = MutableStateFlow(0)
+
+    /** Counts how often a person has come to a screen of ours in this process, as far as Android lets us tell. */
+    val arrivals: StateFlow<Int> = _arrivals
 
     /** The screen the person is looking at, or null. */
     val current: Activity? get() = top.get()?.takeIf { !it.isFinishing && !it.isDestroyed }
@@ -168,11 +203,13 @@ internal class Screens(app: Context) {
             override fun onActivityStarted(activity: Activity) {
                 started++
                 _visible.value = true
+                if (comings.onStarted(activity, activity is WithoutPerson)) _arrivals.value++
             }
 
             override fun onActivityStopped(activity: Activity) {
                 started = (started - 1).coerceAtLeast(0)
                 _visible.value = started > 0
+                comings.onStopped(activity, isDark = power?.isInteractive == false)
             }
 
             override fun onActivityResumed(activity: Activity) {

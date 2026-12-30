@@ -26,7 +26,8 @@ class FbCore {
   Future<void> cancelNotification(String tag);
   Future<Map<Guard, GuardState>> protection();   // GuardState: ok, missing, unavailable
   Future<void> fix(Guard guard);                 // permission dialog, or the exact settings screen
-  Future<void> reportActivity();                 // the person is using the app
+  Future<void> openAppSettings();                // the page with everything the app may do, for what is not a guard
+  Future<void> reportActivity();                 // the person has done something through a screen reader; touches and keys are noticed natively
 }
 enum Guard { notifications, location, backgroundLocation, exactAlarm, fullScreen, silentOverride, battery, sms, unused }
 ```
@@ -79,15 +80,38 @@ There is no push service of anybody else: if the link is down, a siren does not 
 - It needs the exemption from battery optimization: with it, the network and wake locks work in Doze and the service may be started from the background. Android names safety apps for families as an accepted reason. `Guard.battery` is therefore *required*, not a recommendation.
 - It is started again by: sign-in, boot, update, time and time-zone changes, an exact alarm every 15 minutes that also works in Doze, a periodic WorkManager job as a second net, and every event that wakes any plugin (geofence, reminder, widget, tile). When Android refuses to start it, the envelopes are fetched once over HTTP instead.
 - It reconnects on network changes (`NetworkCallback`), screen on, unlock, charger, movement, and when the watchdog alarm finds the server silent.
-- A wake lock is taken when a frame arrives and released as soon as it is handled; after a ping that is the pong, well under 2 seconds, and never longer than 10. Google lowers the visibility of apps that hold partial wake locks for 2 hours a day, and 30 seconds after each ping would already be more. The diary counts the seconds.
-- Exact alarms use `SCHEDULE_EXACT_ALARM`, never `USE_EXACT_ALARM`. Measure on the emulator how late the watchdog alarm comes in Doze with the battery exemption, and choose the limits after that. Without the exemption Android lets such an alarm fire at most once in 9 minutes for the whole app; then a dose, the end of a safety timer and a question use `setAlarmClock()`, never the watchdog, because it shows Android's alarm sign.
+- A wake lock is taken when a frame arrives and released as soon as it is handled; after a ping that is the pong, well under 2 seconds, and never longer than 10 (12 should somebody forget to let go). The whole core shares one lock, because each call to Android waits while it shows notifications: with a lock per envelope an SOS among sixty others was confirmed after seconds (6.9 and 7.9 s on a virtual phone, debug build), now after 9 to 88 ms (six rounds, release build). Only the first one waits for Android; holding on and letting go happen on the side. A critical envelope also overtakes every frame that nobody has looked at yet, and is written to the disk first. Google lowers the visibility of apps that hold partial wake locks for 2 hours a day, and 30 seconds after each ping would already be more. The diary counts the seconds.
+- **One time for all.** Reminders ring by the clock of the server (`ServerClock`), also without internet and after a restart, however wrong the clock of the phone is. `clockAhead` tells the app by how much, so that a page counts down to the moment at which the phone rings.
+- Exact alarms use `SCHEDULE_EXACT_ALARM`, never `USE_EXACT_ALARM`. Measure on the emulator how late the watchdog alarm comes in Doze with the battery exemption, and choose the limits after that. Without the exemption Android lets an app that sleeps have only 7 such alarms an hour. So a dose, the end of a safety timer and a question use `setAlarmClock()`, which is not counted, never the watchdog, because it shows Android's alarm sign. `setAlarmClock()` needs the permission for exact alarms or the exemption as well: with neither, a reminder is planned a little early and may come late.
 - **Ended in Android's list of active apps:** the whole app goes without a word, alarms and jobs still fire. When `ApplicationExitInfo` says `REASON_USER_REQUESTED`, nothing starts again silently: the envelopes are fetched once over HTTP, and one quiet notification asks "Koruma durduruldu. Tekrar açılsın mı?". A siren or an SOS that comes with such a fetch still rings.
+- **Ended or killed during an SOS:** then the list of active apps ends nothing, because whoever holds the phone may be the one the person is afraid of. The next process goes on with the SOS and asks nothing. What it shows first comes from what was kept (`Rest`, `LockScreen`, the last `Look`), never from a default, so the lock screen is not readable for a moment either; what an SOS changes there is written to the disk at once. `KilledTest` holds this, and the step `lockscreen` reads in Android's record of events who could read each single posting. After such an end only an alarm starts the process again. So during an SOS one is always set 90 seconds ahead (`Slot.Sos`) and moved on every 45; it is due only when nobody moves it any more. Seen on the virtual phone, with the protection stopped and a silent SOS running: killed twice (connected again after 2.6 and 6.0 s) and ended in the list once (after 23 s, by an alarm of the connection that happened to be due earlier); all 16 postings were `SECRET`, and the SOS went on.
 - Since Android 14 the ongoing notification can be swiped away while the phone is unlocked. It is posted again when what it says changes, not at once.
+- **On the lock screen** everybody can read the ongoing notification: it says that the location is shared and with how many people, never a name. So the line of a worker (`status`) must not contain one either. Its channel has the importance DEFAULT without a sound, because lock screens leave out quiet notifications. A silent SOS changes nothing there. If the notification was not there before it, because the protection was stopped, it is `VISIBILITY_SECRET` from its first moment and stays so until the person has opened the app after the SOS.
+- **On the home screen and the wrist** somebody else can always be looking. `Discretion.of(core).look()` gives the widgets and the watch what may stand there. During a silent SOS and for three minutes after it that is what would stand there without it, also after a restart.
+  - One's own: a stopped protection goes on looking stopped, and what is known of the family stays as old as it was. A question that comes meanwhile waits. The red button stays, also where `alarms` is false.
+  - Somebody else's: whoever may know of it suddenly gets a place, a time and a battery that this person does not share otherwise. Their entry stays as it was, in the same order.
+  - Only this is held back. An alarm that is not silent shows at once, whoever it belongs to, also on a phone whose protection is stopped. And nothing is made up: when the memory is missing, cannot be read or is older than the 12 hours an SOS can last, there is what the server says, only without the word SOS.
+  - **Times go on; none stands still and none jumps.** "45 dakikadır" goes on counting. Whose phone was heard before is still heard: from the fourth minute on their "son görülme" is the real one again, because a time that does nothing but grow for an hour is noticed sooner than an "az önce" that everybody sees there every day. For somebody who was paused, hidden or out of reach it only grows, as it always does for them. Once they have left their place it stands there no longer, and where they go is not said.
+  - When the three minutes are over nothing is drawn because of that. The picture changes with the next one that is due anyway: a time that goes on, something new from the server, or the screen that is switched on.
+  - The memory lies in the sealed files of the core, outside of every backup, under names that say nothing, and is gone after signing out, also when that happens during an own SOS. The log has no word about it.
 - A channel can pass Do Not Disturb only if the access was granted before the channel was created. After the person grants it, the card and the alarm channel are created again under a new id.
 - **Stopping.** `pause()` stops the service, the link, location and the watchdogs until `resume()`, survives restarts and is told to the server (`POST /device/pause`, over HTTP before the service ends). Local reminders keep ringing. The app asks `confirmOwner()` before it calls `pause()`. An SOS interrupts the pause without telling the server, and when it is over the phone is paused again. A paused phone is never woken by our own alarms, jobs or receivers, except for its reminders and once a day to fetch the next ones.
+- **Off.** When the licence of the person has ended, the phone is off. Only the server decides that, with two fields of `/device/config`, and never the phone alone, without a connection or after a 402 `licence_required`: that only makes the core fetch the configuration, once a minute at most. A field that is missing or unreadable means that everything works.
+  - `off: true`: the server sends no watchers, places, sensors, reminders and no summary any more, so all of that stops by itself. The link, the service and the signs of life stay, and SOS and sirens work as before. The permanent notification says "Fambrella bu telefonda kapalı" and opens `/licence`. What was running keeps the phone on: `off` only comes when no safety timer, trip, question or SOS of the person is open any more, except for a silent SOS.
+  - `alarms: false`, only together with `off`: not even alarms work (`LICENCE_ALARMS=closed`). The core then stands still as in a pause, so `core.paused` is true, but the server is not told. It looks again when the app comes to the front, every 10 seconds while somebody looks at it, once a day, and when the phone is unlocked while the process still lives. After a purchase the app calls `syncNow()`, then nobody has to wait at all. An own SOS is never ended by it.
+  - Every plugin reads both from `core.config`, and there is no other flow. **None of them may look as if somebody watched over the person while `off` is true.** `fb_location`: nothing to do beyond following `tracking.enabled`, `geofences`, `inactivity` and `crash`, and it must let go of every sensor and geofence when they go. `fb_alert`: no "İyiyim" on the shortcut, the button and the tile. With `alarms: false` an SOS starts nothing: `SosActivity` calls `core.fetchConfig()` first, because somebody may just have paid on another phone, and otherwise shows the emergency number and the way to `/licence`. `fb_widget` and `fb_wear`: "Fambrella kapalı" with the way to `/licence`, never old faces and places, and SOS stays for as long as `alarms` is true.
+- **Signing out during an own SOS.** `clear()` forgets the family at once, but keeps the token, the link and the position until the SOS is over and the server has let the phone go. During that time `core.leaving` is true, and `core.isSignedIn` is false. The permanent notification says "Çıkış yapıldı", for a loud SOS and a silent one alike. Whoever asks whether somebody is signed in uses `core.isSignedIn`, not `core.session`.
 - Everything the native side needs is kept in device-protected storage (`fbCore.storage`), sealed with a Keystore key, so that a phone that restarted at night can be reached by a siren or an SOS and reminds of medicine before it is unlocked for the first time. Before the first unlock the core starts our plugins itself, because Android does not; every service, receiver, tile and activity that has to work then is marked `directBootAware` in its plugin's own manifest, and nothing there touches WorkManager or ordinary preferences.
 - Phones of makers that close apps on their own (Xiaomi, Huawei, Honor, Oppo, Vivo, Samsung) get their exact settings page and a check afterwards.
 - It keeps a small diary of connections, drops and restarts (times and reasons only) that "Koruma durumu" can show and a tester can read.
+
+### Notifications and alarms
+
+- Everything goes through `core.notifier`, also what a plugin builds itself, because Android has three rules that can silence an alarm. It plays one sound a second for each app and drops the others, also that of a siren 100 ms behind a chat message. It refuses the 51st notification of an app. And since Android 16 it puts whatever has no group into a bundle, where an SOS is one line without buttons.
+- So an alarm goes first, then a question, then a message. The core listens whether its alarm is really played, rings again when it is not, and tells the server `ringing` or `failed` after that and not after what Android promises. When the list is nearly full, old news make room, never an emergency. Every notification stands in a group with a heading; `core.notifier.post` sees to that, and a plugin must not set a group.
+- Android drops changes beyond about five a second without a word, and gives everything a life of three days. So the core looks 1.5 seconds later whether Android has what it was given, and shows it again when it does not, four more times at most. The ongoing notification is looked after in the same way. It carries a stamp for that, and goes for good when the service ends, also when a change came in that very moment. A heading never ends by itself, because it would take what lies below it along.
+- **What is quiet never leaves the phone.** On a watch without our app Android shows every notification by itself, and the wrist vibrates and lights up, whatever is silent on the phone. A bridge tag stops that only where our app is installed. So during a silent SOS on this phone, for `quiet: true` and for `sound: none` the core sets `setLocalOnly(true)`, also on the heading above it. A plugin that shows something quiet itself does the same.
+- **An emergency never waits for ordinary work.** Android needs a while for every call about notifications, on a slow phone half a second, and after a night without internet a hundred of them come at once. They are done one after the other, and an emergency overtakes them. The same goes for the disk, where every envelope is written down before it is confirmed; what waits there is written together. Taking in envelopes, sending, and the handlers of critical envelopes have threads of their own. All other handlers may block without harm to an alarm, and yet they should not: use `withContext(Dispatchers.IO)`.
 
 ### Build switches
 
@@ -96,11 +120,11 @@ Google Play forbids code that is only switched off by a server, so what may have
 - `FB_HEALTH`: medicines, health card, mood with their screens, tiles, channels and texts. Without it the lock-screen card shows only name and emergency contacts.
 - `FB_SEND_SMS`: the `SEND_SMS` permission. Without it the finished message opens in the SMS app.
 - `FB_SPECIAL_USE`: see above.
-- `FB_PLUS`: the paid plan. Without it there is no purchase screen, no billing permission and no word about "Fambrella Plus" anywhere, also not in the location disclosure, and everybody has the free history.
+- `FB_BILLING`: the subscription. Without it there is no purchase screen, no billing permission and no word about money anywhere, and the app never closes, whatever the server says about the licence. For tests; the build for the store has it. `RC_KEY`, the public key of RevenueCat, comes the same way and is never in the repository; a release does not build with a key of the Test Store (`test_…`).
 
 Without `FB_HEALTH` the role *caregiver* is called "Yardımcı" (helper).
 
-Never in any manifest: `CAMERA`, `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, `READ_MEDIA_*`, `QUERY_ALL_PACKAGES`, `AD_ID`, `USE_EXACT_ALARM`, `ACTIVITY_RECOGNITION`, and no `isMonitoringTool`. Contacts and photos come from the system's pickers. `android.hardware.telephony` is `required="false"`. The merged release manifest is checked by a test.
+Never in any manifest: `CAMERA`, `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, `READ_MEDIA_*`, `QUERY_ALL_PACKAGES`, `AD_ID`, `USE_EXACT_ALARM`, `ACTIVITY_RECOGNITION`, no `isMonitoringTool`, and nothing of the Amazon store that `purchases_flutter` brings along. Contacts and photos come from the system's pickers. `android.hardware.telephony` is `required="false"`. The merged release manifest is checked by a test.
 
 ### Rules for the other plugins
 
@@ -110,6 +134,8 @@ Never in any manifest: `CAMERA`, `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, `RE
 - Plugins do not depend on each other. They meet in `core.ports.location` and `core.ports.alert`.
 - Use `core.now()` for every time that is sent or compared, and `core.storage.context` for a database or preferences of your own.
 - Signs of life are sent by the core. Report what the person does with `reportActivity(kind)`.
+- **Only what a person did counts as use, never what appeared on the screen.** "İyi misin?" goes out as critical after five minutes, its card opens by itself above the lock screen, and until 30 December the core took that for somebody using the app: the server ended the question with "ok", and nobody was told about a person who may have been lying on the floor. What counts is a touch, a key, a click or an exploring finger of a screen reader, a button, unlocking and movement. What does not count is a screen that opens, a phone that lights up, and the app that lies open below. Every screen that a person uses passes on what arrives there to an `FbPerson`, as `MainActivity` does. Not from `onUserInteraction()`: Android calls that too when another app opens a screen on top (`Activity.performUserLeaving`). Touches on the health card do not count, because that is somebody who has found the phone. The remembered time of the last use is repeated with every sign of life; one that lies more than two minutes ahead was written down while the clock was wrong, so the core forgets it and the server does not count it.
+- A screen that comes without the person of the phone, like the card of an alert and the health card, is marked with `WithoutPerson`. Then it neither starts a protection again that the person has ended, nor brings the line back to the lock screen after a silent SOS. Both need a person who opens the app.
 
 ## fb_location
 
@@ -118,11 +144,119 @@ class FbLocation {
   static final FbLocation instance;
   Future<void> refresh();                       // apply the current configuration now
   Future<LocPoint?> current({Duration timeout}); // one fresh position for the screens
-  Stream<TrackingState> get state;              // off, still, moving, live, paused(reason)
+  Stream<TrackingState> get state;              // off, still, moving, live, paused(reason), and whether only roughly
 }
 ```
 
-A worker of the service in `fb_core` with type `location`, wanted only while `tracking.enabled`; it never starts a service of its own. Modes *still*, *moving*, *live* follow `DeviceConfig`, the sensor for significant motion, the speed of the positions and one geofence around the resting place. No step counter and no `ACTIVITY_RECOGNITION`: Google counts both as health data, and they would cost one more question. Registers `geofences`. Collects battery, ringer, unlocks and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its status line says that location is shared and with how many people, and opens `/sharing`. While a silent SOS runs it stays exactly as it was, whatever pace the server asks for. On a device that is not the main one the server switches `tracking` off, except for an SOS that was started there.
+A worker of the service in `fb_core` with type `location`, wanted while `tracking.enabled`, while the crash detector is on (then no position leaves the phone) and during an SOS of this phone; it never starts a service of its own. Modes *still*, *moving*, *live* follow `DeviceConfig`, the sensor for significant motion, the speed of the positions and one geofence around the resting place. No step counter and no `ACTIVITY_RECOGNITION`: Google counts both as health data, and they would cost one more question. Registers `geofences`. Collects battery, ringer, unlocks and movement for the sign of life and `/device/activity`. Sends the last word on power-off and at low battery. Contains the crash detector (only while driving). Falls back to the platform `LocationManager` when Google services are missing. Its status line says that location is shared and with how many people, and opens `/sharing`. While a silent SOS runs it stays exactly as it was, whatever pace the server asks for. On a device that is not the main one the server switches `tracking` off, except for an SOS that was started there.
+
+What nobody would expect:
+
+- At rest it asks for nothing: no satellites, no timer. It only listens. The sensor for significant motion, the geofence around the resting place or another Wi-Fi make it look, first with Wi-Fi and masts, and with satellites when that leaves a doubt.
+- With "location accuracy" of Google switched off, Google Play services accept geofences and never hear of them again. The plugin sees that Android has no network provider and does not count on them: places then come from the positions alone, and leaving is noticed by the sensor or the lost Wi-Fi.
+- A phone at rest sends one position in 15 minutes, on foot one in 45 seconds or 75 metres, in a car one in about 14 seconds. What waits is sent within two minutes, at once at a departure, an arrival and while somebody looks.
+- Positions leave the phone in the order in which they were recorded, geofence events and signs of life behind them, because the server reads a way only forwards. The one exception is an SOS of this phone: then the newest goes first.
+- The crash detector measures 100 times a second, but only while the phone drives: 500 metres after the first position faster than 10 km/h until the car has stood for some minutes.
+- Without a licence (`off`) the plugin lets go of everything by itself, whatever else the configuration says: no positions, no sensors, no geofences, no crash detector, and what was still waiting to be sent is thrown away. An own SOS is the one exception, as long as it runs. After paying, `syncNow()` brings the new configuration and everything starts again without the app being opened a second time.
+- After signing out during an own SOS the position goes on until that is over. The family's places, the crash detector and every line about location end at once.
+- Android shows its own sign for location while somebody watches live or an SOS runs. No app can hide it, also not during a silent SOS.
+
+### What counts as "used the phone"
+
+The alarm for somebody who is quiet for long rests on this, so the rule is strict: **only what a person did counts, never what appeared on the screen.** A question too many costs somebody who holds the phone one touch. An activity too many means that nobody is told about somebody who lies on the floor.
+
+| Counts, once, for that moment | Does not count |
+| --- | --- |
+| The lock screen was there and is gone. Android says so (`USER_PRESENT`), and a look at the lock shows it as well | It went away while an alarm clock or a caller rang, or less than a minute after an alert of ours. On a phone without a code, or at home when it trusts its surroundings, also: within a second, or with any sound, because there every app may push it aside |
+| The screen stays lit 90 seconds longer than it does by itself, without a lock screen. Whoever has none at all is seen only like this | There is any sound or a call, a screen of ours is in front, the phone is set to stay awake while charging, or its screen never goes dark |
+| Steps: the phone was moved, and in the next nine seconds the accelerometer feels a walk (`Gait`) | A car, a bus, a robot that pushes the phone about, picking it up and putting it down |
+| Inside the app: a touch, reported by `fb_core` and the app itself | A screen of ours that opened by itself |
+| | A phone call, made or answered |
+
+- An unlocked screen that stays lit for hours counts once. It may be a film or a map.
+- The charger, a message, the screen coming on and the position never count.
+- **Phone calls do not count**, because a phone may answer by itself: a setting, a hearing aid or a car does that, and it is made for people who cannot reach the phone. Android tells no app without a permission who began a call. The sound mode shows that it rang, but with the sound off it goes straight from "normal" to "in call" (measured), so a call that was made cannot be told apart either. Whoever makes one has unlocked the phone before, and that counts.
+- **Somebody who shuffles, limps or walks with a frame may never be seen walking.** In the invented walks of `GaitTest` an even step is seen nearly always and a limping one in two of three tries, and there is a try at most every four minutes. The help text should tell such a person to unlock the phone once a morning and once in the afternoon, and not to walk with it.
+- Nobody can tell **who** does it. A phone that somebody else took along or uses looks used.
+- `USER_PRESENT` comes from the lock screen, which is an app of its own. A receiver with `RECEIVER_NOT_EXPORTED` never hears it, without any error. The same goes for whatever the telephone or Bluetooth sends. Such a receiver must be exported, and that is safe only for broadcasts that Android protects, as it does this one.
+- **On a phone without a lock screen Android sends `USER_PRESENT` every time the screen lights up**, also for a message or for our own alert. So it means a person only when a lock screen was there before.
+
+### What was measured about location
+
+One day in thirty minutes on the virtual phone, release build of the harness, 30 December 2026: home, a walk to the baker, by car to the office, a stay, by car back home, eight minutes of it without internet (`prove.mjs day`).
+
+| | |
+| --- | --- |
+| Positions sent | 43 in 21 calls, 4 geofence events, 2 signs of life |
+| Leaving noticed after | 11 s on foot (16 m), 25 and 20 s by car |
+| Standing at the goal noticed after | 84 to 90 s |
+| Geofences of Google | 6 to 40 s after the edge |
+| Without internet | nothing lost; 13 positions arrived 4 s after it came back, in order |
+| Beside the truth | half of them 4 to 8 m, at most 15 m |
+| Processor, the whole harness | 3 s in 30 minutes; our own wake locks 2 s; one alarm that wakes the phone |
+
+The rest in the debug build, the same day (`prove.mjs off signout`):
+
+| | |
+| --- | --- |
+| The licence ends (`off`) | positions, sensors and geofences are let go after 2 to 5 s; a drive of a minute sends nothing |
+| An own SOS without a licence | first position after 1 s, none after it is over |
+| The licence is paid | a position after 0 to 2 s, Google watches the places again |
+| Signed out during an own SOS, loud or silent | first position after 2 to 4 s, then at least one every 6 s, none after it is over |
+| What a silent one shows then | "Signed out", nothing else of ours; Android's own location sign stands in the status bar |
+
+- The same positions through the real server: both stays 3 and 5 m beside the truth, ways of 2452 and 2446 m (really 2457 and 2456), the line at most 32 m beside the road. The history shows a walk and the drive after it as one way by car.
+- **How late the family hears of an arrival by car: 160 seconds after the edge of the place.** The phone knows after 90; the rest is the patience of the server with somebody who only parks.
+- Google Play services put ten wake-ups in thirty minutes on our account (`NetworkLocationActivityDetection`). They belong to its geofences on a phone without a chip for that, as the virtual one is. Look for them on a real phone.
+- A whole day is only simulated (`MovementTest` and its made-up phones, two ways of 25 minutes, Wi-Fi at home and at work): 204 positions, 57 requests, 66 minutes of satellites, the motion sensor wakes the phone 177 times. **Without any Wi-Fi it does so 732 times**, because nothing else tells that somebody only walks about at home.
+
+### Not proven yet: what only a real phone can show about location
+
+`node packages/fb_location/tool/prove.mjs` proves a day on the virtual phone. That phone has no sensor for significant motion, no positions from Wi-Fi and masts, a processor that never sleeps, and nobody ever drove with it. So nobody can say yet how soon a real phone notices that it leaves, what a day costs, or how often the crash detector is wrong.
+
+You need two phones in the same family, with the app signed in to the test server, and a computer with `adb`. `adb logcat -d -v time -s fb_location` afterwards shows every decision ("moves", "rests", "still here"), never a position.
+
+**1. Leaving and coming back, one hour, each phone** (first Samsung, Xiaomi, Oppo, Huawei; one of them without Google Play services)
+
+1. Lay the phone on a table at home for 20 minutes, then put it in a pocket and walk 500 metres. The second phone sees it on its way before it is 150 metres away, two minutes at the latest.
+2. Sit down somewhere for ten minutes: the map says that it stands there after one to two minutes.
+3. Walk home. The arrival is announced within two minutes after the door.
+4. The same by car. On its way out it is seen before the second corner, 30 seconds after the start.
+5. Walk about at home for 20 minutes with the phone in a pocket: the map never shows it anywhere else, and the log has no "moves".
+6. Repeat step 1 with "location accuracy" switched off, and with the battery saver of the maker on.
+
+**2. What a day costs, two days, each phone**
+
+1. Charge to 100 %, `adb shell dumpsys batterystats --reset`, pull out the cable. Use the phone as always, once with location sharing and once paused.
+2. In the evening `adb shell dumpsys batterystats online.fambrella.app > day.txt` and the percentage in the settings of the battery. At rest less than 3 % may be ours, and there are fewer than 10 wake-ups an hour. A phone with a power monitor (Pixel 6 or later, Android Studio, *Power Profiler*) shows more in an hour than that in two days.
+
+**3. Makers that end services, one night and one morning, each phone** (first Xiaomi, Oppo, Huawei or Honor, Vivo, Samsung)
+
+1. Put the phone on a table in the evening, not on the charger, with nothing changed in its settings but what *Koruma durumu* has asked for. Wipe the app off the list of recent apps.
+2. In the morning do not unlock it. Put it in a pocket and leave the house. The second phone sees it on its way within two minutes. If it only does after the phone was unlocked, the maker has ended the service.
+3. `adb shell dumpsys activity exit-info online.fambrella.app` says when and why, and the diary in *Koruma durumu* has a `gap` at that time. Note the version of the maker's system: the next one may do it differently.
+4. Do it again with "autostart" or "no restrictions" switched on. Whatever helps belongs into the help page for that maker.
+
+**4. Where satellites do not reach, one hour, each phone**
+
+1. Ride through a tunnel that takes more than a minute (in Istanbul the Eurasia Tunnel or Marmaray). The way may have a gap there, but no point beside the road, no stay in the tunnel, and no second departure behind it.
+2. Leave the car in an underground car park for twenty minutes and drive out again. The arrival is announced from outside the car park at the latest, and the departure within two minutes of the street.
+3. Spend an hour in a shopping centre. The map shows one stay. `adb shell dumpsys location` afterwards: satellites were asked for at most three minutes in that hour.
+4. Take a ferry. It is a ride, and the crash detector stays quiet at the pier.
+
+**5. Steps, one hour, each phone, inactivity switched on for its owner**
+
+`Gait` has only ever seen invented walks and rides. The log says "somebody walks with it" or "moved, but nobody walks with it", at most every four minutes, after steps every ten.
+
+1. Walk through the flat for ten minutes with the phone in a trouser pocket, then in a handbag, then in the hand. At least every second line has to say that somebody walks. The same with an old person who takes small steps, and with a walking frame.
+2. Ride in a car, a bus and a metro for half an hour each, with the phone on the seat, in a holder and in the pocket of somebody who sits. Not one line may say it.
+3. Lay the phone on a washing machine that spins, and on the floor in front of a robot that cleans. Not one line may say it.
+
+**6. Crash detection, before anybody is promised anything**
+
+1. Two weeks of ordinary rides by at least five people, with the phone in a holder, a pocket, a bag, on the seat: bus, car, ferry, bicycle, cobbles, speed bumps. Any alarm is a false one. Note the place of the phone and what happened.
+2. Drop the phone in a standing and, as a passenger, in a driving car: on the floor, on the seat, against the door. No alarm.
+3. Nobody can test a real crash. What the detector knows about those comes from published measurements and a made-up set of rides (`CrashDetectorTest`, `SituationsTest`). A share of detected crashes must not be stated anywhere.
 
 ## fb_alert
 
@@ -132,6 +266,7 @@ class FbAlert {
   Future<String> startSos({required SosKind kind, String? note}); // returns the id at once, works offline
   Future<void> endSos(String id, {required bool mistake});
   Stream<SosProgress?> get sos;                 // sending, sent, sms(sent, failed), seen, coming, ended
+  Future<void> sosPage({required bool isOpen}); // the app shows its own SOS button to hold, or no longer does
   Future<void> testSiren({Duration length});    // so the person can hear that it works
   Future<void> stopSound();
   Future<String> emergencyNumber();             // by the country the phone is in, 112 by default
@@ -147,12 +282,30 @@ It also shows every other envelope with `priority: 'critical'`, for example "Yar
 
 While a silent SOS runs on this phone, everything that makes a sound or shows itself is held back, also reminders, and the ringer is set to silent (to vibrate or volume 0 where Android does not allow more) and put back afterwards. Its SMS go to `sos.silentSmsRecipients`, never to `sos.smsRecipients`.
 
+**The way to the own SOS is never covered.** Whoever needs help themselves in the moment when somebody else calls must get to the button. `OwnWay.kt` knows about it:
+
+| | Alerts of others | "Kaza mı oldu?", the own timer, "İyi misin?" |
+| --- | --- | --- |
+| The page with the button is in front (`SosActivity`, or the page of the app that says so with `sosPage`) | lie in the notifications, no card, nothing comes down from above | come down from above, no card |
+| The own loud SOS runs, or the person has gone from that page to the dialler or the SMS app (two minutes at most) | come down from above, no card | the same; while the own SOS runs nobody asks |
+| Neither | the card | the card |
+
+- In the first two rows what others send sounds at an eighth of its loudness and does not vibrate, so that a screen reader and the button that is being held are not drowned. It still sounds, and the server hears `ringing`. Afterwards it is as loud as before, and the card opens if nobody has answered.
+- A finger on any screen of ours may hold a button for the own SOS (tab, big buttons). So a card waits until it is lifted, a second longer than the button has to be held at most.
+- Touching the notification of the other one opens their card all the same.
+- Whoever opens the app while it rings gets the card, but only when it has not been in front yet. Otherwise nobody would get past it to the button in the app.
+
 What nobody would expect:
 
-- In total silence, or in a Do Not Disturb that lets no alarm through, Android neither plays the sound nor fills the screen, and no app can change that. The phone then says `failed` to the server within three seconds, and the alert lies on the lock screen as a notification.
+- In total silence, or in a Do Not Disturb that lets no alarm through, Android neither plays the sound nor fills the screen, and no app can change that. The phone then says `failed` to the server within three seconds, and the alert lies on the lock screen as a notification. If it is heard after all while it still rings, `ringing` follows.
+- Whatever is quiet never leaves the phone: a silent SOS on the phones of those who are told, every envelope with `quiet: true`, and what was held back during a silent SOS on this phone. A watch with our app gets it from us. A watch without it would show the notification of Android, and buzz and light up next to whoever is the danger.
+- When the part of Android that shows notifications starts anew at that very moment, it forgets our alert, and the phone rings without a card, with a dark screen or with an empty lock screen. While it rings and the card has not come, we show it again, at most five times. Seen on the virtual phone right after a restart.
 - The sound comes out of the loudspeaker at full volume also when headphones are connected, and quietly out of the headphones. During a call it is only a quiet tone in the call, with vibration: a siren next to the ear can do harm. When the call is over it rings as an alarm.
 - Neither the volume keys nor the power key end a siren or the countdown after a crash, only an answer does. Every other alert is silenced by the volume keys, and that is no answer.
 - Where `SEND_SMS` is missing or not granted, the finished message opens in the SMS app, for one person after the other: one message to several people becomes an MMS there, and that needs internet.
+- Somebody who has pressed "Force stop" in the settings of Android gets no siren until they open the app again. Android then starts nothing of an app, and no app can change that.
+- Android 16 (seen on 36.1) writes out only one thing on the lock screen: the most important of those that are new. Everything that has been seen is an icon in the pill below. So the notification of the health card is posted anew, without a sound, when the screen goes dark: only for people who have switched the card on, once after every unlocking, never while an alert of ours (SOS, siren, "Nasılsın?", safety) lies there and never during an own silent SOS. Our permanent notification is then in the pill, and can be read after one swipe. The next version of Android may choose differently: look at the step `lockscreen` of `prove.mjs` again then. `HealthNotice.kt`.
+- Whoever is off (see "Off") keeps SOS and silent SOS, but not "İyiyim". Where an SOS would reach nobody, the tiles can still be touched: the phone then asks the server first, for at most 2.5 seconds, because somebody may have paid on another phone. If it stays so, the dialler with the emergency number opens, and the page behind it says why.
 - The emergency number is that of the network the phone is in, then of the SIM, then of the region of the phone, otherwise 112. The health card speaks the language of that country, because it is for whoever helps.
 
 ### Not proven yet: what only a real phone can show
@@ -188,12 +341,18 @@ You need a phone with a SIM that may send text messages, a second phone in the s
 
 1. A siren on the locked phone fills the screen. Xiaomi, Oppo and Vivo have permissions of their own for that ("show on lock screen", "open windows from the background"). Without them only the notification comes; its buttons must work.
 2. "Acil çağrı" on the locked phone opens the dialler for emergencies with the number in it. The virtual phone knows `com.android.phone.EmergencyDialer.DIAL`. If a phone does not, it asks for unlocking and opens the ordinary dialler; write that down.
-3. The notification of the health card can be seen on the lock screen without unlocking. Some makers hide quiet notifications there or show only their icon.
+3. The notification of the health card can be read on the lock screen without unlocking, and it came without a sound and without lighting the screen. Some makers show only its icon there, or nothing before the lock screen is pulled down.
 4. The three tiles can be added, and "SOS" and "İyiyim" work on the locked phone.
 
 **5. Older versions of Android, 15 minutes for each phone** (8, 10, 12)
 
 Vibration, position, SIM cards, full screen and the search for the emergency dialler go other ways there than on Android 16. With the phone connected by cable: `node packages/fb_alert/tool/prove.mjs <apk of the harness> setup silent dnd sos killed tile offline tidy`. Every line should say ok.
+
+**6. A watch without our app, 5 minutes**
+
+1. Pair any watch that shows the notifications of the phone, without Fambrella on it, and wear it. Send a silent SOS from the second phone: the first phone shows it without a sound, the watch does nothing at all.
+2. Start a silent SOS on the first phone, send it a siren, then end the SOS: the siren lies on the phone, the watch does nothing.
+3. Send a siren: this one may buzz on the wrist.
 
 ## fb_widget
 
@@ -221,12 +380,12 @@ The processor of the virtual phone never sleeps, not even in forced Doze: `adb s
 You need a phone that nobody needs meanwhile and that has no other apps running, a cable, and a computer in the same Wi-Fi with this repository, Flutter and `adb`. The script does the measuring; you only move the phone.
 
 1. On the phone: *Settings, About phone*, tap *Build number* seven times. Then *Developer options, USB debugging* on. Connect the cable and allow the computer. `adb devices` shows one phone.
-2. On the computer, switch its own sleep off for three hours and find its address in the Wi-Fi with `ipconfig` (macOS: `ipconfig getifaddr en0`, Linux: `ip addr`), for example 192.168.1.20. When the firewall asks whether Node may be reached, allow it for the private network. The phone's browser must open `http://192.168.1.20:8788` once the script runs.
+2. On the computer, switch its own sleep off for three hours and find its address in the Wi-Fi with `ipconfig` (macOS: `ipconfig getifaddr en0`, Linux: `ip addr`), for example 192.168.1.20. When the firewall asks whether Node may be reached, allow it for the private network. The phone's browser must open `http://192.168.1.20:8798` once the script runs.
 3. Build and start, with your own address (on Windows in Git Bash):
    ```bash
    (cd packages/harness && flutter build apk --debug)
    APK=packages/harness/build/app/outputs/flutter-apk/app-debug.apk
-   SERVER=192.168.1.20:8788 node packages/harness/prove.mjs $APK setup field
+   SERVER=192.168.1.20:8798 node packages/harness/prove.mjs $APK setup field
    ```
 4. When the script asks for it: pull out the cable, switch the screen off, lay the phone on a table and press Enter. Do not touch the table either, movement ends the deep sleep. After 81 minutes the phone rings for a timer, after 90, 99 and 108 for an envelope and two sirens. Leave it alone every time.
 5. When it asks again, after about two hours: plug the cable in, unlock the phone and press Enter.
@@ -241,6 +400,16 @@ Do this once for each maker, above all Xiaomi, Samsung, Oppo and Huawei, with th
 1. *Koruma durumu* shows everything in green. Switch Wi-Fi off, so that only the mobile network is left. Note the battery, do not charge, and leave the phone from evening to morning.
 2. In the morning, before anybody touches it, send a siren from the second phone and stop the time until it rings.
 3. Note the battery again and open the diary in *Koruma durumu* (`linkDiary()`). Every `dropped` has to be followed by `connected` within two minutes, there is no `gap` and no `alarm`, and the last `connected` names the ping interval that this network allows.
+
+### Twenty minutes with every phone at hand
+
+The virtual phone has shown that these work with plain Android 16. Makers change exactly these places. Cable, computer and address as above, with `SERVER=… node packages/harness/prove.mjs $APK setup <steps>`.
+
+1. `crowd`: an SOS among sixty other envelopes is confirmed within a second, also right after the start of the app. The virtual phone ran on a computer that was busy all the time, so a real one should be faster, and an old one with 2 GB of memory is the one that counts.
+2. `lockscreen`, and look at the four pictures: everybody can read the ongoing notification on the locked phone, a silent SOS changes nothing on it, and with the protection stopped a silent SOS shows nothing. Count the small icons at the bottom too: with the protection stopped, the silent SOS must not add one. Samsung and Xiaomi have a lock screen of their own. Then end the app by hand in the maker's own list of running apps during a silent SOS: the phone has to be back within 90 seconds, without a word.
+3. A watch without our app, paired with the phone: during a silent SOS nothing at all appears on it, neither messages nor arrivals. On the virtual phone only the mark for it (`LOCAL_ONLY`) was seen, no watch.
+4. `settings`: the page with everything the app may do opens. Some makers have replaced it.
+5. The slider for alarms at the top and the phone on silent: a siren is really heard, with the ears. The virtual phone only says that a sound is playing.
 
 ### What was measured
 

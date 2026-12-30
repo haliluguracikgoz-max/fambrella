@@ -25,6 +25,7 @@ class FbPage extends StatefulWidget {
     this.titleEnd,
     this.face,
     this.onTitle,
+    this.onTitleSpoken,
     this.titleHint,
     this.body,
     this.slivers,
@@ -56,6 +57,7 @@ class FbPage extends StatefulWidget {
        titleEnd = null,
        face = null,
        onTitle = null,
+       onTitleSpoken = null,
        titleHint = null,
        onBack = null,
        hasBack = false,
@@ -76,6 +78,10 @@ class FbPage extends StatefulWidget {
 
   /// The whole head can be pressed. [titleHint] tells a screen reader what for.
   final VoidCallback? onTitle;
+
+  /// Only a screen reader offers it, by a double tap that is held, and says [titleHint].
+  /// Instead of [onTitle].
+  final VoidCallback? onTitleSpoken;
   final String? titleHint;
   final Widget? body;
   final List<Widget>? slivers;
@@ -105,6 +111,21 @@ class FbPage extends StatefulWidget {
 
   @override
   State<FbPage> createState() => _FbPageState();
+}
+
+/// Says whether a title stands above. Where none does, the words of a message are the
+/// title. A page knows it by itself, only a sheet over a map has to say it.
+class FbTitleAbove extends InheritedWidget {
+  const FbTitleAbove({required this.isThere, required super.child, super.key});
+
+  final bool isThere;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FbTitleAbove>()?.isThere ??
+      true;
+
+  @override
+  bool updateShouldNotify(FbTitleAbove old) => isThere != old.isThere;
 }
 
 class _FbPageState extends State<FbPage> {
@@ -138,7 +159,7 @@ class _FbPageState extends State<FbPage> {
 
     final slivers = [
       if (!widget.root && widget.title != null)
-        SliverToBoxAdapter(child: _held(_head(), widget.onTitleHeld)),
+        SliverToBoxAdapter(child: _spoken(_held(_head(), widget.onTitleHeld))),
       if (widget.body != null)
         SliverLayoutBuilder(
           builder: (context, constraints) => SliverToBoxAdapter(
@@ -211,7 +232,10 @@ class _FbPageState extends State<FbPage> {
                 context: context,
                 removeTop: true,
                 removeBottom: widget.bottom != null,
-                child: scroll,
+                child: FbTitleAbove(
+                  isThere: widget.title != null,
+                  child: scroll,
+                ),
               ),
             ),
             if (widget.bottom != null)
@@ -254,6 +278,16 @@ class _FbPageState extends State<FbPage> {
       ),
     );
   }
+
+  Widget _spoken(Widget title) => widget.onTitleSpoken == null
+      ? title
+      : MergeSemantics(
+          child: Semantics(
+            onLongPress: widget.onTitleSpoken,
+            onLongPressHint: widget.titleHint,
+            child: title,
+          ),
+        );
 
   static Widget _held(Widget title, VoidCallback? onHeld) => RawGestureDetector(
     behavior: HitTestBehavior.opaque,
@@ -394,8 +428,10 @@ class _TitleWithEnd extends StatelessWidget {
   }
 }
 
-/// Back, or to the start page when this page was opened by a link.
+/// Back, or to the start page when this page was opened by a link. Nothing happens when
+/// something has opened above it while it waited for the server: that may be the own SOS.
 void fbGoBack(BuildContext context) {
+  if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
   final navigator = Navigator.of(context);
   if (navigator.canPop()) {
     navigator.maybePop();

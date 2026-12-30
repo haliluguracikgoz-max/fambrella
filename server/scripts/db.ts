@@ -1,14 +1,14 @@
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { readEnv } from '../src/core/env.ts';
 import * as schema from '../src/db/schema/index.ts';
-import { kit, schemaSql } from './schema.ts';
+import { kit, unsafe } from './schema.ts';
 
 /**
  * node scripts/db.ts push       brings the development database to the tables in the code. If that fails: reset
  * node scripts/db.ts reset      the same after deleting everything
- * node scripts/db.ts migration  writes the first migration again. Only until the first release!
+ * node scripts/db.ts migration  writes what the live server does not have yet into one more migration
  *
  * What it writes is applied by `migrate.ts`.
  */
@@ -53,21 +53,56 @@ async function push(): Promise<void> {
   });
 }
 
-/** The format `drizzle-orm` reads: one file of statements and a journal that lists it. */
+type Tables = ReturnType<typeof kit.generateDrizzleJson>;
+interface Entry {
+  idx: number;
+  version: string;
+  when: number;
+  tag: string;
+  breakpoints: boolean;
+}
+
+/**
+ * How many migrations the live server has: they are never touched again. What changes the tables after them stands in
+ * one more file, which is written anew each time until it is live as well. Whoever deploys raises this number.
+ */
+const LIVE = 2;
+const A_DAY = 86_400_000;
+
+/** The format `drizzle-orm` reads: files of statements and a journal that lists them. */
 async function migration(): Promise<void> {
-  const tag = '0000_first';
-  const entry = { idx: 0, version: '7', when: Date.parse('2027-01-01T00:00:00Z'), tag, breakpoints: true };
+  const number = (idx: number) => String(idx).padStart(4, '0');
+  const read = async <T>(file: string) => JSON.parse(await readFile(`${folder}/${file}`, 'utf8')) as T;
   const write = (file: string, content: unknown) =>
     writeFile(
       `${folder}/${file}`,
       typeof content === 'string' ? content : `${JSON.stringify(content, null, 2)}\n`,
     );
-  await rm(folder, { recursive: true, force: true });
-  await mkdir(`${folder}/meta`, { recursive: true });
-  await write(`${tag}.sql`, `${(await schemaSql()).join('\n--> statement-breakpoint\n')}\n`);
-  await write('meta/_journal.json', { version: '7', dialect: 'postgresql', entries: [entry] });
-  await write('meta/0000_snapshot.json', kit.generateDrizzleJson(schema));
-  say('drizzle/ was written again');
+
+  const journal = await read<{ entries: Entry[] }>('meta/_journal.json');
+  const live = journal.entries.slice(0, LIVE);
+  const last = live.at(-1);
+  if (!last || live.length < LIVE) throw new Error(`drizzle/ has fewer than ${LIVE} migrations`);
+  for (const { idx, tag } of journal.entries.slice(LIVE)) {
+    await rm(`${folder}/${tag}.sql`, { force: true });
+    await rm(`${folder}/meta/${number(idx)}_snapshot.json`, { force: true });
+  }
+
+  const before = await read<Tables>(`meta/${number(last.idx)}_snapshot.json`);
+  const now = kit.generateDrizzleJson(schema, before.id);
+  const changes = await kit.generateMigration(before, now);
+  const next: Entry = { ...last, idx: LIVE, when: last.when + A_DAY, tag: `${number(LIVE)}_next` };
+  if (changes.length > 0) {
+    await write(`${next.tag}.sql`, `${changes.join('\n--> statement-breakpoint\n')}\n`);
+    await write(`meta/${number(LIVE)}_snapshot.json`, now);
+  }
+  await write('meta/_journal.json', { ...journal, entries: changes.length > 0 ? [...live, next] : live });
+  say(`drizzle/: ${changes.length} changes after what is live`);
+
+  const dangers = changes.filter(unsafe);
+  if (dangers.length > 0) {
+    throw new Error(`The live server would fail or lose something:\n${dangers.join('\n')}`);
+  }
 }
 
 const commands: Record<string, () => Promise<void>> = {

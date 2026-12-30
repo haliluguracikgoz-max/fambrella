@@ -73,12 +73,15 @@ const join = (k) => {
     <div style="flex:1"></div>${keyboard(k)}`);
 };
 
-const fresh = (k) => {
+// Whoever is too young learns it where the server would say so as well: below the field. Then the sentence of the server
+// takes the place of the line, and the button leads on, because the same one again would only be refused again.
+const fresh = (k, { refused = false } = {}) => {
   const { t } = k;
+  const line = refused ? t('Aileyi yalnızca 18 yaşını doldurmuş biri kurabilir. Bir yetişkin kursun, sonra seni davet etsin.', 'Only someone aged 18 or over can start a family. Ask an adult to start it and invite you.') : t('18 yaşından küçüksen bir yetişkinden davet iste.', 'Under 18? Ask an adult to invite you.');
   return `${umbrella(k, { count: 3, lit: 1, edge: 220, lean: 0.3, faces: [{ who: 'ayse', place: true, bare: true }, 'ayse', { who: 'ayse', place: true, bare: true }], size: 72 })}${screen(k, `<div style="height:212px;position:relative;flex:none"><div style="position:absolute;top:4px;inset-inline-start:4px;color:var(--on-canopy)">${k.iconButton('arrowLeft')}</div></div>
     <h1 class="title" style="padding:0 20px">${t('Ailenizin adı ne olsun?', 'What do you call your family?')}</h1>
-    <div style="padding:16px 20px 0"><div class="field focus"><span class="body grow">Bizimkiler<span class="caret"></span></span></div></div>
-    <div style="flex:1"></div><div class="above-keys">${k.button(t('Aileyi kur', 'Start the family'))}</div>${keyboard(k)}`, { light: true })}`;
+    <div style="padding:16px 20px 0"><div class="field focus"><span class="body grow">Bizimkiler<span class="caret"></span></span></div><p class="caption" style="padding-top:8px;color:var(${refused ? '--sos-text' : '--ink-soft'})">${line}</p></div>
+    <div style="flex:1"></div><div class="above-keys">${k.button(refused ? t('Davetim var', 'I have an invitation') : t('Aileyi kur', 'Start the family'))}</div>${keyboard(k)}`, { light: true })}`;
 };
 
 // Before joining the server tells the names of the inviter and of the family, the role and the name prepared for me, nothing else.
@@ -106,8 +109,8 @@ const share = (k) => {
 const MAIN = ['Fambrella, uygulama kapalıyken veya kullanılmıyorken de konum verilerini toplar. Bunu şu özellikler için yapar: canlı konum, varış ve ayrılış bildirimleri, yolculuk, güvenlik sayacı, SOS, kaza algılama ve konum geçmişi.',
   'Fambrella collects location data to enable live location, arrival and departure alerts, trips, the safety timer, SOS, crash detection and location history, even when the app is closed or not in use.'];
 // Binding, word for word as in docs/PLAY.md 5.2 to 5.4.
-const SMS = ['SOS veya kaza sırasında internet yoksa ya da birinin telefonu çalmıyorsa Fambrella adını, saati ve yerini SMS ile acil durum kişilerine ve ailene gönderir. Başka hiçbir şey için SMS göndermez, mesajlarını okumaz. Operatörün ücret alabilir.',
-  'If there is no internet during an SOS or a crash, or somebody’s phone does not ring, Fambrella sends your name, the time and your location by text message to your emergency contacts and your family. It sends texts for nothing else and never reads your messages. Your carrier may charge for them.'];
+const SMS = ['SOS veya kaza sırasında internet yoksa, birinin telefonu çalmıyorsa ya da kimse yanıt vermiyorsa Fambrella adını, saati ve yerini SMS ile acil durum kişilerine ve ailene gönderir. Başka hiçbir şey için SMS göndermez, mesajlarını okumaz. Operatörün ücret alabilir.',
+  'If there is no internet during an SOS or a crash, somebody’s phone does not ring or nobody answers, Fambrella sends your name, the time and your location by text message to your emergency contacts and your family. It sends texts for nothing else and never reads your messages. Your carrier may charge for them.'];
 const SOUND = ['SOS, siren ve yardım çağrıları, telefonun sessizde veya Rahatsız Etmeyin açıkken de tam sesle çalar. Ses ayarın hemen sonra eski haline döner. Senin telefonunda kimin siren çalabileceğini sen seçersin.',
   'SOS, sirens and calls for help ring at full volume, even when your phone is silent or on Do Not Disturb. Your volume goes back to what it was right after. You choose who may sound a siren on your phone.'];
 const CONNECTED = ['SOS ve siren saniyeler içinde gelsin diye Fambrella sunucumuza bağlı kalır. Bunun için pil kısıtlaması olmadan çalışması gerekir. Bağlıyken bir bildirim görürsün. Koruma durumu sayfasından durdurabilirsin.',
@@ -119,7 +122,7 @@ const disclosure = (k, step) => {
   return screen(k, `<div class="scroll"><h1 class="title" style="padding:16px 20px 0;text-wrap:balance">${t('Konumun, uygulama kapalıyken de', 'Your location, even when the app is closed')}</h1>
     <p class="heading" style="padding:12px 20px 0;font-weight:500">${t(...MAIN)}</p>
     ${step === 1 ? `<div class="say" style="padding-top:20px">${line(t('Kim görür?', 'Who sees it?'), t('Yalnızca konumunu paylaştığın aile üyeleri. Her biri için tam, yaklaşık veya kapalı seçersin.', 'Only the family members you share with. For each of them you choose exact, approximate or off.'))}
-      ${line(t('Acil durumda?', 'In an emergency?'), t('SOS sırasında tüm ailen yerini görür, acil durum kişilerine SMS ile gidebilir. Yolculukta seçtiğin kişiler, güvenlik sayacın dolarsa haber verdiğimiz kişiler görür.', 'During an SOS your whole family sees where you are, and your emergency contacts may get it by text message. On a trip the people you choose see it, and when your safety timer runs out, the people we alert.'))}
+      ${line(t('Acil durumda?', 'In an emergency?'), t('SOS sırasında tüm ailen yerini görür, sessiz SOS’ta yalnızca seçtiklerin; acil durum kişilerine SMS ile gidebilir. Yolculukta seçtiğin kişiler, güvenlik sayacın dolarsa haber verdiğimiz kişiler görür.', 'During an SOS your whole family sees where you are, during a silent SOS only the people you choose for it, and your emergency contacts may get it by text message. On a trip the people you choose see it, and when your safety timer runs out, the people we alert.'))}
       ${line(t('Ne kadar saklanır?', 'How long is it kept?'), t('Şifreli olarak sunucumuza gider ve 30 gün sonra silinir. Satmayız, reklam için kullanmayız.', 'It travels encrypted to our server and is deleted after 30 days. We don’t sell it or use it for ads.'))}</div>
       <p class="caption soft" style="padding:16px 20px 0">${t('İstediğin zaman Koruma durumu sayfasından durdurabilirsin.', 'You can stop this at any time under Protection status.')}</p>`
     : `<p class="heading" style="padding:40px 20px 0;font-weight:500">${t('Son adım: Açılan sayfada <span class="lit-pill" style="padding:0 8px;margin:0 -2px">Her zaman izin ver</span> seçeneğini işaretle. Böylece telefon cebindeyken de çalışır.', 'One last step: on the next page choose <span class="lit-pill" style="padding:0 8px;margin:0 -2px">Allow all the time</span>, so it also works while the phone is in your pocket.')}</p>`}</div>
@@ -147,6 +150,23 @@ const protectedNow = (k) => {
     <div class="foot" style="padding-top:20px">${k.button(t('Aileme git', 'Go to my family'))}</div>`, { light: true, time: '19:26' })}`;
 };
 
+// The founder, with one invitation on its way. The places beside me are those of home a second later, and the line claims nobody who is not there.
+const protectedAlone = (k) => {
+  const { t } = k;
+  return `${umbrella(k, { count: 3, lit: 1, edge: 392, faces: [{ who: 'mehmet', place: true, kept: true }, 'ayse', { who: '', place: true }], size: 72 })}${screen(k, `<div style="flex:1"></div>
+    <h1 class="display" style="padding:0 20px">${t('Şemsiyen açık', 'Your umbrella is open')}</h1><p class="body soft" style="padding:4px 20px 0">${t('Aileden biri katılınca SOS’un ona ulaşır.', 'As soon as somebody joins, your SOS reaches them.')}</p>
+    <p class="caption soft" style="padding:20px 20px 0">${t('Ücretsiz, son gün 5 Ocak. Kart gerekmez.', 'Free until 5 January. No card needed.')}</p>
+    <div class="foot" style="padding-top:20px">${k.button(t('Aileme git', 'Go to my family'))}</div>`, { light: true, time: '19:26' })}`;
+};
+
+// The page with the code is often still open when the other phone reads it: the new face takes the ring next to me.
+const joined = (k) => {
+  const { t } = k;
+  return `${umbrella(k, { count: 3, lit: 1, edge: 392, faces: ['mehmet', 'selin', 'zeynep'], size: 72 })}${screen(k, `<div style="flex:1"></div>
+    <h1 class="display" style="padding:0 20px;text-wrap:balance">${t('Selin aileye katıldı', 'Selin joined the family')}</h1><p class="body soft" style="padding:4px 20px 24px">${t('Artık 7 kişisiniz.', 'You are 7 now.')}</p>
+    <div class="foot" style="padding-top:20px">${k.button(t('Devam et', 'Continue'))}</div>`, { light: true, time: '14:05' })}`;
+};
+
 export default {
   welcome: { looks: ['tr', 'dark', 'ar', 'big'], render: (k) => welcome(k) },
   'signed-out': { render: (k) => welcome(k, { out: true }) },
@@ -156,7 +176,8 @@ export default {
   name: { looks: ['tr', 'dark'], render: nameIt },
   start: { render: start },
   join: { render: join },
-  new: { render: fresh },
+  new: { looks: ['tr', 'dark', 'big'], render: (k) => fresh(k) },
+  'new-refused': { render: (k) => fresh(k, { refused: true }) },
   invited: { looks: ['tr', 'big'], render: (k) => invited(k) },
   'invited-child': { render: (k) => invited(k, { child: true }) },
   share: { render: share },
@@ -166,5 +187,7 @@ export default {
   'permission-battery': { looks: ['tr', 'en'], render: (k) => permission(k, 'permission-battery', k.t('Telefonun uyurken de açık kalsın', 'Open, even while your phone sleeps'), k.t(...CONNECTED), k.t('Pil kısıtlamasını kaldır', 'Remove battery restrictions'), '2 / 3') },
   'permission-sound': { looks: ['tr', 'en', 'dark'], render: sound },
   'permission-sms': { render: (k) => permission(k, 'no-signal', k.t('İnternet yoksa SMS gitsin', 'A text message without internet'), k.t(...SMS), k.t('SMS’e izin ver', 'Allow text messages')) },
+  'invite-joined': { looks: ['tr', 'dark'], render: joined },
   protected: { render: protectedNow },
+  'protected-alone': { looks: ['tr', 'dark'], render: protectedAlone },
 };

@@ -23,15 +23,17 @@
     <string name="fb_core_channel_family">Familia</string>
     <string name="fb_core_channel_family_text">Quién se une o se va, y otras novedades.</string>
     <string name="fb_core_channel_service">Conexión</string>
-    <string name="fb_core_channel_service_text">La notificación permanente que muestra si este teléfono está conectado con tu familia.</string>
+    <string name="fb_core_channel_service_text">La notificación permanente que muestra si este teléfono está en contacto con tu familia.</string>
 
     <!-- The one permanent notification -->
-    <string name="fb_core_service_connected">Conectado con tu familia</string>
+    <string name="fb_core_service_connected">En contacto con tu familia</string>
     <string name="fb_core_service_connected_text">El SOS y la sirena llegan a este teléfono.</string>
     <string name="fb_core_service_connecting">Conectando</string>
+    <string name="fb_core_service_leaving">Sesión cerrada</string>
+    <string name="fb_core_service_off">Fambrella está desactivada en este teléfono</string>
     <string name="fb_core_service_offline">Sin conexión</string>
     <string name="fb_core_service_offline_text">Ahora mismo, el SOS y la sirena no llegan a este teléfono.</string>
-    <string name="fb_core_stopped">Este teléfono no está conectado con tu familia</string>
+    <string name="fb_core_stopped">Este teléfono no está en contacto con tu familia</string>
     <string name="fb_core_stopped_text">Android detuvo la conexión. Toca para volver a conectar.</string>
     <string name="fb_core_ended">La protección está desactivada. ¿Volver a activarla?</string>
     <string name="fb_core_ended_start">Activar</string>

@@ -7,7 +7,7 @@
   "more": "{name} et {count} autres personnes",
   "family": "votre famille",
   "both": "{first} · {second}",
-  "soonTitle": "C’est bientôt l’heure",
+  "soonTitle": "Votre minuteur arrive bientôt à zéro",
   "dueTitle": "Temps écoulé",
   "dueBody": "Dites « Je vais bien », sinon nous préviendrons {who}.",
   "stopped": "Minuteur arrêté.",
@@ -23,5 +23,6 @@
   "overBody": "L’alerte s’est arrêtée toute seule. Si vous n’avez pas de nouvelles, appelez maintenant.",
   "notYourself": "Choisissez quelqu’un d’autre que vous.",
   "alreadyRunning": "Vous avez déjà un minuteur en cours.",
-  "over": "Ce minuteur est terminé."
+  "over": "Ce minuteur est terminé.",
+  "off": "Fambrella est désactivé chez {name}. Choisissez une autre personne."
 }

@@ -200,6 +200,7 @@ describe('who has heard it', () => {
       reached: [ayse.id],
       seen: [],
       coming: [],
+      comingAt: {},
       unreached: [person(mehmet, '+90 555 000 00 02'), person(nermin, '+90 555 000 00 04')],
     });
     const { responses } = await ayse.user.get(`/me/sos/${id}`);
@@ -251,6 +252,42 @@ describe('who has heard it', () => {
     expect((await zeynep.user.get(`/me/sos/${id}`)).responses[0]).toMatchObject(mine);
     expect(reach(zeynep)).toMatchObject({ coming: [ayse.id], seen: [] });
     expect(kit.events(mehmet, 'sos.changed').length).toBeGreaterThan(1);
+  });
+
+  test('an answer that waited for the internet says when it was given', async () => {
+    const { ayse, mehmet, nermin, zeynep } = await kit.family({ members: FAMILY });
+    const at = from();
+    const { id } = await help(zeynep);
+    await kit.clock.advance('15m');
+
+    await mehmet.post(`/sos/${id}/respond`, { state: 'coming', at: at('3m') });
+    expect(reach(zeynep)).toMatchObject({ coming: [mehmet.id], comingAt: { [mehmet.id]: at('3m') } });
+    // A phone whose clock is fast says nothing about the future, and a slow one nothing about the time before.
+    await ayse.post(`/sos/${id}/respond`, { state: 'coming', at: at('2h') });
+    await nermin.post(`/sos/${id}/respond`, { state: 'coming', at: at('-5h') });
+    const comingAt = { [mehmet.id]: at('3m'), [ayse.id]: at('15m'), [nermin.id]: at() };
+    expect(reach(zeynep)).toMatchObject({ unreached: [], comingAt });
+    const { responses } = await zeynep.user.get(`/me/sos/${id}`);
+    expect(Object.fromEntries(responses.map((one: Json) => [one.memberId, one.comingAt]))).toEqual(comingAt);
+  });
+
+  test('nobody waits for somebody who wanted to come more than an hour ago', async () => {
+    const { ayse, mehmet, zeynep } = await kit.family({ members: FAMILY });
+    const at = from();
+    const { id } = await help(zeynep);
+    await kit.clock.advance('70m');
+
+    await mehmet.post(`/sos/${id}/respond`, { state: 'coming', at: at('9m') }).fails('gone');
+    expect(reach(zeynep)).toMatchObject({ coming: [], comingAt: {} });
+    await mehmet.post(`/sos/${id}/respond`, { state: 'coming', at: at('11m') });
+    // An older app does not say when.
+    await ayse.post(`/sos/${id}/respond`, { state: 'coming' });
+    const comingAt = { [mehmet.id]: at('11m'), [ayse.id]: at('70m') };
+    expect(reach(zeynep)).toMatchObject({ comingAt });
+
+    // When it is over nobody is told off for being late.
+    await end(zeynep, id);
+    await mehmet.post(`/sos/${id}/respond`, { state: 'coming', at: at('9m') });
   });
 
   test('whoever has not reacted is told again after one and after three minutes', async () => {
@@ -496,6 +533,25 @@ describe('where she is', () => {
     expect(await ayse.user.get(`/me/sos/${id}`)).toEqual(before);
     expect(before).toMatchObject({ point: SCHOOL, track: [[at.sec(), SCHOOL.lat, SCHOOL.lng, 8]] });
     expect((await ayse.user.get('/me/sos')).items).toEqual([]);
+  });
+});
+
+describe('somebody else holds her phone', () => {
+  test('"İyiyim" is no all-clear: nobody hears it, and the SOS goes on', async () => {
+    const { ayse, mehmet, zeynep, nermin } = await kit.family({ members: FAMILY });
+    const { id } = await help(zeynep);
+    await kit.clock.advance('10s');
+    const before = (await ayse.get('/feed')).items;
+    kit.clear();
+
+    await zeynep.post('/ok', { note: 'Yanlış alarm, gelmeyin' });
+    await zeynep.phone.post('/ok', { at: new Date(kit.clock.now()).toISOString() });
+
+    for (const one of [ayse, mehmet, nermin]) expect(received(one)).toEqual([]);
+    expect((await ayse.get('/feed')).items).toEqual(before);
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null });
+    await kit.clock.advance('1m');
+    expect(alarms(ayse)).toHaveLength(1);
   });
 });
 

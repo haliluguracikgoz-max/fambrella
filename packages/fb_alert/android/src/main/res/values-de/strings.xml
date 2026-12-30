@@ -56,6 +56,7 @@
         <item quantity="other">%1$d\u00A0Personen haben es gesehen</item>
     </plurals>
     <string name="fb_alert_sos_coming_one">%1$s kommt</string>
+    <string name="fb_alert_sos_set_off">Ist %1$s aufgebrochen</string>
     <plurals name="fb_alert_sos_coming_many">
         <item quantity="one">%1$d\u00A0Person kommt</item>
         <item quantity="other">%1$d\u00A0Personen kommen</item>
@@ -82,6 +83,10 @@
     <string name="fb_alert_signed_out">Zuerst anmelden</string>
     <string name="fb_alert_nobody_told">Niemand hat Bescheid bekommen</string>
     <string name="fb_alert_nobody_told_line">Auf diesem Handy ist niemand angemeldet</string>
+    <string name="fb_alert_off_title">Fambrella ist auf diesem Handy aus</string>
+    <string name="fb_alert_off_line">SOS geht nicht. Ruf im Notfall die %1$s an</string>
+    <string name="fb_alert_off_again">Einschalten</string>
+    <string name="fb_alert_off_word">Aus</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Wird gesendet</string>

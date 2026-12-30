@@ -16,6 +16,7 @@ import 'package:fambrella/core/live/live_connection.dart';
 import 'package:fambrella/core/media/file_sharing.dart';
 import 'package:fambrella/core/media/media_store.dart';
 import 'package:fambrella/core/network.dart';
+import 'package:fambrella/core/server_clock.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
 import 'package:fambrella/domain/session/device_info.dart';
 import 'package:fambrella/domain/session/session_store.dart';
@@ -48,6 +49,10 @@ class TestApp {
         'app.language': look.language.code,
         if (me != null) ...{
           'user.setup': 'done',
+          // Elders are asked once whether they would like the big buttons.
+          'user.simple.suggested': 'done',
+          // The real button stands on the SOS tab, not the one for practice.
+          'user.sosTried': 'yes',
           'user.memberships': jsonEncode(listToJson([membershipJson(me: me)])),
         },
       }) {
@@ -56,6 +61,7 @@ class TestApp {
       ..answer('GET /me', {
         'user': userJson(id: me),
         'memberships': [membershipJson(me: me)],
+        'licence': licenceJson(),
       })
       ..answer('GET $familyPath', familyJson(me: me))
       ..answer('GET $familyPath/shares', sharesJson(me: me));
@@ -73,6 +79,18 @@ class TestApp {
   final SavedSession? _saved;
   final _network = StreamController<bool>.broadcast();
   bool _hasNetwork = true;
+
+  /// The time of the server.
+  final _world = clock;
+
+  /// Somebody has set the clock of the phone wrong: positive is fast. The native side finds
+  /// it out from the server; say it with `phone.core.setClockAhead(-by)`.
+  Duration phoneIsOffBy = Duration.zero;
+
+  late final time = ServerClock(
+    phone.core,
+    phone: Clock(() => _world.now().add(phoneIsOffBy)),
+  );
 
   late final container = ProviderContainer(overrides: _overrides);
 
@@ -114,6 +132,7 @@ class TestApp {
     addTearDown(platform.clearAllTestValues);
     // Words of the test font are twice as wide as ours.
     await tester.runAsync(loadAppFonts);
+    unawaited(time.follow());
     const app = FambrellaApp();
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -157,7 +176,10 @@ class TestApp {
   Future<void> close(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     container.dispose();
+    time.dispose();
     await _network.close();
+    // What was asked in the last moment still gets its answer.
+    await tester.pump(const Duration(milliseconds: 1));
   }
 
   /// Closes the app also after a failure, otherwise the next test would find the rest of
@@ -167,7 +189,7 @@ class TestApp {
     Future<void> Function() body,
   ) async {
     try {
-      await body();
+      await withClock(time.clock, body);
     } on Object {
       try {
         await close(tester);
@@ -189,6 +211,7 @@ class TestApp {
         siteBase: Uri.parse('https://www.fambrella.online'),
       ),
     ),
+    serverClockProvider.overrideWithValue(time),
     settingsStoreProvider.overrideWithValue(settings),
     savedSessionProvider.overrideWithValue(_saved),
     sessionStoreProvider.overrideWithValue(MemorySessionStore()),

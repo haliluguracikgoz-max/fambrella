@@ -31,7 +31,7 @@ plugins {
 val defines = (findProperty("dart-defines") as String?).orEmpty().split(',').filter(String::isNotEmpty)
     .map { String(Base64.getDecoder().decode(it)) }
 val health = "FB_HEALTH=false" !in defines
-val plus = "FB_PLUS=false" !in defines
+val billing = "FB_BILLING=false" !in defines
 val specialUse = "FB_SPECIAL_USE=false" !in defines
 
 // The website whose links open the app. Another address: -Pfambrella.linkHost=… or gradle.properties of the app.
@@ -69,12 +69,13 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
 androidComponents {
     onVariants { variant ->
-        for ((part, isOn) in listOf("health" to health, "plus" to plus, "specialUse" to specialUse)) {
+        for ((part, isOn) in listOf("health" to health, "billing" to billing, "specialUse" to specialUse)) {
             if (isOn) variant.sources.manifests.addStaticManifestFile("src/$part/AndroidManifest.xml")
         }
     }
@@ -97,6 +98,7 @@ dependencies {
     implementation("androidx.work:work-runtime:2.11.2")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.20")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
 }

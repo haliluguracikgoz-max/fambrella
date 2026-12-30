@@ -1,9 +1,11 @@
-import { and, eq, gt, inArray, like, lte, ne, not, or, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, like, lte, ne, not, or, sql } from 'drizzle-orm';
 import {
+  approximatePositions,
   grants as grantTable,
   members,
   shares as shareTable,
   users,
+  type GrantRow,
   type ShareMode,
 } from '../db/schema/index.ts';
 import type { Member } from './access.ts';
@@ -56,9 +58,27 @@ export interface Shares {
   begin(newcomer: Member, mode: ShareMode): Promise<void>;
   /** Somebody left. What a running SOS opened to them, or to others, stays until it is over. */
   forget(memberId: string): Promise<void>;
+  /**
+   * Nobody sees anybody any more, for whatever reason, until each has chosen it again. Whoever had also chosen for
+   * those who come later is off for them as well.
+   */
+  closeAll(): Promise<void>;
   /** Tells phones and screens that these members see more or less than before. */
   announce(memberIds: string[]): Promise<void>;
 }
+
+/**
+ * Whose app is off sees nobody, whatever anybody has set: they do not say either where they are. Only what an
+ * emergency has opened to them stays open. Their settings are untouched and count again when the app is on.
+ */
+const asSeenFrom = ({ offSince }: Member, pair: Omit<Pair, 'grants'> & { grants: GrantRow[] }): Pair =>
+  offSince
+    ? {
+        toViewer: undefined,
+        toSubject: undefined,
+        grants: pair.grants.filter(({ reason }) => reason.startsWith('sos:')),
+      }
+    : pair;
 
 /** Exact visibility for a while, whatever the switches say. Every reason stands alone: `sos:<id>`, `trip:<id>`. */
 export interface Grants {
@@ -120,11 +140,11 @@ export function createShares(ctx: Ctx): Shares {
     return new Map(
       ids.map((id) => [
         id,
-        {
+        asSeenFrom(viewer, {
           toViewer: rows.find((row) => row.ownerId === id),
           toSubject: rows.find((row) => row.viewerId === id),
           grants: given.filter((grant) => grant.subjectId === id),
-        },
+        }),
       ]),
     );
   };
@@ -188,11 +208,11 @@ export function createShares(ctx: Ctx): Shares {
         const gone = departed.viewers.filter((viewer) => viewer.familyId === subject.familyId);
         for (const viewer of [...family, ...gone]) {
           if (viewer.id === subject.id) continue;
-          const pair: Pair = {
+          const pair = asSeenFrom(viewer, {
             toViewer: rows.find((row) => row.ownerId === subject.id && row.viewerId === viewer.id),
             toSubject: rows.find((row) => row.ownerId === viewer.id && row.viewerId === subject.id),
             grants: given.filter((grant) => grant.subjectId === subject.id && grant.viewerId === viewer.id),
-          };
+          });
           watchers.push({
             familyId: subject.familyId,
             subjectId: subject.id,
@@ -295,6 +315,17 @@ export function createShares(ctx: Ctx): Shares {
             ),
           );
       }),
+
+    async closeAll() {
+      const everybody = await ctx.db.transaction(async (tx) => {
+        await tx.update(shareTable).set({ ...OFF(ctx.clock.now()) });
+        await tx.delete(grantTable);
+        await tx.delete(approximatePositions);
+        await tx.update(members).set({ shareDefault: 'off' }).where(isNotNull(members.shareDefault));
+        return tx.select({ id: members.id }).from(members).where(eq(members.status, 'active'));
+      });
+      await shares.announce(everybody.map(({ id }) => id));
+    },
 
     async announce(memberIds) {
       const rows = await ctx.db

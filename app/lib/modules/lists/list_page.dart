@@ -48,7 +48,8 @@ class ListPage extends ConsumerStatefulWidget {
   /// Somebody has come to write something down for today.
   final bool isWriting;
 
-  /// See [FbPage.onTitleHeld].
+  /// See [FbPage.onTitleHeld]. A screen reader does it instead of changing the name, and
+  /// says nothing else than on every other list.
   final VoidCallback? onTitleHeld;
 
   @override
@@ -69,6 +70,9 @@ class _ListPageState extends ConsumerState<ListPage> {
   /// place for a moment, so that nothing moves away under a finger.
   final _resting = <String, ListItem>{};
   Timer? _settling;
+
+  /// Of whom this page has said that they are not told.
+  final _notTold = <String>{};
 
   /// Was written again although it is there already.
   String? _lit;
@@ -116,12 +120,30 @@ class _ListPageState extends ConsumerState<ListPage> {
       for (final item in list.open) item.id,
     });
     if (fresh.isEmpty) _light(ids.last);
-    if (fresh.length < 2) return;
-    _offerUndo(context.l10n.listsAdded(n: fresh.length), () async {
+    final notTold = _sayNotTold(assigneeId);
+    if (fresh.length < 2) {
+      if (notTold != null) showFbToast(context, notTold, above: _aboveField);
+      return;
+    }
+    final text = notTold ?? context.l10n.listsAdded(n: fresh.length);
+    _offerUndo(text, () async {
       for (final item in _list?.items ?? <ListItem>[]) {
         if (fresh.contains(item.id)) await widget.writer.remove(list.id, item);
       }
     });
+  }
+
+  /// Once for each person: whoever has Fambrella off does not hear of what they get.
+  String? _sayNotTold(String? memberId) {
+    final member = memberId == null
+        ? null
+        : ref.read(familyNowProvider)?.member(memberId);
+    if (member == null || !member.hearsNothing || !_notTold.add(member.id)) {
+      return null;
+    }
+    return context.l10n.listsNotToldWhy(
+      name: context.format.isolate(member.name),
+    );
   }
 
   void _light(String id) {
@@ -183,13 +205,15 @@ class _ListPageState extends ConsumerState<ListPage> {
     );
   }
 
+  double get _aboveField => 12 + (_field.currentContext?.size?.height ?? 0);
+
   /// Above the field: whoever has taken something off often writes the next thing at once.
   void _offerUndo(String text, Future<void> Function() undo) => showFbToast(
     context,
     text,
     actionLabel: context.l10n.listsUndo,
     onAction: () => unawaited(undo()),
-    above: 12 + (_field.currentContext?.size?.height ?? 0),
+    above: _aboveField,
   );
 
   Future<void> _openMenu(FamilyList list) => showFbSheet<void>(
@@ -271,6 +295,12 @@ class _ListPageState extends ConsumerState<ListPage> {
           title: list?.title ?? (_answer.hasError ? null : l10n.listsListTitle),
           // Always there, so that the title also feels the same when nobody listens.
           onTitleHeld: () => widget.onTitleHeld?.call(),
+          // With a screen reader nobody can hold it for two seconds. So every list offers
+          // the same, and says the same about it: here a new name, there the end.
+          onTitleSpoken: list == null
+              ? null
+              : widget.onTitleHeld ?? () => _rename(list),
+          titleHint: l10n.listsRename,
           subtitle: shopper == null
               ? null
               : l10n.listsOutShopping(

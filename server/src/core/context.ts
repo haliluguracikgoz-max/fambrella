@@ -16,6 +16,7 @@ import { createFeed } from './feed.ts';
 import { createTranslate } from './i18n.ts';
 import { createJobs, type JobRunner } from './jobs.ts';
 import { createLimits } from './limits.ts';
+import { createLicences } from './licence.ts';
 import { createLink, type LinkServer } from './link/index.ts';
 import { createLive } from './live.ts';
 import type { Logger } from './log.ts';
@@ -23,12 +24,14 @@ import { createMailer } from './mail/index.ts';
 import type { MailTransport } from './mail/transport.ts';
 import type { FileStore } from './media/files.ts';
 import { createMedia } from './media/index.ts';
+import { createNeighbour, type NeighbourServer } from './neighbour.ts';
 import { createNotify } from './notify.ts';
 import { createPhones } from './phones.ts';
-import { createPlans } from './plan.ts';
 import { createPositions } from './positions.ts';
 import { createPresence } from './presence.ts';
 import { createPrivacy } from './privacy.ts';
+import { createAge, type Age } from './restored/age.ts';
+import { createMarkers } from './restored/markers.ts';
 import { addRetention } from './retention.ts';
 import { createGrants, createShares } from './shares.ts';
 import type { Clock } from './time.ts';
@@ -55,6 +58,8 @@ export interface Server {
   jobs: JobRunner;
   link: LinkServer;
   screens: ScreenServer;
+  neighbour: NeighbourServer;
+  age: Age;
 }
 
 /**
@@ -64,14 +69,17 @@ export interface Server {
 export function createServer(parts: Parts): Server {
   const { env, log, clock, steady, mail, files, maxConnections = 20, dev = null } = parts;
   const database = openDatabase(env.DATABASE_URL, log, { maxConnections });
-  const { db, afterCommit } = database;
-  const jobs = createJobs({ database, clock, log });
+  const { db, afterCommit, reading } = database;
+  const neighbour = createNeighbour({ db, url: env.DATABASE_URL, log });
+  const jobs = createJobs({ database, clock, log, neighbour });
   const ctx = {
     env,
     log,
     clock,
     db,
     afterCommit,
+    reading,
+    neighbour,
     jobs,
     background: createBackground((error) => log.error({ err: error }, 'work in the background failed')),
     bus: createBus(database, log),
@@ -81,9 +89,12 @@ export function createServer(parts: Parts): Server {
     privacy: createPrivacy(),
   } as unknown as Ctx;
 
+  const age = createAge({ db, files, clock, log });
   ctx.cleanup = createCleanup(ctx);
+  ctx.markers = createMarkers(ctx, files, age);
   ctx.access = createAccess(ctx);
   ctx.accounts = createAccounts(ctx);
+  ctx.licence = createLicences(ctx);
   ctx.consents = createConsents(ctx);
   ctx.shares = createShares(ctx);
   ctx.grants = createGrants(ctx);
@@ -105,8 +116,7 @@ export function createServer(parts: Parts): Server {
   ctx.feed = createFeed(ctx);
   ctx.media = createMedia(ctx, files);
   ctx.mailer = createMailer(ctx, mail);
-  ctx.plan = createPlans(ctx);
   addRetention(ctx);
   ctx.dev = dev && { ...dev, jobs, unconfirmed: () => link.unconfirmed() };
-  return { ctx, database, jobs, link, screens };
+  return { ctx, database, jobs, link, screens, neighbour, age };
 }

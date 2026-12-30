@@ -74,7 +74,11 @@ class PersonWords {
       case PresenceState.unreachable:
         return words(l10n.coreUnreachable, when: sinceSeen);
       case PresenceState.paused:
-        return words(l10n.coreProtectionOff, when: sinceSeen);
+        return words(
+          presence!.isOff ? l10n.coreAppOff : l10n.coreProtectionOff,
+          when: sinceSeen,
+          withBattery: false,
+        );
       case PresenceState.ok || PresenceState.lowBattery || null:
     }
     switch (locations.hidden[member.id]) {
@@ -222,7 +226,8 @@ class PersonLine extends StatelessWidget {
           if (below != null && last != null) const TextSpan(text: ' · '),
           if (last != null)
             TextSpan(
-              text: last.replaceAll(' ', '\u00A0'),
+              // "Pil %62" is one word, a sentence like [end] is not.
+              text: end ?? last.replaceAll(' ', '\u00A0'),
               style: isWarning ? TextStyle(color: c.warn) : null,
             ),
         ],
