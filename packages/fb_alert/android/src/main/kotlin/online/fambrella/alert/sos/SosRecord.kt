@@ -29,6 +29,8 @@ import online.fambrella.core.toIso
  */
 internal data class SosRecord(
     val id: String,
+    /** The name the server has for it, when it had begun on another device of the person before. */
+    val serverId: String? = null,
     val kind: SosKind,
     /** When the person asked for help, on the server's clock. */
     val askedAt: Instant,
@@ -56,7 +58,15 @@ internal data class SosRecord(
     data class Person(val memberId: String, val name: String, val phone: String?, val reach: Reach)
 
     /** How it ended. */
-    data class Ending(val reason: SosEnd, val at: Instant, val since: Moment, val told: Boolean)
+    data class Ending(
+        val reason: SosEnd,
+        val at: Instant,
+        val since: Moment,
+        /** The person has said so. Otherwise somebody else ended it, or the time was up. */
+        val confirmed: Boolean,
+        /** The server knows. */
+        val told: Boolean,
+    )
 
     /** One message to one phone. */
     data class Sms(
@@ -102,8 +112,14 @@ internal data class SosRecord(
     val loud: Boolean get() = kind != SosKind.Silent
     val over: Boolean get() = ending != null
 
+    /** The id everybody else knows it by. */
+    val shownId: String get() = serverId ?: id
+
+    fun isCalled(name: String?): Boolean = name != null && (name == id || name == serverId)
+
     fun toJson(): JsonObject = buildJsonObject {
         put("id", id)
+        put("serverId", serverId)
         put("kind", kind.id)
         put("askedAt", askedAt.toIso())
         put("began", began.toJson())
@@ -150,6 +166,7 @@ internal data class SosRecord(
                 put("reason", e.reason.id)
                 put("at", e.at.toIso())
                 put("since", e.since.toJson())
+                put("confirmed", e.confirmed)
                 put("told", e.told)
             }
         } ?: JsonNull)
@@ -162,6 +179,7 @@ internal data class SosRecord(
             val began = Moment.parse(json.obj("began")) ?: return null
             return SosRecord(
                 id = json.text("id") ?: return null,
+                serverId = json.text("serverId"),
                 kind = kind(json.text("kind")),
                 askedAt = json.time("askedAt") ?: return null,
                 began = began,
@@ -193,6 +211,7 @@ internal data class SosRecord(
                         reason = SosEnd.entries.firstOrNull { it.id == e.text("reason") } ?: SosEnd.Safe,
                         at = e.time("at") ?: return@let null,
                         since = Moment.parse(e.obj("since")) ?: began,
+                        confirmed = e.bool("confirmed") ?: false,
                         told = e.bool("told") ?: false,
                     )
                 },

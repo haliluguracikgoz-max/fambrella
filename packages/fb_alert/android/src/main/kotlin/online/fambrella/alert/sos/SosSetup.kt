@@ -9,6 +9,8 @@ import online.fambrella.core.SosKind
 internal data class SosSetup(
     /** How the family calls the person who needs help. */
     val myName: String,
+    /** Under which ids the server knows this person. */
+    val myIds: Set<String> = emptySet(),
     val serverTimeoutMs: Long = 8000,
     val loudRecipients: List<SmsRecipient> = emptyList(),
     /** Only these may ever hear of a silent SOS from this phone. */
@@ -33,6 +35,7 @@ internal data class SosSetup(
             val me = summary?.members?.firstOrNull { it.memberId == summary.meId }
             return SosSetup(
                 myName = me?.name?.takeIf(String::isNotBlank) ?: config?.owner?.displayName.orEmpty(),
+                myIds = setOfNotNull(config?.owner?.userId) + config?.owner?.families.orEmpty().mapNotNull { it.memberId },
                 serverTimeoutMs = config?.sos?.serverTimeoutMs?.toLong() ?: 8000,
                 loudRecipients = config?.sos?.smsRecipients.orEmpty(),
                 silentRecipients = config?.sos?.silentSmsRecipients.orEmpty(),

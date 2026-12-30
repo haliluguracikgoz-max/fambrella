@@ -17,11 +17,11 @@ import online.fambrella.core.SosStage
 /** How an own SOS looks to the screens, the watch and Dart. */
 internal object SosView {
     /** For the other plugins. */
-    fun own(r: SosRecord, setup: SosSetup) = OwnSos(r.id, r.kind, r.askedAt, stage(r), people(r, setup))
+    fun own(r: SosRecord, setup: SosSetup) = OwnSos(r.shownId, r.kind, r.askedAt, stage(r), people(r, setup))
 
-    /** How far it has got. Text messages only count as the way it went while the server could not tell anybody. */
+    /** How far it has got. Text messages count as the way it went for as long as nobody's phone rang. */
     fun stage(r: SosRecord): SosStage = when {
-        r.accepted != null && !r.alone -> SosStage.Sent
+        SosPlan.someoneKnows(r) -> SosStage.Sent
         SosPlan.smsTo(r).isNotEmpty() -> SosStage.Sms
         r.accepted != null -> SosStage.Sent
         else -> SosStage.Sending
@@ -56,7 +56,7 @@ internal object SosView {
     fun json(r: SosRecord, setup: SosSetup): JsonObject = buildJsonObject {
         val people = people(r, setup)
         fun ids(least: Reach) = people.filter { it.reach >= least }.mapNotNull { it.memberId }
-        put("id", r.id)
+        put("id", r.shownId)
         put("kind", r.kind.id)
         put("stage", if (r.over) "ended" else stage(r).id)
         putJsonArray("sms") {

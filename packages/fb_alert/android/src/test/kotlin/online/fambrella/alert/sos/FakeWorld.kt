@@ -19,7 +19,7 @@ import online.fambrella.core.texts
 
 /** A phone, its network and a server, as far as an SOS notices them. The clock is the one of the test. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class FakeWorld(private val time: TestCoroutineScheduler, private val scope: CoroutineScope) : SosWorld {
+internal class FakeWorld(private val time: TestCoroutineScheduler, val scope: CoroutineScope) : SosWorld {
     lateinit var driver: SosDriver
 
     val zero: Instant = Instant.parse("2026-12-30T11:05:00Z")
@@ -43,6 +43,7 @@ internal class FakeWorld(private val time: TestCoroutineScheduler, private val s
 
     var setup = SosSetup(
         myName = "Ayşe",
+        myIds = setOf("me"),
         loudRecipients = listOf(SmsRecipient("Kemal", "+90 555 000 00 06"), SmsRecipient("Mehmet", "+90 555 000 00 01"), SmsRecipient("Zeynep", "0555 000 00 02")),
         silentRecipients = listOf(SmsRecipient("Zeynep", "+90 555 000 00 02")),
         members = listOf(SosSetup.Member("m1", "Mehmet", "+90 555 000 00 01"), SosSetup.Member("m2", "Zeynep", "+90 555 000 00 02"), SosSetup.Member("m3", "Can", null)),
@@ -55,6 +56,9 @@ internal class FakeWorld(private val time: TestCoroutineScheduler, private val s
 
     fun seconds(): Long = time.currentTime / 1000
     fun log(kind: String) = diary.filter { it.contains(kind) }
+
+    /** Every SMS that was handed to the network. */
+    fun texts() = diary.filter { Regex("^\\d+s SMS ").containsMatchIn(it) }
     fun note(what: String) {
         diary += "${seconds()}s $what"
     }
@@ -113,5 +117,5 @@ internal class FakeWorld(private val time: TestCoroutineScheduler, private val s
         LocPoint(at = at, lat = 41.0422, lng = 29.0083, accuracy = accuracy, source = "sos")
 
     fun sos(id: String, responses: String, more: String = ""): JsonElement =
-        parseJsonObject("""{"list":[{"id":"$id","responses":$responses$more}]}""")!!["list"]!!
+        parseJsonObject("""{"items":[{"id":"$id","responses":$responses$more}]}""")!!
 }

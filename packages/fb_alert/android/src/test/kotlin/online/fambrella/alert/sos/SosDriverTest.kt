@@ -6,9 +6,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -30,14 +30,25 @@ import online.fambrella.core.texts
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SosDriverTest {
-    private fun story(tell: suspend TestScope.(FakeWorld) -> Unit) = runTest {
-        val process = CoroutineScope(StandardTestDispatcher(testScheduler) + SupervisorJob())
-        val world = FakeWorld(testScheduler, process)
-        world.driver = SosDriver(world, process)
-        process.launch { world.driver.run() }
+    private val processes = mutableListOf<CoroutineScope>()
+
+    private fun story(tell: suspend TestScope.(FakeWorld) -> Unit) = runTest(timeout = 30.seconds) {
+        try {
+            tell(start(FakeWorld(testScheduler, process())))
+        } finally {
+            // Otherwise the clock of the test runs on for ever.
+            processes.forEach { it.cancel() }
+        }
+    }
+
+    private fun TestScope.process() =
+        CoroutineScope(StandardTestDispatcher(testScheduler) + SupervisorJob()).also { processes += it }
+
+    private fun TestScope.start(world: FakeWorld): FakeWorld {
+        world.driver = SosDriver(world, world.scope)
+        world.scope.launch { world.driver.run() }
         runCurrent()
-        tell(world)
-        process.cancel()
+        return world
     }
 
     private fun TestScope.pass(seconds: Int) {
@@ -105,11 +116,11 @@ class SosDriverTest {
         w.online = false
         w.network = { _, tries -> if (tries < 4) State.Waiting else State.Sent }
         val id = w.driver.start(SosKind.Sos, null, null, null)
-        pass(12)
+        pass(10)
         assertEquals(3, w.log("SMS Loud").size)
         w.online = true
         w.deliver()
-        pass(2)
+        pass(1)
         w.driver.reached(reach(id, reached = """["m1","m2"]"""))
         pass(120)
         // Kemal is not in the family: the server cannot tell him, so his message is tried until it goes out.
@@ -135,6 +146,7 @@ class SosDriverTest {
         pass(1)
         assertEquals(3, w.log("SMS Loud").size)
         w.refuses = false
+        w.answer = { w.sos(it.text("id")!!, """[{"memberId":"m1","reached":true}]""") }
         pass(120)
         assertEquals(SosStage.Sent, w.driver.sos.value?.stage)
         assertEquals(3, w.log("SMS Loud").size)
@@ -143,8 +155,9 @@ class SosDriverTest {
     @Test fun `the first message to the server has the known place, the second the fresh one`() = story { w ->
         w.known = w.point(at = w.zero.minusSeconds(900))
         w.found = w.point(at = w.zero.plusSeconds(3))
-        w.driver.start(SosKind.Sos, null, null, null)
+        val id = w.driver.start(SosKind.Sos, null, null, null)
         pass(5)
+        w.driver.reached(reach(id, reached = """["m1","m2"]"""))
         assertEquals(listOf("2026-12-30T10:50:00.000Z", "2026-12-30T11:05:03.000Z"), w.told.map { (it["point"] as JsonObject).text("at") })
         pass(600)
         assertEquals(2, w.told.size)
@@ -227,7 +240,18 @@ class SosDriverTest {
         assertEquals(3, w.log("300s SMS Loud").size)
     }
 
-    @Test fun `a silent SOS goes to its own list only, whatever the server says`() = story { w ->
+    @Test fun `when no phone rang within twenty seconds everybody gets the SMS, from outside the family too`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(11)
+        w.driver.reached(reach(id, unreached = zeynepUnreached))
+        pass(8)
+        assertEquals(emptyList(), w.texts())
+        pass(1)
+        assertEquals(listOf("20s SMS Loud to Kemal", "20s SMS Loud to Mehmet", "20s SMS Loud to Zeynep"), w.log("SMS Loud"))
+    }
+
+    @Test fun `a silent SOS goes to its own list only, and only when nobody's phone rang`() = story { w ->
         w.known = w.point()
         w.online = false
         val id = w.driver.start(SosKind.Silent, null, null, null)
@@ -236,12 +260,31 @@ class SosDriverTest {
         assertEquals(listOf("8s SMS Silent to Zeynep"), w.diary)
         w.driver.reached(reach(id, unreached = """[{"memberId":"m1","name":"Mehmet","phone":"+90 555 000 00 01"}]"""))
         pass(30)
-        assertEquals(1, w.log("SMS").size)
+        assertEquals(1, w.texts().size)
         assertEquals(listOf("Mehmet" to Reach.Unreached, "Zeynep" to Reach.Sms), w.driver.sos.value?.people?.map { it.name to it.reach })
         w.driver.end(id, SosEnd.Safe)
         assertFalse(w.driver.quiet.value)
         pass(5)
         assertEquals("60s SMS Clear to Zeynep", w.diary.last())
+    }
+
+    @Test fun `once somebody knows of a silent SOS no message is left behind on the phone`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Silent, null, null, null)
+        pass(11)
+        w.driver.reached(reach(id, reached = """["m1"]""", unreached = zeynepUnreached))
+        pass(120)
+        assertEquals(emptyList(), w.texts())
+        assertEquals(listOf("Mehmet" to Reach.Reached, "Zeynep" to Reach.Unreached), w.driver.sos.value?.people?.map { it.name to it.reach })
+    }
+
+    @Test fun `a silent SOS never opens the SMS app`() = story { w ->
+        w.known = w.point()
+        w.online = false
+        w.direct = false
+        w.driver.start(SosKind.Silent, null, null, null)
+        pass(60)
+        assertEquals(emptyList(), w.driver.byHand.value)
     }
 
     @Test fun `without a list of its own a silent SOS sends no SMS at all`() = story { w ->
@@ -292,21 +335,19 @@ class SosDriverTest {
         pass(12)
         assertNotNull(w.disk)
 
-        val next = FakeWorld(testScheduler, CoroutineScope(StandardTestDispatcher(testScheduler)))
+        w.scope.cancel()
+        val next = FakeWorld(testScheduler, process())
         next.disk = w.disk
         next.boot = 2
         next.bootedAt = testScheduler.currentTime
         next.known = next.point()
-        val process = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
-        next.driver = SosDriver(next, process)
-        process.launch { next.driver.run() }
+        start(next)
         pass(20)
         assertEquals(id, next.driver.sos.value?.id)
         assertEquals("Yardım", next.told.first().text("note"))
         // Kemal had his message. The result of the other two got lost with the restart.
         assertEquals(emptyList(), next.log("to Kemal"))
         assertEquals(1, next.log("SMS Loud to Mehmet").size)
-        process.cancel()
     }
 
     @Test fun `the server says that somebody else has ended it`() = story { w ->
@@ -314,24 +355,61 @@ class SosDriverTest {
         w.driver.start(SosKind.Sos, null, null, null)
         pass(30)
         assertNotNull(w.driver.sos.value)
-        w.answer = { w.sos(it.text("id")!!, """[{"memberId":"m1"}]""", ""","endedAt":"2026-12-30T11:05:29Z"""") }
+        w.answer = { w.sos(it.text("id")!!, """[{"memberId":"m1"}]""", ""","endedAt":"2026-12-30T11:05:29Z","endedBy":"m1","reason":"helped"""") }
         w.driver.doubted()
         pass(1)
         assertNull(w.driver.sos.value)
         assertEquals(emptyList(), w.log("end"))
-        assertNull(w.disk)
+        // Those who got a message hear that it is over, but not that all is well.
+        assertEquals(false, w.driver.current.value?.ending?.confirmed)
+    }
+
+    @Test fun `ended on another device of the person it is confirmed`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(25)
+        w.driver.endedElsewhere(parseJsonObject("""{"sosId":"$id","reason":"mistake","endedBy":"me"}""")!!)
+        assertEquals(SosEnd.Mistake to true, w.driver.current.value?.ending?.let { it.reason to it.confirmed })
     }
 
     @Test fun `the server is asked again when it says nothing about anybody`() = story { w ->
         w.known = w.point()
+        w.answer = { w.sos(it.text("id")!!, if (w.told.size < 2) """[{"memberId":"m1"},{"memberId":"m2"}]""" else """[{"memberId":"m1","reached":true},{"memberId":"m2","reached":false}]""") }
         w.driver.start(SosKind.Sos, null, null, null)
         pass(16)
         assertEquals(2, w.told.size)
-        // Its answer says that nobody has confirmed: whoever has a phone number gets the SMS.
+        // The link is down, but the answer tells the same: only Zeynep needs a message.
         pass(6)
-        assertEquals(listOf("20s SMS Loud to Mehmet", "20s SMS Loud to Zeynep"), w.log("SMS Loud"))
+        assertEquals(listOf("20s SMS Loud to Zeynep"), w.log("SMS Loud"))
         pass(600)
-        assertEquals(2, w.log("SMS Loud").size)
+        assertEquals(1, w.log("SMS Loud").size)
+    }
+
+    @Test fun `an emergency that began on the tablet keeps its name`() = story { w ->
+        w.known = w.point()
+        w.answer = { w.sos("from-the-tablet", """[{"memberId":"m1"}]""") }
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(11)
+        assertEquals("from-the-tablet", w.driver.sos.value?.id)
+        w.driver.reached(reach("from-the-tablet", reached = """["m1"]"""))
+        assertEquals(Reach.Reached, w.driver.sos.value?.people?.first()?.reach)
+        w.driver.end(id, SosEnd.Safe)
+        assertNull(w.driver.sos.value)
+    }
+
+    @Test fun `when nothing goes out at all that is said`() = story { w ->
+        w.known = w.point()
+        w.online = false
+        w.radioOff = true
+        w.driver.start(SosKind.Sos, null, null, null)
+        pass(19)
+        assertFalse(SosPlan.nobodyKnows(w.driver.current.value!!, w.now()))
+        pass(1)
+        assertTrue(SosPlan.nobodyKnows(w.driver.current.value!!, w.now()))
+        w.radioOff = false
+        w.driver.radioBack()
+        pass(3)
+        assertFalse(SosPlan.nobodyKnows(w.driver.current.value!!, w.now()))
     }
 
     @Test fun `a full disk stops nothing`() = story { w ->

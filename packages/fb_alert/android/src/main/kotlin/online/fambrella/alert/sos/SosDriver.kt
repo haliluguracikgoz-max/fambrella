@@ -22,6 +22,7 @@ import online.fambrella.core.LocPoint
 import online.fambrella.core.OwnSos
 import online.fambrella.core.SosEnd
 import online.fambrella.core.SosKind
+import online.fambrella.core.text
 
 /** What an SOS needs from the phone. [PhoneWorld] is the real one, the tests play it. */
 internal interface SosWorld {
@@ -117,7 +118,7 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
             val before = record.value
             val running = before?.takeIf { !it.over }
             // The next one starts before the server has heard that the last one is over.
-            before?.ending?.takeIf { !it.told }?.let { scope.launch { attempt { world.tellEnd(before.id, it.reason) } } }
+            before?.ending?.takeIf { !it.told }?.let { scope.launch { attempt { world.tellEnd(before.shownId, it.reason) } } }
             val next = when {
                 running == null -> SosRecord(
                     id = id ?: UUID.randomUUID().toString(), kind = kind, askedAt = asked, began = world.now(),
@@ -131,13 +132,13 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
         }
         kick.trySend(Unit)
         look()
-        return started.id
+        return started.shownId
     }
 
     /** Ends the SOS with this id. One that is not from this phone is ended on the server alone. */
     fun end(id: String, reason: SosEnd) {
-        if (record.value?.id == id) {
-            change { SosPlan.ended(it, reason, world.time(), world.now()) }
+        if (record.value?.isCalled(id) == true) {
+            change(id) { SosPlan.ended(it, reason, world.time(), world.now()) }
         } else {
             scope.launch { attempt { world.tellEnd(id, reason) } }
         }
@@ -153,8 +154,9 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
     /** `sos.reach`. */
     fun reached(data: JsonObject) = change { SosPlan.reached(it, data, world.setup(), world.now()) }
 
-    /** The server says that it is over. */
-    fun endedRemotely(id: String) = change(id) { SosPlan.ended(it, SosEnd.Safe, world.time(), world.now(), remote = true) }
+    /** `sos.end` for the SOS of this phone: it is over, and somebody else said so. */
+    fun endedElsewhere(data: JsonObject) =
+        change { if (it.isCalled(data.text("sosId"))) SosPlan.endedElsewhere(it, data, world.setup(), world.time(), world.now()) else it }
 
     /** The configuration names another SOS than ours, or none. Whether ours is over, only the server can say. */
     fun doubted() = change { if (it.accepted != null && !it.over) it.copy(told = null) else it }
@@ -166,7 +168,10 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
     fun sentByHand(key: String) = change { SosPlan.result(it, key, Sms.State.Handed, world.now()) }
 
     /** Airplane mode is off, or a SIM is ready again. */
-    fun radioBack() = change { SosPlan.radioBack(it) }
+    fun radioBack() {
+        change { SosPlan.radioBack(it) }
+        wake()
+    }
 
     /** Something in the surroundings has changed: look whether there is something to do. */
     fun wake() {
@@ -200,7 +205,7 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
                 next.done -> synchronized(this) { if (record.value == next.record) set(null) }
                 next.tellEnd -> {
                     val reason = next.record.ending?.reason ?: SosEnd.Safe
-                    if (attempt { world.tellEnd(id, reason) } == null) delay(5000)
+                    if (attempt { world.tellEnd(next.record.shownId, reason) } == null) delay(5000)
                     else change(id) { it.copy(ending = it.ending?.copy(told = true)) }
                 }
                 next.tell -> {
@@ -266,7 +271,7 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
     private fun change(id: String? = null, how: (SosRecord) -> SosRecord) {
         synchronized(this) {
             val r = record.value ?: return
-            if (id != null && r.id != id) return
+            if (id != null && !r.isCalled(id)) return
             val changed = how(r)
             if (changed == r) return
             set(changed)

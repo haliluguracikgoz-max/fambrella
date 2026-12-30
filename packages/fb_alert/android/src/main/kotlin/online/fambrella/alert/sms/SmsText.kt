@@ -32,6 +32,8 @@ internal data class SmsWords(
     val safe: String,
     /** `{name}` */
     val mistake: String,
+    /** `{name}` and `{time}`; it ended, but not by the person. */
+    val unconfirmed: String,
     /** `HH:mm`, or `h:mm a` where the phone is set to twelve hours. */
     val clock: DateTimeFormatter,
 )
@@ -56,9 +58,9 @@ internal class SmsText(private val words: SmsWords, private val zone: ZoneId) {
         return if (remark == null) signed(message) else withNote(message, remark)
     }
 
-    /** It is over. Goes to those who got the first message. */
-    fun allClear(end: SosEnd, name: String, at: Instant): String {
-        val sentence = if (end == SosEnd.Mistake) words.mistake else words.safe
+    /** It is over. Goes to those who got the first message. Only the person can say that all is well. */
+    fun over(end: SosEnd, confirmed: Boolean, name: String, at: Instant): String {
+        val sentence = if (!confirmed) words.unconfirmed else if (end == SosEnd.Mistake) words.mistake else words.safe
         return signed(plain(sentence.fill("name" to short(name), "time" to clock(at))))
     }
 

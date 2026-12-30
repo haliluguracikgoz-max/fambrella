@@ -2,7 +2,6 @@ package online.fambrella.alert.sos
 
 import java.time.Duration
 import java.time.Instant
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -33,11 +32,8 @@ import online.fambrella.core.toIso
  * SOS can be taken up again at any point after the process was killed or the phone was restarted.
  */
 internal object SosPlan {
-    /** People the server could not reach get an SMS after this time, counted from the start. */
+    /** So long the server has to make somebody's phone ring. Then this phone writes to whoever does not know yet. */
     const val UNREACHED_MS = 20_000L
-
-    /** The server says after 10 s whom it has reached. So long nobody of the family gets an SMS it may not need. */
-    const val FIRST_REACH_MS = 13_000L
 
     /** Without a usable position the SMS waits this much longer for one, if the phone is just looking for it. */
     const val POINT_GRACE_MS = 7_000L
@@ -59,10 +55,11 @@ internal object SosPlan {
     const val PARTS_WINDOW_MS = 1_800_000L
 
     private const val TELL_SMS_MS = 10_000L
-    private const val CONFIRM_MS = 10_000L
+    private const val RING_MS = 10_000L
     private val STALE: Duration = Duration.ofMinutes(10)
     private val FRESH: Duration = Duration.ofSeconds(20)
     private val PAUSES_S = listOf(0, 5, 10, 20, 30, 45, 60)
+    private val ARRIVES = setOf(State.Sent, State.Delivered, State.Handed)
 
     /** The state of the phone that a decision depends on. */
     data class Around(
@@ -97,12 +94,16 @@ internal object SosPlan {
         var r = record.copy(sms = record.sms.map { settle(it, now, times) })
         r = if (r.over) farewell(r, now) else alarm(r, setup, around, now, times)
 
-        val waiting = r.sms.filter { it.state == State.Waiting && wanted(it, r, setup, now, times) }
+        val waiting = r.sms.filter { it.state == State.Waiting && wanted(it, r, setup) }
         val (send, byHand) = when {
-            !around.direct -> emptyList<Sms>() to waiting
+            // The SMS app on the screen would give a silent SOS away.
+            !around.direct -> emptyList<Sms>() to waiting.filter { r.loud }
             around.radioOff -> emptyList<Sms>() to emptyList()
             else -> waiting.filter { due(it, now, times) && fits(it, r, now, times) } to emptyList()
         }
+
+        val untilBadNews = UNREACHED_MS - (now - r.began)
+        if (!r.over && untilBadNews > 0) times += untilBadNews
 
         val busy = r.sms.any { it.state == State.Sending } || waiting.isNotEmpty()
         val gaveUp = r.ending != null && now - r.ending.since >= CLEAR_MS
@@ -120,35 +121,48 @@ internal object SosPlan {
 
     // Who gets a message
 
-    /** Messages for everybody who should hear from this phone, because the server cannot or could not tell them. */
+    /**
+     * The rules of `docs/api/device.md` "When the phone sends SMS". To everybody on the list when the server does not
+     * answer, refuses, has nobody to tell, or has made nobody's phone ring after 20 s. If somebody's phone rang, only to
+     * those it could not reach, and for a silent SOS to nobody: a message stays in the list of the phone.
+     */
     private fun alarm(r: SosRecord, setup: SosSetup, around: Around, now: Moment, times: MutableList<Long>): SosRecord {
         val age = now - r.began
         val what = if (r.loud) What.Loud else What.Silent
-        val allowed = setup.recipients(r.kind)
         val people = mutableListOf<Sms>()
         fun add(phone: String, name: String, memberId: String?) {
             people += Sms(phone, name, memberId ?: setup.member(phone)?.memberId, what, State.Waiting, now)
         }
 
-        if (r.accepted == null || r.alone) {
-            val wait = if (r.alone || r.refused) 0L else setup.serverTimeoutMs
+        if (!someoneKnows(r)) {
+            val wait = when {
+                r.alone || r.refused -> 0L
+                r.accepted == null -> setup.serverTimeoutMs
+                else -> UNREACHED_MS
+            }
             // A message without a place helps little: the phone gets a moment longer if it is about to find one.
             val old = r.point == null || Duration.between(r.point.at, r.askedAt) > STALE
             val left = wait + (if (old && around.locating) POINT_GRACE_MS else 0L) - age
-            if (left > 0) times += left else allowed.forEach { add(it.phone, it.name, null) }
-        }
-
-        if (r.accepted != null) {
+            if (left > 0) times += left else setup.recipients(r.kind).forEach { add(it.phone, it.name, null) }
+        } else if (r.loud) {
             val unreached = r.people.filter { it.reach == Reach.Unreached && Phones.usable(it.phone) }
-                // The server names only people who may know. For a silent SOS that is checked once more.
-                .filter { p -> r.loud || allowed.any { Phones.key(it.phone) == Phones.key(p.phone.orEmpty()) } }
-            if (unreached.isNotEmpty() && age < UNREACHED_MS) times += UNREACHED_MS - age
             if (age >= UNREACHED_MS) unreached.forEach { add(it.phone.orEmpty(), it.name, it.memberId) }
+            else if (unreached.isNotEmpty()) times += UNREACHED_MS - age
         }
 
         val known = r.sms.mapTo(mutableSetOf()) { it.key }
         return r.copy(sms = r.sms + people.filter { known.add(it.key) })
     }
+
+    /** Whether the phone of anybody in the family rang for it. */
+    fun someoneKnows(r: SosRecord): Boolean = r.people.any { it.reach >= Reach.Reached }
+
+    /**
+     * The bad news that has to be said plainly: the server has reached nobody, and no message has gone out either.
+     * [next] looks again when that may have changed.
+     */
+    fun nobodyKnows(r: SosRecord, now: Moment): Boolean =
+        now - r.began >= UNREACHED_MS && !someoneKnows(r) && r.sms.none { it.state in ARRIVES }
 
     /** Whoever got a message hears that it is over. What was not sent yet is dropped. */
     private fun farewell(r: SosRecord, now: Moment): SosRecord {
@@ -160,20 +174,13 @@ internal object SosPlan {
         return r.copy(sms = kept + clear.filter { known.add(it.key) })
     }
 
-    /** Whether a waiting message is still needed. The server may have told the person in the meantime. */
-    private fun wanted(sms: Sms, r: SosRecord, setup: SosSetup, now: Moment, times: MutableList<Long>): Boolean {
-        if (sms.what == What.Clear) return true
-        if (r.accepted == null || r.alone) return true
+    /** Whether a waiting message is still needed. The server may have made the person's phone ring in the meantime. */
+    private fun wanted(sms: Sms, r: SosRecord, setup: SosSetup): Boolean {
+        if (sms.what == What.Clear || !someoneKnows(r)) return true
+        if (!r.loud) return false
+        // Nobody else can tell somebody from outside the family.
         val memberId = sms.memberId ?: setup.member(sms.phone)?.memberId ?: return true
-        return when (r.people.firstOrNull { it.memberId == memberId }?.reach) {
-            null -> {
-                val since = now - r.accepted
-                if (since < FIRST_REACH_MS) times += FIRST_REACH_MS - since
-                since >= FIRST_REACH_MS
-            }
-            Reach.Unreached -> true
-            else -> false
-        }
+        return r.people.firstOrNull { it.memberId == memberId }?.reach == Reach.Unreached
     }
 
     // When a message goes out
@@ -247,7 +254,7 @@ internal object SosPlan {
 
     /** Who got an SMS, by name where there is one. */
     fun smsTo(r: SosRecord): List<String> =
-        r.sms.filter { it.what != What.Clear && (it.state == State.Sent || it.state == State.Delivered || it.state == State.Handed) }
+        r.sms.filter { it.what != What.Clear && it.state in ARRIVES }
             .distinctBy { Phones.key(it.phone) }
             .map { it.name.ifBlank { it.phone } }
 
@@ -257,7 +264,8 @@ internal object SosPlan {
     fun louder(r: SosRecord, at: Instant, now: Moment): SosRecord = when {
         r.loud || r.over -> r
         else -> r.copy(
-            kind = SosKind.Sos, askedAt = at, began = now, accepted = null, refused = false, alone = false, people = emptyList(),
+            kind = SosKind.Sos, askedAt = at, began = now, accepted = null, refused = false, alone = false,
+            people = emptyList(),
             sms = r.sms.filter { it.state != State.Waiting },
         )
     }
@@ -272,31 +280,29 @@ internal object SosPlan {
 
     /** The answer to the call that starts it: one entry for every family of the person. */
     fun answered(r: SosRecord, answer: JsonElement?, setup: SosSetup, at: Instant, now: Moment): SosRecord {
-        val families = when (answer) {
-            is JsonArray -> answer.filterIsInstance<JsonObject>()
-            is JsonObject -> listOf(answer)
-            else -> emptyList()
-        }
+        val families = (answer as? JsonObject)?.objects("items").orEmpty()
         // An answer to the silent call says nothing about the loud one that follows it.
         val silent = families.isNotEmpty() && families.all { it.text("kind") == SosKind.Silent.id }
         if (r.over || r.told?.kind != r.kind || silent && r.loud) return r
-        if (families.isNotEmpty() && families.all { it.text("endedAt") != null }) return ended(r, SosEnd.Safe, at, now, remote = true)
+        if (families.isNotEmpty() && families.all { it.text("endedAt") != null }) return endedElsewhere(r, families.last(), setup, at, now)
 
         val responses = families.flatMap { it.objects("responses") }
-        // Right after the start nobody can have confirmed yet; that only means something a little later.
-        val tooEarly = r.accepted == null || now - r.accepted < CONFIRM_MS
+        // Right after the start no phone can have rung yet; that only means something a little later.
+        val tooEarly = r.accepted == null || now - r.accepted < RING_MS
         val people = responses.mapNotNull { response ->
             val id = response.text("memberId") ?: return@mapNotNull null
             val reach = when {
                 response.text("comingAt") != null -> Reach.Coming
                 response.text("seenAt") != null -> Reach.Seen
-                response.bool("delivered") == true -> Reach.Reached
+                response.bool("reached") == true -> Reach.Reached
                 tooEarly -> return@mapNotNull null
                 else -> Reach.Unreached
             }
             SosRecord.Person(id, setup.name(id), setup.phone(id), reach)
         }
         return r.copy(
+            // The emergency may have begun on another device of the person. Then it keeps the name it has there.
+            serverId = families.firstNotNullOfOrNull { it.text("id") }?.takeIf { it != r.id } ?: r.serverId,
             accepted = r.accepted ?: now,
             refused = false,
             alone = families.isNotEmpty() && responses.isEmpty(),
@@ -309,7 +315,7 @@ internal object SosPlan {
 
     /** The data of `sos.reach`: who knows by now. */
     fun reached(r: SosRecord, data: JsonObject, setup: SosSetup, now: Moment): SosRecord {
-        if (data.text("sosId") != r.id || r.over) return r
+        if (!r.isCalled(data.text("sosId")) || r.over) return r
         fun people(key: String, reach: Reach) =
             data.texts(key).map { SosRecord.Person(it, setup.name(it), setup.phone(it), reach) }
         val unreached = data.objects("unreached").mapNotNull { p ->
@@ -340,9 +346,20 @@ internal object SosPlan {
     fun radioBack(r: SosRecord): SosRecord =
         r.copy(sms = r.sms.map { if (it.state == State.Waiting) it.copy(tries = 0) else it })
 
-    /** It is over. [remote]: the server knows, because it told us. */
-    fun ended(r: SosRecord, reason: SosEnd, at: Instant, now: Moment, remote: Boolean = false): SosRecord =
-        if (r.over) r else r.copy(ending = SosRecord.Ending(reason, at, now, told = remote))
+    /** The person has ended it on this phone. */
+    fun ended(r: SosRecord, reason: SosEnd, at: Instant, now: Moment): SosRecord =
+        if (r.over) r else r.copy(ending = SosRecord.Ending(reason, at, now, confirmed = true, told = false))
+
+    /**
+     * The server says that it is over; [said] holds `reason` and `endedBy`. Unless it was the person on another device,
+     * nobody may read that all is well: somebody else has ended it, or the time was up.
+     */
+    fun endedElsewhere(r: SosRecord, said: JsonObject, setup: SosSetup, at: Instant, now: Moment): SosRecord {
+        if (r.over) return r
+        val reason = SosEnd.entries.firstOrNull { it.id == said.text("reason") }
+        val confirmed = reason != null && said.text("endedBy") in setup.myIds
+        return r.copy(ending = SosRecord.Ending(reason ?: SosEnd.Safe, at, now, confirmed, told = true))
+    }
 
     private fun change(r: SosRecord, key: String, how: (Sms) -> Sms) =
         r.copy(sms = r.sms.map { if (it.key == key) how(it) else it })
