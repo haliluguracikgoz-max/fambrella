@@ -7,16 +7,17 @@ Used by native code with the device token. Everything here works while the app i
 | Call | Body | Answer |
 |---|---|---|
 | `GET /device/config` | - | `DeviceConfig` |
-| `POST /device/heartbeat` | `{at, battery: {pct, charging}, lastActivityAt, ringer, protection: {<guard>: boolean}, configVersion}` | `{configVersion, live, envelopes}` |
+| `POST /device/heartbeat` | `{at, battery: {pct, charging}, lastActivityAt, ringer, protection: {<guard>: 'ok'\|'missing'\|'unavailable'}, configVersion}` | `{configVersion, live, envelopes}` |
 | `POST /device/locations` | `{points: LocPoint[] (max 200), battery}` | `{configVersion, live, envelopes}` |
-| `POST /device/geofence` | `{events: [{placeId, kind: 'enter'|'exit', at, point}]}` | 204 |
+| `POST /device/geofence` | `{events: [{placeId, kind: 'enter'\|'exit', at, point}]}` | 204 |
 | `POST /device/power-off` | `{at, battery}` | 204 |
-| `POST /device/activity` | `{at, kind: 'unlock'|'steps'|'motion'|'app'|'answer'}` | 204 |
-| `POST /device/sos` | `{id, kind: 'sos'|'silent'|'crash', at, point, note, smsSentTo: string[]}` | `Sos` in every family of the user; sent again with the same id it only adds what is new |
-| `POST /device/sos/:id/end` | `{reason: 'safe'|'mistake'}` | 204 |
-| `POST /device/ok` | `{at}` | sends "İyiyim", answers open questions |
-| `POST /device/actions` | `{token, at, input?}` | `{ok: true, message?}`; repeating is harmless |
-| `POST /device/receipts` | `{items: [{id, state: 'delivered'|'shown'|'ringing'|'answered'|'failed', at}]}` | 204 |
+| `POST /device/activity` | `{at, kind: 'unlock'\|'steps'\|'motion'\|'app'\|'answer'}` | 204 |
+| `POST /device/sos` | `{id, kind: 'sos'\|'silent'\|'crash', at, point: LocPoint\|null, note: string\|null, smsSentTo: string[]}` | `[Sos]`, one for every family of the user, all with this id; sent again with the same id it only adds what is new. `kind: 'sos'` after `silent` makes it loud: everybody is alerted anew. Loud never becomes silent. When `responses` is empty everywhere there is nobody the server could tell: the phone sends the SMS at once |
+| `POST /device/sos/:id/end` | `{reason: 'safe'\|'mistake'}` | 204 |
+| `POST /device/ok` | `{at}` | sends "İyiyim" to every family of the user, answers open questions |
+| `POST /device/checkins` | `{id, memberIds}` | asks "Nasılsın?", for the watch; `[Checkin]` |
+| `POST /device/actions` | `{token, at, input?}` | `{ok: true, message?}`; repeating is harmless; 410 `gone` when it is too late. A token only works from a device of the person it was made for |
+| `POST /device/receipts` | `{items: [{id, state: 'delivered'\|'shown'\|'ringing'\|'answered'\|'failed', at}]}` | 204 |
 | `GET /device/ws` | WebSocket, same header | the link, see below |
 | `GET /device/envelopes` | - | `{items: Envelope[]}`, everything not confirmed yet; for the moments when the link cannot be opened. For the same reason the answers to `heartbeat` and `locations` over HTTP carry up to 20 waiting `envelopes` |
 
@@ -27,17 +28,24 @@ LocPoint = { at, lat, lng, accuracy, speed: number|null, heading: number|null, a
 DeviceConfig = {
   version: number, serverTime, lang,
   owner: { userId, displayName, families: [{ familyId, familyName, memberId, role, simpleMode }] },
-  tracking: { enabled: boolean, viewerCount: number, movingIntervalSec: 45, movingDistanceM: 75, stillHeartbeatMin: 15,
+  tracking: { enabled: boolean, movingIntervalSec: 45, movingDistanceM: 75, stillHeartbeatMin: 15,
+              viewerCount: number,        // people who can see the position now, also approximately or through a trip, a timer
+                                          // or an SOS; a silent SOS does not change it
               live: { until, intervalSec } | null },
   geofences: [{ placeId, lat, lng, radiusM }],
   inactivity: { enabled: boolean },
   crash: { enabled: boolean, sensitivity: 'low'|'normal'|'high', countdownSec: 30 },
   battery: { alertPct: 15 },
-  sos: { activeId: string|null, holdMs: 2000, serverTimeoutMs: 8000, smsRecipients: [{ name, phone }] },
+  sos: { activeId: string|null, holdMs: 2000, serverTimeoutMs: 8000,
+         smsRecipients: [{ name, phone }],         // family and emergency contacts, every number once
+         silentSmsRecipients: [{ name, phone }] }, // for a silent SOS: the same without those the person left out
   healthCard: HealthCard | null,          // only what the person allows on the lock screen
   reminders: Reminder[],                  // the next 7 days, at most 100
   summary: Summary                        // for widget and watch
 }
+
+HealthCard = { name, birthDate, bloodType, allergies: string[], conditions: string[], notes,
+               medicines: [{ name, dose }], contacts: [{ name, phone, relation }] }
 
 Reminder = { id, at, kind: 'dose'|'event'|'mood'|'timer', title, body, channel, link, tag, sound: 'soft'|'urgent', repeatEveryMin: number|null, expiresAt, actions: Action[] }
 
@@ -45,17 +53,25 @@ Summary = {
   updatedAt, familyId, familyName, meId,
   members: [{ memberId, name, colorIndex, photoUrl, state: 'ok'|'low_battery'|'unreachable'|'off'|'sos'|'hidden',
               placeName, since, lastSeenAt, battery: { pct, charging } | null, phone }],
-  question: { checkinId, fromName, askedAt, okToken, helpToken } | null,
+              // placeName and since only if exactly visible; 'sos' only for those who may know of it
+  question: { checkinId, fromMemberId: string|null, fromName, askedAt, okToken, helpToken } | null,
+              // from: who asked first; fromMemberId is null for an automatic question
   sos: [{ sosId, memberId, name, kind, startedAt }],
   nextDose: { doseId, title, at, takenToken } | null
 }
 ```
 
+**Which device.** On a device that is not the main one (`docs/api/core.md` "Me"), `tracking`, `inactivity` and `crash` are off and `geofences` is empty; everything else is the same. An SOS is the exception: while it runs, the device it was started on sends the positions and gets `live` and `sos.reach`. What the person answers on one device ends it on the others: `siren.stop`, or `cancel` with the tag.
+
+**Which family.** The settings hang on the member, a device has only one of each. The more careful one wins: on if it is on in any family, the higher `alertPct`, the higher `sensitivity`. `healthCard` is the one with `showOnLockScreen` that was changed last, `summary` the family joined first.
+
+**Clock.** Times from a phone that lie more than 2 minutes ahead of the server count as now. Otherwise one phone with a wrong clock would pin its person to the map.
+
 **Calls arrive at least once.** The phone queues what must not be lost and sends it again until it has an answer, over the link or over HTTP, so every call can come twice. `ok`, `power-off` and `activity` are the same call when `at` is the same, `geofence` with `at` and `placeId`, a position with its `at`; the others carry an id or a token. Only a 4xx with our error body ends a queued call. Any other answer, such as the host's own 404 page while the server restarts, is tried again.
 
 **Changing the configuration.** The version goes up only when something in it really changed. Changes that matter now (tracking, live, geofences, SOS, reminders, a question, a person's `state`) are announced with `config.changed`. When only place, battery or age in `summary` changed, the version goes up at most every 10 minutes and is not announced; the phone sees it with its next sign of life. Otherwise every step of one person would make every phone of the family fetch everything.
 
-**Reminders.** One stays in `reminders` until it is answered or expired. One that disappears is cancelled on the phone, with its repetitions.
+**Reminders.** A safety timer has two of them, for the warning 2 minutes before the end and for the end itself (`urgent`, with the tag of `timer.due`), so that both ring without internet. One stays in `reminders` until it is answered or expired. One that disappears is cancelled on the phone, with its repetitions.
 
 **Pictures.** `photoUrl` of our own API must also answer to the device token, because native code loads it without a user session.
 
@@ -102,36 +118,40 @@ Envelope = {
   data: object
 }
 Action = { id, label, kind: 'server', token, input?: 'text' } | { id, label, kind: 'link', link } | { id, label, kind: 'dial', phone }
+       | { id, label, kind: 'snooze', minutes }   // the phone reminds again by itself, the server does not hear about it
 ```
 
 Texts arrive ready in the receiver's language. Native code shows `notify` as it is and only knows these types in particular:
 
 | Type | Data | What the phone does |
 |---|---|---|
-| `siren.start` | `{sirenId, fromName, message, ringSec, answerToken}` | siren at full volume, full-screen card, receipts `ringing` and `answered` |
+| `siren.start` | `{sirenId, round: 1..3, fromName, message, ringSec, answerToken}` | siren at full volume, full-screen card, receipts `ringing` and `answered`. The server sends it again 2 and 4 minutes later to whoever has not answered. The receipt `answered` and the token count as the same answer |
 | `siren.stop` | `{sirenId}` | stop |
-| `sos.start` | `{sosId, name, phone, kind, point, startedAt, comingToken, seenToken}` | SOS sound, full-screen card with map, call, "Geliyorum", emergency number |
+| `sos.start` | `{sosId, name, phone, kind, point, place: string\|null, startedAt, comingToken, seenToken}` | SOS sound, full-screen card with map, call, "Geliyorum", emergency number. For `silent`: `phone` is null, no call button, first of all "arama, mesaj atma" |
 | `sos.update`, `sos.end` | `{sosId, point}` / `{sosId, reason}` | update or close the card |
-| `sos.reach` | `{sosId, reached: memberId[], coming: memberId[], unreached: [{memberId, name, phone}]}` | only to the phone in danger, first after 10 s, then on every change: show who knows; after 20 s send the SOS SMS to the unreached ones who have a phone number |
+| `sos.reach` | `{sosId, reached: memberId[], seen: memberId[], coming: memberId[], unreached: [{memberId, name, phone}]}` | only to the phone in danger, first after 10 s, then on every change: show who knows; after 20 s send the SOS SMS to the unreached ones who have a phone number. During a silent SOS it lists only the people who were meant to get it |
 | `checkin.ask` | `{checkinId, level: 1..2, okToken, helpToken}` | level 2 uses the alarm channel and full screen |
 | `timer.due` | `{timerId, okToken, graceSec}` | loud reminder until answered |
+| `timer.alert` | `{timerId, memberId, name, phone, point, place, startedAt}` | to the chosen people when nobody answered: critical, with map and call |
 | `config.changed` | `{version}` | fetch the configuration (a `call` over the link) |
 | `live.start`, `live.end` | `{until, intervalSec}` | change the reporting pace |
 | `cancel` | `{tag}` | remove a notification |
 
-Everything else is an ordinary notification.
+**Critical.** Any other envelope with `priority: 'critical'` rings like an SOS and fills the screen, with a card made of `notify`; "Yardım lazım" to the close contacts is one. Everything else is an ordinary notification. Critical are only `siren.start`, `sos.start`, "Yardım lazım", `timer.alert`, and for the person's own phone `timer.due` and `checkin.ask` level 2. Steps 3 and 4 of an unanswered question are `high`.
+
+**During a silent SOS** the devices of the person get only `config.changed`, `live.start`, `live.end`, `sos.reach` and `cancel`, all without `notify`. Everything else waits until it is over, also on their other devices. Their own `summary` and `state` say nothing about it; only `sos.activeId` does.
 
 Notification channels: `sos`, `siren`, `checkin`, `safety`, `arrivals`, `meds`, `chat`, `calendar`, `lists`, `mood`, `family`, `service` (ongoing), `health` (lock-screen card).
 
 ## Links
 
-`fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id`, `/member/:id/history`, `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/i/:code`.
+`fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id`, `/member/:id/history`, `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/i/:code`.
 
 ## Watch link
 
 The watch talks only to the phone, through the Wear Data Layer. The phone side (`fb_wear`) answers without the Flutter app.
 
 - Data item `/summary`: the `Summary` above plus `{lang, emergencyNumber}`, updated whenever it changes.
-- Messages watch → phone: `/refresh`, `/ok`, `/ask {memberId}`, `/answer {token}`, `/sos/start {id, kind, at}`, `/sos/end {id, reason}`, `/siren/answer {token}`, `/open {link}`. Each is answered with `/result {requestId, ok, message}`.
+- Messages watch → phone: `/refresh`, `/ok`, `/ask {memberId}`, `/answer {token}`, `/sos/start {id, kind, at}`, `/sos/end {id, reason}`, `/siren/answer {token}`, `/open {link}`. Each is answered with `/result {requestId, ok, message}`. `/ask` becomes `POST /device/checkins`.
 - Messages phone → watch: `/alert` with the envelope for `siren.start`, `sos.start`, `sos.end`, `checkin.ask`, `timer.due`, and `/alert/end {tag}`.
 - Capabilities: `fambrella_phone`, `fambrella_watch`.

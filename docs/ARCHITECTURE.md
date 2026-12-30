@@ -23,10 +23,10 @@
 
 ## The two identities
 
-- **User session** (screens): 30-minute access token (JWT) and a rotating refresh token. Used by Dart only.
+- **User session** (screens): 30-minute access token (JWT) and a rotating refresh token. The previous one works until the new one was used once, so that a lost answer signs nobody out. Used by Dart only.
 - **Device token** (background): long, random, stored hashed on the server, tied to one device and one user, revocable, valid only for `/v1/device/*`. Used by native code only, so background work never races with the screens over refresh tokens.
 
-A user belongs to one or more families through a *member* record. Almost everything hangs on the member, except location points, device state and the health of the phone, which belong to the user's device.
+A user belongs to one or more families through a *member* record. Almost everything hangs on the member, except location points, device state and the health of the phone, which belong to the user's device. With several devices the *main* one counts for position, battery, phone-off, unreachable and inactivity; alerts go to all of them.
 
 ## How a message reaches a phone
 
@@ -36,7 +36,9 @@ We use no outside push service. Every signed-in phone keeps **one permanent conn
 
 **Staying connected.** The server sends the keep-alive, so that a sleeping phone is woken by the network and not by its own clock. The phone finds the longest interval each network allows (4 to 10 minutes) and notices by an alarm when the server has gone quiet. It reconnects at once when the network changes, the screen turns on, the phone moves, starts or is updated, and at the latest every 15 minutes. Permission to run without battery limits is therefore part of setting up the app and the first line of "Koruma durumu".
 
-**Being honest about it.** The server always knows whether a phone answers right now. A siren or an SOS that a phone does not confirm within 10 seconds is shown as "ulaşılamıyor" to the person who needs to know, and the phone in danger sends an SMS to family members who could not be reached.
+**What rings.** Every envelope with `priority: 'critical'` sounds and fills the screen, whatever its type. Everything else obeys the phone.
+
+**Being honest about it.** The server always knows whether a phone answers right now. A person counts as reached as soon as one of their devices has confirmed. A siren or an SOS that a phone does not confirm within 10 seconds is shown as "ulaşılamıyor" to the person who needs to know, and the phone in danger sends an SMS to family members who could not be reached.
 
 **iOS later.** Apple does not let an app keep such a connection. There our server will talk directly to Apple's own push service with the same envelopes; still no Firebase.
 
@@ -85,8 +87,9 @@ export interface Ctx {
 ```
 
 - **Jobs** live in one table, picked up every 2 seconds with `FOR UPDATE SKIP LOCKED`, run at least once, so handlers must be safe to repeat.
-- **Visibility** is decided in one place: `access.locationView(viewerMember, subjectMember, now)` returns `precise`, `approximate` or `none` from the pair's shares and active grants. Locations, feed, places, history, trips and the summary all ask it.
-- **Approximate** points are computed on the server from a fixed grid of about 1.5 km with a per-pair secret offset. The precise point never leaves the server for that viewer.
+- **Visibility** is decided in one place: `access.locationView(viewerMember, subjectMember, now)` returns `precise`, `approximate` or `none` from the pair's shares and active grants. Locations, feed, places, history, trips and the summary all ask it. Arrivals, departures and the names of places need `precise`.
+- **Who may know of an SOS** is decided there too, because a silent one can leave out a member of the family (`docs/api/features.md` "Silent SOS"). Everything that could betray it asks first: envelopes, e-mail, live messages, feed, presence, summary, positions, history and the answers to sirens and questions.
+- **Approximate** points are computed on the server from a fixed grid of about 1.5 km with a secret offset per person located. Everybody who sees this person approximately gets the same circle: with one offset per viewer, two of them could lay their circles over each other. The precise point never leaves the server for these viewers.
 - One server process. Connections are held in memory; a restart only makes clients reconnect.
 
 ## App structure
@@ -105,7 +108,8 @@ app/lib/
 
 - TLS everywhere, tokens in the Android Keystore, database reachable only inside Railway.
 - Codes and tokens are stored hashed. Sign-in codes: 10 minutes, 5 tries, per-address and per-IP limits, same answer whether or not the address is known.
-- Positions carry the list of members allowed to see them at the time they were recorded, so history never shows a time when sharing was off.
+- Positions carry the list of members allowed to see them at the time they were recorded, so neither history nor the current position ever shows a time when sharing was off. Feed entries carry such a list too.
+- Signing out, removing a device and deleting the account end the access token and all connections at once. Leaving a family does the same for everything of that family.
 - Retention: positions 48 h (free) or 30 days (paid), voice messages 90 days, feed 90 days, expired codes and jobs daily.
 - The log never contains positions, messages, health data, tokens or e-mail addresses.
 
@@ -117,4 +121,4 @@ app/lib/
 | tests | in process | a fresh database per test file on the same local server |
 | production | Railway `api` | Railway PostgreSQL |
 
-With `APP_ENV=development` sign-in codes are written to the log instead of being mailed when no Resend key is set. Production refuses to start in that mode.
+With `APP_ENV=development` mails are kept in memory instead of being sent when no Resend key is set, and `/v1/dev/*` offers what tests need: read these mails, move the clock, switch the plan (`docs/api/core.md` "Development only"). Codes and addresses are not logged in any environment. Production refuses to start in that mode.

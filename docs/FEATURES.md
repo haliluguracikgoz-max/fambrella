@@ -2,99 +2,103 @@
 
 Numbers follow the owner's list. This is the acceptance checklist for Android and later for iOS. Defaults are in **bold**; settings are per member unless noted.
 
-**Signing in.** The person types an e-mail address, Resend sends a six-digit code, they type the code and are in. There is no password and no other way to sign in. The code lives 10 minutes, five tries, a new one can be asked for after 60 seconds. The phone stays signed in until the person signs out or an admin removes the device.
+**Signing in.** The person types an e-mail address, Resend sends a six-digit code, they type the code and are in. There is no password and no other way to sign in. The code lives 10 minutes, five tries, a new one can be asked for after 60 seconds. The phone stays signed in until the person signs out or removes the device from the list of their devices.
 
-**Words used below.** *Visible*: both people share with each other. *Close contacts*: the ordered members who hear first when something is wrong with a person (default: the family's owner; for the owner, the first adult). *Critical*: sound and full-screen even when the phone is silent or on Do Not Disturb.
+**Words used below.** *Visible*: both people share with each other. *Exactly visible*: visible, and the person shares the exact position with the one who looks. *Close contacts*: the ordered members who hear first when something is wrong with a person (default: the family's owner; for the owner, the first adult). *Critical*: sound and full-screen even when the phone is silent or on Do Not Disturb. This is kept for SOS, siren, "Yardım lazım" and the alert of a safety timer, and on the person's own phone for the louder question and the timer that has run out.
+
+**Several devices.** One is the *main device*: the phone the person signed in on last, a tablet only when they have no phone; they can choose another one. Position, battery, phone-off, unreachable and inactivity come from it alone, except that during an SOS the position comes from the device it was started on. Alerts, questions and sirens go to all devices of the person, and an answer on one ends them on the others. When the main device changes, every device of the person names the new one ("Konumun artık Pixel 9 telefonundan paylaşılıyor") and opens the list of devices, so that nobody signs in unnoticed.
 
 ## 1. Live location, mutual and per person
 - Every pair of members has its own switch. A and B see each other only while both directions are on. Switching mine off for B also hides B from me, and the app says so before I confirm.
-- B sees "Ayşe konumunu kapattı" on Ayşe's row. No push is sent for switching off.
+- B sees "Ayşe konumunu kapattı" on Ayşe's row. No push is sent for switching off. What was recorded while sharing was off stays hidden, also when it is on again.
 - While someone looks at the map, the phones they see report every **5 to 10 s**. Otherwise a phone reports while moving (about every 45 s or 75 m) and sends a sign of life every **15 min** when still.
 - Positions older than 5 minutes show their age. When a phone has been silent for 30 minutes the row says when it was last seen.
-- For a member with the role *child*, an admin can lock sharing on. The child always sees that it is locked and by whom. Nothing is ever hidden from the person being located: an ongoing notification says that location is shared and with how many people.
+- For a member with the role *child*, an admin can lock sharing on: exact and with the whole family, until an admin unlocks it or the role changes. The child always sees that it is locked and by whom. Nothing is ever hidden from the person being located: an ongoing notification says that location is shared and with how many people, counting everybody who can see the position now, also approximately or for the length of a trip.
 
 ## 2. Medication
 - A medicine has a name, dose text, times of day, days (daily, chosen weekdays, or every N days), start and optional end, note, and how many units are left and used per dose.
-- The phone reminds on time even without internet, with **Aldım / Ertele (10 dk) / Atla** in the notification.
-- A dose not answered **30 min** after its time is *missed*: the person's close contacts are told once, with the medicine's name and time. If it is taken later, they are told that too.
+- The phone reminds on time even without internet, with **Aldım / Ertele (10 dk) / Atla** in the notification. "Ertele" happens on the phone alone and does not move the 30 minutes below.
+- A dose not answered **30 min** after its time is *missed*: the person's close contacts are told once, with the medicine's name and time. If it is taken later, it counts as *late* and they are told that too.
 - Taking a dose lowers the stock. When the stock covers **5 days** or less, the person and the close contacts are reminded once per box, and again when it covers 1 day. "Kutu yenilendi" adds units.
-- The person, admins and caregivers can edit. History shows taken, late, skipped and missed per day.
+- The person, admins and caregivers can edit, the close contacts can look. History shows taken, late, skipped and missed per day.
 
 ## 3. Siren
 - Any adult can sound a siren on another member's phone, or on all, with a short message. It plays on the alarm channel at full volume, ignores silent mode and Do Not Disturb, vibrates and flashes the screen, and shows a full-screen card with who and why.
-- It stops when the person answers (**Buradayım**), when the sender stops it, or after **60 s**; it then repeats twice at one-minute gaps if nobody answered. The sender sees *ulaştı*, *çalıyor*, *yanıtlandı* or *ulaşılamadı* within 10 s, and in the last case is offered a call or an SMS instead. A siren that could not be delivered still rings if the phone comes back within 10 minutes.
+- It stops when the person answers (**Buradayım**), when the sender stops it, or after **60 s**; whoever has not answered is rung twice more, 2 and 4 minutes after the first time. With several people, one answer does not silence the others. The sender sees *ulaştı*, *çalıyor*, *yanıtlandı* or *ulaşılamadı* within 10 s, and in the last case is offered a call or an SMS instead. A siren that could not be delivered still rings if the phone comes back within 10 minutes.
 - Each person chooses who may do this: **everyone in the family**, close contacts, or nobody. Limit: 5 sirens an hour per sender and target.
 
 ## 4. Chat
 - One family conversation and private ones between two members. Text, voice messages up to **2 min** (hold to record, slide to cancel, play at 1x, 1.5x, 2x, waveform), and one-tap quick replies the person can edit.
 - Defaults: "Yoldayım", "Geldim", "5 dakikaya oradayım", "Seni arayacağım", "Tamam", "Şu an müsait değilim".
-- Works offline: messages wait and send themselves once. Shows sent, delivered, read. A sender can delete their message for everyone.
+- Works offline: messages wait and send themselves once. Shows sent, delivered, read. A sender can delete their message for everyone. Somebody who joins later does not see what was written before.
 
 ## 5. Emergency button
 - Press and hold for **2 s**. The ring fills, the phone vibrates, releasing early cancels. Then the SOS is live at once: every family member gets a critical alert with name, place, map, **Geliyorum**, **Ara** and the local emergency number.
 - While an SOS is live, the person's precise position goes to the whole family every 5 to 10 s, whatever the sharing switches say, and the person sees who has seen it and who is coming.
 - The 112 shortcut opens the dialler with the emergency number of the country the phone is in (**112** where unknown).
 - The person ends it with "Güvendeyim" (or "Yanlışlıkla bastım"); an admin can end it too. Everyone is told how it ended.
-- If the family has verified e-mail addresses, they also get an e-mail.
+- If the family has verified e-mail addresses, they also get an e-mail; the person in danger never does.
+- Afterwards the position and track of that time stay readable for those who could see them, like history. Nothing new is added.
 
 ## 6. Inactivity
-- Off until switched on for a member. No sign of activity (unlocking, steps, movement, using the app) for **4 h** between **09:00 and 22:00** starts an escalation:
+- Off until switched on for a member. No sign of activity (unlocking, steps, movement, using the app) for **4 h** between **09:00 and 22:00** starts an escalation. Only the time between these hours counts, so the first question comes at 13:00 at the earliest:
   1. the person is asked "İyi misin?", again after 5 min with a louder sound;
-  2. **10 min** without an answer: the close contacts;
-  3. **10 more min**: the whole family.
-- Any activity or answer ends it and tells whoever was already alerted. A phone without connection is reported as "telefonuna ulaşılamıyor", never as "hareketsiz".
+  2. **10 min** after the first question without an answer: the close contacts;
+  3. **20 min** after it: the whole family.
+- Any activity or answer ends it and tells whoever was already alerted. A phone without connection is reported as "telefonuna ulaşılamıyor", never as "hareketsiz": while it cannot be reached no question starts (10 applies), and when it is lost during a question the others are told exactly that.
 
 ## 7. "Nasılsın?" and "İyiyim"
 - One tap asks a person or everyone. They answer **İyiyim** or **Yardım lazım** from the notification, the lock screen, the widget, the watch or the app.
-- No answer: the question runs through the same steps as 6.
+- No answer: the question runs through the same steps as 6. Only an answer ends it; using the phone is none. When two people ask the same person it is one question, and both get the answer.
 - **Yardım lazım** alerts the close contacts at once, critically, and offers to start an SOS.
 - Anyone can also send "İyiyim" to the family without being asked.
 
 ## 8. Arrivals and departures
 - Places (home, school, work, other) have a name, a point and a radius (**150 m**, 100 to 1000). Everyone chooses for themselves whose arrival and departure at which place they want to hear about.
-- Told within 2 minutes in normal conditions. Jitter at the edge does not cause repeats: leaving needs a clear distance or two fixes in a row. Only visible people can be followed.
+- Told within 2 minutes in normal conditions. Jitter at the edge does not cause repeats: leaving needs a clear distance or two fixes in a row. Only exactly visible people can be followed, because an arrival gives the exact position away.
 
 ## 9. Location history
 - A day as a line on the map plus a list: stays (place, from, to) and moves (distance, duration, way of moving).
 - Free plan: today and yesterday, kept 48 h. Paid plan ("Fambrella Plus"): 30 days. The server enforces it.
-- You only see the parts of the day during which the person was sharing with you.
+- You only see the parts of the day during which the person was sharing the exact position with you. These stay visible when they switch it off later.
 
 ## 10. Low battery and phone off
-- At **15 %** while not charging the close contacts are told, once per discharge. When the phone is switched off they are told with the last battery level and place.
-- When nothing has been heard for **45 min** the person shows as unreachable; close contacts are told if they asked for that.
+- At **15 %** while not charging the close contacts are told, once per discharge. When the phone is switched off they are told with the last battery level and, if they may see it, the place.
+- When nothing has been heard for **45 min** the person shows as unreachable; the close contacts are told if that is switched on for this person (**off**).
 
 ## 11. Approximate or timed sharing
-- Per person: exact, approximate or off. Approximate shows a circle of about 1.5 km that does not move with small changes, so the true point cannot be worked out.
+- Per person: exact, approximate or off. Approximate shows a circle of about 1.5 km that does not move with small changes and is the same for everybody who sees it, so the true point cannot be worked out, not even by comparing.
 - Any of the three can be set for a while: 1 hour, 4 hours, until tonight, or a chosen time, and returns by itself to the earlier setting.
 
 ## 12. Trips
 - Choose a destination (a place or a point), who follows, and optionally an arrival time. Followers see the position, remaining distance and expected time, whatever the usual sharing setting, until the trip ends.
-- On arrival the followers are told automatically and the trip ends. If the person is **15 min** later than expected they are asked if they are OK, which runs through 6.
+- On arrival the followers are told automatically and the trip ends. If the person is **15 min** later than the chosen arrival time, or without one than the time expected at the start, they are asked if they are OK, which runs through 6 and ends when they answer or arrive.
 
 ## 13. Safety timer
-- Set a time (15, 30, 60 min or any), a note, and whom to alert. A warning comes 2 min before the end.
-- If "İyiyim" is not pressed when the time is up, a loud reminder runs for **2 min**; then the chosen people get a critical alert with the live position. The server keeps the time, so it works even if the phone is off, in which case the last known position is sent.
+- Set a time (15, 30, 60 min or any), a note, and whom to alert. A warning comes 2 min before the end, also without internet.
+- If "İyiyim" is not pressed when the time is up, a loud reminder runs for **2 min**; then the chosen people get a critical alert with the live position. The server keeps the time, so it works even if the phone is off, in which case the last known position is sent. "İyiyim" still ends it afterwards, and those who were alerted are told.
 
 ## 14. Car crash detection
 - On only while driving. A strong impact followed by a sudden stop opens a full-screen **30 s** countdown with siren: "İyiyim" or "Yardım çağır". No answer starts an SOS of kind *crash*, with SMS if there is no internet.
 - Off by default, explained honestly: it can miss a crash and can be wrong.
 
 ## 15. Silent SOS
-- Starts from the emergency sheet, a quick-settings tile, the widget, the watch, or holding the app icon. The phone of the person in danger makes no sound, no vibration and shows nothing that gives it away. The family sees "Sessiz SOS: arama, mesaj atma" and only then the position.
+- Starts from the emergency sheet, a quick-settings tile, the widget, the watch, or holding the app icon. The phone of the person in danger makes no sound, no vibration and shows nothing that gives it away. Until it is over nothing that makes a sound reaches this phone, and its ongoing notification stays as it was. The family sees "Sessiz SOS: arama, mesaj atma" and only then the position.
+- The danger can come from somebody in the family. So everyone can choose who gets their silent SOS: **the whole family** or chosen people; emergency contacts from outside the family are included unless taken off. Only the person can see or change this choice, no admin can, and nothing hints that there is one. Whoever was left out finds no trace of the SOS; whoever gets it sees who else did. A loud SOS always goes to everyone.
 
 ## 16. Health card on the lock screen
 - Blood type, allergies, conditions, medicines (from 2, if allowed), notes and emergency contacts with a call button. Readable without unlocking, from an entry on the lock screen. The person chooses whether it is shown there and what is on it. Works offline.
 
 ## 17. SOS by SMS
-- If the SOS cannot reach the server within **8 s**, the phone sends an SMS with name, time and a map link to the emergency contacts and family phone numbers stored on the phone, then keeps trying the internet too. The person sees which messages were sent. The same for a crash.
+- If the SOS cannot reach the server within **8 s**, the phone sends an SMS with name, time and a map link to the emergency contacts and family phone numbers stored on the phone, then keeps trying the internet too. When there is nobody in the family the server could tell, the SMS goes out at once. The person sees which messages were sent. The same for a crash. For a silent SOS the SMS goes only to those who were chosen for it (15).
 - It also works the other way round: a family member whose phone does not answer within **20 s** gets the SOS as an SMS from the phone in danger.
 
 ## 18. Appointments and shared calendar
-- Month and list view. An event has title, kind, date and time or all day, place, notes, people, repeat (daily, weekly, monthly, yearly) and reminders (**1 day and 1 hour before** for appointments).
-- Reminders come on time without internet on the phones of the people involved.
+- Month and list view. An event has title, kind, date and time or all day, place, notes, people, repeat (daily, weekly, monthly, yearly) and reminders (**1 day and 1 hour before** for appointments). Changing a repeated event asks: only this one, this and the following, or all. Whoever made it, whoever is involved, admins and caregivers can change it.
+- Reminders come on time without internet on the phones of the people involved, or of whoever made it when nobody is named.
 
 ## 19. Shopping and to-do lists
-- Shared lists that update live. Items can have an amount, a person and a due date. Works offline and merges when back online. Assigned people are told; due items appear in Bugün.
+- Shared lists that update live. Items can have an amount, a person and a due date. Works offline and merges when back online; an older change never undoes a newer one. Assigned people are told; due items appear in Bugün.
 
 ## 20. Mood
 - One of five faces a day with an optional note, visible to the family. A weekly strip per person. A low mood (1 or 2) is mentioned to the close contacts. An optional daily question at a chosen time.
@@ -107,8 +111,24 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 | invite, remove, change roles | yes | no | no | no | no |
 | edit places | yes | yes | no | no | no |
 | edit others' medicines, health card, safety settings | yes | own only | own only | own only | medicines, calendar |
-| siren | yes | yes | yes | family adults | yes |
+| siren | yes | yes | yes | not to other children | yes |
 | calendar, lists, chat, check-in, SOS, mood | yes | yes | yes | yes | yes |
+
+- The owner cannot be removed or get another role; only handing over changes that.
+- Who may *see* what. Everybody else is refused, and finds nothing about it in lists, feed, Bugün and notifications either:
+
+| | seen by |
+|---|---|
+| medicines, doses | the person, admins, caregivers, the person's close contacts |
+| health card, emergency contacts | the person, admins, caregivers |
+| safety settings, "Koruma durumu" | the person, admins |
+| trips | the traveller and the followers |
+| safety timers | the person, and once it was alerted the people chosen for it |
+| questions | who asked, who was asked, and whoever was told because nobody answered |
+| sirens | the sender and those who were rung |
+| a silent SOS | whoever was meant to get it |
+| the choice who gets the silent SOS | the person alone |
+| SOS, places, calendar, lists, mood, battery and state | the whole family |
 
 - The big-button mode replaces the whole interface with four to six large tiles. It can be switched on by the person or by an admin for them, and is suggested for *elder*.
 
@@ -117,12 +137,13 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 - Watch app (Wear OS): SOS by holding, silent SOS, İyiyim, answering "Nasılsın?", the family list, siren and alerts on the wrist, a tile and a complication.
 
 ## 23. Adding people to the family
-- An admin invites by link, QR code, six-character code or e-mail, choosing the role, optionally preparing the person's name first. An invite works once and for **48 h**; it can be withdrawn.
-- The invited person signs in with their e-mail, sees who invites them to which family, chooses with whom to share location, and joins. Everyone is told.
+- An admin invites by link, QR code, six-character code or e-mail, choosing the role, optionally preparing the person's name first. An invite works once and for **48 h**; it can be withdrawn. The code alone is the key, also when it was sent to one address and is opened with another; so it carries every role except *owner* and *admin*. Somebody becomes admin after joining.
+- The invited person signs in with their e-mail, sees who invites them to which family, chooses with whom to share location, and joins. Everyone is told, and the message says in the same breath whether this person now sees my position, and opens the sharing screen.
+- Towards a new member everybody starts with exact sharing, or with what they last set for everyone; towards a *caregiver* everybody starts with off.
 - People can leave; admins can remove; the owner can hand over ownership. A person can belong to more than one family.
 
 ## Across all features
 - **Bugün** gathers today's doses, appointments, due tasks, running trips and timers. **Akış** (feed) lists what happened in the family, limited to what each person may see.
 - **Koruma durumu** shows whether this phone can really do its job (running without battery limits and connected to the family, location in the background, notifications, exact alarms, siren over silent mode, full-screen alerts, battery limits, SMS, motion), with one tap to fix each. Admins see it for members too, because a siren that cannot ring is worse than none.
-- Notification choices per kind; emergencies cannot be switched off.
-- Export of one's data and deletion of the account, inside the app.
+- Notification choices per kind; SOS, sirens, questions and safety timers cannot be switched off.
+- Export of one's data and deletion of the account, inside the app. An owner whose family has other members is offered both ways out in the same flow: handing it over or deleting it.
