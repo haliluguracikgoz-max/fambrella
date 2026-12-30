@@ -45,6 +45,9 @@ async function forAll(items, atOnce, work) {
 
 const calls = new Times(); //      what a phone or an app waits for
 const arrivals = new Times(); //   from the tap of one person to the phone of another
+const count = () => calls.read().reduce((sum, kind) => sum + kind.count, 0);
+const tapped = new Map();
+const tap = (key, what) => tapped.set(key, { what, at: performance.now() });
 const failed = new Map();
 const limited = new Map(); //      refused because one person did something too often, which is as it should be
 const plain = (text) => text.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id').slice(0, 110);
@@ -131,9 +134,6 @@ function measure({ app, phone }) {
     add(envelope);
   };
 }
-const tapped = new Map();
-const tap = (key, what) => tapped.set(key, { what, at: performance.now() });
-
 /** One family until the end: everybody moves, somebody writes, looks at the map, asks, and now and then there is an alarm. */
 async function live(family) {
   const people = Object.values(family);
@@ -222,8 +222,6 @@ async function stage(duration) {
     ...{ working: seen.working, waiting: seen.waiting, open: seen.open },
   };
 }
-
-const count = () => calls.read().reduce((sum, kind) => sum + kind.count, 0);
 
 function printCalls() {
   const table = (title, times) => {

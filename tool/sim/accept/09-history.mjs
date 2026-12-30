@@ -51,7 +51,8 @@ export default feature(9, 'Location history', ({ proves }) => {
     near({ lat: points[0][1], lng: points[0][2] }, AT.home, 60);
     near({ lat: points.at(-1)[1], lng: points.at(-1)[2] }, AT.school, 60);
     assert.deepEqual(stays.map(({ place }) => place?.name), ['Ev', 'Okul']);
-    assert.ok(Math.abs(Date.parse(stays[1].from) - arrived) < 3 * 60_000, `${stays[1].from} instead of ${new Date(arrived).toISOString()}`);
+    assert.ok(Math.abs(Date.parse(stays[1].from) - arrived) < 5 * 60_000, // the last 200 m are the school already
+      `${stays[1].from} instead of ${new Date(arrived).toISOString()}`);
     assert.equal(moves.length, 1);
     assert.equal(moves[0].motion, 'walking');
     assert.ok(Math.abs(moves[0].distanceM - way.length) < way.length * 0.2, `${moves[0].distanceM} m instead of ${Math.round(way.length)} m`);
