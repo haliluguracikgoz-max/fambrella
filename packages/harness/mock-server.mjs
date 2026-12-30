@@ -536,8 +536,8 @@ function start() {
     };
   }
 
-  /** A reminder some seconds from now, for `config reminder=30`. */
-  function sampleReminder(sec, kind = 'dose') {
+  /** A reminder some seconds from now, for `config reminder=30`; faster with `every=1 until=2` (minutes). */
+  function sampleReminder(sec, { kind = 'dose', every = 10, until = 30 }) {
     const id = randomUUID();
     const texts = {
       dose: ['İlaç zamanı', 'Ventolin, 1 puf', 'meds'],
@@ -548,7 +548,9 @@ function start() {
     return {
       id, at: iso(Date.now() + sec * 1000), kind, title: texts[0], body: texts[1], channel: texts[2],
       link: kind === 'dose' ? `/meds/${id}` : '/today', tag: `${kind}:${id}`, sound: kind === 'timer' ? 'urgent' : 'soft',
-      repeatEveryMin: kind === 'dose' ? 10 : null, expiresAt: iso(Date.now() + sec * 1000 + 30 * 60_000),
+      repeatEveryMin: kind === 'dose' ? every : null,
+      repeatUntil: kind === 'dose' ? iso(Date.now() + sec * 1000 + until * 60_000) : null,
+      expiresAt: iso(Date.now() + sec * 1000 + 240 * 60_000),
       actions: kind === 'dose'
         ? [
             { id: 'taken', label: 'Aldım', kind: 'server', token: `taken-${id}` },
@@ -706,7 +708,7 @@ function start() {
     for (const [key, value] of Object.entries(more)) {
       if (['ttlSec', 'level', 'quiet', 'sec', 'sirenId', 'sosId', 'tag'].includes(key)) continue;
       if (key === 'reminder') {
-        target.reminders = [...target.reminders, sampleReminder(Number(value), more.kind ?? 'dose')];
+        target.reminders = [...target.reminders, sampleReminder(Number(value), more)];
         continue;
       }
       if (key === 'question') {
@@ -715,7 +717,7 @@ function start() {
           : null;
         continue;
       }
-      if (key === 'kind') continue;
+      if (['kind', 'every', 'until'].includes(key)) continue;
       const path = key.split('.');
       let at = target;
       for (const part of path.slice(0, -1)) at = at[part] ??= {};
