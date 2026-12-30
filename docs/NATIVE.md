@@ -195,7 +195,12 @@ One day in thirty minutes on the virtual phone, release build of the harness, 30
 | Beside the truth | half of them 4 to 8 m, at most 15 m |
 | Processor, the whole harness | 3 s in 30 minutes; our own wake locks 2 s; one alarm that wakes the phone |
 
-The rest in the debug build, the same day (`prove.mjs off signout`):
+- The same positions through the real server: both stays 3 and 5 m beside the truth, ways of 2452 and 2446 m (really 2457 and 2456), the line at most 32 m beside the road. The history shows a walk and the drive after it as one way by car.
+- **How late the family hears of an arrival by car: 160 seconds after the edge of the place.** The phone knows after 90; the rest is the patience of the server with somebody who only parks.
+- Google Play services put ten wake-ups in thirty minutes on our account (`NetworkLocationActivityDetection`). They belong to its geofences on a phone without a chip for that, as the virtual one is. Look for them on a real phone.
+- A whole day is only simulated (`MovementTest` and its made-up phones, two ways of 25 minutes, Wi-Fi at home and at work): 204 positions, 57 requests, 66 minutes of satellites, the motion sensor wakes the phone 177 times. **Without any Wi-Fi it does so 732 times**, because nothing else tells that somebody only walks about at home.
+
+Without a licence and signed out, debug build, the same evening (`prove.mjs off signout`):
 
 | | |
 | --- | --- |
@@ -204,11 +209,6 @@ The rest in the debug build, the same day (`prove.mjs off signout`):
 | The licence is paid | a position after 0 to 2 s, Google watches the places again |
 | Signed out during an own SOS, loud or silent | first position after 2 to 4 s, then at least one every 6 s, none after it is over |
 | What a silent one shows then | "Signed out", nothing else of ours; Android's own location sign stands in the status bar |
-
-- The same positions through the real server: both stays 3 and 5 m beside the truth, ways of 2452 and 2446 m (really 2457 and 2456), the line at most 32 m beside the road. The history shows a walk and the drive after it as one way by car.
-- **How late the family hears of an arrival by car: 160 seconds after the edge of the place.** The phone knows after 90; the rest is the patience of the server with somebody who only parks.
-- Google Play services put ten wake-ups in thirty minutes on our account (`NetworkLocationActivityDetection`). They belong to its geofences on a phone without a chip for that, as the virtual one is. Look for them on a real phone.
-- A whole day is only simulated (`MovementTest` and its made-up phones, two ways of 25 minutes, Wi-Fi at home and at work): 204 positions, 57 requests, 66 minutes of satellites, the motion sensor wakes the phone 177 times. **Without any Wi-Fi it does so 732 times**, because nothing else tells that somebody only walks about at home.
 
 ### Not proven yet: what only a real phone can show about location
 
