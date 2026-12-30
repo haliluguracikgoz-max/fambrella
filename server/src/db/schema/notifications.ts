@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { boolean, index, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { at, id } from '../columns.ts';
 import { families, members } from './families.ts';
@@ -19,7 +20,7 @@ export const notifications = pgTable(
     title: text('title').notNull(),
     body: text('body').notNull(),
     link: text('link'),
-    /** The same key reaches the same member once, so jobs can repeat safely. */
+    /** The same key reaches the same member or person once, so jobs can repeat safely. */
     onceKey: text('once_key'),
     createdAt: at('created_at').notNull(),
     readAt: at('read_at'),
@@ -27,6 +28,9 @@ export const notifications = pgTable(
   (t) => [
     index('notifications_user_idx').on(t.userId, t.createdAt.desc()),
     uniqueIndex('notifications_once_key').on(t.memberId, t.onceKey),
+    uniqueIndex('notifications_personal_once_key')
+      .on(t.userId, t.onceKey)
+      .where(sql`${t.memberId} is null`),
     index('notifications_created_idx').on(t.createdAt),
   ],
 );

@@ -1,7 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
 import type { Role } from '../db/schema/index.ts';
-import { members } from '../db/schema/index.ts';
 import { join } from '../modules/families/membership.ts';
 import { createClient } from './client.ts';
 import type { Kit, TestMember } from './kit.ts';
@@ -35,11 +33,9 @@ export async function joinLater(kit: Kit, host: TestMember, name: string, role: 
   };
 }
 
-/** Somebody leaves, as far as other modules notice it. */
-export async function leave(kit: Kit, { id: memberId, familyId, userId }: TestMember): Promise<void> {
-  const leftAt = kit.clock.now();
-  await kit.ctx.db.update(members).set({ status: 'left', leftAt }).where(eq(members.id, memberId));
-  await kit.ctx.bus.emit('member.left', { familyId, memberId, userId });
+/** Somebody leaves by themselves. */
+export async function leave(kit: Kit, who: TestMember): Promise<void> {
+  await kit.ctx.accounts.leave(await who.me(), { removed: false });
   await kit.settle();
 }
 

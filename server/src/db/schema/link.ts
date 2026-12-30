@@ -9,8 +9,8 @@ export const PRIORITIES = ['low', 'normal', 'high', 'critical'] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
 /**
- * Messages on their way to one phone. A row waits until the phone confirms it or it expires. Written and read only
- * by `core/link/`.
+ * Messages on their way to one phone. A row waits until the phone confirms it or it expires, also when the family is
+ * gone by then: the end of an SOS has to arrive. Written and read only by `core/link/`.
  */
 export const envelopes = pgTable(
   'envelopes',
@@ -22,9 +22,9 @@ export const envelopes = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    familyId: uuid('family_id').references(() => families.id, { onDelete: 'cascade' }),
+    familyId: uuid('family_id').references(() => families.id, { onDelete: 'set null' }),
     /** The member who receives it. */
-    memberId: uuid('member_id').references(() => members.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id').references(() => members.id, { onDelete: 'set null' }),
     /** The member it is about. */
     subjectId: uuid('subject_id'),
     type: text('type').notNull(),
@@ -45,6 +45,7 @@ export const envelopes = pgTable(
       .on(t.deviceId, t.createdAt)
       .where(sql`${t.deliveredAt} is null`),
     index('envelopes_replace_idx').on(t.deviceId, t.replaceKey),
+    index('envelopes_member_idx').on(t.memberId, t.replaceKey),
     index('envelopes_expires_idx').on(t.expiresAt),
     oneOf('envelopes_priority_check', t.priority, PRIORITIES),
   ],
