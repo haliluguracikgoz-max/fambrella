@@ -21,12 +21,16 @@ bool _callsForHelp(Checkin question, DateTime now) =>
     question.isCallForHelp && now.difference(question.endedAt!) < _helpStands;
 
 /// Below the canopy: who needs help, the question that waits for me, and whoever has not
-/// answered yet.
+/// answered yet. Not what another feature shows there already.
 List<HomeBanner> questionBanners(WidgetRef ref) {
   final family = ref.watch(familyNowProvider);
   if (family == null) return const [];
   final questions = _known(ref);
   final now = clock.now();
+  final shown = {
+    for (final module in ref.watch(featureModulesProvider))
+      ...?module.questionsAtHome?.call(ref),
+  };
   final toMe = questions.openTo(family.myId);
   final others = questions.where(
     (one) =>
@@ -34,7 +38,7 @@ List<HomeBanner> questionBanners(WidgetRef ref) {
   );
   final waiting = [
     for (final one in others)
-      if (one.isOpen) one,
+      if (one.isOpen && !shown.contains(one.id)) one,
   ];
   return [
     for (final one in others)
@@ -45,7 +49,7 @@ List<HomeBanner> questionBanners(WidgetRef ref) {
           at: one.endedAt,
           builder: (_) => _OthersBanner([one], family, isUrgent: true),
         ),
-    if (toMe != null)
+    if (toMe != null && !shown.contains(toMe.id))
       HomeBanner(
         id: 'question-${toMe.id}',
         priority: HomeBannerPriority.question,

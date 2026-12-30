@@ -27,6 +27,7 @@ class FeatureModule {
     this.personHeadline,
     this.personCard,
     this.homeBanners,
+    this.questionsAtHome,
     this.mapLayer,
     this.personSettings = const [],
     this.simpleTiles = const [],
@@ -72,6 +73,11 @@ class FeatureModule {
 
   /// What is urgent right now, above the map. Return only what is true at the moment.
   final List<HomeBanner> Function(WidgetRef ref)? homeBanners;
+
+  /// The ids of the open questions "Nasılsın?" that it shows at home by itself at this
+  /// moment. They get no second line there. Name only what is really on the screen: as long
+  /// as something of it has not loaded, the line has to stay.
+  final Set<String> Function(WidgetRef ref)? questionsAtHome;
 
   /// What it draws on the family map.
   final List<MapItem> Function(BuildContext context, WidgetRef ref)? mapLayer;

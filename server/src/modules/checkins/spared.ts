@@ -8,7 +8,6 @@ interface Spared {
   tag: string;
   familyId: string;
   memberId: string;
-  userId: string;
   until: string;
 }
 
@@ -43,9 +42,9 @@ const schedule = (ctx: Ctx, runAt: Date, payload: Spared) =>
 export async function spare(ctx: Ctx, tag: string, people: Member[]): Promise<void> {
   const now = ctx.clock.now();
   const until = plus(now, AT_MOST).toISOString();
-  for (const { id: memberId, familyId, userId } of people) {
+  for (const { id: memberId, familyId } of people) {
     const runAt = new Date(now.getTime() + randomInt(...TRAVEL));
-    await schedule(ctx, runAt, { tag, familyId, memberId, userId, until });
+    await schedule(ctx, runAt, { tag, familyId, memberId, until });
   }
 }
 
@@ -53,9 +52,12 @@ export async function spare(ctx: Ctx, tag: string, people: Member[]): Promise<vo
 export function registerSpared(ctx: Ctx): void {
   ctx.jobs.handle('alarm.spared', async (spared) => {
     const { until, ...who } = spared;
+    const person = (await ctx.access.family(who.familyId)).find(({ id }) => id === who.memberId);
+    if (!person) return;
     const now = ctx.clock.now();
-    if ((await ctx.link.reachable(who.userId)).now) {
-      await ctx.bus.emit('person.reached', { ...who, type: null, data: {}, at: now });
+    const { userId } = person;
+    if ((await ctx.link.reachable(userId)).now) {
+      await ctx.bus.emit('person.reached', { ...who, userId, type: null, data: {}, at: now });
     } else if (plus(now, AGAIN) <= new Date(until)) {
       await schedule(ctx, plus(now, AGAIN), spared);
     }
