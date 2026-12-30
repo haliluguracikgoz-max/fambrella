@@ -75,12 +75,12 @@ test('whoever only reads gets one answer to the same question, until they write 
   await rename(id, 'One');
   await reading(async () => {
     expect(await nameOf(id)).toBe('One');
-    await elsewhere(async () => void (await rename(id, 'Two')));
+    await elsewhere(async () => await rename(id, 'Two'));
     expect(await nameOf(id)).toBe('One');
 
     await rename(id, 'Three');
     expect(await nameOf(id)).toBe('Three');
-    await db.transaction(async () => void (await rename(id, 'Four')));
+    await db.transaction(async () => await rename(id, 'Four'));
     expect(await nameOf(id)).toBe('Four');
   });
 });
