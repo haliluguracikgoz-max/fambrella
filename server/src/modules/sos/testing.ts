@@ -3,6 +3,7 @@ import { asc, eq } from 'drizzle-orm';
 import { localTime, plus, type Duration } from '../../core/time.ts';
 import { notifications, places } from '../../db/schema/index.ts';
 import type { Json } from '../../testing/client.ts';
+import type { Furnished } from '../../testing/furnished.ts';
 import type { Kit, Push, TestMember, TestUser } from '../../testing/kit.ts';
 import { join } from '../families/membership.ts';
 
@@ -105,4 +106,49 @@ export function stories(kit: Kit) {
       await kit.settle();
     },
   };
+}
+
+/** What was tried in one of several worlds, and everything that was to be seen and heard after it. */
+export interface Told {
+  what: string;
+  answer: string;
+  heard: string[];
+}
+
+/** Names instead of ids, which are different in every world, and nothing of what is a secret of its own. */
+export function plain(text: string, { people, things }: Furnished): string {
+  let told = text;
+  const known = [
+    ...Object.entries(things),
+    ...Object.entries(people).flatMap(([name, { id, userId }]) => [
+      [name, id],
+      [`user of ${name}`, userId],
+    ]),
+  ];
+  for (const [name, id] of known) told = told.replaceAll(String(id), String(name));
+  return (
+    told
+      .replaceAll(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, 'id')
+      .replaceAll(/"[\w-]{40,}(\.[\w-]+)*"/g, '"token"')
+      .replaceAll(/"code":"\w+"|\/i\/\w+/g, 'code')
+      .replaceAll(/[\w.]+@example\.com/g, 'address')
+      .replaceAll(/"(configVersion|version)":\d+/g, '"version"')
+      .replaceAll(/"myCircle":\{[^}]*\}/g, '"myCircle":"her own"')
+      .replaceAll(/&key=[\w-]+/g, '&key=signature')
+      // Between telling somebody and the word of their phone passes a moment, and no two are the same: `spared.ts`.
+      .replaceAll(/"reachedAt":"[^"]+"/g, '"reachedAt":"soon"')
+      .replaceAll(/("type":"checkin.changed".*"at":")[^"]+/g, '$1soon')
+  );
+}
+
+/** What happened in the same second stands in the order of ids, which nobody can know before. */
+export function inOrder(answer: string): string {
+  const start = answer.indexOf('{"items":[{');
+  if (start === -1) return answer;
+  const { items } = JSON.parse(answer.slice(start)) as { items: { at?: string; startedAt?: string }[] };
+  const lines = items.map((item) => `${item.at ?? item.startedAt} ${JSON.stringify(item)}`);
+  const isByTime = lines.every(
+    (line, i) => i === 0 || line.slice(0, 24) <= (lines[i - 1] ?? '').slice(0, 24),
+  );
+  return isByTime ? lines.toSorted().join('\n') : answer;
 }
