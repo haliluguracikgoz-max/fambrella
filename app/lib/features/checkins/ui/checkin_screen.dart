@@ -181,10 +181,7 @@ class _GoesByItselfState extends State<_GoesByItself> {
     super.didChangeDependencies();
     // A screen reader needs longer than the eye.
     final seconds = MediaQuery.accessibleNavigationOf(context) ? 10 : 4;
-    _timer ??= Timer(Duration(seconds: seconds), () {
-      final isInFront = ModalRoute.of(context)?.isCurrent ?? true;
-      if (isInFront) fbGoBack(context);
-    });
+    _timer ??= Timer(Duration(seconds: seconds), () => fbGoBack(context));
   }
 
   @override

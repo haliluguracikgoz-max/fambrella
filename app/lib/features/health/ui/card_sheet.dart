@@ -46,7 +46,7 @@ class _CardSheetState extends ConsumerState<CardSheet> {
     });
     try {
       await changeHealthCard(ref, widget.memberId, change);
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) closeFbSheet(context);
     } on ApiError catch (error) {
       if (!mounted) return;
       setState(() {

@@ -38,9 +38,12 @@ class _InviteWhoPageState extends ConsumerState<InviteWhoPage> with FbSending {
           .invite(id: _id, role: _role, name: _name.text.trim());
     });
     if (isPrepared && mounted) {
-      context.pushReplacement(
-        Links.invitation(invite.memberId ?? invite.id),
-        extra: invite,
+      whenInFront(
+        context,
+        () => context.pushReplacement(
+          Links.invitation(invite.memberId ?? invite.id),
+          extra: invite,
+        ),
       );
     }
   }
