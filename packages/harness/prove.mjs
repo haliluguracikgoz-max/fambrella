@@ -118,6 +118,19 @@ const notifications = async () => (await records()).filter((n) => !isHeading(n))
 const start = async () => (await adb(['logcat', '-b', 'events', '-d', '-v', 'time'])).split('\n')
   .filter((l) => l.includes('am_proc_start') ? l.includes(APP) : /boot_progress_(ams_ready|enable_screen)|uc_finish_user_unlocked|am_unfreeze_user/.test(l)).slice(0, 12).join('\n          ');
 
+/** Turns the phone off, leaves it off until [moment] and says when Android has started again. */
+async function offUntil(moment) {
+  await hands(`Turn the phone off, and on again at ${new Date(moment).toTimeString().slice(0, 8)}.`, async () => {
+    await sh('reboot -p');
+    await sleep(moment - Date.now());
+    // Its last line says how long that took. The emulator goes on, so only the script itself is waited for.
+    await new Promise((done) => spawn('bash', [join(HERE, '../../tool/phone.sh'), 'start'], { stdio: 'inherit' }).on('exit', done));
+  });
+  await adb(['wait-for-device']);
+  await until(async () => (await sh('getprop sys.boot_completed')) === '1', 240_000, 1000);
+  return Date.now();
+}
+
 /** Restarts the phone and says when that began and when Android called it finished. */
 async function restart() {
   const off = Date.now();
@@ -439,6 +452,45 @@ const steps = {
     say(await start());
     await rings('after a restart');
     say((await logs(/system:|process:|service:|connected:/)).join('\n          '));
+  },
+
+  /** The phone is off while appointments come due, and has no network when it is on again. */
+  async missed() {
+    const begin = Date.now();
+    const at = (sec) => new Date(begin + sec * 1000).toISOString();
+    const event = (id, title, sec, end = 4 * 3600) => ({
+      id, at: at(sec), kind: 'event', title, body: 'Bugün 14:30 · Bahariye', channel: 'calendar', link: '/today', tag: `event:${id}`,
+      sound: 'soft', repeatEveryMin: null, repeatUntil: null, expiresAt: at(end), actions: [],
+    });
+    const rung = async () => (await logs(/reminder: event, -?\d+ ms late/)).map(late);
+    const lying = async () => (await notifications()).filter((n) => n.tag?.startsWith('event:')).map((n) => n.title).sort().join(', ');
+    await forget();
+    await mock('config', { reminders: [event('hair', 'Kuaför', 10), event('dentist', 'Diş hekimi', 90), event('parents', 'Veli toplantısı', 90, 120), event('swim', 'Yüzme', 480)] });
+    result('still on: an appointment is late by', (await until(async () => (await rung()).length && rung(), 30_000))?.[0] ?? null, 5000);
+    await airplane(true);
+    await sleep(5000);
+    const off = Date.now();
+    const started = await offUntil(begin + 150_000);
+    say(`it was off for ${Math.round((started - off) / 1000)} s and has no network`);
+    const [missed] = (await until(async () => (await rung()).length && rung(), 120_000)) ?? [];
+    result('on again: the one that was due meanwhile rings after', missed === undefined ? null : begin + 90_000 + missed - started, 60_000);
+    say(`that is ${Math.round(missed / 1000)} s after its time`);
+    await sleep(10_000);
+    result('… once, and the one that is over by now does not', (await rung()).length === 1);
+    result(`… there lie: ${await lying()}`, (await lying()) === 'Diş hekimi, Kuaför');
+    await shade(true);
+    await picture('missed');
+    await shade(false);
+    const next = await until(async () => (await rung())[1] !== undefined && rung(), begin + 540_000 - Date.now());
+    result('the next one, planned before the phone was off, is late by', next?.[1] ?? null, 5000);
+    await restart();
+    result('restarted: nothing is lost', await until(async () => (await lying()) === 'Diş hekimi, Kuaför, Yüzme', 120_000, 1000));
+    await airplane(false);
+    await connected(0);
+    await sleep(10_000);
+    result('… and nothing rings a second time, with the server either', (await rung()).length === 0);
+    await mock('config', { reminders: [] });
+    result('… taken back by the server, they are gone', await until(async () => (await lying()) === '', 15_000));
   },
 
   /** The phone restarts at night with a PIN: nobody has unlocked it yet. */
