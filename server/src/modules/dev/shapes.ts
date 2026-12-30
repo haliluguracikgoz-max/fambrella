@@ -28,4 +28,6 @@ export const Licensed = z.object({
   state: z.enum(LICENCE_STATES),
   /** Of a trial or of what was paid. An `active` licence without it has no end. */
   until: Time.optional(),
+  /** What was paid: a subscription unless it says otherwise. */
+  kind: z.enum(['subscription', 'year']).default('subscription'),
 });

@@ -38,7 +38,7 @@
   },
   "historyUnnamed": "Unnamed place",
   "historyEmpty": "Nothing kept from this day",
-  "historyEmptyToday": "Nothing yet today",
+  "historyEmptyToday": "Nothing yet",
   "historyEmptyBody": "The phone was off, or the location was not shared.",
   "@historyEmptyBody": {
     "description": "Always both reasons, because we cannot say which"

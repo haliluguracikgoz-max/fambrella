@@ -68,8 +68,12 @@ class SettingsScreen extends ConsumerWidget {
               if (FbBuild.billing)
                 FbRow(
                   icon: FbIcons.creditCard,
-                  title: l10n.licenceTitle,
-                  value: licence?.stateIn(l10n, context.format),
+                  title:
+                      ref.watch(paysOnceProvider) ||
+                          licence?.kind == LicenceKind.year
+                      ? l10n.licenceOnceTitle
+                      : l10n.licenceTitle,
+                  value: licence?.shortStateIn(l10n, context.format),
                   onTap: () => context.push(Links.licence),
                 ),
               FbRow(

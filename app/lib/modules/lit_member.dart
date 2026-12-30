@@ -9,8 +9,11 @@ final litMemberProvider = NotifierProvider<LitMember, String?>(LitMember.new);
 class LitMember extends Notifier<String?> {
   @override
   String? build() {
-    // Another account or another family begins with everybody.
-    ref.watch(activeFamilyProvider);
+    // Another account or another family begins with everybody. When the app starts with
+    // the address of a person, the family comes after them.
+    ref.listen(activeFamilyProvider, (before, now) {
+      if (before != null && before != now) state = null;
+    });
     return null;
   }
 

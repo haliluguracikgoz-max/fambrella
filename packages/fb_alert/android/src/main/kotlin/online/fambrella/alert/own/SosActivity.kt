@@ -34,6 +34,7 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
     private lateinit var view: SosPageView
     private val lock = OwnerLock(this)
     private val step = MutableStateFlow(Step.Rest)
+    private val explained = Runnable { step.compareAndSet(Step.Early, Step.Rest) }
     private val story = SosStory()
 
     /** Before that nobody can know whether somebody is signed in, or whether an SOS runs already. */
@@ -115,7 +116,8 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
 
     override fun onEarly() {
         step.value = Step.Early
-        view.postDelayed({ if (step.value == Step.Early) step.value = Step.Rest }, EXPLAIN_MS)
+        view.removeCallbacks(explained)
+        view.postDelayed(explained, EXPLAIN_MS)
     }
 
     /** The disc was touched by somebody who cannot hold it, or it shows the emergency number. */

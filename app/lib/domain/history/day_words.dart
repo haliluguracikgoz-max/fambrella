@@ -123,6 +123,37 @@ class DayRows extends ConsumerWidget {
   }
 }
 
+/// In the place of [DayRows] until the day is known.
+class DaySkeleton extends StatelessWidget {
+  const DaySkeleton({this.count = 5, super.key});
+
+  final int count;
+
+  static const _widths = [44.0, 148.0, 72.0, 160.0, 96.0];
+
+  @override
+  Widget build(BuildContext context) => FbSkeletonPulse(
+    child: Padding(
+      padding: FbSpace.page,
+      child: Column(
+        children: [
+          for (final width in _widths.take(count))
+            SizedBox(
+              height: 48,
+              child: Row(
+                children: [
+                  const FbSkeleton(width: 40),
+                  const SizedBox(width: 16),
+                  FbSkeleton(width: width),
+                ],
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _Length extends StatelessWidget {
   const _Length(this.length);
 

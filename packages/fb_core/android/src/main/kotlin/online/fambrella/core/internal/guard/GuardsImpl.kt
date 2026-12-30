@@ -89,6 +89,18 @@ internal class GuardsImpl(
 
     override suspend fun fix(guard: Guard) {
         val way = GuardRules.way(guard, facts()) ?: return refresh()
+        visit(guard)
+        if (way == GuardWay.Maker) prefs.makerVisitedAt = System.currentTimeMillis()
+        refresh()
+    }
+
+    override suspend fun openAppSettings() {
+        visit(null)
+        refresh()
+    }
+
+    /** Leads the person to what [guard] needs, or to the page of the app, and waits until they are back. */
+    private suspend fun visit(guard: Guard?) {
         val ticket = nextTicket()
         val back = CompletableDeferred<Unit>()
         waiting[ticket] = back
@@ -101,8 +113,6 @@ internal class GuardsImpl(
         }.isSuccess
         if (started) back.await()
         waiting.remove(ticket)
-        if (way == GuardWay.Maker) prefs.makerVisitedAt = System.currentTimeMillis()
-        refresh()
     }
 
     // ------------------------------------------------------------------ for FbGuardActivity

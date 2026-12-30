@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fambrella/domain/session/legal.dart';
 import 'package:fambrella/features/licence/data/purchase.dart';
 import 'package:fambrella/features/licence/data/shop.dart';
+import 'package:fambrella/features/licence/ui/licence_words.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -10,6 +11,7 @@ import 'package:flutter/material.dart';
 @immutable
 class Desk {
   const Desk({
+    required this.product,
     required this.offer,
     required this.onBuy,
     required this.onRestore,
@@ -21,6 +23,9 @@ class Desk {
     this.isAskingAgain = false,
   });
 
+  /// What this person is offered.
+  final Product product;
+
   /// Without a price nothing can be bought.
   final AsyncValue<Offer> offer;
   final VoidCallback onBuy;
@@ -29,7 +34,7 @@ class Desk {
   /// Asks for the price again.
   final VoidCallback onRetry;
 
-  /// Leaves a payment that is on its way to itself.
+  /// Leaves a payment that is on its way to itself and leads back to the offer.
   final VoidCallback onPayOtherwise;
 
   /// Asks our server whether it has heard of the payment by now.
@@ -39,6 +44,9 @@ class Desk {
   final bool isAskingAgain;
 
   bool get isBusy => isBuying || isRestoring;
+
+  /// Only somebody of 13 to 17 is offered the single year.
+  bool get isForChild => product == Product.year;
 
   Offer? get _offer => offer.hasError ? null : offer.valueOrNull;
 
@@ -106,13 +114,14 @@ class _PrintPlaceState extends State<PrintPlace> {
 
 /// Stands in the place of what is sold on a phone without the store.
 class NoStore extends StatelessWidget {
-  const NoStore({this.style, super.key});
+  const NoStore(this.desk, {this.style, super.key});
 
+  final Desk desk;
   final TextStyle? style;
 
   @override
   Widget build(BuildContext context) => Text(
-    context.l10n.licenceNoStore,
+    desk.product.noStore(context.l10n),
     style: style ?? context.type.body.tinted(context.colors.inkSoft),
   );
 }
@@ -142,7 +151,7 @@ class DeskCounter extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: FbSpace.x4,
             children: [
-              Text(l10n.licenceYearly, style: t.heading),
+              Text(desk.product.name(l10n), style: t.heading),
               if (desk.price case final price?)
                 Text(context.format.isolate(price), style: t.heading.tabular)
               else if (desk.isAsking)
@@ -158,7 +167,7 @@ class DeskCounter extends StatelessWidget {
           FbButton(l10n.coreRetry, onPressed: desk.onRetry)
         else
           FbButton(
-            l10n.licenceSubscribe,
+            desk.product.buy(l10n),
             busy: desk.isBuying,
             onPressed: desk.price == null || desk.isBusy ? null : desk.onBuy,
           ),
@@ -171,15 +180,17 @@ class DeskCounter extends StatelessWidget {
 /// What one can do while the payment is on its way. It arrives by itself, so this is
 /// quiet; without it somebody who changes their mind would wait for days.
 class WaitingCounter extends StatelessWidget {
-  const WaitingCounter(this.desk, this.step, {super.key});
+  const WaitingCounter(this.desk, this.purchase, {super.key});
 
   final Desk desk;
-  final PurchaseStep step;
+  final Purchase purchase;
 
   @override
-  Widget build(BuildContext context) => step == PurchaseStep.waits
+  Widget build(BuildContext context) => purchase.step == PurchaseStep.waits
       ? FbButton.quiet(
-          context.l10n.licencePendingOther,
+          desk.isForChild
+              ? context.l10n.licenceApproveAgain
+              : context.l10n.licencePendingOther,
           expand: true,
           onPressed: desk.onPayOtherwise,
         )
@@ -189,6 +200,44 @@ class WaitingCounter extends StatelessWidget {
           busy: desk.isAskingAgain,
           onPressed: desk.onAskAgain,
         );
+}
+
+/// How far the payment has come, where the title of the page speaks of something else.
+class WaitingWords extends StatelessWidget {
+  const WaitingWords(
+    this.desk,
+    this.purchase, {
+    required this.isOpen,
+    super.key,
+  });
+
+  final Desk desk;
+  final Purchase purchase;
+
+  /// Whether Fambrella is on until then.
+  final bool isOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.type;
+    final words = purchase.words(
+      context.l10n,
+      isOpen: isOpen,
+      isChild: desk.isForChild,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: FbSpace.item,
+      children: [
+        Text(words.title, style: t.heading),
+        Text(
+          words.line,
+          style: t.heading.copyWith(fontWeight: FontWeight.w500),
+        ),
+        WaitingCounter(desk, purchase),
+      ],
+    );
+  }
 }
 
 /// "ayse@example.com için, bütün cihazlarında"
@@ -206,20 +255,20 @@ class ForWhom extends ConsumerWidget {
   }
 }
 
-/// What people would only find out afterwards, and the three links of every store page.
+/// What people would only find out afterwards, and the links of every store page.
 class SmallPrint extends ConsumerWidget {
-  const SmallPrint(this.desk, {this.startsToday = false, super.key})
+  const SmallPrint(this.desk, {this.hasDaysLeft = false, super.key})
     : _isInPage = false;
 
   SmallPrint._inPage(SmallPrint other)
     : desk = other.desk,
-      startsToday = other.startsToday,
+      hasDaysLeft = other.hasDaysLeft,
       _isInPage = true;
 
   final Desk desk;
 
-  /// During the free days: they are not added to the year.
-  final bool startsToday;
+  /// Free ones, or the last ones of a single year.
+  final bool hasDaysLeft;
 
   /// Reads like the rest of the page there, from the start of the line.
   final bool _isInPage;
@@ -228,11 +277,6 @@ class SmallPrint extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final open = ref.read(openLegalPageProvider);
-    final words = [
-      if (startsToday) l10n.licenceStartsToday,
-      l10n.licenceRenews,
-      l10n.licenceEachOwn,
-    ].join(' ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -248,7 +292,7 @@ class SmallPrint extends ConsumerWidget {
             child: FbWholeWords(
               balanced: !_isInPage,
               child: Text(
-                words,
+                desk.product.smallPrint(l10n, hasDaysLeft: hasDaysLeft),
                 textAlign: _isInPage ? TextAlign.start : TextAlign.center,
                 style: context.type.caption.tinted(context.colors.inkSoft),
               ),
@@ -263,11 +307,13 @@ class SmallPrint extends ConsumerWidget {
           child: Wrap(
             alignment: _isInPage ? WrapAlignment.start : WrapAlignment.center,
             children: [
-              _Link(
-                l10n.licenceRestore,
-                onTap: desk.isBusy ? null : desk.onRestore,
-                isBusy: desk.isRestoring,
-              ),
+              // A single year belongs to the account, there is nothing to restore.
+              if (desk.product == Product.subscription)
+                _Link(
+                  l10n.licenceRestore,
+                  onTap: desk.isBusy ? null : desk.onRestore,
+                  isBusy: desk.isRestoring,
+                ),
               _Link(
                 l10n.licenceTerms,
                 onTap: () => unawaited(open(LegalPage.terms)),

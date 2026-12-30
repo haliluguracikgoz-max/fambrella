@@ -116,7 +116,7 @@ app/lib/
 
 ## The licence
 
-Everybody who signs in has a licence of their own: seven days with everything, then a subscription. `core/licence.ts` says how it stands, `core/gate.ts` lists what can still be called when it has ended. That list is asked in one place for HTTP and for calls over the link, so a new route is closed by itself; `core/gate.test.ts` calls them all.
+Everybody who signs in has a licence of their own: seven days with everything, then a subscription or a single year. `core/licence.ts` says how it stands, `modules/licence` asks RevenueCat, `core/gate.ts` lists what can still be called when it has ended. That list is asked in one place for HTTP and for calls over the link, so a new route is closed by itself; `core/gate.test.ts` calls them all.
 
 "Ended" and "off" are two things. **Ended** comes from dates and closes routes to the second. **Off** is written down (`offSince`, on every `Member`) and is what the family and the phone see: no position, no reminders, no questions. It waits until nothing that others rely on runs any more, see `ctx.licence.whileRunning`. A module that starts something by itself for or about a person looks at `member.offSince`; core does it for messages, alarms, sharing, positions, presence and the configuration of the phone.
 
