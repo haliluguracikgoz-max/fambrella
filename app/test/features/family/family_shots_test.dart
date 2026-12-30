@@ -112,14 +112,32 @@ void main() {
     'family',
     'invite joined',
     invitation,
-    looks: few,
+    looks: const [...Look.all, Look.arDark, Look.arHuge],
     prepare: inviteSelin,
     act: (tester, app) async {
-      final json = familyJson(invited: [invitedJson('Selin')]);
-      (json['members']! as List<Json>).last['status'] = 'active';
-      app.server
-        ..answer('GET $familyPath', json)
-        ..emit('member.changed', {'memberId': selin});
+      selinJoins(app);
+      await tester.settle();
+    },
+  );
+  shotScreen(
+    'family',
+    'invite joined two',
+    invitation,
+    looks: const [Look.tr, Look.enDark, Look.ar, Look.trHuge],
+    prepare: inviteSelin,
+    act: (tester, app) async {
+      selinJoins(app, who: ['ayse']);
+      await tester.settle();
+    },
+  );
+  shotScreen(
+    'family',
+    'invite joined long',
+    invitation,
+    looks: const [Look.deLarge, Look.trHuge],
+    prepare: inviteSelin,
+    act: (tester, app) async {
+      selinJoins(app, name: 'Maximiliane Schwarzenberger', who: largeFamily);
       await tester.settle();
     },
   );
@@ -148,6 +166,21 @@ void main() {
       'GET $familyPath',
       familyJson(change: {'kemal': appOffJson()}),
     ),
+  );
+  shotScreen(
+    'family',
+    'person close contact off',
+    Links.person('nermin'),
+    looks: const [Look.tr, Look.enDark, Look.trHuge],
+    prepare: (app) => closeContactsOff(app, ['ayse', 'mehmet'], ['mehmet']),
+  );
+  shotScreen(
+    'family',
+    'person close contacts all off',
+    Links.person('nermin'),
+    looks: const [Look.tr, Look.ar, Look.trHuge],
+    prepare: (app) =>
+        closeContactsOff(app, ['mehmet', 'kemal'], ['mehmet', 'kemal']),
   );
   shotScreen(
     'family',
@@ -209,6 +242,23 @@ void main() {
   );
   shotScreen(
     'family',
+    'close contacts off',
+    Links.home,
+    looks: const [Look.tr, Look.enDark, Look.trHuge],
+    prepare: (app) =>
+        closeContactsOff(app, ['mehmet', 'kemal'], ['mehmet', 'kemal']),
+    act: (tester, app) async {
+      unawaited(
+        showCloseContactsSheet(
+          tester.element(find.byType(Navigator).last),
+          'nermin',
+        ),
+      );
+      await tester.settle();
+    },
+  );
+  shotScreen(
+    'family',
     'number of somebody else',
     Links.home,
     act: (tester, app) async {
@@ -228,7 +278,7 @@ void main() {
     'family',
     'handover to nobody',
     Links.handover(familyId),
-    looks: few,
+    looks: const [Look.tr, Look.enDark, Look.ar, Look.trHuge],
     prepare: (app) => app.server.answer(
       'GET $familyPath',
       familyJson(who: ['ayse', 'zeynep', 'can']),
