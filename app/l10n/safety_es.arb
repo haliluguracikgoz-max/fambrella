@@ -5,7 +5,7 @@
   "safetyFirst": "{who, select, you{Si le pasa algo a {name}, el primer aviso es para ti} one{Si le pasa algo a {name}, el primer aviso es para {names}} family{Si le pasa algo a {name}, avisamos a toda la familia} other{Si le pasa algo a {name}, el primer aviso es para {names}}}",
   "safetyMyFirst": "{who, select, one{Si te pasa algo, el primer aviso es para {names}} family{Si te pasa algo, avisamos a toda la familia} nobody{Ahora mismo no enviamos avisos sobre ti} other{Si te pasa algo, el primer aviso es para {names}}}",
   "safetyAlone": "¿A quién avisamos si pasa algo?",
-  "safetyAloneMeans": "Lo eliges aquí cuando alguien se una a tu familia",
+  "safetyAloneMeans": "Lo eliges aquí cuando alguien se una a tu familia.",
   "safetyInvite": "Invitar",
   "safetyChooseFirst": "Elige a quién avisar primero",
   "safetyStill": "{n, plural, one{Si de día pasa {n} hora sin moverse} other{Si de día pasa {n} horas sin moverse}}",
