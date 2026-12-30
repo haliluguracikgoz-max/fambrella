@@ -11,6 +11,8 @@
   "calendarDayWith": "{day}, {n, plural, one{{n} rendez-vous} other{{n} rendez-vous}}",
   "calendarBirthdayWords": "anniversaire|anniv",
   "calendarWhoseBirthday": "Choisissez de qui c’est l’anniversaire : nous le rappellerons aux autres.",
+  "calendarNotReminded": "{name} ne recevra pas de rappel",
+  "calendarManyNotReminded": "{names} ne recevront pas de rappel : Fambrella est désactivé sur leurs téléphones.",
   "calendarPlace": "Lieu",
   "calendarNote": "Note",
   "calendarLength": "Durée",

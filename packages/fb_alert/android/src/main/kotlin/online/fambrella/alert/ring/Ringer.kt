@@ -17,11 +17,14 @@ import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -40,7 +43,10 @@ internal class Ringer(
     /** The person has turned the volume down. */
     private val turnedDown: () -> Unit,
 ) {
-    private class Wish(val tune: Tune, val id: String, val sinceMs: Long, val askedMs: Long, val untilMs: Long)
+    private class Wish(val tune: Tune, val id: String, val sinceMs: Long, val askedMs: Long, val untilMs: Long) {
+        // Of its own, so that the end of one alert never counts for the next one.
+        val heard = MutableStateFlow(Heard.Starting)
+    }
 
     private enum class Heard { Nothing, Starting, Yes, No }
 
@@ -48,7 +54,8 @@ internal class Ringer(
     private val vibrator = context.getSystemService(Vibrator::class.java)
     private val power = context.getSystemService(PowerManager::class.java)
     private val wish = MutableStateFlow<Wish?>(null)
-    private val heard = MutableStateFlow(Heard.Nothing)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val heard = wish.flatMapLatest { it?.heard ?: flowOf(Heard.Nothing) }
     private val alarm = attributes(AudioAttributes.USAGE_ALARM)
 
     /** Quieter, so that the voice of a screen reader can be heard above it. */
@@ -66,14 +73,12 @@ internal class Ringer(
     fun ring(tune: Tune, id: String, sinceMs: Long, lengthMs: Long) {
         val now = wish.value
         if (now?.id == id && now.tune == tune) return
-        heard.value = Heard.Starting
         val askedMs = SystemClock.elapsedRealtime()
         wish.value = Wish(tune, id, sinceMs, askedMs, askedMs + lengthMs)
     }
 
     fun stop() {
         wish.value = null
-        heard.value = Heard.Nothing
     }
 
     /**
@@ -100,14 +105,14 @@ internal class Ringer(
     }
 
     private suspend fun play(wish: Wish) {
-        val awake = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "fambrella:alert")
-        awake.setReferenceCounted(false)
-        awake.acquire(wish.leftMs() + 2000)
+        val awake = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "fambrella:alert").apply { setReferenceCounted(false) }
         val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE).setAudioAttributes(alarm).build()
         try {
             coroutineScope {
-                // The sound does not wait for these two.
+                // The sound does not wait for these. While Android shows many notifications it can take seconds to give a
+                // wake lock; until then the phone is awake by the one the core holds while an alert arrives.
                 launch(Dispatchers.Default) {
+                    runCatching { awake.acquire(wish.leftMs() + 2000) }
                     runCatching { vibrate(wish.tune) }
                     runCatching { audio.requestAudioFocus(focus) }
                 }
@@ -120,7 +125,7 @@ internal class Ringer(
                     } catch (e: RuntimeException) {
                         // The audio service has just restarted, or there is no loudspeaker. It still vibrates.
                         Log.w(TAG, "No sound: ${e.javaClass.simpleName}")
-                        heard.value = Heard.No
+                        wish.heard.value = Heard.No
                         delay(1000)
                     }
                 }
@@ -167,14 +172,15 @@ internal class Ringer(
                     volume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
                 }
 
-                delay(if (heard.value == Heard.Yes) 500 else 60)
-                val before = heard.value
-                heard.value = when {
+                delay(if (wish.heard.value == Heard.Yes) 500 else 60)
+                val before = wish.heard.value
+                val state = when {
                     !call && muted() -> Heard.No
                     (call || volume > 0) && voices.any(Voice::moves) -> Heard.Yes
                     else -> before
                 }
-                if (heard.value != before) Log.i(TAG, "${wish.tune}: heard ${heard.value} after ${SystemClock.elapsedRealtime() - wish.askedMs} ms")
+                wish.heard.value = state
+                if (state != before) Log.i(TAG, "${wish.tune}: heard $state after ${SystemClock.elapsedRealtime() - wish.askedMs} ms")
             }
         } finally {
             voices.forEach(Voice::stop)

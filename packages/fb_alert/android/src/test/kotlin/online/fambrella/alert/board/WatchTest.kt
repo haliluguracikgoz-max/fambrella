@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
 import androidx.core.app.NotificationCompat
-import java.lang.reflect.Proxy
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -21,6 +20,7 @@ import kotlin.test.assertTrue
 import online.fambrella.alert.Moment
 import online.fambrella.alert.PhoneClock
 import online.fambrella.alert.card.Around
+import online.fambrella.alert.nothing
 import online.fambrella.alert.own.OwnNotice
 import online.fambrella.alert.own.SosPage
 import online.fambrella.alert.ring.Keeper
@@ -64,10 +64,6 @@ class WatchTest {
 
         override fun openIntent(link: String): PendingIntent = PendingIntent.getActivity(app, 0, Intent(), PendingIntent.FLAG_IMMUTABLE)
     }
-
-    private inline fun <reified T : Any> nothing(): T = Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, _ ->
-        error("${method.name} is not expected here")
-    } as T
 
     private val now = Moment(1, 5000, 1_798_000_000_000)
 

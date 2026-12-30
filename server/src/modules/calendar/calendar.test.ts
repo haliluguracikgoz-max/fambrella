@@ -450,6 +450,31 @@ describe('who may change it', () => {
     await zeynep.patch(path + only('one', '03-16'), { place: 'Moda' }).fails('forbidden');
   });
 
+  test('whoever we have suspended writes nothing and asks nobody to come, but moves and cancels their own', async () => {
+    const { ayse, mehmet, can } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'admin', can: 'child' },
+    });
+    const { id } = await mehmet.post('/events', dentist({ memberIds: [mehmet.id] }));
+    await kit.ctx.accounts.suspend(mehmet.userId);
+
+    const refused = await mehmet.post('/events', dentist({ title: 'Yine ben' })).fails('forbidden');
+    expect(refused.message).toContain('hesabını kısıtladık');
+    for (const words of [{ title: 'Yine ben' }, { place: 'Yine ben' }, { notes: 'Yine ben' }]) {
+      await mehmet.patch(`/events/${id}`, words).fails('forbidden');
+    }
+    await mehmet.patch(`/events/${id}`, { memberIds: [mehmet.id, can.id] }).fails('forbidden');
+
+    // The app sends the whole form: what is as it was is not a word.
+    const startsAt = istanbul('03-04 17:00');
+    const moved = await mehmet.patch(
+      `/events/${id}`,
+      dentist({ startsAt, endsAt: null, memberIds: [mehmet.id] }),
+    );
+    expect(moved).toMatchObject({ title: 'Diş hekimi', startsAt });
+    await mehmet.delete(`/events/${id}`);
+    expect(await month(ayse)).toEqual([]);
+  });
+
   test('another family finds nothing', async () => {
     const { ayse } = await kit.family({ members: { ayse: 'owner' } });
     const { kemal } = await kit.family({ members: { kemal: 'owner' } });
