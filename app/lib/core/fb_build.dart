@@ -21,7 +21,6 @@ abstract final class FbBuild {
     defaultValue: true,
   );
 
-  /// The paid plan. Without it no screen says a word about "Fambrella Plus", and nothing
-  /// can be bought.
-  static const plus = bool.fromEnvironment('FB_PLUS', defaultValue: true);
+  /// The yearly subscription. Without it nothing is sold and nothing is ever closed.
+  static const billing = bool.fromEnvironment('FB_BILLING', defaultValue: true);
 }

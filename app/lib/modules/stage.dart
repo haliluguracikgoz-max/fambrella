@@ -4,6 +4,7 @@ import 'package:fambrella/core/fb_build.dart';
 import 'package:fambrella/core/services.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
 import 'package:fambrella/domain/family/family.dart';
+import 'package:fambrella/domain/licence/licence.dart';
 import 'package:fambrella/domain/session/session.dart';
 import 'package:fambrella/modules/links.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,10 @@ enum AppStage {
 
   /// Signed in, but we do not know the families yet.
   opening,
+
+  /// Neither the trial nor the subscription lasts any longer. Open are the page that
+  /// sells, the way out with everything that belongs to it, and what helps in need.
+  closed,
   noFamily,
 
   /// In a family, but name and permissions are not done on this phone.
@@ -38,6 +43,7 @@ final stageProvider = Provider<AppStage>((ref) {
   }
   final memberships = (session as SignedIn).memberships;
   if (memberships == null) return AppStage.opening;
+  if (ref.watch(isClosedProvider)) return AppStage.closed;
   if (memberships.isEmpty) return AppStage.noFamily;
   if (!ref.watch(setupDoneProvider)) return AppStage.setup;
   return ref.watch(simpleModeProvider) ? AppStage.simple : AppStage.ready;
@@ -87,11 +93,26 @@ String? gate(AppStage stage, String path) {
       return under(Links.signIn) ? null : Links.signIn;
     case AppStage.opening:
       return path == Links.opening ? null : Links.opening;
+    case AppStage.closed:
+      final fits =
+          under(Links.licence) ||
+          under(Links.settings) ||
+          under(Links.devices) ||
+          path == Links.family ||
+          under('/family/handover') ||
+          // Whoever has said yes may take it back at any time.
+          under(Links.healthConsent) ||
+          // What was running when it ended runs to its end. Nothing new begins.
+          path.startsWith('/checkins/') ||
+          path.startsWith('/timers/') ||
+          path.startsWith('/trips/');
+      return fits ? null : Links.licence;
     case AppStage.noFamily:
       final fits =
           under(Links.start) ||
           under(Links.settings) ||
           under(Links.devices) ||
+          under(Links.licence) ||
           isInvite;
       return fits ? null : Links.start;
     case AppStage.setup:
@@ -100,6 +121,7 @@ String? gate(AppStage stage, String path) {
           under(Links.start) ||
           under(Links.settings) ||
           under(Links.devices) ||
+          under(Links.licence) ||
           under(Links.locationDisclosure) ||
           under(Links.smsDisclosure) ||
           under(Links.inviteSomebody) ||
@@ -127,6 +149,8 @@ String? _bigPageFor(String path) {
       under(Links.healthConsent) ||
       under(Links.locationDisclosure) ||
       under(Links.smsDisclosure) ||
+      // The message before the trial ends leads there.
+      under(Links.licence) ||
       Links.inviteIn(path) != null;
   if (isFine) return null;
   if (under(Links.messages)) return '${Links.simple}$path';

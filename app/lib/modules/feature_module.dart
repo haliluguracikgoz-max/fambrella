@@ -118,7 +118,7 @@ class FeatureTab {
   final bool Function(WidgetRef ref)? isAlone;
 }
 
-enum MenuGroup { family, safety, daily, app }
+enum MenuGroup { family, safety, app }
 
 @immutable
 class MenuEntry {

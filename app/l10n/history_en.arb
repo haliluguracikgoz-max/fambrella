@@ -37,10 +37,6 @@
     "description": "Part of a day of which nothing is known. Never say or hint at why"
   },
   "historyUnnamed": "Unnamed place",
-  "historyPlus": "30 days with Plus",
-  "@historyPlus": {
-    "description": "Quiet link after the days, leads to the plan"
-  },
   "historyEmpty": "Nothing kept from this day",
   "historyEmptyToday": "Nothing yet today",
   "historyEmptyBody": "The phone was off, or the location was not shared.",

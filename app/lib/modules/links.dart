@@ -92,8 +92,9 @@ abstract final class Links {
   /// `ensureHealthConsent`.
   static const healthConsent = '/consent/health';
 
-  /// What costs money. Only when `FbBuild.plus` is on.
-  static const plan = '/plan';
+  /// The yearly subscription: what it costs, buying it, how long it lasts. Whoever has
+  /// none any more finds the whole app here. Only when `FbBuild.billing` is on.
+  static const licence = '/licence';
 
   /// Our own words about the position, directly before Android asks. The only page that
   /// may call `fix(Guard.location)` and `fix(Guard.backgroundLocation)`. Answers with a
@@ -121,13 +122,14 @@ abstract final class Links {
       const {home, messages, emergency, today, menu}.contains(path);
 
   static final _known = [
-    RegExp(r'^/(home|today|health|protection|sharing|devices)$'),
+    RegExp(r'^/(home|today|health|protection|sharing|devices|family)$'),
     RegExp(r'^/member/[\w-]{1,64}(/history)?$'),
     RegExp(r'^/family/person/[\w-]{1,64}$'),
     RegExp(
       r'^/(sos|checkins|chat|calendar|lists|places|trips|timers)/[\w-]{1,64}$',
     ),
     if (FbBuild.health) RegExp(r'^/(consent/health|mood|meds/[\w-]{1,64})$'),
+    if (FbBuild.billing) RegExp(r'^/licence$'),
     RegExp(r'^/i/[0-9A-Za-z]{4,12}$'),
   ];
 
@@ -155,4 +157,14 @@ abstract final class Links {
         : path;
     return isKnown(clean) ? clean : null;
   }
+
+  /// The family a notification comes from: `fambrella://checkins/1?family=2`. Null when
+  /// the link does not say.
+  static String? familyIn(String text) =>
+      _family.firstMatch(Uri.tryParse(text.trim())?.query ?? '')?.group(1);
+  static final _family = RegExp(r'(?:^|&)family=([\w-]{1,64})(?:&|$)');
+
+  /// The same the other way round.
+  static String of(String path, {required String? family}) =>
+      family == null ? path : '$path?family=$family';
 }

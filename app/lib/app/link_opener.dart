@@ -13,8 +13,8 @@ class LinkOpener {
   }
 
   final Ref _ref;
-  String? _waiting;
-  String? _last;
+  _Link? _waiting;
+  _Link? _last;
   DateTime? _lastAt;
 
   void open(String link) {
@@ -23,20 +23,22 @@ class LinkOpener {
       siteHost: _ref.read(appConfigProvider).siteBase.host,
     );
     if (path == null) return;
+    final found = (path: path, family: Links.familyIn(link));
     // Two quick taps on a notification are meant as one.
     final now = clock.now();
     final again =
-        path == _last && now.difference(_lastAt!) < const Duration(seconds: 2);
-    _last = path;
+        found == _last && now.difference(_lastAt!) < const Duration(seconds: 2);
+    _last = found;
     _lastAt = now;
     if (again) return;
-    _waiting = path;
+    _waiting = found;
     _openWaiting();
   }
 
   void _openWaiting() {
-    final path = _waiting;
-    if (path == null) return;
+    final waiting = _waiting;
+    if (waiting == null) return;
+    final path = waiting.path;
     final stage = _ref.read(stageProvider);
     final isIn = stage == AppStage.ready || stage == AppStage.simple;
     final invite = Links.inviteIn(path);
@@ -50,7 +52,7 @@ class LinkOpener {
     if (isOut && !_worksSignedOut(path)) return;
     _waiting = null;
     // With the big buttons another page stands for it.
-    _show(gate(stage, path) ?? path);
+    _show((path: gate(stage, path) ?? path, family: waiting.family));
   }
 
   /// Whoever is still in the first minutes sees who invites them, and joins when it is
@@ -68,14 +70,33 @@ class LinkOpener {
     return own != null && path == Links.sos(own.id);
   }
 
-  void _show(String path) {
+  void _show(_Link link) {
     final router = _ref.read(routerProvider);
-    if (Links.isTab(path) || path == Links.simple) {
-      router.go(path);
-    } else if (router.state.uri.path != path) {
-      unawaited(router.push(path));
+    final isOther = _enter(link.family);
+    // The pages below still belong to the family one comes from.
+    if (isOther) router.go(Links.home);
+    if (Links.isTab(link.path) || link.path == Links.simple) {
+      router.go(link.path);
+    } else if (isOther || router.state.uri.path != link.path) {
+      unawaited(router.push(link.path));
     }
   }
+
+  /// Puts the family of a notification on the screen, and says whether it was another
+  /// one. One the person is not in changes nothing.
+  bool _enter(String? family) {
+    if (family == null || family == _ref.read(activeFamilyProvider)) {
+      return false;
+    }
+    final session = _ref.read(sessionProvider);
+    final isIn =
+        session is SignedIn &&
+        (session.memberships ?? const []).any((m) => m.familyId == family);
+    if (isIn) _ref.read(activeFamilyProvider.notifier).choose(family);
+    return isIn;
+  }
 }
+
+typedef _Link = ({String path, String? family});
 
 final linkOpenerProvider = Provider<LinkOpener>(LinkOpener.new);

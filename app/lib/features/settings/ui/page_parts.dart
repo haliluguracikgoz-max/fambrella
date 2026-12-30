@@ -103,9 +103,3 @@ class Problem extends StatelessWidget {
     ),
   );
 }
-
-extension AddressText on FbFormat {
-  /// An e-mail address keeps its direction in Arabic and may wrap after the "@", but
-  /// nowhere else.
-  String address(String email) => isolate(email.replaceFirst('@', '@\u200b'));
-}

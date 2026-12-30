@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:fambrella/features/calendar/data/rhythm.dart';
-import 'package:fambrella/features/calendar/ui/weekday_names.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 

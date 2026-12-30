@@ -117,7 +117,8 @@ extension NotifyKindWords on NotifyKind {
   };
 
   String? detail(L10n l10n) => switch (this) {
-    NotifyKind.meds => l10n.settingsNotifyMedsDetail,
+    // They ring on the phone itself. The switch is for what others do.
+    NotifyKind.meds || NotifyKind.calendar => l10n.settingsNotifyMedsDetail,
     NotifyKind.family => l10n.settingsNotifyFamilyDetail,
     _ => null,
   };
