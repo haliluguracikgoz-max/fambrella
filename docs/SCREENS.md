@@ -109,7 +109,7 @@ Two kinds of rows, everywhere in this part: things and people start at 76 behind
 
 ### `family/people`, `family/invite-who`, `family/invite-who-minor`, `family/invite`
 - **People**: role below the name, nothing for an ordinary adult. Somebody invited is a ring with the letter, "Davet 31 saat daha geçerli"; tapping opens the invitation again, where the three dots withdraw it. The dots of the page: name of the family, leave, for the founder hand over and delete.
-- **Who**: the question of the invited page seen from the other side, "Kimi çağırıyorsun?" The name is optional. Each role says in one line what it means; "owner" and "admin" are not among them. **13–17 yaş** adds, right above the button and not ticked, "Annesi, babası veya vasisiyim."; its circle stands at the end so that it cannot be taken for a fifth role, and the button waits for it.
+- **Who**: the question of the invited page seen from the other side, "Kimi çağırıyorsun?" The name is optional. Each role says in one line what it means; "owner" and "admin" are not among them. **13–17 yaş** adds, right above the button and not ticked, "Annesi, babası veya vasisiyim."; its circle stands at the end so that it cannot be taken for a fifth role, and the button waits for it. Below the question, once and nowhere else, what it costs: "Herkesin kendi hesabı olur, her hesap için yılda bir ödeme yapılır. İlk 7 gün ücretsiz." / "Everyone has their own account, and each one is paid for once a year. The first 7 days are free." It is true for the subscription and for the single year.
 - **Invite**: "Selin için yer hazır" / "A place is ready for Selin". One way each for somebody next to me (code of 174 on a white card of 216, dark on white also in the dark theme), on the phone (six characters, `display`, in two groups of three) and far away (the button, Android's own share sheet with the link). An address by e-mail is one of the targets there, not a field here.
 
 ### `family/person`: Nermin, seen by an admin
@@ -313,7 +313,7 @@ Maps here have no canopy: the fade under the clock and the floating buttons are 
 - Sheet on the map (handle, can be drawn up), the ring in the middle of what is left. Line: "Zeynep burada", "Zeynep ve Can burada", "4 kişi burada", "Şu an kimse yok" (Nobody is there right now); then the sign stands in the ring.
 - **The grid is one sentence**: "Haber ver … gelince … ayrılınca". Two columns of ticks, 56 and 68 wide, words and circles end on the same line. Every tick counts at once, there is no button. Everybody except me, in the order of the family.
 - Whoever cannot be followed stays in the list, pale, with the reason instead of ticks: "Yaklaşık konum" or "Konum kapalı". A wish made earlier is kept and comes back with the exact position.
-- The last line belongs to the person who reads it, `body` in `inkSoft`: "Mehmet gelişini ve ayrılışını haber alıyor", only one of both: "Mehmet gelişini haber alıyor" / "Mehmet ayrılışını haber alıyor", three or more: "3 kişi …". Tapping shows who hears what and leads to the sharing screen, because that is where it can be changed. Nobody: no line.
+- The last line belongs to the person who reads it, `body` in `inkSoft`: "Mehmet gelişini ve ayrılışını haber alıyor", only one of both: "Mehmet gelişini haber alıyor" / "Mehmet ayrılışını haber alıyor", three or more: "3 kişi …". Tapping shows who hears what and leads to the sharing screen, because that is where it can be changed. Nobody: no line. When some hear both and others only one: "3 kişi gelişini veya ayrılışını haber alıyor".
 - "Yola çık" (dense) starts a trip to this place.
 - **Left out**: recent arrivals. Who is there stands on top, since when stands with the person, and the past is in Akış.
 
@@ -456,8 +456,9 @@ A face changes with 200 ms, coming moves in with the soft spring. Tapping a face
 ### `sos/rest-first`, `sos/practice`: the first visit
 
 - **The first visit shows the real button, at once.** Somebody may open this tab for the first time in a real emergency; nothing may stand between them and the button, no practice, no explanation, no question.
-- Until somebody has practised once or has sent a real SOS, a quiet row stands above "Sessiz SOS": "Alıştırma yap" with "Kimseye haber gitmez" at its end. It vanishes for good afterwards, but only when the tab is opened the next time, so that the button never moves under a finger.
-- `sos/practice` opens only on that tap (or from Menü, "SOS’u dene"): a page of its own with a back arrow and without the tab bar, the title "Alıştırma", the line "Kimseye haber gitmez". The disc is empty instead of red, so nobody takes one for the other. The ring closes, the faces answer one after the other as they would in earnest, then "Böyle çalışır." and back to the real page.
+- Until somebody has practised once or has sent a real SOS, a quiet row stands above "Sessiz SOS": "Alıştırma yap" with "Kimseye haber gitmez" at its end. It vanishes for good afterwards. The disc stands at the same place with and without this row and in the practice, so the button never moves under a finger.
+- `sos/practice` opens only on that tap (or from Menü, "SOS’u dene"): a page of its own with a back arrow and without the tab bar, the title "Alıştırma", the line "Kimseye haber gitmez". The disc is empty instead of red, so nobody takes one for the other. The ring closes, the faces answer one after the other as they would in earnest, then "Böyle çalışır" / "Kimseye haber gitmedi" with "Tamam" and, for whoever came here in earnest, "Gerçekten yardım lazım".
+- The line of `sos/rest` is "Konumun ailene gider, 112 aranmaz" / "Alerts your family, not 112", with the number of the country: most people believe the opposite.
 
 ### `sos/running`, `sos/running-sms`: does somebody know?
 
@@ -510,9 +511,9 @@ Red panel, a ring of 200 (10 wide) that empties in 30 s, the number in 88 px. "�
 - **24 below, quiet**: rows of 48, tick of 20, all `inkSoft`. First whether the phone is connected right now, with the faces it is connected to; tapping opens **`safety/days`**: a sheet with one line per day in words, no chart, because most days have nothing to say. Only the worst day is `warn`, and only while a setting causes it. "Diğer 6 ayar tamam" folds out.
 - 20 below, as the last line, "Korumayı durdur".
 - **`safety/stop`**: a sheet with three points on what no longer works and one on what still does, "SOS yine çalışır". The third says who is told and why: "Yakınların bunu öğrenir, çünkü hareketsiz kalırsan da fark edilmez" / "Your close contacts are told, because nobody would notice if you stopped moving". After "Durdur" the phone asks for its own lock, if it has one.
-- **`safety/stopped`**: the same picture gone pale, the own face with the pause sign, and one `tall` button. At home the canopy is rolled up at the same time (`map/protection-off-me`).
+- **`safety/stopped`**: the same picture gone pale, the own face with the pause sign, and one `tall` button. At home the canopy is rolled up at the same time (`map/protection-off-me`). The faces stay where they were on the page before, directly below the line, so nothing jumps under the finger.
 - **All is well**: not a green tick but the family around the own face, because it is they who can now reach it. Own face 112, faces of 44 on a radius of 124, 30 degrees apart. "Sireni dene" is an outline button: nothing has to be done here.
-- **For a member, seen by an admin (`safety/protection-person`)**: "Kemal: 1 ayar eksik" with the face, the same rows without arrows, then the way to the page, to say on the phone, and "Ara". Nobody can fix it from afar. All is well: "Kemal ulaşılabilir" / "Kemal can be reached" with the two quiet rows and no button.
+- **For a member, seen by an admin (`safety/protection-person`)**: "Kemal: 1 ayar eksik" with the face, the same rows without arrows, then the way to the page, to say on the phone, and "Ara". Nobody can fix it from afar. All is well: "Kemal ulaşılabilir" / "Kemal can be reached" with the two quiet rows and no button. The face says what the page says: connected in full colour, away with the no-signal sign, app or protection off with the pause sign.
 - **Left out**: percentages, a traffic light, the names of permissions.
 
 | State | Title and line, tr | en |
@@ -563,6 +564,10 @@ Total silence is worse than all of these and stands above them, icon in `sos`: "
 
 ### `safety/mine`: what happens if something happens to me
 - "Güvenlik" in the menu: the page of `safety/person` about myself, in the same form. Above who is told first, then every row an "if" with its "then", so that one can read it once from top to bottom and knows everything. What is off says "Kapalı".
+- **Fambrella is off on a phone.** Nobody may believe that this person is watched over or is told.
+  - *The person the page is about* (`safety/person-app-off`): "Kemal için haberler durdu" / "Alerts about Kemal have stopped", "Fambrella telefonunda kapalı. SOS’a basarsa yine haber alırsınız." / "Fambrella is off on this phone. You are still told about an SOS." (the second sentence only while an SOS works without a subscription), the pale face with the pause sign, no faces of who hears first. "Yeniden açılınca" / "Once it is on again" stands above the rows, which are titles in `inkSoft`. One button: "Ara". The same page when the person has stopped the protection: "Koruması kapalı. …".
+  - *Somebody who was to be told first*: left out of the title, the face pale with the pause sign, one row "Mehmet: Fambrella telefonunda kapalı. Başka birini seç."
+  - *Somebody chosen for the timer* (`safety/timer-start-app-off`): not among the faces and not in the title. Below the faces a row like on the page after the time is up: "Mehmet haber alamaz" / "Mehmet cannot be told", "Fambrella telefonunda kapalı", at the end the telephone.
 - "SOS’a basarsan" opens the emergency contacts, "Kaza yaparsan" the crash detection with its sensitivity and the honest sentence that it can miss a crash, "Telefonunda siren" the choice family, close contacts, nobody.
 - "Sessiz SOS" says the same to everybody, "Kime gideceğini seç", and never what was chosen. "SOS’u dene" is `sos/practice`.
 - All rows have the arrow here, also the last two, so that the column stays even.

@@ -121,18 +121,39 @@ void main() {
     time.elapse(second * 10);
   });
 
-  testData('a store that fails leaves nothing behind', (time, app) {
-    start(app).problem = ShopProblem.silent;
-    Object? error;
-    unawaited(
-      purchase(app)
-          .buy(Product.subscription)
-          .then((_) {}, onError: (Object e) => error = e),
-    );
+  testData('a store that says no leaves nothing behind', (time, app) {
+    start(app).bought = Checkout.failed;
+    unawaited(purchase(app).buy(Product.subscription));
     time.elapse(second);
-    expect(error, isA<ShopError>());
     expect(app.read(purchaseProvider), isNull);
+    expect(app.settings['user.purchase'], isNull);
   });
+
+  testData(
+    'without an answer the store may have the money: it is asked again',
+    (time, app) {
+      final shop = start(app)..problem = ShopProblem.offline;
+      Object? error;
+      unawaited(
+        purchase(app)
+            .buy(Product.subscription)
+            .then((_) {}, onError: (Object e) => error = e),
+      );
+      time.elapse(second);
+      expect(error, isA<ShopError>());
+      expect(app.read(purchaseProvider)?.step, PurchaseStep.begun);
+
+      shop.problem = null;
+      app.server.answer(refresh, paidLicenceJson());
+      app
+        ..setOnline(false)
+        ..setOnline(true);
+      time.elapse(second * 5);
+      expect(shop.calls.last, ('report', licenceId));
+      expect(app.read(licenceProvider)!.state, LicenceState.active);
+      expect(app.read(purchaseProvider), isNull);
+    },
+  );
 }
 
 final _trial = Licence.fromJson(licenceJson());

@@ -45,6 +45,8 @@
   "licenceNoStore": "Este celular não tem Google Play. Assine em outro celular com o mesmo e-mail e vai funcionar aqui também.",
   "licenceSilent": "O Google Play não respondeu. Tente de novo em instantes.",
   "licenceNothing": "Esta conta do Google não tem uma assinatura do Fambrella.",
+  "licenceFailed": "A compra não foi concluída. Você pode tentar de novo.",
+  "licenceRefresh": "Atualizar",
   "licenceOnce": "1 ano",
   "licenceBuy": "Comprar",
   "licenceOnceTrial": "Tudo está incluído. Depois, um único pagamento vale por um ano.",

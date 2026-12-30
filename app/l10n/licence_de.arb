@@ -45,6 +45,8 @@
   "licenceNoStore": "Auf diesem Handy gibt es kein Google Play. Schließ das Abo mit derselben E-Mail auf einem anderen Handy ab, dann gilt es auch hier.",
   "licenceSilent": "Google Play hat nicht geantwortet. Versuch es gleich noch einmal.",
   "licenceNothing": "Dieses Google-Konto hat kein Fambrella-Abo.",
+  "licenceFailed": "Der Kauf hat nicht geklappt. Du kannst es noch einmal versuchen.",
+  "licenceRefresh": "Aktualisieren",
   "licenceOnce": "1 Jahr",
   "licenceBuy": "Kaufen",
   "licenceOnceTrial": "Alles ist dabei. Danach reicht eine Zahlung für ein ganzes Jahr.",

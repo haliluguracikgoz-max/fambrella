@@ -107,7 +107,7 @@ app/lib/
 - Signing out, removing a device and deleting the account end the access token and all connections at once. Leaving a family does the same for everything of that family.
 - Retention: positions 30 days, also the last known one, voice messages 90 days, feed 90 days, an SOS with its way 90 days after it began, sirens 30 days, notifications 90 days. What only the server needs: messages to phones two days after they expired, what a phone may repeat (calls, pressed buttons) 30 days, signed-out devices 90 days, expired codes within the hour (`core/retention.ts`; a module cleans up what it stores itself).
   A licence stays when the account is deleted, under an id that says nothing about the address, until a year after it ended.
-- The log never contains positions, messages, health data, tokens or e-mail addresses.
+- The log never contains names, positions, messages, health data, tokens or e-mail addresses, also not inside the text of an error (`core/log.ts`).
 
 ### Secrets
 

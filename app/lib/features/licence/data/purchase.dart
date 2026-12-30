@@ -81,10 +81,8 @@ class PurchaseController extends Notifier<Purchase?> {
     await _set((step: PurchaseStep.begun, product: product));
     try {
       return await _keep(await _shop.buy(id, product), product);
-    } on ShopError {
-      await _set(null);
-      rethrow;
     } finally {
+      // Without an answer it stays begun: the store may have the money already.
       _isInStore = false;
     }
   }
@@ -96,6 +94,15 @@ class PurchaseController extends Notifier<Purchase?> {
 
   /// The person wants to begin again instead of waiting.
   Future<void> forget() => _set(null);
+
+  /// Asks our server whether it knows by now.
+  Future<void> look() async {
+    try {
+      await _licence.refresh();
+    } on ApiError {
+      // The next one may arrive.
+    }
+  }
 
   /// Goes on with what was begun: at every start, with every return to the page and when
   /// the internet is back. Without anything begun nobody is asked.
@@ -128,7 +135,10 @@ class PurchaseController extends Notifier<Purchase?> {
         await _confirm();
       case Checkout.waits:
         await _set((step: PurchaseStep.waits, product: product));
-      case Checkout.cancelled || Checkout.elsewhere || Checkout.nothing:
+      case Checkout.cancelled ||
+          Checkout.elsewhere ||
+          Checkout.nothing ||
+          Checkout.failed:
         await _set(null);
     }
     return checkout;
@@ -141,11 +151,7 @@ class PurchaseController extends Notifier<Purchase?> {
         _pause = Timer(pause, isOver.complete);
         await isOver.future;
       }
-      try {
-        await _licence.refresh();
-      } on ApiError {
-        // The next one may arrive.
-      }
+      await look();
       // The server knows.
       if (state == null) return;
     }

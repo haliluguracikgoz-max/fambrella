@@ -135,6 +135,37 @@ void main() {
     expect(lit(tester).distanceTo(toWork[2]), lessThan(1));
   });
 
+  for (final look in [Look.tr, Look.deLarge, Look.trHuge]) {
+    testApp('a day without anything is said whole, $look', look: look, (
+      tester,
+      app,
+    ) async {
+      double sheet() => tester.getTopLeft(find.byType(FbHandle)).dy;
+
+      teachDays(app, 'mehmet', [mehmetToday().json, emptyDay(yesterday)]);
+      await app.open(tester, path: path);
+      await tester.pumpAndSettle();
+      final before = sheet();
+      final padding = map(tester).padding.bottom;
+
+      await tester.tap(find.byType(FbChip).at(1));
+      await tester.pumpAndSettle();
+      final words = tester.getBottomLeft(find.text(app.l10n.historyEmptyBody));
+      expect(words.dy, lessThan(look.size.height - 24));
+      final isLarge = look.textScale > 1;
+      expect(sheet(), isLarge ? lessThan(before) : before);
+      expect(
+        map(tester).padding.bottom,
+        isLarge ? greaterThan(padding) : padding,
+      );
+
+      await tester.tap(find.byType(FbChip).first);
+      await tester.pumpAndSettle();
+      expect(sheet(), closeTo(before, 1));
+      expect(map(tester).padding.bottom, closeTo(padding, 1));
+    });
+  }
+
   testApp('a day that cannot be fetched can be tried again', (
     tester,
     app,
