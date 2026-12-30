@@ -2,13 +2,24 @@ import 'dart:async';
 
 import 'package:fambrella/core/native/native.dart';
 import 'package:fambrella/domain/checkins/checkins.dart';
+import 'package:fambrella/domain/licence/licence.dart';
 import 'package:fambrella/modules/links.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// Whether an SOS from this phone reaches anybody. False only where emergencies need a
+/// licence too, and this person has none. An SOS from before goes on to its end all the
+/// same, and whoever is in danger has to find the way back to it.
+final canCallForHelpProvider = Provider<bool>((ref) {
+  if (ref.watch(licenceProvider)?.hasAlarms ?? true) return true;
+  final own = ref.watch(ownSosProvider).valueOrNull;
+  return own != null && own.stage != SosStage.ended;
+});
+
 /// Starts an SOS from this phone and opens its page. Works without internet; the
-/// native side does the work and goes on when the app is closed.
+/// native side does the work and goes on when the app is closed. Where nobody would hear
+/// it, it opens the page with the emergency number.
 Future<void> startSos(
   BuildContext context,
   WidgetRef ref, {
@@ -16,6 +27,7 @@ Future<void> startSos(
   String? note,
 }) async {
   final router = GoRouter.of(context);
+  if (!ref.read(canCallForHelpProvider)) return router.go(Links.emergency);
   try {
     final id = await ref.read(fbAlertProvider).startSos(kind: kind, note: note);
     // The page with the button becomes the page of the SOS by itself.

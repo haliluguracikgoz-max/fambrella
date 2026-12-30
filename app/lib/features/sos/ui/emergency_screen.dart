@@ -1,5 +1,5 @@
 import 'package:fambrella/features/sos/data/own_sos.dart';
-import 'package:fambrella/features/sos/ui/practice_page.dart';
+import 'package:fambrella/features/sos/ui/call_screen.dart';
 import 'package:fambrella/features/sos/ui/rest_screen.dart';
 import 'package:fambrella/features/sos/ui/running_page.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -22,11 +22,6 @@ class EmergencyScreen extends ConsumerWidget {
     if (ref.watch(ownLoudSosProvider) case final progress?) {
       return RunningPage(progress);
     }
-    // Practice is for whoever has time for it, never for somebody who is not inside yet
-    // or has been signed out.
-    final isReady = ref.watch(stageProvider) == AppStage.ready;
-    return isReady && !ref.watch(hasTriedSosProvider)
-        ? const PracticePage()
-        : const RestScreen();
+    return const IfHelpComes(RestScreen());
   }
 }

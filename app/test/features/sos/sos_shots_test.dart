@@ -12,9 +12,9 @@ void main() {
   shotScreen('sos', 'rest', Links.emergency);
   shotScreen(
     'sos',
-    'practice-first',
+    'rest-first',
     Links.emergency,
-    looks: one,
+    looks: const [Look.tr, Look.trDark, Look.trLarge, Look.en, Look.ar],
     prepare: (app) => unawaited(app.settings.set('user.sosTried', 'no')),
   );
   shotScreen(
@@ -37,6 +37,15 @@ void main() {
       await finger.up();
       await tester.pump(const Duration(seconds: 14));
     },
+  );
+
+  // The licence has ended, and the alarms are closed with it.
+  shotScreen(
+    'sos',
+    'closed',
+    Links.emergency,
+    looks: const [Look.tr, Look.trDark, Look.en, Look.deLarge, Look.trHuge],
+    prepare: (app) => app.losesLicence(alarms: false),
   );
 
   // The own SOS.

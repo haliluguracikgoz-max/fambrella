@@ -48,7 +48,8 @@ class ListPage extends ConsumerStatefulWidget {
   /// Somebody has come to write something down for today.
   final bool isWriting;
 
-  /// See [FbPage.onTitleHeld].
+  /// See [FbPage.onTitleHeld]. A screen reader does it instead of changing the name, and
+  /// says nothing else than on every other list.
   final VoidCallback? onTitleHeld;
 
   @override
@@ -271,6 +272,12 @@ class _ListPageState extends ConsumerState<ListPage> {
           title: list?.title ?? (_answer.hasError ? null : l10n.listsListTitle),
           // Always there, so that the title also feels the same when nobody listens.
           onTitleHeld: () => widget.onTitleHeld?.call(),
+          // With a screen reader nobody can hold it for two seconds. So every list offers
+          // the same, and says the same about it: here a new name, there the end.
+          onTitleSpoken: list == null
+              ? null
+              : widget.onTitleHeld ?? () => _rename(list),
+          titleHint: l10n.listsRename,
           subtitle: shopper == null
               ? null
               : l10n.listsOutShopping(

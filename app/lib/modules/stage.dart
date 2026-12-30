@@ -67,12 +67,17 @@ class SetupDone extends Notifier<bool> {
   }
 }
 
+/// An SOS works as long as the native side knows this phone, also when the sign-in has
+/// ended or the app has not finished opening.
+bool isEmergencyPage(String path) =>
+    path == Links.emergency ||
+    path.startsWith('${Links.emergency}/') ||
+    path.startsWith('/sos/');
+
 /// Where somebody has to go instead of [path], or null when [path] is fine.
 String? gate(AppStage stage, String path) {
   bool under(String root) => path == root || path.startsWith('$root/');
-  // An SOS works as long as the native side knows this phone, also when the sign-in has
-  // ended or the app has not finished opening.
-  if (under(Links.emergency) || under('/sos')) return null;
+  if (isEmergencyPage(path)) return null;
   final isInvite = under('/i');
   final isForOneMoreFamily = const {
     Links.newFamily,

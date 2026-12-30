@@ -6,16 +6,11 @@ import 'package:fambrella/features/sos/ui/rest_screen.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-/// The first visit to the SOS tab: the same press and the same answers as in earnest,
-/// only that nobody hears of it.
-///
-/// Somebody who comes here for the first time because something has happened must not
-/// lose time: the way to the real button is on every step of it.
+/// The same press and the same answers as in earnest, only that nobody hears of it. It
+/// opens only for whoever asks for it, and its button is empty instead of red, so that
+/// nobody takes one for the other.
 class PracticePage extends ConsumerStatefulWidget {
-  const PracticePage({this.isRepeated = false, super.key});
-
-  /// Opened from the menu, above the tabs.
-  final bool isRepeated;
+  const PracticePage({super.key});
 
   @override
   ConsumerState<PracticePage> createState() => _PracticePageState();
@@ -36,22 +31,12 @@ class _PracticePageState extends ConsumerState<PracticePage> {
   }
 
   void _start(_Rehearsal rehearsal) {
+    ref.read(hasTriedSosProvider.notifier).done();
     setState(() => _passed = Duration.zero);
     _timer = Timer.periodic(_tick, (timer) {
       setState(() => _passed = _passed! + _tick);
       if (rehearsal.isOver(_passed!)) timer.cancel();
     });
-  }
-
-  /// To the button that is real.
-  void _leave({bool forReal = false}) {
-    ref.read(hasTriedSosProvider.notifier).done();
-    if (!widget.isRepeated) return;
-    if (forReal) {
-      context.go(Links.emergency);
-    } else {
-      fbGoBack(context);
-    }
   }
 
   @override
@@ -71,6 +56,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     );
     final isOver = rehearsal.isOver(passed);
     return RoundStage(
+      hasBar: true,
       title: isOver ? l10n.sosTryDone : news.title(format),
       line: isOver ? l10n.sosTryNobody : l10n.sosTryBody,
       people: [
@@ -85,12 +71,12 @@ class _PracticePageState extends ConsumerState<PracticePage> {
       ],
       disc: RunningDisc(since: passed, label: l10n.sosTryRunning),
       buttons: [
-        if (isOver) FbButton(l10n.coreDone, onPressed: _leave),
+        if (isOver) FbButton(l10n.coreDone, onPressed: () => fbGoBack(context)),
         FbButton.destructive(
           l10n.sosTryReal,
           outlined: true,
           expand: true,
-          onPressed: () => _leave(forReal: true),
+          onPressed: () => context.go(Links.emergency),
         ),
       ],
     );
@@ -100,10 +86,10 @@ class _PracticePageState extends ConsumerState<PracticePage> {
     final c = context.colors;
     final l10n = context.l10n;
     return RoundStage(
-      title: l10n.sosTryTitle,
-      line: l10n.sosTryBody,
+      title: l10n.sosTryRunning,
+      line: l10n.sosTryQuiet,
       note: l10n.sosTryHold,
-      onBack: widget.isRepeated ? () => fbGoBack(context) : null,
+      onBack: () => fbGoBack(context),
       people: [
         for (final member in rehearsal.family)
           FbShelterPerson(
@@ -119,7 +105,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
         // Given, so that a screen reader does not ask as before a real one.
         color: c.sos,
         onHeld: () => _start(rehearsal),
-        // Empty: here it does nothing real yet.
+        // Empty: here it does nothing real.
         child: Container(
           width: FbShelter.size,
           height: FbShelter.size,
@@ -132,9 +118,6 @@ class _PracticePageState extends ConsumerState<PracticePage> {
           child: SosWord(color: c.sosText),
         ),
       ),
-      buttons: [
-        FbButton.quiet(l10n.sosTrySkip, expand: true, onPressed: _leave),
-      ],
     );
   }
 }
