@@ -35,7 +35,7 @@ class PeopleBanner extends StatelessWidget {
   final String title;
   final VoidCallback onTap;
 
-  /// Instead of the arrow.
+  /// Instead of the arrow. Where the words need the whole line it stands below them.
   final Widget? action;
 
   /// Red: somebody is in danger.
@@ -51,6 +51,25 @@ class PeopleBanner extends StatelessWidget {
             c.isDark ? c.line : c.card,
             c.ink,
           );
+    final words = Row(
+      mainAxisSize: action == null ? MainAxisSize.max : MainAxisSize.min,
+      spacing: FbSpace.item,
+      children: [
+        facesOf(people, size: 36, max: 3) ??
+            const SizedBox.square(
+              dimension: 36,
+              child: FbPicture('mark-small', height: 32),
+            ),
+        Flexible(
+          fit: action == null ? FlexFit.tight : FlexFit.loose,
+          child: FbWholeWords(
+            child: Text(title, style: context.type.label.tinted(ink)),
+          ),
+        ),
+        if (action == null)
+          Icon(FbIcons.caretRight, size: 16, color: isUrgent ? ink : c.inkSoft),
+      ],
+    );
     return Semantics(
       container: true,
       liveRegion: true,
@@ -67,27 +86,18 @@ class PeopleBanner extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 56),
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 12, 8),
-              child: Row(
-                spacing: FbSpace.item,
-                children: [
-                  facesOf(people, size: 36, max: 3) ??
-                      const SizedBox.square(
-                        dimension: 36,
-                        child: FbPicture('mark-small', height: 32),
+              child: action == null
+                  ? words
+                  : SizedBox(
+                      width: double.infinity,
+                      child: OverflowBar(
+                        alignment: MainAxisAlignment.spaceBetween,
+                        spacing: FbSpace.item,
+                        overflowSpacing: 4,
+                        overflowAlignment: OverflowBarAlignment.end,
+                        children: [words, action!],
                       ),
-                  Expanded(
-                    child: FbWholeWords(
-                      child: Text(title, style: context.type.label.tinted(ink)),
                     ),
-                  ),
-                  action ??
-                      Icon(
-                        FbIcons.caretRight,
-                        size: 16,
-                        color: isUrgent ? ink : c.inkSoft,
-                      ),
-                ],
-              ),
             ),
           ),
         ),

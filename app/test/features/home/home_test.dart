@@ -5,6 +5,7 @@ import 'package:fambrella/features/home/ui/home_sheet.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../support/app.dart';
+import '../family/family_samples.dart';
 import '../sharing/shares.dart';
 import 'family_days.dart';
 
@@ -586,12 +587,79 @@ void main() {
   });
 
   group('alone', () {
+    void onlyMe(
+      TestApp app, {
+      List<Json> invited = const [],
+      List<Json> invites = const [],
+    }) {
+      teachPhones(app, const {}, who: ['ayse'], invited: invited);
+      app.server
+        ..answer('GET $familyPath/locations', locationsJson(who: ['ayse']))
+        ..answer('GET $invitesPath', listToJson(invites));
+    }
+
+    testApp('whose place is ready, and the way back to the invitation', (
+      tester,
+      app,
+    ) async {
+      onlyMe(app, invited: [invitedJson('Selin')]);
+      await open(tester, app);
+      expect(find.text('Şemsiyenin altında yer var'), findsNothing);
+      expect(find.text('Aileden birini davet et'), findsNothing);
+      expect(find.text('Selin için yer hazır'), findsOneWidget);
+      await tester.tap(find.text('Daveti aç'));
+      await tester.pumpAndSettle();
+      expect(app.path, Links.invitation(selin));
+    });
+
+    testApp(
+      'the ring with a letter opens its invitation, the empty one asks for '
+      'the next',
+      (tester, app) async {
+        onlyMe(app, invited: [invitedJson('Selin')]);
+        await open(tester, app);
+        await tester.tap(
+          find.bySemanticsLabel('Selin. ${app.l10n.coreInvited}'),
+        );
+        await tester.pumpAndSettle();
+        expect(app.path, Links.invitation(selin));
+        app.router.pop();
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel(app.l10n.coreInvite));
+        await tester.pumpAndSettle();
+        expect(app.path, Links.inviteSomebody);
+      },
+    );
+
+    testApp('several invitations are all in the family', (tester, app) async {
+      onlyMe(app, invited: [invitedJson('Selin'), invitedJson('Mehmet')]);
+      await open(tester, app);
+      expect(find.text('Selin ve Mehmet için yer hazır'), findsOneWidget);
+      await tester.tap(find.text('Davetleri aç'));
+      await tester.pumpAndSettle();
+      expect(app.path, Links.family);
+    });
+
+    testApp('an invitation without a name counts as long as it is open', (
+      tester,
+      app,
+    ) async {
+      onlyMe(app, invites: [inviteJson()]);
+      await open(tester, app);
+      expect(find.text('Davet hazır'), findsOneWidget);
+      await tester.tap(find.text('Daveti aç'));
+      await tester.pumpAndSettle();
+      expect(app.path, Links.invitation('invite-1'));
+    });
+
+    testApp('one that is over does not', (tester, app) async {
+      onlyMe(app, invites: [inviteJson(left: const Duration(hours: -1))]);
+      await open(tester, app);
+      expect(find.text('Şemsiyenin altında yer var'), findsOneWidget);
+    });
+
     testApp('there is room under the umbrella', (tester, app) async {
-      teachPhones(app, const {}, who: ['ayse']);
-      app.server.answer(
-        'GET $familyPath/locations',
-        locationsJson(who: ['ayse']),
-      );
+      onlyMe(app);
       await open(tester, app);
       expect(
         tester.widget<HomeCanopy>(find.byType(HomeCanopy)).umbrella,

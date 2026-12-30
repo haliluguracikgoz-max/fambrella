@@ -262,7 +262,10 @@ void main() {
     'home-question',
     Links.home,
     me: 'nermin',
-    looks: looks,
+    looks: const [
+      ...looks,
+      Look(language: FbLanguage.de, textScale: 2),
+    ],
     prepare: (app) => app.server.checkins([toNermin()]),
   );
   shotScreen(

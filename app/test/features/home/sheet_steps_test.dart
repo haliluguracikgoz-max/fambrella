@@ -7,12 +7,14 @@ void main() {
     double? title,
     double part = 0.5,
     double rest = double.infinity,
+    double answers = 0,
   }) => SheetSteps.of(
     screen: 800,
     room: 640,
     content: content,
     part: part,
     rest: rest,
+    answers: answers,
     title: title,
   );
 
@@ -42,6 +44,13 @@ void main() {
   test('for a few pixels more nobody has to pull', () {
     expect(steps(content: 440, title: 130).middle, 440);
     expect(steps(content: 460, title: 130).middle, 400);
+  });
+
+  test('what is asked has its buttons in sight', () {
+    expect(steps(content: 1200, answers: 330).middle, 400);
+    expect(steps(content: 1200, answers: 480).middle, 480);
+    expect(steps(content: 900, rest: 280, answers: 330).middle, 330);
+    expect(steps(content: 510, answers: 480).middle, 510);
   });
 
   test('without a title a row and a half stays in sight', () {

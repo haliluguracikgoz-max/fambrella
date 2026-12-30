@@ -180,7 +180,9 @@ class _Alone extends StatelessWidget {
               : const Spacer()
         : panel(
             '${member.name}. ${l10n.coreInvited}',
-            () => open(Links.family),
+            () => open(
+              family.canManage ? Links.invitation(member.id) : Links.family,
+            ),
           );
 
     final edge = HomeUmbrella._edgeAlone(context);

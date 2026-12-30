@@ -40,29 +40,11 @@ HomePanel everybodyPanel(FamilyState family, Lights light) => HomePanel(
 );
 
 /// Nobody else has joined yet.
-HomePanel alonePanel(BuildContext context, FamilyState family) {
-  final l10n = context.l10n;
-  return HomePanel(
-    about: 'alone',
-    title: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Head(title: l10n.homeAlone, line: _Line(l10n.homeAloneBody)),
-        const SizedBox(height: 20),
-        if (family.canManage)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-            child: FbButton(
-              l10n.homeAloneInvite,
-              onPressed: () =>
-                  unawaited(context.push<void>(Links.inviteSomebody)),
-            ),
-          ),
-      ],
-    ),
-    body: const SizedBox.shrink(),
-  );
-}
+HomePanel alonePanel(FamilyState family) => HomePanel(
+  about: 'alone',
+  title: _Alone(family),
+  body: const SizedBox.shrink(),
+);
 
 /// The protection is switched off on this phone. Nobody can push the button out of sight.
 HomePanel protectionOffPanel(
@@ -180,14 +162,35 @@ HomePanel personPanel(
       more: rows,
     );
   }
+  final actions = _actions(family, member);
+  if (sight == _Sight.hiddenByMe) {
+    final comesFirst = _buttonComesFirst(context);
+    return HomePanel(
+      about: (member.id, sight),
+      title: head,
+      actions: comesFirst ? null : actions,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ShareAgain(member),
+          if (comesFirst) ...[actions, const SizedBox(height: 20)],
+        ],
+      ),
+      more: rows,
+    );
+  }
   return HomePanel(
     about: (member.id, sight),
     title: head,
-    actions: _actions(family, member),
-    body: sight == _Sight.hiddenByMe ? _ShareAgain(member) : day,
+    actions: actions,
+    body: day,
     more: rows,
   );
 }
+
+/// In very large text the filled button stands directly below the title. After everything
+/// else it would be out of sight on a sheet that leaves something of the map.
+bool _buttonComesFirst(BuildContext context) => context.textScale > 1.5;
 
 /// The round buttons, with the distance to the title above them.
 Widget _actions(FamilyState family, Member member) => Padding(
@@ -255,6 +258,82 @@ class _Head extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Room under the umbrella, or for whom it is kept already.
+class _Alone extends ConsumerWidget {
+  const _Alone(this.family);
+
+  final FamilyState family;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final invited = [
+      for (final member in family.members)
+        if (!member.isActive) member,
+    ];
+    // Only those who may invite know of an invitation without a name.
+    final invites = family.canManage
+        ? ref.watch(invitesProvider).valueOrNull?.value
+        : null;
+    return FbLiveBuilder(
+      builder: (context) {
+        final nameless = [
+          for (final invite in invites ?? const <Invite>[])
+            if (invite.memberId == null && invite.isOpen) invite,
+        ];
+        final ids = [
+          for (final member in invited) member.id,
+          for (final invite in nameless) invite.id,
+        ];
+        final line = _Line(
+          ids.isEmpty ? l10n.homeAloneBody : l10n.homeKeptBody,
+        );
+        final comesFirst = _buttonComesFirst(context);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Head(
+              title: ids.isEmpty
+                  ? l10n.homeAlone
+                  : invited.isEmpty
+                  ? l10n.homeKeptNameless(n: nameless.length)
+                  : l10n.homeKept(
+                      n: invited.length,
+                      names: context.format.names([
+                        for (final member in invited) member.name,
+                      ]),
+                    ),
+              line: comesFirst ? null : line,
+            ),
+            SizedBox(height: comesFirst ? FbSpace.item : 20),
+            if (family.canManage)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: FbButton(
+                  ids.isEmpty
+                      ? l10n.homeAloneInvite
+                      : l10n.homeKeptOpen(n: ids.length),
+                  onPressed: () => unawaited(
+                    context.push<void>(switch (ids) {
+                      [] => Links.inviteSomebody,
+                      [final id] => Links.invitation(id),
+                      _ => Links.family,
+                    }),
+                  ),
+                ),
+              ),
+            if (comesFirst)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: line,
+              ),
+          ],
+        );
+      },
     );
   }
 }

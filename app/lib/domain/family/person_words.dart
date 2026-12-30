@@ -226,7 +226,8 @@ class PersonLine extends StatelessWidget {
           if (below != null && last != null) const TextSpan(text: ' · '),
           if (last != null)
             TextSpan(
-              text: last.replaceAll(' ', '\u00A0'),
+              // "Pil %62" is one word, a sentence like [end] is not.
+              text: end ?? last.replaceAll(' ', '\u00A0'),
               style: isWarning ? TextStyle(color: c.warn) : null,
             ),
         ],

@@ -17,18 +17,23 @@ class SheetSteps {
 
   /// [screen] is the height of the page, [room] what is left below the umbrella,
   /// [content] everything the sheet has to say. In the middle it takes [part] of the page,
-  /// or only [rest] where that already holds what matters. At the lowest its [title] is
-  /// still there, or a row and a half of a list.
+  /// or only [rest] where that already holds what matters, but always as much as [answers]
+  /// needs: what is asked of somebody has its buttons in sight. At the lowest its [title]
+  /// is still there, or a row and a half of a list.
   factory SheetSteps.of({
     required double screen,
     required double room,
     required double content,
     required double part,
     double rest = double.infinity,
+    double answers = 0,
     double? title,
   }) {
     final high = math.min(content, room);
-    final half = [high, screen * part, rest].reduce(math.min);
+    final half = math.min(
+      high,
+      math.max(answers, math.min(screen * part, rest)),
+    );
     // Nobody pulls for a few pixels more.
     final middle = high - half < 48 ? high : half;
     return SheetSteps(

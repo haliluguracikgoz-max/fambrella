@@ -347,7 +347,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
     if (lit == null) {
       return family.others.isEmpty
-          ? alonePanel(context, family)
+          ? alonePanel(family)
           : everybodyPanel(family, _light);
     }
     return isMe

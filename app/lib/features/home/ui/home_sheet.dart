@@ -25,7 +25,7 @@ class HomePanel {
   /// its top and in the middle of the page.
   final Object about;
 
-  /// Is always in sight.
+  /// Is always in sight, unless the text is so large that it fills the sheet.
   final Widget? title;
 
   /// Stays in sight while [body] scrolls, unless the text is so large that little room
@@ -45,7 +45,8 @@ class HomePanel {
 }
 
 /// The sheet over the map. It is as high as what it says, at most half of the page until
-/// somebody pulls it up, and glides when that changes.
+/// somebody pulls it up, and glides when that changes. Only for a filled button it opens
+/// further by itself.
 class HomeSheet extends StatefulWidget {
   const HomeSheet({
     required this.panel,
@@ -84,8 +85,11 @@ class _HomeSheetState extends State<HomeSheet>
   /// Half a row says that there is more.
   static const _peep = 28.0;
 
-  /// A strip of the map as low as this, below the umbrella, has no room for a face.
+  /// A strip of the map lower than this, below the umbrella, has no room for a face.
   static const _glimpse = 120.0;
+
+  /// Below a filled button, so that it does not look cut off.
+  static const _air = 12.0;
 
   final _sheet = DraggableScrollableController();
 
@@ -107,12 +111,18 @@ class _HomeSheetState extends State<HomeSheet>
   double? _more;
   bool _isGathering = false;
 
+  /// Where they are, to look for the buttons in them. Others with another panel: a part
+  /// that stays the same one does not tell its height again.
+  var _parts = _Parts();
+
   /// The panel that [_steps] belong to.
   Object? _placed;
   SheetSteps? _steps;
   late SheetLevel _level = _start;
 
-  /// Whether the actions stay in sight. In very large text they would fill the sheet.
+  /// Whether they stay in sight while the rest scrolls. In very large text they would fill
+  /// the sheet, and what comes after them could not be reached.
+  bool _pinsTitle = true;
   bool _pinsActions = true;
 
   int _fingers = 0;
@@ -140,6 +150,7 @@ class _HomeSheetState extends State<HomeSheet>
     super.didUpdateWidget(oldWidget);
     if (widget.panel.about != oldWidget.panel.about) {
       _title = _actions = _body = _more = null;
+      _parts = _Parts();
       return;
     }
     if (widget.isTall != oldWidget.isTall) _level = _start;
@@ -188,11 +199,19 @@ class _HomeSheetState extends State<HomeSheet>
 
     final end = MediaQuery.paddingOf(context).bottom;
     final needed = _headerAt + title + actions + body;
+    final answers = _endOfAnswers(title: title, actions: actions);
     final steps = SheetSteps.of(
       screen: _screen,
       room: _room,
       content: math.max(needed + more + end, widget.isTall ? _room : 0),
       rest: needed + math.min(more, _peep) + end,
+      answers: answers == 0
+          ? 0
+          : math.min(
+              answers + _air + end,
+              // Whether somebody needs help matters more than the map.
+              panel.beginsWithSun ? _room : _screen - widget.roof - _glimpse,
+            ),
       part: panel.part,
       title: panel.title == null ? null : _headerAt + title,
     );
@@ -206,12 +225,42 @@ class _HomeSheetState extends State<HomeSheet>
     setState(() {
       _steps = steps;
       _placed = panel.about;
+      _pinsTitle = title < _room * 0.6;
       _pinsActions = title + actions < _room * 0.6;
       _to = to;
       if (isFirst) _height.value = to;
     });
     _tell();
     if (!isFirst) WidgetsBinding.instance.addPostFrameCallback((_) => _go());
+  }
+
+  /// How far below the edge of the sheet the last filled button of the panel ends, or 0.
+  /// The sheet looks for it itself: a card of another feature may have one as well.
+  double _endOfAnswers({required double title, required double actions}) {
+    var last = 0.0;
+    void look(GlobalKey part, double top) {
+      final area = part.currentContext;
+      if (area == null) return;
+      void visit(Element element) {
+        if (element.widget case FbButton(isFilled: true)) {
+          final box = element.renderObject! as RenderBox;
+          final end = box.localToGlobal(
+            box.size.bottomLeft(Offset.zero),
+            ancestor: area.findRenderObject(),
+          );
+          last = math.max(last, top + end.dy);
+        } else {
+          element.visitChildElements(visit);
+        }
+      }
+
+      area.visitChildElements(visit);
+    }
+
+    look(_parts.title, _headerAt);
+    look(_parts.actions, _headerAt + title);
+    look(_parts.body, _headerAt + title + actions);
+    return last;
   }
 
   void _go() {
@@ -337,17 +386,16 @@ class _HomeSheetState extends State<HomeSheet>
     final middle = part(steps.middle);
     final high = part(math.max(steps.high, now));
 
-    final actions = panel.actions == null
-        ? null
-        : _Appearing(
-            child: FbMeasured(
-              onHeight: (height) {
-                _actions = height;
-                _gather();
-              },
-              child: panel.actions!,
-            ),
-          );
+    final title = _part(
+      panel.title,
+      key: _parts.title,
+      onHeight: (height) => _title = height,
+    );
+    final actions = _part(
+      panel.actions,
+      key: _parts.actions,
+      onHeight: (height) => _actions = height,
+    );
     return FbMapSheet(
       controller: _sheet,
       sizes: {low, middle, high}.toList(),
@@ -359,49 +407,47 @@ class _HomeSheetState extends State<HomeSheet>
       header: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (panel.title case final title?)
-            _Appearing(
-              child: FbMeasured(
-                onHeight: (height) {
-                  _title = height;
-                  _gather();
-                },
-                child: title,
-              ),
-            ),
-          if (_pinsActions) ?actions,
-        ],
+        children: [if (_pinsTitle) ?title, if (_pinsActions) ?actions],
       ),
       slivers: [
-        if (!_pinsActions && actions != null)
-          SliverToBoxAdapter(child: actions),
-        SliverToBoxAdapter(
-          child: _Appearing(
-            child: FbMeasured(
-              onHeight: (height) {
-                _body = height;
-                _gather();
-              },
-              child: panel.body,
-            ),
+        for (final piece in [
+          if (!_pinsTitle) title,
+          if (!_pinsActions) actions,
+          _part(
+            panel.body,
+            key: _parts.body,
+            onHeight: (height) => _body = height,
           ),
-        ),
-        if (panel.more case final more?)
-          SliverToBoxAdapter(
-            child: _Appearing(
-              child: FbMeasured(
-                onHeight: (height) {
-                  _more = height;
-                  _gather();
-                },
-                child: more,
-              ),
-            ),
-          ),
+          _part(panel.more, onHeight: (height) => _more = height),
+        ])
+          if (piece != null) SliverToBoxAdapter(child: piece),
       ],
     );
   }
+
+  /// A part of the panel that tells how high it is.
+  Widget? _part(
+    Widget? child, {
+    required ValueChanged<double> onHeight,
+    Key? key,
+  }) => child == null
+      ? null
+      : _Appearing(
+          child: FbMeasured(
+            key: key,
+            onHeight: (height) {
+              onHeight(height);
+              _gather();
+            },
+            child: child,
+          ),
+        );
+}
+
+class _Parts {
+  final title = GlobalKey();
+  final actions = GlobalKey();
+  final body = GlobalKey();
 }
 
 /// What is new on the sheet fades in.

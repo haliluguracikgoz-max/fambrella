@@ -1,6 +1,4 @@
 import 'package:fambrella/features/family/data/family_calls.dart';
-import 'package:fambrella/features/family/data/invites.dart';
-import 'package:fambrella/features/family/family_module.dart';
 import 'package:fambrella/features/family/ui/family_words.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -41,7 +39,7 @@ class _InviteWhoPageState extends ConsumerState<InviteWhoPage> with FbSending {
     });
     if (isPrepared && mounted) {
       context.pushReplacement(
-        invitePath(invite.memberId ?? invite.id),
+        Links.invitation(invite.memberId ?? invite.id),
         extra: invite,
       );
     }
