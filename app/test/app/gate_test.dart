@@ -235,10 +235,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(app.read(activeFamilyProvider), 'other');
       // The server knows nothing of it here. Whoever waits for it has to hear that.
-      await expectLater(
-        app.wait(tester, app.read(familyProvider.future)),
-        throwsA(isA<ApiError>()),
-      );
+      ApiErrorCode? answer;
+      try {
+        await app.wait(tester, app.read(familyProvider.future));
+      } on ApiError catch (e) {
+        answer = e.code;
+      }
+      expect(answer, ApiErrorCode.notFound);
       expect(app.path, Links.sharing);
       app.router.pop();
       await tester.pumpAndSettle();
