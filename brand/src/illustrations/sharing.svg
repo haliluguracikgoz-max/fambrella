@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Two pins of equal size: both see each other. -->
+  <use href="_shelter.svg#shelter"/>
+  <path fill="var(--tone,#A3ADC4)" d="M144.71 146.67L124.79 182.36A3.2 3.2 0 0 1 119.21 182.36L99.29 146.67A26 26 0 1 1 144.71 146.67Z"/>
+  <circle cx="122" cy="134" r="9.5" fill="var(--disc,#E3E7EF)"/>
+  <path fill="var(--disc,#E3E7EF)" d="M105.59 148.94L84.23 186.94A6 6 0 0 1 73.77 186.94L52.41 148.94A30.5 30.5 0 1 1 105.59 148.94Z"/>
+  <path fill="var(--body,#FFFFFF)" d="M101.71 146.67L81.79 182.36A3.2 3.2 0 0 1 76.21 182.36L56.29 146.67A26 26 0 1 1 101.71 146.67Z"/>
+  <circle cx="79" cy="134" r="9.5" fill="var(--detail,#141E33)"/>
+</svg>

@@ -5,7 +5,10 @@
 //   node brand/build.mjs check      build everything and fail if a committed file was out of date
 //
 // The sounds and the font names have their own scripts, in sounds/ and fonts/.
-import { load, themed, inner, write, byId, problems, tokens, num } from './lib/svg.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { BRAND } from './lib/deps.mjs';
+import { load, themed, inner, write, problems, tokens, num } from './lib/svg.mjs';
 import { render, png, ico, save, outputs } from './lib/raster.mjs';
 import { vectorDrawable } from './lib/vector-drawable.mjs';
 
@@ -143,6 +146,16 @@ const steps = {
     const watch = doc(512, 512, `<circle cx="256" cy="256" r="256" fill="${INK}"/>${markAt(onInk, 256, 256, 350)}`);
     save('export/wear/icon-round-512.png', png(render(watch, 512)));
   },
+};
+
+steps.illustrations = () => {
+  for (const file of fs.readdirSync(path.join(BRAND, 'src/illustrations')).sort()) {
+    if (file.startsWith('_')) continue; // shared parts
+    const name = path.basename(file, '.svg');
+    const tree = load(`illustrations/${file}`);
+    saveSvg(`illustrations/${name}.svg`, tree, 'light');
+    saveSvg(`illustrations/${name}-dark.svg`, tree, 'dark');
+  }
 };
 
 const asked = process.argv.slice(2);

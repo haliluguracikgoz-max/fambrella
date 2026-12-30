@@ -52,6 +52,9 @@ export const byId = (tree, id) => {
   throw new Error(`No element with id "${id}"`);
 };
 
+// The interface colours plus the four that only the pictures use.
+const palette = (theme) => ({ ...tokens.color[theme], ...tokens.picture[theme] });
+
 /**
  * Sources name their colours as var(--token,#hex), where #hex is the light value. That keeps them
  * viewable in a browser. Here every such colour becomes the plain value for one theme.
@@ -63,10 +66,10 @@ export function colour(value, theme, overrides = {}) {
     throw new Error(`Colour "${value}" is not a token`);
   }
   const [, name, hex] = m;
-  const light = tokens.color.light[name];
+  const light = palette('light')[name];
   if (!light) throw new Error(`Unknown colour token "${name}"`);
   if (light !== hex.toUpperCase()) throw new Error(`${name} is ${light} in tokens.json, not ${hex}`);
-  return overrides[name] ?? tokens.color[theme][name];
+  return overrides[name] ?? palette(theme)[name];
 }
 
 /** A copy for one theme: plain colours, no ids, no comments. */
