@@ -148,10 +148,8 @@ class DoseAnswers {
     _results = outbox.results.listen((result) {
       final error = result.error;
       if (result.item.queue != _queue || error == null) return;
-      // It will not count later either, so it does not have to wait there.
-      unawaited(outbox.discard(result.item.id));
       _refused.add(error);
-      unawaited(_waitsAgain(result.item));
+      unawaited(_giveUp(result.item));
     });
   }
 
@@ -179,7 +177,7 @@ class DoseAnswers {
     if (answer == DoseAnswer.due) return _remindAgain(slot.doses.first);
     // Also of what the page did not show: whoever puts one dose of the week right has said
     // nothing about the other medicine of that time.
-    final isLeft = (await _known()).any(
+    final isLeft = _known.any(
       (dose) =>
           dose.reminderTag == slot.reminderTag &&
           !dose.isAnswered &&
@@ -219,22 +217,26 @@ class DoseAnswers {
     }
   }
 
-  /// With the answers that are still on their way. The page may be closed by now.
-  Future<List<Dose>> _known() async {
-    final doses = _ref.listen(dosesProvider.future, (_, _) {});
-    try {
-      return (await doses.read()).value;
-    } on ApiError {
-      return const [];
-    } finally {
-      doses.close();
-    }
-  }
+  /// With the answers that are still on their way, as far as a page has asked for them.
+  List<Dose> get _known => _ref.exists(dosesProvider)
+      ? _ref.read(dosesProvider).valueOrNull?.value ?? const []
+      : const [];
 
-  /// The server did not take this answer, and the phone has already stopped asking.
-  Future<void> _waitsAgain(OutboxItem item) async {
-    for (final dose in await _known()) {
-      if (item.path.endsWith('/${dose.id}')) return _remindAgain(dose);
+  /// The server did not take this answer. It will not count later either, and the phone
+  /// has already stopped asking. The page may be closed by now.
+  Future<void> _giveUp(OutboxItem item) async {
+    await _ref.read(outboxProvider).discard(item.id);
+    final reading = _ref.listen(dosesProvider.future, (_, _) {});
+    try {
+      final doses = (await reading.read()).value;
+      final dose = doses.firstWhereOrNull(
+        (dose) => item.path.endsWith('/${dose.id}'),
+      );
+      if (dose != null && !dose.isAnswered) await _remindAgain(dose);
+    } on ApiError {
+      // The plan of the server comes without this list, and the phone rings by it.
+    } finally {
+      reading.close();
     }
   }
 

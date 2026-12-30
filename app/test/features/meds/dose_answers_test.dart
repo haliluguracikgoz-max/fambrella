@@ -155,4 +155,29 @@ void main() {
     answers.putOff(ayse(app).due!);
     expect(app.phone.core.calls.last, startsWith('snoozeReminder dose:ayse:'));
   });
+
+  testData('refused when its page is closed, the phone rings again too', (
+    time,
+    app,
+  ) {
+    MedsServer(app, [antibiotic()]);
+    app.server.on(
+      'POST $familyPath/doses/$due',
+      (_) => throw const FakeError(410, 'gone', message: 'Çok geç'),
+    );
+    final page = app.container.listen(familyMedsProvider, (_, _) {});
+    time.elapse(second);
+    final slot = ayse(app).due!;
+    page.close();
+    time.elapse(second);
+    app.read(doseAnswersProvider).give(slot, DoseAnswer.taken);
+    time.elapse(second);
+    expect(
+      app.phone.core.calls.where((call) => call.contains(slot.reminderTag)),
+      [
+        'reminderDone ${slot.reminderTag}',
+        'snoozeReminder ${slot.reminderTag} 10',
+      ],
+    );
+  });
 }
