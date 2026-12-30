@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:fambrella/core/map/real_map.dart';
 import 'package:fambrella/features/places/ui/place_mark.dart';
+import 'package:flutter/widgets.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 
 import '../../support/app.dart';
@@ -22,19 +23,13 @@ void main() {
     app.server
       ..knowsPlaces()
       ..keepsPlaces([]);
-    await app.open(
-      tester,
-      path: '/places',
-      wrap: (child) => ProviderScope(
-        overrides: [
-          mapBuilderProvider.overrideWithValue(RealMap.new),
-          drawMarkerProvider.overrideWithValue(
-            (_, _) => Future.value(Uint8List(0)),
-          ),
-        ],
-        child: child,
+    app.replace.addAll([
+      mapBuilderProvider.overrideWithValue(RealMap.new),
+      drawMarkerProvider.overrideWithValue(
+        (_, _) => Future.value(Uint8List(0)),
       ),
-    );
+    ]);
+    await app.open(tester, path: '/places');
     await tester.settle();
     await tester.tap(find.text('Okul'));
     await tester.settle();
@@ -85,20 +80,34 @@ void main() {
     );
   });
 
-  testApp('without streets it is where I am and nowhere else', (
+  testApp('without streets nothing is saved that nobody has seen', (
     tester,
     app,
   ) async {
-    final map = await choose(tester, app, loads: false);
+    await choose(tester, app, loads: false);
+    expect(find.text(app.l10n.placesMapFailed), findsNothing);
     await tester.pump(const Duration(seconds: 11));
     await tester.settle();
-    // Nobody can see what this would have been.
-    map.go(const ml.CameraPosition(target: ml.LatLng(41.2, 29.3), zoom: 15));
+    expect(find.text(app.l10n.placesMapFailed), findsOneWidget);
+    await tester.tap(find.text('Burası'));
+    await tester.settle();
+    expect(app.server.called(post), isEmpty);
+
+    // Whoever says "Buradayım" knows where that is.
+    const cafe = GeoPoint(41.0301, 29.0221);
+    app.phone.location.position = LocPoint(
+      at: shotTime,
+      lat: cafe.lat,
+      lng: cafe.lng,
+      accuracy: 12,
+      source: 'manual',
+    );
+    await tester.tap(find.text('Buradayım'));
     await tester.settle();
     await tester.tap(find.text('Burası'));
     await tester.settle();
     final body = app.server.called(post).single.body! as Json;
     final saved = GeoPoint(body.number('lat'), body.number('lng'));
-    expect(saved.distanceTo(positions['ayse']!), lessThan(1));
+    expect(saved, cafe);
   });
 }
